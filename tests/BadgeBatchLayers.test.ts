@@ -97,12 +97,12 @@ export function createBadgeBatchLayersSuite(): TestSuite {
         assert.isTrue(create > 0 && create < src.indexOf('const labelNode = new Node(`UnitLabel_${unit.id}`);'));
     });
 
-    suite.test('徽章底圖 400x160、不打包進動態圖集、不裁切', () => {
+    suite.test('徽章底圖 400x240、不打包進動態圖集、不裁切', () => {
         const meta = JSON.parse(read('assets/resources/sprites/battle/battle_badge_atlas.png.meta'));
         const sf = Object.values(meta.subMetas as Record<string, { importer: string; userData: Record<string, unknown> }>)
             .find(m => m.importer === 'sprite-frame')!;
         assert.equals(400, sf.userData.width);
-        assert.equals(160, sf.userData.height);
+        assert.equals(240, sf.userData.height);
         assert.equals(false, sf.userData.packable);
         assert.equals('none', sf.userData.trimType);
     });
