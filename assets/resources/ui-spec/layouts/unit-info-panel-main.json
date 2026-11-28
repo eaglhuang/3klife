@@ -90,7 +90,6 @@
             "id": "btnClose",
             "width": 44,
             "height": 44,
-            "skinSlot": "unitinfo.btn.close",
             "_doc": "點擊關閉面板"
           }
         ]
