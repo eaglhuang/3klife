@@ -59,12 +59,14 @@ export function createMissionDetailLayoutSuite(): TestSuite {
         assert.isTrue(find(intel, 'IntelFogMask')!.widget === undefined, 'IntelFogMask 不可用 widget 貼底');
     });
 
-    suite.test('獎勵在右欄資源下方，左欄只剩概要與情報', () => {
+    suite.test('兩欄緊湊版：左欄概要＋情報；右欄人物、資源、獎勵（PROG-2-10285）', () => {
         const root = layout();
         const left = (find(root, 'ColLeft')!.children ?? []).map((c) => c.name);
         const right = (find(root, 'ColRight')!.children ?? []).map((c) => c.name);
         assert.equals('OverviewPanel,IntelPanel', left.join(','));
-        assert.equals('ResourcePanel,RewardPanel', right.join(','));
+        assert.equals('AssignmentPanel,ResourcePanel,RewardPanel', right.join(','));
+        const card = find(root, 'DialogCard')!;
+        assert.isTrue(parseFloat(String(card.width)) <= 60 && parseFloat(String(card.height)) <= 60, '彈窗寬高須走相對比例且不超過 60%');
     });
 
     suite.test('內容契約的 bindPath 都指到版面真實節點', () => {

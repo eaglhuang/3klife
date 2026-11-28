@@ -1,4 +1,4 @@
-// @spec-source → 學府怪答案與童言圖鑑規格書.md (doc_spec_1499) §5 學府考卷彈窗
+// @spec-source → 學府怪答案與童言圖鑑規格書.md (doc_spec_1500) §5 學府考卷彈窗
 /**
  * AcademyWhimsyPaperView — 「學府考卷」小彈窗的純函式 ViewState（不依賴 cc）。
  *

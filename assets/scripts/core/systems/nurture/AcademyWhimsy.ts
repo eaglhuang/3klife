@@ -1,4 +1,4 @@
-// @spec-source → 學府怪答案與童言圖鑑規格書.md (doc_spec_1499)
+// @spec-source → 學府怪答案與童言圖鑑規格書.md (doc_spec_1500)
 /**
  * AcademyWhimsy — 學府怪答案（童言圖鑑）× 傳承爆發加成（純邏輯，不依賴 cc）。
  *

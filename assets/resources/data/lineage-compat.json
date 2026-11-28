@@ -1,0 +1,6 @@
+{
+  "schema": "lineage-compat.v1",
+  "_comment": "傳承相性表。類型互補與關係修正由 doc_spec_1495 §9 定義；此檔目前只含 QLIFE-03（doc_spec_1499）新增的 lifeHobby 區段",
+  "compatCap": 0.2,
+  "lifeHobby": { "minLevel": 3, "bonus": 0.06, "stackable": false }
+}

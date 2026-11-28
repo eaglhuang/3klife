@@ -1,5 +1,5 @@
 /**
- * AcademyWhimsy.test.ts — 學府怪答案與童言圖鑑（doc_spec_1499）TC-WHM-01～06
+ * AcademyWhimsy.test.ts — 學府怪答案與童言圖鑑（doc_spec_1500）TC-WHM-01～06
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -29,7 +29,7 @@ function ctx(extra: Partial<{ mentorId: string; alreadyCollected: boolean }> = {
 }
 
 export function createAcademyWhimsySuite(): TestSuite {
-    const suite = new TestSuite('AcademyWhimsy (doc_spec_1499)');
+    const suite = new TestSuite('AcademyWhimsy (doc_spec_1500)');
     const cfg = normalizeWhimsyConfig(loadRaw());
 
     suite.test('TC-WHM-01 設定 fail-fast：15 題每類 5 題；缺欄位或錯型別丟錯；玩家文字沒有紅線詞', () => {
