@@ -18106,5 +18106,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10289.md",
     "title": "[PROG-2-10289] 戰場稽核修復",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3369",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10313.md",
+    "title": "[PROG-2-10313] 1128 傳承規格書整合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3372",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10322.md",
+    "title": "[PROG-2-10322] 戰敗結算加阿米敗戰小教學",
+    "category": "task"
   }
 ]

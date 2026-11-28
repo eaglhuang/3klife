@@ -126,6 +126,10 @@ export class ResultPopupComposite extends CompositePanel {
     private _replayAllowed = true;
     /** 「下一步建議」按鈕文字；null＝不顯示（戰敗敗因診斷，PROG-2-9712） */
     private _adviceLabel: string | null = null;
+    /** 阿米敗戰小教學卡內容（PROG-2-10322）；null＝不顯示。顯示時免費重打鈕取代再戰鈕 */
+    private _amiCard: { tag: string; line: string; name: string; retry: string } | null = null;
+    /** 明細捲動區原本的高度（阿米卡顯示時讓出空間，隱藏時還原） */
+    private _scrollBaseHeight = 0;
     /** 返回大廳鈕原本的寬度（藏起再戰鈕時拉寬，恢復時還原） */
     private _backBaseWidth = 0;
     private _isMounted = false;
@@ -182,6 +186,7 @@ export class ResultPopupComposite extends CompositePanel {
             DescLabel: verdict ?? '',
         });
         this._applyReadableVerdict();
+        this._applyAmiCard();
         this._applyDetailToggle();
         this._renderDetails(detailLines);
         this._applyResultTone(result.resultType);
@@ -299,6 +304,57 @@ ${result.description}
         this._applyDetailToggle();
     }
 
+    /**
+     * 設定下一次結算窗的阿米敗戰小教學卡（PROG-2-10322）；傳 null 就不顯示。
+     * 文字已由呼叫端翻好（名稱走 ui.guide.name），這裡只負責排版。
+     */
+    public setAmiCard(card: { tag: string; line: string; name: string; retry: string } | null): void {
+        this._amiCard = card;
+        this._applyAmiCard();
+        this._applyReplayVisibility();
+    }
+
+    private _applyAmiCard(): void {
+        const cardNode = this._binder?.getNode('AmiCard');
+        if (!cardNode) return;
+        const show = this._amiCard !== null;
+        cardNode.active = show;
+        const scrollTf = this._binder?.getNode('DetailScroll')?.getComponent(UITransform);
+        if (scrollTf) {
+            if (this._scrollBaseHeight <= 0) this._scrollBaseHeight = scrollTf.contentSize.height;
+            const gap = this._binder?.getNode('Card')?.getComponent(Layout)?.spacingY ?? 12;
+            const taken = show ? (cardNode.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
+            scrollTf.setContentSize(scrollTf.contentSize.width, this._scrollBaseHeight - taken);
+        }
+        if (show && this._amiCard) {
+            const text = readableText(24, 30);
+            const style = (label: Label | null | undefined, string: string, color: Color, bold: boolean): void => {
+                if (!label) return;
+                label.string = string;
+                label.fontSize = text.fontSize;
+                label.lineHeight = text.lineHeight;
+                label.color = color;
+                label.isBold = bold;
+                label.enableWrapText = true;
+                label.horizontalAlign = Label.HorizontalAlign.LEFT;
+                label.verticalAlign = Label.VerticalAlign.TOP;
+                label.overflow = Label.Overflow.SHRINK;
+            };
+            style(this._binder?.getNode('AmiTagLabel')?.getComponent(Label), this._amiCard.tag, DETAIL_STYLE.headerColor, true);
+            style(this._binder?.getNode('AmiSpeechLabel')?.getComponent(Label), this._amiCard.line, DETAIL_STYLE.valueColor, false);
+            const avatarChar = this._binder?.getNode('AmiAvatarChar')?.getComponent(Label);
+            if (avatarChar) {
+                avatarChar.string = this._amiCard.name;
+                avatarChar.fontSize = 34;
+                avatarChar.lineHeight = 40;
+                avatarChar.overflow = Label.Overflow.SHRINK;
+            }
+            const retryLabel = this._binder?.getButton('BtnAmiRetry')?.node.getComponentInChildren(Label);
+            if (retryLabel) retryLabel.string = this._amiCard.retry;
+        }
+        this._binder?.getNode('Card')?.getComponent(Layout)?.updateLayout();
+    }
+
     private _applyDetailToggle(): void {
         const btn = this._binder?.getButton('BtnToggleDetail')?.node;
         if (!btn) return;
@@ -327,14 +383,16 @@ ${result.description}
         const advice = this._binder?.getButton('BtnAdvice')?.node;
         const showAdvice = !!advice && !!this._adviceLabel;
         if (advice) advice.active = showAdvice;
-        if (this._replayAllowed && !showAdvice && this._backBaseWidth <= 0) return;
+        if (this._replayAllowed && !showAdvice && !this._amiCard && this._backBaseWidth <= 0) return;
         const replay = this._binder?.getButton('BtnReplay')?.node;
         const back = this._binder?.getButton('BtnBack')?.node.getComponent(UITransform);
         const rowNode = this._binder?.getNode('ButtonRow');
         if (!replay || !back) return;
         if (this._backBaseWidth <= 0) this._backBaseWidth = back.contentSize.width;
-        replay.active = this._replayAllowed;
-        const visible = [back.node, ...(this._replayAllowed ? [replay] : []), ...(showAdvice ? [advice!] : [])];
+        // 阿米卡顯示時，卡上的「免費重打」取代再戰鈕（同樣是重打，不並排兩顆）
+        const replayVisible = this._replayAllowed && !this._amiCard;
+        replay.active = replayVisible;
+        const visible = [back.node, ...(replayVisible ? [replay] : []), ...(showAdvice ? [advice!] : [])];
         const layout = rowNode?.getComponent(Layout);
         const rowWidth = rowNode?.getComponent(UITransform)?.contentSize.width ?? this._backBaseWidth * 2;
         const spacing = layout?.spacingX ?? 16;
@@ -560,8 +618,10 @@ ${result.description}
         binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this._onClickBack, this);
         binder.getButton('BtnReplay')?.node.on(Button.EventType.CLICK, this._onClickReplay, this);
         binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);
+        binder.getButton('BtnAmiRetry')?.node.on(Button.EventType.CLICK, this._onClickAmiRetry, this);
         binder.getButton('BtnToggleDetail')?.node.on(Button.EventType.CLICK, this._onClickToggleDetail, this);
         this._applyDetailToggle();
+        this._applyAmiCard();
         this._applyReplayVisibility();
         // 點暗幕不關閉結算窗：戰鬥已結束、棋盤不能再操作，關掉後玩家沒有任何出口會卡在戰場（PROG-2-9307）。
         // 只能從「返回大廳」或「再戰一次」離開；暗幕只負責擋住底下的點擊。
@@ -577,6 +637,12 @@ ${result.description}
     private _onClickReplay(): void {
         this.hide();
         this.node.emit('replay');
+    }
+
+    /** 阿米免費重打（PROG-2-10322）：由戰場橋接層消耗免費重打券後再戰 */
+    private _onClickAmiRetry(): void {
+        this.hide();
+        this.node.emit('amiRetry');
     }
 
     /** 下一步建議（PROG-2-9712）：由戰場橋接層依敗因決定再戰或回大廳 */

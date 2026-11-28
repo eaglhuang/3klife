@@ -1,0 +1,257 @@
+/**
+ * AmiDefeatTutor.test.ts — 阿米敗戰小教學（PROG-2-10322，doc_spec_1499）
+ *
+ * 覆蓋：輸因判定與優先序、只觸發一次（含存檔往返）、免費重打券（一張、不重複送、戰敗不扣資源）、
+ *       台詞資料與四語系 i18n 齊全且玩家文案不含「AI」「系統」。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { TestSuite, assert } from './TestRunner';
+import {
+    AMI_TUTOR_CONFIG,
+    EMPTY_AMI_TUTOR_SAVE,
+    buildAmiCard,
+    consumeFreeRetry,
+    counterOfTroop,
+    grantAmiTutor,
+    hasFreeRetry,
+    judgeAmiCause,
+    normalizeAmiTutorSave,
+    pickAmiLine,
+    shouldShowAmiTutor,
+    skipSettlementForFreeRetry,
+    type AmiDefeatInput,
+    type AmiDeployRecord,
+} from '../assets/scripts/core/systems/AmiDefeatTutor';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+
+const ROOT = path.join(__dirname, '..');
+const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+const rec = (type: string, lane: number): AmiDeployRecord => ({ type, lane });
+
+/** 勢均力敵、每路都有人、兵種沒有相剋壓力的一場 */
+function even(over: Partial<AmiDefeatInput> = {}): AmiDefeatInput {
+    return {
+        playerDeploys: [rec('infantry', 0), rec('infantry', 1), rec('infantry', 2), rec('infantry', 3), rec('infantry', 4)],
+        enemyDeploys: [rec('infantry', 0), rec('infantry', 1), rec('infantry', 2)],
+        playerGeneralStats: 240, enemyGeneralStats: 240, playerRank: 1, enemyRank: 1,
+        enemyGeneralName: '呂布', ...over,
+    };
+}
+
+export function createAmiDefeatTutorSuite(): TestSuite {
+    const suite = new TestSuite('AmiDefeatTutor (阿米敗戰小教學 PROG-2-10322)');
+
+    // ── 輸因判定 ─────────────────────────────────────────
+
+    suite.test('兵種相剋：我方盾兵被敵方騎兵剋，點名我方盾兵、敵方騎兵與能剋騎兵的槍兵', () => {
+        const judged = judgeAmiCause(even({
+            playerDeploys: [rec('shield', 0), rec('shield', 1), rec('shield', 2), rec('shield', 3)],
+            enemyDeploys: [rec('cavalry', 0), rec('cavalry', 1), rec('cavalry', 2), rec('cavalry', 3)],
+        }));
+        assert.equals('counter', judged.cause);
+        assert.equals('shield', judged.params[0]);
+        assert.equals('cavalry', judged.params[1]);
+        assert.equals('pikeman', judged.params[2]);
+        assert.equals('pikeman', counterOfTroop('cavalry') ?? '');
+    });
+
+    suite.test('兵種相剋：我方也剋敵方就互相抵銷，淨吃虧不夠不判相剋', () => {
+        // 騎兵剋盾、盾剋弓：敵方 2 騎＋2 弓，我方 4 盾 → 被剋 8 對、剋人 8 對，淨 0
+        const judged = judgeAmiCause(even({
+            playerDeploys: [rec('shield', 0), rec('shield', 1), rec('shield', 2), rec('shield', 3)],
+            enemyDeploys: [rec('cavalry', 0), rec('cavalry', 1), rec('archer', 2), rec('archer', 3)],
+        }));
+        assert.isTrue(judged.cause !== 'counter', `不該判相剋：${judged.cause}`);
+    });
+
+    suite.test('兵種相剋：我方部署不到 3 隊不判（樣本太少）', () => {
+        const judged = judgeAmiCause(even({
+            playerDeploys: [rec('shield', 0), rec('shield', 1)],
+            enemyDeploys: [rec('cavalry', 0), rec('cavalry', 1), rec('cavalry', 2)],
+        }));
+        assert.isTrue(judged.cause !== 'counter');
+    });
+
+    suite.test('等級差：三圍比 ≥ 1.5 判嚴重等級差並帶敵將名；排在相剋前面', () => {
+        const judged = judgeAmiCause(even({
+            enemyGeneralStats: 360,
+            playerDeploys: [rec('shield', 0), rec('shield', 1), rec('shield', 2), rec('shield', 3)],
+            enemyDeploys: [rec('cavalry', 0), rec('cavalry', 1), rec('cavalry', 2), rec('cavalry', 3)],
+        }));
+        assert.equals('level', judged.cause);
+        assert.equals('呂布', judged.params[0]);
+    });
+
+    suite.test('等級差：將階差 ≥ 3 也算嚴重；將階差 2 或三圍比 1.25 是輕度，排在五路布陣後面', () => {
+        assert.equals('level', judgeAmiCause(even({ enemyRank: 4, playerRank: 1 })).cause);
+        assert.equals('level', judgeAmiCause(even({ enemyRank: 3, playerRank: 1 })).cause);
+        assert.equals('level', judgeAmiCause(even({ enemyGeneralStats: 300 })).cause);
+        // 輕度等級差＋空路 2 路：先講五路布陣
+        const both = judgeAmiCause(even({
+            enemyGeneralStats: 300,
+            playerDeploys: [rec('infantry', 0), rec('infantry', 1), rec('infantry', 2)],
+            enemyDeploys: [rec('infantry', 0), rec('infantry', 3), rec('infantry', 4)],
+        }));
+        assert.equals('formation', both.cause);
+        // 門檻邊界：三圍比 1.24 不算
+        assert.equals('steady', judgeAmiCause(even({ enemyGeneralStats: 297 })).cause);
+    });
+
+    suite.test('五路布陣：敵軍有部署、我方沒派的空路 ≥ 2 才判；只空 1 路不判', () => {
+        const two = judgeAmiCause(even({
+            playerDeploys: [rec('infantry', 0), rec('infantry', 1), rec('infantry', 1)],
+            enemyDeploys: [rec('infantry', 0), rec('infantry', 3), rec('infantry', 4)],
+        }));
+        assert.equals('formation', two.cause);
+        assert.equals('2', two.params[0]);
+        const one = judgeAmiCause(even({
+            playerDeploys: [rec('infantry', 0), rec('infantry', 1), rec('infantry', 3)],
+            enemyDeploys: [rec('infantry', 0), rec('infantry', 3), rec('infantry', 4)],
+        }));
+        assert.equals('steady', one.cause);
+    });
+
+    suite.test('沒有明顯主因：落到 steady，只回一個輸因', () => {
+        const judged = judgeAmiCause(even());
+        assert.equals('steady', judged.cause);
+        assert.equals(0, judged.params.length);
+    });
+
+    // ── 台詞挑選 ─────────────────────────────────────────
+
+    suite.test('台詞：同種子結果固定、每種輸因至少 3 句變體、性別過濾退回全部', () => {
+        for (const cause of ['level', 'counter', 'formation', 'steady'] as const) {
+            assert.isTrue(AMI_TUTOR_CONFIG.causes[cause].lines.length >= 3, `${cause} 變體不足`);
+            assert.equals(pickAmiLine(cause, 'any', 7).key, pickAmiLine(cause, 'any', 7).key);
+        }
+        const keys = new Set([0, 1, 2].map((seed) => pickAmiLine('counter', 'female', seed).key));
+        assert.equals(3, keys.size, 'any 變體對女性玩家也要能輪到');
+        assert.isTrue(pickAmiLine('level', 'male', -1).key.startsWith('ui.guide.defeat.level.'));
+    });
+
+    suite.test('buildAmiCard：標籤與台詞鍵對得上判定結果', () => {
+        const card = buildAmiCard(even({ enemyGeneralStats: 400 }), 'any', 0);
+        assert.equals('level', card.cause);
+        assert.equals('ui.guide.defeat.tag.level', card.tagKey);
+        assert.isTrue(card.lineKey.startsWith('ui.guide.defeat.level.'));
+    });
+
+    // ── 只觸發一次 ───────────────────────────────────────
+
+    suite.test('觸發：首敗才跳；打贏、平手、主動撤退、極速決戰、守城、預覽都不跳；回合用盡照跳', () => {
+        const base = { result: 'enemy-win', isDefenseBattle: false } as const;
+        assert.isTrue(shouldShowAmiTutor({ ...base }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isTrue(shouldShowAmiTutor({ ...base, cause: 'general' }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isTrue(shouldShowAmiTutor({ ...base, retreated: true, cause: 'time-up' }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isFalse(shouldShowAmiTutor({ ...base, result: 'player-win' }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isFalse(shouldShowAmiTutor({ ...base, result: 'draw' }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isFalse(shouldShowAmiTutor({ ...base, retreated: true }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isFalse(shouldShowAmiTutor({ ...base, cause: 'auto' }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isFalse(shouldShowAmiTutor({ ...base, isDefenseBattle: true }, EMPTY_AMI_TUTOR_SAVE));
+        assert.isFalse(shouldShowAmiTutor({ ...base, isPreview: true }, EMPTY_AMI_TUTOR_SAVE));
+    });
+
+    suite.test('只觸發一次：跳出後 shown=true，第二次、第三次戰敗都不再跳', () => {
+        let save = { ...EMPTY_AMI_TUTOR_SAVE };
+        const ctx = { result: 'enemy-win', isDefenseBattle: false } as const;
+        let shown = 0;
+        for (let i = 0; i < 4; i++) {
+            if (shouldShowAmiTutor(ctx, save)) { shown += 1; save = grantAmiTutor(save); }
+        }
+        assert.equals(1, shown);
+    });
+
+    suite.test('存檔往返：首敗旗標與券狀態寫進存檔、讀回、新局重置；舊檔缺欄位視為沒出過', async () => {
+        const session = new GameSession(5);
+        session.setRosterStore(new InMemoryRosterStore());
+        const saveService = new PlayerSaveService(new MemoryStorageAdapter());
+        session.setSaveService(saveService);
+        session.setAutoSave(false);
+        assert.isFalse(session.amiTutor.shown);
+        session.setAmiTutor(grantAmiTutor(session.amiTutor));
+        const snapshot = session.createSnapshot();
+        assert.isTrue(snapshot.amiTutor?.shown === true && snapshot.amiTutor?.retryGranted === true, '快照應含 amiTutor');
+        await session.save();
+        const loaded = await saveService.load();
+        assert.isTrue(loaded?.amiTutor?.shown === true, '讀回應保留首敗旗標');
+        const fresh = new GameSession(5);
+        fresh.setRosterStore(new InMemoryRosterStore());
+        assert.isFalse(fresh.amiTutor.shown, '新工作階段預設沒出過');
+        assert.isTrue(fresh.createSnapshot().amiTutor === undefined, '全空時不寫欄位，舊檔相容');
+        assert.isFalse(normalizeAmiTutorSave({ shown: 'yes' }).shown, '型別不對視為沒出過');
+        assert.isFalse(normalizeAmiTutorSave(undefined).shown);
+    });
+
+    // ── 免費重打 ─────────────────────────────────────────
+
+    suite.test('免費重打：只有一張券，用掉後再要不給，重打後再敗不重複送', () => {
+        let save = grantAmiTutor(EMPTY_AMI_TUTOR_SAVE);
+        assert.isTrue(hasFreeRetry(save));
+        const first = consumeFreeRetry(save);
+        assert.isTrue(first.granted);
+        save = first.save;
+        assert.isFalse(hasFreeRetry(save));
+        const second = consumeFreeRetry(save);
+        assert.isFalse(second.granted);
+        assert.isTrue(second.save.retryUsed);
+        // 重打後再敗：shown 已是 true，不再跳卡也不再送券
+        assert.isFalse(shouldShowAmiTutor({ result: 'enemy-win', isDefenseBattle: false }, save));
+        assert.isFalse(hasFreeRetry(grantAmiTutor(save)) && !save.retryUsed);
+        assert.isFalse(consumeFreeRetry(EMPTY_AMI_TUTOR_SAVE).granted, '沒送過券就不能用');
+    });
+
+    suite.test('免費重打不扣資源：重打戰敗整筆略過結算；重打打贏與一般戰鬥照常結算', () => {
+        assert.isTrue(skipSettlementForFreeRetry(true, 'enemy-win'));
+        assert.isFalse(skipSettlementForFreeRetry(true, 'player-win'), '打贏要照常入帳獎勵');
+        assert.isFalse(skipSettlementForFreeRetry(true, 'draw'));
+        assert.isFalse(skipSettlementForFreeRetry(false, 'enemy-win'), '非免費重打的戰敗照常結算');
+        assert.isFalse(AMI_TUTOR_CONFIG.freeRetry.chargeStamina);
+        assert.isFalse(AMI_TUTOR_CONFIG.freeRetry.chargeResources);
+        assert.isTrue(AMI_TUTOR_CONFIG.freeRetry.keepSettlementRewards);
+        assert.equals(1, AMI_TUTOR_CONFIG.freeRetry.count);
+        // 戰場橋接層確實在結算前套用略過，且戰後清掉旗標
+        const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
+        assert.isTrue(bridge.includes('skipSettlementForFreeRetry(this._freeRetryActive, result)'), '結算入口要套用略過');
+        assert.isTrue(bridge.includes('this._freeRetryActive = false;'), '每場結束要清旗標');
+        assert.isTrue(bridge.includes("'amiRetry'"), '免費重打事件要接線');
+    });
+
+    // ── 文案與資料 ───────────────────────────────────────
+
+    suite.test('i18n 四語系齊全：名稱單一變數、台詞與標籤鍵都在，玩家文案不含 AI／系統', () => {
+        const keys: string[] = ['ui.guide.name', 'ui.guide.defeat.title', 'ui.guide.defeat.retry'];
+        for (const cause of Object.values(AMI_TUTOR_CONFIG.causes)) {
+            keys.push(cause.tagKey, ...cause.lines.map((l) => l.key));
+        }
+        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = JSON.parse(read(`assets/resources/i18n/${locale}.json`)) as Record<string, string>;
+            for (const key of keys) {
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${locale} 缺 ${key}`);
+                if (key !== 'ui.guide.name') {
+                    assert.isFalse(/\bAI\b|系統|系统/.test(dict[key]), `${locale} ${key} 不可出現 AI／系統：${dict[key]}`);
+                }
+            }
+            const lineKeys = keys.filter((k) => /^ui\.guide\.defeat\.(level|counter|formation|steady)\.\d$/.test(k));
+            for (const key of lineKeys) assert.isTrue(dict[key].includes('{0}'), `${locale} ${key} 要用 {0} 帶阿米名字，不寫死`);
+            assert.isTrue(dict['ui.guide.name'].length <= 4);
+        }
+        const zh = JSON.parse(read('assets/resources/i18n/zh-TW.json')) as Record<string, string>;
+        assert.equals('阿米', zh['ui.guide.name']);
+    });
+
+    suite.test('資料檔：優先序固定、門檻與規格一致、版面節點存在於結算窗規格', () => {
+        assert.equals('levelSevere,counter,formation,levelMild', AMI_TUTOR_CONFIG.priority.join(','));
+        assert.equals(1.5, AMI_TUTOR_CONFIG.thresholds.levelSevereStatRatio);
+        assert.equals(2, AMI_TUTOR_CONFIG.thresholds.formationEmptyLanes);
+        const layout = read('assets/resources/ui-spec/layouts/result-popup-main.json');
+        for (const name of ['AmiCard', 'AmiAvatar', 'AmiBubble', 'AmiTagLabel', 'AmiSpeechLabel', 'BtnAmiRetry']) {
+            assert.isTrue(layout.includes(`"name": "${name}"`), `版面缺 ${name}`);
+        }
+    });
+
+    return suite;
+}

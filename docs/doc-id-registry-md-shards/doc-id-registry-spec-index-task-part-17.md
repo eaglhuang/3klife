@@ -156,3 +156,5 @@
 | `doc_task_3363` | docs/agent-briefs/tasks/PROG/PROG-2-10301.md | [PROG-2-10301] 武將生活 v3 |
 | `doc_task_3364` | docs/agent-briefs/tasks/PROG/PROG-2-10307.md | [PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書 |
 | `doc_task_3368` | docs/agent-briefs/tasks/PROG/PROG-2-10289.md | [PROG-2-10289] 戰場稽核修復 |
+| `doc_task_3369` | docs/agent-briefs/tasks/PROG/PROG-2-10313.md | [PROG-2-10313] 1128 傳承規格書整合 |
+| `doc_task_3372` | docs/agent-briefs/tasks/PROG/PROG-2-10322.md | [PROG-2-10322] 戰敗結算加阿米敗戰小教學 |
