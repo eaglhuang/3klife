@@ -123,5 +123,33 @@ export function createFunPrenatalFamilySuite(): TestSuite {
         }
     });
 
+    suite.test('TC-PF-07 配對當季就排出、讀檔同事件不重複發獎、下一季換另一題；配對關窗與母親文案', () => {
+        const input = (seasonNo: number, remainingSeasons: number) => ({ mothers: [{ id: 'm1', remainingSeasons }], orphanIds: [] as string[], seasonNo, seed: 'uid' });
+        // 配對完成（受孕當季）：關窗回大廳補排，當季就有待決
+        const paired = queuePrenatalFamily(cfg, {}, input(20, 2));
+        assert.equals(1, pendingPrenatalFamilyViews(cfg, paired.state, 1).length);
+        const firstId = paired.state.m1.eventId;
+        // 重讀同存檔：不重抽、事件相同
+        const reload = (st: typeof paired.state): typeof paired.state => normalizeFunState(JSON.parse(JSON.stringify({ ...emptyFunState(), prenatalFamily: st }))).prenatalFamily;
+        const again = queuePrenatalFamily(cfg, reload(paired.state), input(20, 2));
+        assert.equals(firstId, again.state.m1.eventId);
+        assert.equals(0, again.added.length);
+        // 處理完存檔重讀：同季不再出現，也不能重複領獎
+        const done = commitPrenatalFamilyResolve(paired.state, 'm1');
+        const afterLoad = queuePrenatalFamily(cfg, reload(done), input(20, 2));
+        assert.equals(0, pendingPrenatalFamilyViews(cfg, afterLoad.state, 1).length);
+        assert.isFalse(preparePrenatalFamilyClaim(cfg, afterLoad.state, 'm1', firstId, 'A').ok);
+        // 下一季：換另一題
+        const next = queuePrenatalFamily(cfg, reload(done), input(21, 1));
+        assert.equals(1, pendingPrenatalFamilyViews(cfg, next.state, 1).length);
+        assert.isTrue(next.state.m1.eventId !== firstId);
+        // 配對畫面關窗回大廳會補開小事件窗（共用同一個 open，不另開）
+        const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const closeFn = lobby.slice(lobby.indexOf('private _closeBondingSetup'), lobby.indexOf('private _refreshBondingSetup'));
+        assert.isTrue(closeFn.includes('_childGrowthPopup?.open()'));
+        // 母親不報年齡，改寫「待產中」，四語都有
+        for (const loc of LOCALES) assert.isTrue(/\{0\}/.test(table(loc)['ui.child.growth.mother'] ?? ''));
+    });
+
     return suite;
 }

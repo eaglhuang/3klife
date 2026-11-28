@@ -1532,6 +1532,7 @@
   "bloodline.event.y5.resB": "众人齐心推车，还交到了要好的同窗好友！",
   "ui.child.growth.title": "孩子的成长小事",
   "ui.child.growth.child": "{0}（{1} 岁）",
+  "ui.child.growth.mother": "{0}（待产中）",
   "ui.child.growth.hint": "二选一，没有标准答案，只有不同的后果",
   "ui.child.growth.close": "稍后再说",
   "ui.child.growth.more": "还有 {0} 件小事等你处理",

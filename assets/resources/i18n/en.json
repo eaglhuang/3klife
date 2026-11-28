@@ -1532,6 +1532,7 @@
   "bloodline.event.y5.resB": "Teamwork saved the day and made a lifelong friend!",
   "ui.child.growth.title": "A Little Growing-Up Moment",
   "ui.child.growth.child": "{0} (age {1})",
+  "ui.child.growth.mother": "{0} (expecting)",
   "ui.child.growth.hint": "Pick one. No right answer, only different consequences.",
   "ui.child.growth.close": "Maybe Later",
   "ui.child.growth.more": "{0} more little moments waiting",
