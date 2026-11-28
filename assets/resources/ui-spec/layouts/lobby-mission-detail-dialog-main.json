@@ -119,21 +119,21 @@
                       {
                         "type": "panel",
                         "name": "IntelPercentChip",
-                        "width": 108,
+                        "width": 64,
                         "height": 26,
                         "skinSlot": "mission.dialog.badge.intel",
                         "layout": {
                           "type": "horizontal",
-                          "spacing": 2,
-                          "paddingLeft": 10,
-                          "paddingRight": 10
+                          "spacing": 0,
+                          "paddingLeft": 8,
+                          "paddingRight": 8
                         },
                         "children": [
                           {
                             "type": "label",
                             "name": "IntelPercentValue",
                             "id": "intelPercentValue",
-                            "width": 54,
+                            "width": 28,
                             "height": 18,
                             "styleSlot": "mission.dialog.label.badge",
                             "bind": "intelRevealPercent"
@@ -141,7 +141,7 @@
                           {
                             "type": "label",
                             "name": "IntelPercentUnit",
-                            "width": 16,
+                            "width": 14,
                             "height": 18,
                             "text": "%",
                             "styleSlot": "mission.dialog.label.badge"
@@ -426,30 +426,6 @@
                         ]
                       },
                       {
-                        "type": "panel",
-                        "name": "VolunteerBadge",
-                        "id": "volunteerBadge",
-                        "width": 180,
-                        "height": 28,
-                        "skinSlot": "mission.dialog.badge.volunteer",
-                        "bind": "volunteerBadgeVisible",
-                        "children": [
-                          {
-                            "type": "label",
-                            "name": "VolunteerBadgeLabel",
-                            "id": "volunteerBadgeLabel",
-                            "widget": {
-                              "top": 6,
-                              "left": 0,
-                              "right": 0
-                            },
-                            "height": 16,
-                            "styleSlot": "mission.dialog.label.badge",
-                            "bind": "volunteerBadgeLabel"
-                          }
-                        ]
-                      },
-                      {
                         "type": "label",
                         "name": "GeneralSelectHintLabel",
                         "id": "generalSelectHintLabel",
@@ -704,10 +680,10 @@
                                 "type": "label",
                                 "name": "BaseRewardTitleLabel",
                                 "width": "100%",
-                                "height": 16,
+                                "height": 18,
                                 "textKey": "mission.detail.ui.reward_base",
                                 "text": "基礎獎勵",
-                                "styleSlot": "mission.dialog.label.badge"
+                                "styleSlot": "mission.dialog.label.cost"
                               },
                               {
                                 "type": "label",
@@ -738,10 +714,10 @@
                                 "type": "label",
                                 "name": "PerfectRewardTitleLabel",
                                 "width": "100%",
-                                "height": 16,
+                                "height": 18,
                                 "textKey": "mission.detail.ui.reward_perfect",
                                 "text": "完美達成加成",
-                                "styleSlot": "mission.dialog.label.badge"
+                                "styleSlot": "mission.dialog.label.cost"
                               },
                               {
                                 "type": "label",
@@ -788,23 +764,11 @@
                 },
                 "children": [
                   {
-                    "type": "toggle",
-                    "name": "AiDelegateToggle",
-                    "id": "aiDelegateToggle",
-                    "width": 150,
-                    "height": 28,
-                    "skinSlot": "mission.dialog.toggle",
-                    "styleSlot": "mission.dialog.label.button",
-                    "textKey": "mission.detail.ui.ai_delegate",
-                    "text": "AI 委任",
-                    "bind": "aiDelegateChecked"
-                  },
-                  {
                     "type": "label",
                     "name": "AiDelegateHintLabel",
                     "id": "aiDelegateHintLabel",
                     "width": "100%",
-                    "height": 20,
+                    "height": 40,
                     "styleSlot": "mission.dialog.label.muted",
                     "bind": "aiDelegateHintLabel"
                   }

@@ -35,10 +35,10 @@ export function hallMissionDialogStateOf(row: Readonly<HallTaskRow>, boardLabel:
 
 /** 委任失敗原因 → 給玩家看的提示（暫定文案）。 */
 export function hallAssignNoticeOf(result: HallAutoAssignResult): string {
-    if (result.ok === true) return '已委任，由 AI 選將出戰';
+    if (result.ok === true) return '已委任，由阿米選將出戰';
     switch (result.reason) {
         case 'not-enabled':
-            return '此任務未開放 AI 委任';
+            return '此任務未開放委任';
         case 'task-already-assigned':
             return '此任務已在委任中';
         case 'no-candidate':

@@ -110,7 +110,9 @@ export class I18nSystem {
     t(key: string, ...args: string[]): string {
         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
-        return fillI18nArgs(str, args);
+        // {@key} 引用另一個字串（例：新手引導官代號 {@ui.guide.name}），改名只改一處
+        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+        return fillI18nArgs(resolved, args);
     }
 
     /**

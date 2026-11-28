@@ -98,7 +98,9 @@ export function candidateOptions(candidates: readonly CandidateView[], blockLabe
             unavailable.push({ id: c.generalId, label: c.name, group: 'unavailable', blockedText: blockLabel ? c.block.map(blockLabel).join('、') : c.blockText });
         }
     }
-    return [...available, ...unavailable];
+    // 毛遂自薦者排最上方（穩定排序，其餘保持服務排序）
+    const raised = available.filter((o) => o.volunteer === true);
+    return [...raised, ...available.filter((o) => o.volunteer !== true), ...unavailable];
 }
 
 // ───────────────────────── 詳情視窗 state ─────────────────────────
@@ -134,8 +136,6 @@ export interface MissionDialogState {
     envScoutTerrainLine: string;
     envScoutWeatherLine: string;
     generalSelectHintLabel: string;
-    volunteerBadgeVisible: boolean;
-    volunteerBadgeLabel: string;
     costFoodValueLabel: string;
     costFoodRatio: number;
     costTroopValueLabel: string;
@@ -258,8 +258,6 @@ ${ctx.jargonGuide}` : intelHint;
         envScoutTerrainLine: factsLine || T('mission.detail.no_intel', '尚未探得敵情'),
         envScoutWeatherLine: ctx.weatherLine ?? `${labeled(labelRisk, revealableText(d.risk, tr), colon, '風險')}・${periodText}`,
         generalSelectHintLabel: active && card?.executorName ? T('mission.detail.rate_executor', '{0}・{1}出任務中', rateLine, card.executorName) : rateLine,
-        volunteerBadgeVisible: !active && picked?.volunteer === true,
-        volunteerBadgeLabel: !active && picked?.volunteer === true ? T('mission.detail.volunteer_badge', '{0} 毛遂自薦', picked.name) : '',
         costFoodValueLabel: costLabel(d.cost.grain, ctx.stock.grain, tr),
         costFoodRatio: ratio(d.cost.grain, 400),
         costTroopValueLabel: costLabel(d.cost.troops, ctx.stock.troops, tr),
@@ -273,7 +271,7 @@ ${ctx.jargonGuide}` : intelHint;
         costTimeRatio: ratio(d.durationSeasons, 3),
         rewardBaseLabel: revealableText(d.reward, tr),
         rewardPerfectLabel: perfectRewardLabel(d, revealIntel, tr),
-        aiDelegateHintLabel: active ? T('mission.detail.ai_active', '已派出，不能更換武將') : free.length > 0 ? T('mission.detail.ai_hint', '委任：系統依武將記憶與適性選人') : noCandidateText,
+        aiDelegateHintLabel: active ? T('mission.detail.ai_active', '已派出，不能更換武將') : free.length > 0 ? T('mission.detail.ai_hint', '委任：阿米依武將記憶與適性選人') : noCandidateText,
         availableActions: offered,
         actionBlockedText: blocked,
         locked: active,

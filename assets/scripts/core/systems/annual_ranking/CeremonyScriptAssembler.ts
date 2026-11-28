@@ -123,7 +123,7 @@ export class CeremonyScriptAssembler {
       type: 'MONARCH_HOLOGRAM_CONNECT',
       order: cueOrder++,
       speakerId: 'system',
-      speakerName: '雲端金殿系統',
+      speakerName: '雲端金殿',
       dialogueText: `跨伺服器金殿全息投影連線就緒，曹操、劉備、孫權等各路諸侯全息投影已入場入座觀禮！`,
       hologramMonarchs: holograms,
       durationMs: 2500
@@ -257,7 +257,7 @@ export class CeremonyScriptAssembler {
         {
           hostId: 'shi_xiaojing',
           name: '史小境',
-          title: '頭盔 AI 客服',
+          title: '頭盔阿米客服',
           avatarSpritePath: 'sprites/ui_families/ceremony/hosts/shi_xiaojing',
           isFirstYearHost: true
         },

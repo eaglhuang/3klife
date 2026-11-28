@@ -65,18 +65,6 @@
       "description": "目前下拉選中的行動武將顯示文字。",
       "bindPath": "DialogCard/Body/ColRight/AssignmentPanel/GeneralSelectButton/SelectedGeneralLabel"
     },
-    "volunteerBadgeVisible": {
-      "type": "boolean",
-      "required": true,
-      "description": "是否顯示武將毛遂自薦標記。",
-      "bindPath": "DialogCard/Body/ColRight/AssignmentPanel/VolunteerBadge"
-    },
-    "volunteerBadgeLabel": {
-      "type": "string",
-      "required": true,
-      "description": "毛遂自薦標記文字，例如 關羽 毛遂自薦。",
-      "bindPath": "DialogCard/Body/ColRight/AssignmentPanel/VolunteerBadge/VolunteerBadgeLabel"
-    },
     "generalSelectHintLabel": {
       "type": "string",
       "required": true,
@@ -145,12 +133,6 @@
       "description": "完美達成加成內容。",
       "bindPath": "DialogCard/Body/ColRight/RewardPanel/RewardRow/PerfectRewardCard/RewardPerfectLabel"
     },
-    "aiDelegateChecked": {
-      "type": "boolean",
-      "required": true,
-      "description": "AI 委任勾選狀態。",
-      "bindPath": "DialogCard/FooterBar/AiDelegateRow/AiDelegateToggle"
-    },
     "aiDelegateHintLabel": {
       "type": "string",
       "required": true,
@@ -177,8 +159,6 @@
     "envScoutTerrainLine",
     "envScoutWeatherLine",
     "selectedGeneralLabel",
-    "volunteerBadgeVisible",
-    "volunteerBadgeLabel",
     "generalSelectHintLabel",
     "costFoodValueLabel",
     "costFoodRatio",
@@ -191,7 +171,6 @@
     "costTimeRatio",
     "rewardBaseLabel",
     "rewardPerfectLabel",
-    "aiDelegateChecked",
     "aiDelegateHintLabel"
   ]
 }

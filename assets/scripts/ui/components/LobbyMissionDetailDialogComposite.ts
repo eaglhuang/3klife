@@ -10,7 +10,6 @@ import {
     Label,
     Layout,
     Node,
-    Toggle,
     Tween,
     UIOpacity,
     UITransform,
@@ -74,8 +73,6 @@ const CONTRACT: ContentContractRef = {
         'envScoutTerrainLine',
         'envScoutWeatherLine',
         'selectedGeneralLabel',
-        'volunteerBadgeVisible',
-        'volunteerBadgeLabel',
         'generalSelectHintLabel',
         'costFoodValueLabel',
         'costTroopValueLabel',
@@ -113,8 +110,6 @@ export interface LobbyMissionDetailDialogContentState {
     /** 環境偵察：天氣預報一行（PROG-2-0403） */
     envScoutWeatherLine: string;
     selectedGeneralLabel: string;
-    volunteerBadgeVisible: boolean;
-    volunteerBadgeLabel: string;
     generalSelectHintLabel: string;
     costFoodValueLabel: string;
     costFoodRatio: number;
@@ -127,7 +122,6 @@ export interface LobbyMissionDetailDialogContentState {
     costTimeRatio: number;
     rewardBaseLabel: string;
     rewardPerfectLabel: string;
-    aiDelegateChecked: boolean;
     aiDelegateHintLabel: string;
     availableActions?: LobbyMissionActionKey[];
     /** 停用原因（大廳任務完整循環 §6）：有填的行動一律不可按，點了顯示這段文字（PROG-2-9130） */
@@ -166,7 +160,6 @@ export interface LobbyMissionDetailDialogOpenPayload {
     /** 情報未滿按執行時的「是否再探一次？」選擇（PROG-2-0460）；沒有提供時沿用直接執行。 */
     onIntelConfirmRequested?: (snapshot: LobbyMissionDetailDialogSnapshot) => Promise<IntelConfirmChoice>;
     onGeneralSelected?: (general: MissionGeneralOption, snapshot: LobbyMissionDetailDialogSnapshot) => void | Promise<void>;
-    onAiDelegateChanged?: (checked: boolean, snapshot: LobbyMissionDetailDialogSnapshot) => void | Promise<void>;
 }
 
 @ccclass('LobbyMissionDetailDialogComposite')
@@ -201,18 +194,15 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         return hex ? new Color().fromHEX(hex) : fallback;
     }
     private _dialogCardOpacity: UIOpacity | null = null;
-    private _aiDelegateToggle: Toggle | null = null;
     private _actionButtons: Record<LobbyMissionActionKey, Button | null> = {
         're-scout': null,
         execute: null,
         wait: null,
         assign: null,
     };
-    private _suppressAiDelegateEvent = false;
     private _onActionSelected: LobbyMissionDetailDialogOpenPayload['onActionSelected'] | null = null;
     private _onIntelConfirmRequested: LobbyMissionDetailDialogOpenPayload['onIntelConfirmRequested'] | null = null;
     private _onGeneralSelected: LobbyMissionDetailDialogOpenPayload['onGeneralSelected'] | null = null;
-    private _onAiDelegateChanged: LobbyMissionDetailDialogOpenPayload['onAiDelegateChanged'] | null = null;
 
     protected onLoad(): void {
         services().initialize(this.node);
@@ -236,7 +226,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         this._scrollContent = this._dialogCard;
         this._scrollContentTransform = null;
         this._scrollContentLayout = null;
-        this._aiDelegateToggle = binder.getNode('aiDelegateToggle')?.getComponent(Toggle) ?? null;
         this._actionButtons['re-scout'] = binder.getButton('btnScout');
         this._actionButtons.execute = binder.getButton('btnExecute');
         this._actionButtons.wait = binder.getButton('btnWait');
@@ -256,7 +245,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         this._onActionSelected = payload?.onActionSelected ?? null;
         this._onIntelConfirmRequested = payload?.onIntelConfirmRequested ?? null;
         this._onGeneralSelected = payload?.onGeneralSelected ?? null;
-        this._onAiDelegateChanged = payload?.onAiDelegateChanged ?? null;
         this.onRequestClose = payload?.onRequestClose ?? null;
 
         this._setDropdownVisible(false);
@@ -314,18 +302,12 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         this.onRequestClose = null;
         this._onActionSelected = null;
         this._onGeneralSelected = null;
-        this._onAiDelegateChanged = null;
         this._currentState = null;
         this._stateKey = DEFAULT_STATE_KEY;
         this._selectedGeneralId = null;
         this._selectedGeneralLabel = '';
         this._selectedGeneralVolunteer = false;
         this._availableGenerals = [];
-        this._suppressAiDelegateEvent = true;
-        if (this._aiDelegateToggle) {
-            this._aiDelegateToggle.isChecked = false;
-        }
-        this._suppressAiDelegateEvent = false;
         this._setDropdownVisible(false);
         this._setScrollContentBaseHeight();
     }
@@ -342,12 +324,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         selectButton.target = selectButton.node;
         selectButton.node.off(Button.EventType.CLICK);
         selectButton.node.on(Button.EventType.CLICK, this._onGeneralSelectButtonClick, this);
-
-        if (!this._aiDelegateToggle) {
-            throw new Error('[LobbyMissionDetailDialogComposite] missing aiDelegateToggle');
-        }
-        this._aiDelegateToggle.node.off('toggle', this._onAiDelegateToggleChanged, this);
-        this._aiDelegateToggle.node.on('toggle', this._onAiDelegateToggleChanged, this);
 
         for (const action of Object.keys(ACTION_BUTTON_IDS) as LobbyMissionActionKey[]) {
             const button = this._actionButtons[action];
@@ -412,14 +388,11 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
 
         const availableGenerals = this._normalizeGeneralOptions(
             payload?.availableGenerals,
-            mergedState.selectedGeneralLabel,
-            mergedState.volunteerBadgeVisible,
         );
         const selectedGeneral = this._resolveSelectedGeneral(
             availableGenerals,
             payload,
             mergedState.selectedGeneralLabel,
-            mergedState.volunteerBadgeVisible,
         );
 
         return {
@@ -467,8 +440,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
 
     private _normalizeGeneralOptions(
         options: MissionGeneralOption[] | undefined,
-        selectedLabel: string,
-        volunteerVisible: boolean,
     ): MissionGeneralOption[] {
         const source = Array.isArray(options) ? options : [];
         const normalized = source
@@ -476,7 +447,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             .map((item, index) => ({
                 id: (item.id?.trim() || `${item.label.trim()}-${index}`),
                 label: item.label.trim(),
-                volunteer: item.volunteer === true || (item.label.trim() === selectedLabel && volunteerVisible),
+                volunteer: item.volunteer === true,
                 ...(item.blockedText ? { blockedText: item.blockedText } : {}),
                 ...(item.memoryHint ? { memoryHint: item.memoryHint } : {}),
                 ...(item.group ? { group: item.group } : {}),
@@ -490,7 +461,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         options: MissionGeneralOption[],
         payload: LobbyMissionDetailDialogOpenPayload | undefined,
         stateLabel: string,
-        stateVolunteerVisible: boolean,
     ): MissionGeneralOption {
         const payloadId = payload?.selectedGeneralId?.trim() ?? '';
         const payloadLabel = payload?.selectedGeneralLabel?.trim() ?? '';
@@ -508,7 +478,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         return {
             id: selected?.id ?? payloadId ?? payloadLabel ?? 'general-unknown',
             label: payloadLabel || selected?.label || stateLabel || this._mt('mission.detail.unspecified_general', '未指定武將'),
-            volunteer: payload?.selectedGeneralVolunteer ?? selected?.volunteer ?? stateVolunteerVisible,
+            volunteer: payload?.selectedGeneralVolunteer ?? selected?.volunteer ?? false,
         };
     }
 
@@ -531,12 +501,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             this._contentSchema,
             bindingState,
         );
-
-        this._suppressAiDelegateEvent = true;
-        if (this._aiDelegateToggle) {
-            this._aiDelegateToggle.isChecked = snapshot.aiDelegateChecked;
-        }
-        this._suppressAiDelegateEvent = false;
 
         this._applyRatios(snapshot);
         this._tintLockedHint(snapshot.locked === true);
@@ -635,8 +599,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             envScoutTerrainLine: snapshot.envScoutTerrainLine,
             envScoutWeatherLine: snapshot.envScoutWeatherLine,
             selectedGeneralLabel: snapshot.selectedGeneralLabel,
-            volunteerBadgeVisible: snapshot.volunteerBadgeVisible,
-            volunteerBadgeLabel: snapshot.volunteerBadgeLabel,
             generalSelectHintLabel: snapshot.generalSelectHintLabel,
             costFoodValueLabel: snapshot.costFoodValueLabel,
             costTroopValueLabel: snapshot.costTroopValueLabel,
@@ -683,7 +645,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             availableActions: snapshot.availableActions,
             intelRevealPercent: snapshot.intelRevealPercent,
             selectedGeneralId: snapshot.selectedGeneralId,
-            aiDelegateChecked: snapshot.aiDelegateChecked,
         });
 
         for (const action of Object.keys(ACTION_BUTTON_IDS) as LobbyMissionActionKey[]) {
@@ -902,7 +863,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         layout.resizeMode = Layout.ResizeMode.NONE;
 
         const hasHint = !!option.memoryHint;
-        const nameWidth = hasHint ? 120 : Math.max(220, rowWidth - 150);
+        const raised = option.volunteer === true && !option.blockedText;
+        const nameWidth = hasHint ? 120 : raised ? 96 : Math.max(220, rowWidth - 150);
         this._createDropdownLabel(
             rowNode,
             `GeneralOptionName_${this._sanitizeNodeName(option.id)}`,
@@ -912,30 +874,41 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             this._tok('settle.dropdown.text', new Color(255, 243, 214, 255)),
             Label.HorizontalAlign.LEFT,
         );
+        // 毛遂自薦：名字後面直接接紅字「（舉手）」；不可派者在右側顯示原因
+        if (raised) {
+            this._createDropdownLabel(
+                rowNode,
+                `GeneralOptionRaised_${this._sanitizeNodeName(option.id)}`,
+                70,
+                this._mt('mission.detail.volunteer_raised', '（舉手）'),
+                14,
+                this._tok('settle.dropdown.raised', new Color(255, 96, 84, 255)),
+                Label.HorizontalAlign.LEFT,
+            );
+        }
         if (hasHint) {
             // 記憶提示（例「曾 3 次勝任軍事」）：名字旁的小字，可派者才有
             this._createDropdownLabel(
                 rowNode,
                 `GeneralOptionHint_${this._sanitizeNodeName(option.id)}`,
-                Math.max(120, rowWidth - nameWidth - 150 - 44),
+                Math.max(120, rowWidth - nameWidth - 150 - 44 - (raised ? 70 : 0)),
                 option.memoryHint ?? '',
                 14,
                 this._tok('settle.dropdown.hint', new Color(232, 200, 140, 255)),
                 Label.HorizontalAlign.LEFT,
             );
         }
-
-        const badgeVisible = !!option.blockedText || option.volunteer === true || (option.label === this._selectedGeneralLabel && this._selectedGeneralVolunteer);
-        const badgeNode = this._createDropdownLabel(
-            rowNode,
-            `GeneralOptionBadge_${this._sanitizeNodeName(option.id)}`,
-            option.blockedText ? 150 : 110,
-            option.blockedText ?? this._mt('mission.detail.volunteer', '毛遂自薦'),
-            14,
-            option.blockedText ? this._tok('settle.dropdown.blocked', new Color(255, 138, 122, 255)) : this._tok('settle.dropdown.badge', new Color(255, 210, 122, 255)),
-            Label.HorizontalAlign.RIGHT,
-        );
-        badgeNode.active = badgeVisible;
+        if (option.blockedText) {
+            this._createDropdownLabel(
+                rowNode,
+                `GeneralOptionBadge_${this._sanitizeNodeName(option.id)}`,
+                150,
+                option.blockedText,
+                14,
+                this._tok('settle.dropdown.blocked', new Color(255, 138, 122, 255)),
+                Label.HorizontalAlign.RIGHT,
+            );
+        }
 
         button.node.off(Button.EventType.CLICK);
         button.node.on(Button.EventType.CLICK, () => {
@@ -1013,15 +986,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         this._selectedGeneralLabel = option.label;
         this._selectedGeneralVolunteer = option.volunteer === true;
 
-        const badgeVisible = option.volunteer === true;
-        const badgeLabel = badgeVisible ? this._mt('mission.detail.volunteer_badge', '{0} 毛遂自薦', option.label) : '';
-
         this._templateBinder?.setTexts({
             selectedGeneralLabel: option.label,
-            volunteerBadgeLabel: badgeLabel,
-        });
-        this._templateBinder?.setActives({
-            volunteerBadge: badgeVisible,
         });
 
         const snapshot = this._buildSnapshot();
@@ -1042,7 +1008,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             availableActions: snapshot.availableActions,
             intelRevealPercent: snapshot.intelRevealPercent,
             selectedGeneralId: snapshot.selectedGeneralId,
-            aiDelegateChecked: snapshot.aiDelegateChecked,
         }).states[action];
         const customBlock = snapshot.actionBlockedText?.[action];
         if (!blocked.enabled || customBlock) {
@@ -1074,28 +1039,6 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             return (await this._onActionSelected(action, snapshot)) !== false;
         }
         return true;
-    }
-
-    private _onAiDelegateToggleChanged(toggle: Toggle): void {
-        if (this._suppressAiDelegateEvent) {
-            return;
-        }
-
-        const checked = toggle.isChecked;
-        if (this._currentState) {
-            this._currentState = {
-                ...this._currentState,
-                aiDelegateChecked: checked,
-            };
-        }
-
-        const snapshot = this._buildSnapshot();
-        if (!snapshot) {
-            return;
-        }
-
-        this.node.emit('ai-delegate-changed', { checked, snapshot });
-        void Promise.resolve(this._onAiDelegateChanged?.(checked, snapshot));
     }
 
     private _playEnterTransition(): void {
