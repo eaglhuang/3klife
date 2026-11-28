@@ -1,6 +1,6 @@
 {
-  "schema": "street-qhead-proto.v1",
-  "note": "市井大街 Q 頭生活雛形（PROG-2-10258）。座標單位：lanes／connectorsX／xMin／xMax／venues 為行走遮罩座標（1024x384），乘 world.maskScale 才是全景像素。走道由 mkt_walkmask.png 的白色橫帶預先轉出（y 為帶中心），連通巷是遮罩上貫穿各帶的縱向窄道。",
+  "schema": "street-qhead-proto.v2",
+  "note": "市井大街 Q 頭生活雛形（PROG-2-10258）。座標單位：lanes／connectorsX／xMin／xMax／venues 為行走遮罩座標（1024x384），乘 world.maskScale 才是全景像素。走道由 mkt_walkmask.png 的白色橫帶預先轉出（y 為帶中心），連通巷是遮罩上貫穿各帶的縱向窄道。 v2（PROG-2-10279）：B 款 Q 大頭（無身體），頭下方名字標籤＋精力條＋橢圓陰影。head.sizePx＝近處頭徑（世界像素）；box＝頭下資訊區高度（liftD，單位頭徑）／透視／框色／間距；headSource＝頭像來源優先序；cast.gender＝M／F。",
   "world": {
     "width": 4096,
     "height": 1536,
@@ -9,8 +9,8 @@
     "rightTex": "life/mkt/mkt_L1_right/spriteFrame"
   },
   "head": {
-    "sizePx": 124,
-    "lift": 34,
+    "sizePx": 115,
+    "lift": 0,
     "bodyScale": 0.7
   },
   "lanes": [
@@ -136,7 +136,8 @@
     "padPx": 16,
     "gapPx": 10,
     "tailPx": 14,
-    "maxLinesCjk": 3
+    "maxLinesCjk": 3,
+    "maxShown": 2
   },
   "camera": {
     "startVenue": "mkt_tavern",
@@ -152,7 +153,8 @@
         "dy": -0.08
       },
       "forceVenue": "mkt_tavern",
-      "role": "drinker"
+      "role": "drinker",
+      "gender": "M"
     },
     {
       "id": "guan_yu",
@@ -163,7 +165,8 @@
         "dy": -0.1
       },
       "forceVenue": "mkt_tavern",
-      "role": "drinker"
+      "role": "drinker",
+      "gender": "M"
     },
     {
       "id": "liu_bei",
@@ -175,7 +178,8 @@
       },
       "role": "stroller",
       "forceVenue": "mkt_inn",
-      "firstGoto": "mkt_theater"
+      "firstGoto": "mkt_theater",
+      "gender": "M"
     },
     {
       "id": "zhuge_liang",
@@ -187,7 +191,8 @@
       },
       "role": "stroller",
       "forceVenue": "mkt_teahouse",
-      "firstGoto": "mkt_theater"
+      "firstGoto": "mkt_theater",
+      "gender": "M"
     },
     {
       "id": "zhao_yun",
@@ -198,7 +203,8 @@
         "dy": -0.1
       },
       "forceVenue": "mkt_street",
-      "role": "jumper"
+      "role": "jumper",
+      "gender": "M"
     },
     {
       "id": "cao_cao",
@@ -208,7 +214,8 @@
         "scale": 1.4,
         "dy": -0.1
       },
-      "role": "stroller"
+      "role": "stroller",
+      "gender": "M"
     },
     {
       "id": "diao_chan",
@@ -218,7 +225,8 @@
         "scale": 1.4,
         "dy": -0.1
       },
-      "role": "stroller"
+      "role": "stroller",
+      "gender": "F"
     },
     {
       "id": "sun_shangxiang",
@@ -229,7 +237,56 @@
         "dy": -0.1
       },
       "forceVenue": "mkt_teahouse",
-      "role": "jumper"
+      "role": "jumper",
+      "gender": "F"
+    },
+    {
+      "id": "zhang_liao",
+      "avatar": "sprites/generals/avatars/zhang_liao_avatar/texture",
+      "nameKey": "life.street.name.zhang_liao",
+      "crop": {
+        "scale": 1.4,
+        "dy": -0.1
+      },
+      "gender": "M",
+      "forceVenue": "mkt_bookshop",
+      "role": "stroller"
+    },
+    {
+      "id": "zhang_he",
+      "avatar": "sprites/generals/avatars/zhang_he_avatar/texture",
+      "nameKey": "life.street.name.zhang_he",
+      "crop": {
+        "scale": 1.4,
+        "dy": -0.1
+      },
+      "gender": "M",
+      "forceVenue": "mkt_clinic",
+      "role": "stroller"
+    },
+    {
+      "id": "huang_zhong",
+      "avatar": "sprites/generals/avatars/huang_zhong_avatar/texture",
+      "nameKey": "life.street.name.huang_zhong",
+      "crop": {
+        "scale": 1.4,
+        "dy": -0.1
+      },
+      "gender": "M",
+      "forceVenue": "mkt_grocery",
+      "role": "stroller"
+    },
+    {
+      "id": "gan_ning",
+      "avatar": "sprites/generals/avatars/gan_ning_avatar/texture",
+      "nameKey": "life.street.name.gan_ning",
+      "crop": {
+        "scale": 1.4,
+        "dy": -0.1
+      },
+      "gender": "M",
+      "forceVenue": "mkt_gamble",
+      "role": "stroller"
     }
   ],
   "dialogues": [
@@ -360,5 +417,28 @@
         }
       ]
     }
-  ]
+  ],
+  "box": {
+    "liftD": 0.55,
+    "scaleFar": 0.7,
+    "topMarginPct": 0.15,
+    "minGapD": 1.3,
+    "separateSpeed": 140,
+    "frameColor": {
+      "M": "78BEFF",
+      "F": "FF7DAF"
+    },
+    "outline": "FFFFFF",
+    "ringPx": 7,
+    "outlinePx": 3
+  },
+  "headSource": {
+    "qheadDir": "sprites/generals/qhead",
+    "qheadSuffix": "_qhead",
+    "textureSub": "texture",
+    "order": [
+      "qhead",
+      "avatar"
+    ]
+  }
 }

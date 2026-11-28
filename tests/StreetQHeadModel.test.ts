@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    canMeet, clampWalkX, createWalker, estimateBubbleSize, laneYpx, layoutBubbles, nearestLane, pickDialogue, planPath,
+    canMeet, clampWalkX, createWalker, energyOf, estimateBubbleSize, groupHeight, headSourceCandidates, laneYpx, perspectiveScale, renderFootY, resolveHeadSource, separateActors, layoutBubbles, nearestLane, pickDialogue, planPath,
     stepWalker, venuePoint,
 } from '../assets/scripts/ui/life/StreetQHeadModel';
 import type { BubbleRequest, StreetQHeadConfig } from '../assets/scripts/ui/life/StreetQHeadModel';
@@ -133,6 +133,54 @@ export function createStreetQHeadModelSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('B 款：頭像來源 Q 頭優先、沒有才退立繪頭像；性別色與資料表一致', () => {
+        const generals = read('generals.json') as Array<{ id: string; gender: string }>;
+        for (const c of cfg.cast) {
+            const cands = headSourceCandidates(cfg, c);
+            assert.equals(cands[0].kind, 'qhead');
+            assert.equals(cands[cands.length - 1].path, c.avatar);
+            assert.isTrue(resolveHeadSource(cfg, c, () => true)!.kind === 'qhead');
+            assert.isTrue(resolveHeadSource(cfg, c, (pp) => pp === c.avatar)!.kind === 'avatar');
+            assert.isTrue(resolveHeadSource(cfg, c, () => false) === null);
+            const g = generals.find((x) => x.id === c.id.replace(/_/g, '-'));
+            if (g) assert.equals(c.gender === 'F', g.gender === '女', `性別不一致 ${c.id}`);
+            assert.isTrue(!!cfg.box.frameColor[c.gender]);
+        }
+        assert.equals(cfg.box.frameColor.F, 'FF7DAF');
+        assert.equals(cfg.box.frameColor.M, '78BEFF');
+        const qdir = path.join(__dirname, '..', 'assets', 'resources', cfg.headSource.qheadDir);
+        assert.isTrue(fs.readdirSync(qdir).filter((f) => f.endsWith('.png')).length >= 4, 'qhead 目錄至少 4 張');
+    });
+
+    suite.test('B 款：近大遠小、上緣 15% 禁區、頭徑 7～8% 畫高', () => {
+        const ys = cfg.lanes.map((l) => l.y * cfg.world.maskScale);
+        const far = perspectiveScale(cfg, Math.min(...ys));
+        const near = perspectiveScale(cfg, Math.max(...ys));
+        assert.isTrue(Math.abs(far - cfg.box.scaleFar) < 1e-6 && Math.abs(near - 1) < 1e-6);
+        const nearPct = cfg.head.sizePx / cfg.world.height;
+        assert.isTrue(nearPct >= 0.07 && nearPct <= 0.08, `近處頭徑占畫高 ${nearPct}`);
+        for (const y of ys) {
+            const top = renderFootY(cfg, y) - groupHeight(cfg, renderFootY(cfg, y));
+            assert.isTrue(top >= cfg.box.topMarginPct * cfg.world.height - 1, `頭頂進了上緣禁區 y=${y}`);
+            assert.isTrue(renderFootY(cfg, y) >= y);
+        }
+    });
+
+    suite.test('B 款：兩人太近會被推開，不疊', () => {
+        const y = laneYpx(cfg, 1);
+        const items = [{ x: 1000, y }, { x: 1010, y }, { x: 1020, y }];
+        for (let i = 0; i < 200; i++) separateActors(cfg, items, 4);
+        const D = cfg.head.sizePx * perspectiveScale(cfg, y);
+        for (let i = 0; i < items.length - 1; i++) assert.isTrue(Math.abs(items[i + 1].x - items[i].x) >= D * cfg.box.minGapD - 2, '仍重疊');
+    });
+
+    suite.test('B 款：泡泡同時最多 2、精力假資料在 0～1、真資料優先', () => {
+        assert.isTrue(cfg.bubble.maxShown === 2);
+        for (let t = 0; t < 600; t += 37) for (const c of cfg.cast) { const e = energyOf(c.id, t, null); assert.isTrue(e >= 0 && e <= 1); }
+        assert.equals(energyOf('x', 0, () => 0.42), 0.42);
+        assert.equals(energyOf('x', 0, () => 3), 1);
     });
 
     return suite;
