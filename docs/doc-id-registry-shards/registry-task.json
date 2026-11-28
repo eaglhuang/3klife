@@ -18094,5 +18094,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10301.md",
     "title": "[PROG-2-10301] 武將生活 v3",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3365",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10289.md",
+    "title": "[PROG-2-10289] 戰場稽核修復",
+    "category": "task"
   }
 ]
