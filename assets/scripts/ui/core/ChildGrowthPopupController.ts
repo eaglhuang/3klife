@@ -7,6 +7,7 @@
  * 「稍後再說」只收起、不丟事件（待決留在存檔，下次開窗再問）。
  * 沿用季報彈窗的做法：UCUF 畫面由宿主掛載，開窗守衛 canOpen 不允許時合併成一筆待開請求。
  */
+import { isPrenatalFamilyEventId } from '../../core/fun/FunPrenatalFamily';
 import type { FamilyGrowthEventView } from '../../shared/api/ApiCommands';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
@@ -40,7 +41,8 @@ export function childGrowthPopupView(
     return {
         texts: {
             cgTitle: t(event.titleKey),
-            cgChild: t('ui.child.growth.child', child.name, String(child.age)),
+            // 待產期家庭小事件的 childId 放的是母親：只寫名字與待產，不報年齡（PROG-2-10334）
+            cgChild: isPrenatalFamilyEventId(event.eventId) ? t('ui.child.growth.mother', child.name) : t('ui.child.growth.child', child.name, String(child.age)),
             cgDesc: t(event.descKey),
             cgHint: t('ui.child.growth.hint'),
             btnGrowthALabel: labelOf('A'),
