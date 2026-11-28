@@ -243,13 +243,14 @@ export type AmiRetryOutcome =
     | 'started'      // 載入成功、券已消耗並存檔
     | 'rejected'     // 沒有可用的券：不得走成一般重打
     | 'busy'         // 已有一次重打在進行（快速連點）
-    | 'load-failed'; // 載入失敗：券沒動，玩家可再按
+    | 'load-failed' // 載入失敗：券沒動，玩家可再按
+    | 'not-started'; // 載入函式返回但沒有真的開戰（沒有場景流程／戰場控制器）：券沒動，窗不關，可再按
 
 export interface AmiRetryDeps {
     /** 目前存檔的阿米教學資料（每次都重讀，重讀存檔後不會重複扣券） */
     getSave(): AmiTutorSave;
     /** 載入並開始下一場；失敗請丟錯（或 reject） */
-    load(): Promise<void>;
+    load(): Promise<boolean>;
     /** 寫回用券後的存檔（含持久化）；失敗不影響已開始的戰鬥 */
     commit(save: AmiTutorSave): void | Promise<void>;
     /** 開始免費重打：之後這場戰敗不結算 */
@@ -273,7 +274,7 @@ export class AmiFreeRetryRunner {
         this._busy = true;
         try {
             try {
-                await this.deps.load();
+                if (!(await this.deps.load())) return 'not-started';
             } catch {
                 return 'load-failed';
             }
@@ -287,4 +288,10 @@ export class AmiFreeRetryRunner {
             this._busy = false;
         }
     }
+}
+
+/** 場景流程可能不存在：不存在或沒真的開戰都回 false（BattleScene 與測試共用，避免「返回」被當成「開戰成功」） */
+export async function restartBattleStarted(flow: { restartBattle(): Promise<boolean> } | null | undefined): Promise<boolean> {
+    if (!flow) return false;
+    return (await flow.restartBattle()) === true;
 }

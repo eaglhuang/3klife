@@ -21,6 +21,7 @@ import {
     shouldShowAmiTutor,
     skipSettlementForFreeRetry,
     AmiFreeRetryRunner,
+    restartBattleStarted,
     type AmiTutorSave,
     type AmiDefeatInput,
     type AmiDeployRecord,
@@ -263,7 +264,7 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         const state = { save: init, loads: 0, commits: 0, started: 0 };
         const runner = new AmiFreeRetryRunner({
             getSave: () => state.save,
-            load: async () => { state.loads++; await (opts.load ? opts.load() : Promise.resolve()); },
+            load: async () => { state.loads++; if (opts.load) await opts.load(); return true; },
             commit: (next) => { state.commits++; state.save = next; if (opts.commitFails) throw new Error('save failed'); },
             onStarted: () => { state.started++; },
         });
@@ -276,7 +277,7 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         const state = { save: granted };
         const runner = new AmiFreeRetryRunner({
             getSave: () => state.save,
-            load: async () => { order.push(`load(used=${state.save.retryUsed})`); },
+            load: async () => { order.push(`load(used=${state.save.retryUsed})`); return true; },
             commit: (s) => { order.push('commit'); state.save = s; },
             onStarted: () => { order.push('started'); },
         });
@@ -378,7 +379,7 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         // 免費重打：載入成功後才用券並存檔
         const runner = new AmiFreeRetryRunner({
             getSave: () => session.amiTutor,
-            load: async () => undefined,
+            load: async () => true,
             commit: async (next) => { session.setAmiTutor(next); await session.save(); },
             onStarted: () => undefined,
         });
@@ -399,7 +400,7 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         let loads = 0;
         const again = new AmiFreeRetryRunner({
             getSave: () => restored.amiTutor,
-            load: async () => { loads++; },
+            load: async () => { loads++; return true; },
             commit: () => undefined,
             onStarted: () => undefined,
         });
@@ -417,6 +418,68 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         // 結算入口被略過就不會呼叫 recordBattle：存檔內容與重打前完全相同
         if (!skipSettlementForFreeRetry(true, 'enemy-win')) await session.recordBattle(['g'], 'enemy-win');
         assert.equals(before, JSON.stringify({ m: session.military, r: session.roster }));
+    });
+
+
+    // ── 重啟是否真的開戰（小豆核對：sceneFlow 不存在／無控制器不可當成開戰成功）──────────
+
+    const runWithFlow = async (flow: { restartBattle(): Promise<boolean> } | null) => {
+        const state = { save: granted, commits: 0, started: 0 };
+        const runner = new AmiFreeRetryRunner({
+            getSave: () => state.save,
+            load: () => restartBattleStarted(flow),
+            commit: (next) => { state.commits++; state.save = next; },
+            onStarted: () => { state.started++; },
+        });
+        const outcome = await runner.run();
+        return { state, outcome, runner };
+    };
+
+    suite.test('重啟判定：sceneFlow 不存在 → 未開戰，不扣券、不標記、結算窗不關（done(false)），可重試', async () => {
+        const r = await runWithFlow(null);
+        assert.equals('not-started', r.outcome);
+        assert.isFalse(r.state.save.retryUsed);
+        assert.equals(0, r.state.commits);
+        assert.equals(0, r.state.started);
+        assert.isFalse(r.runner.busy, '失敗後可再按');
+    });
+
+    suite.test('重啟判定：BattleSceneFlow 沒有戰場控制器 → restartBattle 回 false，不扣券', async () => {
+        // 動態載入：BattleSceneFlow 會牽出整個戰場視圖樹，不放進 tsconfig.test 的靜態匯入
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { BattleSceneFlow } = require('../assets/scripts/battle/views/BattleSceneFlow') as { BattleSceneFlow: new (ctx: unknown) => { restartBattle(): Promise<boolean> } };
+        const flow = new BattleSceneFlow({ getCtrl: () => null });
+        assert.isFalse(await flow.restartBattle());
+        const r = await runWithFlow(flow);
+        assert.equals('not-started', r.outcome);
+        assert.isFalse(r.state.save.retryUsed);
+        assert.equals(0, r.state.commits);
+    });
+
+    suite.test('重啟判定：正常開戰 → started，只用一張券；再按被拒不再開戰', async () => {
+        let restarts = 0;
+        const flow = { restartBattle: async () => { restarts++; return true; } };
+        const r = await runWithFlow(flow);
+        assert.equals('started', r.outcome);
+        assert.isTrue(r.state.save.retryUsed);
+        assert.equals(1, r.state.commits);
+        assert.equals(1, r.state.started);
+        assert.equals(1, restarts);
+        const again = new AmiFreeRetryRunner({
+            getSave: () => r.state.save,
+            load: () => restartBattleStarted(flow),
+            commit: () => undefined,
+            onStarted: () => undefined,
+        });
+        assert.equals('rejected', await again.run());
+        assert.equals(1, restarts, '券已用，不會再重啟');
+    });
+
+    suite.test('結算窗：只有開戰成功才關窗（done(started) 接線）', () => {
+        const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
+        assert.isTrue(bridge.includes("done?.(outcome === 'started')"));
+        const popup = read('assets/scripts/ui/components/ResultPopupComposite.ts');
+        assert.isTrue(popup.includes('if (started) this.hide()'));
     });
 
 

@@ -358,7 +358,7 @@ export class BattleUIBridge {
     onBoardPlacement?: (screenX: number, screenY: number) => void;
     onReplay:       () => void;
     /** 可等待的重新開戰（阿米免費重打用：載入成功才算開始，失敗會 reject） */
-    onReplayAsync?: () => Promise<void>;
+    onReplayAsync?: () => Promise<boolean>;
     onBack?:        () => void;
     /** 自動代打剛開啟：由回合流程排程第一次自動結束回合（PROG-2-9707） */
     onAutoPlayStarted?: () => void;
@@ -465,7 +465,7 @@ export class BattleUIBridge {
       getSave: () => services().session.amiTutor,
       load: async () => {
         if (!externalHandlers.onReplayAsync) throw new Error('onReplayAsync missing');
-        await externalHandlers.onReplayAsync();
+        return externalHandlers.onReplayAsync();
       },
       commit: (save) => {
         const session = services().session;
