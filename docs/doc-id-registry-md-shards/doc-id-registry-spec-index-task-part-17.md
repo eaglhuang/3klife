@@ -154,4 +154,5 @@
 | `doc_task_3361` | docs/agent-briefs/tasks/PROG/PROG-2-10296.md | [PROG-2-10296] 傳承規格重寫（乾淨版） |
 | `doc_task_3362` | docs/agent-briefs/tasks/PROG/PROG-2-10302.md | [PROG-2-10302] 人物頁翻頁清單 |
 | `doc_task_3363` | docs/agent-briefs/tasks/PROG/PROG-2-10301.md | [PROG-2-10301] 武將生活 v3 |
-| `doc_task_3365` | docs/agent-briefs/tasks/PROG/PROG-2-10289.md | [PROG-2-10289] 戰場稽核修復 |
+| `doc_task_3364` | docs/agent-briefs/tasks/PROG/PROG-2-10307.md | [PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書 |
+| `doc_task_3368` | docs/agent-briefs/tasks/PROG/PROG-2-10289.md | [PROG-2-10289] 戰場稽核修復 |
