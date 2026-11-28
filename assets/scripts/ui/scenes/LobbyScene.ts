@@ -330,7 +330,7 @@ import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetServ
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
-import { cyclePoolItem } from '../../core/systems/GeneralPoolCycle';
+import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
@@ -774,6 +774,8 @@ export class LobbyScene extends Component {
     private _characterDs3ActiveTab: TabKey = 'Overview';
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
+    /** 人物頁 < > 翻頁清單：只等於開頁時傳入的來源清單；null＝不可翻（隱藏按鈕），不可退回全武將表 */
+    private _characterNavPool: readonly GeneralConfig[] | null = null;
     /** 寄宿戰魂兩段確認：第一次點按後記下待確認的亡者 uid */
     private _soulInjectArmedDeadUid: string | null = null;
     private _isCharacterDs3TabSwitching = false;
@@ -9241,9 +9243,10 @@ export class LobbyScene extends Component {
                 }
 
                 // 無 payload 的備援也用玩家名冊，不退回全武將圖鑑（PROG-2-9147）
+                const fallbackOwned = ownedLivingGenerals(services().session.roster);
                 const activePayload = lastPayload ?? {
-                    generals: ownedLivingGenerals(services().session.roster),
-                    onSelectGeneral: (config: GeneralConfig) => this._openGeneralDetailDirect(config),
+                    generals: fallbackOwned,
+                    onSelectGeneral: (config: GeneralConfig) => this._openGeneralDetailDirect(config, fallbackOwned),
                     options: { factionFilter: 'all' },
                 };
 
@@ -9291,8 +9294,8 @@ export class LobbyScene extends Component {
      * 正式產品入口：Lobby -> GeneralList -> 點武將，一律進 DS3 人物頁。
      * Unity 對照：等同把 roster item click 統一路由到新版 Character Detail scene/prefab host。
      */
-    private async _openGeneralDetailDirect(config: GeneralConfig): Promise<void> {
-        await this._openCharacterFormalPanel(config);
+    private async _openGeneralDetailDirect(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
+        await this._openCharacterFormalPanel(config, navPool);
     }
 
     /** 人物頁目前的承載面：正式面板開著時用它，否則用舊的 DS3 host（PROG-2-1686） */
@@ -9307,7 +9310,7 @@ export class LobbyScene extends Component {
     }
 
     /** 大廳改開正式武將面板（ds3 版型），箭頭換武將、切分頁後重綁附加按鈕（PROG-2-1686） */
-    private async _openCharacterFormalPanel(config: GeneralConfig): Promise<void> {
+    private async _openCharacterFormalPanel(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
         const panel = this._detailPanel;
         if (!panel) {
             throw new Error('[LobbyScene] GeneralDetailComposite 尚未初始化，無法開啟人物頁');
@@ -9322,8 +9325,9 @@ export class LobbyScene extends Component {
             this._characterDs3Host.node.active = false;
         }
         panel.onRequestClose = () => panel.hide();
+        this._characterNavPool = navPool;
         panel.onRequestCycle = (step: number) => {
-            const next = cyclePoolItem(this._generals, this._characterDs3General?.id, step);
+            const next = cycleNavPool(this._characterNavPool, this._characterDs3General?.id, step);
             if (next && next.id !== this._characterDs3General?.id) {
                 void this._showCharacterFormalGeneral(next);
             }
@@ -9345,6 +9349,7 @@ export class LobbyScene extends Component {
         this._soulInjectArmedDeadUid = null;
         this._setBloodlineVignetteOpen(false);
         await this._detailPanel?.show(config);
+        this._detailPanel?.setCycleVisible(canCyclePool(this._characterNavPool));
         this._refreshGalleryEntry();
         this._refreshFactorHex(config);
         this._syncCharacterDs3PreviewTabVisualState();
@@ -9372,13 +9377,14 @@ export class LobbyScene extends Component {
         }
     }
 
-    private async _openCharacterDs3FromListSelection(config: GeneralConfig): Promise<void> {
+    private async _openCharacterDs3FromListSelection(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
         if (!this._characterDs3Host) {
             // 人物頁改在大廳出現後背景掛載（PROG-2-9046）；剛進大廳一兩秒內點到只略過，不丟例外
             UCUFLogger.warn(LogCategory.UI, '[LobbyScene] CharacterDs3Host 仍在背景載入，暫不開啟人物頁');
             return;
         }
         this._characterDs3General = config;
+        this._characterNavPool = navPool;
         this._soulInjectArmedDeadUid = null;
         this._setBloodlineVignetteOpen(false);
 
@@ -9391,6 +9397,10 @@ export class LobbyScene extends Component {
         this._characterDs3Host.node.active = true;
         this._bringNodeToFront(this._characterDs3Host.node);
         await this._characterDs3Host.showScreen('character-ds3-main');
+        for (const arrow of ['CharacterDs3Main_button_1', 'CharacterDs3Main_button_2']) {
+            const arrowButton = this._characterDs3Host.binder?.getButton(arrow);
+            if (arrowButton) arrowButton.node.active = canCyclePool(navPool);
+        }
         this._bindCharacterDs3PreviewTabRouting();
 
         // 診斷鉤子：在 host 層直接綁定 tab 點擊，繞開 LobbyScene 事件路徑
@@ -9445,7 +9455,7 @@ export class LobbyScene extends Component {
      * 靈獸清單與綁定規則都是暫定，見 BloodlineBeast.PROVISIONAL_BEAST_CATALOG。
      */
     private _cycleCharacterDs3General(step: number): void {
-        const next = cyclePoolItem(this._generals, this._characterDs3General?.id, step);
+        const next = cycleNavPool(this._characterNavPool, this._characterDs3General?.id, step);
         if (!next || next.id === this._characterDs3General?.id) return;
         this._characterDs3General = next;
         this._setBloodlineVignetteOpen(false);
@@ -9521,7 +9531,7 @@ export class LobbyScene extends Component {
         }
         void services().ui.open(UIID.GeneralList, {
             generals: owned,
-            onSelectGeneral: (config: GeneralConfig) => this._openGeneralDetailDirect(config),
+            onSelectGeneral: (config: GeneralConfig) => this._openGeneralDetailDirect(config, owned),
             options: {
                 factionFilter: 'all',
                 npcDialogueSaveId: services().sync.getMemorySaveId(),
@@ -9531,14 +9541,14 @@ export class LobbyScene extends Component {
 
     /** 供 LoadingScene / headless preview 使用的武將列表 smoke route。 */
     public async previewGeneralListSmoke(): Promise<void> {
-        await this._showGeneralListWithHandler((config: GeneralConfig) => this._openGeneralDetailDirect(config), {
+        await this._showGeneralListWithHandler((config: GeneralConfig) => this._openGeneralDetailDirect(config, this._generals), {
             factionFilter: 'all',
             npcDialogueSaveId: services().sync.getMemorySaveId(),
         });
     }
 
     public async previewGeneralListNpcDialogueSmoke(previewGeneralId = 'zhang-fei'): Promise<void> {
-        await this._showGeneralListWithHandler((config: GeneralConfig) => this._openGeneralDetailDirect(config), {
+        await this._showGeneralListWithHandler((config: GeneralConfig) => this._openGeneralDetailDirect(config, this._generals), {
             factionFilter: 'all',
             npcDialogueDevControls: true,
             npcDialogueSaveId: services().sync.getMemorySaveId(),
@@ -9628,7 +9638,8 @@ export class LobbyScene extends Component {
         }
 
         this._ensureSmokeGeneralInPlayerRoster(smokeGeneral);
-        await this._openCharacterDs3FromListSelection(smokeGeneral);
+        // smoke 專用：刻意以全武將表當翻頁清單，不代表正式入口
+        await this._openCharacterDs3FromListSelection(smokeGeneral, this._generals);
 
         await this._waitForCharacterDs3HostVisualReady(smokeGeneral);
     }

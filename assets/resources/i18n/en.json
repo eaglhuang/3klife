@@ -3370,5 +3370,14 @@
   "ui.honor_wall.year_row": "Year {year} | Rank #{rank} ({score} pts)",
   "ui.honor_wall.top_three_label": "Top Three",
   "ui.honor_wall.speech_summary": "Champion Speech: {speech}",
-  "ui.honor_wall.badge_label": "Honor Badge: {badgeName}"
+  "ui.honor_wall.badge_label": "Honor Badge: {badgeName}",
+  "life.pickplace.love": "Oh, I love it here!",
+  "life.pickplace.neutral": "Hm? What are we doing here?",
+  "life.pickplace.hate": "Not my kind of place. I am leaving.",
+  "life.pickplace.hate.brave": "Put me down! What is this place!",
+  "life.pickplace.hate.loyal": "If it pleases you, my lord... sigh.",
+  "life.pickplace.closed": "Closed.",
+  "life.pickplace.full": "Full house.",
+  "life.pickplace.tooTired": "So tired... let me sleep.",
+  "life.pickplace.refuse": "Hmph!"
 }
