@@ -9,9 +9,12 @@
 import { Color, Graphics, Label, Node, Tween, UIOpacity, UITransform, tween, view } from 'cc';
 import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
+import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText } from '../shared/SkillCastPresentation';
 
 const BANNER_NODE = 'SkillNameBanner';
+/** 優先序層級 id（battle-overlay-priority.json）：招式名橫幅在播時，回合橫幅以下的提示讓路（PROG-2-10331） */
+const OVERLAY_LAYER = 'skillBanner';
 const BANNER_WIDTH = 760;
 const BANNER_HEIGHT = 96;
 const SIDE_COLORS: Record<SkillBannerItem['side'], { text: Color; edge: Color }> = {
@@ -40,6 +43,7 @@ export class SkillNameBanner {
 
   public destroy(): void {
     this.queue.clear();
+    battleOverlayArbiter().release(OVERLAY_LAYER);
     if (this.fade) Tween.stopAllByTarget(this.fade);
     if (this.node?.isValid) this.node.destroy();
     this.node = null; this.label = null; this.bg = null; this.fade = null;
@@ -116,13 +120,15 @@ export class SkillNameBanner {
     node.setSiblingIndex(node.parent ? node.parent.children.length - 1 : 0);
     const t = SKILL_CAST_TIMING;
     if (!fresh) fade.opacity = 255;
+    battleOverlayArbiter().claim(OVERLAY_LAYER, Date.now(), (t.bannerFadeInSec + t.bannerHoldSec + t.bannerFadeOutSec) * 1000);
     tween(fade)
       .to(fresh ? t.bannerFadeInSec : 0.05, { opacity: 255 })
       .delay(t.bannerHoldSec)
       .to(t.bannerFadeOutSec, { opacity: 0 })
       .call(() => {
         const next = this.queue.finish(this.now());
-        if (next) { this.render(next); this.play(true); }
+        if (next) { this.render(next); this.play(true); return; }
+        battleOverlayArbiter().release(OVERLAY_LAYER);
       })
       .start();
   }

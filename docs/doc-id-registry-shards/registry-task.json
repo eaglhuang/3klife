@@ -18172,5 +18172,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10317.md",
     "title": "[PROG-2-10317] 戰場視覺打磨",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3389",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10331.md",
+    "title": "[PROG-2-10331] 戰場提示條接重要提示暗幕與橫幅層級優先序",
+    "category": "task"
   }
 ]
