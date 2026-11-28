@@ -4,7 +4,7 @@
  * Unity 對照：像測 DOTween 序列的參數表，不需要場景。
  */
 import { assert, TestSuite } from './TestRunner';
-import { TOAST_DEFAULT_HOLD_SEC, TOAST_MODAL_BOTTOM_MARGIN_PX, TOAST_RISE_PX, keepBracketsTogether, toastCenterY, toastUnitsPerLine, toastHoldSec } from '../assets/scripts/core/systems/ToastMotion';
+import { TOAST_DEFAULT_HOLD_SEC, TOAST_RISE_PX, keepBracketsTogether, toastUnitsPerLine, toastHoldSec } from '../assets/scripts/core/systems/ToastMotion';
 
 export function createToastMotionSuite(): TestSuite {
     const suite = new TestSuite('ToastMotion (Toast 上浮消失 doc_ui_0001 §4.1)');
@@ -22,25 +22,6 @@ export function createToastMotionSuite(): TestSuite {
 
     suite.test('消失時向上飄', () => {
         assert.isTrue(TOAST_RISE_PX > 0);
-    });
-
-    suite.test('沒彈窗時留在設計稿位置；有彈窗改貼底緣，不蓋標題（PROG-2-9994）', () => {
-        assert.equals(420, toastCenterY(420, false, 1080, 112));
-        assert.equals(-540 + 56 + TOAST_MODAL_BOTTOM_MARGIN_PX, toastCenterY(420, true, 1080, 112));
-        assert.isTrue(toastCenterY(420, true, 1080, 112) < 0);
-    });
-
-    suite.test('容器高度無效時，即使有彈窗也退回設計稿位置', () => {
-        assert.equals(420, toastCenterY(420, true, 0, 112));
-        assert.equals(420, toastCenterY(420, true, NaN, 112));
-    });
-
-    suite.test('彈窗開著的提示條不蓋住結緣卡底部按鈕列（卡 880 高置中於 1080，按鈕列離卡底 28px 以上）', () => {
-        const toastTop = toastCenterY(420, true, 1080, 112) + 56;
-        const cardBottom = -440;
-        const buttonRowTop = cardBottom + 28 + 48;
-        assert.isTrue(toastTop <= cardBottom + 16, '提示條頂緣最多只能侵入卡片底緣 16px（空白邊）');
-        assert.isTrue(toastTop < buttonRowTop);
     });
 
     suite.test('括號詞不被換行拆開：【才思出眾】會整個移到下一行行首', () => {

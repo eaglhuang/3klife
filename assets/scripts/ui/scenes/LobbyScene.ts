@@ -2480,13 +2480,13 @@ export class LobbyScene extends Component {
                 const unveiled = payload as UnveilingEvent | undefined;
                 const unveiledGeneral = services().session.roster.find((g) => g.id === unveiled?.generalId);
                 const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : '子嗣';
-                services().event.emit('SHOW_TOAST', { message: `${name} 滿 5 歲開獎！請到「開獎・培育」選擇宿命`, duration: 3 });
+                services().event.emit('SHOW_TOAST', { message: `${name} 滿 5 歲開獎！請到「開獎・培育」選擇宿命`, duration: 3, level: 'important' });
                 this._refreshNurtureFlow();
             }),
             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._refreshNurtureFlow(); }),
             // G-1 天下大亂文案（doc_spec_0020，PROG-2-1708）
             event.on(GAME_SESSION_EVENTS.EraReset, () => {
-                services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4 });
+                services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4, level: 'important' });
                 services().event.emit('SHOW_TOAST', { message: OFFICER_ERA_KEPT_LINE, duration: 3 });
             }),
             // 因子階段解鎖（因子解鎖系統 §H，PROG-2-1779）；戰場的升級由 BattleUIBridge 寫進結算
@@ -3325,7 +3325,7 @@ export class LobbyScene extends Component {
                     onboarding: services().session.onboarding,
                     openingLetter: services().session.openingLetter,
                 }),
-                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4 }),
+                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4, level: 'important' }),
                 notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.opening.starter_child_hint', name), duration: 6 }),
                 pickStarterYouth: options => this._pickStarterYouth(options),
                 advanceOpening: event => { this._advanceOpening(event); },
@@ -5573,9 +5573,11 @@ export class LobbyScene extends Component {
             const lines = result.ok
                 ? rescueResultLines(result.outcome, result.general.name, femaleSourcePresentationOf(result.source)?.qualityTag ?? '')
                 : [rescueRefreshLine(result.remainingMs)];
-            for (const message of lines) {
-                services().event.emit('SHOW_TOAST', { message, duration: 3 });
-            }
+            // 成功時最後一句「歸入名冊」是獲得武將，升為重要提示（PROG-2-10311）
+            lines.forEach((message, i) => {
+                const gotGeneral = result.ok && i === lines.length - 1;
+                services().event.emit('SHOW_TOAST', { message, duration: 3, level: gotGeneral ? 'important' : 'normal' });
+            });
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 民間尋訪失敗', error);
             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '民間尋訪失敗', duration: 2.5 });
