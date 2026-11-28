@@ -6422,9 +6422,12 @@ export class LobbyScene extends Component {
     }
 
     private _closeBondingSetup(): void {
+        const wasOpen = this._bondingHost?.node.active === true;
         if (this._bondingHost) {
             this._bondingHost.node.active = false;
         }
+        // 配對完成關窗回大廳：待產當季的家庭小事件在這裡補開（走同一個 open，不重抽、不重複開；PROG-2-10334）
+        if (wasOpen) void this._childGrowthPopup?.open();
     }
 
     private _refreshBondingSetup(): void {

@@ -1464,6 +1464,7 @@
   "bloodline.event.y5.resB": "皆で協力して押し出し、良い学友ができた！",
   "ui.child.growth.title": "子どもの成長ハプニング",
   "ui.child.growth.child": "{0}（{1}歳）",
+  "ui.child.growth.mother": "{0}（出産待ち）",
   "ui.child.growth.hint": "二択です。正解はなく、結果が違うだけ",
   "ui.child.growth.close": "あとで",
   "ui.child.growth.more": "あと {0} 件のハプニングが待っています",
