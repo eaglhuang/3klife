@@ -21,7 +21,8 @@
   "secretHintWeightCap": 20,
   "burstBonusCap": 0.25,
   "duplicateAcademicExp": 2,
-  "whimsyFactor": { "key": "whimsy_thought", "color": "white", "stars": 1, "minPapers": 2, "minBeastStage": 2 },
+  "whimsyFactor": { "key": "whimsy_thought", "color": "white", "stars": 1, "minPapers": 2, "minBeastStage": 2,
+    "battleEffect": { "kind": "firstCastTpCut", "tpCut": 1, "minTp": 1, "provisional": true } },
   "familyTalk": { "collectionRatio": 0.6, "minGraduationGrade": "B", "requireSecondGen": true, "unlockEvent": "family.talk.unlocked" },
   "sageMentors": ["zhuge-liang", "pang-tong", "guo-jia", "xu-shu", "xun-yu", "sima-yi"],
   "categories": {

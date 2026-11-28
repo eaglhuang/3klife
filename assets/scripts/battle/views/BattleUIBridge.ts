@@ -1434,7 +1434,7 @@ export class BattleUIBridge {
   }
 
   /**
-   * 阿米敗戰小教學卡（PROG-2-10322，doc_spec_1507）：只限我方首敗，挑一個主要輸因講一句。
+   * 阿米敗戰小教學卡（PROG-2-10322，doc_spec_1508）：只限我方首敗，挑一個主要輸因講一句。
    * 文字在這裡翻好；名稱走 ui.guide.name。顯示當下就記存檔旗標並送一張免費重打券，之後不再出。
    */
   private _buildAmiDefeatCard(data: { result: string; retreated?: boolean; cause?: string }): { tag: string; line: string; name: string; retry: string } | null {

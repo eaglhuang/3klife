@@ -43,7 +43,11 @@ export interface AcademyWhimsyConfig {
     secretHintWeightCap: number;
     burstBonusCap: number;
     duplicateAcademicExp: number;
-    whimsyFactor: { key: string; color: 'white'; stars: number; minPapers: number; minBeastStage: number };
+    whimsyFactor: {
+        key: string; color: 'white'; stars: number; minPapers: number; minBeastStage: number;
+        /** 戰場效果（暫定，需實測）：該武將第一次施放戰法時 TP 消耗 −tpCut（最低 minTp）；不影響奧義。 */
+        battleEffect: { kind: 'firstCastTpCut'; tpCut: number; minTp: number; provisional: boolean };
+    };
     familyTalk: { collectionRatio: number; minGraduationGrade: AcademyGrade; requireSecondGen: boolean; unlockEvent: string };
     sageMentors: readonly string[];
     categories: Record<WhimsyCategory, string>;
@@ -112,6 +116,8 @@ export function normalizeWhimsyConfig(raw: unknown): AcademyWhimsyConfig {
     const keep = obj(ch.keep, 'choices.keep');
     const ins = obj(r.insight, 'insight');
     const wf = obj(r.whimsyFactor, 'whimsyFactor');
+    const be = obj(wf.battleEffect, 'whimsyFactor.battleEffect');
+    if (be.kind !== 'firstCastTpCut') fail('whimsyFactor.battleEffect.kind', '必須是 firstCastTpCut');
     const ft = obj(r.familyTalk, 'familyTalk');
     const cats = obj(r.categories, 'categories');
     const tx = obj(r.texts, 'texts');
@@ -168,6 +174,10 @@ export function normalizeWhimsyConfig(raw: unknown): AcademyWhimsyConfig {
             stars: num(wf.stars, 'whimsyFactor.stars', 1, 5),
             minPapers: num(wf.minPapers, 'whimsyFactor.minPapers', 1),
             minBeastStage: num(wf.minBeastStage, 'whimsyFactor.minBeastStage', 1, 3),
+            battleEffect: {
+                kind: 'firstCastTpCut', tpCut: num(be.tpCut, 'whimsyFactor.battleEffect.tpCut', 0),
+                minTp: num(be.minTp, 'whimsyFactor.battleEffect.minTp', 0), provisional: be.provisional !== false,
+            },
         },
         familyTalk: {
             collectionRatio: num(ft.collectionRatio, 'familyTalk.collectionRatio', 0, 1),
@@ -384,6 +394,12 @@ export interface WhimsyFactor {
     stars: number;
     from: string;
     gen: 1;
+}
+
+/** 異想的戰場效果：首次施放戰法的 TP 消耗（只 −tpCut、最低 minTp，不低於 0；原本就不到 minTp 者不調）。 */
+export function whimsyFirstCastTpCost(baseTp: number, cfg: AcademyWhimsyConfig): number {
+    const e = cfg.whimsyFactor.battleEffect;
+    return Math.min(baseTp, Math.max(e.minTp, baseTp - e.tpCut));
 }
 
 /** 畢業結算：累計份數與命紋段數達標 → 解鎖「異想」（只解一次）。 */
