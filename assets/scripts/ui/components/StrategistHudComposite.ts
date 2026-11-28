@@ -98,7 +98,9 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
             summary.node.getComponent(UITransform)?.setAnchorPoint(0.5,1);
             summary.node.setPosition(0,0,0);
             summary.updateRenderData(true);
-            content.setContentSize(content.width,Math.max(72,summary.node.getComponent(UITransform)?.height ?? 72));
+            // 內容至少跟橫幅同高（三行）；更長就比橫幅高，由捲動檢視器捲動
+            const bandHeight = binder.getNode('summaryBand')?.getComponent(UITransform)?.height ?? 88;
+            content.setContentSize(content.width, Math.max(bandHeight, summary.node.getComponent(UITransform)?.height ?? bandHeight));
         }
         const fill = binder.getNode('wisdomFill');
         const fillSize = fill?.getComponent(UITransform);
