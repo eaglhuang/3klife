@@ -18094,5 +18094,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10301.md",
     "title": "[PROG-2-10301] 武將生活 v3",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3366",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10293.md",
+    "title": "[PROG-2-10293] 兵種符號全遊戲一致",
+    "category": "task"
   }
 ]
