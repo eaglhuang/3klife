@@ -49,13 +49,19 @@
     },
     "mission.dialog.reward.base.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 66
+      "color": "#FBE7B0",
+      "alpha": 255,
+      "cornerRadius": 10,
+      "borderWidth": 1,
+      "borderColor": "#D8B878"
     },
     "mission.dialog.reward.perfect.bg": {
       "kind": "color-rect",
-      "color": "secondary",
-      "alpha": 74
+      "color": "#F9DDB8",
+      "alpha": 255,
+      "cornerRadius": 10,
+      "borderWidth": 1,
+      "borderColor": "#D8A878"
     },
     "mission.dialog.badge.type": {
       "kind": "color-rect",
@@ -65,11 +71,6 @@
     "mission.dialog.badge.intel": {
       "kind": "color-rect",
       "color": "warning",
-      "alpha": 94
-    },
-    "mission.dialog.badge.volunteer": {
-      "kind": "color-rect",
-      "color": "success",
       "alpha": 94
     },
     "mission.dialog.dropdown.btn": {

@@ -5445,7 +5445,7 @@ export class LobbyScene extends Component {
      * 詳情視窗四鈕（doc_spec_1178 §6）：再探＝扣糧草 50、情報到 100；等待＝期限 +1 季、情報 +25；
      * 執行＝用所選武將派出；委任＝系統選將派出。結果一律以提示呈現；回傳 false 表示行動沒成功（先再探後執行流程用）。
      */
-    private async _onHallMissionAction(action: LobbyMissionActionKey, missionId: string, snapshot: { selectedGeneralId: string | null; aiDelegateChecked: boolean }): Promise<boolean | void> {
+    private async _onHallMissionAction(action: LobbyMissionActionKey, missionId: string, snapshot: { selectedGeneralId: string | null }): Promise<boolean | void> {
         const session = services().session;
         const service = session.missionService;
         const board = service?.getBoard();
@@ -5469,7 +5469,7 @@ export class LobbyScene extends Component {
                 this._missionDetailDialogPanel?.showIntelGain(intelGainFloatText(result.value.gained, result.value.intel, this._missionTr));
                 return true;
             }
-            const delegate = action === 'assign' || snapshot.aiDelegateChecked;
+            const delegate = action === 'assign';
             const ok = await this._dispatchHallMission(missionId, delegate ? null : snapshot.selectedGeneralId);
             // 派出後視窗不關：切到鎖定狀態（情報、分支、成功率凍結，顯示預計回報季），玩家自己關閉
             this._refreshHallDialog(missionId, snapshot.selectedGeneralId);
