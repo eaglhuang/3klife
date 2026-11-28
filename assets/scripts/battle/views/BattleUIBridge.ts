@@ -1160,7 +1160,8 @@ export class BattleUIBridge {
         playBattleAudio(SKILL_CAST_SFX.charge.cue, SKILL_CAST_SFX.charge.volume);
         this.ctx.unitRenderer?.playGeneralCharge(data.faction, plan.chargeSec);
         // PROG-2-10317：蓄力光環收束（單體／範圍／輔助各有外觀），時間與蓄力同長
-        this.ctx.unitRenderer?.playCastGather(data.faction, plan.chargeSec, this._castProfileOf(skillId));
+        // 純表現層：渲染器沒有這個方法（舊版／測試替身）就略過，不能擋住後面的蓄力音效與出手時序
+        this.ctx.unitRenderer?.playCastGather?.(data.faction, plan.chargeSec, this._castProfileOf(skillId));
         // PROG-2-10138：戰法依效果分組的前搖（施放者身上匯聚），時間與蓄力同長，不增加總時長
         const fxGroup = data.sourceType === SkillSourceType.Ultimate ? null : tacticVfxGroupOf(skillId);
         if (fxGroup) this.ctx.unitRenderer?.playTacticWindup(fxGroup, data.faction, plan.chargeSec);
@@ -1194,7 +1195,7 @@ export class BattleUIBridge {
     const pending = fxGroup ? takePendingTacticHit(skillId) : null;
     const grouped = fxGroup ? (this.ctx.unitRenderer?.playTacticHit(fxGroup, data.faction, pending?.cells ?? []) ?? 0) > 0 : false;
     // PROG-2-10317：放招瞬間——爆發、鏡頭震、頓格、受影響單位反應；奧義再加衝擊波／速度線／暗幕／命中大字（立繪分鏡已播完才會走到這裡，不會互蓋）
-    this.ctx.unitRenderer?.playCastRelease({
+    this.ctx.unitRenderer?.playCastRelease?.({
       faction: data.faction, profile: this._castProfileOf(skillId), ultimate: data.sourceType === SkillSourceType.Ultimate,
       skillName: getBattleSkillPresentation(skillId).name, cells: pending?.cells,
     });
