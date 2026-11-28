@@ -65,3 +65,5 @@
   - `oathMatchmakerBonusPct` (`number`, 預設 `10`)：結義對象作媒時提供的提親成功率百分比加成
   - `stackable` (`boolean`, 預設 `false`)：多位結義兄弟姊妹同時存在時是否疊加
 - **台詞 i18n**：媒妁加成說明走 `ui.marriage.oath_matchmaker_bonus`，帶入 `{mediatorName}` 與性別稱謂參數（`{oathRole}`）。
+
+> **11/28 修訂（doc_spec_1495，PROG-2-10283）**：結緣生子後的因子繼承只保留天生部分（壽命、天命、固有天賦、外觀、資質上限）；藍粉綠白因子由孩子 5 歲後傳承儀式取得。姻緣流程見 doc_spec_1338，母方須為配偶不變。
