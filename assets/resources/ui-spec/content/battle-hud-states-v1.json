@@ -14,7 +14,7 @@
         "enemyName": "曹操軍"
       },
       "strategistSummaryTitle": "軍師摘要",
-      "strategistSummaryBody": "主風險：夜雨山地。已揭露的是地形壓力與建議對策方向，不直接曝光伏兵點或 AI 解答。",
+      "strategistSummaryBody": "主風險：夜雨山地。已揭露的是地形壓力與建議對策方向，不直接曝光伏兵點或{@ui.guide.name}的解答。",
       "stageSalvageTitle": "戰後回收",
       "stageSalvageBody": "本戰可帶出糧草箱與軍令線索。戰中僅顯示摘要，不即時改寫帳號經濟或背包。"
     }

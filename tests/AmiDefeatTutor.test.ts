@@ -1,5 +1,5 @@
 /**
- * AmiDefeatTutor.test.ts — 阿米敗戰小教學（PROG-2-10322，doc_spec_1499）
+ * AmiDefeatTutor.test.ts — 阿米敗戰小教學（PROG-2-10322，doc_spec_1501）
  *
  * 覆蓋：輸因判定與優先序、只觸發一次（含存檔往返）、免費重打券（一張、不重複送、戰敗不扣資源）、
  *       台詞資料與四語系 i18n 齊全且玩家文案不含「AI」「系統」。

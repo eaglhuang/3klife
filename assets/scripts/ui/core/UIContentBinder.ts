@@ -207,7 +207,7 @@ export class UIContentBinder {
                     if (label.cacheMode === charMode) {
                         label.cacheMode = noneMode;
                     }
-                    label.string = String(value);
+                    label.string = services().i18n.resolveRefs(String(value));
                     continue;
                 }
 

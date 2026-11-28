@@ -26,6 +26,7 @@ import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
 import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
 import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
+import { guideText } from '../../core/systems/GuideName';
 import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState, delegateToggleStopsAutoPlay } from '../../core/systems/AutoPlay';
 import { DELEGATE_OFF_LINE, delegateOnLine, describeDeployShortfall, FOOD_EMPTY_LINE, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { wisdomMeterText, WISDOM_SURGE_LOG } from '../shared/WisdomMeter';
@@ -1334,8 +1335,8 @@ export class BattleUIBridge {
     } else {
       this.appendLog(services().i18n.t('ui.battle.autoplay.no_sortie'));
     }
-    this.appendLog(AUTO_PLAY_ON_LINE);
-    c.deployRuntime?.showToast(canDelegate ? AUTO_PLAY_ON_LINE : services().i18n.t('ui.battle.autoplay.no_sortie'));
+    this.appendLog(guideText(AUTO_PLAY_ON_LINE));
+    c.deployRuntime?.showToast(canDelegate ? guideText(AUTO_PLAY_ON_LINE) : services().i18n.t('ui.battle.autoplay.no_sortie'));
     this._syncAutoButton();
     this.onAutoPlayStarted?.();
   }
@@ -1421,7 +1422,7 @@ export class BattleUIBridge {
   }
 
   /**
-   * 阿米敗戰小教學卡（PROG-2-10322，doc_spec_1499）：只限我方首敗，挑一個主要輸因講一句。
+   * 阿米敗戰小教學卡（PROG-2-10322，doc_spec_1501）：只限我方首敗，挑一個主要輸因講一句。
    * 文字在這裡翻好；名稱走 ui.guide.name。顯示當下就記存檔旗標並送一張免費重打券，之後不再出。
    */
   private _buildAmiDefeatCard(data: { result: string; retreated?: boolean; cause?: string }): { tag: string; line: string; name: string; retry: string } | null {
