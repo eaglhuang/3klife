@@ -107,6 +107,8 @@ import { VitalityPillController } from '../core/VitalityPillController';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
+import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
+import { migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
 import { galleryInputsFromGenerals } from '../../core/systems/ProvisionalGeneralVersions';
@@ -623,6 +625,8 @@ export class LobbyScene extends Component {
     private readonly _mentorCardDetail = new MentorCardDetailController();
     private _generalGalleryHost: UIScreenPreviewHost | null = null;
     private readonly _generalGallery = new GeneralVersionGalleryController();
+    private _honorWallHost: UIScreenPreviewHost | null = null;
+    private readonly _honorWall = new HonorWallCollectionController();
     private _supportCatalog: SupportCatalog | null = null;
     private _bondingHost: UIScreenPreviewHost | null = null;
     private _bonding: BondingSetupController | null = null;
@@ -1007,6 +1011,7 @@ export class LobbyScene extends Component {
             { id: 'MentorHoldings', run: () => this._mountMentorHoldings() },
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
+            { id: 'HonorWall', run: () => this._mountHonorWall() },
             { id: 'BondingSetup', run: () => this._mountBondingSetup() },
             { id: 'BondingProposal', run: () => this._mountBondingProposal() },
             { id: 'JealousyPopup', run: () => this._mountJealousyPopup() },
@@ -2655,6 +2660,41 @@ export class LobbyScene extends Component {
             return;
         }
         const view = this._generalGallery.getView();
+        applyFlowView(binder, { texts: view.texts, actives: view.actives, enabled: {} });
+    }
+
+    /** 歷年榮譽牆 COL 分頁（PROG-2-10284）：以 honor-wall-panel-screen 組裝並對接共通存檔與獎勵徽章 */
+    private async _mountHonorWall(): Promise<void> {
+        const bindings = [{ buttonId: 'btnCloseHonorWall', handler: () => { this._closeHonorWall(); } }];
+        this._honorWallHost = await this._mountPreviewScreenHost('HonorWallHost', 'honor-wall-panel-screen', bindings);
+        if (this._honorWallHost) {
+            this._honorWallHost.node.active = false;
+        }
+    }
+
+    public openHonorWall(): void {
+        const host = this._honorWallHost;
+        if (!host) return;
+        const snapshot = services().session.saveSnapshot();
+        const slice = migrateHonorWallSaveSlice(snapshot.honorWall);
+        const currentYear = snapshot.gameTime?.year ?? 1;
+        this._honorWall.open(slice, currentYear, (badgeId) => services().i18n.t(`ui.reward.badge.${badgeId}`));
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        this._refreshHonorWall();
+    }
+
+    private _closeHonorWall(): void {
+        this._honorWall.close();
+        if (this._honorWallHost) {
+            this._honorWallHost.node.active = false;
+        }
+    }
+
+    private _refreshHonorWall(): void {
+        const binder = this._honorWallHost?.binder;
+        if (!binder) return;
+        const view = this._honorWall.getView((key, ...args) => services().i18n.t(key, ...args));
         applyFlowView(binder, { texts: view.texts, actives: view.actives, enabled: {} });
     }
 

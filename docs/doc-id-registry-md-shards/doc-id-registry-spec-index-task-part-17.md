@@ -146,4 +146,7 @@
 | `doc_task_3352` | docs/agent-briefs/tasks/PROG/PROG-2-10250.md | [PROG-2-10250] 戰場 draw call 合批（目標 <60）與頓格設定開關 |
 | `doc_task_3353` | docs/agent-briefs/tasks/PROG/PROG-2-10270.md | [PROG-2-10270] 戰場 Spine 多頁圖集執行期合併 |
 | `doc_task_3354` | docs/agent-briefs/tasks/PROG/PROG-2-10278.md | [PROG-2-10278] 規格書：生活層抓起放下 |
-| `doc_task_3357` | docs/agent-briefs/tasks/PROG/PROG-2-10279.md | [PROG-2-10279] 市井大街 B 款 Q 大頭 |
+| `doc_task_3355` | docs/agent-briefs/tasks/PROG/PROG-2-10274.md | 基本資訊 |
+| `doc_task_3356` | docs/agent-briefs/tasks/PROG/PROG-2-10275.md | PROG-2-10275：方案 B — 歷年榮譽牆核心資料模型與設定 |
+| `doc_task_3357` | docs/agent-briefs/tasks/PROG/PROG-2-10284.md | PROG-2-10284：方案 B 第二階段 — 歷年榮譽牆 COL 分頁 UI 掛載與存檔接線 |
+| `doc_task_3359` | docs/agent-briefs/tasks/PROG/PROG-2-10279.md | [PROG-2-10279] 市井大街 B 款 Q 大頭 |

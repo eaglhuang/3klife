@@ -6528,6 +6528,18 @@
     "category": "spec"
   },
   {
+    "id": "doc_spec_1179",
+    "path": "docs/遊戲規格文件/系統規格書/學府修業畫面與接線設計.md",
+    "title": "學府修業畫面與接線設計（分片索引）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1180",
+    "path": "docs/遊戲規格文件/系統規格書/子嗣十歲歷練四路大富翁與職業屬性規格書.md",
+    "title": "子嗣十歲歷練四路大富翁與職業屬性規格書（分片索引）",
+    "category": "spec"
+  },
+  {
     "id": "doc_spec_1181",
     "path": "docs/遊戲規格文件/系統規格書/家業經營與世家系統規格書.md",
     "title": "家業經營與世家系統規格書（分片索引）",
@@ -6804,6 +6816,12 @@
     "category": "spec"
   },
   {
+    "id": "doc_spec_1273",
+    "path": "docs/遊戲規格文件/系統規格書/世界觀與故事總綱規格書.md",
+    "title": "世界觀與故事總綱規格書（分片索引）",
+    "category": "spec"
+  },
+  {
     "id": "doc_spec_1274",
     "path": "docs/遊戲規格文件/系統規格書/世界觀與故事總綱規格書-shards/shard-a.md",
     "title": "世界觀與故事總綱規格書（分片索引） — 0–4 結論、一頁版故事大綱、世界設定、主線長期謎題、舊設定作廢清單",
@@ -6981,6 +6999,12 @@
     "id": "doc_spec_1307",
     "path": "docs/遊戲規格文件/系統規格書/貨幣與資源總規格書-shards/shard-b.md",
     "title": "貨幣與資源總規格書（分片索引） — 4–9 糧草改名、持有者、欄位對照、驗收、實作卡、待決，與變更記錄",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1328",
+    "path": "docs/遊戲規格文件/系統規格書/騎術系統與馬廄規格書.md",
+    "title": "騎術系統與馬廄規格書（分片索引）",
     "category": "spec"
   },
   {
@@ -7266,21 +7290,9 @@
     "category": "spec"
   },
   {
-    "id": "doc_spec_1381",
-    "path": "docs/遊戲規格文件/系統規格書/子嗣十歲歷練四路大富翁與職業屬性規格書.md",
-    "title": "子嗣十歲歷練四路大富翁與職業屬性規格書（分片索引）",
-    "category": "spec"
-  },
-  {
     "id": "doc_spec_1382",
     "path": "docs/遊戲規格文件/系統規格書/友誼行為權重表規格書.md",
     "title": "友誼行為權重表規格書（草案）",
-    "category": "spec"
-  },
-  {
-    "id": "doc_spec_1383",
-    "path": "docs/遊戲規格文件/系統規格書/世界觀與故事總綱規格書.md",
-    "title": "世界觀與故事總綱規格書（分片索引）",
     "category": "spec"
   },
   {
@@ -7674,12 +7686,6 @@
     "category": "spec"
   },
   {
-    "id": "doc_spec_1449",
-    "path": "docs/遊戲規格文件/系統規格書/學府修業畫面與接線設計.md",
-    "title": "學府修業畫面與接線設計（分片索引）",
-    "category": "spec"
-  },
-  {
     "id": "doc_spec_1450",
     "path": "docs/遊戲規格文件/系統規格書/戰法系統-shards/fh.md",
     "title": "戰法系統 — F、H 公式與 UI 約束",
@@ -7848,12 +7854,6 @@
     "category": "spec"
   },
   {
-    "id": "doc_spec_1478",
-    "path": "docs/遊戲規格文件/系統規格書/騎術系統與馬廄規格書.md",
-    "title": "騎術系統與馬廄規格書（分片索引）",
-    "category": "spec"
-  },
-  {
     "id": "doc_spec_1479",
     "path": "docs/遊戲規格文件/系統規格書/關卡設計系統-shards/shard-b.md",
     "title": "關卡設計系統規格（分片索引） — F–J 視覺分層／主題關卡／攝影機／互動物件／共識摘要",
@@ -7941,6 +7941,12 @@
     "id": "doc_spec_1493",
     "path": "docs/遊戲規格文件/整併疑問書.md",
     "title": "整併疑問書",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1494",
+    "path": "docs/遊戲規格文件/系統規格書/歷年榮譽牆系統規格書.md",
+    "title": "歷年榮譽牆系統規格書",
     "category": "spec"
   }
 ]
