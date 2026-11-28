@@ -157,9 +157,10 @@
 | `doc_task_3364` | docs/agent-briefs/tasks/PROG/PROG-2-10307.md | [PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書 |
 | `doc_task_3368` | docs/agent-briefs/tasks/PROG/PROG-2-10289.md | [PROG-2-10289] 戰場稽核修復 |
 | `doc_task_3371` | docs/agent-briefs/tasks/PROG/PROG-2-10311.md | [PROG-2-10311] 共用提示服務 |
-| `doc_task_3373` | docs/agent-briefs/tasks/PROG/PROG-2-10327.md | [PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強） |
-| `doc_task_3374` | docs/agent-briefs/tasks/PROG/PROG-2-10309.md | [PROG-2-10309] 任務詳情縮小版收尾 |
-| `doc_task_3375` | docs/agent-briefs/tasks/PROG/PROG-2-10313.md | [PROG-2-10313] 1128 傳承規格書整合 |
-| `doc_task_3376` | docs/agent-briefs/tasks/PROG/PROG-2-10324.md | [PROG-2-10324] 傳承規格書 PM 七項修補 |
+| `doc_task_3374` | docs/agent-briefs/tasks/PROG/PROG-2-10280.md | [PROG-2-10280] 十位武將 Q 版頭像 |
+| `doc_task_3375` | docs/agent-briefs/tasks/PROG/PROG-2-10309.md | [PROG-2-10309] 任務詳情縮小版收尾 |
+| `doc_task_3376` | docs/agent-briefs/tasks/PROG/PROG-2-10313.md | [PROG-2-10313] 1128 傳承規格書整合 |
 | `doc_task_3377` | docs/agent-briefs/tasks/PROG/PROG-2-10319.md | [PROG-2-10319] 生活技能 × 傳承循環 |
-| `doc_task_3378` | docs/agent-briefs/tasks/PROG/PROG-2-10325.md | [PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發 |
+| `doc_task_3378` | docs/agent-briefs/tasks/PROG/PROG-2-10324.md | [PROG-2-10324] 傳承規格書 PM 七項修補 |
+| `doc_task_3379` | docs/agent-briefs/tasks/PROG/PROG-2-10325.md | [PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發 |
+| `doc_task_3381` | docs/agent-briefs/tasks/PROG/PROG-2-10327.md | [PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強） |
