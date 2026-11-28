@@ -552,11 +552,20 @@ ${result.description}
      * 依勝敗切外觀（主戰場UI規格書 §4.2，PROG-2-1877）：勝利朱紅標題彈入、失敗整張卡轉灰。
      * 結算窗會重複使用，每次都要重設上一場的狀態。
      */
+    private _isAvatarSprite(node: Node): boolean {
+        for (let n: Node | null = node; n; n = n.parent) {
+            if (n.name === 'Avatar') return true;
+            if (n.name === 'Card') return false;
+        }
+        return false;
+    }
+
     private _applyResultTone(resultType: BattleResult['resultType']): void {
         const tone = resultPopupTone(resultType);
         const card = this._binder?.getNode('Card');
         if (card) {
-            for (const sprite of card.getComponentsInChildren(Sprite)) sprite.grayscale = tone.grayscale;
+            // 只把頭像轉灰；卡片、阿米氣泡、明細底是深金風色塊，轉灰會變成低對比灰底（PROG-2-10322）
+            for (const sprite of card.getComponentsInChildren(Sprite)) sprite.grayscale = tone.grayscale && this._isAvatarSprite(sprite.node);
             // 卡片隨遮罩淡入時微縮彈出，不是平平地浮現（PROG-2-9427）
             Tween.stopAllByTarget(card);
             card.setScale(0.88, 0.88, 1);

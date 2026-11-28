@@ -25,6 +25,8 @@ import {
     type AmiDefeatInput,
     type AmiDeployRecord,
 } from '../assets/scripts/core/systems/AmiDefeatTutor';
+import { BATTLE_AFTERMATH_TUNING } from '../assets/scripts/core/systems/BattleAftermath';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -353,6 +355,68 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         assert.isFalse(bridge.includes('consumeFreeRetry('), '用券只能在 runner 載入成功後');
         const scene = read('assets/scripts/battle/views/BattleScene.ts');
         assert.isTrue(scene.includes('onReplayAsync: () => this.restartBattle()'));
+    });
+
+
+    const adultGeneral = (id: string): GeneralConfig => ({
+        id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000,
+        vitality: 100, maxVitality: 100,
+        str: 90, int: 50, lea: 85, pol: 40, cha: 50, luk: 40,
+    }) as unknown as GeneralConfig;
+
+    suite.test('免費重打勝利發獎：存檔欄位有差異（糧草獎賞、勝場、用券旗標）且重讀仍在、券不重複扣', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = new GameSession(7);
+        session.setRosterStore(new InMemoryRosterStore([adultGeneral('g')]));
+        session.setSaveService(new PlayerSaveService(adapter));
+        // 首敗：照常結算並送券
+        const lost = await session.recordBattle(['g'], 'enemy-win');
+        assert.isTrue(lost.entries.length >= 0);
+        session.setAmiTutor(grantAmiTutor(session.amiTutor));
+        const foodBefore = session.military.food;
+        const winsBefore = ((session.roster[0] as { battleRecord?: { wins?: number } }).battleRecord?.wins) ?? 0;
+        // 免費重打：載入成功後才用券並存檔
+        const runner = new AmiFreeRetryRunner({
+            getSave: () => session.amiTutor,
+            load: async () => undefined,
+            commit: async (next) => { session.setAmiTutor(next); await session.save(); },
+            onStarted: () => undefined,
+        });
+        assert.equals('started', await runner.run());
+        // 重打打贏：照常發獎（skipSettlementForFreeRetry 對勝利為 false，才會走到 recordBattle）
+        assert.isFalse(skipSettlementForFreeRetry(true, 'player-win'));
+        await session.recordBattle(['g'], 'player-win', { sortie: { lostTroops: 0, foodSpent: 0 } });
+        assert.equals(foodBefore + BATTLE_AFTERMATH_TUNING.rewards.win.food, session.military.food, '勝利獎賞糧草入帳');
+        const winsAfter = ((session.roster[0] as { battleRecord?: { wins?: number } }).battleRecord?.wins) ?? 0;
+        assert.equals(winsBefore + 1, winsAfter, '勝場 +1');
+        // 重讀：獎勵與用券旗標都在，再按免費重打被拒（不重複扣券、不載入）
+        const restored = new GameSession(7);
+        restored.setRosterStore(new InMemoryRosterStore());
+        restored.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await restored.load());
+        assert.equals(foodBefore + BATTLE_AFTERMATH_TUNING.rewards.win.food, restored.military.food, '重讀後獎勵仍在');
+        assert.isTrue(restored.amiTutor.retryUsed, '重讀後用券旗標仍在');
+        let loads = 0;
+        const again = new AmiFreeRetryRunner({
+            getSave: () => restored.amiTutor,
+            load: async () => { loads++; },
+            commit: () => undefined,
+            onStarted: () => undefined,
+        });
+        assert.equals('rejected', await again.run());
+        assert.equals(0, loads);
+    });
+
+    suite.test('免費重打戰敗：存檔糧草與戰績都不變（整筆略過結算）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = new GameSession(7);
+        session.setRosterStore(new InMemoryRosterStore([adultGeneral('g')]));
+        session.setSaveService(new PlayerSaveService(adapter));
+        await session.save();
+        const before = JSON.stringify({ m: session.military, r: session.roster });
+        // 結算入口被略過就不會呼叫 recordBattle：存檔內容與重打前完全相同
+        if (!skipSettlementForFreeRetry(true, 'enemy-win')) await session.recordBattle(['g'], 'enemy-win');
+        assert.equals(before, JSON.stringify({ m: session.military, r: session.roster }));
     });
 
 
