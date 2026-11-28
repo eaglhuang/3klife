@@ -20895,12 +20895,71 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3356",
+      "id": "PROG-2-10280",
+      "title": "十位武將 Q 版頭像",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-28",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-28T20:03:41+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁定製作孫尚香、大喬、小喬、黃月英、貂蟬、魯肅、司馬懿、周瑜、劉備、趙雲十張 Q 版頭像；每張 512x512、透明背景、正面微側，僅含頭部與頭冠髮飾至下巴或脖子。女性優先。另將提示詞與流程整理成可重複範本，交付走 draft PR 並附十張縮圖拼版。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "10 位指定武將各一張 Q 版頭像；每張 512x512 PNG 且透明背景；正面微側，頭部構圖置中，輪廓乾淨且頭冠髮飾完整；臉型、眼睛、金屬與服裝可見部分符合既有 Q 版品質；女性角色優先；提示詞與流程範本納入本 PR；附十張縮圖拼版供審稿"
+      ],
+      "deliverables": [
+        "assets/resources/sprites/generals/qhead/sun_shangxiang_qhead.png",
+        "assets/resources/sprites/generals/qhead/da_qiao_qhead.png",
+        "assets/resources/sprites/generals/qhead/xiao_qiao_qhead.png",
+        "assets/resources/sprites/generals/qhead/huang_yue_ying_qhead.png",
+        "assets/resources/sprites/generals/qhead/diao_chan_qhead.png",
+        "assets/resources/sprites/generals/qhead/lu_su_qhead.png",
+        "assets/resources/sprites/generals/qhead/si_ma_yi_qhead.png",
+        "assets/resources/sprites/generals/qhead/zhou_yu_qhead.png",
+        "assets/resources/sprites/generals/qhead/liu_bei_qhead.png",
+        "assets/resources/sprites/generals/qhead/zhao_yun_qhead.png",
+        "artwork/chibi-art-library/qhead-prompt-template.md",
+        "artwork/chibi-art-library/qhead-contact-sheet.png"
+      ],
+      "notes": "2026-11-28 | 狀態: in-progress | 驗證: pending | 變更: 新建 Q 版頭像批次工單 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 384,
+    "done": 385,
     "in_progress": 7,
     "open": 91,
-    "total": 482
+    "total": 483
   }
 }

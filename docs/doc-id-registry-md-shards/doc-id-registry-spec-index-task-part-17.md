@@ -136,3 +136,4 @@
 | `doc_task_3334` | docs/agent-briefs/tasks/PROG/PROG-2-10243.md | [PROG-2-10243] 戰場打擊感 Juice 第二批（閃白擊退、三段緩動、衝擊環、刀光殘影、輝光） |
 | `doc_task_3337` | docs/agent-briefs/tasks/PROG/PROG-2-10248.md | [PROG-2-10248] 戰場三份一頁規格草稿 |
 | `doc_task_3340` | docs/agent-briefs/tasks/PROG/PROG-2-10246.md | [PROG-2-10246] 武將天生戰法／奧義模板＋覆寫資料落地 |
+| `doc_task_3356` | docs/agent-briefs/tasks/PROG/PROG-2-10280.md | [PROG-2-10280] 十位武將 Q 版頭像 |
