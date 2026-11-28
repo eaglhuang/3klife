@@ -18100,5 +18100,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10307.md",
     "title": "[PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3368",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10289.md",
+    "title": "[PROG-2-10289] 戰場稽核修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3371",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10311.md",
+    "title": "[PROG-2-10311] 共用提示服務",
+    "category": "task"
   }
 ]
