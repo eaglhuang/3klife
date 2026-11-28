@@ -18112,5 +18112,29 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10311.md",
     "title": "[PROG-2-10311] 共用提示服務",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3373",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10327.md",
+    "title": "[PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3374",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10309.md",
+    "title": "[PROG-2-10309] 任務詳情縮小版收尾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3375",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10313.md",
+    "title": "[PROG-2-10313] 1128 傳承規格書整合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3376",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10324.md",
+    "title": "[PROG-2-10324] 傳承規格書 PM 七項修補",
+    "category": "task"
   }
 ]
