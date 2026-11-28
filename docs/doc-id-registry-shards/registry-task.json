@@ -18108,12 +18108,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3369",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10293.md",
-    "title": "[PROG-2-10293] 兵種符號全遊戲一致",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3371",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10311.md",
     "title": "[PROG-2-10311] 共用提示服務",
@@ -18126,6 +18120,36 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3375",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10309.md",
+    "title": "[PROG-2-10309] 任務詳情縮小版收尾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3376",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10313.md",
+    "title": "[PROG-2-10313] 1128 傳承規格書整合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3377",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10319.md",
+    "title": "[PROG-2-10319] 生活技能 × 傳承循環",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3378",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10324.md",
+    "title": "[PROG-2-10324] 傳承規格書 PM 七項修補",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3379",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10325.md",
+    "title": "[PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3381",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10327.md",
     "title": "[PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強）",
@@ -18133,38 +18157,20 @@
   },
   {
     "id": "doc_task_3382",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10309.md",
-    "title": "[PROG-2-10309] 任務詳情縮小版收尾",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3383",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10313.md",
-    "title": "[PROG-2-10313] 1128 傳承規格書整合",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3384",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10317.md",
-    "title": "[PROG-2-10317] 戰場視覺打磨",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3385",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10319.md",
-    "title": "[PROG-2-10319] 生活技能 × 傳承循環",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10332.md",
+    "title": "[PROG-2-10332] 生活白因子戰場審查修訂與異想改 TP −1",
     "category": "task"
   },
   {
     "id": "doc_task_3386",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10324.md",
-    "title": "[PROG-2-10324] 傳承規格書 PM 七項修補",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10293.md",
+    "title": "[PROG-2-10293] 兵種符號全遊戲一致",
     "category": "task"
   },
   {
     "id": "doc_task_3387",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10325.md",
-    "title": "[PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10317.md",
+    "title": "[PROG-2-10317] 戰場視覺打磨",
     "category": "task"
   }
 ]
