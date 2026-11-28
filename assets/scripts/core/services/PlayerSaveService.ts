@@ -12,6 +12,7 @@ import { normalizePedigreeProbes } from '../systems/PedigreeProbe';
 import { isSandtableTerritory } from '../systems/SandtableTerritories';
 import type { BreedingBirthRecord } from '../systems/BreedingBirthRecord';
 import type { AnnualRankingSaveData } from '../systems/annual_ranking/AnnualRankingManager';
+import { migrateHonorWallSaveSlice, type HonorWallSaveSlice } from '../systems/HonorWallModel';
 import { normalizeBreedingBirthRecords } from '../systems/BreedingBirthRecordSave';
 import { isEmptyChildLedger, normalizeChildLedger, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
 import { isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
@@ -411,6 +412,8 @@ export interface PlayerSaveSnapshot {
     bloodlineGrowthEvents?: BloodlineGrowthSave;
     /** 史境天下風雲榜年度指標與歷年排名（PROG-2-9601 PR2） */
     annualRanking?: AnnualRankingSaveData;
+    /** 歷年榮譽牆紀錄與今年進行中快照（PROG-2-10284）；舊檔缺值讀回為空 */
+    honorWall?: HonorWallSaveSlice;
     /** 武將友誼值（PROG-2-9601 PR3 第8框架種子，稀疏儲存）：武將 ID → 友誼點數 (-100~100，負值為敵意區間；舊存檔皆 ≥0 故相容) */
     friendships?: Record<string, number>;
     /** 武將↔武將配對友誼（PROG-2-9954，只存與我方接觸者）：鍵為兩 id 排序後以 | 相接 */
@@ -817,6 +820,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(isEmptyFamilyState(normalizeFamilyState(snapshot.familyState)) ? {} : { familyState: normalizeFamilyState(snapshot.familyState) }),
         ...(snapshot.legendaryMentoringUsedIds !== undefined ? { legendaryMentoringUsedIds: normalizeLegendaryMentoringUsedIds(snapshot.legendaryMentoringUsedIds) } : {}),
         ...(snapshot.annualRanking !== undefined ? { annualRanking: snapshot.annualRanking } : {}),
+        ...(snapshot.honorWall !== undefined ? { honorWall: migrateHonorWallSaveSlice(snapshot.honorWall) } : {}),
         ...(snapshot.friendships !== undefined ? { friendships: snapshot.friendships } : {}),
         ...(snapshot.friendshipPairs !== undefined ? { friendshipPairs: snapshot.friendshipPairs } : {}),
         ...(snapshot.friendshipActionLog !== undefined ? { friendshipActionLog: snapshot.friendshipActionLog } : {}),
