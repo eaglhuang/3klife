@@ -1,7 +1,7 @@
 {
   "id": "unit-info-panel-main",
-  "version": 2,
-  "_doc": "短按虎符卡後出現的兵種資訊小面板。位置：虎符卡與軍師列右側、棋盤左上方的空地（left 290, top 84），380x300，不蓋虎符卡也不蓋棋盤可出陣的格子。內文是一段會換行的文字，太長就捲動（PROG-2-9390）。",
+  "version": 3,
+  "_doc": "短按虎符卡後出現的兵種資訊小面板（PROG-2-10290 統一戰場深金風）。位置：虎符卡右側、棋盤左上方的空地（left 290, top 84），寬 320（右緣 610，不蓋頂部軍勢糧草列）；高度由 UnitInfoComposite 依內文長度調整（上限為設計高度的 36%），太長才捲動。",
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -17,7 +17,7 @@
       "top": 84,
       "left": 290
     },
-    "width": 380,
+    "width": 320,
     "skinSlot": "unitinfo.root.bg",
     "transition": {
       "enter": "fadeIn",
@@ -90,7 +90,6 @@
             "id": "btnClose",
             "width": 44,
             "height": 44,
-            "skinSlot": "unitinfo.btn.close",
             "_doc": "點擊關閉面板"
           }
         ]

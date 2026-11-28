@@ -8,8 +8,8 @@ export const UNIT_HUD_W = 100;
 export const UNIT_HUD_ROW_H = 32;
 export const UNIT_HUD_ICON_D = 30;
 export const UNIT_HUD_ICON_X = -35;
-export const UNIT_HUD_NUM_X = 15;
-export const UNIT_HUD_NUM_W = 62;
+export const UNIT_HUD_NUM_X = 17;
+export const UNIT_HUD_NUM_W = 70;
 export const UNIT_HUD_FONT = 30;
 export const UNIT_HUD_BASE_SCALE = 0.7;
 /** 血條：數字列正下方的細條，受傷才顯示 */

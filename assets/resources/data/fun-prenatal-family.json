@@ -1,0 +1,70 @@
+{
+  "schema": "fun-prenatal-family.v1",
+  "grantKeyFmt": "fun05.{motherId}.{seasonNo}",
+  "events": [
+    {
+      "id": "PF_01", "requires": "none", "weight": 1,
+      "titleKey": "fun.prenatal.PF_01.title", "descKey": "fun.prenatal.PF_01.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_01.A", "resultKey": "fun.prenatal.PF_01.A.result", "bundleId": "BUNDLE_PF_BOND_4", "target": "mother" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_01.B", "resultKey": "fun.prenatal.PF_01.B.result", "bundleId": "BUNDLE_PF_BOND_2", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_02", "requires": "none", "weight": 1,
+      "titleKey": "fun.prenatal.PF_02.title", "descKey": "fun.prenatal.PF_02.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_02.A", "resultKey": "fun.prenatal.PF_02.A.result", "bundleId": "BUNDLE_PF_NICKNAME", "target": "mother" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_02.B", "resultKey": "fun.prenatal.PF_02.B.result", "bundleId": "BUNDLE_PF_BOND_3", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_03", "requires": "none", "weight": 1,
+      "titleKey": "fun.prenatal.PF_03.title", "descKey": "fun.prenatal.PF_03.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_03.A", "resultKey": "fun.prenatal.PF_03.A.result", "bundleId": "BUNDLE_PF_BOND_4", "target": "mother" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_03.B", "resultKey": "fun.prenatal.PF_03.B.result", "bundleId": "BUNDLE_PF_BOND_2", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_04", "requires": "none", "weight": 1,
+      "titleKey": "fun.prenatal.PF_04.title", "descKey": "fun.prenatal.PF_04.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_04.A", "resultKey": "fun.prenatal.PF_04.A.result", "bundleId": "BUNDLE_PF_BOND_3", "target": "mother" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_04.B", "resultKey": "fun.prenatal.PF_04.B.result", "bundleId": "BUNDLE_PF_NICKNAME", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_05", "requires": "orphan", "weight": 1.5,
+      "titleKey": "fun.prenatal.PF_05.title", "descKey": "fun.prenatal.PF_05.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_05.A", "resultKey": "fun.prenatal.PF_05.A.result", "bundleId": "BUNDLE_PF_ORPHAN_FRIEND", "target": "orphan" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_05.B", "resultKey": "fun.prenatal.PF_05.B.result", "bundleId": "BUNDLE_PF_BOND_2", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_06", "requires": "none", "weight": 1,
+      "titleKey": "fun.prenatal.PF_06.title", "descKey": "fun.prenatal.PF_06.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_06.A", "resultKey": "fun.prenatal.PF_06.A.result", "bundleId": "BUNDLE_PF_NICKNAME", "target": "mother" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_06.B", "resultKey": "fun.prenatal.PF_06.B.result", "bundleId": "BUNDLE_PF_BOND_3", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_07", "requires": "none", "weight": 1,
+      "titleKey": "fun.prenatal.PF_07.title", "descKey": "fun.prenatal.PF_07.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_07.A", "resultKey": "fun.prenatal.PF_07.A.result", "bundleId": "BUNDLE_PF_BOND_5", "target": "mother" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_07.B", "resultKey": "fun.prenatal.PF_07.B.result", "bundleId": "BUNDLE_PF_BOND_3", "target": "mother" }
+      ]
+    },
+    {
+      "id": "PF_08", "requires": "orphan", "weight": 1.5,
+      "titleKey": "fun.prenatal.PF_08.title", "descKey": "fun.prenatal.PF_08.desc",
+      "options": [
+        { "id": "A", "labelKey": "fun.prenatal.PF_08.A", "resultKey": "fun.prenatal.PF_08.A.result", "bundleId": "BUNDLE_PF_ORPHAN_FRIEND", "target": "orphan" },
+        { "id": "B", "labelKey": "fun.prenatal.PF_08.B", "resultKey": "fun.prenatal.PF_08.B.result", "bundleId": "BUNDLE_PF_NICKNAME", "target": "mother" }
+      ]
+    }
+  ]
+}

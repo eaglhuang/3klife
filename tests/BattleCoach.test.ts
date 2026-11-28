@@ -117,7 +117,7 @@ export function createBattleCoachSuite(): TestSuite {
   const full={x:0,y:0,width:1920,height:1080};
   assert.isFalse(battleCoachIsObstacle('StrategistHudRoot',full,1920,1080));
   assert.isFalse(battleCoachIsObstacle('DeployRoot',full,1920,1080));
-  assert.isTrue(battleCoachIsObstacle('SummaryBand',{x:8,y:96,width:224,height:72},1920,1080));
+  assert.isTrue(battleCoachIsObstacle('SummaryBand',{x:240,y:192,width:360,height:88},1920,1080));
   assert.isTrue(battleCoachIsObstacle('WisdomColumn',{x:1558,y:112,width:344,height:48},1920,1080));
   const src=readFileSync(join(__dirname,'../assets/scripts/ui/components/BattleScenePanel.ts'),'utf8');
   assert.contains(src,'blocks = battleCoachIsObstacle(n.name');

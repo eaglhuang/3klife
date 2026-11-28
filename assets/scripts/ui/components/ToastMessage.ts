@@ -1,6 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, BlockInputEvents, Color, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
-import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastCenterY, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
+import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
+import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
@@ -15,6 +16,8 @@ export interface ToastOptions {
   key?: string;
   /** true 時顯示全螢幕半透明擋板 + 置中文字，需配合 HIDE_TOAST 事件收起 */
   blocking?: boolean;
+  /** 提示等級：normal＝畫面中上方；important＝全螢幕暗幕＋置中，點擊或時間到消失（PROG-2-10311） */
+  level?: ToastLevel;
 }
 
 interface QueuedToast {
@@ -31,9 +34,11 @@ export class ToastMessage extends UIPreviewBuilder {
   /** 上浮消失的位移 tween 與 ToastRoot 原位（主戰場UI §4.1，PROG-2-1894） */
   private riseTween: Tween<Node> | null = null;
   private _rootBasePos: Vec3 | null = null;
-  /** 設計稿給的原位 y（畫面上方）；彈窗開著時改貼底緣，見 toastCenterY */
-  private _designY = 0;
-  private _placedAtModal = false;
+  /** 重要提示的全螢幕暗幕（點擊可提前收掉）；第一次用到才建立，之後重用 */
+  private _dim: Node | null = null;
+  private _dimTween: Tween<UIOpacity> | null = null;
+  private _importantShownAtMs = 0;
+  private _importantActive = false;
   private _isBuilt = false;
   private _blockingOverlay: Node | null = null;
   private _activeToastKey: string | null = null;
@@ -50,6 +55,7 @@ export class ToastMessage extends UIPreviewBuilder {
       this._suppressedHeld = mergeHeldToasts(this._queue.drain(), this._suppressedHeld);
       if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
       this._stopRise();
+      this._hideDim();
       this.node.active = false;
       return;
     }
@@ -101,6 +107,7 @@ export class ToastMessage extends UIPreviewBuilder {
     if (this._blockingOverlay) this._blockingOverlay.active = false;
     if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
     this._stopRise();
+    this._hideDim();
     this._queue.clear();
     this._activeToastKey = null;
     this.node.active = false;
@@ -109,8 +116,8 @@ export class ToastMessage extends UIPreviewBuilder {
   start(): void {
     this.node.active = false;
     // 監聽全域事件以便讓 SyncManager 等非 UI 腳本可以發送提示
-    services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string }) => {
-      void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key });
+    services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string, level?: ToastLevel }) => {
+      void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key, level: toastLevelOf(payload.level) });
     }, this);
     services().event.onBind('TOAST_SUPPRESS', (payload: { on: boolean }) => this.setSuppressed(!!payload?.on), this);
     services().event.onBind('HIDE_TOAST', (payload?: { key?: string }) => this.hide(payload?.key), this);
@@ -175,63 +182,102 @@ export class ToastMessage extends UIPreviewBuilder {
       this.hideTween = null;
     }
 
-    // 停留後同時淡出並上浮（§4.1）；每次顯示先回到原位
+    // 先放好位置與等級外觀；重要提示蓋暗幕、置中放大，一般提示在畫面中上方
     this._stopRise();
-    if (!this._rootBasePos) {
-      this._rootBasePos = rootNode.position.clone();
-      this._designY = this._rootBasePos.y;
+    if (!this._rootBasePos) this._rootBasePos = rootNode.position.clone();
+    const important = options?.level === 'important';
+    this._placeRoot(rootNode, important ? 'important' : 'normal');
+    const hold = important ? importantHoldSec(duration) : toastHoldSec(duration);
+    if (important) this._showDim(rootNode);
+    else this._hideDim();
+
+    // 一般提示：停留後同時淡出並上浮（§4.1）；重要提示只淡出，不上浮
+    if (!important) {
+      this.riseTween = tween(rootNode)
+        .delay(hold)
+        .by(TOAST_FADE_SEC, { position: new Vec3(0, TOAST_RISE_PX, 0) })
+        .start();
     }
-    this._placeRoot(rootNode, this._isModalOpen());
-    const hold = toastHoldSec(duration);
-    // 用相對位移上浮：彈窗途中開啟、提示條改了位置，上浮仍從目前位置起算
-    this.riseTween = tween(rootNode)
-      .delay(hold)
-      .by(TOAST_FADE_SEC, { position: new Vec3(0, TOAST_RISE_PX, 0) })
-      .start();
 
     this.hideTween = tween(opacity)
       .delay(hold)
       .to(TOAST_FADE_SEC, { opacity: 0 })
-      .call(() => {
-        const next = this._queue.next(Date.now() / 1000);
-        if (next) {
-          void this._present(next);
-          return;
-        }
-        this._activeToastKey = null;
-        this.node.active = false;
-      })
+      .call(() => this._advance())
       .start();
   }
 
-  /** 提示條出現後才開啟彈窗（例如換季提示剛出、季報就彈出）：下一幀就讓位，不蓋標題 */
-  update(): void {
-    const root = this.node.getChildByName('ToastRoot');
-    if (!this.node.active || !root || !this._rootBasePos) return;
-    const modal = this._isModalOpen();
-    if (modal === this._placedAtModal) return;
-    this._placeRoot(root, modal);
+  /** 這句播完：播下一句，沒有就收起整個容器 */
+  private _advance(): void {
+    this.hideTween = null;
+    const next = this._queue.next(Date.now() / 1000);
+    if (next) {
+      void this._present(next);
+      return;
+    }
+    this._hideDim();
+    this._activeToastKey = null;
+    this.node.active = false;
   }
 
-  /** 依有無彈窗把提示條放到上方設計位置或貼底緣；回原位時順便復原被 _stopRise 記住的原位 */
-  private _placeRoot(root: Node, modal: boolean): void {
-    const containerH = this.node.getComponent(UITransform)?.height ?? 0;
-    const rootH = root.getComponent(UITransform)?.height ?? 0;
-    const y = toastCenterY(this._designY, modal, containerH, rootH);
+  /** 放 ToastRoot：位置由比例設定（ToastPlacement）決定，彈窗開著也不挪位 */
+  private _placeRoot(root: Node, level: ToastLevel): void {
+    const widget = root.getComponent(Widget);
+    if (widget) widget.enabled = false;
+    const size = this.node.getComponent(UITransform)?.contentSize;
+    const o = toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT);
     const base = this._rootBasePos ?? root.position.clone();
-    this._rootBasePos = new Vec3(base.x, y, base.z);
-    this._placedAtModal = modal;
+    this._rootBasePos = new Vec3(o.x, o.y, base.z);
     root.setPosition(this._rootBasePos);
+    const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
+    root.setScale(scale, scale, 1);
   }
 
-  /**
-   * 目前有沒有彈窗蓋在畫面上：UIManager 的彈窗遮罩顯示中，
-   * 或同一場景下有掛 BlockInputEvents 的全螢幕 host（學府、季事件等不走 UIManager 的彈窗）開著。
-   */
-  private _isModalOpen(): boolean {
-    if (services().ui.hasBackdropShown()) return true;
-    const siblings = this.node.parent?.children ?? [];
-    return siblings.some((child) => child !== this.node && child.activeInHierarchy && !!child.getComponent(BlockInputEvents));
+  /** 顯示重要提示的暗幕（重用同一個節點）；暗幕在提示下方，點擊滿最短停留後提前收掉 */
+  private _showDim(root: Node): void {
+    if (!this._dim) {
+      const dim = new Node('ImportantDim');
+      dim.layer = this.node.layer;
+      dim.addComponent(UITransform).setContentSize(1920, 1080);
+      const d = TOAST_PLACEMENT.dim;
+      dim.addComponent(SolidBackground).color = new Color(d.r, d.g, d.b, d.a);
+      const w = dim.addComponent(Widget);
+      w.isAlignTop = true; w.top = 0;
+      w.isAlignBottom = true; w.bottom = 0;
+      w.isAlignLeft = true; w.left = 0;
+      w.isAlignRight = true; w.right = 0;
+      dim.addComponent(BlockInputEvents);
+      dim.on(Node.EventType.TOUCH_END, () => this._dismissImportant(), this);
+      dim.parent = this.node;
+      this._dim = dim;
+    }
+    this._importantShownAtMs = Date.now();
+    this._importantActive = true;
+    this._dim.active = true;
+    this._dim.setSiblingIndex(Math.max(0, root.getSiblingIndex()));
+    const opacity = this._dim.getComponent(UIOpacity) ?? this._dim.addComponent(UIOpacity);
+    this._dimTween?.stop();
+    opacity.opacity = 0;
+    this._dimTween = tween(opacity).to(TOAST_FADE_SEC / 2, { opacity: 255 }).start();
+  }
+
+  private _hideDim(): void {
+    this._importantActive = false;
+    this._dimTween?.stop();
+    this._dimTween = null;
+    if (this._dim) this._dim.active = false;
+  }
+
+  /** 點擊暗幕：出現滿最短停留後，提前淡出並接下一句 */
+  private _dismissImportant(): void {
+    if (!this._importantActive || !canDismissImportant(this._importantShownAtMs, Date.now())) return;
+    const root = this.node.getChildByName('ToastRoot');
+    const opacity = root?.getComponent(UIOpacity);
+    if (!opacity) return;
+    this.hideTween?.stop();
+    this.hideTween = tween(opacity)
+      .to(TOAST_FADE_SEC / 2, { opacity: 0 })
+      .call(() => this._advance())
+      .start();
   }
 
   /** 一行大約放得下幾個全形字：Label 寬度 ÷（字級＋字距） */

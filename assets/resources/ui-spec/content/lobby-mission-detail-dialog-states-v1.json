@@ -15,9 +15,7 @@
       "envScoutTerrainLine": "地形 5×8：平原 30、山地 6、水域 4",
       "envScoutWeatherLine": "天氣預報（5 回合）：晴天、晴天、雨天、雨天、雷暴；變化於第3、5回合",
       "selectedGeneralLabel": "關羽",
-      "volunteerBadgeVisible": true,
-      "volunteerBadgeLabel": "關羽 毛遂自薦",
-      "generalSelectHintLabel": "可下拉選擇武將；若有毛遂自薦者會顯示標記",
+      "generalSelectHintLabel": "可下拉選擇武將；毛遂自薦者排在最上方",
       "costFoodValueLabel": "1,200",
       "costFoodRatio": 0.72,
       "costTroopValueLabel": "300",
@@ -29,9 +27,13 @@
       "costTimeRatio": 0.45,
       "rewardBaseLabel": "糧草 +1,200\n金 +900",
       "rewardPerfectLabel": "完美達成再加：戰功 +20\n武將好感 +8",
-      "aiDelegateChecked": false,
-      "aiDelegateHintLabel": "勾選後可由 AI 自動執行委任流程",
-      "availableActions": ["re-scout", "execute", "wait", "assign"]
+      "aiDelegateHintLabel": "委任：由阿米依武將記憶與適性選人",
+      "availableActions": [
+        "re-scout",
+        "execute",
+        "wait",
+        "assign"
+      ]
     },
     "smoke-domestic-revealed": {
       "missionTypeLabel": "內政任務",
@@ -44,11 +46,9 @@
       "envScoutTerrainLine": "地形 5×8：平原 30、山地 6、水域 4",
       "envScoutWeatherLine": "天氣預報（5 回合）：晴天、晴天、雨天、雨天、雷暴；變化於第3、5回合",
       "selectedGeneralLabel": "諸葛亮",
-      "volunteerBadgeVisible": false,
-      "volunteerBadgeLabel": "",
-      "generalSelectHintLabel": "可下拉選擇武將；若有毛遂自薦者會顯示標記",
+      "generalSelectHintLabel": "可下拉選擇武將；毛遂自薦者排在最上方",
       "costFoodValueLabel": "600",
-      "costFoodRatio": 0.30,
+      "costFoodRatio": 0.3,
       "costTroopValueLabel": "120",
       "costTroopRatio": 0.16,
       "costFundNameLabel": "金",
@@ -58,9 +58,13 @@
       "costTimeRatio": 0.78,
       "rewardBaseLabel": "糧倉安全度 +15\n民心 +10",
       "rewardPerfectLabel": "完美達成再加：金 +200\n糧損減免 +8%",
-      "aiDelegateChecked": true,
-      "aiDelegateHintLabel": "勾選後可由 AI 自動執行委任流程",
-      "availableActions": ["re-scout", "execute", "wait", "assign"]
+      "aiDelegateHintLabel": "委任：由阿米依武將記憶與適性選人",
+      "availableActions": [
+        "re-scout",
+        "execute",
+        "wait",
+        "assign"
+      ]
     }
   }
 }

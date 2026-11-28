@@ -10,6 +10,7 @@
  */
 import { createLifeRngFor, seasonOfQuarter, slotOfSeq } from './LifeClock';
 import type { LifeRng } from './LifeClock';
+import { energySceneMul } from './LifeEnergy';
 import { activeFactorRules, baseAffinity, factorAdjustForScene, resolveProfile } from './LifeFactors';
 import type {
     LifeChoice, LifeChooseContext, LifeData, LifeFactorsFile, LifeGeneralState, LifeSceneDef,
@@ -64,6 +65,7 @@ export function scoreScenes(ctx: LifeChooseContext): LifeSceneScore[] {
         let score = baseAffinity(profile, scene) * bias * chronoFit + adj;
         score = Math.min(SCORE_MAX, Math.max(0, score));
         if (slot === 7 && scene.id === profile.homeScene) score += factors.homeSleepBonus;
+        if (data.energy) score *= energySceneMul(data.energy, state.energy, scene);
 
         // 愛湊熱鬧：越外向越愛人多的場景，內向者反向
         const crowd = scene.capacity > 0 ? Math.min(1, (occupants[scene.id] || 0) / scene.capacity) : 0;

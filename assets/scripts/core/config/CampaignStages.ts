@@ -23,7 +23,7 @@ export interface CampaignStageDef {
 }
 
 export const CAMPAIGN_STAGES: readonly CampaignStageDef[] = [
-    { id: 'central-unification', name: '中原統一', opponents: '三國群雄 AI', enabled: true },
+    { id: 'central-unification', name: '中原統一', opponents: '三國群雄', enabled: true },
     { id: 'border-campaign', name: '邊境征伐', opponents: '蠻族/南蠻/北狄', enabled: false },
     { id: 'global-expedition', name: '全球遠征', opponents: '蒙古帝國/十字軍/大和武士', enabled: false },
 ];

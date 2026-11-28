@@ -238,6 +238,7 @@ export class UnitStatusIconBar {
     textHolder.addChild(textNode);
     textNode.addComponent(UITransform).setContentSize(ICON_SIZE, ICON_SIZE);
     const label = textNode.addComponent(Label);
+    label.string = '';
     label.fontSize = GLYPH_FONT_SIZE;
     label.lineHeight = ICON_SIZE;
     label.isBold = true;
@@ -264,6 +265,7 @@ export class UnitStatusIconBar {
     node.addComponent(UITransform).setContentSize(40, 26);
     node.setPosition(x, y, 0);
     const label = node.addComponent(Label);
+    label.string = ''; // Label 預設字串是 "label"，點陣快取先畫出來會漏字（PROG-2-10289）
     label.lineHeight = 26;
     label.isBold = true;
     label.enableOutline = true;

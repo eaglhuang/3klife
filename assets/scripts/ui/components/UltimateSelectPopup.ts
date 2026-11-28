@@ -14,13 +14,19 @@ import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
  *
  * Template：dialog-select
  */
-import { _decorator, Button, Color, Label, Layout, Node, Tween, tween, UIOpacity, UITransform, Vec3, ScrollView } from 'cc';
+import { _decorator, Button, Color, Label, Layout, Node, Tween, tween, UIOpacity, UITransform, Vec3, ScrollView, Widget } from 'cc';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { UITemplateResolver } from '../core/UITemplateResolver';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { SolidBackground } from './SolidBackground';
+import { styleBattleDialogButton } from './BattleDialogStyle';
+
+/** 小窗卡片寬（設計 px）；標題、關閉鈕、取消鈕、技能列都由這個寬度往內推，不各自寫死 */
+const POPUP_CARD_WIDTH = 320;
+/** 卡片內側左右留白 */
+const POPUP_PADDING = 16;
 
 const { ccclass } = _decorator;
 
@@ -84,7 +90,7 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             ]);
             const layout = await this._resolver.resolve(template, {
                 title: 'UI_ULTIMATE_TITLE',
-                width:  220,
+                width:  POPUP_CARD_WIDTH,
                 height: 280,
             });
             await this.buildScreen(layout, skin, i18n, tokens);
@@ -117,9 +123,9 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         const tertiaryBtn = binder.getButton('btnTertiary');
         if (tertiaryBtn) tertiaryBtn.node.active = false;
         if (secondaryBtn) {
-            this._setButtonLabel(secondaryBtn, '取消');
             secondaryBtn.node.on(Button.EventType.CLICK, this.hide, this);
         }
+        this._applyBattleStyle(binder, secondaryBtn?.node ?? null);
 
         // 背景遮罩點擊 → 關閉
         binder.getNode('OverlayMask')?.on(Node.EventType.TOUCH_END, this.hide, this);
@@ -132,6 +138,46 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         }
 
         UCUFLogger.info(LogCategory.UI, '[UltimateSelectPopup] onReady — binder 就緒');
+    }
+
+    /**
+     * 統一成戰場深金風（PROG-2-10290）。
+     * 範本的標題列是橫向排版，窄卡片放不下「標題＋空白＋關閉鈕」，兩者會疊在一起；這裡改成貼錨點：
+     * 標題貼左、關閉鈕貼右並垂直置中。按鈕換成戰場統一的深漆銅邊外觀，取消鈕不再是又大又白的字。
+     */
+    private _applyBattleStyle(binder: UITemplateBinder, cancelNode: Node | null): void {
+        const titleNode = binder.getNode('headerTitle');
+        const closeNode = binder.getNode('closeBtn');
+        const header = titleNode?.parent ?? null;
+        if (header && titleNode && closeNode) {
+            const headerLayout = header.getComponent(Layout);
+            if (headerLayout) headerLayout.enabled = false;
+            const spacer = header.getChildByName('HeaderSpacer');
+            if (spacer) spacer.active = false;
+            closeNode.getComponent(UITransform)?.setContentSize(36, 36);
+            this._anchor(closeNode, { right: 10 });
+            this._anchor(titleNode, { left: POPUP_PADDING, right: 10 + 36 + 8 });
+            const closeStyle = styleBattleDialogButton(closeNode, { variant: 'secondary', fontSize: 22, glyph: '✕' });
+            const closeLabel = closeStyle?.getLabel();
+            if (closeLabel) closeLabel.string = '✕';
+        }
+        if (cancelNode) {
+            const cardWidth = this._dialogCard?.getComponent(UITransform)?.width ?? POPUP_CARD_WIDTH;
+            cancelNode.getComponent(UITransform)?.setContentSize(cardWidth - POPUP_PADDING * 2, 48);
+            styleBattleDialogButton(cancelNode, { variant: 'secondary', fontSize: 22, captionKey: 'UI_CANCEL' });
+        }
+    }
+
+    /** 貼父節點邊緣；垂直置中，尺寸跟著父節點走（直式或不同寬度都不用改數字）。 */
+    private _anchor(node: Node, edges: { left?: number; right?: number }): void {
+        const widget = node.getComponent(Widget) ?? node.addComponent(Widget);
+        widget.isAlignLeft = edges.left !== undefined;
+        widget.isAlignRight = edges.right !== undefined;
+        widget.isAlignVerticalCenter = true;
+        if (edges.left !== undefined) widget.left = edges.left;
+        if (edges.right !== undefined) widget.right = edges.right;
+        widget.verticalCenter = 0;
+        widget.updateAlignment();
     }
 
     // ── 公開 API ─────────────────────────────────────────────
@@ -150,7 +196,7 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         if (!this._binder) {
             if (this._isBuilt) {
                 // 範本載入失敗（_build 的 catch 路徑）：不會再有 onReady，別讓玩家點了毫無反應
-                services().event.emit(EVENT_NAMES.ShowToast, { text: '奧義選單載入失敗，請稍後再試' });
+                services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('battle.ultimate.load_failed') });
                 return;
             }
             this._pendingSkills = skills;
@@ -209,16 +255,20 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         contentNode.removeAllChildren();
         this._ensureVerticalLayout(contentNode);
 
+        // 列寬由卡片寬度往內推（扣左右留白與捲軸），不寫死
+        const cardWidth = this._dialogCard?.getComponent(UITransform)?.width ?? POPUP_CARD_WIDTH;
+        const rowWidth = Math.max(160, cardWidth - POPUP_PADDING * 2 - 8);
+        const nameWidth = Math.max(60, rowWidth - 32 - 44 - 12 * 2 - 8 * 2);
         skills.forEach((skill) => {
             const rowNode = new Node(`SkillBtn_${skill.skillId}`);
             rowNode.layer = contentNode.layer;
             rowNode.parent = contentNode;
 
             const rowTransform = rowNode.addComponent(UITransform);
-            rowTransform.setContentSize(200, 48);
+            rowTransform.setContentSize(rowWidth, 48);
 
             const background = rowNode.addComponent(SolidBackground);
-            background.color = skill.used ? new Color(26, 32, 42, 110) : new Color(26, 32, 42, 216);
+            background.color = skill.used ? new Color(36, 28, 22, 120) : new Color(36, 28, 22, 235);
 
             const isUnassigned = skill.skillId === UNASSIGNED_ULTIMATE_SKILL_ID;
             const button = rowNode.addComponent(Button);
@@ -234,20 +284,20 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             rowLayout.paddingBottom = 8;
             rowLayout.resizeMode = Layout.ResizeMode.NONE;
 
-            const iconNode = this._createSkillLabel(rowNode, `Icon_${skill.skillId}`, 32, this._iconForSkill(skill.skillId), 18, new Color(212, 175, 55, 255));
+            const iconNode = this._createSkillLabel(rowNode, `Icon_${skill.skillId}`, 32, this._iconForSkill(skill.skillId), 18, new Color(255, 214, 90, 255));
             iconNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.CENTER;
 
-            const nameNode = this._createSkillLabel(rowNode, `Name_${skill.skillId}`, 104, skill.used ? `${skill.label}（已用）` : skill.label, 16,
-                skill.used ? new Color(128, 128, 128, 255) : new Color(232, 228, 220, 255));
+            const nameNode = this._createSkillLabel(rowNode, `Name_${skill.skillId}`, nameWidth, skill.used ? services().i18n.t('battle.ultimate.used', skill.label) : skill.label, 18,
+                skill.used ? new Color(128, 118, 100, 255) : new Color(242, 230, 200, 255));
             nameNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.LEFT;
 
-            const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, 44, `${skill.costSp}`, 14, new Color(126, 200, 247, 255));
+            const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, 44, `${skill.costSp}`, 16, new Color(246, 222, 154, 255));
             costNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.RIGHT;
 
             rowNode.on(Button.EventType.CLICK, () => {
                 if (skill.used) return;
                 if (isUnassigned) {
-                    services().event.emit(EVENT_NAMES.ShowToast, { text: '尚未指派奧義' });
+                    services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
                     return;
                 }
                 services().event.emit(EVENT_NAMES.UltimateSkillSelected, { skillId: skill.skillId, ultimateId: skill.ultimateId });
@@ -304,14 +354,6 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         }
 
         this._dialogCard?.getComponent(Layout)?.updateLayout();
-    }
-
-    private _setButtonLabel(button: Button, text: string): void {
-        const labelNode = button.node.getChildByName('Label');
-        const label = labelNode?.getComponent(Label);
-        if (label) {
-            label.string = text;
-        }
     }
 
     private _createSkillLabel(

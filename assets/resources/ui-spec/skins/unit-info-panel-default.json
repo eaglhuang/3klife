@@ -1,15 +1,18 @@
 {
   "id": "unit-info-panel-default",
-  "version": 2,
+  "version": 3,
   "bundle": "battle_ui",
   "atlasPolicy": "unit_info_panel",
   "_doc": "兵種資訊面板皮膚。從左滑出的小抽屜，深色水墨底板，金色分段標題線。",
   "slots": {
     "unitinfo.root.bg": {
       "kind": "color",
-      "color": "surfaceSepia",
-      "alpha": 255,
-      "_doc": "主體底板改為近乎不透的深褐墨底，避免戰場地磚從抽屜底部透出。"
+      "color": "#160F09",
+      "alpha": 245,
+      "cornerRadius": 12,
+      "borderColor": "#8A6A2F",
+      "borderWidth": 2,
+      "_doc": "深漆底＋銅邊，與戰場按鈕、智謀膠囊、設定面板同一語彙；近乎不透，避免戰場地磚透出。"
     },
     "unitinfo.root.shadow": {
       "kind": "sprite-frame",
@@ -25,9 +28,15 @@
     },
     "unitinfo.header.bg": {
       "kind": "color",
-      "color": "backgroundNavyAlt",
+      "color": "#241C16",
       "alpha": 255,
-      "_doc": "Header 維持更冷一階的深墨色，讓標題區不受戰場背景干擾。"
+      "cornerRadii": [
+        10,
+        10,
+        0,
+        0
+      ],
+      "_doc": "標題列比卡片亮一階，上兩角跟卡片圓角。"
     },
     "unitinfo.section.bg": {
       "kind": "color",
@@ -42,26 +51,23 @@
       "allowAutoAtlas": true,
       "_doc": "兵種圓形圖示，TS 依 TroopType 切換 spriteFrame"
     },
-    "unitinfo.btn.close": {
-      "kind": "sprite-frame",
-      "path": "sprites/common/btn_close_small/spriteFrame",
-      "spriteType": "simple",
-      "allowAutoAtlas": true,
-      "_fallback": "#444C58"
-    },
     "unitinfo.label.name": {
       "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 28,
       "lineHeight": 34,
-      "color": "secondaryLight",
+      "color": "#FFD65A",
       "horizontalAlign": "LEFT",
-      "isBold": true
+      "isBold": true,
+      "outlineColor": "#1E1208",
+      "outlineWidth": 3
     },
     "unitinfo.label.sub": {
       "kind": "label-style",
-      "fontSize": 24,
-      "lineHeight": 30,
-      "color": "textSteelGray",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "#CDB98A",
       "horizontalAlign": "LEFT"
     },
     "unitinfo.label.section": {
@@ -89,9 +95,10 @@
     },
     "unitinfo.label.desc": {
       "kind": "label-style",
-      "fontSize": 24,
-      "lineHeight": 32,
-      "color": "textSecondary",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 20,
+      "lineHeight": 28,
+      "color": "#F2E6C8",
       "horizontalAlign": "LEFT",
       "overflow": "RESIZE_HEIGHT"
     }
