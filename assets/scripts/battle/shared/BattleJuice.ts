@@ -9,7 +9,8 @@
  * 受擊閃白的基本曲線仍在 data/battle-hit-feedback.json（PROG-2-9483）；第二批這裡只放「依命中種類覆寫」的閃白曲線。
  */
 
-export type HitKind = 'normal' | 'crit' | 'ultimate';
+/** 命中種類：normal 普通、heavy 重擊（扣血占比大）、crit 暴擊、ultimate 奧義、guard 被護盾擋下（PROG-2-10317）。 */
+export type HitKind = 'normal' | 'heavy' | 'crit' | 'ultimate' | 'guard';
 export type ShakeTierName = 'light' | 'medium' | 'heavy';
 export type HitStopScope = 'pair' | 'all';
 
@@ -29,6 +30,11 @@ export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower
 export interface FxSpec { radiusPx: number; sec: number; widthPx: number; color: Rgb; alpha: number }
 /** 飛濺火花一組參數：count 顆、初速 speedPx、重力 gravityPx（畫面像素／秒²，往下）、存活 sec、長寬。 */
 export interface SparkSpec { count: number; speedPx: number; gravityPx: number; sec: number; lenPx: number; widthPx: number; alpha: number }
+/** 火花朝向：aim 讓火花往「被打飛的方向」噴成扇形（coneDeg 半角、liftDeg 整體上抬），streakLenPx 是沿打擊方向的一道收尖亮線。 */
+export interface SparkAim { enabled: boolean; coneDeg: number; liftDeg: number; streakLenPx: number }
+/** 死亡碎光：倒地後先停 holdSec 再淡出 fadeSec，同時一團碎光往上飄散。 */
+export interface DeathShardSpec { count: number; riseSpeedPx: number; spreadPx: number; sec: number; sizePx: number; alpha: number }
+export interface DeathFxConfig { enabled: boolean; maxActive: number; holdSec: number; fadeSec: number; color: Rgb; troop: DeathShardSpec; general: DeathShardSpec }
 export interface AttackEase {
   windUpSec: number; strikeSec: number; holdSec: number; recoverSec: number;
   /** 預備往後拉的像素（攻擊方的反方向）。 */
@@ -44,6 +50,9 @@ export interface BattleJuiceConfig {
     normalSec: number;
     critSec: number;
     ultimateSec: number;
+    /** 重擊、擋下的頓格秒數（PROG-2-10317）。 */
+    heavySec: number;
+    guardSec: number;
     /** 單次頓格上限，避免設定檔寫錯讓畫面卡死。 */
     maxSec: number;
     /** pair：只停攻守雙方；all：整個戰場骨架動畫（受 minGapSec 限流）。 */
@@ -64,16 +73,18 @@ export interface BattleJuiceConfig {
     ultimate: ShakeTierName | null;
   };
   /** 依命中種類覆寫閃白曲線（全白停幾格、退色秒數與次方）；關閉時沿用 battle-hit-feedback.json 的單一曲線。 */
-  flash: { enabled: boolean; normal: FlashCurveSpec; crit: FlashCurveSpec; ultimate: FlashCurveSpec };
-  knockback: { enabled: boolean; ratioMul: number; critMul: number; ultimateMul: number };
+  flash: { enabled: boolean; normal: FlashCurveSpec; crit: FlashCurveSpec; ultimate: FlashCurveSpec; heavy: FlashCurveSpec; guard: FlashCurveSpec };
+  knockback: { enabled: boolean; ratioMul: number; critMul: number; ultimateMul: number; heavyMul: number; guardMul: number };
   /** 緩動：攻擊三段（預備後拉→出手前衝→收招回位）與移動起步。 */
   ease: { enabled: boolean; attack: AttackEase; move: { startEase: EaseName; continueEase: EaseName } };
   /** 命中衝擊環（擴散圓環，加色混合）。 */
-  impactRing: { enabled: boolean; maxActive: number; normal: FxSpec; crit: FxSpec; ultimate: FxSpec };
+  impactRing: { enabled: boolean; maxActive: number; normal: FxSpec; crit: FxSpec; ultimate: FxSpec; heavy: FxSpec; guard: FxSpec };
   /** 命中輝光（一團加色光暈，比衝擊環更短更亮）。 */
-  glow: { enabled: boolean; maxActive: number; normal: FxSpec; crit: FxSpec; ultimate: FxSpec };
+  glow: { enabled: boolean; maxActive: number; normal: FxSpec; crit: FxSpec; ultimate: FxSpec; heavy: FxSpec; guard: FxSpec };
   /** 命中爆點三層之一：飛濺火花／碎屑（帶重力下落）；與 impactRing（外圈）、glow（中心白熱）合成完整爆點。 */
-  sparks: { enabled: boolean; maxActive: number; normal: SparkSpec; crit: SparkSpec; ultimate: SparkSpec };
+  sparks: { enabled: boolean; maxActive: number; normal: SparkSpec; crit: SparkSpec; ultimate: SparkSpec; heavy: SparkSpec; guard: SparkSpec; aim: SparkAim };
+  /** 死亡：碎光＋倒地淡出（PROG-2-10317）。 */
+  deathFx: DeathFxConfig;
   /** 爆點色階：暖白→橙→暗紅，隨存活時間漸變（衝擊環與火花共用）。 */
   burstPalette: { white: Rgb; orange: Rgb; red: Rgb };
   /** 刀光拖尾：近戰攻擊時畫一道漸隱的弧形劍光（尾端淡、頭端亮）。 */
@@ -93,6 +104,8 @@ export interface BattleJuiceConfig {
     normalOffsetYPx: number;
     critOffsetXPx: number;
     critOffsetYPx: number;
+    /** 暴擊字出現時的歪斜角度（度，隨機左右，回正時帶回彈）（PROG-2-10317）；0 為不歪。 */
+    critTiltDeg: number;
   };
 }
 
@@ -101,7 +114,7 @@ export const LEGACY_HIT_STOP_SEC = 0.06;
 export const LEGACY_SHAKE: ShakeTier = { strength: 0.05, durationSec: 0.12, frequencyHz: 16 };
 
 export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
-  hitStop: { enabled: true, normalSec: 0.05, critSec: 0.08, ultimateSec: 0.12, maxSec: 0.2, scope: 'pair', minGapSec: 0.35, ultimateWindowSec: 4 },
+  hitStop: { enabled: true, normalSec: 0.05, critSec: 0.08, ultimateSec: 0.12, heavySec: 0.065, guardSec: 0.035, maxSec: 0.2, scope: 'pair', minGapSec: 0.35, ultimateWindowSec: 4 },
   cameraShake: {
     enabled: true,
     decayPower: 2,
@@ -119,8 +132,10 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     normal: { holdFrames: 2, fadeSec: 0.05, fadePower: 2 },
     crit: { holdFrames: 3, fadeSec: 0.08, fadePower: 2 },
     ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5 },
+    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2 },
+    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2 },
   },
-  knockback: { enabled: true, ratioMul: 1, critMul: 1.4, ultimateMul: 2 },
+  knockback: { enabled: true, ratioMul: 1, critMul: 1.4, ultimateMul: 2, heavyMul: 1.2, guardMul: 0.3 },
   ease: {
     enabled: true,
     attack: { windUpSec: 0.06, strikeSec: 0.07, holdSec: 0.04, recoverSec: 0.16, windUpPx: 5, forwardPx: 11, windUpEase: 'sineOut', strikeEase: 'cubicIn', recoverEase: 'backOut' },
@@ -131,23 +146,35 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     normal: { radiusPx: 44, sec: 0.22, widthPx: 4, color: [255, 238, 200], alpha: 0.8 },
     crit: { radiusPx: 72, sec: 0.3, widthPx: 6, color: [255, 210, 90], alpha: 0.95 },
     ultimate: { radiusPx: 108, sec: 0.4, widthPx: 8, color: [255, 150, 70], alpha: 1 },
+    heavy: { radiusPx: 56, sec: 0.26, widthPx: 5, color: [255, 220, 150], alpha: 0.9 },
+    guard: { radiusPx: 30, sec: 0.16, widthPx: 3, color: [190, 220, 255], alpha: 0.85 },
   },
   glow: {
     enabled: true, maxActive: 8,
     normal: { radiusPx: 15, sec: 0.09, widthPx: 0, color: [255, 250, 235], alpha: 0.9 },
     crit: { radiusPx: 21, sec: 0.14, widthPx: 0, color: [255, 250, 230], alpha: 1 },
     ultimate: { radiusPx: 30, sec: 0.18, widthPx: 0, color: [255, 245, 220], alpha: 1 },
+    heavy: { radiusPx: 18, sec: 0.11, widthPx: 0, color: [255, 250, 232], alpha: 1 },
+    guard: { radiusPx: 11, sec: 0.07, widthPx: 0, color: [215, 235, 255], alpha: 0.9 },
   },
   sparks: {
     enabled: true, maxActive: 6,
     normal: { count: 6, speedPx: 150, gravityPx: 420, sec: 0.26, lenPx: 16, widthPx: 3.2, alpha: 0.95 },
     crit: { count: 9, speedPx: 200, gravityPx: 460, sec: 0.32, lenPx: 20, widthPx: 3.8, alpha: 1 },
     ultimate: { count: 10, speedPx: 260, gravityPx: 480, sec: 0.35, lenPx: 24, widthPx: 4.4, alpha: 1 },
+    heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.3, lenPx: 18, widthPx: 3.5, alpha: 1 },
+    guard: { count: 7, speedPx: 210, gravityPx: 260, sec: 0.2, lenPx: 12, widthPx: 2.2, alpha: 0.95 },
+    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 34 },
+  },
+  deathFx: {
+    enabled: true, maxActive: 6, holdSec: 0.9, fadeSec: 0.55, color: [255, 236, 190],
+    troop: { count: 7, riseSpeedPx: 70, spreadPx: 26, sec: 0.7, sizePx: 5, alpha: 0.9 },
+    general: { count: 14, riseSpeedPx: 96, spreadPx: 44, sec: 0.95, sizePx: 7, alpha: 1 },
   },
   burstPalette: { white: [255, 244, 220], orange: [255, 150, 50], red: [150, 36, 20] },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
-  floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46 },
+  floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9 },
 };
 
 let activeJuice: BattleJuiceConfig = DEFAULT_BATTLE_JUICE;
@@ -174,6 +201,11 @@ const flashSpec = (v: unknown, fb: FlashCurveSpec): FlashCurveSpec => {
 const fxSpec = (v: unknown, fb: FxSpec): FxSpec => {
   const r = isRec(v) ? v : {};
   return { radiusPx: num(r.radiusPx, 1, 400, fb.radiusPx), sec: num(r.sec, 0.02, 3, fb.sec), widthPx: num(r.widthPx, 0, 60, fb.widthPx), color: rgb(r.color, fb.color), alpha: num(r.alpha, 0, 1, fb.alpha) };
+};
+
+const shardSpec = (v: unknown, fb: DeathShardSpec): DeathShardSpec => {
+  const r = isRec(v) ? v : {};
+  return { count: Math.round(num(r.count, 0, 24, fb.count)), riseSpeedPx: num(r.riseSpeedPx, 0, 400, fb.riseSpeedPx), spreadPx: num(r.spreadPx, 0, 200, fb.spreadPx), sec: num(r.sec, 0.05, 3, fb.sec), sizePx: num(r.sizePx, 1, 30, fb.sizePx), alpha: num(r.alpha, 0, 1, fb.alpha) };
 };
 
 const sparkSpec = (v: unknown, fb: SparkSpec): SparkSpec => {
@@ -205,12 +237,16 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const bt = isRec(src.bladeTrail) ? src.bladeTrail : {};
   const ai = isRec(src.afterimage) ? src.afterimage : {};
   const fp = isRec(src.floatPop) ? src.floatPop : {};
+  const dx = isRec(src.deathFx) ? src.deathFx : {};
+  const sa = isRec(sp.aim) ? sp.aim : {};
   return {
     hitStop: {
       enabled: bool(hs.enabled, d.hitStop.enabled),
       normalSec: num(hs.normalSec, 0, 1, d.hitStop.normalSec),
       critSec: num(hs.critSec, 0, 1, d.hitStop.critSec),
       ultimateSec: num(hs.ultimateSec, 0, 1, d.hitStop.ultimateSec),
+      heavySec: num(hs.heavySec, 0, 1, d.hitStop.heavySec),
+      guardSec: num(hs.guardSec, 0, 1, d.hitStop.guardSec),
       maxSec: num(hs.maxSec, 0, 1, d.hitStop.maxSec),
       scope: hs.scope === 'all' ? 'all' : 'pair',
       minGapSec: num(hs.minGapSec, 0, 10, d.hitStop.minGapSec),
@@ -227,12 +263,15 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     flash: {
       enabled: bool(fl.enabled, d.flash.enabled),
       normal: flashSpec(fl.normal, d.flash.normal), crit: flashSpec(fl.crit, d.flash.crit), ultimate: flashSpec(fl.ultimate, d.flash.ultimate),
+      heavy: flashSpec(fl.heavy, d.flash.heavy), guard: flashSpec(fl.guard, d.flash.guard),
     },
     knockback: {
       enabled: bool(kb.enabled, d.knockback.enabled),
       ratioMul: num(kb.ratioMul, 0, 5, d.knockback.ratioMul),
       critMul: num(kb.critMul, 0, 5, d.knockback.critMul),
       ultimateMul: num(kb.ultimateMul, 0, 5, d.knockback.ultimateMul),
+      heavyMul: num(kb.heavyMul, 0, 5, d.knockback.heavyMul),
+      guardMul: num(kb.guardMul, 0, 5, d.knockback.guardMul),
     },
     ease: {
       enabled: bool(ez.enabled, d.ease.enabled),
@@ -244,9 +283,15 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       },
       move: { startEase: easeRef(em.startEase, d.ease.move.startEase), continueEase: easeRef(em.continueEase, d.ease.move.continueEase) },
     },
-    impactRing: { enabled: bool(ir.enabled, d.impactRing.enabled), maxActive: Math.round(num(ir.maxActive, 1, 32, d.impactRing.maxActive)), normal: fxSpec(ir.normal, d.impactRing.normal), crit: fxSpec(ir.crit, d.impactRing.crit), ultimate: fxSpec(ir.ultimate, d.impactRing.ultimate) },
-    glow: { enabled: bool(gl.enabled, d.glow.enabled), maxActive: Math.round(num(gl.maxActive, 1, 32, d.glow.maxActive)), normal: fxSpec(gl.normal, d.glow.normal), crit: fxSpec(gl.crit, d.glow.crit), ultimate: fxSpec(gl.ultimate, d.glow.ultimate) },
-    sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate) },
+    impactRing: { enabled: bool(ir.enabled, d.impactRing.enabled), maxActive: Math.round(num(ir.maxActive, 1, 32, d.impactRing.maxActive)), normal: fxSpec(ir.normal, d.impactRing.normal), crit: fxSpec(ir.crit, d.impactRing.crit), ultimate: fxSpec(ir.ultimate, d.impactRing.ultimate), heavy: fxSpec(ir.heavy, d.impactRing.heavy), guard: fxSpec(ir.guard, d.impactRing.guard) },
+    glow: { enabled: bool(gl.enabled, d.glow.enabled), maxActive: Math.round(num(gl.maxActive, 1, 32, d.glow.maxActive)), normal: fxSpec(gl.normal, d.glow.normal), crit: fxSpec(gl.crit, d.glow.crit), ultimate: fxSpec(gl.ultimate, d.glow.ultimate), heavy: fxSpec(gl.heavy, d.glow.heavy), guard: fxSpec(gl.guard, d.glow.guard) },
+    sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate), heavy: sparkSpec(sp.heavy, d.sparks.heavy), guard: sparkSpec(sp.guard, d.sparks.guard),
+      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx) } },
+    deathFx: {
+      enabled: bool(dx.enabled, d.deathFx.enabled), maxActive: Math.round(num(dx.maxActive, 1, 16, d.deathFx.maxActive)),
+      holdSec: num(dx.holdSec, 0, 3, d.deathFx.holdSec), fadeSec: num(dx.fadeSec, 0.05, 3, d.deathFx.fadeSec), color: rgb(dx.color, d.deathFx.color),
+      troop: shardSpec(dx.troop, d.deathFx.troop), general: shardSpec(dx.general, d.deathFx.general),
+    },
     burstPalette: { white: rgb(bp.white, d.burstPalette.white), orange: rgb(bp.orange, d.burstPalette.orange), red: rgb(bp.red, d.burstPalette.red) },
     bladeTrail: {
       enabled: bool(bt.enabled, d.bladeTrail.enabled), maxActive: Math.round(num(bt.maxActive, 1, 16, d.bladeTrail.maxActive)),
@@ -268,6 +313,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       normalOffsetYPx: num(fp.normalOffsetYPx, -200, 200, d.floatPop.normalOffsetYPx),
       critOffsetXPx: num(fp.critOffsetXPx, -200, 200, d.floatPop.critOffsetXPx),
       critOffsetYPx: num(fp.critOffsetYPx, -200, 200, d.floatPop.critOffsetYPx),
+      critTiltDeg: num(fp.critTiltDeg, 0, 45, d.floatPop.critTiltDeg),
     },
   };
 }
@@ -299,16 +345,23 @@ export function applyJuicePrefs(cfg: BattleJuiceConfig, prefs: JuicePrefs): Batt
 }
 
 /** 這一下的命中種類：奧義時間窗內算奧義，否則爆擊，否則一般。 */
-export function resolveHitKind(isCrit: boolean, ultimateActive: boolean): HitKind {
+export function resolveHitKind(isCrit: boolean, ultimateActive: boolean, heavy = false, blocked = false): HitKind {
   if (ultimateActive) return 'ultimate';
-  return isCrit ? 'crit' : 'normal';
+  if (blocked) return 'guard';
+  if (isCrit) return 'crit';
+  return heavy ? 'heavy' : 'normal';
+}
+
+/** 依命中種類挑一組設定。 */
+function pickByKind<T>(kind: HitKind, g: { normal: T; crit: T; ultimate: T; heavy: T; guard: T }): T {
+  return kind === 'ultimate' ? g.ultimate : kind === 'crit' ? g.crit : kind === 'heavy' ? g.heavy : kind === 'guard' ? g.guard : g.normal;
 }
 
 /** 命中頓格秒數；開關關閉回舊版固定值；其餘受 maxSec 限制。 */
 export function hitStopSecFor(kind: HitKind, cfg: BattleJuiceConfig = activeJuice): number {
   const h = cfg.hitStop;
   if (!h.enabled) return LEGACY_HIT_STOP_SEC;
-  const sec = kind === 'ultimate' ? h.ultimateSec : kind === 'crit' ? h.critSec : h.normalSec;
+  const sec = kind === 'ultimate' ? h.ultimateSec : kind === 'crit' ? h.critSec : kind === 'heavy' ? h.heavySec : kind === 'guard' ? h.guardSec : h.normalSec;
   return Math.min(Math.max(0, sec), h.maxSec);
 }
 
@@ -318,6 +371,7 @@ export function shakeTierFor(kind: HitKind, heavy: boolean, cfg: BattleJuiceConf
   if (!c.enabled) return heavy ? 'medium' : null;
   if (kind === 'ultimate') return c.ultimate;
   if (kind === 'crit') return c.crit;
+  if (kind === 'guard') return null;
   return heavy ? c.heavy : null;
 }
 
@@ -367,6 +421,11 @@ export function floatPopMul(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceC
   return { peak, popIn: f.popInMul };
 }
 
+/** 暴擊字出現時的歪斜角度（度）；開關關閉回 0（舊版不歪）。 */
+export function floatCritTiltDeg(cfg: BattleJuiceConfig = activeJuice): number {
+  return cfg.floatPop.enabled ? cfg.floatPop.critTiltDeg : 0;
+}
+
 /** 跳字位置偏移（畫面像素）；開關關閉回 0（舊版位置）。 */
 export function floatOffset(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceConfig = activeJuice): { x: number; y: number } {
   const f = cfg.floatPop;
@@ -378,14 +437,14 @@ export function floatOffset(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceC
 export function knockbackMul(kind: HitKind = 'normal', cfg: BattleJuiceConfig = activeJuice): number {
   const k = cfg.knockback;
   if (!k.enabled) return 1;
-  return k.ratioMul * (kind === 'ultimate' ? k.ultimateMul : kind === 'crit' ? k.critMul : 1);
+  return k.ratioMul * (kind === 'ultimate' ? k.ultimateMul : kind === 'crit' ? k.critMul : kind === 'heavy' ? k.heavyMul : kind === 'guard' ? k.guardMul : 1);
 }
 
 /** 這一下的閃白曲線；關閉時回 null，由呼叫端沿用 battle-hit-feedback.json 的單一曲線。 */
 export function flashCurveFor(kind: HitKind, cfg: BattleJuiceConfig = activeJuice): FlashCurveSpec | null {
   const f = cfg.flash;
   if (!f.enabled) return null;
-  return kind === 'ultimate' ? f.ultimate : kind === 'crit' ? f.crit : f.normal;
+  return pickByKind(kind, f);
 }
 
 const EASE_FN: Record<EaseName, (t: number) => number> = {
@@ -439,14 +498,12 @@ export function moveEaseFor(wasMoving: boolean, cfg: BattleJuiceConfig = activeJ
 
 /** 命中輝光／衝擊環外觀（依命中種類）。 */
 export function fxSpecFor(group: 'impactRing' | 'glow', kind: HitKind, cfg: BattleJuiceConfig = activeJuice): FxSpec {
-  const g = cfg[group];
-  return kind === 'ultimate' ? g.ultimate : kind === 'crit' ? g.crit : g.normal;
+  return pickByKind(kind, cfg[group]);
 }
 
 /** 火花規格（依命中種類）。 */
 export function sparkSpecFor(kind: HitKind, cfg: BattleJuiceConfig = activeJuice): SparkSpec {
-  const g = cfg.sparks;
-  return kind === 'ultimate' ? g.ultimate : kind === 'crit' ? g.crit : g.normal;
+  return pickByKind(kind, cfg.sparks);
 }
 
 /** 爆點色階：u=0 暖白 → 0.45 橙 → 1 暗紅，寫進 out（不配置）。 */

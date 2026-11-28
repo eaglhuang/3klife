@@ -132,7 +132,7 @@
             "id": "amiCard",
             "width": "100%",
             "height": 150,
-            "_comment": "阿米敗戰小教學卡（PROG-2-10322，doc_spec_1501）：只在我方首敗顯示；ResultPopupComposite 預設藏起，顯示時把 DetailScroll 高度讓出 150＋間距。名稱走 i18n ui.guide.name，UI 不出現 AI／系統",
+            "_comment": "阿米敗戰小教學卡（PROG-2-10322，doc_spec_1507）：只在我方首敗顯示；ResultPopupComposite 預設藏起，顯示時把 DetailScroll 高度讓出 150＋間距。名稱走 i18n ui.guide.name，UI 不出現 AI／系統",
             "layout": {
               "type": "horizontal",
               "spacing": 16

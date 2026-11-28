@@ -12,7 +12,7 @@
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
 import { burstColor, easeValue, fxSpecFor, getBattleJuice, sampleRing, sparkSpecFor, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
-const enum FxKind { Ring, Glow, Trail, Ghost, Sparks }
+const enum FxKind { Ring, Glow, Trail, Ghost, Sparks, Shards }
 
 interface Slot {
   active: boolean;
@@ -27,6 +27,8 @@ interface Slot {
   hit: HitKind;
   /** 火花亂數種子。 */
   seed: number;
+  /** 死亡碎光：true 為武將（較大一團）。 */
+  big: boolean;
 }
 
 const SLOTS = 24;
@@ -35,7 +37,7 @@ const hash = (n: number): number => { const v = Math.sin(n * 127.1 + 311.7) * 43
 const TRAIL_SEGMENTS = 8;
 
 /** 播放統計（QA 與單元測試用，不影響畫面）。 */
-export const juiceFxStats = { ring: 0, glow: 0, trail: 0, ghost: 0, sparks: 0 };
+export const juiceFxStats = { ring: 0, glow: 0, trail: 0, ghost: 0, sparks: 0, shards: 0 };
 // 除錯探針（無頭瀏覽器實測用），與 __BATTLE_JUICE__ 同類，不影響邏輯。
 (globalThis as { __BATTLE_JUICE_FX__?: unknown }).__BATTLE_JUICE_FX__ = juiceFxStats;
 
@@ -53,7 +55,7 @@ export class BattleJuiceFx {
   private seedCounter = 1;
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {
-    for (let i = 0; i < SLOTS; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0 });
+    for (let i = 0; i < SLOTS; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0, big: false });
   }
 
   /** 命中衝擊環。 */
@@ -74,12 +76,22 @@ export class BattleJuiceFx {
     return true;
   }
 
-  /** 飛濺火花：一次爆出 N 顆帶重力的小碎光（單一槽位，不逐顆配置物件）。 */
-  public playSparks(x: number, y: number, kind: HitKind): boolean {
+  /** 飛濺火花：一次爆出 N 顆帶重力的小碎光（單一槽位，不逐顆配置物件）。dir 為被打飛的方向（+1 往右、-1 往左），火花往那邊噴成扇形。 */
+  public playSparks(x: number, y: number, kind: HitKind, dir = 1): boolean {
     const c = getBattleJuice().sparks;
     if (!c.enabled) return false;
-    if (!this.spawn(FxKind.Sparks, x, y, 1, sparkSpecFor(kind).sec, kind, c.maxActive)) return false;
+    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, sparkSpecFor(kind).sec, kind, c.maxActive)) return false;
     juiceFxStats.sparks++;
+    return true;
+  }
+
+  /** 死亡碎光：單位倒下時一團往上飄散的暖色碎光（單一槽位）。 */
+  public playShards(x: number, y: number, isGeneral: boolean): boolean {
+    const c = getBattleJuice().deathFx;
+    if (!c.enabled) return false;
+    const spec = isGeneral ? c.general : c.troop;
+    if (spec.count <= 0 || !this.spawn(FxKind.Shards, x, y, 1, spec.sec, 'normal', c.maxActive, isGeneral)) return false;
+    juiceFxStats.shards++;
     return true;
   }
 
@@ -149,6 +161,7 @@ export class BattleJuiceFx {
         case FxKind.Ring: this.drawRing(g, s, u); break;
         case FxKind.Glow: this.drawGlow(g, s, u); break;
         case FxKind.Sparks: this.drawSparks(g, s, u); break;
+        case FxKind.Shards: this.drawShards(g, s, u, cfg.deathFx); break;
         case FxKind.Trail: this.drawTrail(g, s, u, cfg.bladeTrail); break;
         default: this.drawGhost(g, s, u, cfg.afterimage); break;
       }
@@ -163,7 +176,7 @@ export class BattleJuiceFx {
     this.activeCount = 0;
   }
 
-  private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number): boolean {
+  private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number, big = false): boolean {
     let used = 0;
     let free: Slot | null = null;
     for (let i = 0; i < SLOTS; i++) {
@@ -171,7 +184,7 @@ export class BattleJuiceFx {
       if (s.active) { if (s.kind === kind) used++; } else if (!free) free = s;
     }
     if (!free || used >= maxActive) return false;
-    free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = 0; free.dur = dur; free.hit = hit; free.seed = this.seedCounter++ * 7.13;
+    free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = 0; free.dur = dur; free.hit = hit; free.big = big; free.seed = this.seedCounter++ * 7.13;
     this.activeCount++;
     return true;
   }
@@ -263,10 +276,33 @@ export class BattleJuiceFx {
     const alpha = 255 * spec.alpha * Math.pow(1 - u, 0.8);
     this.color.set(rc[0], rc[1], rc[2], alpha);
     g.fillColor = this.color;
+    const aim = getBattleJuice().sparks.aim;
+    // 沿打擊方向的一道收尖亮線（只在爆擊以上與擋下時畫，普通擊不加，避免滿屏線條）：前端先出、很快縮短淡掉
+    if (aim.enabled && aim.streakLenPx > 0 && s.hit !== 'normal' && u < 0.45) {
+      const k = u / 0.45;
+      const reach = aim.streakLenPx * (s.hit === 'ultimate' ? 1.5 : s.hit === 'guard' ? 0.7 : 1);
+      const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 2)));
+      const tail = reach * 0.15 * k;
+      const hw = spec.widthPx * 0.9 * (1 - k);
+      const sy = s.y + 2;
+      this.color.set(255, 250, 236, 255 * spec.alpha * (1 - k));
+      g.fillColor = this.color;
+      g.moveTo(s.x + s.dir * tail, sy + hw);
+      g.lineTo(s.x + s.dir * head, sy);
+      g.lineTo(s.x + s.dir * tail, sy - hw);
+      g.close();
+      g.fill();
+      this.color.set(rc[0], rc[1], rc[2], alpha);
+      g.fillColor = this.color;
+    }
     for (let i = 0; i < spec.count; i++) {
       const h1 = hash(s.seed + i * 3.1), h2 = hash(s.seed + i * 5.7 + 1), h3 = hash(s.seed + i * 9.3 + 2);
-      // 向上偏的扇形：15°～165°，少數往旁邊
-      const ang = (15 + h1 * 150) * Math.PI / 180;
+      // aim 開：以被打飛方向為中軸、上抬 liftDeg 的扇形（左右依 s.dir 鏡射）；關：舊版向上 15°～165° 的扇形
+      let ang: number;
+      if (aim.enabled) {
+        const spread = (h1 * 2 - 1) * aim.coneDeg + aim.liftDeg;
+        ang = (s.dir > 0 ? spread : 180 - spread) * Math.PI / 180;
+      } else ang = (15 + h1 * 150) * Math.PI / 180;
       const sp = spec.speedPx * (0.45 + 0.75 * h2);
       const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
       const px = s.x + vx * t, py = s.y + vy * t - 0.5 * spec.gravityPx * t * t;
@@ -279,6 +315,27 @@ export class BattleJuiceFx {
       g.lineTo(px - uy * hw, py + ux * hw);
       g.lineTo(px - ux * len, py - uy * len);
       g.lineTo(px + uy * hw, py - ux * hw);
+      g.close();
+      g.fill();
+    }
+  }
+
+  /** 死亡碎光：小菱形碎片從腳邊往上飄，邊飄邊縮小淡出，色階由暖白轉淡金；沒有重力，像魂光散去。 */
+  private drawShards(g: Graphics, s: Slot, u: number, c: ReturnType<typeof getBattleJuice>['deathFx']): void {
+    const spec = s.big ? c.general : c.troop;
+    const fade = Math.pow(1 - u, 1.1);
+    const rise = easeValue('quadOut', u);
+    this.color.set(c.color[0], c.color[1], c.color[2], 255 * spec.alpha * fade);
+    g.fillColor = this.color;
+    for (let i = 0; i < spec.count; i++) {
+      const h1 = hash(s.seed + i * 4.3), h2 = hash(s.seed + i * 6.1 + 1), h3 = hash(s.seed + i * 8.9 + 2);
+      const px = s.x + (h1 * 2 - 1) * spec.spreadPx * (0.4 + 0.6 * rise) + Math.sin((u * 5 + h3 * 6.28)) * 3;
+      const py = s.y + spec.riseSpeedPx * spec.sec * rise * (0.45 + 0.8 * h2);
+      const r = spec.sizePx * (0.6 + 0.8 * h3) * (1 - 0.65 * u);
+      g.moveTo(px, py + r * 1.5);
+      g.lineTo(px + r, py);
+      g.lineTo(px, py - r * 1.5);
+      g.lineTo(px - r, py);
       g.close();
       g.fill();
     }

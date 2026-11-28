@@ -1,4 +1,4 @@
-// @spec-source → 阿米敗戰小教學規格書 (doc_spec_1501)；PROG-2-10322
+// @spec-source → 阿米敗戰小教學規格書 (doc_spec_1507)；PROG-2-10322
 /**
  * AmiDefeatTutor — 戰敗結算的「阿米敗戰小教學」（純邏輯，不依賴 cc）
  *

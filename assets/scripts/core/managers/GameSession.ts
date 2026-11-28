@@ -271,6 +271,7 @@ import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/Star
 import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
 import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
 import { performPrenatalBlessing, emptyPrenatalBlessingState, PRENATAL_BLESSING_CONFIG } from '../systems/MarriagePrenatalBlessing';
+import { PRENATAL_FAMILY_CONFIG, commitPrenatalFamilyResolve, pendingPrenatalFamilyViews, preparePrenatalFamilyClaim, queuePrenatalFamily } from '../fun/FunPrenatalFamily';
 import type { FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult } from '../../shared/api/ApiCommands';
 import type { ChildGrowthHost, ChildTalkOutcome, GrowthEventResolveOutcome } from '../api/localserver/ChildGrowthCommands';
 import { childTalkTopicFor, loadChildTalkConfig, type ChildTalkConfig } from '../systems/ChildTalk';
@@ -2933,13 +2934,23 @@ export class GameSession implements AcademyRecordPort {
             },
             growthEvents: () => {
                 const table = this._bloodlineEvents();
+                this._queuePrenatalFamily();
                 return {
-                    pending: this._bloodlinePending.flatMap((p) => {
-                        const event = table.events.find((e) => e.id === p.eventId);
-                        return event ? [{ childId: p.childId, eventId: p.eventId, year: p.year, titleKey: event.titleKey, descKey: event.descKey, options: event.options.map((o) => ({ id: o.id, labelKey: o.labelKey })) }] : [];
-                    }),
+                    pending: [
+                        ...this._bloodlinePending.flatMap((p) => {
+                            const event = table.events.find((e) => e.id === p.eventId);
+                            return event ? [{ childId: p.childId, eventId: p.eventId, year: p.year, titleKey: event.titleKey, descKey: event.descKey, options: event.options.map((o) => ({ id: o.id, labelKey: o.labelKey })) }] : [];
+                        }),
+                        // 待產期家庭小事件（PROG-2-10327）：同一個彈窗管道，childId 放母親 id
+                        ...pendingPrenatalFamilyViews(PRENATAL_FAMILY_CONFIG, this._funState.prenatalFamily, this._clock.state.currentYear),
+                    ],
                 };
             },
+            prenatalFamilyPrepare: (motherId, eventId, optionId) => {
+                const prep = preparePrenatalFamilyClaim(PRENATAL_FAMILY_CONFIG, this._funState.prenatalFamily, motherId, eventId, optionId);
+                return prep.ok ? { ok: true, bundleId: prep.claim.bundleId, grantKey: prep.claim.grantKey, sourceRef: prep.claim.sourceRef, resultKey: prep.claim.option.resultKey } : prep;
+            },
+            prenatalFamilyCommit: (motherId) => this._commitPrenatalFamily(motherId),
             resolveGrowthEvent: (childId, eventId, optionId) => this.resolveBloodlineEvent(childId, eventId, optionId),
             talkToChild: (childId) => this.talkToChild(childId),
             infantCare: () => this.infantCareView(),
@@ -3039,14 +3050,61 @@ export class GameSession implements AcademyRecordPort {
         return { ok: true, silver: this.silverLedger.silverBalance() };
     }
 
+    /** 待產中的母親與剩餘季數 */
+    private _pregnantMothers(): Array<{ id: string; remainingSeasons: number }> {
+        return this._rosterRead()
+            .map((g) => ({ id: g.id, remainingSeasons: (g as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0 }))
+            .filter((m) => m.remainingSeasons > 0);
+    }
+
+    /**
+     * 待產期家庭小事件（PROG-2-10327）：待產母親本季還沒排過就抽一題進待決（同季重複呼叫不變）。
+     * 待產第一季在查詢待決時補排（受孕當季），之後每季換季也會排；種子＝存檔種子，不動主亂數。
+     */
+    private _queuePrenatalFamily(): void {
+        const mothers = this._pregnantMothers();
+        if (mothers.length === 0 && Object.keys(this._funState.prenatalFamily).length === 0) return;
+        const orphanIds = this._familyChildren()
+            .filter((g) => { const kin = g as GeneralConfig & { fatherId?: string; motherId?: string }; return !kin.fatherId && !kin.motherId && (g.age ?? 0) < 15; })
+            .map((g) => g.id).sort();
+        const out = queuePrenatalFamily(PRENATAL_FAMILY_CONFIG, this._funState.prenatalFamily, { mothers, orphanIds, seasonNo: this._clock.state.totalSeasonsElapsed, seed: this.magistrateUid ?? '' });
+        if (JSON.stringify(out.state) === JSON.stringify(this._funState.prenatalFamily)) return;
+        this._funState = { ...this._funState, prenatalFamily: out.state };
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 獎勵已入帳後，把這件家庭小事件標成已處理 */
+    private _commitPrenatalFamily(motherId: string): void {
+        this._funState = { ...this._funState, prenatalFamily: commitPrenatalFamilyResolve(this._funState.prenatalFamily, motherId) };
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 獎勵框架 spouseBond 效果入帳：夫妻好感加減（沿用送禮好感 0～100），回傳實際增量 */
+    public grantSpouseBond(motherId: string, delta: number): number {
+        const before = this._femaleSystem.giftAffection[motherId] ?? 0;
+        this._femaleSystem = giftToFemale(this._femaleSystem, motherId, delta);
+        return (this._femaleSystem.giftAffection[motherId] ?? 0) - before;
+    }
+
+    /** 獎勵框架 prenatalNickname 效果入帳：本次待產的高階小名權重增量（與胎教祈福共用同一筆紀錄） */
+    public grantPrenatalNicknameWeight(motherId: string, weight: number): number {
+        const prior = this._funState.prenatal[motherId] ?? emptyPrenatalBlessingState();
+        const next = Math.max(0, prior.rarityWeightDelta + weight);
+        this._funState = { ...this._funState, prenatal: { ...this._funState.prenatal, [motherId]: { ...prior, rarityWeightDelta: next } } };
+        return next - prior.rarityWeightDelta;
+    }
+
     /** 產後清掉不再待產的母親的祈福紀錄 */
     private _pruneFinishedPrenatal(): void {
         const pregnant = new Set(this._rosterRead().filter((g) => ((g as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0) > 0).map((g) => g.id));
         const stale = Object.keys(this._funState.prenatal).filter((id) => !pregnant.has(id));
-        if (stale.length === 0) return;
+        const staleFamily = Object.keys(this._funState.prenatalFamily).filter((id) => !pregnant.has(id));
+        if (stale.length === 0 && staleFamily.length === 0) return;
         const next = { ...this._funState.prenatal };
         for (const id of stale) delete next[id];
-        this._funState = { ...this._funState, prenatal: next };
+        const nextFamily = { ...this._funState.prenatalFamily };
+        for (const id of staleFamily) delete nextFamily[id];
+        this._funState = { ...this._funState, prenatal: next, prenatalFamily: nextFamily };
     }
 
     /**
@@ -6951,6 +7009,7 @@ export class GameSession implements AcademyRecordPort {
         this._roster.replaceAll(roster);
         this._rollBirthOathGifts(bred.pregnancyEnded);
         this._pruneFinishedPrenatal();
+        this._queuePrenatalFamily();
         const nursingLines = this._settleNursing(bred.pregnancyEnded, advance.current.totalSeasonsElapsed);
         const clanStipendLine = this._grantClanStipend();
         this._emitLifeImprints(deathImprints.imprinted);

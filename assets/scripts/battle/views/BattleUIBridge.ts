@@ -784,7 +784,7 @@ export class BattleUIBridge {
           if (impactSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), impactSec));
           const hitPromise = isRiverBoundaryDamage
             ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] boundary-spin unit=${data.unitId}`), c.unitRenderer?.playBoundaryDamageSpinAsync(data.unitId) ?? Promise.resolve())
-            : (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] defender-hit unit=${data.unitId}`), c.unitRenderer?.playHitAnimationAsync(data.unitId, data.attackerId, { heavy: heavy, lethal: data.hp <= 0, crit: data.isCrit === true }) ?? Promise.resolve());
+            : (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] defender-hit unit=${data.unitId}`), c.unitRenderer?.playHitAnimationAsync(data.unitId, data.attackerId, { heavy: heavy, lethal: data.hp <= 0, crit: data.isCrit === true, blocked: shieldFb.blocked && shieldFb.hpLoss <= 0 }) ?? Promise.resolve());
 
           const valuePromise = shieldFb.hpLoss > 0
             ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] damage-float unit=${data.unitId} hp=${data.hp}`), c.unitRenderer?.playValueChangeAsync(unit, shieldFb.hpLoss, 'damage', data.isCrit ?? false, heavy, data.damageSource) ?? Promise.resolve())
@@ -1422,7 +1422,7 @@ export class BattleUIBridge {
   }
 
   /**
-   * 阿米敗戰小教學卡（PROG-2-10322，doc_spec_1501）：只限我方首敗，挑一個主要輸因講一句。
+   * 阿米敗戰小教學卡（PROG-2-10322，doc_spec_1507）：只限我方首敗，挑一個主要輸因講一句。
    * 文字在這裡翻好；名稱走 ui.guide.name。顯示當下就記存檔旗標並送一張免費重打券，之後不再出。
    */
   private _buildAmiDefeatCard(data: { result: string; retreated?: boolean; cause?: string }): { tag: string; line: string; name: string; retry: string } | null {

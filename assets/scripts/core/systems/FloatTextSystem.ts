@@ -1,6 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { Camera, Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from "cc";
-import { floatPopMul } from "../../battle/shared/BattleJuice";
+import { floatCritTiltDeg, floatPopMul } from "../../battle/shared/BattleJuice";
 import {
     FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth,
     type FloatAvoidRect, type FloatTextStyle, type FloatTextType,
@@ -157,6 +157,9 @@ export class FloatTextSystem {
         }
         entry.node.setPosition(startX, startY, 0);
         entry.node.setScale(config.startScale, config.startScale, 1);
+        // PROG-2-10317：暴擊字先歪一個角度（隨機左右），隨彈出回正時帶回彈，像蓋印章；其他字不歪
+        const tilt = type === 'dmg_crit' ? floatCritTiltDeg() : 0;
+        entry.node.setRotationFromEuler(0, 0, tilt > 0 ? (Math.random() < 0.5 ? -tilt : tilt) : 0);
 
         const duration = config.durationMs / 1000;
 
@@ -175,6 +178,7 @@ export class FloatTextSystem {
             scaleTween.to(config.popInSec * (peak === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
         }
         scaleTween.to(config.settleSec, { scale: new Vec3(1, 1, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
+        if (tilt > 0) tween(entry.node).to(Math.max(0.12, config.popInSec + config.settleSec), { eulerAngles: new Vec3(0, 0, 0) }, { easing: 'backOut' }).start();
 
         // ── Tween 3（獨立）：前半段不透明，後半段淡出 ──
         tween(entry.opacity)
@@ -252,6 +256,7 @@ export class FloatTextSystem {
         // 脫離場景、重置狀態、歸還閒置池
         entry.node.parent = null;
         entry.node.setScale(1, 1, 1);
+        entry.node.setRotationFromEuler(0, 0, 0);
         entry.label.string = '';
         this.getIdle(type).push(entry);
     }

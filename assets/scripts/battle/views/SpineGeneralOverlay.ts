@@ -52,6 +52,8 @@ interface Entry {
   charge: { t: number; dur: number } | null;
   /** 漂流（被水沖走／卡在水流格，PROG-2-10100）時鐘（秒）；null 表示沒在漂。只疊加沉浮與傾斜，不碰動作狀態。 */
   drift: { t: number } | null;
+  /** 倒地後淡出（PROG-2-10317）：先停 hold 秒再用 dur 秒淡到透明，結束自動回收；null＝沒在淡出。base 為淡出起點時的骨架基礎色。 */
+  fade: { t: number; hold: number; dur: number; base: Color } | null;
   /** 減益持續視覺的身上濾鏡（PROG-2-10253，乘色）；null＝不染。疊在 config.tint 之上取代它，閃白仍照舊疊在這個基礎色上。 */
   persistTint: Color | null;
 }
@@ -180,7 +182,7 @@ export class SpineUnitOverlay {
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
@@ -286,7 +288,9 @@ export class SpineUnitOverlay {
         duel.resolve(true);
       }
     }
+    this.fadedOut.length = 0;
     for (const [id, entry] of this.entries) {
+      if (entry.fade && this.stepFade(entry, dt)) this.fadedOut.push(id);
       if (entry.hit) {
         // 受擊當格不加時間（frame 0、elapsed 0），之後每格往前；停留期間記下最後一格的時間，退色從這裡起算
         if (entry.hit.frame >= 0) entry.hit.elapsed += dt;
@@ -306,6 +310,7 @@ export class SpineUnitOverlay {
         if (landingPrev !== null) this.emitLandings(id, entry, state, landingPrev);
       }
     }
+    for (const id of this.fadedOut) this.remove(id);
     // 畫面越下方（y 越小）越靠近鏡頭，要蓋在上面；隊員各自依落腳點排序，才不會整隊被隔壁格蓋住
     // PROG-2-10155：緩衝重用；排序結果與上一幀相同（節點與順序都沒變）就不碰兄弟索引，每 SORT_RESYNC_FRAMES 幀仍強制對齊一次，防外部動過順序
     const items = this.sortItems;
@@ -391,6 +396,34 @@ export class SpineUnitOverlay {
     return true;
   }
 
+  /**
+   * 倒地淡出（PROG-2-10317）：先停 holdSec（倒地動作播完躺著）再用 fadeSec 淡到全透明，之後自動回收節點。
+   * 取代以前「躺滿固定秒數後瞬間消失」；單位不存在就當作沒事（呼叫端不用再另外排 remove）。
+   */
+  public fadeOutAndRemove(id: string, holdSec: number, fadeSec: number): void {
+    const entry = this.entries.get(id);
+    if (!entry) return;
+    if (!entry.node?.isValid) { this.remove(id); return; }
+    entry.fade = { t: 0, hold: Math.max(0, holdSec), dur: Math.max(0.05, fadeSec), base: entryBaseColor(entry) };
+  }
+  private readonly fadedOut: string[] = [];
+  private readonly fadeColor = new Color();
+  /** 推進淡出；回傳 true 表示淡完該回收了。 */
+  private stepFade(entry: Entry, dt: number): boolean {
+    const f = entry.fade;
+    if (!f) return false;
+    f.t += Math.max(0, dt);
+    if (f.t >= f.hold + f.dur) return true;
+    const alpha = f.t <= f.hold ? 1 : 1 - (f.t - f.hold) / f.dur;
+    if (alpha >= 1) return false;
+    this.fadeColor.set(f.base.r, f.base.g, f.base.b, Math.round(255 * alpha));
+    for (const n of [entry.node, ...entry.followers]) {
+      const skel = n?.isValid ? n.getComponent(sp.Skeleton) : null;
+      if (skel) skel.color = this.fadeColor;
+    }
+    return false;
+  }
+
   /** 攻擊三段緩動（PROG-2-10243）：預備後拉→出手前衝→收招回位，純畫面位移，不影響動作狀態與結算。 */
   public lunge(id: string, p: AttackEase): boolean {
     const entry = this.entries.get(id);
@@ -433,7 +466,7 @@ export class SpineUnitOverlay {
   public isShown(id: string): boolean { return !!this.entries.get(id)?.node?.isValid; }
   public revive(id: string): void {
     const entry = this.entries.get(id);
-    if (entry && !this.duel?.ids.includes(id) && entry.core.snapshot().action === 'fall') entry.core.play('idle');
+    if (entry && !this.duel?.ids.includes(id) && entry.core.snapshot().action === 'fall') { entry.fade = null; entry.core.play('idle'); }
   }
 
   /** 回傳是否真的播了交鋒動畫；任一方沒有 Spine 動畫時回 false，呼叫端要自己補演出 */
