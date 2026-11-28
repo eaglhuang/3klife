@@ -18066,7 +18066,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3359",
+    "id": "doc_task_3358",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10283.md",
+    "title": "[PROG-2-10283] 規格書：家族傳承（選項二，廢除親生遺傳）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3360",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10279.md",
     "title": "[PROG-2-10279] 市井大街 B 款 Q 大頭",
     "category": "task"

@@ -149,4 +149,5 @@
 | `doc_task_3355` | docs/agent-briefs/tasks/PROG/PROG-2-10274.md | 基本資訊 |
 | `doc_task_3356` | docs/agent-briefs/tasks/PROG/PROG-2-10275.md | PROG-2-10275：方案 B — 歷年榮譽牆核心資料模型與設定 |
 | `doc_task_3357` | docs/agent-briefs/tasks/PROG/PROG-2-10284.md | PROG-2-10284：方案 B 第二階段 — 歷年榮譽牆 COL 分頁 UI 掛載與存檔接線 |
-| `doc_task_3359` | docs/agent-briefs/tasks/PROG/PROG-2-10279.md | [PROG-2-10279] 市井大街 B 款 Q 大頭 |
+| `doc_task_3358` | docs/agent-briefs/tasks/PROG/PROG-2-10283.md | [PROG-2-10283] 規格書：家族傳承（選項二，廢除親生遺傳） |
+| `doc_task_3360` | docs/agent-briefs/tasks/PROG/PROG-2-10279.md | [PROG-2-10279] 市井大街 B 款 Q 大頭 |
