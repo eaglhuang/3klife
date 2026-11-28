@@ -77,7 +77,7 @@ import { salvageGainItems } from '../../core/systems/StrategistHud';
 import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike } from '../../shared/interfaces/IBattleUIComponents';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
-import { battleUltimateWindow, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
+import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
 import { generalWeaponOf } from './AttackVfxPlayer';
@@ -1159,6 +1159,8 @@ export class BattleUIBridge {
         // PROG-2-9438：蓄力有聲（漸強），出手有重音；奧義走立繪分鏡另有音效，不經過這裡
         playBattleAudio(SKILL_CAST_SFX.charge.cue, SKILL_CAST_SFX.charge.volume);
         this.ctx.unitRenderer?.playGeneralCharge(data.faction, plan.chargeSec);
+        // PROG-2-10317：蓄力光環收束（單體／範圍／輔助各有外觀），時間與蓄力同長
+        this.ctx.unitRenderer?.playCastGather(data.faction, plan.chargeSec, this._castProfileOf(skillId));
         // PROG-2-10138：戰法依效果分組的前搖（施放者身上匯聚），時間與蓄力同長，不增加總時長
         const fxGroup = data.sourceType === SkillSourceType.Ultimate ? null : tacticVfxGroupOf(skillId);
         if (fxGroup) this.ctx.unitRenderer?.playTacticWindup(fxGroup, data.faction, plan.chargeSec);
@@ -1167,6 +1169,12 @@ export class BattleUIBridge {
       }
       this._presentGeneralSkillUsed(data);
     }, true);
+  }
+
+  /** 招式 → 放招演出類型（單體／範圍／輔助）；查不到戰法資料時當單體。 */
+  private _castProfileOf(skillId: string): ReturnType<typeof castProfileOf> {
+    const p = resolveBattleSkillProfile(skillId);
+    return castProfileOf(p?.targetMode, p?.effectKind);
   }
 
   private _presentGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string }): void {
@@ -1185,6 +1193,11 @@ export class BattleUIBridge {
     const fxGroup = data.sourceType === SkillSourceType.Ultimate ? null : tacticVfxGroupOf(skillId);
     const pending = fxGroup ? takePendingTacticHit(skillId) : null;
     const grouped = fxGroup ? (this.ctx.unitRenderer?.playTacticHit(fxGroup, data.faction, pending?.cells ?? []) ?? 0) > 0 : false;
+    // PROG-2-10317：放招瞬間——爆發、鏡頭震、頓格、受影響單位反應；奧義再加衝擊波／速度線／暗幕／命中大字（立繪分鏡已播完才會走到這裡，不會互蓋）
+    this.ctx.unitRenderer?.playCastRelease({
+      faction: data.faction, profile: this._castProfileOf(skillId), ultimate: data.sourceType === SkillSourceType.Ultimate,
+      skillName: getBattleSkillPresentation(skillId).name, cells: pending?.cells,
+    });
     // PROG-2-10190：分組特效播出就配一聲對應音效（一次施放一聲）
     if (grouped && fxGroup) playTacticSfx(fxGroup);
     if (!grouped) {

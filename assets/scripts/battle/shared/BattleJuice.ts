@@ -30,6 +30,33 @@ export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower
 export interface FxSpec { radiusPx: number; sec: number; widthPx: number; color: Rgb; alpha: number }
 /** 飛濺火花一組參數：count 顆、初速 speedPx、重力 gravityPx（畫面像素／秒²，往下）、存活 sec、長寬。 */
 export interface SparkSpec { count: number; speedPx: number; gravityPx: number; sec: number; lenPx: number; widthPx: number; alpha: number }
+/** 放招三種演出類型：單體（聚焦一點）、範圍（外擴大環）、輔助（柔和上升）。 */
+export type CastProfile = 'single' | 'area' | 'support';
+/** 一種放招類型的蓄力收束＋放招爆發＋反應參數（PROG-2-10317）。 */
+export interface CastProfileSpec {
+  /** 蓄力光環起始半徑／線寬／顏色／透明度／匯聚光點數（蓄力期間由大收束到施放者身上）。 */
+  gatherRadiusPx: number; gatherWidthPx: number; gatherColor: Rgb; gatherAlpha: number; motes: number;
+  /** 放招瞬間閃白（星芒）半徑／秒數／顏色。 */
+  flashRadiusPx: number; flashSec: number; flashColor: Rgb;
+  /** 放招衝擊環半徑／秒數／線寬。 */
+  ringRadiusPx: number; ringSec: number; ringWidthPx: number;
+  /** 朝前光束長度（單體用，0=無）與放射芒數（範圍用，0=無）。 */
+  streakLenPx: number; rays: number;
+  /** 放招瞬間鏡頭震動等級（null=不震）。 */
+  shake: ShakeTierName | null;
+  /** 施放者與受影響單位的頓格秒數（0=不頓）。 */
+  casterHitStopSec: number; targetHitStopSec: number;
+  /** 受影響單位在放招瞬間的反應：閃白、抖動像素、後推像素（0=無）。 */
+  targetFlash: boolean; targetShakePx: number; targetPushPx: number;
+}
+/** 奧義額外演出：暗幕、衝擊波、速度線、命中大字（疊在放招類型之上）。 */
+export interface UltCastSpec {
+  dim: { alpha: number; inSec: number; holdSec: number; outSec: number; color: Rgb };
+  shockwave: { radiusPx: number; sec: number; widthPx: number; color: Rgb; alpha: number; count: number; staggerSec: number };
+  speedLines: { count: number; innerPx: number; lenPx: number; widthPx: number; sec: number; color: Rgb; alpha: number };
+  slam: { fontPx: number; startScale: number; popSec: number; holdSec: number; fadeSec: number; color: Rgb; offsetYPx: number };
+  shake: ShakeTierName | null;
+}
 /** 火花朝向：aim 讓火花往「被打飛的方向」噴成扇形（coneDeg 半角、liftDeg 整體上抬），streakLenPx 是沿打擊方向的一道收尖亮線。 */
 export interface SparkAim { enabled: boolean; coneDeg: number; liftDeg: number; streakLenPx: number }
 /** 死亡碎光：倒地後先停 holdSec 再淡出 fadeSec，同時一團碎光往上飄散。 */
@@ -89,6 +116,11 @@ export interface BattleJuiceConfig {
   burstPalette: { white: Rgb; orange: Rgb; red: Rgb };
   /** 刀光拖尾：近戰攻擊時畫一道漸隱的弧形劍光（尾端淡、頭端亮）。 */
   bladeTrail: { enabled: boolean; maxActive: number; sec: number; arcRadiusPx: number; sweepDeg: number; widthPx: number; yOffsetPx: number; color: Rgb; alpha: number };
+  /**
+   * 放招節奏（PROG-2-10317）：蓄力光環收束 → 放招瞬間閃白＋衝擊環＋頓格＋鏡頭震＋受影響單位反應 → （奧義）暗幕／衝擊波／速度線／大字。
+   * 三種 profile 各自外觀；maxActive 限制同時播放的蓄力／爆發特效數（共用 BattleJuiceFx 的槽位，不新增節點）。
+   */
+  cast: { enabled: boolean; maxActive: number; maxReactCells: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec };
   /** 殘影：攻擊衝刺時留在身後的速度殘影（漸隱的色塊，不複製骨架）。 */
   afterimage: { enabled: boolean; maxActive: number; count: number; sec: number; spacingPx: number; widthPx: number; heightPx: number; yOffsetPx: number; color: Rgb; alpha: number };
   floatPop: {
@@ -172,6 +204,36 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     general: { count: 14, riseSpeedPx: 96, spreadPx: 44, sec: 0.95, sizePx: 7, alpha: 1 },
   },
   burstPalette: { white: [255, 244, 220], orange: [255, 150, 50], red: [150, 36, 20] },
+  cast: {
+    enabled: true, maxActive: 6, maxReactCells: 6,
+    profiles: {
+      single: {
+        gatherRadiusPx: 64, gatherWidthPx: 3, gatherColor: [255, 226, 150], gatherAlpha: 0.9, motes: 8,
+        flashRadiusPx: 30, flashSec: 0.14, flashColor: [255, 250, 235], ringRadiusPx: 72, ringSec: 0.26, ringWidthPx: 5,
+        streakLenPx: 170, rays: 4, shake: 'light', casterHitStopSec: 0.06, targetHitStopSec: 0.05,
+        targetFlash: true, targetShakePx: 5, targetPushPx: 4,
+      },
+      area: {
+        gatherRadiusPx: 100, gatherWidthPx: 4, gatherColor: [255, 150, 80], gatherAlpha: 0.9, motes: 12,
+        flashRadiusPx: 40, flashSec: 0.18, flashColor: [255, 240, 215], ringRadiusPx: 200, ringSec: 0.42, ringWidthPx: 8,
+        streakLenPx: 0, rays: 12, shake: 'medium', casterHitStopSec: 0.08, targetHitStopSec: 0.06,
+        targetFlash: true, targetShakePx: 6, targetPushPx: 6,
+      },
+      support: {
+        gatherRadiusPx: 70, gatherWidthPx: 3, gatherColor: [150, 255, 190], gatherAlpha: 0.85, motes: 10,
+        flashRadiusPx: 26, flashSec: 0.22, flashColor: [225, 255, 235], ringRadiusPx: 96, ringSec: 0.5, ringWidthPx: 4,
+        streakLenPx: 0, rays: 0, shake: null, casterHitStopSec: 0, targetHitStopSec: 0,
+        targetFlash: false, targetShakePx: 0, targetPushPx: 0,
+      },
+    },
+    ult: {
+      dim: { alpha: 0.42, inSec: 0.08, holdSec: 0.35, outSec: 0.4, color: [4, 4, 16] },
+      shockwave: { radiusPx: 380, sec: 0.6, widthPx: 12, color: [255, 190, 110], alpha: 1, count: 2, staggerSec: 0.12 },
+      speedLines: { count: 18, innerPx: 70, lenPx: 260, widthPx: 3.5, sec: 0.5, color: [255, 240, 210], alpha: 0.85 },
+      slam: { fontPx: 110, startScale: 2.6, popSec: 0.14, holdSec: 0.45, fadeSec: 0.25, color: [255, 226, 140], offsetYPx: -40 },
+      shake: 'heavy',
+    },
+  },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
   floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9 },
@@ -213,6 +275,30 @@ const sparkSpec = (v: unknown, fb: SparkSpec): SparkSpec => {
   return { count: Math.round(num(r.count, 0, 16, fb.count)), speedPx: num(r.speedPx, 0, 800, fb.speedPx), gravityPx: num(r.gravityPx, 0, 2000, fb.gravityPx), sec: num(r.sec, 0.05, 2, fb.sec), lenPx: num(r.lenPx, 2, 80, fb.lenPx), widthPx: num(r.widthPx, 0.5, 20, fb.widthPx), alpha: num(r.alpha, 0, 1, fb.alpha) };
 };
 
+const CAST_PROFILES: ReadonlyArray<CastProfile> = ['single', 'area', 'support'];
+const castProfileSpec = (v: unknown, fb: CastProfileSpec): CastProfileSpec => {
+  const r = isRec(v) ? v : {};
+  return {
+    gatherRadiusPx: num(r.gatherRadiusPx, 4, 400, fb.gatherRadiusPx), gatherWidthPx: num(r.gatherWidthPx, 0.5, 30, fb.gatherWidthPx), gatherColor: rgb(r.gatherColor, fb.gatherColor), gatherAlpha: num(r.gatherAlpha, 0, 1, fb.gatherAlpha), motes: Math.round(num(r.motes, 0, 24, fb.motes)),
+    flashRadiusPx: num(r.flashRadiusPx, 1, 300, fb.flashRadiusPx), flashSec: num(r.flashSec, 0.02, 2, fb.flashSec), flashColor: rgb(r.flashColor, fb.flashColor),
+    ringRadiusPx: num(r.ringRadiusPx, 1, 600, fb.ringRadiusPx), ringSec: num(r.ringSec, 0.02, 3, fb.ringSec), ringWidthPx: num(r.ringWidthPx, 0, 60, fb.ringWidthPx),
+    streakLenPx: num(r.streakLenPx, 0, 600, fb.streakLenPx), rays: Math.round(num(r.rays, 0, 24, fb.rays)),
+    shake: tierRef(r.shake, fb.shake), casterHitStopSec: num(r.casterHitStopSec, 0, 0.5, fb.casterHitStopSec), targetHitStopSec: num(r.targetHitStopSec, 0, 0.5, fb.targetHitStopSec),
+    targetFlash: bool(r.targetFlash, fb.targetFlash), targetShakePx: num(r.targetShakePx, 0, 40, fb.targetShakePx), targetPushPx: num(r.targetPushPx, 0, 60, fb.targetPushPx),
+  };
+};
+const ultCastSpec = (v: unknown, fb: UltCastSpec): UltCastSpec => {
+  const r = isRec(v) ? v : {};
+  const d = isRec(r.dim) ? r.dim : {}, w = isRec(r.shockwave) ? r.shockwave : {}, l = isRec(r.speedLines) ? r.speedLines : {}, m = isRec(r.slam) ? r.slam : {};
+  return {
+    dim: { alpha: num(d.alpha, 0, 0.9, fb.dim.alpha), inSec: num(d.inSec, 0, 2, fb.dim.inSec), holdSec: num(d.holdSec, 0, 3, fb.dim.holdSec), outSec: num(d.outSec, 0, 3, fb.dim.outSec), color: rgb(d.color, fb.dim.color) },
+    shockwave: { radiusPx: num(w.radiusPx, 10, 900, fb.shockwave.radiusPx), sec: num(w.sec, 0.05, 3, fb.shockwave.sec), widthPx: num(w.widthPx, 0.5, 60, fb.shockwave.widthPx), color: rgb(w.color, fb.shockwave.color), alpha: num(w.alpha, 0, 1, fb.shockwave.alpha), count: Math.round(num(w.count, 0, 3, fb.shockwave.count)), staggerSec: num(w.staggerSec, 0, 1, fb.shockwave.staggerSec) },
+    speedLines: { count: Math.round(num(l.count, 0, 32, fb.speedLines.count)), innerPx: num(l.innerPx, 0, 400, fb.speedLines.innerPx), lenPx: num(l.lenPx, 4, 800, fb.speedLines.lenPx), widthPx: num(l.widthPx, 0.5, 20, fb.speedLines.widthPx), sec: num(l.sec, 0.05, 3, fb.speedLines.sec), color: rgb(l.color, fb.speedLines.color), alpha: num(l.alpha, 0, 1, fb.speedLines.alpha) },
+    slam: { fontPx: num(m.fontPx, 20, 300, fb.slam.fontPx), startScale: num(m.startScale, 1, 6, fb.slam.startScale), popSec: num(m.popSec, 0.02, 1, fb.slam.popSec), holdSec: num(m.holdSec, 0, 3, fb.slam.holdSec), fadeSec: num(m.fadeSec, 0.02, 2, fb.slam.fadeSec), color: rgb(m.color, fb.slam.color), offsetYPx: num(m.offsetYPx, -400, 400, fb.slam.offsetYPx) },
+    shake: tierRef(r.shake, fb.shake),
+  };
+};
+
 /** 讀 data/battle-juice.json；缺漏或格式錯誤的欄位逐項用預設值，不丟例外。 */
 export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const d = DEFAULT_BATTLE_JUICE;
@@ -235,6 +321,8 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const sp = isRec(src.sparks) ? src.sparks : {};
   const bp = isRec(src.burstPalette) ? src.burstPalette : {};
   const bt = isRec(src.bladeTrail) ? src.bladeTrail : {};
+  const ct = isRec(src.cast) ? src.cast : {};
+  const ctp = isRec(ct.profiles) ? ct.profiles : {};
   const ai = isRec(src.afterimage) ? src.afterimage : {};
   const fp = isRec(src.floatPop) ? src.floatPop : {};
   const dx = isRec(src.deathFx) ? src.deathFx : {};
@@ -293,6 +381,11 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       troop: shardSpec(dx.troop, d.deathFx.troop), general: shardSpec(dx.general, d.deathFx.general),
     },
     burstPalette: { white: rgb(bp.white, d.burstPalette.white), orange: rgb(bp.orange, d.burstPalette.orange), red: rgb(bp.red, d.burstPalette.red) },
+    cast: {
+      enabled: bool(ct.enabled, d.cast.enabled), maxActive: Math.round(num(ct.maxActive, 1, 16, d.cast.maxActive)), maxReactCells: Math.round(num(ct.maxReactCells, 0, 16, d.cast.maxReactCells)),
+      profiles: Object.fromEntries(CAST_PROFILES.map(k => [k, castProfileSpec(ctp[k], d.cast.profiles[k])])) as Record<CastProfile, CastProfileSpec>,
+      ult: ultCastSpec(ct.ult, d.cast.ult),
+    },
     bladeTrail: {
       enabled: bool(bt.enabled, d.bladeTrail.enabled), maxActive: Math.round(num(bt.maxActive, 1, 16, d.bladeTrail.maxActive)),
       sec: num(bt.sec, 0.02, 2, d.bladeTrail.sec), arcRadiusPx: num(bt.arcRadiusPx, 4, 200, d.bladeTrail.arcRadiusPx), sweepDeg: num(bt.sweepDeg, 10, 300, d.bladeTrail.sweepDeg),
@@ -523,6 +616,56 @@ export function sampleRing(u: number, spec: FxSpec, out: RingSample): RingSample
   out.radius = spec.radiusPx * (0.25 + 0.75 * easeValue('quadOut', k));
   out.alpha = spec.alpha * Math.pow(1 - k, 1.4);
   out.width = Math.max(0.5, spec.widthPx * (1 - 0.7 * k));
+  return out;
+}
+
+/**
+ * 戰法目標模式＋效果種類 → 放招演出類型（PROG-2-10317）。字串比對，不依賴戰法資料模組。
+ * 輔助：對友軍／自身的回復、士氣、格子增益、活力、復活、召喚；範圍：敵全體、直線、扇形、周圍、區域、格；其餘單體。
+ */
+export function castProfileOf(targetMode: string | null | undefined, effectKind?: string | null): CastProfile {
+  const kind = effectKind ?? '';
+  if (targetMode === 'ally-single' || targetMode === 'ally-all') return 'support';
+  if (targetMode === 'self' && (kind === 'heal' || kind === 'morale' || kind === 'tile-buff' || kind === 'vitality' || kind === 'revive' || kind === 'summon')) return 'support';
+  if (targetMode === 'enemy-all' || targetMode === 'line' || targetMode === 'fan' || targetMode === 'around-self' || targetMode === 'area' || targetMode === 'tile' || targetMode === 'adjacent-tiles' || targetMode === 'global-stage') return 'area';
+  if (targetMode === 'self' && (kind === 'push' || kind === 'push-fire')) return 'area';
+  return 'single';
+}
+
+export function castProfileSpecFor(profile: CastProfile, cfg: BattleJuiceConfig = activeJuice): CastProfileSpec { return cfg.cast.profiles[profile]; }
+
+export interface GatherSample { radius: number; alpha: number; core: number }
+/** 蓄力收束：u 為 0～1 的蓄力進度；半徑由大收束到施放者身上（越到後面越快），光環越來越亮，末段白核膨脹。寫進 out，不配置。 */
+export function sampleGather(u: number, spec: CastProfileSpec, out: GatherSample): GatherSample {
+  const k = u <= 0 ? 0 : u >= 1 ? 1 : u;
+  out.radius = 6 + (spec.gatherRadiusPx - 6) * (1 - easeValue('cubicIn', k));
+  out.alpha = spec.gatherAlpha * (0.55 + 0.45 * k);
+  out.core = k * k * k;
+  return out;
+}
+
+/** 奧義暗幕在第 t 秒的不透明度：淡入 → 持平 → 淡出；之後回 0。 */
+export function ultDimAlpha(t: number, dim: UltCastSpec['dim']): number {
+  if (!(t > 0)) return 0;
+  if (t < dim.inSec) return dim.alpha * (t / Math.max(1e-6, dim.inSec));
+  const h = t - dim.inSec;
+  if (h < dim.holdSec) return dim.alpha;
+  const o = h - dim.holdSec;
+  if (o < dim.outSec) return dim.alpha * (1 - o / Math.max(1e-6, dim.outSec));
+  return 0;
+}
+export function ultDimTotalSec(dim: UltCastSpec['dim']): number { return dim.inSec + dim.holdSec + dim.outSec; }
+
+export interface SlamSample { scale: number; alpha: number; active: boolean }
+/** 命中大字：由 startScale 縮到 1（backOut 帶回彈）→ 停留 → 淡出；結束 active=false。寫進 out，不配置。 */
+export function sampleSlam(t: number, s: UltCastSpec['slam'], out: SlamSample): SlamSample {
+  const total = s.popSec + s.holdSec + s.fadeSec;
+  if (!(t >= 0) || t >= total) { out.scale = 1; out.alpha = 0; out.active = false; return out; }
+  out.active = true;
+  if (t < s.popSec) { const k = t / s.popSec; out.scale = s.startScale + (1 - s.startScale) * easeValue('backOut', k); out.alpha = Math.min(1, k * 2.5); return out; }
+  out.scale = 1;
+  const f = t - s.popSec - s.holdSec;
+  out.alpha = f <= 0 ? 1 : 1 - f / s.fadeSec;
   return out;
 }
 
