@@ -371,8 +371,9 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         session.setRosterStore(new InMemoryRosterStore([adultGeneral('g')]));
         session.setSaveService(new PlayerSaveService(adapter));
         // 首敗：照常結算並送券
-        const lost = await session.recordBattle(['g'], 'enemy-win');
-        assert.isTrue(lost.entries.length >= 0);
+        // 首敗出征耗糧 300：讓兵糧明顯低於上限，之後勝利獎賞才看得出數字差（滿上限會被截掉）
+        await session.recordBattle(['g'], 'enemy-win', { sortie: { lostTroops: 0, foodSpent: 300 } });
+        assert.isTrue(session.military.food + BATTLE_AFTERMATH_TUNING.rewards.win.food < session.military.foodCap, '兵糧未滿，獎賞不會被上限截掉');
         session.setAmiTutor(grantAmiTutor(session.amiTutor));
         const foodBefore = session.military.food;
         const winsBefore = ((session.roster[0] as { battleRecord?: { wins?: number } }).battleRecord?.wins) ?? 0;
@@ -480,6 +481,56 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         assert.isTrue(bridge.includes("done?.(outcome === 'started')"));
         const popup = read('assets/scripts/ui/components/ResultPopupComposite.ts');
         assert.isTrue(popup.includes('if (started) this.hide()'));
+    });
+
+
+    // ── 結算窗深金風：底色來源與對比（總 PM：三個元件都要對得上，至少 4.5:1）──────────
+
+    const hex = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const blend = (fg: [number, number, number], bg: [number, number, number], alpha: number): [number, number, number] =>
+        [0, 1, 2].map((i) => Math.round(fg[i] * alpha + bg[i] * (1 - alpha))) as [number, number, number];
+    const lum = (c: readonly number[]): number => {
+        const f = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+        return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+    };
+    const contrast = (a: readonly number[], b: readonly number[]): number => {
+        const [hi, lo] = lum(a) >= lum(b) ? [lum(a), lum(b)] : [lum(b), lum(a)];
+        return (hi + 0.05) / (lo + 0.05);
+    };
+    const sourceColor = (src: string, key: string): [number, number, number] => {
+        const m = new RegExp(`${key}: new Color\\((\\d+), (\\d+), (\\d+),`).exec(src);
+        assert.isTrue(!!m, `找不到 ${key}`);
+        return [Number(m![1]), Number(m![2]), Number(m![3])];
+    };
+
+    suite.test('結算窗底色：主題家族不再把 popup.detail.bg 綁回米色 inset，皮膚的深色底才會生效', () => {
+        const registry = read('assets/resources/ui-spec/themes/theme-registry.json');
+        assert.isFalse(/"popup\.detail\.bg"\s*:/.test(registry), 'theme-registry 的 settle 家族不可綁 popup.detail.bg（會蓋成 #F6E7C1 米色）');
+        const skin = JSON.parse(read('assets/resources/ui-spec/skins/result-popup-default.json')).slots;
+        assert.equals('#241810', skin['popup.detail.bg'].color);
+        assert.equals('#160F09', skin['popup.card.bg'].color);
+    });
+
+    suite.test('結算窗對比：阿米氣泡、戰報面板、標題與明細字對底色 ≥ 4.5:1', () => {
+        const skin = JSON.parse(read('assets/resources/ui-spec/skins/result-popup-default.json')).slots;
+        const card = hex(skin['popup.card.bg'].color);
+        const bubble = blend(hex(skin['popup.detail.bg'].color), card, skin['popup.detail.bg'].alpha / 255);
+        const src = read('assets/scripts/ui/components/ResultPopupComposite.ts');
+        const rows: Array<[string, readonly number[], readonly number[]]> = [
+            ['氣泡/戰報 標籤(header)', sourceColor(src, 'headerColor'), bubble],
+            ['氣泡/戰報 欄名(key)', sourceColor(src, 'keyColor'), bubble],
+            ['氣泡/戰報 內文(value)', sourceColor(src, 'valueColor'), bubble],
+            ['阿米名字', [232, 190, 96], hex(skin['popup.avatar.ring'].color)],
+        ];
+        const tones = read('assets/scripts/shared/ResultPopupTone.ts');
+        for (const [name, key] of [['勝利標題', 'victory'], ['失敗標題', 'defeat'], ['平手標題', 'stalemate']] as const) {
+            const m = new RegExp(`${key}: \\{ titleColor: \\[(\\d+), (\\d+), (\\d+)\\]`).exec(tones);
+            rows.push([name, [Number(m![1]), Number(m![2]), Number(m![3])], card]);
+        }
+        for (const [name, fg, bg] of rows) {
+            const ratio = contrast(fg, bg);
+            assert.isTrue(ratio >= 4.5, `${name} 對比 ${ratio.toFixed(2)} 不足 4.5`);
+        }
     });
 
 

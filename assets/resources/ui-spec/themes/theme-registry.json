@@ -304,7 +304,6 @@
         "y1.label.progress": "labelHeading",
         "y1.label.hint": "labelValue",
         "y1.label.button": "labelButton",
-        "popup.detail.bg": "inset",
         "popup.avatar.ring": "avatarRing",
         "mission.dialog.dropdown.btn": "buttonDark",
         "mission.dialog.close.btn": "buttonDark",
