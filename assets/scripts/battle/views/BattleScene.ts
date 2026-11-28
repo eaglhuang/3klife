@@ -1,6 +1,7 @@
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
+import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
 import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, BlockInputEvents, UITransform } from "cc";
@@ -528,6 +529,7 @@ export class BattleScene extends Component {
         onGeneralDuelRequest: () => this._onGeneralDuelRequest(),
         onBoardPlacement: (x, y) => this.turnFlowManager?.doDeployRaycast(x, y),
         onReplay: () => this.onReplay(),
+        onReplayAsync: () => this.restartBattle(),
         onBack: () => this._onBackToLobby(),
         onAutoPlayStarted: () => this.turnFlowManager?.scheduleAutoPlayEndTurn(),
       });
@@ -721,8 +723,8 @@ export class BattleScene extends Component {
 
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
-  private async restartBattle(): Promise<void> {
-    await this.sceneFlow?.restartBattle();
+  private async restartBattle(): Promise<boolean> {
+    return restartBattleStarted(this.sceneFlow);
   }
 
   private getCanvasNode(): Node | null {

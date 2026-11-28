@@ -18172,5 +18172,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10317.md",
     "title": "[PROG-2-10317] 戰場視覺打磨",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3388",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10322.md",
+    "title": "[PROG-2-10322] 戰敗結算加阿米敗戰小教學",
+    "category": "task"
   }
 ]

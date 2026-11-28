@@ -167,3 +167,4 @@
 | `doc_task_3382` | docs/agent-briefs/tasks/PROG/PROG-2-10332.md | [PROG-2-10332] 生活白因子戰場審查修訂與異想改 TP −1 |
 | `doc_task_3386` | docs/agent-briefs/tasks/PROG/PROG-2-10293.md | [PROG-2-10293] 兵種符號全遊戲一致 |
 | `doc_task_3387` | docs/agent-briefs/tasks/PROG/PROG-2-10317.md | [PROG-2-10317] 戰場視覺打磨 |
+| `doc_task_3388` | docs/agent-briefs/tasks/PROG/PROG-2-10322.md | [PROG-2-10322] 戰敗結算加阿米敗戰小教學 |

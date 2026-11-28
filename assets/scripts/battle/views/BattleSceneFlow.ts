@@ -56,9 +56,10 @@ export class BattleSceneFlow {
     void this.restartBattle();
   }
 
-  public async restartBattle(): Promise<void> {
+  /** 重新開戰；回傳是否真的開戰（沒有戰場控制器時回 false，阿米免費重打靠它決定用不用券） */
+  public async restartBattle(): Promise<boolean> {
     const ctrl = this.ctx.getCtrl();
-    if (!ctrl) return;
+    if (!ctrl) return false;
 
     this.ctx.setIsAdvancingTurn(false);
     this.ctx.clearCombatVisualQueue();
@@ -144,6 +145,7 @@ export class BattleSceneFlow {
     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
 
     this.ctx.refreshBattleViews();
+    return true;
   }
 
   public presentSceneGambitFeedback(): void {
