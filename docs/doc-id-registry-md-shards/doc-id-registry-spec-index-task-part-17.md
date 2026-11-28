@@ -153,3 +153,4 @@
 | `doc_task_3360` | docs/agent-briefs/tasks/PROG/PROG-2-10279.md | [PROG-2-10279] 市井大街 B 款 Q 大頭 |
 | `doc_task_3361` | docs/agent-briefs/tasks/PROG/PROG-2-10296.md | [PROG-2-10296] 傳承規格重寫（乾淨版） |
 | `doc_task_3362` | docs/agent-briefs/tasks/PROG/PROG-2-10302.md | [PROG-2-10302] 人物頁翻頁清單 |
+| `doc_task_3363` | docs/agent-briefs/tasks/PROG/PROG-2-10301.md | [PROG-2-10301] 武將生活 v3 |
