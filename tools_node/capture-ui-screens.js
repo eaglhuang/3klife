@@ -58,6 +58,7 @@ const targets = [
     { id: 'GeneralList', screenId: 'general-list-screen', targetIndex: 8, uiSourceDir: 'general-list', runtimeScreenId: 'GeneralList' },
     { id: 'GeneralListNpcDialogueDev', screenId: 'general-list-screen', targetIndex: 21, previewVariant: 'zhang-fei', uiSourceDir: 'general-list', runtimeScreenId: 'GeneralListNpcDialogueDev' },
     { id: 'EliteTroopCodex', screenId: 'elite-troop-codex-screen', targetIndex: 9, uiSourceDir: 'elite-troop-codex', runtimeScreenId: 'EliteTroopCodex' },
+    { id: 'LobbyMissionDetailDialog', screenId: 'lobby-mission-detail-dialog-screen', targetIndex: 10 },
 ];
 
 function resolveLoadingSceneUuid() {

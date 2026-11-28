@@ -26,6 +26,7 @@ import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
 import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
 import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
+import { guideText } from '../../core/systems/GuideName';
 import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState, delegateToggleStopsAutoPlay } from '../../core/systems/AutoPlay';
 import { DELEGATE_OFF_LINE, delegateOnLine, describeDeployShortfall, FOOD_EMPTY_LINE, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { wisdomMeterText, WISDOM_SURGE_LOG } from '../shared/WisdomMeter';
@@ -1320,8 +1321,8 @@ export class BattleUIBridge {
     } else {
       this.appendLog(services().i18n.t('ui.battle.autoplay.no_sortie'));
     }
-    this.appendLog(AUTO_PLAY_ON_LINE);
-    c.deployRuntime?.showToast(canDelegate ? AUTO_PLAY_ON_LINE : services().i18n.t('ui.battle.autoplay.no_sortie'));
+    this.appendLog(guideText(AUTO_PLAY_ON_LINE));
+    c.deployRuntime?.showToast(canDelegate ? guideText(AUTO_PLAY_ON_LINE) : services().i18n.t('ui.battle.autoplay.no_sortie'));
     this._syncAutoButton();
     this.onAutoPlayStarted?.();
   }

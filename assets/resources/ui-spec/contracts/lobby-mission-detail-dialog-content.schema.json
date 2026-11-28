@@ -63,97 +63,75 @@
       "type": "string",
       "required": true,
       "description": "目前下拉選中的行動武將顯示文字。",
-      "bindPath": "DialogCard/Body/ColMid/AssignmentPanel/GeneralSelectButton/SelectedGeneralLabel"
-    },
-    "volunteerBadgeVisible": {
-      "type": "boolean",
-      "required": true,
-      "description": "是否顯示武將毛遂自薦標記。",
-      "bindPath": "DialogCard/Body/ColMid/AssignmentPanel/VolunteerBadge"
-    },
-    "volunteerBadgeLabel": {
-      "type": "string",
-      "required": true,
-      "description": "毛遂自薦標記文字，例如 關羽 毛遂自薦。",
-      "bindPath": "DialogCard/Body/ColMid/AssignmentPanel/VolunteerBadge/VolunteerBadgeLabel"
+      "bindPath": "DialogCard/Body/ColRight/AssignmentPanel/GeneralSelectButton/SelectedGeneralLabel"
     },
     "generalSelectHintLabel": {
       "type": "string",
       "required": true,
       "description": "說明可下拉選擇武將、以及毛遂自薦提示的輔助文字。",
-      "bindPath": "DialogCard/Body/ColMid/AssignmentPanel/GeneralSelectHintLabel"
+      "bindPath": "DialogCard/Body/ColRight/AssignmentPanel/GeneralSelectHintLabel"
     },
     "costFoodValueLabel": {
       "type": "string",
       "required": true,
       "description": "糧草耗費顯示文字。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/FoodRow/FoodHeadRow/FoodValueLabel"
+      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/CostRowA/FoodRow/FoodValueLabel"
     },
     "costFoodRatio": {
       "type": "number",
       "required": true,
-      "description": "糧草視覺條比例，0~1。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/FoodRow/FoodBarTrack/FoodBarFill"
+      "description": "糧草比例，0~1（小張版面已不畫長條，僅供資料用）。"
     },
     "costTroopValueLabel": {
       "type": "string",
       "required": true,
       "description": "兵力耗費顯示文字。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/TroopRow/TroopHeadRow/TroopValueLabel"
+      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/CostRowA/TroopRow/TroopValueLabel"
     },
     "costTroopRatio": {
       "type": "number",
       "required": true,
-      "description": "兵力視覺條比例，0~1。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/TroopRow/TroopBarTrack/TroopBarFill"
+      "description": "兵力比例，0~1（小張版面已不畫長條，僅供資料用）。"
     },
     "costFundNameLabel": {
       "type": "string",
       "required": true,
       "description": "耗費幣別名稱：金（國家公庫）或銀兩（家族）；兩種都耗時以「／」並列。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/SilverRow/SilverHeadRow/SilverNameLabel"
+      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/CostRowB/SilverRow/SilverNameLabel"
     },
     "costFundValueLabel": {
       "type": "string",
       "required": true,
       "description": "金／銀兩耗費顯示文字。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/SilverRow/SilverHeadRow/SilverValueLabel"
+      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/CostRowB/SilverRow/SilverValueLabel"
     },
     "costFundRatio": {
       "type": "number",
       "required": true,
-      "description": "金／銀兩視覺條比例，0~1。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/SilverRow/SilverBarTrack/SilverBarFill"
+      "description": "金／銀兩比例，0~1（小張版面已不畫長條，僅供資料用）。"
     },
     "costTimeValueLabel": {
       "type": "string",
       "required": true,
       "description": "時間耗費顯示文字。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/TimeRow/TimeHeadRow/TimeValueLabel"
+      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/CostRowB/TimeRow/TimeValueLabel"
     },
     "costTimeRatio": {
       "type": "number",
       "required": true,
-      "description": "時間視覺條比例，0~1。",
-      "bindPath": "DialogCard/Body/ColRight/ResourcePanel/TimeRow/TimeBarTrack/TimeBarFill"
+      "description": "時間比例，0~1（小張版面已不畫長條，僅供資料用）。"
     },
     "rewardBaseLabel": {
       "type": "string",
       "required": true,
       "description": "基礎獎勵內容。",
-      "bindPath": "DialogCard/Body/ColRight/RewardPanel/BaseRewardCard/RewardBaseLabel"
+      "bindPath": "DialogCard/Body/ColRight/RewardPanel/RewardRow/BaseRewardCard/RewardBaseLabel"
     },
     "rewardPerfectLabel": {
       "type": "string",
       "required": true,
       "description": "完美達成加成內容。",
-      "bindPath": "DialogCard/Body/ColRight/RewardPanel/PerfectRewardCard/RewardPerfectLabel"
-    },
-    "aiDelegateChecked": {
-      "type": "boolean",
-      "required": true,
-      "description": "AI 委任勾選狀態。",
-      "bindPath": "DialogCard/FooterBar/AiDelegateRow/AiDelegateToggle"
+      "bindPath": "DialogCard/Body/ColRight/RewardPanel/RewardRow/PerfectRewardCard/RewardPerfectLabel"
     },
     "aiDelegateHintLabel": {
       "type": "string",
@@ -181,8 +159,6 @@
     "envScoutTerrainLine",
     "envScoutWeatherLine",
     "selectedGeneralLabel",
-    "volunteerBadgeVisible",
-    "volunteerBadgeLabel",
     "generalSelectHintLabel",
     "costFoodValueLabel",
     "costFoodRatio",
@@ -195,7 +171,6 @@
     "costTimeRatio",
     "rewardBaseLabel",
     "rewardPerfectLabel",
-    "aiDelegateChecked",
     "aiDelegateHintLabel"
   ]
 }

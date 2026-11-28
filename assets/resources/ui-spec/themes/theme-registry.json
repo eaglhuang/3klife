@@ -310,7 +310,6 @@
         "mission.dialog.close.btn": "buttonDark",
         "mission.dialog.badge.type": "badge",
         "mission.dialog.badge.intel": "badge",
-        "mission.dialog.badge.volunteer": "badge",
         "mission.dialog.label.badge": "labelButton",
         "mission.dialog.label.chevron": "labelButton",
         "mission.dialog.fog.mask": "rowAlt",
