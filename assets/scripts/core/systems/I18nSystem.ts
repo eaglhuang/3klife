@@ -115,6 +115,11 @@ export class I18nSystem {
         return fillI18nArgs(resolved, args);
     }
 
+    /** 只展開字串中的 {@key} 引用（給版面／內容資料直接寫的文字用）；沒有引用就原樣回傳 */
+    resolveRefs(text: string): string {
+        return text.includes('{@') ? text.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref)) : text;
+    }
+
     /**
      * 取得目前語系的指定字型角色。
      * 若字型尚未載入或語系字型不存在，回傳 null（使用 Cocos 系統預設字型）。

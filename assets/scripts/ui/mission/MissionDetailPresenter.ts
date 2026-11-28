@@ -8,6 +8,7 @@
  *  - 完美獎勵在情報不足時是 ???，並附說明「情報 100 才會揭曉」。
  *  - 派遣後顯示鎖定狀態（情報、分支、成功率凍結）與預計回報季。
  */
+import { guideText } from '../../core/systems/GuideName';
 import { chainTagText } from '../../core/mission/MissionChain';
 import { missionText, type DetailActionKey, type MissionTr } from '../core/HallDetailActionStates';
 import { SEASONS_PER_YEAR, formatSeasonLabel } from '../../core/systems/GameClock';
@@ -271,7 +272,7 @@ ${ctx.jargonGuide}` : intelHint;
         costTimeRatio: ratio(d.durationSeasons, 3),
         rewardBaseLabel: revealableText(d.reward, tr),
         rewardPerfectLabel: perfectRewardLabel(d, revealIntel, tr),
-        aiDelegateHintLabel: active ? T('mission.detail.ai_active', '已派出，不能更換武將') : free.length > 0 ? T('mission.detail.ai_hint', '委任：阿米依武將記憶與適性選人') : noCandidateText,
+        aiDelegateHintLabel: active ? T('mission.detail.ai_active', '已派出，不能更換武將') : free.length > 0 ? T('mission.detail.ai_hint', guideText('委任：{@ui.guide.name}依武將記憶與適性選人')) : noCandidateText,
         availableActions: offered,
         actionBlockedText: blocked,
         locked: active,

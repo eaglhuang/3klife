@@ -2096,6 +2096,7 @@
   "mission.detail.ai_active": "Already dispatched; officer is locked",
   "mission.detail.ai_hint": "Delegate: {@ui.guide.name} picks by officer memory and aptitude",
   "mission.detail.volunteer_raised": " (hand up)",
+  "ui.gacha.shop.notice_title": "{@ui.guide.name} Notice",
   "ui.guide.name": "Ami",
   "mission.detail.no_general": "No officers to choose from",
   "mission.detail.unspecified_general": "No officer picked",

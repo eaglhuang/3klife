@@ -7,6 +7,7 @@
  * 4. 嚴格落實「先結算發獎、後播放演出」，支援跳過與加速，跳過絕不遺漏任何獎項發放
  */
 
+import { guideText } from '../GuideName';
 import { BoardRankResult, RankingCandidate } from './AnnualRankingTypes';
 
 export interface CeremonyHost {
@@ -257,7 +258,7 @@ export class CeremonyScriptAssembler {
         {
           hostId: 'shi_xiaojing',
           name: '史小境',
-          title: '頭盔阿米客服',
+          title: guideText('頭盔{@ui.guide.name}客服'),
           avatarSpritePath: 'sprites/ui_families/ceremony/hosts/shi_xiaojing',
           isFirstYearHost: true
         },

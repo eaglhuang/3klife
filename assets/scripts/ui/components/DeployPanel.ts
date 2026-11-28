@@ -24,6 +24,7 @@ export enum DeployDragState {
   Cancelled,
 }
 
+import { guideText } from '../../core/systems/GuideName';
 import {
   _decorator,
   Button,
@@ -868,7 +869,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
     if (!this.ctrl) return;
     const next = !this.ctrl.isDelegateEnabled();
     this.ctrl.setDelegateEnabled(next);
-    this.showToast(next ? '委任已開啟：部署交由阿米' : '委任已關閉：回到手動部署');
+    this.showToast(next ? guideText('委任已開啟：部署交由{@ui.guide.name}') : '委任已關閉：回到手動部署');
   }
 
   private onEndTurnClick(): void {
