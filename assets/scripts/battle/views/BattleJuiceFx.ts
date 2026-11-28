@@ -10,9 +10,9 @@
  * Unity 對照：像一個共用的 Additive 材質 LineRenderer 池，每個特效只是池裡一格的計時與參數。
  */
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
-import { burstColor, easeValue, fxSpecFor, getBattleJuice, sampleRing, sparkSpecFor, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
+import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
-const enum FxKind { Ring, Glow, Trail, Ghost, Sparks }
+const enum FxKind { Ring, Glow, Trail, Ghost, Sparks, Gather, Burst, Shock, Lines }
 
 interface Slot {
   active: boolean;
@@ -27,6 +27,8 @@ interface Slot {
   hit: HitKind;
   /** 火花亂數種子。 */
   seed: number;
+  /** 放招類型（蓄力收束／放招爆發用）。 */
+  prof: CastProfile;
 }
 
 const SLOTS = 24;
@@ -35,7 +37,7 @@ const hash = (n: number): number => { const v = Math.sin(n * 127.1 + 311.7) * 43
 const TRAIL_SEGMENTS = 8;
 
 /** 播放統計（QA 與單元測試用，不影響畫面）。 */
-export const juiceFxStats = { ring: 0, glow: 0, trail: 0, ghost: 0, sparks: 0 };
+export const juiceFxStats = { ring: 0, glow: 0, trail: 0, ghost: 0, sparks: 0, gather: 0, burst: 0, shock: 0, lines: 0 };
 // 除錯探針（無頭瀏覽器實測用），與 __BATTLE_JUICE__ 同類，不影響邏輯。
 (globalThis as { __BATTLE_JUICE_FX__?: unknown }).__BATTLE_JUICE_FX__ = juiceFxStats;
 
@@ -51,9 +53,42 @@ export class BattleJuiceFx {
   private readonly ring: RingSample = { radius: 0, alpha: 0, width: 0 };
   private readonly rgbTmp: Rgb = [0, 0, 0];
   private seedCounter = 1;
+  private readonly gather: GatherSample = { radius: 0, alpha: 0, core: 0 };
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {
-    for (let i = 0; i < SLOTS; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0 });
+    for (let i = 0; i < SLOTS; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0, prof: 'single' });
+  }
+
+  /** 蓄力光環收束（PROG-2-10317）：sec 秒內由大收束到施放者身上；dir +1 往右看、-1 往左。 */
+  public playGather(x: number, y: number, dir: number, sec: number, prof: CastProfile): boolean {
+    const c = getBattleJuice().cast;
+    if (!c.enabled || !(sec > 0)) return false;
+    if (!this.spawn(FxKind.Gather, x, y, dir, sec, 'normal', c.maxActive, prof)) return false;
+    juiceFxStats.gather++;
+    return true;
+  }
+
+  /** 放招瞬間爆發：閃白星芒＋衝擊環（單體再加朝前光束；輔助改柔和上升環）。 */
+  public playBurst(x: number, y: number, dir: number, prof: CastProfile): boolean {
+    const c = getBattleJuice().cast;
+    if (!c.enabled) return false;
+    const spec = castProfileSpecFor(prof);
+    if (!this.spawn(FxKind.Burst, x, y, dir, Math.max(spec.flashSec, spec.ringSec * 1.15), 'normal', c.maxActive, prof)) return false;
+    juiceFxStats.burst++;
+    return true;
+  }
+
+  /** 奧義衝擊波（多道錯開外擴大環）＋速度線；由 CastJuiceFx 的暗幕與大字搭配。 */
+  public playUltBurst(x: number, y: number, dir: number): boolean {
+    const c = getBattleJuice().cast;
+    if (!c.enabled) return false;
+    const u = c.ult;
+    let ok = false;
+    for (let i = 0; i < u.shockwave.count; i++) {
+      if (this.spawn(FxKind.Shock, x, y, dir, u.shockwave.sec, 'ultimate', c.maxActive, 'area', -i * u.shockwave.staggerSec)) { juiceFxStats.shock++; ok = true; }
+    }
+    if (u.speedLines.count > 0 && this.spawn(FxKind.Lines, x, y, dir, u.speedLines.sec, 'ultimate', c.maxActive, 'area')) { juiceFxStats.lines++; ok = true; }
+    return ok;
   }
 
   /** 命中衝擊環。 */
@@ -144,8 +179,13 @@ export class BattleJuiceFx {
       if (!s.active) continue;
       s.t += step;
       if (s.t >= s.dur) { s.active = false; this.activeCount--; continue; }
+      if (s.t < 0) continue; // 錯開起跑的特效（衝擊波第二道）還在等
       const u = s.t / s.dur;
       switch (s.kind) {
+        case FxKind.Gather: this.drawGather(g, s, u); break;
+        case FxKind.Burst: this.drawBurst(g, s); break;
+        case FxKind.Shock: this.drawShock(g, s, u); break;
+        case FxKind.Lines: this.drawLines(g, s, u); break;
         case FxKind.Ring: this.drawRing(g, s, u); break;
         case FxKind.Glow: this.drawGlow(g, s, u); break;
         case FxKind.Sparks: this.drawSparks(g, s, u); break;
@@ -163,7 +203,7 @@ export class BattleJuiceFx {
     this.activeCount = 0;
   }
 
-  private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number): boolean {
+  private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number, prof: CastProfile = 'single', t0 = 0): boolean {
     let used = 0;
     let free: Slot | null = null;
     for (let i = 0; i < SLOTS; i++) {
@@ -171,7 +211,7 @@ export class BattleJuiceFx {
       if (s.active) { if (s.kind === kind) used++; } else if (!free) free = s;
     }
     if (!free || used >= maxActive) return false;
-    free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = 0; free.dur = dur; free.hit = hit; free.seed = this.seedCounter++ * 7.13;
+    free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = t0; free.dur = dur; free.hit = hit; free.seed = this.seedCounter++ * 7.13; free.prof = prof;
     this.activeCount++;
     return true;
   }
@@ -201,6 +241,181 @@ export class BattleJuiceFx {
         blendState: { targets: [{ blend: true, blendSrc: gfx.BlendFactor.SRC_ALPHA, blendDst: gfx.BlendFactor.ONE, blendSrcAlpha: gfx.BlendFactor.SRC_ALPHA, blendDstAlpha: gfx.BlendFactor.ONE }] },
       });
     } catch (error) { console.warn('[BattleJuiceFx] 加色材質覆寫失敗，退回一般混合', error); }
+  }
+
+  /**
+   * 蓄力收束：外環由大收束到施放者身上、越收越亮，匯聚光點跟著往內衝；末段白核膨脹，在放招瞬間接上爆發。
+   * 單體／範圍：向心的短光線；範圍多一圈外暈；輔助：光點改成由地面往上飄的小光球（柔和）。
+   */
+  private drawGather(g: Graphics, s: Slot, u: number): void {
+    const spec = castProfileSpecFor(s.prof);
+    const k = sampleGather(u, spec, this.gather);
+    const gc = spec.gatherColor;
+    const squash = 0.6;
+    this.color.set(gc[0], gc[1], gc[2], 255 * k.alpha * 0.5);
+    g.strokeColor = this.color;
+    g.lineWidth = spec.gatherWidthPx * 3.2;
+    g.ellipse(s.x, s.y, k.radius, k.radius * squash);
+    g.stroke();
+    this.color.set(gc[0], gc[1], gc[2], 255 * k.alpha);
+    g.strokeColor = this.color;
+    g.lineWidth = spec.gatherWidthPx * (0.7 + 0.8 * u);
+    g.ellipse(s.x, s.y, k.radius, k.radius * squash);
+    g.stroke();
+    if (s.prof === 'area') {
+      this.color.set(gc[0], gc[1], gc[2], 255 * k.alpha * 0.6);
+      g.strokeColor = this.color;
+      g.lineWidth = spec.gatherWidthPx * 0.8;
+      g.ellipse(s.x, s.y, k.radius * 1.4, k.radius * 1.4 * squash);
+      g.stroke();
+    }
+    const n = spec.motes;
+    if (s.prof === 'support') {
+      this.color.set(gc[0], gc[1], gc[2], 255 * k.alpha);
+      g.fillColor = this.color;
+      for (let i = 0; i < n; i++) {
+        const a = s.seed + i * Math.PI * 2 / Math.max(1, n);
+        const lift = (u * 46 + hash(s.seed + i * 4.3) * 18) % 64;
+        g.circle(s.x + Math.cos(a) * k.radius * 0.9, s.y + Math.sin(a) * k.radius * 0.5 + lift, 2.2 + hash(i + s.seed) * 1.6);
+        g.fill();
+      }
+    } else if (n > 0) {
+      this.color.set(gc[0], gc[1], gc[2], 255 * k.alpha);
+      g.strokeColor = this.color;
+      g.lineWidth = 2;
+      for (let i = 0; i < n; i++) {
+        const a = s.seed + i * Math.PI * 2 / n;
+        const d = k.radius * (1.05 + 0.3 * hash(s.seed + i * 2.9));
+        const len = 8 + 16 * u;
+        const ca = Math.cos(a), sa = Math.sin(a) * squash;
+        g.moveTo(s.x + ca * d, s.y + sa * d);
+        g.lineTo(s.x + ca * Math.max(0, d - len), s.y + sa * Math.max(0, d - len));
+      }
+      g.stroke();
+    }
+    if (k.core > 0.02) {
+      const fc = spec.flashColor;
+      this.color.set(fc[0], fc[1], fc[2], 255 * Math.min(1, k.core * 0.9));
+      g.fillColor = this.color;
+      g.circle(s.x, s.y, 3 + spec.flashRadiusPx * 0.5 * k.core);
+      g.fill();
+    }
+  }
+
+  /**
+   * 放招爆發（時間 s.t）：先 flashSec 的閃白（單體＝收尖十字星芒＋朝前光束；範圍＝多芒放射；輔助＝柔和光暈），
+   * 同時外擴衝擊環（範圍多一道延遲的外環；輔助的環往上飄）。
+   */
+  private drawBurst(g: Graphics, s: Slot): void {
+    const spec = castProfileSpecFor(s.prof);
+    const t = s.t;
+    const fc = spec.flashColor;
+    const gc = spec.gatherColor;
+    if (t < spec.flashSec) {
+      const fu = t / spec.flashSec;
+      const fade = Math.pow(1 - fu, 1.2);
+      const R = spec.flashRadiusPx * (0.8 + 0.5 * easeValue('quadOut', fu));
+      if (spec.rays > 0) {
+        this.color.set(fc[0], fc[1], fc[2], 255 * fade);
+        g.fillColor = this.color;
+        const rot = s.prof === 'single' ? Math.PI / 2 : s.seed;
+        for (let i = 0; i < spec.rays; i++) {
+          const a = rot + i * Math.PI * 2 / spec.rays;
+          const len = R * (s.prof === 'single' ? (i & 1 ? 1.3 : 2.6) : (i & 1 ? 1.4 : 2.2));
+          const hw = R * 0.14;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          g.moveTo(s.x - sa * hw, s.y + ca * hw);
+          g.lineTo(s.x + ca * len, s.y + sa * len);
+          g.lineTo(s.x + sa * hw, s.y - ca * hw);
+          g.close();
+          g.fill();
+        }
+      }
+      for (let L = 0; L < 2; L++) {
+        const c = L === 0 ? gc : fc;
+        this.color.set(c[0], c[1], c[2], 255 * fade * (L === 0 ? 0.5 : 0.9));
+        g.fillColor = this.color;
+        g.circle(s.x, s.y, R * (L === 0 ? 0.75 : 0.42));
+        g.fill();
+      }
+    }
+    if (s.prof === 'single' && spec.streakLenPx > 0) {
+      const su = Math.min(1, t / 0.22);
+      const head = spec.streakLenPx * easeValue('cubicOut', Math.min(1, t / 0.09));
+      const fade = Math.pow(1 - su, 1.5);
+      if (fade > 0.01) {
+        const hw = 8 * (1 - su * 0.5);
+        this.color.set(fc[0], fc[1], fc[2], 255 * fade);
+        g.fillColor = this.color;
+        g.moveTo(s.x, s.y + hw);
+        g.lineTo(s.x + s.dir * head, s.y);
+        g.lineTo(s.x, s.y - hw);
+        g.close();
+        g.fill();
+      }
+    }
+    if (t < spec.ringSec) {
+      const passes = s.prof === 'area' ? 2 : s.prof === 'support' ? 2 : 1;
+      for (let p = 0; p < passes; p++) {
+        const delay = p * spec.ringSec * 0.22;
+        const ru = (t - delay) / (spec.ringSec - delay);
+        if (ru <= 0 || ru >= 1) continue;
+        const rr = spec.ringRadiusPx * (p === 0 ? 1 : 0.72) * (0.2 + 0.8 * easeValue('quadOut', ru));
+        const a = Math.pow(1 - ru, 1.4) * (p === 0 ? 1 : 0.6);
+        const lift = s.prof === 'support' ? ru * 34 : 0;
+        const w = Math.max(0.5, spec.ringWidthPx * (1 - 0.7 * ru));
+        const c = s.prof === 'support' ? gc : fc;
+        this.color.set(c[0], c[1], c[2], 255 * a * 0.35);
+        g.strokeColor = this.color;
+        g.lineWidth = w * 2.6;
+        g.ellipse(s.x, s.y + lift, rr, rr * 0.6);
+        g.stroke();
+        this.color.set(c[0], c[1], c[2], 255 * a);
+        g.strokeColor = this.color;
+        g.lineWidth = w;
+        g.ellipse(s.x, s.y + lift, rr, rr * 0.6);
+        g.stroke();
+      }
+    }
+  }
+
+  /** 奧義衝擊波：大而扁的外擴環（暖橙），先快後慢，越擴越淡越細；多道錯開起跑（t 為負時由 update 略過）。 */
+  private drawShock(g: Graphics, s: Slot, u: number): void {
+    const w = getBattleJuice().cast.ult.shockwave;
+    const rr = w.radiusPx * (0.12 + 0.88 * easeValue('quadOut', u));
+    const a = w.alpha * Math.pow(1 - u, 1.3);
+    const wd = Math.max(0.8, w.widthPx * (1 - 0.65 * u));
+    this.color.set(w.color[0], w.color[1], w.color[2], 255 * a * 0.35);
+    g.strokeColor = this.color;
+    g.lineWidth = wd * 2.8;
+    g.ellipse(s.x, s.y, rr, rr * 0.6);
+    g.stroke();
+    this.color.set(255, 244, 220, 255 * a);
+    g.strokeColor = this.color;
+    g.lineWidth = wd;
+    g.ellipse(s.x, s.y, rr, rr * 0.6);
+    g.stroke();
+  }
+
+  /** 速度線：從施放者往四周放射的細長光線，頭端先衝出、尾端跟上，整體淡出；全部合成一次描邊。 */
+  private drawLines(g: Graphics, s: Slot, u: number): void {
+    const l = getBattleJuice().cast.ult.speedLines;
+    const head = easeValue('quadOut', u);
+    const tail = Math.max(0, head - 0.45);
+    const a = l.alpha * Math.pow(1 - u, 1.1);
+    if (a <= 0.01) return;
+    this.color.set(l.color[0], l.color[1], l.color[2], 255 * a);
+    g.strokeColor = this.color;
+    g.lineWidth = l.widthPx * (1 - 0.5 * u);
+    for (let i = 0; i < l.count; i++) {
+      const ang = (i + hash(s.seed + i * 1.7) * 0.8) * Math.PI * 2 / l.count;
+      const reach = l.lenPx * (0.65 + 0.5 * hash(s.seed + i * 6.1));
+      const r0 = l.innerPx + reach * tail, r1 = l.innerPx + reach * head;
+      const ca = Math.cos(ang), sa = Math.sin(ang) * 0.8;
+      g.moveTo(s.x + ca * r0, s.y + sa * r0);
+      g.lineTo(s.x + ca * r1, s.y + sa * r1);
+    }
+    g.stroke();
   }
 
   private drawRing(g: Graphics, s: Slot, u: number): void {

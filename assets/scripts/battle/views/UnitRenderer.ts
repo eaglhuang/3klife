@@ -67,8 +67,9 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
-import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type HitKind } from "../shared/BattleJuice";
+import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
+import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs } from "../../core/systems/BattleSettingsView";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
@@ -221,6 +222,8 @@ const BADGE_TYPE_DISC_FILL = new Color(42, 28, 16, 255);
 const VITALITY_RING_RADIUS = 24;
 /** 命中點／特效瞄準的身體中心高度（畫面像素）：單位站位點在腳底，特效要打在身體上。 */
 const HIT_BODY_Y = 26;
+/** 放招光環以施放者身體中心為圓心（畫面像素，由腳底往上）。 */
+const CAST_BODY_Y = 34;
 /** 武將名牌徽章尺寸（createGeneralView 的 buildBadge 參數；避讓計算共用） */
 const GENERAL_PLATE_WIDTH = 186;
 const GENERAL_PLATE_HEIGHT = 40;
@@ -332,6 +335,7 @@ export class UnitRenderer extends Component {
   /** PROG-2-10243：命中衝擊環／輝光、刀光拖尾、殘影（單一加色節點，開關在 battle-juice.json） */
   private readonly vfxTarget = { x: 0, y: 0 };
   private readonly juiceFx = new BattleJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 戰法分組特效（PROG-2-10138）：火／水／風／回復／加速／鼓舞／控制，單一加色 Graphics、預算見 TacticVfxGroups */
   private readonly tacticVfx = new TacticVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
@@ -1389,6 +1393,7 @@ export class UnitRenderer extends Component {
     this.slashShots.update(dt);
     this.attackVfx.update(dt);
     this.juiceFx.update(dt);
+    this.castJuice.update(dt);
     this.updatePersistLoops();
     this.tacticVfx.update(dt);
     perfEnd('fxShots', t); t = perfBegin();
@@ -1467,7 +1472,7 @@ export class UnitRenderer extends Component {
     }
     // 衝擊環／輝光／刀光／殘影任一項開著才預熱加色節點，全關就完全不建
     const j = getBattleJuice();
-    if (j.impactRing.enabled || j.glow.enabled || j.sparks.enabled || j.bladeTrail.enabled || j.afterimage.enabled) this.juiceFx.prewarm();
+    if (j.impactRing.enabled || j.glow.enabled || j.sparks.enabled || j.bladeTrail.enabled || j.afterimage.enabled || j.cast.enabled) this.juiceFx.prewarm();
   }
 
   /** 讀高倍率攻擊提示門檻；讀不到就沿用預設（不影響戰鬥） */
@@ -1724,6 +1729,73 @@ export class UnitRenderer extends Component {
     return this.spineUnits.charge(this.generalSpineId(faction), durationSec);
   }
 
+  /**
+   * 放招蓄力收束光環（PROG-2-10317）：在 durSec 秒內由大收束到施放者身上。profile 決定外觀（單體／範圍／輔助）。
+   * 與既有的 Spine 聚氣膨脹、戰法分組前搖同時進行，不增加總時長。取不到位置回 false。
+   */
+  public playCastGather(faction: Faction, durSec: number, profile: CastProfile): boolean {
+    const world = this.getGeneralSidelineWorldPosition(faction);
+    const p = world ? this.overlayPoint(world) : null;
+    return !!p && this.juiceFx.playGather(p.x, p.y + CAST_BODY_Y, faction === Faction.Player ? 1 : -1, durSec, profile);
+  }
+
+  /**
+   * 放招瞬間（PROG-2-10317）：爆發特效（閃白＋衝擊環；單體再加朝前光束）→ 鏡頭震動 → 施放者頓格 →
+   * 受影響單位同步反應（閃白、抖動、後推、頓格；格子由戰法命中資料提供，沒有就略過，不亂猜）→ 奧義再加衝擊波、速度線、暗幕與命中大字。
+   * 全部資料驅動（data/battle-juice.json 的 cast）；cast.enabled=false 時什麼都不做。
+   */
+  public playCastRelease(opts: { faction: Faction; profile: CastProfile; ultimate: boolean; skillName?: string; cells?: ReadonlyArray<{ lane: number; depth: number }> }): void {
+    const cfg = getBattleJuice();
+    if (!cfg.cast.enabled) return;
+    try {
+      const spec = cfg.cast.profiles[opts.profile];
+      const dir = opts.faction === Faction.Player ? 1 : -1;
+      const world = this.getGeneralSidelineWorldPosition(opts.faction);
+      const cp = world ? this.overlayPoint(world) : null;
+      const cx = cp?.x ?? 0, cy = (cp?.y ?? 0) + CAST_BODY_Y;
+      if (cp) {
+        this.juiceFx.playBurst(cx, cy, dir, opts.profile);
+        if (opts.ultimate) this.juiceFx.playUltBurst(cx, cy, dir);
+      }
+      const tier = opts.ultimate ? cfg.cast.ult.shake : spec.shake;
+      if (tier && cfg.cameraShake.enabled) services().effect.playHitCameraShake(tier);
+      if (cfg.hitStop.enabled) {
+        const stop = Math.min(cfg.hitStop.maxSec, opts.ultimate ? Math.max(spec.casterHitStopSec, cfg.hitStop.ultimateSec) : spec.casterHitStopSec);
+        if (stop > 0) this.spineUnits.hitStop(this.generalSpineId(opts.faction), stop);
+      }
+      this.playCastTargetReaction(opts.cells, spec, opts.ultimate ? 'ultimate' : 'normal');
+      if (opts.ultimate && opts.skillName) this.castJuice.playUlt(opts.skillName, 0, 60);
+      else if (opts.ultimate) this.castJuice.playUlt('', 0, 60);
+    } catch (error) { console.warn('[UnitRenderer] 放招爆發略過', error); }
+  }
+
+  private unitIdAtCell(lane: number, depth: number): string | null {
+    const units = this.latestState?.units;
+    if (!units) return null;
+    for (const u of units.values()) if (u.lane === lane && u.depth === depth) return u.id;
+    return null;
+  }
+
+  /** 放招瞬間受影響單位的反應：閃白＋抖動＋後推＋頓格（最多 maxReactCells 格；每格找得到單位才動）。 */
+  private playCastTargetReaction(cells: ReadonlyArray<{ lane: number; depth: number }> | undefined, spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single'], kind: HitKind): void {
+    const max = getBattleJuice().cast.maxReactCells;
+    if (!cells || cells.length === 0 || max <= 0) return;
+    const curve = flashCurveFor(kind);
+    const hitStopOn = getBattleJuice().hitStop.enabled;
+    let n = 0;
+    for (const cell of cells) {
+      if (n >= max) break;
+      const id = this.unitIdAtCell(cell.lane, cell.depth);
+      if (!id) continue;
+      if (spec.targetFlash || spec.targetShakePx > 0 || spec.targetPushPx > 0) this.spineUnits.hit(id, spec.targetShakePx, spec.targetFlash, spec.targetPushPx, curve);
+      if (hitStopOn && spec.targetHitStopSec > 0) this.spineUnits.hitStop(id, spec.targetHitStopSec);
+      const world = this.getUnitWorldPosition(cell.lane, cell.depth);
+      const p = world ? this.overlayPoint(world) : null;
+      if (p && (spec.targetFlash || spec.targetShakePx > 0)) this.juiceFx.playGlow(p.x, p.y + HIT_BODY_Y, kind);
+      n++;
+    }
+  }
+
   /** 世界點投影到疊層，並回傳「一格寬約幾個 64px」當特效縮放（取不到投影回 null） */
   private tacticFxPoint(world: Vec3): { x: number; y: number; scale: number } | null {
     const a = this.overlayPoint(world);
@@ -1881,7 +1953,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); }
+  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
