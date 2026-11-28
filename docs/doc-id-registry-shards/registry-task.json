@@ -18094,5 +18094,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10301.md",
     "title": "[PROG-2-10301] 武將生活 v3",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3364",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10307.md",
+    "title": "[PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書",
+    "category": "task"
   }
 ]
