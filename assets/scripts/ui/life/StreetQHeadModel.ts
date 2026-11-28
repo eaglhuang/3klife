@@ -21,6 +21,8 @@ export interface StreetCastEntry {
     nameKey: string;
     /** 頭像放大倍率與垂直位移（比例，讓臉填滿圓框） */
     crop: { scale: number; dy: number };
+    /** 性別（M／F）：決定頭框色（男淺藍、女粉紅） */
+    gender: 'M' | 'F';
     /** 展示劇本：硬指定場景（讓影片一定看得到喝酒、跳躍）；沒寫就用作息引擎挑的場景 */
     forceVenue?: string;
     /** 展示劇本：開場先走去的店面（讓兩位散步者一開始就會碰面） */
@@ -40,6 +42,11 @@ export interface StreetQHeadConfig {
     schema: string;
     world: { width: number; height: number; maskScale: number; leftTex: string; rightTex: string };
     head: { sizePx: number; lift: number; bodyScale: number };
+    box: {
+        liftD: number; scaleFar: number; topMarginPct: number; minGapD: number; separateSpeed: number;
+        frameColor: Record<'M' | 'F', string>; outline: string; ringPx: number; outlinePx: number;
+    };
+    headSource: { qheadDir: string; qheadSuffix: string; textureSub: string; order: Array<'qhead' | 'avatar'> };
     lanes: StreetLane[];
     connectorsX: number[];
     xMin: number;
@@ -51,7 +58,7 @@ export interface StreetQHeadConfig {
     drink: { sipEverySec: number; symbolActivity: string };
     jump: { everySecMin: number; everySecMax: number; clip: string };
     talk: { meetDistPx: number; lineSec: number; cooldownSec: number; startDelaySec: number };
-    bubble: { widthPx: number; fontPx: number; padPx: number; gapPx: number; tailPx: number; maxLinesCjk: number };
+    bubble: { maxShown: number; widthPx: number; fontPx: number; padPx: number; gapPx: number; tailPx: number; maxLinesCjk: number };
     camera: { startVenue: string; autoNudgePx: number };
     cast: StreetCastEntry[];
     dialogues: StreetDialogue[];
@@ -267,4 +274,89 @@ export function estimateBubbleSize(text: string, cfg: StreetQHeadConfig): { w: n
     const perLine = Math.max(1, Math.floor(inner / b.fontPx));
     const lines = Math.min(b.maxLinesCjk, Math.max(1, Math.ceil(text.length / perLine)));
     return { w: b.widthPx, h: Math.round(lines * b.fontPx * 1.25 + b.padPx * 2) };
+}
+
+// ───────────────────────────── 頭像來源（B 款 Q 大頭） ─────────────────────────────
+
+export interface HeadSourceChoice { path: string; kind: 'qhead' | 'avatar'; circular: boolean }
+
+/** 依資料表列出某武將的頭像候選（優先序＝headSource.order）；Q 頭本身已是圓形透明邊，立繪頭像要另用圓形遮罩 */
+export function headSourceCandidates(cfg: StreetQHeadConfig, cast: StreetCastEntry): HeadSourceChoice[] {
+    const hs = cfg.headSource;
+    return hs.order.map((kind) => (kind === 'qhead'
+        ? { path: `${hs.qheadDir}/${cast.id}${hs.qheadSuffix}/${hs.textureSub}`, kind, circular: true }
+        : { path: cast.avatar, kind, circular: false }));
+}
+
+/** 取第一個存在的候選；全都沒有回 null */
+export function resolveHeadSource(cfg: StreetQHeadConfig, cast: StreetQHeadConfig['cast'][number], exists: (path: string) => boolean): HeadSourceChoice | null {
+    for (const c of headSourceCandidates(cfg, cast)) if (exists(c.path)) return c;
+    return null;
+}
+
+// ───────────────────────────── 透視、站位、不疊 ─────────────────────────────
+
+/** 依腳底 y（街道像素）線性插值的近大遠小倍率：最遠走道＝scaleFar，最近走道＝1 */
+export function perspectiveScale(cfg: StreetQHeadConfig, y: number): number {
+    const ys = cfg.lanes.map((l) => l.y * cfg.world.maskScale);
+    const lo = Math.min(...ys);
+    const hi = Math.max(...ys);
+    const t = hi > lo ? Math.max(0, Math.min(1, (y - lo) / (hi - lo))) : 1;
+    return cfg.box.scaleFar + (1 - cfg.box.scaleFar) * t;
+}
+
+/** 某腳底 y 的整組高度（陰影到頭頂，街道像素） */
+export function groupHeight(cfg: StreetQHeadConfig, y: number): number {
+    return (cfg.box.liftD + 1 + (cfg.box.ringPx + cfg.box.outlinePx) * 2 / cfg.head.sizePx) * cfg.head.sizePx * perspectiveScale(cfg, y);
+}
+
+/** 上緣禁區：頭頂不得進入畫面上緣 topMarginPct，所以腳底 y 有下限；回傳實際用來畫的腳底 y */
+export function renderFootY(cfg: StreetQHeadConfig, y: number): number {
+    const minTop = cfg.box.topMarginPct * cfg.world.height;
+    let fy = y;
+    for (let i = 0; i < 4; i++) fy = Math.max(y, minTop + groupHeight(cfg, fy));
+    return fy;
+}
+
+export interface SepItem { x: number; y: number }
+
+/** 兩兩推開：頭徑 minGapD 倍內且垂直距離小於整組高度就沿 x 互推（每步最多 maxStep 像素）；回傳是否有動 */
+export function separateActors(cfg: StreetQHeadConfig, items: SepItem[], maxStep: number): boolean {
+    let moved = false;
+    for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const s = perspectiveScale(cfg, (a.y + b.y) / 2);
+            const D = cfg.head.sizePx * s;
+            if (Math.abs(a.y - b.y) >= groupHeight(cfg, (a.y + b.y) / 2) * 0.6) continue;
+            const need = D * cfg.box.minGapD;
+            const dx = b.x - a.x;
+            if (Math.abs(dx) >= need) continue;
+            const dir = dx === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(dx);
+            const push = Math.min(maxStep, (need - Math.abs(dx)) / 2);
+            a.x = clampWalkX(cfg, a.x - dir * push);
+            b.x = clampWalkX(cfg, b.x + dir * push);
+            moved = true;
+        }
+    }
+    return moved;
+}
+
+// ───────────────────────────── 精力條（預留介面） ─────────────────────────────
+
+/** 精力值來源：回傳 0～1；null＝這個武將沒有資料，用假資料 */
+export type EnergySource = (generalId: string) => number | null;
+
+/** 沒接真實精力值前的假資料：依 id 與時間在 0.3～1 之間緩慢起伏，讓三種顏色都看得到 */
+export function fakeEnergy(id: string, seconds: number): number {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
+    const phase = h / 997 * Math.PI * 2;
+    return 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(phase + seconds * 0.05));
+}
+
+export function energyOf(id: string, seconds: number, source: EnergySource | null): number {
+    const v = source ? source(id) : null;
+    return v === null ? fakeEnergy(id, seconds) : Math.max(0, Math.min(1, v));
 }

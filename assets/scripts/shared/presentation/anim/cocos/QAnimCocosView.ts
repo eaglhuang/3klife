@@ -6,7 +6,8 @@
  * 節點走 QActorPool：移出畫面／換場景還回池（active=false），不 destroy。
  * Unity 對照：相當於 Animator 的 Transform 寫回端。
  */
-import { Color, Graphics, Layers, Mask, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
+import { Color, Graphics, Label, LabelOutline, Layers, Mask, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
+import { getBarFrame, getDiscFrame } from './QBoxTextures';
 import { QActorPool } from '../QActorPool';
 import type { IQActor, QChannels } from '../types';
 
@@ -109,6 +110,117 @@ export class QHeadView implements IQActor {
         img.setPosition(0, crop.dy * headH, 0);
         this.shadow.setPosition(0, 0, 0);
         this.head.setPosition(0, lift + headH * 0.5, 0);
+    }
+
+    /** B 款外觀的節點（第一次呼叫才建，之後只換內容；走池重用） */
+    private box: {
+        ringW: Sprite; ringC: Sprite; qImg: Sprite; disc: Node; discImg: Sprite;
+        name: Label; barBg: Sprite; barFill: Sprite; shadowSp: Sprite;
+    } | null = null;
+
+    /**
+     * 生活層 B 款：Q 大頭（圓形框，女粉紅／男淺藍）＋頭下方名字標籤與精力條＋腳底橢圓陰影，沒有身體。
+     * 版面（以頭徑 D 為單位，原點＝陰影中心＝地面）：陰影 0；精力條 0.14；名字 0.36；頭底＝lift（0.55）。
+     * opts.circular＝頭像貼圖本身已是圓形透明邊（Q 頭），不需遮罩；否則用圓形遮罩裁方圖（立繪頭像退路）。
+     */
+    setBoxHead(frame: SpriteFrame, headH: number, opts: {
+        circular: boolean; frameColor: Color; outline: Color; ringPx: number; outlinePx: number;
+        crop: { scale: number; dy: number }; name: string; lift: number;
+    }): void {
+        this.headH = headH;
+        this.lift = opts.lift;
+        this.gfx.clear();
+        const mk = (parent: Node, nm: string): Node => {
+            const n = new Node(nm);
+            n.layer = Layers.Enum.UI_2D;
+            n.addComponent(UITransform);
+            parent.addChild(n);
+            return n;
+        };
+        const sprite = (n: Node, f: SpriteFrame, sliced = false): Sprite => {
+            const sp = n.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            if (sliced) sp.type = Sprite.Type.SLICED;
+            sp.spriteFrame = f;
+            return sp;
+        };
+        if (!this.box) {
+            const sg = this.shadow.getComponent(Graphics);
+            if (sg) sg.clear();
+            const shadowSp = sprite(this.shadow, getDiscFrame());
+            const barBg = sprite(mk(this.root, 'BarBg'), getBarFrame(), true);
+            const barFill = sprite(mk(this.root, 'BarFill'), getBarFrame(), true);
+            const nameNode = mk(this.root, 'Name');
+            const name = nameNode.addComponent(Label);
+            name.isBold = true;
+            name.horizontalAlign = Label.HorizontalAlign.CENTER;
+            name.verticalAlign = Label.VerticalAlign.CENTER;
+            name.overflow = Label.Overflow.SHRINK;
+            const ol = nameNode.addComponent(LabelOutline);
+            ol.color = new Color(30, 22, 16, 255);
+            ol.width = 3;
+            // 頭節點底下依序：白邊圓、框色圓、頭像（直接版或遮罩版）
+            const ringW = sprite(mk(this.head, 'RingW'), getDiscFrame());
+            const ringC = sprite(mk(this.head, 'RingC'), getDiscFrame());
+            const qImg = sprite(mk(this.head, 'QImg'), frame);
+            const discNode = mk(this.head, 'Disc');
+            const mask = discNode.addComponent(Mask);
+            mask.type = Mask.Type.GRAPHICS_ELLIPSE;
+            mask.segments = 40;
+            const discImg = sprite(mk(discNode, 'Img'), frame);
+            this.box = { ringW, ringC, qImg, disc: discNode, discImg, name, barBg, barFill, shadowSp };
+        }
+        const b = this.box;
+        const D = headH;
+        const size = (n: Node, w: number, h: number, y = 0): void => {
+            n.getComponent(UITransform)!.setContentSize(w, h);
+            n.setPosition(0, y, 0);
+        };
+        const ring = opts.ringPx;
+        size(b.ringW.node, D + (ring + opts.outlinePx) * 2, D + (ring + opts.outlinePx) * 2);
+        b.ringW.color = opts.outline;
+        size(b.ringC.node, D + ring * 2, D + ring * 2);
+        b.ringC.color = opts.frameColor;
+        b.qImg.node.active = opts.circular;
+        b.disc.active = !opts.circular;
+        if (opts.circular) {
+            b.qImg.spriteFrame = frame;
+            size(b.qImg.node, D, D);
+        } else {
+            size(b.disc, D, D);
+            b.discImg.spriteFrame = frame;
+            size(b.discImg.node, D * opts.crop.scale, D * opts.crop.scale, opts.crop.dy * D);
+        }
+        // 頭下方：陰影、精力條、名字（掛在根上，不跟著頭彈跳／壓扁）
+        size(b.shadowSp.node, D * 0.95, D * 0.26);
+        b.shadowSp.color = new Color(0, 0, 0, 255);
+        this.shadow.setPosition(0, 0, 0);
+        const barW = D * 0.82;
+        const barH = Math.max(8, D * 0.1);
+        size(b.barBg.node, barW, barH, D * 0.14);
+        b.barBg.color = new Color(25, 20, 18, 235);
+        size(b.barFill.node, barW - 4, barH - 4, D * 0.14);
+        const fs = Math.max(16, Math.round(D * 0.22));
+        b.name.fontSize = fs;
+        b.name.lineHeight = fs + 2;
+        b.name.string = opts.name;
+        b.name.color = new Color(255, 250, 235, 255);
+        size(b.name.node, D * 1.5, fs + 6, D * 0.36);
+        this.head.setPosition(0, opts.lift + D * 0.5, 0);
+        this.setEnergy(1);
+    }
+
+    /** 精力條（0～1）：左對齊縮短，綠／黃／紅；之後接真實精力值只要呼叫這裡 */
+    setEnergy(v: number): void {
+        const b = this.box;
+        if (!b) return;
+        const t = Math.max(0, Math.min(1, v));
+        const bg = b.barBg.node.getComponent(UITransform)!.contentSize;
+        const full = bg.width - 4;
+        const w = Math.max(0.01, full * t);
+        b.barFill.node.getComponent(UITransform)!.setContentSize(w, bg.height - 4);
+        b.barFill.node.setPosition(-full / 2 + w / 2, b.barBg.node.position.y, 0);
+        b.barFill.color = t > 0.5 ? new Color(96, 214, 110, 255) : t > 0.25 ? new Color(240, 200, 70, 255) : new Color(232, 84, 70, 255);
     }
 
     apply(ch: Readonly<QChannels>): void {

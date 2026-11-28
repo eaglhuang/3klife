@@ -41,9 +41,10 @@ import type { LifeData, LifeSnapshot } from '../../../core/life/types';
 import { filterStreetData } from '../LifeStreetModel';
 import type { StreetConfig } from '../LifeStreetModel';
 import {
-    canMeet, clampWalkX, createWalker, estimateBubbleSize, layoutBubbles, pickDialogue, planPath, stepWalker, venuePoint,
+    canMeet, clampWalkX, createWalker, energyOf, estimateBubbleSize, groupHeight, layoutBubbles, perspectiveScale, pickDialogue, planPath,
+    renderFootY, resolveHeadSource, separateActors, stepWalker, venuePoint,
 } from '../StreetQHeadModel';
-import type { BubbleRequest, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
+import type { BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
@@ -52,9 +53,9 @@ const { ccclass } = _decorator;
 
 const BUBBLE_POOL = 6;
 const MAX_TALKS = 2;
+const ENERGY_TICK_SEC = 0.5;
 const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
-const BODY_COLORS = ['C95A4A', '4A7FC9', '4AA877', 'C9A24A', '9B6FC9', '4AB5B5', 'D07A8E', '8E7A5A'];
 
 type ActorState = 'idle' | 'walk' | 'talk';
 
@@ -137,6 +138,8 @@ export class StreetQHeadProto extends Component {
     private lastDialogue: string | null = null;
     private talkSeq = 0;
     private frames = new Map<string, SpriteFrame>();
+    private choices = new Map<string, HeadSourceChoice>();
+    private energyAcc = 0;
     private loadLeft = 0;
     private elapsed = 0;
 
@@ -210,7 +213,12 @@ export class StreetQHeadProto extends Component {
 
     private loadAssets(): void {
         const cfg = this.cfg;
-        this.loadLeft = 2 + cfg.cast.length;
+        // 頭像來源：依資料表優先序挑第一個真的存在的（Q 頭 → 立繪頭像）；之後 Codex 補 qhead 檔就自動換
+        for (const c of cfg.cast) {
+            const pick = resolveHeadSource(cfg, c, (path) => resources.getInfoWithPath(path, Texture2D) !== null);
+            if (pick) this.choices.set(c.id, pick);
+        }
+        this.loadLeft = 2 + this.choices.size;
         const done = (): void => { if (--this.loadLeft === 0) this.onAssetsReady(); };
         for (const p of [cfg.world.leftTex, cfg.world.rightTex]) {
             resources.load(p, SpriteFrame, (err, frame) => {
@@ -220,13 +228,14 @@ export class StreetQHeadProto extends Component {
             });
         }
         // 頭像目前只匯成貼圖（沒有 spriteFrame 子資源）：載貼圖，執行期包成 SpriteFrame
-        for (const c of cfg.cast) {
-            resources.load(c.avatar, Texture2D, (err, tex) => {
+        for (const pick of this.choices.values()) {
+            if (this.frames.has(pick.path)) { done(); continue; }
+            resources.load(pick.path, Texture2D, (err, tex) => {
                 if (!this.isValid) return;
                 if (!err && tex) {
                     const f = new SpriteFrame();
                     f.texture = tex;
-                    this.frames.set(c.avatar, f);
+                    this.frames.set(pick.path, f);
                 }
                 done();
             });
@@ -311,13 +320,18 @@ export class StreetQHeadProto extends Component {
         this.snapshot = buildSnapshot({ data, quarter: this.quarter, slotSeq: this.slotSeq, states: defaultStatesFromRoster(data) });
         const perVenue: Record<string, number> = {};
         cfg.cast.forEach((c, i) => {
-            const frame = this.frames.get(c.avatar);
+            const pick = this.choices.get(c.id);
+            const frame = pick ? this.frames.get(pick.path) : undefined;
             const view = this.headPool.acquire();
-            if (!view || !frame) return;
+            if (!view || !frame || !pick) { if (view) this.headPool.release(view); return; }
             for (const n of [view.root, view.shadow, view.head]) n.layer = this.node.layer;
             view.seed = (i + 1) * 7919 + 13;
             view.focusDistance = i;
-            view.setAvatar(frame, cfg.head.sizePx, cfg.head.lift, new Color(...hexRgb(BODY_COLORS[i % BODY_COLORS.length]), 255), c.crop);
+            view.setBoxHead(frame, cfg.head.sizePx, {
+                circular: pick.circular, frameColor: new Color(...hexRgb(cfg.box.frameColor[c.gender]), 255),
+                outline: new Color(...hexRgb(cfg.box.outline), 255), ringPx: cfg.box.ringPx, outlinePx: cfg.box.outlinePx,
+                crop: c.crop, name: this.t(c.nameKey), lift: cfg.box.liftD * cfg.head.sizePx,
+            });
             view.root.active = true;
             this.actorLayer.addChild(view.root);
             const handle = this.anim.register(view);
@@ -325,7 +339,7 @@ export class StreetQHeadProto extends Component {
             const venue = c.forceVenue ?? this.snapshot?.choices[c.id]?.sceneId ?? cfg.plazaVenue;
             const vp = venuePoint(cfg, venue);
             const n = perVenue[venue] = (perVenue[venue] ?? 0) + 1;
-            const off = (n % 2 === 0 ? 1 : -1) * 55 * Math.ceil(n / 2) * 1.0;
+            const off = (n % 2 === 0 ? 1 : -1) * cfg.head.sizePx * cfg.box.minGapD * 1.1 * Math.ceil(n / 2);
             const walker = createWalker(clampWalkX(cfg, vp.x + off), vp.y);
             const symId = this.symbols.system.addHead({ x: 0, y: 0, size: cfg.head.sizePx, activity: null, seed: c.id });
             const a: Actor = {
@@ -396,12 +410,12 @@ export class StreetQHeadProto extends Component {
         const local = ui.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0));
         const wx = (local.x - this.px) / this.scale;
         const wy = local.y / this.scale;
-        const hc = this.cfg.head.lift + this.cfg.head.sizePx / 2;
         let best: Actor | null = null;
         let bd = Infinity;
         for (const a of this.actors) {
-            const d = Math.hypot(a.walker.x - this.cfg.world.width / 2 - wx, this.cfg.world.height / 2 - a.walker.y + hc - wy);
-            if (d < this.cfg.head.sizePx * 0.9 && d < bd) { bd = d; best = a; }
+            const g = this.geo(a);
+            const d = Math.hypot(g.wx - wx, g.wy + g.lift + g.D / 2 - wy);
+            if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
         if (best) best.nameLeft = NAME_SHOW_SEC;
     }
@@ -492,6 +506,7 @@ export class StreetQHeadProto extends Component {
                 this.anim.setFacing(a.handle, a.dir);
             }
         }
+        separateActors(cfg, this.actors.map((a) => a.walker), cfg.box.separateSpeed * dt);
         this.updateTalks(dt);
         this.detectMeetings();
     }
@@ -577,6 +592,11 @@ export class StreetQHeadProto extends Component {
         this.symbols.system.setFocus(-this.px / this.scale, 0, this.w / this.scale);
         this.lighting.update(dt);
         this.syncActors();
+        this.energyAcc += dt;
+        if (this.energyAcc >= ENERGY_TICK_SEC) {
+            this.energyAcc = 0;
+            for (const a of this.actors) a.view.setEnergy(energyOf(a.cast.id, this.elapsed, null));
+        }
         this.sortAcc += dt;
         if (this.sortAcc > 0.15) {
             this.sortAcc = 0;
@@ -588,15 +608,24 @@ export class StreetQHeadProto extends Component {
         this.updateBubbles();
     }
 
-    private syncActors(): void {
+    /** 一位武將的畫面幾何：渲染腳底（世界座標、y 向上）、透視倍率、頭徑、頭底離地高度、整組高度 */
+    private geo(a: Actor): { wx: number; wy: number; s: number; D: number; lift: number; H: number } {
         const cfg = this.cfg;
-        const hw = cfg.world.width / 2;
-        const hh = cfg.world.height / 2;
+        const s = perspectiveScale(cfg, a.walker.y);
+        const D = cfg.head.sizePx * s;
+        return {
+            wx: a.walker.x - cfg.world.width / 2,
+            wy: cfg.world.height / 2 - renderFootY(cfg, a.walker.y),
+            s, D, lift: cfg.box.liftD * D, H: groupHeight(cfg, a.walker.y),
+        };
+    }
+
+    private syncActors(): void {
         for (const a of this.actors) {
-            const wx = a.walker.x - hw;
-            const wy = hh - a.walker.y;
-            a.view.root.setPosition(wx, wy, 0);
-            this.symbols.system.move(a.symId, wx, wy + cfg.head.lift + cfg.head.sizePx * 1.45, cfg.head.sizePx);
+            const g = this.geo(a);
+            a.view.root.setPosition(g.wx, g.wy, 0);
+            a.view.root.setScale(g.s, g.s, 1);
+            this.symbols.system.move(a.symId, g.wx, g.wy + g.H + g.D * 0.3, g.D);
         }
     }
 
@@ -609,33 +638,30 @@ export class StreetQHeadProto extends Component {
     // ───────────────────────────── 泡泡 ─────────────────────────────
 
     private headAnchor(a: Actor, withSymbol: boolean): { x: number; y: number } {
-        const cfg = this.cfg;
-        const wx = a.walker.x - cfg.world.width / 2;
-        const wy = cfg.world.height / 2 - a.walker.y;
-        const top = cfg.head.lift + cfg.head.sizePx * (withSymbol ? 2.0 : 1.18);
-        return { x: this.px + wx * this.scale, y: (wy + top) * this.scale };
+        const g = this.geo(a);
+        const top = g.H + (withSymbol ? g.D * 0.95 : g.D * 0.12);
+        return { x: this.px + g.wx * this.scale, y: (g.wy + top) * this.scale };
     }
 
+    /** 同時最多 bubble.maxShown 個：每場對話只顯示「最新那一句」，點名字泡泡排最後 */
     private collectBubbles(): ShownBubble[] {
         const out: ShownBubble[] = [];
         for (const talk of this.talks) {
-            for (let i = 0; i < talk.shown; i++) {
-                const line = talk.dialogue.lines[i];
-                const speaker = (line.who === 0) !== talk.swap ? talk.a : talk.b;
-                // 每人只留他最新一句，舊句子被自己的新句取代
-                const later = talk.dialogue.lines.slice(i + 1, talk.shown).some((l) => ((l.who === 0) !== talk.swap ? talk.a : talk.b) === speaker);
-                if (!later) out.push({ id: `${talk.dialogue.id}:${i}`, actor: speaker, text: this.t(line.key), kind: 'line' });
-            }
+            if (talk.shown <= 0) continue;
+            const i = talk.shown - 1;
+            const line = talk.dialogue.lines[i];
+            const speaker = (line.who === 0) !== talk.swap ? talk.a : talk.b;
+            out.push({ id: `${talk.dialogue.id}:${i}`, actor: speaker, text: this.t(line.key), kind: 'line' });
         }
         for (const a of this.actors) {
             if (a.nameLeft > 0 && !out.some((b) => b.actor === a)) out.push({ id: `name:${a.cast.id}`, actor: a, text: this.t(a.cast.nameKey), kind: 'name' });
         }
-        return out.slice(0, BUBBLE_POOL);
+        return out.slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
     }
 
     private feetAnchor(a: Actor): { x: number; y: number } {
-        const cfg = this.cfg;
-        return { x: this.px + (a.walker.x - cfg.world.width / 2) * this.scale, y: (cfg.world.height / 2 - a.walker.y) * this.scale };
+        const g = this.geo(a);
+        return { x: this.px + g.wx * this.scale, y: g.wy * this.scale };
     }
 
     /** 不准被泡泡蓋住的區塊：所有武將（含頭上符號）與畫面四角的按鈕 */
@@ -644,8 +670,9 @@ export class StreetQHeadProto extends Component {
         const out: Array<{ cx: number; cy: number; w: number; h: number }> = [];
         for (const a of this.actors) {
             const f = this.feetAnchor(a);
-            const hgt = (cfg.head.lift + cfg.head.sizePx * (a.activity !== null ? 1.95 : 1.1)) * this.scale;
-            const wid = cfg.head.sizePx * 0.95 * this.scale;
+            const g = this.geo(a);
+            const hgt = (g.H + (a.activity !== null ? g.D * 0.95 : g.D * 0.1)) * this.scale;
+            const wid = g.D * 1.1 * this.scale;
             out.push({ cx: f.x, cy: f.y + hgt / 2 - 6, w: wid, h: hgt + 12 });
         }
         const hw = this.w / 2;
