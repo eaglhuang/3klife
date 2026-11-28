@@ -101,6 +101,7 @@ export const TROOP_TYPE_GLYPH: Readonly<Record<string, string>> = {
     engineer: '工',
     medic: '醫',
     navy: '水',
+    blade: '刀',
 };
 
 /** 兵種代號 → 單字符號；不認得的兵種回空字串 */

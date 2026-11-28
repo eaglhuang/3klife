@@ -1,10 +1,10 @@
-# PROG-2-9713／PROG-2-10266：部隊頭頂徽章底圖（2 倍解析度，5x2 格每格 80x80）。
-# 第一列：底框（九宮格）、兵種圓章、騎、步、盾；第二列：弓、槍、工、醫、水。兵種剪影＝單色象牙白，戰場頭頂與 UI 面板共用同一張圖。
+# PROG-2-9713／PROG-2-10266：部隊頭頂徽章底圖（2 倍解析度，5x3 格每格 80x80）。
+# 第一列：底框（九宮格）、兵種圓章、騎、步、盾；第二列：弓、槍、工、醫、水；第三列：刀。兵種剪影＝單色象牙白，戰場頭頂與 UI 面板共用同一張圖。
 # 顏色與 UnitRenderer 武將名牌的 Graphics 版一致；描邊比 Graphics 參數略細，因為 Graphics 沒有反鋸齒、實際看起來較細。
 # 用法：python tools_node/gen-battle-badge-atlas.py assets/resources/sprites/battle/battle_badge_atlas.png
 import sys, math
 from PIL import Image, ImageDraw
-SS=4; W,H=400,160
+SS=4; W,H=400,240
 FILL=(22,15,9,215); RING=(255,214,90,255); INNER=(255,225,110,90); DISC=(42,28,16,255)
 def layer(): return Image.new('RGBA',(W*SS,H*SS),(0,0,0,0))
 def s(v): return int(round(v*SS))
@@ -74,6 +74,16 @@ poly(ic,[(30,8),(50,8),(50,30),(72,30),(72,50),(50,50),(50,72),(30,72),(30,50),(
 # 水軍＝帆船
 ox,oy=cell(4,1)
 poly(ic,[(10,52),(70,52),(60,68),(20,68)],ox,oy); rect(ic,(38,8,42,52),ox,oy); poly(ic,[(44,10),(68,46),(44,46)],ox,oy); poly(ic,[(36,16),(36,46),(14,46)],ox,oy)
+# 刀兵＝單刃彎刀（刀背平、刀刃外凸、尖端上翹，與直身雙刃的劍區分）
+ox,oy=cell(0,2)
+N=14; back=[]; edge=[]
+for k in range(N+1):
+    u=k/N; cx=40+9*u*u; cy=56-54*u
+    hw=5+4*math.sin(min(u,0.8)/0.8*math.pi/2)*(1-max(0,(u-0.8)/0.2)**1.5*0.9)
+    back.append((cx-hw*0.5,cy)); edge.append((cx+hw*1.1,cy))
+poly(ic,back+edge[::-1],ox,oy)
+rect(ic,(28,56,56,62),ox,oy); rect(ic,(36,62,44,74),ox,oy); ell(ic,(33,72,47,80),ox,oy)
+rot(ic,ox,oy,28)
 base=Image.alpha_composite(base,ic)
 out=base.convert('RGBa').resize((W,H),Image.LANCZOS).convert('RGBA')
 out.save(sys.argv[1])

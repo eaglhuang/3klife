@@ -18160,5 +18160,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10332.md",
     "title": "[PROG-2-10332] 生活白因子戰場審查修訂與異想改 TP −1",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3386",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10293.md",
+    "title": "[PROG-2-10293] 兵種符號全遊戲一致",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3387",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10317.md",
+    "title": "[PROG-2-10317] 戰場視覺打磨",
+    "category": "task"
   }
 ]
