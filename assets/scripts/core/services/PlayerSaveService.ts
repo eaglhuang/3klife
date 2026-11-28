@@ -1,4 +1,5 @@
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
+import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
 import { normalizeMissionSave } from '../mission/MissionSave';
 import type { MissionSaveV2 } from '../mission/MissionTypes';
 import { normalizeGovernanceBoosts, type ActiveGovernanceBoost } from '../systems/GovernanceEfficiencyItem';
@@ -280,6 +281,8 @@ export interface PlayerSaveSnapshot {
     familySystemUnlocked?: boolean;
     /** 結緣媒人首次紅娘叩門完成旗標（PROG-2-9613）：開場教學後首次換季完成後寫入，讀檔不重複 */
     matchmakerFirstVisitDone?: boolean;
+    /** 阿米敗戰小教學狀態（PROG-2-10322）：首敗跳一次與免費重打券；全空時不寫入，舊檔沒有時視為沒出過；版號不升 */
+    amiTutor?: { shown: boolean; retryGranted: boolean; retryUsed: boolean };
     /** 新玩家開場進行中的幕 id（PROG-2-1371）：讀檔後從該幕接續；開場結束或舊檔沒有時不寫入；版號不升 */
     openingPhase?: string;
     /** 已處理的最大登入日（YYYY-MM-DD 高水位）：舊稱免費入學令已發放日；入學令每日發放已退場（PROG-2-9206），欄位保留以相容舊存檔並供離線行為判斷 */
@@ -789,6 +792,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeStartingTalisman(snapshot.startingTalisman) !== null ? { startingTalisman: normalizeStartingTalisman(snapshot.startingTalisman)! } : {}),
         ...(snapshot.familySystemUnlocked === true ? { familySystemUnlocked: true } : {}),
         ...(snapshot.matchmakerFirstVisitDone === true ? { matchmakerFirstVisitDone: true } : {}),
+        ...(snapshot.amiTutor !== undefined && !isAmiTutorSaveEmpty(normalizeAmiTutorSave(snapshot.amiTutor)) ? { amiTutor: normalizeAmiTutorSave(snapshot.amiTutor) } : {}),
         ...(normalizeOpeningPhaseId(snapshot.openingPhase) !== null ? { openingPhase: normalizeOpeningPhaseId(snapshot.openingPhase)! } : {}),
         ...(snapshot.itemAcquisitionLog !== undefined ? { itemAcquisitionLog: normalizeAcquisitionLog(snapshot.itemAcquisitionLog) } : {}),
         ...(normalizeEnrollGrantDay(snapshot.enrollGrantDay) !== null ? { enrollGrantDay: normalizeEnrollGrantDay(snapshot.enrollGrantDay)! } : {}),

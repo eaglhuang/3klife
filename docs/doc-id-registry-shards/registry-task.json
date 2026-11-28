@@ -18174,9 +18174,33 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3389",
+    "id": "doc_task_3388",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10322.md",
+    "title": "[PROG-2-10322] 戰敗結算加阿米敗戰小教學",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3390",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10331.md",
     "title": "[PROG-2-10331] 戰場提示條接重要提示暗幕與橫幅層級優先序",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3391",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10334.md",
+    "title": "[PROG-2-10334] 待產家庭小事件：配對關窗補開＋母親文案白話",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3392",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10336.md",
+    "title": "[PROG-2-10336] 戰場放招節奏打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3393",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10337.md",
+    "title": "[PROG-2-10337] 修 SkillCastSfx 蓄力音效測試",
     "category": "task"
   }
 ]

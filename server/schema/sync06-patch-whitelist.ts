@@ -81,6 +81,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'startingTalisman',
     'familySystemUnlocked',
     'matchmakerFirstVisitDone',
+    'amiTutor',
     'openingPhase',
     'enrollGrantDay',
     'itemAcquisitionLog',
