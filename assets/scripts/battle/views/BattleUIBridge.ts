@@ -89,7 +89,7 @@ import { tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPic
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges } from '../shared/DuelPresentationCore';
 import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
-import { buildAmiCard, consumeFreeRetry, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
+import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
 import { defeatAdviceLabel, defeatDiagnosisLines, diagnoseDefeat, queueBattleTip, type DefeatReason } from "../../core/systems/DefeatDiagnosis";
 import {
   BATTLE_FLOW_FX,
@@ -357,6 +357,8 @@ export class BattleUIBridge {
     onGeneralDuelRequest: () => void;
     onBoardPlacement?: (screenX: number, screenY: number) => void;
     onReplay:       () => void;
+    /** 可等待的重新開戰（阿米免費重打用：載入成功才算開始，失敗會 reject） */
+    onReplayAsync?: () => Promise<void>;
     onBack?:        () => void;
     /** 自動代打剛開啟：由回合流程排程第一次自動結束回合（PROG-2-9707） */
     onAutoPlayStarted?: () => void;
@@ -457,16 +459,26 @@ export class BattleUIBridge {
     bindNodeEvent(actionCommandNode, 'endTurn', externalHandlers.onEndTurn);
     bindNodeEvent(actionCommandNode, 'tactics', externalHandlers.onTactics);
     bindNodeEvent(c.resultPopup?.node, 'replay', externalHandlers.onReplay);
-    // 阿米免費重打（PROG-2-10322）：只有一張券，用掉才記存檔；重打這場戰敗不再送
-    bindNodeEvent(c.resultPopup?.node, 'amiRetry', () => {
-      const session = services().session;
-      const used = consumeFreeRetry(session.amiTutor);
-      if (used.granted) {
-        session.setAmiTutor(used.save);
-        this._freeRetryActive = true;
-        void session.save().catch((error) => UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 免費重打存檔失敗', error));
-      }
-      externalHandlers.onReplay();
+    // 阿米免費重打（PROG-2-10322）：先確認券可用、戰場載入成功，才正式用券並存檔；
+    // 用券被拒不走一般重打，載入失敗券不動，快速連點只開始一次（AmiFreeRetryRunner）
+    const amiRunner = new AmiFreeRetryRunner({
+      getSave: () => services().session.amiTutor,
+      load: async () => {
+        if (!externalHandlers.onReplayAsync) throw new Error('onReplayAsync missing');
+        await externalHandlers.onReplayAsync();
+      },
+      commit: (save) => {
+        const session = services().session;
+        session.setAmiTutor(save);
+        return session.save().then(() => undefined, (error) => UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 免費重打存檔失敗', error));
+      },
+      onStarted: () => { this._freeRetryActive = true; },
+    });
+    bindNodeEvent(c.resultPopup?.node, 'amiRetry', (done?: (started: boolean) => void) => {
+      void amiRunner.run().then((outcome) => {
+        if (outcome !== 'started') UCUFLogger.warn(LogCategory.BATTLE, `[BattleUIBridge] 阿米免費重打未開始：${outcome}`);
+        done?.(outcome === 'started');
+      });
     });
     // 下一步建議（PROG-2-9712）：打法問題就帶著軍師提醒再戰；實力差距就回大廳整備
     bindNodeEvent(c.resultPopup?.node, 'advice', () => {

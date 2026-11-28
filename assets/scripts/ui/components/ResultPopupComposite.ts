@@ -3,6 +3,7 @@
  * ResultPopupComposite — 戰鬥結果彈窗（Composite 版）
  * Wave 2 migration from ResultPopup - shows victory/defeat/stalemate results
  */
+import { styleBattleDialogButton } from './BattleDialogStyle';
 import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -68,16 +69,16 @@ function tr(key: string, fallback: string): string {
 const DETAIL_STYLE = {
     headerFontSize: 28,
     headerLineHeight: 40,
-    headerColor: new Color(122, 62, 16, 255),
-    headerRuleColor: new Color(176, 122, 42, 200),
+    headerColor: new Color(232, 190, 96, 255),
+    headerRuleColor: new Color(138, 106, 47, 200),
     rowFontSize: 26,
     rowLineHeight: 36,
     rowPadding: 6,
     keyWidth: 200,
     keyGap: 20,
-    keyColor: new Color(138, 75, 18, 255),
-    valueColor: new Color(59, 36, 16, 255),
-    zebraColor: new Color(140, 90, 30, 30),
+    keyColor: new Color(214, 178, 110, 255),
+    valueColor: new Color(243, 227, 184, 255),
+    zebraColor: new Color(232, 190, 96, 22),
     /** 左右內縮；右側多留給捲軸 */
     insetLeft: 20,
     insetRight: 32,
@@ -94,23 +95,13 @@ const VERDICT_FONT = { fontSize: 32, lineHeight: 42 } as const;
  */
 function detailStyleFor(cssScale: number, theme: ThemeService | null = null): DetailStyle {
     // 顏色走主題 settle.* token（換季／節慶整套換色）；沒有主題服務時用 DETAIL_STYLE 預設
-    const color = (key: string, fallback: Color, alpha?: number): Color => {
-        const hex = theme?.token<string>(key);
-        if (!hex) return fallback;
-        const c = new Color().fromHEX(hex);
-        if (alpha !== undefined) c.a = alpha;
-        return c;
-    };
+    void theme;
     const header = readableText(DETAIL_STYLE.headerFontSize, DETAIL_STYLE.headerLineHeight, cssScale);
     const row = readableText(DETAIL_STYLE.rowFontSize, DETAIL_STYLE.rowLineHeight, cssScale);
     const grow = row.fontSize / DETAIL_STYLE.rowFontSize;
     return {
         ...DETAIL_STYLE,
-        headerColor: color('settle.text.heading', DETAIL_STYLE.headerColor),
-        headerRuleColor: color('settle.rule.color', DETAIL_STYLE.headerRuleColor, theme?.token<number>('settle.rule.alpha') ?? DETAIL_STYLE.headerRuleColor.a),
-        keyColor: color('settle.text.key', DETAIL_STYLE.keyColor),
-        valueColor: color('settle.text.value', DETAIL_STYLE.valueColor),
-        zebraColor: color('settle.row.bg', DETAIL_STYLE.zebraColor, theme?.token<number>('settle.row.alpha') ?? DETAIL_STYLE.zebraColor.a),
+        // 結算窗改戰場深金風（PROG-2-10322）：底色是深漆，文字固定用淺金色，不再讀淺紙底用的 settle.* 深色字 token
         headerFontSize: header.fontSize,
         headerLineHeight: header.lineHeight,
         rowFontSize: row.fontSize,
@@ -345,9 +336,13 @@ ${result.description}
             const avatarChar = this._binder?.getNode('AmiAvatarChar')?.getComponent(Label);
             if (avatarChar) {
                 avatarChar.string = this._amiCard.name;
-                avatarChar.fontSize = 34;
-                avatarChar.lineHeight = 40;
+                // 固定框內置中縮字，避免比圓圈寬而往左溢出
+                avatarChar.fontSize = 30;
+                avatarChar.lineHeight = 36;
+                avatarChar.horizontalAlign = Label.HorizontalAlign.CENTER;
+                avatarChar.verticalAlign = Label.VerticalAlign.CENTER;
                 avatarChar.overflow = Label.Overflow.SHRINK;
+                avatarChar.color = new Color(232, 190, 96, 255);
             }
             const retryLabel = this._binder?.getButton('BtnAmiRetry')?.node.getComponentInChildren(Label);
             if (retryLabel) retryLabel.string = this._amiCard.retry;
@@ -615,6 +610,12 @@ ${result.description}
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
+        // 戰場深金風按鈕（PROG-2-10322，同 BattleDialogStyle）：返回／展開為銅邊，再戰／建議／阿米重打為金邊
+        styleBattleDialogButton(binder.getButton('BtnBack')?.node, { variant: 'secondary', fontSize: 28 });
+        styleBattleDialogButton(binder.getButton('BtnToggleDetail')?.node, { variant: 'secondary', fontSize: 24 });
+        styleBattleDialogButton(binder.getButton('BtnReplay')?.node, { variant: 'gold', fontSize: 28, bold: true });
+        styleBattleDialogButton(binder.getButton('BtnAdvice')?.node, { variant: 'gold', fontSize: 28, bold: true });
+        styleBattleDialogButton(binder.getButton('BtnAmiRetry')?.node, { variant: 'gold', fontSize: 28, bold: true });
         binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this._onClickBack, this);
         binder.getButton('BtnReplay')?.node.on(Button.EventType.CLICK, this._onClickReplay, this);
         binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);
@@ -641,8 +642,8 @@ ${result.description}
 
     /** 阿米免費重打（PROG-2-10322）：由戰場橋接層消耗免費重打券後再戰 */
     private _onClickAmiRetry(): void {
-        this.hide();
-        this.node.emit('amiRetry');
+        // 不先關窗：橋接層確認券可用且戰場載入成功後才呼叫 done(true)；失敗就留著窗讓玩家再按
+        this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); });
     }
 
     /** 下一步建議（PROG-2-9712）：由戰場橋接層依敗因決定再戰或回大廳 */

@@ -528,6 +528,7 @@ export class BattleScene extends Component {
         onGeneralDuelRequest: () => this._onGeneralDuelRequest(),
         onBoardPlacement: (x, y) => this.turnFlowManager?.doDeployRaycast(x, y),
         onReplay: () => this.onReplay(),
+        onReplayAsync: () => this.restartBattle(),
         onBack: () => this._onBackToLobby(),
         onAutoPlayStarted: () => this.turnFlowManager?.scheduleAutoPlayEndTurn(),
       });

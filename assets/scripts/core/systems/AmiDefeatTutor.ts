@@ -236,3 +236,55 @@ export function buildAmiCard(input: AmiDefeatInput, gender: AmiGender, seed: num
 export function skipSettlementForFreeRetry(freeRetryActive: boolean, result: string): boolean {
     return freeRetryActive && result === 'enemy-win';
 }
+
+// ─── 免費重打流程（先確認券可用 → 載入戰場成功 → 才正式用券） ─────────────────────
+
+export type AmiRetryOutcome =
+    | 'started'      // 載入成功、券已消耗並存檔
+    | 'rejected'     // 沒有可用的券：不得走成一般重打
+    | 'busy'         // 已有一次重打在進行（快速連點）
+    | 'load-failed'; // 載入失敗：券沒動，玩家可再按
+
+export interface AmiRetryDeps {
+    /** 目前存檔的阿米教學資料（每次都重讀，重讀存檔後不會重複扣券） */
+    getSave(): AmiTutorSave;
+    /** 載入並開始下一場；失敗請丟錯（或 reject） */
+    load(): Promise<void>;
+    /** 寫回用券後的存檔（含持久化）；失敗不影響已開始的戰鬥 */
+    commit(save: AmiTutorSave): void | Promise<void>;
+    /** 開始免費重打：之後這場戰敗不結算 */
+    onStarted(): void;
+}
+
+/**
+ * 免費重打執行器：順序固定為「確認券 → 載入 → 消耗券並存檔 → 標記免費重打」。
+ * 載入成功前券不動，所以載入失敗可以再試；進行中重複點擊直接回 busy，只會載入一次。
+ */
+export class AmiFreeRetryRunner {
+    private _busy = false;
+
+    constructor(private readonly deps: AmiRetryDeps) {}
+
+    public get busy(): boolean { return this._busy; }
+
+    public async run(): Promise<AmiRetryOutcome> {
+        if (this._busy) return 'busy';
+        if (!hasFreeRetry(this.deps.getSave())) return 'rejected';
+        this._busy = true;
+        try {
+            try {
+                await this.deps.load();
+            } catch {
+                return 'load-failed';
+            }
+            // 載入期間存檔可能被改過：用券前再確認一次，避免重複扣券
+            const used = consumeFreeRetry(this.deps.getSave());
+            if (!used.granted) return 'rejected';
+            this.deps.onStarted();
+            try { await this.deps.commit(used.save); } catch { /* 存檔失敗不影響已開始的戰鬥；下次存檔會補寫 */ }
+            return 'started';
+        } finally {
+            this._busy = false;
+        }
+    }
+}

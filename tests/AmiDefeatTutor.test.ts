@@ -20,6 +20,8 @@ import {
     pickAmiLine,
     shouldShowAmiTutor,
     skipSettlementForFreeRetry,
+    AmiFreeRetryRunner,
+    type AmiTutorSave,
     type AmiDefeatInput,
     type AmiDeployRecord,
 } from '../assets/scripts/core/systems/AmiDefeatTutor';
@@ -252,6 +254,107 @@ export function createAmiDefeatTutorSuite(): TestSuite {
             assert.isTrue(layout.includes(`"name": "${name}"`), `版面缺 ${name}`);
         }
     });
+
+    // ── 免費重打流程（先確認券、載入成功才用券）──────────────────────────────
+
+    const makeRunner = (init: AmiTutorSave, opts: { load?: () => Promise<void>; commitFails?: boolean } = {}) => {
+        const state = { save: init, loads: 0, commits: 0, started: 0 };
+        const runner = new AmiFreeRetryRunner({
+            getSave: () => state.save,
+            load: async () => { state.loads++; await (opts.load ? opts.load() : Promise.resolve()); },
+            commit: (next) => { state.commits++; state.save = next; if (opts.commitFails) throw new Error('save failed'); },
+            onStarted: () => { state.started++; },
+        });
+        return { state, runner };
+    };
+    const granted: AmiTutorSave = { shown: true, retryGranted: true, retryUsed: false };
+
+    suite.test('免費重打：載入成功才用券並存檔，順序是 確認券 → 載入 → 用券 → 開始', async () => {
+        const order: string[] = [];
+        const state = { save: granted };
+        const runner = new AmiFreeRetryRunner({
+            getSave: () => state.save,
+            load: async () => { order.push(`load(used=${state.save.retryUsed})`); },
+            commit: (s) => { order.push('commit'); state.save = s; },
+            onStarted: () => { order.push('started'); },
+        });
+        assert.equals('started', await runner.run());
+        assert.equals('load(used=false),started,commit', order.join(','), '載入當下券仍未用；載入成功後才用券');
+        assert.isTrue(state.save.retryUsed);
+    });
+
+    suite.test('免費重打：載入失敗不扣券、不標記免費重打，可再試一次', async () => {
+        let fail = true;
+        const { state, runner } = makeRunner(granted, { load: async () => { if (fail) throw new Error('load failed'); } });
+        assert.equals('load-failed', await runner.run());
+        assert.isFalse(state.save.retryUsed, '券沒動');
+        assert.equals(0, state.started);
+        assert.equals(0, state.commits);
+        assert.isFalse(runner.busy, '失敗後可再按');
+        fail = false;
+        assert.equals('started', await runner.run());
+        assert.isTrue(state.save.retryUsed);
+        assert.equals(1, state.started);
+    });
+
+    suite.test('免費重打：快速連點只載入並開始一次', async () => {
+        let release: () => void = () => undefined;
+        const gate = new Promise<void>((resolve) => { release = resolve; });
+        const { state, runner } = makeRunner(granted, { load: () => gate });
+        const first = runner.run();
+        const second = await runner.run();
+        const third = await runner.run();
+        assert.equals('busy', second);
+        assert.equals('busy', third);
+        release();
+        assert.equals('started', await first);
+        assert.equals(1, state.loads);
+        assert.equals(1, state.started);
+        assert.equals(1, state.commits);
+    });
+
+    suite.test('免費重打：用券被拒（沒券／已用過）不載入、不走成一般重打', async () => {
+        const none = makeRunner({ shown: true, retryGranted: false, retryUsed: false });
+        assert.equals('rejected', await none.runner.run());
+        assert.equals(0, none.state.loads, '被拒不可載入（不能變成一般重打）');
+        assert.equals(0, none.state.started);
+        const used = makeRunner({ shown: true, retryGranted: true, retryUsed: true });
+        assert.equals('rejected', await used.runner.run());
+        assert.equals(0, used.state.loads);
+    });
+
+    suite.test('免費重打：重讀存檔不會重複扣券（用過的券讀回仍是已用）', async () => {
+        const { state, runner } = makeRunner(granted);
+        assert.equals('started', await runner.run());
+        const reloaded = normalizeAmiTutorSave(JSON.parse(JSON.stringify(state.save)));
+        const again = makeRunner(reloaded);
+        assert.equals('rejected', await again.runner.run());
+        assert.equals(0, again.state.loads);
+    });
+
+    suite.test('免費重打：存檔寫入失敗不影響已開始的戰鬥', async () => {
+        const { state, runner } = makeRunner(granted, { commitFails: true });
+        assert.equals('started', await runner.run());
+        assert.equals(1, state.started);
+    });
+
+    suite.test('結算：首敗照常結算、免費重打再敗整筆略過、重打打贏正常發獎', () => {
+        assert.isFalse(skipSettlementForFreeRetry(false, 'enemy-win'), '首敗正常結算');
+        assert.isTrue(skipSettlementForFreeRetry(true, 'enemy-win'), '免費重打再敗不結算');
+        assert.isFalse(skipSettlementForFreeRetry(true, 'player-win'), '免費重打打贏正常發獎');
+    });
+
+    suite.test('橋接層接線：阿米重打走 AmiFreeRetryRunner，不再直接呼叫一般重打', () => {
+        const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
+        const start = bridge.indexOf("'amiRetry'");
+        const block = bridge.slice(start, start + 400);
+        assert.isTrue(bridge.includes('new AmiFreeRetryRunner('));
+        assert.isFalse(block.includes('externalHandlers.onReplay()'), '用券被拒不可落入一般重打');
+        assert.isFalse(bridge.includes('consumeFreeRetry('), '用券只能在 runner 載入成功後');
+        const scene = read('assets/scripts/battle/views/BattleScene.ts');
+        assert.isTrue(scene.includes('onReplayAsync: () => this.restartBattle()'));
+    });
+
 
     return suite;
 }

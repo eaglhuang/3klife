@@ -154,8 +154,8 @@
                       "hCenter": true,
                       "vCenter": true
                     },
-                    "width": "100%",
-                    "height": 80,
+                    "width": 84,
+                    "height": 48,
                     "textKey": "ui.guide.name",
                     "styleSlot": "popup.label.title"
                   }
