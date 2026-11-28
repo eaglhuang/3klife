@@ -5,7 +5,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     applyWhimsyChoice, capBurstBonus, computeWhimsyTriggerP, configureAcademyWhimsy, consumeSecretHintBoost,
     createWhimsyState, evaluateWhimsyFactor, insightBurstBonus, isFamilyTalkUnlocked, normalizeWhimsyConfig,
-    resetAcademyWhimsy, rollWhimsyPaper, whimsyCollectionOwners, type AcademyWhimsyConfig, type WhimsyState,
+    resetAcademyWhimsy, rollWhimsyPaper, whimsyCollectionOwners, whimsyFirstCastTpCost, type AcademyWhimsyConfig, type WhimsyState,
 } from '../assets/scripts/core/systems/nurture/AcademyWhimsy';
 import { buildWhimsyPaperViewState } from '../assets/scripts/ui/core/AcademyWhimsyPaperView';
 import * as fs from 'fs';
@@ -149,6 +149,9 @@ export function createAcademyWhimsySuite(): TestSuite {
         const ok = evaluateWhimsyFactor(mk(2), 2, 'child-a', cfg);
         assert.equals('whimsy_thought', ok.factor!.key);
         assert.equals(1, ok.factor!.stars);
+        assert.equals(3, whimsyFirstCastTpCost(4, cfg), '異想：首次施放戰法 TP −1');
+        assert.equals(1, whimsyFirstCastTpCost(1, cfg), '最低 1 點');
+        assert.equals('firstCastTpCut', cfg.whimsyFactor.battleEffect.kind);
         assert.equals('white', ok.factor!.color);
         assert.isTrue(ok.state.factorUnlocked);
         assert.equals(null, evaluateWhimsyFactor(ok.state, 3, 'child-a', cfg).factor, '只解鎖一次');
