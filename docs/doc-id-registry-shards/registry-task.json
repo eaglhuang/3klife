@@ -18136,5 +18136,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10324.md",
     "title": "[PROG-2-10324] 傳承規格書 PM 七項修補",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3377",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10319.md",
+    "title": "[PROG-2-10319] 生活技能 × 傳承循環",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3378",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10325.md",
+    "title": "[PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發",
+    "category": "task"
   }
 ]

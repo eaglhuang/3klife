@@ -161,3 +161,5 @@
 | `doc_task_3374` | docs/agent-briefs/tasks/PROG/PROG-2-10309.md | [PROG-2-10309] 任務詳情縮小版收尾 |
 | `doc_task_3375` | docs/agent-briefs/tasks/PROG/PROG-2-10313.md | [PROG-2-10313] 1128 傳承規格書整合 |
 | `doc_task_3376` | docs/agent-briefs/tasks/PROG/PROG-2-10324.md | [PROG-2-10324] 傳承規格書 PM 七項修補 |
+| `doc_task_3377` | docs/agent-briefs/tasks/PROG/PROG-2-10319.md | [PROG-2-10319] 生活技能 × 傳承循環 |
+| `doc_task_3378` | docs/agent-briefs/tasks/PROG/PROG-2-10325.md | [PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發 |
