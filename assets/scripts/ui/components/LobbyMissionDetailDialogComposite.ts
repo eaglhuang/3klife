@@ -802,8 +802,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         const local = cardUi.convertToNodeSpaceAR(btn.worldPosition);
         const x = local.x;
         let y = local.y - btnUi.height / 2 - 6 - panelHeight / 2;
-        // 太長就上推，但不蓋到底部行動列（104px＋留邊）
-        y = Math.max(y, -cardUi.height / 2 + 112 + panelHeight / 2);
+        // 太長就上推，但不蓋到底部行動列（72px＋留邊）
+        y = Math.max(y, -cardUi.height / 2 + 80 + panelHeight / 2);
         this._dropdownPanel.setPosition(x, y, 0);
     }
 

@@ -1302,13 +1302,13 @@ export class LoadingScene extends Component {
             }
 
             try {
-                this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/HeaderBar/DialogTitleLabel');
+                this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/HeaderBar/HeaderTitleGroup/DialogTitleLabel');
                 this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/Body/ColLeft/OverviewPanel/MissionTitleLabel');
                 this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/Body/ColLeft/IntelPanel/IntelBodyLabel');
-                this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/Body/ColRight/RewardPanel/RewardBaseLabel');
-                this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/Body/ColRight/RewardPanel/RewardPerfectLabel');
+                this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/Body/ColRight/RewardPanel/RewardRow/BaseRewardCard/RewardBaseLabel');
+                this._requireMissionDetailNonEmptyLabel(root, 'DialogCard/Body/ColRight/RewardPanel/RewardRow/PerfectRewardCard/RewardPerfectLabel');
                 this._requireMissionDetailNode(root, 'DialogCard/FooterBar/AiDelegateRow/AiDelegateToggle');
-                this._requireMissionDetailNode(root, 'DialogCard/Body/ColMid/AssignmentPanel/GeneralSelectButton');
+                this._requireMissionDetailNode(root, 'DialogCard/Body/ColRight/AssignmentPanel/GeneralSelectButton');
 
                 const fogMask = root.getChildByPath('DialogCard/Body/ColLeft/IntelPanel/IntelFogMask');
                 if (!fogMask) {
