@@ -176,6 +176,8 @@ export interface LifeData {
     factors: LifeFactorsFile;
     scenes: LifeScenesFile;
     roster: LifeRosterFile;
+    /** 精力設定（QLIFE-01 6.10）；沒給＝不套疲勞權重。 */
+    energy?: import('./LifeEnergy').LifeEnergyConfig;
 }
 
 // ───────────────────────── 執行期狀態 ─────────────────────────
@@ -200,6 +202,8 @@ export interface LifeGeneralState {
     nursing?: boolean;
     /** 心情 −50～+50。 */
     mood?: number;
+    /** 精力 0～100（LifeEnergy）；沒給＝不套疲勞權重。 */
+    energy?: number;
     angry?: boolean;
     /** 羈絆者（結義、夫妻、摯友）目前所在場景。 */
     bondScenes?: string[];

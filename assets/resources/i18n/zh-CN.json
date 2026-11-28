@@ -3370,5 +3370,14 @@
   "ui.honor_wall.year_row": "第 {year} 年｜第 {rank} 名（{score} 分）",
   "ui.honor_wall.top_three_label": "本届前三名",
   "ui.honor_wall.speech_summary": "冠军感言：{speech}",
-  "ui.honor_wall.badge_label": "荣誉徽章：{badgeName}"
+  "ui.honor_wall.badge_label": "荣誉徽章：{badgeName}",
+  "life.pickplace.love": "欸，这里我爱！",
+  "life.pickplace.neutral": "嗯？来这里做什么",
+  "life.pickplace.hate": "这里不是我的地方，我走了",
+  "life.pickplace.hate.brave": "放我下来！这什么鬼地方！",
+  "life.pickplace.hate.loyal": "主公开心就好……唉。",
+  "life.pickplace.closed": "打烊了",
+  "life.pickplace.full": "满了",
+  "life.pickplace.tooTired": "累死了，别闹，我要睡……",
+  "life.pickplace.refuse": "哼！"
 }

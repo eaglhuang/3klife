@@ -18076,5 +18076,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10279.md",
     "title": "[PROG-2-10279] 市井大街 B 款 Q 大頭",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3361",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10301.md",
+    "title": "[PROG-2-10301] 武將生活 v3",
+    "category": "task"
   }
 ]

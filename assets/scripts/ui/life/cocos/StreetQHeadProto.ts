@@ -37,6 +37,8 @@ import { SceneLightingController } from '../../../shared/presentation/lighting/S
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { slotOfSeq } from '../../../core/life/LifeClock';
+import { LifeEnergyBook } from '../../../core/life/LifeEnergy';
+import { resolveProfile } from '../../../core/life/LifeFactors';
 import type { LifeData, LifeSnapshot } from '../../../core/life/types';
 import { filterStreetData } from '../LifeStreetModel';
 import type { StreetConfig } from '../LifeStreetModel';
@@ -117,6 +119,9 @@ export class StreetQHeadProto extends Component {
     private tint = new SpriteTintTargetBox();
     private snapshot: LifeSnapshot | null = null;
     private slotSeq = 0;
+    /** 精力真資料（QLIFE-01 6.10）：切時段時依武將所在場景結算 */
+    private readonly energyBook = new LifeEnergyBook();
+    private lifeData: LifeData | null = null;
     private quarter = 1;
 
     private w = 1920;
@@ -317,6 +322,7 @@ export class StreetQHeadProto extends Component {
             scenes: scenesJson as unknown as LifeData['scenes'],
             roster: rosterJson as unknown as LifeData['roster'],
         }, street.venues);
+        this.lifeData = data;
         this.snapshot = buildSnapshot({ data, quarter: this.quarter, slotSeq: this.slotSeq, states: defaultStatesFromRoster(data) });
         const perVenue: Record<string, number> = {};
         cfg.cast.forEach((c, i) => {
@@ -420,7 +426,18 @@ export class StreetQHeadProto extends Component {
         if (best) best.nameLeft = NAME_SHOW_SEC;
     }
 
+    /** 離開的時段結算一次：每位武將依目前所在場景增減精力（雛形只在手動切時段時結算） */
+    private settleEnergy(slot: number): void {
+        const data = this.lifeData;
+        if (!data) return;
+        for (const a of this.actors) {
+            const sc = data.scenes.scenes.find((x) => x.id === a.venue);
+            if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
+        }
+    }
+
     private setSlot(slot: number): void {
+        this.settleEnergy(slotOfSeq(this.slotSeq));
         this.slotSeq = slot - 1;
         this.lighting.setSlot(slot, true);
         this.syncSlotLabel();
@@ -595,7 +612,7 @@ export class StreetQHeadProto extends Component {
         this.energyAcc += dt;
         if (this.energyAcc >= ENERGY_TICK_SEC) {
             this.energyAcc = 0;
-            for (const a of this.actors) a.view.setEnergy(energyOf(a.cast.id, this.elapsed, null));
+            for (const a of this.actors) a.view.setEnergy(energyOf(a.cast.id, this.elapsed, (id) => this.energyBook.ratio(id)));
         }
         this.sortAcc += dt;
         if (this.sortAcc > 0.15) {
