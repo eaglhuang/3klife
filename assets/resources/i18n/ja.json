@@ -3302,5 +3302,14 @@
   "ui.honor_wall.year_row": "第{year}年｜{rank}位（{score}点）",
   "ui.honor_wall.top_three_label": "今期トップ3",
   "ui.honor_wall.speech_summary": "優勝コメント：{speech}",
-  "ui.honor_wall.badge_label": "栄誉バッジ：{badgeName}"
+  "ui.honor_wall.badge_label": "栄誉バッジ：{badgeName}",
+  "life.pickplace.love": "おっ、ここは好きだ！",
+  "life.pickplace.neutral": "ん？ここで何を？",
+  "life.pickplace.hate": "ここは苦手だ。帰る。",
+  "life.pickplace.hate.brave": "下ろせ！何だこの場所は！",
+  "life.pickplace.hate.loyal": "殿がお望みなら…はぁ。",
+  "life.pickplace.closed": "閉まってる",
+  "life.pickplace.full": "満員だ",
+  "life.pickplace.tooTired": "もう限界…寝かせてくれ",
+  "life.pickplace.refuse": "ふん！"
 }
