@@ -162,6 +162,13 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
         assert.isFalse(/addComponent\((Button|Widget)\)/.test(code), '暗幕不加會攔截的元件');
     });
 
+    suite.test('暗幕保留區與教學框避讓 HUD 同源：量實際 HUD 節點的比例，不靠寫死的橫式像素', () => {
+        const src = read('assets/scripts/ui/components/ToastMessageComposite.ts');
+        assert.isTrue(/BATTLE_HUD_REGIONS/.test(src) && /_measureHudRatios/.test(src) && /getBoundingBoxToWorld/.test(src));
+        const coach = read('assets/scripts/ui/core/BattleCoachPlacement.ts');
+        assert.isTrue(/export const BATTLE_HUD_REGIONS/.test(coach));
+    });
+
     suite.test('橫幅有接上登記簿：招式名、回合、勝敗橫幅開播時 claim', () => {
         const skill = read('assets/scripts/battle/views/SkillNameBanner.ts');
         assert.isTrue(/claim\(OVERLAY_LAYER/.test(skill) && /release\(OVERLAY_LAYER/.test(skill));

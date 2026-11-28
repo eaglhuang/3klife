@@ -8,6 +8,7 @@ import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
+import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { battleToastHoldSeconds, dropStaleToasts, isToastStale, mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
@@ -322,16 +323,46 @@ export class ToastMessageComposite extends CompositePanel {
         dim.setSiblingIndex(0);
         dim.getComponent(UITransform)?.setContentSize(width, height);
         dim.setWorldPosition(origin.x, origin.y, 0);
-        const key = `${Math.round(width)}x${Math.round(height)}`;
-        if (key === this._dimDrawnKey || !this._dimGfx) return;
-        this._dimDrawnKey = key;
+        if (!this._dimGfx) return;
         const cfg = battleOverlayArbiter().config.importantDim;
-        const clear = cfg.clearReserved.map((name) => BATTLE_BANNER_LAYOUT.reserved[name]).filter((r) => !!r);
+        // 保留區與教學框避讓 HUD 同源：直接量實際 HUD 節點（BATTLE_HUD_REGIONS）的邊界，轉成畫布比例，
+        // 直式／平板／橫式都跟著版面走；量不到任何 HUD 節點時才退回資料檔的橫式比例。
+        let clear = this._measureHudRatios(width, height, origin);
+        if (clear.length === 0) clear = cfg.clearReserved.map((name) => BATTLE_BANNER_LAYOUT.reserved[name]).filter((r) => !!r);
+        const key = `${Math.round(width)}x${Math.round(height)}|${clear.map((r) => `${r.x.toFixed(3)},${r.y.toFixed(3)},${r.width.toFixed(3)},${r.height.toFixed(3)}`).join(';')}`;
+        if (key === this._dimDrawnKey) return;
+        this._dimDrawnKey = key;
         const g = this._dimGfx;
         g.clear();
         g.fillColor = new Color(0, 0, 0, cfg.alpha);
         for (const r of dimRectsExcluding(clear)) g.rect((r.x - 0.5) * width, (0.5 - r.y - r.height) * height, r.width * width, r.height * height);
         g.fill();
+    }
+
+    /** 量出畫面上目前可見的 HUD 區域，換成相對畫布的比例矩形（y 由上往下）。 */
+    private _measureHudRatios(width: number, height: number, origin: Vec3): Array<{ x: number; y: number; width: number; height: number }> {
+        let canvasNode: Node | null = this.node;
+        while (canvasNode && !canvasNode.getComponent(Canvas)) canvasNode = canvasNode.parent;
+        if (!canvasNode || width <= 0 || height <= 0) return [];
+        const out: Array<{ x: number; y: number; width: number; height: number }> = [];
+        const left = origin.x - width / 2;
+        const top = origin.y + height / 2;
+        const visit = (n: Node): void => {
+            if (!n.activeInHierarchy || n === this.node || n === this._dim) return;
+            const tf = n.getComponent(UITransform);
+            if (tf && BATTLE_HUD_REGIONS.has(n.name)) {
+                const b = tf.getBoundingBoxToWorld();
+                // 手機直式時 HUD 版面比畫布寬，量出的框會超出畫布：夾回 0～1 再用
+                const x0 = Math.max(0, (b.x - left) / width), x1 = Math.min(1, (b.x + b.width - left) / width);
+                const y0 = Math.max(0, (top - (b.y + b.height)) / height), y1 = Math.min(1, (top - b.y) / height);
+                const r = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+                const full = r.width >= 0.98 && r.height >= 0.98;
+                if (!full && r.width > 0 && r.height > 0) out.push(r);
+            }
+            for (const c of n.children) visit(c);
+        };
+        visit(canvasNode);
+        return out;
     }
 
     private _hideDim(): void {
