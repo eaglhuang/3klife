@@ -23,6 +23,7 @@ import { createYear1GoalsSuite } from './Year1Goals.test';
 import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
 import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
 import { createFunStageLinesSuite } from './FunStageLines.test';
+import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -100,6 +101,7 @@ if (typeof window === 'undefined') {
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
     runner.register(createFunStageLinesSuite());
+    runner.register(createFunPrenatalFamilySuite());
 
     const summary = await runner.runAll(layerFilter);
 

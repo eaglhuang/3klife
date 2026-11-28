@@ -163,3 +163,4 @@
 | `doc_task_3377` | docs/agent-briefs/tasks/PROG/PROG-2-10319.md | [PROG-2-10319] 生活技能 × 傳承循環 |
 | `doc_task_3378` | docs/agent-briefs/tasks/PROG/PROG-2-10324.md | [PROG-2-10324] 傳承規格書 PM 七項修補 |
 | `doc_task_3379` | docs/agent-briefs/tasks/PROG/PROG-2-10325.md | [PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發 |
+| `doc_task_3381` | docs/agent-briefs/tasks/PROG/PROG-2-10327.md | [PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強） |

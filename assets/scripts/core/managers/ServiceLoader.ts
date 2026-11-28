@@ -449,6 +449,29 @@ export class ServiceLoader {
                 undo: async () => { FriendshipService.getInstance().add(generalId, -amount, 'fun03:undo'); },
             };
         });
+        // 待產期家庭小事件 FUN-05（PROG-2-10327）：夫妻好感與小名權重走獎勵框架，對象（母親）由 source.ref 帶入；友誼沿用上面的 friendship
+        this.localApi.registerRewardEffect('spouseBond', (effect, env) => {
+            const motherId = env.source?.ref ?? '';
+            const amount = typeof effect.amount === 'number' ? effect.amount : 0;
+            if (!motherId || amount <= 0) throw new Error('spouseBond 效果缺少母親 id 或好感量');
+            const applied = this.session.grantSpouseBond(motherId, amount);
+            return {
+                applied: { ...effect, amount: applied },
+                trace: [`SPOUSE_BOND+${applied}`],
+                undo: async () => { this.session.grantSpouseBond(motherId, -applied); },
+            };
+        });
+        this.localApi.registerRewardEffect('prenatalNickname', (effect, env) => {
+            const motherId = env.source?.ref ?? '';
+            const weight = typeof effect.weight === 'number' ? effect.weight : 0;
+            if (!motherId || weight <= 0) throw new Error('prenatalNickname 效果缺少母親 id 或權重');
+            const applied = this.session.grantPrenatalNicknameWeight(motherId, weight);
+            return {
+                applied: { ...effect, weight: applied },
+                trace: [`NICKNAME_WEIGHT+${applied}`],
+                undo: async () => { this.session.grantPrenatalNicknameWeight(motherId, -applied); },
+            };
+        });
         if (this.generalGrantHost) this.localApi.registerRewardEffect('general', createGeneralGrantHandler(this.generalGrantHost));
         this.localApi.setRewardAuthority(this.session.rewardAuthority());
         this.session.setRewardApi(this.localApi.api);
