@@ -71,6 +71,7 @@ import { configureAcademyStories } from "../systems/nurture/AcademyStoryTexts";
 import { QUICK_RESOLVE_CONFIG_JSON, configureQuickResolve } from "../systems/QuickResolveGate";
 import { configureTroopLossRules, TROOP_LOSS_RULES_JSON, type TroopLossRulesConfig } from "../systems/CommandSortieLoss";
 import { ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules, type AcademyEnrollRulesConfig } from "../systems/nurture/AcademyEnrollRules";
+import { ACADEMY_WHIMSY_JSON, configureAcademyWhimsy } from "../systems/nurture/AcademyWhimsy";
 import { createAcademyQuestAdapter } from "../../shared/quest/AcademyQuest";
 import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/QuestConfig";
 import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
@@ -448,6 +449,29 @@ export class ServiceLoader {
                 undo: async () => { FriendshipService.getInstance().add(generalId, -amount, 'fun03:undo'); },
             };
         });
+        // 待產期家庭小事件 FUN-05（PROG-2-10327）：夫妻好感與小名權重走獎勵框架，對象（母親）由 source.ref 帶入；友誼沿用上面的 friendship
+        this.localApi.registerRewardEffect('spouseBond', (effect, env) => {
+            const motherId = env.source?.ref ?? '';
+            const amount = typeof effect.amount === 'number' ? effect.amount : 0;
+            if (!motherId || amount <= 0) throw new Error('spouseBond 效果缺少母親 id 或好感量');
+            const applied = this.session.grantSpouseBond(motherId, amount);
+            return {
+                applied: { ...effect, amount: applied },
+                trace: [`SPOUSE_BOND+${applied}`],
+                undo: async () => { this.session.grantSpouseBond(motherId, -applied); },
+            };
+        });
+        this.localApi.registerRewardEffect('prenatalNickname', (effect, env) => {
+            const motherId = env.source?.ref ?? '';
+            const weight = typeof effect.weight === 'number' ? effect.weight : 0;
+            if (!motherId || weight <= 0) throw new Error('prenatalNickname 效果缺少母親 id 或權重');
+            const applied = this.session.grantPrenatalNicknameWeight(motherId, weight);
+            return {
+                applied: { ...effect, weight: applied },
+                trace: [`NICKNAME_WEIGHT+${applied}`],
+                undo: async () => { this.session.grantPrenatalNicknameWeight(motherId, -applied); },
+            };
+        });
         if (this.generalGrantHost) this.localApi.registerRewardEffect('general', createGeneralGrantHandler(this.generalGrantHost));
         this.localApi.setRewardAuthority(this.session.rewardAuthority());
         this.session.setRewardApi(this.localApi.api);
@@ -598,6 +622,7 @@ export class ServiceLoader {
             loadSafe<Partial<MindMarriageRulesConfig>>(MIND_MARRIAGE_RULES_JSON, configureMindMarriageRules),
             loadSafe<Partial<AcademyInheritMarksConfig>>(ACADEMY_INHERIT_MARKS_JSON, configureAcademyInheritMarks),
             loadSafe<Partial<AcademyEnrollRulesConfig>>(ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules),
+            loadSafe<unknown>(ACADEMY_WHIMSY_JSON, configureAcademyWhimsy),
             loadSafe<Partial<TroopLossRulesConfig>>(TROOP_LOSS_RULES_JSON, configureTroopLossRules),
             loadSafe<unknown>(STORY_CONFIG_JSON, (raw) => { this.storyConfig = normalizeStoryConfig(raw); this.localApi?.setStoryConfig(this.storyConfig); configureAcademyStories(this.storyConfig); }),
             loadSafe<unknown>(DIALOGUE_MOOD_RULES_JSON, (raw) => { this.dialogue.setRules(raw); }),

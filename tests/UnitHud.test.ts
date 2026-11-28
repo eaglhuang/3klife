@@ -36,16 +36,16 @@ export function createUnitHudSuite(): TestSuite {
         assert.equals(keys.join(','), Object.keys(BADGE_ATLAS_ICON_CELLS).sort().join(','));
         const seen = new Set<string>(['0,0', '1,0']);
         for (const [k, [c, r]] of Object.entries(BADGE_ATLAS_ICON_CELLS)) {
-            assert.isTrue(c >= 0 && c < 5 && r >= 0 && r < 2, `${k} 超出 5x2 格`);
+            assert.isTrue(c >= 0 && c < 5 && r >= 0 && r < 3, `${k} 超出 5x3 格`);
             assert.isFalse(seen.has(`${c},${r}`), `${k} 格位重複`);
             seen.add(`${c},${r}`);
         }
     });
 
-    suite.test('徽章底圖為 400x160（5x2 格，每格 80）', () => {
+    suite.test('徽章底圖為 400x240（5x3 格，每格 80）', () => {
         const buf = fs.readFileSync(path.join(root, 'assets/resources/sprites/battle/battle_badge_atlas.png'));
         assert.equals(400, buf.readUInt32BE(16));
-        assert.equals(160, buf.readUInt32BE(20));
+        assert.equals(240, buf.readUInt32BE(20));
     });
 
     suite.test('UnitRenderer：HUD 掛在 UnitHudRoot（索引 0），舊雙排徽章與實驗開關已移除', () => {

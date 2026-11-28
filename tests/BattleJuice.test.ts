@@ -10,7 +10,7 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
-    DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset,
+    DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
     fxSpecFor, hitStopSecFor, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, sampleAttackLunge, sampleRing, sampleShake, shakeEnvelope,
     shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake,
     type BattleJuiceConfig, type EaseName, type RingSample,
@@ -372,6 +372,43 @@ export function createBattleJuiceSuite(): TestSuite {
         const jsonOff = clone(); jsonOff.cameraShake.enabled = false;
         assert.isTrue(applyJuicePrefs(jsonOff, parseJuicePrefs(null)).cameraShake.enabled === false);
         assert.isTrue(DEFAULT_BATTLE_JUICE.hitStop.enabled === true, '不改傳入物件');
+    });
+
+    suite.test('命中種類（PROG-2-10317）：擋下 > 暴擊 > 重擊 > 普通；奧義時間窗最優先', () => {
+        assert.equals('guard', resolveHitKind(false, false, false, true));
+        assert.equals('guard', resolveHitKind(true, false, true, true));
+        assert.equals('heavy', resolveHitKind(false, false, true));
+        assert.equals('crit', resolveHitKind(true, false, true));
+        assert.equals('ultimate', resolveHitKind(false, true, true, true));
+    });
+
+    suite.test('重擊／擋下與普通擊有明顯差異：頓格、擊退、閃白、衝擊環、火花各自取值', () => {
+        assert.isTrue(hitStopSecFor('heavy') > hitStopSecFor('normal') && hitStopSecFor('heavy') < hitStopSecFor('crit'));
+        assert.isTrue(hitStopSecFor('guard') < hitStopSecFor('normal'));
+        assert.isTrue(knockbackMul('heavy') > knockbackMul('normal'));
+        assert.isTrue(knockbackMul('guard') < knockbackMul('normal'), '擋下退得少');
+        assert.isTrue(flashCurveFor('heavy')!.holdFrames > flashCurveFor('guard')!.holdFrames);
+        assert.isTrue(fxSpecFor('impactRing', 'heavy').radiusPx > fxSpecFor('impactRing', 'normal').radiusPx);
+        assert.isTrue(fxSpecFor('impactRing', 'guard').radiusPx < fxSpecFor('impactRing', 'normal').radiusPx);
+        assert.isTrue(fxSpecFor('impactRing', 'guard').color[2] > fxSpecFor('impactRing', 'guard').color[0], '擋下的環偏冷色（藍白）');
+        assert.isTrue(sparkSpecFor('heavy').count > sparkSpecFor('normal').count);
+        assert.equals(null, shakeTierFor('guard', true), '擋下不震鏡頭');
+    });
+
+    suite.test('火花朝向與死亡碎光參數：可解析、欄位錯誤退回預設、碎光武將比小兵多', () => {
+        const d = DEFAULT_BATTLE_JUICE;
+        assert.isTrue(d.sparks.aim.enabled && d.sparks.aim.coneDeg > 0 && d.sparks.aim.coneDeg < 90);
+        assert.isTrue(d.deathFx.general.count > d.deathFx.troop.count);
+        assert.isTrue(d.deathFx.holdSec > 0 && d.deathFx.fadeSec > 0, '倒地後先停再淡出，不瞬間消失');
+        const bad = parseBattleJuice({ deathFx: { holdSec: -5, fadeSec: 'x', troop: { count: 999 } }, sparks: { aim: { coneDeg: 'a' } } });
+        assert.isTrue(bad.deathFx.holdSec === d.deathFx.holdSec && bad.deathFx.fadeSec === d.deathFx.fadeSec && bad.deathFx.troop.count === d.deathFx.troop.count);
+        assert.isTrue(bad.sparks.aim.coneDeg === d.sparks.aim.coneDeg);
+    });
+
+    suite.test('暴擊字歪斜角度：開啟取設定值，關閉為 0', () => {
+        assert.isTrue(floatCritTiltDeg() > 0);
+        const c = clone(); c.floatPop.enabled = false;
+        assert.equals(0, floatCritTiltDeg(c));
     });
 
     return suite;

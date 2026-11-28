@@ -13,13 +13,14 @@ import { troopTypeGlyph } from '../../shared/TallyCardContract';
 
 /** 兵種剪影資源前綴；交件路徑固定為 sprites/battle/battle_unit_type_icon_<key> */
 export const TROOP_TYPE_ICON_PREFIX = 'sprites/battle/battle_unit_type_icon_';
-/** 部隊徽章底圖（2 倍解析度，5x2 格每格 80x80；第一列底框、圓章、騎、步、盾，第二列弓、槍、工、醫、水），由 tools_node/gen-battle-badge-atlas.py 產生 */
+/** 部隊徽章底圖（2 倍解析度，5x3 格每格 80x80；第一列底框、圓章、騎、步、盾，第二列弓、槍、工、醫、水，第三列刀），由 tools_node/gen-battle-badge-atlas.py 產生 */
 export const BADGE_ATLAS_PATH = 'sprites/battle/battle_badge_atlas';
 const BADGE_ATLAS_CELL = 80;
 /** 兵種剪影在底圖中的格位（欄, 列）；與 gen-battle-badge-atlas.py 同步。剪影放同一張底圖，戰場頭頂與 UI 才能和圓章合批。 */
 export const BADGE_ATLAS_ICON_CELLS: Readonly<Record<string, readonly [number, number]>> = {
     cavalry: [2, 0], infantry: [3, 0], shield: [4, 0],
     archer: [0, 1], pikeman: [1, 1], engineer: [2, 1], medic: [3, 1], navy: [4, 1],
+    blade: [0, 2],
 };
 /** 實心色塊在底圖的位置 [x, y, w, h]：醫兵十字中央，周圍 2 像素都是同色，雙線性取樣不會滲到別色 */
 export const BADGE_ATLAS_SOLID_RECT: readonly [number, number, number, number] = [277, 95, 8, 8];
@@ -186,20 +187,19 @@ export class TroopTypeBadge {
         return new TroopTypeBadge({ icon, disc, glyph }, opts.loader ?? defaultLoader);
     }
 
-    /** UI 面板用：把徽章掛在既有節點上（節點本身變成金圈圓章，剪影與單字是它的子節點）；同一節點只掛一次，之後回傳同一個實例 */
+    /** UI 面板用：把徽章掛在既有節點上（圓章、剪影與單字都是它的子節點，與戰場同一張 battle_badge_atlas）；同一節點只掛一次，之後回傳同一個實例 */
     static mount(host: Node, opts: { size?: number; loader?: SpriteFrameLoader } = {}): TroopTypeBadge {
         const cached = mountedBadges.get(host);
         if (cached) return cached;
         const tf = host.getComponent(UITransform);
         const size = opts.size ?? (Math.max(tf?.width ?? 0, tf?.height ?? 0) || 40);
 
-        const disc = host.getComponent(Sprite) ?? host.addComponent(Sprite);
-        disc.sizeMode = Sprite.SizeMode.CUSTOM;
-        disc.type = Sprite.Type.SIMPLE;
-        disc.color = WHITE;
-        void loadBadgeAtlasFrames().then((frames) => {
-            if (frames && disc.isValid) disc.spriteFrame = frames.disc;
-        });
+        // 圓章畫在專用子節點，不是宿主自己的 Sprite：版面皮膚（skinSlot）非同步載入的舊底圖（細線方框、舊 crest）會寫進宿主 Sprite，
+        // 若圓章也畫在宿主上會被後到的皮膚蓋掉，面板上看到的就和戰場圓章不同。宿主 Sprite 停用，皮膚怎麼寫都不顯示。
+        const hostSprite = host.getComponent(Sprite);
+        if (hostSprite) hostSprite.enabled = false;
+        const disc = addBadgeDisc(host, 'TypeDisc', size);
+        disc.setSiblingIndex(0);
 
         const iconNode = new Node('TypeIcon');
         iconNode.layer = host.layer;
@@ -210,7 +210,7 @@ export class TroopTypeBadge {
         icon.type = Sprite.Type.SIMPLE;
 
         const glyph = createGlyph(host, size, 0, 0);
-        const badge = new TroopTypeBadge({ icon, disc: host, glyph }, opts.loader ?? defaultLoader);
+        const badge = new TroopTypeBadge({ icon, disc, glyph }, opts.loader ?? defaultLoader);
         mountedBadges.set(host, badge);
         return badge;
     }

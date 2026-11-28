@@ -224,6 +224,10 @@ const VITALITY_RING_RADIUS = 24;
 const HIT_BODY_Y = 26;
 /** 放招光環以施放者身體中心為圓心（畫面像素，由腳底往上）。 */
 const CAST_BODY_Y = 34;
+/** 放招備援反應等待多久（秒）：這段時間內該單位若有真正的受擊就由受擊接手。 */
+const CAST_REACT_MERGE_SEC = 0.15;
+/** 命中火花噴出的方向：被打的人往身後飛（玩家方面向右、被打往左；敵方相反），火花跟著往那邊噴。 */
+const hitSparkDir = (defenderFaction: Faction): number => (defenderFaction === Faction.Enemy ? 1 : -1);
 /** 武將名牌徽章尺寸（createGeneralView 的 buildBadge 參數；避讓計算共用） */
 const GENERAL_PLATE_WIDTH = 186;
 const GENERAL_PLATE_HEIGHT = 40;
@@ -335,6 +339,7 @@ export class UnitRenderer extends Component {
   /** PROG-2-10243：命中衝擊環／輝光、刀光拖尾、殘影（單一加色節點，開關在 battle-juice.json） */
   private readonly vfxTarget = { x: 0, y: 0 };
   private readonly juiceFx = new BattleJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  private readonly castReactPending = new Map<string, { due: number; spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single']; kind: HitKind; lane: number; depth: number }>();
   private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 戰法分組特效（PROG-2-10138）：火／水／風／回復／加速／鼓舞／控制，單一加色 Graphics、預算見 TacticVfxGroups */
@@ -714,12 +719,18 @@ export class UnitRenderer extends Component {
   }
 
   public playDeath(unitId: string): void {
+    this.castReactPending.delete(unitId);
     const view = this.unitViews.get(unitId);
     if (!view) return;
 
     this.dyingUnits.add(unitId);
     this.playDefeatComic(unitId, view.worldNode.worldPosition);
-    if (this.spineUnits.play(unitId, 'fall')) this.scheduleOnce(() => this.spineUnits.remove(unitId), 1.8);
+    if (this.spineUnits.play(unitId, 'fall')) {
+      // PROG-2-10317：倒地後先躺一會（holdSec）再淡出（fadeSec），最後才回收；以前躺滿 1.8 秒後瞬間消失
+      const dfx = getBattleJuice().deathFx;
+      if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
+      else this.scheduleOnce(() => this.spineUnits.remove(unitId), 1.8);
+    }
 
     // 死亡消融特效 (Tier 2 Instancing Dissolve)
     const dissolveObj = { val: 0 };
@@ -765,6 +776,7 @@ export class UnitRenderer extends Component {
       pos.y += DEFEAT_VFX.liftWorldY;
       const p = this.overlayPoint(pos);
       if (p && this.attackVfx.playDefeat(p.x, p.y, isGeneral)) defeatVfxStats.burst++;
+      if (p) this.juiceFx.playShards(p.x, p.y, isGeneral);
       if (isGeneral) {
         defeatVfxStats.general++;
         const smoke = services().effect.playBlock(DEFEAT_VFX.smokeBlock, pos, { sizeScale: DEFEAT_VFX.generalSmokeScale }, DEFEAT_VFX.generalSmokeSec);
@@ -862,7 +874,9 @@ export class UnitRenderer extends Component {
    * 致命一擊只閃白，不抖也不震畫面（接著要播倒地與 boom，疊起來會亂）。
    * 抖動只作用在 Spine 疊層的畫面偏移與 Visual 子節點，不動 worldNode 的移動 tween。
    */
-  public playHitAnimation(defenderId: string, _attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean }): void {
+  public playHitAnimation(defenderId: string, _attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): void {
+    // 放招反應與受擊合併：這個單位真正被結算命中，就由下面這套（分級頓格／閃白／擊退／火花）接手，放招的備援反應取消
+    this.castReactPending.delete(defenderId);
     if (opts?.crit) this.playCritAt(this.unitViews.get(defenderId)?.worldNode);
     this.spineUnits.play(defenderId, 'hit');
     this.markBadgeHit(defenderId);
@@ -876,11 +890,14 @@ export class UnitRenderer extends Component {
     // PROG-2-9412：Spine 單位另外往後推（以前的後退只動 3D 子節點，畫面上的小兵沒動），並與攻擊方一起頓格
     const shakePx = this.hitShakeAmplitudePx(defenderUnit.lane, defenderUnit.depth);
     // PROG-2-10239：命中種類（普攻／暴擊／奧義）決定頓格秒數；PROG-2-10243 起也決定閃白、擊退距離與衝擊環大小
-    const hitKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()));
-    const pushPx = plan.shake ? shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * knockbackMul(hitKind) : 0;
+    // PROG-2-10317：重擊（heavy）與護盾擋下（blocked）各有自己的頓格、閃白、擊退與火花，不再和普通擊長一樣
+    const hitKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true, opts?.blocked === true);
+    // 致命一擊不抖，但要被打退一截再倒下（以前原地站著就倒，少了力道）；退距取受擊的一半
+    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * knockbackMul(hitKind);
+    const pushPx = plan.shake ? fullPushPx : (opts?.lethal ? fullPushPx * 0.5 : 0);
     const spineHit = this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
     this.applyHitStop(defenderId, _attackerId, hitKind);
-    this.playHitImpactFx(defenderNode, hitKind);
+    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction));
     if (!spineHit && plan.shake) this.shakeVisualChildren(defenderView!);
 
     this.recoilNode(defenderNode, defenderUnit.faction);
@@ -901,14 +918,14 @@ export class UnitRenderer extends Component {
   }
 
   /** 命中衝擊環＋輝光（PROG-2-10243）：以受擊者身體中心為圓心，大小隨命中種類；兩者都是加色單節點繪製。 */
-  private playHitImpactFx(defenderNode: Node, kind: HitKind): void {
+  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number): void {
     try {
       const p = this.overlayPoint(defenderNode.worldPosition);
       if (!p) return;
       const y = p.y + HIT_BODY_Y;
       this.juiceFx.playGlow(p.x, y, kind);
       this.juiceFx.playRing(p.x, y, kind);
-      this.juiceFx.playSparks(p.x, y, kind);
+      this.juiceFx.playSparks(p.x, y, kind, sparkDir);
     } catch (error) { console.warn('[UnitRenderer] 命中衝擊特效略過', error); }
   }
 
@@ -977,7 +994,7 @@ export class UnitRenderer extends Component {
   public playDodgeAnimation(unitId: string): void { this.spineUnits.play(unitId, 'dodge'); }
   public playGeneralDodge(faction: Faction): void { this.spineUnits.play(this.generalSpineId(faction), 'dodge'); }
 
-  public async playHitAnimationAsync(defenderId: string, attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean }): Promise<void> {
+  public async playHitAnimationAsync(defenderId: string, attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): Promise<void> {
     this.playHitAnimation(defenderId, attackerId, opts);
     await this.waitSeconds(BATTLE_VISUAL_TIMING.hitAwaitSec);
   }
@@ -1073,13 +1090,16 @@ export class UnitRenderer extends Component {
 
     const plan = planHitFeedback(opts?.lethal === true, opts?.heavy === true);
     const amplitudePx = plan.shake ? this.hitShakeAmplitudePx(2, 2) : 0;
-    if (!this.spineUnits.hit(this.generalSpineId(defenderFaction), amplitudePx, plan.flash) && plan.shake) {
+    // PROG-2-10317：主將受擊以前只有閃白與抖動，沒有擊退與命中火花；補上與小兵同一套（命中種類決定大小）
+    const generalKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true);
+    const generalPushPx = plan.shake ? amplitudePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * knockbackMul(generalKind) : 0;
+    this.playHitImpactFx(defenderNode, generalKind, hitSparkDir(defenderFaction));
+    if (!this.spineUnits.hit(this.generalSpineId(defenderFaction), amplitudePx, plan.flash, generalPushPx, flashCurveFor(generalKind)) && plan.shake) {
       // 沒有 Spine 的 3D 武將模型：抖動模型根節點（recoil 動的是 worldNode，兩者不衝突）
       const cellWorld = this.boardRenderer?.cellSize ?? 1;
       const amplitude = cellWorld * BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio / (generalView.worldNode.worldScale.x || 1);
       if (generalView.modelRoot?.isValid && generalView.modelRoot.activeInHierarchy) this.shakeLocalNode(generalView.modelRoot, amplitude);
     }
-    const generalKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()));
     if (getBattleJuice().hitStop.enabled) this.applyHitStop(this.generalSpineId(defenderFaction), _attackerId, generalKind);
     if (!opts?.lethal) this.playHitScreenShake(generalKind, opts?.heavy === true);
   }
@@ -1394,6 +1414,7 @@ export class UnitRenderer extends Component {
     this.attackVfx.update(dt);
     this.juiceFx.update(dt);
     this.castJuice.update(dt);
+    this.flushCastReactions();
     this.updatePersistLoops();
     this.tacticVfx.update(dt);
     perfEnd('fxShots', t); t = perfBegin();
@@ -1780,19 +1801,34 @@ export class UnitRenderer extends Component {
   private playCastTargetReaction(cells: ReadonlyArray<{ lane: number; depth: number }> | undefined, spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single'], kind: HitKind): void {
     const max = getBattleJuice().cast.maxReactCells;
     if (!cells || cells.length === 0 || max <= 0) return;
-    const curve = flashCurveFor(kind);
-    const hitStopOn = getBattleJuice().hitStop.enabled;
     let n = 0;
     for (const cell of cells) {
       if (n >= max) break;
       const id = this.unitIdAtCell(cell.lane, cell.depth);
       if (!id) continue;
+      // 與受擊手感合併成一套：先掛起，短時間內該單位若走真正的受擊（playHitAnimation，含重擊／擋下分級）就由它接手，這裡不再重複；
+      // 沒有被結算命中的單位（純控場、位移等）才由放招反應補上。
+      this.castReactPending.set(id, { due: juiceNowSec() + CAST_REACT_MERGE_SEC, spec, kind, lane: cell.lane, depth: cell.depth });
+      n++;
+    }
+  }
+
+  /** 到期且沒被真正受擊接手的放招反應才播（閃白＋抖動＋後推＋頓格＋輝光）。 */
+  private flushCastReactions(): void {
+    if (this.castReactPending.size === 0) return;
+    const now = juiceNowSec();
+    const cfg = getBattleJuice();
+    const hitStopOn = cfg.hitStop.enabled;
+    for (const [id, r] of this.castReactPending) {
+      if (now < r.due) continue;
+      this.castReactPending.delete(id);
+      const spec = r.spec;
+      const curve = flashCurveFor(r.kind);
       if (spec.targetFlash || spec.targetShakePx > 0 || spec.targetPushPx > 0) this.spineUnits.hit(id, spec.targetShakePx, spec.targetFlash, spec.targetPushPx, curve);
       if (hitStopOn && spec.targetHitStopSec > 0) this.spineUnits.hitStop(id, spec.targetHitStopSec);
-      const world = this.getUnitWorldPosition(cell.lane, cell.depth);
+      const world = this.getUnitWorldPosition(r.lane, r.depth);
       const p = world ? this.overlayPoint(world) : null;
-      if (p && (spec.targetFlash || spec.targetShakePx > 0)) this.juiceFx.playGlow(p.x, p.y + HIT_BODY_Y, kind);
-      n++;
+      if (p && (spec.targetFlash || spec.targetShakePx > 0)) this.juiceFx.playGlow(p.x, p.y + HIT_BODY_Y, r.kind);
     }
   }
 

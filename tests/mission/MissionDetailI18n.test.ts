@@ -27,7 +27,8 @@ const translator = (lang: string): MissionTr => {
     return (key, ...args) => {
         const raw = dict[key];
         if (raw === undefined) return key;
-        return raw.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
+        // {@key} 引用（新手引導官代號 {@ui.guide.name}）與 I18nSystem.t 同樣先展開
+        return raw.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => dict[ref] ?? ref).replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
     };
 };
 

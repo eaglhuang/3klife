@@ -29,7 +29,7 @@
       "worldMapTitle": "世界沙盤",
       "worldMapPhase": "天下大亂前夕",
       "worldMapFrontierBody": "已保留荊州與豫州的解鎖歷史。下一個遠征節點會沿用既有 Unlock_History，而不是從零重刷。",
-      "worldMapCoalitionBody": "反霸權聯盟已進入強制捲入判定。你不是霸主時，系統會直接標示被捲入的州郡與外交壓力。",
+      "worldMapCoalitionBody": "反霸權聯盟已進入強制捲入判定。你不是霸主時，{@ui.guide.name}會直接標示被捲入的州郡與外交壓力。",
       "tournamentSeasonTitle": "張飛盃・山地夜戰賽季",
       "tournamentSeasonBody": "主地形：山地 / 主天氣：夜雨 / 已登錄快照：已完成。",
       "worldCoalitionBadgeVisible": true,

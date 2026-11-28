@@ -14,6 +14,7 @@
 
 import type { InfantCareState } from '../systems/BloodlineInfantCare';
 import type { PrenatalBlessingState } from '../systems/MarriagePrenatalBlessing';
+import type { PrenatalFamilyState } from './FunPrenatalFamily';
 
 export interface FunToddlerEntry {
     lastSeasonNo: number;
@@ -54,6 +55,8 @@ export interface FunState {
     dualToneAnnounced: boolean;
     infantPats: InfantCareState;
     prenatal: Record<string, PrenatalBlessingState>;
+    /** 待產期家庭小事件（PROG-2-10327）：每名待產母親本季排的題目與用過的題目 */
+    prenatalFamily: PrenatalFamilyState;
 }
 
 export function emptyFunState(): FunState {
@@ -66,6 +69,7 @@ export function emptyFunState(): FunState {
         dualToneAnnounced: false,
         infantPats: { patSeason: -1, pats: {} },
         prenatal: {},
+        prenatalFamily: {},
     };
 }
 
@@ -142,7 +146,18 @@ export function normalizeFunState(raw: unknown): FunState {
             const v = value as Record<string, unknown>;
             const uses = Math.max(0, int(v.uses, 0));
             const delta = typeof v.rarityWeightDelta === 'number' && Number.isFinite(v.rarityWeightDelta) ? Math.max(0, v.rarityWeightDelta) : 0;
-            if (uses > 0) out.prenatal[id] = { uses, rarityWeightDelta: delta };
+            // 祈福次數為 0 但小名權重已被家庭小事件加過，也要留
+            if (uses > 0 || delta > 0) out.prenatal[id] = { uses, rarityWeightDelta: delta };
+        }
+    }
+    if (typeof src.prenatalFamily === 'object' && src.prenatalFamily !== null) {
+        for (const [id, value] of Object.entries(src.prenatalFamily as Record<string, unknown>)) {
+            if (id === '' || typeof value !== 'object' || value === null) continue;
+            const v = value as Record<string, unknown>;
+            const eventId = str(v.eventId);
+            if (eventId === '') continue;
+            const used = Array.isArray(v.used) ? v.used.filter((u): u is string => typeof u === 'string' && u !== '') : [];
+            out.prenatalFamily[id] = { seasonNo: int(v.seasonNo, -1), eventId, friendId: str(v.friendId), status: v.status === 'done' ? 'done' : 'pending', used };
         }
     }
     return out;
@@ -155,7 +170,8 @@ export function isEmptyFunState(state: Readonly<FunState>): boolean {
         && Object.keys(state.recruitIntro).length === 0
         && !state.dualToneAnnounced
         && Object.keys(state.infantPats.pats).length === 0
-        && Object.keys(state.prenatal).length === 0;
+        && Object.keys(state.prenatal).length === 0
+        && Object.keys(state.prenatalFamily).length === 0;
 }
 
 export function cloneFunState(state: Readonly<FunState>): FunState {
