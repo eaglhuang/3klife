@@ -18082,5 +18082,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10296.md",
     "title": "[PROG-2-10296] 傳承規格重寫（乾淨版）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3362",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10302.md",
+    "title": "[PROG-2-10302] 人物頁翻頁清單",
+    "category": "task"
   }
 ]
