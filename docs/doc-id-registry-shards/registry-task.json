@@ -18054,6 +18054,18 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3356",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10275.md",
+    "title": "PROG-2-10275：方案 B — 歷年榮譽牆核心資料模型與設定",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3357",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10284.md",
+    "title": "PROG-2-10284：方案 B 第二階段 — 歷年榮譽牆 COL 分頁 UI 掛載與存檔接線",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3358",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10283.md",
     "title": "[PROG-2-10283] 規格書：家族傳承（選項二，廢除親生遺傳）",
