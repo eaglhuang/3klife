@@ -159,10 +159,11 @@ export function addBackgroundSwitchUI(
   const btnNode = new Node("BtnSwitchBG");
   btnNode.layer = Layers.Enum.UI_2D;
   debugRoot.addChild(btnNode);
-  btnNode.setPosition(800, 480, 0); // 右上角
+  // 開發用按鈕放頂列左半的空檔（「展開教學」與戰場名稱之間），不壓在右上角功能鈕列上（PROG-2-10289）
+  btnNode.setPosition(-450, 497, 0);
 
   const tf = btnNode.addComponent(UITransform);
-  tf.setContentSize(160, 50);
+  tf.setContentSize(150, 44);
 
   const sprite = btnNode.addComponent(Sprite);
   sprite.type = Sprite.Type.SIMPLE;
