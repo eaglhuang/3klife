@@ -39,8 +39,10 @@ export class ToastQueue<T extends { message: string }> {
     }
 
     /** 目前這句播完時呼叫；回傳下一句，沒有則回傳 null */
-    next(nowSeconds: number): T | null {
-        this._current = this._pending.shift() ?? null;
+    next(nowSeconds: number, pickIndex?: (pending: readonly T[]) => number): T | null {
+        // 戰場提示有層級優先序（PROG-2-10331）：呼叫端可指定先播哪一句，沒指定就先進先出
+        const at = pickIndex ? pickIndex(this._pending) : 0;
+        this._current = at >= 0 && at < this._pending.length ? this._pending.splice(at, 1)[0] : null;
         this._shownAt = nowSeconds;
         return this._current;
     }
