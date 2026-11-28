@@ -20930,9 +20930,10 @@
         "assets/resources/sprites/generals/qhead/liu_bei_qhead.png",
         "assets/resources/sprites/generals/qhead/zhao_yun_qhead.png",
         "artwork/chibi-art-library/qhead-prompt-template.md",
+        "artwork/chibi-art-library/qhead-baseline-review.png",
         "artwork/chibi-art-library/qhead-contact-sheet.png"
       ],
-      "notes": "2026-11-28 | 狀態: in-progress | 驗證: 10 張規格檢查通過；Draft PR #2833 已開；待 CI 與 PM 審核 | 變更: 十張頭像、提示詞範本、縮圖拼版完成 | 阻塞: none",
+      "notes": "2026-11-28 | 狀態: in-progress | 驗證: PM 退件 #2833，男女畫風須統一；基準確認後重繪八張 | 變更: 開始重畫孫尚香與趙雲基準圖 | 阻塞: baseline image approval pending",
       "brief": {
         "style": "classic",
         "label": "",
