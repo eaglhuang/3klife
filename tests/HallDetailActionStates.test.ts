@@ -5,7 +5,7 @@ import {
     resolveDetailActionStates,
 } from '../assets/scripts/ui/core/HallDetailActionStates';
 
-const BASE = { availableActions: ['re-scout', 'execute', 'wait', 'assign'] as const, intelRevealPercent: 50, selectedGeneralId: 'zhang-fei', aiDelegateChecked: false };
+const BASE = { availableActions: ['re-scout', 'execute', 'wait', 'assign'] as const, intelRevealPercent: 50, selectedGeneralId: 'zhang-fei' };
 
 export function createHallDetailActionStatesSuite(): TestSuite {
     const suite = new TestSuite('HallDetailActionStates (HALL-04 行動按鈕狀態)');
@@ -26,7 +26,7 @@ export function createHallDetailActionStatesSuite(): TestSuite {
         assert.isFalse(result.needsIntelConfirm);
     });
 
-    suite.test('沒有選武將且沒勾 AI 委任：執行停用，委任與等待仍可按', () => {
+    suite.test('沒有選武將：執行停用，委任與等待仍可按', () => {
         const result = resolveDetailActionStates({ ...BASE, availableActions: [...BASE.availableActions], selectedGeneralId: null });
         assert.isFalse(result.states.execute.enabled);
         assert.equals('need-general', result.states.execute.reason!);
@@ -34,9 +34,10 @@ export function createHallDetailActionStatesSuite(): TestSuite {
         assert.isTrue(result.states.wait.enabled);
     });
 
-    suite.test('勾選 AI 委任時即使沒選武將，執行也可按', () => {
-        const result = resolveDetailActionStates({ ...BASE, availableActions: [...BASE.availableActions], selectedGeneralId: null, aiDelegateChecked: true });
-        assert.isTrue(result.states.execute.enabled);
+    suite.test('沒選武將時執行不可按，但「委任」鈕仍可按', () => {
+        const result = resolveDetailActionStates({ ...BASE, availableActions: [...BASE.availableActions], selectedGeneralId: null });
+        assert.isFalse(result.states.execute.enabled);
+        assert.isTrue(result.states.assign.enabled);
     });
 
     suite.test('Available_Actions 未包含的行動一律停用，原因為 not-offered', () => {
@@ -48,7 +49,7 @@ export function createHallDetailActionStatesSuite(): TestSuite {
     });
 
     suite.test('沒有 availableActions 時沿用舊行為：四顆都可按（相容既有狀態表）', () => {
-        const result = resolveDetailActionStates({ intelRevealPercent: 50, selectedGeneralId: 'zhang-fei', aiDelegateChecked: false });
+        const result = resolveDetailActionStates({ intelRevealPercent: 50, selectedGeneralId: 'zhang-fei' });
         assert.isTrue(result.states['re-scout'].enabled && result.states.execute.enabled && result.states.wait.enabled && result.states.assign.enabled);
     });
 

@@ -72,7 +72,7 @@ import { BattleJuiceFx } from "./BattleJuiceFx";
 import { loadJuicePrefs } from "../../core/systems/BattleSettingsView";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
-import { statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
+import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
 import {
   ATTACK_SURGE_GOLD,
   ATTACK_SURGE_RED,
@@ -198,6 +198,9 @@ const GENERAL_DASH_WAIT_SEC = 3;
 const DUEL_SIDELINE_LANES = 1.1;
 
 /** 部隊頭頂 HUD 的版面常數與畫面比例（純資料，見 shared/UnitHudLayout；PROG-2-10266） */
+/** 「+N SP」飛向主將時的落點上移量與最終放大倍率：避免壓住名牌（PROG-2-10289） */
+const SP_GAIN_ABOVE_NAMEPLATE_PX = 96;
+const SP_GAIN_ON_GENERAL_SCALE = 1.8;
 const UNIT_STATUS_ICON_Y = UNIT_HUD_ROW_H / 2 + 4 + STATUS_ICON_SIZE / 2;
 const UNIT_STATUS_ICON_X = -UNIT_HUD_W / 2;
 /** 描邊色：我軍深藍、敵軍深紅；圓章染色同向 */
@@ -260,8 +263,8 @@ export class UnitRenderer extends Component {
 
   @property({ tooltip: "頭頂資訊距離單位的高度" })
   public labelHeight = 0.55;
-  /** 部隊頭頂 HUD 的投影高度：數字列貼近頭頂（PROG-2-10266，約 8px 內） */
-  public unitLabelHeight = 0.42;
+  /** 部隊頭頂 HUD 的投影高度：數字列貼近隊伍頭頂（PROG-2-10266；PROG-2-10289 實測原 0.42 離頭頂 50～64px，降到 0.21 約 8～20px） */
+  public unitLabelHeight = 0.21;
 
   @property({ tooltip: "主將 cube 相對小兵尺寸倍率" })
   public generalScaleMultiplier = 1.5;
@@ -382,13 +385,7 @@ export class UnitRenderer extends Component {
       const view = this.generalViews.get(e.faction);
       if (!view) return;
       this.drawVitalityRing(view, vitalityRingView(e.vitality, e.maxVitality));
-      view.vitalityStrip.set(e.vitality, e.maxVitality);
     });
-  }
-
-  /** QA 用：讀取某方武將名牌精力細條的繪製狀態 */
-  public debugVitalityStrip(faction: Faction) {
-    return this.generalViews.get(faction)?.vitalityStrip.debugState() ?? null;
   }
 
   public initialize(boardRenderer: BoardRenderer | null, worldCamera: Camera | null, canvasNode: Node | null): void {
@@ -1284,7 +1281,10 @@ export class UnitRenderer extends Component {
       const targetWorldPos = generalView?.worldNode.worldPosition.clone() ?? worldPos.clone();
       targetWorldPos.y += this.unitHeight * 0.8;
       endPos = this.toUiPosition(targetWorldPos);
+      // 落點抬到名牌上緣之上，字不壓住名牌與血條（PROG-2-10289）
+      endPos.y += SP_GAIN_ABOVE_NAMEPLATE_PX;
     }
+    const finalScale = targetUiNode ? 3 : SP_GAIN_ON_GENERAL_SCALE;
 
     const floatNode = new Node(`SP_GAIN`);
     floatNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
@@ -1312,9 +1312,9 @@ export class UnitRenderer extends Component {
           startPos.y + (endPos.y - startPos.y) * 0.72 + 56,
           startPos.z,
         ),
-        scale: new Vec3(2.2, 2.2, 2.2),
+        scale: new Vec3(Math.min(2.2, finalScale), Math.min(2.2, finalScale), Math.min(2.2, finalScale)),
       }, { easing: "quadOut" })
-      .to(0.42, { position: endPos, scale: new Vec3(3, 3, 3) }, { easing: "quadIn" })
+      .to(0.42, { position: endPos, scale: new Vec3(finalScale, finalScale, finalScale) }, { easing: "quadIn" })
       .call(() => {
         // 到達時閃一下，然後消失
         tween(floatNode)
@@ -2320,7 +2320,10 @@ export class UnitRenderer extends Component {
     view.typeLabel.string = isGeneral ? "將" : troopTypeGlyph(unit.type);
     // PROG-2-9731：治療三步——血條最後才升，期間顯示治療前的血量（別處刷新也不會提早跳）
     const shownHp = this.healHolds.get(unit.id) ?? unit.currentHp;
-    view.hpLabel.string = statWithBonusText(Math.max(0, shownHp), hpBonus, isGeneral ? "命 " : "");
+    // 小兵 HUD 數字欄只有 62 寬，「240 (+160)」會被縮到看不清：小兵只顯示總數加一個正負號，增減量看點選面板（PROG-2-10289）
+    view.hpLabel.string = isGeneral
+      ? statWithBonusText(Math.max(0, shownHp), hpBonus, "命 ")
+      : compactStatText(Math.max(0, shownHp), hpBonus);
     // PROG-2-9422（Q-C1 選 A）：攻擊疊到 2 倍以上變金、4 倍以上變紅加脈動光環，敵我都適用
     const surgeTier = attackSurgeTier(unit.getEffectiveAttack(), unit.attack, this.attackSurgeConfig);
     view.attackLabel.color = surgeTier === "none" ? this.statToneColor(statBonusTone(attackBonus)) : this.attackSurgeColor(surgeTier);

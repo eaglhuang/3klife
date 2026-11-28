@@ -103,7 +103,7 @@ export function buildSpiritFamilyOverviewDisplayModel(
             },
             trial: {
                 title: '入口節流',
-                body: '未形成世家分支的武將不顯示捷徑，避免玩家誤以為每個人都有世家系統。',
+                body: '未形成世家分支的武將不顯示捷徑，避免玩家誤以為每個人都有世家。',
             },
             awakening: {
                 title: '分工關係',

@@ -1,0 +1,26 @@
+{
+  "schema": "life-skills-profile.v1",
+  "_comment": "key 為 generals.json 的 id；skills 為起始等級，hobby 為愛好（經驗 ×1.5）。沒列名者走 derive 屬性推導",
+  "generals": {
+    "zhang-fei": { "skills": { "cooking_brew": 2, "smithing": 1 }, "hobby": ["cooking_brew"] },
+    "zhuge-liang": { "skills": { "chess_art": 2, "music_tea": 2, "fishing": 1 }, "hobby": ["chess_art"] },
+    "guan-yu": { "skills": { "chess_art": 1, "smithing": 1, "music_tea": 1 }, "hobby": ["chess_art"] },
+    "liu-bei": { "skills": { "music_tea": 1, "cooking_brew": 1, "fishing": 1 }, "hobby": [] },
+    "zhao-yun": { "skills": { "smithing": 1, "fishing": 1 }, "hobby": [] },
+    "cao-cao": { "skills": { "chess_art": 2, "cooking_brew": 2, "music_tea": 1 }, "hobby": ["chess_art", "cooking_brew"] },
+    "lu-bu": { "skills": { "smithing": 1 }, "hobby": ["smithing"] },
+    "zhou-yu": { "skills": { "music_tea": 3, "chess_art": 1 }, "hobby": ["music_tea"] },
+    "diao-chan": { "skills": { "music_tea": 2, "cooking_brew": 1 }, "hobby": ["music_tea"] },
+    "sima-yi": { "skills": { "fishing": 2, "chess_art": 2, "herbal": 1 }, "hobby": ["fishing"] },
+    "huang-zhong": { "skills": { "fishing": 2, "cooking_brew": 1 }, "hobby": ["fishing"] },
+    "lu-xun": { "skills": { "chess_art": 1, "herbal": 1 }, "hobby": ["chess_art"] },
+    "sun-ce": { "skills": { "cooking_brew": 1, "smithing": 1 }, "hobby": ["cooking_brew"] },
+    "da-qiao": { "skills": { "music_tea": 2, "chess_art": 1 }, "hobby": ["music_tea"] },
+    "xiao-qiao": { "skills": { "music_tea": 2, "cooking_brew": 1 }, "hobby": ["music_tea"] },
+    "hua-tuo": { "skills": { "herbal": 3, "fishing": 1 }, "hobby": ["herbal"] },
+    "guo-jia": { "skills": { "cooking_brew": 2, "chess_art": 1 }, "hobby": ["cooking_brew"] },
+    "dian-wei": { "skills": { "cooking_brew": 1, "smithing": 1 }, "hobby": ["cooking_brew"] },
+    "huang-yue-ying": { "skills": { "smithing": 2, "chess_art": 1 }, "hobby": ["smithing"] },
+    "gan-ning": { "skills": { "cooking_brew": 2, "fishing": 1 }, "hobby": ["cooking_brew"] }
+  }
+}

@@ -22,6 +22,7 @@
  *   --general <武將 id>     指定主將，只能配 --fresh：宿命轉蛋免費重轉到抽中這位名將才收下
  *                          （zhang-fei｜wei-yan｜xiahou-dun｜zhang-he｜sun-ce｜gan-ning）；不改遊戲、不寫存檔
  *   --second-battle        第一場打完回大廳後再進第二場（一般戰鬥），只截圖並記下計謀鈕文字，不打完
+ *   --hook <js 檔>        打到回合上限後呼叫 module.exports = async ({ page, ev, shot, sleep, log, opt }) => {}，做額外的畫面驗收（截圖、直接觸發演出）
  *   --guard                部署時先補有敵軍而我方沒人的那一路（預設不補防，當最壞情況對照）
  *   --record <資料夾>      進場後逐渲染幀裁存命中點／倒地點附近 640x400 原尺寸 jpg（hit_*：命中或倒地後 1.1 秒；move_*：揚塵，每 6 秒一段），供逐格看打擊感
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
@@ -122,6 +123,7 @@ function parseArgs(argv) {
     else if (a === '--guard') o.guard = true;
     else if (a === '--record') o.record = next();
     else if (a === '--general') o.general = next();
+    else if (a === '--hook') o.hook = next();
     else throw new Error(`未知參數：${a}`);
   }
   if (!['accept', 'reject'].includes(o.duel)) throw new Error('--duel 只接受 accept 或 reject');
@@ -274,18 +276,21 @@ function pageLobbyTick(wantName, skip) {
     return false;
   });
   if (idle && tryTap(idle)) return out;
-  // 「有位少年想來投靠你」：三選一，挑第一位武將才能往下（PROG-2-10317 補）
-  let youth = null;
+  const order = ['婉言謝絕', '收起季報', '確認出戰', '下一步', '開始遊戲', '啟動宿命轉蛋', '下一位', '前往宿命轉蛋', '繼續', '跳過', '收起', '關閉', '親自指揮', '強行出征', '出　戰', '戰場'];
+  for (const t of order) if (tryTap(t)) return out;
+  if (tryTap('出征')) return out;
+  // 抽完十連後的「有位少年想來投靠你」三選一彈窗：卡片本身就是按鈕，點第一張（趙雲）即留下，彈窗蓋在抽卡結果上，不先處理就點不到「全部收下」
+  let youthCard = null;
+  let youthOpen = false;
   bq.walk(cc.director.getScene(), (n) => {
     for (const c of n.components || []) {
-      if (!youth && typeof c.string === 'string' && /^\s*【武將】/.test(c.string) && bq.visible(n)) youth = n;
+      if (typeof c.string !== 'string' || !bq.visible(n)) continue;
+      if (/有位少年想來投靠你/.test(c.string)) youthOpen = true;
+      if (!youthCard && /^【(武將|領袖|文官|教官)】/.test(c.string.trim())) youthCard = n;
     }
     return false;
   });
-  if (youth) { bq.tapNode(youth); out.action = '點「少年投靠」第一位武將'; return out; }
-  const order = ['婉言謝絕', '收起季報', '確認出戰', '下一步', '開始遊戲', '下一位', '啟動宿命轉蛋', '前往宿命轉蛋', '繼續', '跳過', '收起', '關閉', '親自指揮', '強行出征', '出　戰', '戰場'];
-  for (const t of order) if (tryTap(t)) return out;
-  if (tryTap('出征')) return out;
+  if (youthOpen && youthCard) { bq.tapNode(youthCard); out.action = '點「少年三選一」第一張卡'; return out; }
   // 新手開場的抽卡結果：只點「確定 · 全部收下」；指定主將（--general）時，畫面上沒有那位名將就先點「免費重轉」
   let collect = null;
   let reroll = null;
@@ -521,7 +526,7 @@ async function enterFromLobby(page, wantName = null) {
       lastLog = Date.now();
       const snap = await ev(page, pageSnapshot);
       lastTexts = snap.texts;
-      log(`大廳備用流程：場景 ${snap.scene}，已執行 ${actions.length} 個動作`);
+      log(`大廳備用流程：場景 ${snap.scene}，已執行 ${actions.length} 個動作；最近動作：${actions.slice(-2).join(' → ')}；畫面字：${snap.texts.slice(0, 14).join('｜')}`);
     }
     await sleep(1200);
   }
@@ -1149,6 +1154,7 @@ async function main() {
     if (outcome === 'max-turns') {
       // 達回合上限仍未分勝負：不是失敗，略過返回大廳（沒有結果彈窗可點）
       await shot(page, opt, 'max-turns-reached');
+      if (opt.hook) await require(path.resolve(opt.hook))({ page, ev, shot, sleep, log, opt });
       log(`達回合上限 ${opt.maxTurns} 仍未分勝負`);
       ok = false;
     } else {

@@ -39,7 +39,6 @@ export interface DetailActionInput {
     availableActions?: readonly DetailActionKey[];
     intelRevealPercent: number;
     selectedGeneralId: string | null;
-    aiDelegateChecked: boolean;
 }
 
 export type DetailActionDisabledReason = 'not-offered' | 'full-intel' | 'need-general';
@@ -74,7 +73,7 @@ export function missionText(tr: MissionTr | undefined, key: string, fallback: st
 export const DETAIL_ACTION_BLOCKED_TEXT: Readonly<Record<DetailActionDisabledReason, string>> = Object.freeze({
     'not-offered': '此任務沒有提供這個行動',
     'full-intel': '情報已完整',
-    'need-general': '請先選擇武將，或勾選 AI 委任',
+    'need-general': '請先選擇武將，或按「委任」交給阿米',
 });
 
 /** 停用原因的語系鍵（zh-TW 原文即上表） */
@@ -105,7 +104,7 @@ export function resolveDetailActionStates(input: Readonly<DetailActionInput>): D
         return actions.includes(key);
     };
     const full = isFullIntel(input.intelRevealPercent);
-    const hasExecutor = input.selectedGeneralId !== null || input.aiDelegateChecked;
+    const hasExecutor = input.selectedGeneralId !== null;
 
     const states: Record<DetailActionKey, DetailActionState> = {
         're-scout': offered('re-scout') && !full
