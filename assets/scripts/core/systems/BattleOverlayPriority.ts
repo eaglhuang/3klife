@@ -71,6 +71,17 @@ export class BattleOverlayArbiter {
         return best;
     }
 
+    /** 這層橫幅想現在開播：要先等多久（毫秒）才不會蓋到更高層；沒人擋回傳 0 */
+    startDelayMs(layer: string, nowMs: number): number {
+        const until = this.blockedUntilMs(layer, nowMs);
+        return until > nowMs ? until - nowMs : 0;
+    }
+
+    /** 招式名這個時間點能不能上場：整場已結算（resultSeen）或更高層（勝敗）在場就不行，直接丟棄不排隊 */
+    admitsSkillName(nowMs: number, resultSeen: boolean): boolean {
+        return !resultSeen && this.blockerOf('skillBanner', nowMs) === null;
+    }
+
     /** 還在播的層，由高到低 */
     activeLayers(nowMs: number): string[] {
         const ids: string[] = [];

@@ -268,8 +268,17 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     this.turnBanner.node.setSiblingIndex(this.turnBanner.node.parent!.children.length - 1);
     // 橫幅與提示框都在畫面中央：橫幅期間提示先暫停，收掉後再依序播，不疊字（PROG-2-9416）。
     // 改走優先序登記簿（勝敗 ＞ 招式名 ＞ 回合 ＞ 提示，PROG-2-10331）：提示條自己訂閱，高層開播就讓路
-    battleOverlayArbiter().claim(layer, Date.now(), turnBannerVisibleSeconds(durationSec) * 1000);
-    void this.turnBanner.show(text, color, durationSec);
+    // 招式名橫幅（較高層）還在播：回合橫幅等它播完再出，兩條不互蓋；占用時間連等待一起算，提示條照樣讓路
+    const arb = battleOverlayArbiter();
+    const waitMs = arb.startDelayMs(layer, Date.now());
+    arb.claim(layer, Date.now(), waitMs + turnBannerVisibleSeconds(durationSec) * 1000);
+    const banner = this.turnBanner;
+    if (waitMs <= 0) { void banner.show(text, color, durationSec); return; }
+    this.scheduleOnce(() => {
+      if (!banner.isValid || arb.blockerOf(layer, Date.now()) === 'result') return; // 等待期間勝敗橫幅已出現就不再補播回合橫幅
+      banner.node.setSiblingIndex(banner.node.parent!.children.length - 1);
+      void banner.show(text, color, durationSec);
+    }, waitMs / 1000);
   }
 
   /** 敵方回合「敵軍行動中…」細帶：與回合橫幅同樣掛在戰場 UI 根上（PROG-2-1891） */

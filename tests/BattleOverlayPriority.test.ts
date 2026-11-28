@@ -162,6 +162,59 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
         assert.isFalse(/addComponent\((Button|Widget)\)/.test(code), '暗幕不加會攔截的元件');
     });
 
+    // 畫面互斥：用登記簿的決策（startDelayMs／admitsSkillName／claim 通知）跑時間軸，檢查各橫幅「實際在場的時段」不互蓋
+    const T = BATTLE_OVERLAY_CONFIG.settleMs;
+    type Span = { layer: string; from: number; to: number };
+    const overlaps = (a: Span, b: Span) => a.from < b.to && b.from < a.to;
+
+    suite.test('畫面互斥(1)：勝敗橫幅在場時招式名被丟棄，不排隊、結算後也不冒出來', () => {
+        const a = arb();
+        a.claim('result', 1000, 2400); // 勝敗橫幅 1000～3400
+        assert.isFalse(a.admitsSkillName(1200, true), '勝敗已出現 → 丟棄');
+        assert.isFalse(a.admitsSkillName(1200, false), '勝敗橫幅在場 → 丟棄');
+        assert.isFalse(a.admitsSkillName(3500, true), '勝敗播完後仍是過期招式名 → 丟棄');
+        assert.isTrue(arb().admitsSkillName(0, false), '沒有勝敗時照常上場');
+    });
+
+    suite.test('畫面互斥(2)：招式名未結束就換回合，回合橫幅等招式名播完才出，兩段時間不重疊', () => {
+        const a = arb();
+        const spans: Span[] = [];
+        a.claim('skillBanner', 0, 920); // 招式名 0～920
+        spans.push({ layer: 'skillBanner', from: 0, to: 920 });
+        const delay = a.startDelayMs('turnBanner', 300); // 300ms 時換回合
+        assert.isTrue(delay >= 620 + T, '回合橫幅要等到招式名結束＋緩衝');
+        spans.push({ layer: 'turnBanner', from: 300 + delay, to: 300 + delay + 2000 });
+        assert.isFalse(overlaps(spans[0], spans[1]), '招式名與回合橫幅不互蓋');
+        // 招式名播完後、回合橫幅已出：不冒過期招式名（排隊中的被清掉）
+        const dropped: string[] = [];
+        a.subscribe((e) => { if (e.layer === 'turnBanner') dropped.push('queue-cleared'); });
+        a.claim('turnBanner', 300, delay + 2000);
+        assert.equals('queue-cleared', dropped.join(','));
+    });
+
+    suite.test('畫面互斥(3)：招式擊倒最後一敵，勝敗橫幅一開播就收掉招式名，之後再來的招式名也不出現', () => {
+        const a = arb();
+        a.claim('skillBanner', 0, 920);
+        const spans: Span[] = [{ layer: 'skillBanner', from: 0, to: 920 }];
+        let skillCut = -1;
+        let resultSeen = false;
+        a.subscribe((e) => { if (a.rankOf(e.layer) > a.rankOf('skillBanner')) { resultSeen = true; skillCut = 500; } });
+        a.claim('result', 500, 2400);
+        spans[0].to = skillCut; // 招式名被勝敗橫幅當場收掉
+        const resultSpan: Span = { layer: 'result', from: 500, to: 2900 };
+        assert.isTrue(resultSeen);
+        assert.isFalse(overlaps(spans[0], { ...resultSpan, from: resultSpan.from + 1 }), '勝敗橫幅在場時招式名已收掉');
+        assert.equals(0, a.startDelayMs('result', 500), '勝敗橫幅不用等任何層');
+        for (const t of [600, 2000, 3000, 9000]) assert.isFalse(a.admitsSkillName(t, resultSeen), `t=${t} 不可再冒招式名`);
+    });
+
+    suite.test('元件有照決策做：招式名訂閱勝敗／回合、push 前問 admitsSkillName、回合橫幅用 startDelayMs 延後', () => {
+        const skill = read('assets/scripts/battle/views/SkillNameBanner.ts');
+        assert.isTrue(/admitsSkillName\(/.test(skill) && /hideNow\(\)/.test(skill) && /dropPending\(\)/.test(skill) && /resultSeen/.test(skill));
+        const deploy = read('assets/scripts/ui/components/DeployComposite.ts');
+        assert.isTrue(/startDelayMs\(layer/.test(deploy) && /scheduleOnce/.test(deploy) && /blockerOf\(layer, Date\.now\(\)\) === 'result'/.test(deploy));
+    });
+
     suite.test('暗幕保留區與教學框避讓 HUD 同源：量實際 HUD 節點的比例，不靠寫死的橫式像素', () => {
         const src = read('assets/scripts/ui/components/ToastMessageComposite.ts');
         assert.isTrue(/BATTLE_HUD_REGIONS/.test(src) && /_measureHudRatios/.test(src) && /getBoundingBoxToWorld/.test(src));
@@ -173,7 +226,7 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
         const skill = read('assets/scripts/battle/views/SkillNameBanner.ts');
         assert.isTrue(/claim\(OVERLAY_LAYER/.test(skill) && /release\(OVERLAY_LAYER/.test(skill));
         const deploy = read('assets/scripts/ui/components/DeployComposite.ts');
-        assert.isTrue(/battleOverlayArbiter\(\)\.claim\(layer/.test(deploy));
+        assert.isTrue(/arb\.claim\(layer/.test(deploy));
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.isTrue(/BATTLE_RESULT_BEAT\.bannerSec, 'result'\)/.test(bridge));
     });
