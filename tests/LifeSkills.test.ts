@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
     DEFAULT_LIFE_SKILLS as CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF, DEFAULT_LINEAGE_COMPAT as COMPAT,
-    LifeSkillBook, clampCompat, deriveStartSkills, factorEffectAt, feastPhantomEffect, levelOfExp, lifeHobbyCompat,
+    LifeSkillBook, clampCompat, deriveStartSkills, factorEffectAt, feastPhantomEffect, combineControlResist, levelOfExp, lifeHobbyCompat,
     passRateOf, peerBubbleSkill, practiceFromChoices, sampleLifeFactor, validateLifeSkillsConfig, validateLineageCompat,
 } from '../assets/scripts/core/life/LifeSkills';
 import type { LifeSkillsConfig } from '../assets/scripts/core/life/LifeSkills';
@@ -78,10 +78,15 @@ export function createLifeSkillsSuite(): TestSuite {
     suite.test('TC-LIFE-04 life_feast 觸發靈獸幻影：1～3★ 回血、4★ 起可選延長（暫定數值）', () => {
         near(feastPhantomEffect(CFG, 5, false).healRatio, 0.08, '5★ 回血 8%');
         near(feastPhantomEffect(CFG, 1, false).healRatio, 0.016, '1★ 回血');
-        near(feastPhantomEffect(CFG, 5, true).extendSec, 1.5, '5★ 延長 1.5 秒');
-        assert.equals(0, feastPhantomEffect(CFG, 3, true).extendSec, '3★ 不能延長');
+        near(feastPhantomEffect(CFG, 5, true).extendTurns, 1, '5★ 延長 1 回合');
+        assert.equals(0, feastPhantomEffect(CFG, 3, true).extendTurns, '3★ 不能延長');
         near(feastPhantomEffect(CFG, 3, true).healRatio, 0.048, '3★ 選延長仍回血');
         // 其他白因子的 5★ 上限對得上規格
+        const ser = factorEffectAt(CFG, 'life_serenity', 5)!.combat;
+        near(ser.confuseTauntResistPerStar, 0.3, '澄心 5★ 30%');
+        near(ser.resistCap, 0.75, '澄心上限 0.75（不被星數放大）');
+        near(combineControlResist(0.5, 0.3, ser.resistCap), 0.65, '堅韌 0.5 × 澄心 0.3 相乘 = 0.65');
+        near(combineControlResist(0.7, 0.3, ser.resistCap), 0.75, '夾上限 0.75');
         near(factorEffectAt(CFG, 'life_forged', 5)!.combat.duelBreakPerStar, 0.06, '百鍊破防 6%');
         near(factorEffectAt(CFG, 'life_angler', 5)!.combat.burstTriggerRatePerStar, 0.04, '靜候 +4%');
         near(factorEffectAt(CFG, 'life_board', 5)!.combat.tacticRatePerStar, 0.04, '觀局 +4%');

@@ -299,7 +299,7 @@ export function factorEffectAt(cfg: LifeSkillsConfig, factorKey: string, stars: 
     const mul = (o: Record<string, number>): Record<string, number> => {
         const r: Record<string, number> = {};
         for (const k of Object.keys(o)) {
-            if (/MinStars$/.test(k)) { r[k] = o[k]; continue; }
+            if (/(MinStars|Turns|Cap)$/.test(k)) { r[k] = o[k]; continue; }
             r[k] = Math.round(o[k] * st * 1e6) / 1e6;
         }
         return r;
@@ -309,15 +309,23 @@ export function factorEffectAt(cfg: LifeSkillsConfig, factorKey: string, stars: 
 
 /**
  * life_feast 觸發靈獸幻影時的效果（暫定，需戰場專家確認）：
- * 1～3★ 只回血；4★ 起二選一（pickExtend＝true 選爆發延長，否則回血）。
+ * 1～3★ 只回血；4★ 起二選一（pickExtend＝true 選爆發延長，否則回血）。延長單位為回合（沿用戰場 selfBurst.remainingTurns）。
  */
-export function feastPhantomEffect(cfg: LifeSkillsConfig, stars: number, pickExtend: boolean): { healRatio: number; extendSec: number } {
+export function feastPhantomEffect(cfg: LifeSkillsConfig, stars: number, pickExtend: boolean): { healRatio: number; extendTurns: number } {
     const e = factorEffectAt(cfg, 'life_feast', stars);
-    if (!e) return { healRatio: 0, extendSec: 0 };
+    if (!e) return { healRatio: 0, extendTurns: 0 };
     const c = e.combat;
     const minStars = cfg.skills.find(s => s.factorKey === 'life_feast')!.factorEffect.combat.extendMinStars;
-    if (stars >= minStars && pickExtend) return { healRatio: 0, extendSec: c.burstExtendSecPerStar };
-    return { healRatio: c.spiritHealPerStar, extendSec: 0 };
+    if (stars >= minStars && pickExtend) return { healRatio: 0, extendTurns: c.burstExtendTurns };
+    return { healRatio: c.spiritHealPerStar, extendTurns: 0 };
+}
+
+/**
+ * 澄心抗性與既有抗性（如虎符堅韌）相乘合併：1 − (1−已有)(1−澄心)，夾上限 cap（預設 0.75）。不含恐懼。
+ */
+export function combineControlResist(existing: number, serenity: number, cap: number): number {
+    const r = 1 - (1 - existing) * (1 - serenity);
+    return Math.min(cap, Math.max(0, r));
 }
 
 // ───────────────────────── 接作息：每時段結算 ─────────────────────────
