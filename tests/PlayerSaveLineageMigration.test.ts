@@ -1,6 +1,8 @@
 import { migratePlayerSaveRaw } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import { SAVE_VERSION_LATEST } from '../assets/scripts/core/storage/SaveVersion';
 import { TestSuite, assert } from './TestRunner';
+import * as fs from 'fs';
+import * as path from 'path';
 
 export function createPlayerSaveLineageMigrationSuite(): TestSuite {
     const suite = new TestSuite('PlayerSaveLineageMigration');
@@ -128,6 +130,23 @@ export function createPlayerSaveLineageMigrationSuite(): TestSuite {
         const records = nurture.graduationRecords as Record<string, unknown>[];
         assert.equals(records[0].shimenName, '趙氏世家', 'graduationRecords clanName 應遷移為 shimenName');
         assert.equals(records[0].clanName, undefined, 'graduationRecords 舊 clanName 應刪除');
+    });
+
+    suite.test('1.1.0 但仍含舊血緣欄位（#2898 漏轉）的存檔：版號不觸發遷移，仍要掃舊欄位，且重跑冪等', () => {
+        const dir = path.resolve(__dirname, 'fixtures/save-migrations/1.1.0-stale-legacy');
+        const before = JSON.parse(fs.readFileSync(path.join(dir, 'before.json'), 'utf8')) as Record<string, unknown>;
+        const after = JSON.parse(fs.readFileSync(path.join(dir, 'after.json'), 'utf8')) as Record<string, unknown>;
+        const migrated = migratePlayerSaveRaw(before);
+        assert.equals(JSON.stringify(migrated), JSON.stringify(after), '結果應與 after.json 相同');
+        assert.equals(JSON.stringify(migratePlayerSaveRaw(migrated)), JSON.stringify(migrated), '重跑應冪等');
+        const roster = migrated.roster as Record<string, unknown>[];
+        assert.equals(roster[0].surname, '趙', 'originalSurname 應回填');
+        assert.equals(roster[0].originalSurname, undefined);
+        assert.equals(roster[0].clanName, undefined, '舊 clanName 應刪除');
+        assert.equals(roster[0].shimenName, '趙氏世家');
+        const sessions = (migrated.nurture as { sessions: Record<string, unknown>[] }).sessions;
+        assert.equals(sessions[0].clanId, undefined, 'nurture 舊 clanId 應刪除');
+        assert.equals(sessions[0].shimenId, 'clan_zhao');
     });
 
     return suite;

@@ -116,11 +116,15 @@ export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string,
 /**
  * 讀檔前把原始存檔升級到 latest，回傳已蓋上新版號的資料。
  * 版號等於或新於 latest 時原樣回傳（不降版）；缺少可接的步驟時拋錯，交給讀檔的備份回復流程處理。
+ *
+ * PROG-2-10423：#2898 曾把漏轉的存檔直接標成 1.1.0，版號檢查會跳過遷移，所以血緣舊欄位清掃
+ * 不能只掛在步驟上。最後再對結果掃一次舊欄位（migrateLineageToShimen110 冪等，已遷移過的存檔不變）。
  */
 export function migratePlayerSaveRaw(
     raw: Record<string, unknown>,
     steps: readonly SemverMigrationStep<Record<string, unknown>>[] = PLAYER_SAVE_MIGRATIONS,
     latest: SaveVersionString = SAVE_VERSION_LATEST,
 ): Record<string, unknown> {
-    return runSemverMigrations(raw, steps, latest).data;
+    const upgraded = runSemverMigrations(raw, steps, latest).data;
+    return migrateLineageToShimen110(upgraded);
 }
