@@ -251,6 +251,7 @@
   "battle.support.summary.gap": "缺 {0}",
   "battle.support.summary.env": "環境 {0}",
   "battle.support.summary.envNone": "環境無加成",
+  "battle.support.summary.sep": " ｜ ",
   "battle.support.summary.staff": "上限 +{0} / 開局 +{1}",
   "battle.support.summary.logistics": "糧上限 +{0}",
   "battle.support.badge.disabled": "失能",

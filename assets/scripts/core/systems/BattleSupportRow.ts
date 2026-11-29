@@ -193,10 +193,13 @@ export function supportRoleTitle(t: SupportTranslate, role: SupportRole): string
 function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
     switch (input.role) {
         case 'strategist': {
+            // 環境加成與推薦缺口並列同一行（規格 §2.6.3）；兩者都沒有才顯示「環境無加成」
             const gaps = (input.gaps ?? []).filter((g) => g.length > 0);
-            if (gaps.length > 0) return t('battle.support.summary.gap', gaps.join('、'));
-            if (input.environmentText) return t('battle.support.summary.env', input.environmentText);
-            return t('battle.support.summary.envNone');
+            const parts: string[] = [];
+            if (input.environmentText) parts.push(t('battle.support.summary.env', input.environmentText));
+            if (gaps.length > 0) parts.push(t('battle.support.summary.gap', gaps.join('、')));
+            if (parts.length === 0) return t('battle.support.summary.envNone');
+            return parts.join(t('battle.support.summary.sep'));
         }
         case 'staff':
             return t('battle.support.summary.staff', String(Math.max(0, Math.floor(input.tacticCapBonus ?? 0))), String(Math.max(0, Math.floor(input.tacticStartBonus ?? 0))));

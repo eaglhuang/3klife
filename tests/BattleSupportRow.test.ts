@@ -98,7 +98,8 @@ export function createBattleSupportRowSuite(): TestSuite {
 
     suite.test('軍師摘要：有缺口顯示缺口、否則環境加成、都沒有顯示無加成', () => {
         const base = { role: 'strategist' as const, general: GUAN };
-        assert.equals('缺 抗混亂、抗火', buildSupportSlotView(tr, { ...base, environmentText: '雨天 -10%', gaps: ['抗混亂', '抗火'] }).summary);
+        assert.equals('環境 雨天 -10% ｜ 缺 抗混亂、抗火', buildSupportSlotView(tr, { ...base, environmentText: '雨天 -10%', gaps: ['抗混亂', '抗火'] }).summary);
+        assert.equals('缺 抗混亂', buildSupportSlotView(tr, { ...base, environmentText: '', gaps: ['抗混亂'] }).summary);
         assert.equals('環境 雨天 -10%、山地 +20%', buildSupportSlotView(tr, { ...base, environmentText: '雨天 -10%、山地 +20%', gaps: [] }).summary);
         assert.equals('環境無加成', buildSupportSlotView(tr, { ...base }).summary);
     });
@@ -207,7 +208,7 @@ export function createBattleSupportRowSuite(): TestSuite {
     suite.test('四語系：底排與彈卡 key 齊全、不是占位、無「AI」「系統」字樣', () => {
         const keys = [
             ...SUPPORT_ROLES.map((r) => `battle.support.role.${r}`), ...SUPPORT_ROLES.map((r) => `battle.support.short.${r}`),
-            'battle.support.empty', 'battle.support.summary.gap', 'battle.support.summary.env', 'battle.support.summary.envNone',
+            'battle.support.empty', 'battle.support.summary.gap', 'battle.support.summary.env', 'battle.support.summary.envNone', 'battle.support.summary.sep',
             'battle.support.summary.staff', 'battle.support.summary.logistics', 'battle.support.badge.disabled',
             'battle.support.card.stats', 'battle.support.card.tactics', 'battle.support.card.buffs', 'battle.support.card.none',
             'battle.support.card.cooling', 'battle.support.card.disabled', 'battle.support.card.activate', 'battle.support.card.close',

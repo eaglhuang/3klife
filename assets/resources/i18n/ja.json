@@ -239,6 +239,7 @@
   "battle.support.summary.gap": "不足 {0}",
   "battle.support.summary.env": "環境 {0}",
   "battle.support.summary.envNone": "環境加護なし",
+  "battle.support.summary.sep": " ｜ ",
   "battle.support.summary.staff": "上限 +{0} / 開幕 +{1}",
   "battle.support.summary.logistics": "兵糧上限 +{0}",
   "battle.support.badge.disabled": "不可",
