@@ -1631,6 +1631,8 @@ export class BattleUIBridge {
     const i18n = services().i18n;
     const t = (key: string, ...args: string[]): string => i18n.t(key, ...args);
     try {
+      // 劇本設定（story-config）只在 loadBloodlineRuleTables 載入，戰場入口不會先載，這裡先補載（重複呼叫不重載）
+      await services().loadBloodlineRuleTables();
       // 先由劇情框架寫入旗標（只觸發一次）；失敗就不演出，照一般結算
       const res = await services().api.cmd<StoryTriggerResult>('story.trigger', { storyId: FIRST_DEFEAT_STORY_ID, refId: 'first-defeat' });
       if (!res.ok) {
