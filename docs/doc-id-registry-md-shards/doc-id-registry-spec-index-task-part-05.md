@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-28
+> 生成日期: 2026-11-29
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -197,3 +197,7 @@
 | `doc_spec_1505` | docs/遊戲規格文件/系統規格書/Q版生活技能與生活白因子同好相性規格書.md | Q版生活技能與生活白因子同好相性規格書（分片索引） |
 | `doc_spec_1506` | docs/遊戲規格文件/系統規格書/待產期家庭小事件規格書.md | 待產期家庭小事件規格書 |
 | `doc_spec_1508` | docs/遊戲規格文件/系統規格書/阿米敗戰小教學規格書.md | 阿米敗戰小教學規格書 |
+| `doc_spec_1510` | docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書.md | Q版生活技能深化與配方作品風雲榜規格書（分片索引） |
+| `doc_spec_1511` | docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書-shards/shard-a.md | Q版生活技能深化與配方作品風雲榜規格書（分片索引） — 0–2 一句話、技能資料架構、配方發現 |
+| `doc_spec_1512` | docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書-shards/shard-b.md | Q版生活技能深化與配方作品風雲榜規格書（分片索引） — 3–6 作品詞條、技能塑造個性、半成品接力、市井風雲榜 |
+| `doc_spec_1513` | docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書-shards/shard-c.md | Q版生活技能深化與配方作品風雲榜規格書（分片索引） — 7–14 共用框架、資料、存檔、接點、驗收、分批、待決 |
