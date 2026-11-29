@@ -22,7 +22,7 @@ export type SupportSlotState = 'filled' | 'empty' | 'disabled';
 export interface BattleSupportRowConfig {
     /** 容器高占畫面高的比例（規格 8.5%） */
     heightRatio: number;
-    /** 容器高下限／上限（螢幕 px；規格 44dp／96px） */
+    /** 容器高下限／上限（螢幕 px；規格 60～96px，依 4 行摘要（軍師槽）定下限） */
     minHeightPx: number;
     maxHeightPx: number;
     /** 距畫面下緣（設計單位）；與右下指令鈕同一條下緣線 */
@@ -70,7 +70,7 @@ export interface BattleSupportRowConfig {
 
 export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     heightRatio: 0.085,
-    minHeightPx: 44,
+    minHeightPx: 60,
     maxHeightPx: 96,
     bottomInset: 20,
     leftInset: 8,
@@ -193,13 +193,13 @@ export function supportRoleTitle(t: SupportTranslate, role: SupportRole): string
 function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
     switch (input.role) {
         case 'strategist': {
-            // 環境加成與推薦缺口並列同一行（規格 §2.6.3）；兩者都沒有才顯示「環境無加成」
+            // 環境加成與推薦缺口分兩行（第一行環境、第二行缺口，規格 §2.6.3）；兩者都沒有才顯示「環境無加成」
             const gaps = (input.gaps ?? []).filter((g) => g.length > 0);
-            const parts: string[] = [];
-            if (input.environmentText) parts.push(t('battle.support.summary.env', input.environmentText));
-            if (gaps.length > 0) parts.push(t('battle.support.summary.gap', gaps.join('、')));
-            if (parts.length === 0) return t('battle.support.summary.envNone');
-            return parts.join(t('battle.support.summary.sep'));
+            const lines: string[] = [];
+            if (input.environmentText) lines.push(t('battle.support.summary.env', input.environmentText));
+            if (gaps.length > 0) lines.push(t('battle.support.summary.gap', gaps.join('、')));
+            if (lines.length === 0) return t('battle.support.summary.envNone');
+            return lines.join('\n');
         }
         case 'staff':
             return t('battle.support.summary.staff', String(Math.max(0, Math.floor(input.tacticCapBonus ?? 0))), String(Math.max(0, Math.floor(input.tacticStartBonus ?? 0))));
@@ -274,7 +274,10 @@ export interface SupportRowLayout {
     slotWidth: number;
     slotPx: number;
     slots: SupportRect[];
+    /** 一般槽（參謀官、後勤官、預留）的版面 */
     slotLayout: SupportSlotLayout;
+    /** 軍師槽的版面：摘要固定兩行（環境、缺口），完整與精簡版都保留 */
+    strategistLayout: SupportSlotLayout;
     /** 棋盤讓出的比例（占畫面高，0~1）：底排下緣到上緣加間距 */
     boardReserveRatio: number;
 }
@@ -302,43 +305,38 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
         slotWidth,
         slotPx,
         slots,
-        slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx),
+        slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx, mode === 'full' ? 1 : 0),
+        strategistLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx, 2),
         boardReserveRatio: cfg.shrinkBoard ? Math.min(0.4, reservedUnits / m.visibleHeightUnits) : 0,
     };
 }
 
-/** 槽內各元素矩形（槽左下為原點）；字級取 max(比例×高, 下限 px 換算) */
-export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number): SupportSlotLayout {
+/**
+ * 槽內各元素矩形（槽左下為原點）；字級取 max(比例×高, 下限 px 換算)。
+ * summaryLines＝摘要佔的行數（0＝不顯示摘要）；職稱、姓名各佔一行，其餘高度平分給摘要行。
+ */
+export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number, summaryLines: number): SupportSlotLayout {
     const pad = h * 0.08;
     const avatarSize = h - pad * 2;
     const avatar: SupportRect = { x: pad, y: pad, width: avatarSize, height: avatarSize };
     const minFont = cfg.minFontPx * unitsPerPx;
     const titleFont = Math.max(minFont, h * cfg.titleFontRatio);
     const nameFont = Math.max(minFont, h * cfg.nameFontRatio);
-    const summaryFont = Math.max(minFont, h * cfg.summaryFontRatio);
     const textX = avatar.x + avatar.width + pad;
     const textW = Math.max(0, w - textX - pad);
-    const base = { avatar, titleFont, nameFont, summaryFont };
     if (mode === 'avatar') {
         const bw = Math.min(avatarSize * 0.62, w - pad * 2);
-        return { ...base, mode, title: null, name: null, summary: null, badge: { x: w - pad - bw, y: pad, width: bw, height: titleFont * 1.15 } };
+        return { mode, avatar, titleFont, nameFont, summaryFont: minFont, title: null, name: null, summary: null, badge: { x: w - pad - bw, y: pad, width: bw, height: titleFont * 1.15 } };
     }
-    if (mode === 'compact') {
-        // 兩行：職稱、姓名，上下各占一半
-        const lineH = (h - pad * 2) / 2;
-        return {
-            ...base, mode, badge: null, summary: null,
-            title: { x: textX, y: pad + lineH, width: textW, height: lineH },
-            name: { x: textX, y: pad, width: textW, height: lineH },
-        };
-    }
-    // 完整版三行：職稱、姓名、一行摘要
-    const lineH = (h - pad * 2) / 3;
+    const n = Math.max(0, Math.floor(summaryLines));
+    const lineH = (h - pad * 2) / (2 + n);
+    // 摘要字級不超過行高（多行摘要時避免行距重疊）
+    const summaryFont = Math.max(minFont, Math.min(h * cfg.summaryFontRatio, lineH / 1.15));
     return {
-        ...base, mode, badge: null,
-        title: { x: textX, y: pad + lineH * 2, width: textW, height: lineH },
-        name: { x: textX, y: pad + lineH, width: textW, height: lineH },
-        summary: { x: textX, y: pad, width: textW, height: lineH },
+        mode, avatar, titleFont, nameFont, summaryFont, badge: null,
+        title: { x: textX, y: pad + lineH * (n + 1), width: textW, height: lineH },
+        name: { x: textX, y: pad + lineH * n, width: textW, height: lineH },
+        summary: n > 0 ? { x: textX, y: pad, width: textW, height: lineH * n } : null,
     };
 }
 

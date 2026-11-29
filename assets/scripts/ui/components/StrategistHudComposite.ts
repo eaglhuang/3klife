@@ -28,6 +28,9 @@ const CAPSULE_BG = new Color(20, 15, 11, 235);
 const CAPSULE_FILL = new Color(214, 168, 62, 255);
 const CAPSULE_BORDER = new Color(138, 106, 47, 255);
 const CAPSULE_PAD = 3;
+/** 軍師摘要橫幅：最低高度（三行 22px 小字）與上下留白 */
+const BAND_MIN_HEIGHT = 88;
+const BAND_PAD = 12;
 
 @ccclass('StrategistHudComposite')
 export class StrategistHudComposite extends CompositePanel implements IStrategistHudLike {
@@ -98,9 +101,11 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
             summary.node.getComponent(UITransform)?.setAnchorPoint(0.5,1);
             summary.node.setPosition(0,0,0);
             summary.updateRenderData(true);
-            // 內容至少跟橫幅同高（三行）；更長就比橫幅高，由捲動檢視器捲動
-            const bandHeight = binder.getNode('summaryBand')?.getComponent(UITransform)?.height ?? 88;
-            content.setContentSize(content.width, Math.max(bandHeight, summary.node.getComponent(UITransform)?.height ?? bandHeight));
+            // 橫幅高度跟內容走（最少 88＝三行，行數多時長高），不再把超出的行截掉
+            const labelHeight = summary.node.getComponent(UITransform)?.height ?? 0;
+            const bandHeight = Math.max(BAND_MIN_HEIGHT, labelHeight + BAND_PAD);
+            binder.getNode('summaryBand')?.getComponent(UITransform)?.setContentSize(content.width, bandHeight);
+            content.setContentSize(content.width, bandHeight);
         }
         const fill = binder.getNode('wisdomFill');
         const fillSize = fill?.getComponent(UITransform);

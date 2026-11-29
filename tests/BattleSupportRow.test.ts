@@ -5,7 +5,7 @@
  * 鎖住戰場底部輔助將領排：
  *  1. 資料檔與程式預設一致、壞欄位逐欄退回預設。
  *  2. 四槽固定順序（軍師、參謀官、後勤官、＋1 預留）；空槽／已編入／失能；摘要句型；冷卻環與就緒。
- *  3. 版型依實際槽寬切換（16:9 完整、4:3 與手機橫式精簡、更窄僅頭像）；容器高 8.5% 並夾 44~96 px；棋盤讓位比例。
+ *  3. 版型依實際槽寬切換（16:9 完整、4:3 與手機橫式精簡、更窄僅頭像）；容器高 8.5% 並夾 60~96 px；棋盤讓位比例。
  *  4. 彈卡位置在槽上方且夾在畫面內；發動鈕只在就緒時出現；空槽不開卡。
  *  5. 四語系 key 齊全、無「AI」「系統」字樣；頂部不再有參謀官／後勤官 chip；接線與層級。
  */
@@ -98,7 +98,7 @@ export function createBattleSupportRowSuite(): TestSuite {
 
     suite.test('軍師摘要：有缺口顯示缺口、否則環境加成、都沒有顯示無加成', () => {
         const base = { role: 'strategist' as const, general: GUAN };
-        assert.equals('環境 雨天 -10% ｜ 缺 抗混亂、抗火', buildSupportSlotView(tr, { ...base, environmentText: '雨天 -10%', gaps: ['抗混亂', '抗火'] }).summary);
+        assert.equals('環境 雨天 -10%\n缺 抗混亂、抗火', buildSupportSlotView(tr, { ...base, environmentText: '雨天 -10%', gaps: ['抗混亂', '抗火'] }).summary);
         assert.equals('缺 抗混亂', buildSupportSlotView(tr, { ...base, environmentText: '', gaps: ['抗混亂'] }).summary);
         assert.equals('環境 雨天 -10%、山地 +20%', buildSupportSlotView(tr, { ...base, environmentText: '雨天 -10%、山地 +20%', gaps: [] }).summary);
         assert.equals('環境無加成', buildSupportSlotView(tr, { ...base }).summary);
@@ -147,7 +147,13 @@ export function createBattleSupportRowSuite(): TestSuite {
         const full = layoutAt('1920x1080').slotLayout;
         assert.isTrue(!!full.title && !!full.name && !!full.summary && !full.badge);
         const compact = layoutAt('1440x1080').slotLayout;
-        assert.isTrue(!!compact.title && !!compact.name && !compact.summary && !compact.badge);
+        assert.isTrue(!!compact.title && !!compact.name && !compact.badge && !compact.summary);
+        // 軍師槽在完整與精簡版都保留兩行摘要（環境、缺口）
+        for (const key of ['1920x1080', '1440x1080'] as const) {
+            const st = layoutAt(key).strategistLayout;
+            assert.isTrue(!!st.title && !!st.name && !!st.summary && !st.badge, `${key} 軍師槽缺摘要`);
+            assert.isTrue(Math.abs(st.summary!.height - 2 * st.name!.height) < 0.01, `${key} 軍師摘要應為兩行`);
+        }
         const avatar = supportRowLayout(CFG, { rowWidthUnits: 400, visibleHeightUnits: 1080, screenHeightPx: 1080, unitsPerPx: 1 }).slotLayout;
         assert.isTrue(!avatar.title && !avatar.name && !avatar.summary && !!avatar.badge);
         for (const key of Object.keys(RATIOS) as Array<keyof typeof RATIOS>) {
@@ -159,11 +165,11 @@ export function createBattleSupportRowSuite(): TestSuite {
         }
     });
 
-    suite.test('容器高：畫面高 8.5%，螢幕 px 夾在 44~96；手機橫式吃下限', () => {
+    suite.test('容器高：畫面高 8.5%，螢幕 px 夾在 60~96；手機橫式吃下限', () => {
         const hd = layoutAt('1920x1080');
         assert.isTrue(Math.abs(hd.rowHeight - 91.8) < 0.01, `1080 高應為 91.8，實際 ${hd.rowHeight}`);
         const phone = layoutAt('812x375');
-        assert.isTrue(Math.abs(phone.rowHeight / (1080 / 375) - 44) < 0.01, '手機橫式取 44px 下限');
+        assert.isTrue(Math.abs(phone.rowHeight / (1080 / 375) - 60) < 0.01, '手機橫式取 60px 下限');
         const tall = supportRowLayout(CFG, { rowWidthUnits: 1500, visibleHeightUnits: 2160, screenHeightPx: 2160, unitsPerPx: 1 });
         assert.equals(96, tall.rowHeight);
     });
