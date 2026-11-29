@@ -21073,26 +21073,30 @@
       "phase": "M0",
       "created": "2026-11-30",
       "created_by_agent": "codex-gpt-6.2-sol",
-      "started_at": "2026-11-30T00:00:00+08:00",
+      "started_at": "2026-11-30T00:50:00+08:00",
       "started_by_agent": "codex-gpt-6.2-sol",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "依 PM 生活場景順序，在茶樓 A 之後製作醫館與酒肆兩張 2.5D 背景圖。藥鋪由醫館場景承載，沿用 mkt_clinic 作為實景，避免重複場景。延續已核准的市井大街／鐵匠鋪與茶樓 A 材質、光線和透視；場景不畫人物、不畫可讀文字，前景保留清楚可走動空間。",
+      "description": "依 PM 生活場景順序，在茶樓 A 之後製作醫館與酒肆兩張 2.5D 背景圖。藥鋪由醫館場景承載，沿用 mkt_clinic 作為實景，避免重複場景。延續已核准的市井大街／鐵匠鋪與茶樓 A 材質、光線和透視；場景不畫人物、不畫可讀文字，前景保留清楚可走動空間。附 Cocos 資料夾與影像 .meta。",
       "related": [],
       "depends": [],
       "acceptance": [
         "醫館與酒肆各一張完整背景，無人物且保留走動空間",
         "藥鋪由醫館場景承載，不另製重複背景",
         "風格、暖光、透視與茶樓 A／鐵匠鋪樣稿一致",
-        "資產路徑為 assets/resources/life/mkt/clinic/ 與 assets/resources/life/mkt/tavern/",
+        "PNG、資料夾 .meta 與影像 .meta 皆納入版本控制，UUID 唯一且影像尺寸記錄正確",
         "提交前以125px縮圖自查構圖、招牌辨識度、留白與材質"
       ],
       "deliverables": [
         "assets/resources/life/mkt/clinic/mkt_clinic_background.png",
-        "assets/resources/life/mkt/tavern/mkt_tavern_background.png"
+        "assets/resources/life/mkt/clinic/mkt_clinic_background.png.meta",
+        "assets/resources/life/mkt/clinic.meta",
+        "assets/resources/life/mkt/tavern/mkt_tavern_background.png",
+        "assets/resources/life/mkt/tavern/mkt_tavern_background.png.meta",
+        "assets/resources/life/mkt/tavern.meta"
       ],
-      "notes": "2026-11-30 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 順序製作醫館與酒肆背景 | 阻塞: 無",
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: assets .meta 已補，標準閘門重跑中 | 變更: 依 PM 順序製作醫館與酒肆背景 | 阻塞: 等待 PM 對場景覆蓋與尺寸裁定",
       "brief": {
         "style": "classic",
         "label": "",
