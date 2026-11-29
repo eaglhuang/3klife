@@ -316,6 +316,7 @@ import { JealousyPopupPanel } from '../components/JealousyPopupPanel';
 import { BondingJealousyRuntime, pairSynergyK, seedOfText } from '../../core/systems/BondingJealousyRuntime';
 import { YearEndCeremonyPanel } from '../components/YearEndCeremonyPanel';
 import { buildYearEndCeremonyResult } from '../../core/systems/YearEndCeremonyRuntime';
+import { mayRaiseAboveCeremony, shouldFallbackOpenCeremony } from '../../core/systems/YearEndCeremonyOrder';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../core/systems/YearEndCeremonyPodium';
 import { claimYearEndRewards } from '../../core/systems/YearEndCeremonyReward';
@@ -567,6 +568,8 @@ export class LobbyScene extends Component {
     private _pendingCeremonyYear = 0;
     private _ceremonyResult: YearEndRankingResult | null = null;
     private _ceremonyClaiming = false;
+    /** 換季彈窗流程（季報 → 小報 → 典禮）進行中；走完前換年補開典禮不可搶先（PROG-2-10356） */
+    private _seasonFlowPending = false;
     /** 首年目標進度條與領獎結算（PROG-2-10062）；Toast 排隊逐則播，避免一次完成多項互相蓋掉 */
     private _year1Goals: Year1GoalsController | null = null;
     private _year1Panel: Year1GoalsPanel | null = null;
@@ -1576,7 +1579,7 @@ export class LobbyScene extends Component {
             nameOf: (id) => session.mindNameOf(id),
             markRead: (id) => session.markMindRequestRead(id),
             resolve: (id, accept) => session.resolveMindRequest(id, accept),
-            bringToFront: (node) => this._bringNodeToFront(node),
+            bringToFront: (node) => { if (mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) this._bringNodeToFront(node); },
             // 季報紀要（首年前幾季的任務回報、市井奇遇併進信箱，PROG-2-10068）
             digest: () => session.seasonDigest,
             lookup: (key, ...args) => services().i18n.t(key, ...args),
@@ -7605,7 +7608,7 @@ export class LobbyScene extends Component {
         if (!this.node?.isValid || !isYearEndRolloverPending(session.gameTime, session.yearEndDefenseYear)) return;
         await this._onClickAdvanceSeason();
         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
-        if (this._pendingCeremonyYear > 0 && !this._ceremonyHost?.node.active) this._openYearEndCeremony();
+        if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending })) this._openYearEndCeremony();
     }
 
     private async _onClickAdvanceSeason(): Promise<void> {
@@ -7640,6 +7643,7 @@ export class LobbyScene extends Component {
             // 換季彈窗佇列：任務回報卡 → 季報 → 季末小報 → 三國季報／事件／血統 → 年終典禮（規格 doc_spec_1345 §5）
             const followUps = (): void => { void this._showSeasonNews(advance, newsBefore).finally(afterNews); };
             const afterNews = (): void => {
+                this._seasonFlowPending = false;
                 this._openSeasonChronicle('season-advance');
                 this._syncSeasonEventPopup();
                 this._syncLineagePopup();
@@ -7663,9 +7667,11 @@ export class LobbyScene extends Component {
                 onRequestClose: () => { void Promise.resolve(services().ui.close(UIID.SeasonReport)).finally(followUps); },
             };
             // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
+            this._seasonFlowPending = true;
             void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) followUps(); });
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
+            this._seasonFlowPending = false;
             services().event.emit('SHOW_TOAST', { message: '推進季度失敗', duration: 2 });
         } finally {
             this._advancingSeason = false;
