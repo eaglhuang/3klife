@@ -5,7 +5,7 @@
  * 尺寸一律取可視範圍的相對比例，字級依高度換算，1920×1080 與 812×375 都能排版。
  * 文字全部由呼叫端以 i18n 翻好後傳入；本檔不含玩家可見的字串。
  */
-import { Color, Graphics, Label, Node, UITransform, view } from 'cc';
+import { Color, Graphics, Label, Layers, Node, UITransform, view } from 'cc';
 
 export interface FirstDefeatPresentCopy {
     readonly title: string;
@@ -34,6 +34,11 @@ const LAYOUT = Object.freeze({
     hintFontRatio: 0.045,
     backdropAlpha: 190,
 });
+
+function setLayerDeep(n: Node, layer: number): void {
+    n.layer = layer;
+    for (const c of n.children) setLayerDeep(c, layer);
+}
 
 export class FirstDefeatReinforcementOverlay {
     private node: Node | null = null;
@@ -90,6 +95,8 @@ export class FirstDefeatReinforcementOverlay {
         this.titleLabel = this.makeLabel(node, size, LAYOUT.titleYRatio, LAYOUT.titleFontRatio, new Color(255, 214, 120, 255), true);
         this.lineLabel = this.makeLabel(node, size, LAYOUT.lineYRatio, LAYOUT.lineFontRatio, new Color(245, 240, 230, 255), false);
         this.hintLabel = this.makeLabel(node, size, LAYOUT.hintYRatio, LAYOUT.hintFontRatio, new Color(230, 200, 170, 255), false);
+        // 戰場 UI 相機只畫 UI_2D 層；掛在場景根時預設層會被略過，整片演出不可見，這裡整棵改 UI_2D
+        setLayerDeep(node, Layers.Enum.UI_2D);
         this.parent.addChild(node);
         this.node = node;
     }
