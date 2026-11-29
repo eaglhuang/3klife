@@ -22,7 +22,7 @@ export type SupportSlotState = 'filled' | 'empty' | 'disabled';
 export interface BattleSupportRowConfig {
     /** 容器高占畫面高的比例（規格 8.5%） */
     heightRatio: number;
-    /** 容器高下限／上限（螢幕 px；規格 44dp／96px） */
+    /** 容器高下限／上限（螢幕 px；規格 60～96px，依 4 行摘要（軍師槽）定下限） */
     minHeightPx: number;
     maxHeightPx: number;
     /** 距畫面下緣（設計單位）；與右下指令鈕同一條下緣線 */
@@ -33,6 +33,8 @@ export interface BattleSupportRowConfig {
     rightInset: number;
     /** 槽與槽之間的間距占單槽寬的比例 */
     slotGapRatio: number;
+    /** 軍師槽權重（其餘槽權重 1）：軍師槽要容納「環境｜缺口」兩行，故較寬 */
+    strategistWeight: number;
     /** 單槽寬（螢幕 px）達到此值用完整版 */
     fullMinSlotPx: number;
     /** 單槽寬（螢幕 px）達到此值用精簡版，低於改僅頭像 */
@@ -70,12 +72,13 @@ export interface BattleSupportRowConfig {
 
 export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     heightRatio: 0.085,
-    minHeightPx: 44,
+    minHeightPx: 60,
     maxHeightPx: 96,
     bottomInset: 20,
     leftInset: 8,
     rightInset: 388,
     slotGapRatio: 0.04,
+    strategistWeight: 1.6,
     fullMinSlotPx: 300,
     compactMinSlotPx: 116,
     boardGapRatio: 0.006,
@@ -111,7 +114,7 @@ export function parseBattleSupportRowConfig(raw: unknown): BattleSupportRowConfi
     const out: BattleSupportRowConfig = { ...DEFAULT_BATTLE_SUPPORT_ROW };
     if (!raw || typeof raw !== 'object') return out;
     const src = raw as Record<string, unknown>;
-    const positive = ['heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
+    const positive = ['strategistWeight', 'heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
     const nonNeg = ['bottomInset', 'leftInset', 'rightInset', 'slotGapRatio', 'boardGapRatio', 'fillAlpha', 'enemyChipTop', 'enemyChipRight'] as const;
     for (const key of positive) { const v = src[key]; if (isNum(v) && v > 0) out[key] = v; }
     for (const key of nonNeg) { const v = src[key]; if (isNum(v) && v >= 0) out[key] = v; }
@@ -193,10 +196,13 @@ export function supportRoleTitle(t: SupportTranslate, role: SupportRole): string
 function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
     switch (input.role) {
         case 'strategist': {
+            // 環境加成與推薦缺口分兩行（第一行環境、第二行缺口，規格 §2.6.3）；兩者都沒有才顯示「環境無加成」
             const gaps = (input.gaps ?? []).filter((g) => g.length > 0);
-            if (gaps.length > 0) return t('battle.support.summary.gap', gaps.join('、'));
-            if (input.environmentText) return t('battle.support.summary.env', input.environmentText);
-            return t('battle.support.summary.envNone');
+            const lines: string[] = [];
+            if (input.environmentText) lines.push(t('battle.support.summary.env', input.environmentText));
+            if (gaps.length > 0) lines.push(t('battle.support.summary.gap', gaps.join('、')));
+            if (lines.length === 0) return t('battle.support.summary.envNone');
+            return lines.join('\n');
         }
         case 'staff':
             return t('battle.support.summary.staff', String(Math.max(0, Math.floor(input.tacticCapBonus ?? 0))), String(Math.max(0, Math.floor(input.tacticStartBonus ?? 0))));
@@ -268,10 +274,15 @@ export interface SupportSlotLayout {
 export interface SupportRowLayout {
     mode: SupportLayoutMode;
     rowHeight: number;
+    /** 一般槽寬（軍師槽寬見 strategistWidth） */
     slotWidth: number;
+    strategistWidth: number;
     slotPx: number;
     slots: SupportRect[];
+    /** 一般槽（參謀官、後勤官、預留）的版面 */
     slotLayout: SupportSlotLayout;
+    /** 軍師槽的版面：摘要固定兩行（環境、缺口），完整與精簡版都保留 */
+    strategistLayout: SupportSlotLayout;
     /** 棋盤讓出的比例（占畫面高，0~1）：底排下緣到上緣加間距 */
     boardReserveRatio: number;
 }
@@ -286,56 +297,62 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
     const heightPx = Math.min(cfg.maxHeightPx, Math.max(cfg.minHeightPx, cfg.heightRatio * m.screenHeightPx));
     const rowHeight = heightPx * m.unitsPerPx;
     const n = SUPPORT_ROLES.length;
-    // 槽寬 = 可用寬 ÷ 4 均分（含間距）：n 槽 + (n-1) 個間距 = 總寬
-    const slotWidth = m.rowWidthUnits / (n + (n - 1) * cfg.slotGapRatio);
-    const gap = slotWidth * cfg.slotGapRatio;
+    // 槽寬按權重分配：軍師槽權重 strategistWeight，其餘槽權重 1；n 槽寬 + (n-1) 個間距 = 總寬
+    const weightOf = (role: SupportRole) => (role === 'strategist' ? cfg.strategistWeight : 1);
+    const totalWeight = SUPPORT_ROLES.reduce((sum, role) => sum + weightOf(role), 0);
+    const unit = m.rowWidthUnits / (totalWeight + (n - 1) * cfg.slotGapRatio);
+    const gap = unit * cfg.slotGapRatio;
+    const slotWidth = unit;
+    const strategistWidth = unit * cfg.strategistWeight;
     const slotPx = slotWidth / m.unitsPerPx;
     const mode = supportLayoutModeOf(cfg, slotPx);
-    const slots = SUPPORT_ROLES.map((_, i) => ({ x: i * (slotWidth + gap), y: 0, width: slotWidth, height: rowHeight }));
+    let cursor = 0;
+    const slots = SUPPORT_ROLES.map((role) => {
+        const width = unit * weightOf(role);
+        const rect = { x: cursor, y: 0, width, height: rowHeight };
+        cursor += width + gap;
+        return rect;
+    });
     const reservedUnits = cfg.bottomInset + rowHeight + cfg.boardGapRatio * m.visibleHeightUnits;
     return {
         mode,
         rowHeight,
         slotWidth,
+        strategistWidth,
         slotPx,
         slots,
-        slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx),
+        slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx, mode === 'full' ? 1 : 0),
+        strategistLayout: slotLayoutOf(cfg, mode, strategistWidth, rowHeight, m.unitsPerPx, 2),
         boardReserveRatio: cfg.shrinkBoard ? Math.min(0.4, reservedUnits / m.visibleHeightUnits) : 0,
     };
 }
 
-/** 槽內各元素矩形（槽左下為原點）；字級取 max(比例×高, 下限 px 換算) */
-export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number): SupportSlotLayout {
+/**
+ * 槽內各元素矩形（槽左下為原點）；字級取 max(比例×高, 下限 px 換算)。
+ * summaryLines＝摘要佔的行數（0＝不顯示摘要）；職稱、姓名各佔一行，其餘高度平分給摘要行。
+ */
+export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number, summaryLines: number): SupportSlotLayout {
     const pad = h * 0.08;
     const avatarSize = h - pad * 2;
     const avatar: SupportRect = { x: pad, y: pad, width: avatarSize, height: avatarSize };
     const minFont = cfg.minFontPx * unitsPerPx;
     const titleFont = Math.max(minFont, h * cfg.titleFontRatio);
     const nameFont = Math.max(minFont, h * cfg.nameFontRatio);
-    const summaryFont = Math.max(minFont, h * cfg.summaryFontRatio);
     const textX = avatar.x + avatar.width + pad;
     const textW = Math.max(0, w - textX - pad);
-    const base = { avatar, titleFont, nameFont, summaryFont };
     if (mode === 'avatar') {
         const bw = Math.min(avatarSize * 0.62, w - pad * 2);
-        return { ...base, mode, title: null, name: null, summary: null, badge: { x: w - pad - bw, y: pad, width: bw, height: titleFont * 1.15 } };
+        return { mode, avatar, titleFont, nameFont, summaryFont: minFont, title: null, name: null, summary: null, badge: { x: w - pad - bw, y: pad, width: bw, height: titleFont * 1.15 } };
     }
-    if (mode === 'compact') {
-        // 兩行：職稱、姓名，上下各占一半
-        const lineH = (h - pad * 2) / 2;
-        return {
-            ...base, mode, badge: null, summary: null,
-            title: { x: textX, y: pad + lineH, width: textW, height: lineH },
-            name: { x: textX, y: pad, width: textW, height: lineH },
-        };
-    }
-    // 完整版三行：職稱、姓名、一行摘要
-    const lineH = (h - pad * 2) / 3;
+    const n = Math.max(0, Math.floor(summaryLines));
+    const lineH = (h - pad * 2) / (2 + n);
+    // 摘要字級不超過行高（多行摘要時避免行距重疊）
+    const summaryFont = Math.max(minFont, Math.min(h * cfg.summaryFontRatio, lineH / 1.15));
     return {
-        ...base, mode, badge: null,
-        title: { x: textX, y: pad + lineH * 2, width: textW, height: lineH },
-        name: { x: textX, y: pad + lineH, width: textW, height: lineH },
-        summary: { x: textX, y: pad, width: textW, height: lineH },
+        mode, avatar, titleFont, nameFont, summaryFont, badge: null,
+        title: { x: textX, y: pad + lineH * (n + 1), width: textW, height: lineH },
+        name: { x: textX, y: pad + lineH * n, width: textW, height: lineH },
+        summary: n > 0 ? { x: textX, y: pad, width: textW, height: lineH * n } : null,
     };
 }
 

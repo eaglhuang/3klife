@@ -306,10 +306,11 @@ export class BattleSupportRowComposite extends Component {
         const layout = this._layout;
         if (!layout || this._views.length === 0) return;
         const cfg = this._cfg;
-        const sl = layout.slotLayout;
+        const sl0 = layout.slotLayout;
         this._slots.forEach((slot, i) => {
             const v = this._views[i];
             const rect = layout.slots[i];
+            const sl = SUPPORT_ROLES[i] === 'strategist' ? layout.strategistLayout : sl0;
             const filled = v.state !== 'empty';
             this._drawSlotBg(slot.bg, rect, v);
             // 頭像：空槽不顯示；失能灰階；位置與尺寸取版型矩形
@@ -357,7 +358,8 @@ export class BattleSupportRowComposite extends Component {
         label.fontSize = font;
         label.lineHeight = Math.ceil(font * 1.15);
         label.color = color;
-        label.string = clipTextToWidth(text, font, r.width);
+        // 摘要可能有多行（軍師槽：環境、缺口），逐行截字
+        label.string = text.split('\n').map((line) => clipTextToWidth(line, font, r.width)).join('\n');
         label.horizontalAlign = badge ? Label.HorizontalAlign.CENTER : Label.HorizontalAlign.LEFT;
         this._place(label.node, r, badge);
     }
