@@ -21061,12 +21061,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3432",
+      "id": "PROG-2-10422",
+      "title": "年度願望卡面第一批：作品、榜首與連勝",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-30T04:35:06+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 工作清單 F 項與 hero-wishes.json，製作首三種年度願望卡面小插圖：best_work（最好的作品）、top_spot（榜首的滋味）、unbeaten（屹立不搖）。PM 2026-11-30 05:53 裁定正式輸出 512×512 透明 PNG 至 assets/resources/life/wish/；卡框由 UI 獨立疊加。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "三張插圖分別符合 hero-wishes.json 對應願望內容，主題清楚且彼此可區分",
+        "畫面不含可讀文字、字母、數字、水印或 UI 元件",
+        "三張採一致的三國題材手繪遊戲插畫質感與光影",
+        "三張正式檔案皆為 512×512 RGBA PNG，透明背景保留，主體完整並留有卡框疊加空間",
+        "每張解碼記憶體為 1,048,576 bytes（約 1 MiB）；PR 註明圖集狀態供 PM 裁定",
+        "路徑與檔名符合 PM 裁定；不包含卡框或卡面文字"
+      ],
+      "deliverables": [
+        "assets/resources/life/wish/best_work.png",
+        "assets/resources/life/wish/top_spot.png",
+        "assets/resources/life/wish/unbeaten.png"
+      ],
+      "notes": "PM 2026-11-30 05:53 裁定：512×512 透明 PNG、卡框獨立疊加、輸出 assets/resources/life/wish/，先交 best_work／top_spot／unbeaten；每張 RGBA 解碼約 1 MiB；圖集狀態列於 PR 請 PM 確認。",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 385,
-    "in_progress": 9,
+    "in_progress": 10,
     "open": 91,
-    "total": 485
+    "total": 486
   }
 }
