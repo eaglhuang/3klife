@@ -21068,13 +21068,13 @@
       "title": "生活場景：書肆背景圖",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "open",
+      "status": "in-progress",
       "type": "implementation",
       "phase": "M0",
-      "created": "2026-11-29",
-      "created_by_agent": "codex-desktop",
-      "started_at": "",
-      "started_by_agent": "",
+      "created": "2026-11-30",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-30T05:10:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -21115,8 +21115,8 @@
   ],
   "summary": {
     "done": 386,
-    "in_progress": 8,
-    "open": 92,
+    "in_progress": 9,
+    "open": 91,
     "total": 486
   }
 }
