@@ -1,5 +1,5 @@
 /**
- * HeroWishes.test.ts — 武將年度願望（PROG-2-10380，doc_spec_1540）
+ * HeroWishes.test.ts — 武將年度願望（PROG-2-10380，doc_spec_1541）
  * 資料驗證（8～10 種、禁用詞、台詞雙性別）、年初三選一（可注入亂數、排除去年）、進度計算、年末結算（沒達成不扣）。
  */
 import { assert, TestSuite } from './TestRunner';
