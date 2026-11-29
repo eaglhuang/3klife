@@ -8,10 +8,10 @@
 
 | 分片 | 路徑 | 大小 |
 |------|------|------|
-| 文件前言與設計總則（前言 · §1） | `docs/battle-ui-spec-shards/battle-ui-foundation.md` | 35 行 / ~2 KB |
-| UI 佈局區域（§2，含 §2.1–§2.6） | `docs/battle-ui-spec-shards/battle-ui-layout.md` | 225 行 / ~9 KB |
-| 戰場內 UI 與彈窗反饋（§3–§4） | `docs/battle-ui-spec-shards/battle-ui-overlay.md` | 88 行 / ~4 KB |
-| AI 繪圖關鍵字、場景戰法變體、修訂記錄（§5–§7） | `docs/battle-ui-spec-shards/battle-ui-appendix.md` | 68 行 / ~4 KB |
+| 文件前言與設計總則（前言 · §1） | `docs/battle-ui-spec-shards/battle-ui-foundation.md` | 37 行 / ~2 KB |
+| UI 佈局區域（§2，含 §2.1–§2.6） | `docs/battle-ui-spec-shards/battle-ui-layout.md` | 230 行 / ~9 KB |
+| 戰場內 UI 與彈窗反饋（§3–§4） | `docs/battle-ui-spec-shards/battle-ui-overlay.md` | 92 行 / ~4 KB |
+| AI 繪圖關鍵字、場景戰法變體、修訂記錄（§5–§7） | `docs/battle-ui-spec-shards/battle-ui-appendix.md` | 73 行 / ~4 KB |
 
 ## 使用說明
 

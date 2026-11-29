@@ -249,6 +249,7 @@
   "battle.support.summary.gap": "Missing {0}",
   "battle.support.summary.env": "Terrain {0}",
   "battle.support.summary.envNone": "No terrain bonus",
+  "battle.support.summary.sep": " | ",
   "battle.support.summary.staff": "Cap +{0} / Start +{1}",
   "battle.support.summary.logistics": "Food cap +{0}",
   "battle.support.badge.disabled": "Out",
