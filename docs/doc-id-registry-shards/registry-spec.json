@@ -8022,12 +8022,6 @@
     "category": "spec"
   },
   {
-    "id": "doc_spec_1514",
-    "path": "docs/遊戲規格文件/系統規格書/Q版閒置武將季初提案規格書-shards/shard-a.md",
-    "title": "Q版閒置武將季初提案規格書（分片索引） — 0–5 一句話、四種提案、挑人、回覆占用、季末結算",
-    "category": "spec"
-  },
-  {
     "id": "doc_spec_1509",
     "path": "docs/遊戲規格文件/系統規格書/育嬰到傳承加分小彩頭規格書.md",
     "title": "育嬰到傳承加分小彩頭規格書",
@@ -8037,6 +8031,12 @@
     "id": "doc_spec_1510",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-a.md",
     "title": "Q版生活作息與情報找人規格書（分片索引） — 0–2 結論、名詞、作息表算法",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1514",
+    "path": "docs/遊戲規格文件/系統規格書/Q版閒置武將季初提案規格書-shards/shard-a.md",
+    "title": "Q版閒置武將季初提案規格書（分片索引） — 0–5 一句話、四種提案、挑人、回覆占用、季末結算",
     "category": "spec"
   },
   {
@@ -8133,6 +8133,36 @@
     "id": "doc_spec_1534",
     "path": "docs/遊戲規格文件/系統規格書/Q版武將主動求助事件規格書-shards/shard-a.md",
     "title": "Q版武將主動求助事件規格書（分片索引） — 0–4 一句話、觸發、十一種煩惱、解法對應",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1535",
+    "path": "docs/遊戲規格文件/系統規格書/武將街頭讚嘆台詞規格書.md",
+    "title": "武將街頭讚嘆台詞規格書",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1536",
+    "path": "docs/遊戲規格文件/系統規格書/Q版武將主動求助事件規格書-shards/shard-b.md",
+    "title": "Q版武將主動求助事件規格書（分片索引） — 5–10 獎勵、失敗、台詞、共用框架、算例、驗收待問",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1537",
+    "path": "docs/遊戲規格文件/系統規格書/Q版武將主動求助事件規格書.md",
+    "title": "Q版武將主動求助事件規格書（分片索引）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1538",
+    "path": "docs/遊戲規格文件/系統規格書/Q版閒置武將季初提案規格書-shards/shard-b.md",
+    "title": "Q版閒置武將季初提案規格書（分片索引） — 6–9 共用框架、UI、驗收、待決",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1539",
+    "path": "docs/遊戲規格文件/系統規格書/Q版閒置武將季初提案規格書.md",
+    "title": "Q版閒置武將季初提案規格書（分片索引）",
     "category": "spec"
   }
 ]

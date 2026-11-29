@@ -177,6 +177,23 @@ export function floatEffectiveHeight(style: Pick<FloatTextStyle, 'fontSize' | 'p
  * PROG-2-9402：佔位時間依「前一個字的存活時間」判斷，而不是固定視窗。
  * 只存少量數字，不配置節點；過期的鍵會在數量偏多時順便清掉。
  */
+/**
+ * 跳字存活時間換成真實毫秒（PROG-2-10363）：durationMs 是 tween 時間，會被戰場 x2／x3 與敵方回合 x1.5 縮短，
+ * 錯開佔位用的是真實時鐘，要除以倍率才不會佔位比字實際壽命長。倍率夾在 [0.25, 8]，暫停（極小值）時不會算出天文數字。
+ */
+export function floatRealLifeMs(durationMs: number, timeScale: number): number {
+    const scale = Number.isFinite(timeScale) ? Math.min(8, Math.max(0.25, timeScale)) : 1;
+    return durationMs / scale;
+}
+
+/**
+ * 呼叫端手上只有座標、沒有單位 id 時的錯開錨點（PROG-2-10363）：同一格附近的字視為同一錨點，才會依序錯開不疊字。
+ * 世界座標以 0.5 為單位量化（一格約 0.86），y 不參與（同格不同高度仍是同一堆字）。
+ */
+export function floatPositionAnchorKey(pos: { x: number; z: number }): string {
+    return `pos:${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}`;
+}
+
 export class FloatStaggerTracker {
     private readonly records = new Map<string, { busyUntilMs: number; count: number; lastY: number; lastHeight: number }>();
 

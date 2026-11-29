@@ -469,7 +469,8 @@
     "normalOffsetYPx": 30,
     "critOffsetXPx": 44,
     "critOffsetYPx": 46,
-    "critTiltDeg": 9
+    "critTiltDeg": 9,
+    "evictFadeSec": 0.12
   },
   "deathFx": {
     "enabled": true,

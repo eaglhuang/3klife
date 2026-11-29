@@ -181,3 +181,9 @@
 | `doc_task_3400` | docs/agent-briefs/tasks/PROG/PROG-2-10348.md | [PROG-2-10348] 武將生活 v4：喜好作息＋情報找人 |
 | `doc_task_3401` | docs/agent-briefs/tasks/PROG/PROG-2-10356.md | [PROG-2-10356] 年終典禮與季報疊放順序 |
 | `doc_task_3404` | docs/agent-briefs/tasks/PROG/PROG-2-10361.md | [PROG-2-10361] 生活技能深化第一批（QLIFE-05 核心 1+2+3） |
+| `doc_task_3406` | docs/agent-briefs/tasks/PROG/PROG-2-10374.md | [PROG-2-10374] 市井生活場景首批樣稿：鐵匠鋪與鍛造插圖 |
+| `doc_task_3407` | docs/agent-briefs/tasks/PROG/PROG-2-10363.md | [PROG-2-10363] 戰場動態稽核修復 |
+| `doc_task_3408` | docs/agent-briefs/tasks/PROG/PROG-2-10338.md | [PROG-2-10338] 戰場 draw call 來源分解與優化 |
+| `doc_task_3409` | docs/agent-briefs/tasks/PROG/PROG-2-10347.md | [PROG-2-10347] 閒置武將季初提案 |
+| `doc_task_3410` | docs/agent-briefs/tasks/PROG/PROG-2-10368.md | [PROG-2-10368] 武將主動求助事件 |
+| `doc_task_3411` | docs/agent-briefs/tasks/PROG/PROG-2-10386.md | [PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官） |
