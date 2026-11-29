@@ -1,0 +1,49 @@
+{
+  "_note": "資料草案（SPAR 師門切磋）。將併入 assets/resources/data/lineage-config.json 的 guildSpar 區塊，缺欄位 fail-fast。PM 設計，待企劃審定。不含 1495 既有欄位。",
+  "specRef": "doc_spec_1543",
+  "guildSpar": {
+    "minMembers": 3,
+    "requireHomeChild": true,
+    "gatherMood": 3,
+    "gatherLifeSkill": 1,
+    "gatherPerSeason": 6,
+    "invitesPerSeason": 2,
+    "sparCapPerSeason": 4,
+    "perGeneralPerSeason": 2,
+    "pairCooldownSeasons": 1,
+    "wagerToken": 1,
+    "winBonusToken": 2,
+    "consolationToken": 1,
+    "starterTokens": 2,
+    "tokenMintCapPerSeason": 12,
+    "pairFriendshipGain": 1,
+    "pairFriendshipPerSeason": 1,
+    "tokenToHouseScore": 60,
+    "tokenHouseScoreCapPerSeason": 300,
+    "reputationPerSparWin": 1,
+    "houseTier": [2000, 8000, 30000],
+    "tokenItemId": "guildToken",
+    "tokenPurchasable": false,
+    "wagerSilver": 0,
+    "wagerEnergy": 0,
+    "schoolNameTemplates": {
+      "武烈": "{surname}氏武藝會",
+      "經學": "{surname}氏才藝會",
+      "奇謀": "{surname}奇門會",
+      "兼容": "{surname}門同門會",
+      "fallback": "{surname}氏同門會"
+    },
+    "inviteKindByTone": {
+      "武烈": "sparInvite",
+      "經學": "elegantInvite",
+      "奇謀": "elegantInvite",
+      "兼容": "sparInvite"
+    },
+    "gatherPlaceByTone": {
+      "武烈": "drillGround",
+      "經學": "musicRoom",
+      "奇謀": "teaHouse",
+      "兼容": "teaHouse"
+    }
+  }
+}
