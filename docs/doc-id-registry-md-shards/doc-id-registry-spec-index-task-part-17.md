@@ -186,3 +186,4 @@
 | `doc_task_3408` | docs/agent-briefs/tasks/PROG/PROG-2-10338.md | [PROG-2-10338] 戰場 draw call 來源分解與優化 |
 | `doc_task_3409` | docs/agent-briefs/tasks/PROG/PROG-2-10347.md | [PROG-2-10347] 閒置武將季初提案 |
 | `doc_task_3410` | docs/agent-briefs/tasks/PROG/PROG-2-10368.md | [PROG-2-10368] 武將主動求助事件 |
+| `doc_task_3411` | docs/agent-briefs/tasks/PROG/PROG-2-10386.md | [PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官） |
