@@ -20955,12 +20955,66 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3406",
+      "id": "PROG-2-10374",
+      "title": "市井生活場景首批樣稿：鐵匠鋪與鍛造插圖",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-29",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-29T15:29:44+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁定製作首批樣稿：市井大街鐵匠鋪背景一張，以及鍛造技能活動插圖一張；兩張送 PM 審核，通過後才量產其他店面與技能插圖。",
+      "related": [
+        "PROG-2-10226"
+      ],
+      "depends": [],
+      "acceptance": [
+        "鐵匠鋪背景符合市井大街既有 2.5D 半寫實風格，無人物或留空角色位置",
+        "鍛造活動插圖呈現工具、手部與場景，不出現人臉，畫布 1024×1024",
+        "兩張圖路徑符合 PM 指定目錄，供 PM 作風格驗收",
+        "僅交首批兩張樣稿，不量產其他項目"
+      ],
+      "deliverables": [
+        "assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png",
+        "assets/resources/life/skill-art/smithing.png"
+      ],
+      "notes": "2026-11-29 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁定製作鐵匠鋪背景與鍛造活動插圖樣稿 | 阻塞: 等待 PM 審核後再量產",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 385,
-    "in_progress": 7,
+    "in_progress": 8,
     "open": 91,
-    "total": 483
+    "total": 484
   }
 }

@@ -14,6 +14,7 @@ import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
+import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
 import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
 import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
@@ -102,6 +103,7 @@ if (typeof window === 'undefined') {
     runner.register(createYearEndCeremonyPodiumSuite());
     runner.register(createYear1GoalsSuite());
     runner.register(createLifeSkillWorksSuite());
+    runner.register(createHeroRequestsSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
     runner.register(createFunStageLinesSuite());
