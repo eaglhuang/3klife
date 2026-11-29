@@ -21085,9 +21085,10 @@
         "書肆背景 4:3，候選目前 1448x1086，無人物或可讀字且中央動線清楚",
         "詩藝插圖 1024x1024，無人臉或可讀文字，焦點為手部與文房工具",
         "兩張皆通過 125px 縮圖自查並建立正確 Cocos .meta",
-        "本 PR 僅含本批兩張圖與對應 meta 及任務卡登記"
+        "本 PR 僅含本批兩張圖、對應 .meta 與任務卡登記"
       ],
       "deliverables": [
+        "assets/resources/life/mkt/bookshop.meta",
         "assets/resources/life/mkt/bookshop/mkt_bookshop_background.png",
         "assets/resources/life/mkt/bookshop/mkt_bookshop_background.png.meta",
         "assets/resources/life/skill-art/poetry.png",
