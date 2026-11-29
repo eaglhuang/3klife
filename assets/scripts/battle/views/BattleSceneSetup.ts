@@ -79,6 +79,9 @@ export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void 
     if (uiCam) {
       uiCam.clearFlags     = Camera.ClearFlag.DEPTH_ONLY;
       uiCam.targetTexture  = null;
+      // Canvas 預設相機的可見層含 DEFAULT，3D 棋盤／陣營環／陰影會被 Main Camera 與 UI 相機各畫一次（PROG-2-10338 實測 3D draw 全部加倍）。
+      // 戰場的 2D 節點一律在 UI_2D 層，所以 UI 相機拿掉 DEFAULT 只少畫重複的 3D，畫面不變。
+      uiCam.visibility &= ~Layers.Enum.DEFAULT;
     }
   }
 
