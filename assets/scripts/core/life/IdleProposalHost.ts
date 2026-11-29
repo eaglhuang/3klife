@@ -9,9 +9,9 @@ import profileData from '../../../resources/data/life-profile.json';
 import scenesData from '../../../resources/data/life-scenes.json';
 import { resolveProfile } from './LifeFactors';
 import { LifeEnergyBook } from './LifeEnergy';
-import { DEFAULT_LIFE_SKILLS, LifeSkillBook, type LifeSkillsConfig } from './LifeSkills';
+import { DEFAULT_LIFE_SKILLS, type LifeSkillBook, type LifeSkillsConfig } from './LifeSkills';
 import {
-    DEFAULT_IDLE_PROPOSALS, IdleProposalLedger, normalizeIdleProposalSave, proposalLine, replyLine, rollIdleProposals, settleIdleProposal,
+    DEFAULT_IDLE_PROPOSALS, IdleProposalLedger, normalizeIdleProposalSave, proposalLine, replyLine, visitReplyLine, rollIdleProposals, settleIdleProposal,
     type IdleCandidate, type IdleNames, type IdlePersonality, type IdleProposal, type IdleProposalSave, type IdleProposalsConfig, type IdleSettleResult,
 } from './IdleProposals';
 import type { LifeProfileFile } from './types';
@@ -23,6 +23,8 @@ const SCENE_IDS: string[] = ((scenesData as unknown as { scenes: Array<{ id: str
 export interface IdleGeneralView {
     id: string;
     name: string;
+    /** 'male' | 'female'；沒填視為 male（台詞性別參數） */
+    gender?: string;
     personality: IdlePersonality;
     stats: Record<string, number>;
 }
@@ -33,9 +35,10 @@ export interface IdleHostDeps {
     adults(): IdleGeneralView[];
     /** 任何來源（出征、任務、派遣、學府、哺乳…）都算忙 */
     isBusy(generalId: string): boolean;
-    /** 登記占用；失敗（衝突）回 false */
-    acquire(generalId: string, refId: string, since: number, until: number): boolean;
-    release(generalId: string, refId: string): void;
+    /** 共用的生活技能帳本（存檔欄位 lifeSkills，不另存） */
+    skills(): LifeSkillBook;
+    /** 花 1 次每季互動次數；沒次數回 false（准了不占整季，只花這 1 次） */
+    consumeInteraction(): boolean;
     pairFriendship(a: string, b: string): number;
     applyPairFriendship(a: string, b: string, actionId: string): void;
     /** 玩家採納提案的好感（走友誼框架） */
@@ -54,15 +57,15 @@ export interface IdleProposalView {
 
 export interface IdleAnswerResult {
     ok: boolean;
-    reason?: 'none' | 'busy' | 'partner-busy';
+    reason?: 'none' | 'busy' | 'partner-busy' | 'quota';
     reply: string;
+    /** 被拜訪者在大廳回的一句（只有 visit 型准了才有；依其性別選句） */
+    visitReply?: { generalId: string; text: string };
 }
-
-export const idleRefId = (season: number, generalId: string): string => `idle:${season}:${generalId}`;
 
 export class IdleProposalHost {
     public readonly ledger = new IdleProposalLedger();
-    public readonly skills: LifeSkillBook;
+    public get skills(): LifeSkillBook { return this._deps.skills(); }
     public readonly energy: LifeEnergyBook;
 
     public constructor(
@@ -72,7 +75,6 @@ export class IdleProposalHost {
         save?: unknown,
     ) {
         const s = normalizeIdleProposalSave(save);
-        this.skills = new LifeSkillBook(_skillCfg, undefined, s?.skills);
         this.energy = new LifeEnergyBook(undefined, s?.energy);
         if (s) this.ledger.restore(s.ledger);
     }
@@ -133,7 +135,7 @@ export class IdleProposalHost {
         return { proposal: { ...p }, generalName: g.name, text: proposalLine(this._cfg, p, g.personality, this._names(p)), acceptLabel: this._cfg.labels.accept, declineLabel: this._cfg.labels.decline };
     }
 
-    /** 玩家回覆。准了：占用（本人＋約的同好）、記好感；下次吧：沒有任何懲罰，同季不再問。 */
+    /** 玩家回覆。准了：花 1 次互動、記好感；下次吧：沒有任何懲罰，同季不再問。 */
     public answer(generalId: string, accept: boolean): IdleAnswerResult {
         this.ensureSeason();
         const p = this.ledger.pendingFor(generalId);
@@ -142,19 +144,20 @@ export class IdleProposalHost {
             this.ledger.answer(generalId, 'declined');
             return { ok: true, reply: replyLine(this._cfg, false, p.lineIdx) };
         }
-        const refId = idleRefId(p.season, generalId);
         const partner = p.type === 'pair' ? p.partnerId : undefined;
+        const visited = p.type === 'visit' ? p.partnerId : undefined;
         if (this._deps.isBusy(generalId)) { this.ledger.answer(generalId, 'failed'); return { ok: false, reason: 'busy', reply: '' }; }
         if (partner && this._deps.isBusy(partner)) { this.ledger.answer(generalId, 'failed'); return { ok: false, reason: 'partner-busy', reply: '' }; }
-        if (!this._deps.acquire(generalId, refId, p.season, p.season + 1)) { this.ledger.answer(generalId, 'failed'); return { ok: false, reason: 'busy', reply: '' }; }
-        if (partner && !this._deps.acquire(partner, refId, p.season, p.season + 1)) {
-            this._deps.release(generalId, refId);
-            this.ledger.answer(generalId, 'failed');
-            return { ok: false, reason: 'partner-busy', reply: '' };
-        }
+        // 只花 1 次互動；沒次數時提案保持待回覆，玩家仍可選「下次吧」
+        if (!this._deps.consumeInteraction()) return { ok: false, reason: 'quota', reply: '' };
         this.ledger.answer(generalId, 'accepted');
         this._deps.applyAdopted(generalId, this._cfg.adoptedAction);
-        return { ok: true, reply: replyLine(this._cfg, true, p.lineIdx) };
+        const v = visited ? this._deps.adults().find(x => x.id === visited) : undefined;
+        return {
+            ok: true,
+            reply: replyLine(this._cfg, true, p.lineIdx),
+            ...(v ? { visitReply: { generalId: v.id, text: visitReplyLine(this._cfg, v.gender, p.lineIdx, { general: this._name(generalId), partner: v.name }) } } : {}),
+        };
     }
 
     /** 換季：結算所有已准的提案、釋放占用；回報供季報顯示。 */
@@ -162,9 +165,6 @@ export class IdleProposalHost {
         const out: IdleSettleResult[] = [];
         for (const p of this.ledger.accepted()) {
             const r = settleIdleProposal(this._cfg, p, { skills: this.skills, energy: this.energy, applyPairFriendship: (a, b, act) => this._deps.applyPairFriendship(a, b, act) }, this._names(p));
-            const refId = idleRefId(p.season, p.generalId);
-            this._deps.release(p.generalId, refId);
-            if (p.type === 'pair' && p.partnerId) this._deps.release(p.partnerId, refId);
             this.ledger.markSettled(p.generalId);
             out.push(r);
         }
@@ -172,6 +172,6 @@ export class IdleProposalHost {
     }
 
     public save(): IdleProposalSave | null {
-        return normalizeIdleProposalSave({ ledger: this.ledger.snapshot(), skills: this.skills.snapshot(), energy: this.energy.snapshot() });
+        return normalizeIdleProposalSave({ ledger: this.ledger.snapshot(), energy: this.energy.snapshot() });
     }
 }

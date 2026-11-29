@@ -5848,7 +5848,13 @@ export class LobbyScene extends Component {
         if (!this.isValid) return;
         const name = services().session.hallStageProfile(generalId)?.name ?? '';
         if (result.ok && result.reply) this._showToast(`${name}：${result.reply}`);
+        else if (!result.ok && result.reason === 'quota') this._showToast(services().i18n.t('ui.idleProposal.noQuota'));
         else if (!result.ok && result.reason) this._showToast(services().i18n.t('ui.idleProposal.busy'));
+        // 被拜訪者在大廳回一句（依其性別選句）
+        if (result.ok && result.visitReply) {
+            const vName = services().session.hallStageProfile(result.visitReply.generalId)?.name ?? '';
+            this.scheduleOnce(() => { if (this.isValid) this._showToast(`${vName}：${result.visitReply!.text}`); }, 1.6);
+        }
         this._lobbyHall?.refreshStage(Date.now() / 1000);
     }
 

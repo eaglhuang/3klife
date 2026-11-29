@@ -36,6 +36,8 @@ export interface IdleProposalsConfig {
     occupancyKind: string;
     labels: { accept: string; decline: string };
     lines: Record<IdleProposalType, Record<IdlePersonality, string[]>>;
+    /** 被拜訪者的回應，依性別選句；{general}{partner} 代入 */
+    visitReplies: { male: string[]; female: string[] };
     doneLines: { accepted: string[]; declined: string[]; settled: Record<IdleProposalType, string> };
 }
 
@@ -72,6 +74,7 @@ export function validateIdleProposalsConfig(c: IdleProposalsConfig): IdleProposa
     if (!c.adoptedAction) errs.push('adoptedAction 缺少');
     if (!c.occupancyKind) errs.push('occupancyKind 缺少');
     if (!c.labels?.accept || !c.labels?.decline) errs.push('labels 缺少');
+    for (const g of ['male', 'female'] as const) if (!c.visitReplies?.[g]?.length) errs.push(`visitReplies.${g} 至少一句`);
     if (!c.doneLines?.accepted?.length || !c.doneLines?.declined?.length) errs.push('doneLines.accepted/declined 至少一句');
     if (errs.length > 0) throw new Error(`idle-proposals.json 無效：${errs.join('；')}`);
     return c;
@@ -263,6 +266,12 @@ export function replyLine(cfg: IdleProposalsConfig, accepted: boolean, idx: numb
     return ls[Math.abs(idx) % ls.length];
 }
 
+/** 被拜訪者回的一句；gender 為 'female' 走女句，其餘走男句。 */
+export function visitReplyLine(cfg: IdleProposalsConfig, gender: string | undefined, idx: number, n: { general: string; partner: string }): string {
+    const ls = gender === 'female' ? cfg.visitReplies.female : cfg.visitReplies.male;
+    return ls[Math.abs(idx) % ls.length].replace(/\{general\}/g, n.general).replace(/\{partner\}/g, n.partner);
+}
+
 // ───────────────────────── 帳本 ─────────────────────────
 
 export interface IdleLedgerSnapshot { season: number | null; entries: IdleProposal[] }
@@ -387,10 +396,9 @@ export function settleIdleProposal(cfg: IdleProposalsConfig, p: IdleProposal, de
 
 // ───────────────────────── 存檔 ─────────────────────────
 
-/** 存檔欄位：帳本＋技能經驗＋精力（生活系統尚無其他落地處，先放這裡；之後生活存檔統一時搬走）。 */
+/** 存檔欄位：帳本＋精力。技能經驗走共用存檔欄位 lifeSkills，不在這裡。 */
 export interface IdleProposalSave {
     ledger: IdleLedgerSnapshot;
-    skills: Record<string, Record<string, number>>;
     energy: Record<string, number>;
 }
 
@@ -400,19 +408,9 @@ export function normalizeIdleProposalSave(raw: unknown): IdleProposalSave | null
     if (!r || typeof r !== 'object') return null;
     const ledger = new IdleProposalLedger();
     ledger.restore(r.ledger);
-    const skills: Record<string, Record<string, number>> = {};
-    if (r.skills && typeof r.skills === 'object') {
-        for (const id of Object.keys(r.skills)) {
-            const src = r.skills[id];
-            if (!src || typeof src !== 'object') continue;
-            const o: Record<string, number> = {};
-            for (const k of Object.keys(src)) if (typeof src[k] === 'number' && src[k] >= 0) o[k] = src[k];
-            skills[id] = o;
-        }
-    }
     const energy: Record<string, number> = {};
     if (r.energy && typeof r.energy === 'object') for (const k of Object.keys(r.energy)) if (typeof r.energy[k] === 'number') energy[k] = r.energy[k];
     const snap = ledger.snapshot();
-    if (snap.season === null && Object.keys(skills).length === 0 && Object.keys(energy).length === 0) return null;
-    return { ledger: snap, skills, energy };
+    if (snap.season === null && Object.keys(energy).length === 0) return null;
+    return { ledger: snap, energy };
 }

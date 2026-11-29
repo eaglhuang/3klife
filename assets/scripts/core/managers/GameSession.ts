@@ -79,8 +79,8 @@ import type { SpiritCard } from '../models/SpiritCard';
 import type { MentorCard } from '../models/MentorCard';
 import { FriendshipService } from '../services/FriendshipService';
 import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
+import { InteractionQuota } from '../../ui/life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
-import type { LifeSkillBook } from '../life/LifeSkills';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
@@ -705,7 +705,7 @@ export interface BattleRecordResult extends BattleSettlement {
 
 /** 心智台詞引用任務牆用的短名（PROG-2-9146） */
 /** 占用矩陣在指派入口實際套用的占用種類：登記表三種＋待產；其餘舊系統各自管忙碌（PROG-2-9482） */
-const MATRIX_GATED_KINDS: readonly OccupancyKind[] = ['academy', 'mentorAssign', 'nursing', 'medical', 'homeWar', 'idleProposal'];
+const MATRIX_GATED_KINDS: readonly OccupancyKind[] = ['academy', 'mentorAssign', 'nursing', 'medical', 'homeWar'];
 
 const MIND_BOARD_LABEL: Readonly<Record<HallBoardKey, string>> = Object.freeze({ Military: '軍務', Domestic: '內政', Expedition: '遠征' });
 
@@ -2078,8 +2078,15 @@ export class GameSession implements AcademyRecordPort {
     /** 場景／技能顯示名解析（大廳掛 i18n；沒掛就顯示 id） */
     public idleNameResolver: ((kind: 'scene' | 'skill', id: string) => string) | null = null;
 
+    /** 每季互動次數（QSOC-01 4.4.1）；提案准了只花 1 次，不占整季。額度尚未進存檔，讀檔後當季視為重置。 */
+    private _interactionQuota = new InteractionQuota();
+    private _idleQuota(): InteractionQuota {
+        this._interactionQuota.onSeasonChange(this._clock.state.totalSeasonsElapsed);
+        return this._interactionQuota;
+    }
+
     private _idleBusy(personId: string): boolean {
-        return !this._occupancy.checkAssign(personId, 'idleProposal').allowed
+        return !this._occupancy.checkAssign(personId, 'hallMission').allowed
             || this._sortieSupport.strategistUid === personId || this._sortieSupport.deputyUid === personId
             || this._travel?.targetId === personId;
     }
@@ -2097,14 +2104,12 @@ export class GameSession implements AcademyRecordPort {
                         const raw = g as unknown as Record<string, unknown>;
                         const stats: Record<string, number> = {};
                         for (const key of ['str', 'int', 'lea', 'pol', 'cha']) stats[key] = Number(raw[key] ?? g.stats?.[key as 'str'] ?? 0);
-                        return { id: g.id, name: g.name, personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]), stats };
+                        return { id: g.id, name: g.name, gender: g.gender === '女' || g.gender === 'female' ? 'female' : 'male', personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]), stats };
                     });
             },
             isBusy: (id) => this._idleBusy(id),
-            acquire: (id, refId, since, until) => {
-                try { this._occupancy.acquire({ personId: id, kind: 'idleProposal', refId, since, until }); return true; } catch { return false; }
-            },
-            release: (id, refId) => { this._occupancy.release({ personId: id, kind: 'idleProposal', refId }); },
+            skills: () => this._lifeSkills,
+            consumeInteraction: () => { const r = this._idleQuota().consume(); return r === 'free' || r === 'extra'; },
             pairFriendship: (a, b) => this.pairAffinity(a, b),
             applyPairFriendship: (a, b, actionId) => { this.applyFriendshipAction(actionId, a, b); },
             applyAdopted: (id, actionId) => { this.applyFriendshipAction(actionId, id); },
@@ -2119,15 +2124,12 @@ export class GameSession implements AcademyRecordPort {
     /** 點到該武將時的提案泡泡；沒有待回覆提案回 null */
     public idleProposalView(generalId: string): IdleProposalView | null { return this._idleProposalHost().view(generalId); }
 
-    /** 玩家回覆提案：准了＝占用整季＋好感；下次吧＝無懲罰、同季不再問。成功時自動存檔 */
+    /** 玩家回覆提案：准了＝只花 1 次互動＋好感；下次吧＝無懲罰、同季不再問。成功時自動存檔 */
     public async answerIdleProposal(generalId: string, accept: boolean): Promise<IdleAnswerResult> {
         const result = this._idleProposalHost().answer(generalId, accept);
         if (result.ok && this._autoSave && this._save) await this.save();
         return result;
     }
-
-    /** 生活技能帳本與精力（QLIFE-03 人物頁讀取用，同一份資料） */
-    public get lifeSkillBook(): LifeSkillBook { return this._idleProposalHost().skills; }
 
     private _settleIdleProposals(): IdleSettleResult[] { return this._idleProposalHost().settleAll(); }
 

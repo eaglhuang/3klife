@@ -8,8 +8,8 @@
 > **規格代碼**：`QLIFE-04`　**任務卡**：PROG-2-10347　**狀態**：規格＋雛形（數值 PM 暫定、全放 JSON）
 > **裁決來源**：PM 首年缺口盤點（閒置武將自己舉手提案）。
 > **上游（只引用、不修改）**：`doc_spec_1499` 生活技能（六項技能、場景、練習公式）、`doc_spec_1496` 生活精力、`doc_spec_1248` 人員占用框架、第 8 框架友誼（`friendship-action-weights.json`）。
-> **資料檔**：`idle-proposals.json`（新）；另在 `occupancy-matrix.json` 加 `idleProposal`、`friendship-action-weights.json` 加三項、`life-energy.json` 加四個事件。
-> **程式**：`assets/scripts/core/life/IdleProposals.ts`（挑人、帳本、結算）、`IdleProposalHost.ts`（接占用／友誼）、GameSession 接線、`LobbyScene._onHallActorTap` 泡泡入口。
+> **資料檔**：`idle-proposals.json`（新）；另在 `friendship-action-weights.json` 加三項、`life-energy.json` 加四個事件。
+> **程式**：`assets/scripts/core/life/IdleProposals.ts`（挑人、帳本、結算）、`IdleProposalHost.ts`（接互動次數／友誼）、GameSession 接線、`LobbyScene._onHallActorTap` 泡泡入口。
 > **文案規則**：台詞不得出現「AI」「系統」「血統」「遺傳」；引導官稱阿米（本書台詞沒有用到）。
 
 ## 1 一句話
@@ -27,7 +27,7 @@
 
 ## 3 誰會舉手、提什麼
 
-**候選**：年滿 16 歲、可部署（沒死、沒被囚、沒在培育）、沒出任軍師／副將、沒有任何擋住 `idleProposal` 的占用（太守、大廳任務、派遣、學府、傭兵、待產…）。
+**候選**：年滿 16 歲、可部署（沒死、沒被囚、沒在培育）、沒出任軍師／副將、沒有任何擋住大廳任務的占用（太守、大廳任務、派遣、學府、傭兵、待產…）。
 
 **人數**：由 `pickCount` 抽 1／2／3 人（50%／35%／15%），不超過候選數；沒候選就沒有提案。
 
@@ -43,13 +43,14 @@
 
 **種子**：人數與挑人用 `createLifeRngFor('*', 季, 0, salt)`，各人挑提案用 `createLifeRngFor(武將 id, 季, 0, 'idle-type')`（FNV-1a＋mulberry32，與 QLIFE-01 同一套派生法）。候選先依 id 排序，所以同一季同一批候選永遠同結果。帳本一旦寫入該季就不再擲，**存讀檔不重抽**。
 
-## 4 玩家回覆與占用
+## 4 玩家回覆與互動次數
 
 - 大廳：提案者頭頂掛「！」並優先上場（走既有自告奮勇的上場與標記機制）；點他出泡泡，上面是依個性與類型的白話台詞（`idle-proposals.json` 的 `lines`），按鈕為「准了／下次吧」。泡泡逾時收起不算回覆（標記留著）。
-- **准了**：檢查本人與同伴仍閒置 → 登記占用 `idleProposal`（refId `idle:<季>:<武將 id>`，一季；pair 兩人都占）→ 立刻記一次好感 `idle_proposal_adopted`（+2，被採納的開心）→ 顯示武將一句反應。占用期間擋出征、內政、大廳任務、派遣、歷練、傭兵、商隊、學府，放行家業、守城、哺乳、待產、母國牽掛（`occupancy-matrix.json`）。
-- 准了卻因同伴忙碌失敗：提案作廢、不留占用、提示一句，不扣任何東西。
-- **下次吧**：只改帳本狀態，不占用、不扣好感；同季不再問。
+- **准了**：檢查本人與同伴仍閒置 → 只花 1 次每季互動次數（`InteractionQuota`，每季 6 次框架；**不占整季、不寫占用**）→ 立刻記一次好感 `idle_proposal_adopted`（+2）→ 顯示武將一句反應。拜訪型另外由被拜訪者在大廳回一句（`visitReplies`，依其性別選男／女句）。換季時才結算獎勵。
+- 准了卻因同伴忙碌失敗：提案作廢、提示一句，不扣任何東西。
+- 本季互動次數用完：提示一句，提案仍保留，玩家可改選「下次吧」。
+- **下次吧**：只改帳本狀態，不花次數、不扣好感；同季不再問。
 
 ## 5 季末結算
 
-換季時先結算上一季所有已准的提案（技能經驗、精力、配對友誼）→ 釋放占用 → 新一季擲骰。結算摘要一句一則放進 `SeasonAdvancedPayload.idleProposalLines`（季報可顯示）。生活技能經驗與精力暫存在 GameSession 的 `lifeSkillBook`（與 QLIFE-03 人物頁同一份資料）。
+換季時先結算上一季所有已准的提案（技能經驗、精力、配對友誼）→ 新一季擲骰。結算摘要一句一則放進 `SeasonAdvancedPayload.idleProposalLines`（季報可顯示）。生活技能經驗直接寫進 GameSession 的 `lifeSkills`（存檔欄位 `lifeSkills`，與 QLIFE-03 人物頁同一份）；精力走既有 `LifeEnergyBook`。
