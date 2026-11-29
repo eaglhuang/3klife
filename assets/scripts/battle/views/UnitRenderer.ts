@@ -1402,7 +1402,7 @@ export class UnitRenderer extends Component {
         else if (view.usingHeroModel) view.modelRoot.active = true;
         const fx = side?.x ?? p.x;
         const fy = side?.y ?? p.y - config.labelToFoot;
-        this.syncGeneralSilhouette(view, faction, shown, fx, fy);
+        if (general) this.syncGeneralFallback(view, faction, general, config.path, shown, fx, fy);
         if (shown) {
           if (view.bodyFoot) { view.bodyFoot.x = fx; view.bodyFoot.y = fy; view.bodyFoot.labelToFoot = config.labelToFoot; }
           else view.bodyFoot = { x: fx, y: fy, labelToFoot: config.labelToFoot };
@@ -1410,7 +1410,7 @@ export class UnitRenderer extends Component {
       } else {
         view.bodyFoot = undefined; this.spineUnits.remove(`general:${faction}`); if (view.usingHeroModel) view.modelRoot.active = true;
         const p = view.labelNode.position; const side = this.generalSidelineFoot(faction);
-        this.syncGeneralSilhouette(view, faction, false, side?.x ?? p.x, side?.y ?? p.y - STANDEE_HEIGHT_PX);
+        if (general) this.syncGeneralFallback(view, faction, general, undefined, false, side?.x ?? p.x, side?.y ?? p.y - STANDEE_HEIGHT_PX);
       }
     });
     perfEnd('generalViews', t); t = perfBegin();
@@ -1734,7 +1734,7 @@ export class UnitRenderer extends Component {
       view.bodyNode.active = false;
       view.modelRoot.active = false;
       // PROG-2-10154：有可用 Spine 時不載 3D 主將（貼圖約 190MB 卻被 Spine 蓋掉）；Spine 沒有或載不起來才載後備
-      if (!view.heroLoading && !view.heroFailed && shouldLoadHeroModel(this.generalSpine(general, faction)?.path, path => this.spineUnits.hasFailed(path))) {
+      if (!view.heroLoading && !view.heroFailed && this.generalStandees.hasFailed(`general:${faction}`) && shouldLoadHeroModel(this.generalSpine(general, faction)?.path, path => this.spineUnits.hasFailed(path))) {
         void this.ensureGeneralHeroModel(view, faction);
       }
     }
@@ -1755,18 +1755,31 @@ export class UnitRenderer extends Component {
     if (!config) this.spineUnits.remove(`general:${faction}`);
     if (shown) view.modelRoot.active = false;
     else if (view.usingHeroModel) view.modelRoot.active = true;
-    this.syncGeneralSilhouette(view, faction, shown, side?.x ?? label.x, side?.y ?? label.y - (config?.labelToFoot ?? STANDEE_HEIGHT_PX));
+    this.syncGeneralFallback(view, faction, general, config?.path, shown, side?.x ?? label.x, side?.y ?? label.y - (config?.labelToFoot ?? STANDEE_HEIGHT_PX));
   }
 
   /**
-   * 場邊主將的最後一層後備（PROG-2-10379）：Spine 沒顯示、3D 主將模型也確定載不到時，畫陣營色人形剪影；
-   * 其餘情況（Spine 顯示中、3D 模型可用、還在載入）一律收掉剪影。
+   * 場邊主將缺 Spine 時的逐層後備（PROG-2-10379）：本人立繪站牌 → 3D 主將模型 → 陣營色人形剪影。
+   * 站牌排第一：3D 模型是通用人偶（認不出是誰、貼圖約 190MB），本人立繪才看得出是呂布；站牌所有候選圖都載不到才退 3D，3D 也載不到才畫剪影。
+   * Spine 顯示中、或 Spine 還在載入（尚未確定失敗）時一律收掉後備外觀。
    */
-  private syncGeneralSilhouette(view: GeneralView, faction: Faction, spineShown: boolean, x: number, y: number): void {
+  private syncGeneralFallback(view: GeneralView, faction: Faction, general: { id: string }, spinePath: string | undefined, spineShown: boolean, x: number, y: number): void {
     const id = `general:${faction}`;
-    if (!spineShown && !view.usingHeroModel && view.heroFailed) {
+    if (spineShown || !needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path))) {
+      this.generalStandees.remove(id);
+      this.silhouettes.remove(id);
+      return;
+    }
+    if (this.generalStandees.sync(id, general.id, x, y, view.labelNode.active)) {
+      view.modelRoot.active = false;
+      this.silhouettes.remove(id);
+      return;
+    }
+    if (!this.generalStandees.hasFailed(id)) return; // 站牌還在載入
+    if (!view.usingHeroModel && !view.heroLoading && !view.heroFailed) void this.ensureGeneralHeroModel(view, faction);
+    if (!view.usingHeroModel && !view.heroLoading && view.heroFailed) {
       this.silhouettes.sync(id, silhouetteSpecFor(faction === Faction.Enemy, null, true), x, y, view.labelNode.active);
-    } else if (this.silhouettes.has(id)) this.silhouettes.remove(id);
+    } else this.silhouettes.remove(id);
   }
 
   /** 武將出招：Spine 武將播一次長槍突刺 */
