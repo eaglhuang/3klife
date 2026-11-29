@@ -215,3 +215,4 @@
 | `doc_spec_1531` | docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-e/shard-e-part-1.md | Q版生活系統規格書（分片索引） — 6 主角互動 |
 | `doc_spec_1532` | docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-e/shard-e-part-2.md | 6.8.8 驗收 |
 | `doc_spec_1533` | docs/遊戲規格文件/系統規格書/Q版生活系統規格書.md | Q版生活系統規格書（分片索引） |
+| `doc_spec_1534` | docs/遊戲規格文件/系統規格書/Q版武將主動求助事件規格書-shards/shard-a.md | Q版武將主動求助事件規格書（分片索引） — 0–4 一句話、觸發、十一種煩惱、解法對應 |
