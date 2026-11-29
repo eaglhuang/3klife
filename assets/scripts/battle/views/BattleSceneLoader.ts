@@ -248,34 +248,44 @@ export async function prewarmVfxPools(): Promise<void> {
 }
 
 /**
- * 特效粒子啟動預熱（PROG-2-10363）：prewarmVfxPools 只把 prefab 實例化進池（未啟用），
- * 第一次真的播放時才跑粒子系統 onEnable／材質建立，實測 cfxr_aura_runic 首播單幀 147ms。
- * 這裡在戰場載入階段（載入畫面還蓋著）逐個把池內實例搬到畫面外啟用一個時間片再收回，
- * 之後戰中首播就不用付這筆成本。全程有時間預算，超過就停（沒預熱到的維持舊行為：首播時才建）。
+ * 特效粒子首次繪製預熱（PROG-2-10363）：prewarmVfxPools 只把 prefab 實例化進池（未啟用），
+ * 第一次真的播放時才跑粒子系統 onEnable、材質建立與首次繪製（著色器／貼圖上傳），實測 cfxr_aura_runic 首播單幀 50～147ms。
+ * 這裡在戰場載入階段（單位與 HUD 都還沒出現）把池內實例放到棋盤中央、縮到肉眼看不見（0.1%）啟用，
+ * 讓引擎真的畫過兩三幀（畫面外的節點會被視錐剔除、不會觸發繪製，所以不能放遠處）再收回池。
+ * 分批（每批 4 個）進行並有時間預算，超過就停（沒預熱到的維持舊行為：首播時才建）。
  * 記憶體：只動池內已存在的實例，不新增實例；離開戰場時 pool.clear() 一併釋放。
  * Unity 對照：Shader.WarmupAllShaders / ParticleSystem.Simulate 預跑一幀。
  */
-export async function warmVfxParticles(host: Node | null, budgetMs = 1500): Promise<number> {
+export async function warmVfxParticles(host: Node | null, budgetMs = 2500): Promise<number> {
   if (!host || !isValid(host)) return 0;
   const pool = services().pool;
-  const farAway = new Vec3(99999, 99999, 0);
+  const center = new Vec3(0, 0, 0);
+  const tiny = new Vec3(0.001, 0.001, 0.001);
+  const ids = VFX_BLOCK_REGISTRY.filter((block) => !!block.prefabPath && pool.isRegistered(block.id)).map((block) => block.id);
   const start = Date.now();
   let warmed = 0;
-  for (const block of VFX_BLOCK_REGISTRY) {
-    if (!block.prefabPath || !pool.isRegistered(block.id)) continue;
+  for (let i = 0; i < ids.length; i += 4) {
     if (Date.now() - start > budgetMs || !isValid(host)) break;
-    const node = pool.acquire(block.id);
-    if (!node) continue;
+    const batch: Array<{ id: string; node: Node; scale: Vec3 }> = [];
     try {
-      node.parent = host;
-      node.setWorldPosition(farAway);
-      node.active = true;
-      await new Promise<void>((resolve) => setTimeout(resolve, 16));
-      warmed++;
+      for (const id of ids.slice(i, i + 4)) {
+        const node = pool.acquire(id);
+        if (!node) continue;
+        batch.push({ id, node, scale: node.scale.clone() });
+        node.parent = host;
+        node.setWorldPosition(center);
+        node.setScale(tiny);
+        node.active = true;
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+      warmed += batch.length;
     } catch (error) {
-      UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleSceneLoader] 特效粒子預熱略過: ${block.id}`, error);
+      UCUFLogger.warn(LogCategory.LIFECYCLE, '[BattleSceneLoader] 特效粒子預熱略過一批', error);
     } finally {
-      pool.release(block.id, node);
+      for (const { id, node, scale } of batch) {
+        node.setScale(scale);
+        pool.release(id, node);
+      }
     }
   }
   return warmed;

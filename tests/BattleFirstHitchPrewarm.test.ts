@@ -38,6 +38,7 @@ export function createBattleFirstHitchPrewarmSuite(): TestSuite {
         const src = read('assets/scripts/battle/views/BattleSceneLoader.ts');
         const fn = between(src, 'export async function warmVfxParticles', 'export async function prewarmBattleAudioClips');
         assert.contains(fn, 'budgetMs');
+        assert.contains(fn, 'setScale(tiny)', '要縮到看不見但仍在畫面內，畫面外會被剔除而沒預熱到');
         assert.contains(fn, 'pool.release(');
     });
 

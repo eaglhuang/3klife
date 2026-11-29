@@ -437,10 +437,14 @@ export function prewarmUltCutinOverlay(parent: Node | null | undefined, config: 
     const parts = buildParts(parent, config, viewW, viewH, true, DEFAULT_PLACEHOLDER_STYLE, false);
     parts.barTop.getComponent(UIOpacity)!.opacity = 0;
     parts.barBottom.getComponent(UIOpacity)!.opacity = 0;
+    // 透明度 0 的節點引擎不會送去繪製、等於沒預熱；改成 1／255（肉眼看不見）讓它們真的畫過一兩幀
+    for (const op of [parts.dim.opacity, parts.flash.opacity, parts.burst.opacity, parts.textOpacity, parts.placeholder?.opacity]) {
+      if (op) op.opacity = 1;
+    }
     parts.nameLabel.string = config.generalName || '奧義';
     parts.skillLabel.string = config.skillName || '奧義';
     parent.addChild(parts.root);
-    setTimeout(() => { if (parts.root.isValid) parts.root.destroy(); }, 100);
+    setTimeout(() => { if (parts.root.isValid) parts.root.destroy(); }, 150);
   } catch {
     // 預熱失敗不影響戰鬥：第一次施放時照舊現建
   }

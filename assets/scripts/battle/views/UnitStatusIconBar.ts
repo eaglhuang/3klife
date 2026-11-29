@@ -80,8 +80,9 @@ interface IconSlot {
   graphics: Graphics | null;
   label: Label;
   /** 右下角剩餘回合數、右上角層數「×N」（PROG-2-9731）；字級顏色讀 data/battle-ui-feedback.json */
-  turnsLabel: Label;
-  stackLabel: Label;
+  /** 角標小字按需建立（PROG-2-10363）：多數圖示沒有層數與回合數，不必一開始就建兩個 Label */
+  turnsLabel: Label | null;
+  stackLabel: Label | null;
   /** 目前畫的是哪一種；用來避免重複重畫 */
   drawnKey: string;
 }
@@ -256,9 +257,7 @@ export class UnitStatusIconBar {
     label.overflow = Label.Overflow.NONE;
 
     if (this.layers) setCacheModeDeferred(label, Label.CacheMode.BITMAP);
-    const turnsLabel = this.makeBadgeLabel(textHolder, 'Turns', Label.HorizontalAlign.RIGHT, 4, -ICON_SIZE * 0.3);
-    const stackLabel = this.makeBadgeLabel(textHolder, 'Stacks', Label.HorizontalAlign.RIGHT, 4, ICON_SIZE * 0.34);
-    const slot: IconSlot = { node, textNode: textHolder, disc, graphics, label, turnsLabel, stackLabel, drawnKey: '' };
+    const slot: IconSlot = { node, textNode: textHolder, disc, graphics, label, turnsLabel: null, stackLabel: null, drawnKey: '' };
     this.slots[index] = slot;
     return slot;
   }
@@ -287,17 +286,22 @@ export class UnitStatusIconBar {
   private applyBadges(slot: IconSlot, entry: StatusIconEntry): void {
     const cfg = getBattleUiFeedback().statusBadge;
     const texts = statusBadgeTexts(entry.stacks, entry.turns, cfg.stackPrefix);
-    const set = (label: Label, text: string, size: number, color: Rgba): void => {
-      label.node.active = text.length > 0;
-      if (!text) return;
-      label.string = text;
-      label.fontSize = size;
-      label.color = toColor(color);
-      label.outlineColor = toColor(cfg.outlineColor);
-      label.outlineWidth = cfg.outlineWidth;
+    const set = (label: Label | null, make: () => Label, text: string, size: number, color: Rgba): Label | null => {
+      if (!text) {
+        if (label) label.node.active = false;
+        return label;
+      }
+      const target = label ?? make();
+      target.node.active = true;
+      target.string = text;
+      target.fontSize = size;
+      target.color = toColor(color);
+      target.outlineColor = toColor(cfg.outlineColor);
+      target.outlineWidth = cfg.outlineWidth;
+      return target;
     };
-    set(slot.turnsLabel, texts.turns, cfg.turnsFontSize, cfg.turnsColor);
-    set(slot.stackLabel, texts.stack, cfg.stackFontSize, cfg.stackColor);
+    slot.turnsLabel = set(slot.turnsLabel, () => this.makeBadgeLabel(slot.textNode, 'Turns', Label.HorizontalAlign.RIGHT, 4, -ICON_SIZE * 0.3), texts.turns, cfg.turnsFontSize, cfg.turnsColor);
+    slot.stackLabel = set(slot.stackLabel, () => this.makeBadgeLabel(slot.textNode, 'Stacks', Label.HorizontalAlign.RIGHT, 4, ICON_SIZE * 0.34), texts.stack, cfg.stackFontSize, cfg.stackColor);
   }
 
   private ensureOverflowLabel(): Label {

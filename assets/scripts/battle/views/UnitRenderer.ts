@@ -430,16 +430,48 @@ export class UnitRenderer extends Component {
    * 子陣營由雙方主將決定（與 ensureTroopFormation 同一規則）。記憶體：這些 prefab 本來就會在戰中載入，只是提前；離開戰場時 destroy 清掉快取。
    */
   public prewarmTroopFormations(troopTypes: ReadonlyArray<string>, generalIds: ReadonlyArray<string | null | undefined>): Promise<void> {
+    this.ensureRoots();
     const subFactions = new Set<SubFaction>([SubFaction.Shu]);
     for (const id of generalIds) if (id) subFactions.add(GENERAL_SUBFACTION_MAP[id] ?? SubFaction.Shu);
-    const loads: Promise<unknown>[] = [];
+    const loads: Promise<{ prefab: Prefab | null; entry: TroopUnitAssetEntry }>[] = [];
     for (const raw of new Set(troopTypes)) {
       const entry = TROOP_UNIT_ASSET_CATALOG[raw as TroopType];
       if (!entry) continue;
-      for (const sub of subFactions) loads.push(this.loadTroopPrefab(raw as TroopType, entry, sub));
+      for (const sub of subFactions) loads.push(this.loadTroopPrefab(raw as TroopType, entry, sub).then((prefab) => ({ prefab, entry })));
     }
     // 逾時保底：下載卡住不能擋住開戰（單位上場時 ensureTroopFormation 會照舊自己載）
-    return awaitWithTimeout<unknown>(Promise.all(loads), BATTLE_VISUAL_TIMING.modelLoadMaxMs, null, { label: 'troop-formation-prewarm' }).then(() => undefined);
+    return awaitWithTimeout<Array<{ prefab: Prefab | null; entry: TroopUnitAssetEntry }>>(Promise.all(loads), BATTLE_VISUAL_TIMING.modelLoadMaxMs, [], { label: 'troop-formation-prewarm' })
+      .then((loaded) => this.warmTroopDraw(loaded));
+  }
+
+  /**
+   * 首次繪製預熱：實測首次部署的單幀卡頓（100～270ms）大半是「第一次畫這個模型」（材質／著色器／貼圖上傳），不是載入。
+   * 這裡把每個兵種的 prefab 實例化一個、縮到肉眼看不見（0.1%）放在棋盤中央畫兩三幀就銷毀，
+   * 戰前把繪製管線與貼圖先暖好；不保留任何節點（零常駐記憶體）。
+   */
+  private async warmTroopDraw(loaded: ReadonlyArray<{ prefab: Prefab | null; entry: TroopUnitAssetEntry }>): Promise<void> {
+    const root = this.worldRoot;
+    if (!root?.isValid) return;
+    const nodes: Node[] = [];
+    try {
+      for (const { prefab, entry } of loaded) {
+        if (!prefab) continue;
+        const soldier = instantiate(prefab);
+        soldier.name = 'PrewarmSoldier';
+        root.addChild(soldier);
+        this.applyDefaultLayerRecursively(soldier);
+        this.normalizeModelVisuals(soldier);
+        soldier.setPosition(0, 0, 0);
+        const k = (entry.modelScale || 1) * 0.001;
+        soldier.setScale(k, k, k);
+        nodes.push(soldier);
+      }
+      if (nodes.length > 0) await new Promise<void>((resolve) => setTimeout(resolve, 60));
+    } catch (error) {
+      UCUFLogger.warn(LogCategory.BATTLE, '[UnitRenderer] 兵種首繪預熱略過', error);
+    } finally {
+      for (const n of nodes) if (n.isValid) n.destroy();
+    }
   }
 
   public renderState(state: BattleState): void {
