@@ -22,6 +22,12 @@ function parseFiles(rawArgs) {
   return files;
 }
 
+// Identity sources that count as a deliberate choice when reserving a task id.
+// Anything else (Codex originator default, git user.name, Claude Code env) is an
+// ambient default that subagents have repeatedly reused by mistake, leaving
+// orphan reservations nobody owns.
+const DELIBERATE_RESERVE_IDENTITY_SOURCES = ['env'];
+
 function printUsage() {
   console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list> [task-id|task-prefix] [agent-name]');
 }
@@ -63,6 +69,13 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
       }
 
     case 'reserve':
+      if (!explicitAgentName && agentName && typeof adapter.getDefaultAgentSourceKey === 'function') {
+        const sourceKey = adapter.getDefaultAgentSourceKey();
+        if (!DELIBERATE_RESERVE_IDENTITY_SOURCES.includes(sourceKey)) {
+          console.error('reserve refused: agent-name was not passed and the ambient default identity "' + agentName + '" (source: ' + (sourceKey || 'unknown') + ') is not a deliberate choice. Pass your own agent-name: task-lock.js reserve <task-prefix|task-id> <agent-name>, or set AGENT_IDENTITY.');
+          return 1;
+        }
+      }
       if (!taskIdOrPrefix || !agentName) {
         console.error('Usage: task-lock.js reserve <task-prefix|task-id> <agent-name> (or resolve identity first)');
         printIdentityHint();
