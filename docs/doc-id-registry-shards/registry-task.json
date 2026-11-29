@@ -18202,5 +18202,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10337.md",
     "title": "[PROG-2-10337] 修 SkillCastSfx 蓄力音效測試",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3394",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10340.md",
+    "title": "PROG-2-10340：honorWall 補進同步白名單",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3395",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10345.md",
+    "title": "[PROG-2-10345] 入學日女將保底＋司馬徽學府導師",
+    "category": "task"
   }
 ]

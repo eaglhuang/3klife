@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-28
+> 生成日期: 2026-11-29
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -197,3 +197,4 @@
 | `doc_spec_1505` | docs/遊戲規格文件/系統規格書/Q版生活技能與生活白因子同好相性規格書.md | Q版生活技能與生活白因子同好相性規格書（分片索引） |
 | `doc_spec_1506` | docs/遊戲規格文件/系統規格書/待產期家庭小事件規格書.md | 待產期家庭小事件規格書 |
 | `doc_spec_1508` | docs/遊戲規格文件/系統規格書/阿米敗戰小教學規格書.md | 阿米敗戰小教學規格書 |
+| `doc_spec_1509` | docs/遊戲規格文件/系統規格書/育嬰到傳承加分小彩頭規格書.md | 育嬰到傳承加分小彩頭規格書 |
