@@ -1,3 +1,4 @@
+import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
 import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
 import { normalizeMissionSave } from '../mission/MissionSave';
@@ -303,6 +304,8 @@ export interface PlayerSaveSnapshot {
     pendingSceneGambit?: PendingSceneGambit;
     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
     shrineOfferingDay?: string;
+    /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
+    idleProposals?: IdleProposalSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -802,6 +805,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizePendingSceneGambit(snapshot.pendingSceneGambit) ? { pendingSceneGambit: normalizePendingSceneGambit(snapshot.pendingSceneGambit)! } : {}),
         ...(snapshot.extremeTask !== undefined ? { extremeTask: normalizeExtremeTaskState(snapshot.extremeTask) } : {}),
         ...(normalizeClanPrestige(snapshot.clanPrestige) > 0 ? { clanPrestige: normalizeClanPrestige(snapshot.clanPrestige) } : {}),
+        ...(normalizeIdleProposalSave(snapshot.idleProposals) ? { idleProposals: normalizeIdleProposalSave(snapshot.idleProposals)! } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),

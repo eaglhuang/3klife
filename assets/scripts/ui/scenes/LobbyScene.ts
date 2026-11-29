@@ -5692,7 +5692,10 @@ export class LobbyScene extends Component {
         // 自告奮勇：任務資料指名的自薦者，加上武將心智算出心情 EAGER、想找差事做的人（PROG-2-9146）
         // 任務牆只算一次再逐位查（逐位重算整面牆會讓大廳每 5 秒卡一次）
         const volunteerOf = this._hallBoard?.volunteerTaskLookup() ?? null;
-        const volunteerIds = owned.filter(c => !c.assigned && (volunteerOf?.(c.id) || session.hallStageProfile(c.id)?.mood === 'EAGER')).map(c => c.id);
+        // 閒置武將季初舉手（QLIFE-04）：本季還沒回覆的人優先上場並掛「！」；技能與場景名稱走 i18n
+        session.idleNameResolver = (kind, id) => services().i18n.t(`life.${kind}.${id}`);
+        const idleIds = new Set(session.idleProposalIds());
+        const volunteerIds = owned.filter(c => !c.assigned && (volunteerOf?.(c.id) || idleIds.has(c.id) || session.hallStageProfile(c.id)?.mood === 'EAGER')).map(c => c.id);
         const plan = planHallWalkers({
             state: this._hallWalkerState,
             nowSec: Date.now() / 1000,
@@ -5789,6 +5792,20 @@ export class LobbyScene extends Component {
                 volunteer: { onAccept: () => { this.openVolunteerTask(generalId); } },
             };
         }
+        // 閒置武將提案（QLIFE-04）：准了＝整季占用並結算，下次吧＝無懲罰、同季不再問
+        const idle = session.idleProposalView(generalId);
+        if (idle) {
+            return {
+                name: profile.name,
+                text: idle.text,
+                volunteer: {
+                    acceptLabel: idle.acceptLabel,
+                    declineLabel: idle.declineLabel,
+                    onAccept: () => { void this._answerIdleProposal(generalId, true); },
+                    onDecline: () => { void this._answerIdleProposal(generalId, false); },
+                },
+            };
+        }
         // 武將心智（PROG-2-9146）：有可說的記憶或心情就先說，引用玩家過去的決定；沒什麼特別想說才走一般閒聊
         const bark = session.hallMindBark(generalId, this._mindBarkTaps++);
         if (bark.text) return { name: profile.name, text: bark.text };
@@ -5820,6 +5837,16 @@ export class LobbyScene extends Component {
         if (!line) return null;
         this._hallChatLast.set(key, line.id);
         return line.text.replace(/\{(\w+)\}/g, (whole, name: string) => vars[name] ?? whole);
+    }
+
+    /** 回覆閒置武將提案：成功就顯示武將一句反應並刷新頭頂標記；準了卻因對方忙碌失敗時說明 */
+    private async _answerIdleProposal(generalId: string, accept: boolean): Promise<void> {
+        const result = await services().session.answerIdleProposal(generalId, accept);
+        if (!this.isValid) return;
+        const name = services().session.hallStageProfile(generalId)?.name ?? '';
+        if (result.ok && result.reply) this._showToast(`${name}：${result.reply}`);
+        else if (!result.ok && result.reason) this._showToast(services().i18n.t('ui.idleProposal.busy'));
+        this._lobbyHall?.refreshStage(Date.now() / 1000);
     }
 
     /** 武將友誼值（PROG-2-9601 PR3 接通真實第8框架友誼服務） */

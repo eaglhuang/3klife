@@ -78,6 +78,9 @@ import type { LifecycleSettlement, SeasonLifecycle } from '../services/LegacySer
 import type { SpiritCard } from '../models/SpiritCard';
 import type { MentorCard } from '../models/MentorCard';
 import { FriendshipService } from '../services/FriendshipService';
+import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
+import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
+import type { LifeSkillBook } from '../life/LifeSkills';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
@@ -623,6 +626,8 @@ export interface MatchmakerOfferNotice {
 }
 
 export interface SeasonAdvancedPayload {
+    /** 上一季已准的閒置提案結算回報（QLIFE-04）；沒有時省略 */
+    idleProposalLines?: string[];
     advance: SeasonAdvanceResult;
     /** 本季媒人說親導流通知（紅娘叩門／春季說親，PROG-2-9613）；沒有時省略 */
     matchmakerOfferNotice?: MatchmakerOfferNotice;
@@ -698,7 +703,7 @@ export interface BattleRecordResult extends BattleSettlement {
 
 /** 心智台詞引用任務牆用的短名（PROG-2-9146） */
 /** 占用矩陣在指派入口實際套用的占用種類：登記表三種＋待產；其餘舊系統各自管忙碌（PROG-2-9482） */
-const MATRIX_GATED_KINDS: readonly OccupancyKind[] = ['academy', 'mentorAssign', 'nursing', 'medical', 'homeWar'];
+const MATRIX_GATED_KINDS: readonly OccupancyKind[] = ['academy', 'mentorAssign', 'nursing', 'medical', 'homeWar', 'idleProposal'];
 
 const MIND_BOARD_LABEL: Readonly<Record<HallBoardKey, string>> = Object.freeze({ Military: '軍務', Domestic: '內政', Expedition: '遠征' });
 
@@ -2063,6 +2068,72 @@ export class GameSession implements AcademyRecordPort {
      */
     private _assignBlocked(personId: string, activity: string): boolean {
         return !this._occupancy.checkAssign(personId, activity, MATRIX_GATED_KINDS).allowed;
+    }
+
+    // ───────────── 閒置武將季初提案（QLIFE-04，PROG-2-10347）─────────────
+    private _idleHost: IdleProposalHost | null = null;
+    private _idleSaved: unknown = undefined;
+    /** 場景／技能顯示名解析（大廳掛 i18n；沒掛就顯示 id） */
+    public idleNameResolver: ((kind: 'scene' | 'skill', id: string) => string) | null = null;
+
+    private _idleBusy(personId: string): boolean {
+        return !this._occupancy.checkAssign(personId, 'idleProposal').allowed
+            || this._sortieSupport.strategistUid === personId || this._sortieSupport.deputyUid === personId
+            || this._travel?.targetId === personId;
+    }
+
+    private _idleProposalHost(): IdleProposalHost {
+        if (this._idleHost) return this._idleHost;
+        const minAge = DEFAULT_IDLE_PROPOSALS.minAge;
+        this._idleHost = new IdleProposalHost({
+            season: () => this._clock.state.totalSeasonsElapsed,
+            adults: () => {
+                const nurturing = this._nurturingIds();
+                return this._rosterRead()
+                    .filter((g) => (g.age ?? minAge) >= minAge && checkDeployable(g, { nurturingIds: nurturing }).eligible)
+                    .map((g) => {
+                        const raw = g as unknown as Record<string, unknown>;
+                        const stats: Record<string, number> = {};
+                        for (const key of ['str', 'int', 'lea', 'pol', 'cha']) stats[key] = Number(raw[key] ?? g.stats?.[key as 'str'] ?? 0);
+                        return { id: g.id, name: g.name, personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]), stats };
+                    });
+            },
+            isBusy: (id) => this._idleBusy(id),
+            acquire: (id, refId, since, until) => {
+                try { this._occupancy.acquire({ personId: id, kind: 'idleProposal', refId, since, until }); return true; } catch { return false; }
+            },
+            release: (id, refId) => { this._occupancy.release({ personId: id, kind: 'idleProposal', refId }); },
+            pairFriendship: (a, b) => this.pairAffinity(a, b),
+            applyPairFriendship: (a, b, actionId) => { this.applyFriendshipAction(actionId, a, b); },
+            applyAdopted: (id, actionId) => { this.applyFriendshipAction(actionId, id); },
+            nameOf: (kind, id) => this.idleNameResolver?.(kind, id) ?? id,
+        }, undefined, undefined, this._idleSaved);
+        return this._idleHost;
+    }
+
+    /** 本季頭頂掛「舉手」標記、還在等回覆的武將 id */
+    public idleProposalIds(): string[] { return this._idleProposalHost().pendingIds(); }
+
+    /** 點到該武將時的提案泡泡；沒有待回覆提案回 null */
+    public idleProposalView(generalId: string): IdleProposalView | null { return this._idleProposalHost().view(generalId); }
+
+    /** 玩家回覆提案：准了＝占用整季＋好感；下次吧＝無懲罰、同季不再問。成功時自動存檔 */
+    public async answerIdleProposal(generalId: string, accept: boolean): Promise<IdleAnswerResult> {
+        const result = this._idleProposalHost().answer(generalId, accept);
+        if (result.ok && this._autoSave && this._save) await this.save();
+        return result;
+    }
+
+    /** 生活技能帳本與精力（QLIFE-03 人物頁讀取用，同一份資料） */
+    public get lifeSkillBook(): LifeSkillBook { return this._idleProposalHost().skills; }
+
+    private _settleIdleProposals(): IdleSettleResult[] { return this._idleProposalHost().settleAll(); }
+
+    private _idleProposalSave(): IdleProposalSave | null { return this._idleHost ? this._idleHost.save() : normalizeIdleProposalSave(this._idleSaved); }
+
+    private _restoreIdleProposals(raw: unknown): void {
+        this._idleSaved = raw;
+        this._idleHost = null;
     }
 
     private _adaptedOccupancy(personId: string, refId: string, since = 0, until: number | null = null): OccupancyRecord {
@@ -3647,6 +3718,7 @@ export class GameSession implements AcademyRecordPort {
         this._shrineOfferingDay = null;
         this._quickResolve = emptyQuickResolveState();
         this._seasonPass = createSeasonPassState();
+        this._restoreIdleProposals(undefined);
         this._setAcademyRecord(null);
         this._sevenDayJourney = createSevenDayJourneyState();
         this._officerState = initialOfficerState();
@@ -6974,6 +7046,8 @@ export class GameSession implements AcademyRecordPort {
         this._tickTravel();
         // 動態關係每季衰退（KIN-10）：親密度歸 0 只是加成歸零，關係保留
         this.dynamicRelations.decaySeason();
+        // 閒置提案：上一季已准的在換季時結算並釋放占用，再替新一季舉手（QLIFE-04）
+        const idleSettled = this._settleIdleProposals();
         const beforeRoster = this._roster.getAll();
         // 主動扣壽命致死的武將在 beforeRoster 已是陣亡；虎符結算要用扣壽命之前的名冊才認得出「這次才死」
         const deathBaseline = this._preLifespanRoster ?? beforeRoster;
@@ -7143,7 +7217,9 @@ export class GameSession implements AcademyRecordPort {
         const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport);
         this._seasonActivity = emptySeasonActivity();
         this._seasonEconomyBase = { ...this._cityEconomy };
-        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+        // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
+        this._idleProposalHost().ensureSeason();
+        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -8418,8 +8494,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -8469,6 +8545,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
+        const idleSave = this._idleProposalSave();
+        if (idleSave) fields.idleProposals = idleSave;
         return fields;
     }
 
@@ -8516,6 +8594,7 @@ export class GameSession implements AcademyRecordPort {
         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
         this._quickResolve = normalizeQuickResolveSave(snapshot.quickResolve);
         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);
+        this._restoreIdleProposals(snapshot.idleProposals);
     }
 
     /**
