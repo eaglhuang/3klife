@@ -27,7 +27,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const GENERALS = path.join(ROOT, 'assets/resources/data/generals.json');
 const BASE = path.join(ROOT, 'artifacts', 'llm-batch', 'dialogue-pregen');
 const RUNS_LOG = path.join(ROOT, 'artifacts', 'llm-batch', 'batch-runs.jsonl');
-const PROMPT_VERSION = 'pregen-haiku55-v2';
+const PROMPT_VERSION = 'pregen-haiku55-v3';
 const BUCKET_VERSION = 3; // 與 3klife-npc-brain app/dialogue_library.py 的 BUCKET_VERSION 同步
 const DEFAULT_MODEL = 'claude-haiku-5-5';
 const APPROVAL_THRESHOLD_USD = 3;
@@ -49,11 +49,32 @@ const WORLD_PHASE = 'tripartite';
 const SCENE = 'lobby';
 const MOOD = 'calm';
 
+/** 句首形式：每句依 hash 指定一種，避免全部以「主公」起頭（v3）。 */
+const OPENINGS = [
+  '直接說正事，不稱呼主公',
+  '先寫一個小動作或眼神再開口',
+  '以反問句起頭',
+  '以感嘆或語氣詞起頭（如「哎」「嘿」「哼」「唔」）',
+  '先提身邊的一樣東西或天氣',
+  '以「主公」稱呼起頭',
+  '以自己的近況或心情起頭',
+  '以對方正在做的事起頭',
+];
+/** 語氣種子：每句抽一個，讓同武將的句子走不同語感（v3）。 */
+const SEEDS = ['爽朗', '慵懶', '嘮叨', '篤定', '調侃', '溫吞', '急躁', '含蓄', '直率', '沉穩', '俏皮', '感慨'];
+
+/** 穩定的 hash 選擇（同鍵同次數 → 同結果，可重現）。 */
+function pickBy(list, key, attempt) {
+  const h = crypto.createHash('sha256').update(key + '#' + (attempt || 0), 'utf8').digest();
+  return list[h.readUInt32BE(0) % list.length];
+}
+
 const SYSTEM = [
   '你是三國題材手機遊戲「史境天下」的武將台詞撰寫者。這不是嚴謹歷史，語氣活潑口語，不寫悲劇與血腥。',
   '玩家的稱呼是「主公」。一律使用繁體中文，每句 12 到 24 字（含標點），不要引號、括號旁白、表情符號。',
   '絕對不可出現：AI、系統、模型、遊戲、玩家、血統、遺傳。',
-  '女性武將不可自稱「某」，請用「我」或直接說事。只輸出 JSON。',
+  '女性武將不可自稱「某」，請用「我」或直接說事。',
+  '句首必須依使用者指定的「句首形式」起頭，不可自行改成「主公今日…」之類的套句。只輸出 JSON。',
 ].join('\n');
 
 const TEMPLATE = [
@@ -62,6 +83,8 @@ const TEMPLATE = [
   '對主公的態度：{{relationLabel}}——{{relationDesc}}',
   '情境：{{contextLabel}}——{{situation}}',
   '史實哏參考（可取一點，不必照抄）：{{anecdote}}',
+  '句首形式：{{opening}}',
+  '語氣種子：{{seed}}（自然融入語感即可，不必點名）',
   '請寫一句他在此情境、此態度下會對主公說的台詞，只輸出 JSON {"text":"…"}。',
 ].join('\n');
 
@@ -100,6 +123,24 @@ function checkDialogueText(text, gender) {
   bad.push(...hc.checkLine(text).filter((x) => x === '疑似簡體'));
   if ([...text].length > 30) bad.push('過長');
   return bad;
+}
+
+/** 字元二元組 Jaccard 相似度（去重用，0~1）。 */
+function bigramSim(a, b) {
+  const grams = (s) => { const set = new Set(); const t = String(s).replace(/[\s，。！？、；：「」『』（）…—,.!?]/g, ''); for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2)); return set; };
+  const A = grams(a); const B = grams(b);
+  if (!A.size || !B.size) return 0;
+  let inter = 0;
+  for (const g of A) if (B.has(g)) inter++;
+  return inter / (A.size + B.size - inter);
+}
+const DUP_THRESHOLD = 0.5;
+const MAX_ATTEMPTS = 3;
+
+/** 依 cacheKey 與嘗試次數寫入句首形式與語氣種子（同鍵同次數可重現）。 */
+function applyVariant(row, attempt) {
+  row.opening = pickBy(OPENINGS, row.cacheKey, attempt);
+  row.seed = pickBy(SEEDS, row.cacheKey + 's', attempt);
 }
 
 function loadGenerals(ids, limit, all) {
@@ -159,6 +200,7 @@ function plan(o) {
       });
     }
   }
+  for (const r of rows) applyVariant(r, 0);
   const task = { name: o.run, model: o.model, maxTokens: 160, thinking: { type: 'disabled' }, system: SYSTEM, promptTemplate: TEMPLATE, schema: SCHEMA, rows };
   writeJson(path.join(runDir(o.run), 'plan.json'), {
     run: o.run, model: o.model, promptVersion: PROMPT_VERSION, createdAt: new Date().toISOString(),
@@ -188,9 +230,19 @@ async function run(o, client) {
   const rowsByKey = new Map(task.rows.map((r) => [r.cacheKey, r]));
   const resultsFile = path.join(dir, 'results.jsonl');
   const state = readJson(path.join(dir, 'state.json'), { batches: [] });
+  state.attempts = state.attempts || {};
   const save = () => writeJson(path.join(dir, 'state.json'), state);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const done = new Set(readJsonl(resultsFile).filter((x) => x.ok).map((x) => x.cacheKey));
+  // 同武將已接受的台詞（去重用）
+  const accepted = new Map();
+  for (const x of readJsonl(resultsFile).filter((x) => x.ok)) {
+    const r = rowsByKey.get(x.cacheKey);
+    if (!r) continue;
+    const l = accepted.get(r.generalId) || [];
+    l.push(x.text);
+    accepted.set(r.generalId, l);
+  }
 
   // 1) 先接續已送出、尚未收結果的批次（斷點續跑）
   for (const b of state.batches.filter((x) => !x.collected)) {
@@ -203,10 +255,18 @@ async function run(o, client) {
     const lines = [];
     let cost = 0;
     for await (const entry of await client.messages.batches.results(b.batchId)) {
-      const o2 = processEntry(entry, task, rowsByKey.get(entry.custom_id) || { gender: '男' });
+      const row = rowsByKey.get(entry.custom_id) || { gender: '男', generalId: '' };
+      const o2 = processEntry(entry, task, row);
+      if (o2.ok) {
+        const list = accepted.get(row.generalId) || [];
+        const top = list.reduce((m, t) => Math.max(m, bigramSim(t, o2.text)), 0);
+        if (/^主公(今日|近來|安好|氣色)/.test(o2.text)) { o2.ok = false; o2.error = '套句開頭'; }
+        else if (top >= DUP_THRESHOLD) { o2.ok = false; o2.error = '相似重複(' + top.toFixed(2) + ')'; }
+        else { list.push(o2.text); accepted.set(row.generalId, list); done.add(o2.cacheKey); }
+      }
+      if (!o2.ok) state.attempts[entry.custom_id] = (state.attempts[entry.custom_id] || 0) + 1;
       cost += o2.costUsd;
       lines.push(JSON.stringify(o2));
-      if (o2.ok) done.add(o2.cacheKey);
     }
     if (lines.length) fs.appendFileSync(resultsFile, lines.join('\n') + '\n');
     b.collected = true;
@@ -219,8 +279,9 @@ async function run(o, client) {
 
   // 2) 送出仍未完成的鍵（依 chunk 分批；先落盤再送，當機可續）
   const inFlight = new Set(state.batches.filter((b) => !b.collected).flatMap((b) => b.keys));
-  const pending = task.rows.map((r) => r.cacheKey).filter((k) => !done.has(k) && !inFlight.has(k));
+  const pending = task.rows.map((r) => r.cacheKey).filter((k) => !done.has(k) && !inFlight.has(k) && (state.attempts[k] || 0) < MAX_ATTEMPTS);
   if (pending.length === 0) { console.log('沒有待送出的請求。'); return; }
+  for (const k of pending) applyVariant(rowsByKey.get(k), state.attempts[k] || 0);
   const chunks = [];
   for (let i = 0; i < pending.length; i += o.chunk) chunks.push(pending.slice(i, i + o.chunk));
   const costs = chunks.map((ks) => lb.estimateBatchCost(lb.buildRequests({ ...task, rows: ks.map((k) => rowsByKey.get(k)) })));
