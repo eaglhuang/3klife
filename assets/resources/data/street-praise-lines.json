@@ -6,143 +6,136 @@
   "sameGeneralCooldownMs": 1800000,
   "seasonCap": 3,
   "minSkillLevel": 3,
-  "rareRarities": ["rare", "legendary"],
-  "personalities": ["Loyal", "Brave", "Wise", "Playful"],
-  "genders": ["male", "female"],
+  "rareRarities": [
+    "rare",
+    "legendary"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "genders": [
+    "male",
+    "female"
+  ],
   "skills": {
-    "reading":    { "label": "讀書", "category": "文" },
-    "calligraphy": { "label": "書畫", "category": "文" },
-    "chess":      { "label": "下棋", "category": "文" },
-    "martial":    { "label": "練武", "category": "武" },
-    "archery":    { "label": "射箭", "category": "武" },
-    "fishing":    { "label": "釣魚", "category": "閒" }
+    "poetry": {
+      "label": "詩賦對句",
+      "category": "letters"
+    },
+    "chess_art": {
+      "label": "弈棋書畫",
+      "category": "letters"
+    },
+    "spear_drill": {
+      "label": "槍棒操演",
+      "category": "martial"
+    },
+    "archery": {
+      "label": "騎射",
+      "category": "martial"
+    },
+    "fishing": {
+      "label": "垂釣",
+      "category": "nature"
+    }
   },
   "lines": {
-    "reading|Loyal|male": [
+    "poetry|Loyal|male": [
       "這書我看得比主公的命令還認真，讀完再來跟您報告！",
       "這本書你居然抄得這麼全？我服了，改天讓你當我讀書會的會長。"
     ],
-    "reading|Loyal|female": [
+    "poetry|Loyal|female": [
       "我每天讀到天亮，就為了替主公多省一次錯字，今天總算有收穫了。",
       "這本書被你讀成這樣，我都想拜你為師，雖然我嘴上不說。"
     ],
-    "reading|Brave|male": [
+    "poetry|Brave|male": [
       "讀書？我本來想拿刀砍書，看到你的筆記，只好把刀收回去。",
       "一本書讀成這樣，我以後看到字都想先鞠躬，行了吧！"
     ],
-    "reading|Brave|female": [
+    "poetry|Brave|female": [
       "書我翻了三遍，手都快斷了，你這本能讓我看懂，算你有本事。",
       "這本書我本來想丟進火堆，現在改成供起來，哼，不准笑我。"
     ],
-    "reading|Wise|male": [
+    "poetry|Wise|male": [
       "讀到這樣，已經不只是勤快，而是能從字裡看出道理。佩服。",
       "一字一句都對得上道理，你不只會讀，還會想，這點很難得。"
     ],
-    "reading|Wise|female": [
+    "poetry|Wise|female": [
       "書中道理你記得清楚，連我都要跟你請教一兩句，別太驕傲。",
       "這份心得條理分明，我替你記下來，留給後輩看。"
     ],
-    "reading|Playful|male": [
+    "poetry|Playful|male": [
       "讀到字都跑出來跟你打招呼了吧？你快成書蟲了！",
       "這下好了，書都要認你當主人，我要去搶你的墨水喝。"
     ],
-    "reading|Playful|female": [
+    "poetry|Playful|female": [
       "哎呀，你讀書比我還用功，我再不努力，就要被你比下去囉！",
       "你這筆記寫得我都想拿去給書商看，說不定能賺一筆零用錢！"
     ],
-    "calligraphy|Loyal|male": [
-      "字寫得端正，主公看了一定會點頭，我先在旁邊替你壓紙。",
-      "這字蒼勁有力，我看了手都癢，想跟你借筆練兩下。"
-    ],
-    "calligraphy|Loyal|female": [
-      "這幅畫我替您掛在大廳正中央，您若不喜歡，再拿下來也不遲。",
-      "這字好到我都不敢摸，怕手上的汗把墨弄花了。"
-    ],
-    "calligraphy|Brave|male": [
-      "寫這麼大的字，我還以為是誰的戰旗，差點舉起來衝鋒！",
-      "這字要是掛在戰場上，敵人看一眼就先跑，省得我動手。"
-    ],
-    "calligraphy|Brave|female": [
-      "字寫得這麼狂，我看了都想拔劍，不過忍住了，算你好運。",
-      "這幅畫的線條夠利，劈下去都不會斷，我服了。"
-    ],
-    "calligraphy|Wise|male": [
-      "筆鋒收得乾淨，看得出你下筆前已經想清楚，這就是功力。",
-      "一筆一劃都有分寸，難得的好字，留著給後人臨摹吧。"
-    ],
-    "calligraphy|Wise|female": [
-      "墨色濃淡拿捏得好，寫字的人心裡有譜，我很欣賞。",
-      "這幅畫把整座山都收進一張紙，看了真想找個地方歇歇腳。"
-    ],
-    "calligraphy|Playful|male": [
-      "字寫得太好，我都不敢在旁邊呼吸，怕一口氣把墨吹散了！",
-      "這幅畫我想偷回去掛在自己房間，你就別跟我搶了吧！"
-    ],
-    "calligraphy|Playful|female": [
-      "哇，這字比我的臉還好看，我先拿去掛在鏡子前面，心情好一點！",
-      "這幅畫這麼值錢，我要先去借一筆錢買下來，你不准笑我窮！"
-    ],
-    "chess|Loyal|male": [
+    "chess_art|Loyal|male": [
       "你這步棋走得穩，我雖然輸了，但心服口服，下一局我不會手軟。",
       "這盤棋贏得漂亮，我輸得心甘情願，還請你教我一招。"
     ],
-    "chess|Loyal|female": [
+    "chess_art|Loyal|female": [
       "您下棋的時候，我都不敢出聲，怕壞了您的思路。",
       "這盤棋太精彩，我看到最後都忘了呼吸，這算不算有功？"
     ],
-    "chess|Brave|male": [
+    "chess_art|Brave|male": [
       "棋盤上殺得你死我活，我輸了直接認栽，你別在我面前炫耀。",
       "這棋下得太猛，我看著都替自己捏把汗，下次我帶鼓來助陣。"
     ],
-    "chess|Brave|female": [
+    "chess_art|Brave|female": [
       "下棋不過是小打小鬧，你這步走得可真狠，我差點想掀桌。",
       "一子一子都殺得乾脆，我佩服你的膽子，改天讓我來試試。"
     ],
-    "chess|Wise|male": [
+    "chess_art|Wise|male": [
       "步步都有後手，你是在下棋，也是在看人心，我喜歡這種對手。",
       "這盤棋讓我想到兵法，原來你早就算好我的路了。"
     ],
-    "chess|Wise|female": [
+    "chess_art|Wise|female": [
       "棋子擺得有章法，贏家不是贏在一步，而是贏在早就想好的那一步。",
       "這盤佈局很有深意，我替你把它寫進棋譜，流傳後世。"
     ],
-    "chess|Playful|male": [
+    "chess_art|Playful|male": [
       "下成這樣，你是在找我麻煩吧？我的棋子都快哭出來了！",
       "這棋太厲害，我不服，咱們再來一局，這次我不讓你吃我的棋子！"
     ],
-    "chess|Playful|female": [
+    "chess_art|Playful|female": [
       "你這樣下，我只能在旁邊叫好，順便偷吃你的點心。",
       "這盤贏得漂亮，我要拍下來回去當戰績，誰都不准跟我爭！"
     ],
-    "martial|Loyal|male": [
+    "spear_drill|Loyal|male": [
       "練武的時候我都想著主公的交代，一刀一槍都不敢馬虎。",
       "你這身功夫，我看了都想跟你拜把子，只怕你嫌我年紀大。"
     ],
-    "martial|Loyal|female": [
+    "spear_drill|Loyal|female": [
       "我每天練到手都發抖，就為了能在主公身邊多站一會兒。",
       "這套槍法我看得眼睛都直了，回頭非跟你要一招不可。"
     ],
-    "martial|Brave|male": [
+    "spear_drill|Brave|male": [
       "哈哈，練武要的就是那股狠勁，你這身功夫，我想跟你打一場！",
       "這身肌肉結實得像鐵塊，我的拳頭看了都想縮回去。"
     ],
-    "martial|Brave|female": [
+    "spear_drill|Brave|female": [
       "一招一式都夠快，我也想跟你比一比，看誰先喘氣。",
       "這套拳打得乾脆俐落，我都想把你拉去當陪練！"
     ],
-    "martial|Wise|male": [
+    "spear_drill|Wise|male": [
       "練武講究的是穩，你的步子踩得紮實，這才是能長久的功夫。",
       "招式之間的節奏你拿捏得很好，練到這個地步，很難得。"
     ],
-    "martial|Wise|female": [
+    "spear_drill|Wise|female": [
       "力氣不是全部，你懂得收放，所以一招才能打得這麼漂亮。",
       "這套功夫你練得有章法，我替你記下來，留給後人參考。"
     ],
-    "martial|Playful|male": [
+    "spear_drill|Playful|male": [
       "練到汗流浹背，我看你不是在練武，是在跟地板搏鬥吧！",
       "你這功夫厲害得很，我的腿都軟了，你快扶我一把！"
     ],
-    "martial|Playful|female": [
+    "spear_drill|Playful|female": [
       "練這麼勤，是打算一拳把我打飛嗎？我可是會哭的喔！",
       "這套拳打得我眼花，我還以為你在變魔術，快教我！"
     ],
