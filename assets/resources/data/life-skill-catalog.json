@@ -1,0 +1,738 @@
+{
+  "schema": "life-skill-catalog.v1",
+  "_comment": "QLIFE-05。第一批 legacy 項的經驗與白因子仍在 life-skills-config.json，這裡只補分類／標籤／個性增長／怪癖，不得重複經驗欄位。新增技能只加這份 JSON。數值 PM 暫定。",
+  "tagCountMin": 2,
+  "tagCountMax": 3,
+  "plannedScenes": [
+    "craft_loom",
+    "craft_workshop",
+    "mil_stable",
+    "out_field",
+    "out_hunt",
+    "gov_stargazing",
+    "mkt_fortune",
+    "mil_ground",
+    "mkt_snack"
+  ],
+  "categories": [
+    {
+      "id": "craft",
+      "nameKey": "life.cat.craft",
+      "name": "工藝"
+    },
+    {
+      "id": "food",
+      "nameKey": "life.cat.food",
+      "name": "飲食"
+    },
+    {
+      "id": "nature",
+      "nameKey": "life.cat.nature",
+      "name": "山水"
+    },
+    {
+      "id": "letters",
+      "nameKey": "life.cat.letters",
+      "name": "文藝"
+    },
+    {
+      "id": "medicine",
+      "nameKey": "life.cat.medicine",
+      "name": "醫藥"
+    },
+    {
+      "id": "music",
+      "nameKey": "life.cat.music",
+      "name": "雅樂"
+    },
+    {
+      "id": "martial",
+      "nameKey": "life.cat.martial",
+      "name": "武藝"
+    },
+    {
+      "id": "market",
+      "nameKey": "life.cat.market",
+      "name": "市井"
+    }
+  ],
+  "tags": [
+    {
+      "id": "patience",
+      "nameKey": "life.tag.patience",
+      "name": "耐心"
+    },
+    {
+      "id": "focus",
+      "nameKey": "life.tag.focus",
+      "name": "專注"
+    },
+    {
+      "id": "strength",
+      "nameKey": "life.tag.strength",
+      "name": "力氣"
+    },
+    {
+      "id": "craft",
+      "nameKey": "life.tag.craft",
+      "name": "巧手"
+    },
+    {
+      "id": "social",
+      "nameKey": "life.tag.social",
+      "name": "好客"
+    },
+    {
+      "id": "calm",
+      "nameKey": "life.tag.calm",
+      "name": "沉靜"
+    },
+    {
+      "id": "bold",
+      "nameKey": "life.tag.bold",
+      "name": "豪邁"
+    },
+    {
+      "id": "wit",
+      "nameKey": "life.tag.wit",
+      "name": "機靈"
+    },
+    {
+      "id": "caring",
+      "nameKey": "life.tag.caring",
+      "name": "細心"
+    },
+    {
+      "id": "daring",
+      "nameKey": "life.tag.daring",
+      "name": "膽大"
+    }
+  ],
+  "skills": [
+    {
+      "id": "smithing",
+      "legacy": true,
+      "batch": 1,
+      "category": "craft",
+      "tags": [
+        "strength",
+        "focus",
+        "craft"
+      ],
+      "shortName": "鐵匠",
+      "gain": {
+        "bold": 4,
+        "craft": 2
+      },
+      "quirks": [
+        {
+          "id": "smithing_anvil3",
+          "textKey": "life.quirk.smithing_anvil3",
+          "text": "打完一把一定敲三下鐵砧"
+        }
+      ]
+    },
+    {
+      "id": "cooking_brew",
+      "legacy": true,
+      "batch": 1,
+      "category": "food",
+      "tags": [
+        "bold",
+        "social",
+        "caring"
+      ],
+      "shortName": "釀酒的",
+      "gain": {
+        "social": 3,
+        "bold": 1,
+        "caring": 1
+      },
+      "quirks": [
+        {
+          "id": "brew_sniff",
+          "textKey": "life.quirk.brew_sniff",
+          "text": "聞到酒香就走不動"
+        }
+      ]
+    },
+    {
+      "id": "fishing",
+      "legacy": true,
+      "batch": 1,
+      "category": "nature",
+      "tags": [
+        "patience",
+        "calm"
+      ],
+      "shortName": "釣魚的",
+      "gain": {
+        "patience": 4,
+        "calm": 2
+      },
+      "quirks": [
+        {
+          "id": "fishing_apologize",
+          "textKey": "life.quirk.fishing_apologize",
+          "text": "釣到魚一定先跟魚道歉"
+        }
+      ]
+    },
+    {
+      "id": "chess_art",
+      "legacy": true,
+      "batch": 1,
+      "category": "letters",
+      "tags": [
+        "wit",
+        "focus",
+        "calm"
+      ],
+      "shortName": "下棋的",
+      "gain": {
+        "wit": 3,
+        "calm": 2
+      },
+      "quirks": [
+        {
+          "id": "chess_redo",
+          "textKey": "life.quirk.chess_redo",
+          "text": "輸了偷偷把棋重擺"
+        }
+      ]
+    },
+    {
+      "id": "herbal",
+      "legacy": true,
+      "batch": 1,
+      "category": "medicine",
+      "tags": [
+        "caring",
+        "patience",
+        "wit"
+      ],
+      "shortName": "採藥的",
+      "gain": {
+        "caring": 4,
+        "patience": 1
+      },
+      "quirks": [
+        {
+          "id": "herb_names",
+          "textKey": "life.quirk.herb_names",
+          "text": "路邊每棵草都要叫出名字"
+        }
+      ]
+    },
+    {
+      "id": "music_tea",
+      "legacy": true,
+      "batch": 1,
+      "category": "music",
+      "tags": [
+        "calm",
+        "caring",
+        "social"
+      ],
+      "shortName": "彈琴的",
+      "gain": {
+        "calm": 3,
+        "social": 2
+      },
+      "quirks": [
+        {
+          "id": "tea_talk",
+          "textKey": "life.quirk.tea_talk",
+          "text": "泡茶一定對杯子說話"
+        }
+      ]
+    },
+    {
+      "id": "weaving",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.weaving",
+      "name": "紡織刺繡",
+      "category": "craft",
+      "tags": [
+        "craft",
+        "caring"
+      ],
+      "shortName": "織布的",
+      "scenes": [
+        "craft_loom"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "pol": 0.4,
+        "cha": 0.4,
+        "lea": 0.2
+      },
+      "factorKey": null,
+      "gain": {
+        "craft": 3,
+        "caring": 2
+      },
+      "quirks": [
+        {
+          "id": "weave_count",
+          "textKey": "life.quirk.weave_count",
+          "text": "數線頭數到睡著"
+        }
+      ]
+    },
+    {
+      "id": "carpentry",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.carpentry",
+      "name": "木工機關",
+      "category": "craft",
+      "tags": [
+        "craft",
+        "wit",
+        "focus"
+      ],
+      "shortName": "木匠",
+      "scenes": [
+        "craft_workshop"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "int": 0.5,
+        "pol": 0.3,
+        "str": 0.2
+      },
+      "factorKey": null,
+      "gain": {
+        "craft": 3,
+        "wit": 2
+      },
+      "quirks": [
+        {
+          "id": "wood_knock",
+          "textKey": "life.quirk.wood_knock",
+          "text": "每塊木頭都要先敲一敲聽聲音"
+        }
+      ]
+    },
+    {
+      "id": "horse_care",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.horse_care",
+      "name": "養馬相馬",
+      "category": "nature",
+      "tags": [
+        "caring",
+        "patience",
+        "bold"
+      ],
+      "shortName": "養馬的",
+      "scenes": [
+        "mil_stable"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "lea": 0.4,
+        "str": 0.3,
+        "cha": 0.3
+      },
+      "factorKey": null,
+      "gain": {
+        "caring": 3,
+        "patience": 2
+      },
+      "quirks": [
+        {
+          "id": "horse_talk",
+          "textKey": "life.quirk.horse_talk",
+          "text": "出門先跟馬說今天的行程"
+        }
+      ]
+    },
+    {
+      "id": "farming",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.farming",
+      "name": "屯田耕種",
+      "category": "nature",
+      "tags": [
+        "patience",
+        "strength",
+        "caring"
+      ],
+      "shortName": "種田的",
+      "scenes": [
+        "out_field"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "pol": 0.5,
+        "str": 0.3,
+        "lea": 0.2
+      },
+      "factorKey": null,
+      "gain": {
+        "patience": 3,
+        "caring": 2
+      },
+      "quirks": [
+        {
+          "id": "farm_sky",
+          "textKey": "life.quirk.farm_sky",
+          "text": "每天出門先看三次天"
+        }
+      ]
+    },
+    {
+      "id": "hunting",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.hunting",
+      "name": "狩獵",
+      "category": "nature",
+      "tags": [
+        "daring",
+        "focus",
+        "bold"
+      ],
+      "shortName": "打獵的",
+      "scenes": [
+        "mtn_deep",
+        "out_hunt"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "str": 0.4,
+        "lea": 0.3,
+        "int": 0.3
+      },
+      "factorKey": null,
+      "gain": {
+        "daring": 3,
+        "bold": 2
+      },
+      "quirks": [
+        {
+          "id": "hunt_silent",
+          "textKey": "life.quirk.hunt_silent",
+          "text": "走路突然不出聲，嚇到旁邊的人"
+        }
+      ]
+    },
+    {
+      "id": "poetry",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.poetry",
+      "name": "詩賦對句",
+      "category": "letters",
+      "tags": [
+        "wit",
+        "social"
+      ],
+      "shortName": "作詩的",
+      "scenes": [
+        "edu_academy",
+        "mkt_teahouse"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "int": 0.5,
+        "cha": 0.4,
+        "pol": 0.1
+      },
+      "factorKey": null,
+      "gain": {
+        "wit": 3,
+        "social": 2
+      },
+      "quirks": [
+        {
+          "id": "poem_hum",
+          "textKey": "life.quirk.poem_hum",
+          "text": "說話說到一半忽然押韻"
+        }
+      ]
+    },
+    {
+      "id": "divination",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.divination",
+      "name": "卜卦觀星",
+      "category": "letters",
+      "tags": [
+        "calm",
+        "wit",
+        "focus"
+      ],
+      "shortName": "算命的",
+      "scenes": [
+        "gov_stargazing",
+        "mkt_fortune"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "int": 0.6,
+        "pol": 0.2,
+        "cha": 0.2
+      },
+      "factorKey": null,
+      "gain": {
+        "calm": 3,
+        "wit": 2
+      },
+      "quirks": [
+        {
+          "id": "divine_sky",
+          "textKey": "life.quirk.divine_sky",
+          "text": "出門前一定先抬頭看天象"
+        }
+      ]
+    },
+    {
+      "id": "acupuncture",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.acupuncture",
+      "name": "針灸推拿",
+      "category": "medicine",
+      "tags": [
+        "caring",
+        "focus"
+      ],
+      "shortName": "扎針的",
+      "scenes": [
+        "mkt_clinic"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "int": 0.4,
+        "pol": 0.3,
+        "cha": 0.3
+      },
+      "factorKey": null,
+      "gain": {
+        "caring": 3,
+        "craft": 1
+      },
+      "quirks": [
+        {
+          "id": "acu_poke",
+          "textKey": "life.quirk.acu_poke",
+          "text": "看到別人的肩膀就想捏一捏"
+        }
+      ]
+    },
+    {
+      "id": "sword_dance",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.sword_dance",
+      "name": "舞劍",
+      "category": "music",
+      "tags": [
+        "bold",
+        "wit"
+      ],
+      "shortName": "舞劍的",
+      "scenes": [
+        "mil_ground",
+        "mkt_tavern"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "str": 0.4,
+        "cha": 0.4,
+        "lea": 0.2
+      },
+      "factorKey": null,
+      "gain": {
+        "bold": 2,
+        "social": 2
+      },
+      "quirks": [
+        {
+          "id": "dance_toast",
+          "textKey": "life.quirk.dance_toast",
+          "text": "舞完劍一定要人叫好才收劍"
+        }
+      ]
+    },
+    {
+      "id": "archery",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.archery",
+      "name": "騎射",
+      "category": "martial",
+      "tags": [
+        "focus",
+        "daring"
+      ],
+      "shortName": "射箭的",
+      "scenes": [
+        "mil_ground"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "str": 0.4,
+        "lea": 0.3,
+        "int": 0.3
+      },
+      "factorKey": null,
+      "gain": {
+        "daring": 2,
+        "calm": 2
+      },
+      "quirks": [
+        {
+          "id": "arrow_count",
+          "textKey": "life.quirk.arrow_count",
+          "text": "每次都要數箭袋裡剩幾支"
+        }
+      ]
+    },
+    {
+      "id": "spear_drill",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.spear_drill",
+      "name": "槍棒操演",
+      "category": "martial",
+      "tags": [
+        "strength",
+        "bold"
+      ],
+      "shortName": "耍槍的",
+      "scenes": [
+        "mil_ground"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "str": 0.7,
+        "lea": 0.2,
+        "cha": 0.1
+      },
+      "factorKey": null,
+      "gain": {
+        "bold": 3,
+        "craft": 1
+      },
+      "quirks": [
+        {
+          "id": "spear_twirl",
+          "textKey": "life.quirk.spear_twirl",
+          "text": "沒事就轉一圈長槍"
+        }
+      ]
+    },
+    {
+      "id": "storytelling",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.storytelling",
+      "name": "說書說唱",
+      "category": "market",
+      "tags": [
+        "social",
+        "wit"
+      ],
+      "shortName": "說書的",
+      "scenes": [
+        "mkt_story"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "cha": 0.6,
+        "int": 0.3,
+        "pol": 0.1
+      },
+      "factorKey": null,
+      "gain": {
+        "social": 3,
+        "wit": 2
+      },
+      "quirks": [
+        {
+          "id": "story_pause",
+          "textKey": "life.quirk.story_pause",
+          "text": "講到一半一定停下來喝口茶吊胃口"
+        }
+      ]
+    },
+    {
+      "id": "trading",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.trading",
+      "name": "行商議價",
+      "category": "market",
+      "tags": [
+        "wit",
+        "social",
+        "daring"
+      ],
+      "shortName": "做買賣的",
+      "scenes": [
+        "mkt_street",
+        "mkt_inn"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "pol": 0.5,
+        "cha": 0.3,
+        "int": 0.2
+      },
+      "factorKey": null,
+      "gain": {
+        "wit": 2,
+        "daring": 2
+      },
+      "quirks": [
+        {
+          "id": "trade_abacus",
+          "textKey": "life.quirk.trade_abacus",
+          "text": "什麼東西都要順口報個價"
+        }
+      ]
+    },
+    {
+      "id": "snacks",
+      "legacy": false,
+      "batch": 2,
+      "nameKey": "life.skill.snacks",
+      "name": "點心小吃",
+      "category": "food",
+      "tags": [
+        "caring",
+        "craft"
+      ],
+      "shortName": "做點心的",
+      "scenes": [
+        "mkt_snack"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "cha": 0.4,
+        "pol": 0.3,
+        "str": 0.3
+      },
+      "factorKey": null,
+      "gain": {
+        "caring": 3,
+        "craft": 2
+      },
+      "quirks": [
+        {
+          "id": "snack_taste",
+          "textKey": "life.quirk.snack_taste",
+          "text": "每道點心出爐前一定自己先偷吃一口"
+        }
+      ]
+    }
+  ]
+}

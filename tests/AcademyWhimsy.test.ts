@@ -169,5 +169,31 @@ export function createAcademyWhimsySuite(): TestSuite {
         assert.equals(JSON.stringify(saved), JSON.stringify(JSON.parse(JSON.stringify(saved))));
     });
 
+    suite.test('TC-WHM-07 司馬徽：學府專屬 NPC 導師（只在學府、不入名冊、無戰鬥數值）；有智者台詞；不在 generals.json；設定違規 fail-fast', () => {
+        assert.lengthEquals(1, cfg.academyNpcs);
+        const npc = cfg.academyNpcs[0];
+        assert.equals('sima-hui', npc.id);
+        assert.equals('司馬徽', npc.name);
+        assert.equals('水鏡先生', npc.title);
+        assert.isTrue(npc.academyOnly);
+        assert.isFalse(npc.inRoster);
+        assert.isTrue(cfg.sageMentors.includes('sima-hui'), '列入智者清單');
+        const e = cfg.entries[0];
+        const sage = applyWhimsyChoice(createWhimsyState(), e, 6, 'keep', ctx({ mentorId: 'sima-hui' }), cfg);
+        assert.isTrue(sage.effects.line.startsWith('司馬徽'), '司馬徽專屬台詞');
+        assert.equals(3, sage.effects.mentorBond);
+        const generals = fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/generals.json'), 'utf8');
+        assert.isFalse(generals.includes('"sima-hui"'), '不可加進 generals.json');
+        const raw = loadRaw();
+        const bad1 = { ...raw, academyNpcs: [{ ...npc, inRoster: true }] };
+        assert.throws(() => normalizeWhimsyConfig(bad1), 'inRoster 必須 false');
+        const bad2 = { ...raw, academyNpcs: [{ ...npc, hp: 800 }] };
+        assert.throws(() => normalizeWhimsyConfig(bad2), '不可有戰鬥數值');
+        const bad3 = { ...raw, sageMentors: (raw.sageMentors as string[]).filter((x) => x !== 'sima-hui') };
+        assert.throws(() => normalizeWhimsyConfig(bad3), 'NPC 必須列在 sageMentors');
+        const bad4 = { ...raw }; delete bad4.academyNpcs;
+        assert.throws(() => normalizeWhimsyConfig(bad4), '缺 academyNpcs');
+    });
+
     return suite;
 }

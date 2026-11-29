@@ -2,13 +2,16 @@
 import { setSpriteFillColor } from '../SolidBackground';
 import { Color, Graphics, Label, Node, Sprite, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
-import { ds3Label, ds3SetActive } from './Ds3NodeLookup';
+import { ds3Label, ds3Node, ds3SetActive } from './Ds3NodeLookup';
+import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
 import { DS3_RARITY_PILL_BG, DS3_RARITY_PILL_TEXT } from '../../core/UIContrast';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
 import { TALLY_SUMMARY_CARD_TITLE, tallySummaryCardLines } from '../../../core/systems/GeneralTallySummary';
 import { EVENT_NAMES } from '../../../core/config/Constants';
 import { services } from '../../../core/managers/ServiceLoader';
+import { Ds3LifeSkillCard } from './CharacterDs3LifeSkillCard';
+import { buildSkillRows } from '../../life/LifeSkillPresenter';
 import {
     PERSONALITY_BADGE_RADIUS,
     estimateLabelTextWidth,
@@ -18,6 +21,9 @@ import {
 } from '../../core/UIPersonalityBadge';
 
 const PERSONALITY_BADGE_NODE = 'PersonalityBadge';
+/** 總覽頁垂直排版容器；生活技能卡插在「逸事故事」那一列之前（該列在 v3 隱藏，等於接在虎符戰記後） */
+const OVERVIEW_STACK = 'CharacterDs3TabOverview_div_1';
+const LIFE_SKILL_BEFORE = 'OverviewStoryExpand';
 
 /** character_v3 將分頁身份欄節點（綁定表 ui-bind-maps/character-ds3-main.json 命名） */
 const IDENTITY_LABELS: Partial<Record<keyof GeneralDetailOverviewContentState['identity'], string>> = {
@@ -58,6 +64,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
     }
 
     private _personalityTooltip = '';
+    private readonly _lifeSkillCard = new Ds3LifeSkillCard();
 
     public override onDataUpdate(data: unknown): void {
         if (!data || typeof data !== 'object') {
@@ -81,6 +88,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
         this._applyRarityPill(state.rarityTier);
         this._applyCommandPanel(state);
         this._applyTallySummary(state);
+        this._applyLifeSkills(state);
 
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3OverviewChild] onDataUpdate applied', {
             name: state.headerName,
@@ -219,6 +227,18 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
             const label = ds3Label(this.binder, this.hostNode, name);
             if (label) label.string = text;
         }
+    }
+
+    /** 生活技能卡（QLIFE-03，PROG-2-10343）：六項技能的等級與經驗條；Lv0 的不列，全空就整卡隱藏 */
+    private _applyLifeSkills(state: GeneralDetailOverviewContentState): void {
+        const src = state.lifeSkillSource;
+        const stack = ds3Node(this.binder, this.hostNode, OVERVIEW_STACK);
+        if (!src || !stack) return;
+        const book = services().session.lifeSkills;
+        const exps: Record<string, number> = {};
+        for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(src.generalId, s.id, src.stats);
+        const rows = buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(src.generalId, s.id, src.stats)).map((s) => s.id));
+        this._lifeSkillCard.render(stack, rows, (k, ...a) => this.t(k, ...a), LIFE_SKILL_BEFORE, src.generalId);
     }
 
     private _setLabelText(nodeName: string, text: string): void {

@@ -124,6 +124,12 @@
     "everySecMax": 3.4,
     "clip": "jump"
   },
+  "skill": {
+    "peerBubbleSec": 3.2,
+    "peerCooldownSec": 45,
+    "gatherGapD": 1.35,
+    "detailSec": 3.6
+  },
   "talk": {
     "meetDistPx": 210,
     "lineSec": 2.6,

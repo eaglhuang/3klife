@@ -11,7 +11,10 @@ import {
     passRateOf, peerBubbleSkill, practiceFromChoices, sampleLifeFactor, validateLifeSkillsConfig, validateLineageCompat,
 } from '../assets/scripts/core/life/LifeSkills';
 import type { LifeSkillsConfig } from '../assets/scripts/core/life/LifeSkills';
-import { buildPeerHint, buildSkillRows, formatBonus } from '../assets/scripts/ui/life/LifeSkillPresenter';
+import { SKILL_CARD, SKILL_POOL, skillWindow, buildPeerHint, buildSkillRows, formatBonus, layoutSkillCard, lifeIdOfCast } from '../assets/scripts/ui/life/LifeSkillPresenter';
+import { findPeerPair, gatherTargets, pairKey, settleStreetSlot } from '../assets/scripts/ui/life/StreetSkillModel';
+import type { StreetSkillActor } from '../assets/scripts/ui/life/StreetSkillModel';
+import type { StreetQHeadConfig } from '../assets/scripts/ui/life/StreetQHeadModel';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const I18N = path.join(__dirname, '..', 'assets', 'resources', 'i18n');
@@ -108,6 +111,7 @@ export function createLifeSkillsSuite(): TestSuite {
                 const v: string = d[k];
                 assert.isTrue(typeof v === 'string' && v.length > 0, `${loc} 缺 ${k}`);
                 assert.isFalse(/\bAI\b|系統|系统|システム|\bsystem\b/i.test(v), `${loc} ${k} 含禁字：${v}`);
+                assert.isFalse(/血統|血统|遺傳|遗传|血脈|血脉|遺伝|bloodline|genetic|heredit/i.test(v), `${loc} ${k} 含禁字（血統／遺傳）：${v}`);
             }
         }
         assert.equals('阿米', readJson(path.join(I18N, 'zh-TW.json'))['ui.guide.name']);
@@ -176,8 +180,13 @@ export function createLifeSkillsSuite(): TestSuite {
         // 場景 id 要嘛在 life-scenes.json 要嘛列入 plannedScenes
         const scenes = new Set<string>((readJson(path.join(DATA, 'life-scenes.json')).scenes as Array<{ id: string }>).map(s => s.id));
         const planned = new Set(CFG.plannedScenes);
+        const hosted = CFG.hostedScenes ?? {};
+        for (const [from, host] of Object.entries(hosted)) {
+            assert.isTrue(scenes.has(host), `承載場景 ${host} 要在 life-scenes.json`);
+            assert.isFalse(planned.has(from), `${from} 已由 ${host} 承載，不可再列 plannedScenes`);
+        }
         for (const s of CFG.skills) {
-            for (const sc of s.scenes) assert.isTrue(scenes.has(sc) || planned.has(sc), `${s.id} 場景 ${sc} 不存在`);
+            for (const sc of s.scenes) assert.isTrue(scenes.has(sc) || planned.has(sc) || sc in hosted, `${s.id} 場景 ${sc} 不存在`);
             for (const f of s.festivals) assert.isTrue(scenes.has(f.scene), `${s.id} 節慶場景 ${f.scene}`);
         }
         for (const p of CFG.plannedScenes) assert.isFalse(scenes.has(p), `${p} 已入檔，請移出 plannedScenes`);
@@ -203,6 +212,102 @@ export function createLifeSkillsSuite(): TestSuite {
         const d3 = deriveStartSkills(CFG, { str: 10, pol: 20, lea: 20, int: 20, cha: 20 });
         assert.equals(0, Object.keys(d3.levels).length);
         assert.equals(0, d3.hobby.length);
+    });
+
+    suite.test('TC-LIFE-08 人物頁生活技能卡：版位走比例、最多六格、Lv0 不列、空則高度 0', () => {
+        assert.equals(0, layoutSkillCard(520, 0).height);
+        assert.equals(0, layoutSkillCard(520, 0).cells.length);
+        const six = layoutSkillCard(520, 6);
+        assert.equals(6, six.cells.length);
+        assert.equals(SKILL_CARD.padY * 2 + SKILL_CARD.titleH + 3 * SKILL_CARD.rowH, six.height);
+        assert.equals(SKILL_POOL, layoutSkillCard(520, 99).cells.length);
+        // 技能不限數量：視窗只取 SKILL_POOL 格，捲動可到最後一列，節點數不隨技能數增加
+        const w0 = skillWindow(50, 0);
+        assert.equals(SKILL_POOL, w0.end - w0.start);
+        const wEnd = skillWindow(50, 999);
+        assert.equals(50, wEnd.end);
+        assert.equals(wEnd.maxScrollRow, wEnd.scrollRow);
+        assert.equals(0, skillWindow(0, 5).end);
+        assert.equals(0, skillWindow(3, 5).scrollRow);
+        // 兩欄不出卡片、不重疊
+        const [c0, c1] = six.cells;
+        assert.isTrue(c0.x + c0.w < c1.x, '兩欄不重疊');
+        assert.isTrue(c1.x + c1.w <= 260 + 1e-6, '右欄不出卡');
+        assert.isTrue(c0.x >= -260 - 1e-6, '左欄不出卡');
+        // 寬度翻倍，欄寬與位置同比例變化
+        const wide = layoutSkillCard(1040, 6);
+        near(wide.cells[0].w, six.cells[0].w * 2, '欄寬隨卡寬');
+        near(wide.cells[1].x, six.cells[1].x * 2, '右欄位置隨卡寬');
+        // 列由上往下排、經驗條在文字下方
+        assert.isTrue(six.cells[0].labelY > six.cells[2].labelY && six.cells[2].labelY > six.cells[4].labelY);
+        assert.isTrue(six.cells[0].barY < six.cells[0].labelY);
+        // 帳本→列：只列 Lv≥1，愛好標記、等級高者在前
+        const book = new LifeSkillBook(CFG, PROF);
+        book.practiceSlot('zhou-yu', 'mkt_teahouse');
+        const exps: Record<string, number> = {};
+        for (const sk of CFG.skills) exps[sk.id] = book.exp('zhou-yu', sk.id);
+        const rows = buildSkillRows(exps, CFG.skills.filter(sk => book.isHobby('zhou-yu', sk.id)).map(sk => sk.id));
+        assert.equals('music_tea', rows[0].skillId);
+        assert.isTrue(rows[0].hobby);
+        assert.isTrue(rows.every(r => r.level >= 1));
+        // 存檔往返：快照還原後經驗一致
+        const again = new LifeSkillBook(CFG, PROF, book.snapshot());
+        near(again.exp('zhou-yu', 'music_tea'), book.exp('zhou-yu', 'music_tea'), '存檔往返');
+        assert.equals('zhang-fei', lifeIdOfCast('zhang_fei'));
+    });
+
+    suite.test('TC-LIFE-09 市井大街：時段結算只算站定者、場景對應、疲勞、承載場景', () => {
+        const book = new LifeSkillBook(CFG, { schema: 'x', generals: {} });
+        const actors: StreetSkillActor[] = [
+            { castId: 'a_one', venue: 'mkt_smithy', settled: true, x: 0 },
+            { castId: 'b_two', venue: 'mkt_smithy', settled: false, x: 0 },
+            { castId: 'c_three', venue: 'mkt_street', settled: true, x: 0 },
+        ];
+        const res = settleStreetSlot(book, actors, () => 'ok');
+        assert.equals(1, Object.keys(res).length);
+        assert.equals('smithing', res['a_one'][0].skillId);
+        near(book.exp('a-one', 'smithing'), 4, '站定者 +4');
+        near(book.exp('b-two', 'smithing'), 0, '走路中不算');
+        const tired = settleStreetSlot(book, [actors[0]], () => 'tired');
+        near(tired['a_one'][0].gained, 2, '疲勞減半');
+        assert.equals(0, Object.keys(settleStreetSlot(book, [actors[0]], () => 'exhausted')).length);
+        // 藥鋪由醫館承載：兩處都練岐黃採藥
+        assert.equals('mkt_clinic', CFG.hostedScenes!['mkt_pharmacy']);
+        assert.equals('herbal', book.practiceSlot('x', 'mkt_pharmacy')[0].skillId);
+        assert.equals('herbal', book.practiceSlot('x', 'mkt_clinic')[0].skillId);
+    });
+
+    suite.test('TC-LIFE-10 同道中人：同場景＋同技能雙方 ≥ Lv3 才靠攏冒泡；冷卻；靠攏不疊', () => {
+        const prof = { schema: 'x', generals: {
+            'zhou-yu': { skills: { music_tea: 3 }, hobby: [] }, 'diao-chan': { skills: { music_tea: 3 }, hobby: [] },
+            'da-qiao': { skills: { music_tea: 2 }, hobby: [] }, 'hua-tuo': { skills: { herbal: 3 }, hobby: [] },
+        } };
+        const book = new LifeSkillBook(CFG, prof);
+        const at = (id: string, venue: string, settled = true): StreetSkillActor => ({ castId: id, venue, settled, x: 100 });
+        const peers = [at('zhou_yu', 'mkt_teahouse'), at('diao_chan', 'mkt_teahouse')];
+        const f = findPeerPair(book, peers, new Set())!;
+        assert.equals('music_tea', f.skillId);
+        assert.equals('zhou_yu', f.aId);
+        assert.equals(null, findPeerPair(book, [at('zhou_yu', 'mkt_teahouse'), at('da_qiao', 'mkt_teahouse')], new Set()), 'Lv2 不算');
+        assert.equals(null, findPeerPair(book, [at('zhou_yu', 'mkt_teahouse'), at('diao_chan', 'mkt_tavern')], new Set()), '不同場景不算');
+        assert.equals(null, findPeerPair(book, [at('zhou_yu', 'mkt_teahouse'), at('diao_chan', 'mkt_teahouse', false)], new Set()), '走路中不算');
+        assert.equals(null, findPeerPair(book, [at('zhou_yu', 'mkt_teahouse'), at('hua_tuo', 'mkt_teahouse')], new Set()), '不同技能不算');
+        assert.equals(null, findPeerPair(book, peers, new Set([pairKey('diao_chan', 'zhou_yu')])), '冷卻中不重複');
+        // 靠攏：間距＝need、左右順序不變、不疊
+        const g = gatherTargets(100, 700, 140);
+        near(g.bx - g.ax, 140, '間距');
+        near((g.ax + g.bx) / 2, 400, '中點');
+        const g2 = gatherTargets(700, 100, 140);
+        assert.isTrue(g2.ax > g2.bx);
+        // 設定：靠攏間距不小於最小間距（否則會被推開）；泡泡短暫
+        const cfg = readJson(path.join(DATA, 'street-qhead-proto.json')) as StreetQHeadConfig;
+        assert.isTrue(cfg.skill.gatherGapD >= cfg.box.minGapD, '靠攏間距 ≥ minGapD');
+        assert.inRange(cfg.skill.peerBubbleSec, 1, 5);
+        // 同道中人相性說明字串
+        assert.equals('+0.06', formatBonus(buildPeerHint(book.levels('zhou-yu'), book.levels('diao-chan'))!.bonus));
+        // 頭框色規則不變：女粉紅、男淺藍
+        assert.equals('F', cfg.cast.find(c => c.id === 'diao_chan')!.gender);
+        assert.isTrue(cfg.box.frameColor.F !== cfg.box.frameColor.M);
     });
 
     return suite;
