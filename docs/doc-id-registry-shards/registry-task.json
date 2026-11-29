@@ -18292,5 +18292,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10386.md",
     "title": "[PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3413",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10387.md",
+    "title": "[PROG-2-10387] 戰場 UI 第一批缺口",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3414",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10379.md",
+    "title": "[PROG-2-10379] 缺私有 Spine 素材時退回可見替代模型",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3415",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10380.md",
+    "title": "[PROG-2-10380] 武將年度願望",
+    "category": "task"
   }
 ]

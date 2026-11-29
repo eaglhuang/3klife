@@ -187,3 +187,6 @@
 | `doc_task_3409` | docs/agent-briefs/tasks/PROG/PROG-2-10347.md | [PROG-2-10347] 閒置武將季初提案 |
 | `doc_task_3410` | docs/agent-briefs/tasks/PROG/PROG-2-10368.md | [PROG-2-10368] 武將主動求助事件 |
 | `doc_task_3411` | docs/agent-briefs/tasks/PROG/PROG-2-10386.md | [PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官） |
+| `doc_task_3413` | docs/agent-briefs/tasks/PROG/PROG-2-10387.md | [PROG-2-10387] 戰場 UI 第一批缺口 |
+| `doc_task_3414` | docs/agent-briefs/tasks/PROG/PROG-2-10379.md | [PROG-2-10379] 缺私有 Spine 素材時退回可見替代模型 |
+| `doc_task_3415` | docs/agent-briefs/tasks/PROG/PROG-2-10380.md | [PROG-2-10380] 武將年度願望 |
