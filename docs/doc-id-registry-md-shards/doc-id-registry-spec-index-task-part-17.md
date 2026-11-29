@@ -177,3 +177,6 @@
 | `doc_task_3396` | docs/agent-briefs/tasks/PROG/PROG-2-10353.md | [PROG-2-10353] 生活技能深化（QLIFE-05） |
 | `doc_task_3397` | docs/agent-briefs/tasks/PROG/PROG-2-10350.md | [PROG-2-10350] 生活技能升級小成就卡＋作品 |
 | `doc_task_3398` | docs/agent-briefs/tasks/PROG/PROG-2-10354.md | [PROG-2-10354] 育嬰到傳承加分小彩頭規格書 |
+| `doc_task_3399` | docs/agent-briefs/tasks/PROG/PROG-2-10343.md | [PROG-2-10343] 生活技能接畫面 |
+| `doc_task_3400` | docs/agent-briefs/tasks/PROG/PROG-2-10348.md | [PROG-2-10348] 武將生活 v4：喜好作息＋情報找人 |
+| `doc_task_3401` | docs/agent-briefs/tasks/PROG/PROG-2-10356.md | [PROG-2-10356] 年終典禮與季報疊放順序 |

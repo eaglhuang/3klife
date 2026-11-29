@@ -7141,8 +7141,8 @@
   },
   {
     "id": "doc_spec_1356",
-    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書.md",
-    "title": "Q版生活系統規格書（QLIFE-01）",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-a.md",
+    "title": "Q版生活系統規格書（分片索引） — 0–3 結論、名詞、喜好、作息",
     "category": "spec"
   },
   {
@@ -8028,33 +8028,99 @@
     "category": "spec"
   },
   {
-    "id": "doc_spec_1515",
+    "id": "doc_spec_1510",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-a.md",
+    "title": "Q版生活作息與情報找人規格書（分片索引） — 0–2 結論、名詞、作息表算法",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1519",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書.md",
     "title": "Q版生活技能深化與配方作品風雲榜規格書（分片索引）",
     "category": "spec"
   },
   {
-    "id": "doc_spec_1516",
+    "id": "doc_spec_1520",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書-shards/shard-a.md",
     "title": "Q版生活技能深化與配方作品風雲榜規格書（分片索引） — 0–2 一句話、技能資料架構、配方發現",
     "category": "spec"
   },
   {
-    "id": "doc_spec_1517",
+    "id": "doc_spec_1521",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書-shards/shard-b.md",
     "title": "Q版生活技能深化與配方作品風雲榜規格書（分片索引） — 3–6 作品詞條、技能塑造個性、半成品接力、市井風雲榜",
     "category": "spec"
   },
   {
-    "id": "doc_spec_1518",
+    "id": "doc_spec_1522",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書-shards/shard-c.md",
     "title": "Q版生活技能深化與配方作品風雲榜規格書（分片索引） — 7–14 共用框架、資料、存檔、接點、驗收、分批、待決",
     "category": "spec"
   },
   {
-    "id": "doc_spec_1519",
+    "id": "doc_spec_1523",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-b.md",
+    "title": "Q版生活作息與情報找人規格書（分片索引） — 3–4 情報找人、找到後互動",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1524",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-c.md",
+    "title": "Q版生活作息與情報找人規格書（分片索引） — 5–10 接觸簿、框架對照、接點、驗收 TC、待問、相關文件",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1525",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書.md",
+    "title": "Q版生活作息與情報找人規格書（分片索引）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1526",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活技能與生活白因子同好相性規格書-shards/shard-d.md",
     "title": "Q版生活技能與生活白因子同好相性規格書（分片索引） — 13 升級小成就卡與作品",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1527",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-b.md",
+    "title": "Q版生活系統規格書（分片索引） — 4 場景目錄",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1528",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-c.md",
+    "title": "Q版生活系統規格書（分片索引） — 5 生活動態符號",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1529",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-d.md",
+    "title": "Q版生活系統規格書（分片索引） — 7–10 框架、資料檔、驗收、待辦",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1530",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-e.md",
+    "title": "Q版生活系統規格書（分片索引） — 6 主角互動",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1531",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-e/shard-e-part-1.md",
+    "title": "Q版生活系統規格書（分片索引） — 6 主角互動",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1532",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書-shards/shard-e/shard-e-part-2.md",
+    "title": "6.8.8 驗收",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1533",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書.md",
+    "title": "Q版生活系統規格書（分片索引）",
     "category": "spec"
   }
 ]

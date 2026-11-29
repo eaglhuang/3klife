@@ -18232,5 +18232,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10354.md",
     "title": "[PROG-2-10354] 育嬰到傳承加分小彩頭規格書",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3399",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10343.md",
+    "title": "[PROG-2-10343] 生活技能接畫面",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3400",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10348.md",
+    "title": "[PROG-2-10348] 武將生活 v4：喜好作息＋情報找人",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3401",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10356.md",
+    "title": "[PROG-2-10356] 年終典禮與季報疊放順序",
+    "category": "task"
   }
 ]
