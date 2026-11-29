@@ -1,5 +1,6 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
+import type { SupportRole, SupportSlotInput } from '../../core/systems/BattleSupportRow';
 import { Color, Node } from 'cc';
 
 /**
@@ -21,6 +22,8 @@ export interface IBattleHUDLike {
     setEnemyName(name: string): void;
     /** 頂列「季節・天氣」標籤（主戰場UI規格書 §6.3）；舊 HUD 不實作 */
     setBattleEnvironment?(weather: string | null, season: number): void;
+    /** 頂部右側敵方軍師小 chip（規格 §2.1 3a）；null＝沒有軍師、不顯示 */
+    setEnemyStrategist?(info: { id: string; name: string } | null): void;
     refresh(turn: number, food: number, maxFood: number, playerHp: number, playerMaxHp: number, enemyHp: number, enemyMaxHp: number): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     playerSpBarNode: Node | null;
@@ -38,6 +41,14 @@ export interface IStrategistHudLike {
     ensureMounted(): Promise<void>;
     setView(view: StrategistHudView): void;
     playSurge(): void;
+}
+
+/** 底部輔助將領排（主戰場UI規格書 §2.6，PROG-2-10391） */
+export interface ISupportRowLike {
+    node: Node;
+    /** 設定部分或全部槽位內容；沒傳的角色維持原值 */
+    setSlots(inputs: Partial<Record<SupportRole, SupportSlotInput>>): void;
+    closeCard(): void;
 }
 
 export interface IBattleLogLike {

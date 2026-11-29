@@ -74,7 +74,7 @@ import { setPendingTacticHit, takePendingTacticHit, tacticVfxGroupOf, type Tacti
 import { salvageLootTexts, tacticFlashOf, TACTIC_FLASH_TIMING, TACTIC_GRID_VFX_BLOCKS, tacticGridVfxStats, type TacticGridHookKind } from '../shared/TacticVfxHooks';
 import type { StageSalvageGainedEvent } from '../shared/StageSalvage';
 import { salvageGainItems } from '../../core/systems/StrategistHud';
-import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike } from '../../shared/interfaces/IBattleUIComponents';
+import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
@@ -142,6 +142,8 @@ export interface BattleSceneContext {
   deployRuntime:     IDeployRuntimeLike | null;
   battleLogPanel:    IBattleLogLike | null;
   strategistHud:     IStrategistHudLike | null;
+  /** 底部輔助將領排（主戰場UI規格書 §2.6，PROG-2-10391）；測試替身可不給 */
+  supportRow?:       ISupportRowLike | null;
   battleScenePanel:  IBattleScenePanelLike | null;
   boardRenderer:     BoardRenderer | null;
   unitRenderer:      UnitRenderer | null;
@@ -656,9 +658,35 @@ export class BattleUIBridge {
     const c = this.ctx;
     const state = c.ctrl?.state;
     if (!state) return '';
-    const view = strategistHudViewOf(strategistHudInputOf(state, this._loadoutGaps, services().session.intel), state.wisdomMeter);
+    const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel);
+    const view = strategistHudViewOf(hudInput, state.wisdomMeter);
     c.strategistHud?.setView(view);
+    this._syncSupportRow(hudInput.environmentBonus ?? '');
     return view.summaryText;
+  }
+
+  /**
+   * 底排輔助將領排（規格 §2.6）：軍師槽沿用軍師 HUD 的環境加成／對策缺口（戰場沒有獨立軍師，與軍師 HUD 一樣以我方主將代表），
+   * 參謀官、後勤官取出征編制（session 已過濾掉不合規者，與加成實際生效的同一份）。
+   */
+  private _syncSupportRow(environmentText: string): void {
+    const c = this.ctx;
+    const row = c.supportRow;
+    const pg = c.pg;
+    if (!row || !pg) return;
+    const support = services().session.getSortieSupportSummary(pg.id);
+    const infoOf = (g: { id: string; name: string; rarityTier?: string; str?: number; lea?: number; int?: number; pol?: number; skillId?: string; stats?: { str?: number; lea?: number; int?: number; pol?: number } } | null) => g ? {
+      id: g.id, name: g.name, ...(g.rarityTier ? { rarity: String(g.rarityTier) } : {}),
+      str: g.str ?? g.stats?.str, lea: g.lea ?? g.stats?.lea, int: g.int ?? g.stats?.int, pol: g.pol ?? g.stats?.pol,
+      tactics: quickViewSkillLines(g.skillId ? [g.skillId] : [], false, new Set<string>()),
+    } : null;
+    const commander = infoOf(pg as unknown as Parameters<typeof infoOf>[0]);
+    row.setSlots({
+      strategist: { role: 'strategist', general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps },
+      staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus },
+      logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus },
+      reserve: { role: 'reserve' },
+    });
   }
 
   /** 落石擊破／火燒掠奪入帳：在該格飄金色字（戰法系統 §H-3，PROG-2-1852） */
