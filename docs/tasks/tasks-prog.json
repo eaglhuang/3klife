@@ -21089,7 +21089,7 @@
         "assets/resources/life/mkt/bookshop/mkt_bookshop_background.png.meta",
         "assets/resources/life/mkt/bookshop.meta"
       ],
-      "notes": "PM 2026-11-30：選下一張未畫生活場景，走 draft PR。",
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: pending | 變更: 書肆 1448×1086 RGB 背景；解碼記憶體保守估算 6.0 MiB；不併入圖集 | 阻塞: 等待 PM 審核 PR #2909",
       "brief": {
         "style": "classic",
         "label": "",
