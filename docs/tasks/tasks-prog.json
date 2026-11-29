@@ -21061,12 +21061,68 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3427",
+      "id": "PROG-2-10415",
+      "title": "生活技能插圖第三批：騎射與垂釣",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-29",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-30T03:00:28+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 核准的生活技能插圖量產順序，製作 archery 與 fishing 兩張 1024×1024 活動插圖，沿用核准鍛造插圖的暖色材質質感；不得出現人臉或可讀文字。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "兩張圖皆為 1024×1024 PNG",
+        "archery 清楚呈現傳統弓箭活動，箭桿由箭尾至箭頭連續筆直",
+        "fishing 清楚呈現垂釣活動與河岸器具，釣線連接釣竿與浮標",
+        "不出現人臉、可讀文字、標誌或 UI",
+        "256px 縮圖自查主體清楚；弓箭箭桿以細線檢查直度",
+        "Cocos image .meta 由 Creator 產生且對應素材 UUID"
+      ],
+      "deliverables": [
+        "assets/resources/life/skill-art/archery.png",
+        "assets/resources/life/skill-art/archery.png.meta",
+        "assets/resources/life/skill-art/fishing.png",
+        "assets/resources/life/skill-art/fishing.png.meta"
+      ],
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: pending | 變更: 開始量產 archery 與 fishing 活動插圖 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 385,
+    "done": 386,
     "in_progress": 9,
     "open": 91,
-    "total": 485
+    "total": 486
   }
 }
