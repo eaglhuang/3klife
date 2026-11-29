@@ -7,6 +7,7 @@
   "leftInset": 8,
   "rightInset": 388,
   "slotGapRatio": 0.04,
+  "strategistWeight": 1.6,
   "fullMinSlotPx": 300,
   "compactMinSlotPx": 116,
   "boardGapRatio": 0.006,

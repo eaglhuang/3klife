@@ -158,10 +158,19 @@ export function createBattleSupportRowSuite(): TestSuite {
         assert.isTrue(!avatar.title && !avatar.name && !avatar.summary && !!avatar.badge);
         for (const key of Object.keys(RATIOS) as Array<keyof typeof RATIOS>) {
             const l = layoutAt(key);
-            for (const r of [l.slotLayout.avatar, l.slotLayout.title, l.slotLayout.name, l.slotLayout.summary, l.slotLayout.badge]) {
-                if (!r) continue;
-                assert.isTrue(r.x >= 0 && r.y >= 0 && r.x + r.width <= l.slotWidth + 0.01 && r.y + r.height <= l.rowHeight + 0.01, `${key} 槽內元素超出槽`);
+            const checks: Array<[typeof l.slotLayout, number]> = [[l.slotLayout, l.slotWidth], [l.strategistLayout, l.strategistWidth]];
+            for (const [sl, slotW] of checks) {
+                for (const r of [sl.avatar, sl.title, sl.name, sl.summary, sl.badge]) {
+                    if (!r) continue;
+                    assert.isTrue(r.x >= 0 && r.y >= 0 && r.x + r.width <= slotW + 0.01 && r.y + r.height <= l.rowHeight + 0.01, `${key} 槽內元素超出槽`);
+                }
             }
+            // 軍師槽權重較寬；四槽加間距正好填滿可用寬
+            assert.isTrue(l.strategistWidth > l.slotWidth, `${key} 軍師槽應較寬`);
+            const last = l.slots[l.slots.length - 1];
+            const used = last.x + last.width;
+            const rowW = RATIOS[key].visibleW - CFG.leftInset - CFG.rightInset;
+            assert.isTrue(Math.abs(used - rowW) < 0.01, `${key} 槽寬未填滿：${used} vs ${rowW}`);
         }
     });
 
