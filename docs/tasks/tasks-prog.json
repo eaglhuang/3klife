@@ -21094,7 +21094,7 @@
         "assets/resources/life/skill-art/poetry.png",
         "assets/resources/life/skill-art/poetry.png.meta"
       ],
-      "notes": "2026-11-30 | 候選縮圖初檢通過；背景尺寸仍待 PM 對 1448x1086 的回覆，先以 draft PR 請審。",
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: compute-gate-standard 13/14，1 項既有模組邊界警告 GameSession.ts:82；兩張 PNG 與 .meta 尺寸相符，.meta 追蹤檢查通過，125px 縮圖自查完成 | 變更: 書肆背景＋poetry 活動插圖與 Cocos metadata | 阻塞: 背景尺寸 1448x1086 已列 draft PR 請 PM 裁定",
       "brief": {
         "style": "classic",
         "label": "",
