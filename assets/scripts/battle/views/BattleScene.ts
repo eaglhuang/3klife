@@ -185,10 +185,10 @@ export class BattleScene extends Component {
       // PROG-2-10156：VFX 池預熱只讀靜態登錄表、不依賴戰場資料，先送出與後面的資料載入並行；結果在開戰前（initBattle 之前）才等。
       // capture mode 只做靜態 UI / HUD 驗證，不需要把整批可選特效池都預熱進來，
       // 否則不存在的可選 prefab 會把 UI residual 報表洗成假噪音。
+      // PROG-2-10363：池建好後再把粒子逐個啟用一個時間片（載入畫面還蓋著），首播不再單幀卡 50～150ms
       const vfxWarm: Promise<void> = isBattleCaptureMode
         ? Promise.resolve()
         : prewarmVfxPools().then(
-            // PROG-2-10363：池建好後把粒子逐個啟用一個時間片（載入畫面還蓋著），首播不再單幀卡 50～150ms
             () => warmVfxParticles(this.node.scene).catch(() => 0).then((n) => UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] VFX 池預熱完成（粒子啟動預熱 ${n} 個）`)),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] VFX 池預熱失敗，特效改為首次使用時載入", e),
           );
@@ -435,16 +435,15 @@ export class BattleScene extends Component {
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] unitRenderer 已連結: ${!!this.unitRenderer}`);
       // 戰前預載雙方兵種 Spine 與節點池（PROG-2-10078）：騎兵馬身骨架第一次載入要 2 秒多，不預載就會在戰場上出現得太晚
       // PROG-2-10156：預載先送出不等，與下面 HUD／虎符卡／背景建置並行；單位出現前（訂閱事件、refreshBattleViews 之前）才等。失敗只警告，單位上場時照舊現載。
-      // PROG-2-10363：同時預載 3D 小兵 prefab（首次部署某兵種才載 GLB 會卡 100～270ms），只載資源不建節點
-      const troopPreload = battleTroopPreloadList(AI_USABLE_TYPES, initialCards);
-      const formationWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
-        : (this.unitRenderer?.prewarmTroopFormations(troopPreload.map(t => t.troop), [this.ctrl?.state.playerGeneral?.id, this.ctrl?.state.enemyGeneral?.id]) ?? Promise.resolve()).catch(
-            (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 3D 模型預載失敗，單位上場時現載", e));
       const spineWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
-        : Promise.all([formationWarm, this.unitRenderer?.prewarmTroopSpines(troopPreload) ?? Promise.resolve()]).then(() => undefined).then(
+        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, initialCards)) ?? Promise.resolve()).then(
             () => UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載完成"),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載失敗，單位上場時現載", e),
           );
+      // PROG-2-10363：同時預載 3D 小兵 prefab（首次部署某兵種才載 GLB 會卡 100～270ms），只載資源不建節點；逾時與失敗都不擋戰場
+      const formationWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
+        : (this.unitRenderer?.prewarmTroopFormations(battleTroopPreloadList(AI_USABLE_TYPES, initialCards).map(t => t.troop), [this.ctrl?.state.playerGeneral?.id, this.ctrl?.state.enemyGeneral?.id]) ?? Promise.resolve()).catch(
+            (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 3D 模型預載失敗，單位上場時現載", e));
 
       this._deployPanelRuntime?.setController(this.ctrl);
       this._deployPanelRuntime?.registerDragDropCallback((screenX, screenY) => this.turnFlowManager?.doDeployRaycast(screenX, screenY));
@@ -525,6 +524,7 @@ export class BattleScene extends Component {
         addBackgroundSwitchUI(canvas, this.sceneBackground, this._deployPanelRuntime);
       }
 
+      await formationWarm; // PROG-2-10363：3D 小兵 prefab 預載（有逾時保底）
       await spineWarm; // 單位出現前 Spine 要好（PROG-2-10078 的預載行為不變，只是不再擋住中間的 HUD 建置）
 
       // 7. 訂閱事件，驅動 UI 更新
