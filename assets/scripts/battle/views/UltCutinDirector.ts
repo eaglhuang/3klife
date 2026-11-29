@@ -19,7 +19,7 @@ import {
   placeholderCutinRegistry, resolveCutinSfxClip,
   type CutinIndex,
 } from '../../shared/cutin/cutinSupport';
-import { abortAllUltCutins, playUltCutin, type CutinCuePlayer, type UltCutinOutcome, type UltCutinPlayArgs } from '../../ui/core/UltCutinOverlay';
+import { abortAllUltCutins, playUltCutin, prewarmUltCutinOverlay, type CutinCuePlayer, type UltCutinOutcome, type UltCutinPlayArgs } from '../../ui/core/UltCutinOverlay';
 import { setBattlePaused } from './BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
@@ -76,12 +76,14 @@ export class UltCutinDirector {
   private readonly tracker = new CutinReplayTracker();
   private chain: Promise<unknown> = Promise.resolve();
   private placeholderFrame: SpriteFrame | null | undefined;
+  private overlayWarmed = false;
 
   constructor(private readonly deps: UltCutinDirectorDeps = {}) {}
 
   /** 新的一場戰鬥：清掉「本場已看過」 */
   public resetBattle(): void {
     this.tracker.reset();
+    this.overlayWarmed = false;
   }
 
   /** 開場先把設定與分鏡圖載好，第一次施放時才不會卡一下；失敗不丟例外 */
@@ -91,6 +93,13 @@ export class UltCutinDirector {
       return;
     }
     void this.ensureLoaded(generalId);
+  }
+
+  /** 開場在疊層上把 cut-in 節點樹建一次再銷毀（PROG-2-10363），第一次施放不必單幀建 20 多個節點；每場只做一次，不保留節點 */
+  public prewarmOverlay(parent: Node | null | undefined, generalName?: string): void {
+    if (this.overlayWarmed || !parent?.isValid) return;
+    this.overlayWarmed = true;
+    prewarmUltCutinOverlay(parent, buildPlaceholderCutinConfig('prewarm', generalName?.trim() || '奧義'));
   }
 
   /**

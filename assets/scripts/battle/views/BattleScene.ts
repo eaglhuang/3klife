@@ -26,7 +26,7 @@ import { BoardRenderer } from "./BoardRenderer";
 import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildTallyCards, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, warmVfxParticles, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildTallyCards, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
 import { setBattleTimeScale } from './BattleTimeScale';
@@ -188,7 +188,8 @@ export class BattleScene extends Component {
       const vfxWarm: Promise<void> = isBattleCaptureMode
         ? Promise.resolve()
         : prewarmVfxPools().then(
-            () => UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] VFX 池預熱完成"),
+            // PROG-2-10363：池建好後把粒子逐個啟用一個時間片（載入畫面還蓋著），首播不再單幀卡 50～150ms
+            () => warmVfxParticles(this.node.scene).catch(() => 0).then((n) => UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] VFX 池預熱完成（粒子啟動預熱 ${n} 個）`)),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] VFX 池預熱失敗，特效改為首次使用時載入", e),
           );
 
@@ -434,8 +435,13 @@ export class BattleScene extends Component {
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] unitRenderer 已連結: ${!!this.unitRenderer}`);
       // 戰前預載雙方兵種 Spine 與節點池（PROG-2-10078）：騎兵馬身骨架第一次載入要 2 秒多，不預載就會在戰場上出現得太晚
       // PROG-2-10156：預載先送出不等，與下面 HUD／虎符卡／背景建置並行；單位出現前（訂閱事件、refreshBattleViews 之前）才等。失敗只警告，單位上場時照舊現載。
+      // PROG-2-10363：同時預載 3D 小兵 prefab（首次部署某兵種才載 GLB 會卡 100～270ms），只載資源不建節點
+      const troopPreload = battleTroopPreloadList(AI_USABLE_TYPES, initialCards);
+      const formationWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
+        : (this.unitRenderer?.prewarmTroopFormations(troopPreload.map(t => t.troop), [this.ctrl?.state.playerGeneral?.id, this.ctrl?.state.enemyGeneral?.id]) ?? Promise.resolve()).catch(
+            (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 3D 模型預載失敗，單位上場時現載", e));
       const spineWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
-        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, initialCards)) ?? Promise.resolve()).then(
+        : Promise.all([formationWarm, this.unitRenderer?.prewarmTroopSpines(troopPreload) ?? Promise.resolve()]).then(() => undefined).then(
             () => UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載完成"),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載失敗，單位上場時現載", e),
           );

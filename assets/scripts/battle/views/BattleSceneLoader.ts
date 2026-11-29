@@ -6,7 +6,7 @@
 
 import { warmBattleAudio } from '../shared/BattleAudio';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
-import { assetManager, AudioClip } from "cc";
+import { assetManager, AudioClip, Vec3, isValid, type Node } from "cc";
 import { services } from "../../core/managers/ServiceLoader";
 import { GeneralUnit, GeneralConfig } from "../../core/models/GeneralUnit";
 import { Faction, GAME_CONFIG } from "../../core/config/Constants";
@@ -245,6 +245,40 @@ export async function prewarmVfxPools(): Promise<void> {
   if (missing.length > 0) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleSceneLoader] 仍有 VFX prefab 未預熱: ${missing.join(', ')}`);
   }
+}
+
+/**
+ * 特效粒子啟動預熱（PROG-2-10363）：prewarmVfxPools 只把 prefab 實例化進池（未啟用），
+ * 第一次真的播放時才跑粒子系統 onEnable／材質建立，實測 cfxr_aura_runic 首播單幀 147ms。
+ * 這裡在戰場載入階段（載入畫面還蓋著）逐個把池內實例搬到畫面外啟用一個時間片再收回，
+ * 之後戰中首播就不用付這筆成本。全程有時間預算，超過就停（沒預熱到的維持舊行為：首播時才建）。
+ * 記憶體：只動池內已存在的實例，不新增實例；離開戰場時 pool.clear() 一併釋放。
+ * Unity 對照：Shader.WarmupAllShaders / ParticleSystem.Simulate 預跑一幀。
+ */
+export async function warmVfxParticles(host: Node | null, budgetMs = 1500): Promise<number> {
+  if (!host || !isValid(host)) return 0;
+  const pool = services().pool;
+  const farAway = new Vec3(99999, 99999, 0);
+  const start = Date.now();
+  let warmed = 0;
+  for (const block of VFX_BLOCK_REGISTRY) {
+    if (!block.prefabPath || !pool.isRegistered(block.id)) continue;
+    if (Date.now() - start > budgetMs || !isValid(host)) break;
+    const node = pool.acquire(block.id);
+    if (!node) continue;
+    try {
+      node.parent = host;
+      node.setWorldPosition(farAway);
+      node.active = true;
+      await new Promise<void>((resolve) => setTimeout(resolve, 16));
+      warmed++;
+    } catch (error) {
+      UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleSceneLoader] 特效粒子預熱略過: ${block.id}`, error);
+    } finally {
+      pool.release(block.id, node);
+    }
+  }
+  return warmed;
 }
 
 /**

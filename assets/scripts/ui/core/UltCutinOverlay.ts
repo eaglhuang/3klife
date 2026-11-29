@@ -311,11 +311,11 @@ export class UltCutinDriver extends Component {
   }
 }
 
-function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: number, placeholder: boolean, style: PlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE): OverlayParts {
+function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: number, placeholder: boolean, style: PlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE, blockInput = true): OverlayParts {
   const layer = parent.layer;
   const root = makeNode(ULT_CUTIN_NODE, layer, viewW, viewH);
   // 全螢幕攔截：底下的戰場與按鈕收不到這次點擊
-  root.addComponent(BlockInputEvents);
+  if (blockInput) root.addComponent(BlockInputEvents);
 
   const imagePrev = makeImage(`${ULT_CUTIN_NODE}Prev`, layer);
   const imageCur = makeImage(`${ULT_CUTIN_NODE}Cur`, layer);
@@ -420,6 +420,30 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     placeholder: placeholderParts,
     viewW, viewH, barMax, textHeight,
   };
+}
+
+/**
+ * 奧義 cut-in 疊層預熱（PROG-2-10363）：第一次施放時一次建 20 多個節點＋Graphics＋大字 Label，實測單幀 127～146ms。
+ * 開戰載入階段先用同一份 buildParts 建一次（所有透明度為 0、拿掉全螢幕攔截），掛上去走過一次啟用與繪製後立即銷毀；
+ * 不保留任何節點（零常駐記憶體），只讓 Graphics 頂點緩衝、Label 字型圖集、材質在戰前先建好。
+ */
+export function prewarmUltCutinOverlay(parent: Node | null | undefined, config: CutinConfig): void {
+  if (!parent || !parent.isValid) return;
+  try {
+    const host = parent.getComponent(UITransform);
+    const visible = view.getVisibleSize();
+    const viewW = host?.width || visible.width || 1920;
+    const viewH = host?.height || visible.height || 1080;
+    const parts = buildParts(parent, config, viewW, viewH, true, DEFAULT_PLACEHOLDER_STYLE, false);
+    parts.barTop.getComponent(UIOpacity)!.opacity = 0;
+    parts.barBottom.getComponent(UIOpacity)!.opacity = 0;
+    parts.nameLabel.string = config.generalName || '奧義';
+    parts.skillLabel.string = config.skillName || '奧義';
+    parent.addChild(parts.root);
+    setTimeout(() => { if (parts.root.isValid) parts.root.destroy(); }, 100);
+  } catch {
+    // 預熱失敗不影響戰鬥：第一次施放時照舊現建
+  }
 }
 
 /**

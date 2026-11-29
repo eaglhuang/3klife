@@ -424,6 +424,24 @@ export class UnitRenderer extends Component {
     return this.spineUnits.preload(troops.map(t => troopSpineConfig(t.troop, t.isEnemy, t.tallyTemplateId)));
   }
 
+  /**
+   * 戰前預載這場會出現的兵種 3D 小兵 prefab（PROG-2-10363）：首次部署某兵種時才載 GLB 會卡 100～270ms。
+   * 只載資源（不實例化、不建節點），載進 troopPrefabLoads 快取；單位上場時 ensureTroopFormation 直接命中。
+   * 子陣營由雙方主將決定（與 ensureTroopFormation 同一規則）。記憶體：這些 prefab 本來就會在戰中載入，只是提前；離開戰場時 destroy 清掉快取。
+   */
+  public prewarmTroopFormations(troopTypes: ReadonlyArray<string>, generalIds: ReadonlyArray<string | null | undefined>): Promise<void> {
+    const subFactions = new Set<SubFaction>([SubFaction.Shu]);
+    for (const id of generalIds) if (id) subFactions.add(GENERAL_SUBFACTION_MAP[id] ?? SubFaction.Shu);
+    const loads: Promise<unknown>[] = [];
+    for (const raw of new Set(troopTypes)) {
+      const entry = TROOP_UNIT_ASSET_CATALOG[raw as TroopType];
+      if (!entry) continue;
+      for (const sub of subFactions) loads.push(this.loadTroopPrefab(raw as TroopType, entry, sub));
+    }
+    // 逾時保底：下載卡住不能擋住開戰（單位上場時 ensureTroopFormation 會照舊自己載）
+    return awaitWithTimeout<unknown>(Promise.all(loads), BATTLE_VISUAL_TIMING.modelLoadMaxMs, null, { label: 'troop-formation-prewarm' }).then(() => undefined);
+  }
+
   public renderState(state: BattleState): void {
     this.ensureRoots();
     this.latestState = state;
@@ -1989,7 +2007,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); }
+  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.troopPrefabLoads.clear(); services().floatText?.setAvoidProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();

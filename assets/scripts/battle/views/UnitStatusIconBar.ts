@@ -129,23 +129,29 @@ export class UnitStatusIconBar {
     if (this.textRoot) this.textRoot.active = root.active;
 
     this.shownKinds = [];
+    // PROG-2-10363：槽位只為「有圖示」的位置建立（每槽約 9 個節點、4 個 Label）。
+    // 以前一次把 3 槽＋溢位字全建好，整批單位同時上狀態時單幀建 12～48 個節點（實測 64～107ms）。
     for (let i = 0; i < STATUS_ICON_MAX_VISIBLE; i++) {
       const entry = list.icons[i];
+      if (!entry) {
+        const idle = this.slots[i];
+        if (idle) idle.node.active = false;
+        continue;
+      }
       const slot = this.ensureSlot(i);
-      if (!entry) { slot.node.active = false; continue; }
       slot.node.active = true;
       this.drawSlot(slot, entry);
       this.shownKinds[i] = entry.kind;
     }
 
-    const label = this.ensureOverflowLabel();
     if (list.overflow > 0) {
+      const label = this.ensureOverflowLabel();
       label.string = list.overflowText;
       label.node.active = true;
       const x = this.startX + list.icons.length * (ICON_SIZE + ICON_GAP) + 8;
       label.node.setPosition(x, this.y, 0);
-    } else {
-      label.node.active = false;
+    } else if (this.overflowLabel && isValid(this.overflowLabel.node)) {
+      this.overflowLabel.node.active = false;
     }
     return { changed: true };
   }

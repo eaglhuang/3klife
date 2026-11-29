@@ -381,6 +381,8 @@ export class BattleUIBridge {
     this.skillBanner.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
+    const ultHud = this.ctx.hud?.node;
+    if (ultHud?.isValid) this.ultCutin.prewarmOverlay(ultHud.parent?.isValid ? ultHud.parent : ultHud, this.ctx.pg?.name);
     const svc = services();
     const c = this.ctx;
     const actionCommandNode = (c.battleScenePanel?.actionCommandComposite ?? c.battleScenePanel?.actionCommandPanel)?.node ?? null;
