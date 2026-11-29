@@ -18322,5 +18322,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10393.md",
     "title": "[PROG-2-10393] 戰場天氣視覺層",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3440",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10407.md",
+    "title": "[PROG-2-10407] 新手首敗援兵",
+    "category": "task"
   }
 ]

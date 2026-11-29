@@ -3526,5 +3526,18 @@
   "ui.guide.defeat.steady.1": "{0}: This loss wasn't clear-cut, you were that close. Try another main lane and you'll win it.",
   "ui.guide.defeat.steady.2": "{0}: I looked for a big mistake and found none, just bad luck. Deep breath, go again.",
   "ui.guide.defeat.steady.3": "{0}: One loss, that's all. Our lord won't die or cry. Win the next one back!",
-  "ui.idleProposal.busy": "That officer just got busy, so the plan falls through this time."
+  "ui.idleProposal.busy": "That officer just got busy, so the plan falls through this time.",
+  "ui.reinforce.title": "Critical Moment",
+  "ui.reinforce.narr.down": "Our commander has fallen back. This battle is slipping away.",
+  "ui.reinforce.narr.arrive": "Reinforcements arrive just in time and turn the tide!",
+  "ui.reinforce.narr.line": "Reinforcement: \"Sorry I am late. Hold on!\"",
+  "ui.reinforce.text": "Reinforcements arrived. We turned defeat into victory.",
+  "ui.reinforce.arrive": "{0} arrives with troops!",
+  "ui.reinforce.generic": "Reinforcements",
+  "ui.reinforce.final": "Reinforcements arrived just in time. We turned defeat into victory.",
+  "ui.reinforce.hint.heading": "Why this battle nearly slipped away",
+  "ui.reinforce.hint.counter": "Our troop types were countered by the enemy and we took losses.",
+  "ui.reinforce.hint.terrain": "The terrain under our commander was unfavorable.",
+  "ui.reinforce.hint.formation": "The enemy attacked a lane we left undefended.",
+  "ui.reinforce.hint.supply": "Supplies ran short and the rear had no reinforcements."
 }
