@@ -31,6 +31,8 @@ import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_MAX_HP, defenseFortressBarText, f
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { turnLabelText } from '../../core/systems/TimeUpJudgement';
 import { BattleButtonStyle } from './BattleButtonStyle';
+import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
+import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
 import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
 const { ccclass } = _decorator;
 /** 精力條（FORM-11）在血條正下方的高度與間距 */
@@ -75,6 +77,10 @@ export class BattleHUDComposite extends CompositePanel {
     private _envChipLabel: Label | null = null;
     private _envChipGfx: Graphics | null = null;
     private _envChipConfigRequested = false;
+    private _enemyStrategist: EnemyStrategistInfo | null = null;
+    private _enemyChip: BattleEnemyStrategistChip | null = null;
+    private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
+    private _supportRowCfgRequested = false;
     private _playerGeneralMaxHp = 1;
     private _enemyGeneralMaxHp  = 1;
     private readonly _unsubs: Array<() => void> = [];
@@ -561,6 +567,7 @@ export class BattleHUDComposite extends CompositePanel {
         }
         this._renderSp(this._spState.sp, this._spState.maxSp);
         this._renderEnvChip();
+        this._renderEnemyStrategist();
     }
 
     public showSceneGambitBadge(text: string): void {
@@ -598,6 +605,36 @@ export class BattleHUDComposite extends CompositePanel {
         this._envWeather = weather;
         this._envSeason = season;
         this._renderEnvChip();
+    }
+
+    /**
+     * 頂部右側敵方軍師小 chip（規格 §2.1 3a）：只放敵方軍師，沒有軍師（傳 null）整個 chip 不顯示。
+     * mount 前呼叫會先存著，建好後補畫。
+     */
+    public setEnemyStrategist(info: EnemyStrategistInfo | null): void {
+        this._enemyStrategist = info;
+        this._renderEnemyStrategist();
+    }
+
+    private _renderEnemyStrategist(): void {
+        const root = this._rootNode;
+        if (!root?.isValid) return;
+        if (!this._supportRowCfgRequested) {
+            this._supportRowCfgRequested = true;
+            resources.load(BATTLE_SUPPORT_ROW_PATH, JsonAsset, (err, asset) => {
+                if (err || !asset || !this.isValid) return;
+                this._supportRowCfg = parseBattleSupportRowConfig(asset.json);
+                this._renderEnemyStrategist();
+            });
+        }
+        if (!this._enemyChip?.isValid) {
+            if (!this._enemyStrategist) return;
+            const node = new Node('BattleEnemyStrategistChip');
+            node.layer = root.layer;
+            root.addChild(node);
+            this._enemyChip = node.addComponent(BattleEnemyStrategistChip);
+        }
+        this._enemyChip.setInfo(this._enemyStrategist, this._supportRowCfg);
     }
 
     private _loadEnvChipConfig(): void {

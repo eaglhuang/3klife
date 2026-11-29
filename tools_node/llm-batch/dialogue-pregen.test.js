@@ -29,3 +29,20 @@ test('CONTEXTS 與 RELATIONS 為固定類別', () => {
   assert.deepStrictEqual(Object.keys(dp.RELATIONS), ['0', '1', '2', '3', '4']);
   assert.ok(dp.CONTEXTS.greeting && dp.CONTEXTS['daily-chat']);
 });
+
+test('CONTEXTS 含 8 個情境（含 6 個新增情境）', () => {
+  for (const k of ['greeting', 'daily-chat', 'praised', 'neglected', 'rewarded', 'pre_campaign', 'post_campaign', 'life_skill']) {
+    assert.ok(dp.CONTEXTS[k], k);
+  }
+});
+
+test('thinkingFor：Sonnet 用 between_tools、Haiku 用 disabled', () => {
+  assert.deepStrictEqual(dp.thinkingFor('claude-sonnet-5-5'), { type: 'between_tools' });
+  assert.deepStrictEqual(dp.thinkingFor('claude-haiku-5-5'), { type: 'disabled' });
+});
+
+test('同一鍵的 sample 序號會產生不同 cacheKey，且 sample 未設時鍵不變', () => {
+  const base = { bucketVersion: 3, generalId: 'cao-cao', mood: 'calm', relationBucket: 2 };
+  assert.notStrictEqual(dp.cacheKeyOf({ ...base, sample: 1 }), dp.cacheKeyOf({ ...base, sample: 2 }));
+  assert.strictEqual(dp.cacheKeyOf(base), dp.cacheKeyOf({ ...base }));
+});
