@@ -18334,5 +18334,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10407.md",
     "title": "[PROG-2-10407] 主戰場UI規格書分片",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3426",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10413.md",
+    "title": "[PROG-2-10413] 生活技能插圖第二批：弈棋書畫與槍棒操演",
+    "category": "task"
   }
 ]
