@@ -21061,12 +21061,62 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3433",
+      "id": "PROG-2-10425",
+      "title": "生活場景：書肆背景圖",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-29",
+      "created_by_agent": "codex-desktop",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 指示繪製下一張未完成的生活場景：市井書肆 2.5D 背景。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "市井大街暖色 2.5D 風格；無人物無可讀文字；前景保留走動空間；尺寸與解碼記憶體估算；圖集配置"
+      ],
+      "deliverables": [
+        "assets/resources/life/mkt/bookshop/mkt_bookshop_background.png",
+        "assets/resources/life/mkt/bookshop/mkt_bookshop_background.png.meta",
+        "assets/resources/life/mkt/bookshop.meta"
+      ],
+      "notes": "PM 2026-11-30：選下一張未畫生活場景，走 draft PR。",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 385,
-    "in_progress": 9,
-    "open": 91,
-    "total": 485
+    "done": 386,
+    "in_progress": 8,
+    "open": 92,
+    "total": 486
   }
 }

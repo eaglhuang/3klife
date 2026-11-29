@@ -18340,5 +18340,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10408.md",
     "title": "[PROG-2-10408] 新手首敗援兵",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3433",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10424.md",
+    "title": "[PROG-2-10425] 生活場景：書肆背景圖",
+    "category": "task"
   }
 ]
