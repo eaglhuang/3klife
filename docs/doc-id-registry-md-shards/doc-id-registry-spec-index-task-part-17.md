@@ -180,3 +180,4 @@
 | `doc_task_3399` | docs/agent-briefs/tasks/PROG/PROG-2-10343.md | [PROG-2-10343] 生活技能接畫面 |
 | `doc_task_3400` | docs/agent-briefs/tasks/PROG/PROG-2-10348.md | [PROG-2-10348] 武將生活 v4：喜好作息＋情報找人 |
 | `doc_task_3401` | docs/agent-briefs/tasks/PROG/PROG-2-10356.md | [PROG-2-10356] 年終典禮與季報疊放順序 |
+| `doc_task_3403` | docs/agent-briefs/tasks/PROG/PROG-2-10363.md | [PROG-2-10363] 戰場動態稽核修復 |

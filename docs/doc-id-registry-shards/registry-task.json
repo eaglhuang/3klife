@@ -18250,5 +18250,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10356.md",
     "title": "[PROG-2-10356] 年終典禮與季報疊放順序",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3403",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10363.md",
+    "title": "[PROG-2-10363] 戰場動態稽核修復",
+    "category": "task"
   }
 ]

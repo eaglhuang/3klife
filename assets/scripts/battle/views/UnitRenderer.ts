@@ -59,6 +59,7 @@ import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployLandingDust, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
+import { effectiveBattleScale } from "./BattleTimeScale";
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
 import { STATUS_PERSIST_VFX, pickPersistKind, selectLoopUnits, type LoopCandidate } from "../shared/StatusPersistVfx";
@@ -149,7 +150,12 @@ interface UnitView {
   usingGeneralPawn?: boolean;
   formationLoad?: Promise<void>;
   formationLoading?: boolean;
+  /** playDeploy 等模型載入期間為 true：世界節點壓縮、名牌隱藏，避免陣營環與名牌以預設縮放先閃現 */
+  deployHidden?: boolean;
 }
+
+/** 部署登場前的隱藏縮放（與登場動畫起點 0.01 同量級，非 0 以免矩陣退化） */
+const DEPLOY_HIDDEN_SCALE = new Vec3(0.01, 0.01, 0.01);
 
 interface UnitShapeProfile {
   bodyScale: Vec3;
@@ -408,6 +414,8 @@ export class UnitRenderer extends Component {
       services().floatText.setup(this.uiRoot, this.worldCamera, this.canvasNode);
       // 跳字避開棋盤 buff 格的圖示與倍數（PROG-2-9415）
       services().floatText.setAvoidProvider(() => this.tileBuffMarkers.avoidRectsForFloatText());
+      // 錯開佔位用真實時間，要把戰場倍率換算進去（PROG-2-10363）
+      services().floatText.setTimeScaleProvider(() => effectiveBattleScale());
     }
     // fire-and-forget: 特效 Pool 初始化是非同步（需載入資源），不阻塞主流程
     void this.setupAllEffectPools();
@@ -540,8 +548,17 @@ export class UnitRenderer extends Component {
       this.unitViews.set(unit.id, view);
     }
 
-    // 建構、refresh 與部署演出共用同一個載入任務，完成即換模型，不等下回合。
-    await this.ensureTroopFormation(view, unit);
+    // 等模型載入期間（首次部署最久 450ms）節點仍是預設縮放，陣營環與名牌會先閃現；
+    // 先壓縮並隱藏名牌，期間 applyPlayerVision 也會維持隱藏（refresh 夾進來不會把它放出來）。
+    view.deployHidden = true;
+    this.applyDeployHidden(view);
+    try {
+      // 建構、refresh 與部署演出共用同一個載入任務，完成即換模型，不等下回合。
+      await this.ensureTroopFormation(view, unit);
+    } finally {
+      view.deployHidden = false;
+    }
+    // await 期間單位可能已被移除（回合快轉、離開戰場），節點與名牌都已銷毀。
     if (!view.worldNode.isValid) return;
 
     // 以正確狀態（formation 已就緒）更新視圖，取得最終尺寸與面向
@@ -1989,7 +2006,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); }
+  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
@@ -3376,9 +3393,16 @@ export class UnitRenderer extends Component {
    * 可見時不動縮放，由呼叫端依顯示模式設定，所以要在設完縮放之後呼叫。
    */
   private applyPlayerVision(view: UnitView, unit: TroopUnit): void {
+    if (view.deployHidden) { this.applyDeployHidden(view); return; }
     const visible = !this.latestState || isUnitVisibleToPlayer(this.latestState, unit);
     view.labelNode.active = visible;
     if (!visible) view.worldNode.setScale(Vec3.ZERO);
+  }
+
+  /** 部署登場前：世界節點縮到幾乎看不見（含陣營環）、名牌關掉；不可 active=false（理由同 applyPlayerVision）。 */
+  private applyDeployHidden(view: UnitView): void {
+    if (view.worldNode.isValid) view.worldNode.setScale(DEPLOY_HIDDEN_SCALE);
+    if (view.labelNode.isValid) view.labelNode.active = false;
   }
 
   private applyTroopFormationTransform(view: UnitView, unit: TroopUnit): void {
