@@ -65,6 +65,8 @@ import { TacticVfxPlayer } from "./TacticVfxPlayer";
 import { STATUS_PERSIST_VFX, pickPersistKind, selectLoopUnits, type LoopCandidate } from "../shared/StatusPersistVfx";
 import type { TacticVfxGroup } from "../shared/TacticVfxGroups";
 import { SpineUnitOverlay } from "./SpineGeneralOverlay";
+import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
+import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
@@ -180,6 +182,8 @@ interface GeneralView {
   faction: Faction;
   usingHeroModel: boolean;
   heroLoading: boolean;
+  /** 3D 主將模型已確定載不到（PROG-2-10379）：不再重試，場邊主將改畫陣營色剪影，不隱形。 */
+  heroFailed?: boolean;
   /** 本體腳底（圖層座標）與名牌到腳底距離，部隊框避讓武將本體用（PROG-2-10118）；沒有骨架時為 undefined，物件每幀重用 */
   bodyFoot?: { x: number; y: number; labelToFoot: number };
 }
@@ -359,6 +363,8 @@ export class UnitRenderer extends Component {
     (id, x, y, facing, isLeader) => this.emitFootfallDust(id, x, y, facing, isLeader),
     (id, x, y, isLeader) => this.emitDeployLanding(id, x, y, isLeader));
   /** 沒有 Spine 的主將改用立繪站牌，不退回藍色通用棋子（issue #2238） */
+  /** 最後一層後備（PROG-2-10379）：Spine／3D 主將模型都沒有時，場邊主將畫陣營色剪影 */
+  private readonly silhouettes = new UnitSilhouetteFallback(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly generalStandees = new GeneralPortraitStandee(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 棋盤 buff 格標記（PROG-2-9411）：與頭頂狀態圖示同款，節點重用 */
   private readonly tileBuffMarkers = new TileBuffMarkers(
@@ -1413,11 +1419,16 @@ export class UnitRenderer extends Component {
         else if (view.usingHeroModel) view.modelRoot.active = true;
         const fx = side?.x ?? p.x;
         const fy = side?.y ?? p.y - config.labelToFoot;
+        if (general) this.syncGeneralFallback(view, faction, general, config.path, shown, fx, fy);
         if (shown) {
           if (view.bodyFoot) { view.bodyFoot.x = fx; view.bodyFoot.y = fy; view.bodyFoot.labelToFoot = config.labelToFoot; }
           else view.bodyFoot = { x: fx, y: fy, labelToFoot: config.labelToFoot };
         } else view.bodyFoot = undefined;
-      } else { view.bodyFoot = undefined; this.spineUnits.remove(`general:${faction}`); if (view.usingHeroModel) view.modelRoot.active = true; }
+      } else {
+        view.bodyFoot = undefined; this.spineUnits.remove(`general:${faction}`); if (view.usingHeroModel) view.modelRoot.active = true;
+        const p = view.labelNode.position; const side = this.generalSidelineFoot(faction);
+        if (general) this.syncGeneralFallback(view, faction, general, undefined, false, side?.x ?? p.x, side?.y ?? p.y - STANDEE_HEIGHT_PX);
+      }
     });
     perfEnd('generalViews', t); t = perfBegin();
     this.applyNameplateFade(dt);
@@ -1740,7 +1751,7 @@ export class UnitRenderer extends Component {
       view.bodyNode.active = false;
       view.modelRoot.active = false;
       // PROG-2-10154：有可用 Spine 時不載 3D 主將（貼圖約 190MB 卻被 Spine 蓋掉）；Spine 沒有或載不起來才載後備
-      if (!view.heroLoading && shouldLoadHeroModel(this.generalSpine(general, faction)?.path, path => this.spineUnits.hasFailed(path))) {
+      if (!view.heroLoading && !view.heroFailed && this.generalStandees.hasFailed(`general:${faction}`) && shouldLoadHeroModel(this.generalSpine(general, faction)?.path, path => this.spineUnits.hasFailed(path))) {
         void this.ensureGeneralHeroModel(view, faction);
       }
     }
@@ -1761,6 +1772,31 @@ export class UnitRenderer extends Component {
     if (!config) this.spineUnits.remove(`general:${faction}`);
     if (shown) view.modelRoot.active = false;
     else if (view.usingHeroModel) view.modelRoot.active = true;
+    this.syncGeneralFallback(view, faction, general, config?.path, shown, side?.x ?? label.x, side?.y ?? label.y - (config?.labelToFoot ?? STANDEE_HEIGHT_PX));
+  }
+
+  /**
+   * 場邊主將缺 Spine 時的逐層後備（PROG-2-10379）：本人立繪站牌 → 3D 主將模型 → 陣營色人形剪影。
+   * 站牌排第一：3D 模型是通用人偶（認不出是誰、貼圖約 190MB），本人立繪才看得出是呂布；站牌所有候選圖都載不到才退 3D，3D 也載不到才畫剪影。
+   * Spine 顯示中、或 Spine 還在載入（尚未確定失敗）時一律收掉後備外觀。
+   */
+  private syncGeneralFallback(view: GeneralView, faction: Faction, general: { id: string }, spinePath: string | undefined, spineShown: boolean, x: number, y: number): void {
+    const id = `general:${faction}`;
+    if (spineShown || !needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path))) {
+      this.generalStandees.remove(id);
+      this.silhouettes.remove(id);
+      return;
+    }
+    if (this.generalStandees.sync(id, general.id, x, y, view.labelNode.active)) {
+      view.modelRoot.active = false;
+      this.silhouettes.remove(id);
+      return;
+    }
+    if (!this.generalStandees.hasFailed(id)) return; // 站牌還在載入
+    if (!view.usingHeroModel && !view.heroLoading && !view.heroFailed) void this.ensureGeneralHeroModel(view, faction);
+    if (!view.usingHeroModel && !view.heroLoading && view.heroFailed) {
+      this.silhouettes.sync(id, silhouetteSpecFor(faction === Faction.Enemy, null, true), x, y, view.labelNode.active);
+    } else this.silhouettes.remove(id);
   }
 
   /** 武將出招：Spine 武將播一次長槍突刺 */
@@ -2008,7 +2044,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
+  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
@@ -2085,6 +2121,7 @@ export class UnitRenderer extends Component {
     if (!view) return;
     services().material.releaseUnit(`General_${faction}`);
     this.spineUnits.remove(`general:${faction}`);
+    this.silhouettes.remove(`general:${faction}`);
     view.worldNode.destroy();
     view.labelNode.destroy();
     this.generalViews.delete(faction);
@@ -3443,12 +3480,14 @@ export class UnitRenderer extends Component {
     const entry = HERO_UNIT_ASSET_CATALOG[heroId];
     if (!entry) {
       view.heroLoading = false;
+      view.heroFailed = true;
       return;
     }
 
     const prefab = await awaitWithTimeout<Prefab | null>(this.loadHeroPrefab(heroId, entry), BATTLE_VISUAL_TIMING.modelLoadMaxMs, null, { label: `hero-prefab:${heroId}` });
     if (!prefab || !view.worldNode.isValid || view.modelRoot.children.length > 0) {
       view.heroLoading = false;
+      if (!prefab) view.heroFailed = true;
       view.bodyNode.active = false;
       view.modelRoot.active = false;
       return;
