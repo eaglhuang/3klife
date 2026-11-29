@@ -2083,7 +2083,7 @@
             "version": "0002",
             "file": "standing/bao_san_niang__鮑三娘__standing_0002.png",
             "status": "review-pending",
-            "sha256": "4b59f57cffe4dcfebd91b4bc55a356294d903096a104780e44baa19e7e7e0029",
+            "sha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-polearm",
             "note": "沿用既有鮑三娘頭臉、花髮飾與象牙白／鼠尾草綠／金色花紋甲衣，補全長腿、膝甲、戰靴與直立長柄武器；透明背景，縮圖自查通過。"
@@ -2113,7 +2113,7 @@
             "version": "0005",
             "file": "battle/bao_san_niang__鮑三娘__battle_0005.png",
             "status": "review-pending",
-            "sha256": "f05670232cee89fbdd2f96dc8cc0da5ed05c1e795761fd93967c7ee5d8dacc9f",
+            "sha256": "37bf921cefceccfc8e170b1639e49b7c35307e28c176cbc79d6cdcb4421b1750",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-polearm",
             "poseCode": "selected-B-refined-polearm-straight",
@@ -2136,11 +2136,11 @@
             "version": "0003",
             "file": "avatars/bao_san_niang__鮑三娘__avatar_0003.png",
             "status": "review-pending",
-            "sha256": "825fd0affc0e9f2476eb3c61a10de4d97b1fea654e854449e7430bbb3399c67f",
+            "sha256": "7e327e7034f5e7d483ab6d86a7179a234b524362a8184031d4088ba1d6dcf593",
             "canvas": "256x256 RGBA",
             "sourceStandingVersion": "0002",
             "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
-            "sourceSha256": "4b59f57cffe4dcfebd91b4bc55a356294d903096a104780e44baa19e7e7e0029",
+            "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
             "method": "imagegen bust refinement from approved standing design; uniform resize; transparent background",
             "qc": "250px 縮圖確認頭冠完整、頭部置中、肩甲可見；畫面止於胸甲底線，不含腰腹與腰帶。"
           }
@@ -2161,22 +2161,13 @@
             "version": "0003",
             "file": "small_avatars/bao_san_niang__鮑三娘__small_avatar_0003.png",
             "status": "review-pending",
-            "sha256": "09f58a30f5c3cf4fd5d93e270a608d580742f87f11cd60ae04c0f693de48de00",
+            "sha256": "d33e6d06b9e37b529d4d19fd9911851c71ec48ac3a1091762cf66848b39f7f9a",
             "canvas": "256x256 RGBA",
-            "cropBox": {
-              "x": 315.36,
-              "y": 23.19,
-              "width": 360.27,
-              "height": 360.27
-            },
             "sourceStandingVersion": "0002",
             "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
-            "sourceSha256": "4b59f57cffe4dcfebd91b4bc55a356294d903096a104780e44baa19e7e7e0029",
-            "method": "crop-only; uniform resize; transparent alpha cleanup; no redraw",
-            "headHeightRatio": 73,
-            "headCenterX": 47.8,
-            "faceCenterX": 50,
-            "qc": "裁切幾何通過；頭部外框高度 73%、水平中心 47.8%（距中線 2.2%）、臉部中心 50%、雙肩標記與頭冠均在畫布內；125px 縮圖確認停在肩線附近。"
+            "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
+            "method": "imagegen portrait variant based on standing v0002; uniform resize to 256x256; transparent RGBA",
+            "qc": "250px 縮圖檢視：頭部置中、三分之四側轉且視線朝向觀者；冠飾完整，取景停在肩線附近。"
           }
         ]
       }
