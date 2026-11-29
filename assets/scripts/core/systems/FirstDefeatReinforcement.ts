@@ -1,4 +1,4 @@
-// @spec-source → 新手首敗援兵做法書（first-defeat-reinforcement.md）；使用者裁決 A：劇情結算改判，援兵不上場；PROG-2-10407
+// @spec-source → 新手首敗援兵做法書（first-defeat-reinforcement.md）；使用者裁決 A：劇情結算改判，援兵不上場；PROG-2-10408
 /**
  * FirstDefeatReinforcement — 新手第一年「首次將敗」的援兵劇情（純邏輯，不依賴 cc）
  *

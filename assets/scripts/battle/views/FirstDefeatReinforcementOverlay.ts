@@ -1,5 +1,5 @@
 /**
- * FirstDefeatReinforcementOverlay — 新手首敗援兵的約 12 秒演出（PROG-2-10407）
+ * FirstDefeatReinforcementOverlay — 新手首敗援兵的約 12 秒演出（PROG-2-10408）
  *
  * 只做演出，不改棋盤：全畫面暗幕＋三段文字（落荒 → 援軍趕到 → 反敗為勝），最後一段附失敗原因提示。
  * 尺寸一律取可視範圍的相對比例，字級依高度換算，1920×1080 與 812×375 都能排版。

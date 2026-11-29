@@ -1593,7 +1593,7 @@ export class BattleUIBridge {
   }
 
   private _onBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
-    // 新手首敗援兵（PROG-2-10407）：先播約 12 秒演出，結算改判為勝；不符合條件或失敗時照一般結算
+    // 新手首敗援兵（PROG-2-10408）：先播約 12 秒演出，結算改判為勝；不符合條件或失敗時照一般結算
     if (!this.duelCapture) {
       const reinforced = this._beginFirstDefeatReinforcement(data);
       if (reinforced) {

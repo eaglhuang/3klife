@@ -191,5 +191,6 @@
 | `doc_task_3414` | docs/agent-briefs/tasks/PROG/PROG-2-10379.md | [PROG-2-10379] 缺私有 Spine 素材時退回可見替代模型 |
 | `doc_task_3415` | docs/agent-briefs/tasks/PROG/PROG-2-10380.md | [PROG-2-10380] 武將年度願望 |
 | `doc_task_3418` | docs/agent-briefs/tasks/PROG/PROG-2-10391.md | [PROG-2-10391] 戰場底部輔助將領排 |
+| `doc_task_3420` | docs/agent-briefs/tasks/PROG/PROG-2-10399.md | [PROG-2-10399] task-lock reserve 拒絕環境預設身份（防孤兒預約） |
 | `doc_task_3421` | docs/agent-briefs/tasks/PROG/PROG-2-10393.md | [PROG-2-10393] 戰場天氣視覺層 |
-| `doc_task_3440` | docs/agent-briefs/tasks/PROG/PROG-2-10407.md | [PROG-2-10407] 新手首敗援兵 |
+| `doc_task_3422` | docs/agent-briefs/tasks/PROG/PROG-2-10407.md | [PROG-2-10407] 主戰場UI規格書分片 |

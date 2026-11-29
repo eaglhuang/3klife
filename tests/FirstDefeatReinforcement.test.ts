@@ -1,5 +1,5 @@
 /**
- * FirstDefeatReinforcement.test.ts — 新手首敗援兵（PROG-2-10407，做法書 first-defeat-reinforcement.md）
+ * FirstDefeatReinforcement.test.ts — 新手首敗援兵（PROG-2-10408，做法書 first-defeat-reinforcement.md）
  *
  * 覆蓋：將敗門檻邊界、觸發／不觸發各情境（非第一年、已觸發過、教學戰、撤退、極速決戰、預覽、守城）、
  *       失敗原因提示優先序與上限、援兵只取大廳待命的同陣營武將。
@@ -37,7 +37,7 @@ function counterInput(over: Partial<AmiDefeatInput> = {}): AmiDefeatInput {
 }
 
 export function createFirstDefeatReinforcementSuite(): TestSuite {
-    const suite = new TestSuite('FirstDefeatReinforcement (新手首敗援兵 PROG-2-10407)');
+    const suite = new TestSuite('FirstDefeatReinforcement (新手首敗援兵 PROG-2-10408)');
 
     suite.test('將敗門檻：嚴格小於 20% 才算，剛好 20% 不算', () => {
         assert.equals(0.2, GENERAL_DOWN_HP_RATIO);
