@@ -4,11 +4,11 @@
  *
  * 顏色、尺寸、動畫秒數都在 DEFAULT_BATTLE_BUTTON_THEME；實際可由
  * resources/ui-spec/battle-button-theme.json 覆寫（整套換季節／節慶主題時只換這份資料，不動程式）。
- * 層級只有三級：primary（朱漆＝結束回合、金漆＝出陣）、secondary（深漆木＋銅邊）、danger（次要＋偏紅邊）。
+ * 層級只有三級：primary（墨綠＝結束回合、金漆＝出陣；紅色留給「敵方」與危險操作，不拿來當主要鈕）、secondary（深漆木＋銅邊）、danger（次要＋偏紅邊）。
  */
 
 /** 按鈕色系 */
-export type BattleButtonVariant = 'secondary' | 'crimson' | 'gold' | 'danger';
+export type BattleButtonVariant = 'secondary' | 'crimson' | 'jade' | 'gold' | 'danger';
 /** 四種狀態（所有按鈕共用，不另做貼圖） */
 export type BattleButtonState = 'normal' | 'pressed' | 'disabled' | 'active';
 
@@ -76,6 +76,7 @@ export const DEFAULT_BATTLE_BUTTON_THEME: BattleButtonTheme = {
     variants: {
         secondary: { top: '#241C16', bottom: '#0D0A08', border: '#8A6A2F', text: '#F2E6C8', icon: '#F2E6C8' },
         crimson: { top: '#D03A30', bottom: '#6A1313', border: '#D4AF37', text: '#FFF2D6', icon: '#FFF2D6' },
+        jade: { top: '#2F7352', bottom: '#12382A', border: '#D4AF37', text: '#F4F7E8', icon: '#F4F7E8' },
         gold: { top: '#F0D27A', bottom: '#8F6A1C', border: '#FFF0B0', text: '#3A2208', icon: '#3A2208' },
         danger: { top: '#2A1814', bottom: '#0D0A08', border: '#B03A2E', text: '#F2E6C8', icon: '#F2B8AE' },
     },

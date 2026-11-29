@@ -173,6 +173,8 @@ interface GeneralView {
   typeLabel: Label;
   hpLabel: Label;
   labelOpacity: UIOpacity;
+  /** 名牌上方的武將名（戰場 UI 盤點 11/29：原本是空字串） */
+  nameLabel: Label | null;
   /** 名牌左側精力能量環（PROG-2-1853） */
   vitalityRing: Graphics;
   vitalityText: Label;
@@ -219,10 +221,20 @@ const UNIT_HUD_DISC_TINT = { player: new Color(150, 195, 255, 255), enemy: new C
  */
 const BADGE_FILL = new Color(22, 15, 9, 215);
 const BADGE_RING = new Color(255, 214, 90, 255);
-const BADGE_RING_INNER = new Color(255, 225, 110, 90);
 const BADGE_TEXT_OUTLINE = new Color(30, 18, 8, 255);
 const BADGE_TEXT_OUTLINE_WIDTH = 3;
-const BADGE_TYPE_DISC_FILL = new Color(42, 28, 16, 255);
+/**
+ * 主將名牌的陣營色（主戰場UI規格書 §1：我方藍、敵方紅）：外框、內線、「將」圓章底與名字描邊。
+ * 以前兩邊都是金框同色，只靠「將」字微弱色差分辨（戰場 UI 盤點 11/29）。
+ * 圓章色系與部隊頭頂 HUD 的 UNIT_HUD_DISC_TINT／UNIT_HUD_OUTLINE 同向，主將與小兵看起來是同一套。
+ */
+const GENERAL_PLATE_SIDE = {
+  player: { ring: new Color(120, 180, 255, 255), inner: new Color(160, 205, 255, 110), disc: new Color(18, 40, 92, 255), glyph: new Color(190, 220, 255, 255), name: new Color(205, 230, 255, 255) },
+  enemy: { ring: new Color(255, 112, 96, 255), inner: new Color(255, 170, 150, 110), disc: new Color(100, 22, 20, 255), glyph: new Color(255, 190, 180, 255), name: new Color(255, 214, 205, 255) },
+} as const;
+/** 主將名字在名牌底板上方的間距與字級（名牌縮放 0.7 後約 20px 高） */
+const GENERAL_NAME_GAP = 16;
+const GENERAL_NAME_FONT = 24;
 
 /** 名牌旁精力能量環半徑（PROG-2-1853） */
 const VITALITY_RING_RADIUS = 24;
@@ -1748,6 +1760,7 @@ export class UnitRenderer extends Component {
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = "將";
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
+    if (view.nameLabel && view.nameLabel.string !== general.name) view.nameLabel.string = general.name;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
     view.labelOpacity.opacity = 255;
     const label = this.projectClampedGeneralLabel(view);
@@ -2045,11 +2058,9 @@ export class UnitRenderer extends Component {
     const labelNode = new Node(`GeneralLabel_${faction}`);
     labelNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
     this.uiRoot?.addChild(labelNode);
-    const badge = this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT);
+    const badge = this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT, faction);
     // 武將 HUD 標籤陣營色：玩家藍、敵軍紅
-    badge.typeLabel.color = faction === Faction.Enemy
-      ? new Color(255, 130, 130, 255)
-      : new Color(160, 200, 255, 255);
+    badge.typeLabel.color = GENERAL_PLATE_SIDE[faction === Faction.Enemy ? 'enemy' : 'player'].glyph;
     const ring = this.buildVitalityRing(labelNode, GENERAL_PLATE_WIDTH);
     // 武將 HUD 單一化：生命只留名牌上的活力圈，不另疊細條（PROG-2-10080）
 
@@ -2067,6 +2078,7 @@ export class UnitRenderer extends Component {
       typeLabel: badge.typeLabel,
       hpLabel: badge.hpLabel,
       labelOpacity: badge.opacity,
+      nameLabel: badge.bottomNameLabel,
       vitalityRing: ring.graphics,
       vitalityText: ring.label,
       faction,
@@ -2756,7 +2768,8 @@ export class UnitRenderer extends Component {
   }
 
   /** 武將名牌（單排、Graphics 版）；部隊頭頂 HUD 改走 buildUnitHud（PROG-2-10266）。 */
-  private buildBadge(rootNode: Node, width: number, height: number): BadgeView {
+  private buildBadge(rootNode: Node, width: number, height: number, faction: Faction): BadgeView {
+    const side = GENERAL_PLATE_SIDE[faction === Faction.Enemy ? "enemy" : "player"];
     const rootTf = rootNode.addComponent(UITransform);
     rootTf.setContentSize(width, height * 2 + 10);
     const opacity = rootNode.addComponent(UIOpacity);
@@ -2784,11 +2797,11 @@ export class UnitRenderer extends Component {
       bgGraphics.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
       bgGraphics.fill();
       bgGraphics.lineWidth = 3;
-      bgGraphics.strokeColor = BADGE_RING;
+      bgGraphics.strokeColor = side.ring;
       bgGraphics.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
       bgGraphics.stroke();
       bgGraphics.lineWidth = 1.5;
-      bgGraphics.strokeColor = BADGE_RING_INNER;
+      bgGraphics.strokeColor = side.inner;
       bgGraphics.roundRect(-bw / 2 + 4, -bh / 2 + 4, bw - 8, bh - 8, 7);
       bgGraphics.stroke();
     }
@@ -2837,11 +2850,11 @@ export class UnitRenderer extends Component {
       typeSeg.insertChild(discNode, 0);
       discNode.addComponent(UITransform).setContentSize(segmentHeight + 8, segmentHeight + 8);
       const disc = discNode.addComponent(Graphics);
-      disc.fillColor = BADGE_TYPE_DISC_FILL;
+      disc.fillColor = side.disc;
       disc.circle(0, 0, discR);
       disc.fill();
       disc.lineWidth = 2.5;
-      disc.strokeColor = BADGE_RING;
+      disc.strokeColor = side.ring;
       disc.circle(0, 0, discR);
       disc.stroke();
     }
@@ -2865,22 +2878,23 @@ export class UnitRenderer extends Component {
     // 三個都是 SHRINK 固定外框：切快取模式的強制重排改標髒、幀末一次刷新（PROG-2-9718）
     for (const l of [attackLabel, typeLabel, hpLabel]) setCacheModeDeferred(l, Label.CacheMode.BITMAP);
 
-    // 下排：完整兵種名稱（由 updateUnitView 動態更新）
+    // 武將名：放在底板上方（下方是主將立繪的頭，會被蓋住）；由 updateSingleGeneralView 寫入
     const nameLabelNode = new Node("NameLabel");
     nameLabelNode.layer = rootNode.layer;
     textParent.addChild(nameLabelNode);
-    nameLabelNode.setPosition(0, -segmentHeight / 2 - 2, 0);
+    nameLabelNode.setPosition(0, bgCenterY + bh / 2 + GENERAL_NAME_GAP, 0);
     const nameTf = nameLabelNode.addComponent(UITransform);
     nameTf.setContentSize(width, segmentHeight);
     const nameStrLabel = nameLabelNode.addComponent(Label);
     nameStrLabel.string = "";   // 顯式清空：Cocos Label 預設值為 "label"，避免未賦值時顯示佔位文字
-    nameStrLabel.fontSize = 20;
+    nameStrLabel.fontSize = GENERAL_NAME_FONT;
     nameStrLabel.lineHeight = segmentHeight;
+    nameStrLabel.isBold = true;
     nameStrLabel.horizontalAlign = HorizontalTextAlignment.CENTER;
     nameStrLabel.verticalAlign = VerticalTextAlignment.CENTER;
-    nameStrLabel.color = new Color(255, 255, 255, 255);
+    nameStrLabel.color = side.name.clone();
     nameStrLabel.enableOutline = true;
-    nameStrLabel.outlineColor = BADGE_TEXT_OUTLINE;
+    nameStrLabel.outlineColor = UNIT_HUD_OUTLINE[faction === Faction.Enemy ? "enemy" : "player"];
     nameStrLabel.outlineWidth = BADGE_TEXT_OUTLINE_WIDTH;
     // 點陣快取（PROG-2-9713）：畫好的字打包進動態圖集，所有徽章文字共用貼圖可合批。
     // 不用 CHAR：字元圖集是全專案共用的稀缺預算（見 UIPreviewStyleBuilder 的 charAtlasGuard），預算不足會被退回且數字會畫壞。
