@@ -1,5 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
-import { _decorator, BlockInputEvents, Color, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
+import { _decorator, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
 import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
 import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
@@ -41,6 +41,7 @@ export class ToastMessage extends UIPreviewBuilder {
   private _dimTween: Tween<UIOpacity> | null = null;
   private _importantShownAtMs = 0;
   private _importantActive = false;
+  private _dismissBound = false;
   private _isBuilt = false;
   private _blockingOverlay: Node | null = null;
   private _activeToastKey: string | null = null;
@@ -113,6 +114,10 @@ export class ToastMessage extends UIPreviewBuilder {
     this._queue.clear();
     this._activeToastKey = null;
     this.node.active = false;
+  }
+
+  onDestroy(): void {
+    this._bindDismissInput(false);
   }
 
   start(): void {
@@ -247,13 +252,13 @@ export class ToastMessage extends UIPreviewBuilder {
       w.isAlignBottom = true; w.bottom = 0;
       w.isAlignLeft = true; w.left = 0;
       w.isAlignRight = true; w.right = 0;
-      dim.addComponent(BlockInputEvents);
-      dim.on(Node.EventType.TOUCH_END, () => this._dismissImportant(), this);
+      // 暗幕只是視覺：不加 BlockInputEvents、不掛節點監聽，點擊穿透到底下的畫面（PROG-2-10367）
       dim.parent = this.node;
       this._dim = dim;
     }
     this._importantShownAtMs = Date.now();
     this._importantActive = true;
+    this._bindDismissInput(true);
     this._dim.active = true;
     this._dim.setSiblingIndex(Math.max(0, root.getSiblingIndex()));
     const opacity = this._dim.getComponent(UIOpacity) ?? this._dim.addComponent(UIOpacity);
@@ -262,7 +267,25 @@ export class ToastMessage extends UIPreviewBuilder {
     this._dimTween = tween(opacity).to(TOAST_FADE_SEC / 2, { opacity: 255 }).start();
   }
 
+  /** 全域放開事件收掉重要提示（不吃掉點擊，操作照常送到底下的畫面） */
+  private _bindDismissInput(on: boolean): void {
+    if (this._dismissBound === on) return;
+    this._dismissBound = on;
+    if (on) {
+      input.on(Input.EventType.TOUCH_END, this._onAnyTap, this);
+      input.on(Input.EventType.MOUSE_UP, this._onAnyTap, this);
+    } else {
+      input.off(Input.EventType.TOUCH_END, this._onAnyTap, this);
+      input.off(Input.EventType.MOUSE_UP, this._onAnyTap, this);
+    }
+  }
+
+  private _onAnyTap(): void {
+    this._dismissImportant();
+  }
+
   private _hideDim(): void {
+    this._bindDismissInput(false);
     this._importantActive = false;
     this._dimTween?.stop();
     this._dimTween = null;

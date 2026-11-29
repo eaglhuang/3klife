@@ -1,6 +1,8 @@
 /**
  * ToastPlacement — 提示位置比例與重要等級規則（PROG-2-10311）
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { TOAST_PLACEMENT, canDismissImportant, importantHoldSec, toastLevelOf, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
@@ -50,6 +52,14 @@ export function createToastPlacementSuite(): TestSuite {
 
     suite.test('黑幕半透明（不是全黑也不是全透明）', () => {
         assert.isTrue(TOAST_PLACEMENT.dim.a > 0 && TOAST_PLACEMENT.dim.a < 255);
+    });
+
+    suite.test('重要提示暗幕不攔點擊：不掛 BlockInputEvents、暗幕節點不掛觸控監聽（PROG-2-10367）', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/components/ToastMessage.ts'), 'utf8');
+        assert.isFalse(/addComponent\(BlockInputEvents\)/.test(src), 'ToastMessage 不可再對暗幕加 BlockInputEvents');
+        assert.isFalse(/dim\.on\(Node\.EventType/.test(src), '暗幕節點不可掛觸控監聽（會吃掉底下的點擊）');
+        assert.isTrue(/input\.on\(Input\.EventType\.TOUCH_END/.test(src), '收掉提示改走全域放開事件');
+        assert.isTrue(/_hideDim\(\): void \{\s*this\._bindDismissInput\(false\)/.test(src), '暗幕關閉時必須解除全域監聽');
     });
 
     return suite;
