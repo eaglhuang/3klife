@@ -1945,8 +1945,16 @@ async function main() {
             // 出征面板：依序點可按的出征確認鈕，直到進入 BattleScene（每 2 秒一次，總時限 120 秒）
             let quickClicked = false;
             let loadoutShot = false;
+            // 場景載入中（「正在準備載入場景」）不算卡住：機器忙時載入可超過 120 秒（PROG-2-10367）。
+            // 計時改成「離開載入畫面後」才累計，載入畫面本身另有 6 分鐘硬上限。
+            const sortieHardDeadline = Date.now() + 360000;
+            let sortieIdleSince = Date.now();
             await waitUntil(async () => {
                 if ((await scene()) === 'BattleScene') return true;
+                if ((await rm.allTexts().catch(() => [])).some((t) => /正在準備載入場景/.test(t))) {
+                    if (Date.now() < sortieHardDeadline) { sortieIdleSince = Date.now(); await delay(1000); return false; }
+                }
+                if (Date.now() - sortieIdleSince > BATTLE_LIMIT_MS) throw new Error(`逾時 ${Math.round(BATTLE_LIMIT_MS / 1000)} 秒：出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
                 // 新手首戰（PROG-2-9912）：出征前先出現戰前編成視窗，截一張並記錄畫面文字（預填的主將與卡組），等推薦寫入後再按確認
                 if (!loadoutShot && (await page.evaluate(() => window.__pt.hasButton('^BtnConfirmSortie$')))) {
                     loadoutShot = true;
@@ -1961,7 +1969,7 @@ async function main() {
                 await clickByText('.*', '^\\s*強行出征\\s*$');
                 await delay(2000);
                 return false;
-            }, BATTLE_LIMIT_MS, `出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
+            }, 360000 + BATTLE_LIMIT_MS, `出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
             rec.detail.toBattleMs = Date.now() - battleT0;
             if (quickClicked) {
                 // 極速決戰：等結果文字出現，截圖、記錄畫面文字，再把結果面板收掉

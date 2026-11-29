@@ -3489,5 +3489,6 @@
   "ui.guide.defeat.formation.3": "{0}偷偷叹气：兵都挤在同一边，剩 {1} 路空荡荡，敌军像逛大街一样走进来。分散一点啦！",
   "ui.guide.defeat.steady.1": "{0}：这场输得不明显，就差那么一点。换条主攻路线，再来一次准赢！",
   "ui.guide.defeat.steady.2": "{0}：我看了半天，找不出大毛病，运气差而已。深呼吸，再打一次。",
-  "ui.guide.defeat.steady.3": "{0}：输一场而已，主公不会死、也不会哭——下一场把它赢回来！"
+  "ui.guide.defeat.steady.3": "{0}：输一场而已，主公不会死、也不会哭——下一场把它赢回来！",
+  "ui.idleProposal.busy": "这位武将刚好有事，这次去不成了。"
 }

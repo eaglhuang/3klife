@@ -18252,9 +18252,27 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3403",
+    "id": "doc_task_3404",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10361.md",
+    "title": "[PROG-2-10361] 生活技能深化第一批（QLIFE-05 核心 1+2+3）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3405",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10363.md",
     "title": "[PROG-2-10363] 戰場動態稽核修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3406",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10338.md",
+    "title": "[PROG-2-10338] 戰場 draw call 來源分解與優化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3407",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10347.md",
+    "title": "[PROG-2-10347] 閒置武將季初提案",
     "category": "task"
   }
 ]

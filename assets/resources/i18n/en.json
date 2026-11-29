@@ -3489,5 +3489,6 @@
   "ui.guide.defeat.formation.3": "{0} sighs quietly: Everybody crowded on one side, {1} lanes sat empty, and the enemy window-shopped through. Spread out a bit!",
   "ui.guide.defeat.steady.1": "{0}: This loss wasn't clear-cut, you were that close. Try another main lane and you'll win it.",
   "ui.guide.defeat.steady.2": "{0}: I looked for a big mistake and found none, just bad luck. Deep breath, go again.",
-  "ui.guide.defeat.steady.3": "{0}: One loss, that's all. Our lord won't die or cry. Win the next one back!"
+  "ui.guide.defeat.steady.3": "{0}: One loss, that's all. Our lord won't die or cry. Win the next one back!",
+  "ui.idleProposal.busy": "That officer just got busy, so the plan falls through this time."
 }

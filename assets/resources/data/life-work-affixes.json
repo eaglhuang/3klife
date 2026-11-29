@@ -23,7 +23,7 @@
       "affixCount": 2
     }
   ],
-  "levelPoint": 2,
+  "levelPoint": 4,
   "levelBand": [
     {
       "maxLv": 2,
@@ -213,5 +213,7 @@
     "nameMaxChars": 8,
     "engravingMaxChars": 6,
     "makerMax": 3
-  }
+  },
+  "recipeBiasPoints": 20,
+  "personalityCap": 1
 }

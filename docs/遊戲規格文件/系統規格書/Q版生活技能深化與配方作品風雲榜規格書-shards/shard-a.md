@@ -8,7 +8,7 @@
 > **規格代碼**：`QLIFE-05`　**任務卡**：PROG-2-10353　**狀態**：規格＋資料骨架（數值 PM 暫定、全放 JSON、fail-fast；本卡不碰畫面程式）
 > **裁決來源**：使用者願景（2026-11-29）：每位武將（含主角，**主角不另立系統**）都能練生活技能，未來 20～50 項以上；技能影響個性、決定、台詞、互動對象、傳承；要有肉鴿式樂趣（獨特作品、半成品、炫耀、成就、收集）加很簡單明顯的解謎。使用者選定五個核心，本書一次寫齊並分批。
 > **上游（只引用、不修改）**：`doc_spec_1499` QLIFE-03（六項技能、經驗、`LifeSkills`）、`doc_spec_1496` QLIFE-02（精力）、`doc_spec_1356` QLIFE-01（場景、符號、說書場 `mkt_story`）、`doc_spec_1495` 家族傳承（傳承儀式、`heirloom`、`life_*` 預留）、台詞系統（`doc_spec_0640` 引用慣例，同 QLIFE-03）、`doc_spec_1382` 友誼行為權重、共用框架（`doc_spec_1182` 總綱、`1184` 物品庫存、`1186` 獎勵、`1248` 人員占用、`1254` 任務、`1188` 劇情演出、`1187` 技能 Base、`1350` 神秘圖鑑、`0433` 寶物圖鑑；收藏／圖鑑 COL 框架）。
-> **不碰的檔案（另有卡在改）**：`life-skill-works.json`、生活技能畫面程式與其 UI JSON。本書的新檔名一律以 `life-skill-catalog`／`life-recipes`／`life-work-affixes`／`life-tendency`／`life-showcase` 開頭，接點見 §10。
+> **不碰的檔案（另有卡在改）**：生活技能畫面程式與其 UI JSON。（PM 裁決 2026-11-29：作品表 `life-skill-works.json` 與配方表已合併為同一張，配方併入其 `recipes[]`，不再有 `life-recipes.json`。）本書的新檔名一律以 `life-skill-catalog`／`life-recipes`／`life-work-affixes`／`life-tendency`／`life-showcase` 開頭，接點見 §10。
 > **戰場數值**：本書所有效果只作用在生活層（友誼、精力、名聲、台詞、決定權重）。凡要進戰場者一律標「**暫定，需戰場專家確認**」，本書不開任何戰場效果。
 > **文案**：白話；UI 與台詞不出現「AI」「系統」「血統」「遺傳」（改用「傳承」「家傳」「世家」）。
 
@@ -22,7 +22,7 @@
 
 - **新增技能只加 JSON**：`life-skill-catalog.json`（新檔）列出所有技能的「分類、標籤、場景、個性增長、怪癖、起始推導權重」。程式不寫死任何技能 id。
 - **第一批 6 項不搬家**：`smithing`、`cooking_brew`、`fishing`、`chess_art`、`herbal`、`music_tea` 的經驗、白因子、場景仍以 `life-skills-config.json`（QLIFE-03）為準；目錄裡只補它們的「分類＋標籤＋個性＋怪癖」，以 `legacy: true` 標示，不得重複填經驗欄位（載入時檢查，重複即報錯）。
-- 第二批之後的新技能（`legacy: false`）在目錄內自帶 `scenes`、`festivals`、`statWeights`，經驗規則直接沿用 `life-skills-config.json` 的 `baseExp`／`hobbyMul`／`levelExp`／`energyMul`（不另立一套）。新技能**預設沒有生活白因子**（`factorKey: null`）；要不要開白因子是 §13 待決。
+- 第二批之後的新技能（`legacy: false`）在目錄內自帶 `scenes`、`festivals`、`statWeights`，經驗規則直接沿用 `life-skills-config.json` 的 `baseExp`／`hobbyMul`／`levelExp`／`energyMul`（不另立一套）。**PM 裁決 2026-11-29：第二批技能要產生活白因子**（`factorKey`／`factorNameKey`／`factorEffect` 必填，載入驗證；效果數值上線逐項填，戰場效果需戰場專家確認，暫空）。
 - 場景 id 找不到時規則同 QLIFE-03：既不在 `life-scenes.json`、也不在 `plannedScenes` 才報錯。
 - 手機省記憶體：目錄是純資料（20～50 項約數十 KB），啟動讀一次；圖示走共用 UI 圖集，**一個分類一張圖示**，不為每項技能各備一張。
 
@@ -87,7 +87,7 @@
 
 兩～三位武將**各自拿手的技能（加上材料）**一起動手，可能做出新作品。沒發現的配方在「作品圖鑑」顯示**剪影＋一句很明顯的提示**；試錯不心疼；第一個發現的人被記名。
 
-### 2.2 配方資料（`life-recipes.json`）
+### 2.2 配方資料（`life-skill-works.json` 的 `recipes[]`，PM 裁決合併為同一張）
 
 每條配方：`id`、`nameKey`（作品名）、`hintKey`（提示句）、`silhouette`（剪影圖示 key，共用圖集）、`participants[]`（2～3 項技能，每項 `skillId`、`minLv`）、`materials[]`（可空）、`steps`（1＝一次做完，2～3＝可接力，見 §5）、`kind`（`display` 擺設／`gift` 禮物／`tool` 工具，生活層用途）、`baseScore`、`needBatch`（需要第二批技能者標 2，否則 1）、`affixBias`（詞條偏好，§3）。
 
@@ -106,7 +106,7 @@
 ### 2.4 首位發現者記名
 
 - 配方首次做成時寫入 `recipeBook[recipeId].firstFinder`：`{ generalIds[], familyName, year, season }`，**不覆寫**；圖鑑與作品都顯示「初創：{武將們}（{年}{季}）」。
-- 單機：記本存檔家族。伺服器版（共用框架 API）：另記 `worldFirst`（全服第一個），顯示在圖鑑右上「天下第一」徽章；單機版無此欄。是否做全服第一是 §13 待決。
+- 單機：記本存檔家族。**全服首發（使用者裁決 2026-11-29，要做）**：首位做出某獨特作品者全服留名＋小稱號（`life_world_first`，獎勵包 `BUNDLE_LIFE_WORLD_FIRST`），圖鑑右上顯示「天下第一」。本批先做 `WorldFirstPort` 介面（`claim`／`holderOf`，伺服器 API 形狀）與單機 adapter（只記錄、`authoritative=false`、不發全服獎勵）；伺服器端之後接。
 - 記名同時發獎勵（走獎勵框架 `1186`）：名聲 +`firstFindFame`（暫定 20）、一次性稱號「初創」；同一配方只發一次。
 
 ### 2.5 解謎的味道（只做很簡單的）

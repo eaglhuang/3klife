@@ -291,6 +291,8 @@ export class UnitRenderer extends Component {
   private discMesh: Mesh | null = null;  // 圓形陰影 mesh，對照 Unity: blob shadow disc
   private ringMesh: Mesh | null = null;  // Faction Ring mesh
   private raftMaterial: Material | null = null;
+  /** 陣營環材質（每陣營一顆，開 GPU instancing：全場同陣營的環合成 1 個 draw call，PROG-2-10338） */
+  private readonly factionRingMaterials = new Map<Faction, Material>();
   private atkLossPool: BuffGainEffectPool | null = null;
   private hpLossPool:  BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
@@ -2306,19 +2308,7 @@ export class UnitRenderer extends Component {
     ringNode.setScale(new Vec3(0.85, 0.2, 0.85)); // 縮小六邊形底盤
     const ringMr = ringNode.addComponent(MeshRenderer);
     ringMr.mesh = this.ringMesh ?? this.cubeMesh; // 若 mesh 初始化失敗仍有備案
-    const ringMat = new Material();
-    ringMat.initialize({
-      effectName: 'builtin-unlit',
-      technique: 1, // transparent
-      states: { rasterizerState: { cullMode: gfx.CullMode.NONE } },
-    });
-    // 給予透明陣營色
-    if (unit.faction === Faction.Player) {
-      ringMat.setProperty('mainColor', new Color(80, 160, 255, 180)); // 我軍藍發光
-    } else {
-      ringMat.setProperty('mainColor', new Color(255, 80, 80, 180));  // 敵軍紅發光
-    }
-    ringMr.setSharedMaterial(ringMat, 0);
+    ringMr.setSharedMaterial(this.getFactionRingMaterial(unit.faction), 0);
 
     const raftNode = new Node("Raft");
     raftNode.layer = Layers.Enum.DEFAULT;
@@ -3772,6 +3762,27 @@ export class UnitRenderer extends Component {
       mat.setProperty('mainTexture', texture);
     }
     mat.setProperty('mainColor', tint);
+    return mat;
+  }
+
+  /**
+   * 陣營外發光環材質。以前每個單位 new 一顆材質，材質不同就不能合批，33 個單位 33 個 draw（還被 UI 相機重畫一次）。
+   * builtin-unlit 內建 USE_INSTANCING（decode-base 已含），同網格＋同材質的環走 instancing，每陣營 1 個 draw。
+   * 顏色是材質層級（不是每實例屬性），所以藍／紅各一顆；外觀與舊版逐像素相同。
+   */
+  private getFactionRingMaterial(faction: Faction): Material {
+    const cached = this.factionRingMaterials.get(faction);
+    if (cached) return cached;
+    const mat = new Material();
+    mat.initialize({
+      effectName: 'builtin-unlit',
+      technique: 1, // transparent
+      defines: { USE_INSTANCING: true },
+      states: { rasterizerState: { cullMode: gfx.CullMode.NONE } },
+    });
+    // 給予透明陣營色
+    mat.setProperty('mainColor', faction === Faction.Player ? new Color(80, 160, 255, 180) : new Color(255, 80, 80, 180)); // 我軍藍／敵軍紅發光
+    this.factionRingMaterials.set(faction, mat);
     return mat;
   }
 

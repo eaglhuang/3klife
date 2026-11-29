@@ -3490,5 +3490,7 @@
   "ui.guide.defeat.formation.3": "{0}偷偷嘆氣：兵都擠在同一邊，剩 {1} 路空蕩蕩，敵軍像逛大街一樣走進來。分散一點啦！",
   "ui.guide.defeat.steady.1": "{0}：這場輸得不明顯，就差那麼一點。換條主攻路線，再來一次準贏！",
   "ui.guide.defeat.steady.2": "{0}：我看了半天，找不出大毛病，運氣差而已。深呼吸，再打一次。",
-  "ui.guide.defeat.steady.3": "{0}：輸一場而已，主公不會死、也不會哭——下一場把它贏回來！"
+  "ui.guide.defeat.steady.3": "{0}：輸一場而已，主公不會死、也不會哭——下一場把它贏回來！",
+  "ui.idleProposal.busy": "這位武將剛好有事，這次去不成了。",
+  "ui.idleProposal.noQuota": "這季的互動次數用完了，下季再來吧。"
 }
