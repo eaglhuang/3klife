@@ -5,6 +5,7 @@ import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFee
 import { sampleChargePose } from '../shared/SkillCastPresentation';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
 import { UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
@@ -175,7 +176,7 @@ export class SpineUnitOverlay {
   /** 地面層容器（格子 buff 標記、揚塵）：每幀排序後固定送回最底，依序排在 index 0、1…（PROG-2-9708） */
   private groundNodes: () => ReadonlyArray<Node | null> = () => [];
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
-    private readonly onLanding?: LandingListener) { ensureHitFlashCurve(); }
+    private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner) { ensureHitFlashCurve(); }
 
   public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1): boolean {
     this.pendingRemovals.delete(id);
@@ -792,7 +793,8 @@ export class SpineUnitOverlay {
       if (this.entries.get(id) !== entry || !parent.isValid) { this.finishLoading(entry, false); return; }
       if (err || !data) {
         this.failed.add(entry.config.path);
-        UCUFLogger.warn(LogCategory.BATTLE, `[SpineUnitOverlay] 載入失敗: ${entry.config.path}`, err);
+        // 缺素材警告（PROG-2-10379）：同一骨架只印一行，含路徑與單位 id；呼叫端見 hasFailed 後改畫替代模型
+        this.warner.warn(entry.config.path, id, `載入失敗 ${err ? String((err as { message?: string }).message ?? err) : 'empty'}`);
         this.finishLoading(entry, false);
         return;
       }
@@ -801,7 +803,7 @@ export class SpineUnitOverlay {
       const missing = Object.values(entry.config.clips).map(clip => resolveClipName(clip, has)).find(name => !has(name));
       if (missing) {
         this.failed.add(entry.config.path);
-        UCUFLogger.warn(LogCategory.BATTLE, `[SpineUnitOverlay] 素材缺少共用動作 ${missing}: ${entry.config.path}`);
+        this.warner.warn(entry.config.path, id, `素材缺少共用動作 ${missing}`);
         this.finishLoading(entry, false);
         return;
       }
