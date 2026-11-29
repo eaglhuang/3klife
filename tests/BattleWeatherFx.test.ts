@@ -1,0 +1,155 @@
+/**
+ * BattleWeatherFx.test.ts — 戰場天氣視覺層資料與粒子推進（PROG-2-10393）
+ */
+import { assert, TestSuite } from './TestRunner';
+import { Weather } from '../assets/scripts/shared/CommonEnums';
+import {
+    WEATHER_FX_MAX_BLOBS,
+    WEATHER_FX_MAX_DOTS,
+    WEATHER_FX_MAX_STREAKS,
+    WeatherFxConfig,
+    createFlashState,
+    flashEnvelope,
+    parseFxColor,
+    parseWeatherFxConfig,
+    resolveWeatherFxSpec,
+    spawnWeatherParticles,
+    stepFlash,
+    stepWeatherParticles,
+    streakDirection,
+    weatherFxTierFor,
+} from '../assets/scripts/battle/shared/BattleWeatherFx';
+
+function loadJson(rel: string): unknown {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('fs') as typeof import('fs');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require('path') as typeof import('path');
+    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+}
+
+const CONFIG = parseWeatherFxConfig(loadJson('assets/resources/data/battle-weather-fx.json')) as WeatherFxConfig;
+const W = 1920;
+const H = 1080;
+
+export function createBattleWeatherFxSuite(): TestSuite {
+    const suite = new TestSuite('BattleWeatherFx');
+
+    suite.test('資料檔可解析，規格六種天氣都有設定', () => {
+        assert.isTrue(CONFIG !== null, '解析成功');
+        for (const code of Object.values(Weather)) {
+            assert.isTrue(!!CONFIG.weathers[code], `${code} 有設定`);
+            assert.isTrue(resolveWeatherFxSpec(CONFIG, code, 'high') !== null, `${code} 有視覺效果`);
+        }
+    });
+
+    suite.test('整份壞掉回傳 null；缺欄位補預設；顏色格式錯回白色', () => {
+        assert.isTrue(parseWeatherFxConfig(null) === null);
+        assert.isTrue(parseWeatherFxConfig({}) === null);
+        const c = parseWeatherFxConfig({ weathers: { RAINY: { streaks: { count: 5 } } } }) as WeatherFxConfig;
+        assert.equals(5, c.weathers.RAINY.streaks?.count, '數量');
+        assert.isTrue((c.weathers.RAINY.streaks?.width ?? 0) > 0, '寬度補預設');
+        assert.equals(1, c.tiers.high.countScale);
+        assert.equals(255, parseFxColor('red').r);
+        assert.equals(0x1c, parseFxColor('#1c2c46').r);
+    });
+
+    suite.test('未知天氣或沒有效果回傳 null', () => {
+        assert.isTrue(resolveWeatherFxSpec(CONFIG, 'SNOWY', 'high') === null);
+        const c = parseWeatherFxConfig({ weathers: { EMPTY: {} } }) as WeatherFxConfig;
+        assert.isTrue(resolveWeatherFxSpec(c, 'EMPTY', 'high') === null);
+    });
+
+    suite.test('低畫質粒子數少於高畫質、推進間隔約 30Hz；上限夾住', () => {
+        const hi = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'high')!;
+        const lo = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'low')!;
+        assert.isTrue((lo.streaks?.count ?? 0) < (hi.streaks?.count ?? 0), '雨絲變少');
+        assert.equals(0, hi.stepIntervalSec);
+        assert.isTrue(lo.stepIntervalSec > 1 / 61 && lo.stepIntervalSec < 1 / 20, '約 30Hz');
+        const big = parseWeatherFxConfig({ weathers: { X: { streaks: { count: 9999 }, dots: { count: 9999 }, blobs: { count: 9999 } } } }) as WeatherFxConfig;
+        const s = resolveWeatherFxSpec(big, 'X', 'high')!;
+        assert.equals(WEATHER_FX_MAX_STREAKS, s.streaks?.count);
+        assert.equals(WEATHER_FX_MAX_DOTS, s.dots?.count);
+        assert.equals(WEATHER_FX_MAX_BLOBS, s.blobs?.count);
+    });
+
+    suite.test('每種天氣的粒子總數受控（手機記憶體）：高畫質 ≤ 190、低畫質 ≤ 90', () => {
+        for (const code of Object.values(Weather)) {
+            for (const [tier, cap] of [['high', 190], ['low', 90]] as const) {
+                const s = resolveWeatherFxSpec(CONFIG, code, tier)!;
+                const total = (s.streaks?.count ?? 0) + (s.dots?.count ?? 0) + (s.blobs?.count ?? 0);
+                assert.isTrue(total <= cap, `${code}/${tier} 共 ${total}`);
+            }
+        }
+    });
+
+    suite.test('畫質檔位：手機走 low，網址參數可強制', () => {
+        assert.equals('high', weatherFxTierFor(false));
+        assert.equals('low', weatherFxTierFor(true));
+        assert.equals('low', weatherFxTierFor(false, 'low'));
+        assert.equals('high', weatherFxTierFor(true, 'high'));
+    });
+
+    suite.test('固定種子：兩次撒點相同；數量、範圍與規格一致', () => {
+        const spec = resolveWeatherFxSpec(CONFIG, Weather.Windy, 'high')!;
+        const a = spawnWeatherParticles(spec, W, H, 7);
+        const b = spawnWeatherParticles(spec, W, H, 7);
+        assert.lengthEquals(spec.streaks!.count, a.streaks);
+        assert.lengthEquals(spec.dots!.count, a.dots);
+        assert.equals(a.streaks[3].x, b.streaks[3].x);
+        for (const p of a.streaks) assert.inRange(p.len, spec.streaks!.length.min, spec.streaks!.length.max, '長度');
+        for (const p of a.dots) assert.inRange(p.size, spec.dots!.size.min, spec.dots!.size.max, '大小');
+    });
+
+    suite.test('推進後粒子仍在區域邊界內（繞回）、數量不變', () => {
+        for (const code of Object.values(Weather)) {
+            const spec = resolveWeatherFxSpec(CONFIG, code, 'high')!;
+            const ps = spawnWeatherParticles(spec, W, H, 3);
+            const before = [ps.streaks.length, ps.dots.length, ps.blobs.length];
+            for (let i = 0; i < 600; i++) stepWeatherParticles(ps, spec, W, H, 1 / 60);
+            assert.equals(before.join(','), [ps.streaks.length, ps.dots.length, ps.blobs.length].join(','), `${code} 數量`);
+            for (const p of ps.streaks) { assert.inRange(p.x, -W / 2 - 130, W / 2 + 130, `${code} 雨絲 x`); assert.inRange(p.y, -H / 2 - 130, H / 2 + 130, `${code} 雨絲 y`); }
+            for (const p of ps.dots) { assert.inRange(p.x, -W / 2 - 25, W / 2 + 25, `${code} 點 x`); assert.inRange(p.y, -H / 2 - 25, H / 2 + 25, `${code} 點 y`); }
+        }
+    });
+
+    suite.test('雨往下（y 變小）；大風往右（x 變大）', () => {
+        const rain = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'high')!;
+        const rd = streakDirection(rain.streaks!.angleDeg);
+        assert.isTrue(rd.dy < -0.9 && rd.dx > 0, '雨斜下');
+        const wind = resolveWeatherFxSpec(CONFIG, Weather.Windy, 'high')!;
+        const wd = streakDirection(wind.streaks!.angleDeg);
+        assert.isTrue(wd.dx > 0.95, '風橫向');
+    });
+
+    suite.test('低畫質累積推進與逐幀推進位移一致', () => {
+        const spec = resolveWeatherFxSpec(CONFIG, Weather.Rain, 'low')!;
+        const a = spawnWeatherParticles(spec, W, H, 5);
+        const b = spawnWeatherParticles(spec, W, H, 5);
+        for (let i = 0; i < 6; i++) stepWeatherParticles(a, spec, W, H, 1 / 60);
+        stepWeatherParticles(b, spec, W, H, 6 / 60);
+        assert.isTrue(Math.abs(a.streaks[0].y - b.streaks[0].y) < 1e-6, '位移一致');
+    });
+
+    suite.test('雷閃：只在雷雨有資料；閃光時段內透明度不超過上限，結束回 0 並重排下一次', () => {
+        assert.isTrue(resolveWeatherFxSpec(CONFIG, Weather.Rain, 'high')!.flash === null, '一般雨沒有雷閃');
+        const spec = resolveWeatherFxSpec(CONFIG, Weather.Thunder, 'high')!.flash!;
+        const st = createFlashState(spec, 11);
+        let flashes = 0;
+        let prevActive = false;
+        let peak = 0;
+        for (let i = 0; i < 60 * 60; i++) {
+            const a = stepFlash(st, spec, 1 / 60);
+            assert.inRange(a, 0, spec.alpha + 1e-9, '透明度');
+            peak = Math.max(peak, a);
+            if (a > 0 && !prevActive) flashes++;
+            prevActive = a > 0;
+        }
+        assert.isTrue(flashes >= 5 && flashes <= 20, `60 秒閃 ${flashes} 次`);
+        assert.isTrue(peak > spec.alpha * 0.7, '有大閃');
+        assert.equals(0, flashEnvelope(0));
+        assert.equals(0, flashEnvelope(1));
+    });
+
+    return suite;
+}

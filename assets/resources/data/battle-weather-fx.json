@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "doc": "戰場天氣視覺層參數（PROG-2-10393）。只管畫面氛圍，不影響戰鬥數值。座標為戰場疊層像素（1920x1080 基準，y 向上；速度單位 px/秒）。每種天氣可含 tint 全畫面色罩、streaks 線條（雨絲／風痕）、dots 小點（塵光／螢火／落葉）、blobs 柔邊大團（霧）、flash 雷閃。tiers.low 給手機或低階機：粒子數乘 countScale、改約 30Hz 推進。",
+  "seed": 20261129,
+  "tiers": {
+    "high": { "countScale": 1, "stepIntervalSec": 0 },
+    "low": { "countScale": 0.45, "stepIntervalSec": 0.0333 }
+  },
+  "weathers": {
+    "SUNNY": {
+      "dots": { "count": 12, "color": "#ffe9a8", "alpha": [0.18, 0.4], "size": [3, 6], "vx": [4, 14], "vy": [6, 16], "swayPx": 10, "swayPeriodSec": 5, "twinkle": true }
+    },
+    "RAINY": {
+      "tint": { "color": "#1c2c46", "alpha": 0.1 },
+      "streaks": { "count": 70, "color": "#bcd2ec", "alpha": [0.28, 0.5], "length": [22, 40], "width": 1.6, "speed": [950, 1250], "angleDeg": 12 }
+    },
+    "THUNDER": {
+      "tint": { "color": "#0c1226", "alpha": 0.24 },
+      "streaks": { "count": 100, "color": "#c4d4ee", "alpha": [0.3, 0.55], "length": [26, 46], "width": 1.8, "speed": [1150, 1500], "angleDeg": 17 },
+      "flash": { "color": "#f2f6ff", "alpha": 0.38, "intervalSec": [4, 9], "durationSec": 0.4 }
+    },
+    "FOG": {
+      "tint": { "color": "#d6dde2", "alpha": 0.07 },
+      "blobs": { "count": 7, "color": "#e4eaee", "alpha": [0.14, 0.24], "size": [700, 1100], "vx": [8, 24], "vy": [-3, 3], "breathePeriodSec": 9 }
+    },
+    "WINDY": {
+      "streaks": { "count": 26, "color": "#f0f0e0", "alpha": [0.18, 0.34], "length": [90, 180], "width": 1.4, "speed": [1150, 1750], "angleDeg": 80 },
+      "dots": { "count": 14, "color": "#9ab06a", "alpha": [0.5, 0.8], "size": [4, 7], "vx": [380, 720], "vy": [-60, 40], "swayPx": 26, "swayPeriodSec": 1.4, "twinkle": false }
+    },
+    "NIGHT": {
+      "tint": { "color": "#0a1230", "alpha": 0.3 },
+      "dots": { "count": 14, "color": "#fff0a0", "alpha": [0.35, 0.8], "size": [3, 5], "vx": [-6, 6], "vy": [-4, 10], "swayPx": 18, "swayPeriodSec": 4, "twinkle": true }
+    }
+  }
+}
