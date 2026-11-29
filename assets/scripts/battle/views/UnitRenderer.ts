@@ -61,6 +61,7 @@ import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployLandingDust, deployLanding
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale } from "./BattleTimeScale";
 import { MoveDustEmitter } from "./MoveDustEmitter";
+import { WeatherFxLayer } from "./WeatherFxLayer";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
 import { STATUS_PERSIST_VFX, pickPersistKind, selectLoopUnits, type LoopCandidate } from "../shared/StatusPersistVfx";
 import type { TacticVfxGroup } from "../shared/TacticVfxGroups";
@@ -371,6 +372,8 @@ export class UnitRenderer extends Component {
   /** PROG-2-9407：落腳揚塵粒子，畫在 2D 疊層、單位後面（粒子池有上限，見 MoveDustEmitter） */
   private readonly moveSfxThrottle = createMoveSfxThrottleState();
   private readonly moveDust = new MoveDustEmitter(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  /** 天氣氛圍粒子層（PROG-2-10393）：棋盤之上、單位疊層之下 */
+  private readonly weatherFx = new WeatherFxLayer(() => this.canvasNode, () => this.uiRoot);
   private readonly spineUnits = new SpineUnitOverlay(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D,
     (id, x, y, facing, isLeader) => this.emitFootfallDust(id, x, y, facing, isLeader),
     (id, x, y, isLeader) => this.emitDeployLanding(id, x, y, isLeader));
@@ -455,6 +458,7 @@ export class UnitRenderer extends Component {
   public renderState(state: BattleState): void {
     this.ensureRoots();
     this.latestState = state;
+    this.weatherFx.setWeather(state.weather);
 
     const activeIds = new Set<string>();
     state.units.forEach(unit => {
@@ -1451,6 +1455,8 @@ export class UnitRenderer extends Component {
     this.stepHpChips(dt);
     perfEnd('hpChips', t); t = perfBegin();
     this.moveDust.update(dt);
+    if (this.latestState) this.weatherFx.setWeather(this.latestState.weather); // 狀態物件是活的：回合換天氣不必等下次 renderState
+    this.weatherFx.update(dt);
     this.arrowShots.update(dt);
     this.slashShots.update(dt);
     this.attackVfx.update(dt);
@@ -2057,7 +2063,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
+  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
