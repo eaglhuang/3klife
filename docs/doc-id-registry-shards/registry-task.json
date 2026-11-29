@@ -18256,5 +18256,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10361.md",
     "title": "[PROG-2-10361] 生活技能深化第一批（QLIFE-05 核心 1+2+3）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3406",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10374.md",
+    "title": "[PROG-2-10374] 市井生活場景首批樣稿：鐵匠鋪與鍛造插圖",
+    "category": "task"
   }
 ]
