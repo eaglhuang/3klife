@@ -21061,12 +21061,70 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3427",
+      "id": "PROG-2-10428",
+      "title": "HELP-01 求助事件插圖第一批",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-30T06:29:42+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-11-30 裁定製作 HELP-01 第一批三張白話輕鬆的求助事件插圖；先以候選圖自查，通過後交正式資產與 draft PR。",
+      "related": [
+        "PROG-2-10368"
+      ],
+      "depends": [],
+      "acceptance": [
+        "三張均為 768×432（16:9）PNG，不透明背景",
+        "主題分別為老母雞不見、廚房燒焦、佩刀鈍了；氛圍輕鬆不悲劇",
+        "不畫人臉特寫，不含文字、UI、水印",
+        "候選縮圖依 125px 優先自查，正式輸出檔案尺寸符合裁定"
+      ],
+      "deliverables": [
+        "assets/resources/life/help/help_hen_lost.png",
+        "assets/resources/life/help/help_kitchen_fire.png",
+        "assets/resources/life/help/help_blade_dull.png",
+        "artifacts/_candidate-help/help_hen_lost.png",
+        "artifacts/_candidate-help/help_kitchen_fire.png",
+        "artifacts/_candidate-help/help_blade_dull.png"
+      ],
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁定製作 HELP-01 首批三張候選插圖 | 阻塞: 等候縮圖自查後正式輸出",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 385,
+    "done": 386,
     "in_progress": 9,
     "open": 91,
-    "total": 485
+    "total": 486
   }
 }

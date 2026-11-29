@@ -195,3 +195,7 @@
 | `doc_task_3421` | docs/agent-briefs/tasks/PROG/PROG-2-10393.md | [PROG-2-10393] 戰場天氣視覺層 |
 | `doc_task_3422` | docs/agent-briefs/tasks/PROG/PROG-2-10407.md | [PROG-2-10407] 主戰場UI規格書分片 |
 | `doc_task_3423` | docs/agent-briefs/tasks/PROG/PROG-2-10408.md | [PROG-2-10408] 新手首敗援兵 |
+| `doc_task_3424` | docs/agent-briefs/tasks/PROG/PROG-2-10398.md | [PROG-2-10398] 頂部軍師摘要條併入底排軍師槽 |
+| `doc_task_3425` | docs/agent-briefs/tasks/PROG/PROG-2-10402.md | PROG-2-10402：生活場景環境台詞 |
+| `doc_task_3426` | docs/agent-briefs/tasks/PROG/PROG-2-10423.md | [PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補 |
+| `doc_task_3427` | docs/agent-briefs/tasks/PROG/PROG-2-10428.md | [PROG-2-10428] HELP-01 求助事件插圖第一批 |

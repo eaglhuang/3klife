@@ -18340,5 +18340,29 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10408.md",
     "title": "[PROG-2-10408] 新手首敗援兵",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3424",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10398.md",
+    "title": "[PROG-2-10398] 頂部軍師摘要條併入底排軍師槽",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3425",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10402.md",
+    "title": "PROG-2-10402：生活場景環境台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3426",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10423.md",
+    "title": "[PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3427",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10428.md",
+    "title": "[PROG-2-10428] HELP-01 求助事件插圖第一批",
+    "category": "task"
   }
 ]
