@@ -168,3 +168,7 @@
 | `doc_task_3386` | docs/agent-briefs/tasks/PROG/PROG-2-10293.md | [PROG-2-10293] 兵種符號全遊戲一致 |
 | `doc_task_3387` | docs/agent-briefs/tasks/PROG/PROG-2-10317.md | [PROG-2-10317] 戰場視覺打磨 |
 | `doc_task_3388` | docs/agent-briefs/tasks/PROG/PROG-2-10322.md | [PROG-2-10322] 戰敗結算加阿米敗戰小教學 |
+| `doc_task_3390` | docs/agent-briefs/tasks/PROG/PROG-2-10331.md | [PROG-2-10331] 戰場提示條接重要提示暗幕與橫幅層級優先序 |
+| `doc_task_3391` | docs/agent-briefs/tasks/PROG/PROG-2-10334.md | [PROG-2-10334] 待產家庭小事件：配對關窗補開＋母親文案白話 |
+| `doc_task_3392` | docs/agent-briefs/tasks/PROG/PROG-2-10336.md | [PROG-2-10336] 戰場放招節奏打磨 |
+| `doc_task_3393` | docs/agent-briefs/tasks/PROG/PROG-2-10337.md | [PROG-2-10337] 修 SkillCastSfx 蓄力音效測試 |

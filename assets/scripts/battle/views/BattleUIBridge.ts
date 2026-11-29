@@ -841,7 +841,7 @@ export class BattleUIBridge {
   /** 殘局判斷器進入殘局（FORM-10）：浮一條 Toast 提示玩家戰況已切換 */
   private _onLastSpurtEntered(data?: { turn: number; reason: 'turn' | 'attrition' }): void {
     if (!data) return;
-    this.ctx.deployRuntime?.showToast(services().i18n.t('ui.battle.last_spurt.entered', String(data.turn)), 2.5);
+    this.ctx.deployRuntime?.showToast(services().i18n.t('ui.battle.last_spurt.entered', String(data.turn)), 2.5, { level: 'important' });
   }
 
   /** 主將體力耗盡（FORM-07）：浮一條 Toast 提示殘局爆發失效 */
@@ -1611,7 +1611,7 @@ export class BattleUIBridge {
       const banner = battleResultBannerOf(data.result, data.retreated === true);
       if (banner) {
         const [r, g, b, a] = banner.rgba;
-        c.deployRuntime?.showTurnBanner?.(banner.text, new Color(r, g, b, a), BATTLE_RESULT_BEAT.bannerSec);
+        c.deployRuntime?.showTurnBanner?.(banner.text, new Color(r, g, b, a), BATTLE_RESULT_BEAT.bannerSec, 'result');
       }
       this._scheduleResultBeat(showPopup);
     } else {

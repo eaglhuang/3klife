@@ -18,6 +18,8 @@ export interface ToastOptions {
   blocking?: boolean;
   /** 提示等級：normal＝畫面中上方；important＝全螢幕暗幕＋置中，點擊或時間到消失（PROG-2-10311） */
   level?: ToastLevel;
+  /** 戰場提示層級（battle-overlay-priority.json）；大廳版不用，只是讓兩版共用同一型別（PROG-2-10331） */
+  layer?: string;
 }
 
 interface QueuedToast {
