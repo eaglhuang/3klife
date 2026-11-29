@@ -8170,5 +8170,17 @@
     "path": "docs/遊戲規格文件/系統規格書/武將年度願望系統規格書.md",
     "title": "武將年度願望系統規格書",
     "category": "spec"
+  },
+  {
+    "id": "doc_spec_1542",
+    "path": "docs/遊戲規格文件/系統規格書/異聞拼圖規格書.md",
+    "title": "異聞拼圖規格書（ANEC）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1543",
+    "path": "docs/遊戲規格文件/系統規格書/師門切磋與拜帖規格書.md",
+    "title": "師門切磋與拜帖規格書（SPAR）",
+    "category": "spec"
   }
 ]

@@ -9,6 +9,12 @@
  *   run    --run <name> [--cap-usd 0.3] [--approved-usd X] [--chunk 500] [--poll-sec 30]
  *          → 送出未完成的分批、輪詢、收結果寫 results.jsonl。重跑會先接續未收結果的批次，已成功的鍵不重送。
  *            預估總價 > 3 美元必須以 --approved-usd <使用者批准金額> 帶入，否則拒絕送出。
+ *          --samples N 每個（武將×情境×態度）鍵產 N 個候選（N>1 時 bucket 加 sample 序號，供評審挑選）。
+ *          --model claude-sonnet-5-5 時自動採 thinking between_tools（Sonnet 不接受 disabled）。
+ *   judge  --run <name> [--per-general 40] [--model claude-sonnet-5-5]
+ *          → 同步 Messages API：每位武將從已收結果的候選中挑 N 句，寫 judge.json（格式同 sonnet-famous 評審檔）。
+ *   reopen --run <name> --lib <dialogue-4lang.jsonl>
+ *          → 把舊庫中「句首為主公／今日／近來」的句子重排成 plan（沿用同一套 v3 句首形式與去重），之後用 run／export。
  *   status --run <name>
  *   export --run <name>            → library-import.json（格式 3klife-dialogue-library v1，npc-brain 可匯入）
  *   backup --run <name> [--dest …] → gzip 結果與索引到 git 外（預設 C:/Users/User/3KLife-backups/dialogue）
@@ -36,7 +42,16 @@ const APPROVAL_THRESHOLD_USD = 3;
 const CONTEXTS = {
   greeting: { label: '日常問候', situation: '向主公日常問候致意。', interactionType: 'greeting' },
   'daily-chat': { label: '日常閒聊', situation: '與主公閒聊近況或家常瑣事。', interactionType: 'daily_chat' },
+  praised: { label: '受讚賞', situation: '主公稱讚了他的功績或才幹，他回應這份讚賞。', interactionType: 'praised' },
+  neglected: { label: '被冷落', situation: '主公許久未來找他，他略帶心事地開口。', interactionType: 'neglected' },
+  rewarded: { label: '受賞賜', situation: '主公賞賜了他物品或銀兩，他接受並致謝。', interactionType: 'rewarded' },
+  pre_campaign: { label: '出征前', situation: '即將隨主公出征，他在出發前與主公交談。', interactionType: 'pre_campaign' },
+  post_campaign: { label: '出征後', situation: '剛自戰場歸來，他向主公回報或閒聊戰事。', interactionType: 'post_campaign' },
+  life_skill: { label: '生活技能互動', situation: '他正在練習或展示一項生活技能，順帶與主公說話。', interactionType: 'life_skill' },
 };
+/** 各模型的 thinking 設定：Haiku 用 disabled；Sonnet 5.5 不接受 disabled，改用 between_tools。 */
+const THINKING = { 'claude-haiku-5-5': { type: 'disabled' }, 'claude-sonnet-5-5': { type: 'between_tools' } };
+function thinkingFor(model) { return THINKING[model] || { type: 'disabled' }; }
 /** 態度（關係段 0~4，取自 daily-contexts.json 的 relations）。 */
 const RELATIONS = {
   0: { label: '敵意深重', desc: '對對象懷有深重敵意，語氣冷硬、帶刺，不給好臉色。' },
@@ -174,8 +189,73 @@ function existingKeys(exceptRun) {
   return keys;
 }
 
+/** 重排舊庫中句首為主公／今日／近來的句子：每句一個新計畫列，沿用 v3 句首形式與去重；fixOf 記錄舊鍵。 */
+function reopen(o) {
+  if (!o.lib) throw new Error('reopen 需要 --lib <dialogue-4lang.jsonl>');
+  const bad = readJsonl(o.lib).filter((l) => /^(主公|今日|近來)/.test(l.textZhTw || ''));
+  const rows = bad.map((l) => {
+    const gender = l.gender === '女' ? '女' : '男';
+    const bucket = { bucketVersion: BUCKET_VERSION, generalId: '', personality: 'Loyal', mood: MOOD, relationBucket: 2, worldPhase: WORLD_PHASE, interactionType: CONTEXTS['daily-chat'].interactionType, scene: SCENE, contextTag: 'daily-chat', fixOf: l.key, gender };
+    const key = cacheKeyOf(bucket);
+    return {
+      id: key, cacheKey: key, bucket, fixOf: l.key, generalId: '', gender,
+      name: '身邊的隨從', profile: '主公麾下的一位隨從', anecdote: '', personality: 'Loyal',
+      relationLabel: RELATIONS[2].label, relationDesc: RELATIONS[2].desc,
+      contextLabel: CONTEXTS['daily-chat'].label, situation: CONTEXTS['daily-chat'].situation,
+    };
+  });
+  for (const r of rows) applyVariant(r, 0);
+  const task = { name: o.run, model: o.model, maxTokens: 160, thinking: thinkingFor(o.model), system: SYSTEM, promptTemplate: TEMPLATE, schema: SCHEMA, rows };
+  writeJson(path.join(runDir(o.run), 'plan.json'), {
+    run: o.run, model: o.model, promptVersion: PROMPT_VERSION, createdAt: new Date().toISOString(),
+    contexts: ['reopen'], relations: [2], generals: 0, skippedDuplicates: 0, task,
+  });
+  const est = lb.estimateBatchCost(lb.buildRequests(task));
+  console.log(`重排計畫 ${o.run}：待修 ${bad.length} 句，預估（批次價）$${est.toFixed(4)}`);
+}
+
+/** 同步評審：每位武將從已收結果的候選中挑 N 句（Messages API，非批次）。寫 judge.json。 */
+async function judge(o, client) {
+  const dir = runDir(o.run);
+  const p = readJson(path.join(dir, 'plan.json'), null);
+  if (!p) throw new Error('請先執行 plan');
+  const byKey = new Map(p.task.rows.map((r) => [r.cacheKey, r]));
+  const perGen = new Map();
+  for (const x of readJsonl(path.join(dir, 'results.jsonl')).filter((x) => x.ok)) {
+    const r = byKey.get(x.cacheKey);
+    if (!r || !r.generalId) continue;
+    const list = perGen.get(r.generalId) || { name: r.name, items: [] };
+    list.items.push({ key: x.cacheKey, text: x.text, ctx: r.contextLabel, rel: r.relationLabel });
+    perGen.set(r.generalId, list);
+  }
+  const want = o.perGeneral || 40;
+  const schema = { type: 'object', additionalProperties: false, required: ['picked'], properties: { picked: { type: 'array', items: { type: 'integer' } } } };
+  const system = '你是遊戲台詞的評審。從候選句中挑出最適合上線的句子：口吻符合武將個性與態度、情境貼切、不重複、句首不套用「主公」。只輸出 JSON。';
+  const out = []; let spent = 0;
+  for (const [gid, g] of perGen) {
+    const list = g.items;
+    const cands = list.map((c, i) => `${i}\t${c.ctx}\t${c.rel}\t${c.text}`).join('\n');
+    const msg = `武將：${g.name}\n請從下列候選（編號、情境、態度、台詞）挑出最多 ${want} 句，只輸出 JSON {"picked":[編號…]}。\n${cands}`;
+    const res = await client.messages.create({ model: o.model, max_tokens: 2000, thinking: thinkingFor(o.model), system, messages: [{ role: 'user', content: msg }], output_config: { format: { type: 'json_schema', schema } } });
+    spent += lb.usageCost(o.model, res.usage, false);
+    const text = (res.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+    const picked = [...new Set(JSON.parse(text).picked)].filter((i) => Number.isInteger(i) && i >= 0 && i < list.length).slice(0, want);
+    const pickedSet = new Set(picked);
+    out.push({
+      generalId: gid, name: g.name, candidates: list.length,
+      selected: picked.map((i) => ({ key: list[i].key, text: list[i].text, ctx: list[i].ctx, rel: list[i].rel })),
+      rejected: list.filter((_, i) => !pickedSet.has(i)).map((c) => ({ key: c.key, text: c.text })),
+    });
+    console.log(`${g.name}：候選 ${list.length}，入選 ${picked.length}`);
+  }
+  writeJson(path.join(dir, 'judge.json'), out);
+  appendRun({ ts: new Date().toISOString(), run: o.run, kind: 'sonnet-judge', model: o.model, generals: out.length, costUsd: spent, note: '同步 Messages API，未乘批次折扣' });
+  console.log(`評審完成 ${out.length} 位，實際 $${spent.toFixed(4)}，輸出 ${path.join(dir, 'judge.json')}`);
+}
+
 function plan(o) {
   const gens = loadGenerals(o.ids, o.limit, o.all);
+  const samples = o.samples || 1;
   const dup = existingKeys(o.run);
   const rows = [];
   const seen = new Set();
@@ -183,11 +263,12 @@ function plan(o) {
   for (const g of gens) {
     const personality = personalityOf(g);
     const gender = g.gender === '女' ? '女' : '男';
-    for (const ctx of o.contexts) for (const rel of o.relations) {
+    for (const ctx of o.contexts) for (const rel of o.relations) for (let s = 1; s <= samples; s++) {
       const bucket = {
         bucketVersion: BUCKET_VERSION, generalId: g.id, personality, mood: MOOD, relationBucket: rel,
         worldPhase: WORLD_PHASE, interactionType: CONTEXTS[ctx].interactionType, scene: SCENE, contextTag: ctx,
       };
+      if (samples > 1) bucket.sample = s;
       const key = cacheKeyOf(bucket);
       if (seen.has(key) || dup.has(key)) { skipped++; continue; }
       seen.add(key);
@@ -201,7 +282,7 @@ function plan(o) {
     }
   }
   for (const r of rows) applyVariant(r, 0);
-  const task = { name: o.run, model: o.model, maxTokens: 160, thinking: { type: 'disabled' }, system: SYSTEM, promptTemplate: TEMPLATE, schema: SCHEMA, rows };
+  const task = { name: o.run, model: o.model, maxTokens: 160, thinking: thinkingFor(o.model), system: SYSTEM, promptTemplate: TEMPLATE, schema: SCHEMA, rows };
   writeJson(path.join(runDir(o.run), 'plan.json'), {
     run: o.run, model: o.model, promptVersion: PROMPT_VERSION, createdAt: new Date().toISOString(),
     contexts: o.contexts, relations: o.relations, generals: gens.length, skippedDuplicates: skipped, task,
@@ -360,7 +441,11 @@ function parseOpts(argv) {
     else if (a === '--chunk') o.chunk = Number(nx());
     else if (a === '--poll-sec') o.pollMs = Number(nx()) * 1000;
     else if (a === '--dest') o.dest = nx();
+    else if (a === '--samples') o.samples = Number(nx());
+    else if (a === '--per-general') o.perGeneral = Number(nx());
+    else if (a === '--lib') o.lib = nx();
   }
+  if (o.samples != null && !(o.samples >= 1 && Number.isInteger(o.samples))) throw new Error('--samples 須為正整數');
   for (const c of o.contexts) if (!CONTEXTS[c]) throw new Error('未知情境 ' + c);
   return o;
 }
@@ -370,6 +455,14 @@ async function main() {
   const o = parseOpts(rest);
   if (!o.run) throw new Error('缺 --run <name>');
   if (cmd === 'plan') return plan(o);
+  if (cmd === 'reopen') return reopen(o);
+  if (cmd === 'judge') {
+    const key = process.env.SANGUO_ANTHROPIC_API_KEY;
+    if (!key) throw new Error('環境變數 SANGUO_ANTHROPIC_API_KEY 未設定');
+    const Anthropic = require('@anthropic-ai/sdk');
+    const client = new (Anthropic.default || Anthropic)({ apiKey: key });
+    return judge(o, client);
+  }
   if (cmd === 'export') return exportLib(o.run);
   if (cmd === 'backup') return backup(o.run, o.dest || 'C:/Users/User/3KLife-backups/dialogue');
   if (cmd === 'status') {
@@ -384,10 +477,10 @@ async function main() {
     const client = new (Anthropic.default || Anthropic)({ apiKey: key });
     return run(o, client);
   }
-  throw new Error('用法：dialogue-pregen.js plan|run|status|export|backup --run <name> …');
+  throw new Error('用法：dialogue-pregen.js plan|reopen|run|judge|status|export|backup --run <name> …');
 }
 
 if (require.main === module) {
   main().catch((e) => { console.error('dialogue-pregen 失敗：', String(e && e.message ? e.message : e)); process.exit(1); });
 }
-module.exports = { personalityOf, cacheKeyOf, checkDialogueText, CONTEXTS, RELATIONS, SCHEMA };
+module.exports = { personalityOf, cacheKeyOf, checkDialogueText, CONTEXTS, RELATIONS, SCHEMA, THINKING, thinkingFor, OPENINGS, SEEDS, SYSTEM, TEMPLATE };
