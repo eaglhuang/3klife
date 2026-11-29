@@ -18286,5 +18286,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10368.md",
     "title": "[PROG-2-10368] 武將主動求助事件",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3411",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10386.md",
+    "title": "[PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官）",
+    "category": "task"
   }
 ]
