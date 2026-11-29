@@ -1,6 +1,6 @@
 {
   "schema": "life-tipoff.v1",
-  "_comment": "QLIFE-04（doc_spec_1509，PROG-2-10348）：茶館／酒館打聽線索。數值為 PM 暫定、全可調。lineKey 的 i18n 四語系由實作卡補（本卡只寫規格與資料）。",
+  "_comment": "QLIFE-04（doc_spec_1510，PROG-2-10348）：茶館／酒館打聽線索。數值為 PM 暫定、全可調。lineKey 的 i18n 四語系由實作卡補（本卡只寫規格與資料）。",
   "places": {
     "mkt_teahouse": {
       "kinds": ["routine"],

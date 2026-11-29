@@ -1,6 +1,6 @@
 {
   "schema": "life-schedule.v1",
-  "_comment": "QLIFE-04（doc_spec_1509，PROG-2-10348）：武將一日作息表。數值為 PM 暫定、全可調；只存設定與名將覆寫，不存每位武將的實例（實例由 life-profile／life-skills-profile 現算）。作息 = 對 LifeSceneChooser 的『偏好乘數』，不取代抽籤。",
+  "_comment": "QLIFE-04（doc_spec_1510，PROG-2-10348）：武將一日作息表。數值為 PM 暫定、全可調；只存設定與名將覆寫，不存每位武將的實例（實例由 life-profile／life-skills-profile 現算）。作息 = 對 LifeSceneChooser 的『偏好乘數』，不取代抽籤。",
   "buckets": [
     { "id": "morning", "nameKey": "life.sched.bucket.morning", "slots": [1, 2] },
     { "id": "noon",    "nameKey": "life.sched.bucket.noon",    "slots": [3, 4] },
