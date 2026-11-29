@@ -138,7 +138,7 @@ function countByType(records: readonly AmiDeployRecord[]): Map<string, number> {
 }
 
 /** 兵種相剋：回傳淨吃虧占比與最嚴重的一組（我方被剋兵種, 剋它的敵方兵種） */
-function counterPressure(input: AmiDefeatInput): { share: number; ours: string; theirs: string } | null {
+export function counterPressure(input: AmiDefeatInput): { share: number; ours: string; theirs: string } | null {
     const mine = countByType(input.playerDeploys);
     const theirs = countByType(input.enemyDeploys);
     const total = input.playerDeploys.length * input.enemyDeploys.length;
@@ -162,7 +162,7 @@ function counterPressure(input: AmiDefeatInput): { share: number; ours: string; 
 }
 
 /** 空路：敵軍有部署、我方一隊都沒派的路線數 */
-function emptyLaneCount(input: AmiDefeatInput): number {
+export function emptyLaneCount(input: AmiDefeatInput): number {
     const mine = new Set(input.playerDeploys.map((r) => r.lane));
     const enemy = new Set(input.enemyDeploys.map((r) => r.lane));
     let empty = 0;

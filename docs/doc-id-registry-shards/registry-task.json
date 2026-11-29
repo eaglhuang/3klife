@@ -18334,5 +18334,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10407.md",
     "title": "[PROG-2-10407] 主戰場UI規格書分片",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3423",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10408.md",
+    "title": "[PROG-2-10408] 新手首敗援兵",
+    "category": "task"
   }
 ]

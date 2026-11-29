@@ -8182,5 +8182,11 @@
     "path": "docs/遊戲規格文件/系統規格書/師門切磋與拜帖規格書.md",
     "title": "師門切磋與拜帖規格書（SPAR）",
     "category": "spec"
+  },
+  {
+    "id": "doc_spec_1544",
+    "path": "docs/遊戲規格文件/系統規格書/新手首敗援兵規格書.md",
+    "title": "新手首敗援兵規格書",
+    "category": "spec"
   }
 ]

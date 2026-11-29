@@ -89,7 +89,11 @@ import { tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPic
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges } from '../shared/DuelPresentationCore';
 import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
-import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
+import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
+import { FAILURE_HINT_KEY, FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, pickFailureHints, pickReinforcement, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
+import { FirstDefeatReinforcementOverlay, type FirstDefeatPresentCopy } from "./FirstDefeatReinforcementOverlay";
+import { StoryPlayer } from "../../shared/story/StoryPresentation";
+import type { StoryTriggerResult } from "../../shared/api/ApiCommands";
 import { defeatAdviceLabel, defeatDiagnosisLines, diagnoseDefeat, queueBattleTip, type DefeatReason } from "../../core/systems/DefeatDiagnosis";
 import {
   BATTLE_FLOW_FX,
@@ -1589,6 +1593,86 @@ export class BattleUIBridge {
   }
 
   private _onBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
+    // 新手首敗援兵（PROG-2-10408）：先播約 12 秒演出，結算改判為勝；不符合條件或失敗時照一般結算
+    if (!this.duelCapture) {
+      const reinforced = this._beginFirstDefeatReinforcement(data);
+      if (reinforced) {
+        void reinforced.then((lines) => {
+          if (lines === null) this._presentBattleEnded(data, null);
+          else this._presentBattleEnded({ ...data, result: 'player-win' }, lines);
+        });
+        return;
+      }
+    }
+    this._presentBattleEnded(data, null);
+  }
+
+  /** 條件成立才回傳 Promise：resolve 成明細行（援兵改判）；resolve null 表示沒走援兵（照一般結算） */
+  private _beginFirstDefeatReinforcement(data: { result: string; retreated?: boolean; cause?: string }): Promise<string[] | null> | null {
+    const ctrl = this.ctx.ctrl;
+    if (!ctrl) return null;
+    const session = services().session;
+    const player = ctrl.state.getGeneral(Faction.Player);
+    const enemy = ctrl.state.getGeneral(Faction.Enemy);
+    const triggerCtx: FirstDefeatTriggerContext = {
+      result: data.result, retreated: data.retreated, cause: data.cause,
+      year: session.gameTime.currentYear,
+      flagUsed: session.storyAuthority().meta().flags[FIRST_DEFEAT_FLAG_KEY] === true,
+      isTutorial: ctrl.tutorialBattle, isPreview: ctrl.isPreviewSortie(),
+      isDefense: ctrl.state.siegeDefender === Faction.Player,
+      playerGeneralHp: player?.currentHp ?? 0, playerGeneralMaxHp: player?.maxHp ?? 0,
+    };
+    if (!shouldTriggerFirstDefeatReinforcement(triggerCtx)) return null;
+    return this._runFirstDefeatReinforcement(player, enemy);
+  }
+
+  private async _runFirstDefeatReinforcement(player: GeneralUnit | null | undefined, enemy: GeneralUnit | null | undefined): Promise<string[] | null> {
+    const session = services().session;
+    const i18n = services().i18n;
+    const t = (key: string, ...args: string[]): string => i18n.t(key, ...args);
+    try {
+      // 劇本設定（story-config）只在 loadBloodlineRuleTables 載入，戰場入口不會先載，這裡先補載（重複呼叫不重載）
+      await services().loadBloodlineRuleTables();
+      // 先由劇情框架寫入旗標（只觸發一次）；失敗就不演出，照一般結算
+      const res = await services().api.cmd<StoryTriggerResult>('story.trigger', { storyId: FIRST_DEFEAT_STORY_ID, refId: 'first-defeat' });
+      if (!res.ok) {
+        UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 首敗援兵劇情觸發失敗，照一般結算');
+        return null;
+      }
+      const statSum = (g: GeneralUnit | null | undefined): number => (g ? g.str + g.int + g.lea : 0);
+      const input: AmiDefeatInput = {
+        playerDeploys: this._defeatStats.playerRecs, enemyDeploys: this._defeatStats.enemyRecs,
+        playerGeneralStats: statSum(player), enemyGeneralStats: statSum(enemy),
+        playerRank: player?.generalRank ?? 0, enemyRank: enemy?.generalRank ?? 0,
+        enemyGeneralName: enemy?.name ?? '',
+      };
+      // 地形、補給事實尚無來源，先給 false（該兩條不顯示）
+      const hintIds = pickFailureHints(failureHintFlagsOf(input, { terrainWeak: false, supplyShort: false }));
+      const deck = new Set(session.deck);
+      const standby = pickReinforcement(session.roster.map((g) => ({ id: g.id, name: g.name, sameFaction: true, inStandby: !deck.has(g.id) })));
+      const copy: FirstDefeatPresentCopy = {
+        title: t('ui.reinforce.title'),
+        narrDown: t('ui.reinforce.narr.down'),
+        narrArrive: t('ui.reinforce.narr.arrive'),
+        narrLine: t('ui.reinforce.narr.line'),
+        arrive: t('ui.reinforce.arrive', standby ? standby.name : t('ui.reinforce.generic')),
+        narrFinal: t('ui.reinforce.final'),
+        hintHeading: t('ui.reinforce.hint.heading'),
+        hints: hintIds.map((id) => t(FAILURE_HINT_KEY[id])),
+      };
+      const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
+      const player2 = new StoryPlayer();
+      player2.registerCue(FIRST_DEFEAT_CUE, { play: async () => { await overlay.play(copy); return null; } });
+      await player2.play(res.result);
+      const lines = copy.hints.length > 0 ? [copy.hintHeading, ...copy.hints.map((h) => `・${h}`)] : [];
+      return [t('ui.reinforce.final'), ...lines];
+    } catch (error) {
+      UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 首敗援兵演出失敗，照一般結算', error);
+      return null;
+    }
+  }
+
+  private _presentBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }, reinforcementLines: string[] | null): void {
     this._lastEndedPayload = { result: data.result, retreated: data.retreated, cause: data.cause };
     // 戰鬥結束：自動代打一併收掉並讓按鈕恢復（不提示，結算彈窗會接手）
     // 只有真的分出勝負才收（PROG-2-9712）：非終局的通知不該把自動代打靜默關掉
@@ -1609,6 +1693,7 @@ export class BattleUIBridge {
     let details: string[] = [];
     try { details = this._settleRosterBattle(data.result as BattleResult); }
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗', error); }
+    if (reinforcementLines && reinforcementLines.length > 0) details.unshift(...reinforcementLines);
     // 回合用盡而獲勝（教學戰）：補一行說明，免得玩家不知道為什麼突然贏了
     // 依戰果判定（PROG-2-9423）：寫出雙方戰果百分比，玩家才知道差多少
     if (data.timeUpVerdict) details.unshift(timeUpVerdictLine(data.timeUpVerdict, services().battle.getTimeUpJudgement()));

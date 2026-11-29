@@ -237,7 +237,7 @@ export function tween(_target: any) {
 
 // ─── 系統 ───────────────────────────────────────────────────────────────────
 
-export const Layers = { Enum: { DEFAULT: 1 } };
+export const Layers = { Enum: { DEFAULT: 1, UI_2D: 1 << 25 } };
 export const geometry = { Ray: class { o = new Vec3(); d = new Vec3(); } };
 export const gfx = {
     CullMode: { NONE: 0 },
