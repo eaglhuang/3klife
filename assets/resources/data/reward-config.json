@@ -358,6 +358,20 @@
       "effects": [{ "kind": "friendship", "amount": 1 }],
       "sources": ["fun03"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_FIRST_FIND",
+      "kind": "reward",
+      "effects": [{ "kind": "fame", "amount": 20 }, { "kind": "title", "id": "life_first_finder" }],
+      "sources": ["life_first_find"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_WORLD_FIRST",
+      "kind": "reward",
+      "effects": [{ "kind": "fame", "amount": 60 }, { "kind": "title", "id": "life_world_first" }],
+      "sources": ["life_world_first"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
     }
   ],
   "insight": {

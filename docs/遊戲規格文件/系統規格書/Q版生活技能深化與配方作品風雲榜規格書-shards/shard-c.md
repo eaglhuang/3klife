@@ -26,7 +26,7 @@
 | 檔 | 內容 |
 |---|---|
 | `life-skill-catalog.json` | `categories[]`、`tags[]`、`skills[]`（第一批 `legacy` 簡項＋第二批 14 項）、各技能 `gain`（個性增長）與 `quirks[]` |
-| `life-recipes.json` | 配方、`trialCost`、`hintTier`、`firstFindFame`、`workEnergyCost` |
+| `life-skill-works.json`（升為 v2，與配方合併） | 原技能升級作品＋`recipes[]`、`trialCost`、`hintTierFailCount`、`workEnergyCost`、`junk[]`、`lines`、`pronoun`、`firstFind`、`worldFirst`、`activeBatch` |
 | `life-work-affixes.json` | `qualityBands`、`levelPoint`、詞條表（稀有度、偏好傾向、生活層效果）、命名修飾字 |
 | `life-tendency.json` | 8 個傾向、`gainDivisor`、`maxShift`、決策權重表、語氣門檻、`peerFriendBonus` |
 | `life-showcase.json` | 風雲榜（`submitPerSeason`、`topN`、`aiEntries`、評分、櫃位）、`wipSlotMax`、`heirloomMax`、`storyBeats` |
@@ -53,7 +53,7 @@
 
 | 接點 | 本書提供 | 另一組（畫面／`life-skill-works.json`）需要知道 |
 |---|---|---|
-| 作品表 | 本書不新增 `life-skill-works.json`；本書的作品定義在 `life-recipes.json`，以 `recipeId` 為鍵 | 若該表也有「技能 → 代表作品」，請以 `recipeId` 對應，或在合併時把它當 `life-recipes.json` 的展示欄位；見 §13 第 1 題 |
+| 作品表 | PM 裁決：已合併為 `life-skill-works.json` 一張（`recipes[]` 以 `recipeId` 為鍵），不留 `life-recipes.json` | 若該表也有「技能 → 代表作品」，請以 `recipeId` 對應，或在合併時把它當 `life-recipes.json` 的展示欄位；見 §13 第 1 題 |
 | 人物頁 | 提供 `getLifeSkillSummary(generalId)`：技能列、傾向、怪癖（唯讀資料） | 畫面只讀取，不寫入 |
 | 工坊／圖鑑畫面 | 提供 `tryCraft(participants, material)`、`getRecipeBookView()`、`submitToBoard(uid)` 等純邏輯 | 畫面第三批另開卡 |
 | 台詞 | `lifeSkills` payload builder | 台詞系統只讀 |
@@ -82,13 +82,13 @@
 | 第二批 | 核心 4：個性傾向、決策權重、怪癖、`lifeSkills` payload；上線第二批 14 項技能（逐項開） | TC-LW-06、07 |
 | 第三批 | 核心 5：半成品接力、風雲榜、展示櫃位、年末說書場、圖鑑五頁畫面 | TC-LW-08、09；畫面另開卡 |
 
-## 13 待使用者決定
+## 13 待使用者決定（已裁決 2026-11-29）
 
-1. 另一組做的 `life-skill-works.json`（作品表）要與本書的 `life-recipes.json` 合併成同一份，還是兩份並存、以 `recipeId` 對應？（建議合併，新配方只加一份 JSON）
-2. 第二批新技能要不要也能長出「生活白因子」傳給孩子？（建議先不開；第一批 6 項已夠做傳承循環）
-3. 「首位發現者」是否做全服第一（要伺服器）？單機版只記本家族（建議：先本家族，伺服器版再加天下第一徽章）。
-4. 風雲榜加入的 AI 武將作品是否要有「對手家族」名字（讓玩家有競爭感）？（建議有，名字走世家名冊）
-5. 個性傾向影響決定權重上限 ±15% 是否夠明顯？（建議第一批保守、實測再調）
+1. **已裁決**：作品表與配方表合併為一張，`life-skill-works.json` 為主，配方欄位併入 `recipes[]`，不留兩份（`life-recipes.json` 已移除）。
+2. **已裁決**：第二批技能要產生活白因子（目錄 `factorKey` 必填並載入驗證；效果數值上線逐項填）。
+3. **已裁決（使用者）**：全服首發要做——首位做出某獨特作品者全服留名＋小稱號。本批做介面（`WorldFirstPort`）與單機 adapter，走共用框架、伺服器 API 形狀；伺服器端之後接。
+4. **已裁決**：風雲榜的 AI 武將作品掛對手家族名（名字走世家名冊；`life-showcase.json` 的 `aiEntryRivalFamily: true`，第三批實作）。
+5. **已裁決**：個性影響上限 ±15% 先用（`maxShift` 0.15），實測再調。
 
 ## 14 範圍與相容
 

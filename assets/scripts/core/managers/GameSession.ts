@@ -185,6 +185,7 @@ import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { LifeSkillBook } from '../life/LifeSkills';
+import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { parseOccupancyMatrix, type OccupancyMatrixV1 } from '../../shared/occupancy/OccupancyMatrix';
 import { parseFamilyConfig, spouseCapFor, type FamilyConfigV1 } from '../../shared/family/FamilyConfig';
 import { checkMatchmakerTrigger, type MatchmakerPromptType } from '../systems/MatchmakerGuideManager';
@@ -2117,6 +2118,11 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
+    /** 配方作品帳本（QLIFE-05，PROG-2-10361）：存在 lifeSkills 欄位的 lifeWorks 鍵下，不另開存檔欄位 */
+    private _lifeWorks: LifeWorksLedger = new LifeWorksLedger();
+
+    public get lifeWorks(): LifeWorksLedger { return this._lifeWorks; }
+
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
     public get occupancyHost(): OccupancyHost {
         return { service: this._occupancy };
@@ -3631,6 +3637,7 @@ export class GameSession implements AcademyRecordPort {
         this._npcMemory = createNpcMemory(this._npcPlayerId);
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
+        this._lifeWorks = new LifeWorksLedger();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
         this._inventoryRecords = [];
@@ -8438,7 +8445,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
-            ...(Object.keys(this._lifeSkills.snapshot()).length > 0 ? { lifeSkills: this._lifeSkills.snapshot() } : {}),
+            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks) } : {}),
         };
     }
 
@@ -8651,7 +8658,9 @@ export class GameSession implements AcademyRecordPort {
         this._clock.restore(snapshot.gameTime);
         // 學府修業進行中：外界時鐘以入學當下的快照為準，防止修業期間被改存檔刷季（PROG-2-9189）
         this._occupancy.restore(snapshot.occupancy);
-        this._lifeSkills = new LifeSkillBook(undefined, undefined, snapshot.lifeSkills);
+        const lifeSave = splitLifeSkillsSave(snapshot.lifeSkills);
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
+        this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);
