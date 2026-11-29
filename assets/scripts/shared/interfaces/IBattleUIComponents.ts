@@ -19,6 +19,8 @@ export interface IBattleHUDLike {
     /** 守城戰我方城寨血條（PROG-2-9430）；只有玩家是守方時開啟；舊 HUD 不實作 */
     setDefenseFortressBarVisible?(visible: boolean, maxHp?: number): void;
     setEnemyName(name: string): void;
+    /** 頂列「季節・天氣」標籤（主戰場UI規格書 §6.3）；舊 HUD 不實作 */
+    setBattleEnvironment?(weather: string | null, season: number): void;
     refresh(turn: number, food: number, maxFood: number, playerHp: number, playerMaxHp: number, enemyHp: number, enemyMaxHp: number): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     playerSpBarNode: Node | null;

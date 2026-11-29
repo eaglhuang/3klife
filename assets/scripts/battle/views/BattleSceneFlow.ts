@@ -118,6 +118,7 @@ export class BattleSceneFlow {
     hud?.setEnemyGeneralId(egId);
     hud?.setPlayerName(pg.name);
     hud?.setEnemyName(eg.name);
+    hud?.setBattleEnvironment?.(ctrl.state.weather, services().session.gameTime.currentSeason);
     // 守城戰我方城寨血條（PROG-2-9430）：再戰一次也照守方顯示
     hud?.setDefenseFortressBarVisible?.(ctrl.state.siegeDefender === Faction.Player, ctrl.state.playerFortressMaxHp);
     hud?.setFortressHp(Faction.Player, ctrl.state.playerFortressHp);

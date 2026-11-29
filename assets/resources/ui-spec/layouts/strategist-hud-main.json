@@ -5,7 +5,6 @@
     "fitWidth": true,
     "fitHeight": true,
     "safeArea": true,
-    "safeAreaConstrained": true,
     "designWidth": 1920,
     "designHeight": 1080
   },
