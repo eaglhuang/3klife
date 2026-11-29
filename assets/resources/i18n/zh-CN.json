@@ -3541,6 +3541,7 @@
   "ui.reinforce.hint.terrain": "主将所在的地形对我军不利。",
   "ui.reinforce.hint.formation": "敌军有路线我方无人防守，阵型露出破绽。",
   "ui.reinforce.hint.supply": "粮草跟不上，后排无人补给。",
+  "ui.reinforce.hint.fallback": "这仗打得吃力，下次先看看兵种、阵型和粮草。",
   "life.scene_line.gov_hall.1": "今天公文堆得像山，先挑最急的办。",
   "life.scene_line.gov_hall.2": "上头交代的事，一件都不能拖。",
   "life.scene_line.gov_office.1": "笔墨都备好了，来批文吧。",
