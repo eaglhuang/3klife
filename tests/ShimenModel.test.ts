@@ -53,7 +53,7 @@ suite.test('開蒙禮拜師門不改姓氏，僅記錄傳承師與師門', () =>
 });
 
 suite.test('§7 門檻與拜入女傳承師門下積分 ×1.2', () => {
-    assert.deepEquals([...SHIMEN_TIER_THRESHOLDS], [2000, 8000, 30000]);
+    assert.equals(JSON.stringify([...SHIMEN_TIER_THRESHOLDS]), JSON.stringify([2000, 8000, 30000]));
     assert.equals(calcShimenScoreGain(100, false), 100);
     assert.equals(calcShimenScoreGain(100, true), 120);
 });
