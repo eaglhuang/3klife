@@ -17,6 +17,7 @@ import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
 import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
 import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
+import { createYearEndCeremonyOrderSuite } from './YearEndCeremonyOrder.test';
 import { createYearEndCeremonyDataSuite } from './YearEndCeremonyData.test';
 import { createYearEndCeremonyCrowdSuite } from './YearEndCeremonyCrowd.test';
 import { createYearEndCeremonyPodiumSuite } from './YearEndCeremonyPodium.test';
@@ -95,6 +96,7 @@ if (typeof window === 'undefined') {
     runner.register(createBondingJealousyMountSuite());
     runner.register(createYearEndCeremonyPanelSuite());
     runner.register(createYearEndCeremonyMountSuite());
+    runner.register(createYearEndCeremonyOrderSuite());
     runner.register(createYearEndCeremonyDataSuite());
     runner.register(createYearEndCeremonyCrowdSuite());
     runner.register(createYearEndCeremonyPodiumSuite());
