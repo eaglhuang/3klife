@@ -8026,5 +8026,11 @@
     "path": "docs/遊戲規格文件/系統規格書/育嬰到傳承加分小彩頭規格書.md",
     "title": "育嬰到傳承加分小彩頭規格書",
     "category": "spec"
+  },
+  {
+    "id": "doc_spec_1510",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-a.md",
+    "title": "Q版生活作息與情報找人規格書（QLIFE-04）",
+    "category": "spec"
   }
 ]
