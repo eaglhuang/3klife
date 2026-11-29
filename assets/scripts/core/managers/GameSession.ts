@@ -358,6 +358,7 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
+import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
 import { giftToFemale, normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
 import { unveilDueGenerals, UnveilingEvent, UnveilingGeneral, UNVEILING_AGE, GENERAL_STATUS_UNVEILED } from '../systems/Unveiling';
@@ -2382,6 +2383,22 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         return { ok: true, outcome, general, source };
+    }
+
+    /**
+     * 入學當日女將保底（doc_spec_1495 §6.2／§6.5）：名冊沒有在世女武將時，強制觸發一次民間美女事件入冊。
+     * 免費、不耗開蒙禮；同孩子 id 固定、帶標記，重讀存檔不會重複觸發。
+     */
+    public async ensureEnrollmentBeauty(childId: string): Promise<EnrollmentBeautyResult> {
+        const result = checkEnrollmentBeauty(this._roster.getAll(), childId, this._random);
+        if (!result.triggered || !result.general) return result;
+        const source = createFemaleSource('DUNGEON', RESCUE_QUALITY.commoner, this._clock.state.totalSeasonsElapsed);
+        this._femaleSources = { ...this._femaleSources, [result.general.id]: source };
+        this.enrollGenerals([result.general]);
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return result;
     }
 
     public get gachaPityBook(): Readonly<GachaPityBook> {

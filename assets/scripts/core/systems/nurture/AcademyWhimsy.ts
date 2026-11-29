@@ -25,6 +25,14 @@ export interface WhimsyEntry {
     adult: string;
 }
 
+export interface AcademyNpcMentor {
+    id: string;
+    name: string;
+    title: string;
+    academyOnly: true;
+    inRoster: false;
+}
+
 export interface AcademyWhimsyConfig {
     schemaVersion: 1;
     collectionId: string;
@@ -50,6 +58,8 @@ export interface AcademyWhimsyConfig {
     };
     familyTalk: { collectionRatio: number; minGraduationGrade: AcademyGrade; requireSecondGen: boolean; unlockEvent: string };
     sageMentors: readonly string[];
+    /** 學府專屬 NPC 導師（如司馬徽）：只在學府出場、不入名冊、無戰鬥數值；id 必須同時列在 sageMentors */
+    academyNpcs: readonly AcademyNpcMentor[];
     categories: Record<WhimsyCategory, string>;
     entries: readonly WhimsyEntry[];
     texts: {
@@ -142,6 +152,21 @@ export function normalizeWhimsyConfig(raw: unknown): AcademyWhimsyConfig {
     const pMax = num(t.pMax, 'trigger.pMax', 0, 1);
     if (pMin > pMax) fail('trigger', 'pMin 不可大於 pMax');
     const sageMentors = Array.isArray(r.sageMentors) ? r.sageMentors.map((s, i) => str(s, `sageMentors[${i}]`)) : fail('sageMentors', '必須是陣列');
+    const npcRaw = Array.isArray(r.academyNpcs) ? r.academyNpcs : fail('academyNpcs', '必須是陣列');
+    const npcIds = new Set<string>();
+    const academyNpcs: AcademyNpcMentor[] = npcRaw.map((n, i) => {
+        const o = obj(n, `academyNpcs[${i}]`);
+        const id = str(o.id, `academyNpcs[${i}].id`);
+        if (npcIds.has(id)) fail(`academyNpcs[${i}].id`, `重複：${id}`);
+        npcIds.add(id);
+        if (!sageMentors.includes(id)) fail(`academyNpcs[${i}].id`, `必須同時列在 sageMentors：${id}`);
+        if (o.academyOnly !== true) fail(`academyNpcs[${i}].academyOnly`, '必須是 true（只在學府出場）');
+        if (o.inRoster !== false) fail(`academyNpcs[${i}].inRoster`, '必須是 false（不入名冊）');
+        for (const k of ['stats', 'hp', 'str', 'int', 'lea', 'pol', 'cha', 'luk', 'skills', 'troopAptitude']) {
+            if (k in o) fail(`academyNpcs[${i}].${k}`, '學府 NPC 不可有戰鬥數值');
+        }
+        return { id, name: str(o.name, `academyNpcs[${i}].name`), title: str(o.title, `academyNpcs[${i}].title`), academyOnly: true, inRoster: false };
+    });
     const keepSage: Record<string, string> = {};
     for (const id of sageMentors) keepSage[id] = str(sage[id], `texts.keepSageResult.${id}`);
     return {
@@ -186,6 +211,7 @@ export function normalizeWhimsyConfig(raw: unknown): AcademyWhimsyConfig {
             unlockEvent: str(ft.unlockEvent, 'familyTalk.unlockEvent'),
         },
         sageMentors,
+        academyNpcs,
         categories: {
             object: str(cats.object, 'categories.object'),
             ambition: str(cats.ambition, 'categories.ambition'),
