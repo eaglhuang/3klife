@@ -23,6 +23,7 @@ import { createYearEndCeremonyDataSuite } from './YearEndCeremonyData.test';
 import { createYearEndCeremonyCrowdSuite } from './YearEndCeremonyCrowd.test';
 import { createYearEndCeremonyPodiumSuite } from './YearEndCeremonyPodium.test';
 import { createYear1GoalsSuite } from './Year1Goals.test';
+import { createHeroWishesSuite } from './HeroWishes.test';
 import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
 import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
 import { createFunStageLinesSuite } from './FunStageLines.test';
@@ -102,6 +103,7 @@ if (typeof window === 'undefined') {
     runner.register(createYearEndCeremonyCrowdSuite());
     runner.register(createYearEndCeremonyPodiumSuite());
     runner.register(createYear1GoalsSuite());
+    runner.register(createHeroWishesSuite());
     runner.register(createLifeSkillWorksSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
