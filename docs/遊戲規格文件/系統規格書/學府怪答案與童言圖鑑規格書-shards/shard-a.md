@@ -52,7 +52,7 @@ P = clamp( base 0.15
 
 - 奧義提示權重沿用 6A.3（技能 60／奧義 40），加成是把 40 往上加、60 往下讓，總和維持 100；因子來源者沒有奧義時照 6A.3 改給技能提示。
 - **智者專屬台詞**（只在「默默收下」時出現）：諸葛亮（`zhuge-liang`）、龐統（`pang-tong`）、郭嘉（`guo-jia`）、徐庶（`xu-shu`）、荀彧（`xun-yu`）、司馬懿（`sima-yi`）。id 皆取 `generals.json` 現有資料。智者行為不變，仍不起疑，只是比較有耐心。
-- 「司馬徽」目前**不在武將資料裡**，不寫入設定；見第 12 章待決。
+- **司馬徽（水鏡先生，`sima-hui`）為學府專屬 NPC 導師**（使用者裁決 2026-11-29）：只在學府出場、**不入名冊、無戰鬥數值**，列入智者專屬台詞清單（`sageMentors`）。資料放 `academy-whimsy-config.json` 的 `academyNpcs`（`academyOnly:true`、`inRoster:false`，缺欄位或帶戰鬥數值載入即失敗），**不加進 `generals.json`**。台詞：「司馬徽捋著鬍子笑道：好，好，好。」收進水鏡台書架，師徒情誼 +3。
 - 引導官固定稱「**阿米**」。
 
 ## 4. 童言圖鑑（COL：`collection.childWhimsy`）
@@ -67,7 +67,7 @@ P = clamp( base 0.15
 ## 5. 靈光乍現與爆發加成總上限
 
 - **靈光乍現**：該學年每收到 1 份怪考卷，下一次傳承爆發每次觸發機率 **+3%**，**上限 +6%**（`insight.perPaperBonus` 0.03、`insight.cap` 0.06）。
-- **所有爆發加成合計總上限**（`burstBonusCap`，暫定 **+0.25**）：
+- **所有爆發加成合計總上限**（`burstBonusCap`，**+0.25，PM 定案 2026-11-29**）：
 
 ```
 bonus = min( burstBonusCap, 相性總修正（6A.2 compatTotal，可為負）
