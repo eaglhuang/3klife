@@ -21061,12 +21061,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3426",
+      "id": "PROG-2-10413",
+      "title": "生活技能插圖第二批：弈棋書畫與槍棒操演",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-29",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-30T02:37:24+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 核准的生活技能插圖量產順序，製作 chess_art 與 spear_drill 兩張活動插圖；沿用核准鍛造插圖質感，畫面不出現人臉或可讀文字。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "兩張圖皆為 1024×1024 PNG",
+        "chess_art 清楚呈現弈棋書畫活動及文房物件",
+        "spear_drill 清楚呈現槍棒操演，長槍桿需連續筆直",
+        "縮圖檢查不超過 256px，主體清楚且無人臉、無可讀文字",
+        "Cocos image .meta 與素材尺寸、UUID 對應，並納入本批 PR"
+      ],
+      "deliverables": [
+        "assets/resources/life/skill-art/chess_art.png",
+        "assets/resources/life/skill-art/chess_art.png.meta",
+        "assets/resources/life/skill-art/spear_drill.png",
+        "assets/resources/life/skill-art/spear_drill.png.meta"
+      ],
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: compute-gate standard 13/14，1 項既有模組邊界警告；1024×1024 素材與 Cocos .meta 完成，256px 縮圖及槍桿細線檢查通過 | 變更: 完成 chess_art 與 spear_drill 活動插圖 | 阻塞: tasks_index／CheckList 同步被既有 doc-shard-health 大檔阻擋，待 PM 裁定另開分片工作",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 385,
+    "done": 386,
     "in_progress": 9,
     "open": 91,
-    "total": 485
+    "total": 486
   }
 }
