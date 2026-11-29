@@ -174,3 +174,6 @@
 | `doc_task_3393` | docs/agent-briefs/tasks/PROG/PROG-2-10337.md | [PROG-2-10337] 修 SkillCastSfx 蓄力音效測試 |
 | `doc_task_3394` | docs/agent-briefs/tasks/PROG/PROG-2-10340.md | PROG-2-10340：honorWall 補進同步白名單 |
 | `doc_task_3395` | docs/agent-briefs/tasks/PROG/PROG-2-10345.md | [PROG-2-10345] 入學日女將保底＋司馬徽學府導師 |
+| `doc_task_3396` | docs/agent-briefs/tasks/PROG/PROG-2-10353.md | [PROG-2-10353] 生活技能深化（QLIFE-05） |
+| `doc_task_3397` | docs/agent-briefs/tasks/PROG/PROG-2-10350.md | [PROG-2-10350] 生活技能升級小成就卡＋作品 |
+| `doc_task_3398` | docs/agent-briefs/tasks/PROG/PROG-2-10354.md | [PROG-2-10354] 育嬰到傳承加分小彩頭規格書 |

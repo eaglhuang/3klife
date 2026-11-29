@@ -1,0 +1,366 @@
+{
+  "schema": "life-skill-works.v1",
+  "_comment": "作品表（QLIFE-03 §13，doc_spec_1499）。資料驅動：新增生活技能只需在 life-skills-config.json 加技能、在此加一筆 skills[id]（category 必須存在於 categories）；缺項 fail-fast。tier 1～4 對應 Lv2～Lv5。數值 PM 暫定。",
+  "tierByLevel": {
+    "2": 1,
+    "3": 2,
+    "4": 3,
+    "5": 4
+  },
+  "qualityNames": [
+    "粗製",
+    "良品",
+    "精品",
+    "極品"
+  ],
+  "giftFriendship": [
+    2,
+    4,
+    7,
+    12
+  ],
+  "giftHobbyMul": 2,
+  "giftLikeTagMul": 2,
+  "mergeWindowSec": 2.5,
+  "toastSec": 1.8,
+  "itemTemplate": {
+    "kind": "treasure",
+    "category": "作品",
+    "stack": {
+      "max": 1,
+      "mode": "unique"
+    },
+    "bind": "none",
+    "bucket": "GENERAL_BAG"
+  },
+  "collectionId": "life_works",
+  "categories": {
+    "craft": {
+      "workKind": "weapon",
+      "nameKey": "life.work.cat.craft",
+      "name": "器物"
+    },
+    "food": {
+      "workKind": "feast",
+      "nameKey": "life.work.cat.food",
+      "name": "酒菜"
+    },
+    "catch": {
+      "workKind": "fish",
+      "nameKey": "life.work.cat.catch",
+      "name": "魚獲"
+    },
+    "scroll": {
+      "workKind": "artwork",
+      "nameKey": "life.work.cat.scroll",
+      "name": "字畫棋譜"
+    },
+    "remedy": {
+      "workKind": "recipe",
+      "nameKey": "life.work.cat.remedy",
+      "name": "藥方"
+    },
+    "melody": {
+      "workKind": "score",
+      "nameKey": "life.work.cat.melody",
+      "name": "曲譜茶品"
+    }
+  },
+  "skills": {
+    "smithing": {
+      "category": "craft",
+      "tags": [
+        "tag_weapon"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_smithing_1",
+          "name": "粗鐵短刀",
+          "tags": [
+            "tag_weapon"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_smithing_2",
+          "name": "百鍊鋼劍",
+          "tags": [
+            "tag_weapon"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_smithing_3",
+          "name": "寒光寶劍",
+          "tags": [
+            "tag_weapon"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_smithing_4",
+          "name": "龍紋名劍",
+          "tags": [
+            "tag_weapon"
+          ]
+        }
+      ]
+    },
+    "cooking_brew": {
+      "category": "food",
+      "tags": [
+        "tag_wine",
+        "tag_meat"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_cooking_brew_1",
+          "name": "家常小菜",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_cooking_brew_2",
+          "name": "農家濁酒",
+          "tags": [
+            "tag_wine"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_cooking_brew_3",
+          "name": "鮮香烤肉",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_cooking_brew_4",
+          "name": "陳年佳釀",
+          "tags": [
+            "tag_wine"
+          ]
+        }
+      ]
+    },
+    "fishing": {
+      "category": "catch",
+      "tags": [
+        "tag_meat"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_fishing_1",
+          "name": "小溪鯽魚",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_fishing_2",
+          "name": "肥美鯉魚",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_fishing_3",
+          "name": "河中大鱸",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_fishing_4",
+          "name": "傳說金鱗魚",
+          "tags": [
+            "tag_meat"
+          ]
+        }
+      ]
+    },
+    "chess_art": {
+      "category": "scroll",
+      "tags": [
+        "tag_document",
+        "tag_book",
+        "tag_poetry"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_chess_art_1",
+          "name": "隨手小畫",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_chess_art_2",
+          "name": "手抄棋譜",
+          "tags": [
+            "tag_book"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_chess_art_3",
+          "name": "山水字畫",
+          "tags": [
+            "tag_poetry"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_chess_art_4",
+          "name": "傳世棋譜",
+          "tags": [
+            "tag_book",
+            "tag_document"
+          ]
+        }
+      ]
+    },
+    "herbal": {
+      "category": "remedy",
+      "tags": [
+        "tag_document"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_herbal_1",
+          "name": "草藥小包",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_herbal_2",
+          "name": "安神方",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_herbal_3",
+          "name": "養氣藥方",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_herbal_4",
+          "name": "回春秘方",
+          "tags": [
+            "tag_document"
+          ]
+        }
+      ]
+    },
+    "music_tea": {
+      "category": "melody",
+      "tags": [
+        "tag_music",
+        "tag_tea"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_music_tea_1",
+          "name": "清茶一盞",
+          "tags": [
+            "tag_tea"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_music_tea_2",
+          "name": "小調曲譜",
+          "tags": [
+            "tag_music"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_music_tea_3",
+          "name": "雅韻茶品",
+          "tags": [
+            "tag_tea"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_music_tea_4",
+          "name": "絕響名曲",
+          "tags": [
+            "tag_music"
+          ]
+        }
+      ]
+    }
+  },
+  "signature": [
+    {
+      "general": "zhang-fei",
+      "skill": "cooking_brew",
+      "tier": 4,
+      "name": "燕人醉倒缸"
+    },
+    {
+      "general": "zhuge-liang",
+      "skill": "chess_art",
+      "tier": 4,
+      "name": "八陣圖譜"
+    },
+    {
+      "general": "zhuge-liang",
+      "skill": "music_tea",
+      "tier": 3,
+      "name": "空城琴曲"
+    },
+    {
+      "general": "hua-tuo",
+      "skill": "herbal",
+      "tier": 4,
+      "name": "麻沸散秘方"
+    },
+    {
+      "general": "huang-yue-ying",
+      "skill": "smithing",
+      "tier": 4,
+      "name": "木牛流馬圖"
+    },
+    {
+      "general": "guo-jia",
+      "skill": "cooking_brew",
+      "tier": 3,
+      "name": "遺計醉仙釀"
+    },
+    {
+      "general": "gan-ning",
+      "skill": "fishing",
+      "tier": 3,
+      "name": "錦帆江鯉"
+    },
+    {
+      "general": "zhou-yu",
+      "skill": "music_tea",
+      "tier": 4,
+      "name": "曲有誤周郎顧"
+    }
+  ]
+}
