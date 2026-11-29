@@ -42,6 +42,8 @@ export interface LifeSkillsConfig {
     starTable: Record<string, Array<[number, number]>>;
     derive: { topCount: number; lv2Score: number; lv1Score: number; hobbyScore: number; maxStartLevel: number };
     plannedScenes: string[];
+    /** 尚無獨立店面但由現有場景承載的場景（場景 id → 承載場景 id）；練習時以承載場景計算。 */
+    hostedScenes?: Record<string, string>;
     skills: LifeSkillDef[];
 }
 
@@ -67,6 +69,7 @@ export function validateLifeSkillsConfig(c: LifeSkillsConfig): LifeSkillsConfig 
     need(c.baseExp > 0 && c.hobbyMul > 0 && c.coachExp >= 0 && c.festivalMul > 0, '經驗參數');
     need(!!c.energyMul && ['fresh', 'ok', 'tired', 'exhausted'].every(k => typeof (c.energyMul as Record<string, number>)[k] === 'number'), 'energyMul');
     need(Array.isArray(c.skills) && c.skills.length > 0, 'skills');
+    for (const host of Object.values(c.hostedScenes ?? {})) need(!c.plannedScenes.includes(host), `承載場景 ${host} 不可仍在 plannedScenes`);
     const ids = new Set<string>();
     for (const s of c.skills) {
         need(!!s.id && !!s.nameKey && !!s.factorKey && !!s.factorNameKey, `技能欄位缺漏 ${s.id}`);
@@ -162,7 +165,8 @@ export class LifeSkillBook {
         return g * (this._cfg.energyMul[opts.energyLevel ?? 'ok'] ?? 1);
     }
 
-    private skillsAt(sceneId: string, opts: PracticeOpts): LifeSkillDef[] {
+    private skillsAt(rawSceneId: string, opts: PracticeOpts): LifeSkillDef[] {
+        const sceneId = this._cfg.hostedScenes?.[rawSceneId] ?? rawSceneId;
         const fests = opts.festivals ?? [];
         return this._cfg.skills.filter(s => s.scenes.indexOf(sceneId) >= 0
             || s.festivals.some(f => f.scene === sceneId && fests.indexOf(f.id) >= 0));

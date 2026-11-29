@@ -17,7 +17,9 @@
     "5": [[2, 0.3], [3, 0.4], [4, 0.2], [5, 0.1]]
   },
   "derive": { "topCount": 2, "lv2Score": 88, "lv1Score": 75, "hobbyScore": 80, "maxStartLevel": 2 },
-  "plannedScenes": ["out_ferry", "edu_chess", "edu_paint", "gov_strategy", "mkt_pharmacy", "edu_music"],
+  "plannedScenes": ["out_ferry", "edu_chess", "edu_paint", "gov_strategy", "edu_music"],
+  "hostedScenes": { "mkt_pharmacy": "mkt_clinic" },
+  "_comment_hostedScenes": "尚無獨立店面、但已有現成店面可承載的場景：藥鋪由市井大街醫館承載（同一排藥材櫃檯），練習時以承載場景計算。其餘 plannedScenes（渡口、棋館、畫館、軍略廳、樂坊）等場景入檔後再移出。",
   "_comment_factorEffect": "戰場相關數值（combat 區）暫定，需戰場專家確認；perStar 為每星增量，5★＝上限。六項不新增戰場行為、不違反五路對撞，不併入夫妻／義兄弟／戰友合攻機率（20%/26%）也不與其疊加；百鍊不吃合攻追加。靜候 burstTriggerRatePerStar 屬學府擲骰（burstBonusCap）、觀局 burstHintWeightPerStar 屬學府提示骰、養生 postBattleInjuryCutPerStar 屬戰後結算，三者不作用於戰場內；靜候戰場內只有 ambushDmgCutPerStar，觀局戰場內只有 tacticRatePerStar（限自動施放的天賦戰法）。澄心 confuseTauntResistPerStar 與既有抗性相乘 1-(1-已有)(1-澄心)，總上限 resistCap，不含恐懼。百鍊 duelBreakPerStar 的「破防」：戰場尚無普攻／單挑無視防禦比例欄位（僅有 SingleExecute.pureHpPct 純傷害），待戰場專家指定。豪飲 burstExtendTurns 單位為回合（沿用 selfBurst.remainingTurns），4★ 起 +1 回合，需實測。",
   "skills": [
     {

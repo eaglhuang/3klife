@@ -38,6 +38,11 @@ import type { ILightingTintTarget } from '../../../shared/presentation/lighting/
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { LifeEnergyBook } from '../../../core/life/LifeEnergy';
+import { LifeSkillBook } from '../../../core/life/LifeSkills';
+import { services } from '../../../core/managers/ServiceLoader';
+import { buildPeerHint, formatBonus, lifeIdOfCast } from '../LifeSkillPresenter';
+import { findPeerPair, gatherTargets, pairKey, settleStreetSlot } from '../StreetSkillModel';
+import type { StreetSkillActor } from '../StreetSkillModel';
 import { resolveProfile } from '../../../core/life/LifeFactors';
 import type { LifeData, LifeSnapshot } from '../../../core/life/types';
 import { filterStreetData } from '../LifeStreetModel';
@@ -58,8 +63,12 @@ const MAX_TALKS = 2;
 const ENERGY_TICK_SEC = 0.5;
 const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
+const PEER_SCAN_SEC = 0.5;
 
 type ActorState = 'idle' | 'walk' | 'talk';
+
+/** 同道中人：兩位同技能 ≥ Lv3 的 Q 頭靠攏，頭上短暫冒泡泡；點一下換成相性說明 */
+interface Peer { a: Actor; b: Actor; skillId: string; t: number; detailLeft: number }
 
 interface Talk {
     a: Actor;
@@ -86,6 +95,8 @@ interface Actor {
     sipT: number;
     jumpT: number;
     venue: string;
+    /** 靠攏後原地停留的剩餘秒數（>0 時不會馬上又走開） */
+    hold: number;
     nameLeft: number;
     talk: Talk | null;
     seed: number;
@@ -102,7 +113,7 @@ interface ShownBubble {
     id: string;
     actor: Actor;
     text: string;
-    kind: 'line' | 'name';
+    kind: 'line' | 'name' | 'peer';
 }
 
 @ccclass('StreetQHeadProto')
@@ -134,6 +145,10 @@ export class StreetQHeadProto extends Component {
     private bubbleLayer!: Node;
     private actors: Actor[] = [];
     private talks: Talk[] = [];
+    private peers: Peer[] = [];
+    private peerCooling = new Map<string, number>();
+    private peerScanAcc = 0;
+    private fallbackBook: LifeSkillBook | null = null;
     private bubbles: BubbleNode[] = [];
     private shown: ShownBubble[] = [];
     private hintBox!: Node;
@@ -350,7 +365,7 @@ export class StreetQHeadProto extends Component {
             const symId = this.symbols.system.addHead({ x: 0, y: 0, size: cfg.head.sizePx, activity: null, seed: c.id });
             const a: Actor = {
                 cast: c, index: i, view, handle, symId, walker, state: 'idle', timer: 0.4 + i * 0.25, clip: 'idle', dir: i % 2 === 0 ? 1 : -1,
-                activity: null, cooldown: 0, sipT: 1 + i * 0.7, jumpT: 0.5 + i * 0.6, venue, nameLeft: 0, talk: null, seed: hash01(c.id),
+                activity: null, cooldown: 0, hold: 0, sipT: 1 + i * 0.7, jumpT: 0.5 + i * 0.6, venue, nameLeft: 0, talk: null, seed: hash01(c.id),
             };
             this.anim.play(handle, 'idle');
             this.anim.setFacing(handle, a.dir);
@@ -423,13 +438,28 @@ export class StreetQHeadProto extends Component {
             const d = Math.hypot(g.wx - wx, g.wy + g.lift + g.D / 2 - wy);
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
+        if (best && this.tapPeer(best)) return;
         if (best) best.nameLeft = NAME_SHOW_SEC;
     }
 
-    /** 離開的時段結算一次：每位武將依目前所在場景增減精力（雛形只在手動切時段時結算） */
+    /** 生活技能帳本：與人物頁共用遊戲存檔那一本；沒有遊戲工作階段（單獨預覽）時用自己的 */
+    private skillBook(): LifeSkillBook {
+        try {
+            return services().session.lifeSkills;
+        } catch {
+            return this.fallbackBook ?? (this.fallbackBook = new LifeSkillBook());
+        }
+    }
+
+    private skillActors(): StreetSkillActor[] {
+        return this.actors.map((a) => ({ castId: a.cast.id, venue: a.venue, settled: a.state === 'idle' && a.walker.path.length === 0, x: a.walker.x }));
+    }
+
+    /** 離開的時段結算一次：每位武將依目前所在場景增減精力、練該場景對應的生活技能（雛形只在手動切時段時結算） */
     private settleEnergy(slot: number): void {
         const data = this.lifeData;
         if (!data) return;
+        settleStreetSlot(this.skillBook(), this.skillActors(), (id) => this.energyBook.level(id));
         for (const a of this.actors) {
             const sc = data.scenes.scenes.find((x) => x.id === a.venue);
             if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
@@ -496,7 +526,8 @@ export class StreetQHeadProto extends Component {
                     this.play(a, 'idle');
                 }
             } else if (a.state === 'idle') {
-                a.timer -= dt;
+                if (a.hold > 0) a.hold -= dt;
+                else a.timer -= dt;
                 if (role === 'stroller' && a.timer <= 0) this.walkTo(a, this.pickVenue(a), cfg.stroll.spreadPx);
                 if (role === 'drinker') {
                     this.setActivity(a, cfg.drink.symbolActivity);
@@ -526,6 +557,54 @@ export class StreetQHeadProto extends Component {
         separateActors(cfg, this.actors.map((a) => a.walker), cfg.box.separateSpeed * dt);
         this.updateTalks(dt);
         this.detectMeetings();
+        this.updatePeers(dt);
+    }
+
+    // ───────────────────────────── 同道中人 ─────────────────────────────
+
+    private updatePeers(dt: number): void {
+        const sk = this.cfg.skill;
+        this.peerCooling.forEach((left, key) => {
+            if (left - dt <= 0) this.peerCooling.delete(key);
+            else this.peerCooling.set(key, left - dt);
+        });
+        for (const p of this.peers.slice()) {
+            p.t += dt;
+            p.detailLeft = Math.max(0, p.detailLeft - dt);
+            if (p.t >= sk.peerBubbleSec && p.detailLeft <= 0) this.peers.splice(this.peers.indexOf(p), 1);
+        }
+        this.peerScanAcc += dt;
+        if (this.peers.length > 0 || this.peerScanAcc < PEER_SCAN_SEC) return;
+        this.peerScanAcc = 0;
+        const found = findPeerPair(this.skillBook(), this.skillActors(), new Set(this.peerCooling.keys()));
+        if (!found) return;
+        const a = this.actors.find((x) => x.cast.id === found.aId)!;
+        const b = this.actors.find((x) => x.cast.id === found.bId)!;
+        this.peerCooling.set(pairKey(found.aId, found.bId), sk.peerCooldownSec);
+        const need = this.cfg.head.sizePx * perspectiveScale(this.cfg, a.walker.y) * sk.gatherGapD;
+        const to = gatherTargets(a.walker.x, b.walker.x, need);
+        for (const [x, tx] of [[a, to.ax], [b, to.bx]] as Array<[Actor, number]>) {
+            x.walker.path = [{ x: clampWalkX(this.cfg, tx), y: x.walker.y }];
+            x.state = 'walk';
+            x.hold = sk.peerBubbleSec + sk.detailSec;
+            this.setActivity(x, null);
+        }
+        this.peers.push({ a, b, skillId: found.skillId, t: 0, detailLeft: 0 });
+    }
+
+    /** 點到同道中人的其中一位：把泡泡換成相性說明（+0.06）；回傳是否有處理 */
+    private tapPeer(actor: Actor): boolean {
+        const p = this.peers.find((x) => x.a === actor || x.b === actor);
+        if (!p) return false;
+        p.detailLeft = this.cfg.skill.detailSec;
+        return true;
+    }
+
+    private peerText(p: Peer): string {
+        if (p.detailLeft <= 0) return this.t('life.skill.peer.bubble');
+        const book = this.skillBook();
+        const hint = buildPeerHint(book.levels(lifeIdOfCast(p.a.cast.id)), book.levels(lifeIdOfCast(p.b.cast.id)));
+        return hint ? this.t(hint.detailKey, this.t(hint.skillNameKey), formatBonus(hint.bonus)) : this.t('life.skill.peer.bubble');
     }
 
     // ───────────────────────────── 相遇與對話 ─────────────────────────────
@@ -663,6 +742,7 @@ export class StreetQHeadProto extends Component {
     /** 同時最多 bubble.maxShown 個：每場對話只顯示「最新那一句」，點名字泡泡排最後 */
     private collectBubbles(): ShownBubble[] {
         const out: ShownBubble[] = [];
+        for (const p of this.peers) out.push({ id: `peer:${pairKey(p.a.cast.id, p.b.cast.id)}:${p.detailLeft > 0 ? 'd' : 'b'}`, actor: p.a, text: this.peerText(p), kind: 'peer' });
         for (const talk of this.talks) {
             if (talk.shown <= 0) continue;
             const i = talk.shown - 1;
@@ -683,7 +763,6 @@ export class StreetQHeadProto extends Component {
 
     /** 不准被泡泡蓋住的區塊：所有武將（含頭上符號）與畫面四角的按鈕 */
     private obstacles(): Array<{ cx: number; cy: number; w: number; h: number }> {
-        const cfg = this.cfg;
         const out: Array<{ cx: number; cy: number; w: number; h: number }> = [];
         for (const a of this.actors) {
             const f = this.feetAnchor(a);
@@ -731,7 +810,7 @@ export class StreetQHeadProto extends Component {
             const above = p.cy >= req.ay;
             const tx = (above ? req.ax : req.fx) - p.cx;
             const ty = (above ? req.ay - cfg.bubble.tailPx : req.fy + cfg.bubble.tailPx) - p.cy;
-            this.drawBubble(bn.gfx, p.w, p.h, tx, ty, it.kind === 'name');
+            this.drawBubble(bn.gfx, p.w, p.h, tx, ty, it.kind !== 'line');
         });
     }
 

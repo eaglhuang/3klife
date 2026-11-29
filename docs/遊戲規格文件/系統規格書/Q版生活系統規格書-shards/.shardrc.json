@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "source": "../Q版生活系統規格書.md",
+  "indexTitle": "Q版生活系統規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/Q版生活系統規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-d",
+  "shards": [
+    {"name": "shard-a", "title": "0–3 結論、名詞、喜好、作息", "pattern": "^[0-3][.]"},
+    {"name": "shard-b", "title": "4 場景目錄", "pattern": "^4[.]"},
+    {"name": "shard-c", "title": "5 生活動態符號", "pattern": "^5[.]"},
+    {"name": "shard-e", "title": "6 主角互動", "pattern": "^6[.]"},
+    {"name": "shard-d", "title": "7–10 框架、資料檔、驗收、待辦", "pattern": "."}
+  ]
+}
