@@ -38,6 +38,16 @@ export interface StreetDialogue {
     lines: Array<{ who: 0 | 1; key: string }>;
 }
 
+/** 生活技能同道中人（QLIFE-03）：泡泡短暫、同一對有冷卻、靠攏間距 */
+export interface StreetSkillCfg {
+    peerBubbleSec: number;
+    peerCooldownSec: number;
+    /** 靠攏時兩人頭心距離＝頭徑 × 此倍數（不得小於 box.minGapD，否則會被推開） */
+    gatherGapD: number;
+    /** 說明泡泡（點同道中人看相性）顯示秒數 */
+    detailSec: number;
+}
+
 export interface StreetQHeadConfig {
     schema: string;
     world: { width: number; height: number; maskScale: number; leftTex: string; rightTex: string };
@@ -57,6 +67,7 @@ export interface StreetQHeadConfig {
     stroll: { idleMinSec: number; idleMaxSec: number; spreadPx: number };
     drink: { sipEverySec: number; symbolActivity: string };
     jump: { everySecMin: number; everySecMax: number; clip: string };
+    skill: StreetSkillCfg;
     talk: { meetDistPx: number; lineSec: number; cooldownSec: number; startDelaySec: number };
     bubble: { maxShown: number; widthPx: number; fontPx: number; padPx: number; gapPx: number; tailPx: number; maxLinesCjk: number };
     camera: { startVenue: string; autoNudgePx: number };
