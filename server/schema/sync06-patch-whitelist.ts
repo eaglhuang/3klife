@@ -110,6 +110,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'yearAgingEvents',
     'year1Goals',
     'honorWall',
+    'idleProposals',
     'gachaPity',
     'gachaWallet',
     'resources',

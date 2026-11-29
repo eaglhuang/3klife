@@ -67,7 +67,7 @@ export interface HallActorTapView {
     name: string;
     text: string;
     /** 有值＝這位武將正在自薦任務：泡泡顯示「交給你／再議」，按「交給你」才呼叫 onAccept；沒有就是單純聊天（不顯示選項、自動收起） */
-    volunteer?: { onAccept: () => void; /** 覆寫「交給你」字樣（晉升導流用） */ acceptLabel?: string; /** 覆寫「再議」字樣 */ declineLabel?: string };
+    volunteer?: { onAccept: () => void; /** 按「再議」才呼叫（逾時收起不算）；閒置提案用來記「下次吧」 */ onDecline?: () => void; /** 覆寫「交給你」字樣（晉升導流用） */ acceptLabel?: string; /** 覆寫「再議」字樣 */ declineLabel?: string };
 }
 
 /** 聊天泡泡停留秒數取自設定檔 bubbleSeconds；自薦任務要讓玩家有時間決定，停久一點 */
@@ -169,6 +169,7 @@ export class LobbyHallScreenBinder {
     private _choiceDefaults: { accept: string; decline: string } | null = null;
     /** 「交給你」要做什麼；泡泡收起時清空 */
     private _bubbleAccept: (() => void) | null = null;
+    private _bubbleDecline: (() => void) | null = null;
     private _map: HallMapTurnPlayer | null = null;
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
@@ -442,7 +443,11 @@ export class LobbyHallScreenBinder {
             onAccept?.();
         });
         decline.off(Node.EventType.TOUCH_END);
-        decline.on(Node.EventType.TOUCH_END, () => this._closeBubble());
+        decline.on(Node.EventType.TOUCH_END, () => {
+            const onDecline = this._bubbleDecline;
+            this._closeBubble();
+            onDecline?.();
+        });
     }
 
     /** 收起泡泡並讓那位武將繼續走（泡泡先被點掉、逾時、離開大廳都走這裡） */
@@ -458,6 +463,7 @@ export class LobbyHallScreenBinder {
         }
         const actor = this._bubble.close();
         this._bubbleAccept = null;
+        this._bubbleDecline = null;
         if (actor) this._crowd?.releaseActor(actor);
     }
 
@@ -472,6 +478,7 @@ export class LobbyHallScreenBinder {
             this._syncBubbleShadow(bubble, false);
         }
         this._bubbleAccept = null;
+        this._bubbleDecline = null;
         this._crowd?.releaseActor(actor);
     }
 
@@ -502,6 +509,7 @@ export class LobbyHallScreenBinder {
         const opened = this._bubble.open(generalId);
         if (opened.previous && opened.previous !== generalId) this._crowd?.releaseActor(opened.previous);
         this._bubbleAccept = content.volunteer?.onAccept ?? null;
+        this._bubbleDecline = content.volunteer?.onDecline ?? null;
         const seconds = content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2);
         bubble.active = true;
         // 設計稿的泡泡夾在勢力圖等元件之間，跟著頭頂移動後會被蓋住，開啟時拉到最上層並同步陰影

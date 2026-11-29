@@ -33,6 +33,6 @@
     "drinkContest": -10,
     "talk": -1,
     "pat": 3,
-    "giftLiked": 2
+    "giftLiked": 2, "idlePractice": -8, "idlePair": -5, "idleSocial": -2, "idleRest": 35
   }
 }
