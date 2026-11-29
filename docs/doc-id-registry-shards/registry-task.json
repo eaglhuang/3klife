@@ -18316,5 +18316,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10391.md",
     "title": "[PROG-2-10391] 戰場底部輔助將領排",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3421",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10393.md",
+    "title": "[PROG-2-10393] 戰場天氣視覺層",
+    "category": "task"
   }
 ]
