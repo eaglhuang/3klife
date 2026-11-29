@@ -59,5 +59,6 @@
     "scene": "mkt_story",
     "shySymbol": "S30",
     "oncePerYear": true
-  }
+  },
+  "aiEntryRivalFamily": true
 }

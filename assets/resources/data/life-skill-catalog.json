@@ -1,6 +1,6 @@
 {
   "schema": "life-skill-catalog.v1",
-  "_comment": "QLIFE-05。第一批 legacy 項的經驗與白因子仍在 life-skills-config.json，這裡只補分類／標籤／個性增長／怪癖，不得重複經驗欄位。新增技能只加這份 JSON。數值 PM 暫定。",
+  "_comment": "QLIFE-05。第一批 legacy 項的經驗與白因子仍在 life-skills-config.json，這裡只補分類／標籤／個性增長／怪癖，不得重複經驗欄位。新增技能只加這份 JSON。數值 PM 暫定。 PM 裁決 2026-11-29：第二批技能要產生活白因子（factorKey 必填；效果數值上線逐項填，combat 需戰場專家確認，暫空）。",
   "tagCountMin": 2,
   "tagCountMax": 3,
   "plannedScenes": [
@@ -12,7 +12,8 @@
     "gov_stargazing",
     "mkt_fortune",
     "mil_ground",
-    "mkt_snack"
+    "mkt_snack",
+    "mkt_story"
   ],
   "categories": [
     {
@@ -268,7 +269,7 @@
         "cha": 0.4,
         "lea": 0.2
       },
-      "factorKey": null,
+      "factorKey": "life_weaving",
       "gain": {
         "craft": 3,
         "caring": 2
@@ -279,7 +280,12 @@
           "textKey": "life.quirk.weave_count",
           "text": "數線頭數到睡著"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_weaving",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "carpentry",
@@ -303,7 +309,7 @@
         "pol": 0.3,
         "str": 0.2
       },
-      "factorKey": null,
+      "factorKey": "life_carpentry",
       "gain": {
         "craft": 3,
         "wit": 2
@@ -314,7 +320,12 @@
           "textKey": "life.quirk.wood_knock",
           "text": "每塊木頭都要先敲一敲聽聲音"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_carpentry",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "horse_care",
@@ -338,7 +349,7 @@
         "str": 0.3,
         "cha": 0.3
       },
-      "factorKey": null,
+      "factorKey": "life_horse_care",
       "gain": {
         "caring": 3,
         "patience": 2
@@ -349,7 +360,12 @@
           "textKey": "life.quirk.horse_talk",
           "text": "出門先跟馬說今天的行程"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_horse_care",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "farming",
@@ -373,7 +389,7 @@
         "str": 0.3,
         "lea": 0.2
       },
-      "factorKey": null,
+      "factorKey": "life_farming",
       "gain": {
         "patience": 3,
         "caring": 2
@@ -384,7 +400,12 @@
           "textKey": "life.quirk.farm_sky",
           "text": "每天出門先看三次天"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_farming",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "hunting",
@@ -409,7 +430,7 @@
         "lea": 0.3,
         "int": 0.3
       },
-      "factorKey": null,
+      "factorKey": "life_hunting",
       "gain": {
         "daring": 3,
         "bold": 2
@@ -420,7 +441,12 @@
           "textKey": "life.quirk.hunt_silent",
           "text": "走路突然不出聲，嚇到旁邊的人"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_hunting",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "poetry",
@@ -444,7 +470,7 @@
         "cha": 0.4,
         "pol": 0.1
       },
-      "factorKey": null,
+      "factorKey": "life_poetry",
       "gain": {
         "wit": 3,
         "social": 2
@@ -455,7 +481,12 @@
           "textKey": "life.quirk.poem_hum",
           "text": "說話說到一半忽然押韻"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_poetry",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "divination",
@@ -480,7 +511,7 @@
         "pol": 0.2,
         "cha": 0.2
       },
-      "factorKey": null,
+      "factorKey": "life_divination",
       "gain": {
         "calm": 3,
         "wit": 2
@@ -491,7 +522,12 @@
           "textKey": "life.quirk.divine_sky",
           "text": "出門前一定先抬頭看天象"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_divination",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "acupuncture",
@@ -514,7 +550,7 @@
         "pol": 0.3,
         "cha": 0.3
       },
-      "factorKey": null,
+      "factorKey": "life_acupuncture",
       "gain": {
         "caring": 3,
         "craft": 1
@@ -525,7 +561,12 @@
           "textKey": "life.quirk.acu_poke",
           "text": "看到別人的肩膀就想捏一捏"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_acupuncture",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "sword_dance",
@@ -549,7 +590,7 @@
         "cha": 0.4,
         "lea": 0.2
       },
-      "factorKey": null,
+      "factorKey": "life_sword_dance",
       "gain": {
         "bold": 2,
         "social": 2
@@ -560,7 +601,12 @@
           "textKey": "life.quirk.dance_toast",
           "text": "舞完劍一定要人叫好才收劍"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_sword_dance",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "archery",
@@ -583,7 +629,7 @@
         "lea": 0.3,
         "int": 0.3
       },
-      "factorKey": null,
+      "factorKey": "life_archery",
       "gain": {
         "daring": 2,
         "calm": 2
@@ -594,7 +640,12 @@
           "textKey": "life.quirk.arrow_count",
           "text": "每次都要數箭袋裡剩幾支"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_archery",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "spear_drill",
@@ -617,7 +668,7 @@
         "lea": 0.2,
         "cha": 0.1
       },
-      "factorKey": null,
+      "factorKey": "life_spear_drill",
       "gain": {
         "bold": 3,
         "craft": 1
@@ -628,7 +679,12 @@
           "textKey": "life.quirk.spear_twirl",
           "text": "沒事就轉一圈長槍"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_spear_drill",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "storytelling",
@@ -651,7 +707,7 @@
         "int": 0.3,
         "pol": 0.1
       },
-      "factorKey": null,
+      "factorKey": "life_storytelling",
       "gain": {
         "social": 3,
         "wit": 2
@@ -662,7 +718,12 @@
           "textKey": "life.quirk.story_pause",
           "text": "講到一半一定停下來喝口茶吊胃口"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_storytelling",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "trading",
@@ -687,7 +748,7 @@
         "cha": 0.3,
         "int": 0.2
       },
-      "factorKey": null,
+      "factorKey": "life_trading",
       "gain": {
         "wit": 2,
         "daring": 2
@@ -698,7 +759,12 @@
           "textKey": "life.quirk.trade_abacus",
           "text": "什麼東西都要順口報個價"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_trading",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     },
     {
       "id": "snacks",
@@ -721,7 +787,7 @@
         "pol": 0.3,
         "str": 0.3
       },
-      "factorKey": null,
+      "factorKey": "life_snacks",
       "gain": {
         "caring": 3,
         "craft": 2
@@ -732,7 +798,12 @@
           "textKey": "life.quirk.snack_taste",
           "text": "每道點心出爐前一定自己先偷吃一口"
         }
-      ]
+      ],
+      "factorNameKey": "life.skillfactor.life_snacks",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      }
     }
   ]
 }
