@@ -8022,12 +8022,6 @@
     "category": "spec"
   },
   {
-    "id": "doc_spec_1514",
-    "path": "docs/遊戲規格文件/系統規格書/Q版閒置武將季初提案規格書-shards/shard-a.md",
-    "title": "Q版閒置武將季初提案規格書（分片索引） — 0–5 一句話、四種提案、挑人、回覆占用、季末結算",
-    "category": "spec"
-  },
-  {
     "id": "doc_spec_1509",
     "path": "docs/遊戲規格文件/系統規格書/育嬰到傳承加分小彩頭規格書.md",
     "title": "育嬰到傳承加分小彩頭規格書",
@@ -8037,6 +8031,12 @@
     "id": "doc_spec_1510",
     "path": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-a.md",
     "title": "Q版生活作息與情報找人規格書（分片索引） — 0–2 結論、名詞、作息表算法",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1514",
+    "path": "docs/遊戲規格文件/系統規格書/Q版閒置武將季初提案規格書-shards/shard-a.md",
+    "title": "Q版閒置武將季初提案規格書（分片索引） — 0–5 一句話、四種提案、挑人、回覆占用、季末結算",
     "category": "spec"
   },
   {

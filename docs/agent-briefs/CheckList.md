@@ -36,6 +36,11 @@
 - 下一階段：PROG-2-10281 茶館 A 五項交付，待本批頭像完成後接手。
 - 之後依 PM 隊列製作武將四件組；半身像不可露腰帶。
 
+## 市井生活場景首批樣稿
+
+- [PROG-2-10374](tasks/PROG/PROG-2-10374.md)：依 PM 裁定製作鐵匠鋪背景與鍛造活動插圖兩張樣稿；先送 PM 審核，通過後再量產其他店面與技能插圖。
+- 交付路徑：`assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png`、`assets/resources/life/skill-art/smithing.png`。
+
 ## UI 視覺介面系統
 
 | 優先級 | 卡號 | 簡單描述 | 狀態 | 完成度% | Owner |
