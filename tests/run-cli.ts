@@ -27,6 +27,7 @@ import { createHeroWishesSuite } from './HeroWishes.test';
 import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
 import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
 import { createFunStageLinesSuite } from './FunStageLines.test';
+import { createStreetPraiseSuite } from './StreetPraise.test';
 import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 
 /**
@@ -109,6 +110,7 @@ if (typeof window === 'undefined') {
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
     runner.register(createFunStageLinesSuite());
+    runner.register(createStreetPraiseSuite());
     runner.register(createFunPrenatalFamilySuite());
 
     const summary = await runner.runAll(layerFilter);
