@@ -1,7 +1,7 @@
 /**
  * StreetPraise.test.ts — 武將街頭讚嘆台詞（PROG-2-10373）
  *
- * 鎖住：資料格數完整（6 技能 × 4 個性 × 2 性別 × 2 句）、玩家可見文字不含禁詞、女將不自稱「某」、
+ * 鎖住：資料格數完整（5 技能 × 4 個性 × 2 性別 × 2 句）、玩家可見文字不含禁詞、女將不自稱「某」、
  * 觸發條件（作品或 Lv3+）、稀有作品用第二句、全域冷卻、同武將冷卻、不連講、每季上限 3、換季歸零、快取鍵格式。
  */
 import * as fs from 'fs';
@@ -16,23 +16,23 @@ const DATA_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'str
 const DATA = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) as StreetPraiseData;
 const BANNED = ['AI', '系統', '血統', '遺傳'];
 
-const BASE: StreetPraiseInput = { generalId: 'G1', personality: 'Brave', gender: 'male', skillId: 'martial', skillLevel: 3 };
+const BASE: StreetPraiseInput = { generalId: 'G1', personality: 'Brave', gender: 'male', skillId: 'spear_drill', skillLevel: 3 };
 const WORK = (rarity: 'common' | 'rare'): StreetPraiseInput['work'] => ({ workId: 'W-1', rarity });
 
 export function createStreetPraiseSuite(): TestSuite {
     const suite = new TestSuite('StreetPraise (武將街頭讚嘆台詞 PROG-2-10373)');
 
-    suite.test('資料格數完整：6 技能 × 4 個性 × 2 性別，每格兩句', () => {
+    suite.test('資料格數完整：5 技能 × 4 個性 × 2 性別，每格兩句', () => {
         const skills = Object.keys(DATA.skills);
-        assert.equals(6, skills.length);
+        assert.equals(5, skills.length);
         let cells = 0;
         for (const s of skills) for (const p of DATA.personalities) for (const g of DATA.genders) {
             const pair = DATA.lines[streetPraiseLineKey(s, p, g)];
             assert.isTrue(Array.isArray(pair) && pair.length === 2, `缺格或句數錯：${s}/${p}/${g}`);
             cells += 1;
         }
-        assert.equals(48, cells);
-        assert.equals(48, Object.keys(DATA.lines).length);
+        assert.equals(40, cells);
+        assert.equals(40, Object.keys(DATA.lines).length);
     });
 
     suite.test('玩家可見文字不含禁詞（AI／系統／血統／遺傳）', () => {
@@ -65,7 +65,7 @@ export function createStreetPraiseSuite(): TestSuite {
     });
 
     suite.test('普通作品用第一句，稀有以上作品用第二句', () => {
-        const pair = DATA.lines[streetPraiseLineKey('martial', 'Brave', 'male')] as string[];
+        const pair = DATA.lines[streetPraiseLineKey('spear_drill', 'Brave', 'male')] as string[];
         const common = decideStreetPraise({ ...BASE, work: WORK('common') }, createStreetPraiseState(), DATA, 1, 0);
         const rare = decideStreetPraise({ ...BASE, work: WORK('rare') }, createStreetPraiseState(), DATA, 1, 0);
         assert.isTrue(common.ok && rare.ok);
@@ -123,7 +123,7 @@ export function createStreetPraiseSuite(): TestSuite {
     });
 
     suite.test('同一句不連續重複（有第二句時避開上一句）', () => {
-        const pair = DATA.lines[streetPraiseLineKey('martial', 'Brave', 'male')] as string[];
+        const pair = DATA.lines[streetPraiseLineKey('spear_drill', 'Brave', 'male')] as string[];
         const state = { ...createStreetPraiseState(1), lastLine: pair[0], lastSpeakerId: null };
         const d = decideStreetPraise(BASE, state, DATA, 1, 0);
         assert.isTrue(d.ok);
@@ -137,7 +137,7 @@ export function createStreetPraiseSuite(): TestSuite {
         const parts = d.cacheKey.split('|');
         assert.equals('street_praise', parts[0]);
         assert.equals('G1', parts[1]);
-        assert.equals('martial', parts[2]);
+        assert.equals('spear_drill', parts[2]);
         assert.equals('Brave', parts[3]);
         assert.equals('male', parts[4]);
         assert.equals('rare', parts[5]);
@@ -153,7 +153,7 @@ export function createStreetPraiseSuite(): TestSuite {
 
     suite.test('台詞擴充欄位帶 lifeSkills 與作品稀有度', () => {
         const f = streetPraiseContextFields({ ...BASE, work: WORK('rare') });
-        assert.equals('martial', f.lifeSkills[0]);
+        assert.equals('spear_drill', f.lifeSkills[0]);
         assert.equals('rare', f.workRarity as string);
         assert.equals(null, streetPraiseContextFields(BASE).workRarity);
     });
