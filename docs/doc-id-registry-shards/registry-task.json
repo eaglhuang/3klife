@@ -18262,5 +18262,29 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10374.md",
     "title": "[PROG-2-10374] 市井生活場景首批樣稿：鐵匠鋪與鍛造插圖",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3407",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10363.md",
+    "title": "[PROG-2-10363] 戰場動態稽核修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3408",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10338.md",
+    "title": "[PROG-2-10338] 戰場 draw call 來源分解與優化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3409",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10347.md",
+    "title": "[PROG-2-10347] 閒置武將季初提案",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3410",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10368.md",
+    "title": "[PROG-2-10368] 武將主動求助事件",
+    "category": "task"
   }
 ]

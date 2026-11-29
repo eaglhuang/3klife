@@ -119,7 +119,7 @@ export class TurnFlowManager {
         if (!c.isAdvancingTurn || this._advanceTurnGeneration !== gen) return;
         c.boardRenderer?.setDeployHintFaction(Faction.Enemy);
         // PROG-2-9413：敵方回合播放 1.5 倍速（單挑面板開著時回到原速），finalizeAdvance 還原
-        setEnemyTurnPlayback(true, () => c.isDuelPanelActive);
+        setEnemyTurnPlayback(true, () => c.isDuelPanelActive, () => c.unitRenderer?.isMovementBusy?.() ?? false);
         this.bridge.playTurnBanner(Faction.Enemy);
         this.bridge.showEnemyThinkingPanel();
         this.scene.scheduleOnce(() => {
@@ -154,7 +154,8 @@ export class TurnFlowManager {
     const c = this.ctx;
     if (!c.isAdvancingTurn) return;
     c.isAdvancingTurn = false;
-    setEnemyTurnPlayback(false);
+    // PROG-2-10363：還有單位在走就等牠走完再還原倍率，避免移動中途突然變慢
+    setEnemyTurnPlayback(false, null, () => c.unitRenderer?.isMovementBusy?.() ?? false);
     this.completePendingEnemyTurn();
     this.bridge.hideEnemyThinkingPanel();
     this.bridge.playTurnBanner(Faction.Player);

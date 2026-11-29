@@ -138,6 +138,8 @@ export interface BattleJuiceConfig {
     critOffsetYPx: number;
     /** 暴擊字出現時的歪斜角度（度，隨機左右，回正時帶回彈）（PROG-2-10317）；0 為不歪。 */
     critTiltDeg: number;
+    /** 同類跳字超過上限時，被擠掉的最舊字改用這個秒數快速淡出（PROG-2-10363）；0 為舊版直接消失。 */
+    evictFadeSec: number;
   };
 }
 
@@ -236,7 +238,7 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
-  floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9 },
+  floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9, evictFadeSec: 0.12 },
 };
 
 let activeJuice: BattleJuiceConfig = DEFAULT_BATTLE_JUICE;
@@ -407,6 +409,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       critOffsetXPx: num(fp.critOffsetXPx, -200, 200, d.floatPop.critOffsetXPx),
       critOffsetYPx: num(fp.critOffsetYPx, -200, 200, d.floatPop.critOffsetYPx),
       critTiltDeg: num(fp.critTiltDeg, 0, 45, d.floatPop.critTiltDeg),
+      evictFadeSec: num(fp.evictFadeSec, 0, 1, d.floatPop.evictFadeSec),
     },
   };
 }
@@ -517,6 +520,11 @@ export function floatPopMul(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceC
 /** 暴擊字出現時的歪斜角度（度）；開關關閉回 0（舊版不歪）。 */
 export function floatCritTiltDeg(cfg: BattleJuiceConfig = activeJuice): number {
   return cfg.floatPop.enabled ? cfg.floatPop.critTiltDeg : 0;
+}
+
+/** 同類跳字超過上限時，被擠掉的最舊字的快速淡出秒數；0 為直接消失（舊版）。 */
+export function floatEvictFadeSec(cfg: BattleJuiceConfig = activeJuice): number {
+  return cfg.floatPop.evictFadeSec;
 }
 
 /** 跳字位置偏移（畫面像素）；開關關閉回 0（舊版位置）。 */
