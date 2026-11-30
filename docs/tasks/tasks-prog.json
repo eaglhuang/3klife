@@ -21061,6 +21061,42 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10436",
+      "title": "戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值）",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-11-30T09:10:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "description": "戰場 UI 弱點盤點第一批：Q5 殼戰法灰態、Q1 名牌攻擊不淡出、Q4 刪骨架、R2 對酒當歌暫定資料；Q3 陣地雙條實機確認；Q1 後半待 PM 裁決",
+      "related": [],
+      "depends": [],
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: 見卡檔 | 變更: 見卡檔 | 阻塞: 見卡檔",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-9999.md"
+      },
+      "deliverables": [
+        "assets/resources/data/battle-provisional-values.json",
+        "assets/scripts/core/systems/TallyCardStyle.ts",
+        "assets/scripts/ui/shared/TallyPendingEffect.ts",
+        "assets/scripts/ui/components/TigerTallyComposite.ts",
+        "assets/scripts/ui/components/UltimateSelectPopup.ts",
+        "assets/scripts/battle/views/BattleSceneLoader.ts",
+        "assets/scripts/battle/shared/BattleUiFeedback.ts",
+        "assets/resources/data/battle-ui-feedback.json",
+        "tests/BattleUiBatch1.test.ts",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10436.md"
+      ]
     }
   ],
   "summary": {

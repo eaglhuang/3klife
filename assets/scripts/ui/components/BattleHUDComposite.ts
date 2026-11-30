@@ -27,7 +27,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { SolidBackground } from './SolidBackground';
 import { isVitalityBarGrayed, vitalityBarRatio } from '../../core/systems/VitalityBarView';
-import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio } from '../../core/systems/FortressBarView';
+import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio } from '../../core/systems/FortressBarView';
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { turnLabelText } from '../../core/systems/TimeUpJudgement';
 import { BattleButtonStyle } from './BattleButtonStyle';
@@ -41,6 +41,8 @@ const VITALITY_BAR_GAP = 4;
 const VITALITY_FILL_COLOR = new Color(240, 200, 60, 255);
 /** 我軍陣地血條為藍色（doc_ui_0001 §2.1）；敵軍維持紅色 */
 const PLAYER_FORTRESS_FILL_COLOR = new Color(70, 150, 255, 255);
+/** 陣地條底色（執行期建立的 PlayerFortressBar／EnemyFortressBar 共用） */
+const FORTRESS_TRACK_COLOR = new Color(0, 0, 0, 160);
 const VITALITY_TRACK_COLOR = new Color(0, 0, 0, 160);
 /** 守城戰我方城寨血條（PROG-2-9430）：頂欄正下方置中 */
 const DEFENSE_BAR_NODE = 'DefenseFortressBar';
@@ -243,6 +245,7 @@ export class BattleHUDComposite extends CompositePanel {
      * Unity 對照：Awake() — 取得物件引用並初始化非標準元件。
      */
     protected override onBuildComplete(rootNode: Node): void {
+        this._ensureFortressBars(rootNode);
         this._playerFortressFill = this._ensureBarFill(rootNode, 'PlayerFortressBar', PLAYER_FORTRESS_FILL_COLOR);
         this._enemyFortressFill  = this._ensureBarFill(rootNode, 'EnemyFortressBar',  Color.RED);
 
@@ -461,6 +464,27 @@ export class BattleHUDComposite extends CompositePanel {
      * 在玩家血條正下方建立精力條（底板 + 填充），沿用血條的 SolidBackground 做法。
      * 布局 JSON 沒有這個節點，所以執行期建立；位置以血條中心為錨點推算。
      */
+    private _ensureFortressBars(root: Node): void {
+        const L = FORTRESS_BAR_ROW;
+        const make = (name: string, side: 'left' | 'right'): void => {
+            if (root.getChildByPath(name)) return;
+            const node = new Node(name);
+            node.layer = root.layer;
+            root.addChild(node);
+            node.addComponent(UITransform).setContentSize(L.barWidth, L.barHeight);
+            node.addComponent(SolidBackground).color = FORTRESS_TRACK_COLOR;
+            const widget = node.addComponent(Widget);
+            widget.isAlignTop = true;
+            widget.top = L.top;
+            widget.isAlignHorizontalCenter = true;
+            const offset = L.gap / 2 + L.barWidth / 2;
+            widget.horizontalCenter = side === 'left' ? -offset : offset;
+            widget.updateAlignment();
+        };
+        make('PlayerFortressBar', 'left');
+        make('EnemyFortressBar', 'right');
+    }
+
     private _ensureVitalityBar(root: Node): void {
         const hpBar = root.getChildByPath('PlayerFortressBar');
         if (!hpBar) return;
@@ -503,11 +527,15 @@ export class BattleHUDComposite extends CompositePanel {
         let fillNode = barNode.getChildByPath('Fill');
         if (!fillNode) {
             fillNode = new Node('Fill');
+            // 未設 layer 會落在 DEFAULT 層，UI 相機不畫，填色整條消失（PROG-2-10436）
+            fillNode.layer = barNode.layer;
             barNode.addChild(fillNode);
-            const bg = fillNode.addComponent(SolidBackground);
-            bg.color = color;
+            // UITransform 必須先加：先加 SolidBackground 時 Fill 會沒有尺寸元件，條整條不畫（PROG-2-10436）
             const fillTf = fillNode.addComponent(UITransform);
             fillTf.setContentSize(totalW, totalH);
+            fillTf.setAnchorPoint(0, 0.5);
+            const bg = fillNode.addComponent(SolidBackground);
+            bg.color = color;
 
             const _anchorPoint = fillNode.getComponent(UITransform) ?? fillTf;
             const pos = fillNode.position.clone();

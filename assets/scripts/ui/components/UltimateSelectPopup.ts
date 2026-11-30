@@ -45,6 +45,8 @@ export interface UltimateSkillItem {
     costSp: number;
     /** 本場已施放過（E-9 每場限 1 次）→ 選單灰化不可點（PROG-2-1512） */
     used?: boolean;
+    /** 殼戰法（效果未實作）：灰態、標「效果待補」、不可點（PROG-2-10436） */
+    pending?: boolean;
 }
 
 @ccclass('UltimateSelectPopup')
@@ -268,12 +270,13 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             rowTransform.setContentSize(rowWidth, 48);
 
             const background = rowNode.addComponent(SolidBackground);
-            background.color = skill.used ? new Color(36, 28, 22, 120) : new Color(36, 28, 22, 235);
+            const grayedOut = !!skill.used || !!skill.pending;
+            background.color = grayedOut ? new Color(36, 28, 22, 120) : new Color(36, 28, 22, 235);
 
             const isUnassigned = skill.skillId === UNASSIGNED_ULTIMATE_SKILL_ID;
             const button = rowNode.addComponent(Button);
             button.target = rowNode;
-            button.interactable = !skill.used && !isUnassigned;
+            button.interactable = !grayedOut && !isUnassigned;
 
             const rowLayout = rowNode.addComponent(Layout);
             rowLayout.type = Layout.Type.HORIZONTAL;
@@ -287,15 +290,16 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             const iconNode = this._createSkillLabel(rowNode, `Icon_${skill.skillId}`, 32, this._iconForSkill(skill.skillId), 18, new Color(255, 214, 90, 255));
             iconNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.CENTER;
 
-            const nameNode = this._createSkillLabel(rowNode, `Name_${skill.skillId}`, nameWidth, skill.used ? services().i18n.t('battle.ultimate.used', skill.label) : skill.label, 18,
-                skill.used ? new Color(128, 118, 100, 255) : new Color(242, 230, 200, 255));
+            const pendingName = skill.pending ? `${skill.label}（${services().i18n.t('ui.tally.card.pending_effect')}）` : skill.label;
+            const nameNode = this._createSkillLabel(rowNode, `Name_${skill.skillId}`, nameWidth, skill.used ? services().i18n.t('battle.ultimate.used', skill.label) : pendingName, 18,
+                grayedOut ? new Color(128, 118, 100, 255) : new Color(242, 230, 200, 255));
             nameNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.LEFT;
 
             const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, 44, `${skill.costSp}`, 16, new Color(246, 222, 154, 255));
             costNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.RIGHT;
 
             rowNode.on(Button.EventType.CLICK, () => {
-                if (skill.used) return;
+                if (grayedOut) return;
                 if (isUnassigned) {
                     services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
                     return;

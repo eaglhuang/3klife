@@ -36,6 +36,7 @@ import type { AiDifficulty } from '../../core/systems/AiSpCharge';
 import { aiAgeStageOf, scaleAiEnemyConfig } from '../../core/systems/AiStatScaling';
 import { evaluateAiPower, matchAiScaleToPlayerPower } from '../../core/systems/AiPowerMatch';
 import { getTacticTpCost } from '../../core/systems/SortieDeploy';
+import { isBattleSkillImplemented } from '../skills/BattleSkillProfiles';
 import { buildStageChainNodes, stageChapterOf, type EncounterChainSource } from '../../core/systems/StageChainNodes';
 
 export interface BattleTacticSummary {
@@ -587,6 +588,8 @@ export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
         ultimateId: slot.ultimateId,
         label: ultimateDef?.name ?? skillDef?.label ?? slot.ultimateId,
         costSp: skillDef?.costSp ?? general.maxSp,
+        // 殼戰法（效果未實作）標灰態，判定只看 BattleSkillProfiles
+        pending: !isBattleSkillImplemented(resolvedSkillId),
         cinematicProfile: cinematicProfileOf({ family: ultimateDef?.family, cinematicProfile: ultimateDef?.cinematicProfile }),
       } as UltimateSkillItem;
     })

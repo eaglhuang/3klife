@@ -13,6 +13,7 @@ import { isBattleSkillImplemented, resolveBattleSkillProfile } from '../assets/s
 import { buildTallyCardFaceB } from '../assets/scripts/core/systems/TallyCardStyle';
 import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
 import { DEFAULT_BATTLE_UI_FEEDBACK } from '../assets/scripts/battle/shared/BattleUiFeedback';
+import { FORTRESS_BAR_ROW } from '../assets/scripts/core/systems/FortressBarView';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -67,6 +68,18 @@ export function createBattleUiBatch1Suite(): TestSuite {
         assert.equals('provisional', entry.status);
         const profile = resolveBattleSkillProfile('cao-cao-revelry') as unknown as Record<string, unknown>;
         assert.isFalse('attackSpeedBonusRatio' in profile, '暫定攻速不得接入戰法 profile');
+    });
+
+    suite.test('陣地雙條版面：位於資源條（帶 108–184）之下、我方左與敵方右互不重疊，812 寬內可容納', () => {
+        const L = FORTRESS_BAR_ROW;
+        assert.isTrue(L.top >= L.resourceBarBottom, `陣地條頂 ${L.top} 應在資源條底 ${L.resourceBarBottom} 之下`);
+        const center = 812 / 2;
+        const playerRight = center - L.gap / 2;
+        const playerLeft = playerRight - L.barWidth;
+        const enemyLeft = center + L.gap / 2;
+        const enemyRight = enemyLeft + L.barWidth;
+        assert.isTrue(playerRight <= enemyLeft, `我方右緣 ${playerRight} 不得超過敵方左緣 ${enemyLeft}`);
+        assert.isTrue(playerLeft >= 0 && enemyRight <= 812, '812 寬下兩條都應在畫面內');
     });
 
     return suite;
