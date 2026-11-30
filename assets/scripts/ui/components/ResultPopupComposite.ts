@@ -190,6 +190,13 @@ export class ResultPopupComposite extends CompositePanel {
         for (const widget of childWidgets) {
             widget.updateAlignment?.();
         }
+        // 子層 Widget 對齊後，按鈕列與各 Layout 才拿到最終尺寸；前面先排的按鈕會留在對齊前的座標，
+        // 造成畫面位置與命中區錯開（PROG-2-10474）。這裡補排一次並刷新世界矩陣。
+        this._applyReplayVisibility();
+        const subLayouts = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Layout) => Layout[] })
+            .getComponentsInChildren?.(Layout) ?? [];
+        for (const layout of subLayouts) layout.updateLayout?.();
+        this.node.updateWorldTransform?.();
 
         this.node.active = true;
         this._visible = true;
