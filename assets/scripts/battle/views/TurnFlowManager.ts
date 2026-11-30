@@ -32,6 +32,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { duelLogType } from '../../core/systems/DailyNewsEngine';
 import type { BattleResult } from '../BattleTypes';
 import { shouldAutoEndTurn } from '../../core/systems/AutoPlay';
+import { endTurnNeedsDeploy } from '../shared/EndTurnDeployGate';
 
 export class TurnFlowManager {
   private _advanceTurnGeneration = 0;
@@ -66,6 +67,12 @@ export class TurnFlowManager {
     }
     if (!c.ctrl.canAdvanceBattleTurn()) return;
     if (this.bridge.blockIfDefenseUndeployed?.('end_turn')) return;
+    // 場上沒有任何存活我方單位：不推進，明確提示請先部署（自動代打時不擋，避免卡住自動流程）
+    const units = c.ctrl.state?.units;
+    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3);
+      return;
+    }
 
     c.battleLogPanel?.append('執行回合推進');
     c.isAdvancingTurn = true;

@@ -11,6 +11,7 @@ import { TestRunner } from './TestRunner';
 import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
 import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
 import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
+import { createEndTurnDeployGateSuite } from './EndTurnDeployGate.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
@@ -96,6 +97,7 @@ if (typeof window === 'undefined') {
 
     runner.register(createYearEndRankingServiceSuite());
     runner.register(createBondingSuccessServiceSuite());
+    runner.register(createEndTurnDeployGateSuite());
     runner.register(createBondingAndEpithetPanelSuite());
     runner.register(createJealousyPopupPanelSuite());
     runner.register(createBondingJealousyMountSuite());
