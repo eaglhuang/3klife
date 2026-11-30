@@ -12,6 +12,8 @@ export const SHIMEN_SPAR_DEFAULTS = {
     wagerToken: 1,
     winMintTokens: 2,
     loseMintTokens: 1,
+    /** provisional：平手時雙方各加發 1 枚（與敗方保底相同），彩頭全數退回 */
+    drawMintTokens: 1,
     tokenMintCapPerSeason: 12,
     tokenToHouseScore: 60,
     tokenHouseScoreCapPerSeason: 300,
@@ -22,7 +24,7 @@ export interface SparSettleInput {
     defenderTokens: number;
     challengerMintedThisSeason: number;
     defenderMintedThisSeason: number;
-    winner: 'challenger' | 'defender';
+    winner: 'challenger' | 'defender' | 'draw';
 }
 
 export type SparSettleResult =
@@ -43,13 +45,17 @@ export function settleShimenSpar(input: Readonly<SparSettleInput>): SparSettleRe
     }
 
     const cRawGain =
-        input.winner === 'challenger'
-            ? SHIMEN_SPAR_DEFAULTS.winMintTokens
-            : SHIMEN_SPAR_DEFAULTS.loseMintTokens;
+        input.winner === 'draw'
+            ? SHIMEN_SPAR_DEFAULTS.drawMintTokens
+            : input.winner === 'challenger'
+                ? SHIMEN_SPAR_DEFAULTS.winMintTokens
+                : SHIMEN_SPAR_DEFAULTS.loseMintTokens;
     const dRawGain =
-        input.winner === 'defender'
-            ? SHIMEN_SPAR_DEFAULTS.winMintTokens
-            : SHIMEN_SPAR_DEFAULTS.loseMintTokens;
+        input.winner === 'draw'
+            ? SHIMEN_SPAR_DEFAULTS.drawMintTokens
+            : input.winner === 'defender'
+                ? SHIMEN_SPAR_DEFAULTS.winMintTokens
+                : SHIMEN_SPAR_DEFAULTS.loseMintTokens;
 
     const cRemainCap = Math.max(0, SHIMEN_SPAR_DEFAULTS.tokenMintCapPerSeason - input.challengerMintedThisSeason);
     const dRemainCap = Math.max(0, SHIMEN_SPAR_DEFAULTS.tokenMintCapPerSeason - input.defenderMintedThisSeason);
