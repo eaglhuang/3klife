@@ -37,6 +37,9 @@ export const FIRST_DEFEAT_PRESENT_SEC = 12;
 export const FAILURE_HINT_ORDER = ['counter', 'terrain', 'formation', 'supply'] as const;
 export type FailureHintId = typeof FAILURE_HINT_ORDER[number];
 
+/** 沒有任何實際原因時顯示的通用白話文案鍵（PROG-2-10408 補完；四語系都要有） */
+export const FAILURE_HINT_FALLBACK_KEY = 'ui.reinforce.hint.fallback';
+
 /** 失敗原因提示的 i18n 鍵（四語系都要有） */
 export const FAILURE_HINT_KEY: Readonly<Record<FailureHintId, string>> = Object.freeze({
     counter: 'ui.reinforce.hint.counter',
@@ -109,6 +112,12 @@ export function pickFailureHints(flags: Readonly<Record<FailureHintId, boolean>>
     return out;
 }
 
+/** 把挑出的失敗原因轉成要顯示的 i18n 鍵：有 1～3 條就照原行為；一條都沒有才給通用文案 */
+export function failureHintKeysOf(ids: readonly FailureHintId[]): string[] {
+    if (ids.length === 0) return [FAILURE_HINT_FALLBACK_KEY];
+    return ids.slice(0, FAILURE_HINT_MAX).map((id) => FAILURE_HINT_KEY[id]);
+}
+
 export interface ReinforcementCandidate {
     readonly id: string;
     readonly name: string;
@@ -124,4 +133,13 @@ export function pickReinforcement(candidates: readonly ReinforcementCandidate[])
         if (c.sameFaction && c.inStandby) return c;
     }
     return null;
+}
+
+/** 由名冊與出征卡組組出援兵候選：名冊順序保留，不在卡組中的即為大廳待命（與我方同陣營） */
+export function reinforcementCandidatesOf(
+    roster: readonly { readonly id: string; readonly name: string }[],
+    deck: readonly string[],
+): ReinforcementCandidate[] {
+    const deployed = new Set(deck);
+    return roster.map((g) => ({ id: g.id, name: g.name, sameFaction: true, inStandby: !deployed.has(g.id) }));
 }
