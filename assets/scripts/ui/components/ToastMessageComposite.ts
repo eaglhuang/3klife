@@ -1,11 +1,14 @@
-// @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
+// @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)；主戰場UI規格書.md §4.6（PROG-2-10331）
 /**
  * ToastMessageComposite — 全域吐司提示系統（Composite 版）
  * Wave 2 migration from ToastMessage - temporary floating notifications
  */
-import { _decorator, Canvas, Color, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
+import { _decorator, Canvas, Color, Graphics, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
+import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
+import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
+import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { battleToastHoldSeconds, dropStaleToasts, isToastStale, mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
@@ -16,6 +19,10 @@ export interface ToastOptions {
     text: string;
     duration?: number;
     yOffset?: number;
+    /** 提示等級：important＝戰場暗幕提示（不擋操作）；其餘一般提示條 */
+    level?: ToastLevel;
+    /** 指定層級（目前只認 strategistHint＝軍師提示）；沒給依 level 決定 */
+    layer?: string;
 }
 
 export interface LegacyToastOptions {
@@ -23,6 +30,8 @@ export interface LegacyToastOptions {
     duration?: number;
     key?: string;
     blocking?: boolean;
+    level?: ToastLevel;
+    layer?: string;
 }
 
 /** 排隊中的一句提示；message 供 ToastQueue 判斷重複 */
@@ -32,6 +41,9 @@ interface QueuedToast {
     color?: Color;
     /** 排進佇列的時間（毫秒）；過期的提示不再補播（QA 11/25） */
     queuedAtMs?: number;
+    level: ToastLevel;
+    /** 優先序層級（battle-overlay-priority.json 的 id） */
+    layer: string;
 }
 
 @ccclass('ToastMessageComposite')
@@ -47,43 +59,96 @@ export class ToastMessageComposite extends CompositePanel {
      * 連發時排隊依序播，後一句不蓋掉玩家還沒讀的前一句（PROG-2-9341）。
      * 戰場換回合常同時跳兩三句（殘局爆發、軍勢已用盡、敵軍來襲），原本只看得到最後一句。
      * 規則與大廳版 ToastMessage 共用 ToastQueue：前一句已顯示 1.5 秒且沒人排隊時才直接取代，保留點擊的即時回饋。
+     * 排隊中的提示依層級優先序挑下一句（重要提示 ＞ 軍師提示 ＞ 一般提示條）。
      */
     private _queue = new ToastQueue<QueuedToast>();
     /**
-     * 回合開始橫幅期間暫停顯示（PROG-2-9416）：橫幅與提示框都在畫面中央，同時出現會疊字。
+     * 高層橫幅（勝敗、招式名、回合）播放期間暫停顯示（PROG-2-9416、PROG-2-10331）：提示框會與橫幅疊字。
      * 暫停期間新來的與被收起的先存著，橫幅收掉後依序播。用真實時間計時：本節點暫停時會被關掉，cc 排程會跟著停。
      */
     private _holdUntilMs = 0;
     private _held: QueuedToast[] = [];
     private _holdTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 正在顯示的提示屬於哪一層；高層橫幅開播時據此判斷要不要讓路 */
+    private _currentLayer: string | null = null;
+    private _unsubOverlay: (() => void) | null = null;
+    /** 重要提示的暗幕：不擋操作（沒有 BlockInputEvents、沒有點擊監聽），第一次用到才建、之後重用 */
+    private _dim: Node | null = null;
+    private _dimGfx: Graphics | null = null;
+    private _dimDrawnKey = '';
 
-    /** 暫停顯示 seconds 秒；正在顯示的那句與排隊的先收起，之後從頭播 */
+    /** 暫停顯示 seconds 秒；正在顯示的那句與排隊的先淡出收起，之後從頭播 */
     public holdFor(seconds: number): void {
         if (!(seconds > 0)) return;
         const now = Date.now();
-        this._holdUntilMs = Math.max(this._holdUntilMs, now + seconds * 1000);
         const unread = this._queue.drain();
         if (this._hideTween) {
             this._hideTween.stop();
             this._hideTween = null;
         }
         this._presenting = false;
-        if (unread.length > 0) this.node.active = false;
+        this._currentLayer = null;
         this._held = mergeHeldToasts(unread, this._held);
+        this._armHold(now + seconds * 1000);
+        if (unread.length > 0) this._fadeOutForHold();
+    }
+
+    /** 設定（或延長）暫停到什麼時候，並重排釋放計時 */
+    private _armHold(untilMs: number): void {
+        const now = Date.now();
+        this._holdUntilMs = Math.max(this._holdUntilMs, untilMs);
         if (this._holdTimer) clearTimeout(this._holdTimer);
-        this._holdTimer = setTimeout(() => this._releaseHeld(), this._holdUntilMs - now);
+        this._holdTimer = setTimeout(() => this._releaseHeld(), Math.max(0, this._holdUntilMs - now));
+    }
+
+    /** 被高層壓下去的提示快速淡出，不硬切（PROG-2-10331）；淡出途中若已恢復播放就不關節點 */
+    private _fadeOutForHold(): void {
+        const opacity = this.node.getComponent(UIOpacity);
+        if (!opacity || !this.node.active) { this._hideDim(); return; }
+        const fadeSec = battleOverlayArbiter().config.holdFadeSec;
+        this._hideTween = tween(opacity)
+            .to(fadeSec, { opacity: 0 })
+            .call(() => {
+                this._hideTween = null;
+                if (!this._holdTimer) return;
+                this._hideDim();
+                this.node.active = false;
+            })
+            .start();
     }
 
     private _releaseHeld(): void {
         this._holdTimer = null;
-        this._holdUntilMs = 0;
         if (!this.node || !this.node.isValid) return;
-        const held = dropStaleToasts(this._held, Date.now());
+        const now = Date.now();
+        const arbiter = battleOverlayArbiter();
+        const held = dropStaleToasts(this._held, now);
+        // 釋放當下又有高層在播（例如招式名橫幅接著回合橫幅）：續等，不在兩條橫幅之間閃出來
+        const until = held.length === 0 ? 0 : Math.min(...held.map((t) => arbiter.blockedUntilMs(t.layer, now)));
+        if (until > now) {
+            this._held = held;
+            this._holdUntilMs = 0;
+            this._armHold(until);
+            return;
+        }
+        this._holdUntilMs = 0;
         this._held = [];
-        for (const toast of held) void this.show(toast.message, toast.duration, { color: toast.color });
+        // 同時存著多句時，層級高的先播（同層先進先出）
+        const ordered = [...held].sort((a, b) => arbiter.rankOf(b.layer) - arbiter.rankOf(a.layer));
+        for (const toast of ordered) void this.show(toast.message, toast.duration, { color: toast.color, level: toast.level, layer: toast.layer });
+    }
+
+    /** 有更高層的橫幅開播：正在顯示的提示讓路（淡出後存著，橫幅播完再播） */
+    private _onOverlayClaim(e: OverlayClaimEvent): void {
+        const arbiter = battleOverlayArbiter();
+        if (!this._presenting || !this._currentLayer) return;
+        if (arbiter.rankOf(e.layer) <= arbiter.rankOf(this._currentLayer)) return;
+        this.holdFor(Math.max(0, e.endMs - Date.now()) / 1000 + arbiter.config.settleMs / 1000);
     }
 
     protected onDestroy(): void {
+        this._unsubOverlay?.();
+        this._unsubOverlay = null;
         if (this._holdTimer) {
             clearTimeout(this._holdTimer);
             this._holdTimer = null;
@@ -108,18 +173,26 @@ export class ToastMessageComposite extends CompositePanel {
             ? {
                 text: optionsOrMessage,
                 duration: legacyOptions?.duration ?? duration,
+                level: legacyOptions?.level,
+                layer: legacyOptions?.layer,
             }
             : optionsOrMessage;
+        const level = toastLevelOf(options.level);
         const toast: QueuedToast = {
             message: options.text,
             duration: options.duration ?? this.defaultDuration,
             color: typeof optionsOrMessage === 'string' ? legacyOptions?.color : undefined,
             queuedAtMs: Date.now(),
+            level,
+            layer: toastLayerOf(level, options.layer),
         };
+        this._ensureOverlaySubscription();
 
-        // 回合橫幅還在：先存著，橫幅收掉後再播（PROG-2-9416）
-        if (this._holdTimer) {
+        // 高層橫幅還在（回合橫幅、招式名橫幅、勝敗橫幅）：先存著，播完再播（PROG-2-9416、PROG-2-10331）
+        const blockedUntil = battleOverlayArbiter().blockedUntilMs(toast.layer, Date.now());
+        if (this._holdTimer || blockedUntil > Date.now()) {
             this._held = mergeHeldToasts(this._held, [toast]);
+            if (!this._holdTimer) this._armHold(blockedUntil);
             return;
         }
 
@@ -128,17 +201,26 @@ export class ToastMessageComposite extends CompositePanel {
         if (this._queue.offer(toast, Date.now() / 1000)) await this._present(toast);
     }
 
+    private _ensureOverlaySubscription(): void {
+        if (!this._unsubOverlay) this._unsubOverlay = battleOverlayArbiter().subscribe((e) => this._onOverlayClaim(e));
+    }
+
     /** 正在等版面掛載或正在播的期間為 true */
     private _presenting = false;
 
     private async _present(toast: QueuedToast): Promise<void> {
         this._presenting = true;
+        this._currentLayer = toast.layer;
         if (!this._isMounted) {
             await this.mount('toast-message-screen');
             this._isMounted = true;
-            // 等版面掛載的期間剛好開始回合橫幅：這句改去排隊，橫幅收掉後再播（PROG-2-9416）
-            if (this._holdTimer) {
+            // 等版面掛載的期間剛好開始橫幅：這句改去排隊，橫幅收掉後再播（PROG-2-9416）
+            const blockedUntil = battleOverlayArbiter().blockedUntilMs(toast.layer, Date.now());
+            if (this._holdTimer || blockedUntil > Date.now()) {
                 this._held = mergeHeldToasts([toast], this._held);
+                this._presenting = false;
+                this._currentLayer = null;
+                if (!this._holdTimer) this._armHold(blockedUntil);
                 return;
             }
         }
@@ -150,6 +232,9 @@ export class ToastMessageComposite extends CompositePanel {
 
         this.node.active = true;
         this._placeToastRoot();
+        const important = toast.level === 'important';
+        if (important) this._showDim();
+        else this._hideDim();
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
 
         if (this._hideTween) {
@@ -159,10 +244,11 @@ export class ToastMessageComposite extends CompositePanel {
 
         opacity.opacity = 0;
 
+        // 重要提示至少停留 importantMinHoldSec，不受排隊縮短；一般提示後面有人排隊時縮短停留（PROG-2-9343）
+        const hold = important ? importantHoldSec(toast.duration) : battleToastHoldSeconds(toast.duration, this._queue.pendingCount);
         this._hideTween = tween(opacity)
             .to(0.15, { opacity: 255 })
-            // 後面有人排隊時縮短停留；這句開始播之後才排進來的不影響它（PROG-2-9343）
-            .delay(Math.max(0.5, battleToastHoldSeconds(toast.duration, this._queue.pendingCount) - 0.3))
+            .delay(Math.max(0.5, hold - 0.3))
             .to(0.3, { opacity: 0 })
             .call(() => {
                 this._hideTween = null;
@@ -172,16 +258,20 @@ export class ToastMessageComposite extends CompositePanel {
                     return;
                 }
                 this._presenting = false;
+                this._currentLayer = null;
+                this._hideDim();
                 this.node.active = false;
             })
             .start();
     }
 
-    /** 取下一句還沒過期的提示；排太久的直接丟掉 */
+    /** 取下一句還沒過期的提示（層級高的先播）；排太久的直接丟掉 */
     private _nextFreshToast(): QueuedToast | null {
         const now = Date.now();
-        let next = this._queue.next(now / 1000);
-        while (next && next.queuedAtMs !== undefined && isToastStale(next.queuedAtMs, now)) next = this._queue.next(now / 1000);
+        const arbiter = battleOverlayArbiter();
+        const pick = (pending: readonly QueuedToast[]) => arbiter.pickNextIndex(pending, (t) => t.layer);
+        let next = this._queue.next(now / 1000, pick);
+        while (next && next.queuedAtMs !== undefined && isToastStale(next.queuedAtMs, now)) next = this._queue.next(now / 1000, pick);
         return next;
     }
 
@@ -194,20 +284,88 @@ export class ToastMessageComposite extends CompositePanel {
         this._placeToastRoot();
     }
 
-    /**
-     * 依規則把 ToastRoot 放到標題列之下的空帶。
-     * 以所在 Canvas 的尺寸與世界位置為基準（父節點 Toast 只有 400x60 且被別處搬動，不能當基準）。
-     */
-    private _placeToastRoot(): void {
-        const root = this.node.getChildByName('ToastRoot');
-        if (!root) return;
+    /** 所在 Canvas 的尺寸與世界中心；父節點 Toast 只有 400x60 且被別處搬動，不能當基準 */
+    private _canvasMetrics(): { width: number; height: number; origin: Vec3 } {
         let canvasNode: Node | null = this.node;
         while (canvasNode && !canvasNode.getComponent(Canvas)) canvasNode = canvasNode.parent;
         const cu = canvasNode?.getComponent(UITransform);
         const size = cu ? cu.contentSize : view.getVisibleSize();
-        const origin = canvasNode ? canvasNode.worldPosition : new Vec3();
+        return { width: size.width, height: size.height, origin: canvasNode ? canvasNode.worldPosition : new Vec3() };
+    }
+
+    /** 依規則把 ToastRoot 放到標題列之下的空帶。 */
+    private _placeToastRoot(): void {
+        const root = this.node.getChildByName('ToastRoot');
+        if (!root) return;
+        const { width, height, origin } = this._canvasMetrics();
         const ui = root.getComponent(UITransform);
-        const o = bannerCenterOffset(BATTLE_BANNER_LAYOUT.toast, size.width, size.height, ui?.height ?? 0);
+        const o = bannerCenterOffset(BATTLE_BANNER_LAYOUT.toast, width, height, ui?.height ?? 0);
         root.setWorldPosition(origin.x + o.x, origin.y + o.y, 0);
+    }
+
+    /**
+     * 重要提示的暗幕：整個畫面壓暗，但標題列、資源列、敵情等 HUD 保留區留空不壓暗（資料在 battle-overlay-priority.json）。
+     * 不擋操作：沒有 BlockInputEvents、沒有點擊監聽，點擊直接穿透到戰場；隨本節點的 UIOpacity 一起淡入淡出。
+     */
+    private _showDim(): void {
+        if (!this._dim || !this._dim.isValid) {
+            const dim = new Node('ImportantDim');
+            dim.layer = this.node.layer;
+            dim.addComponent(UITransform);
+            this._dimGfx = dim.addComponent(Graphics);
+            dim.parent = this.node;
+            this._dim = dim;
+            this._dimDrawnKey = '';
+        }
+        const dim = this._dim;
+        const { width, height, origin } = this._canvasMetrics();
+        dim.active = true;
+        dim.setSiblingIndex(0);
+        dim.getComponent(UITransform)?.setContentSize(width, height);
+        dim.setWorldPosition(origin.x, origin.y, 0);
+        if (!this._dimGfx) return;
+        const cfg = battleOverlayArbiter().config.importantDim;
+        // 保留區與教學框避讓 HUD 同源：直接量實際 HUD 節點（BATTLE_HUD_REGIONS）的邊界，轉成畫布比例，
+        // 直式／平板／橫式都跟著版面走；量不到任何 HUD 節點時才退回資料檔的橫式比例。
+        let clear = this._measureHudRatios(width, height, origin);
+        if (clear.length === 0) clear = cfg.clearReserved.map((name) => BATTLE_BANNER_LAYOUT.reserved[name]).filter((r) => !!r);
+        const key = `${Math.round(width)}x${Math.round(height)}|${clear.map((r) => `${r.x.toFixed(3)},${r.y.toFixed(3)},${r.width.toFixed(3)},${r.height.toFixed(3)}`).join(';')}`;
+        if (key === this._dimDrawnKey) return;
+        this._dimDrawnKey = key;
+        const g = this._dimGfx;
+        g.clear();
+        g.fillColor = new Color(0, 0, 0, cfg.alpha);
+        for (const r of dimRectsExcluding(clear)) g.rect((r.x - 0.5) * width, (0.5 - r.y - r.height) * height, r.width * width, r.height * height);
+        g.fill();
+    }
+
+    /** 量出畫面上目前可見的 HUD 區域，換成相對畫布的比例矩形（y 由上往下）。 */
+    private _measureHudRatios(width: number, height: number, origin: Vec3): Array<{ x: number; y: number; width: number; height: number }> {
+        let canvasNode: Node | null = this.node;
+        while (canvasNode && !canvasNode.getComponent(Canvas)) canvasNode = canvasNode.parent;
+        if (!canvasNode || width <= 0 || height <= 0) return [];
+        const out: Array<{ x: number; y: number; width: number; height: number }> = [];
+        const left = origin.x - width / 2;
+        const top = origin.y + height / 2;
+        const visit = (n: Node): void => {
+            if (!n.activeInHierarchy || n === this.node || n === this._dim) return;
+            const tf = n.getComponent(UITransform);
+            if (tf && BATTLE_HUD_REGIONS.has(n.name)) {
+                const b = tf.getBoundingBoxToWorld();
+                // 手機直式時 HUD 版面比畫布寬，量出的框會超出畫布：夾回 0～1 再用
+                const x0 = Math.max(0, (b.x - left) / width), x1 = Math.min(1, (b.x + b.width - left) / width);
+                const y0 = Math.max(0, (top - (b.y + b.height)) / height), y1 = Math.min(1, (top - b.y) / height);
+                const r = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+                const full = r.width >= 0.98 && r.height >= 0.98;
+                if (!full && r.width > 0 && r.height > 0) out.push(r);
+            }
+            for (const c of n.children) visit(c);
+        };
+        visit(canvasNode);
+        return out;
+    }
+
+    private _hideDim(): void {
+        if (this._dim && this._dim.isValid) this._dim.active = false;
     }
 }

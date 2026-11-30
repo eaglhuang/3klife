@@ -5,6 +5,8 @@ import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFee
 import { sampleChargePose } from '../shared/SkillCastPresentation';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
 import { UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
+import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
@@ -51,6 +53,10 @@ interface Entry {
   charge: { t: number; dur: number } | null;
   /** 漂流（被水沖走／卡在水流格，PROG-2-10100）時鐘（秒）；null 表示沒在漂。只疊加沉浮與傾斜，不碰動作狀態。 */
   drift: { t: number } | null;
+  /** 倒地後淡出（PROG-2-10317）：先停 hold 秒再用 dur 秒淡到透明，結束自動回收；null＝沒在淡出。base 為淡出起點時的骨架基礎色。 */
+  fade: { t: number; hold: number; dur: number; base: Color } | null;
+  /** 減益持續視覺的身上濾鏡（PROG-2-10253，乘色）；null＝不染。疊在 config.tint 之上取代它，閃白仍照舊疊在這個基礎色上。 */
+  persistTint: Color | null;
 }
 
 /** 落腳通知：腳點（與單位節點同一座標系）、面向、是否為帶頭者。 */
@@ -68,6 +74,14 @@ const HIT_FLASH_TINT = { r: 255, g: 120, b: 110 };
 function baseColorOf(config: UnitSpineConfig): Color {
   const t = config.tint;
   return t ? new Color(t.r, t.g, t.b, 255) : Color.WHITE;
+}
+
+/** 單位目前的基礎色：減益濾鏡（有就用它，再乘上 config.tint）→ config.tint → 白 */
+function entryBaseColor(entry: { config: UnitSpineConfig; persistTint: Color | null }): Color {
+  const base = baseColorOf(entry.config);
+  const p = entry.persistTint;
+  if (!p) return base;
+  return new Color(Math.round(base.r * p.r / 255), Math.round(base.g * p.g / 255), Math.round(base.b * p.b / 255), 255);
 }
 
 /**
@@ -153,18 +167,23 @@ export class SpineUnitOverlay {
   private readonly nodePool = new Map<string, Node[]>();
   /** 戰前預載的骨架資料（PROG-2-10078）：持有一份引用，場景內不會被資源回收；clear() 時釋放。 */
   private readonly preloaded = new Map<string, sp.SkeletonData>();
+  /**
+   * 多頁圖集合併（PROG-2-10270）：原始骨架資料 → 單位實際使用的合併版。節點一律用合併版（頁數少的骨架原樣回傳），
+   * 每個原始資料在本疊層只取一次引用，clear() 時歸還，最後一個使用者離開才銷毀合併貼圖。
+   */
+  private readonly mergedData = new Map<sp.SkeletonData, sp.SkeletonData>();
   private duel: { core: DuelPresentationCore; ids: [string, string]; resolve: (played: boolean) => void } | null = null;
   /** 地面層容器（格子 buff 標記、揚塵）：每幀排序後固定送回最底，依序排在 index 0、1…（PROG-2-9708） */
   private groundNodes: () => ReadonlyArray<Node | null> = () => [];
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
-    private readonly onLanding?: LandingListener) { ensureHitFlashCurve(); }
+    private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner) { ensureHitFlashCurve(); }
 
   public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1): boolean {
     this.pendingRemovals.delete(id);
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
@@ -191,7 +210,7 @@ export class SpineUnitOverlay {
         if (err || !data) { resolve(); return; }
         data.addRef();
         this.preloaded.set(config.path, data);
-        if (prewarmNodes) this.prewarmNodes(config.path, data, 1 + (config.squad?.length ?? 0));
+        if (prewarmNodes) this.prewarmNodes(config.path, this.renderDataOf(data), 1 + (config.squad?.length ?? 0));
         resolve();
       });
     }));
@@ -270,7 +289,9 @@ export class SpineUnitOverlay {
         duel.resolve(true);
       }
     }
+    this.fadedOut.length = 0;
     for (const [id, entry] of this.entries) {
+      if (entry.fade && this.stepFade(entry, dt)) this.fadedOut.push(id);
       if (entry.hit) {
         // 受擊當格不加時間（frame 0、elapsed 0），之後每格往前；停留期間記下最後一格的時間，退色從這裡起算
         if (entry.hit.frame >= 0) entry.hit.elapsed += dt;
@@ -290,6 +311,7 @@ export class SpineUnitOverlay {
         if (landingPrev !== null) this.emitLandings(id, entry, state, landingPrev);
       }
     }
+    for (const id of this.fadedOut) this.remove(id);
     // 畫面越下方（y 越小）越靠近鏡頭，要蓋在上面；隊員各自依落腳點排序，才不會整隊被隔壁格蓋住
     // PROG-2-10155：緩衝重用；排序結果與上一幀相同（節點與順序都沒變）就不碰兄弟索引，每 SORT_RESYNC_FRAMES 幀仍強制對齊一次，防外部動過順序
     const items = this.sortItems;
@@ -375,6 +397,34 @@ export class SpineUnitOverlay {
     return true;
   }
 
+  /**
+   * 倒地淡出（PROG-2-10317）：先停 holdSec（倒地動作播完躺著）再用 fadeSec 淡到全透明，之後自動回收節點。
+   * 取代以前「躺滿固定秒數後瞬間消失」；單位不存在就當作沒事（呼叫端不用再另外排 remove）。
+   */
+  public fadeOutAndRemove(id: string, holdSec: number, fadeSec: number): void {
+    const entry = this.entries.get(id);
+    if (!entry) return;
+    if (!entry.node?.isValid) { this.remove(id); return; }
+    entry.fade = { t: 0, hold: Math.max(0, holdSec), dur: Math.max(0.05, fadeSec), base: entryBaseColor(entry) };
+  }
+  private readonly fadedOut: string[] = [];
+  private readonly fadeColor = new Color();
+  /** 推進淡出；回傳 true 表示淡完該回收了。 */
+  private stepFade(entry: Entry, dt: number): boolean {
+    const f = entry.fade;
+    if (!f) return false;
+    f.t += Math.max(0, dt);
+    if (f.t >= f.hold + f.dur) return true;
+    const alpha = f.t <= f.hold ? 1 : 1 - (f.t - f.hold) / f.dur;
+    if (alpha >= 1) return false;
+    this.fadeColor.set(f.base.r, f.base.g, f.base.b, Math.round(255 * alpha));
+    for (const n of [entry.node, ...entry.followers]) {
+      const skel = n?.isValid ? n.getComponent(sp.Skeleton) : null;
+      if (skel) skel.color = this.fadeColor;
+    }
+    return false;
+  }
+
   /** 攻擊三段緩動（PROG-2-10243）：預備後拉→出手前衝→收招回位，純畫面位移，不影響動作狀態與結算。 */
   public lunge(id: string, p: AttackEase): boolean {
     const entry = this.entries.get(id);
@@ -394,11 +444,30 @@ export class SpineUnitOverlay {
     this.entries.forEach(entry => { entry.freeze = Math.max(entry.freeze, sec); });
   }
   public exists(id: string): boolean { return this.entries.has(id); }
+
+  /**
+   * 減益持續濾鏡（PROG-2-10253，規格 doc_spec_1361 §2.2）：只改骨架乘色，不加 shader；rgb 為 null 還原。
+   * 同一個值重複呼叫不動作；單位還沒載好時只記著，載好時由基礎色一併套上。
+   */
+  public setTint(id: string, rgb: readonly [number, number, number] | null): void {
+    const entry = this.entries.get(id);
+    if (!entry) return;
+    const cur = entry.persistTint;
+    if (!rgb && !cur) return;
+    if (rgb && cur && cur.r === rgb[0] && cur.g === rgb[1] && cur.b === rgb[2]) return;
+    entry.persistTint = rgb ? new Color(rgb[0], rgb[1], rgb[2], 255) : null;
+    const base = entryBaseColor(entry);
+    for (const n of [entry.node, ...entry.followers]) {
+      const skel = n?.isValid ? n.getComponent(sp.Skeleton) : null;
+      if (skel) skel.color = base;
+    }
+    entry.flashPainted = -1; // 下一幀把閃白強度連同新的基礎色重畫一次
+  }
   /** 這個單位的 Spine 節點是否已載好、畫得出來（PROG-2-9715：主將出陣衝刺要等載好才起跑） */
   public isShown(id: string): boolean { return !!this.entries.get(id)?.node?.isValid; }
   public revive(id: string): void {
     const entry = this.entries.get(id);
-    if (entry && !this.duel?.ids.includes(id) && entry.core.snapshot().action === 'fall') entry.core.play('idle');
+    if (entry && !this.duel?.ids.includes(id) && entry.core.snapshot().action === 'fall') { entry.fade = null; entry.core.play('idle'); }
   }
 
   /** 回傳是否真的播了交鋒動畫；任一方沒有 Spine 動畫時回 false，呼叫端要自己補演出 */
@@ -480,6 +549,19 @@ export class SpineUnitOverlay {
     this.nodePool.clear();
     for (const data of this.preloaded.values()) data.decRef();
     this.preloaded.clear();
+    // 節點都銷毀後才歸還合併貼圖
+    for (const source of this.mergedData.keys()) releaseMergedSkeleton(source);
+    this.mergedData.clear();
+  }
+
+  /** 單位實際渲染用的骨架資料（多頁圖集已合併成單頁；其餘原樣）。 */
+  private renderDataOf(source: sp.SkeletonData): sp.SkeletonData {
+    let merged = this.mergedData.get(source);
+    if (!merged) {
+      merged = acquireMergedSkeleton(source);
+      if (merged !== source) this.mergedData.set(source, merged); // 沒合併的不記，clear() 也就不用歸還
+    }
+    return merged;
   }
 
   /** 目前池內閒置節點數（測試與除錯用）；不帶路徑回傳全部。 */
@@ -604,7 +686,7 @@ export class SpineUnitOverlay {
       follower.setPosition(pos.x - slot.x * state.facing, pos.y + slot.y + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), 0);
       const memberTilt = memberDrift?.angle ?? 0;
       setTilt(follower, memberTilt);
-      if (flashChanged) this.setSkeletonFlash(followerSkel, flash, baseColorOf(entry.config));
+      if (flashChanged) this.setSkeletonFlash(followerSkel, flash, entryBaseColor(entry));
       follower.setScale(entry.config.displayScale * state.facing * memberLanding.scaleX, entry.config.displayScale * memberLanding.scaleY, 1);
       if (skinChanged) followerSkel.setSkin(skin);
       if (clipChanged && hasClip) {
@@ -682,7 +764,7 @@ export class SpineUnitOverlay {
   /** 把閃色強度畫到帶頭者骨架上；強度沒變就不動。回傳是否有變，讓 apply 的隊員迴圈跟著畫。 */
   private paintFlash(skeleton: sp.Skeleton, entry: Entry, strength: number): boolean {
     if (strength === entry.flashPainted) return false;
-    this.setSkeletonFlash(skeleton, strength, baseColorOf(entry.config));
+    this.setSkeletonFlash(skeleton, strength, entryBaseColor(entry));
     entry.flashPainted = strength;
     return true;
   }
@@ -711,7 +793,8 @@ export class SpineUnitOverlay {
       if (this.entries.get(id) !== entry || !parent.isValid) { this.finishLoading(entry, false); return; }
       if (err || !data) {
         this.failed.add(entry.config.path);
-        UCUFLogger.warn(LogCategory.BATTLE, `[SpineUnitOverlay] 載入失敗: ${entry.config.path}`, err);
+        // 缺素材警告（PROG-2-10379）：同一骨架只印一行，含路徑與單位 id；呼叫端見 hasFailed 後改畫替代模型
+        this.warner.warn(entry.config.path, id, `載入失敗 ${err ? String((err as { message?: string }).message ?? err) : 'empty'}`);
         this.finishLoading(entry, false);
         return;
       }
@@ -720,20 +803,21 @@ export class SpineUnitOverlay {
       const missing = Object.values(entry.config.clips).map(clip => resolveClipName(clip, has)).find(name => !has(name));
       if (missing) {
         this.failed.add(entry.config.path);
-        UCUFLogger.warn(LogCategory.BATTLE, `[SpineUnitOverlay] 素材缺少共用動作 ${missing}: ${entry.config.path}`);
+        this.warner.warn(entry.config.path, id, `素材缺少共用動作 ${missing}`);
         this.finishLoading(entry, false);
         return;
       }
-      const node = this.createNode(entry.config.path, parent, `SpineUnit_${id}`, data);
+      const renderData = this.renderDataOf(data);
+      const node = this.createNode(entry.config.path, parent, `SpineUnit_${id}`, renderData);
       entry.node = node;
       // 隊員直接沿用同一份 data（Cocos 對同一路徑只留一份骨架與貼圖），所以多兩個人只多節點與動畫狀態
       for (let i = 0; i < (entry.config.squad?.length ?? 0); i += 1) {
-        entry.followers.push(this.createNode(entry.config.path, parent, `SpineUnit_${id}_m${i + 1}`, data));
+        entry.followers.push(this.createNode(entry.config.path, parent, `SpineUnit_${id}_m${i + 1}`, renderData));
       }
       // 基礎染色（敵方騎兵紅色調）：池內節點取出時已被重設成白，這裡改回本單位的基礎色
       for (const n of [node, ...entry.followers]) {
         const skel = n.isValid ? n.getComponent(sp.Skeleton) : null;
-        if (skel) skel.color = baseColorOf(entry.config);
+        if (skel) skel.color = entryBaseColor(entry);
       }
       // 受擊閃白材質：載好就套到帶頭者與隊員；閃色強度歸零重畫，避免先前寫過的相乘暖色殘留
       ensureHitFlashMaterial(() => {
@@ -743,7 +827,7 @@ export class SpineUnitOverlay {
           const skel = n.isValid ? n.getComponent(sp.Skeleton) : null;
           if (!skel) continue;
           if (skel.customMaterial !== hitFlashMaterial) skel.customMaterial = hitFlashMaterial; // 池內重用的節點已套過，不重設以免重建材質實例
-          skel.color = baseColorOf(entry.config);
+          skel.color = entryBaseColor(entry);
         }
         entry.flashPainted = -1;
       });

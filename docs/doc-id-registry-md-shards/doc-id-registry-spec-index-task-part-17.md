@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-28
+> 生成日期: 2026-11-29
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -136,3 +136,66 @@
 | `doc_task_3334` | docs/agent-briefs/tasks/PROG/PROG-2-10243.md | [PROG-2-10243] 戰場打擊感 Juice 第二批（閃白擊退、三段緩動、衝擊環、刀光殘影、輝光） |
 | `doc_task_3337` | docs/agent-briefs/tasks/PROG/PROG-2-10248.md | [PROG-2-10248] 戰場三份一頁規格草稿 |
 | `doc_task_3340` | docs/agent-briefs/tasks/PROG/PROG-2-10246.md | [PROG-2-10246] 武將天生戰法／奧義模板＋覆寫資料落地 |
+| `doc_task_3343` | docs/agent-briefs/tasks/PROG/PROG-2-10254.md | [PROG-2-10254] 修 playtest-online 在 12:00 發版時失敗的 7 步 |
+| `doc_task_3344` | docs/agent-briefs/tasks/PROG/PROG-2-10264.md | [PROG-2-10264] 規格書：街上偶遇他國武將＋武將作息表 |
+| `doc_task_3345` | docs/agent-briefs/tasks/PROG/PROG-2-10253.md | [PROG-2-10253] 戰場技能補齊 |
+| `doc_task_3346` | docs/agent-briefs/tasks/PROG/PROG-2-10258.md | [PROG-2-10258] 市井大街 Q 頭生活雛形 |
+| `doc_task_3347` | docs/agent-briefs/tasks/PROG/PROG-2-10266.md | [PROG-2-10266] 戰場小兵頭頂 HUD 改單行 A 款＋兵種剪影圖示＋戰場 draw call 量測與圖集合批＋頓格開關 |
+| `doc_task_3348` | docs/agent-briefs/tasks/PROG/PROG-2-10269.md | [PROG-2-10269] 修 #2811 第 6、9 項 |
+| `doc_task_3349` | docs/agent-briefs/tasks/PROG/PROG-2-10271.md | PROG-2-10271：方案 C — 結緣選角畫面顯示關係標籤與加成 |
+| `doc_task_3352` | docs/agent-briefs/tasks/PROG/PROG-2-10250.md | [PROG-2-10250] 戰場 draw call 合批（目標 <60）與頓格設定開關 |
+| `doc_task_3353` | docs/agent-briefs/tasks/PROG/PROG-2-10270.md | [PROG-2-10270] 戰場 Spine 多頁圖集執行期合併 |
+| `doc_task_3354` | docs/agent-briefs/tasks/PROG/PROG-2-10278.md | [PROG-2-10278] 規格書：生活層抓起放下 |
+| `doc_task_3355` | docs/agent-briefs/tasks/PROG/PROG-2-10274.md | 基本資訊 |
+| `doc_task_3356` | docs/agent-briefs/tasks/PROG/PROG-2-10275.md | PROG-2-10275：方案 B — 歷年榮譽牆核心資料模型與設定 |
+| `doc_task_3357` | docs/agent-briefs/tasks/PROG/PROG-2-10284.md | PROG-2-10284：方案 B 第二階段 — 歷年榮譽牆 COL 分頁 UI 掛載與存檔接線 |
+| `doc_task_3358` | docs/agent-briefs/tasks/PROG/PROG-2-10283.md | [PROG-2-10283] 規格書：家族傳承（選項二，廢除親生遺傳） |
+| `doc_task_3360` | docs/agent-briefs/tasks/PROG/PROG-2-10279.md | [PROG-2-10279] 市井大街 B 款 Q 大頭 |
+| `doc_task_3361` | docs/agent-briefs/tasks/PROG/PROG-2-10296.md | [PROG-2-10296] 傳承規格重寫（乾淨版） |
+| `doc_task_3362` | docs/agent-briefs/tasks/PROG/PROG-2-10302.md | [PROG-2-10302] 人物頁翻頁清單 |
+| `doc_task_3363` | docs/agent-briefs/tasks/PROG/PROG-2-10301.md | [PROG-2-10301] 武將生活 v3 |
+| `doc_task_3364` | docs/agent-briefs/tasks/PROG/PROG-2-10307.md | [PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書 |
+| `doc_task_3368` | docs/agent-briefs/tasks/PROG/PROG-2-10289.md | [PROG-2-10289] 戰場稽核修復 |
+| `doc_task_3371` | docs/agent-briefs/tasks/PROG/PROG-2-10311.md | [PROG-2-10311] 共用提示服務 |
+| `doc_task_3374` | docs/agent-briefs/tasks/PROG/PROG-2-10280.md | [PROG-2-10280] 十位武將 Q 版頭像 |
+| `doc_task_3375` | docs/agent-briefs/tasks/PROG/PROG-2-10309.md | [PROG-2-10309] 任務詳情縮小版收尾 |
+| `doc_task_3376` | docs/agent-briefs/tasks/PROG/PROG-2-10313.md | [PROG-2-10313] 1128 傳承規格書整合 |
+| `doc_task_3377` | docs/agent-briefs/tasks/PROG/PROG-2-10319.md | [PROG-2-10319] 生活技能 × 傳承循環 |
+| `doc_task_3378` | docs/agent-briefs/tasks/PROG/PROG-2-10324.md | [PROG-2-10324] 傳承規格書 PM 七項修補 |
+| `doc_task_3379` | docs/agent-briefs/tasks/PROG/PROG-2-10325.md | [PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發 |
+| `doc_task_3381` | docs/agent-briefs/tasks/PROG/PROG-2-10327.md | [PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強） |
+| `doc_task_3382` | docs/agent-briefs/tasks/PROG/PROG-2-10332.md | [PROG-2-10332] 生活白因子戰場審查修訂與異想改 TP −1 |
+| `doc_task_3386` | docs/agent-briefs/tasks/PROG/PROG-2-10293.md | [PROG-2-10293] 兵種符號全遊戲一致 |
+| `doc_task_3387` | docs/agent-briefs/tasks/PROG/PROG-2-10317.md | [PROG-2-10317] 戰場視覺打磨 |
+| `doc_task_3388` | docs/agent-briefs/tasks/PROG/PROG-2-10322.md | [PROG-2-10322] 戰敗結算加阿米敗戰小教學 |
+| `doc_task_3390` | docs/agent-briefs/tasks/PROG/PROG-2-10331.md | [PROG-2-10331] 戰場提示條接重要提示暗幕與橫幅層級優先序 |
+| `doc_task_3391` | docs/agent-briefs/tasks/PROG/PROG-2-10334.md | [PROG-2-10334] 待產家庭小事件：配對關窗補開＋母親文案白話 |
+| `doc_task_3392` | docs/agent-briefs/tasks/PROG/PROG-2-10336.md | [PROG-2-10336] 戰場放招節奏打磨 |
+| `doc_task_3393` | docs/agent-briefs/tasks/PROG/PROG-2-10337.md | [PROG-2-10337] 修 SkillCastSfx 蓄力音效測試 |
+| `doc_task_3394` | docs/agent-briefs/tasks/PROG/PROG-2-10340.md | PROG-2-10340：honorWall 補進同步白名單 |
+| `doc_task_3395` | docs/agent-briefs/tasks/PROG/PROG-2-10345.md | [PROG-2-10345] 入學日女將保底＋司馬徽學府導師 |
+| `doc_task_3396` | docs/agent-briefs/tasks/PROG/PROG-2-10353.md | [PROG-2-10353] 生活技能深化（QLIFE-05） |
+| `doc_task_3397` | docs/agent-briefs/tasks/PROG/PROG-2-10350.md | [PROG-2-10350] 生活技能升級小成就卡＋作品 |
+| `doc_task_3398` | docs/agent-briefs/tasks/PROG/PROG-2-10354.md | [PROG-2-10354] 育嬰到傳承加分小彩頭規格書 |
+| `doc_task_3399` | docs/agent-briefs/tasks/PROG/PROG-2-10343.md | [PROG-2-10343] 生活技能接畫面 |
+| `doc_task_3400` | docs/agent-briefs/tasks/PROG/PROG-2-10348.md | [PROG-2-10348] 武將生活 v4：喜好作息＋情報找人 |
+| `doc_task_3401` | docs/agent-briefs/tasks/PROG/PROG-2-10356.md | [PROG-2-10356] 年終典禮與季報疊放順序 |
+| `doc_task_3404` | docs/agent-briefs/tasks/PROG/PROG-2-10361.md | [PROG-2-10361] 生活技能深化第一批（QLIFE-05 核心 1+2+3） |
+| `doc_task_3406` | docs/agent-briefs/tasks/PROG/PROG-2-10374.md | [PROG-2-10374] 市井生活場景首批樣稿：鐵匠鋪與鍛造插圖 |
+| `doc_task_3407` | docs/agent-briefs/tasks/PROG/PROG-2-10363.md | [PROG-2-10363] 戰場動態稽核修復 |
+| `doc_task_3408` | docs/agent-briefs/tasks/PROG/PROG-2-10338.md | [PROG-2-10338] 戰場 draw call 來源分解與優化 |
+| `doc_task_3409` | docs/agent-briefs/tasks/PROG/PROG-2-10347.md | [PROG-2-10347] 閒置武將季初提案 |
+| `doc_task_3410` | docs/agent-briefs/tasks/PROG/PROG-2-10368.md | [PROG-2-10368] 武將主動求助事件 |
+| `doc_task_3411` | docs/agent-briefs/tasks/PROG/PROG-2-10386.md | [PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官） |
+| `doc_task_3413` | docs/agent-briefs/tasks/PROG/PROG-2-10387.md | [PROG-2-10387] 戰場 UI 第一批缺口 |
+| `doc_task_3414` | docs/agent-briefs/tasks/PROG/PROG-2-10379.md | [PROG-2-10379] 缺私有 Spine 素材時退回可見替代模型 |
+| `doc_task_3415` | docs/agent-briefs/tasks/PROG/PROG-2-10380.md | [PROG-2-10380] 武將年度願望 |
+| `doc_task_3418` | docs/agent-briefs/tasks/PROG/PROG-2-10391.md | [PROG-2-10391] 戰場底部輔助將領排 |
+| `doc_task_3420` | docs/agent-briefs/tasks/PROG/PROG-2-10399.md | [PROG-2-10399] task-lock reserve 拒絕環境預設身份（防孤兒預約） |
+| `doc_task_3421` | docs/agent-briefs/tasks/PROG/PROG-2-10393.md | [PROG-2-10393] 戰場天氣視覺層 |
+| `doc_task_3422` | docs/agent-briefs/tasks/PROG/PROG-2-10407.md | [PROG-2-10407] 主戰場UI規格書分片 |
+| `doc_task_3423` | docs/agent-briefs/tasks/PROG/PROG-2-10408.md | [PROG-2-10408] 新手首敗援兵 |
+| `doc_task_3435` | docs/agent-briefs/tasks/PROG/PROG-2-10427.md | [PROG-2-10427] 新手首敗援兵後續 |
+| `doc_task_3436` | docs/agent-briefs/tasks/PROG/PROG-2-10398.md | [PROG-2-10398] 頂部軍師摘要條併入底排軍師槽 |
+| `doc_task_3437` | docs/agent-briefs/tasks/PROG/PROG-2-10402.md | PROG-2-10402：生活場景環境台詞 |
+| `doc_task_3438` | docs/agent-briefs/tasks/PROG/PROG-2-10423.md | [PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補 |

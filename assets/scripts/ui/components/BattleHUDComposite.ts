@@ -13,7 +13,7 @@
  * Unity 對照：GameHUDController，監聽事件更新各個 Binding
  */
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { _decorator, Button, Color, Director, director, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Button, Color, Director, director, Graphics, JsonAsset, Label, Node, resources, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
 import { bringNodeToFront } from '../core/NodeBringToFront';
 import { stretchWidgetToParent } from '../core/WidgetStretch';
 import { BattleArtController } from '../core/BattleArtController';
@@ -31,6 +31,9 @@ import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_MAX_HP, defenseFortressBarText, f
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { turnLabelText } from '../../core/systems/TimeUpJudgement';
 import { BattleButtonStyle } from './BattleButtonStyle';
+import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
+import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
+import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
 const { ccclass } = _decorator;
 /** 精力條（FORM-11）在血條正下方的高度與間距 */
 const VITALITY_BAR_HEIGHT = 6;
@@ -46,6 +49,8 @@ const DEFENSE_BAR_HEIGHT = 30;
 const DEFENSE_BAR_TOP = 96;
 const DEFENSE_BAR_TRACK_COLOR = new Color(10, 14, 28, 200);
 const DEFENSE_BAR_WARN_COLOR = new Color(225, 70, 55, 255);
+/** 頂列「季節・天氣」標籤的節點名（版面與色票在 data/battle-env-chip.json） */
+const ENV_CHIP_NODE = 'BattleEnvChip';
 /** 體力歸零時底板變灰，表示已無法發動大招 */
 const VITALITY_TRACK_GRAYED_COLOR = new Color(90, 90, 90, 200);
 
@@ -65,6 +70,17 @@ export class BattleHUDComposite extends CompositePanel {
     private _defenseBarNode: Node | null = null;
     private _defenseBarFill: Node | null = null;
     private _defenseBarLabel: Label | null = null;
+    private _envWeather: string | null = null;
+    private _envSeason = 0;
+    private _envChipCfg: BattleEnvChipConfig = DEFAULT_BATTLE_ENV_CHIP;
+    private _envChipNode: Node | null = null;
+    private _envChipLabel: Label | null = null;
+    private _envChipGfx: Graphics | null = null;
+    private _envChipConfigRequested = false;
+    private _enemyStrategist: EnemyStrategistInfo | null = null;
+    private _enemyChip: BattleEnemyStrategistChip | null = null;
+    private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
+    private _supportRowCfgRequested = false;
     private _playerGeneralMaxHp = 1;
     private _enemyGeneralMaxHp  = 1;
     private readonly _unsubs: Array<() => void> = [];
@@ -125,6 +141,10 @@ export class BattleHUDComposite extends CompositePanel {
     async onLoad(): Promise<void> {
         director.on(Director.EVENT_BEFORE_SCENE_LAUNCH, this._hideForSceneLeave, this);
         if (!this._isActiveBattleScene()) { this.node.active = false; return; }
+        // 場景裡的 HUD 宿主是固定 1920x1080 又沒有 Widget：Canvas 在 4:3／手機橫式變高或變寬時，
+        // HUD 會原尺寸置中，頂列下移、左右欄縮進、與用畫面頂緣定位的軍勢條錯開。這裡拉滿 Canvas，
+        // 版面全交給錨點與相對比例（日後改直式只要換版型資料）。
+        stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         services().initialize(this.node);
         // 建構前就接收 SP，避免掛載期間漏掉已知上限（各將可能為 80 或 100）。
         this._subscribeEvents();
@@ -512,8 +532,9 @@ export class BattleHUDComposite extends CompositePanel {
             ev.on(EVENT_NAMES.GeneralSkillUsed,  (d) => this._onGeneralSkillUsed(d as { faction: Faction; skillId?: string; skillName?: string; sourceType?: any })),
             ev.on(EVENT_NAMES.GeneralSkillEffect,(d) => this._onSkillEffect(d as { faction: Faction; skillId: string })),
             ev.on(EVENT_NAMES.FortressDamaged,   (d) => this._onFortressDamaged(d as { faction: Faction; hp: number })),
+            ev.on(EVENT_NAMES.WeatherChanged, (d) => this.setBattleEnvironment((d as { current: string }).current, this._envSeason)),
             // 語系字串晚到或切換語系時重繪 SP 文字；隨 _unsubs 在 onDestroy 取消（PROG-2-10124）
-            services().i18n.onLocaleChanged(() => this._renderSp(this._spState.sp, this._spState.maxSp)),
+            services().i18n.onLocaleChanged(() => { this._renderSp(this._spState.sp, this._spState.maxSp); this._renderEnvChip(); }),
         );
     }
 
@@ -545,6 +566,8 @@ export class BattleHUDComposite extends CompositePanel {
             this._pendingSceneGambitBadgeText = null;
         }
         this._renderSp(this._spState.sp, this._spState.maxSp);
+        this._renderEnvChip();
+        this._renderEnemyStrategist();
     }
 
     public showSceneGambitBadge(text: string): void {
@@ -571,6 +594,121 @@ export class BattleHUDComposite extends CompositePanel {
         }
         if (this._sceneGambitBadgeLabel) {
             this._sceneGambitBadgeLabel.string = '';
+        }
+    }
+
+    /**
+     * 頂列「季節・天氣」標籤（主戰場UI規格書 §6.3）：開戰時由戰場場景帶入，戰中天氣改變（道具、排程）由事件更新。
+     * 版面走錨點（距頂、距右）並讓開右側功能鈕列，不遮棋盤；mount 前呼叫會先存著，建好後補畫。
+     */
+    public setBattleEnvironment(weather: string | null, season: number): void {
+        this._envWeather = weather;
+        this._envSeason = season;
+        this._renderEnvChip();
+    }
+
+    /**
+     * 頂部右側敵方軍師小 chip（規格 §2.1 3a）：只放敵方軍師，沒有軍師（傳 null）整個 chip 不顯示。
+     * mount 前呼叫會先存著，建好後補畫。
+     */
+    public setEnemyStrategist(info: EnemyStrategistInfo | null): void {
+        this._enemyStrategist = info;
+        this._renderEnemyStrategist();
+    }
+
+    private _renderEnemyStrategist(): void {
+        const root = this._rootNode;
+        if (!root?.isValid) return;
+        if (!this._supportRowCfgRequested) {
+            this._supportRowCfgRequested = true;
+            resources.load(BATTLE_SUPPORT_ROW_PATH, JsonAsset, (err, asset) => {
+                if (err || !asset || !this.isValid) return;
+                this._supportRowCfg = parseBattleSupportRowConfig(asset.json);
+                this._renderEnemyStrategist();
+            });
+        }
+        if (!this._enemyChip?.isValid) {
+            if (!this._enemyStrategist) return;
+            const node = new Node('BattleEnemyStrategistChip');
+            node.layer = root.layer;
+            root.addChild(node);
+            this._enemyChip = node.addComponent(BattleEnemyStrategistChip);
+        }
+        this._enemyChip.setInfo(this._enemyStrategist, this._supportRowCfg);
+    }
+
+    private _loadEnvChipConfig(): void {
+        if (this._envChipConfigRequested) return;
+        this._envChipConfigRequested = true;
+        resources.load(BATTLE_ENV_CHIP_PATH, JsonAsset, (err, asset) => {
+            if (err || !asset || !this.isValid) return;
+            this._envChipCfg = parseBattleEnvChipConfig(asset.json);
+            if (this._envChipNode?.isValid) { this._envChipNode.destroy(); this._envChipNode = null; }
+            this._renderEnvChip();
+        });
+    }
+
+    private _ensureEnvChip(): boolean {
+        if (this._envChipNode?.isValid) return true;
+        const root = this._rootNode;
+        if (!root?.isValid) return false;
+        const cfg = this._envChipCfg;
+        const node = new Node(ENV_CHIP_NODE);
+        node.layer = root.layer;
+        root.addChild(node);
+        node.addComponent(UITransform).setContentSize(cfg.width, cfg.height);
+        this._envChipGfx = node.addComponent(Graphics);
+        const widget = node.addComponent(Widget);
+        widget.isAlignTop = true;
+        widget.top = cfg.top;
+        widget.isAlignRight = true;
+        widget.right = cfg.right;
+        widget.updateAlignment();
+
+        const text = new Node('Label');
+        text.layer = root.layer;
+        node.addChild(text);
+        text.addComponent(UITransform).setContentSize(cfg.width - 24, cfg.height);
+        const label = text.addComponent(Label);
+        label.fontSize = cfg.fontSize;
+        label.lineHeight = cfg.height;
+        label.isBold = true;
+        label.overflow = Label.Overflow.SHRINK;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+        label.enableOutline = true;
+        label.outlineColor = new Color(20, 12, 6, 255);
+        label.outlineWidth = 2;
+        this._envChipNode = node;
+        this._envChipLabel = label;
+        return true;
+    }
+
+    private _renderEnvChip(): void {
+        this._loadEnvChipConfig();
+        if (!this._rootNode?.isValid) return;
+        const text = envChipText((key, ...args) => services().i18n.t(key, ...args), this._envWeather, this._envSeason);
+        if (!text) { if (this._envChipNode?.isValid) this._envChipNode.active = false; return; }
+        if (!this._ensureEnvChip()) return;
+        const cfg = this._envChipCfg;
+        const node = this._envChipNode!;
+        node.active = true;
+        const gfx = this._envChipGfx;
+        if (gfx) {
+            const fill = new Color().fromHEX(cfg.fill);
+            fill.a = cfg.fillAlpha;
+            gfx.clear();
+            gfx.fillColor = fill;
+            gfx.roundRect(-cfg.width / 2, -cfg.height / 2, cfg.width, cfg.height, 10);
+            gfx.fill();
+            gfx.lineWidth = 2;
+            gfx.strokeColor = new Color().fromHEX(cfg.ring);
+            gfx.roundRect(-cfg.width / 2, -cfg.height / 2, cfg.width, cfg.height, 10);
+            gfx.stroke();
+        }
+        if (this._envChipLabel) {
+            this._envChipLabel.string = text;
+            this._envChipLabel.color = new Color().fromHEX(envChipTint(cfg, this._envWeather));
         }
     }
 

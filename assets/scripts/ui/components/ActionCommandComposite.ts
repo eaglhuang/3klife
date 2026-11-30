@@ -210,14 +210,14 @@ export class ActionCommandComposite extends CompositePanel {
     }
 
     /**
-     * 結束回合（朱漆）、出陣（金漆）、計謀（次要）掛上統一外觀。
+     * 結束回合（墨綠）、出陣（金漆）、計謀（次要）掛上統一外觀。
      * 計謀與出陣的字由本元件動態組字（點數／原因／鎖定），不給 captionKey；結束回合是固定字，由樣式元件跟語系重寫。
      */
     private _attachOperationButtons(binder: UITemplateBinder): void {
         const endNode = binder.getNode('EndTurnBtn');
         if (endNode) {
             this._endTurnStyle = BattleButtonStyle.attach(endNode, {
-                variant: 'crimson', icon: 'endturn', iconLayout: 'left', label: binder.getLabel('EndTurnLabel'),
+                variant: 'jade', icon: 'endturn', iconLayout: 'left', label: binder.getLabel('EndTurnLabel'),
                 captionKey: 'battle.end_turn', fontSize: 30, bold: true,
             });
         }

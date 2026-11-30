@@ -20,23 +20,6 @@ export function toastHoldSec(duration?: number): number {
     return Math.max(TOAST_MIN_HOLD_SEC, duration);
 }
 
-/**
- * 彈窗開著時，提示條貼著畫面底緣放，距底緣的留白（像素）。
- * 結緣卡（1200×880 置中於 1080 高）下緣只剩 100px 空地，提示條 112px 高，留白必須為 0，
- * 才不會蓋住卡片底部的「譜牒密考」等按鈕列。
- */
-export const TOAST_MODAL_BOTTOM_MARGIN_PX = 0;
-
-/**
- * 提示條中心的 y（相對全螢幕容器中心，向上為正）。
- * 平常放在設計稿位置（畫面上方）；有彈窗開著就改貼底緣，避免蓋住彈窗標題（PROG-2-9994）。
- * 容器高度無效時退回設計稿位置。
- */
-export function toastCenterY(designY: number, modalOpen: boolean, containerHeight: number, toastHeight: number): number {
-    if (!modalOpen || !Number.isFinite(containerHeight) || containerHeight <= 0) return designY;
-    return -containerHeight / 2 + toastHeight / 2 + TOAST_MODAL_BOTTOM_MARGIN_PX;
-}
-
 // ─── 括號詞不斷行（PROG-2-10127）：「【才思出眾】」這類詞不可被換行拆成兩半 ───
 
 const BRACKET_PAIRS: Readonly<Record<string, string>> = { '【': '】', '「': '」', '『': '』', '（': '）', '《': '》' };

@@ -1,5 +1,6 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
+import type { SupportRole, SupportSlotInput } from '../../core/systems/BattleSupportRow';
 import { Color, Node } from 'cc';
 
 /**
@@ -19,6 +20,10 @@ export interface IBattleHUDLike {
     /** 守城戰我方城寨血條（PROG-2-9430）；只有玩家是守方時開啟；舊 HUD 不實作 */
     setDefenseFortressBarVisible?(visible: boolean, maxHp?: number): void;
     setEnemyName(name: string): void;
+    /** 頂列「季節・天氣」標籤（主戰場UI規格書 §6.3）；舊 HUD 不實作 */
+    setBattleEnvironment?(weather: string | null, season: number): void;
+    /** 頂部右側敵方軍師小 chip（規格 §2.1 3a）；null＝沒有軍師、不顯示 */
+    setEnemyStrategist?(info: { id: string; name: string } | null): void;
     refresh(turn: number, food: number, maxFood: number, playerHp: number, playerMaxHp: number, enemyHp: number, enemyMaxHp: number): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     playerSpBarNode: Node | null;
@@ -36,6 +41,14 @@ export interface IStrategistHudLike {
     ensureMounted(): Promise<void>;
     setView(view: StrategistHudView): void;
     playSurge(): void;
+}
+
+/** 底部輔助將領排（主戰場UI規格書 §2.6，PROG-2-10391） */
+export interface ISupportRowLike {
+    node: Node;
+    /** 設定部分或全部槽位內容；沒傳的角色維持原值 */
+    setSlots(inputs: Partial<Record<SupportRole, SupportSlotInput>>): void;
+    closeCard(): void;
 }
 
 export interface IBattleLogLike {
@@ -68,6 +81,8 @@ export interface IResultPopupLike {
     setReplayAllowed?(allowed: boolean): void;
     /** 下一次結算窗的「下一步建議」按鈕文字；null＝不顯示（戰敗敗因診斷，PROG-2-9712） */
     setDefeatAdvice?(label: string | null): void;
+    /** 下一次結算窗的阿米敗戰小教學卡（文字已翻好）；null＝不顯示（PROG-2-10322） */
+    setAmiCard?(card: { tag: string; line: string; name: string; retry: string } | null): void;
     /** 下一次結算窗的戰報重點三列（首功、最強技能、勝敗原因）；空陣列＝直接顯示完整明細（PROG-2-10137） */
     setHighlights?(rows: readonly { key: string; value: string }[] | null): void;
     /** 勝敗停頓期間先載主將頭像，結算窗開出來不先閃剪影（PROG-2-9427） */
@@ -110,9 +125,9 @@ export interface IDeployRuntimeLike {
     updateDp(food: number): void;
     selectLane(lane: number): void;
     deploySelected(): void;
-    showToast(message: string, duration?: number, options?: { color?: Color; key?: string }): void;
+    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string }): void;
     /** 回合開始橫幅；舊版 DeployPanel 沒有時呼叫端退回 showToast（PROG-2-1888） */
-    showTurnBanner?(text: string, color: Color, durationSec: number): void;
+    showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
     setEnemyThinkingVisible?(visible: boolean): void;
     setTroopSlotButtonsVisible(visible: boolean): void;

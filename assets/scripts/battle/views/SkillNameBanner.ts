@@ -9,9 +9,12 @@
 import { Color, Graphics, Label, Node, Tween, UIOpacity, UITransform, tween, view } from 'cc';
 import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
+import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText } from '../shared/SkillCastPresentation';
 
 const BANNER_NODE = 'SkillNameBanner';
+/** 優先序層級 id（battle-overlay-priority.json）：招式名橫幅在播時，回合橫幅以下的提示讓路（PROG-2-10331） */
+const OVERLAY_LAYER = 'skillBanner';
 const BANNER_WIDTH = 760;
 const BANNER_HEIGHT = 96;
 const SIDE_COLORS: Record<SkillBannerItem['side'], { text: Color; edge: Color }> = {
@@ -25,11 +28,17 @@ export class SkillNameBanner {
   private bg: Graphics | null = null;
   private fade: UIOpacity | null = null;
   private readonly queue = new SkillBannerQueue();
+  private offOverlay: (() => void) | null = null;
+  /** 勝敗橫幅出現過：整場戰鬥已結算，之後的招式名都是過期的，一律丟棄（destroy 時歸零） */
+  private resultSeen = false;
 
   constructor(private readonly getParent: () => Node | null) {}
 
   /** 要求顯示一條招式名；正在顯示同一方的就合併，否則排隊。 */
   public push(item: SkillBannerItem): void {
+    this.ensureSubscription();
+    // 勝敗結算後、或勝敗橫幅正在場上：招式名直接丟棄，不排隊、不在結算後才冒出來
+    if (!battleOverlayArbiter().admitsSkillName(Date.now(), this.resultSeen)) return;
     const result = this.queue.push(item, this.now());
     if (result === 'queued') return;
     const showing = this.queue.showing;
@@ -38,8 +47,32 @@ export class SkillNameBanner {
     this.play(result === 'show');
   }
 
-  public destroy(): void {
+  /** 訂閱登記簿：勝敗橫幅開播 → 立刻收掉招式名並清空排隊；回合橫幅開播 → 只清排隊（正在播的播完，回合橫幅等它）。 */
+  private ensureSubscription(): void {
+    if (this.offOverlay) return;
+    this.offOverlay = battleOverlayArbiter().subscribe((e) => {
+      const arb = battleOverlayArbiter();
+      if (arb.rankOf(e.layer) > arb.rankOf(OVERLAY_LAYER)) { this.resultSeen = true; this.hideNow(); }
+      else if (e.layer === 'turnBanner') this.dropPending();
+    });
+  }
+
+  private dropPending(): void {
+    const cur = this.queue.showing;
     this.queue.clear();
+    if (cur) this.queue.push({ side: cur.side, caster: cur.caster, names: [...cur.names] }, this.now());
+  }
+
+  private hideNow(): void {
+    this.queue.clear();
+    if (this.fade) { Tween.stopAllByTarget(this.fade); this.fade.opacity = 0; }
+    battleOverlayArbiter().release(OVERLAY_LAYER);
+  }
+
+  public destroy(): void {
+    this.offOverlay?.(); this.offOverlay = null; this.resultSeen = false;
+    this.queue.clear();
+    battleOverlayArbiter().release(OVERLAY_LAYER);
     if (this.fade) Tween.stopAllByTarget(this.fade);
     if (this.node?.isValid) this.node.destroy();
     this.node = null; this.label = null; this.bg = null; this.fade = null;
@@ -116,13 +149,16 @@ export class SkillNameBanner {
     node.setSiblingIndex(node.parent ? node.parent.children.length - 1 : 0);
     const t = SKILL_CAST_TIMING;
     if (!fresh) fade.opacity = 255;
+    battleOverlayArbiter().claim(OVERLAY_LAYER, Date.now(), (t.bannerFadeInSec + t.bannerHoldSec + t.bannerFadeOutSec) * 1000);
     tween(fade)
       .to(fresh ? t.bannerFadeInSec : 0.05, { opacity: 255 })
       .delay(t.bannerHoldSec)
       .to(t.bannerFadeOutSec, { opacity: 0 })
       .call(() => {
         const next = this.queue.finish(this.now());
-        if (next) { this.render(next); this.play(true); }
+        if (next && !this.resultSeen) { this.render(next); this.play(true); return; }
+        this.queue.clear();
+        battleOverlayArbiter().release(OVERLAY_LAYER);
       })
       .start();
   }

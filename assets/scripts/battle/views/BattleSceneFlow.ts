@@ -56,9 +56,10 @@ export class BattleSceneFlow {
     void this.restartBattle();
   }
 
-  public async restartBattle(): Promise<void> {
+  /** 重新開戰；回傳是否真的開戰（沒有戰場控制器時回 false，阿米免費重打靠它決定用不用券） */
+  public async restartBattle(): Promise<boolean> {
     const ctrl = this.ctx.getCtrl();
-    if (!ctrl) return;
+    if (!ctrl) return false;
 
     this.ctx.setIsAdvancingTurn(false);
     this.ctx.clearCombatVisualQueue();
@@ -117,6 +118,7 @@ export class BattleSceneFlow {
     hud?.setEnemyGeneralId(egId);
     hud?.setPlayerName(pg.name);
     hud?.setEnemyName(eg.name);
+    hud?.setBattleEnvironment?.(ctrl.state.weather, services().session.gameTime.currentSeason);
     // 守城戰我方城寨血條（PROG-2-9430）：再戰一次也照守方顯示
     hud?.setDefenseFortressBarVisible?.(ctrl.state.siegeDefender === Faction.Player, ctrl.state.playerFortressMaxHp);
     hud?.setFortressHp(Faction.Player, ctrl.state.playerFortressHp);
@@ -144,6 +146,7 @@ export class BattleSceneFlow {
     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
 
     this.ctx.refreshBattleViews();
+    return true;
   }
 
   public presentSceneGambitFeedback(): void {

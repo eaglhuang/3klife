@@ -283,6 +283,48 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_PF_BOND_2",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 2 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_3",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 3 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_4",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 4 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_5",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 5 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_NICKNAME",
+      "kind": "reward",
+      "effects": [{ "kind": "prenatalNickname", "weight": 0.03 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_ORPHAN_FRIEND",
+      "kind": "reward",
+      "effects": [{ "kind": "friendship", "amount": 2 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_MOONPARTY_GIFT_BRAVE",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
@@ -315,6 +357,20 @@
       "kind": "reward",
       "effects": [{ "kind": "friendship", "amount": 1 }],
       "sources": ["fun03"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_FIRST_FIND",
+      "kind": "reward",
+      "effects": [{ "kind": "fame", "amount": 20 }, { "kind": "title", "id": "life_first_finder" }],
+      "sources": ["life_first_find"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_WORLD_FIRST",
+      "kind": "reward",
+      "effects": [{ "kind": "fame", "amount": 60 }, { "kind": "title", "id": "life_world_first" }],
+      "sources": ["life_world_first"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     }
   ],

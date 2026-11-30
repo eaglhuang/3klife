@@ -99,6 +99,11 @@ class LockAdapter {
         return derived && derived.ok ? (labels[derived.source] || derived.source || '') : '';
     }
 
+    getDefaultAgentSourceKey() {
+        const derived = deriveAgentIdentity({ cwd: this.projectRoot });
+        return derived && derived.ok ? String(derived.source || '') : '';
+    }
+
     getDefaultAgentName() {
         const derived = deriveAgentIdentity({ cwd: this.projectRoot });
         if (derived && derived.ok && derived.agentName) {

@@ -77,13 +77,13 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.equals(null, resolveBattleButtonVisual(T, 'secondary', 'normal').glow);
     });
 
-    suite.test('主要鈕：結束回合朱漆、出陣金漆、次要鈕深漆木，三者底色不同；退出鈕為偏紅邊', () => {
+    suite.test('主要鈕：結束回合墨綠、出陣金漆、次要鈕深漆木，三者底色不同；退出鈕為偏紅邊；結束回合不得用紅（紅＝敵方）', () => {
         const key = (v: any): string => JSON.stringify(resolveBattleButtonVisual(T, v, 'normal').top);
-        assert.equals(3, new Set([key('crimson'), key('gold'), key('secondary')]).size);
+        assert.equals(3, new Set([key('jade'), key('gold'), key('secondary')]).size);
         const [r, g, b] = parseHexColor(T.variants.danger.border);
         assert.isTrue(r > g * 2 && r > b * 2, '退出鈕外框要偏紅');
-        const crimson = parseHexColor(T.variants.crimson.top);
-        assert.isTrue(crimson[0] > crimson[1] * 2, '朱漆偏紅');
+        const jade = parseHexColor(T.variants.jade.top);
+        assert.isTrue(jade[1] > jade[0] * 1.5 && jade[1] > jade[2], '墨綠偏綠，不偏紅');
     });
 
     suite.test('狀態優先序：禁用 > 按下 > 啟用中 > 一般', () => {
@@ -132,7 +132,7 @@ export function createBattleRightUiB1Suite(): TestSuite {
 
     // ── 3. 版面 ──────────────────────────────────────────────
     suite.test('頂欄功能鈕：5 顆橫排在頂欄範圍內、觸控 ≥48px（1280×720 等效）、不貼戰場右緣', () => {
-        const log = json('assets/resources/ui-spec/layouts/battle-log-main.json').root;
+        const log = find(json('assets/resources/ui-spec/layouts/battle-log-main.json').root, 'SidePanelRoot');
         const bar = find(log, 'ControlBar');
         const kids = FN_BUTTONS.map(n => find(bar, n));
         assert.isTrue(kids.every(Boolean), '五個功能鈕都在');
@@ -154,12 +154,13 @@ export function createBattleRightUiB1Suite(): TestSuite {
     });
 
     suite.test('戰報本體展開位置：右下、指令座左側，不蓋頂欄與棋盤右緣', () => {
-        const log = json('assets/resources/ui-spec/layouts/battle-log-main.json').root;
-        const panel = find(log, 'BattleLogPanel');
+        // PROG-2-10387：戰報本體改貼全螢幕根節點的右下（bottom 錨點），4:3 與手機橫式不再位移
+        const root = json('assets/resources/ui-spec/layouts/battle-log-main.json').root;
+        const panel = find(root, 'BattleLogPanel');
         const W = 1920, H = 1080;
-        const rootX = W - log.widget.right - log.width, rootY = log.widget.top;
-        const x = rootX + log.width - panel.widget.right - panel.width;
-        const y = rootY + panel.widget.top;
+        assert.equals(undefined, panel.widget.top, '戰報本體不得再用 top 絕對座標');
+        const x = W - panel.widget.right - panel.width;
+        const y = H - panel.widget.bottom - panel.height;
         const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
         const dockX = W - dock.widget.right - dock.width;
         assert.isTrue(x + panel.width <= dockX, '戰報本體右緣在指令座左側');
@@ -249,7 +250,8 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.isFalse(log.includes('op.opacity = active ? 180 : 255'), '舊的暗亮表示應移除');
         assert.isFalse(log.includes('op.opacity = active ? 255 : 130'), '舊的暗亮表示應移除');
         const act = read('assets/scripts/ui/components/ActionCommandComposite.ts');
-        assert.contains(act, "variant: 'crimson'");
+        assert.contains(act, "variant: 'jade'");
+        assert.isFalse(act.includes("variant: 'crimson'"), '結束回合不可回到紅色（紅＝敵方）');
         assert.contains(act, "variant: 'gold'");
         assert.contains(act, '.setDisabled(');
         const hud = read('assets/scripts/ui/components/BattleHUDComposite.ts');

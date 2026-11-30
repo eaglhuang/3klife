@@ -29,8 +29,12 @@ export function parseAudioPrefs(raw: string | null | undefined): AudioPrefs {
     }
 }
 
-/** 開關按鈕文字，例如「音樂：開」 */
-export function audioToggleText(kind: 'bgm' | 'sfx', muted: boolean): string {
+/** 翻譯函式（services().i18n.t 的形狀）；單元測試不給就用繁中預設字 */
+export type SettingsTranslate = (key: string) => string;
+
+/** 開關按鈕文字，例如「音樂：開」；給 t 時走 i18n（battle.settings.bgm.on 等），語系隨設定切換 */
+export function audioToggleText(kind: 'bgm' | 'sfx', muted: boolean, t?: SettingsTranslate): string {
+    if (t) return t(`battle.settings.${kind}.${muted ? 'off' : 'on'}`);
     return `${kind === 'bgm' ? '音樂' : '音效'}：${muted ? '關' : '開'}`;
 }
 
@@ -44,7 +48,8 @@ export function retreatClick(armedAt: number | null, now: number): { confirmed: 
     return { confirmed: false, armedAt: now };
 }
 
-export function retreatButtonText(armed: boolean): string {
+export function retreatButtonText(armed: boolean, t?: SettingsTranslate): string {
+    if (t) return t(armed ? 'battle.settings.retreat.armed' : 'battle.settings.retreat');
     return armed ? '確定撤退？再按一次' : '撤退（判定戰敗）';
 }
 
@@ -69,4 +74,14 @@ export function saveJuicePrefs(prefs: JuicePrefs): boolean {
     } catch {
         return false;
     }
+}
+
+/** 命中頓格開關按鈕的 i18n 鍵（預設開；PROG-2-10266）。 */
+export function hitStopToggleKey(enabled: boolean): string {
+    return enabled ? 'battle.settings.hitstop.on' : 'battle.settings.hitstop.off';
+}
+
+/** 切換命中頓格偏好：回傳新偏好（不改傳入物件），鏡頭震動維持原值。 */
+export function toggleHitStopPref(prefs: JuicePrefs): JuicePrefs {
+    return { ...prefs, hitStop: !prefs.hitStop };
 }

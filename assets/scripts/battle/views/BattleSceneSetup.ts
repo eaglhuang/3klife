@@ -79,6 +79,9 @@ export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void 
     if (uiCam) {
       uiCam.clearFlags     = Camera.ClearFlag.DEPTH_ONLY;
       uiCam.targetTexture  = null;
+      // Canvas 預設相機的可見層含 DEFAULT，3D 棋盤／陣營環／陰影會被 Main Camera 與 UI 相機各畫一次（PROG-2-10338 實測 3D draw 全部加倍）。
+      // 戰場的 2D 節點一律在 UI_2D 層，所以 UI 相機拿掉 DEFAULT 只少畫重複的 3D，畫面不變。
+      uiCam.visibility &= ~Layers.Enum.DEFAULT;
     }
   }
 
@@ -159,10 +162,11 @@ export function addBackgroundSwitchUI(
   const btnNode = new Node("BtnSwitchBG");
   btnNode.layer = Layers.Enum.UI_2D;
   debugRoot.addChild(btnNode);
-  btnNode.setPosition(800, 480, 0); // 右上角
+  // 開發用按鈕放頂列左半的空檔（「展開教學」與戰場名稱之間），不壓在右上角功能鈕列上（PROG-2-10289）
+  btnNode.setPosition(-450, 497, 0);
 
   const tf = btnNode.addComponent(UITransform);
-  tf.setContentSize(160, 50);
+  tf.setContentSize(150, 44);
 
   const sprite = btnNode.addComponent(Sprite);
   sprite.type = Sprite.Type.SIMPLE;

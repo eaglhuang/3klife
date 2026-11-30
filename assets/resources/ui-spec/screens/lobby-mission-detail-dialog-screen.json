@@ -18,8 +18,6 @@
       "intelFogVisible",
       "intelHintLabel",
       "selectedGeneralLabel",
-      "volunteerBadgeVisible",
-      "volunteerBadgeLabel",
       "generalSelectHintLabel",
       "costFoodValueLabel",
       "costFoodRatio",
@@ -32,7 +30,6 @@
       "costTimeRatio",
       "rewardBaseLabel",
       "rewardPerfectLabel",
-      "aiDelegateChecked",
       "aiDelegateHintLabel",
       "envScoutTerrainLine",
       "envScoutWeatherLine"
@@ -43,7 +40,11 @@
     "state": "smoke-military-partial"
   },
   "validation": {
-    "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
     "allowMissingSkin": false
   }
 }

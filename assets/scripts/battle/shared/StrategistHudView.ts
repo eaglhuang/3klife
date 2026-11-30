@@ -4,7 +4,7 @@
  *
  * 摘要文字與戰場日誌同一份，面板只負責套上去。
  */
-import { strategistHudLogLine, type StrategistHudInput } from '../../core/systems/StrategistHud';
+import { strategistHudBannerLine, type StrategistHudInput } from '../../core/systems/StrategistHud';
 import { wisdomFillRatio, wisdomMeterText, wisdomMeterValueText } from './WisdomMeter';
 
 export interface StrategistHudView {
@@ -20,7 +20,7 @@ export interface StrategistHudView {
 
 export function strategistHudViewOf(input: StrategistHudInput, wisdomMeter: number): StrategistHudView {
     return {
-        summaryText: strategistHudLogLine(input),
+        summaryText: strategistHudBannerLine(input),
         wisdomText: wisdomMeterText(wisdomMeter),
         wisdomValueText: wisdomMeterValueText(wisdomMeter),
         wisdomRatio: wisdomFillRatio(wisdomMeter),

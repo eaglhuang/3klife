@@ -1,4 +1,7 @@
+import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
+import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
+import type { LifeSkillsSave } from '../life/LifeWorks';
 import { normalizeMissionSave } from '../mission/MissionSave';
 import type { MissionSaveV2 } from '../mission/MissionTypes';
 import { normalizeGovernanceBoosts, type ActiveGovernanceBoost } from '../systems/GovernanceEfficiencyItem';
@@ -12,6 +15,7 @@ import { normalizePedigreeProbes } from '../systems/PedigreeProbe';
 import { isSandtableTerritory } from '../systems/SandtableTerritories';
 import type { BreedingBirthRecord } from '../systems/BreedingBirthRecord';
 import type { AnnualRankingSaveData } from '../systems/annual_ranking/AnnualRankingManager';
+import { migrateHonorWallSaveSlice, type HonorWallSaveSlice } from '../systems/HonorWallModel';
 import { normalizeBreedingBirthRecords } from '../systems/BreedingBirthRecordSave';
 import { isEmptyChildLedger, normalizeChildLedger, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
 import { isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
@@ -215,6 +219,8 @@ export interface PlayerSaveSnapshot {
     storyMeta?: StoryMeta;
     /** 人員占用登記表（PROG-2-9207 OCC-M；只存 academy／mentorAssign），空表不寫；舊檔缺值讀回為空，學府占用由學府紀錄對帳重建 */
     occupancy?: OccupancyRecord[];
+    /** 生活技能經驗（QLIFE-03，PROG-2-10343）：武將 id → 技能 id → 經驗；另有 lifeWorks 鍵放配方作品帳本（QLIFE-05，PROG-2-10361）；空時不寫，舊檔讀回為空帳本 */
+    lifeSkills?: LifeSkillsSave;
     /** 家族成員登記表（PROG-2-9441 F1）：配偶、親生、義子（含開局義子特例）、家臣子嗣、分家標記；空表不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     familyState?: FamilyStateV1;
     /** 官職狀態（OFC-03）：階位、經驗、解鎖歷史；舊檔沒有此欄位時讀回為階位 1；版號不升（扁平欄位） */
@@ -279,6 +285,8 @@ export interface PlayerSaveSnapshot {
     familySystemUnlocked?: boolean;
     /** 結緣媒人首次紅娘叩門完成旗標（PROG-2-9613）：開場教學後首次換季完成後寫入，讀檔不重複 */
     matchmakerFirstVisitDone?: boolean;
+    /** 阿米敗戰小教學狀態（PROG-2-10322）：首敗跳一次與免費重打券；全空時不寫入，舊檔沒有時視為沒出過；版號不升 */
+    amiTutor?: { shown: boolean; retryGranted: boolean; retryUsed: boolean };
     /** 新玩家開場進行中的幕 id（PROG-2-1371）：讀檔後從該幕接續；開場結束或舊檔沒有時不寫入；版號不升 */
     openingPhase?: string;
     /** 已處理的最大登入日（YYYY-MM-DD 高水位）：舊稱免費入學令已發放日；入學令每日發放已退場（PROG-2-9206），欄位保留以相容舊存檔並供離線行為判斷 */
@@ -299,6 +307,8 @@ export interface PlayerSaveSnapshot {
     pendingSceneGambit?: PendingSceneGambit;
     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
     shrineOfferingDay?: string;
+    /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
+    idleProposals?: IdleProposalSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -411,6 +421,8 @@ export interface PlayerSaveSnapshot {
     bloodlineGrowthEvents?: BloodlineGrowthSave;
     /** 史境天下風雲榜年度指標與歷年排名（PROG-2-9601 PR2） */
     annualRanking?: AnnualRankingSaveData;
+    /** 歷年榮譽牆紀錄與今年進行中快照（PROG-2-10284）；舊檔缺值讀回為空 */
+    honorWall?: HonorWallSaveSlice;
     /** 武將友誼值（PROG-2-9601 PR3 第8框架種子，稀疏儲存）：武將 ID → 友誼點數 (-100~100，負值為敵意區間；舊存檔皆 ≥0 故相容) */
     friendships?: Record<string, number>;
     /** 武將↔武將配對友誼（PROG-2-9954，只存與我方接觸者）：鍵為兩 id 排序後以 | 相接 */
@@ -786,6 +798,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeStartingTalisman(snapshot.startingTalisman) !== null ? { startingTalisman: normalizeStartingTalisman(snapshot.startingTalisman)! } : {}),
         ...(snapshot.familySystemUnlocked === true ? { familySystemUnlocked: true } : {}),
         ...(snapshot.matchmakerFirstVisitDone === true ? { matchmakerFirstVisitDone: true } : {}),
+        ...(snapshot.amiTutor !== undefined && !isAmiTutorSaveEmpty(normalizeAmiTutorSave(snapshot.amiTutor)) ? { amiTutor: normalizeAmiTutorSave(snapshot.amiTutor) } : {}),
         ...(normalizeOpeningPhaseId(snapshot.openingPhase) !== null ? { openingPhase: normalizeOpeningPhaseId(snapshot.openingPhase)! } : {}),
         ...(snapshot.itemAcquisitionLog !== undefined ? { itemAcquisitionLog: normalizeAcquisitionLog(snapshot.itemAcquisitionLog) } : {}),
         ...(normalizeEnrollGrantDay(snapshot.enrollGrantDay) !== null ? { enrollGrantDay: normalizeEnrollGrantDay(snapshot.enrollGrantDay)! } : {}),
@@ -795,6 +808,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizePendingSceneGambit(snapshot.pendingSceneGambit) ? { pendingSceneGambit: normalizePendingSceneGambit(snapshot.pendingSceneGambit)! } : {}),
         ...(snapshot.extremeTask !== undefined ? { extremeTask: normalizeExtremeTaskState(snapshot.extremeTask) } : {}),
         ...(normalizeClanPrestige(snapshot.clanPrestige) > 0 ? { clanPrestige: normalizeClanPrestige(snapshot.clanPrestige) } : {}),
+        ...(normalizeIdleProposalSave(snapshot.idleProposals) ? { idleProposals: normalizeIdleProposalSave(snapshot.idleProposals)! } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
@@ -817,6 +831,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(isEmptyFamilyState(normalizeFamilyState(snapshot.familyState)) ? {} : { familyState: normalizeFamilyState(snapshot.familyState) }),
         ...(snapshot.legendaryMentoringUsedIds !== undefined ? { legendaryMentoringUsedIds: normalizeLegendaryMentoringUsedIds(snapshot.legendaryMentoringUsedIds) } : {}),
         ...(snapshot.annualRanking !== undefined ? { annualRanking: snapshot.annualRanking } : {}),
+        ...(snapshot.honorWall !== undefined ? { honorWall: migrateHonorWallSaveSlice(snapshot.honorWall) } : {}),
         ...(snapshot.friendships !== undefined ? { friendships: snapshot.friendships } : {}),
         ...(snapshot.friendshipPairs !== undefined ? { friendshipPairs: snapshot.friendshipPairs } : {}),
         ...(snapshot.friendshipActionLog !== undefined ? { friendshipActionLog: snapshot.friendshipActionLog } : {}),

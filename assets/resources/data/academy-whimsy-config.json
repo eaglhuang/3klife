@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "collectionId": "collection.childWhimsy",
+  "assessmentRounds": [6, 12, 18, 24, 30],
+  "yearLength": 12,
+  "burstRounds": [13, 25],
+  "trigger": {
+    "base": 0.15,
+    "selfRaisedBonus": 0.08,
+    "resonanceStepPct": 20,
+    "resonanceStepBonus": 0.03,
+    "resonanceBonusCap": 0.15,
+    "pMin": 0.05,
+    "pMax": 0.6
+  },
+  "choices": {
+    "scold": { "academicExp": 3 },
+    "keep": { "mentorBond": 3, "secretHintWeightDelta": 10 }
+  },
+  "insight": { "perPaperBonus": 0.03, "cap": 0.06 },
+  "secretHintWeightCap": 20,
+  "burstBonusCap": 0.25,
+  "duplicateAcademicExp": 2,
+  "whimsyFactor": { "key": "whimsy_thought", "color": "white", "stars": 1, "minPapers": 2, "minBeastStage": 2,
+    "battleEffect": { "kind": "firstCastTpCut", "tpCut": 1, "minTp": 1, "provisional": true } },
+  "familyTalk": { "collectionRatio": 0.6, "minGraduationGrade": "B", "requireSecondGen": true, "unlockEvent": "family.talk.unlocked" },
+  "sageMentors": ["zhuge-liang", "pang-tong", "guo-jia", "xu-shu", "xun-yu", "sima-yi", "sima-hui"],
+  "academyNpcs": [{ "id": "sima-hui", "name": "司馬徽", "title": "水鏡先生", "academyOnly": true, "inRoster": false }],
+  "categories": {
+    "object": "器物幻象",
+    "ambition": "古怪志向",
+    "math": "奇異算學"
+  },
+  "entries": [
+    { "id": "whm_obj_01", "category": "object", "paper": "題目：畫出你最想要的東西。孩子畫了一塊會發光的長方形方塊，說：「用手指滑一滑，就有好多人在裡面講話。」", "adult": "大人看了半天，沒看懂這是什麼。" },
+    { "id": "whm_obj_02", "category": "object", "paper": "題目：說說你想要的車子。孩子寫：「我要不用馬、自己會跑的鐵盒子，坐裡面不會累，還有冷風。」", "adult": "大人摸摸孩子的頭，問他有沒有發燒。" },
+    { "id": "whm_obj_03", "category": "object", "paper": "題目：夜裡讀書怎麼辦？孩子答：「按一下牆上的小塊塊，整間房間就亮了，不用點蠟燭。」", "adult": "大人看了看牆，牆上什麼也沒有。" },
+    { "id": "whm_obj_04", "category": "object", "paper": "題目：你想跟遠方的人說話嗎？孩子畫了一塊薄薄的小板子，貼在耳朵上，說：「這樣隔幾千里也聽得到。」", "adult": "大人嘆氣：「這孩子最近是不是睡太少。」" },
+    { "id": "whm_obj_05", "category": "object", "paper": "題目：天上有什麼？孩子寫：「有一隻很大的鐵鳥，肚子裡坐滿了人，還會在雲上面請大家吃點心。」", "adult": "大人抬頭看了看天，只有幾隻麻雀。" },
+    { "id": "whm_amb_01", "category": "ambition", "paper": "題目：你長大想做什麼？孩子寫：「我要當網紅。」旁邊還畫了很多人在拍手。", "adult": "大人問：「網……紅？是紅色的網嗎？」" },
+    { "id": "whm_amb_02", "category": "ambition", "paper": "題目：你長大想做什麼？孩子寫：「我要當上班族，週末要放假，還要準時下班。」", "adult": "大人說：「軍人都沒有週末，你想太多了。」" },
+    { "id": "whm_amb_03", "category": "ambition", "paper": "題目：你長大想做什麼？孩子寫：「我要開直播賣燒餅，一邊烤一邊跟大家聊天。」", "adult": "大人點點頭，但完全不知道哪裡奇怪。" },
+    { "id": "whm_amb_04", "category": "ambition", "paper": "題目：你長大想做什麼？孩子寫：「我要當外送員，把熱熱的飯送到別人家門口，還要打五顆星。」", "adult": "大人皺眉：「五顆星是什麼星？」" },
+    { "id": "whm_amb_05", "category": "ambition", "paper": "題目：你長大想做什麼？孩子寫：「我要睡到自然醒，領薪水，還有年終獎金。」", "adult": "大人嘆氣：「這志向，倒是很踏實。」" },
+    { "id": "whm_mat_01", "category": "math", "paper": "題目：算一算，三個人分兩塊餅。孩子答：「用一條線代表餅，叫 x，再解出來。」", "adult": "大人問：「叉……是什麼？」" },
+    { "id": "whm_mat_02", "category": "math", "paper": "題目：圓有多大？孩子答：「圓的周長除以直徑，是 3.14159，後面永遠寫不完。」", "adult": "大人說：「永遠寫不完，那還怎麼收帳。」" },
+    { "id": "whm_mat_03", "category": "math", "paper": "題目：什麼都沒有算什麼數？孩子畫了一個圈圈，寫：「這叫零，什麼都沒有，但是很重要。」", "adult": "大人說：「什麼都沒有，怎麼會重要。」" },
+    { "id": "whm_mat_04", "category": "math", "paper": "題目：路程怎麼算？孩子寫：「速度乘以時間等於距離，所以遲到就是跑太慢。」", "adult": "大人說：「這倒是對，可是你別拿來頂嘴。」" },
+    { "id": "whm_mat_05", "category": "math", "paper": "題目：一百個人排隊領糧。孩子答：「先算每分鐘發幾個，再看會排幾分鐘，這叫效率。」", "adult": "大人說：「效率？我們只說快一點。」" }
+  ],
+  "texts": {
+    "popupTitle": "學府考卷",
+    "amiIntro": "阿米：「這張考卷看起來有點怪怪的，您想怎麼處理？」",
+    "scoldLabel": "斥為胡言，罰抄論語",
+    "keepLabel": "默默收下考卷",
+    "scoldResult": "{mentor}皺眉說：「胡言亂語！」{child}乖乖抄了論語。學業 +3。",
+    "keepResult": "你默默把考卷收進袖子，{child}偷偷笑了。師徒情誼 +3。",
+    "keepSageResult": {
+      "zhuge-liang": "諸葛亮看了很久，什麼也沒說，只把考卷小心收進書匣。師徒情誼 +3。",
+      "pang-tong": "龐統哈哈一笑：「這孩子畫得有意思。」他把考卷折好收起來。師徒情誼 +3。",
+      "guo-jia": "郭嘉挑了挑眉：「有趣，先留著。」師徒情誼 +3。",
+      "xu-shu": "徐庶輕輕點頭，把考卷夾進書裡。師徒情誼 +3。",
+      "xun-yu": "荀彧默默看完，把考卷整整齊齊收好。師徒情誼 +3。",
+      "sima-yi": "司馬懿看了考卷一眼，什麼都沒說，嘴角卻動了一下。師徒情誼 +3。",
+      "sima-hui": "司馬徽捋著鬍子笑道：「好，好，好。」他把考卷收進水鏡台的書架。師徒情誼 +3。"
+    },
+    "duplicateNote": "這種怪答案家裡已經有人寫過了，轉成 {exp} 點學業經驗。",
+    "recordedNote": "考卷收進童言圖鑑。"
+  }
+}

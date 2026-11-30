@@ -1,6 +1,7 @@
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
+import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
 import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, BlockInputEvents, UITransform } from "cc";
@@ -39,12 +40,13 @@ import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
+import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { setupCameraForBoard, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
-import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
 import { resolveDefenseTurnLimit, siegeDefenderOf } from "../../core/systems/DefenseBattle";
 
@@ -364,6 +366,8 @@ export class BattleScene extends Component {
       this.sceneContext.battleLogPanel = this.battleLogPanel;
       this.sceneContext.battleScenePanel = this.battleScenePanel;
       this.sceneContext.strategistHud = ensureStrategistHud(canvas, (this.hud as any)?.node ?? null);
+      // 底部輔助將領排（規格 §2.6）：疊在智謀條之上、提示層之下
+      this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);
       // 點 HUD 頭像叫出的主將快覽小窗（PROG-2-1864）
       ensureGeneralQuickView(canvas);
       this.sceneContext.boardRenderer = this.boardRenderer;
@@ -427,7 +431,9 @@ export class BattleScene extends Component {
 
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
-      this.unitRenderer = (ensureUnitRenderer(this.unitRenderer, this.node.scene, this.boardRenderer, this.getMainCamera(), canvas) ?? this.unitRenderer) as UnitRenderer;
+      const labelCanvas = this.getCanvasNode();
+      if (labelCanvas && !labelCanvas.getComponent(BattleLabelBatcher)) labelCanvas.addComponent(BattleLabelBatcher);
+      this.unitRenderer =(ensureUnitRenderer(this.unitRenderer, this.node.scene, this.boardRenderer, this.getMainCamera(), canvas) ?? this.unitRenderer) as UnitRenderer;
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.boardCamera = this.getMainCamera();
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] unitRenderer 已連結: ${!!this.unitRenderer}`);
@@ -452,6 +458,10 @@ export class BattleScene extends Component {
       this.hud?.setPlayerName(pg.name);
       this.hud?.setEnemyName(eg.name);
       this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name));
+      this.hud?.setBattleEnvironment?.(this.ctrl.state.weather, services().session.gameTime.currentSeason);
+      // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
+      const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;
+      this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
       // 守城戰顯示我方城寨血條（PROG-2-9430）
       this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
       this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
@@ -528,6 +538,7 @@ export class BattleScene extends Component {
         onGeneralDuelRequest: () => this._onGeneralDuelRequest(),
         onBoardPlacement: (x, y) => this.turnFlowManager?.doDeployRaycast(x, y),
         onReplay: () => this.onReplay(),
+        onReplayAsync: () => this.restartBattle(),
         onBack: () => this._onBackToLobby(),
         onAutoPlayStarted: () => this.turnFlowManager?.scheduleAutoPlayEndTurn(),
       });
@@ -721,8 +732,8 @@ export class BattleScene extends Component {
 
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
-  private async restartBattle(): Promise<void> {
-    await this.sceneFlow?.restartBattle();
+  private async restartBattle(): Promise<boolean> {
+    return restartBattleStarted(this.sceneFlow);
   }
 
   private getCanvasNode(): Node | null {

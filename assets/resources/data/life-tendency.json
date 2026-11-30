@@ -1,0 +1,100 @@
+{
+  "schema": "life-tendency.v1",
+  "_comment": "QLIFE-05。後天個性傾向，不取代原本個性。戰場相關權重不在此開（需戰場專家確認）。數值 PM 暫定。",
+  "traits": [
+    {
+      "id": "patience",
+      "nameKey": "life.trait.patience",
+      "name": "耐心"
+    },
+    {
+      "id": "bold",
+      "nameKey": "life.trait.bold",
+      "name": "剛直"
+    },
+    {
+      "id": "caring",
+      "nameKey": "life.trait.caring",
+      "name": "細心"
+    },
+    {
+      "id": "wit",
+      "nameKey": "life.trait.wit",
+      "name": "機靈"
+    },
+    {
+      "id": "calm",
+      "nameKey": "life.trait.calm",
+      "name": "沉穩"
+    },
+    {
+      "id": "social",
+      "nameKey": "life.trait.social",
+      "name": "好客"
+    },
+    {
+      "id": "daring",
+      "nameKey": "life.trait.daring",
+      "name": "膽大"
+    },
+    {
+      "id": "craft",
+      "nameKey": "life.trait.craft",
+      "name": "巧手"
+    }
+  ],
+  "gainDivisor": 100,
+  "hobbyGainMul": 1.2,
+  "valueMax": 100,
+  "maxShift": 0.15,
+  "toneThreshold": 60,
+  "payloadBands": [
+    40,
+    60,
+    80
+  ],
+  "payloadMax": {
+    "skills": 3,
+    "tendencies": 2,
+    "quirks": 2
+  },
+  "peerFriendBonus": 0.03,
+  "quirk": {
+    "lv4Chance": 1,
+    "lv5SecondChance": 0.25,
+    "max": 2
+  },
+  "decisionWeights": {
+    "patience": {
+      "wait": 0.3,
+      "defend": 0.2
+    },
+    "bold": {
+      "duel": 0.3
+    },
+    "social": {
+      "invite": 0.3,
+      "gift": 0.2
+    },
+    "caring": {
+      "visitSick": 0.3,
+      "giveMedicine": 0.2
+    },
+    "wit": {
+      "study": 0.2
+    },
+    "calm": {
+      "rest": 0.2
+    },
+    "daring": {
+      "explore": 0.3
+    },
+    "craft": {
+      "craft": 0.3
+    }
+  },
+  "combatWeights": {
+    "enabled": false,
+    "_note": "需戰場專家確認，第一批不開"
+  }
+}

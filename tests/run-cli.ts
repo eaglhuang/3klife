@@ -13,16 +13,22 @@ import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
 import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
+import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
+import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
 import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
 import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
+import { createYearEndCeremonyOrderSuite } from './YearEndCeremonyOrder.test';
 import { createYearEndCeremonyDataSuite } from './YearEndCeremonyData.test';
 import { createYearEndCeremonyCrowdSuite } from './YearEndCeremonyCrowd.test';
 import { createYearEndCeremonyPodiumSuite } from './YearEndCeremonyPodium.test';
 import { createYear1GoalsSuite } from './Year1Goals.test';
+import { createHeroWishesSuite } from './HeroWishes.test';
 import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
 import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
 import { createFunStageLinesSuite } from './FunStageLines.test';
+import { createStreetPraiseSuite } from './StreetPraise.test';
+import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -93,13 +99,19 @@ if (typeof window === 'undefined') {
     runner.register(createBondingJealousyMountSuite());
     runner.register(createYearEndCeremonyPanelSuite());
     runner.register(createYearEndCeremonyMountSuite());
+    runner.register(createYearEndCeremonyOrderSuite());
     runner.register(createYearEndCeremonyDataSuite());
     runner.register(createYearEndCeremonyCrowdSuite());
     runner.register(createYearEndCeremonyPodiumSuite());
     runner.register(createYear1GoalsSuite());
+    runner.register(createHeroWishesSuite());
+    runner.register(createLifeSkillWorksSuite());
+    runner.register(createHeroRequestsSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
     runner.register(createFunStageLinesSuite());
+    runner.register(createStreetPraiseSuite());
+    runner.register(createFunPrenatalFamilySuite());
 
     const summary = await runner.runAll(layerFilter);
 

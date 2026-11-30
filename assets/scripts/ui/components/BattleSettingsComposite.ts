@@ -9,10 +9,13 @@
  */
 import { _decorator, BlockInputEvents, Button, Label, tween, UIOpacity } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
+import { BattleButtonStyle } from './BattleButtonStyle';
+import { styleBattleDialogButton } from './BattleDialogStyle';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
-import { audioToggleText, retreatButtonText, retreatClick } from '../../core/systems/BattleSettingsView';
+import { audioToggleText, hitStopToggleKey, loadJuicePrefs, retreatButtonText, retreatClick, saveJuicePrefs, toggleHitStopPref } from '../../core/systems/BattleSettingsView';
+import { applyJuicePrefs, parseBattleJuice, setBattleJuice } from '../../battle/shared/BattleJuice';
 
 const { ccclass } = _decorator;
 
@@ -21,10 +24,18 @@ export class BattleSettingsComposite extends CompositePanel {
     private _isMounted = false;
     private _bgmLabel: Label | null = null;
     private _sfxLabel: Label | null = null;
+    private _hitStopLabel: Label | null = null;
     private _retreatLabel: Label | null = null;
     private _retreatArmedAt: number | null = null;
+    /** 開關型按鈕的外觀（開＝金邊亮起）；單元測試的假節點沒有尺寸時為 null */
+    private _bgmStyle: BattleButtonStyle | null = null;
+    private _sfxStyle: BattleButtonStyle | null = null;
+    private _hitStopStyle: BattleButtonStyle | null = null;
+    private _unsubLocale: (() => void) | null = null;
 
     protected onDestroy(): void {
+        this._unsubLocale?.();
+        this._unsubLocale = null;
         this.unmount();
         this._isMounted = false;
     }
@@ -57,18 +68,34 @@ export class BattleSettingsComposite extends CompositePanel {
         if (!this.node.getComponent(BlockInputEvents)) this.node.addComponent(BlockInputEvents);
         this._bgmLabel = binder.getNode('BtnBgm')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._sfxLabel = binder.getNode('BtnSfx')?.getChildByName('Label')?.getComponent(Label) ?? null;
+        this._hitStopLabel = binder.getNode('BtnHitStop')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._retreatLabel = binder.getNode('BtnRetreat')?.getChildByName('Label')?.getComponent(Label) ?? null;
+        // 按鈕換成戰場統一的深漆銅邊外觀：音樂／音效／頓格是開關（開＝金邊），撤退偏紅邊，繼續戰鬥用金漆主按鈕
+        this._bgmStyle = styleBattleDialogButton(binder.getNode('BtnBgm'), { variant: 'secondary' });
+        this._sfxStyle = styleBattleDialogButton(binder.getNode('BtnSfx'), { variant: 'secondary' });
+        this._hitStopStyle = styleBattleDialogButton(binder.getNode('BtnHitStop'), { variant: 'secondary' });
+        styleBattleDialogButton(binder.getNode('BtnRetreat'), { variant: 'danger' });
+        styleBattleDialogButton(binder.getNode('BtnResume'), { variant: 'gold', captionKey: 'battle.settings.resume' });
+        this._unsubLocale?.();
+        this._unsubLocale = services().i18n.onLocaleChanged(() => this._render());
         binder.getNode('BtnBgm')?.on(Button.EventType.CLICK, this._onBgmClick, this);
         binder.getNode('BtnSfx')?.on(Button.EventType.CLICK, this._onSfxClick, this);
+        binder.getNode('BtnHitStop')?.on(Button.EventType.CLICK, this._onHitStopClick, this);
         binder.getNode('BtnRetreat')?.on(Button.EventType.CLICK, this._onRetreatClick, this);
         binder.getNode('BtnResume')?.on(Button.EventType.CLICK, this.hide, this);
     }
 
     private _render(): void {
         const audio = services().audio;
-        if (this._bgmLabel) this._bgmLabel.string = audioToggleText('bgm', audio.isBgmMuted());
-        if (this._sfxLabel) this._sfxLabel.string = audioToggleText('sfx', audio.isSfxMuted());
-        if (this._retreatLabel) this._retreatLabel.string = retreatButtonText(this._retreatArmedAt !== null);
+        const t = (key: string): string => services().i18n.t(key);
+        const hitStop = loadJuicePrefs().hitStop;
+        if (this._bgmLabel) this._bgmLabel.string = audioToggleText('bgm', audio.isBgmMuted(), t);
+        if (this._sfxLabel) this._sfxLabel.string = audioToggleText('sfx', audio.isSfxMuted(), t);
+        if (this._hitStopLabel) this._hitStopLabel.string = t(hitStopToggleKey(hitStop));
+        if (this._retreatLabel) this._retreatLabel.string = retreatButtonText(this._retreatArmedAt !== null, t);
+        this._bgmStyle?.setActive(!audio.isBgmMuted());
+        this._sfxStyle?.setActive(!audio.isSfxMuted());
+        this._hitStopStyle?.setActive(hitStop);
     }
 
     private _onBgmClick(): void {
@@ -80,6 +107,16 @@ export class BattleSettingsComposite extends CompositePanel {
     private _onSfxClick(): void {
         const audio = services().audio;
         audio.setSfxMuted(!audio.isSfxMuted());
+        this._render();
+    }
+
+    /** 命中頓格開關：存偏好並立刻套到目前戰鬥（重讀 battle-juice.json 疊上偏好；讀不到沿用預設）。 */
+    private _onHitStopClick(): void {
+        const prefs = toggleHitStopPref(loadJuicePrefs());
+        saveJuicePrefs(prefs);
+        void services().resource.loadJson<unknown>('data/battle-juice', { tags: ['battle'] })
+            .catch(() => null)
+            .then((raw) => setBattleJuice(applyJuicePrefs(parseBattleJuice(raw), prefs)));
         this._render();
     }
 

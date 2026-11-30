@@ -7,6 +7,7 @@
  */
 import type { FamilyChildLedgerResult, FamilyGrowthEventsResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyResolveGrowthEventResult, FamilyTalkToChildResult } from '../../../shared/api/ApiCommands';
 import { ApiError, type ApiErrorKey } from '../../../shared/api/ApiErrors';
+import { isPrenatalFamilyEventId, type PrenatalFamilyResolveFailure } from '../../fun/FunPrenatalFamily';
 import type { LocalApiAdapter } from './LocalApiAdapter';
 
 export type GrowthEventResolveFailure = 'not-pending' | 'unknown-event' | 'unknown-option' | 'already-triggered' | 'silver-low';
@@ -30,6 +31,11 @@ export interface ChildGrowthHost {
     patInfant(childId: string): FamilyPatInfantResult;
     prenatalStatus(): FamilyPrenatalStatusResult;
     prenatalBlessing(motherId: string): FamilyPrenatalBlessingResult;
+    /** 待產期家庭小事件（PROG-2-10327）：先驗證並算出要入帳的套件；入帳成功後再標記已處理 */
+    prenatalFamilyPrepare(motherId: string, eventId: string, optionId: string):
+        | { ok: true; bundleId: string; grantKey: string; sourceRef: string; resultKey: string }
+        | { ok: false; reason: PrenatalFamilyResolveFailure };
+    prenatalFamilyCommit(motherId: string): void;
 }
 
 const RESOLVE_ARGS = ['childId', 'eventId', 'optionId'] as const;
@@ -58,12 +64,26 @@ export function registerChildGrowthCommands(adapter: LocalApiAdapter, getHost: (
 
     adapter.register('family.growthEvents', () => ({ result: requireHost().growthEvents() }));
 
+    /** 待產期家庭小事件：獎勵走 reward.claim（grantKey 去重），入帳成功才標已處理；重送只入帳一次 */
+    const resolvePrenatalFamily = async (motherId: string, eventId: string, optionId: string): Promise<{ result: FamilyResolveGrowthEventResult }> => {
+        const host = requireHost();
+        const prep = host.prenatalFamilyPrepare(motherId, eventId, optionId);
+        if (!prep.ok) {
+            const [key, message] = REASON_ERROR[prep.reason];
+            throw new ApiError(key, message);
+        }
+        await adapter.invoke('reward.claim', { bundleId: prep.bundleId, grantKey: prep.grantKey, source: { kind: 'fun05', ref: prep.sourceRef } });
+        host.prenatalFamilyCommit(motherId);
+        return { result: { childId: motherId, eventId, optionId: optionId as 'A' | 'B', resultKey: prep.resultKey, effects: {} } };
+    };
+
     adapter.register('family.resolveGrowthEvent', (args) => {
         const extra = Object.keys(args).find((key) => !(RESOLVE_ARGS as readonly string[]).includes(key));
         if (extra) throw new ApiError('FORBIDDEN_FIELD', `命令不得帶欄位 ${extra}`);
         for (const key of RESOLVE_ARGS) {
             if (typeof args[key] !== 'string' || !args[key]) throw new ApiError('INVALID_SCHEMA', `${key} 必須是非空字串`);
         }
+        if (isPrenatalFamilyEventId(args.eventId as string)) return resolvePrenatalFamily(args.childId as string, args.eventId as string, args.optionId as string);
         const out = requireHost().resolveGrowthEvent(args.childId as string, args.eventId as string, args.optionId as string);
         if (!out.ok) {
             const [key, message] = REASON_ERROR[out.reason];

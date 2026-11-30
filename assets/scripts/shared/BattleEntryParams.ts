@@ -19,6 +19,8 @@ export interface EncounterConfig {
   name: string;
   playerGeneralId: string;
   enemyGeneralId: string;
+  /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
+  enemyStrategistId?: string;
   terrain?: TerrainGrid;
   /** 對應 scene-backgrounds.json 中的 id，決定要顯示的背景圖 */
   backgroundId?: string;

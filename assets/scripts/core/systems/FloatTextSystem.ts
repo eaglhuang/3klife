@@ -1,8 +1,8 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { Camera, Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from "cc";
-import { floatPopMul } from "../../battle/shared/BattleJuice";
+import { floatCritTiltDeg, floatEvictFadeSec, floatPopMul } from "../../battle/shared/BattleJuice";
 import {
-    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth,
+    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatRealLifeMs,
     type FloatAvoidRect, type FloatTextStyle, type FloatTextType,
 } from "./FloatTextStyle";
 
@@ -61,6 +61,9 @@ export class FloatTextSystem {
     private readonly tmpUiWorldPos = new Vec3();
     private uiCameraCache: (Camera & { isValid: boolean }) | null = null;
     /** 跳字要避開的標記（例如棋盤 buff 格圖示）；由戰場註冊，離開戰場時清掉（PROG-2-9415） */
+    /** 目前正在快速淡出的被擠掉的字數（上限同 maxConcurrent） */
+    private evicting = 0;
+    private timeScaleProvider: (() => number) | null = null;
     private avoidProvider: (() => readonly FloatAvoidRect[]) | null = null;
 
     // ─────────────────────────────────────────
@@ -94,6 +97,11 @@ export class FloatTextSystem {
      * 註冊跳字要避開的標記（UI 座標，與 setup 的 uiRoot 同一層）。傳 null 取消。
      * 每次跳字只呼叫一次 provider；provider 應回傳重用的陣列，不要每次配置。
      */
+    /** 戰場倍率來源（x2／敵方回合 x1.5 等）；錯開佔位要換算成真實時間。離開戰場傳 null。 */
+    setTimeScaleProvider(provider: (() => number) | null): void {
+        this.timeScaleProvider = provider;
+    }
+
     setAvoidProvider(provider: (() => readonly FloatAvoidRect[]) | null): void {
         this.avoidProvider = provider;
     }
@@ -145,7 +153,7 @@ export class FloatTextSystem {
         // 錯開：同一錨點連續跳字依序往旁邊、往上排開；再加一點隨機，避免不同單位的字完全重疊
         // PROG-2-9402：依前一個字的存活時間與大小錯開，爆擊大字還在畫面上時後面的字不會疊上去
         const stagger = anchorKey
-            ? this.stagger.place(anchorKey, Date.now(), config.durationMs, floatEffectiveHeight(config))
+            ? this.stagger.place(anchorKey, Date.now(), floatRealLifeMs(config.durationMs, this.timeScaleProvider?.() ?? 1), floatEffectiveHeight(config))
             : { x: 0, y: 0 };
         const offsetX = (Math.random() - 0.5) * 2 * config.randomOffsetX + stagger.x + (offset?.x ?? 0);
         let startX = uiPos.x + offsetX;
@@ -157,6 +165,9 @@ export class FloatTextSystem {
         }
         entry.node.setPosition(startX, startY, 0);
         entry.node.setScale(config.startScale, config.startScale, 1);
+        // PROG-2-10317：暴擊字先歪一個角度（隨機左右），隨彈出回正時帶回彈，像蓋印章；其他字不歪
+        const tilt = type === 'dmg_crit' ? floatCritTiltDeg() : 0;
+        entry.node.setRotationFromEuler(0, 0, tilt > 0 ? (Math.random() < 0.5 ? -tilt : tilt) : 0);
 
         const duration = config.durationMs / 1000;
 
@@ -175,6 +186,7 @@ export class FloatTextSystem {
             scaleTween.to(config.popInSec * (peak === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
         }
         scaleTween.to(config.settleSec, { scale: new Vec3(1, 1, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
+        if (tilt > 0) tween(entry.node).to(Math.max(0.12, config.popInSec + config.settleSec), { eulerAngles: new Vec3(0, 0, 0) }, { easing: 'backOut' }).start();
 
         // ── Tween 3（獨立）：前半段不透明，後半段淡出 ──
         tween(entry.opacity)
@@ -239,6 +251,18 @@ export class FloatTextSystem {
         const oldest = active.shift()!;
         Tween.stopAllByTarget(oldest.node);
         Tween.stopAllByTarget(oldest.opacity);
+        // PROG-2-10363：最舊的字原地快速淡出再回收，新字另取節點；淡出中的字數也設上限，爆量時退回直接重用
+        const fadeSec = floatEvictFadeSec();
+        if (fadeSec > 0 && this.evicting < config.maxConcurrent) {
+            this.evicting++;
+            tween(oldest.opacity)
+                .to(fadeSec, { opacity: 0 })
+                .call(() => { this.evicting--; this.releaseEntry(type, oldest); })
+                .start();
+            const entry = this.createEntry();
+            active.push(entry);
+            return entry;
+        }
         active.push(oldest);
         return oldest;
     }
@@ -252,6 +276,7 @@ export class FloatTextSystem {
         // 脫離場景、重置狀態、歸還閒置池
         entry.node.parent = null;
         entry.node.setScale(1, 1, 1);
+        entry.node.setRotationFromEuler(0, 0, 0);
         entry.label.string = '';
         this.getIdle(type).push(entry);
     }

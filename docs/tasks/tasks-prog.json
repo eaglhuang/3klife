@@ -20895,12 +20895,178 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3356",
+      "id": "PROG-2-10280",
+      "title": "十位武將 Q 版頭像",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-28",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-28T20:03:41+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁定製作孫尚香、大喬、小喬、黃月英、貂蟬、魯肅、司馬懿、周瑜、劉備、趙雲十張 Q 版頭像；每張 512x512、透明背景、正面微側，僅含頭部與頭冠髮飾至下巴或脖子。女性優先。另將提示詞與流程整理成可重複範本，交付走 draft PR 並附十張縮圖拼版。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "10 位指定武將各一張 Q 版頭像；每張 512x512 PNG 且透明背景；正面微側，頭部構圖置中，輪廓乾淨且頭冠髮飾完整；臉型、眼睛、金屬與服裝可見部分符合既有 Q 版品質；女性角色優先；提示詞與流程範本納入本 PR；附十張縮圖拼版供審稿"
+      ],
+      "deliverables": [
+        "assets/resources/sprites/generals/qhead/sun_shangxiang_qhead.png",
+        "assets/resources/sprites/generals/qhead/da_qiao_qhead.png",
+        "assets/resources/sprites/generals/qhead/xiao_qiao_qhead.png",
+        "assets/resources/sprites/generals/qhead/huang_yue_ying_qhead.png",
+        "assets/resources/sprites/generals/qhead/diao_chan_qhead.png",
+        "assets/resources/sprites/generals/qhead/lu_su_qhead.png",
+        "assets/resources/sprites/generals/qhead/si_ma_yi_qhead.png",
+        "assets/resources/sprites/generals/qhead/zhou_yu_qhead.png",
+        "assets/resources/sprites/generals/qhead/liu_bei_qhead.png",
+        "assets/resources/sprites/generals/qhead/zhao_yun_qhead.png",
+        "artwork/chibi-art-library/qhead-prompt-template.md",
+        "artwork/chibi-art-library/qhead-baseline-review.png",
+        "artwork/chibi-art-library/qhead-contact-sheet.png"
+      ],
+      "notes": "2026-11-28 | 狀態: in-progress | 驗證: PM 退件 #2833，男女畫風須統一；基準確認後重繪八張 | 變更: 開始重畫孫尚香與趙雲基準圖 | 阻塞: baseline image approval pending",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3406",
+      "id": "PROG-2-10374",
+      "title": "市井生活場景首批樣稿：鐵匠鋪與鍛造插圖",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-29",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-29T15:29:44+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁定製作首批樣稿：市井大街鐵匠鋪背景一張，以及鍛造技能活動插圖一張；兩張送 PM 審核，通過後才量產其他店面與技能插圖。",
+      "related": [
+        "PROG-2-10226"
+      ],
+      "depends": [],
+      "acceptance": [
+        "鐵匠鋪背景符合市井大街既有 2.5D 半寫實風格，無人物或留空角色位置",
+        "鍛造活動插圖呈現工具、手部與場景，不出現人臉，畫布 1024×1024",
+        "兩張圖路徑符合 PM 指定目錄，供 PM 作風格驗收",
+        "僅交首批兩張樣稿，不量產其他項目"
+      ],
+      "deliverables": [
+        "assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png",
+        "assets/resources/life/skill-art/smithing.png"
+      ],
+      "notes": "2026-11-29 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁定製作鐵匠鋪背景與鍛造活動插圖樣稿 | 阻塞: 等待 PM 審核後再量產",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3420",
+      "id": "PROG-2-10399",
+      "title": "task-lock reserve 拒絕環境預設身份（防孤兒預約）",
+      "owner": "ClaudeCode_claude-sonnet-5-5",
+      "priority": "P2",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-29",
+      "created_by_agent": "ClaudeCode_claude-sonnet-5-5",
+      "started_at": "2026-11-29T23:02:48+08:00",
+      "started_by_agent": "claude_code",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "reserve 未傳 agent-name 且預設身份來源不是 AGENT_IDENTITY 時拒絕並提示，避免子代理誤用 codex-gpt-5.4-mini 留下孤兒預約。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "reserve 不帶 agent-name 且來源為 originator/git-config 時 exit 1",
+        "顯式 agent-name 與 AGENT_IDENTITY 仍可 reserve",
+        "新測試 task-lock-reserve-identity.test.js 通過"
+      ],
+      "deliverables": [
+        "tools_node/task-lock.js",
+        "tools_node/adapters/atm-3klife/lock-adapter.js",
+        "tools_node/test/task-lock-reserve-identity.test.js"
+      ],
+      "notes": "2026-11-29 | 狀態: done | 驗證: task-lock-reserve-identity.test.js 與 task-lock-cross-shard.test.js 通過 | 變更: reserve 拒絕非 AGENT_IDENTITY 來源的環境預設身份 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 384,
-    "in_progress": 7,
+    "done": 385,
+    "in_progress": 9,
     "open": 91,
-    "total": 482
+    "total": 485
   }
 }

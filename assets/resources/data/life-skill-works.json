@@ -1,0 +1,703 @@
+{
+  "schema": "life-skill-works.v2",
+  "_comment": "作品表（QLIFE-03 §13 升級作品＋QLIFE-05 配方作品，PM 裁決 2026-11-29 合併為同一張，不留第二份）。skills＝技能等級升級作品；recipes＝多人配方作品（只比技能集合）。資料驅動：新增技能只加 skills／catalog；新增配方只加 recipes；缺項 fail-fast。數值 PM 暫定。",
+  "tierByLevel": {
+    "2": 1,
+    "3": 2,
+    "4": 3,
+    "5": 4
+  },
+  "qualityNames": [
+    "粗製",
+    "良品",
+    "精品",
+    "極品"
+  ],
+  "giftFriendship": [
+    2,
+    4,
+    7,
+    12
+  ],
+  "giftHobbyMul": 2,
+  "giftLikeTagMul": 2,
+  "mergeWindowSec": 2.5,
+  "toastSec": 1.8,
+  "itemTemplate": {
+    "kind": "treasure",
+    "category": "作品",
+    "stack": {
+      "max": 1,
+      "mode": "unique"
+    },
+    "bind": "none",
+    "bucket": "GENERAL_BAG"
+  },
+  "collectionId": "life_works",
+  "categories": {
+    "craft": {
+      "workKind": "weapon",
+      "nameKey": "life.work.cat.craft",
+      "name": "器物"
+    },
+    "food": {
+      "workKind": "feast",
+      "nameKey": "life.work.cat.food",
+      "name": "酒菜"
+    },
+    "catch": {
+      "workKind": "fish",
+      "nameKey": "life.work.cat.catch",
+      "name": "魚獲"
+    },
+    "scroll": {
+      "workKind": "artwork",
+      "nameKey": "life.work.cat.scroll",
+      "name": "字畫棋譜"
+    },
+    "remedy": {
+      "workKind": "recipe",
+      "nameKey": "life.work.cat.remedy",
+      "name": "藥方"
+    },
+    "melody": {
+      "workKind": "score",
+      "nameKey": "life.work.cat.melody",
+      "name": "曲譜茶品"
+    }
+  },
+  "skills": {
+    "smithing": {
+      "category": "craft",
+      "tags": [
+        "tag_weapon"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_smithing_1",
+          "name": "粗鐵短刀",
+          "tags": [
+            "tag_weapon"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_smithing_2",
+          "name": "百鍊鋼劍",
+          "tags": [
+            "tag_weapon"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_smithing_3",
+          "name": "寒光寶劍",
+          "tags": [
+            "tag_weapon"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_smithing_4",
+          "name": "龍紋名劍",
+          "tags": [
+            "tag_weapon"
+          ]
+        }
+      ]
+    },
+    "cooking_brew": {
+      "category": "food",
+      "tags": [
+        "tag_wine",
+        "tag_meat"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_cooking_brew_1",
+          "name": "家常小菜",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_cooking_brew_2",
+          "name": "農家濁酒",
+          "tags": [
+            "tag_wine"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_cooking_brew_3",
+          "name": "鮮香烤肉",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_cooking_brew_4",
+          "name": "陳年佳釀",
+          "tags": [
+            "tag_wine"
+          ]
+        }
+      ]
+    },
+    "fishing": {
+      "category": "catch",
+      "tags": [
+        "tag_meat"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_fishing_1",
+          "name": "小溪鯽魚",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_fishing_2",
+          "name": "肥美鯉魚",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_fishing_3",
+          "name": "河中大鱸",
+          "tags": [
+            "tag_meat"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_fishing_4",
+          "name": "傳說金鱗魚",
+          "tags": [
+            "tag_meat"
+          ]
+        }
+      ]
+    },
+    "chess_art": {
+      "category": "scroll",
+      "tags": [
+        "tag_document",
+        "tag_book",
+        "tag_poetry"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_chess_art_1",
+          "name": "隨手小畫",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_chess_art_2",
+          "name": "手抄棋譜",
+          "tags": [
+            "tag_book"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_chess_art_3",
+          "name": "山水字畫",
+          "tags": [
+            "tag_poetry"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_chess_art_4",
+          "name": "傳世棋譜",
+          "tags": [
+            "tag_book",
+            "tag_document"
+          ]
+        }
+      ]
+    },
+    "herbal": {
+      "category": "remedy",
+      "tags": [
+        "tag_document"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_herbal_1",
+          "name": "草藥小包",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_herbal_2",
+          "name": "安神方",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_herbal_3",
+          "name": "養氣藥方",
+          "tags": [
+            "tag_document"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_herbal_4",
+          "name": "回春秘方",
+          "tags": [
+            "tag_document"
+          ]
+        }
+      ]
+    },
+    "music_tea": {
+      "category": "melody",
+      "tags": [
+        "tag_music",
+        "tag_tea"
+      ],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_music_tea_1",
+          "name": "清茶一盞",
+          "tags": [
+            "tag_tea"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_music_tea_2",
+          "name": "小調曲譜",
+          "tags": [
+            "tag_music"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_music_tea_3",
+          "name": "雅韻茶品",
+          "tags": [
+            "tag_tea"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_music_tea_4",
+          "name": "絕響名曲",
+          "tags": [
+            "tag_music"
+          ]
+        }
+      ]
+    }
+  },
+  "signature": [
+    {
+      "general": "zhang-fei",
+      "skill": "cooking_brew",
+      "tier": 4,
+      "name": "燕人醉倒缸"
+    },
+    {
+      "general": "zhuge-liang",
+      "skill": "chess_art",
+      "tier": 4,
+      "name": "八陣圖譜"
+    },
+    {
+      "general": "zhuge-liang",
+      "skill": "music_tea",
+      "tier": 3,
+      "name": "空城琴曲"
+    },
+    {
+      "general": "hua-tuo",
+      "skill": "herbal",
+      "tier": 4,
+      "name": "麻沸散秘方"
+    },
+    {
+      "general": "huang-yue-ying",
+      "skill": "smithing",
+      "tier": 4,
+      "name": "木牛流馬圖"
+    },
+    {
+      "general": "guo-jia",
+      "skill": "cooking_brew",
+      "tier": 3,
+      "name": "遺計醉仙釀"
+    },
+    {
+      "general": "gan-ning",
+      "skill": "fishing",
+      "tier": 3,
+      "name": "錦帆江鯉"
+    },
+    {
+      "general": "zhou-yu",
+      "skill": "music_tea",
+      "tier": 4,
+      "name": "曲有誤周郎顧"
+    }
+  ],
+  "activeBatch": 1,
+  "trialCost": {
+    "itemId": "junk_scrap",
+    "count": 1
+  },
+  "workEnergyCost": 1,
+  "hintTierFailCount": 3,
+  "firstFind": {
+    "bundleId": "BUNDLE_LIFE_FIRST_FIND",
+    "titleId": "life_first_finder",
+    "source": "life_first_find",
+    "worldFirstBundleId": "BUNDLE_LIFE_WORLD_FIRST"
+  },
+  "worldFirst": {
+    "enabled": true,
+    "titleId": "life_world_first",
+    "source": "life_world_first",
+    "_note": "使用者裁決：首位做出某獨特作品者全服留名＋小稱號。單機走本機 adapter（WorldFirstPort），伺服器 API 形狀相同，伺服器端之後接"
+  },
+  "pronoun": {
+    "male": "他",
+    "female": "她"
+  },
+  "junk": [
+    {
+      "id": "junk_1",
+      "name": "歪掉的酒葫蘆",
+      "quip": "{name}看著這件「歪掉的酒葫蘆」，{pron}乾笑兩聲：「呃……下次一定行。」"
+    },
+    {
+      "id": "junk_2",
+      "name": "打結的魚線",
+      "quip": "{name}看著這件「打結的魚線」，{pron}乾笑兩聲：「呃……下次一定行。」"
+    },
+    {
+      "id": "junk_3",
+      "name": "燒焦的藥渣",
+      "quip": "{name}看著這件「燒焦的藥渣」，{pron}乾笑兩聲：「呃……下次一定行。」"
+    },
+    {
+      "id": "junk_4",
+      "name": "走音的小鐵片",
+      "quip": "{name}看著這件「走音的小鐵片」，{pron}乾笑兩聲：「呃……下次一定行。」"
+    },
+    {
+      "id": "junk_5",
+      "name": "黏成一坨的棋子",
+      "quip": "{name}看著這件「黏成一坨的棋子」，{pron}乾笑兩聲：「呃……下次一定行。」"
+    }
+  ],
+  "lines": {
+    "found": "{name}一出手，{pron}就做成了「{work}」！",
+    "almost": "差一點：{name}的「{skill}」還不夠熟。",
+    "junk": "{quip}",
+    "needMaterial": "還缺材料：{items}。"
+  },
+  "recipes": [
+    {
+      "id": "r_wine_blade",
+      "nameKey": "life.recipe.r_wine_blade",
+      "name": "酒香刀",
+      "hintKey": "life.recipe.r_wine_blade.hint",
+      "hint": "鐵匠和釀酒的一起打一把會冒酒香的刀？",
+      "hint2Key": "life.recipe.r_wine_blade.hint2",
+      "hint2": "其中一位是鐵匠，另一位找愛喝酒的。",
+      "silhouette": "sil_r_wine_blade",
+      "participants": [
+        {
+          "skillId": "smithing",
+          "minLv": 2
+        },
+        {
+          "skillId": "cooking_brew",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "tool",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {
+        "bold": 1
+      }
+    },
+    {
+      "id": "r_singing_wine",
+      "nameKey": "life.recipe.r_singing_wine",
+      "name": "唱歌的酒壺",
+      "hintKey": "life.recipe.r_singing_wine.hint",
+      "hint": "彈琴的和釀酒的湊一起，會出一壺會唱歌的酒壺？",
+      "hint2Key": "life.recipe.r_singing_wine.hint2",
+      "hint2": "其中一位是彈琴的，另一位找愛喝酒的。",
+      "silhouette": "sil_r_singing_wine",
+      "participants": [
+        {
+          "skillId": "music_tea",
+          "minLv": 2
+        },
+        {
+          "skillId": "cooking_brew",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "gift",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {
+        "social": 1
+      }
+    },
+    {
+      "id": "r_herb_wine",
+      "nameKey": "life.recipe.r_herb_wine",
+      "name": "補身藥酒",
+      "hintKey": "life.recipe.r_herb_wine.hint",
+      "hint": "採藥的和釀酒的一起，泡出一壺補身子的酒？",
+      "hint2Key": "life.recipe.r_herb_wine.hint2",
+      "hint2": "其中一位是採藥的，另一位找愛喝酒的。",
+      "silhouette": "sil_r_herb_wine",
+      "participants": [
+        {
+          "skillId": "herbal",
+          "minLv": 2
+        },
+        {
+          "skillId": "cooking_brew",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "gift",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {
+        "caring": 1
+      }
+    },
+    {
+      "id": "r_iron_chess",
+      "nameKey": "life.recipe.r_iron_chess",
+      "name": "打不爛的鐵棋",
+      "hintKey": "life.recipe.r_iron_chess.hint",
+      "hint": "下棋的和鐵匠一起，打一副怎麼摔都不壞的棋？",
+      "hint2Key": "life.recipe.r_iron_chess.hint2",
+      "hint2": "其中一位是下棋的，另一位找打鐵的。",
+      "silhouette": "sil_r_iron_chess",
+      "participants": [
+        {
+          "skillId": "chess_art",
+          "minLv": 2
+        },
+        {
+          "skillId": "smithing",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "display",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {
+        "wit": 1
+      }
+    },
+    {
+      "id": "r_calm_tea",
+      "nameKey": "life.recipe.r_calm_tea",
+      "name": "安神茶",
+      "hintKey": "life.recipe.r_calm_tea.hint",
+      "hint": "採藥的和彈琴的湊一起，調一壺讓人想睡的茶？",
+      "hint2Key": "life.recipe.r_calm_tea.hint2",
+      "hint2": "其中一位是採藥的，另一位找泡茶彈琴的。",
+      "silhouette": "sil_r_calm_tea",
+      "participants": [
+        {
+          "skillId": "herbal",
+          "minLv": 2
+        },
+        {
+          "skillId": "music_tea",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "gift",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {
+        "calm": 1
+      }
+    },
+    {
+      "id": "r_fisher_fan",
+      "nameKey": "life.recipe.r_fisher_fan",
+      "name": "釣叟題字扇",
+      "hintKey": "life.recipe.r_fisher_fan.hint",
+      "hint": "釣魚的和下棋的一起，題一把釣魚老頭的扇子？",
+      "hint2Key": "life.recipe.r_fisher_fan.hint2",
+      "hint2": "其中一位是釣魚的，另一位找下棋寫字的。",
+      "silhouette": "sil_r_fisher_fan",
+      "participants": [
+        {
+          "skillId": "fishing",
+          "minLv": 2
+        },
+        {
+          "skillId": "chess_art",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "display",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {
+        "patience": 1
+      }
+    },
+    {
+      "id": "r_moon_sword",
+      "nameKey": "life.recipe.r_moon_sword",
+      "name": "醉月劍",
+      "hintKey": "life.recipe.r_moon_sword.hint",
+      "hint": "鐵匠、釀酒的、彈琴的三個人湊一桌，會打出一把會唱歌又冒酒香的劍？",
+      "hint2Key": "life.recipe.r_moon_sword.hint2",
+      "hint2": "要三個人：鐵匠、釀酒的、彈琴的。",
+      "silhouette": "sil_r_moon_sword",
+      "participants": [
+        {
+          "skillId": "smithing",
+          "minLv": 3
+        },
+        {
+          "skillId": "cooking_brew",
+          "minLv": 3
+        },
+        {
+          "skillId": "music_tea",
+          "minLv": 3
+        }
+      ],
+      "materials": [],
+      "steps": 3,
+      "kind": "tool",
+      "baseScore": 30,
+      "needBatch": 1,
+      "affixBias": {
+        "bold": 1,
+        "social": 1
+      }
+    },
+    {
+      "id": "r_fish_feast",
+      "nameKey": "life.recipe.r_fish_feast",
+      "name": "全魚宴",
+      "hintKey": "life.recipe.r_fish_feast.hint",
+      "hint": "釣魚的和釀酒的一起，辦一桌全魚宴？",
+      "hint2Key": "life.recipe.r_fish_feast.hint2",
+      "hint2": "其中一位是釣魚的，另一位是廚子。",
+      "silhouette": "sil_r_fish_feast",
+      "participants": [
+        {
+          "skillId": "fishing",
+          "minLv": 2
+        },
+        {
+          "skillId": "cooking_brew",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "gift",
+      "baseScore": 10,
+      "needBatch": 1,
+      "affixBias": {}
+    },
+    {
+      "id": "r_fishing_rod",
+      "nameKey": "life.recipe.r_fishing_rod",
+      "name": "順手好釣竿",
+      "hintKey": "life.recipe.r_fishing_rod.hint",
+      "hint": "釣魚的和木匠一起，做一支最順手的釣竿？",
+      "hint2Key": "life.recipe.r_fishing_rod.hint2",
+      "hint2": "其中一位是釣魚的，另一位找木匠。",
+      "silhouette": "sil_r_fishing_rod",
+      "participants": [
+        {
+          "skillId": "fishing",
+          "minLv": 2
+        },
+        {
+          "skillId": "carpentry",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "tool",
+      "baseScore": 10,
+      "needBatch": 2,
+      "affixBias": {}
+    },
+    {
+      "id": "r_story_scroll",
+      "nameKey": "life.recipe.r_story_scroll",
+      "name": "說書人的畫卷",
+      "hintKey": "life.recipe.r_story_scroll.hint",
+      "hint": "說書的和下棋的一起，畫一卷能一邊看一邊講的畫？",
+      "hint2Key": "life.recipe.r_story_scroll.hint2",
+      "hint2": "其中一位是說書的，另一位找下棋寫字的。",
+      "silhouette": "sil_r_story_scroll",
+      "participants": [
+        {
+          "skillId": "storytelling",
+          "minLv": 2
+        },
+        {
+          "skillId": "chess_art",
+          "minLv": 2
+        }
+      ],
+      "materials": [],
+      "steps": 1,
+      "kind": "display",
+      "baseScore": 10,
+      "needBatch": 2,
+      "affixBias": {}
+    }
+  ]
+}

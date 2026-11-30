@@ -1,0 +1,219 @@
+{
+  "schema": "life-work-affixes.v1",
+  "_comment": "QLIFE-05。詞條只作用生活層，不進戰場；數值 PM 暫定。權重 w = base × (1 + Σ傾向×偏好÷100) × 等級係數。",
+  "qualityBands": [
+    {
+      "id": "rough",
+      "min": 0,
+      "affixCount": 1
+    },
+    {
+      "id": "good",
+      "min": 20,
+      "affixCount": 1
+    },
+    {
+      "id": "fine",
+      "min": 40,
+      "affixCount": 2
+    },
+    {
+      "id": "heirloom",
+      "min": 65,
+      "affixCount": 2
+    }
+  ],
+  "levelPoint": 4,
+  "levelBand": [
+    {
+      "maxLv": 2,
+      "mul": 1
+    },
+    {
+      "maxLv": 3,
+      "mul": 1.3
+    },
+    {
+      "maxLv": 5,
+      "mul": 1.6
+    }
+  ],
+  "rarityBase": {
+    "common": 10,
+    "rare": 4,
+    "legend": 1
+  },
+  "legendMinBand": "heirloom",
+  "materialBonus": 3,
+  "affixes": [
+    {
+      "id": "aroma",
+      "nameKey": "life.affix.aroma",
+      "adj": "醉月",
+      "rarity": "common",
+      "traitBias": {
+        "bold": 1,
+        "social": 1
+      },
+      "effects": {
+        "giftFriendMul": 1.1
+      }
+    },
+    {
+      "id": "keen",
+      "nameKey": "life.affix.keen",
+      "adj": "鋒利",
+      "rarity": "common",
+      "traitBias": {
+        "bold": 1,
+        "craft": 1
+      },
+      "effects": {
+        "showScore": 2
+      }
+    },
+    {
+      "id": "steady",
+      "nameKey": "life.affix.steady",
+      "adj": "穩當",
+      "rarity": "common",
+      "traitBias": {
+        "patience": 1,
+        "calm": 1
+      },
+      "effects": {
+        "energyRecoverQuarter": 1
+      }
+    },
+    {
+      "id": "tidy",
+      "nameKey": "life.affix.tidy",
+      "adj": "細緻",
+      "rarity": "common",
+      "traitBias": {
+        "caring": 1,
+        "craft": 1
+      },
+      "effects": {
+        "showScore": 2
+      }
+    },
+    {
+      "id": "lucky",
+      "nameKey": "life.affix.lucky",
+      "adj": "討喜",
+      "rarity": "common",
+      "traitBias": {
+        "social": 1,
+        "daring": 1
+      },
+      "effects": {
+        "giftFriendMul": 1.15
+      }
+    },
+    {
+      "id": "clever",
+      "nameKey": "life.affix.clever",
+      "adj": "巧思",
+      "rarity": "common",
+      "traitBias": {
+        "wit": 1,
+        "craft": 1
+      },
+      "effects": {
+        "showScore": 3
+      }
+    },
+    {
+      "id": "calming",
+      "nameKey": "life.affix.calming",
+      "adj": "安神",
+      "rarity": "rare",
+      "traitBias": {
+        "calm": 1,
+        "caring": 1
+      },
+      "effects": {
+        "energyRecoverQuarter": 2
+      }
+    },
+    {
+      "id": "boasting",
+      "nameKey": "life.affix.boasting",
+      "adj": "愛現",
+      "rarity": "rare",
+      "traitBias": {
+        "daring": 1,
+        "social": 1
+      },
+      "effects": {
+        "showScore": 5,
+        "shyChance": 0.3
+      }
+    },
+    {
+      "id": "humming",
+      "nameKey": "life.affix.humming",
+      "adj": "會哼歌",
+      "rarity": "rare",
+      "traitBias": {
+        "calm": 1,
+        "social": 1
+      },
+      "effects": {
+        "giftFriendMul": 1.25,
+        "storyBeatWeight": 2
+      }
+    },
+    {
+      "id": "odd",
+      "nameKey": "life.affix.odd",
+      "adj": "怪裡怪氣",
+      "rarity": "rare",
+      "traitBias": {
+        "wit": 1,
+        "daring": 1
+      },
+      "effects": {
+        "storyBeatWeight": 3,
+        "showScore": 3
+      }
+    },
+    {
+      "id": "ancestral",
+      "nameKey": "life.affix.ancestral",
+      "adj": "有年頭的味道",
+      "rarity": "legend",
+      "traitBias": {
+        "patience": 1,
+        "caring": 1
+      },
+      "effects": {
+        "heirloomMoodPerQuarter": 1,
+        "showScore": 6
+      }
+    },
+    {
+      "id": "masterpiece",
+      "nameKey": "life.affix.masterpiece",
+      "adj": "一代名作",
+      "rarity": "legend",
+      "traitBias": {
+        "craft": 1,
+        "focus": 1
+      },
+      "effects": {
+        "showScore": 10,
+        "fameMul": 1.2
+      }
+    }
+  ],
+  "naming": {
+    "renameMax": 1,
+    "nameMaxChars": 8,
+    "engravingMaxChars": 6,
+    "makerMax": 3
+  },
+  "recipeBiasPoints": 20,
+  "personalityCap": 1
+}
