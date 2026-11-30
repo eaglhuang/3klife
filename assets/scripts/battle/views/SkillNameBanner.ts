@@ -32,7 +32,12 @@ export class SkillNameBanner {
   /** 勝敗橫幅出現過：整場戰鬥已結算，之後的招式名都是過期的，一律丟棄（destroy 時歸零） */
   private resultSeen = false;
 
-  constructor(private readonly getParent: () => Node | null) {}
+  constructor(private readonly getParent: () => Node | null) {
+    // PROG-2-10459：僅 QA 查詢參數 qa=1 時掛到 window，供瀏覽器截圖探針直接呼叫 push；預設不掛、不影響遊戲
+    if (typeof window !== 'undefined' && /[?&]qa=1(&|$)/.test(window.location?.search ?? '')) {
+      (window as unknown as { __qaSkillBanner?: SkillNameBanner }).__qaSkillBanner = this;
+    }
+  }
 
   /** 要求顯示一條招式名；正在顯示同一方的就合併，否則排隊。 */
   public push(item: SkillBannerItem): void {
