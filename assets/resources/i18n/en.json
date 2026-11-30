@@ -3318,6 +3318,7 @@
   "life.scene.placeholderHint": "Still being built. Feel free to look around.",
   "life.proto.enter": "Life layer (dev)",
   "life.entry.enter": "Life",
+  "life.entry.back": "Back to Lobby",
   "life.proto.btn.slot": "Slot: {0} ▶",
   "life.proto.btn.season": "Season: {0} ▶",
   "life.proto.stats": "Heads {0}  Symbols {1}  Sprites {2}",

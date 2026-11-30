@@ -286,6 +286,7 @@ export class LifeProtoScene extends Component {
             onSwitched: (r) => this.onSwitched(r),
         });
         this.buildDebugBar();
+        if (!this.opts.visit) this.buildLobbyBack();
         this.fadeBox = makeBox(root, 'Fade', new Color(0, 0, 0, 255));
         this.fadeOpacity = this.fadeBox.addComponent(UIOpacity);
         this.fadeOpacity.opacity = 0;
@@ -478,6 +479,16 @@ export class LifeProtoScene extends Component {
 
     private candidateOf(id: string): StreetCandidate | undefined {
         return this.opts.roster?.candidates.find((c) => c.id === id);
+    }
+
+    /** 生活層原型（非市井大街）的返回大廳鈕；位置由 relayout 放在右下角 */
+    private buildLobbyBack(): void {
+        const btn = makeBox(this.node, 'LifeBackToLobby', new Color(70, 110, 170, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.entry.back');
+        btn.on(Node.EventType.TOUCH_END, () => this.onExit());
+        this.btnBack = btn;
+        this.btnBackLabel = label;
     }
 
     /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */

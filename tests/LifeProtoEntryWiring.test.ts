@@ -41,6 +41,25 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         assert.isTrue(src.includes('btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.open(canvas));'), '點擊未導向生活場景');
     });
 
+    suite.test('入口鈕由常駐守護元件維持在大廳層之上（不被後建立的大廳層蓋住）', () => {
+        const src = read(ENTRY_SRC);
+        assert.isTrue(src.includes('class LifeProtoEntryKeeper extends Component'), '缺少層級守護元件');
+        assert.isTrue(src.includes("canvas.addComponent(LifeProtoEntryKeeper)"), '守護元件未掛在大廳 Canvas 上');
+        assert.isTrue(src.includes("getSiblingIndex() + 1"), '入口鈕未跟隨大廳層級排序');
+        assert.isTrue(src.includes("this.node.getChildByName(LAYER_NODE)"), '生活層開啟時未收起入口鈕');
+    });
+
+    suite.test('生活層（非市井大街）有返回大廳鈕，文字走 life.entry.back', () => {
+        const src = read(SCENE_SRC);
+        assert.isTrue(src.includes("'LifeBackToLobby'"), '生活層缺少返回大廳鈕');
+        assert.isTrue(src.includes("this.t('life.entry.back')"), '返回鈕文字未走 i18n');
+        assert.isTrue(src.includes('if (!this.opts.visit) this.buildLobbyBack();'), '返回鈕未在生活層建置時建立');
+        for (const locale of LOCALES) {
+            const data = JSON.parse(read(`assets/resources/i18n/${locale}.json`)) as Record<string, string>;
+            assert.isTrue(typeof data['life.entry.back'] === 'string' && data['life.entry.back'].trim().length > 0, `${locale} 缺 life.entry.back`);
+        }
+    });
+
     suite.test('生活場景返回大廳會銷毀疊層', () => {
         assert.isTrue(read(SCENE_SRC).includes('onBackToLobby: () => this.onExit()'), '返回鍵未接到 onExit');
         assert.isTrue(read(ENTRY_SRC).includes('() => { if (layer.isValid) layer.destroy(); }'), '離開時未銷毀疊層');
