@@ -33,10 +33,10 @@ export class LifeProtoEntry {
         return queryFlag() !== null;
     }
 
-    /** 大廳就緒後呼叫一次：旗標開啟才放入口鈕（已存在就不重放） */
+    /** 大廳就緒後呼叫一次：每次都放「生活」入口鈕（已存在就不重放）；旗標只控制自動打開 */
     public static install(canvas: Node): void {
         const flag = queryFlag();
-        if (!flag || canvas.getChildByName(ENTRY_NODE)) return;
+        if (canvas.getChildByName(ENTRY_NODE)) return;
         const t = (k: string): string => services().i18n.t(k);
         const btn = makeBox(canvas, ENTRY_NODE, new Color(70, 110, 170, 235));
         btn.layer = Layers.Enum.UI_2D;
@@ -45,7 +45,7 @@ export class LifeProtoEntry {
         placeBox(btn, 0, 0, w, h);
         const label = makeLabel(btn, 'Text', 22, new Color(255, 255, 255, 255));
         fitLabel(label, w, h, 6);
-        label.string = t('life.proto.enter');
+        label.string = t('life.entry.enter');
         // 左下角：以 Canvas 實際尺寸換算（錨點 0,0 的方塊座標以 Canvas 中心為原點）
         const ui = canvas.getComponent('cc.UITransform') as unknown as { contentSize: { width: number; height: number } } | null;
         const cw = ui?.contentSize.width ?? 1920;
