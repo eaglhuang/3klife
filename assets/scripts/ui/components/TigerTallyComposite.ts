@@ -29,6 +29,7 @@ import {
     withTallyCardTextFallback,
     Rgba,
 } from '../../core/systems/TallyCardStyle';
+import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 
 const { ccclass } = _decorator;
 
@@ -96,6 +97,7 @@ function toColor(c: Rgba, brightness = 1, alphaScale = 1): Color {
 }
 
 import { TallyCardData } from '../../shared/TallyCardContract';
+
 import { guardTicketApplies, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 export type { TallyCardData } from '../../shared/TallyCardContract';
 
@@ -359,7 +361,8 @@ export class TigerTallyComposite extends CompositePanel {
             }
             cardNode.active = true;
 
-            const face = buildTallyCardFaceB(data, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
+            // 殼戰法（效果未實作）：灰態＋「效果待補」，判定只看 BattleSkillProfiles，不在 UI 內另列清單
+            const face = buildTallyCardFaceB({ ...data, pendingEffect: isTallyCardPendingEffect(data) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
             this._applyFaceTexts(slot, face);
             useBitmapCacheForCardLabels(cardNode);
             this._applyGuardTicketBadge(cardNode, slot, data);
@@ -464,7 +467,9 @@ export class TigerTallyComposite extends CompositePanel {
         setText('ResonanceLabel', face.resonanceText);
         setText('RarityLabel', face.tier);
         setText('InfuseBadge', face.infuseText, face.infuseBadge !== null);
-        setText('DeployedFlag', face.deployedText, face.deployedText !== '');
+        // 殼戰法與出戰中共用同一個標籤位；殼卡不會出陣，兩者不會同時出現
+        const flag = face.pendingText || face.deployedText;
+        setText('DeployedFlag', flag, flag !== '');
     }
 
     /** 框圖、拉絲層、外光暈與文字色：全部依主題資料（品階色板與素材路徑）；缺正式框圖就用共用佔位框乘品階色 */
