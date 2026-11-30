@@ -13,18 +13,17 @@ manifest: ../ui-quality-todo.json
 
 ## Summary
 
-- Total: 2912
-- done: 2406
+- Total: 2703
+- done: 2214
 - completed: 4
-- in-progress: 74
+- in-progress: 63
 - in-review: 259
-- open: 77
+- open: 72
 - blocked: 4
 - closed: 60
 - deferred: 2
 - partial: 19
 - ready: 6
-- todo: 1
 
 ## Tasks
 
