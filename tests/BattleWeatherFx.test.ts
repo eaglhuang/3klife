@@ -151,5 +151,18 @@ export function createBattleWeatherFxSuite(): TestSuite {
         assert.equals(0, flashEnvelope(1));
     });
 
+    suite.test('雪與風沙資料可解析；雪只有小點、風沙有線條與小點，皆在上限內且近水平', () => {
+        const snow = resolveWeatherFxSpec(CONFIG, 'SNOW', 'high');
+        const sand = resolveWeatherFxSpec(CONFIG, 'SANDSTORM', 'high');
+        assert.isTrue(snow !== null && snow.dots !== null && snow.streaks === null, '雪只有小點');
+        assert.isTrue(sand !== null && sand.streaks !== null && sand.dots !== null, '風沙有線條與小點');
+        assert.isTrue(snow!.dots!.count <= WEATHER_FX_MAX_DOTS, '雪點數不超過上限');
+        assert.isTrue(sand!.streaks!.count <= WEATHER_FX_MAX_STREAKS && sand!.dots!.count <= WEATHER_FX_MAX_DOTS, '風沙不超過上限');
+        const { dy } = streakDirection(sand!.streaks!.angleDeg);
+        assert.isTrue(Math.abs(dy) < 0.2, '風沙線條近水平');
+        const lowSnow = resolveWeatherFxSpec(CONFIG, 'SNOW', 'low');
+        assert.isTrue(lowSnow !== null && lowSnow.dots!.count < snow!.dots!.count, '低畫質粒子變少');
+    });
+
     return suite;
 }

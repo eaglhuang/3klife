@@ -236,6 +236,8 @@
   "battle.env.weather.WINDY": "Windy",
   "battle.env.weather.NIGHT": "Night",
   "battle.env.weather.THUNDER": "Thunder",
+  "battle.env.weather.SNOW": "Snow",
+  "battle.env.weather.SANDSTORM": "Sandstorm",
   "battle.env.chip": "{0} · {1}",
   "battle.support.role.strategist": "Strategist",
   "battle.support.role.staff": "Staff Officer",

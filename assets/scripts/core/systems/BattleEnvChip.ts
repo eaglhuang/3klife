@@ -46,6 +46,8 @@ export const DEFAULT_BATTLE_ENV_CHIP: BattleEnvChipConfig = {
         WINDY: '#9FE3C2',
         NIGHT: '#B3A4FF',
         THUNDER: '#FFE15A',
+        SNOW: '#E4F0FF',
+        SANDSTORM: '#E0B56A',
     },
 };
 

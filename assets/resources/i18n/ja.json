@@ -226,6 +226,8 @@
   "battle.env.weather.WINDY": "強風",
   "battle.env.weather.NIGHT": "夜戦",
   "battle.env.weather.THUNDER": "雷雨",
+  "battle.env.weather.SNOW": "雪",
+  "battle.env.weather.SANDSTORM": "砂嵐",
   "battle.env.chip": "{0}・{1}",
   "battle.support.role.strategist": "軍師",
   "battle.support.role.staff": "参謀官",
