@@ -1,0 +1,23 @@
+{
+  "provisional": true,
+  "beasts": ["xuanwu", "zhuque", "qilin", "baihu", "qinglong", "yinglong"],
+  "rotation": {
+    "native": 30,
+    "other": 14,
+    "teacherColor": 10,
+    "unseenMul": 1.5,
+    "firstIncarnationNative": true
+  },
+  "colorToBeast": {
+    "blue": "xuanwu",
+    "pink": "zhuque",
+    "green": "qilin",
+    "white": "baihu",
+    "life": "qinglong",
+    "destiny": "yinglong"
+  },
+  "debut": {
+    "atkMul": 1.05,
+    "durationSec": 20
+  }
+}
