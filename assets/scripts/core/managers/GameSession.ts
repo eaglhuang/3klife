@@ -3374,13 +3374,13 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 主城倉庫已用格數：持有量 > 0 的道具種類數（不含擴容標記），加上統一物件庫中一般倉庫列的格數。
+     * 主城倉庫已用格數：只計統一物件庫中一般倉庫列的格數（BagDomain.countGeneralBagSlots，倉庫容量規格 §2.2）。
+     * 扁平道具（起始求籤令、試煉令等）不是倉庫列、倉庫面板也不列出，不計格；擴容標記同樣不計。
      * 已裝在武將身上的列（equippedBy）在武將背包，不計入倉庫（PROG-2-1360，BAG-10）。
      */
     public get warehouseUsedSlots(): number {
-        const flat = Object.keys(this._inventory).filter((id) => id !== WAREHOUSE_EXPANSION_ITEM && itemCount(this._inventory, id) > 0).length;
         const stored = this._inventoryRecords.filter((record) => !record.equippedBy);
-        return flat + countGeneralBagSlots(stored);
+        return countGeneralBagSlots(stored);
     }
 
     /**
