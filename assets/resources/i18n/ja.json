@@ -3473,6 +3473,7 @@
   "ui.reinforce.hint.terrain": "主将のいる地形が我が軍に不利だった。",
   "ui.reinforce.hint.formation": "守りの薄い路線を敵に突かれ、陣形が崩れた。",
   "ui.reinforce.hint.supply": "兵糧が足りず、後方に補給が届かなかった。",
+  "ui.reinforce.hint.fallback": "今回は苦戦しました。次は兵種・陣形・兵糧をまず確認してみましょう。",
   "life.scene_line.gov_hall.1": "公文が山積みだ。まずは一番急ぎのものから片付けよう。",
   "life.scene_line.gov_hall.2": "上からの指示は、一件も遅らせられない。",
   "life.scene_line.gov_office.1": "筆と墨は揃った。さあ、決裁を始めよう。",

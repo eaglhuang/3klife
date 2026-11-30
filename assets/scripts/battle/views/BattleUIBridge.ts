@@ -90,7 +90,7 @@ import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges } from '../shared/DuelPresentationCore';
 import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
 import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
-import { FAILURE_HINT_KEY, FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, pickFailureHints, pickReinforcement, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
+import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
 import { FirstDefeatReinforcementOverlay, type FirstDefeatPresentCopy } from "./FirstDefeatReinforcementOverlay";
 import { StoryPlayer } from "../../shared/story/StoryPresentation";
 import type { StoryTriggerResult } from "../../shared/api/ApiCommands";
@@ -1648,8 +1648,7 @@ export class BattleUIBridge {
       };
       // 地形、補給事實尚無來源，先給 false（該兩條不顯示）
       const hintIds = pickFailureHints(failureHintFlagsOf(input, { terrainWeak: false, supplyShort: false }));
-      const deck = new Set(session.deck);
-      const standby = pickReinforcement(session.roster.map((g) => ({ id: g.id, name: g.name, sameFaction: true, inStandby: !deck.has(g.id) })));
+      const standby = pickReinforcement(reinforcementCandidatesOf(session.roster, session.deck));
       const copy: FirstDefeatPresentCopy = {
         title: t('ui.reinforce.title'),
         narrDown: t('ui.reinforce.narr.down'),
@@ -1658,7 +1657,8 @@ export class BattleUIBridge {
         arrive: t('ui.reinforce.arrive', standby ? standby.name : t('ui.reinforce.generic')),
         narrFinal: t('ui.reinforce.final'),
         hintHeading: t('ui.reinforce.hint.heading'),
-        hints: hintIds.map((id) => t(FAILURE_HINT_KEY[id])),
+        // 沒有實際原因時給一條通用白話文案（PROG-2-10408 補完），不留空
+        hints: failureHintKeysOf(hintIds).map((key) => t(key)),
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
       const player2 = new StoryPlayer();

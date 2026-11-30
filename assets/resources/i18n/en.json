@@ -3541,6 +3541,7 @@
   "ui.reinforce.hint.terrain": "The terrain under our commander was unfavorable.",
   "ui.reinforce.hint.formation": "The enemy attacked a lane we left undefended.",
   "ui.reinforce.hint.supply": "Supplies ran short and the rear had no reinforcements.",
+  "ui.reinforce.hint.fallback": "That fight was tough. Next time, check your troop types, formation, and supplies first.",
   "life.scene_line.gov_hall.1": "The paperwork is piled high. Start with the most urgent.",
   "life.scene_line.gov_hall.2": "Whatever orders came from above, none can wait.",
   "life.scene_line.gov_office.1": "The brush and ink are ready. Let's get to the documents.",
