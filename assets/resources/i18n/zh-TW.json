@@ -3836,5 +3836,15 @@
   "lineage.famedTalent.name": "名將天賦：{name}",
   "lineage.rebirth.none": "未再育",
   "lineage.rebirth.body": "再育體第 {n} 世",
-  "lineage.action.enroll": "拜師"
+  "lineage.action.enroll": "拜師",
+  "lineage.burst.title": "傳承爆發",
+  "lineage.burst.round": "第 {n} 回合開春",
+  "lineage.burst.hit": "{name} 的傳承爆發",
+  "lineage.burst.hint.skill": "技能提示",
+  "lineage.burst.hint.secret": "奧義提示",
+  "lineage.burst.policy.steady": "求穩",
+  "lineage.burst.policy.risk": "求險",
+  "lineage.burst.policy.odd": "求奇",
+  "lineage.burst.reroll": "重擲（一次，取佳）",
+  "lineage.burst.awaken": "傳承覺醒進度 {n}/{need}"
 }

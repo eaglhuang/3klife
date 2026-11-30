@@ -3834,5 +3834,15 @@
   "lineage.famedTalent.name": "名将天赋：{name}",
   "lineage.rebirth.none": "未再育",
   "lineage.rebirth.body": "再育体第 {n} 世",
-  "lineage.action.enroll": "拜师"
+  "lineage.action.enroll": "拜师",
+  "lineage.burst.title": "传承爆发",
+  "lineage.burst.round": "第{n}回合开春",
+  "lineage.burst.hit": "{name}的传承爆发",
+  "lineage.burst.hint.skill": "技能提示",
+  "lineage.burst.hint.secret": "奥义提示",
+  "lineage.burst.policy.steady": "求稳",
+  "lineage.burst.policy.risk": "求险",
+  "lineage.burst.policy.odd": "求奇",
+  "lineage.burst.reroll": "重掷（一次，取佳）",
+  "lineage.burst.awaken": "传承觉醒进度 {n}/{need}"
 }

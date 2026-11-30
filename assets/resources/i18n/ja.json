@@ -3766,5 +3766,15 @@
   "lineage.famedTalent.name": "名将の天賦：{name}",
   "lineage.rebirth.none": "未再生",
   "lineage.rebirth.body": "再生体 第{n}世",
-  "lineage.action.enroll": "拝師"
+  "lineage.action.enroll": "拝師",
+  "lineage.burst.title": "伝承爆発",
+  "lineage.burst.round": "第{n}ターン開春",
+  "lineage.burst.hit": "{name}の伝承爆発",
+  "lineage.burst.hint.skill": "技能ヒント",
+  "lineage.burst.hint.secret": "奥義ヒント",
+  "lineage.burst.policy.steady": "堅実",
+  "lineage.burst.policy.risk": "強気",
+  "lineage.burst.policy.odd": "奇策",
+  "lineage.burst.reroll": "振り直し（1回、良い方を採用）",
+  "lineage.burst.awaken": "伝承覚醒の進捗 {n}/{need}"
 }
