@@ -21104,7 +21104,7 @@
       "title": "生活技能影響場景台詞（技能專屬台詞＋性格語氣，純邏輯＋資料卡）",
       "owner": "ClaudeCode_claude-haiku-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-11-30",
@@ -21114,7 +21114,7 @@
       "description": "生活技能等級達門檻時，場景台詞優先取該技能專屬台詞；性格決定語氣標籤；資料放 JSON、邏輯純函式、有單測；不碰戰場與 UI",
       "related": [],
       "depends": [],
-      "notes": "",
+      "notes": "2026-11-30 | 狀態: done | 驗證: tsc 0 錯、run-cli LifeSceneLines 9 案全過、compute-gate standard 通過（模組邊界 12 筆為既有警告） | 變更: 見 commit 185a9fcc2 | 阻塞: 無（數值與台詞 provisional）",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21137,8 +21137,8 @@
     }
   ],
   "summary": {
-    "done": 385,
-    "in_progress": 10,
+    "done": 386,
+    "in_progress": 9,
     "open": 91,
     "total": 486
   }
