@@ -36,6 +36,23 @@ suite.test('師門切磋彩頭全數退回、勝敗皆有系統加發且不賠�
     }
 });
 
+suite.test('師門切磋平手結算（TC-SPAR-03，provisional）：彩頭全退、雙方各加發 1 枚', () => {
+    const draw = settleShimenSpar({
+        challengerTokens: 2,
+        defenderTokens: 2,
+        challengerMintedThisSeason: 0,
+        defenderMintedThisSeason: 12,
+        winner: 'draw',
+    });
+    assert.isTrue(draw.ok);
+    if (draw.ok) {
+        assert.equals(draw.challengerTokensAfter, 3);
+        assert.equals(draw.challengerMintedAdded, 1);
+        assert.equals(draw.defenderTokensAfter, 2, '達每季上限時押金照退、不賠錢');
+        assert.equals(draw.defenderMintedAdded, 0);
+    }
+});
+
 suite.test('信物換積分：每枚 +60、每季封頂 300', () => {
     const res = exchangeTokensForHouseScore({
         ownedTokens: 6,
