@@ -782,7 +782,29 @@ export class BattleScene extends Component {
   }
 
   private _onEndTurn(): void {
+    this._traceQaEndTurn();
     this.turnFlowManager?.onEndTurn();
+  }
+
+  /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */
+  private _traceQaEndTurn(): void {
+    try {
+      const g = globalThis as any;
+      if (!g.__qaBattleUnits) return;
+      const trace = (g.__qaEndTurnTrace = g.__qaEndTurnTrace ?? []);
+      const ctx = this.sceneContext as any;
+      const units = this.ctrl?.state?.units;
+      trace.push({
+        t: Date.now(),
+        canAdvance: this.ctrl ? this.ctrl.canAdvanceBattleTurn() : null,
+        waitingDuel: this.ctrl ? this.ctrl.isWaitingDuelPlacement : null,
+        isAdvancingTurn: ctx?.isAdvancingTurn ?? null,
+        isDuelPanelActive: ctx?.isDuelPanelActive ?? null,
+        aliveP: units ? Array.from(units.values()).filter((u: any) => u.faction === 'player' && u.currentHp > 0).length : null,
+      });
+    } catch {
+      // 讀取失敗不影響遊戲
+    }
   }
 
   private _onTactics(): void {
