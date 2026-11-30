@@ -21100,6 +21100,65 @@
     },
     {
       "doc_id": "",
+      "id": "PROG-2-10472",
+      "title": "幕府大廳新增生活入口按鈕（接既有生活場景）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-11-30T16:00:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "幕府大廳新增「生活」入口按鈕，點擊進入既有 LifeProtoScene 生活場景，返回鍵回大廳。只做入口接線，不新做場景。入口不再受 ?lifeProto 旗標閘控（旗標僅控制自動打開）。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "大廳存在「生活」按鈕（文字走 life.entry.enter 四語系）",
+        "點擊進入既有生活場景",
+        "生活場景返回鍵回大廳並銷毀疊層",
+        "tests/LifeProtoEntryWiring.test.ts 通過；tsc 0 錯誤"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/cocos/LifeProtoEntry.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+        "assets/resources/i18n/zh-TW.json",
+        "assets/resources/i18n/zh-CN.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json",
+        "tests/LifeProtoEntryWiring.test.ts",
+        "tests/run-cli.ts"
+      ],
+      "notes": "2026-12-01 | 狀態: done | 驗證: tsc 0 錯誤；LifeProtoEntryWiring 7/7 PASS；compute-gate standard 通過（僅既有警告）；web-desktop 建置＋內建瀏覽器實點 大廳→生活→回大廳 通過（截圖 artifacts/review/life-entry-1130/） | 變更: 入口鈕層級守護常駐大廳最上層、文字 life.entry.enter、生活層新增返回鈕 life.entry.back、LifeProtoScene 納入交付清單 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
       "id": "PROG-2-10451",
       "title": "生活技能影響場景台詞（技能專屬台詞＋性格語氣，純邏輯＋資料卡）",
       "owner": "ClaudeCode_claude-haiku-5-5",

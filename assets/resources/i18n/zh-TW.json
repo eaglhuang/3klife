@@ -3318,6 +3318,8 @@
   "life.scene.underConstruction": "施工中",
   "life.scene.placeholderHint": "這裡還在蓋，先隨便逛逛",
   "life.proto.enter": "生活層（開發）",
+  "life.entry.enter": "生活",
+  "life.entry.back": "回大廳",
   "life.proto.btn.slot": "時段：{0} ▶",
   "life.proto.btn.season": "季節：{0} ▶",
   "life.proto.stats": "Q頭 {0}　符號 {1}　符號元件 {2}",
