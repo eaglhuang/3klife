@@ -3844,5 +3844,16 @@
   "lineage.burst.policy.risk": "Risky",
   "lineage.burst.policy.odd": "Wild",
   "lineage.burst.reroll": "Reroll (once, keep better)",
-  "lineage.burst.awaken": "Awakening progress {n}/{need}"
+  "lineage.burst.awaken": "Awakening progress {n}/{need}",
+  "lineage.beast.name.xuanwu": "Xuanwu",
+  "lineage.beast.name.zhuque": "Zhuque",
+  "lineage.beast.name.qilin": "Qilin",
+  "lineage.beast.name.baihu": "Baihu",
+  "lineage.beast.name.qinglong": "Qinglong",
+  "lineage.beast.name.yinglong": "Yinglong",
+  "lineage.beast.stage.1": "Sprout",
+  "lineage.beast.stage.2": "Heritage Awakening",
+  "lineage.beast.stage.3": "Crowning",
+  "lineage.debut.banner": "First Battle Renown",
+  "lineage.debut.latent": "Latent potential stirs. It will manifest permanently once the academy heritage burst is fulfilled."
 }
