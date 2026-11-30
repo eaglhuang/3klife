@@ -238,6 +238,8 @@
   "battle.env.weather.WINDY": "大風",
   "battle.env.weather.NIGHT": "夜戰",
   "battle.env.weather.THUNDER": "雷暴",
+  "battle.env.weather.SNOW": "雪天",
+  "battle.env.weather.SANDSTORM": "沙塵",
   "battle.env.chip": "{0}・{1}",
   "battle.support.role.strategist": "軍師",
   "battle.support.role.staff": "參謀官",

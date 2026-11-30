@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-29
+> 生成日期: 2026-11-30
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -199,3 +199,12 @@
 | `doc_task_3436` | docs/agent-briefs/tasks/PROG/PROG-2-10398.md | [PROG-2-10398] 頂部軍師摘要條併入底排軍師槽 |
 | `doc_task_3437` | docs/agent-briefs/tasks/PROG/PROG-2-10402.md | PROG-2-10402：生活場景環境台詞 |
 | `doc_task_3438` | docs/agent-briefs/tasks/PROG/PROG-2-10423.md | [PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補 |
+| `doc_task_3439` | docs/agent-briefs/tasks/PROG/PROG-2-10438.md | [PROG-2-10438] 生活場景台詞 en／ja 以 Sonnet 5.5 校對 |
+| `doc_task_3440` | docs/agent-briefs/tasks/PROG/PROG-2-10431.md | PROG-2-10431：生活技能目錄補到 50 項 |
+| `doc_task_3441` | docs/agent-briefs/tasks/PROG/PROG-2-10437.md | PROG-2-10437：生活技能八大分類名四語系 |
+| `doc_task_3442` | docs/agent-briefs/tasks/PROG/PROG-2-10452.md | [PROG-2-10452] 戰場天氣 R5：下雪與沙塵暴 |
+| `doc_task_3443` | docs/agent-briefs/tasks/PROG/PROG-2-10436.md | [PROG-2-10436] 戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值） |
+| `doc_task_3444` | docs/agent-briefs/tasks/PROG/PROG-2-10451.md | [PROG-2-10451] 生活技能影響場景台詞 |
+| `doc_task_3445` | docs/agent-briefs/tasks/PROG/PROG-2-10453.md | [PROG-2-10453] Spine 閃色材質降 draw call |
+| `doc_task_3446` | docs/agent-briefs/tasks/PROG/PROG-2-10454.md | [PROG-2-10454] 812x375 逐項截圖 |
+| `doc_task_3447` | docs/agent-briefs/tasks/PROG/PROG-2-10455.md | [PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel |
