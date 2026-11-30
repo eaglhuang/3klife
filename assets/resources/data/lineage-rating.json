@@ -1,0 +1,10 @@
+{
+  "schema": "lineage-rating.v1",
+  "_comment": "傳承評級門檻與加權。門檻與公式結構來自 doc_spec_1495 §10（S 30／A 20／B 10）；加權係數與好感度換算為暫定（provisional），待平衡調校。",
+  "thresholds": { "S": 30, "A": 20, "B": 10 },
+  "compatPointsPerUnit": 50,
+  "bond": { "pointsPerLevel": 1, "maxLevel": 5, "provisional": true },
+  "teacherBonusPointsPerUnit": 100,
+  "compatSymbolThresholds": { "◎": 0.08, "○": 0.03, "△": -0.02 },
+  "provisional": ["compatPointsPerUnit", "bond", "teacherBonusPointsPerUnit"]
+}
