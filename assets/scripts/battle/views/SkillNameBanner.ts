@@ -1,8 +1,8 @@
 // @spec-source → docs/agent-briefs/tasks/PROG/PROG-2-9410.md（放招手感：中央招式名橫幅）
 /**
- * SkillNameBanner — 武將放招時畫面中央偏上的招式名橫幅（PROG-2-9410）。
+ * SkillNameBanner — 武將放招時畫面正中央的招式名短橫幅（PROG-2-9410；PROG-2-10459 由貼頂空帶改為中央）。
  *
- * 位置：由 BattleBannerLayoutData 的錨點＋比例規則決定（標題列正下方、教學頁籤之上的空帶），不蓋 HUD 保留區。
+ * 位置：由 BattleBannerLayoutData 的錨點＋比例規則決定（center＝正中央），不蓋 HUD 保留區。
  * 排隊／合併規則在 SkillBannerQueue（純邏輯）；這裡只負責畫與淡入淡出。
  * 全程只用一個節點（重複使用，不每次 new），淡入淡出走 tween，跟著戰場時間（x2 加速、QA 慢動作）一起變。
  */
@@ -15,7 +15,7 @@ import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText }
 const BANNER_NODE = 'SkillNameBanner';
 /** 優先序層級 id（battle-overlay-priority.json）：招式名橫幅在播時，回合橫幅以下的提示讓路（PROG-2-10331） */
 const OVERLAY_LAYER = 'skillBanner';
-const BANNER_WIDTH = 760;
+const BANNER_WIDTH = 560; // PROG-2-10459：中央短橫幅（原 760 為貼頂全寬）
 const BANNER_HEIGHT = 96;
 const SIDE_COLORS: Record<SkillBannerItem['side'], { text: Color; edge: Color }> = {
   player: { text: new Color(255, 226, 140, 255), edge: new Color(90, 160, 255, 255) },
@@ -32,7 +32,12 @@ export class SkillNameBanner {
   /** 勝敗橫幅出現過：整場戰鬥已結算，之後的招式名都是過期的，一律丟棄（destroy 時歸零） */
   private resultSeen = false;
 
-  constructor(private readonly getParent: () => Node | null) {}
+  constructor(private readonly getParent: () => Node | null) {
+    // PROG-2-10459：僅 QA 查詢參數 qa=1 時掛到 window，供瀏覽器截圖探針直接呼叫 push；預設不掛、不影響遊戲
+    if (typeof window !== 'undefined' && /[?&]qa=1(&|$)/.test(window.location?.search ?? '')) {
+      (window as unknown as { __qaSkillBanner?: SkillNameBanner }).__qaSkillBanner = this;
+    }
+  }
 
   /** 要求顯示一條招式名；正在顯示同一方的就合併，否則排隊。 */
   public push(item: SkillBannerItem): void {
