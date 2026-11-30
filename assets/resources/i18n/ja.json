@@ -1615,6 +1615,7 @@
   "ui.tally.card.unowned": "未入手",
   "ui.tally.card.unknown_name": "？？？",
   "ui.tally.card.deployed": "出陣中",
+  "ui.tally.card.pending_effect": "効果準備中",
   "ui.tally.card.infuse_lv5": "注5",
   "ui.tally.card.infuse_lv8": "注8",
   "ui.ceremony.podium.speech.1.1": "感謝主辦、感謝家人，最感謝我自己——{0}真的沒想到能站最高這一格！",

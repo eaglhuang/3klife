@@ -11,6 +11,7 @@
  */
 import { tallyResonancePercent } from './TallyCardFace';
 
+
 export type TallyTier = 'R' | 'SR' | 'SSR' | 'UR';
 export const TALLY_TIERS: readonly TallyTier[] = ['R', 'SR', 'SSR', 'UR'];
 
@@ -64,6 +65,8 @@ export interface TallyCardFaceSource {
     deployed?: boolean;
     /** 軍勢、糧草或條件不足而派不出去 */
     isDisabled?: boolean;
+    /** 綁定的虎符戰法效果尚未實作（殼戰法，TRP-15）：灰態並標示「效果待補」，不可出陣 */
+    pendingEffect?: boolean;
 }
 
 export function resolveTallyTier(src: Pick<TallyCardFaceSource, 'rarity' | 'qualityTier'>): TallyTier {
@@ -99,6 +102,7 @@ export const TALLY_CARD_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.tally.card.unowned': '未獲得',
     'ui.tally.card.unknown_name': '？？？',
     'ui.tally.card.deployed': '出戰中',
+    'ui.tally.card.pending_effect': '效果待補',
     'ui.tally.card.infuse_lv5': '灌5',
     'ui.tally.card.infuse_lv8': '灌8',
 };
@@ -134,6 +138,8 @@ export interface TallyCardFaceB {
     infuseText: string;
     /** 已出戰標籤文字；沒出戰為空字串 */
     deployedText: string;
+    /** 殼戰法標示「效果待補」；沒有殼為空字串（與 deployedText 共用同一個標籤位） */
+    pendingText: string;
     /** 卡圖：normal 正常、dim 變暗、silhouette 全黑剪影 */
     artMode: 'normal' | 'dim' | 'silhouette';
     /** 整張卡的亮度倍率（0~1）：LOCKED 與派不出去的灰態變暗 */
@@ -159,7 +165,8 @@ export function buildTallyCardFaceB(src: TallyCardFaceSource, t: TallyCardTextLo
     const percent = tallyResonancePercent(Math.max(1, filled));
     const infuseBadge = owned ? tallyInfuseBadgeOf(src.infuseLevel) : null;
     const owner = (src.ownerName ?? '').trim();
-    const grayed = !!src.isDisabled;
+    const pending = src.pendingEffect === true;
+    const grayed = !!src.isDisabled || pending;
 
     let brightness = 1;
     if (state === 'LOCKED') brightness = TALLY_LOCKED_BRIGHTNESS;
@@ -180,6 +187,7 @@ export function buildTallyCardFaceB(src: TallyCardFaceSource, t: TallyCardTextLo
         infuseBadge,
         infuseText: infuseBadge ? t(infuseBadge === 'lv8' ? 'ui.tally.card.infuse_lv8' : 'ui.tally.card.infuse_lv5') : '',
         deployedText: owned && src.deployed ? t('ui.tally.card.deployed') : '',
+        pendingText: pending ? t('ui.tally.card.pending_effect') : '',
         artMode: state === 'LOCKED' ? 'silhouette' : state === 'DISCOVERED' ? 'dim' : 'normal',
         brightness,
         grayed,
