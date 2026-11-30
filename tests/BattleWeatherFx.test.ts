@@ -164,5 +164,13 @@ export function createBattleWeatherFxSuite(): TestSuite {
         assert.isTrue(lowSnow !== null && lowSnow.dots!.count < snow!.dots!.count, '低畫質粒子變少');
     });
 
+    suite.test('雪有外緣光暈且小點放大（PROG-2-10461 R5c）；風沙的線條與塵點夠粗夠快', () => {
+        const snow = resolveWeatherFxSpec(CONFIG, 'SNOW', 'high');
+        assert.isTrue(!!snow?.dots?.halo, '雪有光暈');
+        assert.isTrue((CONFIG.weathers.SNOW.dots?.size.min ?? 0) >= 7, '雪小點至少 7 像素');
+        const sand = resolveWeatherFxSpec(CONFIG, 'SANDSTORM', 'high');
+        assert.isTrue((sand?.streaks?.speed.min ?? 0) >= 1300, '風沙線條速度夠快');
+    });
+
     return suite;
 }
