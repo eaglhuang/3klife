@@ -5,6 +5,14 @@ import {
     resolveBattleUnitAttackSfxKey,
 } from '../assets/scripts/battle/shared/BattleAudio';
 import { TestSuite, assert } from './TestRunner';
+import * as fs from 'fs';
+import * as path from 'path';
+
+// PROG-2-10459：每個 cue 的 clip 必須真的有音檔（音效鍵缺漏或拼錯時這裡會先擋下）
+const CLIP_DIR = path.join(__dirname, '..', 'assets', 'bundles', 'audio', 'clips');
+function clipFileExists(clip: string): boolean {
+    return ['.mp3', '.ogg', '.wav'].some((ext) => fs.existsSync(path.join(CLIP_DIR, clip + ext)));
+}
 
 export function createBattleAudioSuite(): TestSuite {
     const suite = new TestSuite('BattleAudio');
@@ -35,6 +43,17 @@ export function createBattleAudioSuite(): TestSuite {
         for (const cue of Object.values(BATTLE_AUDIO_CUE)) {
             assert.isTrue(typeof BATTLE_AUDIO_CLIP_MAP[cue] === 'string' && BATTLE_AUDIO_CLIP_MAP[cue].length > 0, `cue ${cue} 缺 clip`);
         }
+    });
+
+    suite.test('PROG-2-10459：每個 cue 的 clip 都有實際音檔（mp3／ogg／wav 擇一）', () => {
+        const missing = Object.values(BATTLE_AUDIO_CUE).filter((cue) => !clipFileExists(BATTLE_AUDIO_CLIP_MAP[cue]));
+        assert.equals(0, missing.length, `缺音檔的 cue：${missing.map((c) => `${c}→${BATTLE_AUDIO_CLIP_MAP[c]}`).join('、')}`);
+    });
+
+    suite.test('PROG-2-10459：減益格／減益狀態鍵 debuff-gained 有音檔，且與增益 buff-gained 不同音', () => {
+        const debuff = BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.debuffGained];
+        assert.isTrue(clipFileExists(debuff), `debuff-gained 缺音檔：${debuff}`);
+        assert.isTrue(debuff !== BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.buffGained], '減益與增益不可同音');
     });
 
     suite.test('騎兵攻擊走 primary，其餘兵種走 common（見 AttackSfxMapping.test）', () => {
