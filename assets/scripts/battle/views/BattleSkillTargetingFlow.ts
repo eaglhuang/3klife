@@ -1,5 +1,6 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
 import type { BattleController } from '../controllers/BattleController';
+import { plateFocusIdsForTargeting } from '../shared/NameplateVisibility';
 import {
   requiresBattleSkillManualTargeting,
   resolveBattleSkillProfile,
@@ -59,6 +60,8 @@ export interface BattleSkillTargetingFlowContext {
   appendBattleLog(text: string): void;
   raycastBoardCell(screenX: number, screenY: number): { lane: number; depth: number } | null;
   refreshBattleViews(): void;
+  /** 瞄準中的可選目標：名牌在滿血時也顯示（PROG-2-10436）；清空時傳 [] */
+  setPlateFocus?(ids: string[]): void;
 }
 
 /**
@@ -204,6 +207,7 @@ export class BattleSkillTargetingFlow {
   cancelPendingSkillTargeting(showToast: boolean): void {
     if (!this.pendingSkillTargeting) return;
     this.pendingSkillTargeting = null;
+    this._syncPlateFocus();
     this.ctx.clearBoardSkillPreview();
     this.ctx.refreshBattleViews();
     if (showToast) {
@@ -257,7 +261,18 @@ export class BattleSkillTargetingFlow {
     }
   }
 
+  /** 瞄準中：可選陣營的單位（含主將）名牌顯示；未瞄準則清空 */
+  private _syncPlateFocus(): void {
+    const ctrl = this.ctx.getCtrl();
+    const p = this.pendingSkillTargeting;
+    if (!this.ctx.setPlateFocus) return;
+    if (!p || !ctrl) { this.ctx.setPlateFocus([]); return; }
+    const faction = this._requiresEnemyUnitTarget(p.targetMode) ? Faction.Enemy : Faction.Player;
+    this.ctx.setPlateFocus(plateFocusIdsForTargeting(ctrl.state.units.values(), faction, [`general:${faction}`]));
+  }
+
   private _syncPendingSkillPreview(): void {
+    this._syncPlateFocus();
     const ctrl = this.ctx.getCtrl();
     if (!this.pendingSkillTargeting || !ctrl) {
       this.ctx.clearBoardSkillPreview();

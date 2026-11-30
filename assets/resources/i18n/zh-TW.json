@@ -1685,6 +1685,8 @@
   "ui.tally.card.unknown_name": "？？？",
   "ui.tally.card.deployed": "出戰中",
   "ui.tally.card.pending_effect": "效果待補",
+  "ui.battle.fortress.ours": "我軍",
+  "ui.battle.fortress.enemy": "敵軍",
   "ui.tally.card.infuse_lv5": "灌5",
   "ui.tally.card.infuse_lv8": "灌8",
   "ui.ceremony.podium.speech.1.1": "感謝主辦、感謝家人，最感謝我自己——{0}真的沒想到能站最高這一格！",

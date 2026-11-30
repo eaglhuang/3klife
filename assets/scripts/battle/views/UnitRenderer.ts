@@ -92,6 +92,7 @@ import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
+import { nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
 import type { TileBuffBadge } from "../shared/TileBuffBadge";
@@ -352,6 +353,10 @@ export class UnitRenderer extends Component {
   private feedbackGlows: UnitFeedbackGlowPool | null = null;
   /** 名牌戰鬥淡出（PROG-2-9731）：攻擊、受擊演出期間淡出，結束後淡回 */
   private readonly plateFade = new NameplateCombatFade();
+  /** 瞄準中可選的單位／主將名牌（PROG-2-10436）；主將 key 為 general:<faction> */
+  private readonly plateFocus = new Set<string>();
+  /** 目前因滿血且未瞄準而隱藏的名牌 */
+  private readonly plateHidden = new Set<string>();
   private readonly healHolds = new Map<string, number>();
   private plateFadeApplied = false;
   /** 高倍率攻擊提示門檻（PROG-2-9422）；載入 data/attack-surge-highlight 前先用預設 */
@@ -1448,6 +1453,7 @@ export class UnitRenderer extends Component {
     });
     perfEnd('generalViews', t); t = perfBegin();
     this.applyNameplateFade(dt);
+    this.updatePlateVisibility();
     this.avoidGeneralPlates(dt);
     perfEnd('avoidPlates', t); t = perfBegin();
     this.spineUnits.update(dt);
@@ -2249,6 +2255,7 @@ export class UnitRenderer extends Component {
    */
   private applyBodyFade(view: UnitView, unitId: string, faded: boolean, baseOpacity: number, dt: number): void {
     if (this.dyingUnits.has(unitId) || !isValid(view.labelOpacity)) { this.bodyFadeAlpha.delete(unitId); return; }
+    if (this.plateHidden.has(unitId)) return;
     const current = this.bodyFadeAlpha.get(unitId) ?? 1;
     const target = faded ? BODY_FADE_ALPHA : 1;
     if (current === 1 && target === 1) return;
@@ -2516,6 +2523,11 @@ export class UnitRenderer extends Component {
   public endCombatPresentation(): void { this.plateFadeAlive()?.end(); }
   /** 佇列清空或治療要讓玩家看血條時：放掉所有淡出計數，名牌馬上開始淡回 */
   public releaseNameplateFade(): void { this.plateFadeAlive()?.releaseNow(); }
+  /** 瞄準中的可選目標（單位 id 或 general:<faction>）；名牌規則見 nameplateShown */
+  public setPlateFocus(ids: readonly string[]): void {
+    this.plateFocus.clear();
+    for (const id of ids) this.plateFocus.add(id);
+  }
   /** 元件已被銷毀（Cocos 會把欄位清成 null，橋接層仍可能握著舊參照）時回 null，名牌淡出入口一律走這裡 */
   private plateFadeAlive(): NameplateCombatFade | null {
     return this.isValid && this.plateFade ? this.plateFade : null;
@@ -2527,6 +2539,33 @@ export class UnitRenderer extends Component {
   /** QA 用：目前名牌不透明度比例（0~1） */
   public debugNameplateAlpha(): number { return this.plateFadeAlive()?.alpha ?? 1; }
 
+  /** 每幀依名牌規則（滿血且未瞄準則隱藏）更新名牌透明度；陣亡與倒地交給死亡流程 */
+  private updatePlateVisibility(): void {
+    const state = this.latestState;
+    this.unitViews.forEach((view, id) => {
+      if (!isValid(view.labelOpacity) || this.dyingUnits.has(id)) return;
+      const unit = state?.units.get(id);
+      if (!unit || unit.isDead()) return;
+      this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id)));
+    });
+    this.generalViews.forEach((view, faction) => {
+      if (!isValid(view.labelOpacity)) return;
+      const general = state?.getGeneral(faction);
+      if (!general || general.isDead()) return;
+      const key = `general:${faction}`;
+      this.setPlateShown(view.labelOpacity, key, nameplateShown(general.currentHp, general.maxHp, this.plateFocus.has(key)));
+    });
+  }
+
+  private setPlateShown(opacity: UIOpacity, key: string, shown: boolean): void {
+    if (shown) {
+      if (this.plateHidden.delete(key)) opacity.opacity = 255;
+      return;
+    }
+    this.plateHidden.add(key);
+    opacity.opacity = 0;
+  }
+
   /** 每幀把淡出比例套到所有名牌；已陣亡淡出中的名牌與倒地隱藏（opacity 0）的主將名牌不動 */
   private applyNameplateFade(dt: number): void {
     const a = this.plateFade.step(dt);
@@ -2535,6 +2574,7 @@ export class UnitRenderer extends Component {
     const v = faded ? Math.round(a * 255) : 255;
     this.unitViews.forEach((view, id) => {
       if (this.dyingUnits.has(id) || !isValid(view.labelOpacity)) return;
+      if (this.plateHidden.has(id)) return;
       view.labelOpacity.opacity = v;
     });
     this.generalViews.forEach((view) => {

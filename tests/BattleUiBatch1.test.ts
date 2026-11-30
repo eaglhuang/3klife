@@ -14,6 +14,7 @@ import { buildTallyCardFaceB } from '../assets/scripts/core/systems/TallyCardSty
 import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
 import { DEFAULT_BATTLE_UI_FEEDBACK } from '../assets/scripts/battle/shared/BattleUiFeedback';
 import { FORTRESS_BAR_ROW } from '../assets/scripts/core/systems/FortressBarView';
+import { nameplateShown, plateFocusIdsForTargeting } from '../assets/scripts/battle/shared/NameplateVisibility';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -80,6 +81,23 @@ export function createBattleUiBatch1Suite(): TestSuite {
         const enemyRight = enemyLeft + L.barWidth;
         assert.isTrue(playerRight <= enemyLeft, `我方右緣 ${playerRight} 不得超過敵方左緣 ${enemyLeft}`);
         assert.isTrue(playerLeft >= 0 && enemyRight <= 812, '812 寬下兩條都應在畫面內');
+    });
+
+    suite.test('名牌規則：血量未滿或瞄準中才顯示；滿血且未瞄準隱藏', () => {
+        assert.isFalse(nameplateShown(500, 500, false), '滿血未瞄準應隱藏');
+        assert.isTrue(nameplateShown(499, 500, false), '受傷應顯示');
+        assert.isTrue(nameplateShown(500, 500, true), '瞄準中滿血也要顯示');
+        assert.isTrue(nameplateShown(0, 500, false), '血量歸零仍不隱藏（死亡流程另管）');
+    });
+
+    suite.test('瞄準焦點：敵方瞄準只取存活敵軍與該方主將 key，不含我方與陣亡者', () => {
+        const units = [
+            { id: 'e1', faction: 2, isDead: () => false },
+            { id: 'e2', faction: 2, isDead: () => true },
+            { id: 'p1', faction: 1, isDead: () => false },
+        ];
+        const ids = plateFocusIdsForTargeting(units, 2, ['general:2']);
+        assert.equals(['e1', 'general:2'].join(','), ids.join(','));
     });
 
     return suite;

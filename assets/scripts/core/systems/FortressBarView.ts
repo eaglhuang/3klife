@@ -42,8 +42,8 @@ export const DEFENSE_FORTRESS_WARN_RATIO = 0.3;
  */
 export const FORTRESS_BAR_ROW = {
     top: 192,
-    barWidth: 300,
-    barHeight: 28,
+    barWidth: 320,
+    barHeight: 34,
     gap: 40,
     resourceBarBottom: 184,
 } as const;

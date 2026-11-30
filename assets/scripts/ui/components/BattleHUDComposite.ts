@@ -42,7 +42,9 @@ const VITALITY_FILL_COLOR = new Color(240, 200, 60, 255);
 /** 我軍陣地血條為藍色（doc_ui_0001 §2.1）；敵軍維持紅色 */
 const PLAYER_FORTRESS_FILL_COLOR = new Color(70, 150, 255, 255);
 /** 陣地條底色（執行期建立的 PlayerFortressBar／EnemyFortressBar 共用） */
-const FORTRESS_TRACK_COLOR = new Color(0, 0, 0, 160);
+const FORTRESS_TRACK_COLOR = new Color(18, 18, 26, 235);
+/** 陣地條金邊（與 HUD 面板同一金色） */
+const FORTRESS_FRAME_COLOR = new Color(212, 170, 80, 255);
 const VITALITY_TRACK_COLOR = new Color(0, 0, 0, 160);
 /** 守城戰我方城寨血條（PROG-2-9430）：頂欄正下方置中 */
 const DEFENSE_BAR_NODE = 'DefenseFortressBar';
@@ -113,6 +115,8 @@ export class BattleHUDComposite extends CompositePanel {
     private _enemyFortressLabel:  Label  | null = null;
     // HP bar：以 SolidBackground 子節點 + 直接設 contentSize.width 取代 ProgressBar
     private _playerFortressFill:  Node   | null = null;
+    private _playerFortressBarLabel: Label | null = null;
+    private _enemyFortressBarLabel: Label | null = null;
     private _enemyFortressFill:   Node   | null = null;
     private _playerFortressTotalW = 691;
     private _enemyFortressTotalW  = 691;
@@ -466,23 +470,72 @@ export class BattleHUDComposite extends CompositePanel {
      */
     private _ensureFortressBars(root: Node): void {
         const L = FORTRESS_BAR_ROW;
-        const make = (name: string, side: 'left' | 'right'): void => {
-            if (root.getChildByPath(name)) return;
+        const offset = L.gap / 2 + L.barWidth / 2;
+        const place = (node: Node, side: 'left' | 'right', grow: number): void => {
+            const widget = node.addComponent(Widget);
+            widget.isAlignTop = true;
+            widget.top = L.top - grow;
+            widget.isAlignHorizontalCenter = true;
+            widget.horizontalCenter = side === 'left' ? -offset : offset;
+            widget.updateAlignment();
+        };
+        const stripe = (parent: Node, name: string, edge: 'top' | 'bottom', h: number, color: Color): void => {
+            const n = new Node(name);
+            n.layer = root.layer;
+            parent.addChild(n);
+            n.addComponent(UITransform).setContentSize(L.barWidth, h);
+            n.addComponent(SolidBackground).color = color;
+            const w = n.addComponent(Widget);
+            w.isAlignLeft = true; w.left = 0; w.isAlignRight = true; w.right = 0;
+            if (edge === 'top') { w.isAlignTop = true; w.top = 0; } else { w.isAlignBottom = true; w.bottom = 0; }
+            w.updateAlignment();
+        };
+        const build = (name: string, side: 'left' | 'right', fillColor: Color): Label | null => {
+            if (root.getChildByPath(name)) return null;
+            // 金邊：先加的兄弟節點畫在下面，比條每邊大 2px
+            const frame = new Node(`${name}Frame`);
+            frame.layer = root.layer;
+            root.addChild(frame);
+            frame.addComponent(UITransform).setContentSize(L.barWidth + 4, L.barHeight + 4);
+            frame.addComponent(SolidBackground).color = FORTRESS_FRAME_COLOR;
+            place(frame, side, 2);
+
             const node = new Node(name);
             node.layer = root.layer;
             root.addChild(node);
             node.addComponent(UITransform).setContentSize(L.barWidth, L.barHeight);
             node.addComponent(SolidBackground).color = FORTRESS_TRACK_COLOR;
-            const widget = node.addComponent(Widget);
-            widget.isAlignTop = true;
-            widget.top = L.top;
-            widget.isAlignHorizontalCenter = true;
-            const offset = L.gap / 2 + L.barWidth / 2;
-            widget.horizontalCenter = side === 'left' ? -offset : offset;
-            widget.updateAlignment();
+            place(node, side, 0);
+
+            // 填充：直接在此建好（_ensureBarFill 會沿用）；頂部亮帶＋底部暗帶做出漸層感
+            const fill = new Node('Fill');
+            fill.layer = root.layer;
+            node.addChild(fill);
+            const ftf = fill.addComponent(UITransform);
+            ftf.setContentSize(L.barWidth, L.barHeight);
+            ftf.setAnchorPoint(0, 0.5);
+            fill.addComponent(SolidBackground).color = fillColor;
+            fill.setPosition(-L.barWidth / 2, 0, 0);
+            stripe(fill, 'Gloss', 'top', Math.round(L.barHeight * 0.3), new Color(255, 255, 255, 90));
+            stripe(fill, 'Shade', 'bottom', Math.round(L.barHeight * 0.2), new Color(0, 0, 0, 90));
+
+            const text = new Node('Label');
+            text.layer = root.layer;
+            node.addChild(text);
+            text.addComponent(UITransform).setContentSize(L.barWidth - 16, L.barHeight);
+            const label = text.addComponent(Label);
+            label.fontSize = 18;
+            label.lineHeight = L.barHeight;
+            label.isBold = true;
+            label.horizontalAlign = Label.HorizontalAlign.CENTER;
+            label.verticalAlign = Label.VerticalAlign.CENTER;
+            label.enableOutline = true;
+            label.outlineColor = new Color(10, 10, 20, 255);
+            label.outlineWidth = 2;
+            return label;
         };
-        make('PlayerFortressBar', 'left');
-        make('EnemyFortressBar', 'right');
+        this._playerFortressBarLabel = build('PlayerFortressBar', 'left', PLAYER_FORTRESS_FILL_COLOR);
+        this._enemyFortressBarLabel = build('EnemyFortressBar', 'right', Color.RED);
     }
 
     private _ensureVitalityBar(root: Node): void {
@@ -854,11 +907,11 @@ export class BattleHUDComposite extends CompositePanel {
     }
 
     private _renderFortress(faction: Faction): void {
-        if (faction === Faction.Player) {
-            this._setBarFillRatio(this._playerFortressFill, this._playerFortressTotalW, fortressBarRatio(this._playerFortressHp));
-        } else {
-            this._setBarFillRatio(this._enemyFortressFill, this._enemyFortressTotalW, fortressBarRatio(this._enemyFortressHp));
-        }
+        const isPlayer = faction === Faction.Player;
+        const hp = isPlayer ? this._playerFortressHp : this._enemyFortressHp;
+        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
+        const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
+        if (label) label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
     }
 
     private _setBarFillRatio(fillNode: Node | null, totalW: number, ratio: number): void {
