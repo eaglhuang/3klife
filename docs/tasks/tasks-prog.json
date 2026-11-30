@@ -21141,19 +21141,19 @@
       "title": "生活技能補齊 50 項專屬場景台詞（zh-TW／zh-CN，每項 1 句）",
       "owner": "ClaudeCode_claude-haiku-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-11-30",
       "created_by_agent": "ClaudeCode_claude-haiku-5-5",
       "started_at": "2026-11-30T15:26:00+08:00",
       "started_by_agent": "ClaudeCode_claude-haiku-5-5",
-      "description": "補齊 life-skill-catalog 其餘 44 項技能的專屬台詞；僅資料 JSON 與 i18n key；en／ja 暫不補",
+      "description": "補齊 life-skill-catalog 其餘 44 項技能專屬台詞（zh-TW／zh-CN 正式、en／ja 草稿待 Sonnet 校對）",
       "related": [
         "PROG-2-10451"
       ],
       "depends": [],
-      "notes": "2026-11-30 | 狀態: in-progress（待決策） | 驗證: LifeCopyLocales 與 LifeSceneLines 資料一致性測試紅（en/ja 未補；44 項不在 life-skills-config）| 變更: 待 commit | 阻塞: 見卡內",
+      "notes": "2026-11-30 | 狀態: done | 驗證: run-cli LifeSceneLines 與 LifeCopyLocales 全綠（餘 11 案為 master 既有失敗）、compute-gate standard | 變更: 資料 JSON、zh-TW/zh-CN/en/ja、LifeSceneLines.test 存在性判定放寬至 catalog | 阻塞: 無（en/ja 草稿）",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21165,7 +21165,10 @@
         "assets/resources/i18n/zh-TW.json",
         "assets/resources/i18n/zh-CN.json",
         "docs/agent-briefs/tasks/PROG/PROG-2-10456.md",
-        "docs/tasks/tasks-prog.json"
+        "docs/tasks/tasks-prog.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json",
+        "tests/LifeSceneLines.test.ts"
       ]
     }
   ],

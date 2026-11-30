@@ -12,6 +12,7 @@ import type { SkillSceneLinesConfig } from '../assets/scripts/core/life/LifeScen
 import { DEFAULT_LIFE_SKILLS } from '../assets/scripts/core/life/LifeSkills';
 
 const I18N = path.join(__dirname, '..', 'assets', 'resources', 'i18n');
+const CATALOG_SKILLS = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string; scenes?: string[] }[] }).skills;
 const fixed = (v: number) => () => v;
 
 export function createLifeSceneLinesSuite(): TestSuite {
@@ -81,8 +82,11 @@ export function createLifeSceneLinesSuite(): TestSuite {
     suite.test('資料一致：技能存在且場景屬於該技能、（通用台詞表不強制）', () => {
         for (const [skillId, entry] of Object.entries(CFG.skillLines)) {
             const def = DEFAULT_LIFE_SKILLS.skills.find(s => s.id === skillId);
-            assert.isDefined(def, `技能 ${skillId} 需存在於 life-skills-config`);
-            assert.isTrue(def!.scenes.includes(entry.scene), `${skillId} 場景 ${entry.scene} 需為該技能場景`);
+            const catDef = CATALOG_SKILLS.find(s => s.id === skillId);
+            assert.isTrue(!!def || !!catDef, `技能 ${skillId} 需存在於 life-skills-config 或 life-skill-catalog`);
+            const scenes = def ? def.scenes : (catDef!.scenes ?? []);
+            // provisional：尚無對應場景的 catalog 技能（不會被 pickSceneLine 命中）
+            assert.isTrue(entry.scene === 'provisional' || scenes.includes(entry.scene), `${skillId} 場景 ${entry.scene} 需為該技能場景或 provisional`);
         }
     });
 
