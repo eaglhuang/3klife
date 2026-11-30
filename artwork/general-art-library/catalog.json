@@ -11741,7 +11741,8 @@
           {
             "version": "0002",
             "file": "standing/cai_yan__蔡琰__standing_0002.png",
-            "status": "integrated"
+            "status": "integrated",
+            "sha256": "01f1685e0ede9f0bba5524f1af8e4e794051cb58ab07198227ec4b5e7ce5a06e"
           },
           {
             "version": "0003",
@@ -11770,7 +11771,8 @@
           {
             "version": "0002",
             "file": "avatars/cai_yan__蔡琰__avatar_0002.png",
-            "status": "integrated"
+            "status": "integrated",
+            "sha256": "a6de5aa834f0e6feb0c46e52a4787712c1d306fe559d0dc70e75e8c2900cf86c"
           },
           {
             "version": "0003",
