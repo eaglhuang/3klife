@@ -1,0 +1,58 @@
+{
+  "schema": "life-skill-scene-lines.v1",
+  "id": "LIFE_SKILL_SCENE_LINES",
+  "provisional": true,
+  "note": "生活技能影響場景台詞（PROG-2-10451）。武將在場景有人時，若某生活技能於該場景等級 ≥ minSkillLevel，優先取該技能專屬台詞；否則退回 life-scene-lines.json 的通用台詞。性格決定語氣標籤（tone），台詞若有同 tone 版本則優先。只存 i18n key，不存中文字面。數值與台詞皆為暫定，待企劃審閱。",
+  "minSkillLevel": 3,
+  "personalityTone": {
+    "Loyal": "steady",
+    "Brave": "bold",
+    "Wise": "measured",
+    "Playful": "playful"
+  },
+  "toneValues": ["steady", "bold", "measured", "playful"],
+  "skillLines": {
+    "smithing": {
+      "scene": "mkt_smithy",
+      "lines": [
+        { "key": "life.skill_line.smithing.1", "tone": "steady" },
+        { "key": "life.skill_line.smithing.2", "tone": "bold" }
+      ]
+    },
+    "cooking_brew": {
+      "scene": "mkt_tavern",
+      "lines": [
+        { "key": "life.skill_line.cooking_brew.1", "tone": "steady" },
+        { "key": "life.skill_line.cooking_brew.2", "tone": "playful" }
+      ]
+    },
+    "fishing": {
+      "scene": "out_river",
+      "lines": [
+        { "key": "life.skill_line.fishing.1", "tone": "measured" },
+        { "key": "life.skill_line.fishing.2", "tone": "bold" }
+      ]
+    },
+    "chess_art": {
+      "scene": "edu_chess",
+      "lines": [
+        { "key": "life.skill_line.chess_art.1", "tone": "measured" },
+        { "key": "life.skill_line.chess_art.2", "tone": "playful" }
+      ]
+    },
+    "herbal": {
+      "scene": "mkt_pharmacy",
+      "lines": [
+        { "key": "life.skill_line.herbal.1", "tone": "steady" },
+        { "key": "life.skill_line.herbal.2", "tone": "measured" }
+      ]
+    },
+    "music_tea": {
+      "scene": "edu_music",
+      "lines": [
+        { "key": "life.skill_line.music_tea.1", "tone": "steady" },
+        { "key": "life.skill_line.music_tea.2", "tone": "playful" }
+      ]
+    }
+  }
+}
