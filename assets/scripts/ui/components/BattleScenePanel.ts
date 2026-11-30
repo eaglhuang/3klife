@@ -13,7 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
-import { battleCoachPlacement, battleCoachIsObstacle, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
+import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -160,6 +160,8 @@ export class BattleScenePanel extends Component {
             for (const child of n.children) visit(child, covered || blocks);
         };
         if (this.node.parent) visit(this.node.parent);
+        // 部署帶（棋盤部署格）不得被展開卡蓋住，否則拖放落到覆蓋層會部署失敗
+        obstacles.push(...coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height));
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
         const expanded = !this._guideMinimized && !tabbedStep && battleCoachPlacement(root.width,root.height,obstacles,false,this._coachConfig);
         const compact = !expanded;
