@@ -257,8 +257,9 @@ const GENERAL_PLATE_WIDTH = 186;
 const GENERAL_PLATE_HEIGHT = 40;
 
 /**
- * 主將名牌＋精力環在 Overlay 上的安全座標區間（以 1920x1080 中心為基準等比例換算），
- * 避開左側虎符列與右上軍師／控制鈕區域（Issue #2159）。
+ * 主將名牌＋精力環在 Overlay 上的畫面邊界（以 1920x1080 為基準等比例換算）。
+ * 只防止名牌出畫面，不避讓左側虎符列與右上鈕（PROG-2-10474 戰場專家裁決）：名牌與本體保持相對位置，
+ * 名牌在畫面內時完全不動；只有真的要出畫面時才整體內縮。
  */
 export function clampGeneralOverlayPosition(
   x: number,
@@ -272,13 +273,16 @@ export function clampGeneralOverlayPosition(
   const scaleY = safeH / 1080;
   const halfW = safeW / 2;
   const halfH = safeH / 2;
-  const minX = -(halfW - 390 * scaleX);
-  const maxX = halfW - 430 * scaleX;
-  const minY = -(halfH - 320 * scaleY);
-  const maxY = halfH - 230 * scaleY;
+  const edgeX = 110 * scaleX;   // 名牌半寬（186/2）加精力環與餘裕
+  const edgeTop = 80 * scaleY;  // 名牌上方的名字與徽章
+  const edgeBottom = 60 * scaleY;
+  const minX = -(halfW - edgeX);
+  const maxX = halfW - edgeX;
+  const minY = -(halfH - edgeBottom);
+  const maxY = halfH - edgeTop;
   return {
-    x: minX <= maxX ? Math.min(maxX, Math.max(minX, x)) : 0,
-    y: minY <= maxY ? Math.min(maxY, Math.max(minY, y)) : 0,
+    x: Math.min(maxX, Math.max(minX, x)),
+    y: Math.min(maxY, Math.max(minY, y)),
   };
 }
 
