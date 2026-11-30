@@ -18382,5 +18382,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10437.md",
     "title": "PROG-2-10437：生活技能八大分類名四語系",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3442",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10452.md",
+    "title": "[PROG-2-10452] 戰場天氣 R5：下雪與沙塵暴",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3443",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10436.md",
+    "title": "[PROG-2-10436] 戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3444",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10451.md",
+    "title": "[PROG-2-10451] 生活技能影響場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3445",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10453.md",
+    "title": "[PROG-2-10453] Spine 閃色材質降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3446",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10454.md",
+    "title": "[PROG-2-10454] 812x375 逐項截圖",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3447",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10455.md",
+    "title": "[PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel",
+    "category": "task"
   }
 ]
