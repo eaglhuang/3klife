@@ -11756,7 +11756,7 @@
             "version": "0004",
             "file": "standing/cai_yan__蔡琰__standing_0004.png",
             "status": "review-pending",
-            "sha256": "5ed4f389087392d085e2b5abb88524aec380be6c1e94692b3798fd7fb3189abf",
+            "sha256": "856627796d1eaab5b2daffc21f61c0ca92274368541e81bbf4d30f40c684fd74",
             "canvas": "1024x1536 RGBA",
             "method": "imagegen redraw; transparent PNG",
             "note": "四件組重繪：減少服裝彩帶，只保留少量有方向性的裝飾帶，確保臉部、琵琶與服裝結構清楚。"
@@ -11871,7 +11871,7 @@
             "version": "0003",
             "file": "battle/cai_yan__蔡琰__battle_0003.png",
             "status": "review-pending",
-            "sha256": "4378eadaf62ddd830f322f93926e243b2d315b47f9da333321aafc50d1193e2c",
+            "sha256": "6b8eccfe8a11aa0bca15483494eab0b90a025e6426ce9a83c7e5069a02365c2f",
             "canvas": "1024x1536 RGBA",
             "method": "imagegen redraw; transparent PNG",
             "note": "四件組重繪：減少服裝彩帶並保留原戰鬥姿勢與琵琶演奏動勢，避免飄帶遮擋人物或武器。"
