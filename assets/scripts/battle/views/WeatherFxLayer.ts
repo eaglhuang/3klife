@@ -2,7 +2,7 @@
 // 層級：Canvas 底下、緊貼單位疊層（UnitOverlayRoot）下方 → 在棋盤之上、單位／跳字／HUD 之下，不遮擋任何互動內容。
 // 手機優先：整層只用一張程式產生的 64x32 小貼圖；線條與小點走同一個 Graphics，霧與色罩共用貼圖的 Sprite。
 // draw call 上限 3：[色罩＋霧團 Sprite 批次] → [Graphics 線條與小點] → [雷閃 Sprite]。換天氣只換參數，節點池重用；離場整個釋放。
-import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, sys } from 'cc';
+import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, sys, view } from 'cc';
 import {
   BlobParticle, FlashState, WeatherFxConfig, WeatherFxSpec, WeatherFxTier, WeatherParticles,
   blobAlphaNow, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
@@ -16,6 +16,22 @@ const TEX_H = 32;
 const SOLID_RECT = new Rect(4, 4, 24, 24);
 /** 霧團用的柔邊圓點區 */
 const BLOB_RECT = new Rect(32, 0, 32, 32);
+
+/**
+ * 螢幕縮小時粒子放大：設計解析度 1920x1080 在小視窗（如 812x375）會被縮到約 0.35 倍，
+ * 小點與線寬依縮放倒數放大，上限 2.5 倍；大視窗維持 1 倍。只影響畫面，不碰數值。
+ */
+function screenSizeMul(): number {
+  try {
+    const frame = view.getFrameSize();
+    const design = view.getDesignResolutionSize();
+    const scale = Math.min(frame.width / design.width, frame.height / design.height);
+    if (!(scale > 0)) return 1;
+    return Math.min(2.5, Math.max(1, 1 / scale));
+  } catch {
+    return 1;
+  }
+}
 
 /** 網址參數 weatherFx=off|low|high；非瀏覽器環境回傳 null */
 function queryOverride(): string | null {
@@ -264,7 +280,7 @@ export class WeatherFxLayer {
     if (spec.streaks) {
       const sk = spec.streaks;
       const { dx, dy } = streakDirection(sk.angleDeg);
-      g.lineWidth = sk.width;
+      g.lineWidth = sk.width * screenSizeMul();
       g.lineCap = Graphics.LineCap.ROUND;
       for (let tone = 0; tone < 3; tone++) {
         c.set(sk.color.r, sk.color.g, sk.color.b, Math.round(streakAlphaForTone(sk, tone) * 255));
@@ -281,10 +297,20 @@ export class WeatherFxLayer {
     }
     if (spec.dots) {
       const d = spec.dots;
+      const mul = screenSizeMul();
+      if (d.halo) {
+        const h = d.halo;
+        c.set(h.color.r, h.color.g, h.color.b, Math.round(h.alpha * 255));
+        g.fillColor = c;
+        for (const p of ps.dots) {
+          g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul * h.scale) / 2);
+          g.fill();
+        }
+      }
       for (const p of ps.dots) {
         c.set(d.color.r, d.color.g, d.color.b, Math.round(Math.min(1, dotAlphaNow(d, p)) * 255));
         g.fillColor = c;
-        g.circle(p.x + dotSwayX(d, p), p.y, p.size / 2);
+        g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul) / 2);
         g.fill();
       }
     }

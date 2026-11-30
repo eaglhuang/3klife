@@ -18420,9 +18420,39 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3448",
+    "id": "doc_task_3449",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10461.md",
+    "title": "PROG-2-10461",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3450",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10459.md",
     "title": "[PROG-2-10459] 戰場第三批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3451",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10456.md",
+    "title": "[PROG-2-10456] 生活技能補齊 50 項專屬場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3452",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10458.md",
+    "title": "[PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3453",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10463.md",
+    "title": "[PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3454",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10464.md",
+    "title": "[PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON",
     "category": "task"
   }
 ]

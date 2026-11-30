@@ -1,0 +1,18 @@
+{
+  "provisional": true,
+  "burstRounds": [13, 25],
+  "base": { "teacher": 0.25, "grand": 0.12 },
+  "compatMul": 1.0,
+  "compatCap": 0.2,
+  "pMin": 0.02,
+  "pMax": 0.9,
+  "reward": { "statMin": 8, "statMax": 12, "skillHintWeight": 60, "secretHintWeight": 40, "oddSecretBiasMul": 2 },
+  "awakenNeed": 3,
+  "graduationPity": { "enabled": true, "effectMul": 1.0, "reachBonusSec": 2 },
+  "policy": {
+    "steady": { "guaranteeHit": 1, "statPick": "low" },
+    "risk": { "pMul": 1.3, "statPick": "high", "guaranteeHit": 0 },
+    "odd": { "focusPMul": 1.5, "hintBias": "secret", "guaranteeHit": 0 }
+  },
+  "reroll": { "item": "burstRerollItem", "perBurst": 1, "maxTotal": 2 }
+}

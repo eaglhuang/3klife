@@ -208,3 +208,9 @@
 | `doc_task_3445` | docs/agent-briefs/tasks/PROG/PROG-2-10453.md | [PROG-2-10453] Spine 閃色材質降 draw call |
 | `doc_task_3446` | docs/agent-briefs/tasks/PROG/PROG-2-10454.md | [PROG-2-10454] 812x375 逐項截圖 |
 | `doc_task_3447` | docs/agent-briefs/tasks/PROG/PROG-2-10455.md | [PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel |
+| `doc_task_3449` | docs/agent-briefs/tasks/PROG/PROG-2-10461.md | PROG-2-10461 |
+| `doc_task_3450` | docs/agent-briefs/tasks/PROG/PROG-2-10459.md | [PROG-2-10459] 戰場第三批 |
+| `doc_task_3451` | docs/agent-briefs/tasks/PROG/PROG-2-10456.md | [PROG-2-10456] 生活技能補齊 50 項專屬場景台詞 |
+| `doc_task_3452` | docs/agent-briefs/tasks/PROG/PROG-2-10458.md | [PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON |
+| `doc_task_3453` | docs/agent-briefs/tasks/PROG/PROG-2-10463.md | [PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON |
+| `doc_task_3454` | docs/agent-briefs/tasks/PROG/PROG-2-10464.md | [PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON |
