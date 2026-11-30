@@ -299,15 +299,21 @@ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null
     g.stroke();
 }
 
+/** 性別 → 框色（純邏輯回傳 rgb，這裡轉成 cc Color，不完整物件 alpha 會是 NaN 而看不到金框） */
+function frameColorOf(gender?: string | null): Color {
+    const c = avatarTalkFrameColor(gender);
+    return new Color(c.r, c.g, c.b, 255);
+}
+
 /** 載入說話武將的小 Q 頭；載好後若還是同一位武將的泡泡，就重擺一次把頭像位留出來 */
 function loadHeadFor(generalId: string): void {
     if (_headCache.has(generalId) || _headPending.has(generalId)) return;
     _headPending.add(generalId);
     Promise.all([loadAvatarTalkHead(generalId), generalGenderOf(generalId)])
         .then(([frame, gender]) => {
-            _headCache.set(generalId, { frame: frame ?? null, color: avatarTalkFrameColor(gender) });
+            _headCache.set(generalId, { frame: frame ?? null, color: frameColorOf(gender) });
         })
-        .catch(() => { _headCache.set(generalId, { frame: null, color: avatarTalkFrameColor(undefined) }); })
+        .catch(() => { _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
         .finally(() => {
             _headPending.delete(generalId);
             if (_current?.generalId === generalId) refreshBubble(true);

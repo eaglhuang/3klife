@@ -97,7 +97,7 @@ async function runToddlerBark(anchor: Node, generalId: string): Promise<ToddlerB
     });
     if (!picked) return null;
     s.session.setFunState(picked.state);
-    showAvatarBubbleText(anchor, picked.result.text, picked.result.bubbleSeconds);
+    showAvatarBubbleText(anchor, picked.result.text, picked.result.bubbleSeconds, generalId);
     playToddlerAction(anchor, picked.result.action);
     UCUFLogger.info(LogCategory.UI, `[FUN-01] ${generalId} season=${seasonNo} template=${picked.result.templateId} → ${picked.result.text.slice(0, 24)}`);
     // 每孩子每季第一次點擊入帳；重送由 grantKey 去重，所以每次點都可以安全再送一次（上次失敗就補上）
