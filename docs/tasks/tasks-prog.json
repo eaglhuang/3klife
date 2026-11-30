@@ -21286,12 +21286,261 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10479",
+      "title": "天下勢力圖讀取最新勢力（地圖資料即時化）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "大廳中央天下勢力圖目前以靜態 nationSeats 與 han13 州種子著色，不隨季變動版圖。本卡把地圖資料來源改為各國最新歸屬（領地數與州歸屬）。[provisional：歸屬欄位與 E-9 他國名冊欄位待企劃確認]",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "每季結算後，大廳勢力圖顯示的州歸屬與各國最新領地一致；未接線的州不變色"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/HallMapEventMapper.ts；assets/scripts/core/systems/HallMapSeasonTurn.ts"
+      ],
+      "notes": "provisional；不改 RivalNations 數值規則；他國名冊 E-9 尚未建立，先以 NationState 為準",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10480",
+      "title": "季事件總線擴充：外交與軍事事件統一進演出佇列",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "目前 RivalSeasonEvents 只帶來犯進攻（kind=attack）。本卡擴充為統一事件總線，納入結盟、宣戰、停戰、通婚（外交）與出征、攻城、勝負（軍事），供勢力圖與演出佇列讀取。[provisional]",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "結盟、宣戰、出征、攻城、勝負在季結算或玩家操作後各能推送一筆事件，且舊的 attack 事件格式不變"
+      ],
+      "deliverables": [
+        "assets/scripts/core/managers/GameSession.ts；assets/scripts/core/systems/RivalNations.ts"
+      ],
+      "notes": "provisional；戰場核心規則不改，只讀 autoResolveBattle 結果；演出框架依劇情演出框架共用",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10481",
+      "title": "大廳中央地圖收到事件時鏡頭推近",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "承接 PROG-2-10480 事件總線，大廳開著時收到外交或軍事事件，中央地圖先放大（mini 轉 focus）對準事件州，演出結束再拉回。沿用 HallMapFocusPlanner 與 HallMapTurnPlayer。[provisional：推近倍率與停留秒數待定]",
+      "related": [],
+      "depends": [
+        "PROG-2-10480"
+      ],
+      "acceptance": [
+        "收到事件時鏡頭在 0.6 秒內推近到事件州，演出後拉回；截圖證據至少 2 張（推近前後）"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/HallMapFocusPlanner.ts；assets/scripts/ui/components/HallMapTurnPlayer.ts；assets/scripts/ui/core/LobbyHallScreenBinder.ts"
+      ],
+      "notes": "provisional；先做鏡頭，不做線條與旗幟",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10482",
+      "title": "天下勢力圖外交演出（結盟線、宣戰裂痕）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "在中央地圖上以線與裂痕表現外交：結盟畫金線、宣戰畫紅裂痕、停戰收合、通婚畫花線。事件進佇列後逐一播放。[provisional：配色與時長待定；遵守 UI 主題可換與四語系]",
+      "related": [],
+      "depends": [
+        "PROG-2-10480",
+        "PROG-2-10481"
+      ],
+      "acceptance": [
+        "結盟、宣戰各至少一種演出可播；演出截圖證據 2 張；文字走四語系"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/components/HallMapTurnPlayer.ts；assets/scripts/core/systems/HallMapEventMapper.ts；assets/resources/data/hall-map/hall-map-events.json"
+      ],
+      "notes": "provisional；特效形狀依刀光／線條品質規則；不做逐幀動畫",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10483",
+      "title": "天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "軍事事件在中央地圖播行軍箭頭自出發州至目標州，攻城時目標州閃爍，占領成功後該州旗幟換成新勢力色。勝負只讀 autoResolveBattle 結果，不改戰場核心規則。[provisional：箭頭樣式與閃爍次數待定]",
+      "related": [],
+      "depends": [
+        "PROG-2-10479",
+        "PROG-2-10480",
+        "PROG-2-10481"
+      ],
+      "acceptance": [
+        "出征、攻城、占領三種演出各可播一次；占領後州色與 PROG-2-10479 資料一致；截圖證據 3 張"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/components/HallMapTurnPlayer.ts；assets/scripts/core/systems/HallMapSeasonTurn.ts；assets/resources/data/hall-map/hall-map-events.json"
+      ],
+      "notes": "provisional；戰場核心規則不可自裁，本卡不改；E-9 他國名冊未建立前先用 NationState",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 389,
+    "done": 390,
     "in_progress": 8,
-    "open": 92,
-    "total": 489
+    "open": 97,
+    "total": 495
   }
 }
