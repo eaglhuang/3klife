@@ -18454,5 +18454,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10464.md",
     "title": "[PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3455",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10476.md",
+    "title": "[PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941）",
+    "category": "task"
   }
 ]
