@@ -18418,5 +18418,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10455.md",
     "title": "[PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3449",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10461.md",
+    "title": "PROG-2-10461",
+    "category": "task"
   }
 ]
