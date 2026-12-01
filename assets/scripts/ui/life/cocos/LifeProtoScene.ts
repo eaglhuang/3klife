@@ -36,6 +36,9 @@ import { SceneLightingController } from '../../../shared/presentation/lighting/S
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { OpacityLightTarget } from '../../../shared/presentation/lighting/SpriteTintTarget';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
+import type { LineGender } from '../../../core/life/LifeSceneLines';
+import { services } from '../../../core/managers/ServiceLoader';
 import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { SceneRegistry } from '../SceneRegistry';
@@ -168,6 +171,9 @@ export class LifeProtoScene extends Component {
     private placeholderTitle!: Label;
     private placeholderTag!: Label;
     private placeholderHint!: Label;
+    /** 進場景時的生活技能場景台詞（PROG-2-10470） */
+    private sceneLineLabel!: Label;
+    private sceneLineLeft = 0;
     private btnSlot!: Node;
     private btnSeason!: Node;
     private btnSlotLabel!: Label;
@@ -349,6 +355,8 @@ export class LifeProtoScene extends Component {
         this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
         this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(190, 200, 220, 255));
         this.placeholder.active = false;
+        this.sceneLineLabel = makeLabel(this.node, 'SceneLine', 30, new Color(255, 240, 190, 255));
+        this.sceneLineLabel.node.active = false;
     }
 
     private buildDebugBar(): void {
@@ -666,6 +674,7 @@ export class LifeProtoScene extends Component {
 
     private onSwitched(r: SceneSwitchResult): void {
         const area = r.areaId;
+        this.showSceneLine(r.sceneId);
         this.fadeTotal = Math.max(0.1, r.transitionSec);
         this.fadeLeft = this.fadeTotal;
         this.fadeBox.active = true;
@@ -680,6 +689,24 @@ export class LifeProtoScene extends Component {
             this.placeholderTag.string = this.t('life.scene.underConstruction');
             this.placeholderHint.string = this.t('life.scene.placeholderHint');
         }
+    }
+
+    /** 進場景：場景內有武將且其生活技能夠等級時，顯示該技能的場景台詞；否則不顯示。 */
+    private showSceneLine(sceneId: string): void {
+        const present = this.actors.find((a) => a.arrived && a.sceneId === sceneId);
+        let key: string | null = null;
+        if (present) {
+            let skillLevels: Record<string, number> = {};
+            try { skillLevels = services().session.lifeSkills.levels(present.id); } catch { skillLevels = {}; }
+            const gender: LineGender = this.candidateOf(present.id)?.gender === 'f' ? 'female' : 'male';
+            const pick = pickSceneLine(DEFAULT_SKILL_SCENE_LINES, DEFAULT_GENERIC_SCENE_LINES,
+                { sceneId, personality: 'Loyal', skillLevels, gender }, Math.random);
+            key = pick?.key ?? null;
+        }
+        if (key === null) { this.sceneLineLabel.node.active = false; this.sceneLineLeft = 0; return; }
+        this.sceneLineLabel.string = this.t(key);
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineLeft = 4;
     }
 
     private flashCell(index: number): void {
@@ -729,6 +756,8 @@ export class LifeProtoScene extends Component {
         this.placeholderTag.node.setPosition(0, h * 0.44, 0);
         fitLabel(this.placeholderHint, w, h * 0.08, 0);
         this.placeholderHint.node.setPosition(0, h * 0.36, 0);
+        fitLabel(this.sceneLineLabel, w, h * 0.07, 0);
+        this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
         this.hud?.layout(w, h);
         if (this.btnBack && this.btnBackLabel) {
@@ -775,6 +804,10 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 每幀 ─────────────────────────────
 
     public update(dt: number): void {
+        if (this.sceneLineLeft > 0) {
+            this.sceneLineLeft -= dt;
+            if (this.sceneLineLeft <= 0) this.sceneLineLabel.node.active = false;
+        }
         if (!this.built) return;
         dt = Math.min(dt, 0.1);
         const ui = this.node.getComponent(UITransform)!;
