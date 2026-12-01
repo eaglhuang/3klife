@@ -12,6 +12,7 @@ import {
     REMATCH_FALLBACK_PLAYER_GENERAL_ID,
     resolveRematchGeneralIds,
 } from '../assets/scripts/shared/BattleRematchParams';
+import { buildBattleHandLoadout, buildTallyCards } from '../assets/scripts/battle/views/BattleSceneLoader';
 
 export function createBattleRematchParamsSuite(): TestSuite {
     const suite = new TestSuite('BattleRematchParams (再戰沿用首次開戰武將 PROG-2-10490)');
@@ -53,6 +54,15 @@ export function createBattleRematchParamsSuite(): TestSuite {
         const again = resolveRematchGeneralIds(params, encounter);
         assert.equals(again.playerGeneralId, first.playerGeneralId);
         assert.equals(again.enemyGeneralId, first.enemyGeneralId);
+    });
+
+    suite.test('開戰與再戰共用手牌出戰名單：第一張手牌綁到持有實例，名單含主將與來源武將', () => {
+        const first = buildTallyCards(undefined)[0];
+        const held = { 'uid-1': { uid: 'uid-1', troopType: first.unitType, templateId: 'tpl-a', stars: 3, quality: 'S' } } as const;
+        const loadout = buildBattleHandLoadout(undefined, 'wei-yan', held as any);
+        assert.equals(loadout.cards[0].instanceUid, 'uid-1');
+        assert.equals(loadout.sortieLineupIds[0], 'wei-yan');
+        assert.equals(loadout.sortieLineupIds.includes('tpl-a'), true);
     });
 
     return suite;
