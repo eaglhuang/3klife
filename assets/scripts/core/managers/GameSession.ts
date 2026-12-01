@@ -426,6 +426,7 @@ import { newAiHegemonOf } from '../systems/RivalHegemony';
 import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
     normalizeGovernanceAssignments,
@@ -454,6 +455,11 @@ export const WAREHOUSE_EXPANSION_ITEM = 'warehouse.expansion';
 /** 本季他國事件（依發生順序）；kind 與 RivalNations.SeasonEvent 相同，playerWon 為自動迎戰結果。 */
 export interface RivalSeasonEventsPayload {
     events: Array<{ nationId: string; kind: string; playerWon: boolean }>;
+}
+
+/** 季事件總線（PROG-2-10480，provisional）：本次新推入佇列的事件（外交＋軍事，含玩家操作） */
+export interface WorldEventsQueuedPayload {
+    events: WorldEvent[];
 }
 
 export type DungeonRescueResult =
@@ -494,6 +500,8 @@ export const GAME_SESSION_EVENTS = {
     RivalHegemonRose: 'game-session-rival-hegemon-rose',
     /** payload: RivalSeasonEventsPayload（本季他國來犯與迎戰結果；大廳勢力圖據此逐州聚焦，UI-2-0130） */
     RivalSeasonEvents: 'game-session-rival-season-events',
+    /** payload: WorldEventsQueuedPayload（PROG-2-10480 季事件總線） */
+    WorldEventsQueued: 'game-session-world-events-queued',
     /** payload: UnveilingEvent（UI 在此播放血脈命鏡開獎演出，再讓玩家選宿命） */
     GeneralUnveiled: 'game-session-general-unveiled',
     /** payload: FriendshipActionAppliedPayload（玩家行為經權重表結算友誼後發出；applied=false 代表被次數上限／冷卻擋下，PROG-2-9954） */
@@ -1188,6 +1196,8 @@ export class GameSession implements AcademyRecordPort {
     /** 最近一次 recordLoginAt 是不是換日後第一次登入（季報首登彈窗用，不存檔） */
     private _loginStartedNewDay = false;
     private _rivals: RivalWorld = createRivalWorld();
+    /** 季事件總線佇列（執行期狀態，不存檔）；演出端用 drainWorldEvents 取走（PROG-2-10480） */
+    private _worldEvents: WorldEventQueue = createWorldEventQueue();
     /** 付費功能的每日額度（裁決第 19 項）；存檔欄位 paidFeatureQuota */
     private _paidFeatureQuota: PaidFeatureQuotaState = EMPTY_PAID_FEATURE_QUOTA;
     /** 他國逐將名冊與重算情境（E-9，PROG-2-1714）；未設定時他國照舊以兵力計軍力 */
@@ -4171,6 +4181,18 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 玩家外交操作推入季事件總線（PROG-2-10480）：結盟或宣戰成功後由呼叫端呼叫；不自動存檔 */
+    public recordRivalDiplomacy(kind: 'alliance' | 'war', nationId: string, message: string): void {
+        this._pushWorldEvents([{ season: this._clock.state.totalSeasonsElapsed, kind, source: 'player', nationId, message }]);
+    }
+
+    /** 取走季事件總線的全部事件並清空佇列（PROG-2-10480；演出端消費） */
+    public drainWorldEvents(): WorldEvent[] {
+        const drained = drainWorldEventQueue(this._worldEvents);
+        this._worldEvents = drained.queue;
+        return drained.events;
+    }
+
     /** 名冊中戰力最高的 3 位在世武將：出征與迎戰的預設陣容 */
     public rivalBattleSquad(): BattleGeneral[] {
         return this._roster.getAll()
@@ -4211,16 +4233,20 @@ export class GameSession implements AcademyRecordPort {
         const tick = advanceRivalSeason(this._rivals, this._random, { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this._territories.length }, this._rivalOfficers?.context);
         let world = tick.world;
         const battles: AutoBattleResult[] = [];
+        const worldInputs: WorldEventInput[] = [];
+        const season = this._clock.state.totalSeasonsElapsed;
         for (const event of tick.events) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，先處置配偶（不出戰、心情與忠誠下降），迎戰後即解除
             this.beginHomeWar(event.nationId);
             const squad = this.rivalBattleSquad();
             const battle = autoResolveBattle(world, event.nationId, squad, this._random);
             this.endHomeWar(event.nationId);
+            worldInputs.push(...battleWorldEvents({ season, source: 'ai', nationId: event.nationId, nationName: nationDef(event.nationId)?.name ?? event.nationId, battle, targetTerritories: 0 }));
             world = battle.world;
             battles.push(battle);
             this._recordOfflineBattle(squad, event.nationId, battle, battles.length);
         }
+        this._pushWorldEvents(worldInputs);
         if (tick.events.length > 0) {
             const payload: RivalSeasonEventsPayload = {
                 events: tick.events.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
@@ -4376,6 +4402,9 @@ export class GameSession implements AcademyRecordPort {
     public recordRivalCampaign(squad: readonly unknown[], nationId: string, battle: AutoBattleResult): OfflineBattleSnapshot {
         const clock = this._clock.state;
         this.endHomeWar(nationId);
+        // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
+        const targetTerritories = this._rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
+        this._pushWorldEvents(battleWorldEvents({ season: clock.totalSeasonsElapsed, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories }));
         const rule = battle.win ? CAMPAIGN_BATTLE_JOURNAL.win : CAMPAIGN_BATTLE_JOURNAL.lose;
         return this.recordAutoResolveBattle({
             battleType: 'AUTO_RESOLVE',
@@ -8915,5 +8944,14 @@ export class GameSession implements AcademyRecordPort {
 
     private _emit(eventName: string, payload: unknown): void {
         this._events?.emit(eventName, payload);
+    }
+
+    /** 推入季事件總線並發出 WorldEventsQueued；空輸入不發事件（PROG-2-10480） */
+    private _pushWorldEvents(inputs: readonly WorldEventInput[]): void {
+        if (inputs.length === 0) return;
+        const startSeq = this._worldEvents.nextSeq;
+        this._worldEvents = enqueueWorldEvents(this._worldEvents, inputs);
+        const payload: WorldEventsQueuedPayload = { events: this._worldEvents.events.filter((e) => e.seq >= startSeq) };
+        this._emit(GAME_SESSION_EVENTS.WorldEventsQueued, payload);
     }
 }
