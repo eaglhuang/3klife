@@ -1,0 +1,23 @@
+{
+  "provisional": true,
+  "specSource": "學府訓練畫面重設計規格書.md (包1)",
+  "appearanceChance": {
+    "matchingSpecialty": 0.65,
+    "nonMatchingSpecialty": 0.15,
+    "restOrAbsent": 0.2
+  },
+  "bond": {
+    "max": 100,
+    "gainPerTrainBase": 12,
+    "gainMatchingSpecialtyBonus": 4,
+    "friendshipThreshold": 80
+  },
+  "friendshipTraining": {
+    "critMultiplier": 1.65,
+    "multiMentorStackBonusPerExtra": 0.2,
+    "highlightColor": "#FF8C1A"
+  },
+  "specialization": {
+    "selectedStatBonusRate": 0.25
+  }
+}
