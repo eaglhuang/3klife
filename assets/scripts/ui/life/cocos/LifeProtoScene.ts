@@ -757,6 +757,7 @@ export class LifeProtoScene extends Component {
         fitLabel(this.placeholderHint, w, h * 0.08, 0);
         this.placeholderHint.node.setPosition(0, h * 0.36, 0);
         fitLabel(this.sceneLineLabel, w, h * 0.07, 0);
+        this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
         this.hud?.layout(w, h);
