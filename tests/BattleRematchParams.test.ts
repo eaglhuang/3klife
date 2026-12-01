@@ -1,0 +1,59 @@
+/**
+ * BattleRematchParams.test.ts — 戰場「再戰一次」雙方武將解析（PROG-2-10490）
+ *
+ * 鎖住：再戰必須沿用首次開戰的入口參數武將（例如魏延出征），不可退回關卡預設（張飛）；
+ * 入口缺欄位才用關卡；兩者都沒有才用通用預設；空字串視同沒有。
+ *
+ * Unity 對照：Scene 重新載入時沿用同一份 LaunchParams 的單元測試，不開場景也能驗。
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    REMATCH_FALLBACK_ENEMY_GENERAL_ID,
+    REMATCH_FALLBACK_PLAYER_GENERAL_ID,
+    resolveRematchGeneralIds,
+} from '../assets/scripts/shared/BattleRematchParams';
+
+export function createBattleRematchParamsSuite(): TestSuite {
+    const suite = new TestSuite('BattleRematchParams (再戰沿用首次開戰武將 PROG-2-10490)');
+
+    suite.test('入口參數有武將時，再戰沿用入口（魏延出征不會變回關卡張飛）', () => {
+        const ids = resolveRematchGeneralIds(
+            { playerGeneralId: 'wei-yan', enemyGeneralId: 'xiahou-dun' },
+            { playerGeneralId: 'zhang-fei', enemyGeneralId: 'lu-bu' },
+        );
+        assert.equals(ids.playerGeneralId, 'wei-yan');
+        assert.equals(ids.enemyGeneralId, 'xiahou-dun');
+    });
+
+    suite.test('入口缺欄位時才用關卡資料', () => {
+        const ids = resolveRematchGeneralIds(
+            { playerGeneralId: undefined, enemyGeneralId: null },
+            { playerGeneralId: 'zhang-liao', enemyGeneralId: 'lu-bu' },
+        );
+        assert.equals(ids.playerGeneralId, 'zhang-liao');
+        assert.equals(ids.enemyGeneralId, 'lu-bu');
+    });
+
+    suite.test('空字串視同沒有，往下退', () => {
+        const ids = resolveRematchGeneralIds({ playerGeneralId: '', enemyGeneralId: '' }, { playerGeneralId: 'guan-yu' });
+        assert.equals(ids.playerGeneralId, 'guan-yu');
+        assert.equals(ids.enemyGeneralId, REMATCH_FALLBACK_ENEMY_GENERAL_ID);
+    });
+
+    suite.test('入口與關卡都沒有時用通用預設', () => {
+        const none = resolveRematchGeneralIds(null, undefined);
+        assert.equals(none.playerGeneralId, REMATCH_FALLBACK_PLAYER_GENERAL_ID);
+        assert.equals(none.enemyGeneralId, REMATCH_FALLBACK_ENEMY_GENERAL_ID);
+    });
+
+    suite.test('再戰與首次開戰解析結果一致（同一份入口參數兩次解析相同）', () => {
+        const params = { playerGeneralId: 'wei-yan', enemyGeneralId: 'zhang-fei' };
+        const encounter = { playerGeneralId: 'zhang-fei', enemyGeneralId: 'lu-bu' };
+        const first = resolveRematchGeneralIds(params, encounter);
+        const again = resolveRematchGeneralIds(params, encounter);
+        assert.equals(again.playerGeneralId, first.playerGeneralId);
+        assert.equals(again.enemyGeneralId, first.enemyGeneralId);
+    });
+
+    return suite;
+}

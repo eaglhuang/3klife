@@ -2,6 +2,7 @@
 import { IBattleHUDLike, IBattleLogLike, IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents';
 import { playTurnBannerOn } from './TurnBannerPresenter';
 import { Faction } from '../../core/config/Constants';
+import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
 import { services } from '../../core/managers/ServiceLoader';
 import type { BattleController } from '../controllers/BattleController';
 import { buildOrderLoyalty, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
@@ -68,8 +69,8 @@ export class BattleSceneFlow {
 
     const encounter = await loadEncounter(this.ctx.getCurrentEncounterId());
     const battleParams = this.ctx.getBattleParams();
-    const pgId = encounter?.playerGeneralId ?? 'zhang-fei';
-    const egId = encounter?.enemyGeneralId ?? 'lu-bu';
+    // 再戰沿用首次開戰的雙方武將（入口參數優先）；否則出征名冊對不上，軍勢會消失（PROG-2-10490）
+    const { playerGeneralId: pgId, enemyGeneralId: egId } = resolveRematchGeneralIds(battleParams, encounter);
     const terrain: TerrainGrid | undefined = encounter?.terrain;
 
     const difficulty = resolveAiDifficulty(battleParams?.aiDifficulty, encounter?.difficulty);
