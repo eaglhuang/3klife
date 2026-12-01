@@ -161,7 +161,7 @@
 
 ## 生活場景美術第一批（PM 2026-12-02）
 
-- 六張場景背景圖共用單一 Draft PR，均為 1280×720、RGB 不透明、無人臉與文字，下方三分之一低細節留白，風格參照 `assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png`。
+- 六張場景背景圖共用單一 Draft PR #2971（CI 執行中），均為 1280×720、RGB 不透明、無人臉與文字，下方三分之一低細節留白，風格參照 `assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png`。
 - [PROG-2-10501](tasks/PROG/PROG-2-10501.md)：街坊大街 `mkt_street`
 - [PROG-2-10502](tasks/PROG/PROG-2-10502.md)：酒館 `mkt_tavern`
 - [PROG-2-10503](tasks/PROG/PROG-2-10503.md)：鐵匠鋪 `mkt_smithy`
