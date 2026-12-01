@@ -21644,7 +21644,7 @@
       "title": "生活場景美術：政事廳",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21670,7 +21670,7 @@
         "assets/resources/life/scenes/gov_hall.png",
         "assets/resources/life/scenes/gov_hall.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批政事廳場景 | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（政事廳 gov_hall） | 阻塞: 等待 PM 驗收與 CI",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21699,7 +21699,7 @@
       "title": "生活場景美術：射箭場",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21725,7 +21725,7 @@
         "assets/resources/life/scenes/mil_range.png",
         "assets/resources/life/scenes/mil_range.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批射箭場場景 | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（射箭場 mil_range） | 阻塞: 等待 PM 驗收與 CI",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21754,7 +21754,7 @@
       "title": "生活場景美術：演武場",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21780,7 +21780,7 @@
         "assets/resources/life/scenes/mil_arena.png",
         "assets/resources/life/scenes/mil_arena.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批演武場場景 | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（演武場 mil_arena） | 阻塞: 等待 PM 驗收與 CI",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21809,7 +21809,7 @@
       "title": "生活場景美術：客棧",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21835,7 +21835,7 @@
         "assets/resources/life/scenes/mkt_inn.png",
         "assets/resources/life/scenes/mkt_inn.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批客棧場景 | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（客棧 mkt_inn） | 阻塞: 等待 PM 驗收與 CI",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21864,7 +21864,7 @@
       "title": "生活場景美術：河畔",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21890,7 +21890,7 @@
         "assets/resources/life/scenes/out_river.png",
         "assets/resources/life/scenes/out_river.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批河畔場景 | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（河畔 out_river） | 阻塞: 等待 PM 驗收與 CI",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21919,7 +21919,7 @@
       "title": "生活場景美術：林間",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21945,7 +21945,7 @@
         "assets/resources/life/scenes/out_forest.png",
         "assets/resources/life/scenes/out_forest.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批林間場景 | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（林間 out_forest） | 阻塞: 等待 PM 驗收與 CI",
       "brief": {
         "style": "classic",
         "label": "",
