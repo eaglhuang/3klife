@@ -35,6 +35,7 @@ import { createFunStageLinesSuite } from './FunStageLines.test';
 import { createStreetPraiseSuite } from './StreetPraise.test';
 import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 import { createLifeProtoEntryWiringSuite } from './LifeProtoEntryWiring.test';
+import { createLifeSceneArtSuite } from './LifeSceneArt.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -124,6 +125,7 @@ if (typeof window === 'undefined') {
     runner.register(createStreetPraiseSuite());
     runner.register(createFunPrenatalFamilySuite());
     runner.register(createLifeProtoEntryWiringSuite());
+    runner.register(createLifeSceneArtSuite());
 
     const summary = await runner.runAll(layerFilter);
 
