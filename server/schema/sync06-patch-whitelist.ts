@@ -122,6 +122,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'seasonChronicleArchive',
     'lineageQueue',
     'rivals',
+    'hallMapOwners',
     'mercenaries',
     'swornPacts',
     'femaleSystem',
