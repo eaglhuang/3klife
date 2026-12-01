@@ -70,7 +70,7 @@ export class TurnFlowManager {
     // 場上沒有任何存活我方單位：不推進，明確提示請先部署（自動代打時不擋，避免卡住自動流程）
     const units = c.ctrl.state?.units;
     if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
-      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3);
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3, { placement: 'center' });
       return;
     }
 
