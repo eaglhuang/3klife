@@ -49,6 +49,10 @@ export interface ISupportRowLike {
     /** 設定部分或全部槽位內容；沒傳的角色維持原值 */
     setSlots(inputs: Partial<Record<SupportRole, SupportSlotInput>>): void;
     closeCard(): void;
+    /** 彈卡「發動」鈕回呼（規格 §8.2）：由戰場橋接層綁到戰場控制器的主動技入口 */
+    onActivate?: ((role: SupportRole) => void) | null;
+    /** 資料檔的全域預設冷卻回合（battle-support-row.json）；測試替身可不實作 */
+    readonly defaultActiveCooldownTurns?: number;
 }
 
 export interface IBattleLogLike {

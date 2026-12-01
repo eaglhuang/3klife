@@ -18,6 +18,8 @@ import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
+import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
+import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
 import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
 import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
@@ -114,6 +116,8 @@ if (typeof window === 'undefined') {
     runner.register(createLifeSceneLinesSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
+    runner.register(createSupportActiveSkillSuite());
+    runner.register(createBattleSupportRowSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
     runner.register(createFunStageLinesSuite());
