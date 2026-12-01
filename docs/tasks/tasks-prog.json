@@ -21637,12 +21637,342 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3471",
+      "id": "PROG-2-10518",
+      "title": "生活場景美術：政事廳",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:08:25+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 gov_hall（政事廳）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId gov_hall，不新增或改名",
+        "路徑為 assets/resources/life/scenes/gov_hall.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_hall.png",
+        "assets/resources/life/scenes/gov_hall.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批政事廳場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3472",
+      "id": "PROG-2-10519",
+      "title": "生活場景美術：射箭場",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:10:24+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 mil_range（射箭場）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId mil_range，不新增或改名",
+        "路徑為 assets/resources/life/scenes/mil_range.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_range.png",
+        "assets/resources/life/scenes/mil_range.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批射箭場場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3473",
+      "id": "PROG-2-10520",
+      "title": "生活場景美術：演武場",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:14:39+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 mil_arena（演武場）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId mil_arena，不新增或改名",
+        "路徑為 assets/resources/life/scenes/mil_arena.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_arena.png",
+        "assets/resources/life/scenes/mil_arena.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批演武場場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3474",
+      "id": "PROG-2-10521",
+      "title": "生活場景美術：客棧",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:16:28.000+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 mkt_inn（客棧）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId mkt_inn，不新增或改名",
+        "路徑為 assets/resources/life/scenes/mkt_inn.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_inn.png",
+        "assets/resources/life/scenes/mkt_inn.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批客棧場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3475",
+      "id": "PROG-2-10522",
+      "title": "生活場景美術：河畔",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:17:49.000+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 out_river（河畔）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId out_river，不新增或改名",
+        "路徑為 assets/resources/life/scenes/out_river.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_river.png",
+        "assets/resources/life/scenes/out_river.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批河畔場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3476",
+      "id": "PROG-2-10523",
+      "title": "生活場景美術：林間",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:21:59+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 out_forest（林間）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId out_forest，不新增或改名",
+        "路徑為 assets/resources/life/scenes/out_forest.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_forest.png",
+        "assets/resources/life/scenes/out_forest.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第三批林間場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 391,
-    "in_progress": 9,
+    "in_progress": 15,
     "open": 97,
-    "total": 497
+    "total": 503
   }
 }
