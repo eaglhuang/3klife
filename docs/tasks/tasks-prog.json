@@ -21591,12 +21591,58 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10484",
+      "title": "生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-01T08:49:08+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活場景地圖面板：回大廳鈕與找人分頁重疊，改走錨點相對比例排布，觸控不低於 44px；另查 1000x1000 大廳頂列與底列文字重疊。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "回大廳鈕與找人分頁在 1920x1080 與 1000x1000 不重疊且可點"
+      ],
+      "deliverables": [],
+      "notes": "來源：issue #2811 comment 7295649878",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 391,
-    "in_progress": 8,
+    "in_progress": 9,
     "open": 97,
-    "total": 496
+    "total": 497
   }
 }
