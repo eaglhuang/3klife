@@ -133,3 +133,30 @@ export function normalizeHallMapOwnership(raw: unknown): HallMapOwnership {
     }
     return out;
 }
+
+/** 州色標記（州中心點，0~1）；只含有顏色的持有者。 */
+export interface HallMapOwnerMark {
+    readonly provinceId: string;
+    readonly x: number;
+    readonly y: number;
+    readonly color: string;
+}
+
+/**
+ * 州歸屬 → 畫面標記。顏色表由 hall-map-events.json 的 nationColors 提供（暫定）；
+ * 無州中心、無顏色或無主的州不產生標記。
+ */
+export function buildHallMapOwnerMarks(
+    owners: HallMapOwnership,
+    provinces: readonly HallMapProvinceGeometry[],
+    colors: Readonly<Record<string, string>>,
+): HallMapOwnerMark[] {
+    const out: HallMapOwnerMark[] = [];
+    for (const p of provinces) {
+        const owner = owners[p.id];
+        const color = owner ? colors[owner] : undefined;
+        if (!color || !Array.isArray(p.centroid) || p.centroid.length < 2) continue;
+        out.push({ provinceId: p.id, x: p.centroid[0], y: p.centroid[1], color });
+    }
+    return out;
+}
