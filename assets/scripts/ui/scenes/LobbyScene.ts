@@ -5693,11 +5693,11 @@ export class LobbyScene extends Component {
                     else this._pendingHallMapTurn = steps;
                 }),
             );
-            const centroids = readProvinceCentroids(provinceFile.provinces);
+            const cueCentroids = readProvinceCentroids(provinceFile.provinces);
             // 實機驗收用：網址帶 ?hallMapCueDemo=1 時，console 可呼叫 __hallMapCueDemo(kind, nationId) 塞一筆事件，不必真的出征
             if (sys.isBrowser && String(globalThis.location?.search ?? '').includes('hallMapCueDemo=1')) {
                 (globalThis as unknown as Record<string, unknown>).__hallMapCueDemo = (kind: WorldEventKind, nationId: string) => {
-                    const cues = planHallMapCues([{ seq: 0, season: 0, kind, group: WORLD_EVENT_GROUP[kind], source: 'player', nationId, message: `${kind} ${nationId}` }], mapCatalog, centroids, mapLayout);
+                    const cues = planHallMapCues([{ seq: 0, season: 0, kind, group: WORLD_EVENT_GROUP[kind], source: 'player', nationId, message: `${kind} ${nationId}` }], mapCatalog, cueCentroids, mapLayout);
                     if (host.node.active) this._lobbyHall?.playMapCues(cues);
                     else this._pendingHallMapCues.push(...cues);
                 };
@@ -5705,7 +5705,7 @@ export class LobbyScene extends Component {
             // 季事件總線（PROG-2-10480）：玩家外交／軍事與 AI 攻城勝負，逐件推近到事發州（PROG-2-10481）
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.WorldEventsQueued, () => {
-                    const cues = planHallMapCues(session.drainWorldEvents(), mapCatalog, centroids, mapLayout);
+                    const cues = planHallMapCues(session.drainWorldEvents(), mapCatalog, cueCentroids, mapLayout);
                     if (cues.length === 0) return;
                     if (host.node.active) this._lobbyHall?.playMapCues(cues);
                     else this._pendingHallMapCues.push(...cues);
