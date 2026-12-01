@@ -43,7 +43,7 @@ import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
-import { ScenePanelController } from '../ScenePanelController';
+import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
     standPoint, stepWalker,
@@ -284,6 +284,7 @@ export class LifeProtoScene extends Component {
         this.panel = new LifePanelView(root, this.panelCtrl, {
             t: this.t,
             onSwitched: (r) => this.onSwitched(r),
+            onOpenChange: (open) => { if (this.btnBack) this.btnBack.active = sceneLobbyBackVisible(open); },
         });
         this.buildDebugBar();
         if (!this.opts.visit) this.buildLobbyBack();
