@@ -425,6 +425,7 @@ import { consumePaidFeatureUse, EMPTY_PAID_FEATURE_QUOTA, normalizePaidFeatureQu
 import { newAiHegemonOf } from '../systems/RivalHegemony';
 import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
+import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
@@ -1198,6 +1199,10 @@ export class GameSession implements AcademyRecordPort {
     private _rivals: RivalWorld = createRivalWorld();
     /** 季事件總線佇列（執行期狀態，不存檔）；演出端用 drainWorldEvents 取走（PROG-2-10480） */
     private _worldEvents: WorldEventQueue = createWorldEventQueue();
+    /** 天下勢力圖州幾何（州中心與根據地）；大廳載入資料後由 setHallMapGeometry 注入，純資料不存檔 */
+    private _hallMapGeometry: HallMapGeometry | null = null;
+    /** 讀檔時留存的州歸屬；幾何未注入前當作顯示來源（舊存檔為空表） */
+    private _hallMapSavedOwners: HallMapOwnership = {};
     /** 付費功能的每日額度（裁決第 19 項）；存檔欄位 paidFeatureQuota */
     private _paidFeatureQuota: PaidFeatureQuotaState = EMPTY_PAID_FEATURE_QUOTA;
     /** 他國逐將名冊與重算情境（E-9，PROG-2-1714）；未設定時他國照舊以兵力計軍力 */
@@ -4081,6 +4086,25 @@ export class GameSession implements AcademyRecordPort {
     /** 他國現任君主（勢力 id → 武將 id）；年終守城挑來犯主將用（PROG-2-9426） */
     public get rivalRulerIds(): Readonly<Record<string, string>> {
         return this._rivalRulerIds;
+    }
+
+    /** 大廳注入州幾何（州中心＋根據地）；注入後州歸屬依最新勢力即時推算（PROG-2-10479） */
+    public setHallMapGeometry(geometry: HallMapGeometry | null): void {
+        this._hallMapGeometry = geometry;
+    }
+
+    /**
+     * 天下勢力圖州歸屬：幾何已注入時依各勢力（含玩家）最新領地數即時推算，換季與事件後自動跟上；
+     * 未注入時回傳讀檔留存的歸屬（舊存檔為空表，不報錯）。
+     */
+    public get hallMapOwners(): HallMapOwnership {
+        const geometry = this._hallMapGeometry;
+        if (!geometry) return this._hallMapSavedOwners;
+        const holders = [
+            ...this._rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
+            { id: PLAYER_OWNER_ID, territories: this._territories.length },
+        ];
+        return allocateHallMapOwnership(holders, geometry);
     }
 
     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
@@ -8490,6 +8514,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
+            ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
@@ -8893,6 +8918,7 @@ export class GameSession implements AcademyRecordPort {
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
+        this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
         if (this._postLoadHook) {
             try {

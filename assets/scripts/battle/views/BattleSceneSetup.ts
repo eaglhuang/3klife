@@ -70,14 +70,17 @@ export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void 
   // 對照 Unity：Main Camera ClearFlags = Depth only（背景已由 Background Camera 負責）。
   cam.clearFlags = Camera.ClearFlag.DEPTH_ONLY;
 
-  // ── 讓 Canvas 相機改用 DEPTH_ONLY，才能讓 3D 底層透出來 ──────────────
+  // ── Canvas 相機不清色，3D 底層才透得出來 ──────────────────────────
   if (canvas) {
     const uiCamNode = canvas.getChildByName("Camera");
     const uiCam = uiCamNode
       ? uiCamNode.getComponent(Camera)
       : canvas.getComponentInChildren(Camera);
     if (uiCam) {
-      uiCam.clearFlags     = Camera.ClearFlag.DEPTH_ONLY;
+      // 不用 DEPTH_ONLY：實測 DEPTH_ONLY 的 UI 相機會沿用棋盤主相機的視口（縮過的 rect），
+      // 造成底排與右側按鈕被整體上推、可見位置與命中框錯開。DONT_CLEAR 不清色也不清深度，
+      // UI 仍疊在 BGCamera 與棋盤之上，且視口維持整個螢幕。
+      uiCam.clearFlags     = Camera.ClearFlag.DONT_CLEAR;
       uiCam.targetTexture  = null;
       // Canvas 預設相機的可見層含 DEFAULT，3D 棋盤／陣營環／陰影會被 Main Camera 與 UI 相機各畫一次（PROG-2-10338 實測 3D draw 全部加倍）。
       // 戰場的 2D 節點一律在 UI_2D 層，所以 UI 相機拿掉 DEFAULT 只少畫重複的 3D，畫面不變。

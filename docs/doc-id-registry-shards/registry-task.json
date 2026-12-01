@@ -18460,5 +18460,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10476.md",
     "title": "[PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3456",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
+    "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
+    "category": "task"
   }
 ]
