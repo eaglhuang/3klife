@@ -12,10 +12,12 @@ import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
 import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
 import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
 import { createEndTurnDeployGateSuite } from './EndTurnDeployGate.test';
+import { createBattleRematchParamsSuite } from './BattleRematchParams.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
+import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
@@ -101,6 +103,7 @@ if (typeof window === 'undefined') {
     runner.register(createYearEndRankingServiceSuite());
     runner.register(createBondingSuccessServiceSuite());
     runner.register(createEndTurnDeployGateSuite());
+    runner.register(createBattleRematchParamsSuite());
     runner.register(createBondingAndEpithetPanelSuite());
     runner.register(createJealousyPopupPanelSuite());
     runner.register(createBondingJealousyMountSuite());
@@ -114,6 +117,7 @@ if (typeof window === 'undefined') {
     runner.register(createHeroWishesSuite());
     runner.register(createLifeSkillWorksSuite());
     runner.register(createLifeSceneLinesSuite());
+    runner.register(createAcademyMentorResonanceGlowSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
     runner.register(createSupportActiveSkillSuite());

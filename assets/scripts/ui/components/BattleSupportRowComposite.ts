@@ -3,15 +3,16 @@
  * BattleSupportRowComposite — 戰場最下方的輔助將領排（軍師、參謀官、後勤官、＋1 預留）
  *
  * 版面全走錨點與相對比例：容器左下錨點（Widget），寬度＝畫面寬扣虎符列左緣與右下指令鈕群，
- * 高度＝畫面高 8.5%（螢幕 px 夾 44~96），槽寬四等分；版型（完整／精簡／僅頭像）依實際量到的槽寬切換，
+ * 高度＝畫面高 6.5%（螢幕 px 夾 60~96，1080 高約 70px），槽寬四等分；版型（完整／精簡／僅頭像）依實際量到的槽寬切換，
  * 門檻與色票在 data/battle-support-row.json，算式在 core/systems/BattleSupportRow（純邏輯、有單元測試）。
- * 棋盤為底排讓位：把主相機視口的下緣抬高 boardReserveRatio，棋盤等比縮小、上抬，不被底排遮到。
+ * 底排為覆蓋式半透明條，疊在棋盤下緣之上；不縮主相機視口。回歸原因：36ed40499（PROG-2-10391）把 Main Camera rect 縮成 (0,0.11,1,0.89)，
+ *   3D 棋盤格被縮放上移，但地板美術圖由 BGCamera（全視口）畫，綠色部署格與地板格因此錯位約 100px。地板圖是基準，棋盤格不再讓位。
  * 觸控：只有槽本身可點；容器底板與槽間空隙沒有監聽，點擊穿透到棋盤。點槽在槽上方彈出武將小卡。
  * 效能：槽與彈卡節點只建一次、之後重用；底板用 Graphics 繪製、不佔圖集；頭像沿用武將頭像快取。
  *
  * Unity 對照：底部 HorizontalLayoutGroup 加四個 Slot prefab，點擊時在槽上方開 Popover。
  */
-import { _decorator, Camera, Color, Component, director, Graphics, Input, input, JsonAsset, Label, Node, Rect, resources, Sprite, Tween, tween, UIOpacity, UITransform, view, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, Input, input, JsonAsset, Label, Node, resources, Sprite, Tween, tween, UIOpacity, UITransform, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
@@ -22,7 +23,6 @@ import {
 
 const { ccclass } = _decorator;
 
-const MAIN_CAMERA_NAME = 'Main Camera';
 const TALLY_ROOT_NAME = 'TigerTallyRoot';
 const COMMAND_ROOT_NAME = 'ActionCommandRoot';
 const CARD_NODE = 'SupportCard';
@@ -91,8 +91,6 @@ export class BattleSupportRowComposite extends Component {
     private _unitsPerPx = 1;
     private _signature = '';
     private _openRole: SupportRole | null = null;
-    private _cameraRestore: Rect | null = null;
-    private _appliedReserve = -1;
     private _unsubLocale: (() => void) | null = null;
     private _outsideListening = false;
     /** 發動鈕被按下的回呼（槽本身不施放，只有就緒時彈卡內的發動鈕可用，規格 §2.6.4） */
@@ -119,7 +117,6 @@ export class BattleSupportRowComposite extends Component {
         this._unsubLocale?.();
         this._unsubLocale = null;
         this._stopOutsideListen();
-        this._restoreCamera();
         for (const s of this._slots) Tween.stopAllByTarget(s.ringOpacity);
     }
 
@@ -134,8 +131,6 @@ export class BattleSupportRowComposite extends Component {
     /** 目前四槽的檢視資料（測試與截圖驗收用） */
     public get views(): readonly SupportSlotView[] { return this._views; }
     public get layoutMode(): string { return this._layout?.mode ?? ''; }
-    /** 底排讓給棋盤的畫面高比例（實測用） */
-    public get boardReserveRatio(): number { return this._layout?.boardReserveRatio ?? 0; }
     public get openRole(): SupportRole | null { return this._openRole; }
 
     public openCard(role: SupportRole): void {
@@ -268,28 +263,7 @@ export class BattleSupportRowComposite extends Component {
             slot.root.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
         });
         this._render();
-        this._applyBoardReserve(layout.boardReserveRatio);
         if (this._openRole) this._renderCard();
-    }
-
-    /** 棋盤相機視口下緣抬高：棋盤等比縮小並上抬，底排不遮到棋盤（量測值由 boardReserveRatio 回報） */
-    private _applyBoardReserve(ratio: number): void {
-        const camNode = director.getScene()?.getChildByName(MAIN_CAMERA_NAME);
-        const cam = camNode?.getComponent(Camera);
-        if (!cam) return;
-        if (!this._cameraRestore) this._cameraRestore = cam.rect.clone();
-        if (Math.abs(ratio - this._appliedReserve) < 1e-4) return;
-        this._appliedReserve = ratio;
-        const base = this._cameraRestore;
-        const reserve = Math.max(0, Math.min(0.4, ratio));
-        cam.rect = new Rect(base.x, base.y + reserve * base.height, base.width, base.height * (1 - reserve));
-    }
-
-    private _restoreCamera(): void {
-        const cam = director.getScene()?.getChildByName(MAIN_CAMERA_NAME)?.getComponent(Camera);
-        if (cam && this._cameraRestore) cam.rect = this._cameraRestore;
-        this._cameraRestore = null;
-        this._appliedReserve = -1;
     }
 
     // ── 繪製 ──────────────────────────────────────────────────────────────

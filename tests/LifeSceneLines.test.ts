@@ -14,6 +14,7 @@ import { DEFAULT_LIFE_SKILLS } from '../assets/scripts/core/life/LifeSkills';
 const I18N = path.join(__dirname, '..', 'assets', 'resources', 'i18n');
 const CATALOG_SKILLS = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string; scenes?: string[] }[] }).skills;
 const fixed = (v: number) => () => v;
+const LIFE_MAP_SCENES = new Set(((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-area-maps.json'), 'utf8')) as { areas: { scenes: { id: string }[] }[] }).areas).flatMap(a => a.scenes.map(sc => sc.id)));
 
 export function createLifeSceneLinesSuite(): TestSuite {
     const suite = new TestSuite('LifeSceneLines (PROG-2-10451)');
@@ -85,8 +86,9 @@ export function createLifeSceneLinesSuite(): TestSuite {
             const catDef = CATALOG_SKILLS.find(s => s.id === skillId);
             assert.isTrue(!!def || !!catDef, `技能 ${skillId} 需存在於 life-skills-config 或 life-skill-catalog`);
             const scenes = def ? def.scenes : (catDef!.scenes ?? []);
-            // provisional：尚無對應場景的 catalog 技能（不會被 pickSceneLine 命中）
-            assert.isTrue(entry.scene === 'provisional' || scenes.includes(entry.scene), `${skillId} 場景 ${entry.scene} 需為該技能場景或 provisional`);
+            // provisional：尚無對應場景的 catalog 技能（不會被 pickSceneLine 命中）；
+            // PROG-2-10470：已改對應 life-area-maps 既有場景者，場景必須是已登記的場景（catalog 場景清單另行擴充）
+            assert.isTrue(entry.scene === 'provisional' || scenes.includes(entry.scene) || LIFE_MAP_SCENES.has(entry.scene), `${skillId} 場景 ${entry.scene} 需為該技能場景、已登記場景或 provisional`);
         }
     });
 
@@ -96,6 +98,25 @@ export function createLifeSceneLinesSuite(): TestSuite {
             const dict = JSON.parse(fs.readFileSync(path.join(I18N, `${locale}.json`), 'utf8')) as Record<string, string>;
             for (const k of keys) assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${locale} 缺 ${k}`);
         }
+    });
+
+    suite.test('PROG-2-10470：原 provisional 九條技能已對應 life-area-maps 既有場景，且等級達門檻時出台詞', () => {
+        const maps = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-area-maps.json'), 'utf8')) as { areas: { scenes: { id: string }[] }[] };
+        const sceneIds = new Set(maps.areas.flatMap((a) => a.scenes.map((sc) => sc.id)));
+        const expected: Record<string, string> = {
+            weaving: 'mkt_tailor', carpentry: 'mkt_carpenter', horse_care: 'out_ranch', farming: 'out_farm', divination: 'edu_daoist',
+            archery: 'mil_range', spear_drill: 'mil_barracks', storytelling: 'mkt_story', snacks: 'mkt_street',
+        };
+        for (const [skillId, sceneId] of Object.entries(expected)) {
+            const entry = CFG.skillLines[skillId];
+            assert.isTrue(entry.scene === sceneId, `${skillId} 應對應 ${sceneId}，實際 ${entry.scene}`);
+            assert.isTrue(sceneIds.has(sceneId), `${sceneId} 不在 life-area-maps`);
+            assert.isTrue(!('plannedScene' in entry), `${skillId} 不應保留 plannedScene`);
+            const p = pickSceneLine(CFG, GENERIC, { sceneId, personality: 'Loyal', skillLevels: { [skillId]: CFG.minSkillLevel }, gender: 'male' }, fixed(0));
+            assert.isTrue(p !== null && p.skillId === skillId, `${skillId} 在 ${sceneId} 應出專屬台詞`);
+        }
+        const none = Object.values(CFG.skillLines).filter((e) => e.scene === 'provisional');
+        assert.isTrue(none.length === 0, '不應再有 provisional 場景');
     });
 
     return suite;

@@ -2,7 +2,7 @@
   "schema": "life-skill-scene-lines.v1",
   "id": "LIFE_SKILL_SCENE_LINES",
   "provisional": true,
-  "note": "生活技能影響場景台詞（PROG-2-10451）。武將在場景有人時，若某生活技能於該場景等級 ≥ minSkillLevel，優先取該技能專屬台詞；否則退回 life-scene-lines.json 的通用台詞。性格決定語氣標籤（tone），台詞若有同 tone 版本則優先。只存 i18n key，不存中文字面。數值與台詞皆為暫定（PROG-2-10456 補齊 50 項，每項 1 句 steady 通用語氣；scene 為 provisional 者尚無對應場景，plannedScene 為規劃場景），待企劃審閱。",
+  "note": "生活技能影響場景台詞（PROG-2-10451）。武將在場景有人時，若某生活技能於該場景等級 ≥ minSkillLevel，優先取該技能專屬台詞；否則退回 life-scene-lines.json 的通用台詞。性格決定語氣標籤（tone），台詞若有同 tone 版本則優先。只存 i18n key，不存中文字面。數值與台詞皆為暫定（PROG-2-10456 補齊 50 項，每項 1 句 steady 通用語氣；PROG-2-10470：原 provisional 九條改對應 life-area-maps.json 既有最近場景（不新增場景）），待企劃審閱。",
   "minSkillLevel": 3,
   "personalityTone": {
     "Loyal": "steady",
@@ -96,8 +96,7 @@
       ]
     },
     "weaving": {
-      "scene": "provisional",
-      "plannedScene": "craft_loom",
+      "scene": "mkt_tailor",
       "lines": [
         {
           "key": "life.skill_line.weaving.1",
@@ -106,8 +105,7 @@
       ]
     },
     "carpentry": {
-      "scene": "provisional",
-      "plannedScene": "craft_workshop",
+      "scene": "mkt_carpenter",
       "lines": [
         {
           "key": "life.skill_line.carpentry.1",
@@ -116,8 +114,7 @@
       ]
     },
     "horse_care": {
-      "scene": "provisional",
-      "plannedScene": "mil_stable",
+      "scene": "out_ranch",
       "lines": [
         {
           "key": "life.skill_line.horse_care.1",
@@ -126,8 +123,7 @@
       ]
     },
     "farming": {
-      "scene": "provisional",
-      "plannedScene": "out_field",
+      "scene": "out_farm",
       "lines": [
         {
           "key": "life.skill_line.farming.1",
@@ -154,8 +150,7 @@
       ]
     },
     "divination": {
-      "scene": "provisional",
-      "plannedScene": "gov_stargazing",
+      "scene": "edu_daoist",
       "lines": [
         {
           "key": "life.skill_line.divination.1",
@@ -182,8 +177,7 @@
       ]
     },
     "archery": {
-      "scene": "provisional",
-      "plannedScene": "mil_ground",
+      "scene": "mil_range",
       "lines": [
         {
           "key": "life.skill_line.archery.1",
@@ -192,8 +186,7 @@
       ]
     },
     "spear_drill": {
-      "scene": "provisional",
-      "plannedScene": "mil_ground",
+      "scene": "mil_barracks",
       "lines": [
         {
           "key": "life.skill_line.spear_drill.1",
@@ -202,8 +195,7 @@
       ]
     },
     "storytelling": {
-      "scene": "provisional",
-      "plannedScene": "mkt_story",
+      "scene": "mkt_story",
       "lines": [
         {
           "key": "life.skill_line.storytelling.1",
@@ -221,8 +213,7 @@
       ]
     },
     "snacks": {
-      "scene": "provisional",
-      "plannedScene": "mkt_snack",
+      "scene": "mkt_street",
       "lines": [
         {
           "key": "life.skill_line.snacks.1",

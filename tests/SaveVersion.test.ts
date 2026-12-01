@@ -53,7 +53,7 @@ export function createSaveVersionSuite(): TestSuite {
         assert.equals('3.0.0', saveVersionOf({ schemaVersion: 3 }));
         assert.equals('1.0.0', saveVersionOf({}));
         assert.equals('1.0.0', saveVersionOf({ saveVersion: 'bogus' }));
-        assert.equals(SAVE_VERSION_LATEST, '1.0.0');
+        assert.equals('1.1.0', SAVE_VERSION_LATEST);
     });
 
     suite.test('遷移鏈：從 1.0.0 依序跑 1.0.1、1.1.0，最後標記最新版', () => {
@@ -92,12 +92,12 @@ export function createSaveVersionSuite(): TestSuite {
         assert.equals(JSON.stringify({ ...snapshot, saveVersion: '1.0.0' }), JSON.stringify(restored));
     });
 
-    suite.test('PlayerSaveService：新存檔帶 saveVersion；舊檔（沒有此欄位）讀回補成 1.0.0', () => {
+    suite.test('PlayerSaveService：新存檔帶 saveVersion；舊檔（沒有此欄位）讀回時經遷移補到最新版', () => {
         const fresh = createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date(0));
         assert.equals(SAVE_VERSION_LATEST, fresh.saveVersion!);
         const legacy = JSON.parse(JSON.stringify(fresh));
         delete legacy.saveVersion;
-        assert.equals('1.0.0', validatePlayerSaveSnapshot(legacy).saveVersion!);
+        assert.equals(SAVE_VERSION_LATEST, validatePlayerSaveSnapshot(legacy).saveVersion!);
     });
 
     suite.test('PlayerSaveMigrations：登錄表能把目前所有版號接到最新版（PROG-2-1720）', () => {

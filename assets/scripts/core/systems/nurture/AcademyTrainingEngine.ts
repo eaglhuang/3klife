@@ -28,6 +28,7 @@ import {
     AcademyControlMode,
     AcademyId,
     AcademyInterruptKind,
+    AcademyMentorTrainEffect,
     AcademyMidtermPolicy,
     AcademyStateSnapshot,
     AcademyStatKey,
@@ -193,9 +194,12 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     }
     gimmick?.onTurnStart(state, rng);
     let resonance = false;
+    state.lastTrainMentorEffect = null;
     if (action.actionType === 'TRAIN') {
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
-        resonance = applyTrain(state, action.targetStat, rng, gimmick);
+        const outcome = applyTrain(state, action.targetStat, rng, gimmick);
+        resonance = outcome.resonance;
+        state.lastTrainMentorEffect = outcome.mentor;
     } else {
         state.energy = clampEnergy(state.energy + ACADEMY_TUNING.restEnergyGain, state.energyMax);
     }
@@ -203,9 +207,18 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     endTurn(state, resonance, rng, gimmick);
 }
 
-function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): boolean {
+/** 單次訓練結算結果：resonance 供打斷點判定；mentor 為當回合現身教官效果（PROG-2-10496） */
+export interface AcademyTrainOutcome {
+    resonance: boolean;
+    mentor: AcademyMentorTrainEffect | null;
+}
+
+function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): AcademyTrainOutcome {
     const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng) : { statBonusPct: 100, extraEnergyCost: 0, gimmickLogs: [] };
-    const bonusPct = state.resonanceLockTurns > 0 ? Math.min(100, result.statBonusPct) : result.statBonusPct;
+    const mentor = result.mentorEffect ?? null;
+    // 師承共鳴加成先乘入彩圈倍率，再受惡意中斷的鎖定上限約束
+    const rawPct = Math.floor((result.statBonusPct * (mentor?.bonusPct ?? 100)) / 100);
+    const bonusPct = state.resonanceLockTurns > 0 ? Math.min(100, rawPct) : rawPct;
     const variance = rng.nextInt(ACADEMY_TUNING.trainVarianceRange, 'train-variance');
     const efficiency = ACADEMY_CONTROL_EFFICIENCY_PCT[state.controlMode];
     const bias = 100 + (ACADEMY_STAT_BIAS_PCT[state.academyId][target] ?? 0);
@@ -215,7 +228,10 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     addAcademyStatCapped(state.stats, target, gain);
     const policyEnergy = state.midtermPolicy === 'BALANCE' ? ACADEMY_TUNING.midtermBalanceExtraEnergy : 0;
     state.energy = clampEnergy(state.energy - ACADEMY_TUNING.trainEnergyCost - result.extraEnergyCost - policyEnergy, state.energyMax);
-    return state.resonanceLockTurns === 0 && bonusPct >= ACADEMY_TUNING.resonanceThresholdPct;
+    return {
+        resonance: state.resonanceLockTurns === 0 && bonusPct >= ACADEMY_TUNING.resonanceThresholdPct,
+        mentor,
+    };
 }
 
 function midtermPolicyPct(state: AcademyStateSnapshot, target: AcademyStatKey): number {

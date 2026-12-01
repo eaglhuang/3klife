@@ -5,7 +5,7 @@
 import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, sys, view } from 'cc';
 import {
   BlobParticle, FlashState, WeatherFxConfig, WeatherFxSpec, WeatherFxTier, WeatherParticles,
-  blobAlphaNow, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
+  applySmallScreen, blobAlphaNow, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
   spawnWeatherParticles, stepFlash, stepWeatherParticles, streakAlphaForTone, streakDirection, weatherFxTierFor,
 } from '../shared/BattleWeatherFx';
 
@@ -42,6 +42,15 @@ function queryOverride(): string | null {
     return m ? m[1] : null;
   } catch {
     return null;
+  }
+}
+
+/** 實體視窗寬度（像素）；取不到回傳 0，小視窗分級就不套用 */
+function physicalFrameWidth(): number {
+  try {
+    return view.getFrameSize().width;
+  } catch {
+    return 0;
   }
 }
 
@@ -156,7 +165,10 @@ export class WeatherFxLayer {
 
   /** 換天氣：重算規格、重撒粒子、只啟用需要的節點；沒有效果就整層關掉 */
   private rebuild(): void {
-    this.spec = this.config && this.weather ? resolveWeatherFxSpec(this.config, this.weather, this.tier) : null;
+    // 小視窗分級用實體視窗寬度判斷（設計寬度會隨高度適配變動，不能拿來判斷螢幕大小）
+    this.spec = this.config && this.weather
+      ? applySmallScreen(resolveWeatherFxSpec(this.config, this.weather, this.tier), this.config.smallScreen, physicalFrameWidth())
+      : null;
     this.particles = null;
     this.flash = null;
     this.pendingDt = 0;

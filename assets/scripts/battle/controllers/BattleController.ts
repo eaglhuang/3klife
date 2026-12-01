@@ -2258,6 +2258,21 @@ export class BattleController {
     return 'enemy-win';
   }
 
+  /**
+   * 僅供 ?qaBattle=1 掛鉤（PROG-2-10490 實跑用）：走與正式勝利相同的結算路徑（commitBattleResult → BattleEnded → 結算彈窗），不跳過 resultPopup。
+   */
+  public qaForcePlayerVictory(): BattleResult {
+    if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
+    this.pendingEnemyTurnResult = null;
+    this.pendingAdvanceTurnResult = null;
+    this.commitBattleResult('player-win');
+    if (!this.state.battleEndAnnounced) {
+      this.state.battleEndAnnounced = true;
+      services().event.emit(EVENT_NAMES.BattleEnded, { result: 'player-win' });
+    }
+    return 'player-win';
+  }
+
   private checkVictory(): BattleResult {
     // 主將生命歸 0 就先記被擒，「力竭被擒」才會排在「戰鬥結束」那行之前（PROG-2-9395）
     this.recordTroopCaptures();

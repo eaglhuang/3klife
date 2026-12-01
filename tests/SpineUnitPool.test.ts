@@ -14,14 +14,14 @@ const cc: Any = require('cc');
 let siblingCalls = 0; // PROG-2-10155：計算兄弟索引重排次數
 class FakeNode {
   public isValid = true; public active = true; public layer = 0; public parent: FakeNode | null = null;
-  public children: FakeNode[] = []; public index = 0; public scale = { x: 1, y: 1 }; public position = { x: 0, y: 0 };
+  public children: FakeNode[] = []; public index = 0; public scale = { x: 1, y: 1 }; public position = { x: 0, y: 0, z: 0 };
   private readonly components = new Map<unknown, unknown>();
   constructor(public name: string) {}
   addChild(node: FakeNode): void { node.parent = this; this.children.push(node); }
   getSiblingIndex(): number { return this.parent ? this.parent.children.indexOf(this) : 0; }
   addComponent(Type: new () => unknown): unknown { const c = new Type(); this.components.set(Type, c); return c; }
   getComponent(Type: unknown): Any { return this.components.get(Type) ?? null; }
-  setPosition(x: number, y: number): void { this.position = { x, y }; }
+  setPosition(x: number, y: number, z = 0): void { this.position = { x, y, z }; }
   setScale(x: number, y: number): void { this.scale = { x, y }; }
   /** 與 Cocos 相同：在父節點 children 內真的移動位置 */
   setSiblingIndex(i: number): void {
@@ -41,13 +41,12 @@ class FakeVec4 {
   constructor(public x = 0, public y = 0, public z = 0, public w = 0) {}
   set(x: number, y: number, z: number, w: number): void { this.x = x; this.y = y; this.z = z; this.w = w; }
 }
-class FakeInstance { public flash = -1; setProperty(_n: string, v: FakeVec4): void { this.flash = v.x; } }
 class FakeMaterial { initialize(): void { /* 測試替身 */ } }
 class FakeEffectAsset {}
 class FakeSkeleton {
   public timeScale = 1; public color: FakeColor = new FakeColor(); public skin = 'default'; public skeletonData: unknown = null;
   public customMaterial: unknown = null; public premultipliedAlpha = true; public tracksCleared = 0; public setupPoseCount = 0;
-  public _materialCache: Record<string, FakeInstance> = { a: new FakeInstance(), b: new FakeInstance() };
+  public enableBatch = false;
   setAnimation(): { trackTime: number; delay: number } { return { trackTime: 0, delay: 0 }; }
   setSkin(name: string): void { this.skin = name; }
   clearTracks(): void { this.tracksCleared += 1; }
@@ -75,7 +74,8 @@ function withStub<T>(fn: () => T): T {
   try { return fn(); } finally { for (const k of keys) cc[k] = saved[k]; }
 }
 
-const flashesOf = (skel: FakeSkeleton): number[] => Object.values(skel._materialCache).map(i => i.flash);
+/** PROG-2-10492：閃白強度夾帶在節點 z（enableBatch 的頂點世界 z），不再寫 per-instance uniform。 */
+const flashesOf = (node: FakeNode): number[] => [node.position.z];
 
 export function createSpineUnitPoolSuite(): TestSuite {
   const suite = new TestSuite('SpineUnitPool (戰場 Spine 節點物件池 PROG-2-9706)');
@@ -90,10 +90,11 @@ export function createSpineUnitPoolSuite(): TestSuite {
     const node = root.children.find(n => n.name === 'SpineUnit_a') as FakeNode;
     const skel = node.getComponent(cc.sp.Skeleton) as FakeSkeleton;
     assert.isTrue(skel.customMaterial instanceof FakeMaterial, '閃白材質已套上');
+    assert.isTrue(skel.enableBatch, '骨架開合批（頂點轉世界座標）');
     // 打到閃白：強度 > 0、顏色與造型被弄髒
     assert.isTrue(overlay.hit('a', 6, true, 10));
     overlay.update(1 / 60);
-    const painted = flashesOf(skel);
+    const painted = flashesOf(node);
     assert.isTrue(painted.every(f => f > 0), '受擊閃白強度應大於 0，實際 ' + painted.join(','));
     skel.color = new FakeColor(255, 120, 110, 255); skel.timeScale = 0; skel.skin = 'hand_mirror';
     node.setScale(-0.5, 0.5);
@@ -108,14 +109,14 @@ export function createSpineUnitPoolSuite(): TestSuite {
     const reused = root.children.find(n => n.name === 'SpineUnit_b');
     assert.isTrue(reused === node, '同 path 重用同一節點');
     assert.equals(1, root.children.length, '沒有多建節點');
-    assert.isTrue(flashesOf(skel).every(f => f === 0), 'u_flash 應歸零，實際 ' + flashesOf(skel).join(','));
+    assert.isTrue(flashesOf(node).every(f => f === 0), '閃白 z 應歸零，實際 ' + flashesOf(node).join(','));
     assert.isTrue(skel.color.r === 255 && skel.color.g === 255 && skel.color.b === 255, '顏色為白');
     assert.equals(1, skel.timeScale, 'timeScale 已還原');
     assert.equals('default', skel.skin);
     assert.isTrue(skel.tracksCleared >= 1 && skel.setupPoseCount >= 1, '動作清空並回到初始姿勢');
     assert.isTrue(node.active, '取出後啟用');
     overlay.update(0);
-    assert.isTrue(flashesOf(skel).every(f => f === 0), '再畫一格仍不殘留閃白');
+    assert.isTrue(flashesOf(node).every(f => f === 0), '再畫一格仍不殘留閃白');
     overlay.clear();
   }));
 
@@ -179,7 +180,7 @@ export function createSpineUnitPoolSuite(): TestSuite {
     overlay.sync('s2', squadCfg, 0, 0, 1, false, 0, true, 3); overlay.update(0);
     assert.equals(3, root.children.length, '隊員節點全數重用');
     assert.isTrue(nodes.every(n => root.children.includes(n)));
-    for (const n of nodes) assert.isTrue(flashesOf(n.getComponent(cc.sp.Skeleton)).every(f => f === 0));
+    for (const n of nodes) assert.isTrue(flashesOf(n).every(f => f === 0));
     overlay.clear();
   }));
 

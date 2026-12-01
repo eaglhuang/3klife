@@ -13,8 +13,8 @@ import {
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
-import { bindHeldTallyInstances } from '../../core/config/TallyCardCatalog';
 import { tallyBattleInfoOf } from "../../core/systems/TigerTallyStar";
+import type { TigerTallyCard } from "../../core/models/TigerTallyCard";
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, formatBattleEntryLog, formatBattleStageTitle } from '../../shared/BattleEntryParams';
 import { SceneName } from "../../shared/CommonEnums";
 import { stageThemeVisionRadius } from "../shared/StageThemeSalvage";
@@ -26,7 +26,7 @@ import { BoardRenderer } from "./BoardRenderer";
 import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildTallyCards, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
 import { setBattleTimeScale } from './BattleTimeScale';
@@ -353,12 +353,11 @@ export class BattleScene extends Component {
 
       // 6-2. 填入虎符卡片初始資料（手牌卡組）
       // 手牌綁到玩家持有的卡片實例（PROG-2-0579）：出陣 uid 才對得上星級與戰後經驗的鍵
-      const initialCards = bindHeldTallyInstances(buildTallyCards(battleParams.selectedCardIds), services().session.tallyCards);
-      this.battleScenePanel?.setCards(initialCards);
-      // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）
-      this.ctrl.sortieLineupIds = [pg.id, ...initialCards
-        .map((card) => (card.instanceUid ? services().session.tallyCards[card.instanceUid]?.templateId : undefined))
-        .filter((id): id is string => !!id)];
+      // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
+      await this._qaGrantTallyCards();
+      const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
+      this.battleScenePanel?.setCards(handLoadout.cards);
+      this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
       SceneLoadProgress.step();
       this.battleScenePanel?.setTacticSummary(buildTacticSummary(pg).label, this.ctrl.getPlayerTacticPointState());
@@ -403,6 +402,7 @@ export class BattleScene extends Component {
         getDeployRuntime: () => this._deployPanelRuntime,
         getHUD: () => this.hud,
         getBattleLogPanel: () => this.battleLogPanel,
+        getBattleScenePanel: () => this.battleScenePanel,
         getBoardRenderer: () => this.boardRenderer,
         setPlayerGeneral: (unit) => {
           this._pg = unit;
@@ -421,7 +421,7 @@ export class BattleScene extends Component {
       });
 
       // 6-3. 印出正式入口 log（統一格式）
-      const cardNames = initialCards.map(c => c.unitName);
+      const cardNames = handLoadout.cards.map(c => c.unitName);
       UCUFLogger.info(LogCategory.BATTLE, formatBattleEntryLog(battleParams, {
         playerName: pg.name,
         enemyName: eg.name,
@@ -429,7 +429,7 @@ export class BattleScene extends Component {
         cardNames,
       }));
       this._deployPanelRuntime?.setTroopSlotButtonsVisible(false);
-      UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${initialCards.length} 張`);
+      UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${handLoadout.cards.length} 張`);
 
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
@@ -442,7 +442,7 @@ export class BattleScene extends Component {
       // 戰前預載雙方兵種 Spine 與節點池（PROG-2-10078）：騎兵馬身骨架第一次載入要 2 秒多，不預載就會在戰場上出現得太晚
       // PROG-2-10156：預載先送出不等，與下面 HUD／虎符卡／背景建置並行；單位出現前（訂閱事件、refreshBattleViews 之前）才等。失敗只警告，單位上場時照舊現載。
       const spineWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
-        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, initialCards)) ?? Promise.resolve()).then(
+        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, handLoadout.cards)) ?? Promise.resolve()).then(
             () => UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載完成"),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載失敗，單位上場時現載", e),
           );
@@ -633,6 +633,28 @@ export class BattleScene extends Component {
   }
 
   /**
+   * 僅限 `?qaBattle=1&qaTally=1`（PROG-2-10490 實跑用）：QA 存檔沒有持有虎符時，登記每個兵種各一張持有虎符，
+   * 讓手牌綁到真實持有實例（uid 才有值）。templateId 留空，出陣名單仍只有主將。遊戲規則不變。
+   */
+  private async _qaGrantTallyCards(): Promise<void> {
+    const flag = new URLSearchParams((globalThis as any)?.window?.location?.search ?? '').get('qaTally');
+    if (flag !== '1' && flag !== 'true') return;
+    const cards: TigerTallyCard[] = ['cavalry', 'infantry', 'shield', 'archer'].map((troopType) => ({
+      uid: `qa-tally-${troopType}`,
+      templateId: '',
+      sourceGeneralUid: 'qa',
+      quality: 'R',
+      score: 0,
+      source: 'reward',
+      producedSeason: 0,
+      troopType,
+      stars: 1,
+      battleExp: 0,
+    }));
+    await services().session.registerTallyCards(cards);
+  }
+
+  /**
    * 僅限 `?qaBattle=1`：掛 window.__qaBattleUnits()，唯讀回傳部隊的邏輯格（lane／depth）與血量，
    * 供 QA 腳本以真實路徑核對小兵前進與部署結果（不影響遊戲邏輯）。
    */
@@ -642,6 +664,21 @@ export class BattleScene extends Component {
       const q = new URLSearchParams(g?.window?.location?.search ?? '');
       const flag = q.get('qaBattle');
       if (flag !== '1' && flag !== 'true') return;
+      // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
+      g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
+      g.__qaBattleState = () => {
+        const sortie = this.ctrl?.getSortieState?.() ?? null;
+        const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];
+        return {
+          mainId: this._pg?.id ?? null,
+          enemyId: this._eg?.id ?? null,
+          sortieLineupIds: [...(this.ctrl?.sortieLineupIds ?? [])],
+          handCards: cards.map((c) => ({ unitType: c.unitType, instanceUid: c.instanceUid ?? null, qualityTier: c.qualityTier ?? null, starLevel: c.starLevel ?? null })),
+          sortie: sortie ? { poolCurrent: sortie.poolCurrent, poolMax: sortie.poolMax, food: sortie.food, maxFood: sortie.maxFood, foodSpent: sortie.foodSpent, fieldUnitLimit: sortie.fieldUnitLimit, eliteCap: sortie.eliteCap } : null,
+          turn: this.ctrl?.state?.turn ?? null,
+          battleEndAnnounced: this.ctrl?.state?.battleEndAnnounced ?? null,
+        };
+      };
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
         if (!units) return [];

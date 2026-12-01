@@ -671,7 +671,7 @@ export class BattleUIBridge {
   }
 
   /**
-   * 底排輔助將領排（規格 §2.6）：軍師槽沿用軍師 HUD 的環境加成／對策缺口（戰場沒有獨立軍師，與軍師 HUD 一樣以我方主將代表），
+   * 底排輔助將領排（規格 §2.6）：軍師槽放我方主將（戰場沒有獨立軍師，與軍師 HUD 一樣以主將代表），職稱標「主將」，
    * 參謀官、後勤官取出征編制（session 已過濾掉不合規者，與加成實際生效的同一份）。
    */
   private _syncSupportRow(environmentText: string): void {
@@ -701,7 +701,7 @@ export class BattleUIBridge {
     if (!row.onActivate) row.onActivate = (role) => this._onSupportActivate(role);
     this._lastSupportEnv = environmentText;
     row.setSlots({
-      strategist: { role: 'strategist', general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps, ...activeOf('strategist') },
+      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps, ...activeOf('strategist') },
       staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus, ...activeOf('staff') },
       logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus, ...activeOf('logistics') },
       reserve: { role: 'reserve' },
