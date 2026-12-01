@@ -21637,12 +21637,341 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3465",
+      "id": "PROG-2-10509",
+      "title": "生活場景美術：點將台",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:53:03+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 gov_dais（點將台）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_dais.png",
+        "assets/resources/life/scenes/gov_dais.png.meta",
+        "assets/resources/life/scenes.meta",
+        "assets/resources/data/life-area-maps.json"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 點將台（gov_dais），第二批六張共用一個 PR | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3466",
+      "id": "PROG-2-10510",
+      "title": "生活場景美術：農地",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:53:20+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 out_farm（農地）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_farm.png",
+        "assets/resources/life/scenes/out_farm.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 農地（out_farm），第二批六張共用一個 PR | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3467",
+      "id": "PROG-2-10511",
+      "title": "生活場景美術：兵營",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:54:12+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 mil_barracks（兵營）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_barracks.png",
+        "assets/resources/life/scenes/mil_barracks.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 兵營（mil_barracks），第二批六張共用一個 PR | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3468",
+      "id": "PROG-2-10512",
+      "title": "生活場景美術：驛站",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:54:44+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 mkt_post（驛站）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_post.png",
+        "assets/resources/life/scenes/mkt_post.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 驛站（mkt_post），第二批六張共用一個 PR | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3469",
+      "id": "PROG-2-10513",
+      "title": "生活場景美術：城門",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T04:18:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁決使用既有 mil_city（城池／城牆）場景 id，背景以城門入口與城牆外觀表現；納入第二批六張單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "使用既有 sceneId mil_city，不新增 catalog 項目",
+        "圖片位於 assets/resources/life/scenes/mil_city.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_city.png",
+        "assets/resources/life/scenes/mil_city.png.meta",
+        "assets/resources/data/life-area-maps.json"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 城門（mil_city），第二批六張共用一個 PR | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3470",
+      "id": "PROG-2-10514",
+      "title": "生活場景美術：戶外市集",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T04:18:28+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁決使用既有 mkt_grocery（雜貨鋪）場景 id，背景畫成戶外攤列式一般市集；納入第二批六張單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "使用既有 sceneId mkt_grocery，不新增 catalog 項目",
+        "圖片位於 assets/resources/life/scenes/mkt_grocery.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_grocery.png",
+        "assets/resources/life/scenes/mkt_grocery.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 戶外市集（mkt_grocery），第二批六張共用一個 PR | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 391,
-    "in_progress": 9,
+    "in_progress": 15,
     "open": 97,
-    "total": 497
+    "total": 503
   }
 }
