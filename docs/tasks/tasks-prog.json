@@ -1752,7 +1752,7 @@
       "created_by_agent": "codex-gpt-5.5",
       "started_at": "2026-05-18T09:15:30+08:00",
       "started_by_agent": "vs-code-gpt-5.4-mini",
-      "completed_at": "2026-05-18T09:19:08.6328260+08:00",
+      "completed_at": "2026-05-18T09:19:08.632826+08:00",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -4020,7 +4020,7 @@
       "phase": "M3",
       "created": "2026-10-26",
       "created_by_agent": "codex-gpt-6",
-      "started_at": "2026-10-26T15:06:32+00:00",
+      "started_at": "2026-10-26T23:06:32+08:00",
       "started_by_agent": "codex-gpt-6",
       "chain_id": "",
       "chain_step": "",
@@ -4807,10 +4807,10 @@
       "status": "done",
       "priority": "P0",
       "owner": "ClaudeCode",
-      "created_at": "2026-11-15T13:59:52.300Z",
-      "started_at": "2026-11-15T13:59:52.300Z",
+      "created_at": "2026-11-15T13:59:52.3Z",
+      "started_at": "2026-11-15T13:59:52.3Z",
       "started_by_agent": "ClaudeCode",
-      "completed_at": "2026-11-15T13:59:52.300Z",
+      "completed_at": "2026-11-15T13:59:52.3Z",
       "depends_on": [
         "PROG-2-9040"
       ],
@@ -18294,7 +18294,7 @@
       "phase": "M0",
       "created": "2026-11-25",
       "created_by_agent": "ClaudeCode_claude-opus-5-5",
-      "started_at": "2026-11-25T07:50:51+00:00",
+      "started_at": "2026-11-25T15:50:51+08:00",
       "started_by_agent": "ClaudeCode_claude-opus-5-5",
       "chain_id": "",
       "chain_step": "",
@@ -21637,12 +21637,70 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3427",
+      "id": "PROG-2-10428",
+      "title": "HELP-01 求助事件插圖第一批",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-11-30T06:29:42+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-11-30 裁定製作 HELP-01 第一批三張白話輕鬆的求助事件插圖；先以候選圖自查，通過後交正式資產與 draft PR。",
+      "related": [
+        "PROG-2-10368"
+      ],
+      "depends": [],
+      "acceptance": [
+        "三張均為 768×432（16:9）PNG，不透明背景",
+        "主題分別為老母雞不見、廚房燒焦、佩刀鈍了；氛圍輕鬆不悲劇",
+        "不畫人臉特寫，不含文字、UI、水印",
+        "候選縮圖依 125px 優先自查，正式輸出檔案尺寸符合裁定"
+      ],
+      "deliverables": [
+        "assets/resources/life/help/help_hen_lost.png",
+        "assets/resources/life/help/help_kitchen_fire.png",
+        "assets/resources/life/help/help_blade_dull.png",
+        "artifacts/_candidate-help/help_hen_lost.png",
+        "artifacts/_candidate-help/help_kitchen_fire.png",
+        "artifacts/_candidate-help/help_blade_dull.png"
+      ],
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: 125px 候選與正式圖縮圖通過；鈍刀 250px 細線檢查刀柄至刀尖筆直；三張 768×432 RGB，PM RGBA8888 解碼估算各 1,327,104 bytes | 變更: 正式圖輸出至 assets/resources/life/help/ | 阻塞: 等待 draft PR CI 與 PM 驗收",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 391,
-    "in_progress": 9,
+    "in_progress": 10,
     "open": 97,
-    "total": 497
+    "total": 498
   }
 }

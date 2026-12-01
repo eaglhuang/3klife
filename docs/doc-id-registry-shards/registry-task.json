@@ -18342,6 +18342,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3427",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10428.md",
+    "title": "[PROG-2-10428] HELP-01 求助事件插圖（第一、二批）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3435",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10427.md",
     "title": "[PROG-2-10427] 新手首敗援兵後續",
@@ -18465,6 +18471,66 @@
     "id": "doc_task_3456",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
     "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3457",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+    "title": "[PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3458",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10478.md",
+    "title": "[PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3459",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10479.md",
+    "title": "[PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3460",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10480.md",
+    "title": "[PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3461",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10481.md",
+    "title": "[PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3462",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10482.md",
+    "title": "[PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3463",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10483.md",
+    "title": "[PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3464",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10484.md",
+    "title": "[PROG-2-10484] 生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3465",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10492.md",
+    "title": "[PROG-2-10492] 戰場 Spine 受擊閃色降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3466",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10496.md",
+    "title": "[PROG-2-10496] 學府教官現身與師承共鳴（版 B 純邏輯）",
     "category": "task"
   }
 ]
