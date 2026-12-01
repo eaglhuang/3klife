@@ -640,6 +640,21 @@ export class BattleScene extends Component {
       const q = new URLSearchParams(g?.window?.location?.search ?? '');
       const flag = q.get('qaBattle');
       if (flag !== '1' && flag !== 'true') return;
+      // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
+      g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
+      g.__qaBattleState = () => {
+        const sortie = this.ctrl?.getSortieState?.() ?? null;
+        const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];
+        return {
+          mainId: this._pg?.id ?? null,
+          enemyId: this._eg?.id ?? null,
+          sortieLineupIds: [...(this.ctrl?.sortieLineupIds ?? [])],
+          handCards: cards.map((c) => ({ unitType: c.unitType, instanceUid: c.instanceUid ?? null, qualityTier: c.qualityTier ?? null, starLevel: c.starLevel ?? null })),
+          sortie: sortie ? { poolCurrent: sortie.poolCurrent, poolMax: sortie.poolMax, food: sortie.food, maxFood: sortie.maxFood, foodSpent: sortie.foodSpent, fieldUnitLimit: sortie.fieldUnitLimit, eliteCap: sortie.eliteCap } : null,
+          turn: this.ctrl?.state?.turn ?? null,
+          battleEndAnnounced: this.ctrl?.state?.battleEndAnnounced ?? null,
+        };
+      };
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
         if (!units) return [];
