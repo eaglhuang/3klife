@@ -13,7 +13,8 @@
     "resonanceThreshold": 80
   },
   "resonance": {
-    "bonusRate": 0.2,
+    "bonusPct": 165,
+    "note": "師承共鳴 ×1.65，單一規則、不疊加；每回合只現身 1 位教官（PM 2026-12-02 裁決）",
     "highlightColor": "#FF8C1A"
   },
   "specialization": {
