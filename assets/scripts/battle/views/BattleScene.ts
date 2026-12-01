@@ -14,6 +14,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
 import { tallyBattleInfoOf } from "../../core/systems/TigerTallyStar";
+import type { TigerTallyCard } from "../../core/models/TigerTallyCard";
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, formatBattleEntryLog, formatBattleStageTitle } from '../../shared/BattleEntryParams';
 import { SceneName } from "../../shared/CommonEnums";
 import { stageThemeVisionRadius } from "../shared/StageThemeSalvage";
@@ -353,6 +354,7 @@ export class BattleScene extends Component {
       // 6-2. 填入虎符卡片初始資料（手牌卡組）
       // 手牌綁到玩家持有的卡片實例（PROG-2-0579）：出陣 uid 才對得上星級與戰後經驗的鍵
       // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
+      await this._qaGrantTallyCards();
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
       this.battleScenePanel?.setCards(handLoadout.cards);
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
@@ -628,6 +630,28 @@ export class BattleScene extends Component {
     this.battleUIBridge = null;
     this.turnFlowManager = null;
     this.sceneFlow = null;
+  }
+
+  /**
+   * 僅限 `?qaBattle=1&qaTally=1`（PROG-2-10490 實跑用）：QA 存檔沒有持有虎符時，登記每個兵種各一張持有虎符，
+   * 讓手牌綁到真實持有實例（uid 才有值）。templateId 留空，出陣名單仍只有主將。遊戲規則不變。
+   */
+  private async _qaGrantTallyCards(): Promise<void> {
+    const flag = new URLSearchParams((globalThis as any)?.window?.location?.search ?? '').get('qaTally');
+    if (flag !== '1' && flag !== 'true') return;
+    const cards: TigerTallyCard[] = ['cavalry', 'infantry', 'shield', 'archer'].map((troopType) => ({
+      uid: `qa-tally-${troopType}`,
+      templateId: '',
+      sourceGeneralUid: 'qa',
+      quality: 'R',
+      score: 0,
+      source: 'reward',
+      producedSeason: 0,
+      troopType,
+      stars: 1,
+      battleExp: 0,
+    }));
+    await services().session.registerTallyCards(cards);
   }
 
   /**
