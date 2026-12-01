@@ -36,10 +36,22 @@ export interface WeatherFxSpec {
   stepIntervalSec: number;
 }
 
+/**
+ * 小視窗分級：實體視窗寬度 ≤ maxFrameWidth 時，線條加粗、透明度與小點放大（沿用現有降級邏輯，不寫死解析度）。
+ * 原因：戰場以高度適配縮放，812x375 時設計像素再乘約 0.35，線寬與小點幾乎看不見。
+ */
+export interface WeatherSmallScreenRule {
+  maxFrameWidth: number;
+  lineWidthScale: number;
+  alphaScale: number;
+  sizeScale: number;
+}
+
 export interface WeatherFxConfig {
   seed: number;
   tiers: Record<WeatherFxTier, { countScale: number; stepIntervalSec: number }>;
   weathers: Record<string, Partial<Omit<WeatherFxSpec, 'stepIntervalSec'>>>;
+  smallScreen: WeatherSmallScreenRule | null;
 }
 
 /** 單一天氣同時存在的粒子數硬上限（資料填再大也不超過，保手機記憶體與 CPU） */
@@ -135,7 +147,30 @@ export function parseWeatherFxConfig(raw: unknown): WeatherFxConfig | null {
       blobs: parseBlobs(entry.blobs), flash: parseFlash(entry.flash),
     };
   }
-  return { seed: Math.floor(num(raw.seed, 1)), tiers, weathers };
+  return { seed: Math.floor(num(raw.seed, 1)), tiers, weathers, smallScreen: parseSmallScreen(raw.smallScreen) };
+}
+
+function parseSmallScreen(v: unknown): WeatherSmallScreenRule | null {
+  if (!isRec(v)) return null;
+  const rule: WeatherSmallScreenRule = {
+    maxFrameWidth: Math.max(0, num(v.maxFrameWidth, 0)),
+    lineWidthScale: Math.max(1, num(v.lineWidthScale, 1)),
+    alphaScale: Math.max(1, num(v.alphaScale, 1)),
+    sizeScale: Math.max(1, num(v.sizeScale, 1)),
+  };
+  return rule.maxFrameWidth > 0 ? rule : null;
+}
+
+/** 依實體視窗寬度套用小視窗分級；寬度超過門檻或沒有規則就原樣回傳（大視窗維持細淡） */
+export function applySmallScreen(spec: WeatherFxSpec | null, rule: WeatherSmallScreenRule | null, frameWidth: number): WeatherFxSpec | null {
+  if (!spec || !rule || !(frameWidth > 0) || frameWidth > rule.maxFrameWidth) return spec;
+  const a = (r: FxRange): FxRange => ({ min: Math.min(1, r.min * rule.alphaScale), max: Math.min(1, r.max * rule.alphaScale) });
+  const s = (r: FxRange): FxRange => ({ min: r.min * rule.sizeScale, max: r.max * rule.sizeScale });
+  return {
+    ...spec,
+    streaks: spec.streaks ? { ...spec.streaks, width: spec.streaks.width * rule.lineWidthScale, alpha: a(spec.streaks.alpha) } : null,
+    dots: spec.dots ? { ...spec.dots, size: s(spec.dots.size), alpha: a(spec.dots.alpha) } : null,
+  };
 }
 
 /**
