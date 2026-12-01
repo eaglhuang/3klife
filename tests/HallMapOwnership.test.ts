@@ -2,7 +2,8 @@
  * HallMapOwnership.test.ts — 天下勢力圖州歸屬由最新領地數推算（PROG-2-10479，provisional）
  */
 import { assert, TestSuite } from './TestRunner';
-import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, HallMapGeometry, HallMapOwnerHolder } from '../assets/scripts/core/systems/HallMapOwnership';
+import { allocateHallMapOwnership, buildHallMapOwnerMarks, normalizeHallMapOwnership, PLAYER_OWNER_ID, HallMapGeometry, HallMapOwnerHolder } from '../assets/scripts/core/systems/HallMapOwnership';
+import { NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
 
 function loadJson<T>(rel: string): T {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -83,6 +84,23 @@ export function createHallMapOwnershipSuite(): TestSuite {
         assert.equals(cleaned.yan, 'wei');
         assert.equals(cleaned.xu, undefined);
         assert.equals(cleaned.ji, undefined);
+    });
+
+    suite.test('州色標記：有顏色的持有者才產生，座標取州中心', () => {
+        const colors = loadJson<{ nationColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json').nationColors;
+        const owners = { [geometry.seats.wei]: 'wei', [geometry.seats.shu]: 'ghost' };
+        const marks = buildHallMapOwnerMarks(owners, geometry.provinces, colors);
+        assert.equals(marks.length, 1);
+        assert.equals(marks[0].color, colors.wei);
+        const seat = geometry.provinces.find((p) => p.id === geometry.seats.wei)!;
+        assert.equals(marks[0].x, seat.centroid[0]);
+        assert.equals(marks[0].y, seat.centroid[1]);
+    });
+
+    suite.test('每個勢力與玩家都有州色', () => {
+        const colors = loadJson<{ nationColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json').nationColors;
+        for (const def of NATION_DEFS) assert.isTrue(typeof colors[def.id] === 'string');
+        assert.isTrue(typeof colors[PLAYER_OWNER_ID] === 'string');
     });
 
     return suite;

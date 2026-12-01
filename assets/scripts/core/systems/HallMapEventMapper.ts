@@ -20,6 +20,8 @@ export interface HallMapEventCatalog {
     /** 勢力 id → 根據地州 id。 */
     nationSeats: Record<string, string>;
     eventKinds: Record<string, HallMapEventKindStyle>;
+    /** 勢力／玩家 id → 州色（PROG-2-10479，暫定）；沒列的勢力不上色 */
+    nationColors?: Record<string, string>;
 }
 
 /** 呼叫端給的最小事件形狀（RivalNations.SeasonEvent 相容）。 */
