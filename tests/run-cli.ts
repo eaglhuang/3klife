@@ -28,6 +28,7 @@ import { createYearEndCeremonyDataSuite } from './YearEndCeremonyData.test';
 import { createYearEndCeremonyCrowdSuite } from './YearEndCeremonyCrowd.test';
 import { createYearEndCeremonyPodiumSuite } from './YearEndCeremonyPodium.test';
 import { createYear1GoalsSuite } from './Year1Goals.test';
+import { createAcademySchoolEventEngineSuite } from './AcademySchoolEventEngine.test';
 import { createHeroWishesSuite } from './HeroWishes.test';
 import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
 import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
