@@ -419,7 +419,7 @@ export class BattleScene extends Component {
       });
 
       // 6-3. 印出正式入口 log（統一格式）
-      const cardNames = initialCards.map(c => c.unitName);
+      const cardNames = handLoadout.cards.map(c => c.unitName);
       UCUFLogger.info(LogCategory.BATTLE, formatBattleEntryLog(battleParams, {
         playerName: pg.name,
         enemyName: eg.name,
@@ -427,7 +427,7 @@ export class BattleScene extends Component {
         cardNames,
       }));
       this._deployPanelRuntime?.setTroopSlotButtonsVisible(false);
-      UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${initialCards.length} 張`);
+      UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${handLoadout.cards.length} 張`);
 
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
@@ -440,7 +440,7 @@ export class BattleScene extends Component {
       // 戰前預載雙方兵種 Spine 與節點池（PROG-2-10078）：騎兵馬身骨架第一次載入要 2 秒多，不預載就會在戰場上出現得太晚
       // PROG-2-10156：預載先送出不等，與下面 HUD／虎符卡／背景建置並行；單位出現前（訂閱事件、refreshBattleViews 之前）才等。失敗只警告，單位上場時照舊現載。
       const spineWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
-        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, initialCards)) ?? Promise.resolve()).then(
+        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, handLoadout.cards)) ?? Promise.resolve()).then(
             () => UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載完成"),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載失敗，單位上場時現載", e),
           );
