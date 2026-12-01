@@ -18466,5 +18466,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
     "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3477",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10528.md",
+    "title": "[PROG-2-10528] 生活場景美術：藥鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3478",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10529.md",
+    "title": "[PROG-2-10529] 生活場景美術：書房",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3479",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10530.md",
+    "title": "[PROG-2-10530] 生活場景美術：私塾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3480",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10531.md",
+    "title": "[PROG-2-10531] 生活場景美術：木匠鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3481",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10532.md",
+    "title": "[PROG-2-10532] 生活場景美術：裁縫鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3482",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10533.md",
+    "title": "[PROG-2-10533] 生活場景美術：樂坊",
+    "category": "task"
   }
 ]

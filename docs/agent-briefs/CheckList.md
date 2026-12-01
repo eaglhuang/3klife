@@ -1,6 +1,17 @@
 <!-- doc_id: doc_ai_0022 -->
 # Agent Briefs CheckList
 
+## 生活場景美術第四批
+
+| 任務 | 場景 | 狀態 |
+|---|---|---|
+| [PROG-2-10528](tasks/PROG/PROG-2-10528.md) | 藥鋪 mkt_pharmacy | in-progress |
+| [PROG-2-10529](tasks/PROG/PROG-2-10529.md) | 書房 gov_library | in-progress |
+| [PROG-2-10530](tasks/PROG/PROG-2-10530.md) | 私塾 edu_tutor | in-progress |
+| [PROG-2-10531](tasks/PROG/PROG-2-10531.md) | 木匠鋪 mkt_carpenter | in-progress |
+| [PROG-2-10532](tasks/PROG/PROG-2-10532.md) | 裁縫鋪 mkt_tailor | in-progress |
+| [PROG-2-10533](tasks/PROG/PROG-2-10533.md) | 樂坊 edu_music | in-progress |
+
 ## ATM 獨立審核減負試行（2026-09-16）
 
 - 計畫：[獨立審核試行](../ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md)
