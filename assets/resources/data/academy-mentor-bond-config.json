@@ -1,0 +1,22 @@
+{
+  "provisional": true,
+  "version": "B",
+  "specSource": "學府訓練畫面重設計規格書.md (包1 版B)",
+  "appearance": {
+    "maxPerRound": 1,
+    "useLegacyBurstRateWeight": true
+  },
+  "bond": {
+    "max": 100,
+    "gainFromTraining": 12,
+    "gainFromChat": 8,
+    "resonanceThreshold": 80
+  },
+  "resonance": {
+    "bonusRate": 0.2,
+    "highlightColor": "#FF8C1A"
+  },
+  "specialization": {
+    "selectedStatBonusRate": 0.25
+  }
+}
