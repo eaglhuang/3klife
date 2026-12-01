@@ -26,6 +26,7 @@ import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { HallActiveMissionStrip } from '../components/HallActiveMissionStrip';
 import type { PinnedMissionView } from '../../core/mission/MissionReactionCards';
 import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
+import type { HallMapCue } from '../../core/systems/HallMapWorldEventCue';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
@@ -367,6 +368,11 @@ export class LobbyHallScreenBinder {
         this._map?.playTurn(steps);
     }
 
+    /** 季事件推近佇列（PROG-2-10481）：逐件推近、停留、拉回；沒有地圖播放器時不動 */
+    playMapCues(cues: readonly HallMapCue[]): void {
+        this._map?.enqueueCues(cues);
+    }
+
     /** 開大廳時呼叫：立刻排站位並開始定時輪換 */
     openStage(): void {
         if (!this._stage || !this._crowd || !this._deps.stage) return;
@@ -637,7 +643,27 @@ export class LobbyHallScreenBinder {
         // 沙盤群組固定 1920×1080 置中，座標要用群組尺寸；用實際畫面寬度會在寬螢幕把地圖往左推
         player.configure(layout, { width: HALL_SANDBOX_WIDTH, height: HALL_SANDBOX_HEIGHT });
         player.setMode('mini', true);
+        player.skipButton = this._createCueSkip(player, viewport);
         return player;
+    }
+
+    /** 事件推近時的「略過」鈕：掛在沙盤視窗底下，觸控區 120×48（≥44px），平時隱藏 */
+    private _createCueSkip(player: HallMapTurnPlayer, viewport: Node): Node {
+        const node = new Node('HallMapCueSkip');
+        node.layer = viewport.layer;
+        node.addComponent(UITransform).setContentSize(120, 48);
+        const label = node.addComponent(Label);
+        label.string = '略過';
+        label.fontSize = 24;
+        label.lineHeight = 28;
+        viewport.addChild(node);
+        const ui = viewport.getComponent(UITransform);
+        const w = ui?.width ?? 0;
+        const h = ui?.height ?? 0;
+        node.setPosition(w / 2 - 80, -h / 2 + 36, 0);
+        node.active = false;
+        node.on(Node.EventType.TOUCH_END, () => player.skipCues());
+        return node;
     }
 
     private _createStage(input: LobbyHallStageDepsInput): void {

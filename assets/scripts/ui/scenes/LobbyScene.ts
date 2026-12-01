@@ -28,7 +28,9 @@ import { sceneGambitNotice } from '../core/HallSceneGambitText';
 import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
 import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
-import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+import { readProvinceCentroids, type HallMapLayout, type HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+import { planHallMapCues, type HallMapCue } from '../../core/systems/HallMapWorldEventCue';
+import { WORLD_EVENT_GROUP, type WorldEventKind } from '../../core/systems/RivalWorldEvents';
 import { buildLobbyHallWallView, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
 import { boardToHub, findCard, missionRowStatusText, type WallOfTheme } from '../mission/MissionBoardPresenter';
 import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/MissionTypes';
@@ -676,6 +678,8 @@ export class LobbyScene extends Component {
     private _lobbyBackdropConfig: HallThemeConfig | null = null;
     /** 大廳沒開時收到的換季聚焦序列，下次開大廳播一次 */
     private _pendingHallMapTurn: HallMapTurnStep[] | null = null;
+    /** 大廳關著時收到的事件推近，開大廳時補播（PROG-2-10481） */
+    private _pendingHallMapCues: HallMapCue[] = [];
     private _hallBoard: HallBoardPanelController | null = null;
     /** 大廳輪替走動的當班名單狀態（60 秒換一批）與聊天台詞庫（Issue #2135） */
     private _hallWalkerState: WalkerPlanState = INITIAL_WALKER_STATE;
@@ -5678,6 +5682,24 @@ export class LobbyScene extends Component {
                     else this._pendingHallMapTurn = steps;
                 }),
             );
+            const centroids = readProvinceCentroids(provinceFile.provinces);
+            // 實機驗收用：網址帶 ?hallMapCueDemo=1 時，console 可呼叫 __hallMapCueDemo(kind, nationId) 塞一筆事件，不必真的出征
+            if (sys.isBrowser && String(globalThis.location?.search ?? '').includes('hallMapCueDemo=1')) {
+                (globalThis as unknown as Record<string, unknown>).__hallMapCueDemo = (kind: WorldEventKind, nationId: string) => {
+                    const cues = planHallMapCues([{ seq: 0, season: 0, kind, group: WORLD_EVENT_GROUP[kind], source: 'player', nationId, message: `${kind} ${nationId}` }], mapCatalog, centroids, mapLayout);
+                    if (host.node.active) this._lobbyHall?.playMapCues(cues);
+                    else this._pendingHallMapCues.push(...cues);
+                };
+            }
+            // 季事件總線（PROG-2-10480）：玩家外交／軍事與 AI 攻城勝負，逐件推近到事發州（PROG-2-10481）
+            this._sessionEventUnsubscribers.push(
+                services().event.on(GAME_SESSION_EVENTS.WorldEventsQueued, () => {
+                    const cues = planHallMapCues(session.drainWorldEvents(), mapCatalog, centroids, mapLayout);
+                    if (cues.length === 0) return;
+                    if (host.node.active) this._lobbyHall?.playMapCues(cues);
+                    else this._pendingHallMapCues.push(...cues);
+                }),
+            );
         }
     }
 
@@ -5896,6 +5918,10 @@ export class LobbyScene extends Component {
         if (this._pendingHallMapTurn) {
             this._lobbyHall?.playMapTurn(this._pendingHallMapTurn);
             this._pendingHallMapTurn = null;
+        }
+        if (this._pendingHallMapCues.length > 0) {
+            this._lobbyHall?.playMapCues(this._pendingHallMapCues);
+            this._pendingHallMapCues = [];
         }
         // 新手引導未看完時維持在大堂之上（PROG-2-2222：大堂改在開場結束才開，不能蓋住引導）
         this._openingPanels?.refreshOnboarding();
