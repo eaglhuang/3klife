@@ -21637,12 +21637,338 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3459",
+      "id": "PROG-2-10501",
+      "title": "生活場景美術：街坊大街",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:21:05+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_street（街坊大街），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_street.png",
+        "assets/resources/life/scenes/mkt_street.png.meta",
+        "assets/resources/life/scenes/scenes.meta",
+        "assets/resources/data/life-area-maps.json"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始製作 街坊大街 場景圖，與 PROG-2-10501～10506 同批提交 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3460",
+      "id": "PROG-2-10502",
+      "title": "生活場景美術：酒館",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:22:01+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_tavern（酒館），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_tavern.png",
+        "assets/resources/life/scenes/mkt_tavern.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始製作酒館場景圖，與 PROG-2-10501～10506 同批提交 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3461",
+      "id": "PROG-2-10503",
+      "title": "生活場景美術：鐵匠鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:21:39+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_smithy（鐵匠鋪），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_smithy.png",
+        "assets/resources/life/scenes/mkt_smithy.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始製作 鐵匠鋪 場景圖，與 PROG-2-10501～10506 同批提交 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3462",
+      "id": "PROG-2-10504",
+      "title": "生活場景美術：學府",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:21:55+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 edu_academy（學府），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_academy.png",
+        "assets/resources/life/scenes/edu_academy.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始製作 學府 場景圖，與 PROG-2-10501～10506 同批提交 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3463",
+      "id": "PROG-2-10505",
+      "title": "生活場景美術：渡口碼頭",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:22:12+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 out_ferry（渡口碼頭），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_ferry.png",
+        "assets/resources/life/scenes/out_ferry.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始製作 渡口碼頭 場景圖，與 PROG-2-10501～10506 同批提交 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3464",
+      "id": "PROG-2-10506",
+      "title": "生活場景美術：論道茶館",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:22:26+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_teahouse（論道茶館），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_teahouse.png",
+        "assets/resources/life/scenes/mkt_teahouse.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始製作 論道茶館 場景圖，與 PROG-2-10501～10506 同批提交 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 391,
-    "in_progress": 9,
+    "in_progress": 15,
     "open": 97,
-    "total": 497
+    "total": 503
   }
 }

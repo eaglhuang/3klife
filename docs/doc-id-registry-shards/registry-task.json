@@ -18466,5 +18466,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
     "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3459",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10501.md",
+    "title": "[PROG-2-10501] 生活場景美術：街坊大街",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3460",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10502.md",
+    "title": "[PROG-2-10502] 生活場景美術：酒館",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3461",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10503.md",
+    "title": "[PROG-2-10503] 生活場景美術：鐵匠鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3462",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10504.md",
+    "title": "[PROG-2-10504] 生活場景美術：學府",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3463",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10505.md",
+    "title": "[PROG-2-10505] 生活場景美術：渡口碼頭",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3464",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10506.md",
+    "title": "[PROG-2-10506] 生活場景美術：論道茶館",
+    "category": "task"
   }
 ]
