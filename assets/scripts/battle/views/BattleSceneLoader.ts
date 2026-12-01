@@ -25,7 +25,7 @@ import type {
 } from "../../shared/SkillRuntimeContract";
 import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
 import { checkRecommendedLoadout, loadoutTagsOf, type LoadoutCheckResult, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
-import { buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
+import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
 import { cinematicProfileOf } from '../../core/systems/UltimateCinematic';
 import { TallyCardData } from '../../shared/TallyCardContract';
 import { parseAiDifficultyTable, aiDifficultyEntryOf, type AiDifficultyEntry } from '../../core/systems/AiDifficultyTable';
@@ -531,6 +531,22 @@ export const TALLY_HAND_SIZE = 4;
 export function buildTallyCards(selectedCardIds?: readonly string[]): TallyCardData[] {
   const catalog = buildTallyCardCatalog();
   return resolveTallyDeckIds(selectedCardIds).map((cardId) => ({ ...catalog.get(cardId)! }));
+}
+
+/**
+ * 開戰與再戰共用：手牌虎符（綁定持有實例）與出戰名單（主將＋手牌來源武將）。
+ * 首次開戰（BattleScene.initBattle）與再戰（BattleSceneFlow.restartBattle）都走這裡，避免兩條路徑再分岔（PROG-2-10490）。
+ */
+export function buildBattleHandLoadout(
+  selectedCardIds: readonly string[] | undefined,
+  commanderId: string,
+  heldTallyCards: Parameters<typeof bindHeldTallyInstances>[1] & Readonly<Record<string, { templateId?: string }>>,
+): { cards: TallyCardData[]; sortieLineupIds: string[] } {
+  const cards = bindHeldTallyInstances(buildTallyCards(selectedCardIds), heldTallyCards);
+  const sortieLineupIds = [commanderId, ...cards
+    .map((card) => (card.instanceUid ? heldTallyCards[card.instanceUid]?.templateId : undefined))
+    .filter((id): id is string => !!id)];
+  return { cards, sortieLineupIds };
 }
 
 /** 卡片目錄中所有可用的虎符卡片 ID（目前 = demo 預設 4 張） */
