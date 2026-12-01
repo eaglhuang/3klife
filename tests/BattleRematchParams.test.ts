@@ -13,6 +13,7 @@ import {
     resolveRematchGeneralIds,
 } from '../assets/scripts/shared/BattleRematchParams';
 import { buildBattleHandLoadout, buildTallyCards } from '../assets/scripts/battle/views/BattleSceneLoader';
+import { bindHeldTallyInstances } from '../assets/scripts/core/config/TallyCardCatalog';
 
 export function createBattleRematchParamsSuite(): TestSuite {
     const suite = new TestSuite('BattleRematchParams (再戰沿用首次開戰武將 PROG-2-10490)');
@@ -63,6 +64,20 @@ export function createBattleRematchParamsSuite(): TestSuite {
         assert.equals(loadout.cards[0].instanceUid, 'uid-1');
         assert.equals(loadout.sortieLineupIds[0], 'wei-yan');
         assert.equals(loadout.sortieLineupIds.includes('tpl-a'), true);
+    });
+
+    suite.test('再戰重綁手牌：同一批持有實例綁兩次得到相同 uid、同一手牌內 uid 不重複', () => {
+        const cards = buildTallyCards(undefined);
+        const t1 = cards[0].unitType;
+        const held: any = {
+            'uid-a': { uid: 'uid-a', troopType: t1, templateId: 'tpl-a', stars: 1, quality: 'N' },
+            'uid-b': { uid: 'uid-b', troopType: t1, templateId: 'tpl-b', stars: 1, quality: 'N' },
+        };
+        const first = bindHeldTallyInstances(cards, held).map((c) => c.instanceUid ?? null);
+        const again = bindHeldTallyInstances(cards, held).map((c) => c.instanceUid ?? null);
+        assert.equals(JSON.stringify(again), JSON.stringify(first));
+        const bound = first.filter((u): u is string => u !== null);
+        assert.equals(new Set(bound).size, bound.length);
     });
 
     return suite;
