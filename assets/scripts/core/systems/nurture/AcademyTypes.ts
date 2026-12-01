@@ -156,7 +156,7 @@ export interface AcademyMentorTrainEffect {
     bondAfter: number;
     /** 好感達門檻觸發師承共鳴 */
     resonance: boolean;
-    /** 師承共鳴加成（百分比整數，100 = 無加成） */
+    /** 師承共鳴加成（百分比整數，100 = 無加成，165 = ×1.65） */
     bonusPct: number;
 }
 

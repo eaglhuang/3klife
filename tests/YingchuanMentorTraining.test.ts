@@ -56,7 +56,7 @@ export function createYingchuanMentorTrainingSuite(): TestSuite {
         assert.equals(5, cfg.train.bondGain);
         assert.equals(2, cfg.train.specialtyBondMultiplier);
         assert.equals(80, cfg.resonance.bondMin);
-        assert.equals(120, cfg.resonance.bonusPct);
+        assert.equals(165, cfg.resonance.bonusPct);
         assert.equals(YINGCHUAN_MENTOR_TRAINING.resonance.bondMin, cfg.resonance.bondMin);
         const broken = { ...raw } as Record<string, unknown>;
         delete broken.resonance;
@@ -108,7 +108,7 @@ export function createYingchuanMentorTrainingSuite(): TestSuite {
         assert.equals(100, yingchuanStateOf(next).mentors[0].bond);
     });
 
-    suite.test('師承共鳴：好感 ≥ 80 時本次訓練觸發，回傳 resonance 與 120% 加成，且增益高於未共鳴', () => {
+    suite.test('師承共鳴：好感 ≥ 80 時本次訓練觸發，回傳 resonance 與 165%（×1.65）加成，且增益高於未共鳴', () => {
         const cold = withMentor('seed-res', 'guo-jia', 79);
         const hot = withMentor('seed-res', 'guo-jia', 80);
         const coldNext = resolveAcademyAction(presenceAt(cold, 'guo-jia', 'int'), { actionType: 'TRAIN', targetStat: 'int' }, G);
@@ -116,7 +116,7 @@ export function createYingchuanMentorTrainingSuite(): TestSuite {
         assert.isFalse(coldNext.lastTrainMentorEffect!.resonance);
         assert.equals(100, coldNext.lastTrainMentorEffect!.bonusPct);
         assert.isTrue(hotNext.lastTrainMentorEffect!.resonance);
-        assert.equals(120, hotNext.lastTrainMentorEffect!.bonusPct);
+        assert.equals(165, hotNext.lastTrainMentorEffect!.bonusPct);
         assert.isTrue(hotNext.stats.int > coldNext.stats.int, '共鳴訓練的智力增益應高於未共鳴');
     });
 
