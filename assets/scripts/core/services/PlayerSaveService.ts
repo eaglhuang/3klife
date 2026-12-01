@@ -658,6 +658,16 @@ export function createPlayerSaveSnapshot(
     };
 }
 
+/** 生活技能欄位（PROG-2-10343）：只接受物件，逐鍵深拷貝；空物件視為未寫入，舊檔沒有此欄位時回傳 undefined */
+function normalizeLifeSkillsSaveField(raw: unknown): LifeSkillsSave | undefined {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+        if (value && typeof value === 'object' && !Array.isArray(value)) out[key] = JSON.parse(JSON.stringify(value));
+    }
+    return Object.keys(out).length > 0 ? (out as LifeSkillsSave) : undefined;
+}
+
 /** 驗證讀回的資料；格式不符時拋錯，避免壞檔被當成新遊戲默默覆蓋 */
 /** NPC 記憶欄位（NPC-09）：沒有合法擁有者 id 就都不寫；記憶與擁有者不符時只保留 id，記憶由讀檔端重建 */
 function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSnapshot, 'npcPlayerId' | 'npcMemory'> {
@@ -715,6 +725,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(isEmptyBloodlineGrowth(normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state, normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending) ? {} : { bloodlineGrowthEvents: { records: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state.records, pending: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending } }),
         ...(snapshot.nurture ? { nurture: snapshot.nurture } : {}),
         deck: normalizeDeck(snapshot.deck),
+        ...(normalizeLifeSkillsSaveField(snapshot.lifeSkills) ? { lifeSkills: normalizeLifeSkillsSaveField(snapshot.lifeSkills)! } : {}),
         ...(snapshot.leadGeneralId ? { leadGeneralId: snapshot.leadGeneralId } : {}),
         discoveryLevel: normalizeDiscoveryLevel(snapshot.discoveryLevel),
         discoveryExp: normalizeDiscoveryExp(snapshot.discoveryExp),
