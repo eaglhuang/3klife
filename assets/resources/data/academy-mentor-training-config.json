@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "_note": "學府教官現身與師承共鳴（PROG-2-10496）。resonance.bonusPct 為百分比整數，165 = 倍率 1.65；每回合只現身 1 位，不疊加。數值暫定，待 Antigravity 數值表對齊。",
+  "_note": "學府教官現身與師承共鳴單一來源（SSOT，PROG-2-10496 / PROG-2-10508）。訓練 +12、清談 +8、bondMin 80、bonusPct 165（×1.65）。",
   "presence": {
     "burstRatePct": 60
   },
   "train": {
-    "bondGain": 5,
+    "bondGain": 12,
+    "chatBondGain": 8,
     "specialtyBondMultiplier": 2
   },
   "resonance": {
