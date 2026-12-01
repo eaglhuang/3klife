@@ -26,6 +26,7 @@ import { normalizeCityEconomy } from '../systems/CityEconomy';
 import { normalizeDomesticLog, type DomesticSeasonLog } from '../systems/DomesticTasks';
 import { normalizeGovernanceEvent, type ActiveGovernanceEvent } from '../systems/GovernanceEvents';
 import { normalizeRivalWorld, type RivalWorld } from '../systems/RivalNations';
+import { normalizeHallMapOwnership } from '../systems/HallMapOwnership';
 // @spec-source → 遊戲時間系統.md (doc_spec_0034) §I、Data Schema文件（本機端與Server端）.md (doc_tech_0013)
 /**
  * PlayerSaveService — 玩家長局存檔快照（純邏輯，不依賴 cc）
@@ -363,6 +364,8 @@ export interface PlayerSaveSnapshot {
     lineageQueue?: LineageMilestone[];
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
     rivals?: RivalWorld;
+    /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
+    hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
     mercenaries?: MercenarySaveBundle;
     /** 女性來源系統狀態（傭兵池／救美刷新時間、送禮好感）；後加的選填欄位，舊檔讀回預設值（FEM 接線） */
@@ -736,6 +739,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.seasonChronicleArchive ? { seasonChronicleArchive: normalizeChronicleArchive(snapshot.seasonChronicleArchive) } : {}),
         ...(snapshot.lineageQueue ? { lineageQueue: normalizeLineageQueue(snapshot.lineageQueue) } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
+        ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),

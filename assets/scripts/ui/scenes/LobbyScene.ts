@@ -37,6 +37,7 @@ import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/Missio
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
 import { buildLobbyHallAltarView } from '../core/LobbyHallAltarView';
 import { buildHallMapTurnSteps, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
 import { INITIAL_WALKER_STATE, planHallWalkers, type WalkerPlanState } from '../../core/systems/HallWalkerPlan';
@@ -680,6 +681,8 @@ export class LobbyScene extends Component {
     private _pendingHallMapTurn: HallMapTurnStep[] | null = null;
     /** 大廳關著時收到的事件推近，開大廳時補播（PROG-2-10481） */
     private _pendingHallMapCues: HallMapCue[] = [];
+    /** 勢力圖州色重畫（PROG-2-10479）；大廳資料載入後注入 */
+    private _refreshHallMapOwners: (() => void) | null = null;
     private _hallBoard: HallBoardPanelController | null = null;
     /** 大廳輪替走動的當班名單狀態（60 秒換一批）與聊天台詞庫（Issue #2135） */
     private _hallWalkerState: WalkerPlanState = INITIAL_WALKER_STATE;
@@ -5673,9 +5676,17 @@ export class LobbyScene extends Component {
         // 換季勢力圖聚焦（UI-2-0151）：大廳開著就播，沒開就留到下次開大廳播一次
         if (mapLayout && mapCatalog && provinceFile?.provinces) {
             const config = { layout: mapLayout, catalog: mapCatalog, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
+            // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
+            const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
+            services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
+            this._refreshHallMapOwners = (): void => {
+                this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(services().session.hallMapOwners, centroids, mapCatalog.nationColors ?? {}));
+            };
+            this._refreshHallMapOwners();
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
                     const events = (payload as RivalSeasonEventsPayload | undefined)?.events ?? [];
+                    this._refreshHallMapOwners?.();
                     const steps = buildHallMapTurnSteps(events, config);
                     if (!hasHallMapFocus(steps)) return;
                     if (host.node.active) this._lobbyHall?.playMapTurn(steps);
@@ -6025,6 +6036,7 @@ export class LobbyScene extends Component {
     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
     private _refreshLobbyHallTopbar(): void {
         if (!this._lobbyHall) return;
+        this._refreshHallMapOwners?.();
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? '未定';
