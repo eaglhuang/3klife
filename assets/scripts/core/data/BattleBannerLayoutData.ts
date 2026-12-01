@@ -6,9 +6,9 @@
  * 比例座標：原點左上，x、y、寬、高皆為 0～1（佔容器的比例）。
  */
 export interface BannerAlignRule {
-    /** 貼齊容器哪一邊 */
-    anchor: 'top' | 'bottom';
-    /** 離錨點邊緣的距離（容器高度的比例） */
+    /** 貼齊容器哪一邊；center＝畫面正中央（insetRatio 不用，PROG-2-10459 招式名中央短橫幅） */
+    anchor: 'top' | 'bottom' | 'center';
+    /** 離錨點邊緣的距離（容器高度的比例；center 忽略） */
     insetRatio: number;
     /** 水平偏移（容器寬度的比例，正右負左；0＝置中） */
     xOffsetRatio: number;
@@ -26,7 +26,8 @@ export interface BattleBannerLayout {
 /** 橫向 16:9 的實測保留區（1280x720 虎牢關首戰）；橫幅落在標題列與教學頁籤之間的空帶 */
 export const BATTLE_BANNER_LAYOUT: BattleBannerLayout = {
     toast: { anchor: 'top', insetRatio: 0.064, xOffsetRatio: -0.04 },
-    skillBanner: { anchor: 'top', insetRatio: 0.07, xOffsetRatio: -0.04 },
+    // PROG-2-10459：招式名橫幅改畫面正中央短橫幅（11/18 裁決；不再貼頂空帶）
+    skillBanner: { anchor: 'center', insetRatio: 0, xOffsetRatio: 0 },
     reserved: {
         topBar: { x: 0, y: 0, width: 1, height: 0.06 },
         coachTab: { x: 0.42, y: 0.17, width: 0.16, height: 0.06 },

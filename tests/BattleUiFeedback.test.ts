@@ -64,7 +64,7 @@ export function createBattleUiFeedbackSuite(): TestSuite {
     });
 
     suite.test('名牌淡出：releaseNow 立刻放掉計數並開始淡回（治療要讓玩家看血條）', () => {
-        const cfg = DEFAULT_BATTLE_UI_FEEDBACK.nameplate;
+        const cfg = { ...DEFAULT_BATTLE_UI_FEEDBACK.nameplate, combatAlpha: 0.12 };
         const fade = new NameplateCombatFade(() => cfg);
         fade.begin(); fade.begin();
         for (let i = 0; i < 20; i++) fade.step(0.016);

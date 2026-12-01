@@ -33,3 +33,17 @@ export function defenseFortressBarText(hp: number, max: number = FORTRESS_MAX_HP
 
 /** 剩餘比例低於這個值時血條改成警示紅（約剩三成） */
 export const DEFENSE_FORTRESS_WARN_RATIO = 0.3;
+
+/**
+ * 陣地血條列的執行期版面（PROG-2-10436）。
+ * battle-hud-screen 的節點樹沒有 PlayerFortressBar／EnemyFortressBar，由 BattleHUDComposite 建立。
+ * 位置：資源條（BattleResourceBar，頂 108、高 76）之下，以畫面中線為中心：我方在左、敵方在右，
+ * 中間留 gap；避開左側武將卡欄與右上主將名牌。
+ */
+export const FORTRESS_BAR_ROW = {
+    top: 192,
+    barWidth: 320,
+    barHeight: 34,
+    gap: 40,
+    resourceBarBottom: 184,
+} as const;

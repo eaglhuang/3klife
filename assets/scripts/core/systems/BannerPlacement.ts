@@ -7,9 +7,10 @@ import type { BannerAlignRule, RatioRect } from '../data/BattleBannerLayoutData'
 /** 橫幅中心相對容器中心的偏移（y 向上為正，與 Cocos 一致） */
 export function bannerCenterOffset(rule: BannerAlignRule, containerW: number, containerH: number, bannerH: number): { x: number; y: number } {
     const x = rule.xOffsetRatio * containerW;
-    const y = rule.anchor === 'top'
-        ? containerH / 2 - rule.insetRatio * containerH - bannerH / 2
-        : -containerH / 2 + rule.insetRatio * containerH + bannerH / 2;
+    const y = rule.anchor === 'center' ? 0
+        : rule.anchor === 'top'
+            ? containerH / 2 - rule.insetRatio * containerH - bannerH / 2
+            : -containerH / 2 + rule.insetRatio * containerH + bannerH / 2;
     return { x, y };
 }
 

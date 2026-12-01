@@ -9,7 +9,7 @@ import { assert, TestSuite } from './TestRunner';
 import { SceneRegistry, LIFE_AREA_IDS, LIFE_SCENE_TOTAL, validateAreaMaps, type LifeAreaMapsData } from '../assets/scripts/ui/life/SceneRegistry';
 import { SceneSwitchService, InMemoryLifeSceneStore } from '../assets/scripts/ui/life/SceneSwitchService';
 import { FindPersonResolver, FAKE_FIND_ROSTER } from '../assets/scripts/ui/life/FindPersonResolver';
-import { ScenePanelController, resolveLifeUiLayout, type Rect, type LifeUiLayoutData } from '../assets/scripts/ui/life/ScenePanelController';
+import { ScenePanelController, resolveLifeUiLayout, sceneLobbyBackVisible, type Rect, type LifeUiLayoutData } from '../assets/scripts/ui/life/ScenePanelController';
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = <T = any>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')) as T;
@@ -216,6 +216,17 @@ export function createSceneRegistrySuite(): TestSuite {
             }
         });
     }
+
+    suite.test('抽屜開著時隱藏場景層右下回大廳鈕（避免蓋到找人分頁）；1920×1080 與 1000×1000 分頁列可點', () => {
+        assert.isFalse(sceneLobbyBackVisible(true));
+        assert.isTrue(sceneLobbyBackVisible(false));
+        for (const [w, h] of [[1920, 1080], [1000, 1000]]) {
+            const L = resolveLifeUiLayout(w, h, layoutData);
+            const tabW = L.tabBar.w / 4;
+            assert.isTrue(tabW >= 44 && L.tabBar.h >= 44, `分頁觸控 ≥ 44px（${w}x${h}）`);
+            assert.isFalse(overlap(L.tabBar, L.backToLobby), `分頁與回大廳鈕不互疊（${w}x${h}）`);
+        }
+    });
 
     suite.test('直式覆蓋：面板 70%、分頁在上；橫式 60%、分頁在下；鏡像只翻地圖鈕', () => {
         const land = resolveLifeUiLayout(1920, 1080, layoutData);

@@ -84,6 +84,14 @@ export interface ResolveOptions {
     withSearch?: boolean;
 }
 
+/**
+ * 生活層原型右下角「回大廳」鈕（LifeProtoScene.buildLobbyBack）是否顯示。
+ * 抽屜（地圖／找人分頁）打開時，這顆鈕會落在分頁列上蓋住「找人」，抽屜內已有自己的回大廳鈕，故此時隱藏。
+ */
+export function sceneLobbyBackVisible(panelOpen: boolean): boolean {
+    return !panelOpen;
+}
+
 export function resolveLifeUiLayout(
     viewW: number,
     viewH: number,

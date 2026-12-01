@@ -26,6 +26,8 @@ import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { HallActiveMissionStrip } from '../components/HallActiveMissionStrip';
 import type { PinnedMissionView } from '../../core/mission/MissionReactionCards';
 import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
+import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
+import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
@@ -171,6 +173,8 @@ export class LobbyHallScreenBinder {
     private _bubbleAccept: (() => void) | null = null;
     private _bubbleDecline: (() => void) | null = null;
     private _map: HallMapTurnPlayer | null = null;
+    /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
+    private _mapOwners: HallMapOwnerLayer | null = null;
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
     };
@@ -365,6 +369,11 @@ export class LobbyHallScreenBinder {
     /** 播放換季聚焦序列；沒有地圖播放器時不動 */
     playMapTurn(steps: readonly HallMapTurnStep[]): void {
         this._map?.playTurn(steps);
+    }
+
+    /** 州色圖層換一批標記（換季、事件、勢力變動後呼叫） */
+    refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
+        this._mapOwners?.render(marks);
     }
 
     /** 開大廳時呼叫：立刻排站位並開始定時輪換 */
@@ -625,8 +634,15 @@ export class LobbyHallScreenBinder {
         if (stalePlayer) stalePlayer.destroy();
         const player = playerHost.addComponent(HallMapTurnPlayer);
         player.viewport = viewport;
-        // 設計稿沙盤沒有內層地圖圖層，content 留空：只縮放視窗、落事件標記（暫定）
-        player.content = null;
+        // 州色圖層當作地圖 content（PROG-2-10479）：跟著視窗縮放與聚焦移動；舊的先移除避免重複
+        const staleLayer = viewport.getChildByName('hall-map-owners');
+        if (staleLayer) staleLayer.destroy();
+        const layerNode = new Node('hall-map-owners');
+        layerNode.layer = viewport.layer;
+        layerNode.addComponent(UITransform).setContentSize(HALL_SANDBOX_WIDTH, HALL_SANDBOX_HEIGHT);
+        viewport.addChild(layerNode);
+        this._mapOwners = layerNode.addComponent(HallMapOwnerLayer);
+        player.content = layerNode;
         player.ping = ping;
         player.pingGlyph = labels[0] ?? null;
         player.pingLabel = labels[1] ?? null;

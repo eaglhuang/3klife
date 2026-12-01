@@ -18,8 +18,13 @@ export function createBannerPlacementSuite(): TestSuite {
             assert.equals(0, reservedHits(r, BATTLE_BANNER_LAYOUT.reserved).length);
         });
         suite.test(`${label}：招式名橫幅不壓任何保留區`, () => {
-            const r = bannerRatioRect(BATTLE_BANNER_LAYOUT.skillBanner, w, h, 760 * k, 96 * k);
+            const r = bannerRatioRect(BATTLE_BANNER_LAYOUT.skillBanner, w, h, 560 * k, 96 * k);
             assert.equals(0, reservedHits(r, BATTLE_BANNER_LAYOUT.reserved).length);
+        });
+        suite.test(`${label}：招式名中央橫幅的中心落在畫面正中（PROG-2-10459）`, () => {
+            const c = bannerCenterOffset(BATTLE_BANNER_LAYOUT.skillBanner, w, h, 96 * k);
+            assert.equals(0, c.x);
+            assert.equals(0, c.y);
         });
     }
 

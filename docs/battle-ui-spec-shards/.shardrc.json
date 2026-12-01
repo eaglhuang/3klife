@@ -27,6 +27,11 @@
       "name": "battle-ui-appendix",
       "title": "AI 繪圖關鍵字、場景戰法變體、修訂記錄（§5–§7）",
       "pattern": "^[567]\\."
+    },
+    {
+      "name": "battle-ui-general-actions",
+      "title": "武將主動技與指揮指令盤（§8）",
+      "pattern": "^8."
     }
   ]
 }

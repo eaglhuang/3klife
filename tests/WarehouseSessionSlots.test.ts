@@ -26,12 +26,12 @@ export function createWarehouseSessionSlotsSuite(): TestSuite {
         assert.equals(50, warehouseCapacity(session.warehouseExpansions));
     });
 
-    suite.test('已用格數 = 持有道具種類數，不含擴容標記', async () => {
+    suite.test('已用格數只計一般倉庫列（扁平道具種類不計格），不含擴容標記（provisional，見 PROG-2-10469）', async () => {
         const session = await freshSession();
         const before = session.warehouseUsedSlots;
         await session.addItem('test.item.a', 3);
         await session.addItem(WAREHOUSE_EXPANSION_ITEM, 1);
-        assert.equals(before + 1, session.warehouseUsedSlots);
+        assert.equals(before, session.warehouseUsedSlots);
         assert.equals(1, session.warehouseExpansions);
     });
 

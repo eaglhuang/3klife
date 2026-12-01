@@ -160,13 +160,16 @@ export function layoutAvatarBubble(input: {
     margin: number;
     /** 不要壓住的按鈕範圍（已排除包含頭像的整列／整面板按鈕） */
     avoid?: readonly CenterRect[];
+    /** 泡泡左側保留給說話武將 Q 頭的寬度（沒有頭像就是 0） */
+    leadingPx?: number;
 }): BubbleRect {
     const { fontSize, padding, margin, anchor } = input;
-    const innerMax = Math.max(fontSize, input.maxWidth - padding * 2);
+    const leading = Math.max(0, input.leadingPx ?? 0);
+    const innerMax = Math.max(fontSize, input.maxWidth - padding * 2 - leading);
     const charsPerLine = Math.max(1, Math.floor(innerMax / fontSize));
     const lines = Math.max(1, Math.ceil(input.textLength / charsPerLine));
     const textWidth = Math.min(innerMax, input.textLength * fontSize);
-    const width = Math.min(input.canvasWidth - margin * 2, Math.max(fontSize * 4, textWidth) + padding * 2);
+    const width = Math.min(input.canvasWidth - margin * 2, Math.max(fontSize * 4, textWidth) + padding * 2 + leading);
     const height = lines * Math.round(fontSize * 1.3) + padding * 2;
     const halfW = input.canvasWidth / 2;
     const halfH = input.canvasHeight / 2;

@@ -17,16 +17,20 @@
  * Unity 對照：像掛在 AcademyTrainingEngine 上的一個 Strategy 物件，狀態存在快照的 gimmickStatePayload。
  */
 import { ACADEMY_GENERIC_RITE_OPTIONS, addAcademyStatCapped } from './AcademyTrainingEngine';
+import { AcademyRng } from './AcademyDeterministicRng';
 import {
+    ACADEMY_STAT_KEYS,
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
     AcademyId,
+    AcademyMentorTrainEffect,
     AcademyStateSnapshot,
     AcademyStatKey,
     AcademyTrainResult,
     IAcademyGimmickHandler,
     IDeterministicRng,
 } from './AcademyTypes';
+import mentorTrainingJson from '../../../../resources/data/academy-mentor-training-config.json';
 
 export enum EssayCardCategory {
     SKY = 'SKY',
@@ -63,7 +67,51 @@ export interface YingchuanGimmickState {
     moralReputation: number;
     /** 修業期間累積的名聲，結業後交給將階系統 */
     fameEarned: number;
+    /** 下一回合現身於哪位教官、位於哪個訓練格（PROG-2-10496）；舊存檔缺值視同無現身 */
+    mentorPresence?: YingchuanMentorPresence | null;
 }
+
+export interface YingchuanMentorPresence {
+    generalId: string;
+    position: AcademyStatKey;
+}
+
+export interface AcademyMentorTrainingConfig {
+    schemaVersion: 1;
+    presence: { burstRatePct: number };
+    train: { bondGain: number; specialtyBondMultiplier: number };
+    resonance: { bondMin: number; bonusPct: number };
+}
+
+function configFail(path: string, why: string): never {
+    throw new Error(`academy-mentor-training-config: ${path} ${why}`);
+}
+
+function configNum(v: unknown, path: string, min: number, max: number): number {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) configFail(path, `必須是 ${min}～${max} 的數字，收到 ${String(v)}`);
+    return v as number;
+}
+
+/** 教官現身與師承共鳴設定；缺欄位或型別錯誤一律 fail-fast（丟錯） */
+export function normalizeAcademyMentorTrainingConfig(raw: unknown): AcademyMentorTrainingConfig {
+    const r = raw as Record<string, Record<string, unknown>>;
+    if ((raw as { schemaVersion?: unknown }).schemaVersion !== 1) configFail('schemaVersion', '必須是 1');
+    return {
+        schemaVersion: 1,
+        presence: { burstRatePct: configNum(r.presence?.burstRatePct, 'presence.burstRatePct', 0, 100) },
+        train: {
+            bondGain: configNum(r.train?.bondGain, 'train.bondGain', 0, 100),
+            specialtyBondMultiplier: configNum(r.train?.specialtyBondMultiplier, 'train.specialtyBondMultiplier', 1, 10),
+        },
+        resonance: {
+            bondMin: configNum(r.resonance?.bondMin, 'resonance.bondMin', 0, 100),
+            bonusPct: configNum(r.resonance?.bonusPct, 'resonance.bonusPct', 100, 1000),
+        },
+    };
+}
+
+/** 教官現身／好感／共鳴數值（暫定，來源 assets/resources/data/academy-mentor-training-config.json，PROG-2-10496） */
+export const YINGCHUAN_MENTOR_TRAINING = normalizeAcademyMentorTrainingConfig(mentorTrainingJson);
 
 export interface YingchuanMentorDef {
     generalId: string;
@@ -302,8 +350,26 @@ export function assignYingchuanMentors(state: AcademyStateSnapshot, mentors: rea
     if (mentors.length > slots) throw new Error(`教官至多 ${slots} 位`);
     if (new Set(mentors.map((m) => m.generalId)).size !== mentors.length) throw new Error('教官不可重複');
     const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
-    yingchuanStateOf(next).mentors = mentors.map((m) => ({ ...m, bond: Math.min(YINGCHUAN_BOND_MAX, Math.max(0, m.initialBond ?? 0)), epiphanyDone: false }));
+    const g = yingchuanStateOf(next);
+    g.mentors = mentors.map((m) => ({ ...m, bond: Math.min(YINGCHUAN_BOND_MAX, Math.max(0, m.initialBond ?? 0)), epiphanyDone: false }));
+    // 第 1 回合的現身教官在指派當下擲好，之後每回合於上一回合結束時擲
+    const rng = new AcademyRng(next.prngSeedHex, next.stepIndex);
+    g.mentorPresence = rollMentorPresence(g, rng);
+    next.prngSeedHex = rng.seedHex;
+    next.stepIndex = rng.stepIndex;
     return next;
+}
+
+/** 擲本回合現身的教官：先隨機選一位，burstRate 機率站擅長格，否則平均落在其餘 4 格（沿用舊 rollMentorSlots 規則） */
+export function rollMentorPresence(g: YingchuanGimmickState, rng: IDeterministicRng): YingchuanMentorPresence | null {
+    if (g.mentors.length === 0) return null;
+    const mentor = g.mentors[rng.nextInt(g.mentors.length, 'yc-presence-mentor')];
+    const specialty = CATEGORY_STAT[mentor.category];
+    if (rng.chance(YINGCHUAN_MENTOR_TRAINING.presence.burstRatePct, 100, 'yc-presence-burst')) {
+        return { generalId: mentor.generalId, position: specialty };
+    }
+    const others = ACADEMY_STAT_KEYS.filter((k) => k !== specialty);
+    return { generalId: mentor.generalId, position: others[rng.nextInt(others.length, 'yc-presence-slot')] };
 }
 
 function eventAt(turn: number): YingchuanEventDef | undefined {
@@ -384,6 +450,32 @@ function majorityCategory(cards: readonly EssayCard[]): EssayCardCategory {
     return best;
 }
 
+/**
+ * 訓練結算教官（PROG-2-10496）：現身於本訓練格的教官累積好感（擅長格加倍）；
+ * 共鳴判定用結算前的好感，好感 ≥ bondMin 本次訓練享 bonusPct 加成。
+ */
+function settleMentorTraining(g: YingchuanGimmickState, targetStat: AcademyStatKey): AcademyMentorTrainEffect | null {
+    const presence = g.mentorPresence;
+    if (!presence || presence.position !== targetStat) return null;
+    const mentor = g.mentors.find((m) => m.generalId === presence.generalId);
+    if (!mentor) return null;
+    const cfg = YINGCHUAN_MENTOR_TRAINING;
+    const resonance = mentor.bond >= cfg.resonance.bondMin;
+    const specialty = CATEGORY_STAT[mentor.category] === targetStat;
+    const wanted = cfg.train.bondGain * (specialty ? cfg.train.specialtyBondMultiplier : 1);
+    const before = mentor.bond;
+    mentor.bond = Math.min(YINGCHUAN_BOND_MAX, before + wanted);
+    return {
+        generalId: mentor.generalId,
+        name: mentor.name,
+        position: targetStat,
+        bondGain: mentor.bond - before,
+        bondAfter: mentor.bond,
+        resonance,
+        bonusPct: resonance ? cfg.resonance.bonusPct : 100,
+    };
+}
+
 function markSetback(state: AcademyStateSnapshot, g: YingchuanGimmickState, title: string): void {
     if (g.negativeTraits.indexOf(YINGCHUAN_NEGATIVE_RESTLESS) < 0) g.negativeTraits.push(YINGCHUAN_NEGATIVE_RESTLESS);
     state.chronicles.push({ turn: state.currentTurn, title, description: `心力憔悴，獲負面特質【${YINGCHUAN_NEGATIVE_RESTLESS}】`, highlightScore: 0 });
@@ -404,6 +496,7 @@ export const YINGCHUAN_GIMMICK: IAcademyGimmickHandler = {
             handCards: [], pendingCard: null, debatePointsPool: 0, masterEndorsements: [],
             triHarmonicCount: 0, inspirations: [], negativeTraits: [], debatePending: isYingchuanDebateTurn(1), drawSerial: 0,
             categoryWeights: [1, 1, 1], mentors: [], eventPending: null, eventsResolved: [], moralReputation: 0, fameEarned: 0,
+            mentorPresence: null,
         };
         return g as unknown as Record<string, unknown>;
     },
@@ -427,18 +520,20 @@ export const YINGCHUAN_GIMMICK: IAcademyGimmickHandler = {
             extraEnergyCost = YINGCHUAN_TUNING.tiredExtraEnergy;
             logs.push('tired');
         }
+        const mentorEffect = settleMentorTraining(g, targetStat);
         if (YINGCHUAN_DRAW_STATS.indexOf(targetStat) >= 0) {
             const card = drawCard(g, rng);
             receiveCard(g, card);
             logs.push(`draw:${card.id}`);
         }
-        return { statBonusPct, extraEnergyCost, gimmickLogs: logs };
+        return { statBonusPct, extraEnergyCost, gimmickLogs: logs, mentorEffect };
     },
 
     onTurnEnd(state: AcademyStateSnapshot, rng: IDeterministicRng): void {
         // 下一回合是清談大會或事件就先標記，玩家須先處理才能繼續訓練
         const g = yingchuanStateOf(state);
         g.debatePending = isYingchuanDebateTurn(state.currentTurn + 1);
+        g.mentorPresence = rollMentorPresence(g, rng);
         scheduleEvent(state, g, rng);
     },
 

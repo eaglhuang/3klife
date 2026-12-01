@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-29
+> 生成日期: 2026-12-01
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -195,7 +195,35 @@
 | `doc_task_3421` | docs/agent-briefs/tasks/PROG/PROG-2-10393.md | [PROG-2-10393] 戰場天氣視覺層 |
 | `doc_task_3422` | docs/agent-briefs/tasks/PROG/PROG-2-10407.md | [PROG-2-10407] 主戰場UI規格書分片 |
 | `doc_task_3423` | docs/agent-briefs/tasks/PROG/PROG-2-10408.md | [PROG-2-10408] 新手首敗援兵 |
-| `doc_task_3424` | docs/agent-briefs/tasks/PROG/PROG-2-10398.md | [PROG-2-10398] 頂部軍師摘要條併入底排軍師槽 |
-| `doc_task_3425` | docs/agent-briefs/tasks/PROG/PROG-2-10402.md | PROG-2-10402：生活場景環境台詞 |
-| `doc_task_3426` | docs/agent-briefs/tasks/PROG/PROG-2-10423.md | [PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補 |
-| `doc_task_3427` | docs/agent-briefs/tasks/PROG/PROG-2-10428.md | [PROG-2-10428] HELP-01 求助事件插圖第一批 |
+| `doc_task_3427` | docs/agent-briefs/tasks/PROG/PROG-2-10428.md | [PROG-2-10428] HELP-01 求助事件插圖（第一、二批） |
+| `doc_task_3435` | docs/agent-briefs/tasks/PROG/PROG-2-10427.md | [PROG-2-10427] 新手首敗援兵後續 |
+| `doc_task_3436` | docs/agent-briefs/tasks/PROG/PROG-2-10398.md | [PROG-2-10398] 頂部軍師摘要條併入底排軍師槽 |
+| `doc_task_3437` | docs/agent-briefs/tasks/PROG/PROG-2-10402.md | PROG-2-10402：生活場景環境台詞 |
+| `doc_task_3438` | docs/agent-briefs/tasks/PROG/PROG-2-10423.md | [PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補 |
+| `doc_task_3439` | docs/agent-briefs/tasks/PROG/PROG-2-10438.md | [PROG-2-10438] 生活場景台詞 en／ja 以 Sonnet 5.5 校對 |
+| `doc_task_3440` | docs/agent-briefs/tasks/PROG/PROG-2-10431.md | PROG-2-10431：生活技能目錄補到 50 項 |
+| `doc_task_3441` | docs/agent-briefs/tasks/PROG/PROG-2-10437.md | PROG-2-10437：生活技能八大分類名四語系 |
+| `doc_task_3442` | docs/agent-briefs/tasks/PROG/PROG-2-10452.md | [PROG-2-10452] 戰場天氣 R5：下雪與沙塵暴 |
+| `doc_task_3443` | docs/agent-briefs/tasks/PROG/PROG-2-10436.md | [PROG-2-10436] 戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值） |
+| `doc_task_3444` | docs/agent-briefs/tasks/PROG/PROG-2-10451.md | [PROG-2-10451] 生活技能影響場景台詞 |
+| `doc_task_3445` | docs/agent-briefs/tasks/PROG/PROG-2-10453.md | [PROG-2-10453] Spine 閃色材質降 draw call |
+| `doc_task_3446` | docs/agent-briefs/tasks/PROG/PROG-2-10454.md | [PROG-2-10454] 812x375 逐項截圖 |
+| `doc_task_3447` | docs/agent-briefs/tasks/PROG/PROG-2-10455.md | [PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel |
+| `doc_task_3449` | docs/agent-briefs/tasks/PROG/PROG-2-10461.md | PROG-2-10461 |
+| `doc_task_3450` | docs/agent-briefs/tasks/PROG/PROG-2-10459.md | [PROG-2-10459] 戰場第三批 |
+| `doc_task_3451` | docs/agent-briefs/tasks/PROG/PROG-2-10456.md | [PROG-2-10456] 生活技能補齊 50 項專屬場景台詞 |
+| `doc_task_3452` | docs/agent-briefs/tasks/PROG/PROG-2-10458.md | [PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON |
+| `doc_task_3453` | docs/agent-briefs/tasks/PROG/PROG-2-10463.md | [PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON |
+| `doc_task_3454` | docs/agent-briefs/tasks/PROG/PROG-2-10464.md | [PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON |
+| `doc_task_3455` | docs/agent-briefs/tasks/PROG/PROG-2-10476.md | [PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941） |
+| `doc_task_3456` | docs/agent-briefs/tasks/PROG/PROG-2-10487.md | [PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵） |
+| `doc_task_3457` | docs/agent-briefs/tasks/PROG/PROG-2-10472.md | [PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景） |
+| `doc_task_3458` | docs/agent-briefs/tasks/PROG/PROG-2-10478.md | [PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完） |
+| `doc_task_3459` | docs/agent-briefs/tasks/PROG/PROG-2-10479.md | [PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化） |
+| `doc_task_3460` | docs/agent-briefs/tasks/PROG/PROG-2-10480.md | [PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列 |
+| `doc_task_3461` | docs/agent-briefs/tasks/PROG/PROG-2-10481.md | [PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近 |
+| `doc_task_3462` | docs/agent-briefs/tasks/PROG/PROG-2-10482.md | [PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕） |
+| `doc_task_3463` | docs/agent-briefs/tasks/PROG/PROG-2-10483.md | [PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色） |
+| `doc_task_3464` | docs/agent-briefs/tasks/PROG/PROG-2-10484.md | [PROG-2-10484] 生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報） |
+| `doc_task_3465` | docs/agent-briefs/tasks/PROG/PROG-2-10492.md | [PROG-2-10492] 戰場 Spine 受擊閃色降 draw call |
+| `doc_task_3466` | docs/agent-briefs/tasks/PROG/PROG-2-10496.md | [PROG-2-10496] 學府教官現身與師承共鳴（版 B 純邏輯） |

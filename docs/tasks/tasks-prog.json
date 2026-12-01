@@ -1752,7 +1752,7 @@
       "created_by_agent": "codex-gpt-5.5",
       "started_at": "2026-05-18T09:15:30+08:00",
       "started_by_agent": "vs-code-gpt-5.4-mini",
-      "completed_at": "2026-05-18T09:19:08.6328260+08:00",
+      "completed_at": "2026-05-18T09:19:08.632826+08:00",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -4020,7 +4020,7 @@
       "phase": "M3",
       "created": "2026-10-26",
       "created_by_agent": "codex-gpt-6",
-      "started_at": "2026-10-26T15:06:32+00:00",
+      "started_at": "2026-10-26T23:06:32+08:00",
       "started_by_agent": "codex-gpt-6",
       "chain_id": "",
       "chain_step": "",
@@ -4807,10 +4807,10 @@
       "status": "done",
       "priority": "P0",
       "owner": "ClaudeCode",
-      "created_at": "2026-11-15T13:59:52.300Z",
-      "started_at": "2026-11-15T13:59:52.300Z",
+      "created_at": "2026-11-15T13:59:52.3Z",
+      "started_at": "2026-11-15T13:59:52.3Z",
       "started_by_agent": "ClaudeCode",
-      "completed_at": "2026-11-15T13:59:52.300Z",
+      "completed_at": "2026-11-15T13:59:52.3Z",
       "depends_on": [
         "PROG-2-9040"
       ],
@@ -18294,7 +18294,7 @@
       "phase": "M0",
       "created": "2026-11-25",
       "created_by_agent": "ClaudeCode_claude-opus-5-5",
-      "started_at": "2026-11-25T07:50:51+00:00",
+      "started_at": "2026-11-25T15:50:51+08:00",
       "started_by_agent": "ClaudeCode_claude-opus-5-5",
       "chain_id": "",
       "chain_step": "",
@@ -21063,6 +21063,582 @@
       }
     },
     {
+      "doc_id": "",
+      "id": "PROG-2-10436",
+      "title": "戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值）",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-11-30T09:10:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "description": "戰場 UI 弱點盤點第一批：Q5 殼戰法灰態、Q1 名牌攻擊不淡出、Q4 刪骨架、R2 對酒當歌暫定資料；Q3 陣地雙條實機確認；Q1 後半待 PM 裁決",
+      "related": [],
+      "depends": [],
+      "notes": "2026-11-30 | 狀態: in-progress | 驗證: 見卡檔 | 變更: 見卡檔 | 阻塞: 見卡檔",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-9999.md"
+      },
+      "deliverables": [
+        "assets/resources/data/battle-provisional-values.json",
+        "assets/scripts/core/systems/TallyCardStyle.ts",
+        "assets/scripts/ui/shared/TallyPendingEffect.ts",
+        "assets/scripts/ui/components/TigerTallyComposite.ts",
+        "assets/scripts/ui/components/UltimateSelectPopup.ts",
+        "assets/scripts/battle/views/BattleSceneLoader.ts",
+        "assets/scripts/battle/shared/BattleUiFeedback.ts",
+        "assets/resources/data/battle-ui-feedback.json",
+        "tests/BattleUiBatch1.test.ts",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10436.md"
+      ]
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10472",
+      "title": "幕府大廳新增生活入口按鈕（接既有生活場景）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-11-30T16:00:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "幕府大廳新增「生活」入口按鈕，點擊進入既有 LifeProtoScene 生活場景，返回鍵回大廳。只做入口接線，不新做場景。入口不再受 ?lifeProto 旗標閘控（旗標僅控制自動打開）。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "大廳存在「生活」按鈕（文字走 life.entry.enter 四語系）",
+        "點擊進入既有生活場景",
+        "生活場景返回鍵回大廳並銷毀疊層",
+        "tests/LifeProtoEntryWiring.test.ts 通過；tsc 0 錯誤"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/cocos/LifeProtoEntry.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+        "assets/resources/i18n/zh-TW.json",
+        "assets/resources/i18n/zh-CN.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json",
+        "tests/LifeProtoEntryWiring.test.ts",
+        "tests/run-cli.ts"
+      ],
+      "notes": "2026-12-01 | 狀態: done | 驗證: tsc 0 錯誤；LifeProtoEntryWiring 7/7 PASS；compute-gate standard 通過（僅既有警告）；web-desktop 建置＋內建瀏覽器實點 大廳→生活→回大廳 通過（截圖 artifacts/review/life-entry-1130/） | 變更: 入口鈕層級守護常駐大廳最上層、文字 life.entry.enter、生活層新增返回鈕 life.entry.back、LifeProtoScene 納入交付清單 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10451",
+      "title": "生活技能影響場景台詞（技能專屬台詞＋性格語氣，純邏輯＋資料卡）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-11-30T14:30:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "description": "生活技能等級達門檻時，場景台詞優先取該技能專屬台詞；性格決定語氣標籤；資料放 JSON、邏輯純函式、有單測；不碰戰場與 UI",
+      "related": [],
+      "depends": [],
+      "notes": "2026-11-30 | 狀態: done | 驗證: tsc 0 錯、run-cli LifeSceneLines 9 案全過、compute-gate standard 通過（模組邊界 12 筆為既有警告） | 變更: 見 commit 185a9fcc2 | 阻塞: 無（數值與台詞 provisional）",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-10451.md"
+      },
+      "deliverables": [
+        "assets/resources/data/life-skill-scene-lines.json",
+        "assets/resources/data/life-skill-scene-lines.json.meta",
+        "assets/scripts/core/life/LifeSceneLines.ts",
+        "assets/scripts/core/life/LifeSceneLines.ts.meta",
+        "tests/LifeSceneLines.test.ts",
+        "tests/run-cli.ts",
+        "assets/resources/i18n/zh-TW.json",
+        "assets/resources/i18n/zh-CN.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10451.md"
+      ]
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10456",
+      "title": "生活技能補齊 50 項專屬場景台詞（zh-TW／zh-CN，每項 1 句）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-11-30T15:26:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "description": "補齊 life-skill-catalog 其餘 44 項技能專屬台詞（zh-TW／zh-CN 正式、en／ja 草稿待 Sonnet 校對）",
+      "related": [
+        "PROG-2-10451"
+      ],
+      "depends": [],
+      "notes": "2026-11-30 | 狀態: done | 驗證: run-cli LifeSceneLines 與 LifeCopyLocales 全綠（餘 11 案為 master 既有失敗）、compute-gate standard | 變更: 資料 JSON、zh-TW/zh-CN/en/ja、LifeSceneLines.test 存在性判定放寬至 catalog | 阻塞: 無（en/ja 草稿）",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-10456.md"
+      },
+      "deliverables": [
+        "assets/resources/data/life-skill-scene-lines.json",
+        "assets/resources/i18n/zh-TW.json",
+        "assets/resources/i18n/zh-CN.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10456.md",
+        "docs/tasks/tasks-prog.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json",
+        "tests/LifeSceneLines.test.ts"
+      ]
+    },
+    {
+      "doc_id": "doc_task_3455",
+      "id": "PROG-2-10476",
+      "title": "生活技能代表圖正式路徑（6 項，承接 PR #2941）",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-11-30",
+      "created_by_agent": "ClaudeCode_claude-sonnet-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "PROG-2-10429（蔡琰）之外，另立卡承載生活技能代表圖 6 張 PNG 進入暫定正式路徑 assets/resources/life/skill-art/<skillId>.png；路徑待使用者確認；既有 smithing.png 不得刪除或覆蓋。",
+      "related": [
+        "PROG-2-10429"
+      ],
+      "depends": [],
+      "acceptance": [
+        "6 張 512x512 RGBA 透明 PNG，alpha 已量測",
+        "不覆蓋既有 smithing.png（同名待使用者確認）",
+        "不修改 life-skill-works.json／life-skill-catalog.json"
+      ],
+      "deliverables": [
+        "assets/resources/life/skill-art/chess_art.png",
+        "assets/resources/life/skill-art/cooking_brew.png",
+        "assets/resources/life/skill-art/fishing.png",
+        "assets/resources/life/skill-art/herbal.png",
+        "assets/resources/life/skill-art/music_tea.png",
+        "assets/resources/life/skill-art/*.png.meta"
+      ],
+      "notes": "路徑為總 PM 暫定，待使用者早上確認；PR #2941 草稿檔位於 artifacts/life-skill-art-draft/",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10479",
+      "title": "天下勢力圖讀取最新勢力（地圖資料即時化）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "大廳中央天下勢力圖目前以靜態 nationSeats 與 han13 州種子著色，不隨季變動版圖。本卡把地圖資料來源改為各國最新歸屬（領地數與州歸屬）。[provisional：歸屬欄位與 E-9 他國名冊欄位待企劃確認]",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "每季結算後，大廳勢力圖顯示的州歸屬與各國最新領地一致；未接線的州不變色"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/HallMapEventMapper.ts；assets/scripts/core/systems/HallMapSeasonTurn.ts"
+      ],
+      "notes": "provisional；不改 RivalNations 數值規則；他國名冊 E-9 尚未建立，先以 NationState 為準",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10480",
+      "title": "季事件總線擴充：外交與軍事事件統一進演出佇列",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "目前 RivalSeasonEvents 只帶來犯進攻（kind=attack）。本卡擴充為統一事件總線，納入結盟、宣戰、停戰、通婚（外交）與出征、攻城、勝負（軍事），供勢力圖與演出佇列讀取。[provisional]",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "結盟、宣戰、出征、攻城、勝負在季結算或玩家操作後各能推送一筆事件，且舊的 attack 事件格式不變"
+      ],
+      "deliverables": [
+        "assets/scripts/core/managers/GameSession.ts；assets/scripts/core/systems/RivalNations.ts"
+      ],
+      "notes": "provisional；戰場核心規則不改，只讀 autoResolveBattle 結果；演出框架依劇情演出框架共用",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10481",
+      "title": "大廳中央地圖收到事件時鏡頭推近",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "承接 PROG-2-10480 事件總線，大廳開著時收到外交或軍事事件，中央地圖先放大（mini 轉 focus）對準事件州，演出結束再拉回。沿用 HallMapFocusPlanner 與 HallMapTurnPlayer。[provisional：推近倍率與停留秒數待定]",
+      "related": [],
+      "depends": [
+        "PROG-2-10480"
+      ],
+      "acceptance": [
+        "收到事件時鏡頭在 0.6 秒內推近到事件州，演出後拉回；截圖證據至少 2 張（推近前後）"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/HallMapFocusPlanner.ts；assets/scripts/ui/components/HallMapTurnPlayer.ts；assets/scripts/ui/core/LobbyHallScreenBinder.ts"
+      ],
+      "notes": "provisional；先做鏡頭，不做線條與旗幟",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10482",
+      "title": "天下勢力圖外交演出（結盟線、宣戰裂痕）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "在中央地圖上以線與裂痕表現外交：結盟畫金線、宣戰畫紅裂痕、停戰收合、通婚畫花線。事件進佇列後逐一播放。[provisional：配色與時長待定；遵守 UI 主題可換與四語系]",
+      "related": [],
+      "depends": [
+        "PROG-2-10480",
+        "PROG-2-10481"
+      ],
+      "acceptance": [
+        "結盟、宣戰各至少一種演出可播；演出截圖證據 2 張；文字走四語系"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/components/HallMapTurnPlayer.ts；assets/scripts/core/systems/HallMapEventMapper.ts；assets/resources/data/hall-map/hall-map-events.json"
+      ],
+      "notes": "provisional；特效形狀依刀光／線條品質規則；不做逐幀動畫",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10483",
+      "title": "天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "軍事事件在中央地圖播行軍箭頭自出發州至目標州，攻城時目標州閃爍，占領成功後該州旗幟換成新勢力色。勝負只讀 autoResolveBattle 結果，不改戰場核心規則。[provisional：箭頭樣式與閃爍次數待定]",
+      "related": [],
+      "depends": [
+        "PROG-2-10479",
+        "PROG-2-10480",
+        "PROG-2-10481"
+      ],
+      "acceptance": [
+        "出征、攻城、占領三種演出各可播一次；占領後州色與 PROG-2-10479 資料一致；截圖證據 3 張"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/components/HallMapTurnPlayer.ts；assets/scripts/core/systems/HallMapSeasonTurn.ts；assets/resources/data/hall-map/hall-map-events.json"
+      ],
+      "notes": "provisional；戰場核心規則不可自裁，本卡不改；E-9 他國名冊未建立前先用 NationState",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3456",
+      "id": "PROG-2-10487",
+      "title": "master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "bugfix",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "master 上 tests/run-cli.ts（npm test 不含）有 11 項既有失敗。根因：(1) PlayerSaveService.validatePlayerSaveSnapshot 白名單未保留 lifeSkills（PROG-2-10343），存讀後遺失；(2) BreedingSystem.createChild 新生子嗣未帶 mentorIds，讀檔遷移會補上，致 live 與讀檔名冊不一致（一整輪／一條龍／父親歸檔三項）；(3) SaveVersion 測試殘留舊版號 1.0.0 期望，現行 SAVE_VERSION_LATEST 為 1.1.0（PROG-2-10360）；(4) zh-CN（另補 en／ja）缺 ui.idleProposal.noQuota。修實作：(1)(2)；修測試期望：(3)，不放寬斷言；補鍵：(4)。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "tests/run-cli.ts 全數通過（0 失敗）",
+        "npx tsc -p tsconfig.test.json --noEmit 錯誤數 0",
+        "compute-gate standard 通過",
+        "不刪測試、不放寬斷言"
+      ],
+      "deliverables": [
+        "assets/scripts/core/services/PlayerSaveService.ts",
+        "assets/scripts/core/systems/BreedingSystem.ts",
+        "tests/SaveVersion.test.ts",
+        "assets/resources/i18n/zh-CN.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json"
+      ],
+      "notes": "2026-12-01 | 狀態: done | 驗證: run-cli 10940 passed 0 failed（基準 11 failed）；tsc test 錯誤 0；compute-gate standard 13/14 通過 1 警告（import-boundary GameSession.ts:82 既有）| 變更: lifeSkills 白名單保留、createChild 帶 mentorIds、SaveVersion 測試對齊 1.1.0、zh-CN/en/ja 補 noQuota | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10484",
+      "title": "生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-01T08:49:08+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活場景地圖面板：回大廳鈕與找人分頁重疊，改走錨點相對比例排布，觸控不低於 44px；另查 1000x1000 大廳頂列與底列文字重疊。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "回大廳鈕與找人分頁在 1920x1080 與 1000x1000 不重疊且可點"
+      ],
+      "deliverables": [],
+      "notes": "來源：issue #2811 comment 7295649878",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
       "doc_id": "doc_task_3427",
       "id": "PROG-2-10428",
       "title": "HELP-01 求助事件插圖第一批",
@@ -21122,9 +21698,9 @@
     }
   ],
   "summary": {
-    "done": 386,
-    "in_progress": 9,
-    "open": 91,
-    "total": 486
+    "done": 391,
+    "in_progress": 10,
+    "open": 97,
+    "total": 498
   }
 }

@@ -18342,27 +18342,195 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3424",
+    "id": "doc_task_3427",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10428.md",
+    "title": "[PROG-2-10428] HELP-01 求助事件插圖（第一、二批）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3435",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10427.md",
+    "title": "[PROG-2-10427] 新手首敗援兵後續",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3436",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10398.md",
     "title": "[PROG-2-10398] 頂部軍師摘要條併入底排軍師槽",
     "category": "task"
   },
   {
-    "id": "doc_task_3425",
+    "id": "doc_task_3437",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10402.md",
     "title": "PROG-2-10402：生活場景環境台詞",
     "category": "task"
   },
   {
-    "id": "doc_task_3426",
+    "id": "doc_task_3438",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10423.md",
     "title": "[PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補",
     "category": "task"
   },
   {
-    "id": "doc_task_3427",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10428.md",
-    "title": "[PROG-2-10428] HELP-01 求助事件插圖第一批",
+    "id": "doc_task_3439",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10438.md",
+    "title": "[PROG-2-10438] 生活場景台詞 en／ja 以 Sonnet 5.5 校對",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3440",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10431.md",
+    "title": "PROG-2-10431：生活技能目錄補到 50 項",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3441",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10437.md",
+    "title": "PROG-2-10437：生活技能八大分類名四語系",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3442",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10452.md",
+    "title": "[PROG-2-10452] 戰場天氣 R5：下雪與沙塵暴",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3443",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10436.md",
+    "title": "[PROG-2-10436] 戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3444",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10451.md",
+    "title": "[PROG-2-10451] 生活技能影響場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3445",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10453.md",
+    "title": "[PROG-2-10453] Spine 閃色材質降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3446",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10454.md",
+    "title": "[PROG-2-10454] 812x375 逐項截圖",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3447",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10455.md",
+    "title": "[PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3449",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10461.md",
+    "title": "PROG-2-10461",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3450",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10459.md",
+    "title": "[PROG-2-10459] 戰場第三批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3451",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10456.md",
+    "title": "[PROG-2-10456] 生活技能補齊 50 項專屬場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3452",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10458.md",
+    "title": "[PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3453",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10463.md",
+    "title": "[PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3454",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10464.md",
+    "title": "[PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3455",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10476.md",
+    "title": "[PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3456",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
+    "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3457",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+    "title": "[PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3458",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10478.md",
+    "title": "[PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3459",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10479.md",
+    "title": "[PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3460",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10480.md",
+    "title": "[PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3461",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10481.md",
+    "title": "[PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3462",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10482.md",
+    "title": "[PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3463",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10483.md",
+    "title": "[PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3464",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10484.md",
+    "title": "[PROG-2-10484] 生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3465",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10492.md",
+    "title": "[PROG-2-10492] 戰場 Spine 受擊閃色降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3466",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10496.md",
+    "title": "[PROG-2-10496] 學府教官現身與師承共鳴（版 B 純邏輯）",
     "category": "task"
   }
 ]

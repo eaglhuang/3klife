@@ -15,6 +15,7 @@ import {
     generalIdFromKey,
     portraitCandidates,
 } from '../../core/systems/GeneralArtPaths';
+import { qheadCandidates } from '../../core/systems/AvatarTalkHead';
 
 let _configReady: Promise<void> | null = null;
 let _genders: Promise<Map<string, string>> | null = null;
@@ -60,6 +61,17 @@ export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder
     const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
     if (frame || !withPlaceholder) return frame;
     return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
+}
+
+/** 台詞泡泡小 Q 頭：Q 頭 → 既有頭像；都沒有回 null（不補假圖，PROG-2-10470）。 */
+export async function loadAvatarTalkHead(id: string): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    return (await firstLoadable(qheadCandidates(id))) ?? (await loadGeneralAvatar(id, false));
+}
+
+/** 武將性別（給框色用）；查不到回 undefined。 */
+export function generalGenderOf(id: string): Promise<string | undefined> {
+    return genderOf(id);
 }
 
 /** 血統樹 1、2 代先祖用的共用低解析度圖示：只依性別取剪影，整棵樹共用同兩張貼圖（BUI-07）。 */

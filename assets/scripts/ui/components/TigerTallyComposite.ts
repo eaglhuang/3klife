@@ -11,7 +11,9 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *   3. 品階 4 級 R／SR／SSR／UR 與四種收集狀態的色板、素材路徑全讀 ui-spec/tiger-tally-card-theme.json
  *   4. 點擊卡片 → emit CardSelected 事件；派不出去的卡（軍勢、糧草、條件不足）灰態，點擊仍可查看資訊
  */
-import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, UITransform, view, Widget } from 'cc';
+import { designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
+import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -29,6 +31,7 @@ import {
     withTallyCardTextFallback,
     Rgba,
 } from '../../core/systems/TallyCardStyle';
+import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 
 const { ccclass } = _decorator;
 
@@ -96,6 +99,7 @@ function toColor(c: Rgba, brightness = 1, alphaScale = 1): Color {
 }
 
 import { TallyCardData } from '../../shared/TallyCardContract';
+
 import { guardTicketApplies, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 export type { TallyCardData } from '../../shared/TallyCardContract';
 
@@ -129,6 +133,8 @@ export class TigerTallyComposite extends CompositePanel {
             UCUFLogger.info(LogCategory.UI, '[TigerTallyComposite] mount() start — node:', this.node.name, 'parent:', this.node.parent?.name);
             await super.mount('tiger-tally-screen');
             this._isMounted = true;
+            // 版面（spec）在 buildScreen 之後才寫入卡片高度，掛載完成後要再撐一次觸控下限（PROG-2-10474）
+            for (const card of this._cardNodes) this._enforceCardTouchMin(card);
             // 診斷：mount 完成後記錄位置資訊
             const root = this.node.children[0];
             if (root) {
@@ -330,6 +336,7 @@ export class TigerTallyComposite extends CompositePanel {
             const card = binder.getNode(`TallyCard${i}`);
             if (card) this._cardNodes.push(card);
         }
+        for (const card of this._cardNodes) this._enforceCardTouchMin(card);
         UCUFLogger.info(LogCategory.UI, `[TigerTallyComposite] ready - ${this._cardNodes.length} card slots`);
 
         // 診斷：_onAfterBuildReady 時記錄詳細位置
@@ -346,6 +353,8 @@ export class TigerTallyComposite extends CompositePanel {
 
     private _populateCards(): void {
         if (!this._templateBinder) return;
+        // 卡片尺寸可能被版面重排覆寫，每次刷新卡面前都重新撐到觸控下限（PROG-2-10474）
+        for (const card of this._cardNodes) this._enforceCardTouchMin(card);
 
         for (let i = 0; i < this._cardNodes.length; i++) {
             const cardNode = this._cardNodes[i];
@@ -359,7 +368,8 @@ export class TigerTallyComposite extends CompositePanel {
             }
             cardNode.active = true;
 
-            const face = buildTallyCardFaceB(data, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
+            // 殼戰法（效果未實作）：灰態＋「效果待補」，判定只看 BattleSkillProfiles，不在 UI 內另列清單
+            const face = buildTallyCardFaceB({ ...data, pendingEffect: isTallyCardPendingEffect(data) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
             this._applyFaceTexts(slot, face);
             useBitmapCacheForCardLabels(cardNode);
             this._applyGuardTicketBadge(cardNode, slot, data);
@@ -464,7 +474,9 @@ export class TigerTallyComposite extends CompositePanel {
         setText('ResonanceLabel', face.resonanceText);
         setText('RarityLabel', face.tier);
         setText('InfuseBadge', face.infuseText, face.infuseBadge !== null);
-        setText('DeployedFlag', face.deployedText, face.deployedText !== '');
+        // 殼戰法與出戰中共用同一個標籤位；殼卡不會出陣，兩者不會同時出現
+        const flag = face.pendingText || face.deployedText;
+        setText('DeployedFlag', flag, flag !== '');
     }
 
     /** 框圖、拉絲層、外光暈與文字色：全部依主題資料（品階色板與素材路徑）；缺正式框圖就用共用佔位框乘品階色 */
@@ -559,6 +571,19 @@ export class TigerTallyComposite extends CompositePanel {
      * 把框圖類節點鋪滿整張卡。scaled=true：節點等比縮放（卡寬 / 設計寬），尺寸補回設計座標，
      * 使九宮格切邊在 224 寬下維持 287 設計稿的比例；scaled=false：不縮放，直接用卡片尺寸（拉絲層用，平鋪格不跟著縮）。
      */
+    /** 觸控下限（PROG-2-10474）：窄視窗縮小時把虎符卡撐到邏輯 44px 以上；寬視窗不動，保留直式彈性 */
+    private _enforceCardTouchMin(cardNode: Node): void {
+        const ui = cardNode.getComponent(UITransform);
+        if (!ui) return;
+        const frame = view.getFrameSize();
+        const design = view.getDesignResolutionSize();
+        const fixedWidth = pickResolutionPolicy(frame.width, frame.height, design.width, design.height) === ResolutionPolicy.FIXED_WIDTH;
+        const scale = designToScreenScale(frame.width, frame.height, design.width, design.height, fixedWidth);
+        const w = ui.width;
+        const h = ui.height;
+        ui.setContentSize(enforceTouchMinDesign(w, scale), enforceTouchMinDesign(h, scale));
+    }
+
     private _fitToCard(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, extra = 1): void {
         const cardUi = cardNode.getComponent(UITransform);
         const ui = node.getComponent(UITransform);

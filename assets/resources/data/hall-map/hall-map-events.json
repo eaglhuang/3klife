@@ -12,6 +12,20 @@
     "nanman": "jiao"
   },
   "eventKinds": {
-    "attack": { "glyph": "戰", "label": "{nation}來犯 · {province}" }
+    "attack": {
+      "glyph": "戰",
+      "label": "{nation}來犯 · {province}"
+    }
+  },
+  "nationColors": {
+    "wei": "#3A6EA5",
+    "shu": "#2E8B57",
+    "wu": "#C0392B",
+    "lvbu": "#6A1B9A",
+    "yuan": "#D4A017",
+    "liuzhang": "#8D6E63",
+    "mateng": "#546E7A",
+    "nanman": "#E67E22",
+    "player": "#F2E8C9"
   }
 }

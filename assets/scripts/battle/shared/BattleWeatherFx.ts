@@ -17,6 +17,8 @@ export interface WeatherStreakSpec {
 export interface WeatherDotSpec {
   count: number; color: FxColor; alpha: FxRange; size: FxRange; vx: FxRange; vy: FxRange;
   swayPx: number; swayPeriodSec: number; twinkle: boolean;
+  /** 外緣光暈（淡色較大的圓，畫在小點後面）；沒有則不畫 */
+  halo: { color: FxColor; scale: number; alpha: number } | null;
 }
 export interface WeatherBlobSpec {
   count: number; color: FxColor; alpha: FxRange; size: FxRange; vx: FxRange; vy: FxRange; breathePeriodSec: number;
@@ -42,7 +44,7 @@ export interface WeatherFxConfig {
 
 /** 單一天氣同時存在的粒子數硬上限（資料填再大也不超過，保手機記憶體與 CPU） */
 export const WEATHER_FX_MAX_STREAKS = 140;
-export const WEATHER_FX_MAX_DOTS = 40;
+export const WEATHER_FX_MAX_DOTS = 100;
 export const WEATHER_FX_MAX_BLOBS = 10;
 
 const DEFAULT_TIERS: WeatherFxConfig['tiers'] = {
@@ -95,6 +97,7 @@ function parseDots(v: unknown): WeatherDotSpec | null {
     count, color: parseFxColor(v.color), alpha: range(v.alpha, { min: 0.3, max: 0.6 }),
     size: range(v.size, { min: 3, max: 5 }), vx: range(v.vx, { min: 0, max: 0 }), vy: range(v.vy, { min: 0, max: 0 }),
     swayPx: Math.max(0, num(v.swayPx, 0)), swayPeriodSec: Math.max(0.2, num(v.swayPeriodSec, 4)), twinkle: v.twinkle === true,
+    halo: isRec(v.halo) ? { color: parseFxColor(v.halo.color), scale: Math.max(1, num(v.halo.scale, 1.6)), alpha: Math.min(1, Math.max(0, num(v.halo.alpha, 0.3))) } : null,
   };
 }
 function parseBlobs(v: unknown): WeatherBlobSpec | null {

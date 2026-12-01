@@ -30,6 +30,15 @@
     "NIGHT": {
       "tint": { "color": "#0a1230", "alpha": 0.3 },
       "dots": { "count": 14, "color": "#fff0a0", "alpha": [0.35, 0.8], "size": [3, 5], "vx": [-6, 6], "vy": [-4, 10], "swayPx": 18, "swayPeriodSec": 4, "twinkle": true }
+    },
+    "SNOW": {
+      "tint": { "color": "#e8f1ff", "alpha": 0.06 },
+      "dots": { "count": 90, "color": "#ffffff", "alpha": [0.75, 1], "size": [8, 14], "vx": [-30, 24], "vy": [-60, -30], "swayPx": 40, "swayPeriodSec": 6, "twinkle": false, "halo": { "color": "#bfe0ff", "scale": 1.7, "alpha": 0.35 } }
+    },
+    "SANDSTORM": {
+      "tint": { "color": "#b98a45", "alpha": 0.26 },
+      "streaks": { "count": 60, "color": "#e7c58a", "alpha": [0.35, 0.6], "length": [120, 240], "width": 2.5, "speed": [1300, 1800], "angleDeg": 84 },
+      "dots": { "count": 40, "color": "#d9b070", "alpha": [0.35, 0.6], "size": [3, 6], "vx": [700, 1100], "vy": [-30, 30], "swayPx": 14, "swayPeriodSec": 1.8, "twinkle": false }
     }
   }
 }

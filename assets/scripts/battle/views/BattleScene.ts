@@ -195,6 +195,7 @@ export class BattleScene extends Component {
 
       // 2. 建立控制器，載入兵種表
       this.ctrl = new BattleController();
+      this._exposeQaBattleReadout();
       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
       this.ctrl.tallyInfoOf = (tallyId) => {
         const card = services().session.tallyCards[tallyId];
@@ -387,6 +388,7 @@ export class BattleScene extends Component {
         appendBattleLog: (text) => this.battleLogPanel?.append(text),
         raycastBoardCell: (screenX, screenY) => this._raycastBoardCell(screenX, screenY),
         refreshBattleViews: () => this.refreshBattleViews(),
+        setPlateFocus: (ids) => this.unitRenderer?.setPlateFocus(ids),
       });
       this.sceneContext.skillTargetingFlow = this.skillTargetingFlow;
       this.battleUIBridge = new BattleUIBridge(this.sceneContext, this);
@@ -630,6 +632,33 @@ export class BattleScene extends Component {
     this.sceneFlow = null;
   }
 
+  /**
+   * 僅限 `?qaBattle=1`：掛 window.__qaBattleUnits()，唯讀回傳部隊的邏輯格（lane／depth）與血量，
+   * 供 QA 腳本以真實路徑核對小兵前進與部署結果（不影響遊戲邏輯）。
+   */
+  private _exposeQaBattleReadout(): void {
+    try {
+      const g = globalThis as any;
+      const q = new URLSearchParams(g?.window?.location?.search ?? '');
+      const flag = q.get('qaBattle');
+      if (flag !== '1' && flag !== 'true') return;
+      g.__qaBattleUnits = () => {
+        const units = this.ctrl?.state?.units;
+        if (!units) return [];
+        return Array.from(units.values()).map((u: any) => ({
+          id: u.id,
+          faction: u.faction,
+          lane: u.lane,
+          depth: u.depth,
+          currentHp: u.currentHp,
+          alive: u.currentHp > 0,
+        }));
+      };
+    } catch {
+      // 無 window 環境略過
+    }
+  }
+
   private _isBattleCaptureMode(): boolean {
     try {
       const globalScope = globalThis as any;
@@ -753,7 +782,29 @@ export class BattleScene extends Component {
   }
 
   private _onEndTurn(): void {
+    this._traceQaEndTurn();
     this.turnFlowManager?.onEndTurn();
+  }
+
+  /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */
+  private _traceQaEndTurn(): void {
+    try {
+      const g = globalThis as any;
+      if (!g.__qaBattleUnits) return;
+      const trace = (g.__qaEndTurnTrace = g.__qaEndTurnTrace ?? []);
+      const ctx = this.sceneContext as any;
+      const units = this.ctrl?.state?.units;
+      trace.push({
+        t: Date.now(),
+        canAdvance: this.ctrl ? this.ctrl.canAdvanceBattleTurn() : null,
+        waitingDuel: this.ctrl ? this.ctrl.isWaitingDuelPlacement : null,
+        isAdvancingTurn: ctx?.isAdvancingTurn ?? null,
+        isDuelPanelActive: ctx?.isDuelPanelActive ?? null,
+        aliveP: units ? Array.from(units.values()).filter((u: any) => u.faction === 'player' && u.currentHp > 0).length : null,
+      });
+    } catch {
+      // 讀取失敗不影響遊戲
+    }
   }
 
   private _onTactics(): void {
