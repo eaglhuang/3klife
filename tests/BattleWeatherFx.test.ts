@@ -8,6 +8,7 @@ import {
     WEATHER_FX_MAX_DOTS,
     WEATHER_FX_MAX_STREAKS,
     WeatherFxConfig,
+    applySmallScreen,
     createFlashState,
     flashEnvelope,
     parseFxColor,
@@ -170,6 +171,20 @@ export function createBattleWeatherFxSuite(): TestSuite {
         assert.isTrue((CONFIG.weathers.SNOW.dots?.size.min ?? 0) >= 7, '雪小點至少 7 像素');
         const sand = resolveWeatherFxSpec(CONFIG, 'SANDSTORM', 'high');
         assert.isTrue((sand?.streaks?.speed.min ?? 0) >= 1300, '風沙線條速度夠快');
+    });
+
+    suite.test('小視窗分級：寬度 ≤ 門檻時線條加粗、小點放大、透明度提高；大視窗與無規則原樣', () => {
+        assert.isTrue(CONFIG.smallScreen !== null, '資料檔有 smallScreen 規則');
+        const base = resolveWeatherFxSpec(CONFIG, 'SANDSTORM', 'high')!;
+        const small = applySmallScreen(base, CONFIG.smallScreen, 812)!;
+        const big = applySmallScreen(base, CONFIG.smallScreen, 1920)!;
+        assert.isTrue(small.streaks!.width > base.streaks!.width, '小視窗線寬變粗');
+        assert.isTrue(small.dots!.size.min > base.dots!.size.min, '小視窗小點變大');
+        assert.isTrue(small.streaks!.alpha.max >= base.streaks!.alpha.max && small.streaks!.alpha.max <= 1, '小視窗透明度提高但不超過 1');
+        assert.isTrue(big === base, '大視窗原樣回傳');
+        assert.isTrue(applySmallScreen(base, null, 812) === base, '無規則原樣回傳');
+        assert.isTrue(applySmallScreen(null, CONFIG.smallScreen, 812) === null, '無規格回傳 null');
+        assert.isTrue(parseWeatherFxConfig({ weathers: {}, smallScreen: { maxFrameWidth: 0 } })?.smallScreen === null, '門檻 0 視為未設定');
     });
 
     return suite;

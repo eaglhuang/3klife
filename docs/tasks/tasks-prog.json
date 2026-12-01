@@ -21535,12 +21535,114 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3456",
+      "id": "PROG-2-10487",
+      "title": "master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "bugfix",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "master 上 tests/run-cli.ts（npm test 不含）有 11 項既有失敗。根因：(1) PlayerSaveService.validatePlayerSaveSnapshot 白名單未保留 lifeSkills（PROG-2-10343），存讀後遺失；(2) BreedingSystem.createChild 新生子嗣未帶 mentorIds，讀檔遷移會補上，致 live 與讀檔名冊不一致（一整輪／一條龍／父親歸檔三項）；(3) SaveVersion 測試殘留舊版號 1.0.0 期望，現行 SAVE_VERSION_LATEST 為 1.1.0（PROG-2-10360）；(4) zh-CN（另補 en／ja）缺 ui.idleProposal.noQuota。修實作：(1)(2)；修測試期望：(3)，不放寬斷言；補鍵：(4)。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "tests/run-cli.ts 全數通過（0 失敗）",
+        "npx tsc -p tsconfig.test.json --noEmit 錯誤數 0",
+        "compute-gate standard 通過",
+        "不刪測試、不放寬斷言"
+      ],
+      "deliverables": [
+        "assets/scripts/core/services/PlayerSaveService.ts",
+        "assets/scripts/core/systems/BreedingSystem.ts",
+        "tests/SaveVersion.test.ts",
+        "assets/resources/i18n/zh-CN.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json"
+      ],
+      "notes": "2026-12-01 | 狀態: done | 驗證: run-cli 10940 passed 0 failed（基準 11 failed）；tsc test 錯誤 0；compute-gate standard 13/14 通過 1 警告（import-boundary GameSession.ts:82 既有）| 變更: lifeSkills 白名單保留、createChild 帶 mentorIds、SaveVersion 測試對齊 1.1.0、zh-CN/en/ja 補 noQuota | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10484",
+      "title": "生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-01",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-01T08:49:08+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活場景地圖面板：回大廳鈕與找人分頁重疊，改走錨點相對比例排布，觸控不低於 44px；另查 1000x1000 大廳頂列與底列文字重疊。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "回大廳鈕與找人分頁在 1920x1080 與 1000x1000 不重疊且可點"
+      ],
+      "deliverables": [],
+      "notes": "來源：issue #2811 comment 7295649878",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 390,
-    "in_progress": 8,
+    "done": 391,
+    "in_progress": 9,
     "open": 97,
-    "total": 495
+    "total": 497
   }
 }
