@@ -18460,5 +18460,53 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10476.md",
     "title": "[PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3457",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10498.md",
+    "title": "[PROG-2-10498] 學府訓練畫面重設計包1（UI規格＋教官羈絆JSON草案＋12回合導覽劇本）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3458",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+    "title": "[PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3459",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10478.md",
+    "title": "[PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3460",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10479.md",
+    "title": "[PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3461",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10480.md",
+    "title": "[PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3462",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10481.md",
+    "title": "[PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3463",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10482.md",
+    "title": "[PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3464",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10483.md",
+    "title": "[PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+    "category": "task"
   }
 ]
