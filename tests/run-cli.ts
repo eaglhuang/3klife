@@ -17,6 +17,7 @@ import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
+import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
@@ -114,6 +115,7 @@ if (typeof window === 'undefined') {
     runner.register(createHeroWishesSuite());
     runner.register(createLifeSkillWorksSuite());
     runner.register(createLifeSceneLinesSuite());
+    runner.register(createAcademyMentorResonanceGlowSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
