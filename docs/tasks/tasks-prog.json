@@ -21644,7 +21644,7 @@
       "title": "生活場景美術：點將台",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21671,7 +21671,7 @@
         "assets/resources/life/scenes.meta",
         "assets/resources/data/life-area-maps.json"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 點將台（gov_dais），第二批六張共用一個 PR | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21700,7 +21700,7 @@
       "title": "生活場景美術：農地",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21725,7 +21725,7 @@
         "assets/resources/life/scenes/out_farm.png",
         "assets/resources/life/scenes/out_farm.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 農地（out_farm），第二批六張共用一個 PR | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21754,7 +21754,7 @@
       "title": "生活場景美術：兵營",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21779,7 +21779,7 @@
         "assets/resources/life/scenes/mil_barracks.png",
         "assets/resources/life/scenes/mil_barracks.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 兵營（mil_barracks），第二批六張共用一個 PR | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21808,7 +21808,7 @@
       "title": "生活場景美術：驛站",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21833,7 +21833,7 @@
         "assets/resources/life/scenes/mkt_post.png",
         "assets/resources/life/scenes/mkt_post.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 驛站（mkt_post），第二批六張共用一個 PR | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21862,7 +21862,7 @@
       "title": "生活場景美術：城門",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21889,7 +21889,7 @@
         "assets/resources/life/scenes/mil_city.png.meta",
         "assets/resources/data/life-area-maps.json"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 城門（mil_city），第二批六張共用一個 PR | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21918,7 +21918,7 @@
       "title": "生活場景美術：戶外市集",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-02",
@@ -21944,7 +21944,7 @@
         "assets/resources/life/scenes/mkt_grocery.png",
         "assets/resources/life/scenes/mkt_grocery.png.meta"
       ],
-      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 裁決製作 戶外市集（mkt_grocery），第二批六張共用一個 PR | 阻塞: 無",
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -21969,9 +21969,9 @@
     }
   ],
   "summary": {
-    "done": 391,
-    "in_progress": 15,
-    "open": 97,
+    "done": 389,
+    "in_progress": 9,
+    "open": 86,
     "total": 503
   }
 }
