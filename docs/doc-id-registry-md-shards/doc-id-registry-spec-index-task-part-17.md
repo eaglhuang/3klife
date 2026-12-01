@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-30
+> 生成日期: 2026-12-01
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -214,3 +214,12 @@
 | `doc_task_3452` | docs/agent-briefs/tasks/PROG/PROG-2-10458.md | [PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON |
 | `doc_task_3453` | docs/agent-briefs/tasks/PROG/PROG-2-10463.md | [PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON |
 | `doc_task_3454` | docs/agent-briefs/tasks/PROG/PROG-2-10464.md | [PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON |
+| `doc_task_3455` | docs/agent-briefs/tasks/PROG/PROG-2-10476.md | [PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941） |
+| `doc_task_3458` | docs/agent-briefs/tasks/PROG/PROG-2-10499.md | [PROG-2-10499] 人物頁傳承 UI 設計規格書（包2）審查與開卡綁 PR #2960 |
+| `doc_task_3459` | docs/agent-briefs/tasks/PROG/PROG-2-10472.md | [PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景） |
+| `doc_task_3460` | docs/agent-briefs/tasks/PROG/PROG-2-10478.md | [PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完） |
+| `doc_task_3461` | docs/agent-briefs/tasks/PROG/PROG-2-10479.md | [PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化） |
+| `doc_task_3462` | docs/agent-briefs/tasks/PROG/PROG-2-10480.md | [PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列 |
+| `doc_task_3463` | docs/agent-briefs/tasks/PROG/PROG-2-10481.md | [PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近 |
+| `doc_task_3464` | docs/agent-briefs/tasks/PROG/PROG-2-10482.md | [PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕） |
+| `doc_task_3465` | docs/agent-briefs/tasks/PROG/PROG-2-10483.md | [PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色） |
