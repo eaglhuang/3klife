@@ -36,8 +36,8 @@ export interface BattleButtonOptions {
     variant: BattleButtonVariant;
     /** 單色線稿圖示；不給就只有文字 */
     icon?: BattleIconId;
-    /** top：圖示在上、說明在下（頂欄功能鈕）；left：圖示在左（結束回合）；corner：小圖示在左上角（計謀、出陣） */
-    iconLayout?: 'top' | 'left' | 'corner';
+    /** top：圖示在上、說明在下（頂欄功能鈕）；left：圖示在左（結束回合）；corner：小圖示在左上角（計謀、出陣）；center：只有圖示、置中（日誌 📋 小鈕） */
+    iconLayout?: 'top' | 'left' | 'corner' | 'center';
     iconSize?: number;
     /** i18n key；語系切換時自動重寫文字。文字由外部動態組字時不要給 */
     captionKey?: string;
@@ -223,6 +223,8 @@ export class BattleButtonStyle extends Component {
             const textLeft = px + 12 + iconSize + 8;
             capX = (textLeft + px + pw - 8) / 2;
             capW = px + pw - 8 - textLeft;
+        } else if (layout === 'center') {
+            // 只有圖示：落在可視底板正中
         } else if (layout === 'corner') {
             iconX = px + 8 + iconSize / 2;
             iconY = py + ph - 6 - iconSize / 2;
