@@ -28,6 +28,7 @@ import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefault
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBattleBoardViewSuite } from './BattleBoardView.test';
+import { createDuelArenaSuite } from './DuelArena.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
 import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
 import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
@@ -136,6 +137,7 @@ if (typeof window === 'undefined') {
     runner.register(createSupportActiveSkillSuite());
     runner.register(createBattleSupportRowSuite());
     runner.register(createBattleBoardViewSuite());
+    runner.register(createDuelArenaSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
     runner.register(createFunStageLinesSuite());
