@@ -25,6 +25,7 @@ import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
 import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
 import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefaultArt.test';
+import { createLineageInheritedArtSuite } from './LineageInheritedArt.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBattleBoardViewSuite } from './BattleBoardView.test';
@@ -135,6 +136,7 @@ if (typeof window === 'undefined') {
     runner.register(createLineageRecordViewModelSuite());
     runner.register(createLineageInheritanceRateSuite());
     runner.register(createLineageGeniusAndDefaultArtSuite());
+    runner.register(createLineageInheritedArtSuite());
     runner.register(createSupportActiveSkillSuite());
     runner.register(createBattleSupportRowSuite());
     runner.register(createBattleBoardViewSuite());
