@@ -14,3 +14,4 @@
 | `doc_task_3579` | docs/agent-briefs/tasks/PROG/PROG-2-10600.md | [PROG-2-10600] 高等級四類好處套用（包 17 P17-05） |
 | `doc_task_3582` | docs/agent-briefs/tasks/PROG/PROG-2-10612.md | [PROG-2-10612] 戰場結算 i18n 收尾 |
 | `doc_task_3583` | docs/agent-briefs/tasks/PROG/PROG-2-10590.md | [PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3） |
+| `doc_task_3586` | docs/agent-briefs/tasks/PROG/PROG-2-10622.md | [PROG-2-10622] P23-E01 錢包與府庫純模型 |

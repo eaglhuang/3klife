@@ -18976,5 +18976,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10590.md",
     "title": "[PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3586",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10622.md",
+    "title": "[PROG-2-10622] P23-E01 錢包與府庫純模型",
+    "category": "task"
   }
 ]
