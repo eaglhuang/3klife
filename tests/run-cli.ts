@@ -12,6 +12,7 @@ import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
 import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
 import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
 import { createEndTurnDeployGateSuite } from './EndTurnDeployGate.test';
+import { createAutoEndTurnHintSuite } from './AutoEndTurnHint.test';
 import { createBattleRematchParamsSuite } from './BattleRematchParams.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
@@ -23,6 +24,7 @@ import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceG
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
 import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
+import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefaultArt.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
@@ -107,6 +109,7 @@ if (typeof window === 'undefined') {
     runner.register(createYearEndRankingServiceSuite());
     runner.register(createBondingSuccessServiceSuite());
     runner.register(createEndTurnDeployGateSuite());
+    runner.register(createAutoEndTurnHintSuite());
     runner.register(createBattleRematchParamsSuite());
     runner.register(createBondingAndEpithetPanelSuite());
     runner.register(createJealousyPopupPanelSuite());
@@ -128,6 +131,7 @@ if (typeof window === 'undefined') {
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
     runner.register(createLineageInheritanceRateSuite());
+    runner.register(createLineageGeniusAndDefaultArtSuite());
     runner.register(createSupportActiveSkillSuite());
     runner.register(createBattleSupportRowSuite());
     runner.register(createBloodlineY3Y5EventsSuite());

@@ -239,3 +239,7 @@
 | `doc_task_3516` | docs/agent-briefs/tasks/PROG/PROG-2-10495.md | [PROG-2-10495] 戰場底排武將主動技按鈕（方案 A） |
 | `doc_task_3517` | docs/agent-briefs/tasks/PROG/PROG-2-10536.md | [PROG-2-10536] 傳承繼承率與星數調整純邏輯 |
 | `doc_task_3518` | docs/agent-briefs/tasks/PROG/PROG-2-10546.md | [PROG-2-10546] 生活技能練習結算接進存檔（applyPracticeResult） |
+| `doc_task_3525` | docs/agent-briefs/tasks/PROG/PROG-2-10557.md | [PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化 |
+| `doc_task_3526` | docs/agent-briefs/tasks/PROG/PROG-2-10558.md | [PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯） |
+| `doc_task_3527` | docs/agent-briefs/tasks/PROG/PROG-2-10559.md | [PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17 |
+| `doc_task_3528` | docs/agent-briefs/tasks/PROG/PROG-2-10560.md | [PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown） |

@@ -18604,5 +18604,29 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10546.md",
     "title": "[PROG-2-10546] 生活技能練習結算接進存檔（applyPracticeResult）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3525",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10557.md",
+    "title": "[PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3526",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10558.md",
+    "title": "[PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3527",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10559.md",
+    "title": "[PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3528",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10560.md",
+    "title": "[PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown）",
+    "category": "task"
   }
 ]
