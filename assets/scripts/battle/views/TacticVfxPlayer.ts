@@ -21,7 +21,7 @@
  */
 import { Color, gfx, Graphics, Node } from 'cc';
 import {
-  TACTIC_VFX_BUDGET, TACTIC_VFX_RECIPES, tacticVfxStats, grantTacticParticles, tacticHitTotalSec, extraTacticRecipeOf,
+  TACTIC_VFX_BUDGET, TACTIC_VFX_RECIPES, tacticVfxStats, grantTacticParticles, tacticHitTotalSec, tacticWindupTotalSec, tacticWindupTailFade, extraTacticRecipeOf,
   type Rgb, type TacticVfxGroup, type TacticVfxRecipe,
 } from '../shared/TacticVfxGroups';
 import type { TacticHitMotif, TacticWindupMotif } from '../shared/TacticVfxExtraGroups';
@@ -37,6 +37,8 @@ interface Fx {
   group: TacticVfxGroup;
   t: number;
   dur: number;
+  /** 前搖收尾淡出秒數（含在 dur 內，PROG-2-10588）；命中段為 0 */
+  tail: number;
   x: number;
   y: number;
   /** 施放方朝向：玩家 +1（往右）、敵方 -1 */
@@ -76,11 +78,11 @@ export class TacticVfxPlayer {
   /** 減益持續循環（PROG-2-10253）：固定 6 格槽位，畫在同一個加色 Graphics 上，不新增節點 */
   private readonly persist = new PersistLoopSlots();
   /** 畫循環時重用的暫存 Fx（只用來借 dot／line／ring／star 的配色與座標），整場一份 */
-  private readonly loopFx: Fx = { active: true, hit: false, group: 'weaken', t: 0, dur: 1, x: 0, y: 0, facing: 1, scale: 1, seed: 0, n: 0, recipe: TACTIC_VFX_RECIPES.weaken, windupMotif: null, hitMotif: null };
+  private readonly loopFx: Fx = { active: true, hit: false, group: 'weaken', t: 0, dur: 1, tail: 0, x: 0, y: 0, facing: 1, scale: 1, seed: 0, n: 0, recipe: TACTIC_VFX_RECIPES.weaken, windupMotif: null, hitMotif: null };
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {
     for (let i = 0; i < TACTIC_VFX_BUDGET.maxFx; i++) {
-      this.pool.push({ active: false, hit: false, group: 'fire', t: 0, dur: 1, x: 0, y: 0, facing: 1, scale: 1, seed: 0, n: 0, recipe: TACTIC_VFX_RECIPES.fire, windupMotif: null, hitMotif: null });
+      this.pool.push({ active: false, hit: false, group: 'fire', t: 0, dur: 1, tail: 0, x: 0, y: 0, facing: 1, scale: 1, seed: 0, n: 0, recipe: TACTIC_VFX_RECIPES.fire, windupMotif: null, hitMotif: null });
     }
     (globalThis as { __TACTIC_VFX_STATS__?: unknown }).__TACTIC_VFX_STATS__ = tacticVfxStats;
   }
@@ -88,7 +90,8 @@ export class TacticVfxPlayer {
   /** 施放者身上的前搖（蓄力期間匯聚）。回傳是否真的播出（預算不足會略過）。 */
   public playWindup(group: TacticVfxGroup, x: number, y: number, facing: 1 | -1, scale: number, durSec: number): boolean {
     const r = TACTIC_VFX_RECIPES[group];
-    return this.spawn(group, false, x, y, facing, scale, Math.max(0.15, durSec), r.windupParticles);
+    const life = tacticWindupTotalSec(durSec);
+    return this.spawn(group, false, x, y, facing, scale, life.total, r.windupParticles, life.tail);
   }
 
   /** 命中格的爆發＋餘韻。 */
@@ -115,7 +118,7 @@ export class TacticVfxPlayer {
   /** 單位陣亡或移除：立即回收，不淡出 */
   public loopRelease(key: string, instant = true): void { this.persist.release(key, instant); }
 
-  private spawn(group: TacticVfxGroup, hit: boolean, x: number, y: number, facing: 1 | -1, scale: number, dur: number, want: number): boolean {
+  private spawn(group: TacticVfxGroup, hit: boolean, x: number, y: number, facing: 1 | -1, scale: number, dur: number, want: number, tail = 0): boolean {
     const parent = this.getParent();
     if (!parent?.isValid) return false;
     let free: Fx | null = null;
@@ -128,7 +131,7 @@ export class TacticVfxPlayer {
     if (!free || granted <= 0) { tacticVfxStats.skipped++; return false; }
     if (granted < want) tacticVfxStats.trimmed++;
     this.ensureNode(parent);
-    free.active = true; free.hit = hit; free.group = group; free.t = 0; free.dur = dur;
+    free.active = true; free.hit = hit; free.group = group; free.t = 0; free.dur = dur; free.tail = tail;
     free.x = x; free.y = y; free.facing = facing; free.scale = Math.max(0.4, Math.min(2.5, scale));
     free.seed = this.seedCounter++; free.n = granted; free.recipe = TACTIC_VFX_RECIPES[group];
     const extra = extraTacticRecipeOf(group);
@@ -265,9 +268,11 @@ export class TacticVfxPlayer {
   // ───────────── 前搖（施放者身上，蓄力期間） ─────────────
 
   private drawWindup(g: Graphics, f: Fx): void {
-    const u = clamp01(f.t / f.dur);
+    const core = f.dur - f.tail;
+    const u = clamp01(f.t / core);
     const S = f.scale;
-    const a = Math.sin(u * Math.PI) * 0.9 + 0.1 * u;
+    // 蓄力段照原曲線；收尾段停在 u=1 並把亮度線性淡到 0，讓命中段接上時節點不空幀
+    const a = (Math.sin(u * Math.PI) * 0.9 + 0.1 * u) * tacticWindupTailFade(f.t, core, f.tail);
     if (f.windupMotif) { this.windupByMotif(g, f, f.windupMotif, u, S, a); return; }
     switch (f.group) {
       case 'fire':

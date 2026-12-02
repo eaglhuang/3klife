@@ -11938,5 +11938,11 @@
     "path": "docs/battle-ui-spec-shards/battle-ui-general-actions.md",
     "title": "主戰場 UI 規格書 — 武將主動技與指揮指令盤（§8）",
     "category": "other"
+  },
+  {
+    "id": "doc_other_4249",
+    "path": "docs/shared-base/INTERFACE-CONTRACT.md",
+    "title": "共用基底介面契約（包 17 第 0 波）",
+    "category": "other"
   }
 ]

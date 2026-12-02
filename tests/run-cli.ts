@@ -17,6 +17,7 @@ import { createBattleRematchParamsSuite } from './BattleRematchParams.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
+import { createLifeSkillCatalogDataSuite } from './LifeSkillCatalogData.test';
 import { createLifeSkillPracticeEngineSuite } from './LifeSkillPracticeEngine.test';
 import { createLifeSkillPracticeSaveSuite } from './LifeSkillPracticeSave.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
@@ -25,6 +26,7 @@ import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
 import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
 import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefaultArt.test';
+import { createLineageInheritedArtSuite } from './LineageInheritedArt.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBattleBoardViewSuite } from './BattleBoardView.test';
@@ -45,6 +47,8 @@ import { createFunStageLinesSuite } from './FunStageLines.test';
 import { createStreetPraiseSuite } from './StreetPraise.test';
 import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 import { createLifeProtoEntryWiringSuite } from './LifeProtoEntryWiring.test';
+import { createLifeSceneArtSuite } from './LifeSceneArt.test';
+import { createSharedBaseContractsSuite } from './SharedBaseContracts.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -126,6 +130,7 @@ if (typeof window === 'undefined') {
     runner.register(createAcademySchoolEventEngineSuite());
     runner.register(createHeroWishesSuite());
     runner.register(createLifeSkillWorksSuite());
+    runner.register(createLifeSkillCatalogDataSuite());
     runner.register(createLifeSkillPracticeEngineSuite());
     runner.register(createLifeSkillPracticeSaveSuite());
     runner.register(createLifeSceneLinesSuite());
@@ -134,6 +139,7 @@ if (typeof window === 'undefined') {
     runner.register(createLineageRecordViewModelSuite());
     runner.register(createLineageInheritanceRateSuite());
     runner.register(createLineageGeniusAndDefaultArtSuite());
+    runner.register(createLineageInheritedArtSuite());
     runner.register(createSupportActiveSkillSuite());
     runner.register(createBattleSupportRowSuite());
     runner.register(createBattleBoardViewSuite());
@@ -144,6 +150,8 @@ if (typeof window === 'undefined') {
     runner.register(createStreetPraiseSuite());
     runner.register(createFunPrenatalFamilySuite());
     runner.register(createLifeProtoEntryWiringSuite());
+    runner.register(createLifeSceneArtSuite());
+    runner.register(createSharedBaseContractsSuite());
 
     const summary = await runner.runAll(layerFilter);
 

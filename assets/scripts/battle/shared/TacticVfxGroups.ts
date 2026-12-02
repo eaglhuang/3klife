@@ -101,6 +101,11 @@ export const TACTIC_VFX_BUDGET = Object.freeze({
     maxTotalSec: 1.0,
     /** 預算內剩餘粒子低於此數就整個略過（再縮也看不出來） */
     minParticlesPerFx: 4,
+    /**
+     * 前搖收尾秒數（PROG-2-10588）：前搖結束後多留這一小段淡出，等命中段接上。
+     * 前搖與命中之間隔著 scheduleOnce／Promise 交接約 2 幀，沒有收尾時特效節點會空 2 幀（實測 42～45ms 遊戲時間）。
+     */
+    windupTailSec: 0.1,
 });
 
 /** 命中格去重並截到上限；保持輸入順序。純函式。 */
@@ -126,6 +131,19 @@ export function grantTacticParticles(want: number, activeFx: number, activeParti
     const room = TACTIC_VFX_BUDGET.maxParticles - activeParticles;
     if (room < TACTIC_VFX_BUDGET.minParticlesPerFx) return 0;
     return Math.max(0, Math.min(want, room));
+}
+
+/** 前搖總秒數：蓄力秒數（至少 0.15）＋收尾淡出。純函式。 */
+export function tacticWindupTotalSec(chargeSec: number): { core: number; tail: number; total: number } {
+    const core = Math.max(0.15, Number.isFinite(chargeSec) ? chargeSec : 0.15);
+    const tail = TACTIC_VFX_BUDGET.windupTailSec;
+    return { core, tail, total: core + tail };
+}
+
+/** 前搖收尾期間的透明度係數：蓄力段內為 1，收尾段由 1 線性降到 0。純函式。 */
+export function tacticWindupTailFade(t: number, core: number, tail: number): number {
+    if (t <= core || tail <= 0) return 1;
+    return Math.max(0, 1 - (t - core) / tail);
 }
 
 /** 命中＋餘韻總秒數（夾在 maxTotalSec 以內） */
