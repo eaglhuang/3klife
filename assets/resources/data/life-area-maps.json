@@ -21,7 +21,7 @@
         {
           "id": "gov_strategy",
           "nameKey": "life.scene.gov_strategy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_library",
@@ -31,7 +31,7 @@
         {
           "id": "gov_vault",
           "nameKey": "life.scene.gov_vault",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_dais",
@@ -41,12 +41,12 @@
         {
           "id": "gov_stable",
           "nameKey": "life.scene.gov_stable",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_prison",
           "nameKey": "life.scene.gov_prison",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -155,7 +155,7 @@
         {
           "id": "mkt_pawn",
           "nameKey": "life.scene.mkt_pawn",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_bank",
@@ -165,7 +165,7 @@
         {
           "id": "mkt_rouge",
           "nameKey": "life.scene.mkt_rouge",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_bookshop",
