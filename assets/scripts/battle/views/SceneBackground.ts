@@ -3,9 +3,10 @@
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import {
     _decorator, Component, Node, Camera, Color,
-    MeshRenderer, Material, ImageAsset, Texture2D, JsonAsset, resources, gfx
+    MeshRenderer, Material, ImageAsset, Texture2D, JsonAsset, resources, gfx, Vec4
 } from "cc";
 import { utils, primitives } from "cc";
+import type { BoardViewTransform } from "../../core/systems/BattleBoardView";
 
 const { ccclass } = _decorator;
 
@@ -61,6 +62,12 @@ export class SceneBackground extends Component {
     /** 背景底圖材質（builtin-unlit） */
     private bgMaterial: Material | null = null;
 
+    /** 底圖貼圖（換背景時重新套用棋盤上移變換用） */
+    private bgTexture: Texture2D | null = null;
+
+    /** 棋盤上移讓位的相似變換（PROG-2-10567）；恆等或尚未設定時為 null */
+    private boardView: BoardViewTransform | null = null;
+
     /** 天氣特效根節點（預留給未來雨、雪、陰影等效果） */
     private weatherRoot: Node | null = null;
 
@@ -80,6 +87,32 @@ export class SceneBackground extends Component {
         const entry = await this.fetchEntry(id);
         if (!entry) return;
         await this.applyTexture(entry.path, entry.label);
+    }
+
+    /**
+     * 套用棋盤上移讓位的相似變換：底圖與棋盤（Main Camera 視口）同縮放同平移，格線才貼得上磚線。
+     * 用材質 tilingOffset 做、不動 BGCamera 與天氣粒子；露出的邊用鏡射重複貼圖填滿。
+     * 恆等變換時還原成 tiling(1,1)/offset(0,0)，貼圖維持原本的重複模式。
+     */
+    applyBoardView(t: BoardViewTransform): void {
+        this.boardView = t.identity ? null : t;
+        this.syncBoardView();
+    }
+
+    /** 目前套用的底圖 tilingOffset（量測與測試用） */
+    get tilingOffset(): readonly number[] {
+        return this.boardView ? this.boardView.tilingOffset : [1, 1, 0, 0];
+    }
+
+    private syncBoardView(): void {
+        const t = this.boardView;
+        const [tx, ty, ox, oy] = t ? t.tilingOffset : [1, 1, 0, 0];
+        this.bgMaterial?.setProperty("tilingOffset", new Vec4(tx, ty, ox, oy));
+        if (t && this.bgTexture) {
+            this.bgTexture.setWrapMode(Texture2D.WrapMode.MIRRORED_REPEAT, Texture2D.WrapMode.MIRRORED_REPEAT);
+            // 材質綁定的是舊取樣器：只改貼圖的 wrap 不會生效，必須重新綁定貼圖
+            this.bgMaterial?.setProperty("mainTexture", this.bgTexture);
+        }
     }
 
     /** 取得天氣特效根節點（供外部掛載粒子系統、雨滴 Quad 等效果節點） */
@@ -215,7 +248,9 @@ export class SceneBackground extends Component {
                 }
                 const tex = new Texture2D();
                 tex.image = imageAsset;
+                this.bgTexture = tex;
                 this.bgMaterial?.setProperty("mainTexture", tex);
+                this.syncBoardView();
                 UCUFLogger.info(LogCategory.BATTLE, `[SceneBackground] ✅ 背景底圖載入成功: ${label}`);
                 resolve();
             });
