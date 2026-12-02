@@ -19048,5 +19048,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
     "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3600",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10632.md",
+    "title": "[PROG-2-10632] 包23 M2 P23-F03 每季結算骨架",
+    "category": "task"
   }
 ]
