@@ -1,0 +1,6 @@
+{
+  "provisional": true,
+  "note": "經濟錢包參數（PROG-2-10622）。金＝國家府庫、糧＝府庫糧草；所有數值暫定，待 PM 裁決。",
+  "saleTreasuryShare": 1.0,
+  "foodToGrainRatePerUnit": 10
+}
