@@ -87,3 +87,67 @@ export function calcShimenScoreGain(baseScore: number, isFemaleMentor: boolean):
         ? Math.round(baseScore * FEMALE_MENTOR_SCORE_MULTIPLIER)
         : Math.round(baseScore);
 }
+
+/**
+ * 師門成立門檻（provisional）：成員數 ≥ house.minMembers 且至少 1 位家籍孩子。
+ * 數值沿用規格書 §7 的 house.minMembers（3），尚未確認是否移入設定檔，先在此定義。
+ */
+export const HOUSE_MIN_MEMBERS_PROVISIONAL = 3;
+
+export interface ShimenMemberRef {
+    id: string;
+    /** 是否為家籍孩子（親生或入家孤兒，姓氏屬本家） */
+    isHouseChild: boolean;
+}
+
+export interface ShimenEstablishmentStatus {
+    established: boolean;
+    /** 依 id 去重後的成員數 */
+    memberCount: number;
+    /** 成立所需成員數（provisional 門檻） */
+    requiredMembers: number;
+    /** 還差幾人才達成員門檻（已達標為 0）；進度文字如「張氏武藝會（還差 1 人）」由呼叫端組裝 */
+    remainingMembers: number;
+    /** 是否至少有 1 位家籍孩子；false 時即使人數達標也不成立 */
+    hasHouseChild: boolean;
+}
+
+/**
+ * 判定師門是否成立並回傳進度資料（不組 UI 字串）。
+ * 成員依 id 去重（同一人不重複計數）；成立條件：成員數 ≥ HOUSE_MIN_MEMBERS_PROVISIONAL 且至少 1 位家籍孩子。
+ */
+export function evaluateShimenEstablishment(
+    members: readonly ShimenMemberRef[],
+): ShimenEstablishmentStatus {
+    const seen = new Set<string>();
+    const unique = members.filter(m => {
+        if (seen.has(m.id)) return false;
+        seen.add(m.id);
+        return true;
+    });
+    const memberCount = unique.length;
+    const hasHouseChild = unique.some(m => m.isHouseChild);
+    const remainingMembers = Math.max(0, HOUSE_MIN_MEMBERS_PROVISIONAL - memberCount);
+    return {
+        established: remainingMembers === 0 && hasHouseChild,
+        memberCount,
+        requiredMembers: HOUSE_MIN_MEMBERS_PROVISIONAL,
+        remainingMembers,
+        hasHouseChild,
+    };
+}
+
+/**
+ * 拜師門選項：兩位傳承師同屬一師門時只保留一個選項（依輸入順序保留第一位作代表）。
+ * 呼叫端傳入的傳承師候選（最多兩位）；回傳值為不重複師門的選項列表。
+ */
+export function dedupeShimenMentorOptions(
+    mentors: readonly ShimenMentorCandidate[],
+): ShimenMentorCandidate[] {
+    const seen = new Set<string>();
+    return mentors.filter(m => {
+        if (seen.has(m.shimenId)) return false;
+        seen.add(m.shimenId);
+        return true;
+    });
+}

@@ -28,6 +28,7 @@ import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test
 import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
 import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefaultArt.test';
 import { createLineageInheritedArtSuite } from './LineageInheritedArt.test';
+import { createLineageRareAwakenSuite } from './LineageRareAwaken.test';
 import { createLineageTitlesSuite } from './LineageTitles.test';
 import { createRitualCeremonyModelSuite } from './RitualCeremonyModel.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
@@ -144,6 +145,7 @@ if (typeof window === 'undefined') {
     runner.register(createLineageInheritanceRateSuite());
     runner.register(createLineageGeniusAndDefaultArtSuite());
     runner.register(createLineageInheritedArtSuite());
+    runner.register(createLineageRareAwakenSuite());
     runner.register(createLineageTitlesSuite());
     runner.register(createRitualCeremonyModelSuite());
     runner.register(createSupportActiveSkillSuite());
