@@ -18466,5 +18466,107 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
     "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3483",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10526.md",
+    "title": "[PROG-2-10526] 測試修正：Perf10156 Spine 預載斷言對齊 master",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3484",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+    "title": "[PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3485",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10478.md",
+    "title": "[PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3486",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10479.md",
+    "title": "[PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3487",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10480.md",
+    "title": "[PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3488",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10481.md",
+    "title": "[PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3489",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10482.md",
+    "title": "[PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3490",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10483.md",
+    "title": "[PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3491",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10484.md",
+    "title": "[PROG-2-10484] 生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3492",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10488.md",
+    "title": "[PROG-2-10488] 稀有度標籤與義子候選台詞撞句（小豆 #2811）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3493",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10490.md",
+    "title": "[PROG-2-10490] 戰場按鈕畫面／命中錯位真滑鼠回歸腳本與 UI 示意圖 v3",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3494",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10492.md",
+    "title": "[PROG-2-10492] 戰場 Spine 受擊閃色降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3495",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10494.md",
+    "title": "[PROG-2-10494] 招式名橫幅垂直位置量測、812x375 沙塵暴可辨識度調校",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3496",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10496.md",
+    "title": "[PROG-2-10496] 學府教官現身與師承共鳴（版 B 純邏輯）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3497",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10497.md",
+    "title": "PROG-2-10497：生活技能場景台詞接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3498",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10515.md",
+    "title": "PROG-2-10515：騎馬武將畫面縮放對齊步行武將",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3499",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10517.md",
+    "title": "[PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯）",
+    "category": "task"
   }
 ]
