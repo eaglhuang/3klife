@@ -46,6 +46,7 @@ import { createStreetPraiseSuite } from './StreetPraise.test';
 import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 import { createLifeProtoEntryWiringSuite } from './LifeProtoEntryWiring.test';
 import { createLifeSceneArtSuite } from './LifeSceneArt.test';
+import { createSharedBaseContractsSuite } from './SharedBaseContracts.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -146,6 +147,7 @@ if (typeof window === 'undefined') {
     runner.register(createFunPrenatalFamilySuite());
     runner.register(createLifeProtoEntryWiringSuite());
     runner.register(createLifeSceneArtSuite());
+    runner.register(createSharedBaseContractsSuite());
 
     const summary = await runner.runAll(layerFilter);
 
