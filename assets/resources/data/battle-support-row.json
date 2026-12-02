@@ -24,11 +24,12 @@
   "summaryTint": "#C9BBA0",
   "emptyTint": "#8C8068",
   "cardWidth": 300,
-  "cardHeight": 230,
+  "cardHeight": 250,
   "enemyChipTop": 22,
   "enemyChipRight": 836,
   "enemyChipWidth": 200,
   "enemyChipHeight": 44,
   "enemyChipFill": "#1A0D0A",
-  "enemyChipRing": "#E0653A"
+  "enemyChipRing": "#E0653A",
+  "defaultActiveCooldownTurns": 4
 }

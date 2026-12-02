@@ -12,6 +12,7 @@
 
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
+import type { SupportRole } from '../../core/systems/BattleSupportRow';
 import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../shared/BattleDamageSourceLabel';
 import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
@@ -685,12 +686,54 @@ export class BattleUIBridge {
       tactics: quickViewSkillLines(g.skillId ? [g.skillId] : [], false, new Set<string>()),
     } : null;
     const commander = infoOf(pg as unknown as Parameters<typeof infoOf>[0]);
+    // 主動技（規格 §8.1／§8.2）：登記各槽戰法槽中標 activeSlot 的招，冷卻資料由戰場控制器唯一管理，這裡只讀
+    type SlotsOf = { tacticSlots?: ReadonlyArray<{ tacticId?: string | null }> } | null;
+    const slotsOf = (g: unknown): ReadonlyArray<{ tacticId?: string | null }> | undefined => (g as SlotsOf)?.tacticSlots;
+    c.ctrl?.configureSupportActiveSkills({
+      strategist: commander ? slotsOf(pg) : undefined,
+      staff: support.strategist ? slotsOf(support.strategist) : undefined,
+      logistics: support.deputy ? slotsOf(support.deputy) : undefined,
+    }, row.defaultActiveCooldownTurns);
+    const activeOf = (role: SupportRole) => {
+      const info = c.ctrl?.getSupportActiveInfo(role);
+      return info ? { cooldown: info.cooldown, activeSkillName: info.name } : {};
+    };
+    if (!row.onActivate) row.onActivate = (role) => this._onSupportActivate(role);
+    this._lastSupportEnv = environmentText;
     row.setSlots({
-      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps },
-      staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus },
-      logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus },
+      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps, ...activeOf('strategist') },
+      staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus, ...activeOf('staff') },
+      logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus, ...activeOf('logistics') },
       reserve: { role: 'reserve' },
     });
+  }
+
+  private _lastSupportEnv = '';
+
+  /** 彈卡「發動」鈕：經戰場控制器唯一入口施放；成功寫戰報並收卡，失敗只提示（不扣冷卻）（規格 §8.2） */
+  private _onSupportActivate(role: SupportRole): void {
+    const c = this.ctx;
+    const ctrl = c.ctrl;
+    if (!ctrl) return;
+    const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
+    const info = ctrl.getSupportActiveInfo(role);
+    const who = this._supportNameOf(role);
+    const result = ctrl.activateSupportSkill(role);
+    if (result === 'ok') {
+      this.appendLog(t('battle.support.activate.log', who, info?.name ?? ''));
+      c.supportRow?.closeCard();
+    } else if (result === 'failed' || result === 'locked') {
+      c.deployRuntime?.showToast(t('battle.support.activate.failed'));
+    }
+    this._syncSupportRow(this._lastSupportEnv);
+  }
+
+  private _supportNameOf(role: SupportRole): string {
+    const pg = this.ctx.pg;
+    if (!pg) return '';
+    if (role === 'strategist') return pg.name;
+    const support = services().session.getSortieSupportSummary(pg.id);
+    return (role === 'staff' ? support.strategist?.name : support.deputy?.name) ?? '';
   }
 
   /** 落石擊破／火燒掠奪入帳：在該格飄金色字（戰法系統 §H-3，PROG-2-1852） */

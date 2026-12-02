@@ -179,6 +179,14 @@ export class ActionCommandComposite extends CompositePanel {
         this._applyDuelLock();
     }
 
+    /**
+     * 結束回合鈕灰化（PROG-2-10557）：部署額度用完、自動結束回合期間暫時停用，結束後恢復。
+     * 與單挑鈕同樣沿用 BattleButtonStyle 禁用樣式；點擊由 TurnFlowManager 擋下。
+     */
+    public setEndTurnLocked(locked: boolean): void {
+        this._endTurnStyle?.setDisabled(locked);
+    }
+
     private _applyDuelLock(): void {
         const btn = this._duelButtonNode;
         if (!btn) return;

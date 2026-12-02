@@ -1,6 +1,28 @@
 <!-- doc_id: doc_ai_0022 -->
 # Agent Briefs CheckList
 
+## 生活場景美術第三批
+
+| 任務 | 場景 | 狀態 |
+|---|---|---|
+| [PROG-2-10518](tasks/PROG/PROG-2-10518.md) | 政事廳 gov_hall | in-review |
+| [PROG-2-10519](tasks/PROG/PROG-2-10519.md) | 射箭場 mil_range | in-review |
+| [PROG-2-10520](tasks/PROG/PROG-2-10520.md) | 演武場 mil_arena | in-review |
+| [PROG-2-10521](tasks/PROG/PROG-2-10521.md) | 客棧 mkt_inn | in-review |
+| [PROG-2-10522](tasks/PROG/PROG-2-10522.md) | 河畔 out_river | in-review |
+| [PROG-2-10523](tasks/PROG/PROG-2-10523.md) | 林間 out_forest | in-review |
+
+## 生活場景美術第四批
+
+| 任務 | 場景 | 狀態 |
+|---|---|---|
+| [PROG-2-10528](tasks/PROG/PROG-2-10528.md) | 藥鋪 mkt_pharmacy | in-progress |
+| [PROG-2-10529](tasks/PROG/PROG-2-10529.md) | 書房 gov_library | in-progress |
+| [PROG-2-10530](tasks/PROG/PROG-2-10530.md) | 私塾 edu_tutor | in-progress |
+| [PROG-2-10531](tasks/PROG/PROG-2-10531.md) | 木匠鋪 mkt_carpenter | in-progress |
+| [PROG-2-10532](tasks/PROG/PROG-2-10532.md) | 裁縫鋪 mkt_tailor | in-progress |
+| [PROG-2-10533](tasks/PROG/PROG-2-10533.md) | 樂坊 edu_music | in-progress |
+
 ## ATM 獨立審核減負試行（2026-09-16）
 
 - 計畫：[獨立審核試行](../ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md)
@@ -158,3 +180,23 @@
 - `started_at: <RFC3339>`
 - `started_by_agent: AgentX`
 - `notes` 第一筆寫開始時間、目前處理範圍與是否有 blocker
+
+## 生活場景美術第一批（PM 2026-12-02）
+
+- 六張場景背景圖共用單一 Draft PR #2971（CI 執行中），均為 1280×720、RGB 不透明、無人臉與文字，下方三分之一低細節留白，風格參照 `assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png`。
+- [PROG-2-10501](tasks/PROG/PROG-2-10501.md)：街坊大街 `mkt_street`
+- [PROG-2-10502](tasks/PROG/PROG-2-10502.md)：酒館 `mkt_tavern`
+- [PROG-2-10503](tasks/PROG/PROG-2-10503.md)：鐵匠鋪 `mkt_smithy`
+- [PROG-2-10504](tasks/PROG/PROG-2-10504.md)：學府 `edu_academy`
+- [PROG-2-10505](tasks/PROG/PROG-2-10505.md)：渡口碼頭 `out_ferry`
+- [PROG-2-10506](tasks/PROG/PROG-2-10506.md)：論道茶館 `mkt_teahouse`
+
+## 生活場景美術第二批（PM 2026-12-02）
+
+- 同規格六張共用單一 Draft PR #2973（CI 執行中）；PM 已裁定城門使用既有 `mil_city`、市集使用既有 `mkt_grocery`，不新增場景。PR 說明需揭露 catalog 名稱與畫面表現差異。
+- [PROG-2-10509](tasks/PROG/PROG-2-10509.md)：點將台 `gov_dais`
+- [PROG-2-10510](tasks/PROG/PROG-2-10510.md)：農地 `out_farm`
+- [PROG-2-10511](tasks/PROG/PROG-2-10511.md)：兵營 `mil_barracks`
+- [PROG-2-10512](tasks/PROG/PROG-2-10512.md)：驛站 `mkt_post`（子活動：`mkt_horse`）
+- [PROG-2-10513](tasks/PROG/PROG-2-10513.md)：城門 `mil_city`（畫城門入口與城牆）
+- [PROG-2-10514](tasks/PROG/PROG-2-10514.md)：戶外市集 `mkt_grocery`（畫戶外攤列）

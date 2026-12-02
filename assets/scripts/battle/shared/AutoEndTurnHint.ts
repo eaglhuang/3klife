@@ -1,0 +1,28 @@
+/**
+ * 部署額度用完自動結束回合的提示與按鈕鎖定（純邏輯，不依賴 cc，PROG-2-10557）。
+ *
+ * 部署額度用完時 0.8 秒後自動結束回合（PROG-2-9397）。這段期間：
+ * - 跳一句短提示，讓玩家知道不用再按；
+ * - 結束回合鈕灰化並擋點擊，避免玩家等自動推進完才補按一下而多跳一回合（1→2→3）。
+ * 委任（delegate）開啟時維持原本每次部署後自動推進，不顯示這句提示、不鎖按鈕。
+ */
+
+/** 部署額度用完提示的 i18n 鍵（四語系） */
+export const AUTO_END_TURN_HINT_KEY = 'ui.battle.end_turn.auto_ending';
+
+/** 是否顯示「兵力已部署完，即將自動結束回合」：額度用完且非委任 */
+export function shouldShowAutoEndTurnHint(deployLimitReached: boolean, delegateEnabled: boolean): boolean {
+    return deployLimitReached && !delegateEnabled;
+}
+
+export interface EndTurnLockState {
+    /** 部署額度用完、自動結束回合已排程但還沒觸發 */
+    readonly autoEndPending: boolean;
+    /** 自動結束回合已觸發、回合推進尚未收尾 */
+    readonly autoAdvancing: boolean;
+}
+
+/** 結束回合鈕是否要灰化並擋點擊 */
+export function isEndTurnLocked(state: EndTurnLockState): boolean {
+    return state.autoEndPending || state.autoAdvancing;
+}

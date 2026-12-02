@@ -74,6 +74,8 @@ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBon
 import { applyTallyPassive } from '../shared/TallyPassive';
 import { describeActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
+import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
   SkillSourceType,
@@ -112,7 +114,10 @@ import {
   type DelegateQuality,
   type DelegateSituation,
 } from '../../core/systems/DelegateAi';
-import { pickDelegateLaneSmart, pickDelegateSkillTarget, shouldDelegateGeneralSortie } from '../../core/systems/DelegateTactics';
+import {
+  DEFAULT_DELEGATE_SORTIE, DELEGATE_SORTIE_CONFIG_PATH, parseDelegateSortieConfig, pickDelegateLaneSmart, pickDelegateSkillTarget,
+  shouldDelegateSortieNow, type DelegateSortieConfig, type DelegateTroopHp,
+} from '../../core/systems/DelegateTactics';
 import { FormulaSystem } from '../../core/systems/FormulaSystem';
 import { buildEnemyTacticCandidates } from '../shared/EnemyTacticCandidates';
 import { fillTacticNumbers, type TacticMetrics } from '../shared/EnemyTacticNumbers';
@@ -365,6 +370,8 @@ export class BattleController {
     this.flowStateMachine.reset();
     this.flowStateMachine.startBattle();
     this.turnManager.resetForBattle();
+    this.supportCooldowns.reset();
+    this.supportActiveDefs.clear();
     this.tileBuffLifecycleManager.resetForBattle();
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
@@ -631,6 +638,30 @@ export class BattleController {
   public enableDelegateFromGeneral(): void {
     const general = this.state.getGeneral(Faction.Player);
     this.delegateQuality = general ? delegateQualityOf(general.int) : null;
+    this.loadDelegateSortieConfig();
+  }
+
+  /** 自動主將出陣時機設定（PROG-2-10579）；讀到前用預設 */
+  private delegateSortieConfig: DelegateSortieConfig = DEFAULT_DELEGATE_SORTIE;
+  private delegateSortieConfigLoaded = false;
+  private delegateTroopPeak: Record<string, number> = {};
+  private loadDelegateSortieConfig(): void {
+    if (this.delegateSortieConfigLoaded) return;
+    this.delegateSortieConfigLoaded = true;
+    void services().resource.loadJson<unknown>(DELEGATE_SORTIE_CONFIG_PATH, { tags: ['battle'] })
+      .then(raw => { this.delegateSortieConfig = parseDelegateSortieConfig(raw); })
+      .catch(() => { /* 讀不到用預設 */ });
+  }
+
+  /** 某方存活小兵（非主將）血量合計與開戰以來各次採樣的最高值（只在委任出陣判斷時採樣） */
+  private sampleTroopHp(faction: Faction): DelegateTroopHp {
+    let current = 0;
+    for (const unit of this.state.units.values()) {
+      if (unit.faction === faction && unit.currentHp > 0) current += unit.currentHp;
+    }
+    const peak = Math.max(this.delegateTroopPeak[faction] ?? 0, current);
+    this.delegateTroopPeak[faction] = peak;
+    return { current, peak };
   }
 
   public disableDelegate(): void {
@@ -680,6 +711,7 @@ export class BattleController {
     if (!this.delegateQuality || !this.sortie) return;
     // 第一年連敗補強（PROG-2-9712）：先放招、再用滿部署額度、最後讓主將出陣。舊版每回合只出 1 隊、從不放招也不出陣
     this.runDelegateSkillPhase();
+    this.runDelegateSupportSkills();
     const limit = this.turnManager.playerDeployLimit;
     for (let i = 0; i < limit && this.turnManager.canDeployPlayer(); i += 1) {
       if (!this.tryDelegateDeployAuto()?.ok) break;
@@ -699,6 +731,82 @@ export class BattleController {
     const lane = this.pickDelegateLane();
     if (lane < 0) return null;
     return this.tryDeployTroop(troopType as TroopType, lane);
+  }
+
+  // ── 底排武將主動技（規格 §8.1／§8.2，PROG-2-10495）──────────────────────────
+  /** 冷卻表：冷卻的唯一來源，UI 只讀；進度由戰場回合數驅動 */
+  private readonly supportCooldowns = new SupportCooldownTracker();
+  private supportActiveDefs = new Map<SupportRole, SupportActiveSkillDef>();
+
+  /**
+   * 登記各槽主動技：槽內武將戰法槽中，戰法庫標 activeSlot 的第一招（略過主戰法，避免同招重複列在計謀盤與底排）。
+   * 沒標就沒有主動技（不補預設）。可重複呼叫：冷卻總回合沒變就不重置進度。
+   */
+  public configureSupportActiveSkills(
+    slotsByRole: Partial<Record<SupportRole, ReadonlyArray<{ tacticId?: string | null }> | null | undefined>>,
+    defaultCooldownTurns: number = DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns,
+  ): void {
+    const primary = this.getPlayerSeedTacticDescriptor()?.tacticId ?? null;
+    const library = this.tacticDefinitionMap as unknown as ReadonlyMap<string, ActiveTacticDef>;
+    for (const role of SUPPORT_ROLES) {
+      const def = resolveSupportActiveSkill(slotsByRole[role], library, defaultCooldownTurns, primary);
+      if (!def) { this.supportActiveDefs.delete(role); this.supportCooldowns.unregister(role); continue; }
+      const prev = this.supportActiveDefs.get(role);
+      if (prev && prev.tacticId !== def.tacticId) this.supportCooldowns.unregister(role);
+      this.supportActiveDefs.set(role, def);
+      this.supportCooldowns.register(role, def.activeCooldown);
+    }
+  }
+
+  /** 底排檢視用：該槽主動技名稱與冷卻；沒有主動技回 null。順便把冷卻同步到目前戰場回合 */
+  public getSupportActiveInfo(role: SupportRole): { name: string; skillId: string; cooldown: SupportCooldown } | null {
+    const def = this.supportActiveDefs.get(role);
+    if (!def) return null;
+    this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
+    const cooldown = this.supportCooldowns.cooldownOf(role);
+    return cooldown ? { name: def.name, skillId: def.battleSkillId, cooldown } : null;
+  }
+
+  /**
+   * 發動底排主動技（唯一入口，手動與委任共用；規格 §8.2）：檢查就緒 → 施放既有戰法效果 → 寫冷卻。
+   * 不耗 SP、不耗計謀點；施放失敗（沒有目標等）不扣冷卻。
+   */
+  public activateSupportSkill(role: SupportRole, targetUnitUid: string | null = null): 'ok' | 'none' | 'cooling' | 'failed' | 'locked' {
+    const def = this.supportActiveDefs.get(role);
+    if (!def) return 'none';
+    this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
+    if (!this.supportCooldowns.isReady(role)) return 'cooling';
+    if (!this.canUsePlayerSkills() || !isBattleSkillImplemented(def.battleSkillId)) return 'locked';
+    // 同一回合內委任已用同一招就不重複發動（規格 §8.1.3，以技能 id 去重）
+    const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
+    if (dup) return 'cooling';
+    this.supportCooldowns.activate(role);
+    const result = this.castBattleSkill(Faction.Player, {
+      battleSkillId: def.battleSkillId,
+      tacticId: def.tacticId,
+      targetUnitUid,
+    }, SkillSourceType.Mentor);
+    if (!result.applied) {
+      this.supportCooldowns.refund(role);
+      return 'failed';
+    }
+    services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
+      faction: Faction.Player,
+      skillName: result.battleSkillId,
+      skillId: result.battleSkillId,
+      sourceType: SkillSourceType.SeedTactic,
+    });
+    return 'ok';
+  }
+
+  /** 委任：就緒的主動技由自動流程代按，條件與手動相同（就緒才放，不無視冷卻；規格 §8.1.3） */
+  public runDelegateSupportSkills(): number {
+    if (!this.delegateQuality || this.state.playerGeneral?.isDead()) return 0;
+    let used = 0;
+    for (const role of SUPPORT_ROLES) {
+      if (this.activateSupportSkill(role, pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy))) === 'ok') used += 1;
+    }
+    return used;
   }
 
   /**
@@ -768,7 +876,9 @@ export class BattleController {
   public tryDelegateGeneralSortie(): TroopUnit | null {
     const general = this.state.playerGeneral;
     if (!this.delegateQuality || !general || general.isDead()) return null;
-    if (!shouldDelegateGeneralSortie({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp })) return null;
+    // 時機（PROG-2-10579，暫定）：小兵交戰過半或我方快輸才出陣，不是一開戰就衝
+    const own = this.sampleTroopHp(Faction.Player), enemy = this.sampleTroopHp(Faction.Enemy);
+    if (!shouldDelegateSortieNow({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp, own, enemy }, this.delegateSortieConfig)) return null;
     const lane = this.pickDelegateLane();
     if (lane < 0 || this.startGeneralDuel() !== 'ok') return null;
     return this.placeGeneralOnBoard(lane, 0);
@@ -2190,6 +2300,19 @@ export class BattleController {
       services().event.emit(EVENT_NAMES.BattleEnded, { result: 'player-win' });
     }
     return 'player-win';
+  }
+
+  /** 僅限 QA 掛鉤：強制我方戰敗，走正式結算路徑（結算窗缺口檢查用，PROG-2-10569） */
+  public qaForcePlayerDefeat(): BattleResult {
+    if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
+    this.pendingEnemyTurnResult = null;
+    this.pendingAdvanceTurnResult = null;
+    this.commitBattleResult('enemy-win');
+    if (!this.state.battleEndAnnounced) {
+      this.state.battleEndAnnounced = true;
+      services().event.emit(EVENT_NAMES.BattleEnded, { result: 'enemy-win' });
+    }
+    return 'enemy-win';
   }
 
   private checkVictory(): BattleResult {

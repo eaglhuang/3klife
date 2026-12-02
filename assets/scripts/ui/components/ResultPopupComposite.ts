@@ -260,8 +260,8 @@ ${result.description}
             'draw': 'stalemate',     'stalemate': 'stalemate',
         };
         const titleMap: Record<BattleResult['resultType'], string> = {
-            victory: '勝利',
-            defeat: '失敗',
+            victory: tr('ui.result.victory', '勝利'),
+            defeat: tr('ui.result.defeat', '失敗'),
             stalemate: '平手',
         };
         const descMap: Record<BattleResult['resultType'], string> = {

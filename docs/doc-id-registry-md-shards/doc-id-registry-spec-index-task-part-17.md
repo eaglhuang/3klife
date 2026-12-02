@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-30
+> 生成日期: 2026-12-02
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -214,3 +214,32 @@
 | `doc_task_3452` | docs/agent-briefs/tasks/PROG/PROG-2-10458.md | [PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON |
 | `doc_task_3453` | docs/agent-briefs/tasks/PROG/PROG-2-10463.md | [PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON |
 | `doc_task_3454` | docs/agent-briefs/tasks/PROG/PROG-2-10464.md | [PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON |
+| `doc_task_3455` | docs/agent-briefs/tasks/PROG/PROG-2-10476.md | [PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941） |
+| `doc_task_3456` | docs/agent-briefs/tasks/PROG/PROG-2-10487.md | [PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵） |
+| `doc_task_3483` | docs/agent-briefs/tasks/PROG/PROG-2-10526.md | [PROG-2-10526] 測試修正：Perf10156 Spine 預載斷言對齊 master |
+| `doc_task_3484` | docs/agent-briefs/tasks/PROG/PROG-2-10472.md | [PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景） |
+| `doc_task_3485` | docs/agent-briefs/tasks/PROG/PROG-2-10478.md | [PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完） |
+| `doc_task_3486` | docs/agent-briefs/tasks/PROG/PROG-2-10479.md | [PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化） |
+| `doc_task_3487` | docs/agent-briefs/tasks/PROG/PROG-2-10480.md | [PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列 |
+| `doc_task_3488` | docs/agent-briefs/tasks/PROG/PROG-2-10481.md | [PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近 |
+| `doc_task_3489` | docs/agent-briefs/tasks/PROG/PROG-2-10482.md | [PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕） |
+| `doc_task_3490` | docs/agent-briefs/tasks/PROG/PROG-2-10483.md | [PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色） |
+| `doc_task_3491` | docs/agent-briefs/tasks/PROG/PROG-2-10484.md | [PROG-2-10484] 生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報） |
+| `doc_task_3492` | docs/agent-briefs/tasks/PROG/PROG-2-10488.md | [PROG-2-10488] 稀有度標籤與義子候選台詞撞句（小豆 #2811） |
+| `doc_task_3493` | docs/agent-briefs/tasks/PROG/PROG-2-10490.md | [PROG-2-10490] 戰場按鈕畫面／命中錯位真滑鼠回歸腳本與 UI 示意圖 v3 |
+| `doc_task_3494` | docs/agent-briefs/tasks/PROG/PROG-2-10492.md | [PROG-2-10492] 戰場 Spine 受擊閃色降 draw call |
+| `doc_task_3495` | docs/agent-briefs/tasks/PROG/PROG-2-10494.md | [PROG-2-10494] 招式名橫幅垂直位置量測、812x375 沙塵暴可辨識度調校 |
+| `doc_task_3496` | docs/agent-briefs/tasks/PROG/PROG-2-10496.md | [PROG-2-10496] 學府教官現身與師承共鳴（版 B 純邏輯） |
+| `doc_task_3497` | docs/agent-briefs/tasks/PROG/PROG-2-10497.md | PROG-2-10497：生活技能場景台詞接線 |
+| `doc_task_3498` | docs/agent-briefs/tasks/PROG/PROG-2-10515.md | PROG-2-10515：騎馬武將畫面縮放對齊步行武將 |
+| `doc_task_3499` | docs/agent-briefs/tasks/PROG/PROG-2-10517.md | [PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯） |
+| `doc_task_3507` | docs/tasks/academy-school-events-engine_task.md | 任務卡：academy-school-events-engine（PROG-2-10535） |
+| `doc_task_3508` | docs/agent-briefs/tasks/PROG/PROG-2-10534.md | [PROG-2-10534] 生活技能最小練習純邏輯引擎（包 5，依 #2970 草案） |
+| `doc_task_3515` | docs/agent-briefs/tasks/PROG/PROG-2-10545.md | [PROG-2-10545] 結束回合一次回合數 1→3 查修 |
+| `doc_task_3516` | docs/agent-briefs/tasks/PROG/PROG-2-10495.md | [PROG-2-10495] 戰場底排武將主動技按鈕（方案 A） |
+| `doc_task_3517` | docs/agent-briefs/tasks/PROG/PROG-2-10536.md | [PROG-2-10536] 傳承繼承率與星數調整純邏輯 |
+| `doc_task_3518` | docs/agent-briefs/tasks/PROG/PROG-2-10546.md | [PROG-2-10546] 生活技能練習結算接進存檔（applyPracticeResult） |
+| `doc_task_3525` | docs/agent-briefs/tasks/PROG/PROG-2-10557.md | [PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化 |
+| `doc_task_3526` | docs/agent-briefs/tasks/PROG/PROG-2-10558.md | [PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯） |
+| `doc_task_3527` | docs/agent-briefs/tasks/PROG/PROG-2-10559.md | [PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17 |
+| `doc_task_3528` | docs/agent-briefs/tasks/PROG/PROG-2-10560.md | [PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown） |
