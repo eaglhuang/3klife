@@ -10,6 +10,7 @@
  */
 import { ITEM_STONE, ITEM_TREASURE, ITEM_WOOD } from './ItemDef';
 import { ITEM_DISPLAY_NAMES } from './PlayerInventory';
+import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
 
 export type AftermathOutcome = 'win' | 'draw' | 'loss';
 
@@ -143,27 +144,37 @@ export function quickSortieCost(outcome: AftermathOutcome, cityTroops: number): 
     return { lostTroops: Math.min(clampInt(cityTroops), Math.max(minLostTroops, raw)), foodSpent };
 }
 
-const OUTCOME_HEAD: Readonly<Record<AftermathOutcome, string>> = Object.freeze({ win: '戰後獎賞', draw: '戰後犒賞', loss: '戰敗代價' });
+/** 結算用的戰後獎賞標題（依結果）；key 與繁中模板一起交給翻譯器 */
+const OUTCOME_HEAD: Readonly<Record<AftermathOutcome, { key: string; zh: string }>> = Object.freeze({
+    win: { key: 'settle.aft.head.win', zh: '戰後獎賞' },
+    draw: { key: 'settle.aft.head.draw', zh: '戰後犒賞' },
+    loss: { key: 'settle.aft.head.loss', zh: '戰敗代價' },
+});
 
-/** 結算畫面與戰報用的文字列：獎賞、戰損回扣、戰利品、民心 */
-export function formatAftermathLines(ledger: Readonly<BattleAftermathLedger>): string[] {
+/** 結算畫面與戰報用的文字列：獎賞、戰損回扣、戰利品、民心（tr 不傳時為繁中原文） */
+export function formatAftermathLines(ledger: Readonly<BattleAftermathLedger>, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
     const lines: string[] = [];
     const gains: string[] = [];
-    if (ledger.food > 0) gains.push(`糧草 +${ledger.food}`);
-    if (ledger.gold > 0) gains.push(`黃金 +${ledger.gold}`);
-    if (ledger.generalExp > 0) gains.push(`武將經驗 +${ledger.generalExp}`);
-    if (gains.length > 0) lines.push(`${OUTCOME_HEAD[ledger.outcome]}：${gains.join('、')}`);
-    const truncated: string[] = [];
-    if (ledger.foodTruncated > 0) truncated.push(`糧草 ${ledger.foodTruncated}`);
-    if (ledger.goldTruncated > 0) truncated.push(`黃金 ${ledger.goldTruncated}`);
-    if (truncated.length > 0) lines.push(`（倉庫已滿，截掉 ${truncated.join('、')}）`);
-    if (ledger.lostTroops > 0) lines.push(`兵源回扣：城市兵源 -${ledger.lostTroops}（戰損）`);
-    if (ledger.noviceProtectionReduced !== undefined) lines.push(`新手保護：損兵減免 ${ledger.noviceProtectionReduced}`);
-    if (ledger.woundedSent !== undefined) lines.push(`傷兵 ${ledger.woundedSent} 人送入傷兵營，每季康復 ${ledger.woundedRecoveryPercent ?? 30}%`);
-    if (ledger.loot.length > 0) {
-        lines.push(`戰利品：${ledger.loot.map((d) => `${ITEM_DISPLAY_NAMES[d.itemId] ?? d.itemId} ×${d.quantity}`).join('、')}`);
+    if (ledger.food > 0) gains.push(tr('settle.aft.gain_food', '糧草 +{0}', ledger.food));
+    if (ledger.gold > 0) gains.push(tr('settle.aft.gain_gold', '黃金 +{0}', ledger.gold));
+    if (ledger.generalExp > 0) gains.push(tr('settle.aft.gain_exp', '武將經驗 +{0}', ledger.generalExp));
+    const sep = tr('settle.aft.join', '、');
+    if (gains.length > 0) {
+        const head = OUTCOME_HEAD[ledger.outcome];
+        lines.push(tr('settle.aft.gains', '{0}：{1}', tr(head.key, head.zh), gains.join(sep)));
     }
-    if (ledger.morale !== 0) lines.push(`民心 ${ledger.morale > 0 ? '+' : ''}${ledger.morale}`);
-    if ((ledger.populationLost ?? 0) > 0) lines.push(`人口 -${ledger.populationLost}（守城大敗，百姓流離）`);
+    const truncated: string[] = [];
+    if (ledger.foodTruncated > 0) truncated.push(tr('settle.aft.trunc_food', '糧草 {0}', ledger.foodTruncated));
+    if (ledger.goldTruncated > 0) truncated.push(tr('settle.aft.trunc_gold', '黃金 {0}', ledger.goldTruncated));
+    if (truncated.length > 0) lines.push(tr('settle.aft.truncated', '（倉庫已滿，截掉 {0}）', truncated.join(sep)));
+    if (ledger.lostTroops > 0) lines.push(tr('settle.aft.refund', '兵源回扣：城市兵源 -{0}（戰損）', ledger.lostTroops));
+    if (ledger.noviceProtectionReduced !== undefined) lines.push(tr('settle.aft.novice', '新手保護：損兵減免 {0}', ledger.noviceProtectionReduced));
+    if (ledger.woundedSent !== undefined) lines.push(tr('settle.aft.wounded', '傷兵 {0} 人送入傷兵營，每季康復 {1}%', ledger.woundedSent, ledger.woundedRecoveryPercent ?? 30));
+    if (ledger.loot.length > 0) {
+        const items = ledger.loot.map((d) => tr('settle.aft.loot_item', '{0} ×{1}', ITEM_DISPLAY_NAMES[d.itemId] ?? d.itemId, d.quantity));
+        lines.push(tr('settle.aft.loot', '戰利品：{0}', items.join(sep)));
+    }
+    if (ledger.morale !== 0) lines.push(tr('settle.aft.morale', '民心 {0}', `${ledger.morale > 0 ? '+' : ''}${ledger.morale}`));
+    if ((ledger.populationLost ?? 0) > 0) lines.push(tr('settle.aft.population', '人口 -{0}（守城大敗，百姓流離）', ledger.populationLost ?? 0));
     return lines;
 }
