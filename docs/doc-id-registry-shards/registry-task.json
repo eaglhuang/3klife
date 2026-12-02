@@ -18466,5 +18466,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
     "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3506",
+    "path": "docs/tasks/academy-school-events-engine_task.md",
+    "title": "任務卡：academy-school-events-engine（PROG-2-10535）",
+    "category": "task"
   }
 ]

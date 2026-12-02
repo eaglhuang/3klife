@@ -1,10 +1,10 @@
-<!-- doc_id: doc_task_0215 -->
+<!-- doc_id: doc_task_3506 -->
 # 任務卡：academy-school-events-engine（PROG-2-10535）
 
 ## frontmatter
 ```yaml
 id: PROG-2-10535
-status: in-progress
+status: done
 priority: P2
 area: life / academy / random-event
 started_at: "2026-12-02T00:00:00+08:00"
@@ -32,8 +32,8 @@ related: "PROG-2-10500（Antigravity 包4 Draft PR #2968，事件表資料）"
 ## 驗證紀錄
 - [x] `npx tsc -p tsconfig.test.json --noEmit` 錯誤數 0
 - [x] `tests/run-cli.ts` 新增 11 項全數通過（資料解析、篩選、血統、前置、一次性、好感／屬性下限、抽選、加權、結算、未知選項、防呆）
-- [ ] `node tools_node/compute-gate.js --profile standard --agent-feedback`
+- [x] `node tools_node/compute-gate.js --profile standard --agent-feedback`（通過；atm-governance 的 doc_id 撞號已改為 doc_task_3506）
 
 ## notes
-- 狀態：已實作、待閘門與開 Draft PR。
+- 狀態：完成；Draft PR #2982。
 - 同次 run-cli 另有一項既有失敗（Spine 預載相關，與本卡無關）。
