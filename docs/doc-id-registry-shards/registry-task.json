@@ -19012,5 +19012,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10616.md",
     "title": "[PROG-2-10616] 包23 M2 P23-E04 物價公式純函式",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3591",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10624.md",
+    "title": "[PROG-2-10624] P23-E02 掛單撮合純模型",
+    "category": "task"
   }
 ]
