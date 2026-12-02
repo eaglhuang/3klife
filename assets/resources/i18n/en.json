@@ -3883,5 +3883,9 @@
   "life.practice.result.level": "Level {0} → {1}",
   "life.practice.result.levelUp": "Level up!",
   "life.practice.result.capped": "Level cap reached",
+  "life.practice.hotspot.smithing": "Forge: tap anvil",
+  "life.practice.hotspot.fishing": "Fishing: tap rod",
+  "life.practice.quota.left": "Practice left this season: {0}/{1}",
+  "life.practice.quota.exhausted": "No practice left this season. Come back next season.",
   "life.practice.result.noSave": "Could not save progress"
 }

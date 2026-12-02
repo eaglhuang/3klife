@@ -19,6 +19,7 @@ import {
     SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, startPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
 import type { PracticeRoundState } from '../LifeSkillPracticePanelModel';
+import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -40,9 +41,18 @@ const PRACTICE_CFG: LifeSkillPracticeConfig = parseLifeSkillPracticeConfig(pract
 
 type Page = 'pick' | 'playing' | 'result';
 
+/** 開啟面板的參數：武將必填；game 有值則略過選項頁直接開始（場景熱區入口）。 */
+export interface PracticeOpenOptions {
+    readonly generalId: string;
+    readonly game?: PracticeGameId;
+}
+
 export class LifeSkillPracticePanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
+    /** 練習的武將（場景裡點到的那位，PROG-2-10555）；結算與次數都記在他身上 */
+    private generalId = '';
+    private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
     private page: Page = 'pick';
@@ -71,21 +81,26 @@ export class LifeSkillPracticePanel extends Component {
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
     private readonly closeLbs: Label[] = [];
 
-    /** 開啟練習面板：掛在 parent 底下、覆蓋整個 parent；關閉即銷毀根節點。 */
-    public static open(parent: Node, t: Translate, onClose: () => void): LifeSkillPracticePanel {
+    /**
+     * 開啟練習面板：掛在 parent 底下、覆蓋整個 parent；關閉即銷毀根節點。
+     * opts.game 有值＝從場景熱區進來，直接開始該項練習；無值＝停在選項頁。
+     */
+    public static open(parent: Node, t: Translate, onClose: () => void, opts: PracticeOpenOptions): LifeSkillPracticePanel {
         const root = newUiNode('LifeSkillPractice', parent);
         const pui = parent.getComponent(UITransform);
         root.getComponent(UITransform)!.setContentSize(pui ? pui.width : 1280, pui ? pui.height : 720);
         const panel = root.addComponent(LifeSkillPracticePanel);
-        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); });
+        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); }, opts);
         return panel;
     }
 
-    public init(t: Translate, onClose: () => void): void {
+    public init(t: Translate, onClose: () => void, opts: PracticeOpenOptions): void {
         this.t = t;
         this.onClose = onClose;
+        this.generalId = opts.generalId;
         this.build();
         this.showPage('pick');
+        if (opts.game) this.start(opts.game);
     }
 
     /** 以父節點尺寸的比例定位：fx/fy 為左下角、fw/fh 為寬高（0～1）。 */
@@ -133,6 +148,7 @@ export class LifeSkillPracticePanel extends Component {
         const pick = this.makePage(panel, 'pick');
         this.pickSmithLb = this.button(pick, 'PickSmithing', 0.1, 0.5, 0.8, 0.14, C_BTN, () => this.start('smithing')).getChildByName('Text')!.getComponent(Label)!;
         this.pickFishLb = this.button(pick, 'PickFishing', 0.1, 0.3, 0.8, 0.14, C_BTN, () => this.start('fishing')).getChildByName('Text')!.getComponent(Label)!;
+        this.quotaLb = this.text(pick, 'Quota', 0.1, 0.19, 0.8, 0.07, 24, C_SUB);
         this.closeLbs.push(this.button(pick, 'CloseA', 0.3, 0.06, 0.4, 0.12, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
 
         const play = this.makePage(panel, 'playing');
@@ -177,11 +193,26 @@ export class LifeSkillPracticePanel extends Component {
             this.titleLb.string = this.t('life.practice.title');
             this.pickSmithLb.string = this.t('life.practice.smithing.name');
             this.pickFishLb.string = this.t('life.practice.fishing.name');
+            this.refreshQuota();
         }
         for (const lb of this.closeLbs) lb.string = this.t('life.practice.close');
     }
 
+    /** 本季剩餘次數顯示（換季即自動歸零，見 LifeSkillPracticeQuota） */
+    private refreshQuota(): void {
+        const session = services().session;
+        const left = session.practiceRemaining(this.generalId);
+        this.quotaLb.string = left > 0
+            ? this.t('life.practice.quota.left', String(left), String(PRACTICE_QUOTA_CFG.perGeneralPerSeason))
+            : this.t('life.practice.quota.exhausted');
+    }
+
     private start(game: PracticeGameId): void {
+        if (services().session.practiceRemaining(this.generalId) <= 0) {
+            this.showPage('pick');
+            this.refreshQuota();
+            return;
+        }
         this.state = startPracticeRound(newPracticeRound(), game);
         this.settled = false;
         this.titleLb.string = this.t(`life.practice.${game}.name`);
@@ -236,8 +267,7 @@ export class LifeSkillPracticePanel extends Component {
         if (!perf) return;
         const result = resolvePractice(PRACTICE_CFG, perf, Math.random);
         const session = services().session;
-        const generalId = session.roster[0]?.id ?? '';
-        const out = session.applyLifeSkillPractice(generalId, result.game, result);
+        const out = session.applyLifeSkillPractice(this.generalId, result.game, result);
         this.showResult(result.outcome, out);
     }
 
@@ -247,7 +277,7 @@ export class LifeSkillPracticePanel extends Component {
         if (!out.ok) {
             this.resultExp.string = '';
             this.resultLevel.string = '';
-            this.resultNote.string = this.t('life.practice.result.noSave');
+            this.resultNote.string = this.t(out.reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.practice.result.noSave');
             return;
         }
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));

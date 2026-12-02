@@ -19,7 +19,7 @@ import { LIFE_WORKS_SAVE_KEY, splitLifeSkillsSave } from './LifeWorks';
 import type { LifeSkillsSave } from './LifeWorks';
 import type { PracticeResult as PracticeEngineResult } from './LifeSkillPracticeEngine';
 
-export type ApplyPracticeRefusal = 'invalidGeneral' | 'invalidSkill' | 'invalidExp';
+export type ApplyPracticeRefusal = 'invalidGeneral' | 'invalidSkill' | 'invalidExp' | 'quotaExhausted';
 
 export interface ApplyPracticeOutcome {
     /** false＝輸入不合法，save 原樣回傳，未寫入任何經驗。 */

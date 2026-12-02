@@ -3884,5 +3884,9 @@
   "life.practice.result.level": "等級 {0} → {1}",
   "life.practice.result.levelUp": "升級了！",
   "life.practice.result.capped": "已達等級上限",
+  "life.practice.hotspot.smithing": "鍛造・點鐵砧",
+  "life.practice.hotspot.fishing": "釣魚・點釣竿",
+  "life.practice.quota.left": "本季剩餘 {0}／{1} 次",
+  "life.practice.quota.exhausted": "本季練習次數已用盡，下一季再來",
   "life.practice.result.noSave": "無法寫入存檔"
 }
