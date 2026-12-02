@@ -342,6 +342,10 @@ export class BattleScenePanel extends Component {
     }
 
     /** 各兵種出牌狀態（兵／糧費用章、缺額帶、灰化；doc_spec_1341） */
+    public setActiveSetMembers(templateIds: Iterable<string>): void {
+        this.tigerTallyComposite?.setActiveSetMembers(templateIds);
+    }
+
     public setDeployStatus(status: Readonly<Record<string, DeployShortfall>>): void {
         this.tigerTallyComposite?.setDeployStatus(status);
     }

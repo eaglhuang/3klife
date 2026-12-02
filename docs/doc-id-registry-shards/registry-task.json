@@ -18844,5 +18844,59 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10533.md",
     "title": "[PROG-2-10533] 生活場景美術：樂坊",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3554",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10586.md",
+    "title": "[PROG-2-10586] 單挑規格書 §6 R1／TC-DUEL-07 修訂為棋盤正中央，補自動出陣門檻",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3555",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10562.md",
+    "title": "[PROG-2-10562] 戰場綠格在非 100% 縮放（DPR≠1）／非 16:9 視窗是否錯位：重現與量化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3556",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10564.md",
+    "title": "[PROG-2-10564] 戰場 HUD 提示與天氣標籤重疊修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3557",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10566.md",
+    "title": "[PROG-2-10566] 戰場 Spine 兵種圖集合併",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3558",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10567.md",
+    "title": "[PROG-2-10567] 戰場棋盤上移：棋盤與地板底圖同步縮放平移，最下排部署格不被底排蓋住",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3559",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10569.md",
+    "title": "[PROG-2-10569] 戰場結算視窗與戰報面板對規格缺口檢查並補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3560",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10576.md",
+    "title": "[PROG-2-10576] 戰報／結算視窗以規格為準對齊並修日誌首行被切",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3561",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10578.md",
+    "title": "[PROG-2-10578] 單挑站位改站棋盤格內（原場邊站位被 HUD 蓋住）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3562",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10579.md",
+    "title": "[PROG-2-10579] 自動（委任）模式主將不一開戰就衝去單挑（暫定規則）",
+    "category": "task"
   }
 ]

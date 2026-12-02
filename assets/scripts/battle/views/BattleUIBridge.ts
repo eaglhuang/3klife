@@ -544,7 +544,7 @@ export class BattleUIBridge {
       );
       // 主將已經在棋盤上時寫「已出陣」，不寫「鎖定」，免得玩家以為功能被關掉（PROG-2-9331）
       const duelBlock = c.ctrl.generalDuelBlockReason();
-      c.battleScenePanel?.setDuelLocked?.(duelBlock !== null, duelBlock === 'already-deployed' ? '已出陣' : undefined);
+      c.battleScenePanel?.setDuelLocked?.(duelBlock !== null, duelBlock === 'already-deployed' ? services().i18n.t('battle.hud.duel_deployed') : undefined);
     }
   }
 
@@ -577,6 +577,7 @@ export class BattleUIBridge {
     const status: Record<string, DeployShortfall> = {};
     if (sortie) for (const type of DEPLOY_SUGGESTION_CANDIDATES) status[type] = describeDeployShortfall(sortie, { troopType: type });
     c.battleScenePanel.setDeployStatus(status);
+    if (c.ctrl) c.battleScenePanel.setActiveSetMembers?.(c.ctrl.activePlayerTallySetMemberIds);
   }
 
   public playTurnBanner(faction: Faction): void {

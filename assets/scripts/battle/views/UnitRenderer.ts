@@ -163,7 +163,7 @@ interface UnitView {
 }
 
 /** 部署登場前的隱藏縮放（與登場動畫起點 0.01 同量級，非 0 以免矩陣退化） */
-const DEPLOY_HIDDEN_SCALE = new Vec3(0.01, 0.01, 0.01);
+const DEPLOY_HIDDEN_SCALE = new Vec3(BATTLE_VISUAL_TIMING.deployAppearStartRatio, BATTLE_VISUAL_TIMING.deployAppearStartRatio, BATTLE_VISUAL_TIMING.deployAppearStartRatio);
 
 interface UnitShapeProfile {
   bodyScale: Vec3;
@@ -605,11 +605,12 @@ export class UnitRenderer extends Component {
     // PROG-2-9715：主將不從天上落下，改由 lateUpdate 從待命點衝到出陣格
     if (!this.isGeneralAvatarUnit(unit)) this.spineUnits.deploy(unit.id);
     const targetScale = view.worldNode.scale.clone();
-    view.worldNode.setScale(new Vec3(targetScale.x * 0.01, targetScale.y * 0.01, targetScale.z * 0.01));
+    const startRatio = BATTLE_VISUAL_TIMING.deployAppearStartRatio;
+    view.worldNode.setScale(new Vec3(targetScale.x * startRatio, targetScale.y * startRatio, targetScale.z * startRatio));
     this.updateFloodRaft(view, unit);
 
     tween(view.worldNode)
-      .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale })
+      .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale }, { easing: BATTLE_VISUAL_TIMING.deployAppearEasing })
       .start();
   }
 
