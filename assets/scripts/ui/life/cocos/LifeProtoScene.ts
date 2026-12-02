@@ -53,6 +53,7 @@ import {
 } from '../LifeStreetModel';
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
+import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
@@ -178,6 +179,8 @@ export class LifeProtoScene extends Component {
     private btnSeason!: Node;
     private btnSlotLabel!: Label;
     private btnSeasonLabel!: Label;
+    private btnPractice: Node | null = null;
+    private btnPracticeLabel: Label | null = null;
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -373,6 +376,12 @@ export class LifeProtoScene extends Component {
         this.btnSlotLabel = a.label;
         this.btnSeason = b.box;
         this.btnSeasonLabel = b.label;
+        // 生活技能最小練習入口（PROG-2-10555）：右下角，緊鄰回大廳鈕左側
+        const pr = makeBox(this.node, 'LifePracticeBtn', new Color(150, 110, 50, 235));
+        this.btnPracticeLabel = makeLabel(pr, 'Text', 26, new Color(255, 255, 255, 255));
+        this.btnPracticeLabel.string = this.t('life.practice.entry');
+        pr.on(Node.EventType.TOUCH_END, () => this.openPractice());
+        this.btnPractice = pr;
         const sbox = newUiNode('LifeStats', this.node);
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
     }
@@ -768,6 +777,10 @@ export class LifeProtoScene extends Component {
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnBack, w / 2 - bw - w * 0.02, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnBackLabel, bw, bh, 6);
+            if (this.btnPractice && this.btnPracticeLabel) {
+                placeBox(this.btnPractice, w / 2 - bw * 2 - w * 0.02 - 12, -h / 2 + h * 0.03, bw, bh);
+                fitLabel(this.btnPracticeLabel, bw, bh, 6);
+            }
         }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
@@ -784,6 +797,12 @@ export class LifeProtoScene extends Component {
             placeBox(sb, x0, y0 - 40, Math.max(300, w * 0.4), 34);
             fitLabel(this.statsLabel, Math.max(300, w * 0.4), 34, 4);
         }
+    }
+
+    /** 開生活技能練習面板（同時只開一個） */
+    private openPractice(): void {
+        if (this.node.getChildByName('LifeSkillPractice')) return;
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined);
     }
 
     /** 回到某格的站位（換尺寸時） */

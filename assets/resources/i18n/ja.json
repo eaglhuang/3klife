@@ -3798,5 +3798,22 @@
   "lineage.beast.stage.2": "伝承覚醒",
   "lineage.beast.stage.3": "加冠",
   "lineage.debut.banner": "初陣揚名",
-  "lineage.debut.latent": "潜在能力が目覚め始めた。学府の伝承爆発が成就すれば常に姿を現すようになる。"
+  "lineage.debut.latent": "潜在能力が目覚め始めた。学府の伝承爆発が成就すれば常に姿を現すようになる。",
+  "life.practice.entry": "練習",
+  "life.practice.title": "生活練習",
+  "life.practice.close": "閉じる",
+  "life.practice.smithing.name": "鍛冶",
+  "life.practice.smithing.hint": "熱ゲージが赤い区間に入ったら金床をタップ。5回打とう。",
+  "life.practice.smithing.strike": "打つ",
+  "life.practice.fishing.name": "釣り",
+  "life.practice.fishing.hint": "押し続けて巻き取り、進度を満タンに。張力が満ちると糸が切れる。",
+  "life.practice.fishing.hold": "押して巻く",
+  "life.practice.result.success": "練習成功",
+  "life.practice.result.draw": "ぎりぎり合格",
+  "life.practice.result.fail": "練習失敗",
+  "life.practice.result.exp": "経験値 +{0}",
+  "life.practice.result.level": "レベル {0} → {1}",
+  "life.practice.result.levelUp": "レベルアップ！",
+  "life.practice.result.capped": "レベル上限に到達",
+  "life.practice.result.noSave": "セーブできませんでした"
 }

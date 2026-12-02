@@ -18,6 +18,7 @@ import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createLifeSkillPracticeEngineSuite } from './LifeSkillPracticeEngine.test';
 import { createLifeSkillPracticeSaveSuite } from './LifeSkillPracticeSave.test';
+import { createLifeSkillPracticePanelModelSuite } from './LifeSkillPracticePanelModel.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
 import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
@@ -123,6 +124,7 @@ if (typeof window === 'undefined') {
     runner.register(createLifeSkillWorksSuite());
     runner.register(createLifeSkillPracticeEngineSuite());
     runner.register(createLifeSkillPracticeSaveSuite());
+    runner.register(createLifeSkillPracticePanelModelSuite());
     runner.register(createLifeSceneLinesSuite());
     runner.register(createAcademyMentorResonanceGlowSuite());
     runner.register(createHeroRequestsSuite());

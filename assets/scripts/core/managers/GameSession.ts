@@ -189,6 +189,9 @@ import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplo
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { LifeSkillBook } from '../life/LifeSkills';
 import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
+import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
+import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
 import { parseOccupancyMatrix, type OccupancyMatrixV1 } from '../../shared/occupancy/OccupancyMatrix';
 import { parseFamilyConfig, spouseCapFor, type FamilyConfigV1 } from '../../shared/family/FamilyConfig';
 import { checkMatchmakerTrigger, type MatchmakerPromptType } from '../systems/MatchmakerGuideManager';
@@ -2205,6 +2208,16 @@ export class GameSession implements AcademyRecordPort {
     private _lifeSkills: LifeSkillBook = new LifeSkillBook();
 
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
+
+    /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks);
+        const out = applyPracticeResult(current, generalId, skillId, result);
+        if (!out.ok || !out.save) return out;
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        if (this._autoSave && this._save) void this.save();
+        return out;
+    }
 
     /** 配方作品帳本（QLIFE-05，PROG-2-10361）：存在 lifeSkills 欄位的 lifeWorks 鍵下，不另開存檔欄位 */
     private _lifeWorks: LifeWorksLedger = new LifeWorksLedger();
