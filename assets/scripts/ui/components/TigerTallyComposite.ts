@@ -67,7 +67,7 @@ const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
 /** 狀態小標：第一枚右緣與卡右緣的距離，留給右上角的稀有度字樣（PROG-2-10583） */
-const STATE_TAG_RARITY_INSET = 44;
+const STATE_TAG_RARITY_INSET = 38;
 /** 狀態小標最多同時顯示幾枚（第三列起會壓到共鳴字樣） */
 const STATE_TAG_MAX_SHOWN = 2;
 /** 卡圖當背景層的基礎暗化（乘色），讓前景文字讀得清楚 */
@@ -269,7 +269,7 @@ export class TigerTallyComposite extends CompositePanel {
             gold: new Color(232, 200, 110, 255),
             muted: new Color(190, 190, 200, 255),
         };
-        const lineH = 22;
+        const lineH = 20;
         const lines = result.tags.slice(0, STATE_TAG_MAX_SHOWN).map((tag) => (tag.state === 'Downgrade'
             ? `${t(tag.key)}：${t('ui.tally.state.downgrade_to')}` : tag.state === 'Locked' ? `🔒 ${t(tag.key)}` : t(tag.key)));
         // 小標池：夠用就重用、不夠才補，不每次重建（手機記憶體）
@@ -278,7 +278,7 @@ export class TigerTallyComposite extends CompositePanel {
             n.layer = cardNode.layer;
             n.addComponent(UITransform).setAnchorPoint(1, 1);
             const label = n.addComponent(Label);
-            label.fontSize = 16;
+            label.fontSize = 14;
             label.lineHeight = lineH;
             label.isBold = true;
             label.overflow = Label.Overflow.NONE;
