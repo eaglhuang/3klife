@@ -21,6 +21,7 @@ import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
 import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
+import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
@@ -124,6 +125,7 @@ if (typeof window === 'undefined') {
     runner.register(createAcademyMentorResonanceGlowSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
+    runner.register(createLineageInheritanceRateSuite());
     runner.register(createSupportActiveSkillSuite());
     runner.register(createBattleSupportRowSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
