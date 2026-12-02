@@ -283,7 +283,7 @@ export class TurnFlowManager {
         : `已部署 ${progress.used}/${progress.limit}，可繼續部署或按結束回合`;
     if (showAutoHint) {
       // 兵力用完：置中提示一句即將自動結束回合（走 i18n），並鎖住結束回合鈕直到推進收尾
-      c.deployRuntime?.showToast(services().i18n.t(AUTO_END_TURN_HINT_KEY), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: 'center' });
+      c.deployRuntime?.showToast(services().i18n.t(AUTO_END_TURN_HINT_KEY), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: 'center', transient: true });
     } else if (text) {
       c.deployRuntime?.showToast(text, BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec);
     }

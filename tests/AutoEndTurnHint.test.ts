@@ -123,6 +123,10 @@ export function createAutoEndTurnHintSuite(): TestSuite {
         }
         const flowSrc = readFileSync(join(__dirname, '../assets/scripts/battle/views/TurnFlowManager.ts'), 'utf8');
         assert.contains(flowSrc, 'setEndTurnLocked');
+        assert.contains(flowSrc, "{ placement: 'center', transient: true }");
+        const toastSrc = readFileSync(join(__dirname, '../assets/scripts/ui/components/ToastMessageComposite.ts'), 'utf8');
+        assert.contains(toastSrc, 'filter((t) => !t.transient)');
+        assert.contains(toastSrc, 'if (toast.transient && (this._holdTimer');
         const compSrc = readFileSync(join(__dirname, '../assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
         assert.contains(compSrc, 'public setEndTurnLocked');
     });
