@@ -13,6 +13,7 @@
  */
 
 import type { SeasonStats } from './BattleSeasonStats';
+import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
 
 export interface BattlePerformance {
     kills: number;
@@ -90,9 +91,9 @@ export class BattlePerformanceTracker {
 
 /** 結算面板的本場戰績一行 */
 /** turns 有給（正整數）時附上本場回合數（主戰場UI規格書 §4.2 結算「擊殺數、回合數」，PROG-2-1871） */
-export function formatPerformance(performance: BattlePerformance, turns?: number): string {
-    const base = `本場戰績：斬敵 ${performance.kills}｜傷害 ${performance.damageDealt}｜守護 ${guardianPowerOf(performance)}`;
-    return turns !== undefined && Number.isFinite(turns) && turns > 0 ? `${base}｜回合 ${Math.floor(turns)}` : base;
+export function formatPerformance(performance: BattlePerformance, turns?: number, tr: LineTranslate = ZH_LINE_TRANSLATE): string {
+    const base = tr('settle.perf.line', '本場戰績：斬敵 {0}｜傷害 {1}｜守護 {2}', performance.kills, performance.damageDealt, guardianPowerOf(performance));
+    return turns !== undefined && Number.isFinite(turns) && turns > 0 ? `${base}${tr('settle.perf.turns', '｜回合 {0}', Math.floor(turns))}` : base;
 }
 
 // ── 公式 ───────────────────────────────────────────────────────────────────

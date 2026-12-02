@@ -53,22 +53,77 @@ const REWARD_PREFIX = /^(戰後獎賞|戰利品|獎勵|獲得|掉落|首勝|額�
 const MAX_KEY_CHARS = 8;
 const VALUE_SEPARATOR = '　·　';
 
-/** 判斷一行明細屬於哪一區 */
-export function classifyResultLine(line: string): ResultSectionId {
+/** 行首字翻譯器（key, 繁中原文）；與 LineTranslate 的 key 共用同一套鍵 */
+export type ResultHeadTranslate = (key: string, zh: string) => string;
+
+/**
+ * 各區行首字的翻譯鍵：產生端（戰績、兵力、戰後獎賞）用同一個鍵組字，分區時才認得出譯文行首。
+ * 譯文與繁中相同時不額外加規則，所以繁中分區結果與改版前一致。
+ */
+const HEAD_KEYS: Readonly<Record<'battle' | 'troops' | 'rewards', readonly { key: string; zh: string }[]>> = {
+    battle: [{ key: 'settle.head.battle', zh: '本場戰績' }],
+    troops: [
+        { key: 'settle.head.pool', zh: '出征軍勢' },
+        { key: 'settle.head.city', zh: '城市兵源' },
+        { key: 'settle.head.wounded', zh: '傷兵' },
+        { key: 'settle.head.refund', zh: '兵源回扣' },
+    ],
+    rewards: [
+        { key: 'settle.aft.head.win', zh: '戰後獎賞' },
+        { key: 'settle.aft.head.draw', zh: '戰後犒賞' },
+        { key: 'settle.aft.head.loss', zh: '戰敗代價' },
+        { key: 'settle.head.loot', zh: '戰利品' },
+    ],
+};
+const TALLY_WORD: { key: string; zh: string } = { key: 'settle.sortie.deployed', zh: '投入' };
+
+interface ExtraHeads {
+    battle: readonly string[];
+    troops: readonly string[];
+    rewards: readonly string[];
+    /** 兵力分項行的「：投入」標記（譯文不同時才有） */
+    tally: readonly string[];
+}
+
+const NO_EXTRA_HEADS: ExtraHeads = { battle: [], troops: [], rewards: [], tally: [] };
+
+/** 譯文與繁中不同時才加入行首規則（繁中路徑不變） */
+function extraHeadsOf(translate?: ResultHeadTranslate): ExtraHeads {
+    if (!translate) return NO_EXTRA_HEADS;
+    const words = (list: readonly { key: string; zh: string }[]): string[] =>
+        list.map((h) => translate(h.key, h.zh)).filter((t) => t && t.length > 0 && !list.some((h) => h.zh === t));
+    const tallyWord = translate(TALLY_WORD.key, TALLY_WORD.zh);
+    return {
+        battle: words(HEAD_KEYS.battle),
+        troops: words(HEAD_KEYS.troops),
+        rewards: words(HEAD_KEYS.rewards),
+        tally: tallyWord && tallyWord !== TALLY_WORD.zh ? [`：${tallyWord}`] : [],
+    };
+}
+
+/** 判斷一行明細屬於哪一區（translate 不傳時只認繁中行首） */
+export function classifyResultLine(line: string, translate?: ResultHeadTranslate): ResultSectionId {
     const text = line.trim();
-    if (BATTLE_PREFIX.test(text)) return 'battle';
-    if (TROOP_PREFIX.test(text) || /^[^：]{1,8}：投入/.test(text)) return 'troops';
-    if (REWARD_PREFIX.test(text)) return 'rewards';
+    const extra = extraHeadsOf(translate);
+    const starts = (heads: readonly string[]): boolean => heads.some((h) => text.startsWith(h));
+    if (BATTLE_PREFIX.test(text) || starts(extra.battle)) return 'battle';
+    if (TROOP_PREFIX.test(text) || /^[^：]{1,8}：投入/.test(text) || starts(extra.troops) || extra.tally.some((t) => text.includes(t))) return 'troops';
+    if (REWARD_PREFIX.test(text) || starts(extra.rewards)) return 'rewards';
     return 'other';
 }
 
 /** 拆欄名：「虎豹騎：投入 1200｜返還 1200」→ key 虎豹騎；「出征軍勢 3000｜返還 2300」→ key 出征軍勢 */
-export function splitResultRow(line: string): ResultDetailRow {
+export function splitResultRow(line: string, heads: readonly string[] = []): ResultDetailRow {
     const text = line.trim();
     const colon = text.indexOf('：');
     let key = '';
     let value = text;
-    if (colon > 0 && colon <= MAX_KEY_CHARS) {
+    // 譯文行首（如 en「Sortie force」）整段當欄名，不受繁中 8 字上限限制；需接空白或「：」才算
+    const head = [...heads].sort((a, b) => b.length - a.length).find((h) => text.startsWith(h) && (text[h.length] === ' ' || text[h.length] === '：'));
+    if (head) {
+        key = head;
+        value = text.slice(head.length + 1);
+    } else if (colon > 0 && colon <= MAX_KEY_CHARS) {
         key = text.slice(0, colon);
         value = text.slice(colon + 1);
     } else if (/^\S{1,6} [+\-−]?\d/.test(text) && !text.includes('｜')) {
@@ -89,14 +144,15 @@ export function splitResultRow(line: string): ResultDetailRow {
 }
 
 /** 整份明細分區；空區段不輸出，順序固定為戰況→兵力→獎勵→戰後紀事 */
-export function buildResultSections(lines: readonly string[]): ResultDetailSection[] {
+export function buildResultSections(lines: readonly string[], translate?: ResultHeadTranslate): ResultDetailSection[] {
     const buckets = new Map<ResultSectionId, ResultDetailRow[]>();
     for (const raw of lines) {
         for (const line of raw.split('\n')) {
             if (line.trim().length === 0) continue;
-            const id = classifyResultLine(line);
+            const id = classifyResultLine(line, translate);
             const rows = buckets.get(id) ?? [];
-            rows.push(splitResultRow(line));
+            const extra = extraHeadsOf(translate);
+            rows.push(splitResultRow(line, [...extra.battle, ...extra.troops, ...extra.rewards]));
             buckets.set(id, rows);
         }
     }

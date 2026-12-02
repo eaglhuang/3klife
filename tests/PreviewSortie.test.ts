@@ -47,7 +47,7 @@ export function createPreviewSortieSuite(): TestSuite {
     suite.test('戰後結算：模擬帳本只顯示戰況，不傳給 recordBattle（不寫回兵源糧草）', () => {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.isTrue(bridge.includes('const sortie = previewSortie ? null : fieldSortie;'));
-        assert.isTrue(bridge.includes('formatSortieSummary(fieldSortie)'));
+        assert.isTrue(bridge.includes('formatSortieSummary(fieldSortie, this._lineTranslate)'));
         const ctrl = read('assets/scripts/battle/controllers/BattleController.ts');
         assert.isTrue(ctrl.includes('this.previewSortie = options.preview === true;'));
         assert.isTrue(ctrl.includes('this.previewSortie = false;'));
