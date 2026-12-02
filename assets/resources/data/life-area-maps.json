@@ -36,7 +36,7 @@
         {
           "id": "gov_dais",
           "nameKey": "life.scene.gov_dais",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_stable",
@@ -58,7 +58,7 @@
         {
           "id": "mil_barracks",
           "nameKey": "life.scene.mil_barracks",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_range",
@@ -78,7 +78,7 @@
         {
           "id": "mil_city",
           "nameKey": "life.scene.mil_city",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_beacon",
@@ -140,7 +140,7 @@
         {
           "id": "mkt_grocery",
           "nameKey": "life.scene.mkt_grocery",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_pharmacy",
@@ -200,7 +200,7 @@
         {
           "id": "mkt_post",
           "nameKey": "life.scene.mkt_post",
-          "hasArt": false,
+          "hasArt": true,
           "subActivityOf": "mkt_horse"
         },
         {
@@ -327,7 +327,7 @@
         {
           "id": "out_farm",
           "nameKey": "life.scene.out_farm",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_bamboo",

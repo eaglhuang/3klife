@@ -18664,5 +18664,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10506.md",
     "title": "[PROG-2-10506] 生活場景美術：論道茶館",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3535",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10509.md",
+    "title": "[PROG-2-10509] 生活場景美術：點將台",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3536",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10510.md",
+    "title": "[PROG-2-10510] 生活場景美術：農地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3537",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10511.md",
+    "title": "[PROG-2-10511] 生活場景美術：兵營",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3538",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10512.md",
+    "title": "[PROG-2-10512] 生活場景美術：驛站",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3539",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10513.md",
+    "title": "[PROG-2-10513] 生活場景美術：城門",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3540",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10514.md",
+    "title": "[PROG-2-10514] 生活場景美術：戶外市集",
+    "category": "task"
   }
 ]

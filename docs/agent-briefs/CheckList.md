@@ -168,3 +168,13 @@
 - [PROG-2-10504](tasks/PROG/PROG-2-10504.md)：學府 `edu_academy`
 - [PROG-2-10505](tasks/PROG/PROG-2-10505.md)：渡口碼頭 `out_ferry`
 - [PROG-2-10506](tasks/PROG/PROG-2-10506.md)：論道茶館 `mkt_teahouse`
+
+## 生活場景美術第二批（PM 2026-12-02）
+
+- 同規格六張共用單一 Draft PR #2973（CI 執行中）；PM 已裁定城門使用既有 `mil_city`、市集使用既有 `mkt_grocery`，不新增場景。PR 說明需揭露 catalog 名稱與畫面表現差異。
+- [PROG-2-10509](tasks/PROG/PROG-2-10509.md)：點將台 `gov_dais`
+- [PROG-2-10510](tasks/PROG/PROG-2-10510.md)：農地 `out_farm`
+- [PROG-2-10511](tasks/PROG/PROG-2-10511.md)：兵營 `mil_barracks`
+- [PROG-2-10512](tasks/PROG/PROG-2-10512.md)：驛站 `mkt_post`（子活動：`mkt_horse`）
+- [PROG-2-10513](tasks/PROG/PROG-2-10513.md)：城門 `mil_city`（畫城門入口與城牆）
+- [PROG-2-10514](tasks/PROG/PROG-2-10514.md)：戶外市集 `mkt_grocery`（畫戶外攤列）
