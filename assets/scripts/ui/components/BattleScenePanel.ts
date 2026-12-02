@@ -387,6 +387,11 @@ export class BattleScenePanel extends Component {
         this.actionCommandComposite?.setDuelLocked(locked, lockedText);
     }
 
+    /** 結束回合鈕灰化（PROG-2-10557）：轉給操作區 */
+    public setEndTurnLocked(locked: boolean): void {
+        this.actionCommandComposite?.setEndTurnLocked(locked);
+    }
+
     // ── 私有事件處理 ─────────────────────────────────────────
 
     /**

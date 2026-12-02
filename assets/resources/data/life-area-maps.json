@@ -100,7 +100,7 @@
         {
           "id": "mkt_street",
           "nameKey": "life.scene.mkt_street",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_inn",
@@ -110,7 +110,7 @@
         {
           "id": "mkt_tavern",
           "nameKey": "life.scene.mkt_tavern",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_theater",
@@ -120,7 +120,7 @@
         {
           "id": "mkt_teahouse",
           "nameKey": "life.scene.mkt_teahouse",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_tailor",
@@ -130,7 +130,7 @@
         {
           "id": "mkt_smithy",
           "nameKey": "life.scene.mkt_smithy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_carpenter",
@@ -223,7 +223,7 @@
         {
           "id": "edu_academy",
           "nameKey": "life.scene.edu_academy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_tutor",
@@ -362,7 +362,7 @@
         {
           "id": "out_ferry",
           "nameKey": "life.scene.out_ferry",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_steppe",

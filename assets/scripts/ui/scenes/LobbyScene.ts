@@ -370,7 +370,7 @@ import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
 import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree } from '../components/character-ds3/Ds3BloodlineTree';
 import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
-import { SAGE_VOICE, popupSpeakerLine } from '../../core/systems/PopupSpeakerLine';
+import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
 import { getStarterYouthConfig } from '../../core/services/StarterYouthService';
 import { BLOODLINE_TREE_OPEN_LINE } from '../../core/systems/BloodlineTreeSlots';
 import { delegateSchedule } from '../../core/systems/AutoNurture';
@@ -3422,7 +3422,7 @@ export class LobbyScene extends Component {
             const blurb = option ? i18n.t(blurbKey) : '';
             const intro = option && blurb !== blurbKey ? blurb : option ? `${option.name} ${option.title}` : '';
             // 第二行改由少年自己說一句（自稱依性別、性格、14 歲代入），頭像掛在這一列左側（PROG-2-10129）
-            const line = option ? popupSpeakerLine('youth-pick', popupVoiceOf(this._generals.find(g => g.id === option.id), { age: getStarterYouthConfig().age }), key => i18n.t(key)) : '';
+            const line = option ? popupSpeakerLineForGeneral('youth-pick', option.id, popupVoiceOf(this._generals.find(g => g.id === option.id), { age: getStarterYouthConfig().age }), key => i18n.t(key)) : '';
             texts[`youthPickLabel${i}`] = option ? `【${i18n.t(`ui.opening.youth_pick.career.${option.career}`)}】${intro}${line ? `
 「${line}」` : ''}` : '';
             const button = host.binder?.getNode(`btnYouthPick${i}`);
