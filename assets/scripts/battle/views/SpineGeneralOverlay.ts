@@ -7,6 +7,7 @@ import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeplo
 import { UnitSpineConfig } from '../shared/UnitPresentationConfig';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
+import { loadSkeletonData } from './SpineSharedAtlas';
 import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
@@ -216,7 +217,7 @@ export class SpineUnitOverlay {
     const paths = new Map<string, UnitSpineConfig>();
     for (const config of configs) if (!this.failed.has(config.path) && !this.preloaded.has(config.path)) paths.set(config.path, config);
     const jobs = Array.from(paths.values()).map(config => new Promise<void>(resolve => {
-      resources.load(config.path, sp.SkeletonData, (err, data) => {
+      loadSkeletonData(config.path, (err, data) => {
         if (err || !data) { resolve(); return; }
         data.addRef();
         this.preloaded.set(config.path, data);
@@ -801,7 +802,7 @@ export class SpineUnitOverlay {
     const parent = this.getParent();
     if (!parent || this.failed.has(entry.config.path)) return;
     entry.loading = true;
-    resources.load(entry.config.path, sp.SkeletonData, (err, data) => {
+    loadSkeletonData(entry.config.path, (err, data) => {
       entry.loading = false;
       if (this.entries.get(id) !== entry || !parent.isValid) { this.finishLoading(entry, false); return; }
       if (err || !data) {
