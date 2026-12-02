@@ -3,7 +3,7 @@
   "provisional": true,
   "note": "生活技能練習熱區（PROG-2-10555）：座標為場景全畫面的 0～1 比例（x,y 為左下角，w,h 為寬高）；sceneId 須與場景切換結果相同才顯示。位置由美術／Antigravity 微調。",
   "hotspots": [
-    { "id": "smithing_anvil", "sceneId": "mkt_smithy", "game": "smithing", "labelKey": "life.practice.hotspot.smithing", "x": 0.74, "y": 0.52, "w": 0.105, "h": 0.16 },
+    { "id": "smithing_anvil", "sceneId": "mkt_smithy", "game": "smithing", "labelKey": "life.practice.hotspot.smithing", "x": 0.4, "y": 0.5, "w": 0.105, "h": 0.09 },
     { "id": "fishing_rod", "sceneId": "out_ferry", "game": "fishing", "labelKey": "life.practice.hotspot.fishing", "x": 0.18, "y": 0.5, "w": 0.16, "h": 0.2 }
   ]
 }
