@@ -38,7 +38,7 @@
 | 欄位 | 型別 | 說明 | 建議範圍／預設 |
 | --- | --- | --- | --- |
 | `activeSlot` | `boolean` | 是否為底排主動技 | 預設 `false`；只有標記者才會出現發動鈕 |
-| `cooldownTurns` | `int` | 冷卻回合數（回合制，與戰場回合一致） | 建議 3–5；**數值由 PM 設計** |
+| `activeCooldown` | `int` | 冷卻回合數，單位為**回合**（與戰場回合一致）。發動後進入冷卻，每個戰場回合倒數 1，倒數到 0 即可再次發動 | 建議 3–5；冷卻數字為**暫定值，由 PM／企劃設計** |
 | `activeTargetMode` | `enum` | `self`／`ally`／`enemyTile`／`auto` | v1 只做 `self`、`auto`（見 §8.1.5） |
 | `activeRange` | `int` | 格數範圍，僅 `enemyTile`／`ally` 用 | 建議 1–3 格；**PM 設計** |
 | `activeEffectId` | `string` | 指向效果表（沿用既有 `battleSkillId` 機制） | 必須是既有或新增的效果表 ID |
@@ -47,7 +47,7 @@
   1. 戰法槽中標記 `activeSlot: true` 的招（優先，不新增欄位給武將）。
   2. 傳承招（PROG-2 傳承系統）標記為主動者。
 - **沒有資料時的預設**：該將 `activeSlot` 不存在或為假 → 不顯示冷卻環與發動鈕（槽仍可點開彈卡，只顯示戰法列表）。不得以硬編碼補預設技能。
-- 戰場 runtime 的 `SupportCooldown` 以 `{ remaining, total }` 傳入（`BattleSupportRow.ts` 既有型別），`total = cooldownTurns`，`remaining` 由戰場回合計時器遞減。
+- 戰場 runtime 的 `SupportCooldown` 以 `{ remaining, total }` 傳入（`BattleSupportRow.ts` 既有型別），`total = activeCooldown`，`remaining` 由戰場回合計時器遞減。
 
 #### 8.1.3 與冷卻／手動／委任（自動）模式的互動
 
@@ -192,7 +192,7 @@
 | A-1 | v1 是否做 `enemyTile` 目標模式 | 先只做 `self`／`auto`，目標模式留 v2 |
 | A-2 | 主動技來源：戰法槽標記 vs 傳承招 | 先用戰法槽標記（`activeSlot`），傳承招後補 |
 | A-3 | 冷卻中發動鈕：隱藏還是灰階禁用 | 灰階禁用並顯示剩餘回合（資訊較完整） |
-| A-4 | `cooldownTurns` 與各招數值 | PM 設計，建議 3–5 回合 |
+| A-4 | `activeCooldown` 與各招數值 | PM 設計，建議 3–5 回合（暫定值） |
 | B-1 | 指揮指令最終清單（3 或 4 顆） | 以 §8.3.1 草案為準，PM 確認 |
 | B-2 | `battle-ui-appendix.md` §6.3 智謀條位置與 §2.4 衝突 | 先修正 §6.3 描述再做 B |
 | B-3 | 計謀鈕展開小盤在 812×375 的可用寬 | 實作前實測 |
