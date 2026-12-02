@@ -115,7 +115,6 @@ class LayerOverlayLoader implements IOverlayLoader {
     }
 }
 
-@ccclass('LifeProtoScene')
 /** 練習熱區的資料列（life-practice-hotspots.json） */
 interface PracticeSpot {
     readonly id: string;
@@ -128,6 +127,7 @@ interface PracticeSpot {
     readonly h: number;
 }
 
+@ccclass('LifeProtoScene')
 export class LifeProtoScene extends Component {
     private readonly cfg = streetJson as unknown as StreetConfig;
     private t: Translate = (k) => k;

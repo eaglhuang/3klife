@@ -8,7 +8,7 @@
  *  - 版面以父節點比例（0～1）定位，不寫死像素，保留日後直式／橫式覆寫的空間；
  *  - 文字全走 i18n key（t 由外部注入）。
  */
-import { Color, Component, Label, Node, UITransform } from 'cc';
+import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
 import type { LifeSkillPracticeConfig, PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
@@ -47,6 +47,9 @@ export interface PracticeOpenOptions {
     readonly game?: PracticeGameId;
 }
 
+const { ccclass } = _decorator;
+
+@ccclass('LifeSkillPracticePanel')
 export class LifeSkillPracticePanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
