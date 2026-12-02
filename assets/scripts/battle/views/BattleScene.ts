@@ -27,6 +27,7 @@ import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
 import { setBattleTimeScale } from './BattleTimeScale';
@@ -577,6 +578,8 @@ export class BattleScene extends Component {
         throw new Error('戰鬥 HUD 初始化逾時');
       }
       await this.battleScenePanel?.actionCommandComposite?.waitUntilReady(15000);
+      // 首次繪製才編譯的 GPU 著色器（單位網格、遮罩、3D 粒子）與手牌兵模在載入畫面蓋著時先備好（PROG-2-10590）；失敗只警告
+      if (!isBattleCaptureMode) await warmBattleShaders(this.node, this.getCanvasNode(), pg.id, handLoadout.cards).catch(() => undefined);
       // 確保所有在非同步建構完成後才就緒的 HUD 與行動指令元件同步到初始戰鬥數值（Issue #2159）
       this.refreshBattleViews();
       SceneLoadProgress.step();
