@@ -220,7 +220,8 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
   const cacheKey = `${dir}/${skeleton}${tint ? `#${tint.r},${tint.g},${tint.b}` : ''}`;
   const cached = soldierCache.get(cacheKey);
   if (cached) return cached;
-  const config: UnitSpineConfig = { path: `spine/soldiers/${dir}/${skeleton}`, displayScale: 0.1, labelToFoot: 150, footOffset: { x: 0, y: 0 },
+  // 使用者 12/02 裁決：騎兵小兵與騎馬武將同比例（與 mountedConfig 同為 0.17）。
+  const config: UnitSpineConfig = { path: `spine/soldiers/${dir}/${skeleton}`, displayScale: 0.17, labelToFoot: 150, footOffset: { x: 0, y: 0 },
     walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', squad: CAVALRY_SQUAD_SLOTS,
     footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, ...(tint ? { tint } : {}),
     clips: {
