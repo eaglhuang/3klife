@@ -458,7 +458,7 @@ export class ResultPopupComposite extends CompositePanel {
             this._fillHeader(this._takeRow(content, used++), tr('ui.result.hl.title', '戰報重點'), width, style);
             hl.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));
         }
-        for (const section of hl && !this._detailExpanded ? [] : buildResultSections(lines)) {
+        for (const section of hl && !this._detailExpanded ? [] : buildResultSections(lines, tr)) {
             const title = RESULT_SECTION_TITLE[section.id];
             this._fillHeader(this._takeRow(content, used++), tr(title.key, title.fallback), width, style);
             section.rows.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));

@@ -18976,5 +18976,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10590.md",
     "title": "[PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3584",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10615.md",
+    "title": "[PROG-2-10615] 戰場結算明細與一般勝敗橫幅 i18n",
+    "category": "task"
   }
 ]
