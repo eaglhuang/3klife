@@ -18568,5 +18568,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10517.md",
     "title": "[PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3507",
+    "path": "docs/tasks/academy-school-events-engine_task.md",
+    "title": "任務卡：academy-school-events-engine（PROG-2-10535）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3508",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10534.md",
+    "title": "[PROG-2-10534] 生活技能最小練習純邏輯引擎（包 5，依 #2970 草案）",
+    "category": "task"
   }
 ]
