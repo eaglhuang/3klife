@@ -2273,6 +2273,19 @@ export class BattleController {
     return 'player-win';
   }
 
+  /** 僅限 QA 掛鉤：強制我方戰敗，走正式結算路徑（結算窗缺口檢查用，PROG-2-10569） */
+  public qaForcePlayerDefeat(): BattleResult {
+    if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
+    this.pendingEnemyTurnResult = null;
+    this.pendingAdvanceTurnResult = null;
+    this.commitBattleResult('enemy-win');
+    if (!this.state.battleEndAnnounced) {
+      this.state.battleEndAnnounced = true;
+      services().event.emit(EVENT_NAMES.BattleEnded, { result: 'enemy-win' });
+    }
+    return 'enemy-win';
+  }
+
   private checkVictory(): BattleResult {
     // 主將生命歸 0 就先記被擒，「力竭被擒」才會排在「戰鬥結束」那行之前（PROG-2-9395）
     this.recordTroopCaptures();

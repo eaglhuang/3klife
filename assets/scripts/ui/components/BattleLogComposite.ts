@@ -19,7 +19,9 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：BattleRightPanel，含 BattleLog + 控制列
  */
-import { _decorator, Button, Label, Node, ScrollView, tween, UIOpacity, UITransform, Widget } from "cc";
+import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
+import { styleBattleDialogButton } from './BattleDialogStyle';
+import { computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -29,6 +31,16 @@ import { BattleButtonStyle } from './BattleButtonStyle';
 import type { BattleIconId } from './BattleButtonIcons';
 
 const { ccclass, property } = _decorator;
+
+/** 取翻譯；缺鍵用預設中文 */
+function trLog(key: string, fallback: string): string {
+  try {
+    const text = services().i18n?.t(key);
+    return text && text !== key ? text : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 /** 日誌文字節點的高度上限（像素）；再高就超過文字貼圖能畫的範圍 */
 const BATTLE_LOG_MAX_LABEL_HEIGHT = 1920;
@@ -51,6 +63,10 @@ export class BattleLogComposite extends CompositePanel {
     private _contentNode: Node | null = null;
     private _collapsed = true;
     private _logPanelNode: Node | null = null;
+    /** 展開詳細戰報（PROG-2-10569）：日誌面板是否拉高到規格的 ~38%H */
+    private _logExpanded = false;
+    private _logBaseHeight = 0;
+    private _btnExpandLog: Node | null = null;
     private _isMounted = false;
     private readonly _readyWaiters: Array<(ready: boolean) => void> = [];
     // 控制列狀態
@@ -174,6 +190,14 @@ export class BattleLogComposite extends CompositePanel {
 
         // BtnCollapse：折疊 / 展開日誌
         binder.getNode('BtnCollapse')?.on(Button.EventType.CLICK, this._onCollapseClick, this);
+
+        // BtnExpandLog：展開／收合詳細戰報（規格 §2.5 展開高度 ~38%H）
+        this._btnExpandLog = binder.getNode('BtnExpandLog');
+        if (this._btnExpandLog) {
+            styleBattleDialogButton(this._btnExpandLog, { variant: 'secondary', fontSize: 18 });
+            this._btnExpandLog.on(Button.EventType.CLICK, this._onExpandLogClick, this);
+            this._applyLogExpanded();
+        }
 
         UCUFLogger.info(LogCategory.UI, 
             `[BattleLogComposite] 綁定完成 — ` +
@@ -299,6 +323,32 @@ export class BattleLogComposite extends CompositePanel {
         widget.top = widget.bottom = widget.left = widget.right = 0;
         this._settings = panelNode.getComponent(BattleSettingsComposite) ?? panelNode.addComponent(BattleSettingsComposite);
         return this._settings;
+    }
+
+    private _onExpandLogClick(): void {
+        this._logExpanded = !this._logExpanded;
+        this._applyLogExpanded();
+    }
+
+    /**
+     * 展開／收合詳細戰報：面板高度改成畫面高度的固定比例（見 BattleLogExpand），捲動區與可視遮罩跟著改，
+     * 再重排並捲到最新一行。按鈕字樣走 i18n 四語系。
+     */
+    private _applyLogExpanded(): void {
+        const label = this._btnExpandLog?.getComponentInChildren(Label);
+        if (label) label.string = trLog(this._logExpanded ? 'battle.log.collapse' : 'battle.log.expand', this._logExpanded ? '收合詳細戰報' : '展開詳細戰報');
+        const panelTf = this._logPanelNode?.getComponent(UITransform);
+        const scrollTf = this.scrollView?.node.getComponent(UITransform);
+        if (!panelTf || !scrollTf) return;
+        if (this._logBaseHeight <= 0) this._logBaseHeight = panelTf.height;
+        const header = Math.max(0, this._logBaseHeight - scrollTf.height);
+        const h = computeBattleLogHeights(this._logBaseHeight, header, view.getVisibleSize().height || 1080, this._logExpanded);
+        panelTf.setContentSize(panelTf.width, h.panel);
+        scrollTf.setContentSize(scrollTf.width, h.scroll);
+        const viewTf = this.scrollView.content?.parent?.getComponent(UITransform);
+        if (viewTf && viewTf !== scrollTf) viewTf.setContentSize(viewTf.width, h.scroll);
+        this._logPanelNode?.getComponent(Layout)?.updateLayout();
+        this._flush();
     }
 
     private _onCollapseClick(): void {

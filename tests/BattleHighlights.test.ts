@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { BATTLE_LOG_EXPANDED_HEIGHT_RATIO, computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
 import { BattleHighlightTracker, buildBattleHighlights, outcomeReason } from '../assets/scripts/core/systems/BattleHighlights';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -71,6 +72,30 @@ export function createBattleHighlightsSuite(): TestSuite {
         assert.isTrue(popup.includes('setHighlights') && popup.includes("'BtnToggleDetail'"));
         const bridge = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.isTrue(bridge.includes('buildBattleHighlights') && bridge.includes('observePlayerSkill'));
+    });
+
+    suite.test('日誌面板展開詳細戰報（PROG-2-10569）：高度走畫面比例 38%H，收合還原，不小於原高', () => {
+        assert.equals(0.38, BATTLE_LOG_EXPANDED_HEIGHT_RATIO);
+        const collapsed = computeBattleLogHeights(216, 44, 1080, false);
+        assert.equals(216, collapsed.panel);
+        assert.equals(172, collapsed.scroll);
+        const expanded = computeBattleLogHeights(216, 44, 1080, true);
+        assert.equals(410, expanded.panel);
+        assert.equals(366, expanded.scroll);
+        // 手機橫式（高 375）：38%H 小於原高時不縮，維持原高
+        assert.equals(216, computeBattleLogHeights(216, 44, 375, true).panel);
+        assert.equals(216, computeBattleLogHeights(216, 44, 375, false).panel);
+    });
+
+    suite.test('日誌面板展開鈕接線：版面有 BtnExpandLog、四語系有 battle.log.expand／collapse', () => {
+        const layout = fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/battle-log-main.json'), 'utf8');
+        assert.isTrue(layout.includes('BtnExpandLog') && layout.includes('battle.log.expand'));
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/resources/i18n/${lang}.json`), 'utf8')) as Record<string, string>;
+            assert.isTrue(!!table['battle.log.expand'] && !!table['battle.log.collapse'], lang);
+        }
+        const comp = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/BattleLogComposite.ts'), 'utf8');
+        assert.isTrue(comp.includes("'BtnExpandLog'") && comp.includes('computeBattleLogHeights'));
     });
 
     return suite;

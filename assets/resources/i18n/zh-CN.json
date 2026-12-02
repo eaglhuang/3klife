@@ -219,6 +219,8 @@
   "battle.duel": "[ZH-CN] 單挑",
   "battle.log.title": "[ZH-CN] 戰鬥日誌",
   "battle.log.toggle": "战报",
+  "battle.log.expand": "展开详细战报",
+  "battle.log.collapse": "收起详细战报",
   "battle.log.delegate": "委任",
   "battle.hud.fn.auto": "自动",
   "battle.hud.fn.delegate": "委任",
