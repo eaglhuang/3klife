@@ -20,3 +20,4 @@
 | `doc_task_3588` | docs/agent-briefs/tasks/PROG/PROG-2-10598.md | [PROG-2-10598] 傳承：開蒙禮守門（友誼、一男一女、每年 3 次） |
 | `doc_task_3589` | docs/agent-briefs/tasks/PROG/PROG-2-10599.md | [PROG-2-10599] 傳承：名將天賦弱化傳承純邏輯 |
 | `doc_task_3590` | docs/agent-briefs/tasks/PROG/PROG-2-10616.md | [PROG-2-10616] 包23 M2 P23-E04 物價公式純函式 |
+| `doc_task_3591` | docs/agent-briefs/tasks/PROG/PROG-2-10624.md | [PROG-2-10624] P23-E02 掛單撮合純模型 |
