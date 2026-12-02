@@ -18628,5 +18628,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10560.md",
     "title": "[PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3529",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10501.md",
+    "title": "[PROG-2-10501] 生活場景美術：街坊大街",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3530",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10502.md",
+    "title": "[PROG-2-10502] 生活場景美術：酒館",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3531",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10503.md",
+    "title": "[PROG-2-10503] 生活場景美術：鐵匠鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3532",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10504.md",
+    "title": "[PROG-2-10504] 生活場景美術：學府",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3533",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10505.md",
+    "title": "[PROG-2-10505] 生活場景美術：渡口碼頭",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3534",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10506.md",
+    "title": "[PROG-2-10506] 生活場景美術：論道茶館",
+    "category": "task"
   }
 ]
