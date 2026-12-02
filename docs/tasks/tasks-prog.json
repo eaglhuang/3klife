@@ -23631,6 +23631,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_prog_10620",
+      "id": "PROG-2-10620",
+      "title": "包23 M2 城市資料欄位與型別（P23-C01）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "feature",
+      "phase": "M2",
+      "created": "2026-12-03",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-03T05:40:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依包23拆卡 P23-C01：城市 profile 型別（地域圈、相鄰城市、特產、物價偏移 0.85～1.25、治理參數）與兩座相鄰試驗城市資料檔（provisional）。只讀資料檔，不新增存檔鍵（K-03）。",
+      "related": [
+        "PROG-2-10609",
+        "doc_docs_0000"
+      ],
+      "depends": [
+        "PROG-2-10609"
+      ],
+      "acceptance": [
+        "CityProfile 型別與 city-profiles.provisional.json 一致",
+        "缺欄位報錯、型別檢查通過（tests/CityProfile.test.ts）",
+        "物價偏移 clamp 0.85～1.25 測試",
+        "數值標 provisional: true；文案不出現「系統」「AI」",
+        "tsc -p tsconfig.test.json --noEmit 錯誤數 0",
+        "compute-gate quick 通過"
+      ],
+      "deliverables": [
+        "assets/scripts/core/city/CityProfile.ts",
+        "assets/resources/data/city-profiles.provisional.json",
+        "assets/resources/data/city-profiles.provisional.json.meta",
+        "tests/CityProfile.test.ts"
+      ],
+      "notes": "2026-12-03 | 狀態: done | 驗證: tsc -p tsconfig.test.json 錯誤 0；compute-gate quick 4/4 通過；CityProfile 測試 5/5 通過（ts-node 獨跑 tests/CityProfile.test.ts，未註冊 run-cli，由 X02 處理） | 變更: 新增 CityProfile.ts 型別與純驗證、city-profiles.provisional.json（luoyang／xuchang 雙向相鄰）、測試；欄位命名對齊包24 示範資料 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
