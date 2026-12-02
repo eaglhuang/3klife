@@ -36,7 +36,7 @@
         {
           "id": "gov_dais",
           "nameKey": "life.scene.gov_dais",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_stable",
@@ -58,7 +58,7 @@
         {
           "id": "mil_barracks",
           "nameKey": "life.scene.mil_barracks",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_range",
@@ -78,7 +78,7 @@
         {
           "id": "mil_city",
           "nameKey": "life.scene.mil_city",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_beacon",
@@ -100,7 +100,7 @@
         {
           "id": "mkt_street",
           "nameKey": "life.scene.mkt_street",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_inn",
@@ -110,7 +110,7 @@
         {
           "id": "mkt_tavern",
           "nameKey": "life.scene.mkt_tavern",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_theater",
@@ -120,7 +120,7 @@
         {
           "id": "mkt_teahouse",
           "nameKey": "life.scene.mkt_teahouse",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_tailor",
@@ -130,7 +130,7 @@
         {
           "id": "mkt_smithy",
           "nameKey": "life.scene.mkt_smithy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_carpenter",
@@ -140,7 +140,7 @@
         {
           "id": "mkt_grocery",
           "nameKey": "life.scene.mkt_grocery",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_pharmacy",
@@ -200,7 +200,7 @@
         {
           "id": "mkt_post",
           "nameKey": "life.scene.mkt_post",
-          "hasArt": false,
+          "hasArt": true,
           "subActivityOf": "mkt_horse"
         },
         {
@@ -223,7 +223,7 @@
         {
           "id": "edu_academy",
           "nameKey": "life.scene.edu_academy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_tutor",
@@ -327,7 +327,7 @@
         {
           "id": "out_farm",
           "nameKey": "life.scene.out_farm",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_bamboo",
@@ -362,7 +362,7 @@
         {
           "id": "out_ferry",
           "nameKey": "life.scene.out_ferry",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_steppe",
