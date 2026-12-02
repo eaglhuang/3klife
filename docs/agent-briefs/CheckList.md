@@ -200,3 +200,22 @@
 - [PROG-2-10512](tasks/PROG/PROG-2-10512.md)：驛站 `mkt_post`（子活動：`mkt_horse`）
 - [PROG-2-10513](tasks/PROG/PROG-2-10513.md)：城門 `mil_city`（畫城門入口與城牆）
 - [PROG-2-10514](tasks/PROG/PROG-2-10514.md)：戶外市集 `mkt_grocery`（畫戶外攤列）
+
+## 第六批生活場景背景圖（2026-12-02）
+
+- [PROG-2-10548](tasks/PROG/PROG-2-10548.md)：官署 `gov_office`。
+- [PROG-2-10549](tasks/PROG/PROG-2-10549.md)：錢莊 `mkt_bank`。
+- [PROG-2-10550](tasks/PROG/PROG-2-10550.md)：馬市 `mkt_horse`。
+- [PROG-2-10551](tasks/PROG/PROG-2-10551.md)：棋館 `edu_chess`。
+- [PROG-2-10552](tasks/PROG/PROG-2-10552.md)：竹林 `out_bamboo`。
+- [PROG-2-10553](tasks/PROG/PROG-2-10553.md)：山洞 `mtn_cave`。
+- 六張同批交付一個 Draft PR；只含六張 PNG、各自 `.meta`、共用 `scenes.meta` 與 catalog 更新。
+
+## 第七批生活場景背景圖（2026-12-02）
+
+- [PROG-2-10570](tasks/PROG/PROG-2-10570.md)：官署計略室 `gov_strategy`。
+- [PROG-2-10571](tasks/PROG/PROG-2-10571.md)：府庫 `gov_vault`。
+- [PROG-2-10572](tasks/PROG/PROG-2-10572.md)：馬廄 `gov_stable`。
+- [PROG-2-10573](tasks/PROG/PROG-2-10573.md)：監牢 `gov_prison`。
+- [PROG-2-10574](tasks/PROG/PROG-2-10574.md)：典當行 `mkt_pawn`。
+- [PROG-2-10575](tasks/PROG/PROG-2-10575.md)：胭脂鋪 `mkt_rouge`。
