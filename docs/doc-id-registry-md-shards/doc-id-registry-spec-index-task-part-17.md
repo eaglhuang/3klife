@@ -1,10 +1,10 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
 > 生成日期: 2026-12-02
-> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
-## 任務卡類 (`doc_task`) — Part 11/11
+## 任務卡類 (`doc_task`) — Part 11/12
 
 | doc_id | 路徑 | 標題 |
 |--------|------|------|
@@ -294,3 +294,4 @@
 | `doc_task_3566` | docs/agent-briefs/tasks/PROG/PROG-2-10583.md | [PROG-2-10583] 虎符卡四狀態＋Locked 小標與單挑／奧義鈕字串走 i18n（U3＋U5） |
 | `doc_task_3567` | docs/agent-briefs/tasks/PROG/PROG-2-10584.md | [PROG-2-10584] 戰場手感 V1/V2/V9/V10 |
 | `doc_task_3568` | docs/agent-briefs/tasks/PROG/PROG-2-10591.md | [PROG-2-10591] 共用基底介面層（第 0 波） |
+| `doc_task_3569` | docs/agent-briefs/tasks/PROG/PROG-2-10588.md | [PROG-2-10588] 戰場手感 V4＋V5 |

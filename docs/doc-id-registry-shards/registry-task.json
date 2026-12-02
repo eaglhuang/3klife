@@ -18934,5 +18934,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10591.md",
     "title": "[PROG-2-10591] 共用基底介面層（第 0 波）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3569",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10588.md",
+    "title": "[PROG-2-10588] 戰場手感 V4＋V5",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3570",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10594.md",
+    "title": "[PROG-2-10594] 生活技能 50 項資料載入與驗證（包 17 P17-01）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3571",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10595.md",
+    "title": "[PROG-2-10595] 傳承：主屬性→基礎奧義與父母同奧義合併",
+    "category": "task"
   }
 ]
