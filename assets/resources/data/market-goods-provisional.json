@@ -1,0 +1,656 @@
+{
+  "schema": "market-goods.v1",
+  "provisional": true,
+  "goods": [
+    {
+      "id": "good_smithing",
+      "skillId": "smithing",
+      "category": "craft",
+      "basePrice": 45,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精鐵軍械",
+        "zh-CN": "精铁军械",
+        "en": "Iron Arms",
+        "ja": "鉄製武具"
+      }
+    },
+    {
+      "id": "good_cooking_brew",
+      "skillId": "cooking_brew",
+      "category": "food",
+      "basePrice": 22,
+      "grainValue": 18,
+      "name": {
+        "zh-TW": "軍糧佳餚",
+        "zh-CN": "军粮佳肴",
+        "en": "Ration Meal",
+        "ja": "軍用携行食"
+      }
+    },
+    {
+      "id": "good_fishing",
+      "skillId": "fishing",
+      "category": "nature",
+      "basePrice": 12,
+      "grainValue": 10,
+      "name": {
+        "zh-TW": "鮮魚肉",
+        "zh-CN": "鲜鱼肉",
+        "en": "Fresh Fish",
+        "ja": "鮮魚"
+      }
+    },
+    {
+      "id": "good_chess_art",
+      "skillId": "chess_art",
+      "category": "letters",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "手抄棋譜",
+        "zh-CN": "手抄棋谱",
+        "en": "Chess Manual",
+        "ja": "棋譜写本"
+      }
+    },
+    {
+      "id": "good_herbal",
+      "skillId": "herbal",
+      "category": "medicine",
+      "basePrice": 35,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "金創丹藥",
+        "zh-CN": "金创丹药",
+        "en": "Healing Pill",
+        "ja": "金創丸"
+      }
+    },
+    {
+      "id": "good_music_tea",
+      "skillId": "music_tea",
+      "category": "music",
+      "basePrice": 24,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "名茶琴譜",
+        "zh-CN": "名茶琴谱",
+        "en": "Tea & Score",
+        "ja": "名茶と楽譜"
+      }
+    },
+    {
+      "id": "good_weaving",
+      "skillId": "weaving",
+      "category": "craft",
+      "basePrice": 25,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "軍服布匹",
+        "zh-CN": "军服布匹",
+        "en": "Cloth Bolt",
+        "ja": "軍服用布"
+      }
+    },
+    {
+      "id": "good_carpentry",
+      "skillId": "carpentry",
+      "category": "craft",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "軍用木件",
+        "zh-CN": "军用木件",
+        "en": "Timber Part",
+        "ja": "木工部材"
+      }
+    },
+    {
+      "id": "good_horse_care",
+      "skillId": "horse_care",
+      "category": "nature",
+      "basePrice": 26,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精選馬料",
+        "zh-CN": "精选马料",
+        "en": "Horse Feed",
+        "ja": "特選馬糧"
+      }
+    },
+    {
+      "id": "good_farming",
+      "skillId": "farming",
+      "category": "nature",
+      "basePrice": 10,
+      "grainValue": 12,
+      "name": {
+        "zh-TW": "時蔬糧包",
+        "zh-CN": "时蔬粮包",
+        "en": "Veggie Pack",
+        "ja": "旬野菜包"
+      }
+    },
+    {
+      "id": "good_hunting",
+      "skillId": "hunting",
+      "category": "nature",
+      "basePrice": 20,
+      "grainValue": 16,
+      "name": {
+        "zh-TW": "獵獲獸肉",
+        "zh-CN": "猎获兽肉",
+        "en": "Game Meat",
+        "ja": "ジビエ肉"
+      }
+    },
+    {
+      "id": "good_poetry",
+      "skillId": "poetry",
+      "category": "letters",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "詩賦卷軸",
+        "zh-CN": "诗赋卷轴",
+        "en": "Poetry Scroll",
+        "ja": "詩賦巻物"
+      }
+    },
+    {
+      "id": "good_divination",
+      "skillId": "divination",
+      "category": "letters",
+      "basePrice": 22,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "占星卦盤",
+        "zh-CN": "占星卦盘",
+        "en": "Divination Set",
+        "ja": "占星盤"
+      }
+    },
+    {
+      "id": "good_acupuncture",
+      "skillId": "acupuncture",
+      "category": "medicine",
+      "basePrice": 32,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "銀針藥包",
+        "zh-CN": "银针药包",
+        "en": "Acupuncture Kit",
+        "ja": "鍼灸具"
+      }
+    },
+    {
+      "id": "good_sword_dance",
+      "skillId": "sword_dance",
+      "category": "music",
+      "basePrice": 25,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "演武劍穗",
+        "zh-CN": "演武剑穗",
+        "en": "Sword Tassel",
+        "ja": "演武剣飾"
+      }
+    },
+    {
+      "id": "good_archery",
+      "skillId": "archery",
+      "category": "martial",
+      "basePrice": 28,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精製羽箭",
+        "zh-CN": "精制羽箭",
+        "en": "Fletched Arrows",
+        "ja": "精製矢束"
+      }
+    },
+    {
+      "id": "good_spear_drill",
+      "skillId": "spear_drill",
+      "category": "martial",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "長槍槍頭",
+        "zh-CN": "长枪枪头",
+        "en": "Spearhead",
+        "ja": "槍穂先"
+      }
+    },
+    {
+      "id": "good_storytelling",
+      "skillId": "storytelling",
+      "category": "market",
+      "basePrice": 15,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "說書話本",
+        "zh-CN": "说书话本",
+        "en": "Storybook",
+        "ja": "講談本"
+      }
+    },
+    {
+      "id": "good_trading",
+      "skillId": "trading",
+      "category": "market",
+      "basePrice": 25,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "商路契書",
+        "zh-CN": "商路契书",
+        "en": "Trade Contract",
+        "ja": "商取引書"
+      }
+    },
+    {
+      "id": "good_snacks",
+      "skillId": "snacks",
+      "category": "food",
+      "basePrice": 15,
+      "grainValue": 14,
+      "name": {
+        "zh-TW": "乾糧點心",
+        "zh-CN": "干粮点心",
+        "en": "Dry Snack",
+        "ja": "携帯菓子"
+      }
+    },
+    {
+      "id": "good_calligraphy",
+      "skillId": "calligraphy",
+      "category": "letters",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "名家字帖",
+        "zh-CN": "名家字帖",
+        "en": "Calligraphy Copy",
+        "ja": "名筆手本"
+      }
+    },
+    {
+      "id": "good_pottery",
+      "skillId": "pottery",
+      "category": "craft",
+      "basePrice": 24,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精陶酒甕",
+        "zh-CN": "精陶酒瓮",
+        "en": "Ceramic Jar",
+        "ja": "陶器甕"
+      }
+    },
+    {
+      "id": "good_jade_carving",
+      "skillId": "jade_carving",
+      "category": "craft",
+      "basePrice": 42,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "雕花玉佩",
+        "zh-CN": "雕花玉佩",
+        "en": "Jade Pendant",
+        "ja": "彫刻玉佩"
+      }
+    },
+    {
+      "id": "good_leatherwork",
+      "skillId": "leatherwork",
+      "category": "craft",
+      "basePrice": 40,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "鞣革護甲",
+        "zh-CN": "鞣革护甲",
+        "en": "Leather Armor",
+        "ja": "革鎧"
+      }
+    },
+    {
+      "id": "good_paper_making",
+      "skillId": "paper_making",
+      "category": "craft",
+      "basePrice": 16,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "軍報紙墨",
+        "zh-CN": "军报纸墨",
+        "en": "Paper & Ink",
+        "ja": "紙墨一式"
+      }
+    },
+    {
+      "id": "good_tea_roasting",
+      "skillId": "tea_roasting",
+      "category": "food",
+      "basePrice": 22,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "烘焙茶餅",
+        "zh-CN": "烘焙茶饼",
+        "en": "Roasted Tea Cake",
+        "ja": "焙煎茶餅"
+      }
+    },
+    {
+      "id": "good_salting",
+      "skillId": "salting",
+      "category": "food",
+      "basePrice": 24,
+      "grainValue": 22,
+      "name": {
+        "zh-TW": "軍用臘肉",
+        "zh-CN": "军用腊肉",
+        "en": "Cured Meat",
+        "ja": "保存塩肉"
+      }
+    },
+    {
+      "id": "good_tofu_making",
+      "skillId": "tofu_making",
+      "category": "food",
+      "basePrice": 12,
+      "grainValue": 10,
+      "name": {
+        "zh-TW": "鮮製豆腐",
+        "zh-CN": "鲜制豆腐",
+        "en": "Fresh Tofu",
+        "ja": "手作り豆腐"
+      }
+    },
+    {
+      "id": "good_vinegar_brew",
+      "skillId": "vinegar_brew",
+      "category": "food",
+      "basePrice": 18,
+      "grainValue": 8,
+      "name": {
+        "zh-TW": "陳釀醬醋",
+        "zh-CN": "陈酿酱醋",
+        "en": "Aged Vinegar",
+        "ja": "熟成酢醤"
+      }
+    },
+    {
+      "id": "good_beekeeping",
+      "skillId": "beekeeping",
+      "category": "nature",
+      "basePrice": 20,
+      "grainValue": 12,
+      "name": {
+        "zh-TW": "純淨蜂蜜",
+        "zh-CN": "纯净蜂蜜",
+        "en": "Pure Honey",
+        "ja": "純粋蜂蜜"
+      }
+    },
+    {
+      "id": "good_silkworm",
+      "skillId": "silkworm",
+      "category": "nature",
+      "basePrice": 28,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "上等生絲",
+        "zh-CN": "上等生丝",
+        "en": "Raw Silk",
+        "ja": "上質生糸"
+      }
+    },
+    {
+      "id": "good_logging",
+      "skillId": "logging",
+      "category": "nature",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "營建木材",
+        "zh-CN": "营建木材",
+        "en": "Lumber",
+        "ja": "建築木材"
+      }
+    },
+    {
+      "id": "good_mining",
+      "skillId": "mining",
+      "category": "nature",
+      "basePrice": 22,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "粗煉鐵錠",
+        "zh-CN": "粗炼铁锭",
+        "en": "Iron Ingot",
+        "ja": "粗鉄インゴット"
+      }
+    },
+    {
+      "id": "good_painting",
+      "skillId": "painting",
+      "category": "letters",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "丹青畫軸",
+        "zh-CN": "丹青画轴",
+        "en": "Ink Painting",
+        "ja": "水墨画軸"
+      }
+    },
+    {
+      "id": "good_seal_cutting",
+      "skillId": "seal_cutting",
+      "category": "letters",
+      "basePrice": 32,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "石雕私印",
+        "zh-CN": "石雕私印",
+        "en": "Stone Seal",
+        "ja": "石刻私印"
+      }
+    },
+    {
+      "id": "good_book_repair",
+      "skillId": "book_repair",
+      "category": "letters",
+      "basePrice": 22,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精裝典籍",
+        "zh-CN": "精装典籍",
+        "en": "Bound Classic",
+        "ja": "修復典籍"
+      }
+    },
+    {
+      "id": "good_map_making",
+      "skillId": "map_making",
+      "category": "letters",
+      "basePrice": 34,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "軍用輿圖",
+        "zh-CN": "军用舆图",
+        "en": "Survey Map",
+        "ja": "測量地図"
+      }
+    },
+    {
+      "id": "good_bone_setting",
+      "skillId": "bone_setting",
+      "category": "medicine",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "接骨夾板",
+        "zh-CN": "接骨夹板",
+        "en": "Bone Splint",
+        "ja": "接骨副木"
+      }
+    },
+    {
+      "id": "good_poultice",
+      "skillId": "poultice",
+      "category": "medicine",
+      "basePrice": 28,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "外傷藥膏",
+        "zh-CN": "外伤药膏",
+        "en": "Wound Salve",
+        "ja": "外傷軟膏"
+      }
+    },
+    {
+      "id": "good_epidemic_care",
+      "skillId": "epidemic_care",
+      "category": "medicine",
+      "basePrice": 26,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "防疫薰香",
+        "zh-CN": "防疫熏香",
+        "en": "Antiseptic Incense",
+        "ja": "防疫薫香"
+      }
+    },
+    {
+      "id": "good_drum_beat",
+      "skillId": "drum_beat",
+      "category": "music",
+      "basePrice": 28,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "軍陣戰鼓",
+        "zh-CN": "军阵战鼓",
+        "en": "War Drum",
+        "ja": "陣太鼓"
+      }
+    },
+    {
+      "id": "good_flute_play",
+      "skillId": "flute_play",
+      "category": "music",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "竹製橫笛",
+        "zh-CN": "竹制横笛",
+        "en": "Bamboo Flute",
+        "ja": "竹製横笛"
+      }
+    },
+    {
+      "id": "good_bell_chime",
+      "skillId": "bell_chime",
+      "category": "music",
+      "basePrice": 38,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "雅樂編鐘",
+        "zh-CN": "雅乐编钟",
+        "en": "Chime Bell",
+        "ja": "雅楽編鐘"
+      }
+    },
+    {
+      "id": "good_shield_wall",
+      "skillId": "shield_wall",
+      "category": "martial",
+      "basePrice": 36,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "加固木盾",
+        "zh-CN": "加固木盾",
+        "en": "Reinforced Shield",
+        "ja": "補強木盾"
+      }
+    },
+    {
+      "id": "good_throwing",
+      "skillId": "throwing",
+      "category": "martial",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "飛石囊袋",
+        "zh-CN": "飞石囊袋",
+        "en": "Sling Pouch",
+        "ja": "投石袋"
+      }
+    },
+    {
+      "id": "good_wrestling",
+      "skillId": "wrestling",
+      "category": "martial",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "練武護腕",
+        "zh-CN": "练武护腕",
+        "en": "Training Bracer",
+        "ja": "練武籠手"
+      }
+    },
+    {
+      "id": "good_appraisal",
+      "skillId": "appraisal",
+      "category": "market",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "鑑寶放大鏡",
+        "zh-CN": "鉴宝放大镜",
+        "en": "Appraisal Lens",
+        "ja": "鑑定ルーペ"
+      }
+    },
+    {
+      "id": "good_accounting",
+      "skillId": "accounting",
+      "category": "market",
+      "basePrice": 22,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "算盤帳冊",
+        "zh-CN": "算盘账册",
+        "en": "Abacus & Ledger",
+        "ja": "算盤と帳簿"
+      }
+    },
+    {
+      "id": "good_innkeeping",
+      "skillId": "innkeeping",
+      "category": "market",
+      "basePrice": 18,
+      "grainValue": 10,
+      "name": {
+        "zh-TW": "行旅乾糧包",
+        "zh-CN": "行旅干粮包",
+        "en": "Traveler Pack",
+        "ja": "旅人携行食"
+      }
+    },
+    {
+      "id": "good_lantern_craft",
+      "skillId": "lantern_craft",
+      "category": "market",
+      "basePrice": 16,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "節慶花燈",
+        "zh-CN": "节庆花灯",
+        "en": "Festive Lantern",
+        "ja": "祝祭提灯"
+      }
+    }
+  ]
+}
