@@ -22622,12 +22622,348 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3547",
+      "id": "PROG-2-10528",
+      "title": "生活場景美術：藥鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:34:45+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 mkt_pharmacy（藥鋪）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId mkt_pharmacy，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_pharmacy.png",
+        "assets/resources/life/scenes/mkt_pharmacy.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批藥鋪場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3548",
+      "id": "PROG-2-10529",
+      "title": "生活場景美術：書房",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:38:38+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 gov_library（書房）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId gov_library，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_library.png",
+        "assets/resources/life/scenes/gov_library.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批書房場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3549",
+      "id": "PROG-2-10530",
+      "title": "生活場景美術：私塾",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:38:55+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 edu_tutor（私塾）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId edu_tutor，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_tutor.png",
+        "assets/resources/life/scenes/edu_tutor.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批私塾場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3550",
+      "id": "PROG-2-10531",
+      "title": "生活場景美術：木匠鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:39:14+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 mkt_carpenter（木匠鋪）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId mkt_carpenter，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_carpenter.png",
+        "assets/resources/life/scenes/mkt_carpenter.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批木匠鋪場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3551",
+      "id": "PROG-2-10532",
+      "title": "生活場景美術：裁縫鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:39:29+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 mkt_tailor（裁縫鋪）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId mkt_tailor，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_tailor.png",
+        "assets/resources/life/scenes/mkt_tailor.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批裁縫鋪場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3552",
+      "id": "PROG-2-10533",
+      "title": "生活場景美術：樂坊",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:39:44+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 edu_music（樂坊）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId edu_music，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_music.png",
+        "assets/resources/life/scenes/edu_music.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批樂坊場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 389,
     "in_progress": 9,
     "open": 86,
-    "total": 515
+    "total": 521
   }
 }

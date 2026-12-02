@@ -26,7 +26,7 @@
         {
           "id": "gov_library",
           "nameKey": "life.scene.gov_library",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_vault",
@@ -125,7 +125,7 @@
         {
           "id": "mkt_tailor",
           "nameKey": "life.scene.mkt_tailor",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_smithy",
@@ -135,7 +135,7 @@
         {
           "id": "mkt_carpenter",
           "nameKey": "life.scene.mkt_carpenter",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_grocery",
@@ -145,7 +145,7 @@
         {
           "id": "mkt_pharmacy",
           "nameKey": "life.scene.mkt_pharmacy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_clinic",
@@ -228,7 +228,7 @@
         {
           "id": "edu_tutor",
           "nameKey": "life.scene.edu_tutor",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_club",
@@ -238,7 +238,7 @@
         {
           "id": "edu_music",
           "nameKey": "life.scene.edu_music",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_chess",
