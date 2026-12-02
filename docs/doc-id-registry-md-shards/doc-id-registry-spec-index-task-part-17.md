@@ -288,3 +288,9 @@
 | `doc_task_3560` | docs/agent-briefs/tasks/PROG/PROG-2-10576.md | [PROG-2-10576] 戰報／結算視窗以規格為準對齊並修日誌首行被切 |
 | `doc_task_3561` | docs/agent-briefs/tasks/PROG/PROG-2-10578.md | [PROG-2-10578] 單挑站位改站棋盤格內（原場邊站位被 HUD 蓋住） |
 | `doc_task_3562` | docs/agent-briefs/tasks/PROG/PROG-2-10579.md | [PROG-2-10579] 自動（委任）模式主將不一開戰就衝去單挑（暫定規則） |
+| `doc_task_3563` | docs/agent-briefs/tasks/PROG/PROG-2-10593.md | [PROG-2-10593] 新手首敗援兵演出逐格驗收 |
+| `doc_task_3564` | docs/agent-briefs/tasks/PROG/PROG-2-10537.md | [PROG-2-10537] 生活場景六張背景圖接進 LifeProtoScene（PM 審查 1202f） |
+| `doc_task_3565` | docs/agent-briefs/tasks/PROG/PROG-2-10581.md | [PROG-2-10581] 手機橫式 812×375 戰場 UI 逐項驗收 |
+| `doc_task_3566` | docs/agent-briefs/tasks/PROG/PROG-2-10583.md | [PROG-2-10583] 虎符卡四狀態＋Locked 小標與單挑／奧義鈕字串走 i18n（U3＋U5） |
+| `doc_task_3567` | docs/agent-briefs/tasks/PROG/PROG-2-10584.md | [PROG-2-10584] 戰場手感 V1/V2/V9/V10 |
+| `doc_task_3568` | docs/agent-briefs/tasks/PROG/PROG-2-10591.md | [PROG-2-10591] 共用基底介面層（第 0 波） |

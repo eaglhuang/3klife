@@ -1732,6 +1732,8 @@ export class BattleUIBridge {
     else if (data.result === 'enemy-win') playBattleAudio(BATTLE_AUDIO_CUE.battleDefeat);
     setBattleBgmResult(data.result); // PROG-2-10134：戰場 BGM 換勝利／敗北曲，平手淡出
     this.appendLog(battleEndLogLine(data.result));
+    // 援兵改判要在戰報留一筆，玩家事後翻戰報才知道這場為什麼贏（PROG-2-10593）
+    if (reinforcementLines && reinforcementLines.length > 0) this.appendLog(reinforcementLines[0]);
     this.hideEnemyThinkingPanel();
     // 結算寫回與結果彈窗互相隔離（PROG-2-9404）：寫回名冊丟錯、或彈窗掛載失敗（畫面規格下載 404）都不能讓玩家看不到結果
     let details: string[] = [];
