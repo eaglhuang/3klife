@@ -20,6 +20,7 @@ import { createLifeSkillPracticeEngineSuite } from './LifeSkillPracticeEngine.te
 import { createLifeSkillPracticeSaveSuite } from './LifeSkillPracticeSave.test';
 import { createLifeSkillPracticePanelModelSuite } from './LifeSkillPracticePanelModel.test';
 import { createLifeSkillPracticeQuotaSuite } from './LifeSkillPracticeQuota.test';
+import { createLifeSkillPracticeHotspotsSuite } from './LifeSkillPracticeHotspots.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
 import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
@@ -127,6 +128,7 @@ if (typeof window === 'undefined') {
     runner.register(createLifeSkillPracticeSaveSuite());
     runner.register(createLifeSkillPracticePanelModelSuite());
     runner.register(createLifeSkillPracticeQuotaSuite());
+    runner.register(createLifeSkillPracticeHotspotsSuite());
     runner.register(createLifeSceneLinesSuite());
     runner.register(createAcademyMentorResonanceGlowSuite());
     runner.register(createHeroRequestsSuite());

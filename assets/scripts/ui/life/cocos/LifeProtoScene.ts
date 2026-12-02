@@ -825,9 +825,12 @@ export class LifeProtoScene extends Component {
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
     private onPracticeSpot(spot: PracticeSpot): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
+        if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
+        // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
-        if (!present) return;
-        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId: present.id, game: spot.game });
+        const generalId = present?.id ?? services().session.roster[0]?.id;
+        if (!generalId) return;
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
     }
 
     private refreshPracticeSpots(): void {

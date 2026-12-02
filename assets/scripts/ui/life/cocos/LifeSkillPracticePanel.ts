@@ -91,7 +91,11 @@ export class LifeSkillPracticePanel extends Component {
     public static open(parent: Node, t: Translate, onClose: () => void, opts: PracticeOpenOptions): LifeSkillPracticePanel {
         const root = newUiNode('LifeSkillPractice', parent);
         const pui = parent.getComponent(UITransform);
-        root.getComponent(UITransform)!.setContentSize(pui ? pui.width : 1280, pui ? pui.height : 720);
+        const w = pui ? pui.width : 1280;
+        const h = pui ? pui.height : 720;
+        root.getComponent(UITransform)!.setContentSize(w, h);
+        // 根節點錨點為左下角；父節點錨點若在中心（場景慣例），需位移到覆蓋父節點，否則面板會錯位
+        root.setPosition(-w * (pui ? pui.anchorX : 0), -h * (pui ? pui.anchorY : 0), 0);
         const panel = root.addComponent(LifeSkillPracticePanel);
         panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); }, opts);
         return panel;
@@ -211,6 +215,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     private start(game: PracticeGameId): void {
+        if (game !== 'smithing' && game !== 'fishing') return;
         if (services().session.practiceRemaining(this.generalId) <= 0) {
             this.showPage('pick');
             this.refreshQuota();
