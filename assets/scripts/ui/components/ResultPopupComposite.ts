@@ -18,7 +18,7 @@ import { ResultDetailsBuffer } from '../../shared/ResultDetailsBuffer';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { services } from '../../core/managers/ServiceLoader';
-import { buildResultSections, RESULT_SECTION_TITLE, type ResultDetailRow } from '../../shared/ResultDetailSections';
+import { buildResultSections, RESULT_SECTION_TITLE, type ResultDetailRow, type ResultReliefView } from '../../shared/ResultDetailSections';
 import { currentScreenCssScale, readableText } from '../core/ReadableText';
 import type { ThemeService } from '../core/ThemeService';
 
@@ -52,7 +52,11 @@ export const RESULT_CAUSE_DESCRIPTION: Readonly<Record<string, Partial<Record<Ba
 
 /** 已有多語系的結束原因文案（PROG-2-9424）；找不到翻譯時用 RESULT_CAUSE_DESCRIPTION 的中文 */
 const RESULT_CAUSE_I18N: Readonly<Record<string, Partial<Record<BattleResult['resultType'], string>>>> = {
+    'general': { defeat: 'ui.result.cause.general_defeat' },
+    'fortress': { victory: 'ui.result.cause.fortress_victory' },
     'time-up': { victory: 'ui.result.cause.time_up_victory', defeat: 'ui.result.cause.time_up_defeat' },
+    'camp': { victory: 'ui.result.cause.camp_victory' },
+    'auto': { victory: 'ui.result.cause.auto_victory', defeat: 'ui.result.cause.auto_defeat', stalemate: 'ui.result.cause.auto_stalemate' },
 };
 
 /** 取翻譯；多語系還沒載入或缺鍵（t 回傳鍵本身）時用預設中文 */
@@ -134,6 +138,8 @@ export class ResultPopupComposite extends CompositePanel {
     /** 戰報重點三列（PROG-2-10137）；null＝沒有重點，直接顯示完整明細 */
     private _highlights: readonly ResultDetailRow[] | null = null;
     private _detailExpanded = false;
+    /** 援兵救場呈現（PROG-2-10601）；null＝一般結算 */
+    private _relief: ResultReliefView | null = null;
     /** 明細列節點池：結算窗重複使用，列節點只建一次，下一場重設文字（手機省節點） */
     private readonly _detailRows: Node[] = [];
     /** 預載中的主將頭像（PROG-2-9427） */
@@ -225,9 +231,8 @@ export class ResultPopupComposite extends CompositePanel {
         const label = card.getComponent(Label)!;
         label.fontSize = 44;
         label.lineHeight = 60;
-        label.string = `${result.title}
-${result.description}
-（點此返回大廳）`;
+        const causes = this._relief ? [this._relief.causeHeading, ...this._relief.causes.map((c) => `・${c}`)] : [];
+        label.string = [result.title, result.description, ...causes, tr('ui.result.hint.return_lobby', '（點此返回大廳）')].join('\n');
         card.active = true;
         this.node.active = true;
         this._visible = true;
@@ -235,6 +240,7 @@ ${result.description}
 
     public hide(): void {
         this._details.reset();
+        this._relief = null;
         this._highlights = null;
         this._detailExpanded = false;
         const emergency = this.node.getChildByName?.('EmergencyResult');
@@ -262,12 +268,12 @@ ${result.description}
         const titleMap: Record<BattleResult['resultType'], string> = {
             victory: tr('ui.result.victory', '勝利'),
             defeat: tr('ui.result.defeat', '失敗'),
-            stalemate: '平手',
+            stalemate: tr('ui.result.title.stalemate', '平手'),
         };
         const descMap: Record<BattleResult['resultType'], string> = {
-            victory: '我方成功擊敗敵軍，取得大勝！',
-            defeat: '敵方突破防線，再接再厲！',
-            stalemate: '雙方勢均力敵，不分勝負。',
+            victory: tr('ui.result.desc.victory', '我方成功擊敗敵軍，取得大勝！'),
+            defeat: tr('ui.result.desc.defeat', '敵方突破防線，再接再厲！'),
+            stalemate: tr('ui.result.desc.stalemate', '雙方勢均力敵，不分勝負。'),
         };
         const resultType = typeMap[result] ?? 'stalemate';
         // 主動撤退也判戰敗，但標題與文案要說撤退（#2107-2）
@@ -276,13 +282,15 @@ ${result.description}
         const causeZh = cause ? RESULT_CAUSE_DESCRIPTION[cause]?.[resultType] : undefined;
         const causeKey = cause ? RESULT_CAUSE_I18N[cause]?.[resultType] : undefined;
         const causeDesc = causeZh && causeKey ? tr(causeKey, causeZh) : causeZh;
-        const desc = causeDesc ?? (retreat ? RETREAT_DESCRIPTION : descMap[resultType]);
+        // 援兵救場不是打出來的大勝：標題與說明都換掉，也不套結束原因文案（PROG-2-10601）
+        const relief = resultType === 'victory' ? this._relief : null;
+        const desc = relief?.summary ?? causeDesc ?? (retreat ? tr('ui.result.desc.retreat', RETREAT_DESCRIPTION) : descMap[resultType]);
         // 頭像跟掛載同時開始載；結算窗開出來時還沒載好就先藏著（PROG-2-9427）
         this.preloadAvatar(generalId);
         this._avatarPendingId = generalId ?? null;
         await this.show({
             resultType,
-            title: retreat ? '撤退' : titleMap[resultType],
+            title: retreat ? tr('ui.result.title.retreat', '撤退') : relief?.title ?? titleMap[resultType],
             description: details ? `${desc}\n${details}` : desc,
         });
         this._applyReplayVisibility();
@@ -300,6 +308,11 @@ ${result.description}
         this._highlights = rows && rows.length > 0 ? rows : null;
         this._detailExpanded = false;
         this._applyDetailToggle();
+    }
+
+    /** 設定下一次結算窗改用援兵救場呈現（PROG-2-10601）；傳 null 回到一般結算 */
+    public setRelief(relief: ResultReliefView | null): void {
+        this._relief = relief;
     }
 
     /**
@@ -434,6 +447,12 @@ ${result.description}
         const width = content.getComponent(UITransform)?.contentSize.width ?? 1000;
         const style = detailStyleFor(currentScreenCssScale(), this._theme);
         let used = 0;
+        // 援兵救場的敗因固定排在最上面、永遠展開（PROG-2-10601）
+        const relief = this._relief;
+        if (relief && relief.causes.length > 0) {
+            this._fillHeader(this._takeRow(content, used++), relief.causeHeading, width, style);
+            relief.causes.forEach((cause, index) => this._fillRow(this._takeRow(content, used++), { key: '', value: `・${cause}` }, width, index % 2 === 0, style));
+        }
         const hl = this._highlights;
         if (hl) {
             this._fillHeader(this._takeRow(content, used++), tr('ui.result.hl.title', '戰報重點'), width, style);

@@ -17,14 +17,14 @@
 | 畫面UI類 | `doc_ui` | 54 |
 | 美術非UI類 | `doc_art` | 3 |
 | 數值類 | `doc_data` | 2 |
-| 遊戲規格類 | `doc_spec` | 1368 |
+| 遊戲規格類 | `doc_spec` | 1369 |
 | 索引類 | `doc_index` | 115 |
-| 任務卡類 | `doc_task` | 3159 |
+| 任務卡類 | `doc_task` | 3163 |
 | AI Agent 專用 | `doc_ai` | 43 |
 | Agent Skill 專用 | `doc_agentskill` | 106 |
 | Server 文件類 | `doc_server_<subtype>` | 3 |
-| 其它類 | `doc_other` | 1991 |
-| **合計** | — | **6867** |
+| 其它類 | `doc_other` | 1992 |
+| **合計** | — | **6873** |
 
 ## Markdown 分片
 

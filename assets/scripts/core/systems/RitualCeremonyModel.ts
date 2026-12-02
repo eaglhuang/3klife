@@ -103,6 +103,126 @@ export function executeKaimengRitual(input: Readonly<RitualInput>): RitualExecut
     };
 }
 
+/** 開蒙禮守門：友誼門檻（熟識 = Lv2，§6.1）。 */
+export const KAIMENG_MIN_FRIEND_LV = 2;
+/** 開蒙禮守門：每年開蒙禮次數上限（§6.2 防呆條款所引之年上限）。 */
+export const KAIMENG_YEARLY_LIMIT = 3;
+
+export type MentorGender = 'male' | 'female';
+
+/** 免友誼門檻的傳承師身分（§6.1：家主、親生子的生父母、雲遊名師）。 */
+export type MentorExemptKind = 'HOUSE_HEAD' | 'BIRTH_PARENT' | 'WANDERING_MASTER';
+
+export interface KaimengMentorCandidate {
+    id: string;
+    gender: MentorGender;
+    /** 與家主的友誼等級，由呼叫端注入（模組內不讀存檔） */
+    friendLv: number;
+    /** 有值即免友誼門檻 */
+    exemptKind?: MentorExemptKind;
+}
+
+export type KaimengGateReason = 'YEARLY_LIMIT_REACHED' | 'SAME_MENTOR' | 'SAME_GENDER_PAIR' | 'FRIENDSHIP_TOO_LOW';
+
+export type KaimengGateResult = { ok: true } | { ok: false; reason: KaimengGateReason };
+
+/** 友誼門檻：免檢身分直接通過；其餘需 friendLv ≥ minFriendLv（NaN 視為不足）。 */
+export function checkMentorFriendship(
+    candidate: Readonly<KaimengMentorCandidate>,
+    minFriendLv: number = KAIMENG_MIN_FRIEND_LV,
+): { ok: true } | { ok: false; reason: 'FRIENDSHIP_TOO_LOW' } {
+    if (candidate.exemptKind !== undefined) {
+        return { ok: true };
+    }
+    if (!(candidate.friendLv >= minFriendLv)) {
+        return { ok: false, reason: 'FRIENDSHIP_TOO_LOW' };
+    }
+    return { ok: true };
+}
+
+/** 一男一女判定：兩格不得為同一人，且性別必須不同。 */
+export function checkMentorGenderPair(
+    mentorA: Readonly<Pick<KaimengMentorCandidate, 'id' | 'gender'>>,
+    mentorB: Readonly<Pick<KaimengMentorCandidate, 'id' | 'gender'>>,
+): { ok: true } | { ok: false; reason: 'SAME_MENTOR' | 'SAME_GENDER_PAIR' } {
+    if (mentorA.id === mentorB.id) {
+        return { ok: false, reason: 'SAME_MENTOR' };
+    }
+    if (mentorA.gender === mentorB.gender) {
+        return { ok: false, reason: 'SAME_GENDER_PAIR' };
+    }
+    return { ok: true };
+}
+
+/** 每年開蒙禮次數上限判定：已用次數達上限即拒絕。 */
+export function checkKaimengYearlyLimit(
+    usedThisYear: number,
+    limit: number = KAIMENG_YEARLY_LIMIT,
+): { ok: true } | { ok: false; reason: 'YEARLY_LIMIT_REACHED' } {
+    if (usedThisYear >= limit) {
+        return { ok: false, reason: 'YEARLY_LIMIT_REACHED' };
+    }
+    return { ok: true };
+}
+
+export interface RosterMentorEntry {
+    id: string;
+    gender: MentorGender;
+    /** 呼叫端判定：在世、在名冊、非被擒、非出征、非占用 */
+    available: boolean;
+}
+
+export interface RosterGenderStatus {
+    hasMale: boolean;
+    hasFemale: boolean;
+    /** 名冊缺的性別（缺人時該格延後，不得同性別補位） */
+    missingGenders: MentorGender[];
+}
+
+/** 名冊缺人狀態：統計可用男女武將，回報缺的性別。 */
+export function evaluateRosterGenderStatus(roster: readonly RosterMentorEntry[]): RosterGenderStatus {
+    const hasMale = roster.some((e) => e.available && e.gender === 'male');
+    const hasFemale = roster.some((e) => e.available && e.gender === 'female');
+    const missingGenders: MentorGender[] = [];
+    if (!hasMale) {
+        missingGenders.push('male');
+    }
+    if (!hasFemale) {
+        missingGenders.push('female');
+    }
+    return { hasMale, hasFemale, missingGenders };
+}
+
+export interface KaimengGateInput {
+    usedThisYear: number;
+    mentorA: KaimengMentorCandidate;
+    mentorB: KaimengMentorCandidate;
+    /** 友誼門檻，預設 KAIMENG_MIN_FRIEND_LV */
+    minFriendLv?: number;
+}
+
+/** 開蒙禮守門總判定：年上限 → 一男一女 → 兩位傳承師友誼門檻。失敗回傳原因碼，不拋例外。 */
+export function checkKaimengGate(input: Readonly<KaimengGateInput>): KaimengGateResult {
+    const yearly = checkKaimengYearlyLimit(input.usedThisYear);
+    if (!yearly.ok) {
+        return yearly;
+    }
+    const pair = checkMentorGenderPair(input.mentorA, input.mentorB);
+    if (!pair.ok) {
+        return pair;
+    }
+    const minLv = input.minFriendLv ?? KAIMENG_MIN_FRIEND_LV;
+    const friendA = checkMentorFriendship(input.mentorA, minLv);
+    if (!friendA.ok) {
+        return friendA;
+    }
+    const friendB = checkMentorFriendship(input.mentorB, minLv);
+    if (!friendB.ok) {
+        return friendB;
+    }
+    return { ok: true };
+}
+
 /** 學府第 13/25 回合開春爆發前切換修業方針（整段學府最多切換一次）。 */
 export function switchAcademyBurstPolicy(
     state: Readonly<{ currentPolicy: KaimengPolicy; switchedInAcademy: boolean }>,

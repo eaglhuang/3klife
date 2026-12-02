@@ -1,12 +1,16 @@
-// @spec-source → 包17 實作拆卡「第 0 波／共用基底」；介面契約見 docs/shared-base/INTERFACE-CONTRACT.md
+// @spec-source → 包17 實作拆卡「第 0 波／共用基底」；包18／19 補充（K-01～K-08）
 /**
  * SharedBasePorts — 共用基底的依賴注入點（只定義介面，不含實作）。
  *
  * 各系統只能透過這裡的 Port 存取共用能力，不直接互相 import 對方的內部狀態。
- * 單機版由 LocalSharedBaseAdapters.ts 提供本機實作；日後上 server 只替換實作，介面不變。
+ * 單機版由 SharedBaseLocalAdapters.ts 提供本機實作；日後上 server 只替換實作，介面不變。
  * 亂數一律由呼叫端以 `() => number` 注入（不在 Port 內取亂數），以維持可重現。
  */
 import type {
+    EconomyAccount,
+    EconomyCurrency,
+    FactionAttitudeAxis,
+    MarketListing,
     OccupancyKind,
     RewardGrant,
     SharedBaseDomain,
@@ -41,16 +45,33 @@ export interface IFriendshipPort {
     entries(): readonly FriendshipEntry[];
 }
 
-/** 道具庫存（學費、推薦卡等扣款接點）。 */
+/** 道具庫存（學費、推薦卡、掛單扣貨等扣款接點）。 */
 export interface IInventoryPort {
     countOf(itemId: string): number;
+    /** 數量不足回 refused。 */
     consume(itemId: string, count: number): SharedBaseResult;
     grant(itemId: string, count: number): SharedBaseResult;
 }
 
-/** 獎勵出口：練習、傳承、學府結算共用。 */
-export interface IRewardPort {
-    grant(reward: RewardGrant): SharedBaseResult;
+/**
+ * 經濟（K-04）：府庫（金＝國家、糧）與武將個人錢包。
+ * 每筆扣款或入帳都必須發出 economy.walletChanged 事件；餘額不足回 refused，不得變負。
+ * 所有金額 provisional。
+ */
+export interface IEconomyPort {
+    balanceOf(account: EconomyAccount, currency: EconomyCurrency): number;
+    credit(account: EconomyAccount, currency: EconomyCurrency, amount: number, reason: string): SharedBaseResult;
+    debit(account: EconomyAccount, currency: EconomyCurrency, amount: number, reason: string): SharedBaseResult;
+}
+
+/**
+ * 市場掛單（K-04）：掛單與成交紀錄。撮合與 80／20 分帳屬 E02 規則，不在此介面。
+ * markSettled 成功時發出 market.listingSettled。
+ */
+export interface IMarketPort {
+    listings(): readonly MarketListing[];
+    post(listing: MarketListing): SharedBaseResult;
+    markSettled(listingId: string, buyerId: string, settledAt: number): SharedBaseResult;
 }
 
 /** 技能授予：奧義、基礎戰法等。 */
@@ -65,7 +86,7 @@ export interface ISaveSlicePort {
     write<T>(key: SharedBaseSaveKey, value: T): SharedBaseResult;
 }
 
-/** 季節時鐘：練習次數換季重置、學府季事件。 */
+/** 季節時鐘：練習次數換季重置、學府季事件、發薪與季結算。 */
 export interface ISeasonClockPort {
     currentSeason(): number;
     currentYear(): number;
@@ -83,9 +104,21 @@ export interface SharedBasePorts {
     occupancy: IOccupancyPort;
     friendship: IFriendshipPort;
     inventory: IInventoryPort;
+    economy: IEconomyPort;
+    market: IMarketPort;
     reward: IRewardPort;
     skill: ISkillGrantPort;
     saveSlice: ISaveSlicePort;
     clock: ISeasonClockPort;
     events: ISharedBaseEventBus;
 }
+
+/** 獎勵出口：練習、傳承、學府結算共用。 */
+export interface IRewardPort {
+    grant(reward: RewardGrant): SharedBaseResult;
+}
+
+/** 勢力態度的軸名（K-06：M2 只用四軸）。 */
+export type { FactionAttitudeAxis };
+/** 幣別與帳戶型別 re-export，供呼叫端只 import Ports 檔。 */
+export type { EconomyAccount, EconomyCurrency, MarketListing, OccupancyKind };
