@@ -72,7 +72,7 @@ import { buildAiTallyPool, allocateAiTallies } from '../../core/systems/AiTallyP
 import { starStatMultiplier, tallyBattleOutcome } from '../../core/systems/TigerTallyStar';
 import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBonus';
 import { applyTallyPassive } from '../shared/TallyPassive';
-import { describeActiveTallySets } from '../../core/systems/TigerTallySetBonus';
+import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
 import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
 import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
@@ -526,6 +526,15 @@ export class BattleController {
       if (unit.faction === Faction.Player && unit.tallyTemplateId && unit.currentHp > 0) ids.push(unit.tallyTemplateId);
     }
     return describeActiveTallySets(ids);
+  }
+
+  /** 成立中的 Set 羈絆之成員 id（卡面「套裝羈絆」小標用，PROG-2-10583） */
+  public get activePlayerTallySetMemberIds(): string[] {
+    const ids: string[] = [];
+    for (const unit of this.state.units.values()) {
+      if (unit.faction === Faction.Player && unit.tallyTemplateId && unit.currentHp > 0) ids.push(unit.tallyTemplateId);
+    }
+    return getActiveTallySets(ids).flatMap((def) => [...def.memberTroopIds]);
   }
 
   /** 本場出陣過的虎符 id，戰後結算戰鬥經驗用 */

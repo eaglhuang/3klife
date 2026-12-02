@@ -31,6 +31,7 @@ import {
     withTallyCardTextFallback,
     Rgba,
 } from '../../core/systems/TallyCardStyle';
+import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 
 const { ccclass } = _decorator;
@@ -111,6 +112,10 @@ export class TigerTallyComposite extends CompositePanel {
     /** 各兵種目前派不派得出去與缺口（doc_spec_1341）；沒有出征帳本時為空 */
     private _deployStatus: Readonly<Record<string, DeployShortfall>> = {};
     private _cardNodes: Node[] = [];
+    /** 目前成立的虎符 Set 成員 id；卡的 tallyTemplateId 在內就掛「套裝羈絆」小標 */
+    private _setActiveTemplateIds: ReadonlySet<string> = new Set();
+    /** 精銳名額滿時是否改產普通小兵（規則待裁決，預設不顯示降級小標） */
+    private _downgradeAllowed = false;
     private _isMounted = false;
     private readonly _cardLoadSeq = [0, 0, 0, 0];
     /** 各卡的短按判定監聽，重畫卡片時要先拔掉舊的（PROG-2-9390） */
@@ -194,10 +199,101 @@ export class TigerTallyComposite extends CompositePanel {
      */
     public setDeployStatus(status: Readonly<Record<string, DeployShortfall>>): void {
         this._deployStatus = status;
+        this._reapplyStatus();
+    }
+
+    /** 套裝羈絆成立的成員 id（戰場端每次場上變動後送入）；空集合＝全部收起 */
+    public setActiveSetMembers(templateIds: Iterable<string>): void {
+        this._setActiveTemplateIds = new Set(templateIds);
+        this._reapplyStatus();
+    }
+
+    /** 規則允許降級時開啟（目前預設關，待 PM 裁決） */
+    public setDowngradeAllowed(allowed: boolean): void {
+        this._downgradeAllowed = allowed;
+        this._reapplyStatus();
+    }
+
+    private _reapplyStatus(): void {
         for (let i = 0; i < this._cardNodes.length; i++) {
             const data = this._cards[i];
             if (data && this._cardNodes[i].active) this._applyDeployStatus(this._cardNodes[i], i + 1, data);
         }
+    }
+
+    /** 實跑檢查用：某張卡目前顯示的狀態小標文字 */
+    public readStateTags(slot: number): string[] {
+        const card = this._cardNodes[slot - 1];
+        const root = card?.getChildByName(`StateTags${slot}`);
+        if (!root?.active) return [];
+        return root.children.filter((n) => n.active).map((n) => n.getComponent(Label)?.string ?? '');
+    }
+
+    /**
+     * 卡面狀態小標（規格 §2.2：糧草不足／Cap Full／將降級／Set Active／Locked）。
+     * 掛在卡左上角，以 Widget 貼邊錨定（不寫死像素座標），由上往下疊；沒有狀態時整組收起。
+     */
+    private _applyStateTags(cardNode: Node, slot: number, data: TallyCardData): void {
+        const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
+        const result = resolveTallyDeployBadges({
+            shortfall: this._deployStatus[data.unitType] ?? null,
+            downgradeAllowed: this._downgradeAllowed,
+            setActive: !!data.tallyTemplateId && this._setActiveTemplateIds.has(data.tallyTemplateId),
+            lockReason: data.deployLock ?? null,
+        });
+        const rootName = `StateTags${slot}`;
+        let root = cardNode.getChildByName(rootName);
+        if (result.tags.length === 0) {
+            if (root) root.active = false;
+            return;
+        }
+        if (!root) {
+            root = new Node(rootName);
+            root.layer = cardNode.layer;
+            root.addComponent(UITransform).setAnchorPoint(0, 1);
+            const widget = root.addComponent(Widget);
+            widget.isAlignTop = widget.isAlignLeft = true;
+            widget.top = 4;
+            widget.left = 4;
+            cardNode.addChild(root);
+        }
+        const TONES: Record<TallyBadgeTone, Color> = {
+            danger: new Color(255, 120, 104, 255),
+            warn: new Color(255, 196, 92, 255),
+            info: new Color(140, 210, 255, 255),
+            gold: new Color(232, 200, 110, 255),
+            muted: new Color(190, 190, 200, 255),
+        };
+        const lineH = 22;
+        const lines = result.tags.map((tag) => (tag.state === 'Downgrade'
+            ? `${t(tag.key)}：${t('ui.tally.state.downgrade_to')}` : tag.state === 'Locked' ? `🔒 ${t(tag.key)}` : t(tag.key)));
+        // 小標池：夠用就重用、不夠才補，不每次重建（手機記憶體）
+        while (root.children.length < lines.length) {
+            const n = new Node(`Tag${root.children.length}`);
+            n.layer = cardNode.layer;
+            n.addComponent(UITransform).setAnchorPoint(0, 1);
+            const label = n.addComponent(Label);
+            label.fontSize = 16;
+            label.lineHeight = lineH;
+            label.isBold = true;
+            label.overflow = Label.Overflow.NONE;
+            label.horizontalAlign = Label.HorizontalAlign.LEFT;
+            label.enableOutline = true;
+            label.outlineColor = new Color(0, 0, 0, 230);
+            label.outlineWidth = 2;
+            root.addChild(n);
+        }
+        root.children.forEach((n, i) => {
+            n.active = i < lines.length;
+            if (i >= lines.length) return;
+            const label = n.getComponent(Label)!;
+            label.string = lines[i];
+            label.color = TONES[result.tags[i].tone];
+            n.setPosition(0, -i * lineH, 0);
+        });
+        root.getComponent(UITransform)!.setContentSize(120, lines.length * lineH);
+        root.active = true;
+        root.setSiblingIndex(cardNode.children.length - 1);
     }
 
     /** 實跑檢查用：某張卡目前的費用章與缺額帶文字 */
@@ -215,6 +311,13 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _applyDeployStatus(cardNode: Node, slot: number, data: TallyCardData): void {
+        this._applyDeployStatusBody(cardNode, slot, data);
+        this._applyStateTags(cardNode, slot, data);
+        // 鎖定卡一律灰態（規格 Locked）
+        if (data.deployLock) this._templateBinder?.getNode(`DisabledMask${slot}`)?.setActive(true);
+    }
+
+    private _applyDeployStatusBody(cardNode: Node, slot: number, data: TallyCardData): void {
         const status = this._deployStatus[data.unitType];
         const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
         const foodLabel = this._templateBinder?.getNode(`CostBadge${slot}`)?.getComponent(Label) ?? null;

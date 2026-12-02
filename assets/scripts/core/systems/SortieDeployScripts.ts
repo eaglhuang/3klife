@@ -4,7 +4,7 @@
  *
  * Unity 對照：像一份 Localization Table 的格式化函式，畫面只拿結果字串。
  */
-import { checkDeploy, type DeployRequest, type SortieState } from './SortieDeploy';
+import { checkDeploy, isEliteCapFullFor, isFieldUnitLimitFull, type DeployRequest, type SortieState } from './SortieDeploy';
 
 export const DELEGATE_OFF_LINE = '委任已關閉：回到手動部署';
 export const DELEGATE_UNAVAILABLE_LINE = '這場戰鬥沒有出征軍勢，無法委任';
@@ -42,6 +42,8 @@ export interface DeployShortfall {
     troops: ResourceGap;
     food: ResourceGap;
     fieldFull: boolean;
+    /** 場上已滿的原因是精銳名額（Elite_Deploy_Cap）已滿、且場上總數未滿：卡面標 Cap Full 而非「場上已滿」（規格 §2.2 上限提示） */
+    eliteCapFull?: boolean;
     /** 場上已滿優先於資源不足（規格 §4） */
     kind: DeployShortKind;
 }
@@ -58,7 +60,8 @@ export function describeDeployShortfall(state: SortieState, request: DeployReque
     else if (troops.gap > 0 && food.gap > 0) kind = 'both';
     else if (troops.gap > 0) kind = 'troops';
     else if (food.gap > 0) kind = 'food';
-    return { troops, food, fieldFull, kind };
+    const eliteCapFull = fieldFull && isEliteCapFullFor(state, request) && !isFieldUnitLimitFull(state);
+    return { troops, food, fieldFull, eliteCapFull, kind };
 }
 
 export interface ResourceSnapshot {
@@ -121,7 +124,7 @@ export function deployShortToast(sf: DeployShortfall, unitName: string): I18nCal
 /** 卡面缺額帶文字：兩者皆缺分兩行，場上已滿優先（規格 §4） */
 export function deployShortBand(sf: DeployShortfall): I18nCall[] {
     switch (sf.kind) {
-        case 'field': return [{ key: 'battle.deploy.short.field', args: [] }];
+        case 'field': return [{ key: sf.eliteCapFull ? 'battle.deploy.short.eliteCap' : 'battle.deploy.short.field', args: [] }];
         case 'both': return [
             { key: 'battle.deploy.short.troops', args: [String(sf.troops.gap)] },
             { key: 'battle.deploy.short.food', args: [String(sf.food.gap)] },

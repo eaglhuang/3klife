@@ -78,6 +78,10 @@ export interface TallyCardData {
     infuseLevel?: number;
     /** 圖鑑狀態 LOCKED／DISCOVERED／ACQUIRED／STAR_ENHANCED；戰場出戰卡沒填，依星級推導 */
     collectionState?: 'LOCKED' | 'DISCOVERED' | 'ACQUIRED' | 'STAR_ENHANCED';
+    /** 卡面鎖定原因（規格 deployState=Locked）：虎符未裝備／來源未結算／AI 保留；有值時卡灰態並掛鎖定小標（PROG-2-10583） */
+    deployLock?: 'SOURCE_PENDING' | 'TALLY_UNEQUIPPED' | 'AI_RESERVED';
+    /** 虎符範本 id（對應 TigerTallySetBonus 的成員 id）；有值才可能掛「套裝羈絆」小標 */
+    tallyTemplateId?: string;
     /** 已出戰（卡面顯示「出戰中」標籤，不做冷卻） */
     deployed?: boolean;
     rarityLabel?: string;

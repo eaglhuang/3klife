@@ -155,6 +155,7 @@ export interface IBattleScenePanelLike {
     /** reason：戰法不能施放時的短原因（PROG-2-0408），有值時取代計點行 */
     setTacticSummary(summary: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void;
     /** 單挑鈕條件不足時灰度 + 🔒（PROG-2-1873） */
+    setActiveSetMembers?(templateIds: Iterable<string>): void;
     setDuelLocked?(locked: boolean, lockedText?: string): void;
     /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
     setEndTurnLocked?(locked: boolean): void;

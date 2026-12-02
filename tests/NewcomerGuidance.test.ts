@@ -61,7 +61,7 @@ export function createNewcomerGuidanceSuite(): TestSuite {
     suite.test('斬不再只是裝飾 panel，接既有奧義選單與蓄力回饋', () => {
         const src = read('assets/scripts/ui/components/ActionCommandComposite.ts');
         assert.contains(src, "event.on('hud-ultimate-requested'");
-        assert.contains(src, "services().i18n.t('ui.ultimate.charging')");
+        assert.contains(src, "ui.ultimate.charging_detail");
         for (const file of ['battle-hud-screen.json', 'battle-hud-screen.layout.json']) {
             const d = JSON.parse(read('assets/resources/ui-spec/layouts/' + file));
             const find = (n: any): any => n.id === 'btnHudUltimate' ? n : (n.children ?? []).map(find).find(Boolean);
