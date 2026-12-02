@@ -18898,5 +18898,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10579.md",
     "title": "[PROG-2-10579] 自動（委任）模式主將不一開戰就衝去單挑（暫定規則）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3563",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10593.md",
+    "title": "[PROG-2-10593] 新手首敗援兵演出逐格驗收",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3564",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10537.md",
+    "title": "[PROG-2-10537] 生活場景六張背景圖接進 LifeProtoScene（PM 審查 1202f）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3565",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10581.md",
+    "title": "[PROG-2-10581] 手機橫式 812×375 戰場 UI 逐項驗收",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3566",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10583.md",
+    "title": "[PROG-2-10583] 虎符卡四狀態＋Locked 小標與單挑／奧義鈕字串走 i18n（U3＋U5）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3567",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10584.md",
+    "title": "[PROG-2-10584] 戰場手感 V1/V2/V9/V10",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3568",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10591.md",
+    "title": "[PROG-2-10591] 共用基底介面層（第 0 波）",
+    "category": "task"
   }
 ]
