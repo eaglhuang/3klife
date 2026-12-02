@@ -11,7 +11,7 @@
         {
           "id": "gov_hall",
           "nameKey": "life.scene.gov_hall",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_office",
@@ -36,7 +36,7 @@
         {
           "id": "gov_dais",
           "nameKey": "life.scene.gov_dais",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_stable",
@@ -58,17 +58,17 @@
         {
           "id": "mil_barracks",
           "nameKey": "life.scene.mil_barracks",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_range",
           "nameKey": "life.scene.mil_range",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_arena",
           "nameKey": "life.scene.mil_arena",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_armory",
@@ -78,7 +78,7 @@
         {
           "id": "mil_city",
           "nameKey": "life.scene.mil_city",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_beacon",
@@ -105,7 +105,7 @@
         {
           "id": "mkt_inn",
           "nameKey": "life.scene.mkt_inn",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_tavern",
@@ -140,7 +140,7 @@
         {
           "id": "mkt_grocery",
           "nameKey": "life.scene.mkt_grocery",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_pharmacy",
@@ -200,7 +200,7 @@
         {
           "id": "mkt_post",
           "nameKey": "life.scene.mkt_post",
-          "hasArt": false,
+          "hasArt": true,
           "subActivityOf": "mkt_horse"
         },
         {
@@ -317,17 +317,17 @@
         {
           "id": "out_river",
           "nameKey": "life.scene.out_river",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_forest",
           "nameKey": "life.scene.out_forest",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_farm",
           "nameKey": "life.scene.out_farm",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_bamboo",

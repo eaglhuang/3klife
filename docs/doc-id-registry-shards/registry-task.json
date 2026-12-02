@@ -18664,5 +18664,77 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10506.md",
     "title": "[PROG-2-10506] 生活場景美術：論道茶館",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3535",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10509.md",
+    "title": "[PROG-2-10509] 生活場景美術：點將台",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3536",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10510.md",
+    "title": "[PROG-2-10510] 生活場景美術：農地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3537",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10511.md",
+    "title": "[PROG-2-10511] 生活場景美術：兵營",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3538",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10512.md",
+    "title": "[PROG-2-10512] 生活場景美術：驛站",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3539",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10513.md",
+    "title": "[PROG-2-10513] 生活場景美術：城門",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3540",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10514.md",
+    "title": "[PROG-2-10514] 生活場景美術：戶外市集",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3541",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10518.md",
+    "title": "[PROG-2-10518] 生活場景美術：政事廳",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3542",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10519.md",
+    "title": "[PROG-2-10519] 生活場景美術：射箭場",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3543",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10520.md",
+    "title": "[PROG-2-10520] 生活場景美術：演武場",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3544",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10521.md",
+    "title": "[PROG-2-10521] 生活場景美術：客棧",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3545",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10522.md",
+    "title": "[PROG-2-10522] 生活場景美術：河畔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3546",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10523.md",
+    "title": "[PROG-2-10523] 生活場景美術：林間",
+    "category": "task"
   }
 ]
