@@ -23577,7 +23577,7 @@
       "title": "包23 M2 共用基底契約擴充（K-01～K-08）",
       "owner": "ClaudeCode_claude-haiku-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "contract",
       "phase": "M2",
       "created": "2026-12-03",
@@ -23609,7 +23609,7 @@
         "docs/shared-base/INTERFACE-CONTRACT.md",
         "tests/SharedBaseContracts.test.ts"
       ],
-      "notes": "2026-12-03 | 狀態: in-progress | 驗證: tsc 0 錯；run-cli SharedBaseContracts 全綠（僅既有 QaBattleEntry、SceneRegistry 失敗）；compute-gate quick 4/4、standard 13/14（12 筆模組邊界為既有警告）| 變更: 契約擴充 K-01～K-08 已實作（PR 待開） | 阻塞: GitHub Actions 無 PR 檢查（major_outage），待 CI 恢復且 atm-governance SUCCESS 後合併",
+      "notes": "2026-12-03 | 狀態: done | 驗證: tsc 0 錯；run-cli SharedBaseContracts 全綠（僅既有 QaBattleEntry、SceneRegistry 失敗）；atm-governance 與 ucuf-core SUCCESS | 變更: 契約擴充 K-01～K-08 已實作，PR #3040 squash 合併至 master 45676594000a1c2bf2797ca084492674c99e658c | 阻塞: none",
       "brief": {
         "style": "classic",
         "label": "",
@@ -23634,8 +23634,8 @@
     }
   ],
   "summary": {
-    "done": 389,
-    "in_progress": 9,
+    "done": 390,
+    "in_progress": 8,
     "open": 86,
     "total": 533
   }

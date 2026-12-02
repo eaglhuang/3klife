@@ -48,8 +48,8 @@ export function createBattleHudIssue2086Suite(): TestSuite {
         assert.contains(read('battle/controllers/BattleController.ts'), "result: 'enemy-win', retreated: true");
         assert.contains(read('battle/views/BattleUIBridge.ts'), 'data.retreated === true');
         const popup = read('ui/components/ResultPopupComposite.ts');
-        assert.contains(popup, 'retreat ? RETREAT_DESCRIPTION');
-        assert.contains(popup, "title: retreat ? '撤退'");
+        assert.contains(popup, "retreat ? tr('ui.result.desc.retreat', RETREAT_DESCRIPTION)");
+        assert.contains(popup, "title: retreat ? tr('ui.result.title.retreat', '撤退')");
         const panel = read('ui/components/BattleScenePanel.ts');
         assert.contains(panel, 'if (guideNode?.isValid) guideNode.destroy();');
         assert.equals(false, panel.includes('this._guideHost?.node.destroy()'));

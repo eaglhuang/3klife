@@ -19,9 +19,12 @@ const LOSE_BANNER: BattleResultBannerSpec = { text: '敗北', rgba: [235, 86, 70
 const RETREAT_BANNER: BattleResultBannerSpec = { text: '撤退', rgba: [200, 150, 140, 255] };
 const DRAW_BANNER: BattleResultBannerSpec = { text: '平手', rgba: [215, 215, 215, 255] };
 
-/** 勝敗橫幅：勝金、敗紅、平手灰；回合用盡判敗（retreated=true 但非主動撤退）也顯示撤退 */
-export function battleResultBannerOf(result: string, retreated = false): BattleResultBannerSpec | null {
-    if (result === 'player-win') return WIN_BANNER;
+/**
+ * 勝敗橫幅：勝金、敗紅、平手灰；回合用盡判敗（retreated=true 但非主動撤退）也顯示撤退。
+ * reliefText：援兵救場改判勝（PROG-2-10601）時的橫幅文字（已翻譯），只換文字、顏色仍是勝金。
+ */
+export function battleResultBannerOf(result: string, retreated = false, reliefText?: string): BattleResultBannerSpec | null {
+    if (result === 'player-win') return reliefText ? { text: reliefText, rgba: WIN_BANNER.rgba } : WIN_BANNER;
     if (result === 'enemy-win') return retreated ? RETREAT_BANNER : LOSE_BANNER;
     if (result === 'draw') return DRAW_BANNER;
     return null;

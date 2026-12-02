@@ -52,7 +52,11 @@ export const RESULT_CAUSE_DESCRIPTION: Readonly<Record<string, Partial<Record<Ba
 
 /** 已有多語系的結束原因文案（PROG-2-9424）；找不到翻譯時用 RESULT_CAUSE_DESCRIPTION 的中文 */
 const RESULT_CAUSE_I18N: Readonly<Record<string, Partial<Record<BattleResult['resultType'], string>>>> = {
+    'general': { defeat: 'ui.result.cause.general_defeat' },
+    'fortress': { victory: 'ui.result.cause.fortress_victory' },
     'time-up': { victory: 'ui.result.cause.time_up_victory', defeat: 'ui.result.cause.time_up_defeat' },
+    'camp': { victory: 'ui.result.cause.camp_victory' },
+    'auto': { victory: 'ui.result.cause.auto_victory', defeat: 'ui.result.cause.auto_defeat', stalemate: 'ui.result.cause.auto_stalemate' },
 };
 
 /** 取翻譯；多語系還沒載入或缺鍵（t 回傳鍵本身）時用預設中文 */
@@ -228,7 +232,7 @@ export class ResultPopupComposite extends CompositePanel {
         label.fontSize = 44;
         label.lineHeight = 60;
         const causes = this._relief ? [this._relief.causeHeading, ...this._relief.causes.map((c) => `・${c}`)] : [];
-        label.string = [result.title, result.description, ...causes, '（點此返回大廳）'].join('\n');
+        label.string = [result.title, result.description, ...causes, tr('ui.result.hint.return_lobby', '（點此返回大廳）')].join('\n');
         card.active = true;
         this.node.active = true;
         this._visible = true;
@@ -264,12 +268,12 @@ export class ResultPopupComposite extends CompositePanel {
         const titleMap: Record<BattleResult['resultType'], string> = {
             victory: tr('ui.result.victory', '勝利'),
             defeat: tr('ui.result.defeat', '失敗'),
-            stalemate: '平手',
+            stalemate: tr('ui.result.title.stalemate', '平手'),
         };
         const descMap: Record<BattleResult['resultType'], string> = {
-            victory: '我方成功擊敗敵軍，取得大勝！',
-            defeat: '敵方突破防線，再接再厲！',
-            stalemate: '雙方勢均力敵，不分勝負。',
+            victory: tr('ui.result.desc.victory', '我方成功擊敗敵軍，取得大勝！'),
+            defeat: tr('ui.result.desc.defeat', '敵方突破防線，再接再厲！'),
+            stalemate: tr('ui.result.desc.stalemate', '雙方勢均力敵，不分勝負。'),
         };
         const resultType = typeMap[result] ?? 'stalemate';
         // 主動撤退也判戰敗，但標題與文案要說撤退（#2107-2）
@@ -280,13 +284,13 @@ export class ResultPopupComposite extends CompositePanel {
         const causeDesc = causeZh && causeKey ? tr(causeKey, causeZh) : causeZh;
         // 援兵救場不是打出來的大勝：標題與說明都換掉，也不套結束原因文案（PROG-2-10601）
         const relief = resultType === 'victory' ? this._relief : null;
-        const desc = relief?.summary ?? causeDesc ?? (retreat ? RETREAT_DESCRIPTION : descMap[resultType]);
+        const desc = relief?.summary ?? causeDesc ?? (retreat ? tr('ui.result.desc.retreat', RETREAT_DESCRIPTION) : descMap[resultType]);
         // 頭像跟掛載同時開始載；結算窗開出來時還沒載好就先藏著（PROG-2-9427）
         this.preloadAvatar(generalId);
         this._avatarPendingId = generalId ?? null;
         await this.show({
             resultType,
-            title: retreat ? '撤退' : relief?.title ?? titleMap[resultType],
+            title: retreat ? tr('ui.result.title.retreat', '撤退') : relief?.title ?? titleMap[resultType],
             description: details ? `${desc}\n${details}` : desc,
         });
         this._applyReplayVisibility();
