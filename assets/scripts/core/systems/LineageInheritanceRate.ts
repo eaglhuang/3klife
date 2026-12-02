@@ -147,3 +147,28 @@ export function adjustStarAfterSuccess(
     }
     return clamp(star, config.minStar, config.maxStar);
 }
+
+/** 保底補抽的因子星數懲罰（規格 §3.2：不足從傳承師因子池補抽，每補一個星數 −1） */
+export const GUARANTEE_SUPPLEMENT_STAR_PENALTY = 1;
+
+/**
+ * 保底計畫（規格 §3.2 保底；PROG-2-10558）：
+ * - 需補 = max(0, minCount − 已抽數)，夫妻傳承師 minCount=3、一般 2（呼叫端傳入）。
+ * - 實補 = min(需補, 傳承師因子池可補數)；池不足時 shortfall 為仍缺的個數（呼叫端決定是否延後或留空）。
+ * - 每個實補因子星數 −GUARANTEE_SUPPLEMENT_STAR_PENALTY（由呼叫端套用）。
+ */
+export function planFactorGuarantee(params: {
+    drawnCount: number;
+    minCount: number;
+    poolSize: number;
+}): { supplementCount: number; shortfall: number; starPenalty: number } {
+    const drawn = Math.max(0, Math.floor(params.drawnCount));
+    const need = Math.max(0, Math.floor(params.minCount) - drawn);
+    const pool = Math.max(0, Math.floor(params.poolSize));
+    const supplementCount = Math.min(need, pool);
+    return {
+        supplementCount,
+        shortfall: need - supplementCount,
+        starPenalty: GUARANTEE_SUPPLEMENT_STAR_PENALTY,
+    };
+}
