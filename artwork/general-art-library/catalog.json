@@ -925,7 +925,7 @@
       "uid": "lu-ling-qi",
       "name": "呂玲綺",
       "standing": {
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -957,16 +957,26 @@
           {
             "version": "0005",
             "file": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
-            "status": "review-pending",
+            "status": "rejected",
             "sha256": "776d8e04fb55b0c92582d28547b86dd3bd6083406ca033519532790587b94aaf",
             "canvas": "1024x1536 RGBA",
-            "note": "依 bust_0002 重建半寫實女武將造型；頭部水平置中，銀紫甲與長髮完整，站姿全身入框。"
+            "note": "依 bust_0002 重建半寫實女武將造型；頭部水平置中，銀紫甲與長髮完整，站姿全身入框。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
+            "status": "review-pending",
+            "sha256": "15c83ae4e6729f5ab168be2c25503ce83774827918d9333fc65a507af46a5448",
+            "canvas": "1024x1536 RGBA",
+            "note": "v0006：深紅、銀甲與精簡金色重點；保留黑色內層與紅色飄帶，頭部置中；方天畫戟完整、桿身筆直。"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "history": [
           {
             "version": "0001",
@@ -1014,19 +1024,33 @@
           {
             "version": "0005",
             "file": "battle/lu_ling_qi__呂玲綺__battle_0005.png",
-            "status": "review-pending",
+            "status": "rejected",
             "sha256": "3ea1cc5f4ea98143b6f81587427143006ce28648dcaf4db9257ab3fcdaee92c5",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "crescent halberd",
             "poseLabel": "低重心前跨斜刺",
             "gaze": "forward-three-quarter",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
-            "note": "依靜態立繪重繪；兩腿與骨盆連接完整，戟桿從握點至兩端保持筆直連續，四周保留透明安全距離。"
+            "note": "依靜態立繪重繪；兩腿與骨盆連接完整，戟桿從握點至兩端保持筆直連續，四周保留透明安全距離。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0006.png",
+            "status": "review-pending",
+            "sha256": "ce51a24acf9766119d0bdd090bb63436ebcf7e01e1051961ee5785489ca52c3f",
+            "canvas": "1024x1536 RGBA",
+            "note": "v0006：沿用靜態造型與紅銀黑配色；低重心前跨斜刺；方天畫戟桿身由戟頭至尾端通過細線直線檢查。",
+            "weaponClass": "Fangtian halberd",
+            "poseLabel": "低重心前跨斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -1067,17 +1091,29 @@
           {
             "version": "0005",
             "file": "avatars/lu_ling_qi__呂玲綺__avatar_0005.png",
-            "status": "review-pending",
+            "status": "rejected",
             "sha256": "eda87dd8c0d6363ba3a6ee1b30781a4df0aad6f0db646c012a2be7961c68dca1",
             "canvas": "256x256 RGBA",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
             "method": "identity-locked half-body repaint from standing_0005",
-            "note": "三分之四側身，頭部水平置中，完整保留高馬尾與冠飾；下緣落在完整胸部底線，不含腰腹。"
+            "note": "三分之四側身，頭部水平置中，完整保留高馬尾與冠飾；下緣落在完整胸部底線，不含腰腹。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "a47bff83a45c3ab1390e5aadcf8e4494a258c2ca4dd07afe7bb42f5e488924af",
+            "canvas": "256x256 RGBA",
+            "note": "v0006：由 standing_0006 等比例正方形裁切；頭部置中，完整胸甲入鏡，腰腹與腰帶未入鏡。",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
+            "method": "proportional crop from standing_0006"
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -1112,14 +1148,29 @@
           {
             "version": "0005",
             "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0005.png",
-            "status": "review-pending",
+            "status": "rejected",
             "sha256": "b8dda8059b3e16119f176585ad51cfd2e53f6c5ed804ab35bfe7e7f2349ac7dd",
             "canvas": "256x256 RGBA",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
             "method": "identity-locked head portrait repaint from standing_0005",
             "headHeightRatioEstimate": 0.7,
             "headCenterOffsetPct": 0.02,
-            "note": "三分之四側臉，完整保留高馬尾與冠飾；頭部左右置中，下緣截至肩線。"
+            "note": "三分之四側臉，完整保留高馬尾與冠飾；頭部左右置中，下緣截至肩線。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "032bf81f395d0138348b8f2cc4b245116b5667ce07d0af27db0f2c0e8327c4ae",
+            "canvas": "256x256 RGBA",
+            "note": "v0006：由 avatar_0006 依標記裁切；頭高約80.6%、臉高38%、臉中線置中；保留高馬尾主髮型與雙肩。",
+            "sourceAvatar": "avatars/lu_ling_qi__呂玲綺__avatar_0006.png",
+            "method": "proportional crop from avatar_0006",
+            "headHeightRatioEstimate": 0.806,
+            "headCenterOffsetPct": 0,
+            "faceHeightRatioEstimate": 0.38
           }
         ]
       },
