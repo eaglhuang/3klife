@@ -98,3 +98,44 @@ export function resolveFamedTalent(params: {
 
     return null;
 }
+
+// ── 名將天賦弱化傳承（PROG-2-10599）──
+// 數值依家族傳承雙層規格書 §4.2（passRateDefault 0.10、weakEffectMul 0.4、maxPassed 1）。
+// provisional：待企劃確認；第二批起金杯 ×1.5 由呼叫端另行乘上，本模組不處理。
+
+/** 名將天賦弱化版傳給孩子的機率（provisional，規格 passRateDefault）。 */
+export const FAMED_WEAK_PASS_RATE_DEFAULT = 0.10;
+
+/** 弱化版效果倍率（provisional，規格 weakEffectMul）。 */
+export const FAMED_WEAK_EFFECT_MUL = 0.4;
+
+/**
+ * 判定本次儀式是否把名將天賦弱化版傳給孩子。
+ * 亂數由呼叫端注入（rng 回傳 [0, 1)），模組內不取亂數；rng() < passRate 即傳承。
+ */
+export function rollFamedWeakTransmission(
+    rng: () => number,
+    passRate: number = FAMED_WEAK_PASS_RATE_DEFAULT,
+): boolean {
+    return rng() < passRate;
+}
+
+/** 弱化版的效果值：原效果 × FAMED_WEAK_EFFECT_MUL（0.4）。 */
+export function weakenFamedEffectValue(value: number): number {
+    return value * FAMED_WEAK_EFFECT_MUL;
+}
+
+/**
+ * 同 key 多來源取高者，不重複計算。
+ * 例：因子與名將天賦同為 str 加成時，只保留較高的那一個值。
+ */
+export function mergeSameKeyMax(
+    sources: ReadonlyArray<{ key: string; value: number }>,
+): Map<string, number> {
+    const merged = new Map<string, number>();
+    for (const s of sources) {
+        const prev = merged.get(s.key);
+        if (prev === undefined || s.value > prev) merged.set(s.key, s.value);
+    }
+    return merged;
+}

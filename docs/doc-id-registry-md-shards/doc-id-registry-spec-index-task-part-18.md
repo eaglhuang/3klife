@@ -14,3 +14,12 @@
 | `doc_task_3579` | docs/agent-briefs/tasks/PROG/PROG-2-10600.md | [PROG-2-10600] 高等級四類好處套用（包 17 P17-05） |
 | `doc_task_3582` | docs/agent-briefs/tasks/PROG/PROG-2-10612.md | [PROG-2-10612] 戰場結算 i18n 收尾 |
 | `doc_task_3583` | docs/agent-briefs/tasks/PROG/PROG-2-10590.md | [PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3） |
+| `doc_task_3585` | docs/agent-briefs/tasks/PROG/PROG-2-10618.md | [PROG-2-10618] 包23 M2 P23-F01 勢力關係四軸模型（好感／仇恨／恩義／猜忌）純函式 |
+| `doc_task_3586` | docs/agent-briefs/tasks/PROG/PROG-2-10622.md | [PROG-2-10622] P23-E01 錢包與府庫純模型 |
+| `doc_task_3587` | docs/agent-briefs/tasks/PROG/PROG-2-10597.md | [PROG-2-10597] 傳承：名師稱號 1/5/15 與年末榜純邏輯 |
+| `doc_task_3588` | docs/agent-briefs/tasks/PROG/PROG-2-10598.md | [PROG-2-10598] 傳承：開蒙禮守門（友誼、一男一女、每年 3 次） |
+| `doc_task_3589` | docs/agent-briefs/tasks/PROG/PROG-2-10599.md | [PROG-2-10599] 傳承：名將天賦弱化傳承純邏輯 |
+| `doc_task_3590` | docs/agent-briefs/tasks/PROG/PROG-2-10616.md | [PROG-2-10616] 包23 M2 P23-E04 物價公式純函式 |
+| `doc_task_3592` | docs/agent-briefs/tasks/PROG/PROG-2-10615.md | [PROG-2-10615] 戰場結算明細與一般勝敗橫幅 i18n |
+| `doc_task_3593` | docs/agent-briefs/tasks/PROG/PROG-2-10610.md | [PROG-2-10610] 傳承：稀有天賦覺醒純邏輯（§3.3） |
+| `doc_task_3594` | docs/agent-briefs/tasks/PROG/PROG-2-10611.md | [PROG-2-10611] 傳承：師門成立條件與拜師選項去重（§7） |
