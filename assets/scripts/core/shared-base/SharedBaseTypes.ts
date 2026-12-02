@@ -1,12 +1,15 @@
-// @spec-source → 包17 實作拆卡「第 0 波／共用基底」；介面契約見 docs/shared-base/INTERFACE-CONTRACT.md
+// @spec-source → 包17 實作拆卡「第 0 波／共用基底」；包18／19 補充（K-01～K-08）；介面契約見 docs/shared-base/INTERFACE-CONTRACT.md
 /**
  * SharedBaseTypes — 共用基底的純型別層（不依賴 cc、不含玩法）。
  *
- * 只收斂四個系統（生活技能、傳承、學府、私塾）共用的概念：
+ * 只收斂多個系統共用的概念：
  *   - 領域識別（SharedBaseDomain）
  *   - 存檔保留鍵（SHARED_BASE_SAVE_KEYS）：各領域只能用自己的根鍵
- *   - 占用狀態、道具、獎勵、事件的型別與結果碼
+ *   - 占用、道具、獎勵、經濟、市場、勢力態度、事件的型別與結果碼
  * 已存在的模組型別一律以 type-only re-export 對齊，不重造、不產生執行期依賴。
+ *
+ * 貨幣口徑（PM 裁示）：金＝國家／幕府府庫；銀兩＝家族。
+ * 所有金額欄位皆為 provisional，數值待 PM 裁決後定稿。
  */
 
 // ---------------------------------------------------------------------------
@@ -19,7 +22,8 @@ export type SharedBaseDomain = typeof SHARED_BASE_DOMAINS[number];
 // ---------------------------------------------------------------------------
 // 存檔保留鍵
 // 規則：新欄位只能掛在自己領域的根鍵下；舊鍵名不得改名（改名要走遷移）。
-// 標註 existing 者已存在於 master；標註 proposed 者為本契約預留，尚未有實作。
+// existing＝已在 master；proposed＝預留；approved＝PM 已同意（K-01／K-02）。
+// 新增鍵必須附「舊檔缺鍵時的預設值」，見 normalizeEconomySlice／normalizeMarketListings。
 // ---------------------------------------------------------------------------
 
 export const SHARED_BASE_SAVE_KEYS = {
@@ -35,6 +39,10 @@ export const SHARED_BASE_SAVE_KEYS = {
     privateTutoring: 'privateTutoring',
     /** proposed：友誼稀疏表，只存與我方接觸過的配對（P17-12c） */
     friendshipSparse: 'friendshipSparse',
+    /** approved（K-01）：府庫（金＝國家、糧）與武將個人錢包（personalGold） */
+    economy: 'economy',
+    /** approved（K-02）：掛單表 */
+    marketListings: 'marketListings',
 } as const;
 
 export type SharedBaseSaveKey = typeof SHARED_BASE_SAVE_KEYS[keyof typeof SHARED_BASE_SAVE_KEYS];
@@ -45,7 +53,7 @@ export type SharedBaseSaveKey = typeof SHARED_BASE_SAVE_KEYS[keyof typeof SHARED
 
 export type SharedBaseResultCode =
     | 'ok'
-    | 'refused'        // 規則拒絕（例：已被占用）
+    | 'refused'        // 規則拒絕（例：已被占用、餘額不足）
     | 'notFound'       // 武將／道具／技能不存在
     | 'invalidInput'   // 參數不合法
     | 'unavailable';   // 本機 adapter 尚未接線（空實作回傳）
@@ -71,6 +79,67 @@ export type OccupancyKind = 'idle' | 'training' | 'dispatched' | 'academy' | 'tu
 export type PrivateTutoringStatus = 'unopened' | 'recruiting' | 'inSession' | 'graduated' | 'renewing';
 
 // ---------------------------------------------------------------------------
+// 經濟（K-01、K-04）
+// 金＝國家／幕府府庫（treasury 帳戶）；銀兩＝家族。
+// 武將個人錢包（personal 帳戶）目前只承載 personalGold（provisional，口徑待 PM 確認）。
+// 所有金額皆為 provisional。
+// ---------------------------------------------------------------------------
+
+/** 幣別：gold＝金（國家），grain＝糧（府庫糧草）。 */
+export type EconomyCurrency = 'gold' | 'grain';
+
+/** 帳戶：treasury＝國家府庫；personal＝武將個人錢包（只承載 gold）。 */
+export type EconomyAccount =
+    | { kind: 'treasury' }
+    | { kind: 'personal'; generalId: string };
+
+/** 存檔分區 economy 的形狀。舊檔缺鍵時以 ECONOMY_SAVE_DEFAULT 補齊（見 normalizeEconomySlice）。 */
+export interface EconomySaveSlice {
+    /** 國家府庫。 */
+    treasury: {
+        /** 金＝國家府庫（provisional） */
+        gold: number;
+        /** 糧（provisional） */
+        grain: number;
+    };
+    /** 武將個人錢包，以武將 id 為鍵；金額 provisional。 */
+    personalGold: Readonly<Record<string, number>>;
+}
+
+export const ECONOMY_SAVE_DEFAULT: EconomySaveSlice = {
+    treasury: { gold: 0, grain: 0 },
+    personalGold: {},
+};
+
+// ---------------------------------------------------------------------------
+// 市場掛單（K-02、K-04）
+// 金＝國家。掛單單價以金計（provisional）。
+// ---------------------------------------------------------------------------
+
+export interface MarketListing {
+    id: string;
+    sellerId: string;
+    itemId: string;
+    count: number;
+    /** 單價，以金計（金＝國家），provisional */
+    unitPriceGold: number;
+    buyerId: string | null;
+    createdSeason: number;
+    /** 成交時的季數；未成交為 null */
+    settledAt: number | null;
+}
+
+// ---------------------------------------------------------------------------
+// 勢力態度（K-06）
+// M2 只用四軸；野心軸延至 M4 再加。新增軸只需在此陣列追加，不改既有欄位結構。
+// ---------------------------------------------------------------------------
+
+export const FACTION_ATTITUDE_AXES = ['affinity', 'hostility', 'gratitude', 'suspicion'] as const;
+export type FactionAttitudeAxis = typeof FACTION_ATTITUDE_AXES[number];
+
+export type FactionAttitude = Readonly<Record<FactionAttitudeAxis, number>>;
+
+// ---------------------------------------------------------------------------
 // 事件（SharedBaseEvent 為唯一的跨系統事件格式；呼叫端只 emit，不直接互呼）
 // ---------------------------------------------------------------------------
 
@@ -80,7 +149,12 @@ export type SharedBaseEvent =
     | { type: 'academy.graduated'; generalId: string; academyId: string }
     | { type: 'privateTutoring.enrolled'; generalId: string; route: 'fee' | 'referral' }
     | { type: 'occupancy.changed'; generalId: string; from: OccupancyKind | null; to: OccupancyKind | null }
-    | { type: 'friendship.changed'; a: string; b: string; delta: number };
+    | { type: 'friendship.changed'; a: string; b: string; delta: number }
+    | { type: 'economy.walletChanged'; account: EconomyAccount; currency: EconomyCurrency; delta: number; reason: string }
+    | { type: 'market.listingSettled'; listingId: string; sellerId: string; buyerId: string }
+    | { type: 'season.payrollSettled'; season: number; year: number }
+    | { type: 'faction.attitudeChanged'; factionId: string; axis: FactionAttitudeAxis; delta: number }
+    | { type: 'faction.seasonSettled'; season: number; year: number };
 
 export type SharedBaseEventType = SharedBaseEvent['type'];
 
@@ -89,13 +163,14 @@ export type SharedBaseListener<T extends SharedBaseEventType = SharedBaseEventTy
 
 // ---------------------------------------------------------------------------
 // 獎勵出口（練習、傳承、學府結算共用）
-// provisional：數值欄位（silver／items）的口徑以規格「金＝國家、銀兩＝家族」為準。
+// provisional：silver＝銀兩（家族）；金＝國家。
 // ---------------------------------------------------------------------------
 
 export interface RewardGrant {
     source: SharedBaseDomain;
     sourceId: string;
     items?: Readonly<Record<string, number>>;
+    /** 銀兩（家族），provisional */
     silver?: number;
 }
 
@@ -120,3 +195,27 @@ export type {
     SchoolRandomEvent,
 } from '../systems/nurture/AcademySchoolEventEngine';
 export type { AcademyId, AcademyStats } from '../systems/nurture/AcademyTypes';
+
+// ---------------------------------------------------------------------------
+// 舊檔相容：缺鍵補預設值（X03 遷移測試使用）
+// ---------------------------------------------------------------------------
+
+/** 讀取 economy 分區；缺欄位或型別錯誤時逐欄回退到預設值，不拋錯。 */
+export function normalizeEconomySlice(raw: unknown): EconomySaveSlice {
+    const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<EconomySaveSlice>;
+    const treasury = (src.treasury && typeof src.treasury === 'object' ? src.treasury : {}) as Partial<EconomySaveSlice['treasury']>;
+    const personal = src.personalGold && typeof src.personalGold === 'object' ? src.personalGold : {};
+    const num = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+    return {
+        treasury: {
+            gold: num(treasury.gold, ECONOMY_SAVE_DEFAULT.treasury.gold),
+            grain: num(treasury.grain, ECONOMY_SAVE_DEFAULT.treasury.grain),
+        },
+        personalGold: { ...personal },
+    };
+}
+
+/** 讀取 marketListings 分區；缺鍵或非陣列時回傳空表。 */
+export function normalizeMarketListings(raw: unknown): MarketListing[] {
+    return Array.isArray(raw) ? raw.map((entry) => ({ ...(entry as MarketListing) })) : [];
+}

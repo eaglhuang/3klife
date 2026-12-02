@@ -23570,6 +23570,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_prog_10609",
+      "id": "PROG-2-10609",
+      "title": "包23 M2 共用基底契約擴充（K-01～K-08）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "contract",
+      "phase": "M2",
+      "created": "2026-12-03",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-02T18:18:20+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁示（2026-12-03）更新共用基底契約：新增存檔鍵 economy、marketListings（附舊檔預設值）、IEconomyPort／IMarketPort、五個事件、勢力四軸、FunctionSeasonClockPort、道具庫存改記憶體計數。只做型別、Port 與本機最小實作，不實作玩法。",
+      "related": [
+        "PROG-2-10591",
+        "doc_docs_0000"
+      ],
+      "depends": [
+        "PROG-2-10591"
+      ],
+      "acceptance": [
+        "契約表、型別、Port、本機實作與 INTERFACE-CONTRACT.md 一致",
+        "舊檔缺鍵預設值測試通過",
+        "金＝國家、銀兩＝家族 註解寫清；金額欄位標 provisional",
+        "tsc -p tsconfig.test.json --noEmit 錯誤數 0",
+        "tests/run-cli.ts 內 SharedBaseContracts 全綠"
+      ],
+      "deliverables": [
+        "assets/scripts/core/shared-base/SharedBaseTypes.ts",
+        "assets/scripts/core/shared-base/SharedBasePorts.ts",
+        "assets/scripts/core/shared-base/SharedBaseLocalAdapters.ts",
+        "docs/shared-base/INTERFACE-CONTRACT.md",
+        "tests/SharedBaseContracts.test.ts"
+      ],
+      "notes": "2026-12-03 | 狀態: in-progress | 驗證: tsc 0 錯；run-cli SharedBaseContracts 全綠（僅既有 QaBattleEntry、SceneRegistry 失敗）；compute-gate quick 4/4、standard 13/14（12 筆模組邊界為既有警告）| 變更: 契約擴充 K-01～K-08 已實作（PR 待開） | 阻塞: GitHub Actions 無 PR 檢查（major_outage），待 CI 恢復且 atm-governance SUCCESS 後合併",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
