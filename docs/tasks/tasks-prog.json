@@ -23692,6 +23692,65 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_prog_10623",
+      "id": "PROG-2-10623",
+      "title": "包23 M2 通勤範圍純函式（P23-C02）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "feature",
+      "phase": "M2",
+      "created": "2026-12-03",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-03T06:10:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依包23拆卡 P23-C02：通勤相鄰一跳；有驛站（出發城）可兩跳；M2 進入敵對城一律 blocked；敵對未宣戰的身分風險屬 M4，不實作。使用者裁決（12/03）。",
+      "related": [
+        "PROG-2-10620",
+        "PROG-2-10609"
+      ],
+      "depends": [
+        "PROG-2-10620"
+      ],
+      "acceptance": [
+        "1 跳相鄰可達測試",
+        "有驛站可 2 跳、無驛站 2 跳被拒測試",
+        "敵對城回傳 blocked（目的地與途經皆然）",
+        "tsc -p tsconfig.test.json --noEmit 錯誤數 0",
+        "compute-gate quick 通過"
+      ],
+      "deliverables": [
+        "assets/scripts/core/city/CityTravelRange.ts",
+        "assets/scripts/core/city/CityTravelRange.ts.meta",
+        "tests/CityTravelRange.test.ts"
+      ],
+      "notes": "2026-12-03 | 狀態: done | 驗證: tsc -p tsconfig.test.json 錯誤 0；compute-gate quick 4/4；CityTravelRange 測試 6/6（ts-node 獨跑） | 變更: 新增 resolveCityTravel 純函式（一跳相鄰、驛站出發兩跳、敵對目的地與途經城 blocked）與測試 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
