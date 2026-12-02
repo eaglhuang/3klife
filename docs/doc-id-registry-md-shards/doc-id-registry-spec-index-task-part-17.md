@@ -243,3 +243,30 @@
 | `doc_task_3526` | docs/agent-briefs/tasks/PROG/PROG-2-10558.md | [PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯） |
 | `doc_task_3527` | docs/agent-briefs/tasks/PROG/PROG-2-10559.md | [PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17 |
 | `doc_task_3528` | docs/agent-briefs/tasks/PROG/PROG-2-10560.md | [PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown） |
+| `doc_task_3529` | docs/agent-briefs/tasks/PROG/PROG-2-10501.md | [PROG-2-10501] 生活場景美術：街坊大街 |
+| `doc_task_3530` | docs/agent-briefs/tasks/PROG/PROG-2-10502.md | [PROG-2-10502] 生活場景美術：酒館 |
+| `doc_task_3531` | docs/agent-briefs/tasks/PROG/PROG-2-10503.md | [PROG-2-10503] 生活場景美術：鐵匠鋪 |
+| `doc_task_3532` | docs/agent-briefs/tasks/PROG/PROG-2-10504.md | [PROG-2-10504] 生活場景美術：學府 |
+| `doc_task_3533` | docs/agent-briefs/tasks/PROG/PROG-2-10505.md | [PROG-2-10505] 生活場景美術：渡口碼頭 |
+| `doc_task_3534` | docs/agent-briefs/tasks/PROG/PROG-2-10506.md | [PROG-2-10506] 生活場景美術：論道茶館 |
+| `doc_task_3535` | docs/agent-briefs/tasks/PROG/PROG-2-10509.md | [PROG-2-10509] 生活場景美術：點將台 |
+| `doc_task_3536` | docs/agent-briefs/tasks/PROG/PROG-2-10510.md | [PROG-2-10510] 生活場景美術：農地 |
+| `doc_task_3537` | docs/agent-briefs/tasks/PROG/PROG-2-10511.md | [PROG-2-10511] 生活場景美術：兵營 |
+| `doc_task_3538` | docs/agent-briefs/tasks/PROG/PROG-2-10512.md | [PROG-2-10512] 生活場景美術：驛站 |
+| `doc_task_3539` | docs/agent-briefs/tasks/PROG/PROG-2-10513.md | [PROG-2-10513] 生活場景美術：城門 |
+| `doc_task_3540` | docs/agent-briefs/tasks/PROG/PROG-2-10514.md | [PROG-2-10514] 生活場景美術：戶外市集 |
+| `doc_task_3541` | docs/agent-briefs/tasks/PROG/PROG-2-10518.md | [PROG-2-10518] 生活場景美術：政事廳 |
+| `doc_task_3542` | docs/agent-briefs/tasks/PROG/PROG-2-10519.md | [PROG-2-10519] 生活場景美術：射箭場 |
+| `doc_task_3543` | docs/agent-briefs/tasks/PROG/PROG-2-10520.md | [PROG-2-10520] 生活場景美術：演武場 |
+| `doc_task_3544` | docs/agent-briefs/tasks/PROG/PROG-2-10521.md | [PROG-2-10521] 生活場景美術：客棧 |
+| `doc_task_3545` | docs/agent-briefs/tasks/PROG/PROG-2-10522.md | [PROG-2-10522] 生活場景美術：河畔 |
+| `doc_task_3546` | docs/agent-briefs/tasks/PROG/PROG-2-10523.md | [PROG-2-10523] 生活場景美術：林間 |
+| `doc_task_3553` | docs/agent-briefs/tasks/PROG/PROG-2-10586.md | [PROG-2-10586] 單挑規格書 §6 R1／TC-DUEL-07 修訂為棋盤正中央，補自動出陣門檻 |
+| `doc_task_3554` | docs/agent-briefs/tasks/PROG/PROG-2-10562.md | [PROG-2-10562] 戰場綠格在非 100% 縮放（DPR≠1）／非 16:9 視窗是否錯位：重現與量化 |
+| `doc_task_3555` | docs/agent-briefs/tasks/PROG/PROG-2-10564.md | [PROG-2-10564] 戰場 HUD 提示與天氣標籤重疊修正 |
+| `doc_task_3556` | docs/agent-briefs/tasks/PROG/PROG-2-10566.md | [PROG-2-10566] 戰場 Spine 兵種圖集合併 |
+| `doc_task_3557` | docs/agent-briefs/tasks/PROG/PROG-2-10567.md | [PROG-2-10567] 戰場棋盤上移：棋盤與地板底圖同步縮放平移，最下排部署格不被底排蓋住 |
+| `doc_task_3558` | docs/agent-briefs/tasks/PROG/PROG-2-10569.md | [PROG-2-10569] 戰場結算視窗與戰報面板對規格缺口檢查並補齊 |
+| `doc_task_3559` | docs/agent-briefs/tasks/PROG/PROG-2-10576.md | [PROG-2-10576] 戰報／結算視窗以規格為準對齊並修日誌首行被切 |
+| `doc_task_3560` | docs/agent-briefs/tasks/PROG/PROG-2-10578.md | [PROG-2-10578] 單挑站位改站棋盤格內（原場邊站位被 HUD 蓋住） |
+| `doc_task_3561` | docs/agent-briefs/tasks/PROG/PROG-2-10579.md | [PROG-2-10579] 自動（委任）模式主將不一開戰就衝去單挑（暫定規則） |
