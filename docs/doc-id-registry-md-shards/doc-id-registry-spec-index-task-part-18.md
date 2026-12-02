@@ -26,3 +26,4 @@
 | `doc_task_3595` | docs/agent-briefs/tasks/PROG/PROG-2-10611.md | [PROG-2-10611] 傳承：師門成立條件與拜師選項去重（§7） |
 | `doc_task_3596` | docs/agent-briefs/tasks/PROG/PROG-2-10625.md | [PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準） |
 | `doc_task_3599` | docs/agent-briefs/tasks/PROG/PROG-2-10626.md | [PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式 |
+| `doc_task_3600` | docs/agent-briefs/tasks/PROG/PROG-2-10632.md | [PROG-2-10632] 包23 M2 P23-F03 每季結算骨架 |
