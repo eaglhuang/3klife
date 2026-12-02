@@ -21,7 +21,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
-import { computeBattleLogHeights } from '../../shared/BattleLogExpand';
+import { battleLogBottomRatio, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -347,6 +347,14 @@ export class BattleLogComposite extends CompositePanel {
         scrollTf.setContentSize(scrollTf.width, h.scroll);
         const viewTf = this.scrollView.content?.parent?.getComponent(UITransform);
         if (viewTf && viewTf !== scrollTf) viewTf.setContentSize(viewTf.width, h.scroll);
+        // 底緣用比例停在底排頂緣上方（不蓋「預留」等底排槽）；尺寸改了要立刻重排 Widget，否則面板會往下長出畫面
+        const widget = this._logPanelNode?.getComponent(Widget);
+        if (widget) {
+            widget.isAlignBottom = true;
+            widget.isAbsoluteBottom = false;
+            widget.bottom = battleLogBottomRatio();
+            widget.updateAlignment();
+        }
         this._logPanelNode?.getComponent(Layout)?.updateLayout();
         this._flush();
     }

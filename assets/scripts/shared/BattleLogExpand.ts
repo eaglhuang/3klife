@@ -2,6 +2,14 @@
 /** 日誌面板展開後的高度占畫面高度比例（規格 §2.5，約 38%H） */
 export const BATTLE_LOG_EXPANDED_HEIGHT_RATIO = 0.38;
 
+/** 底排（軍師／參謀官／後勤官槽）頂緣占畫面高度比例（由上往下量）；日誌面板底緣不可越過它 */
+export const BATTLE_BOTTOM_ROW_TOP_RATIO = 0.898;
+
+/** 日誌面板底緣離畫面底的比例（相對父節點高度）：剛好停在底排頂緣上方 */
+export function battleLogBottomRatio(): number {
+    return Number((1 - BATTLE_BOTTOM_ROW_TOP_RATIO).toFixed(4));
+}
+
 export interface BattleLogPanelHeights {
     /** 面板整體高度 */
     panel: number;

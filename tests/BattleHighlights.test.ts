@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { BATTLE_LOG_EXPANDED_HEIGHT_RATIO, computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
+import { BATTLE_BOTTOM_ROW_TOP_RATIO, battleLogBottomRatio, BATTLE_LOG_EXPANDED_HEIGHT_RATIO, computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
 import { BattleHighlightTracker, buildBattleHighlights, outcomeReason } from '../assets/scripts/core/systems/BattleHighlights';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -85,6 +85,12 @@ export function createBattleHighlightsSuite(): TestSuite {
         // 手機橫式（高 375）：38%H 小於原高時不縮，維持原高
         assert.equals(216, computeBattleLogHeights(216, 44, 375, true).panel);
         assert.equals(216, computeBattleLogHeights(216, 44, 375, false).panel);
+        // 底緣不越過底排頂緣 0.898H：底緣離底 = 0.102H，面板頂緣仍在畫面內
+        assert.equals(0.102, battleLogBottomRatio());
+        for (const H of [375, 720, 1080]) {
+            const top = H * battleLogBottomRatio() + computeBattleLogHeights(248, 76, H, true).panel;
+            assert.isTrue(H * (1 - battleLogBottomRatio()) <= H * BATTLE_BOTTOM_ROW_TOP_RATIO + 1e-6 && top <= H, `H=${H}`);
+        }
     });
 
     suite.test('日誌面板展開鈕接線：版面有 BtnExpandLog、四語系有 battle.log.expand／collapse', () => {
