@@ -19,17 +19,28 @@ export interface RatioRect { x: number; y: number; width: number; height: number
 export interface BattleBannerLayout {
     toast: BannerAlignRule;
     skillBanner: BannerAlignRule;
+    /** 敵方回合「敵軍行動中」細帶（PROG-2-10564）；enemy-thinking-main.json 的 widget 與這裡同值，由單測鎖住 */
+    enemyThinking: BannerAlignRule;
     /** 橫幅不可蓋住的 HUD 區域（保留區） */
     reserved: Record<string, RatioRect>;
 }
 
-/** 橫向 16:9 的實測保留區（1280x720 虎牢關首戰）；橫幅落在標題列與教學頁籤之間的空帶 */
+/**
+ * 橫向 16:9 的實測保留區（1920x1080 虎牢關首戰，PROG-2-10564 重新量過）。
+ * 頂列（標題、季節・天氣標籤、功能鈕）、軍勢／糧草列加雙方血條都是常駐 HUD，
+ * 提示條與敵軍行動中細帶一律落在它們下方，由上到下依序是：細帶、提示條。
+ */
 export const BATTLE_BANNER_LAYOUT: BattleBannerLayout = {
-    toast: { anchor: 'top', insetRatio: 0.064, xOffsetRatio: -0.04 },
+    toast: { anchor: 'top', insetRatio: 0.31, xOffsetRatio: -0.04 },
+    enemyThinking: { anchor: 'top', insetRatio: 0.235, xOffsetRatio: 0 },
     // PROG-2-10459：招式名橫幅改畫面正中央短橫幅（11/18 裁決；不再貼頂空帶）
     skillBanner: { anchor: 'center', insetRatio: 0, xOffsetRatio: 0 },
     reserved: {
-        topBar: { x: 0, y: 0, width: 1, height: 0.06 },
+        topBar: { x: 0, y: 0, width: 1, height: 0.075 },
+        // 軍勢／糧草資訊列加雙方血條（y 108～243）：置中，不隨寬螢幕放大
+        resourceRow: { x: 0.32, y: 0.1, width: 0.36, height: 0.125 },
+        // 季節・天氣標籤（battle-env-chip.json：右緣 556、寬 260、頂 22）
+        envChip: { x: 0.575, y: 0.02, width: 0.136, height: 0.041 },
         coachTab: { x: 0.42, y: 0.17, width: 0.16, height: 0.06 },
         summaryPanel: { x: 0, y: 0.08, width: 0.12, height: 0.18 },
         enemyInfo: { x: 0.67, y: 0.1, width: 0.2, height: 0.2 },
