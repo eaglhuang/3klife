@@ -18936,9 +18936,33 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3569",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10588.md",
+    "title": "[PROG-2-10588] 戰場手感 V4＋V5",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3570",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10594.md",
+    "title": "[PROG-2-10594] 生活技能 50 項資料載入與驗證（包 17 P17-01）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3571",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10595.md",
+    "title": "[PROG-2-10595] 傳承：主屬性→基礎奧義與父母同奧義合併",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3578",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10601.md",
     "title": "[PROG-2-10601] 首敗援兵結算彈窗修改",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3579",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10600.md",
+    "title": "[PROG-2-10600] 高等級四類好處套用（包 17 P17-05）",
     "category": "task"
   }
 ]
