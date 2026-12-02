@@ -21,7 +21,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
-import { battleLogBottomRatio, computeBattleLogHeights } from '../../shared/BattleLogExpand';
+import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -66,6 +66,8 @@ export class BattleLogComposite extends CompositePanel {
     /** 展開詳細戰報（PROG-2-10569）：日誌面板是否拉高到規格的 ~38%H */
     private _logExpanded = false;
     private _logBaseHeight = 0;
+    /** 標題列高度（首次量到後固定；捲動區吃整數行後不能再用「面板－捲動區」反推） */
+    private _logHeaderHeight = 0;
     private _btnExpandLog: Node | null = null;
     private _isMounted = false;
     private readonly _readyWaiters: Array<(ready: boolean) => void> = [];
@@ -190,6 +192,16 @@ export class BattleLogComposite extends CompositePanel {
 
         // BtnCollapse：折疊 / 展開日誌
         binder.getNode('BtnCollapse')?.on(Button.EventType.CLICK, this._onCollapseClick, this);
+
+        // BtnLogToggle：規格 §2.5 的 32×32「📋」收合鈕（日誌收合後只剩它）；與頂欄戰報鈕同一個狀態
+        const btnLogToggle = binder.getNode('BtnLogToggle');
+        if (btnLogToggle) {
+            const inset = Math.max(0, ((btnLogToggle.getComponent(UITransform)?.width ?? 72) - BATTLE_LOG_TOGGLE_VISUAL_SIZE) / 2);
+            this._fnStyles.set('BtnLogToggle', BattleButtonStyle.attach(btnLogToggle, {
+                variant: 'secondary', icon: 'log', iconLayout: 'center', iconSize: 22, insetX: inset, insetY: inset,
+            }));
+            btnLogToggle.on(Button.EventType.CLICK, this._onCollapseClick, this);
+        }
 
         // BtnExpandLog：展開／收合詳細戰報（規格 §2.5 展開高度 ~38%H）
         this._btnExpandLog = binder.getNode('BtnExpandLog');
@@ -340,21 +352,19 @@ export class BattleLogComposite extends CompositePanel {
         const panelTf = this._logPanelNode?.getComponent(UITransform);
         const scrollTf = this.scrollView?.node.getComponent(UITransform);
         if (!panelTf || !scrollTf) return;
-        if (this._logBaseHeight <= 0) this._logBaseHeight = panelTf.height;
-        const header = Math.max(0, this._logBaseHeight - scrollTf.height);
-        const h = computeBattleLogHeights(this._logBaseHeight, header, view.getVisibleSize().height || 1080, this._logExpanded);
+        if (this._logBaseHeight <= 0) {
+            this._logBaseHeight = panelTf.height;
+            this._logHeaderHeight = Math.max(0, panelTf.height - scrollTf.height);
+        }
+        const lineH = this.logLabel?.lineHeight || this.logLabel?.fontSize || 0;
+        const h = computeBattleLogHeights(this._logBaseHeight, this._logHeaderHeight, view.getVisibleSize().height || 1080, this._logExpanded, lineH);
         panelTf.setContentSize(panelTf.width, h.panel);
         scrollTf.setContentSize(scrollTf.width, h.scroll);
         const viewTf = this.scrollView.content?.parent?.getComponent(UITransform);
         if (viewTf && viewTf !== scrollTf) viewTf.setContentSize(viewTf.width, h.scroll);
-        // 底緣用比例停在底排頂緣上方（不蓋「預留」等底排槽）；尺寸改了要立刻重排 Widget，否則面板會往下長出畫面
-        const widget = this._logPanelNode?.getComponent(Widget);
-        if (widget) {
-            widget.isAlignBottom = true;
-            widget.isAbsoluteBottom = false;
-            widget.bottom = battleLogBottomRatio();
-            widget.updateAlignment();
-        }
+        // 面板貼右側邊緣、頂緣走比例錨點（版面 JSON 的 right／top）；尺寸改了要立刻重排 Widget，
+        // 底緣 = 頂緣＋面板高度，由 computeBattleLogHeights 限制在底排頂緣之上
+        this._logPanelNode?.getComponent(Widget)?.updateAlignment();
         this._logPanelNode?.getComponent(Layout)?.updateLayout();
         this._flush();
     }
@@ -372,6 +382,7 @@ export class BattleLogComposite extends CompositePanel {
     private _applyCollapsedState(collapsed: boolean, animated: boolean): void {
         // 戰報鈕：日誌展開中＝啟用中
         this._fnStyles.get('BtnCollapse')?.setActive(!collapsed);
+        this._fnStyles.get('BtnLogToggle')?.setActive(!collapsed);
         const panelNode = this._logPanelNode;
         if (!panelNode) return;
         const op = panelNode.getComponent(UIOpacity) ?? panelNode.addComponent(UIOpacity);
