@@ -112,6 +112,11 @@ export interface CanonicalTacticDefinition {
     manualTargeting?: boolean;
     autoAimMode?: BattleSkillAutoAimMode | null;
     tacticModules?: TacticModuleType[];
+    /** 是否為底排主動技（武將主動技 A，PROG-2-10495）；預設 false，只有標記者才有冷卻環與發動鈕 */
+    activeSlot?: boolean;
+    /** 主動技冷卻回合；暫定，PM 後續設計；沒填用 battle-support-row.json 的 defaultActiveCooldownTurns */
+    activeCooldown?: number;
+    cooldownNote?: string;
 }
 
 /** USPECIAL 特殊規則（ULT-10，PROG-2-1978）：kind 為白名單五項之一，參數由資料給 */

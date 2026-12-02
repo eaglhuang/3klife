@@ -1,0 +1,5 @@
+{
+  "doc": "單挑演出站位（PROG-2-10578）。單挑雙方站在棋盤格內：laneRatio／depthRatio 是在棋盤上的相對位置（0=第一路／出兵口，1=最後一路／最遠深度），預設棋盤正中央；算式在 core/systems/BattleDuelArena。舊版站在棋盤外側場邊，棋盤上移後被 HUD 血條蓋住、也在格子外。",
+  "laneRatio": 0.5,
+  "depthRatio": 0.5
+}

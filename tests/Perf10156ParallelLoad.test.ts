@@ -33,7 +33,7 @@ export function createPerf10156ParallelLoadSuite(): TestSuite {
         const s = sceneSource();
         const send = at(s, 'const spineWarm');
         assert.isTrue(send > at(s, 'ensureUnitRenderer('), 'Spine 預載需要 unitRenderer，要在建立之後');
-        assert.isTrue(s.includes('prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, initialCards))'));
+        assert.isTrue(s.includes('prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, handLoadout.cards))'));
         const wait = at(s, 'await spineWarm');
         assert.isTrue(wait > send);
         assert.isTrue(wait < at(s, 'this.battleUIBridge?.subscribeEvents('), '訂閱事件前要等 Spine 預載');
