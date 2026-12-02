@@ -64,6 +64,8 @@ export interface BattleSupportRowConfig {
     enemyChipHeight: number;
     enemyChipFill: string;
     enemyChipRing: string;
+    /** 主動技沒填 activeCooldown 時的全域預設冷卻回合（暫定，PM 後續設計；規格 §8.1.2 建議 3–5） */
+    defaultActiveCooldownTurns: number;
 }
 
 export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
@@ -91,13 +93,14 @@ export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     summaryTint: '#C9BBA0',
     emptyTint: '#8C8068',
     cardWidth: 300,
-    cardHeight: 230,
+    cardHeight: 250,
     enemyChipTop: 22,
     enemyChipRight: 836,
     enemyChipWidth: 200,
     enemyChipHeight: 44,
     enemyChipFill: '#1A0D0A',
     enemyChipRing: '#E0653A',
+    defaultActiveCooldownTurns: 4,
 };
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -116,6 +119,8 @@ export function parseBattleSupportRowConfig(raw: unknown): BattleSupportRowConfi
         const v = src[key];
         if (isHex(v)) out[key] = v.trim();
     }
+    out.defaultActiveCooldownTurns = isNum(src.defaultActiveCooldownTurns) && src.defaultActiveCooldownTurns >= 1
+        ? Math.floor(src.defaultActiveCooldownTurns) : DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns;
     out.fillAlpha = Math.min(255, out.fillAlpha);
     out.heightRatio = Math.min(0.3, out.heightRatio);
     out.slotGapRatio = Math.min(0.3, out.slotGapRatio);
@@ -164,6 +169,8 @@ export interface SupportSlotInput {
     environmentText?: string;
     gaps?: readonly string[];
     cooldown?: SupportCooldown | null;
+    /** 主動技名稱（彈卡顯示；沒有主動技不填） */
+    activeSkillName?: string | null;
     /** 失能原因（i18n 文字）；有值即失能 */
     disabledReason?: string | null;
 }
@@ -179,6 +186,10 @@ export interface SupportSlotView {
     summary: string;
     /** 冷卻環進度 0~1（1＝剛施放、0＝就緒）；沒有主動技為 null，失能時也為 null */
     cooldownProgress: number | null;
+    /** 冷卻剩餘回合；沒有主動技或失能為 null */
+    cooldownRemaining: number | null;
+    /** 主動技名稱；沒有主動技為 null */
+    activeSkillName: string | null;
     ready: boolean;
     disabledReason: string | null;
     general: SupportGeneralInfo | null;
@@ -214,7 +225,7 @@ export function buildSupportSlotView(t: SupportTranslate, input: SupportSlotInpu
     const shortTitle = commander ? title.charAt(0) : t(`battle.support.short.${input.role}`);
     const general = input.general ?? null;
     if (!general) {
-        return { role: input.role, state: 'empty', generalId: null, title, shortTitle, name: t('battle.support.empty'), summary: '', cooldownProgress: null, ready: false, disabledReason: null, general: null };
+        return { role: input.role, state: 'empty', generalId: null, title, shortTitle, name: t('battle.support.empty'), summary: '', cooldownProgress: null, cooldownRemaining: null, activeSkillName: null, ready: false, disabledReason: null, general: null };
     }
     const disabledReason = input.disabledReason ? input.disabledReason : null;
     const cd = input.cooldown && input.cooldown.total > 0 ? input.cooldown : null;
@@ -228,6 +239,8 @@ export function buildSupportSlotView(t: SupportTranslate, input: SupportSlotInpu
         name: general.name,
         summary: summaryOf(t, input),
         cooldownProgress: cd && !disabledReason ? remaining / cd.total : null,
+        cooldownRemaining: cd && !disabledReason ? remaining : null,
+        activeSkillName: cd && input.activeSkillName ? input.activeSkillName : null,
         ready: !!cd && !disabledReason && remaining === 0,
         disabledReason,
         general,
@@ -367,6 +380,11 @@ export function supportCardShowsActivate(view: SupportSlotView): boolean {
     return view.state === 'filled' && view.ready;
 }
 
+/** 冷卻中的發動鈕：灰階禁用並顯示剩餘回合（規格 §8.1.1／待決 A-3 建議）；就緒、沒有主動技、失能都不是這個狀態 */
+export function supportCardShowsCooling(view: SupportSlotView): boolean {
+    return view.state === 'filled' && view.cooldownProgress !== null && !view.ready;
+}
+
 /** 彈卡能不能開：空槽點了沒反應；其餘（含失能，卡內說明原因）都能開 */
 export function supportSlotOpensCard(view: SupportSlotView): boolean {
     return view.state !== 'empty' && !!view.general;
@@ -385,6 +403,7 @@ export function supportCardLines(t: SupportTranslate, view: SupportSlotView): st
     lines.push(t('battle.support.card.tactics', tactics.length > 0 ? tactics.join('、') : t('battle.support.card.none')));
     const buffs = (g.buffs ?? []).filter((x) => x.length > 0);
     lines.push(t('battle.support.card.buffs', buffs.length > 0 ? buffs.join('、') : t('battle.support.card.none')));
+    if (view.activeSkillName) lines.push(t('battle.support.card.activeSkill', view.activeSkillName));
     if (view.cooldownProgress !== null && !view.ready) lines.push(t('battle.support.card.cooling'));
     return lines;
 }

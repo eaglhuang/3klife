@@ -74,6 +74,8 @@ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBon
 import { applyTallyPassive } from '../shared/TallyPassive';
 import { describeActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
+import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
   SkillSourceType,
@@ -365,6 +367,8 @@ export class BattleController {
     this.flowStateMachine.reset();
     this.flowStateMachine.startBattle();
     this.turnManager.resetForBattle();
+    this.supportCooldowns.reset();
+    this.supportActiveDefs.clear();
     this.tileBuffLifecycleManager.resetForBattle();
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
@@ -680,6 +684,7 @@ export class BattleController {
     if (!this.delegateQuality || !this.sortie) return;
     // 第一年連敗補強（PROG-2-9712）：先放招、再用滿部署額度、最後讓主將出陣。舊版每回合只出 1 隊、從不放招也不出陣
     this.runDelegateSkillPhase();
+    this.runDelegateSupportSkills();
     const limit = this.turnManager.playerDeployLimit;
     for (let i = 0; i < limit && this.turnManager.canDeployPlayer(); i += 1) {
       if (!this.tryDelegateDeployAuto()?.ok) break;
@@ -699,6 +704,82 @@ export class BattleController {
     const lane = this.pickDelegateLane();
     if (lane < 0) return null;
     return this.tryDeployTroop(troopType as TroopType, lane);
+  }
+
+  // ── 底排武將主動技（規格 §8.1／§8.2，PROG-2-10495）──────────────────────────
+  /** 冷卻表：冷卻的唯一來源，UI 只讀；進度由戰場回合數驅動 */
+  private readonly supportCooldowns = new SupportCooldownTracker();
+  private supportActiveDefs = new Map<SupportRole, SupportActiveSkillDef>();
+
+  /**
+   * 登記各槽主動技：槽內武將戰法槽中，戰法庫標 activeSlot 的第一招（略過主戰法，避免同招重複列在計謀盤與底排）。
+   * 沒標就沒有主動技（不補預設）。可重複呼叫：冷卻總回合沒變就不重置進度。
+   */
+  public configureSupportActiveSkills(
+    slotsByRole: Partial<Record<SupportRole, ReadonlyArray<{ tacticId?: string | null }> | null | undefined>>,
+    defaultCooldownTurns: number = DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns,
+  ): void {
+    const primary = this.getPlayerSeedTacticDescriptor()?.tacticId ?? null;
+    const library = this.tacticDefinitionMap as unknown as ReadonlyMap<string, ActiveTacticDef>;
+    for (const role of SUPPORT_ROLES) {
+      const def = resolveSupportActiveSkill(slotsByRole[role], library, defaultCooldownTurns, primary);
+      if (!def) { this.supportActiveDefs.delete(role); this.supportCooldowns.unregister(role); continue; }
+      const prev = this.supportActiveDefs.get(role);
+      if (prev && prev.tacticId !== def.tacticId) this.supportCooldowns.unregister(role);
+      this.supportActiveDefs.set(role, def);
+      this.supportCooldowns.register(role, def.activeCooldown);
+    }
+  }
+
+  /** 底排檢視用：該槽主動技名稱與冷卻；沒有主動技回 null。順便把冷卻同步到目前戰場回合 */
+  public getSupportActiveInfo(role: SupportRole): { name: string; skillId: string; cooldown: SupportCooldown } | null {
+    const def = this.supportActiveDefs.get(role);
+    if (!def) return null;
+    this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
+    const cooldown = this.supportCooldowns.cooldownOf(role);
+    return cooldown ? { name: def.name, skillId: def.battleSkillId, cooldown } : null;
+  }
+
+  /**
+   * 發動底排主動技（唯一入口，手動與委任共用；規格 §8.2）：檢查就緒 → 施放既有戰法效果 → 寫冷卻。
+   * 不耗 SP、不耗計謀點；施放失敗（沒有目標等）不扣冷卻。
+   */
+  public activateSupportSkill(role: SupportRole, targetUnitUid: string | null = null): 'ok' | 'none' | 'cooling' | 'failed' | 'locked' {
+    const def = this.supportActiveDefs.get(role);
+    if (!def) return 'none';
+    this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
+    if (!this.supportCooldowns.isReady(role)) return 'cooling';
+    if (!this.canUsePlayerSkills() || !isBattleSkillImplemented(def.battleSkillId)) return 'locked';
+    // 同一回合內委任已用同一招就不重複發動（規格 §8.1.3，以技能 id 去重）
+    const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
+    if (dup) return 'cooling';
+    this.supportCooldowns.activate(role);
+    const result = this.castBattleSkill(Faction.Player, {
+      battleSkillId: def.battleSkillId,
+      tacticId: def.tacticId,
+      targetUnitUid,
+    }, SkillSourceType.Mentor);
+    if (!result.applied) {
+      this.supportCooldowns.refund(role);
+      return 'failed';
+    }
+    services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
+      faction: Faction.Player,
+      skillName: result.battleSkillId,
+      skillId: result.battleSkillId,
+      sourceType: SkillSourceType.SeedTactic,
+    });
+    return 'ok';
+  }
+
+  /** 委任：就緒的主動技由自動流程代按，條件與手動相同（就緒才放，不無視冷卻；規格 §8.1.3） */
+  public runDelegateSupportSkills(): number {
+    if (!this.delegateQuality || this.state.playerGeneral?.isDead()) return 0;
+    let used = 0;
+    for (const role of SUPPORT_ROLES) {
+      if (this.activateSupportSkill(role, pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy))) === 'ok') used += 1;
+    }
+    return used;
   }
 
   /**
