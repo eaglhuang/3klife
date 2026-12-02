@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-01
+> 生成日期: 2026-12-02
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -233,3 +233,5 @@
 | `doc_task_3497` | docs/agent-briefs/tasks/PROG/PROG-2-10497.md | PROG-2-10497：生活技能場景台詞接線 |
 | `doc_task_3498` | docs/agent-briefs/tasks/PROG/PROG-2-10515.md | PROG-2-10515：騎馬武將畫面縮放對齊步行武將 |
 | `doc_task_3499` | docs/agent-briefs/tasks/PROG/PROG-2-10517.md | [PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯） |
+| `doc_task_3507` | docs/tasks/academy-school-events-engine_task.md | 任務卡：academy-school-events-engine（PROG-2-10535） |
+| `doc_task_3508` | docs/agent-briefs/tasks/PROG/PROG-2-10534.md | [PROG-2-10534] 生活技能最小練習純邏輯引擎（包 5，依 #2970 草案） |
