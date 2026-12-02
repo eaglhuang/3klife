@@ -18582,6 +18582,42 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3509",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10548.md",
+    "title": "[PROG-2-10548] 第六批生活場景：官署 gov_office",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3510",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10549.md",
+    "title": "[PROG-2-10549] 第六批生活場景：錢莊 mkt_bank",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3511",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10550.md",
+    "title": "[PROG-2-10550] 第六批生活場景：馬市 mkt_horse",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3512",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10551.md",
+    "title": "[PROG-2-10551] 第六批生活場景：棋館 edu_chess",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3513",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10552.md",
+    "title": "[PROG-2-10552] 第六批生活場景：竹林 out_bamboo",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3514",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10553.md",
+    "title": "[PROG-2-10553] 第六批生活場景：山洞 mtn_cave",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3515",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10545.md",
     "title": "[PROG-2-10545] 結束回合一次回合數 1→3 查修",

@@ -21637,12 +21637,324 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3509",
+      "id": "PROG-2-10548",
+      "title": "第六批生活場景：官署 gov_office",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T09:20:54.4700424+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "製作 PM 第六批指定官署生活場景背景圖；六張同批提交一個 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 RGB 不透明 PNG，無 alpha、人物、人臉或文字",
+        "下方約三分之一為低細節台詞區",
+        "暖色 2.5D，與第一至五批一致且場景識別清楚",
+        "正式路徑 assets/resources/life/scenes/gov_office.png，meta UUID 獨立",
+        "catalog 對應項 hasArt=true，場景總數維持72"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_office.png"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始製作官署背景 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3510",
+      "id": "PROG-2-10549",
+      "title": "第六批生活場景：錢莊 mkt_bank",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T09:21:43.9638055+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "製作 PM 第六批指定錢莊生活場景背景圖；六張同批提交一個 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 RGB 不透明 PNG，無 alpha、人物、人臉或文字",
+        "下方約三分之一為低細節台詞區",
+        "暖色 2.5D，與第一至五批一致且場景識別清楚",
+        "正式路徑依 sceneId，meta UUID 獨立",
+        "catalog 對應項 hasArt=true，場景總數維持72"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_bank.png"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始製作錢莊背景 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3511",
+      "id": "PROG-2-10550",
+      "title": "第六批生活場景：馬市 mkt_horse",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T09:21:43.9638055+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "製作 PM 第六批指定馬市生活場景背景圖；六張同批提交一個 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 RGB 不透明 PNG，無 alpha、人物、人臉或文字",
+        "下方約三分之一為低細節台詞區",
+        "暖色 2.5D，與第一至五批一致且場景識別清楚",
+        "正式路徑依 sceneId，meta UUID 獨立",
+        "catalog 對應項 hasArt=true，場景總數維持72"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_horse.png"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始製作馬市背景 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3512",
+      "id": "PROG-2-10551",
+      "title": "第六批生活場景：棋館 edu_chess",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T09:21:43.9638055+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "製作 PM 第六批指定棋館生活場景背景圖；六張同批提交一個 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 RGB 不透明 PNG，無 alpha、人物、人臉或文字",
+        "下方約三分之一為低細節台詞區",
+        "暖色 2.5D，與第一至五批一致且場景識別清楚",
+        "正式路徑依 sceneId，meta UUID 獨立",
+        "catalog 對應項 hasArt=true，場景總數維持72"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_chess.png"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始製作棋館背景 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3513",
+      "id": "PROG-2-10552",
+      "title": "第六批生活場景：竹林 out_bamboo",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T09:21:43.9638055+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "製作 PM 第六批指定竹林生活場景背景圖；六張同批提交一個 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 RGB 不透明 PNG，無 alpha、人物、人臉或文字",
+        "下方約三分之一為低細節台詞區",
+        "暖色 2.5D，與第一至五批一致且場景識別清楚",
+        "正式路徑依 sceneId，meta UUID 獨立",
+        "catalog 對應項 hasArt=true，場景總數維持72"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_bamboo.png"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始製作竹林背景 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3514",
+      "id": "PROG-2-10553",
+      "title": "第六批生活場景：山洞 mtn_cave",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T09:21:43.9638055+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "製作 PM 第六批指定山洞生活場景背景圖；六張同批提交一個 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 RGB 不透明 PNG，無 alpha、人物、人臉或文字",
+        "下方約三分之一為低細節台詞區",
+        "暖色 2.5D，與第一至五批一致且場景識別清楚",
+        "正式路徑依 sceneId，meta UUID 獨立",
+        "catalog 對應項 hasArt=true，場景總數維持72"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mtn_cave.png"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始製作山洞背景 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 391,
-    "in_progress": 9,
+    "in_progress": 15,
     "open": 97,
-    "total": 497
+    "total": 503
   }
 }

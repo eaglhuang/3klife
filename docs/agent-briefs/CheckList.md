@@ -158,3 +158,13 @@
 - `started_at: <RFC3339>`
 - `started_by_agent: AgentX`
 - `notes` 第一筆寫開始時間、目前處理範圍與是否有 blocker
+
+## 第六批生活場景背景圖（2026-12-02）
+
+- [PROG-2-10548](tasks/PROG/PROG-2-10548.md)：官署 `gov_office`。
+- [PROG-2-10549](tasks/PROG/PROG-2-10549.md)：錢莊 `mkt_bank`。
+- [PROG-2-10550](tasks/PROG/PROG-2-10550.md)：馬市 `mkt_horse`。
+- [PROG-2-10551](tasks/PROG/PROG-2-10551.md)：棋館 `edu_chess`。
+- [PROG-2-10552](tasks/PROG/PROG-2-10552.md)：竹林 `out_bamboo`。
+- [PROG-2-10553](tasks/PROG/PROG-2-10553.md)：山洞 `mtn_cave`。
+- 六張同批交付一個 Draft PR；只含六張 PNG、各自 `.meta`、共用 `scenes.meta` 與 catalog 更新。
