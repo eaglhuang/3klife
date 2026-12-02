@@ -3914,6 +3914,7 @@
   "life.practice.result.capped": "已达等级上限",
   "life.practice.hotspot.smithing": "锻造・点铁砧",
   "life.practice.hotspot.fishing": "钓鱼・点钓竿",
+  "life.practice.noPerson": "这里没有人可以练习，先让武将来这个场景",
   "life.practice.quota.left": "本季剩余 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季练习次数已用尽，下一季再来",
   "life.practice.result.noSave": "无法写入存档"

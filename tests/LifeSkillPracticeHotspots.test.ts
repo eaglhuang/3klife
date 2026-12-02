@@ -19,6 +19,7 @@ const PANEL_KEYS = [
     'life.practice.result.exp', 'life.practice.result.level', 'life.practice.result.levelUp',
     'life.practice.result.capped', 'life.practice.result.noSave',
     'life.practice.quota.left', 'life.practice.quota.exhausted',
+    'life.practice.noPerson',
 ];
 const LOCALES: Record<string, Record<string, string>> = {
     'zh-TW': zhTW as Record<string, string>,

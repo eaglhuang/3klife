@@ -874,8 +874,20 @@ export class LifeProtoScene extends Component {
         // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
         const generalId = present?.id ?? services().session.roster[0]?.id;
-        if (!generalId) return;
+        if (!generalId) {
+            // 沒人可練：給一句提示，免得點了沒反應（PROG-2-10555 實拍發現）
+            this.showHintLine(this.t('life.practice.noPerson'));
+            return;
+        }
         LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+    }
+
+    /** 底部提示條（沿用台詞條）：幾秒後自動收起 */
+    private showHintLine(text: string): void {
+        this.sceneLineLabel.string = text;
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 3;
     }
 
     private refreshPracticeSpots(): void {
