@@ -1,4 +1,5 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
+import type { ResultReliefView } from '../ResultDetailSections';
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
 import type { SupportRole, SupportSlotInput } from '../../core/systems/BattleSupportRow';
 import { Color, Node } from 'cc';
@@ -89,6 +90,8 @@ export interface IResultPopupLike {
     setAmiCard?(card: { tag: string; line: string; name: string; retry: string } | null): void;
     /** 下一次結算窗的戰報重點三列（首功、最強技能、勝敗原因）；空陣列＝直接顯示完整明細（PROG-2-10137） */
     setHighlights?(rows: readonly { key: string; value: string }[] | null): void;
+    /** 下一次結算窗改用援兵救場呈現（解圍標題、敗因直接展開，PROG-2-10601）；null＝一般結算 */
+    setRelief?(relief: ResultReliefView | null): void;
     /** 勝敗停頓期間先載主將頭像，結算窗開出來不先閃剪影（PROG-2-9427） */
     preloadAvatar?(generalId?: string): void;
     /** 戰場覺醒定格演出（PROG-2-1702） */

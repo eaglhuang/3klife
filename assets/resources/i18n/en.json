@@ -3582,6 +3582,7 @@
   "ui.guide.defeat.steady.3": "{0}: One loss, that's all. Our lord won't die or cry. Win the next one back!",
   "ui.idleProposal.busy": "That officer just got busy, so the plan falls through this time.",
   "ui.idleProposal.noQuota": "The interaction quota for this season is used up. Come back next season.",
+  "ui.result.relief.title": "Rescued by Reinforcements",
   "ui.reinforce.title": "Critical Moment",
   "ui.reinforce.narr.down": "Our commander has fallen back. This battle is slipping away.",
   "ui.reinforce.narr.arrive": "Reinforcements arrive just in time and turn the tide!",

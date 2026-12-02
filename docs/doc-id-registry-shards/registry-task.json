@@ -18934,5 +18934,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10591.md",
     "title": "[PROG-2-10591] 共用基底介面層（第 0 波）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3570",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10601.md",
+    "title": "[PROG-2-10601] 首敗援兵結算彈窗修改",
+    "category": "task"
   }
 ]
