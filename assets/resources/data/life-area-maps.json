@@ -73,7 +73,7 @@
         {
           "id": "mil_armory",
           "nameKey": "life.scene.mil_armory",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_city",
@@ -83,12 +83,12 @@
         {
           "id": "mil_beacon",
           "nameKey": "life.scene.mil_beacon",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_granary",
           "nameKey": "life.scene.mil_granary",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -367,12 +367,12 @@
         {
           "id": "out_steppe",
           "nameKey": "life.scene.out_steppe",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_ruins",
           "nameKey": "life.scene.out_ruins",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -399,7 +399,7 @@
         {
           "id": "mtn_fort",
           "nameKey": "life.scene.mtn_fort",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mtn_cliff",
