@@ -66,6 +66,10 @@ const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 /** 費用章：夠付綠、缺紅（doc_spec_1341 §4） */
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
+/** 狀態小標：第一枚右緣與卡右緣的距離，留給右上角的稀有度字樣（PROG-2-10583） */
+const STATE_TAG_RARITY_INSET = 44;
+/** 狀態小標最多同時顯示幾枚（第三列起會壓到共鳴字樣） */
+const STATE_TAG_MAX_SHOWN = 2;
 /** 卡圖當背景層的基礎暗化（乘色），讓前景文字讀得清楚 */
 const ART_BASE_SHADE = 150;
 /** 星階共鳴卡的描邊色（淺金） */
@@ -231,7 +235,8 @@ export class TigerTallyComposite extends CompositePanel {
 
     /**
      * 卡面狀態小標（規格 §2.2：糧草不足／Cap Full／將降級／Set Active／Locked）。
-     * 掛在卡左上角，以 Widget 貼邊錨定（不寫死像素座標），由上往下疊；沒有狀態時整組收起。
+     * 掛在卡右上角（名稱在左上、稀有度在最右）：第一枚在稀有度左側同一列，第二枚在其下方靠右，
+     * 以 Widget 貼邊錨定（不寫死像素座標）；最多顯示兩枚（再下面是共鳴字樣），沒有狀態時整組收起。
      */
     private _applyStateTags(cardNode: Node, slot: number, data: TallyCardData): void {
         const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
@@ -250,11 +255,11 @@ export class TigerTallyComposite extends CompositePanel {
         if (!root) {
             root = new Node(rootName);
             root.layer = cardNode.layer;
-            root.addComponent(UITransform).setAnchorPoint(0, 1);
+            root.addComponent(UITransform).setAnchorPoint(1, 1);
             const widget = root.addComponent(Widget);
-            widget.isAlignTop = widget.isAlignLeft = true;
+            widget.isAlignTop = widget.isAlignRight = true;
             widget.top = 4;
-            widget.left = 4;
+            widget.right = STATE_TAG_RARITY_INSET;
             cardNode.addChild(root);
         }
         const TONES: Record<TallyBadgeTone, Color> = {
@@ -265,19 +270,19 @@ export class TigerTallyComposite extends CompositePanel {
             muted: new Color(190, 190, 200, 255),
         };
         const lineH = 22;
-        const lines = result.tags.map((tag) => (tag.state === 'Downgrade'
+        const lines = result.tags.slice(0, STATE_TAG_MAX_SHOWN).map((tag) => (tag.state === 'Downgrade'
             ? `${t(tag.key)}：${t('ui.tally.state.downgrade_to')}` : tag.state === 'Locked' ? `🔒 ${t(tag.key)}` : t(tag.key)));
         // 小標池：夠用就重用、不夠才補，不每次重建（手機記憶體）
         while (root.children.length < lines.length) {
             const n = new Node(`Tag${root.children.length}`);
             n.layer = cardNode.layer;
-            n.addComponent(UITransform).setAnchorPoint(0, 1);
+            n.addComponent(UITransform).setAnchorPoint(1, 1);
             const label = n.addComponent(Label);
             label.fontSize = 16;
             label.lineHeight = lineH;
             label.isBold = true;
             label.overflow = Label.Overflow.NONE;
-            label.horizontalAlign = Label.HorizontalAlign.LEFT;
+            label.horizontalAlign = Label.HorizontalAlign.RIGHT;
             label.enableOutline = true;
             label.outlineColor = new Color(0, 0, 0, 230);
             label.outlineWidth = 2;
@@ -289,7 +294,7 @@ export class TigerTallyComposite extends CompositePanel {
             const label = n.getComponent(Label)!;
             label.string = lines[i];
             label.color = TONES[result.tags[i].tone];
-            n.setPosition(0, -i * lineH, 0);
+            n.setPosition(i === 0 ? 0 : STATE_TAG_RARITY_INSET - 4, -i * lineH, 0); // 第二枚列已無稀有度，靠卡右緣
         });
         root.getComponent(UITransform)!.setContentSize(120, lines.length * lineH);
         root.active = true;
@@ -314,7 +319,10 @@ export class TigerTallyComposite extends CompositePanel {
         this._applyDeployStatusBody(cardNode, slot, data);
         this._applyStateTags(cardNode, slot, data);
         // 鎖定卡一律灰態（規格 Locked）
-        if (data.deployLock) this._templateBinder?.getNode(`DisabledMask${slot}`)?.setActive(true);
+        if (data.deployLock) {
+            const mask = this._templateBinder?.getNode(`DisabledMask${slot}`);
+            if (mask) mask.active = true;
+        }
     }
 
     private _applyDeployStatusBody(cardNode: Node, slot: number, data: TallyCardData): void {
