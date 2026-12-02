@@ -115,7 +115,7 @@
         {
           "id": "mkt_theater",
           "nameKey": "life.scene.mkt_theater",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_teahouse",
@@ -175,27 +175,27 @@
         {
           "id": "mkt_story",
           "nameKey": "life.scene.mkt_story",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_gamble",
           "nameKey": "life.scene.mkt_gamble",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_bath",
           "nameKey": "life.scene.mkt_bath",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_guild",
           "nameKey": "life.scene.mkt_guild",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_escort",
           "nameKey": "life.scene.mkt_escort",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_post",
