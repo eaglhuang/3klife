@@ -113,12 +113,17 @@ export function classifyResultLine(line: string, translate?: ResultHeadTranslate
 }
 
 /** 拆欄名：「虎豹騎：投入 1200｜返還 1200」→ key 虎豹騎；「出征軍勢 3000｜返還 2300」→ key 出征軍勢 */
-export function splitResultRow(line: string): ResultDetailRow {
+export function splitResultRow(line: string, heads: readonly string[] = []): ResultDetailRow {
     const text = line.trim();
     const colon = text.indexOf('：');
     let key = '';
     let value = text;
-    if (colon > 0 && colon <= MAX_KEY_CHARS) {
+    // 譯文行首（如 en「Sortie force」）整段當欄名，不受繁中 8 字上限限制；需接空白或「：」才算
+    const head = [...heads].sort((a, b) => b.length - a.length).find((h) => text.startsWith(h) && (text[h.length] === ' ' || text[h.length] === '：'));
+    if (head) {
+        key = head;
+        value = text.slice(head.length + 1);
+    } else if (colon > 0 && colon <= MAX_KEY_CHARS) {
         key = text.slice(0, colon);
         value = text.slice(colon + 1);
     } else if (/^\S{1,6} [+\-−]?\d/.test(text) && !text.includes('｜')) {
@@ -146,7 +151,8 @@ export function buildResultSections(lines: readonly string[], translate?: Result
             if (line.trim().length === 0) continue;
             const id = classifyResultLine(line, translate);
             const rows = buckets.get(id) ?? [];
-            rows.push(splitResultRow(line));
+            const extra = extraHeadsOf(translate);
+            rows.push(splitResultRow(line, [...extra.battle, ...extra.troops, ...extra.rewards]));
             buckets.set(id, rows);
         }
     }
