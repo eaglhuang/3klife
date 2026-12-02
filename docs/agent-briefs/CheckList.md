@@ -1,6 +1,17 @@
 <!-- doc_id: doc_ai_0022 -->
 # Agent Briefs CheckList
 
+## 生活場景美術第三批
+
+| 任務 | 場景 | 狀態 |
+|---|---|---|
+| [PROG-2-10518](tasks/PROG/PROG-2-10518.md) | 政事廳 gov_hall | in-review |
+| [PROG-2-10519](tasks/PROG/PROG-2-10519.md) | 射箭場 mil_range | in-review |
+| [PROG-2-10520](tasks/PROG/PROG-2-10520.md) | 演武場 mil_arena | in-review |
+| [PROG-2-10521](tasks/PROG/PROG-2-10521.md) | 客棧 mkt_inn | in-review |
+| [PROG-2-10522](tasks/PROG/PROG-2-10522.md) | 河畔 out_river | in-review |
+| [PROG-2-10523](tasks/PROG/PROG-2-10523.md) | 林間 out_forest | in-review |
+
 ## ATM 獨立審核減負試行（2026-09-16）
 
 - 計畫：[獨立審核試行](../ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md)

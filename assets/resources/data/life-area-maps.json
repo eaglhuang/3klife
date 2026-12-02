@@ -11,7 +11,7 @@
         {
           "id": "gov_hall",
           "nameKey": "life.scene.gov_hall",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_office",
@@ -63,12 +63,12 @@
         {
           "id": "mil_range",
           "nameKey": "life.scene.mil_range",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_arena",
           "nameKey": "life.scene.mil_arena",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_armory",
@@ -105,7 +105,7 @@
         {
           "id": "mkt_inn",
           "nameKey": "life.scene.mkt_inn",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_tavern",
@@ -317,12 +317,12 @@
         {
           "id": "out_river",
           "nameKey": "life.scene.out_river",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_forest",
           "nameKey": "life.scene.out_forest",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_farm",
