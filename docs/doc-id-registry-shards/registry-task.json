@@ -19042,5 +19042,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10625.md",
     "title": "[PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3599",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
+    "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
+    "category": "task"
   }
 ]
