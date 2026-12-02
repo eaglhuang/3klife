@@ -235,10 +235,22 @@
 | `doc_task_3499` | docs/agent-briefs/tasks/PROG/PROG-2-10517.md | [PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯） |
 | `doc_task_3507` | docs/tasks/academy-school-events-engine_task.md | 任務卡：academy-school-events-engine（PROG-2-10535） |
 | `doc_task_3508` | docs/agent-briefs/tasks/PROG/PROG-2-10534.md | [PROG-2-10534] 生活技能最小練習純邏輯引擎（包 5，依 #2970 草案） |
+| `doc_task_3509` | docs/agent-briefs/tasks/PROG/PROG-2-10548.md | [PROG-2-10548] 第六批生活場景：官署 gov_office |
+| `doc_task_3510` | docs/agent-briefs/tasks/PROG/PROG-2-10549.md | [PROG-2-10549] 第六批生活場景：錢莊 mkt_bank |
+| `doc_task_3511` | docs/agent-briefs/tasks/PROG/PROG-2-10550.md | [PROG-2-10550] 第六批生活場景：馬市 mkt_horse |
+| `doc_task_3512` | docs/agent-briefs/tasks/PROG/PROG-2-10551.md | [PROG-2-10551] 第六批生活場景：棋館 edu_chess |
+| `doc_task_3513` | docs/agent-briefs/tasks/PROG/PROG-2-10552.md | [PROG-2-10552] 第六批生活場景：竹林 out_bamboo |
+| `doc_task_3514` | docs/agent-briefs/tasks/PROG/PROG-2-10553.md | [PROG-2-10553] 第六批生活場景：山洞 mtn_cave |
 | `doc_task_3515` | docs/agent-briefs/tasks/PROG/PROG-2-10545.md | [PROG-2-10545] 結束回合一次回合數 1→3 查修 |
 | `doc_task_3516` | docs/agent-briefs/tasks/PROG/PROG-2-10495.md | [PROG-2-10495] 戰場底排武將主動技按鈕（方案 A） |
 | `doc_task_3517` | docs/agent-briefs/tasks/PROG/PROG-2-10536.md | [PROG-2-10536] 傳承繼承率與星數調整純邏輯 |
 | `doc_task_3518` | docs/agent-briefs/tasks/PROG/PROG-2-10546.md | [PROG-2-10546] 生活技能練習結算接進存檔（applyPracticeResult） |
+| `doc_task_3519` | docs/agent-briefs/tasks/PROG/PROG-2-10570.md | [PROG-2-10570] 生活場景背景：官署計略室 |
+| `doc_task_3520` | docs/agent-briefs/tasks/PROG/PROG-2-10571.md | [PROG-2-10571] 生活場景背景：官署庫房 |
+| `doc_task_3521` | docs/agent-briefs/tasks/PROG/PROG-2-10572.md | [PROG-2-10572] 生活場景背景：官署馬廄 |
+| `doc_task_3522` | docs/agent-briefs/tasks/PROG/PROG-2-10573.md | [PROG-2-10573] 生活場景背景：官署牢房 |
+| `doc_task_3523` | docs/agent-briefs/tasks/PROG/PROG-2-10574.md | [PROG-2-10574] 生活場景背景：市井當鋪 |
+| `doc_task_3524` | docs/agent-briefs/tasks/PROG/PROG-2-10575.md | [PROG-2-10575] 生活場景背景：市井胭脂鋪 |
 | `doc_task_3525` | docs/agent-briefs/tasks/PROG/PROG-2-10557.md | [PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化 |
 | `doc_task_3526` | docs/agent-briefs/tasks/PROG/PROG-2-10558.md | [PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯） |
 | `doc_task_3527` | docs/agent-briefs/tasks/PROG/PROG-2-10559.md | [PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17 |
