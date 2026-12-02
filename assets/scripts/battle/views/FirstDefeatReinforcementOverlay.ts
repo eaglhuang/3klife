@@ -4,8 +4,10 @@
  * 只做演出，不改棋盤：全畫面暗幕＋三段文字（落荒 → 援軍趕到 → 反敗為勝），最後一段附失敗原因提示。
  * 尺寸一律取可視範圍的相對比例，字級依高度換算，1920×1080 與 812×375 都能排版。
  * 文字全部由呼叫端以 i18n 翻好後傳入；本檔不含玩家可見的字串。
+ * 文字區落在頂部資源列與底排之間的安全帶（頂部 HUD 畫在演出之上，標題不可壓進去，PROG-2-10593）；
+ * 演出期間另掛一塊透明擋觸控層蓋在 HUD 之上，避免玩家在演出中開設定、撤退或結束回合。
  */
-import { Color, Graphics, Label, Layers, Node, UITransform, view } from 'cc';
+import { BlockInputEvents, Color, Graphics, Label, Layers, Node, UITransform, view } from 'cc';
 
 export interface FirstDefeatPresentCopy {
     readonly title: string;
@@ -25,7 +27,8 @@ export const FIRST_DEFEAT_SEGMENT_SEC = Object.freeze({ down: 2, arrive: 3, clas
 
 /** 字級與版面比例（相對可視高度） */
 const LAYOUT = Object.freeze({
-    titleYRatio: 0.26,
+    // 標題中心在可視高度的 36% 處（自上算）：頂部資源列與血條在 23% 以內，原本 24% 會被血條壓住
+    titleYRatio: 0.14,
     lineYRatio: 0.02,
     hintYRatio: -0.2,
     widthRatio: 0.8,
@@ -42,6 +45,7 @@ function setLayerDeep(n: Node, layer: number): void {
 
 export class FirstDefeatReinforcementOverlay {
     private node: Node | null = null;
+    private blocker: Node | null = null;
     private titleLabel: Label | null = null;
     private lineLabel: Label | null = null;
     private hintLabel: Label | null = null;
@@ -78,7 +82,9 @@ export class FirstDefeatReinforcementOverlay {
     /** 立即收掉演出（例如場景離開）；Promise 仍會在計時結束時 resolve */
     public destroy(): void {
         if (this.node?.isValid) this.node.destroy();
+        if (this.blocker?.isValid) this.blocker.destroy();
         this.node = null;
+        this.blocker = null;
         this.titleLabel = null;
         this.lineLabel = null;
         this.hintLabel = null;
@@ -99,6 +105,13 @@ export class FirstDefeatReinforcementOverlay {
         setLayerDeep(node, Layers.Enum.UI_2D);
         this.parent.addChild(node);
         this.node = node;
+        // 擋觸控層：掛在畫布最上層（HUD 之後加入才會在其上），透明、全螢幕、吃掉所有觸控
+        const blocker = new Node('FirstDefeatInputBlocker');
+        blocker.addComponent(UITransform).setContentSize(size.width, size.height);
+        blocker.addComponent(BlockInputEvents);
+        blocker.layer = Layers.Enum.UI_2D;
+        (this.parent.parent ?? this.parent).addChild(blocker);
+        this.blocker = blocker;
     }
 
     private makeLabel(parent: Node, size: { width: number; height: number }, yRatio: number, fontRatio: number, color: Color, bold: boolean): Label {
