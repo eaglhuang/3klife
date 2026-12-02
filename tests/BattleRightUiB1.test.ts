@@ -153,19 +153,20 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.equals(undefined, log.layout, '不再是右緣直排');
     });
 
-    suite.test('戰報本體展開位置：右下、指令座左側，不蓋頂欄與棋盤右緣', () => {
-        // PROG-2-10387：戰報本體改貼全螢幕根節點的右下（bottom 錨點），4:3 與手機橫式不再位移
+    suite.test('戰報本體位置：右側邊緣（規格 §2.5）、頂緣比例錨點，不蓋頂欄、指令座與底排', () => {
+        // PROG-2-10576：以規格為準，日誌貼右側邊緣；頂緣用 20%H 比例，展開 38%H 後底緣約 58%H
         const root = json('assets/resources/ui-spec/layouts/battle-log-main.json').root;
         const panel = find(root, 'BattleLogPanel');
-        const W = 1920, H = 1080;
-        assert.equals(undefined, panel.widget.top, '戰報本體不得再用 top 絕對座標');
-        const x = W - panel.widget.right - panel.width;
-        const y = H - panel.widget.bottom - panel.height;
+        const H = 1080;
+        assert.equals(undefined, panel.widget.bottom, '戰報本體不得再貼底');
+        assert.equals('20%', panel.widget.top);
+        assert.isTrue(panel.widget.right <= 16, '貼右側邊緣');
+        const top = H * 0.2;
         const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
-        const dockX = W - dock.widget.right - dock.width;
-        assert.isTrue(x + panel.width <= dockX, '戰報本體右緣在指令座左側');
-        assert.isTrue(y + panel.height <= H, '不超出畫面下緣');
-        assert.isTrue(y >= 600, '在畫面下半部');
+        const dockTop = H - dock.widget.bottom - dock.height;
+        assert.isTrue(top > 88 + 40, '在頂欄之下');
+        assert.isTrue(top + H * 0.38 <= dockTop, '展開後不蓋右下指令座');
+        assert.isTrue(top + H * 0.38 <= H * 0.898, '展開後不越過底排頂緣');
     });
 
     suite.test('指令座 360×156：元件互不重疊、都在範圍內，觸控 ≥48px', () => {

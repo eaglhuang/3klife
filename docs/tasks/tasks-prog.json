@@ -21637,12 +21637,1333 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3459",
+      "id": "PROG-2-10501",
+      "title": "生活場景美術：街坊大街",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:21:05+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_street（街坊大街），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_street.png",
+        "assets/resources/life/scenes/mkt_street.png.meta",
+        "assets/resources/life/scenes/scenes.meta",
+        "assets/resources/data/life-area-maps.json"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 六張場景圖依同批規格完成並送 Draft PR #2971 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3460",
+      "id": "PROG-2-10502",
+      "title": "生活場景美術：酒館",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:22:01+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_tavern（酒館），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_tavern.png",
+        "assets/resources/life/scenes/mkt_tavern.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 六張場景圖依同批規格完成並送 Draft PR #2971 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3461",
+      "id": "PROG-2-10503",
+      "title": "生活場景美術：鐵匠鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:21:39+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_smithy（鐵匠鋪），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_smithy.png",
+        "assets/resources/life/scenes/mkt_smithy.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 六張場景圖依同批規格完成並送 Draft PR #2971 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3462",
+      "id": "PROG-2-10504",
+      "title": "生活場景美術：學府",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:21:55+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 edu_academy（學府），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_academy.png",
+        "assets/resources/life/scenes/edu_academy.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 六張場景圖依同批規格完成並送 Draft PR #2971 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3463",
+      "id": "PROG-2-10505",
+      "title": "生活場景美術：渡口碼頭",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:22:12+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 out_ferry（渡口碼頭），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_ferry.png",
+        "assets/resources/life/scenes/out_ferry.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 六張場景圖依同批規格完成並送 Draft PR #2971 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3464",
+      "id": "PROG-2-10506",
+      "title": "生活場景美術：論道茶館",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:22:26+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-02 裁決，製作首批生活場景背景圖 mkt_teahouse（論道茶館），納入同一個六張場景圖 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_teahouse.png",
+        "assets/resources/life/scenes/mkt_teahouse.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 六張場景圖依同批規格完成並送 Draft PR #2971 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3535",
+      "id": "PROG-2-10509",
+      "title": "生活場景美術：點將台",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:53:03+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 gov_dais（點將台）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_dais.png",
+        "assets/resources/life/scenes/gov_dais.png.meta",
+        "assets/resources/life/scenes.meta",
+        "assets/resources/data/life-area-maps.json"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3536",
+      "id": "PROG-2-10510",
+      "title": "生活場景美術：農地",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:53:20+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 out_farm（農地）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_farm.png",
+        "assets/resources/life/scenes/out_farm.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3537",
+      "id": "PROG-2-10511",
+      "title": "生活場景美術：兵營",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:54:12+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 mil_barracks（兵營）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_barracks.png",
+        "assets/resources/life/scenes/mil_barracks.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3538",
+      "id": "PROG-2-10512",
+      "title": "生活場景美術：驛站",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T03:54:44+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-02 第二批裁定製作 mkt_post（驛站）背景圖，與同批六張場景圖共用單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "圖片位於 assets/resources/life/scenes/<sceneId>.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_post.png",
+        "assets/resources/life/scenes/mkt_post.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3539",
+      "id": "PROG-2-10513",
+      "title": "生活場景美術：城門",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T04:18:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁決使用既有 mil_city（城池／城牆）場景 id，背景以城門入口與城牆外觀表現；納入第二批六張單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "使用既有 sceneId mil_city，不新增 catalog 項目",
+        "圖片位於 assets/resources/life/scenes/mil_city.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_city.png",
+        "assets/resources/life/scenes/mil_city.png.meta",
+        "assets/resources/data/life-area-maps.json"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3540",
+      "id": "PROG-2-10514",
+      "title": "生活場景美術：戶外市集",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T04:18:28+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 裁決使用既有 mkt_grocery（雜貨鋪）場景 id，背景畫成戶外攤列式一般市集；納入第二批六張單一 Draft PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 色彩且完全不透明，無 alpha",
+        "畫面不出現人物、人臉或任何文字",
+        "下方三分之一保留低細節留白供 UI 台詞",
+        "與鐵匠鋪樣稿 mkt_smithy_sample_0001.png 的暖色細緻 2.5D 場景風格一致",
+        "使用既有 sceneId mkt_grocery，不新增 catalog 項目",
+        "圖片位於 assets/resources/life/scenes/mkt_grocery.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_grocery.png",
+        "assets/resources/life/scenes/mkt_grocery.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 1280×720 RGB 不透明、獨立 Cocos UUID、catalog 已登錄、125px 縮圖自查通過；CI 執行中 | 變更: 第二批六張場景圖已送 Draft PR #2973 | 阻塞: 等待 CI 與 PM 審圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3541",
+      "id": "PROG-2-10518",
+      "title": "生活場景美術：政事廳",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:08:25+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 gov_hall（政事廳）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId gov_hall，不新增或改名",
+        "路徑為 assets/resources/life/scenes/gov_hall.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_hall.png",
+        "assets/resources/life/scenes/gov_hall.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（政事廳 gov_hall） | 阻塞: 等待 PM 驗收與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3542",
+      "id": "PROG-2-10519",
+      "title": "生活場景美術：射箭場",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:10:24+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 mil_range（射箭場）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId mil_range，不新增或改名",
+        "路徑為 assets/resources/life/scenes/mil_range.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_range.png",
+        "assets/resources/life/scenes/mil_range.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（射箭場 mil_range） | 阻塞: 等待 PM 驗收與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3543",
+      "id": "PROG-2-10520",
+      "title": "生活場景美術：演武場",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:14:39+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 mil_arena（演武場）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId mil_arena，不新增或改名",
+        "路徑為 assets/resources/life/scenes/mil_arena.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mil_arena.png",
+        "assets/resources/life/scenes/mil_arena.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（演武場 mil_arena） | 阻塞: 等待 PM 驗收與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3544",
+      "id": "PROG-2-10521",
+      "title": "生活場景美術：客棧",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:16:28.000+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 mkt_inn（客棧）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId mkt_inn，不新增或改名",
+        "路徑為 assets/resources/life/scenes/mkt_inn.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_inn.png",
+        "assets/resources/life/scenes/mkt_inn.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（客棧 mkt_inn） | 阻塞: 等待 PM 驗收與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3545",
+      "id": "PROG-2-10522",
+      "title": "生活場景美術：河畔",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:17:49.000+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 out_river（河畔）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId out_river，不新增或改名",
+        "路徑為 assets/resources/life/scenes/out_river.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_river.png",
+        "assets/resources/life/scenes/out_river.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（河畔 out_river） | 阻塞: 等待 PM 驗收與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3546",
+      "id": "PROG-2-10523",
+      "title": "生活場景美術：林間",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T05:21:59+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第三批派工製作 out_forest（林間）場景背景圖，沿用前兩批視覺規格。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明且無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感與前兩批一致",
+        "使用既有 sceneId out_forest，不新增或改名",
+        "路徑為 assets/resources/life/scenes/out_forest.png 並附獨立 .meta"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/out_forest.png",
+        "assets/resources/life/scenes/out_forest.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-review | 驗證: 格式與 catalog 自查通過 | 變更: 完成場景圖並提交 Draft PR #2977（林間 out_forest） | 阻塞: 等待 PM 驗收與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3547",
+      "id": "PROG-2-10528",
+      "title": "生活場景美術：藥鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:34:45+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 mkt_pharmacy（藥鋪）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId mkt_pharmacy，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_pharmacy.png",
+        "assets/resources/life/scenes/mkt_pharmacy.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批藥鋪場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3548",
+      "id": "PROG-2-10529",
+      "title": "生活場景美術：書房",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:38:38+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 gov_library（書房）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId gov_library，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/gov_library.png",
+        "assets/resources/life/scenes/gov_library.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批書房場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3549",
+      "id": "PROG-2-10530",
+      "title": "生活場景美術：私塾",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:38:55+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 edu_tutor（私塾）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId edu_tutor，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_tutor.png",
+        "assets/resources/life/scenes/edu_tutor.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批私塾場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3550",
+      "id": "PROG-2-10531",
+      "title": "生活場景美術：木匠鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:39:14+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 mkt_carpenter（木匠鋪）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId mkt_carpenter，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_carpenter.png",
+        "assets/resources/life/scenes/mkt_carpenter.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批木匠鋪場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3551",
+      "id": "PROG-2-10532",
+      "title": "生活場景美術：裁縫鋪",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:39:29+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 mkt_tailor（裁縫鋪）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId mkt_tailor，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/mkt_tailor.png",
+        "assets/resources/life/scenes/mkt_tailor.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批裁縫鋪場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3552",
+      "id": "PROG-2-10533",
+      "title": "生活場景美術：樂坊",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-02",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-02T06:39:44+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 第四批派工製作 edu_music（樂坊）場景背景，沿用前三批視覺規格；PR 共用 scenes.meta 僅複用 PM 指定 #2971 blob，不另生成 UUID。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "1280×720 橫向 PNG",
+        "RGB 不透明，無 alpha",
+        "畫面不含人物、人臉或文字",
+        "下方約三分之一保留低細節台詞區",
+        "暖色 2.5D 場景質感，與前三批一致",
+        "使用既有 sceneId edu_music，不新增或改名",
+        "為該 PNG 建立獨立 Cocos .meta UUID",
+        "PR 共用 scenes.meta 必須逐位元組沿用 #2971 blob 4b6a374971ebf2f11c1e1d9721a38ac09a89efe4"
+      ],
+      "deliverables": [
+        "assets/resources/life/scenes/edu_music.png",
+        "assets/resources/life/scenes/edu_music.png.meta"
+      ],
+      "notes": "2026-12-02 | 狀態: in-progress | 驗證: pending | 變更: 開始製作 PM 第四批樂坊場景 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 391,
+    "done": 389,
     "in_progress": 9,
-    "open": 97,
-    "total": 497
+    "open": 86,
+    "total": 521
   }
 }
