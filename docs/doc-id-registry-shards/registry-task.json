@@ -19012,5 +19012,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10616.md",
     "title": "[PROG-2-10616] 包23 M2 P23-E04 物價公式純函式",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3594",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10625.md",
+    "title": "[PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準）",
+    "category": "task"
   }
 ]
