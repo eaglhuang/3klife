@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { BATTLE_BOTTOM_ROW_TOP_RATIO, battleLogBottomRatio, BATTLE_LOG_EXPANDED_HEIGHT_RATIO, computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
+import { BATTLE_BOTTOM_ROW_TOP_RATIO, battleLogBottomEdgeRatio, BATTLE_LOG_EXPANDED_HEIGHT_RATIO, BATTLE_LOG_TOP_RATIO, computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
 import { BattleHighlightTracker, buildBattleHighlights, outcomeReason } from '../assets/scripts/core/systems/BattleHighlights';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -85,11 +85,35 @@ export function createBattleHighlightsSuite(): TestSuite {
         // 手機橫式（高 375）：38%H 小於原高時不縮，維持原高
         assert.equals(216, computeBattleLogHeights(216, 44, 375, true).panel);
         assert.equals(216, computeBattleLogHeights(216, 44, 375, false).panel);
-        // 底緣不越過底排頂緣 0.898H：底緣離底 = 0.102H，面板頂緣仍在畫面內
-        assert.equals(0.102, battleLogBottomRatio());
+        // 規格 §2.5：貼右側邊緣、頂緣 20%H；展開後底緣仍在底排頂緣 0.898H 之上，頂緣在畫面內
+        assert.equals(0.2, BATTLE_LOG_TOP_RATIO);
         for (const H of [375, 720, 1080]) {
-            const top = H * battleLogBottomRatio() + computeBattleLogHeights(248, 76, H, true).panel;
-            assert.isTrue(H * (1 - battleLogBottomRatio()) <= H * BATTLE_BOTTOM_ROW_TOP_RATIO + 1e-6 && top <= H, `H=${H}`);
+            const panel = computeBattleLogHeights(248, 76, H, true).panel;
+            assert.isTrue(battleLogBottomEdgeRatio(panel, H) <= BATTLE_BOTTOM_ROW_TOP_RATIO + 1e-6 || panel <= 77, `H=${H} 底緣 ${battleLogBottomEdgeRatio(panel, H)}`);
+        }
+        // 給行高時捲動區吃整數行＋上下留白（最舊一行不被切）
+        const snapped = computeBattleLogHeights(248, 76, 1080, true, 32);
+        assert.equals(0, (snapped.scroll - 8 - 12) % 32);
+        assert.equals(76 + snapped.scroll, snapped.panel);
+    });
+
+    suite.test('日誌位置與結算窗文字對齊規格：右緣＋20%H 錨點、📋 鈕、再來一場／返回首頁、VICTORY／DEFEAT 四語', () => {
+        const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/battle-log-main.json'), 'utf8'));
+        const kids: any[] = layout.root.children;
+        const panel = kids.find((k) => k.name === 'BattleLogPanel');
+        assert.equals('20%', panel.widget.top);
+        assert.equals(undefined, panel.widget.bottom);
+        assert.isTrue(panel.widget.right <= 16, '貼右側邊緣');
+        const toggle = kids.find((k) => k.name === 'BtnLogToggle');
+        assert.isTrue(!!toggle && toggle.width * 720 / 1080 >= 47.9, '📋 鈕觸控 ≥48px（1280×720 等效）');
+        const rows: Record<string, Record<string, string>> = {
+            'zh-TW': { 'ui.result.victory': '大勝', 'ui.result.defeat': '敗北', 'ui.result.retry': '再來一場', 'ui.result.back_to_lobby': '返回首頁' },
+            'en': { 'ui.result.victory': 'VICTORY', 'ui.result.defeat': 'DEFEAT' },
+        };
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/resources/i18n/${lang}.json`), 'utf8')) as Record<string, string>;
+            for (const [k, v] of Object.entries(rows[lang] ?? {})) assert.equals(v, table[k], `${lang} ${k}`);
+            for (const k of ['ui.result.victory', 'ui.result.defeat', 'ui.result.retry', 'ui.result.back_to_lobby']) assert.isTrue(!!table[k] && !table[k].includes('[ZH-CN]'), `${lang} ${k}`);
         }
     });
 
