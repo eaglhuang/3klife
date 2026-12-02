@@ -101,7 +101,7 @@ function pickTier(tiers: number[], ridingTier: number): number | undefined {
 function mountedConfig(cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
   let config = mountedCache.get(cacheKey);
   if (!config) {
-    config = { path, displayScale: 0.17, labelToFoot: 230, footOffset: { x: foot, y: 0 },
+    config = { path, displayScale: 0.22, labelToFoot: 230, footOffset: { x: foot, y: 0 },
       walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror',
       footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, clips, ...(castClip ? { castClip } : {}) };
     mountedCache.set(cacheKey, config);
@@ -220,7 +220,8 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
   const cacheKey = `${dir}/${skeleton}${tint ? `#${tint.r},${tint.g},${tint.b}` : ''}`;
   const cached = soldierCache.get(cacheKey);
   if (cached) return cached;
-  const config: UnitSpineConfig = { path: `spine/soldiers/${dir}/${skeleton}`, displayScale: 0.1, labelToFoot: 150, footOffset: { x: 0, y: 0 },
+  // 使用者 12/02 裁決選 B：騎兵小兵放大到 0.17（騎馬武將 0.22 已於 #2976 放大）。
+  const config: UnitSpineConfig = { path: `spine/soldiers/${dir}/${skeleton}`, displayScale: 0.17, labelToFoot: 150, footOffset: { x: 0, y: 0 },
     walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', squad: CAVALRY_SQUAD_SLOTS,
     footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, ...(tint ? { tint } : {}),
     clips: {
