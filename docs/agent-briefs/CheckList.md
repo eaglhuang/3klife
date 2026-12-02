@@ -168,3 +168,12 @@
 - [PROG-2-10552](tasks/PROG/PROG-2-10552.md)：竹林 `out_bamboo`。
 - [PROG-2-10553](tasks/PROG/PROG-2-10553.md)：山洞 `mtn_cave`。
 - 六張同批交付一個 Draft PR；只含六張 PNG、各自 `.meta`、共用 `scenes.meta` 與 catalog 更新。
+
+## 第七批生活場景背景圖（2026-12-02）
+
+- [PROG-2-10570](tasks/PROG/PROG-2-10570.md)：官署計略室 `gov_strategy`。
+- [PROG-2-10571](tasks/PROG/PROG-2-10571.md)：府庫 `gov_vault`。
+- [PROG-2-10572](tasks/PROG/PROG-2-10572.md)：馬廄 `gov_stable`。
+- [PROG-2-10573](tasks/PROG/PROG-2-10573.md)：監牢 `gov_prison`。
+- [PROG-2-10574](tasks/PROG/PROG-2-10574.md)：典當行 `mkt_pawn`。
+- [PROG-2-10575](tasks/PROG/PROG-2-10575.md)：胭脂鋪 `mkt_rouge`。

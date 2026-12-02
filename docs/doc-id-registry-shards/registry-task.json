@@ -18642,6 +18642,42 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3519",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10570.md",
+    "title": "[PROG-2-10570] 生活場景背景：官署計略室",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3520",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10571.md",
+    "title": "[PROG-2-10571] 生活場景背景：官署庫房",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3521",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10572.md",
+    "title": "[PROG-2-10572] 生活場景背景：官署馬廄",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3522",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10573.md",
+    "title": "[PROG-2-10573] 生活場景背景：官署牢房",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3523",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10574.md",
+    "title": "[PROG-2-10574] 生活場景背景：市井當鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3524",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10575.md",
+    "title": "[PROG-2-10575] 生活場景背景：市井胭脂鋪",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3525",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10557.md",
     "title": "[PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化",
