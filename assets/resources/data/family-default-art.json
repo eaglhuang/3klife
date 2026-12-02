@@ -1,0 +1,13 @@
+{
+  "provisional": true,
+  "_note": "PROG-2-10558 暫定表（PM 授權企劃設計，Antigravity 可改）。規格 §4A.2：父母奧義池為空時，以 defaultArtOf(武將) 依『主屬性最高項』補一個 1 階基礎家學奧義，同一武將永遠同結果。主屬性取 str/int/lea/pol/cha/luk 最高項，同分依 attrOrder 順序。缺 slot 1 的屬性（pol、luk）暫借同屬性的既有奧義。『第一戰法』維度尚未納入（需戰法資料對照，列入 PR 待辦）。",
+  "attrOrder": ["str", "int", "lea", "pol", "cha", "luk"],
+  "baseArtByPrimaryAttr": {
+    "str": "ult-zhang-fei-1",
+    "int": "ult-zhuge-liang-1",
+    "lea": "ult-cao-cao-1",
+    "pol": "ult-cao-cao-2",
+    "cha": "ult-liu-bei-1",
+    "luk": "ult-lu-bu-2"
+  }
+}

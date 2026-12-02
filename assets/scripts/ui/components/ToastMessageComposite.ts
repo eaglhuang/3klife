@@ -33,6 +33,8 @@ export interface LegacyToastOptions {
     level?: ToastLevel;
     layer?: string;
     placement?: 'top' | 'center';
+    /** 短暫狀態提示（PROG-2-10557）：立刻取代目前這句、不排隊、被橫幅壓下時直接丟掉不補播 */
+    transient?: boolean;
 }
 
 /** 排隊中的一句提示；message 供 ToastQueue 判斷重複 */
@@ -47,6 +49,8 @@ interface QueuedToast {
     layer: string;
     /** 畫面正中央（棋盤與底排之間）；false 則放在標題列下方的空帶 */
     center?: boolean;
+    /** 短暫狀態提示：不排隊、不補播（PROG-2-10557） */
+    transient?: boolean;
 }
 
 @ccclass('ToastMessageComposite')
@@ -84,7 +88,8 @@ export class ToastMessageComposite extends CompositePanel {
     public holdFor(seconds: number): void {
         if (!(seconds > 0)) return;
         const now = Date.now();
-        const unread = this._queue.drain();
+        // 短暫狀態提示講的是當下，橫幅過後補播只會過時誤導，直接丟掉（PROG-2-10557）
+        const unread = this._queue.drain().filter((t) => !t.transient);
         if (this._hideTween) {
             this._hideTween.stop();
             this._hideTween = null;
@@ -179,6 +184,7 @@ export class ToastMessageComposite extends CompositePanel {
                 level: legacyOptions?.level,
                 layer: legacyOptions?.layer,
                 placement: legacyOptions?.placement,
+                transient: legacyOptions?.transient,
             }
             : optionsOrMessage;
         const level = toastLevelOf(options.level);
@@ -190,11 +196,13 @@ export class ToastMessageComposite extends CompositePanel {
             level,
             layer: toastLayerOf(level, options.layer),
             center: options.placement === 'center',
+            transient: options.transient,
         };
         this._ensureOverlaySubscription();
 
         // 高層橫幅還在（回合橫幅、招式名橫幅、勝敗橫幅）：先存著，播完再播（PROG-2-9416、PROG-2-10331）
         const blockedUntil = battleOverlayArbiter().blockedUntilMs(toast.layer, Date.now());
+        if (toast.transient && (this._holdTimer || blockedUntil > Date.now())) return;
         if (this._holdTimer || blockedUntil > Date.now()) {
             this._held = mergeHeldToasts(this._held, [toast]);
             if (!this._holdTimer) this._armHold(blockedUntil);
@@ -203,6 +211,8 @@ export class ToastMessageComposite extends CompositePanel {
 
         // 上一句的淡出被外力中斷（節點被關掉）時不會走到播下一句，這裡清掉殘留的排隊，免得之後的提示全卡住
         if (!this._hideTween && !this._presenting) this._queue.clear();
+        // 短暫狀態提示不排在別句後面：清掉排隊並立刻取代目前這句（PROG-2-10557）
+        if (toast.transient) this._queue.clear();
         if (this._queue.offer(toast, Date.now() / 1000)) await this._present(toast);
     }
 

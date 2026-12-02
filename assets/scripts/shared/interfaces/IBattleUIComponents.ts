@@ -129,7 +129,7 @@ export interface IDeployRuntimeLike {
     updateDp(food: number): void;
     selectLane(lane: number): void;
     deploySelected(): void;
-    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center' }): void;
+    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center'; transient?: boolean }): void;
     /** 回合開始橫幅；舊版 DeployPanel 沒有時呼叫端退回 showToast（PROG-2-1888） */
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
@@ -156,6 +156,8 @@ export interface IBattleScenePanelLike {
     setTacticSummary(summary: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void;
     /** 單挑鈕條件不足時灰度 + 🔒（PROG-2-1873） */
     setDuelLocked?(locked: boolean, lockedText?: string): void;
+    /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
+    setEndTurnLocked?(locked: boolean): void;
     appendLog(text: string): void;
     actionCommandComposite?: any;
     actionCommandPanel?: any;

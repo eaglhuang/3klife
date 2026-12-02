@@ -22,6 +22,8 @@ export interface ToastOptions {
   layer?: string;
   /** 'center'＝畫面中央（棋盤與底排之間）、底色不透明、不上浮，避開頂部資源列與 HUD；預設 'top' */
   placement?: 'top' | 'center';
+  /** 短暫狀態提示（戰場版立刻取代目前一句、不補播；大廳版忽略，PROG-2-10557） */
+  transient?: boolean;
 }
 
 interface QueuedToast {
