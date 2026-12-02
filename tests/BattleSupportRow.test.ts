@@ -173,6 +173,18 @@ export function createBattleSupportRowSuite(): TestSuite {
         }
     });
 
+    suite.test('812×375：軍師槽加寬後仍是精簡版，環境值（大風／水域／山地三項）不被省略號截斷（PROG-2-10581）', () => {
+        const l = layoutAt('812x375');
+        assert.equals('compact', l.mode);
+        assert.isTrue(l.strategistWidth > l.slotWidth * CFG.strategistWeight, '精簡版軍師槽應比完整版權重更寬');
+        const st = l.strategistLayout;
+        const px = 1080 / 375;
+        const env = '環境 大風 -10%、水域 -25%、山地 +10%';
+        assert.equals(env, clipTextToWidth(env, st.summaryFont / px, st.summary!.width / px), `摘要字級 ${st.summaryFont / px}px 寬 ${st.summary!.width / px}px 仍被截斷`);
+        assert.isTrue(CFG.compactStrategistWeight >= CFG.strategistWeight, '資料檔 compactStrategistWeight 不得小於完整版');
+        assert.equals(JSON.stringify(CFG.compactStrategistWeight), JSON.stringify(json('assets/resources/data/battle-support-row.json').compactStrategistWeight));
+    });
+
     suite.test('容器高：畫面高 6.5%（1080 高約 70px），螢幕 px 夾在 60~96；手機橫式吃下限', () => {
         const hd = layoutAt('1920x1080');
         assert.isTrue(Math.abs(hd.rowHeight - 70.2) < 0.01, `1080 高應為 70.2，實際 ${hd.rowHeight}`);

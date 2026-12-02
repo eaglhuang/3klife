@@ -9,6 +9,14 @@ export function createBattleHudLayoutAuditSuite(): TestSuite {
  for(const viewport of VIEWPORTS) suite.test(`${viewport.join('x')} 真實fitHeight下沒有主HUD重疊、裁字或小於48 CSS px觸控`,()=>{
   const r=auditBattleHud({viewports:[viewport]});assert.equals(0,r.issues.length,JSON.stringify(r.issues));
  });
+ // 手機橫式 812×375（PROG-2-10581）：版面結構（不出界、群組不重疊、行高不裁字）必須乾淨；
+ // 觸控 <48 CSS px 與字級 <14 CSS px 是已知缺口（fitHeight=1080 縮放 0.347），修法待 PM 裁決，只允許這兩類，不得再冒出新類型。
+ for(const viewport of [[812,375],[1440,1080]]) suite.test(`${viewport.join('x')} 只允許已知缺口類型（touch-target／small-font），結構類問題為0`,()=>{
+  const r=auditBattleHud({viewports:[viewport]});
+  const structural=r.issues.filter((i:any)=>i.code!=='touch-target'&&i.code!=='small-font');
+  assert.equals(0,structural.length,JSON.stringify(structural));
+  if(viewport[0]===1440)assert.equals(0,r.issues.length,JSON.stringify(r.issues));
+ });
  suite.test('兩份HUD主要尺寸與binding一致；樣板操作/假角色停用，正式操作保留',()=>{
   const a=JSON.parse(read('assets/resources/ui-spec/layouts/battle-hud-screen.json'));
   const b=JSON.parse(read('assets/resources/ui-spec/layouts/battle-hud-screen.layout.json'));
