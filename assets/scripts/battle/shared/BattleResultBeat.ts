@@ -14,19 +14,27 @@ export interface BattleResultBannerSpec {
     rgba: readonly [number, number, number, number];
 }
 
-const WIN_BANNER: BattleResultBannerSpec = { text: '勝利', rgba: [255, 217, 102, 255] };
-const LOSE_BANNER: BattleResultBannerSpec = { text: '敗北', rgba: [235, 86, 70, 255] };
-const RETREAT_BANNER: BattleResultBannerSpec = { text: '撤退', rgba: [200, 150, 140, 255] };
-const DRAW_BANNER: BattleResultBannerSpec = { text: '平手', rgba: [215, 215, 215, 255] };
+const WIN_RGBA: BannerRgba = [255, 217, 102, 255];
+const LOSE_RGBA: BannerRgba = [235, 86, 70, 255];
+const RETREAT_RGBA: BannerRgba = [200, 150, 140, 255];
+const DRAW_RGBA: BannerRgba = [215, 215, 215, 255];
+
+type BannerRgba = readonly [number, number, number, number];
+
+/** 橫幅文字翻譯器：傳入 i18n 鍵與繁中原文，缺譯時回傳原文 */
+export type BannerTranslate = (key: string, zh: string) => string;
 
 /**
  * 勝敗橫幅：勝金、敗紅、平手灰；回合用盡判敗（retreated=true 但非主動撤退）也顯示撤退。
  * reliefText：援兵救場改判勝（PROG-2-10601）時的橫幅文字（已翻譯），只換文字、顏色仍是勝金。
+ * tr：橫幅文字翻譯（不傳時為繁中原文）。
  */
-export function battleResultBannerOf(result: string, retreated = false, reliefText?: string): BattleResultBannerSpec | null {
-    if (result === 'player-win') return reliefText ? { text: reliefText, rgba: WIN_BANNER.rgba } : WIN_BANNER;
-    if (result === 'enemy-win') return retreated ? RETREAT_BANNER : LOSE_BANNER;
-    if (result === 'draw') return DRAW_BANNER;
+export function battleResultBannerOf(result: string, retreated = false, reliefText?: string, tr: BannerTranslate = (_key, zh) => zh): BattleResultBannerSpec | null {
+    if (result === 'player-win') return { text: reliefText || tr('ui.result.banner.win', '勝利'), rgba: WIN_RGBA };
+    if (result === 'enemy-win') return retreated
+        ? { text: tr('ui.result.banner.retreat', '撤退'), rgba: RETREAT_RGBA }
+        : { text: tr('ui.result.banner.lose', '敗北'), rgba: LOSE_RGBA };
+    if (result === 'draw') return { text: tr('ui.result.banner.draw', '平手'), rgba: DRAW_RGBA };
     return null;
 }
 

@@ -15,6 +15,8 @@ import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
 import type { SupportRole } from '../../core/systems/BattleSupportRow';
 import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../shared/BattleDamageSourceLabel';
 import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
+import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
+import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from './BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
@@ -67,7 +69,7 @@ import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
 import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { BattleController } from '../controllers/BattleController';
 import { playTurnBannerOn } from './TurnBannerPresenter';
-import { BATTLE_RESULT_BEAT, battleResultBannerOf, shouldHoldBeforeResult } from '../shared/BattleResultBeat';
+import { BATTLE_RESULT_BEAT, battleResultBannerOf, shouldHoldBeforeResult, type BannerTranslate } from '../shared/BattleResultBeat';
 import type { BattleResult } from '../BattleTypes';
 import { BattleSpecialActionTracker, specialActionDisplayName, toUnitHitObservation, type UnitDamagedPayload } from '../../core/systems/BattleSpecialActions';
 import { strategistHudViewOf } from '../shared/StrategistHudView';
@@ -818,6 +820,12 @@ export class BattleUIBridge {
 
   /** 虎符劇本句走 i18n（PROG-2-1987） */
   private readonly _tallyTranslate: TallyTranslate = (key, ...args) => services().i18n.t(key, ...args);
+  /** 結算明細翻譯（PROG-2-10612）：缺鍵或語系未載入時退回繁中模板 */
+  private readonly _lineTranslate: LineTranslate = (key, zhTemplate, ...args) => {
+    const text = services().i18n.t(key, ...args.map(String));
+    return text && text !== key ? text : fillTemplate(zhTemplate, args);
+  };
+  private readonly _bannerTranslate: BannerTranslate = (key, zh) => this._lineTranslate(key, zh);
 
   private _onTallyDeployed(templateId: string): void {
     const spec = tallyLegendDeploySpec(templateId);
@@ -1770,7 +1778,7 @@ export class BattleUIBridge {
     // 勝敗那一拍（PROG-2-9427）：先打全畫面勝敗橫幅停一拍再開結算窗，停頓期間預載主將頭像；玩家主動撤退照舊立即開
     if (shouldHoldBeforeResult(data)) {
       popup?.preloadAvatar?.(generalId);
-      const banner = battleResultBannerOf(data.result, data.retreated === true, relief?.title);
+      const banner = battleResultBannerOf(data.result, data.retreated === true, relief?.title, this._bannerTranslate);
       if (banner) {
         const [r, g, b, a] = banner.rgba;
         c.deployRuntime?.showTurnBanner?.(banner.text, new Color(r, g, b, a), BATTLE_RESULT_BEAT.bannerSec, 'result');
@@ -1836,14 +1844,14 @@ export class BattleUIBridge {
     this._lastPerformance = performance;
     this.performance.reset();
     // 阿米免費重打戰敗（PROG-2-10322）：不寫回兵源糧草、體力與戰績統計；打贏照常結算獎勵
-    if (skipSettlementForFreeRetry(this._freeRetryActive, result)) return [formatPerformance(performance, services().battle.getSnapshot().turn)];
+    if (skipSettlementForFreeRetry(this._freeRetryActive, result)) return [formatPerformance(performance, services().battle.getSnapshot().turn, this._lineTranslate)];
     const fieldSortie = this.ctx.ctrl?.finishSortie(services().session.military.cityTroops, services().session.military.recruitRegen) ?? null;
     // QA 預覽的模擬帳本（PROG-2-9711）只顯示戰況，不寫回存檔兵源糧草、不觸發擒將
     const previewSortie = this.ctx.ctrl?.isPreviewSortie() ?? false;
     const sortie = previewSortie ? null : fieldSortie;
     // 主戰場UI規格書 §4.2：結算一律顯示本場擊殺數與回合數（PROG-2-1871）
-    const recap = formatPerformance(performance, services().battle.getSnapshot().turn);
-    const details = fieldSortie ? [...formatSortieSummary(fieldSortie), recap] : [recap];
+    const recap = formatPerformance(performance, services().battle.getSnapshot().turn, this._lineTranslate);
+    const details = fieldSortie ? [...formatSortieSummary(fieldSortie, this._lineTranslate), recap] : [recap];
     // 戰後結算視窗的關卡回收摘要（關卡設計 §I-2，PROG-2-1857）；平手照常入帳
     details.push(...salvageSummaryLines(this.ctx.ctrl?.state.stageSalvage, result !== 'enemy-win'));
     for (const line of details) this.appendLog(line);
@@ -1884,8 +1892,9 @@ export class BattleUIBridge {
         if (milestoneLines.length > 0) this.ctx.resultPopup?.appendDetails?.(milestoneLines);
       }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
-      for (const line of settlement.aftermathLines ?? []) this.appendLog(line);
-      if ((settlement.aftermathLines ?? []).length > 0) this.ctx.resultPopup?.appendDetails?.(settlement.aftermathLines);
+      const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
+      for (const line of aftermathLines) this.appendLog(line);
+      if (aftermathLines.length > 0) this.ctx.resultPopup?.appendDetails?.(aftermathLines);
       // 因子爆發系統 §G 覺醒提示（PROG-2-1783）
       const awakeningLines = settlement.awakenings.flatMap(factorAwakeningLines);
       for (const line of awakeningLines) this.appendLog(line);
