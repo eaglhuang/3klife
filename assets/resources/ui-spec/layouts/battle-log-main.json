@@ -124,7 +124,7 @@
         "name": "BattleLogPanel",
         "id": "battleLogPanel",
         "width": 280,
-        "height": 216,
+        "height": 248,
         "skinSlot": "log.root.bg",
         "layout": {
           "type": "vertical",
@@ -135,7 +135,7 @@
             "type": "panel",
             "name": "Header",
             "width": "100%",
-            "height": 44,
+            "height": 76,
             "skinSlot": "log.header.bg",
             "layout": {
               "type": "horizontal",
@@ -148,11 +148,21 @@
                 "type": "label",
                 "name": "Title",
                 "id": "logTitle",
-                "width": 140,
+                "width": 104,
                 "height": 36,
                 "text": "戰鬥日誌",
                 "styleSlot": "log.label.title",
                 "textKey": "battle.log.title"
+              },
+              {
+                "type": "button",
+                "name": "BtnExpandLog",
+                "id": "btnExpandLog",
+                "width": 136,
+                "height": 72,
+                "skinSlot": "log.btn.toggle",
+                "textKey": "battle.log.expand",
+                "_comment": "展開詳細戰報（PROG-2-10569，規格 §2.5）：把日誌面板拉高到約 38% 畫面高度，再按收合"
               }
             ]
           },

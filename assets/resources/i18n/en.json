@@ -219,6 +219,8 @@
   "battle.duel": "Duel",
   "battle.log.title": "Battle Log",
   "battle.log.toggle": "Log",
+  "battle.log.expand": "Show full report",
+  "battle.log.collapse": "Hide full report",
   "battle.log.delegate": "Auto",
   "battle.hud.fn.auto": "Auto",
   "battle.hud.fn.delegate": "Proxy",
