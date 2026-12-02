@@ -1,6 +1,10 @@
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
+import {
+  BATTLE_DUEL_ARENA_PATH, DEFAULT_BATTLE_DUEL_ARENA, parseBattleDuelArenaConfig, resolveDuelArenaGridPoint,
+  type BattleDuelArenaConfig,
+} from "../../core/systems/BattleDuelArena";
 import { perfBegin, perfEnd, perfFrame } from "./BattlePerfProbe";
 import { BadgeBatchLayers } from "./BadgeBatchLayers";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
@@ -159,7 +163,7 @@ interface UnitView {
 }
 
 /** 部署登場前的隱藏縮放（與登場動畫起點 0.01 同量級，非 0 以免矩陣退化） */
-const DEPLOY_HIDDEN_SCALE = new Vec3(0.01, 0.01, 0.01);
+const DEPLOY_HIDDEN_SCALE = new Vec3(BATTLE_VISUAL_TIMING.deployAppearStartRatio, BATTLE_VISUAL_TIMING.deployAppearStartRatio, BATTLE_VISUAL_TIMING.deployAppearStartRatio);
 
 interface UnitShapeProfile {
   bodyScale: Vec3;
@@ -209,8 +213,6 @@ interface BadgeView {
 const GENERAL_DASH_SEC = 0.55;
 /** 主將素材載入最多等幾秒才起跑；超過就直接站格，不讓主將卡在待命點 */
 const GENERAL_DASH_WAIT_SEC = 3;
-/** 單挑場邊位置離最外側那路的距離（以路寬計，PROG-2-9719）。 */
-const DUEL_SIDELINE_LANES = 1.1;
 
 /** 部隊頭頂 HUD 的版面常數與畫面比例（純資料，見 shared/UnitHudLayout；PROG-2-10266） */
 /** 「+N SP」飛向主將時的落點上移量與最終放大倍率：避免壓住名牌（PROG-2-10289） */
@@ -435,6 +437,7 @@ export class UnitRenderer extends Component {
 
   public initialize(boardRenderer: BoardRenderer | null, worldCamera: Camera | null, canvasNode: Node | null): void {
     this.loadInnateRidingTiers();
+    this.loadDuelArenaConfig();
     this.loadMountedList();
     this.boardRenderer = boardRenderer;
     this.worldCamera = worldCamera;
@@ -602,11 +605,12 @@ export class UnitRenderer extends Component {
     // PROG-2-9715：主將不從天上落下，改由 lateUpdate 從待命點衝到出陣格
     if (!this.isGeneralAvatarUnit(unit)) this.spineUnits.deploy(unit.id);
     const targetScale = view.worldNode.scale.clone();
-    view.worldNode.setScale(new Vec3(targetScale.x * 0.01, targetScale.y * 0.01, targetScale.z * 0.01));
+    const startRatio = BATTLE_VISUAL_TIMING.deployAppearStartRatio;
+    view.worldNode.setScale(new Vec3(targetScale.x * startRatio, targetScale.y * startRatio, targetScale.z * startRatio));
     this.updateFloodRaft(view, unit);
 
     tween(view.worldNode)
-      .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale })
+      .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale }, { easing: BATTLE_VISUAL_TIMING.deployAppearEasing })
       .start();
   }
 
@@ -2048,24 +2052,29 @@ export class UnitRenderer extends Component {
   }
 
   /**
-   * PROG-2-9719（使用者 11/22 裁決 Q1=B）：單挑移到場邊演出，不在格子上打。
-   * 取棋盤中段（兩軍中線）往棋盤外側延伸 DUEL_SIDELINE_LANES 路的點；兩側取畫面上方（遠側）那邊，避開下方手牌與按鈕。
+   * 單挑站位（PROG-2-10578）：站在棋盤格內，預設棋盤正中央（data/battle-duel-arena.json）。
+   * 原 PROG-2-9719 場邊站位在棋盤上移（PROG-2-10567）後落在 HUD 血條後面、也在格子外，雙方被蓋住。
+   * 作法：取小數格座標，對相鄰四格世界座標雙線性內插，再投影到 UI 層。
    */
   private duelSidelineArena(): { x: number; y: number } | null {
     const lanes = GAME_CONFIG.GRID_LANES, depth = GAME_CONFIG.GRID_DEPTH;
-    const dA = Math.floor((depth - 1) / 2), dB = Math.ceil((depth - 1) / 2);
-    const mid = (lane: number): Vec3 | null => {
-      const a = this.getUnitWorldPosition(lane, dA, 0), b = this.getUnitWorldPosition(lane, dB, 0);
-      return a && b ? a.clone().add(b).multiplyScalar(0.5) : null;
-    };
-    const first = mid(0), second = mid(1), last = mid(lanes - 1), beforeLast = mid(lanes - 2);
-    if (!first || !second || !last || !beforeLast) return null;
-    const outFirst = first.clone().subtract(second.clone().subtract(first).multiplyScalar(DUEL_SIDELINE_LANES));
-    const outLast = last.clone().add(last.clone().subtract(beforeLast).multiplyScalar(DUEL_SIDELINE_LANES));
-    const pFirst = this.overlayPoint(outFirst), pLast = this.overlayPoint(outLast);
-    if (!pFirst || !pLast) return pFirst ?? pLast ?? null;
-    const top = pFirst.y >= pLast.y ? pFirst : pLast;
-    return { x: top.x, y: top.y };
+    const g = resolveDuelArenaGridPoint(lanes, depth, this.duelArenaConfig);
+    const l0 = Math.floor(g.lane), l1 = Math.min(lanes - 1, l0 + 1), d0 = Math.floor(g.depth), d1 = Math.min(depth - 1, d0 + 1);
+    const fl = g.lane - l0, fd = g.depth - d0;
+    const c00 = this.getUnitWorldPosition(l0, d0, 0), c10 = this.getUnitWorldPosition(l1, d0, 0);
+    const c01 = this.getUnitWorldPosition(l0, d1, 0), c11 = this.getUnitWorldPosition(l1, d1, 0);
+    if (!c00 || !c10 || !c01 || !c11) return null;
+    const near = c00.clone().multiplyScalar(1 - fl).add(c10.clone().multiplyScalar(fl));
+    const far = c01.clone().multiplyScalar(1 - fl).add(c11.clone().multiplyScalar(fl));
+    const p = this.overlayPoint(near.multiplyScalar(1 - fd).add(far.multiplyScalar(fd)));
+    return p ? { x: p.x, y: p.y } : null;
+  }
+
+  private duelArenaConfig: BattleDuelArenaConfig = DEFAULT_BATTLE_DUEL_ARENA;
+  private loadDuelArenaConfig(): void {
+    resources.load(BATTLE_DUEL_ARENA_PATH, JsonAsset, (err, asset) => {
+      if (!err && asset) this.duelArenaConfig = parseBattleDuelArenaConfig(asset.json);
+    });
   }
 
   /** 單挑演出逾時保底（PROG-2-9404）：強制收掉進行中的交鋒動畫，讓雙方回到正常跟隨 */

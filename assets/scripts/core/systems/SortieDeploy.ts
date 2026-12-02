@@ -633,6 +633,17 @@ function isEliteSlotFull(state: SortieState, active: readonly SortieUnitRecord[]
     return elites.length >= state.eliteCap - unfilledReserve;
 }
 
+/** 這一隊是精銳、且精銳名額已滿（只看名額，不含場上總數；UI 區分「Cap Full」與「場上已滿」用，不改部署判定） */
+export function isEliteCapFullFor(state: SortieState, request: DeployRequest): boolean {
+    const cost = getDeployCost(request);
+    return cost.isElite && isEliteSlotFull(state, activeUnits(state), isSiegeEngineRequest(request));
+}
+
+/** 場上存活總數已到 fieldUnitLimit（與精銳名額分開看） */
+export function isFieldUnitLimitFull(state: SortieState): boolean {
+    return activeUnits(state).length >= state.fieldUnitLimit;
+}
+
 export function checkDeploy(state: SortieState, request: DeployRequest): SortieDeployCheck {
     const cost = discountedDeployCost(getDeployCost(request), request, state);
     const active = activeUnits(state);

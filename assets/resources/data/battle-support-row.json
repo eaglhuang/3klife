@@ -8,6 +8,7 @@
   "rightInset": 388,
   "slotGapRatio": 0.04,
   "strategistWeight": 1.6,
+  "compactStrategistWeight": 2.4,
   "fullMinSlotPx": 300,
   "compactMinSlotPx": 116,
   "titleFontRatio": 0.2,

@@ -1652,7 +1652,7 @@
   {
     "id": "doc_spec_0314",
     "path": "docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書.md",
-    "title": "戰場武將單挑對決與斬將功能規格書 (Battlefield Duel & Execution System)",
+    "title": "戰場武將單挑對決與斬將功能規格書（分片索引）",
     "category": "spec"
   },
   {
@@ -8193,6 +8193,18 @@
     "id": "doc_spec_1545",
     "path": "docs/遊戲規格文件/系統規格書/宿命轉蛋稀有度定義規格書.md",
     "title": "宿命轉蛋稀有度定義規格書（Provisional）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1547",
+    "path": "docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-b.md",
+    "title": "戰場武將單挑對決與斬將功能規格書（分片索引） — 6 主將出陣、逐格推進與單挑觸發規則（R1–R5、實作對照、TC-DUEL-05～09）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1548",
+    "path": "docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-a.md",
+    "title": "戰場武將單挑對決與斬將功能規格書（分片索引） — 1–5 設計哲學、發起接受模型、拒絕懲罰、回合結算、介面契約與驗收",
     "category": "spec"
   }
 ]

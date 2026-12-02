@@ -27,6 +27,7 @@ import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
 import { setBattleTimeScale } from './BattleTimeScale';
@@ -41,7 +42,7 @@ import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/system
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
 import { BattleLabelBatcher } from './BattleLabelBatcher';
-import { setupCameraForBoard, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
+import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
@@ -524,6 +525,8 @@ export class BattleScene extends Component {
 
       // 8. 初始背景與切換功能（Debug UI）
       this.sceneBackground = await initSceneBackground(this.node.scene!, backgroundId);
+      // 棋盤上移讓位：棋盤與底圖同一個相似變換，最下排綠格不被底排蓋住（PROG-2-10567）
+      await applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground);
       SceneLoadProgress.step();
       // 切換背景是開發用按鈕，正式打包不顯示（PROG-2-1086）
       if (!isBattleCaptureMode && DEV) {
@@ -575,6 +578,8 @@ export class BattleScene extends Component {
         throw new Error('戰鬥 HUD 初始化逾時');
       }
       await this.battleScenePanel?.actionCommandComposite?.waitUntilReady(15000);
+      // 首次繪製才編譯的 GPU 著色器（單位網格、遮罩、3D 粒子）與手牌兵模在載入畫面蓋著時先備好（PROG-2-10590）；失敗只警告
+      if (!isBattleCaptureMode) await warmBattleShaders(this.node, this.getCanvasNode(), pg.id, handLoadout.cards).catch(() => undefined);
       // 確保所有在非同步建構完成後才就緒的 HUD 與行動指令元件同步到初始戰鬥數值（Issue #2159）
       this.refreshBattleViews();
       SceneLoadProgress.step();
@@ -666,6 +671,7 @@ export class BattleScene extends Component {
       if (flag !== '1' && flag !== 'true') return;
       // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
       g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
+      g.__qaForceDefeat = () => (this.ctrl ? this.ctrl.qaForcePlayerDefeat() : null);
       g.__qaBattleState = () => {
         const sortie = this.ctrl?.getSortieState?.() ?? null;
         const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];

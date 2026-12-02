@@ -1,10 +1,10 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
 > 生成日期: 2026-12-02
-> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 17/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
-## 任務卡類 (`doc_task`) — Part 11/11
+## 任務卡類 (`doc_task`) — Part 11/12
 
 | doc_id | 路徑 | 標題 |
 |--------|------|------|
@@ -235,3 +235,63 @@
 | `doc_task_3499` | docs/agent-briefs/tasks/PROG/PROG-2-10517.md | [PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯） |
 | `doc_task_3507` | docs/tasks/academy-school-events-engine_task.md | 任務卡：academy-school-events-engine（PROG-2-10535） |
 | `doc_task_3508` | docs/agent-briefs/tasks/PROG/PROG-2-10534.md | [PROG-2-10534] 生活技能最小練習純邏輯引擎（包 5，依 #2970 草案） |
+| `doc_task_3509` | docs/agent-briefs/tasks/PROG/PROG-2-10548.md | [PROG-2-10548] 第六批生活場景：官署 gov_office |
+| `doc_task_3510` | docs/agent-briefs/tasks/PROG/PROG-2-10549.md | [PROG-2-10549] 第六批生活場景：錢莊 mkt_bank |
+| `doc_task_3511` | docs/agent-briefs/tasks/PROG/PROG-2-10550.md | [PROG-2-10550] 第六批生活場景：馬市 mkt_horse |
+| `doc_task_3512` | docs/agent-briefs/tasks/PROG/PROG-2-10551.md | [PROG-2-10551] 第六批生活場景：棋館 edu_chess |
+| `doc_task_3513` | docs/agent-briefs/tasks/PROG/PROG-2-10552.md | [PROG-2-10552] 第六批生活場景：竹林 out_bamboo |
+| `doc_task_3514` | docs/agent-briefs/tasks/PROG/PROG-2-10553.md | [PROG-2-10553] 第六批生活場景：山洞 mtn_cave |
+| `doc_task_3515` | docs/agent-briefs/tasks/PROG/PROG-2-10545.md | [PROG-2-10545] 結束回合一次回合數 1→3 查修 |
+| `doc_task_3516` | docs/agent-briefs/tasks/PROG/PROG-2-10495.md | [PROG-2-10495] 戰場底排武將主動技按鈕（方案 A） |
+| `doc_task_3517` | docs/agent-briefs/tasks/PROG/PROG-2-10536.md | [PROG-2-10536] 傳承繼承率與星數調整純邏輯 |
+| `doc_task_3518` | docs/agent-briefs/tasks/PROG/PROG-2-10546.md | [PROG-2-10546] 生活技能練習結算接進存檔（applyPracticeResult） |
+| `doc_task_3519` | docs/agent-briefs/tasks/PROG/PROG-2-10570.md | [PROG-2-10570] 生活場景背景：官署計略室 |
+| `doc_task_3520` | docs/agent-briefs/tasks/PROG/PROG-2-10571.md | [PROG-2-10571] 生活場景背景：官署庫房 |
+| `doc_task_3521` | docs/agent-briefs/tasks/PROG/PROG-2-10572.md | [PROG-2-10572] 生活場景背景：官署馬廄 |
+| `doc_task_3522` | docs/agent-briefs/tasks/PROG/PROG-2-10573.md | [PROG-2-10573] 生活場景背景：官署牢房 |
+| `doc_task_3523` | docs/agent-briefs/tasks/PROG/PROG-2-10574.md | [PROG-2-10574] 生活場景背景：市井當鋪 |
+| `doc_task_3524` | docs/agent-briefs/tasks/PROG/PROG-2-10575.md | [PROG-2-10575] 生活場景背景：市井胭脂鋪 |
+| `doc_task_3525` | docs/agent-briefs/tasks/PROG/PROG-2-10557.md | [PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化 |
+| `doc_task_3526` | docs/agent-briefs/tasks/PROG/PROG-2-10558.md | [PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯） |
+| `doc_task_3527` | docs/agent-briefs/tasks/PROG/PROG-2-10559.md | [PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17 |
+| `doc_task_3528` | docs/agent-briefs/tasks/PROG/PROG-2-10560.md | [PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown） |
+| `doc_task_3529` | docs/agent-briefs/tasks/PROG/PROG-2-10501.md | [PROG-2-10501] 生活場景美術：街坊大街 |
+| `doc_task_3530` | docs/agent-briefs/tasks/PROG/PROG-2-10502.md | [PROG-2-10502] 生活場景美術：酒館 |
+| `doc_task_3531` | docs/agent-briefs/tasks/PROG/PROG-2-10503.md | [PROG-2-10503] 生活場景美術：鐵匠鋪 |
+| `doc_task_3532` | docs/agent-briefs/tasks/PROG/PROG-2-10504.md | [PROG-2-10504] 生活場景美術：學府 |
+| `doc_task_3533` | docs/agent-briefs/tasks/PROG/PROG-2-10505.md | [PROG-2-10505] 生活場景美術：渡口碼頭 |
+| `doc_task_3534` | docs/agent-briefs/tasks/PROG/PROG-2-10506.md | [PROG-2-10506] 生活場景美術：論道茶館 |
+| `doc_task_3535` | docs/agent-briefs/tasks/PROG/PROG-2-10509.md | [PROG-2-10509] 生活場景美術：點將台 |
+| `doc_task_3536` | docs/agent-briefs/tasks/PROG/PROG-2-10510.md | [PROG-2-10510] 生活場景美術：農地 |
+| `doc_task_3537` | docs/agent-briefs/tasks/PROG/PROG-2-10511.md | [PROG-2-10511] 生活場景美術：兵營 |
+| `doc_task_3538` | docs/agent-briefs/tasks/PROG/PROG-2-10512.md | [PROG-2-10512] 生活場景美術：驛站 |
+| `doc_task_3539` | docs/agent-briefs/tasks/PROG/PROG-2-10513.md | [PROG-2-10513] 生活場景美術：城門 |
+| `doc_task_3540` | docs/agent-briefs/tasks/PROG/PROG-2-10514.md | [PROG-2-10514] 生活場景美術：戶外市集 |
+| `doc_task_3541` | docs/agent-briefs/tasks/PROG/PROG-2-10518.md | [PROG-2-10518] 生活場景美術：政事廳 |
+| `doc_task_3542` | docs/agent-briefs/tasks/PROG/PROG-2-10519.md | [PROG-2-10519] 生活場景美術：射箭場 |
+| `doc_task_3543` | docs/agent-briefs/tasks/PROG/PROG-2-10520.md | [PROG-2-10520] 生活場景美術：演武場 |
+| `doc_task_3544` | docs/agent-briefs/tasks/PROG/PROG-2-10521.md | [PROG-2-10521] 生活場景美術：客棧 |
+| `doc_task_3545` | docs/agent-briefs/tasks/PROG/PROG-2-10522.md | [PROG-2-10522] 生活場景美術：河畔 |
+| `doc_task_3546` | docs/agent-briefs/tasks/PROG/PROG-2-10523.md | [PROG-2-10523] 生活場景美術：林間 |
+| `doc_task_3547` | docs/agent-briefs/tasks/PROG/PROG-2-10528.md | [PROG-2-10528] 生活場景美術：藥鋪 |
+| `doc_task_3548` | docs/agent-briefs/tasks/PROG/PROG-2-10529.md | [PROG-2-10529] 生活場景美術：書房 |
+| `doc_task_3549` | docs/agent-briefs/tasks/PROG/PROG-2-10530.md | [PROG-2-10530] 生活場景美術：私塾 |
+| `doc_task_3550` | docs/agent-briefs/tasks/PROG/PROG-2-10531.md | [PROG-2-10531] 生活場景美術：木匠鋪 |
+| `doc_task_3551` | docs/agent-briefs/tasks/PROG/PROG-2-10532.md | [PROG-2-10532] 生活場景美術：裁縫鋪 |
+| `doc_task_3552` | docs/agent-briefs/tasks/PROG/PROG-2-10533.md | [PROG-2-10533] 生活場景美術：樂坊 |
+| `doc_task_3554` | docs/agent-briefs/tasks/PROG/PROG-2-10586.md | [PROG-2-10586] 單挑規格書 §6 R1／TC-DUEL-07 修訂為棋盤正中央，補自動出陣門檻 |
+| `doc_task_3555` | docs/agent-briefs/tasks/PROG/PROG-2-10562.md | [PROG-2-10562] 戰場綠格在非 100% 縮放（DPR≠1）／非 16:9 視窗是否錯位：重現與量化 |
+| `doc_task_3556` | docs/agent-briefs/tasks/PROG/PROG-2-10564.md | [PROG-2-10564] 戰場 HUD 提示與天氣標籤重疊修正 |
+| `doc_task_3557` | docs/agent-briefs/tasks/PROG/PROG-2-10566.md | [PROG-2-10566] 戰場 Spine 兵種圖集合併 |
+| `doc_task_3558` | docs/agent-briefs/tasks/PROG/PROG-2-10567.md | [PROG-2-10567] 戰場棋盤上移：棋盤與地板底圖同步縮放平移，最下排部署格不被底排蓋住 |
+| `doc_task_3559` | docs/agent-briefs/tasks/PROG/PROG-2-10569.md | [PROG-2-10569] 戰場結算視窗與戰報面板對規格缺口檢查並補齊 |
+| `doc_task_3560` | docs/agent-briefs/tasks/PROG/PROG-2-10576.md | [PROG-2-10576] 戰報／結算視窗以規格為準對齊並修日誌首行被切 |
+| `doc_task_3561` | docs/agent-briefs/tasks/PROG/PROG-2-10578.md | [PROG-2-10578] 單挑站位改站棋盤格內（原場邊站位被 HUD 蓋住） |
+| `doc_task_3562` | docs/agent-briefs/tasks/PROG/PROG-2-10579.md | [PROG-2-10579] 自動（委任）模式主將不一開戰就衝去單挑（暫定規則） |
+| `doc_task_3563` | docs/agent-briefs/tasks/PROG/PROG-2-10593.md | [PROG-2-10593] 新手首敗援兵演出逐格驗收 |
+| `doc_task_3564` | docs/agent-briefs/tasks/PROG/PROG-2-10537.md | [PROG-2-10537] 生活場景六張背景圖接進 LifeProtoScene（PM 審查 1202f） |
+| `doc_task_3565` | docs/agent-briefs/tasks/PROG/PROG-2-10581.md | [PROG-2-10581] 手機橫式 812×375 戰場 UI 逐項驗收 |
+| `doc_task_3566` | docs/agent-briefs/tasks/PROG/PROG-2-10583.md | [PROG-2-10583] 虎符卡四狀態＋Locked 小標與單挑／奧義鈕字串走 i18n（U3＋U5） |
+| `doc_task_3567` | docs/agent-briefs/tasks/PROG/PROG-2-10584.md | [PROG-2-10584] 戰場手感 V1/V2/V9/V10 |
+| `doc_task_3568` | docs/agent-briefs/tasks/PROG/PROG-2-10591.md | [PROG-2-10591] 共用基底介面層（第 0 波） |
+| `doc_task_3569` | docs/agent-briefs/tasks/PROG/PROG-2-10588.md | [PROG-2-10588] 戰場手感 V4＋V5 |

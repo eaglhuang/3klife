@@ -1,0 +1,7 @@
+{
+  "doc": "戰場棋盤上移讓位（PROG-2-10567）。棋盤最遠端頂點不高於 topRatio、最下排格下角不低於 bottomRatio（畫面高度比例，由上算）；超出時棋盤與地板底圖用同一個相似變換一起縮放平移，格線才貼得上磚線。topRatio 之上是資源列／血條／敵將，bottomRatio 之下是底排。minScale 是縮放下限。enabled=false 時完全不動。算式在 core/systems/BattleBoardView。",
+  "enabled": true,
+  "topRatio": 0.225,
+  "bottomRatio": 0.89,
+  "minScale": 0.6
+}

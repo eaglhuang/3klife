@@ -1,7 +1,7 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
 > 生成日期: 2026-12-02
-> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
 ## 遊戲規格類 (`doc_spec`) — Part 5/5
@@ -226,3 +226,5 @@
 | `doc_spec_1543` | docs/遊戲規格文件/系統規格書/師門切磋與拜帖規格書.md | 師門切磋與拜帖規格書（SPAR） |
 | `doc_spec_1544` | docs/遊戲規格文件/系統規格書/新手首敗援兵規格書.md | 新手首敗援兵規格書 |
 | `doc_spec_1545` | docs/遊戲規格文件/系統規格書/宿命轉蛋稀有度定義規格書.md | 宿命轉蛋稀有度定義規格書（Provisional） |
+| `doc_spec_1547` | docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-b.md | 戰場武將單挑對決與斬將功能規格書（分片索引） — 6 主將出陣、逐格推進與單挑觸發規則（R1–R5、實作對照、TC-DUEL-05～09） |
+| `doc_spec_1548` | docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-a.md | 戰場武將單挑對決與斬將功能規格書（分片索引） — 1–5 設計哲學、發起接受模型、拒絕懲罰、回合結算、介面契約與驗收 |

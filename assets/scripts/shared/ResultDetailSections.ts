@@ -29,6 +29,18 @@ export interface ResultDetailRow {
     value: string;
 }
 
+/**
+ * 援兵救場的結算呈現（PROG-2-10601）：標題換成白話的解圍標題，敗因直接展開在彈窗主畫面，
+ * 不放進可收合的「戰後紀事」。文字已由呼叫端翻好。
+ */
+export interface ResultReliefView {
+    title: string;
+    /** 頭像旁的勝負說明（取代「取得大勝」之類的預設文案） */
+    summary: string;
+    causeHeading: string;
+    causes: readonly string[];
+}
+
 export interface ResultDetailSection {
     id: ResultSectionId;
     rows: ResultDetailRow[];

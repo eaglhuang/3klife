@@ -342,6 +342,10 @@ export class BattleScenePanel extends Component {
     }
 
     /** 各兵種出牌狀態（兵／糧費用章、缺額帶、灰化；doc_spec_1341） */
+    public setActiveSetMembers(templateIds: Iterable<string>): void {
+        this.tigerTallyComposite?.setActiveSetMembers(templateIds);
+    }
+
     public setDeployStatus(status: Readonly<Record<string, DeployShortfall>>): void {
         this.tigerTallyComposite?.setDeployStatus(status);
     }
@@ -385,6 +389,11 @@ export class BattleScenePanel extends Component {
     /** 單挑鈕鎖定（PROG-2-1873）：轉給操作區 */
     public setDuelLocked(locked: boolean, lockedText?: string): void {
         this.actionCommandComposite?.setDuelLocked(locked, lockedText);
+    }
+
+    /** 結束回合鈕灰化（PROG-2-10557）：轉給操作區 */
+    public setEndTurnLocked(locked: boolean): void {
+        this.actionCommandComposite?.setEndTurnLocked(locked);
     }
 
     // ── 私有事件處理 ─────────────────────────────────────────
