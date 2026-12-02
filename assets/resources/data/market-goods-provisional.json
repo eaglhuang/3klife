@@ -26,7 +26,8 @@
         "zh-CN": "军粮佳肴",
         "en": "Ration Meal",
         "ja": "軍用携行食"
-      }
+      },
+      "defaultFoodMode": "to_grain"
     },
     {
       "id": "good_fishing",
@@ -39,7 +40,8 @@
         "zh-CN": "鲜鱼肉",
         "en": "Fresh Fish",
         "ja": "鮮魚"
-      }
+      },
+      "defaultFoodMode": "to_grain"
     },
     {
       "id": "good_chess_art",
@@ -130,7 +132,8 @@
         "zh-CN": "时蔬粮包",
         "en": "Veggie Pack",
         "ja": "旬野菜包"
-      }
+      },
+      "defaultFoodMode": "to_grain"
     },
     {
       "id": "good_hunting",
@@ -143,7 +146,8 @@
         "zh-CN": "猎获兽肉",
         "en": "Game Meat",
         "ja": "ジビエ肉"
-      }
+      },
+      "defaultFoodMode": "to_grain"
     },
     {
       "id": "good_poetry",
@@ -260,6 +264,324 @@
         "zh-CN": "干粮点心",
         "en": "Dry Snack",
         "ja": "携帯菓子"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_carving",
+      "skillId": "carving",
+      "category": "craft",
+      "basePrice": 42,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "雕花玉佩",
+        "zh-CN": "雕花玉佩",
+        "en": "Jade Pendant",
+        "ja": "彫刻玉佩"
+      }
+    },
+    {
+      "id": "good_dyeing",
+      "skillId": "dyeing",
+      "category": "craft",
+      "basePrice": 24,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "靛藍染布",
+        "zh-CN": "靛蓝染布",
+        "en": "Dyed Cloth",
+        "ja": "藍染め布"
+      }
+    },
+    {
+      "id": "good_rope",
+      "skillId": "rope",
+      "category": "craft",
+      "basePrice": 14,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "結實麻繩",
+        "zh-CN": "结实麻绳",
+        "en": "Hemp Rope",
+        "ja": "麻縄"
+      }
+    },
+    {
+      "id": "good_tofu",
+      "skillId": "tofu",
+      "category": "food",
+      "basePrice": 12,
+      "grainValue": 10,
+      "name": {
+        "zh-TW": "鮮製豆腐",
+        "zh-CN": "鲜制豆腐",
+        "en": "Fresh Tofu",
+        "ja": "手作り豆腐"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_pickling",
+      "skillId": "pickling",
+      "category": "food",
+      "basePrice": 24,
+      "grainValue": 22,
+      "name": {
+        "zh-TW": "軍用醃菜",
+        "zh-CN": "军用腌菜",
+        "en": "Pickled Ration",
+        "ja": "軍用漬物"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_noodles",
+      "skillId": "noodles",
+      "category": "food",
+      "basePrice": 14,
+      "grainValue": 12,
+      "name": {
+        "zh-TW": "手工乾麵",
+        "zh-CN": "手工干面",
+        "en": "Dried Noodles",
+        "ja": "乾麺"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_tea_roast",
+      "skillId": "tea_roast",
+      "category": "food",
+      "basePrice": 22,
+      "grainValue": 8,
+      "name": {
+        "zh-TW": "烘焙茶餅",
+        "zh-CN": "烘焙茶饼",
+        "en": "Roasted Tea Cake",
+        "ja": "焙煎茶餅"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_woodcutting",
+      "skillId": "woodcutting",
+      "category": "nature",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "營建木材",
+        "zh-CN": "营建木材",
+        "en": "Lumber",
+        "ja": "建築木材"
+      }
+    },
+    {
+      "id": "good_foraging",
+      "skillId": "foraging",
+      "category": "nature",
+      "basePrice": 10,
+      "grainValue": 10,
+      "name": {
+        "zh-TW": "山野鮮蔬",
+        "zh-CN": "山野鲜蔬",
+        "en": "Wild Greens",
+        "ja": "山菜"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_stargazing",
+      "skillId": "stargazing",
+      "category": "letters",
+      "basePrice": 26,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "星象簡圖",
+        "zh-CN": "星象简图",
+        "en": "Star Chart",
+        "ja": "星図"
+      }
+    },
+    {
+      "id": "good_riddles",
+      "skillId": "riddles",
+      "category": "letters",
+      "basePrice": 15,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "燈謎雅箋",
+        "zh-CN": "灯谜雅笺",
+        "en": "Riddle Scroll",
+        "ja": "謎解き札"
+      }
+    },
+    {
+      "id": "good_seal_carving",
+      "skillId": "seal_carving",
+      "category": "letters",
+      "basePrice": 32,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "石雕私印",
+        "zh-CN": "石雕私印",
+        "en": "Stone Seal",
+        "ja": "石刻私印"
+      }
+    },
+    {
+      "id": "good_bonesetting",
+      "skillId": "bonesetting",
+      "category": "medicine",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "接骨夾板",
+        "zh-CN": "接骨夹板",
+        "en": "Bone Splint",
+        "ja": "接骨副木"
+      }
+    },
+    {
+      "id": "good_decoction",
+      "skillId": "decoction",
+      "category": "medicine",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "煎煮湯藥",
+        "zh-CN": "煎煮汤药",
+        "en": "Herbal Decoction",
+        "ja": "煎じ薬"
+      }
+    },
+    {
+      "id": "good_midwife",
+      "skillId": "midwife",
+      "category": "medicine",
+      "basePrice": 28,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "安產藥包",
+        "zh-CN": "安产药包",
+        "en": "Maternity Kit",
+        "ja": "安産薬包"
+      }
+    },
+    {
+      "id": "good_massage",
+      "skillId": "massage",
+      "category": "medicine",
+      "basePrice": 22,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "活血藥油",
+        "zh-CN": "活血药油",
+        "en": "Massage Oil",
+        "ja": "薬用油"
+      }
+    },
+    {
+      "id": "good_flute",
+      "skillId": "flute",
+      "category": "music",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "竹製橫笛",
+        "zh-CN": "竹制横笛",
+        "en": "Bamboo Flute",
+        "ja": "竹製横笛"
+      }
+    },
+    {
+      "id": "good_drumming",
+      "skillId": "drumming",
+      "category": "music",
+      "basePrice": 28,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "軍陣戰鼓",
+        "zh-CN": "军阵战鼓",
+        "en": "War Drum",
+        "ja": "陣太鼓"
+      }
+    },
+    {
+      "id": "good_singing",
+      "skillId": "singing",
+      "category": "music",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "曲譜抄本",
+        "zh-CN": "曲谱抄本",
+        "en": "Songbook",
+        "ja": "歌曲集"
+      }
+    },
+    {
+      "id": "good_puppetry",
+      "skillId": "puppetry",
+      "category": "music",
+      "basePrice": 24,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "木偶戲具",
+        "zh-CN": "木偶戏具",
+        "en": "Puppet Set",
+        "ja": "人形劇具"
+      }
+    },
+    {
+      "id": "good_staff",
+      "skillId": "staff",
+      "category": "martial",
+      "basePrice": 26,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "硬木齊眉棍",
+        "zh-CN": "硬木齐眉棍",
+        "en": "Wooden Staff",
+        "ja": "六尺棒"
+      }
+    },
+    {
+      "id": "good_dagger",
+      "skillId": "dagger",
+      "category": "martial",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "飛刀囊袋",
+        "zh-CN": "飞刀囊袋",
+        "en": "Throwing Dagger",
+        "ja": "投げナイフ"
+      }
+    },
+    {
+      "id": "good_street_stall",
+      "skillId": "street_stall",
+      "category": "market",
+      "basePrice": 16,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "市集貨箱",
+        "zh-CN": "市集货箱",
+        "en": "Market Crate",
+        "ja": "露店荷箱"
+      }
+    },
+    {
+      "id": "good_ferrying",
+      "skillId": "ferrying",
+      "category": "market",
+      "basePrice": 18,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "渡船纜索",
+        "zh-CN": "渡船缆索",
+        "en": "Ferry Rigging",
+        "ja": "渡し綱"
       }
     }
   ]
