@@ -57,8 +57,12 @@ export const BATTLE_TURN_FLOW_TIMING = {
 } as const;
 
 export const BATTLE_VISUAL_TIMING = {
-  /** 部署登場縮放動畫秒數。 */
-  deployAppearSec: 0.22,
+  /** 部署登場縮放動畫秒數（PROG-2-10584：0.22 線性幾乎直接跳出，改約 0.3 秒 ease-out；tween 吃 director dt，隨戰場 x2 一起縮短）。 */
+  deployAppearSec: 0.3,
+  /** 部署登場縮放的緩動（先快後慢，落定不彈跳）；必須是 cc.tween 內建的 *Out 曲線名。 */
+  deployAppearEasing: 'cubicOut',
+  /** 部署登場起始縮放比例（相對最終縮放）；出生就壓到此值，避免陣營環先以預設大小閃現。 */
+  deployAppearStartRatio: 0.01,
   /** 一般直線移動動畫秒數。 */
   moveAdvanceSec: 2.0,
   /** 同一回合連走多格被合併成一段滑行時，每多一格追加的秒數。 */
