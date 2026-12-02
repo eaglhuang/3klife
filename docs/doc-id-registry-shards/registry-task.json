@@ -18976,5 +18976,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10590.md",
     "title": "[PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3585",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10618.md",
+    "title": "[PROG-2-10618] 包23 M2 P23-F01 勢力關係四軸模型（好感／仇恨／恩義／猜忌）純函式",
+    "category": "task"
   }
 ]
