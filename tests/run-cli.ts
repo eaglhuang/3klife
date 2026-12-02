@@ -18,6 +18,7 @@ import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createLifeSkillCatalogDataSuite } from './LifeSkillCatalogData.test';
+import { createLifeSkillHighPerksSuite } from './LifeSkillHighPerks.test';
 import { createLifeSkillPracticeEngineSuite } from './LifeSkillPracticeEngine.test';
 import { createLifeSkillPracticeSaveSuite } from './LifeSkillPracticeSave.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
@@ -131,6 +132,7 @@ if (typeof window === 'undefined') {
     runner.register(createHeroWishesSuite());
     runner.register(createLifeSkillWorksSuite());
     runner.register(createLifeSkillCatalogDataSuite());
+    runner.register(createLifeSkillHighPerksSuite());
     runner.register(createLifeSkillPracticeEngineSuite());
     runner.register(createLifeSkillPracticeSaveSuite());
     runner.register(createLifeSceneLinesSuite());
