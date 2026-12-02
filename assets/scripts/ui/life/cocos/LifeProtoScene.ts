@@ -69,6 +69,17 @@ const { ccclass } = _decorator;
 const STAR_COUNT = 20;
 const SLOT_COUNT = 7;
 
+/** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
+const LABEL_BACKING_COLOR = new Color(0, 0, 0, 150);
+const LABEL_OUTLINE_COLOR = new Color(0, 0, 0, 255);
+const LABEL_OUTLINE_WIDTH = 3;
+
+function outlineLabel(lb: Label): void {
+    lb.enableOutline = true;
+    lb.outlineColor = LABEL_OUTLINE_COLOR;
+    lb.outlineWidth = LABEL_OUTLINE_WIDTH;
+}
+
 /** 從大廳「出去逛逛」進來時帶的真實資料（沒帶＝舊的開發原型，用假名冊） */
 export interface StreetSceneOptions {
     /** 真實名冊（玩家家臣＋他國遊歷訪客）；沒帶用 life-roster.json */
@@ -166,6 +177,7 @@ export class LifeProtoScene extends Component {
     private readonly glowBoxes: Node[] = [];
     private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
+    private readonly nameBgs: Node[] = [];
     private readonly starBoxes: Node[] = [];
     private highlightBox!: Node;
     private highlightLeft = 0;
@@ -179,6 +191,7 @@ export class LifeProtoScene extends Component {
     private placeholderHint!: Label;
     /** 進場景時的生活技能場景台詞（PROG-2-10470） */
     private sceneLineLabel!: Label;
+    private sceneLineBg!: Node;
     private sceneLineLeft = 0;
     private btnSlot!: Node;
     private btnSeason!: Node;
@@ -349,7 +362,10 @@ export class LifeProtoScene extends Component {
             const roof = makeBox(this.worldNode, `Roof_${id}`, roofColor);
             this.tint.add(roof, roofColor);
             this.roofBoxes.push(roof);
+            const nameBg = makeBox(body, 'NameBg', LABEL_BACKING_COLOR);
+            this.nameBgs.push(nameBg);
             const lb = makeLabel(body, 'Name', 26, new Color(255, 255, 255, 255));
+            outlineLabel(lb);
             lb.string = t(`life.scene.${id}`);
             this.nameLabels.push(lb);
             this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
@@ -365,7 +381,10 @@ export class LifeProtoScene extends Component {
         this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
         this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(190, 200, 220, 255));
         this.placeholder.active = false;
+        this.sceneLineBg = makeBox(this.node, 'SceneLineBg', LABEL_BACKING_COLOR);
+        this.sceneLineBg.active = false;
         this.sceneLineLabel = makeLabel(this.node, 'SceneLine', 30, new Color(255, 240, 190, 255));
+        outlineLabel(this.sceneLineLabel);
         this.sceneLineLabel.node.active = false;
     }
 
@@ -715,10 +734,16 @@ export class LifeProtoScene extends Component {
                 { sceneId, personality: 'Loyal', skillLevels, gender }, Math.random);
             key = pick?.key ?? null;
         }
-        if (key === null) { this.sceneLineLabel.node.active = false; this.sceneLineLeft = 0; return; }
+        if (key === null) { this.hideSceneLine(); this.sceneLineLeft = 0; return; }
         this.sceneLineLabel.string = this.t(key);
         this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
         this.sceneLineLeft = 4;
+    }
+
+    private hideSceneLine(): void {
+        this.sceneLineLabel.node.active = false;
+        this.sceneLineBg.active = false;
     }
 
     private flashCell(index: number): void {
@@ -743,8 +768,12 @@ export class LifeProtoScene extends Component {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
             placeBox(this.buildBoxes[i], b.x, b.y, b.w, b.h);
-            fitLabel(this.nameLabels[i], b.w, b.h * 0.5, 4);
-            this.nameLabels[i].node.setPosition(4, b.h * 0.42, 0); // 名字放建築上半，下半留給夜間窗光
+            // 名字放建築上半，下半留給夜間窗光；深色底條與文字同一矩形，左右各留 6%
+            const nameW = b.w * 0.88;
+            const nameH = b.h * 0.3;
+            placeBox(this.nameBgs[i], b.w * 0.06, b.h * 0.42 - nameH / 2, nameW, nameH);
+            fitLabel(this.nameLabels[i], nameW, nameH, 0);
+            this.nameLabels[i].node.setPosition(b.w / 2, b.h * 0.42, 0);
             const roofH = b.h * 0.22;
             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
             placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
@@ -769,7 +798,11 @@ export class LifeProtoScene extends Component {
         this.placeholderTag.node.setPosition(0, h * 0.44, 0);
         fitLabel(this.placeholderHint, w, h * 0.08, 0);
         this.placeholderHint.node.setPosition(0, h * 0.36, 0);
-        fitLabel(this.sceneLineLabel, w, h * 0.07, 0);
+        // 台詞條：置中於畫面下方，寬 84%、高 6.5%，底條與文字同矩形
+        const lineW = w * 0.84;
+        const lineH = h * 0.065;
+        placeBox(this.sceneLineBg, -lineW / 2, -h * 0.4 - lineH / 2, lineW, lineH);
+        fitLabel(this.sceneLineLabel, lineW, lineH, 0);
         this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
@@ -820,7 +853,7 @@ export class LifeProtoScene extends Component {
     public update(dt: number): void {
         if (this.sceneLineLeft > 0) {
             this.sceneLineLeft -= dt;
-            if (this.sceneLineLeft <= 0) this.sceneLineLabel.node.active = false;
+            if (this.sceneLineLeft <= 0) this.hideSceneLine();
         }
         if (!this.built) return;
         dt = Math.min(dt, 0.1);
