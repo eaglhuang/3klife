@@ -1770,7 +1770,7 @@ export class BattleUIBridge {
     // 勝敗那一拍（PROG-2-9427）：先打全畫面勝敗橫幅停一拍再開結算窗，停頓期間預載主將頭像；玩家主動撤退照舊立即開
     if (shouldHoldBeforeResult(data)) {
       popup?.preloadAvatar?.(generalId);
-      const banner = battleResultBannerOf(data.result, data.retreated === true);
+      const banner = battleResultBannerOf(data.result, data.retreated === true, relief?.title);
       if (banner) {
         const [r, g, b, a] = banner.rgba;
         c.deployRuntime?.showTurnBanner?.(banner.text, new Color(r, g, b, a), BATTLE_RESULT_BEAT.bannerSec, 'result');
