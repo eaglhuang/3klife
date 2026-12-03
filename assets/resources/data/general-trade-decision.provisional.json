@@ -1,0 +1,21 @@
+{
+  "schema": "general-trade-decision.v1",
+  "provisional": true,
+  "_comment": "包23 M2 武將市場買賣決策參數（PROG-2-10628）。全部暫定，待 PM 裁決；調整只改本檔。金＝國家府庫，糧＝府庫糧草，個人錢包為武將自有金。",
+  "foodDefaults": {
+    "cooking_brew": "grain"
+  },
+  "foodDefaultFallback": "list",
+  "grainShortageThreshold": 200,
+  "personality": {
+    "Loyal": { "listChance": 0.2, "buyChance": 0.3, "maxSpendShare": 0.4 },
+    "Brave": { "listChance": 0.3, "buyChance": 0.5, "maxSpendShare": 0.6 },
+    "Wise": { "listChance": 0.25, "buyChance": 0.2, "maxSpendShare": 0.4 },
+    "Playful": { "listChance": 0.35, "buyChance": 0.45, "maxSpendShare": 0.5 }
+  },
+  "npcSupplement": {
+    "baseCount": 3,
+    "generalCap": 10
+  },
+  "merchantStockPerSpecialty": 20
+}
