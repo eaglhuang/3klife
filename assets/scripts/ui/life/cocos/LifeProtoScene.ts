@@ -66,6 +66,7 @@ import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
 import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
+import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 
 const { ccclass } = _decorator;
 
@@ -182,6 +183,7 @@ export class LifeProtoScene extends Component {
     private artPath = '';
     private artToken = 0;
     private actorLayer!: Node;
+    private civilians: CivilianStreetLayer | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
     private snowLayer!: Node;
@@ -344,6 +346,9 @@ export class LifeProtoScene extends Component {
         this.snapshot = buildSnapshot({ data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states });
         this.relayout(true);
         this.spawnActors();
+        // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
+        this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer);
+        this.civilians.place(this.layout.ground);
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
@@ -352,7 +357,11 @@ export class LifeProtoScene extends Component {
         this.buildStreetExtras();
         this.built = true;
         this.startFirstVisit();
-        (globalThis as Record<string, unknown>)['__lifeProto'] = { stats: () => this.stats(), scene: this };
+        (globalThis as Record<string, unknown>)['__lifeProto'] = {
+            stats: () => this.stats(),
+            civilians: () => this.civilians?.visibleCount() ?? 0,
+            scene: this,
+        };
     }
 
     private makeLayer(name: string): Node {
@@ -794,6 +803,7 @@ export class LifeProtoScene extends Component {
         placeBox(this.artNode, -w / 2, -h / 2, w, h);
         placeBox(this.skyBox, -w / 2, -h / 2, w, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
+        this.civilians?.place(L.ground);
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
@@ -939,6 +949,7 @@ export class LifeProtoScene extends Component {
 
         this.hud?.tick(dt);
         this.stepActors(dt);
+        this.civilians?.tick(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.lighting.update(dt);
