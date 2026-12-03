@@ -189,6 +189,10 @@ import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplo
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { LifeSkillBook } from '../life/LifeSkills';
 import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
+import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
+import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
+import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
 import { parseOccupancyMatrix, type OccupancyMatrixV1 } from '../../shared/occupancy/OccupancyMatrix';
 import { parseFamilyConfig, spouseCapFor, type FamilyConfigV1 } from '../../shared/family/FamilyConfig';
 import { checkMatchmakerTrigger, type MatchmakerPromptType } from '../systems/MatchmakerGuideManager';
@@ -2206,6 +2210,35 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
+    /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+        const season = this._practiceSeasonKey();
+        const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
+        if (!quota.ok) {
+            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+        }
+        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
+        const out = applyPracticeResult(current, generalId, skillId, result);
+        if (!out.ok || !out.save) return out;
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        this._practiceQuota = quota.state;
+        if (this._autoSave && this._save) void this.save();
+        return out;
+    }
+
+    /** 生活技能練習本季剩餘次數（PROG-2-10555）：每位武將每季 quota 次，換季歸零 */
+    public practiceRemaining(generalId: string): number {
+        return practiceRemaining(this._practiceQuota, this._practiceSeasonKey(), generalId, PRACTICE_QUOTA_CFG);
+    }
+
+    private _practiceSeasonKey(): string {
+        const t = this.gameTime;
+        return seasonKeyOf(t.currentYear, t.currentSeason);
+    }
+
+    /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
+    private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
+
     /** 配方作品帳本（QLIFE-05，PROG-2-10361）：存在 lifeSkills 欄位的 lifeWorks 鍵下，不另開存檔欄位 */
     private _lifeWorks: LifeWorksLedger = new LifeWorksLedger();
 
@@ -3725,6 +3758,7 @@ export class GameSession implements AcademyRecordPort {
         this._npcMemory = createNpcMemory(this._npcPlayerId);
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
+        this._practiceQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
@@ -8578,7 +8612,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
-            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks) } : {}),
+            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
         };
     }
 
@@ -8797,6 +8831,7 @@ export class GameSession implements AcademyRecordPort {
         const lifeSave = splitLifeSkillsSave(snapshot.lifeSkills);
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
+        this._practiceQuota = lifeSave.quota;
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);

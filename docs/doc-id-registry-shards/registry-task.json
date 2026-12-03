@@ -19092,15 +19092,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3614",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10647.md",
-    "title": "[PROG-2-10647] 傳承卡 A 開蒙流程接線",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3615",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10642.md",
-    "title": "[PROG-2-10642] 戰場畫面與場景盤點與優化（12/03）",
+    "id": "doc_task_3608",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
+    "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
     "category": "task"
   }
 ]

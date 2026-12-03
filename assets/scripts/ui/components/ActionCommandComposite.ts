@@ -32,6 +32,7 @@ import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } 
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 
 const { ccclass, property } = _decorator;
 
@@ -99,9 +100,17 @@ export class ActionCommandComposite extends CompositePanel {
 
     // ── 生命週期 ─────────────────────────────────────────────
 
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('ActionCommandComposite');
+
     async onLoad(): Promise<void> {
         services().initialize(this.node);
+        this._touchEnlarge.load();
         await this.mount();
+    }
+
+    /** 小螢幕（如 812x375）放大操作群；1920 不套用（PROG-2-10634） */
+    protected update(): void {
+        this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {

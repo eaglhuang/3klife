@@ -1,0 +1,101 @@
+/**
+ * LifeSkillPracticePanelModel.test.ts — 生活技能練習面板狀態機（PROG-2-10555）
+ * 覆蓋：熱度區間判定、鍛造敲滿即結束、超時判失敗、釣魚收線推進與斷線、超時仍依進度判定、結束後轉引擎表現摘要。
+ */
+import { TestSuite, assert } from './TestRunner';
+import {
+    FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
+    heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding,
+    startPracticeRound, tapPracticeRound, tickPracticeRound,
+} from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
+import { DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
+import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
+import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
+
+const CFG = parseLifeSkillPracticeConfig(practiceJson as unknown);
+const HOT_T = SMITH_HEAT_PERIOD_SEC / 4; // 熱度 0.5，位於紅熱區正中
+
+export function createLifeSkillPracticePanelModelSuite(): TestSuite {
+    const suite = new TestSuite('LifeSkillPracticePanelModel (PROG-2-10555)');
+
+    suite.test('熱度條：中段為紅熱區，起點與峰值不是', () => {
+        assert.isTrue(isHot(HOT_T));
+        assert.isTrue(Math.abs(heatAt(HOT_T) - 0.5) < 1e-9);
+        assert.isFalse(isHot(0));
+        assert.isFalse(isHot(SMITH_HEAT_PERIOD_SEC / 2));
+    });
+
+    suite.test('鍛造：落在紅熱區的敲擊計入 hotHits，敲滿 5 下即結束', () => {
+        let s = startPracticeRound(newPracticeRound(), 'smithing');
+        for (let i = 0; i < 5; i++) {
+            s = tickPracticeRound(s, HOT_T + i * SMITH_HEAT_PERIOD_SEC - s.elapsedSec);
+            s = tapPracticeRound(s);
+            if (i < 4) assert.equals('playing', s.phase);
+        }
+        assert.equals('result', s.phase);
+        assert.equals('complete', s.endedBy);
+        assert.equals(5, s.hotHits);
+        const perf = practicePerformanceOf(s) as { game: string; hits: number };
+        assert.equals('smithing', perf.game);
+        assert.equals(5, perf.hits);
+    });
+
+    suite.test('鍛造：超時未敲滿 5 下依細則判失敗（表現摘要 hits = 0）', () => {
+        let s = startPracticeRound(newPracticeRound(), 'smithing');
+        s = tapPracticeRound(tickPracticeRound(s, HOT_T));
+        s = tickPracticeRound(s, PRACTICE_DURATION_SEC);
+        assert.equals('timeout', s.endedBy);
+        assert.equals(0, (practicePerformanceOf(s) as { hits: number }).hits);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('釣魚：按住推進度、放開張力回落', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        s = tickPracticeRound(setPracticeHolding(s, true), 1);
+        assert.isTrue(Math.abs(s.progress - FISH_PROGRESS_PER_SEC) < 1e-9);
+        const held = s;
+        s = tickPracticeRound(setPracticeHolding(s, false), 1);
+        assert.isTrue(s.tension < held.tension);
+    });
+
+    suite.test('釣魚：連續按住張力滿即斷線，判定為失敗', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        s = tickPracticeRound(setPracticeHolding(s, true), 2);
+        assert.equals('snapped', s.endedBy);
+        const perf = practicePerformanceOf(s) as { game: string; snapped: boolean };
+        assert.equals('fishing', perf.game);
+        assert.isTrue(perf.snapped);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('釣魚：一按一放交替收線，進度集滿即成功', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        for (let i = 0; i < 40 && s.phase === 'playing'; i++) {
+            s = tickPracticeRound(setPracticeHolding(s, true), 1);
+            s = tickPracticeRound(setPracticeHolding(s, false), 1);
+        }
+        assert.equals('complete', s.endedBy);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('釣魚：超時時依進度判定（50～99 為平手）', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        for (let i = 0; i < 6; i++) {
+            s = tickPracticeRound(setPracticeHolding(s, true), 1);
+            s = tickPracticeRound(setPracticeHolding(s, false), 1);
+        }
+        s = tickPracticeRound(s, PRACTICE_DURATION_SEC);
+        assert.equals('timeout', s.endedBy);
+        assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('未結束前沒有表現摘要；已結束的面板不再接受輸入', () => {
+        const s = startPracticeRound(newPracticeRound(), 'smithing');
+        assert.equals(null, practicePerformanceOf(s));
+        const done = { ...s, phase: 'result' as const, endedBy: 'timeout' as const };
+        assert.equals(done, tapPracticeRound(done));
+        assert.equals(newPracticeRound().phase, 'pick');
+    });
+
+    return suite;
+}
