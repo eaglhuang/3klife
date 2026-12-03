@@ -45,10 +45,10 @@ export interface EnemyLastWordsInput {
     random: () => number;
 }
 
-/** 戰果 → 敵將台詞結局：玩家勝＝敵將敗北；敵方勝或平手＝敵將勝利；進行中不說 */
+/** 戰果 → 敵將台詞結局：玩家勝＝敵將敗北；敵方勝＝敵將勝利；平手與進行中都不說（保守做法） */
 export function enemyLastWordsOutcomeOf(result: string): EnemyLastWordsOutcome | null {
     if (result === 'player-win') return 'defeat';
-    if (result === 'enemy-win' || result === 'draw') return 'victory';
+    if (result === 'enemy-win') return 'victory';
     return null;
 }
 

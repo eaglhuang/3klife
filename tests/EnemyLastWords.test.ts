@@ -18,10 +18,10 @@ const SEQ = (values: number[]): (() => number) => { let i = 0; return () => valu
 export function createEnemyLastWordsSuite(): TestSuite {
     const suite = new TestSuite('EnemyLastWords 戰後敵將台詞 (PROG-2-quote)');
 
-    suite.test('戰果對應：玩家勝＝敵將敗北；敵方勝或平手＝敵將勝利；進行中不說', () => {
+    suite.test('戰果對應：玩家勝＝敗北；敵方勝＝勝利；平手與進行中不說', () => {
         assert.isTrue((enemyLastWordsOutcomeOf('player-win')) === ('defeat'), 'expect equal');
         assert.isTrue((enemyLastWordsOutcomeOf('enemy-win')) === ('victory'), 'expect equal');
-        assert.isTrue((enemyLastWordsOutcomeOf('draw')) === ('victory'), 'expect equal');
+        assert.isTrue((enemyLastWordsOutcomeOf('draw')) === (null), '平手不說話');
         assert.isTrue((enemyLastWordsOutcomeOf('ongoing')) === (null), 'expect equal');
     });
 
