@@ -3961,6 +3961,7 @@
   "ui.payroll.warned": "{0} 忠誠偏低仍欠薪，下季若還欠薪可能離開",
   "ui.payroll.departed": "{0} 因長期欠薪憤而下野",
   "ui.payroll.config_failed": "季末發薪參數讀取失敗，本季略過發薪",
+  "auto.title-screen.title-screen-div-9": "傳承不滅 英靈長存",
   "life.practice.entry": "練習",
   "life.practice.title": "生活練習",
   "life.practice.close": "關閉",

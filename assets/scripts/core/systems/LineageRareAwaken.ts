@@ -4,7 +4,7 @@
  *
  * 規則摘要：
  * - 傳承師持有的稀有天賦（白色因子中標 rare），孩子拿到時以 awakenChance 直接覺醒。
- * - 沒覺醒者進入「萌芽」，之後每被再傳承一次（成為別人的傳承師）萌芽數 +1，
+ * - 沒覺醒者進入「萌芽」（萌芽數從 1 起算），之後每被再傳承一次（成為別人的傳承師）萌芽數 +1，
  *   達 awakenStacks 時覺醒。
  * - 夫妻傳承師（非生父母）時覺醒機率 +coupleBonus，結果夾在 [0, 1]。
  *
@@ -62,7 +62,7 @@ export function resolveRareAwakenChance(
 
 /**
  * 孩子拿到稀有天賦時的覺醒判定。
- * 恰好呼叫一次 rng：rng() < 機率 即覺醒；否則進入萌芽（萌芽數 0）。
+ * 恰好呼叫一次 rng：rng() < 機率 即覺醒；否則進入萌芽（萌芽數 1）。
  */
 export function resolveChildRareTrait(input: {
     readonly isCoupleMentor: boolean;
@@ -72,7 +72,8 @@ export function resolveChildRareTrait(input: {
     const config = input.config ?? RARE_AWAKEN_DEFAULTS;
     const chance = resolveRareAwakenChance(input.isCoupleMentor, config);
     const awakened = input.rng() < chance;
-    return { awakened, stacks: 0 };
+    // 萌芽就算 1（使用者裁決 2026-12-03）：未覺醒從萌芽 1 起算，疊到 awakenStacks 覺醒
+    return { awakened, stacks: awakened ? 0 : 1 };
 }
 
 /**
@@ -84,6 +85,7 @@ export function advanceRareSprout(
     config: RareAwakenConfig = RARE_AWAKEN_DEFAULTS,
 ): RareTraitState {
     if (state.awakened) return state;
-    const stacks = state.stacks + 1;
+    // 萌芽最低為 1：舊狀態若為 0（改版前）也視為萌芽 1 起算
+    const stacks = Math.max(1, state.stacks) + 1;
     return { awakened: stacks >= config.awakenStacks, stacks };
 }

@@ -3942,6 +3942,7 @@
   "ui.payroll.warned": "{0}: loyalty is low and still unpaid; may leave next season if still unpaid",
   "ui.payroll.departed": "{0} left after long-term unpaid wages",
   "ui.payroll.config_failed": "Season payroll settings failed to load; no salaries paid this season",
+  "auto.title-screen.title-screen-div-9": "Legacy Endures · Heroes Live On",
   "life.practice.entry": "Practice",
   "life.practice.title": "Life Practice",
   "life.practice.close": "Close",
