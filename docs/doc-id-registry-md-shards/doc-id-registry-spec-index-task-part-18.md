@@ -31,7 +31,9 @@
 | `doc_task_3605` | docs/agent-briefs/tasks/PROG/PROG-2-10628.md | [PROG-2-10628] 包23 M2 武將市場買賣決策純函式 |
 | `doc_task_3606` | docs/agent-briefs/tasks/PROG/PROG-2-10629.md | [PROG-2-10629] 包23 M2 黃金換糧草比率浮動 |
 | `doc_task_3607` | docs/agent-briefs/tasks/PROG/PROG-2-10633.md | [PROG-2-10633] P23-E03 季末發薪流程 |
+| `doc_task_3608` | docs/agent-briefs/tasks/PROG/PROG-2-10634.md | [PROG-2-10634] 812x375 戰場操作介面放大 |
 | `doc_task_3610` | docs/agent-briefs/tasks/PROG/PROG-2-10636.md | [PROG-2-10636] P23-E04 季末發薪糧草扣減 |
 | `doc_task_3611` | docs/agent-briefs/tasks/PROG/PROG-2-10645.md | [PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫 |
-| `doc_task_3614` | docs/agent-briefs/tasks/PROG/PROG-2-10647.md | [PROG-2-10647] 傳承卡 A 開蒙流程接線 |
-| `doc_task_3615` | docs/agent-briefs/tasks/PROG/PROG-2-10642.md | [PROG-2-10642] 戰場畫面與場景盤點與優化（12/03） |
+| `doc_task_3617` | docs/agent-briefs/tasks/PROG/PROG-2-10647.md | [PROG-2-10647] 傳承卡 A 開蒙流程接線 |
+| `doc_task_3618` | docs/agent-briefs/tasks/PROG/PROG-2-10555.md | [PROG-2-10555] 生活技能最小練習：可玩畫面原型（鍛造、釣魚） |
+| `doc_task_3619` | docs/agent-briefs/tasks/PROG/PROG-2-10642.md | [PROG-2-10642] 戰場畫面與場景盤點與優化（12/03） |
