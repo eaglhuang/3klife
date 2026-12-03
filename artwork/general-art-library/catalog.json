@@ -691,17 +691,19 @@
             "version": "0002",
             "file": "busts/zhen_ji__甄姬__bust_0002.png",
             "status": "review-pending",
-            "sha256": "2122fb1be243ee1c24353d40c04cb83a504b4d3fc6587834878df665263cf09f",
+            "sha256": "ad284423c9cc799e16f326222bff300cdf36170979b044cbb76f417083f23f4e",
             "canvas": "900x1000 RGBA",
-            "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0004.png",
-            "method": "generated bust; fit to canvas with transparent vertical padding",
-            "cropBox": {
-              "x": 0,
-              "y": 89,
-              "width": 900,
-              "height": 822
-            },
-            "note": "完整保留頭髮與頭飾，頭部左右置中，三分之四側角；下緣截於完整胸部底線。"
+            "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0003.png",
+            "method": "generated three-quarter two-thirds bust using bust_0001 and standing_0003 for costume detail and bust_0002 for face identity; uniform fit on transparent canvas",
+            "note": "退回原胸口裁切後重畫；完整髮型置於上緣附近，畫面延伸至大腿，珠鏈、肩飾、腕飾、分層薄紗與腰間垂飾恢復；四邊透明，125px與250px縮圖複核。",
+            "sourceBustFile": "busts/zhen_ji__甄姬__bust_0001.png",
+            "sourceFaceBustFile": "busts/zhen_ji__甄姬__bust_0002.png",
+            "fitBox": {
+              "x": 20,
+              "y": 22,
+              "width": 860,
+              "height": 955
+            }
           }
         ]
       },
