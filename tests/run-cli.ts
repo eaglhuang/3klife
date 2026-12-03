@@ -38,6 +38,7 @@ import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
 import { createBattleTouchEnlargeSuite } from './BattleTouchEnlarge.test';
 import { createBattleBoardViewSuite } from './BattleBoardView.test';
+import { createEnemyLastWordsSuite } from './EnemyLastWords.test';
 import { createDuelArenaSuite } from './DuelArena.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
 import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
@@ -159,6 +160,7 @@ if (typeof window === 'undefined') {
     runner.register(createBattleSupportRowSuite());
     runner.register(createBattleTouchEnlargeSuite());
     runner.register(createBattleBoardViewSuite());
+    runner.register(createEnemyLastWordsSuite());
     runner.register(createDuelArenaSuite());
     runner.register(createBloodlineY3Y5EventsSuite());
     runner.register(createBloodlineChildLedgerSuite());
