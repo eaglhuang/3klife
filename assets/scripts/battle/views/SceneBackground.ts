@@ -248,8 +248,11 @@ export class SceneBackground extends Component {
                 }
                 const tex = new Texture2D();
                 tex.image = imageAsset;
+                const prev = this.bgTexture;
                 this.bgTexture = tex;
                 this.bgMaterial?.setProperty("mainTexture", tex);
+                // 換背景（replay）時釋放舊 Texture2D，避免 GPU 貼圖逐次累積；ImageAsset 由 resources 快取持有，不受影響
+                if (prev && prev !== tex) prev.destroy();
                 this.syncBoardView();
                 UCUFLogger.info(LogCategory.BATTLE, `[SceneBackground] ✅ 背景底圖載入成功: ${label}`);
                 resolve();
