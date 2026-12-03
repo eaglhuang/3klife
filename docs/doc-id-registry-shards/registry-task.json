@@ -19120,5 +19120,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
     "title": "[PROG-2-10643] 戰場跳字重疊修復",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3671",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10671.md",
+    "title": "[PROG-2-10671] 戰鬥手感音效缺口（主將受擊路徑）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3672",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10650.md",
+    "title": "[PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03）",
+    "category": "task"
   }
 ]

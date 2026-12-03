@@ -37,3 +37,6 @@
 | `doc_task_3617` | docs/agent-briefs/tasks/PROG/PROG-2-10647.md | [PROG-2-10647] 傳承卡 A 開蒙流程接線 |
 | `doc_task_3618` | docs/agent-briefs/tasks/PROG/PROG-2-10555.md | [PROG-2-10555] 生活技能最小練習：可玩畫面原型（鍛造、釣魚） |
 | `doc_task_3619` | docs/agent-briefs/tasks/PROG/PROG-2-10642.md | [PROG-2-10642] 戰場畫面與場景盤點與優化（12/03） |
+| `doc_task_3620` | docs/agent-briefs/tasks/PROG/PROG-2-10643.md | [PROG-2-10643] 戰場跳字重疊修復 |
+| `doc_task_3671` | docs/agent-briefs/tasks/PROG/PROG-2-10671.md | [PROG-2-10671] 戰鬥手感音效缺口（主將受擊路徑） |
+| `doc_task_3672` | docs/agent-briefs/tasks/PROG/PROG-2-10650.md | [PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03） |
