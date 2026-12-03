@@ -583,6 +583,85 @@
         "en": "Ferry Rigging",
         "ja": "渡し綱"
       }
+    },
+    {
+      "id": "good_pottery",
+      "skillId": "pottery",
+      "category": "craft",
+      "basePrice": 24,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精陶酒甕",
+        "zh-CN": "精陶酒瓮",
+        "en": "Ceramic Jar",
+        "ja": "陶器甕"
+      }
+    },
+    {
+      "id": "good_beekeeping",
+      "skillId": "beekeeping",
+      "category": "nature",
+      "basePrice": 20,
+      "grainValue": 12,
+      "name": {
+        "zh-TW": "純淨蜂蜜",
+        "zh-CN": "纯净蜂蜜",
+        "en": "Pure Honey",
+        "ja": "純粋蜂蜜"
+      },
+      "defaultFoodMode": "to_grain"
+    },
+    {
+      "id": "good_calligraphy",
+      "skillId": "calligraphy",
+      "category": "letters",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "名家字帖",
+        "zh-CN": "名家字帖",
+        "en": "Calligraphy Copy",
+        "ja": "名筆手本"
+      }
+    },
+    {
+      "id": "good_painting",
+      "skillId": "painting",
+      "category": "letters",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "丹青畫軸",
+        "zh-CN": "丹青画轴",
+        "en": "Ink Painting",
+        "ja": "水墨画軸"
+      }
+    },
+    {
+      "id": "good_wrestling",
+      "skillId": "wrestling",
+      "category": "martial",
+      "basePrice": 20,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "練武護腕",
+        "zh-CN": "练武护腕",
+        "en": "Training Bracer",
+        "ja": "練武籠手"
+      }
+    },
+    {
+      "id": "good_appraisal",
+      "skillId": "appraisal",
+      "category": "market",
+      "basePrice": 30,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "鑑寶放大鏡",
+        "zh-CN": "鉴宝放大镜",
+        "en": "Appraisal Lens",
+        "ja": "鑑定ルーペ"
+      }
     }
   ]
 }
