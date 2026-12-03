@@ -1,0 +1,66 @@
+{
+  "doc": "戰場操作介面小螢幕放大（PROG-2-10634）。只在螢幕倍率 < activeBelowScale 時生效（812x375 約 0.347，1920x1080 為 1，不變）。groups：視覺放大（整群縮放），node 為群組根節點名稱，anchor 為縮放錨點，minChildren 取最小邊決定倍率，maxScale 為上限；群組放大後一律由 812x375 實量定案。hitAreas：不可見的觸控判定區，依 composite 分組，ext 為判定區向外延伸的 CSS px（以 812x375 盤點量得，相對視覺框；left/right/top/bottom），判定區不改視覺尺寸與位置，只新增子節點 TouchHit。判定區上限來自盤點：兩兩不重疊、不覆蓋棋盤格與其他按鈕；側欄 BtnSpeed／BtnCollapse 高度受其下方戰報收合鈕區限制；BtnLogToggle 取戰報面板展開時的保守值（BtnExpandLog 在 y=76）。",
+  "activeBelowScale": 0.5,
+  "targetMinPx": 48,
+  "groups": {
+    "ActionCommandComposite": [
+      {
+        "node": "ActionCommandRoot",
+        "anchor": [
+          1,
+          0
+        ],
+        "minChildren": [
+          "EndTurnBtn",
+          "UltimateBtn",
+          "TacticsBtn",
+          "DuelBtn"
+        ],
+        "maxScale": 1.04
+      }
+    ],
+    "BattleLogComposite": [
+      {
+        "node": "SidePanelRoot",
+        "anchor": [
+          1,
+          1
+        ],
+        "minChildren": [
+          "BtnAuto",
+          "BtnDelegate",
+          "BtnSpeed",
+          "BtnCollapse",
+          "BtnSetting"
+        ],
+        "maxScale": 1
+      },
+      {
+        "node": "BtnLogToggle",
+        "anchor": [
+          1,
+          1
+        ],
+        "minChildren": [
+          "BtnLogToggle"
+        ],
+        "maxScale": 1
+      }
+    ]
+  },
+  "hitAreas": {
+    "BattleLogComposite": [
+      { "node": "BtnAuto", "ext": { "left": 21, "right": 0, "top": 2, "bottom": 21 } },
+      { "node": "BtnDelegate", "ext": { "left": 2, "right": 2, "top": 2, "bottom": 21 } },
+      { "node": "BtnSpeed", "ext": { "left": 0, "right": 2, "top": 2, "bottom": 21 } },
+      { "node": "BtnCollapse", "ext": { "left": 0, "right": 2, "top": 2, "bottom": 21 } },
+      { "node": "BtnSetting", "ext": { "left": 0, "right": 21, "top": 2, "bottom": 20 } },
+      { "node": "BtnLogToggle", "ext": { "left": 23, "right": 0, "top": 0, "bottom": 1 } }
+    ],
+    "ActionCommandComposite": [
+      { "node": "EndTurnBtn", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 6 } },
+      { "node": "TacticsBtn", "ext": { "left": 5, "right": 2, "top": 22, "bottom": 0 } },
+      { "node": "DuelBtn", "ext": { "left": 0, "right": 4, "top": 22, "bottom": 0 } }
+    ]
+  }
+}

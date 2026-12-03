@@ -19090,5 +19090,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10645.md",
     "title": "[PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3608",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
+    "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
+    "category": "task"
   }
 ]
