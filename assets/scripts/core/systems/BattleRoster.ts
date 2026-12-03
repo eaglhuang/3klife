@@ -167,7 +167,10 @@ function battleStat(
     key: (typeof BATTLE_STAT_KEYS)[number],
     multiplier: number = peakStatMultiplier(general as unknown as PeakCurveSubject, key),
 ): number {
-    const prowess = general.prowess?.[key];
+    // 實力來源順序：① dualLayerStats[key].prowess（學府結業寫入的實力層，與 displayProwessOf 的第一段同源）→ ② 培育結業的頂層 prowess → ③ 卡面數值。
+    // 不走 displayProwessOf 的「頂層 fallback」：已評級但沒有實力層的舊存檔，頂層是卡面數值，不能當實力層 ÷ 2 進戰場。
+    const layeredProwess = general.dualLayerStats?.[key]?.prowess;
+    const prowess = typeof layeredProwess === 'number' ? layeredProwess : general.prowess?.[key];
     if (typeof prowess === 'number') {
         return Math.round((prowess / PROWESS_PER_BATTLE_STAT) * multiplier);
     }

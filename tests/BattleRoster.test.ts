@@ -118,6 +118,33 @@ export function createBattleRosterSuite(): TestSuite {
         assert.equals(1000, config.hp);
     });
 
+    suite.test('轉換（PROG-2-10681）：學府結業只寫 dualLayerStats 實力層時，戰場數值依同一公式取實力層 ÷ 2', () => {
+        const layered = adult('l', {
+            dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        const config = buildBattleConfig(layered, Faction.Player as unknown as GeneralConfig['faction']);
+        // 成年武將無巔峰曲線，倍率為 1，故應等於 實力層 ÷ PROWESS_PER_BATTLE_STAT
+        assert.equals(180 / PROWESS_PER_BATTLE_STAT, config.str!);
+        assert.equals(160 / PROWESS_PER_BATTLE_STAT, config.lea!);
+        // 未寫實力層的屬性仍退回卡面數值
+        assert.equals(50, config.int!);
+        // 實力層優先於頂層 prowess
+        const both = adult('b', {
+            prowess: { str: 40 },
+            dualLayerStats: { str: { prowess: 180 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        assert.equals(180 / PROWESS_PER_BATTLE_STAT, buildBattleConfig(both, Faction.Player as unknown as GeneralConfig['faction']).str!);
+    });
+
+    suite.test('轉換（PROG-2-10681）：實力層與頂層 prowess 都沒有時，退回卡面數值（舊行為不變）', () => {
+        const plain = adult('p', {
+            dualLayerStats: { str: { base: 10 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        const config = buildBattleConfig(plain, Faction.Player as unknown as GeneralConfig['faction']);
+        assert.equals(90, config.str!);
+        assert.equals(85, config.lea!);
+    });
+
     suite.test('轉換：精力低於一半血量打折、最低 ×0.7，不改傳入物件', () => {
         const tired = graduate('g', { vitality: 25 });
         const before = JSON.stringify(tired);
