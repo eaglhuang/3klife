@@ -73,6 +73,8 @@ const { ccclass } = _decorator;
 
 const STAR_COUNT = 20;
 const SLOT_COUNT = 7;
+/** 玩家畫面不顯示 Q 頭／符號統計列；要除錯時改 true */
+const SHOW_DEBUG_STATS = false;
 
 /** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
 const LABEL_BACKING_COLOR = new Color(0, 0, 0, 150);
@@ -327,7 +329,8 @@ export class LifeProtoScene extends Component {
             intel: () => cfg.intel,
             onBackToLobby: () => this.onExit(),
         });
-        this.service.switchTo(this.registry.defaultSceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+        // 開場切到預設場景：結果留到 panel 與街景節點建好後再走 onSwitched（同一條路徑）
+        const initialSwitch = this.service.switchTo(this.registry.defaultSceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
 
         // 佔位底圖（非市井大街場景）與淡入淡出蓋板
         this.buildPlaceholder();
@@ -356,6 +359,7 @@ export class LifeProtoScene extends Component {
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
+        this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
@@ -387,6 +391,7 @@ export class LifeProtoScene extends Component {
             const body = makeBox(this.worldNode, `Body_${id}`, base);
             this.tint.add(body, base);
             this.buildBoxes.push(body);
+            body.on(Node.EventType.TOUCH_END, () => this.onVenueTap(id));
             const roofColor = new Color(Math.round(base.r * 0.7), Math.round(base.g * 0.7), Math.round(base.b * 0.7), 255);
             const roof = makeBox(this.worldNode, `Roof_${id}`, roofColor);
             this.tint.add(roof, roofColor);
@@ -400,6 +405,19 @@ export class LifeProtoScene extends Component {
             this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
             this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
         }
+    }
+
+    /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
+    private onVenueTap(sceneId: string): void {
+        const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+        if (!r.ok) {
+            this.sceneLineLabel.string = this.t('life.scene.underConstruction');
+            this.sceneLineLabel.node.active = true;
+            this.sceneLineBg.active = true;
+            this.sceneLineLeft = 3;
+            return;
+        }
+        this.onSwitched(r);
     }
 
     private buildPlaceholder(): void {
@@ -441,6 +459,7 @@ export class LifeProtoScene extends Component {
         });
         const sbox = newUiNode('LifeStats', this.node);
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
+        sbox.active = SHOW_DEBUG_STATS;
     }
 
     // ───────────────────────────── 武將 ─────────────────────────────
