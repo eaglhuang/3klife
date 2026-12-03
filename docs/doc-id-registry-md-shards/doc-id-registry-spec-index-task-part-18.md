@@ -44,4 +44,5 @@
 | `doc_task_3632` | docs/agent-briefs/tasks/PROG/PROG-2-10650.md | [PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03） |
 | `doc_task_3633` | docs/agent-briefs/tasks/PROG/PROG-2-10655.md | [PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少 |
 | `doc_task_3634` | docs/agent-briefs/tasks/PROG/PROG-2-10667.md | [PROG-2-10667] 提交 Cocos MCP 埠號 28113 |
+| `doc_task_3637` | docs/agent-briefs/tasks/PROG/PROG-2-10683.md | [PROG-2-10683] 家族傳承雙層規格書納入分片管理 |
 | `doc_task_3671` | docs/agent-briefs/tasks/PROG/PROG-2-10671.md | [PROG-2-10671] 戰鬥手感音效缺口（主將受擊路徑） |
