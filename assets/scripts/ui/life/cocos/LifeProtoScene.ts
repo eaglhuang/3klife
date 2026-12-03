@@ -54,6 +54,9 @@ import {
 } from '../LifeStreetModel';
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
+import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
+import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
@@ -122,6 +125,18 @@ class LayerOverlayLoader implements IOverlayLoader {
         const n = this.layers[id];
         if (n) n.active = false;
     }
+}
+
+/** 練習熱區的資料列（life-practice-hotspots.json） */
+interface PracticeSpot {
+    readonly id: string;
+    readonly sceneId: string;
+    readonly game: PracticeGameId;
+    readonly labelKey: string;
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
 }
 
 @ccclass('LifeProtoScene')
@@ -197,6 +212,10 @@ export class LifeProtoScene extends Component {
     private btnSeason!: Node;
     private btnSlotLabel!: Label;
     private btnSeasonLabel!: Label;
+    /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
+    private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
+    /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
+    private practiceSceneId = '';
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -401,6 +420,15 @@ export class LifeProtoScene extends Component {
         this.btnSlotLabel = a.label;
         this.btnSeason = b.box;
         this.btnSeasonLabel = b.label;
+        // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
+        this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
+            const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
+            const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
+            label.string = this.t(spot.labelKey);
+            node.active = false;
+            node.on(Node.EventType.TOUCH_END, () => this.onPracticeSpot(spot));
+            return { node, label, spot };
+        });
         const sbox = newUiNode('LifeStats', this.node);
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
     }
@@ -703,6 +731,8 @@ export class LifeProtoScene extends Component {
 
     private onSwitched(r: SceneSwitchResult): void {
         const area = r.areaId;
+        this.practiceSceneId = r.sceneId;
+        this.refreshPracticeSpots();
         this.showSceneLine(r.sceneId);
         this.fadeTotal = Math.max(0.1, r.transitionSec);
         this.fadeLeft = this.fadeTotal;
@@ -806,6 +836,12 @@ export class LifeProtoScene extends Component {
         this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
+        for (const ps of this.practiceSpots) {
+            const sx = -w / 2 + ps.spot.x * w;
+            const sy = -h / 2 + ps.spot.y * h;
+            placeBox(ps.node, sx, sy, ps.spot.w * w, ps.spot.h * h);
+            fitLabel(ps.label, ps.spot.w * w, ps.spot.h * h, 4);
+        }
         this.hud?.layout(w, h);
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
@@ -829,6 +865,33 @@ export class LifeProtoScene extends Component {
             placeBox(sb, x0, y0 - 40, Math.max(300, w * 0.4), 34);
             fitLabel(this.statsLabel, Math.max(300, w * 0.4), 34, 4);
         }
+    }
+
+    /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
+    private onPracticeSpot(spot: PracticeSpot): void {
+        if (this.node.getChildByName('LifeSkillPractice')) return;
+        if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
+        // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
+        const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
+        const generalId = present?.id ?? services().session.roster[0]?.id;
+        if (!generalId) {
+            // 沒人可練：給一句提示，免得點了沒反應（PROG-2-10555 實拍發現）
+            this.showHintLine(this.t('life.practice.noPerson'));
+            return;
+        }
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+    }
+
+    /** 底部提示條（沿用台詞條）：幾秒後自動收起 */
+    private showHintLine(text: string): void {
+        this.sceneLineLabel.string = text;
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 3;
+    }
+
+    private refreshPracticeSpots(): void {
+        for (const ps of this.practiceSpots) ps.node.active = ps.spot.sceneId === this.practiceSceneId;
     }
 
     /** 回到某格的站位（換尺寸時） */
