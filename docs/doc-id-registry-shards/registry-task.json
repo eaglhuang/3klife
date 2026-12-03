@@ -19116,6 +19116,18 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3620",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
+    "title": "[PROG-2-10643] 戰場跳字重疊修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3624",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10663.md",
+    "title": "[PROG-2-10663] 師門成員名冊組裝純邏輯與師父候選去重呼叫端",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3629",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10662.md",
     "title": "[PROG-2-10662] 傳承稱號接線純邏輯",

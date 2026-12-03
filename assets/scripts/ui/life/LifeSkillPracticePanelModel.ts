@@ -12,6 +12,8 @@
  * 尚未實作：釣魚的「3 次拉扯」（目前以連續張力判定代替）。
  */
 import type { PracticeGameId, PracticePerformance } from '../../core/life/LifeSkillPracticeEngine';
+import { expOfLevel, levelOfExp } from '../../core/life/LifeSkills';
+import type { LifeSkillsConfig } from '../../core/life/LifeSkills';
 
 export const PRACTICE_DURATION_SEC = 30;
 export const SMITH_STRIKES = 5;
@@ -124,4 +126,31 @@ export function practicePerformanceOf(s: PracticeRoundState): PracticePerformanc
         progress: s.endedBy === 'complete' ? FISH_TARGET_PROGRESS : s.progress,
         snapped: s.endedBy === 'snapped',
     };
+}
+
+/** 結算畫面的熟練度進度：目前等級、本級內已累積的熟練度與本級總量、距下一級還差多少。 */
+export interface SettlementProgress {
+    readonly level: number;
+    readonly maxed: boolean;
+    /** 本級已累積熟練度（Lv0 為 0 起算）。 */
+    readonly intoLevel: number;
+    /** 本級總量：從本級門檻到下一級門檻；已滿級為 0。 */
+    readonly bandSize: number;
+    /** 進度條比例 0～1；已滿級為 1。 */
+    readonly fraction: number;
+    /** 距下一級還差的熟練度；已滿級為 0。 */
+    readonly toNext: number;
+}
+
+/** 依等級表（levelExp）算出結算進度；數值全由既有 life-skills-config 提供，不另造。 */
+export function settlementProgress(cfg: LifeSkillsConfig, exp: number): SettlementProgress {
+    const level = levelOfExp(cfg, exp);
+    if (level >= cfg.maxLevel) {
+        return { level, maxed: true, intoLevel: 0, bandSize: 0, fraction: 1, toNext: 0 };
+    }
+    const floorExp = expOfLevel(cfg, level);
+    const nextExp = cfg.levelExp[level];
+    const bandSize = nextExp - floorExp;
+    const intoLevel = Math.min(bandSize, Math.max(0, exp - floorExp));
+    return { level, maxed: false, intoLevel, bandSize, fraction: intoLevel / bandSize, toNext: Math.max(0, nextExp - exp) };
 }
