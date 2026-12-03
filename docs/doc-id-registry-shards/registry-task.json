@@ -19116,15 +19116,33 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3625",
+    "id": "doc_task_3620",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
+    "title": "[PROG-2-10643] 戰場跳字重疊修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3627",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10652.md",
     "title": "[PROG-2-10652] 招式名橫幅 x2 停留時間固定",
     "category": "task"
   },
   {
-    "id": "doc_task_3626",
+    "id": "doc_task_3628",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10650.md",
     "title": "[PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3629",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10655.md",
+    "title": "[PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3630",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10667.md",
+    "title": "[PROG-2-10667] 提交 Cocos MCP 埠號 28113",
     "category": "task"
   }
 ]

@@ -2215,7 +2215,7 @@ export class GameSession implements AcademyRecordPort {
         const season = this._practiceSeasonKey();
         const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
-            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
         }
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
         const out = applyPracticeResult(current, generalId, skillId, result);
