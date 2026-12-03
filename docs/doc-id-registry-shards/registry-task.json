@@ -19116,13 +19116,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3623",
+    "id": "doc_task_3620",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
+    "title": "[PROG-2-10643] 戰場跳字重疊修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3626",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10659.md",
     "title": "[PROG-2-10659] 結算視窗多語排版：812x375 日文詞中斷行與獎勵列驗收",
     "category": "task"
   },
   {
-    "id": "doc_task_3624",
+    "id": "doc_task_3627",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10650.md",
     "title": "[PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03）",
     "category": "task"
