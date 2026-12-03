@@ -114,5 +114,14 @@ export function createLifeSkillPracticeSaveSuite(): TestSuite {
         assert.isFalse(out.leveledUp);
     });
 
+    suite.test('結算回傳寫入前後的熟練度總量（供結算畫面進度條）', () => {
+        const seed = new LifeSkillBook(CFG, PROF).exp(GEN, SKILL);
+        const out = applyPracticeResult(undefined, GEN, SKILL, res(12));
+        assert.isTrue(out.ok);
+        assert.equals(seed, out.expBefore);
+        assert.equals(seed + 12, out.expAfter);
+        assert.equals(levelOfExp(CFG, seed), out.levelBefore);
+    });
+
     return suite;
 }
