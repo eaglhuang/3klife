@@ -1,9 +1,121 @@
 // @spec-source → 家族傳承雙層規格書.md (doc_spec_1495) §6 開蒙禮、§6.3 開蒙問道、§6A.5 方針沿用與切換（PROG-2-10406）
 /**
  * RitualCeremonyModel — 開蒙禮儀式、問道方針與四拍開獎純邏輯（純邏輯，不依賴 cc）
+ *
+ * 數值來源：assets/resources/data/ritual-kaimeng.json（ritual.kaimeng，provisional）。
+ * 缺欄位或型別錯誤時 parseKaimengRitualConfig 回傳明確失敗碼，模組載入時直接拋錯（fail-fast）。
  */
+import ritualKaimengRaw from '../../../resources/data/ritual-kaimeng.json';
 
 export type KaimengPolicy = 'steady' | 'risk' | 'odd';
+
+/** 單一問道方針的效果（對應 ritual.kaimeng.policies[policy]） */
+export interface KaimengPolicyEffects {
+    readonly starDropChanceMul: number;
+    readonly jumpStarChanceMul: number;
+    readonly rareAwakenMul: number;
+    /** 跳星與覺醒都沒中時，保底因子數的增減（risk 為 -1） */
+    readonly pityPenaltyIfNoHit: number;
+    /** 鎖定主色因子的出現率倍率（odd 為 1.5） */
+    readonly focusMul: number;
+}
+
+/** ritual.kaimeng 設定（與 ritual-kaimeng.json 同形） */
+export interface KaimengRitualConfig {
+    readonly version: number;
+    readonly provisional: boolean;
+    readonly minFriendLv: number;
+    readonly yearlyLimit: number;
+    readonly teachLimitPerMentorPerYear: number;
+    readonly feeSilver: number;
+    readonly teachSeasons: number;
+    readonly beatCount: number;
+    readonly policies: Readonly<Record<KaimengPolicy, KaimengPolicyEffects>>;
+}
+
+export type KaimengConfigParseResult =
+    | { ok: true; config: KaimengRitualConfig }
+    | { ok: false; reason: 'CONFIG_MISSING_FIELD' | 'CONFIG_INVALID_FIELD'; field: string };
+
+const POLICY_KEYS: readonly KaimengPolicy[] = ['steady', 'risk', 'odd'];
+const POLICY_NUMBER_FIELDS: readonly (keyof KaimengPolicyEffects)[] = [
+    'starDropChanceMul',
+    'jumpStarChanceMul',
+    'rareAwakenMul',
+    'pityPenaltyIfNoHit',
+    'focusMul',
+];
+const ROOT_NUMBER_FIELDS = [
+    'version',
+    'minFriendLv',
+    'yearlyLimit',
+    'teachLimitPerMentorPerYear',
+    'feeSilver',
+    'teachSeasons',
+    'beatCount',
+] as const;
+
+/**
+ * 解析 ritual.kaimeng 設定。任何缺欄位、非有限數、或方針缺漏都回傳失敗碼與欄位路徑，不吞錯。
+ */
+export function parseKaimengRitualConfig(raw: unknown): KaimengConfigParseResult {
+    if (raw === null || typeof raw !== 'object') {
+        return { ok: false, reason: 'CONFIG_MISSING_FIELD', field: '<root>' };
+    }
+    const root = raw as Record<string, unknown>;
+    const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+    for (const key of ROOT_NUMBER_FIELDS) {
+        if (root[key] === undefined) return { ok: false, reason: 'CONFIG_MISSING_FIELD', field: key };
+        if (!isNum(root[key])) return { ok: false, reason: 'CONFIG_INVALID_FIELD', field: key };
+    }
+    if (root.provisional === undefined) return { ok: false, reason: 'CONFIG_MISSING_FIELD', field: 'provisional' };
+    if (typeof root.provisional !== 'boolean') return { ok: false, reason: 'CONFIG_INVALID_FIELD', field: 'provisional' };
+    if (root.policies === undefined || root.policies === null || typeof root.policies !== 'object') {
+        return { ok: false, reason: 'CONFIG_MISSING_FIELD', field: 'policies' };
+    }
+    const policiesRaw = root.policies as Record<string, unknown>;
+    const policies = {} as Record<KaimengPolicy, KaimengPolicyEffects>;
+    for (const key of POLICY_KEYS) {
+        const entry = policiesRaw[key];
+        if (entry === undefined || entry === null || typeof entry !== 'object') {
+            return { ok: false, reason: 'CONFIG_MISSING_FIELD', field: 'policies.' + key };
+        }
+        const e = entry as Record<string, unknown>;
+        for (const f of POLICY_NUMBER_FIELDS) {
+            const path = 'policies.' + key + '.' + f;
+            if (e[f] === undefined) return { ok: false, reason: 'CONFIG_MISSING_FIELD', field: path };
+            if (!isNum(e[f])) return { ok: false, reason: 'CONFIG_INVALID_FIELD', field: path };
+        }
+        policies[key] = {
+            starDropChanceMul: e.starDropChanceMul as number,
+            jumpStarChanceMul: e.jumpStarChanceMul as number,
+            rareAwakenMul: e.rareAwakenMul as number,
+            pityPenaltyIfNoHit: e.pityPenaltyIfNoHit as number,
+            focusMul: e.focusMul as number,
+        };
+    }
+    return {
+        ok: true,
+        config: {
+            version: root.version as number,
+            provisional: root.provisional,
+            minFriendLv: root.minFriendLv as number,
+            yearlyLimit: root.yearlyLimit as number,
+            teachLimitPerMentorPerYear: root.teachLimitPerMentorPerYear as number,
+            feeSilver: root.feeSilver as number,
+            teachSeasons: root.teachSeasons as number,
+            beatCount: root.beatCount as number,
+            policies,
+        },
+    };
+}
+
+const parsedKaimengConfig = parseKaimengRitualConfig(ritualKaimengRaw);
+if (!parsedKaimengConfig.ok) {
+    throw new Error('ritual-kaimeng: 設定缺欄位或錯誤 (' + parsedKaimengConfig.reason + ': ' + parsedKaimengConfig.field + ')');
+}
+/** 預設開蒙設定（來自 ritual-kaimeng.json） */
+export const KAIMENG_RITUAL_CONFIG: KaimengRitualConfig = parsedKaimengConfig.config;
 export type CompatSymbol = '◎' | '○' | '△' | '×';
 
 export interface RitualMentorInput {
@@ -45,6 +157,8 @@ export interface RitualFourBeatOutcome {
         currentPolicy: KaimengPolicy;
         switchedInAcademy: boolean;
     };
+    /** 本次方針的效果（來自 ritual.kaimeng.policies） */
+    policyEffects: KaimengPolicyEffects;
     beats: {
         beat1Compat: CompatSymbol;
         beat2JumpStarChanceMul: number;
@@ -61,7 +175,10 @@ export type RitualExecuteResult =
       };
 
 /** 執行開蒙禮儀式（一生一次、一男一女傳承師、拜師門不改姓、產出四拍結果）。 */
-export function executeKaimengRitual(input: Readonly<RitualInput>): RitualExecuteResult {
+export function executeKaimengRitual(
+    input: Readonly<RitualInput>,
+    config: KaimengRitualConfig = KAIMENG_RITUAL_CONFIG,
+): RitualExecuteResult {
     if (input.ritualDone) {
         return { ok: false, reason: 'ALREADY_DONE' };
     }
@@ -76,8 +193,7 @@ export function executeKaimengRitual(input: Readonly<RitualInput>): RitualExecut
     }
 
     const chosen = input.chosenMentorSide === 'A' ? input.mentorA : input.mentorB;
-    const jumpMul = input.policy === 'risk' ? 2 : 1;
-    const rareMul = input.policy === 'risk' ? 2 : 1;
+    const effects = config.policies[input.policy];
 
     return {
         ok: true,
@@ -89,14 +205,15 @@ export function executeKaimengRitual(input: Readonly<RitualInput>): RitualExecut
             chosenShimenId: input.isRebornBody ? null : chosen.shimenId,
             chosenShimenName: input.isRebornBody ? null : chosen.shimenName,
             kaimengPolicy: input.policy,
+            policyEffects: effects,
             burstPolicyState: {
                 currentPolicy: input.policy,
                 switchedInAcademy: false,
             },
             beats: {
                 beat1Compat: input.compatSymbol,
-                beat2JumpStarChanceMul: jumpMul,
-                beat3RareAwakenMul: rareMul,
+                beat2JumpStarChanceMul: effects.jumpStarChanceMul,
+                beat3RareAwakenMul: effects.rareAwakenMul,
                 beat4SpiritStage: 1,
             },
         },
@@ -104,9 +221,9 @@ export function executeKaimengRitual(input: Readonly<RitualInput>): RitualExecut
 }
 
 /** 開蒙禮守門：友誼門檻（熟識 = Lv2，§6.1）。 */
-export const KAIMENG_MIN_FRIEND_LV = 2;
+export const KAIMENG_MIN_FRIEND_LV = KAIMENG_RITUAL_CONFIG.minFriendLv;
 /** 開蒙禮守門：每年開蒙禮次數上限（§6.2 防呆條款所引之年上限）。 */
-export const KAIMENG_YEARLY_LIMIT = 3;
+export const KAIMENG_YEARLY_LIMIT = KAIMENG_RITUAL_CONFIG.yearlyLimit;
 
 export type MentorGender = 'male' | 'female';
 

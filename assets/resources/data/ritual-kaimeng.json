@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "provisional": true,
+  "minFriendLv": 2,
+  "yearlyLimit": 3,
+  "teachLimitPerMentorPerYear": 3,
+  "feeSilver": 80,
+  "teachSeasons": 1,
+  "beatCount": 4,
+  "policies": {
+    "steady": {
+      "starDropChanceMul": 0,
+      "jumpStarChanceMul": 1,
+      "rareAwakenMul": 1,
+      "pityPenaltyIfNoHit": 0,
+      "focusMul": 1
+    },
+    "risk": {
+      "starDropChanceMul": 1,
+      "jumpStarChanceMul": 2,
+      "rareAwakenMul": 2,
+      "pityPenaltyIfNoHit": -1,
+      "focusMul": 1
+    },
+    "odd": {
+      "starDropChanceMul": 1,
+      "jumpStarChanceMul": 1,
+      "rareAwakenMul": 1,
+      "pityPenaltyIfNoHit": 0,
+      "focusMul": 1.5
+    }
+  }
+}

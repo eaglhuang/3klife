@@ -85,13 +85,16 @@ export function createSceneRegistrySuite(): TestSuite {
     });
 
     suite.test('沒有美術的場景：可進入並標「施工中」（不擋切換）；有美術就不標', () => {
+        // mkt_street 已有美術（hasArt=true），改用仍施工中的 mkt_theater 驗證
         const { service } = makePanel();
-        const r = service.switchTo('mkt_street');
+        const r = service.switchTo('mkt_theater');
         assert.isTrue(r.ok);
         assert.isTrue(r.underConstruction);
         const art: LifeAreaMapsData = readJson('assets/resources/data/life-area-maps.json');
-        art.areas[2].scenes[0].hasArt = true;
-        const r2 = new SceneSwitchService(new SceneRegistry(art)).switchTo('mkt_street');
+        const theater = art.areas.flatMap((a) => a.scenes).find((s) => s.id === 'mkt_theater');
+        assert.isTrue(!!theater);
+        theater!.hasArt = true;
+        const r2 = new SceneSwitchService(new SceneRegistry(art)).switchTo('mkt_theater');
         assert.isFalse(r2.underConstruction);
     });
 
