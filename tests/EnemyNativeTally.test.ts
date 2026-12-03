@@ -33,22 +33,22 @@ function difficultyEntry(id: 'easy' | 'normal'): AiDifficultyEntry {
     return aiDifficultyEntryOf(table!, id);
 }
 
-function luBuGeneral(): GeneralUnit {
+function enemyOf(id: string): GeneralUnit {
     return new GeneralUnit({
-        id: 'lu-bu', name: '呂布', faction: Faction.Enemy, hp: 100000, maxSp: 100, initialSp: 0, str: 60, int: 60, lea: 60,
+        id, name: id, faction: Faction.Enemy, hp: 100000, maxSp: 100, initialSp: 0, str: 60, int: 60, lea: 60,
         tacticSlots: [], ultimateSlots: [], rebirthCount: 1,
         troopAptitude: { CAVALRY: 'S' },
     });
 }
 
-function battle(difficulty: 'easy' | 'normal'): BattleController {
+function battle(difficulty: 'easy' | 'normal', enemyId = 'lu-bu'): BattleController {
     services().initialize();
     services().session.setRandomSource(() => 0.99);
     const ctrl = new BattleController();
     ctrl.initBattle(new GeneralUnit({
         id: 'p', name: 'p', faction: Faction.Player, hp: 100000, maxSp: 100, initialSp: 0, str: 60, int: 60, lea: 60,
         tacticSlots: [], ultimateSlots: [], rebirthCount: 1,
-    }), luBuGeneral());
+    }), enemyOf(enemyId));
     ctrl.configureAiDifficulty(difficultyEntry(difficulty));
     ctrl.placeGeneralOnBoard(2, 2);
     return ctrl;
@@ -95,19 +95,35 @@ export function createEnemyNativeTallySuite(): TestSuite {
         }
     });
 
-    suite.test('戰場：easy 難度仍綁呂布天生無雙符，且本場只綁一隊', () => {
+    suite.test('戰場：天生無雙符只綁到敵方出的第一隊騎兵，本場最多一隊', () => {
         const ctrl = battle('easy');
         for (let cycle = 1; cycle <= 3; cycle++) runCycle(ctrl);
         const bound = enemyNativeUnits(ctrl);
-        assert.equals(1, bound.length);
-        assert.equals(TroopType.Cavalry, bound[0].type);
-        assert.equals(`enemy-native:${LU_BU_TALLY}`, bound[0].tallyId ?? '');
+        assert.isTrue(bound.length <= 1, `綁定數應 <= 1，實際 ${bound.length}`);
+        for (const unit of bound) {
+            assert.equals(TroopType.Cavalry, unit.type);
+            assert.equals(`enemy-native:${LU_BU_TALLY}`, unit.tallyId ?? '');
+        }
     });
 
-    suite.test('戰場：normal 難度也綁天生無雙符（不新增額外虎符）', () => {
-        const ctrl = battle('normal');
-        runCycle(ctrl);
-        assert.isTrue(enemyNativeUnits(ctrl).length <= 1);
+    suite.test('天生虎符不改出兵清單與順序：呂布與同適性無虎符武將的配發清單相同', () => {
+        const withNative = battle('normal', 'lu-bu');
+        const without = battle('normal', 'no-native-general');
+        const list = (c: BattleController) => (c as unknown as { enemyAi: { tallyTroopTypes: readonly TroopType[] } }).enemyAi.tallyTroopTypes.slice();
+        assert.equals(JSON.stringify(list(without)), JSON.stringify(list(withNative)));
+    });
+
+    suite.test('天生虎符不改出兵順序與權重：開關前後 3 回合敵方兵種序列相同', () => {
+        const seq = (id: string): string => {
+            const ctrl = battle('normal', id);
+            const types: string[] = [];
+            for (let cycle = 1; cycle <= 3; cycle++) {
+                runCycle(ctrl);
+                ctrl.state.units.forEach((unit) => { if (unit instanceof TroopUnit && unit.faction === Faction.Enemy) types.push(`${cycle}:${unit.type}`); });
+            }
+            return types.join(',');
+        };
+        assert.equals(seq('no-native-general'), seq('lu-bu'));
     });
 
     return suite;

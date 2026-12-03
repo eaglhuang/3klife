@@ -1030,11 +1030,8 @@ export class BattleController {
       .filter(tally => AI_USABLE_TYPES.includes(tally.troopType as TroopType));
     const tallies = allocateAiTallies({ templateId: enemy.id, troopAptitude: enemy.troopAptitude }, pool, difficulty);
     this.enemyAi.tallyTroopTypes = tallies.map(tally => tally.troopType as TroopType);
+    // 天生虎符只綁到該兵種本來就出兵的第一隊（見 takeEnemyNativeTally），不改出兵清單與順序
     this.enemyNativeTally = this.resolveEnemyNativeTally(enemy.id);
-    const native = this.enemyNativeTally;
-    if (native && !this.enemyAi.tallyTroopTypes.includes(native.troopType)) {
-      this.enemyAi.tallyTroopTypes = [native.troopType, ...this.enemyAi.tallyTroopTypes];
-    }
   }
 
   /** 敵將天生虎符：查對照表（enemy-native-tallies.json），目錄沒有或兵種不在 AI 可用清單就不配 */
