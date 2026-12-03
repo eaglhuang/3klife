@@ -11637,18 +11637,20 @@
             "version": "0004",
             "file": "avatars/diao_chan__貂蟬__avatar_0004.png",
             "status": "review-pending",
-            "sha256": "c8f63f537c271742701da69b6fd62972b33715d63a8392742845d9714c9aca14",
+            "sha256": "9015fb063b8bb0cb46fc7cc7f8649650a52872a4be03ec824d9009bc6de15f2b",
             "canvas": "720x720 RGBA",
             "sourceBustFile": "busts/diao_chan__貂蟬__bust_0004.png",
-            "method": "generated close-up guided by bust_0004 and bust_0003; crop-only; uniform resize; no redraw after generation",
-            "cropBox": {
-              "x": 25,
-              "y": 0,
-              "width": 1224,
-              "height": 1224
-            },
+            "method": "generated square avatar guided by revised bust and bust_0003; uniform fit on transparent canvas",
             "sourceCanvas": "1254x1254",
-            "note": "125px及250px預覽：頭部輪廓置中、頭高約70–71%、微側角度；下緣落在肩線。"
+            "note": "臉高約31%（依250px預覽估算），臉部左右置中；雙肩可見，下緣至胸口上中段，無腰腹；125px/250px預覽自查。",
+            "sourceStyleBustFile": "busts/diao_chan__貂蟬__bust_0003.png",
+            "fitBox": {
+              "x": 5,
+              "y": 5,
+              "width": 710,
+              "height": 710
+            },
+            "faceHeightRatio": 0.31
           }
         ],
         "activeVersion": "0004"
@@ -11770,12 +11772,18 @@
             "version": "0004",
             "file": "busts/diao_chan__貂蟬__bust_0004.png",
             "status": "review-pending",
-            "sha256": "bf5e6876d7216c3179014dc6f9f99a48f0fbde11783a5c332f15ff025201dcbb",
+            "sha256": "9cdcacf50ba584403cda4ca9a9037c6635415ad020d29b0d7713b958f8f58294",
             "canvas": "900x1000 RGBA",
             "sourceBustFile": "busts/diao_chan__貂蟬__bust_0003.png",
             "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0004.png",
-            "method": "generated from bust_0003 style reference and standing_0004; fitted to canvas without cropping hairstyle",
-            "note": "三分之四臉部角度；頭部輪廓置中且保留完整髮型；下緣收在完整胸部底線，不延伸至腰。"
+            "method": "generated two-thirds portrait guided by bust_0003 detail standard and standing_0004 identity; uniform fit on transparent canvas",
+            "note": "依退件補回牡丹刺繡、金色花藤紋、腰垂鏈、腿環鏈、肩臂飾、多層手環與紗上金紋；頭頂至大腿三分之二身，透明邊界四側無接觸；125px/250px預覽自查。",
+            "fitBox": {
+              "x": 20,
+              "y": 22,
+              "width": 860,
+              "height": 955
+            }
           }
         ]
       }
