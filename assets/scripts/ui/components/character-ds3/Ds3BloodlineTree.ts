@@ -13,7 +13,7 @@ import { PEDIGREE_SEAT_WEIGHTS, pedigreeRowLabel, TREE_CARD_AVATAR, TREE_CARD_KI
 import { type MilestoneStage } from '../../../core/systems/FamilyMilestone';
 import { bloodlineTreeRowVisible } from '../../../core/systems/BloodlineTreeViewMode';
 import { BloodlineTreePanel } from '../../panels/BloodlineTreePanel';
-import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion, type Ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
+import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion, ds3ContentScale, type Ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
 import type { PopupSpeakerPlacement } from '../../core/PopupGeneralSpeaker';
 import { BLOODLINE_VIEW_TOGGLE_NODE, ensureBloodlineViewToggle, refreshBloodlineViewToggle } from '../BloodlineTreeViewToggle';
 
@@ -154,14 +154,25 @@ function buildTree(host: Node): Node {
     panel.gen2Container = root.getChildByName('Gen2Container');
     panel.gen3Container = root.getChildByName('Gen3Container');
     ensureBloodlineViewToggle(root, panel, TOGGLE_POS.x, TOGGLE_POS.y, () => refreshGenLabels(root, panel));
+    root.children.forEach((child) => BASE_POSITION.set(child, { x: child.position.x, y: child.position.y }));
     return root;
 }
 
-/** 依主體尺寸把左區撐滿（左到右欄、上到下），並重畫底板；只改外框，樹內容維持置中 */
+/** 建樹時記下每個子節點的設計位置，縮放時從這裡重算（每次開啟都可重複套用，不會越縮越小） */
+const BASE_POSITION = new WeakMap<Node, { x: number; y: number }>();
+
+/** 依主體尺寸把左區撐滿（左到右欄、上到下），並重畫底板；區域窄時樹內容等比縮小，寬時維持置中 */
 function fitRegion(root: Node, region: Ds3BloodlineRegion): void {
     root.setPosition(region.x, 0, root.position.z);
     root.getComponent(UITransform)?.setContentSize(region.width, region.height);
     root.getChildByName('LineGraphics')?.getComponent(UITransform)?.setContentSize(region.width, region.height);
+    const scale = ds3ContentScale(region);
+    root.children.forEach((child) => {
+        const base = BASE_POSITION.get(child);
+        if (!base) return;
+        child.setPosition(base.x * scale, base.y * scale, child.position.z);
+        child.setScale(scale, scale, 1);
+    });
     const background = root.getComponent(Graphics);
     if (!background) return;
     background.clear();
