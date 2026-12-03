@@ -19078,5 +19078,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10633.md",
     "title": "[PROG-2-10633] P23-E03 季末發薪流程",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3613",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10647.md",
+    "title": "[PROG-2-10647] 傳承卡 A 開蒙流程接線",
+    "category": "task"
   }
 ]

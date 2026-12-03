@@ -31,3 +31,4 @@
 | `doc_task_3605` | docs/agent-briefs/tasks/PROG/PROG-2-10628.md | [PROG-2-10628] 包23 M2 武將市場買賣決策純函式 |
 | `doc_task_3606` | docs/agent-briefs/tasks/PROG/PROG-2-10629.md | [PROG-2-10629] 包23 M2 黃金換糧草比率浮動 |
 | `doc_task_3607` | docs/agent-briefs/tasks/PROG/PROG-2-10633.md | [PROG-2-10633] P23-E03 季末發薪流程 |
+| `doc_task_3613` | docs/agent-briefs/tasks/PROG/PROG-2-10647.md | [PROG-2-10647] 傳承卡 A 開蒙流程接線 |
