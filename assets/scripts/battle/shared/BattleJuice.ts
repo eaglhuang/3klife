@@ -140,6 +140,10 @@ export interface BattleJuiceConfig {
     critTiltDeg: number;
     /** 同類跳字超過上限時，被擠掉的最舊字改用這個秒數快速淡出（PROG-2-10363）；0 為舊版直接消失。 */
     evictFadeSec: number;
+    /** 同一錨點（單位）同時存活的字數上限（PROG-2-10643）；超過時最舊字快速淡出、新字沿用其格子。夾在 1～5（與錯開格數相同）。 */
+    anchorSlotCap: number;
+    /** 錨點超額時最舊字的快速淡出秒數（PROG-2-10643）；0 為直接回收。 */
+    anchorEvictFadeSec: number;
     /** 範圍招同幀多字的跨單位錯開（PROG-2-10588）：新字與畫面上仍在的字重疊時，往下／左右挪開。false 為舊版不挪。 */
     spreadEnabled: boolean;
     /** 每一步往下挪的像素；左右挪動用 spreadStepXPx。 */
@@ -247,7 +251,7 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
-  floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9, evictFadeSec: 0.16, spreadEnabled: false, spreadStepYPx: 34, spreadStepXPx: 34, spreadMaxTries: 4, spreadMarginPx: 4 },
+  floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9, evictFadeSec: 0.16, anchorSlotCap: 5, anchorEvictFadeSec: 0.1, spreadEnabled: false, spreadStepYPx: 34, spreadStepXPx: 34, spreadMaxTries: 4, spreadMarginPx: 4 },
 };
 
 let activeJuice: BattleJuiceConfig = DEFAULT_BATTLE_JUICE;
@@ -419,6 +423,8 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       critOffsetYPx: num(fp.critOffsetYPx, -200, 200, d.floatPop.critOffsetYPx),
       critTiltDeg: num(fp.critTiltDeg, 0, 45, d.floatPop.critTiltDeg),
       evictFadeSec: num(fp.evictFadeSec, 0, 1, d.floatPop.evictFadeSec),
+      anchorSlotCap: Math.round(num(fp.anchorSlotCap, 1, 5, d.floatPop.anchorSlotCap)),
+      anchorEvictFadeSec: num(fp.anchorEvictFadeSec, 0, 1, d.floatPop.anchorEvictFadeSec),
       spreadEnabled: bool(fp.spreadEnabled, d.floatPop.spreadEnabled),
       spreadStepYPx: num(fp.spreadStepYPx, 4, 120, d.floatPop.spreadStepYPx),
       spreadStepXPx: num(fp.spreadStepXPx, 0, 120, d.floatPop.spreadStepXPx),
@@ -539,6 +545,16 @@ export function floatCritTiltDeg(cfg: BattleJuiceConfig = activeJuice): number {
 /** 同類跳字超過上限時，被擠掉的最舊字的快速淡出秒數；0 為直接消失（舊版）。 */
 export function floatEvictFadeSec(cfg: BattleJuiceConfig = activeJuice): number {
   return cfg.floatPop.evictFadeSec;
+}
+
+/** 同一錨點同時存活的字數上限（PROG-2-10643）；超過時最舊字快速淡出再讓出格子。 */
+export function floatAnchorSlotCap(cfg: BattleJuiceConfig = activeJuice): number {
+  return cfg.floatPop.anchorSlotCap;
+}
+
+/** 錨點超額時最舊字的快速淡出秒數（PROG-2-10643）；0 為直接回收。 */
+export function floatAnchorEvictFadeSec(cfg: BattleJuiceConfig = activeJuice): number {
+  return cfg.floatPop.anchorEvictFadeSec;
 }
 
 /** 範圍招跨單位錯開參數（PROG-2-10588）；關閉時 enabled=false，呼叫端不挪字。 */
