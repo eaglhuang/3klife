@@ -19080,9 +19080,27 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3613",
+    "id": "doc_task_3610",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10636.md",
+    "title": "[PROG-2-10636] P23-E04 季末發薪糧草扣減",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3611",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10645.md",
+    "title": "[PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3614",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10647.md",
     "title": "[PROG-2-10647] 傳承卡 A 開蒙流程接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3615",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10642.md",
+    "title": "[PROG-2-10642] 戰場畫面與場景盤點與優化（12/03）",
     "category": "task"
   }
 ]

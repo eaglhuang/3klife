@@ -146,7 +146,7 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
     suite.test('安撫（送禮）：消耗一件禮物、回復忠誠，欠薪保留，府庫與錢包不變', () => {
         const state = withTreasury(10, 0);
         const relief = applyPayrollRelief({
-            eventId: 'R-1', timestamp: 1, state, unpaid: [{ generalId: 'g2', owedGold: 30 }],
+            eventId: 'R-1', timestamp: 1, state, unpaid: [{ generalId: 'g2', owedGold: 30, owedGrain: 0 }],
             generalId: 'g2', kind: 'gift', giftItemId: 'wine', params: PARAMS,
         });
         assert.equals(true, relief.ok);
@@ -158,7 +158,7 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
     });
 
     suite.test('安撫（補發）：府庫補付欠額、欠薪清除、回復扣掉的忠誠；府庫不足則拒絕且狀態不變', () => {
-        const unpaid = [{ generalId: 'g2', owedGold: 30 }];
+        const unpaid = [{ generalId: 'g2', owedGold: 30, owedGrain: 0 }];
         const ok = applyPayrollRelief({
             eventId: 'R-2', timestamp: 1, state: withTreasury(50, 0), unpaid, generalId: 'g2', kind: 'backpay', params: PARAMS,
         });
@@ -199,6 +199,101 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         if (!result.ok) return;
         assert.equals(0, result.state.treasury.gold);
         assert.equals(0, result.ledger.length);
+    });
+
+    suite.test('糧草薪水由府庫消耗（consumption）：糧草扣減＝糧薪總和，武將不得糧草，金總量守恆', () => {
+        const start: EconomySaveSlice = { treasury: { gold: 300, grain: 100 }, personalGold: {} };
+        const result = runSeasonPayroll(baseInput({
+            state: start,
+            roster: [{ generalId: 'g1', salaryGold: 50, salaryGrain: 20 }, { generalId: 'g2', salaryGold: 30, salaryGrain: 5 }],
+        }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(100 - 25, result.state.treasury.grain);
+        assert.equals(300 - 80, result.state.treasury.gold);
+        assert.equals(50, result.state.personalGold.g1);
+        assert.equals(30, result.state.personalGold.g2);
+        assert.equals(totalGold(start), totalGold(result.state));
+        assert.equals(2, result.ledger.filter((e) => e.consumption === 'grain-salary').length);
+        assert.equals(0, result.unpaid.length);
+    });
+
+    suite.test('糧草剛好足夠：全額領到、糧草歸零並標記強制下架、無欠薪', () => {
+        const result = runSeasonPayroll(baseInput({
+            state: withTreasury(300, 20),
+            roster: [{ generalId: 'g1', salaryGold: 50, salaryGrain: 20 }],
+        }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(0, result.state.treasury.grain);
+        assert.equals(50, result.state.personalGold.g1);
+        assert.equals(true, result.flags.grainDepleted);
+        assert.equals(false, result.flags.hardTimes);
+        assert.equals(0, result.unpaid.length);
+    });
+
+    suite.test('糧草不足：整筆欠薪（黃金也不扣）、記 owedGold＋owedGrain、扣忠誠、清貧旗標；前段已領者不受影響', () => {
+        const start = withTreasury(300, 19);
+        const result = runSeasonPayroll(baseInput({
+            state: start,
+            roster: [
+                { generalId: 'g1', salaryGold: 50, salaryGrain: 10 },
+                { generalId: 'g2', salaryGold: 30, salaryGrain: 10 },
+            ],
+        }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(50, result.state.personalGold.g1);
+        assert.equals(undefined, result.state.personalGold.g2);
+        assert.equals(300 - 50, result.state.treasury.gold);
+        assert.equals(19 - 10, result.state.treasury.grain);
+        assert.equals(true, result.flags.hardTimes);
+        assert.equals(1, result.unpaid.length);
+        assert.equals(30, result.unpaid[0].owedGold);
+        assert.equals(10, result.unpaid[0].owedGrain);
+        assert.equals(-PARAMS.unpaidLoyaltyPenalty, result.loyaltyDeltas[0].delta);
+        assert.equals(totalGold(start), totalGold(result.state));
+    });
+
+    suite.test('補發：府庫同時補付黃金與糧草，欠薪清除；糧草不足時拒絕且狀態不變', () => {
+        const unpaid = [{ generalId: 'g2', owedGold: 30, owedGrain: 10 }];
+        const ok = applyPayrollRelief({
+            eventId: 'R-G1', timestamp: 1, state: { treasury: { gold: 50, grain: 10 }, personalGold: {} },
+            unpaid, generalId: 'g2', kind: 'backpay', params: PARAMS,
+        });
+        assert.equals(true, ok.ok);
+        if (!ok.ok) return;
+        assert.equals(20, ok.state.treasury.gold);
+        assert.equals(0, ok.state.treasury.grain);
+        assert.equals(30, ok.state.personalGold.g2);
+        assert.equals(0, ok.unpaid.length);
+
+        const short = applyPayrollRelief({
+            eventId: 'R-G2', timestamp: 1, state: { treasury: { gold: 50, grain: 9 }, personalGold: {} },
+            unpaid, generalId: 'g2', kind: 'backpay', params: PARAMS,
+        });
+        assert.equals(false, short.ok);
+    });
+
+    suite.test('舊存檔缺欄位：名冊無 salaryGrain 視為 0（不扣糧）；欠薪紀錄缺 owedGrain 補發只付黃金', () => {
+        const start = withTreasury(100, 5);
+        const result = runSeasonPayroll(baseInput({ state: start, roster: [{ generalId: 'g1', salaryGold: 50 }] }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(5, result.state.treasury.grain);
+        assert.equals(50, result.state.treasury.gold);
+        assert.equals(50, result.state.personalGold.g1);
+        assert.equals(0, result.ledger.filter((e) => e.consumption !== undefined).length);
+
+        const legacy = [{ generalId: 'g2', owedGold: 30 } as unknown as { generalId: string; owedGold: number; owedGrain: number }];
+        const relief = applyPayrollRelief({
+            eventId: 'R-LEG', timestamp: 1, state: withTreasury(50, 0), unpaid: legacy, generalId: 'g2', kind: 'backpay', params: PARAMS,
+        });
+        assert.equals(true, relief.ok);
+        if (!relief.ok) return;
+        assert.equals(20, relief.state.treasury.gold);
+        assert.equals(0, relief.state.treasury.grain);
+        assert.equals(30, relief.state.personalGold.g2);
     });
 
     return suite;
