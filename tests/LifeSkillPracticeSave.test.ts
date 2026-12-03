@@ -166,5 +166,20 @@ export function createLifeSkillPracticeSaveSuite(): TestSuite {
         assert.equals(new LifeSkillBook(CFG, PROF).exp(id, SKILL) + 12, reloaded.exp[id][SKILL]);
     });
 
+    suite.test('只存在舊 ID（zhang_fei）的存檔：併入正式 id 後仍補齊起始種子（重現小豆複驗）', () => {
+        const legacy = 'zhang_fei';
+        const formal = 'zhang-fei';
+        const save = { [legacy]: { smithing: 10 }, [LIFE_WORKS_SAVE_KEY]: undefined } as unknown as LifeSkillsSave;
+        const split = splitLifeSkillsSave(save);
+        const merged = mergeLifeSkillsSave(split.exp, new LifeWorksLedger(), split.quota);
+        const out = applyPracticeResult(merged, formal, 'smithing', res(0));
+        const seed = new LifeSkillBook(CFG, PROF).exp(formal, 'smithing');
+        const seedCooking = new LifeSkillBook(CFG, PROF).exp(formal, 'cooking_brew');
+        const row = out.save![formal] as Record<string, number>;
+        // 期望：舊 ID 的 10 點是額外練習，併入起始種子（鍛造 seed+10），料理仍為起始值
+        assert.equals(seed + 10, row['smithing']);
+        assert.equals(seedCooking, row['cooking_brew']);
+    });
+
     return suite;
 }

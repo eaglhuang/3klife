@@ -17,6 +17,9 @@ import {
     type SlotAssignment, type WorldFirstPort, type FirstFinder,
 } from './LifeRecipes';
 import { LifeSkillCatalog } from './LifeSkillCatalog';
+import { DEFAULT_LIFE_SKILLS, LifeSkillBook } from './LifeSkills';
+
+const LIFE_SKILL_IDS: string[] = DEFAULT_LIFE_SKILLS.skills.map(s => s.id);
 import { makeRng, pickWeighted } from './LifeSeedRng';
 import { emptyPracticeQuota, normalizePracticeQuota, PRACTICE_QUOTA_SAVE_KEY, type PracticeQuotaState } from './LifeSkillPracticeQuota';
 
@@ -429,6 +432,8 @@ function addExpRecords(into: Record<string, number>, from: Record<string, unknow
 
 export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot; quota: PracticeQuotaState } {
     const exp: Record<string, Record<string, number>> = {};
+    // 舊 ID（生活層 id）的經驗是「起始種子之上的額外練習」；正式 id 的存檔則是絕對值
+    const legacyExp: Record<string, Record<string, number>> = {};
     let works: LifeWorksSnapshot | undefined;
     let quota: PracticeQuotaState = emptyPracticeQuota();
     if (saved) {
@@ -437,10 +442,28 @@ export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<strin
             else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
             else {
                 const key = realGeneralKeyOf(k);
-                exp[key] ??= {};
-                addExpRecords(exp[key], saved[k] as Record<string, unknown>);
+                if (key === k) {
+                    exp[key] ??= {};
+                    addExpRecords(exp[key], saved[k] as Record<string, unknown>);
+                } else {
+                    legacyExp[key] ??= {};
+                    addExpRecords(legacyExp[key], saved[k] as Record<string, unknown>);
+                }
             }
         }
+    }
+    // 只要有舊 ID 經驗或正式 id 缺技能欄位，缺的技能先補起始種子，再加上舊 ID 的額外練習（否則 entry 存在會跳過種子）
+    const seedBook = new LifeSkillBook();
+    for (const key of new Set([...Object.keys(legacyExp), ...Object.keys(exp)])) {
+        const legacy = legacyExp[key];
+        const row = (exp[key] ??= {});
+        // 只有舊 ID 經驗併入時才補起始種子（舊 ID 的經驗是種子之上的額外練習）；其餘 entry 維持原樣
+        if (legacy) {
+            for (const skill of LIFE_SKILL_IDS) {
+                if (row[skill] === undefined) row[skill] = seedBook.exp(key, skill);
+            }
+        }
+        if (legacy) addExpRecords(row, legacy);
     }
     // 練習次數同樣併回正式 id（共用一季 3 次上限，兩邊計數相加）
     const counts: Record<string, number> = {};
