@@ -7,7 +7,8 @@
  *   並標記「清貧共苦」旗標；糧草見底標記「強制下架」旗標。
  * - 本模組不直接改他系統內部狀態；背包扣除、忠誠變動、事件發送皆由呼叫端依回傳值執行。
  * - 所有數值 provisional（見 assets/resources/data/season-payroll.provisional.json）。
- * - 糧草薪水：E01 帳本尚無「消耗」分類，糧草配給本卡不扣減，僅以 grainDepleted 旗標表達；待 PM 裁決後補。
+ * - 糧草薪水（PROG-2-10636）：roster.salaryGrain 由府庫糧草消耗（consumption: grain-salary）扣減，與黃金同批原子套用；
+ *   糧草不足即與黃金不足同樣欠薪（扣忠誠、清貧旗標）。糧草見底另以 grainDepleted 旗標表達。
  */
 import { applyWalletDeltas, convertFoodToGrain } from './EconomyWalletModel';
 import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
@@ -32,6 +33,8 @@ export interface PayrollRosterEntry {
     generalId: string;
     /** 本季應發黃金薪水（金，正整數；0 表示無薪）。 */
     salaryGold: number;
+    /** 本季應發糧草薪水（糧，正整數；省略或 0 表示無糧薪）；由府庫糧草消耗（consumption: grain-salary）。 */
+    salaryGrain?: number;
 }
 
 export interface SeasonPayrollInput {
@@ -51,6 +54,8 @@ export interface SeasonPayrollInput {
 export interface PayrollUnpaid {
     generalId: string;
     owedGold: number;
+    /** 欠付糧草薪水（糧；沒有糧薪者為 0）。 */
+    owedGrain: number;
 }
 
 export interface PayrollLoyaltyDelta {
@@ -60,7 +65,7 @@ export interface PayrollLoyaltyDelta {
 }
 
 export interface PayrollFlags {
-    /** 清貧共苦：府庫黃金不足以發足薪水。 */
+    /** 清貧共苦：府庫黃金或糧草不足以發足薪水。 */
     hardTimes: boolean;
     /** 強制下架：糧草見底（治理層據此下架食物供應）。 */
     grainDepleted: boolean;
@@ -141,15 +146,14 @@ export function runSeasonPayroll(input: SeasonPayrollInput): SeasonPayrollResult
     const loyaltyDeltas: PayrollLoyaltyDelta[] = [];
     let hardTimes = false;
     for (const entry of input.roster) {
-        if (!isPositiveInt(entry.salaryGold)) continue;
-        const pay: WalletDelta[] = [
-            { eventId: `${input.eventId}:pay:${entry.generalId}`, account: { kind: 'treasury' }, currency: 'gold', delta: -entry.salaryGold, reason: `季末薪水發放：${entry.generalId}`, timestamp: input.timestamp },
-            { eventId: `${input.eventId}:pay:${entry.generalId}`, account: { kind: 'personal', generalId: entry.generalId }, currency: 'gold', delta: entry.salaryGold, reason: `季末薪水入帳：${entry.generalId}`, timestamp: input.timestamp },
-        ];
+        const goldPay = isPositiveInt(entry.salaryGold) ? entry.salaryGold : 0;
+        const grainPay = isPositiveInt(entry.salaryGrain) ? entry.salaryGrain : 0;
+        if (goldPay === 0 && grainPay === 0) continue;
+        const pay = buildSalaryDeltas(input.eventId, input.timestamp, entry.generalId, goldPay, grainPay, `季末薪水發放：${entry.generalId}`);
         const applied = applyWalletDeltas(state, pay);
         if (!applied.ok) {
             hardTimes = true;
-            unpaid.push({ generalId: entry.generalId, owedGold: entry.salaryGold });
+            unpaid.push({ generalId: entry.generalId, owedGold: goldPay, owedGrain: grainPay });
             loyaltyDeltas.push({ generalId: entry.generalId, delta: -input.params.unpaidLoyaltyPenalty, reason: '季末欠薪' });
             continue;
         }
@@ -169,6 +173,24 @@ export function runSeasonPayroll(input: SeasonPayrollInput): SeasonPayrollResult
         loyaltyDeltas,
         marketFailures,
     };
+}
+
+/**
+ * 組出一位武將的薪水分錄：黃金由府庫轉入個人錢包（內部轉移，淨額 0）；
+ * 糧草由府庫消耗（consumption: grain-salary），武將錢包不承載糧草。金與糧同批原子套用。
+ */
+function buildSalaryDeltas(eventId: string, timestamp: number, generalId: string, gold: number, grain: number, goldReason: string): WalletDelta[] {
+    const batch: WalletDelta[] = [];
+    if (gold > 0) {
+        batch.push(
+            { eventId: `${eventId}:pay:${generalId}`, account: { kind: 'treasury' }, currency: 'gold', delta: -gold, reason: goldReason, timestamp },
+            { eventId: `${eventId}:pay:${generalId}`, account: { kind: 'personal', generalId }, currency: 'gold', delta: gold, reason: goldReason.replace('發放', '入帳'), timestamp },
+        );
+    }
+    if (grain > 0) {
+        batch.push({ eventId: `${eventId}:ration:${generalId}`, account: { kind: 'treasury' }, currency: 'grain', delta: -grain, reason: `季末糧草薪水：${generalId}`, timestamp, consumption: 'grain-salary' });
+    }
+    return batch;
 }
 
 export type PayrollReliefKind = 'gift' | 'backpay';
@@ -217,10 +239,7 @@ export function applyPayrollRelief(input: PayrollReliefInput): PayrollReliefResu
             ledger: [],
         };
     }
-    const pay: WalletDelta[] = [
-        { eventId: input.eventId, account: { kind: 'treasury' }, currency: 'gold', delta: -owed.owedGold, reason: `欠薪補發：${input.generalId}`, timestamp: input.timestamp },
-        { eventId: input.eventId, account: { kind: 'personal', generalId: input.generalId }, currency: 'gold', delta: owed.owedGold, reason: `欠薪補發入帳：${input.generalId}`, timestamp: input.timestamp },
-    ];
+    const pay = buildSalaryDeltas(input.eventId, input.timestamp, input.generalId, owed.owedGold, owed.owedGrain, `欠薪補發：${input.generalId}`);
     const applied = applyWalletDeltas(input.state, pay);
     if (!applied.ok) return { ok: false, reason: applied.reason };
     return {
