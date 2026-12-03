@@ -19074,6 +19074,24 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3607",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10633.md",
+    "title": "[PROG-2-10633] P23-E03 季末發薪流程",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3610",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10636.md",
+    "title": "[PROG-2-10636] P23-E04 季末發薪糧草扣減",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3611",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10645.md",
+    "title": "[PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3608",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
     "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
