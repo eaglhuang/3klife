@@ -1744,7 +1744,7 @@
           },
           {
             "version": "0010",
-            "status": "review-pending",
+            "status": "superseded",
             "file": "standing/huang_yue_ying__黃月英__standing_0010.png",
             "sha256": "d48604e9a7cd73f8a756a39e6e38e1412fa6eddb233cde4a3317beef753694b7",
             "canvas": "1024x1536 RGBA",
@@ -1840,7 +1840,7 @@
           },
           {
             "version": "0010",
-            "status": "review-pending",
+            "status": "superseded",
             "file": "battle/huang_yue_ying__黃月英__battle_0010.png",
             "sha256": "7ff41c098d8430980819e129c537c63b10d5faadcf482b0a9c88e106520fdf20",
             "canvas": "1024x1536 RGBA",
