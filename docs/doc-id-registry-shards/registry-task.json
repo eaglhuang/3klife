@@ -19128,6 +19128,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3629",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10662.md",
+    "title": "[PROG-2-10662] 傳承稱號接線純邏輯",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3631",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10665.md",
     "title": "[PROG-2-10665] 呂玲綺新候選入庫",
@@ -19152,9 +19158,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3629",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10662.md",
-    "title": "[PROG-2-10662] 傳承稱號接線純邏輯",
+    "id": "doc_task_3637",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10683.md",
+    "title": "[PROG-2-10683] 家族傳承雙層規格書納入分片管理",
     "category": "task"
   }
 ]
