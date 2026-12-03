@@ -193,6 +193,56 @@ export function createYearEndCeremonyDataSuite(): TestSuite {
         assert.isTrue(session.silverLedger.silverBalance() > silver);
     });
 
+    /** 以同一份存檔重開遊戲（模擬重整頁面），回傳新的 API 與讀回的 session */
+    async function reloadBundle(adapter: MemoryStorageAdapter) {
+        const loaded = new GameSession(5);
+        loaded.setRosterStore(new InMemoryRosterStore());
+        loaded.setSaveService(new PlayerSaveService(adapter));
+        loaded.setAutoSave(false);
+        loaded.setGeneralTemplates(generals);
+        loaded.configureFamily(readJson('assets/resources/data/family-config.json'));
+        loaded.configureOccupancyMatrix(readJson('assets/resources/data/occupancy-matrix.json'));
+        await loaded.load();
+        const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
+        bundle.setWallet(new SilverRoutedWallet(fakeGacha(), loaded.silverLedger));
+        bundle.setItemAuthority(loaded.itemAuthority());
+        bundle.setRewardAuthority(loaded.rewardAuthority());
+        bundle.setRewardConfig(rewardConfig);
+        return { session: loaded, api: bundle.api };
+    }
+
+    suite.test('領獎後存檔：重新載入存檔再領不再入帳（grantKey 跨重整保留）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const { session, api } = await newBundle();
+        session.setSaveService(new PlayerSaveService(adapter));
+        const result = resultWithScore(1, 1100);
+        const first = await claimYearEndRewards(api, result, () => session.save());
+        assert.isTrue(first.ok);
+        assert.isTrue(first.silver > 0);
+        const reloaded = await reloadBundle(adapter);
+        const silverAfterReload = reloaded.session.silverLedger.silverBalance();
+        const again = await claimYearEndRewards(reloaded.api, result, () => reloaded.session.save());
+        assert.isTrue(again.ok);
+        assert.isTrue(again.alreadyClaimed);
+        assert.equals(0, again.silver);
+        assert.equals(silverAfterReload, reloaded.session.silverLedger.silverBalance());
+    });
+
+    suite.test('領獎未存檔時重整會重複入帳（對照組：證明上一條測試確實擋下這個缺口）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const { session, api } = await newBundle();
+        session.setSaveService(new PlayerSaveService(adapter));
+        await session.save();
+        const result = resultWithScore(1, 1100);
+        const first = await claimYearEndRewards(api, result);
+        assert.isTrue(first.silver > 0);
+        // 領完沒有存檔：重整後讀到的是領獎前的存檔，grantKey 也不在
+        const reloaded = await reloadBundle(adapter);
+        const again = await claimYearEndRewards(reloaded.api, result);
+        assert.isTrue(again.ok);
+        assert.isTrue(again.silver > 0);
+    });
+
     suite.test('驚喜獎加發 500 銀兩，且驚喜與名次分開記帳', async () => {
         const { session, api } = await newBundle();
         const before = session.silverLedger.silverBalance();

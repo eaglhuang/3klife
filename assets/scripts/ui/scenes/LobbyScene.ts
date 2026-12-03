@@ -4128,7 +4128,7 @@ export class LobbyScene extends Component {
         if (!result || !panel || this._ceremonyClaiming) return;
         this._ceremonyClaiming = true;
         try {
-            const outcome = await claimYearEndRewards(services().api, result);
+            const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
             if (!outcome.ok) {
                 panel.showClaimMessage(this._panelT('ui.ceremony.claim_failed'));
                 return;
