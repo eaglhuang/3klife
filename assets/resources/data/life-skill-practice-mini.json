@@ -3,6 +3,7 @@
   "id": "LIFE_SKILL_PRACTICE_MINI",
   "provisional": true,
   "durationSecMax": 30,
+  "quota": { "schema": "life-skill-practice-quota.v1", "provisional": true, "perGeneralPerSeason": 3 },
   "outcomeMultipliers": { "success": 1.5, "draw": 1.0, "fail": 0.5 },
   "games": {
     "smithing": { "input": "tap", "targetHits": 5, "successHitsMin": 4, "drawHitsMin": 2, "baseExp": 20, "maxBonusExp": 10 },

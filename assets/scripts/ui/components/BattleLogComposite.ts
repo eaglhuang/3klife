@@ -23,6 +23,7 @@ import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, 
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { EVENT_NAMES } from '../../core/config/Constants';
@@ -84,9 +85,17 @@ export class BattleLogComposite extends CompositePanel {
 
     // ── 生命週期 ─────────────────────────────────────────────────────────────
 
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('BattleLogComposite');
+
     async onLoad(): Promise<void> {
         services().initialize(this.node);
+        this._touchEnlarge.load();
         await this.mount();
+    }
+
+    /** 小螢幕（如 812x375）放大戰報控制列；1920 不套用（PROG-2-10634） */
+    protected update(): void {
+        this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {
