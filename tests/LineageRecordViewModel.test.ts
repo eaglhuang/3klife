@@ -1,5 +1,5 @@
 import { buildLineageRecordViewModel, type LineageRecordInput } from '../assets/scripts/core/systems/LineageRecordViewModel';
-import { buildLineageTreePageViewModel } from '../assets/scripts/core/systems/LineageTreePageModel';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePersonInput } from '../assets/scripts/core/systems/LineageTreePageModel';
 import { buildLineageHouseViewModel } from '../assets/scripts/core/systems/LineageHouseModel';
 import { TestSuite, assert } from './TestRunner';
 
@@ -175,6 +175,50 @@ suite.test('傳承頁：只拜一位時另一格仍為尚未拜師；缺性別�
     assert.equals(vm.cells[1].title, null);
     assert.equals(vm.cells[2].summary.key, 'lineage.tree.empty');
     assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('傳承頁配對（PROG-2-10687）：開蒙紀錄的一男一女配對填入傳承師格，前輩仍為未知', () => {
+    const people: Record<string, LineageTreePersonInput> = {
+        guanyu: { id: 'guanyu', name: '關羽', gender: 'male', taughtCount: 1 },
+        diaochan: { id: 'diaochan', name: '貂蟬', gender: 'female', taughtCount: 0 },
+    };
+    const input = lineageTreeInputFromGeneral({ id: 'child_a', name: '趙小機', gender: 'male' }, {
+        kaimengRecord: { childId: 'child_a', mentorAId: 'guanyu', mentorBId: 'diaochan' },
+        lookupPerson: (id) => people[id],
+    });
+    const vm = buildLineageTreePageViewModel(input);
+    assert.equals(vm.pickHint, null);
+    assert.equals(vm.cells[1].name, '關羽');
+    assert.equals(vm.cells[2].name, '貂蟬');
+    assert.equals(vm.cells[2].gender, 'female');
+    assert.equals(vm.cells[3].summary.key, 'lineage.tree.predecessorUnknown');
+});
+
+suite.test('傳承頁配對：只查到一位時另一格維持空格與說明字', () => {
+    const vm = buildLineageTreePageViewModel(lineageTreeInputFromGeneral({ id: 'child_c', name: '趙小順' }, {
+        kaimengRecord: { childId: 'child_c', mentorAId: 'guanyu', mentorBId: 'gone' },
+        lookupPerson: (id) => (id === 'guanyu' ? { id, name: '關羽', gender: 'male' } : null),
+    }));
+    assert.equals(vm.cells[1].empty, false);
+    assert.equals(vm.cells[2].empty, true);
+    assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('傳承頁配對：無配對、舊紀錄缺欄位、查不到人或未傳 options 時仍只有本人（舊存檔不報錯）', () => {
+    const general = { id: 'child_b', name: '趙小寶', gender: 'male' };
+    const lookup = (): LineageTreePersonInput => ({ id: 'x', name: 'x' });
+    const noRecord = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, { kaimengRecord: null, lookupPerson: lookup }));
+    assert.equals(noRecord.cells[1].empty, true);
+    assert.equals(noRecord.pickHint?.key, 'lineage.tree.pickHint');
+    const oldRecord = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, { kaimengRecord: { childId: 'child_b' }, lookupPerson: lookup }));
+    assert.equals(oldRecord.cells[2].empty, true);
+    const unknown = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, {
+        kaimengRecord: { childId: 'child_b', mentorAId: 'gone', mentorBId: 'gone2' },
+        lookupPerson: () => null,
+    }));
+    assert.equals(unknown.cells[1].empty, true);
+    assert.equals(unknown.cells[2].empty, true);
+    assert.equals(lineageTreeInputFromGeneral(general).mentors, undefined);
 });
 
 suite.test('世家頁：無資料（舊存檔）仍給完整結構，父母未知、配偶與子嗣為空狀態', () => {
