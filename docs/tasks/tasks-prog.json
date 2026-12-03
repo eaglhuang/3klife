@@ -23784,6 +23784,35 @@
       "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
     },
     {
+      "id": "PROG-2-10667",
+      "title": "提交 Cocos MCP 埠號 28113",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "chore",
+      "phase": "M2",
+      "created": "2026-12-03",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-03T22:58:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "description": "使用者裁定提交 Cocos MCP 埠號 28113：settings/mcp-server.json 同步主目錄編輯器版本",
+      "related": [],
+      "depends": [],
+      "notes": "2026-12-03 | 狀態: done | 驗證: compute-gate standard exit 0 | 變更: settings/mcp-server.json | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-10667.md"
+      },
+      "deliverables": [
+        "settings/mcp-server.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10667.md"
+      ],
+      "completed_at": "2026-12-03T23:30:00+08:00",
+      "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
+    },
+    {
       "doc_id": "",
       "id": "P23-C03",
       "title": "包23 C03 兩城切換接上大廳城池卡",
@@ -23821,8 +23850,8 @@
   ],
   "summary": {
     "done": 390,
-    "in_progress": 8,
+    "in_progress": 9,
     "open": 86,
-    "total": 533
+    "total": 534
   }
 }

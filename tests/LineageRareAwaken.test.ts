@@ -33,10 +33,10 @@ suite.test('夫妻傳承師的覺醒門檻提高到 0.25', () => {
     assert.isFalse(resolveChildRareTrait({ isCoupleMentor: false, rng: fixed(0.2) }).awakened);
 });
 
-suite.test('未覺醒者進入萌芽，萌芽數從 0 開始', () => {
+suite.test('未覺醒者進入萌芽，萌芽數從 1 開始', () => {
     const state = resolveChildRareTrait({ isCoupleMentor: false, rng: fixed(0.99) });
     assert.isFalse(state.awakened);
-    assert.equals(0, state.stacks);
+    assert.equals(1, state.stacks, '萌芽就算 1');
 });
 
 suite.test('覺醒判定只呼叫注入的 rng 一次（不自行取亂數）', () => {
@@ -60,9 +60,7 @@ suite.test('覺醒機率夾在 [0, 1]：超過 1 時必覺醒，低於 0 時永�
 
 suite.test('萌芽疊代每次 +1，疊到 awakenStacks（3）時覺醒', () => {
     let state = resolveChildRareTrait({ isCoupleMentor: false, rng: fixed(0.99) });
-    state = advanceRareSprout(state);
-    assert.equals(1, state.stacks);
-    assert.isFalse(state.awakened);
+    assert.equals(1, state.stacks, '未覺醒從萌芽 1 起算');
     state = advanceRareSprout(state);
     assert.equals(2, state.stacks);
     assert.isFalse(state.awakened);
@@ -81,8 +79,9 @@ suite.test('已覺醒者再疊代不變，萌芽數也不再增加', () => {
 suite.test('萌芽疊代門檻可由設定覆寫', () => {
     const config = { awakenChance: 0.15, awakenStacks: 1, coupleBonus: 0.1 };
     const state = advanceRareSprout({ awakened: false, stacks: 0 }, config);
+    // 舊狀態萌芽 0（改版前）視為 1 起算，再 +1 得 2，達 awakenStacks(1) 即覺醒
     assert.isTrue(state.awakened);
-    assert.equals(1, state.stacks);
+    assert.equals(2, state.stacks);
 });
 
 export function createLineageRareAwakenSuite(): TestSuite {
