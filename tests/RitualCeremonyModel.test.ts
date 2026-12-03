@@ -9,6 +9,21 @@ import {
     type KaimengMentorCandidate,
     type RitualMentorInput,
 } from '../assets/scripts/core/systems/RitualCeremonyModel';
+import {
+    KAIMENG_RITUAL_CONFIG,
+    parseKaimengRitualConfig,
+    type KaimengRitualConfig,
+} from '../assets/scripts/core/systems/RitualCeremonyModel';
+import {
+    performKaimeng,
+    previewKaimeng,
+    queryKaimengRecord,
+    type KaimengMentorProfile,
+    type KaimengPairInput,
+} from '../assets/scripts/core/services/KaimengRiteService';
+import { normalizeLineageSlice, SHARED_BASE_SAVE_KEYS } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import { MemorySaveSlicePort } from '../assets/scripts/core/shared-base/SharedBaseLocalAdapters';
+import rawKaimengJson from '../assets/resources/data/ritual-kaimeng.json';
 import { TestSuite, assert } from './TestRunner';
 
 const suite = new TestSuite('RitualCeremonyModel');
@@ -176,6 +191,153 @@ suite.test('守門總判定：年上限、一男一女、友誼門檻依序檢�
         mentorB: { id: 'wandering', gender: 'female', friendLv: 0, exemptKind: 'WANDERING_MASTER' },
     });
     assert.isTrue(wandering.ok);
+});
+
+
+// ---- 卡 A：ritual.kaimeng 設定、服務層、lineage 存檔（PROG-2-10647） ----
+
+const profileMale: KaimengMentorProfile = { id: 'guanyu', gender: 'male', friendLv: 3, name: '關羽', shimenId: 'shimen_guan', shimenName: '關氏武館' };
+const profileFemale: KaimengMentorProfile = { id: 'diaochan', gender: 'female', friendLv: 2, name: '貂蟬', shimenId: 'shimen_diao', shimenName: '貂氏樂坊' };
+const fullRoster = [
+    { id: 'guanyu', gender: 'male' as const, available: true },
+    { id: 'diaochan', gender: 'female' as const, available: true },
+];
+
+function pairInput(over: Partial<KaimengPairInput> = {}): KaimengPairInput {
+    return {
+        childId: 'child_a',
+        year: 1,
+        mentorA: profileMale,
+        mentorB: profileFemale,
+        roster: fullRoster,
+        childAge: 5,
+        ...over,
+    };
+}
+
+suite.test('ritual-kaimeng.json 設定可解析；缺欄位或型別錯誤明確失敗（不吞錯）', () => {
+    const ok = parseKaimengRitualConfig(rawKaimengJson);
+    assert.isTrue(ok.ok);
+    assert.equals(KAIMENG_RITUAL_CONFIG.minFriendLv, 2);
+    assert.equals(KAIMENG_RITUAL_CONFIG.feeSilver, 80);
+    assert.equals(KAIMENG_RITUAL_CONFIG.policies.risk.pityPenaltyIfNoHit, -1);
+
+    const clone = JSON.parse(JSON.stringify(rawKaimengJson));
+    delete clone.policies.risk.jumpStarChanceMul;
+    const missing = parseKaimengRitualConfig(clone);
+    assert.isFalse(missing.ok);
+    if (!missing.ok) {
+        assert.equals(missing.reason, 'CONFIG_MISSING_FIELD');
+        assert.equals(missing.field, 'policies.risk.jumpStarChanceMul');
+    }
+
+    const rootMissing = JSON.parse(JSON.stringify(rawKaimengJson));
+    delete rootMissing.feeSilver;
+    const r = parseKaimengRitualConfig(rootMissing);
+    assert.isFalse(r.ok);
+    if (!r.ok) assert.equals(r.field, 'feeSilver');
+
+    const bad = JSON.parse(JSON.stringify(rawKaimengJson));
+    bad.yearlyLimit = 'three';
+    const b = parseKaimengRitualConfig(bad);
+    assert.isFalse(b.ok);
+    if (!b.ok) assert.equals(b.reason, 'CONFIG_INVALID_FIELD');
+
+    assert.isFalse(parseKaimengRitualConfig(null).ok);
+});
+
+suite.test('四拍的方針效果來自設定資料（非硬編）', () => {
+    const custom = JSON.parse(JSON.stringify(rawKaimengJson));
+    custom.policies.risk.jumpStarChanceMul = 3;
+    const parsed = parseKaimengRitualConfig(custom);
+    assert.isTrue(parsed.ok);
+    if (!parsed.ok) return;
+    const res = executeKaimengRitual({
+        childId: 'c', childSurname: '趙', childGivenName: '小機', childAge: 5, ritualDone: false,
+        mentorA: maleMentor, mentorB: femaleMentor, chosenMentorSide: 'A', policy: 'risk', compatSymbol: '◎',
+    }, parsed.config);
+    assert.isTrue(res.ok);
+    if (res.ok) assert.equals(res.outcome.beats.beat2JumpStarChanceMul, 3);
+});
+
+suite.test('舊存檔缺 lineage 鍵或欄位殘缺：正規化為預設，不拋錯', () => {
+    assert.equals(0, Object.keys(normalizeLineageSlice(undefined).kaimeng).length);
+    assert.equals(0, Object.keys(normalizeLineageSlice('garbage').teachLifetime).length);
+    const partial = normalizeLineageSlice({ teachLifetime: { guanyu: 2, bad: 'x' }, kaimeng: { c1: 'bad' } });
+    assert.equals(2, partial.teachLifetime.guanyu);
+    assert.equals(undefined, partial.teachLifetime.bad);
+    assert.equals(0, Object.keys(partial.kaimeng).length);
+    assert.equals('lineage', SHARED_BASE_SAVE_KEYS.lineage);
+
+    // 舊檔無 lineage 鍵，服務照常執行並寫入
+    const port = new MemorySaveSlicePort();
+    const res = performKaimeng({ ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A', policy: 'steady', compatSymbol: '○' }, port);
+    assert.isTrue(res.ok);
+});
+
+suite.test('開蒙服務：成功寫入紀錄、一生一次、拜師門不改姓、束脩與占用', () => {
+    const port = new MemorySaveSlicePort();
+    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'B' as const, policy: 'odd' as const, compatSymbol: '◎' as const };
+    const preview = previewKaimeng(input, port);
+    assert.isTrue(preview.gate.ok);
+    assert.equals(160, preview.feeSilverDue);
+    assert.equals('guanyu,diaochan', preview.mentorsToOccupy.join(','));
+    assert.equals(1.5, preview.policyOptions.odd.focusMul);
+
+    const res = performKaimeng(input, port);
+    assert.isTrue(res.ok);
+    if (res.ok) {
+        assert.equals('diaochan', res.record.chosenMentorId);
+        assert.equals('貂氏樂坊', res.outcome.chosenShimenName ?? '');
+        assert.equals('趙', res.outcome.childSurname);
+        assert.equals(160, res.feeSilverDue);
+    }
+    assert.equals('child_a', queryKaimengRecord(port, 'child_a')!.childId);
+
+    const again = performKaimeng(input, port);
+    assert.isFalse(again.ok);
+    if (!again.ok) assert.equals(again.reason, 'ALREADY_DONE');
+});
+
+suite.test('缺人保底（§6.5）：名冊缺性別回報延後，不同性別補位', () => {
+    const port = new MemorySaveSlicePort();
+    const noFemale = [{ id: 'guanyu', gender: 'male' as const, available: true }];
+    const input = { ...pairInput({ roster: noFemale }), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const res = performKaimeng(input, port);
+    assert.isFalse(res.ok);
+    if (!res.ok) {
+        assert.equals('ROSTER_GENDER_MISSING', res.reason);
+        assert.equals('female', res.missingGenders!.join(','));
+    }
+    assert.equals(undefined, queryKaimengRecord(port, 'child_a'));
+});
+
+suite.test('豁免傳承（家主／生父母）不計入師父次數與每年上限；一般傳承計次', () => {
+    const port = new MemorySaveSlicePort();
+    const houseHead: KaimengMentorProfile = { ...profileMale, friendLv: 0, exemptKind: 'HOUSE_HEAD' };
+    const input = { ...pairInput({ mentorA: houseHead }), childSurname: '趙', childGivenName: '小機', chosenSide: 'B' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const res = performKaimeng(input, port);
+    assert.isTrue(res.ok);
+    if (res.ok) {
+        assert.equals(0, res.titles.guanyu.lifetimeTaught, '豁免不計次');
+        assert.equals('none', res.titles.guanyu.title);
+        assert.equals(1, res.titles.diaochan.lifetimeTaught, '一般傳承計次');
+        assert.equals(KAIMENG_RITUAL_CONFIG.feeSilver, res.feeSilverDue, '家主免束脩，只收另一位');
+    }
+    const slice = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
+    assert.equals(undefined, slice.teachLifetime.guanyu);
+    assert.equals(1, slice.teachLifetime.diaochan);
+});
+
+suite.test('每位傳承師每年 3 次上限：超過即拒絕（豁免者除外）', () => {
+    const port = new MemorySaveSlicePort();
+    port.write(SHARED_BASE_SAVE_KEYS.lineage, {
+        kaimeng: {}, kaimengByYear: {}, teachLifetime: {}, teachByYear: { 'diaochan|1': 3 },
+    });
+    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const res = performKaimeng(input, port);
+    assert.isFalse(res.ok);
+    if (!res.ok) assert.equals('MENTOR_YEARLY_LIMIT', res.reason);
 });
 
 export function createRitualCeremonyModelSuite(): TestSuite {
