@@ -225,6 +225,7 @@ export function performKaimeng(
         kaimengByYear: { ...slice.kaimengByYear, [String(input.year)]: (slice.kaimengByYear[String(input.year)] ?? 0) + 1 },
         teachLifetime: { ...slice.teachLifetime },
         teachByYear: { ...slice.teachByYear },
+        houseSurnames: { ...slice.houseSurnames },
     };
     const titles: Record<string, { lifetimeTaught: number; title: TeacherTitleId }> = {};
     const bump = (p: KaimengMentorProfile, counts: boolean) => {

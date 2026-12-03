@@ -138,13 +138,14 @@ const FAMILY_CHILD_KIND: Readonly<Record<'biological' | 'adopted' | 'retainerChi
  * - 父母：名冊 fatherId／motherId；名冊找不到的父母視為未知。
  * - 配偶：家族登記表 kind = spouse，依入族順序。
  * - 子女：家族登記表非配偶成員（親生／義子／家臣子），再加上名冊上 fatherId 或 motherId 指向本人、但未登記者（視為親生）。
- * - 世家姓：目前沒有儲存欄位，不推算，傳 null（顯示「尚未立世家姓」）。
+ * - 世家姓：由呼叫端傳入（來源為傳承存檔的世家姓，見 lineageHouseSurnameOf）；未傳或 null 顯示「尚未立世家姓」。本函式不推算。
  * 本人不在名冊時回傳 null。
  */
 export function lineageHouseInputFromRoster(
     selfId: string,
     roster: readonly LineageHouseRosterEntry[],
     familyMembers: readonly LineageHouseFamilyMember[],
+    surname: string | null = null,
 ): LineageHouseInput | null {
     const byId = new Map<string, LineageHouseRosterEntry>();
     for (const entry of roster) {
@@ -189,7 +190,7 @@ export function lineageHouseInputFromRoster(
 
     return {
         self: { id: self.id, name: self.name, gender: self.gender ?? null },
-        surname: null,
+        surname,
         parents,
         spouses,
         children,

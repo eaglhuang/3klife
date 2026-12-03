@@ -270,5 +270,14 @@ suite.test('世家頁輸入：父母不在名冊視為未知；本人不在名�
     assert.equals(lineageHouseInputFromRoster('nobody', roster, family), null);
 });
 
+suite.test('世家頁輸入：世家姓由呼叫端傳入；未傳時為尚未立姓', () => {
+    const roster: LineageHouseRosterEntry[] = [{ id: 'self', name: '趙雲', gender: 'male' }];
+    const unnamed = buildLineageHouseViewModel(lineageHouseInputFromRoster('self', roster, []));
+    assert.equals(unnamed.surname.key, 'lineage.house.surnameNone');
+    const named = buildLineageHouseViewModel(lineageHouseInputFromRoster('self', roster, [], '趙'));
+    assert.equals(named.surname.key, 'lineage.house.surname');
+    assert.equals(named.surname.params?.name, '趙');
+});
+
 return suite;
 }
