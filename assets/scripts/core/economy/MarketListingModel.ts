@@ -7,7 +7,7 @@
  * 規則（provisional）：
  *   - 買賣雙方皆為武將（個人錢包）；賣方與買方不得相同。
  *   - 成交價 = 數量 × 單價（金，整數）。
- *   - 分帳委託 E01 的 buildSaleDeltas：府庫分成 saleTreasuryShare（預設 1.0＝全進府庫，賣方得 0；測試涵蓋 0.8）。
+ *   - 分帳委託 E01 的 buildSaleDeltas：府庫分成 saleTreasuryShare（預設 0.8＝府庫八成、賣家兩成，12/03 PM 裁決；測試涵蓋 1.0）。
  *   - 未成交的掛單 buyerId、settledAt 為 null。
  *   - 金＝國家府庫黃金，銀兩＝家族，不在本模型。
  */

@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-02
+> 生成日期: 2026-12-03
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -27,3 +27,6 @@
 | `doc_task_3596` | docs/agent-briefs/tasks/PROG/PROG-2-10625.md | [PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準） |
 | `doc_task_3599` | docs/agent-briefs/tasks/PROG/PROG-2-10626.md | [PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式 |
 | `doc_task_3600` | docs/agent-briefs/tasks/PROG/PROG-2-10632.md | [PROG-2-10632] 包23 M2 P23-F03 每季結算骨架 |
+| `doc_task_3604` | docs/agent-briefs/tasks/PROG/PROG-2-10631.md | [PROG-2-10631] P23-E02 市場分成預設改府庫八成 |
+| `doc_task_3605` | docs/agent-briefs/tasks/PROG/PROG-2-10628.md | [PROG-2-10628] 包23 M2 武將市場買賣決策純函式 |
+| `doc_task_3606` | docs/agent-briefs/tasks/PROG/PROG-2-10629.md | [PROG-2-10629] 包23 M2 黃金換糧草比率浮動 |
