@@ -37,3 +37,5 @@
 | `doc_task_3617` | docs/agent-briefs/tasks/PROG/PROG-2-10647.md | [PROG-2-10647] 傳承卡 A 開蒙流程接線 |
 | `doc_task_3618` | docs/agent-briefs/tasks/PROG/PROG-2-10555.md | [PROG-2-10555] 生活技能最小練習：可玩畫面原型（鍛造、釣魚） |
 | `doc_task_3619` | docs/agent-briefs/tasks/PROG/PROG-2-10642.md | [PROG-2-10642] 戰場畫面與場景盤點與優化（12/03） |
+| `doc_task_3628` | docs/agent-briefs/tasks/PROG/PROG-2-10665.md | [PROG-2-10665] 呂玲綺新候選入庫 |
+| `doc_task_3629` | docs/agent-briefs/tasks/PROG/PROG-2-10650.md | [PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03） |

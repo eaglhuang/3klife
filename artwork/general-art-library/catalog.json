@@ -1176,11 +1176,11 @@
             "version": "0008",
             "file": "avatars/lu_ling_qi__呂玲綺__avatar_0008.png",
             "status": "review-pending",
-            "sha256": "232717c1c45964848a7c43583e12d3b0e45827cf078aab3e3b19d9ff107d917e",
+            "sha256": "c3048190c539916c7474bd73d3457fa7ea8180b2a4b1f1c65dcf800849300380",
             "canvas": "256x256 RGBA",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
-            "method": "proportional crop from standing_0008; crop box [262,65,520,520] (x,y,w,h) in 1024x1536 source; premultiplied Lanczos resize to 256x256; no redraw",
-            "note": "face center x≈521 at 1024 scale, box center 522; headwear, face, neck and both shoulders in frame. PM review pending."
+            "method": "proportional crop from standing_0008; crop box [311,80,420,420] (x,y,w,h) in 1024x1536 source; premultiplied Lanczos resize to 256x256; no redraw",
+            "note": "face center x≈521 at 1024 scale, box center 521; spear blade fragment removed from left edge; headwear, face, neck and both shoulders in frame. PM review pending."
           }
         ]
       },
@@ -1267,14 +1267,20 @@
             "version": "0008",
             "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0008.png",
             "status": "review-pending",
-            "sha256": "c2b2a541bfa6bcada1450e7ac28a0319835821e8b99f054c961c93824e71f0b9",
+            "sha256": "5a07595016dd2bece98f3cc9cfa4a0ae6111d4a17ed67389e44dd711ddd2da4a",
             "canvas": "256x256 RGBA",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
-            "method": "crop-only from standing_0008; cropBox {x:352,y:93,width:340,height:340}; premultiplied Lanczos resize; no redraw",
-            "headHeightRatioEstimate": 0.75,
-            "faceHeightRatioEstimate": 0.27,
+            "method": "crop-only from standing_0008; cropBox {x:404,y:145,width:235,height:235}; premultiplied Lanczos resize; no redraw",
+            "headHeightRatioEstimate": 0.76,
+            "faceHeightRatioEstimate": 0.39,
             "faceCenterOffsetPct": 0,
-            "qc": "HEAD GATE PASS (75%) and face centered; FACE GATE FAIL: face ratio about 27% is below the 38% minimum because this source's headwear is tall relative to the face. Not a fix by crop. PM decision needed (accept as exception or pick another source). Pending PM review."
+            "qc": "Re-cropped per PM: crown wing tips and ruby kept, tall ponytail top cut; face height about 39% (passes 38% minimum); head about 76%; face centered; no redraw. Shoulders only partially visible (PM accepted). Pending PM review.",
+            "cropBox": {
+              "x": 404,
+              "y": 145,
+              "width": 235,
+              "height": 235
+            }
           }
         ]
       },
