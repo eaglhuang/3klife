@@ -196,6 +196,7 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
         cityRivals: rivalSummaryText(input.rivals),
     };
     if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate));
+    texts.citySwitchLabel = (input.translate ?? DEFAULT_TRANSLATE)('ui.cityHub.switch', '換城');
     const actives: Record<string, boolean> = { subMenu: input.openCategory !== null };
     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
     texts.subMenuTitle = open ? open.label : '';

@@ -11,6 +11,7 @@
   "ui.cityHub.none": "無",
   "ui.cityHub.arms": "兵器",
   "ui.cityHub.food": "糧食",
+  "ui.cityHub.switch": "換城",
   "_comment": "繁體中文（台灣）語系字串。key 格式：{namespace}.{context}.{id}",
   "ui.item.expire": "{0} 已過期並回收",
   "ui.back": "返回",
