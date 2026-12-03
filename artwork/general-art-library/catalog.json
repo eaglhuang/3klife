@@ -1059,13 +1059,13 @@
             "version": "0007",
             "file": "battle/lu_ling_qi__呂玲綺__battle_0007.png",
             "status": "review-pending",
-            "sha256": "2a5f01c0b71bcdb0d9f4654aa98cbc4e7975e32caf6df745a430529a4411c14e",
+            "sha256": "81049f7a802602ba97fd1c919af2836152aba780dea1694d4325b51ef223858c",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "Fangtian halberd",
             "poseLabel": "低重心前跨斜刺",
             "gaze": "forward-three-quarter",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
-            "note": "v0007：戟尾至槍尖共線；依握點校直桿身並微調戟頭位置與尺寸。人物臉、姿勢與服裝沿用 v0006；武器長約人物全高 1.07 倍，尖端略高於頭頂；保留透明背景。"
+            "note": "v0007修訂：戟尾至槍尖共線，桿軸穿過雙手握點並連續；武器略長於人物全高，尖端高於頭頂；保留透明背景。人物沿用呂玲綺既有臉部與服裝識別，依PM核准微調握姿及戰鬥姿勢。"
           },
           {
             "version": "0008",
