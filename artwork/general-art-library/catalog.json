@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-12-03",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -12602,29 +12602,45 @@
       "uid": "xiahou-shi",
       "name": "夏侯氏",
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/xiahou_shi__夏侯氏__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/xiahou_shi__夏侯氏__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "d17d5cacede5cedd44e17fb361b8cee9c843014227a6f0d4a52b11277ef0b011",
+            "canvas": "1024x1536 RGBA",
+            "note": "依 bust_0001 保留臉、髮型、綠袍與手持物，補完整全身與鞋履。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/xiahou_shi__夏侯氏__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/xiahou_shi__夏侯氏__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "f08a4d383a1c9ef7d2cd9529a24a9fc051001089b0f023d6de9d7a4ffd68c3f9",
+            "canvas": "256x256 RGBA",
+            "note": "獨立三分之四半身構圖，下緣到完整胸部底線。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "battle": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "history": [
           {
@@ -12634,6 +12650,14 @@
             "sha256": "e23f7a173e32dbbded26b7c98c8b6407e178e206fb352f7484f35c6a36dc6b61",
             "canvas": "1024x1536 PNG",
             "note": "沿用夏侯氏灰綠玫瑰襦裙與托盤提燈；轉身後撤伸手引導，候選待審。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/xiahou_shi__夏侯氏__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "1dfcfe8d37d032ad140a123853e701395a7272d0893f1f6756df4273acbb6607",
+            "canvas": "1024x1536 RGBA",
+            "note": "沿用靜態造型，呈現側身閃避並護住原有手持物的動作。"
           }
         ]
       },
@@ -12654,9 +12678,17 @@
               "height": 122
             },
             "note": "Crop-only from approved standing art; face centered at a three-quarter angle, original hair and shoulder line preserved, chest excluded."
+          },
+          {
+            "version": "0002",
+            "file": "small_avatars/xiahou_shi__夏侯氏__small_avatar_0002.png",
+            "status": "review-pending",
+            "sha256": "a1d65a1d9ec9c0c936b7c65f93b2bc3c6c0a231f16c7e5ca6ef0b1e73383287e",
+            "canvas": "256x256 RGBA",
+            "note": "獨立頭肩構圖，頭部置中並等比放大，底緣收在肩線。"
           }
         ],
-        "activeVersion": "0001"
+        "activeVersion": "0002"
       },
       "bust": {
         "activeVersion": "0001",
