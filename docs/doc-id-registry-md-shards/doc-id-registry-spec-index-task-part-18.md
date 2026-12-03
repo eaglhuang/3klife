@@ -39,6 +39,7 @@
 | `doc_task_3619` | docs/agent-briefs/tasks/PROG/PROG-2-10642.md | [PROG-2-10642] 戰場畫面與場景盤點與優化（12/03） |
 | `doc_task_3620` | docs/agent-briefs/tasks/PROG/PROG-2-10643.md | [PROG-2-10643] 戰場跳字重疊修復 |
 | `doc_task_3624` | docs/agent-briefs/tasks/PROG/PROG-2-10663.md | [PROG-2-10663] 師門成員名冊組裝純邏輯與師父候選去重呼叫端 |
+| `doc_task_3629` | docs/agent-briefs/tasks/PROG/PROG-2-10662.md | [PROG-2-10662] 傳承稱號接線純邏輯 |
 | `doc_task_3631` | docs/agent-briefs/tasks/PROG/PROG-2-10665.md | [PROG-2-10665] 呂玲綺新候選入庫 |
 | `doc_task_3632` | docs/agent-briefs/tasks/PROG/PROG-2-10650.md | [PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03） |
 | `doc_task_3633` | docs/agent-briefs/tasks/PROG/PROG-2-10655.md | [PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少 |
