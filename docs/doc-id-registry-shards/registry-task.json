@@ -19048,5 +19048,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
     "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3602",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10633.md",
+    "title": "[PROG-2-10633] P23-E03 季末發薪流程",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3603",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10628.md",
+    "title": "[PROG-2-10628] 包23 M2 武將市場買賣決策純函式",
+    "category": "task"
   }
 ]
