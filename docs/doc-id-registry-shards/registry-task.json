@@ -19080,6 +19080,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3608",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
+    "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3610",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10636.md",
     "title": "[PROG-2-10636] P23-E04 季末發薪糧草扣減",
@@ -19092,9 +19098,21 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3608",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
-    "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
+    "id": "doc_task_3617",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10647.md",
+    "title": "[PROG-2-10647] 傳承卡 A 開蒙流程接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3618",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10555.md",
+    "title": "[PROG-2-10555] 生活技能最小練習：可玩畫面原型（鍛造、釣魚）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3619",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10642.md",
+    "title": "[PROG-2-10642] 戰場畫面與場景盤點與優化（12/03）",
     "category": "task"
   }
 ]
