@@ -244,11 +244,12 @@ export function buildCityHubCityTexts(
     const specialties = city.specialties
         .map(id => translate(`ui.cityHub.specialty.${id}`, SPECIALTY_FALLBACK[id] ?? ''))
         .filter(name => name.length > 0);
+    const none = translate('ui.cityHub.none', '無');
     return {
-        cityName: city.name,
-        cityRegion: `${regionLabel}　領地 ${territoryCount}`,
-        citySpecialty: `特產　${specialties.length > 0 ? specialties.join('・') : '無'}`,
-        cityPrice: `兵器 ${priceMultiplierText(city.priceOffset.arms)}　糧食 ${priceMultiplierText(city.priceOffset.food)}`,
+        cityName: translate(`ui.cityHub.name.${city.cityId}`, city.name),
+        cityRegion: `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`,
+        citySpecialty: `${translate('ui.cityHub.specialtyLabel', '特產')}　${specialties.length > 0 ? specialties.join('・') : none}`,
+        cityPrice: `${translate('ui.cityHub.arms', '兵器')} ${priceMultiplierText(city.priceOffset.arms)}　${translate('ui.cityHub.food', '糧食')} ${priceMultiplierText(city.priceOffset.food)}`,
     };
 }
 
