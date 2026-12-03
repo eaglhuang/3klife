@@ -19084,5 +19084,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10636.md",
     "title": "[PROG-2-10636] P23-E04 季末發薪糧草扣減",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3611",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10645.md",
+    "title": "[PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫",
+    "category": "task"
   }
 ]
