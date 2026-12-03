@@ -72,10 +72,19 @@ function enemyNativeUnits(ctrl: BattleController): TroopUnit[] {
 export function createEnemyNativeTallySuite(): TestSuite {
     const suite = new TestSuite('EnemyNativeTally (敵方天生虎符 規則 7／8)');
 
-    suite.test('三星以上才有天生虎符：呂布有、二星（epic）張遼沒有', () => {
+    suite.test('三星以上才有天生虎符：呂布（傳奇）、張遼（史詩）有，稀有 3 位不生效', () => {
         assert.equals(LU_BU_TALLY, nativeTallyTacticOf('lu-bu') ?? '');
-        assert.equals(null, nativeTallyTacticOf('zhang-liao'));
+        assert.equals('tiger-tally-zhi-ti-fu', nativeTallyTacticOf('zhang-liao') ?? '');
+        assert.equals(null, nativeTallyTacticOf('gongsun-zan'));
+        assert.equals(null, nativeTallyTacticOf('meng-huo'));
+        assert.equals(null, nativeTallyTacticOf('mu-lu-da-wang'));
         assert.equals(null, nativeTallyTacticOf('no-such-general'));
+    });
+
+    suite.test('生效人數：傳奇＋史詩 32 位生效，全表 35 筆中稀有 3 位不生效', () => {
+        const effective = ENEMY_NATIVE_TALLY_CONFIG.entries.filter((e) => nativeTallyTacticOf(e.generalId) !== null);
+        assert.equals(32, effective.length);
+        assert.equals(3, ENEMY_NATIVE_TALLY_CONFIG.entries.length - effective.length);
     });
 
     suite.test('開關關閉或門檻提高時不配發', () => {

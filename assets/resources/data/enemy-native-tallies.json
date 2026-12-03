@@ -1,5 +1,5 @@
 {
-  "$note": "敵方天生虎符（兵種（虎符）系統 shard-a 規則 7、規則 8）。星級：generals.json rarityTier 對應 legendary=3★、epic=2★、rare/common=1★（保守解讀：只有傳奇級算三星以上，待使用者確認）。star 欄由 rarityTier 推得，不影響戰場數值（天生虎符以 1★ 計）。tacticId 必須存在於虎符目錄（TallyCardCatalog）。",
+  "$note": "敵方天生虎符（兵種（虎符）系統 shard-a 規則 7、規則 8）。星級：generals.json rarityTier 對應 legendary=3★、epic=3★（使用者 12/04 裁定：傳奇＋史詩 32 位生效）、rare/common=1★（稀有 3 位不生效）。star 欄由 rarityTier 推得，不影響戰場數值（天生虎符以 1★ 計）。tacticId 必須存在於虎符目錄（TallyCardCatalog）。",
   "enabled": true,
   "minStar": 3,
   "entries": [
@@ -25,32 +25,32 @@
     },
     {
       "generalId": "huang-zhong",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-lie-gong-fu"
     },
     {
       "generalId": "ma-chao",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-shen-wei-fu"
     },
     {
       "generalId": "jiang-wei",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-qi-lin-fu"
     },
     {
       "generalId": "xu-zhu",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-hu-chi-fu"
     },
     {
       "generalId": "dian-wei",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-e-lai-fu"
     },
     {
       "generalId": "zhang-liao",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-zhi-ti-fu"
     },
     {
@@ -60,7 +60,7 @@
     },
     {
       "generalId": "pang-tong",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-lian-huan-fu"
     },
     {
@@ -75,17 +75,17 @@
     },
     {
       "generalId": "sun-shang-xiang",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-jiao-ji"
     },
     {
       "generalId": "zhu-rong",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-huo-shen-fu"
     },
     {
       "generalId": "huang-yue-ying",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-gong-jia-fu"
     },
     {
@@ -100,27 +100,27 @@
     },
     {
       "generalId": "cao-ren",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-hu-bao"
     },
     {
       "generalId": "sun-ce",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-dan-yang"
     },
     {
       "generalId": "taishi-ci",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-dan-yang"
     },
     {
       "generalId": "ma-teng",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-tie-qi"
     },
     {
       "generalId": "wang-ping",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-wu-dang"
     },
     {
@@ -130,12 +130,12 @@
     },
     {
       "generalId": "zhu-rong-furen",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-nan-man-bao-qi"
     },
     {
       "generalId": "yuan-shao",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-xian-deng"
     },
     {
@@ -145,27 +145,27 @@
     },
     {
       "generalId": "da-qiao",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-da-qiao"
     },
     {
       "generalId": "zhou-tai",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-wu-guo"
     },
     {
       "generalId": "han-dang",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-wu-guo"
     },
     {
       "generalId": "gan-ning",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-jin-fan"
     },
     {
       "generalId": "chen-dao",
-      "star": 2,
+      "star": 3,
       "tacticId": "tiger-tally-bai-er"
     },
     {
