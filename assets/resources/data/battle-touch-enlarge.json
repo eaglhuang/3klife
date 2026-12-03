@@ -1,0 +1,51 @@
+{
+  "doc": "戰場操作介面小螢幕放大（PROG-2-10634）。只在螢幕倍率 < activeBelowScale 時生效（812x375 約 0.347，1920x1080 為 1，不變）。groups 依 composite 分組：node 為群組根節點名稱，anchor 為縮放錨點（[1,0] 靠右下角），minChildren 取其最小邊決定倍率，maxScale 為上限。上限以 812x375 實量定案（重疊檢查）：右上控制列受環境小標（x 529–619）限制 1.0；戰報收合鈕放大會蓋到戰報面板標題列（y≥75）限制 1.0；右下行動群受底排預留格（x≤677）與格子（x≤650）限制 1.04。",
+  "activeBelowScale": 0.5,
+  "targetMinPx": 48,
+  "groups": {
+    "ActionCommandComposite": [
+      {
+        "node": "ActionCommandRoot",
+        "anchor": [
+          1,
+          0
+        ],
+        "minChildren": [
+          "EndTurnBtn",
+          "UltimateBtn",
+          "TacticsBtn",
+          "DuelBtn"
+        ],
+        "maxScale": 1.04
+      }
+    ],
+    "BattleLogComposite": [
+      {
+        "node": "SidePanelRoot",
+        "anchor": [
+          1,
+          1
+        ],
+        "minChildren": [
+          "BtnAuto",
+          "BtnDelegate",
+          "BtnSpeed",
+          "BtnCollapse",
+          "BtnSetting"
+        ],
+        "maxScale": 1
+      },
+      {
+        "node": "BtnLogToggle",
+        "anchor": [
+          1,
+          1
+        ],
+        "minChildren": [
+          "BtnLogToggle"
+        ],
+        "maxScale": 1
+      }
+    ]
+  }
+}

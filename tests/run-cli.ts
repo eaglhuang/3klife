@@ -33,6 +33,7 @@ import { createLineageTitlesSuite } from './LineageTitles.test';
 import { createRitualCeremonyModelSuite } from './RitualCeremonyModel.test';
 import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
 import { createBattleSupportRowSuite } from './BattleSupportRow.test';
+import { createBattleTouchEnlargeSuite } from './BattleTouchEnlarge.test';
 import { createBattleBoardViewSuite } from './BattleBoardView.test';
 import { createDuelArenaSuite } from './DuelArena.test';
 import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
@@ -150,6 +151,7 @@ if (typeof window === 'undefined') {
     runner.register(createRitualCeremonyModelSuite());
     runner.register(createSupportActiveSkillSuite());
     runner.register(createBattleSupportRowSuite());
+    runner.register(createBattleTouchEnlargeSuite());
     runner.register(createBattleBoardViewSuite());
     runner.register(createDuelArenaSuite());
     runner.register(createBloodlineY3Y5EventsSuite());

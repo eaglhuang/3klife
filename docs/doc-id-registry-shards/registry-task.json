@@ -19072,5 +19072,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10629.md",
     "title": "[PROG-2-10629] 包23 M2 黃金換糧草比率浮動",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3608",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
+    "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
+    "category": "task"
   }
 ]
