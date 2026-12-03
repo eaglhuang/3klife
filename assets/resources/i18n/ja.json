@@ -3845,6 +3845,7 @@
   "lineage.rebirth.body": "再生体 第{n}世",
   "lineage.action.enroll": "拝師",
   "lineage.tree.page.title": "伝承",
+  "lineage.tree.family_title": "一族の伝承",
   "lineage.tree.empty": "未拝師",
   "lineage.tree.predecessorUnknown": "前身不明",
   "lineage.tree.pickHint": "師の手動選択はまだ開放されていません。決まっている師を表示します。",

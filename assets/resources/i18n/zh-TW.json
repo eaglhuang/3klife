@@ -3932,6 +3932,7 @@
   "lineage.rebirth.body": "再育體第 {n} 世",
   "lineage.action.enroll": "拜師",
   "lineage.tree.page.title": "傳承",
+  "lineage.tree.family_title": "家族傳承",
   "lineage.tree.empty": "尚未拜師",
   "lineage.tree.predecessorUnknown": "前輩未知",
   "lineage.tree.pickHint": "拜師人選尚未開放手動挑選，先以已定的傳承師顯示。",

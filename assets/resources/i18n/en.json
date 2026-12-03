@@ -3913,6 +3913,7 @@
   "lineage.rebirth.body": "Reborn body, life {n}",
   "lineage.action.enroll": "Apprentice",
   "lineage.tree.page.title": "Lineage",
+  "lineage.tree.family_title": "Family Lineage",
   "lineage.tree.empty": "Not yet apprenticed",
   "lineage.tree.predecessorUnknown": "Predecessor unknown",
   "lineage.tree.pickHint": "Choosing mentors by hand is not open yet; showing the mentors already set.",

@@ -3913,6 +3913,7 @@
   "lineage.rebirth.body": "再育体第 {n} 世",
   "lineage.action.enroll": "拜师",
   "lineage.tree.page.title": "传承",
+  "lineage.tree.family_title": "家族传承",
   "lineage.tree.empty": "尚未拜师",
   "lineage.tree.predecessorUnknown": "前辈未知",
   "lineage.tree.pickHint": "拜师人选尚未开放手动挑选，暂以已定的传承师显示。",
