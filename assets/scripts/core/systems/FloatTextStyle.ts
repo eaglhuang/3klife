@@ -194,6 +194,19 @@ export function floatPositionAnchorKey(pos: { x: number; z: number }): string {
     return `pos:${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}`;
 }
 
+/**
+ * 同一錨點仍在畫面上的字數達上限（PROG-2-10643）時，回傳要快速淡出的最舊字在 starts 裡的索引；未達上限回傳 -1。純函式。
+ * 錯開格數只有 FLOAT_STAGGER_CYCLE 格，第 cap+1 字若不先讓出格子，就會疊在仍可見的第 1 字上。
+ * @param starts 同錨點各字目前的起始時間（毫秒），順序不限
+ * @param cap    同錨點同時存活的上限（≤ 0 視為不限制）
+ */
+export function floatAnchorEvictIndex(starts: readonly number[], cap: number): number {
+    if (cap <= 0 || starts.length < cap) return -1;
+    let oldest = 0;
+    for (let i = 1; i < starts.length; i++) if (starts[i] < starts[oldest]) oldest = i;
+    return oldest;
+}
+
 export class FloatStaggerTracker {
     private readonly records = new Map<string, { busyUntilMs: number; count: number; lastY: number; lastHeight: number }>();
 

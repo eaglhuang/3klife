@@ -19114,5 +19114,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10642.md",
     "title": "[PROG-2-10642] 戰場畫面與場景盤點與優化（12/03）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3620",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
+    "title": "[PROG-2-10643] 戰場跳字重疊修復",
+    "category": "task"
   }
 ]
