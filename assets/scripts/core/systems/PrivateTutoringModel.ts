@@ -5,18 +5,24 @@
  */
 
 export type TutorClassType = 'general' | 'toddler' | 'art_specialty';
-export type TutorClassStatus = 'unopened' | 'recruiting' | 'in_session' | 'graduated' | 'suspended';
+export type PrivateTutoringStatus = 'unopened' | 'recruiting' | 'inSession' | 'graduated' | 'renewing';
 export type PayMethod = 'silver' | 'recommendation_card';
 export type EnrollmentStatus = 'enrolled' | 'attending' | 'completed' | 'dropped';
+
+export interface TutorEnrollmentRecord {
+    readonly studentId: string;
+    readonly payMethod: PayMethod;
+}
 
 export interface TutorClassState {
     readonly classId: string;
     readonly teacherGeneralId: string;
     readonly classType: TutorClassType;
-    readonly status: TutorClassStatus;
+    readonly status: PrivateTutoringStatus;
     readonly termIndex: number;
     readonly maxStudents: number;
     readonly enrolledStudentIds: readonly string[];
+    readonly enrollments: readonly TutorEnrollmentRecord[];
 }
 
 export interface StudentCandidate {
@@ -43,13 +49,14 @@ export function openTutorClass(params: {
         termIndex: 1,
         maxStudents: params.maxStudents ?? 6,
         enrolledStudentIds: [],
+        enrollments: [],
     };
 }
 
 export function enrollStudent(
     cls: TutorClassState,
     student: StudentCandidate,
-    _payMethod: PayMethod,
+    payMethod: PayMethod,
 ): TutorClassState {
     if (cls.status !== 'recruiting') {
         throw new Error(`班級目前狀態為 ${cls.status}，無法報名`);
@@ -66,6 +73,7 @@ export function enrollStudent(
     return {
         ...cls,
         enrolledStudentIds: [...cls.enrolledStudentIds, student.studentId],
+        enrollments: [...cls.enrollments, { studentId: student.studentId, payMethod }],
     };
 }
 
@@ -76,11 +84,11 @@ export function startTutorSession(cls: TutorClassState): TutorClassState {
     if (cls.enrolledStudentIds.length === 0) {
         throw new Error('尚無學生報名，無法開課');
     }
-    return { ...cls, status: 'in_session' };
+    return { ...cls, status: 'inSession' };
 }
 
 export function graduateTutorClass(cls: TutorClassState): TutorClassState {
-    if (cls.status !== 'in_session') {
+    if (cls.status !== 'inSession') {
         throw new Error(`只有上課中班級可結業，目前為 ${cls.status}`);
     }
     return { ...cls, status: 'graduated' };
@@ -92,15 +100,9 @@ export function renewTutorClass(cls: TutorClassState): TutorClassState {
     }
     return {
         ...cls,
-        status: 'recruiting',
+        status: 'renewing',
         termIndex: cls.termIndex + 1,
         enrolledStudentIds: [],
+        enrollments: [],
     };
-}
-
-export function suspendTutorClass(cls: TutorClassState): TutorClassState {
-    if (cls.status !== 'recruiting' && cls.status !== 'in_session') {
-        throw new Error(`目前狀態 ${cls.status} 不可停班`);
-    }
-    return { ...cls, status: 'suspended' };
 }
