@@ -59,6 +59,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
+import { formatSeasonPayrollNotices, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollSettlement';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle } from '../../shared/BattleEntryParams';
@@ -7584,24 +7585,33 @@ export class LobbyScene extends Component {
         }
     }
 
-    /** 推進一季並發武將薪資（RET-10）；有欠薪或下野時提示玩家 */
+    /** 讀取季末發薪參數（PROG-2-10651）；缺欄位或讀取失敗回傳 null，本季略過發薪並提示 */
+    private async _loadSeasonPayrollConfig(): Promise<SeasonPayrollConfig | null> {
+        try {
+            const config = parseSeasonPayrollConfig(await services().resource.loadJson<unknown>('data/season-payroll.provisional'));
+            if (!config) UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season-payroll 參數缺欄位，本季略過發薪');
+            return config;
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season-payroll 參數讀取失敗，本季略過發薪', error);
+            return null;
+        }
+    }
+
+    /** 推進一季並府庫發薪（PROG-2-10651）：薪水扣府庫黃金與軍糧、轉蛋金不動；稅入、發薪、欠薪與警告合併成換季提示 */
     private async _advanceSeasonWithSalaries() {
         const session = services().session;
         const payload = await session.advanceSeason();
-        const gacha = this._localGachaService;
-        const salary = await session.settleGeneralSalaries({
-            gold: () => gacha.getCurrencyAmount('gold'),
-            spendGold: (amount) => gacha.spendCurrency('gold', amount),
-        });
+        const config = await this._loadSeasonPayrollConfig();
+        const report = config ? await session.settleSeasonPayroll(config) : null;
         // 同一季的人事消息合併成一則，避免 toast 互相重疊
         const notices: string[] = [];
         if (payload.forcedRetirementNames?.length) {
             notices.push(formatForcedRetirementNotice(payload.forcedRetirementNames));
         }
-        if (salary && salary.departedNames.length > 0) {
-            notices.push(`${salary.departedNames.join('、')} 因長期欠薪憤而下野`);
-        } else if (salary && salary.unpaid.length > 0) {
-            notices.push(`國庫不足，${salary.unpaid.length} 位武將本季欠薪，忠誠下降`);
+        if (report && config) {
+            notices.push(...formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args)));
+        } else if (!config) {
+            notices.push(services().i18n.t('ui.payroll.config_failed'));
         }
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
