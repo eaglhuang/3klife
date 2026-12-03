@@ -925,7 +925,7 @@
       "uid": "lu-ling-qi",
       "name": "呂玲綺",
       "standing": {
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -979,12 +979,20 @@
             "sha256": "AA404994D0145A9C87A9BC985536E9C231F777B67D49771AEA7F66FB9136EAB5",
             "canvas": "1024x1536 RGBA",
             "note": "v0007: centered full-body 3/4 portrait with complete figure, red and silver armor and transparent background; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "status": "review-pending",
+            "sha256": "8ba716edbd4a8727eb2e67a220e98cf49ae9f04a38f8b0f04b38097bcb655d91",
+            "canvas": "1024x1536 RGBA",
+            "note": "PM 子代理 12/03 收件：Codex 新候選，兩張都收（與 battle_0009 同批），alpha 最大 254 與既有版本一致，未改像素。"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0008",
+        "activeVersion": "0009",
         "history": [
           {
             "version": "0001",
@@ -1069,7 +1077,7 @@
           },
           {
             "version": "0008",
-            "status": "review-pending",
+            "status": "rejected",
             "file": "battle/lu_ling_qi__呂玲綺__battle_0008.png",
             "sha256": "96617D612CB3B8DB83DB59405791817D6C4569551A523280F2C10BF64BEDD18F",
             "canvas": "1024x1536 RGBA",
@@ -1079,12 +1087,22 @@
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
             "weaponShaftAxis": "straight from tip to butt; verified with a fine straight guide line",
             "weaponLength": "slightly taller than character, tip above head",
-            "note": "v0008: straightened the complete halberd shaft from head tip to butt; transparent RGBA; pending PM review."
+            "note": "v0008: straightened the complete halberd shaft from head tip to butt; transparent RGBA; pending PM review.",
+            "rejectionNote": "使用者 12/03 裁定退件（呂玲綺兩張新候選之一中的戰鬥圖）。檔案保留，不刪。"
+          },
+          {
+            "version": "0009",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0009.png",
+            "status": "review-pending",
+            "sha256": "16efd73793b3fd7560974c818a2cb4abe2013ea35a01fc3f583c4e382bdeee5c",
+            "canvas": "1024x1536 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "note": "Codex 新候選，與 standing_0008 同批收件；alpha 最大 254 與既有版本一致，未改像素。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -1153,11 +1171,21 @@
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
             "method": "image-generated bust portrait keyed to standing_0007; transparent RGBA",
             "note": "v0007: centered head and both shoulder lines with 3/4 gaze; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "232717c1c45964848a7c43583e12d3b0e45827cf078aab3e3b19d9ff107d917e",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "method": "proportional crop from standing_0008; crop box [262,65,520,520] (x,y,w,h) in 1024x1536 source; premultiplied Lanczos resize to 256x256; no redraw",
+            "note": "face center x≈521 at 1024 scale, box center 522; headwear, face, neck and both shoulders in frame. PM review pending."
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -1234,6 +1262,19 @@
             "faceHeightRatioEstimate": 0.44,
             "faceCenterOffsetPct": 0,
             "qc": "Geometry pass; head 75.6%, face 44%, face centered, both shoulders on visible pixels; 125px review passed; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "c2b2a541bfa6bcada1450e7ac28a0319835821e8b99f054c961c93824e71f0b9",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "method": "crop-only from standing_0008; cropBox {x:352,y:93,width:340,height:340}; premultiplied Lanczos resize; no redraw",
+            "headHeightRatioEstimate": 0.75,
+            "faceHeightRatioEstimate": 0.27,
+            "faceCenterOffsetPct": 0,
+            "qc": "HEAD GATE PASS (75%) and face centered; FACE GATE FAIL: face ratio about 27% is below the 38% minimum because this source's headwear is tall relative to the face. Not a fix by crop. PM decision needed (accept as exception or pick another source). Pending PM review."
           }
         ]
       },
