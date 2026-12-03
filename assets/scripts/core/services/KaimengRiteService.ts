@@ -11,13 +11,15 @@
  * - 不決定預設傳承師或方針；呼叫端（畫面）必須明確傳入。
  * - 舊的自動 enrollment 由 NurtureService.performDueRites 停用；開蒙完成後由呼叫端呼叫 NurtureService.recordKaimengDone 寫入 ritesDone。
  * - 豁免傳承（家主、生父母擔任預設傳承師）不計入每位傳承師年上限與師父稱號次數（使用者裁決 2026-12-03）。
- * - 家族每年開蒙次數上限（YEARLY_LIMIT）目前保留原行為；是否另限 3 場待裁決（PROG-2-10661）。
+ * - 家族每年開蒙場次上限 3（config.yearlyLimit，PM 裁定）：預覽與送出經同一守門判定；家主、親生父母代教的場次不計入（待確認，見 RitualCeremonyModel.countsTowardFamilyYearly）。
  * - 名冊缺任一性別：回傳 ROSTER_GENDER_MISSING，該格延後，不得同性別補位（§6.5 第 3 項）。
  */
 import {
     KAIMENG_RITUAL_CONFIG,
     checkKaimengGate,
+    countsTowardFamilyYearly,
     evaluateRosterGenderStatus,
+    isDefaultParentExempt,
     executeKaimengRitual,
     type CompatSymbol,
     type KaimengGateReason,
@@ -25,7 +27,6 @@ import {
     type KaimengPolicy,
     type KaimengPolicyEffects,
     type KaimengRitualConfig,
-    type MentorExemptKind,
     type RitualFourBeatOutcome,
     type RosterMentorEntry,
 } from '../systems/RitualCeremonyModel';
@@ -115,10 +116,6 @@ export type KaimengPerformResult =
           reason: KaimengBlockReason | 'TOO_YOUNG' | 'SAME_MENTOR' | 'SAME_GENDER_PAIR' | 'SAVE_FAILED';
           missingGenders?: ('male' | 'female')[];
       };
-
-function isDefaultParentExempt(kind: MentorExemptKind | undefined): boolean {
-    return kind === 'HOUSE_HEAD' || kind === 'BIRTH_PARENT';
-}
 
 function toCandidate(p: KaimengMentorProfile): KaimengMentorCandidate {
     return { id: p.id, gender: p.gender, friendLv: p.friendLv, exemptKind: p.exemptKind };
@@ -283,7 +280,9 @@ export function performKaimeng(
     });
     const next: LineageSaveSlice = {
         kaimeng: { ...slice.kaimeng, [input.childId]: record },
-        kaimengByYear: { ...slice.kaimengByYear, [String(input.year)]: (slice.kaimengByYear[String(input.year)] ?? 0) + 1 },
+        kaimengByYear: countsTowardFamilyYearly(input.mentorA, input.mentorB)
+            ? { ...slice.kaimengByYear, [String(input.year)]: (slice.kaimengByYear[String(input.year)] ?? 0) + 1 }
+            : { ...slice.kaimengByYear },
         teachLifetime: { ...slice.teachLifetime },
         teachByYear: { ...slice.teachByYear },
     };

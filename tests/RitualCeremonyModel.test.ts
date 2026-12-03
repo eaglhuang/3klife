@@ -1,6 +1,7 @@
 import {
     checkKaimengGate,
     checkKaimengYearlyLimit,
+    countsTowardFamilyYearly,
     checkMentorFriendship,
     checkMentorGenderPair,
     evaluateRosterGenderStatus,
@@ -393,6 +394,54 @@ suite.test('束脩由銀兩帳本扣除（一般傳承一位 80，兩位 160）'
     const res = performKaimeng(input, port, rich);
     assert.isTrue(res.ok);
     assert.equals(840, rich.state.balance);
+});
+
+suite.test('家族年上限：計入場次，第 3 場可開、第 4 場被擋，預覽與送出同一原因', () => {
+    const port = new MemorySaveSlicePort();
+    const base = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+
+    port.write(SHARED_BASE_SAVE_KEYS.lineage, { kaimeng: {}, kaimengByYear: { '1': 2 }, teachLifetime: {}, teachByYear: {} });
+    const third = performKaimeng({ ...base, childId: 'child_third' }, port, fakeLedger(1_000_000));
+    assert.isTrue(third.ok, '第 3 場應可開');
+    const afterThird = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
+    assert.equals(3, afterThird.kaimengByYear['1'], '計入場次後為 3');
+
+    const fourthInput = { ...base, childId: 'child_fourth' };
+    const preview = previewKaimeng(fourthInput, port, fakeLedger(1_000_000));
+    assert.isFalse(preview.eligibility.ok);
+    if (!preview.eligibility.ok) assert.equals('YEARLY_LIMIT_REACHED', preview.eligibility.reason);
+    assert.isFalse(preview.canStart, '預覽不可開始');
+    const fourth = performKaimeng(fourthInput, port, fakeLedger(1_000_000));
+    assert.isFalse(fourth.ok, '第 4 場應被擋');
+    if (!fourth.ok) assert.equals('YEARLY_LIMIT_REACHED', fourth.reason);
+    assert.equals(undefined, queryKaimengRecord(port, 'child_fourth'), '被擋不寫存檔');
+});
+
+suite.test('家族年上限豁免：家主或親生父母代教不計入場次，上限滿時仍可開且不增加計數', () => {
+    const port = new MemorySaveSlicePort();
+    port.write(SHARED_BASE_SAVE_KEYS.lineage, { kaimeng: {}, kaimengByYear: { '1': 3 }, teachLifetime: {}, teachByYear: {} });
+    const base = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'B' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const houseHead: KaimengMentorProfile = { ...profileMale, friendLv: 0, exemptKind: 'HOUSE_HEAD' };
+    const birthParent: KaimengMentorProfile = { ...profileMale, friendLv: 0, exemptKind: 'BIRTH_PARENT' };
+
+    const exemptInput = { ...base, childId: 'child_exempt_a', mentorA: houseHead };
+    const preview = previewKaimeng(exemptInput, port, fakeLedger(1_000_000));
+    assert.isTrue(preview.eligibility.ok, '豁免場次預覽不被家族上限擋');
+    const resA = performKaimeng(exemptInput, port, fakeLedger(1_000_000));
+    assert.isTrue(resA.ok, '豁免場次送出成功');
+
+    const resB = performKaimeng({ ...base, childId: 'child_exempt_b', mentorA: birthParent }, port, fakeLedger(1_000_000));
+    assert.isTrue(resB.ok, '親生父母代教同樣豁免');
+
+    const slice = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
+    assert.equals(3, slice.kaimengByYear['1'], '豁免場次不增加家族計數');
+});
+
+suite.test('計入判定：任一格為家主或親生父母即不計入；雲遊名師與一般傳承計入', () => {
+    assert.isTrue(countsTowardFamilyYearly({ exemptKind: undefined }, { exemptKind: undefined }), '一般傳承計入');
+    assert.isTrue(countsTowardFamilyYearly({ exemptKind: 'WANDERING_MASTER' }, { exemptKind: undefined }), '雲遊名師計入');
+    assert.isFalse(countsTowardFamilyYearly({ exemptKind: 'HOUSE_HEAD' }, { exemptKind: undefined }), '家主代教不計入');
+    assert.isFalse(countsTowardFamilyYearly({ exemptKind: undefined }, { exemptKind: 'BIRTH_PARENT' }), '生父母代教不計入');
 });
 
 export function createRitualCeremonyModelSuite(): TestSuite {
