@@ -1684,7 +1684,7 @@
       "uid": "huang-yue-ying",
       "name": "黃月英",
       "standing": {
-        "activeVersion": "0009",
+        "activeVersion": "0010",
         "status": "review-pending",
         "history": [
           {
@@ -1741,12 +1741,20 @@
             "sha256": "22A26AA57C7AB017B1DB6F531DCD24FBBFEE0C4AA1102E2B971438526B85F447",
             "canvas": "1024x1536 RGBA",
             "note": "Full-body 3/4 inventor design with a visible forearm tool sleeve, shoulder satchel, hand-held brass caliper, one crown-side oil lantern and single-eye loupe; transparent RGBA with safe margins; pending PM review."
+          },
+          {
+            "version": "0010",
+            "status": "review-pending",
+            "file": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "sha256": "2B2B7A74F23EB9FAFDEB0DF7C86869A3D9FFE6C0543D89A657F2B2AA96B3811D",
+            "canvas": "1024x1536 RGBA",
+            "note": "Full-body 3/4 inventor portrait preserving the established Huang Yueying identity, teal/ivory/antique-brass palette, practical tool sleeve and shoulder satchel, crown-side lamp and monocular loupe; pending PM review."
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0009",
+        "activeVersion": "0010",
         "history": [
           {
             "version": "0003",
@@ -1819,11 +1827,23 @@
             "gaze": "task-focused 3/4 angle",
             "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0009.png",
             "note": "Dynamic full-body mechanical deployment with matching forearm tool loops, shoulder satchel, hand-held caliper, one crown-side oil lantern and single-eye loupe; transparent RGBA with safe margins; pending PM review."
+          },
+          {
+            "version": "0010",
+            "status": "review-pending",
+            "file": "battle/huang_yue_ying__黃月英__battle_0010.png",
+            "sha256": "05797BEE465B35E46F5F35A4FC75A555C5EE1AC08D0ADF06D157FC7D80744297",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "weaponClass": "deployable gear-driven defensive device",
+            "poseLabel": "mechanical deployment",
+            "gaze": "task-focused 3/4 angle",
+            "note": "Dynamic full-body mechanical defense action with clear anatomy and functional tool details; pending PM review."
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -1908,6 +1928,22 @@
             "method": "image-generated bust consistent with updated standing design; transparent RGBA normalized to 256x256; pending PM review",
             "qc": "125px/250px review: complete 3/4 head, both shoulder lines and full chest visible to chest base; waist excluded; head silhouette centered; pending PM review.",
             "note": "3/4 bust to full chest-base line with both shoulders, held brass caliper, forearm tool sleeve and satchel strap; one crown-side lantern and single-eye loupe; pending PM review."
+          },
+          {
+            "version": "0008",
+            "status": "review-pending",
+            "file": "avatars/huang_yue_ying__黃月英__avatar_0008.png",
+            "sha256": "381CD1578F51C7E327A1354192181FC7E2B5063536B4E3D7D80873BE0670DA01",
+            "canvas": "256x256 RGBA",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0003.png",
+            "method": "crop-only; square crop and uniform resize; no redraw or retouch",
+            "cropBox": {
+              "x": 0,
+              "y": 50,
+              "width": 900,
+              "height": 900
+            },
+            "qc": "125px review: complete head, shoulders and chest-base line; transparent background; pending PM review."
           }
         ]
       },
@@ -1981,7 +2017,7 @@
         ]
       },
       "bust": {
-        "activeVersion": "0002",
+        "activeVersion": "0003",
         "status": "review-pending",
         "history": [
           {
@@ -2013,6 +2049,17 @@
               "width": 900,
               "height": 1000
             }
+          },
+          {
+            "version": "0003",
+            "status": "review-pending",
+            "file": "busts/huang_yue_ying__黃月英__bust_0003.png",
+            "sha256": "CD4959171E21ACEF5C33CFCACD6AF015F3B38984B8843768BCB7C6D255296248",
+            "canvas": "900x1000 RGBA",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "method": "image-generated new pose; preserve approved face and hair identity; teal/ivory outfit references standing_0010",
+            "note": "Three-quarter inventor bust with complete head, shoulders and chest-base line; hand-held caliper and practical mechanisms; pending PM review."
           }
         ]
       }
