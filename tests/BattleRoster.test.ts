@@ -157,6 +157,24 @@ export function createBattleRosterSuite(): TestSuite {
         assert.equals(buildBattleConfig(topLevel, Faction.Player as unknown as GeneralConfig['faction']).hp, config.hp);
     });
 
+    suite.test('轉換（PROG-2-10681 血量保底）：有實力層且推算血量低於卡面血量時，取卡面血量', () => {
+        // 推算 = 400 + 90×3 + 80×4 = 990，卡面 5000 高於推算 → 取 5000
+        const strongCard = adult('sc', {
+            hp: 5000,
+            dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        assert.equals(5000, buildBattleConfig(strongCard, Faction.Player as unknown as GeneralConfig['faction']).hp);
+    });
+
+    suite.test('轉換（PROG-2-10681 血量保底）：有實力層且推算血量高於卡面血量時，取推算血量', () => {
+        // 推算 990 高於卡面 800 → 取 990（與既有 graduate 測試一致）
+        const weakCard = adult('wc', {
+            hp: 800,
+            dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        assert.equals(400 + 90 * 3 + 80 * 4, buildBattleConfig(weakCard, Faction.Player as unknown as GeneralConfig['faction']).hp);
+    });
+
     suite.test('轉換（PROG-2-10681 血量）：未結業武將與舊存檔（沒有任何實力數字）血量不變，仍沿用卡面血量', () => {
         const oldSave = adult('old', {
             hp: 1000,

@@ -260,11 +260,14 @@ export function buildBattleConfig(general: GeneralConfig, faction: GeneralConfig
     const cha = battleStat(g, 'cha');
     const luk = g.luk ?? g.stats?.luk ?? 0;
     const hp = Math.round((BATTLE_HP_BASE + str * BATTLE_HP_PER_STR + lea * BATTLE_HP_PER_LEA) * fatigueHpFactor(g));
+    // 卡面血量同樣吃疲勞折扣，推算與卡面都用同一係數比較
+    const cardHp = g.hp > 0 ? Math.round(g.hp * fatigueHpFactor(g)) : undefined;
+    // 有實力層：推算血量與卡面血量取較高（保底，PM 裁定）；沒有實力層（抽卡來的成年武將、舊存檔）沿用卡面血量
+    const battleHp = hasProwessLayer(g) ? Math.max(hp, cardHp ?? 0) : (cardHp ?? hp);
     return {
         ...g,
         faction,
-        // 有實力層（學府 dualLayerStats 或培育頂層 prowess）就用推算血量；沒有（抽卡來的成年武將）沿用卡面血量，同樣吃疲勞折扣
-        hp: hasProwessLayer(g) || !(g.hp > 0) ? hp : Math.round(g.hp * fatigueHpFactor(g)),
+        hp: battleHp,
         str, int: intel, lea, pol, cha, luk,
         attackBonus: computeAttackBonus(g),
         tacticSlots: faction === Faction.Player ? withCommonTactic(buildTacticSlots(g)) : buildTacticSlots(g),
