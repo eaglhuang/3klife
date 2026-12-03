@@ -412,13 +412,21 @@ export class NurtureService {
         return res;
     }
 
+    /** 開蒙禮完成（PROG-2-10661）：在培育期間的 session.ritesDone 記下 'kaimeng'，同一子嗣不重複記錄。 */
+    recordKaimengDone(childId: string): void {
+        const session = this._requireSession(childId);
+        if ((session.ritesDone ?? []).includes('kaimeng')) return;
+        this._replace({ ...session, ritesDone: [...(session.ritesDone ?? []), 'kaimeng'] });
+    }
+
     /** 補上到期的開蒙禮、加冠禮（G1 §E #3、#5）；親手培育與太傅代管共用，亂數接在回合之後 */
     performDueRites(childId: string, random: () => number = this._rng()): NurtureRiteResult[] {
         const hooks = this._options.awakening;
         const session = this._requireSession(childId);
-        // 'kaimeng'（新服務寫入）不在舊典禮種類內；舊 enrollment 自動行為本卡不變，切換點在卡 B
+        // PROG-2-10661（卡 B）：開蒙改由玩家在畫面上明確開啟，舊的自動 enrollment 停用（視同已完成，不再自動觸發）。
+        // 加冠（capping）行為不變。開蒙完成紀錄走 recordKaimengDone 寫入 ritesDone。
         const doneOld = (session.ritesDone ?? []).filter((k): k is 'enrollment' | 'capping' => k !== 'kaimeng');
-        const due = ritesDue(doneOld, session.round);
+        const due = ritesDue([...doneOld, 'enrollment'], session.round);
         const rites: NurtureRiteResult[] = [];
         for (const kind of due) {
             const child = this._find(childId);

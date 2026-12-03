@@ -19120,5 +19120,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
     "title": "[PROG-2-10643] 戰場跳字重疊修復",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3630",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10661.md",
+    "title": "[PROG-2-10661] 傳承卡 B 開蒙畫面",
+    "category": "task"
   }
 ]

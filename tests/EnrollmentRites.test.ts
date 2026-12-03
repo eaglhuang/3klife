@@ -105,15 +105,16 @@ export function createEnrollmentRitesSuite(): TestSuite {
         assert.isTrue(riteBreakthroughOf(child, [{ relation: '父親', general: dad }]) === undefined);
     });
 
-    suite.test('NurtureService：親手培育只辦一次開蒙，第 24 回合辦加冠', () => {
+    suite.test('NurtureService：親手培育不再自動辦開蒙（PROG-2-10661），第 24 回合仍辦加冠', () => {
         const dad = g({ id: 'dad', name: '趙雲', troopAptitude: { CAVALRY: 'S' } });
         const pupil = chooseFate(unveilGeneral({ id: 'kid', name: '趙統', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800, str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [], fatherId: 'dad', motherId: '', troopAptitude: { CAVALRY: 'A' } } as unknown as UnveilingGeneral).general, 'accept');
         const store = new InMemoryRosterStore([dad, pupil as unknown as GeneralConfig]);
         const service = new NurtureService(store, { random: () => 0.9, requireNurtureMode: false, currentSeason: () => 3 });
         service.start('kid', []);
         const first = service.train('kid', 'str');
-        assert.equals('enrollment', (first.rites ?? []).map((r) => r.kind).join(','));
-        assert.equals('enrollment', (first.session.ritesDone ?? []).join(','));
+        // PROG-2-10661：舊的自動開蒙（enrollment）已停用，開蒙改由玩家在畫面開啟
+        assert.equals('', (first.rites ?? []).map((r) => r.kind).join(','));
+        assert.equals('', (first.session.ritesDone ?? []).join(','));
         let capping: NurtureRiteResult[] = [];
         for (let i = 1; i < CAPPING_RITE_ROUND; i++) {
             const step = service.train('kid', 'rest');
@@ -121,6 +122,11 @@ export function createEnrollmentRitesSuite(): TestSuite {
         }
         assert.equals('capping', capping.map((r) => r.kind).join(','));
         assert.equals('S', store.getAll().find((x) => x.id === 'kid')?.troopAptitude?.CAVALRY ?? '');
+        // 畫面完成開蒙後寫入 ritesDone，重複呼叫不重複記錄
+        service.recordKaimengDone('kid');
+        service.recordKaimengDone('kid');
+        const done = service.getState().sessions.find((s) => s.childId === 'kid')?.ritesDone ?? [];
+        assert.equals(1, done.filter((k) => k === 'kaimeng').length);
     });
 
     return suite;
