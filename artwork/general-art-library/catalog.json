@@ -1684,7 +1684,7 @@
       "uid": "huang-yue-ying",
       "name": "黃月英",
       "standing": {
-        "activeVersion": "0010",
+        "activeVersion": "0011",
         "status": "review-pending",
         "history": [
           {
@@ -1750,12 +1750,21 @@
             "canvas": "1024x1536 RGBA",
             "note": "依PM裁定以bust_0002的臉、髮型、髮飾與青白服裝為基礎；自然三分之四姿勢、古風平底靴、不加新器具，125px及250px縮圖自查，透明底。",
             "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
+          },
+          {
+            "version": "0011",
+            "status": "review-pending",
+            "file": "standing/huang_yue_ying__黃月英__standing_0011.png",
+            "sha256": "4D2181E5BAB27D0A4BABB52C0A011E4AC7593DCF46016701E288D5243985AF8A",
+            "canvas": "1024x1536 RGBA",
+            "note": "延伸已核准 bust_0002，保留臉髮、髮簪、渾天儀與青白服裝；一手扶腰、一手托持渾天儀，古風平底靴；125px及250px縮圖自查，透明底。",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0010",
+        "activeVersion": "0011",
         "history": [
           {
             "version": "0003",
@@ -1842,6 +1851,19 @@
             "note": "服裝與standing_0010一致，採簡潔實用古代木弩；弩身已用細線檢查直軸，125px及250px縮圖自查，透明底。",
             "sourceStanding": "standing/huang_yue_ying__黃月英__standing_0010.png",
             "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
+          },
+          {
+            "version": "0011",
+            "status": "review-pending",
+            "file": "battle/huang_yue_ying__黃月英__battle_0011.png",
+            "sha256": "79223D5FDA495D4BC6DDD71F105623C06D10D6098DD3D6690730CB108E3E3B74",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0011.png",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "weaponClass": "armillary signaling device and technical scroll",
+            "poseLabel": "蹲步穩固渾天儀、轉環測算",
+            "gaze": "task-focused 3/4 angle",
+            "note": "沿用 standing_0011 與核准 bust_0002 的外觀，以低重心姿勢穩住底座並轉動環架施策；不含木弩或自創器具；125px及250px縮圖自查，透明底。"
           }
         ]
       },
