@@ -64,6 +64,21 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
+/**
+ * 屬分頁（實力欄）與名冊列表共用的實力讀取（PROG-2-10675）：
+ * 1) 已寫入的實力層 dualLayerStats[key].prowess（培育畢業、學府結業現在都會寫）
+ * 2) 舊存檔的學府結業只寫頂層五維：已評級（graduationRating）者沿用頂層值
+ * 3) 其餘回 undefined，由呼叫端決定（未畢業武將沒有實力層）
+ */
+export function displayProwessOf(general: Readonly<GeneralConfig>, key: string): number | undefined {
+    const layers = general.dualLayerStats as Record<string, { prowess?: unknown } | undefined> | undefined;
+    const explicit = layers?.[key]?.prowess;
+    if (typeof explicit === 'number') return explicit;
+    if (!(general as unknown as { graduationRating?: unknown }).graduationRating) return undefined;
+    const top = (general as unknown as Record<string, unknown>)[key];
+    return typeof top === 'number' ? top : undefined;
+}
+
 export function academyGradeOf(statTotal: number): AcademyGrade {
     if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.S) return 'S';
     if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.A) return 'A';
@@ -87,6 +102,13 @@ export function applyAcademyGraduation(
         record[key] = snapshot.stats[key];
         statTotal += snapshot.stats[key];
     }
+    // 學府結業的五維即「實力層」：同時寫進 dualLayerStats[key].prowess（資質 base／current 不動），
+    // 屬分頁與名冊列表才讀得到畢業加成（PROG-2-10675）
+    const layers: Record<string, Record<string, unknown>> = { ...((next.dualLayerStats ?? {}) as Record<string, Record<string, unknown>>) };
+    for (const key of ACADEMY_STAT_KEYS) {
+        layers[key] = { ...(layers[key] ?? {}), prowess: snapshot.stats[key] };
+    }
+    next.dualLayerStats = layers as GeneralConfig['dualLayerStats'];
     const known = next.learnedTactics ?? [];
     const newTactics = snapshot.learnedTactics.filter((t, i, arr) => arr.indexOf(t) === i && known.indexOf(t) < 0);
     if (!options.tacticsGrantedBySkillApi) next.learnedTactics = [...known, ...newTactics];
