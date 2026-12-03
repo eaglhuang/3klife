@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-02
+> 生成日期: 2026-12-03
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -14,3 +14,20 @@
 | `doc_task_3579` | docs/agent-briefs/tasks/PROG/PROG-2-10600.md | [PROG-2-10600] 高等級四類好處套用（包 17 P17-05） |
 | `doc_task_3582` | docs/agent-briefs/tasks/PROG/PROG-2-10612.md | [PROG-2-10612] 戰場結算 i18n 收尾 |
 | `doc_task_3583` | docs/agent-briefs/tasks/PROG/PROG-2-10590.md | [PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3） |
+| `doc_task_3585` | docs/agent-briefs/tasks/PROG/PROG-2-10618.md | [PROG-2-10618] 包23 M2 P23-F01 勢力關係四軸模型（好感／仇恨／恩義／猜忌）純函式 |
+| `doc_task_3586` | docs/agent-briefs/tasks/PROG/PROG-2-10622.md | [PROG-2-10622] P23-E01 錢包與府庫純模型 |
+| `doc_task_3587` | docs/agent-briefs/tasks/PROG/PROG-2-10597.md | [PROG-2-10597] 傳承：名師稱號 1/5/15 與年末榜純邏輯 |
+| `doc_task_3588` | docs/agent-briefs/tasks/PROG/PROG-2-10598.md | [PROG-2-10598] 傳承：開蒙禮守門（友誼、一男一女、每年 3 次） |
+| `doc_task_3589` | docs/agent-briefs/tasks/PROG/PROG-2-10599.md | [PROG-2-10599] 傳承：名將天賦弱化傳承純邏輯 |
+| `doc_task_3590` | docs/agent-briefs/tasks/PROG/PROG-2-10616.md | [PROG-2-10616] 包23 M2 P23-E04 物價公式純函式 |
+| `doc_task_3591` | docs/agent-briefs/tasks/PROG/PROG-2-10624.md | [PROG-2-10624] P23-E02 掛單撮合純模型 |
+| `doc_task_3593` | docs/agent-briefs/tasks/PROG/PROG-2-10615.md | [PROG-2-10615] 戰場結算明細與一般勝敗橫幅 i18n |
+| `doc_task_3594` | docs/agent-briefs/tasks/PROG/PROG-2-10610.md | [PROG-2-10610] 傳承：稀有天賦覺醒純邏輯（§3.3） |
+| `doc_task_3595` | docs/agent-briefs/tasks/PROG/PROG-2-10611.md | [PROG-2-10611] 傳承：師門成立條件與拜師選項去重（§7） |
+| `doc_task_3596` | docs/agent-briefs/tasks/PROG/PROG-2-10625.md | [PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準） |
+| `doc_task_3599` | docs/agent-briefs/tasks/PROG/PROG-2-10626.md | [PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式 |
+| `doc_task_3600` | docs/agent-briefs/tasks/PROG/PROG-2-10632.md | [PROG-2-10632] 包23 M2 P23-F03 每季結算骨架 |
+| `doc_task_3604` | docs/agent-briefs/tasks/PROG/PROG-2-10631.md | [PROG-2-10631] P23-E02 市場分成預設改府庫八成 |
+| `doc_task_3605` | docs/agent-briefs/tasks/PROG/PROG-2-10628.md | [PROG-2-10628] 包23 M2 武將市場買賣決策純函式 |
+| `doc_task_3606` | docs/agent-briefs/tasks/PROG/PROG-2-10629.md | [PROG-2-10629] 包23 M2 黃金換糧草比率浮動 |
+| `doc_task_3607` | docs/agent-briefs/tasks/PROG/PROG-2-10633.md | [PROG-2-10633] P23-E03 季末發薪流程 |
