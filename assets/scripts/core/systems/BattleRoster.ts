@@ -162,15 +162,27 @@ export function listDeployable(roster: readonly GeneralConfig[], options: Deploy
 
 const BATTLE_STAT_KEYS = ['str', 'int', 'lea', 'pol', 'cha'] as const;
 
+/** 實力層來源：① dualLayerStats[key].prowess（學府結業寫入）→ ② 頂層 prowess（培育結業）→ ③ undefined（卡面數值）。 */
+function prowessSourceOf(general: BattleRosterGeneral, key: (typeof BATTLE_STAT_KEYS)[number]): number | undefined {
+    // 不走 displayProwessOf 的「頂層 fallback」：已評級但沒有實力層的舊存檔，頂層是卡面數值，不能當實力層 ÷ 2 進戰場。
+    const layeredProwess = general.dualLayerStats?.[key]?.prowess;
+    if (typeof layeredProwess === 'number') return layeredProwess;
+    const topProwess = general.prowess?.[key];
+    return typeof topProwess === 'number' ? topProwess : undefined;
+}
+
+/** 是否有實力層（任一屬性）；有實力層的武將血量由武力統率推算，沒有則沿用卡面血量。 */
+function hasProwessLayer(general: BattleRosterGeneral): boolean {
+    return BATTLE_STAT_KEYS.some((key) => prowessSourceOf(general, key) !== undefined);
+}
+
 function battleStat(
     general: BattleRosterGeneral,
     key: (typeof BATTLE_STAT_KEYS)[number],
     multiplier: number = peakStatMultiplier(general as unknown as PeakCurveSubject, key),
 ): number {
-    // 實力來源順序：① dualLayerStats[key].prowess（學府結業寫入的實力層，與 displayProwessOf 的第一段同源）→ ② 培育結業的頂層 prowess → ③ 卡面數值。
-    // 不走 displayProwessOf 的「頂層 fallback」：已評級但沒有實力層的舊存檔，頂層是卡面數值，不能當實力層 ÷ 2 進戰場。
-    const layeredProwess = general.dualLayerStats?.[key]?.prowess;
-    const prowess = typeof layeredProwess === 'number' ? layeredProwess : general.prowess?.[key];
+    // 實力來源順序同 prowessSourceOf：dualLayerStats（學府）→ 頂層 prowess（培育）→ 卡面數值。
+    const prowess = prowessSourceOf(general, key);
     if (typeof prowess === 'number') {
         return Math.round((prowess / PROWESS_PER_BATTLE_STAT) * multiplier);
     }
@@ -251,8 +263,8 @@ export function buildBattleConfig(general: GeneralConfig, faction: GeneralConfig
     return {
         ...g,
         faction,
-        // 有實力層就用推算血量；沒有（抽卡來的成年武將）沿用卡面血量，同樣吃疲勞折扣
-        hp: g.prowess || !(g.hp > 0) ? hp : Math.round(g.hp * fatigueHpFactor(g)),
+        // 有實力層（學府 dualLayerStats 或培育頂層 prowess）就用推算血量；沒有（抽卡來的成年武將）沿用卡面血量，同樣吃疲勞折扣
+        hp: hasProwessLayer(g) || !(g.hp > 0) ? hp : Math.round(g.hp * fatigueHpFactor(g)),
         str, int: intel, lea, pol, cha, luk,
         attackBonus: computeAttackBonus(g),
         tacticSlots: faction === Faction.Player ? withCommonTactic(buildTacticSlots(g)) : buildTacticSlots(g),

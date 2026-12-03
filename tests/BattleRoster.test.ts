@@ -145,6 +145,27 @@ export function createBattleRosterSuite(): TestSuite {
         assert.equals(85, config.lea!);
     });
 
+    suite.test('轉換（PROG-2-10681 血量）：學府結業只寫 dualLayerStats 實力層時，血量由武力統率推算（與頂層 prowess 同一公式）', () => {
+        const layeredOnly = adult('lh', {
+            hp: 800,
+            dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        const config = buildBattleConfig(layeredOnly, Faction.Player as unknown as GeneralConfig['faction']);
+        assert.equals(400 + (180 / PROWESS_PER_BATTLE_STAT) * 3 + (160 / PROWESS_PER_BATTLE_STAT) * 4, config.hp, '學府實力層也推算血量，不沿用卡面 800');
+        // 與頂層 prowess 的培育結業武將得到同一血量
+        const topLevel = graduate('th', { hp: 800, prowess: { str: 180, int: 60, lea: 160, pol: 40, cha: 50 } });
+        assert.equals(buildBattleConfig(topLevel, Faction.Player as unknown as GeneralConfig['faction']).hp, config.hp);
+    });
+
+    suite.test('轉換（PROG-2-10681 血量）：未結業武將與舊存檔（沒有任何實力數字）血量不變，仍沿用卡面血量', () => {
+        const oldSave = adult('old', {
+            hp: 1000,
+            dualLayerStats: { str: { base: 10 }, lea: { base: 12 } } as unknown as BattleRosterGeneral['dualLayerStats'],
+        });
+        assert.equals(1000, buildBattleConfig(oldSave, Faction.Player as unknown as GeneralConfig['faction']).hp);
+        assert.equals(1000, buildBattleConfig(adult('plain'), Faction.Player as unknown as GeneralConfig['faction']).hp);
+    });
+
     suite.test('轉換：精力低於一半血量打折、最低 ×0.7，不改傳入物件', () => {
         const tired = graduate('g', { vitality: 25 });
         const before = JSON.stringify(tired);
