@@ -25,6 +25,16 @@ export const SKILL_CAST_TIMING = {
   maxNamesShown: 3,
 } as const;
 
+/**
+ * 招式名橫幅的真實秒數 → 引擎遊戲秒（PROG-2-10652）。
+ * 戰場 x2 等倍率會把 director.tick 的 dt 乘上去，tween 跟著變快（真實秒 = 遊戲秒 ÷ 倍率）；橫幅要維持一倍速的真實可讀時間，
+ * 所以 tween 遊戲秒 = 真實秒 × 當下生效倍率。倍率夾在 [0.05, 20]，避免 QA 極慢或異常值把時長拉爆。
+ */
+export function bannerRealSecToGameSec(realSec: number, timeScale: number): number {
+  const s = Number.isFinite(timeScale) && timeScale > 0 ? Math.min(20, Math.max(0.05, timeScale)) : 1;
+  return realSec * s;
+}
+
 export interface SkillCastPlan {
   /** 出招前停頓幾秒（0 = 不停頓） */
   chargeSec: number;

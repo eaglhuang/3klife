@@ -10,7 +10,8 @@ import { Color, Graphics, Label, Node, Tween, UIOpacity, UITransform, tween, vie
 import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
-import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText } from '../shared/SkillCastPresentation';
+import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, bannerRealSecToGameSec, skillBannerText } from '../shared/SkillCastPresentation';
+import { effectiveBattleScale, isBattlePaused, isQaTimeFrozen } from './BattleTimeScale';
 
 const BANNER_NODE = 'SkillNameBanner';
 /** 優先序層級 id（battle-overlay-priority.json）：招式名橫幅在播時，回合橫幅以下的提示讓路（PROG-2-10331） */
@@ -81,6 +82,15 @@ export class SkillNameBanner {
     if (this.fade) Tween.stopAllByTarget(this.fade);
     if (this.node?.isValid) this.node.destroy();
     this.node = null; this.label = null; this.bg = null; this.fade = null;
+  }
+
+  /**
+   * 當下生效的戰場倍率（x2、敵回合 1.5、QA 慢動作都算在內）。暫停（奧義 cut-in）或 QA 定格時回 1：
+   * 那時倍率趨近 0，若拿來除會把時長拉爆，而且定格期間 tween 本來就不動。
+   */
+  private bannerTimeScale(): number {
+    if (isBattlePaused() || isQaTimeFrozen()) return 1;
+    return effectiveBattleScale();
   }
 
   /** 牆上時鐘（秒）；只用來判斷合併時間窗，不影響動畫進度。 */
@@ -154,11 +164,14 @@ export class SkillNameBanner {
     node.setSiblingIndex(node.parent ? node.parent.children.length - 1 : 0);
     const t = SKILL_CAST_TIMING;
     if (!fresh) fade.opacity = 255;
-    battleOverlayArbiter().claim(OVERLAY_LAYER, Date.now(), (t.bannerFadeInSec + t.bannerHoldSec + t.bannerFadeOutSec) * 1000);
+    // 真實秒數固定（PROG-2-10652）：tween 是遊戲秒、會吃戰場倍率（真實秒 = 遊戲秒 ÷ 倍率），所以遊戲秒 = 真實秒 × 倍率；占用時間用同一組真實秒數
+    const inSec = fresh ? t.bannerFadeInSec : 0.05;
+    const k = this.bannerTimeScale();
+    battleOverlayArbiter().claim(OVERLAY_LAYER, Date.now(), (inSec + t.bannerHoldSec + t.bannerFadeOutSec) * 1000);
     tween(fade)
-      .to(fresh ? t.bannerFadeInSec : 0.05, { opacity: 255 })
-      .delay(t.bannerHoldSec)
-      .to(t.bannerFadeOutSec, { opacity: 0 })
+      .to(bannerRealSecToGameSec(inSec, k), { opacity: 255 })
+      .delay(bannerRealSecToGameSec(t.bannerHoldSec, k))
+      .to(bannerRealSecToGameSec(t.bannerFadeOutSec, k), { opacity: 0 })
       .call(() => {
         const next = this.queue.finish(this.now());
         if (next && !this.resultSeen) { this.render(next); this.play(true); return; }
