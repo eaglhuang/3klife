@@ -925,7 +925,7 @@
       "uid": "lu-ling-qi",
       "name": "呂玲綺",
       "standing": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "history": [
           {
@@ -971,12 +971,20 @@
             "sha256": "15c83ae4e6729f5ab168be2c25503ce83774827918d9333fc65a507af46a5448",
             "canvas": "1024x1536 RGBA",
             "note": "v0006：深紅、銀甲與精簡金色重點；保留黑色內層與紅色飄帶，頭部置中；方天畫戟完整、桿身筆直。"
+          },
+          {
+            "version": "0007",
+            "status": "review-pending",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "sha256": "AA404994D0145A9C87A9BC985536E9C231F777B67D49771AEA7F66FB9136EAB5",
+            "canvas": "1024x1536 RGBA",
+            "note": "v0007: centered full-body 3/4 portrait with complete figure, red and silver armor and transparent background; pending PM review."
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "history": [
           {
             "version": "0001",
@@ -1058,11 +1066,25 @@
             "gaze": "forward-three-quarter",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
             "note": "v0007：戟尾至槍尖共線；依握點校直桿身並微調戟頭位置與尺寸。人物臉、姿勢與服裝沿用 v0006；武器長約人物全高 1.07 倍，尖端略高於頭頂；保留透明背景。"
+          },
+          {
+            "version": "0008",
+            "status": "review-pending",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0008.png",
+            "sha256": "96617D612CB3B8DB83DB59405791817D6C4569551A523280F2C10BF64BEDD18F",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "Fangtian halberd",
+            "poseLabel": "低重心前跨斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "weaponShaftAxis": "straight from tip to butt; verified with a fine straight guide line",
+            "weaponLength": "slightly taller than character, tip above head",
+            "note": "v0008: straightened the complete halberd shaft from head tip to butt; transparent RGBA; pending PM review."
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "history": [
           {
@@ -1121,11 +1143,21 @@
             "note": "v0006：由 standing_0006 等比例正方形裁切；頭部置中，完整胸甲入鏡，腰腹與腰帶未入鏡。",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
             "method": "proportional crop from standing_0006"
+          },
+          {
+            "version": "0007",
+            "status": "review-pending",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0007.png",
+            "sha256": "45EA4F818A9A0291AFBB0AEFA9E2C94A19C14ECA93F31580F9BD84B1809619D6",
+            "canvas": "512x512 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "method": "image-generated bust portrait keyed to standing_0007; transparent RGBA",
+            "note": "v0007: centered head and both shoulder lines with 3/4 gaze; pending PM review."
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "history": [
           {
@@ -1183,6 +1215,25 @@
             "headHeightRatioEstimate": 0.806,
             "headCenterOffsetPct": 0,
             "faceHeightRatioEstimate": 0.38
+          },
+          {
+            "version": "0007",
+            "status": "review-pending",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0007.png",
+            "sha256": "634BCE88C259AD12E2F89FA20283A99500433A99576A71D392ECF98A58B0659B",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "method": "crop-only; no redraw or retouch",
+            "cropBox": {
+              "x": 340.64,
+              "y": 102.07,
+              "width": 297.73,
+              "height": 297.73
+            },
+            "headHeightRatioEstimate": 0.756,
+            "faceHeightRatioEstimate": 0.44,
+            "faceCenterOffsetPct": 0,
+            "qc": "Geometry pass; head 75.6%, face 44%, face centered, both shoulders on visible pixels; 125px review passed; pending PM review."
           }
         ]
       },
