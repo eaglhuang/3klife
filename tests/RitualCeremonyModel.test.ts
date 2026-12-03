@@ -203,6 +203,22 @@ const fullRoster = [
     { id: 'diaochan', gender: 'female' as const, available: true },
 ];
 
+/** 測試用銀兩帳本：與 GameSession.silverLedger 同介面（餘額、扣、退）。 */
+function fakeLedger(balance: number) {
+    const state = { balance };
+    return {
+        state,
+        silverBalance: () => state.balance,
+        spendSilver: (amount: number) => {
+            if (amount > state.balance) return false;
+            state.balance -= amount;
+            return true;
+        },
+        creditSilver: (amount: number) => { state.balance += amount; },
+    };
+}
+const ledger = fakeLedger(1_000_000);
+
 function pairInput(over: Partial<KaimengPairInput> = {}): KaimengPairInput {
     return {
         childId: 'child_a',
@@ -271,20 +287,20 @@ suite.test('舊存檔缺 lineage 鍵或欄位殘缺：正規化為預設，不�
 
     // 舊檔無 lineage 鍵，服務照常執行並寫入
     const port = new MemorySaveSlicePort();
-    const res = performKaimeng({ ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A', policy: 'steady', compatSymbol: '○' }, port);
+    const res = performKaimeng({ ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A', policy: 'steady', compatSymbol: '○' }, port, ledger);
     assert.isTrue(res.ok);
 });
 
 suite.test('開蒙服務：成功寫入紀錄、一生一次、拜師門不改姓、束脩與占用', () => {
     const port = new MemorySaveSlicePort();
     const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'B' as const, policy: 'odd' as const, compatSymbol: '◎' as const };
-    const preview = previewKaimeng(input, port);
+    const preview = previewKaimeng(input, port, ledger);
     assert.isTrue(preview.gate.ok);
     assert.equals(160, preview.feeSilverDue);
     assert.equals('guanyu,diaochan', preview.mentorsToOccupy.join(','));
     assert.equals(1.5, preview.policyOptions.odd.focusMul);
 
-    const res = performKaimeng(input, port);
+    const res = performKaimeng(input, port, ledger);
     assert.isTrue(res.ok);
     if (res.ok) {
         assert.equals('diaochan', res.record.chosenMentorId);
@@ -294,7 +310,7 @@ suite.test('開蒙服務：成功寫入紀錄、一生一次、拜師門不改�
     }
     assert.equals('child_a', queryKaimengRecord(port, 'child_a')!.childId);
 
-    const again = performKaimeng(input, port);
+    const again = performKaimeng(input, port, ledger);
     assert.isFalse(again.ok);
     if (!again.ok) assert.equals(again.reason, 'ALREADY_DONE');
 });
@@ -303,7 +319,7 @@ suite.test('缺人保底（§6.5）：名冊缺性別回報延後，不同性別
     const port = new MemorySaveSlicePort();
     const noFemale = [{ id: 'guanyu', gender: 'male' as const, available: true }];
     const input = { ...pairInput({ roster: noFemale }), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
-    const res = performKaimeng(input, port);
+    const res = performKaimeng(input, port, ledger);
     assert.isFalse(res.ok);
     if (!res.ok) {
         assert.equals('ROSTER_GENDER_MISSING', res.reason);
@@ -316,7 +332,7 @@ suite.test('豁免傳承（家主／生父母）不計入師父次數與每年�
     const port = new MemorySaveSlicePort();
     const houseHead: KaimengMentorProfile = { ...profileMale, friendLv: 0, exemptKind: 'HOUSE_HEAD' };
     const input = { ...pairInput({ mentorA: houseHead }), childSurname: '趙', childGivenName: '小機', chosenSide: 'B' as const, policy: 'steady' as const, compatSymbol: '○' as const };
-    const res = performKaimeng(input, port);
+    const res = performKaimeng(input, port, ledger);
     assert.isTrue(res.ok);
     if (res.ok) {
         assert.equals(0, res.titles.guanyu.lifetimeTaught, '豁免不計次');
@@ -335,9 +351,48 @@ suite.test('每位傳承師每年 3 次上限：超過即拒絕（豁免者除�
         kaimeng: {}, kaimengByYear: {}, teachLifetime: {}, teachByYear: { 'diaochan|1': 3 },
     });
     const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
-    const res = performKaimeng(input, port);
+    const res = performKaimeng(input, port, ledger);
     assert.isFalse(res.ok);
     if (!res.ok) assert.equals('MENTOR_YEARLY_LIMIT', res.reason);
+});
+
+suite.test('預覽與執行同一資格：傳承師已達年上限，預覽不可開始，送出也被同一原因拒絕', () => {
+    const port = new MemorySaveSlicePort();
+    port.write(SHARED_BASE_SAVE_KEYS.lineage, {
+        kaimeng: {}, kaimengByYear: {}, teachLifetime: {}, teachByYear: { 'diaochan|1': 3 },
+    });
+    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const preview = previewKaimeng(input, port, fakeLedger(1_000_000));
+    assert.isFalse(preview.eligibility.ok);
+    if (!preview.eligibility.ok) assert.equals('MENTOR_YEARLY_LIMIT', preview.eligibility.reason);
+    assert.isFalse(preview.canStart);
+    const res = performKaimeng(input, port, fakeLedger(1_000_000));
+    assert.isFalse(res.ok);
+    if (!res.ok) assert.equals('MENTOR_YEARLY_LIMIT', res.reason);
+});
+
+suite.test('銀兩不足：預覽不可開始，送出擋下且不寫存檔、不扣款', () => {
+    const port = new MemorySaveSlicePort();
+    const poor = fakeLedger(10);
+    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const preview = previewKaimeng(input, port, poor);
+    assert.isTrue(preview.eligibility.ok);
+    assert.isFalse(preview.silverEnough);
+    assert.isFalse(preview.canStart);
+    const res = performKaimeng(input, port, poor);
+    assert.isFalse(res.ok);
+    if (!res.ok) assert.equals('SILVER_LOW', res.reason);
+    assert.equals(10, poor.state.balance);
+    assert.equals(undefined, queryKaimengRecord(port, 'child_a'));
+});
+
+suite.test('束脩由銀兩帳本扣除（一般傳承一位 80，兩位 160）', () => {
+    const port = new MemorySaveSlicePort();
+    const rich = fakeLedger(1000);
+    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
+    const res = performKaimeng(input, port, rich);
+    assert.isTrue(res.ok);
+    assert.equals(840, rich.state.balance);
 });
 
 export function createRitualCeremonyModelSuite(): TestSuite {
