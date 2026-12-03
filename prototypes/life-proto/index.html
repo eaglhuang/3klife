@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>生活圈雛型</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="title">生活圈雛型<span class="sub">市井大街</span></div>
+  <div class="row">
+    <div class="seg" id="segTime">
+      <button data-p="morning">晨</button>
+      <button data-p="day" class="on">午</button>
+      <button data-p="evening">夕</button>
+      <button data-p="night">夜</button>
+    </div>
+    <div class="seg" id="segSeason">
+      <button data-s="spring">春</button>
+      <button data-s="summer" class="on">夏</button>
+      <button data-s="autumn">秋</button>
+      <button data-s="winter">冬</button>
+    </div>
+    <div class="seg">
+      <button id="zoomOut">－</button>
+      <button id="zoomIn">＋</button>
+    </div>
+  </div>
+</header>
+
+<main id="vp">
+  <div id="stage">
+    <img id="map" src="assets/street.jpg" alt="市井大街">
+    <div id="tint"></div>
+    <div id="snow"></div>
+    <div id="shops"></div>
+    <div id="chars"></div>
+  </div>
+</main>
+
+<div id="pop" class="hidden" role="dialog" aria-modal="false">
+  <div class="card">
+    <button class="close" id="popClose" aria-label="關閉">×</button>
+    <div class="head">
+      <img id="popIcon" alt="" class="hidden">
+      <div>
+        <div class="pname" id="popName"></div>
+        <div class="pline" id="popLine"></div>
+      </div>
+    </div>
+    <div id="popBody"></div>
+  </div>
+</div>
+
+<div id="bubble" class="hidden"></div>
+
+<p class="foot">點人物聽他說話，點店面看看裡頭在做什麼。拖曳可移動街景，＋／－ 或滾輪可縮放。</p>
+
+<script src="app.js"></script>
+</body>
+</html>

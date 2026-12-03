@@ -1,0 +1,30 @@
+{
+  "schema": "life-proto.shops.v1",
+  "note": "店面框以街景圖 1200x450 座標標示 [x0,y0,x1,y1]；店名為暫定，待企劃定稿",
+  "mapSize": [1200, 450],
+  "walkPoints": [[240,238],[420,238],[600,240],[780,238],[960,240],[1120,240],[600,395],[300,400],[900,400],[600,50]],
+  "shops": [
+    {"id":"office","name":"官署","box":[75,18,190,110],"skill":null,"line":"公文要在這裡排隊蓋章。"},
+    {"id":"teahouse","name":"茶樓","box":[220,28,305,110],"skill":null,"line":"今天的茶葉是新到的。"},
+    {"id":"hall","name":"大堂","box":[330,18,425,110],"skill":null,"line":"有事就來這裡報上。"},
+    {"id":"wine","name":"酒肆","box":[445,25,535,110],"skill":null,"line":"打一壺，不貴。"},
+    {"id":"cloth","name":"布莊","box":[65,125,178,215],"skill":null,"line":"絲綢剛進貨，看看要不要。"},
+    {"id":"smithy","name":"鍛造鋪","box":[185,125,290,215],"skill":"smithing","line":"火候到了，來敲幾下？"},
+    {"id":"kitchen","name":"食肆","box":[292,125,392,215],"skill":null,"line":"今天的湯是燉的。"},
+    {"id":"grocer","name":"雜貨鋪","box":[400,125,505,215],"skill":null,"line":"針線、鹽、油都有。"},
+    {"id":"pavilion","name":"茶亭","box":[70,265,218,380],"skill":null,"line":"坐下歇歇腳吧。"},
+    {"id":"gamble","name":"棋館","box":[225,275,345,380],"skill":null,"line":"來一盤？輸了別怪我。"},
+    {"id":"bath","name":"澡堂","box":[360,275,512,380],"skill":null,"line":"泡完身子就輕了。"},
+    {"id":"pharmacy","name":"藥鋪","box":[668,25,775,110],"skill":null,"line":"頭痛還是腰痠？說來看看。"},
+    {"id":"yamen","name":"衙門","box":[805,20,912,110],"skill":null,"line":"要辦的事，先寫好狀子。"},
+    {"id":"arena","name":"校場","box":[935,20,1045,110],"skill":null,"line":"今天有人約練槍。"},
+    {"id":"armory","name":"兵器行","box":[1050,25,1175,110],"skill":null,"line":"刀槍都磨過了。"},
+    {"id":"winery","name":"酒坊","box":[678,125,795,215],"skill":null,"line":"酒缸還在發酵。"},
+    {"id":"herbs","name":"藥酒鋪","box":[800,125,920,215],"skill":null,"line":"泡酒的藥材都是當季的。"},
+    {"id":"cosmetic","name":"胭脂鋪","box":[925,125,1050,215],"skill":null,"line":"胭脂色號很多，慢慢挑。"},
+    {"id":"bookshop","name":"書坊","box":[1058,125,1175,215],"skill":null,"line":"新書剛印好，墨還沒乾。"},
+    {"id":"carriage","name":"車馬行","box":[668,262,835,380],"skill":null,"line":"要去外地嗎？車子已經備好。"},
+    {"id":"stable","name":"馬廄","box":[845,262,1005,380],"skill":null,"line":"這匹馬很溫順。"},
+    {"id":"postal","name":"驛站","box":[1010,262,1175,380],"skill":null,"line":"信件今天能送到。"}
+  ]
+}
