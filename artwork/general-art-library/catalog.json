@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-04",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -1746,9 +1746,10 @@
             "version": "0010",
             "status": "review-pending",
             "file": "standing/huang_yue_ying__黃月英__standing_0010.png",
-            "sha256": "422BE2C0D948FE0F08BB5115A5EF27D9306C06BE93B43F2861620C4E91A4D372",
+            "sha256": "d48604e9a7cd73f8a756a39e6e38e1412fa6eddb233cde4a3317beef753694b7",
             "canvas": "1024x1536 RGBA",
-            "note": "保留原臉、髮型、姿勢與機關工具，僅將鞋靴改為古裝平底皮靴，以環繞皮帶與黃銅扣固定；無現代交叉鞋帶、無鞋跟。1024x1536 RGBA 透明底。"
+            "note": "依PM裁定以bust_0002的臉、髮型、髮飾與青白服裝為基礎；自然三分之四姿勢、古風平底靴、不加新器具，125px及250px縮圖自查，透明底。",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
           }
         ]
       },
@@ -1832,13 +1833,15 @@
             "version": "0010",
             "status": "review-pending",
             "file": "battle/huang_yue_ying__黃月英__battle_0010.png",
-            "sha256": "05797BEE465B35E46F5F35A4FC75A555C5EE1AC08D0ADF06D157FC7D80744297",
+            "sha256": "7ff41c098d8430980819e129c537c63b10d5faadcf482b0a9c88e106520fdf20",
             "canvas": "1024x1536 RGBA",
             "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0010.png",
-            "weaponClass": "deployable gear-driven defensive device",
-            "poseLabel": "mechanical deployment",
+            "weaponClass": "crossbow",
+            "poseLabel": "三分之四站姿張弩",
             "gaze": "task-focused 3/4 angle",
-            "note": "Dynamic full-body mechanical defense action with clear anatomy and functional tool details; pending PM review."
+            "note": "服裝與standing_0010一致，採簡潔實用古代木弩；弩身已用細線檢查直軸，125px及250px縮圖自查，透明底。",
+            "sourceStanding": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
           }
         ]
       },
@@ -1933,17 +1936,18 @@
             "version": "0008",
             "status": "review-pending",
             "file": "avatars/huang_yue_ying__黃月英__avatar_0008.png",
-            "sha256": "381CD1578F51C7E327A1354192181FC7E2B5063536B4E3D7D80873BE0670DA01",
-            "canvas": "256x256 RGBA",
-            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0003.png",
-            "method": "crop-only; square crop and uniform resize; no redraw or retouch",
+            "sha256": "954c88aeee6de2025c9d23ee54af714e44c01778c690694dc0525ffe5ab83497",
+            "canvas": "720x720 RGBA",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "method": "crop-only; uniform crop and resize; no redraw, rotation or retouch",
             "cropBox": {
-              "x": 0,
-              "y": 50,
-              "width": 900,
-              "height": 900
+              "x": 269,
+              "y": 0,
+              "width": 480,
+              "height": 480
             },
-            "qc": "125px review: complete head, shoulders and chest-base line; transparent background; pending PM review."
+            "qc": "125px review: complete head, shoulders and chest-base line; transparent background; pending PM review.",
+            "note": "由已核准 bust_0002 等比裁出；保留髮型與肩線，調整臉部中心線；125px縮圖複核。"
           }
         ]
       },
@@ -2017,8 +2021,8 @@
         ]
       },
       "bust": {
-        "activeVersion": "0003",
-        "status": "review-pending",
+        "activeVersion": "0002",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -2038,7 +2042,7 @@
           {
             "version": "0002",
             "file": "busts/huang_yue_ying__黃月英__bust_0002.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "3488346607F665410BD1F96D6EE332B5667071FD7855E7D2D695BEDF8F4E9C49",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0006.png",
@@ -2049,17 +2053,6 @@
               "width": 900,
               "height": 1000
             }
-          },
-          {
-            "version": "0003",
-            "status": "review-pending",
-            "file": "busts/huang_yue_ying__黃月英__bust_0003.png",
-            "sha256": "3186F3C8882E5CC88CAAAC89D57973C801BF2AAEC689189C15BF600FCC0FF16C",
-            "canvas": "900x1000 RGBA",
-            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
-            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0010.png",
-            "method": "imagegen thigh-length three-quarter bust revision; preserved approved face, hair, outfit, and inventor tools",
-            "note": "900x1000 RGBA 透明三分之四半身像；下緣延伸至大腿中段，頭髮頭飾完整、肩胸腰與工具配置清楚，不含膝部；與方形大頭像採不同構圖。"
           }
         ]
       }
