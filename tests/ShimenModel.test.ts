@@ -1,4 +1,5 @@
 import {
+    buildShimenRoster,
     calcShimenScoreGain,
     dedupeShimenMentorOptions,
     enrollChildInShimen,
@@ -8,8 +9,12 @@ import {
     HOUSE_MIN_MEMBERS_PROVISIONAL,
     SHIMEN_TIER_THRESHOLDS,
     type ShimenChildState,
+    type ShimenDefinition,
     type ShimenMemberRef,
     type ShimenMentorCandidate,
+    type ShimenRosterGeneral,
+    type ShimenRosterInput,
+    type ShimenRosterKaimengRecord,
 } from '../assets/scripts/core/systems/ShimenModel';
 import { TestSuite, assert } from './TestRunner';
 
@@ -135,6 +140,137 @@ export function createShimenModelSuite(): TestSuite {
         assert.equals(opts.length, 2);
         assert.equals(opts[0].shimenId, 'shimen_zhang');
         assert.equals(opts[1].shimenId, 'shimen_cai');
+    });
+
+    const general = (id: string, opts: Partial<ShimenRosterGeneral> = {}): ShimenRosterGeneral => ({
+        id,
+        name: id,
+        surname: '趙',
+        isFemale: false,
+        isHouseChild: true,
+        mentorShimenId: null,
+        ...opts,
+    });
+    const zhangDef: ShimenDefinition = { id: 'shimen_zhang', style: 'martial', founderSurname: '張', nameVariant: 0 };
+    const caiDef: ShimenDefinition = { id: 'shimen_cai', style: 'classic', founderSurname: '蔡', nameVariant: 1 };
+    const kaimeng = (childId: string, chosenShimenId: string | null): ShimenRosterKaimengRecord => ({
+        childId,
+        chosenShimenId,
+    });
+
+    suite.test('名冊：正式拜入的孩子計入該師門，再育體不入師門', () => {
+        const input: ShimenRosterInput = {
+            generals: [
+                general('zhang_fei', { surname: '張', isFemale: false, isHouseChild: false, mentorShimenId: 'shimen_zhang' }),
+                general('c1'),
+                general('c2', { surname: '李', isHouseChild: false }),
+                general('c3'),
+            ],
+            shimenDefs: [zhangDef, caiDef],
+            kaimengRecords: {
+                c1: kaimeng('c1', 'shimen_zhang'),
+                c2: kaimeng('c2', 'shimen_zhang'),
+                c3: kaimeng('c3', null),
+            },
+            candidateMentorIds: [],
+        };
+        const res = buildShimenRoster(input);
+        assert.equals(res.roster.length, 2);
+        assert.equals(res.roster[0].shimenName, '張氏武藝會');
+        assert.equals(JSON.stringify(res.roster[0].members.map(m => m.id)), JSON.stringify(['c1', 'c2']));
+        assert.equals(res.roster[0].members[1].surname, '李', '拜入不改姓，名冊保留自家姓氏');
+        assert.equals(res.roster[0].status.memberCount, 2);
+        assert.isFalse(res.roster[0].status.established);
+        assert.equals(res.roster[0].status.remainingMembers, 1);
+        assert.equals(res.roster[1].members.length, 0, '再育體不入任何師門');
+        assert.equals(JSON.stringify(res.skippedChildIds), JSON.stringify([]));
+    });
+
+    suite.test('名冊：人數達 3 且有家籍孩子才成立，師門名稱依變體生成', () => {
+        const input: ShimenRosterInput = {
+            generals: [general('c1'), general('c2', { isHouseChild: false }), general('c4', { isHouseChild: false })],
+            shimenDefs: [zhangDef, caiDef],
+            kaimengRecords: {
+                c1: kaimeng('c1', 'shimen_zhang'),
+                c2: kaimeng('c2', 'shimen_zhang'),
+                c4: kaimeng('c4', 'shimen_zhang'),
+            },
+            candidateMentorIds: [],
+        };
+        const res = buildShimenRoster(input);
+        assert.isTrue(res.roster[0].status.established);
+        assert.equals(res.roster[0].status.remainingMembers, 0);
+        assert.equals(res.roster[1].shimenName, '蔡門巧藝社');
+        assert.isFalse(res.roster[1].status.established);
+        assert.equals(res.roster[1].status.remainingMembers, HOUSE_MIN_MEMBERS_PROVISIONAL);
+    });
+
+    suite.test('名冊：未知武將或未定義師門的孩子列入 skippedChildIds，不計入成員', () => {
+        const input: ShimenRosterInput = {
+            generals: [general('c1')],
+            shimenDefs: [zhangDef],
+            kaimengRecords: {
+                cx: kaimeng('cx', 'shimen_zhang'),
+                c1: kaimeng('c1', 'shimen_unknown'),
+            },
+            candidateMentorIds: [],
+        };
+        const res = buildShimenRoster(input);
+        assert.equals(JSON.stringify(res.skippedChildIds), JSON.stringify(['cx', 'c1']));
+        assert.equals(res.roster[0].members.length, 0);
+        assert.equals(res.roster[0].status.memberCount, 0);
+    });
+
+    suite.test('師父候選：兩位傳承師同屬一師門只留一位，保留第一位作代表', () => {
+        const input: ShimenRosterInput = {
+            generals: [
+                general('zhang_fei', { mentorShimenId: 'shimen_zhang' }),
+                general('zhang_liao', { mentorShimenId: 'shimen_zhang' }),
+            ],
+            shimenDefs: [zhangDef],
+            kaimengRecords: {},
+            candidateMentorIds: ['zhang_fei', 'zhang_liao'],
+        };
+        const res = buildShimenRoster(input);
+        assert.equals(res.mentorOptions.length, 1);
+        assert.equals(res.mentorOptions[0].mentorId, 'zhang_fei');
+        assert.equals(res.mentorOptions[0].shimenName, '張氏武藝會');
+        assert.equals(res.skippedMentorIds.length, 0);
+    });
+
+    suite.test('師父候選：找不到武將或無師門者列入 skippedMentorIds，不進候選', () => {
+        const input: ShimenRosterInput = {
+            generals: [
+                general('cai_yan', { surname: '蔡', isFemale: true, mentorShimenId: 'shimen_cai' }),
+                general('no_shimen', { mentorShimenId: null }),
+            ],
+            shimenDefs: [zhangDef, caiDef],
+            kaimengRecords: {},
+            candidateMentorIds: ['cai_yan', 'nobody', 'no_shimen'],
+        };
+        const res = buildShimenRoster(input);
+        assert.equals(res.mentorOptions.length, 1);
+        assert.equals(res.mentorOptions[0].mentorId, 'cai_yan');
+        assert.isTrue(res.mentorOptions[0].isFemale);
+        assert.equals(res.mentorOptions[0].shimenName, '蔡門巧藝社');
+        assert.equals(JSON.stringify(res.skippedMentorIds), JSON.stringify(['nobody', 'no_shimen']));
+    });
+
+    suite.test('名冊組裝為純函式：不修改輸入，同輸入得同結果', () => {
+        const input: ShimenRosterInput = {
+            generals: [
+                general('zhang_fei', { surname: '張', isHouseChild: false, mentorShimenId: 'shimen_zhang' }),
+                general('c1'),
+            ],
+            shimenDefs: [zhangDef],
+            kaimengRecords: { c1: kaimeng('c1', 'shimen_zhang') },
+            candidateMentorIds: ['zhang_fei'],
+        };
+        const before = JSON.stringify(input);
+        const first = JSON.stringify(buildShimenRoster(input));
+        const second = JSON.stringify(buildShimenRoster(input));
+        assert.equals(JSON.stringify(input), before, '輸入不被修改');
+        assert.equals(first, second, '同輸入同結果');
     });
 
     return suite;
