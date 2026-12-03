@@ -110,3 +110,88 @@ export function buildLineageHouseViewModel(input: Readonly<LineageHouseInput> | 
         childrenEmpty: children.length === 0 ? { key: 'lineage.house.childEmpty' } : null,
     };
 }
+
+/** 名冊上與世家頁有關的欄位（只讀）。 */
+export interface LineageHouseRosterEntry {
+    id: string;
+    name: string;
+    gender?: string | null;
+    /** 父、母武將 id（名冊欄位，生子時寫入）。 */
+    fatherId?: string | null;
+    motherId?: string | null;
+}
+
+/** 家族登記表成員（FamilyService.members() 的形狀，只取世家頁需要的欄位）。 */
+export interface LineageHouseFamilyMember {
+    personId: string;
+    kind: 'spouse' | 'biological' | 'adopted' | 'retainerChild';
+}
+
+const FAMILY_CHILD_KIND: Readonly<Record<'biological' | 'adopted' | 'retainerChild', LineageHouseChildKind>> = {
+    biological: 'biological',
+    adopted: 'godchild',
+    retainerChild: 'retainer',
+};
+
+/**
+ * 由名冊與家族登記表組出世家頁輸入（純函式）。
+ * - 父母：名冊 fatherId／motherId；名冊找不到的父母視為未知。
+ * - 配偶：家族登記表 kind = spouse，依入族順序。
+ * - 子女：家族登記表非配偶成員（親生／義子／家臣子），再加上名冊上 fatherId 或 motherId 指向本人、但未登記者（視為親生）。
+ * - 世家姓：目前沒有儲存欄位，不推算，傳 null（顯示「尚未立世家姓」）。
+ * 本人不在名冊時回傳 null。
+ */
+export function lineageHouseInputFromRoster(
+    selfId: string,
+    roster: readonly LineageHouseRosterEntry[],
+    familyMembers: readonly LineageHouseFamilyMember[],
+): LineageHouseInput | null {
+    const byId = new Map<string, LineageHouseRosterEntry>();
+    for (const entry of roster) {
+        if (entry && typeof entry.id === 'string' && !byId.has(entry.id)) byId.set(entry.id, entry);
+    }
+    const self = byId.get(selfId);
+    if (!self) return null;
+
+    const toPerson = (id: string | null | undefined, fallbackGender?: 'male' | 'female'): LineageHousePersonInput | null => {
+        if (!id || id === selfId) return null;
+        const entry = byId.get(id);
+        if (!entry) return null;
+        return { id: entry.id, name: entry.name, gender: entry.gender ?? fallbackGender ?? null };
+    };
+
+    const parents: [LineageHousePersonInput | null, LineageHousePersonInput | null] = [
+        toPerson(self.fatherId, 'male'),
+        toPerson(self.motherId, 'female'),
+    ];
+
+    const spouses: LineageHousePersonInput[] = [];
+    const children: LineageHouseChildInput[] = [];
+    const seenChild = new Set<string>();
+    for (const member of familyMembers) {
+        if (!member || member.personId === selfId) continue;
+        if (member.kind === 'spouse') {
+            const spouse = toPerson(member.personId);
+            if (spouse) spouses.push(spouse);
+            continue;
+        }
+        const child = toPerson(member.personId);
+        if (!child || seenChild.has(child.id)) continue;
+        seenChild.add(child.id);
+        children.push({ ...child, kind: FAMILY_CHILD_KIND[member.kind] ?? 'biological' });
+    }
+    for (const entry of roster) {
+        if (!entry || entry.id === selfId || seenChild.has(entry.id)) continue;
+        if (entry.fatherId !== selfId && entry.motherId !== selfId) continue;
+        seenChild.add(entry.id);
+        children.push({ id: entry.id, name: entry.name, gender: entry.gender ?? null, kind: 'biological' });
+    }
+
+    return {
+        self: { id: self.id, name: self.name, gender: self.gender ?? null },
+        surname: null,
+        parents,
+        spouses,
+        children,
+    };
+}
