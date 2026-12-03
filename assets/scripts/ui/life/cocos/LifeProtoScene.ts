@@ -13,6 +13,7 @@
  */
 import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
@@ -767,7 +768,7 @@ export class LifeProtoScene extends Component {
         let key: string | null = null;
         if (present) {
             let skillLevels: Record<string, number> = {};
-            try { skillLevels = services().session.lifeSkills.levels(present.id); } catch { skillLevels = {}; }
+            try { skillLevels = services().session.lifeSkills.levels(this.realIdOfActor(present.id)); } catch { skillLevels = {}; }
             const gender: LineGender = this.candidateOf(present.id)?.gender === 'f' ? 'female' : 'male';
             const pick = pickSceneLine(DEFAULT_SKILL_SCENE_LINES, DEFAULT_GENERIC_SCENE_LINES,
                 { sceneId, personality: 'Loyal', skillLevels, gender }, Math.random);
@@ -883,13 +884,19 @@ export class LifeProtoScene extends Component {
         if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
         // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
-        const generalId = present?.id ?? services().session.roster[0]?.id;
+        // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
+        const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
         if (!generalId) {
             // 沒人可練：給一句提示，免得點了沒反應（PROG-2-10555 實拍發現）
             this.showHintLine(this.t('life.practice.noPerson'));
             return;
         }
         LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+    }
+
+    /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
+    private realIdOfActor(lifeId: string): string {
+        return this.opts.roster?.realIdOf[lifeId] ?? realGeneralKeyOf(lifeId);
     }
 
     /** 底部提示條（沿用台詞條）：幾秒後自動收起 */

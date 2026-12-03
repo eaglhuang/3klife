@@ -43,6 +43,8 @@ export const SHARED_BASE_SAVE_KEYS = {
     economy: 'economy',
     /** approved（K-02）：掛單表 */
     marketListings: 'marketListings',
+    /** approved（PM 2026-12-03）：傳承開蒙紀錄與師父次數（見 LineageSaveSlice、normalizeLineageSlice） */
+    lineage: 'lineage',
 } as const;
 
 export type SharedBaseSaveKey = typeof SHARED_BASE_SAVE_KEYS[keyof typeof SHARED_BASE_SAVE_KEYS];
@@ -212,6 +214,65 @@ export function normalizeEconomySlice(raw: unknown): EconomySaveSlice {
             grain: num(treasury.grain, ECONOMY_SAVE_DEFAULT.treasury.grain),
         },
         personalGold: { ...personal },
+    };
+}
+
+/** 傳承分區 lineage（approved 2026-12-03）：開蒙紀錄與傳承師次數。 */
+export interface LineageKaimengRecord {
+    childId: string;
+    year: number;
+    mentorAId: string;
+    mentorBId: string;
+    chosenMentorId: string;
+    chosenSide: 'A' | 'B';
+    policy: 'steady' | 'risk' | 'odd';
+    /** 正式拜入的師門 id；再育體為 null */
+    chosenShimenId: string | null;
+}
+
+export interface LineageSaveSlice {
+    /** childId → 開蒙紀錄（有值即一生一次已做完） */
+    kaimeng: Record<string, LineageKaimengRecord>;
+    /** 年份（字串）→ 當年開蒙次數 */
+    kaimengByYear: Record<string, number>;
+    /** mentorId → 累計被傳承次數（不含豁免：家主、生父母預設傳承） */
+    teachLifetime: Record<string, number>;
+    /** `${mentorId}|${year}` → 當年計入上限的傳承次數 */
+    teachByYear: Record<string, number>;
+}
+
+export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
+    kaimeng: {},
+    kaimengByYear: {},
+    teachLifetime: {},
+    teachByYear: {},
+}) as LineageSaveSlice;
+
+/** 讀取 lineage 分區；缺鍵、非物件或單一項目型別錯誤時回退為預設（不拋錯，舊存檔不壞）。 */
+export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
+    const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof LineageSaveSlice, unknown>>;
+    const numMap = (v: unknown): Record<string, number> => {
+        const out: Record<string, number> = {};
+        if (v && typeof v === 'object') {
+            for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+                if (typeof n === 'number' && Number.isFinite(n) && n >= 0) out[k] = n;
+            }
+        }
+        return out;
+    };
+    const kaimeng: Record<string, LineageKaimengRecord> = {};
+    if (src.kaimeng && typeof src.kaimeng === 'object') {
+        for (const [k, rec] of Object.entries(src.kaimeng as Record<string, unknown>)) {
+            if (rec && typeof rec === 'object' && typeof (rec as LineageKaimengRecord).childId === 'string') {
+                kaimeng[k] = { ...(rec as LineageKaimengRecord) };
+            }
+        }
+    }
+    return {
+        kaimeng,
+        kaimengByYear: numMap(src.kaimengByYear),
+        teachLifetime: numMap(src.teachLifetime),
+        teachByYear: numMap(src.teachByYear),
     };
 }
 

@@ -284,9 +284,11 @@ export function createQaBattleEntrySuite(): TestSuite {
     });
 
     suite.test('直進入口載語系的呼叫與大廳開場相同', () => {
+        // 直進入口的 setLocale 允許 battleLang 覆寫（PROG-2-10576），未指定時回到大廳同一個語系來源
         const runner = read('assets/scripts/ui/scenes/QaBattleEntryRunner.ts');
-        assert.contains(runner, 'await services().i18n.setLocale(services().i18n.locale)');
-        // 與大廳開場載語系是同一個呼叫
+        assert.contains(runner, 'await services().i18n.setLocale(locale)');
+        assert.contains(runner, 'services().i18n.locale');
+        // 大廳開場的載語系呼叫維持不變
         assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'await services().i18n.setLocale(services().i18n.locale)');
     });
 
