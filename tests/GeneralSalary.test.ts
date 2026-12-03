@@ -15,7 +15,7 @@ import {
     WALLET_FOOD_TO_GRAIN_RATE,
     type PayrollPerson,
     type SeasonPayrollConfig,
-} from '../assets/scripts/core/economy/SeasonPayrollSettlement';
+} from '../assets/scripts/core/economy/SeasonPayrollRule';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const never = (): number => 1;
