@@ -353,6 +353,8 @@ import { dueChildOmens, epitaphJournalEntry } from '../systems/ChildUnveiling';
 import { clanHallNameOf, normalizeClanHall } from '../systems/ClanHall';
 import { CLAN_TRADITION_MIN_TIER, clanTraditionOf, normalizeClanTradition, type ClanTradition } from '../systems/ClanTradition';
 import { seasonModifiersOf } from '../systems/SeasonModifiers';
+import { evaluateAiPower } from '../systems/AiPowerMatch';
+import { aiAgeStageOf } from '../systems/AiStatScaling';
 import { computeCommandCapacity, getDeputyFoodBonus, getStrategistBonus, getTacticTpCost, TALLY_SHORTAGE_FOOD_THRESHOLD, validateSortieLoadout, type CreateSortieInput, type DeputyFoodBonus, type SortieLoadoutCheck, type SortieMember, type StrategistBonus, type SortieSummary } from '../systems/SortieDeploy';
 import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from '../systems/BattleRecordStats';
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
@@ -7131,6 +7133,24 @@ export class GameSession implements AcademyRecordPort {
         });
     }
 
+    /** 風雲榜殺敵榜用的敵將戰力（未縮放模板戰力，同 AiPowerMatch.evaluateAiPower）；找不到敵將回 0 */
+    private _enemyPowerOf(generalId: string | null | undefined): number {
+        if (!generalId) return 0;
+        const g = this._generalTemplates.find((t) => t.id === generalId);
+        if (!g) return 0;
+        return evaluateAiPower({
+            str: g.str ?? 0,
+            int: g.int ?? 0,
+            lea: g.lea ?? 0,
+            pol: g.pol ?? 0,
+            cha: g.cha ?? 0,
+            luk: g.luk ?? 0,
+            ageStage: aiAgeStageOf(g.age ?? 30),
+            tacticTpCosts: (g.tacticSlots ?? []).map((slot) => getTacticTpCost(slot.tacticId)),
+            reincarnation: g.rebirthCount ?? 1,
+        });
+    }
+
     /** 風雲榜治理記帳（PROG-2-9601）：上季內政入帳（lastGrant）歸給當時指派該任務的武將 */
     private _recordAnnualGovernance(previousSeason: number, quarter: number): void {
         const log = this._domesticLog;
@@ -7974,7 +7994,7 @@ export class GameSession implements AcademyRecordPort {
             AnnualRankingHook.recordBattle({
                 generalId: entry.generalId,
                 kills: entry.performance?.kills ?? 0,
-                enemyPower: 0,
+                enemyPower: this._enemyPowerOf(options.encounterEnemyGeneralId),
                 battleMode: options.offBoard ? 'speed' : 'manual',
             });
         }
@@ -8384,6 +8404,17 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) {
             await this.save();
         }
+    }
+
+    /**
+     * 典禮播完後把風雲榜帳本換到下一年（PROG-2-10685）：典禮讀的是當年資料，所以要等播完才歸零。
+     * 以帳本自己的年份當守門：已經換過（帳本年份 > 典禮年）就不再動，重複進典禮不會清兩次；換了就存檔。
+     */
+    public async settleAnnualRankingYear(year: number): Promise<void> {
+        const manager = AnnualRankingManager.getInstance();
+        if (manager.ledger.currentYear > year) return;
+        manager.resetForNewYear(year + 1);
+        if (this._autoSave && this._save) await this.save();
     }
 
     /** 培育解鎖提示是否已跳過 */

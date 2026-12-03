@@ -8,6 +8,8 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { AnnualRankingManager } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingManager';
+import { AnnualRankingHook } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingHook';
 import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -241,6 +243,30 @@ export function createYearEndCeremonyDataSuite(): TestSuite {
         const again = await claimYearEndRewards(reloaded.api, result);
         assert.isTrue(again.ok);
         assert.isTrue(again.silver > 0);
+    });
+
+    suite.test('風雲榜跨年：典禮播完才換帳本到下一年；重複結算不清兩次；存檔後讀回仍是下一年', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = await newSession(adapter);
+        session.setSaveService(new PlayerSaveService(adapter));
+        const manager = AnnualRankingManager.getInstance();
+        AnnualRankingHook.recordBattle({ generalId: 'g1', kills: 40, enemyPower: 0 });
+        assert.equals(40, manager.ledger.getMetric('g1', 'kills.total'));
+        await session.settleAnnualRankingYear(1);
+        assert.equals(2, manager.ledger.currentYear);
+        assert.equals(0, manager.ledger.getMetric('g1', 'kills.total'));
+        AnnualRankingHook.recordBattle({ generalId: 'g1', kills: 7, enemyPower: 0 });
+        await session.settleAnnualRankingYear(1);
+        assert.equals(7, manager.ledger.getMetric('g1', 'kills.total'));
+        assert.equals(2, manager.ledger.currentYear);
+        await session.save();
+        const loaded = new GameSession(5);
+        loaded.setRosterStore(new InMemoryRosterStore());
+        loaded.setSaveService(new PlayerSaveService(adapter));
+        loaded.setAutoSave(false);
+        await loaded.load();
+        assert.equals(2, AnnualRankingManager.getInstance().ledger.currentYear);
+        assert.equals(7, AnnualRankingManager.getInstance().ledger.getMetric('g1', 'kills.total'));
     });
 
     suite.test('驚喜獎加發 500 銀兩，且驚喜與名次分開記帳', async () => {

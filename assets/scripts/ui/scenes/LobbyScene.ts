@@ -4071,7 +4071,9 @@ export class LobbyScene extends Component {
                     : null;
             },
         );
-        panel.setOnFinished(() => { void session.markYearEndCeremonySeen().catch(() => undefined); });
+        panel.setOnFinished(() => {
+            void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        });
         panel.setPortraits({
             npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
             player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
