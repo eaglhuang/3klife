@@ -10,7 +10,7 @@
 | 2 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-02.md | 298 |
 | 3 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-03.md | 298 |
 | 4 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-04.md | 298 |
-| 5 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-05.md | 232 |
+| 5 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-05.md | 234 |
 | 6 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-06.md | 126 |
 | 7 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-07.md | 298 |
 | 8 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-08.md | 298 |
@@ -23,4 +23,4 @@
 | 15 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-15.md | 298 |
 | 16 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-16.md | 298 |
 | 17 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-17.md | 298 |
-| 18 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | 34 |
+| 18 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | 36 |
