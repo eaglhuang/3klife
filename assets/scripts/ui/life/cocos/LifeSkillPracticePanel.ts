@@ -241,6 +241,8 @@ export class LifeSkillPracticePanel extends Component {
     private tap(): void {
         this.state = tapPracticeRound(this.state);
         this.refresh();
+        // 第 5 下敲完會直接進入 result，update() 只處理 playing，這裡要自行結算（否則卡在 5/5 無法離開）
+        if (this.state.phase === 'result' && !this.settled) this.settle();
     }
 
     private setHolding(on: boolean): void {
