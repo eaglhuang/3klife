@@ -18,6 +18,7 @@ import {
 } from './LifeRecipes';
 import { LifeSkillCatalog } from './LifeSkillCatalog';
 import { makeRng, pickWeighted } from './LifeSeedRng';
+import { emptyPracticeQuota, normalizePracticeQuota, PRACTICE_QUOTA_SAVE_KEY, type PracticeQuotaState } from './LifeSkillPracticeQuota';
 
 export type WorkQuality = 'rough' | 'good' | 'fine' | 'heirloom';
 export type AffixRarity = 'common' | 'rare' | 'legend';
@@ -414,21 +415,24 @@ export const LIFE_WORKS_SAVE_KEY = 'lifeWorks';
 
 export type LifeSkillsSave = Record<string, Record<string, number> | LifeWorksSnapshot>;
 
-export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot } {
+export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot; quota: PracticeQuotaState } {
     const exp: Record<string, Record<string, number>> = {};
     let works: LifeWorksSnapshot | undefined;
+    let quota: PracticeQuotaState = emptyPracticeQuota();
     if (saved) {
         for (const k of Object.keys(saved)) {
             if (k === LIFE_WORKS_SAVE_KEY) works = saved[k] as LifeWorksSnapshot;
+            else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
             else exp[k] = saved[k] as Record<string, number>;
         }
     }
-    return { exp, works };
+    return { exp, works, quota };
 }
 
-/** 回傳 undefined＝兩邊都空，存檔省略此欄位。 */
-export function mergeLifeSkillsSave(exp: Record<string, Record<string, number>>, works: LifeWorksLedger): LifeSkillsSave | undefined {
+/** 回傳 undefined＝兩邊都空，存檔省略此欄位。quota 為本季練習次數（PROG-2-10555），空則不寫。 */
+export function mergeLifeSkillsSave(exp: Record<string, Record<string, number>>, works: LifeWorksLedger, quota?: PracticeQuotaState): LifeSkillsSave | undefined {
     const out: LifeSkillsSave = { ...exp };
     if (!works.isEmpty()) out[LIFE_WORKS_SAVE_KEY] = works.snapshot();
+    if (quota && Object.keys(quota.counts).length > 0) out[PRACTICE_QUOTA_SAVE_KEY] = quota as unknown as Record<string, number>;
     return Object.keys(out).length > 0 ? out : undefined;
 }
