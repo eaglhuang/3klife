@@ -1,4 +1,5 @@
 import { buildLineageRecordViewModel, type LineageRecordInput } from '../assets/scripts/core/systems/LineageRecordViewModel';
+import { buildLineageTreePageViewModel } from '../assets/scripts/core/systems/LineageTreePageModel';
 import { TestSuite, assert } from './TestRunner';
 
 export function createLineageRecordViewModelSuite(): TestSuite {
@@ -125,6 +126,54 @@ suite.test('輸出不含中文字面量，只有 key 與參數', () => {
     );
     const keys: string[] = [vm.title.key, vm.rating.text.key, vm.shimen.name.key, vm.mentors.key, vm.compat.key, vm.familyArt.key, vm.famedTalent.key, vm.rebirth.key];
     for (const k of keys) assert.equals(/^lineage\./.test(k), true);
+});
+
+suite.test('傳承頁：無傳承資料（舊存檔）仍給 7 格，本人以外皆空，並給說明字', () => {
+    const vm = buildLineageTreePageViewModel({ self: { id: 'g1', name: '趙雲' } });
+    assert.equals(vm.cells.length, 7);
+    assert.equals(vm.cells[0].empty, false);
+    assert.equals(vm.cells[1].summary.key, 'lineage.tree.empty');
+    assert.equals(vm.cells[3].summary.key, 'lineage.tree.predecessorUnknown');
+    assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('傳承頁：完全沒有輸入（null）也不報錯', () => {
+    const vm = buildLineageTreePageViewModel(null);
+    assert.equals(vm.cells.length, 7);
+    assert.equals(vm.cells.every((c) => c.empty), true);
+});
+
+suite.test('傳承頁：兩位傳承師與各自前輩皆齊時，無說明字，前輩掛對應師序', () => {
+    const pre = (id: string) => ({ id, name: id, gender: 'female', taughtCount: 5 });
+    const vm = buildLineageTreePageViewModel({
+        self: { id: 'child', name: '趙小機', gender: 'male' },
+        mentors: [
+            { id: 'm1', name: '張遼', gender: 'male', taughtCount: 1, familyArtName: '武藝奧義', predecessors: [pre('p1'), pre('p2')] },
+            { id: 'm2', name: '蔡琰', gender: 'female', taughtCount: 15, isSpousePair: true, predecessors: [pre('p3'), null] },
+        ],
+    });
+    assert.equals(vm.pickHint, null);
+    assert.equals(vm.cells[1].title?.key, 'lineage.tree.title.shifu');
+    assert.equals(vm.cells[1].summary.key, 'lineage.familyArt.name');
+    assert.equals(vm.cells[2].title?.key, 'lineage.tree.title.grandmaster');
+    assert.equals(vm.cells[2].summary.key, 'lineage.tree.spousePair');
+    assert.equals(vm.cells[2].gender, 'female');
+    assert.equals(vm.cells[3].mentorSlot, 1);
+    assert.equals(vm.cells[5].mentorSlot, 2);
+    assert.equals(vm.cells[6].summary.key, 'lineage.tree.predecessorUnknown');
+    assert.equals(vm.cells[0].title, null);
+});
+
+suite.test('傳承頁：只拜一位時另一格仍為尚未拜師；缺性別預設男；稱號次數缺值不報錯', () => {
+    const vm = buildLineageTreePageViewModel({
+        self: { id: 'child', name: '孫小', gender: undefined },
+        mentors: [{ id: 'm1', name: '周瑜', taughtCount: undefined }, null],
+    });
+    assert.equals(vm.cells[0].gender, 'male');
+    assert.equals(vm.cells[1].empty, false);
+    assert.equals(vm.cells[1].title, null);
+    assert.equals(vm.cells[2].summary.key, 'lineage.tree.empty');
+    assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
 });
 
 return suite;
