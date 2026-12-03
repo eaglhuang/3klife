@@ -40,8 +40,8 @@ body.t-night .slbl { opacity: .55; }
 .shop:hover, .shop:focus-visible { background: rgba(255, 230, 150, .18); outline: 2px solid rgba(255, 230, 150, .8); }
 
 /* 店名牌層：蓋在角色之上，不被蓋住 */
-#labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.slbl { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+#labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.slbl { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .slbl.has-skill { background: rgba(120, 60, 20, .92); }
 
 /* characters */

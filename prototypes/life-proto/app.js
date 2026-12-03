@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var MAP_W = 1200, MAP_H = 450;           // 街景座標（與 data/shops.json 的 mapSize 一致）
+  var MAP_W = 1200, MAP_H = 449;           // 街景座標（與 data/shops.json 的 mapSize 一致）
   var SMITH = { name: '鍛造鋪', good: [42, 58], ok: [30, 70] };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -50,10 +50,10 @@
       lbl.className = 'slbl' + (s.skill ? ' has-skill' : '');
       lbl.textContent = s.name;
       lbl.style.left = ((b[0] + b[2]) / 2 / MAP_W * 100) + '%';
-      lbl.style.top = ((b[3] - 6) / MAP_H * 100) + '%';
+      lbl.style.top = ((b[1] + 3) / MAP_H * 100) + '%';   // 店名牌貼屋頂，不壓角色臉
       labelsEl.appendChild(lbl);
 
-      s._door = [(b[0] + b[2]) / 2, b[3] + 8];
+      s._door = [(b[0] + b[2]) / 2, b[3] + 12];   // 店前石板路
     });
   }
 
