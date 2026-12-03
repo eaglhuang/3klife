@@ -2250,6 +2250,8 @@ export class LobbyScene extends Component {
                 if (action) this._runCityHubAction(action);
             } })),
         ]);
+        // 城池卡起點＝第一座城（洛陽）；點「換城」才沿相鄰城切換
+        if (!this._cityHubCityId) this._cityHubCityId = this._cityHubCityProfiles()[0]?.cityId ?? null;
         this._refreshCityHub();
         const refresh = (): void => { this._refreshCityHub(); };
         const event = services().event;
@@ -2273,17 +2275,12 @@ export class LobbyScene extends Component {
     /** 城池卡兩城切換：未切換時先進第一座城；之後沿相鄰城切（規則在 switchCityHubCity） */
     private _onCitySwitchTap(): void {
         const cities = this._cityHubCityProfiles();
-        if (cities.length === 0) return;
-        if (!this._cityHubCityId) {
-            this._cityHubCityId = cities[0].cityId;
-        } else {
-            const current = cities.find((c) => c.cityId === this._cityHubCityId);
-            const next = current?.adjacency[0];
-            if (!current || !next) return;
-            const r = switchCityHubCity(cities, current.cityId, next);
-            if (!r.ok) return;
-            this._cityHubCityId = r.cityId;
-        }
+        const current = cities.find((c) => c.cityId === this._cityHubCityId);
+        const next = current?.adjacency[0];
+        if (!current || !next) return;
+        const r = switchCityHubCity(cities, current.cityId, next);
+        if (!r.ok) return;
+        this._cityHubCityId = r.cityId;
         this._refreshCityHub();
     }
 
