@@ -36,7 +36,7 @@ export function createGeneralAttackSfxSuite(): TestSuite {
 
     suite.test('接線：主將化身攻擊依武器選音效，小兵仍依兵種', () => {
         assert.isTrue(/_attackSfxKeyOf\(/.test(bridge), '小兵與主將化身攻擊音效需經 _attackSfxKeyOf');
-        assert.isTrue(/resolveBattleGeneralAttackSfxKey\(this\._generalWeaponSfxOf/.test(bridge), '主將受攻擊音效需依攻擊方武器');
+        assert.isTrue(/_attackSfxKeyOf\(data\.attackerId, attackerUnit\.type\)/.test(bridge), '主將受攻擊音效需經 _attackSfxKeyOf（武器優先、否則依兵種）');
     });
 
     return suite;
