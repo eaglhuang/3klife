@@ -37,12 +37,15 @@ export interface BattleTouchEnlargeConfig {
     targetMinPx: number;
     /** 放大群組（以 composite 名稱分組，見 groupsFor） */
     groups: Record<string, TouchEnlargeGroup[]>;
+    /** 不可見觸控判定區（以 composite 名稱分組，見 hitAreasFor） */
+    hitAreas: Record<string, TouchHitArea[]>;
 }
 
 export const DEFAULT_BATTLE_TOUCH_ENLARGE: BattleTouchEnlargeConfig = {
     activeBelowScale: 0.5,
     targetMinPx: BATTLE_TOUCH_TARGET_PX,
     groups: {},
+    hitAreas: {},
 };
 
 function finiteOr(v: unknown, fallback: number): number {
@@ -63,9 +66,32 @@ function parseGroup(raw: unknown): TouchEnlargeGroup | null {
     };
 }
 
+/** 不可見觸控判定區：相對視覺框向外延伸的 CSS px（812x375 盤點量得） */
+export interface TouchHitExt {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+}
+
+export interface TouchHitArea {
+    /** 控制項節點名稱（在所屬 composite 節點樹內以名稱尋找） */
+    node: string;
+    ext: TouchHitExt;
+}
+
+function parseHitArea(raw: unknown): TouchHitArea | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const r = raw as Record<string, unknown>;
+    if (typeof r.node !== 'string' || r.node.length === 0) return null;
+    const e = (r.ext && typeof r.ext === 'object' ? r.ext : {}) as Record<string, unknown>;
+    const pos = (v: unknown) => Math.max(0, finiteOr(v, 0));
+    return { node: r.node, ext: { left: pos(e.left), right: pos(e.right), top: pos(e.top), bottom: pos(e.bottom) } };
+}
+
 /** 解析資料檔；欄位缺漏或壞掉時逐欄退回預設值（不丟例外） */
 export function parseBattleTouchEnlargeConfig(raw: unknown): BattleTouchEnlargeConfig {
-    const out: BattleTouchEnlargeConfig = { ...DEFAULT_BATTLE_TOUCH_ENLARGE, groups: {} };
+    const out: BattleTouchEnlargeConfig = { ...DEFAULT_BATTLE_TOUCH_ENLARGE, groups: {}, hitAreas: {} };
     if (!raw || typeof raw !== 'object') return out;
     const r = raw as Record<string, unknown>;
     out.activeBelowScale = finiteOr(r.activeBelowScale, DEFAULT_BATTLE_TOUCH_ENLARGE.activeBelowScale);
@@ -77,7 +103,45 @@ export function parseBattleTouchEnlargeConfig(raw: unknown): BattleTouchEnlargeC
             if (groups.length > 0) out.groups[owner] = groups;
         }
     }
+    if (r.hitAreas && typeof r.hitAreas === 'object') {
+        for (const [owner, list] of Object.entries(r.hitAreas as Record<string, unknown>)) {
+            if (!Array.isArray(list)) continue;
+            const areas = list.map(parseHitArea).filter((a): a is TouchHitArea => a !== null);
+            if (areas.length > 0) out.hitAreas[owner] = areas;
+        }
+    }
     return out;
+}
+
+/** 判定區列表（供 composite 套用） */
+export function hitAreasFor(cfg: BattleTouchEnlargeConfig, owner: string): TouchHitArea[] {
+    return cfg.hitAreas[owner] ?? [];
+}
+
+/**
+ * 判定區在「控制項本地座標」下的矩形（中心＋尺寸）。
+ * @param w,h 控制項 UITransform 尺寸（本地單位）
+ * @param anchorX,anchorY 控制項錨點（0~1）
+ * @param ext 判定區延伸（CSS px）
+ * @param screenScale 設計座標→畫面 CSS px 的倍率
+ * @param worldScale 控制項的世界縮放（含祖先鏈），用來把 CSS px 換回本地單位
+ */
+export function touchHitLocalRect(
+    w: number,
+    h: number,
+    anchorX: number,
+    anchorY: number,
+    ext: TouchHitExt,
+    screenScale: number,
+    worldScale: number,
+): { x: number; y: number; w: number; h: number } {
+    const k = screenScale * worldScale;
+    if (!(k > 0)) return { x: 0, y: 0, w, h };
+    const left = -anchorX * w - ext.left / k;
+    const right = (1 - anchorX) * w + ext.right / k;
+    const bottom = -anchorY * h - ext.bottom / k;
+    const top = (1 - anchorY) * h + ext.top / k;
+    return { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left, h: top - bottom };
 }
 
 /** 是否進入小螢幕放大模式（screenScale = 設計座標→畫面 px 的倍率） */
