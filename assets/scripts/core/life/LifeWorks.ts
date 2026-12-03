@@ -415,6 +415,18 @@ export const LIFE_WORKS_SAVE_KEY = 'lifeWorks';
 
 export type LifeSkillsSave = Record<string, Record<string, number> | LifeWorksSnapshot>;
 
+/** 生活層 id（zhang_fei）→ 正式名冊 id（zhang-fei）；舊版練習入口會寫生活層 id，載入時併回正式 id */
+export function realGeneralKeyOf(key: string): string {
+    return key.includes('_') ? key.replace(/_/g, '-') : key;
+}
+
+/** 兩筆同一武將的技能經驗相加（練習經驗是逐次累積，併檔不丟經驗） */
+function addExpRecords(into: Record<string, number>, from: Record<string, unknown>): void {
+    for (const [skill, v] of Object.entries(from)) {
+        if (typeof v === 'number' && Number.isFinite(v)) into[skill] = (into[skill] ?? 0) + v;
+    }
+}
+
 export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot; quota: PracticeQuotaState } {
     const exp: Record<string, Record<string, number>> = {};
     let works: LifeWorksSnapshot | undefined;
@@ -423,9 +435,20 @@ export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<strin
         for (const k of Object.keys(saved)) {
             if (k === LIFE_WORKS_SAVE_KEY) works = saved[k] as LifeWorksSnapshot;
             else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
-            else exp[k] = saved[k] as Record<string, number>;
+            else {
+                const key = realGeneralKeyOf(k);
+                exp[key] ??= {};
+                addExpRecords(exp[key], saved[k] as Record<string, unknown>);
+            }
         }
     }
+    // 練習次數同樣併回正式 id（共用一季 3 次上限，兩邊計數相加）
+    const counts: Record<string, number> = {};
+    for (const [k, v] of Object.entries(quota.counts)) {
+        const key = realGeneralKeyOf(k);
+        counts[key] = (counts[key] ?? 0) + v;
+    }
+    quota = { season: quota.season, counts };
     return { exp, works, quota };
 }
 
