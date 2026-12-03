@@ -117,7 +117,7 @@ export function createEconomyWalletModelSuite(): TestSuite {
         assert.equals(0, funded.treasury.gold);
     });
 
-    suite.test('販賣分帳：府庫 100%（預設）賣方得 0；府庫 80% 時賣方得 20%；買方總扣款＝售價', () => {
+    suite.test('販賣分帳：府庫 100% 賣方得 0；府庫 80% 時賣方得 20%；買方總扣款＝售價', () => {
         const full = buildSaleDeltas({ eventId: 'S-1', buyerId: 'b', sellerId: 's', price: 100, timestamp: 1, treasuryShare: 1.0, itemLabel: '絹' });
         assert.equals(true, full.ok);
         if (!full.ok) return;
@@ -174,6 +174,7 @@ export function createEconomyWalletModelSuite(): TestSuite {
         assert.equals(true, raw.provisional === true);
         const params = parseEconomyWalletParams(raw);
         assert.equals(true, params !== null);
+        assert.equals(0.8, params!.saleTreasuryShare);
         assert.equals(null, parseEconomyWalletParams({ saleTreasuryShare: 1.5, foodToGrainRatePerUnit: 10 }));
         assert.equals(null, parseEconomyWalletParams({ saleTreasuryShare: 1 }));
     });

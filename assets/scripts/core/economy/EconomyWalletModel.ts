@@ -45,7 +45,7 @@ export interface WalletDelta {
 
 /** 經濟錢包參數（資料檔 assets/resources/data/economy-wallet.provisional.json，全部 provisional）。 */
 export interface EconomyWalletParams {
-    /** 販賣所得進府庫的比例（0～1）。預設 1.0＝全進府庫；測試同時涵蓋 0.8。 */
+    /** 販賣所得進府庫的比例（0～1）。預設 0.8＝府庫八成、賣家武將兩成（12/03 PM 裁決）；測試同時涵蓋 1.0。 */
     saleTreasuryShare: number;
     /** 食物類成品兌換糧草：每單位 → 糧草數（provisional）。 */
     foodToGrainRatePerUnit: number;
