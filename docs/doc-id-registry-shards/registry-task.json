@@ -19072,5 +19072,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10629.md",
     "title": "[PROG-2-10629] 包23 M2 黃金換糧草比率浮動",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3607",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10633.md",
+    "title": "[PROG-2-10633] P23-E03 季末發薪流程",
+    "category": "task"
   }
 ]
