@@ -16,10 +16,11 @@ import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeS
 import { services } from '../../../core/managers/ServiceLoader';
 import {
     heatAt, isHot, newPracticeRound, practicePerformanceOf, remainingSec, setPracticeHolding,
-    SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, startPracticeRound, tapPracticeRound, tickPracticeRound,
+    SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, settlementProgress, startPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
 import type { PracticeRoundState } from '../LifeSkillPracticePanelModel';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
+import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -28,8 +29,9 @@ const C_PANEL = new Color(28, 32, 44, 250);
 const C_BTN = new Color(70, 110, 170, 255);
 const C_BTN_ACT = new Color(214, 160, 60, 255);
 const C_CLOSE = new Color(150, 70, 60, 255);
-const C_TRACK = new Color(40, 46, 64, 255);
-const C_HOT = new Color(220, 90, 50, 255);
+// 軌道與紅熱區對比（WCAG 約 5.6:1）：非紅熱狀態下紅區要一眼看得清楚
+const C_TRACK = new Color(24, 28, 40, 255);
+const C_HOT = new Color(255, 96, 48, 255);
 const C_MARK = new Color(255, 240, 190, 255);
 const C_FILL = new Color(90, 190, 230, 255);
 const C_TENSION = new Color(230, 110, 90, 255);
@@ -79,6 +81,10 @@ export class LifeSkillPracticePanel extends Component {
     private resultExp!: Label;
     private resultLevel!: Label;
     private resultNote!: Label;
+    private resultProgressLb!: Label;
+    private resultBarBox!: Node;
+    private resultBarFill!: Node;
+    private resultToNextLb!: Label;
     private pickSmithLb!: Label;
     private pickFishLb!: Label;
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
@@ -182,11 +188,16 @@ export class LifeSkillPracticePanel extends Component {
         this.tensionFill = makeBox(this.tensionBox, 'TensionFill', C_TENSION);
 
         const result = this.makePage(panel, 'result');
-        this.resultTitle = this.text(result, 'ResultTitle', 0.05, 0.62, 0.9, 0.16, 44, C_TEXT);
-        this.resultExp = this.text(result, 'ResultExp', 0.05, 0.48, 0.9, 0.1, 30, C_GOLD);
-        this.resultLevel = this.text(result, 'ResultLevel', 0.05, 0.36, 0.9, 0.1, 28, C_TEXT);
-        this.resultNote = this.text(result, 'ResultNote', 0.05, 0.24, 0.9, 0.1, 24, C_SUB);
-        this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.06, 0.4, 0.12, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.resultTitle = this.text(result, 'ResultTitle', 0.05, 0.8, 0.9, 0.12, 44, C_TEXT);
+        this.resultExp = this.text(result, 'ResultExp', 0.05, 0.69, 0.9, 0.09, 30, C_GOLD);
+        this.resultLevel = this.text(result, 'ResultLevel', 0.05, 0.6, 0.9, 0.07, 28, C_TEXT);
+        this.resultProgressLb = this.text(result, 'ResultProgress', 0.05, 0.52, 0.9, 0.06, 24, C_SUB);
+        this.resultBarBox = makeBox(result, 'ResultBarTrack', C_TRACK);
+        this.place(this.resultBarBox, 0.1, 0.45, 0.8, 0.05);
+        this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
+        this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.36, 0.9, 0.06, 24, C_SUB);
+        this.resultNote = this.text(result, 'ResultNote', 0.05, 0.25, 0.9, 0.07, 24, C_GOLD);
+        this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.05, 0.4, 0.12, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
     }
 
     private showPage(p: Page): void {
@@ -281,17 +292,39 @@ export class LifeSkillPracticePanel extends Component {
         this.showResult(result.outcome, out);
     }
 
+    /**
+     * 結算頁：一定顯示「本次獲得熟練度」與目前進度（條＋數字＋距下一級還差多少）；
+     * 只有真的升級才改用「等級 A → B」並以金字強調，未升級不顯示 A → A。
+     */
     private showResult(outcome: string, out: ApplyPracticeOutcome): void {
         this.showPage('result');
         this.resultTitle.string = this.t(`life.practice.result.${outcome}`);
         if (!out.ok) {
             this.resultExp.string = '';
             this.resultLevel.string = '';
+            this.resultProgressLb.string = '';
+            this.resultToNextLb.string = '';
+            this.resultBarFill.active = false;
             this.resultNote.string = this.t(out.reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.practice.result.noSave');
             return;
         }
+        const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter);
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));
-        this.resultLevel.string = this.t('life.practice.result.level', String(out.levelBefore), String(out.levelAfter));
+        if (out.leveledUp) {
+            this.resultLevel.string = this.t('life.practice.result.level', String(out.levelBefore), String(out.levelAfter));
+            this.resultLevel.color = C_GOLD;
+        } else {
+            this.resultLevel.string = this.t('life.practice.result.current', String(p.level));
+            this.resultLevel.color = C_TEXT;
+        }
+        this.resultBarFill.active = true;
+        this.place(this.resultBarFill, 0, 0, p.fraction, 1);
+        this.resultProgressLb.string = p.maxed
+            ? this.t('life.practice.result.maxedProgress')
+            : this.t('life.practice.result.progress', String(p.intoLevel), String(p.bandSize));
+        this.resultToNextLb.string = p.maxed
+            ? this.t('life.practice.result.capped')
+            : this.t('life.practice.result.toNext', String(p.toNext), String(p.level + 1));
         this.resultNote.string = out.leveledUp
             ? this.t('life.practice.result.levelUp')
             : (out.capped ? this.t('life.practice.result.capped') : '');
