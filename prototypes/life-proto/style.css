@@ -1,4 +1,4 @@
-:root { --tok: 46px; }
+:root { --tok: 76px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #1d1a16; color: #f3e9d2; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; overflow: hidden; }
 body { display: flex; flex-direction: column; }
@@ -12,9 +12,10 @@ body { display: flex; flex-direction: column; }
 .seg button + button { border-left: 1px solid #7a6446; }
 .seg button.on { background: #b8893d; color: #1d1a16; font-weight: 700; }
 
-#vp { position: relative; flex: 1; min-height: 240px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #6b8a9c; cursor: grab; }
+#vp { position: relative; flex: 1; min-height: 200px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #6b8a9c; cursor: grab; }
 #vp.dragging { cursor: grabbing; }
 #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#stage.glide { transition: transform .45s ease; }
 #map { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
 #tint { position: absolute; inset: 0; pointer-events: none; transition: background .6s; }
 #snow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; background-image: radial-gradient(circle, rgba(255,255,255,.9) 1.2px, transparent 1.6px); background-size: 46px 52px; animation: snowfall 6s linear infinite; }
@@ -31,28 +32,46 @@ body.t-morning #tint { background: linear-gradient(rgba(255,190,110,.10), rgba(2
 body.t-day #tint { background: transparent; }
 body.t-evening #tint { background: linear-gradient(rgba(255,110,60,.10), rgba(90,40,90,.30)); }
 body.t-night #tint { background: linear-gradient(rgba(10,20,50,.45), rgba(5,10,30,.62)); }
-body.t-night .shop .lbl { opacity: .55; }
+body.t-night .slbl { opacity: .55; }
 
-/* shop hotspots */
+/* shop hotspots (點擊層，在角色之下) */
+#shops { position: absolute; inset: 0; }
 .shop { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 6px; }
 .shop:hover, .shop:focus-visible { background: rgba(255, 230, 150, .18); outline: 2px solid rgba(255, 230, 150, .8); }
-.shop .lbl { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .78); padding: 1px 6px; border-radius: 4px; pointer-events: none; }
-.shop.has-skill .lbl { background: rgba(120, 60, 20, .9); }
+
+/* 店名牌層：蓋在角色之上，不被蓋住 */
+#labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.slbl { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.slbl.has-skill { background: rgba(120, 60, 20, .92); }
 
 /* characters */
+#chars { position: absolute; inset: 0; z-index: 2; }
 .char { position: absolute; width: 0; height: 0; pointer-events: auto; }
 .char .tok { position: absolute; left: calc(var(--tok) / -2); top: calc(var(--tok) * -1); width: var(--tok); height: var(--tok); border-radius: 50%; border: 3px solid #7fd3ff; background: #2a241d; overflow: hidden; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,.45); transform-origin: 50% 80%; }
 .char.f .tok { border-color: #ff6fae; }
-.char .tok img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.char .tok img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; transition: transform .15s ease; }
 .char .nm { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; color: #fff8e6; background: rgba(20,14,8,.75); padding: 0 5px; border-radius: 3px; pointer-events: none; }
-.char .tok.walk { animation: bob .42s ease-in-out infinite; }
+.char .tok.walk { animation: bob .36s ease-in-out infinite; }
 .char .tok.idle { animation: breathe 2.6s ease-in-out infinite; }
 .char.flip .tok img { transform: scaleX(-1); }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+/* 停下時冒出的台詞泡泡（掛在角色身上） */
+.char .say { position: absolute; left: 50%; bottom: calc(var(--tok) + 6px); transform: translateX(-50%); width: max-content; max-width: 150px; background: #fff8e6; color: #2a1e10; font-size: 12px; line-height: 1.4; padding: 3px 7px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.35); pointer-events: none; opacity: 0; transition: opacity .25s; }
+.char .say.on { opacity: 1; }
 
 #bubble { position: fixed; z-index: 30; max-width: 70vw; background: #fff8e6; color: #2a1e10; padding: 6px 10px; border-radius: 8px; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,.4); transform: translate(-50%, -100%); pointer-events: none; }
 #bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-top-color: #fff8e6; border-bottom: 0; }
+
+/* 找人列 */
+.roster-wrap { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #2a241d; border-top: 1px solid #5a4a33; }
+.rlab { font-size: 12px; font-weight: 700; flex: 0 0 auto; opacity: .85; }
+.roster { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+.ro { flex: 0 0 auto; width: 48px; background: none; border: 0; padding: 0; color: #fff8e6; font-size: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ro img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #7fd3ff; object-fit: contain; background: #1d1a16; display: block; }
+.ro.f img { border-color: #ff6fae; }
+.ro span { max-width: 48px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* popup */
 #pop { position: fixed; inset: 0; background: rgba(10,8,5,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 40; }
@@ -73,7 +92,15 @@ body.t-night .shop .lbl { opacity: .55; }
 .hint { font-size: 12px; opacity: .7; }
 
 .foot { font-size: 12px; opacity: .6; margin: 6px 10px; }
+
+/* 手機（直式／窄寬）：頂列不換行、地圖吃滿高度 */
 @media (max-width: 600px) {
-  .title .sub { display: none; }
+  .bar { flex-wrap: nowrap; padding: 4px 6px; gap: 4px; }
+  .title { display: none; }
+  .row { flex-wrap: nowrap; gap: 4px; }
+  .seg button { font-size: 13px; padding: 5px 7px; min-width: 0; }
   .head img { width: 72px; height: 72px; }
+  .foot { display: none; }
+  .slbl { font-size: 10px; padding: 0 4px; }
+  .rlab { display: none; }
 }

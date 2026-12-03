@@ -2,14 +2,13 @@
   'use strict';
 
   var MAP_W = 1200, MAP_H = 450;           // 街景座標（與 data/shops.json 的 mapSize 一致）
-  var TIME_LABEL = { morning: '晨', day: '午', evening: '夕', night: '夜' };
-  var TIME_ORDER = ['morning', 'day', 'evening', 'night'];
   var SMITH = { name: '鍛造鋪', good: [42, 58], ok: [30, 70] };
 
   var $ = function (id) { return document.getElementById(id); };
-  var vp = $('vp'), stage = $('stage'), shopsEl = $('shops'), charsEl = $('chars');
+  var vp = $('vp'), stage = $('stage'), shopsEl = $('shops'), charsEl = $('chars'), labelsEl = $('labels'), rosterEl = $('roster');
   var state = { period: 'day', zoom: 1, ox: 0, oy: 0, cw: 0, ch: 0, drag: null, moved: false, mini: null };
   var shops = [], chars = [], walkPoints = [];
+  var glideT = null;
 
   // ---------- 資料載入 ----------
   Promise.all([
@@ -20,6 +19,7 @@
     walkPoints = res[0].walkPoints;
     buildShops();
     buildChars(res[1].characters);
+    buildRoster();
     setPeriod(state.period);
     bindUi();
     layout(true);
@@ -33,21 +33,26 @@
   function buildShops() {
     shops.forEach(function (s) {
       var b = s.box, btn = document.createElement('button');
-      btn.className = 'shop' + (s.skill ? ' has-skill' : '');
+      btn.className = 'shop';
       btn.style.left = (b[0] / MAP_W * 100) + '%';
       btn.style.top = (b[1] / MAP_H * 100) + '%';
       btn.style.width = ((b[2] - b[0]) / MAP_W * 100) + '%';
       btn.style.height = ((b[3] - b[1]) / MAP_H * 100) + '%';
       btn.setAttribute('aria-label', s.name);
-      var lbl = document.createElement('span');
-      lbl.className = 'lbl';
-      lbl.textContent = s.name;
-      btn.appendChild(lbl);
       btn.addEventListener('click', function () {
         if (state.moved) return;
         openShop(s);
       });
       shopsEl.appendChild(btn);
+
+      // 店名牌放在獨立層，蓋在角色之上
+      var lbl = document.createElement('span');
+      lbl.className = 'slbl' + (s.skill ? ' has-skill' : '');
+      lbl.textContent = s.name;
+      lbl.style.left = ((b[0] + b[2]) / 2 / MAP_W * 100) + '%';
+      lbl.style.top = ((b[3] - 6) / MAP_H * 100) + '%';
+      labelsEl.appendChild(lbl);
+
       s._door = [(b[0] + b[2]) / 2, b[3] + 8];
     });
   }
@@ -67,8 +72,11 @@
       var nm = document.createElement('span');
       nm.className = 'nm';
       nm.textContent = c.name;
+      var talk = document.createElement('div');
+      talk.className = 'say';
       el.appendChild(tok);
       el.appendChild(nm);
+      el.appendChild(talk);
       tok.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (state.moved) return;
@@ -76,10 +84,35 @@
       });
       charsEl.appendChild(el);
       var start = home._door || [600, 240];
-      var ch = { data: c, el: el, tok: tok, x: start[0], y: start[1], path: [], target: null, wait: 1 + i * 0.7, speed: 70 + (i % 4) * 6, flip: false };
+      var ch = { data: c, el: el, tok: tok, talk: talk, x: start[0], y: start[1], path: [], target: null, wait: 1 + i * 0.7, speed: 70 + (i % 4) * 6, flip: false, moving: undefined, talkT: null };
       return ch;
     });
     chars.forEach(function (ch) { ch.target = findShop(ch.data.home); });
+  }
+
+  // 找人列：點頭像，鏡頭移過去
+  function buildRoster() {
+    chars.forEach(function (ch) {
+      var b = document.createElement('button');
+      b.className = 'ro' + (ch.data.gender === 'f' ? ' f' : '');
+      b.setAttribute('aria-label', ch.data.name);
+      var img = document.createElement('img');
+      img.src = ch.data.head;
+      img.alt = '';
+      var nm = document.createElement('span');
+      nm.textContent = ch.data.name;
+      b.appendChild(img);
+      b.appendChild(nm);
+      b.addEventListener('click', function () { focusChar(ch); });
+      rosterEl.appendChild(b);
+    });
+  }
+
+  function focusChar(ch) {
+    stage.classList.add('glide');
+    centerOn(ch.x, ch.y);
+    clearTimeout(glideT);
+    glideT = setTimeout(function () { stage.classList.remove('glide'); }, 480);
   }
 
   function findShop(id) {
@@ -132,6 +165,7 @@
       ch.path.shift();
       if (ch.path.length === 0) {
         ch.wait = 3 + Math.random() * 4;   // 停在店前一陣子
+        if (Math.random() < 0.6) mumble(ch); // 停下時偶爾冒一句
         setMoving(ch, false);
       }
     } else {
@@ -152,12 +186,11 @@
   }
 
   function pickNext(ch) {
-    var pool = shops;
     var s;
     if (state.period === 'night') {
-      s = findShop(ch.data.home) || pool[0];
+      s = findShop(ch.data.home) || shops[0];
     } else {
-      s = pool[Math.floor(Math.random() * pool.length)];
+      s = shops[Math.floor(Math.random() * shops.length)];
     }
     ch.target = s;
     planTo(ch, s);
@@ -168,7 +201,7 @@
     ch.el.style.top = (ch.y / MAP_H * 100) + '%';
   }
 
-  // 初次定位：讓每位武將先站在自己的店門口附近
+  // 初次定位：讓每位武將先站在自己的店門口
   function initialPlace() {
     chars.forEach(function (ch) {
       var home = findShop(ch.data.home) || shops[0];
@@ -177,7 +210,15 @@
     });
   }
 
-  // ---------- 台詞 ----------
+  // 停下時的小台詞泡泡（掛在角色身上）
+  function mumble(ch) {
+    ch.talk.textContent = ch.data.lines[state.period] || '';
+    ch.talk.classList.add('on');
+    clearTimeout(ch.talkT);
+    ch.talkT = setTimeout(function () { ch.talk.classList.remove('on'); }, 2600);
+  }
+
+  // ---------- 點人時的台詞（全域泡泡） ----------
   var bubbleTimer = null;
   function say(ch, text) {
     var b = $('bubble');
@@ -299,9 +340,31 @@
   }
 
   // ---------- 視圖（拖曳、縮放） ----------
+  // 開場鏡頭：找出視窗內角色最多的中心點（手機首屏要看得到角色）
+  function densestX() {
+    var k = state.cw / MAP_W;
+    var visW = vp.clientWidth / k;
+    var margin = 40;                       // 頭像半寬（地圖單位），確保整顆頭像入框
+    var half = Math.min(visW / 2, MAP_W / 2);
+    var best = MAP_W / 2, bestN = -1;
+    for (var cx = half; cx <= MAP_W - half; cx += 5) {
+      var n = 0;
+      chars.forEach(function (c) { if (Math.abs(c.x - cx) <= half - margin) n++; });
+      if (n > bestN || (n === bestN && Math.abs(cx - MAP_W / 2) < Math.abs(best - MAP_W / 2))) { bestN = n; best = cx; }
+    }
+    return best;
+  }
+
+  // 角色身高（tok）隨縮放：手機 64、桌面 76、窄橫式 52
+  function updateTok() {
+    var vw = vp.clientWidth, vh = vp.clientHeight;
+    var base = vw < 600 ? 64 : (vh < 500 ? 52 : 76);
+    document.documentElement.style.setProperty('--tok', Math.round(base * Math.sqrt(state.zoom)) + 'px');
+  }
+
   function layout(keepCenter) {
     var vw = vp.clientWidth, vh = vp.clientHeight;
-    var baseW = Math.max(vw, vh * MAP_W / MAP_H);
+    var baseW = Math.max(vw, vh * MAP_W / MAP_H);   // 直式手機：地圖高度填滿視窗
     var newW = baseW * state.zoom;
     var newH = newW * MAP_H / MAP_W;
     var cx = null, cy = null;
@@ -312,9 +375,18 @@
     state.cw = newW; state.ch = newH;
     stage.style.width = newW + 'px';
     stage.style.height = newH + 'px';
-    if (cx === null) { cx = 0.5; cy = 0.5; }
+    if (cx === null) { cx = densestX() / MAP_W; cy = 0.5; }   // 開場：鏡頭放在角色最密集處
     state.ox = -(cx * newW - vw / 2);
     state.oy = -(cy * newH - vh / 2);
+    clamp();
+    apply();
+    updateTok();
+  }
+
+  function centerOn(mx, my) {
+    var vw = vp.clientWidth, vh = vp.clientHeight;
+    state.ox = -(mx * state.cw / MAP_W - vw / 2);
+    state.oy = -(my * state.ch / MAP_H - vh / 2);
     clamp();
     apply();
   }
@@ -347,9 +419,6 @@
     $('popClose').addEventListener('click', closePop);
     $('pop').addEventListener('click', function (e) { if (e.target === $('pop')) closePop(); });
 
-    // 手機直式預設放大一點，讓店面清楚
-    if (vp.clientWidth < 600) state.zoom = 1.6;
-
     vp.addEventListener('pointerdown', function (e) {
       state.drag = { x: e.clientX, y: e.clientY, ox: state.ox, oy: state.oy };
       state.moved = false;
@@ -377,6 +446,6 @@
     window.addEventListener('resize', function () { layout(true); });
   }
 
-  // 啟動時先套用預設時段與季節
+  // 啟動時先套用預設季節
   setSeason('summer');
 })();
