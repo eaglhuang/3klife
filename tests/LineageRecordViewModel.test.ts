@@ -1,5 +1,6 @@
 import { buildLineageRecordViewModel, type LineageRecordInput } from '../assets/scripts/core/systems/LineageRecordViewModel';
 import { buildLineageTreePageViewModel } from '../assets/scripts/core/systems/LineageTreePageModel';
+import { buildLineageHouseViewModel } from '../assets/scripts/core/systems/LineageHouseModel';
 import { TestSuite, assert } from './TestRunner';
 
 export function createLineageRecordViewModelSuite(): TestSuite {
@@ -174,6 +175,46 @@ suite.test('傳承頁：只拜一位時另一格仍為尚未拜師；缺性別�
     assert.equals(vm.cells[1].title, null);
     assert.equals(vm.cells[2].summary.key, 'lineage.tree.empty');
     assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('世家頁：無資料（舊存檔）仍給完整結構，父母未知、配偶與子嗣為空狀態', () => {
+    const vm = buildLineageHouseViewModel({ self: { id: 'g1', name: '趙雲', gender: 'male' } });
+    assert.equals(vm.title.key, 'lineage.house.title');
+    assert.equals(vm.surname.key, 'lineage.house.surnameNone');
+    assert.equals(vm.parents[0], null);
+    assert.equals(vm.parentsEmpty?.key, 'lineage.house.parentsUnknown');
+    assert.equals(vm.spouses.length, 0);
+    assert.equals(vm.spousesEmpty?.key, 'lineage.house.spouseEmpty');
+    assert.equals(vm.childrenEmpty?.key, 'lineage.house.childEmpty');
+});
+
+suite.test('世家頁：null 輸入不報錯；缺性別預設男', () => {
+    const vm = buildLineageHouseViewModel(null);
+    assert.equals(vm.self.gender, 'male');
+    assert.equals(vm.children.length, 0);
+});
+
+suite.test('世家頁：多配偶、子女依來源分類（親生／義子／家臣子）並保留順序', () => {
+    const vm = buildLineageHouseViewModel({
+        self: { id: 'g1', name: '趙雲' },
+        surname: '趙',
+        parents: [{ id: 'f', name: '父', gender: 'male' }, { id: 'm', name: '母', gender: 'female' }],
+        spouses: [{ id: 's1', name: '甲', gender: 'female' }, null, { id: 's2', name: '乙', gender: 'female' }],
+        children: [
+            { id: 'c1', name: '子一', gender: 'male', kind: 'biological' },
+            { id: 'c2', name: '義子', gender: 'male', kind: 'godchild' },
+            { id: 'c3', name: '家臣之子', gender: 'female', kind: 'retainer' },
+            null,
+        ],
+    });
+    assert.equals(vm.surname.params?.name, '趙');
+    assert.equals(vm.parentsEmpty, null);
+    assert.equals(vm.parents[1]?.gender, 'female');
+    assert.equals(vm.spouses.length, 2);
+    assert.equals(vm.spousesEmpty, null);
+    assert.equals(vm.children.map((c) => c.kind).join(','), 'biological,godchild,retainer');
+    assert.equals(vm.children[2].kindLabel.key, 'lineage.house.kind.retainer');
+    assert.equals(vm.childrenEmpty, null);
 });
 
 return suite;

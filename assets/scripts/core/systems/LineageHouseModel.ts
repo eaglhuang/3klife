@@ -1,0 +1,112 @@
+// @spec-source → 家族傳承雙層規格書.md (doc_spec_1495) §12、§12.1 世家頁（PROG-2-10649）
+/**
+ * LineageHouseModel — 武將介紹頁「世家」頁的資料層 ViewModel（純邏輯，不依賴 cc，不碰 UI 節點）。
+ *
+ * 世家頁版面：父母（上）、本人與配偶（中，多配偶可左右捲）、子女含義子與家臣子（下，可捲動）；顯示世家姓。
+ * 輸出只含 i18n key 與參數，不寫死顯示字串。所有欄位皆可缺省，缺值給保守預設、不拋錯。
+ * 子嗣清單來源尚未接上（見 PROG-2-10649 缺口），目前由呼叫端傳入；沒有資料時給空狀態 key。
+ */
+
+export interface LineageHousePersonInput {
+    id: string;
+    name: string;
+    gender?: string | null;
+}
+
+/** 子女來源：親生（宗族生世）、義子、家臣子嗣。 */
+export type LineageHouseChildKind = 'biological' | 'godchild' | 'retainer';
+
+export interface LineageHouseChildInput extends LineageHousePersonInput {
+    kind: LineageHouseChildKind;
+}
+
+export interface LineageHouseInput {
+    self: LineageHousePersonInput;
+    /** 世家姓；尚未立姓為 null 或缺欄位。 */
+    surname?: string | null;
+    /** 父母（最多兩位）；缺一格即顯示該格空狀態。 */
+    parents?: readonly [LineageHousePersonInput | null | undefined, LineageHousePersonInput | null | undefined] | null;
+    /** 配偶，可多位。 */
+    spouses?: readonly (LineageHousePersonInput | null | undefined)[] | null;
+    /** 子女，含義子與家臣子。 */
+    children?: readonly (LineageHouseChildInput | null | undefined)[] | null;
+}
+
+export interface LineageHouseText {
+    key: string;
+    params?: Readonly<Record<string, string | number>>;
+}
+
+export interface LineageHousePersonView {
+    id: string;
+    name: string;
+    gender: 'male' | 'female';
+}
+
+export interface LineageHouseChildView extends LineageHousePersonView {
+    kind: LineageHouseChildKind;
+    /** 子女來源的顯示字 key（親生／義子／家臣子）。 */
+    kindLabel: LineageHouseText;
+}
+
+export interface LineageHouseViewModel {
+    title: LineageHouseText;
+    /** 世家姓；尚未立姓時為「尚未立世家姓」的 key。 */
+    surname: LineageHouseText;
+    /** 父母固定兩格；空格為 null，UI 顯示「父母未知」。 */
+    parents: readonly [LineageHousePersonView | null, LineageHousePersonView | null];
+    parentsEmpty: LineageHouseText | null;
+    self: LineageHousePersonView;
+    spouses: readonly LineageHousePersonView[];
+    spousesEmpty: LineageHouseText | null;
+    children: readonly LineageHouseChildView[];
+    childrenEmpty: LineageHouseText | null;
+}
+
+function genderOf(value: string | null | undefined): 'male' | 'female' {
+    return value === 'female' ? 'female' : 'male';
+}
+
+function personOf(input: LineageHousePersonInput | null | undefined): LineageHousePersonView | null {
+    if (!input || typeof input.id !== 'string') return null;
+    return { id: input.id, name: typeof input.name === 'string' ? input.name : '', gender: genderOf(input.gender) };
+}
+
+const KIND_KEYS: Readonly<Record<LineageHouseChildKind, string>> = {
+    biological: 'lineage.house.kind.biological',
+    godchild: 'lineage.house.kind.godchild',
+    retainer: 'lineage.house.kind.retainer',
+};
+
+/** 由輸入組出世家頁 ViewModel；輸入為 null 或缺欄位時仍回傳完整結構。 */
+export function buildLineageHouseViewModel(input: Readonly<LineageHouseInput> | null | undefined): LineageHouseViewModel {
+    const self: LineageHousePersonView = personOf(input?.self) ?? { id: '', name: '', gender: 'male' };
+    const surnameText = typeof input?.surname === 'string' && input.surname.length > 0 ? input.surname : null;
+
+    const parentPair = input?.parents ?? [null, null];
+    const parents = [personOf(parentPair[0]), personOf(parentPair[1])] as const;
+
+    const spouses = (input?.spouses ?? [])
+        .map((spouse) => personOf(spouse))
+        .filter((spouse): spouse is LineageHousePersonView => spouse !== null);
+
+    const children: LineageHouseChildView[] = [];
+    for (const child of input?.children ?? []) {
+        const person = personOf(child);
+        if (!person || !child) continue;
+        const kind: LineageHouseChildKind = child.kind === 'godchild' || child.kind === 'retainer' ? child.kind : 'biological';
+        children.push({ ...person, kind, kindLabel: { key: KIND_KEYS[kind] } });
+    }
+
+    return {
+        title: { key: 'lineage.house.title' },
+        surname: surnameText ? { key: 'lineage.house.surname', params: { name: surnameText } } : { key: 'lineage.house.surnameNone' },
+        parents,
+        parentsEmpty: parents.every((p) => p === null) ? { key: 'lineage.house.parentsUnknown' } : null,
+        self,
+        spouses,
+        spousesEmpty: spouses.length === 0 ? { key: 'lineage.house.spouseEmpty' } : null,
+        children,
+        childrenEmpty: children.length === 0 ? { key: 'lineage.house.childEmpty' } : null,
+    };
+}

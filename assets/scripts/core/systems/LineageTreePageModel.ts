@@ -149,6 +149,11 @@ function emptyCell(index: number, reason: 'notApprenticed' | 'predecessorUnknown
     };
 }
 
+/** 由武將資料組出傳承頁輸入：目前只有本人一格有真實資料；傳承師配對待持久化（見 PROG-2-10649 缺口）。 */
+export function lineageTreeInputFromGeneral(general: { id: string; name: string; gender?: string | null }): LineageTreePageInput {
+    return { self: { id: general.id, name: general.name, gender: general.gender ?? null } };
+}
+
 /** 由輸入組出傳承頁 7 格；輸入為 null 或缺欄位時仍回傳完整 7 格（空格）。 */
 export function buildLineageTreePageViewModel(input: Readonly<LineageTreePageInput> | null | undefined): LineageTreePageViewModel {
     const self = input?.self;
