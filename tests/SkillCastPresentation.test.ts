@@ -2,6 +2,7 @@
 import {
     SKILL_CAST_TIMING,
     SkillBannerQueue,
+    bannerRealSecToGameSec,
     planSkillCast,
     sampleChargePose,
     skillBannerText,
@@ -80,6 +81,15 @@ export function createSkillCastPresentationSuite(): TestSuite {
         assert.isTrue(done.scale === 1 && done.shakeX === 0);
         assert.isTrue(sampleChargePose(-1, 0.4).scale === 1 && sampleChargePose(0.1, 0).scale === 1 && sampleChargePose(NaN, 0.4).scale === 1);
         assert.isTrue(Math.abs(sampleChargePose(0.3, 0.4).shakeX) <= 2);
+    });
+
+    suite.test('招式名橫幅真實秒數：x2 時 tween 遊戲秒加倍，真實停留不變；異常倍率夾住', () => {
+        assert.isTrue(bannerRealSecToGameSec(0.6, 1) === 0.6);
+        assert.isTrue(Math.abs(bannerRealSecToGameSec(0.6, 2) - 1.2) < 1e-9);
+        assert.isTrue(Math.abs(bannerRealSecToGameSec(0.6, 1.5) - 0.9) < 1e-9);
+        assert.isTrue(bannerRealSecToGameSec(0.6, 0) === 0.6 && bannerRealSecToGameSec(0.6, NaN) === 0.6);
+        assert.isTrue(Math.abs(bannerRealSecToGameSec(1, 0.0001) - 0.05) < 1e-9, 'QA 極慢也夾在 0.05 倍');
+        assert.isTrue(bannerRealSecToGameSec(1, 100) === 20, '倍率過大也夾在 20 倍');
     });
 
     return suite;
