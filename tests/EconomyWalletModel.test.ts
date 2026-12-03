@@ -13,6 +13,7 @@ import {
     balanceInState,
     buildSaleDeltas,
     convertFoodToGrain,
+    EXTERNAL_INJECTION_LABEL,
     createEmptyWalletState,
     parseEconomyWalletParams,
     validateWalletDelta,
@@ -117,7 +118,7 @@ export function createEconomyWalletModelSuite(): TestSuite {
         assert.equals(0, funded.treasury.gold);
     });
 
-    suite.test('販賣分帳：府庫 100%（預設）賣方得 0；府庫 80% 時賣方得 20%；買方總扣款＝售價', () => {
+    suite.test('販賣分帳：府庫 100% 賣方得 0；府庫 80% 時賣方得 20%；買方總扣款＝售價', () => {
         const full = buildSaleDeltas({ eventId: 'S-1', buyerId: 'b', sellerId: 's', price: 100, timestamp: 1, treasuryShare: 1.0, itemLabel: '絹' });
         assert.equals(true, full.ok);
         if (!full.ok) return;
@@ -174,6 +175,7 @@ export function createEconomyWalletModelSuite(): TestSuite {
         assert.equals(true, raw.provisional === true);
         const params = parseEconomyWalletParams(raw);
         assert.equals(true, params !== null);
+        assert.equals(0.8, params!.saleTreasuryShare);
         assert.equals(null, parseEconomyWalletParams({ saleTreasuryShare: 1.5, foodToGrainRatePerUnit: 10 }));
         assert.equals(null, parseEconomyWalletParams({ saleTreasuryShare: 1 }));
     });
@@ -182,6 +184,41 @@ export function createEconomyWalletModelSuite(): TestSuite {
         const normalized = normalizeEconomySlice(undefined);
         assert.equals(0, normalized.treasury.gold);
         assert.equals(0, normalized.treasury.grain);
+    });
+
+    suite.test('消耗分錄（grain-salary）：只允許府庫、負數、不得同時帶外部來源或實物', () => {
+        const cons = { consumption: 'grain-salary' } as const;
+        assert.equals(null, validateWalletDelta(entry({ currency: 'grain', delta: -5, ...cons })));
+        assert.equals('bad-consumption', validateWalletDelta(entry({ currency: 'grain', delta: 5, ...cons })));
+        assert.equals('bad-consumption', validateWalletDelta(entry({ account: personal('g1'), currency: 'gold', delta: -5, ...cons })));
+        assert.equals('bad-consumption', validateWalletDelta(entry({ currency: 'grain', delta: -5, consumption: 'bogus' as never })));
+        assert.equals('bad-consumption', validateWalletDelta(entry({ currency: 'grain', delta: -5, externalSource: 'commerce-tax', reason: EXTERNAL_INJECTION_LABEL['commerce-tax'], ...cons })));
+    });
+
+    suite.test('消耗守恆：單獨消耗可扣到零；不足即整批拒絕；混入非消耗的不平衡轉移仍被擋', () => {
+        const state: EconomySaveSlice = { treasury: { gold: 0, grain: 10 }, personalGold: {} };
+        const ok = applyWalletDeltas(state, [entry({ currency: 'grain', delta: -10, consumption: 'grain-salary' })]);
+        assert.equals(true, ok.ok);
+        if (ok.ok) assert.equals(0, ok.state.treasury.grain);
+
+        const short = applyWalletDeltas(state, [entry({ currency: 'grain', delta: -11, consumption: 'grain-salary' })]);
+        assert.equals(false, short.ok);
+        assert.equals(10, state.treasury.grain);
+
+        const unbalanced = applyWalletDeltas(state, [entry({ currency: 'grain', delta: -3 })]);
+        assert.equals(false, unbalanced.ok);
+        if (!unbalanced.ok) assert.equals('conservation-broken', unbalanced.reason);
+    });
+
+    suite.test('消耗與實物注入同批：Σdelta − Σ消耗 = Σ注入 成立即通過', () => {
+        const state: EconomySaveSlice = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
+        const batch: WalletDelta[] = [
+            entry({ eventId: 'EV-M', currency: 'grain', delta: 20, inKind: { itemId: 'rice', count: 2 }, reason: '實物換糧' }),
+            entry({ eventId: 'EV-M', currency: 'grain', delta: -5, consumption: 'grain-salary', reason: '糧薪' }),
+        ];
+        const applied = applyWalletDeltas(state, batch);
+        assert.equals(true, applied.ok);
+        if (applied.ok) assert.equals(15, applied.state.treasury.grain);
     });
 
     return suite;

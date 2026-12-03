@@ -41,11 +41,19 @@ export interface WalletDelta {
     externalSource?: ExternalInjectionSource;
     /** 有值即為實物換入（食物成品兌換糧草）：來源成品種類與數量；守恆上視為注入，數量由 convertFoodToGrain 保證。 */
     inKind?: { itemId: string; count: number };
+    /**
+     * 有值即為消耗（目前只有季末發薪的糧草薪水）：僅限府庫、delta 必須為負，
+     * 且不得同時帶 externalSource／inKind。消耗不對應任何帳戶入帳，守恆時從淨額扣除。
+     */
+    consumption?: WalletConsumptionKind;
 }
+
+/** 消耗分類（之後要加再擴列）。 */
+export type WalletConsumptionKind = 'grain-salary';
 
 /** 經濟錢包參數（資料檔 assets/resources/data/economy-wallet.provisional.json，全部 provisional）。 */
 export interface EconomyWalletParams {
-    /** 販賣所得進府庫的比例（0～1）。預設 1.0＝全進府庫；測試同時涵蓋 0.8。 */
+    /** 販賣所得進府庫的比例（0～1）。預設 0.8＝府庫八成、賣家武將兩成（12/03 PM 裁決）；測試同時涵蓋 1.0。 */
     saleTreasuryShare: number;
     /** 食物類成品兌換糧草：每單位 → 糧草數（provisional）。 */
     foodToGrainRatePerUnit: number;
@@ -62,6 +70,7 @@ export type WalletRefuseReason =
     | 'missing-timestamp'
     | 'bad-external-source'
     | 'bad-in-kind'
+    | 'bad-consumption'
     | 'external-label-missing'
     | 'conservation-broken'
     | 'insufficient-balance'
@@ -75,6 +84,7 @@ export type WalletApplyResult =
 
 const CURRENCIES: readonly EconomyCurrency[] = ['gold', 'grain'];
 const EXTERNAL_SOURCES: readonly ExternalInjectionSource[] = ['specialty-npc', 'commerce-tax'];
+const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary'];
 
 /** 驗證單筆 delta；合法回傳 null，否則回傳拒絕原因。 */
 export function validateWalletDelta(entry: WalletDelta): WalletRefuseReason | null {
@@ -97,6 +107,12 @@ export function validateWalletDelta(entry: WalletDelta): WalletRefuseReason | nu
         if (typeof entry.inKind.itemId !== 'string' || entry.inKind.itemId === '') return 'bad-in-kind';
         if (!Number.isInteger(entry.inKind.count) || entry.inKind.count <= 0) return 'bad-in-kind';
         if (entry.delta <= 0) return 'bad-in-kind';
+    }
+    if (entry.consumption !== undefined) {
+        if (!CONSUMPTION_KINDS.includes(entry.consumption)) return 'bad-consumption';
+        if (account.kind !== 'treasury') return 'bad-consumption';
+        if (entry.delta >= 0) return 'bad-consumption';
+        if (entry.externalSource !== undefined || entry.inKind !== undefined) return 'bad-consumption';
     }
     return null;
 }
@@ -121,6 +137,7 @@ export function balanceInState(state: EconomySaveSlice, account: EconomyAccount,
 
 /**
  * 原子套用一批 delta：先逐筆驗證、再檢查每幣別守恆、最後逐筆套用（任一失敗即整批不變）。
+ * 守恆：每幣別 Σdelta − Σ消耗 = Σ外部注入（含 inKind）；內部轉移淨額為 0，消耗為唯一合法流出。
  * 回傳新的存檔分區與帳本；輸入狀態不被修改。
  */
 export function applyWalletDeltas(state: EconomySaveSlice, batch: readonly WalletDelta[]): WalletApplyResult {
@@ -134,6 +151,7 @@ export function applyWalletDeltas(state: EconomySaveSlice, batch: readonly Walle
         for (const entry of batch) {
             if (entry.currency !== currency) continue;
             net += entry.delta;
+            if (entry.consumption !== undefined) net -= entry.delta;
             if (entry.externalSource !== undefined || entry.inKind !== undefined) injected += entry.delta;
         }
         if (net !== injected) return { ok: false, reason: 'conservation-broken', index: -1 };

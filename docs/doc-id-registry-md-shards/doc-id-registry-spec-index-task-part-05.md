@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-02
+> 生成日期: 2026-12-03
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -229,3 +229,5 @@
 | `doc_spec_1547` | docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-b.md | 戰場武將單挑對決與斬將功能規格書（分片索引） — 6 主將出陣、逐格推進與單挑觸發規則（R1–R5、實作對照、TC-DUEL-05～09） |
 | `doc_spec_1548` | docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-a.md | 戰場武將單挑對決與斬將功能規格書（分片索引） — 1–5 設計哲學、發起接受模型、拒絕懲罰、回合結算、介面契約與驗收 |
 | `doc_spec_1549` | docs/遊戲規格文件/系統規格書/包23_M2實作拆卡草案.md | 包 23 派工：M2 實作拆卡清單（草案，不改程式） |
+| `doc_spec_1550` | docs/遊戲規格文件/系統規格書/市井NPC與熟識轉正規格書_包22.md | 市井 NPC 與熟識轉正規格書（包 22） |
+| `doc_spec_1551` | docs/遊戲規格文件/系統規格書/市場UI畫面規格_包20.md | 市場 UI 畫面規格（包 20） |

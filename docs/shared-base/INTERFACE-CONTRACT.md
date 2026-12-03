@@ -37,7 +37,7 @@
 | `lifeSkills` / `lifeWorks` | existing | 生活技能 | 舊鍵名不得改名 |
 | `lifeSkillPracticeQuota` / `lifeSkillRoguelike` | proposed | 生活技能 | 預留 |
 | `privateTutoring` / `friendshipSparse` | proposed | 私塾 | 預留 |
-| `economy` | approved（K-01） | 經濟 | 府庫 treasury（gold、grain）與 personalGold；缺鍵用 `normalizeEconomySlice` |
+| `economy` | approved（K-01） | 經濟 | 府庫 treasury（gold、grain）與 personalGold；缺鍵用 `normalizeEconomySlice`。帳本分錄可帶 `consumption`（目前只有 `grain-salary`，府庫負向；守恆為 Σdelta − Σ消耗 = Σ外部注入，PROG-2-10636） |
 | `marketListings` | approved（K-02） | 市場 | 掛單表；缺鍵回空陣列（`normalizeMarketListings`） |
 
 ## 四、既有模組對齊（type-only re-export）

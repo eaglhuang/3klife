@@ -8212,5 +8212,17 @@
     "path": "docs/遊戲規格文件/系統規格書/包23_M2實作拆卡草案.md",
     "title": "包 23 派工：M2 實作拆卡清單（草案，不改程式）",
     "category": "spec"
+  },
+  {
+    "id": "doc_spec_1550",
+    "path": "docs/遊戲規格文件/系統規格書/市井NPC與熟識轉正規格書_包22.md",
+    "title": "市井 NPC 與熟識轉正規格書（包 22）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1551",
+    "path": "docs/遊戲規格文件/系統規格書/市場UI畫面規格_包20.md",
+    "title": "市場 UI 畫面規格（包 20）",
+    "category": "spec"
   }
 ]
