@@ -19162,5 +19162,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10683.md",
     "title": "[PROG-2-10683] 家族傳承雙層規格書納入分片管理",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3636",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10684.md",
+    "title": "[PROG-2-10684] 黃月英四件組依 PM 退件意見修正",
+    "category": "task"
   }
 ]
