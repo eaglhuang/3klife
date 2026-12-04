@@ -60,3 +60,5 @@
 | `doc_task_3654` | docs/tasks/reward-claim-grant-save_task.md | 任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取） |
 | `doc_task_3655` | docs/agent-briefs/tasks/PROG/PROG-2-10701.md | [PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現） |
 | `doc_task_3656` | docs/agent-briefs/tasks/PROG/PROG-2-10712.md | PROG-2-10712 戰場 i18n 稽核修正 |
+| `doc_task_3661` | docs/agent-briefs/tasks/PROG/PROG-2-10726.md | PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正 |
+| `doc_task_3669` | docs/agent-briefs/tasks/PROG/PROG-2-10722.md | [PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375） |
