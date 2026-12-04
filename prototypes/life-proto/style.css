@@ -132,3 +132,19 @@ body.t-night .slbl { opacity: .55; }
 .board .ink.gone { opacity: 0; }
 .ruler { width: 100%; margin: 6px 0; }
 .bag .brow { padding: 4px 0; border-bottom: 1px dashed #5a4a36; font-size: 15px; }
+
+/* 矮螢幕（橫向手機，如 812x375）：彈窗收緊，藥材第二排不貼齊下緣，仍可在彈窗內捲動 */
+@media (max-height: 500px) {
+  .card { max-height: 88vh; padding: 10px 16px 18px; }
+  .card .close { top: 2px; }
+  .head { margin-bottom: 6px; }
+  .head img { width: 60px; height: 60px; }
+  .pname { font-size: 16px; }
+  .pline { font-size: 13px; }
+  .rx { margin: 4px 0; font-size: 14px; }
+  .tiles { gap: 4px; }
+  .tile { padding: 5px 2px; }
+  .tile .tn { font-size: 15px; }
+  .res { margin-top: 4px; }
+  .btn { margin-top: 4px; padding: 8px 12px; }
+}
