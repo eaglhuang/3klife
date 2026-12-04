@@ -19162,5 +19162,29 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10683.md",
     "title": "[PROG-2-10683] 家族傳承雙層規格書納入分片管理",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3645",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10701.md",
+    "title": "[PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3646",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10674.md",
+    "title": "[PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3647",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10698.md",
+    "title": "[PROG-2-10698] 修正開卡掃號：信箱提及與過期保留不再佔號",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3648",
+    "path": "docs/tasks/PROG-2-10669_task.md",
+    "title": "PROG-2-10669 敵方三星名將天生虎符與招降移交",
+    "category": "task"
   }
 ]
