@@ -23828,15 +23828,15 @@
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "依 PM 2026-12-04 最新裁定，以 PR #3104 四棟樣張為風格基準，補完設計表剩餘九類建築，並放大偏小的布莊。建築以透明 PNG 獨立交付，統一三分之四俯視與左上光源，輪廓需遠看可辨、招牌不寫字；更新生活圈建築資料與合成預覽，回報各圖檔案大小及總量。stable／horsemarket 對應已寫信請 PM 裁定，收到前依九個明確未交付類別推進，不自行多畫或改映射。",
+      "description": "依 PM 2026-12-04 17:00 裁定交付九類單棟透明 PNG，順序：酒肆、藥鋪、木工坊；兵器鋪、車馬行；當鋪、澡堂、說書場、博坊。統一三分之四俯視與左上光源；以無建築、招牌及遮擋物的乾淨地面底圖分層，預覽只疊加本批九棟。stable 樣張同時供 stable 與 horsemarket 使用。",
       "related": [],
       "depends": [],
       "acceptance": [
         "九個未交付類別均有獨立透明 PNG，長邊 512–768px",
         "所有建築視角一致且使用左上光源，遠看輪廓可辨、圖上無文字",
         "布莊明顯加寬並與其他店面份量相稱",
-        "建築資料記錄 id、位置、顯示尺寸與點擊範圍，stable／horsemarket 依 PM 裁定",
-        "提供全批建築合成預覽",
+        "manifest 記錄 id、位置、顯示尺寸、建議佔地寬×深（像素）與點擊範圍；stable 樣張兼供 horsemarket",
+        "提供只含九棟新店面的乾淨底圖合成預覽",
         "回報單圖及總檔案大小，確認手機記憶體負擔合理"
       ],
       "deliverables": [
@@ -23851,9 +23851,10 @@
         "prototypes/life-proto/assets/buildings/gamble.png",
         "prototypes/life-proto/assets/buildings/cloth.png",
         "prototypes/life-proto/data/building-art-samples.json",
+        "prototypes/life-proto/assets/street-ground.jpg",
         "prototypes/life-proto/assets/street-sample-composite.jpg"
       ],
-      "notes": "2026-12-04 | 狀態: in-progress | 驗證: ATM Governance CI run 7666 success；PNG/manifest/縮圖檢查通過 | 變更: draft PR #3108 已開，完成九類建築與加寬布莊 | 阻塞: horsemarket 對應待 PM 裁定，不影響九類範圍",
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 九棟順序／尺寸／邊界、透明角及乾淨底圖縮圖通過；PR 更新後 CI 待跑 | 變更: PR #3108 同一分支加入乾淨底圖與九棟預覽，布莊維持加寬修正 | 裁定: stable 樣張兼供 horsemarket",
       "brief": {
         "style": "classic",
         "label": "",
