@@ -14,6 +14,9 @@ import type { LifeData } from '../../core/life/types';
 
 export interface StreetConfig {
     venues: string[];
+    /** 尚未開張（無美術）店家的一句說明 i18n key；沒列的用 shopDefaultLine */
+    shopLines?: Record<string, string>;
+    shopDefaultLine?: string;
     activityByScene: Record<string, string>;
     sleepScenes: string[];
     sleepSlots: number[];

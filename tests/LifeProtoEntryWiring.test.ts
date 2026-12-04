@@ -72,5 +72,31 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         }
     });
 
+    suite.test('市井大街建築可點：本體與屋頂都接 onBuildingTap（PROG-2-10727）', () => {
+        const src = read(SCENE_SRC);
+        assert.isTrue(src.includes('body.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));'), '建築本體未接點擊');
+        assert.isTrue(src.includes('roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));'), '屋頂未接點擊');
+        assert.isTrue(src.includes('if (this.registry.getScene(venueId)?.hasArt) {'), '有美術的店應直接進場景');
+    });
+
+    suite.test('街上店家資料：shopLines 只能指向街上場景，且 i18n key 四語系皆有譯文（PROG-2-10727）', () => {
+        const street = JSON.parse(read('assets/resources/data/life-proto-street.json')) as { venues: string[]; shopLines: Record<string, string>; shopDefaultLine: string };
+        for (const venue of Object.keys(street.shopLines)) {
+            assert.isTrue(street.venues.includes(venue), `shopLines 的 ${venue} 不在街上 venues`);
+        }
+        const keys = [...Object.values(street.shopLines), street.shopDefaultLine, 'life.street_shop.closed', 'life.street_shop.close', 'life.practice.noPerson.next', 'life.practice.backToStreet', 'life.practice.ok'];
+        for (const locale of LOCALES) {
+            const data = JSON.parse(read(`assets/resources/i18n/${locale}.json`)) as Record<string, string>;
+            for (const k of keys) assert.isTrue(typeof data[k] === 'string' && data[k].trim().length > 0, `${locale} 缺 ${k}`);
+        }
+    });
+
+    suite.test('練習熱區沒人時給下一步與一鍵回大街，不改人物占用規則（PROG-2-10727）', () => {
+        const src = read(SCENE_SRC);
+        assert.isTrue(src.includes('this.showNoPersonPanel();'), '無人時未開提示面板');
+        assert.isTrue(src.includes("this.t('life.practice.noPerson.next')"), '提示缺下一步');
+        assert.isTrue(src.includes('onTap: () => this.enterScene(street)'), '提示面板缺回大街鈕');
+    });
+
     return suite;
 }

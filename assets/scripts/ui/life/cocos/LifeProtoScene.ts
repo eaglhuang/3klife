@@ -72,6 +72,9 @@ const { ccclass } = _decorator;
 
 const STAR_COUNT = 20;
 const SLOT_COUNT = 7;
+/** 街上店家小面板／練習無人提示面板的節點名 */
+const SHOP_PANEL = 'LifeShopPanel';
+const NOPERSON_PANEL = 'LifeNoPersonPanel';
 
 /** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
 const LABEL_BACKING_COLOR = new Color(0, 0, 0, 150);
@@ -377,10 +380,13 @@ export class LifeProtoScene extends Component {
             const base = hexToColor(cfg.buildingColors[i % cfg.buildingColors.length]);
             const body = makeBox(this.worldNode, `Body_${id}`, base);
             this.tint.add(body, base);
+            // 街上的店：點建築本體（屋頂、招牌也算）就有反應；不是只有天空能點
+            body.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
             this.buildBoxes.push(body);
             const roofColor = new Color(Math.round(base.r * 0.7), Math.round(base.g * 0.7), Math.round(base.b * 0.7), 255);
             const roof = makeBox(this.worldNode, `Roof_${id}`, roofColor);
             this.tint.add(roof, roofColor);
+            roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
             this.roofBoxes.push(roof);
             const nameBg = makeBox(body, 'NameBg', LABEL_BACKING_COLOR);
             this.nameBgs.push(nameBg);
@@ -877,24 +883,101 @@ export class LifeProtoScene extends Component {
         // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
         const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
         if (!generalId) {
-            // 沒人可練：給一句提示，免得點了沒反應（PROG-2-10555 實拍發現）
-            this.showHintLine(this.t('life.practice.noPerson'));
+            // 沒人可練：給下一步與一鍵回大街（不改人物占用規則）
+            this.showNoPersonPanel();
             return;
         }
         LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
     }
 
+    /** 點街上的店：有美術的場景直接進；尚未開張（無美術）的跳小面板，說明與台詞都走資料檔與 i18n */
+    private onBuildingTap(venueId: string): void {
+        if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
+        if (this.registry.getScene(venueId)?.hasArt) {
+            this.enterScene(venueId);
+            return;
+        }
+        const cfg = this.cfg;
+        const lineKey = cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default';
+        this.openInfoPanel(SHOP_PANEL, {
+            title: this.t(`life.scene.${venueId}`),
+            body: this.t(lineKey),
+            status: this.t('life.street_shop.closed'),
+            buttons: [{ label: this.t('life.street_shop.close') }],
+        });
+    }
+
+    /** 切進指定場景（與地圖面板同一條切換路徑） */
+    private enterScene(sceneId: string): void {
+        const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+        if (r.ok) this.onSwitched(r);
+        this.panel.refresh();
+    }
+
+    /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */
+    private showNoPersonPanel(): void {
+        const street = this.cfg.venues[0];
+        this.openInfoPanel(NOPERSON_PANEL, {
+            title: this.t('life.practice.noPerson'),
+            body: this.t('life.practice.noPerson.next'),
+            buttons: [
+                { label: this.t('life.practice.backToStreet'), onTap: () => this.enterScene(street) },
+                { label: this.t('life.practice.ok') },
+            ],
+        });
+    }
+
+    /** 置中小面板：標題、內文、可選狀態字、底部按鈕列；按任一鈕關閉，按鈕可帶動作；點外面不關 */
+    private openInfoPanel(name: string, opt: {
+        title: string; body: string; status?: string; buttons: { label: string; onTap?: () => void }[];
+    }): void {
+        const w = this.w;
+        const h = this.h;
+        const panel = newUiNode(name, this.node);
+        const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
+        placeBox(scrim, -w / 2, -h / 2, w, h);
+        scrim.on(Node.EventType.TOUCH_START, () => undefined);
+        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+        const cardW = Math.max(360, Math.min(w * 0.5, 760));
+        const cardH = Math.max(240, h * 0.42);
+        const card = makeBox(panel, 'Card', new Color(44, 30, 22, 245));
+        placeBox(card, -cardW / 2, -cardH / 2, cardW, cardH);
+        card.on(Node.EventType.TOUCH_END, () => undefined);
+        const pad = cardW * 0.06;
+        const innerW = cardW - pad * 2;
+        const title = makeLabel(card, 'Title', 40, new Color(255, 214, 120, 255));
+        placeBox(title.node, pad, cardH * 0.72, innerW, cardH * 0.16);
+        fitLabel(title, innerW, cardH * 0.16, 0);
+        title.string = opt.title;
+        const body = makeLabel(card, 'Body', 28, new Color(240, 236, 228, 255));
+        placeBox(body.node, pad, cardH * 0.38, innerW, cardH * 0.28);
+        fitLabel(body, innerW, cardH * 0.28, 0);
+        body.string = opt.body;
+        if (opt.status) {
+            const status = makeLabel(card, 'Status', 30, new Color(200, 170, 120, 255));
+            placeBox(status.node, pad, cardH * 0.28, innerW, cardH * 0.08);
+            fitLabel(status, innerW, cardH * 0.08, 0);
+            status.string = opt.status;
+        }
+        const btnH = cardH * 0.16;
+        const gap = pad;
+        const btnW = (innerW - gap * (opt.buttons.length - 1)) / opt.buttons.length;
+        opt.buttons.forEach((b, i) => {
+            const box = makeBox(card, 'Btn' + i, new Color(70, 110, 170, 235));
+            placeBox(box, pad + i * (btnW + gap), pad * 0.8, btnW, btnH);
+            const lb = makeLabel(box, 'Text', 28, new Color(255, 255, 255, 255));
+            fitLabel(lb, btnW, btnH, 6);
+            lb.string = b.label;
+            box.on(Node.EventType.TOUCH_END, () => {
+                if (panel.isValid) panel.destroy();
+                b.onTap?.();
+            });
+        });
+    }
+
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
     private realIdOfActor(lifeId: string): string {
         return this.opts.roster?.realIdOf[lifeId] ?? realGeneralKeyOf(lifeId);
-    }
-
-    /** 底部提示條（沿用台詞條）：幾秒後自動收起 */
-    private showHintLine(text: string): void {
-        this.sceneLineLabel.string = text;
-        this.sceneLineLabel.node.active = true;
-        this.sceneLineBg.active = true;
-        this.sceneLineLeft = 3;
     }
 
     private refreshPracticeSpots(): void {
