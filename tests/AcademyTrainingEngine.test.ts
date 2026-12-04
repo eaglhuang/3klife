@@ -5,6 +5,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { AcademyRng, deriveAcademyRootSeed } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
+import { clampMood, moodGainPct, seasonEventDrawTurn } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import {
     ACADEMY_GENERIC_RITE_OPTIONS,
     ACADEMY_TUNING,
@@ -144,14 +145,15 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         let state = createAcademySnapshot(ADMISSION);
         const seen: string[] = [];
         for (let guard = 0; guard < 200 && !state.graduated; guard++) {
-            if (state.pendingInterrupt) seen.push(`${state.pendingInterrupt}@${state.currentTurn}`);
+            if (state.pendingInterrupt && state.pendingInterrupt !== 'SEASON_EVENT') seen.push(`${state.pendingInterrupt}@${state.currentTurn}`);
             state = resolveAcademyAction(state, nextAction(state));
         }
         assert.equals('MIDTERM@12,COMING_OF_AGE@24,GRADUATION@36', seen.join(','));
         assert.equals('STRENGTH', state.midtermPolicy);
         assert.equals(ACADEMY_GENERIC_RITE_OPTIONS[0], state.learnedTactics[0]);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).filter((t) => t !== '訓練失敗').join(','));
+        const milestones = ['訓練失敗', '學府事件', '期中達標', '期中未達標'];
+        assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).filter((t) => milestones.indexOf(t) < 0).join(','));
     });
 
     suite.test('有打斷點時只接受 RESOLVE_INTERRUPT，選項必須在候選中', () => {
@@ -321,6 +323,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         let snap: AcademyStateSnapshot = createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 });
         let failures = 0;
         for (let i = 0; i < 10; i++) {
+            // 季事件是待處理打斷點，先選第一項（其加成不計入訓練本身）
+            if (snap.pendingInterrupt === 'SEASON_EVENT') snap = resolveAcademyAction(snap, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: snap.interruptOptions[0] });
             const beforeTotal = academyStatTotal(snap.stats);
             const beforeFailures = snap.chronicles.filter((c) => c.title === '訓練失敗').length;
             snap = resolveAcademyAction(snap, { actionType: 'TRAIN', targetStat: 'str' });
@@ -333,6 +337,67 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(failures > 0);
         const replay = resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' });
         assert.equals(JSON.stringify(replay), JSON.stringify(resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' })));
+    });
+
+    suite.test('心情分段：絕佳 ×1.20、良好 ×1.10、普通 ×1.00、低落 ×0.85；入學預設 60', () => {
+        assert.equals(120, moodGainPct(80));
+        assert.equals(110, moodGainPct(60));
+        assert.equals(100, moodGainPct(30));
+        assert.equals(85, moodGainPct(29));
+        assert.equals(85, moodGainPct(0));
+        assert.equals(60, createAcademySnapshot(ADMISSION).mood);
+        assert.equals(100, clampMood(150));
+        assert.equals(0, clampMood(-5));
+    });
+
+    suite.test('心情：訓練成功 +3、休息 +8；心情高的訓練收益較高（同一骰流）', () => {
+        const base = createAcademySnapshot(ADMISSION);
+        assert.equals(63, resolveAcademyAction(base, { actionType: 'TRAIN', targetStat: 'str' }).mood);
+        assert.equals(68, resolveAcademyAction(base, { actionType: 'REST' }).mood);
+        const high = { ...createAcademySnapshot(ADMISSION), mood: 80 };
+        const low = { ...createAcademySnapshot(ADMISSION), mood: 20 };
+        const gainHigh = resolveAcademyAction(high, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - high.stats.str;
+        const gainLow = resolveAcademyAction(low, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - low.stats.str;
+        assert.isTrue(gainHigh > gainLow);
+    });
+
+    suite.test('第 12 回合期中達標（五維合計 ≥ 120）：各項 +5、心情 +10，寫入「期中達標」', () => {
+        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 11, stats: { str: 60, lea: 60, int: 60, pol: 60, cha: 60 } };
+        const next = resolveAcademyAction(rich, { actionType: 'REST' });
+        assert.equals('MIDTERM', next.pendingInterrupt);
+        assert.equals(1, next.chronicles.filter((c) => c.title === '期中達標').length);
+        assert.equals(0, next.chronicles.filter((c) => c.title === '期中未達標').length);
+        assert.equals(65, next.stats.str);
+        assert.equals((rich.mood as number) + 8 + 10, next.mood);
+    });
+
+    suite.test('第 12 回合期中未達標：精力 −20、心情 −10，沒有五維獎勵', () => {
+        const poor = { ...createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), currentTurn: 11, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } };
+        const next = resolveAcademyAction(poor, { actionType: 'REST' });
+        assert.equals(60, next.energy);
+        assert.equals(1, next.chronicles.filter((c) => c.title === '期中未達標').length);
+        assert.equals(10, next.stats.str);
+        assert.equals((poor.mood as number) + 8 - 10, next.mood);
+    });
+
+    suite.test('季隨機事件：第 5 回合開始前抽一件，選項結算後寫入「學府事件」，同一件不再抽', () => {
+        const at5 = resolveAcademyAction({ ...createAcademySnapshot(ADMISSION), currentTurn: 4 }, { actionType: 'REST' });
+        assert.equals('SEASON_EVENT', at5.pendingInterrupt);
+        assert.equals(2, at5.interruptOptions.length);
+        const eventId = at5.seasonEventPending;
+        assert.isTrue(typeof eventId === 'string');
+        const after = resolveAcademyAction(at5, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: at5.interruptOptions[0] });
+        assert.equals(null, after.pendingInterrupt);
+        assert.equals(eventId, after.seasonEventDoneIds?.[0]);
+        assert.equals(1, after.chronicles.filter((c) => c.title === '學府事件').length);
+        assert.equals(JSON.stringify(resolveAcademyAction(at5, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: at5.interruptOptions[0] })), JSON.stringify(after));
+    });
+
+    suite.test('季事件回合：第 5、14、23、32 回合（每季 9 回合，季內第 5 回合）', () => {
+        assert.equals(5, seasonEventDrawTurn(0));
+        assert.equals(14, seasonEventDrawTurn(1));
+        assert.equals(23, seasonEventDrawTurn(2));
+        assert.equals(32, seasonEventDrawTurn(3));
     });
 
     return suite;

@@ -54,7 +54,7 @@ export const ACADEMY_STAT_BIAS_PCT: Record<AcademyId, Partial<AcademyStats>> = {
 
 export type AcademyPhase = 'FOUNDATION' | 'MASTERY' | 'CULMINATION';
 
-export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION';
+export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT';
 
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
@@ -109,6 +109,14 @@ export interface AcademyStateSnapshot {
     pendingAptitudeBoosts?: string[];
     /** 最近一次訓練的教官現身效果；休息或尚未訓練為 null（PROG-2-10496；舊快照缺值視同 null） */
     lastTrainMentorEffect?: AcademyMentorTrainEffect | null;
+    /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
+    mood?: number;
+    /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
+    seasonEventsDrawn?: number[];
+    /** 待處理的季隨機事件 id（SEASON_EVENT 打斷點時有值） */
+    seasonEventPending?: string | null;
+    /** 已發生過的季隨機事件 id，同一件不重複抽 */
+    seasonEventDoneIds?: string[];
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */

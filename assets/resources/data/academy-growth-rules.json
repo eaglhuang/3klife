@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "_note": "PM 數值（12/04，非使用者原話，日後可改）。學府對齊賽馬娘：心情（幹勁）、每季隨機事件、第 12 回合期中達標目標。文字暫為繁中，四語系待補。",
+  "mood": {
+    "initial": 60,
+    "min": 0,
+    "max": 100,
+    "tiers": [
+      { "id": "EXCELLENT", "label": "絕佳", "minMood": 80, "gainPct": 120 },
+      { "id": "GOOD", "label": "良好", "minMood": 60, "gainPct": 110 },
+      { "id": "NORMAL", "label": "普通", "minMood": 30, "gainPct": 100 },
+      { "id": "LOW", "label": "低落", "minMood": 0, "gainPct": 85 }
+    ],
+    "trainSuccessDelta": 3,
+    "trainFailDelta": -6,
+    "restDelta": 8,
+    "midtermGoalMetDelta": 10,
+    "midtermGoalMissDelta": -10
+  },
+  "seasonEvent": {
+    "turnsPerSeason": 9,
+    "drawOffsetInSeason": 4,
+    "pool": [
+      {
+        "id": "SE_STUDY_CIRCLE",
+        "title": "同窗讀書會",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "加入讀書會", "statDelta": { "int": 4, "lea": 2 }, "moodDelta": 2 },
+          { "id": "B", "label": "回舍安歇", "statDelta": {}, "moodDelta": 8 }
+        ]
+      },
+      {
+        "id": "SE_CHESS_MATCH",
+        "title": "棋局邀約",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "應戰", "statDelta": { "int": 5 }, "moodDelta": -2 },
+          { "id": "B", "label": "婉拒", "statDelta": {}, "moodDelta": 4 }
+        ]
+      },
+      {
+        "id": "SE_DRILL_FIELD",
+        "title": "校場操練觀摩",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "下場試身手", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "在旁觀摩", "statDelta": { "str": 1 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_LAMP_NIGHT",
+        "title": "夜讀失眠",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "挑燈再讀", "statDelta": { "int": 3, "pol": 2 }, "moodDelta": -6 },
+          { "id": "B", "label": "早睡養神", "statDelta": {}, "moodDelta": 6 }
+        ]
+      },
+      {
+        "id": "SE_MARKET_TRIP",
+        "title": "外出市集採買",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "逛學問書肆", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "逛街看熱鬧", "statDelta": { "cha": 3 }, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_ELDER_TALK",
+        "title": "前輩閒談",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "虛心請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
+          { "id": "B", "label": "聽他講舊事", "statDelta": { "pol": 2 }, "moodDelta": 4 }
+        ]
+      }
+    ]
+  },
+  "midtermGoal": {
+    "turn": 12,
+    "fiveStatTotalAtLeast": 120,
+    "metReward": { "statDelta": 5 },
+    "missPenalty": { "energyDelta": -20 }
+  }
+}
