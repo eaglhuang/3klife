@@ -44,8 +44,15 @@
 | `doc_task_3632` | docs/agent-briefs/tasks/PROG/PROG-2-10650.md | [PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03） |
 | `doc_task_3633` | docs/agent-briefs/tasks/PROG/PROG-2-10655.md | [PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少 |
 | `doc_task_3634` | docs/agent-briefs/tasks/PROG/PROG-2-10667.md | [PROG-2-10667] 提交 Cocos MCP 埠號 28113 |
+| `doc_task_3636` | docs/agent-briefs/tasks/PROG/PROG-2-10684.md | [PROG-2-10684] 黃月英四件組依 PM 退件意見修正 |
 | `doc_task_3637` | docs/agent-briefs/tasks/PROG/PROG-2-10683.md | [PROG-2-10683] 家族傳承雙層規格書納入分片管理 |
-| `doc_task_3645` | docs/agent-briefs/tasks/PROG/PROG-2-10701.md | [PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現） |
-| `doc_task_3646` | docs/agent-briefs/tasks/PROG/PROG-2-10674.md | [PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來 |
-| `doc_task_3647` | docs/agent-briefs/tasks/PROG/PROG-2-10698.md | [PROG-2-10698] 修正開卡掃號：信箱提及與過期保留不再佔號 |
-| `doc_task_3648` | docs/tasks/PROG-2-10669_task.md | PROG-2-10669 敵方三星名將天生虎符與招降移交 |
+| `doc_task_3648` | docs/agent-briefs/tasks/PROG/PROG-2-10701.md | [PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現） |
+| `doc_task_3649` | docs/agent-briefs/tasks/PROG/PROG-2-10674.md | [PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來 |
+| `doc_task_3650` | docs/agent-briefs/tasks/PROG/PROG-2-10678.md | [PROG-2-10678] 年終頒獎典禮：點擊無法切換下一榜、第 4～5 名頭像遮字 |
+| `doc_task_3651` | docs/agent-briefs/tasks/PROG/PROG-2-10698.md | [PROG-2-10698] 修正開卡掃號：信箱提及與過期保留不再佔號 |
+| `doc_task_3652` | docs/agent-briefs/tasks/PROG/PROG-2-10702.md | PROG-2-10702 - PROG-2 taskflow profile and ATM 0.1.34 runner sync |
+| `doc_task_3653` | docs/agent-briefs/tasks/PROG/PROG-2-10704.md | [PROG-2-10704] 貂蟬四件組重畫（生活圈後） |
+| `doc_task_3654` | docs/agent-briefs/tasks/PROG/PROG-2-10705.md | [PROG-2-10705] 夏侯氏四件組重畫（生活圈後） |
+| `doc_task_3655` | docs/agent-briefs/tasks/PROG/PROG-2-10710.md | PROG-2-10710 - Sync ATM 0.1.35 runner (Windows close fix) |
+| `doc_task_3656` | docs/tasks/PROG-2-10669_task.md | PROG-2-10669 敵方三星名將天生虎符與招降移交 |
+| `doc_task_3657` | docs/tasks/reward-claim-grant-save_task.md | 任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取） |

@@ -1701,6 +1701,7 @@
   "ui.ceremony.brand.house": "天下名門",
   "ui.ceremony.brand.fame": "史境天下風雲榜",
   "ui.ceremony.podium.hint": "點擊切換下一榜　點頭像聽感言",
+  "ui.ceremony.podium.hint.solo": "肖像をタップで感想を聞く",
   "ui.ceremony.podium.score": "{0} 分",
   "ui.ceremony.podium.capsule": "第 {0} 名",
   "ui.ceremony.podium.reward.out": "本府暫居第 {0} 名，明年再接再厲！（第 1 名賞銀 {1} 兩）",
