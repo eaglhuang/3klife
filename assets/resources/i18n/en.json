@@ -1044,6 +1044,8 @@
   "ui.academy.flow.int.kind.COMING_OF_AGE": "Coming-of-age rite",
   "ui.academy.flow.int.kind.RESONANCE": "Major resonance",
   "ui.academy.flow.int.kind.GRADUATION": "Graduation",
+  "ui.academy.flow.int.kind.SEASON_EVENT": "Seasonal event",
+  "ui.academy.flow.int.season_note": "{0} (choice not wired yet; continuing with \"{1}\")",
   "ui.academy.flow.int.continue": "Continue with default",
   "ui.academy.flow.graduated": "Studies complete! Graduation results have been applied to the general.",
   "ui.academy.flow.lobby.resume_toast": "An academy term is in progress. Please continue it.",

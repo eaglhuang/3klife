@@ -10,6 +10,7 @@ import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyP
 import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
+import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 
 export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.title_enroll": "學府入學",
@@ -106,6 +107,8 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.int.kind.COMING_OF_AGE": "弱冠禮",
     "ui.academy.flow.int.kind.RESONANCE": "重大共鳴",
     "ui.academy.flow.int.kind.GRADUATION": "結業確認",
+    "ui.academy.flow.int.kind.SEASON_EVENT": "季事件",
+    "ui.academy.flow.int.season_note": "{0}（二選一尚未接上，目前以「{1}」繼續）",
     "ui.academy.flow.int.continue": "以預設選項繼續",
     "ui.academy.flow.graduated": "修業圓滿！結業結算已寫回武將。",
     "ui.academy.flow.lobby.resume_toast": "學府修業進行中，請回到學府繼續",
@@ -306,7 +309,13 @@ export function interruptKindText(lookup: AcademyFlowTextLookup, kind: AcademyIn
 }
 
 /** 打斷點占位彈窗的整句文字：內文 key 讀劇情資料，{0} 代入打斷種類名稱 */
-function interruptPopupText(lookup: AcademyFlowTextLookup, kind: AcademyInterruptKind): string {
+function interruptPopupText(lookup: AcademyFlowTextLookup, kind: AcademyInterruptKind, seasonEventId?: string | null): string {
+    if (kind === 'SEASON_EVENT') {
+        // 季事件沒有劇本檔，直接讀規格資料；目前只接 A 選項（二選一待接）
+        const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === seasonEventId);
+        if (!def) return academyTextOf(lookup, 'ui.academy.flow.int.kind.SEASON_EVENT');
+        return academyTextOf(lookup, 'ui.academy.flow.int.season_note', def.title, def.options[0].label);
+    }
     const keys = academyInterruptTextKeys(kind);
     return keys && keys.textKey ? academyTextOf(lookup, keys.textKey, interruptKindText(lookup, kind)) : '';
 }
@@ -352,7 +361,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSessNotice: vm.notice,
         acConfirmLabel: t('settle.confirm'),
         acInterruptLabel: t('int.continue'),
-        acInterruptText: s.pendingInterrupt ? interruptPopupText(lookup, s.pendingInterrupt) : '',
+        acInterruptText: s.pendingInterrupt ? interruptPopupText(lookup, s.pendingInterrupt, s.seasonEventPending ?? null) : '',
         acDebateLabel: t('yc.btn_debate'),
         acSkipLabel: t('yc.btn_skip'),
         acDeclineLabel: t('yc.btn_decline'),

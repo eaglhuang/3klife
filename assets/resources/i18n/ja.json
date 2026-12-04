@@ -1034,6 +1034,8 @@
   "ui.academy.flow.int.kind.COMING_OF_AGE": "弱冠の礼",
   "ui.academy.flow.int.kind.RESONANCE": "大共鳴",
   "ui.academy.flow.int.kind.GRADUATION": "卒業確認",
+  "ui.academy.flow.int.kind.SEASON_EVENT": "季節イベント",
+  "ui.academy.flow.int.season_note": "{0}（二択は未接続、現在は「{1}」で続行）",
   "ui.academy.flow.int.continue": "デフォルトで続ける",
   "ui.academy.flow.graduated": "修業完了！卒業の結果を武将に反映しました",
   "ui.academy.flow.lobby.resume_toast": "学府の修業が進行中です。続きに戻ってください",
