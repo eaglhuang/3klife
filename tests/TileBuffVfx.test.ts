@@ -43,6 +43,13 @@ export function createTileBuffVfxSuite(): TestSuite {
         assert.isTrue(tileBuffFactorFromText('') === 1);
     });
 
+    suite.test('靜態光暈參數：多圈、由外向內漸濃、中心透亮；火星尾暈為半透明', () => {
+        const H = cfg.tile.halo;
+        assert.isTrue(H.layers >= 2 && H.innerScale < H.outerScale);
+        assert.isTrue(H.innerAlpha > H.outerAlpha && H.coreScale < H.innerScale);
+        assert.isTrue(cfg.attack.sparkTailAlpha > 0 && cfg.attack.sparkTailAlpha < 1);
+    });
+
     suite.test('火星寬度：180px 單位高度下最細處仍至少 2px（總 PM 標準）', () => {
         const widest = cfg.attack.sparkWidthPx * 2;
         const thinnest = cfg.attack.sparkWidthPx * (1 - 0.4) * 2;

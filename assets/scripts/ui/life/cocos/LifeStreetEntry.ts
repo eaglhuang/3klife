@@ -222,7 +222,11 @@ export class LifeStreetEntryButton extends Component {
                     facts: this.facts(),
                     claimReward: async () => {
                         const r = await claimStreetFirstVisitReward(s.api);
-                        if (r.ok) markStreetRewardClaimed();
+                        if (r.ok) {
+                            markStreetRewardClaimed();
+                            // 入帳後立即存檔，重開遊戲後不會再領（防重整重複入帳）
+                            await s.session.save();
+                        }
                         return r;
                     },
                 },
