@@ -8,7 +8,7 @@
   ],
   "view": "three-quarter elevated view, consistent upper-left light",
   "sourceFormat": "life-proto.shops.v2 uses mapSize and box [x0,y0,x1,y1]; this sample keeps pixel-space coordinates and records position, renderSize and clickArea",
-  "note": "Preview placements and click areas are proposals for visual review only; shops.json is unchanged. Proposed armor ID 'armor' and all final placements remain subject to PM confirmation.",
+  "note": "依 PM 示意提出 13 類建築的初版位置與點擊範圍；stable／horsemarket 對應待 PM 裁定，所有位置仍待 PM 最終確認。馬廄樣張目前對應 stable。",
   "buildings": [
     {
       "id": "smithy",
@@ -19,20 +19,44 @@
         768
       ],
       "position": [
-        25,
+        15,
+        20
+      ],
+      "renderSize": [
+        160,
+        160
+      ],
+      "clickArea": [
+        28,
+        36,
+        162,
+        164
+      ],
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "armory",
+      "name": "兵器鋪",
+      "asset": "assets/buildings/armory.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        205,
         15
       ],
       "renderSize": [
-        285,
-        285
+        160,
+        160
       ],
       "clickArea": [
-        35,
-        37,
-        303,
-        287
+        218,
+        31,
+        352,
+        159
       ],
-      "placementStatus": "preview-only"
+      "placementStatus": "proposed-for-PM-review"
     },
     {
       "id": "armor",
@@ -43,21 +67,21 @@
         768
       ],
       "position": [
-        820,
+        395,
         15
       ],
       "renderSize": [
-        350,
-        350
+        170,
+        170
       ],
       "clickArea": [
-        833,
-        39,
-        1181,
-        347
+        409,
+        32,
+        551,
+        168
       ],
-      "idStatus": "proposed-awaiting-PM-confirmation",
-      "placementStatus": "preview-only"
+      "placementStatus": "proposed-for-PM-review",
+      "idStatus": "pm-directed-id"
     },
     {
       "id": "cloth",
@@ -65,23 +89,95 @@
       "asset": "assets/buildings/cloth.png",
       "nativeSize": [
         768,
+        512
+      ],
+      "position": [
+        585,
+        25
+      ],
+      "renderSize": [
+        190,
+        127
+      ],
+      "clickArea": [
+        600,
+        38,
+        760,
+        139
+      ],
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "wine",
+      "name": "酒肆",
+      "asset": "assets/buildings/wine.png",
+      "nativeSize": [
+        768,
         768
       ],
       "position": [
-        275,
-        245
+        805,
+        15
       ],
       "renderSize": [
-        235,
-        235
+        160,
+        160
       ],
       "clickArea": [
-        293,
-        251,
-        490,
-        477
+        818,
+        31,
+        952,
+        159
       ],
-      "placementStatus": "preview-only"
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "pharmacy",
+      "name": "藥鋪",
+      "asset": "assets/buildings/pharmacy.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        1000,
+        15
+      ],
+      "renderSize": [
+        170,
+        170
+      ],
+      "clickArea": [
+        1014,
+        32,
+        1156,
+        168
+      ],
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "carpentry",
+      "name": "木工坊",
+      "asset": "assets/buildings/carpentry.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        10,
+        515
+      ],
+      "renderSize": [
+        155,
+        155
+      ],
+      "clickArea": [
+        22,
+        531,
+        153,
+        655
+      ],
+      "placementStatus": "proposed-for-PM-review"
     },
     {
       "id": "stable",
@@ -92,20 +188,141 @@
         768
       ],
       "position": [
-        755,
-        405
+        180,
+        490
       ],
       "renderSize": [
-        390,
-        390
+        180,
+        180
       ],
       "clickArea": [
-        770,
-        474,
-        1146,
-        779
+        194,
+        508,
+        346,
+        652
       ],
-      "placementStatus": "preview-only"
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "carriage",
+      "name": "車馬行",
+      "asset": "assets/buildings/carriage.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        360,
+        505
+      ],
+      "renderSize": [
+        165,
+        165
+      ],
+      "clickArea": [
+        373,
+        522,
+        512,
+        654
+      ],
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "pawn",
+      "name": "當鋪",
+      "asset": "assets/buildings/pawn.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        530,
+        505
+      ],
+      "renderSize": [
+        160,
+        160
+      ],
+      "clickArea": [
+        543,
+        521,
+        677,
+        649
+      ],
+      "placementStatus": "proposed-for-PM-review",
+      "idStatus": "pm-directed-id"
+    },
+    {
+      "id": "bath",
+      "name": "澡堂",
+      "asset": "assets/buildings/bath.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        700,
+        490
+      ],
+      "renderSize": [
+        170,
+        170
+      ],
+      "clickArea": [
+        714,
+        507,
+        856,
+        643
+      ],
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "storytell",
+      "name": "說書場",
+      "asset": "assets/buildings/storytell.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        875,
+        515
+      ],
+      "renderSize": [
+        150,
+        150
+      ],
+      "clickArea": [
+        887,
+        530,
+        1013,
+        650
+      ],
+      "placementStatus": "proposed-for-PM-review"
+    },
+    {
+      "id": "gamble",
+      "name": "博坊",
+      "asset": "assets/buildings/gamble.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        1035,
+        495
+      ],
+      "renderSize": [
+        155,
+        155
+      ],
+      "clickArea": [
+        1047,
+        511,
+        1178,
+        635
+      ],
+      "placementStatus": "proposed-for-PM-review"
     }
   ]
 }

@@ -23811,12 +23811,76 @@
       ],
       "completed_at": "2026-12-03T23:30:00+08:00",
       "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
+    },
+    {
+      "doc_id": "doc_task_3643",
+      "id": "PROG-2-10707",
+      "title": "生活圈商店建築補完與布莊修正版",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P0",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-04T16:24:41+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-04 最新裁定，以 PR #3104 四棟樣張為風格基準，補完設計表剩餘九類建築，並放大偏小的布莊。建築以透明 PNG 獨立交付，統一三分之四俯視與左上光源，輪廓需遠看可辨、招牌不寫字；更新生活圈建築資料與合成預覽，回報各圖檔案大小及總量。stable／horsemarket 對應已寫信請 PM 裁定，收到前依九個明確未交付類別推進，不自行多畫或改映射。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "九個未交付類別均有獨立透明 PNG，長邊 512–768px",
+        "所有建築視角一致且使用左上光源，遠看輪廓可辨、圖上無文字",
+        "布莊明顯加寬並與其他店面份量相稱",
+        "建築資料記錄 id、位置、顯示尺寸與點擊範圍，stable／horsemarket 依 PM 裁定",
+        "提供全批建築合成預覽",
+        "回報單圖及總檔案大小，確認手機記憶體負擔合理"
+      ],
+      "deliverables": [
+        "prototypes/life-proto/assets/buildings/armory.png",
+        "prototypes/life-proto/assets/buildings/wine.png",
+        "prototypes/life-proto/assets/buildings/pharmacy.png",
+        "prototypes/life-proto/assets/buildings/carpentry.png",
+        "prototypes/life-proto/assets/buildings/carriage.png",
+        "prototypes/life-proto/assets/buildings/pawn.png",
+        "prototypes/life-proto/assets/buildings/bath.png",
+        "prototypes/life-proto/assets/buildings/storytell.png",
+        "prototypes/life-proto/assets/buildings/gamble.png",
+        "prototypes/life-proto/assets/buildings/cloth.png",
+        "prototypes/life-proto/data/building-art-samples.json",
+        "prototypes/life-proto/assets/street-sample-composite.jpg"
+      ],
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 13項 manifest 檔案/位置/點擊範圍檢查通過；PNG 尺寸與透明角點通過；250px 全景預覽通過；CI pending | 變更: 新增九類建築並加寬布莊 | 阻塞: horsemarket 對應待 PM 裁定，不影響九類範圍",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 390,
-    "in_progress": 8,
-    "open": 86,
-    "total": 533
+    "done": 396,
+    "in_progress": 28,
+    "open": 115,
+    "total": 539
   }
 }
