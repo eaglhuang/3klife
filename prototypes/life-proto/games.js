@@ -336,12 +336,16 @@
     var zOk = $e('div', 'zone'); zOk.style.left = cfg.ok[0] + '%'; zOk.style.width = (cfg.ok[1] - cfg.ok[0]) + '%';
     var zGood = $e('div', 'zone good'); zGood.style.left = cfg.good[0] + '%'; zGood.style.width = (cfg.good[1] - cfg.good[0]) + '%';
     var fill = $e('div', 'fillbar');
-    gauge.appendChild(zOk); gauge.appendChild(zGood); gauge.appendChild(fill);
+    gauge.appendChild(fill); gauge.appendChild(zOk); gauge.appendChild(zGood);   // 水在底層，綠區半透明疊在水上，才看得出水位落點
     var lv = $e('div', 'status', '水位 0');
     var pourBtn = $e('button', 'btn', '傾壺');
     var stopBtn = $e('button', 'btn', '收壺');
     var level = 0, done = false;
-    function draw() { fill.style.width = Math.min(level, 100) + '%'; lv.textContent = '水位 ' + Math.round(level); }
+    function draw() {
+      fill.style.width = Math.min(level, 100) + '%';
+      fill.classList.toggle('over', level > cfg.cap);   // 已溢出：水條變紅
+      lv.textContent = '水位 ' + Math.round(level) + (level > cfg.cap ? '（溢出）' : '');
+    }
     function end(tier) { done = true; pourBtn.disabled = true; stopBtn.disabled = true; f.finish(tier); }
     pourBtn.addEventListener('click', function () {
       if (done) return;
@@ -561,10 +565,30 @@
   }
 
   // ---------- 玩法：胭脂鋪點妝（樣妝的一點只亮一下，淡去後在臉上點回去） ----------
+  // 臉部線稿（純 SVG，座標 0–100 對應臉框百分比；pointer-events 關閉，點擊仍由臉框接收）
+  var FACE_SVG =
+    '<svg class="face-art" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path d="M10,54 C8,22 26,8 50,8 C74,8 92,22 90,54 L84,40 C76,26 62,22 50,22 C38,22 24,26 16,40 Z" fill="#2b1d18"/>' +
+    '<circle cx="30" cy="57" r="5" fill="#f08a8a" opacity=".35"/>' +
+    '<circle cx="70" cy="57" r="5" fill="#f08a8a" opacity=".35"/>' +
+    '<path d="M28,37 Q36,31 44,35" fill="none" stroke="#4a2c22" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M56,35 Q64,31 72,37" fill="none" stroke="#4a2c22" stroke-width="2" stroke-linecap="round"/>' +
+    '<ellipse cx="36" cy="43" rx="6.5" ry="3.4" fill="#fff8f0" stroke="#4a2c22" stroke-width="1.1"/>' +
+    '<ellipse cx="64" cy="43" rx="6.5" ry="3.4" fill="#fff8f0" stroke="#4a2c22" stroke-width="1.1"/>' +
+    '<circle cx="36" cy="43" r="2.3" fill="#3a2418"/>' +
+    '<circle cx="64" cy="43" r="2.3" fill="#3a2418"/>' +
+    '<circle cx="36.8" cy="42.2" r=".7" fill="#fff"/>' +
+    '<circle cx="64.8" cy="42.2" r=".7" fill="#fff"/>' +
+    '<path d="M50,47 Q47,54 50,56 Q52,57 54,56" fill="none" stroke="#a9735f" stroke-width="1.3" stroke-linecap="round"/>' +
+    '<path d="M41,66 Q45,62 50,64 Q55,62 59,66 Q50,68 41,66 Z" fill="#c0475f"/>' +
+    '<path d="M41,66 Q50,68 59,66 Q56,73 50,73 Q44,73 41,66 Z" fill="#d25e74"/>' +
+    '</svg>';
+
   function dot(body, cfg) {
     var f = frame(body, cfg, dot);
     var target = SL.dotDraw(cfg, Math.random);
     var face = $e('div', 'face');
+    face.insertAdjacentHTML('afterbegin', FACE_SVG);
     var sample = $e('span', 'dot');
     sample.style.left = target.x + '%'; sample.style.top = target.y + '%';
     face.appendChild(sample);

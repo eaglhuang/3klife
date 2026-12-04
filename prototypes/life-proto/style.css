@@ -148,6 +148,14 @@ body.t-night .slbl { opacity: .55; }
 .face .dot.gone { opacity: 0; }
 .face .dot.mine { background: #3a6bb0; opacity: 1; }
 .bag .brow { padding: 4px 0; border-bottom: 1px dashed #5a4a36; font-size: 15px; }
+/* 馬市：每匹馬一列（名字＋三項數值＋買下），窄寬自動換行，不再直向堆疊 */
+.bag .brow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; }
+.bag .brow .tile { flex: 1 1 0; min-width: 0; padding: 7px 2px; font-size: 14px; }
+.bag .brow .btn { margin-top: 0; padding: 7px 12px; font-size: 15px; }
+.gbox > .btn + .btn { margin-left: 8px; }
+.gauge .fillbar.over { background: rgba(200,70,60,.85); }
+/* 胭脂鋪臉部線稿：疊在臉框底層，點擊穿透 */
+.face .face-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* 矮螢幕（橫向手機，如 812x375）：彈窗收緊，藥材第二排不貼齊下緣，仍可在彈窗內捲動 */
 @media (max-height: 500px) {
@@ -163,4 +171,5 @@ body.t-night .slbl { opacity: .55; }
   .tile .tn { font-size: 15px; }
   .res { margin-top: 4px; }
   .btn { margin-top: 4px; padding: 8px 12px; }
+  .face { max-width: 190px; margin: 4px auto; }
 }
