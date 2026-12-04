@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-10731",
+  "title": "Sync ATM 0.1.36 runner (commit identity fix)",
+  "status": "planned",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-10731` and closed with `node atm.mjs taskflow close --task PROG-2-10731`."
+  ],
+  "deliverables": [
+    "atm.mjs",
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "scopePaths": [
+    "atm.mjs",
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "validators": [
+    "node atm.mjs --version"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "sectionTitle": "PROG-2-10731",
+    "headingLine": 30,
+    "hash": "3f38c6a387453984",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/sync-0136",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:3f38c6a38745398402f68fb1a140d3ee587d575398881383ec5ed5999743ba1a",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-04T20:39:13.983Z"
+    }
+  },
+  "importedAt": "2026-12-04T20:39:13.983Z",
+  "workAdmission": {
+    "recoveryMode": "auto"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.atm.mjs.version",
+      "command": "node atm.mjs --version",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-04T20-39-15-003Z-import-1b0ffc8f25ef",
+  "lastTransitionAt": "2026-12-04T20:39:15.003Z",
+  "ledgerContractVersion": "task-ledger/v1"
+}
