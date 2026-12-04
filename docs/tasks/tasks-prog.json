@@ -23816,15 +23816,13 @@
       "doc_id": "",
       "id": "PROG-2-10704",
       "title": "貂蟬四件組重畫（生活圈後）",
-      "owner": "ClaudeCode_claude-haiku-5-5",
+      "owner": "Codex",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "open",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-04",
       "created_by_agent": "ClaudeCode_claude-haiku-5-5",
-      "started_at": "2026-12-04T16:13:51+08:00",
-      "started_by_agent": "claude_code",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -23837,7 +23835,7 @@
       "deliverables": [
         "artifacts/general-art-library/"
       ],
-      "notes": "2026-12-04 | 狀態: in-progress | 驗證: pending | 變更: 由 PM 子代理（Haiku）開卡並上鎖，供 Codex 繪製 | 阻塞: 無",
+      "notes": "2026-12-04 | 狀態: open | 驗證: pending | 變更: 撤回 Haiku 誤上鎖，改回尚未接手，供 Codex 繪製 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -23864,15 +23862,13 @@
       "doc_id": "",
       "id": "PROG-2-10705",
       "title": "夏侯氏四件組重畫（生活圈後）",
-      "owner": "ClaudeCode_claude-haiku-5-5",
+      "owner": "Codex",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "open",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-04",
       "created_by_agent": "ClaudeCode_claude-haiku-5-5",
-      "started_at": "2026-12-04T16:14:03+08:00",
-      "started_by_agent": "claude_code",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -23885,7 +23881,7 @@
       "deliverables": [
         "artifacts/general-art-library/"
       ],
-      "notes": "2026-12-04 | 狀態: in-progress | 驗證: pending | 變更: 由 PM 子代理（Haiku）開卡並上鎖，供 Codex 繪製 | 阻塞: 無",
+      "notes": "2026-12-04 | 狀態: open | 驗證: pending | 變更: 撤回 Haiku 誤上鎖，改回尚未接手，供 Codex 繪製 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
