@@ -1,0 +1,598 @@
+{
+  "schema": "life-proto.layout.v1",
+  "layoutId": "a",
+  "name": "蜿蜒主街＋支巷",
+  "mapSize": [
+    1200,
+    800
+  ],
+  "ground": "assets/street-ground.jpg",
+  "walkPoints": [
+    [
+      0,
+      700
+    ],
+    [
+      25,
+      685
+    ],
+    [
+      50,
+      670
+    ],
+    [
+      75,
+      655
+    ],
+    [
+      100,
+      640
+    ],
+    [
+      125,
+      625
+    ],
+    [
+      150,
+      610
+    ],
+    [
+      171,
+      596
+    ],
+    [
+      193,
+      581
+    ],
+    [
+      214,
+      567
+    ],
+    [
+      236,
+      553
+    ],
+    [
+      257,
+      539
+    ],
+    [
+      279,
+      524
+    ],
+    [
+      300,
+      510
+    ],
+    [
+      370,
+      475
+    ],
+    [
+      393,
+      463
+    ],
+    [
+      417,
+      452
+    ],
+    [
+      440,
+      440
+    ],
+    [
+      466,
+      428
+    ],
+    [
+      492,
+      416
+    ],
+    [
+      518,
+      404
+    ],
+    [
+      544,
+      392
+    ],
+    [
+      570,
+      380
+    ],
+    [
+      592,
+      366
+    ],
+    [
+      614,
+      352
+    ],
+    [
+      636,
+      338
+    ],
+    [
+      658,
+      324
+    ],
+    [
+      740,
+      220
+    ],
+    [
+      750,
+      195
+    ],
+    [
+      760,
+      170
+    ],
+    [
+      770,
+      145
+    ],
+    [
+      780,
+      120
+    ],
+    [
+      790,
+      95
+    ],
+    [
+      800,
+      70
+    ],
+    [
+      810,
+      45
+    ],
+    [
+      820,
+      20
+    ],
+    [
+      592,
+      392
+    ],
+    [
+      615,
+      405
+    ],
+    [
+      638,
+      418
+    ],
+    [
+      660,
+      430
+    ],
+    [
+      760,
+      470
+    ],
+    [
+      788,
+      474
+    ],
+    [
+      816,
+      478
+    ],
+    [
+      844,
+      482
+    ],
+    [
+      872,
+      486
+    ],
+    [
+      900,
+      490
+    ],
+    [
+      925,
+      498
+    ],
+    [
+      950,
+      505
+    ],
+    [
+      975,
+      512
+    ],
+    [
+      1000,
+      520
+    ]
+  ],
+  "shops": [
+    {
+      "id": "armor",
+      "box": [
+        1051,
+        200,
+        1167,
+        281
+      ],
+      "art": {
+        "asset": "assets/buildings/armor.png",
+        "cx": 1109,
+        "base": 281,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "armory",
+      "box": [
+        1056,
+        398,
+        1172,
+        479
+      ],
+      "art": {
+        "asset": "assets/buildings/armory.png",
+        "cx": 1114,
+        "base": 479,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "bank",
+      "box": [
+        495,
+        466,
+        617,
+        552
+      ],
+      "art": {
+        "asset": "assets/buildings/bank.png",
+        "cx": 556,
+        "base": 552,
+        "w": 153,
+        "h": 153
+      }
+    },
+    {
+      "id": "bath",
+      "box": [
+        65,
+        504,
+        167,
+        576
+      ],
+      "art": {
+        "asset": "assets/buildings/bath.png",
+        "cx": 116,
+        "base": 576,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "bookshop",
+      "box": [
+        625,
+        236,
+        727,
+        308
+      ],
+      "art": {
+        "asset": "assets/buildings/bookshop.png",
+        "cx": 676,
+        "base": 308,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "carpentry",
+      "box": [
+        300,
+        73,
+        408,
+        149
+      ],
+      "art": {
+        "asset": "assets/buildings/carpentry.png",
+        "cx": 354,
+        "base": 149,
+        "w": 136,
+        "h": 136
+      }
+    },
+    {
+      "id": "carriage",
+      "box": [
+        148,
+        640,
+        270,
+        726
+      ],
+      "art": {
+        "asset": "assets/buildings/carriage.png",
+        "cx": 209,
+        "base": 726,
+        "w": 153,
+        "h": 153
+      }
+    },
+    {
+      "id": "clinic",
+      "box": [
+        309,
+        590,
+        425,
+        671
+      ],
+      "art": {
+        "asset": "assets/buildings/clinic.png",
+        "cx": 367,
+        "base": 671,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "cloth",
+      "box": [
+        1051,
+        543,
+        1153,
+        615
+      ],
+      "art": {
+        "asset": "assets/buildings/cloth.png",
+        "cx": 1102,
+        "base": 615,
+        "w": 128,
+        "h": 85
+      }
+    },
+    {
+      "id": "cosmetic",
+      "box": [
+        1021,
+        665,
+        1123,
+        737
+      ],
+      "art": {
+        "asset": "assets/buildings/cosmetic.png",
+        "cx": 1072,
+        "base": 737,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "gamble",
+      "box": [
+        439,
+        271,
+        551,
+        349
+      ],
+      "art": {
+        "asset": "assets/buildings/gamble.png",
+        "cx": 495,
+        "base": 349,
+        "w": 140,
+        "h": 140
+      }
+    },
+    {
+      "id": "grocer",
+      "box": [
+        518,
+        598,
+        626,
+        674
+      ],
+      "art": {
+        "asset": "assets/buildings/grocer.png",
+        "cx": 572,
+        "base": 674,
+        "w": 136,
+        "h": 136
+      }
+    },
+    {
+      "id": "horsemarket",
+      "box": [
+        683,
+        635,
+        813,
+        726
+      ],
+      "art": {
+        "asset": "assets/buildings/horsemarket.png",
+        "cx": 748,
+        "base": 726,
+        "w": 162,
+        "h": 162
+      }
+    },
+    {
+      "id": "inn",
+      "box": [
+        257,
+        233,
+        387,
+        324
+      ],
+      "art": {
+        "asset": "assets/buildings/inn.png",
+        "cx": 322,
+        "base": 324,
+        "w": 162,
+        "h": 162
+      }
+    },
+    {
+      "id": "jewelry",
+      "box": [
+        677,
+        378,
+        785,
+        454
+      ],
+      "art": {
+        "asset": "assets/buildings/jewelry.png",
+        "cx": 731,
+        "base": 454,
+        "w": 136,
+        "h": 136
+      }
+    },
+    {
+      "id": "merchant",
+      "box": [
+        928,
+        332,
+        1048,
+        415
+      ],
+      "art": {
+        "asset": "assets/buildings/merchant.png",
+        "cx": 988,
+        "base": 415,
+        "w": 149,
+        "h": 149
+      }
+    },
+    {
+      "id": "opera",
+      "box": [
+        770,
+        185,
+        906,
+        280
+      ],
+      "art": {
+        "asset": "assets/buildings/opera.png",
+        "cx": 838,
+        "base": 280,
+        "w": 170,
+        "h": 170
+      }
+    },
+    {
+      "id": "pawn",
+      "box": [
+        72,
+        362,
+        192,
+        445
+      ],
+      "art": {
+        "asset": "assets/buildings/pawn.png",
+        "cx": 132,
+        "base": 445,
+        "w": 149,
+        "h": 149
+      }
+    },
+    {
+      "id": "pharmacy",
+      "box": [
+        642,
+        503,
+        754,
+        581
+      ],
+      "art": {
+        "asset": "assets/buildings/pharmacy.png",
+        "cx": 698,
+        "base": 581,
+        "w": 140,
+        "h": 140
+      }
+    },
+    {
+      "id": "smithy",
+      "box": [
+        841,
+        649,
+        957,
+        730
+      ],
+      "art": {
+        "asset": "assets/buildings/smithy.png",
+        "cx": 899,
+        "base": 730,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "stable",
+      "box": [
+        221,
+        401,
+        351,
+        492
+      ],
+      "art": {
+        "asset": "assets/buildings/stable.png",
+        "cx": 286,
+        "base": 492,
+        "w": 162,
+        "h": 162
+      }
+    },
+    {
+      "id": "storytell",
+      "box": [
+        801,
+        330,
+        903,
+        402
+      ],
+      "art": {
+        "asset": "assets/buildings/storytell.png",
+        "cx": 852,
+        "base": 402,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "teahouse",
+      "box": [
+        464,
+        70,
+        580,
+        151
+      ],
+      "art": {
+        "asset": "assets/buildings/teahouse.png",
+        "cx": 522,
+        "base": 151,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "wine",
+      "box": [
+        586,
+        91,
+        698,
+        169
+      ],
+      "art": {
+        "asset": "assets/buildings/wine.png",
+        "cx": 642,
+        "base": 169,
+        "w": 140,
+        "h": 140
+      }
+    }
+  ]
+}

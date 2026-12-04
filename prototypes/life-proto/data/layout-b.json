@@ -1,0 +1,642 @@
+{
+  "schema": "life-proto.layout.v1",
+  "layoutId": "b",
+  "name": "廣場十字街",
+  "mapSize": [
+    1200,
+    800
+  ],
+  "ground": "assets/street-ground.jpg",
+  "walkPoints": [
+    [
+      0,
+      700
+    ],
+    [
+      25,
+      685
+    ],
+    [
+      50,
+      670
+    ],
+    [
+      75,
+      655
+    ],
+    [
+      100,
+      640
+    ],
+    [
+      125,
+      625
+    ],
+    [
+      150,
+      610
+    ],
+    [
+      171,
+      596
+    ],
+    [
+      193,
+      581
+    ],
+    [
+      214,
+      567
+    ],
+    [
+      236,
+      553
+    ],
+    [
+      257,
+      539
+    ],
+    [
+      279,
+      524
+    ],
+    [
+      300,
+      510
+    ],
+    [
+      323,
+      498
+    ],
+    [
+      347,
+      487
+    ],
+    [
+      370,
+      475
+    ],
+    [
+      393,
+      463
+    ],
+    [
+      640,
+      360
+    ],
+    [
+      640,
+      330
+    ],
+    [
+      640,
+      300
+    ],
+    [
+      640,
+      272
+    ],
+    [
+      640,
+      244
+    ],
+    [
+      640,
+      216
+    ],
+    [
+      640,
+      188
+    ],
+    [
+      640,
+      160
+    ],
+    [
+      640,
+      134
+    ],
+    [
+      640,
+      108
+    ],
+    [
+      640,
+      82
+    ],
+    [
+      640,
+      56
+    ],
+    [
+      640,
+      30
+    ],
+    [
+      840,
+      475
+    ],
+    [
+      870,
+      478
+    ],
+    [
+      900,
+      480
+    ],
+    [
+      928,
+      482
+    ],
+    [
+      955,
+      485
+    ],
+    [
+      982,
+      488
+    ],
+    [
+      1123,
+      497
+    ],
+    [
+      1152,
+      498
+    ],
+    [
+      1180,
+      500
+    ],
+    [
+      640,
+      470
+    ],
+    [
+      640,
+      496
+    ],
+    [
+      640,
+      627
+    ],
+    [
+      640,
+      736
+    ],
+    [
+      640,
+      763
+    ],
+    [
+      640,
+      790
+    ],
+    [
+      805,
+      430
+    ],
+    [
+      799,
+      460
+    ],
+    [
+      683,
+      541
+    ],
+    [
+      523,
+      511
+    ],
+    [
+      497,
+      488
+    ],
+    [
+      497,
+      372
+    ],
+    [
+      523,
+      349
+    ],
+    [
+      557,
+      330
+    ],
+    [
+      597,
+      319
+    ],
+    [
+      640,
+      315
+    ],
+    [
+      683,
+      319
+    ],
+    [
+      722,
+      330
+    ],
+    [
+      757,
+      349
+    ],
+    [
+      783,
+      372
+    ],
+    [
+      799,
+      400
+    ]
+  ],
+  "shops": [
+    {
+      "id": "armor",
+      "box": [
+        807,
+        75,
+        923,
+        156
+      ],
+      "art": {
+        "asset": "assets/buildings/armor.png",
+        "cx": 865,
+        "base": 156,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "armory",
+      "box": [
+        962,
+        350,
+        1078,
+        431
+      ],
+      "art": {
+        "asset": "assets/buildings/armory.png",
+        "cx": 1020,
+        "base": 431,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "bank",
+      "box": [
+        411,
+        384,
+        533,
+        470
+      ],
+      "art": {
+        "asset": "assets/buildings/bank.png",
+        "cx": 472,
+        "base": 470,
+        "w": 153,
+        "h": 153
+      }
+    },
+    {
+      "id": "bath",
+      "box": [
+        210,
+        341,
+        312,
+        413
+      ],
+      "art": {
+        "asset": "assets/buildings/bath.png",
+        "cx": 261,
+        "base": 413,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "bookshop",
+      "box": [
+        515,
+        66,
+        617,
+        138
+      ],
+      "art": {
+        "asset": "assets/buildings/bookshop.png",
+        "cx": 566,
+        "base": 138,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "carpentry",
+      "box": [
+        46,
+        261,
+        154,
+        337
+      ],
+      "art": {
+        "asset": "assets/buildings/carpentry.png",
+        "cx": 100,
+        "base": 337,
+        "w": 136,
+        "h": 136
+      }
+    },
+    {
+      "id": "carriage",
+      "box": [
+        275,
+        626,
+        397,
+        712
+      ],
+      "art": {
+        "asset": "assets/buildings/carriage.png",
+        "cx": 336,
+        "base": 712,
+        "w": 153,
+        "h": 153
+      }
+    },
+    {
+      "id": "clinic",
+      "box": [
+        406,
+        655,
+        522,
+        736
+      ],
+      "art": {
+        "asset": "assets/buildings/clinic.png",
+        "cx": 464,
+        "base": 736,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "cloth",
+      "box": [
+        995,
+        493,
+        1097,
+        565
+      ],
+      "art": {
+        "asset": "assets/buildings/cloth.png",
+        "cx": 1046,
+        "base": 565,
+        "w": 128,
+        "h": 85
+      }
+    },
+    {
+      "id": "cosmetic",
+      "box": [
+        702,
+        469,
+        804,
+        541
+      ],
+      "art": {
+        "asset": "assets/buildings/cosmetic.png",
+        "cx": 753,
+        "base": 541,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "gamble",
+      "box": [
+        28,
+        461,
+        140,
+        539
+      ],
+      "art": {
+        "asset": "assets/buildings/gamble.png",
+        "cx": 84,
+        "base": 539,
+        "w": 140,
+        "h": 140
+      }
+    },
+    {
+      "id": "grocer",
+      "box": [
+        536,
+        652,
+        644,
+        728
+      ],
+      "art": {
+        "asset": "assets/buildings/grocer.png",
+        "cx": 590,
+        "base": 728,
+        "w": 136,
+        "h": 136
+      }
+    },
+    {
+      "id": "horsemarket",
+      "box": [
+        714,
+        592,
+        844,
+        683
+      ],
+      "art": {
+        "asset": "assets/buildings/horsemarket.png",
+        "cx": 779,
+        "base": 683,
+        "w": 162,
+        "h": 162
+      }
+    },
+    {
+      "id": "inn",
+      "box": [
+        661,
+        73,
+        791,
+        164
+      ],
+      "art": {
+        "asset": "assets/buildings/inn.png",
+        "cx": 726,
+        "base": 164,
+        "w": 162,
+        "h": 162
+      }
+    },
+    {
+      "id": "jewelry",
+      "box": [
+        875,
+        577,
+        983,
+        653
+      ],
+      "art": {
+        "asset": "assets/buildings/jewelry.png",
+        "cx": 929,
+        "base": 653,
+        "w": 136,
+        "h": 136
+      }
+    },
+    {
+      "id": "merchant",
+      "box": [
+        834,
+        376,
+        954,
+        459
+      ],
+      "art": {
+        "asset": "assets/buildings/merchant.png",
+        "cx": 894,
+        "base": 459,
+        "w": 149,
+        "h": 149
+      }
+    },
+    {
+      "id": "opera",
+      "box": [
+        354,
+        124,
+        490,
+        219
+      ],
+      "art": {
+        "asset": "assets/buildings/opera.png",
+        "cx": 422,
+        "base": 219,
+        "w": 170,
+        "h": 170
+      }
+    },
+    {
+      "id": "pawn",
+      "box": [
+        556,
+        376,
+        676,
+        459
+      ],
+      "art": {
+        "asset": "assets/buildings/pawn.png",
+        "cx": 616,
+        "base": 459,
+        "w": 149,
+        "h": 149
+      }
+    },
+    {
+      "id": "pharmacy",
+      "box": [
+        993,
+        645,
+        1105,
+        723
+      ],
+      "art": {
+        "asset": "assets/buildings/pharmacy.png",
+        "cx": 1049,
+        "base": 723,
+        "w": 140,
+        "h": 140
+      }
+    },
+    {
+      "id": "smithy",
+      "box": [
+        543,
+        515,
+        659,
+        596
+      ],
+      "art": {
+        "asset": "assets/buildings/smithy.png",
+        "cx": 601,
+        "base": 596,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "stable",
+      "box": [
+        139,
+        647,
+        269,
+        738
+      ],
+      "art": {
+        "asset": "assets/buildings/stable.png",
+        "cx": 204,
+        "base": 738,
+        "w": 162,
+        "h": 162
+      }
+    },
+    {
+      "id": "storytell",
+      "box": [
+        201,
+        79,
+        303,
+        151
+      ],
+      "art": {
+        "asset": "assets/buildings/storytell.png",
+        "cx": 252,
+        "base": 151,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "teahouse",
+      "box": [
+        821,
+        243,
+        937,
+        324
+      ],
+      "art": {
+        "asset": "assets/buildings/teahouse.png",
+        "cx": 879,
+        "base": 324,
+        "w": 144,
+        "h": 144
+      }
+    },
+    {
+      "id": "wine",
+      "box": [
+        1039,
+        204,
+        1151,
+        282
+      ],
+      "art": {
+        "asset": "assets/buildings/wine.png",
+        "cx": 1095,
+        "base": 282,
+        "w": 140,
+        "h": 140
+      }
+    }
+  ]
+}
