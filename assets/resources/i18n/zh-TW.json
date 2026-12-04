@@ -810,6 +810,7 @@
   "UI_HALL_SCRIPT_TASK_DETAIL": "{0} 任務詳情已展開。",
   "UI_HALL_SCRIPT_INTEL_LOW": "探子回報尚不完整，是否再探一次？",
   "UI_HALL_SCRIPT_AI_ASSIGN": "此事已委任{@ui.guide.name}代為執行。",
+  "ui.kaimeng.remind.delegate": "由{0}帶隊代辦",
   "UI_HALL_SCRIPT_SANDBOX_UP": "官職已晉升，世界沙盤展開更遠方的疆界。",
   "UI_HALL_SCRIPT_DAY_NIGHT": "燈火漸起，議事廳轉入夜議時分。",
   "UI_HALL_SCRIPT_FESTIVAL": "大廳換上新節慶陳設，眾將氣氛亦隨之轉暖。",

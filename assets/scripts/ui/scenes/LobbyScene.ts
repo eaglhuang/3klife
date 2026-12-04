@@ -204,6 +204,10 @@ import { OpeningOfferPopupController } from '../core/OpeningOfferPopupController
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
+import { KaimengPanelController, type KaimengScreen, type KaimengView } from '../core/KaimengPanelController';
+import type { KaimengDueCandidate } from '../../core/systems/KaimengDueReminder';
+import { MemorySaveSlicePort } from '../../core/shared-base/SharedBaseLocalAdapters';
+import { queryKaimengRecord } from '../../core/services/KaimengRiteService';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
@@ -615,6 +619,11 @@ export class LobbyScene extends Component {
     /** 換年待決的孩子成長小事彈窗（PROG-2-10070） */
     private _childGrowthPopup: ChildGrowthPopupController<UIScreenPreviewHost> | null = null;
     private _lineagePopup: LineageMilestonePopupController<UIScreenPreviewHost> | null = null;
+    /** 開蒙（PROG-2-10661）：分區為記憶體表，尚未接存檔，重開遊戲後不保留（見卡 B 缺口） */
+    private readonly _kaimengSlice = new MemorySaveSlicePort();
+    private _kaimeng: KaimengPanelController | null = null;
+    private _kaimengReminderHost: UIScreenPreviewHost | null = null;
+    private _kaimengPanelHost: UIScreenPreviewHost | null = null;
     private _quickSortiePopup: QuickSortiePopupController<UIScreenPreviewHost> | null = null;
     private _seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null = null;
     private _mentorBorrow: MentorBorrowController<UIScreenPreviewHost> | null = null;
@@ -1790,6 +1799,107 @@ export class LobbyScene extends Component {
     private _syncLineagePopup(): void {
         const popup = this._lineagePopup;
         if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+        this._maybeOpenKaimengReminder();
+    }
+
+    /** 到齡開蒙提醒（PROG-2-10661）：有到齡且未開蒙的子嗣才開窗；不自動開蒙 */
+    private _maybeOpenKaimengReminder(): void {
+        if (!this._kaimeng) this._kaimeng = this._createKaimengController();
+        if (this._kaimeng.dueList().length === 0) return;
+        void this._openKaimeng(null);
+    }
+
+    /** 從培育流程或到齡提醒進入開蒙：childId 有值且到齡就直接進面板，否則開提醒 */
+    private async _openKaimeng(childId: string | null): Promise<void> {
+        if (!this._kaimeng) this._kaimeng = this._createKaimengController();
+        const controller = this._kaimeng;
+        if (!this._kaimengReminderHost) {
+            this._kaimengReminderHost = await this._mountPreviewScreenHost('KaimengReminderHost', 'kaimeng-reminder-screen', [
+                ...Array.from({ length: 4 }, (_, i) => ({
+                    buttonId: `btnRemind${i}`,
+                    handler: () => { const c = this._kaimeng?.dueList()[i]; if (c) this._kaimeng?.startChild(c.childId); },
+                })),
+                { buttonId: 'btnRemindDelegate', handler: () => {
+                    const first = this._kaimeng?.dueList()[0];
+                    if (first) { this._kaimeng?.startChild(first.childId); this._kaimeng?.delegate(); }
+                } },
+                { buttonId: 'btnRemindClose', handler: () => { this._kaimeng?.close(); } },
+            ]);
+        }
+        if (!this._kaimengPanelHost) {
+            this._kaimengPanelHost = await this._mountPreviewScreenHost('KaimengPanelHost', 'kaimeng-panel-screen', [
+                ...Array.from({ length: 3 }, (_, i) => ({ buttonId: `btnMale${i}`, handler: () => { this._kaimeng?.pickMentor('male', i); } })),
+                ...Array.from({ length: 3 }, (_, i) => ({ buttonId: `btnFemale${i}`, handler: () => { this._kaimeng?.pickMentor('female', i); } })),
+                { buttonId: 'btnJoinMale', handler: () => { this._kaimeng?.pickJoin('male'); } },
+                { buttonId: 'btnJoinFemale', handler: () => { this._kaimeng?.pickJoin('female'); } },
+                { buttonId: 'btnPolicySteady', handler: () => { this._kaimeng?.pickPolicy('steady'); } },
+                { buttonId: 'btnPolicyRisk', handler: () => { this._kaimeng?.pickPolicy('risk'); } },
+                { buttonId: 'btnPolicyOdd', handler: () => { this._kaimeng?.pickPolicy('odd'); } },
+                { buttonId: 'btnRiteDelegate', handler: () => { this._kaimeng?.delegate(); } },
+                { buttonId: 'btnRiteStart', handler: () => { this._kaimeng?.start(); } },
+                { buttonId: 'btnRiteBack', handler: () => { this._kaimeng?.back(); } },
+                { buttonId: 'btnBeatNext', handler: () => { this._kaimeng?.nextBeat(); } },
+            ]);
+        }
+        if (childId && controller.dueList().some((c) => c.childId === childId)) {
+            controller.startChild(childId);
+        } else if (!controller.openReminder()) {
+            services().event.emit('SHOW_TOAST', { message: '目前沒有需要開蒙的孩子。', duration: 2 });
+        }
+    }
+
+    private _createKaimengController(): KaimengPanelController {
+        const showScreen = (screen: KaimengScreen, view: KaimengView): void => {
+            const host = screen === 'reminder' ? this._kaimengReminderHost : this._kaimengPanelHost;
+            const other = screen === 'reminder' ? this._kaimengPanelHost : this._kaimengReminderHost;
+            if (other) other.node.active = false;
+            if (!host) return;
+            if (host.binder) applyFlowView(host.binder, view);
+            host.node.active = true;
+            this._bringNodeToFront(host.node);
+        };
+        return new KaimengPanelController({
+            children: () => this._kaimengChildren(),
+            isDone: (childId) => queryKaimengRecord(this._kaimengSlice, childId) !== undefined
+                || (services().nurture.getSession(childId)?.ritesDone ?? []).includes('kaimeng'),
+            child: (childId) => {
+                const g = this._nurtureFlow?.candidates().find((c) => c.id === childId);
+                if (!g) return null;
+                return {
+                    childId,
+                    surname: '',
+                    givenName: g.name,
+                    age: g.age ?? 0,
+                    year: services().session.gameTime.currentYear,
+                    isRebornBody: false,
+                };
+            },
+            // 友誼與師門來源尚未接線：目前無可選傳承師（見卡 B 缺口）
+            mentors: () => ({ profiles: [], roster: [] }),
+            // 相性表（lineage-compat.json 類型互補與關係修正）尚未有資料，回 null 時開蒙不可開始
+            compatOf: () => null,
+            saveSlice: this._kaimengSlice,
+            ledger: services().session.silverLedger,
+            markDone: (childId) => {
+                services().nurture.recordKaimengDone(childId);
+                if (services().session.hasSaveService) void services().session.save();
+                this._refreshNurtureFlow();
+            },
+            show: showScreen,
+            hide: () => {
+                if (this._kaimengReminderHost) this._kaimengReminderHost.node.active = false;
+                if (this._kaimengPanelHost) this._kaimengPanelHost.node.active = false;
+            },
+            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
+            text: (key, ...args) => services().i18n.t(key, ...args),
+        });
+    }
+
+    /** 已定下命運（非待決）的孩子；到齡與是否開蒙由 KaimengPanelController 判定 */
+    private _kaimengChildren(): KaimengDueCandidate[] {
+        return (this._nurtureFlow?.candidates() ?? [])
+            .filter((g) => !!g.fate?.choice)
+            .map((g) => ({ childId: g.id, name: g.name, age: g.age ?? 0, isRebornBody: false }));
     }
 
     private _openSeasonChronicle(trigger: ChronicleTrigger): void {
@@ -2447,6 +2557,7 @@ export class LobbyScene extends Component {
         }));
         this._nurtureFlowHost = await this._mountPreviewScreenHost('NurtureFlowHost', 'nurture-flow-screen', [
             { buttonId: 'btnCloseFlow', handler: () => { this._closeNurtureFlow(); } },
+            { buttonId: 'btnKaimeng', handler: () => { void this._openKaimeng(flow.selectedId); } },
             { buttonId: 'btnPrevChild', handler: () => { flow.selectNext(-1); this._refreshNurtureFlow(); } },
             { buttonId: 'btnNextChild', handler: () => { flow.selectNext(1); this._refreshNurtureFlow(); } },
             { buttonId: 'btnFateAccept', handler: act(() => flow.chooseFate('accept')) },

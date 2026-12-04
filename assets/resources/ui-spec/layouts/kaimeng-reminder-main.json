@@ -1,0 +1,250 @@
+{
+  "id": "kaimeng-reminder-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "KaimengReminderRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "KaimengReminderRootBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "kaimeng.backdrop.bg",
+        "children": []
+      },
+      {
+        "type": "panel",
+        "name": "KaimengReminderCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 880,
+        "height": 620,
+        "skinSlot": "kaimeng.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "KaimengReminderTitle",
+            "id": "reminderTitle",
+            "widget": {
+              "top": 20,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "kaimeng.label.title"
+          },
+          {
+            "type": "label",
+            "name": "KaimengReminderBody",
+            "id": "reminderBody",
+            "widget": {
+              "top": 66,
+              "left": 24,
+              "right": 24
+            },
+            "height": 32,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "button",
+            "name": "KaimengRemind0",
+            "id": "btnRemind0",
+            "widget": {
+              "top": 110,
+              "left": 24,
+              "right": 24
+            },
+            "height": 58,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRemindLabel0",
+                "id": "remindLabel0",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengRemind1",
+            "id": "btnRemind1",
+            "widget": {
+              "top": 180,
+              "left": 24,
+              "right": 24
+            },
+            "height": 58,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRemindLabel1",
+                "id": "remindLabel1",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengRemind2",
+            "id": "btnRemind2",
+            "widget": {
+              "top": 250,
+              "left": 24,
+              "right": 24
+            },
+            "height": 58,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRemindLabel2",
+                "id": "remindLabel2",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengRemind3",
+            "id": "btnRemind3",
+            "widget": {
+              "top": 320,
+              "left": 24,
+              "right": 24
+            },
+            "height": 58,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRemindLabel3",
+                "id": "remindLabel3",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "KaimengReminderMore",
+            "id": "reminderMore",
+            "widget": {
+              "top": 420,
+              "left": 24,
+              "right": 24
+            },
+            "height": 30,
+            "text": "",
+            "styleSlot": "kaimeng.label.note"
+          },
+          {
+            "type": "button",
+            "name": "KaimengRemindDelegate",
+            "id": "btnRemindDelegate",
+            "widget": {
+              "top": 466,
+              "left": 24,
+              "right": 24
+            },
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRemindDelegateLabel",
+                "id": "remindDelegateLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengRemindClose",
+            "id": "btnRemindClose",
+            "widget": {
+              "top": 530,
+              "left": 24,
+              "right": 24
+            },
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRemindCloseLabel",
+                "id": "remindCloseLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

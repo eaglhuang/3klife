@@ -1,0 +1,584 @@
+{
+  "id": "kaimeng-panel-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "KaimengPanelRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "KaimengPanelRootBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "kaimeng.backdrop.bg",
+        "children": []
+      },
+      {
+        "type": "panel",
+        "name": "KaimengPanelCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1000,
+        "height": 680,
+        "skinSlot": "kaimeng.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "KaimengPanelTitle",
+            "id": "kaimengPanelTitle",
+            "widget": {
+              "top": 16,
+              "left": 24,
+              "right": 24
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "kaimeng.label.title"
+          },
+          {
+            "type": "label",
+            "name": "KaimengChildLabel",
+            "id": "kaimengChildLabel",
+            "widget": {
+              "top": 60,
+              "left": 24,
+              "width": 460
+            },
+            "height": 32,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "label",
+            "name": "KaimengGuideLabel",
+            "id": "kaimengGuideLabel",
+            "widget": {
+              "top": 60,
+              "right": 24,
+              "width": 360
+            },
+            "height": 32,
+            "text": "",
+            "styleSlot": "kaimeng.label.note"
+          },
+          {
+            "type": "label",
+            "name": "KaimengMaleHeader",
+            "id": "kaimengMaleHeader",
+            "widget": {
+              "top": 100,
+              "left": 24,
+              "width": 300
+            },
+            "height": 30,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "label",
+            "name": "KaimengFemaleHeader",
+            "id": "kaimengFemaleHeader",
+            "widget": {
+              "top": 100,
+              "left": 344,
+              "width": 300
+            },
+            "height": 30,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "button",
+            "name": "KaimengMale0",
+            "id": "btnMale0",
+            "widget": {
+              "top": 136,
+              "left": 24
+            },
+            "width": 300,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengMaleLabel0",
+                "id": "maleLabel0",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengFemale0",
+            "id": "btnFemale0",
+            "widget": {
+              "top": 136,
+              "left": 344
+            },
+            "width": 300,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengFemaleLabel0",
+                "id": "femaleLabel0",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengMale1",
+            "id": "btnMale1",
+            "widget": {
+              "top": 200,
+              "left": 24
+            },
+            "width": 300,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengMaleLabel1",
+                "id": "maleLabel1",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengFemale1",
+            "id": "btnFemale1",
+            "widget": {
+              "top": 200,
+              "left": 344
+            },
+            "width": 300,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengFemaleLabel1",
+                "id": "femaleLabel1",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengMale2",
+            "id": "btnMale2",
+            "widget": {
+              "top": 264,
+              "left": 24
+            },
+            "width": 300,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengMaleLabel2",
+                "id": "maleLabel2",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengFemale2",
+            "id": "btnFemale2",
+            "widget": {
+              "top": 264,
+              "left": 344
+            },
+            "width": 300,
+            "height": 56,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengFemaleLabel2",
+                "id": "femaleLabel2",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "KaimengCompatLabel",
+            "id": "kaimengCompatLabel",
+            "widget": {
+              "top": 100,
+              "left": 668,
+              "width": 308
+            },
+            "height": 30,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "label",
+            "name": "KaimengFeeLabel",
+            "id": "kaimengFeeLabel",
+            "widget": {
+              "top": 132,
+              "left": 668,
+              "width": 308
+            },
+            "height": 28,
+            "text": "",
+            "styleSlot": "kaimeng.label.note"
+          },
+          {
+            "type": "button",
+            "name": "KaimengJoinMale",
+            "id": "btnJoinMale",
+            "widget": {
+              "top": 170,
+              "left": 668
+            },
+            "width": 308,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengJoinMaleLabel",
+                "id": "joinMaleLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengJoinFemale",
+            "id": "btnJoinFemale",
+            "widget": {
+              "top": 226,
+              "left": 668
+            },
+            "width": 308,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengJoinFemaleLabel",
+                "id": "joinFemaleLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengPolicySteady",
+            "id": "btnPolicySteady",
+            "widget": {
+              "top": 290,
+              "left": 668
+            },
+            "width": 98,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPolicySteadyLabel",
+                "id": "policySteadyLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengPolicyRisk",
+            "id": "btnPolicyRisk",
+            "widget": {
+              "top": 290,
+              "left": 773
+            },
+            "width": 98,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPolicyRiskLabel",
+                "id": "policyRiskLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengPolicyOdd",
+            "id": "btnPolicyOdd",
+            "widget": {
+              "top": 290,
+              "left": 878
+            },
+            "width": 98,
+            "height": 48,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengPolicyOddLabel",
+                "id": "policyOddLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "KaimengPolicyHint",
+            "id": "kaimengPolicyHint",
+            "widget": {
+              "top": 346,
+              "left": 668,
+              "width": 308
+            },
+            "height": 84,
+            "text": "",
+            "styleSlot": "kaimeng.label.note"
+          },
+          {
+            "type": "label",
+            "name": "KaimengStatus",
+            "id": "kaimengStatus",
+            "widget": {
+              "top": 440,
+              "left": 24,
+              "right": 24
+            },
+            "height": 36,
+            "text": "",
+            "styleSlot": "kaimeng.label.note"
+          },
+          {
+            "type": "label",
+            "name": "KaimengBeatLabel",
+            "id": "kaimengBeatLabel",
+            "widget": {
+              "top": 480,
+              "left": 24,
+              "right": 24
+            },
+            "height": 110,
+            "text": "",
+            "styleSlot": "kaimeng.label.body"
+          },
+          {
+            "type": "button",
+            "name": "KaimengRiteDelegate",
+            "id": "btnRiteDelegate",
+            "widget": {
+              "bottom": 24,
+              "left": 24
+            },
+            "width": 200,
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRiteDelegateLabel",
+                "id": "riteDelegateLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengRiteBack",
+            "id": "btnRiteBack",
+            "widget": {
+              "bottom": 24,
+              "left": 240
+            },
+            "width": 200,
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRiteBackLabel",
+                "id": "riteBackLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengRiteStart",
+            "id": "btnRiteStart",
+            "widget": {
+              "bottom": 24,
+              "right": 24
+            },
+            "width": 260,
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengRiteStartLabel",
+                "id": "riteStartLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "KaimengBeatNext",
+            "id": "btnBeatNext",
+            "widget": {
+              "bottom": 24,
+              "right": 24
+            },
+            "width": 260,
+            "height": 52,
+            "skinSlot": "kaimeng.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "KaimengBeatNextLabel",
+                "id": "beatNextLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 12,
+                  "right": 12
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "kaimeng.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

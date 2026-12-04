@@ -1,0 +1,17 @@
+{
+  "id": "kaimeng-reminder-screen",
+  "version": 1,
+  "uiId": "KaimengReminder",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "kaimeng-reminder-main",
+  "skin": "kaimeng-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}
