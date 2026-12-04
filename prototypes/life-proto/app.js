@@ -27,7 +27,7 @@
       var byId = {};
       lay.shops.forEach(function (x) { byId[x.id] = x; });
       shops = res[0].shops.filter(function (s) { return byId[s.id]; }).map(function (s) {
-        return Object.assign({}, s, { box: byId[s.id].box, art: byId[s.id].art });
+        return Object.assign({}, s, { box: byId[s.id].box, art: byId[s.id].art, lbl: byId[s.id].lbl });
       });
       walkPoints = lay.walkPoints;
       setGround(lay.ground);
@@ -94,8 +94,10 @@
       var lbl = document.createElement('span');
       lbl.className = 'slbl' + (s.skill ? ' has-skill' : '');
       lbl.textContent = s.name;
-      lbl.style.left = ((b[0] + b[2]) / 2 / MAP_W * 100) + '%';
-      lbl.style.top = (roofY / MAP_H * 100) + '%';   // 店名牌貼屋頂，不壓角色臉
+      // 店名牌錨點：版面檔 lbl（check-layout.js --fix-labels 算出，互不重疊）；否則貼屋頂
+      var lp = s.lbl || [(b[0] + b[2]) / 2, roofY];
+      lbl.style.left = (lp[0] / MAP_W * 100) + '%';
+      lbl.style.top = (lp[1] / MAP_H * 100) + '%';
       labelsEl.appendChild(lbl);
 
       s._door = [(b[0] + b[2]) / 2, b[3] + 12];   // 店前石板路
@@ -216,13 +218,16 @@
     $('map').src = src;
   }
 
+  // 離 (x,y) 最近、且兩者連線不穿過任何店的行走點（都穿時退回最近點）
   function nearestIdx(x, y) {
-    var best = 0, bd = 1e9;
-    walkPoints.forEach(function (p, i) {
-      var d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y);
-      if (d < bd) { bd = d; best = i; }
-    });
-    return best;
+    var order = walkPoints.map(function (p, i) { return i; });
+    function d2(i) { var p = walkPoints[i]; return (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); }
+    order.sort(function (i, j) { return d2(i) - d2(j); });
+    for (var k = 0; k < order.length; k++) {
+      var p = walkPoints[order[k]];
+      if (!segBlocked([x, y], p, 0)) return order[k];
+    }
+    return order[0];
   }
 
   // 線段是否穿過任一店點擊框（框內縮 pad，避免擦邊誤判）
@@ -252,7 +257,7 @@
       for (var j = i + 1; j < pts.length; j++) {
         var d = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]);
         if (d > 320) continue;
-        if (segBlocked(pts[i], pts[j], 3)) continue;
+        if (segBlocked(pts[i], pts[j], 0)) continue;
         g[i].push({ to: j, d: d }); g[j].push({ to: i, d: d });
       }
     }
