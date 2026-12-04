@@ -122,17 +122,21 @@ export function createEnemyNativeTallySuite(): TestSuite {
         assert.equals(JSON.stringify(list(without)), JSON.stringify(list(withNative)));
     });
 
-    suite.test('天生虎符不改出兵順序與權重：開關前後 3 回合敵方兵種序列相同', () => {
-        const seq = (id: string): string => {
+    suite.test('天生虎符不改出兵順序與權重：開關前後 10 回合，敵方每回合場上數、兵種、糧草完全相同', () => {
+        // 固定亂數（battle() 內 setRandomSource 為常數），比對開關前後的出兵序列與糧草
+        const trace = (id: string): string => {
             const ctrl = battle('normal', id);
-            const types: string[] = [];
-            for (let cycle = 1; cycle <= 3; cycle++) {
+            const rows: string[] = [];
+            for (let cycle = 1; cycle <= 10; cycle++) {
                 runCycle(ctrl);
-                ctrl.state.units.forEach((unit) => { if (unit instanceof TroopUnit && unit.faction === Faction.Enemy) types.push(`${cycle}:${unit.type}`); });
+                const types: string[] = [];
+                ctrl.state.units.forEach((unit) => { if (unit instanceof TroopUnit && unit.faction === Faction.Enemy) types.push(`${unit.type}@${unit.lane}:${unit.currentHp}`); });
+                const food = (ctrl as unknown as { turnManager: { enemyFood: number } }).turnManager.enemyFood;
+                rows.push(`t${cycle} food=${food} units=[${types.join(' ')}]`);
             }
-            return types.join(',');
+            return rows.join('|');
         };
-        assert.equals(seq('no-native-general'), seq('lu-bu'));
+        assert.equals(trace('no-native-general'), trace('lu-bu'));
     });
 
     return suite;
