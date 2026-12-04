@@ -123,7 +123,8 @@ export interface IBattleEntryParams {
 }
 
 /** 戰場頂部關卡標題：沿用版面字距，字與字之間留空格 */
-export function formatBattleStageTitle(name: string | undefined): string {
+export function formatBattleStageTitle(name: string | undefined, localizedName?: string): string {
+  if (localizedName) return localizedName;
   return Array.from((name ?? '').replace(/\s+/g, '')).join(' ');
 }
 

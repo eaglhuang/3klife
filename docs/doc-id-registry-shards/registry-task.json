@@ -19246,5 +19246,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10701.md",
     "title": "[PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3656",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10712.md",
+    "title": "PROG-2-10712 戰場 i18n 稽核修正",
+    "category": "task"
   }
 ]
