@@ -11958,10 +11958,10 @@
             "version": "0005",
             "file": "avatars/diao_chan__貂蟬__avatar_0005.png",
             "status": "review-pending",
-            "sha256": "939caca17afdbaca7bd3dd3feaff55364043801715ca71df34574e5397c31f72",
+            "sha256": "08a5f415a08da31db4826018b8aff8b16dcb9667808a0688ad4fd98d5e0ca2f3",
             "canvas": "720x720 RGBA",
-            "method": "crop-only from standing_0005; uniform resize; no redraw or design changes",
-            "note": "頭部與髮型直接沿用 standing_0005 原圖像素；未重畫或改設計；依原構圖裁成方形。",
+            "method": "crop from standing_0005; remove excess fan only; uniform resize; preserve approved person design",
+            "note": "由 standing_0005 矩形裁切後等比縮放；依使用者核准只移除頭像內多餘扇子，不補繪手或武器。",
             "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
             "cropBox": {
               "x": 350,
