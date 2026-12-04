@@ -151,3 +151,134 @@ export function dedupeShimenMentorOptions(
         return true;
     });
 }
+
+/** 名冊組裝用武將欄位（呼叫端由武將資料組好；純資料，本模組不讀存檔）。 */
+export interface ShimenRosterGeneral {
+    id: string;
+    name: string;
+    surname: string;
+    isFemale: boolean;
+    /** 是否為家籍（親生或入家孤兒，姓氏屬本家） */
+    isHouseChild: boolean;
+    /** 作為傳承師時所屬的師門 id；無師門為 null */
+    mentorShimenId: string | null;
+}
+
+/** 師門定義；名稱由 generateShimenName 依門風與變體自動生成。 */
+export interface ShimenDefinition {
+    id: string;
+    style: ShimenStyle;
+    founderSurname: string;
+    nameVariant: 0 | 1;
+}
+
+/** 開蒙紀錄中與名冊相關的欄位；chosenShimenId 為 null 表示再育體，不入師門。 */
+export interface ShimenRosterKaimengRecord {
+    childId: string;
+    chosenShimenId: string | null;
+}
+
+export interface ShimenRosterInput {
+    generals: readonly ShimenRosterGeneral[];
+    shimenDefs: readonly ShimenDefinition[];
+    /** childId → 開蒙紀錄（與 LineageSaveSlice.kaimeng 同形，以結構型別接受） */
+    kaimengRecords: Readonly<Record<string, ShimenRosterKaimengRecord>>;
+    /** 本次開蒙可選的傳承師 id（通常兩位） */
+    candidateMentorIds: readonly string[];
+}
+
+export interface ShimenRosterMember {
+    id: string;
+    name: string;
+    surname: string;
+    isHouseChild: boolean;
+}
+
+export interface ShimenRosterEntry {
+    shimenId: string;
+    shimenName: string;
+    style: ShimenStyle;
+    founderSurname: string;
+    members: ShimenRosterMember[];
+    status: ShimenEstablishmentStatus;
+}
+
+export interface ShimenRosterResult {
+    /** 依 shimenDefs 輸入順序，每個師門一筆（即使尚無成員） */
+    roster: ShimenRosterEntry[];
+    /** 去重後的師父候選（同一師門只留第一位） */
+    mentorOptions: ShimenMentorCandidate[];
+    /** 候選中找不到武將、或未屬任何已定義師門的 id */
+    skippedMentorIds: string[];
+    /** 開蒙紀錄中找不到武將、或師門未定義的孩子 id */
+    skippedChildIds: string[];
+}
+
+/**
+ * 組裝師門成員名冊與師父候選（純函式：不取亂數、不讀存檔、不依賴 cc，不修改輸入）。
+ * 成員 = 開蒙紀錄中正式拜入該師門的孩子；再育體（chosenShimenId 為 null）不入師門。
+ * 成立狀態交由 evaluateShimenEstablishment 判定，師父候選交由 dedupeShimenMentorOptions 去重。
+ */
+export function buildShimenRoster(input: Readonly<ShimenRosterInput>): ShimenRosterResult {
+    const generalById = new Map<string, ShimenRosterGeneral>();
+    for (const g of input.generals) {
+        if (!generalById.has(g.id)) generalById.set(g.id, g);
+    }
+    const defById = new Map<string, ShimenDefinition>();
+    for (const d of input.shimenDefs) {
+        if (!defById.has(d.id)) defById.set(d.id, d);
+    }
+
+    const membersByShimen = new Map<string, ShimenRosterMember[]>();
+    const skippedChildIds: string[] = [];
+    for (const key of Object.keys(input.kaimengRecords)) {
+        const rec = input.kaimengRecords[key];
+        if (rec.chosenShimenId === null) continue;
+        const child = generalById.get(rec.childId);
+        if (!child || !defById.has(rec.chosenShimenId)) {
+            skippedChildIds.push(rec.childId);
+            continue;
+        }
+        const list = membersByShimen.get(rec.chosenShimenId) ?? [];
+        list.push({ id: child.id, name: child.name, surname: child.surname, isHouseChild: child.isHouseChild });
+        membersByShimen.set(rec.chosenShimenId, list);
+    }
+
+    const roster: ShimenRosterEntry[] = input.shimenDefs.map(def => {
+        const members = membersByShimen.get(def.id) ?? [];
+        return {
+            shimenId: def.id,
+            shimenName: generateShimenName(def.founderSurname, def.style, def.nameVariant),
+            style: def.style,
+            founderSurname: def.founderSurname,
+            members,
+            status: evaluateShimenEstablishment(members.map(m => ({ id: m.id, isHouseChild: m.isHouseChild }))),
+        };
+    });
+
+    const skippedMentorIds: string[] = [];
+    const candidates: ShimenMentorCandidate[] = [];
+    for (const mentorId of input.candidateMentorIds) {
+        const g = generalById.get(mentorId);
+        const def = g && g.mentorShimenId !== null ? defById.get(g.mentorShimenId) : undefined;
+        if (!g || !def) {
+            skippedMentorIds.push(mentorId);
+            continue;
+        }
+        candidates.push({
+            mentorId: g.id,
+            surname: g.surname,
+            isFemale: g.isFemale,
+            shimenId: def.id,
+            shimenName: generateShimenName(def.founderSurname, def.style, def.nameVariant),
+            style: def.style,
+        });
+    }
+
+    return {
+        roster,
+        mentorOptions: dedupeShimenMentorOptions(candidates),
+        skippedMentorIds,
+        skippedChildIds,
+    };
+}

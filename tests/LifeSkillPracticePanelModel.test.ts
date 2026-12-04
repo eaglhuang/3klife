@@ -5,10 +5,10 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
-    heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding,
+    heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
     startPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
-import { DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
 
@@ -87,6 +87,34 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         s = tickPracticeRound(s, PRACTICE_DURATION_SEC);
         assert.equals('timeout', s.endedBy);
         assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('結算進度：未升級時仍給出本級進度與距下一級還差多少（Lv0 起算）', () => {
+        const p = settlementProgress(LIFE_CFG, 10);
+        assert.equals(0, p.level);
+        assert.equals(false, p.maxed);
+        assert.equals(10, p.intoLevel);
+        assert.equals(LIFE_CFG.levelExp[0], p.bandSize);
+        assert.equals(LIFE_CFG.levelExp[0] - 10, p.toNext);
+        assert.isTrue(Math.abs(p.fraction - 10 / LIFE_CFG.levelExp[0]) < 1e-9);
+    });
+
+    suite.test('結算進度：跨過門檻後本級從門檻起算，距下一級以下一門檻為準', () => {
+        const lo = LIFE_CFG.levelExp[0];
+        const hi = LIFE_CFG.levelExp[1];
+        const p = settlementProgress(LIFE_CFG, lo + 5);
+        assert.equals(1, p.level);
+        assert.equals(5, p.intoLevel);
+        assert.equals(hi - lo, p.bandSize);
+        assert.equals(hi - (lo + 5), p.toNext);
+    });
+
+    suite.test('結算進度：已滿級固定 fraction=1、無距離；超過上限不溢出', () => {
+        const p = settlementProgress(LIFE_CFG, LIFE_CFG.levelExp[LIFE_CFG.maxLevel - 1] + 999);
+        assert.equals(LIFE_CFG.maxLevel, p.level);
+        assert.isTrue(p.maxed);
+        assert.equals(1, p.fraction);
+        assert.equals(0, p.toNext);
     });
 
     suite.test('未結束前沒有表現摘要；已結束的面板不再接受輸入', () => {
