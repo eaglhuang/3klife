@@ -5,6 +5,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { installOfficerFeatureUnlocks, isLobbyActionUnlocked, resetOfficerFeatureUnlocks } from '../assets/scripts/core/systems/OfficerFeatureUnlocks';
 import { assert, TestSuite } from './TestRunner';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
@@ -383,7 +384,7 @@ export function createYear1GoalsSuite(): TestSuite {
         session.reportYear1Goal({ type: 'battle-win' });
         const next = controller.getView();
         assert.equals('首年目標 1/6', next.progressText);
-        assert.equals('recruitHall', next.nextAction);
+        assert.equals('gacha', next.nextAction);
         assert.isFalse(controller.isGrandSlam(1));
         const rest: Year1GoalEvent[] = [{ type: 'recruit' }, { type: 'domestic' }, { type: 'child-talk' }, { type: 'spouse-count', count: 1 }];
         for (const event of rest) session.reportYear1Goal(event);
@@ -452,6 +453,19 @@ export function createYear1GoalsSuite(): TestSuite {
         assert.equals(plain, ceremonyActDialogue({ ...result, newbieGrandSlam: false }, 3, t));
         assert.equals(ceremonyActDialogue(result, 1, t), ceremonyActDialogue({ ...result, newbieGrandSlam: true }, 1, t));
         assert.equals(ceremonyActDialogue(result, 2, t), ceremonyActDialogue({ ...result, newbieGrandSlam: true }, 2, t));
+    });
+
+    suite.test('首年目標的下一步按鈕都導向官職階 1 就能開的功能（招募目標不導向招賢館）', () => {
+        installOfficerFeatureUnlocks(readJson('assets/resources/data/officer-feature-unlocks.json'));
+        try {
+            const goals = readJson('assets/resources/data/master/year1-goals.json');
+            for (const g of goals.goals) {
+                if (g.nextAction) assert.isTrue(isLobbyActionUnlocked(g.nextAction, 1), `${g.id} 的 nextAction ${g.nextAction} 第一年鎖著`);
+            }
+            assert.equals('gacha', goals.goals.find((g: { id: string }) => g.id === 'y1_first_recruit').nextAction);
+        } finally {
+            resetOfficerFeatureUnlocks();
+        }
     });
 
     suite.test('四語系：資料用到的 key、面板與 Toast 文案、典禮賀詞都有值，沒有殘留佔位', () => {
