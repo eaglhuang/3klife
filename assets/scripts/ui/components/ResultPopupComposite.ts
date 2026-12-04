@@ -458,7 +458,9 @@ export class ResultPopupComposite extends CompositePanel {
             this._fillHeader(this._takeRow(content, used++), tr('ui.result.hl.title', '戰報重點'), width, style);
             hl.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));
         }
-        for (const section of hl && !this._detailExpanded ? [] : buildResultSections(lines, tr)) {
+        // 日文段落各自換行：Cocos 換行不認詞界，橫排接在一起時會在「ターン」「回復まで」中間斷開（PROG-2-10659）
+        const partSeparator = services().i18n?.currentLocale === 'ja' ? '\n' : undefined;
+        for (const section of hl && !this._detailExpanded ? [] : buildResultSections(lines, tr, partSeparator)) {
             const title = RESULT_SECTION_TITLE[section.id];
             this._fillHeader(this._takeRow(content, used++), tr(title.key, title.fallback), width, style);
             section.rows.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));
