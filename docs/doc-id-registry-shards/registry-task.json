@@ -19234,5 +19234,11 @@
     "path": "docs/tasks/reward-claim-grant-save_task.md",
     "title": "任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3655",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10701.md",
+    "title": "[PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現）",
+    "category": "task"
   }
 ]

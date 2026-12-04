@@ -1,7 +1,10 @@
 {
   "version": 2,
   "_note": "棋盤 buff 格靜態淡光圈（tile）與部隊吃到 buff 腳下特效（pickup）。顏色與火星／光點參數共用 attack／hp／debuff。",
-  "tile": { "rx": 54, "ry": 20, "alpha": 1.0 },
+  "tile": {
+    "rx": 54, "ry": 20, "alpha": 1.0,
+    "halo": { "layers": 6, "outerScale": 1.32, "innerScale": 0.46, "outerAlpha": 10, "innerAlpha": 150, "coreScale": 0.34, "coreAlpha": 170, "rimAlpha": 150 }
+  },
   "icon": { "radius": 16, "y": 38 },
   "stackTiers": [
     { "minFactor": 0, "rings": 1, "particles": 5, "ticks": 8,  "glow": 0.62 },
@@ -15,7 +18,7 @@
   "attack": {
     "rim": "#ffcf6a", "inner": "#ff7a2e", "base": "#6b2410", "hot": "#fff8d0", "mid": "#ff8a2a", "tail": "#d1301c",
     "disc": "#7a1d12", "glyph": "#ffe9a8",
-    "sparkLifeSec": 1.25, "sparkRisePx": 130, "sparkLenPx": 29, "sparkWidthPx": 6.5, "bladeCount": 4
+    "sparkLifeSec": 1.25, "sparkRisePx": 130, "sparkLenPx": 29, "sparkWidthPx": 13, "sparkTailAlpha": 0.35, "bladeCount": 4
   },
   "hp": {
     "rim": "#b6f5cf", "inner": "#4fd9a0", "base": "#0b3a2c", "hot": "#f2fff8", "mid": "#7fe8b4", "tail": "#2aa376",

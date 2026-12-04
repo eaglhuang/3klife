@@ -57,3 +57,4 @@
 | `doc_task_3652` | docs/agent-briefs/tasks/PROG/PROG-2-10710.md | PROG-2-10710 - Sync ATM 0.1.35 runner (Windows close fix) |
 | `doc_task_3653` | docs/tasks/PROG-2-10669_task.md | PROG-2-10669 敵方三星名將天生虎符與招降移交 |
 | `doc_task_3654` | docs/tasks/reward-claim-grant-save_task.md | 任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取） |
+| `doc_task_3655` | docs/agent-briefs/tasks/PROG/PROG-2-10701.md | [PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現） |
