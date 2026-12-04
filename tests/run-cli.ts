@@ -28,6 +28,7 @@ import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
 import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
+import { createEnemyNativeTallySuite } from './EnemyNativeTally.test';
 import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
 import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefaultArt.test';
 import { createLineageInheritedArtSuite } from './LineageInheritedArt.test';
@@ -149,6 +150,7 @@ if (typeof window === 'undefined') {
     runner.register(createAcademyMentorResonanceGlowSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
+    runner.register(createEnemyNativeTallySuite());
     runner.register(createLineageInheritanceRateSuite());
     runner.register(createLineageGeniusAndDefaultArtSuite());
     runner.register(createLineageInheritedArtSuite());

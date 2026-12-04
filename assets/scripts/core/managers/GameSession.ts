@@ -246,6 +246,9 @@ import type { TigerTallyCard } from '../models/TigerTallyCard';
 import { applyBattleExpToCard, readCardStarState, tallyBattleOutcome, addTallyExp } from '../systems/TigerTallyStar';
 import { resolveTallyBreakthrough, type TallyBreakthroughResult } from '../systems/TigerTallyBreakthrough';
 import { countGeneralBagSlots } from '../systems/BagDomain';
+import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
+import { buildTallyCardCatalog } from '../config/TallyCardCatalog';
+import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
 import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
 import { deriveInventoryViews, type InventoryRecord, type InventoryViews } from '../systems/InventoryProjection';
 import { buildTallyInventoryRecords, normalizeInventoryRecords } from '../systems/InventoryRecordBridge';
@@ -3923,11 +3926,36 @@ export class GameSession implements AcademyRecordPort {
         return this._prison.intel;
     }
 
+    /** 敵將天生虎符（規則 8）：俘虜若帶天生虎符且玩家虎符庫還沒有同張，記下要移交的模板 id */
+    private nativeTallyToTransfer(generalId: string): string | undefined {
+        const tacticId = nativeTallyTacticOf(generalId);
+        return tacticId && !this.playerOwnsTallyTemplate(tacticId) ? tacticId : undefined;
+    }
+
+    private playerOwnsTallyTemplate(templateId: string): boolean {
+        return Object.values(this._tallyCards).some((card) => card.templateId === templateId);
+    }
+
+    /** 招降成功：天生虎符進玩家虎符庫並交給新將；同張已在庫內或新將已佩一張時不重複 */
+    private grantNativeTally(tacticId: string, generalId: string): void {
+        if (this.playerOwnsTallyTemplate(tacticId) || tallyOfGeneral(this._tallyHoldings, generalId) !== null) return;
+        const card = buildTallyCardCatalog().get(tacticId);
+        if (!card) return;
+        const uid = `native-tally:${tacticId}`;
+        const quality = TIGER_TALLY_SPEC_TACTICS.find((spec) => spec.tacticId === tacticId)?.quality ?? 'R';
+        this._tallyCards = {
+            ...this._tallyCards,
+            [uid]: { uid, templateId: tacticId, sourceGeneralUid: '', quality, score: 0, source: 'surrender', producedSeason: this._clock.state.totalSeasonsElapsed, troopType: card.unitType, stars: 1, battleExp: 0 },
+        };
+        this._tallyHoldings = { holders: { ...this._tallyHoldings.holders, [uid]: generalId } };
+        this._syncInventoryRecords();
+    }
+
     /** 俘虜與監獄（PROG-2-0073）：待處置俘虜、關押中、名聲、情報 */
     public get prison(): PrisonState<GeneralConfig> {
         return {
             ...this._prison,
-            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}) })),
+            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}) })),
             prisoners: this._prison.prisoners.map((p) => ({ ...p })),
         };
     }
@@ -3951,7 +3979,8 @@ export class GameSession implements AcademyRecordPort {
             { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
         );
         if (!record) return null;
-        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}) }] };
+        const nativeTacticId = this.nativeTallyToTransfer(target.id);
+        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}) }] };
         this._applyCaptureFriendship(target);
         if (this._autoSave && this._save) {
             await this.save();
@@ -4037,6 +4066,7 @@ export class GameSession implements AcademyRecordPort {
         if (resolution.cityTroopsSpent > 0) {
             this._military = { ...this._military, cityTroops: Math.max(0, this._military.cityTroops - resolution.cityTroopsSpent) };
         }
+        if (resolution.joined && pending.nativeTacticId) this.grantNativeTally(pending.nativeTacticId, targetUid);
         // 虎符轉移（POW-08 暫定）：勸降／招募成功 → 轉給俘虜；放走 → 虎符跟著他離開。沒有 tallyId 不動。
         // 已被我方武將持有的虎符兩者都不動（PROG-2-1336）
         const tallyHeldByGeneral = pending.tallyId !== undefined && this._tallyHoldings.holders[pending.tallyId] != null;
