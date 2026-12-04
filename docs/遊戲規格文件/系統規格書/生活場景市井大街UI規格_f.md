@@ -1,9 +1,9 @@
 # 生活場景 UI 規格：市井大街 22 間店（f）
 
-> 對應任務：PM 派工（2026-12-04 04:15）(f) ＋ AG-26 審稿修訂  
+> 對應任務：PM 派工（2026-12-04 04:15）(f) ＋ AG-26 審稿修訂 ＋ 2026-12-05 PM 覆核修訂  
 > 更新於：PR `#3096`（分支 `antigravity/scenario-and-shimen-specs`）  
 > 說明：只寫版面與互動規則，不寫台詞本文；數值皆標 `provisional: true`。**敵將天生虎符（傳奇＋史詩）不在本次範圍。**  
-> 對應資料檔：`assets/resources/data/life-skill-catalog.json`、`assets/resources/data/market-goods-provisional.json`
+> 對應資料檔：`prototypes/life-proto/data/shops.json`（`feat/life-proto-1204`，22 店定案基準）、`assets/resources/data/life-skill-catalog.json`（50 項）、`assets/resources/data/market-goods-provisional.json`
 
 ---
 
@@ -11,39 +11,40 @@
 
 - **共用部分**：僅共用資料欄位結構（`shopId`、`ownerSeed`、`skillId`、`goodIds[]`）與 i18n key 命名規範。
 - **各店獨立設計**：每棟店的版面配置、店員位置、可互動點與遠看標識各自定義，讓玩家一眼可辨不同店面。
+- **待建 i18n key 註記**：`ui.lineage.*`、`ui.guide.name` 等尚缺之 i18n key 列為待建項目，不阻塞本規格合併。
 
 ---
 
-## 二、22 間店對應生活技能、UI 入口與版面個性
+## 二、22 間店對應生活技能、UI 入口與版面個性（對齊 `shops.json`）
 
-| # | 店名 | 對應生活技能 | UI 入口類型 | 版面個性（店員位／互動點／價格庫存） |
+| # | 店鋪 ID／名稱 | 對應生活技能（50 項） | UI 入口類型 | 版面個性（店員位／互動點／價格庫存） |
 |---|---|---|---|---|
-| 1 | 官署 | 無 | 政務委託面板 | 案牘正中、左右佈告欄、無價格條 |
-| 2 | 茶樓 | `music_tea` | 八卦／找人＋練習入口 | 二樓雅座、說書台互動點、茶點標價條 |
-| 3 | 大堂 | 無 | 議事裁決面板 | 主位高台、議事卷宗互動點、無價格條 |
-| 4 | 酒肆 | `cooking_brew` | 好感請客＋練習入口 | 櫃檯酒甕區、請客桌互動點、酒水庫存條 |
-| 5 | 布莊 | `weaving` | 商品買賣＋練習入口 | 織布機旁店員、布匹貨架、布價與庫存條 |
-| 6 | 鍛造鋪 | `smithing` | 軍械買賣＋練習入口 | 鐵砧火爐旁、打鐵互動點、軍械價格庫存條 |
-| 7 | 食肆 | `snacks` | 食材轉糧草＋練習入口 | 灶台店員、轉糧兌換點、食材價格條 |
-| 8 | 雜貨鋪 | `trading` | 市集買賣＋練習入口 | 貨櫃掌櫃、特產貨架、特產價格庫存條 |
-| 9 | 茶亭 | `music_tea` | 路人攀談＋練習入口 | 涼亭長凳、路人互動點、簡茶標價條 |
-| 10 | 棋館 | `chess_art` | 對弈練習入口 | 棋盤對坐、對弈互動點、無商品價格條 |
-| 11 | 澡堂 | 無 | 疲勞恢復入口 | 櫃檯掌櫃、浴池休息點、入場費標價條 |
-| 12 | 藥鋪 | `herbal` | 丹藥買賣＋練習入口 | 藥櫃大夫、抓藥互動點、丹藥價格庫存條 |
-| 13 | 衙門 | 無 | 治安／通緝面板 | 公堂官差、懸賞榜互動點、賞金標示條 |
-| 14 | 校場 | `spear_drill` | 切磋＋操演練習入口 | 兵器架教頭、比試擂台點、無價格條 |
-| 15 | 兵器行 | `archery` | 兵器買賣＋練習入口 | 兵器陳列牆、試射互動點、兵器價格庫存條 |
-| 16 | 酒坊 | `cooking_brew` | 釀酒練習＋供貨入口 | 大酒缸區、釀造互動點、批發價格條 |
-| 17 | 藥酒鋪 | `acupuncture` | 調理練習＋買賣入口 | 藥酒架旁、針灸調理點、藥酒價格庫存條 |
-| 18 | 胭脂鋪 | 無 | 贈禮商店面板 | 妝台店員、禮盒挑選點、禮品價格庫存條 |
-| 19 | 書坊 | `poetry` | 文才練習＋典籍入口 | 書架旁書生、臨帖互動點、典籍價格條 |
-| 20 | 車馬行 | `carpentry` | 跨城車馬準備＋練習入口 | 馬車棚旁、租車互動點、車馬費標價條 |
-| 21 | 馬廄 | `horse_care` | 養馬練習＋馬料買賣入口 | 馬槽旁馬夫、相馬互動點、馬料價格庫存條 |
-| 22 | 驛站 | 無 | 兩跳跨城通勤面板 | 驛馬拴柱、跨城出發點、驛站路費條 |
+| 1 | `inn` 客棧 | `noodles`, `snacks`, `cooking_brew` | 歇息恢復＋情報＋練習入口 | 櫃檯掌櫃、廂房歇息點、食宿標價條 |
+| 2 | `wine` 酒肆 | `cooking_brew`, `singing`, `drumming` | 好感請客＋練習入口 | 櫃檯酒甕區、請客桌互動點、酒水庫存條 |
+| 3 | `opera` 戲樓 | `singing`, `flute`, `drumming`, `puppetry`, `sword_dance` | 觀戲雅集＋練習入口 | 戲台正中、雅座互動點、入場票價條 |
+| 4 | `teahouse` 茶樓 | `music_tea`, `tea_roast`, `chess_art`, `riddles` | 八卦／對弈＋練習入口 | 二樓雅座、棋桌茶席點、茶點標價條 |
+| 5 | `jewelry` 飾品鋪 | `carving`, `seal_carving`, `appraisal` | 贈禮買賣＋練習入口 | 玉石櫃檯、雕琢互動點、飾品價格庫存條 |
+| 6 | `merchant` 商行 | `trading`, `appraisal`, `street_stall` | 商隊委託＋行商入口 | 帳房掌櫃、批貨貨架、行商價格庫存條 |
+| 7 | `bank` 錢莊 | `appraisal`, `trading` | 匯兌借貸＋鑑價入口 | 高櫃帳房、鑑價台互動點、匯率與額度條 |
+| 8 | `armor` 防具鋪 | `smithing`, `spear_drill`, `staff` | 防具買賣＋操演入口 | 甲冑架旁、試穿修補點、防具價格庫存條 |
+| 9 | `cloth` 布莊 | `weaving`, `dyeing`, `rope` | 商品買賣＋練習入口 | 織布機旁店員、布匹貨架、布價與庫存條 |
+| 10 | `smithy` 鍛造鋪 | `smithing`, `dagger`, `spear_drill` | 軍械買賣＋練習入口 | 鐵砧火爐旁、打鐵互動點、軍械價格庫存條 |
+| 11 | `carpentry` 木工坊 | `carpentry`, `woodcutting`, `carving`, `pottery` | 木作買賣＋練習入口 | 木工檯旁、機關雕刻點、器物價格庫存條 |
+| 12 | `grocer` 雜貨鋪 | `trading`, `tofu`, `pickling`, `foraging`, `beekeeping`, `farming`, `fishing`, `hunting`, `street_stall` | 市集買賣＋練習入口 | 貨櫃掌櫃、特產貨架、特產價格庫存條 |
+| 13 | `pharmacy` 藥鋪 | `herbal`, `decoction`, `foraging` | 丹藥買賣＋練習入口 | 藥櫃掌櫃、煎藥互動點、丹藥價格庫存條 |
+| 14 | `clinic` 醫館 | `acupuncture`, `bonesetting`, `massage`, `midwife` | 問診調理＋練習入口 | 診桌大夫、針灸推拿床、診費標價條 |
+| 15 | `cosmetic` 胭脂鋪 | `herbal`, `dyeing`, `painting` | 贈禮商店＋調香入口 | 妝台店員、禮盒挑選點、禮品價格庫存條 |
+| 16 | `bookshop` 書坊 | `poetry`, `calligraphy`, `painting`, `divination`, `stargazing` | 文才練習＋典籍入口 | 書架旁書生、臨帖互動點、典籍價格條 |
+| 17 | `storytell` 說書場 | `storytelling`, `riddles`, `puppetry` | 說書猜謎＋聲望入口 | 醒木高台、聽客長凳、賞錢打賞條 |
+| 18 | `gamble` 博坊 | `wrestling`, `dagger`, `riddles` | 切磋彩頭＋押注入口 | 擂台／賭桌、彩頭互動點、籌碼額度條 |
+| 19 | `bath` 澡堂 | `massage`, `decoction` | 疲勞恢復＋推拿入口 | 櫃檯掌櫃、浴池休息點、入場費標價條 |
+| 20 | `carriage` 車馬行 | `ferrying`, `carpentry`, `horse_care` | 跨城車馬準備＋練習入口 | 馬車棚旁、租車互動點、車馬費標價條 |
+| 21 | `stable` 馬廄 | `horse_care`, `archery` | 養馬練習＋馬料買賣入口 | 馬槽旁馬夫、相馬互動點、馬料價格庫存條 |
+| 22 | `horsemarket` 馬市 | `horse_care`, `appraisal`, `trading` | 良駒買賣＋估價入口 | 圍欄馬販、試騎相馬點、馬匹價格庫存條 |
 
 ---
 
-## 三、待裁決
+## 三、定案狀態與待裁決
 
-1. **店名定案**：上述 22 間店名目前為暫定，待使用者確認最終命名。
+1. **店名與清單**：已與《市井大街店面與道場命名方案》統一，**定案以 `feat/life-proto-1204` `shops.json`（22 間店）為準**（總店數 22／24 待使用者最終確認）。
 2. **物價與庫存上限**：各店商品價格與每日補貨上限（`provisional`）待使用者裁決。
