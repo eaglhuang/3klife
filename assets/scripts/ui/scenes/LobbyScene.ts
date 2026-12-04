@@ -4076,7 +4076,7 @@ export class LobbyScene extends Component {
             npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
             player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
         });
-        panel.setFameBoards(this._buildCeremonyFameBoards());
+        panel.setFameBoards(this._buildCeremonyFameBoards(year));
         panel.bindRankingResult(result, session.yearEndCeremonySeen);
         // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
         services().event.emit('TOAST_SUPPRESS', { on: true });
@@ -4089,14 +4089,13 @@ export class LobbyScene extends Component {
      * 風雲榜（第 2 幕的第 2、3 榜）：取各榜大廳預覽（前三名＋本府最佳名次）；
      * 帳本沒資料、榜未啟用或任何錯誤都回空陣列，典禮退化成只有名門榜。
      */
-    private _buildCeremonyFameBoards(): CeremonyBoard[] {
+    private _buildCeremonyFameBoards(year: number): CeremonyBoard[] {
         try {
             const manager = AnnualRankingManager.getInstance();
             const roster = services().session.roster;
             const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean; gender: 'M' | 'F' }> = {};
             for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true, gender: g.gender === '女' ? 'F' : 'M' };
             for (const g of this._generals) if (!generals[g.id]) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: false, gender: g.gender === '女' ? 'F' : 'M' };
-            const year = this._pendingCeremonyYear > 0 ? this._pendingCeremonyYear : 1;
             const previews = manager.getLobbyPreviews(Object.keys(generals), roster.map((g) => g.id), { year, quarter: 4, generals });
             const boards: CeremonyBoard[] = [];
             for (const preview of previews) {
