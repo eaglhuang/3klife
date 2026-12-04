@@ -7,7 +7,8 @@
  * 每 N 分鐘（預設 5）執行 `git fetch origin mailbox`，比對 origin/mailbox 上
  * mailbox/to-claude 與 mailbox/to-xiaodou 的「頂層」信件，找出上次沒看過的新檔，
  * 每個新檔輸出一行到 stdout：
- *   [信箱] <資料夾>/<檔名> | <信件第一行標題或前 60 字>
+ *   [信箱] mailbox/<資料夾>/<檔名> | <信件第一行標題或前 60 字>
+ *   （行首固定為 `[信箱] mailbox/`，監看管線 grep 以此對齊；勿改格式。）
  *
  * 用法：
  *   node tools_node/mailbox-watch.js            長駐執行（給 Monitor 工具用）
@@ -147,8 +148,7 @@ function runCycle(opts) {
 
   const fresh = current.filter((c) => !state.seen.has(c.key));
   for (const item of fresh) {
-    const folder = item.dir.replace(/^mailbox\//, '');
-    log(`[信箱] ${folder}/${item.name} | ${readTitle(item.dir, item.name)}`);
+    log(`[信箱] ${item.dir}/${item.name} | ${readTitle(item.dir, item.name)}`);
     state.seen.add(item.key);
   }
   if (fresh.length > 0) saveState(opts.statePath, state.seen);

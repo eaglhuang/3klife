@@ -1652,7 +1652,7 @@
   {
     "id": "doc_spec_0314",
     "path": "docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書.md",
-    "title": "戰場武將單挑對決與斬將功能規格書 (Battlefield Duel & Execution System)",
+    "title": "戰場武將單挑對決與斬將功能規格書（分片索引）",
     "category": "spec"
   },
   {
@@ -7952,7 +7952,7 @@
   {
     "id": "doc_spec_1495",
     "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書.md",
-    "title": "家族傳承規格書（1128 整合完整版：傳承儀式＋家學奧義＋命紋靈獸＋生命共鳴神階）",
+    "title": "家族傳承規格書（分片索引）",
     "category": "spec"
   },
   {
@@ -8187,6 +8187,96 @@
     "id": "doc_spec_1544",
     "path": "docs/遊戲規格文件/系統規格書/新手首敗援兵規格書.md",
     "title": "新手首敗援兵規格書",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1545",
+    "path": "docs/遊戲規格文件/系統規格書/宿命轉蛋稀有度定義規格書.md",
+    "title": "宿命轉蛋稀有度定義規格書（Provisional）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1547",
+    "path": "docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-b.md",
+    "title": "戰場武將單挑對決與斬將功能規格書（分片索引） — 6 主將出陣、逐格推進與單挑觸發規則（R1–R5、實作對照、TC-DUEL-05～09）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1548",
+    "path": "docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書-shards/shard-a.md",
+    "title": "戰場武將單挑對決與斬將功能規格書（分片索引） — 1–5 設計哲學、發起接受模型、拒絕懲罰、回合結算、介面契約與驗收",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1549",
+    "path": "docs/遊戲規格文件/系統規格書/包23_M2實作拆卡草案.md",
+    "title": "包 23 派工：M2 實作拆卡清單（草案，不改程式）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1550",
+    "path": "docs/遊戲規格文件/系統規格書/市井NPC與熟識轉正規格書_包22.md",
+    "title": "市井 NPC 與熟識轉正規格書（包 22）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1551",
+    "path": "docs/遊戲規格文件/系統規格書/市場UI畫面規格_包20.md",
+    "title": "市場 UI 畫面規格（包 20）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1552",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-a.md",
+    "title": "家族傳承規格書（分片索引） — 檔頭／兩小時黃金體驗節奏／0 結論／1 名詞／基礎（§兩小時、0–1）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1553",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-b.md",
+    "title": "家族傳承規格書（分片索引） — 2 基礎養成流程／3 因子模型／4 名將天賦／4A 家學奧義（§2–4A）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1554",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-c.md",
+    "title": "家族傳承規格書（分片索引） — 5 重複卡／6 傳承儀式（開蒙禮）／6A 學府三年傳承時程（§5–6A）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1555",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-d.md",
+    "title": "家族傳承規格書（分片索引） — 7 師門／8 婚姻家傳生子／9 相性表／10 傳承評級／11 名師年末榜／12 UI（§7–12）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1556",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-e.md",
+    "title": "家族傳承規格書（分片索引） — 13 命紋靈獸：三段覺醒、輪換與戰場幻影（§13）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1557",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-f.md",
+    "title": "家族傳承規格書（分片索引） — 13A 生命共鳴率、靈獸圖鑑與神階（§13A）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1558",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-g.md",
+    "title": "家族傳承規格書（分片索引） — 14 資料／15 存檔遷移／16 先砍再加實作計畫（§14–16）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1559",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-h.md",
+    "title": "家族傳承規格書（分片索引） — 17 分批與驗收／18 第二三批機制（§17–18）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1560",
+    "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-i.md",
+    "title": "家族傳承規格書（分片索引） — 19 既有框架關係／20 i18n／21 FAQ／22 待決（§19–22）",
     "category": "spec"
   }
 ]

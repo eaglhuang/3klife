@@ -209,7 +209,7 @@ const PROFILE_BY_SKILL_ID: Record<string, BattleSkillProfile> = {
     maximizeMoraleOnAllies: true,
     selfInvincibleTurns: 1,
   },
-  // 對酒當歌（曹操 4，ULT-08 補缺）：全軍精力回復 20%；提升攻速規格未給幅度，待裁決，本次未實作
+  // 對酒當歌（曹操 4，ULT-08 補缺）：全軍精力回復 20%；提升攻速幅度暫定 +15%，見 resources/data/battle-provisional-values.json（provisional，效果未實作，不影響戰鬥）
   'cao-cao-revelry': {
     battleSkillId: 'cao-cao-revelry',
     targetMode: BattleSkillTargetMode.AllyAll,

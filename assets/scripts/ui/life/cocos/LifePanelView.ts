@@ -31,7 +31,7 @@ interface RowNode {
     dragged: boolean;
 }
 
-const C_PANEL = new Color(28, 32, 44, 244);
+const C_PANEL = new Color(28, 32, 44, 255);
 const C_ROW = new Color(54, 62, 84, 255);
 const C_ROW_CUR = new Color(92, 78, 40, 255);
 const C_TAB = new Color(40, 46, 64, 255);
@@ -49,6 +49,8 @@ export interface LifePanelHooks {
     t: Translate;
     /** 切換場景成功後（面板已收起）通知外層換畫面 */
     onSwitched: (result: SceneSwitchResult) => void;
+    /** 抽屜開合改變時通知外層（外層據此隱藏底層的回大廳鈕） */
+    onOpenChange?: (open: boolean) => void;
 }
 
 export class LifePanelView {
@@ -73,6 +75,7 @@ export class LifePanelView {
     private scroll = 0;
     private lastTab = '';
     private lastArea: string | null = null;
+    private lastOpen = false;
     private wheelAcc = 0;
     private lastView: ScenePanelView | null = null;
 
@@ -109,6 +112,9 @@ export class LifePanelView {
         this.searchPlaceholder = ph;
         this.searchText = tx;
         this.searchEdit = this.searchBox.addComponent(EditBox);
+        // EditBox 的 onLoad 會自建 TEXT_LABEL／PLACEHOLDER_LABEL（預設字 "Label"）；我們用自己的兩個文字節點，內建的要刪掉
+        this.searchBox.getChildByName('TEXT_LABEL')?.destroy();
+        this.searchBox.getChildByName('PLACEHOLDER_LABEL')?.destroy();
         this.searchEdit.textLabel = tx;
         this.searchEdit.placeholderLabel = ph;
         this.searchEdit.maxLength = 12;
@@ -228,6 +234,10 @@ export class LifePanelView {
 
         // 抽屜
         const open = view.open;
+        if (open !== this.lastOpen) {
+            this.lastOpen = open;
+            this.hooks.onOpenChange?.(open);
+        }
         this.scrim.active = open;
         this.drawer.active = open;
         this.fab.active = !open; // 抽屜開著時地圖鈕會蓋住第一個分頁，先收起

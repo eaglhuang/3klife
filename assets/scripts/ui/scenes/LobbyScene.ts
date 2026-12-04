@@ -35,6 +35,7 @@ import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/Missio
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
 import { buildLobbyHallAltarView } from '../core/LobbyHallAltarView';
 import { buildHallMapTurnSteps, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
 import { INITIAL_WALKER_STATE, planHallWalkers, type WalkerPlanState } from '../../core/systems/HallWalkerPlan';
@@ -56,6 +57,7 @@ import type { GeneralConfig, GeneralDetailDefaultTab } from '../../core/models/G
 import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
@@ -368,7 +370,7 @@ import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
 import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree } from '../components/character-ds3/Ds3BloodlineTree';
 import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
-import { SAGE_VOICE, popupSpeakerLine } from '../../core/systems/PopupSpeakerLine';
+import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
 import { getStarterYouthConfig } from '../../core/services/StarterYouthService';
 import { BLOODLINE_TREE_OPEN_LINE } from '../../core/systems/BloodlineTreeSlots';
 import { delegateSchedule } from '../../core/systems/AutoNurture';
@@ -675,6 +677,8 @@ export class LobbyScene extends Component {
     private _lobbyBackdropConfig: HallThemeConfig | null = null;
     /** 大廳沒開時收到的換季聚焦序列，下次開大廳播一次 */
     private _pendingHallMapTurn: HallMapTurnStep[] | null = null;
+    /** 勢力圖州色重畫（PROG-2-10479）；大廳資料載入後注入 */
+    private _refreshHallMapOwners: (() => void) | null = null;
     private _hallBoard: HallBoardPanelController | null = null;
     /** 大廳輪替走動的當班名單狀態（60 秒換一批）與聊天台詞庫（Issue #2135） */
     private _hallWalkerState: WalkerPlanState = INITIAL_WALKER_STATE;
@@ -1156,6 +1160,8 @@ export class LobbyScene extends Component {
         });
         // 生活層原型的開發入口（PROG-2-10214）：只有網址帶 ?lifeProto 時才放按鈕
         try { LifeProtoEntry.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 生活層入口安裝失敗', error); }
+        // 大廳右下「出去逛逛」圖片按鈕（PROG-2-10256）：照 StreetOpenGate 開放，未開放顯示鎖頭
+        try { LifeStreetEntryButton.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 出去逛逛入口安裝失敗', error); }
 
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
@@ -3423,7 +3429,7 @@ export class LobbyScene extends Component {
             const blurb = option ? i18n.t(blurbKey) : '';
             const intro = option && blurb !== blurbKey ? blurb : option ? `${option.name} ${option.title}` : '';
             // 第二行改由少年自己說一句（自稱依性別、性格、14 歲代入），頭像掛在這一列左側（PROG-2-10129）
-            const line = option ? popupSpeakerLine('youth-pick', popupVoiceOf(this._generals.find(g => g.id === option.id), { age: getStarterYouthConfig().age }), key => i18n.t(key)) : '';
+            const line = option ? popupSpeakerLineForGeneral('youth-pick', option.id, popupVoiceOf(this._generals.find(g => g.id === option.id), { age: getStarterYouthConfig().age }), key => i18n.t(key)) : '';
             texts[`youthPickLabel${i}`] = option ? `【${i18n.t(`ui.opening.youth_pick.career.${option.career}`)}】${intro}${line ? `
 「${line}」` : ''}` : '';
             const button = host.binder?.getNode(`btnYouthPick${i}`);
@@ -4072,12 +4078,14 @@ export class LobbyScene extends Component {
                     : null;
             },
         );
-        panel.setOnFinished(() => { void session.markYearEndCeremonySeen().catch(() => undefined); });
+        panel.setOnFinished(() => {
+            void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        });
         panel.setPortraits({
             npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
             player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
         });
-        panel.setFameBoards(this._buildCeremonyFameBoards());
+        panel.setFameBoards(this._buildCeremonyFameBoards(year));
         panel.bindRankingResult(result, session.yearEndCeremonySeen);
         // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
         services().event.emit('TOAST_SUPPRESS', { on: true, source: 'year-end-ceremony' });
@@ -4090,14 +4098,13 @@ export class LobbyScene extends Component {
      * 風雲榜（第 2 幕的第 2、3 榜）：取各榜大廳預覽（前三名＋本府最佳名次）；
      * 帳本沒資料、榜未啟用或任何錯誤都回空陣列，典禮退化成只有名門榜。
      */
-    private _buildCeremonyFameBoards(): CeremonyBoard[] {
+    private _buildCeremonyFameBoards(year: number): CeremonyBoard[] {
         try {
             const manager = AnnualRankingManager.getInstance();
             const roster = services().session.roster;
             const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean; gender: 'M' | 'F' }> = {};
             for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true, gender: g.gender === '女' ? 'F' : 'M' };
             for (const g of this._generals) if (!generals[g.id]) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: false, gender: g.gender === '女' ? 'F' : 'M' };
-            const year = this._pendingCeremonyYear > 0 ? this._pendingCeremonyYear : 1;
             const previews = manager.getLobbyPreviews(Object.keys(generals), roster.map((g) => g.id), { year, quarter: 4, generals });
             const boards: CeremonyBoard[] = [];
             for (const preview of previews) {
@@ -4129,7 +4136,7 @@ export class LobbyScene extends Component {
         if (!result || !panel || this._ceremonyClaiming) return;
         this._ceremonyClaiming = true;
         try {
-            const outcome = await claimYearEndRewards(services().api, result);
+            const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
             if (!outcome.ok) {
                 panel.showClaimMessage(this._panelT('ui.ceremony.claim_failed'));
                 return;
@@ -5673,9 +5680,17 @@ export class LobbyScene extends Component {
         // 換季勢力圖聚焦（UI-2-0151）：大廳開著就播，沒開就留到下次開大廳播一次
         if (mapLayout && mapCatalog && provinceFile?.provinces) {
             const config = { layout: mapLayout, catalog: mapCatalog, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
+            // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
+            const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
+            services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
+            this._refreshHallMapOwners = (): void => {
+                this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(services().session.hallMapOwners, centroids, mapCatalog.nationColors ?? {}));
+            };
+            this._refreshHallMapOwners();
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
                     const events = (payload as RivalSeasonEventsPayload | undefined)?.events ?? [];
+                    this._refreshHallMapOwners?.();
                     const steps = buildHallMapTurnSteps(events, config);
                     if (!hasHallMapFocus(steps)) return;
                     if (host.node.active) this._lobbyHall?.playMapTurn(steps);
@@ -6003,6 +6018,7 @@ export class LobbyScene extends Component {
     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
     private _refreshLobbyHallTopbar(): void {
         if (!this._lobbyHall) return;
+        this._refreshHallMapOwners?.();
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? '未定';
@@ -6224,6 +6240,7 @@ export class LobbyScene extends Component {
             leaderName: (id) => this._generals.find((g) => g.id === id)?.name,
             onWarDeclared: (nationId) => { services().session.beginHomeWar(nationId); },
             recordBattle: (squad, nationId, battle) => { services().session.recordRivalCampaign(squad, nationId, battle); },
+            recordDiplomacy: (kind, nationId, message) => { services().session.recordRivalDiplomacy(kind, nationId, message); },
             respondProposal: (nationId, accept) => services().session.respondRivalProposal(nationId, accept, (amount) => { gacha.grantCurrency('gold', amount); }),
         });
         this._rival = rival;

@@ -123,7 +123,8 @@ export interface IBattleEntryParams {
 }
 
 /** 戰場頂部關卡標題：沿用版面字距，字與字之間留空格 */
-export function formatBattleStageTitle(name: string | undefined): string {
+export function formatBattleStageTitle(name: string | undefined, localizedName?: string): string {
+  if (localizedName) return localizedName;
   return Array.from((name ?? '').replace(/\s+/g, '')).join(' ');
 }
 
@@ -158,6 +159,8 @@ export const WEATHER_LABEL: Record<Weather, string> = {
   [Weather.Windy]: '大風',
   [Weather.Night]: '夜戰',
   [Weather.Thunder]: '雷暴',
+  [Weather.Snow]: '雪天',
+  [Weather.Sandstorm]: '沙塵',
 };
 
 const TACTIC_LABEL: Record<BattleTactic, string> = {

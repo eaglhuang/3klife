@@ -16,6 +16,7 @@
  * 戰場 MonoBehaviour 只呼叫 TryDeploy()/OnUnitDied()，不自己算資源。
  */
 import { battleExpGain, type TallyBattleOutcome } from './TigerTallyStar';
+import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
 
 // ── 常數（規格有的標出處；沒有的標「暫定」）────────────────────────────────
 
@@ -633,6 +634,17 @@ function isEliteSlotFull(state: SortieState, active: readonly SortieUnitRecord[]
     return elites.length >= state.eliteCap - unfilledReserve;
 }
 
+/** 這一隊是精銳、且精銳名額已滿（只看名額，不含場上總數；UI 區分「Cap Full」與「場上已滿」用，不改部署判定） */
+export function isEliteCapFullFor(state: SortieState, request: DeployRequest): boolean {
+    const cost = getDeployCost(request);
+    return cost.isElite && isEliteSlotFull(state, activeUnits(state), isSiegeEngineRequest(request));
+}
+
+/** 場上存活總數已到 fieldUnitLimit（與精銳名額分開看） */
+export function isFieldUnitLimitFull(state: SortieState): boolean {
+    return activeUnits(state).length >= state.fieldUnitLimit;
+}
+
 export function checkDeploy(state: SortieState, request: DeployRequest): SortieDeployCheck {
     const cost = discountedDeployCost(getDeployCost(request), request, state);
     const active = activeUnits(state);
@@ -854,12 +866,17 @@ export const SORTIE_LOADOUT_ISSUE_KEY: Readonly<Record<SortieLoadoutIssue, strin
 };
 
 /** 戰後結算面板六項：出征軍勢 / 返還兵力 / 本戰損耗 / 城市兵源變化 / 補兵速度 / 預估恢復回合（另附糧草消耗） */
-export function formatSortieSummary(summary: SortieSummary): string[] {
-    const recover = Number.isFinite(summary.turnsToRecover) ? `${summary.turnsToRecover} 季` : '無法補回';
+export function formatSortieSummary(summary: SortieSummary, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
+    const recover = Number.isFinite(summary.turnsToRecover)
+        ? tr('settle.sortie.recover', '{0} 季', summary.turnsToRecover)
+        : tr('settle.sortie.recover_never', '無法補回');
     return [
-        `出征軍勢 ${summary.poolMax}｜返還 ${summary.returnedTroops}｜戰損 ${summary.lostTroops}｜糧草 -${summary.foodSpent}`,
-        `城市兵源 ${summary.cityTroopsBefore}→${summary.cityTroopsAfter}｜補兵 ${summary.recruitRegen}/季｜約 ${recover}恢復`,
-        ...(summary.tallyReports ?? []).map((r) => `${r.name}：投入 ${r.deployedTroops}｜返還 ${r.returnedTroops}｜戰損 ${r.lostTroops}${r.expGain ? `｜經驗 +${r.expGain}` : ''}`),
+        tr('settle.sortie.pool', '出征軍勢 {0}｜返還 {1}｜戰損 {2}｜糧草 -{3}', summary.poolMax, summary.returnedTroops, summary.lostTroops, summary.foodSpent),
+        tr('settle.sortie.city', '城市兵源 {0}→{1}｜補兵 {2}/季｜約 {3}恢復', summary.cityTroopsBefore, summary.cityTroopsAfter, summary.recruitRegen, recover),
+        ...(summary.tallyReports ?? []).map((r) => {
+            const base = tr('settle.sortie.tally', '{0}：投入 {1}｜返還 {2}｜戰損 {3}', r.name, r.deployedTroops, r.returnedTroops, r.lostTroops);
+            return r.expGain ? `${base}${tr('settle.sortie.tally_exp', '｜經驗 +{0}', r.expGain)}` : base;
+        }),
     ];
 }
 

@@ -115,6 +115,11 @@ export function planCeremonyBoards(house: CeremonyBoard, fameBoards: readonly Ce
     return [{ ...house, seconds: CEREMONY_HOUSE_BOARD_SECONDS }, ...picked];
 }
 
+/** 底部提示鍵：有兩榜以上才提「點擊切換下一榜」，單榜只提「點頭像聽感言」（與 tapStage 的實際行為一致） */
+export function ceremonyHintKey(boardCount: number): string {
+    return boardCount >= 2 ? 'ui.ceremony.podium.hint' : 'ui.ceremony.podium.hint.solo';
+}
+
 /** 第 2 幕總秒數 = 各榜秒數合計 */
 export function ceremonyAct2Seconds(boards: readonly CeremonyBoard[]): number {
     return boards.reduce((sum, b) => sum + b.seconds, 0);

@@ -2,6 +2,7 @@ import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
+import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
 import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, BlockInputEvents, UITransform } from "cc";
@@ -13,8 +14,8 @@ import {
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
-import { bindHeldTallyInstances } from '../../core/config/TallyCardCatalog';
 import { tallyBattleInfoOf } from "../../core/systems/TigerTallyStar";
+import type { TigerTallyCard } from "../../core/models/TigerTallyCard";
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, formatBattleEntryLog, formatBattleStageTitle } from '../../shared/BattleEntryParams';
 import { SceneName } from "../../shared/CommonEnums";
 import { stageThemeVisionRadius } from "../shared/StageThemeSalvage";
@@ -26,7 +27,8 @@ import { BoardRenderer } from "./BoardRenderer";
 import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildTallyCards, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
 import { setBattleTimeScale } from './BattleTimeScale';
@@ -41,7 +43,7 @@ import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/system
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
 import { BattleLabelBatcher } from './BattleLabelBatcher';
-import { setupCameraForBoard, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
+import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
@@ -126,6 +128,8 @@ export class BattleScene extends Component {
 
   // ─── 內部狀態 ─────────────────────────────────────────────────────────────
   private ctrl: BattleController | null = null;
+  /** 開場布陣生成的敵兵（applyEnemyInitialDeployment 回傳），等單位渲染器就緒後補播出兵演出（PROG-2-10674） */
+  private pendingInitialDeployUnits: readonly TroopUnit[] = [];
   /** 玩家方主將（事件轉接層查詢武將資料） */
   private _pg: GeneralUnit | null = null;
   /** 敵方主將（事件轉接層查詢武將資料） */
@@ -195,6 +199,7 @@ export class BattleScene extends Component {
 
       // 2. 建立控制器，載入兵種表
       this.ctrl = new BattleController();
+      this._exposeQaBattleReadout();
       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
       this.ctrl.tallyInfoOf = (tallyId) => {
         const card = services().session.tallyCards[tallyId];
@@ -293,7 +298,8 @@ export class BattleScene extends Component {
       // QA 直進入口（PROG-2-9127）：指定敵軍兵種；正式入口不帶此欄位
       if (battleParams.enemyDeployTroops?.length) this.ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
       // 敵軍開場布陣（PROG-2-9420）：QA 指定敵兵種時不布陣，維持該入口只出指定兵種
-      if (!battleParams.enemyDeployTroops?.length) this.ctrl.applyEnemyInitialDeployment(encounter?.enemyInitialDeployment);
+      // 開場布陣的部隊在單位渲染器與事件監聽綁好前就生成，之後補播出兵演出（PROG-2-10674）
+      if (!battleParams.enemyDeployTroops?.length) this.pendingInitialDeployUnits = this.ctrl.applyEnemyInitialDeployment(encounter?.enemyInitialDeployment);
       // 關卡回合時限（PROG-2-9423）：瓦口隘 15 回合，時限到依戰果判定
       await this.ctrl.loadTimeUpJudgement();
       // 守城戰（PROG-2-9425）：沒設回合上限時用 data/defense-battle 的上限，時限到判我方勝
@@ -352,12 +358,11 @@ export class BattleScene extends Component {
 
       // 6-2. 填入虎符卡片初始資料（手牌卡組）
       // 手牌綁到玩家持有的卡片實例（PROG-2-0579）：出陣 uid 才對得上星級與戰後經驗的鍵
-      const initialCards = bindHeldTallyInstances(buildTallyCards(battleParams.selectedCardIds), services().session.tallyCards);
-      this.battleScenePanel?.setCards(initialCards);
-      // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）
-      this.ctrl.sortieLineupIds = [pg.id, ...initialCards
-        .map((card) => (card.instanceUid ? services().session.tallyCards[card.instanceUid]?.templateId : undefined))
-        .filter((id): id is string => !!id)];
+      // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
+      await this._qaGrantTallyCards();
+      const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
+      this.battleScenePanel?.setCards(handLoadout.cards);
+      this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
       SceneLoadProgress.step();
       this.battleScenePanel?.setTacticSummary(buildTacticSummary(pg).label, this.ctrl.getPlayerTacticPointState());
@@ -387,6 +392,7 @@ export class BattleScene extends Component {
         appendBattleLog: (text) => this.battleLogPanel?.append(text),
         raycastBoardCell: (screenX, screenY) => this._raycastBoardCell(screenX, screenY),
         refreshBattleViews: () => this.refreshBattleViews(),
+        setPlateFocus: (ids) => this.unitRenderer?.setPlateFocus(ids),
       });
       this.sceneContext.skillTargetingFlow = this.skillTargetingFlow;
       this.battleUIBridge = new BattleUIBridge(this.sceneContext, this);
@@ -401,6 +407,7 @@ export class BattleScene extends Component {
         getDeployRuntime: () => this._deployPanelRuntime,
         getHUD: () => this.hud,
         getBattleLogPanel: () => this.battleLogPanel,
+        getBattleScenePanel: () => this.battleScenePanel,
         getBoardRenderer: () => this.boardRenderer,
         setPlayerGeneral: (unit) => {
           this._pg = unit;
@@ -419,7 +426,7 @@ export class BattleScene extends Component {
       });
 
       // 6-3. 印出正式入口 log（統一格式）
-      const cardNames = initialCards.map(c => c.unitName);
+      const cardNames = handLoadout.cards.map(c => c.unitName);
       UCUFLogger.info(LogCategory.BATTLE, formatBattleEntryLog(battleParams, {
         playerName: pg.name,
         enemyName: eg.name,
@@ -427,7 +434,7 @@ export class BattleScene extends Component {
         cardNames,
       }));
       this._deployPanelRuntime?.setTroopSlotButtonsVisible(false);
-      UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${initialCards.length} 張`);
+      UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${handLoadout.cards.length} 張`);
 
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
@@ -437,10 +444,13 @@ export class BattleScene extends Component {
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.boardCamera = this.getMainCamera();
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] unitRenderer 已連結: ${!!this.unitRenderer}`);
+      // 開場布陣的敵兵補播出兵演出：先在第一排落下，之後才會走（PROG-2-10674）
+      for (const unit of this.pendingInitialDeployUnits) void this.unitRenderer?.playDeploy(unit);
+      this.pendingInitialDeployUnits = [];
       // 戰前預載雙方兵種 Spine 與節點池（PROG-2-10078）：騎兵馬身骨架第一次載入要 2 秒多，不預載就會在戰場上出現得太晚
       // PROG-2-10156：預載先送出不等，與下面 HUD／虎符卡／背景建置並行；單位出現前（訂閱事件、refreshBattleViews 之前）才等。失敗只警告，單位上場時照舊現載。
       const spineWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
-        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, initialCards)) ?? Promise.resolve()).then(
+        : (this.unitRenderer?.prewarmTroopSpines(battleTroopPreloadList(AI_USABLE_TYPES, handLoadout.cards)) ?? Promise.resolve()).then(
             () => UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載完成"),
             (e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 兵種 Spine 預載失敗，單位上場時現載", e),
           );
@@ -457,7 +467,10 @@ export class BattleScene extends Component {
       this.hud?.setEnemyGeneralId(egId);
       this.hud?.setPlayerName(pg.name);
       this.hud?.setEnemyName(eg.name);
-      this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name));
+      // 關卡名優先取語系字串（battle.encounter.name.<id>）；查不到才退回資料表的中文名
+      const stageKey = `battle.encounter.name.${encounter?.id ?? ''}`;
+      const stageLoc = services().i18n.t(stageKey);
+      this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name, stageLoc !== stageKey ? stageLoc : undefined));
       this.hud?.setBattleEnvironment?.(this.ctrl.state.weather, services().session.gameTime.currentSeason);
       // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
       const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;
@@ -522,6 +535,8 @@ export class BattleScene extends Component {
 
       // 8. 初始背景與切換功能（Debug UI）
       this.sceneBackground = await initSceneBackground(this.node.scene!, backgroundId);
+      // 棋盤上移讓位：棋盤與底圖同一個相似變換，最下排綠格不被底排蓋住（PROG-2-10567）
+      await applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground);
       SceneLoadProgress.step();
       // 切換背景是開發用按鈕，正式打包不顯示（PROG-2-1086）
       if (!isBattleCaptureMode && DEV) {
@@ -573,6 +588,8 @@ export class BattleScene extends Component {
         throw new Error('戰鬥 HUD 初始化逾時');
       }
       await this.battleScenePanel?.actionCommandComposite?.waitUntilReady(15000);
+      // 首次繪製才編譯的 GPU 著色器（單位網格、遮罩、3D 粒子）與手牌兵模在載入畫面蓋著時先備好（PROG-2-10590）；失敗只警告
+      if (!isBattleCaptureMode) await warmBattleShaders(this.node, this.getCanvasNode(), pg.id, handLoadout.cards).catch(() => undefined);
       // 確保所有在非同步建構完成後才就緒的 HUD 與行動指令元件同步到初始戰鬥數值（Issue #2159）
       this.refreshBattleViews();
       SceneLoadProgress.step();
@@ -628,6 +645,71 @@ export class BattleScene extends Component {
     this.battleUIBridge = null;
     this.turnFlowManager = null;
     this.sceneFlow = null;
+  }
+
+  /**
+   * 僅限 `?qaBattle=1&qaTally=1`（PROG-2-10490 實跑用）：QA 存檔沒有持有虎符時，登記每個兵種各一張持有虎符，
+   * 讓手牌綁到真實持有實例（uid 才有值）。templateId 留空，出陣名單仍只有主將。遊戲規則不變。
+   */
+  private async _qaGrantTallyCards(): Promise<void> {
+    const flag = new URLSearchParams((globalThis as any)?.window?.location?.search ?? '').get('qaTally');
+    if (flag !== '1' && flag !== 'true') return;
+    const cards: TigerTallyCard[] = ['cavalry', 'infantry', 'shield', 'archer'].map((troopType) => ({
+      uid: `qa-tally-${troopType}`,
+      templateId: '',
+      sourceGeneralUid: 'qa',
+      quality: 'R',
+      score: 0,
+      source: 'reward',
+      producedSeason: 0,
+      troopType,
+      stars: 1,
+      battleExp: 0,
+    }));
+    await services().session.registerTallyCards(cards);
+  }
+
+  /**
+   * 僅限 `?qaBattle=1`：掛 window.__qaBattleUnits()，唯讀回傳部隊的邏輯格（lane／depth）與血量，
+   * 供 QA 腳本以真實路徑核對小兵前進與部署結果（不影響遊戲邏輯）。
+   */
+  private _exposeQaBattleReadout(): void {
+    try {
+      const g = globalThis as any;
+      const q = new URLSearchParams(g?.window?.location?.search ?? '');
+      const flag = q.get('qaBattle');
+      if (flag !== '1' && flag !== 'true') return;
+      // 再戰實跑掛鉤（PROG-2-10490）：強制我方勝利（走正式結算路徑）、讀出主將／虎符手牌實例／出征帳本
+      g.__qaForceVictory = () => (this.ctrl ? this.ctrl.qaForcePlayerVictory() : null);
+      g.__qaForceDefeat = () => (this.ctrl ? this.ctrl.qaForcePlayerDefeat() : null);
+      g.__qaBattleState = () => {
+        const sortie = this.ctrl?.getSortieState?.() ?? null;
+        const cards = (((this.battleScenePanel as any)?.tigerTallyComposite?._cards) ?? []) as any[];
+        return {
+          mainId: this._pg?.id ?? null,
+          enemyId: this._eg?.id ?? null,
+          sortieLineupIds: [...(this.ctrl?.sortieLineupIds ?? [])],
+          handCards: cards.map((c) => ({ unitType: c.unitType, instanceUid: c.instanceUid ?? null, qualityTier: c.qualityTier ?? null, starLevel: c.starLevel ?? null })),
+          sortie: sortie ? { poolCurrent: sortie.poolCurrent, poolMax: sortie.poolMax, food: sortie.food, maxFood: sortie.maxFood, foodSpent: sortie.foodSpent, fieldUnitLimit: sortie.fieldUnitLimit, eliteCap: sortie.eliteCap } : null,
+          turn: this.ctrl?.state?.turn ?? null,
+          battleEndAnnounced: this.ctrl?.state?.battleEndAnnounced ?? null,
+        };
+      };
+      g.__qaBattleUnits = () => {
+        const units = this.ctrl?.state?.units;
+        if (!units) return [];
+        return Array.from(units.values()).map((u: any) => ({
+          id: u.id,
+          faction: u.faction,
+          lane: u.lane,
+          depth: u.depth,
+          currentHp: u.currentHp,
+          alive: u.currentHp > 0,
+        }));
+      };
+    } catch {
+      // 無 window 環境略過
+    }
   }
 
   private _isBattleCaptureMode(): boolean {
@@ -753,7 +835,29 @@ export class BattleScene extends Component {
   }
 
   private _onEndTurn(): void {
+    this._traceQaEndTurn();
     this.turnFlowManager?.onEndTurn();
+  }
+
+  /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */
+  private _traceQaEndTurn(): void {
+    try {
+      const g = globalThis as any;
+      if (!g.__qaBattleUnits) return;
+      const trace = (g.__qaEndTurnTrace = g.__qaEndTurnTrace ?? []);
+      const ctx = this.sceneContext as any;
+      const units = this.ctrl?.state?.units;
+      trace.push({
+        t: Date.now(),
+        canAdvance: this.ctrl ? this.ctrl.canAdvanceBattleTurn() : null,
+        waitingDuel: this.ctrl ? this.ctrl.isWaitingDuelPlacement : null,
+        isAdvancingTurn: ctx?.isAdvancingTurn ?? null,
+        isDuelPanelActive: ctx?.isDuelPanelActive ?? null,
+        aliveP: units ? Array.from(units.values()).filter((u: any) => u.faction === 'player' && u.currentHp > 0).length : null,
+      });
+    } catch {
+      // 讀取失敗不影響遊戲
+    }
   }
 
   private _onTactics(): void {

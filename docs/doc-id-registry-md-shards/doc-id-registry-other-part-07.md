@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — 其它類
 
-> 生成日期: 2026-11-29
+> 生成日期: 2026-12-04
 > 這是 `doc-id-registry.md` 的「其它類」分片，第 7/7 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-other.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -275,3 +275,6 @@
 | `doc_other_4245` | docs/battle-ui-spec-shards/battle-ui-foundation.md | 主戰場 UI 規格書 — 文件前言與設計總則（前言 · §1） |
 | `doc_other_4246` | docs/battle-ui-spec-shards/battle-ui-layout.md | 主戰場 UI 規格書 — UI 佈局區域（§2，含 §2.1–§2.6） |
 | `doc_other_4247` | docs/battle-ui-spec-shards/battle-ui-overlay.md | 主戰場 UI 規格書 — 戰場內 UI 與彈窗反饋（§3–§4） |
+| `doc_other_4248` | docs/battle-ui-spec-shards/battle-ui-general-actions.md | 主戰場 UI 規格書 — 武將主動技與指揮指令盤（§8） |
+| `doc_other_4249` | docs/shared-base/INTERFACE-CONTRACT.md | 共用基底介面契約（包 17 第 0 波＋包 23 M2 擴充） |
+| `doc_other_4250` | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | Doc ID Registry Markdown Index — Spec / Index / Task |

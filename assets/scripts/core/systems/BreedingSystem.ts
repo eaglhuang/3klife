@@ -110,6 +110,8 @@ const STAT_KEYS: (keyof GeneralStatsConfig)[] = ['str', 'int', 'lea', 'pol', 'ch
 export type BreedingGeneral = GeneralConfig & {
     fatherId?: string;
     motherId?: string;
+    /** 傳承師（1.1.0 起）：新生子嗣直接帶雙親，與讀檔遷移結果一致 */
+    mentorIds?: string[];
     /** 已親傳的子嗣次數 */
     breedingCount?: number;
     /** 傳宗秘藥加的上限（每武將最多 +1） */
@@ -635,6 +637,7 @@ export function createChild(input: CreateChildInput): BreedingGeneral {
         negativeTraitRateBonus: inbred ? INBREEDING_NEGATIVE_TRAIT_BONUS : 0,
         fatherId: father.id,
         motherId: mother.id,
+        mentorIds: [father.id, mother.id],
         breedingCount: 0,
         birthSeason: input.birthSeason,
     };

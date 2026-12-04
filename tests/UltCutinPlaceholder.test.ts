@@ -7,6 +7,7 @@
  *
  * Unity 對照：測 CutsceneDirector 的「有過場播過場、沒有播 Placeholder、超時強制收」，不開場景。
  */
+import { TroopType } from '../assets/scripts/shared/CommonEnums';
 import { TestSuite, assert } from './TestRunner';
 import {
     CUTIN_HARD_TIMEOUT_MS,
@@ -108,6 +109,7 @@ function flowSetup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
     ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
+    ctrl.deployTroop(TroopType.Infantry, 1); // 一般戰結束回合需先有我方部隊
     const clock = new FakeClock();
     const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false, isUltCutinActive: false };
     const bridge = { refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };

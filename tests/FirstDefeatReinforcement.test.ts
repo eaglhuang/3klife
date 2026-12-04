@@ -4,14 +4,20 @@
  * 覆蓋：將敗門檻邊界、觸發／不觸發各情境（非第一年、已觸發過、教學戰、撤退、極速決戰、預覽、守城）、
  *       失敗原因提示優先序與上限、援兵只取大廳待命的同陣營武將。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import {
+    FAILURE_HINT_FALLBACK_KEY,
+    FAILURE_HINT_KEY,
     FAILURE_HINT_MAX,
     GENERAL_DOWN_HP_RATIO,
     failureHintFlagsOf,
+    failureHintKeysOf,
     isGeneralDown,
     pickFailureHints,
     pickReinforcement,
+    reinforcementCandidatesOf,
     shouldTriggerFirstDefeatReinforcement,
     type FirstDefeatTriggerContext,
 } from '../assets/scripts/core/systems/FirstDefeatReinforcement';
@@ -133,6 +139,52 @@ export function createFirstDefeatReinforcementSuite(): TestSuite {
     suite.test('援兵：沒有符合條件的武將回 null（演出改用通用援軍文案）', () => {
         assert.equals(null, pickReinforcement([]));
         assert.equals(null, pickReinforcement([{ id: 'x', name: 'x', sameFaction: true, inStandby: false }]));
+    });
+
+    suite.test('失敗原因文案：有 1～3 條實際原因時維持原行為（逐條對應 i18n 鍵，不加通用文案）', () => {
+        assert.equals(FAILURE_HINT_KEY.counter, failureHintKeysOf(['counter'])[0]);
+        assert.lengthEquals(1, failureHintKeysOf(['supply']));
+        const three = failureHintKeysOf(['counter', 'formation', 'supply']);
+        assert.lengthEquals(3, three);
+        assert.equals(FAILURE_HINT_KEY.formation, three[1]);
+        assert.isFalse(three.indexOf(FAILURE_HINT_FALLBACK_KEY) >= 0, '有實際原因時不顯示通用文案');
+    });
+
+    suite.test('失敗原因文案：完全沒有實際原因（空陣列）時只給一條通用白話文案', () => {
+        assert.equals(FAILURE_HINT_FALLBACK_KEY, failureHintKeysOf([])[0]);
+        assert.lengthEquals(1, failureHintKeysOf([]));
+        const none = pickFailureHints(failureHintFlagsOf(counterInput({ playerDeploys: [], enemyDeploys: [] }), { terrainWeak: false, supplyShort: false }));
+        assert.lengthEquals(1, failureHintKeysOf(none));
+        assert.equals(FAILURE_HINT_FALLBACK_KEY, failureHintKeysOf(none)[0]);
+    });
+
+    suite.test('失敗原因文案：邊界，四條全成立時只取前 3 條（上限），不會出現通用文案', () => {
+        const keys = failureHintKeysOf(pickFailureHints({ counter: true, terrain: true, formation: true, supply: true }));
+        assert.lengthEquals(FAILURE_HINT_MAX, keys);
+        assert.isFalse(keys.indexOf(FAILURE_HINT_FALLBACK_KEY) >= 0);
+    });
+
+    suite.test('失敗原因文案：通用文案四語系都有，且 zh-TW 文字照規格', () => {
+        const locales = ['zh-TW', 'zh-CN', 'en', 'ja'];
+        for (const locale of locales) {
+            const file = path.join(__dirname, '..', 'assets', 'resources', 'i18n', `${locale}.json`);
+            const dict = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>;
+            assert.isTrue(typeof dict[FAILURE_HINT_FALLBACK_KEY] === 'string' && dict[FAILURE_HINT_FALLBACK_KEY].length > 0, `${locale} 缺通用文案`);
+        }
+        const zh = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'i18n', 'zh-TW.json'), 'utf8')) as Record<string, string>;
+        assert.equals('這仗打得吃力，下次先看看兵種、陣型和糧草。', zh[FAILURE_HINT_FALLBACK_KEY]);
+    });
+
+    suite.test('援兵名字：有大廳待命武將時，演出用的援將名是該武將（不是通用文案）', () => {
+        const roster = [{ id: 'G_ZHANG', name: '張飛' }, { id: 'G_ZHAO', name: '趙雲' }];
+        const picked = pickReinforcement(reinforcementCandidatesOf(roster, ['G_ZHANG']));
+        assert.equals('G_ZHAO', picked!.id);
+        assert.equals('趙雲', picked!.name);
+    });
+
+    suite.test('援兵名字：名冊全在出征卡組中、或名冊為空，回 null 改用通用文案', () => {
+        assert.equals(null, pickReinforcement(reinforcementCandidatesOf([{ id: 'G_ZHANG', name: '張飛' }], ['G_ZHANG'])));
+        assert.equals(null, pickReinforcement(reinforcementCandidatesOf([], [])));
     });
 
     return suite;

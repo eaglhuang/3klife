@@ -9,7 +9,7 @@ import { assert, TestSuite } from './TestRunner';
 import { SceneRegistry, LIFE_AREA_IDS, LIFE_SCENE_TOTAL, validateAreaMaps, type LifeAreaMapsData } from '../assets/scripts/ui/life/SceneRegistry';
 import { SceneSwitchService, InMemoryLifeSceneStore } from '../assets/scripts/ui/life/SceneSwitchService';
 import { FindPersonResolver, FAKE_FIND_ROSTER } from '../assets/scripts/ui/life/FindPersonResolver';
-import { ScenePanelController, resolveLifeUiLayout, type Rect, type LifeUiLayoutData } from '../assets/scripts/ui/life/ScenePanelController';
+import { ScenePanelController, resolveLifeUiLayout, sceneLobbyBackVisible, type Rect, type LifeUiLayoutData } from '../assets/scripts/ui/life/ScenePanelController';
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = <T = any>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')) as T;
@@ -85,13 +85,16 @@ export function createSceneRegistrySuite(): TestSuite {
     });
 
     suite.test('沒有美術的場景：可進入並標「施工中」（不擋切換）；有美術就不標', () => {
+        // mkt_street 已有美術（hasArt=true），改用仍施工中的 mkt_theater 驗證
         const { service } = makePanel();
-        const r = service.switchTo('mkt_street');
+        const r = service.switchTo('mkt_theater');
         assert.isTrue(r.ok);
         assert.isTrue(r.underConstruction);
         const art: LifeAreaMapsData = readJson('assets/resources/data/life-area-maps.json');
-        art.areas[2].scenes[0].hasArt = true;
-        const r2 = new SceneSwitchService(new SceneRegistry(art)).switchTo('mkt_street');
+        const theater = art.areas.flatMap((a) => a.scenes).find((s) => s.id === 'mkt_theater');
+        assert.isTrue(!!theater);
+        theater!.hasArt = true;
+        const r2 = new SceneSwitchService(new SceneRegistry(art)).switchTo('mkt_theater');
         assert.isFalse(r2.underConstruction);
     });
 
@@ -216,6 +219,17 @@ export function createSceneRegistrySuite(): TestSuite {
             }
         });
     }
+
+    suite.test('抽屜開著時隱藏場景層右下回大廳鈕（避免蓋到找人分頁）；1920×1080 與 1000×1000 分頁列可點', () => {
+        assert.isFalse(sceneLobbyBackVisible(true));
+        assert.isTrue(sceneLobbyBackVisible(false));
+        for (const [w, h] of [[1920, 1080], [1000, 1000]]) {
+            const L = resolveLifeUiLayout(w, h, layoutData);
+            const tabW = L.tabBar.w / 4;
+            assert.isTrue(tabW >= 44 && L.tabBar.h >= 44, `分頁觸控 ≥ 44px（${w}x${h}）`);
+            assert.isFalse(overlap(L.tabBar, L.backToLobby), `分頁與回大廳鈕不互疊（${w}x${h}）`);
+        }
+    });
 
     suite.test('直式覆蓋：面板 70%、分頁在上；橫式 60%、分頁在下；鏡像只翻地圖鈕', () => {
         const land = resolveLifeUiLayout(1920, 1080, layoutData);

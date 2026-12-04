@@ -5,7 +5,7 @@
  * 鎖住戰場底部輔助將領排：
  *  1. 資料檔與程式預設一致、壞欄位逐欄退回預設。
  *  2. 四槽固定順序（軍師、參謀官、後勤官、＋1 預留）；空槽／已編入／失能；摘要句型；冷卻環與就緒。
- *  3. 版型依實際槽寬切換（16:9 完整、4:3 與手機橫式精簡、更窄僅頭像）；容器高 8.5% 並夾 60~96 px；棋盤讓位比例。
+ *  3. 版型依實際槽寬切換（16:9 完整、4:3 與手機橫式精簡、更窄僅頭像）；容器高 6.5% 並夾 60~96 px；底排為覆蓋式、不縮棋盤；軍師槽放主將時職稱為「主將」。
  *  4. 彈卡位置在槽上方且夾在畫面內；發動鈕只在就緒時出現；空槽不開卡。
  *  5. 四語系 key 齊全、無「AI」「系統」字樣；頂部不再有參謀官／後勤官 chip；接線與層級。
  */
@@ -63,13 +63,12 @@ export function createBattleSupportRowSuite(): TestSuite {
     suite.test('資料檔與程式內預設一致；壞欄位逐欄退回預設', () => {
         const parsed = parseBattleSupportRowConfig(json('assets/resources/data/battle-support-row.json'));
         assert.equals(JSON.stringify(CFG), JSON.stringify(parsed));
-        const p = parseBattleSupportRowConfig({ heightRatio: 'x', minHeightPx: -3, fullMinSlotPx: 350, fill: 'red', fillAlpha: 999, shrinkBoard: false, compactMinSlotPx: 900 });
+        const p = parseBattleSupportRowConfig({ heightRatio: 'x', minHeightPx: -3, fullMinSlotPx: 350, fill: 'red', fillAlpha: 999, compactMinSlotPx: 900 });
         assert.equals(CFG.heightRatio, p.heightRatio);
         assert.equals(CFG.minHeightPx, p.minHeightPx);
         assert.equals(350, p.fullMinSlotPx);
         assert.equals(CFG.fill, p.fill);
         assert.equals(255, p.fillAlpha);
-        assert.equals(false, p.shrinkBoard);
         assert.isTrue(p.compactMinSlotPx <= p.fullMinSlotPx, '精簡門檻不得高於完整門檻');
         assert.equals(JSON.stringify(CFG), JSON.stringify(parseBattleSupportRowConfig(null)));
     });
@@ -174,9 +173,21 @@ export function createBattleSupportRowSuite(): TestSuite {
         }
     });
 
-    suite.test('容器高：畫面高 8.5%，螢幕 px 夾在 60~96；手機橫式吃下限', () => {
+    suite.test('812×375：軍師槽加寬後仍是精簡版，環境值（大風／水域／山地三項）不被省略號截斷（PROG-2-10581）', () => {
+        const l = layoutAt('812x375');
+        assert.equals('compact', l.mode);
+        assert.isTrue(l.strategistWidth > l.slotWidth * CFG.strategistWeight, '精簡版軍師槽應比完整版權重更寬');
+        const st = l.strategistLayout;
+        const px = 1080 / 375;
+        const env = '環境 大風 -10%、水域 -25%、山地 +10%';
+        assert.equals(env, clipTextToWidth(env, st.summaryFont / px, st.summary!.width / px), `摘要字級 ${st.summaryFont / px}px 寬 ${st.summary!.width / px}px 仍被截斷`);
+        assert.isTrue(CFG.compactStrategistWeight >= CFG.strategistWeight, '資料檔 compactStrategistWeight 不得小於完整版');
+        assert.equals(JSON.stringify(CFG.compactStrategistWeight), JSON.stringify(json('assets/resources/data/battle-support-row.json').compactStrategistWeight));
+    });
+
+    suite.test('容器高：畫面高 6.5%（1080 高約 70px），螢幕 px 夾在 60~96；手機橫式吃下限', () => {
         const hd = layoutAt('1920x1080');
-        assert.isTrue(Math.abs(hd.rowHeight - 91.8) < 0.01, `1080 高應為 91.8，實際 ${hd.rowHeight}`);
+        assert.isTrue(Math.abs(hd.rowHeight - 70.2) < 0.01, `1080 高應為 70.2，實際 ${hd.rowHeight}`);
         const phone = layoutAt('812x375');
         assert.isTrue(Math.abs(phone.rowHeight / (1080 / 375) - 60) < 0.01, '手機橫式取 60px 下限');
         const tall = supportRowLayout(CFG, { rowWidthUnits: 1500, visibleHeightUnits: 2160, screenHeightPx: 2160, unitsPerPx: 1 });
@@ -191,15 +202,21 @@ export function createBattleSupportRowSuite(): TestSuite {
         assert.isTrue(Math.abs(last.x + last.width - (1920 - CFG.leftInset - CFG.rightInset)) < 0.01);
     });
 
-    suite.test('棋盤讓位：比例＝下緣留白＋底排高＋間距，落在規格估算的 12% 以內；關閉縮放為 0', () => {
-        const hd = layoutAt('1920x1080');
-        assert.isTrue(hd.boardReserveRatio > 0.08 && hd.boardReserveRatio < 0.12, `1080p 讓位 ${hd.boardReserveRatio}`);
-        for (const key of Object.keys(RATIOS) as Array<keyof typeof RATIOS>) {
-            const r = layoutAt(key).boardReserveRatio;
-            assert.isTrue(r > 0 && r <= 0.4, `${key} 讓位 ${r}`);
-        }
-        const off = supportRowLayout({ ...CFG, shrinkBoard: false }, { rowWidthUnits: 1500, visibleHeightUnits: 1080, screenHeightPx: 1080, unitsPerPx: 1 });
-        assert.equals(0, off.boardReserveRatio);
+    suite.test('底排覆蓋式：版面不再回報棋盤讓位，棋盤主相機視口維持全畫面（回歸 36ed40499）', () => {
+        const l = layoutAt('1920x1080');
+        assert.equals(undefined, (l as unknown as Record<string, unknown>).boardReserveRatio);
+        assert.isTrue(l.rowHeight <= 72, '底排高度應約 64～72px');
+    });
+
+    suite.test('軍師槽放主將：職稱為「主將」、縮寫不沿用「軍」，一般軍師槽仍為軍師', () => {
+        const cmd = buildSupportSlotView(tr, { role: 'strategist', general: GUAN, commander: true, environmentText: '平原 +20%' });
+        assert.equals('主將', cmd.title);
+        assert.equals('主', cmd.shortTitle);
+        assert.equals('關羽', cmd.name);
+        const plain = buildSupportSlotView(tr, { role: 'strategist', general: GUAN });
+        assert.equals('軍師', plain.title);
+        const notStrategist = buildSupportSlotView(tr, { role: 'staff', general: GUAN, commander: true });
+        assert.equals('參謀官', notStrategist.title);
     });
 
     suite.test('彈卡位置：在槽上方、左右夾在畫面內', () => {
@@ -265,7 +282,7 @@ export function createBattleSupportRowSuite(): TestSuite {
         const comp = read('assets/scripts/ui/components/BattleSupportRowComposite.ts');
         assert.contains(comp, 'root.on(Node.EventType.TOUCH_END');
         assert.isFalse(/BlockInputEvents/.test(comp), '底排不得攔截棋盤觸控');
-        assert.contains(comp, 'cam.rect = new Rect(');
+        assert.isFalse(/cam.rects*=/.test(comp), '底排不得改動主相機視口（棋盤格須與地板美術貼合）');
         assert.contains(comp, 'BATTLE_SUPPORT_ROW_PATH');
     });
 

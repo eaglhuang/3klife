@@ -17,7 +17,11 @@ import {
     type SlotAssignment, type WorldFirstPort, type FirstFinder,
 } from './LifeRecipes';
 import { LifeSkillCatalog } from './LifeSkillCatalog';
+import { DEFAULT_LIFE_SKILLS, LifeSkillBook } from './LifeSkills';
+
+const LIFE_SKILL_IDS: string[] = DEFAULT_LIFE_SKILLS.skills.map(s => s.id);
 import { makeRng, pickWeighted } from './LifeSeedRng';
+import { emptyPracticeQuota, normalizePracticeQuota, PRACTICE_QUOTA_SAVE_KEY, type PracticeQuotaState } from './LifeSkillPracticeQuota';
 
 export type WorkQuality = 'rough' | 'good' | 'fine' | 'heirloom';
 export type AffixRarity = 'common' | 'rare' | 'legend';
@@ -414,21 +418,67 @@ export const LIFE_WORKS_SAVE_KEY = 'lifeWorks';
 
 export type LifeSkillsSave = Record<string, Record<string, number> | LifeWorksSnapshot>;
 
-export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot } {
+/** 生活層 id（zhang_fei）→ 正式名冊 id（zhang-fei）；舊版練習入口會寫生活層 id，載入時併回正式 id */
+export function realGeneralKeyOf(key: string): string {
+    return key.includes('_') ? key.replace(/_/g, '-') : key;
+}
+
+/** 兩筆同一武將的技能經驗相加（練習經驗是逐次累積，併檔不丟經驗） */
+function addExpRecords(into: Record<string, number>, from: Record<string, unknown>): void {
+    for (const [skill, v] of Object.entries(from)) {
+        if (typeof v === 'number' && Number.isFinite(v)) into[skill] = (into[skill] ?? 0) + v;
+    }
+}
+
+export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<string, Record<string, number>>; works?: LifeWorksSnapshot; quota: PracticeQuotaState } {
     const exp: Record<string, Record<string, number>> = {};
+    // 舊 ID（生活層 id）的經驗是「起始種子之上的額外練習」；正式 id 的存檔則是絕對值
+    const legacyExp: Record<string, Record<string, number>> = {};
     let works: LifeWorksSnapshot | undefined;
+    let quota: PracticeQuotaState = emptyPracticeQuota();
     if (saved) {
         for (const k of Object.keys(saved)) {
             if (k === LIFE_WORKS_SAVE_KEY) works = saved[k] as LifeWorksSnapshot;
-            else exp[k] = saved[k] as Record<string, number>;
+            else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
+            else {
+                const key = realGeneralKeyOf(k);
+                if (key === k) {
+                    exp[key] ??= {};
+                    addExpRecords(exp[key], saved[k] as Record<string, unknown>);
+                } else {
+                    legacyExp[key] ??= {};
+                    addExpRecords(legacyExp[key], saved[k] as Record<string, unknown>);
+                }
+            }
         }
     }
-    return { exp, works };
+    // 只要有舊 ID 經驗或正式 id 缺技能欄位，缺的技能先補起始種子，再加上舊 ID 的額外練習（否則 entry 存在會跳過種子）
+    const seedBook = new LifeSkillBook();
+    for (const key of new Set([...Object.keys(legacyExp), ...Object.keys(exp)])) {
+        const legacy = legacyExp[key];
+        const row = (exp[key] ??= {});
+        // 只有舊 ID 經驗併入時才補起始種子（舊 ID 的經驗是種子之上的額外練習）；其餘 entry 維持原樣
+        if (legacy) {
+            for (const skill of LIFE_SKILL_IDS) {
+                if (row[skill] === undefined) row[skill] = seedBook.exp(key, skill);
+            }
+        }
+        if (legacy) addExpRecords(row, legacy);
+    }
+    // 練習次數同樣併回正式 id（共用一季 3 次上限，兩邊計數相加）
+    const counts: Record<string, number> = {};
+    for (const [k, v] of Object.entries(quota.counts)) {
+        const key = realGeneralKeyOf(k);
+        counts[key] = (counts[key] ?? 0) + v;
+    }
+    quota = { season: quota.season, counts };
+    return { exp, works, quota };
 }
 
-/** 回傳 undefined＝兩邊都空，存檔省略此欄位。 */
-export function mergeLifeSkillsSave(exp: Record<string, Record<string, number>>, works: LifeWorksLedger): LifeSkillsSave | undefined {
+/** 回傳 undefined＝兩邊都空，存檔省略此欄位。quota 為本季練習次數（PROG-2-10555），空則不寫。 */
+export function mergeLifeSkillsSave(exp: Record<string, Record<string, number>>, works: LifeWorksLedger, quota?: PracticeQuotaState): LifeSkillsSave | undefined {
     const out: LifeSkillsSave = { ...exp };
     if (!works.isEmpty()) out[LIFE_WORKS_SAVE_KEY] = works.snapshot();
+    if (quota && Object.keys(quota.counts).length > 0) out[PRACTICE_QUOTA_SAVE_KEY] = quota as unknown as Record<string, number>;
     return Object.keys(out).length > 0 ? out : undefined;
 }

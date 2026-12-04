@@ -61,6 +61,19 @@ function migrateLineageRecord(record: Record<string, unknown>): void {
     delete record.nobleHouse;
 }
 
+/** 逐筆複製並遷移陣列內的物件紀錄；非陣列回傳 undefined（不動原值） */
+function migrateRecordList(list: unknown): unknown[] | undefined {
+    if (!Array.isArray(list)) return undefined;
+    return list.map((item) => {
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+            const copy = { ...(item as Record<string, unknown>) };
+            migrateLineageRecord(copy);
+            return copy;
+        }
+        return item;
+    });
+}
+
 export function migrateLineageToShimen110(raw: Record<string, unknown>): Record<string, unknown> {
     const next: Record<string, unknown> = { ...raw };
     migrateLineageRecord(next);
@@ -70,19 +83,22 @@ export function migrateLineageToShimen110(raw: Record<string, unknown>): Record<
     }
     delete next.clans;
 
-    const listKeys = ['generals', 'children', 'nurtureSessions'] as const;
+    // 名冊（roster，即 PlayerSaveSnapshot.roster）是武將主資料，舊血緣欄位都在這裡；generals／children 為更早期的鍵名
+    const listKeys = ['roster', 'generals', 'children', 'nurtureSessions'] as const;
     for (const key of listKeys) {
-        const list = next[key];
-        if (Array.isArray(list)) {
-            next[key] = list.map((item) => {
-                if (item && typeof item === 'object' && !Array.isArray(item)) {
-                    const copy = { ...(item as Record<string, unknown>) };
-                    migrateLineageRecord(copy);
-                    return copy;
-                }
-                return item;
-            });
+        const migrated = migrateRecordList(next[key]);
+        if (migrated !== undefined) next[key] = migrated;
+    }
+
+    // 培育（nurture.sessions／graduationRecords）內也夾帶舊血緣欄位，要跟著遷移
+    const nurture = next.nurture;
+    if (nurture && typeof nurture === 'object' && !Array.isArray(nurture)) {
+        const nurtureCopy = { ...(nurture as Record<string, unknown>) };
+        for (const key of ['sessions', 'graduationRecords'] as const) {
+            const migrated = migrateRecordList(nurtureCopy[key]);
+            if (migrated !== undefined) nurtureCopy[key] = migrated;
         }
+        next.nurture = nurtureCopy;
     }
 
     return next;
@@ -100,11 +116,15 @@ export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string,
 /**
  * 讀檔前把原始存檔升級到 latest，回傳已蓋上新版號的資料。
  * 版號等於或新於 latest 時原樣回傳（不降版）；缺少可接的步驟時拋錯，交給讀檔的備份回復流程處理。
+ *
+ * PROG-2-10423：#2898 曾把漏轉的存檔直接標成 1.1.0，版號檢查會跳過遷移，所以血緣舊欄位清掃
+ * 不能只掛在步驟上。最後再對結果掃一次舊欄位（migrateLineageToShimen110 冪等，已遷移過的存檔不變）。
  */
 export function migratePlayerSaveRaw(
     raw: Record<string, unknown>,
     steps: readonly SemverMigrationStep<Record<string, unknown>>[] = PLAYER_SAVE_MIGRATIONS,
     latest: SaveVersionString = SAVE_VERSION_LATEST,
 ): Record<string, unknown> {
-    return runSemverMigrations(raw, steps, latest).data;
+    const upgraded = runSemverMigrations(raw, steps, latest).data;
+    return migrateLineageToShimen110(upgraded);
 }
