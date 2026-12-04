@@ -120,16 +120,18 @@ export function createBattleRosterSuite(): TestSuite {
 
     suite.test('轉換（PROG-2-10681）：學府結業只寫 dualLayerStats 實力層時，戰場數值依同一公式取實力層 ÷ 2', () => {
         const layered = adult('l', {
+            age: 20,
             dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
         });
         const config = buildBattleConfig(layered, Faction.Player as unknown as GeneralConfig['faction']);
-        // 成年武將無巔峰曲線，倍率為 1，故應等於 實力層 ÷ PROWESS_PER_BATTLE_STAT
+        // 年齡 20 在所有巔峰窗（最早 27）之前，倍率為 1，故應等於 實力層 ÷ PROWESS_PER_BATTLE_STAT
         assert.equals(180 / PROWESS_PER_BATTLE_STAT, config.str!);
         assert.equals(160 / PROWESS_PER_BATTLE_STAT, config.lea!);
         // 未寫實力層的屬性仍退回卡面數值
         assert.equals(50, config.int!);
         // 實力層優先於頂層 prowess
         const both = adult('b', {
+            age: 20,
             prowess: { str: 40 },
             dualLayerStats: { str: { prowess: 180 } } as unknown as BattleRosterGeneral['dualLayerStats'],
         });
