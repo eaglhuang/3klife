@@ -2,21 +2,22 @@
   'use strict';
 
   var MAP_W = 1200, MAP_H = 449;           // 街景座標（與 data/shops.json 的 mapSize 一致）
-  var SMITH = { name: '鍛造鋪', good: [42, 58], ok: [30, 70] };
 
   var $ = function (id) { return document.getElementById(id); };
   var vp = $('vp'), stage = $('stage'), shopsEl = $('shops'), charsEl = $('chars'), labelsEl = $('labels'), rosterEl = $('roster');
-  var state = { period: 'day', zoom: 1, ox: 0, oy: 0, cw: 0, ch: 0, drag: null, moved: false, mini: null };
+  var state = { period: 'day', zoom: 1, ox: 0, oy: 0, cw: 0, ch: 0, drag: null, moved: false };
   var shops = [], chars = [], walkPoints = [];
   var glideT = null;
 
   // ---------- 資料載入 ----------
   Promise.all([
     fetch('data/shops.json').then(function (r) { return r.json(); }),
-    fetch('data/characters.json').then(function (r) { return r.json(); })
+    fetch('data/characters.json').then(function (r) { return r.json(); }),
+    fetch('data/shop-games.json').then(function (r) { return r.json(); })
   ]).then(function (res) {
     shops = res[0].shops;
     walkPoints = res[0].walkPoints;
+    LifeGames.setup(res[2], $('wallet'));
     buildShops();
     buildChars(res[1].characters);
     buildRoster();
@@ -24,6 +25,8 @@
     bindUi();
     layout(true);
     tick();
+    var deep = new URLSearchParams(location.search).get('shop');   // 直接開某間店（?shop=smithy）
+    if (deep && findShop(deep)) openShop(findShop(deep));
   }).catch(function (e) {
     vp.innerHTML = '<p style="padding:16px">資料載入失敗，請用網頁伺服器開啟。</p>';
     console.error(e);
@@ -245,88 +248,47 @@
 
   // ---------- 店面彈窗 ----------
   function openShop(s) {
-    $('popName').textContent = s.name;
-    $('popLine').textContent = s.line;
     var icon = $('popIcon');
     var body = $('popBody');
+    var cfg = LifeGames.config(s.id);
+    $('popName').textContent = s.name;
     body.innerHTML = '';
-    if (s.skill === 'smithing') {
-      icon.src = 'assets/smithing.png';
-      icon.classList.remove('hidden');
-      renderSmithing(body);
+    if (cfg) {
+      // 在場武將：Q 版頭像＋一句台詞；女角粉紅框、男角淺藍框
+      var host = null;
+      chars.forEach(function (ch) { if (ch.data.id === cfg.host) host = ch.data; });
+      $('popLine').textContent = host ? host.name + '：' + cfg.hostLine : cfg.hostLine;
+      if (host) {
+        icon.src = host.head;
+        icon.alt = host.name;
+        icon.className = host.gender === 'f' ? 'pf' : 'pm';
+      } else {
+        icon.className = 'hidden';
+      }
+      LifeGames.open(cfg, body);
     } else {
-      icon.classList.add('hidden');
+      $('popLine').textContent = s.line;
+      icon.className = 'hidden';
       var p = document.createElement('div');
       p.className = 'hint';
-      p.textContent = '（這家的插圖與小互動還沒做，之後換上）';
+      p.textContent = '（這家的小互動還沒做，之後換上）';
       body.appendChild(p);
     }
     $('pop').classList.remove('hidden');
   }
 
-  function renderSmithing(body) {
-    var mini = { t: 0, running: false, raf: null, result: '' };
-    var gauge = document.createElement('div');
-    gauge.className = 'gauge';
-    var zOk = document.createElement('div'); zOk.className = 'zone'; zOk.style.left = SMITH.ok[0] + '%'; zOk.style.width = (SMITH.ok[1] - SMITH.ok[0]) + '%';
-    var zGood = document.createElement('div'); zGood.className = 'zone good'; zGood.style.left = SMITH.good[0] + '%'; zGood.style.width = (SMITH.good[1] - SMITH.good[0]) + '%';
-    var mark = document.createElement('div'); mark.className = 'mark';
-    gauge.appendChild(zOk); gauge.appendChild(zGood); gauge.appendChild(mark);
-    var btn = document.createElement('button');
-    btn.className = 'btn';
-    btn.textContent = '敲下去';
-    var res = document.createElement('div');
-    res.className = 'res';
-    res.textContent = '看準紅線附近的時機，按下「敲下去」。';
-    var again = document.createElement('button');
-    again.className = 'btn';
-    again.textContent = '再來一次';
-    again.style.display = 'none';
-    body.appendChild(gauge); body.appendChild(btn); body.appendChild(res); body.appendChild(again);
-
-    var start = null;
-    function loop(ts) {
-      if (!mini.running) return;
-      if (start === null) start = ts;
-      var t = ((ts - start) % 1600) / 1600;           // 1.6 秒來回一趟
-      var pos = t < 0.5 ? t * 2 : (1 - t) * 2;
-      mini.pos = pos * 100;
-      mark.style.left = mini.pos + '%';
-      mini.raf = requestAnimationFrame(loop);
-    }
-    function startRun() {
-      mini.running = true; start = null;
-      mini.raf = requestAnimationFrame(loop);
-      btn.disabled = false;
-      again.style.display = 'none';
-      res.textContent = '敲！';
-    }
-    btn.addEventListener('click', function () {
-      if (!mini.running) return;
-      mini.running = false;
-      cancelAnimationFrame(mini.raf);
-      var p = mini.pos;
-      var out, msg;
-      if (p >= SMITH.good[0] && p <= SMITH.good[1]) { out = '上上'; msg = '火候正好，做出一把精鋼刀，掌櫃笑著收下。'; }
-      else if (p >= SMITH.ok[0] && p <= SMITH.ok[1]) { out = '中'; msg = '打出一支鐵槍頭，還算堪用。'; }
-      else { out = '差'; msg = '敲偏了，只打出幾根鐵釘，下次再來。'; }
-      res.textContent = '結果：' + out + '。' + msg;
-      btn.disabled = true;
-      again.style.display = '';
-    });
-    again.addEventListener('click', function () {
-      res.textContent = '看準紅線附近的時機，按下「敲下去」。';
-      startRun();
-      mini.running = true;
-    });
-    mini.running = true;
-    mini.raf = requestAnimationFrame(loop);
-    state.mini = mini;
-    btn.disabled = false;
+  function openBag() {
+    var body = $('popBody');
+    $('popName').textContent = '小背包';
+    $('popLine').textContent = '';
+    var icon = $('popIcon');
+    icon.className = 'hidden';
+    LifeGames.renderBag(body);
+    $('pop').classList.remove('hidden');
   }
 
   function closePop() {
-    if (state.mini) { state.mini.running = false; cancelAnimationFrame(state.mini.raf); state.mini = null; }
+    LifeGames.stop();
     $('pop').classList.add('hidden');
   }
 
@@ -430,6 +392,7 @@
     $('zoomOut').addEventListener('click', function () { setZoom(state.zoom / 1.25); });
     $('popClose').addEventListener('click', closePop);
     $('pop').addEventListener('click', function (e) { if (e.target === $('pop')) closePop(); });
+    $('wallet').addEventListener('click', function () { openBag(); });
 
     vp.addEventListener('pointerdown', function (e) {
       state.drag = { x: e.clientX, y: e.clientY, ox: state.ox, oy: state.oy };
