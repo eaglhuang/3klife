@@ -19258,5 +19258,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10726.md",
     "title": "PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3669",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
+    "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",
+    "category": "task"
   }
 ]
