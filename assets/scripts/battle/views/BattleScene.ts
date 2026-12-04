@@ -467,7 +467,10 @@ export class BattleScene extends Component {
       this.hud?.setEnemyGeneralId(egId);
       this.hud?.setPlayerName(pg.name);
       this.hud?.setEnemyName(eg.name);
-      this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name));
+      // 關卡名優先取語系字串（battle.encounter.name.<id>）；查不到才退回資料表的中文名
+      const stageKey = `battle.encounter.name.${encounter?.id ?? ''}`;
+      const stageLoc = services().i18n.t(stageKey);
+      this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name, stageLoc !== stageKey ? stageLoc : undefined));
       this.hud?.setBattleEnvironment?.(this.ctrl.state.weather, services().session.gameTime.currentSeason);
       // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
       const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;

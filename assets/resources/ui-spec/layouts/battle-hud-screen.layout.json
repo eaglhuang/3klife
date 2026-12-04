@@ -125,6 +125,7 @@
                     "name": "BattleHudScreen_div_7",
                     "width": "100%",
                     "height": 40,
+                    "textKey": "battle.hud.stage_title_default",
                     "text": "虎牢關之戰",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_7",
                     "id": "StageTitleLabel"
