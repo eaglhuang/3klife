@@ -66,10 +66,11 @@
   }
 
   // 同一店的武將錯開站位，避免三人疊成一顆頭（地圖單位，每人相距 28）
+  // 間距 100 地圖單位（812x375 下約 68px，頭像 52px，留縫）；奇數位再下移 14，錯開成斜排
   function slotOffset(ch) {
     var same = chars.filter(function (o) { return o.data.home === ch.data.home; });
     var k = same.indexOf(ch), n = same.length;
-    return (k - (n - 1) / 2) * 28;
+    return { x: (k - (n - 1) / 2) * 100, y: (k % 2) * 14 };
   }
 
   // ---------- 建立武將 ----------
@@ -103,7 +104,7 @@
       var ch = { data: c, el: el, tok: tok, talk: talk, x: start[0], y: start[1], path: [], target: null, wait: 1 + i * 0.7, speed: pace.speed, pause: pace.pause, hold: 0, flip: false, moving: undefined, talkT: null };
       return ch;
     });
-    chars.forEach(function (ch) { ch.target = findShop(ch.data.home); ch.off = slotOffset(ch); });
+    chars.forEach(function (ch) { ch.target = findShop(ch.data.home); ch.slot = slotOffset(ch); });
   }
 
   // 找人列：點頭像，鏡頭移過去
@@ -147,8 +148,8 @@
   }
 
   function planTo(ch, shop) {
-    var off = shop.id === ch.data.home ? (ch.off || 0) : 0;   // 回自家店門口時站自己的位子
-    var door = [shop._door[0] + off, shop._door[1]];
+    var sl = shop.id === ch.data.home && ch.slot ? ch.slot : { x: 0, y: 0 };   // 回自家店門口時站自己的位子
+    var door = [shop._door[0] + sl.x, shop._door[1] + sl.y];
     var a = nearestWalk(ch.x, ch.y), b = nearestWalk(door[0], door[1]);
     var path = [];
     if (a !== b) path.push(a, b);
@@ -233,7 +234,8 @@
   function initialPlace() {
     chars.forEach(function (ch) {
       var home = findShop(ch.data.home) || shops[0];
-      ch.x = home._door[0] + (ch.off || 0); ch.y = home._door[1];
+      var sl = ch.slot || { x: 0, y: 0 };
+      ch.x = home._door[0] + sl.x; ch.y = home._door[1] + sl.y;
       place(ch);
     });
   }

@@ -161,7 +161,7 @@
     }
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointerleave', up);
+    // 手指或滑鼠離開按鈕不結算；有 pointer capture 時仍由 pointerup 收尾
     btn.addEventListener('pointercancel', function () {   // 觸控被系統接走：算中斷，不給酒
       if (!holding) return;
       holding = false; cancelAnimationFrame(raf); done = true;
