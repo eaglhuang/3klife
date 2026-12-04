@@ -1,0 +1,84 @@
+{
+  "schema": "life-proto.shop-games.v1",
+  "note": "店面小玩法定義（雛型，文案暫定）。每間店一種玩法手感；gain 為各結果的獎勵：item 進小背包、silver 銀兩、prof 熟練度。",
+  "start": { "silver": 100 },
+  "shops": {
+    "smithy": {
+      "game": "timing",
+      "title": "鍛造鋪",
+      "host": "zhang_fei",
+      "hostLine": "火候到了，來敲幾下？",
+      "help": "看準紅線附近的時機，按下「敲下去」。",
+      "good": [42, 58],
+      "ok": [30, 70],
+      "gain": {
+        "good": { "item": "精鋼刀", "silver": 40, "prof": 3, "msg": "火候正好，掌櫃笑著收下。" },
+        "ok": { "item": "鐵槍頭", "silver": 15, "prof": 2, "msg": "還算堪用。" },
+        "bad": { "item": "鐵釘", "silver": 4, "prof": 1, "msg": "敲偏了，只打出幾根鐵釘。" }
+      }
+    },
+    "wine": {
+      "game": "hold",
+      "title": "酒肆",
+      "host": "huang_zhong",
+      "hostLine": "打一壺，不貴。酒要慢慢打，別急。",
+      "help": "按住「打酒」讓酒慢慢注入，鬆手時停在中間那段最香。",
+      "good": [62, 78],
+      "ok": [[50, 62], [78, 88]],
+      "gain": {
+        "good": { "item": "陳年酒", "silver": 36, "prof": 3, "msg": "酒香醇厚，客人直說好。" },
+        "ok": { "item": "薄酒", "silver": 14, "prof": 2, "msg": "淡了點，也能賣。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "不是灑了就是太淡，只賺了點小錢。" }
+      }
+    },
+    "pharmacy": {
+      "game": "herbs",
+      "title": "藥鋪",
+      "host": "xiao_qiao",
+      "hostLine": "頭痛還是腰痠？說來看看，我幫你配。",
+      "help": "照方子的藥性，把三味藥材點出來。點錯三次就收手。",
+      "gain": {
+        "good": { "item": "藥包（上）", "silver": 30, "prof": 3, "msg": "三味全對，藥性很正。" },
+        "ok": { "item": "藥包（中）", "silver": 14, "prof": 2, "msg": "大致對了，能用。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "抓錯了幾味，只能給你看看。" }
+      }
+    },
+    "cloth": {
+      "game": "sequence",
+      "title": "布莊",
+      "host": "diao_chan",
+      "hostLine": "絲線剛到，看看這段色樣，照著織就好。",
+      "help": "先看絲線依序亮起的顏色，再照同樣順序點回去。",
+      "colors": ["赤", "青", "黃", "墨"],
+      "length": 4,
+      "gain": {
+        "good": { "item": "上等布", "silver": 40, "prof": 3, "msg": "一匹好布，花紋整齊。" },
+        "ok": { "item": "粗布", "silver": 18, "prof": 2, "msg": "織得粗了點，還能穿。" },
+        "bad": { "item": "破布", "silver": 5, "prof": 1, "msg": "線亂了，只剩幾塊破布。" }
+      }
+    },
+    "carpentry": {
+      "game": "measure",
+      "title": "木工坊",
+      "host": "zhang_liao",
+      "hostLine": "木料要量準，差一點椅子就晃。",
+      "help": "墨線只亮一下，記住位置。墨線淡去後拖動鋸尺對齊，再按「下鋸」。",
+      "range": [30, 85],
+      "gain": {
+        "good": { "item": "上等木料", "silver": 36, "prof": 3, "msg": "切口平整，準得很。" },
+        "ok": { "item": "短料", "silver": 14, "prof": 2, "msg": "稍微短了一點，留著當小件。" },
+        "bad": { "item": "木屑", "silver": 3, "prof": 1, "msg": "鋸歪了，只掃到一堆木屑。" }
+      }
+    }
+  },
+  "herbs": [
+    { "name": "黃芪", "tag": "補氣" },
+    { "name": "當歸", "tag": "活血" },
+    { "name": "茯苓", "tag": "安神" },
+    { "name": "甘草", "tag": "潤喉" },
+    { "name": "薄荷", "tag": "清涼" },
+    { "name": "枸杞", "tag": "明目" },
+    { "name": "山楂", "tag": "消食" },
+    { "name": "陳皮", "tag": "理氣" }
+  ]
+}
