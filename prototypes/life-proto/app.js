@@ -84,7 +84,8 @@
       });
       charsEl.appendChild(el);
       var start = home._door || [600, 240];
-      var ch = { data: c, el: el, tok: tok, talk: talk, x: start[0], y: start[1], path: [], target: null, wait: 1 + i * 0.7, speed: 70 + (i % 4) * 6, flip: false, moving: undefined, talkT: null };
+      var pace = c.pace || { speed: 20, pause: 0.4 };
+      var ch = { data: c, el: el, tok: tok, talk: talk, x: start[0], y: start[1], path: [], target: null, wait: 1 + i * 0.7, speed: pace.speed, pause: pace.pause, hold: 0, flip: false, moving: undefined, talkT: null };
       return ch;
     });
     chars.forEach(function (ch) { ch.target = findShop(ch.data.home); });
@@ -150,6 +151,12 @@
   }
 
   function step(ch, dt) {
+    if (ch.hold > 0) {                       // 走到半路停下看看四周
+      ch.hold -= dt;
+      setMoving(ch, false);
+      place(ch);
+      return;
+    }
     if (ch.wait > 0) {
       ch.wait -= dt;
       setMoving(ch, false);
@@ -164,8 +171,11 @@
       ch.x = p.x; ch.y = p.y;
       ch.path.shift();
       if (ch.path.length === 0) {
-        ch.wait = 3 + Math.random() * 4;   // 停在店前一陣子
+        ch.wait = 4 + Math.random() * 5;   // 停在店前一陣子
         if (Math.random() < 0.6) mumble(ch); // 停下時偶爾冒一句
+        setMoving(ch, false);
+      } else if (Math.random() < ch.pause) {
+        ch.hold = 1.2 + Math.random() * 2.2; // 依個性偶爾在半路停下
         setMoving(ch, false);
       }
     } else {
@@ -183,6 +193,8 @@
     if (ch.moving === on) return;
     ch.moving = on;
     ch.tok.className = 'tok ' + (on ? 'walk' : 'idle');
+    if (on) ch.tok.style.animationDuration = (0.36 * 24 / ch.speed).toFixed(3) + 's';  // 步伐節奏跟速度走
+    else ch.tok.style.animationDuration = '';
   }
 
   function pickNext(ch) {

@@ -2,23 +2,329 @@
   "schema": "life-proto.characters.v1",
   "note": "頭像來源：男角 8 位為 artwork/chibi-art-library/source 的 Q 版全身圖裁切（臉部框、透明底、256px）；男角 guan_yu／huang_zhong／liu_bei／zhang_fei 為 assets/resources/sprites/generals/chibi 執行期 Q 版裁切（暫代）；大喬／小喬／貂蟬為 art/qhead-batch-prog-2-10280 分支 Q 頭（該批次未通過 PM 風格統一，待重畫，暫代）；步練師／蔡文姬／關銀屏尚無 Q 版，維持寫實頭像暫代。待 Grok／小豆提供正式 Q 版大頭照後換檔。",
   "characters": [
-    {"id":"cao_cao","name":"曹操","gender":"m","head":"assets/heads/m_cao_cao.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"merchant","lines":{"morning":"早，今天的公文先放我桌上。","day":"事情多，但都能處理。","night":"夜深了，還在想事。"}},
-    {"id":"zhuge_liang","name":"諸葛亮","gender":"m","head":"assets/heads/m_zhuge_liang.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"bookshop","lines":{"morning":"早，我來看看新書。","day":"這本書裡的布局很有意思。","night":"燈還亮著，再想一想。"}},
-    {"id":"lu_bu","name":"呂布","gender":"m","head":"assets/heads/m_lu_bu.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"armory","lines":{"morning":"早，來練槍？","day":"誰敢跟我比比看？","night":"睡不著，去校場走走。"}},
-    {"id":"gan_ning","name":"甘寧","gender":"m","head":"assets/heads/m_gan_ning.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"wine","lines":{"morning":"早，先來一壺。","day":"喝酒要配好菜才痛快。","night":"再一杯，不醉不歸。"}},
-    {"id":"xiahou_dun","name":"夏侯惇","gender":"m","head":"assets/heads/m_xiahou_dun.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"armory","lines":{"morning":"刀要先磨好。","day":"兵器行的老闆手藝不錯。","night":"今天的刀都收好了。"}},
-    {"id":"yu_jin","name":"于禁","gender":"m","head":"assets/heads/m_yu_jin.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"bank","lines":{"morning":"早，衙門開門了。","day":"公事要按規矩來。","night":"明天的案卷先整理好。"}},
-    {"id":"zhang_he","name":"張郃","gender":"m","head":"assets/heads/m_zhang_he.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"stable","lines":{"morning":"早，馬已經餵過了。","day":"這匹馬跑得很穩。","night":"馬廄的燈別忘了關。"}},
-    {"id":"zhang_liao","name":"張遼","gender":"m","head":"assets/heads/m_zhang_liao.png","headSource":"artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）","home":"gamble","lines":{"morning":"早，有人約下棋嗎？","day":"棋要下得快，也要想得深。","night":"今天輸贏不計，明天再來。"}},
-    {"id":"guan_yu","name":"關羽","gender":"m","head":"assets/heads/m_guan_yu.png","headSource":"assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）","home":"teahouse","lines":{"morning":"早，先喝口熱茶。","day":"茶要慢慢品，急不得。","night":"茶涼了，改明天再泡。"}},
-    {"id":"liu_bei","name":"劉備","gender":"m","head":"assets/heads/m_liu_bei.png","headSource":"assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）","home":"grocer","lines":{"morning":"早，要買什麼？","day":"鹽跟布都要補一些。","night":"明天還要採買，先記下來。"}},
-    {"id":"zhang_fei","name":"張飛","gender":"m","head":"assets/heads/m_zhang_fei.png","headSource":"assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）","home":"inn","lines":{"morning":"早，吃飽才有力氣！","day":"湯好喝，再來一碗！","night":"吃飽了，睡覺！"}},
-    {"id":"huang_zhong","name":"黃忠","gender":"m","head":"assets/heads/m_huang_zhong.png","headSource":"assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）","home":"carriage","lines":{"morning":"早，車要先檢查輪子。","day":"出城的路不好走，慢點。","night":"車馬都歇著了。"}},
-    {"id":"da_qiao","name":"大喬","gender":"f","head":"assets/heads/f_da_qiao.png","headSource":"art/qhead-batch-prog-2-10280 Q 頭（批次未過 PM 統一，暫代）","home":"cosmetic","lines":{"morning":"早，胭脂今天試哪個色？","day":"這個顏色很襯妳。","night":"晚上的妝要淡一點。"}},
-    {"id":"xiao_qiao","name":"小喬","gender":"f","head":"assets/heads/f_xiao_qiao.png","headSource":"art/qhead-batch-prog-2-10280 Q 頭（批次未過 PM 統一，暫代）","home":"cloth","lines":{"morning":"早，布匹剛到，我先看看。","day":"這塊紗很輕，適合夏天。","night":"布要收進箱子裡。"}},
-    {"id":"bu_lian_shi","name":"步練師","gender":"f","head":"assets/heads/f_bu_lian_shi.png","headSource":"寫實頭像（尚無 Q 版，暫代）","home":"pharmacy","lines":{"morning":"早，藥酒要換新的。","day":"這味藥材要泡得久些。","night":"夜裡就別喝太多。"}},
-    {"id":"cai_wenji","name":"蔡文姬","gender":"f","head":"assets/heads/f_cai_wenji.png","headSource":"寫實頭像（尚無 Q 版，暫代）","home":"bookshop","lines":{"morning":"早，有新的詩集嗎？","day":"這首曲子我抄下來。","night":"月色很好，適合讀書。"}},
-    {"id":"diao_chan","name":"貂蟬","gender":"f","head":"assets/heads/f_diao_chan.png","headSource":"art/qhead-batch-prog-2-10280 Q 頭（批次未過 PM 統一，暫代）","home":"opera","lines":{"morning":"早，茶亭的風很舒服。","day":"坐一會兒，看人來人往。","night":"燈籠亮了，真好看。"}},
-    {"id":"guan_yin_ping","name":"關銀屏","gender":"f","head":"assets/heads/f_guan_yin_ping.png","headSource":"寫實頭像（尚無 Q 版，暫代）","home":"armory","lines":{"morning":"早，我來練練身手。","day":"槍要練得穩，不能急。","night":"收工了，明天再來。"}}
+    {
+      "id": "cao_cao",
+      "name": "曹操",
+      "gender": "m",
+      "head": "assets/heads/m_cao_cao.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "merchant",
+      "lines": {
+        "morning": "早，今天的公文先放我桌上。",
+        "day": "事情多，但都能處理。",
+        "night": "夜深了，還在想事。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 24,
+        "pause": 0.35
+      }
+    },
+    {
+      "id": "zhuge_liang",
+      "name": "諸葛亮",
+      "gender": "m",
+      "head": "assets/heads/m_zhuge_liang.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "bookshop",
+      "lines": {
+        "morning": "早，我來看看新書。",
+        "day": "這本書裡的布局很有意思。",
+        "night": "燈還亮著，再想一想。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 12,
+        "pause": 0.6
+      }
+    },
+    {
+      "id": "lu_bu",
+      "name": "呂布",
+      "gender": "m",
+      "head": "assets/heads/m_lu_bu.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "armory",
+      "lines": {
+        "morning": "早，來練槍？",
+        "day": "誰敢跟我比比看？",
+        "night": "睡不著，去校場走走。"
+      },
+      "pace": {
+        "tier": "brisk",
+        "speed": 46,
+        "pause": 0.2
+      }
+    },
+    {
+      "id": "gan_ning",
+      "name": "甘寧",
+      "gender": "m",
+      "head": "assets/heads/m_gan_ning.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "wine",
+      "lines": {
+        "morning": "早，先來一壺。",
+        "day": "喝酒要配好菜才痛快。",
+        "night": "再一杯，不醉不歸。"
+      },
+      "pace": {
+        "tier": "brisk",
+        "speed": 44,
+        "pause": 0.2
+      }
+    },
+    {
+      "id": "xiahou_dun",
+      "name": "夏侯惇",
+      "gender": "m",
+      "head": "assets/heads/m_xiahou_dun.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "armory",
+      "lines": {
+        "morning": "刀要先磨好。",
+        "day": "兵器行的老闆手藝不錯。",
+        "night": "今天的刀都收好了。"
+      },
+      "pace": {
+        "tier": "brisk",
+        "speed": 42,
+        "pause": 0.2
+      }
+    },
+    {
+      "id": "yu_jin",
+      "name": "于禁",
+      "gender": "m",
+      "head": "assets/heads/m_yu_jin.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "bank",
+      "lines": {
+        "morning": "早，衙門開門了。",
+        "day": "公事要按規矩來。",
+        "night": "明天的案卷先整理好。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 22,
+        "pause": 0.4
+      }
+    },
+    {
+      "id": "zhang_he",
+      "name": "張郃",
+      "gender": "m",
+      "head": "assets/heads/m_zhang_he.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "stable",
+      "lines": {
+        "morning": "早，馬已經餵過了。",
+        "day": "這匹馬跑得很穩。",
+        "night": "馬廄的燈別忘了關。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 20,
+        "pause": 0.4
+      }
+    },
+    {
+      "id": "zhang_liao",
+      "name": "張遼",
+      "gender": "m",
+      "head": "assets/heads/m_zhang_liao.png",
+      "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
+      "home": "gamble",
+      "lines": {
+        "morning": "早，有人約下棋嗎？",
+        "day": "棋要下得快，也要想得深。",
+        "night": "今天輸贏不計，明天再來。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 26,
+        "pause": 0.3
+      }
+    },
+    {
+      "id": "guan_yu",
+      "name": "關羽",
+      "gender": "m",
+      "head": "assets/heads/m_guan_yu.png",
+      "headSource": "assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）",
+      "home": "teahouse",
+      "lines": {
+        "morning": "早，先喝口熱茶。",
+        "day": "茶要慢慢品，急不得。",
+        "night": "茶涼了，改明天再泡。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 24,
+        "pause": 0.3
+      }
+    },
+    {
+      "id": "liu_bei",
+      "name": "劉備",
+      "gender": "m",
+      "head": "assets/heads/m_liu_bei.png",
+      "headSource": "assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）",
+      "home": "grocer",
+      "lines": {
+        "morning": "早，要買什麼？",
+        "day": "鹽跟布都要補一些。",
+        "night": "明天還要採買，先記下來。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 14,
+        "pause": 0.55
+      }
+    },
+    {
+      "id": "zhang_fei",
+      "name": "張飛",
+      "gender": "m",
+      "head": "assets/heads/m_zhang_fei.png",
+      "headSource": "assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）",
+      "home": "inn",
+      "lines": {
+        "morning": "早，吃飽才有力氣！",
+        "day": "湯好喝，再來一碗！",
+        "night": "吃飽了，睡覺！"
+      },
+      "pace": {
+        "tier": "brisk",
+        "speed": 50,
+        "pause": 0.15
+      }
+    },
+    {
+      "id": "huang_zhong",
+      "name": "黃忠",
+      "gender": "m",
+      "head": "assets/heads/m_huang_zhong.png",
+      "headSource": "assets/resources/sprites/generals/chibi 執行期 Q 版半身裁切（暫代）",
+      "home": "carriage",
+      "lines": {
+        "morning": "早，車要先檢查輪子。",
+        "day": "出城的路不好走，慢點。",
+        "night": "車馬都歇著了。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 20,
+        "pause": 0.4
+      }
+    },
+    {
+      "id": "da_qiao",
+      "name": "大喬",
+      "gender": "f",
+      "head": "assets/heads/f_da_qiao.png",
+      "headSource": "art/qhead-batch-prog-2-10280 Q 頭（批次未過 PM 統一，暫代）",
+      "home": "cosmetic",
+      "lines": {
+        "morning": "早，胭脂今天試哪個色？",
+        "day": "這個顏色很襯妳。",
+        "night": "晚上的妝要淡一點。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 13,
+        "pause": 0.6
+      }
+    },
+    {
+      "id": "xiao_qiao",
+      "name": "小喬",
+      "gender": "f",
+      "head": "assets/heads/f_xiao_qiao.png",
+      "headSource": "art/qhead-batch-prog-2-10280 Q 頭（批次未過 PM 統一，暫代）",
+      "home": "cloth",
+      "lines": {
+        "morning": "早，布匹剛到，我先看看。",
+        "day": "這塊紗很輕，適合夏天。",
+        "night": "布要收進箱子裡。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 15,
+        "pause": 0.55
+      }
+    },
+    {
+      "id": "bu_lian_shi",
+      "name": "步練師",
+      "gender": "f",
+      "head": "assets/heads/f_bu_lian_shi.png",
+      "headSource": "寫實頭像（尚無 Q 版，暫代）",
+      "home": "pharmacy",
+      "lines": {
+        "morning": "早，藥酒要換新的。",
+        "day": "這味藥材要泡得久些。",
+        "night": "夜裡就別喝太多。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 12,
+        "pause": 0.65
+      }
+    },
+    {
+      "id": "cai_wenji",
+      "name": "蔡文姬",
+      "gender": "f",
+      "head": "assets/heads/f_cai_wenji.png",
+      "headSource": "寫實頭像（尚無 Q 版，暫代）",
+      "home": "bookshop",
+      "lines": {
+        "morning": "早，有新的詩集嗎？",
+        "day": "這首曲子我抄下來。",
+        "night": "月色很好，適合讀書。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 14,
+        "pause": 0.6
+      }
+    },
+    {
+      "id": "diao_chan",
+      "name": "貂蟬",
+      "gender": "f",
+      "head": "assets/heads/f_diao_chan.png",
+      "headSource": "art/qhead-batch-prog-2-10280 Q 頭（批次未過 PM 統一，暫代）",
+      "home": "opera",
+      "lines": {
+        "morning": "早，茶亭的風很舒服。",
+        "day": "坐一會兒，看人來人往。",
+        "night": "燈籠亮了，真好看。"
+      },
+      "pace": {
+        "tier": "stroll",
+        "speed": 19,
+        "pause": 0.45
+      }
+    },
+    {
+      "id": "guan_yin_ping",
+      "name": "關銀屏",
+      "gender": "f",
+      "head": "assets/heads/f_guan_yin_ping.png",
+      "headSource": "寫實頭像（尚無 Q 版，暫代）",
+      "home": "armory",
+      "lines": {
+        "morning": "早，我來練練身手。",
+        "day": "槍要練得穩，不能急。",
+        "night": "收工了，明天再來。"
+      },
+      "pace": {
+        "tier": "dawdle",
+        "speed": 16,
+        "pause": 0.5
+      }
+    }
   ]
 }
