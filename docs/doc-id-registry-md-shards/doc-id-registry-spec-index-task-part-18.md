@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-03
+> 生成日期: 2026-12-04
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -45,3 +45,6 @@
 | `doc_task_3633` | docs/agent-briefs/tasks/PROG/PROG-2-10655.md | [PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少 |
 | `doc_task_3634` | docs/agent-briefs/tasks/PROG/PROG-2-10667.md | [PROG-2-10667] 提交 Cocos MCP 埠號 28113 |
 | `doc_task_3637` | docs/agent-briefs/tasks/PROG/PROG-2-10683.md | [PROG-2-10683] 家族傳承雙層規格書納入分片管理 |
+| `doc_task_3641` | docs/agent-briefs/tasks/PROG/PROG-2-10697.md | [PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫 |
+| `doc_task_3642` | docs/agent-briefs/tasks/PROG/PROG-2-10674.md | [PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來 |
+| `doc_task_3643` | docs/tasks/PROG-2-10669_task.md | PROG-2-10669 敵方三星名將天生虎符與招降移交 |

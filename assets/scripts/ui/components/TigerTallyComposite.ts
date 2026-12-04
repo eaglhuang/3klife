@@ -67,6 +67,8 @@ const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
 /** 狀態小標：第一枚右緣與卡右緣的距離，留給右上角的稀有度字樣（PROG-2-10583） */
+/** 缺額帶 Graphics 上次重畫時的幾何鍵（寬×高）。兵糧每次變動都會整批重刷，幾何沒變就不 clear 重畫（PROG-2-10697）。 */
+const _shortBandDrawKey = new WeakMap<Graphics, string>();
 const STATE_TAG_RARITY_INSET = 38;
 /** 狀態小標最多同時顯示幾枚（第三列起會壓到共鳴字樣） */
 const STATE_TAG_MAX_SHOWN = 2;
@@ -417,13 +419,17 @@ export class TigerTallyComposite extends CompositePanel {
         const h = 12 + lines.length * 24;
         band.getComponent(UITransform)!.setContentSize(cw - 12, h);
         const g = band.getComponent(Graphics)!;
-        g.clear();
-        g.fillColor = new Color(132, 32, 28, 235);
-        g.strokeColor = new Color(238, 120, 104, 255);
-        g.lineWidth = 2;
-        g.roundRect(-(cw - 12) / 2, -h / 2, cw - 12, h, 6);
-        g.fill();
-        g.stroke();
+        const drawKey = `${cw - 12}x${h}`;
+        if (_shortBandDrawKey.get(g) !== drawKey) {
+            g.clear();
+            g.fillColor = new Color(132, 32, 28, 235);
+            g.strokeColor = new Color(238, 120, 104, 255);
+            g.lineWidth = 2;
+            g.roundRect(-(cw - 12) / 2, -h / 2, cw - 12, h, 6);
+            g.fill();
+            g.stroke();
+            _shortBandDrawKey.set(g, drawKey);
+        }
         band.setPosition(0, 4, 0);
         band.children.forEach((n, i) => {
             n.active = i < lines.length;

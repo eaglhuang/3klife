@@ -19162,5 +19162,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10683.md",
     "title": "[PROG-2-10683] 家族傳承雙層規格書納入分片管理",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3641",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10697.md",
+    "title": "[PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3642",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10674.md",
+    "title": "[PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3643",
+    "path": "docs/tasks/PROG-2-10669_task.md",
+    "title": "PROG-2-10669 敵方三星名將天生虎符與招降移交",
+    "category": "task"
   }
 ]
