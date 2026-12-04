@@ -226,6 +226,17 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.isTrue(nextDay.items.length > 0, '隔天晨報仍整理看過的日誌');
     });
 
+    suite.test('奇遇：付不起的選項鈕灰掉並寫出缺的資源；木材夠才可選（缺口 2）', () => {
+        const pending: SeasonChronicleState = { season: 1, trend: WORLD_TRENDS.wei, gossip: [], encounterId: 'BLACKSMITH', encounterChoice: null, read: true };
+        const noWood = seasonChronicleView(pending, '春', null, undefined, { gold: 1000, food: 0, wood: 0 });
+        assert.isFalse(noWood.enabled.btnEncounterA, '木材 0 時「出資重鑄」不可點');
+        assert.isTrue(noWood.texts.encounterOptionALabel.includes('缺木材'), '標籤寫出缺木材');
+        assert.isTrue(noWood.enabled.btnEncounterB, '打發離去不耗資源，照常可點');
+        const enough = seasonChronicleView(pending, '春', null, undefined, { gold: 1000, food: 0, wood: 50 });
+        assert.isTrue(enough.enabled.btnEncounterA, '木材 50 時可點');
+        assert.isFalse(enough.texts.encounterOptionALabel.includes('缺'));
+    });
+
     suite.test('彈窗：版面節點齊全；開窗即已讀；未抉擇不能收起；付不起只提示；抉擇後隱藏選項並顯示結果', async () => {
         const ids = layoutIds();
         for (const id of ['chronicleTitle', 'chronicleTrend', 'chronicleGossip', 'encounterTitle', 'encounterDesc', 'encounterNote', 'btnEncounterA', 'btnEncounterB', 'btnCloseChronicle', 'encounterOptionALabel', 'encounterOptionBLabel']) {
