@@ -29,7 +29,6 @@ import { SolidBackground } from './SolidBackground';
 import { isVitalityBarGrayed, vitalityBarRatio } from '../../core/systems/VitalityBarView';
 import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio } from '../../core/systems/FortressBarView';
 import { foodLabelText } from '../../core/systems/FoodLabelText';
-import { turnLabelText } from '../../core/systems/TimeUpJudgement';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
 import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
@@ -825,7 +824,11 @@ export class BattleHUDComposite extends CompositePanel {
 
     private _setTurn(turn: number): void {
         // 關卡自訂時限時顯示分母「第 3/15 回合」（PROG-2-9423）
-        if (this._turnLabel) this._turnLabel.string = turnLabelText(turn, services().battle?.getDisplayTurnLimit?.() ?? null);
+        const limit = services().battle?.getDisplayTurnLimit?.() ?? null;
+        const i18n = services().i18n;
+        if (this._turnLabel) this._turnLabel.string = limit && limit > 0
+            ? i18n.t('battle.hud.turn_limit', String(Math.min(turn, limit)), String(limit))
+            : i18n.t('battle.hud.turn', String(turn));
     }
 
     private _setFood(food: number, maxFood: number): void {

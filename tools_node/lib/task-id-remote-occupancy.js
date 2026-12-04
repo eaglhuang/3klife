@@ -124,7 +124,9 @@ function collectBaseRefIds(root, baseRef, prefix, policy, map) {
       }));
     }
   }
-  const grep = runGit(root, ['grep', '-h', '-o', '-E', `${prefix}-[0-9]{4,}`, baseRef, '--', ...paths]);
+  // Task-store entries only: a `"id": "<ID>"` field. Free-text mentions in
+  // descriptions or notes are not a registered card.
+  const grep = runGit(root, ['grep', '-h', '-o', '-E', taskStoreIdPattern(prefix), baseRef, '--', ...paths]);
   if (grep.ok) {
     collectTokens(grep.stdout, prefix, (taskId) => addSource(map, taskId, {
       kind: 'base-ref',
@@ -133,21 +135,53 @@ function collectBaseRefIds(root, baseRef, prefix, policy, map) {
   }
 }
 
+function taskStoreIdPattern(prefix) {
+  return `"id"[[:space:]]*:[[:space:]]*"${escapeRegExp(prefix)}-[0-9]{4,}"`;
+}
+
+/**
+ * Occupancy from unmerged branches counts only real card evidence: a task-card
+ * file whose basename is the id, or an `"id"` field added to a task store on
+ * that commit. Commit-message text (e.g. "fix ... PROG-2-9999") is a mention,
+ * not a claim, and is ignored.
+ */
 function collectUnmergedIds(root, baseRef, prefix, policy, map) {
   const selectors = Array.isArray(policy.unmergedRefSelectors) ? policy.unmergedRefSelectors : [];
-  if (selectors.length === 0) return;
+  const scanPaths = Array.isArray(policy.baseScanPaths) ? policy.baseScanPaths : [];
+  if (selectors.length === 0 || scanPaths.length === 0) return;
   const limit = Number(policy.unmergedCommitLimit) || 3000;
+  const idRegex = new RegExp(`^${escapeRegExp(prefix)}-\\d{4,}$`);
   const log = runGit(root, [
     'log', ...selectors, '--not', baseRef,
-    `--max-count=${limit}`, '--format=%x1e%h%x1f%B', '--name-only',
+    `--max-count=${limit}`, '--format=%x1e%h', '-p', '-U0', '--no-color',
+    `-G${escapeRegExp(prefix)}-[0-9]`, '--', ...scanPaths,
   ]);
   if (!log.ok) return;
+  const storeIdField = new RegExp(`"id"\\s*:\\s*"(${escapeRegExp(prefix)}-\\d{4,})"`);
   for (const record of log.stdout.split('\x1e').filter((chunk) => chunk.trim())) {
-    const [sha, body = ''] = record.split('\x1f');
-    collectTokens(body, prefix, (taskId) => addSource(map, taskId, {
-      kind: 'unmerged-commit',
-      detail: `commit ${sha.trim()}`,
-    }));
+    const lines = record.split(/\r?\n/);
+    const sha = lines[0].trim();
+    let file = null;
+    for (const line of lines.slice(1)) {
+      if (line.startsWith('+++ ')) {
+        const target = line.slice(4).trim();
+        file = target.startsWith('b/') ? target.slice(2) : null;
+        continue;
+      }
+      if (!file || !line.startsWith('+')) continue;
+      const added = line.slice(1);
+      let taskId = null;
+      if (file.endsWith('.md')) {
+        const base = path.posix.basename(file, '.md');
+        if (idRegex.test(base)) taskId = base;
+      } else {
+        const match = storeIdField.exec(added);
+        if (match && idRegex.test(match[1])) taskId = match[1];
+      }
+      if (taskId) {
+        addSource(map, taskId, { kind: 'unmerged-commit', detail: `commit ${sha} (${file})` });
+      }
+    }
   }
 }
 

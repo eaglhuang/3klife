@@ -69,6 +69,7 @@ import { resolveTallyDeployMod, toTallyCommander, TallyCommanderInfo } from '../
 import { resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
 import { buildTallyCardCatalog, type TallyDeployRef } from '../../core/config/TallyCardCatalog';
 import { buildAiTallyPool, allocateAiTallies } from '../../core/systems/AiTallyPool';
+import { nativeTallyTacticOf } from '../../core/systems/EnemyNativeTally';
 import { starStatMultiplier, tallyBattleOutcome } from '../../core/systems/TigerTallyStar';
 import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBonus';
 import { applyTallyPassive } from '../shared/TallyPassive';
@@ -212,6 +213,8 @@ export class BattleController {
   public sortieLineupIds: ReadonlyArray<string> = [];
   /** 本場出陣過的虎符 id（PROG-2-0573：戰後依此結算戰鬥經驗） */
   private readonly _deployedTallyIds = new Set<string>();
+  /** 敵將天生虎符（兵種（虎符）系統規則 7）：本場只帶一張，綁在該兵種第一次出兵的部隊上 */
+  private enemyNativeTally: { tacticId: string; troopType: TroopType; unitName: string; bound: boolean } | null = null;
   /** 出征軍勢 / 糧草帳本；null = 舊版 demo 戰鬥（不扣軍勢） */
   private sortie: SortieState | null = null;
   private previewSortie = false;
@@ -367,6 +370,7 @@ export class BattleController {
     this.enemyAi.deployPreference = resolveAiDeployPreference(enemyGeneral.aiDeployPreference, battleTactic);
     this.enemyAi.iq = null;
     this.enemyAi.tallyTroopTypes = [];
+    this.enemyNativeTally = null;
     this.flowStateMachine.reset();
     this.flowStateMachine.startBattle();
     this.turnManager.resetForBattle();
@@ -1026,6 +1030,38 @@ export class BattleController {
       .filter(tally => AI_USABLE_TYPES.includes(tally.troopType as TroopType));
     const tallies = allocateAiTallies({ templateId: enemy.id, troopAptitude: enemy.troopAptitude }, pool, difficulty);
     this.enemyAi.tallyTroopTypes = tallies.map(tally => tally.troopType as TroopType);
+    // 天生虎符只綁到該兵種本來就出兵的第一隊（見 takeEnemyNativeTally），不改出兵清單與順序
+    this.enemyNativeTally = this.resolveEnemyNativeTally(enemy.id);
+  }
+
+  /** 敵將天生虎符：查對照表（enemy-native-tallies.json），目錄沒有或兵種不在 AI 可用清單就不配 */
+  private resolveEnemyNativeTally(generalId: string): { tacticId: string; troopType: TroopType; unitName: string; bound: boolean } | null {
+    const tacticId = nativeTallyTacticOf(generalId);
+    const card = tacticId ? buildTallyCardCatalog().get(tacticId) : undefined;
+    if (!tacticId || !card || card.isDisabled || !AI_USABLE_TYPES.includes(card.unitType as TroopType)) return null;
+    return { tacticId, troopType: card.unitType as TroopType, unitName: card.unitName, bound: false };
+  }
+
+  /** 取出敵將天生虎符要綁的那一隊：兵種相符且尚未綁過 */
+  private takeEnemyNativeTally(type: TroopType): { tacticId: string; unitName: string } | null {
+    const native = this.enemyNativeTally;
+    if (!native || native.bound || native.troopType !== type) return null;
+    native.bound = true;
+    return { tacticId: native.tacticId, unitName: native.unitName };
+  }
+
+  /** 敵方天生虎符綁到部隊上：被動、戰法適性、主將倍率沿用玩家虎符的綁定路徑；星級視為 1★（不改數值） */
+  private bindEnemyNativeTally(unit: TroopUnit, tacticId: string): void {
+    const profile = buildTallyCardCatalog().get(tacticId)?.affinity ?? null;
+    const general = this.state.getGeneral(Faction.Enemy);
+    const commander: TallyCommanderInfo | null = general ? toTallyCommander(general.id, general.gender) : null;
+    unit.tallyId = `enemy-native:${tacticId}`;
+    unit.tallyStarMultiplier = starStatMultiplier(1);
+    unit.tallyTemplateId = tacticId;
+    applyTallyPassive(unit, tacticId);
+    unit.commanderUid = commander?.uid ?? null;
+    unit.tallyAffinity = (lane, depth) =>
+      resolveTallyDeployMod(profile, commander, this.state.getCell(lane, depth)?.terrain ?? null);
   }
 
   /** 本場帳本是 QA 預覽補的模擬帳本（PROG-2-9711）：可部署、可委任，戰後不寫回存檔 */
@@ -1884,7 +1920,9 @@ export class BattleController {
           defenseEngineerReinforce: this.state.siegeDefender === Faction.Player ? defenseReinforceAllowance(this.defenseBattleConfig, this.state.defenseEngineersReinforced) : 0,
           random: () => services().session.randomSource(),
           spawnEnemyUnit: (type, lane, depth, unitName) => {
-            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, unitName);
+            const native = unitName === undefined ? this.takeEnemyNativeTally(type) : null;
+            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName);
+            if (native) this.bindEnemyNativeTally(unit, native.tacticId);
             this.turnManager.markUnitDeployed(unit.id);
             return unit;
           },
