@@ -167,5 +167,13 @@ export function createStreetEntrySuite(): TestSuite {
         }
     });
 
+    suite.test('領獎存檔：市井入口領到後先存檔（await session.save），且在標記已領之後', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/life/cocos/LifeStreetEntry.ts'), 'utf8');
+        const start = src.indexOf('claimReward: async () => {');
+        assert.isTrue(start >= 0, '找不到 claimReward 區塊');
+        const body = src.slice(start, start + 400);
+        assert.isTrue(/if \(r\.ok\) \{[\s\S]*markStreetRewardClaimed\(\);[\s\S]*await s\.session\.save\(\);/.test(body), '領獎成功後沒有 await 存檔');
+    });
+
     return suite;
 }
