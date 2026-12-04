@@ -19246,5 +19246,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10701.md",
     "title": "[PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3660",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10724.md",
+    "title": "[PROG-2-10724] 戰鬥音效重播修正：節流以實際音檔為 key（稽核 1203）",
+    "category": "task"
   }
 ]
