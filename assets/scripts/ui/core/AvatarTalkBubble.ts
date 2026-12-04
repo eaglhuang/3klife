@@ -135,6 +135,13 @@ export function showAvatarBubbleText(anchor: Node, text: string, holdSec: number
 
 /** 立刻關掉泡泡（離開畫面、開面板時可呼叫） */
 export function hideAvatarTalk(): void {
+    closeBubble('hide');
+}
+
+/** 泡泡收掉的原因：點泡泡（tap）、停留時間到（timeout）、程式呼叫隱藏（hide） */
+export type AvatarBubbleCloseReason = 'tap' | 'timeout' | 'hide';
+
+function closeBubble(reason: AvatarBubbleCloseReason): void {
     _holdUntil = 0;
     _current = null;
     stopWatch();
@@ -204,7 +211,7 @@ function ensureBubble(root: Node): Node {
     ring.active = false;
     node.addChild(ring);
     // 點泡泡就關掉（泡泡只吃泡泡範圍內的點擊，不擋其他按鈕）
-    node.on(Node.EventType.TOUCH_END, () => hideAvatarTalk());
+    node.on(Node.EventType.TOUCH_END, () => closeBubble('tap'));
     root.addChild(node);
     _bubble = node;
     return node;
@@ -388,9 +395,7 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
     if (_hideTimer) clearTimeout(_hideTimer);
     _hideTimer = setTimeout(() => {
         _hideTimer = null;
-        _current = null;
-        stopWatch();
-        if (_bubble?.isValid) _bubble.active = false;
+        closeBubble('timeout');
     }, holdSec * 1000);
 }
 
