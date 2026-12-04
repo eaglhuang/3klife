@@ -16,6 +16,8 @@ import { BloodlineTreePanel } from '../../panels/BloodlineTreePanel';
 import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion, ds3ContentScale, type Ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
 import type { PopupSpeakerPlacement } from '../../core/PopupGeneralSpeaker';
 import { BLOODLINE_VIEW_TOGGLE_NODE, ensureBloodlineViewToggle, refreshBloodlineViewToggle } from '../BloodlineTreeViewToggle';
+import { paintLineageTreePage, type LineageTextTranslator } from '../lineage/LineageTreePageView';
+import type { LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
 
 export const DS3_BLOODLINE_TREE_NODE_NAME = 'Ds3BloodlineTree';
 
@@ -196,4 +198,29 @@ export function ensureDs3BloodlineTree(host: Node, subjectName: string, clanTier
     const toggle = root.getChildByName(BLOODLINE_VIEW_TOGGLE_NODE);
     if (toggle) refreshBloodlineViewToggle(toggle, panel);
     return panel;
+}
+
+/** 命分頁舊 14 人樹的節點：代數容器、代數標題、連線、主體頭像、圖例、簡化／專家切換鈕 */
+const OLD_TREE_NODE_NAMES: readonly string[] = [
+    'Gen1Container', 'Gen2Container', 'Gen3Container',
+    'GenLabel_1', 'GenLabel_2', 'GenLabel_3', 'GenLabel_Subject',
+    'TargetPortrait', 'LineGraphics', BLOODLINE_VIEW_TOGGLE_NODE,
+    ...LEGEND.items.map((_, i) => `Legend_${i}`),
+];
+
+/**
+ * 命分頁（DS3 預設版面）改畫傳承 7 格（PROG-2-10688）：隱藏舊 14 人樹的卡片列與圖例，7 格畫在左區。
+ * 每次刷新都要在 ensureDs3BloodlineTree 之後呼叫（該函式會重新打開代數標題）。
+ * 面板的代數容器參照一併清掉，BloodlineTreePanel 之後就不會再把舊卡打開。
+ */
+export function showDs3LineageTreePage(panel: BloodlineTreePanel, vm: LineageTreePageViewModel, translate: LineageTextTranslator): Node {
+    const root = panel.node;
+    panel.gen1Container = null;
+    panel.gen2Container = null;
+    panel.gen3Container = null;
+    for (const name of OLD_TREE_NODE_NAMES) {
+        const node = root.getChildByName(name);
+        if (node) node.active = false;
+    }
+    return paintLineageTreePage(root, vm, translate);
 }

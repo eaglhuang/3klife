@@ -72,15 +72,19 @@ export interface LineageTreePageViewModel {
     pickHint: LineageTreeText | null;
 }
 
-/** 版面錨點：row 0 最上（前輩）、1 中（傳承師）、2 最下（本人）。 */
+/**
+ * 版面錨點：row 0 最上（前輩）、1 中（傳承師）、2 最下（本人）。
+ * 前輩四格等距排在 0.125／0.375／0.625／0.875，相鄰中心距 0.25 × 寬；傳承師置於各自兩位前輩的正中央。
+ * 格寬上限為 0.22 × 寬（見 LineageTreeCellLayout），故同排相鄰格不會重疊。
+ */
 const SLOT_ANCHORS: ReadonlyArray<{ role: LineageTreeCellRole; mentorSlot: 1 | 2 | null; xFrac: number; yFrac: number }> = [
     { role: 'self', mentorSlot: null, xFrac: 0.5, yFrac: 0.8 },
-    { role: 'mentor', mentorSlot: null, xFrac: 0.3, yFrac: 0.45 },
-    { role: 'mentor', mentorSlot: null, xFrac: 0.7, yFrac: 0.45 },
-    { role: 'predecessor', mentorSlot: 1, xFrac: 0.15, yFrac: 0.1 },
-    { role: 'predecessor', mentorSlot: 1, xFrac: 0.45, yFrac: 0.1 },
-    { role: 'predecessor', mentorSlot: 2, xFrac: 0.55, yFrac: 0.1 },
-    { role: 'predecessor', mentorSlot: 2, xFrac: 0.85, yFrac: 0.1 },
+    { role: 'mentor', mentorSlot: null, xFrac: 0.25, yFrac: 0.5 },
+    { role: 'mentor', mentorSlot: null, xFrac: 0.75, yFrac: 0.5 },
+    { role: 'predecessor', mentorSlot: 1, xFrac: 0.125, yFrac: 0.2 },
+    { role: 'predecessor', mentorSlot: 1, xFrac: 0.375, yFrac: 0.2 },
+    { role: 'predecessor', mentorSlot: 2, xFrac: 0.625, yFrac: 0.2 },
+    { role: 'predecessor', mentorSlot: 2, xFrac: 0.875, yFrac: 0.2 },
 ];
 
 const TITLE_KEYS: Readonly<Record<Exclude<TeacherTitleId, 'none'>, string>> = {
