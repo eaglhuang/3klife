@@ -12,6 +12,7 @@ import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
 import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
 import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
 import { createEndTurnDeployGateSuite } from './EndTurnDeployGate.test';
+import { createDeployMoveGateSuite } from './DeployMoveGate.test';
 import { createAutoEndTurnHintSuite } from './AutoEndTurnHint.test';
 import { createBattleRematchParamsSuite } from './BattleRematchParams.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
@@ -124,6 +125,7 @@ if (typeof window === 'undefined') {
     runner.register(createYearEndRankingServiceSuite());
     runner.register(createBondingSuccessServiceSuite());
     runner.register(createEndTurnDeployGateSuite());
+    runner.register(createDeployMoveGateSuite());
     runner.register(createAutoEndTurnHintSuite());
     runner.register(createBattleRematchParamsSuite());
     runner.register(createBondingAndEpithetPanelSuite());
