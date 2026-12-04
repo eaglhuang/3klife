@@ -35,6 +35,8 @@ body.t-night #tint { background: linear-gradient(rgba(10,20,50,.45), rgba(5,10,3
 body.t-night .slbl { opacity: .55; }
 
 /* shop hotspots (點擊層，在角色之下) */
+#art { position: absolute; inset: 0; pointer-events: none; }
+.bld { position: absolute; height: auto; display: block; pointer-events: none; }
 #shops { position: absolute; inset: 0; }
 .shop { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 6px; }
 .shop:hover, .shop:focus-visible { background: rgba(255, 230, 150, .18); outline: 2px solid rgba(255, 230, 150, .8); }

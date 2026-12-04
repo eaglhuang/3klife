@@ -133,8 +133,8 @@
       "line": "存銀子、借銀子，都在這裡。"
     },
     {
-      "id": "armory",
-      "name": "兵器行",
+      "id": "armor",
+      "name": "防具鋪",
       "box": [
         1050,
         22,
@@ -142,7 +142,12 @@
         116
       ],
       "skill": null,
-      "line": "刀槍都磨過了。"
+      "line": "刀槍護甲，都替你試過合不合身。",
+      "art": {
+        "asset": "assets/buildings/armor.png",
+        "scale": 1.25,
+        "dy": 4
+      }
     },
     {
       "id": "cloth",
@@ -154,7 +159,12 @@
         206
       ],
       "skill": null,
-      "line": "絲綢剛進貨，看看要不要。"
+      "line": "絲綢剛進貨，看看要不要。",
+      "art": {
+        "asset": "assets/buildings/cloth.png",
+        "scale": 1.5,
+        "dy": 4
+      }
     },
     {
       "id": "smithy",
@@ -166,7 +176,12 @@
         206
       ],
       "skill": "smithing",
-      "line": "火候到了，來敲幾下？"
+      "line": "火候到了，來敲幾下？",
+      "art": {
+        "asset": "assets/buildings/smithy.png",
+        "scale": 1.25,
+        "dy": 4
+      }
     },
     {
       "id": "carpentry",
@@ -286,7 +301,8 @@
         384
       ],
       "skill": null,
-      "line": "要去外地嗎？車子已經備好。"
+      "line": "要去外地嗎？車子已經備好。",
+      "closed": "尚未開張，車馬行過些日子再來。"
     },
     {
       "id": "stable",
@@ -298,7 +314,12 @@
         384
       ],
       "skill": null,
-      "line": "這匹馬很溫順。"
+      "line": "這匹馬很溫順。",
+      "art": {
+        "asset": "assets/buildings/stable.png",
+        "scale": 1.25,
+        "dy": 4
+      }
     },
     {
       "id": "horsemarket",

@@ -12,6 +12,7 @@
       "lines": {
         "morning": "早，今天的公文先放我桌上。",
         "day": "事情多，但都能處理。",
+        "evening": "今天生意不錯，收工前再盤一次帳。",
         "night": "夜深了，還在想事。"
       },
       "pace": {
@@ -30,6 +31,7 @@
       "lines": {
         "morning": "早，我來看看新書。",
         "day": "這本書裡的布局很有意思。",
+        "evening": "燈點上了，書還能再看一頁。",
         "night": "燈還亮著，再想一想。"
       },
       "pace": {
@@ -44,10 +46,11 @@
       "gender": "m",
       "head": "assets/heads/m_lu_bu.png",
       "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
-      "home": "armory",
+      "home": "armor",
       "lines": {
         "morning": "早，來練槍？",
         "day": "誰敢跟我比比看？",
+        "evening": "天黑了，該回去歇著了。",
         "night": "睡不著，去校場走走。"
       },
       "pace": {
@@ -66,6 +69,7 @@
       "lines": {
         "morning": "早，先來一壺。",
         "day": "喝酒要配好菜才痛快。",
+        "evening": "收攤前最後一壺，給自己留著。",
         "night": "再一杯，不醉不歸。"
       },
       "pace": {
@@ -80,10 +84,11 @@
       "gender": "m",
       "head": "assets/heads/m_xiahou_dun.png",
       "headSource": "artwork/chibi-art-library/source Q 版全身圖臉部裁切（暫代，透明底）",
-      "home": "armory",
+      "home": "armor",
       "lines": {
         "morning": "刀要先磨好。",
         "day": "兵器行的老闆手藝不錯。",
+        "evening": "夕陽照在刀上，亮得很。",
         "night": "今天的刀都收好了。"
       },
       "pace": {
@@ -102,6 +107,7 @@
       "lines": {
         "morning": "早，衙門開門了。",
         "day": "公事要按規矩來。",
+        "evening": "錢莊要關門了，明天再來。",
         "night": "明天的案卷先整理好。"
       },
       "pace": {
@@ -120,6 +126,7 @@
       "lines": {
         "morning": "早，馬已經餵過了。",
         "day": "這匹馬跑得很穩。",
+        "evening": "馬吃飽了，我也該吃飯了。",
         "night": "馬廄的燈別忘了關。"
       },
       "pace": {
@@ -138,6 +145,7 @@
       "lines": {
         "morning": "早，有人約下棋嗎？",
         "day": "棋要下得快，也要想得深。",
+        "evening": "天黑了，賭坊才剛熱起來。",
         "night": "今天輸贏不計，明天再來。"
       },
       "pace": {
@@ -156,6 +164,7 @@
       "lines": {
         "morning": "早，先喝口熱茶。",
         "day": "茶要慢慢品，急不得。",
+        "evening": "茶涼了，換一壺熱的。",
         "night": "茶涼了，改明天再泡。"
       },
       "pace": {
@@ -174,6 +183,7 @@
       "lines": {
         "morning": "早，要買什麼？",
         "day": "鹽跟布都要補一些。",
+        "evening": "收攤了，今天雜貨都賣光了。",
         "night": "明天還要採買，先記下來。"
       },
       "pace": {
@@ -192,6 +202,7 @@
       "lines": {
         "morning": "早，吃飽才有力氣！",
         "day": "湯好喝，再來一碗！",
+        "evening": "客人都進屋了，我也該歇了。",
         "night": "吃飽了，睡覺！"
       },
       "pace": {
@@ -210,6 +221,7 @@
       "lines": {
         "morning": "早，車要先檢查輪子。",
         "day": "出城的路不好走，慢點。",
+        "evening": "車子都回來了，明天一早再出發。",
         "night": "車馬都歇著了。"
       },
       "pace": {
@@ -228,6 +240,7 @@
       "lines": {
         "morning": "早，胭脂今天試哪個色？",
         "day": "這個顏色很襯妳。",
+        "evening": "夕陽下胭脂特別好看。",
         "night": "晚上的妝要淡一點。"
       },
       "pace": {
@@ -246,6 +259,7 @@
       "lines": {
         "morning": "早，布匹剛到，我先看看。",
         "day": "這塊紗很輕，適合夏天。",
+        "evening": "布匹收進來，明天接著織。",
         "night": "布要收進箱子裡。"
       },
       "pace": {
@@ -264,6 +278,7 @@
       "lines": {
         "morning": "早，藥酒要換新的。",
         "day": "這味藥材要泡得久些。",
+        "evening": "藥爐還溫著，回家路上小心。",
         "night": "夜裡就別喝太多。"
       },
       "pace": {
@@ -282,6 +297,7 @@
       "lines": {
         "morning": "早，有新的詩集嗎？",
         "day": "這首曲子我抄下來。",
+        "evening": "書頁翻到夕陽西下。",
         "night": "月色很好，適合讀書。"
       },
       "pace": {
@@ -300,6 +316,7 @@
       "lines": {
         "morning": "早，茶亭的風很舒服。",
         "day": "坐一會兒，看人來人往。",
+        "evening": "戲散了，明天還有新段子。",
         "night": "燈籠亮了，真好看。"
       },
       "pace": {
@@ -314,10 +331,11 @@
       "gender": "f",
       "head": "assets/heads/f_guan_yin_ping.png",
       "headSource": "寫實頭像（尚無 Q 版，暫代）",
-      "home": "armory",
+      "home": "armor",
       "lines": {
         "morning": "早，我來練練身手。",
         "day": "槍要練得穩，不能急。",
+        "evening": "天色暗了，回家前把兵器擦一擦。",
         "night": "收工了，明天再來。"
       },
       "pace": {

@@ -4,7 +4,7 @@
   var MAP_W = 1200, MAP_H = 449;           // 街景座標（與 data/shops.json 的 mapSize 一致）
 
   var $ = function (id) { return document.getElementById(id); };
-  var vp = $('vp'), stage = $('stage'), shopsEl = $('shops'), charsEl = $('chars'), labelsEl = $('labels'), rosterEl = $('roster');
+  var vp = $('vp'), stage = $('stage'), artEl = $('art'), shopsEl = $('shops'), charsEl = $('chars'), labelsEl = $('labels'), rosterEl = $('roster');
   var state = { period: 'day', zoom: 1, ox: 0, oy: 0, cw: 0, ch: 0, drag: null, moved: false };
   var shops = [], chars = [], walkPoints = [];
   var glideT = null;
@@ -48,6 +48,18 @@
       });
       shopsEl.appendChild(btn);
 
+      // 建築貼圖（位置、縮放全由 shops.json 的 art 決定；點擊仍只走上方熱點）
+      if (s.art) {
+        var w = (b[2] - b[0]) * s.art.scale, img = document.createElement('img');
+        img.className = 'bld';
+        img.alt = '';
+        img.src = s.art.asset;
+        img.style.left = (((b[0] + b[2]) / 2 - w / 2) / MAP_W * 100) + '%';
+        img.style.top = ((b[3] + s.art.dy - w) / MAP_H * 100) + '%';
+        img.style.width = (w / MAP_W * 100) + '%';
+        artEl.appendChild(img);
+      }
+
       // 店名牌放在獨立層，蓋在角色之上
       var lbl = document.createElement('span');
       lbl.className = 'slbl' + (s.skill ? ' has-skill' : '');
@@ -67,10 +79,15 @@
 
   // 同一店的武將錯開站位，避免三人疊成一顆頭（地圖單位，每人相距 28）
   // 間距 100 地圖單位（812x375 下約 68px，頭像 52px，留縫）；奇數位再下移 14，錯開成斜排
+  // 整組站位若超出地圖，整組向地圖內側平移（保持間距），不單獨夾在邊界
   function slotOffset(ch) {
     var same = chars.filter(function (o) { return o.data.home === ch.data.home; });
     var k = same.indexOf(ch), n = same.length;
-    return { x: (k - (n - 1) / 2) * 100, y: (k % 2) * 14 };
+    var door = findShop(ch.data.home);
+    var cx = door ? door._door[0] : MAP_W / 2;
+    var half = (n - 1) / 2 * 100 + 40;                       // 頭像半寬留 40
+    var center = Math.min(MAP_W - half, Math.max(half, cx));
+    return { x: center - cx + (k - (n - 1) / 2) * 100, y: (k % 2) * 14 };
   }
 
   // ---------- 建立武將 ----------
@@ -286,7 +303,7 @@
       icon.className = 'hidden';
       var p = document.createElement('div');
       p.className = 'hint';
-      p.textContent = '（這家的小互動還沒做，之後換上）';
+      p.textContent = s.closed || '（這家的小互動還沒做，之後換上）';
       body.appendChild(p);
     }
     $('pop').classList.remove('hidden');
