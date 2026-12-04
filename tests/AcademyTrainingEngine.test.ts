@@ -12,6 +12,7 @@ import {
     academyStatTotal,
     clampAcademyStats,
     createAcademySnapshot,
+    failureRateForVigor,
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import {
@@ -149,7 +150,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('MIDTERM@12,COMING_OF_AGE@24,GRADUATION@36', seen.join(','));
         assert.equals('STRENGTH', state.midtermPolicy);
         assert.equals(ACADEMY_GENERIC_RITE_OPTIONS[0], state.learnedTactics[0]);
-        assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).join(','));
+        // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
+        assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).filter((t) => t !== '訓練失敗').join(','));
     });
 
     suite.test('有打斷點時只接受 RESOLVE_INTERRUPT，選項必須在候選中', () => {
@@ -299,6 +301,38 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         const r4 = new AcademyAntiSLManager(store).recover()!;
         assert.equals(JSON.stringify(r3.snapshot.stats), JSON.stringify(r4.snapshot.stats), '再中斷也不會變好');
         assert.equals(0, new AcademyAntiSLManager(store).acknowledge().sessionCrashCounter);
+    });
+
+    suite.test('訓練失敗率分段：>70 為 0；30～70 由 1% 到 15%；<30 由 20% 到 60%（精力分段模型 §3）', () => {
+        assert.equals(0, failureRateForVigor(100));
+        assert.isTrue(Math.abs(failureRateForVigor(70) - 0.01) < 1e-9);
+        assert.isTrue(Math.abs(failureRateForVigor(50) - 0.08) < 1e-9);
+        assert.isTrue(Math.abs(failureRateForVigor(30) - 0.15) < 1e-9);
+        assert.isTrue(Math.abs(failureRateForVigor(15) - 0.4) < 1e-9);
+        assert.isTrue(Math.abs(failureRateForVigor(0) - 0.6) < 1e-9);
+    });
+
+    suite.test('精力充足（> 70）的訓練不擲骰，不會失敗', () => {
+        const next = resolveAcademyAction(createAcademySnapshot(ADMISSION), { actionType: 'TRAIN', targetStat: 'str' });
+        assert.equals(0, next.chronicles.filter((c) => c.title === '訓練失敗').length);
+    });
+
+    suite.test('精力耗盡時訓練會失敗：失敗零增益，但精力照扣；同一輸入結果相同', () => {
+        let snap: AcademyStateSnapshot = createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 });
+        let failures = 0;
+        for (let i = 0; i < 10; i++) {
+            const beforeTotal = academyStatTotal(snap.stats);
+            const beforeFailures = snap.chronicles.filter((c) => c.title === '訓練失敗').length;
+            snap = resolveAcademyAction(snap, { actionType: 'TRAIN', targetStat: 'str' });
+            const failedNow = snap.chronicles.filter((c) => c.title === '訓練失敗').length > beforeFailures;
+            if (failedNow) {
+                failures++;
+                assert.equals(beforeTotal, academyStatTotal(snap.stats));
+            }
+        }
+        assert.isTrue(failures > 0);
+        const replay = resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' });
+        assert.equals(JSON.stringify(replay), JSON.stringify(resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' })));
     });
 
     return suite;

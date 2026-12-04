@@ -213,6 +213,19 @@ export interface AcademyTrainOutcome {
     mentor: AcademyMentorTrainEffect | null;
 }
 
+/**
+ * 訓練失敗率（精力分段，學府精力消耗失敗率分段模型規格書 §3）。
+ * 精力 > 70 為 0%；30～70 由 1% 線性升到 15%；< 30 由 20% 升到 60%（0 精力封頂）。
+ */
+export function failureRateForVigor(vigor: number): number {
+    if (vigor > 70) return 0;
+    if (vigor >= 30) return 0.01 + ((70 - vigor) / 40) * 0.14;
+    return 0.2 + ((30 - Math.max(0, vigor)) / 30) * 0.4;
+}
+
+/** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */
+const FAILURE_RATE_DENOMINATOR = 10000;
+
 function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): AcademyTrainOutcome {
     const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng) : { statBonusPct: 100, extraEnergyCost: 0, gimmickLogs: [] };
     const mentor = result.mentorEffect ?? null;
@@ -220,16 +233,23 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const rawPct = Math.floor((result.statBonusPct * (mentor?.bonusPct ?? 100)) / 100);
     const bonusPct = state.resonanceLockTurns > 0 ? Math.min(100, rawPct) : rawPct;
     const variance = rng.nextInt(ACADEMY_TUNING.trainVarianceRange, 'train-variance');
+    // 失敗判定用行動當下的精力（扣精力之前）；精力充足（> 70）時不擲骰，不影響既有骰流
+    const failRate = failureRateForVigor(state.energy);
+    const failed = failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
     const efficiency = ACADEMY_CONTROL_EFFICIENCY_PCT[state.controlMode];
     const bias = 100 + (ACADEMY_STAT_BIAS_PCT[state.academyId][target] ?? 0);
     const policy = midtermPolicyPct(state, target);
     const legacy = 100 + (state.legacySupport?.statBonusPct[target] ?? 0);
-    const gain = Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000);
+    // 失敗＝零增益，但精力照常扣（規格 §4）
+    const gain = failed ? 0 : Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000);
     addAcademyStatCapped(state.stats, target, gain);
+    if (failed) {
+        state.chronicles.push({ turn: state.currentTurn, title: '訓練失敗', description: `${target} 本回合訓練失敗，沒有增益`, highlightScore: 0 });
+    }
     const policyEnergy = state.midtermPolicy === 'BALANCE' ? ACADEMY_TUNING.midtermBalanceExtraEnergy : 0;
     state.energy = clampEnergy(state.energy - ACADEMY_TUNING.trainEnergyCost - result.extraEnergyCost - policyEnergy, state.energyMax);
     return {
-        resonance: state.resonanceLockTurns === 0 && bonusPct >= ACADEMY_TUNING.resonanceThresholdPct,
+        resonance: !failed && state.resonanceLockTurns === 0 && bonusPct >= ACADEMY_TUNING.resonanceThresholdPct,
         mentor,
     };
 }
