@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-05",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -12005,7 +12005,7 @@
         ]
       },
       "battle": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
@@ -12057,13 +12057,24 @@
           {
             "version": "0006",
             "file": "battle/diao_chan__貂蟬__battle_0006.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "6c81f60d88dada032bcf0c736a824286854e52f035875aded9c13b69cd0db85c",
             "canvas": "1024x1536 RGBA",
             "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
             "poseSelection": "沿用已選動態姿勢；斜步旋身、持扇前格擋",
             "weaponClass": "embroidered dance fan",
-            "note": "折扇扇骨以樞軸放射排列；雙手、鞋履及扇面完整入鏡，透明邊界已於125px/250px縮圖檢查。"
+            "note": "折扇扇骨以樞軸放射排列；雙手、鞋履及扇面完整入鏡，透明邊界已於125px/250px縮圖檢查。 PM rejected for hand/foot anatomy, weight support, and torso direction; retained as immutable history."
+          },
+          {
+            "version": "0007",
+            "file": "battle/diao_chan__貂蟬__battle_0007.png",
+            "status": "review-pending",
+            "sha256": "09355be5364886f56a954b7609c2bbba739916d3ac36b8e255a7ebc2986fc34c",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
+            "poseSelection": "左腳前踏重心落前、右腳後撤外開約45度；持扇左手前格擋，軀幹自然同向旋轉",
+            "weaponClass": "embroidered dance fan",
+            "note": "按 PM 退件重畫；縮圖檢查雙手拇指與手臂連接、前後腳支撐和地面接觸、胸胯臉方向及自然腰轉。"
           }
         ]
       },
