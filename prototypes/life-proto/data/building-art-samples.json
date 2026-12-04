@@ -1,112 +1,15 @@
 {
   "schema": "life-proto.building-art-samples.v1",
   "status": "draft-layout-for-PM-review",
-  "coordinateSpace": "street-ground.jpg pixel coordinates; origin at upper-left",
+  "coordinateSpace": "clean street-ground.jpg pixel coordinates; origin at upper-left",
   "mapSize": [
     1200,
     800
   ],
   "view": "three-quarter elevated view, consistent upper-left light",
   "sourceFormat": "life-proto.shops.v2 uses mapSize and box [x0,y0,x1,y1]; this sample keeps pixel-space coordinates and records position, renderSize and clickArea",
-  "note": "依 PM 示意提出 13 類建築的初版位置與點擊範圍；stable／horsemarket 對應待 PM 裁定，所有位置仍待 PM 最終確認。馬廄樣張目前對應 stable。",
+  "note": "PM 2026-12-04 17:00 ruling: deliver the nine new shop types in deliverySequence. The ground plate is empty dirt and paving only; each shop is a separate transparent PNG. The review composite shows only these nine shops. Existing stable sample is reused for both stable and horsemarket; earlier sample storefronts are not included in this composite. Positions and placement sizes remain proposals for PM review.",
   "buildings": [
-    {
-      "id": "smithy",
-      "name": "鐵匠鋪",
-      "asset": "assets/buildings/smithy.png",
-      "nativeSize": [
-        768,
-        768
-      ],
-      "position": [
-        15,
-        20
-      ],
-      "renderSize": [
-        160,
-        160
-      ],
-      "clickArea": [
-        28,
-        36,
-        162,
-        164
-      ],
-      "placementStatus": "proposed-for-PM-review"
-    },
-    {
-      "id": "armory",
-      "name": "兵器鋪",
-      "asset": "assets/buildings/armory.png",
-      "nativeSize": [
-        768,
-        768
-      ],
-      "position": [
-        205,
-        15
-      ],
-      "renderSize": [
-        160,
-        160
-      ],
-      "clickArea": [
-        218,
-        31,
-        352,
-        159
-      ],
-      "placementStatus": "proposed-for-PM-review"
-    },
-    {
-      "id": "armor",
-      "name": "防具鋪",
-      "asset": "assets/buildings/armor.png",
-      "nativeSize": [
-        768,
-        768
-      ],
-      "position": [
-        395,
-        15
-      ],
-      "renderSize": [
-        170,
-        170
-      ],
-      "clickArea": [
-        409,
-        32,
-        551,
-        168
-      ],
-      "placementStatus": "proposed-for-PM-review",
-      "idStatus": "pm-directed-id"
-    },
-    {
-      "id": "cloth",
-      "name": "布莊",
-      "asset": "assets/buildings/cloth.png",
-      "nativeSize": [
-        768,
-        512
-      ],
-      "position": [
-        585,
-        25
-      ],
-      "renderSize": [
-        190,
-        127
-      ],
-      "clickArea": [
-        600,
-        38,
-        760,
-        139
-      ],
-      "placementStatus": "proposed-for-PM-review"
-    },
     {
       "id": "wine",
       "name": "酒肆",
@@ -116,20 +19,25 @@
         768
       ],
       "position": [
-        805,
-        15
+        60,
+        25
       ],
       "renderSize": [
         160,
         160
       ],
       "clickArea": [
-        818,
-        31,
-        952,
-        159
+        73,
+        41,
+        207,
+        169
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        134,
+        128
+      ],
+      "batchOrder": 1
     },
     {
       "id": "pharmacy",
@@ -140,20 +48,25 @@
         768
       ],
       "position": [
-        1000,
-        15
+        515,
+        25
       ],
       "renderSize": [
         170,
         170
       ],
       "clickArea": [
-        1014,
-        32,
-        1156,
-        168
+        529,
+        42,
+        671,
+        178
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        142,
+        136
+      ],
+      "batchOrder": 2
     },
     {
       "id": "carpentry",
@@ -164,44 +77,54 @@
         768
       ],
       "position": [
-        10,
-        515
+        970,
+        25
       ],
       "renderSize": [
         155,
         155
       ],
       "clickArea": [
-        22,
-        531,
-        153,
-        655
+        982,
+        41,
+        1113,
+        165
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        131,
+        124
+      ],
+      "batchOrder": 3
     },
     {
-      "id": "stable",
-      "name": "馬廄",
-      "asset": "assets/buildings/stable.png",
+      "id": "armory",
+      "name": "兵器鋪",
+      "asset": "assets/buildings/armory.png",
       "nativeSize": [
         768,
         768
       ],
       "position": [
-        180,
-        490
+        60,
+        300
       ],
       "renderSize": [
-        180,
-        180
+        160,
+        160
       ],
       "clickArea": [
-        194,
-        508,
-        346,
-        652
+        73,
+        316,
+        207,
+        444
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        134,
+        128
+      ],
+      "batchOrder": 4
     },
     {
       "id": "carriage",
@@ -212,20 +135,25 @@
         768
       ],
       "position": [
-        360,
-        505
+        515,
+        300
       ],
       "renderSize": [
         165,
         165
       ],
       "clickArea": [
-        373,
-        522,
-        512,
-        654
+        528,
+        317,
+        667,
+        449
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        139,
+        132
+      ],
+      "batchOrder": 5
     },
     {
       "id": "pawn",
@@ -236,21 +164,26 @@
         768
       ],
       "position": [
-        530,
-        505
+        970,
+        300
       ],
       "renderSize": [
         160,
         160
       ],
       "clickArea": [
-        543,
-        521,
-        677,
-        649
+        983,
+        316,
+        1117,
+        444
       ],
       "placementStatus": "proposed-for-PM-review",
-      "idStatus": "pm-directed-id"
+      "idStatus": "pm-directed-id",
+      "suggestedPlacementSizePx": [
+        134,
+        128
+      ],
+      "batchOrder": 6
     },
     {
       "id": "bath",
@@ -261,20 +194,25 @@
         768
       ],
       "position": [
-        700,
-        490
+        60,
+        560
       ],
       "renderSize": [
         170,
         170
       ],
       "clickArea": [
-        714,
-        507,
-        856,
-        643
+        74,
+        577,
+        216,
+        713
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        142,
+        136
+      ],
+      "batchOrder": 7
     },
     {
       "id": "storytell",
@@ -285,20 +223,25 @@
         768
       ],
       "position": [
-        875,
-        515
+        515,
+        560
       ],
       "renderSize": [
         150,
         150
       ],
       "clickArea": [
-        887,
-        530,
-        1013,
-        650
+        527,
+        575,
+        653,
+        695
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        126,
+        120
+      ],
+      "batchOrder": 8
     },
     {
       "id": "gamble",
@@ -309,20 +252,53 @@
         768
       ],
       "position": [
-        1035,
-        495
+        970,
+        560
       ],
       "renderSize": [
         155,
         155
       ],
       "clickArea": [
-        1047,
-        511,
-        1178,
-        635
+        982,
+        576,
+        1113,
+        700
       ],
-      "placementStatus": "proposed-for-PM-review"
+      "placementStatus": "proposed-for-PM-review",
+      "suggestedPlacementSizePx": [
+        131,
+        124
+      ],
+      "batchOrder": 9
     }
-  ]
+  ],
+  "deliverySequence": [
+    [
+      "wine",
+      "pharmacy",
+      "carpentry"
+    ],
+    [
+      "armory",
+      "carriage"
+    ],
+    [
+      "pawn",
+      "bath",
+      "storytell",
+      "gamble"
+    ]
+  ],
+  "placementSizeLabel": "suggested width × depth in pixels",
+  "assetReuse": {
+    "stable": {
+      "asset": "assets/buildings/stable.png",
+      "reuseForIds": [
+        "stable",
+        "horsemarket"
+      ],
+      "approvedSample": true
+    }
+  }
 }
