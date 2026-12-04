@@ -11958,11 +11958,17 @@
             "version": "0005",
             "file": "avatars/diao_chan__貂蟬__avatar_0005.png",
             "status": "review-pending",
-            "sha256": "dc09b5f4ac6a220124186e0c483c7aa1680294373d33c935dc33ff0262936064",
+            "sha256": "939caca17afdbaca7bd3dd3feaff55364043801715ca71df34574e5397c31f72",
             "canvas": "720x720 RGBA",
-            "sourceBustFile": "busts/diao_chan__貂蟬__bust_0005.png",
-            "method": "generated centered square avatar guided by the revised half-body portrait; uniform resize to formal canvas",
-            "note": "頭部輪廓左右置中於±3%容差內（不計高髮髻與飾物）；保留貂蟬紅棕髮、月牙與牡丹識別，雙肩可見，下緣至肩線；125px縮圖自查。"
+            "method": "crop-only from standing_0005; uniform resize; no redraw or design changes",
+            "note": "頭部與髮型直接沿用 standing_0005 原圖像素；未重畫或改設計；依原構圖裁成方形。",
+            "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            }
           }
         ],
         "activeVersion": "0005"
@@ -12084,12 +12090,18 @@
             "version": "0005",
             "file": "busts/diao_chan__貂蟬__bust_0005.png",
             "status": "review-pending",
-            "sha256": "516c70ed4f75af33b7a3c044bfcff2700b6b3ffe9c54c8df9b45147a0a962a21",
+            "sha256": "268299173cd082d99ed7c77bfdfd22444db6ff47eb1bae5868994a862b2e32bd",
             "canvas": "900x1000 RGBA",
             "sourceStyleBustFile": "busts/diao_chan__貂蟬__bust_0003.png",
             "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
-            "method": "generated half-body portrait; uniformly resized to formal canvas; no full-body crop",
-            "note": "完整髮型保留；下緣落在完整胸部底線、不延伸至腰腹；臉部三分之四角度與頭部置中已檢查。"
+            "method": "crop-only from standing_0005; uniform resize; no redraw or design changes",
+            "note": "頭部、髮型、服裝取自 standing_0005 原圖裁切；未重畫或改設計；裁切至胸部區域。",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 405,
+              "height": 450
+            }
           }
         ]
       }
