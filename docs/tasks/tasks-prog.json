@@ -23853,7 +23853,7 @@
         "prototypes/life-proto/data/building-art-samples.json",
         "prototypes/life-proto/assets/street-sample-composite.jpg"
       ],
-      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 13項 manifest 檔案/位置/點擊範圍檢查通過；PNG 尺寸與透明角點通過；250px 全景預覽通過；CI pending | 變更: 新增九類建築並加寬布莊 | 阻塞: horsemarket 對應待 PM 裁定，不影響九類範圍",
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: ATM Governance CI run 7666 success；PNG/manifest/縮圖檢查通過 | 變更: draft PR #3108 已開，完成九類建築與加寬布莊 | 阻塞: horsemarket 對應待 PM 裁定，不影響九類範圍",
       "brief": {
         "style": "classic",
         "label": "",
