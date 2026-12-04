@@ -19264,5 +19264,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
     "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3670",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3671",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10736.md",
+    "title": "[PROG-2-10736] 戰場 cc.Graphics 重畫節流：天氣層高畫質與打擊感特效 30Hz",
+    "category": "task"
   }
 ]
