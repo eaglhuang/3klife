@@ -4071,7 +4071,9 @@ export class LobbyScene extends Component {
                     : null;
             },
         );
-        panel.setOnFinished(() => { void session.markYearEndCeremonySeen().catch(() => undefined); });
+        panel.setOnFinished(() => {
+            void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        });
         panel.setPortraits({
             npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
             player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
@@ -4127,7 +4129,7 @@ export class LobbyScene extends Component {
         if (!result || !panel || this._ceremonyClaiming) return;
         this._ceremonyClaiming = true;
         try {
-            const outcome = await claimYearEndRewards(services().api, result);
+            const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
             if (!outcome.ok) {
                 panel.showClaimMessage(this._panelT('ui.ceremony.claim_failed'));
                 return;

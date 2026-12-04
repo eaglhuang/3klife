@@ -53,6 +53,7 @@ function creditedOf(result: RewardGrantResult, currency: string): number {
 export async function claimYearEndRewards(
     api: Pick<IApiClient, 'cmd' | 'query'>,
     result: YearEndRankingResult,
+    persist?: () => Promise<unknown>,
 ): Promise<YearEndClaimOutcome> {
     const parts: Array<{ bundleId: string; part: 'rank' | 'surprise' }> = [];
     const rankBundle = yearEndRankBundleId(result.playerRank, result.year);
@@ -74,6 +75,15 @@ export async function claimYearEndRewards(
             if (res.result.replayed) replays++;
             silver += creditedOf(res.result, 'silver');
             gems += creditedOf(res.result, 'gems');
+        } catch {
+            ok = false;
+        }
+    }
+
+    // grantKey 與入帳只在記憶體，領完立刻存檔；否則重整後會再領一次（PROG-2-10685）
+    if (persist && parts.length > 0) {
+        try {
+            await persist();
         } catch {
             ok = false;
         }
