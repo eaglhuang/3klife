@@ -60,7 +60,7 @@ export class ToastMessage extends UIPreviewBuilder {
 
   /**
    * 開始／結束暫停（依來源計數）；開始時正在顯示的與排隊的先收起並存下，全部來源結束時依序補播。
-   * 三國季報開著時提示延後到窗外，不壓住戰報正文（PROG-2-10412）。
+   * 三國季報開著時提示延後到窗外，不壓住戰報正文（PROG-2-10426）。
    */
   public setSuppressed(on: boolean, source = 'default'): void {
     if (on) this._suppressors.add(source);

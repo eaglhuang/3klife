@@ -180,7 +180,7 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
             const wasOpen = this.isOpen;
             if (wasOpen) this._pendingOpen = true;
             if (this._host) this._host.node.active = false;
-            // 被守衛硬收起時也通知宿主，好解除提示暫停，免得提示一直被收著（PROG-2-10412）
+            // 被守衛硬收起時也通知宿主，好解除提示暫停，免得提示一直被收著（PROG-2-10426）
             if (wasOpen) this._deps.onClosed?.();
             return false;
         }

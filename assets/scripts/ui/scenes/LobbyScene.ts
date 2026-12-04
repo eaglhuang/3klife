@@ -1646,7 +1646,7 @@ export class LobbyScene extends Component {
                 onboarding: services().session.onboarding,
                 openingLetter: services().session.openingLetter,
             }),
-            // 季報窗開著時提示（換季俸祿、季報信箱等）先收著，窗關後再播，免得壓住戰報正文（PROG-2-10412）
+            // 季報窗開著時提示（換季俸祿、季報信箱等）先收著，窗關後再播，免得壓住戰報正文（PROG-2-10426）
             onOpened: (host) => {
                 this._bringNodeToFront(host.node);
                 services().event.emit('TOAST_SUPPRESS', { on: true, source: 'season-chronicle' });
