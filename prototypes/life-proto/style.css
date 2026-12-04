@@ -133,6 +133,20 @@ body.t-night .slbl { opacity: .55; }
 .board .ink { position: absolute; top: 0; bottom: 0; width: 2px; background: #1d1a16; transition: opacity .3s; }
 .board .ink.gone { opacity: 0; }
 .ruler { width: 100%; margin: 6px 0; }
+/* 新玩法：節拍燈、串珠軌、點妝臉、按住／點擊回饋 */
+.lamps { display: flex; gap: 8px; justify-content: center; margin: 12px 0 6px; }
+.lamp { width: 22px; height: 22px; border-radius: 50%; background: #3a3024; border: 2px solid #5a4a36; transition: background .08s; }
+.lamp.on { background: #e6c35a; box-shadow: 0 0 10px #e6c35a; }
+.btn.press { transform: scale(.96); }
+.track { position: relative; height: 44px; background: #3a3024; border-radius: 6px; margin: 12px 0 6px; overflow: hidden; }
+.track .zone { position: absolute; top: 0; bottom: 0; background: rgba(230,200,90,.35); }
+.track .bead { position: absolute; top: 8px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; border: 1px solid #1d1a16; transition: opacity .1s; }
+.track .bead.ok { outline: 2px solid #8fd88f; }
+.track .bead.bad { outline: 2px solid #d88f8f; }
+.face { position: relative; width: 100%; max-width: 240px; aspect-ratio: 1 / 1; margin: 10px auto 6px; background: #f2dccb; border: 2px solid #7a6446; border-radius: 50%; overflow: hidden; cursor: crosshair; touch-action: manipulation; }
+.face .dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #b03a5b; transition: opacity .4s; }
+.face .dot.gone { opacity: 0; }
+.face .dot.mine { background: #3a6bb0; opacity: 1; }
 .bag .brow { padding: 4px 0; border-bottom: 1px dashed #5a4a36; font-size: 15px; }
 
 /* 矮螢幕（橫向手機，如 812x375）：彈窗收緊，藥材第二排不貼齊下緣，仍可在彈窗內捲動 */
