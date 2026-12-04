@@ -60,6 +60,18 @@
     });
   }
 
+  // 台詞缺項時退回午時（夕時段目前沒有專用台詞）
+  function lineFor(c, period) {
+    return c.lines[period] || c.lines.day || c.lines.morning || '';
+  }
+
+  // 同一店的武將錯開站位，避免三人疊成一顆頭（地圖單位，每人相距 28）
+  function slotOffset(ch) {
+    var same = chars.filter(function (o) { return o.data.home === ch.data.home; });
+    var k = same.indexOf(ch), n = same.length;
+    return (k - (n - 1) / 2) * 28;
+  }
+
   // ---------- 建立武將 ----------
   function buildChars(list) {
     chars = list.map(function (c, i) {
@@ -83,7 +95,7 @@
       tok.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (state.moved) return;
-        say(ch, c.lines[state.period] || '');
+        say(ch, lineFor(c, state.period));
       });
       charsEl.appendChild(el);
       var start = home._door || [600, 240];
@@ -91,7 +103,7 @@
       var ch = { data: c, el: el, tok: tok, talk: talk, x: start[0], y: start[1], path: [], target: null, wait: 1 + i * 0.7, speed: pace.speed, pause: pace.pause, hold: 0, flip: false, moving: undefined, talkT: null };
       return ch;
     });
-    chars.forEach(function (ch) { ch.target = findShop(ch.data.home); });
+    chars.forEach(function (ch) { ch.target = findShop(ch.data.home); ch.off = slotOffset(ch); });
   }
 
   // 找人列：點頭像，鏡頭移過去
@@ -135,7 +147,8 @@
   }
 
   function planTo(ch, shop) {
-    var door = shop._door;
+    var off = shop.id === ch.data.home ? (ch.off || 0) : 0;   // 回自家店門口時站自己的位子
+    var door = [shop._door[0] + off, shop._door[1]];
     var a = nearestWalk(ch.x, ch.y), b = nearestWalk(door[0], door[1]);
     var path = [];
     if (a !== b) path.push(a, b);
@@ -220,14 +233,14 @@
   function initialPlace() {
     chars.forEach(function (ch) {
       var home = findShop(ch.data.home) || shops[0];
-      ch.x = home._door[0]; ch.y = home._door[1];
+      ch.x = home._door[0] + (ch.off || 0); ch.y = home._door[1];
       place(ch);
     });
   }
 
   // 停下時的小台詞泡泡（掛在角色身上）
   function mumble(ch) {
-    ch.talk.textContent = ch.data.lines[state.period] || '';
+    ch.talk.textContent = lineFor(ch.data, state.period);
     ch.talk.classList.add('on');
     clearTimeout(ch.talkT);
     ch.talkT = setTimeout(function () { ch.talk.classList.remove('on'); }, 2600);

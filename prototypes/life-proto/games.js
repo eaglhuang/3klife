@@ -24,14 +24,18 @@
   }
 
   // ---------- 存檔（只存本機瀏覽器） ----------
+  function hasSave() {
+    try { return localStorage.getItem(SAVE_KEY) !== null; } catch (e) { return false; }
+  }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (s && typeof s.silver === 'number') save = s;
-    } catch (e) { /* 壞檔就用預設 */ }
+    } catch (e) { /* 壞檔或無法讀取就用預設 */ }
   }
+  // 回傳是否寫入成功；失敗時結算要退回，不能讓畫面顯示已領卻重開不見
   function persist() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 無法寫入就略過 */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); return true; } catch (e) { return false; }
   }
   function bagCount() {
     return Object.keys(save.bag).reduce(function (n, k) { return n + save.bag[k]; }, 0);
@@ -43,10 +47,15 @@
   // 結算：依結果 tier 給獎勵，回傳說明文字
   function reward(tier) {
     var g = current.cfg.gain[tier];
+    var snap = JSON.stringify(save);
     save.silver += g.silver || 0;
     if (g.item) save.bag[g.item] = (save.bag[g.item] || 0) + 1;
     save.prof[current.id] = (save.prof[current.id] || 0) + (g.prof || 0);
-    persist();
+    if (!persist()) {
+      save = JSON.parse(snap);
+      refreshWallet();
+      return '存檔失敗，這回的結果沒有留下（瀏覽器可能不允許存檔）。';
+    }
     refreshWallet();
     var parts = [];
     if (g.item) parts.push('得「' + g.item + '」放進小背包');
@@ -80,6 +89,10 @@
       res: res,
       finish: function (tier) {
         res.textContent = reward(tier);
+        again.style.display = '';
+      },
+      cancel: function (msg) {     // 中途被打斷（例如觸控取消）：不給獎勵
+        res.textContent = msg;
         again.style.display = '';
       }
     };
@@ -149,7 +162,12 @@
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
     btn.addEventListener('pointerleave', up);
-    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointercancel', function () {   // 觸控被系統接走：算中斷，不給酒
+      if (!holding) return;
+      holding = false; cancelAnimationFrame(raf); done = true;
+      btn.disabled = true;
+      f.cancel('打酒被打斷，這回沒有酒。');
+    });
     onStop(function () { holding = false; cancelAnimationFrame(raf); });
   }
 
@@ -255,7 +273,7 @@
       DATA = data;
       walletEl = wallet;
       load();
-      if (!localStorage.getItem(SAVE_KEY)) save.silver = data.start.silver;
+      if (!hasSave()) save.silver = data.start.silver;
       refreshWallet();
     },
     has: function (shopId) { return !!(DATA && DATA.shops[shopId]); },

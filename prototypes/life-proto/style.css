@@ -45,7 +45,7 @@ body.t-night .slbl { opacity: .55; }
 .slbl.has-skill { background: rgba(120, 60, 20, .92); }
 
 /* characters */
-#chars { position: absolute; inset: 0; z-index: 2; }
+#chars { position: absolute; inset: 0; z-index: 2; pointer-events: none; }   /* 全幅層不擋店面點擊；只有頭像本身可點（.char 設 auto） */
 .char { position: absolute; width: 0; height: 0; pointer-events: auto; }
 .char .tok { position: absolute; left: calc(var(--tok) / -2); top: calc(var(--tok) * -1); width: var(--tok); height: var(--tok); border-radius: 50%; border: 3px solid #7fd3ff; background: #2a241d; overflow: hidden; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,.45); transform-origin: 50% 80%; }
 .char.f .tok { border-color: #ff6fae; }
