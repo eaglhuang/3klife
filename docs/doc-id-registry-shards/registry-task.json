@@ -19252,5 +19252,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10712.md",
     "title": "PROG-2-10712 戰場 i18n 稽核修正",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3661",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10726.md",
+    "title": "PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正",
+    "category": "task"
   }
 ]
