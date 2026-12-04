@@ -148,10 +148,13 @@ export class UITemplateBinder {
         for (const [id, text] of Object.entries(data)) {
             const label = this.getLabel(id);
             if (label) {
+                const next = resolveTextRefs(text);
+                // 文字未變就不動 cacheMode，避免無謂切換觸發重排
+                if (label.string === next) continue;
                 if (label.cacheMode === charMode) {
                     label.cacheMode = noneMode;
                 }
-                label.string = resolveTextRefs(text);
+                label.string = next;
             }
         }
     }
@@ -163,10 +166,13 @@ export class UITemplateBinder {
         for (const [path, text] of Object.entries(data)) {
             const label = this._labelPathMap.get(path);
             if (label) {
+                const next = resolveTextRefs(text);
+                // 文字未變就不動 cacheMode，避免無謂切換觸發重排
+                if (label.string === next) continue;
                 if (label.cacheMode === charMode) {
                     label.cacheMode = noneMode;
                 }
-                label.string = resolveTextRefs(text);
+                label.string = next;
             }
         }
     }
