@@ -271,6 +271,23 @@ export function checkMentorGenderPair(
     return { ok: true };
 }
 
+/** 預設傳承師豁免（家主、親生父母）：不計每位傳承師年上限與師父稱號，也不計家族每年場次。 */
+export function isDefaultParentExempt(kind: MentorExemptKind | undefined): boolean {
+    return kind === 'HOUSE_HEAD' || kind === 'BIRTH_PARENT';
+}
+
+/**
+ * 本場是否計入家族每年開蒙場次（PM 裁定 2026-12-04，待確認）。
+ * 任一格為預設傳承師豁免（家主、親生父母代教）即不計入；雲遊名師不豁免。
+ * 預覽與送出都經 checkKaimengGate 讀此判定，兩者結果必須一致。
+ */
+export function countsTowardFamilyYearly(
+    mentorA: Readonly<Pick<KaimengMentorCandidate, 'exemptKind'>>,
+    mentorB: Readonly<Pick<KaimengMentorCandidate, 'exemptKind'>>,
+): boolean {
+    return !(isDefaultParentExempt(mentorA.exemptKind) || isDefaultParentExempt(mentorB.exemptKind));
+}
+
 /** 每年開蒙禮次數上限判定：已用次數達上限即拒絕。 */
 export function checkKaimengYearlyLimit(
     usedThisYear: number,
@@ -318,11 +335,13 @@ export interface KaimengGateInput {
     minFriendLv?: number;
 }
 
-/** 開蒙禮守門總判定：年上限 → 一男一女 → 兩位傳承師友誼門檻。失敗回傳原因碼，不拋例外。 */
+/** 開蒙禮守門總判定：家族年上限（豁免場次不套用）→ 一男一女 → 兩位傳承師友誼門檻。失敗回傳原因碼，不拋例外。 */
 export function checkKaimengGate(input: Readonly<KaimengGateInput>): KaimengGateResult {
-    const yearly = checkKaimengYearlyLimit(input.usedThisYear);
-    if (!yearly.ok) {
-        return yearly;
+    if (countsTowardFamilyYearly(input.mentorA, input.mentorB)) {
+        const yearly = checkKaimengYearlyLimit(input.usedThisYear);
+        if (!yearly.ok) {
+            return yearly;
+        }
     }
     const pair = checkMentorGenderPair(input.mentorA, input.mentorB);
     if (!pair.ok) {

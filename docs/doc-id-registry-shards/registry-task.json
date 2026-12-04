@@ -19122,9 +19122,51 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3630",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10661.md",
-    "title": "[PROG-2-10661] 傳承卡 B 開蒙畫面",
+    "id": "doc_task_3624",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10663.md",
+    "title": "[PROG-2-10663] 師門成員名冊組裝純邏輯與師父候選去重呼叫端",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3629",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10662.md",
+    "title": "[PROG-2-10662] 傳承稱號接線純邏輯",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3631",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10665.md",
+    "title": "[PROG-2-10665] 呂玲綺新候選入庫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3632",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10650.md",
+    "title": "[PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3633",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10655.md",
+    "title": "[PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3634",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10667.md",
+    "title": "[PROG-2-10667] 提交 Cocos MCP 埠號 28113",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3637",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10683.md",
+    "title": "[PROG-2-10683] 家族傳承雙層規格書納入分片管理",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3640",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10686.md",
+    "title": "[PROG-2-10686] 家族年上限 3 場（§6.2）搬入正確分片",
     "category": "task"
   }
 ]

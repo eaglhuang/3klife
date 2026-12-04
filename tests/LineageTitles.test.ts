@@ -1,9 +1,23 @@
 import {
     TEACH_LIMIT_PER_YEAR,
     evaluateTeachQuota,
+    resolveLifetimeTeacherTitle,
     resolveTeacherTitle,
+    type LifetimeTeachRecord,
 } from '../assets/scripts/core/systems/LineageTitles';
 import { TestSuite, assert } from './TestRunner';
+
+function rec(mentorId: string, year: number, isDefaultParentTeacher: boolean): LifetimeTeachRecord {
+    return { mentorId, year, isDefaultParentTeacher };
+}
+
+function general(mentorId: string, count: number, year = 1200): LifetimeTeachRecord[] {
+    return Array.from({ length: count }, () => rec(mentorId, year, false));
+}
+
+function exempt(mentorId: string, count: number, year = 1200): LifetimeTeachRecord[] {
+    return Array.from({ length: count }, () => rec(mentorId, year, true));
+}
 
 const suite = new TestSuite('LineageTitles');
 
@@ -78,6 +92,43 @@ suite.test('累計 15 次以上為「宗師」', () => {
 suite.test('稱號判定對負數、NaN 視為 none', () => {
     assert.equals('none', resolveTeacherTitle(-1));
     assert.equals('none', resolveTeacherTitle(NaN));
+});
+
+suite.test('一生紀錄為空時無稱號', () => {
+    assert.equals('none', resolveLifetimeTeacherTitle('t1', []));
+});
+
+suite.test('一生紀錄只有一筆一般傳承即為「師父」', () => {
+    assert.equals('shifu', resolveLifetimeTeacherTitle('t1', general('t1', 1)));
+});
+
+suite.test('豁免傳承（預設傳承師）不計入累計，單獨一筆豁免仍無稱號', () => {
+    assert.equals('none', resolveLifetimeTeacherTitle('t1', exempt('t1', 1)));
+});
+
+suite.test('豁免筆數不計：4 筆一般＋3 筆豁免仍為「師父」，不因豁免升為「名師」', () => {
+    const records = [...general('t1', 4), ...exempt('t1', 3)];
+    assert.equals('shifu', resolveLifetimeTeacherTitle('t1', records));
+});
+
+suite.test('豁免筆數不計：4 筆一般＋1 筆豁免＋1 筆一般（共 5 筆一般）為「名師」', () => {
+    const records = [...general('t1', 4), ...exempt('t1', 1), ...general('t1', 1)];
+    assert.equals('famous', resolveLifetimeTeacherTitle('t1', records));
+});
+
+suite.test('只計指定傳承師的紀錄，其他傳承師的紀錄不計入', () => {
+    const records = [...general('t1', 1), ...general('t2', 10)];
+    assert.equals('shifu', resolveLifetimeTeacherTitle('t1', records));
+    assert.equals('none', resolveLifetimeTeacherTitle('t3', records));
+});
+
+suite.test('累計達 15 筆一般傳承為「宗師」，豁免再多也不影響', () => {
+    const records = [...general('t1', 15), ...exempt('t1', 20)];
+    assert.equals('grandmaster', resolveLifetimeTeacherTitle('t1', records));
+});
+
+suite.test('年上限不在稱號計算內：同一年 5 筆一般紀錄仍計為「名師」', () => {
+    assert.equals('famous', resolveLifetimeTeacherTitle('t1', general('t1', 5, 1200)));
 });
 
 export function createLineageTitlesSuite(): TestSuite {
