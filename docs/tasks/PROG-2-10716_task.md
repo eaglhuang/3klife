@@ -1,0 +1,31 @@
+---
+id: PROG-2-10716
+title: 生活技能練習存檔失敗回滾與可重試
+status: in-progress
+owner: ClaudeCode_claude-haiku-5-5
+created_by_agent: ClaudeCode_claude-haiku-5-5
+started_by_agent: ClaudeCode_claude-haiku-5-5
+started_at: 2026-12-04T22:20:00+08:00
+doc_id: pending
+---
+
+# PROG-2-10716 生活技能練習存檔失敗回滾與可重試
+
+## 依據
+- QA 在版本 56636d33c 隔離重跑發現：`GameSession.applyLifeSkillPractice` 以 `void this.save()` 寫存檔，存檔被拒時仍回報成功（經驗 +24）、記憶體扣掉本季次數，舊存檔仍是 EXP 0／已用 0 次，且產生未處理的 Promise 拒絕。
+
+## 範圍
+- `assets/scripts/core/managers/GameSession.ts`：`applyLifeSkillPractice` 改為 async，等待存檔；存檔失敗時回滾經驗與本季次數並回傳 `saveFailed`。
+- `assets/scripts/core/life/LifeSkillPracticeSave.ts`：`ApplyPracticeRefusal` 增加 `saveFailed`。
+- `assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts`：等待結果；存檔失敗時結算頁顯示可重試鈕，重試只再呼叫一次寫回。
+- `assets/resources/i18n/*.json`：新增 `life.practice.result.retry` 四語系。
+- `tests/LifeSkillPracticeHotspots.test.ts`：新增正常、拒寫、恢復後重試只入帳一次的單元測試。
+
+## 驗收
+- 正常寫入：經驗與本季次數同時寫入，存檔成功才回報 ok 並發出 Saved。
+- 拒寫：回傳 `saveFailed`，經驗與次數回滾，不發 Saved，無未處理拒絕。
+- 恢復後重試：只入帳一次。
+- tsc 測試型別錯誤 0；compute-gate standard 通過。
+
+## notes
+2026-12-04 | in-progress | 開卡上鎖，準備修正
