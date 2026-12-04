@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-04",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -1738,7 +1738,7 @@
       "uid": "huang-yue-ying",
       "name": "黃月英",
       "standing": {
-        "activeVersion": "0009",
+        "activeVersion": "0011",
         "status": "review-pending",
         "history": [
           {
@@ -1795,12 +1795,30 @@
             "sha256": "22A26AA57C7AB017B1DB6F531DCD24FBBFEE0C4AA1102E2B971438526B85F447",
             "canvas": "1024x1536 RGBA",
             "note": "Full-body 3/4 inventor design with a visible forearm tool sleeve, shoulder satchel, hand-held brass caliper, one crown-side oil lantern and single-eye loupe; transparent RGBA with safe margins; pending PM review."
+          },
+          {
+            "version": "0010",
+            "status": "superseded",
+            "file": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "sha256": "d48604e9a7cd73f8a756a39e6e38e1412fa6eddb233cde4a3317beef753694b7",
+            "canvas": "1024x1536 RGBA",
+            "note": "依PM裁定以bust_0002的臉、髮型、髮飾與青白服裝為基礎；自然三分之四姿勢、古風平底靴、不加新器具，125px及250px縮圖自查，透明底。",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
+          },
+          {
+            "version": "0011",
+            "status": "review-pending",
+            "file": "standing/huang_yue_ying__黃月英__standing_0011.png",
+            "sha256": "4D2181E5BAB27D0A4BABB52C0A011E4AC7593DCF46016701E288D5243985AF8A",
+            "canvas": "1024x1536 RGBA",
+            "note": "延伸已核准 bust_0002，保留臉髮、髮簪、渾天儀與青白服裝；一手扶腰、一手托持渾天儀，古風平底靴；125px及250px縮圖自查，透明底。",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0009",
+        "activeVersion": "0011",
         "history": [
           {
             "version": "0003",
@@ -1873,11 +1891,38 @@
             "gaze": "task-focused 3/4 angle",
             "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0009.png",
             "note": "Dynamic full-body mechanical deployment with matching forearm tool loops, shoulder satchel, hand-held caliper, one crown-side oil lantern and single-eye loupe; transparent RGBA with safe margins; pending PM review."
+          },
+          {
+            "version": "0010",
+            "status": "superseded",
+            "file": "battle/huang_yue_ying__黃月英__battle_0010.png",
+            "sha256": "7ff41c098d8430980819e129c537c63b10d5faadcf482b0a9c88e106520fdf20",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "weaponClass": "crossbow",
+            "poseLabel": "三分之四站姿張弩",
+            "gaze": "task-focused 3/4 angle",
+            "note": "服裝與standing_0010一致，採簡潔實用古代木弩；弩身已用細線檢查直軸，125px及250px縮圖自查，透明底。",
+            "sourceStanding": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
+          },
+          {
+            "version": "0011",
+            "status": "review-pending",
+            "file": "battle/huang_yue_ying__黃月英__battle_0011.png",
+            "sha256": "79223D5FDA495D4BC6DDD71F105623C06D10D6098DD3D6690730CB108E3E3B74",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0011.png",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "weaponClass": "armillary signaling device and technical scroll",
+            "poseLabel": "蹲步穩固渾天儀、轉環測算",
+            "gaze": "task-focused 3/4 angle",
+            "note": "沿用 standing_0011 與核准 bust_0002 的外觀，以低重心姿勢穩住底座並轉動環架施策；不含木弩或自創器具；125px及250px縮圖自查，透明底。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -1962,6 +2007,23 @@
             "method": "image-generated bust consistent with updated standing design; transparent RGBA normalized to 256x256; pending PM review",
             "qc": "125px/250px review: complete 3/4 head, both shoulder lines and full chest visible to chest base; waist excluded; head silhouette centered; pending PM review.",
             "note": "3/4 bust to full chest-base line with both shoulders, held brass caliper, forearm tool sleeve and satchel strap; one crown-side lantern and single-eye loupe; pending PM review."
+          },
+          {
+            "version": "0008",
+            "status": "review-pending",
+            "file": "avatars/huang_yue_ying__黃月英__avatar_0008.png",
+            "sha256": "954c88aeee6de2025c9d23ee54af714e44c01778c690694dc0525ffe5ab83497",
+            "canvas": "720x720 RGBA",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "method": "crop-only; uniform crop and resize; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 269,
+              "y": 0,
+              "width": 480,
+              "height": 480
+            },
+            "qc": "125px review: complete head, shoulders and chest-base line; transparent background; pending PM review.",
+            "note": "由已核准 bust_0002 等比裁出；保留髮型與肩線，調整臉部中心線；125px縮圖複核。"
           }
         ]
       },
@@ -2036,7 +2098,7 @@
       },
       "bust": {
         "activeVersion": "0002",
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -2056,7 +2118,7 @@
           {
             "version": "0002",
             "file": "busts/huang_yue_ying__黃月英__bust_0002.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "3488346607F665410BD1F96D6EE332B5667071FD7855E7D2D695BEDF8F4E9C49",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0006.png",
