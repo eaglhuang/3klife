@@ -3314,6 +3314,7 @@
   "life.panel.enterArea": "このエリアへ",
   "life.panel.areaSceneCount": "{0} か所",
   "life.panel.backToAreas": "エリア一覧へ",
+  "life.panel.moreBelow": "▼ 下にあと {0} 件",
   "life.panel.empty.recent": "まだどこにも行っていません",
   "life.panel.empty.favorites": "長押しでお気に入りに追加",
   "life.panel.favorite.add": "お気に入りに追加",

@@ -174,6 +174,16 @@ export function resolveLifeUiLayout(
     return { portrait, screen, mapFab, slotBadge, companions, scenePanel, tabBar, searchBox, list, backToLobby, rowHeight, visibleRows, tabsAt };
 }
 
+/**
+ * 列表捲到目前位置後，下方還藏了幾列（畫「往下還有」提示用；0＝不用畫）。
+ * itemCount＝列表項目數（含回分區列）、cols＝欄數、visRows＝可見列數、scroll＝已捲過的列數（需先夾在合法範圍內）。
+ */
+export function hiddenRowsBelow(itemCount: number, cols: number, visRows: number, scroll: number): number {
+    const totalRows = Math.ceil(itemCount / Math.max(1, cols));
+    const shownEnd = Math.max(0, scroll) + Math.max(1, visRows);
+    return Math.max(0, totalRows - shownEnd);
+}
+
 // ───────────────────────────── 狀態與列表 ─────────────────────────────
 
 export type PanelTab = 'map' | 'recent' | 'favorites' | 'find';
