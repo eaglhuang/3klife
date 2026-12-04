@@ -2,8 +2,14 @@
  * LifeSkillPracticeHotspots.test.ts — 練習熱區資料與 i18n 鍵一致性（PROG-2-10555）
  * 覆蓋：每個熱區的 game 必為已實作的練習、sceneId 非空、座標落在 0～1、labelKey 與面板用到的鍵在四語系都存在。
  * 目的：避免再出現「標題顯示 life.practice.undefined」「熱區技能對應錯」這類只能靠實拍才發現的問題。
+ * 另含練習結算存檔（PROG-2-10716）：正常入帳、存檔被拒回滾、恢復後重試只入帳一次。
  */
 import { TestSuite, assert } from './TestRunner';
+import { GAME_SESSION_EVENTS, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import type { SessionSaveService } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
+import type { PracticeResult } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import hotspotsJson from '../assets/resources/data/life-practice-hotspots.json';
 import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
@@ -17,7 +23,7 @@ const PANEL_KEYS = [
     'life.practice.fishing.name', 'life.practice.fishing.hint', 'life.practice.fishing.hold',
     'life.practice.result.success', 'life.practice.result.draw', 'life.practice.result.fail',
     'life.practice.result.exp', 'life.practice.result.level', 'life.practice.result.levelUp',
-    'life.practice.result.capped', 'life.practice.result.noSave',
+    'life.practice.result.capped', 'life.practice.result.noSave', 'life.practice.result.retry',
     'life.practice.quota.left', 'life.practice.quota.exhausted',
     'life.practice.noPerson',
 ];
@@ -27,6 +33,32 @@ const LOCALES: Record<string, Record<string, string>> = {
     en: en as Record<string, string>,
     ja: ja as Record<string, string>,
 };
+
+const PRACTICE_GEN = 'practice-gen-a';
+const PRACTICE_SKILL = 'smithing';
+const WIN: PracticeResult = { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 24 };
+
+/** 可切換拒寫的存檔服務：failing=true 時 save 直接拒絕，模擬寫檔失敗。 */
+class FlakySaveService implements SessionSaveService {
+    public failing = false;
+    private readonly inner: PlayerSaveService;
+    constructor(adapter: MemoryStorageAdapter) { this.inner = new PlayerSaveService(adapter); }
+    async save(snapshot: PlayerSaveSnapshot): Promise<void> {
+        if (this.failing) throw new Error('write rejected');
+        await this.inner.save(snapshot);
+    }
+    load(): Promise<PlayerSaveSnapshot | null> { return this.inner.load(); }
+    lastLoadRecoveredFromBackup(): boolean { return this.inner.lastLoadRecoveredFromBackup(); }
+}
+
+function makePracticeSession(service: SessionSaveService): { session: GameSession; events: string[] } {
+    const session = new GameSession();
+    session.setRosterStore(new InMemoryRosterStore([]));
+    session.setSaveService(service);
+    const events: string[] = [];
+    session.setEventEmitter({ emit: (name) => { events.push(name); } });
+    return { session, events };
+}
 
 interface HotspotRow { id: string; sceneId: string; game: string; labelKey: string; x: number; y: number; w: number; h: number }
 const HOTSPOTS = (hotspotsJson as unknown as { hotspots: HotspotRow[] }).hotspots;
@@ -64,6 +96,58 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
                 assert.isTrue(typeof dict[k] === 'string', `${locale} 缺少 ${k}`);
             }
         }
+    });
+
+    suite.test('練習成功：經驗與本季次數一起寫入存檔，讀回後一致（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const { session, events } = makePracticeSession(new FlakySaveService(adapter));
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+        const out = await session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        assert.isTrue(out.ok);
+        assert.isTrue(events.includes(GAME_SESSION_EVENTS.Saved));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+
+        const reloaded = makePracticeSession(new FlakySaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL), reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    suite.test('存檔被拒：回傳 saveFailed，經驗與本季次數回滾，不發 Saved（PROG-2-10716）', async () => {
+        const flaky = new FlakySaveService(new MemoryStorageAdapter());
+        const { session, events } = makePracticeSession(flaky);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+        flaky.failing = true;
+        const out = await session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        assert.isFalse(out.ok);
+        assert.equals('saveFailed', out.reason ?? '');
+        assert.equals(expBefore, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore, session.practiceRemaining(PRACTICE_GEN));
+        assert.isFalse(events.includes(GAME_SESSION_EVENTS.Saved));
+    });
+
+    suite.test('拒寫後恢復，重試只入帳一次（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const flaky = new FlakySaveService(adapter);
+        const { session } = makePracticeSession(flaky);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        flaky.failing = true;
+        const failed = await session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        assert.equals('saveFailed', failed.reason ?? '');
+
+        flaky.failing = false;
+        const retried = await session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        assert.isTrue(retried.ok);
+        assert.equals(expBefore + retried.gained, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+
+        const reloaded = makePracticeSession(new FlakySaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + retried.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
     });
 
     return suite;

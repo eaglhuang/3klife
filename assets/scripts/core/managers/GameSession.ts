@@ -2215,8 +2215,12 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
-    /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+    /**
+     * 生活技能最小練習結算寫回（PROG-2-10555）：經驗與本季次數一起寫入記憶體，並等待存檔。
+     * 存檔成功才回傳 ok 並發出 Saved；存檔被拒時回滾經驗與次數、回傳 saveFailed（PROG-2-10716），
+     * 讓畫面可重試，重試時只入帳一次。
+     */
+    public async applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): Promise<ApplyPracticeOutcome> {
         const season = this._practiceSeasonKey();
         const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
@@ -2225,9 +2229,21 @@ export class GameSession implements AcademyRecordPort {
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
         const out = applyPracticeResult(current, generalId, skillId, result);
         if (!out.ok || !out.save) return out;
-        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        const prevBook = this._lifeSkills;
+        const prevQuota = this._practiceQuota;
+        const nextBook = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        this._lifeSkills = nextBook;
         this._practiceQuota = quota.state;
-        if (this._autoSave && this._save) void this.save();
+        if (this._autoSave && this._save) {
+            try {
+                await this.save();
+            } catch (error) {
+                console.warn('[GameSession] 生活技能練習存檔失敗，已回滾', error instanceof Error ? error.message : error);
+                if (this._lifeSkills === nextBook) this._lifeSkills = prevBook;
+                if (this._practiceQuota === quota.state) this._practiceQuota = prevQuota;
+                return { ok: false, reason: 'saveFailed', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+            }
+        }
         return out;
     }
 

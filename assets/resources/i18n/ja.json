@@ -3910,5 +3910,6 @@
   "life.practice.noPerson": "ここに練習できる武将がいません。先に武将を呼んでください",
   "life.practice.quota.left": "今季の残り練習回数 {0}／{1}",
   "life.practice.quota.exhausted": "今季の練習回数は使い切りました。次の季節にどうぞ",
-  "life.practice.result.noSave": "セーブできませんでした"
+  "life.practice.result.noSave": "セーブできませんでした",
+  "life.practice.result.retry": "セーブを再試行"
 }

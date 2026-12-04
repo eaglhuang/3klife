@@ -3979,5 +3979,6 @@
   "life.practice.noPerson": "這裡沒有人可以練習，先讓武將來這個場景",
   "life.practice.quota.left": "本季剩餘 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季練習次數已用盡，下一季再來",
-  "life.practice.result.noSave": "無法寫入存檔"
+  "life.practice.result.noSave": "無法寫入存檔",
+  "life.practice.result.retry": "重試存檔"
 }

@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10716
 title: 生活技能練習存檔失敗回滾與可重試
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -28,4 +28,5 @@ doc_id: pending
 - tsc 測試型別錯誤 0；compute-gate standard 通過。
 
 ## notes
-2026-12-04 | in-progress | 開卡上鎖，準備修正
+2026-12-04 | in-progress | 開卡上鎖（reserve→lock，files 範圍已登錄）
+2026-12-04 | done | 修正：applyLifeSkillPractice 改 async 並 await 存檔；拒寫時回滾經驗與本季次數、回傳 saveFailed；結算頁加重試鈕（life.practice.result.retry 四語系）；單元測試 LifeSkillPracticeHotspots 7 項全過（含正常、拒寫、恢復後重試只入帳一次）；tsc test 0 錯；compute-gate standard 通過（僅既有 warn） | 未驗：真機面板重試畫面（Cocos 編輯器未開）；tests/run-cli.ts 未改，新測試併入既有 suite 以免改動禁區
