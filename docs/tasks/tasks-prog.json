@@ -23905,6 +23905,73 @@
       }
     },
     {
+      "doc_id": "doc_task_3643",
+      "id": "PROG-2-10707",
+      "title": "生活圈商店建築補完與布莊修正版",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P0",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-04T16:24:41+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-04 19:40 裁定完成 PR #3108 的九類建築與加寬布莊；本 PR 需移除當鋪屋頂斧頭旗，改為明確當鋪標識並與兵器鋪區別，合入最新 master、重跑 CI。馬市另開工單製作專屬建築，不以馬廄或 stable 圖代用。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "九個未交付類別均有獨立透明 PNG，長邊 512–768px",
+        "所有建築視角一致且使用左上光源，遠看輪廓可辨、圖上無文字",
+        "布莊明顯加寬並與其他店面份量相稱",
+        "manifest 記錄 id、位置、顯示尺寸、建議佔地寬×深（像素）與點擊範圍；馬市不以馬廄或 stable 圖代用",
+        "提供只含九棟新店面的乾淨底圖合成預覽",
+        "回報單圖及總檔案大小，確認手機記憶體負擔合理",
+        "當鋪屋頂改為一眼可辨的當鋪標識，移除斧頭旗並與兵器鋪區分",
+        "合入最新 master 後，PR CI 全綠並回報 PM"
+      ],
+      "deliverables": [
+        "prototypes/life-proto/assets/buildings/armory.png",
+        "prototypes/life-proto/assets/buildings/wine.png",
+        "prototypes/life-proto/assets/buildings/pharmacy.png",
+        "prototypes/life-proto/assets/buildings/carpentry.png",
+        "prototypes/life-proto/assets/buildings/carriage.png",
+        "prototypes/life-proto/assets/buildings/pawn.png",
+        "prototypes/life-proto/assets/buildings/bath.png",
+        "prototypes/life-proto/assets/buildings/storytell.png",
+        "prototypes/life-proto/assets/buildings/gamble.png",
+        "prototypes/life-proto/assets/buildings/cloth.png",
+        "prototypes/life-proto/data/building-art-samples.json",
+        "prototypes/life-proto/assets/street-ground.jpg",
+        "prototypes/life-proto/assets/street-sample-composite.jpg"
+      ],
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 九棟順序／尺寸／邊界、透明角及乾淨底圖縮圖通過；當鋪標識依 PM 19:40 修正，CI 待重跑 | 變更: PR #3108 更新九棟建築與加寬布莊 | 裁定: 馬市另開工單繪製專屬建築，不沿用 stable 圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
       "doc_id": "doc_task_3656",
       "id": "PROG-2-10713",
       "title": "生活圈缺件 11 家店鋪建築與道路配置",
@@ -23965,8 +24032,8 @@
   ],
   "summary": {
     "done": 396,
-    "in_progress": 28,
-    "open": 117,
-    "total": 541
+    "in_progress": 31,
+    "open": 115,
+    "total": 542
   }
 }
