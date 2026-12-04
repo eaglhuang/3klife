@@ -10,7 +10,7 @@ import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyP
 import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
-import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 
 export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.title_enroll": "學府入學",
@@ -60,6 +60,11 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.phase.MASTERY": "造詣期",
     "ui.academy.flow.sess.phase.CULMINATION": "大成期",
     "ui.academy.flow.sess.energy": "精力 {0} / {1}",
+    "ui.academy.flow.sess.energy_mood": "精力 {0} / {1}　心情 {2}（{3}）",
+    "ui.academy.flow.sess.mood.EXCELLENT": "絕佳",
+    "ui.academy.flow.sess.mood.GOOD": "良好",
+    "ui.academy.flow.sess.mood.NORMAL": "普通",
+    "ui.academy.flow.sess.mood.LOW": "低落",
     "ui.academy.flow.sess.stat": "{0} {1}",
     "ui.academy.flow.sess.train": "訓練{0}",
     "ui.academy.flow.sess.rest": "休息（精力 +30）",
@@ -354,7 +359,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSessTitle: `${academyNameOf(lookup, s.academyId)}　${vm.childName}`,
         acSessTurn: t('sess.turn', turnShown, ACADEMY_TOTAL_TURNS),
         acSessPhase: t(`sess.phase.${academyPhaseOf(turnShown)}`),
-        acSessEnergy: t('sess.energy', s.energy, energyMax),
+        acSessEnergy: t('sess.energy_mood', s.energy, energyMax, clampMood(s.mood), t(`sess.mood.${moodTierOf(s.mood).id}`)),
         acLeaveLabel: t('leave'),
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
         acRestLabel: t('sess.rest'),
@@ -434,5 +439,25 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     enabled.btnAcSkip = showDebate && g.handCards.length === 0;
     actives.btnAcDecline = idle && g.pendingCard !== null && !showEvent;
     enabled.btnAcDecline = idle && g.pendingCard !== null;
+
+    // 季事件（打斷點）：借用潁川事件的 A／B 按鈕做二選一，打斷點文字與按鈕改由季事件定義
+    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT'
+        ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
+        : undefined;
+    if (seasonDef) {
+        texts.acGimmickTitle = seasonDef.title;
+        texts.acEventALabel = seasonDef.options[0]?.label ?? '';
+        texts.acEventBLabel = seasonDef.options[1]?.label ?? '';
+        actives.acGimmickBox = true;
+        actives.acInterruptBox = false;
+        actives.btnAcEventA = true;
+        actives.btnAcEventB = true;
+        enabled.btnAcEventA = true;
+        enabled.btnAcEventB = true;
+        for (let i = 0; i < YINGCHUAN_HAND_LIMIT; i++) actives[`btnAcCard${i}`] = false;
+        actives.btnAcDebate = false;
+        actives.btnAcSkip = false;
+        actives.btnAcDecline = false;
+    }
     return { texts, actives, enabled, fills };
 }
