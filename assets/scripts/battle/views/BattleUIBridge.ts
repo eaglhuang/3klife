@@ -97,7 +97,7 @@ import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failure
 import { FirstDefeatReinforcementOverlay, type FirstDefeatPresentCopy } from "./FirstDefeatReinforcementOverlay";
 import { enemyLastWordsOutcomeOf, pickEnemyLastWords, type EnemyLastWordsBook, type EnemyLastWordsOutcome } from '../../core/systems/EnemyLastWords';
 import { personalityTypeOf } from '../../core/mind/MindRules';
-import { hideAvatarTalk, showAvatarBubbleText, waitAvatarBubbleClosed } from '../../ui/core/AvatarTalkBubble';
+import { EnemyLastWordsStage } from './EnemyLastWordsStage';
 import type { ResultReliefView } from '../../shared/ResultDetailSections';
 import { StoryPlayer } from "../../shared/story/StoryPresentation";
 import type { StoryTriggerResult } from "../../shared/api/ApiCommands";
@@ -217,7 +217,6 @@ const hitSfxState = createHitSfxState();
 /** 手動部署確認提示的停留秒數（預設 1.2 秒會一路蓋住剛部署的格子） */
 /** 戰後敵將台詞資料（data/enemy-last-words.json）與每句停留秒數 */
 const ENEMY_LAST_WORDS_JSON = 'data/enemy-last-words';
-const ENEMY_LAST_WORDS_HOLD_SEC = 2.4;
 const DEPLOY_CONFIRM_TOAST_SEC = 0.8;
 const DUEL_FALLBACK_TOTAL_SECONDS = 2.4;
 const DUEL_FALLBACK_MAX_GAP_SECONDS = 0.4;
@@ -1732,7 +1731,7 @@ export class BattleUIBridge {
     }
   }
 
-  /** 戰後敵將說幾句（對話泡泡掛敵將頭像，停留時間到或點泡泡就往下；資料讀失敗就直接略過，不擋結算） */
+  /** 戰後敵將說幾句：劇情式大面板逐句顯示（點一下下一句、可跳過），說完才出結算；資料讀失敗就直接略過，不擋結算 */
   private async _playEnemyLastWords(enemy: GeneralUnit, outcome: EnemyLastWordsOutcome): Promise<void> {
     try {
       const book = await services().resource.loadJson(ENEMY_LAST_WORDS_JSON) as EnemyLastWordsBook;
@@ -1742,31 +1741,14 @@ export class BattleUIBridge {
         locale: services().i18n.currentLocale, random: () => services().session.randomSource(),
       });
       if (lines.length === 0) return;
-      const anchor = this._createEnemyTalkAnchor();
-      try {
-        for (const text of lines) {
-          const closed = waitAvatarBubbleClosed();
-          showAvatarBubbleText(anchor, text, ENEMY_LAST_WORDS_HOLD_SEC, enemy.id);
-          const reason = await Promise.race([closed, new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), ENEMY_LAST_WORDS_HOLD_SEC * 1000 + 300))]);
-          if (reason === 'tap') break;
-        }
-      } finally {
-        hideAvatarTalk();
-        if (anchor.isValid) anchor.destroy();
-      }
+      const i18n = services().i18n;
+      await new EnemyLastWordsStage(this.scene.node).play({
+        generalId: enemy.id, name: enemy.name, lines,
+        skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
+      });
     } catch (error) {
       UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 戰後敵將台詞略過', error);
     }
-  }
-
-  /** 泡泡錨點：不畫任何東西，只佔戰場上方的位置（相對比例），泡泡自己會避開操作按鈕 */
-  private _createEnemyTalkAnchor(): Node {
-    const size = view.getVisibleSize();
-    const node = new Node('EnemyLastWordsAnchor');
-    node.addComponent(UITransform).setContentSize(160, 160);
-    node.setPosition(0, size.height * 0.28, 0);
-    this.scene.node.addChild(node);
-    return node;
   }
 
   private _presentBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }, relief: ResultReliefView | null, lastWordsDone = false): void {

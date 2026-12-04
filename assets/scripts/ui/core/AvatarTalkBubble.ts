@@ -141,16 +141,6 @@ export function hideAvatarTalk(): void {
 /** 泡泡收掉的原因：點泡泡（tap）、停留時間到（timeout）、程式呼叫隱藏（hide） */
 export type AvatarBubbleCloseReason = 'tap' | 'timeout' | 'hide';
 
-const _closeWaiters: Array<(reason: AvatarBubbleCloseReason) => void> = [];
-
-/**
- * 等下一次泡泡收掉（點掉、停留到時、或被程式隱藏）；回傳收掉的原因。
- * 用於要「一句講完再下一句」的演出（例如戰後敵將連續說話）；註冊必須在 showAvatarBubbleText 之前。
- */
-export function waitAvatarBubbleClosed(): Promise<AvatarBubbleCloseReason> {
-    return new Promise((resolve) => { _closeWaiters.push(resolve); });
-}
-
 function closeBubble(reason: AvatarBubbleCloseReason): void {
     _holdUntil = 0;
     _current = null;
@@ -160,7 +150,6 @@ function closeBubble(reason: AvatarBubbleCloseReason): void {
         _hideTimer = null;
     }
     if (_bubble?.isValid) _bubble.active = false;
-    for (const resolve of _closeWaiters.splice(0)) resolve(reason);
 }
 
 /**
