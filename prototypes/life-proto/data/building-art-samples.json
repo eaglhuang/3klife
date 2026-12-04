@@ -8,7 +8,7 @@
   ],
   "view": "three-quarter elevated view, consistent upper-left light",
   "sourceFormat": "life-proto.shops.v2 uses mapSize and box [x0,y0,x1,y1]; this sample keeps pixel-space coordinates and records position, renderSize and clickArea",
-  "note": "PM 2026-12-04 17:00 ruling: deliver the nine new shop types in deliverySequence. The ground plate is empty dirt and paving only; each shop is a separate transparent PNG. The review composite shows only these nine shops. Existing stable sample is reused for both stable and horsemarket; earlier sample storefronts are not included in this composite. Positions and placement sizes remain proposals for PM review.",
+  "note": "PM 2026-12-04 19:40 ruling: this nine-shop delivery does not include horsemarket; the upcoming eleven-shop batch must create a dedicated horsemarket building. Existing stable art remains stable-only. The ground plate is empty dirt and paving only; each shop is a separate transparent PNG. The review composite shows only these nine shops. Earlier sample storefronts are not included in this composite. Positions and placement sizes remain proposals for PM review.",
   "buildings": [
     {
       "id": "wine",
@@ -295,8 +295,7 @@
     "stable": {
       "asset": "assets/buildings/stable.png",
       "reuseForIds": [
-        "stable",
-        "horsemarket"
+        "stable"
       ],
       "approvedSample": true
     }

@@ -23813,6 +23813,98 @@
       "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
     },
     {
+      "doc_id": "",
+      "id": "PROG-2-10704",
+      "title": "貂蟬四件組重畫（生活圈後）",
+      "owner": "Codex",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 2026-12-04 PM 裁定重交四件組（靜態、戰鬥、半身、大頭）。貂蟬 PR #3073 整組退件，服裝層次與金紋流蘇不足；夏侯氏 PR #3060 退件，素面長衫需依女性武將標準重做並補半身。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "四件組（靜態、戰鬥、半身、大頭）整組交付，走新 draft PR；服裝精細度達女性立繪基準（bust_0004、avatar_0004、standing_0003、battle_0004）；交付信回報新 PR 號"
+      ],
+      "deliverables": [
+        "artifacts/general-art-library/"
+      ],
+      "notes": "2026-12-04 | 狀態: open | 驗證: pending | 變更: 撤回 Haiku 誤上鎖，改回尚未接手，供 Codex 繪製 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10705",
+      "title": "夏侯氏四件組重畫（生活圈後）",
+      "owner": "Codex",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 2026-12-04 PM 裁定重交四件組（靜態、戰鬥、半身、大頭）。貂蟬 PR #3073 整組退件，服裝層次與金紋流蘇不足；夏侯氏 PR #3060 退件，素面長衫需依女性武將標準重做並補半身。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "四件組（靜態、戰鬥、半身、大頭）整組交付，走新 draft PR；服裝精細度達女性立繪基準（bust_0004、avatar_0004、standing_0003、battle_0004）；交付信回報新 PR 號"
+      ],
+      "deliverables": [
+        "artifacts/general-art-library/"
+      ],
+      "notes": "2026-12-04 | 狀態: open | 驗證: pending | 變更: 撤回 Haiku 誤上鎖，改回尚未接手，供 Codex 繪製 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
       "doc_id": "doc_task_3643",
       "id": "PROG-2-10707",
       "title": "生活圈商店建築補完與布莊修正版",
@@ -23828,16 +23920,18 @@
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "依 PM 2026-12-04 17:00 裁定交付九類單棟透明 PNG，順序：酒肆、藥鋪、木工坊；兵器鋪、車馬行；當鋪、澡堂、說書場、博坊。統一三分之四俯視與左上光源；以無建築、招牌及遮擋物的乾淨地面底圖分層，預覽只疊加本批九棟。stable 樣張同時供 stable 與 horsemarket 使用。",
+      "description": "依 PM 2026-12-04 19:40 裁定完成 PR #3108 的九類建築與加寬布莊；本 PR 需移除當鋪屋頂斧頭旗，改為明確當鋪標識並與兵器鋪區別，合入最新 master、重跑 CI。馬市另開工單製作專屬建築，不以馬廄或 stable 圖代用。",
       "related": [],
       "depends": [],
       "acceptance": [
         "九個未交付類別均有獨立透明 PNG，長邊 512–768px",
         "所有建築視角一致且使用左上光源，遠看輪廓可辨、圖上無文字",
         "布莊明顯加寬並與其他店面份量相稱",
-        "manifest 記錄 id、位置、顯示尺寸、建議佔地寬×深（像素）與點擊範圍；stable 樣張兼供 horsemarket",
+        "manifest 記錄 id、位置、顯示尺寸、建議佔地寬×深（像素）與點擊範圍；馬市不以馬廄或 stable 圖代用",
         "提供只含九棟新店面的乾淨底圖合成預覽",
-        "回報單圖及總檔案大小，確認手機記憶體負擔合理"
+        "回報單圖及總檔案大小，確認手機記憶體負擔合理",
+        "當鋪屋頂改為一眼可辨的當鋪標識，移除斧頭旗並與兵器鋪區分",
+        "合入最新 master 後，PR CI 全綠並回報 PM"
       ],
       "deliverables": [
         "prototypes/life-proto/assets/buildings/armory.png",
@@ -23854,7 +23948,7 @@
         "prototypes/life-proto/assets/street-ground.jpg",
         "prototypes/life-proto/assets/street-sample-composite.jpg"
       ],
-      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 九棟順序／尺寸／邊界、透明角及乾淨底圖縮圖通過；PR 更新後 CI 待跑 | 變更: PR #3108 同一分支加入乾淨底圖與九棟預覽，布莊維持加寬修正 | 裁定: stable 樣張兼供 horsemarket",
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 九棟順序／尺寸／邊界、透明角及乾淨底圖縮圖通過；當鋪標識依 PM 19:40 修正，CI 待重跑 | 變更: PR #3108 更新九棟建築與加寬布莊 | 裁定: 馬市另開工單繪製專屬建築，不沿用 stable 圖",
       "brief": {
         "style": "classic",
         "label": "",
@@ -23880,8 +23974,8 @@
   ],
   "summary": {
     "done": 396,
-    "in_progress": 28,
+    "in_progress": 30,
     "open": 115,
-    "total": 539
+    "total": 541
   }
 }

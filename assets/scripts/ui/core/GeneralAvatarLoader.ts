@@ -10,6 +10,7 @@ import {
     GENERAL_ART_PATHS_JSON,
     avatarCandidates,
     avatarPlaceholderPath,
+    bustCandidates,
     configureGeneralArtPaths,
     firstKnownGender,
     generalIdFromKey,
@@ -84,4 +85,10 @@ export async function loadSharedAncestorIcon(id: string): Promise<SpriteFrame | 
 export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<SpriteFrame | null> {
     await ensureConfig();
     return firstLoadable(portraitCandidates(idOrPortraitKey));
+}
+
+/** 半身像（劇情／演出）：半身像 → 沒有就回 null，由呼叫端退回立繪並遮罩。 */
+export async function loadGeneralBust(id: string): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    return firstLoadable(bustCandidates(id));
 }
