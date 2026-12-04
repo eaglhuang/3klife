@@ -1,0 +1,111 @@
+{
+  "schema": "life-proto.building-art-samples.v1",
+  "status": "draft-layout-for-PM-review",
+  "coordinateSpace": "street-ground.jpg pixel coordinates; origin at upper-left",
+  "mapSize": [
+    1200,
+    800
+  ],
+  "view": "three-quarter elevated view, consistent upper-left light",
+  "sourceFormat": "life-proto.shops.v2 uses mapSize and box [x0,y0,x1,y1]; this sample keeps pixel-space coordinates and records position, renderSize and clickArea",
+  "note": "Preview placements and click areas are proposals for visual review only; shops.json is unchanged. Proposed armor ID 'armor' and all final placements remain subject to PM confirmation.",
+  "buildings": [
+    {
+      "id": "smithy",
+      "name": "鐵匠鋪",
+      "asset": "assets/buildings/smithy.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        25,
+        15
+      ],
+      "renderSize": [
+        285,
+        285
+      ],
+      "clickArea": [
+        35,
+        37,
+        303,
+        287
+      ],
+      "placementStatus": "preview-only"
+    },
+    {
+      "id": "armor",
+      "name": "防具鋪",
+      "asset": "assets/buildings/armor.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        820,
+        15
+      ],
+      "renderSize": [
+        350,
+        350
+      ],
+      "clickArea": [
+        833,
+        39,
+        1181,
+        347
+      ],
+      "idStatus": "proposed-awaiting-PM-confirmation",
+      "placementStatus": "preview-only"
+    },
+    {
+      "id": "cloth",
+      "name": "布莊",
+      "asset": "assets/buildings/cloth.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        275,
+        245
+      ],
+      "renderSize": [
+        235,
+        235
+      ],
+      "clickArea": [
+        293,
+        251,
+        490,
+        477
+      ],
+      "placementStatus": "preview-only"
+    },
+    {
+      "id": "stable",
+      "name": "馬廄",
+      "asset": "assets/buildings/stable.png",
+      "nativeSize": [
+        768,
+        768
+      ],
+      "position": [
+        755,
+        405
+      ],
+      "renderSize": [
+        390,
+        390
+      ],
+      "clickArea": [
+        770,
+        474,
+        1146,
+        779
+      ],
+      "placementStatus": "preview-only"
+    }
+  ]
+}
