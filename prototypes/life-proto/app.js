@@ -1,22 +1,41 @@
 (function () {
   'use strict';
 
-  var MAP_W = 1200, MAP_H = 449;           // 街景座標（與 data/shops.json 的 mapSize 一致）
+  var MAP_W = 1200, MAP_H = 449;           // 街景座標（預設與 data/shops.json 一致；版面檔會覆寫）
 
   var $ = function (id) { return document.getElementById(id); };
   var vp = $('vp'), stage = $('stage'), artEl = $('art'), shopsEl = $('shops'), charsEl = $('chars'), labelsEl = $('labels'), rosterEl = $('roster');
   var state = { period: 'day', zoom: 1, ox: 0, oy: 0, cw: 0, ch: 0, drag: null, moved: false };
   var shops = [], chars = [], walkPoints = [];
+  var walkGraph = null;                    // 版面模式：行走點之間的可視連線（最短路用）
   var glideT = null;
+
+  // ?layout=a 或 ?layout=b 載入 data/layout-*.json 的版面；沒有參數則維持原本 shops.json 版面
+  var layoutId = (new URLSearchParams(location.search).get('layout') || '').replace(/[^a-z0-9_-]/gi, '');
 
   // ---------- 資料載入 ----------
   Promise.all([
     fetch('data/shops.json').then(function (r) { return r.json(); }),
     fetch('data/characters.json').then(function (r) { return r.json(); }),
-    fetch('data/shop-games.json').then(function (r) { return r.json(); })
+    fetch('data/shop-games.json').then(function (r) { return r.json(); }),
+    layoutId ? fetch('data/layout-' + layoutId + '.json').then(function (r) { return r.json(); }) : null
   ]).then(function (res) {
-    shops = res[0].shops;
-    walkPoints = res[0].walkPoints;
+    var lay = res[3];
+    if (lay) {
+      // 版面檔給位置（box、art）、地圖大小、底圖與行走點；店名與台詞仍取自 shops.json
+      MAP_W = lay.mapSize[0]; MAP_H = lay.mapSize[1];
+      var byId = {};
+      lay.shops.forEach(function (x) { byId[x.id] = x; });
+      shops = res[0].shops.filter(function (s) { return byId[s.id]; }).map(function (s) {
+        return Object.assign({}, s, { box: byId[s.id].box, art: byId[s.id].art, lbl: byId[s.id].lbl });
+      });
+      walkPoints = lay.walkPoints;
+      setGround(lay.ground);
+    } else {
+      shops = res[0].shops.filter(function (s) { return s.box; });
+      walkPoints = res[0].walkPoints;
+    }
+    if (lay) walkGraph = buildWalkGraph(walkPoints, shops);
     LifeGames.setup(res[2], $('wallet'));
     buildShops();
     buildChars(res[1].characters);
@@ -48,8 +67,19 @@
       });
       shopsEl.appendChild(btn);
 
-      // 建築貼圖（位置、縮放全由 shops.json 的 art 決定；點擊仍只走上方熱點）
-      if (s.art) {
+      // 建築貼圖：版面檔用 art.cx（中心 x）、art.base（底緣 y）、art.w/h；舊 shops.json 用 scale／dy
+      var roofY = b[1] + 3;
+      if (s.art && s.art.cx !== undefined) {
+        var a = s.art, aw = a.w, ah = a.h, img2 = document.createElement('img');
+        img2.className = 'bld';
+        img2.alt = '';
+        img2.src = a.asset;
+        img2.style.left = ((a.cx - aw / 2) / MAP_W * 100) + '%';
+        img2.style.top = ((a.base - ah) / MAP_H * 100) + '%';
+        img2.style.width = (aw / MAP_W * 100) + '%';
+        artEl.appendChild(img2);
+        roofY = a.base - ah + 2;
+      } else if (s.art) {
         var w = (b[2] - b[0]) * s.art.scale, img = document.createElement('img');
         img.className = 'bld';
         img.alt = '';
@@ -64,8 +94,10 @@
       var lbl = document.createElement('span');
       lbl.className = 'slbl' + (s.skill ? ' has-skill' : '');
       lbl.textContent = s.name;
-      lbl.style.left = ((b[0] + b[2]) / 2 / MAP_W * 100) + '%';
-      lbl.style.top = ((b[1] + 3) / MAP_H * 100) + '%';   // 店名牌貼屋頂，不壓角色臉
+      // 店名牌錨點：版面檔 lbl（check-layout.js --fix-labels 算出，互不重疊）；否則貼屋頂
+      var lp = s.lbl || [(b[0] + b[2]) / 2, roofY];
+      lbl.style.left = (lp[0] / MAP_W * 100) + '%';
+      lbl.style.top = (lp[1] / MAP_H * 100) + '%';
       labelsEl.appendChild(lbl);
 
       s._door = [(b[0] + b[2]) / 2, b[3] + 12];   // 店前石板路
@@ -167,12 +199,91 @@
   function planTo(ch, shop) {
     var sl = shop.id === ch.data.home && ch.slot ? ch.slot : { x: 0, y: 0 };   // 回自家店門口時站自己的位子
     var door = [shop._door[0] + sl.x, shop._door[1] + sl.y];
-    var a = nearestWalk(ch.x, ch.y), b = nearestWalk(door[0], door[1]);
     var path = [];
-    if (a !== b) path.push(a, b);
-    else path.push(a);
+    if (walkGraph) {
+      // 版面模式：沿可視連線走最短路，不穿過他店點擊框
+      var ia = nearestIdx(ch.x, ch.y), ib = nearestIdx(door[0], door[1]);
+      routeIdx(ia, ib).forEach(function (i) { path.push(walkPoints[i]); });
+    } else {
+      var a = nearestWalk(ch.x, ch.y), b = nearestWalk(door[0], door[1]);
+      if (a !== b) path.push(a, b);
+      else path.push(a);
+    }
     path.push(door);
     ch.path = path.map(function (p) { return { x: p[0], y: p[1] }; });
+  }
+
+  // ---------- 版面輔助（只在 ?layout= 模式使用） ----------
+  function setGround(src) {
+    $('map').src = src;
+  }
+
+  // 離 (x,y) 最近、且兩者連線不穿過任何店的行走點（都穿時退回最近點）
+  function nearestIdx(x, y) {
+    var order = walkPoints.map(function (p, i) { return i; });
+    function d2(i) { var p = walkPoints[i]; return (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); }
+    order.sort(function (i, j) { return d2(i) - d2(j); });
+    for (var k = 0; k < order.length; k++) {
+      var p = walkPoints[order[k]];
+      if (!segBlocked([x, y], p, 0)) return order[k];
+    }
+    return order[0];
+  }
+
+  // 線段是否穿過任一店點擊框（框內縮 pad，避免擦邊誤判）
+  function segBlocked(a, c, pad) {
+    var dx = c[0] - a[0], dy = c[1] - a[1], t0 = 0, t1 = 1;
+    for (var k = 0; k < shops.length; k++) {
+      var b = shops[k].box;
+      var x0 = b[0] + pad, y0 = b[1] + pad, x1 = b[2] - pad, y1 = b[3] - pad;
+      var P = [-dx, dx, -dy, dy], Q = [a[0] - x0, x1 - a[0], a[1] - y0, y1 - a[1]], hit = true;
+      t0 = 0; t1 = 1;
+      for (var i = 0; i < 4; i++) {
+        if (P[i] === 0) { if (Q[i] < 0) { hit = false; break; } }
+        else {
+          var r = Q[i] / P[i];
+          if (P[i] < 0) { if (r > t1) { hit = false; break; } if (r > t0) t0 = r; }
+          else { if (r < t0) { hit = false; break; } if (r < t1) t1 = r; }
+        }
+      }
+      if (hit && t0 <= t1) return true;
+    }
+    return false;
+  }
+
+  function buildWalkGraph(pts, list) {
+    var g = pts.map(function () { return []; });
+    for (var i = 0; i < pts.length; i++) {
+      for (var j = i + 1; j < pts.length; j++) {
+        var d = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]);
+        if (d > 320) continue;
+        if (segBlocked(pts[i], pts[j], 0)) continue;
+        g[i].push({ to: j, d: d }); g[j].push({ to: i, d: d });
+      }
+    }
+    return g;
+  }
+
+  // 最短路（點數少，用簡單 Dijkstra）；不通時退回直線
+  function routeIdx(a, b) {
+    if (a === b) return [a];
+    var n = walkGraph.length, dist = [], prev = [], done = [];
+    for (var i = 0; i < n; i++) dist.push(Infinity);
+    dist[a] = 0;
+    for (;;) {
+      var u = -1;
+      for (i = 0; i < n; i++) if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
+      if (u < 0 || u === b) break;
+      done[u] = true;
+      walkGraph[u].forEach(function (e) {
+        var nd = dist[u] + e.d;
+        if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; }
+      });
+    }
+    if (dist[b] === Infinity) return [a];
+    var out = [b];
+    while (out[0] !== a) out.unshift(prev[out[0]]);
+    return out;
   }
 
   var lastT = null;
