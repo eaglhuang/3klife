@@ -24092,13 +24092,13 @@
       "title": "chess_art 正式 512×512 棋藝彈窗圖",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-05",
       "created_by_agent": "codex-gpt-6.2-sol",
-      "started_at": "2026-12-05T20:18:45+08:00",
-      "started_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "",
+      "started_by_agent": "",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -24119,7 +24119,7 @@
         "docs/agent-briefs/tasks/PROG/PROG-2-10782.md",
         "docs/tasks/tasks-prog.json"
       ],
-      "notes": "2026-12-05 | 狀態: in-progress | 驗證: 512×512 RGBA、Alpha 保留；Cocos 已產生圖片與資料夾 meta | 變更: 正式圖已縮放入庫路徑 | 阻塞: 待開 PR 與 CI",
+      "notes": "2026-12-05 | 狀態: in-review | 驗證: 512×512 RGBA、Alpha 保留；Cocos 已產生圖片與資料夾 meta | 變更: PR #3167 已開，CI 待完成 | 阻塞: 等待 CI 與 PM 審核",
       "brief": {
         "style": "classic",
         "label": "",
@@ -24145,8 +24145,8 @@
   ],
   "summary": {
     "done": 396,
-    "in_progress": 30,
-    "open": 118,
+    "in_progress": 29,
+    "open": 119,
     "total": 544
   }
 }
