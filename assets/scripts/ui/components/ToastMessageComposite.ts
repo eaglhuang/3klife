@@ -12,6 +12,7 @@ import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { battleToastHoldSeconds, dropStaleToasts, isToastStale, mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
+import { DuelToastHold } from '../core/DuelToastHold';
 
 const { ccclass, property } = _decorator;
 
@@ -75,6 +76,8 @@ export class ToastMessageComposite extends CompositePanel {
      */
     private _holdUntilMs = 0;
     private _held: QueuedToast[] = [];
+    /** 單挑演出期間（PROG-2-10709）：提示收起、存著，演出結束再依序補播；與橫幅暫停分開計 */
+    private _duel = new DuelToastHold<QueuedToast>();
     private _holdTimer: ReturnType<typeof setTimeout> | null = null;
     /** 正在顯示的提示屬於哪一層；高層橫幅開播時據此判斷要不要讓路 */
     private _currentLayer: string | null = null;
@@ -99,6 +102,29 @@ export class ToastMessageComposite extends CompositePanel {
         this._held = mergeHeldToasts(unread, this._held);
         this._armHold(now + seconds * 1000);
         if (unread.length > 0) this._fadeOutForHold();
+    }
+
+    /**
+     * 單挑演出開始／結束（PROG-2-10709）：開始時正在顯示的提示立刻收起，排隊的一併存著；
+     * 結束時把存著的依先後補播（短暫狀態提示不補）。單挑規則與勝負不受影響，只是讓演出畫面看得清楚。
+     */
+    public setDuelHold(on: boolean): void {
+        if (on) {
+            if (this._duel.isActive) return;
+            this._duel.begin(this._queue.drain());
+            if (this._hideTween) {
+                this._hideTween.stop();
+                this._hideTween = null;
+            }
+            this._presenting = false;
+            this._currentLayer = null;
+            this._hideDim();
+            this.node.active = false;
+            return;
+        }
+        if (!this._duel.isActive) return;
+        this._held = mergeHeldToasts(this._duel.end(), this._held);
+        this._releaseHeld();
     }
 
     /** 設定（或延長）暫停到什麼時候，並重排釋放計時 */
@@ -128,6 +154,8 @@ export class ToastMessageComposite extends CompositePanel {
     private _releaseHeld(): void {
         this._holdTimer = null;
         if (!this.node || !this.node.isValid) return;
+        // 單挑演出中不補播：存著的等演出結束（setDuelHold(false)）再一起放
+        if (this._duel.isActive) { this._holdUntilMs = 0; return; }
         const now = Date.now();
         const arbiter = battleOverlayArbiter();
         const held = dropStaleToasts(this._held, now);
@@ -199,6 +227,8 @@ export class ToastMessageComposite extends CompositePanel {
             transient: options.transient,
         };
         this._ensureOverlaySubscription();
+        // 單挑演出中：先存著，演出結束再補播（PROG-2-10709）
+        if (this._duel.offer(toast)) return;
 
         // 高層橫幅還在（回合橫幅、招式名橫幅、勝敗橫幅）：先存著，播完再播（PROG-2-9416、PROG-2-10331）
         const blockedUntil = battleOverlayArbiter().blockedUntilMs(toast.layer, Date.now());

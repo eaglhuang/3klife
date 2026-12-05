@@ -19462,5 +19462,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
     "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3685",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10709.md",
+    "title": "PROG-2-10709 單挑演出可讀性",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3686",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
   }
 ]

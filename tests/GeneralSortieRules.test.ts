@@ -91,7 +91,7 @@ export function createGeneralSortieRulesSuite(): TestSuite {
         assert.isTrue(fn.includes('resolveDuelArenaGridPoint'), '站位取棋盤格內小數格座標');
         assert.isFalse(ur.includes('DUEL_SIDELINE_LANES'), '不再往棋盤外側延伸');
         const ov = read('assets/scripts/battle/views/SpineGeneralOverlay.ts');
-        assert.isTrue(ov.includes('const midpoint = arenaCenter ?'));
+        assert.isTrue(ov.includes('const stage = this.duelStage(parent);'), '單挑站位改用 overlay 可視尺寸比例（PROG-2-10709）');
         assert.isTrue(ov.includes('{ unit: first.core, sideline: left,'), '回程目標是出發時的腳點');
     });
 

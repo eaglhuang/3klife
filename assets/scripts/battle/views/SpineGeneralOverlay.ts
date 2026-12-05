@@ -1,4 +1,4 @@
-import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp } from 'cc';
+import { Color, EffectAsset, Graphics, JsonAsset, Material, Node, UITransform, resources, sp } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
 import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
@@ -11,8 +11,11 @@ import { loadSkeletonData } from './SpineSharedAtlas';
 import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
-/** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
-const DUEL_SIDELINE_GAP = 70;
+/** 單挑演出站位（相對 overlay 可視尺寸）：中心偏下 14% 高，左右各離中線 14% 寬（PROG-2-10709 裁決）。 */
+const DUEL_STAGE_Y_RATIO = -0.14;
+const DUEL_STAGE_GAP_RATIO = 0.14;
+/** 單挑期間壓暗層透明度：蓋住棋盤與小兵，HUD 在另一層不受影響（PROG-2-10709）。 */
+const DUEL_DIM_ALPHA = 150;
 import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
 
@@ -184,6 +187,8 @@ export class SpineUnitOverlay {
    */
   private readonly mergedData = new Map<sp.SkeletonData, sp.SkeletonData>();
   private duel: { core: DuelPresentationCore; ids: [string, string]; resolve: (played: boolean) => void } | null = null;
+  /** 單挑壓暗層（重用節點，只在單挑期間顯示）（PROG-2-10709） */
+  private duelDim: Node | null = null;
   /** 地面層容器（格子 buff 標記、揚塵）：每幀排序後固定送回最底，依序排在 index 0、1…（PROG-2-9708） */
   private groundNodes: () => ReadonlyArray<Node | null> = () => [];
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
@@ -295,6 +300,7 @@ export class SpineUnitOverlay {
         phase = result.phase;
       } catch (error) { console.error('[SpineUnitOverlay] 單挑演出出錯，直接收尾', error); }
       if (phase === 'done') {
+        this.hideDuelDim();
         this.duel = null;
         for (const id of duel.ids) if (this.pendingRemovals.has(id)) this.remove(id);
         duel.resolve(true);
@@ -361,6 +367,63 @@ export class SpineUnitOverlay {
       if (ground.getSiblingIndex() !== slot) ground.setSiblingIndex(slot);
       slot += 1;
     }
+    if (this.duel && parent?.isValid) this.raiseDuelLayer(parent);
+  }
+
+  /**
+   * 單挑壓暗（PROG-2-10709 裁決）：壓暗層放在 overlay 最上層，雙方立繪與其腳下標記再拉到壓暗層之上，
+   * 小兵與棋盤被蓋暗、雙方突出。HUD 在 Canvas 另一層，不受影響。
+   */
+  private raiseDuelLayer(parent: Node): void {
+    const dim = this.duelDim;
+    if (dim?.isValid && dim.parent === parent) dim.setSiblingIndex(parent.children.length - 1);
+    for (const id of this.duel?.ids ?? []) {
+      const entry = this.entries.get(id);
+      if (!entry?.node?.isValid) continue;
+      entry.node.setSiblingIndex(parent.children.length - 1);
+      entry.followers.forEach(node => { if (node.isValid && node.parent === parent) node.setSiblingIndex(parent.children.length - 1); });
+    }
+  }
+
+  /** 依 overlay 可視尺寸畫壓暗層（只用 Graphics，重用同一節點）。 */
+  private showDuelDim(parent: Node): void {
+    if (!this.duelDim || !this.duelDim.isValid) {
+      const node = new Node('DuelDim');
+      node.layer = parent.layer;
+      node.addComponent(UITransform);
+      node.addComponent(Graphics);
+      this.duelDim = node;
+    }
+    const dim = this.duelDim;
+    if (dim.parent !== parent) parent.addChild(dim);
+    const tf = parent.getComponent(UITransform);
+    const w = tf?.width ?? 0, h = tf?.height ?? 0;
+    const ax = tf?.anchorX ?? 0.5, ay = tf?.anchorY ?? 0.5;
+    const dimTf = dim.getComponent(UITransform);
+    dimTf?.setContentSize(w, h);
+    dimTf?.setAnchorPoint(0, 0);
+    dim.setPosition(-w * ax, -h * ay, 0);
+    const g = dim.getComponent(Graphics);
+    if (g) {
+      g.clear();
+      g.fillColor = new Color(0, 0, 0, DUEL_DIM_ALPHA);
+      g.rect(0, 0, w, h);
+      g.fill();
+    }
+    dim.active = true;
+    dim.setSiblingIndex(parent.children.length - 1);
+  }
+
+  private hideDuelDim(): void {
+    if (this.duelDim?.isValid) { this.duelDim.getComponent(Graphics)?.clear(); this.duelDim.active = false; }
+  }
+
+  /** 單挑站位：overlay 中心偏下，左右對稱（相對可視寬高）。 */
+  private duelStage(parent: Node): { x: number; y: number; gap: number } {
+    const tf = parent.getComponent(UITransform);
+    const w = tf?.width ?? 0, h = tf?.height ?? 0;
+    const ax = tf?.anchorX ?? 0.5, ay = tf?.anchorY ?? 0.5;
+    return { x: (0.5 - ax) * w, y: (0.5 - ay) * h + h * DUEL_STAGE_Y_RATIO, gap: w * DUEL_STAGE_GAP_RATIO };
   }
 
   /** 指定要永遠壓在單位底下的地面層容器（PROG-2-9708） */
@@ -486,23 +549,27 @@ export class SpineUnitOverlay {
    * arenaCenter：有給就到這個點（場邊）對站，左方 a、右方 b；沒給沿用雙方腳點中點（PROG-2-9719 Q1=B）。
    * 演完雙方各自走回出發時的腳點（主將回格子、場邊待命者回待命點）。
    */
-  public async playDuel(a: string, b: string, winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], arenaCenter?: { x: number; y: number } | null): Promise<boolean> {
+  public async playDuel(a: string, b: string, winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], _arenaCenter?: { x: number; y: number } | null): Promise<boolean> {
     if (this.duel) return false;
     const loaded = await Promise.all([this.waitForEntry(a), this.waitForEntry(b)]);
     if (!loaded.every(Boolean) || this.duel) return false;
     const first = this.entries.get(a), second = this.entries.get(b);
     if (!first?.node?.isValid || !second?.node?.isValid) return false;
     const left = first.core.snapshot().foot, right = second.core.snapshot().foot;
-    const dx = right.x - left.x, dy = right.y - left.y, distance = Math.hypot(dx, dy);
-    const midpoint = arenaCenter ? { x: arenaCenter.x, y: arenaCenter.y } : { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 };
-    // 場邊對站一律左右排開（玩家在左）；沒指定場邊時沿雙方連線方向
-    const direction = arenaCenter ? { x: 1, y: 0 } : distance > 0.001 ? { x: dx / distance, y: dy / distance } : { x: 1, y: 0 };
-    const gap = arenaCenter ? DUEL_SIDELINE_GAP : Math.min(90, Math.max(40, distance / 4));
+    // 演出站位改用 overlay 可視尺寸的固定比例（左玩家、右敵方，左右面對）；arenaCenter 為棋盤格座標，不再用來決定單挑站位（PROG-2-10709）
+    const parent = first.node.parent;
+    if (!parent) return false;
+    const stage = this.duelStage(parent);
     const core = new DuelPresentationCore(
-      { unit: first.core, sideline: left, arena: { x: midpoint.x - direction.x * gap, y: midpoint.y - direction.y * gap } },
-      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges,
+      { unit: first.core, sideline: left, arena: { x: stage.x - stage.gap, y: stage.y } },
+      { unit: second.core, sideline: right, arena: { x: stage.x + stage.gap, y: stage.y } }, winner, fallen, exchanges,
     );
-    return new Promise<boolean>(resolve => { this.duel = { core, ids: [a, b], resolve }; });
+    this.showDuelDim(parent);
+    return new Promise<boolean>(resolve => {
+      this.duel = { core, ids: [a, b], resolve };
+      // 第一格就把雙方壓到壓暗層之上，不等下一次排序（PROG-2-10709）
+      this.raiseDuelLayer(parent);
+    });
   }
 
   /** 強制收掉進行中的單挑演出（逾時保底，PROG-2-9404）：以「沒播完」回報，呼叫端會補逐招跳傷害 */
@@ -510,6 +577,7 @@ export class SpineUnitOverlay {
     const duel = this.duel;
     if (!duel) return;
     this.duel = null;
+    this.hideDuelDim();
     for (const id of duel.ids) if (this.pendingRemovals.has(id)) this.remove(id);
     duel.resolve(false);
   }
@@ -554,6 +622,8 @@ export class SpineUnitOverlay {
   }
   public clear(): void {
     if (this.duel) { this.duel.resolve(true); this.duel = null; }
+    if (this.duelDim?.isValid) this.duelDim.destroy();
+    this.duelDim = null;
     for (const id of Array.from(this.entries.keys())) this.remove(id);
     // 整池銷毀：場景結束後不留任何閒置節點
     for (const nodes of this.nodePool.values()) for (const node of nodes) if (node.isValid) node.destroy();
