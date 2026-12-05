@@ -13,6 +13,7 @@ import { getUIRarityMarkLabel, normalizeUIRarityMarkLabel } from '../core/UIRari
 import { personalityBadgeOf, type PersonalityBadgeView } from '../core/UIPersonalityBadge';
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { isLukVisible } from '../../core/systems/LuckVisibility';
+import { displayProwessOf } from '../../core/systems/nurture/AcademyGraduation';
 import { careerTagLabelOf } from '../../core/systems/CareerTag';
 import type { FemaleSource } from '../../core/systems/FemaleSource';
 import { femaleSourcePresentationOf } from '../../core/systems/FemaleSourcePresenter';
@@ -413,7 +414,7 @@ function buildDualLayerStats(
         const current = explicit?.current ?? base;
         const maxPotential = explicit?.maxPotential ?? inferMaxPotential(base);
         const revelationLevel = explicit?.revelationLevel ?? (base !== null ? 'EXACT' : 'HIDDEN');
-        const prowess = explicit?.prowess ?? inferProwess(base);
+        const prowess = explicit?.prowess ?? displayProwessOf(config, key) ?? inferProwess(base);
 
         return [
             key,

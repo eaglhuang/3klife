@@ -20,6 +20,7 @@ import { CompositePanel } from '../core/CompositePanel';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
+import { displayProwessOf } from '../../core/systems/nurture/AcademyGraduation';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -344,11 +345,12 @@ export class GeneralListComposite extends CompositePanel {
             };
             set('Name',    g.name ?? '—');
             set('Age',     typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—'));
-            set('Str',     g.str   ?? 0);
-            set('Int',     g.int   ?? 0);
-            set('Lea',     g.lea   ?? 0);
-            set('Pol',     g.pol   ?? 0);
-            set('Cha',     g.cha   ?? 0);
+            // 與屬分頁同一來源（實力層；未畢業武將沿用頂層值）
+            set('Str',     displayProwessOf(g, 'str') ?? g.str ?? 0);
+            set('Int',     displayProwessOf(g, 'int') ?? g.int ?? 0);
+            set('Lea',     displayProwessOf(g, 'lea') ?? g.lea ?? 0);
+            set('Pol',     displayProwessOf(g, 'pol') ?? g.pol ?? 0);
+            set('Cha',     displayProwessOf(g, 'cha') ?? g.cha ?? 0);
             set('Luk',     g.luk   ?? 0);
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));

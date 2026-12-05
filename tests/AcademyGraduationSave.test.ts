@@ -9,7 +9,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
-import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { applyAcademyGraduation, displayProwessOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
 const CHILD = { id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'] } as unknown as GeneralConfig;
 
@@ -61,6 +61,28 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         try { await session.graduateFromAcademy('child-a', snapshot({ graduated: false })); } catch { threw = true; }
         assert.isTrue(threw);
         assert.equals(30, session.roster.find((x) => x.id === 'child-a')!.str);
+    });
+
+    suite.test('PROG-2-10675 學府結業的五維寫入實力層 prowess，資質 base 不動', () => {
+        const base = {
+            ...CHILD,
+            dualLayerStats: { str: { base: 34, current: 34, prowess: undefined }, int: { base: 75, current: 75 } },
+        } as unknown as GeneralConfig;
+        const result = applyAcademyGraduation(base, snapshot());
+        const layers = result.general.dualLayerStats as Record<string, { base?: number; current?: number; prowess?: number }>;
+        assert.equals(210, layers.str.prowess!);
+        assert.equals(150, layers.int.prowess!);
+        assert.equals(34, layers.str.base!);
+        assert.equals(75, layers.int.current!);
+    });
+
+    suite.test('PROG-2-10675 displayProwessOf：實力層優先；舊存檔已評級沿用頂層；未畢業回 undefined', () => {
+        const explicit = { ...CHILD, str: 470, dualLayerStats: { str: { base: 34, prowess: 578 } } } as unknown as GeneralConfig;
+        assert.equals(578, displayProwessOf(explicit, 'str')!);
+        const legacyGraduated = { ...CHILD, str: 470, graduationRating: 'A' } as unknown as GeneralConfig;
+        assert.equals(470, displayProwessOf(legacyGraduated, 'str')!);
+        const notGraduated = { ...CHILD, str: 34 } as unknown as GeneralConfig;
+        assert.equals(true, displayProwessOf(notGraduated, 'str') === undefined);
     });
 
     return suite;

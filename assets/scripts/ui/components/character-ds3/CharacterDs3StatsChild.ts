@@ -7,6 +7,7 @@ import { SolidBackground } from '../../components/SolidBackground';
 import type { GeneralConfig, GeneralStatsConfig, GeneralTalentRevealLevel } from '../../../core/models/GeneralUnit';
 import type { RadarChartConfig } from '../../core/interfaces/ICompositeRenderer';
 import { resolveStat } from '../general-detail/GeneralDetailFormatters';
+import { displayProwessOf } from '../../../core/systems/nurture/AcademyGraduation';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
 import { describeVitality } from '../../core/LifeVitalityPresenter';
@@ -366,8 +367,9 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
 
             const stat = cfg.dualLayerStats?.[def.key];
             const current = Math.round(stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0);
-            const prowess = stat?.prowess != null
-                ? Math.round(stat.prowess)
+            const prowessValue = displayProwessOf(cfg, def.key);
+            const prowess = prowessValue != null
+                ? Math.round(prowessValue)
                 : Math.round(current * this._metrics.prowessScaleFactor);
 
             const view = buildDs3StatRow(stat?.revelationLevel, current, prowess);
