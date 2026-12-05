@@ -115,6 +115,59 @@ export function bookTier(sorted: boolean, swaps: number, thr: { good: number; ma
     return 'bad';
 }
 
+// ---------- 茶樓：斟茶（每點一下加一段水量，水位落在好區間收壺；溢出即失敗） ----------
+
+export interface PourCfg { cap: number; good: Range; ok: Range }
+
+export function pourAdd(level: number, amount: number): number {
+    return Math.round((level + amount) * 10) / 10;
+}
+
+export function pourAmount(amount: Range, rnd: Rnd): number {
+    return amount[0] + rnd() * (amount[1] - amount[0]);
+}
+
+export function pourTier(level: number, cfg: PourCfg): ShopTier {
+    if (level > cfg.cap) return 'bad';
+    if (inRange(level, cfg.good)) return 'good';
+    if (inRange(level, cfg.ok)) return 'ok';
+    return 'bad';
+}
+
+// ---------- 雜貨鋪：打包（背籃容量有限，裝值最多的一組） ----------
+
+export interface PackItem { w: number; v: number }
+
+/** 容量 cap 內能裝到的最大總值（0/1 背包動態規劃） */
+export function bestValue(items: readonly PackItem[], cap: number): number {
+    const dp: number[] = new Array(cap + 1).fill(0);
+    for (const it of items) {
+        for (let c = cap; c >= it.w; c--) {
+            const v = dp[c - it.w] + it.v;
+            if (v > dp[c]) dp[c] = v;
+        }
+    }
+    return dp[cap];
+}
+
+/** chosen 為已放進籃的 items 索引；回傳總重、總值與是否超重 */
+export function packSum(chosen: readonly number[], items: readonly PackItem[], cap: number): { weight: number; value: number; over: boolean } {
+    let weight = 0;
+    let value = 0;
+    for (const i of chosen) {
+        weight += items[i].w;
+        value += items[i].v;
+    }
+    return { weight, value, over: weight > cap };
+}
+
+export function packTier(value: number, best: number, thr: { good: number; ok: number }): ShopTier {
+    const ratio = best ? value / best : 0;
+    if (ratio >= thr.good) return 'good';
+    if (ratio >= thr.ok) return 'ok';
+    return 'bad';
+}
+
 // ---------- 結算 ----------
 
 export interface ShopGain { silver: number; prof: number }

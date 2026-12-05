@@ -11,14 +11,15 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
 import {
-    bookDeal, bookTier, innDeal, innHas, innTier, isSorted, sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
+    bestValue, bookDeal, bookTier, innDeal, innHas, innTier, isSorted, packSum, packTier, pourAdd, pourAmount, pourTier,
+    sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
 } from '../LifeShopGameLogic';
-import type { Range, Room, ShopTier } from '../LifeShopGameLogic';
+import type { PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import type { ShopGainDef, ShopSettleResult } from '../LifeShopGameSettle';
 
-export type ShopGameKind = 'timing' | 'sequence' | 'match' | 'reorder';
+export type ShopGameKind = 'timing' | 'sequence' | 'match' | 'reorder' | 'pour' | 'pack';
 
 export interface ShopGameDef {
     game: ShopGameKind;
@@ -34,6 +35,12 @@ export interface ShopGameDef {
     boardSize?: number;
     volumeKeys?: string[];
     thr?: { good: number; max: number };
+    /** 茶樓：水位上限與每次加水量（水位 0～cap，好／可接受區間沿用 good／ok） */
+    cap?: number;
+    amount?: Range;
+    /** 雜貨鋪：背籃容量、物品與裝值占最佳值的比例門檻 */
+    items?: { nameKey: string; w: number; v: number }[];
+    ratio?: { good: number; ok: number };
     /** 熟練度寫入的生活技能；null＝無對應技能 */
     skill?: string | null;
     gain: Record<ShopTier, ShopGainDef>;
@@ -91,6 +98,8 @@ export class LifeShopGamePanel extends Component {
     private resultGainLb!: Label;
     private resultItemLb!: Label;
     private resultNoteLb!: Label;
+    private stopBtn!: Node;
+    private stopLb!: Label;
 
     private tiles: Node[] = [];
     private tileLbs: Label[] = [];
@@ -114,6 +123,9 @@ export class LifeShopGamePanel extends Component {
     private order: number[] = [];
     private sel = -1;
     private swaps = 0;
+    private pourLevel = 0;
+    private pourOn = false;
+    private packChosen: number[] = [];
 
     /**
      * 開啟店面小玩法：掛在 parent 底下、覆蓋整個 parent；離開即銷毀根節點。
@@ -197,6 +209,10 @@ export class LifeShopGamePanel extends Component {
         const act = this.button(card, 'Action', 0.3, 0.02, 0.4, 0.09, C_BTN, () => this.onAction());
         this.actionBtn = act.box;
         this.actionLb = act.lb;
+        const stop = this.button(card, 'Stop', 0.52, 0.02, 0.4, 0.09, C_BTN, () => this.onStop());
+        this.stopBtn = stop.box;
+        this.stopLb = stop.lb;
+        this.stopBtn.active = false;
 
         this.buildTiles();
         this.buildTiming();
@@ -241,6 +257,7 @@ export class LifeShopGamePanel extends Component {
         this.lineLb.string = t(this.def.lineKey);
         this.helpLb.string = t(this.def.helpKey);
         this.actionBtn.active = false;
+        this.stopBtn.active = false;
         this.hideTiles();
         this.timingTrack.active = false;
         switch (this.def.game) {
@@ -248,6 +265,8 @@ export class LifeShopGamePanel extends Component {
             case 'sequence': this.startSequence(); break;
             case 'match': this.startMatch(); break;
             case 'reorder': this.startReorder(); break;
+            case 'pour': this.startPour(); break;
+            case 'pack': this.startPack(); break;
         }
     }
 
@@ -280,6 +299,77 @@ export class LifeShopGamePanel extends Component {
         placeBox(n, fx * pw.width, fy * pw.height, fw * pw.width, fh * pw.height);
     }
 
+    // 茶樓斟茶：每點一下加一段水量，水位落在好區間時收壺；溢出即失敗
+    private startPour(): void {
+        this.timingTrack.active = true;
+        this.placeIn(this.timingTrack, this.area, 0.05, 0.3, 0.9, 0.3);
+        const place = (n: Node, r: Range) => {
+            this.placeIn(n, this.timingTrack, r[0] / 100, 0, (r[1] - r[0]) / 100, 1);
+        };
+        if (this.def.ok) place(this.timingOk, this.def.ok);
+        if (this.def.good) place(this.timingGood, this.def.good);
+        this.placeIn(this.timingMark, this.timingTrack, 0, 0, 0.012, 1);
+        this.pourLevel = 0;
+        this.pourOn = true;
+        this.place(this.actionBtn, 0.08, 0.02, 0.4, 0.09);
+        this.place(this.stopBtn, 0.52, 0.02, 0.4, 0.09);
+        this.actionLb.string = this.t('life.shop_game.pour.add');
+        this.stopLb.string = this.t('life.shop_game.pour.stop');
+        this.actionBtn.active = true;
+        this.stopBtn.active = true;
+        this.refreshPour();
+    }
+
+    private pourCfg(): PourCfg {
+        return { cap: this.def.cap ?? 100, good: this.def.good ?? [0, 0], ok: this.def.ok ?? [0, 0] };
+    }
+
+    private refreshPour(): void {
+        const cap = this.def.cap ?? 100;
+        const x = Math.min(1, this.pourLevel / cap);
+        this.placeIn(this.timingMark, this.timingTrack, x - 0.006, 0, 0.012, 1);
+        this.statusLb.string = this.t('life.shop_game.pour.level', String(Math.round(this.pourLevel)), String(cap));
+    }
+
+    // 雜貨鋪打包：點物品放進籃子（不能超重），按收籃結算
+    private startPack(): void {
+        const items = this.def.items ?? [];
+        this.packChosen = [];
+        this.layoutTiles(items.length, 4);
+        items.forEach((it, i) => {
+            this.tileOn[i] = true;
+            this.tileLbs[i].string = `${this.t(it.nameKey)}\n${this.t('life.shop_game.pack.info', String(it.w), String(it.v))}`;
+        });
+        this.place(this.actionBtn, 0.3, 0.02, 0.4, 0.09);
+        this.actionLb.string = this.t('life.shop_game.pack.done');
+        this.actionBtn.active = true;
+        this.refreshPack();
+    }
+
+    private tapPack(i: number): void {
+        const items = this.def.items ?? [];
+        const at = this.packChosen.indexOf(i);
+        if (at >= 0) {
+            this.packChosen.splice(at, 1);
+        } else {
+            const trial = [...this.packChosen, i];
+            if (packSum(trial, items, this.def.cap ?? 0).over) {
+                this.statusLb.string = this.t('life.shop_game.pack.full');
+                return;
+            }
+            this.packChosen = trial;
+        }
+        this.refreshPack();
+    }
+
+    private refreshPack(): void {
+        const items = this.def.items ?? [];
+        const cap = this.def.cap ?? 0;
+        items.forEach((_, i) => setBoxColor(this.tiles[i], this.packChosen.includes(i) ? C_TILE_SEL : C_TILE));
+        const s = packSum(this.packChosen, items, cap);
+        this.statusLb.string = this.t('life.shop_game.pack.load', String(s.weight), String(cap));
+    }
+
     // 計時敲擊（鍛造）
     private startTiming(): void {
         this.timingTrack.active = true;
@@ -294,6 +384,7 @@ export class LifeShopGamePanel extends Component {
         if (def.ok) place(this.timingOk, def.ok);
         if (def.good) place(this.timingGood, def.good);
         this.placeIn(this.timingMark, this.timingTrack, 0, 0, 0.012, 1);
+        this.place(this.actionBtn, 0.3, 0.02, 0.4, 0.09);
         this.actionLb.string = this.t('life.shop_game.hit');
         this.actionBtn.active = true;
         this.statusLb.string = '';
@@ -395,16 +486,49 @@ export class LifeShopGamePanel extends Component {
     // ───────────────────────────── 輸入 ─────────────────────────────
 
     private onAction(): void {
-        if (this.finished || !this.timingOn) return;
+        if (this.finished) return;
+        if (this.def.game === 'pour') { this.pourOnce(); return; }
+        if (this.def.game === 'pack') { this.packDone(); return; }
+        if (!this.timingOn) return;
         this.timingOn = false;
         this.actionBtn.active = false;
         const tier = timingTier(this.markPos, { good: this.def.good ?? [0, 0], ok: this.def.ok ?? [0, 0] });
         this.finish(tier);
     }
 
+    private pourOnce(): void {
+        if (!this.pourOn) return;
+        this.pourLevel = pourAdd(this.pourLevel, pourAmount(this.def.amount ?? [0, 0], Math.random));
+        if (this.pourLevel > (this.def.cap ?? 100)) {
+            this.pourOn = false;
+            this.actionBtn.active = false;
+            this.stopBtn.active = false;
+            this.refreshPour();
+            this.statusLb.string = this.t('life.shop_game.pour.over');
+            this.scheduleOnce(() => this.finish('bad'), 0.5);
+            return;
+        }
+        this.refreshPour();
+    }
+
+    private onStop(): void {
+        if (this.finished || !this.pourOn) return;
+        this.pourOn = false;
+        this.finish(pourTier(this.pourLevel, this.pourCfg()));
+    }
+
+    private packDone(): void {
+        if (this.finished) return;
+        const items = this.def.items ?? [];
+        const cap = this.def.cap ?? 0;
+        const s = packSum(this.packChosen, items, cap);
+        this.finish(packTier(s.value, bestValue(items, cap), this.def.ratio ?? { good: 1, ok: 1 }));
+    }
+
     private onTile(i: number): void {
         if (this.finished || !this.tileOn[i]) return;
         switch (this.def.game) {
+            case 'pack': this.tapPack(i); break;
             case 'sequence': this.tapSequence(i); break;
             case 'match': this.tapMatch(i); break;
             case 'reorder': this.tapReorder(i); break;
@@ -488,6 +612,7 @@ export class LifeShopGamePanel extends Component {
         this.hideTiles();
         this.timingTrack.active = false;
         this.actionBtn.active = false;
+        this.stopBtn.active = false;
         this.lineLb.node.active = false;
         this.helpLb.node.active = false;
         const g = this.def.gain[tier];

@@ -5,7 +5,8 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    bookDeal, bookTier, innDeal, innHas, innTier, isSorted, sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
+    bestValue, bookDeal, bookTier, innDeal, innHas, innTier, isSorted, packSum, packTier, pourAdd, pourAmount, pourTier,
+    sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
 } from '../assets/scripts/ui/life/LifeShopGameLogic';
 import type { Room } from '../assets/scripts/ui/life/LifeShopGameLogic';
 
@@ -99,6 +100,26 @@ export function createLifeShopGameLogicSuite(): TestSuite {
         assert.isTrue(bookTier(true, 5, thr) === 'ok');
         assert.isTrue(bookTier(true, 7, thr) === 'bad');
         assert.isTrue(bookTier(false, 1, thr) === 'bad');
+    });
+
+    suite.test('茶樓：水位落在好區間為 good、可接受為 ok、超過上限或太少為 bad', () => {
+        const cfg = { cap: 100, good: [80, 94] as const, ok: [66, 100] as const };
+        assert.equals('good', pourTier(85, cfg));
+        assert.equals('ok', pourTier(70, cfg));
+        assert.equals('bad', pourTier(101, cfg));
+        assert.equals('bad', pourTier(40, cfg));
+        assert.equals(15.5, pourAdd(10, 5.5));
+        assert.equals(11, pourAmount([11, 21], () => 0));
+    });
+
+    suite.test('雜貨鋪：最佳值（背包 DP）與超重判定', () => {
+        const items = [{ w: 2, v: 4 }, { w: 3, v: 5 }, { w: 4, v: 8 }, { w: 5, v: 9 }];
+        assert.equals(12, bestValue(items, 6));
+        assert.equals(true, packSum([0, 1, 2], items, 6).over);
+        assert.equals(false, packSum([0, 2], items, 6).over);
+        assert.equals('good', packTier(13, 13, { good: 0.95, ok: 0.8 }));
+        assert.equals('ok', packTier(11, 13, { good: 0.95, ok: 0.8 }));
+        assert.equals('bad', packTier(0, 13, { good: 0.95, ok: 0.8 }));
     });
 
     return suite;

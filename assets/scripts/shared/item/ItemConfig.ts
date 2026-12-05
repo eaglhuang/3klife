@@ -138,6 +138,8 @@ export const DEFAULT_ITEM_CONFIG: ItemConfigV1 = Object.freeze({
         { id: 'ITEM_SHOP_SILK_BOLT', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
         { id: 'ITEM_SHOP_SNACK_BOX', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
         { id: 'ITEM_SHOP_RARE_BOOK', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_TEA_LEAF', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_BASKET', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
     ],
     holders: [
         {

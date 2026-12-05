@@ -186,6 +186,112 @@
         }
       },
       "skill": "chess_art"
+    },
+    "mkt_teahouse": {
+      "game": "pour",
+      "skill": "music_tea",
+      "lineKey": "life.shop_game.mkt_teahouse.line",
+      "helpKey": "life.shop_game.mkt_teahouse.help",
+      "cap": 100,
+      "good": [
+        80,
+        94
+      ],
+      "ok": [
+        66,
+        100
+      ],
+      "amount": [
+        11,
+        21
+      ],
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_teahouse.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_teahouse.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_teahouse.msg.bad"
+        }
+      }
+    },
+    "mkt_grocery": {
+      "game": "pack",
+      "skill": null,
+      "lineKey": "life.shop_game.mkt_grocery.line",
+      "helpKey": "life.shop_game.mkt_grocery.help",
+      "cap": 10,
+      "ratio": {
+        "good": 0.95,
+        "ok": 0.8
+      },
+      "items": [
+        {
+          "nameKey": "life.shop_game.pack.item.rice",
+          "w": 2,
+          "v": 4
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.salt",
+          "w": 3,
+          "v": 5
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.cloth",
+          "w": 4,
+          "v": 8
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.jar",
+          "w": 3,
+          "v": 6
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.dried",
+          "w": 2,
+          "v": 7
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.straw",
+          "w": 2,
+          "v": 3
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.tea",
+          "w": 1,
+          "v": 4
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.pot",
+          "w": 5,
+          "v": 9
+        }
+      ],
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_grocery.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_grocery.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_grocery.msg.bad"
+        }
+      }
     }
   }
 }

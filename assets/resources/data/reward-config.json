@@ -456,6 +456,48 @@
       "effects": [{ "kind": "currency", "id": "silver", "amount": 3 }],
       "sources": ["life_shop_game"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_TEAHOUSE_GOOD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 34 }, { "kind": "item", "itemId": "ITEM_SHOP_TEA_LEAF", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_TEAHOUSE_OK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 14 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_TEAHOUSE_BAD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 3 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_GROCERY_GOOD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 30 }, { "kind": "item", "itemId": "ITEM_SHOP_BASKET", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_GROCERY_OK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 14 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_GROCERY_BAD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 3 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
     }
   ],
   "insight": {
