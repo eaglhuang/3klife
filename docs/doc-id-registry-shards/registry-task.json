@@ -19312,5 +19312,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
     "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3739",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10819.md",
+    "title": "[PROG-2-10819] 市井大街四組玩法器物草稿",
+    "category": "task"
   }
 ]
