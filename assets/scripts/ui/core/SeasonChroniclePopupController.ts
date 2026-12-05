@@ -9,7 +9,7 @@
  */
 import { isOnboardingComplete, type OnboardingState } from '../../core/systems/OnboardingTutorial';
 import { shouldShowOpeningLetter, type OpeningLetterState } from '../../core/systems/OpeningLetter';
-import { cityEncounterDef, encounterStockLine, type SeasonChronicleState } from '../../core/systems/SeasonChronicle';
+import { cityEncounterDef, cityEncounterShortfall, encounterStockLine, type SeasonChronicleState } from '../../core/systems/SeasonChronicle';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
 /** 開場 FSM、信件與三段教學全部退場後，才放行季報；掛載途中也必須保持關閉。 */
@@ -69,6 +69,9 @@ export function seasonChronicleView(
     const [a, b] = def ? def.options : [undefined, undefined];
     const chosenOption = def && chosen !== null ? def.options[chosen] : undefined;
     const stockLine = pending && def && stock ? encounterStockLine(def.options, stock) : '';
+    // 付不起的選項：鈕灰掉，標籤寫出缺的資源（缺口 2：不再讓玩家點了才跳「木材不足」）
+    const shortA = pending && a && stock ? cityEncounterShortfall(a.effect, stock) : null;
+    const shortB = pending && b && stock ? cityEncounterShortfall(b.effect, stock) : null;
     const gossip = state.gossip.length > 0 ? state.gossip : [CHRONICLE_HEADINGS.noGossip];
     return {
         texts: {
@@ -82,8 +85,8 @@ export function seasonChronicleView(
 ${stockLine}` : ''}`
                 : expired ? CHRONICLE_HEADINGS.expired
                 : (!archivedPage ? resultLine : null) ?? (chosenOption ? `${CHRONICLE_HEADINGS.chosenPrefix}${chosenOption.label}，${chosenOption.note}` : ''),
-            encounterOptionALabel: a?.label ?? '',
-            encounterOptionBLabel: b?.label ?? '',
+            encounterOptionALabel: `${a?.label ?? ''}${shortA ? `（缺${shortA}）` : ''}`,
+            encounterOptionBLabel: `${b?.label ?? ''}${shortB ? `（缺${shortB}）` : ''}`,
             // 收起鈕被鎖住時把原因寫在鈕上，否則玩家點了沒反應會以為卡住（PROG-2-9115）
             closeChronicleLabel: pending ? CHRONICLE_HEADINGS.closeNeedChoice : paging.currentPending === true ? CHRONICLE_HEADINGS.closeBackToCurrent : CHRONICLE_HEADINGS.close,
             chroniclePrevLabel: CHRONICLE_HEADINGS.prev,
@@ -91,8 +94,8 @@ ${stockLine}` : ''}`
         },
         actives: { btnEncounterA: pending, btnEncounterB: pending, btnChroniclePrev: paging.archived > 0, btnChronicleNext: paging.archived > 0 },
         enabled: {
-            btnEncounterA: pending,
-            btnEncounterB: pending,
+            btnEncounterA: pending && !shortA,
+            btnEncounterB: pending && !shortB,
             btnCloseChronicle: !pending && paging.currentPending !== true,
             btnChroniclePrev: paging.page < paging.archived,
             btnChronicleNext: paging.page > 0,
