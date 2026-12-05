@@ -7,7 +7,7 @@
   "outcomeMultipliers": { "success": 1.5, "draw": 1.0, "fail": 0.5 },
   "games": {
     "smithing": { "input": "tap", "targetHits": 5, "successHitsMin": 4, "drawHitsMin": 2, "baseExp": 20, "maxBonusExp": 10 },
-    "fishing": { "input": "hold_release", "targetProgress": 100, "drawProgressMin": 50, "baseExp": 18, "maxBonusExp": 8 },
+    "fishing": { "input": "hold_release", "targetProgress": 100, "drawProgressMin": 50, "progressPerSec": 10, "tensionUpPerSec": 0.3, "tensionDownPerSec": 0.6, "snapTension": 1, "baseExp": 18, "maxBonusExp": 8 },
     "cooking": { "input": "tap_or_swipe", "rounds": 3, "reactionWindowSec": 1.2, "maxMistakesForDraw": 1, "baseExp": 18, "maxBonusExp": 8 },
     "medicine": { "input": "select_two", "choicesCount": 4, "pickCount": 2, "baseExp": 22, "maxBonusExp": 6 },
     "calligraphy": { "input": "drag_stroke", "strokes": 3, "drawStrokesMin": 2, "baseExp": 20, "maxBonusExp": 10 }

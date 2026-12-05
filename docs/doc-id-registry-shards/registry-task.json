@@ -19294,5 +19294,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
     "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3709",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10810.md",
+    "title": "[PROG-2-10810] 生活練習：釣魚斷線過快＋鍛造結算熟練度口徑不一致（公開試玩 QA）",
+    "category": "task"
   }
 ]

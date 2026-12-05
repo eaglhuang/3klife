@@ -58,9 +58,19 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         assert.isTrue(s.tension < held.tension);
     });
 
+    suite.test('釣魚：每 1.5 秒按一下放一下的合理節奏，30 秒內可集滿進度成功', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        const dt = 0.1;
+        for (let t = 0; t < PRACTICE_DURATION_SEC && s.phase === 'playing'; t += dt) {
+            const holding = Math.floor(t / 1.5) % 2 === 0;
+            s = tickPracticeRound(setPracticeHolding(s, holding), dt);
+        }
+        assert.equals('complete', s.endedBy);
+    });
+
     suite.test('釣魚：連續按住張力滿即斷線，判定為失敗', () => {
         let s = startPracticeRound(newPracticeRound(), 'fishing');
-        s = tickPracticeRound(setPracticeHolding(s, true), 2);
+        s = tickPracticeRound(setPracticeHolding(s, true), 4);
         assert.equals('snapped', s.endedBy);
         const perf = practicePerformanceOf(s) as { game: string; snapped: boolean };
         assert.equals('fishing', perf.game);
@@ -107,6 +117,15 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         assert.equals(5, p.intoLevel);
         assert.equals(hi - lo, p.bandSize);
         assert.equals(hi - (lo + 5), p.toNext);
+    });
+
+    suite.test('結算進度：總量與門檻同口徑（累積），本次獲得 +gained 後總量與距離一致', () => {
+        const before = settlementProgress(LIFE_CFG, 0);
+        const after = settlementProgress(LIFE_CFG, 40);
+        assert.equals(0 + 40, after.totalExp);
+        assert.equals(LIFE_CFG.levelExp[1], after.nextExp);
+        assert.equals(after.nextExp - after.totalExp, after.toNext);
+        assert.equals(before.nextExp, LIFE_CFG.levelExp[0]);
     });
 
     suite.test('結算進度：已滿級固定 fraction=1、無距離；超過上限不溢出', () => {
