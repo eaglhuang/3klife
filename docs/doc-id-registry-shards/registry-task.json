@@ -19300,5 +19300,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
     "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3710",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10813.md",
+    "title": "[PROG-2-10813] 鮑三娘 PR #2875 衝突處理與品質比較",
+    "category": "task"
   }
 ]

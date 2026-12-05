@@ -229,3 +229,7 @@
 | 任務 | 工作 | PR | 狀態 |
 |---|---|---|---|
 | [PROG-2-10773](tasks/PROG/PROG-2-10773.md) | chess_art v2 單圖 | #3160 草稿審核 | in-review |
+
+## 鮑三娘四件組 PR #2875 衝突處理（PM 2026-12-06）
+
+- [PROG-2-10813](tasks/PROG/PROG-2-10813.md)：解決 #2875 與最新 master 的 catalog 衝突，附品質基準比較圖；PR 維持草稿、不合併。
