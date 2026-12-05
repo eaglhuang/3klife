@@ -43,7 +43,7 @@ body.t-night .slbl { opacity: .55; }
 
 /* 店名牌層：蓋在角色之上，不被蓋住 */
 #labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }   /* 店名牌層在角色層（z 2）之上：任何時刻不被頭像蓋住 */
-.slbl { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.slbl { position: absolute; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .slbl.has-skill { background: rgba(120, 60, 20, .92); }
 
 /* characters */
@@ -159,6 +159,12 @@ body.t-night .slbl { opacity: .55; }
 
 /* 矮螢幕（橫向手機，如 812x375）：彈窗收緊，藥材第二排不貼齊下緣，仍可在彈窗內捲動 */
 @media (max-height: 500px) {
+  /* 地圖視窗要留最多高度：隱藏底部說明列、找人列縮小，下緣店面才能平移露出 */
+  .foot { display: none; }
+  .bar { padding: 4px 8px; }
+  .roster-wrap { padding: 2px 8px; }
+  .ro img { width: 30px; height: 30px; }
+  .ro { width: 40px; }
   .card { max-height: 88vh; padding: 10px 16px 18px; }
   .card .close { top: 2px; }
   .head { margin-bottom: 6px; }

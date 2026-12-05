@@ -94,6 +94,11 @@
       var lbl = document.createElement('span');
       lbl.className = 'slbl' + (s.skill ? ' has-skill' : '');
       lbl.textContent = s.name;
+      // 店名牌可點：武將站在門口擋住店面時，仍可由店名牌進店
+      lbl.addEventListener('click', function () {
+        if (state.moved) return;
+        openShop(s);
+      });
       // 店名牌錨點：版面檔 lbl（check-layout.js --fix-labels 算出，互不重疊）；否則貼屋頂
       var lp = s.lbl || [(b[0] + b[2]) / 2, roofY];
       lbl.style.left = (lp[0] / MAP_W * 100) + '%';
@@ -473,9 +478,11 @@
   }
 
   // 角色身高（tok）隨縮放：手機 64、桌面 76、窄橫式 52
+  // ?head=75 可指定大頭直徑（像素，30～140）；未指定則維持原尺寸
+  var HEAD_PARAM = parseInt(new URLSearchParams(location.search).get('head'), 10);
   function updateTok() {
     var vw = vp.clientWidth, vh = vp.clientHeight;
-    var base = vw < 600 ? 64 : (vh < 500 ? 52 : 76);
+    var base = (HEAD_PARAM >= 30 && HEAD_PARAM <= 140) ? HEAD_PARAM : (vw < 600 ? 64 : (vh < 500 ? 52 : 76));
     document.documentElement.style.setProperty('--tok', Math.round(base * Math.sqrt(state.zoom)) + 'px');
   }
 
