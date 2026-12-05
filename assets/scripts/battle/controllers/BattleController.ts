@@ -2142,7 +2142,9 @@ export class BattleController {
 
   private finalizeRuntimeTurnCycle(): void {
     const svc = services();
-    svc.buff.tickBuff();
+    for (const group of svc.buff.tickBuff()) {
+      svc.event.emit(EVENT_NAMES.BuffExpired, { unitId: group.unitId, effects: group.effects });
+    }
     if (this.state.battleTactic !== BattleTactic.FloodAttack) {
       resolveBattleTacticBehavior(this.state.battleTactic).advanceTurn(this.state, {
         turnManager: this.turnManager,
