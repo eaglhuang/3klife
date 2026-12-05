@@ -1,0 +1,444 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "「世家風雲」季報軼事文字擴充稿（四種性格各 10 句，共 40 句；支援性別參數與四語系）",
+  "dedupRules": {
+    "sameSeasonNoRepeat": "同一季報內，所有上榜武將不得抽到相同 id 的軼事（以 usedIdsInSeason Set 過濾）。",
+    "perGeneralCooldownSeasons": 4,
+    "perGeneralCooldownNote": "同一位武將最近 4 季內抽過的軼事 id 不得重複出現（記錄於該武將的 recentAnecdoteIds 環狀緩衝區）。",
+    "fallbackWhenExhausted": "若該性格可用句皆在冷卻中，優先釋放最早使用過的那一句，避免空字串或重複感。"
+  },
+  "personalities": {
+    "loyal": [
+      {
+        "id": "loyal_01",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}為了幫主公省下一盞燈油錢，摸黑背兵書結果把飯碗當成硯台蘸了墨。",
+          "zh-CN": "{Name}为了帮主公省下一盏灯油钱，摸黑背兵书结果把饭碗当成砚台蘸了墨。",
+          "en": "Trying to save lamp oil for the lord, {Name} studied in the dark and dipped a brush into a rice bowl instead of an inkstone.",
+          "ja": "主君のために灯油代を節約しようとした{Name}は、暗闇で兵書を読むうちに飯碗に墨をつけてしまった。"
+        }
+      },
+      {
+        "id": "loyal_02",
+        "genderVariant": true,
+        "male": {
+          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，結果自己先啃崩了半顆牙。",
+          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，结果自己先啃崩了半颗牙。",
+          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—and chipped his own tooth testing them.",
+          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出したが、味見で自分の歯を欠けさせた。"
+        },
+        "female": {
+          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，結果拿來當鎮紙壓帳冊剛剛好。",
+          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，结果拿来当镇纸压账册刚刚好。",
+          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—and found they worked great as paperweights.",
+          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、帳簿の文鎮にちょうど良いと感心した。"
+        }
+      },
+      {
+        "id": "loyal_03",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}巡夜時對著稻草人行了三次大禮，事後一本正經地說這是「演練禮數」。",
+          "zh-CN": "{Name}巡夜时对着稻草人行了三次大礼，事后一本正经地说这是“演练礼数”。",
+          "en": "{Name} bowed three times to a scarecrow on night patrol, then gravely called it 'etiquette practice.'",
+          "ja": "夜回りの際、{Name}は案山子に三度も深々と礼をし、後から真顔で「礼儀の稽古だ」と言い切った。"
+        }
+      },
+      {
+        "id": "loyal_04",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}堅持每天把府門石獅擦得發亮，連路過的野貓都忍不住照鏡子理鬍鬚。",
+          "zh-CN": "{Name}坚持每天把府门石狮擦得发亮，连路过的野猫都忍不住照镜子理胡须。",
+          "en": "{Name} polished the gate's stone lions so brightly that stray cats stopped to groom their whiskers in the reflection.",
+          "ja": "{Name}が毎日門前の石獅子をピカピカに磨くため、通りすがりの野良猫まで鏡代わりに髭を整えている。"
+        }
+      },
+      {
+        "id": "loyal_05",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}替同袍縫補戰袍時太過專注，不小心把對方的袖口縫死，害對方早操時雙手舉不起來。",
+          "zh-CN": "{Name}替同袍缝补战袍时太过专注，不小心把对方的袖口缝死，害对方早操时双手举不起来。",
+          "en": "{Name} got so absorbed mending a comrade's robe that the cuffs were sewn shut, trapping both arms during morning drill.",
+          "ja": "仲間の戦袍を繕うのに夢中になった{Name}は袖口まで縫い合わせてしまい、朝の訓練で相手が腕を上げられなくなった。"
+        }
+      },
+      {
+        "id": "loyal_06",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}把「主公吩咐」四個字抄在木牌上掛腰間，結果打噴嚏時木牌敲到自己膝蓋，當場跪下喊領命。",
+          "zh-CN": "{Name}把“主公吩咐”四个字抄在木牌上挂腰间，结果打喷嚏时木牌敲到自己膝盖，当场跪下喊领命。",
+          "en": "{Name} hung a 'Lord's Orders' plaque at the waist; when a sneeze knocked it against a knee, {Name} knelt on reflex and shouted 'Yes, my lord!'",
+          "ja": "「主君の命」と書いた木札を腰に下げていた{Name}は、くしゃみの拍子に木札が膝に当たり、反射で跪いて「承知！」と叫んだ。"
+        }
+      },
+      {
+        "id": "loyal_07",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}為了守住糧倉鑰匙，睡覺都攥在手心，隔天掌心印出一個清晰的「糧」字。",
+          "zh-CN": "{Name}为了守住粮仓钥匙，睡觉都攥在手心，隔天掌心印出一个清晰的“粮”字。",
+          "en": "Clutching the granary key in sleep to keep it safe, {Name} woke up with a clear 'Grain' imprint on the palm.",
+          "ja": "兵糧庫の鍵を守るため握りしめて寝た{Name}の掌には、翌朝くっきりと「糧」の文字が刻まれていた。"
+        }
+      },
+      {
+        "id": "loyal_08",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}在議事廳外站崗站得筆直，連麻雀停在肩頭築了半個窩都沒動一下。",
+          "zh-CN": "{Name}在议事厅外站岗站得笔直，连麻雀停在肩头筑了半个窝都没动一下。",
+          "en": "Standing guard outside the council hall, {Name} stayed so still a sparrow built half a nest on the shoulder.",
+          "ja": "評定の間の外で直立不動を貫く{Name}の肩に、雀が巣を半分ほど作りかけても微動だにしなかった。"
+        }
+      },
+      {
+        "id": "loyal_09",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}聽說鄰郡有野狗擾民，立刻帶隊去巡邏，結果被狗群搖尾巴一路護送回營。",
+          "zh-CN": "{Name}听说邻郡有野狗扰民，立刻带队去巡逻，结果被狗群摇尾巴一路护送回营。",
+          "en": "{Name} led a patrol after reports of stray dogs, only to be escorted back to camp by the whole pack wagging their tails.",
+          "ja": "隣郡に野犬が出ると聞いて見回りに出た{Name}だが、尻尾を振る犬の群れに陣営まで見送られて戻ってきた。"
+        }
+      },
+      {
+        "id": "loyal_10",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}每次寫信回家都只寫「主公甚好、糧足馬壯」，家人回信問：「那你人呢？」",
+          "zh-CN": "{Name}每次写信回家都只写“主公甚好、粮足马壮”，家人回信问：“那你人呢？”",
+          "en": "{Name}'s letters home always read 'The lord is well, rations are full,' prompting family to reply: 'And how are YOU?'",
+          "ja": "{Name}が実家へ送る手紙には毎回「主君はご健勝、兵糧も十分」としか書かれておらず、家族から「お前自身はどうなんだ」と返事が来た。"
+        }
+      }
+    ],
+    "brave": [
+      {
+        "id": "brave_01",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}嫌木樁太軟不夠過癮，改拿院裡的大石磨練拳，結果把石磨推著繞了院子三圈。",
+          "zh-CN": "{Name}嫌木桩太软不够过瘾，改拿院里的大石磨练拳，结果把石磨推着绕了院子三圈。",
+          "en": "Finding wooden dummies too soft, {Name} punched the courtyard millstone instead—and pushed it three laps around the yard.",
+          "ja": "木人では物足りないと庭の石臼で拳を鍛えた{Name}は、石臼を押したまま庭を三周してしまった。"
+        }
+      },
+      {
+        "id": "brave_02",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}在酒肆跟人比腕力，一用力把整張松木桌掀翻，老闆邊撿碗邊誇臂力驚人。",
+          "zh-CN": "{Name}在酒肆跟人比腕力，一用力把整张松木桌掀翻，老板边捡碗边夸臂力惊人。",
+          "en": "During an arm-wrestling match at the tavern, {Name} flipped the entire pine table; the innkeeper praised the strength while picking up bowls.",
+          "ja": "酒場で腕相撲をした{Name}は勢い余って松のテーブルごとひっくり返し、店主は器を拾いながら怪力を褒めちぎった。"
+        }
+      },
+      {
+        "id": "brave_03",
+        "genderVariant": true,
+        "male": {
+          "zh-TW": "{Name}放話說「區區冷風算什麼」，光著膀子在雪地練槍，隔天嗓子啞得像隻老鴨。",
+          "zh-CN": "{Name}放话说“区区冷风算什么”，光着膀子在雪地练枪，隔天嗓子哑得像只老鸭。",
+          "en": "Boasting 'What's a little frost?', {Name} trained shirtless in the snow—and croaked like an old duck the next day.",
+          "ja": "「こんな寒風など何でもない」と上半身裸で雪中槍術に励んだ{Name}は、翌日アヒルのような嗄れ声になった。"
+        },
+        "female": {
+          "zh-TW": "{Name}放話說「區區冷風算什麼」，頂著大雪練完一百招槍法，隔天嗓子啞得像隻小鴨。",
+          "zh-CN": "{Name}放话说“区区冷风算什么”，顶着大雪练完一百招枪法，隔天嗓子哑得像只小鸭。",
+          "en": "Boasting 'What's a little frost?', {Name} finished a hundred spear forms in heavy snow—and squeaked like a duckling the next day.",
+          "ja": "「こんな寒風など何でもない」と大雪の中で槍を百本振り抜いた{Name}は、翌日子鴨のような嗄れ声になった。"
+        }
+      },
+      {
+        "id": "brave_04",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}看到廚房抓不到逃跑的肥雞，大喝一聲親自上陣，結果雞沒抓到先撞歪了門框。",
+          "zh-CN": "{Name}看到厨房抓不到逃跑的肥鸡，大喝一声亲自上阵，结果鸡没抓到先撞歪了門框。",
+          "en": "Seeing the kitchen fail to catch an escaped rooster, {Name} charged in with a battle cry—and bent the doorframe before catching a feather.",
+          "ja": "厨房で逃げた鶏を捕まえられずにいるのを見た{Name}は雄叫びを上げて突撃したが、鶏より先に門枠を歪めてしまった。"
+        }
+      },
+      {
+        "id": "brave_05",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}嫌馬跑得不夠快，乾脆扛起馬鞍自己跑在戰馬前面領路，戰馬一臉困惑地小跑跟上。",
+          "zh-CN": "{Name}嫌马跑得不够快，干脆扛起马鞍自己跑在战马前面领路，战马一脸困惑地小跑跟上。",
+          "en": "Impatient with the horse's pace, {Name} shouldered the saddle and sprinted ahead while the confused steed trotted behind.",
+          "ja": "馬の足が遅いと業を煮やした{Name}は鞍を担いで自ら馬の前を走り出し、馬は困惑顔で小走りに付いてきた。"
+        }
+      },
+      {
+        "id": "brave_06",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}打呼嚕聲震天響，同營士兵以為敵軍夜襲擂鼓，全副武裝衝出來才發現是誤會。",
+          "zh-CN": "{Name}打呼噜声震天响，同营士兵以为敌军夜袭擂鼓，全副武装冲出来才发现是误会。",
+          "en": "{Name}'s snoring thundered so loudly that campmates mistook it for enemy war drums and rushed out in full armor.",
+          "ja": "{Name}の鼾が雷のように轟いたため、同室の兵たちが敵の夜襲の太鼓と勘違いして完全武装で飛び出した。"
+        }
+      },
+      {
+        "id": "brave_07",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}試圖徒手掰斷一捆柴火展現神力，結果柴火沒斷，自己手心先紅得像剛出鍋的螃蟹。",
+          "zh-CN": "{Name}试图徒手掰断一捆柴火展现神力，结果柴火没断，自己手心先红得像刚出锅的螃蟹。",
+          "en": "Trying to snap a bundle of firewood barehanded to show off, {Name} left the wood intact and ended up with palms red as steamed crabs.",
+          "ja": "怪力を見せつけようと薪の束を素手で折ろうとした{Name}だが、薪は折れず手のひらだけが茹でた蟹のように真っ赤になった。"
+        }
+      },
+      {
+        "id": "brave_08",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}去鐵匠鋪挑武器，挑中一把最重的雙手大錘，結果拎出門十步就喘著問有沒有小一號的。",
+          "zh-CN": "{Name}去铁匠铺挑武器，挑中一把最重的双手大锤，结果拎出门十步就喘着问有没有小一号的。",
+          "en": "Picking the heaviest two-handed hammer at the smithy, {Name} walked ten paces outside before panting and asking for a smaller size.",
+          "ja": "鍛冶屋で一番重い両手鎚を選んだ{Name}だが、店を出て十歩歩いたところで息を切らし「一回り小さいのはあるか」と尋ねた。"
+        }
+      },
+      {
+        "id": "brave_09",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}聽說山裡有野豬出沒，興奮地衝上山，結果帶回兩隻迷路的小山羊。",
+          "zh-CN": "{Name}听说山里有野猪出没，兴奋地冲上山，结果带回两只迷路的小山羊。",
+          "en": "Hearing of wild boars in the hills, {Name} charged up the mountain—and came back carrying two lost baby goats.",
+          "ja": "山に猪が出ると聞いて勇んで駆け上がった{Name}は、迷子の子ヤギを二匹抱えて帰ってきた。"
+        }
+      },
+      {
+        "id": "brave_10",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}練刀時不小心削飛了頭盔上的紅纓，卻順勢擺出一個帥氣收刀姿勢，硬說這叫「去繁就簡」。",
+          "zh-CN": "{Name}练刀时不小心削飞了头盔上的红缨，却顺势摆出一个帅气收刀姿势，硬说这叫“去繁就简”。",
+          "en": "Accidentally slicing the red plume off a helmet mid-swing, {Name} struck a heroic sheathing pose and called it 'trimming excess.'",
+          "ja": "刀の稽古中に誤って兜の赤い房を切り落とした{Name}は、すかさず格好良く納刀し「余計な飾りを削ぎ落とした」と言い張った。"
+        }
+      }
+    ],
+    "wise": [
+      {
+        "id": "wise_01",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}在沙盤前推演了三個時辰的必勝奇策，最後發現只是自己忘了把對手的騎兵棋子放上去。",
+          "zh-CN": "{Name}在沙盘前推演了三个时辰的必胜奇策，最后发现只是自己忘了把对手的骑兵棋子放上去。",
+          "en": "After three hours of brilliant sand-table tactics, {Name} realized the enemy cavalry pieces had never been placed on the board.",
+          "ja": "砂盤の前で三刻も必勝の奇策を練り上げた{Name}だが、最後に敵の騎兵駒を置き忘れていただけだと気づいた。"
+        }
+      },
+      {
+        "id": "wise_02",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}寫了三十條防盜妙計貼在米缸上，結果隔天老鼠把寫滿計策的紙咬去築窩了。",
+          "zh-CN": "{Name}写了三十条防盗妙计贴在米缸上，结果隔天老鼠把写满计策的纸咬去筑窝了。",
+          "en": "{Name} posted thirty anti-theft stratagems on the rice jar, only for mice to shred the scroll for bedding the next day.",
+          "ja": "米びつに三十カ条の防犯の計を貼り出した{Name}だが、翌日には鼠がその紙を噛みちぎって巣材にしていた。"
+        }
+      },
+      {
+        "id": "wise_03",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}夜觀星象說「明日必有大雨」，結果隔天豔陽高照，{Name}淡定改口：「天機不可盡洩。」",
+          "zh-CN": "{Name}夜观星象说“明日必有大雨”，结果隔天艳阳高照，{Name}淡定改口：“天机不可尽泄。”",
+          "en": "Predicting heavy rain from the stars, {Name} faced bright sunshine the next morning and calmly replied: 'Heaven's secrets cannot be fully told.'",
+          "ja": "星を読んで「明日は大雨になる」と予言した{Name}だが、翌日は雲一つない晴天となり、涼しい顔で「天機は漏らせぬものだ」と呟いた。"
+        }
+      },
+      {
+        "id": "wise_04",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}跟賣菜大嬸討價還價用了《孫子兵法》十三篇，大嬸最後被繞暈，多送了兩根蔥。",
+          "zh-CN": "{Name}跟卖菜大婶讨价还价用了《孙子兵法》十三篇，大婶最后被绕晕，多送了两根葱。",
+          "en": "{Name} quoted all thirteen chapters of The Art of War while haggling at the market; the dizzy vendor threw in two extra scallions.",
+          "ja": "八百屋のおばちゃんとの値切り交渉に『孫子の兵法』十三篇を引用した{Name}に、目を回した店主がネギを二本おまけしてくれた。"
+        }
+      },
+      {
+        "id": "wise_05",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}為了記住重要軍情在袖口打了三個死結，結果晚上脫衣服時解了半個時辰還解不開。",
+          "zh-CN": "{Name}为了记住重要军情在袖口打了三个死結，结果晚上脱衣服时解了半个时辰还解不开。",
+          "en": "Tying three tight knots in a sleeve to remember vital intel, {Name} spent half an hour struggling to undress that night.",
+          "ja": "重要な軍情を忘れぬよう袖口に三つも固結びを作った{Name}は、夜になって服を脱ぐのに半刻も格闘する羽目になった。"
+        }
+      },
+      {
+        "id": "wise_06",
+        "genderVariant": true,
+        "male": {
+          "zh-TW": "{Name}邊搖羽扇邊思考計策，一不小心把自己的鬍鬚捲進扇骨裡，痛得當場想出撤退路線。",
+          "zh-CN": "{Name}边摇羽扇边思考计策，一不小心把自己的胡须卷进扇骨里，痛得当场想出撤退路线。",
+          "en": "Pondering tactics while waving a feather fan, {Name} snagged his own beard in the ribs—and instantly invented a retreat route.",
+          "ja": "羽扇を揺らしながら策を練っていた{Name}は、うっかり自分の髭を扇の骨に挟み、あまりの痛さに即座に撤退路を思いついた。"
+        },
+        "female": {
+          "zh-TW": "{Name}邊搖羽扇邊思考計策，一不小心把自己的髮簪勾進扇骨裡，忙著拆簪時順便想通了奇謀。",
+          "zh-CN": "{Name}边摇羽扇边思考计策，一不小心把自己的发簪勾进扇骨里，忙着拆簪时顺便想通了奇谋。",
+          "en": "Pondering tactics while waving a feather fan, {Name} caught her hairpin in the ribs—and solved the stratagem while untangling it.",
+          "ja": "羽扇を揺らしながら策を練っていた{Name}は、うっかり髪飾りを扇の骨に引っ掛けてしまい、外している間に奇策を思いついた。"
+        }
+      },
+      {
+        "id": "wise_07",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}自創了一套「高效整理帳冊法」，結果把去年的帳本藏得太好，連自己都找了三天。",
+          "zh-CN": "{Name}自创了一套“高效整理账册法”，结果把去年的账本藏得太好，连自己都找了三天。",
+          "en": "{Name} invented an 'ultra-efficient ledger filing method' and hid last year's books so well even {Name} couldn't find them for three days.",
+          "ja": "独自の「効率的な帳簿整理術」を編み出した{Name}だが、去年の帳簿をあまりに完璧にしまい込んだため、本人も三日間見つけられなかった。"
+        }
+      },
+      {
+        "id": "wise_08",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}在營裡下棋連輸三局，卻笑著對棋友說：「這叫誘敵深入，你已經中計了。」",
+          "zh-CN": "{Name}在营里下棋连输三局，却笑着对棋友说：“这叫诱敌深入，你已经中计了。”",
+          "en": "Losing three board games in a row, {Name} smiled at the opponent: 'This is called luring the enemy deep—you've fallen into my trap.'",
+          "ja": "陣中で囲碁を三連敗した{Name}は、相手に向かって微笑みながら「これぞ誘敵深入の計、すでに罠にかかったな」と言った。"
+        }
+      },
+      {
+        "id": "wise_09",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}研究完各國地形圖後感嘆：「此處真乃兵家必爭之地！」旁邊書童小聲提醒：「那是茶水漬。」",
+          "zh-CN": "{Name}研究完各国地形图后感叹：“此处真乃兵家必争之地！”旁边书童小声提醒：“那是茶水渍。”",
+          "en": "Studying a map, {Name} exclaimed: 'A vital strategic basin!' The attendant whispered: 'That's a tea stain.'",
+          "ja": "地形図を睨み「ここぞ兵家必争の要衝！」と感嘆する{Name}に、小姓がそっと「それは茶の染みでございます」と囁いた。"
+        }
+      },
+      {
+        "id": "wise_10",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}給全營定了一套嚴謹的作息表，結果第一個睡過頭沒照表操課的就是{Name}自己。",
+          "zh-CN": "{Name}给全营定了一套严谨的作息表，结果第一个睡过头没照表操课的就是{Name}自己。",
+          "en": "{Name} drafted a strict camp schedule, and then became the very first person to oversleep and miss morning roll call.",
+          "ja": "陣中全員に厳格な日課表を定めた{Name}だったが、最初に寝坊して朝礼に遅刻したのは{Name}本人だった。"
+        }
+      }
+    ],
+    "lively": [
+      {
+        "id": "lively_01",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}在市集看到賣糖畫的攤子走不動路，最後買了一條糖龍，還沒走出巷口就舔得只剩竹籤。",
+          "zh-CN": "{Name}在市集看到卖糖画的摊子走不动路，最后买了一条糖龙，还没走出巷口就舔得只剩竹签。",
+          "en": "{Name} couldn't walk past a sugar-art stall, bought a sugar dragon, and licked it down to the bamboo stick before leaving the alley.",
+          "ja": "市場の飴細工屋台の前で動けなくなった{Name}は龍の飴を買い、路地を出る前に竹串だけにしてしまった。"
+        }
+      },
+      {
+        "id": "lively_02",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}把軍號吹出了民間小調的節奏，害得整隊士兵差點跟著節拍跳起秧歌。",
+          "zh-CN": "{Name}把军号吹出了民间小调的节奏，害得整队士兵差点跟着节拍跳起秧歌。",
+          "en": "{Name} played a folk tune on the war horn, nearly making the whole squad dance instead of marching.",
+          "ja": "{Name}が軍ラッパで民謡のリズムを吹き鳴らしたため、隊列の兵たちが危うく踊り出しそうになった。"
+        }
+      },
+      {
+        "id": "lively_03",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}跟街坊小孩比賽踢毽子，贏了之後得意洋洋地把冠軍獎品——半塊麥芽糖分給大家。",
+          "zh-CN": "{Name}跟街坊小孩比赛踢毽子，赢了之后得意洋洋地把冠军奖品——半块麦芽糖分给大家。",
+          "en": "{Name} beat the neighborhood kids at shuttlecock and proudly shared the grand prize—half a maltose candy—with everyone.",
+          "ja": "近所の子供たちと羽根蹴り勝負で勝った{Name}は、優勝賞品の麦芽飴半分を誇らしげにみんなへ分け与えた。"
+        }
+      },
+      {
+        "id": "lively_04",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}養了一隻話特別多的八哥，結果那隻鳥現在看到主公就會大喊：「開飯啦！加雞腿！」",
+          "zh-CN": "{Name}养了一只话特别多的八哥，结果那只鸟现在看到主公就会大喊：“开饭啦！加鸡腿！”",
+          "en": "{Name} raised a chatty myna bird that now shouts 'Dinner time! Extra drumsticks!' whenever the lord walks by.",
+          "ja": "おしゃべりな九官鳥を飼っている{Name}のせいで、その鳥は主君を見るたび「ご飯だ！鶏もも肉を追加！」と叫ぶようになった。"
+        }
+      },
+      {
+        "id": "lively_05",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}趁著放晴把全營的被子都抱出來曬，還順便在被子上畫了個笑臉，說是「曬太陽也要開心」。",
+          "zh-CN": "{Name}趁着放晴把全营的被子都抱出来晒，还顺便在被子上画了个笑脸，说是“晒太阳也要开心”。",
+          "en": "Airing out the camp's quilts on a sunny day, {Name} chalked a smiley face on them so they'd 'enjoy the sun too.'",
+          "ja": "晴れた日に陣中の布団を全部干した{Name}は、「お日様を浴びるのも楽しく」と布団に笑顔を描き込んだ。"
+        }
+      },
+      {
+        "id": "lively_06",
+        "genderVariant": true,
+        "male": {
+          "zh-TW": "{Name}跟茶館說書人學會了三段新故事，回營後講得眉飛色舞，連門口的馬都伸長脖子聽。",
+          "zh-CN": "{Name}跟茶馆说书人学会了三段新故事，回营后讲得眉飞色舞，连门口的马都伸长脖子听。",
+          "en": "Learning three new tales at the teahouse, {Name} retold them so vividly that even the horses stretched their necks to listen.",
+          "ja": "茶館の講談師から三つの新作を覚えた{Name}が陣中で熱演したところ、門前の馬まで首を伸ばして聞き入っていた。"
+        },
+        "female": {
+          "zh-TW": "{Name}跟茶館說書人學會了三段新故事，回營後講得聲情並茂，連廚房的大娘都端著鍋鏟來聽。",
+          "zh-CN": "{Name}跟茶馆说书人学会了三段新故事，回营后讲得声情并茂，连厨房的大娘都端着锅铲来听。",
+          "en": "Learning three new tales at the teahouse, {Name} retold them so vividly that even the kitchen auntie came out holding a spatula.",
+          "ja": "茶館の講談師から三つの新作を覚えた{Name}が陣中で熱演したところ、厨房のおばちゃんまでお玉を持って聞きに来た。"
+        }
+      },
+      {
+        "id": "lively_07",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}想試試新買的煙火有多亮，結果大白天點燃只聽到「咻——啪」一聲，什麼都沒看到。",
+          "zh-CN": "{Name}想试试新买的烟火有多亮，结果大白天点燃只听到“咻——啪”一声，什么都没看到。",
+          "en": "Testing new fireworks at high noon, {Name} heard a loud 'whoosh-pop' and saw absolutely nothing in the bright daylight.",
+          "ja": "新しく買った花火の明るさを試そうとした{Name}だが、真昼間に火をつけたため「ヒューッ、パン！」と音だけが響いた。"
+        }
+      },
+      {
+        "id": "lively_08",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}每次巡邏都要順便採一束野花插在盔甲縫裡，自稱是「移動春色」。",
+          "zh-CN": "{Name}每次巡逻都要顺便采一束野花插在盔甲缝里，自称是“移动春色”。",
+          "en": "{Name} tucked wildflowers into armor gaps on every patrol, calling the look 'walking spring.'",
+          "ja": "見回りのたびに野花を摘んで鎧の隙間に挿す{Name}は、自らを「動く春景色」と称している。"
+        }
+      },
+      {
+        "id": "lively_09",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}在河邊打水漂創下了連跳十二下的紀錄，興奮得差點把腰間的令牌也拿去丟。",
+          "zh-CN": "{Name}在河边打水漂创下了连跳十二下的纪录，兴奋得差点把腰间的令牌也拿去丢。",
+          "en": "Skipping a stone twelve times across the river, {Name} got so excited {Name} nearly threw a waist badge next.",
+          "ja": "川辺で水切り十二回の新記録を出した{Name}は、興奮のあまり腰の鑑札まで投げそうになった。"
+        }
+      },
+      {
+        "id": "lively_10",
+        "genderVariant": false,
+        "text": {
+          "zh-TW": "{Name}幫營裡那隻老黃狗取名叫「大將軍」，結果每次喊「大將軍」，旁邊真將軍都會回頭。",
+          "zh-CN": "{Name}帮营里那只老黄狗取名叫“大将军”，结果每次喊“大将军”，旁边真将军都会回头。",
+          "en": "{Name} named the camp's old yellow dog 'Grand General,' causing actual generals nearby to turn around every time {Name} called it.",
+          "ja": "陣中の老いた黄犬に「大将軍」と名付けた{Name}のせいで、「大将軍！」と呼ぶたびに本物の将軍たちが振り向いてしまう。"
+        }
+      }
+    ]
+  }
+}
