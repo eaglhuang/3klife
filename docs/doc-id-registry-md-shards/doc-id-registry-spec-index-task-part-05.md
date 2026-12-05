@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-05
+> 生成日期: 2026-12-04
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -240,8 +240,3 @@
 | `doc_spec_1558` | docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-g.md | 家族傳承規格書（分片索引） — 14 資料／15 存檔遷移／16 先砍再加實作計畫（§14–16） |
 | `doc_spec_1559` | docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-h.md | 家族傳承規格書（分片索引） — 17 分批與驗收／18 第二三批機制（§17–18） |
 | `doc_spec_1560` | docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-i.md | 家族傳承規格書（分片索引） — 19 既有框架關係／20 i18n／21 FAQ／22 待決（§19–22） |
-| `doc_spec_1561` | docs/遊戲規格文件/系統規格書/天下勢力動態關係規格書_包19.md | 天下勢力動態關係規格書（包 19 七層完整擴充版） |
-| `doc_spec_1562` | docs/遊戲規格文件/系統規格書/生活技能UI接線規格書_包8後續.md | 生活技能 UI 接線規格書（包 8 後續） |
-| `doc_spec_1563` | docs/遊戲規格文件/系統規格書/生活經濟閉環規格書_包18.md | 生活經濟閉環規格書（包 18） |
-| `doc_spec_1564` | docs/遊戲規格文件/系統規格書/武將私塾補習班補充規格_包16.md | 武將私塾補習班補充規格：玩法流程、狀態機、資料表草案（包 16） |
-| `doc_spec_1565` | docs/遊戲規格文件/系統規格書/城市生活圈與跨城旅行規格書_包21.md | 城市生活圈與跨城旅行規格書（包 21 定案版） |

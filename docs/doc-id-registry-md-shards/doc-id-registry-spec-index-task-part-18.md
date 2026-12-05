@@ -62,5 +62,3 @@
 | `doc_task_3656` | docs/agent-briefs/tasks/PROG/PROG-2-10712.md | PROG-2-10712 戰場 i18n 稽核修正 |
 | `doc_task_3661` | docs/agent-briefs/tasks/PROG/PROG-2-10726.md | PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正 |
 | `doc_task_3669` | docs/agent-briefs/tasks/PROG/PROG-2-10722.md | [PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375） |
-| `doc_task_3670` | docs/agent-briefs/tasks/PROG/PROG-2-10731.md | PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix) |
-| `doc_task_3677` | docs/agent-briefs/tasks/PROG/PROG-2-10736.md | [PROG-2-10736] 戰場 cc.Graphics 重畫節流：天氣層高畫質與打擊感特效 30Hz |
