@@ -3373,6 +3373,7 @@
   "ui.battle.status_end.float": "{0}解除",
   "ui.battle.status_dispel.float": "{0}を解除",
   "ui.battle.status_cleanse.float": "{0}を浄化",
+  "ui.battle.shield_granted.float": "シールド +{0}",
   "ui.bloodline.infant_anecdote.0": "{childName}は今日、指をぎゅっと握って離さなかった。「行かないで」と言っているみたい。",
   "ui.bloodline.infant_anecdote.1": "{childName}は窓の外のスズメに向かって笑い続けた。この{genderLabel}は友達作りが得意そうだ。",
   "ui.bloodline.infant_anecdote.2": "{childName}が初めてお粥を完食し、器を掲げて皆に見せた。",

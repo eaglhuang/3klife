@@ -3442,6 +3442,7 @@
   "ui.battle.status_end.float": "{0}解除",
   "ui.battle.status_dispel.float": "驅散{0}",
   "ui.battle.status_cleanse.float": "淨化{0}",
+  "ui.battle.shield_granted.float": "護盾 +{0}",
   "ui.bloodline.infant_anecdote.0": "{childName}今天抓著你的手指不放，像是在說「別走」。",
   "ui.bloodline.infant_anecdote.1": "{childName}對著窗外的麻雀咯咯笑了半天，這位{genderLabel}看來很愛交朋友。",
   "ui.bloodline.infant_anecdote.2": "{childName}第一次把粥吃光，還把碗舉起來給大家看。",
