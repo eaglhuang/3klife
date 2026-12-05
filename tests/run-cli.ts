@@ -17,6 +17,7 @@ import { createAutoEndTurnHintSuite } from './AutoEndTurnHint.test';
 import { createBattleRematchParamsSuite } from './BattleRematchParams.test';
 import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
 import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
+import { createScoutGapOwnersSuite } from './ScoutGapOwners.test';
 import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
 import { createLifeSkillCatalogDataSuite } from './LifeSkillCatalogData.test';
 import { createLifeSkillHighPerksSuite } from './LifeSkillHighPerks.test';
@@ -141,6 +142,7 @@ if (typeof window === 'undefined') {
     runner.register(createYear1GoalsSuite());
     runner.register(createAcademySchoolEventEngineSuite());
     runner.register(createHeroWishesSuite());
+    runner.register(createScoutGapOwnersSuite());
     runner.register(createLifeSkillWorksSuite());
     runner.register(createLifeSkillCatalogDataSuite());
     runner.register(createLifeSkillHighPerksSuite());

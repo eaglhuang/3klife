@@ -19246,5 +19246,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10701.md",
     "title": "[PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3672",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10720.md",
+    "title": "[PROG-2-10720] 戰前偵查：缺口戰法列出我方擁有者",
+    "category": "task"
   }
 ]

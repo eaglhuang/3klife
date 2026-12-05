@@ -46,6 +46,7 @@
 | `doc_task_3634` | docs/agent-briefs/tasks/PROG/PROG-2-10667.md | [PROG-2-10667] 提交 Cocos MCP 埠號 28113 |
 | `doc_task_3636` | docs/agent-briefs/tasks/PROG/PROG-2-10684.md | [PROG-2-10684] 黃月英四件組依 PM 退件意見修正 |
 | `doc_task_3637` | docs/agent-briefs/tasks/PROG/PROG-2-10683.md | [PROG-2-10683] 家族傳承雙層規格書納入分片管理 |
+| `doc_task_3643` | docs/agent-briefs/tasks/PROG/PROG-2-10707.md | [PROG-2-10707] 生活圈商店建築補完與布莊修正版 |
 | `doc_task_3644` | docs/agent-briefs/tasks/PROG/PROG-2-10659.md | [PROG-2-10659] 結算視窗多語排版：812x375 日文詞中斷行與獎勵列驗收 |
 | `doc_task_3645` | docs/agent-briefs/tasks/PROG/PROG-2-10674.md | [PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來 |
 | `doc_task_3646` | docs/agent-briefs/tasks/PROG/PROG-2-10678.md | [PROG-2-10678] 年終頒獎典禮：點擊無法切換下一榜、第 4～5 名頭像遮字 |
