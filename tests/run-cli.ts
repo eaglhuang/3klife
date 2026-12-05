@@ -9,59 +9,6 @@
  */
 import { TestRunner } from './TestRunner';
 import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
-import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
-import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
-import { createEndTurnDeployGateSuite } from './EndTurnDeployGate.test';
-import { createDeployMoveGateSuite } from './DeployMoveGate.test';
-import { createAutoEndTurnHintSuite } from './AutoEndTurnHint.test';
-import { createBattleRematchParamsSuite } from './BattleRematchParams.test';
-import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
-import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
-import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
-import { createTutorialScoutSkipSuite } from './TutorialScoutSkip.test';
-import { createLifeSkillCatalogDataSuite } from './LifeSkillCatalogData.test';
-import { createLifeSkillHighPerksSuite } from './LifeSkillHighPerks.test';
-import { createLifeSkillPracticeEngineSuite } from './LifeSkillPracticeEngine.test';
-import { createLifeSkillPracticeSaveSuite } from './LifeSkillPracticeSave.test';
-import { createLifeSkillPracticePanelModelSuite } from './LifeSkillPracticePanelModel.test';
-import { createLifeSkillPracticeQuotaSuite } from './LifeSkillPracticeQuota.test';
-import { createLifeSkillPracticeHotspotsSuite } from './LifeSkillPracticeHotspots.test';
-import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
-import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
-import { createTileBuffBadgeSuite } from './TileBuffBadge.test';
-import { createHeroRequestsSuite } from './HeroRequests.test';
-import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
-import { createEnemyNativeTallySuite } from './EnemyNativeTally.test';
-import { createLineageInheritanceRateSuite } from './LineageInheritanceRate.test';
-import { createLineageGeniusAndDefaultArtSuite } from './LineageGeniusAndDefaultArt.test';
-import { createLineageInheritedArtSuite } from './LineageInheritedArt.test';
-import { createLineageRareAwakenSuite } from './LineageRareAwaken.test';
-import { createLineageTitlesSuite } from './LineageTitles.test';
-import { createRitualCeremonyModelSuite } from './RitualCeremonyModel.test';
-import { createSupportActiveSkillSuite } from './SupportActiveSkill.test';
-import { createBattleSupportRowSuite } from './BattleSupportRow.test';
-import { createBattleTouchEnlargeSuite } from './BattleTouchEnlarge.test';
-import { createBattleBoardViewSuite } from './BattleBoardView.test';
-import { createEnemyLastWordsSuite } from './EnemyLastWords.test';
-import { createDuelArenaSuite } from './DuelArena.test';
-import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
-import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
-import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
-import { createYearEndCeremonyOrderSuite } from './YearEndCeremonyOrder.test';
-import { createYearEndCeremonyDataSuite } from './YearEndCeremonyData.test';
-import { createYearEndCeremonyCrowdSuite } from './YearEndCeremonyCrowd.test';
-import { createYearEndCeremonyPodiumSuite } from './YearEndCeremonyPodium.test';
-import { createYear1GoalsSuite } from './Year1Goals.test';
-import { createAcademySchoolEventEngineSuite } from './AcademySchoolEventEngine.test';
-import { createHeroWishesSuite } from './HeroWishes.test';
-import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
-import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
-import { createFunStageLinesSuite } from './FunStageLines.test';
-import { createStreetPraiseSuite } from './StreetPraise.test';
-import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
-import { createLifeProtoEntryWiringSuite } from './LifeProtoEntryWiring.test';
-import { createLifeSceneArtSuite } from './LifeSceneArt.test';
-import { createSharedBaseContractsSuite } from './SharedBaseContracts.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -82,12 +29,7 @@ if (typeof window === 'undefined') {
     // 刻意不註冊的檔案列在 SKIP（沿用原本未登記的狀態，不改變既有測試數）。
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('fs') as typeof import('fs');
-    const SKIP = new Set<string>([
-        'BattleCombatRegression', 'BattleSkillProfileAutoTargeting',
-        'BattleSkillSourceTranslator',
-        'ucuf/assetEvictionClosedLoop', 'ucuf/editableTextPanel', 'ucuf/sceneSwitchDispose.integration',
-        'ucuf/specVersionDegradation', 'ucuf/validateTaskCardCli',
-    ]);
+    const SKIP = new Set<string>([]);
     const discovered: string[] = [];
     for (const dir of ['', 'ucuf', 'mission']) {
         const abs = path.join(__dirname, dir);
@@ -124,60 +66,6 @@ if (typeof window === 'undefined') {
         const n = Number(raw);
         if (n === 1 || n === 2 || n === 3) layerFilter = n;
     }
-
-    runner.register(createYearEndRankingServiceSuite());
-    runner.register(createBondingSuccessServiceSuite());
-    runner.register(createEndTurnDeployGateSuite());
-    runner.register(createDeployMoveGateSuite());
-    runner.register(createAutoEndTurnHintSuite());
-    runner.register(createBattleRematchParamsSuite());
-    runner.register(createBondingAndEpithetPanelSuite());
-    runner.register(createJealousyPopupPanelSuite());
-    runner.register(createBondingJealousyMountSuite());
-    runner.register(createYearEndCeremonyPanelSuite());
-    runner.register(createYearEndCeremonyMountSuite());
-    runner.register(createYearEndCeremonyOrderSuite());
-    runner.register(createYearEndCeremonyDataSuite());
-    runner.register(createYearEndCeremonyCrowdSuite());
-    runner.register(createYearEndCeremonyPodiumSuite());
-    runner.register(createYear1GoalsSuite());
-    runner.register(createAcademySchoolEventEngineSuite());
-    runner.register(createHeroWishesSuite());
-    runner.register(createLifeSkillWorksSuite());
-    runner.register(createTutorialScoutSkipSuite());
-    runner.register(createLifeSkillCatalogDataSuite());
-    runner.register(createLifeSkillHighPerksSuite());
-    runner.register(createLifeSkillPracticeEngineSuite());
-    runner.register(createLifeSkillPracticeSaveSuite());
-    runner.register(createLifeSkillPracticePanelModelSuite());
-    runner.register(createLifeSkillPracticeQuotaSuite());
-    runner.register(createLifeSkillPracticeHotspotsSuite());
-    runner.register(createLifeSceneLinesSuite());
-    runner.register(createAcademyMentorResonanceGlowSuite());
-    runner.register(createTileBuffBadgeSuite());
-    runner.register(createHeroRequestsSuite());
-    runner.register(createLineageRecordViewModelSuite());
-    runner.register(createEnemyNativeTallySuite());
-    runner.register(createLineageInheritanceRateSuite());
-    runner.register(createLineageGeniusAndDefaultArtSuite());
-    runner.register(createLineageInheritedArtSuite());
-    runner.register(createLineageRareAwakenSuite());
-    runner.register(createLineageTitlesSuite());
-    runner.register(createRitualCeremonyModelSuite());
-    runner.register(createSupportActiveSkillSuite());
-    runner.register(createBattleSupportRowSuite());
-    runner.register(createBattleTouchEnlargeSuite());
-    runner.register(createBattleBoardViewSuite());
-    runner.register(createEnemyLastWordsSuite());
-    runner.register(createDuelArenaSuite());
-    runner.register(createBloodlineY3Y5EventsSuite());
-    runner.register(createBloodlineChildLedgerSuite());
-    runner.register(createFunStageLinesSuite());
-    runner.register(createStreetPraiseSuite());
-    runner.register(createFunPrenatalFamilySuite());
-    runner.register(createLifeProtoEntryWiringSuite());
-    runner.register(createLifeSceneArtSuite());
-    runner.register(createSharedBaseContractsSuite());
 
     const summary = await runner.runAll(layerFilter);
 
