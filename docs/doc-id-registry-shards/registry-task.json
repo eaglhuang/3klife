@@ -19312,5 +19312,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
     "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3691",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
+    "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3701",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
+    "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
+    "category": "task"
   }
 ]
