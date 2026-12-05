@@ -565,7 +565,11 @@ export class SpineUnitOverlay {
       { unit: second.core, sideline: right, arena: { x: stage.x + stage.gap, y: stage.y } }, winner, fallen, exchanges,
     );
     this.showDuelDim(parent);
-    return new Promise<boolean>(resolve => { this.duel = { core, ids: [a, b], resolve }; });
+    return new Promise<boolean>(resolve => {
+      this.duel = { core, ids: [a, b], resolve };
+      // 第一格就把雙方壓到壓暗層之上，不等下一次排序（PROG-2-10709）
+      this.raiseDuelLayer(parent);
+    });
   }
 
   /** 強制收掉進行中的單挑演出（逾時保底，PROG-2-9404）：以「沒播完」回報，呼叫端會補逐招跳傷害 */

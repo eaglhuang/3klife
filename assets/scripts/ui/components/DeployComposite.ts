@@ -66,6 +66,7 @@ interface ToastMessageLike {
   node: Node;
   show: (message: string, duration?: number, options?: ToastOptions) => void | Promise<void>;
   hide?: (key?: string) => void;
+  setDuelHold?: (on: boolean) => void;
 }
 
 export enum DeployDragState {
@@ -257,6 +258,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     while (anchor && bar?.isValid && anchor.parent !== bar.parent) anchor = anchor.parent;
     if (anchor?.isValid && bar?.isValid && bar.getSiblingIndex() > anchor.getSiblingIndex()) bar.setSiblingIndex(anchor.getSiblingIndex());
     void this.toast?.show(message, duration, options);
+  }
+
+  /** 單挑演出期間收起／暫存戰場提示，演出結束再補播（PROG-2-10709） */
+  public setDuelHold(on: boolean): void {
+    this.toast?.setDuelHold?.(on);
   }
 
   /** 回合開始橫幅：掛在部署面板的父節點（戰場 UI 根）上，橫貫整個畫面（PROG-2-1888） */

@@ -133,6 +133,8 @@ export interface IDeployRuntimeLike {
     selectLane(lane: number): void;
     deploySelected(): void;
     showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center'; transient?: boolean }): void;
+    /** 單挑演出期間暫停戰場提示（開始收起存著、結束補播）；舊版沒有時呼叫端略過（PROG-2-10709） */
+    setDuelHold?(on: boolean): void;
     /** 回合開始橫幅；舊版 DeployPanel 沒有時呼叫端退回 showToast（PROG-2-1888） */
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
