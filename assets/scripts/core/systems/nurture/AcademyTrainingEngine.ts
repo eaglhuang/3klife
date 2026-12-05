@@ -7,7 +7,7 @@
  * - 打斷點：第 12、24 回合開始前（期中考評、弱冠禮）、彩圈倍率 ≥180% 的重大共鳴、第 36 回合後結業。
  *   打斷未處理前只接受 RESOLVE_INTERRUPT；學府 Gimmick 可另以 blockingInteraction 擋住訓練（PROG-2-1903）。
  *   AUTO 模式兩者都由引擎代選。
- * - 訓練基礎值、精力消耗等規格未給數字，先放在 ACADEMY_TUNING（暫定，PROG-2-1902）。
+ * - 訓練基礎值等規格未給數字，先放在 ACADEMY_TUNING（暫定，PROG-2-1902）；精力區間在 academy-growth-rules.json 的 energy。
  *
  * Unity 對照：像一個純 C# 的 StateMachine.Step(state, input)，MonoBehaviour 只負責顯示。
  */
@@ -51,8 +51,6 @@ import {
 export const ACADEMY_TUNING = {
     trainBaseGain: 12,
     trainVarianceRange: 5,
-    trainEnergyCost: 15,
-    restEnergyGain: 30,
     resonanceThresholdPct: 180,
     midtermStrengthPrimaryPct: 120,
     midtermStrengthOtherPct: 90,
@@ -215,7 +213,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
     } else {
-        state.energy = clampEnergy(state.energy + ACADEMY_TUNING.restEnergyGain, state.energyMax);
+        state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
     }
     gimmick?.onTurnEnd(state, rng);
@@ -243,8 +241,14 @@ export function failureRateForVigor(vigor: number): number {
 /** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */
 const FAILURE_RATE_DENOMINATOR = 10000;
 
+/** 在區間內擲骰（含頭尾）：規格 §27-28 的精力隨機區間用 */
+function rollEnergyRange(range: { min: number; max: number }, rng: IDeterministicRng, salt: string): number {
+    return range.min + rng.nextInt(range.max - range.min + 1, salt);
+}
+
 function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): AcademyTrainOutcome {
-    const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng) : { statBonusPct: 100, extraEnergyCost: 0, gimmickLogs: [] };
+    const baseEnergyCost = rollEnergyRange(ACADEMY_GROWTH_RULES.energy.trainCost, rng, 'train-energy');
+    const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng, baseEnergyCost) : { statBonusPct: 100, extraEnergyCost: 0, gimmickLogs: [] };
     const mentor = result.mentorEffect ?? null;
     // 師承共鳴加成先乘入彩圈倍率，再受惡意中斷的鎖定上限約束
     const rawPct = Math.floor((result.statBonusPct * (mentor?.bonusPct ?? 100)) / 100);
@@ -265,7 +269,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         state.chronicles.push({ turn: state.currentTurn, title: '訓練失敗', description: `${target} 本回合訓練失敗，沒有增益`, highlightScore: 0 });
     }
     const policyEnergy = state.midtermPolicy === 'BALANCE' ? ACADEMY_TUNING.midtermBalanceExtraEnergy : 0;
-    state.energy = clampEnergy(state.energy - ACADEMY_TUNING.trainEnergyCost - result.extraEnergyCost - policyEnergy, state.energyMax);
+    state.energy = clampEnergy(state.energy - baseEnergyCost - result.extraEnergyCost - policyEnergy, state.energyMax);
     return {
         resonance: !failed && state.resonanceLockTurns === 0 && bonusPct >= ACADEMY_TUNING.resonanceThresholdPct,
         mentor,
@@ -314,7 +318,8 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
 }
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
-    const kind = scheduledInterruptAt(state.currentTurn);
+    // 期中考評的回合以 JSON midtermGoal.turn 為準
+    const kind = scheduledInterruptAt(state.currentTurn, ACADEMY_GROWTH_RULES.midtermGoal.turn);
     if (kind) {
         setInterrupt(state, kind, rng, gimmick);
         return;
@@ -334,7 +339,12 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
     state.seasonEventsDrawn = [...(state.seasonEventsDrawn ?? []), season];
     const done = state.seasonEventDoneIds ?? [];
     const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool.filter((e) => done.indexOf(e.id) < 0);
-    if (pool.length === 0) return;
+    if (pool.length === 0) {
+        // 池子抽空時不掛打斷點；與 setScheduledInterrupt 的無到期分支一樣清掉殘留的打斷（例如共鳴剛結算完）
+        state.pendingInterrupt = null;
+        state.interruptOptions = [];
+        return;
+    }
     const event = pool[rng.pickWeighted(pool.map((e) => e.weight), `season-event-${season}`)];
     state.seasonEventPending = event.id;
     state.pendingInterrupt = 'SEASON_EVENT';

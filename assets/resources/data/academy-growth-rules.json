@@ -77,6 +77,11 @@
       }
     ]
   },
+  "energy": {
+    "_note": "規格 §27-28：訓練每次隨機扣 min～max（含頭尾）精力，休息每次隨機回 min～max 精力；由引擎用確定性 RNG 擲骰",
+    "trainCost": { "min": 15, "max": 25 },
+    "restGain": { "min": 40, "max": 60 }
+  },
   "midtermGoal": {
     "turn": 12,
     "fiveStatTotalAtLeast": 120,

@@ -15,6 +15,11 @@ export interface MoodTier {
     gainPct: number;
 }
 
+export interface EnergyRange {
+    min: number;
+    max: number;
+}
+
 export interface SeasonEventOption {
     id: string;
     label: string;
@@ -45,6 +50,11 @@ export interface AcademyGrowthRules {
         turnsPerSeason: number;
         drawOffsetInSeason: number;
         pool: SeasonEventDef[];
+    };
+    /** 訓練扣、休息回的精力區間（含頭尾），由引擎擲骰 */
+    energy: {
+        trainCost: EnergyRange;
+        restGain: EnergyRange;
     };
     midtermGoal: {
         turn: number;

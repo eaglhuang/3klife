@@ -182,7 +182,8 @@ export interface IAcademyGimmickHandler {
     readonly academyId: AcademyId;
     initGimmickState(seedHex: string): Record<string, unknown>;
     onTurnStart(state: AcademyStateSnapshot, rng: IDeterministicRng): void;
-    onTrain(state: AcademyStateSnapshot, targetStat: AcademyStatKey, rng: IDeterministicRng): AcademyTrainResult;
+    /** baseEnergyCost：引擎擲骰得到的基礎精力消耗（規格 §27，15～25）；直接呼叫外掛時可省略 */
+    onTrain(state: AcademyStateSnapshot, targetStat: AcademyStatKey, rng: IDeterministicRng, baseEnergyCost?: number): AcademyTrainResult;
     onTurnEnd(state: AcademyStateSnapshot, rng: IDeterministicRng): void;
     /** 弱冠禮三選一的候選戰法（未提供則用通用候選） */
     comingOfAgeOptions?(state: AcademyStateSnapshot, rng: IDeterministicRng): string[];
@@ -203,8 +204,8 @@ export function academyPhaseOf(turn: number): AcademyPhase {
 }
 
 /** 該回合開始前要觸發的固定打斷點 */
-export function scheduledInterruptAt(turn: number): AcademyInterruptKind | null {
-    if (turn === 12) return 'MIDTERM';
+export function scheduledInterruptAt(turn: number, midtermTurn = 12): AcademyInterruptKind | null {
+    if (turn === midtermTurn) return 'MIDTERM';
     if (turn === 24) return 'COMING_OF_AGE';
     return null;
 }

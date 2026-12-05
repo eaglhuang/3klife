@@ -113,7 +113,25 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.int.kind.RESONANCE": "重大共鳴",
     "ui.academy.flow.int.kind.GRADUATION": "結業確認",
     "ui.academy.flow.int.kind.SEASON_EVENT": "季事件",
-    "ui.academy.flow.int.season_note": "{0}（二選一尚未接上，目前以「{1}」繼續）",
+    "ui.academy.flow.int.season_note": "{0}（請二選一，選定的選項即時結算；預設為「{1}」）",
+    "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "同窗讀書會",
+    "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "加入讀書會",
+    "ui.academy.flow.season.SE_STUDY_CIRCLE.b": "回舍安歇",
+    "ui.academy.flow.season.SE_CHESS_MATCH.title": "棋局邀約",
+    "ui.academy.flow.season.SE_CHESS_MATCH.a": "應戰",
+    "ui.academy.flow.season.SE_CHESS_MATCH.b": "婉拒",
+    "ui.academy.flow.season.SE_DRILL_FIELD.title": "校場操練觀摩",
+    "ui.academy.flow.season.SE_DRILL_FIELD.a": "下場試身手",
+    "ui.academy.flow.season.SE_DRILL_FIELD.b": "在旁觀摩",
+    "ui.academy.flow.season.SE_LAMP_NIGHT.title": "夜讀失眠",
+    "ui.academy.flow.season.SE_LAMP_NIGHT.a": "挑燈再讀",
+    "ui.academy.flow.season.SE_LAMP_NIGHT.b": "早睡養神",
+    "ui.academy.flow.season.SE_MARKET_TRIP.title": "外出市集採買",
+    "ui.academy.flow.season.SE_MARKET_TRIP.a": "逛學問書肆",
+    "ui.academy.flow.season.SE_MARKET_TRIP.b": "逛街看熱鬧",
+    "ui.academy.flow.season.SE_ELDER_TALK.title": "前輩閒談",
+    "ui.academy.flow.season.SE_ELDER_TALK.a": "虛心請教",
+    "ui.academy.flow.season.SE_ELDER_TALK.b": "聽他講舊事",
     "ui.academy.flow.int.continue": "以預設選項繼續",
     "ui.academy.flow.graduated": "修業圓滿！結業結算已寫回武將。",
     "ui.academy.flow.lobby.resume_toast": "學府修業進行中，請回到學府繼續",
@@ -313,13 +331,18 @@ export function interruptKindText(lookup: AcademyFlowTextLookup, kind: AcademyIn
     return keys && keys.titleKey ? academyTextOf(lookup, keys.titleKey) : '';
 }
 
+/** 季事件文案：語系鍵 ui.academy.flow.season.<事件 id>.{title|a|b}，查無退回 zh-TW */
+function seasonEventText(lookup: AcademyFlowTextLookup, eventId: string, field: 'title' | 'a' | 'b'): string {
+    return academyTextOf(lookup, `${K}season.${eventId}.${field}`);
+}
+
 /** 打斷點占位彈窗的整句文字：內文 key 讀劇情資料，{0} 代入打斷種類名稱 */
 function interruptPopupText(lookup: AcademyFlowTextLookup, kind: AcademyInterruptKind, seasonEventId?: string | null): string {
     if (kind === 'SEASON_EVENT') {
-        // 季事件沒有劇本檔，直接讀規格資料；目前只接 A 選項（二選一待接）
+        // 季事件沒有劇本檔，直接讀規格資料；標題與選項文字走語系鍵
         const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === seasonEventId);
         if (!def) return academyTextOf(lookup, 'ui.academy.flow.int.kind.SEASON_EVENT');
-        return academyTextOf(lookup, 'ui.academy.flow.int.season_note', def.title, def.options[0].label);
+        return academyTextOf(lookup, 'ui.academy.flow.int.season_note', seasonEventText(lookup, def.id, 'title'), seasonEventText(lookup, def.id, 'a'));
     }
     const keys = academyInterruptTextKeys(kind);
     return keys && keys.textKey ? academyTextOf(lookup, keys.textKey, interruptKindText(lookup, kind)) : '';
@@ -445,9 +468,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
         : undefined;
     if (seasonDef) {
-        texts.acGimmickTitle = seasonDef.title;
-        texts.acEventALabel = seasonDef.options[0]?.label ?? '';
-        texts.acEventBLabel = seasonDef.options[1]?.label ?? '';
+        texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
+        texts.acEventALabel = seasonEventText(lookup, seasonDef.id, 'a');
+        texts.acEventBLabel = seasonEventText(lookup, seasonDef.id, 'b');
         actives.acGimmickBox = true;
         actives.acInterruptBox = false;
         actives.btnAcEventA = true;
