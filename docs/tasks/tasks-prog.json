@@ -24198,12 +24198,65 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3710",
+      "id": "PROG-2-10813",
+      "title": "鮑三娘 PR #2875 衝突處理與品質比較",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-06T02:59:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-06 02:40 裁定，處理鮑三娘 PR #2875 與最新 origin/master 的唯一 catalog.json 衝突，保持 #2875 draft，並附鮑三娘與品質基準圖並排比較。任務卡與必要索引另由文件專用 PR 交付。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "只修改 #2875 解衝突所需角色素材與 artwork/general-art-library/catalog.json；四件組與 catalog 登記一致；附鮑三娘與品質基準圖比較；PR #2875 維持 draft、不合併；CI 或範圍守衛阻擋時停下回報，不繞過。"
+      ],
+      "deliverables": [
+        "docs/agent-briefs/tasks/PROG/PROG-2-10813.md",
+        "docs/tasks/tasks-prog.json",
+        "docs/agent-briefs/tasks_index.md",
+        "docs/agent-briefs/CheckList.md"
+      ],
+      "notes": "PM 裁定選 B：任務卡與索引另開文件專用 PR；#2875 僅含角色素材、catalog 與指定比較圖，維持 draft、不合併。CI 或範圍守衛阻擋時停在草稿回報。",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "node tools_node/validate-task-card-identity.js --base origin/master",
+        "rollback_hint": "",
+        "execution_steps": [
+          "確認最新 origin/master 與 #2875 衝突範圍；僅解決 catalog 與角色素材所需變更；製作指定品質基準比較圖；執行 PR CI 並回報，保持 draft。"
+        ]
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 30,
+    "in_progress": 31,
     "open": 118,
-    "total": 545
+    "total": 546
   }
 }

@@ -92,3 +92,5 @@ manifest: ../ui-quality-todo.json
 | PROG-2-10374 | codex-gpt-6.2-sol | in-progress | P1 | M0 | implementation | [PROG-2-10374](./tasks/PROG/PROG-2-10374.md) |
 | PROG-2-10713 | codex-gpt-6.2-sol | in-progress | P1 | M0 | implementation | [PROG-2-10713](./tasks/PROG/PROG-2-10713.md) |
 | PROG-2-10773 | codex-gpt-6.2-sol | in-review | P1 | M0 | implementation | [PROG-2-10773](./tasks/PROG/PROG-2-10773.md) |
+
+| PROG-2-10813 | codex-gpt-6.2-sol | in-progress | P1 | M0 | implementation | [PROG-2-10813](./tasks/PROG/PROG-2-10813.md) |
