@@ -154,6 +154,8 @@ export interface IBattleScenePanelLike {
     setCards(cards: any[]): void;
     /** 守城保底券持券兵種；null 清除（PROG-2-10041） */
     setGuardTicket?(unitType: string | null): void;
+    /** 部署成功後收合兵種詳情小面板（PROG-2-10807） */
+    collapseUnitInfoAfterDeploy?(): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
     setUltimateSkills(skills: any[]): void;
