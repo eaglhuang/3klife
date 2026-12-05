@@ -19264,5 +19264,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
     "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3671",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10697.md",
+    "title": "[PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫",
+    "category": "task"
   }
 ]
