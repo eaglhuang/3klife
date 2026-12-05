@@ -9,8 +9,8 @@ import { _decorator, Color, Component, Label, LabelOutline, Node, UITransform, W
 const { ccclass } = _decorator;
 
 const NODE_NAME = 'DeployModeHint';
-/** 距離戰場 UI 頂端的比例（資源列之下、棋盤上緣之上） */
-const TOP_RATIO = 0.17;
+/** 距離戰場 UI 頂端的比例：血條之下、中央提示面板（ToastPlacement normalTopRatio 0.28）之上的空隙 */
+const TOP_RATIO = 0.21;
 const FONT_SIZE = 26;
 
 @ccclass('DeployModeHint')
