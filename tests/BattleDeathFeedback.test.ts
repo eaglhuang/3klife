@@ -41,5 +41,11 @@ export function createBattleDeathFeedbackSuite(): TestSuite {
         assert.isTrue(src.includes('this.playHitScreenShake(generalKind, opts?.heavy === true);'), '主將致命一擊缺少畫面震動呼叫');
     });
 
+    suite.test('受擊者已自 state 移除（致命）時仍震畫面：不得在 defenderUnit 為空時直接 return 而略過震動', () => {
+        const src = read('assets/scripts/battle/views/UnitRenderer.ts');
+        assert.isTrue(!src.includes('if (!defenderNode || !defenderUnit) return;'), '受擊者已移除時仍會直接 return，致命震動永遠不出');
+        assert.isTrue(src.includes('if (!defenderUnit) {\n      this.playHitScreenShake('), '受擊者已移除分支缺少畫面震動呼叫');
+    });
+
     return suite;
 }

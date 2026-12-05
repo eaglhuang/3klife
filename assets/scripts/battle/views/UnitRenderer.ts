@@ -1013,7 +1013,12 @@ export class UnitRenderer extends Component {
     const defenderView = this.unitViews.get(defenderId);
     const defenderNode = defenderView?.worldNode ?? null;
     const defenderUnit = this.findUnitById(defenderId);
-    if (!defenderNode || !defenderUnit) return;
+    if (!defenderNode) return;
+    // 致命一擊時受擊者已自 state 移除，findUnitById 會回 null：仍要打出鏡頭震動（否則致命命中永遠不震）
+    if (!defenderUnit) {
+      this.playHitScreenShake(resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true, opts?.blocked === true), opts?.heavy === true);
+      return;
+    }
 
     const plan = planHitFeedback(opts?.lethal === true, opts?.heavy === true);
     // 先打一次 Spine 疊層（小兵與武將化身都走這裡）；沒有 Spine 的單位走下面的 3D 後備
