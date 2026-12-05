@@ -23970,12 +23970,70 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3656",
+      "id": "PROG-2-10713",
+      "title": "生活圈缺件 11 家店鋪建築與道路配置",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-04T21:32:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-04 19:40 裁定，補齊生活圈缺少的 11 家店鋪建築：客棧 inn、戲樓 opera、茶樓 teahouse、飾品鋪 jewelry、商行 merchant、錢莊 bank、雜貨鋪 grocer、醫館 clinic、胭脂鋪 cosmetic、書坊 bookshop、馬市 horsemarket。每棟獨立設計，與已收 13 棟保持同一風格且遠看可辨行業。另提供全部 24 家店鋪沿地面道路錯落擺位建議，含點擊範圍與店門行走點；smithy 與 cloth 延續既有 ID 與玩法。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "11 家店鋪均有獨立建築 PNG，透明底、長邊 768px、無現代器物，並與已收 13 棟風格一致",
+        "馬市 horsemarket 使用獨立建築，不重用 stable",
+        "全部 24 家店沿地面道路高低與前後錯落配置，不排成上下兩排",
+        "每家店均有可點擊範圍與店門行走點；smithy 與 cloth 沿用既有 ID、位置及互動語意",
+        "更新建築素材 catalog 與配置資料；PR 僅包含本批建築、必要配置與任務文件",
+        "核對圖檔尺寸、透明背景、資料完整性及 PR CI，交 draft PR 供 PM 審核"
+      ],
+      "deliverables": [
+        "prototypes/life-proto/assets/buildings",
+        "prototypes/life-proto/data/building-art-samples.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10713.md",
+        "docs/tasks/tasks-prog.json",
+        "docs/agent-briefs/tasks_index.md",
+        "docs/agent-briefs/CheckList.md"
+      ],
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 19:40 裁定開工，補齊 11 家店鋪並提供 24 家配置與互動點位 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 396,
-    "in_progress": 30,
+    "in_progress": 31,
     "open": 115,
-    "total": 541
+    "total": 542
   }
 }
