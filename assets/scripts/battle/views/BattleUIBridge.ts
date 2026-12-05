@@ -316,6 +316,10 @@ export class BattleUIBridge {
       : duelWinner === Faction.Player ? 0 : duelWinner === Faction.Enemy ? 1 : null;
     const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged })));
     let played: unknown;
+    services().event.emit('battle-duel-presentation', true);
+    // 單挑演出在棋盤正中央：戰場提示與招式名先收起、存著（PROG-2-10709），演出結束再補播
+    this.skillBanner.setDuelHold(true);
+    this.ctx.deployRuntime?.setDuelHold?.(true);
     // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
     // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
     try {
@@ -324,6 +328,9 @@ export class BattleUIBridge {
         { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
     }
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); }
+    services().event.emit('battle-duel-presentation', false);
+    this.skillBanner.setDuelHold(false);
+    this.ctx.deployRuntime?.setDuelHold?.(false);
     if (!this.scene.isValid) return result;
     // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算
     const gap = played === false && capture.hits.length > 1 ? duelHitGapSeconds(capture.hits.length) : 0;

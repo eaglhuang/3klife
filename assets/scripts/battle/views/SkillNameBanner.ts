@@ -31,6 +31,8 @@ export class SkillNameBanner {
   private offOverlay: (() => void) | null = null;
   /** 勝敗橫幅出現過：整場戰鬥已結算，之後的招式名都是過期的，一律丟棄（destroy 時歸零） */
   private resultSeen = false;
+  /** 單挑演出中（PROG-2-10709）：招式名不疊在演出上，直接丟棄（過了單挑就不補播，免得講的是過時的招式） */
+  private duelHold = false;
 
   constructor(private readonly getParent: () => Node | null) {
     // PROG-2-10459：僅 QA 查詢參數 qa=1 時掛到 window，供瀏覽器截圖探針直接呼叫 push；預設不掛、不影響遊戲
@@ -42,6 +44,7 @@ export class SkillNameBanner {
   /** 要求顯示一條招式名；正在顯示同一方的就合併，否則排隊。 */
   public push(item: SkillBannerItem): void {
     this.ensureSubscription();
+    if (this.duelHold) return;
     // 勝敗結算後、或勝敗橫幅正在場上：招式名直接丟棄，不排隊、不在結算後才冒出來
     if (!battleOverlayArbiter().admitsSkillName(Date.now(), this.resultSeen)) return;
     const result = this.queue.push(item, this.now());
@@ -50,6 +53,12 @@ export class SkillNameBanner {
     if (!showing || !this.ensureNode()) { this.queue.clear(); return; }
     this.render(showing);
     this.play(result === 'show');
+  }
+
+  /** 單挑演出開始／結束（PROG-2-10709）：開始時收掉正在播的招式名並清空排隊；結束後恢復。 */
+  public setDuelHold(on: boolean): void {
+    this.duelHold = on;
+    if (on) this.hideNow();
   }
 
   /** 訂閱登記簿：勝敗橫幅開播 → 立刻收掉招式名並清空排隊；回合橫幅開播 → 只清排隊（正在播的播完，回合橫幅等它）。 */
