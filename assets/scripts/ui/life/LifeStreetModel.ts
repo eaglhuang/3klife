@@ -121,6 +121,20 @@ export function layoutStreet(viewW: number, viewH: number, cfg: StreetConfig): S
     };
 }
 
+/**
+ * 建築名稱標籤的矩形：與建築同寬的 88%、置中、位於建築上半（下半留給夜間窗光）。
+ * 標籤一律夾在 bounds（整條街的地面）之內：靠右緣時往內收，不會超出畫面。
+ */
+export function nameTagRect(building: Rect, bounds: Rect, widthRel = 0.88, heightRel = 0.3): Rect {
+    const w = Math.min(building.w * widthRel, bounds.w);
+    const h = building.h * heightRel;
+    let x = building.x + (building.w - w) / 2;
+    let y = building.y + building.h * 0.42 - h / 2;
+    x = Math.max(bounds.x, Math.min(x, bounds.x + bounds.w - w));
+    y = Math.max(bounds.y, Math.min(y, bounds.y + bounds.h - h));
+    return { x, y, w, h };
+}
+
 export function cellOf(layout: StreetLayout, sceneId: string): VenueCell | undefined {
     return layout.cells.find((c) => c.sceneId === sceneId);
 }

@@ -50,8 +50,8 @@ import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import {
-    activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
-    standPoint, stepWalker,
+    activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, nameTagRect,
+    setWalkTarget, standPoint, stepWalker,
 } from '../LifeStreetModel';
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
@@ -197,6 +197,7 @@ export class LifeProtoScene extends Component {
     private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
     private readonly nameBgs: Node[] = [];
+    private nameLayer!: Node;
     private readonly starBoxes: Node[] = [];
     private highlightBox!: Node;
     private highlightLeft = 0;
@@ -388,14 +389,17 @@ export class LifeProtoScene extends Component {
             this.tint.add(roof, roofColor);
             roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
             this.roofBoxes.push(roof);
-            const nameBg = makeBox(body, 'NameBg', LABEL_BACKING_COLOR);
-            this.nameBgs.push(nameBg);
-            const lb = makeLabel(body, 'Name', 26, new Color(255, 255, 255, 255));
+            this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
+            this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
+        }
+        // 建築名稱標籤放在所有建築與屋頂之後的獨立層，鄰棟色塊不會蓋住字；位置在 relayout 依版面算
+        this.nameLayer = newUiNode('Names', this.worldNode);
+        for (const id of cfg.venues) {
+            this.nameBgs.push(makeBox(this.nameLayer, `NameBg_${id}`, LABEL_BACKING_COLOR));
+            const lb = makeLabel(this.nameLayer, `Name_${id}`, 26, new Color(255, 255, 255, 255));
             outlineLabel(lb);
             lb.string = t(`life.scene.${id}`);
             this.nameLabels.push(lb);
-            this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
-            this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
         }
     }
 
@@ -805,12 +809,12 @@ export class LifeProtoScene extends Component {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
             placeBox(this.buildBoxes[i], b.x, b.y, b.w, b.h);
-            // 名字放建築上半，下半留給夜間窗光；深色底條與文字同一矩形，左右各留 6%
-            const nameW = b.w * 0.88;
-            const nameH = b.h * 0.3;
-            placeBox(this.nameBgs[i], b.w * 0.06, b.h * 0.42 - nameH / 2, nameW, nameH);
-            fitLabel(this.nameLabels[i], nameW, nameH, 0);
-            this.nameLabels[i].node.setPosition(b.w / 2, b.h * 0.42, 0);
+            // 名字放建築上半、夾在整條街之內；深色底條與文字同一矩形
+            const tag = nameTagRect(b, L.ground);
+            placeBox(this.nameBgs[i], tag.x, tag.y, tag.w, tag.h);
+            placeBox(this.nameLabels[i].node, tag.x, tag.y, tag.w, tag.h);
+            fitLabel(this.nameLabels[i], tag.w, tag.h, 0);
+            this.nameLabels[i].node.setPosition(tag.x, tag.y, 0);
             const roofH = b.h * 0.22;
             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
             placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
