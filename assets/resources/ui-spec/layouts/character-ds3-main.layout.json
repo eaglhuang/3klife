@@ -213,6 +213,7 @@
             "widget": {
               "top": 0,
               "left": 0,
+              "right": 0,
               "bottom": 0
             },
             "active": false,
@@ -220,7 +221,6 @@
             "id": "bloodline-fullscreen",
             "_ucufId": "character-ds3-main.bloodline-fullscreen",
             "_visualZone": "bloodline",
-            "width": "62%",
             "_motionId": "character-ds3main_div_4.transition",
             "skinSlot": "auto.character-ds3-main.characterds3main_div_4",
             "lazySlot": true,

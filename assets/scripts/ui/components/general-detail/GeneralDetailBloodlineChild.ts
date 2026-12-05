@@ -21,6 +21,8 @@ import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
 import type { AncestorPeekView } from '../../../core/systems/AncestorTreeLayout';
 import { BloodlineTreePanel } from '../../panels/BloodlineTreePanel';
 import { ensureBloodlineViewToggle } from '../BloodlineTreeViewToggle';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral } from '../../../core/systems/LineageTreePageModel';
+import { paintLineageTreePage } from '../lineage/LineageTreePageView';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
 import { factorDetailVisible } from '../../../core/systems/FamilyMilestone';
@@ -66,6 +68,9 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
     private _lHiddenFactor!: Label;
     private _lSpiritSlotValue!: Label;
     private _treePanel: BloodlineTreePanel | null = null;
+    /** 祖先樹宿主（AncestorTree）；傳承頁 7 格畫在這裡，舊 14 人樹與切換鈕隱藏（PROG-2-10649） */
+    private _treeRootNode: Node | null = null;
+    private _treeToggleNode: Node | null = null;
     private _peekNode: Node | null = null;
     private _peekTitle!: Label;
     private _peekTendency!: Label;
@@ -112,9 +117,11 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         panel.gen2Container = treeRoot.getChildByPath('Gen2Container');
         panel.gen3Container = treeRoot.getChildByPath('Gen3Container');
         this._treePanel = panel;
+        this._treeRootNode = treeRoot;
 
         // 簡化／專家切換鈕（11/06 裁決 #3，PROG-2-1899）：掛在左區右上角，不進 AncestorTree 的自動排版
         const toggle = ensureBloodlineViewToggle(this._requireNode(h, 'BloodlineStage/BloodlineLeftField'), panel, 0, 0);
+        this._treeToggleNode = toggle;
         const toggleWidget = toggle.getComponent(Widget) ?? toggle.addComponent(Widget);
         toggleWidget.isAlignTop = true;
         toggleWidget.isAlignRight = true;
@@ -158,8 +165,22 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         if (this._treePanel) {
             void this._treePanel.loadForGeneral(cfg.id).catch(() => {
                 this._populateLegacyTree(cfg);
-            });
+            }).finally(() => this._paintLineageTree(cfg));
         }
+        this._paintLineageTree(cfg);
+    }
+
+    /** 傳承頁：隱藏舊 14 人樹與其切換鈕，改畫 7 格傳承頁（PROG-2-10649）。 */
+    private _paintLineageTree(cfg: GeneralConfig): void {
+        const host = this._treeRootNode;
+        if (!host) return;
+        for (const name of ['Gen1Container', 'Gen2Container', 'Gen3Container']) {
+            const container = host.getChildByName(name);
+            if (container) container.active = false;
+        }
+        if (this._treeToggleNode) this._treeToggleNode.active = false;
+        const vm = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(cfg));
+        paintLineageTreePage(host, vm, (key) => this.t(key));
     }
 
     protected override _refreshLabels(): void {

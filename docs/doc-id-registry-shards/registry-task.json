@@ -19300,5 +19300,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
     "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3708",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
+    "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
   }
 ]
