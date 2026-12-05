@@ -167,7 +167,7 @@ export function formatAftermathLines(ledger: Readonly<BattleAftermathLedger>, tr
     if (ledger.foodTruncated > 0) truncated.push(tr('settle.aft.trunc_food', '糧草 {0}', ledger.foodTruncated));
     if (ledger.goldTruncated > 0) truncated.push(tr('settle.aft.trunc_gold', '黃金 {0}', ledger.goldTruncated));
     if (truncated.length > 0) lines.push(tr('settle.aft.truncated', '（倉庫已滿，截掉 {0}）', truncated.join(sep)));
-    if (ledger.lostTroops > 0) lines.push(tr('settle.aft.refund', '兵源回扣：城市兵源 -{0}（戰損）', ledger.lostTroops));
+    if (ledger.lostTroops > 0) lines.push(tr('settle.aft.refund', '戰損：城市兵源 -{0}', ledger.lostTroops));
     if (ledger.noviceProtectionReduced !== undefined) lines.push(tr('settle.aft.novice', '新手保護：損兵減免 {0}', ledger.noviceProtectionReduced));
     if (ledger.woundedSent !== undefined) lines.push(tr('settle.aft.wounded', '傷兵 {0} 人送入傷兵營，每季康復 {1}%', ledger.woundedSent, ledger.woundedRecoveryPercent ?? 30));
     if (ledger.loot.length > 0) {

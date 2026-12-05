@@ -24085,12 +24085,50 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "id": "PROG-2-10788",
+      "priority": "P2",
+      "phase": "M0",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "status": "done",
+      "created": "2026-12-05",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-05T20:00:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "type": "implementation",
+      "title": "兵力用詞一致性：城市兵源／出征軍勢／戰損（四語系）",
+      "description": "玩家畫面「兵力」用詞不一致：城市兵源被標成兵力、結算出現「兵源回扣」、日文出陣兵力上限與繁中不同。依名詞定義文件（doc_spec_0008 shard-a）統一改四語系與兩處 fallback；戰場畫面（assets/scripts/battle 與 battle.* 字串）只列清單不改；文件未定論者列清單不改。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "城市兵源相關的任務成本、任務投射、資源列在繁簡英日一致（不標成兵力）",
+        "結算不再出現「回扣」，改用戰損",
+        "日文出陣兵力上限改為出陣軍勢上限",
+        "新增單元測試 TroopTerms.test.ts 並通過",
+        "戰場相關檔案未改動，清單列於 PR 描述"
+      ],
+      "deliverables": [
+        "assets/resources/i18n/zh-TW.json",
+        "assets/resources/i18n/zh-CN.json",
+        "assets/resources/i18n/en.json",
+        "assets/resources/i18n/ja.json",
+        "assets/scripts/core/systems/BattleAftermath.ts",
+        "assets/scripts/shared/ResultDetailSections.ts",
+        "assets/scripts/core/mission/MissionProjection.ts",
+        "tests/TroopTerms.test.ts",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10788.md",
+        "docs/tasks/tasks-prog.json"
+      ],
+      "notes": "2026-12-05 | 狀態: done | 驗證: tsc test 0 錯；全套單元測試 0 失敗（含 TroopTerms）；compute-gate standard 通過（模組邊界警告為既有 GameSession 項）；未做畫面截圖 | 變更: 兵力用詞統一（城市兵源四語＋結算回扣改戰損＋日文出陣軍勢）草稿 PR | 阻塞: 無",
+      "completed_at": "2026-12-05T21:00:00+08:00",
+      "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
     }
   ],
   "summary": {
-    "done": 396,
+    "done": 397,
     "in_progress": 29,
     "open": 118,
-    "total": 543
+    "total": 544
   }
 }
