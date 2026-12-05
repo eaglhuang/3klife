@@ -25,7 +25,7 @@ export const FUN_LINES: readonly FunLine[] = [
     { id: 'fun.zhang-fei.01', speakerId: 'zhang-fei', text: '主公！俺老張等這封信等得嗓子都乾了！', scenes: ['first-appearance'] },
     { id: 'fun.sun-ce.01', speakerId: 'sun-ce', text: '江東的風吹到了現代，還是這麼燙人。', scenes: ['first-appearance'] },
     { id: 'fun.gan-ning.01', speakerId: 'gan-ning', text: '這長江水，往後就歸主公管，我負責開路！', scenes: ['first-appearance'] },
-    { id: 'fun.xiahou-dun.01', speakerId: 'xiahou-dun', text: '雙眼尚在，戰魂未冷。', scenes: ['first-appearance'] },
+    { id: 'fun.xiahou-dun.01', speakerId: 'xiahou-dun', text: '一隻眼，也夠看清敵人！主公，下令吧。', scenes: ['first-appearance'] },
     { id: 'fun.wei-yan.01', speakerId: 'wei-yan', text: '他們都說我有反骨，只有你願意給我這封信。', scenes: ['first-appearance'] },
     { id: 'fun.zhang-he.01', speakerId: 'zhang-he', text: '在這渾沌的亂世中，唯有主公的選擇，才配得上我這華麗的謝幕。', scenes: ['first-appearance'] },
     { id: 'fun.letter.01', speakerId: null, text: '老朋友，好久不見。', scenes: ['opening-letter'] },
