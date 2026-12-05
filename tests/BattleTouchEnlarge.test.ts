@@ -202,7 +202,8 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
         const s = designToScreenScale(812, 375, 1920, 1080, false);
         const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
-        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', s, cfg, 'BattleLogComposite');
+        const sideK = s * computeTouchEnlargeScale(s, 72, cfg, groupsFor(cfg, 'BattleLogComposite')[0].maxScale);
+        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', sideK, cfg, 'BattleLogComposite');
         for (const geo of [action, log]) {
             const names = Object.keys(geo.hits);
             assert.equals(true, names.length >= 3);
@@ -222,7 +223,8 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
         const s = designToScreenScale(812, 375, 1920, 1080, false);
         const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
-        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', s, cfg, 'BattleLogComposite');
+        const sideK = s * computeTouchEnlargeScale(s, 72, cfg, groupsFor(cfg, 'BattleLogComposite')[0].maxScale);
+        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', sideK, cfg, 'BattleLogComposite');
         for (const r of [log.hits.BtnAuto, log.hits.BtnSetting, action.hits.DuelBtn]) {
             assert.equals(true, Math.min(r.w, r.h) >= 44);
         }

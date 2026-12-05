@@ -33,7 +33,7 @@
           "BtnCollapse",
           "BtnSetting"
         ],
-        "maxScale": 1
+        "maxScale": 1.8
       },
       {
         "node": "BtnLogToggle",
@@ -50,11 +50,11 @@
   },
   "hitAreas": {
     "BattleLogComposite": [
-      { "node": "BtnAuto", "ext": { "left": 21, "right": 0, "top": 2, "bottom": 21 } },
-      { "node": "BtnDelegate", "ext": { "left": 1.38, "right": 1.38, "top": 2, "bottom": 21 } },
-      { "node": "BtnSpeed", "ext": { "left": 1.38, "right": 1.38, "top": 2, "bottom": 21 } },
-      { "node": "BtnCollapse", "ext": { "left": 1.38, "right": 1.38, "top": 2, "bottom": 21 } },
-      { "node": "BtnSetting", "ext": { "left": 0, "right": 21, "top": 2, "bottom": 20 } },
+      { "node": "BtnAuto", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnDelegate", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnSpeed", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnCollapse", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnSetting", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
       { "node": "BtnLogToggle", "ext": { "left": 23, "right": 0, "top": 0, "bottom": 1 } }
     ],
     "ActionCommandComposite": [
