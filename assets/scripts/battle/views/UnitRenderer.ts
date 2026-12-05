@@ -830,6 +830,9 @@ export class UnitRenderer extends Component {
       const dfx = getBattleJuice().deathFx;
       if (dfx.enabled) this.spineUnits.fadeOutAndRemove(unitId, dfx.holdSec, dfx.fadeSec);
       else this.scheduleOnce(() => this.spineUnits.remove(unitId), 1.8);
+    } else {
+      // 缺 fall 或骨架尚未載完：play 回 false 不會排回收，這裡直接移除，否則站立殘影會留到 clear（死亡殘影回收）
+      this.spineUnits.remove(unitId);
     }
 
     // 死亡消融特效 (Tier 2 Instancing Dissolve)
