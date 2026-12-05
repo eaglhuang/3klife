@@ -3510,6 +3510,7 @@
   "ui.battle.status_end.float": "{0} ended",
   "ui.battle.status_dispel.float": "Dispelled {0}",
   "ui.battle.status_cleanse.float": "Cleansed {0}",
+  "ui.battle.shield_granted.float": "Shield +{0}",
   "ui.bloodline.infant_anecdote.0": "{childName} would not let go of your finger today, as if saying \"don't leave\".",
   "ui.bloodline.infant_anecdote.1": "{childName} giggled at the sparrows outside for ages. This {genderLabel} loves making friends.",
   "ui.bloodline.infant_anecdote.2": "{childName} finished the whole bowl of porridge and held it up for everyone to see.",
