@@ -24028,12 +24028,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3675",
+      "id": "PROG-2-10746",
+      "title": "典韋立繪四件組補全",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-05",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-05T09:49:03+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-05 08:40 指示，補全 busts 目錄中的典韋正式四件組。開始時先計算大頭與半身像所需放大倍率；若超過約 1.2 倍，先完成靜態立繪與戰鬥立繪，半身像與大頭像暫等使用者檢視開源放大器比較後再續作。四張最後需同批放入典韋單一 PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "依 PM 指示先計算半身像與大頭像相對來源圖的放大倍率；若超過約 1.2 倍，先交付靜態立繪及戰鬥立繪，半身像與大頭像待開源放大器比較結果後再繼續",
+        "臉、髮型、服裝與角色設計在四張中保持一致；頭像以既有立繪裁切為本，只清除不必要物件，不重畫人物",
+        "所有武器以細線檢查尖端到尾端軸線，修正明顯彎折",
+        "完成四件組後以單一 PR 交付，含 catalog 更新及 CI"
+      ],
+      "deliverables": [
+        "artwork/general-art-library/standing/",
+        "artwork/general-art-library/battle/",
+        "artwork/general-art-library/busts/",
+        "artwork/general-art-library/avatars/",
+        "artwork/general-art-library/catalog.json"
+      ],
+      "notes": "PM 2026-12-05 08:40 指示新開專屬卡，不更動 PROG-2-10056。開源放大器比較未完成前，依放大倍率條件暫緩 bust/avatar。",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 396,
-    "in_progress": 31,
-    "open": 115,
-    "total": 542
+    "in_progress": 30,
+    "open": 117,
+    "total": 543
   }
 }

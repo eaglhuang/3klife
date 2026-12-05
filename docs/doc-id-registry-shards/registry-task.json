@@ -19276,5 +19276,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10697.md",
     "title": "[PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3675",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10746.md",
+    "title": "[PROG-2-10746] 典韋立繪四件組補全",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3676",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
   }
 ]
