@@ -825,6 +825,8 @@ export class BattleScene extends Component {
   // ─── 回合推進（UI 事件驅動）──────────────────────────────────────────────
 
   private _onPlayerDeployed(): void {
+    // 部署成功後收合兵種詳情小面板（PROG-2-10807）：812x375 下不蓋住敵方血條
+    this.battleScenePanel?.collapseUnitInfoAfterDeploy?.();
     // 保底券用掉了：清卡面「保」小標並提示一句（PROG-2-10041）
     if (guardTicketJustUsed(this.guardTicketHeld, !!this.ctrl?.hasDefenseGuardInfantry)) {
       this.guardTicketHeld = false;
