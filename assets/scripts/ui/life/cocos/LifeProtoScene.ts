@@ -1220,6 +1220,8 @@ export class LifeProtoScene extends Component {
     /** 底圖顯示時關掉佔位色塊的繪製（節點保留，點擊區域不變）；底圖隱藏時還原。 */
     private setArtVisible(on: boolean): void {
         this.artNode.active = on;
+        // 街上建築名稱是獨立的 Names 層（不屬於色塊），底圖顯示時一併隱藏，否則會蓋在別的場景上
+        if (this.nameLayer) this.nameLayer.active = !on;
         if (on && this.placeholder) this.placeholder.active = false;
         const blocks = [this.skyBox, this.groundBox, ...this.yardBoxes, ...this.buildBoxes, ...this.roofBoxes];
         for (const n of blocks) {

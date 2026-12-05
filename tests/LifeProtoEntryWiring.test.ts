@@ -98,5 +98,15 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         assert.isTrue(src.includes('onTap: () => this.enterScene(street)'), '提示面板缺回大街鈕');
     });
 
+    suite.test('命中順序：天空觸控層先建、建築本體後建（後建者在上層先命中）；名稱／雪／光層不接觸控', () => {
+        const src = read(SCENE_SRC);
+        const sky = src.indexOf("makeBox(this.worldNode, 'Sky'");
+        const body = src.indexOf('makeBox(this.worldNode, `Body_${id}`');
+        assert.isTrue(sky > 0 && body > sky, '建築本體必須建在天空觸控層之上（後建）');
+        for (const layer of ['nameLayer', 'snowLayer', 'glowLayer']) {
+            assert.isFalse(src.includes(`${layer}.on(`), `${layer} 不應攔截觸控`);
+        }
+    });
+
     return suite;
 }
