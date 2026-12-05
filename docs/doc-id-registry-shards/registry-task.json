@@ -19300,5 +19300,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
     "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3677",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3678",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10750.md",
+    "title": "[PROG-2-10750] 戰場受擊手感加強：閃白拉長、一般命中輕震動、重擊加強",
+    "category": "task"
   }
 ]
