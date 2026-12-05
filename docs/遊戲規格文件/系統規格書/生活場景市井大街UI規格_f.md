@@ -3,7 +3,7 @@
 > 對應任務：PM 派工（2026-12-04 04:15）(f) ＋ AG-26 審稿修訂 ＋ 2026-12-05 PM 覆核定案（24 間）  
 > 更新於：PR `#3096`（分支 `antigravity/scenario-and-shimen-specs`）  
 > 說明：只寫版面與互動規則，不寫台詞本文；數值皆標 `provisional: true`。**敵將天生虎符（傳奇＋史詩）不在本次範圍。**  
-> 對應資料檔：`prototypes/life-proto/data/shops.json`（`feat/life-proto-1204` 22 店底稿，街景 A 版補齊 `pawn` 當鋪、`armory` 兵器鋪共 24 店）、`assets/resources/data/life-skill-catalog.json`（50 項）、`assets/resources/data/market-goods-provisional.json`
+> 對應資料檔：`prototypes/life-proto/data/shops.json`（`feat/life-proto-1204` / PR `#3086`，**尚未併入 `master`**，目前實際筆數為 **24 筆**，含 `pawn` 當鋪、`armory` 兵器鋪）、`assets/resources/data/life-skill-catalog.json`（50 項）、`assets/resources/data/market-goods-provisional.json`
 
 ---
 
@@ -49,5 +49,5 @@
 
 ## 三、定案狀態與待裁決
 
-1. **店名與清單**：已與《市井大街店面與道場命名方案》統一，**已定案為 24 間店**（以 `feat/life-proto-1204` `shops.json` 22 店為底，補入已有建築圖之 `pawn` 當鋪、`armory` 兵器鋪）。
+1. **店名與清單**：已與《市井大街店面與道場命名方案》統一，**已定案為 24 間店**（以 `feat/life-proto-1204` / PR `#3086` 尚未併入 `master` 之 `shops.json` 實際 24 筆為準）。
 2. **物價與庫存上限**：各店商品價格與每日補貨上限（`provisional`）待使用者裁決。
