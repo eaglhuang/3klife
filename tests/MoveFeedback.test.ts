@@ -11,6 +11,7 @@ import {
     createMoveSfxThrottleState,
     dustBeatsFor,
     dustCountFor,
+    fallbackFootfallStep,
     moveDustFor,
     moveBeatFor,
     moveFootstepFor,
@@ -181,6 +182,25 @@ export function createMoveFeedbackSuite(): TestSuite {
         assert.isTrue(SPLASH_COLOR_FOAM.r === 200 && SPLASH_COLOR_FOAM.g === 225 && SPLASH_COLOR_FOAM.b === 255, '泡沫色');
         assert.isTrue(SPLASH_COLOR_FOAM.b >= SPLASH_COLOR_FOAM.g && SPLASH_COLOR_FOAM.g >= SPLASH_COLOR_FOAM.r, '泡沫色應由紅到藍遞增');
         assert.isTrue(SPLASH_COLOR_MUD.b > SPLASH_COLOR_MUD.g, '泥漿端應偏藍而非偏綠');
+    });
+
+    suite.test('PROG-2-10756 非 Spine 棋子：每秒約兩次落腳（0.4 秒一拍），單幀跨拍即出聲', () => {
+        let clock = 0;
+        let beats = 0;
+        for (let i = 0; i < 60; i++) {
+            const r = fallbackFootfallStep(clock, 1 / 60);
+            clock = r.nextClock;
+            if (r.beat) beats++;
+        }
+        assert.isTrue(beats === 2 || beats === 3, `1 秒應 2～3 拍，實際 ${beats}`);
+        assert.isTrue(fallbackFootfallStep(0, 0.5).beat, '0.5 秒一幀應跨過第一拍');
+        assert.isTrue(!fallbackFootfallStep(0, 0).beat, 'dt=0 不應出拍');
+        assert.isTrue(fallbackFootfallStep(0, -1).nextClock === 0, '負 dt 視為 0');
+    });
+
+    suite.test('PROG-2-10756 步態起伏：落腳瞬間為 0、兩拍之間到頂 bobPx', () => {
+        assert.isTrue(Math.abs(stepBobOffset(0)) < 1e-9, '落腳瞬間應回到 0');
+        assert.isTrue(Math.abs(stepBobOffset(FOOTFALL_INTERVAL_SEC / 2) - MOVE_GAIT_TUNING.bobPx) < 1e-9, '中點應到頂');
     });
 
     return suite;
