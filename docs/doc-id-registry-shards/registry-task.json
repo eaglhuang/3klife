@@ -19282,5 +19282,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
     "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3677",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3687",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10765.md",
+    "title": "[PROG-2-10765] 斬敵主將後敵軍士氣下降（攻擊力 -20%）與潰散演出",
+    "category": "task"
   }
 ]

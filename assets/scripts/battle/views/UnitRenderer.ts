@@ -1072,6 +1072,8 @@ export class UnitRenderer extends Component {
 
   public playDodgeAnimation(unitId: string): void { this.spineUnits.play(unitId, 'dodge'); }
   public playGeneralDodge(faction: Faction): void { this.spineUnits.play(this.generalSpineId(faction), 'dodge'); }
+  /** 斬將／被擒後該方存活兵力原地播既有 retreat 動作（潰散演出，PROG-2-10765；不另做美術） */
+  public playArmyRoutAnimation(unitIds: readonly string[]): void { for (const id of unitIds) this.spineUnits.play(id, 'retreat'); }
 
   public async playHitAnimationAsync(defenderId: string, attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): Promise<void> {
     this.playHitAnimation(defenderId, attackerId, opts);

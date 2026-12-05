@@ -46,6 +46,7 @@ import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
+import { ARMY_ROUT_PARAMS } from '../shared/ArmyRout';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
 import { TerrainFeedbackTracker } from '../../core/systems/TerrainAptitudeFeedback';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
@@ -244,6 +245,8 @@ export class BattleUIBridge {
     ended: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string } | null;
     /** 單挑結算當下發出的戰報提示：等逐招紀錄寫完才寫，順序才對（PROG-2-9389） */
     notices: string[];
+    /** 斬將／被擒的陣營：結算前播潰散演出（PROG-2-10765） */
+    routs: Faction[];
   } | null = null;
   /** 已寫進戰鬥紀錄的智謀觸發次數（PROG-2-1577） */
   private _wisdomTriggersLogged = 0;
@@ -303,7 +306,7 @@ export class BattleUIBridge {
     if (!accepted) return ctrl.resolveDuelChallenge(challenger, false);
     const capture = { hits: [] as NonNullable<BattleUIBridge['duelCapture']>['hits'],
       deaths: [] as NonNullable<BattleUIBridge['duelCapture']>['deaths'], ended: null as { result: string; retreated?: boolean } | null,
-      notices: [] as string[] };
+      notices: [] as string[], routs: [] as Faction[] };
     this.duelCapture = capture;
     let result: string;
     try { result = ctrl.resolveDuelChallenge(challenger, true); }
@@ -338,10 +341,25 @@ export class BattleUIBridge {
       await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
       if (!this.scene.isValid) return result;
     }
+    // 斬將／被擒：結算前先播該方潰散演出（橫幅＋存活兵力 retreat），停頓後才進戰後結算
+    for (const faction of capture.routs) {
+      await this.presentArmyRout(faction);
+      if (!this.scene.isValid) return result;
+    }
     for (const line of capture.notices) this.appendLog(line);
     for (const death of capture.deaths) this._onUnitDied(death);
     if (capture.ended) this._onBattleEnded(capture.ended);
     return result;
+  }
+
+  /** 斬將／被擒後的潰散演出：該方分敵我橫幅＋存活兵力 retreat；停頓秒數在 army-rout.json */
+  private async presentArmyRout(faction: Faction): Promise<void> {
+    const ids: string[] = [];
+    this.ctx.ctrl?.state.units.forEach(unit => { if (unit.faction === faction && !unit.isDead()) ids.push(unit.id); });
+    this.ctx.unitRenderer?.playArmyRoutAnimation(ids);
+    const key = faction === Faction.Player ? 'battle.armyRout.bannerPlayer' : 'battle.armyRout.bannerEnemy';
+    this.skillBanner.push({ side: faction === Faction.Player ? 'player' : 'enemy', caster: '', names: [services().i18n.t(key)] });
+    await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, ARMY_ROUT_PARAMS.presentHoldSeconds));
   }
 
   private commitDuelDamage(data: NonNullable<BattleUIBridge['duelCapture']>['hits'][number]): void {
@@ -450,6 +468,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.GeneralCaptured,         (e: GeneralCaptureRecord) => { this.generalCaptures.push(this.ctx.encounterId ? { ...e, encounterId: this.ctx.encounterId } : e); }),
       svc.event.on(EVENT_NAMES.TallyDeployed,           this._onTallyDeployed.bind(this)),
       svc.event.on(EVENT_NAMES.BattleSkillNotice,       (line: string) => { if (this.duelCapture) this.duelCapture.notices.push(line); else this.appendLog(line); }),
+      svc.event.on(EVENT_NAMES.ArmyRoutPresented,       (e: { faction: Faction }) => { if (this.duelCapture) this.duelCapture.routs.push(e.faction); }),
       svc.event.on(EVENT_NAMES.TroopCounterLine,        (line: string) => { this.appendLog(line); }),
       svc.event.on(EVENT_NAMES.AptitudeDialogue,        this._onAptitudeDialogue.bind(this)),
       svc.event.on(EVENT_NAMES.ShowToast,               this._onShowToast.bind(this)),

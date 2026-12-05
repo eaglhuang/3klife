@@ -223,6 +223,8 @@
   "battle.encounter.name.encounter-001": "虎牢關之戰",
   "battle.skill": "技能",
   "battle.duel": "單挑",
+  "battle.armyRout.bannerEnemy": "敵軍潰散！攻勢大減",
+  "battle.armyRout.bannerPlayer": "我軍潰散！攻勢大減",
   "battle.log.title": "戰鬥日誌",
   "battle.log.toggle": "戰報",
   "battle.log.expand": "展開詳細戰報",
