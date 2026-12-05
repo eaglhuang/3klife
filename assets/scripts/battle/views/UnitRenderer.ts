@@ -340,6 +340,11 @@ export class UnitRenderer extends Component {
    */
   private readonly generalDashes = new Map<string, { from: { x: number; y: number }; t: number; wait: number }>();
   private readonly dyingUnits = new Set<string>();
+  /** PROG-2-10790：陣亡 dissolve／標籤淡出 tween 的目標；銷毀時停止，避免回呼碰到已銷毀的節點與材質 */
+  private readonly deathTweenTargets = new Map<string, object[]>();
+  /** PROG-2-10790：受擊閃白、跳字等延遲回呼的 handle；銷毀時取消 */
+  private readonly pendingDelayTimers = new Set<ReturnType<typeof setTimeout>>();
+  private isDestroyed = false;
   private readonly uiProjectionBuffer = new Vec3();
   private readonly screenProjectionBuffer = new Vec3();
   // lateUpdate 每幀重用的 Vec3 暫存，避免動態分配（對照 Unity: 快取 Vector3 工具變數）
@@ -819,6 +824,7 @@ export class UnitRenderer extends Component {
   }
 
   public playDeath(unitId: string): void {
+    if (this.isDestroyed) return;
     this.castReactPending.delete(unitId);
     const view = this.unitViews.get(unitId);
     if (!view) return;
@@ -845,11 +851,13 @@ export class UnitRenderer extends Component {
         }
       })
       .call(() => {
+        this.deathTweenTargets.delete(unitId);
+        if (this.isDestroyed) return;
         services().material.releaseUnit(`${unitId}_body`);
         services().material.releaseUnit(`${unitId}_accent`);
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
-        view.worldNode.destroy();
-        view.labelNode.destroy();
+        if (view.worldNode.isValid) view.worldNode.destroy();
+        if (view.labelNode.isValid) view.labelNode.destroy();
         this.unitViews.delete(unitId);
         this.carriedUnits.delete(unitId);
         this.splashTimers.delete(unitId);
@@ -863,6 +871,24 @@ export class UnitRenderer extends Component {
     tween(view.labelOpacity)
       .to(BATTLE_VISUAL_TIMING.deathLabelFadeSec, { opacity: 0 })
       .start();
+    this.deathTweenTargets.set(unitId, [dissolveObj, view.labelOpacity]);
+  }
+
+  /** PROG-2-10790：停止所有陣亡 tween（銷毀或跨場時呼叫）。 */
+  private stopDeathTweens(): void {
+    for (const targets of this.deathTweenTargets.values()) {
+      for (const target of targets) Tween.stopAllByTarget(target);
+    }
+    this.deathTweenTargets.clear();
+  }
+
+  /** PROG-2-10790：延遲回呼並記錄 handle；銷毀後不再執行，銷毀時會取消。 */
+  private delayTimer(fn: () => void, ms: number): void {
+    const handle = setTimeout(() => {
+      this.pendingDelayTimers.delete(handle);
+      if (!this.isDestroyed) fn();
+    }, ms);
+    this.pendingDelayTimers.add(handle);
   }
 
   public markDyingUnit(unitId: string): void {
@@ -1010,7 +1036,7 @@ export class UnitRenderer extends Component {
     if (plan.flash && !spineHit) {
       services().material.setRim(`${defenderId}_body`, "unit-base", new Color(255, 255, 255, 255));
       services().material.setRim(`${defenderId}_accent`, "unit-base", new Color(255, 255, 255, 255));
-      setTimeout(() => {
+      this.delayTimer(() => {
         // 確保仍存在才清空（可能已經死亡被銷毀）
         if (this.unitViews.has(defenderId)) {
           services().material.clearRim(`${defenderId}_body`, "unit-base");
@@ -1272,7 +1298,7 @@ export class UnitRenderer extends Component {
     if (!worldPos) return;
 
     // 延遲傷害數字跳出，配合攻擊方抵達的時刻。
-    setTimeout(() => {
+    this.delayTimer(() => {
       const sign = kind === "heal" ? "+" : "-";
       // 主戰場UI規格書 §3.2：暴擊用橘金放大字（PROG-2-1875）
       const dmgType: FloatTextType = unitValueFloatType(kind, unit.faction === Faction.Player, isCrit, heavy, damageSource);
@@ -2145,7 +2171,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
+  onDestroy(): void { this.isDestroyed = true; this.stopDeathTweens(); for (const h of this.pendingDelayTimers) clearTimeout(h); this.pendingDelayTimers.clear(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
