@@ -67,7 +67,7 @@ export const INITIAL_SHOWCASE_ENTRIES: readonly InitialShowcaseEntry[] = Object.
         factorTags: ['譙縣', '獨眼', '宗親'],
         originRegion: '豫州沛國譙縣',
         coreFactorTag: '譙縣',
-        line: '雙眼尚在，戰魂未冷。',
+        line: '一隻眼，也夠看清敵人！主公，下令吧。',
         formalLine: '雙眼可失，信念不失。主公，請下令吧。',
     },
     {

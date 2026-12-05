@@ -33,7 +33,7 @@ export interface StarterYouthOption {
 export const DESTINY_INTRO: Readonly<Record<StarterGeneralId, { title: string; quote: string }>> = {
     'zhang-fei': { title: '萬人敵', quote: '主公！俺老張等這封信等得嗓子都乾了！' },
     'wei-yan': { title: '漢中鎮守', quote: '他們都說我有反骨，只有你願意給我這封信。' },
-    'xiahou-dun': { title: '魏武元勳', quote: '雙眼尚在，戰魂未冷。' },
+    'xiahou-dun': { title: '魏武元勳', quote: '一隻眼，也夠看清敵人！主公，下令吧。' },
     'zhang-he': { title: '巧變之將', quote: '在這渾沌的亂世中，唯有主公的選擇，才配得上我這華麗的謝幕。' },
     'sun-ce': { title: '江東小霸王', quote: '江東的風吹到了現代，還是這麼燙人。' },
     'gan-ning': { title: '錦帆賊', quote: '這長江水，往後就歸主公管，我負責開路！' },
