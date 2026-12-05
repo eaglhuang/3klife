@@ -1861,6 +1861,8 @@
   "ui.result.banner.lose": "敗北",
   "ui.result.banner.retreat": "撤退",
   "ui.result.banner.draw": "引き分け",
+  "ui.battle.turn.player": "自軍ターン開始",
+  "ui.battle.turn.enemy": "敵軍ターン開始",
   "ui.general.quip.cao-cao": "天子を連れ回して諸侯に命令、要するに皇帝を決裁ハンコにした男だよな。効率は抜群だけど、同僚は誰も安心できない。",
   "ui.general.quip.liu-bei": "むしろ筵織りと草鞋売りから始めて、涙と人脈で国を作った男。学歴より履歴書のほうが派手だよな。",
   "ui.general.quip.sun-quan": "江南は堅く押さえてるけど、開戦前は毎回全員会議と世論調査。民主主義だけど、とにかく遅い。",
