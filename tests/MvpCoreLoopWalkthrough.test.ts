@@ -30,7 +30,12 @@ import { extractLegendaryMentor, legendaryMentorToYingchuan } from '../assets/sc
 const G = YINGCHUAN_GIMMICK;
 
 function child(): GeneralConfig {
-    return { id: 'zhao-tong', name: '趙統', faction: 'shu', hp: 100, str: 40, int: 35, lea: 38, pol: 25, cha: 30, age: 15, generalFame: 0, generalRank: 0 } as unknown as GeneralConfig;
+    // 資質 base 與揭曉（unveil）一致，學府結業才會寫回頂層五維
+    const layer = (v: number) => ({ base: v, current: v });
+    return {
+        id: 'zhao-tong', name: '趙統', faction: 'shu', hp: 100, str: 40, int: 35, lea: 38, pol: 25, cha: 30, age: 15, generalFame: 0, generalRank: 0,
+        dualLayerStats: { str: layer(40), int: layer(35), lea: layer(38), pol: layer(25), cha: layer(30) },
+    } as unknown as GeneralConfig;
 }
 
 function enroll(general: GeneralConfig, mode = AcademyControlMode.AUTO): AcademyStateSnapshot {

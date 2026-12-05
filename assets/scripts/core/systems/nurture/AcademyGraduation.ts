@@ -106,7 +106,8 @@ export function applyAcademyGraduation(
     const record = next as unknown as Record<string, number>;
     let statTotal = 0;
     for (const key of ACADEMY_STAT_KEYS) {
-        record[key] = snapshot.stats[key];
+        // 缺資質 base 的項目不覆寫頂層五維（戰場讀到頂層會不除 17，等於把原始學府值當戰場值）；總分仍用結業快照算評級
+        if (talentBaseOf(general, key) !== undefined) record[key] = snapshot.stats[key];
         statTotal += snapshot.stats[key];
     }
     // 學府結業的五維即「實力層」：同時寫進 dualLayerStats[key].prowess（資質 base／current 不動），

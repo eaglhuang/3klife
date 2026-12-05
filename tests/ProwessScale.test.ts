@@ -132,6 +132,7 @@ export function createProwessScaleSuite(): TestSuite {
         const result = applyAcademyGraduation(general, snapshot);
         const layers = result.general.dualLayerStats as Record<string, { prowess?: number } | undefined>;
         assert.equals(undefined, layers.str?.prowess, '缺 base 的 str 不寫實力層');
+        assert.equals(60, (result.general as unknown as Record<string, number>).str, '缺 base 的頂層五維不被學府原始值（500）覆寫');
         // 無 initialStats 時增益＝整個結業值 60；60×17=1020＋60＝1080（≤ 上限 1200）
         assert.equals(1080, layers.lea?.prowess);
     });

@@ -11,7 +11,14 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { applyAcademyGraduation, displayProwessOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
-const CHILD = { id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'] } as unknown as GeneralConfig;
+// 資質 base 與揭曉（unveil）一致；缺 base 的項目學府結業不寫實力層與頂層五維
+const CHILD = {
+    id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'],
+    dualLayerStats: {
+        str: { base: 30, current: 30 }, lea: { base: 30, current: 30 }, int: { base: 30, current: 30 },
+        pol: { base: 30, current: 30 }, cha: { base: 30, current: 30 },
+    },
+} as unknown as GeneralConfig;
 
 function snapshot(overrides: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     return {
