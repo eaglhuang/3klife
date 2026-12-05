@@ -103,8 +103,8 @@ export function createBattleHitFeedbackSuite(): TestSuite {
     suite.test('受擊回饋規劃：致命一擊只閃白；重擊才畫面震動', () => {
         same({ flash: true, shake: true, screenShake: false }, planHitFeedback(false, false));
         same({ flash: true, shake: true, screenShake: true }, planHitFeedback(false, true));
-        same({ flash: true, shake: false, screenShake: false }, planHitFeedback(true, true));
-        same({ flash: true, shake: false, screenShake: false }, planHitFeedback(true, false));
+        same({ flash: true, shake: false, screenShake: true }, planHitFeedback(true, true));
+        same({ flash: true, shake: false, screenShake: true }, planHitFeedback(true, false));
     });
 
     suite.test('飄字樣式：一般傷害白字（我方、敵方一致）', () => {

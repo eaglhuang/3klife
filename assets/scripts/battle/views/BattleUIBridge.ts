@@ -106,6 +106,7 @@ import {
   BATTLE_FLOW_FX,
   playBattleFlowEffectAtBoardCenter,
   playBattleGeneralSkillEffect,
+  isGeneralAvatarUnitId,
   playBattleFlowEffectAtCell,
   resolveBattleGeneralSkillEffectKey,
   resolveBattleResultEffectKey,
@@ -1107,7 +1108,8 @@ export class BattleUIBridge {
     c.unitRenderer?.markDyingUnit?.(data.unitId);
     this._enqueueCombatVisual(`unit-death:${data.unitId}`, async () => {
       UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] death start unit=${data.unitId}`);
-      playBattleAudio(BATTLE_AUDIO_CUE.unitDie);
+      // 主將與小兵倒下分開音效（PROG-2-10763）
+      playBattleAudio(isGeneralAvatarUnitId(data.unitId) ? BATTLE_AUDIO_CUE.generalDie : BATTLE_AUDIO_CUE.unitDie);
       playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.deathBurst, data.lane, data.depth, 1.0, 0.16);
       playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.deathSmoke, data.lane, data.depth, 1.8, 0.05);
       await c.unitRenderer?.playDeathAsync(data.unitId);

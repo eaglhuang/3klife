@@ -987,7 +987,12 @@ export class UnitRenderer extends Component {
     const defenderView = this.unitViews.get(defenderId);
     const defenderNode = defenderView?.worldNode ?? null;
     const defenderUnit = this.findUnitById(defenderId);
-    if (!defenderNode || !defenderUnit) return;
+    if (!defenderNode) return;
+    // 致命一擊時受擊者已自 state 移除，findUnitById 會回 null：仍要打出鏡頭震動（否則致命命中永遠不震）
+    if (!defenderUnit) {
+      this.playHitScreenShake(resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true, opts?.blocked === true), opts?.heavy === true);
+      return;
+    }
 
     const plan = planHitFeedback(opts?.lethal === true, opts?.heavy === true);
     // 先打一次 Spine 疊層（小兵與武將化身都走這裡）；沒有 Spine 的單位走下面的 3D 後備
@@ -1018,7 +1023,8 @@ export class UnitRenderer extends Component {
         }
       }, BATTLE_VISUAL_TIMING.hitRimFlashMs);
     }
-    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true);
+    // PROG-2-10763：致命一擊也走畫面震動（normal 走節流的 tap 輕震、重擊與爆擊不受節流）
+    this.playHitScreenShake(hitKind, opts?.heavy === true);
   }
 
   /** 命中衝擊環＋輝光（PROG-2-10243）：以受擊者身體中心為圓心，大小隨命中種類；兩者都是加色單節點繪製。 */
@@ -1207,7 +1213,8 @@ export class UnitRenderer extends Component {
       if (generalView.modelRoot?.isValid && generalView.modelRoot.activeInHierarchy) this.shakeLocalNode(generalView.modelRoot, amplitude);
     }
     if (getBattleJuice().hitStop.enabled) this.applyHitStop(this.generalSpineId(defenderFaction), _attackerId, generalKind);
-    if (!opts?.lethal) this.playHitScreenShake(generalKind, opts?.heavy === true);
+    // PROG-2-10763：主將致命一擊同樣走畫面震動
+    this.playHitScreenShake(generalKind, opts?.heavy === true);
   }
 
   public async playGeneralHitAnimationAsync(defenderFaction: Faction, attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; silent?: boolean; crit?: boolean }): Promise<void> {
