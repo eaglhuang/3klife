@@ -2,7 +2,17 @@
   "schema": "first-year-nurture-4in1.v1",
   "provisional": true,
   "seasonActionLimit": 1,
+  "maxPerYearPerPlan": 2,
+  "vigorRecoveryPerSeason": "full_restore_100",
+  "guideRecommendationAffectsReward": false,
   "guideNameKey": "ui.guide.name",
+  "localeKeys": {
+    "guide": ["ui.guide.name"],
+    "prep": ["ui.firstYear.prep.title", "ui.firstYear.prep.desc", "ui.firstYear.prep.result"],
+    "market": ["ui.firstYear.market.title", "ui.firstYear.market.pickShop", "ui.firstYear.market.reward"],
+    "audit": ["ui.firstYear.audit.title", "ui.firstYear.audit.mentorLine", "ui.firstYear.audit.complete"],
+    "expedition": ["ui.firstYear.expedition.title", "ui.firstYear.expedition.success", "ui.firstYear.expedition.fail"]
+  },
   "implementationOrder": [
     "prep",
     "market",
@@ -19,31 +29,62 @@
   },
   "plans": {
     "prep": {
-      "popup": "CommonActionResultPopup",
+      "popup": "ResultPopupComposite",
+      "popupPath": "assets/scripts/ui/components/ResultPopupComposite.ts",
+      "popupNeedsNew": false,
+      "maxPerYear": 2,
+      "seasonBonus": { "season": "spring", "bonusAttr": 1 },
       "vigorCost": 10,
       "baseGain": 3,
+      "targetStatsField": "child.stats[focusAttr]",
       "firstBatch": ["先修兵法", "基礎拳腳", "算學帳冊", "郡國輿圖"]
     },
     "market": {
       "popup": "StreetFacilityPopup",
+      "popupPath": null,
+      "popupNeedsNew": true,
+      "maxPerYear": 2,
+      "seasonBonus": { "season": "summer", "bonusSilver": 10 },
       "skillGain": 5,
       "silverGain": 15,
       "bondGain": 3,
-      "firstBatchShops": ["teahouse", "smithy", "clinic", "bookshop"]
+      "firstBatchShops": [
+        { "id": "teahouse", "source": "shops.json (#3096)" },
+        { "id": "smithy", "source": "shops.json (#3096)" },
+        { "id": "clinic", "source": "shops.json (#3096)" },
+        { "id": "bookshop", "source": "shops.json (#3096)" }
+      ]
     },
     "audit": {
       "popup": "PrivateTutoringPopup",
-      "stateMachineSubset": ["inSession", "renewing"],
+      "popupPath": null,
+      "popupNeedsNew": true,
+      "maxPerYear": 2,
+      "seasonBonus": { "season": "autumn", "bonusBond": 2 },
+      "stateMachineSubset": ["inSession"],
+      "minEntryAction": "auditSession(childId, tutorId)",
       "attrGain": 4,
       "bondGain": 4,
-      "firstBatchMentors": ["zhao_yun", "guo_jia", "zhuge_liang"]
+      "firstBatchMentors": [
+        { "id": "zhao_yun", "source": "generals.json" },
+        { "id": "guo_jia", "source": "generals.json" },
+        { "id": "zhuge_liang", "source": "generals.json" }
+      ]
     },
     "expedition": {
-      "popup": "EventChoicePopup",
+      "popup": "SeasonEventPopupController",
+      "popupPath": "assets/scripts/ui/core/SeasonEventPopupController.ts",
+      "popupNeedsNew": false,
+      "maxPerYear": 2,
+      "seasonBonus": { "season": "winter", "bonusSuccessRate": 0.1 },
       "successRate": 0.75,
       "successAttrGain": 6,
       "failVigorCost": 15,
-      "firstBatchRoutes": ["west_woods", "post_road", "old_ferry"]
+      "firstBatchRoutes": [
+        { "id": "west_woods", "source": "新資料" },
+        { "id": "post_road", "source": "新資料" },
+        { "id": "old_ferry", "source": "新資料" }
+      ]
     }
   }
 }
