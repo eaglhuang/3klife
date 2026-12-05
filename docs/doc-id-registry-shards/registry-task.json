@@ -19312,5 +19312,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
     "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3738",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
+    "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
+    "category": "task"
   }
 ]
