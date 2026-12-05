@@ -66,7 +66,7 @@ const HEAD_KEYS: Readonly<Record<'battle' | 'troops' | 'rewards', readonly { key
         { key: 'settle.head.pool', zh: '出征軍勢' },
         { key: 'settle.head.city', zh: '城市兵源' },
         { key: 'settle.head.wounded', zh: '傷兵' },
-        { key: 'settle.head.refund', zh: '兵源回扣' },
+        { key: 'settle.head.refund', zh: '戰損' },
     ],
     rewards: [
         { key: 'settle.aft.head.win', zh: '戰後獎賞' },
