@@ -24,8 +24,8 @@ export const BATTLE_TURN_FLOW_TIMING = {
   autoPlayEndTurnDelaySec: 1.0,
   /** 自動代打遇到敵將發起單挑時，代為接受或拒絕前的停頓秒數（讓玩家看到決定，PROG-2-9712）。 */
   autoDuelDecisionDelaySec: 1.5,
-  /** 敵方子回合開始前，保留給「敵軍思考中」提示的前置秒數。 */
-  enemyThinkingLeadInSec: 2.0,
+  /** 敵方子回合開始前，保留給「敵軍思考中」提示的前置秒數（一般戰鬥縮為 1 秒；首戰教學走 GAME_CONFIG）。 */
+  enemyThinkingLeadInSec: 1.0,
   /** 子回合邏輯跑完後，最少等待多久再開始檢查戰鬥視覺佇列。 */
   postSubturnVisualBufferSec: 2.3,
   /** 戰鬥視覺佇列的輪詢間隔秒數。 */

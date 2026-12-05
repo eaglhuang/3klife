@@ -16,7 +16,8 @@ export function createFirstBattlePaceSuite(): TestSuite {
     suite.test('資料：預設 x2、等待縮短且不得長於一般戰鬥、回合上限維持 10', () => {
         assert.equals(2, GAME_CONFIG.tutorialDefaultBattleSpeed);
         assert.isTrue(GAME_CONFIG.tutorialEnemyThinkingLeadInSec > 0);
-        assert.isTrue(GAME_CONFIG.tutorialEnemyThinkingLeadInSec < BATTLE_TURN_FLOW_TIMING.enemyThinkingLeadInSec);
+        // 一般戰鬥前導已縮為 1 秒（12/05），首戰與其相同，故用「不長於」判斷（與測試名稱一致）
+        assert.isTrue(GAME_CONFIG.tutorialEnemyThinkingLeadInSec <= BATTLE_TURN_FLOW_TIMING.enemyThinkingLeadInSec);
         assert.isTrue(GAME_CONFIG.tutorialPostSubturnVisualBufferSec > 0);
         assert.isTrue(GAME_CONFIG.tutorialPostSubturnVisualBufferSec < BATTLE_TURN_FLOW_TIMING.postSubturnVisualBufferSec);
         assert.equals(10, GAME_CONFIG.TUTORIAL_TURN_LIMIT);

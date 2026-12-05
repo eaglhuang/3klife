@@ -11,6 +11,7 @@ import { _decorator, Color, Label, Tween, tween, UIOpacity } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TURN_BANNER_FADE_IN_SEC as FADE_IN_SEC, TURN_BANNER_FADE_OUT_SEC as FADE_OUT_SEC, TURN_BANNER_MIN_HOLD_SEC } from '../core/TurnBannerTiming';
+import { registerPresentationSkipper } from '../../battle/shared/PresentationSkip';
 
 const { ccclass } = _decorator;
 
@@ -19,12 +20,28 @@ export class TurnBannerComposite extends CompositePanel {
     private _isMounted = false;
     private _label: Label | null = null;
     private _tween: Tween<UIOpacity> | null = null;
+    /** 點一下跳過時呼叫的收起函式（綁成實例欄位，取消登記才對得上） */
+    private readonly _skipVisible = (): boolean => this.skipVisible();
+    private _unregisterSkip: (() => void) | null = null;
 
     protected onDestroy(): void {
+        this._unregisterSkip?.();
+        this._unregisterSkip = null;
         this._tween?.stop();
         this._tween = null;
         this.unmount();
         this._isMounted = false;
+    }
+
+    /** 橫幅正在播時立刻收掉（只跳視覺）；沒在播就回 false */
+    public skipVisible(): boolean {
+        if (!this._tween || !this.node.active) return false;
+        this._tween.stop();
+        this._tween = null;
+        const opacity = this.node.getComponent(UIOpacity);
+        if (opacity) opacity.opacity = 0;
+        this.node.active = false;
+        return true;
     }
 
     public async show(text: string, color: Color, durationSec: number): Promise<void> {
@@ -38,6 +55,7 @@ export class TurnBannerComposite extends CompositePanel {
         }
 
         this.node.active = true;
+        this._unregisterSkip ??= registerPresentationSkipper(this._skipVisible);
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
         this._tween?.stop();
         opacity.opacity = 0;
