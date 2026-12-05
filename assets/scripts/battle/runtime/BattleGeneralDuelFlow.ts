@@ -501,6 +501,11 @@ export class BattleGeneralDuelFlow {
       });
       svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: loser, hp: loserGeneral.currentHp, damage: 0, attackerId: null });
     }
+    if (killed && loser === Faction.Enemy) {
+      // 斬敵主將：敵軍攻擊力 -20% 持續到戰鬥結束（使用者 12/05 裁決，PROG-2-10765）
+      this.context.state.markArmyRouted(loser);
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, svc.i18n.t('battle.armyRout.banner'));
+    }
     if (killed && !tutorial && !captureExempt) {
       svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelSlainCapturedLine(loserGeneral.name, winnerGeneral?.name ?? null));
       this.recordCapture(loser, 'duel-slain', svc);

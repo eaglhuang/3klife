@@ -104,6 +104,8 @@ export class BattleState {
   public readonly duelVictoryBuffs = new Map<Faction, DuelVictoryBuff>();
   /** 單挑敗逃的主將當回合不可被攻擊（使用者 2026-11-17 裁決，PROG-2-9386）：陣營 → 敗逃發生的回合數；回合數一變就失效 */
   public readonly duelFleeImmuneTurns = new Map<Faction, number>();
+  /** 斬敵主將後該陣營全軍潰散（PROG-2-10765）；本場戰鬥內持續，下一場重置 */
+  public readonly armyRouted = new Set<Faction>();
   /** 戰中升階（PROG-2-9394）：這一場各陣營主將的名聲與將階，不寫回存檔 */
   public readonly generalAscension = new Map<Faction, { generalFame: number; generalRank: number }>();
   /** 戰中升階給的全軍暴擊加成（0.2＝+20%）與全隊移動力加成，以陣營為鍵 */
@@ -222,6 +224,7 @@ export class BattleState {
     this.selfBursts.clear();
     this.duelVictoryBuffs.clear();
     this.duelFleeImmuneTurns.clear();
+    this.armyRouted.clear();
     this.generalCaptures.clear();
     this.generalAscension.clear();
     this.ascensionCritBonus.clear();
@@ -422,6 +425,14 @@ export class BattleState {
   /** faction 的主將在第 turn 回合是否因單挑敗逃而不可被攻擊；只在敗逃那一回合成立 */
   public isGeneralFleeImmune(faction: Faction, turn: number): boolean {
     return this.duelFleeImmuneTurns.get(faction) === turn;
+  }
+
+  public isArmyRouted(faction: Faction): boolean {
+    return this.armyRouted.has(faction);
+  }
+
+  public markArmyRouted(faction: Faction): void {
+    this.armyRouted.add(faction);
   }
 
   public getDuelVictoryBuff(faction: Faction): DuelVictoryBuff | null {

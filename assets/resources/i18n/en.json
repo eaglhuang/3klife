@@ -221,6 +221,7 @@
   "battle.encounter.name.encounter-001": "Battle of Hulao Pass",
   "battle.skill": "Skill",
   "battle.duel": "Duel",
+  "battle.armyRout.banner": "Enemy army routed! Their assault weakens",
   "battle.log.title": "Battle Log",
   "battle.log.toggle": "Log",
   "battle.log.expand": "Show full report",

@@ -63,6 +63,7 @@ import type { UltimateSpecialRuleDef } from '../../shared/SkillRuntimeContract';
 import { counterReflectDamage, evaluateTroopCounter, troopRangeBonus } from '../shared/TroopCounterTactics';
 import { duelVictoryCritBonus } from '../shared/DuelVictoryBuff';
 import { applyAttackerStatusPenalty } from '../shared/AttackerStatusPenalty';
+import { armyRoutAttackMultiplier } from '../shared/ArmyRout';
 export interface BattleCombatAction {
   attackerId: string;
   targetId: string | null;
@@ -308,6 +309,7 @@ export class BattleCombatResolver {
       attackerAttack: attacker.getEffectiveAttack() * this.getTallyAttackMod(attacker) * selfBurstAttackMultiplier(attackerBurst)
         * teamAuraAttackMultiplier(this.context.state.getTeamAura(attacker.faction))
         * massDebuffAttackMultiplier(this.context.state.getMassDebuff(attacker.faction))
+        * armyRoutAttackMultiplier(this.context.state.isArmyRouted(attacker.faction))
         * GAME_CONFIG.generalDamageMultiplier,
       defenderDefense: general.lea * GAME_CONFIG.generalDefensePerLea,
       // 主將無兵種：defenderType 取攻方同型，剋制查表必不命中，等同不套剋制
@@ -427,7 +429,8 @@ export class BattleCombatResolver {
     let damage = svc.formula.calculateDamage({
       attackerAttack: attacker.getEffectiveAttack() * this.getTallyAttackMod(attacker) * selfBurstAttackMultiplier(attackerBurst)
         * teamAuraAttackMultiplier(this.context.state.getTeamAura(attacker.faction))
-        * massDebuffAttackMultiplier(this.context.state.getMassDebuff(attacker.faction)),
+        * massDebuffAttackMultiplier(this.context.state.getMassDebuff(attacker.faction))
+        * armyRoutAttackMultiplier(this.context.state.isArmyRouted(attacker.faction)),
       defenderDefense: effectiveDef,
       attackerType: attacker.type,
       defenderType: defender.type,
@@ -1182,7 +1185,7 @@ export class BattleCombatResolver {
     const defenderCell = this.context.state.getCell(defender.lane, defender.depth);
     const attackerCell = this.context.state.getCell(attacker.lane, attacker.depth);
     const counterDamage = svc.formula.calculateDamage({
-      attackerAttack: Math.max(1, Math.floor(defender.getEffectiveAttack() * this.getTallyAttackMod(defender) * reaction.counterRatio)),
+      attackerAttack: Math.max(1, Math.floor(defender.getEffectiveAttack() * this.getTallyAttackMod(defender) * reaction.counterRatio * armyRoutAttackMultiplier(this.context.state.isArmyRouted(defender.faction)))),
       defenderDefense: attacker.getEffectiveDefense() * (attacker.isShieldWallActive ? 2 : 1) * this.getUnitTerrainDefenseMultiplier(attacker) * this.getTallyDefenseMod(attacker) * (1 - tallyDefensePenetrationOf(defender)),
       attackerType: defender.type,
       defenderType: attacker.type,
