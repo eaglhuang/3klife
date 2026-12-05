@@ -61,7 +61,7 @@ import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
-import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle } from '../../shared/BattleEntryParams';
+import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
@@ -6794,6 +6794,8 @@ export class LobbyScene extends Component {
         const encounter = this._currentEncounter();
         const host = this._scoutPanelHost;
         if (!encounter || !host) return true;
+        // 首戰教學戰直接開打，不跳偵查面板（PROG-2-10741）
+        if (!shouldAskScoutBeforeSortie(services().session.clearedStageIds)) return true;
         await this._ensureWeatherSeasonTable();
         const enemy = this._generals.find((g) => g.id === encounter.enemyGeneralId);
         const leadId = services().session.resolveLeadGeneralId(encounter.playerGeneralId);
