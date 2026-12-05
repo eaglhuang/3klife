@@ -533,6 +533,8 @@
   "ui.ultimate.label": "Ultimate",
   "ui.ultimate.ready": "Cast",
   "ui.ultimate.charging": "Ultimate charging, not enough SP",
+  "ui.ultimate.need_sp": "Need {0}% more SP to cast this ultimate",
+  "ui.ultimate.need_sp_short": "Need {0}%",
   "ui.ultimate.unassigned": "No ultimate assigned",
   "ui.ultimate.unassigned_toast": "No castable ultimate assigned yet",
   "ui.battle.skill.source_tactic": "Tactic",
