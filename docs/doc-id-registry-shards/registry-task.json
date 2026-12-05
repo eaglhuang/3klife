@@ -19306,5 +19306,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10763.md",
     "title": "[PROG-2-10763] 陣亡回饋：致命一擊輕震、主將與小兵倒下音效分開",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3691",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
+    "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
+    "category": "task"
   }
 ]
