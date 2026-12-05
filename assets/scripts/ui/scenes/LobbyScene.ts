@@ -323,6 +323,8 @@ import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../core/systems/
 import { buildFameBoard, type CeremonyBoard } from '../../core/systems/YearEndCeremonyPodium';
 import { claimYearEndRewards } from '../../core/systems/YearEndCeremonyReward';
 import { Year1GoalsPanel } from '../components/Year1GoalsPanel';
+import { TodayThreeTasksCard } from '../components/TodayThreeTasksCard';
+import { buildTodayThreeView } from '../../core/systems/TodayThreeTasks';
 import { Year1GoalsController, type Year1GoalsSessionPort } from '../core/Year1GoalsController';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
@@ -575,6 +577,7 @@ export class LobbyScene extends Component {
     /** 首年目標進度條與領獎結算（PROG-2-10062）；Toast 排隊逐則播，避免一次完成多項互相蓋掉 */
     private _year1Goals: Year1GoalsController | null = null;
     private _year1Panel: Year1GoalsPanel | null = null;
+    private _todayThreeCard: TodayThreeTasksCard | null = null;
     private _year1ToastQueue: string[] = [];
     private _year1ToastDraining = false;
     private _extremeTaskMessage = '';
@@ -985,6 +988,7 @@ export class LobbyScene extends Component {
             // 否則玩家進大廳時牆上沒有真任務、點了也開不出詳情
             () => this._mountHallBoard(),
             () => this._mountYear1Goals(),
+            () => this._mountTodayThree(),
             async () => { await this._mountLobbyMissionDetailDialogPanel(); services().ui.register(UIID.LobbyMissionDetailDialog, this._createLobbyMissionDetailDialogController()); },
             () => this._mountRedFaceShowcase(),
             ...(openingFirst ? [] : [() => this._mountOpeningPanels()]),
@@ -3921,6 +3925,53 @@ export class LobbyScene extends Component {
     }
 
     /** 首年目標（PROG-2-10062）：進度條掛在大廳上方中央；完成就領獎、跳 Toast，進度條隨事件刷新 */
+    /** 今天三件事小卡（PROG-2-10752）：第一場勝利後出現在大廳左側；狀態走 session.todayThree，規則在 TodayThreeTasks.ts */
+    private _mountTodayThree(): void {
+        let host = this.node.getChildByName('TodayThreeHost');
+        if (!host) {
+            host = new Node('TodayThreeHost');
+            host.setParent(this.node);
+        }
+        const card = host.getComponent(TodayThreeTasksCard) ?? host.addComponent(TodayThreeTasksCard);
+        card.mount(this._panelT, {
+            onItem: (target) => this._onTodayThreeItem(target),
+            onToggle: (collapsed) => { services().session.setTodayThreeCollapsed(collapsed); this._refreshTodayThree(); },
+        });
+        this._todayThreeCard = card;
+        this._sessionEventUnsubscribers.push(
+            services().event.on(GAME_SESSION_EVENTS.Loaded, () => this._refreshTodayThree()),
+            services().event.on(GAME_SESSION_EVENTS.BattleSettled, () => this._refreshTodayThree()),
+            services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshTodayThree()),
+            services().event.on(GAME_SESSION_EVENTS.RosterChanged, () => this._refreshTodayThree()),
+        );
+        this._refreshTodayThree();
+    }
+
+    /** 依 session.todayThree 刷新小卡；開場期間（信、名將登場、宿命轉蛋）先不顯示 */
+    private _refreshTodayThree(): void {
+        const card = this._todayThreeCard;
+        if (!card?.isValid) return;
+        const session = services().session;
+        card.refresh(buildTodayThreeView(session.todayThree, session.gameTime.currentYear));
+        if (this._isOpeningInProgress() || session.openingPhase !== null) card.node.active = false;
+    }
+
+    /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
+    private _onTodayThreeItem(target: string): void {
+        if (target === 'season') {
+            this._showToast(this._panelT('todayThree.hint.season'));
+            return;
+        }
+        const action = target as LobbyActionId;
+        const session = services().session;
+        const lock = lobbyActionLock(action, session.officerState.currentTier);
+        if (lock.locked) {
+            this._showToast(lockedActionToast(lobbyActionName(action), lock, session.officerState.officerExp));
+            return;
+        }
+        this._runCityHubAction(action);
+    }
+
     private async _mountYear1Goals(): Promise<void> {
         const host = await this._mountPreviewScreenHost('Year1GoalsHost', 'year1-goals-screen', [
             { buttonId: 'btnY1Next', handler: () => { this._runYear1GoalsNext(); } },
@@ -7591,6 +7642,8 @@ export class LobbyScene extends Component {
     private async _advanceSeasonWithSalaries() {
         const session = services().session;
         const payload = await session.advanceSeason();
+        session.reportTodayThree({ type: 'advance-season' });
+        this._refreshTodayThree();
         const gacha = this._localGachaService;
         const salary = await session.settleGeneralSalaries({
             gold: () => gacha.getCurrencyAmount('gold'),
@@ -9587,6 +9640,8 @@ export class LobbyScene extends Component {
      * 否則 QA 暫時狀態模式或兩邊不同步時會顯示舊存檔，更不可在空名冊時退回全武將圖鑑（PROG-2-9147）。
      */
     public onClickGeneralList() {
+        services().session.reportTodayThree({ type: 'roster-view' });
+        this._refreshTodayThree();
         const owned = ownedLivingGenerals(services().session.roster);
         if (owned.length === 0) {
             services().event.emit('SHOW_TOAST', { message: '目前沒有可查看的武將', duration: 2 });

@@ -109,6 +109,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'pendingLifespanDeaths',
     'yearAgingEvents',
     'year1Goals',
+    'todayThree',
     'honorWall',
     'idleProposals',
     'gachaPity',
