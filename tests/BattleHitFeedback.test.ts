@@ -87,8 +87,10 @@ export function createBattleHitFeedbackSuite(): TestSuite {
         assert.equals(DEFAULT_HIT_FLASH_CURVE.holdFrames, parseHitFlashCurve(null).holdFrames);
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const file = parseHitFlashCurve(require('../assets/resources/data/battle-hit-feedback.json'));
-        assert.equals(2, file.holdFrames);
-        assert.isTrue(file.fadeSec > 0 && file.fadeSec <= 0.1, '退色要快（0.1 秒內）');
+        assert.equals(3, file.holdFrames);
+        // 閃白總長 ≈ (holdFrames-1)/60 + fadeSec，目標約 0.18 秒，且要看得出角色（fadeSec 不超過 0.2）
+        const total = (file.holdFrames - 1) / 60 + file.fadeSec;
+        assert.isTrue(total >= 0.15 && total <= 0.2, `閃白總長應約 0.18 秒，實際 ${total}`);
     });
 
     suite.test('重擊判斷：爆擊一律算；否則看單次傷害占最大血量比例', () => {
@@ -101,8 +103,8 @@ export function createBattleHitFeedbackSuite(): TestSuite {
     suite.test('受擊回饋規劃：致命一擊只閃白；重擊才畫面震動', () => {
         same({ flash: true, shake: true, screenShake: false }, planHitFeedback(false, false));
         same({ flash: true, shake: true, screenShake: true }, planHitFeedback(false, true));
-        same({ flash: true, shake: false, screenShake: false }, planHitFeedback(true, true));
-        same({ flash: true, shake: false, screenShake: false }, planHitFeedback(true, false));
+        same({ flash: true, shake: false, screenShake: true }, planHitFeedback(true, true));
+        same({ flash: true, shake: false, screenShake: true }, planHitFeedback(true, false));
     });
 
     suite.test('飄字樣式：一般傷害白字（我方、敵方一致）', () => {

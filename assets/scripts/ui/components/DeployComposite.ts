@@ -54,8 +54,10 @@ import { TurnBannerComposite } from './TurnBannerComposite';
 import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
 import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
+import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { DeployShortSheet, type DeploySheetSpec } from './DeployShortSheet';
+import { DeployModeHint } from './DeployModeHint';
 
 const { ccclass } = _decorator;
 
@@ -66,6 +68,7 @@ interface ToastMessageLike {
   node: Node;
   show: (message: string, duration?: number, options?: ToastOptions) => void | Promise<void>;
   hide?: (key?: string) => void;
+  setDuelHold?: (on: boolean) => void;
 }
 
 export enum DeployDragState {
@@ -94,6 +97,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private enemyThinking: EnemyThinkingComposite | null = null;
+  private needDeployHint: NeedDeployHintComposite | null = null;
 
   private _dragState: DeployDragState = DeployDragState.Idle;
   private ghostNode: Node | null = null;
@@ -106,6 +110,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   /** 常駐資源列與出牌不足說明面板（doc_spec_1341）；掛在戰場 UI 根上，第一次用到才建 */
   private resourceBar: BattleResourceBar | null = null;
   private shortSheet: DeployShortSheet | null = null;
+  /** 出陣放置模式常駐提示（PROG-2-10777）；模式中不再提示「按住卡片拖曳」 */
+  private modeHint: DeployModeHint | null = null;
+  private deployModeOn = false;
   private _lastDragMoveLogAt = 0;
 
   private isMounted = false;
@@ -227,6 +234,19 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     this.shortSheet.show(spec);
   }
 
+  /** 出陣放置模式（等玩家點綠格放武將）的常駐提示；退出模式即收掉（PROG-2-10777） */
+  public setDeployModeHint(active: boolean): void {
+    this.deployModeOn = active;
+    if (!active) {
+      this.modeHint?.hide();
+      return;
+    }
+    const host = this.node.parent;
+    if (!host?.isValid) return;
+    if (!this.modeHint?.isValid) this.modeHint = DeployModeHint.mount(host);
+    this.modeHint.show(services().i18n.t('battle.deploy.mode.general'));
+  }
+
   /**
    * TigerTallyComposite 已接手卡槽主視覺，Composite 路徑下此 API 保留為相容 stub。
    */
@@ -259,6 +279,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     void this.toast?.show(message, duration, options);
   }
 
+  /** 單挑演出期間收起／暫存戰場提示，演出結束再補播（PROG-2-10709） */
+  public setDuelHold(on: boolean): void {
+    this.toast?.setDuelHold?.(on);
+  }
+
   /** 回合開始橫幅：掛在部署面板的父節點（戰場 UI 根）上，橫貫整個畫面（PROG-2-1888） */
   public showTurnBanner(text: string, color: Color, durationSec: number, layer: 'turnBanner' | 'result' = 'turnBanner'): void {
     if (!this.turnBanner || !this.turnBanner.isValid) {
@@ -289,6 +314,16 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       this.enemyThinking = thinkingNode.getComponent(EnemyThinkingComposite) ?? thinkingNode.addComponent(EnemyThinkingComposite);
     }
     void this.enemyThinking.setVisible(visible);
+  }
+
+  /** 我方全滅的規劃階段：常駐「請先部署」提示，靠近兵種卡（PROG-2-10812）；第一次顯示才建節點，之後重用 */
+  public setNeedDeployHintVisible(visible: boolean): void {
+    if (!this.needDeployHint || !this.needDeployHint.isValid) {
+      if (!visible) return;
+      const hintNode = this.ensureFullScreenOverlayNode('NeedDeployHint');
+      this.needDeployHint = hintNode.getComponent(NeedDeployHintComposite) ?? hintNode.addComponent(NeedDeployHintComposite);
+    }
+    void this.needDeployHint.setVisible(visible);
   }
 
   /** 在部署面板的父節點（戰場 UI 根）上取得或建立一個全畫面疊加層節點 */
@@ -374,6 +409,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.updateSelectionLabels();
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
+        // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
+        if (!this.deployModeOn) this.showToast(services().i18n.t('battle.deploy.tapHint'), 2.5);
       },
     );
 

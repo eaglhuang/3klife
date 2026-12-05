@@ -122,6 +122,8 @@
       "speedLineGapPx": 15,
       "speedLineLenPx": 170,
       "speedLineWidthPx": 7,
+      "speedLineSegments": 3,
+      "speedLineOuterMul": 2.2,
       "dustColor": "#B98A4E",
       "dustAlpha": 150,
       "dustFanDeg": 80,

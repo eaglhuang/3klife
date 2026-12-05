@@ -500,6 +500,33 @@ export class AttackVfxPlayer {
     }
   }
 
+  /** 騎兵速度線：細長針形，尾端收成尖、頭端最寬，沿長度分段淡入（尾透明→頭亮），外暈較寬但較淡。頭在衝撞方向，尾在身後。 */
+  private needle(g: Graphics, f: Fx, hx: number, hy: number, tx: number, ty: number, w: number, a: number, p: Params): void {
+    const dx = hx - tx, dy = hy - ty, len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const S = Math.max(1, Math.min(6, opt(p, 'speedLineSegments', 3)));
+    const outerMul = opt(p, 'speedLineOuterMul', 2.2);
+    for (let L = 0; L < 2; L++) {
+      const wk = L === 0 ? outerMul : 1;
+      for (let i = 0; i < S; i++) {
+        const k0 = i / S, k1 = (i + 1) / S;
+        const w0 = w * wk * Math.sin(Math.PI / 2 * k0) ** 1.2, w1 = w * wk * Math.sin(Math.PI / 2 * k1) ** 1.2;
+        const x0 = tx + ux * len * k0, y0 = ty + uy * len * k0, x1 = tx + ux * len * k1, y1 = ty + uy * len * k1;
+        const fadeK = Math.pow(k1, 1.6);
+        if (L === 0) g.fillColor = col(f.pal.glow, 255 * GL.outerAlpha * a * fadeK);
+        else g.fillColor = colW(f.pal.main, GL.coreWhiten * (k1 > 0.8 ? 1 : 0.5), 255 * a * fadeK);
+        for (let k = 0; k < PASS; k++) {
+          g.moveTo(x0 + nx * w0, y0 + ny * w0);
+          g.lineTo(x1 + nx * w1, y1 + ny * w1);
+          g.lineTo(x1 - nx * w1, y1 - ny * w1);
+          g.lineTo(x0 - nx * w0, y0 - ny * w0);
+          g.close(); this.fil(g);
+        }
+      }
+    }
+  }
+
   /** 命中星形閃光：k=0→1 在 flash.sec 內完成。中心亮點＋收尖放射芒（長短相間），回傳圖元數 */
   private flash(g: Graphics, f: Fx, x: number, y: number, k: number, scale: number): number {
     if (k <= 0 || k >= 1) return 0;
@@ -776,7 +803,8 @@ export class AttackVfxPlayer {
         const len = num(p, 'speedLineLenPx') * (0.55 + hash(f.seed + i) * 0.45);
         const s1 = head - hash(f.seed + i * 5) * 16, s0 = Math.max(0, s1 - len);
         // 速度線：頭端最寬、尾端收尖（舊版圓頭等寬線條像斷掉的棒子）
-        this.spike(g, f, f.ax + ca * s1 + nx * side, f.ay + sa * s1 + ny * side, f.ang + Math.PI, s1 - s0, num(p, 'speedLineWidthPx') * 1.4, fade); prims += 3;
+        const hx = f.ax + ca * s1 + nx * side, hy = f.ay + sa * s1 + ny * side;
+        this.needle(g, f, hx, hy, hx - ca * (s1 - s0), hy - sa * (s1 - s0), num(p, 'speedLineWidthPx') * 1.4, fade, p); prims += 2 * PASS * opt(p, 'speedLineSegments', 3);
       }
     }
     // 揚塵扇形：騎兵腳下前方、一般混合（不用加色，才不會發白）。畫在另一個 Graphics

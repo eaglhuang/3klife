@@ -133,10 +133,14 @@ export interface IDeployRuntimeLike {
     selectLane(lane: number): void;
     deploySelected(): void;
     showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center'; transient?: boolean }): void;
+    /** 單挑演出期間暫停戰場提示（開始收起存著、結束補播）；舊版沒有時呼叫端略過（PROG-2-10709） */
+    setDuelHold?(on: boolean): void;
     /** 回合開始橫幅；舊版 DeployPanel 沒有時呼叫端退回 showToast（PROG-2-1888） */
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
     setEnemyThinkingVisible?(visible: boolean): void;
+    /** 我方全滅的規劃階段：常駐「請先部署」提示（靠近兵種卡），部署後收起（PROG-2-10812） */
+    setNeedDeployHintVisible?(visible: boolean): void;
     setTroopSlotButtonsVisible(visible: boolean): void;
     registerDragDropCallback(callback: (x: number, y: number) => void): void;
     /** 拖曳中回報手指螢幕座標；結束拖曳時回報 null（PROG-2-1880） */
@@ -144,6 +148,8 @@ export interface IDeployRuntimeLike {
     updateSkillStatus(available: boolean): void;
     /** 軍勢／糧草有變動時重畫常駐資源列（doc_spec_1341）；舊版部署面板沒有 */
     refreshResources?(): void;
+    /** 出陣放置模式常駐提示（PROG-2-10777）；退出模式傳 false */
+    setDeployModeHint?(active: boolean): void;
 }
 
 export interface IBattleScenePanelLike {
@@ -152,6 +158,8 @@ export interface IBattleScenePanelLike {
     setCards(cards: any[]): void;
     /** 守城保底券持券兵種；null 清除（PROG-2-10041） */
     setGuardTicket?(unitType: string | null): void;
+    /** 部署成功後收合兵種詳情小面板（PROG-2-10807） */
+    collapseUnitInfoAfterDeploy?(): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
     setUltimateSkills(skills: any[]): void;
@@ -162,6 +170,8 @@ export interface IBattleScenePanelLike {
     setDuelLocked?(locked: boolean, lockedText?: string): void;
     /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
     setEndTurnLocked?(locked: boolean): void;
+    /** 結束回合被擋時兵種卡列輕閃一下，提醒先部署（PROG-2-10812）；重用既有節點 */
+    flashTroopCards?(): void;
     appendLog(text: string): void;
     actionCommandComposite?: any;
     actionCommandPanel?: any;

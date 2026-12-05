@@ -12,7 +12,7 @@ import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
     DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
     fxSpecFor, hitStopSecFor, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, sampleAttackLunge, sampleRing, sampleShake, shakeEnvelope,
-    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake,
+    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake, battleNormalShakeGate,
     type BattleJuiceConfig, type EaseName, type RingSample,
 } from '../assets/scripts/battle/shared/BattleJuice';
 
@@ -90,17 +90,34 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.equals('ultimate', resolveHitKind(false, true));
     });
 
-    suite.test('震動等級：重擊輕、爆擊中、奧義重；一般命中不震；關閉時沿用舊規則（只有重擊震）', () => {
-        assert.equals(null, shakeTierFor('normal', false));
-        assert.equals('light', shakeTierFor('normal', true));
+    suite.test('震動等級：一般命中極輕；重擊中、爆擊中、奧義重；關閉時沿用舊規則（只有重擊震）', () => {
+        assert.equals('tap', shakeTierFor('normal', false));
+        assert.equals('medium', shakeTierFor('heavy', true));
         assert.equals('medium', shakeTierFor('crit', true));
         assert.equals('heavy', shakeTierFor('ultimate', false));
+        const t = DEFAULT_BATTLE_JUICE.cameraShake.tiers;
+        assert.isTrue(t.tap.strength < t.light.strength && t.light.strength < t.medium.strength, '一般輕震必須弱於重擊');
+        assert.isTrue(DEFAULT_BATTLE_JUICE.cameraShake.normalMinGapSec > 0, '一般輕震要有節流間隔');
+        const noNormal = clone();
+        noNormal.cameraShake.normal = null;
+        assert.equals(null, shakeTierFor('normal', false, noNormal), 'normal 設 null 時一般命中不震');
         const off = clone();
         off.cameraShake.enabled = false;
         assert.equals(null, shakeTierFor('ultimate', false, off));
         assert.equals('medium', shakeTierFor('normal', true, off));
         const p = shakeParamsFor('heavy', off);
         assert.isTrue(near(p.strength, LEGACY_SHAKE.strength) && near(p.durationSec, LEGACY_SHAKE.durationSec));
+    });
+
+    suite.test('一般命中輕震節流：同一波多次命中只放一次，間隔過了才再放', () => {
+        const gate = battleNormalShakeGate;
+        gate.reset();
+        const gap = DEFAULT_BATTLE_JUICE.cameraShake.normalMinGapSec;
+        assert.isTrue(gate.allow(10, gap), '第一下放行');
+        assert.isFalse(gate.allow(10.02, gap), '同一波第二下略過');
+        assert.isFalse(gate.allow(10 + gap - 0.01, gap), '間隔不足仍略過');
+        assert.isTrue(gate.allow(10 + gap + 0.01, gap), '間隔過了再放行');
+        gate.reset();
     });
 
     suite.test('震動：輕<中<重（振幅與時間）', () => {
@@ -195,7 +212,7 @@ export function createBattleJuiceSuite(): TestSuite {
 
     suite.test('閃白曲線：依命中種類取不同曲線；關閉回 null（沿用舊曲線）', () => {
         const c = clone();
-        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 2);
+        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 3);
         assert.isTrue(flashCurveFor('crit', c)!.holdFrames > flashCurveFor('normal', c)!.holdFrames);
         assert.isTrue(flashCurveFor('ultimate', c)!.fadeSec > flashCurveFor('crit', c)!.fadeSec);
         c.flash.enabled = false;

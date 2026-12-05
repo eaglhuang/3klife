@@ -81,6 +81,8 @@ export class BattleScenePanel extends Component {
     /** 上次實際套用的教學浮窗版面簽章；相同則略過寫入，避免每 0.25 秒重排 */
     private _guideLayoutSig = '';
     private _guideHint: OperationHint | null = null;
+    /** 單挑演出期間收起放招教學框（PROG-2 audit-1203）；結束後照 _guideHint 恢復 */
+    private _duelHidingGuide = false;
     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
     private _coachConfig: CoachPlacementConfig = DEFAULT_COACH_PLACEMENT;
     private _coachConfigLoad: Promise<void> | null = null;
@@ -118,7 +120,7 @@ export class BattleScenePanel extends Component {
         catch (error) { UCUFLogger.error(LogCategory.UI, '首戰操作提示載入失敗', error); return; }
         if (!this.node.isValid || !this._guideHost.node.isValid) return;
         const current = this._guideHint;
-        this._guideHost.node.active = !!current;
+        this._guideHost.node.active = !!current && !this._duelHidingGuide;
         if (!current) return;
         this._guideLayoutSig = '';
         if (!this._guideControlsBound) {
@@ -330,6 +332,10 @@ export class BattleScenePanel extends Component {
     private _subscribeEvents(): void {
         this._unsubs.push(
             services().event.on('first-battle-guide', hint => { void this._showOperationGuide(hint as OperationHint | null); }),
+            services().event.on('battle-duel-presentation', (on: unknown) => {
+                this._duelHidingGuide = !!on;
+                if (this._guideHost?.node.isValid) this._guideHost.node.active = !this._duelHidingGuide && !!this._guideHint;
+            }),
             // [P3-R1c] 訂閱 UI_EVENTS.CardSelected（由 TigerTallyPanel._onCardClick 發送）
             // 取代舊有的 onCardSelect 函式指標注入，消除 _wireCallbacks 的時序依賴
             services().event.on(UI_EVENTS.CardSelected, (payload: { index: number; data: TallyCardData }) => {
@@ -371,6 +377,14 @@ export class BattleScenePanel extends Component {
     }
 
     /**
+     * 部署成功（拖放或點格）後收合兵種詳情小面板，不蓋住敵方血條（812x375）。
+     * 只隱藏、重用節點；面板沒開時 hide() 會直接略過。
+     */
+    public collapseUnitInfoAfterDeploy(): void {
+        this.unitInfoComposite?.hide();
+    }
+
+    /**
      * 追加一行戰鬥日誌。
      * Unity 對照：battleLogPanel.AppendLine(text)
      */
@@ -404,6 +418,11 @@ export class BattleScenePanel extends Component {
     /** 結束回合鈕灰化（PROG-2-10557）：轉給操作區 */
     public setEndTurnLocked(locked: boolean): void {
         this.actionCommandComposite?.setEndTurnLocked(locked);
+    }
+
+    /** 結束回合被擋時兵種卡列輕閃（PROG-2-10812）：轉給兵種卡 */
+    public flashTroopCards(): void {
+        this.tigerTallyComposite?.flashAttention();
     }
 
     // ── 私有事件處理 ─────────────────────────────────────────

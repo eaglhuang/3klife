@@ -39,10 +39,14 @@ export const BATTLE_AUDIO_CUE = {
   unitMove: 'unit-move',
   unitDeploy: 'unit-deploy',
   unitDie: 'unit-die',
+  /** 主將（化身）倒下（PROG-2-10763）：比小兵重，沿用既有 boom 音檔，與小兵 die 分開 */
+  generalDie: 'general-die',
   unitHeal: 'unit-heal',
   buffGained: 'buff-gained',
   /** 吃到減益格（PROG-2-9411）；暫用 teleport，待專用音效 */
   debuffGained: 'debuff-gained',
+  /** 路上 buff 格生成（PROG-2-10770）；同回合多格合併成一聲，暫用 light（與回合開始同音，待專用音效） */
+  tileBuffSpawned: 'tile-buff-spawned',
   unitDodge: 'unit-dodge',
   critHit: 'crit-hit',
   fortressDamaged: 'fortress-damaged',
@@ -59,6 +63,8 @@ export const BATTLE_AUDIO_CUE = {
   dotBurnTick: 'dot-burn-tick',
   /** 中毒回合扣血 tick（PROG-2-9862） */
   dotPoisonTick: 'dot-poison-tick',
+  // 落石傷害（峽谷落石戰，PROG-2-10804）：回合扣血時的專屬重擊聲
+  rockSlideHit: 'rock-slide-hit',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -90,9 +96,11 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitMove]: 'footstep',
   [BATTLE_AUDIO_CUE.unitDeploy]: 'start',
   [BATTLE_AUDIO_CUE.unitDie]: 'die',
+  [BATTLE_AUDIO_CUE.generalDie]: 'boom',
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
   [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
+  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'light',
   [BATTLE_AUDIO_CUE.unitDodge]: 'wave',
   [BATTLE_AUDIO_CUE.critHit]: 'boom',
   [BATTLE_AUDIO_CUE.fortressDamaged]: 'boom',
@@ -108,12 +116,14 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
+  [BATTLE_AUDIO_CUE.rockSlideHit]: 'thunder',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */
 export const DOT_TICK_SFX = {
   burn: { cue: BATTLE_AUDIO_CUE.dotBurnTick, volume: 0.4 },
   poison: { cue: BATTLE_AUDIO_CUE.dotPoisonTick, volume: 0.3 },
+  rock: { cue: BATTLE_AUDIO_CUE.rockSlideHit, volume: 0.5 },
 } as const;
 
 export interface DotTickSfx { cue: BattleAudioCue; volume: number }
@@ -125,6 +135,7 @@ export interface DotTickSfx { cue: BattleAudioCue; volume: number }
 export function resolveBattleDotTickSfx(damageSource?: string): DotTickSfx | null {
   if (damageSource === 'burn' || damageSource === 'hazard-fire') return DOT_TICK_SFX.burn;
   if (damageSource === 'poison' || damageSource === 'mass-debuff-dot') return DOT_TICK_SFX.poison;
+  if (damageSource === 'hazard-rock') return DOT_TICK_SFX.rock;
   return null;
 }
 
@@ -185,8 +196,9 @@ export function resolveBattleGeneralHitSfxKey(): BattleAudioCue {
  * 受擊／擋下／暴擊／倒地優先級最高，其次一般受擊與放招，再來小兵與主將出手，腳步最低。
  */
 export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCategory>> = {
+  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'other',
   [BATTLE_AUDIO_CUE.unitHitPrimary]: 'hit', [BATTLE_AUDIO_CUE.unitHitSecondary]: 'hit', [BATTLE_AUDIO_CUE.unitHitCommon]: 'hit', [BATTLE_AUDIO_CUE.generalHitCommon]: 'hit',
-  [BATTLE_AUDIO_CUE.critHit]: 'hit-heavy', [BATTLE_AUDIO_CUE.shieldBlock]: 'hit-heavy', [BATTLE_AUDIO_CUE.unitDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.fortressDamaged]: 'hit-heavy',
+  [BATTLE_AUDIO_CUE.critHit]: 'hit-heavy', [BATTLE_AUDIO_CUE.shieldBlock]: 'hit-heavy', [BATTLE_AUDIO_CUE.unitDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.generalDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.fortressDamaged]: 'hit-heavy',
   [BATTLE_AUDIO_CUE.unitAttackPrimary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackSecondary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackCommon]: 'attack',
   [BATTLE_AUDIO_CUE.unitAttackBow]: 'attack', [BATTLE_AUDIO_CUE.unitAttackThrust]: 'attack', [BATTLE_AUDIO_CUE.unitAttackShield]: 'attack',
   [BATTLE_AUDIO_CUE.generalAttackCommon]: 'cast', [BATTLE_AUDIO_CUE.generalAttackBlade]: 'cast', [BATTLE_AUDIO_CUE.generalAttackSpear]: 'cast',
@@ -211,7 +223,7 @@ export function playBattleAudio(cue: BattleAudioCue, volume = 1.0): void {
   }
 
   // PROG-2-9729：倒地聲與暴擊聲不同幀疊播，後到的延後 staggerMs
-  if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.critHit) {
+  if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.generalDie || cue === BATTLE_AUDIO_CUE.critHit) {
     ensureAudioLayersConfig();
     const wait = dieBoomStagger.delayFor(cue === BATTLE_AUDIO_CUE.unitDie ? 'die' : 'boom', nowMs());
     if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category), wait); return; }
@@ -316,6 +328,22 @@ export function playBattleFootstep(troopType: string, fallbackCue: BattleAudioCu
   const delay = footstepDelayMs(battleAudioLayers);
   const play = (): void => { if (clip) playBattleClip(clip, volume, 'footstep'); else playBattleAudio(fallbackCue, volume); };
   if (delay <= 1) play(); else setTimeout(play, delay);
+  return true;
+}
+
+/**
+ * 部署落地聲（PROG-2-10802）：非騎兵落地播兩聲——主音（重腳步）加 tailDelayMs 後的輕尾音，與走路的單聲有別。
+ * 數值在 battle-audio-layers.json 的 deployLanding；走發聲池與 footstep 類別節流。
+ * canDefer 在延後的尾音播放前再檢查一次（元件已銷毀就略過）。回傳 false 表示發聲池拒絕、整組略過。
+ */
+export function playDeployLandingSfx(canDefer: () => boolean = () => true): boolean {
+  ensureAudioLayersConfig();
+  const spec = battleAudioLayers.deployLanding;
+  const volume = spec.volume[0] + Math.random() * (spec.volume[1] - spec.volume[0]);
+  if (!playBattleClip(spec.clip, volume, 'footstep')) return false;
+  if (spec.tailClip) {
+    setTimeout(() => { if (canDefer()) playBattleClip(spec.tailClip, volume * spec.tailVolumeScale, 'footstep'); }, spec.tailDelayMs);
+  }
   return true;
 }
 

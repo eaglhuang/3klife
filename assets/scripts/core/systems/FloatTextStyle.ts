@@ -23,6 +23,7 @@ export type FloatTextType =
     | 'dmg_heavy'   // 重擊（非暴擊但一下打掉大量兵力；橘色中大字，PROG-2-9412）
     | 'dmg_burn'    // 燃燒／火格回合扣血（橘紅，讓玩家分得出是燒傷不是被打）
     | 'dmg_dot_poison' // 中毒／持續減益回合扣血（紫綠）
+    | 'dmg_rock'        // 落石回合扣血（土黃，PROG-2-10804）
     | 'dmg_miss'    // 閃避（灰）
     | 'heal'        // 治療量（綠）
     | 'status'      // 狀態效果（暈眩/Buff，水藍）
@@ -60,6 +61,12 @@ export interface FloatTextStyle {
 
 const OUTLINE_DARK: FloatRgba = { r: 20, g: 20, b: 30, a: 255 };
 
+/**
+ * 手機小螢幕飄字放大目標：實際螢幕像素 / 設計單位的下限（812x375 約 0.347，會放大到此值；1920x1080 為 1 不放大）。
+ * 由 BattleReadableScale.readableScaleFor 換算倍率，上限 2 倍。
+ */
+export const FLOAT_READABLE_TARGET = 0.4;
+
 /** 沒有特別設計彈出的舊類型：保持「一出現就是大字、0.15 秒縮回 1」的原行為。 */
 function legacyPop(scalePop: number): Pick<FloatTextStyle, 'startScale' | 'peakScale' | 'popInSec' | 'settleSec'> {
     return { startScale: scalePop, peakScale: scalePop, popInSec: 0, settleSec: 0.15 };
@@ -89,6 +96,10 @@ export const FLOAT_TEXT_STYLES: Readonly<Record<FloatTextType, FloatTextStyle>> 
     dmg_burn: { color: { r: 255, g: 120, b: 40, a: 255 }, fontSize: 54, isBold: true, durationMs: 1000, risePixels: 90,
         startScale: 0.7, peakScale: 1.2, popInSec: 0.07, settleSec: 0.10, maxConcurrent: 10, randomOffsetX: 10,
         outlineColor: { r: 110, g: 20, b: 0, a: 255 }, outlineWidth: 3 },
+    // 落石回合扣血（PROG-2-10804）：土黃字、比燃燒小一點，與燃燒的橘紅、中毒的綠紫區分
+    dmg_rock: { color: { r: 225, g: 190, b: 120, a: 255 }, fontSize: 54, isBold: true, durationMs: 1000, risePixels: 90,
+        startScale: 0.7, peakScale: 1.2, popInSec: 0.07, settleSec: 0.10, maxConcurrent: 10, randomOffsetX: 10,
+        outlineColor: { r: 70, g: 45, b: 15, a: 255 }, outlineWidth: 3 },
     dmg_dot_poison: { color: { r: 170, g: 255, b: 110, a: 255 }, fontSize: 54, isBold: true, durationMs: 1000, risePixels: 90,
         startScale: 0.7, peakScale: 1.2, popInSec: 0.07, settleSec: 0.10, maxConcurrent: 10, randomOffsetX: 10,
         outlineColor: { r: 70, g: 20, b: 100, a: 255 }, outlineWidth: 3 },
