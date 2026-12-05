@@ -25,7 +25,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
 import { SolidBackground } from './SolidBackground';
 import { FieldGlossaryPopup } from './FieldGlossaryPopup';
-import { rosterColumnToGlossaryId, type FieldGlossaryId } from '../core/FieldGlossary';
+import { glossaryInfoCenterX, headerTextWidth, rosterColumnToGlossaryId, type FieldGlossaryId } from '../core/FieldGlossary';
 import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
@@ -137,6 +137,9 @@ const LIST_BOTTOM_WITH_RETIRE = 134;
 /** 欄頭 ⓘ 說明鈕：節點名、觸控邊長（px，手機觸控下限約 44）與顏色 */
 const GLOSSARY_INFO_NODE_NAME = 'GlossaryInfoBtn';
 const GLOSSARY_INFO_TOUCH_SIZE = 56;
+/** ⓘ 圓框半徑與欄頭文字之間的間距（px）；排版時鈕的視覺直徑 ≈ 2 × 半徑 */
+const GLOSSARY_INFO_RING_RADIUS = 15;
+const GLOSSARY_INFO_GAP = 8;
 const GLOSSARY_INFO_COLOR = new Color(240, 214, 140, 255);
 
 @ccclass('GeneralListComposite')
@@ -382,6 +385,7 @@ export class GeneralListComposite extends CompositePanel {
         this._syncContentWidth();
         this._updateHeaderLabels();
         this._syncHeaderColumnWidths();
+        this._placeGlossaryInfos();
         this._bindAvatarScroll();
         this._loadVisibleAvatars();
     }
@@ -456,7 +460,8 @@ export class GeneralListComposite extends CompositePanel {
     }
 
     /**
-     * 有白話說明的欄頭右側加一顆 ⓘ 鈕（觸控區 56px，錨點靠右置中）。
+     * 有白話說明的欄頭加一顆 ⓘ 鈕（觸控區 56px）。位置每次刷新欄頭時由 _placeGlossaryInfos 排在文字後面，
+     * 不再貼欄寬右緣（寬欄如「最強兵種」會落單、窄欄會壓到文字）。
      * 觸控結束時吃掉事件，不冒泡到欄頭的排序 Button，所以點 ⓘ 不會改排序。
      */
     private _bindGlossaryInfo(colNode: Node): void {
@@ -466,15 +471,10 @@ export class GeneralListComposite extends CompositePanel {
         const info = new Node(GLOSSARY_INFO_NODE_NAME);
         info.layer = colNode.layer;
         info.addComponent(UITransform).setContentSize(GLOSSARY_INFO_TOUCH_SIZE, GLOSSARY_INFO_TOUCH_SIZE);
-        const widget = info.addComponent(Widget);
-        widget.isAlignRight = true;
-        widget.right = 0;
-        widget.isAlignVerticalCenter = true;
-        widget.verticalCenter = 0;
         const ring = info.addComponent(Graphics);
         ring.lineWidth = 2;
         ring.strokeColor = GLOSSARY_INFO_COLOR;
-        ring.circle(0, 0, GLOSSARY_INFO_TOUCH_SIZE * 0.3);
+        ring.circle(0, 0, GLOSSARY_INFO_RING_RADIUS);
         ring.stroke();
         const mark = new Node('Mark');
         mark.layer = info.layer;
@@ -496,6 +496,24 @@ export class GeneralListComposite extends CompositePanel {
     private _openFieldGlossary(id: FieldGlossaryId): void {
         if (!this._glossaryPopup) this._glossaryPopup = new FieldGlossaryPopup();
         this._glossaryPopup.show(this.node, id);
+    }
+
+    /** 把每個有 ⓘ 的欄頭鈕排到該欄文字之後（文字變動、排序箭頭、欄寬同步後都要重排） */
+    private _placeGlossaryInfos(): void {
+        const headerRow = this.node.getChildByPath(this._mainPath(HEADER_ROW_REL_PATH));
+        if (!headerRow) return;
+        for (const colNode of headerRow.children) {
+            const info = colNode.getChildByName(GLOSSARY_INFO_NODE_NAME);
+            const label = colNode.getComponent(Label);
+            const ui = colNode.getComponent(UITransform);
+            if (!info || !label || !ui) continue;
+            const align = label.horizontalAlign === HorizontalTextAlignment.LEFT ? 'left'
+                : label.horizontalAlign === HorizontalTextAlignment.RIGHT ? 'right' : 'center';
+            const textW = headerTextWidth(label.string, label.fontSize);
+            const x = glossaryInfoCenterX(align, ui.width, textW, GLOSSARY_INFO_GAP, GLOSSARY_INFO_RING_RADIUS * 2);
+            // 節點錨點不一定在中心：先換成相對錨點的本地座標
+            info.setPosition(x - ui.width * ui.anchorX, (0.5 - ui.anchorY) * ui.height, 0);
+        }
     }
 
     /** 清除場景中遺留的舊版 GeneralList 子節點，避免與新 screen 疊在一起。 */

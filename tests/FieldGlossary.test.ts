@@ -11,6 +11,8 @@ import {
     FIELD_GLOSSARY_IDS,
     fieldGlossaryKeys,
     fieldGlossaryText,
+    glossaryInfoCenterX,
+    headerTextWidth,
     rosterColumnToGlossaryId,
 } from '../assets/scripts/ui/core/FieldGlossary';
 
@@ -88,6 +90,25 @@ export function createFieldGlossarySuite(): TestSuite {
         assert.equals('Luck', translated.title);
         assert.equals('Crit chance.', translated.body);
         assert.equals('Got it', translated.closeLabel);
+    });
+
+    suite.test('ⓘ 鈕排在欄頭文字之後：左對齊寬欄（最強兵種）緊貼文字、不落到欄右緣；窄欄置中也不壓字', () => {
+        const fs = 26;
+        const gap = 8;
+        const icon = 30;
+        // 最強兵種 4 字，左對齊，欄寬 420：鈕應在文字右側（4*26+8+15=127）
+        const troopW = headerTextWidth('最強兵種', fs);
+        assert.equals(4 * fs, troopW);
+        assert.equals(4 * fs + gap + icon / 2, glossaryInfoCenterX('left', 420, troopW, gap, icon));
+        // 窄欄 武力（2 字）置中、欄寬 90：文字中心在 45，文字半寬 26，鈕中心應在 45+26+8+15=94，夾回欄寬內 75
+        const strW = headerTextWidth('武力', fs);
+        const x = glossaryInfoCenterX('center', 90, strW, gap, icon);
+        assert.isTrue(x <= 90 - icon / 2 + 1e-9 && x >= icon / 2 - 1e-9, '鈕要留在欄內');
+        // 右對齊：鈕在文字左側
+        assert.equals(420 - 4 * fs - gap - icon / 2, glossaryInfoCenterX('right', 420, troopW, gap, icon));
+        // 文字比欄還寬時仍夾在欄內
+        assert.isTrue(glossaryInfoCenterX('left', 40, 200, gap, icon) <= 40 - icon / 2 + 1e-9);
+        assert.equals(0, headerTextWidth('', fs));
     });
 
     return suite;

@@ -76,3 +76,27 @@ export function fieldGlossaryText(
         })(),
     };
 }
+
+/** 欄頭文字寬度的粗估（名冊欄頭都是 CJK 短字，一字約一個字級）；用來把 ⓘ 鈕排在文字後面 */
+export function headerTextWidth(text: string, fontSize: number): number {
+    return Array.from(text).length * Math.max(0, fontSize);
+}
+
+/**
+ * ⓘ 鈕中心相對欄頭左緣的 x：排在文字之後（依對齊方式），且夾在欄寬之內。
+ * align＝欄頭文字對齊；textWidth＝文字寬（headerTextWidth）；gap＝文字與鈕的間距；iconSize＝鈕的視覺直徑。
+ */
+export function glossaryInfoCenterX(
+    align: 'left' | 'center' | 'right',
+    colWidth: number,
+    textWidth: number,
+    gap: number,
+    iconSize: number,
+): number {
+    const half = iconSize / 2;
+    let x: number;
+    if (align === 'left') x = textWidth + gap + half;
+    else if (align === 'right') x = colWidth - textWidth - gap - half;
+    else x = colWidth / 2 + textWidth / 2 + gap + half;
+    return Math.max(half, Math.min(colWidth - half, x));
+}
