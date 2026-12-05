@@ -19282,5 +19282,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
     "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3677",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10736.md",
+    "title": "[PROG-2-10736] 戰場 cc.Graphics 重畫節流：天氣層高畫質與打擊感特效 30Hz",
+    "category": "task"
   }
 ]

@@ -10,6 +10,8 @@ import {
 } from '../shared/BattleWeatherFx';
 
 const CONFIG_PATH = 'data/battle-weather-fx';
+/** 天氣粒子整批重畫的最小間隔（秒）。所有畫質都不每幀 clear＋重畫（PROG-2-10736：high 原為每幀約 3477 次/分）。 */
+const WEATHER_REDRAW_MIN_SEC = 1 / 30;
 const TEX_W = 64;
 const TEX_H = 32;
 /** 色罩／雷閃用的實心區（縮進 4 像素，避免雙線性取樣滲到柔邊） */
@@ -127,12 +129,12 @@ export class WeatherFxLayer {
   /** 目前天氣代碼（測試與除錯用） */
   public currentWeather(): string | null { return this.weather; }
 
-  /** 每幀推進。低畫質累積到約 30Hz 才推進一次 */
+  /** 每幀推進。累積到至少 30Hz（所有畫質）才推進一次；累積的 dt 全數計入，粒子速度不變 */
   public update(dt: number): void {
     if (!this.spec || !this.particles || !this.container?.isValid) return;
     this.keepBelowAnchor();
     this.pendingDt += dt;
-    if (this.pendingDt < this.spec.stepIntervalSec) return;
+    if (this.pendingDt < Math.max(this.spec.stepIntervalSec, WEATHER_REDRAW_MIN_SEC)) return;
     const step = Math.min(this.pendingDt, 0.25);
     this.pendingDt = 0;
     this.syncArea();
