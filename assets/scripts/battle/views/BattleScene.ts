@@ -2,6 +2,7 @@ import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
+import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
 import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, BlockInputEvents, UITransform } from "cc";
@@ -127,6 +128,8 @@ export class BattleScene extends Component {
 
   // ─── 內部狀態 ─────────────────────────────────────────────────────────────
   private ctrl: BattleController | null = null;
+  /** 開場布陣生成的敵兵（applyEnemyInitialDeployment 回傳），等單位渲染器就緒後補播出兵演出（PROG-2-10674） */
+  private pendingInitialDeployUnits: readonly TroopUnit[] = [];
   /** 玩家方主將（事件轉接層查詢武將資料） */
   private _pg: GeneralUnit | null = null;
   /** 敵方主將（事件轉接層查詢武將資料） */
@@ -295,7 +298,8 @@ export class BattleScene extends Component {
       // QA 直進入口（PROG-2-9127）：指定敵軍兵種；正式入口不帶此欄位
       if (battleParams.enemyDeployTroops?.length) this.ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
       // 敵軍開場布陣（PROG-2-9420）：QA 指定敵兵種時不布陣，維持該入口只出指定兵種
-      if (!battleParams.enemyDeployTroops?.length) this.ctrl.applyEnemyInitialDeployment(encounter?.enemyInitialDeployment);
+      // 開場布陣的部隊在單位渲染器與事件監聽綁好前就生成，之後補播出兵演出（PROG-2-10674）
+      if (!battleParams.enemyDeployTroops?.length) this.pendingInitialDeployUnits = this.ctrl.applyEnemyInitialDeployment(encounter?.enemyInitialDeployment);
       // 關卡回合時限（PROG-2-9423）：瓦口隘 15 回合，時限到依戰果判定
       await this.ctrl.loadTimeUpJudgement();
       // 守城戰（PROG-2-9425）：沒設回合上限時用 data/defense-battle 的上限，時限到判我方勝
@@ -440,6 +444,9 @@ export class BattleScene extends Component {
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.boardCamera = this.getMainCamera();
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] unitRenderer 已連結: ${!!this.unitRenderer}`);
+      // 開場布陣的敵兵補播出兵演出：先在第一排落下，之後才會走（PROG-2-10674）
+      for (const unit of this.pendingInitialDeployUnits) void this.unitRenderer?.playDeploy(unit);
+      this.pendingInitialDeployUnits = [];
       // 戰前預載雙方兵種 Spine 與節點池（PROG-2-10078）：騎兵馬身骨架第一次載入要 2 秒多，不預載就會在戰場上出現得太晚
       // PROG-2-10156：預載先送出不等，與下面 HUD／虎符卡／背景建置並行；單位出現前（訂閱事件、refreshBattleViews 之前）才等。失敗只警告，單位上場時照舊現載。
       const spineWarm: Promise<void> = isBattleCaptureMode ? Promise.resolve()
@@ -460,7 +467,10 @@ export class BattleScene extends Component {
       this.hud?.setEnemyGeneralId(egId);
       this.hud?.setPlayerName(pg.name);
       this.hud?.setEnemyName(eg.name);
-      this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name));
+      // 關卡名優先取語系字串（battle.encounter.name.<id>）；查不到才退回資料表的中文名
+      const stageKey = `battle.encounter.name.${encounter?.id ?? ''}`;
+      const stageLoc = services().i18n.t(stageKey);
+      this.hud?.setStageTitle(formatBattleStageTitle(encounter?.name, stageLoc !== stageKey ? stageLoc : undefined));
       this.hud?.setBattleEnvironment?.(this.ctrl.state.weather, services().session.gameTime.currentSeason);
       // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
       const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;

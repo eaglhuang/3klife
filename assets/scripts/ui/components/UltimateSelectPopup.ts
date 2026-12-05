@@ -22,11 +22,19 @@ import { UITemplateResolver } from '../core/UITemplateResolver';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { SolidBackground } from './SolidBackground';
 import { styleBattleDialogButton } from './BattleDialogStyle';
+import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
 
 /** 小窗卡片寬（設計 px）；標題、關閉鈕、取消鈕、技能列都由這個寬度往內推，不各自寫死 */
 const POPUP_CARD_WIDTH = 320;
 /** 卡片內側左右留白 */
 const POPUP_PADDING = 16;
+/** 窄螢幕字級下限：最小字 16 設計字 × 此比例 ≈ 實際 11px 以上 */
+const POPUP_READABLE_TARGET = 0.7;
+/** 技能列、關閉鈕、取消鈕的設計尺寸（1920 時維持原值） */
+const POPUP_ROW_BASE_HEIGHT = 48;
+const POPUP_ROW_GAP = 8;
+const POPUP_CLOSE_BASE = 36;
+const POPUP_CANCEL_BASE_HEIGHT = 48;
 
 const { ccclass } = _decorator;
 
@@ -61,6 +69,10 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     private _skillItems: UltimateSkillItem[] = [];
     private _rootNode: Node | null = null;
     private _dialogCard: Node | null = null;
+    private _closeNode: Node | null = null;
+    private _cancelNode: Node | null = null;
+    /** 窄螢幕的可讀性放大倍數（1920 時為 1） */
+    private _readableK = 1;
     /** 小窗卡片定位後的位置（滑入終點），連點時用來復位 */
     private _cardRestPos: Vec3 | null = null;
     private _scrollPanel: Node | null = null;
@@ -150,13 +162,14 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     private _applyBattleStyle(binder: UITemplateBinder, cancelNode: Node | null): void {
         const titleNode = binder.getNode('headerTitle');
         const closeNode = binder.getNode('closeBtn');
+        this._closeNode = closeNode ?? null;
+        this._cancelNode = cancelNode;
         const header = titleNode?.parent ?? null;
         if (header && titleNode && closeNode) {
             const headerLayout = header.getComponent(Layout);
             if (headerLayout) headerLayout.enabled = false;
             const spacer = header.getChildByName('HeaderSpacer');
             if (spacer) spacer.active = false;
-            closeNode.getComponent(UITransform)?.setContentSize(36, 36);
             this._anchor(closeNode, { right: 10 });
             this._anchor(titleNode, { left: POPUP_PADDING, right: 10 + 36 + 8 });
             const closeStyle = styleBattleDialogButton(closeNode, { variant: 'secondary', fontSize: 22, glyph: '✕' });
@@ -207,6 +220,7 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         }
 
         this._skillItems = skills;
+        this._applyReadableScale();
         this._buildSkillButtons(skills);
         this._resizePopup(skills.length);
 
@@ -261,13 +275,14 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         const cardWidth = this._dialogCard?.getComponent(UITransform)?.width ?? POPUP_CARD_WIDTH;
         const rowWidth = Math.max(160, cardWidth - POPUP_PADDING * 2 - 8);
         const nameWidth = Math.max(60, rowWidth - 32 - 44 - 12 * 2 - 8 * 2);
+        const rowHeight = this._rowHeight();
         skills.forEach((skill) => {
             const rowNode = new Node(`SkillBtn_${skill.skillId}`);
             rowNode.layer = contentNode.layer;
             rowNode.parent = contentNode;
 
             const rowTransform = rowNode.addComponent(UITransform);
-            rowTransform.setContentSize(rowWidth, 48);
+            rowTransform.setContentSize(rowWidth, rowHeight);
 
             const background = rowNode.addComponent(SolidBackground);
             const grayedOut = !!skill.used || !!skill.pending;
@@ -311,11 +326,33 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
 
         const contentTransform = contentNode.getComponent(UITransform);
         if (contentTransform) {
-            const totalHeight = Math.max(56, skills.length * 56 + 16);
+            const pitch = rowHeight + POPUP_ROW_GAP;
+            const totalHeight = Math.max(pitch, skills.length * pitch + 16);
             contentTransform.setContentSize(contentTransform.width, totalHeight);
         }
 
         UCUFLogger.info(LogCategory.UI, `[UltimateSelectPopup] 建立 ${skills.length} 個技能按鈕`);
+    }
+
+    /**
+     * 窄螢幕時整張小窗等比放大，技能列與關閉、取消鈕加高到觸控下限；1920x1080 時倍數為 1，尺寸與原值相同。
+     */
+    private _applyReadableScale(): void {
+        const k = readablePanelScale(POPUP_READABLE_TARGET);
+        this._readableK = k;
+        if (this._dialogCard) this._dialogCard.setScale(k, k, 1);
+        const closeTf = this._closeNode?.getComponent(UITransform);
+        if (closeTf) {
+            const size = touchLocalSize(k, POPUP_CLOSE_BASE);
+            closeTf.setContentSize(size, size);
+        }
+        const cancelTf = this._cancelNode?.getComponent(UITransform);
+        if (cancelTf) cancelTf.setContentSize(cancelTf.width, touchLocalSize(k, POPUP_CANCEL_BASE_HEIGHT));
+    }
+
+    /** 技能列高度（局部座標）；窄螢幕時加高到觸控下限 */
+    private _rowHeight(): number {
+        return touchLocalSize(this._readableK, POPUP_ROW_BASE_HEIGHT);
     }
 
     private _ensureVerticalLayout(contentNode: Node): void {
@@ -330,7 +367,8 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     }
 
     private _resizePopup(skillCount: number): void {
-        const listHeight = Math.min(280, Math.max(56, skillCount * 56 + 16));
+        const pitch = this._rowHeight() + POPUP_ROW_GAP;
+        const listHeight = Math.min(280, Math.max(pitch, skillCount * pitch + 16));
         const cardHeight = 56 + listHeight + 72;
 
         const scrollTransform = this._scrollPanel?.getComponent(UITransform);

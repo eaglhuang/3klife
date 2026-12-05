@@ -345,6 +345,8 @@ export interface PendingPrisoner<T = unknown> {
     target: T;
     /** 俘虜身上的虎符 uid（POW-08 暫定）；沒有記錄就不轉移，勸降／招募成功轉給他，放走則帶走 */
     tallyId?: string;
+    /** 敵將天生虎符的模板 id（兵種（虎符）系統規則 8）：招降成功時放進玩家虎符庫；玩家已持有同張則不放 */
+    nativeTacticId?: string;
 }
 
 /** 被放走的俘虜：之後每季有機率主動來投（規格 §F Future_Return_Chance） */

@@ -13,6 +13,8 @@ import { applyPracticeResult } from '../assets/scripts/core/life/LifeSkillPracti
 import type { PracticeResult } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import { LIFE_WORKS_SAVE_KEY } from '../assets/scripts/core/life/LifeWorks';
 import type { LifeSkillsSave } from '../assets/scripts/core/life/LifeWorks';
+import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../assets/scripts/core/life/LifeWorks';
+import { consumePracticeQuota, emptyPracticeQuota, parsePracticeQuotaConfig, practiceRemaining, seasonKeyOf } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
 
 const GEN = Object.keys(PROF.generals)[0];
 const SKILL = CFG.skills[0].id;
@@ -112,6 +114,71 @@ export function createLifeSkillPracticeSaveSuite(): TestSuite {
         assert.isTrue(out.ok);
         assert.equals(0, out.gained);
         assert.isFalse(out.leveledUp);
+    });
+
+    suite.test('結算回傳寫入前後的熟練度總量（供結算畫面進度條）', () => {
+        const seed = new LifeSkillBook(CFG, PROF).exp(GEN, SKILL);
+        const out = applyPracticeResult(undefined, GEN, SKILL, res(12));
+        assert.isTrue(out.ok);
+        assert.equals(seed, out.expBefore);
+        assert.equals(seed + 12, out.expAfter);
+        assert.equals(levelOfExp(CFG, seed), out.levelBefore);
+    });
+
+    suite.test('舊版生活層 id 存檔（zhang_fei）載入時併回正式 id，經驗與次數相加不丟', () => {
+        const S = seasonKeyOf(1200, 1);
+        const old = {
+            zhang_fei: { [SKILL]: 5 },
+            'zhang-fei': { [SKILL]: 7, [OTHER_SKILL]: 2 },
+            __practiceQuota: { season: S, counts: { zhang_fei: 2, 'zhang-fei': 1 } },
+        } as unknown as LifeSkillsSave;
+        const got = splitLifeSkillsSave(old);
+        assert.isTrue(got.exp['zhang_fei'] === undefined);
+        assert.equals(12, got.exp['zhang-fei'][SKILL]);
+        assert.equals(2, got.exp['zhang-fei'][OTHER_SKILL]);
+        assert.equals(3, got.quota.counts['zhang-fei']);
+        assert.isTrue(got.quota.counts['zhang_fei'] === undefined);
+    });
+
+    suite.test('共用 3 次上限、共用一筆經驗、重開後保存', () => {
+        const cfg = parsePracticeQuotaConfig({ perGeneralPerSeason: 3 });
+        const S = seasonKeyOf(1200, 1);
+        const id = 'zhang-fei';
+        const works = new LifeWorksLedger();
+        let quota = emptyPracticeQuota();
+        let exp: Record<string, Record<string, number>> = {};
+        let expAfter = 0;
+        for (let i = 0; i < 3; i++) {
+            const c = consumePracticeQuota(quota, S, id, cfg);
+            assert.isTrue(c.ok);
+            quota = c.state;
+            const out = applyPracticeResult(mergeLifeSkillsSave(exp, works, quota), id, SKILL, res(4));
+            assert.isTrue(out.ok);
+            expAfter = out.expAfter;
+            exp = splitLifeSkillsSave(out.save).exp;
+        }
+        assert.isFalse(consumePracticeQuota(quota, S, id, cfg).ok);
+        // 重開：存檔 → 讀回，次數仍用盡，經驗只有一筆且等於三次合計
+        const reloaded = splitLifeSkillsSave(mergeLifeSkillsSave(exp, works, quota));
+        assert.equals(0, practiceRemaining(reloaded.quota, S, id, cfg));
+        assert.equals(1, Object.keys(reloaded.exp).length);
+        assert.equals(expAfter, reloaded.exp[id][SKILL]);
+        assert.equals(new LifeSkillBook(CFG, PROF).exp(id, SKILL) + 12, reloaded.exp[id][SKILL]);
+    });
+
+    suite.test('只存在舊 ID（zhang_fei）的存檔：併入正式 id 後仍補齊起始種子（重現小豆複驗）', () => {
+        const legacy = 'zhang_fei';
+        const formal = 'zhang-fei';
+        const save = { [legacy]: { smithing: 10 }, [LIFE_WORKS_SAVE_KEY]: undefined } as unknown as LifeSkillsSave;
+        const split = splitLifeSkillsSave(save);
+        const merged = mergeLifeSkillsSave(split.exp, new LifeWorksLedger(), split.quota);
+        const out = applyPracticeResult(merged, formal, 'smithing', res(0));
+        const seed = new LifeSkillBook(CFG, PROF).exp(formal, 'smithing');
+        const seedCooking = new LifeSkillBook(CFG, PROF).exp(formal, 'cooking_brew');
+        const row = out.save![formal] as Record<string, number>;
+        // 期望：舊 ID 的 10 點是額外練習，併入起始種子（鍛造 seed+10），料理仍為起始值
+        assert.equals(seed + 10, row['smithing']);
+        assert.equals(seedCooking, row['cooking_brew']);
     });
 
     return suite;

@@ -23782,12 +23782,258 @@
       ],
       "completed_at": "2026-12-03T10:40:00+08:00",
       "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
+    },
+    {
+      "id": "PROG-2-10667",
+      "title": "提交 Cocos MCP 埠號 28113",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "chore",
+      "phase": "M2",
+      "created": "2026-12-03",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-03T22:58:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "description": "使用者裁定提交 Cocos MCP 埠號 28113：settings/mcp-server.json 同步主目錄編輯器版本",
+      "related": [],
+      "depends": [],
+      "notes": "2026-12-03 | 狀態: done | 驗證: compute-gate standard exit 0 | 變更: settings/mcp-server.json | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-10667.md"
+      },
+      "deliverables": [
+        "settings/mcp-server.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10667.md"
+      ],
+      "completed_at": "2026-12-03T23:30:00+08:00",
+      "completed_by_agent": "ClaudeCode_claude-haiku-5-5"
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10704",
+      "title": "貂蟬四件組重畫（生活圈後）",
+      "owner": "Codex",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 2026-12-04 PM 裁定重交四件組（靜態、戰鬥、半身、大頭）。貂蟬 PR #3073 整組退件，服裝層次與金紋流蘇不足；夏侯氏 PR #3060 退件，素面長衫需依女性武將標準重做並補半身。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "四件組（靜態、戰鬥、半身、大頭）整組交付，走新 draft PR；服裝精細度達女性立繪基準（bust_0004、avatar_0004、standing_0003、battle_0004）；交付信回報新 PR 號"
+      ],
+      "deliverables": [
+        "artifacts/general-art-library/"
+      ],
+      "notes": "2026-12-04 | 狀態: open | 驗證: pending | 變更: 撤回 Haiku 誤上鎖，改回尚未接手，供 Codex 繪製 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10705",
+      "title": "夏侯氏四件組重畫（生活圈後）",
+      "owner": "Codex",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 2026-12-04 PM 裁定重交四件組（靜態、戰鬥、半身、大頭）。貂蟬 PR #3073 整組退件，服裝層次與金紋流蘇不足；夏侯氏 PR #3060 退件，素面長衫需依女性武將標準重做並補半身。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "四件組（靜態、戰鬥、半身、大頭）整組交付，走新 draft PR；服裝精細度達女性立繪基準（bust_0004、avatar_0004、standing_0003、battle_0004）；交付信回報新 PR 號"
+      ],
+      "deliverables": [
+        "artifacts/general-art-library/"
+      ],
+      "notes": "2026-12-04 | 狀態: open | 驗證: pending | 變更: 撤回 Haiku 誤上鎖，改回尚未接手，供 Codex 繪製 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3643",
+      "id": "PROG-2-10707",
+      "title": "生活圈商店建築補完與布莊修正版",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P0",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-04T16:24:41+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-04 19:40 裁定完成 PR #3108 的九類建築與加寬布莊；本 PR 需移除當鋪屋頂斧頭旗，改為明確當鋪標識並與兵器鋪區別，合入最新 master、重跑 CI。馬市另開工單製作專屬建築，不以馬廄或 stable 圖代用。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "九個未交付類別均有獨立透明 PNG，長邊 512–768px",
+        "所有建築視角一致且使用左上光源，遠看輪廓可辨、圖上無文字",
+        "布莊明顯加寬並與其他店面份量相稱",
+        "manifest 記錄 id、位置、顯示尺寸、建議佔地寬×深（像素）與點擊範圍；馬市不以馬廄或 stable 圖代用",
+        "提供只含九棟新店面的乾淨底圖合成預覽",
+        "回報單圖及總檔案大小，確認手機記憶體負擔合理",
+        "當鋪屋頂改為一眼可辨的當鋪標識，移除斧頭旗並與兵器鋪區分",
+        "合入最新 master 後，PR CI 全綠並回報 PM"
+      ],
+      "deliverables": [
+        "prototypes/life-proto/assets/buildings/armory.png",
+        "prototypes/life-proto/assets/buildings/wine.png",
+        "prototypes/life-proto/assets/buildings/pharmacy.png",
+        "prototypes/life-proto/assets/buildings/carpentry.png",
+        "prototypes/life-proto/assets/buildings/carriage.png",
+        "prototypes/life-proto/assets/buildings/pawn.png",
+        "prototypes/life-proto/assets/buildings/bath.png",
+        "prototypes/life-proto/assets/buildings/storytell.png",
+        "prototypes/life-proto/assets/buildings/gamble.png",
+        "prototypes/life-proto/assets/buildings/cloth.png",
+        "prototypes/life-proto/data/building-art-samples.json",
+        "prototypes/life-proto/assets/street-ground.jpg",
+        "prototypes/life-proto/assets/street-sample-composite.jpg"
+      ],
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: 九棟順序／尺寸／邊界、透明角及乾淨底圖縮圖通過；當鋪標識依 PM 19:40 修正，CI 待重跑 | 變更: PR #3108 更新九棟建築與加寬布莊 | 裁定: 馬市另開工單繪製專屬建築，不沿用 stable 圖",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3656",
+      "id": "PROG-2-10713",
+      "title": "生活圈缺件 11 家店鋪建築與道路配置",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-04T21:32:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-04 19:40 裁定，補齊生活圈缺少的 11 家店鋪建築：客棧 inn、戲樓 opera、茶樓 teahouse、飾品鋪 jewelry、商行 merchant、錢莊 bank、雜貨鋪 grocer、醫館 clinic、胭脂鋪 cosmetic、書坊 bookshop、馬市 horsemarket。每棟獨立設計，與已收 13 棟保持同一風格且遠看可辨行業。另提供全部 24 家店鋪沿地面道路錯落擺位建議，含點擊範圍與店門行走點；smithy 與 cloth 延續既有 ID 與玩法。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "11 家店鋪均有獨立建築 PNG，透明底、長邊 768px、無現代器物，並與已收 13 棟風格一致",
+        "馬市 horsemarket 使用獨立建築，不重用 stable",
+        "全部 24 家店沿地面道路高低與前後錯落配置，不排成上下兩排",
+        "每家店均有可點擊範圍與店門行走點；smithy 與 cloth 沿用既有 ID、位置及互動語意",
+        "更新建築素材 catalog 與配置資料；PR 僅包含本批建築、必要配置與任務文件",
+        "核對圖檔尺寸、透明背景、資料完整性及 PR CI，交 draft PR 供 PM 審核"
+      ],
+      "deliverables": [
+        "prototypes/life-proto/assets/buildings",
+        "prototypes/life-proto/data/building-art-samples.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10713.md",
+        "docs/tasks/tasks-prog.json",
+        "docs/agent-briefs/tasks_index.md",
+        "docs/agent-briefs/CheckList.md"
+      ],
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 19:40 裁定開工，補齊 11 家店鋪並提供 24 家配置與互動點位 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 390,
-    "in_progress": 8,
-    "open": 86,
-    "total": 533
+    "done": 396,
+    "in_progress": 31,
+    "open": 115,
+    "total": 542
   }
 }
