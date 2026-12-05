@@ -24176,7 +24176,7 @@
         "docs/doc-id-registry.json",
         "docs/doc-id-registry-shards/registry-task.json"
       ],
-      "notes": "2026-12-05 | 狀態: in-progress | 驗證: 1024×1024 RGBA PNG；125px 縮圖檢視通過 | 變更: 純焙茶器物靜物圖，器具完整入鏡並留白 | 阻塞: 待提交並送單圖草稿 PR",
+      "notes": "2026-12-05 | 狀態: in-progress | 驗證: 1024×1024 RGBA PNG；125px 縮圖檢視通過 | 變更: 純焙茶器物圖已送 Draft PR #3173 | 阻塞: atm-governance CI 執行中",
       "brief": {
         "style": "classic",
         "label": "",
