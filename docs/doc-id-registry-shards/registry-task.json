@@ -19282,5 +19282,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
     "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3689",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10758.md",
+    "title": "[PROG-2-10758] 奧義受影響單位亮格：奧義命中格送 View、pending 不互相覆蓋",
+    "category": "task"
   }
 ]
