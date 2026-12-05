@@ -10,6 +10,12 @@ interface BuffEntry {
   stacks: number;
 }
 
+/** tickBuff 結算出的單位到期分組（PROG-2-10755）：同一單位同一回合的到期狀態合成一組 */
+export interface ExpiredBuffGroup {
+  unitId: string;
+  effects: StatusEffect[];
+}
+
 /**
  * BuffSystem — 管理所有單位的狀態效果。
  * 
@@ -61,12 +67,14 @@ export class BuffSystem {
     return list.some(b => b.effect === effect);
   }
 
-  /** 移除指定單位的某個狀態（淨化用，SYS-SKILL-ULT-0003）；沒有時不動作 */
-  public removeBuff(unitId: string, effect: StatusEffect): void {
+  /** 移除指定單位的某個狀態（淨化用，SYS-SKILL-ULT-0003）；回傳是否真的移除（沒有時不動作） */
+  public removeBuff(unitId: string, effect: StatusEffect): boolean {
     const list = this.buffs.get(unitId);
-    if (!list) return;
+    if (!list) return false;
     const index = list.findIndex(b => b.effect === effect);
-    if (index >= 0) list.splice(index, 1);
+    if (index < 0) return false;
+    list.splice(index, 1);
+    return true;
   }
 
   /**
@@ -78,14 +86,18 @@ export class BuffSystem {
 
   /**
    * 每回合結束後呼叫：遞減所有 remainingTurns，移除已過期的效果。
+   * 回傳本回合到期的狀態分組（只供表現層飄字用，不影響結算）。
    */
-  public tickBuff(): void {
+  public tickBuff(): ExpiredBuffGroup[] {
+    const expiredGroups: ExpiredBuffGroup[] = [];
     for (const [unitId, list] of this.buffs) {
       for (const b of list) {
         b.remainingTurns -= 1;
       }
 
       // 清除過期（remainingTurns <= 0）的效果
+      const expired = list.filter(b => b.remainingTurns <= 0).map(b => b.effect);
+      if (expired.length > 0) expiredGroups.push({ unitId, effects: expired });
       const active = list.filter(b => b.remainingTurns > 0);
       if (active.length === 0) {
         this.buffs.delete(unitId);
@@ -93,6 +105,7 @@ export class BuffSystem {
         this.buffs.set(unitId, active);
       }
     }
+    return expiredGroups;
   }
 
   /**
