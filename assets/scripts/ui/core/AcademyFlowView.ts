@@ -101,7 +101,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.title": "終考：王佐之策",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.a": "A 獻平天下策（解鎖【料敵機先】）",
     "ui.academy.flow.yc.event.EVT_FINAL_STRATEGY.b": "B 獻固本安民策（解鎖【潁水清流】）",
-    "ui.academy.flow.int.title": "修業打斷：{0}（彈窗由後續版本接手）",
+    "ui.academy.flow.int.title": "{0}：選定後不可取消，請作答",
     "ui.academy.flow.int.kind.MIDTERM": "期中考評",
     "ui.academy.flow.int.kind.COMING_OF_AGE": "弱冠禮",
     "ui.academy.flow.int.kind.RESONANCE": "重大共鳴",
@@ -297,6 +297,8 @@ export interface SessionViewModel {
     notice: string;
     /** 清談大會已選的手牌索引 */
     pickedCards: readonly number[];
+    /** 打斷彈窗已有獨立宿主（AcademyInterruptView）時，修業畫面的占位框不再顯示 */
+    interruptHosted?: boolean;
 }
 
 /** 打斷種類的名稱：文字 key 讀劇情資料（story-config.json 的 popup 標題），資料缺漏回空字串 */
@@ -373,7 +375,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const actives: Record<string, boolean> = {
         acTrainBox: idle || vm.mode === 'settling',
         acGimmickBox: idle && (blockedByGimmick || g.pendingCard !== null || g.handCards.length > 0),
-        acInterruptBox: vm.mode === 'interrupt',
+        acInterruptBox: vm.mode === 'interrupt' && !vm.interruptHosted,
         btnAcConfirm: vm.mode === 'settling' || vm.mode === 'graduated',
         btnAcMode: vm.mode !== 'graduated',
     };
