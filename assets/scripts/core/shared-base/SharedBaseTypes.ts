@@ -12,8 +12,6 @@
  * 所有金額欄位皆為 provisional，數值待 PM 裁決後定稿。
  */
 
-import type { ISaveSlicePort } from './SharedBasePorts';
-
 // ---------------------------------------------------------------------------
 // 領域識別
 // ---------------------------------------------------------------------------
@@ -241,8 +239,6 @@ export interface LineageSaveSlice {
     teachLifetime: Record<string, number>;
     /** `${mentorId}|${year}` → 當年計入上限的傳承次數 */
     teachByYear: Record<string, number>;
-    /** 武將 id → 其世家所立的世家姓（由孩子選跟哪位傳承者姓）；缺鍵即尚未立姓，見 lineageHouseSurnameOf */
-    houseSurnames: Record<string, string>;
 }
 
 export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
@@ -250,7 +246,6 @@ export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
     kaimengByYear: {},
     teachLifetime: {},
     teachByYear: {},
-    houseSurnames: {},
 }) as LineageSaveSlice;
 
 /** 讀取 lineage 分區；缺鍵、非物件或單一項目型別錯誤時回退為預設（不拋錯，舊存檔不壞）。 */
@@ -273,39 +268,12 @@ export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
             }
         }
     }
-    const houseSurnames: Record<string, string> = {};
-    if (src.houseSurnames && typeof src.houseSurnames === 'object') {
-        for (const [k, name] of Object.entries(src.houseSurnames as Record<string, unknown>)) {
-            if (typeof name === 'string' && name.length > 0) houseSurnames[k] = name;
-        }
-    }
     return {
         kaimeng,
         kaimengByYear: numMap(src.kaimengByYear),
         teachLifetime: numMap(src.teachLifetime),
         teachByYear: numMap(src.teachByYear),
-        houseSurnames,
     };
-}
-
-/** 讀取某武將的世家姓；未立姓（舊存檔缺欄位亦同）回傳 null。 */
-export function lineageHouseSurnameOf(slice: Pick<LineageSaveSlice, 'houseSurnames'>, personId: string): string | null {
-    const name = slice.houseSurnames[personId];
-    return typeof name === 'string' && name.length > 0 ? name : null;
-}
-
-/** 純函式：回傳寫入世家姓後的新分區（不改原物件）；姓為空字串時視為清除。 */
-export function withLineageHouseSurname(slice: LineageSaveSlice, personId: string, surname: string | null): LineageSaveSlice {
-    const houseSurnames = { ...slice.houseSurnames };
-    if (surname && surname.length > 0) houseSurnames[personId] = surname;
-    else delete houseSurnames[personId];
-    return { ...slice, houseSurnames };
-}
-
-/** 讀取 → 寫入 lineage 分區的世家姓（經存檔埠，舊檔缺欄位會在寫回時補上）。 */
-export function writeLineageHouseSurname(port: ISaveSlicePort, personId: string, surname: string | null): SharedBaseResult {
-    const current = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
-    return port.write(SHARED_BASE_SAVE_KEYS.lineage, withLineageHouseSurname(current, personId, surname));
 }
 
 /** 讀取 marketListings 分區；缺鍵或非陣列時回傳空表。 */

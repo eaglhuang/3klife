@@ -21,13 +21,7 @@ import {
     type KaimengMentorProfile,
     type KaimengPairInput,
 } from '../assets/scripts/core/services/KaimengRiteService';
-import {
-    lineageHouseSurnameOf,
-    normalizeLineageSlice,
-    SHARED_BASE_SAVE_KEYS,
-    withLineageHouseSurname,
-    writeLineageHouseSurname,
-} from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import { normalizeLineageSlice, SHARED_BASE_SAVE_KEYS } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import { MemorySaveSlicePort } from '../assets/scripts/core/shared-base/SharedBaseLocalAdapters';
 import rawKaimengJson from '../assets/resources/data/ritual-kaimeng.json';
 import { TestSuite, assert } from './TestRunner';
@@ -344,47 +338,6 @@ suite.test('每位傳承師每年 3 次上限：超過即拒絕（豁免者除�
     const res = performKaimeng(input, port);
     assert.isFalse(res.ok);
     if (!res.ok) assert.equals('MENTOR_YEARLY_LIMIT', res.reason);
-});
-
-suite.test('世家姓存檔：缺欄位舊檔讀為 null、不報錯；開蒙寫回時補上 houseSurnames 空表', () => {
-    // 舊檔：lineage 分區無 houseSurnames 欄位
-    const legacy = { kaimeng: {}, kaimengByYear: {}, teachLifetime: {}, teachByYear: {} };
-    assert.equals(undefined, (legacy as { houseSurnames?: unknown }).houseSurnames);
-    assert.equals(0, Object.keys(normalizeLineageSlice(legacy).houseSurnames).length);
-    assert.equals(null, lineageHouseSurnameOf(normalizeLineageSlice(legacy), 'child_a'));
-
-    const port = new MemorySaveSlicePort();
-    port.write(SHARED_BASE_SAVE_KEYS.lineage, legacy);
-    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
-    const res = performKaimeng(input, port);
-    assert.isTrue(res.ok);
-    const written = port.read<Record<string, unknown>>(SHARED_BASE_SAVE_KEYS.lineage);
-    assert.isTrue(typeof written?.houseSurnames === 'object' && written?.houseSurnames !== null);
-});
-
-suite.test('世家姓存檔：寫入後可讀回、開蒙寫回不抹掉既有世家姓、清除回 null', () => {
-    const port = new MemorySaveSlicePort();
-    assert.equals('ok', writeLineageHouseSurname(port, 'child_a', '趙').code);
-    assert.equals('趙', lineageHouseSurnameOf(normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage)), 'child_a'));
-    assert.equals(null, lineageHouseSurnameOf(normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage)), 'other'));
-
-    const input = { ...pairInput(), childSurname: '趙', childGivenName: '小機', chosenSide: 'A' as const, policy: 'steady' as const, compatSymbol: '○' as const };
-    assert.isTrue(performKaimeng(input, port).ok);
-    assert.equals('趙', lineageHouseSurnameOf(normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage)), 'child_a'));
-
-    assert.equals('ok', writeLineageHouseSurname(port, 'child_a', null).code);
-    assert.equals(null, lineageHouseSurnameOf(normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage)), 'child_a'));
-});
-
-suite.test('世家姓正規化：只收非空字串；withLineageHouseSurname 不改原物件', () => {
-    const slice = normalizeLineageSlice({ houseSurnames: { a: '趙', b: 3, c: '', d: null } });
-    assert.equals('趙', slice.houseSurnames.a);
-    assert.equals(1, Object.keys(slice.houseSurnames).length);
-
-    const next = withLineageHouseSurname(slice, 'b', '劉');
-    assert.equals(undefined, slice.houseSurnames.b);
-    assert.equals('劉', next.houseSurnames.b);
-    assert.equals('趙', next.houseSurnames.a);
 });
 
 export function createRitualCeremonyModelSuite(): TestSuite {
