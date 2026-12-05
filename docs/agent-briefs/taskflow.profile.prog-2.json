@@ -1,0 +1,21 @@
+{
+  "schemaId": "taskflow.profile.v1",
+  "id": "3klife-prog-2-taskflow-profile-v1",
+  "name": "3KLife PROG-2 task cards",
+  "repoLabel": "3KLife agent briefs",
+  "ownerRepo": "3KLife",
+  "taskIdPrefix": "PROG-2",
+  "taskId": { "format": "PROG-2-NNNNN" },
+  "template": { "defaultMarkdown": "# ${taskId} ${title}" },
+  "capabilities": { "supportsDryRun": true, "supportsWrite": true },
+  "delegation": {
+    "hint": "Reserve the id with tools_node/task-lock.js, then open with --task-id, --actor, --title, --scope-path and --validator.",
+    "openerPath": "atm:builtin",
+    "policy": {
+      "allocateTaskId": { "mode": "fallback", "prefix": "PROG-2", "format": "PROG-2-NNNNN" },
+      "resolveCanonicalOutputPath": { "mode": "host-opener", "pattern": "docs/agent-briefs/tasks/PROG/${taskId}.md", "directory": "docs/agent-briefs/tasks/PROG" },
+      "rosterSyncPolicy": "none",
+      "fallbackBehavior": { "mode": "governed-fallback", "reason": "PROG-2 cards are opened in place by ATM's built-in opener." }
+    }
+  }
+}

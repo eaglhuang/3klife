@@ -44,7 +44,7 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
-import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, input } from 'cc';
+import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
 import { TerrainFeedbackTracker } from '../../core/systems/TerrainAptitudeFeedback';
@@ -95,6 +95,9 @@ import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUp
 import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
 import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
 import { FirstDefeatReinforcementOverlay, type FirstDefeatPresentCopy } from "./FirstDefeatReinforcementOverlay";
+import { enemyLastWordsOutcomeOf, pickEnemyLastWords, type EnemyLastWordsBook, type EnemyLastWordsOutcome } from '../../core/systems/EnemyLastWords';
+import { personalityTypeOf } from '../../core/mind/MindRules';
+import { EnemyLastWordsStage } from './EnemyLastWordsStage';
 import type { ResultReliefView } from '../../shared/ResultDetailSections';
 import { StoryPlayer } from "../../shared/story/StoryPresentation";
 import type { StoryTriggerResult } from "../../shared/api/ApiCommands";
@@ -213,6 +216,8 @@ export const RETREAT_LOG_LINE = '我軍鳴金收兵，撤出戰場';
 const hitSfxState = createHitSfxState();
 
 /** 手動部署確認提示的停留秒數（預設 1.2 秒會一路蓋住剛部署的格子） */
+/** 戰後敵將台詞資料（data/enemy-last-words.json）與每句停留秒數 */
+const ENEMY_LAST_WORDS_JSON = 'data/enemy-last-words';
 const DEPLOY_CONFIRM_TOAST_SEC = 0.8;
 const DUEL_FALLBACK_TOTAL_SECONDS = 2.4;
 const DUEL_FALLBACK_MAX_GAP_SECONDS = 0.4;
@@ -1731,12 +1736,41 @@ export class BattleUIBridge {
     }
   }
 
-  private _presentBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }, relief: ResultReliefView | null): void {
+  /** 戰後敵將說幾句：劇情式大面板逐句顯示（點一下下一句、可跳過），說完才出結算；資料讀失敗就直接略過，不擋結算 */
+  private async _playEnemyLastWords(enemy: GeneralUnit, outcome: EnemyLastWordsOutcome): Promise<void> {
+    try {
+      const book = await services().resource.loadJson(ENEMY_LAST_WORDS_JSON) as EnemyLastWordsBook;
+      const lines = pickEnemyLastWords({
+        book, generalId: enemy.id, outcome, gender: enemy.gender,
+        personality: personalityTypeOf(enemy as unknown as Parameters<typeof personalityTypeOf>[0]),
+        locale: services().i18n.currentLocale, random: () => services().session.randomSource(),
+      });
+      if (lines.length === 0) return;
+      const i18n = services().i18n;
+      await new EnemyLastWordsStage(this.scene.node).play({
+        generalId: enemy.id, name: enemy.name, lines,
+        skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
+      });
+    } catch (error) {
+      UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 戰後敵將台詞略過', error);
+    }
+  }
+
+  private _presentBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }, relief: ResultReliefView | null, lastWordsDone = false): void {
     this._lastEndedPayload = { result: data.result, retreated: data.retreated, cause: data.cause };
     // 戰鬥結束：自動代打一併收掉並讓按鈕恢復（不提示，結算彈窗會接手）
     // 只有真的分出勝負才收（PROG-2-9712）：非終局的通知不該把自動代打靜默關掉
     if (data.result !== 'ongoing' && this.autoPlay.stop()) this._syncAutoButton();
     if (this.duelCapture) { this.duelCapture.ended = data; return; }
+    // 戰後敵將台詞：敵將沒死就先說 2～3 句（點泡泡可跳過），說完才出結算視窗
+    if (!lastWordsDone) {
+      const enemy = this.ctx.ctrl?.state.getGeneral(Faction.Enemy);
+      const outcome = enemyLastWordsOutcomeOf(data.result);
+      if (enemy && outcome && !enemy.isDead()) {
+        void this._playEnemyLastWords(enemy, outcome).then(() => this._presentBattleEnded(data, relief, true));
+        return;
+      }
+    }
     const c = this.ctx;
     const effectKey = resolveBattleResultEffectKey(data.result);
     if (effectKey) {

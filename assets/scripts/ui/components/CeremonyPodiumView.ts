@@ -468,8 +468,9 @@ export class CeremonyPodiumView {
             capsule.bg.fill();
             capsule.bg.stroke();
             capsule.label.string = `${this._deps.t('ui.ceremony.podium.capsule', String(entry.rank))}　${entry.name}`;
-            capsule.label.node.getComponent(UITransform)?.setContentSize(190, 30);
-            capsule.label.node.setPosition(-45, 0, 0);
+            // 名稱從頭像右邊（x=-86）起排，寬 120、中心 -26，不蓋到頭像（x=-114..-86）也不碰右側分數（起於約 45）
+            capsule.label.node.getComponent(UITransform)?.setContentSize(120, 30);
+            capsule.label.node.setPosition(-26, 0, 0);
             capsule.scoreLabel.string = this._deps.t('ui.ceremony.podium.score', String(entry.score));
             capsule.avatar.spriteFrame = null;
             void this._deps.loadAvatar(entry.portraitId ?? '').then((frame) => {

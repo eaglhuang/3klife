@@ -3,6 +3,7 @@ import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 const { UnitRenderer } = require('../assets/scripts/battle/views/UnitRenderer');
+import { DeployMoveGate } from '../assets/scripts/battle/shared/DeployMoveGate';
 export function createDeployedUnitPresentationSuite(): TestSuite {
  const suite = new TestSuite('DeployedUnitPresentation');
  suite.test('主將化身不再略過顯示而留下小兵方塊，會建立主將棋子', async () => {
@@ -45,6 +46,9 @@ export function createDeployedUnitPresentationSuite(): TestSuite {
      getUnitWorldPosition:(_l:number,d:number)=>cellPos(d),
      playRiverCurrentMoveTween:()=>{},
      spawnMoveDust:()=>{}, // PROG-2-9406：揚塵不在此測試範圍
+     // PROG-2-10674：沒有出兵演出的單位，移動直接播（閘門未開）
+     deployGate: new DeployMoveGate(() => 0, () => {}, 1500),
+     playMoveSegment: (...args: any[]) => (UnitRenderer.prototype as any).playMoveSegment.apply(fake, args),
    };
    // 邏輯層先把單位走到第 3 格，再同步連發三個事件
    unit.depth=3;
