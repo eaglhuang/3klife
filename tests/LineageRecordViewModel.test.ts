@@ -1,4 +1,11 @@
 import { buildLineageRecordViewModel, type LineageRecordInput } from '../assets/scripts/core/systems/LineageRecordViewModel';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePersonInput } from '../assets/scripts/core/systems/LineageTreePageModel';
+import {
+    buildLineageHouseViewModel,
+    lineageHouseInputFromRoster,
+    type LineageHouseFamilyMember,
+    type LineageHouseRosterEntry,
+} from '../assets/scripts/core/systems/LineageHouseModel';
 import { TestSuite, assert } from './TestRunner';
 
 export function createLineageRecordViewModelSuite(): TestSuite {
@@ -125,6 +132,188 @@ suite.test('輸出不含中文字面量，只有 key 與參數', () => {
     );
     const keys: string[] = [vm.title.key, vm.rating.text.key, vm.shimen.name.key, vm.mentors.key, vm.compat.key, vm.familyArt.key, vm.famedTalent.key, vm.rebirth.key];
     for (const k of keys) assert.equals(/^lineage\./.test(k), true);
+});
+
+suite.test('傳承頁：無傳承資料（舊存檔）仍給 7 格，本人以外皆空，並給說明字', () => {
+    const vm = buildLineageTreePageViewModel({ self: { id: 'g1', name: '趙雲' } });
+    assert.equals(vm.cells.length, 7);
+    assert.equals(vm.cells[0].empty, false);
+    assert.equals(vm.cells[1].summary.key, 'lineage.tree.empty');
+    assert.equals(vm.cells[3].summary.key, 'lineage.tree.predecessorUnknown');
+    assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('傳承頁：完全沒有輸入（null）也不報錯', () => {
+    const vm = buildLineageTreePageViewModel(null);
+    assert.equals(vm.cells.length, 7);
+    assert.equals(vm.cells.every((c) => c.empty), true);
+});
+
+suite.test('傳承頁：兩位傳承師與各自前輩皆齊時，無說明字，前輩掛對應師序', () => {
+    const pre = (id: string) => ({ id, name: id, gender: 'female', taughtCount: 5 });
+    const vm = buildLineageTreePageViewModel({
+        self: { id: 'child', name: '趙小機', gender: 'male' },
+        mentors: [
+            { id: 'm1', name: '張遼', gender: 'male', taughtCount: 1, familyArtName: '武藝奧義', predecessors: [pre('p1'), pre('p2')] },
+            { id: 'm2', name: '蔡琰', gender: 'female', taughtCount: 15, isSpousePair: true, predecessors: [pre('p3'), null] },
+        ],
+    });
+    assert.equals(vm.pickHint, null);
+    assert.equals(vm.cells[1].title?.key, 'lineage.tree.title.shifu');
+    assert.equals(vm.cells[1].summary.key, 'lineage.familyArt.name');
+    assert.equals(vm.cells[2].title?.key, 'lineage.tree.title.grandmaster');
+    assert.equals(vm.cells[2].summary.key, 'lineage.tree.spousePair');
+    assert.equals(vm.cells[2].gender, 'female');
+    assert.equals(vm.cells[3].mentorSlot, 1);
+    assert.equals(vm.cells[5].mentorSlot, 2);
+    assert.equals(vm.cells[6].summary.key, 'lineage.tree.predecessorUnknown');
+    assert.equals(vm.cells[0].title, null);
+});
+
+suite.test('傳承頁：只拜一位時另一格仍為尚未拜師；缺性別預設男；稱號次數缺值不報錯', () => {
+    const vm = buildLineageTreePageViewModel({
+        self: { id: 'child', name: '孫小', gender: undefined },
+        mentors: [{ id: 'm1', name: '周瑜', taughtCount: undefined }, null],
+    });
+    assert.equals(vm.cells[0].gender, 'male');
+    assert.equals(vm.cells[1].empty, false);
+    assert.equals(vm.cells[1].title, null);
+    assert.equals(vm.cells[2].summary.key, 'lineage.tree.empty');
+    assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('傳承頁配對（PROG-2-10687）：開蒙紀錄的一男一女配對填入傳承師格，前輩仍為未知', () => {
+    const people: Record<string, LineageTreePersonInput> = {
+        guanyu: { id: 'guanyu', name: '關羽', gender: 'male', taughtCount: 1 },
+        diaochan: { id: 'diaochan', name: '貂蟬', gender: 'female', taughtCount: 0 },
+    };
+    const input = lineageTreeInputFromGeneral({ id: 'child_a', name: '趙小機', gender: 'male' }, {
+        kaimengRecord: { childId: 'child_a', mentorAId: 'guanyu', mentorBId: 'diaochan' },
+        lookupPerson: (id) => people[id],
+    });
+    const vm = buildLineageTreePageViewModel(input);
+    assert.equals(vm.pickHint, null);
+    assert.equals(vm.cells[1].name, '關羽');
+    assert.equals(vm.cells[2].name, '貂蟬');
+    assert.equals(vm.cells[2].gender, 'female');
+    assert.equals(vm.cells[3].summary.key, 'lineage.tree.predecessorUnknown');
+});
+
+suite.test('傳承頁配對：只查到一位時另一格維持空格與說明字', () => {
+    const vm = buildLineageTreePageViewModel(lineageTreeInputFromGeneral({ id: 'child_c', name: '趙小順' }, {
+        kaimengRecord: { childId: 'child_c', mentorAId: 'guanyu', mentorBId: 'gone' },
+        lookupPerson: (id) => (id === 'guanyu' ? { id, name: '關羽', gender: 'male' } : null),
+    }));
+    assert.equals(vm.cells[1].empty, false);
+    assert.equals(vm.cells[2].empty, true);
+    assert.equals(vm.pickHint?.key, 'lineage.tree.pickHint');
+});
+
+suite.test('傳承頁配對：無配對、舊紀錄缺欄位、查不到人或未傳 options 時仍只有本人（舊存檔不報錯）', () => {
+    const general = { id: 'child_b', name: '趙小寶', gender: 'male' };
+    const lookup = (): LineageTreePersonInput => ({ id: 'x', name: 'x' });
+    const noRecord = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, { kaimengRecord: null, lookupPerson: lookup }));
+    assert.equals(noRecord.cells[1].empty, true);
+    assert.equals(noRecord.pickHint?.key, 'lineage.tree.pickHint');
+    const oldRecord = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, { kaimengRecord: { childId: 'child_b' }, lookupPerson: lookup }));
+    assert.equals(oldRecord.cells[2].empty, true);
+    const unknown = buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, {
+        kaimengRecord: { childId: 'child_b', mentorAId: 'gone', mentorBId: 'gone2' },
+        lookupPerson: () => null,
+    }));
+    assert.equals(unknown.cells[1].empty, true);
+    assert.equals(unknown.cells[2].empty, true);
+    assert.equals(lineageTreeInputFromGeneral(general).mentors, undefined);
+});
+
+suite.test('世家頁：無資料（舊存檔）仍給完整結構，父母未知、配偶與子嗣為空狀態', () => {
+    const vm = buildLineageHouseViewModel({ self: { id: 'g1', name: '趙雲', gender: 'male' } });
+    assert.equals(vm.title.key, 'lineage.house.title');
+    assert.equals(vm.parents[0], null);
+    assert.equals(vm.parentsEmpty?.key, 'lineage.house.parentsUnknown');
+    assert.equals(vm.spouses.length, 0);
+    assert.equals(vm.spousesEmpty?.key, 'lineage.house.spouseEmpty');
+    assert.equals(vm.childrenEmpty?.key, 'lineage.house.childEmpty');
+});
+
+suite.test('世家頁：null 輸入不報錯；缺性別預設男', () => {
+    const vm = buildLineageHouseViewModel(null);
+    assert.equals(vm.self.gender, 'male');
+    assert.equals(vm.children.length, 0);
+});
+
+suite.test('世家頁：多配偶、子女依來源分類（親生／義子／家臣子）並保留順序', () => {
+    const vm = buildLineageHouseViewModel({
+        self: { id: 'g1', name: '趙雲' },
+        parents: [{ id: 'f', name: '父', gender: 'male' }, { id: 'm', name: '母', gender: 'female' }],
+        spouses: [{ id: 's1', name: '甲', gender: 'female' }, null, { id: 's2', name: '乙', gender: 'female' }],
+        children: [
+            { id: 'c1', name: '子一', gender: 'male', kind: 'biological' },
+            { id: 'c2', name: '義子', gender: 'male', kind: 'godchild' },
+            { id: 'c3', name: '家臣之子', gender: 'female', kind: 'retainer' },
+            null,
+        ],
+    });
+    assert.equals(vm.parentsEmpty, null);
+    assert.equals(vm.parents[1]?.gender, 'female');
+    assert.equals(vm.spouses.length, 2);
+    assert.equals(vm.spousesEmpty, null);
+    assert.equals(vm.children.map((c) => c.kind).join(','), 'biological,godchild,retainer');
+    assert.equals(vm.children[2].kindLabel.key, 'lineage.house.kind.retainer');
+    assert.equals(vm.childrenEmpty, null);
+});
+
+suite.test('世家頁輸入：由名冊父母欄位與家族登記表組出父母、配偶、子女（三種來源）', () => {
+    const roster: LineageHouseRosterEntry[] = [
+        { id: 'self', name: '趙雲', gender: 'male', fatherId: 'dad', motherId: 'mom' },
+        { id: 'dad', name: '趙父', gender: 'male' },
+        { id: 'mom', name: '趙母', gender: 'female' },
+        { id: 'w1', name: '甲', gender: 'female' },
+        { id: 'w2', name: '乙', gender: 'female' },
+        { id: 'bio', name: '親子', gender: 'male', fatherId: 'self', motherId: 'w1' },
+        { id: 'god', name: '義子', gender: 'male' },
+        { id: 'ret', name: '家臣之子', gender: 'female' },
+        { id: 'unreg', name: '未登記子', gender: 'male', fatherId: 'self' },
+    ];
+    const family: LineageHouseFamilyMember[] = [
+        { personId: 'w1', kind: 'spouse' },
+        { personId: 'w2', kind: 'spouse' },
+        { personId: 'bio', kind: 'biological' },
+        { personId: 'god', kind: 'adopted' },
+        { personId: 'ret', kind: 'retainerChild' },
+    ];
+    const input = lineageHouseInputFromRoster('self', roster, family);
+    assert.equals(input?.self.name, '趙雲');
+    assert.equals(input?.parents?.[0]?.id, 'dad');
+    assert.equals(input?.parents?.[1]?.gender, 'female');
+    const vm = buildLineageHouseViewModel(input);
+    assert.equals(vm.spouses.map((s) => s.id).join(','), 'w1,w2');
+    assert.equals(vm.children.map((c) => c.id).join(','), 'bio,god,ret,unreg');
+    assert.equals(vm.children.map((c) => c.kind).join(','), 'biological,godchild,retainer,biological');
+});
+
+suite.test('世家頁輸入：父母不在名冊視為未知；本人不在名冊回傳 null；不重複計入子女', () => {
+    const roster: LineageHouseRosterEntry[] = [
+        { id: 'self', name: '趙雲', fatherId: 'gone', motherId: 'self' },
+        { id: 'kid', name: '子', fatherId: 'self' },
+    ];
+    const family: LineageHouseFamilyMember[] = [
+        { personId: 'kid', kind: 'biological' },
+        { personId: 'kid', kind: 'biological' },
+        { personId: 'self', kind: 'spouse' },
+    ];
+    const input = lineageHouseInputFromRoster('self', roster, family);
+    const vm = buildLineageHouseViewModel(input);
+    assert.equals(vm.parentsEmpty?.key, 'lineage.house.parentsUnknown');
+    assert.equals(vm.spouses.length, 0);
+    assert.equals(vm.children.length, 1);
+    assert.equals(lineageHouseInputFromRoster('nobody', roster, family), null);
+});
+
+suite.test('道場頁不含世家姓欄位（12/05 PM 裁定撤回 houseSurnames）', () => {
+    const roster: LineageHouseRosterEntry[] = [{ id: 'self', name: '趙雲', gender: 'male' }];
+    const vm = buildLineageHouseViewModel(lineageHouseInputFromRoster('self', roster, []));
+    assert.equals(undefined, (vm as unknown as Record<string, unknown>).surname);
 });
 
 return suite;
