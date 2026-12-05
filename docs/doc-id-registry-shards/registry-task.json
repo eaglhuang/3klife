@@ -19276,5 +19276,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10697.md",
     "title": "[PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3676",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
+    "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
+    "category": "task"
   }
 ]
