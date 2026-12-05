@@ -14,16 +14,20 @@
 import type { PracticeGameId, PracticePerformance } from '../../core/life/LifeSkillPracticeEngine';
 import { expOfLevel, levelOfExp } from '../../core/life/LifeSkills';
 import type { LifeSkillsConfig } from '../../core/life/LifeSkills';
+import practiceData from '../../../resources/data/life-skill-practice-mini.json';
 
 export const PRACTICE_DURATION_SEC = 30;
 export const SMITH_STRIKES = 5;
 export const SMITH_HEAT_PERIOD_SEC = 1.2;
 export const SMITH_HOT_MIN = 0.35;
 export const SMITH_HOT_MAX = 0.65;
-export const FISH_TARGET_PROGRESS = 100;
-export const FISH_PROGRESS_PER_SEC = 10;
-export const FISH_TENSION_UP_PER_SEC = 0.5;
-export const FISH_TENSION_DOWN_PER_SEC = 0.6;
+// 釣魚數值全部來自 life-skill-practice-mini.json（games.fishing），調整手感只改資料檔
+const FISH_DATA = (practiceData as unknown as { games: { fishing: Record<string, number> } }).games.fishing;
+export const FISH_TARGET_PROGRESS = FISH_DATA.targetProgress;
+export const FISH_PROGRESS_PER_SEC = FISH_DATA.progressPerSec;
+export const FISH_TENSION_UP_PER_SEC = FISH_DATA.tensionUpPerSec;
+export const FISH_TENSION_DOWN_PER_SEC = FISH_DATA.tensionDownPerSec;
+export const FISH_SNAP_TENSION = FISH_DATA.snapTension;
 
 export type PracticePhase = 'pick' | 'playing' | 'result';
 export type PracticeEndReason = 'none' | 'complete' | 'timeout' | 'snapped';
@@ -99,7 +103,7 @@ export function tickPracticeRound(s: PracticeRoundState, dtSec: number): Practic
             ? Math.min(1, s.tension + FISH_TENSION_UP_PER_SEC * dtSec)
             : Math.max(0, s.tension - FISH_TENSION_DOWN_PER_SEC * dtSec);
         next = { ...next, progress, tension };
-        if (tension >= 1) return endRound(next, 'snapped');
+        if (tension >= FISH_SNAP_TENSION) return endRound(next, 'snapped');
         if (progress >= FISH_TARGET_PROGRESS) return endRound(next, 'complete');
     }
     return elapsedSec >= PRACTICE_DURATION_SEC ? endRound(next, 'timeout') : next;
@@ -140,17 +144,24 @@ export interface SettlementProgress {
     readonly fraction: number;
     /** 距下一級還差的熟練度；已滿級為 0。 */
     readonly toNext: number;
+    /** 累積熟練度總量（與「本次獲得」同一口徑）。 */
+    readonly totalExp: number;
+    /** 下一級的累積門檻（與 totalExp 同一口徑）；已滿級為 0。 */
+    readonly nextExp: number;
 }
 
 /** 依等級表（levelExp）算出結算進度；數值全由既有 life-skills-config 提供，不另造。 */
 export function settlementProgress(cfg: LifeSkillsConfig, exp: number): SettlementProgress {
     const level = levelOfExp(cfg, exp);
     if (level >= cfg.maxLevel) {
-        return { level, maxed: true, intoLevel: 0, bandSize: 0, fraction: 1, toNext: 0 };
+        return { level, maxed: true, intoLevel: 0, bandSize: 0, fraction: 1, toNext: 0, totalExp: exp, nextExp: 0 };
     }
     const floorExp = expOfLevel(cfg, level);
     const nextExp = cfg.levelExp[level];
     const bandSize = nextExp - floorExp;
     const intoLevel = Math.min(bandSize, Math.max(0, exp - floorExp));
-    return { level, maxed: false, intoLevel, bandSize, fraction: intoLevel / bandSize, toNext: Math.max(0, nextExp - exp) };
+    return {
+        level, maxed: false, intoLevel, bandSize, fraction: intoLevel / bandSize,
+        toNext: Math.max(0, nextExp - exp), totalExp: exp, nextExp,
+    };
 }

@@ -321,7 +321,7 @@ export class LifeSkillPracticePanel extends Component {
         this.place(this.resultBarFill, 0, 0, p.fraction, 1);
         this.resultProgressLb.string = p.maxed
             ? this.t('life.practice.result.maxedProgress')
-            : this.t('life.practice.result.progress', String(p.intoLevel), String(p.bandSize));
+            : this.t('life.practice.result.progress', String(p.totalExp), String(p.nextExp));
         this.resultToNextLb.string = p.maxed
             ? this.t('life.practice.result.capped')
             : this.t('life.practice.result.toNext', String(p.toNext), String(p.level + 1));
