@@ -9,6 +9,7 @@
  */
 
 import { resolveTeacherTitle, type TeacherTitleId } from './LineageTitles';
+import type { LineageKaimengRecord } from '../shared-base/SharedBaseTypes';
 
 /** 顯示文字：i18n key 加上參數。 */
 export interface LineageTreeText {
@@ -153,9 +154,54 @@ function emptyCell(index: number, reason: 'notApprenticed' | 'predecessorUnknown
     };
 }
 
-/** 由武將資料組出傳承頁輸入：目前只有本人一格有真實資料；傳承師配對待持久化（見 PROG-2-10649 缺口）。 */
-export function lineageTreeInputFromGeneral(general: { id: string; name: string; gender?: string | null }): LineageTreePageInput {
-    return { self: { id: general.id, name: general.name, gender: general.gender ?? null } };
+/** 一男一女配對的兩個 id（開蒙紀錄 mentorAId／mentorBId）。 */
+export interface LineageMentorPair {
+    mentorAId: string;
+    mentorBId: string;
+}
+
+/**
+ * 由開蒙紀錄讀出傳承師配對（PROG-2-10687）。
+ * 寫入點是 KaimengRiteService.performKaimeng；舊紀錄缺欄位、非字串、或兩位相同都視為未配對（回 null），不拋錯。
+ */
+export function readLineageMentorPair(record: Partial<LineageKaimengRecord> | null | undefined): LineageMentorPair | null {
+    if (!record || typeof record !== 'object') return null;
+    const a = record.mentorAId;
+    const b = record.mentorBId;
+    if (typeof a !== 'string' || a.length === 0 || typeof b !== 'string' || b.length === 0 || a === b) return null;
+    return { mentorAId: a, mentorBId: b };
+}
+
+export interface LineageTreeSourceOptions {
+    /** 本人的開蒙紀錄（lineage 分區 kaimeng[本人 id]）；缺或無配對則傳承師格維持空格。 */
+    kaimengRecord?: Partial<LineageKaimengRecord> | null;
+    /** 依 id 查傳承師的傳承資料；查不到的那一位維持空格。 */
+    lookupPerson?: (id: string) => LineageTreePersonInput | null | undefined;
+}
+
+/**
+ * 由武將資料與存檔配對組出傳承頁輸入。
+ * 無 options 時只有本人一格（舊呼叫端行為不變）；有配對且查得到人，依 mentorA、mentorB 順序填入傳承師格。
+ * 前輩（祖代）未持久化，傳承師格的前輩一律維持「前輩未知」。
+ */
+export function lineageTreeInputFromGeneral(
+    general: { id: string; name: string; gender?: string | null },
+    options?: LineageTreeSourceOptions,
+): LineageTreePageInput {
+    const self: LineageTreePersonInput = { id: general.id, name: general.name, gender: general.gender ?? null };
+    const pair = readLineageMentorPair(options?.kaimengRecord);
+    if (!pair || !options?.lookupPerson) return { self };
+    const lookup = options.lookupPerson;
+    const mentorA = lookup(pair.mentorAId);
+    const mentorB = lookup(pair.mentorBId);
+    if (!mentorA && !mentorB) return { self };
+    return {
+        self,
+        mentors: [
+            mentorA ? { ...mentorA } : null,
+            mentorB ? { ...mentorB } : null,
+        ],
+    };
 }
 
 /** 由輸入組出傳承頁 7 格；輸入為 null 或缺欄位時仍回傳完整 7 格（空格）。 */
