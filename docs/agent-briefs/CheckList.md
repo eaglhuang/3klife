@@ -219,3 +219,7 @@
 - [PROG-2-10573](tasks/PROG/PROG-2-10573.md)：監牢 `gov_prison`。
 - [PROG-2-10574](tasks/PROG/PROG-2-10574.md)：典當行 `mkt_pawn`。
 - [PROG-2-10575](tasks/PROG/PROG-2-10575.md)：胭脂鋪 `mkt_rouge`。
+
+## 生活圈店鋪建築缺件第八批（PM 2026-12-04）
+
+- [PROG-2-10713](tasks/PROG/PROG-2-10713.md)：客棧、戲樓、茶樓、飾品鋪、商行、錢莊、雜貨鋪、醫館、胭脂鋪、書坊、馬市建築；附 24 店錯落配置及點擊範圍、店門行走點。
