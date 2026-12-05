@@ -19,7 +19,8 @@ import { LIFE_WORKS_SAVE_KEY, splitLifeSkillsSave } from './LifeWorks';
 import type { LifeSkillsSave } from './LifeWorks';
 import type { PracticeResult as PracticeEngineResult } from './LifeSkillPracticeEngine';
 
-export type ApplyPracticeRefusal = 'invalidGeneral' | 'invalidSkill' | 'invalidExp' | 'quotaExhausted';
+/** saveFailed＝存檔被拒寫，經驗與本季次數已回滾（PROG-2-10716），可重試。 */
+export type ApplyPracticeRefusal = 'invalidGeneral' | 'invalidSkill' | 'invalidExp' | 'quotaExhausted' | 'saveFailed';
 
 export interface ApplyPracticeOutcome {
     /** false＝輸入不合法，save 原樣回傳，未寫入任何經驗。 */

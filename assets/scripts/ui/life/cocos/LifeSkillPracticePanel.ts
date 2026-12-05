@@ -11,7 +11,7 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
-import type { LifeSkillPracticeConfig, PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
+import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
 import { services } from '../../../core/managers/ServiceLoader';
 import {
@@ -60,6 +60,11 @@ export class LifeSkillPracticePanel extends Component {
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
+    /** 結算等待存檔中的結果；存檔被拒（saveFailed）時保留，供重試鈕再寫一次（PROG-2-10716） */
+    private pendingResult: PracticeResult | null = null;
+    private saving = false;
+    private retryBtn!: Node;
+    private retryLb!: Label;
     private page: Page = 'pick';
     private readonly pages: Partial<Record<Page, Node>> = {};
 
@@ -197,7 +202,10 @@ export class LifeSkillPracticePanel extends Component {
         this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
         this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.36, 0.9, 0.06, 24, C_SUB);
         this.resultNote = this.text(result, 'ResultNote', 0.05, 0.25, 0.9, 0.07, 24, C_GOLD);
-        this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.05, 0.4, 0.12, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.retryBtn = this.button(result, 'Retry', 0.08, 0.05, 0.4, 0.12, C_BTN_ACT, () => this.retry());
+        this.retryBtn.active = false;
+        this.closeLbs.push(this.button(result, 'CloseB', 0.52, 0.05, 0.4, 0.12, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.retryLb = this.retryBtn.getChildByName('Text')!.getComponent(Label)!;
     }
 
     private showPage(p: Page): void {
@@ -286,10 +294,30 @@ export class LifeSkillPracticePanel extends Component {
         this.settled = true;
         const perf = practicePerformanceOf(this.state);
         if (!perf) return;
-        const result = resolvePractice(PRACTICE_CFG, perf, Math.random);
-        const session = services().session;
-        const out = session.applyLifeSkillPractice(this.generalId, result.game, result);
-        this.showResult(result.outcome, out);
+        this.pendingResult = resolvePractice(PRACTICE_CFG, perf, Math.random);
+        void this.commit();
+    }
+
+    /** 寫回存檔並顯示結算；等待期間不重複寫入。存檔失敗（saveFailed）時保留 pendingResult 供重試。 */
+    private async commit(): Promise<void> {
+        const result = this.pendingResult;
+        if (!result || this.saving) return;
+        this.saving = true;
+        try {
+            const out = await services().session.applyLifeSkillPractice(this.generalId, result.game, result);
+            if (out.ok || out.reason !== 'saveFailed') this.pendingResult = null;
+            this.showResult(result.outcome, out);
+        } finally {
+            this.saving = false;
+        }
+    }
+
+    /** 存檔失敗後的重試：經驗與次數已回滾，這次只會入帳一次 */
+    private retry(): void {
+        if (!this.pendingResult || this.saving) return;
+        this.resultNote.string = '';
+        this.retryBtn.active = false;
+        void this.commit();
     }
 
     /**
@@ -299,6 +327,7 @@ export class LifeSkillPracticePanel extends Component {
     private showResult(outcome: string, out: ApplyPracticeOutcome): void {
         this.showPage('result');
         this.resultTitle.string = this.t(`life.practice.result.${outcome}`);
+        this.retryLb.string = this.t('life.practice.result.retry');
         if (!out.ok) {
             this.resultExp.string = '';
             this.resultLevel.string = '';
@@ -306,8 +335,10 @@ export class LifeSkillPracticePanel extends Component {
             this.resultToNextLb.string = '';
             this.resultBarFill.active = false;
             this.resultNote.string = this.t(out.reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.practice.result.noSave');
+            this.retryBtn.active = out.reason === 'saveFailed';
             return;
         }
+        this.retryBtn.active = false;
         const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter);
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));
         if (out.leveledUp) {

@@ -3985,5 +3985,6 @@
   "life.practice.noPerson": "No one here to practice. Send a general here first",
   "life.practice.quota.left": "Practice left this season: {0}/{1}",
   "life.practice.quota.exhausted": "No practice left this season. Come back next season.",
-  "life.practice.result.noSave": "Could not save progress"
+  "life.practice.result.noSave": "Could not save progress",
+  "life.practice.result.retry": "Retry save"
 }

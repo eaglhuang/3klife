@@ -12,7 +12,7 @@ import type { AcademyHost } from '../assets/scripts/core/api/localserver/Academy
 import type { QuestAuthority } from '../assets/scripts/core/api/localserver/QuestCommands';
 import type { GameSession } from '../assets/scripts/core/managers/GameSession';
 import type { AcademyRecordPort } from '../assets/scripts/core/services/GameAcademySaveStore';
-import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { OccupancyService } from '../assets/scripts/shared/occupancy/OccupancyService';
 import { createAcademyQuestAdapter } from '../assets/scripts/shared/quest/AcademyQuest';
@@ -60,7 +60,11 @@ export function standaloneAcademyRig(port: AcademyRecordPort, clanUuid = 'clan-t
     const occupancy = new OccupancyService();
     wire(bundle, {
         port,
-        persist: async () => { saves.count += 1; if (fail.on) throw new Error('disk full'); },
+        persist: async (_via, stage) => {
+            const rollback = stage();
+            saves.count += 1;
+            if (fail.on) { rollback(); throw new Error('disk full'); }
+        },
         clanUuid: () => clanUuid,
     }, occupancy, new MemoryQuest());
     return { api: new AcademyApiClient(bundle.api), bundle, fail, saves, occupancy };
@@ -73,7 +77,11 @@ export function sessionAcademyRig(session: GameSession, bundle: LocalApiBundle):
     const host = session.academyHost;
     wire(bundle, {
         ...host,
-        persist: async (via) => { saves.count += 1; if (fail.on) throw new Error('disk'); await host.persist(via); },
+        persist: async (via, stage) => {
+            saves.count += 1;
+            const failingVia = { save: async (snapshot: PlayerSaveSnapshot) => { if (fail.on) throw new Error('disk'); await via.save(snapshot); } };
+            await host.persist(failingVia, stage);
+        },
     }, session.occupancyHost.service, session.questAuthority());
     return { api: new AcademyApiClient(bundle.api), bundle, fail, saves, occupancy: session.occupancyHost.service };
 }
