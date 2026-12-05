@@ -93,3 +93,19 @@ export function sampleTileBuffPickup(k: number, from: { x: number; y: number }, 
     scale: c < 0.25 ? 1 + c * 1.2 : 1.3 - (c - 0.25) * 0.8,
   };
 }
+
+/** 生成事件的格子（PROG-2-10770）：只取位置與稀有度，與 BattleState.TileBuff 欄位相容 */
+export interface TileBuffSpawnCell { lane: number; depth: number; rarity: 'normal' | 'rare' }
+
+/**
+ * 同一回合連續生成的多格合併成一批：只刷新一次畫面、播一聲、寫一行戰報（PROG-2-10770）。
+ */
+export function coalesceTileBuffSpawns(events: readonly TileBuffSpawnCell[]): { cells: TileBuffSpawnCell[]; count: number; rare: boolean } {
+  const cells = events.map(e => ({ lane: e.lane, depth: e.depth, rarity: e.rarity === 'rare' ? 'rare' as const : 'normal' as const }));
+  return { cells, count: cells.length, rare: cells.some(c => c.rarity === 'rare') };
+}
+
+/** 生成戰報的 i18n 鍵與參數（文字由呼叫端用 i18n 組，不寫死中文） */
+export function tileBuffSpawnLogKey(count: number, rare: boolean): { key: string; count: string } {
+  return { key: rare ? 'ui.battle.tile_buff.spawn_log_rare' : 'ui.battle.tile_buff.spawn_log', count: String(count) };
+}

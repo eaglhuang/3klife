@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-04
+> 生成日期: 2026-12-05
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -60,5 +60,10 @@
 | `doc_task_3654` | docs/tasks/reward-claim-grant-save_task.md | 任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取） |
 | `doc_task_3655` | docs/agent-briefs/tasks/PROG/PROG-2-10701.md | [PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現） |
 | `doc_task_3656` | docs/agent-briefs/tasks/PROG/PROG-2-10712.md | PROG-2-10712 戰場 i18n 稽核修正 |
+| `doc_task_3659` | docs/agent-briefs/tasks/PROG/PROG-2-10713.md | [PROG-2-10713] 生活圈缺件 11 家店鋪建築與道路配置 |
 | `doc_task_3661` | docs/agent-briefs/tasks/PROG/PROG-2-10726.md | PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正 |
 | `doc_task_3669` | docs/agent-briefs/tasks/PROG/PROG-2-10722.md | [PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375） |
+| `doc_task_3671` | docs/agent-briefs/tasks/PROG/PROG-2-10697.md | [PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫 |
+| `doc_task_3676` | docs/agent-briefs/tasks/PROG/PROG-2-10741.md | [PROG-2-10741] 首戰教學戰跳過戰前偵查 |
+| `doc_task_3677` | docs/agent-briefs/tasks/PROG/PROG-2-10731.md | PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix) |
+| `doc_task_3678` | docs/agent-briefs/tasks/PROG/PROG-2-10762.md | [PROG-2-10762] 紅顏池貨幣改召喚券（規格文件） |

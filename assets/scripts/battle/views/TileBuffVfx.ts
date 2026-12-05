@@ -19,7 +19,7 @@
  * Unity 對照：LineRenderer／Mesh 程式繪製的格子特效；config 即 ScriptableObject。
  */
 import { Color, Graphics, JsonAsset, resources } from 'cc';
-import { pickupEnvelope, tileBuffTierIndex, tileDecorationOf } from '../shared/TileBuffVfxMath';
+import { pickupEnvelope, tileBuffTierIndex, tileDecorationOf, type TileBuffSpawnFx } from '../shared/TileBuffVfxMath';
 
 export interface TileBuffVfxTier { minFactor: number; rings: number; particles: number; ticks: number; glow: number }
 interface Palette {
@@ -39,6 +39,8 @@ export interface TileBuffVfxConfig {
   hp: Palette & { ringPeriodSec: number; breathPeriodSec: number; moteLifeSec: number; moteRisePx: number; moteSwayPx: number; moteSizePx: number };
   debuff: Palette;
   metal: { gold: string; goldDark: string; highlight: string };
+  /** 格子生成的出場過場（PROG-2-10770）；缺欄位時用 TileBuffVfxMath 的預設 */
+  spawnFx?: Partial<TileBuffSpawnFx>;
 }
 
 export type TileBuffVfxKind = 'attack' | 'hp';
