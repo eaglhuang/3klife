@@ -34,6 +34,7 @@ import type { BattleResult } from '../BattleTypes';
 import { shouldAutoEndTurn } from '../../core/systems/AutoPlay';
 import { endTurnNeedsDeploy, needDeployHintVisible } from '../shared/EndTurnDeployGate';
 import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../shared/AutoEndTurnHint';
+import { skippablePause } from '../shared/PresentationSkip';
 
 export class TurnFlowManager {
   private _advanceTurnGeneration = 0;
@@ -126,7 +127,8 @@ export class TurnFlowManager {
       return;
     }
     this._enemyTurnPending = playerResult === 'ongoing';
-    this.scene.scheduleOnce(() => this.pollCombatDrain(0, () => {
+    // 結算停頓可點一下跳過（只提前觸發計時，回呼與守衛不變）
+    skippablePause(this.scene, this.postSubturnBufferSec(), () => this.pollCombatDrain(0, () => {
       if (!c.isAdvancingTurn || this._advanceTurnGeneration !== gen) return;
       if (playerResult !== 'ongoing') {
         this.finalizeAdvance();
@@ -144,7 +146,7 @@ export class TurnFlowManager {
         this.scene.scheduleOnce(() => {
           if (!c.isAdvancingTurn || this._advanceTurnGeneration !== gen) return;
           this._guardTurnStep('敵方回合結算', () => c.ctrl?.resolveEnemyTurn());
-          this.scene.scheduleOnce(() => this.pollCombatDrain(0, () => {
+          skippablePause(this.scene, this.postSubturnBufferSec(), () => this.pollCombatDrain(0, () => {
             if (!c.isAdvancingTurn || this._advanceTurnGeneration !== gen) return;
             this.checkDuelChallenge();
             this.pollCombatDrain(0, () => {
@@ -153,10 +155,10 @@ export class TurnFlowManager {
               this._enemyTurnPending = false;
               this.finalizeAdvance();
             });
-          }), this.postSubturnBufferSec());
+          }));
         }, this.enemyThinkingLeadSec());
       });
-    }), this.postSubturnBufferSec());
+    }));
   }
 
   /** 敵軍思考前置秒數：首戰教學戰縮短（PROG-2-10072），其餘照 BATTLE_TURN_FLOW_TIMING */

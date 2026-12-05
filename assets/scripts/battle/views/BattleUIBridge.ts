@@ -72,6 +72,7 @@ import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
 import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { BattleController } from '../controllers/BattleController';
 import { playTurnBannerOn } from './TurnBannerPresenter';
+import { requestPresentationSkip } from '../shared/PresentationSkip';
 import { BATTLE_RESULT_BEAT, battleResultBannerOf, shouldHoldBeforeResult, type BannerTranslate } from '../shared/BattleResultBeat';
 import type { BattleResult } from '../BattleTypes';
 import { BattleSpecialActionTracker, specialActionDisplayName, toUnitHitObservation, type UnitDamagedPayload } from '../../core/systems/BattleSpecialActions';
@@ -2049,11 +2050,14 @@ export class BattleUIBridge {
   }
 
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
+    // 回合橫幅／結算停頓點一下跳過（只跳視覺，不吞點擊）
+    requestPresentationSkip();
     const loc = ev.getLocation();
     this.handleBoardRelease(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
+    requestPresentationSkip();
     const loc = ev.getLocation();
     this.handleBoardRelease(loc.x, loc.y);
   }
