@@ -57,5 +57,10 @@ export function createBattleDotTickSfxSuite(): TestSuite {
         assert.isTrue(t.shouldPlay('u1', 1), 'reset 後同一單位可再響');
     });
 
+    suite.test('PROG-2-10804 落石回合扣血：走專屬重擊 cue（不走分層受擊）且與 DOT 同樣節流', () => {
+        assert.equals(BATTLE_AUDIO_CUE.rockSlideHit, resolveBattleDotTickSfx('hazard-rock')?.cue ?? '');
+        assert.equals('thunder', BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.rockSlideHit]);
+        assert.isTrue(DOT_TICK_SFX.rock.volume > 0 && DOT_TICK_SFX.rock.volume < 1);
+    });
     return suite;
 }

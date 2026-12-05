@@ -325,6 +325,7 @@
   "battle.ultimate.used": "{0} (used)",
   "battle.ultimate.load_failed": "Ultimate menu failed to load, please try again",
   "battle.unitinfo.stats1": "ATK {0}  DEF {1}  HP {2}",
+  "battle.float.rock_slide": "Rockfall {0}",
   "battle.unitinfo.stats2": "SPD {0}  Food {1}",
   "battle.unitinfo.traits": "Traits: {0}",
   "battle.unitinfo.source": "Source: {0}",
