@@ -11,7 +11,7 @@
  * 滑動／滾輪捲動列表；長按場景列＝收藏。
  */
 import { Color, EditBox, EventMouse, EventTouch, Label, Node, UITransform } from 'cc';
-import type { PanelRow, ScenePanelController, ScenePanelView } from '../ScenePanelController';
+import { fitRowsAboveHint, hiddenRowsBelow, type PanelRow, type ScenePanelController, type ScenePanelView } from '../ScenePanelController';
 import type { Rect } from '../ScenePanelController';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -42,6 +42,7 @@ const C_BACK = new Color(150, 70, 60, 255);
 const C_SCRIM = new Color(0, 0, 0, 110);
 const C_TEXT = new Color(255, 255, 255, 255);
 const C_SUB = new Color(190, 200, 220, 255);
+const C_MORE = new Color(12, 14, 22, 225);
 const LONG_PRESS_MS = 500;
 const DRAG_PX = 12;
 
@@ -68,6 +69,8 @@ export class LifePanelView {
     private readonly searchPlaceholder: Label;
     private readonly searchText: Label;
     private readonly emptyLabel: Label;
+    private readonly moreBox: Node;
+    private readonly moreLabel: Label;
     private readonly rowPool: RowNode[] = [];
     private readonly listArea: Node;
     private w = 0;
@@ -126,6 +129,10 @@ export class LifePanelView {
 
         this.listArea = newUiNode('LifeList', this.drawer);
         this.emptyLabel = makeLabel(this.drawer, 'Empty', 26, C_SUB);
+        // 「往下還有」提示：蓋在列表右下角、只畫不擋點擊（拖曳、滾輪照常）；建在列表之後，層級在列上面
+        this.moreBox = makeBox(this.drawer, 'MoreBelow', C_MORE);
+        this.moreLabel = makeLabel(this.moreBox, 'Text', 20, C_TEXT, 'right');
+        this.moreBox.active = false;
 
         this.fab = makeBox(root, 'LifeMapFab', C_FAB);
         this.fabLabel = makeLabel(this.fab, 'Text', 26, new Color(40, 24, 8, 255));
@@ -289,12 +296,31 @@ export class LifePanelView {
         if (view.canBackToAreas) items.push({ row: null, synthetic: 'backToAreas' });
         for (const r of view.rows) items.push({ row: r, synthetic: null });
 
-        const visRows = Math.max(1, L.visibleRows);
-        const perPage = visRows * cols;
-        const maxScroll = Math.max(0, Math.ceil(items.length / cols) - visRows);
+        // 提示條高度跟著列高走；有「往下還有」時，最底下那一列讓出提示條的位置，不被蓋住（例：溫泉列的「施工中」）
+        const hh = Math.max(30, Math.min(40, rowH * 0.6));
+        const hintBand = hh + 8;
+        const visFull = Math.max(1, L.visibleRows);
+        let visRows = visFull;
+        let maxScroll = Math.max(0, Math.ceil(items.length / cols) - visRows);
         this.scroll = Math.max(0, Math.min(maxScroll, this.scroll));
+        if (hiddenRowsBelow(items.length, cols, visRows, this.scroll) > 0) {
+            visRows = fitRowsAboveHint(visFull, list.h, rowH, hintBand);
+            maxScroll = Math.max(0, Math.ceil(items.length / cols) - visRows);
+            this.scroll = Math.max(0, Math.min(maxScroll, this.scroll));
+        }
+        const perPage = visRows * cols;
         const startIdx = this.scroll * cols;
         const count = Math.min(perPage, Math.max(0, items.length - startIdx));
+
+        // 下方還有列：右下角畫提示（寬高跟著列高與列表寬走，不寫死像素）
+        const more = hiddenRowsBelow(items.length, cols, visRows, this.scroll);
+        this.moreBox.active = more > 0;
+        if (more > 0) {
+            const hw = Math.min(list.w * 0.5, 280);
+            placeBox(this.moreBox, list.x + list.w - hw - 4, list.y + 4, hw, hh);
+            fitLabel(this.moreLabel, hw, hh, 10);
+            this.moreLabel.string = t('life.panel.moreBelow', String(more));
+        }
 
         this.emptyLabel.node.active = items.length === 0 && view.emptyKey !== null;
         if (this.emptyLabel.node.active) {
