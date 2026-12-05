@@ -120,7 +120,7 @@ export function createSeasonChronicleArchiveSuite(): TestSuite {
         assert.equals(1, popup.page);
         view = views[views.length - 1];
         assert.isTrue(view.enabled.btnCloseChronicle, '抉擇後往期頁可收起');
-        assert.equals('收起季報', view.texts.closeChronicleLabel, '可收起時是原字樣');
+        assert.equals('知道了', view.texts.closeChronicleLabel, '可收起時是「知道了」（PROG-2-10744）');
         assert.isTrue(view.texts.chronicleTitle.startsWith('【往期】'));
         assert.isTrue(view.texts.chronicleTitle.includes('第4季'));
         assert.isFalse(view.actives.btnEncounterA, '往期不能抉擇');

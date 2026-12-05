@@ -38,7 +38,8 @@ export const CHRONICLE_HEADINGS = Object.freeze({
     noGossip: '府中一切如常，並無新鮮軼事。',
     archivePrefix: '【往期】',
     expired: '未及抉擇，機緣已逝。',
-    close: '收起季報',
+    /** 純閱讀的關閉鍵統一為「知道了」（PROG-2-10744）；宿主套四語系譯文 */
+    close: '知道了',
     closeNeedChoice: '請先抉擇',
     closeBackToCurrent: '回本季抉擇',
     prev: '往期',
