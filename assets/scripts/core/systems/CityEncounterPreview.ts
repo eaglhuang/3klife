@@ -25,6 +25,7 @@ export const CITY_ENCOUNTER_PREVIEW_TEXTS = Object.freeze({
     goldName: { key: 'season_chronicle.preview.res.gold', fallback: '黃金' },
     foodName: { key: 'season_chronicle.preview.res.food', fallback: '糧草' },
     woodName: { key: 'season_chronicle.preview.res.wood', fallback: '木材' },
+    woodSource: { key: 'season_chronicle.preview.wood_source', fallback: '木材可從打勝仗的戰利品拿到' },
     leadCavalry: { key: 'season_chronicle.preview.gain.lead_cavalry', fallback: '主將騎兵適性會提升' },
     leadStr: { key: 'season_chronicle.preview.gain.lead_str', fallback: '主將武力會增加' },
     maxVitality: { key: 'season_chronicle.preview.gain.max_vitality', fallback: '全軍精力上限會提高' },
@@ -59,8 +60,12 @@ export function cityEncounterEffectPreview(effect: CityEncounterEffect, lookup?:
     const joiner = previewText(lookup, T.joiner);
     const costPart = costNames.length > 0 ? previewText(lookup, T.costs, costNames.join(joiner)) : '';
     const gainPart = gains.join(joiner);
-    if (costPart && gainPart) return previewText(lookup, T.costsAndGains, costPart, gainPart);
-    if (costPart) return costPart;
-    if (gainPart) return previewText(lookup, T.gainsOnly, gainPart);
-    return previewText(lookup, T.none);
+    let line: string;
+    if (costPart && gainPart) line = previewText(lookup, T.costsAndGains, costPart, gainPart);
+    else if (costPart) line = costPart;
+    else if (gainPart) line = previewText(lookup, T.gainsOnly, gainPart);
+    else return previewText(lookup, T.none);
+    // 需要木材的選項：補一句白話來源，只在該選項真的扣木材時出現
+    if ((effect.costWood ?? 0) > 0) line += `（${previewText(lookup, T.woodSource)}）`;
+    return line;
 }

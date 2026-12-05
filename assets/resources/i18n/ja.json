@@ -3927,5 +3927,6 @@
   "season_chronicle.preview.gain.lead_str": "主将の武力が上がる",
   "season_chronicle.preview.gain.max_vitality": "全軍の気力上限が上がる",
   "season_chronicle.preview.gain.elder_lifespan": "老将の寿命が延びる",
-  "season_chronicle.preview.gain.fame": "家の名声が上がる"
+  "season_chronicle.preview.gain.fame": "家の名声が上がる",
+  "season_chronicle.preview.wood_source": "木材は勝利した戦いの戦利品で手に入る"
 }

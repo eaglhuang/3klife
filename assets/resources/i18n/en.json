@@ -3995,5 +3995,6 @@
   "season_chronicle.preview.gain.lead_str": "the lead's strength rises",
   "season_chronicle.preview.gain.max_vitality": "the army's max vitality rises",
   "season_chronicle.preview.gain.elder_lifespan": "a veteran's lifespan extends",
-  "season_chronicle.preview.gain.fame": "house prestige rises"
+  "season_chronicle.preview.gain.fame": "house prestige rises",
+  "season_chronicle.preview.wood_source": "Wood can be found in loot from won battles"
 }
