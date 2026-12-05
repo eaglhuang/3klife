@@ -23,7 +23,14 @@ import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurtur
 
 interface FakeHost { node: { active: boolean } }
 
-const CHILD = { id: 'kid', name: '少主', age: 15, gender: 'M', fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30, vitality: 100, maxVitality: 100 } as unknown as GeneralConfig;
+// 資質 base 與揭曉（unveil）一致；缺 base 的項目學府結業不寫頂層五維
+const CHILD = {
+    id: 'kid', name: '少主', age: 15, gender: 'M', fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30, vitality: 100, maxVitality: 100,
+    dualLayerStats: {
+        str: { base: 30, current: 30 }, lea: { base: 30, current: 30 }, int: { base: 30, current: 30 },
+        pol: { base: 30, current: 30 }, cha: { base: 30, current: 30 },
+    },
+} as unknown as GeneralConfig;
 
 function makeSession(adapter: MemoryStorageAdapter): GameSession {
     const session = new GameSession();

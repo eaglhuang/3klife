@@ -9,7 +9,14 @@
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
+import { ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
+import { PROWESS_SCALE_VERSION, prowessOnNewScale, talentBaseOf } from './ProwessScale';
+
+/** 學府增益＝結業五維 − 入學初始值；舊快照沒有 initialStats 時整個結業值當增益（PROG-2-10779 (b) 舊存檔） */
+function academyGainOf(snapshot: Readonly<AcademyStateSnapshot>, key: (typeof ACADEMY_STAT_KEYS)[number]): number {
+    const initial = snapshot.initialStats?.[key];
+    return typeof initial === 'number' ? snapshot.stats[key] - initial : snapshot.stats[key];
+}
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
 
@@ -99,16 +106,22 @@ export function applyAcademyGraduation(
     const record = next as unknown as Record<string, number>;
     let statTotal = 0;
     for (const key of ACADEMY_STAT_KEYS) {
-        record[key] = snapshot.stats[key];
+        // 缺資質 base 的項目不覆寫頂層五維（戰場讀到頂層會不除 17，等於把原始學府值當戰場值）；總分仍用結業快照算評級
+        if (talentBaseOf(general, key) !== undefined) record[key] = snapshot.stats[key];
         statTotal += snapshot.stats[key];
     }
     // 學府結業的五維即「實力層」：同時寫進 dualLayerStats[key].prowess（資質 base／current 不動），
     // 屬分頁與名冊列表才讀得到畢業加成（PROG-2-10675）
     const layers: Record<string, Record<string, unknown>> = { ...((next.dualLayerStats ?? {}) as Record<string, Record<string, unknown>>) };
     for (const key of ACADEMY_STAT_KEYS) {
-        layers[key] = { ...(layers[key] ?? {}), prowess: snapshot.stats[key] };
+        // 新刻度（PROG-2-10779）：實力＝夾在 [資質×17, 資質×20] 的 資質×17＋學府增益（增益先夾 0..500）
+        // 缺資質 base：不換算、也不把未換算的學府增益寫進實力層（戰場 ÷17 會壓扁）；保留既有實力層，沒有就不寫
+        const talent = talentBaseOf(general, key);
+        if (talent === undefined) continue;
+        layers[key] = { ...(layers[key] ?? {}), prowess: prowessOnNewScale(talent, academyGainOf(snapshot, key), ACADEMY_STAT_CAP) };
     }
     next.dualLayerStats = layers as GeneralConfig['dualLayerStats'];
+    next.prowessScaleVersion = PROWESS_SCALE_VERSION;
     const known = next.learnedTactics ?? [];
     const newTactics = snapshot.learnedTactics.filter((t, i, arr) => arr.indexOf(t) === i && known.indexOf(t) < 0);
     if (!options.tacticsGrantedBySkillApi) next.learnedTactics = [...known, ...newTactics];

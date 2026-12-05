@@ -53,7 +53,7 @@ export function createSaveVersionSuite(): TestSuite {
         assert.equals('3.0.0', saveVersionOf({ schemaVersion: 3 }));
         assert.equals('1.0.0', saveVersionOf({}));
         assert.equals('1.0.0', saveVersionOf({ saveVersion: 'bogus' }));
-        assert.equals('1.1.0', SAVE_VERSION_LATEST);
+        assert.equals('1.2.0', SAVE_VERSION_LATEST);
     });
 
     suite.test('遷移鏈：從 1.0.0 依序跑 1.0.1、1.1.0，最後標記最新版', () => {

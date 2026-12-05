@@ -18,6 +18,7 @@ import { CLAN_TRADITION_TRAINING_BONUS } from './ClanTradition';
 import type { GeneralConfig, GeneralDualLayerStatConfig, GeneralGeneConfig, GeneralStatsConfig } from '../models/GeneralUnit';
 import type { MentorCard } from '../models/MentorCard';
 import { evaluateAwakeningTitle } from './AwakeningTitle';
+import { PROWESS_SCALE_VERSION, prowessOnNewScale, talentBaseOf } from './nurture/ProwessScale';
 import { RandomSource } from './GeneralAging';
 import { applyPassiveSave, passiveSavingsOfSupport, totalVitalitySave, type MentorPassiveSavings } from './MentorPassiveSavings';
 import type { UnveilingGeneral } from './Unveiling';
@@ -682,15 +683,28 @@ export function graduate(
     const rating = session.auto ? capAutoRating(ratingOfScore(ratingScore)) : ratingOfScore(ratingScore);
     const tags = graduationTags(session.prowess, child.careerClass);
 
+    // 實力層改新刻度（PROG-2-10779，12/05 PM 裁定同一公式）：增益夾 500、結果夾在 [資質×17, 資質×20]；資質取結業當下 base，寫定後不回頭重算
+    // 缺資質 base 的項目不換算、也不寫入未換算的培育增益（戰場 ÷17 會把它壓扁）：保留結業前的既有實力值，沒有則 0
+    const priorProwess = (child as { prowess?: Partial<Record<TrainingKind, number>> }).prowess;
+    const scaledProwess: Record<TrainingKind, number> = { ...session.prowess };
+    for (const kind of TRAINING_KINDS) {
+        const talent = talentBaseOf(child, kind);
+        if (talent !== undefined) {
+            scaledProwess[kind] = prowessOnNewScale(talent, session.prowess[kind]);
+        } else {
+            scaledProwess[kind] = priorProwess?.[kind] ?? child.dualLayerStats?.[kind]?.prowess ?? 0;
+        }
+    }
     const layers: Partial<Record<keyof GeneralStatsConfig, GeneralDualLayerStatConfig>> = { ...(child.dualLayerStats ?? {}) };
     for (const kind of TRAINING_KINDS) {
-        layers[kind] = { ...layers[kind], prowess: session.prowess[kind] };
+        layers[kind] = { ...layers[kind], prowess: scaledProwess[kind] };
     }
     const focus = [...TRAINING_KINDS].sort((a, b) => session.prowess[b] - session.prowess[a]).slice(0, 2);
     const general: NurtureGraduate = {
         ...child,
         dualLayerStats: layers,
-        prowess: { ...session.prowess },
+        prowess: { ...scaledProwess },
+        prowessScaleVersion: PROWESS_SCALE_VERSION,
         graduationRating: rating,
         graduatedSeason: season,
         nurtureTp: session.tp,

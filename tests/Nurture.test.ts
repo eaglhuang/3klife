@@ -3,6 +3,7 @@
  *
  * Unity 對照：等同 EditMode Test，不開 Scene 直接驗證純 C# 的養成規則。
  */
+import { prowessOnNewScale } from '../assets/scripts/core/systems/nurture/ProwessScale';
 import { TestSuite, assert } from './TestRunner';
 import {
     chooseFate,
@@ -740,9 +741,11 @@ export function createNurtureSuite(): TestSuite {
         const g = result.general;
         assert.equals(result.rating, g.graduationRating!);
         assert.equals(9, g.graduatedSeason!);
-        sameJson(done.prowess, g.prowess);
         for (const kind of TRAINING_KINDS) {
-            assert.equals(done.prowess[kind], g.dualLayerStats![kind]!.prowess!);
+            // 新刻度（PROG-2-10779）：培育實力 = 夾在 [資質×17, 資質×20] 的 資質×17＋增益（培育同一公式，增益夾 500）
+            const expected = prowessOnNewScale(child.dualLayerStats![kind]!.base!, done.prowess[kind]);
+            assert.equals(expected, g.dualLayerStats![kind]!.prowess!);
+            assert.equals(expected, (g.prowess as Record<string, number>)[kind]);
             assert.equals(child[kind] as number, g[kind] as number, `${kind} 資質層不變`);
         }
         assert.equals('s9', g.trainingProfile!.sourceSessionId!);

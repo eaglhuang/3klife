@@ -10,6 +10,7 @@
  * 舊資料在反序列化前先整理成新結構。
  */
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
+import { migrateGeneralProwessScale } from '../systems/nurture/ProwessScale';
 
 /**
  * 1.0.0 → 1.1.0：傳承系統批 0 一次性舊存檔遷移（PROG-2-10360）
@@ -104,12 +105,43 @@ export function migrateLineageToShimen110(raw: Record<string, unknown>): Record<
     return next;
 }
 
+/**
+ * 遞迴複製存檔，凡是帶 dualLayerStats 的物件（武將紀錄）都做實力層遷移。
+ * 名冊之外還有俘虜監獄（prison.pending／prisoners）等地方夾帶武將紀錄，都要一起遷；
+ * 培育會話的 prowess（純數字表、沒有 dualLayerStats）不符合條件，保持原值。
+ */
+function migrateGeneralRecordsDeep(node: unknown): unknown {
+    if (Array.isArray(node)) return node.map(migrateGeneralRecordsDeep);
+    if (!node || typeof node !== 'object') return node;
+    const copy: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+        copy[key] = migrateGeneralRecordsDeep(value);
+    }
+    if (copy.dualLayerStats && typeof copy.dualLayerStats === 'object') {
+        migrateGeneralProwessScale(copy);
+    }
+    return copy;
+}
+
+/**
+ * 1.1.0 → 1.2.0：實力層改新刻度（PROG-2-10779，12/04 PM 數值裁定）
+ * 全存檔中每筆武將紀錄（有 dualLayerStats 者）都遷移；每筆記 prowessScaleVersion，重跑不會再變（冪等）。
+ */
+export function migrateProwessScale120(raw: Record<string, unknown>): Record<string, unknown> {
+    return migrateGeneralRecordsDeep(raw) as Record<string, unknown>;
+}
+
 /** 依版號由舊到新排列的遷移步驟 */
 export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
     {
         from: '1.0.0',
         to: '1.1.0',
         migrate: migrateLineageToShimen110,
+    },
+    {
+        from: '1.1.0',
+        to: '1.2.0',
+        migrate: migrateProwessScale120,
     },
 ];
 

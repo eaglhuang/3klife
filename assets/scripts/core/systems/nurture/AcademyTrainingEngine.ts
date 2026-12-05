@@ -135,6 +135,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         inheritSeedHex: deriveInheritSeedHex(seed),
         sessionCrashCounter: 0,
         stats: clampAcademyStats(admission.initialStats),
+        initialStats: clampAcademyStats(admission.initialStats),
         learnedTactics: [],
         learnedTraits: [],
         gimmickStatePayload: gimmick ? gimmick.initGimmickState(seed) : {},

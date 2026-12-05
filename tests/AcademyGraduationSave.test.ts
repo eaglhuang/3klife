@@ -11,7 +11,14 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { applyAcademyGraduation, displayProwessOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
-const CHILD = { id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'] } as unknown as GeneralConfig;
+// 資質 base 與揭曉（unveil）一致；缺 base 的項目學府結業不寫實力層與頂層五維
+const CHILD = {
+    id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'],
+    dualLayerStats: {
+        str: { base: 30, current: 30 }, lea: { base: 30, current: 30 }, int: { base: 30, current: 30 },
+        pol: { base: 30, current: 30 }, cha: { base: 30, current: 30 },
+    },
+} as unknown as GeneralConfig;
 
 function snapshot(overrides: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     return {
@@ -70,8 +77,10 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         } as unknown as GeneralConfig;
         const result = applyAcademyGraduation(base, snapshot());
         const layers = result.general.dualLayerStats as Record<string, { base?: number; current?: number; prowess?: number }>;
-        assert.equals(210, layers.str.prowess!);
-        assert.equals(150, layers.int.prowess!);
+        // 新刻度（PROG-2-10779）：str 資質 34，保底 578、上限 680；增益 210 → 夾到上限 680
+        assert.equals(680, layers.str.prowess!);
+        // int 資質 75：保底 1275，增益 150 → 1425（上限 1500）
+        assert.equals(1425, layers.int.prowess!);
         assert.equals(34, layers.str.base!);
         assert.equals(75, layers.int.current!);
     });

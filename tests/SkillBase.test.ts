@@ -22,7 +22,13 @@ import type { HolderRef, SkillDef, SkillLearnAuthority } from '../assets/scripts
 const HOLDER: HolderRef = { kind: 'general', id: 'g1' };
 
 function general(extra: Partial<GeneralConfig> = {}): GeneralConfig {
-    return { id: 'g1', name: '測試', str: 30, lea: 30, int: 30, pol: 30, cha: 30, ...extra } as unknown as GeneralConfig;
+    // 資質 base／current 與揭曉（unveil）一致；學府結業只對有 base 的項目寫回頂層五維
+    const layer = (v: number) => ({ base: v, current: v, revelationLevel: 'EXACT' });
+    return {
+        id: 'g1', name: '測試', str: 30, lea: 30, int: 30, pol: 30, cha: 30,
+        dualLayerStats: { str: layer(30), lea: layer(30), int: layer(30), pol: layer(30), cha: layer(30) },
+        ...extra,
+    } as unknown as GeneralConfig;
 }
 
 function makeRoster(g: GeneralConfig) {

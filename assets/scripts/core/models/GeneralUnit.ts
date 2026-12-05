@@ -418,6 +418,8 @@ export interface GeneralConfig {
   characterCategory?: CharacterCategory;
   storyStripCells?: GeneralDetailStoryCellConfig[];
   dualLayerStats?: Partial<Record<keyof GeneralStatsConfig, GeneralDualLayerStatConfig>>;
+  /** 實力層刻度版本（PROG-2-10779）：2 = 資質×17 保底、資質×20 上限；缺值 = 舊刻度，讀檔時遷移一次 */
+  prowessScaleVersion?: number;
   profilePresentation?: GeneralProfilePresentationConfig;
   trainingProfile?: GeneralTrainingProfileConfig;
   spiritFamilyState?: SpiritFamilyStateConfig;
