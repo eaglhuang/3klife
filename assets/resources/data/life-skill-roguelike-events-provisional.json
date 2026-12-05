@@ -1,0 +1,459 @@
+{
+  "schema": "life-skill-roguelike-events.v1",
+  "provisional": true,
+  "_note": "包 11 暫定草案：五項技能各 3 回合 x 3 事件 x 2-3 選項，銜接 #2980 最小練習引擎。",
+  "events": [
+    {
+      "skillId": "smithing",
+      "round": 1,
+      "eventId": "smithing_r1_e1",
+      "text": "爐火剛燒旺，鐵塊邊角卻帶點雜質，要先怎麼處理？",
+      "options": [
+        { "id": "opt_a", "text": "多敲兩輪把雜質逼出來", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接進火省點體力", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 0 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 1,
+      "eventId": "smithing_r1_e2",
+      "text": "風箱拉起來有點卡頓，師傅在旁邊看著你。",
+      "options": [
+        { "id": "opt_a", "text": "穩穩控制風量慢慢升溫", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 1 },
+        { "id": "opt_b", "text": "用力猛拉想一次燒紅", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 4 },
+        { "id": "opt_c", "text": "照平常節奏拉風箱", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 1,
+      "eventId": "smithing_r1_e3",
+      "text": "挑選今天要用的鐵鎚，架上有重鎚也有輕鎚。",
+      "options": [
+        { "id": "opt_a", "text": "拿順手的中號鐵鎚", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "挑戰重鎚練手勁", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 4 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 2,
+      "eventId": "smithing_r2_e1",
+      "text": "鐵胚燒到亮紅，準備折疊鍛打。",
+      "options": [
+        { "id": "opt_a", "text": "多折一次求細密", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 3 },
+        { "id": "opt_b", "text": "照標準次數敲打定型", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 2,
+      "eventId": "smithing_r2_e2",
+      "text": "敲到一半發現刀背稍微歪了一點。",
+      "options": [
+        { "id": "opt_a", "text": "回爐再燒微調回來", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "硬敲過去賭它能正", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 2,
+      "eventId": "smithing_r2_e3",
+      "text": "學徒端來一桶冷水與一桶油，問你要用哪種？",
+      "options": [
+        { "id": "opt_a", "text": "用油慢慢降溫保韌性", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "用冷水急冷拚硬度", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 3 },
+        { "id": "opt_c", "text": "先放著自然冷卻一會", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 3,
+      "eventId": "smithing_r3_e1",
+      "text": "最後開鋒磨刃，決定這把成品的成色。",
+      "options": [
+        { "id": "opt_a", "text": "換細磨石慢慢推刃", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 3 },
+        { "id": "opt_b", "text": "粗磨開鋒快點收工", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 3,
+      "eventId": "smithing_r3_e2",
+      "text": "刃口已經亮了，要再做一次收尾檢查嗎？",
+      "options": [
+        { "id": "opt_a", "text": "逐段檢查重心與刃線", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接擦油包起來", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "smithing",
+      "round": 3,
+      "eventId": "smithing_r3_e3",
+      "text": "收工前發現木柄還有一點鬆動。",
+      "options": [
+        { "id": "opt_a", "text": "重新敲緊木楔固定", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "纏一圈麻繩先頂著", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 1,
+      "eventId": "fishing_r1_e1",
+      "text": "來到河邊，今天水流比平常急一點。",
+      "options": [
+        { "id": "opt_a", "text": "改找迴流平緩的石灣", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接甩竿試試急流區", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 1,
+      "eventId": "fishing_r1_e2",
+      "text": "餌料盒裡有蚯蚓跟麥香餌，今天用哪一種？",
+      "options": [
+        { "id": "opt_a", "text": "用蚯蚓穩穩釣底層魚", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 1 },
+        { "id": "opt_b", "text": "用麥香餌吸引大魚群", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 1,
+      "eventId": "fishing_r1_e3",
+      "text": "水面偶爾冒出幾串氣泡，像是有魚在附近。",
+      "options": [
+        { "id": "opt_a", "text": "先撒一把碎餌打窩", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "馬上拋竿免得魚跑掉", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 2,
+      "eventId": "fishing_r2_e1",
+      "text": "浮標輕輕點了兩下，還沒完全沉下去。",
+      "options": [
+        { "id": "opt_a", "text": "忍住再等它拖沉浮標", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "立刻揚竿搶第一時間", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 2 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 2,
+      "eventId": "fishing_r2_e2",
+      "text": "魚上鉤了，但力道很大一直往水草裡鑽。",
+      "options": [
+        { "id": "opt_a", "text": "順著魚勢放線消耗體力", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 3 },
+        { "id": "opt_b", "text": "硬拉回來怕它鑽進草叢", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 2 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 2,
+      "eventId": "fishing_r2_e3",
+      "text": "魚線突然有點鬆，不知道是不是脫鉤了。",
+      "options": [
+        { "id": "opt_a", "text": "輕收半圈線確認手感", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "用力一抽試試看", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 3,
+      "eventId": "fishing_r3_e1",
+      "text": "魚已經拉到岸邊，準備起魚。",
+      "options": [
+        { "id": "opt_a", "text": "拿抄網穩穩撈起來", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接用釣竿飛上岸", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 3,
+      "eventId": "fishing_r3_e2",
+      "text": "水桶快滿了，河心好像還有一尾大魚翻花。",
+      "options": [
+        { "id": "opt_a", "text": "見好就收整理漁獲", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 1 },
+        { "id": "opt_b", "text": "再多拋一竿拚大物", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "fishing",
+      "round": 3,
+      "eventId": "fishing_r3_e3",
+      "text": "收竿時發現釣鉤有點鈍了。",
+      "options": [
+        { "id": "opt_a", "text": "順手磨尖擦乾收好", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "先收進工具箱下次再說", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 0 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 1,
+      "eventId": "cooking_r1_e1",
+      "text": "備料時發現青菜葉尾有點老，怎麼處理？",
+      "options": [
+        { "id": "opt_a", "text": "挑掉老葉只留嫩心", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "全部切碎一起下鍋", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 0 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 1,
+      "eventId": "cooking_r1_e2",
+      "text": "肉塊要切丁還是切片，影響等等受熱均勻。",
+      "options": [
+        { "id": "opt_a", "text": "仔細修整切得大小一致", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "隨手快切趕快開火", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 1,
+      "eventId": "cooking_r1_e3",
+      "text": "起鍋前要先爆香蔥薑蒜嗎？",
+      "options": [
+        { "id": "opt_a", "text": "小火慢慢煸出香氣", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "大火快炒省時間", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 2,
+      "eventId": "cooking_r2_e1",
+      "text": "湯汁開始滾了，油煙突然變大。",
+      "options": [
+        { "id": "opt_a", "text": "轉中小火慢慢收汁", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "維持大火猛炒到底", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 2,
+      "eventId": "cooking_r2_e2",
+      "text": "試喝一口發現味道好像淡了一點。",
+      "options": [
+        { "id": "opt_a", "text": "補半匙鹽再拌勻試味", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "多加一匙醬油提色提味", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 2 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 2,
+      "eventId": "cooking_r2_e3",
+      "text": "鍋邊有點沾鍋跡象，怎麼救？",
+      "options": [
+        { "id": "opt_a", "text": "沿鍋邊淋一點熱水刮開", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "用力翻炒直接蓋過去", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 3,
+      "eventId": "cooking_r3_e1",
+      "text": "準備起鍋裝盤，要怎麼收尾？",
+      "options": [
+        { "id": "opt_a", "text": "關火淋點香油再擺盤", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接盛進大碗端上桌", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 3,
+      "eventId": "cooking_r3_e2",
+      "text": "盤邊滴了一點湯汁，要不要擦掉？",
+      "options": [
+        { "id": "opt_a", "text": "用乾淨布擦亮盤緣", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "趁熱先上菜比較重要", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "cooking",
+      "round": 3,
+      "eventId": "cooking_r3_e3",
+      "text": "最後撒上一點蔥花或芝麻點綴。",
+      "options": [
+        { "id": "opt_a", "text": "細細撒勻讓賣相更好", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "原味就好不另加料", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 0 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 1,
+      "eventId": "medicine_r1_e1",
+      "text": "藥簍裡有兩株葉片很像的草藥，要仔細分辨。",
+      "options": [
+        { "id": "opt_a", "text": "對照藥典葉脈逐株挑揀", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "憑經驗大概抓一把", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 1,
+      "eventId": "medicine_r1_e2",
+      "text": "藥材剛採回來還帶點露水，先怎麼處理？",
+      "options": [
+        { "id": "opt_a", "text": "先晾乾水分再切片", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接下藥臼搗碎", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 1,
+      "eventId": "medicine_r1_e3",
+      "text": "秤藥時發現甘草多了一錢，怎麼辦？",
+      "options": [
+        { "id": "opt_a", "text": "重新秤準照方子來", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 1 },
+        { "id": "opt_b", "text": "甘草溫和直接一起熬", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 2 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 2,
+      "eventId": "medicine_r2_e1",
+      "text": "藥罐開始冒白煙，火候要怎麼拿捏？",
+      "options": [
+        { "id": "opt_a", "text": "先武火煮滾再轉文火慢熬", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "全程大火快速收汁", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 2 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 2,
+      "eventId": "medicine_r2_e2",
+      "text": "藥湯表面浮起一層細沫。",
+      "options": [
+        { "id": "opt_a", "text": "用竹勺輕輕撇去浮沫", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "怕漏藥效直接攪勻", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 2,
+      "eventId": "medicine_r2_e3",
+      "text": "聞到藥味已經出來，但湯色還偏淡。",
+      "options": [
+        { "id": "opt_a", "text": "多蓋鍋燜個十息", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "直接準備過濾起鍋", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 3,
+      "eventId": "medicine_r3_e1",
+      "text": "最後過濾藥渣，紗布有單層跟雙層。",
+      "options": [
+        { "id": "opt_a", "text": "用雙層細紗布慢慢濾淨", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "單層快濾趁熱裝瓶", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 3,
+      "eventId": "medicine_r3_e2",
+      "text": "藥丸搓好準備收進瓷瓶。",
+      "options": [
+        { "id": "opt_a", "text": "等完全放涼再封蠟蓋", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "微溫時先裝瓶省事", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 0 }
+      ]
+    },
+    {
+      "skillId": "medicine",
+      "round": 3,
+      "eventId": "medicine_r3_e3",
+      "text": "最後要在瓶身貼上藥名與日期嗎？",
+      "options": [
+        { "id": "opt_a", "text": "寫清楚藥性與配製日期", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "自己記得就好不用貼", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 0 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 1,
+      "eventId": "calligraphy_r1_e1",
+      "text": "開寫前要先研墨，硯台裡的水好像多了一點。",
+      "options": [
+        { "id": "opt_a", "text": "多磨幾圈把墨調濃", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "淡墨直接試筆練手感", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 1,
+      "eventId": "calligraphy_r1_e2",
+      "text": "鋪好宣紙，要先壓鎮紙還是先折格線？",
+      "options": [
+        { "id": "opt_a", "text": "折好格線再壓鎮紙", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "憑眼力直接開寫", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 1,
+      "eventId": "calligraphy_r1_e3",
+      "text": "毛筆剛泡開，筆鋒還有一點分岔。",
+      "options": [
+        { "id": "opt_a", "text": "在硯邊順好筆鋒再落紙", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 1 },
+        { "id": "opt_b", "text": "直接寫兩筆讓它自己順", "outcomeMultiplierDelta": -0.05, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 2,
+      "eventId": "calligraphy_r2_e1",
+      "text": "寫到轉折筆畫，手腕有點僵硬。",
+      "options": [
+        { "id": "opt_a", "text": "停半拍換口氣再提筆轉折", "outcomeMultiplierDelta": 0.15, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "一氣呵成帶過去", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 3 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 2,
+      "eventId": "calligraphy_r2_e2",
+      "text": "有個字墨水稍微多了一點，快要暈開。",
+      "options": [
+        { "id": "opt_a", "text": "收筆加快並調整下一字間距", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "照原本速度繼續寫", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 2,
+      "eventId": "calligraphy_r2_e3",
+      "text": "臨摹到一半，發現前面幾字偏小了。",
+      "options": [
+        { "id": "opt_a", "text": "順勢維持小字讓整篇統一", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "後面改回大字補救", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 3,
+      "eventId": "calligraphy_r3_e1",
+      "text": "整篇寫完準備落款蓋印。",
+      "options": [
+        { "id": "opt_a", "text": "等墨乾透再蓋印章", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "趁墨還濕直接蓋印", "outcomeMultiplierDelta": -0.1, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 3,
+      "eventId": "calligraphy_r3_e2",
+      "text": "收筆後要對照原帖檢視嗎？",
+      "options": [
+        { "id": "opt_a", "text": "逐字比對筆勢記下缺點", "outcomeMultiplierDelta": 0.1, "bonusExpDelta": 3 },
+        { "id": "opt_b", "text": "先收起來明天再看", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 1 }
+      ]
+    },
+    {
+      "skillId": "calligraphy",
+      "round": 3,
+      "eventId": "calligraphy_r3_e3",
+      "text": "洗筆時發現筆根還卡著一點宿墨。",
+      "options": [
+        { "id": "opt_a", "text": "多換一次清水洗淨掛好", "outcomeMultiplierDelta": 0.05, "bonusExpDelta": 2 },
+        { "id": "opt_b", "text": "簡單涮兩下先放著", "outcomeMultiplierDelta": 0.0, "bonusExpDelta": 0 }
+      ]
+    }
+  ]
+}

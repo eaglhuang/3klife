@@ -1,0 +1,17 @@
+{
+  "schema": "life-skill-practice-quota-growth.v1",
+  "provisional": true,
+  "_note": "包 11 暫定表：依技能等級 1-10 決定每季練習次數上限，首季 Lv.1 給 3 次以確保新手體驗。",
+  "levels": [
+    { "level": 1, "quarterlyQuota": 3 },
+    { "level": 2, "quarterlyQuota": 3 },
+    { "level": 3, "quarterlyQuota": 4 },
+    { "level": 4, "quarterlyQuota": 4 },
+    { "level": 5, "quarterlyQuota": 5 },
+    { "level": 6, "quarterlyQuota": 5 },
+    { "level": 7, "quarterlyQuota": 6 },
+    { "level": 8, "quarterlyQuota": 6 },
+    { "level": 9, "quarterlyQuota": 7 },
+    { "level": 10, "quarterlyQuota": 8 }
+  ]
+}
