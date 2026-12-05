@@ -1219,8 +1219,8 @@ export class BattleUIBridge {
     this.highlights.observePlayerDamage(data.damage, attacker ? data.attackerId : null, name);
   }
 
-  /** 戰法分組特效命中格（PROG-2-10138）：先記下，等蓄力結束的 _presentGeneralSkillUsed 取走才播（只留最新一筆） */
-  private _onTacticHitVfx(data: { skillId: string; group: TacticVfxGroup; cells: { lane: number; depth: number }[] }): void {
+  /** 戰法命中格（PROG-2-10138；奧義 group 為 null）：先記下，等蓄力結束的 _presentGeneralSkillUsed 依 skillId 取走（連續施放各自保留） */
+  private _onTacticHitVfx(data: { skillId: string; group: TacticVfxGroup | null; cells: { lane: number; depth: number }[] }): void {
     setPendingTacticHit({ skillId: data.skillId, group: data.group, cells: data.cells });
   }
 
@@ -1308,7 +1308,8 @@ export class BattleUIBridge {
       key => !!services().effect.getEffectDef(key));
     // PROG-2-10138：非奧義戰法有歸類就播分組特效（命中格＋餘韻），不再疊通用光效；沒歸類或播不出來退回通用光效
     const fxGroup = data.sourceType === SkillSourceType.Ultimate ? null : tacticVfxGroupOf(skillId);
-    const pending = fxGroup ? takePendingTacticHit(skillId) : null;
+    // 命中格不論奧義或分組戰法都要取走（奧義只用來亮受影響反應，分組戰法另播命中特效）
+    const pending = takePendingTacticHit(skillId);
     const grouped = fxGroup ? (this.ctx.unitRenderer?.playTacticHit(fxGroup, data.faction, pending?.cells ?? []) ?? 0) > 0 : false;
     // PROG-2-10317：放招瞬間——爆發、鏡頭震、頓格、受影響單位反應；奧義再加衝擊波／速度線／暗幕／命中大字（立繪分鏡已播完才會走到這裡，不會互蓋）
     this.ctx.unitRenderer?.playCastRelease?.({

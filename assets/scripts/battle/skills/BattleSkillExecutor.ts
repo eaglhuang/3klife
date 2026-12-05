@@ -31,7 +31,7 @@ export class BattleSkillExecutor {
     // 只有套用成功才回報代號；被阻擋或未套用的施放回空清單（PROG-2-0772）
     if (result.applied) this.applyFireAttackAftermath(request.battleSkillId, result, context);
     if (result.applied) this.emitGridVfx(request.battleSkillId, result, context);
-    if (result.applied && request.sourceType !== SkillSourceType.Ultimate) this.emitTacticHit(request.battleSkillId, result, context);
+    if (result.applied) this.emitTacticHit(request.battleSkillId, request.sourceType, result, context);
     const moduleTags = result.applied ? moduleTagsOfSkill(resolveBattleSkillProfile(request.battleSkillId)) : [];
     return { ...result, moduleTags };
   }
@@ -54,13 +54,15 @@ export class BattleSkillExecutor {
   }
 
   /**
-   * 戰法分組特效的命中格（PROG-2-10138）：只算非奧義的戰法；受影響單位所在格去重、截到上限後送給 View，
+   * 戰法分組特效的命中格（PROG-2-10138）：非奧義且有歸類的戰法帶分組；奧義不帶分組（group 為 null）但仍送格子，供蓄力結束時的受影響反應使用。受影響單位所在格去重、截到上限後送給 View，
    * 蓄力結束時才在這些格播命中特效。沒歸類的戰法或沒有受影響單位不送（View 退回只在施放者身上播）。
    */
-  private emitTacticHit(skillId: string, result: SkillExecutionResult, context: BattleSkillExecutionContext): void {
+  private emitTacticHit(skillId: string, sourceType: SkillSourceType, result: SkillExecutionResult, context: BattleSkillExecutionContext): void {
     if (!context.emitTacticHit) return;
-    const group = tacticVfxGroupOf(skillId);
-    if (!group) return;
+    // 奧義沒有分組特效，但仍要送受影響格子（group 為 null），讓蓄力結束時播既有受影響反應
+    const ultimate = sourceType === SkillSourceType.Ultimate;
+    const group = ultimate ? null : tacticVfxGroupOf(skillId);
+    if (!group && !ultimate) return;
     const cells: { lane: number; depth: number }[] = [];
     for (const delta of result.deltas) {
       if (!delta.unitUid) continue;

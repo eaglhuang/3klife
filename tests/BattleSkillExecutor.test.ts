@@ -324,5 +324,31 @@ export function createBattleSkillExecutorSuite(): TestSuite {
         assert.equals(1, bundle.resetLog[0].extraActions);
     });
 
+    suite.test('奧義套用成功會送出受影響格子（group 為 null）', () => {
+        const executor = createDefaultBattleSkillExecutor();
+        const anchor = createTestUnit('enemy-anchor', Faction.Enemy, 2, 3);
+        const leftWing = createTestUnit('enemy-left', Faction.Enemy, 1, 4);
+        const rightWing = createTestUnit('enemy-right', Faction.Enemy, 3, 4);
+        const bundle = createBattleSkillTestContext({
+            playerGeneral: createTestGeneral('lu-bu-proxy', Faction.Player, { str: 130, lea: 95 }),
+            enemyGeneral: createTestGeneral('enemy-general', Faction.Enemy),
+            units: [anchor, leftWing, rightWing],
+        });
+        const emitted: { skillId: string; group: string | null; cells: { lane: number; depth: number }[] }[] = [];
+        bundle.context.emitTacticHit = (skillId, group, cells) => {
+            emitted.push({ skillId, group, cells: cells.map(c => ({ lane: c.lane, depth: c.depth })) });
+        };
+
+        const result = executor.execute(
+            createRequest('lu-bu-rampage', Faction.Player, BattleSkillTargetMode.Fan, 'enemy-anchor', undefined, SkillSourceType.Ultimate),
+            bundle.context,
+        );
+        assert.isTrue(result.applied);
+        assert.lengthEquals(1, emitted);
+        assert.equals('lu-bu-rampage', emitted[0].skillId);
+        assert.equals(null, emitted[0].group);
+        assert.lengthEquals(3, emitted[0].cells);
+    });
+
     return suite;
 }
