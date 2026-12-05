@@ -114,9 +114,10 @@ export function applyAcademyGraduation(
     const layers: Record<string, Record<string, unknown>> = { ...((next.dualLayerStats ?? {}) as Record<string, Record<string, unknown>>) };
     for (const key of ACADEMY_STAT_KEYS) {
         // 新刻度（PROG-2-10779）：實力＝夾在 [資質×17, 資質×20] 的 資質×17＋學府增益（增益先夾 0..500）
+        // 缺資質 base：不換算、也不把未換算的學府增益寫進實力層（戰場 ÷17 會壓扁）；保留既有實力層，沒有就不寫
         const talent = talentBaseOf(general, key);
-        const prowess = talent === undefined ? snapshot.stats[key] : prowessOnNewScale(talent, academyGainOf(snapshot, key), ACADEMY_STAT_CAP);
-        layers[key] = { ...(layers[key] ?? {}), prowess };
+        if (talent === undefined) continue;
+        layers[key] = { ...(layers[key] ?? {}), prowess: prowessOnNewScale(talent, academyGainOf(snapshot, key), ACADEMY_STAT_CAP) };
     }
     next.dualLayerStats = layers as GeneralConfig['dualLayerStats'];
     next.prowessScaleVersion = PROWESS_SCALE_VERSION;

@@ -15,6 +15,8 @@ import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/A
 import { migrateProwessScale120 } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { graduate } from '../assets/scripts/core/systems/NurtureSystem';
+import type { UnveilingGeneral } from '../assets/scripts/core/systems/Unveiling';
 
 export function createProwessScaleSuite(): TestSuite {
     const suite = new TestSuite('ProwessScale (實力層新刻度 PROG-2-10779)');
@@ -115,6 +117,42 @@ export function createProwessScaleSuite(): TestSuite {
         const layers = result.general.dualLayerStats as Record<string, { prowess: number }>;
         // 60×17=1020，增益 500 → 1520，上限 60×20=1200 → 1200
         assert.equals(1200, layers.str.prowess);
+    });
+
+    suite.test('學府結業：缺資質 base 的項目不寫入未換算增益（戰場 ÷17 會壓扁）；有 base 的項目照常換算', () => {
+        const general = {
+            id: 'child-d', str: 60, lea: 60, int: 60, pol: 60, cha: 60,
+            dualLayerStats: { lea: { base: 60, current: 60 }, int: { base: 60, current: 60 }, pol: { base: 60, current: 60 }, cha: { base: 60, current: 60 } },
+        } as unknown as GeneralConfig;
+        const snapshot = {
+            graduated: true, childId: 'child-d',
+            stats: { str: 500, lea: 60, int: 60, pol: 60, cha: 60 },
+            learnedTactics: [], learnedTraits: [],
+        } as unknown as AcademyStateSnapshot;
+        const result = applyAcademyGraduation(general, snapshot);
+        const layers = result.general.dualLayerStats as Record<string, { prowess?: number } | undefined>;
+        assert.equals(undefined, layers.str?.prowess, '缺 base 的 str 不寫實力層');
+        // 無 initialStats 時增益＝整個結業值 60；60×17=1020＋60＝1080（≤ 上限 1200）
+        assert.equals(1080, layers.lea?.prowess);
+    });
+
+    suite.test('培育結業：缺資質 base 的項目保留結業前實力值，不寫入未換算培育增益；有 base 的項目照常換算', () => {
+        const child = {
+            id: 'child-e', str: 60, lea: 60, int: 60, pol: 60, cha: 60,
+            dualLayerStats: { lea: { base: 60, current: 60 }, int: { base: 60, current: 60 }, pol: { base: 60, current: 60 }, cha: { base: 60, current: 60 } },
+            prowess: { str: 77 },
+        } as unknown as UnveilingGeneral;
+        const session = {
+            sessionId: 's-e', childId: 'child-e', status: 'completed', auto: false,
+            prowess: { str: 300, lea: 40, int: 40, pol: 40, cha: 40 },
+            negativeFactors: [], tp: 0, totalTp: 0,
+        } as unknown as Parameters<typeof graduate>[0];
+        const result = graduate(session, child);
+        const layers = result.general.dualLayerStats as Record<string, { prowess?: number } | undefined>;
+        assert.equals(77, layers.str?.prowess, '缺 base 的 str 保留結業前值 77，不寫入培育增益 300');
+        assert.equals(77, result.general.prowess?.str);
+        // 60×17=1020＋增益 40＝1060（≤ 上限 1200）
+        assert.equals(1060, layers.lea?.prowess);
     });
 
     return suite;
