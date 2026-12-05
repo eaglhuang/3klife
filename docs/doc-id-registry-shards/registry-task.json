@@ -19284,13 +19284,31 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3680",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10755.md",
+    "title": "[PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3691",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
     "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
     "category": "task"
   },
   {
-    "id": "doc_task_3694",
+    "id": "doc_task_3701",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
+    "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3708",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
+    "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3738",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
     "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
     "category": "task"
