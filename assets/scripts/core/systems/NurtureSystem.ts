@@ -683,7 +683,7 @@ export function graduate(
     const rating = session.auto ? capAutoRating(ratingOfScore(ratingScore)) : ratingOfScore(ratingScore);
     const tags = graduationTags(session.prowess, child.careerClass);
 
-    // 實力層改新刻度（PROG-2-10772，12/05 PM 裁定同一公式）：增益夾 500、結果夾在 [資質×17, 資質×20]；資質取結業當下 base，寫定後不回頭重算
+    // 實力層改新刻度（PROG-2-10779，12/05 PM 裁定同一公式）：增益夾 500、結果夾在 [資質×17, 資質×20]；資質取結業當下 base，寫定後不回頭重算
     const scaledProwess: Record<TrainingKind, number> = { ...session.prowess };
     for (const kind of TRAINING_KINDS) {
         const talent = talentBaseOf(child, kind);

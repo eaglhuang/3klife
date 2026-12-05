@@ -84,7 +84,7 @@ export interface AcademyStateSnapshot {
     /** 雙年開獎／結業印記專用種子（與訓練路徑無關，防重修刷結果，PROG-2-9182）；舊快照沒有此欄位 */
     inheritSeedHex?: string;
     sessionCrashCounter: number;
-    /** 入學時的五維初始值（＝入學的資質面值）；結業時 stats − initialStats 才是學府增益（PROG-2-10772）。舊快照沒有此欄位，結業時把 stats 當增益。 */
+    /** 入學時的五維初始值（＝入學的資質面值）；結業時 stats − initialStats 才是學府增益（PROG-2-10779）。舊快照沒有此欄位，結業時把 stats 當增益。 */
     initialStats?: AcademyStats;
     stats: AcademyStats;
     learnedTactics: string[];

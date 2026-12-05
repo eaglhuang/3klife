@@ -1,5 +1,5 @@
 /**
- * ProwessScale — 實力層新刻度（資質×17 保底、資質×20 上限）與舊存檔遷移（PROG-2-10772）
+ * ProwessScale — 實力層新刻度（資質×17 保底、資質×20 上限）與舊存檔遷移（PROG-2-10779）
  *
  * Unity 對照：EditMode Test 驗證曲線邊界與存檔升級的冪等性。
  */
@@ -12,11 +12,12 @@ import {
     talentBaseOf,
 } from '../assets/scripts/core/systems/nurture/ProwessScale';
 import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { migrateProwessScale120 } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 export function createProwessScaleSuite(): TestSuite {
-    const suite = new TestSuite('ProwessScale (實力層新刻度 PROG-2-10772)');
+    const suite = new TestSuite('ProwessScale (實力層新刻度 PROG-2-10779)');
 
     suite.test('新刻度：保底資質×17、上限資質×20，增益先夾 0..500', () => {
         assert.equals(1700, prowessOnNewScale(100, 0));
@@ -59,6 +60,21 @@ export function createProwessScaleSuite(): TestSuite {
         assert.equals(1600, (record.prowess as Record<string, number>).str);
         migrateGeneralProwessScale(record);
         assert.equals(once, JSON.stringify(record), '已有版本旗標的紀錄再跑一次不變');
+    });
+
+    suite.test('存檔遷移涵蓋俘虜監獄內的武將紀錄；培育會話的 prowess 數字表不動', () => {
+        const raw = {
+            saveVersion: '1.1.0',
+            roster: [],
+            prison: { pending: [{ general: { id: 'p1', dualLayerStats: { str: { base: 80, prowess: 300 } } } }] },
+            nurture: { sessions: [{ sessionId: 's1', prowess: { str: 300 } }] },
+        };
+        const migrated = migrateProwessScale120(raw as unknown as Record<string, unknown>) as unknown as {
+            prison: { pending: { general: { dualLayerStats: { str: { prowess: number } } } }[] };
+            nurture: { sessions: { prowess: { str: number } }[] };
+        };
+        assert.equals(1600, migrated.prison.pending[0].general.dualLayerStats.str.prowess, '監獄內武將的實力層要遷到新刻度');
+        assert.equals(300, migrated.nurture.sessions[0].prowess.str, '培育會話的增益原值不動');
     });
 
     suite.test('學府結業：實力 = 夾在 [資質×17, 資質×20] 的資質×17＋增益（增益 = 結業值 − 入學初始值）', () => {
