@@ -19282,5 +19282,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
     "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3680",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10755.md",
+    "title": "[PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205）",
+    "category": "task"
   }
 ]
