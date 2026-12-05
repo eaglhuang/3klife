@@ -14,6 +14,80 @@ import {
 } from '../assets/scripts/core/systems/BattleTouchEnlarge';
 import { designToScreenScale } from '../assets/scripts/ui/core/TouchTargetMin';
 import dataJson from '../assets/resources/data/battle-touch-enlarge.json';
+import actionLayoutJson from '../assets/resources/ui-spec/layouts/action-command-main.json';
+import battleLogLayoutJson from '../assets/resources/ui-spec/layouts/battle-log-main.json';
+
+interface LayoutNodeLike {
+    name?: string;
+    width?: number;
+    height?: number;
+    widget?: Record<string, number | string>;
+    children?: LayoutNodeLike[];
+}
+
+interface CssRect { x: number; y: number; w: number; h: number }
+
+/** 在版面 JSON 任意層級以名稱深度優先尋找（layout 檔的包裝層級不固定） */
+function findLayoutNode(node: unknown, name: string): LayoutNodeLike | null {
+    if (!node || typeof node !== 'object') return null;
+    if (!Array.isArray(node) && (node as LayoutNodeLike).name === name) return node as LayoutNodeLike;
+    for (const value of Object.values(node as Record<string, unknown>)) {
+        const hit = findLayoutNode(value, name);
+        if (hit) return hit;
+    }
+    return null;
+}
+
+/** 控制項在父節點內的設計座標（左上為原點）；只支援 left/right、top/bottom 數值錨定 */
+function designRectOf(node: LayoutNodeLike, parentW: number, parentH: number): CssRect | null {
+    const w = node.width ?? 0;
+    const h = node.height ?? 0;
+    const wd = node.widget ?? {};
+    const x = typeof wd.left === 'number' ? wd.left : typeof wd.right === 'number' ? parentW - wd.right - w : null;
+    const y = typeof wd.top === 'number' ? wd.top : typeof wd.bottom === 'number' ? parentH - wd.bottom - h : null;
+    if (x === null || y === null) return null;
+    return { x, y, w, h };
+}
+
+/** 熱區 = 視覺框依 ext（CSS px，top 往上、bottom 往下）向外延伸；k 為設計→CSS px 倍率（含群組縮放） */
+function hitRectCss(visual: CssRect, ext: { left: number; right: number; top: number; bottom: number }, k: number): CssRect {
+    return {
+        x: visual.x * k - ext.left,
+        y: visual.y * k - ext.top,
+        w: visual.w * k + ext.left + ext.right,
+        h: visual.h * k + ext.top + ext.bottom,
+    };
+}
+
+function rectsOverlap(a: CssRect, b: CssRect): boolean {
+    const ow = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const oh = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return ow > 1e-6 && oh > 1e-6;
+}
+
+/** 取某 composite 的視覺框（CSS px）與熱區（CSS px）；UltimateBtn 等無熱區的控制項也列入視覺障礙 */
+function layoutGeometry(
+    layoutJson: unknown,
+    rootName: string,
+    k: number,
+    cfg: ReturnType<typeof parseBattleTouchEnlargeConfig>,
+    owner: string,
+): { visuals: Record<string, CssRect>; hits: Record<string, CssRect> } {
+    const root = findLayoutNode(layoutJson, rootName);
+    if (!root) throw new Error('layout root missing: ' + rootName);
+    const visuals: Record<string, CssRect> = {};
+    for (const child of root.children ?? []) {
+        if (!child.name) continue;
+        const rect = designRectOf(child, root.width ?? 0, root.height ?? 0);
+        if (rect && (rect.w > 0 && rect.h > 0)) visuals[child.name] = { x: rect.x * k, y: rect.y * k, w: rect.w * k, h: rect.h * k };
+    }
+    const hits: Record<string, CssRect> = {};
+    for (const area of hitAreasFor(cfg, owner)) {
+        const visual = visuals[area.node];
+        if (visual) hits[area.node] = hitRectCss(visual, area.ext, 1);
+    }
+    return { visuals, hits };
+}
 
 export function createBattleTouchEnlargeSuite(): TestSuite {
     const suite = new TestSuite('BattleTouchEnlarge (戰場操作介面小螢幕放大，PROG-2-10634)');
@@ -116,6 +190,42 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         assert.equals(1, hitAreasFor(cfg, 'X').length);
         assert.equals(0, hitAreasFor(cfg, 'X')[0].ext.left);
         assert.equals(0, hitAreasFor(cfg, 'Nope').length);
+    });
+
+    suite.test('目標下限為 44（常數與資料檔一致）', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        assert.equals(44, BATTLE_TOUCH_TARGET_PX);
+        assert.equals(44, cfg.targetMinPx);
+    });
+
+    suite.test('熱區幾何：同群熱區互不重疊，且不蓋住同群其他按鈕的外觀（含奧義圓盤）', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
+        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', s, cfg, 'BattleLogComposite');
+        for (const geo of [action, log]) {
+            const names = Object.keys(geo.hits);
+            assert.equals(true, names.length >= 3);
+            for (let i = 0; i < names.length; i++) {
+                for (let j = i + 1; j < names.length; j++) {
+                    assert.equals(false, rectsOverlap(geo.hits[names[i]], geo.hits[names[j]]));
+                }
+                for (const [visualName, visual] of Object.entries(geo.visuals)) {
+                    if (visualName === names[i]) continue;
+                    assert.equals(false, rectsOverlap(geo.hits[names[i]], visual));
+                }
+            }
+        }
+    });
+
+    suite.test('側欄 BtnAuto／BtnSetting 與行動群 DuelBtn 熱區最短邊達 44 CSS px', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
+        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', s, cfg, 'BattleLogComposite');
+        for (const r of [log.hits.BtnAuto, log.hits.BtnSetting, action.hits.DuelBtn]) {
+            assert.equals(true, Math.min(r.w, r.h) >= 44);
+        }
     });
 
     return suite;
