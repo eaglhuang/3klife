@@ -28,6 +28,7 @@ import { createLifeSkillPracticeQuotaSuite } from './LifeSkillPracticeQuota.test
 import { createLifeSkillPracticeHotspotsSuite } from './LifeSkillPracticeHotspots.test';
 import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
 import { createAcademyMentorResonanceGlowSuite } from './AcademyMentorResonanceGlow.test';
+import { createTileBuffBadgeSuite } from './TileBuffBadge.test';
 import { createHeroRequestsSuite } from './HeroRequests.test';
 import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
 import { createEnemyNativeTallySuite } from './EnemyNativeTally.test';
@@ -153,6 +154,7 @@ if (typeof window === 'undefined') {
     runner.register(createLifeSkillPracticeHotspotsSuite());
     runner.register(createLifeSceneLinesSuite());
     runner.register(createAcademyMentorResonanceGlowSuite());
+    runner.register(createTileBuffBadgeSuite());
     runner.register(createHeroRequestsSuite());
     runner.register(createLineageRecordViewModelSuite());
     runner.register(createEnemyNativeTallySuite());

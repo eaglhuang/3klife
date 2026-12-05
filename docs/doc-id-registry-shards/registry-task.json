@@ -19282,5 +19282,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
     "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3677",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3678",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10762.md",
+    "title": "[PROG-2-10762] 紅顏池貨幣改召喚券（規格文件）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3690",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10770.md",
+    "title": "[PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系）",
+    "category": "task"
   }
 ]
