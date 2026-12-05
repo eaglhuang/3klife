@@ -19366,5 +19366,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10761.md",
     "title": "[PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3689",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10758.md",
+    "title": "[PROG-2-10758] 奧義受影響單位亮格：奧義命中格送 View、pending 不互相覆蓋",
+    "category": "task"
   }
 ]

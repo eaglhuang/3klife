@@ -84,13 +84,25 @@ export function createTacticVfxGroupsSuite(): TestSuite {
         assert.equals(1, capped[1].lane);
     });
 
-    suite.test('暫存命中格：只留最新、取走清空、skillId 不符不取', () => {
-        setPendingTacticHit({ skillId: 'a', group: 'fire', cells: [] });
+    suite.test('暫存命中格：連續施放各自保留、依 skillId 取走、取走即清空', () => {
+        setPendingTacticHit({ skillId: 'a', group: 'fire', cells: [{ lane: 0, depth: 1 }] });
         setPendingTacticHit({ skillId: 'b', group: 'heal', cells: [{ lane: 1, depth: 2 }] });
-        assert.equals(null, takePendingTacticHit('a'));
-        const hit = takePendingTacticHit('b');
-        assert.equals('heal', hit?.group);
+        const first = takePendingTacticHit('a');
+        assert.equals('fire', first?.group);
+        assert.equals(0, first?.cells[0].lane);
+        const second = takePendingTacticHit('b');
+        assert.equals('heal', second?.group);
         assert.equals(null, takePendingTacticHit('b'));
+        assert.equals(null, takePendingTacticHit('a'));
+    });
+
+    suite.test('暫存命中格：奧義 group 為 null 仍可取走；沒有相符的不取', () => {
+        setPendingTacticHit({ skillId: 'ult', group: null, cells: [{ lane: 2, depth: 3 }] });
+        assert.equals(null, takePendingTacticHit('other'));
+        const hit = takePendingTacticHit('ult');
+        assert.equals(null, hit?.group ?? null);
+        assert.equals(2, hit?.cells[0].lane);
+        setPendingTacticHit(null);
     });
 
     return suite;
