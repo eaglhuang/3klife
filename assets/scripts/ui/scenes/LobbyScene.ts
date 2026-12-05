@@ -207,6 +207,7 @@ import { LineageMilestonePopupController } from '../core/LineageMilestonePopupCo
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
+import { cityEncounterEffectPreview } from '../../core/systems/CityEncounterPreview';
 import { buildChronicleDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { parseOpeningOfferTable } from '../../core/systems/OpeningOffer';
@@ -1653,6 +1654,7 @@ export class LobbyScene extends Component {
             archive: () => services().session.chronicleArchive,
             seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
             stock: () => ({ gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
+            preview: (effect) => cityEncounterEffectPreview(effect, (key, ...args) => services().i18n.t(key, ...args)),
             markRead: () => { void services().session.markSeasonChronicleRead().catch(() => undefined); this._refreshDomestic(); },
             resolve: async (optionIndex) => {
                 const result = await services().session.resolveCityEncounter(optionIndex, {

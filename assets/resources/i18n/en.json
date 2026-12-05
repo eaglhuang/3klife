@@ -3982,5 +3982,19 @@
   "life.practice.noPerson": "No one here to practice. Send a general here first",
   "life.practice.quota.left": "Practice left this season: {0}/{1}",
   "life.practice.quota.exhausted": "No practice left this season. Come back next season.",
-  "life.practice.result.noSave": "Could not save progress"
+  "life.practice.result.noSave": "Could not save progress",
+  "season_chronicle.preview.costs": "Likely costs {0}",
+  "season_chronicle.preview.gains_only": "No resource cost; {0}",
+  "season_chronicle.preview.costs_and_gains": "{0}; {1}",
+  "season_chronicle.preview.none": "No cost, no obvious change",
+  "season_chronicle.preview.joiner": ", ",
+  "season_chronicle.preview.res.gold": "Gold",
+  "season_chronicle.preview.res.food": "Food",
+  "season_chronicle.preview.res.wood": "Wood",
+  "season_chronicle.preview.gain.lead_cavalry": "the lead's cavalry aptitude rises",
+  "season_chronicle.preview.gain.lead_str": "the lead's strength rises",
+  "season_chronicle.preview.gain.max_vitality": "the army's max vitality rises",
+  "season_chronicle.preview.gain.elder_lifespan": "a veteran's lifespan extends",
+  "season_chronicle.preview.gain.fame": "house prestige rises",
+  "season_chronicle.preview.wood_source": "Wood can be found in loot from won battles"
 }

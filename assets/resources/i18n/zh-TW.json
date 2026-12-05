@@ -3983,5 +3983,19 @@
   "life.practice.noPerson": "這裡沒有人可以練習，先讓武將來這個場景",
   "life.practice.quota.left": "本季剩餘 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季練習次數已用盡，下一季再來",
-  "life.practice.result.noSave": "無法寫入存檔"
+  "life.practice.result.noSave": "無法寫入存檔",
+  "season_chronicle.preview.costs": "大概會花{0}",
+  "season_chronicle.preview.gains_only": "不花資源，{0}",
+  "season_chronicle.preview.costs_and_gains": "{0}，{1}",
+  "season_chronicle.preview.none": "沒有花費，也沒有明顯變化",
+  "season_chronicle.preview.joiner": "、",
+  "season_chronicle.preview.res.gold": "黃金",
+  "season_chronicle.preview.res.food": "糧草",
+  "season_chronicle.preview.res.wood": "木材",
+  "season_chronicle.preview.gain.lead_cavalry": "主將騎兵適性會提升",
+  "season_chronicle.preview.gain.lead_str": "主將武力會增加",
+  "season_chronicle.preview.gain.max_vitality": "全軍精力上限會提高",
+  "season_chronicle.preview.gain.elder_lifespan": "老將壽命會延長",
+  "season_chronicle.preview.gain.fame": "世家聲望會提升",
+  "season_chronicle.preview.wood_source": "木材可從打勝仗的戰利品拿到"
 }
