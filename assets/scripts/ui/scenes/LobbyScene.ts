@@ -1646,8 +1646,15 @@ export class LobbyScene extends Component {
                 onboarding: services().session.onboarding,
                 openingLetter: services().session.openingLetter,
             }),
-            onOpened: (host) => this._bringNodeToFront(host.node),
-            onClosed: () => { void this._childGrowthPopup?.refreshAvailability(); },
+            // 季報窗開著時提示（換季俸祿、季報信箱等）先收著，窗關後再播，免得壓住戰報正文（PROG-2-10426）
+            onOpened: (host) => {
+                this._bringNodeToFront(host.node);
+                services().event.emit('TOAST_SUPPRESS', { on: true, source: 'season-chronicle' });
+            },
+            onClosed: () => {
+                services().event.emit('TOAST_SUPPRESS', { on: false, source: 'season-chronicle' });
+                void this._childGrowthPopup?.refreshAvailability();
+            },
             apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
             state: () => services().session.seasonChronicle,
             archive: () => services().session.chronicleArchive,
@@ -4081,7 +4088,7 @@ export class LobbyScene extends Component {
         panel.setFameBoards(this._buildCeremonyFameBoards(year));
         panel.bindRankingResult(result, session.yearEndCeremonySeen);
         // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
-        services().event.emit('TOAST_SUPPRESS', { on: true });
+        services().event.emit('TOAST_SUPPRESS', { on: true, source: 'year-end-ceremony' });
         host.node.active = true;
         this._bringNodeToFront(host.node);
         return true;
@@ -4114,7 +4121,7 @@ export class LobbyScene extends Component {
     }
 
     private _closeYearEndCeremony(): void {
-        services().event.emit('TOAST_SUPPRESS', { on: false });
+        services().event.emit('TOAST_SUPPRESS', { on: false, source: 'year-end-ceremony' });
         if (this._ceremonyHost) this._ceremonyHost.node.active = false;
         void this._childGrowthPopup?.refreshAvailability();
     }

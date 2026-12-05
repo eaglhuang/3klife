@@ -19266,6 +19266,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3667",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10426.md",
+    "title": "PROG-2-10426：季度戰報開著時提示延後到窗外",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3669",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
     "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",

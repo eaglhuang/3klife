@@ -177,8 +177,11 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
     /** 開場狀態改變時重查；有遮擋就真正隱藏，解除後最多重播一筆待開請求。 */
     public refreshAvailability(): boolean {
         if (this._deps.canOpen?.() === false) {
-            if (this.isOpen) this._pendingOpen = true;
+            const wasOpen = this.isOpen;
+            if (wasOpen) this._pendingOpen = true;
             if (this._host) this._host.node.active = false;
+            // 被守衛硬收起時也通知宿主，好解除提示暫停，免得提示一直被收著（PROG-2-10426）
+            if (wasOpen) this._deps.onClosed?.();
             return false;
         }
         return this._pendingOpen ? this.open() : false;

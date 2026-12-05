@@ -55,12 +55,20 @@ export class ToastMessage extends UIPreviewBuilder {
   /** 全螢幕典禮（年末頒獎）期間暫停顯示：提示先存著，典禮收掉後依序播，免得蓋住典禮（PROG-2-10153） */
   private _suppressed = false;
   private _suppressedHeld: QueuedToast[] = [];
+  /** 暫停的來源（年末典禮、三國季報等）；全部來源都結束才恢復播放，避免一個彈窗關掉就放行另一個的提示 */
+  private _suppressors = new Set<string>();
 
-  /** 開始／結束暫停；開始時正在顯示的與排隊的先收起並存下，結束時依序補播 */
-  public setSuppressed(on: boolean): void {
-    if (on === this._suppressed) return;
-    this._suppressed = on;
-    if (on) {
+  /**
+   * 開始／結束暫停（依來源計數）；開始時正在顯示的與排隊的先收起並存下，全部來源結束時依序補播。
+   * 三國季報開著時提示延後到窗外，不壓住戰報正文（PROG-2-10426）。
+   */
+  public setSuppressed(on: boolean, source = 'default'): void {
+    if (on) this._suppressors.add(source);
+    else this._suppressors.delete(source);
+    const next = this._suppressors.size > 0;
+    if (next === this._suppressed) return;
+    this._suppressed = next;
+    if (next) {
       this._suppressedHeld = mergeHeldToasts(this._queue.drain(), this._suppressedHeld);
       if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
       this._stopRise();
@@ -132,7 +140,7 @@ export class ToastMessage extends UIPreviewBuilder {
     services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string, level?: ToastLevel }) => {
       void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key, level: toastLevelOf(payload.level) });
     }, this);
-    services().event.onBind('TOAST_SUPPRESS', (payload: { on: boolean }) => this.setSuppressed(!!payload?.on), this);
+    services().event.onBind('TOAST_SUPPRESS', (payload: { on: boolean, source?: string }) => this.setSuppressed(!!payload?.on, payload?.source ?? 'default'), this);
     services().event.onBind('HIDE_TOAST', (payload?: { key?: string }) => this.hide(payload?.key), this);
   }
 
