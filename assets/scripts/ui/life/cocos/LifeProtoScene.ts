@@ -9,7 +9,7 @@
  *  - WP5 日夜四季調色：底圖、建築依時段與季節乘色，光源／星空／積雪疊層走 OverlayLifecycle；
  *  - WP4 場景切換面板：地圖、最近、收藏、找人四分頁，左下地圖鈕、右上時段徽章。
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
- * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+ * 除錯：網址帶 lifeDebug=1 才顯示；左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。一般玩家看不到。
  */
 import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
@@ -62,6 +62,7 @@ import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
+import { isLifeDebugUi } from '../LifeDebugGate';
 import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
 import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
 import { saveStreetFirstVisit } from '../StreetEntry';
@@ -219,6 +220,8 @@ export class LifeProtoScene extends Component {
     private practiceSceneId = '';
     private statsLabel!: Label;
     private statsAcc = 0;
+    /** 除錯列（切時段、切季節、統計行）是否顯示；預設關，網址 lifeDebug=1 才開 */
+    private debugUi = false;
     private sortAcc = 0;
 
     private actors: Actor[] = [];
@@ -432,6 +435,11 @@ export class LifeProtoScene extends Component {
         });
         const sbox = newUiNode('LifeStats', this.node);
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
+        // 除錯列只在 lifeDebug=1 時顯示；一般玩家不會看到 Q 頭／符號統計
+        this.debugUi = isLifeDebugUi(typeof location !== 'undefined' ? location.search : '');
+        a.box.active = this.debugUi;
+        b.box.active = this.debugUi;
+        sbox.active = this.debugUi;
     }
 
     // ───────────────────────────── 武將 ─────────────────────────────
@@ -960,7 +968,7 @@ export class LifeProtoScene extends Component {
             if (parent && this.node.getSiblingIndex() !== parent.children.length - 1) this.node.setSiblingIndex(parent.children.length - 1);
         }
         this.statsAcc += dt;
-        if (this.statsAcc > 0.4) {
+        if (this.debugUi && this.statsAcc > 0.4) {
             this.statsAcc = 0;
             const s = this.stats();
             this.statsLabel.string = this.t('life.proto.stats', String(s.headsAlive), String(s.symbolHeads), String(s.symbolSprites));
