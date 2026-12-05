@@ -546,6 +546,8 @@
   "ui.ultimate.label": "奧義",
   "ui.ultimate.ready": "發動",
   "ui.ultimate.charging": "奧義蓄力中，SP 不足",
+  "ui.ultimate.need_sp": "還差 {0}% SP 才能發動奧義",
+  "ui.ultimate.need_sp_short": "還差{0}%",
   "ui.ultimate.unassigned": "未配置奧義",
   "ui.ultimate.unassigned_toast": "尚未配置可施放奧義",
   "ui.battle.skill.source_tactic": "戰法",
