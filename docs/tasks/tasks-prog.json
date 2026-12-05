@@ -24085,12 +24085,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_9010",
+      "id": "PROG-2-10767",
+      "title": "生活技能彈出插圖正式入庫（49 張，承接 PR #2945）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-05",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-05T16:55:21+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "PM 2026-12-05 裁決：草稿 PR #2945 內已審過的 49 張生活技能彈出插圖（不含 chess_art，退回重畫）搬進 assets/resources/life/skill-art/popups/<skillId>.png；只新增不覆蓋既有圖（含 smithing.png）。",
+      "related": [
+        "PROG-2-10476"
+      ],
+      "depends": [],
+      "acceptance": [
+        "popups/ 下 49 張 1024×1024 RGBA，不含 chess_art",
+        "不覆蓋既有 skill-art 圖（chess_art.png 等）",
+        "新資料夾與 49 張圖的 .meta 由 Cocos 匯入產生",
+        "不修改 life-skill-catalog.json／程式"
+      ],
+      "deliverables": [
+        "assets/resources/life/skill-art/popups/*.png",
+        "assets/resources/life/skill-art/popups/*.png.meta",
+        "assets/resources/life/skill-art/popups.meta"
+      ],
+      "notes": "2026-12-05 | 狀態: done | 驗證: tsc test 0 錯誤；Cocos web-desktop 建置通過（build/ 已忽略）；compute-gate 見 PR | 變更: 49 張彈出插圖縮為 512×512 RGBA 入庫 popups/，.meta 由 Cocos 產生；chess_art 未搬；既有圖未覆蓋；tea_roast 因手臂截斷退回重畫，本批入庫 48 張 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 396,
+    "done": 397,
     "in_progress": 29,
     "open": 118,
-    "total": 543
+    "total": 544
   }
 }
