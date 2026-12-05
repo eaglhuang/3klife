@@ -26,9 +26,10 @@ export function createProwessScaleSuite(): TestSuite {
         assert.equals(1700, prowessOnNewScale(100, -50), '負增益夾成 0，落在保底');
     });
 
-    suite.test('培育路徑不套 500 增益上限：gainCap=Infinity 只受資質×20 限制', () => {
-        assert.equals(1800, prowessOnNewScale(100, 100, Number.POSITIVE_INFINITY));
-        assert.equals(2000, prowessOnNewScale(100, 900, Number.POSITIVE_INFINITY));
+    suite.test('培育與學府同一公式（12/05 PM 裁定）：預設增益上限 500，結果仍夾在 資質×17..資質×20', () => {
+        assert.equals(1800, prowessOnNewScale(100, 100));
+        assert.equals(2000, prowessOnNewScale(100, 900), '增益先夾 500，1700+500 超過上限 2000');
+        assert.equals(1700, prowessOnNewScale(100, 0));
     });
 
     suite.test('舊實力遷移：未達保底的舊值當增益；已在新刻度者只做上限夾限', () => {

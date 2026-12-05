@@ -743,7 +743,7 @@ export function createNurtureSuite(): TestSuite {
         assert.equals(9, g.graduatedSeason!);
         for (const kind of TRAINING_KINDS) {
             // 新刻度（PROG-2-10772）：培育實力 = 夾在 [資質×17, 資質×20] 的 資質×17＋增益（培育不套 500 增益上限）
-            const expected = prowessOnNewScale(child.dualLayerStats![kind]!.base!, done.prowess[kind], Number.POSITIVE_INFINITY);
+            const expected = prowessOnNewScale(child.dualLayerStats![kind]!.base!, done.prowess[kind]);
             assert.equals(expected, g.dualLayerStats![kind]!.prowess!);
             assert.equals(expected, (g.prowess as Record<string, number>)[kind]);
             assert.equals(child[kind] as number, g[kind] as number, `${kind} 資質層不變`);
