@@ -459,7 +459,7 @@ export class BattleGeneralDuelFlow {
    * 單挑分出勝負後的效果（doc_spec_0314 §4，PROG-2-9369）。
    * 勝方：全軍士氣拉滿、暴擊率 +15% 持續 2 回合。
    * 敗方負傷逃走：主將生命歸 1、全軍兵力減半、當回合不可被攻擊；教學戰不套敗方代價（使用者 2026-11-17 裁決）。
-   * 敗方被斬：戰鬥由 checkVictory 直接結束，這裡只發事件。
+   * 敗方被斬：戰鬥由 checkVictory 直接結束，這裡只發事件（潰散演出 ArmyRoutPresented，不改攻擊力）。
    */
   private applyDuelOutcome(winner: Faction, actingFaction: Faction, tutorial: boolean, svc: ReturnType<typeof services>): void {
     const loser = winner === Faction.Player ? Faction.Enemy : Faction.Player;
@@ -481,7 +481,8 @@ export class BattleGeneralDuelFlow {
     // 敗逃要過脫逃判定（使用者 2026-11-17 裁決 Q1 甲，PROG-2-9393）：沒逃掉就被擒，主將離場、該方戰敗
     const captureExempt = this.context.isCaptureExempt?.(loser) === true;
     const escaped = fled && (captureExempt || rollDuelEscape(loserGeneral.luk, winnerGeneral?.luk ?? 0, svc.session.randomSource()));
-    if (fled && !escaped) {
+    const escapeFailed = fled && !escaped;
+    if (escapeFailed) {
       svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelEscapeFailedLine(loserGeneral.name, winnerGeneral?.name ?? null));
       loserGeneral.takeDamage(loserGeneral.currentHp);
       const loserUnit = loserUnitId ? this.context.state.units.get(loserUnitId) ?? null : null;
@@ -501,10 +502,16 @@ export class BattleGeneralDuelFlow {
       });
       svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: loser, hp: loserGeneral.currentHp, damage: 0, attackerId: null });
     }
-    if (killed && loser === Faction.Enemy) {
-      // 斬敵主將：敵軍攻擊力 -20% 持續到戰鬥結束（使用者 12/05 裁決，PROG-2-10765）
-      this.context.state.markArmyRouted(loser);
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, svc.i18n.t('battle.armyRout.banner'));
+    // 潰散效果（使用者 12/05 裁決，PROG-2-10765；雙方一樣；教學戰不套）：
+    // 敗逃成功、戰鬥續行 → 該方軍隊攻擊 -20% 到戰鬥結束；斬將或被擒（戰鬥結束）只播潰散演出，不改數值。
+    if (!tutorial) {
+      if (fled && escaped) {
+        this.context.state.markArmyRouted(loser);
+        svc.event.emit(EVENT_NAMES.BattleSkillNotice, svc.i18n.t(loser === Faction.Player ? 'battle.armyRout.bannerPlayer' : 'battle.armyRout.bannerEnemy'));
+      }
+      if (killed || escapeFailed) {
+        svc.event.emit(EVENT_NAMES.ArmyRoutPresented, { faction: loser });
+      }
     }
     if (killed && !tutorial && !captureExempt) {
       svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelSlainCapturedLine(loserGeneral.name, winnerGeneral?.name ?? null));

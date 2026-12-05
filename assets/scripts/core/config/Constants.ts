@@ -286,6 +286,7 @@ export const EVENT_NAMES = {
   GeneralDuelRejected:  "general-duel-rejected",
   DuelPenaltyApplied:   "duel-penalty-applied",
   DuelOutcomeApplied:   "duel-outcome-applied",  // payload: DuelOutcomeAppliedEvent（單挑勝負效果，PROG-2-9369）
+  ArmyRoutPresented:    "army-rout-presented",  // payload: { faction }（斬將／被擒後該方潰散演出，結算前播；PROG-2-10765）
   GeneralCaptured:      "general-captured",      // payload: GeneralCaptureRecord（主將被擒，PROG-2-9393）
   GeneralAscended:      "general-ascended",      // payload: BattleAscendedEvent（戰中升階，PROG-2-9394）
   // 武將快覽彈窗

@@ -1,4 +1,5 @@
 {
-  "_note": "斬敵主將後敵軍士氣下降（使用者 12/05 裁決；數值由總 PM 定，可調）",
-  "attackMultiplier": 0.8
+  "_note": "單挑敗逃成功（戰鬥續行）或斬將／被擒（只播演出）的潰散效果；數值由總 PM 定，可調（使用者 12/05 裁決；PROG-2-10765）",
+  "attackMultiplier": 0.8,
+  "presentHoldSeconds": 1.2
 }
