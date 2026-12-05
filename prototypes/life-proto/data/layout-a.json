@@ -287,6 +287,26 @@
       ]
     },
     {
+      "id": "bath",
+      "box": [
+        65,
+        504,
+        167,
+        576
+      ],
+      "art": {
+        "asset": "assets/buildings/bath.png",
+        "cx": 116,
+        "base": 576,
+        "w": 128,
+        "h": 128
+      },
+      "lbl": [
+        118,
+        450
+      ]
+    },
+    {
       "id": "bookshop",
       "box": [
         625,
@@ -304,6 +324,26 @@
       "lbl": [
         678,
         182
+      ]
+    },
+    {
+      "id": "carpentry",
+      "box": [
+        300,
+        73,
+        408,
+        149
+      ],
+      "art": {
+        "asset": "assets/buildings/carpentry.png",
+        "cx": 354,
+        "base": 149,
+        "w": 136,
+        "h": 136
+      },
+      "lbl": [
+        356,
+        15
       ]
     },
     {
