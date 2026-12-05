@@ -19372,5 +19372,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10758.md",
     "title": "[PROG-2-10758] 奧義受影響單位亮格：奧義命中格送 View、pending 不互相覆蓋",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3697",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10786.md",
+    "title": "[PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種）",
+    "category": "task"
   }
 ]

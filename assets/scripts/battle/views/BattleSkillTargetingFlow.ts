@@ -15,6 +15,7 @@ import { WEATHER_RESTRICTION_TOAST, checkTacticWeather } from '../../core/system
 import { describeTacticCondition } from '../../core/systems/TacticCondition';
 import { Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from './BattleTr';
 import { TACTIC_REASON_NO_POINTS, tacticReasonText } from '../../ui/core/TacticAvailabilityPresenter';
 
 /** 待確認目標的技能狀態 */
@@ -211,7 +212,7 @@ export class BattleSkillTargetingFlow {
     this.ctx.clearBoardSkillPreview();
     this.ctx.refreshBattleViews();
     if (showToast) {
-      this.ctx.showToast('已取消技能選目標', 1.2);
+      this.ctx.showToast(battleTr('battle.toast.target_cancel', '已取消技能選目標'), 1.2);
     }
   }
 
