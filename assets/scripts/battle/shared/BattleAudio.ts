@@ -59,6 +59,8 @@ export const BATTLE_AUDIO_CUE = {
   dotBurnTick: 'dot-burn-tick',
   /** 中毒回合扣血 tick（PROG-2-9862） */
   dotPoisonTick: 'dot-poison-tick',
+  // 落石傷害（峽谷落石戰，PROG-2-10804）：回合扣血時的專屬重擊聲
+  rockSlideHit: 'rock-slide-hit',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -108,12 +110,14 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
+  [BATTLE_AUDIO_CUE.rockSlideHit]: 'thunder',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */
 export const DOT_TICK_SFX = {
   burn: { cue: BATTLE_AUDIO_CUE.dotBurnTick, volume: 0.4 },
   poison: { cue: BATTLE_AUDIO_CUE.dotPoisonTick, volume: 0.3 },
+  rock: { cue: BATTLE_AUDIO_CUE.rockSlideHit, volume: 0.5 },
 } as const;
 
 export interface DotTickSfx { cue: BattleAudioCue; volume: number }
@@ -125,6 +129,7 @@ export interface DotTickSfx { cue: BattleAudioCue; volume: number }
 export function resolveBattleDotTickSfx(damageSource?: string): DotTickSfx | null {
   if (damageSource === 'burn' || damageSource === 'hazard-fire') return DOT_TICK_SFX.burn;
   if (damageSource === 'poison' || damageSource === 'mass-debuff-dot') return DOT_TICK_SFX.poison;
+  if (damageSource === 'hazard-rock') return DOT_TICK_SFX.rock;
   return null;
 }
 

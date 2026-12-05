@@ -66,5 +66,9 @@ export function createUnitCritFloatSuite(): TestSuite {
         assert.equals(false, seen[1]);
     });
 
+    suite.test('PROG-2-10804 落石回合扣血用土黃專屬飄字 dmg_rock，不與燃燒／中毒共用', () => {
+        assert.equals('dmg_rock', unitValueFloatType('damage', true, false, false, 'hazard-rock'));
+        assert.equals('dmg_rock', unitValueFloatType('damage', false, false, false, 'hazard-rock'));
+    });
     return suite;
 }
