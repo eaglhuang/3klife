@@ -50,7 +50,7 @@
       "bondGain": 3,
       "firstBatchShops": [
         { "id": "mkt_teahouse", "source": "assets/resources/data/life-scenes.json + life-area-maps.json + life-practice-hotspots.json" },
-        { "id": "mkt_smithy", "source": "assets/resources/data/life-scenes.json + life-area-maps.json + life-practice-hotspots.json" },
+        { "id": "mkt_smithy", "source": "assets/resources/data/life-practice-hotspots.json (life-scenes.json / life-area-maps.json 尚無)" },
         { "id": "mkt_clinic", "source": "assets/resources/data/life-scenes.json + life-area-maps.json + life-practice-hotspots.json" },
         { "id": "mkt_bookshop", "alias": "bookstore", "source": "assets/resources/data/life-scenes.json + life-area-maps.json + life-practice-hotspots.json" }
       ]
