@@ -19264,5 +19264,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
     "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3674",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10740.md",
+    "title": "[PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3675",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
   }
 ]
