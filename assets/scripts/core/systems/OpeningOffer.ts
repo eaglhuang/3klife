@@ -25,6 +25,8 @@ export interface OpeningOffer {
 
 export interface OpeningOfferTable {
     offers: OpeningOffer[];
+    /** 總開關（data/opening-offers.json 的 enabled）：false＝整個序列不出，程式與資料保留，日後開賣改成 true 即可 */
+    enabled?: boolean;
 }
 
 export type ParseOpeningOfferResult =
@@ -98,7 +100,11 @@ export function parseOpeningOfferTable(raw: unknown): ParseOpeningOfferResult {
         seen.add(offer.id);
         offers.push(offer);
     });
-    return issues.length === 0 ? { ok: true, table: { offers } } : { ok: false, issues };
+    // enabled 缺漏視為開啟（與舊資料相同）；寫了就必須是布林值
+    const enabledRaw = (raw as { enabled?: unknown } | null)?.enabled;
+    if (enabledRaw !== undefined && typeof enabledRaw !== 'boolean') issues.push('enabled 必須是 true 或 false');
+    const enabled = enabledRaw !== false;
+    return issues.length === 0 ? { ok: true, table: { offers, enabled } } : { ok: false, issues };
 }
 
 /** 序列最後一個商品：沒有其他商品以它為 after */
@@ -125,7 +131,7 @@ export function nextOpeningOffer(
     state: Readonly<OpeningOfferState>,
     context: Readonly<OpeningOfferContext>,
 ): OpeningOffer | null {
-    if (context.tutorialBlocking) return null;
+    if (context.tutorialBlocking || table.enabled === false) return null;
     const fresh = table.offers.find((offer) => isEligible(offer, state, context.leadSelected));
     if (fresh) return fresh;
     const tail = tailOffer(table);
