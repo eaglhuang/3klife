@@ -11,7 +11,7 @@
  * 滑動／滾輪捲動列表；長按場景列＝收藏。
  */
 import { Color, EditBox, EventMouse, EventTouch, Label, Node, UITransform } from 'cc';
-import { hiddenRowsBelow, type PanelRow, type ScenePanelController, type ScenePanelView } from '../ScenePanelController';
+import { fitRowsAboveHint, hiddenRowsBelow, type PanelRow, type ScenePanelController, type ScenePanelView } from '../ScenePanelController';
 import type { Rect } from '../ScenePanelController';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -296,10 +296,19 @@ export class LifePanelView {
         if (view.canBackToAreas) items.push({ row: null, synthetic: 'backToAreas' });
         for (const r of view.rows) items.push({ row: r, synthetic: null });
 
-        const visRows = Math.max(1, L.visibleRows);
-        const perPage = visRows * cols;
-        const maxScroll = Math.max(0, Math.ceil(items.length / cols) - visRows);
+        // 提示條高度跟著列高走；有「往下還有」時，最底下那一列讓出提示條的位置，不被蓋住（例：溫泉列的「施工中」）
+        const hh = Math.max(30, Math.min(40, rowH * 0.6));
+        const hintBand = hh + 8;
+        const visFull = Math.max(1, L.visibleRows);
+        let visRows = visFull;
+        let maxScroll = Math.max(0, Math.ceil(items.length / cols) - visRows);
         this.scroll = Math.max(0, Math.min(maxScroll, this.scroll));
+        if (hiddenRowsBelow(items.length, cols, visRows, this.scroll) > 0) {
+            visRows = fitRowsAboveHint(visFull, list.h, rowH, hintBand);
+            maxScroll = Math.max(0, Math.ceil(items.length / cols) - visRows);
+            this.scroll = Math.max(0, Math.min(maxScroll, this.scroll));
+        }
+        const perPage = visRows * cols;
         const startIdx = this.scroll * cols;
         const count = Math.min(perPage, Math.max(0, items.length - startIdx));
 
@@ -308,7 +317,6 @@ export class LifePanelView {
         this.moreBox.active = more > 0;
         if (more > 0) {
             const hw = Math.min(list.w * 0.5, 280);
-            const hh = Math.max(30, Math.min(40, rowH * 0.6));
             placeBox(this.moreBox, list.x + list.w - hw - 4, list.y + 4, hw, hh);
             fitLabel(this.moreLabel, hw, hh, 10);
             this.moreLabel.string = t('life.panel.moreBelow', String(more));

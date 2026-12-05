@@ -9,7 +9,7 @@ import { assert, TestSuite } from './TestRunner';
 import { SceneRegistry, LIFE_AREA_IDS, LIFE_SCENE_TOTAL, validateAreaMaps, type LifeAreaMapsData } from '../assets/scripts/ui/life/SceneRegistry';
 import { SceneSwitchService, InMemoryLifeSceneStore } from '../assets/scripts/ui/life/SceneSwitchService';
 import { FindPersonResolver, FAKE_FIND_ROSTER } from '../assets/scripts/ui/life/FindPersonResolver';
-import { ScenePanelController, resolveLifeUiLayout, sceneLobbyBackVisible, hiddenRowsBelow, type Rect, type LifeUiLayoutData } from '../assets/scripts/ui/life/ScenePanelController';
+import { ScenePanelController, resolveLifeUiLayout, sceneLobbyBackVisible, hiddenRowsBelow, fitRowsAboveHint, type Rect, type LifeUiLayoutData } from '../assets/scripts/ui/life/ScenePanelController';
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = <T = any>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')) as T;
@@ -240,6 +240,23 @@ export function createSceneRegistrySuite(): TestSuite {
         assert.equals(0, hiddenRowsBelow(14, 1, L1080.visibleRows, 99));
         assert.equals(0, hiddenRowsBelow(3, 3, 8, 0), '九宮格式區域圖整頁放得下，不該出提示');
         assert.equals(1, hiddenRowsBelow(7, 3, 2, 0), '7 格排 3 欄是 3 列，露 2 列，下面還有 1 列');
+    });
+
+    suite.test('列表提示條不蓋列：有提示時可見列數扣掉提示條高度，最底列完整在提示條上方', () => {
+        const rowH = 60;
+        const listH = rowH * 8;
+        const band = 48;
+        const fit = fitRowsAboveHint(8, listH, rowH, band);
+        assert.equals(7, fit, '8 列高的列表扣 48 的提示帶，只能放 7 列');
+        assert.isTrue(fit * rowH + band <= listH, '最底列與提示條不重疊');
+        assert.equals(4, fitRowsAboveHint(4, listH, rowH, band), '列數本來就少時不增加');
+        assert.equals(1, fitRowsAboveHint(8, 10, rowH, band), '空間再小也至少留 1 列');
+        for (const h of [300, 480, 720, 900]) {
+            for (const r of [40, 56, 72]) {
+                const f = fitRowsAboveHint(50, h, r, 48);
+                assert.isTrue(f === 1 || f * r + 48 <= h, `h=${h} r=${r} 放不下 ${f} 列`);
+            }
+        }
     });
 
     suite.test('直式覆蓋：面板 70%、分頁在上；橫式 60%、分頁在下；鏡像只翻地圖鈕', () => {

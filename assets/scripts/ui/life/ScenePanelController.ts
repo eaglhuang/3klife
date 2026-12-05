@@ -184,6 +184,16 @@ export function hiddenRowsBelow(itemCount: number, cols: number, visRows: number
     return Math.max(0, totalRows - shownEnd);
 }
 
+/**
+ * 畫了「往下還有」提示時，列表可見列數要扣掉提示條佔的那一截（hintBand＝提示條高＋上下留白），
+ * 讓最底下一列完整在提示條上方。至少留 1 列。
+ */
+export function fitRowsAboveHint(visRows: number, listH: number, rowH: number, hintBand: number): number {
+    if (rowH <= 0) return Math.max(1, visRows);
+    const fit = Math.floor((listH - hintBand) / rowH);
+    return Math.max(1, Math.min(visRows, fit));
+}
+
 // ───────────────────────────── 狀態與列表 ─────────────────────────────
 
 export type PanelTab = 'map' | 'recent' | 'favorites' | 'find';
