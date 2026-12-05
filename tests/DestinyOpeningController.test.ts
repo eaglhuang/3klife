@@ -12,10 +12,10 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { STARTER_GENERAL_IDS } from '../assets/scripts/core/services/StarterRosterService';
-import { isYouthGeneral } from '../assets/scripts/core/services/StarterYouthService';
+import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral } from '../assets/scripts/core/services/StarterYouthService';
 
 import { isDestinyStar } from '../assets/scripts/core/systems/DestinyPool';
-import { DestinyOpeningController, DESTINY_INTRO } from '../assets/scripts/ui/core/DestinyOpeningController';
+import { DestinyOpeningController, DESTINY_INTRO, youthStatsText } from '../assets/scripts/ui/core/DestinyOpeningController';
 
 const SEEDLING_ID = 'child_starter_seedling';
 
@@ -119,6 +119,24 @@ export function createDestinyOpeningControllerSuite(): TestSuite {
         fail = false;
         assert.isTrue(await controller.confirm());
         assert.isTrue(controller.started);
+    });
+
+    suite.test('少年挑選：每位少年帶武力／智力／統率，數值等於 buildStarterYouth 算出的少年版', () => {
+        const { controller } = makeController();
+        const options = controller.youthOptions();
+        assert.equals(getStarterYouthConfig().candidates.length, options.length);
+        for (const option of options) {
+            const adult = generals.find(g => g.id === option.id)!;
+            const youth = buildStarterYouth(adult) as unknown as { stats: Record<string, number> };
+            assert.equals(Math.round(youth.stats.str), option.stats.str, `${option.id} str`);
+            assert.equals(Math.round(youth.stats.int), option.stats.int, `${option.id} int`);
+            assert.equals(Math.round(youth.stats.lea), option.stats.lea, `${option.id} lea`);
+        }
+        assert.equals('武力 1　智力 2　統率 3', youthStatsText({ stats: { str: 1, int: 2, lea: 3 } }, '武力 {0}　智力 {1}　統率 {2}'));
+        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = readJson<Record<string, string>>(`assets/resources/i18n/${locale}.json`);
+            assert.isTrue(['{0}', '{1}', '{2}'].every(token => (table['ui.opening.youth_pick.stats'] ?? '').includes(token)), locale);
+        }
     });
 
     suite.test('六位名將都有台詞', () => {

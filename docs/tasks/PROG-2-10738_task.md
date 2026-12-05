@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10738
 title: 新手缺口 13 推進一季倒數加白話說明、缺口 16 少年挑選顯示能力三項
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -25,3 +25,4 @@ doc_id: pending
 
 ## notes
 2026-12-05 | in-progress | 已 reserve PROG-2-10738、lock（ClaudeCode_claude-haiku-5-5）| doc_id 未由 task-lock 自動配發，留 pending | 無
+2026-12-05 | done | 13 倒數加白話句（SeasonTexts.countdownTravelText＋SeasonHudController）；16 少年挑選加武力／智力／統率一行（DestinyOpeningController.youthOptions 用 buildStarterYouth，youthStatsText）；四語 i18n 各加 1 句；youth-pick 三列 label 高 80→92 | 單元 13 pass（tests/CountdownIconView、DestinyOpeningController，因 run-cli 未登錄以暫存 runner 跑）；run-cli 11686 pass；tsc 0；compute-gate quick 4/4 | 實機截圖待建置後補；run-cli.ts 未登錄這兩個 suite（不改，待另卡）

@@ -19,7 +19,8 @@ import {
     type DestinyNewGameTarget,
 } from '../../core/systems/DestinyPool';
 import type { StarterGeneralId } from '../../core/services/StarterRosterService';
-import { getStarterYouthConfig, type YouthCareer } from '../../core/services/StarterYouthService';
+import { buildStarterYouth, getStarterYouthConfig, type YouthCareer } from '../../core/services/StarterYouthService';
+import { fillBreedText } from './BreedingTexts';
 
 /** 少年名將三選一的一個選項（PROG-2-9194） */
 export interface StarterYouthOption {
@@ -27,6 +28,21 @@ export interface StarterYouthOption {
     name: string;
     title: string;
     career: YouthCareer;
+    /** 14 歲少年版的武力／智力／統率（由 buildStarterYouth 算出，不另外定數值） */
+    stats: { str: number; int: number; lea: number };
+}
+
+/** 少年挑選的能力行：template 內 {0}＝武力、{1}＝智力、{2}＝統率 */
+export function youthStatsText(option: Pick<StarterYouthOption, 'stats'>, template: string): string {
+    const { str, int, lea } = option.stats;
+    return fillBreedText(template, [String(str), String(int), String(lea)]);
+}
+
+/** 少年版能力三項（武力、智力、統率）；四捨五入成整數顯示 */
+function youthPickStatsOf(general: GeneralConfig): StarterYouthOption['stats'] {
+    const youth = buildStarterYouth(general) as unknown as { stats?: Record<string, number | undefined> };
+    const pick = (key: string): number => Math.round(youth.stats?.[key] ?? 0);
+    return { str: pick('str'), int: pick('int'), lea: pick('lea') };
 }
 
 /** 六位初始名將的稱號與登場台詞（新手開場規格書 §6 建議稱號、§5.2 登場台詞） */
@@ -144,7 +160,7 @@ export class DestinyOpeningController {
         const options: StarterYouthOption[] = [];
         for (const { id, career } of getStarterYouthConfig().candidates) {
             const general = this._deps.generals().find(g => g.id === id);
-            if (general) options.push({ id, name: general.name, title: general.title ?? '', career });
+            if (general) options.push({ id, name: general.name, title: general.title ?? '', career, stats: youthPickStatsOf(general) });
         }
         return options;
     }

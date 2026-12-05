@@ -354,7 +354,7 @@ import { coreFieldCoverage, formatCoreFieldCoverage } from '../../core/systems/G
 import { PortraitBounds, PortraitBoundsDoc, placePortraitOnBaseline } from '../core/GachaPortraitBaseline';
 import { DEFAULT_POOL_ID as GACHA_GENERAL_POOL_ID, GachaFlowCoordinator, GACHA_PULL_RESULT_SCREEN_ID, GACHA_SCREEN_ID } from '../core/GachaFlowCoordinator';
 import { buildDestinyOpeningResults } from '../core/DestinyOpeningResult';
-import type { DestinyPoolView, StarterYouthOption } from '../core/DestinyOpeningController';
+import { youthStatsText, type DestinyPoolView, type StarterYouthOption } from '../core/DestinyOpeningController';
 import { bindGachaActions, GACHA_ACTION_NODES } from '../core/GachaActionBindings';
 import { formatGeneralDisplayName } from '../../core/models/GeneralTitle';
 import { buildMissionGeneralOptions } from '../../core/systems/MissionGeneralOptions';
@@ -3423,8 +3423,12 @@ export class LobbyScene extends Component {
             const intro = option && blurb !== blurbKey ? blurb : option ? `${option.name} ${option.title}` : '';
             // 第二行改由少年自己說一句（自稱依性別、性格、14 歲代入），頭像掛在這一列左側（PROG-2-10129）
             const line = option ? popupSpeakerLineForGeneral('youth-pick', option.id, popupVoiceOf(this._generals.find(g => g.id === option.id), { age: getStarterYouthConfig().age }), key => i18n.t(key)) : '';
-            texts[`youthPickLabel${i}`] = option ? `【${i18n.t(`ui.opening.youth_pick.career.${option.career}`)}】${intro}${line ? `
-「${line}」` : ''}` : '';
+            // 第二行是能力三項（武力、智力、統率），第三行才是少年台詞
+            const statsLine = option ? youthStatsText(option, i18n.t('ui.opening.youth_pick.stats')) : '';
+            const quoteLine = line ? `
+「${line}」` : '';
+            texts[`youthPickLabel${i}`] = option ? `【${i18n.t(`ui.opening.youth_pick.career.${option.career}`)}】${intro}
+${statsLine}${quoteLine}` : '';
             const button = host.binder?.getNode(`btnYouthPick${i}`);
             if (button) {
                 button.active = !!option;
