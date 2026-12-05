@@ -70,8 +70,10 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         } as unknown as GeneralConfig;
         const result = applyAcademyGraduation(base, snapshot());
         const layers = result.general.dualLayerStats as Record<string, { base?: number; current?: number; prowess?: number }>;
-        assert.equals(210, layers.str.prowess!);
-        assert.equals(150, layers.int.prowess!);
+        // 新刻度（PROG-2-10772）：str 資質 34，保底 578、上限 680；增益 210 → 夾到上限 680
+        assert.equals(680, layers.str.prowess!);
+        // int 資質 75：保底 1275，增益 150 → 1425（上限 1500）
+        assert.equals(1425, layers.int.prowess!);
         assert.equals(34, layers.str.base!);
         assert.equals(75, layers.int.current!);
     });

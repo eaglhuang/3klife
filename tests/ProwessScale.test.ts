@@ -1,0 +1,104 @@
+/**
+ * ProwessScale — 實力層新刻度（資質×17 保底、資質×20 上限）與舊存檔遷移（PROG-2-10772）
+ *
+ * Unity 對照：EditMode Test 驗證曲線邊界與存檔升級的冪等性。
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    PROWESS_SCALE_VERSION,
+    migrateGeneralProwessScale,
+    migrateProwessValue,
+    prowessOnNewScale,
+    talentBaseOf,
+} from '../assets/scripts/core/systems/nurture/ProwessScale';
+import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+
+export function createProwessScaleSuite(): TestSuite {
+    const suite = new TestSuite('ProwessScale (實力層新刻度 PROG-2-10772)');
+
+    suite.test('新刻度：保底資質×17、上限資質×20，增益先夾 0..500', () => {
+        assert.equals(1700, prowessOnNewScale(100, 0));
+        assert.equals(1900, prowessOnNewScale(100, 200));
+        assert.equals(2000, prowessOnNewScale(100, 400), '1700+400 超過上限 2000');
+        assert.equals(2000, prowessOnNewScale(100, 800), '學府增益先夾 500，仍超過上限');
+        assert.equals(1700, prowessOnNewScale(100, -50), '負增益夾成 0，落在保底');
+    });
+
+    suite.test('培育路徑不套 500 增益上限：gainCap=Infinity 只受資質×20 限制', () => {
+        assert.equals(1800, prowessOnNewScale(100, 100, Number.POSITIVE_INFINITY));
+        assert.equals(2000, prowessOnNewScale(100, 900, Number.POSITIVE_INFINITY));
+    });
+
+    suite.test('舊實力遷移：未達保底的舊值當增益；已在新刻度者只做上限夾限', () => {
+        assert.equals(1600, migrateProwessValue(80, 300), '舊 300 < 1360，增益 300 → 1360+300 夾到 1600');
+        assert.equals(1200, migrateProwessValue(60, 1500), '舊 1500 ≥ 1020，只夾上限 1200');
+        assert.equals(880, migrateProwessValue(50, 880), '舊 880 ≥ 850 已在新刻度，不變');
+    });
+
+    suite.test('talentBaseOf 只認 dualLayerStats[key].base；沒有就回 undefined', () => {
+        const general = { dualLayerStats: { str: { base: 77, current: 80 } } };
+        assert.equals(77, talentBaseOf(general, 'str') ?? -1);
+        assert.equals(true, talentBaseOf(general, 'int') === undefined);
+        assert.equals(true, talentBaseOf({}, 'str') === undefined);
+    });
+
+    suite.test('migrateGeneralProwessScale 遷移層與頂層 prowess，記版本旗標，重跑不變（冪等）', () => {
+        const record: Record<string, unknown> = {
+            id: 'gen_a',
+            dualLayerStats: { str: { base: 80, current: 80, prowess: 300 }, int: { base: 60, current: 60, prowess: 1500 } },
+            prowess: { str: 300, int: 1500 },
+        };
+        migrateGeneralProwessScale(record);
+        const once = JSON.stringify(record);
+        assert.equals(PROWESS_SCALE_VERSION, record.prowessScaleVersion as number);
+        assert.equals(1600, (record.dualLayerStats as Record<string, { prowess: number }>).str.prowess);
+        assert.equals(1200, (record.dualLayerStats as Record<string, { prowess: number }>).int.prowess);
+        assert.equals(1600, (record.prowess as Record<string, number>).str);
+        migrateGeneralProwessScale(record);
+        assert.equals(once, JSON.stringify(record), '已有版本旗標的紀錄再跑一次不變');
+    });
+
+    suite.test('學府結業：實力 = 夾在 [資質×17, 資質×20] 的資質×17＋增益（增益 = 結業值 − 入學初始值）', () => {
+        const general = {
+            id: 'child-b', name: '少主', str: 80, lea: 80, int: 80, pol: 80, cha: 80,
+            dualLayerStats: {
+                str: { base: 80, current: 80 }, lea: { base: 80, current: 80 }, int: { base: 80, current: 80 },
+                pol: { base: 80, current: 80 }, cha: { base: 80, current: 80 },
+            },
+        } as unknown as GeneralConfig;
+        const stats = { str: 300, lea: 80, int: 80, pol: 80, cha: 80 };
+        const initialStats = { str: 80, lea: 80, int: 80, pol: 80, cha: 80 };
+        const snapshot = {
+            graduated: true, childId: 'child-b', stats, initialStats,
+            learnedTactics: [], learnedTraits: [],
+        } as unknown as AcademyStateSnapshot;
+        const result = applyAcademyGraduation(general, snapshot);
+        const layers = result.general.dualLayerStats as Record<string, { base: number; prowess: number }>;
+        // str：增益 300−80=220，1360+220=1580，夾在 [1360,1600] 內
+        assert.equals(1580, layers.str.prowess);
+        // 其餘四項增益 0：落在保底 1360
+        assert.equals(1360, layers.lea.prowess);
+        assert.equals(80, layers.str.base, '資質 base 不動');
+        assert.equals(PROWESS_SCALE_VERSION, result.general.prowessScaleVersion as number);
+    });
+
+    suite.test('學府結業：舊快照沒有 initialStats 時整個結業值當增益，仍套上限夾限', () => {
+        const general = {
+            id: 'child-c', str: 60, lea: 60, int: 60, pol: 60, cha: 60,
+            dualLayerStats: { str: { base: 60, current: 60 }, lea: { base: 60, current: 60 }, int: { base: 60, current: 60 }, pol: { base: 60, current: 60 }, cha: { base: 60, current: 60 } },
+        } as unknown as GeneralConfig;
+        const snapshot = {
+            graduated: true, childId: 'child-c',
+            stats: { str: 500, lea: 60, int: 60, pol: 60, cha: 60 },
+            learnedTactics: [], learnedTraits: [],
+        } as unknown as AcademyStateSnapshot;
+        const result = applyAcademyGraduation(general, snapshot);
+        const layers = result.general.dualLayerStats as Record<string, { prowess: number }>;
+        // 60×17=1020，增益 500 → 1520，上限 60×20=1200 → 1200
+        assert.equals(1200, layers.str.prowess);
+    });
+
+    return suite;
+}

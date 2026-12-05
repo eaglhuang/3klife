@@ -10,6 +10,7 @@
  * 舊資料在反序列化前先整理成新結構。
  */
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
+import { migrateGeneralProwessScale } from '../systems/nurture/ProwessScale';
 
 /**
  * 1.0.0 → 1.1.0：傳承系統批 0 一次性舊存檔遷移（PROG-2-10360）
@@ -104,12 +105,36 @@ export function migrateLineageToShimen110(raw: Record<string, unknown>): Record<
     return next;
 }
 
+/**
+ * 1.1.0 → 1.2.0：實力層改新刻度（PROG-2-10772，12/04 PM 數值裁定）
+ * 名冊與舊 generals／children 逐筆遷移；每筆記 prowessScaleVersion，重跑不會再變（冪等）。
+ */
+export function migrateProwessScale120(raw: Record<string, unknown>): Record<string, unknown> {
+    const next: Record<string, unknown> = { ...raw };
+    for (const key of ['roster', 'generals', 'children'] as const) {
+        const list = next[key];
+        if (!Array.isArray(list)) continue;
+        next[key] = list.map((item) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+            const copy = { ...(item as Record<string, unknown>) };
+            migrateGeneralProwessScale(copy);
+            return copy;
+        });
+    }
+    return next;
+}
+
 /** 依版號由舊到新排列的遷移步驟 */
 export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
     {
         from: '1.0.0',
         to: '1.1.0',
         migrate: migrateLineageToShimen110,
+    },
+    {
+        from: '1.1.0',
+        to: '1.2.0',
+        migrate: migrateProwessScale120,
     },
 ];
 

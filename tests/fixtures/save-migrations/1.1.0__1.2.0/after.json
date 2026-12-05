@@ -1,0 +1,10 @@
+{
+  "saveVersion": "1.2.0",
+  "schemaVersion": 1,
+  "playerId": "fixture-player",
+  "gold": 1200,
+  "roster": [
+    { "id": "gen_a", "name": "甲", "dualLayerStats": { "str": { "base": 80, "current": 80, "prowess": 1600 }, "int": { "base": 60, "current": 60, "prowess": 1200 } }, "prowess": { "str": 1600, "int": 1200 }, "prowessScaleVersion": 2 },
+    { "id": "gen_b", "name": "乙", "dualLayerStats": { "str": { "base": 50, "current": 50, "prowess": 880 } }, "prowessScaleVersion": 2 }
+  ]
+}
