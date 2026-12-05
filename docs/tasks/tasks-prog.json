@@ -24061,7 +24061,7 @@
         "assets/resources/life/skill-art/popups/*.png.meta",
         "assets/resources/life/skill-art/popups.meta"
       ],
-      "notes": "2026-12-05 | 狀態: done | 驗證: tsc test 0 錯誤；Cocos web-desktop 建置通過（build/ 已忽略）；compute-gate 見 PR | 變更: 49 張彈出插圖縮為 512×512 RGBA 入庫 popups/，.meta 由 Cocos 產生；chess_art 未搬；既有圖未覆蓋 | 阻塞: 無",
+      "notes": "2026-12-05 | 狀態: done | 驗證: tsc test 0 錯誤；Cocos web-desktop 建置通過（build/ 已忽略）；compute-gate 見 PR | 變更: 49 張彈出插圖縮為 512×512 RGBA 入庫 popups/，.meta 由 Cocos 產生；chess_art 未搬；既有圖未覆蓋；tea_roast 因手臂截斷退回重畫，本批入庫 48 張 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
