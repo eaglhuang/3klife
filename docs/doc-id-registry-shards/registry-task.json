@@ -19294,5 +19294,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10750.md",
     "title": "[PROG-2-10750] 戰場受擊手感加強：閃白拉長、一般命中輕震動、重擊加強",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3682",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10756.md",
+    "title": "[PROG-2-10756] 非 Spine 單位移動揚塵、腳步聲與步伐起伏",
+    "category": "task"
   }
 ]

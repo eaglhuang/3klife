@@ -60,7 +60,7 @@ import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
 import { attackStyleFor } from "../shared/AttackStyle";
-import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
+import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, fallbackFootfallStep, moveBeatFor, stepBobOffset, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployLandingDust, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale } from "./BattleTimeScale";
@@ -391,6 +391,8 @@ export class UnitRenderer extends Component {
   private readonly tacticVfx = new TacticVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** PROG-2-9407：落腳揚塵粒子，畫在 2D 疊層、單位後面（粒子池有上限，見 MoveDustEmitter） */
   private readonly moveSfxThrottle = createMoveSfxThrottleState();
+  /** PROG-2-10756：非 Spine 棋子（3D／立繪）的步態時鐘（真實秒），移動中才前進，停下即刪除 */
+  private readonly fallbackStepClock = new Map<string, number>();
   private readonly moveDust = new MoveDustEmitter(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 天氣氛圍粒子層（PROG-2-10393）：棋盤之上、單位疊層之下 */
   private readonly weatherFx = new WeatherFxLayer(() => this.canvasNode, () => this.uiRoot);
@@ -507,6 +509,7 @@ export class UnitRenderer extends Component {
         this.carriedUnits.delete(unitId);
         this.splashTimers.delete(unitId);
         this.generalDashes.delete(unitId);
+        this.fallbackStepClock.delete(unitId);
       }
     });
 
@@ -670,7 +673,8 @@ export class UnitRenderer extends Component {
       this.playRiverCurrentMoveTween(view, unit, fromPos, toPos);
       return;
     }
-    // 揚塵改由步態落腳時發（SpineUnitOverlay 的落腳通知 → emitFootfallDust），強制位移走路也一樣會出塵
+    // 揚塵改由步態落腳時發：Spine 單位走 SpineUnitOverlay 的落腳通知 → emitFootfallDust；
+    // 非 Spine 棋子（3D／立繪）走 lateUpdate 內的 emitFallbackFootfall（PROG-2-10756），強制位移走路也一樣會出塵
     // PROG-2-10243：靜止起步用緩入緩出，行進中接續維持等速（避免每格抖一下）；關閉開關回到舊版等速
     tween(view.worldNode)
       .to(plan.durationSec, { worldPosition: toPos }, { easing: moveEaseFor(wasMoving) })
@@ -697,6 +701,23 @@ export class UnitRenderer extends Component {
       const play = (): void => { if (this.canPlayDeferredMoveSfx()) playBattleFootstep(unit.type, footstep.cue, footstep.volume); };
       if (i === 0) play(); else setTimeout(play, i * footstep.intervalMs);
     }
+  }
+
+  /**
+   * PROG-2-10756：非 Spine 棋子（3D／立繪）走路落腳，與 emitFootfallDust 同一套塵量與聲音規則。
+   * 每 FOOTFALL_INTERVAL_SEC 真實秒一拍；聲音由既有 playBattleFootstep 內建的限流控制，不會爆音。
+   */
+  private emitFallbackFootfall(id: string, view: UnitView, dt: number): void {
+    const unit = this.latestState?.units.get(id);
+    if (!unit || !this.movingUnits.has(id) || this.carriedUnits.has(id)) {
+      this.fallbackStepClock.delete(id);
+      return;
+    }
+    const { nextClock, beat } = fallbackFootfallStep(this.fallbackStepClock.get(id) ?? 0, dt);
+    this.fallbackStepClock.set(id, nextClock);
+    if (!beat) return;
+    const foot = this.unitGroundFoot(view);
+    if (foot) this.emitFootfallDust(id, foot.x, foot.y, unit.faction === Faction.Enemy ? -1 : 1, true);
   }
 
   /**
@@ -830,6 +851,7 @@ export class UnitRenderer extends Component {
         this.carriedUnits.delete(unitId);
         this.splashTimers.delete(unitId);
         this.generalDashes.delete(unitId);
+        this.fallbackStepClock.delete(unitId);
         this.dyingUnits.delete(unitId);
       })
       .start();
@@ -1457,7 +1479,16 @@ export class UnitRenderer extends Component {
             this.spineUnits.setTint(unitId, view.persistKind ? (STATUS_PERSIST_VFX[view.persistKind]?.tint ?? null) : null);
             view.persistPainted = view.persistKind;
           }
-        } else { this.spineUnits.remove(unitId); view.visualNode.active = true; }
+        } else {
+          this.spineUnits.remove(unitId);
+          view.visualNode.active = true;
+          // PROG-2-10756：非 Spine 棋子走路落腳出塵出聲，並依步態時鐘上下起伏（停下回到 0；只在數值改變時寫入）
+          this.emitFallbackFootfall(unitId, view, dt);
+          const moving = this.movingUnits.has(unitId) && !this.carriedUnits.has(unitId);
+          const bob = moving ? stepBobOffset(this.fallbackStepClock.get(unitId) ?? 0) : 0;
+          const vp = view.visualNode.position;
+          if (Math.abs(vp.y - bob) > 1e-3) view.visualNode.setPosition(vp.x, bob, vp.z);
+        }
       }
     });
     perfEnd('unitViews', t); t = perfBegin();
