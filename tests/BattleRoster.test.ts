@@ -74,6 +74,11 @@ function graduate(id: string, extra: Partial<BattleRosterGeneral> = {}): BattleR
     });
 }
 
+/** 實力層換算戰場數值（與 BattleRoster 同一公式：四捨五入 ÷ PROWESS_PER_BATTLE_STAT） */
+function battleOf(prowess: number): number {
+    return Math.round(prowess / PROWESS_PER_BATTLE_STAT);
+}
+
 export function createBattleRosterSuite(): TestSuite {
     const suite = new TestSuite('BattleRoster (培育武將出戰 / 戰後結算)');
 
@@ -104,11 +109,13 @@ export function createBattleRosterSuite(): TestSuite {
 
     // ── 名冊 → 戰場 ────────────────────────────────────────────────────────
 
-    suite.test('轉換：戰場數值取實力層 ÷ 2，血量由武力與統率推算', () => {
-        const config = buildBattleConfig(graduate('g'), Faction.Player as unknown as GeneralConfig['faction']);
-        assert.equals(180 / PROWESS_PER_BATTLE_STAT, config.str!);
-        assert.equals(160 / PROWESS_PER_BATTLE_STAT, config.lea!);
-        assert.equals(400 + 90 * 3 + 80 * 4, config.hp, 'hp = 400 + 武力×3 + 統率×4');
+    suite.test('轉換：戰場數值取實力層 ÷ 17（四捨五入），血量由武力與統率推算', () => {
+        // 卡面血量設低，讓推算血量勝出（血量保底取較高者）
+        const config = buildBattleConfig(graduate('g', { hp: 100 }), Faction.Player as unknown as GeneralConfig['faction']);
+        assert.equals(battleOf(180), config.str!);
+        assert.equals(battleOf(160), config.lea!);
+        assert.equals(11, config.str!, '180 ÷ 17 ≈ 10.6 → 11');
+        assert.equals(400 + battleOf(180) * 3 + battleOf(160) * 4, config.hp, 'hp = 400 + 武力×3 + 統率×4（用戰場數值）');
         assert.equals(Faction.Player as unknown as string, config.faction as unknown as string);
     });
 
@@ -125,8 +132,8 @@ export function createBattleRosterSuite(): TestSuite {
         });
         const config = buildBattleConfig(layered, Faction.Player as unknown as GeneralConfig['faction']);
         // 年齡 20 在所有巔峰窗（最早 27）之前，倍率為 1，故應等於 實力層 ÷ PROWESS_PER_BATTLE_STAT
-        assert.equals(180 / PROWESS_PER_BATTLE_STAT, config.str!);
-        assert.equals(160 / PROWESS_PER_BATTLE_STAT, config.lea!);
+        assert.equals(battleOf(180), config.str!);
+        assert.equals(battleOf(160), config.lea!);
         // 未寫實力層的屬性仍退回卡面數值
         assert.equals(50, config.int!);
         // 實力層優先於頂層 prowess
@@ -135,7 +142,7 @@ export function createBattleRosterSuite(): TestSuite {
             prowess: { str: 40 },
             dualLayerStats: { str: { prowess: 180 } } as unknown as BattleRosterGeneral['dualLayerStats'],
         });
-        assert.equals(180 / PROWESS_PER_BATTLE_STAT, buildBattleConfig(both, Faction.Player as unknown as GeneralConfig['faction']).str!);
+        assert.equals(battleOf(180), buildBattleConfig(both, Faction.Player as unknown as GeneralConfig['faction']).str!);
     });
 
     suite.test('轉換（PROG-2-10681）：實力層與頂層 prowess 都沒有時，退回卡面數值（舊行為不變）', () => {
@@ -153,14 +160,16 @@ export function createBattleRosterSuite(): TestSuite {
             dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
         });
         const config = buildBattleConfig(layeredOnly, Faction.Player as unknown as GeneralConfig['faction']);
-        assert.equals(400 + (180 / PROWESS_PER_BATTLE_STAT) * 3 + (160 / PROWESS_PER_BATTLE_STAT) * 4, config.hp, '學府實力層也推算血量，不沿用卡面 800');
+        // 推算 = 400 + 11×3 + 9×4 = 469 < 卡面 800 → 保底取卡面
+        assert.equals(800, config.hp, '學府實力層也參與血量推算；推算低於卡面時保底取卡面 800');
+        assert.equals(400 + battleOf(180) * 3 + battleOf(160) * 4, buildBattleConfig(adult('lh2', { hp: 100, dualLayerStats: layeredOnly.dualLayerStats }), Faction.Player as unknown as GeneralConfig['faction']).hp, '推算血量與頂層 prowess 同公式');
         // 與頂層 prowess 的培育結業武將得到同一血量
         const topLevel = graduate('th', { hp: 800, prowess: { str: 180, int: 60, lea: 160, pol: 40, cha: 50 } });
         assert.equals(buildBattleConfig(topLevel, Faction.Player as unknown as GeneralConfig['faction']).hp, config.hp);
     });
 
     suite.test('轉換（PROG-2-10681 血量保底）：有實力層且推算血量低於卡面血量時，取卡面血量', () => {
-        // 推算 = 400 + 90×3 + 80×4 = 990，卡面 5000 高於推算 → 取 5000
+        // 推算 = 400 + 11×3 + 9×4 = 469，卡面 5000 高於推算 → 取 5000
         const strongCard = adult('sc', {
             hp: 5000,
             dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
@@ -169,12 +178,32 @@ export function createBattleRosterSuite(): TestSuite {
     });
 
     suite.test('轉換（PROG-2-10681 血量保底）：有實力層且推算血量高於卡面血量時，取推算血量', () => {
-        // 推算 990 高於卡面 800 → 取 990（與既有 graduate 測試一致）
+        // 推算 469 高於卡面 100 → 取 469
         const weakCard = adult('wc', {
-            hp: 800,
+            hp: 100,
             dualLayerStats: { str: { prowess: 180 }, lea: { prowess: 160 } } as unknown as BattleRosterGeneral['dualLayerStats'],
         });
-        assert.equals(400 + 90 * 3 + 80 * 4, buildBattleConfig(weakCard, Faction.Player as unknown as GeneralConfig['faction']).hp);
+        assert.equals(400 + battleOf(180) * 3 + battleOf(160) * 4, buildBattleConfig(weakCard, Faction.Player as unknown as GeneralConfig['faction']).hp);
+    });
+
+    suite.test('轉換（PROG-2-10681 刻度邊界）：資質×17 保底對應戰場值＝資質；資質×20 上限對應戰場值 ≤ 資質×20÷17', () => {
+        const talent = 60;
+        const floorProwess = talent * 17; // 1020 → 60
+        const ceilProwess = talent * 20; // 1200 → 70.6 → 71
+        const at = (prowess: number) => buildBattleConfig(
+            adult('edge', { age: 20, dualLayerStats: { str: { prowess, base: talent } } as unknown as BattleRosterGeneral['dualLayerStats'] }),
+            Faction.Player as unknown as GeneralConfig['faction'],
+        ).str!;
+        assert.equals(talent, at(floorProwess), '保底（資質×17）→ 戰場值＝資質');
+        assert.equals(71, at(ceilProwess), '上限（資質×20）→ 四捨五入 71');
+        assert.isTrue(at(ceilProwess) <= (talent * 20) / 17 + 0.5, '上限戰場值不超過 資質×20÷17（取整容差 0.5）');
+        assert.isTrue(at(floorProwess) >= talent, '戰場值不低於資質');
+    });
+
+    suite.test('轉換（PROG-2-10681 保底）：卡面血量為最高時取卡面，推算只在高於卡面時生效（以戰場新刻度計）', () => {
+        const high = adult('hi', { hp: 1200, dualLayerStats: { str: { prowess: 1200 }, lea: { prowess: 1200 } } as unknown as BattleRosterGeneral['dualLayerStats'] });
+        // 1200 ÷ 17 ≈ 71 → 推算 400 + 71×3 + 71×4 = 797 < 卡面 1200
+        assert.equals(1200, buildBattleConfig(high, Faction.Player as unknown as GeneralConfig['faction']).hp);
     });
 
     suite.test('轉換（PROG-2-10681 血量）：未結業武將與舊存檔（沒有任何實力數字）血量不變，仍沿用卡面血量', () => {
@@ -216,8 +245,8 @@ export function createBattleRosterSuite(): TestSuite {
     });
 
     suite.test('轉換：學會的戰法帶進天賦戰法槽，最多 4 個、去重', () => {
-        // 槽位上限依戰場智力（§F-7，實力層 190 ÷ 2 = 95）→ 4 槽；INT 不足時見 TacticLearnWiring
-        const config = buildBattleConfig(graduate('g', { prowess: { str: 180, int: 190, lea: 160, pol: 40, cha: 50 }, learnedTactics: ['a', 'b', 'a', 'c', 'd', 'e'] }), 'player' as never);
+        // 槽位上限依戰場智力（§F-7，實力層 1615 ÷ 17 = 95）→ 4 槽；INT 不足時見 TacticLearnWiring
+        const config = buildBattleConfig(graduate('g', { prowess: { str: 180, int: 1615, lea: 160, pol: 40, cha: 50 }, learnedTactics: ['a', 'b', 'a', 'c', 'd', 'e'] }), 'player' as never);
         // 玩家方另補通用計謀加速（PROG-2-10107），不佔智力槽位上限
         assert.equals(JSON.stringify(['a', 'b', 'c', 'd', COMMON_TACTIC_ID]), JSON.stringify(config.tacticSlots!.map((s) => s.tacticId)));
         const slotted = buildBattleConfig(graduate('g', { tacticSlots: [{ slotId: 's1', tacticId: 'fire' }] }), 'player' as never);
@@ -364,7 +393,7 @@ export function createBattleRosterSuite(): TestSuite {
     suite.test('GameSession：getBattleConfig 只對可出戰的名冊武將回傳戰場設定', () => {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([graduate('g') as GeneralConfig]));
-        assert.equals(90, session.getBattleConfig('g', 'player' as never)!.str!);
+        assert.equals(battleOf(180), session.getBattleConfig('g', 'player' as never)!.str!);
         assert.equals(null, session.getBattleConfig('zhang-fei', 'player' as never));
     });
 

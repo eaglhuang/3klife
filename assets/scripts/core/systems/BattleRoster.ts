@@ -37,8 +37,12 @@ export const BATTLE_MIN_VITALITY = BATTLE_VITALITY_COST;
 export const VITALITY_RECOVER_DEPLOYED = 0.1;
 export const VITALITY_RECOVER_STANDBY = 0.3;
 
-/** 戰場數值 = 實力層 ÷ 2，與畢業評級（PROWESS_PER_RATING_POINT）同一把尺（暫定）：實力層 180 ≈ 戰場 90 */
-export const PROWESS_PER_BATTLE_STAT = 2;
+/**
+ * 戰場數值 = 實力層 ÷ 17（PM 數值裁定，PROG-2-10681）。
+ * 新刻度實力 = clamp(資質×17＋增益, 資質×17, 資質×20)，故戰場值落在 [資質, 資質×20÷17]；保底（資質×17）換成戰場值正好是資質。
+ * 前置條件：傳入的實力層必須已是新刻度（prowessScaleVersion ≥ 2，由 PROG-2-10772 的存檔遷移與結業寫入保證）；本函式不檢查刻度。
+ */
+export const PROWESS_PER_BATTLE_STAT = 17;
 /** 戰場血量 = 400 + 武力×3 + 統率×4，讓武力 90 / 統率 85 約等於內建張飛的 1000（暫定） */
 export const BATTLE_HP_BASE = 400;
 export const BATTLE_HP_PER_STR = 3;
