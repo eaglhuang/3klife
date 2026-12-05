@@ -49,10 +49,10 @@
       "silverGain": 15,
       "bondGain": 3,
       "firstBatchShops": [
-        { "id": "teahouse", "source": "shops.json (#3096)" },
-        { "id": "smithy", "source": "shops.json (#3096)" },
-        { "id": "clinic", "source": "shops.json (#3096)" },
-        { "id": "bookshop", "source": "shops.json (#3096)" }
+        { "id": "mkt_teahouse", "source": "shops.json (#3096)" },
+        { "id": "mkt_smithy", "source": "shops.json (#3096)" },
+        { "id": "mkt_clinic", "source": "shops.json (#3096)" },
+        { "id": "mkt_bookshop", "alias": "bookstore", "source": "shops.json (#3096)" }
       ]
     },
     "audit": {
@@ -66,9 +66,9 @@
       "attrGain": 4,
       "bondGain": 4,
       "firstBatchMentors": [
-        { "id": "zhao_yun", "source": "generals.json" },
-        { "id": "guo_jia", "source": "generals.json" },
-        { "id": "zhuge_liang", "source": "generals.json" }
+        { "id": "zhao-yun", "source": "generals.json" },
+        { "id": "guo-jia", "source": "generals.json" },
+        { "id": "zhuge-liang", "source": "generals.json" }
       ]
     },
     "expedition": {
