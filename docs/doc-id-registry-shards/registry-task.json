@@ -19432,5 +19432,35 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10770.md",
     "title": "[PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3674",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10740.md",
+    "title": "[PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3675",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3677",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10762.md",
+    "title": "[PROG-2-10762] 紅顏池貨幣改召喚券（規格文件）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3678",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10769.md",
+    "title": "[PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3679",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
+    "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
+    "category": "task"
   }
 ]
