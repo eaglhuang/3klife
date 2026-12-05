@@ -24140,12 +24140,70 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3701",
+      "id": "PROG-2-10793",
+      "title": "生活技能焙茶器物插圖重畫",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-05",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-05T22:49:35+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-05 裁定重畫 tea_roast 生活技能插圖。舊候選右上手臂淡出且遭畫框截斷，因此重畫為純器物靜物，手臂與人物不入畫；新圖走單圖草稿 PR。",
+      "related": [
+        "PROG-2-10767"
+      ],
+      "depends": [],
+      "acceptance": [
+        "1024×1024 RGBA PNG，透明背景",
+        "只呈現焙茶器具，不含手臂、手或人物",
+        "所有器具完整入鏡，四周保留留白，不貼邊裁切或淡出",
+        "風格與已核准的生活技能彈出插圖一致，無文字、標誌或浮水印",
+        "以單一圖片草稿 PR 送 PM 審核"
+      ],
+      "deliverables": [
+        "artifacts/life-skill-art-draft/popups/tea_roast.png",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
+        "docs/tasks/tasks-prog.json",
+        "docs/doc-id-registry.json",
+        "docs/doc-id-registry-shards/registry-task.json"
+      ],
+      "notes": "2026-12-05 | 狀態: in-progress | 驗證: 1024×1024 RGBA PNG；125px 縮圖檢視通過 | 變更: 純焙茶器物圖已送 Draft PR #3173 | 阻塞: atm-governance CI 執行中",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 29,
+    "in_progress": 30,
     "open": 118,
-    "total": 544
+    "total": 545
   }
 }
