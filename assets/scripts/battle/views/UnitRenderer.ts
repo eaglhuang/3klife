@@ -75,7 +75,7 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
-import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleNormalShakeGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs } from "../../core/systems/BattleSettingsView";
@@ -1043,6 +1043,8 @@ export class UnitRenderer extends Component {
   private playHitScreenShake(kind: HitKind, heavy: boolean): void {
     const tier = shakeTierFor(kind, heavy);
     if (!tier) return;
+    // 一般命中的輕震加節流：同一波多次命中只震一次，不疊成劇震；重擊、爆擊、奧義不受影響
+    if (kind === 'normal' && !battleNormalShakeGate.allow(juiceNowSec(), getBattleJuice().cameraShake.normalMinGapSec)) return;
     try {
       services().effect.playHitCameraShake(tier);
     } catch (error) { console.warn('[UnitRenderer] 畫面震動略過', error); }

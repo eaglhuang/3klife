@@ -16,6 +16,11 @@
     "enabled": true,
     "decayPower": 2,
     "tiers": {
+      "tap": {
+        "strength": 0.012,
+        "durationSec": 0.08,
+        "frequencyHz": 26
+      },
       "light": {
         "strength": 0.035,
         "durationSec": 0.12,
@@ -32,30 +37,32 @@
         "frequencyHz": 17
       }
     },
-    "heavy": "light",
+    "normal": "tap",
+    "heavy": "medium",
     "crit": "medium",
-    "ultimate": "heavy"
+    "ultimate": "heavy",
+    "normalMinGapSec": 0.15
   },
   "flash": {
     "enabled": true,
     "normal": {
-      "holdFrames": 2,
-      "fadeSec": 0.05,
+      "holdFrames": 3,
+      "fadeSec": 0.15,
       "fadePower": 2
     },
     "crit": {
-      "holdFrames": 3,
-      "fadeSec": 0.08,
+      "holdFrames": 4,
+      "fadeSec": 0.18,
       "fadePower": 2
     },
     "ultimate": {
-      "holdFrames": 4,
-      "fadeSec": 0.12,
+      "holdFrames": 5,
+      "fadeSec": 0.2,
       "fadePower": 1.5
     },
     "heavy": {
-      "holdFrames": 3,
-      "fadeSec": 0.07,
+      "holdFrames": 4,
+      "fadeSec": 0.2,
       "fadePower": 2
     },
     "guard": {
