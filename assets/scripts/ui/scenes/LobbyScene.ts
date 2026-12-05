@@ -180,7 +180,9 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
+import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
 import { MentorHoldingsController } from '../core/MentorHoldingsController';
@@ -593,6 +595,9 @@ export class LobbyScene extends Component {
     /** 城池子選單的原父節點與順序（大廳開著時暫時搬到大廳上層） */
     private _cityHubSubMenuHome: { parent: Node; index: number } | null = null;
     private _cityHubAvatarId: string | null = null;
+    /** 城池卡目前檢視的城（PROG-M2 兩城切換）；null＝主城（新野）原樣 */
+    private _cityHubCityId: string | null = null;
+    private _cityHubCityList: CityProfile[] | null = null;
     private _officerPanels: OfficerPanelsController<UIScreenPreviewHost> | null = null;
     private _bloodlineVignetteHost: UIScreenPreviewHost | null = null;
     /** officer-tiers.json 驗證通過的階位列（官職進度開窗用）；未載入時開窗用內建備援 */
@@ -2227,6 +2232,7 @@ export class LobbyScene extends Component {
      */
     private async _mountCityHub(): Promise<void> {
         this._cityHubHost = await this._mountPreviewScreenHost('CityHubHost', 'lobby-city-hub-screen', [
+            { buttonId: 'btnCitySwitch', handler: () => this._onCitySwitchTap() },
             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
                 this._refreshCityHub();
@@ -2244,6 +2250,8 @@ export class LobbyScene extends Component {
                 if (action) this._runCityHubAction(action);
             } })),
         ]);
+        // 城池卡起點＝第一座城（洛陽）；點「換城」才沿相鄰城切換
+        if (!this._cityHubCityId) this._cityHubCityId = this._cityHubCityProfiles()[0]?.cityId ?? null;
         this._refreshCityHub();
         const refresh = (): void => { this._refreshCityHub(); };
         const event = services().event;
@@ -2254,6 +2262,26 @@ export class LobbyScene extends Component {
             event.on(GAME_SESSION_EVENTS.BattleSettled, refresh),
             event.on(GAME_SESSION_EVENTS.InventoryChanged, refresh),
         );
+    }
+
+    private _cityHubCityProfiles(): CityProfile[] {
+        if (!this._cityHubCityList) {
+            const parsed = parseCityProfileFile(cityProfilesJson);
+            this._cityHubCityList = parsed.ok ? parsed.cities : [];
+        }
+        return this._cityHubCityList;
+    }
+
+    /** 城池卡兩城切換：未切換時先進第一座城；之後沿相鄰城切（規則在 switchCityHubCity） */
+    private _onCitySwitchTap(): void {
+        const cities = this._cityHubCityProfiles();
+        const current = cities.find((c) => c.cityId === this._cityHubCityId);
+        const next = current?.adjacency[0];
+        if (!current || !next) return;
+        const r = switchCityHubCity(cities, current.cityId, next);
+        if (!r.ok) return;
+        this._cityHubCityId = r.cityId;
+        this._refreshCityHub();
     }
 
     private _runCityHubAction(action: LobbyActionId): void {
@@ -2330,6 +2358,8 @@ export class LobbyScene extends Component {
             morale: session.cityMorale,
             territoryCount: session.territories.length,
             rivals: session.rivals,
+            city: this._cityHubCityId ? this._cityHubCityProfiles().find((c) => c.cityId === this._cityHubCityId) ?? null : null,
+            translate: (key, fallback) => this._academyText(key, fallback),
             openCategory: this._cityHubCategory,
             actionLabels: {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
