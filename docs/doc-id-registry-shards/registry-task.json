@@ -19294,5 +19294,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10750.md",
     "title": "[PROG-2-10750] 戰場受擊手感加強：閃白拉長、一般命中輕震動、重擊加強",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3691",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
+    "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
+    "category": "task"
   }
 ]
