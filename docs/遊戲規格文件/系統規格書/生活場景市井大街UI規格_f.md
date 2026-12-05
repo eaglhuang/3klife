@@ -1,9 +1,9 @@
-# 生活場景 UI 規格：市井大街 22 間店（f）
+# 生活場景 UI 規格：市井大街 24 間店（f）
 
-> 對應任務：PM 派工（2026-12-04 04:15）(f) ＋ AG-26 審稿修訂 ＋ 2026-12-05 PM 覆核修訂  
+> 對應任務：PM 派工（2026-12-04 04:15）(f) ＋ AG-26 審稿修訂 ＋ 2026-12-05 PM 覆核定案（24 間）  
 > 更新於：PR `#3096`（分支 `antigravity/scenario-and-shimen-specs`）  
 > 說明：只寫版面與互動規則，不寫台詞本文；數值皆標 `provisional: true`。**敵將天生虎符（傳奇＋史詩）不在本次範圍。**  
-> 對應資料檔：`prototypes/life-proto/data/shops.json`（`feat/life-proto-1204`，22 店定案基準）、`assets/resources/data/life-skill-catalog.json`（50 項）、`assets/resources/data/market-goods-provisional.json`
+> 對應資料檔：`prototypes/life-proto/data/shops.json`（`feat/life-proto-1204` 22 店底稿，街景 A 版補齊 `pawn` 當鋪、`armory` 兵器鋪共 24 店）、`assets/resources/data/life-skill-catalog.json`（50 項）、`assets/resources/data/market-goods-provisional.json`
 
 ---
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 二、22 間店對應生活技能、UI 入口與版面個性（對齊 `shops.json`）
+## 二、24 間店對應生活技能、UI 入口與版面個性（對齊街景 A 版）
 
 | # | 店鋪 ID／名稱 | 對應生活技能（50 項） | UI 入口類型 | 版面個性（店員位／互動點／價格庫存） |
 |---|---|---|---|---|
@@ -42,10 +42,12 @@
 | 20 | `carriage` 車馬行 | `ferrying`, `carpentry`, `horse_care` | 跨城車馬準備＋練習入口 | 馬車棚旁、租車互動點、車馬費標價條 |
 | 21 | `stable` 馬廄 | `horse_care`, `archery` | 養馬練習＋馬料買賣入口 | 馬槽旁馬夫、相馬互動點、馬料價格庫存條 |
 | 22 | `horsemarket` 馬市 | `horse_care`, `appraisal`, `trading` | 良駒買賣＋估價入口 | 圍欄馬販、試騎相馬點、馬匹價格庫存條 |
+| 23 | `pawn` 當鋪 | `appraisal`, `trading` | 典當估價＋贖回入口 | 高櫃鐵柵、典當估價台、典當額度條 |
+| 24 | `armory` 兵器鋪 | `smithing`, `archery`, `spear_drill`, `dagger`, `staff` | 兵器買賣＋試演入口 | 兵器陳列牆、試演木樁點、兵器價格庫存條 |
 
 ---
 
 ## 三、定案狀態與待裁決
 
-1. **店名與清單**：已與《市井大街店面與道場命名方案》統一，**已定案為 22 間店**（以 `feat/life-proto-1204` `shops.json` 為準，不需增補店面）。
+1. **店名與清單**：已與《市井大街店面與道場命名方案》統一，**已定案為 24 間店**（以 `feat/life-proto-1204` `shops.json` 22 店為底，補入已有建築圖之 `pawn` 當鋪、`armory` 兵器鋪）。
 2. **物價與庫存上限**：各店商品價格與每日補貨上限（`provisional`）待使用者裁決。
