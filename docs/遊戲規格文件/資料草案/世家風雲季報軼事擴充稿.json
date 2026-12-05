@@ -30,11 +30,6 @@
           "zh-CN": "{Name}为了帮主公省下一盏灯油钱，摸黑背兵书结果把饭碗当成砚台蘸了墨。",
           "en": "Trying to save lamp oil for the lord, {Name} studied in the dark and dipped a brush into a rice bowl instead of an inkstone.",
           "ja": "主君のために灯油代を節約しようとした{Name}は、暗闇で兵書を読むうちに飯碗に墨をつけてしまった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -51,11 +46,6 @@
           "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，结果拿来当镇纸压账册刚刚好。",
           "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—and found they worked great as paperweights.",
           "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、帳簿の文鎮にちょうど良いと感心した。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -66,11 +56,6 @@
           "zh-CN": "{Name}巡夜时对着稻草人行了三次大礼，事后一本正经地说这是“演练礼数”。",
           "en": "{Name} bowed three times to a scarecrow on night patrol, then gravely called it 'etiquette practice.'",
           "ja": "夜回りの際、{Name}は案山子に三度も深々と礼をし、後から真顔で「礼儀の稽古だ」と言い切った。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -81,11 +66,6 @@
           "zh-CN": "{Name}坚持每天把府门石狮擦得发亮，连路过的野猫都忍不住照镜子理胡须。",
           "en": "{Name} polished the gate's stone lions so brightly that stray cats stopped to groom their whiskers in the reflection.",
           "ja": "{Name}が毎日門前の石獅子をピカピカに磨くため、通りすがりの野良猫まで鏡代わりに髭を整えている。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -96,11 +76,6 @@
           "zh-CN": "{Name}替同袍缝补战袍时太过专注，不小心把对方的袖口缝死，害对方早操时双手举不起来。",
           "en": "{Name} got so absorbed mending a comrade's robe that the cuffs were sewn shut, trapping both arms during morning drill.",
           "ja": "仲間の戦袍を繕うのに夢中になった{Name}は袖口まで縫い合わせてしまい、朝の訓練で相手が腕を上げられなくなった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -111,11 +86,6 @@
           "zh-CN": "{Name}把“主公吩咐”四个字抄在木牌上挂腰间，结果打喷嚏时木牌敲到自己膝盖，当场跪下喊领命。",
           "en": "{Name} hung a 'Lord's Orders' plaque at the waist; when a sneeze knocked it against a knee, {Name} knelt on reflex and shouted 'Yes, my lord!'",
           "ja": "「主君の命」と書いた木札を腰に下げていた{Name}は、くしゃみの拍子に木札が膝に当たり、反射で跪いて「承知！」と叫んだ。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -126,11 +96,6 @@
           "zh-CN": "{Name}为了守住粮仓钥匙，睡觉都攥在手心，隔天掌心印出一个清晰的“粮”字。",
           "en": "Clutching the granary key in sleep to keep it safe, {Name} woke up with a clear 'Grain' imprint on the palm.",
           "ja": "兵糧庫の鍵を守るため握りしめて寝た{Name}の掌には、翌朝くっきりと「糧」の文字が刻まれていた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -141,11 +106,6 @@
           "zh-CN": "{Name}在议事厅外站岗站得笔直，连麻雀停在肩头筑了半个窝都没动一下。",
           "en": "Standing guard outside the council hall, {Name} stayed so still a sparrow built half a nest on the shoulder.",
           "ja": "評定の間の外で直立不動を貫く{Name}の肩に、雀が巣を半分ほど作りかけても微動だにしなかった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -156,11 +116,6 @@
           "zh-CN": "{Name}听说邻郡有野狗扰民，立刻带队去巡逻，结果被狗群摇尾巴一路护送回营。",
           "en": "{Name} led a patrol after reports of stray dogs, only to be escorted back to camp by the whole pack wagging their tails.",
           "ja": "隣郡に野犬が出ると聞いて見回りに出た{Name}だが、尻尾を振る犬の群れに陣営まで見送られて戻ってきた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -183,11 +138,6 @@
           "zh-CN": "{Name}嫌木桩太软不够过瘾，改拿院里的大石磨练拳，结果把石磨推着绕了院子三圈。",
           "en": "Finding wooden dummies too soft, {Name} punched the courtyard millstone instead—and pushed it three laps around the yard.",
           "ja": "木人では物足りないと庭の石臼で拳を鍛えた{Name}は、石臼を押したまま庭を三周してしまった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -198,11 +148,6 @@
           "zh-CN": "{Name}在演武场跟人比腕力，一用力把整张松木桌掀翻，教头边捡茶碗边夸臂力惊人。",
           "en": "During an arm-wrestling match at the training ground, {Name} flipped the entire pine table; the instructor praised the strength while picking up teacups.",
           "ja": "演武場で腕相撲をした{Name}は勢い余って松のテーブルごとひっくり返し、師範は茶碗を拾いながら怪力を褒めちぎった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -219,11 +164,6 @@
           "zh-CN": "{Name}放话说“区区冷风算什么”，顶着大雪练完一百招枪法，隔天嗓子哑得像只小鸭。",
           "en": "Boasting 'What's a little frost?', {Name} finished a hundred spear forms in heavy snow—and squeaked like a duckling the next day.",
           "ja": "「こんな寒風など何でもない」と大雪の中で槍を百本振り抜いた{Name}は、翌日子鴨のような嗄れ声になった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -231,14 +171,9 @@
         "genderVariant": false,
         "text": {
           "zh-TW": "{Name}看到廚房抓不到逃跑的肥雞，大喝一聲親自上陣，結果雞沒抓到先撞歪了門框。",
-          "zh-CN": "{Name}看到厨房抓不到逃跑的肥鸡，大喝一声亲自上阵，结果鸡没抓到先撞歪了門框。",
+          "zh-CN": "{Name}看到厨房抓不到逃跑的肥鸡，大喝一声亲自上阵，鸡还没抓到先撞歪了门框。",
           "en": "Seeing the kitchen fail to catch an escaped rooster, {Name} charged in with a battle cry—and bent the doorframe before catching a feather.",
           "ja": "厨房で逃げた鶏を捕まえられずにいるのを見た{Name}は雄叫びを上げて突撃したが、鶏より先に門枠を歪めてしまった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -249,11 +184,6 @@
           "zh-CN": "{Name}嫌马跑得不够快，干脆扛起马鞍自己跑在战马前面领路，战马一脸困惑地小跑跟上。",
           "en": "Impatient with the horse's pace, {Name} shouldered the saddle and sprinted ahead while the confused steed trotted behind.",
           "ja": "馬の足が遅いと業を煮やした{Name}は鞍を担いで自ら馬の前を走り出し、馬は困惑顔で小走りに付いてきた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -264,11 +194,6 @@
           "zh-CN": "{Name}打呼噜声震天响，同营士兵以为敌军夜袭擂鼓，全副武装冲出来才发现是误会。",
           "en": "{Name}'s snoring thundered so loudly that campmates mistook it for enemy war drums and rushed out in full armor.",
           "ja": "{Name}の鼾が雷のように轟いたため、同室の兵たちが敵の夜襲の太鼓と勘違いして完全武装で飛び出した。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -279,11 +204,6 @@
           "zh-CN": "{Name}试图徒手掰断一捆柴火展现神力，结果柴火没断，自己手心先红得像刚出锅的螃蟹。",
           "en": "Trying to snap a bundle of firewood barehanded to show off, {Name} left the wood intact and ended up with palms red as steamed crabs.",
           "ja": "怪力を見せつけようと薪の束を素手で折ろうとした{Name}だが、薪は折れず手のひらだけが茹でた蟹のように真っ赤になった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -294,11 +214,6 @@
           "zh-CN": "{Name}去铁匠铺挑武器，挑中一把最重的双手大锤，结果拎出门十步就喘着问有没有小一号的。",
           "en": "Picking the heaviest two-handed hammer at the smithy, {Name} walked ten paces outside before panting and asking for a smaller size.",
           "ja": "鍛冶屋で一番重い両手鎚を選んだ{Name}だが、店を出て十歩歩いたところで息を切らし「一回り小さいのはあるか」と尋ねた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -309,11 +224,6 @@
           "zh-CN": "{Name}听说山里有野猪出没，兴奋地冲上山，结果带回两只迷路的小山羊。",
           "en": "Hearing of wild boars in the hills, {Name} charged up the mountain—and came back carrying two lost baby goats.",
           "ja": "山に猪が出ると聞いて勇んで駆け上がった{Name}は、迷子の子ヤギを二匹抱えて帰ってきた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -336,11 +246,6 @@
           "zh-CN": "{Name}在沙盘前推演了三个时辰的必胜奇策，最后发现只是自己忘了把对手的骑兵棋子放上去。",
           "en": "After three hours of brilliant sand-table tactics, {Name} realized the enemy cavalry pieces had never been placed on the board.",
           "ja": "砂盤の前で三刻も必勝の奇策を練り上げた{Name}だが、最後に敵の騎兵駒を置き忘れていただけだと気づいた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -351,11 +256,6 @@
           "zh-CN": "{Name}写了三十条防盗妙计贴在米缸上，结果隔天老鼠把写满计策的纸咬去筑窝了。",
           "en": "{Name} posted thirty anti-theft stratagems on the rice jar, only for mice to shred the scroll for bedding the next day.",
           "ja": "米びつに三十カ条の防犯の計を貼り出した{Name}だが、翌日には鼠がその紙を噛みちぎって巣材にしていた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -366,11 +266,6 @@
           "zh-CN": "{Name}夜里看星星说“明天一定下大雨”，隔天却是大太阳，{Name}淡定改口：“老天爷的心思不好猜。”",
           "en": "Predicting heavy rain from the stars, {Name} faced bright sunshine the next morning and calmly replied: 'Heaven's secrets cannot be fully told.'",
           "ja": "星を読んで「明日は大雨になる」と予言した{Name}だが、翌日は雲一つない晴天となり、涼しい顔で「天機は漏らせぬものだ」と呟いた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -381,11 +276,6 @@
           "zh-CN": "{Name}跟卖菜大婶讨价还价用了《孙子兵法》十三篇，大婶最后被绕晕，多送了两根葱。",
           "en": "{Name} quoted all thirteen chapters of The Art of War while haggling at the market; the dizzy vendor threw in two extra scallions.",
           "ja": "八百屋のおばちゃんとの値切り交渉に『孫子の兵法』十三篇を引用した{Name}に、目を回した店主がネギを二本おまけしてくれた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -396,11 +286,6 @@
           "zh-CN": "{Name}为了记住重要军情在袖口打了三个死结，晚上脱衣服时解了半个时辰还解不开。",
           "en": "Tying three tight knots in a sleeve to remember vital intel, {Name} spent half an hour struggling to undress that night.",
           "ja": "重要な軍情を忘れぬよう袖口に三つも固結びを作った{Name}は、夜になって服を脱ぐのに半刻も格闘する羽目になった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -417,11 +302,6 @@
           "zh-CN": "{Name}边摇羽扇边思考计策，一不小心把自己的发簪勾进扇骨里，忙着拆簪时顺便想通了奇谋。",
           "en": "Pondering tactics while waving a feather fan, {Name} caught her hairpin in the ribs—and solved the stratagem while untangling it.",
           "ja": "羽扇を揺らしながら策を練っていた{Name}は、うっかり髪飾りを扇の骨に引っ掛けてしまい、外している間に奇策を思いついた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -432,11 +312,6 @@
           "zh-CN": "{Name}自创了一套“高效整理账册法”，结果把去年的账本藏得太好，连自己都找了三天。",
           "en": "{Name} invented an 'ultra-efficient ledger filing method' and hid last year's books so well even {Name} couldn't find them for three days.",
           "ja": "独自の「効率的な帳簿整理術」を編み出した{Name}だが、去年の帳簿をあまりに完璧にしまい込んだため、本人も三日間見つけられなかった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -447,11 +322,6 @@
           "zh-CN": "{Name}在营里下棋连输三局，还笑着对棋友说：“这叫故意让子，你已经落入圈套啦。”",
           "en": "Losing three board games in a row, {Name} smiled at the opponent: 'This is called luring the enemy deep—you've fallen into my trap.'",
           "ja": "陣中で囲碁を三連敗した{Name}は、相手に向かって微笑みながら「これぞ誘敵深入の計、すでに罠にかかったな」と言った。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -462,11 +332,6 @@
           "zh-CN": "{Name}盯着各国地形图研究了半天，拍桌大喊：“这里一定是抢地盘的关键！”旁边书童小声提醒：“那是茶水渍。”",
           "en": "Studying a map, {Name} exclaimed: 'A vital strategic basin!' The attendant whispered: 'That's a tea stain.'",
           "ja": "地形図を睨み「ここぞ兵家必争の要衝！」と感嘆する{Name}に、小姓がそっと「それは茶の染みでございます」と囁いた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -489,11 +354,6 @@
           "zh-CN": "{Name}在市集看到卖糖画的摊子走不动路，最后买了一条糖龙，还没走出巷口就舔得只剩竹签。",
           "en": "{Name} couldn't walk past a sugar-art stall, bought a sugar dragon, and licked it down to the bamboo stick before leaving the alley.",
           "ja": "市場の飴細工屋台の前で動けなくなった{Name}は龍の飴を買い、路地を出る前に竹串だけにしてしまった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -504,11 +364,6 @@
           "zh-CN": "{Name}把军号吹出了民间小调的节奏，害得整队士兵差点跟着节拍跳起秧歌。",
           "en": "{Name} played a folk tune on the war horn, nearly making the whole squad dance instead of marching.",
           "ja": "{Name}が軍ラッパで民謡のリズムを吹き鳴らしたため、隊列の兵たちが危うく踊り出しそうになった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -519,11 +374,6 @@
           "zh-CN": "{Name}跟街坊小孩比赛踢毽子，赢了之后得意洋洋地把冠军奖品——半块麦芽糖分给大家。",
           "en": "{Name} beat the neighborhood kids at shuttlecock and proudly shared the grand prize—half a maltose candy—with everyone.",
           "ja": "近所の子供たちと羽根蹴り勝負で勝った{Name}は、優勝賞品の麦芽飴半分を誇らしげにみんなへ分け与えた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -534,11 +384,6 @@
           "zh-CN": "{Name}养了一只话特别多的八哥，结果那只鸟现在看到主公就会大喊：“开饭啦！加鸡腿！”",
           "en": "{Name} raised a chatty myna bird that now shouts 'Dinner time! Extra drumsticks!' whenever the lord walks by.",
           "ja": "おしゃべりな九官鳥を飼っている{Name}のせいで、その鳥は主君を見るたび「ご飯だ！鶏もも肉を追加！」と叫ぶようになった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -549,11 +394,6 @@
           "zh-CN": "{Name}趁着放晴把全营的被子都抱出来晒，还顺便在被子上画了个笑脸，说是“晒太阳也要开心”。",
           "en": "Airing out the camp's quilts on a sunny day, {Name} chalked a smiley face on them so they'd 'enjoy the sun too.'",
           "ja": "晴れた日に陣中の布団を全部干した{Name}は、「お日様を浴びるのも楽しく」と布団に笑顔を描き込んだ。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -570,11 +410,6 @@
           "zh-CN": "{Name}跟茶馆说书人学会了三段新故事，回营后讲得声情并茂，连厨房的大娘都端着锅铲来听。",
           "en": "Learning three new tales at the teahouse, {Name} retold them so vividly that even the kitchen auntie came out holding a spatula.",
           "ja": "茶館の講談師から三つの新作を覚えた{Name}が陣中で熱演したところ、厨房のおばちゃんまでお玉を持って聞きに来た。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -585,11 +420,6 @@
           "zh-CN": "{Name}想试试新买的烟火有多亮，结果大白天点燃只听到“咻——啪”一声，什么都没看到。",
           "en": "Testing new fireworks at high noon, {Name} heard a loud 'whoosh-pop' and saw absolutely nothing in the bright daylight.",
           "ja": "新しく買った花火の明るさを試そうとした{Name}だが、真昼間に火をつけたため「ヒューッ、パン！」と音だけが響いた。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -600,11 +430,6 @@
           "zh-CN": "{Name}每次巡逻都要顺便采一束野花插在盔甲缝里，自称是“移动春色”。",
           "en": "{Name} tucked wildflowers into armor gaps on every patrol, calling the look 'walking spring.'",
           "ja": "見回りのたびに野花を摘んで鎧の隙間に挿す{Name}は、自らを「動く春景色」と称している。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
@@ -615,11 +440,6 @@
           "zh-CN": "{Name}在河边打水漂创下了连跳十二下的纪录，兴奋得差点把腰间的令牌也拿去丢。",
           "en": "Skipping a stone twelve times across the river, {Name} got so excited that a waist badge nearly flew in next.",
           "ja": "川辺で水切り十二回の新記録を出した{Name}は、興奮のあまり腰の鑑札まで投げそうになった。"
-        "neutral": {
-          "zh-TW": "{Name}聽聞主公愛吃脆桃，連夜翻遍果園挑了最硬的三顆，捧進廳裡時手心都勒出紅印。",
-          "zh-CN": "{Name}听闻主公爱吃脆桃，连夜翻遍果园挑了最硬的三颗，捧进厅里时手心都勒出红印。",
-          "en": "Hearing the lord liked crisp peaches, {Name} picked the three hardest ones—leaving red marks on both palms.",
-          "ja": "主君が硬い桃を好むと聞いた{Name}は、最も硬い三つを選び出し、手のひらが赤くなるほど抱えて運んだ。"
         }
       },
       {
