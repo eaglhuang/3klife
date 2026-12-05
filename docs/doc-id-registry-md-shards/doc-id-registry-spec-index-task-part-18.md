@@ -64,5 +64,6 @@
 | `doc_task_3661` | docs/agent-briefs/tasks/PROG/PROG-2-10726.md | PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正 |
 | `doc_task_3669` | docs/agent-briefs/tasks/PROG/PROG-2-10722.md | [PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375） |
 | `doc_task_3671` | docs/agent-briefs/tasks/PROG/PROG-2-10697.md | [PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫 |
-| `doc_task_3677` | docs/agent-briefs/tasks/PROG/PROG-2-10709.md | PROG-2-10709 單挑演出可讀性 |
-| `doc_task_3678` | docs/agent-briefs/tasks/PROG/PROG-2-10731.md | PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix) |
+| `doc_task_3676` | docs/agent-briefs/tasks/PROG/PROG-2-10741.md | [PROG-2-10741] 首戰教學戰跳過戰前偵查 |
+| `doc_task_3685` | docs/agent-briefs/tasks/PROG/PROG-2-10709.md | PROG-2-10709 單挑演出可讀性 |
+| `doc_task_3686` | docs/agent-briefs/tasks/PROG/PROG-2-10731.md | PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix) |

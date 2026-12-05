@@ -19278,13 +19278,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3677",
+    "id": "doc_task_3676",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
+    "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3685",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10709.md",
     "title": "PROG-2-10709 單挑演出可讀性",
     "category": "task"
   },
   {
-    "id": "doc_task_3678",
+    "id": "doc_task_3686",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
     "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
     "category": "task"
