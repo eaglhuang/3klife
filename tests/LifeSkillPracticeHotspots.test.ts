@@ -2,7 +2,8 @@
  * LifeSkillPracticeHotspots.test.ts — 練習熱區資料與 i18n 鍵一致性（PROG-2-10555）
  * 覆蓋：每個熱區的 game 必為已實作的練習、sceneId 非空、座標落在 0～1、labelKey 與面板用到的鍵在四語系都存在。
  * 目的：避免再出現「標題顯示 life.practice.undefined」「熱區技能對應錯」這類只能靠實拍才發現的問題。
- * 另含練習結算存檔（PROG-2-10716）：正常入帳、存檔被拒回滾、恢復後重試只入帳一次。
+ * 另含練習結算存檔（PROG-2-10716）：正常入帳、存檔被拒回滾、恢復後重試只入帳一次，
+ * 以及交錯寫入（A/B 寫檔先後與成敗組合）下只留確認過的進度。
  */
 import { TestSuite, assert } from './TestRunner';
 import { GAME_SESSION_EVENTS, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -49,6 +50,33 @@ class FlakySaveService implements SessionSaveService {
     }
     load(): Promise<PlayerSaveSnapshot | null> { return this.inner.load(); }
     lastLoadRecoveredFromBackup(): boolean { return this.inner.lastLoadRecoveredFromBackup(); }
+}
+
+/** 寫檔順序可控的存檔服務（PROG-2-10716）：每次 save 都排進 pending，由測試決定何時成功（寫入真正落盤）或被拒。 */
+interface PendingWrite { snapshot: PlayerSaveSnapshot; settle(ok: boolean): Promise<void> }
+class GatedSaveService implements SessionSaveService {
+    public readonly pending: PendingWrite[] = [];
+    private readonly inner: PlayerSaveService;
+    constructor(adapter: MemoryStorageAdapter) { this.inner = new PlayerSaveService(adapter); }
+    save(snapshot: PlayerSaveSnapshot): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            this.pending.push({
+                snapshot,
+                settle: async (ok: boolean) => {
+                    if (!ok) { reject(new Error('write rejected')); return; }
+                    await this.inner.save(snapshot);
+                    resolve();
+                },
+            });
+        });
+    }
+    load(): Promise<PlayerSaveSnapshot | null> { return this.inner.load(); }
+    lastLoadRecoveredFromBackup(): boolean { return this.inner.lastLoadRecoveredFromBackup(); }
+}
+
+/** 讓排隊中的微任務跑完（讀取基底、送出下一筆存檔都在這之後發生） */
+async function flushMicrotasks(): Promise<void> {
+    for (let i = 0; i < 50; i++) await Promise.resolve();
 }
 
 function makePracticeSession(service: SessionSaveService): { session: GameSession; events: string[] } {
@@ -147,6 +175,118 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
         const reloaded = makePracticeSession(new FlakySaveService(adapter)).session;
         assert.isTrue(await reloaded.load());
         assert.equals(expBefore + retried.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    suite.test('交錯：A 慢失敗、B 成功（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        const b = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        assert.equals(1, gate.pending.length);
+
+        await gate.pending[0].settle(false);
+        const outA = await a;
+        assert.equals('saveFailed', outA.reason ?? '');
+
+        await flushMicrotasks();
+        assert.equals(2, gate.pending.length);
+        await gate.pending[1].settle(true);
+        const outB = await b;
+        assert.isTrue(outB.ok);
+
+        const gained = outB.gained;
+        assert.equals(expBefore + gained, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    suite.test('交錯：A 慢成功、B 失敗，只留 A 的入帳（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        const b = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        assert.equals(1, gate.pending.length);
+
+        await gate.pending[0].settle(true);
+        const outA = await a;
+        assert.isTrue(outA.ok);
+        const gainedA = outA.gained;
+        assert.equals(expBefore + gainedA, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+
+        await flushMicrotasks();
+        assert.equals(2, gate.pending.length);
+        await gate.pending[1].settle(false);
+        const outB = await b;
+        assert.equals('saveFailed', outB.reason ?? '');
+        assert.equals(expBefore + gainedA, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + gainedA, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    suite.test('交錯：A、B 都失敗，記憶體與存檔都不入帳（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        const b = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        await gate.pending[0].settle(false);
+        assert.equals('saveFailed', (await a).reason ?? '');
+        await flushMicrotasks();
+        await gate.pending[1].settle(false);
+        assert.equals('saveFailed', (await b).reason ?? '');
+
+        assert.equals(expBefore, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore, session.practiceRemaining(PRACTICE_GEN));
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isFalse(await reloaded.load());
+    });
+
+    suite.test('交錯：失敗後重試，只入帳一次（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        await gate.pending[0].settle(false);
+        assert.equals('saveFailed', (await a).reason ?? '');
+
+        const retry = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        await gate.pending[1].settle(true);
+        const outRetry = await retry;
+        assert.isTrue(outRetry.ok);
+        assert.equals(expBefore + outRetry.gained, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + outRetry.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
         assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
     });
 

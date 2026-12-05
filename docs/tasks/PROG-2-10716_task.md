@@ -30,3 +30,4 @@ doc_id: pending
 ## notes
 2026-12-04 | in-progress | 開卡上鎖（reserve→lock，files 範圍已登錄）
 2026-12-04 | done | 修正：applyLifeSkillPractice 改 async 並 await 存檔；拒寫時回滾經驗與本季次數、回傳 saveFailed；結算頁加重試鈕（life.practice.result.retry 四語系）；單元測試 LifeSkillPracticeHotspots 7 項全過（含正常、拒寫、恢復後重試只入帳一次）；tsc test 0 錯；compute-gate standard 通過（僅既有 warn） | 未驗：真機面板重試畫面（Cocos 編輯器未開）；tests/run-cli.ts 未改，新測試併入既有 suite 以免改動禁區
+2026-12-05 | done | 交錯寫入修正：練習寫回改排隊，寫檔確認後才套用記憶體；寫入中的進度不隨其他存檔帶走；新增 4 項交錯測例（A 慢失敗B成功、A 慢成功B失敗、兩者都失敗、失敗後重試）
