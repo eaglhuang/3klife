@@ -59,7 +59,7 @@
     ],
     "ActionCommandComposite": [
       { "node": "EndTurnBtn", "ext": { "left": 0, "right": 0, "top": 2.7, "bottom": 6.9 } },
-      { "node": "TacticsBtn", "ext": { "left": 6, "right": 0, "top": 22, "bottom": 0 } },
+      { "node": "TacticsBtn", "ext": { "left": 6.3, "right": 0.1, "top": 22, "bottom": 0 } },
       { "node": "DuelBtn", "ext": { "left": 2.7, "right": 4.2, "top": 22, "bottom": 0 } }
     ]
   }
