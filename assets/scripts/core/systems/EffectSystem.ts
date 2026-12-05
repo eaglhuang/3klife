@@ -4,6 +4,7 @@ import { Animation, Camera, Color, Director, Layers, MeshRenderer, Node, Particl
 import { LEGACY_SHAKE, getBattleJuice, sampleShake, shakeParamsFor, shakeRemainingStrength, shouldReplaceShake, type ShakeOffset, type ShakeTier, type ShakeTierName } from "../../battle/shared/BattleJuice";
 import { VfxBlockEntry, VfxEffectDef } from "../config/VfxEffectConfig";
 import { PoolSystem } from "./PoolSystem";
+import { floatPositionAnchorKey } from "./FloatTextStyle";
 import { services } from "../managers/ServiceLoader";
 import { ParticleOverride, applyParticleOverride, applyParticleSizeScale } from "../utils/ParticleUtils";
 import { VFX_BLOCK_REGISTRY } from '../config/vfx-block-registry';
@@ -109,8 +110,8 @@ export class EffectSystem {
      * 傷害飄字入口（此版本將邏輯委託給 FloatTextSystem）
      * Unity 對照：在 World Space Canvas 上 Instantiate 飄字 Prefab
      */
-    public showDamageText(position: Vec3, value: number, isCrit = false): void {
-        services().floatText.showDamage(value, position, isCrit);
+    public showDamageText(position: Vec3, value: number, isCrit = false, anchorKey?: string): void {
+        services().floatText.showDamage(value, position, isCrit, anchorKey ?? floatPositionAnchorKey(position));
     }
 
     // ─────────────────────────────────────────
@@ -494,7 +495,7 @@ export class EffectSystem {
 
         // 4. 顯示 floatText 通知
         if (def.notify?.type === 'floatText') {
-            services().floatText.show('status', services().i18n.t(def.notify.textKey), position);
+            services().floatText.show('status', services().i18n.t(def.notify.textKey), position, floatPositionAnchorKey(position));
         }
     }
 

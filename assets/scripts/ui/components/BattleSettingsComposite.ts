@@ -7,7 +7,7 @@
  *
  * Unity 對照：Overlay Canvas 上的 OptionsMenu Panel，按鈕 onClick 直接改 AudioMixer 參數。
  */
-import { _decorator, BlockInputEvents, Button, Label, tween, UIOpacity } from 'cc';
+import { _decorator, BlockInputEvents, Button, Label, Node, tween, UIOpacity, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { styleBattleDialogButton } from './BattleDialogStyle';
@@ -16,8 +16,20 @@ import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { audioToggleText, hitStopToggleKey, loadJuicePrefs, retreatButtonText, retreatClick, saveJuicePrefs, toggleHitStopPref } from '../../core/systems/BattleSettingsView';
 import { applyJuicePrefs, parseBattleJuice, setBattleJuice } from '../../battle/shared/BattleJuice';
+import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
 
 const { ccclass } = _decorator;
+
+/** 設定卡片：窄螢幕字級下限（實際約 11px 以上） */
+const SETTINGS_READABLE_TARGET = 0.6;
+/** 設定卡片與按鈕的設計尺寸（1920 時維持原值） */
+const SETTINGS_CARD_BASE_HEIGHT = 440;
+const SETTINGS_BTN_BASE_HEIGHT = 52;
+/** 與 battle-settings-main.json 的 Body 版面一致：上下留白 20、按鈕間距 14、標題列 52 */
+const SETTINGS_BODY_PAD = 20;
+const SETTINGS_HEADER_HEIGHT = 52;
+const SETTINGS_BTN_GAP = 14;
+const SETTINGS_BTN_NAMES = ['BtnBgm', 'BtnSfx', 'BtnHitStop', 'BtnRetreat', 'BtnResume'];
 
 @ccclass('BattleSettingsComposite')
 export class BattleSettingsComposite extends CompositePanel {
@@ -32,6 +44,8 @@ export class BattleSettingsComposite extends CompositePanel {
     private _sfxStyle: BattleButtonStyle | null = null;
     private _hitStopStyle: BattleButtonStyle | null = null;
     private _unsubLocale: (() => void) | null = null;
+    private _cardNode: Node | null = null;
+    private _btnNodes: Node[] = [];
 
     protected onDestroy(): void {
         this._unsubLocale?.();
@@ -46,6 +60,7 @@ export class BattleSettingsComposite extends CompositePanel {
             this._isMounted = true;
         }
         this._retreatArmedAt = null;
+        this._applyReadableScale();
         this._render();
         if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
 
@@ -66,6 +81,9 @@ export class BattleSettingsComposite extends CompositePanel {
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         if (!this.node.getComponent(BlockInputEvents)) this.node.addComponent(BlockInputEvents);
+        this._cardNode = binder.getNode('Card');
+        this._btnNodes = SETTINGS_BTN_NAMES.map(name => binder.getNode(name)).filter((n): n is Node => !!n);
+        this._applyReadableScale();
         this._bgmLabel = binder.getNode('BtnBgm')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._sfxLabel = binder.getNode('BtnSfx')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._hitStopLabel = binder.getNode('BtnHitStop')?.getChildByName('Label')?.getComponent(Label) ?? null;
@@ -83,6 +101,23 @@ export class BattleSettingsComposite extends CompositePanel {
         binder.getNode('BtnHitStop')?.on(Button.EventType.CLICK, this._onHitStopClick, this);
         binder.getNode('BtnRetreat')?.on(Button.EventType.CLICK, this._onRetreatClick, this);
         binder.getNode('BtnResume')?.on(Button.EventType.CLICK, this.hide, this);
+    }
+
+    /**
+     * 窄螢幕時卡片等比放大，五顆按鈕加高到觸控下限（實際 40px），卡片高度跟著加長；1920x1080 時倍數為 1，外觀不變。
+     */
+    private _applyReadableScale(): void {
+        const k = readablePanelScale(SETTINGS_READABLE_TARGET);
+        if (this._cardNode) this._cardNode.setScale(k, k, 1);
+        const btnH = touchLocalSize(k, SETTINGS_BTN_BASE_HEIGHT);
+        for (const btn of this._btnNodes) {
+            btn.getComponent(UITransform)?.setContentSize(btn.getComponent(UITransform)?.width ?? 384, btnH);
+        }
+        const n = this._btnNodes.length;
+        const bodyH = SETTINGS_BODY_PAD * 2 + n * btnH + Math.max(0, n - 1) * SETTINGS_BTN_GAP;
+        const cardH = Math.max(SETTINGS_CARD_BASE_HEIGHT, SETTINGS_HEADER_HEIGHT + bodyH);
+        const cardTf = this._cardNode?.getComponent(UITransform);
+        if (cardTf) cardTf.setContentSize(cardTf.width, cardH);
     }
 
     private _render(): void {

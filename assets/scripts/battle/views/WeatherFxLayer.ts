@@ -1,0 +1,345 @@
+// PROG-2-10393：戰場天氣視覺層（2D 疊層）。晴／雨／雷雨／霧／大風／夜各有一組輕量粒子。
+// 層級：Canvas 底下、緊貼單位疊層（UnitOverlayRoot）下方 → 在棋盤之上、單位／跳字／HUD 之下，不遮擋任何互動內容。
+// 手機優先：整層只用一張程式產生的 64x32 小貼圖；線條與小點走同一個 Graphics，霧與色罩共用貼圖的 Sprite。
+// draw call 上限 3：[色罩＋霧團 Sprite 批次] → [Graphics 線條與小點] → [雷閃 Sprite]。換天氣只換參數，節點池重用；離場整個釋放。
+import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, sys, view } from 'cc';
+import {
+  BlobParticle, FlashState, WeatherFxConfig, WeatherFxSpec, WeatherFxTier, WeatherParticles,
+  applySmallScreen, blobAlphaNow, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
+  spawnWeatherParticles, stepFlash, stepWeatherParticles, streakAlphaForTone, streakDirection, weatherFxTierFor,
+} from '../shared/BattleWeatherFx';
+
+const CONFIG_PATH = 'data/battle-weather-fx';
+const TEX_W = 64;
+const TEX_H = 32;
+/** 色罩／雷閃用的實心區（縮進 4 像素，避免雙線性取樣滲到柔邊） */
+const SOLID_RECT = new Rect(4, 4, 24, 24);
+/** 霧團用的柔邊圓點區 */
+const BLOB_RECT = new Rect(32, 0, 32, 32);
+
+/**
+ * 螢幕縮小時粒子放大：設計解析度 1920x1080 在小視窗（如 812x375）會被縮到約 0.35 倍，
+ * 小點與線寬依縮放倒數放大，上限 2.5 倍；大視窗維持 1 倍。只影響畫面，不碰數值。
+ */
+function screenSizeMul(): number {
+  try {
+    const frame = view.getFrameSize();
+    const design = view.getDesignResolutionSize();
+    const scale = Math.min(frame.width / design.width, frame.height / design.height);
+    if (!(scale > 0)) return 1;
+    return Math.min(2.5, Math.max(1, 1 / scale));
+  } catch {
+    return 1;
+  }
+}
+
+/** 網址參數 weatherFx=off|low|high；非瀏覽器環境回傳 null */
+function queryOverride(): string | null {
+  try {
+    const search = (globalThis as { location?: { search?: string } }).location?.search;
+    if (!search) return null;
+    const m = /[?&]weatherFx=(off|low|high)\b/.exec(search);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 實體視窗寬度（像素）；取不到回傳 0，小視窗分級就不套用 */
+function physicalFrameWidth(): number {
+  try {
+    return view.getFrameSize().width;
+  } catch {
+    return 0;
+  }
+}
+
+function makeWeatherFrames(): { solid: SpriteFrame; blob: SpriteFrame } | null {
+  try {
+    const texture = new Texture2D();
+    texture.reset({ width: TEX_W, height: TEX_H, format: Texture2D.PixelFormat.RGBA8888 });
+    const data = new Uint8Array(TEX_W * TEX_H * 4);
+    for (let y = 0; y < TEX_H; y++) {
+      for (let x = 0; x < TEX_W; x++) {
+        let alpha = 255;
+        if (x >= TEX_W / 2) {
+          const c = (TEX_H - 1) / 2;
+          const d = Math.hypot(x - TEX_W / 2 - c, y - c) / (TEX_H / 2);
+          const t = Math.min(1, Math.max(0, 1 - d));
+          alpha = Math.round(t * t * (3 - 2 * t) * 255); // 圓心實、邊緣淡出的柔邊團
+        }
+        data.set([255, 255, 255, alpha], (y * TEX_W + x) * 4);
+      }
+    }
+    texture.uploadData(data);
+    const make = (rect: Rect): SpriteFrame => {
+      const f = new SpriteFrame();
+      f.texture = texture; // 先設 texture 再設 rect
+      f.rect = rect;
+      return f;
+    };
+    return { solid: make(SOLID_RECT), blob: make(BLOB_RECT) };
+  } catch {
+    return null;
+  }
+}
+
+export class WeatherFxLayer {
+  private container: Node | null = null;
+  private tintNode: Node | null = null;
+  private flashNode: Node | null = null;
+  private gfx: Graphics | null = null;
+  private frames: { solid: SpriteFrame; blob: SpriteFrame } | null | undefined;
+  private readonly blobNodes: Node[] = [];
+
+  private config: WeatherFxConfig | null = null;
+  private configState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+  private disabled = false;
+  private readonly tier: WeatherFxTier;
+
+  private weather: string | null = null;
+  private spec: WeatherFxSpec | null = null;
+  private particles: WeatherParticles | null = null;
+  private flash: FlashState | null = null;
+  private areaW = 0;
+  private areaH = 0;
+  private pendingDt = 0;
+  private readonly tmpColor = new Color();
+
+  /** @param getCanvas 疊層所在的 Canvas　@param getAnchor 單位疊層節點；天氣層永遠貼在它的正下方 */
+  constructor(
+    private readonly getCanvas: () => Node | null,
+    private readonly getAnchor: () => Node | null,
+  ) {
+    const forced = queryOverride();
+    this.disabled = forced === 'off';
+    this.tier = weatherFxTierFor(sys.isMobile, forced);
+  }
+
+  /** 設定目前天氣（同樣的天氣重複呼叫無作用）。傳 null 或沒有視覺效果的天氣就整層收起 */
+  public setWeather(weather: string | null): void {
+    if (this.disabled || weather === this.weather) return;
+    this.weather = weather;
+    this.ensureConfig();
+    this.rebuild();
+  }
+
+  /** 目前天氣代碼（測試與除錯用） */
+  public currentWeather(): string | null { return this.weather; }
+
+  /** 每幀推進。低畫質累積到約 30Hz 才推進一次 */
+  public update(dt: number): void {
+    if (!this.spec || !this.particles || !this.container?.isValid) return;
+    this.keepBelowAnchor();
+    this.pendingDt += dt;
+    if (this.pendingDt < this.spec.stepIntervalSec) return;
+    const step = Math.min(this.pendingDt, 0.25);
+    this.pendingDt = 0;
+    this.syncArea();
+    stepWeatherParticles(this.particles, this.spec, this.areaW, this.areaH, step);
+    this.draw(step);
+  }
+
+  /** 釋放所有節點與貼圖（場景銷毀時呼叫） */
+  public destroy(): void {
+    if (this.container?.isValid) this.container.destroy();
+    this.container = null; this.tintNode = null; this.flashNode = null; this.gfx = null;
+    this.blobNodes.length = 0;
+    this.spec = null; this.particles = null; this.flash = null; this.weather = null;
+    const frames = this.frames;
+    this.frames = undefined;
+    if (frames) { frames.solid.texture?.destroy(); frames.solid.destroy(); frames.blob.destroy(); }
+  }
+
+  // ─── 內部 ────────────────────────────────────────────────────────────────
+
+  private ensureConfig(): void {
+    if (this.configState !== 'idle') return;
+    this.configState = 'loading';
+    resources.load(CONFIG_PATH, JsonAsset, (err, asset) => {
+      this.config = !err && asset?.json ? parseWeatherFxConfig(asset.json) : null;
+      this.configState = this.config ? 'ready' : 'failed';
+      if (this.weather) this.rebuild();
+    });
+  }
+
+  /** 換天氣：重算規格、重撒粒子、只啟用需要的節點；沒有效果就整層關掉 */
+  private rebuild(): void {
+    // 小視窗分級用實體視窗寬度判斷（設計寬度會隨高度適配變動，不能拿來判斷螢幕大小）
+    this.spec = this.config && this.weather
+      ? applySmallScreen(resolveWeatherFxSpec(this.config, this.weather, this.tier), this.config.smallScreen, physicalFrameWidth())
+      : null;
+    this.particles = null;
+    this.flash = null;
+    this.pendingDt = 0;
+    if (!this.spec) { this.hideAll(); return; }
+    const container = this.ensureNodes();
+    if (!container || !this.frames) { this.spec = null; return; }
+    this.syncArea();
+    const seed = (this.config?.seed ?? 1) + hashCode(this.weather ?? '');
+    this.particles = spawnWeatherParticles(this.spec, this.areaW, this.areaH, seed);
+    this.flash = this.spec.flash ? createFlashState(this.spec.flash, seed) : null;
+    container.active = true;
+    this.applyStatic();
+    this.draw(0);
+  }
+
+  private hideAll(): void {
+    if (this.container?.isValid) this.container.active = false;
+    this.gfx?.clear();
+  }
+
+  private syncArea(): void {
+    const tf = this.getCanvas()?.getComponent(UITransform);
+    const w = tf?.contentSize.width ?? 1920;
+    const h = tf?.contentSize.height ?? 1080;
+    if (w === this.areaW && h === this.areaH) return;
+    const first = this.areaW === 0;
+    this.areaW = w; this.areaH = h;
+    if (!first && this.spec) this.particles = spawnWeatherParticles(this.spec, w, h, this.config?.seed ?? 1); // 視窗尺寸變了：重撒
+    this.container?.getComponent(UITransform)?.setContentSize(w, h);
+    this.applyStatic();
+  }
+
+  private ensureNodes(): Node | null {
+    if (this.container?.isValid) return this.container;
+    const canvas = this.getCanvas();
+    if (!canvas?.isValid) return null;
+    if (this.frames === undefined) this.frames = makeWeatherFrames();
+    if (!this.frames) return null;
+    const layer = canvas.layer ?? Layers.Enum.UI_2D;
+    const mk = (name: string, parent: Node): Node => { const n = new Node(name); n.layer = layer; parent.addChild(n); return n; };
+    const container = new Node('WeatherFxLayer');
+    container.layer = layer;
+    canvas.addChild(container);
+    container.addComponent(UITransform).setContentSize(canvas.getComponent(UITransform)?.contentSize ?? new Size(1920, 1080));
+    this.container = container;
+
+    // 繪製順序：色罩 → 霧團 → 線條與小點 → 雷閃
+    const tint = mk('Tint', container);
+    const tintSprite = tint.addComponent(Sprite);
+    tintSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    tintSprite.spriteFrame = this.frames.solid;
+    this.tintNode = tint;
+    for (let i = 0; i < 10; i++) {
+      const b = mk(`Blob${i}`, container);
+      const s = b.addComponent(Sprite);
+      s.sizeMode = Sprite.SizeMode.CUSTOM;
+      s.spriteFrame = this.frames.blob;
+      b.active = false;
+      this.blobNodes.push(b);
+    }
+    this.gfx = mk('Gfx', container).addComponent(Graphics);
+    const flash = mk('Flash', container);
+    const flashSprite = flash.addComponent(Sprite);
+    flashSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    flashSprite.spriteFrame = this.frames.solid;
+    flash.active = false;
+    this.flashNode = flash;
+    this.keepBelowAnchor();
+    return container;
+  }
+
+  /** 保持在單位疊層正下方（單位疊層若被重新排到最底，天氣層跟著下沉） */
+  private keepBelowAnchor(): void {
+    const c = this.container;
+    const a = this.getAnchor();
+    if (!c?.isValid || !a?.isValid || c.parent !== a.parent) return;
+    const ai = a.getSiblingIndex();
+    const ci = c.getSiblingIndex();
+    if (ci > ai) c.setSiblingIndex(ai);
+  }
+
+  /** 色罩大小與顏色、霧團數量等不隨幀變動的設定 */
+  private applyStatic(): void {
+    const spec = this.spec;
+    if (!spec || !this.tintNode?.isValid) return;
+    const t = spec.tint;
+    this.tintNode.active = !!t;
+    if (t) {
+      this.tintNode.getComponent(UITransform)?.setContentSize(this.areaW + 8, this.areaH + 8);
+      this.tmpColor.set(t.color.r, t.color.g, t.color.b, Math.round(t.alpha * 255));
+      const s = this.tintNode.getComponent(Sprite);
+      if (s) s.color = this.tmpColor;
+    }
+    const blobs = spec.blobs;
+    for (let i = 0; i < this.blobNodes.length; i++) this.blobNodes[i].active = !!blobs && i < blobs.count;
+    if (this.flashNode?.isValid) {
+      this.flashNode.getComponent(UITransform)?.setContentSize(this.areaW + 8, this.areaH + 8);
+      this.flashNode.active = false;
+    }
+  }
+
+  private draw(dt: number): void {
+    const spec = this.spec;
+    const ps = this.particles;
+    const g = this.gfx;
+    if (!spec || !ps || !g) return;
+    g.clear();
+    const c = this.tmpColor;
+    if (spec.blobs) {
+      const b = spec.blobs;
+      for (let i = 0; i < ps.blobs.length && i < this.blobNodes.length; i++) {
+        const p: BlobParticle = ps.blobs[i];
+        const n = this.blobNodes[i];
+        n.setPosition(p.x, p.y, 0);
+        n.getComponent(UITransform)?.setContentSize(p.size, p.size * 0.6);
+        c.set(b.color.r, b.color.g, b.color.b, Math.round(Math.min(1, blobAlphaNow(b, p)) * 255));
+        const s = n.getComponent(Sprite);
+        if (s) s.color = c;
+      }
+    }
+    if (spec.streaks) {
+      const sk = spec.streaks;
+      const { dx, dy } = streakDirection(sk.angleDeg);
+      g.lineWidth = sk.width * screenSizeMul();
+      g.lineCap = Graphics.LineCap.ROUND;
+      for (let tone = 0; tone < 3; tone++) {
+        c.set(sk.color.r, sk.color.g, sk.color.b, Math.round(streakAlphaForTone(sk, tone) * 255));
+        g.strokeColor = c;
+        let any = false;
+        for (const p of ps.streaks) {
+          if (p.tone !== tone) continue;
+          g.moveTo(p.x, p.y);
+          g.lineTo(p.x - dx * p.len, p.y - dy * p.len);
+          any = true;
+        }
+        if (any) g.stroke();
+      }
+    }
+    if (spec.dots) {
+      const d = spec.dots;
+      const mul = screenSizeMul();
+      if (d.halo) {
+        const h = d.halo;
+        c.set(h.color.r, h.color.g, h.color.b, Math.round(h.alpha * 255));
+        g.fillColor = c;
+        for (const p of ps.dots) {
+          g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul * h.scale) / 2);
+          g.fill();
+        }
+      }
+      for (const p of ps.dots) {
+        c.set(d.color.r, d.color.g, d.color.b, Math.round(Math.min(1, dotAlphaNow(d, p)) * 255));
+        g.fillColor = c;
+        g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul) / 2);
+        g.fill();
+      }
+    }
+    if (spec.flash && this.flash && this.flashNode?.isValid) {
+      const a = stepFlash(this.flash, spec.flash, dt);
+      this.flashNode.active = a > 0.002;
+      if (this.flashNode.active) {
+        c.set(spec.flash.color.r, spec.flash.color.g, spec.flash.color.b, Math.round(a * 255));
+        const s = this.flashNode.getComponent(Sprite);
+        if (s) s.color = c;
+      }
+    }
+  }
+}
+
+function hashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return h >>> 0;
+}

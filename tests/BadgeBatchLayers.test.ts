@@ -82,8 +82,8 @@ export function createBadgeBatchLayersSuite(): TestSuite {
     suite.test('UnitRenderer：部隊徽章走合批圖層、文字 BITMAP 點陣快取、位置更新後才 sync', () => {
         const src = read('assets/scripts/battle/views/UnitRenderer.ts');
         assert.isTrue(src.includes('this.buildUnitHud(labelNode, unit.type, unit.faction, badgeLayers, hudScale)'));
-        // 武將名牌維持 Graphics 版（不傳 layers）
-        assert.isTrue(src.includes('this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT)'));
+        // 武將名牌維持 Graphics 版（不傳 layers；只多傳陣營色，PROG-2-10387）
+        assert.isTrue(src.includes('this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT, faction)'));
         // PROG-2-9718：改走 setCacheModeDeferred（固定外框的強制重排延後），仍是 BITMAP
         assert.equals(3, src.split(', Label.CacheMode.BITMAP)').length - 1);
         // 快取模式要在 SHRINK 之後才切，否則節點會先被縮成空字串的寬度

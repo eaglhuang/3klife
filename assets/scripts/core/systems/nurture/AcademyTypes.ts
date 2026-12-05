@@ -107,6 +107,8 @@ export interface AcademyStateSnapshot {
     graduatedCareerMark?: CareerMarkRecord | null;
     /** 雙年開獎獲得之適性升階目標清單（PROG-2-9182） */
     pendingAptitudeBoosts?: string[];
+    /** 最近一次訓練的教官現身效果；休息或尚未訓練為 null（PROG-2-10496；舊快照缺值視同 null） */
+    lastTrainMentorEffect?: AcademyMentorTrainEffect | null;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
@@ -143,11 +145,28 @@ export interface IDeterministicRng {
     pickWeighted(weights: readonly number[], salt: string): number;
 }
 
+/** 當回合訓練時現身於該訓練旁的教官效果（PROG-2-10496）；未現身或無加成時為 null */
+export interface AcademyMentorTrainEffect {
+    generalId: string;
+    name: string;
+    position: AcademyStatKey;
+    /** 本次訓練累積的好感增量 */
+    bondGain: number;
+    /** 結算後的好感 */
+    bondAfter: number;
+    /** 好感達門檻觸發師承共鳴 */
+    resonance: boolean;
+    /** 師承共鳴加成（百分比整數，100 = 無加成，165 = ×1.65） */
+    bonusPct: number;
+}
+
 export interface AcademyTrainResult {
     /** 彩圈倍率（百分比整數，100 = 無加成；≥180 視為重大共鳴） */
     statBonusPct: number;
     extraEnergyCost: number;
     gimmickLogs: string[];
+    /** 教官現身效果（PROG-2-10496） */
+    mentorEffect?: AcademyMentorTrainEffect | null;
 }
 
 /** 學府專屬機制外掛介面（§4；倍率改用百分比整數） */

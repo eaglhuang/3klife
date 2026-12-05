@@ -73,15 +73,19 @@ export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance
         : { key: 'ui.result.hl.reason.lose_behind', fallback: '承受 {1} 傷害、我方只輸出 {0}，兵力被壓制' };
 }
 
-/** 組出三列重點；沒有任何資料（例如 0 傷害）回傳空陣列，結算窗就維持原樣 */
+/**
+ * 組出三列重點；沒有任何資料（例如 0 傷害）回傳空陣列，結算窗就維持原樣。
+ * omitReason：援兵救場的結算不是靠自己打贏，不列勝敗原因（PROG-2-10601）。
+ */
 export function buildBattleHighlights(
     tracker: BattleHighlightTracker, perf: BattlePerformance, outcome: HighlightOutcome, retreated: boolean, tr: HighlightTranslate,
+    omitReason = false,
 ): HighlightRow[] {
     if (perf.damageDealt <= 0 && perf.damageTaken <= 0 && perf.kills <= 0) return [];
     const unit = tracker.topUnit();
     const skill = tracker.topSkill();
     const reason = outcomeReason(outcome, perf, retreated);
-    return [
+    const rows: HighlightRow[] = [
         {
             key: tr('ui.result.hl.merit', '首功'),
             value: unit
@@ -99,4 +103,5 @@ export function buildBattleHighlights(
             value: tr(reason.key, reason.fallback, Math.round(perf.damageDealt), Math.round(perf.damageTaken), perf.kills),
         },
     ];
+    return omitReason ? rows.slice(0, -1) : rows;
 }

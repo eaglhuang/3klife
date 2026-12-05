@@ -1,7 +1,7 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-11-29
-> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 1/17 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 生成日期: 2026-12-04
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 1/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
 ## 遊戲規格類 (`doc_spec`) — Part 1/5
@@ -283,7 +283,7 @@
 | `doc_spec_0311` | docs/遊戲規格文件/系統規格書/宿敵血統交融與狼性突變功能規格書.md | 宿敵血統交融與狼性突變功能規格書 (Rival Bloodline Fusion & Lupine Mutation) |
 | `doc_spec_0312` | docs/遊戲規格文件/系統規格書/子嗣開獎天象與職能宿命分流規格書.md | 子嗣開獎天象與職能宿命分流規格書 (Child Awakening, Omens & Career Fate) |
 | `doc_spec_0313` | docs/遊戲規格文件/系統規格書/虎符套裝羈絆與戰場部署調配規格書.md | 虎符套裝羈絆與戰場部署調配規格書 (Tiger Tally Set Synergy & Deployment Presets) |
-| `doc_spec_0314` | docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書.md | 戰場武將單挑對決與斬將功能規格書 (Battlefield Duel & Execution System) |
+| `doc_spec_0314` | docs/遊戲規格文件/系統規格書/戰場武將單挑對決與斬將功能規格書.md | 戰場武將單挑對決與斬將功能規格書（分片索引） |
 | `doc_spec_0315` | docs/遊戲規格文件/系統規格書/結緣生育輔助道具與幼年環境功能規格書.md | 結緣生育輔助道具與幼年環境功能規格書 (Breeding Auxiliary Items & Early Childhood Environment) |
 | `doc_spec_0316` | docs/遊戲規格文件/系統規格書/延壽仙丹時間加速與不老傳說功能規格書.md | 延壽仙丹時間加速與不老傳說功能規格書 (Longevity Elixir, Time Warp & Immortal Legend) |
 | `doc_spec_0317` | docs/遊戲規格文件/系統規格書/三國特殊兵種三十四營編制與專屬戰法規格書.md | 三國特殊兵種三十四營編制與專屬戰法規格書 |

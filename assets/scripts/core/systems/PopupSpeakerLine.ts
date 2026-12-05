@@ -48,6 +48,22 @@ export function popupSpeakerLine(
     return fillSlots(template, voiceSlots(profile));
 }
 
+/**
+ * 角色專屬句（同頁每人一句，不靠性格）：有填 `ui.popup_speaker.<彈窗>.by-id.<武將 id>` 就用它，沒填退回性格句。
+ * 用在同頁會同時出現多人、且性格可能撞型的畫面（例：少年名將三選一），避免兩人說同一句。
+ */
+export function popupSpeakerLineForGeneral(
+    kind: PopupSpeakerKind,
+    generalId: string,
+    profile: Readonly<VoiceProfile>,
+    translate: (key: string) => string,
+): string {
+    const key = `ui.popup_speaker.${kind}.by-id.${generalId}`;
+    const template = translate(key);
+    if (!template || template === key) return popupSpeakerLine(kind, profile, translate);
+    return fillSlots(template, voiceSlots(profile));
+}
+
 /** 名冊多半沒填性格：依武將 id 穩定雜湊挑一型，同一人永遠同一型，不同人才有不同口吻 */
 export function popupTypeOfId(id: string): GeneralPersonalityType {
     let h = 0;

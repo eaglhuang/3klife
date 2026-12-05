@@ -14,6 +14,8 @@ import type { IdleGeneralView } from '../assets/scripts/core/life/IdleProposalHo
 import { DEFAULT_LIFE_SKILLS as SK, LifeSkillBook } from '../assets/scripts/core/life/LifeSkills';
 import { LifeEnergyBook } from '../assets/scripts/core/life/LifeEnergy';
 import { InteractionQuota } from '../assets/scripts/ui/life/InteractionQuota';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { buildSeasonReportSections, emptySeasonActivity } from '../assets/scripts/core/systems/SeasonReportSections';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const readJson = (n: string) => JSON.parse(fs.readFileSync(path.join(DATA, n), 'utf8'));
@@ -231,6 +233,28 @@ export function createIdleProposalsSuite(): TestSuite {
         }, undefined, undefined, saved);
         assert.equals(JSON.stringify(pend.filter(id => id !== pend[0]).sort()), JSON.stringify(b.pendingIds().sort()), '讀檔後待回覆名單一致、已准的不再問');
         assert.equals('accepted', b.ledger.of(pend[0])!.status);
+    });
+
+    suite.test('TC-IDLE-08 季報接線：換季結算的閒置提案摘要進「本季行動」，面板看得到（PROG-2-10376）', async () => {
+        const session = new GameSession(1);
+        const adult = (id: string) => ({ id, name: `武將${id}`, faction: 'player', gender: '男', age: 30, hp: 1000, ep: 99, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 60, status: 'alive' }) as unknown as import('../assets/scripts/core/models/GeneralUnit').GeneralConfig;
+        session.setRosterStore(new InMemoryRosterStore(['i1', 'i2', 'i3'].map(adult)));
+        // 開局先換一季：新一季閒置舉手在換季末才擲出（與實際流程相同）
+        await session.advanceSeason(0);
+        const pend = session.idleProposalIds();
+        assert.isTrue(pend.length > 0, '首季應有閒置武將舉手');
+        let accepted = 0;
+        for (const id of pend) { if ((await session.answerIdleProposal(id, true)).ok) accepted++; }
+        assert.isTrue(accepted > 0, '至少准一件提案才會有結算');
+        const payload = await session.advanceSeason(0);
+        const lines = payload.idleProposalLines ?? [];
+        assert.isTrue(lines.length > 0, '換季 payload 帶上結算摘要');
+        const actions = (payload.seasonReportSections ?? []).find((s) => s.id === 'actions');
+        assert.isTrue(!!actions, '季報有本季行動區段');
+        for (const line of lines) assert.isTrue(actions!.lines.indexOf(line) >= 0, `季報行動區段缺：${line}`);
+        const quiet = buildSeasonReportSections({ activity: emptySeasonActivity(), population: { before: 1, after: 1 }, morale: { before: 1, after: 1 }, idleLines: ['阿明練習了武藝'] });
+        assert.equals(1, quiet.length, '沒有其他行動時也不漏掉');
+        assert.equals('阿明練習了武藝', quiet[0].lines[0]);
     });
 
     return suite;

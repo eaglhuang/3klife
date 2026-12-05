@@ -126,7 +126,7 @@ export class BattleHUD extends UIPreviewBuilder {
         this._enemyFortressLabel  = binder.getLabel('EnemyFortressLabel');
 
         // 初始文字（必須在 onReady 設定，onBuildComplete 時 binder 尚未綁定）
-        this._turnLabel           && (this._turnLabel.string           = '第 1 回合');
+        this._turnLabel           && (this._turnLabel.string           = services().i18n.isLoaded ? services().i18n.t('battle.hud.turn', '1') : '');
         this._foodLabel           && (this._foodLabel.string           = '🌾 糧草 - / -');
         this._playerFortressLabel && (this._playerFortressLabel.string = '- / -');
         this._enemyFortressLabel  && (this._enemyFortressLabel.string  = '- / -');
@@ -429,7 +429,7 @@ export class BattleHUD extends UIPreviewBuilder {
     // ── 內部更新方法 ─────────────────────────────────────────
 
     private _setTurn(turn: number): void {
-        if (this._turnLabel) this._turnLabel.string = `第 ${turn} 回合`;
+        if (this._turnLabel) this._turnLabel.string = services().i18n.t('battle.hud.turn', String(turn));
     }
 
     private _setFood(food: number, maxFood: number): void {

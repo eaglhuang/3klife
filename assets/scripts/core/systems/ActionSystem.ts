@@ -3,6 +3,7 @@ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { Animation, Node, Vec3 } from "cc";
 import { StatusEffect, EVENT_NAMES } from "../config/Constants";
 import { services } from "../managers/ServiceLoader";
+import { floatPositionAnchorKey } from "./FloatTextStyle";
 
 // ─── JSON 資料型別（對應 resources/data/skills.json）────────────────────────
 
@@ -223,12 +224,12 @@ export class ActionSystem {
 
     /** 在施法者或目標位置顯示浮字提示（技能名稱或狀態文字）。 */
     private doFloatText(step: FloatStep, ctx: ActionContext): void {
-        const positions = step.target === "targets"
-            ? ctx.targetPositions
-            : [ctx.casterPos];
+        const targets = step.target === "targets";
+        const positions = targets ? ctx.targetPositions : [ctx.casterPos];
 
-        for (const p of positions) {
-            services().floatText.show("status", step.text, new Vec3(p.x, p.y, p.z));
-        }
+        // PROG-2-10363：帶單位 id 當錨點，同一單位連續浮字才會依序錯開（範圍招多段文字不疊在一起）
+        positions.forEach((p, i) => {
+            services().floatText.show("status", step.text, new Vec3(p.x, p.y, p.z), (targets ? ctx.targetUnitIds[i] : ctx.casterUnitId) ?? floatPositionAnchorKey(p));
+        });
     }
 }

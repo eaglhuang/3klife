@@ -1,6 +1,10 @@
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
+import {
+  BATTLE_DUEL_ARENA_PATH, DEFAULT_BATTLE_DUEL_ARENA, parseBattleDuelArenaConfig, resolveDuelArenaGridPoint,
+  type BattleDuelArenaConfig,
+} from "../../core/systems/BattleDuelArena";
 import { perfBegin, perfEnd, perfFrame } from "./BattlePerfProbe";
 import { BadgeBatchLayers } from "./BadgeBatchLayers";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
@@ -59,11 +63,15 @@ import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployLandingDust, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
+import { effectiveBattleScale } from "./BattleTimeScale";
 import { MoveDustEmitter } from "./MoveDustEmitter";
+import { WeatherFxLayer } from "./WeatherFxLayer";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
 import { STATUS_PERSIST_VFX, pickPersistKind, selectLoopUnits, type LoopCandidate } from "../shared/StatusPersistVfx";
 import type { TacticVfxGroup } from "../shared/TacticVfxGroups";
 import { SpineUnitOverlay } from "./SpineGeneralOverlay";
+import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
+import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
@@ -88,6 +96,7 @@ import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
+import { nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
 import type { TileBuffBadge } from "../shared/TileBuffBadge";
@@ -98,6 +107,7 @@ import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } fr
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
 import { DEFEAT_VFX, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
+import { DeployMoveGate } from "../shared/DeployMoveGate";
 import {
   DEFAULT_ENEMY_HERO_ASSET_ID,
   DEFAULT_PLAYER_HERO_ASSET_ID,
@@ -149,7 +159,12 @@ interface UnitView {
   usingGeneralPawn?: boolean;
   formationLoad?: Promise<void>;
   formationLoading?: boolean;
+  /** playDeploy 等模型載入期間為 true：世界節點壓縮、名牌隱藏，避免陣營環與名牌以預設縮放先閃現 */
+  deployHidden?: boolean;
 }
+
+/** 部署登場前的隱藏縮放（與登場動畫起點 0.01 同量級，非 0 以免矩陣退化） */
+const DEPLOY_HIDDEN_SCALE = new Vec3(BATTLE_VISUAL_TIMING.deployAppearStartRatio, BATTLE_VISUAL_TIMING.deployAppearStartRatio, BATTLE_VISUAL_TIMING.deployAppearStartRatio);
 
 interface UnitShapeProfile {
   bodyScale: Vec3;
@@ -167,6 +182,8 @@ interface GeneralView {
   typeLabel: Label;
   hpLabel: Label;
   labelOpacity: UIOpacity;
+  /** 名牌上方的武將名（戰場 UI 盤點 11/29：原本是空字串） */
+  nameLabel: Label | null;
   /** 名牌左側精力能量環（PROG-2-1853） */
   vitalityRing: Graphics;
   vitalityText: Label;
@@ -174,6 +191,8 @@ interface GeneralView {
   faction: Faction;
   usingHeroModel: boolean;
   heroLoading: boolean;
+  /** 3D 主將模型已確定載不到（PROG-2-10379）：不再重試，場邊主將改畫陣營色剪影，不隱形。 */
+  heroFailed?: boolean;
   /** 本體腳底（圖層座標）與名牌到腳底距離，部隊框避讓武將本體用（PROG-2-10118）；沒有骨架時為 undefined，物件每幀重用 */
   bodyFoot?: { x: number; y: number; labelToFoot: number };
 }
@@ -193,10 +212,10 @@ interface BadgeView {
 
 /** PROG-2-9715：主將出陣從待命點衝到出陣格的秒數（約一格半距離，比小兵前進稍快，表現「衝出去」） */
 const GENERAL_DASH_SEC = 0.55;
+/** 出兵演出閘門的逾時保底（毫秒）：模型載入太久也不能讓移動永遠排隊（PROG-2-10674） */
+const DEPLOY_GATE_MAX_WAIT_MS = 1500;
 /** 主將素材載入最多等幾秒才起跑；超過就直接站格，不讓主將卡在待命點 */
 const GENERAL_DASH_WAIT_SEC = 3;
-/** 單挑場邊位置離最外側那路的距離（以路寬計，PROG-2-9719）。 */
-const DUEL_SIDELINE_LANES = 1.1;
 
 /** 部隊頭頂 HUD 的版面常數與畫面比例（純資料，見 shared/UnitHudLayout；PROG-2-10266） */
 /** 「+N SP」飛向主將時的落點上移量與最終放大倍率：避免壓住名牌（PROG-2-10289） */
@@ -213,10 +232,20 @@ const UNIT_HUD_DISC_TINT = { player: new Color(150, 195, 255, 255), enemy: new C
  */
 const BADGE_FILL = new Color(22, 15, 9, 215);
 const BADGE_RING = new Color(255, 214, 90, 255);
-const BADGE_RING_INNER = new Color(255, 225, 110, 90);
 const BADGE_TEXT_OUTLINE = new Color(30, 18, 8, 255);
 const BADGE_TEXT_OUTLINE_WIDTH = 3;
-const BADGE_TYPE_DISC_FILL = new Color(42, 28, 16, 255);
+/**
+ * 主將名牌的陣營色（主戰場UI規格書 §1：我方藍、敵方紅）：外框、內線、「將」圓章底與名字描邊。
+ * 以前兩邊都是金框同色，只靠「將」字微弱色差分辨（戰場 UI 盤點 11/29）。
+ * 圓章色系與部隊頭頂 HUD 的 UNIT_HUD_DISC_TINT／UNIT_HUD_OUTLINE 同向，主將與小兵看起來是同一套。
+ */
+const GENERAL_PLATE_SIDE = {
+  player: { ring: new Color(120, 180, 255, 255), inner: new Color(160, 205, 255, 110), disc: new Color(18, 40, 92, 255), glyph: new Color(190, 220, 255, 255), name: new Color(205, 230, 255, 255) },
+  enemy: { ring: new Color(255, 112, 96, 255), inner: new Color(255, 170, 150, 110), disc: new Color(100, 22, 20, 255), glyph: new Color(255, 190, 180, 255), name: new Color(255, 214, 205, 255) },
+} as const;
+/** 主將名字在名牌底板上方的間距與字級（名牌縮放 0.7 後約 20px 高） */
+const GENERAL_NAME_GAP = 16;
+const GENERAL_NAME_FONT = 24;
 
 /** 名牌旁精力能量環半徑（PROG-2-1853） */
 const VITALITY_RING_RADIUS = 24;
@@ -233,8 +262,9 @@ const GENERAL_PLATE_WIDTH = 186;
 const GENERAL_PLATE_HEIGHT = 40;
 
 /**
- * 主將名牌＋精力環在 Overlay 上的安全座標區間（以 1920x1080 中心為基準等比例換算），
- * 避開左側虎符列與右上軍師／控制鈕區域（Issue #2159）。
+ * 主將名牌＋精力環在 Overlay 上的畫面邊界（以 1920x1080 為基準等比例換算）。
+ * 只防止名牌出畫面，不避讓左側虎符列與右上鈕（PROG-2-10474 戰場專家裁決）：名牌與本體保持相對位置，
+ * 名牌在畫面內時完全不動；只有真的要出畫面時才整體內縮。
  */
 export function clampGeneralOverlayPosition(
   x: number,
@@ -248,13 +278,16 @@ export function clampGeneralOverlayPosition(
   const scaleY = safeH / 1080;
   const halfW = safeW / 2;
   const halfH = safeH / 2;
-  const minX = -(halfW - 390 * scaleX);
-  const maxX = halfW - 430 * scaleX;
-  const minY = -(halfH - 320 * scaleY);
-  const maxY = halfH - 230 * scaleY;
+  const edgeX = 110 * scaleX;   // 名牌半寬（186/2）加精力環與餘裕
+  const edgeTop = 80 * scaleY;  // 名牌上方的名字與徽章
+  const edgeBottom = 60 * scaleY;
+  const minX = -(halfW - edgeX);
+  const maxX = halfW - edgeX;
+  const minY = -(halfH - edgeBottom);
+  const maxY = halfH - edgeTop;
   return {
-    x: minX <= maxX ? Math.min(maxX, Math.max(minX, x)) : 0,
-    y: minY <= maxY ? Math.min(maxY, Math.max(minY, y)) : 0,
+    x: Math.min(maxX, Math.max(minX, x)),
+    y: Math.min(maxY, Math.max(minY, y)),
   };
 }
 
@@ -291,6 +324,12 @@ export class UnitRenderer extends Component {
   private hpLossPool:  BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
   private readonly movingUnits = new Set<string>();
+  /** 出兵演出閘門（PROG-2-10674）：演出未完成前節點釘在出兵格，移動演出排隊 */
+  private readonly deployGate = new DeployMoveGate(
+    (fn, ms) => setTimeout(fn, ms),
+    (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+    DEPLOY_GATE_MAX_WAIT_MS,
+  );
   /** 被水流強制位移中的單位（PROG-2-10100）：播沉浮搖晃與水花、不播走路。 */
   private readonly carriedUnits = new Set<string>();
   /** 漂流單位距下次水花的剩餘秒數；單位離水或移除時一併清掉。 */
@@ -329,6 +368,10 @@ export class UnitRenderer extends Component {
   private feedbackGlows: UnitFeedbackGlowPool | null = null;
   /** 名牌戰鬥淡出（PROG-2-9731）：攻擊、受擊演出期間淡出，結束後淡回 */
   private readonly plateFade = new NameplateCombatFade();
+  /** 瞄準中可選的單位／主將名牌（PROG-2-10436）；主將 key 為 general:<faction> */
+  private readonly plateFocus = new Set<string>();
+  /** 目前因滿血且未瞄準而隱藏的名牌 */
+  private readonly plateHidden = new Set<string>();
   private readonly healHolds = new Map<string, number>();
   private plateFadeApplied = false;
   /** 高倍率攻擊提示門檻（PROG-2-9422）；載入 data/attack-surge-highlight 前先用預設 */
@@ -349,10 +392,14 @@ export class UnitRenderer extends Component {
   /** PROG-2-9407：落腳揚塵粒子，畫在 2D 疊層、單位後面（粒子池有上限，見 MoveDustEmitter） */
   private readonly moveSfxThrottle = createMoveSfxThrottleState();
   private readonly moveDust = new MoveDustEmitter(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  /** 天氣氛圍粒子層（PROG-2-10393）：棋盤之上、單位疊層之下 */
+  private readonly weatherFx = new WeatherFxLayer(() => this.canvasNode, () => this.uiRoot);
   private readonly spineUnits = new SpineUnitOverlay(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D,
     (id, x, y, facing, isLeader) => this.emitFootfallDust(id, x, y, facing, isLeader),
     (id, x, y, isLeader) => this.emitDeployLanding(id, x, y, isLeader));
   /** 沒有 Spine 的主將改用立繪站牌，不退回藍色通用棋子（issue #2238） */
+  /** 最後一層後備（PROG-2-10379）：Spine／3D 主將模型都沒有時，場邊主將畫陣營色剪影 */
+  private readonly silhouettes = new UnitSilhouetteFallback(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly generalStandees = new GeneralPortraitStandee(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 棋盤 buff 格標記（PROG-2-9411）：與頭頂狀態圖示同款，節點重用 */
   private readonly tileBuffMarkers = new TileBuffMarkers(
@@ -399,6 +446,7 @@ export class UnitRenderer extends Component {
 
   public initialize(boardRenderer: BoardRenderer | null, worldCamera: Camera | null, canvasNode: Node | null): void {
     this.loadInnateRidingTiers();
+    this.loadDuelArenaConfig();
     this.loadMountedList();
     this.boardRenderer = boardRenderer;
     this.worldCamera = worldCamera;
@@ -410,6 +458,8 @@ export class UnitRenderer extends Component {
       services().floatText.setup(this.uiRoot, this.worldCamera, this.canvasNode);
       // 跳字避開棋盤 buff 格的圖示與倍數（PROG-2-9415）
       services().floatText.setAvoidProvider(() => this.tileBuffMarkers.avoidRectsForFloatText());
+      // 錯開佔位用真實時間，要把戰場倍率換算進去（PROG-2-10363）
+      services().floatText.setTimeScaleProvider(() => effectiveBattleScale());
     }
     // fire-and-forget: 特效 Pool 初始化是非同步（需載入資源），不阻塞主流程
     void this.setupAllEffectPools();
@@ -429,6 +479,7 @@ export class UnitRenderer extends Component {
   public renderState(state: BattleState): void {
     this.ensureRoots();
     this.latestState = state;
+    this.weatherFx.setWeather(state.weather);
 
     const activeIds = new Set<string>();
     state.units.forEach(unit => {
@@ -542,9 +593,23 @@ export class UnitRenderer extends Component {
       this.unitViews.set(unit.id, view);
     }
 
-    // 建構、refresh 與部署演出共用同一個載入任務，完成即換模型，不等下回合。
-    await this.ensureTroopFormation(view, unit);
-    if (!view.worldNode.isValid) return;
+    // 等模型載入期間（首次部署最久 450ms）節點仍是預設縮放，陣營環與名牌會先閃現；
+    // 先壓縮並隱藏名牌，期間 applyPlayerVision 也會維持隱藏（refresh 夾進來不會把它放出來）。
+    // PROG-2-10674：出兵演出（載入＋落下）完成前，節點釘在出兵格、移動演出排隊，落下後才走過去
+    this.deployGate.open(unit.id, { lane: unit.lane, depth: unit.depth });
+    view.deployHidden = true;
+    this.applyDeployHidden(view);
+    try {
+      // 建構、refresh 與部署演出共用同一個載入任務，完成即換模型，不等下回合。
+      await this.ensureTroopFormation(view, unit);
+    } finally {
+      view.deployHidden = false;
+    }
+    // await 期間單位可能已被移除（回合快轉、離開戰場），節點與名牌都已銷毀。
+    if (!view.worldNode.isValid) {
+      this.deployGate.close(unit.id);
+      return;
+    }
 
     // 以正確狀態（formation 已就緒）更新視圖，取得最終尺寸與面向
     this.updateUnitView(view, unit);
@@ -554,17 +619,29 @@ export class UnitRenderer extends Component {
     // PROG-2-9715：主將不從天上落下，改由 lateUpdate 從待命點衝到出陣格
     if (!this.isGeneralAvatarUnit(unit)) this.spineUnits.deploy(unit.id);
     const targetScale = view.worldNode.scale.clone();
-    view.worldNode.setScale(new Vec3(targetScale.x * 0.01, targetScale.y * 0.01, targetScale.z * 0.01));
+    const startRatio = BATTLE_VISUAL_TIMING.deployAppearStartRatio;
+    view.worldNode.setScale(new Vec3(targetScale.x * startRatio, targetScale.y * startRatio, targetScale.z * startRatio));
     this.updateFloodRaft(view, unit);
 
+    // 落下演完才放行排隊的移動（PROG-2-10674）
     tween(view.worldNode)
-      .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale })
+      .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale }, { easing: BATTLE_VISUAL_TIMING.deployAppearEasing })
+      .call(() => this.deployGate.close(unit.id))
       .start();
   }
 
   public animateMove(unit: TroopUnit | null, fromLane: number, fromDepth: number, forcedMoveReason?: string): void {
     if (!unit) return;
+    // 出兵演出未完成：這一段移動排隊，目標格取事件當下的格（同回合連走幾格時每格都照原順序播）（PROG-2-10674）
+    const toLane = unit.lane;
+    const toDepth = unit.depth;
+    if (this.deployGate.enqueue(unit.id, () => {
+      if (this.unitViews.get(unit.id)?.worldNode.isValid) this.playMoveSegment(unit, fromLane, fromDepth, toLane, toDepth, forcedMoveReason);
+    })) return;
+    this.playMoveSegment(unit, fromLane, fromDepth, toLane, toDepth, forcedMoveReason);
+  }
 
+  private playMoveSegment(unit: TroopUnit, fromLane: number, fromDepth: number, toLane: number, toDepth: number, forcedMoveReason?: string): void {
     let view = this.unitViews.get(unit.id);
     if (!view) {
       view = this.createUnitView(unit);
@@ -578,7 +655,7 @@ export class UnitRenderer extends Component {
 
     this.updateUnitView(view, unit);
     const eventFromPos = this.getUnitWorldPosition(fromLane, fromDepth);
-    const toPos = this.getUnitWorldPosition(unit.lane, unit.depth);
+    const toPos = this.getUnitWorldPosition(toLane, toDepth);
     if (!eventFromPos || !toPos) return;
     const plan = planMoveSegment(eventFromPos, toPos, livePos, wasMoving);
     const fromPos = wasMoving && livePos ? livePos : eventFromPos;
@@ -1396,14 +1473,20 @@ export class UnitRenderer extends Component {
         else if (view.usingHeroModel) view.modelRoot.active = true;
         const fx = side?.x ?? p.x;
         const fy = side?.y ?? p.y - config.labelToFoot;
+        if (general) this.syncGeneralFallback(view, faction, general, config.path, shown, fx, fy);
         if (shown) {
           if (view.bodyFoot) { view.bodyFoot.x = fx; view.bodyFoot.y = fy; view.bodyFoot.labelToFoot = config.labelToFoot; }
           else view.bodyFoot = { x: fx, y: fy, labelToFoot: config.labelToFoot };
         } else view.bodyFoot = undefined;
-      } else { view.bodyFoot = undefined; this.spineUnits.remove(`general:${faction}`); if (view.usingHeroModel) view.modelRoot.active = true; }
+      } else {
+        view.bodyFoot = undefined; this.spineUnits.remove(`general:${faction}`); if (view.usingHeroModel) view.modelRoot.active = true;
+        const p = view.labelNode.position; const side = this.generalSidelineFoot(faction);
+        if (general) this.syncGeneralFallback(view, faction, general, undefined, false, side?.x ?? p.x, side?.y ?? p.y - STANDEE_HEIGHT_PX);
+      }
     });
     perfEnd('generalViews', t); t = perfBegin();
     this.applyNameplateFade(dt);
+    this.updatePlateVisibility();
     this.avoidGeneralPlates(dt);
     perfEnd('avoidPlates', t); t = perfBegin();
     this.spineUnits.update(dt);
@@ -1411,6 +1494,8 @@ export class UnitRenderer extends Component {
     this.stepHpChips(dt);
     perfEnd('hpChips', t); t = perfBegin();
     this.moveDust.update(dt);
+    if (this.latestState) this.weatherFx.setWeather(this.latestState.weather); // 狀態物件是活的：回合換天氣不必等下次 renderState
+    this.weatherFx.update(dt);
     this.arrowShots.update(dt);
     this.slashShots.update(dt);
     this.attackVfx.update(dt);
@@ -1723,7 +1808,7 @@ export class UnitRenderer extends Component {
       view.bodyNode.active = false;
       view.modelRoot.active = false;
       // PROG-2-10154：有可用 Spine 時不載 3D 主將（貼圖約 190MB 卻被 Spine 蓋掉）；Spine 沒有或載不起來才載後備
-      if (!view.heroLoading && shouldLoadHeroModel(this.generalSpine(general, faction)?.path, path => this.spineUnits.hasFailed(path))) {
+      if (!view.heroLoading && !view.heroFailed && this.generalStandees.hasFailed(`general:${faction}`) && shouldLoadHeroModel(this.generalSpine(general, faction)?.path, path => this.spineUnits.hasFailed(path))) {
         void this.ensureGeneralHeroModel(view, faction);
       }
     }
@@ -1731,6 +1816,7 @@ export class UnitRenderer extends Component {
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = "將";
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
+    if (view.nameLabel && view.nameLabel.string !== general.name) view.nameLabel.string = general.name;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
     view.labelOpacity.opacity = 255;
     const label = this.projectClampedGeneralLabel(view);
@@ -1744,6 +1830,31 @@ export class UnitRenderer extends Component {
     if (!config) this.spineUnits.remove(`general:${faction}`);
     if (shown) view.modelRoot.active = false;
     else if (view.usingHeroModel) view.modelRoot.active = true;
+    this.syncGeneralFallback(view, faction, general, config?.path, shown, side?.x ?? label.x, side?.y ?? label.y - (config?.labelToFoot ?? STANDEE_HEIGHT_PX));
+  }
+
+  /**
+   * 場邊主將缺 Spine 時的逐層後備（PROG-2-10379）：本人立繪站牌 → 3D 主將模型 → 陣營色人形剪影。
+   * 站牌排第一：3D 模型是通用人偶（認不出是誰、貼圖約 190MB），本人立繪才看得出是呂布；站牌所有候選圖都載不到才退 3D，3D 也載不到才畫剪影。
+   * Spine 顯示中、或 Spine 還在載入（尚未確定失敗）時一律收掉後備外觀。
+   */
+  private syncGeneralFallback(view: GeneralView, faction: Faction, general: { id: string }, spinePath: string | undefined, spineShown: boolean, x: number, y: number): void {
+    const id = `general:${faction}`;
+    if (spineShown || !needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path))) {
+      this.generalStandees.remove(id);
+      this.silhouettes.remove(id);
+      return;
+    }
+    if (this.generalStandees.sync(id, general.id, x, y, view.labelNode.active)) {
+      view.modelRoot.active = false;
+      this.silhouettes.remove(id);
+      return;
+    }
+    if (!this.generalStandees.hasFailed(id)) return; // 站牌還在載入
+    if (!view.usingHeroModel && !view.heroLoading && !view.heroFailed) void this.ensureGeneralHeroModel(view, faction);
+    if (!view.usingHeroModel && !view.heroLoading && view.heroFailed) {
+      this.silhouettes.sync(id, silhouetteSpecFor(faction === Faction.Enemy, null, true), x, y, view.labelNode.active);
+    } else this.silhouettes.remove(id);
   }
 
   /** 武將出招：Spine 武將播一次長槍突刺 */
@@ -1966,24 +2077,29 @@ export class UnitRenderer extends Component {
   }
 
   /**
-   * PROG-2-9719（使用者 11/22 裁決 Q1=B）：單挑移到場邊演出，不在格子上打。
-   * 取棋盤中段（兩軍中線）往棋盤外側延伸 DUEL_SIDELINE_LANES 路的點；兩側取畫面上方（遠側）那邊，避開下方手牌與按鈕。
+   * 單挑站位（PROG-2-10578）：站在棋盤格內，預設棋盤正中央（data/battle-duel-arena.json）。
+   * 原 PROG-2-9719 場邊站位在棋盤上移（PROG-2-10567）後落在 HUD 血條後面、也在格子外，雙方被蓋住。
+   * 作法：取小數格座標，對相鄰四格世界座標雙線性內插，再投影到 UI 層。
    */
   private duelSidelineArena(): { x: number; y: number } | null {
     const lanes = GAME_CONFIG.GRID_LANES, depth = GAME_CONFIG.GRID_DEPTH;
-    const dA = Math.floor((depth - 1) / 2), dB = Math.ceil((depth - 1) / 2);
-    const mid = (lane: number): Vec3 | null => {
-      const a = this.getUnitWorldPosition(lane, dA, 0), b = this.getUnitWorldPosition(lane, dB, 0);
-      return a && b ? a.clone().add(b).multiplyScalar(0.5) : null;
-    };
-    const first = mid(0), second = mid(1), last = mid(lanes - 1), beforeLast = mid(lanes - 2);
-    if (!first || !second || !last || !beforeLast) return null;
-    const outFirst = first.clone().subtract(second.clone().subtract(first).multiplyScalar(DUEL_SIDELINE_LANES));
-    const outLast = last.clone().add(last.clone().subtract(beforeLast).multiplyScalar(DUEL_SIDELINE_LANES));
-    const pFirst = this.overlayPoint(outFirst), pLast = this.overlayPoint(outLast);
-    if (!pFirst || !pLast) return pFirst ?? pLast ?? null;
-    const top = pFirst.y >= pLast.y ? pFirst : pLast;
-    return { x: top.x, y: top.y };
+    const g = resolveDuelArenaGridPoint(lanes, depth, this.duelArenaConfig);
+    const l0 = Math.floor(g.lane), l1 = Math.min(lanes - 1, l0 + 1), d0 = Math.floor(g.depth), d1 = Math.min(depth - 1, d0 + 1);
+    const fl = g.lane - l0, fd = g.depth - d0;
+    const c00 = this.getUnitWorldPosition(l0, d0, 0), c10 = this.getUnitWorldPosition(l1, d0, 0);
+    const c01 = this.getUnitWorldPosition(l0, d1, 0), c11 = this.getUnitWorldPosition(l1, d1, 0);
+    if (!c00 || !c10 || !c01 || !c11) return null;
+    const near = c00.clone().multiplyScalar(1 - fl).add(c10.clone().multiplyScalar(fl));
+    const far = c01.clone().multiplyScalar(1 - fl).add(c11.clone().multiplyScalar(fl));
+    const p = this.overlayPoint(near.multiplyScalar(1 - fd).add(far.multiplyScalar(fd)));
+    return p ? { x: p.x, y: p.y } : null;
+  }
+
+  private duelArenaConfig: BattleDuelArenaConfig = DEFAULT_BATTLE_DUEL_ARENA;
+  private loadDuelArenaConfig(): void {
+    resources.load(BATTLE_DUEL_ARENA_PATH, JsonAsset, (err, asset) => {
+      if (!err && asset) this.duelArenaConfig = parseBattleDuelArenaConfig(asset.json);
+    });
   }
 
   /** 單挑演出逾時保底（PROG-2-9404）：強制收掉進行中的交鋒動畫，讓雙方回到正常跟隨 */
@@ -1991,7 +2107,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.moveDust.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); }
+  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
@@ -2028,11 +2144,9 @@ export class UnitRenderer extends Component {
     const labelNode = new Node(`GeneralLabel_${faction}`);
     labelNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
     this.uiRoot?.addChild(labelNode);
-    const badge = this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT);
+    const badge = this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT, faction);
     // 武將 HUD 標籤陣營色：玩家藍、敵軍紅
-    badge.typeLabel.color = faction === Faction.Enemy
-      ? new Color(255, 130, 130, 255)
-      : new Color(160, 200, 255, 255);
+    badge.typeLabel.color = GENERAL_PLATE_SIDE[faction === Faction.Enemy ? 'enemy' : 'player'].glyph;
     const ring = this.buildVitalityRing(labelNode, GENERAL_PLATE_WIDTH);
     // 武將 HUD 單一化：生命只留名牌上的活力圈，不另疊細條（PROG-2-10080）
 
@@ -2050,6 +2164,7 @@ export class UnitRenderer extends Component {
       typeLabel: badge.typeLabel,
       hpLabel: badge.hpLabel,
       labelOpacity: badge.opacity,
+      nameLabel: badge.bottomNameLabel,
       vitalityRing: ring.graphics,
       vitalityText: ring.label,
       faction,
@@ -2068,6 +2183,7 @@ export class UnitRenderer extends Component {
     if (!view) return;
     services().material.releaseUnit(`General_${faction}`);
     this.spineUnits.remove(`general:${faction}`);
+    this.silhouettes.remove(`general:${faction}`);
     view.worldNode.destroy();
     view.labelNode.destroy();
     this.generalViews.delete(faction);
@@ -2177,6 +2293,7 @@ export class UnitRenderer extends Component {
    */
   private applyBodyFade(view: UnitView, unitId: string, faded: boolean, baseOpacity: number, dt: number): void {
     if (this.dyingUnits.has(unitId) || !isValid(view.labelOpacity)) { this.bodyFadeAlpha.delete(unitId); return; }
+    if (this.plateHidden.has(unitId)) return;
     const current = this.bodyFadeAlpha.get(unitId) ?? 1;
     const target = faded ? BODY_FADE_ALPHA : 1;
     if (current === 1 && target === 1) return;
@@ -2368,7 +2485,9 @@ export class UnitRenderer extends Component {
   }
 
   private updateUnitView(view: UnitView, unit: TroopUnit): void {
-    const worldPos = this.getUnitWorldPosition(unit.lane, unit.depth);
+    // 出兵演出未完成：節點釘在出兵格，不跟邏輯格跳到移動後的位置（PROG-2-10674）
+    const cell = this.deployGate.cellOf(unit.id) ?? { lane: unit.lane, depth: unit.depth };
+    const worldPos = this.getUnitWorldPosition(cell.lane, cell.depth);
     if (worldPos && !this.movingUnits.has(unit.id)) {
       view.worldNode.setWorldPosition(worldPos);
     }
@@ -2444,6 +2563,11 @@ export class UnitRenderer extends Component {
   public endCombatPresentation(): void { this.plateFadeAlive()?.end(); }
   /** 佇列清空或治療要讓玩家看血條時：放掉所有淡出計數，名牌馬上開始淡回 */
   public releaseNameplateFade(): void { this.plateFadeAlive()?.releaseNow(); }
+  /** 瞄準中的可選目標（單位 id 或 general:<faction>）；名牌規則見 nameplateShown */
+  public setPlateFocus(ids: readonly string[]): void {
+    this.plateFocus.clear();
+    for (const id of ids) this.plateFocus.add(id);
+  }
   /** 元件已被銷毀（Cocos 會把欄位清成 null，橋接層仍可能握著舊參照）時回 null，名牌淡出入口一律走這裡 */
   private plateFadeAlive(): NameplateCombatFade | null {
     return this.isValid && this.plateFade ? this.plateFade : null;
@@ -2455,6 +2579,33 @@ export class UnitRenderer extends Component {
   /** QA 用：目前名牌不透明度比例（0~1） */
   public debugNameplateAlpha(): number { return this.plateFadeAlive()?.alpha ?? 1; }
 
+  /** 每幀依名牌規則（滿血且未瞄準則隱藏）更新名牌透明度；陣亡與倒地交給死亡流程 */
+  private updatePlateVisibility(): void {
+    const state = this.latestState;
+    this.unitViews.forEach((view, id) => {
+      if (!isValid(view.labelOpacity) || this.dyingUnits.has(id)) return;
+      const unit = state?.units.get(id);
+      if (!unit || unit.isDead()) return;
+      this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id)));
+    });
+    this.generalViews.forEach((view, faction) => {
+      if (!isValid(view.labelOpacity)) return;
+      const general = state?.getGeneral(faction);
+      if (!general || general.isDead()) return;
+      const key = `general:${faction}`;
+      this.setPlateShown(view.labelOpacity, key, nameplateShown(general.currentHp, general.maxHp, this.plateFocus.has(key)));
+    });
+  }
+
+  private setPlateShown(opacity: UIOpacity, key: string, shown: boolean): void {
+    if (shown) {
+      if (this.plateHidden.delete(key)) opacity.opacity = 255;
+      return;
+    }
+    this.plateHidden.add(key);
+    opacity.opacity = 0;
+  }
+
   /** 每幀把淡出比例套到所有名牌；已陣亡淡出中的名牌與倒地隱藏（opacity 0）的主將名牌不動 */
   private applyNameplateFade(dt: number): void {
     const a = this.plateFade.step(dt);
@@ -2463,6 +2614,7 @@ export class UnitRenderer extends Component {
     const v = faded ? Math.round(a * 255) : 255;
     this.unitViews.forEach((view, id) => {
       if (this.dyingUnits.has(id) || !isValid(view.labelOpacity)) return;
+      if (this.plateHidden.has(id)) return;
       view.labelOpacity.opacity = v;
     });
     this.generalViews.forEach((view) => {
@@ -2739,7 +2891,8 @@ export class UnitRenderer extends Component {
   }
 
   /** 武將名牌（單排、Graphics 版）；部隊頭頂 HUD 改走 buildUnitHud（PROG-2-10266）。 */
-  private buildBadge(rootNode: Node, width: number, height: number): BadgeView {
+  private buildBadge(rootNode: Node, width: number, height: number, faction: Faction): BadgeView {
+    const side = GENERAL_PLATE_SIDE[faction === Faction.Enemy ? "enemy" : "player"];
     const rootTf = rootNode.addComponent(UITransform);
     rootTf.setContentSize(width, height * 2 + 10);
     const opacity = rootNode.addComponent(UIOpacity);
@@ -2767,11 +2920,11 @@ export class UnitRenderer extends Component {
       bgGraphics.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
       bgGraphics.fill();
       bgGraphics.lineWidth = 3;
-      bgGraphics.strokeColor = BADGE_RING;
+      bgGraphics.strokeColor = side.ring;
       bgGraphics.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
       bgGraphics.stroke();
       bgGraphics.lineWidth = 1.5;
-      bgGraphics.strokeColor = BADGE_RING_INNER;
+      bgGraphics.strokeColor = side.inner;
       bgGraphics.roundRect(-bw / 2 + 4, -bh / 2 + 4, bw - 8, bh - 8, 7);
       bgGraphics.stroke();
     }
@@ -2820,11 +2973,11 @@ export class UnitRenderer extends Component {
       typeSeg.insertChild(discNode, 0);
       discNode.addComponent(UITransform).setContentSize(segmentHeight + 8, segmentHeight + 8);
       const disc = discNode.addComponent(Graphics);
-      disc.fillColor = BADGE_TYPE_DISC_FILL;
+      disc.fillColor = side.disc;
       disc.circle(0, 0, discR);
       disc.fill();
       disc.lineWidth = 2.5;
-      disc.strokeColor = BADGE_RING;
+      disc.strokeColor = side.ring;
       disc.circle(0, 0, discR);
       disc.stroke();
     }
@@ -2848,22 +3001,23 @@ export class UnitRenderer extends Component {
     // 三個都是 SHRINK 固定外框：切快取模式的強制重排改標髒、幀末一次刷新（PROG-2-9718）
     for (const l of [attackLabel, typeLabel, hpLabel]) setCacheModeDeferred(l, Label.CacheMode.BITMAP);
 
-    // 下排：完整兵種名稱（由 updateUnitView 動態更新）
+    // 武將名：放在底板上方（下方是主將立繪的頭，會被蓋住）；由 updateSingleGeneralView 寫入
     const nameLabelNode = new Node("NameLabel");
     nameLabelNode.layer = rootNode.layer;
     textParent.addChild(nameLabelNode);
-    nameLabelNode.setPosition(0, -segmentHeight / 2 - 2, 0);
+    nameLabelNode.setPosition(0, bgCenterY + bh / 2 + GENERAL_NAME_GAP, 0);
     const nameTf = nameLabelNode.addComponent(UITransform);
     nameTf.setContentSize(width, segmentHeight);
     const nameStrLabel = nameLabelNode.addComponent(Label);
     nameStrLabel.string = "";   // 顯式清空：Cocos Label 預設值為 "label"，避免未賦值時顯示佔位文字
-    nameStrLabel.fontSize = 20;
+    nameStrLabel.fontSize = GENERAL_NAME_FONT;
     nameStrLabel.lineHeight = segmentHeight;
+    nameStrLabel.isBold = true;
     nameStrLabel.horizontalAlign = HorizontalTextAlignment.CENTER;
     nameStrLabel.verticalAlign = VerticalTextAlignment.CENTER;
-    nameStrLabel.color = new Color(255, 255, 255, 255);
+    nameStrLabel.color = side.name.clone();
     nameStrLabel.enableOutline = true;
-    nameStrLabel.outlineColor = BADGE_TEXT_OUTLINE;
+    nameStrLabel.outlineColor = UNIT_HUD_OUTLINE[faction === Faction.Enemy ? "enemy" : "player"];
     nameStrLabel.outlineWidth = BADGE_TEXT_OUTLINE_WIDTH;
     // 點陣快取（PROG-2-9713）：畫好的字打包進動態圖集，所有徽章文字共用貼圖可合批。
     // 不用 CHAR：字元圖集是全專案共用的稀缺預算（見 UIPreviewStyleBuilder 的 charAtlasGuard），預算不足會被退回且數字會畫壞。
@@ -3366,9 +3520,16 @@ export class UnitRenderer extends Component {
    * 可見時不動縮放，由呼叫端依顯示模式設定，所以要在設完縮放之後呼叫。
    */
   private applyPlayerVision(view: UnitView, unit: TroopUnit): void {
+    if (view.deployHidden) { this.applyDeployHidden(view); return; }
     const visible = !this.latestState || isUnitVisibleToPlayer(this.latestState, unit);
     view.labelNode.active = visible;
     if (!visible) view.worldNode.setScale(Vec3.ZERO);
+  }
+
+  /** 部署登場前：世界節點縮到幾乎看不見（含陣營環）、名牌關掉；不可 active=false（理由同 applyPlayerVision）。 */
+  private applyDeployHidden(view: UnitView): void {
+    if (view.worldNode.isValid) view.worldNode.setScale(DEPLOY_HIDDEN_SCALE);
+    if (view.labelNode.isValid) view.labelNode.active = false;
   }
 
   private applyTroopFormationTransform(view: UnitView, unit: TroopUnit): void {
@@ -3419,12 +3580,14 @@ export class UnitRenderer extends Component {
     const entry = HERO_UNIT_ASSET_CATALOG[heroId];
     if (!entry) {
       view.heroLoading = false;
+      view.heroFailed = true;
       return;
     }
 
     const prefab = await awaitWithTimeout<Prefab | null>(this.loadHeroPrefab(heroId, entry), BATTLE_VISUAL_TIMING.modelLoadMaxMs, null, { label: `hero-prefab:${heroId}` });
     if (!prefab || !view.worldNode.isValid || view.modelRoot.children.length > 0) {
       view.heroLoading = false;
+      if (!prefab) view.heroFailed = true;
       view.bodyNode.active = false;
       view.modelRoot.active = false;
       return;

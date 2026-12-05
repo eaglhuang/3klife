@@ -29,6 +29,13 @@
       "text": "#FFF2D6",
       "icon": "#FFF2D6"
     },
+    "jade": {
+      "top": "#2F7352",
+      "bottom": "#12382A",
+      "border": "#D4AF37",
+      "text": "#F4F7E8",
+      "icon": "#F4F7E8"
+    },
     "gold": {
       "top": "#F0D27A",
       "bottom": "#8F6A1C",

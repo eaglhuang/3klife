@@ -12,6 +12,7 @@ import {
     POPUP_SPEAKER_TYPES,
     SAGE_VOICE,
     popupSpeakerLine,
+    popupSpeakerLineForGeneral,
     popupSpeakerLineKey,
     popupTypeOfId,
     popupVoiceOf,
@@ -83,10 +84,28 @@ export function createPopupSpeakerLineSuite(): TestSuite {
         assert.equals('Wise', popupVoiceOf({ id: 'guan-yu', personality: { type: 'Wise' } }).type, '有填性格以名冊為準');
     });
 
+    suite.test('少年三選一：同頁每人一句且不撞句（即使性格同型）', () => {
+        const candidates = ['zhao-yun', 'guan-yu', 'zhuge-liang'];
+        for (const name of LOCALES) {
+            const table = locale(name);
+            const tr = (key: string): string => table[key] ?? key;
+            const lines = candidates.map(id => popupSpeakerLineForGeneral('youth-pick', id, { gender: '男', type: 'Loyal', age: 14 }, tr));
+            for (const line of lines) assert.isTrue(line.length > 0, `${name} 少年句為空`);
+            assert.equals(lines.length, new Set(lines).size, `${name} 同頁台詞撞句`);
+            for (const line of lines) assert.isFalse(line.includes('{'), `${name} 有未代入的槽位`);
+        }
+    });
+
+    suite.test('角色專屬句查不到時退回性格句；其他彈窗不受影響', () => {
+        const fallback = popupSpeakerLineForGeneral('youth-pick', 'no-such-id', { gender: '男', type: 'Brave', age: 14 }, key => zh[key] ?? key);
+        assert.equals(popupSpeakerLine('youth-pick', { gender: '男', type: 'Brave', age: 14 }, key => zh[key] ?? key), fallback);
+        assert.isTrue(fallback.length > 0);
+    });
+
     suite.test('三彈窗接線：共用元件、頭像退階、錨點比例', () => {
         const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         for (const kind of POPUP_SPEAKER_KINDS) {
-            assert.isTrue(lobby.includes(`popupSpeakerLine('${kind}'`), `LobbyScene 應掛上 ${kind} 台詞`);
+            assert.isTrue(lobby.includes(`popupSpeakerLine('${kind}'`) || lobby.includes(`popupSpeakerLineForGeneral('${kind}'`), `LobbyScene 應掛上 ${kind} 台詞`);
         }
         assert.isTrue((lobby.match(/showPopupSpeaker\(/g) ?? []).length >= 3, '三個彈窗都應呼叫 showPopupSpeaker');
         const view = fs.readFileSync(path.join(root, 'assets/scripts/ui/core/PopupGeneralSpeaker.ts'), 'utf8');

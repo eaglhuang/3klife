@@ -11,42 +11,42 @@
         {
           "id": "gov_hall",
           "nameKey": "life.scene.gov_hall",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_office",
           "nameKey": "life.scene.gov_office",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_strategy",
           "nameKey": "life.scene.gov_strategy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_library",
           "nameKey": "life.scene.gov_library",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_vault",
           "nameKey": "life.scene.gov_vault",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_dais",
           "nameKey": "life.scene.gov_dais",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_stable",
           "nameKey": "life.scene.gov_stable",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "gov_prison",
           "nameKey": "life.scene.gov_prison",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -58,37 +58,37 @@
         {
           "id": "mil_barracks",
           "nameKey": "life.scene.mil_barracks",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_range",
           "nameKey": "life.scene.mil_range",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_arena",
           "nameKey": "life.scene.mil_arena",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_armory",
           "nameKey": "life.scene.mil_armory",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_city",
           "nameKey": "life.scene.mil_city",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_beacon",
           "nameKey": "life.scene.mil_beacon",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mil_granary",
           "nameKey": "life.scene.mil_granary",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -100,17 +100,17 @@
         {
           "id": "mkt_street",
           "nameKey": "life.scene.mkt_street",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_inn",
           "nameKey": "life.scene.mkt_inn",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_tavern",
           "nameKey": "life.scene.mkt_tavern",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_theater",
@@ -120,32 +120,32 @@
         {
           "id": "mkt_teahouse",
           "nameKey": "life.scene.mkt_teahouse",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_tailor",
           "nameKey": "life.scene.mkt_tailor",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_smithy",
           "nameKey": "life.scene.mkt_smithy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_carpenter",
           "nameKey": "life.scene.mkt_carpenter",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_grocery",
           "nameKey": "life.scene.mkt_grocery",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_pharmacy",
           "nameKey": "life.scene.mkt_pharmacy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_clinic",
@@ -155,17 +155,17 @@
         {
           "id": "mkt_pawn",
           "nameKey": "life.scene.mkt_pawn",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_bank",
           "nameKey": "life.scene.mkt_bank",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_rouge",
           "nameKey": "life.scene.mkt_rouge",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_bookshop",
@@ -200,13 +200,13 @@
         {
           "id": "mkt_post",
           "nameKey": "life.scene.mkt_post",
-          "hasArt": false,
+          "hasArt": true,
           "subActivityOf": "mkt_horse"
         },
         {
           "id": "mkt_horse",
           "nameKey": "life.scene.mkt_horse",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_match",
@@ -223,12 +223,12 @@
         {
           "id": "edu_academy",
           "nameKey": "life.scene.edu_academy",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_tutor",
           "nameKey": "life.scene.edu_tutor",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_club",
@@ -238,12 +238,12 @@
         {
           "id": "edu_music",
           "nameKey": "life.scene.edu_music",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_chess",
           "nameKey": "life.scene.edu_chess",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "edu_paint",
@@ -317,22 +317,22 @@
         {
           "id": "out_river",
           "nameKey": "life.scene.out_river",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_forest",
           "nameKey": "life.scene.out_forest",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_farm",
           "nameKey": "life.scene.out_farm",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_bamboo",
           "nameKey": "life.scene.out_bamboo",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_peach",
@@ -362,17 +362,17 @@
         {
           "id": "out_ferry",
           "nameKey": "life.scene.out_ferry",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_steppe",
           "nameKey": "life.scene.out_steppe",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_ruins",
           "nameKey": "life.scene.out_ruins",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -389,7 +389,7 @@
         {
           "id": "mtn_cave",
           "nameKey": "life.scene.mtn_cave",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mtn_falls",
@@ -399,7 +399,7 @@
         {
           "id": "mtn_fort",
           "nameKey": "life.scene.mtn_fort",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mtn_cliff",

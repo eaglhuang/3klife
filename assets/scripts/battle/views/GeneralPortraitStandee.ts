@@ -60,6 +60,9 @@ export class GeneralPortraitStandee {
 
   public has(id: string): boolean { return this.entries.has(id); }
 
+  /** 這個站牌位的所有候選圖都載不到（呼叫端改退 3D 模型或剪影）。 */
+  public hasFailed(id: string): boolean { return this.entries.get(id)?.failed === true; }
+
   public remove(id: string): void {
     const entry = this.entries.get(id);
     if (!entry) return;

@@ -32,6 +32,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { duelLogType } from '../../core/systems/DailyNewsEngine';
 import type { BattleResult } from '../BattleTypes';
 import { shouldAutoEndTurn } from '../../core/systems/AutoPlay';
+import { endTurnNeedsDeploy } from '../shared/EndTurnDeployGate';
+import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../shared/AutoEndTurnHint';
 
 export class TurnFlowManager {
   private _advanceTurnGeneration = 0;
@@ -46,6 +48,10 @@ export class TurnFlowManager {
   private _duelDecisionPending = false;
   /** 自動代打的「自動結束回合」已排程（避免重複排程，PROG-2-9707） */
   private _autoEndTurnScheduled = false;
+  /** 部署額度用完的自動結束回合已排程、尚未觸發（結束回合鈕鎖定中，PROG-2-10557） */
+  private _autoEndPending = false;
+  /** 部署額度用完觸發的自動結束回合正在推進，到 finalizeAdvance 才解鎖（PROG-2-10557） */
+  private _autoEndAdvancing = false;
 
   constructor(
     private readonly ctx: BattleSceneContext,
@@ -59,6 +65,8 @@ export class TurnFlowManager {
   public onEndTurn(): void {
     const c = this.ctx;
     if (!c.ctrl || c.isAdvancingTurn || c.isDuelPanelActive) return;
+    // 部署額度用完、自動結束回合排程中：手動點擊一律擋下，由自動流程推進一次就好（PROG-2-10557）
+    if (this._autoEndPending) return;
     c.skillTargetingFlow?.cancelPendingSkillTargeting(false);
     if (c.ctrl.isWaitingDuelPlacement) {
       c.deployRuntime?.showToast('請先完成武將出陣', BATTLE_TURN_FLOW_TIMING.shortToastSec);
@@ -66,6 +74,12 @@ export class TurnFlowManager {
     }
     if (!c.ctrl.canAdvanceBattleTurn()) return;
     if (this.bridge.blockIfDefenseUndeployed?.('end_turn')) return;
+    // 場上沒有任何存活我方單位：不推進，明確提示請先部署（自動代打時不擋，避免卡住自動流程）
+    const units = c.ctrl.state?.units;
+    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3, { placement: 'center' });
+      return;
+    }
 
     c.battleLogPanel?.append('執行回合推進');
     c.isAdvancingTurn = true;
@@ -119,7 +133,7 @@ export class TurnFlowManager {
         if (!c.isAdvancingTurn || this._advanceTurnGeneration !== gen) return;
         c.boardRenderer?.setDeployHintFaction(Faction.Enemy);
         // PROG-2-9413：敵方回合播放 1.5 倍速（單挑面板開著時回到原速），finalizeAdvance 還原
-        setEnemyTurnPlayback(true, () => c.isDuelPanelActive);
+        setEnemyTurnPlayback(true, () => c.isDuelPanelActive, () => c.unitRenderer?.isMovementBusy?.() ?? false);
         this.bridge.playTurnBanner(Faction.Enemy);
         this.bridge.showEnemyThinkingPanel();
         this.scene.scheduleOnce(() => {
@@ -154,7 +168,10 @@ export class TurnFlowManager {
     const c = this.ctx;
     if (!c.isAdvancingTurn) return;
     c.isAdvancingTurn = false;
-    setEnemyTurnPlayback(false);
+    this._autoEndAdvancing = false;
+    this._syncEndTurnLock();
+    // PROG-2-10363：還有單位在走就等牠走完再還原倍率，避免移動中途突然變慢
+    setEnemyTurnPlayback(false, null, () => c.unitRenderer?.isMovementBusy?.() ?? false);
     this.completePendingEnemyTurn();
     this.bridge.hideEnemyThinkingPanel();
     this.bridge.playTurnBanner(Faction.Player);
@@ -257,21 +274,43 @@ export class TurnFlowManager {
     const c = this.ctx;
     const progress = c.ctrl?.getPlayerDeployProgress?.() ?? null;
     const reached = progress?.reached === true;
+    const delegate = c.ctrl?.isDelegateEnabled?.() === true;
+    const showAutoHint = shouldShowAutoEndTurnHint(reached, delegate);
     const text = !progress
       ? '部署完成，可繼續部署或按結束回合'
       : reached
-        ? '本回合部署已用完，自動結束回合'
+        ? ''
         : `已部署 ${progress.used}/${progress.limit}，可繼續部署或按結束回合`;
-    c.deployRuntime?.showToast(text, BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec);
+    if (showAutoHint) {
+      // 兵力用完：置中提示一句即將自動結束回合（走 i18n），並鎖住結束回合鈕直到推進收尾
+      c.deployRuntime?.showToast(services().i18n.t(AUTO_END_TURN_HINT_KEY), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: 'center', transient: true });
+    } else if (text) {
+      c.deployRuntime?.showToast(text, BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec);
+    }
 
-    const delegate = c.ctrl?.isDelegateEnabled?.() === true;
     if (!delegate && !reached) return;
 
     const gen = this._advanceTurnGeneration;
     const delay = delegate ? BATTLE_TURN_FLOW_TIMING.autoAdvanceAfterDeploySec : BATTLE_TURN_FLOW_TIMING.autoEndTurnAfterDeployLimitSec;
+    if (showAutoHint) {
+      this._autoEndPending = true;
+      this._syncEndTurnLock();
+    }
     this.scene.scheduleOnce(() => {
-      if (this._advanceTurnGeneration === gen) this.onEndTurn();
+      const fromLimit = this._autoEndPending;
+      this._autoEndPending = false;
+      if (this._advanceTurnGeneration !== gen) { this._syncEndTurnLock(); return; }
+      this._autoEndAdvancing = fromLimit;
+      this.onEndTurn();
+      // onEndTurn 靜默早退（沒進入推進）時不能把鈕鎖死
+      if (!c.isAdvancingTurn) this._autoEndAdvancing = false;
+      this._syncEndTurnLock();
     }, delay);
+  }
+
+  /** 結束回合鈕灰化／恢復（PROG-2-10557）；灰化沿用既有按鈕禁用樣式，點擊另由 onEndTurn 擋下 */
+  private _syncEndTurnLock(): void {
+    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({ autoEndPending: this._autoEndPending, autoAdvancing: this._autoEndAdvancing }));
   }
 
   public onTactics(): void {
