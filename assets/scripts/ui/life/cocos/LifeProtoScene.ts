@@ -57,6 +57,10 @@ import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
+import type { ShopGameDef } from './LifeShopGamePanel';
+import type { ShopTier } from '../LifeShopGameLogic';
+import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
+import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
@@ -928,10 +932,35 @@ export class LifeProtoScene extends Component {
         });
     }
 
-    /** 在街上進店玩一次小玩法（#3116 移植，數值見 life-shop-games.json） */
+    /**
+     * 在街上進店玩一次小玩法（#3116 移植，數值見 life-shop-games.json）。
+     * 練習人選與點練習熱區相同：場景內在場的武將，無人則用名冊第一位。
+     */
     private openShopGame(venueId: string): void {
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
-        LifeShopGamePanel.open(this.node, this.t, venueId, () => undefined);
+        const def = shopGameOf(venueId);
+        if (!def) return;
+        const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
+        const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
+        LifeShopGamePanel.open(this.node, this.t, venueId, () => undefined, (tier, playId) => this.settleShopGame(venueId, def, tier, generalId, playId));
+    }
+
+    /** 店面小玩法結算：熟練度走 applyLifeSkillPractice，銀兩與物品走 reward.claim；入帳後存檔 */
+    private settleShopGame(venueId: string, def: ShopGameDef, tier: ShopTier, generalId: string | undefined, playId: string): Promise<ShopSettleResult> {
+        const session = services().session;
+        const api = services().api;
+        const ports: ShopSettlePorts = {
+            practice: async (gid, skillId, exp) => session.applyLifeSkillPractice(gid, skillId, {
+                // 帳本只讀 exp（skillId 另外傳入），game 欄位僅為型別相容
+                game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp,
+            }),
+            claim: async (bundleId, grantKey, sourceRef) => {
+                const r = await claimShopReward(api, bundleId, grantKey, sourceRef);
+                if (r.ok) await session.save();
+                return r;
+            },
+        };
+        return settleShopPlay(ports, { sceneId: venueId, skill: def.skill ?? null, gain: def.gain }, tier, generalId, playId);
     }
 
     /** 切進指定場景（與地圖面板同一條切換路徑） */

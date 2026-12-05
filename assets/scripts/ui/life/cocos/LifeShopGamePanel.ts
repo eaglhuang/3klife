@@ -6,7 +6,7 @@
  * resources/data/life-shop-games.json。這裡只負責：
  *  - 版面以父節點比例（0～1）定位，節點一次建好（重用，不逐次新增）；
  *  - 四種玩法的手感（計時擺動、布莊閃色、客棧點房、書坊對調）；
- *  - 結算頁顯示結果與獎勵；獎勵尚未寫入存檔（待存檔 API 接上）。
+ *  - 結算頁：呼叫 settle 寫入熟練度（GameSession）與銀兩／物品（reward.claim），再顯示實際入帳結果。
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
@@ -16,6 +16,7 @@ import {
 import type { Range, Room, ShopTier } from '../LifeShopGameLogic';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
+import type { ShopGainDef, ShopSettleResult } from '../LifeShopGameSettle';
 
 export type ShopGameKind = 'timing' | 'sequence' | 'match' | 'reorder';
 
@@ -33,7 +34,9 @@ export interface ShopGameDef {
     boardSize?: number;
     volumeKeys?: string[];
     thr?: { good: number; max: number };
-    gain: Record<ShopTier, { silver: number; prof: number; msgKey: string }>;
+    /** 熟練度寫入的生活技能；null＝無對應技能 */
+    skill?: string | null;
+    gain: Record<ShopTier, ShopGainDef>;
 }
 
 const SHOP_DEFS: Record<string, ShopGameDef> = (shopGamesJson as unknown as { shops: Record<string, ShopGameDef> }).shops;
@@ -69,6 +72,8 @@ const { ccclass } = _decorator;
 export class LifeShopGamePanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
+    private settle: ((tier: ShopTier, playId: string) => Promise<ShopSettleResult>) | null = null;
+    private playId = '';
     private def!: ShopGameDef;
     private shopId = '';
     private finished = false;
@@ -84,6 +89,7 @@ export class LifeShopGamePanel extends Component {
     private resultTierLb!: Label;
     private resultMsgLb!: Label;
     private resultGainLb!: Label;
+    private resultItemLb!: Label;
     private resultNoteLb!: Label;
 
     private tiles: Node[] = [];
@@ -113,7 +119,10 @@ export class LifeShopGamePanel extends Component {
      * 開啟店面小玩法：掛在 parent 底下、覆蓋整個 parent；離開即銷毀根節點。
      * 只需要一次：玩完顯示結果，按離開回到大街。
      */
-    public static open(parent: Node, t: Translate, sceneId: string, onClose: () => void): LifeShopGamePanel | null {
+    public static open(
+        parent: Node, t: Translate, sceneId: string, onClose: () => void,
+        settle?: (tier: ShopTier, playId: string) => Promise<ShopSettleResult>,
+    ): LifeShopGamePanel | null {
         const def = shopGameOf(sceneId);
         if (!def) return null;
         const root = newUiNode('LifeShopGame', parent);
@@ -124,13 +133,15 @@ export class LifeShopGamePanel extends Component {
         // 根節點錨點為左下角；父節點錨點若在中心，需位移到覆蓋父節點
         root.setPosition(-w * (pui ? pui.anchorX : 0), -h * (pui ? pui.anchorY : 0), 0);
         const panel = root.addComponent(LifeShopGamePanel);
-        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); }, sceneId, def);
+        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); }, sceneId, def, settle ?? null);
         return panel;
     }
 
-    public init(t: Translate, onClose: () => void, sceneId: string, def: ShopGameDef): void {
+    public init(t: Translate, onClose: () => void, sceneId: string, def: ShopGameDef, settle: ((tier: ShopTier, playId: string) => Promise<ShopSettleResult>) | null = null): void {
         this.t = t;
         this.onClose = onClose;
+        this.settle = settle;
+        this.playId = `${Date.now()}`;
         this.shopId = sceneId;
         this.def = def;
         this.build();
@@ -195,8 +206,9 @@ export class LifeShopGamePanel extends Component {
         this.place(this.resultPage, 0, 0, 1, 1);
         this.resultTierLb = this.label(this.resultPage, 'Tier', 0.06, 0.66, 0.88, 0.12, 48, C_GOLD);
         this.resultMsgLb = this.label(this.resultPage, 'Msg', 0.06, 0.5, 0.88, 0.12, 30, C_BODY);
-        this.resultGainLb = this.label(this.resultPage, 'Gain', 0.06, 0.34, 0.88, 0.12, 30, C_SUB);
-        this.resultNoteLb = this.label(this.resultPage, 'Note', 0.06, 0.22, 0.88, 0.08, 22, C_SUB);
+        this.resultGainLb = this.label(this.resultPage, 'Gain', 0.06, 0.36, 0.88, 0.12, 30, C_SUB);
+        this.resultItemLb = this.label(this.resultPage, 'Item', 0.06, 0.26, 0.88, 0.08, 28, C_BODY);
+        this.resultNoteLb = this.label(this.resultPage, 'Note', 0.06, 0.18, 0.88, 0.08, 22, C_SUB);
         this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.12, C_BTN, () => this.onClose());
         this.resultPage.active = false;
     }
@@ -482,9 +494,31 @@ export class LifeShopGamePanel extends Component {
         this.resultPage.active = true;
         this.resultTierLb.string = this.t(`life.shop_game.tier.${tier}`);
         this.resultMsgLb.string = this.t(g.msgKey);
-        this.resultGainLb.string = `${this.t('life.shop_game.result.silver', String(g.silver))}　${this.t('life.shop_game.result.prof', String(g.prof))}`;
-        this.resultNoteLb.string = this.t('life.shop_game.result.note');
+        this.resultGainLb.string = this.t('life.shop_game.result.settling');
+        this.resultNoteLb.string = '';
         this.statusLb.string = '';
+        if (!this.settle) { this.showSettled(null); return; }
+        void this.settle(tier, this.playId).then((r) => this.showSettled(r), () => this.showSettled(null));
+    }
+
+    /** 結算結果：只顯示真的入帳的內容（次數用完或存檔被拒時說明沒有入帳） */
+    private showSettled(r: ShopSettleResult | null): void {
+        if (!r || r.refused) {
+            const reason = r?.practice && !r.practice.ok ? r.practice.reason : undefined;
+            this.resultGainLb.string = this.t(reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.shop_game.result.refused');
+            this.resultNoteLb.string = this.t('life.shop_game.result.refusedNote');
+            return;
+        }
+        const parts: string[] = [];
+        if (r.reward) parts.push(this.t('life.shop_game.result.silver', String(r.reward.silver)));
+        if (r.practice && r.practice.ok) parts.push(this.t('life.shop_game.result.prof', String(r.practice.gained)));
+        this.resultGainLb.string = parts.join('　');
+        const items = r.reward?.items ?? [];
+        if (items.length > 0) {
+            const names = items.map((it) => `${this.t(`life.shop_game.item.${it.itemId}`)} ×${it.qty}`).join('、');
+            this.resultItemLb.string = this.t('life.shop_game.result.item', names);
+        }
+        this.resultNoteLb.string = this.t(r.reward && r.reward.ok ? 'life.shop_game.result.saved' : 'life.shop_game.result.rewardFailed');
     }
 
     // 計時：擺動條每幀推進

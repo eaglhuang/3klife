@@ -372,6 +372,90 @@
       "effects": [{ "kind": "fame", "amount": 60 }, { "kind": "title", "id": "life_world_first" }],
       "sources": ["life_world_first"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_SMITHY_GOOD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }, { "kind": "item", "itemId": "ITEM_SHOP_STEEL_BLADE", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_SMITHY_OK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 15 }, { "kind": "item", "itemId": "ITEM_SHOP_STEEL_BLADE", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_SMITHY_BAD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 4 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_TAILOR_GOOD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }, { "kind": "item", "itemId": "ITEM_SHOP_SILK_BOLT", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_TAILOR_OK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 18 }, { "kind": "item", "itemId": "ITEM_SHOP_SILK_BOLT", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_TAILOR_BAD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 5 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_INN_GOOD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 30 }, { "kind": "item", "itemId": "ITEM_SHOP_SNACK_BOX", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_INN_OK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 12 }, { "kind": "item", "itemId": "ITEM_SHOP_SNACK_BOX", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_INN_BAD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 3 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_BOOKSHOP_GOOD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 32 }, { "kind": "item", "itemId": "ITEM_SHOP_RARE_BOOK", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_BOOKSHOP_OK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 14 }, { "kind": "item", "itemId": "ITEM_SHOP_RARE_BOOK", "qty": 1, "itemSource": "SHOP" }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_BOOKSHOP_BAD",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 3 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
     }
   ],
   "insight": {
