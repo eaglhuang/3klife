@@ -62,11 +62,17 @@ export class LifeStreetEntryButton extends Component {
     private opened = false;
     private lastOpen: boolean | null = null;
 
-    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放） */
+    /**
+     * 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）。
+     * 安裝時大廳殿（LobbyHallHost）常還沒掛好，build 會把鈕設為 inactive；inactive 的組件不跑 update，
+     * 所以另掛 LifeStreetEntryKeeper 在 Canvas 上常駐輪詢，殿內掛好後把鈕叫醒（PROG-2-10815）。
+     */
     public static install(canvas: Node): void {
-        if (canvas.getChildByName(ENTRY_NODE)) return;
-        const n = newUiNode(ENTRY_NODE, canvas);
-        n.addComponent(LifeStreetEntryButton).build(canvas);
+        if (!canvas.getChildByName(ENTRY_NODE)) {
+            const n = newUiNode(ENTRY_NODE, canvas);
+            n.addComponent(LifeStreetEntryButton).build(canvas);
+        }
+        if (!canvas.getComponent(LifeStreetEntryKeeper)) canvas.addComponent(LifeStreetEntryKeeper);
     }
 
     private build(canvas: Node): void {
@@ -143,7 +149,7 @@ export class LifeStreetEntryButton extends Component {
         return { firstBattleDone: session.firstBattleCleared || qaStreetOpen(), seasonIndex: session.gameTime.totalSeasonsElapsed + 1 };
     }
 
-    private refresh(force = false): void {
+    public refresh(force = false): void {
         const hall = this.canvas.getChildByName(HALL_NODE);
         const visible = !!hall && hall.active && !this.opened;
         if (this.node.active !== visible) this.node.active = visible;
@@ -235,5 +241,18 @@ export class LifeStreetEntryButton extends Component {
             this.opened = false;
             console.warn('[LifeStreetEntry] 進入大街失敗', err);
         }
+    }
+}
+
+/** 掛在 Canvas 上的常駐輪詢：入口鈕被隱藏（inactive）時組件不跑 update，由這裡叫醒 refresh（PROG-2-10815） */
+@ccclass('LifeStreetEntryKeeper')
+class LifeStreetEntryKeeper extends Component {
+    private acc = 0;
+
+    public update(dt: number): void {
+        this.acc += dt;
+        if (this.acc < POLL_SEC) return;
+        this.acc = 0;
+        this.node.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton)?.refresh();
     }
 }

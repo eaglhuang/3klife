@@ -905,22 +905,25 @@ export class LifeProtoScene extends Component {
     private onBuildingTap(venueId: string): void {
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
-        if (this.registry.getScene(venueId)?.hasArt) {
-            this.enterScene(venueId);
-            return;
-        }
+        const hasArt = !!this.registry.getScene(venueId)?.hasArt;
         const cfg = this.cfg;
-        // 有店面小玩法的店：一句話＋「進店玩一次」；玩完看結果，不影響其他店
+        // 有店面小玩法的店優先給「進店玩一次」（即使已有美術，否則小玩法走不到）；有美術者另給「進店看看」
         const game = shopGameOf(venueId);
         if (game) {
+            const buttons: { label: string; onTap?: () => void }[] = [
+                { label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) },
+            ];
+            if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
+            buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
                 title: this.t(`life.scene.${venueId}`),
                 body: this.t(game.lineKey),
-                buttons: [
-                    { label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) },
-                    { label: this.t('life.street_shop.close') },
-                ],
+                buttons,
             });
+            return;
+        }
+        if (hasArt) {
+            this.enterScene(venueId);
             return;
         }
         const lineKey = cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default';
