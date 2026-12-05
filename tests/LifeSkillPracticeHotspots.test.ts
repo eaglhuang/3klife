@@ -290,5 +290,89 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
         assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
     });
 
+    suite.test('練習暫停中啟動一般存檔：練習成功、一般存檔成功，不蓋掉練習（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        assert.equals(1, gate.pending.length);
+        const g = session.save();
+        await flushMicrotasks();
+        assert.equals(1, gate.pending.length);
+
+        await gate.pending[0].settle(true);
+        const outA = await a;
+        assert.isTrue(outA.ok);
+        await flushMicrotasks();
+        assert.equals(2, gate.pending.length);
+        await gate.pending[1].settle(true);
+        await g;
+
+        assert.equals(expBefore + outA.gained, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + outA.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    suite.test('反向完成：一般存檔先啟動並成功，練習後啟動且失敗，存檔與記憶體都是 0（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const g = session.save();
+        await flushMicrotasks();
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        assert.equals(1, gate.pending.length);
+
+        await gate.pending[0].settle(true);
+        await g;
+        await flushMicrotasks();
+        assert.equals(2, gate.pending.length);
+        await gate.pending[1].settle(false);
+        assert.equals('saveFailed', (await a).reason ?? '');
+
+        assert.equals(expBefore, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore, session.practiceRemaining(PRACTICE_GEN));
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    suite.test('一般存檔先失敗、練習後成功：練習入帳且存檔保留（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const gate = new GatedSaveService(adapter);
+        const { session } = makePracticeSession(gate);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+
+        const g = session.save();
+        const a = session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        await flushMicrotasks();
+        await gate.pending[0].settle(false);
+        await g.catch(() => undefined);
+        await flushMicrotasks();
+        assert.equals(2, gate.pending.length);
+        await gate.pending[1].settle(true);
+        const outA = await a;
+        assert.isTrue(outA.ok);
+
+        assert.equals(expBefore + outA.gained, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+        const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + outA.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
     return suite;
 }

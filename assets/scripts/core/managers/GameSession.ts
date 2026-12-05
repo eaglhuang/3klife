@@ -2218,16 +2218,23 @@ export class GameSession implements AcademyRecordPort {
     /**
      * 生活技能最小練習結算寫回（PROG-2-10555）：經驗與本季次數一起寫入記憶體，並等待存檔。
      * 存檔成功才套用記憶體並回傳 ok、發出 Saved；存檔被拒時記憶體不動、回傳 saveFailed（PROG-2-10716），
-     * 讓畫面可重試，重試時只入帳一次。練習寫回排隊執行，後到者以前一筆的確認結果為基底。
+     * 讓畫面可重試，重試時只入帳一次。寫入與一般存檔共用同一條寫入序列（見 _enqueueWrite）。
      */
     public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): Promise<ApplyPracticeOutcome> {
-        const run = this._practiceQueue.then(() => this._applyLifeSkillPracticeNow(generalId, skillId, result));
-        this._practiceQueue = run.catch(() => undefined);
-        return run;
+        return this._enqueueWrite(() => this._applyLifeSkillPracticeNow(generalId, skillId, result));
     }
 
-    /** 練習寫回佇列尾端（PROG-2-10716）：同一時間只跑一筆練習寫回 */
-    private _practiceQueue: Promise<unknown> = Promise.resolve();
+    /**
+     * 寫入序列（PROG-2-10716）：所有經 GameSession 的存檔與練習寫回都排在這條鏈上，同一時間只跑一筆。
+     * 快照在輪到該筆時才取，所以後寫的快照一定包含前面已確認的練習；前一筆失敗不影響後面的寫入。
+     */
+    private _writeChain: Promise<unknown> = Promise.resolve();
+
+    private _enqueueWrite<T>(job: () => Promise<T>): Promise<T> {
+        const run = this._writeChain.then(job);
+        this._writeChain = run.catch(() => undefined);
+        return run;
+    }
 
     private async _applyLifeSkillPracticeNow(generalId: string, skillId: string, result: LifeSkillPracticeResult): Promise<ApplyPracticeOutcome> {
         const season = this._practiceSeasonKey();
@@ -2247,7 +2254,6 @@ export class GameSession implements AcademyRecordPort {
             commit();
             return out;
         }
-        // 寫入中的進度只放在這份快照；其他系統的存檔仍讀記憶體（已確認）狀態，不會帶走未確認的經驗
         let snapshot: PlayerSaveSnapshot;
         try {
             const base = this.createSnapshot();
@@ -8902,11 +8908,14 @@ export class GameSession implements AcademyRecordPort {
 
     /** via＝改用指定的存檔出口（命令處理器內存檔時用，避免經佇列排隊死結；見 AcademyHost.persist） */
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
-        const service = via ?? this._requireSave();
-        const snapshot = this.createSnapshot();
-        await service.save(snapshot);
-        this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
-        return snapshot;
+        // 經寫入序列排隊（PROG-2-10716）：快照在輪到時才取，不會帶走尚未確認的練習寫回
+        return this._enqueueWrite(async () => {
+            const service = via ?? this._requireSave();
+            const snapshot = this.createSnapshot();
+            await service.save(snapshot);
+            this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
+            return snapshot;
+        });
     }
 
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
