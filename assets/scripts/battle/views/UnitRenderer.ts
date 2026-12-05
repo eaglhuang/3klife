@@ -1245,10 +1245,11 @@ export class UnitRenderer extends Component {
     // 延遲傷害數字跳出，配合攻擊方抵達的時刻。
     setTimeout(() => {
       const sign = kind === "heal" ? "+" : "-";
+      const numText = `${sign}${value}`;
       // 主戰場UI規格書 §3.2：暴擊用橘金放大字（PROG-2-1875）
       const dmgType: FloatTextType = unitValueFloatType(kind, unit.faction === Faction.Player, isCrit, heavy, damageSource);
       const fo = floatOffset(isCrit ? 'crit' : heavy ? 'heavy' : 'normal'); // 跳字偏頭頂右上，不蓋住被擊單位身體
-      this.spawnFloatText(`${sign}${value}`, dmgType, worldPos!, unit.id, fo);
+      this.spawnFloatText(damageSource === "hazard-rock" ? services().i18n.t("battle.float.rock_slide", numText) : numText, dmgType, worldPos!, unit.id, fo);
 
       const currentView = this.unitViews.get(unit.id);
       if (currentView) {
