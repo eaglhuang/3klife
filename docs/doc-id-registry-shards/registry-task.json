@@ -19288,5 +19288,47 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
     "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3699",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10789.md",
+    "title": "[PROG-2-10789] 夏侯惇登場台詞改為與獨眼立繪一致（四語系）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3700",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3701",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10762.md",
+    "title": "[PROG-2-10762] 紅顏池貨幣改召喚券（規格文件）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3702",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10769.md",
+    "title": "[PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3703",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10771.md",
+    "title": "[PROG-2-10771] 公開試玩版不得呼叫本機台詞中台（127.0.0.1:8765）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3704",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
+    "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3705",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10775.md",
+    "title": "[PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理）",
+    "category": "task"
   }
 ]
