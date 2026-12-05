@@ -42,8 +42,8 @@ body.t-night .slbl { opacity: .55; }
 .shop:hover, .shop:focus-visible { background: rgba(255, 230, 150, .18); outline: 2px solid rgba(255, 230, 150, .8); }
 
 /* 店名牌層：蓋在角色之上，不被蓋住 */
-#labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.slbl { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+#labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }   /* 店名牌層在角色層（z 2）之上：任何時刻不被頭像蓋住 */
+.slbl { position: absolute; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff8e6; background: rgba(40, 28, 14, .82); padding: 1px 6px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .slbl.has-skill { background: rgba(120, 60, 20, .92); }
 
 /* characters */
@@ -133,10 +133,38 @@ body.t-night .slbl { opacity: .55; }
 .board .ink { position: absolute; top: 0; bottom: 0; width: 2px; background: #1d1a16; transition: opacity .3s; }
 .board .ink.gone { opacity: 0; }
 .ruler { width: 100%; margin: 6px 0; }
+/* 新玩法：節拍燈、串珠軌、點妝臉、按住／點擊回饋 */
+.lamps { display: flex; gap: 8px; justify-content: center; margin: 12px 0 6px; }
+.lamp { width: 22px; height: 22px; border-radius: 50%; background: #3a3024; border: 2px solid #5a4a36; transition: background .08s; }
+.lamp.on { background: #e6c35a; box-shadow: 0 0 10px #e6c35a; }
+.btn.press { transform: scale(.96); }
+.track { position: relative; height: 44px; background: #3a3024; border-radius: 6px; margin: 12px 0 6px; overflow: hidden; }
+.track .zone { position: absolute; top: 0; bottom: 0; background: rgba(230,200,90,.35); }
+.track .bead { position: absolute; top: 8px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; border: 1px solid #1d1a16; transition: opacity .1s; }
+.track .bead.ok { outline: 2px solid #8fd88f; }
+.track .bead.bad { outline: 2px solid #d88f8f; }
+.face { position: relative; width: 100%; max-width: 240px; aspect-ratio: 1 / 1; margin: 10px auto 6px; background: #f2dccb; border: 2px solid #7a6446; border-radius: 50%; overflow: hidden; cursor: crosshair; touch-action: manipulation; }
+.face .dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #b03a5b; transition: opacity .4s; }
+.face .dot.gone { opacity: 0; }
+.face .dot.mine { background: #3a6bb0; opacity: 1; }
 .bag .brow { padding: 4px 0; border-bottom: 1px dashed #5a4a36; font-size: 15px; }
+/* 馬市：每匹馬一列（名字＋三項數值＋買下），窄寬自動換行，不再直向堆疊 */
+.bag .brow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; }
+.bag .brow .tile { flex: 1 1 0; min-width: 0; padding: 7px 2px; font-size: 14px; }
+.bag .brow .btn { margin-top: 0; padding: 7px 12px; font-size: 15px; }
+.gbox > .btn + .btn { margin-left: 8px; }
+.gauge .fillbar.over { background: rgba(200,70,60,.85); }
+/* 胭脂鋪臉部線稿：疊在臉框底層，點擊穿透 */
+.face .face-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* 矮螢幕（橫向手機，如 812x375）：彈窗收緊，藥材第二排不貼齊下緣，仍可在彈窗內捲動 */
 @media (max-height: 500px) {
+  /* 地圖視窗要留最多高度：隱藏底部說明列、找人列縮小，下緣店面才能平移露出 */
+  .foot { display: none; }
+  .bar { padding: 4px 8px; }
+  .roster-wrap { padding: 2px 8px; }
+  .ro img { width: 30px; height: 30px; }
+  .ro { width: 40px; }
   .card { max-height: 88vh; padding: 10px 16px 18px; }
   .card .close { top: 2px; }
   .head { margin-bottom: 6px; }
@@ -149,4 +177,5 @@ body.t-night .slbl { opacity: .55; }
   .tile .tn { font-size: 15px; }
   .res { margin-top: 4px; }
   .btn { margin-top: 4px; padding: 8px 12px; }
+  .face { max-width: 190px; margin: 4px auto; }
 }

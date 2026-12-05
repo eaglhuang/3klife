@@ -1,6 +1,6 @@
 {
   "schema": "life-proto.shop-games.v1",
-  "note": "店面小玩法定義（雛型，文案暫定）。每間店一種玩法手感；gain 為各結果的獎勵：item 進小背包、silver 銀兩、prof 熟練度。",
+  "note": "店面小玩法定義（雛型，文案暫定）。每間店一種玩法手感；gain 為各結果的獎勵：item 進小背包、silver 銀兩、prof 熟練度。玩法程式在 games.js，判定純邏輯在 shop-logic.js。",
   "start": { "silver": 100 },
   "shops": {
     "smithy": {
@@ -68,6 +68,202 @@
         "good": { "item": "上等木料", "silver": 36, "prof": 3, "msg": "切口平整，準得很。" },
         "ok": { "item": "短料", "silver": 14, "prof": 2, "msg": "稍微短了一點，留著當小件。" },
         "bad": { "item": "木屑", "silver": 3, "prof": 1, "msg": "鋸歪了，只掃到一堆木屑。" }
+      }
+    },
+    "inn": {
+      "game": "match",
+      "title": "客棧",
+      "host": "zhang_fei",
+      "hostLine": "住店的客人，今晚床都鋪好了。要住哪間，你幫他看看。",
+      "help": "客人說要什麼樣的房，點一間有那個特徵的空房。三位客人都安頓好就完事。",
+      "rooms": [
+        { "name": "甲字房", "tags": ["臨窗", "安靜"] },
+        { "name": "乙字房", "tags": ["有熱水", "近樓梯"] },
+        { "name": "丙字房", "tags": ["通風", "寬敞"] },
+        { "name": "丁字房", "tags": ["安靜", "有熱水"] },
+        { "name": "戊字房", "tags": ["臨窗", "通風"] },
+        { "name": "己字房", "tags": ["近樓梯", "寬敞"] },
+        { "name": "庚字房", "tags": ["寬敞", "臨窗"] },
+        { "name": "辛字房", "tags": ["安靜", "通風"] }
+      ],
+      "rounds": 3,
+      "boardSize": 6,
+      "gain": {
+        "good": { "item": "住宿券", "silver": 30, "prof": 3, "msg": "三位客人都安頓好，掌櫃很滿意。" },
+        "ok": { "item": "住宿券（小）", "silver": 12, "prof": 2, "msg": "有位客人換了房，勉強過關。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "客人嫌吵，先走了兩位。" }
+      }
+    },
+    "opera": {
+      "game": "rhythm",
+      "title": "戲樓",
+      "host": "diao_chan",
+      "hostLine": "今晚有新戲，鑼鼓一響就得跟上。",
+      "help": "鑼鼓每響一下，燈亮的那一拍就按一下「敲」。拍子對得越準，分數越高。",
+      "beats": [800, 1400, 2000, 2400, 3000, 3800],
+      "win": { "perfect": 90, "ok": 220 },
+      "thr": { "good": 0.8, "ok": 0.5 },
+      "gain": {
+        "good": { "item": "戲票", "silver": 36, "prof": 3, "msg": "拍子踩得準，台下叫好。" },
+        "ok": { "item": "戲單", "silver": 14, "prof": 2, "msg": "跟上了大半，還算熱鬧。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "鑼鼓都亂了，只能陪著看。" }
+      }
+    },
+    "teahouse": {
+      "game": "pour",
+      "title": "茶樓",
+      "host": "guan_yu",
+      "hostLine": "今天的茶葉是新到的，斟滿了再停手。",
+      "help": "點「傾壺」加水，水位落進綠區時按「收壺」。超過杯口就溢出了。",
+      "cap": 100,
+      "good": [80, 94],
+      "ok": [66, 100],
+      "amount": [11, 21],
+      "gain": {
+        "good": { "item": "上等茶葉", "silver": 34, "prof": 3, "msg": "水位剛好，茶香四溢。" },
+        "ok": { "item": "茶末", "silver": 14, "prof": 2, "msg": "稍微淡了或濃了點，還能喝。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "灑了一桌，只收了點茶錢。" }
+      }
+    },
+    "jewelry": {
+      "game": "catch",
+      "title": "飾品鋪",
+      "host": null,
+      "hostLine": "結飾、髮簪都有，挑一件送人。",
+      "help": "珠子從左邊依序流過穿針區。亮起時點一下，只收指定顏色的珠子，別收錯了。",
+      "target": "紅",
+      "colors": ["青", "白"],
+      "palette": { "紅": "#c0392b", "青": "#2e86ab", "白": "#f2f2f2" },
+      "total": 7,
+      "targets": 3,
+      "interval": 700,
+      "travel": 2600,
+      "zone": [0.42, 0.58],
+      "gain": {
+        "good": { "item": "銀簪", "silver": 40, "prof": 3, "msg": "紅珠串得整齊，客人一口買下。" },
+        "ok": { "item": "珠串", "silver": 18, "prof": 2, "msg": "少串了一顆，也能賣。" },
+        "bad": { "item": "碎珠", "silver": 5, "prof": 1, "msg": "串歪了，剩下一把碎珠。" }
+      }
+    },
+    "merchant": {
+      "game": "haggle",
+      "title": "商行",
+      "host": "cao_cao",
+      "hostLine": "貨從四方來，價錢好商量。",
+      "help": "價碼會一直往下掉。客人心裡有個上限，要趁價錢還貼著上限時按「成交」：太早客人嫌貴，太晚就賤賣了。",
+      "start": 100,
+      "floor": 40,
+      "rate": 6,
+      "budget": [60, 100],
+      "thr": { "good": 0.94, "ok": 0.85 },
+      "gain": {
+        "good": { "item": "行貨（上）", "silver": 38, "prof": 3, "msg": "價碼卡得準，客人爽快付錢。" },
+        "ok": { "item": "行貨（中）", "silver": 16, "prof": 2, "msg": "賣得略便宜，還算划算。" },
+        "bad": { "item": null, "silver": 4, "prof": 1, "msg": "客人嫌貴走了，或是賤賣了一批。" }
+      }
+    },
+    "bank": {
+      "game": "audit",
+      "title": "錢莊",
+      "host": "yu_jin",
+      "hostLine": "存銀子、借銀子，帳目可要對清楚。",
+      "help": "幾列帳目裡，有一列的合計算錯了。點出那一列；第一次就對是好，點錯還能再點一次。",
+      "rows": 4,
+      "items": 3,
+      "delta": 9,
+      "gain": {
+        "good": { "item": "銀票", "silver": 36, "prof": 3, "msg": "一眼就看出錯在哪一列。" },
+        "ok": { "item": "零錢", "silver": 14, "prof": 2, "msg": "多翻了一次才找到。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "帳沒對上，掌櫃只給了點零錢。" }
+      }
+    },
+    "grocer": {
+      "game": "pack",
+      "title": "雜貨鋪",
+      "host": "liu_bei",
+      "hostLine": "針線、鹽、油都有，背籃就這麼大。",
+      "help": "背籃裝不下太重的東西。點一下貨物放進籃，再點一下拿出來；按「裝好了」結帳。裝的總值越接近最多，評價越好。",
+      "cap": 10,
+      "items": [
+        { "name": "針線", "w": 2, "v": 4 },
+        { "name": "鹽", "w": 3, "v": 5 },
+        { "name": "油", "w": 4, "v": 8 },
+        { "name": "布頭", "w": 3, "v": 6 },
+        { "name": "茶葉", "w": 2, "v": 7 },
+        { "name": "糖", "w": 2, "v": 3 },
+        { "name": "香料", "w": 1, "v": 4 },
+        { "name": "醬", "w": 5, "v": 9 }
+      ],
+      "thr": { "good": 0.95, "ok": 0.8 },
+      "gain": {
+        "good": { "item": "滿籃雜貨", "silver": 30, "prof": 3, "msg": "裝得滿滿當當，一分不浪費。" },
+        "ok": { "item": "半籃雜貨", "silver": 14, "prof": 2, "msg": "還能再塞一點。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "籃子裝得太亂，只送你一把蔥。" }
+      }
+    },
+    "clinic": {
+      "game": "diagnose",
+      "title": "醫館",
+      "host": "bu_lian_shi",
+      "hostLine": "先把脈，再開方子。",
+      "help": "最多問三個症狀，每問一個就答有或沒有。問完後從四種病症裡選一個。問得少又準，評價較好。",
+      "conditions": {
+        "風寒": ["發熱", "怕冷", "咳嗽"],
+        "脾胃失調": ["食少", "腹脹", "嘔吐"],
+        "心火": ["心悸", "失眠", "口舌生瘡"],
+        "肝鬱": ["易怒", "胸悶", "脅痛"]
+      },
+      "maxAsk": 3,
+      "gain": {
+        "good": { "item": "藥方", "silver": 30, "prof": 3, "msg": "問得準，一劑就對症。" },
+        "ok": { "item": "藥包（中）", "silver": 14, "prof": 2, "msg": "多問了一句，總算對症。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "診斷錯了，只收了診金。" }
+      }
+    },
+    "cosmetic": {
+      "game": "dot",
+      "title": "胭脂鋪",
+      "host": "da_qiao",
+      "hostLine": "胭脂色號很多，慢慢挑。先看看這一點的位置。",
+      "help": "樣妝上的一點只亮一下，記住位置。淡去後，在臉上點回去。離得越近越好。",
+      "range": [25, 75],
+      "showMs": 1300,
+      "thr": { "good": 4, "ok": 9 },
+      "gain": {
+        "good": { "item": "胭脂盒", "silver": 34, "prof": 3, "msg": "點得分毫不差，客人直誇手巧。" },
+        "ok": { "item": "螺黛", "silver": 14, "prof": 2, "msg": "差了一點點，客人也滿意。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "點歪了，妝花成一團。" }
+      }
+    },
+    "bookshop": {
+      "game": "reorder",
+      "title": "書坊",
+      "host": "cai_wenji",
+      "hostLine": "新書剛印好，墨還沒乾。照卷數排回架上吧。",
+      "help": "四卷書的順序亂了。點兩本對調位置，把卷一到卷四排回去。對調越少越好。",
+      "volumes": ["卷一", "卷二", "卷三", "卷四"],
+      "thr": { "good": 3, "max": 6 },
+      "gain": {
+        "good": { "item": "新書", "silver": 32, "prof": 3, "msg": "一眼就排好，書架整整齊齊。" },
+        "ok": { "item": "舊書", "silver": 14, "prof": 2, "msg": "排了好一陣，總算齊了。" },
+        "bad": { "item": null, "silver": 3, "prof": 1, "msg": "排到一半就亂了，只賣了幾張書籤。" }
+      }
+    },
+    "horsemarket": {
+      "game": "inspect",
+      "title": "馬市",
+      "host": "zhang_he",
+      "hostLine": "好馬不便宜，先看看腳力。",
+      "help": "三匹馬，各有腳力、性情、膽量。最多看兩項數值，再選一匹買下。整體最好的那匹最划算。",
+      "names": ["白駮", "栗色", "烏雲"],
+      "stats": ["腳力", "性情", "膽量"],
+      "weights": { "腳力": 0.5, "性情": 0.2, "膽量": 0.3 },
+      "statRange": [1, 9],
+      "revealMax": 2,
+      "gain": {
+        "good": { "item": "良駒", "silver": 40, "prof": 3, "msg": "挑中了最好的一匹，腳力十足。" },
+        "ok": { "item": "駑馬", "silver": 16, "prof": 2, "msg": "次好的一匹，也能騎。" },
+        "bad": { "item": null, "silver": 4, "prof": 1, "msg": "挑了匹瘦馬，掌櫃偷笑著收錢。" }
       }
     }
   },
