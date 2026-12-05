@@ -10,8 +10,9 @@
   var walkGraph = null;                    // 版面模式：行走點之間的可視連線（最短路用）
   var glideT = null;
 
-  // ?layout=a 或 ?layout=b 載入 data/layout-*.json 的版面；沒有參數則維持原本 shops.json 版面
-  var layoutId = (new URLSearchParams(location.search).get('layout') || '').replace(/[^a-z0-9_-]/gi, '');
+  // 預設版面 A（12/05 裁決）；?layout=b 切 B 版比較；?layout=none 切回舊 shops.json 版面
+  var layoutParam = (new URLSearchParams(location.search).get('layout') || '').replace(/[^a-z0-9_-]/gi, '');
+  var layoutId = layoutParam === 'none' ? '' : (layoutParam || 'a');
 
   // ---------- 資料載入 ----------
   Promise.all([
@@ -477,12 +478,16 @@
     return best;
   }
 
-  // 角色身高（tok）隨縮放：手機 64、桌面 76、窄橫式 52
-  // ?head=75 可指定大頭直徑（像素，30～140）；未指定則維持原尺寸
-  var HEAD_PARAM = parseInt(new URLSearchParams(location.search).get('head'), 10);
+  // 角色身高（tok）隨縮放：手機 64、桌面 76、窄橫式 52（原尺寸）
+  // 預設為原尺寸的 75%（12/05 裁決）；?headScale=1 切回原尺寸，?headScale=0.5～1.5 可自訂比例
+  // ?head=N 指定大頭直徑（像素，30～140），優先於比例
+  var params = new URLSearchParams(location.search);
+  var HEAD_PARAM = parseInt(params.get('head'), 10);
+  var HEAD_SCALE = Math.min(1.5, Math.max(0.5, parseFloat(params.get('headScale')) || 0.75));
   function updateTok() {
     var vw = vp.clientWidth, vh = vp.clientHeight;
-    var base = (HEAD_PARAM >= 30 && HEAD_PARAM <= 140) ? HEAD_PARAM : (vw < 600 ? 64 : (vh < 500 ? 52 : 76));
+    var orig = vw < 600 ? 64 : (vh < 500 ? 52 : 76);
+    var base = (HEAD_PARAM >= 30 && HEAD_PARAM <= 140) ? HEAD_PARAM : Math.round(orig * HEAD_SCALE);
     document.documentElement.style.setProperty('--tok', Math.round(base * Math.sqrt(state.zoom)) + 'px');
   }
 
