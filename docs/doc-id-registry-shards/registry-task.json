@@ -19308,6 +19308,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3696",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10790.md",
+    "title": "[PROG-2-10790] 陣亡節點回收：dissolve tween 與延遲回呼的銷毀清理",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3691",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
     "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
