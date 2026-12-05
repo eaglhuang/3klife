@@ -13,7 +13,7 @@ import { nationDef } from '../../core/systems/RivalNations';
 import type { SkinSlot } from '../core/UISpecTypes';
 import type { RivalRostersConfig } from '../../core/systems/RivalOfficers';
 import { buildRivalOfficerSetup, type RivalOfficerSetupInput, type RivalSetupGeneral } from '../../core/systems/RivalOfficerSetup';
-import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
+import { inspiredTacticName, toLibraryTacticId } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
@@ -285,6 +285,7 @@ import { ShopMainController } from '../core/ShopMainController';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
 import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
+import { resolveOwnedTacticIds } from '../../core/systems/ScoutGapOwners';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
@@ -6802,6 +6803,8 @@ export class LobbyScene extends Component {
         const tagTable = await this._loadTacticCounterTags();
         const rules = await this._loadTacticAutofillRules();
         const tacticNames = await this._ensureTacticNames();
+        // 學會戰法的中文名反查戰法庫 id（查無對應的名稱不猜，見 resolveOwnedTacticIds）
+        const tacticNameToId = new Map<string, string>([...tacticNames].map(([id, name]) => [name, id]));
         const weatherLine = weatherPreBattleLine(this._resolveEncounterWeather(encounter));
         const enemyLeader = enemy ? { name: enemy.name, ...(enemy.title ? { title: enemy.title } : {}) } : null;
         const currentLead = (): GeneralConfig | null => services().session.roster.find((g) => g.id === leadId) ?? lead ?? null;
@@ -6812,6 +6815,16 @@ export class LobbyScene extends Component {
             [...effectiveTacticSlots(currentLead()).map((slot) => slot.tacticId), COMMON_TACTIC_ID],
             tagTable,
             weatherLine,
+            // 缺口擁有者：名冊已學戰法（規格 id）＋戰法槽（戰法庫 id）；占用沿用 session.checkDeployable
+            {
+                sources: services().session.roster.map((g) => ({
+                    id: g.id,
+                    name: g.name,
+                    tacticIds: [...resolveOwnedTacticIds(g.learnedTactics ?? [], tacticNameToId).ids, ...(g.tacticSlots ?? []).map((slot) => slot.tacticId)].filter((id) => !!id && id !== COMMON_TACTIC_ID),
+                    deploy: services().session.checkDeployable(g.id),
+                })),
+                nameOf: (id) => tacticNames.get(toLibraryTacticId(id)) ?? inspiredTacticName(id) ?? id,
+            },
         );
         const hooks = buildScoutAutofillHooks({
             encounter,
