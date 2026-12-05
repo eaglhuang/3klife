@@ -1931,6 +1931,8 @@
   "ui.result.banner.lose": "败北",
   "ui.result.banner.retreat": "撤退",
   "ui.result.banner.draw": "平手",
+  "ui.battle.turn.player": "我方回合开始",
+  "ui.battle.turn.enemy": "敌方回合开始",
   "ui.general.quip.cao-cao": "挟天子以令诸侯，说穿了就是把皇帝当办公室的盖章机。",
   "ui.general.quip.liu-bei": "织席贩履起家，创业靠的是哭功与人脉，履历比学历好看。",
   "ui.general.quip.sun-quan": "坐断东南很稳，不过每次开战前都要全朝开会民调一下。",

@@ -1932,6 +1932,8 @@
   "ui.result.banner.lose": "敗北",
   "ui.result.banner.retreat": "撤退",
   "ui.result.banner.draw": "平手",
+  "ui.battle.turn.player": "我方回合開始",
+  "ui.battle.turn.enemy": "敵方回合開始",
   "ui.general.quip.cao-cao": "挾天子以令諸侯，說穿了就是把皇帝當辦公室的蓋章機。",
   "ui.general.quip.liu-bei": "織蓆販履起家，創業靠的是哭功與人脈，履歷比學歷好看。",
   "ui.general.quip.sun-quan": "坐斷東南很穩，不過每次開戰前都要全朝開會民調一下。",
