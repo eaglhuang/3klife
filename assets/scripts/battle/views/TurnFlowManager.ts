@@ -32,7 +32,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { duelLogType } from '../../core/systems/DailyNewsEngine';
 import type { BattleResult } from '../BattleTypes';
 import { shouldAutoEndTurn } from '../../core/systems/AutoPlay';
-import { endTurnNeedsDeploy } from '../shared/EndTurnDeployGate';
+import { endTurnNeedsDeploy, needDeployHintVisible } from '../shared/EndTurnDeployGate';
 import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../shared/AutoEndTurnHint';
 
 export class TurnFlowManager {
@@ -52,6 +52,8 @@ export class TurnFlowManager {
   private _autoEndPending = false;
   /** 部署額度用完觸發的自動結束回合正在推進，到 finalizeAdvance 才解鎖（PROG-2-10557） */
   private _autoEndAdvancing = false;
+  /** 「請先部署」常駐提示目前是否顯示；只在狀態改變時寫一行戰報（PROG-2-10812） */
+  private _needDeployHintShown = false;
 
   constructor(
     private readonly ctx: BattleSceneContext,
@@ -78,11 +80,14 @@ export class TurnFlowManager {
     const units = c.ctrl.state?.units;
     if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
       c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3, { placement: 'center' });
+      // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
+      c.battleScenePanel?.flashTroopCards?.();
       return;
     }
 
     c.battleLogPanel?.append('執行回合推進');
     c.isAdvancingTurn = true;
+    this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
     this.bridge.refreshBattleViews();
     const gen = ++this._advanceTurnGeneration;
@@ -177,6 +182,7 @@ export class TurnFlowManager {
     this.bridge.playTurnBanner(Faction.Player);
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
     this.bridge.refreshBattleViews();
+    this._syncNeedDeployHint();
     this.scheduleAutoPlayEndTurn();
   }
 
@@ -272,6 +278,7 @@ export class TurnFlowManager {
    */
   public onPlayerDeployed(): void {
     const c = this.ctx;
+    this._syncNeedDeployHint();
     const progress = c.ctrl?.getPlayerDeployProgress?.() ?? null;
     const reached = progress?.reached === true;
     const delegate = c.ctrl?.isDelegateEnabled?.() === true;
@@ -306,6 +313,26 @@ export class TurnFlowManager {
       if (!c.isAdvancingTurn) this._autoEndAdvancing = false;
       this._syncEndTurnLock();
     }, delay);
+  }
+
+  /**
+   * 我方全滅的規劃階段顯示常駐「請先部署」提示（靠近兵種卡），部署後收起（PROG-2-10812）。
+   * 只改提示與戰報，不改 endTurnNeedsDeploy 的門檻；狀態沒變就不重畫、不重寫戰報。
+   */
+  private _syncNeedDeployHint(): void {
+    const c = this.ctx;
+    const ctrl = c.ctrl;
+    if (!ctrl) return;
+    const units = ctrl.state?.units;
+    const visible = needDeployHintVisible(units ? units.values() : [], Faction.Player, {
+      autoPlay: this.bridge.isAutoPlayActive,
+      battleEnded: ctrl.state?.battleEndAnnounced === true,
+      advancing: c.isAdvancingTurn,
+    });
+    if (visible === this._needDeployHintShown) return;
+    this._needDeployHintShown = visible;
+    c.deployRuntime?.setNeedDeployHintVisible?.(visible);
+    if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));
   }
 
   /** 結束回合鈕灰化／恢復（PROG-2-10557）；灰化沿用既有按鈕禁用樣式，點擊另由 onEndTurn 擋下 */
@@ -398,6 +425,7 @@ export class TurnFlowManager {
         c.battleLogPanel?.append(`我方武將出陣至 ${battleCellLabel(cell.lane, cell.depth)}`);
         this.bridge.refreshBattleViews();
         c.unitRenderer?.playDeploy(unit);
+        this._syncNeedDeployHint();
       }
       return;
     }
