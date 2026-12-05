@@ -23972,18 +23972,62 @@
       }
     },
     {
-      "id": "PROG-2-10730",
-      "title": "新手缺口 17／2：公開版不連本機台詞服務；付不起的季報奇遇選項灰掉並寫缺的資源",
-      "owner": "ClaudeCode_claude-haiku-5-5",
-      "status": "in_progress",
-      "created": "2026-12-05",
-      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
-      "started_at": "2026-12-05T03:30:00+08:00",
-      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
-      "description": "新手前 20 分鐘缺口盤點（PROG-2-NEWPLAYER 觀察）：A 公開版不連 127.0.0.1:8765 NPC 台詞服務，只有本機或 ?npcBrain= 才連，否則內建台詞後備；B 季報出資重鑄需木材，付不起的選項灰掉並寫缺木材。C 紅顏來信付費禮包只查不改。",
-      "notes": "2026-12-05 | 狀態: in_progress（草稿 PR） | 驗證: compute-gate quick、tsc 0、run-cli 通過 | 變更: NpcDialogueService 端點決定、SeasonChroniclePopupController 灰鈕 | 阻塞: 無",
+      "doc_id": "doc_task_3656",
+      "id": "PROG-2-10713",
+      "title": "生活圈缺件 11 家店鋪建築與道路配置",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-04",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-04T21:32:00+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-04 19:40 裁定，補齊生活圈缺少的 11 家店鋪建築：客棧 inn、戲樓 opera、茶樓 teahouse、飾品鋪 jewelry、商行 merchant、錢莊 bank、雜貨鋪 grocer、醫館 clinic、胭脂鋪 cosmetic、書坊 bookshop、馬市 horsemarket。每棟獨立設計，與已收 13 棟保持同一風格且遠看可辨行業。另提供全部 24 家店鋪沿地面道路錯落擺位建議，含點擊範圍與店門行走點；smithy 與 cloth 延續既有 ID 與玩法。",
       "related": [],
-      "depends": []
+      "depends": [],
+      "acceptance": [
+        "11 家店鋪均有獨立建築 PNG，透明底、長邊 768px、無現代器物，並與已收 13 棟風格一致",
+        "馬市 horsemarket 使用獨立建築，不重用 stable",
+        "全部 24 家店沿地面道路高低與前後錯落配置，不排成上下兩排",
+        "每家店均有可點擊範圍與店門行走點；smithy 與 cloth 沿用既有 ID、位置及互動語意",
+        "更新建築素材 catalog 與配置資料；PR 僅包含本批建築、必要配置與任務文件",
+        "核對圖檔尺寸、透明背景、資料完整性及 PR CI，交 draft PR 供 PM 審核"
+      ],
+      "deliverables": [
+        "prototypes/life-proto/assets/buildings",
+        "prototypes/life-proto/data/building-art-samples.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10713.md",
+        "docs/tasks/tasks-prog.json",
+        "docs/agent-briefs/tasks_index.md",
+        "docs/agent-briefs/CheckList.md"
+      ],
+      "notes": "2026-12-04 | 狀態: in-progress | 驗證: pending | 變更: 依 PM 19:40 裁定開工，補齊 11 家店鋪並提供 24 家配置與互動點位 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     },
     {
       "id": "PROG-2-10730",

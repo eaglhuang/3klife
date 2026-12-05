@@ -19252,5 +19252,29 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10712.md",
     "title": "PROG-2-10712 戰場 i18n 稽核修正",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3659",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10713.md",
+    "title": "[PROG-2-10713] 生活圈缺件 11 家店鋪建築與道路配置",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3661",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10726.md",
+    "title": "PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3669",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
+    "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3671",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10697.md",
+    "title": "[PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫",
+    "category": "task"
   }
 ]
