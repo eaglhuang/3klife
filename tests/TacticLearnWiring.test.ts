@@ -123,17 +123,17 @@ export function createTacticLearnWiringSuite(): TestSuite {
         assert.equals(1, config.tacticSlots?.length ?? 0);
     });
 
-    suite.test('戰場智力取實力層：頂層底值 20、實力層 200（戰場智力 100）→ 4 槽，與戰場一致', () => {
+    suite.test('戰場智力取實力層：頂層底值 20、實力層 1700（戰場智力 1700 ÷ 17 = 100）→ 4 槽，與戰場一致', () => {
         const child = makeGeneral('child', 20, ['TAC_A', 'TAC_B', 'TAC_C', 'TAC_D', 'TAC_E']);
-        (child as unknown as { prowess: Record<string, number> }).prowess = { int: 200 };
+        (child as unknown as { prowess: Record<string, number> }).prowess = { int: 1700 };
         assert.equals(100, battleIntelligenceOf(child));
         const config = buildBattleConfig(child, 'shu' as GeneralConfig['faction']);
         assert.equals(4, config.tacticSlots?.length ?? 0);
     });
 
-    suite.test('學戰法的槽位也用戰場智力：頂層底值 20、實力層 200 → 第 2 招可學（不被底值擋成 1 槽）', async () => {
+    suite.test('學戰法的槽位也用戰場智力：頂層底值 20、實力層 1700（戰場智力 100）→ 第 2 招可學（不被底值擋成 1 槽）', async () => {
         const child = makeGeneral('child', 20, ['TAC_A']);
-        (child as unknown as { prowess: Record<string, number> }).prowess = { int: 200 };
+        (child as unknown as { prowess: Record<string, number> }).prowess = { int: 1700 };
         const { session } = sessionWith(child, 999);
         const check = await session.learnTactic('child', 'TAC_B');
         assert.isTrue(check.ok);

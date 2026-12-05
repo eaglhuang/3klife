@@ -11,6 +11,7 @@ import {
     peakCurveName,
     peakCurveOf,
     peakStatMultiplier,
+    type PeakCurveSubject,
 } from '../assets/scripts/core/systems/PeakCurve';
 
 const prowess = { str: 800, int: 800, lea: 800, pol: 800, cha: 800, luk: 800 };
@@ -85,6 +86,38 @@ export function createPeakCurveSuite(): TestSuite {
         assert.equals('kid', first.events.filter((e) => e.type === 'passed-peak').map((e) => e.generalId).join(','));
         const second = ageGeneralsOneSeason(first.roster, () => 0.9);
         assert.lengthEquals(0, second.events.filter((e) => e.type === 'passed-peak'));
+    });
+
+    // 學府結業只寫 dualLayerStats[key].prowess，沒有頂層 prowess，也要照曲線過峰
+    const layeredOnly = (age: number) => ({
+        id: 'kid',
+        age,
+        dualLayerStats: { str: { prowess: 300 }, int: { prowess: 300 }, pol: { prowess: 300 }, cha: { prowess: 300 } },
+        fate: { lateBloomer: true },
+    });
+
+    suite.test('學府結業（只有 dualLayerStats 實力層）過峰也會衰退', () => {
+        assert.isTrue(Math.abs(peakStatMultiplier(layeredOnly(52) as PeakCurveSubject, 'str') - 0.85) < 1e-9);
+        assert.isTrue(Math.abs(peakStatMultiplier(layeredOnly(44) as PeakCurveSubject, 'pol') - 0.99) < 1e-9);
+        assert.equals(1, peakStatMultiplier(layeredOnly(52) as PeakCurveSubject, 'lea'));
+    });
+
+    suite.test('學府結業當下（巔峰窗內）倍率為 1，數值不因結業而變', () => {
+        assert.equals(1, peakStatMultiplier(layeredOnly(30) as PeakCurveSubject, 'str'));
+        assert.equals(1, peakStatMultiplier(layeredOnly(42) as PeakCurveSubject, 'str'));
+    });
+
+    suite.test('學府結業跨過巔峰窗發過峰事件；沒有任何實力層的卡面武將不發', () => {
+        assert.isTrue(crossedPeakEnd(layeredOnly(42) as PeakCurveSubject, 42, 42.25));
+        assert.isFalse(crossedPeakEnd({ id: 'card', age: 42, dualLayerStats: { str: {} } } as PeakCurveSubject, 42, 42.25));
+    });
+
+    suite.test('學府結業的戰場武力隨年齡衰退，智力幾乎不變', () => {
+        const base = { id: 'kid', name: '甲', faction: 'shu', hp: 100, dualLayerStats: layeredOnly(30).dualLayerStats, fate: { lateBloomer: true } };
+        const young = buildBattleConfig({ ...base, age: 30 } as unknown as GeneralConfig, 'shu' as GeneralConfig['faction']);
+        const old = buildBattleConfig({ ...base, age: 52 } as unknown as GeneralConfig, 'shu' as GeneralConfig['faction']);
+        assert.equals(Math.round((young.str ?? 0) * 0.85), old.str);
+        assert.isTrue((old.int ?? 0) >= Math.round((young.int ?? 0) * CIVIL_FLOOR));
     });
 
     return suite;

@@ -4,7 +4,8 @@
  *
  * 武力過峰後依斜率下滑；智政魅只在 95%～100% 的高原內微降；統率與運氣規格沒提，不動。
  * 暫定：斜率每年 1.5%、下限 60%；高原每年 0.5%；曲線依 id 決定，抗命的大器晚成固定晚成；
- * 只套用有實力層的培育武將，卡面成年武將不動，避免現有名冊整批變弱；巔峰前不打折。
+ * 只套用有實力層（培育結業的頂層 prowess，或學府結業的 dualLayerStats[key].prowess）的武將，
+ * 卡面成年武將不動，避免現有名冊整批變弱；巔峰前不打折。
  */
 export type PeakCurveType = 'early' | 'mid' | 'late';
 
@@ -34,6 +35,7 @@ export interface PeakCurveSubject {
     id: string;
     age?: number;
     prowess?: unknown;
+    dualLayerStats?: unknown;
     fate?: { lateBloomer?: boolean };
 }
 
@@ -44,8 +46,19 @@ export function peakCurveOf(general: PeakCurveSubject): PeakCurveType {
     return CURVE_ORDER[seed % CURVE_ORDER.length];
 }
 
+/** 是否有實力層：頂層 prowess（培育結業）或任一屬性的 dualLayerStats[key].prowess 有數值（學府結業） */
+function hasProwessLayer(general: PeakCurveSubject): boolean {
+    if (general.prowess) return true;
+    const layers = general.dualLayerStats;
+    if (!layers || typeof layers !== 'object') return false;
+    return Object.values(layers as Record<string, unknown>).some((layer) => {
+        const layered = (layer as { prowess?: unknown } | null | undefined)?.prowess;
+        return typeof layered === 'number' && Number.isFinite(layered);
+    });
+}
+
 function followsCurve(general: PeakCurveSubject): boolean {
-    return !!general.prowess && typeof general.age === 'number' && Number.isFinite(general.age);
+    return hasProwessLayer(general) && typeof general.age === 'number' && Number.isFinite(general.age);
 }
 
 /** 戰場屬性倍率；不受曲線影響的武將或屬性回傳 1 */
@@ -59,7 +72,7 @@ export function peakStatMultiplier(general: PeakCurveSubject, stat: string): num
 
 /** 這次增齡是否剛跨過巔峰窗 */
 export function crossedPeakEnd(general: PeakCurveSubject, previousAge: number, nextAge: number): boolean {
-    if (!general.prowess) return false;
+    if (!hasProwessLayer(general)) return false;
     const end = PEAK_CURVES[peakCurveOf(general)].to;
     return previousAge <= end && nextAge > end;
 }

@@ -37,8 +37,12 @@ export const BATTLE_MIN_VITALITY = BATTLE_VITALITY_COST;
 export const VITALITY_RECOVER_DEPLOYED = 0.1;
 export const VITALITY_RECOVER_STANDBY = 0.3;
 
-/** 戰場數值 = 實力層 ÷ 2，與畢業評級（PROWESS_PER_RATING_POINT）同一把尺（暫定）：實力層 180 ≈ 戰場 90 */
-export const PROWESS_PER_BATTLE_STAT = 2;
+/**
+ * 戰場數值 = 實力層 ÷ 17（PM 數值裁定，PROG-2-10681）。
+ * 新刻度實力 = clamp(資質×17＋增益, 資質×17, 資質×20)，故戰場值落在 [資質, 資質×20÷17]；保底（資質×17）換成戰場值正好是資質。
+ * 前置條件：傳入的實力層必須已是新刻度（prowessScaleVersion ≥ 2，由 PROG-2-10772 的存檔遷移與結業寫入保證）；本函式不檢查刻度。
+ */
+export const PROWESS_PER_BATTLE_STAT = 17;
 /** 戰場血量 = 400 + 武力×3 + 統率×4，讓武力 90 / 統率 85 約等於內建張飛的 1000（暫定） */
 export const BATTLE_HP_BASE = 400;
 export const BATTLE_HP_PER_STR = 3;
@@ -162,12 +166,27 @@ export function listDeployable(roster: readonly GeneralConfig[], options: Deploy
 
 const BATTLE_STAT_KEYS = ['str', 'int', 'lea', 'pol', 'cha'] as const;
 
+/** 實力層來源：① dualLayerStats[key].prowess（學府結業寫入）→ ② 頂層 prowess（培育結業）→ ③ undefined（卡面數值）。 */
+function prowessSourceOf(general: BattleRosterGeneral, key: (typeof BATTLE_STAT_KEYS)[number]): number | undefined {
+    // 不走 displayProwessOf 的「頂層 fallback」：已評級但沒有實力層的舊存檔，頂層是卡面數值，不能當實力層 ÷ 2 進戰場。
+    const layeredProwess = general.dualLayerStats?.[key]?.prowess;
+    if (typeof layeredProwess === 'number') return layeredProwess;
+    const topProwess = general.prowess?.[key];
+    return typeof topProwess === 'number' ? topProwess : undefined;
+}
+
+/** 是否有實力層（任一屬性）；有實力層的武將血量由武力統率推算，沒有則沿用卡面血量。 */
+function hasProwessLayer(general: BattleRosterGeneral): boolean {
+    return BATTLE_STAT_KEYS.some((key) => prowessSourceOf(general, key) !== undefined);
+}
+
 function battleStat(
     general: BattleRosterGeneral,
     key: (typeof BATTLE_STAT_KEYS)[number],
     multiplier: number = peakStatMultiplier(general as unknown as PeakCurveSubject, key),
 ): number {
-    const prowess = general.prowess?.[key];
+    // 實力來源順序同 prowessSourceOf：dualLayerStats（學府）→ 頂層 prowess（培育）→ 卡面數值。
+    const prowess = prowessSourceOf(general, key);
     if (typeof prowess === 'number') {
         return Math.round((prowess / PROWESS_PER_BATTLE_STAT) * multiplier);
     }
@@ -245,11 +264,14 @@ export function buildBattleConfig(general: GeneralConfig, faction: GeneralConfig
     const cha = battleStat(g, 'cha');
     const luk = g.luk ?? g.stats?.luk ?? 0;
     const hp = Math.round((BATTLE_HP_BASE + str * BATTLE_HP_PER_STR + lea * BATTLE_HP_PER_LEA) * fatigueHpFactor(g));
+    // 卡面血量同樣吃疲勞折扣，推算與卡面都用同一係數比較
+    const cardHp = g.hp > 0 ? Math.round(g.hp * fatigueHpFactor(g)) : undefined;
+    // 有實力層：推算血量與卡面血量取較高（保底，PM 裁定）；沒有實力層（抽卡來的成年武將、舊存檔）沿用卡面血量
+    const battleHp = hasProwessLayer(g) ? Math.max(hp, cardHp ?? 0) : (cardHp ?? hp);
     return {
         ...g,
         faction,
-        // 有實力層就用推算血量；沒有（抽卡來的成年武將）沿用卡面血量，同樣吃疲勞折扣
-        hp: g.prowess || !(g.hp > 0) ? hp : Math.round(g.hp * fatigueHpFactor(g)),
+        hp: battleHp,
         str, int: intel, lea, pol, cha, luk,
         attackBonus: computeAttackBonus(g),
         tacticSlots: faction === Faction.Player ? withCommonTactic(buildTacticSlots(g)) : buildTacticSlots(g),
