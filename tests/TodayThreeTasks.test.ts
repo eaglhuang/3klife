@@ -91,5 +91,13 @@ export function createTodayThreeTasksSuite(): TestSuite {
         }
     });
 
+    suite.test('節點順序：大廳掛載與刷新時把小卡拉到最上層，後掛的面板不會蓋住它', () => {
+        const src = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(src.includes('private _keepTodayThreeOnTop(): void'), '缺 _keepTodayThreeOnTop');
+        // 掛載迴圈每一步後、背景掛載每批後、刷新時各呼叫一次
+        const calls = src.split('this._keepTodayThreeOnTop();').length - 1;
+        assert.isTrue(calls >= 3, `_keepTodayThreeOnTop 呼叫次數不足：${calls}`);
+    });
+
     return suite;
 }

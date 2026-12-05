@@ -1066,6 +1066,7 @@ export class LobbyScene extends Component {
             }
             if (!this.node?.isValid) return;
             if (openingFirst) this._keepOpeningOnTop();
+            this._keepTodayThreeOnTop();
         }
         if (!this.node?.isValid) return;
         await this._ensureAnnualRankingConfig();
@@ -1195,6 +1196,7 @@ export class LobbyScene extends Component {
         const scheduler = new LobbyMountScheduler(entries, config, this._createMountEnv(), (done, total) => {
             if (ownsProgress()) SceneLoadProgress.report(done, total);
             if (this._isOpeningInProgress()) this._keepOpeningOnTop();
+            this._keepTodayThreeOnTop();
         });
         this._mountScheduler = scheduler;
         this._installMountDemandHooks(scheduler);
@@ -3954,6 +3956,16 @@ export class LobbyScene extends Component {
         const session = services().session;
         card.refresh(buildTodayThreeView(session.todayThree, session.gameTime.currentYear));
         if (this._isOpeningInProgress() || session.openingPhase !== null) card.node.active = false;
+        this._keepTodayThreeOnTop();
+    }
+
+    /**
+     * 小卡在大廳節點的排序要在後掛的面板（紅顏展示、開場面板、背景掛載的彈窗）之上，否則會被蓋住看不到（PROG-2-10752 實拍）。
+     * 只在小卡顯示時才拉到最上層。
+     */
+    private _keepTodayThreeOnTop(): void {
+        const card = this._todayThreeCard;
+        if (card?.isValid && card.node.active) this._bringNodeToFront(card.node);
     }
 
     /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
