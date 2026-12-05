@@ -19288,5 +19288,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
     "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3700",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10788.md",
+    "title": "[PROG-2-10788] 兵力用詞一致性：城市兵源／出征軍勢／戰損（四語系）",
+    "category": "task"
   }
 ]
