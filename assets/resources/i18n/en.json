@@ -324,6 +324,8 @@
   "battle.support.card.activeSkill": "Active skill: {0}",
   "battle.support.cooldownRemain": "{0} turn(s) left",
   "battle.support.activate.log": "{0} used {1}",
+  "ui.battle.tile_buff.spawn_log": "{0} buff/debuff tiles appeared on the road",
+  "ui.battle.tile_buff.spawn_log_rare": "{0} buff/debuff tiles appeared on the road, including rare",
   "battle.support.activate.failed": "No troops to affect yet; not activated",
   "battle.support.card.close": "Close",
   "battle.support.enemy.title": "Enemy Strategist",

@@ -45,6 +45,8 @@ export const BATTLE_AUDIO_CUE = {
   buffGained: 'buff-gained',
   /** 吃到減益格（PROG-2-9411）；暫用 teleport，待專用音效 */
   debuffGained: 'debuff-gained',
+  /** 路上 buff 格生成（PROG-2-10770）；同回合多格合併成一聲，暫用 light（與回合開始同音，待專用音效） */
+  tileBuffSpawned: 'tile-buff-spawned',
   unitDodge: 'unit-dodge',
   critHit: 'crit-hit',
   fortressDamaged: 'fortress-damaged',
@@ -98,6 +100,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
   [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
+  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'light',
   [BATTLE_AUDIO_CUE.unitDodge]: 'wave',
   [BATTLE_AUDIO_CUE.critHit]: 'boom',
   [BATTLE_AUDIO_CUE.fortressDamaged]: 'boom',
@@ -193,6 +196,7 @@ export function resolveBattleGeneralHitSfxKey(): BattleAudioCue {
  * 受擊／擋下／暴擊／倒地優先級最高，其次一般受擊與放招，再來小兵與主將出手，腳步最低。
  */
 export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCategory>> = {
+  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'other',
   [BATTLE_AUDIO_CUE.unitHitPrimary]: 'hit', [BATTLE_AUDIO_CUE.unitHitSecondary]: 'hit', [BATTLE_AUDIO_CUE.unitHitCommon]: 'hit', [BATTLE_AUDIO_CUE.generalHitCommon]: 'hit',
   [BATTLE_AUDIO_CUE.critHit]: 'hit-heavy', [BATTLE_AUDIO_CUE.shieldBlock]: 'hit-heavy', [BATTLE_AUDIO_CUE.unitDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.generalDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.fortressDamaged]: 'hit-heavy',
   [BATTLE_AUDIO_CUE.unitAttackPrimary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackSecondary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackCommon]: 'attack',
