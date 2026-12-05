@@ -19282,5 +19282,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
     "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3691",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
+    "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
+    "category": "task"
   }
 ]
