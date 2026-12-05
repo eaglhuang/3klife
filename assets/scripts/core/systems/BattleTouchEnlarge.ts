@@ -17,7 +17,7 @@
 export const BATTLE_TOUCH_ENLARGE_PATH = 'data/battle-touch-enlarge';
 
 /** 觸控目標下限（螢幕 CSS px）。與 TouchTargetMin.TOUCH_TARGET_MIN_PX 無關，這裡是戰場操作介面的目標 */
-export const BATTLE_TOUCH_TARGET_PX = 48;
+export const BATTLE_TOUCH_TARGET_PX = 44;
 
 export interface TouchEnlargeGroup {
     /** 群組根節點名稱（在所屬 composite 節點樹內以名稱尋找） */

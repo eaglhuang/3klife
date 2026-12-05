@@ -1,7 +1,7 @@
 {
-  "doc": "戰場操作介面小螢幕放大（PROG-2-10634）。只在螢幕倍率 < activeBelowScale 時生效（812x375 約 0.347，1920x1080 為 1，不變）。groups：視覺放大（整群縮放），node 為群組根節點名稱，anchor 為縮放錨點，minChildren 取最小邊決定倍率，maxScale 為上限；群組放大後一律由 812x375 實量定案。hitAreas：不可見的觸控判定區，依 composite 分組，ext 為判定區向外延伸的 CSS px（以 812x375 盤點量得，相對視覺框；left/right/top/bottom），判定區不改視覺尺寸與位置，只新增子節點 TouchHit。判定區上限來自盤點：兩兩不重疊、不覆蓋棋盤格與其他按鈕；側欄 BtnSpeed／BtnCollapse 高度受其下方戰報收合鈕區限制；BtnLogToggle 取戰報面板展開時的保守值（BtnExpandLog 在 y=76）。",
+  "doc": "戰場操作介面小螢幕放大（PROG-2-10634）。只在螢幕倍率 < activeBelowScale 時生效（812x375 約 0.347，1920x1080 為 1，不變）。groups：視覺放大（整群縮放），node 為群組根節點名稱，anchor 為縮放錨點，minChildren 取最小邊決定倍率，maxScale 為上限；群組放大後一律由 812x375 實量定案。hitAreas：不可見的觸控判定區，依 composite 分組，ext 為判定區向外延伸的 CSS px（以 812x375 盤點量得，相對視覺框；left/right/top/bottom），判定區不改視覺尺寸與位置，只新增子節點 TouchHit。判定區上限來自盤點：兩兩不重疊、不覆蓋棋盤格與其他按鈕；側欄 BtnSpeed／BtnCollapse 高度受其下方戰報收合鈕區限制；BtnLogToggle 取戰報面板展開時的保守值（BtnExpandLog 在 y=76）。（PROG-2-10761）targetMinPx 改 44：側欄五鈕同排、間距 8 設計px，單顆寬度上限約 29 CSS px，故 BtnDelegate／BtnSpeed／BtnCollapse 寬度在不重疊前提下無法達 44，只補高；EndTurnBtn 與計謀鈕受相鄰鈕與奧義圓盤限制，亦未達 44，待版面決策。",
   "activeBelowScale": 0.5,
-  "targetMinPx": 48,
+  "targetMinPx": 44,
   "groups": {
     "ActionCommandComposite": [
       {
@@ -33,7 +33,7 @@
           "BtnCollapse",
           "BtnSetting"
         ],
-        "maxScale": 1
+        "maxScale": 1.8
       },
       {
         "node": "BtnLogToggle",
@@ -50,17 +50,17 @@
   },
   "hitAreas": {
     "BattleLogComposite": [
-      { "node": "BtnAuto", "ext": { "left": 21, "right": 0, "top": 2, "bottom": 21 } },
-      { "node": "BtnDelegate", "ext": { "left": 2, "right": 2, "top": 2, "bottom": 21 } },
-      { "node": "BtnSpeed", "ext": { "left": 0, "right": 2, "top": 2, "bottom": 21 } },
-      { "node": "BtnCollapse", "ext": { "left": 0, "right": 2, "top": 2, "bottom": 21 } },
-      { "node": "BtnSetting", "ext": { "left": 0, "right": 21, "top": 2, "bottom": 20 } },
+      { "node": "BtnAuto", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnDelegate", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnSpeed", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnCollapse", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
+      { "node": "BtnSetting", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 0 } },
       { "node": "BtnLogToggle", "ext": { "left": 23, "right": 0, "top": 0, "bottom": 1 } }
     ],
     "ActionCommandComposite": [
-      { "node": "EndTurnBtn", "ext": { "left": 0, "right": 0, "top": 2, "bottom": 6 } },
-      { "node": "TacticsBtn", "ext": { "left": 5, "right": 2, "top": 22, "bottom": 0 } },
-      { "node": "DuelBtn", "ext": { "left": 0, "right": 4, "top": 22, "bottom": 0 } }
+      { "node": "EndTurnBtn", "ext": { "left": 0, "right": 0, "top": 2.7, "bottom": 6.9 } },
+      { "node": "TacticsBtn", "ext": { "left": 6.3, "right": 0.1, "top": 22, "bottom": 0 } },
+      { "node": "DuelBtn", "ext": { "left": 2.7, "right": 4.2, "top": 22, "bottom": 0 } }
     ]
   }
 }
