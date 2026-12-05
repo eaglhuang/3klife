@@ -88,11 +88,12 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         assert.isTrue(src.includes("this.t('life.shop_game.enter')"), '有美術的小玩法店應提供「進店看看」');
     });
 
-    suite.test('出去逛逛入口：安裝時大廳殿未掛好也要被叫醒（Canvas 常駐 Keeper 輪詢，PROG-2-10815）', () => {
+    suite.test('出去逛逛入口：安裝時大廳殿未掛好也要被叫醒（Canvas 排程輪詢，PROG-2-10815）', () => {
         const src = read('assets/scripts/ui/life/cocos/LifeStreetEntry.ts');
-        assert.isTrue(src.includes("@ccclass('LifeStreetEntryKeeper')"), '缺 LifeStreetEntryKeeper 常駐輪詢');
-        assert.isTrue(src.includes('canvas.addComponent(LifeStreetEntryKeeper)'), 'install 未掛 Keeper 到 Canvas');
-        assert.isTrue(src.includes('?.refresh();'), 'Keeper 未呼叫入口鈕 refresh');
+        assert.isTrue(src.includes('director.getScheduler().schedule(tickEntryKeeper, canvas, POLL_SEC);'), '缺 Canvas 排程輪詢');
+        assert.isTrue(src.includes('startEntryKeeper(canvas);'), 'install 未啟動 Canvas 輪詢');
+        assert.isTrue(src.includes('?.refresh();'), '輪詢未呼叫入口鈕 refresh');
+        assert.isFalse(src.includes('LifeStreetEntryKeeper'), '不可再宣告第二個 Component（Cocos 3615）');
     });
 
     suite.test('街上店家資料：shopLines 只能指向街上場景，且 i18n key 四語系皆有譯文（PROG-2-10727）', () => {
