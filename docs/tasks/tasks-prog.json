@@ -24142,6 +24142,62 @@
       }
     },
     {
+      "doc_id": "doc_task_3695",
+      "id": "PROG-2-10782",
+      "title": "chess_art 正式 512×512 棋藝彈窗圖",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-05",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-05 裁定，將已合併的 chess_art_v2.png 縮為 512×512 RGBA，放入正式路徑，保留透明底；由 Cocos 匯入產生影像與資料夾 .meta。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "512×512 RGBA PNG，透明背景保留",
+        "正式路徑為 assets/resources/life/skill-art/popups/chess_art.png",
+        "來源為已核准的 chess_art_v2.png，不重畫",
+        "圖片與 popups 資料夾 meta 均由 Cocos 匯入產生",
+        "doc-id 登錄唯一"
+      ],
+      "deliverables": [
+        "assets/resources/life/skill-art/popups/chess_art.png",
+        "assets/resources/life/skill-art/popups/chess_art.png.meta",
+        "assets/resources/life/skill-art/popups.meta",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10782.md",
+        "docs/tasks/tasks-prog.json"
+      ],
+      "notes": "2026-12-05 | 狀態: in-review | 驗證: 512×512 RGBA、Alpha 保留；Cocos 已產生圖片與資料夾 meta | 變更: PR #3167 已開，CI 待完成 | 阻塞: 等待 CI 與 PM 審核",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
       "doc_id": "doc_task_3701",
       "id": "PROG-2-10793",
       "title": "生活技能焙茶器物插圖重畫",
@@ -24203,7 +24259,7 @@
   "summary": {
     "done": 397,
     "in_progress": 30,
-    "open": 118,
-    "total": 545
+    "open": 119,
+    "total": 546
   }
 }
