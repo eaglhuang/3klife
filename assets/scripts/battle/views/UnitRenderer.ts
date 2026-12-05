@@ -1018,7 +1018,8 @@ export class UnitRenderer extends Component {
         }
       }, BATTLE_VISUAL_TIMING.hitRimFlashMs);
     }
-    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true);
+    // PROG-2-10763：致命一擊也走畫面震動（normal 走節流的 tap 輕震、重擊與爆擊不受節流）
+    this.playHitScreenShake(hitKind, opts?.heavy === true);
   }
 
   /** 命中衝擊環＋輝光（PROG-2-10243）：以受擊者身體中心為圓心，大小隨命中種類；兩者都是加色單節點繪製。 */
@@ -1207,7 +1208,8 @@ export class UnitRenderer extends Component {
       if (generalView.modelRoot?.isValid && generalView.modelRoot.activeInHierarchy) this.shakeLocalNode(generalView.modelRoot, amplitude);
     }
     if (getBattleJuice().hitStop.enabled) this.applyHitStop(this.generalSpineId(defenderFaction), _attackerId, generalKind);
-    if (!opts?.lethal) this.playHitScreenShake(generalKind, opts?.heavy === true);
+    // PROG-2-10763：主將致命一擊同樣走畫面震動
+    this.playHitScreenShake(generalKind, opts?.heavy === true);
   }
 
   public async playGeneralHitAnimationAsync(defenderFaction: Faction, attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; silent?: boolean; crit?: boolean }): Promise<void> {

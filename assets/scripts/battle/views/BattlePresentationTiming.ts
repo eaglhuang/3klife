@@ -276,10 +276,10 @@ export interface HitFeedbackPlan {
 
 /**
  * 決定這次受擊要播哪些回饋（純函式）。
- * 致命一擊只閃白：接下來會播倒地（fall）與 boom，抖動與畫面震動會跟它們疊在一起變混亂。
+ * 致命一擊不抖精靈、不晃身體（接下來要播倒地 fall，身體抖動會和它疊亂），但畫面要有節流的輕震（PROG-2-10763）。
  */
 export function planHitFeedback(lethal: boolean, heavy: boolean): HitFeedbackPlan {
-  if (lethal) return { flash: true, shake: false, screenShake: false };
+  if (lethal) return { flash: true, shake: false, screenShake: true };
   return { flash: true, shake: true, screenShake: heavy };
 }
 
