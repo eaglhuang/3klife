@@ -148,6 +148,15 @@ export function dustBeatsFor(prevClock: number, animationSpeed: number, dt: numb
   return Math.floor((next + offset) / interval) - Math.floor((prevClock + offset) / interval);
 }
 
+/**
+ * 非 Spine 棋子（3D／立繪）走路的步態時鐘（PROG-2-10756）：以真實秒推進，跨過落腳拍點即 beat=true。
+ * 單位不在移動中時由呼叫端把時鐘歸零，下次移動從 0 起算。
+ */
+export function fallbackFootfallStep(prevClock: number, dt: number): { nextClock: number; beat: boolean } {
+  const safeDt = dt > 0 ? dt : 0;
+  return { nextClock: prevClock + safeDt, beat: dustBeatsFor(prevClock, 1, safeDt, 0, FOOTFALL_INTERVAL_SEC) > 0 };
+}
+
 /** 帶頭者這次落腳要揚幾顆；隊員（isLeader=false）取比例並至少 2 顆。rand 為 [0,1) 亂數，由呼叫端注入以利測試。 */
 export function dustCountFor(spec: MoveDustSpec, isLeader: boolean, rand: () => number = Math.random): number {
   if (spec.kind === 'none' || spec.particleMax <= 0) return 0;
