@@ -24035,7 +24035,7 @@
       "title": "chess_art v2 棋藝場景圖單圖交付",
       "owner": "codex-gpt-6.2-sol",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-05",
@@ -24063,7 +24063,7 @@
         "docs/agent-briefs/tasks_index.md",
         "docs/agent-briefs/CheckList.md"
       ],
-      "notes": "2026-12-05 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-6.2-sol 開始依 PM 裁定製作 chess_art v2 單圖 | 阻塞: 無",
+      "notes": "2026-12-05 | 狀態: in-review | 驗證: 1024×1024 RGBA 透明 PNG；125/250px 縮圖自查；任務卡與編碼檢查通過 | 變更: chess_art v2 已提交草稿 PR #3160 | 阻塞: 等 PM 審核",
       "brief": {
         "style": "classic",
         "label": "",
@@ -24089,8 +24089,8 @@
   ],
   "summary": {
     "done": 396,
-    "in_progress": 30,
-    "open": 117,
+    "in_progress": 29,
+    "open": 118,
     "total": 543
   }
 }

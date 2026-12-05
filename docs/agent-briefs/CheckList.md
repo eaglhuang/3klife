@@ -226,6 +226,6 @@
 
 ## 棋藝場景圖
 
-| 任務 | 工作 | 狀態 |
-|---|---|---|
-| [PROG-2-10773](tasks/PROG/PROG-2-10773.md) | chess_art v2 單圖草稿 PR | in-progress |
+| 任務 | 工作 | PR | 狀態 |
+|---|---|---|---|
+| [PROG-2-10773](tasks/PROG/PROG-2-10773.md) | chess_art v2 單圖 | #3160 草稿審核 | in-review |
