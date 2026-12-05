@@ -3914,5 +3914,18 @@
   "life.practice.noPerson": "ここに練習できる武将がいません。先に武将を呼んでください",
   "life.practice.quota.left": "今季の残り練習回数 {0}／{1}",
   "life.practice.quota.exhausted": "今季の練習回数は使い切りました。次の季節にどうぞ",
-  "life.practice.result.noSave": "セーブできませんでした"
+  "life.practice.result.noSave": "セーブできませんでした",
+  "season_chronicle.preview.costs": "おおよそ{0}を使う",
+  "season_chronicle.preview.gains_only": "資源は使わず、{0}",
+  "season_chronicle.preview.costs_and_gains": "{0}、{1}",
+  "season_chronicle.preview.none": "費用はなく、目立つ変化もない",
+  "season_chronicle.preview.joiner": "、",
+  "season_chronicle.preview.res.gold": "黄金",
+  "season_chronicle.preview.res.food": "兵糧",
+  "season_chronicle.preview.res.wood": "木材",
+  "season_chronicle.preview.gain.lead_cavalry": "主将の騎兵適性が上がる",
+  "season_chronicle.preview.gain.lead_str": "主将の武力が上がる",
+  "season_chronicle.preview.gain.max_vitality": "全軍の気力上限が上がる",
+  "season_chronicle.preview.gain.elder_lifespan": "老将の寿命が延びる",
+  "season_chronicle.preview.gain.fame": "家の名声が上がる"
 }

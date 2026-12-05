@@ -3982,5 +3982,18 @@
   "life.practice.noPerson": "这里没有人可以练习，先让武将来这个场景",
   "life.practice.quota.left": "本季剩余 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季练习次数已用尽，下一季再来",
-  "life.practice.result.noSave": "无法写入存档"
+  "life.practice.result.noSave": "无法写入存档",
+  "season_chronicle.preview.costs": "大概会花{0}",
+  "season_chronicle.preview.gains_only": "不花资源，{0}",
+  "season_chronicle.preview.costs_and_gains": "{0}，{1}",
+  "season_chronicle.preview.none": "没有花费，也没有明显变化",
+  "season_chronicle.preview.joiner": "、",
+  "season_chronicle.preview.res.gold": "黄金",
+  "season_chronicle.preview.res.food": "粮草",
+  "season_chronicle.preview.res.wood": "木材",
+  "season_chronicle.preview.gain.lead_cavalry": "主将骑兵适性会提升",
+  "season_chronicle.preview.gain.lead_str": "主将武力会增加",
+  "season_chronicle.preview.gain.max_vitality": "全军精力上限会提高",
+  "season_chronicle.preview.gain.elder_lifespan": "老将寿命会延长",
+  "season_chronicle.preview.gain.fame": "世家声望会提升"
 }
