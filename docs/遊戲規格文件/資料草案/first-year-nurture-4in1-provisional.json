@@ -1,0 +1,49 @@
+{
+  "schema": "first-year-nurture-4in1.v1",
+  "provisional": true,
+  "seasonActionLimit": 1,
+  "guideNameKey": "ui.guide.name",
+  "implementationOrder": [
+    "prep",
+    "market",
+    "audit",
+    "expedition"
+  ],
+  "carryOverCaps": {
+    "prepAttrBonusSingleMax": 12,
+    "prepAttrBonusTotalMax": 24,
+    "lifeSkillSeedMaxCount": 2,
+    "lifeSkillSeedMaxLevel": 2,
+    "mentorBondSeedMax": 12,
+    "expeditionTagMaxCount": 1
+  },
+  "plans": {
+    "prep": {
+      "popup": "CommonActionResultPopup",
+      "vigorCost": 10,
+      "baseGain": 3,
+      "firstBatch": ["先修兵法", "基礎拳腳", "算學帳冊", "郡國輿圖"]
+    },
+    "market": {
+      "popup": "StreetFacilityPopup",
+      "skillGain": 5,
+      "silverGain": 15,
+      "bondGain": 3,
+      "firstBatchShops": ["teahouse", "smithy", "clinic", "bookshop"]
+    },
+    "audit": {
+      "popup": "PrivateTutoringPopup",
+      "stateMachineSubset": ["inSession", "renewing"],
+      "attrGain": 4,
+      "bondGain": 4,
+      "firstBatchMentors": ["zhao_yun", "guo_jia", "zhuge_liang"]
+    },
+    "expedition": {
+      "popup": "EventChoicePopup",
+      "successRate": 0.75,
+      "successAttrGain": 6,
+      "failVigorCost": 15,
+      "firstBatchRoutes": ["west_woods", "post_road", "old_ferry"]
+    }
+  }
+}
