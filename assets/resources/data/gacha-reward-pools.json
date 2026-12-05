@@ -47,7 +47,7 @@
       "id": "POOL_HEROINE",
       "nameKey": "gacha.pool.heroine",
       "disclosure": { "public": true, "version": "2026-11-21" },
-      "currency": ["gems"],
+      "currency": ["tickets"],
       "maxCount": 10,
       "draw": { "mode": "weighted", "picks": 1, "replacement": true },
       "tiers": ["R", "SR", "SSR"],

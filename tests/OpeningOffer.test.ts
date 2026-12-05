@@ -19,8 +19,9 @@ import { GameSession } from '../assets/scripts/core/managers/GameSession';
 const DATA = path.resolve(__dirname, '..', 'assets/resources/data/opening-offers.json');
 const readRaw = (): any => JSON.parse(fs.readFileSync(DATA, 'utf8'));
 
+/** 測序列機制時強制開啟；資料檔的總開關（目前關閉）由「總開關」測試單獨鎖住 */
 function loadTable(): OpeningOfferTable {
-    const parsed = parseOpeningOfferTable(readRaw());
+    const parsed = parseOpeningOfferTable({ ...readRaw(), enabled: true });
     if (!parsed.ok) throw new Error(parsed.issues.join('; '));
     return parsed.table;
 }
@@ -129,6 +130,26 @@ export function createOpeningOfferSuite(): TestSuite {
     suite.test('GameSession：沒有紀錄時存檔不寫欄位', () => {
         const fields = (new GameSession() as any).lifespanSaveFields();
         assert.equals(undefined, fields.openingOffers);
+    });
+
+    suite.test('總開關：資料檔目前 enabled=false，主將已選、教學已結束也不出任何商品（開賣時改成 true 即可）', () => {
+        assert.equals(false, readRaw().enabled);
+        const parsed = parseOpeningOfferTable(readRaw());
+        if (!parsed.ok) throw new Error(parsed.issues.join('; '));
+        assert.equals(false, parsed.table.enabled);
+        assert.equals(null, nextOpeningOffer(parsed.table, FRESH_OPENING_OFFER_STATE, OPEN));
+        assert.equals(null, nextOpeningOffer(parsed.table, FRESH_OPENING_OFFER_STATE, { ...OPEN, now: Date.now() }));
+    });
+
+    suite.test('總開關：缺欄位視為開啟；寫了非布林值整份不採用', () => {
+        const raw = readRaw();
+        const withoutFlag = { ...raw };
+        delete withoutFlag.enabled;
+        const implicit = parseOpeningOfferTable(withoutFlag);
+        assert.equals(true, implicit.ok && implicit.table.enabled === true);
+        assert.equals(false, parseOpeningOfferTable({ ...raw, enabled: 'no' }).ok);
+        const on = parseOpeningOfferTable({ ...raw, enabled: true });
+        assert.equals('faction-set-pack', on.ok ? nextOpeningOffer(on.table, FRESH_OPENING_OFFER_STATE, OPEN)?.id : '');
     });
 
     return suite;

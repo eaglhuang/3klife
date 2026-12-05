@@ -15,8 +15,9 @@ import {
 import { OpeningOfferPopupController, openingOfferView } from '../assets/scripts/ui/core/OpeningOfferPopupController';
 
 function loadTable(): OpeningOfferTable {
+    // 測彈窗機制時強制開啟總開關；資料檔目前 enabled=false（開賣前不跳），由 OpeningOffer.test 鎖住
     const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'assets/resources/data/opening-offers.json'), 'utf8'));
-    const parsed = parseOpeningOfferTable(raw);
+    const parsed = parseOpeningOfferTable({ ...raw, enabled: true });
     if (!parsed.ok) throw new Error(parsed.issues.join('; '));
     return parsed.table;
 }
