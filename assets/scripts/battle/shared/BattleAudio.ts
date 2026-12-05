@@ -39,6 +39,8 @@ export const BATTLE_AUDIO_CUE = {
   unitMove: 'unit-move',
   unitDeploy: 'unit-deploy',
   unitDie: 'unit-die',
+  /** 主將（化身）倒下（PROG-2-10763）：比小兵重，沿用既有 boom 音檔，與小兵 die 分開 */
+  generalDie: 'general-die',
   unitHeal: 'unit-heal',
   buffGained: 'buff-gained',
   /** 吃到減益格（PROG-2-9411）；暫用 teleport，待專用音效 */
@@ -90,6 +92,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitMove]: 'footstep',
   [BATTLE_AUDIO_CUE.unitDeploy]: 'start',
   [BATTLE_AUDIO_CUE.unitDie]: 'die',
+  [BATTLE_AUDIO_CUE.generalDie]: 'boom',
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
   [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
@@ -186,7 +189,7 @@ export function resolveBattleGeneralHitSfxKey(): BattleAudioCue {
  */
 export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCategory>> = {
   [BATTLE_AUDIO_CUE.unitHitPrimary]: 'hit', [BATTLE_AUDIO_CUE.unitHitSecondary]: 'hit', [BATTLE_AUDIO_CUE.unitHitCommon]: 'hit', [BATTLE_AUDIO_CUE.generalHitCommon]: 'hit',
-  [BATTLE_AUDIO_CUE.critHit]: 'hit-heavy', [BATTLE_AUDIO_CUE.shieldBlock]: 'hit-heavy', [BATTLE_AUDIO_CUE.unitDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.fortressDamaged]: 'hit-heavy',
+  [BATTLE_AUDIO_CUE.critHit]: 'hit-heavy', [BATTLE_AUDIO_CUE.shieldBlock]: 'hit-heavy', [BATTLE_AUDIO_CUE.unitDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.generalDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.fortressDamaged]: 'hit-heavy',
   [BATTLE_AUDIO_CUE.unitAttackPrimary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackSecondary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackCommon]: 'attack',
   [BATTLE_AUDIO_CUE.unitAttackBow]: 'attack', [BATTLE_AUDIO_CUE.unitAttackThrust]: 'attack', [BATTLE_AUDIO_CUE.unitAttackShield]: 'attack',
   [BATTLE_AUDIO_CUE.generalAttackCommon]: 'cast', [BATTLE_AUDIO_CUE.generalAttackBlade]: 'cast', [BATTLE_AUDIO_CUE.generalAttackSpear]: 'cast',
@@ -211,7 +214,7 @@ export function playBattleAudio(cue: BattleAudioCue, volume = 1.0): void {
   }
 
   // PROG-2-9729：倒地聲與暴擊聲不同幀疊播，後到的延後 staggerMs
-  if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.critHit) {
+  if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.generalDie || cue === BATTLE_AUDIO_CUE.critHit) {
     ensureAudioLayersConfig();
     const wait = dieBoomStagger.delayFor(cue === BATTLE_AUDIO_CUE.unitDie ? 'die' : 'boom', nowMs());
     if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category), wait); return; }
