@@ -181,23 +181,30 @@ export function createTacticVfxStats(): TacticVfxStats {
 export const tacticVfxStats: TacticVfxStats = createTacticVfxStats();
 
 /**
- * 一次戰法施放的命中格暫存：BattleSkillExecutor 套用成功後送出受影響的格子，
- * 等蓄力結束（GeneralSkillUsed 呈現）時由畫面層取走。只留最新一筆，沒人取就被下一次覆蓋，不會累積。
+ * 戰法命中格暫存：BattleSkillExecutor 套用成功後送出受影響的格子（奧義 group 為 null，只帶格子），
+ * 等蓄力結束（GeneralSkillUsed 呈現）時由畫面層依 skillId 取走。
+ * 連續施放時每一筆都保留（先進先出），不互相覆蓋；上限 MAX_PENDING_TACTIC_HITS 筆，超過丟最舊的，避免沒人取時無限累積。
  */
 export interface PendingTacticHit {
     skillId: string;
-    group: TacticVfxGroup;
+    group: TacticVfxGroup | null;
     cells: { lane: number; depth: number }[];
 }
 
-let pendingHit: PendingTacticHit | null = null;
+const MAX_PENDING_TACTIC_HITS = 16;
+let pendingHits: PendingTacticHit[] = [];
 
-export function setPendingTacticHit(hit: PendingTacticHit | null): void { pendingHit = hit; }
+/** 加入一筆命中格；傳 null 清空全部暫存。 */
+export function setPendingTacticHit(hit: PendingTacticHit | null): void {
+    if (!hit) { pendingHits = []; return; }
+    pendingHits.push(hit);
+    if (pendingHits.length > MAX_PENDING_TACTIC_HITS) pendingHits.splice(0, pendingHits.length - MAX_PENDING_TACTIC_HITS);
+}
 
-/** 取走與 skillId 相符的暫存命中；不符或沒有回 null。取走後清空。 */
+/** 取走與 skillId 相符的最早一筆暫存命中；沒有相符的回 null。 */
 export function takePendingTacticHit(skillId: string): PendingTacticHit | null {
-    const hit = pendingHit;
-    if (!hit || hit.skillId !== skillId) return null;
-    pendingHit = null;
+    const idx = pendingHits.findIndex(h => h.skillId === skillId);
+    if (idx < 0) return null;
+    const [hit] = pendingHits.splice(idx, 1);
     return hit;
 }
