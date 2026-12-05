@@ -56,6 +56,7 @@ import {
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
@@ -74,6 +75,8 @@ const STAR_COUNT = 20;
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
 const SHOP_PANEL = 'LifeShopPanel';
+/** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
+const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
 
 /** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
@@ -897,11 +900,25 @@ export class LifeProtoScene extends Component {
     /** 點街上的店：有美術的場景直接進；尚未開張（無美術）的跳小面板，說明與台詞都走資料檔與 i18n */
     private onBuildingTap(venueId: string): void {
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
+        if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
         if (this.registry.getScene(venueId)?.hasArt) {
             this.enterScene(venueId);
             return;
         }
         const cfg = this.cfg;
+        // 有店面小玩法的店：一句話＋「進店玩一次」；玩完看結果，不影響其他店
+        const game = shopGameOf(venueId);
+        if (game) {
+            this.openInfoPanel(SHOP_PANEL, {
+                title: this.t(`life.scene.${venueId}`),
+                body: this.t(game.lineKey),
+                buttons: [
+                    { label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) },
+                    { label: this.t('life.street_shop.close') },
+                ],
+            });
+            return;
+        }
         const lineKey = cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default';
         this.openInfoPanel(SHOP_PANEL, {
             title: this.t(`life.scene.${venueId}`),
@@ -909,6 +926,12 @@ export class LifeProtoScene extends Component {
             status: this.t('life.street_shop.closed'),
             buttons: [{ label: this.t('life.street_shop.close') }],
         });
+    }
+
+    /** 在街上進店玩一次小玩法（#3116 移植，數值見 life-shop-games.json） */
+    private openShopGame(venueId: string): void {
+        if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
+        LifeShopGamePanel.open(this.node, this.t, venueId, () => undefined);
     }
 
     /** 切進指定場景（與地圖面板同一條切換路徑） */

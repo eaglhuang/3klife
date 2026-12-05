@@ -1,0 +1,105 @@
+/**
+ * LifeShopGameLogic.test.ts — 市井店面小玩法純邏輯測試（PROG-2-10795，#3116 移植）
+ */
+import { TestSuite, assert } from './TestRunner';
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+    bookDeal, bookTier, innDeal, innHas, innTier, isSorted, sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
+} from '../assets/scripts/ui/life/LifeShopGameLogic';
+import type { Room } from '../assets/scripts/ui/life/LifeShopGameLogic';
+
+const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-shop-games.json');
+const games = JSON.parse(fs.readFileSync(DATA, 'utf8')) as {
+    shops: Record<string, { game: string; gain: Record<string, { silver: number; prof: number; msgKey: string }> }>;
+};
+
+/** 固定序列的 rnd，讓測試可重現 */
+function seq(values: number[]): () => number {
+    let i = 0;
+    return () => values[i++ % values.length];
+}
+
+const POOL: Room[] = [
+    { name: 'A', tags: ['window', 'quiet'] },
+    { name: 'B', tags: ['hotwater', 'stairs'] },
+    { name: 'C', tags: ['airy', 'spacious'] },
+    { name: 'D', tags: ['quiet', 'hotwater'] },
+    { name: 'E', tags: ['window', 'airy'] },
+    { name: 'F', tags: ['stairs', 'spacious'] },
+];
+
+export function createLifeShopGameLogicSuite(): TestSuite {
+    const suite = new TestSuite('LifeShopGameLogic (PROG-2-10795)');
+
+    suite.test('資料：四家店都有對應玩法，三檔獎勵齊全', () => {
+        for (const id of ['mkt_smithy', 'mkt_tailor', 'mkt_inn', 'mkt_bookshop']) {
+            const s = games.shops[id];
+            assert.isTrue(!!s, `缺 ${id}`);
+            for (const tier of ['good', 'ok', 'bad']) assert.isTrue(!!s.gain[tier], `${id} 缺 ${tier}`);
+        }
+        assert.isTrue(games.shops['mkt_smithy'].game === 'timing');
+        assert.isTrue(games.shops['mkt_tailor'].game === 'sequence');
+        assert.isTrue(games.shops['mkt_inn'].game === 'match');
+        assert.isTrue(games.shops['mkt_bookshop'].game === 'reorder');
+    });
+
+    suite.test('鍛造：指針來回一趟 1.6 秒，0 與 100 之間', () => {
+        assert.isTrue(Math.abs(timingPos(0) - 0) < 1e-9);
+        assert.isTrue(Math.abs(timingPos(800) - 100) < 1e-9);
+        assert.isTrue(Math.abs(timingPos(1600) - 0) < 1e-9);
+        for (let ms = 0; ms < 5000; ms += 37) {
+            const p = timingPos(ms);
+            assert.isTrue(p >= 0 && p <= 100, `越界 ${p}`);
+        }
+    });
+
+    suite.test('鍛造：紅區為 good、黃區為 ok、其餘 bad', () => {
+        const cfg = { good: [42, 58] as const, ok: [30, 70] as const };
+        assert.isTrue(timingTier(50, cfg) === 'good');
+        assert.isTrue(timingTier(42, cfg) === 'good');
+        assert.isTrue(timingTier(35, cfg) === 'ok');
+        assert.isTrue(timingTier(10, cfg) === 'bad');
+    });
+
+    suite.test('布莊：全對 good、差一根 ok、差兩根以上 bad', () => {
+        assert.isTrue(sequenceTier(4, 4) === 'good');
+        assert.isTrue(sequenceTier(3, 4) === 'ok');
+        assert.isTrue(sequenceTier(2, 4) === 'bad');
+        const s = sequenceDeal(4, 4, seq([0, 0.5, 0.99, 0.25]));
+        assert.lengthEquals(4, s);
+        assert.isTrue(s.every((v) => v >= 0 && v < 4));
+    });
+
+    suite.test('客棧：答案房都含該回要的特徵，且房數等於 boardSize', () => {
+        const deal = innDeal(POOL, 3, 6, seq([0.1, 0.7, 0.3, 0.9, 0.5, 0.2, 0.8]));
+        assert.lengthEquals(6, deal.board);
+        assert.lengthEquals(3, deal.answers);
+        deal.answers.forEach((room, i) => assert.isTrue(innHas(room, deal.needs[i]), `第 ${i} 回答案不符`));
+        assert.isFalse(innHas(POOL[0], 'stairs'));
+    });
+
+    suite.test('客棧：全對且沒點錯為 good；少一回為 ok；錯多為 bad', () => {
+        assert.isTrue(innTier(3, 3, 0) === 'good');
+        assert.isTrue(innTier(2, 3, 1) === 'ok');
+        assert.isTrue(innTier(1, 3, 2) === 'bad');
+    });
+
+    suite.test('書坊：交換與排序判定', () => {
+        assert.isTrue(isSorted([0, 1, 2, 3]));
+        assert.isFalse(isSorted([1, 0, 2, 3]));
+        assert.isTrue(JSON.stringify(swapped([3, 1, 2, 0], 0, 3)) === JSON.stringify([0, 1, 2, 3]));
+        const p = bookDeal(4, seq([0.1, 0.2, 0.3, 0.4, 0.5]));
+        assert.isFalse(isSorted(p));
+    });
+
+    suite.test('書坊：對調少為 good、多為 ok、超過上限為 bad，未排好一律 bad', () => {
+        const thr = { good: 3, max: 6 };
+        assert.isTrue(bookTier(true, 2, thr) === 'good');
+        assert.isTrue(bookTier(true, 5, thr) === 'ok');
+        assert.isTrue(bookTier(true, 7, thr) === 'bad');
+        assert.isTrue(bookTier(false, 1, thr) === 'bad');
+    });
+
+    return suite;
+}
