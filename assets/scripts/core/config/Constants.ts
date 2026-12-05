@@ -267,6 +267,10 @@ export const EVENT_NAMES = {
   FortressDamaged:   "fortress-damaged",
   UiBackRequested:   "ui-back-requested",
   BuffApplied:       "buff-applied",
+  /** 狀態到期（tickBuff 結算）：{ unitId, effects }，每單位每回合一則（PROG-2-10755） */
+  BuffExpired:       "buff-expired",
+  /** 狀態被驅散／團隊回復淨化：{ unitId, effects, source }，每單位一則（PROG-2-10755） */
+  BuffCleansed:      "buff-cleansed",
   /** 奧義自身爆發開始／結束（SYS-SKILL-ULT-0001）：{ faction, phase, ultimateId, turns } */
   SelfBurstChanged:  "self-burst-changed",
   /** 落石擊破／火燒掠奪入帳（戰法系統 §H-3，PROG-2-1852）：{ lane, depth, source, gain } */
