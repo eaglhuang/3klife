@@ -136,6 +136,13 @@
     "maxPerWindow": 2,
     "maxPerSecond": 6
   },
+  "deployLanding": {
+    "clip": "footstep_heavy",
+    "tailClip": "footstep_light",
+    "volume": [0.3, 0.38],
+    "tailVolumeScale": 0.5,
+    "tailDelayMs": 55
+  },
   "dieBoom": {
     "staggerMs": 80,
     "skipBoomOnLethal": true
