@@ -60,6 +60,8 @@ export interface BattleAudioLayersConfig {
   attackSfx: { maxGapToImpactSec: number; immediateStyles: string[] };
   /** 小兵出手音（PROG-2-10134）：以攻擊音效鍵（unit-attack-*）為 key，每鍵多個 clip 輪播、各自音量範圍 */
   attack: { clips: Record<string, string[]>; volume: Record<string, Range> };
+  /** 主將閃避音（PROG-2-10671）：主將被閃過時播，clips 隨機挑一、音量隨機；與攻擊方出手音一起播 */
+  dodge: { clips: string[]; volume: Range };
   /** 戰法分組音效（PROG-2-10190）：以特效分組（fire／water／wind／heal／haste／morale／stun）為 key，每組多個 clip 輪播、各自音量範圍 */
   tactic: { clips: Record<string, string[]>; volume: Record<string, Range>; layers: Record<string, TacticExtraLayer[]> };
   /** 發聲池（PROG-2-10134）：同時發聲上限、優先級、類別每秒上限、人多降音量 */
@@ -120,6 +122,7 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
       'unit-attack-bow': [0.45, 0.6], 'unit-attack-primary': [0.5, 0.65],
     },
   },
+  dodge: { clips: ['wave'], volume: [0.6, 0.8] },
   // 戰法分組音效（PROG-2-10190）：與 TacticVfxGroups 的 7 組一一對應；音量比受擊略小，不蓋過命中聲
   tactic: {
     clips: {
@@ -242,6 +245,7 @@ export function parseBattleAudioLayersConfig(raw: unknown): BattleAudioLayersCon
       immediateStyles: strList(as.immediateStyles, d.attackSfx.immediateStyles),
     },
     attack: parseAttack(root.attack, d.attack),
+    dodge: parseDodge(root.dodge, d.dodge),
     tactic: parseTactic(root.tactic, d.tactic),
     pool: parseSfxVoicePoolConfig(root.pool),
     preload: strList(root.preload, d.preload),
@@ -291,6 +295,21 @@ function parseAttack(v: unknown, fallback: BattleAudioLayersConfig['attack']): B
   if (src.clips && typeof src.clips === 'object') for (const [k, list] of Object.entries(src.clips as Record<string, unknown>)) { const l = strList(list, []); if (l.length) clips[k] = l; }
   if (src.volume && typeof src.volume === 'object') for (const [k, r] of Object.entries(src.volume as Record<string, unknown>)) volume[k] = range(r, volume[k] ?? [0.5, 0.65]);
   return { clips, volume };
+}
+
+function parseDodge(v: unknown, fallback: BattleAudioLayersConfig['dodge']): BattleAudioLayersConfig['dodge'] {
+  if (!v || typeof v !== 'object') return fallback;
+  const src = v as Record<string, any>;
+  const clips = strList(src.clips, fallback.clips);
+  return { clips: clips.length > 0 ? clips : fallback.clips, volume: range(src.volume, fallback.volume) };
+}
+
+/** 主將閃避音選檔（PROG-2-10671）：clip 由設定清單隨機挑、音量在範圍內取值；設定清單空時回 null。 */
+export function pickGeneralDodgeSfx(cfg: BattleAudioLayersConfig = DEFAULT_BATTLE_AUDIO_LAYERS, rand: () => number = Math.random): PickedSfx | null {
+  const list = cfg.dodge.clips;
+  if (list.length === 0) return null;
+  const raw = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
+  return { clip: resolveClipName(raw, cfg), volume: pickInRange(cfg.dodge.volume, rand) };
 }
 
 /** 在 [min,max] 內取值；rand 為 0~1 亂數（可注入，方便測試）。 */

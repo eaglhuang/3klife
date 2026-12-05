@@ -6,7 +6,7 @@ import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
 import {
   BattleAudioLayersConfig, DEFAULT_BATTLE_AUDIO_LAYERS, DieBoomStagger, FootstepCapState, HitSfxState,
-  createFootstepCapState, createHitSfxState, footstepClipFor, footstepDelayMs, jitterFootstepVolume, parseBattleAudioLayersConfig, pickTacticLayers, pickTacticSfx, pickUnitAttackSfx, tryAcquireFootstep,
+  createFootstepCapState, createHitSfxState, footstepClipFor, footstepDelayMs, jitterFootstepVolume, parseBattleAudioLayersConfig, pickGeneralDodgeSfx, pickTacticLayers, pickTacticSfx, pickUnitAttackSfx, tryAcquireFootstep,
 } from './BattleAudioLayers';
 import { SfxVoicePool, SFX_CATEGORIES, type SfxCategory } from './SfxVoicePool';
 import { BattleBgmController, type BgmPort, type BgmTimerPort } from './BattleBgm';
@@ -217,6 +217,16 @@ export function playBattleAudio(cue: BattleAudioCue, volume = 1.0): void {
     if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category), wait); return; }
   }
   playBattleClip(clipName, volume, category);
+}
+
+/**
+ * 主將閃避音（PROG-2-10671）：clip 與音量由 battle-audio-layers.json 的 dodge 區塊決定，走 'other' 類別。
+ * 小兵閃避仍走 playBattleAudio(unitDodge)，不經這裡。
+ */
+export function playGeneralDodgeSfx(): void {
+  ensureAudioLayersConfig();
+  const picked = pickGeneralDodgeSfx(battleAudioLayers, Math.random);
+  if (picked) playBattleClip(picked.clip, picked.volume, 'other');
 }
 
 /**

@@ -114,6 +114,7 @@ import {
 import {
   BATTLE_AUDIO_CUE,
   playBattleAudio,
+  playGeneralDodgeSfx,
   playTacticSfx,
   setBattleBgmResult,
   playBattleClip,
@@ -1149,6 +1150,10 @@ export class BattleUIBridge {
       this._enqueueCombatVisual(`general-dodge:${data.faction}`, async () => {
         c.unitRenderer?.playGeneralDodge?.(data.faction);
         c.unitRenderer?.playGeneralMissFloat?.(data.faction);
+        // 主將閃避音（PROG-2-10671）：攻擊方出手音（依兵種／武器）＋閃避音，與小兵 miss 同一套出手音鍵
+        const dodgeAttacker = data.attackerId ? c.ctrl?.state.units.get(data.attackerId) ?? null : null;
+        if (data.attackerId && dodgeAttacker) playBattleAudio(this._attackSfxKeyOf(data.attackerId, dodgeAttacker.type));
+        playGeneralDodgeSfx();
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] general-dodge start faction=${data.faction}`);
         // 閃避：只借 recoil 的等待節奏，不閃白、不抖
         await c.unitRenderer?.playGeneralHitAnimationAsync(data.faction, data.attackerId || null, { silent: true });
@@ -1179,7 +1184,7 @@ export class BattleUIBridge {
         : Promise.resolve();
 
       const attackAudioPromise = data.attackerId && attackerUnit
-        ? this._scheduleBattleAudio(resolveBattleGeneralAttackSfxKey(this._generalWeaponSfxOf(data.attackerId)))
+        ? this._scheduleBattleAudio(this._attackSfxKeyOf(data.attackerId, attackerUnit.type))
         : Promise.resolve();
       const hitAudioPromise = this._scheduleBattleAudio(resolveBattleGeneralHitSfxKey(), BATTLE_VISUAL_TIMING.recoilStartDelaySec);
       // 主將受擊特效：照單位受擊的 battle_hit_default，位置用主將化身單位所在格
