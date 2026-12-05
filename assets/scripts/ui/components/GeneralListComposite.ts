@@ -11,7 +11,7 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Graphics, EventTouch } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
@@ -24,6 +24,8 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
 import { SolidBackground } from './SolidBackground';
+import { FieldGlossaryPopup } from './FieldGlossaryPopup';
+import { rosterColumnToGlossaryId, type FieldGlossaryId } from '../core/FieldGlossary';
 import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
@@ -132,6 +134,10 @@ const AVATAR_PRELOAD_ROWS = 2;
 /** 清單底邊距：退役列顯示時要讓出它的高度 */
 const LIST_BOTTOM = 20;
 const LIST_BOTTOM_WITH_RETIRE = 134;
+/** 欄頭 ⓘ 說明鈕：節點名、觸控邊長（px，手機觸控下限約 44）與顏色 */
+const GLOSSARY_INFO_NODE_NAME = 'GlossaryInfoBtn';
+const GLOSSARY_INFO_TOUCH_SIZE = 56;
+const GLOSSARY_INFO_COLOR = new Color(240, 214, 140, 255);
 
 @ccclass('GeneralListComposite')
 export class GeneralListComposite extends CompositePanel {
@@ -156,6 +162,8 @@ export class GeneralListComposite extends CompositePanel {
     private _sortKey: SortKey | null = null;
     private _sortAsc     = false;
     private _headerBaseLabels: Partial<Record<SortKey, string>> = {};
+    /** 欄位說明小彈窗：節點只建一次，之後重用 */
+    private _glossaryPopup: FieldGlossaryPopup | null = null;
     private readonly _renderedRowsByGeneralId = new Map<string, Node>();
     private _npcDialogueDevControls = false;
     private _npcDialogueMemorySaveId = '';
@@ -443,7 +451,51 @@ export class GeneralListComposite extends CompositePanel {
                 }
                 void this._repopulate();
             }, this);
+            this._bindGlossaryInfo(colNode);
         }
+    }
+
+    /**
+     * 有白話說明的欄頭右側加一顆 ⓘ 鈕（觸控區 56px，錨點靠右置中）。
+     * 觸控結束時吃掉事件，不冒泡到欄頭的排序 Button，所以點 ⓘ 不會改排序。
+     */
+    private _bindGlossaryInfo(colNode: Node): void {
+        const id = rosterColumnToGlossaryId(colNode.name);
+        if (!id) return;
+        if (colNode.getChildByName(GLOSSARY_INFO_NODE_NAME)) return;
+        const info = new Node(GLOSSARY_INFO_NODE_NAME);
+        info.layer = colNode.layer;
+        info.addComponent(UITransform).setContentSize(GLOSSARY_INFO_TOUCH_SIZE, GLOSSARY_INFO_TOUCH_SIZE);
+        const widget = info.addComponent(Widget);
+        widget.isAlignRight = true;
+        widget.right = 0;
+        widget.isAlignVerticalCenter = true;
+        widget.verticalCenter = 0;
+        const ring = info.addComponent(Graphics);
+        ring.lineWidth = 2;
+        ring.strokeColor = GLOSSARY_INFO_COLOR;
+        ring.circle(0, 0, GLOSSARY_INFO_TOUCH_SIZE * 0.3);
+        ring.stroke();
+        const mark = new Node('Mark');
+        mark.layer = info.layer;
+        mark.addComponent(UITransform).setContentSize(GLOSSARY_INFO_TOUCH_SIZE, GLOSSARY_INFO_TOUCH_SIZE);
+        const label = mark.addComponent(Label);
+        label.string = 'i';
+        label.fontSize = Math.round(GLOSSARY_INFO_TOUCH_SIZE * 0.4);
+        label.color = GLOSSARY_INFO_COLOR;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+        info.addChild(mark);
+        info.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+            event.propagationStopped = true;
+            this._openFieldGlossary(id);
+        }, this);
+        colNode.addChild(info);
+    }
+
+    private _openFieldGlossary(id: FieldGlossaryId): void {
+        if (!this._glossaryPopup) this._glossaryPopup = new FieldGlossaryPopup();
+        this._glossaryPopup.show(this.node, id);
     }
 
     /** 清除場景中遺留的舊版 GeneralList 子節點，避免與新 screen 疊在一起。 */
