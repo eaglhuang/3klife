@@ -15,10 +15,14 @@ type UnitCellSnapshot = (unitUid: string) => UnitCell | null;
 /** 結算前記下所有存活單位的格座標；結算後查快照（死者也有格），快照沒有才退回即時查詢。 */
 function snapshotUnitCells(context: BattleSkillExecutionContext): UnitCellSnapshot {
   const cells = new Map<string, UnitCell>();
-  // 只有要送格子 hook 時才快照（測試用的精簡 context 可能沒有 getFactionUnits）
+  // 只有要送格子 hook 時才快照；精簡測試 context 的 getFactionUnits 可能不完整，失敗就退回即時查詢
   if (context?.emitGridVfx || context?.emitTacticHit) {
-    for (const unit of [...(context.getFactionUnits?.(Faction.Player) ?? []), ...(context.getFactionUnits?.(Faction.Enemy) ?? [])]) {
-      cells.set(unit.id, { lane: unit.lane, depth: unit.depth });
+    try {
+      for (const unit of [...context.getFactionUnits(Faction.Player), ...context.getFactionUnits(Faction.Enemy)]) {
+        cells.set(unit.id, { lane: unit.lane, depth: unit.depth });
+      }
+    } catch {
+      cells.clear();
     }
   }
   return (unitUid) => {
