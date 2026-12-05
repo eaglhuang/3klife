@@ -104,5 +104,59 @@ export function createAcademyHostCommandsSuite(): TestSuite {
         assert.equals('E001', codeOf(await rig.bundle.api.query('save.read', { domain: 'nurture' })));
     });
 
+    suite.test('學府與實戰訓練重疊執行：兩者都完成、之後讀得回，重開後學府紀錄與練習獎勵都保存（PROG-2-10716）', async () => {
+        // 死結情境：學府 save.write 持有本機 API 佇列、等 GameSession 寫入；實戰訓練持有 GameSession 寫入序列、等本機 API 寫入。
+        const adapter = new MemoryStorageAdapter();
+        const bundle = createLocalApi(new PlayerSaveService(adapter), { now: () => 1_000 });
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(new ApiSaveGateway(bundle.api));
+        bundle.setAcademyHost(session.academyHost);
+        const within = async <T>(work: Promise<T>): Promise<T | 'DEADLOCK'> => {
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const guard = new Promise<'DEADLOCK'>((resolve) => { timer = setTimeout(() => resolve('DEADLOCK'), 3000); });
+            try { return await Promise.race([work, guard]); } finally { if (timer) clearTimeout(timer); }
+        };
+        const expBefore = session.lifeSkills.exp('practice-gen-a', 'smithing');
+        const academy = bundle.api.cmd('save.write', { domain: 'academy', record: fresh() }, { idemKey: 'overlap-1' });
+        const practice = session.applyLifeSkillPractice('practice-gen-a', 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 24 });
+        const both = await within(Promise.all([academy, practice]));
+        assert.isTrue(both !== 'DEADLOCK', '學府與實戰訓練重疊執行不可卡死（3 秒內兩者都要完成）');
+        const [academyRes, practiceOut] = both as [ApiResult<unknown>, { ok: boolean; gained: number }];
+        assert.equals('OK', codeOf(academyRes));
+        assert.isTrue(practiceOut.ok);
+        assert.isTrue((await within(bundle.api.query('save.read', { domain: 'academy' }))) !== 'DEADLOCK', '之後的讀取也要排得進佇列');
+
+        const reload = new GameSession();
+        reload.setRosterStore(new InMemoryRosterStore([]));
+        reload.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await reload.load());
+        assert.equals('kid', (reload.academyHost.port.getAcademyRecord() as PersistedAcademyRecord).committed.childId, '學府紀錄保存');
+        assert.equals(expBefore + practiceOut.gained, reload.lifeSkills.exp('practice-gen-a', 'smithing'), '練習獎勵保存');
+    });
+
+    suite.test('一般存檔與學府寫入重疊：一般存檔不覆蓋學府紀錄（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const bundle = createLocalApi(new PlayerSaveService(adapter), { now: () => 1_000 });
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(new ApiSaveGateway(bundle.api));
+        bundle.setAcademyHost(session.academyHost);
+        const within = async <T>(work: Promise<T>): Promise<T | 'DEADLOCK'> => {
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const guard = new Promise<'DEADLOCK'>((resolve) => { timer = setTimeout(() => resolve('DEADLOCK'), 3000); });
+            try { return await Promise.race([work, guard]); } finally { if (timer) clearTimeout(timer); }
+        };
+        const academy = bundle.api.cmd('save.write', { domain: 'academy', record: fresh() }, { idemKey: 'overlap-2' });
+        const general = session.save();
+        const settled = await within(Promise.all([academy, general]));
+        assert.isTrue(settled !== 'DEADLOCK', '一般存檔與學府寫入重疊不可卡死');
+        const reload = new GameSession();
+        reload.setRosterStore(new InMemoryRosterStore([]));
+        reload.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await reload.load());
+        assert.equals('kid', (reload.academyHost.port.getAcademyRecord() as PersistedAcademyRecord).committed.childId);
+    });
+
     return suite;
 }
