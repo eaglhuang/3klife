@@ -185,7 +185,6 @@ suite.test('傳承頁：只拜一位時另一格仍為尚未拜師；缺性別�
 suite.test('世家頁：無資料（舊存檔）仍給完整結構，父母未知、配偶與子嗣為空狀態', () => {
     const vm = buildLineageHouseViewModel({ self: { id: 'g1', name: '趙雲', gender: 'male' } });
     assert.equals(vm.title.key, 'lineage.house.title');
-    assert.equals(vm.surname.key, 'lineage.house.surnameNone');
     assert.equals(vm.parents[0], null);
     assert.equals(vm.parentsEmpty?.key, 'lineage.house.parentsUnknown');
     assert.equals(vm.spouses.length, 0);
@@ -202,7 +201,6 @@ suite.test('世家頁：null 輸入不報錯；缺性別預設男', () => {
 suite.test('世家頁：多配偶、子女依來源分類（親生／義子／家臣子）並保留順序', () => {
     const vm = buildLineageHouseViewModel({
         self: { id: 'g1', name: '趙雲' },
-        surname: '趙',
         parents: [{ id: 'f', name: '父', gender: 'male' }, { id: 'm', name: '母', gender: 'female' }],
         spouses: [{ id: 's1', name: '甲', gender: 'female' }, null, { id: 's2', name: '乙', gender: 'female' }],
         children: [
@@ -212,7 +210,6 @@ suite.test('世家頁：多配偶、子女依來源分類（親生／義子／�
             null,
         ],
     });
-    assert.equals(vm.surname.params?.name, '趙');
     assert.equals(vm.parentsEmpty, null);
     assert.equals(vm.parents[1]?.gender, 'female');
     assert.equals(vm.spouses.length, 2);
@@ -249,7 +246,6 @@ suite.test('世家頁輸入：由名冊父母欄位與家族登記表組出父�
     assert.equals(vm.spouses.map((s) => s.id).join(','), 'w1,w2');
     assert.equals(vm.children.map((c) => c.id).join(','), 'bio,god,ret,unreg');
     assert.equals(vm.children.map((c) => c.kind).join(','), 'biological,godchild,retainer,biological');
-    assert.equals(vm.surname.key, 'lineage.house.surnameNone');
 });
 
 suite.test('世家頁輸入：父母不在名冊視為未知；本人不在名冊回傳 null；不重複計入子女', () => {
@@ -270,13 +266,10 @@ suite.test('世家頁輸入：父母不在名冊視為未知；本人不在名�
     assert.equals(lineageHouseInputFromRoster('nobody', roster, family), null);
 });
 
-suite.test('世家頁輸入：世家姓由呼叫端傳入；未傳時為尚未立姓', () => {
+suite.test('道場頁不含世家姓欄位（12/05 PM 裁定撤回 houseSurnames）', () => {
     const roster: LineageHouseRosterEntry[] = [{ id: 'self', name: '趙雲', gender: 'male' }];
-    const unnamed = buildLineageHouseViewModel(lineageHouseInputFromRoster('self', roster, []));
-    assert.equals(unnamed.surname.key, 'lineage.house.surnameNone');
-    const named = buildLineageHouseViewModel(lineageHouseInputFromRoster('self', roster, [], '趙'));
-    assert.equals(named.surname.key, 'lineage.house.surname');
-    assert.equals(named.surname.params?.name, '趙');
+    const vm = buildLineageHouseViewModel(lineageHouseInputFromRoster('self', roster, []));
+    assert.equals(undefined, (vm as unknown as Record<string, unknown>).surname);
 });
 
 return suite;
