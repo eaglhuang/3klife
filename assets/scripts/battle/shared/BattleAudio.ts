@@ -320,6 +320,22 @@ export function playBattleFootstep(troopType: string, fallbackCue: BattleAudioCu
 }
 
 /**
+ * 部署落地聲（PROG-2-10802）：非騎兵落地播兩聲——主音（重腳步）加 tailDelayMs 後的輕尾音，與走路的單聲有別。
+ * 數值在 battle-audio-layers.json 的 deployLanding；走發聲池與 footstep 類別節流。
+ * canDefer 在延後的尾音播放前再檢查一次（元件已銷毀就略過）。回傳 false 表示發聲池拒絕、整組略過。
+ */
+export function playDeployLandingSfx(canDefer: () => boolean = () => true): boolean {
+  ensureAudioLayersConfig();
+  const spec = battleAudioLayers.deployLanding;
+  const volume = spec.volume[0] + Math.random() * (spec.volume[1] - spec.volume[0]);
+  if (!playBattleClip(spec.clip, volume, 'footstep')) return false;
+  if (spec.tailClip) {
+    setTimeout(() => { if (canDefer()) playBattleClip(spec.tailClip, volume * spec.tailVolumeScale, 'footstep'); }, spec.tailDelayMs);
+  }
+  return true;
+}
+
+/**
  * 戰場統一音效閘門（PROG-2-9481）：特效、奧義演出、動作序列、戰鬥 cue 全部從 AudioSystem.playSfx 出去，
  * 都經過這個閘門，沒有旁路。
  */

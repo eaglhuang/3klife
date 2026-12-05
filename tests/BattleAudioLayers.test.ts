@@ -209,5 +209,18 @@ export function createBattleAudioLayersSuite(): TestSuite {
         assert.equals(0, attackSfxDelaySec(ATTACK_IMPACT_SEC.charge, 'charge'));
     });
 
+    suite.test('PROG-2-10802 落地聲：預設為重腳步＋輕尾音且與走路腳步不同；解析可覆寫、亂值退回預設；clip 檔存在', () => {
+        const d = CFG.deployLanding;
+        assert.isTrue(d.clip !== CFG.footstep.clips.infantry, '落地主音不可與步兵走路音相同');
+        assert.isTrue(d.tailDelayMs > 0 && d.tailVolumeScale > 0 && d.tailVolumeScale <= 1, '尾音延遲與音量比在合理範圍');
+        const o = parseBattleAudioLayersConfig({ deployLanding: { clip: 'footstep', volume: [0.1, 0.2], tailDelayMs: 'x' } });
+        assert.equals('footstep', o.deployLanding.clip);
+        assert.equals(0.1, o.deployLanding.volume[0]);
+        assert.equals(CFG.deployLanding.tailDelayMs, o.deployLanding.tailDelayMs);
+        assert.equals(CFG.deployLanding.tailClip, parseBattleAudioLayersConfig({}).deployLanding.tailClip);
+        const dir = path.resolve(__dirname, '..', 'assets/bundles/audio/clips');
+        for (const n of [`${d.clip}.wav`, `${d.tailClip}.wav`]) assert.isTrue(fs.existsSync(path.join(dir, n)), n);
+    });
+
     return suite;
 }

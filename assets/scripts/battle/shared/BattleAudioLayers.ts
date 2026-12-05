@@ -47,6 +47,8 @@ export interface BattleAudioLayersConfig {
     /** 輕擊依攻擊方式（slash／thrust／bow／shield／charge）換 clip 與音量（PROG-2-10134）；沒列的方式用 tiers.light */
     byStyle: Record<string, HitTierSpec>;
   };
+  /** 部署落地聲（PROG-2-10802）：非騎兵落地時先播主音、隔 tailDelayMs 再播一聲較輕的尾音；騎兵仍用蹄聲。 */
+  deployLanding: { clip: string; tailClip: string; volume: Range; tailVolumeScale: number; tailDelayMs: number };
   footstep: {
     clips: Record<string, string>;
     volumeScale: Range;
@@ -104,6 +106,8 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
     maxPerWindow: 2,
     maxPerSecond: 6,
   },
+  // 落地聲：重腳步音（比一般腳步低沉）＋輕腳步尾音，兩聲組合，與平時走路的單聲不同
+  deployLanding: { clip: 'footstep_heavy', tailClip: 'footstep_light', volume: [0.3, 0.38], tailVolumeScale: 0.5, tailDelayMs: 55 },
   dieBoom: { staggerMs: 80, skipBoomOnLethal: true },
   attackSfx: { maxGapToImpactSec: 0.18, immediateStyles: ['bow', 'charge'] },
   // 出手音比受擊小聲（受擊 0.65～0.9、出手 0.45～0.65），混戰時聽得到「被打中」多於「揮出去」
@@ -200,6 +204,7 @@ export function parseBattleAudioLayersConfig(raw: unknown): BattleAudioLayersCon
     };
   }
   const fs = (root.footstep ?? {}) as Record<string, any>;
+  const dl = (root.deployLanding ?? {}) as Record<string, any>;
   const clips: Record<string, string> = { ...d.footstep.clips };
   if (fs.clips && typeof fs.clips === 'object') {
     for (const [k, v] of Object.entries(fs.clips as Record<string, unknown>)) if (typeof v === 'string' && v) clips[k] = v;
@@ -232,6 +237,13 @@ export function parseBattleAudioLayersConfig(raw: unknown): BattleAudioLayersCon
       windowMs: num(fs.windowMs, d.footstep.windowMs),
       maxPerWindow: num(fs.maxPerWindow, d.footstep.maxPerWindow),
       maxPerSecond: num(fs.maxPerSecond, d.footstep.maxPerSecond),
+    },
+    deployLanding: {
+      clip: typeof dl.clip === 'string' && dl.clip ? dl.clip : d.deployLanding.clip,
+      tailClip: typeof dl.tailClip === 'string' && dl.tailClip ? dl.tailClip : d.deployLanding.tailClip,
+      volume: range(dl.volume, d.deployLanding.volume),
+      tailVolumeScale: num(dl.tailVolumeScale, d.deployLanding.tailVolumeScale, 0, 1),
+      tailDelayMs: num(dl.tailDelayMs, d.deployLanding.tailDelayMs, 0, 500),
     },
     dieBoom: {
       staggerMs: num(db.staggerMs, d.dieBoom.staggerMs),
