@@ -22,13 +22,17 @@ import type { LocalApiAdapter } from './LocalApiAdapter';
 export interface AcademyHost {
     port: AcademyRecordPort;
     /**
-     * 整份存檔落盤；沒有存檔服務時可為空操作；失敗要丟錯。
+     * 暫套並落盤（PROG-2-10716）：stage 由宿主在自己的寫入輪次內呼叫（輪到時才暫套，不會被其他存檔快照提前帶走），
+     * 回傳撤回函式；落盤失敗時宿主負責呼叫撤回並丟錯。沒有存檔服務時只呼叫 stage。
      * via＝這個命令處理器專用的存檔出口（走 save.full 的處理器直呼，不排佇列）。處理器裡不能再用 api.cmd 排隊存檔：
      * 佇列是串行的，save.write 還在執行時排進去的 save.full 要等 save.write 結束，而 save.write 又在等它，整條佇列就死結。
      */
-    persist(via: Pick<SessionSaveService, 'save'>): Promise<void>;
+    persist(via: Pick<SessionSaveService, 'save'>, stage: AcademyStage): Promise<void>;
     clanUuid(): string;
 }
+
+/** 暫套紀錄並回傳撤回函式（見 AcademyHost.persist）；暫套本身失敗時由這裡先還原再丟錯 */
+export type AcademyStage = () => () => void;
 
 /** 種子簽發範圍：學府世界種子（原 AcademyFlowDeps.worldSeed） */
 export const RNG_SCOPE_ACADEMY_WORLD = 'academy.world';
@@ -65,13 +69,21 @@ export function registerAcademyHostCommands(adapter: LocalApiAdapter, getHost: (
         requireAcademyDomain(args.domain);
         const host = hostOf();
         const store = new GameAcademySaveStore(host.port);
-        const previous = store.read();
+        const stage: AcademyStage = () => {
+            const previous = store.read() as PersistedAcademyRecord | null;
+            const restore = (): void => store.restore(previous);
+            try {
+                if (args.record === null) store.clear();
+                else store.write(args.record as AcademySaveRecord);
+            } catch (error) {
+                restore();
+                throw error;
+            }
+            return restore;
+        };
         try {
-            if (args.record === null) store.clear();
-            else store.write(args.record as AcademySaveRecord);
-            await host.persist({ save: async (snapshot) => { await adapter.invoke('save.full', { snapshot }); } });
+            await host.persist({ save: async (snapshot) => { await adapter.invoke('save.full', { snapshot }); } }, stage);
         } catch (error) {
-            store.restore(previous as PersistedAcademyRecord | null);
             throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
         }
         const result: SaveWriteResult = { domain: 'academy', saved: true };

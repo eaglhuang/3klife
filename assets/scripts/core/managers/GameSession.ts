@@ -2332,7 +2332,10 @@ export class GameSession implements AcademyRecordPort {
     public get academyHost(): AcademyHost {
         return {
             port: this,
-            persist: async (via) => { if (this.hasSaveService) await this.save(via); },
+            persist: async (via, stage) => {
+                if (!this.hasSaveService) { stage(); return; }
+                await this.saveStaged(stage, via);
+            },
             clanUuid: () => this.clanUuid,
         };
     }
@@ -8908,11 +8911,25 @@ export class GameSession implements AcademyRecordPort {
 
     /** via＝改用指定的存檔出口（命令處理器內存檔時用，避免經佇列排隊死結；見 AcademyHost.persist） */
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
-        // 經寫入序列排隊（PROG-2-10716）：快照在輪到時才取，不會帶走尚未確認的練習寫回
+        return this.saveStaged(undefined, via);
+    }
+
+    /**
+     * 暫套後存檔（PROG-2-10716）：stage 在本寫入輪次內才執行，所以其他存檔的快照不會帶到尚未確認的暫套變更；
+     * 快照擷取或落盤失敗時呼叫 stage 回傳的撤回函式，記憶體恢復成寫入前的樣子。
+     */
+    public async saveStaged(stage: (() => () => void) | undefined, via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
         return this._enqueueWrite(async () => {
             const service = via ?? this._requireSave();
-            const snapshot = this.createSnapshot();
-            await service.save(snapshot);
+            const rollback = stage ? stage() : undefined;
+            let snapshot: PlayerSaveSnapshot;
+            try {
+                snapshot = this.createSnapshot();
+                await service.save(snapshot);
+            } catch (error) {
+                rollback?.();
+                throw error;
+            }
             this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
             return snapshot;
         });

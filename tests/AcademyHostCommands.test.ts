@@ -15,8 +15,10 @@ import { isApiFail, type ApiResult } from '../assets/scripts/shared/api/ApiProto
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
-import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import type { LocalSaveStore } from '../assets/scripts/core/api/localserver/SaveCommands';
+import type { PracticeResult } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 
 class FakePort implements AcademyRecordPort {
     record: PersistedAcademyRecord | null = null;
@@ -31,6 +33,33 @@ function fresh(): AcademySaveRecord {
         initialStats: { str: 30, lea: 30, int: 30, pol: 30, cha: 30 },
     }, YINGCHUAN_GIMMICK);
     return { committed, before: null, action: null, acknowledged: true };
+}
+
+
+/** 寫檔順序可控的存檔後端（PROG-2-10716）：每次 save 都排進 pending，由測試決定成功（落盤）或被拒。 */
+class GatedStore implements LocalSaveStore {
+    public readonly pending: { snapshot: PlayerSaveSnapshot; settle(ok: boolean): Promise<void> }[] = [];
+    private readonly inner: PlayerSaveService;
+    constructor(adapter: MemoryStorageAdapter) { this.inner = new PlayerSaveService(adapter); }
+    save(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            this.pending.push({
+                snapshot,
+                settle: async (ok: boolean) => {
+                    if (!ok) { reject(new Error('write rejected')); return; }
+                    await this.inner.save(snapshot, saveRev);
+                    resolve();
+                },
+            });
+        });
+    }
+    load(): Promise<PlayerSaveSnapshot | null> { return this.inner.load(); }
+    loadRev(): Promise<number> { return this.inner.loadRev(); }
+    lastLoadRecoveredFromBackup(): boolean { return this.inner.lastLoadRecoveredFromBackup(); }
+}
+
+async function flushMicrotasks(): Promise<void> {
+    for (let i = 0; i < 50; i++) await Promise.resolve();
 }
 
 const codeOf = (res: ApiResult<unknown>): string => (isApiFail(res) ? res.errorCode : 'OK');
@@ -156,6 +185,53 @@ export function createAcademyHostCommandsSuite(): TestSuite {
         reload.setSaveService(new PlayerSaveService(adapter));
         assert.isTrue(await reload.load());
         assert.equals('kid', (reload.academyHost.port.getAcademyRecord() as PersistedAcademyRecord).committed.childId);
+    });
+
+    suite.test('學府寫入暫套後排隊、練習先落盤、學府被拒：記憶體與重載都沒有學府紀錄與占用，練習只入帳一次（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const store = new GatedStore(adapter);
+        const bundle = createLocalApi(store, { now: () => 1_000 });
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(new ApiSaveGateway(bundle.api));
+        bundle.setAcademyHost(session.academyHost);
+        const gen = 'practice-gen-a';
+        const skill = 'smithing';
+        const win: PracticeResult = { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 24 };
+        const expBefore = session.lifeSkills.exp(gen, skill);
+        const remainingBefore = session.practiceRemaining(gen);
+
+        const base = session.save();
+        await flushMicrotasks();
+        assert.equals(1, store.pending.length, '基準存檔暫停中');
+        const practice = session.applyLifeSkillPractice(gen, skill, win);
+        const academy = bundle.api.cmd('save.write', { domain: 'academy', record: fresh() }, { idemKey: 'stage-reject-1' });
+        await flushMicrotasks();
+        await store.pending[0].settle(true);
+        await base;
+        await flushMicrotasks();
+        assert.equals(2, store.pending.length, '練習存檔送出');
+        await store.pending[1].settle(true);
+        const out = await practice;
+        assert.isTrue(out.ok, '練習成功');
+        await flushMicrotasks();
+        assert.equals(3, store.pending.length, '學府存檔排在練習之後');
+        await store.pending[2].settle(false);
+        assert.equals('E190', codeOf(await academy), '學府寫入被拒回 E190');
+
+        assert.equals(null, session.academyHost.port.getAcademyRecord(), '記憶體撤回學府紀錄');
+        assert.isFalse(session.occupiedGeneralIds().has('kid'), '記憶體撤回學府占用');
+        assert.equals(expBefore + out.gained, session.lifeSkills.exp(gen, skill), '練習只入帳一次');
+        assert.equals(remainingBefore - 1, session.practiceRemaining(gen));
+
+        const reload = new GameSession();
+        reload.setRosterStore(new InMemoryRosterStore([]));
+        reload.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await reload.load());
+        assert.equals(null, reload.academyHost.port.getAcademyRecord(), '重載看不到學府紀錄');
+        assert.isFalse(reload.occupiedGeneralIds().has('kid'), '重載看不到學府占用');
+        assert.equals(expBefore + out.gained, reload.lifeSkills.exp(gen, skill), '重載練習只一次');
+        assert.equals(remainingBefore - 1, reload.practiceRemaining(gen));
     });
 
     return suite;
