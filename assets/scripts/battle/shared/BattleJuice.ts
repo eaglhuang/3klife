@@ -11,7 +11,7 @@
 
 /** 命中種類：normal 普通、heavy 重擊（扣血占比大）、crit 暴擊、ultimate 奧義、guard 被護盾擋下（PROG-2-10317）。 */
 export type HitKind = 'normal' | 'heavy' | 'crit' | 'ultimate' | 'guard';
-export type ShakeTierName = 'light' | 'medium' | 'heavy';
+export type ShakeTierName = 'tap' | 'light' | 'medium' | 'heavy';
 export type HitStopScope = 'pair' | 'all';
 
 export interface ShakeTier {
@@ -95,9 +95,13 @@ export interface BattleJuiceConfig {
     decayPower: number;
     tiers: Record<ShakeTierName, ShakeTier>;
     /** 命中種類對應的震動等級；null 表示不震。 */
+    /** 一般命中的震動等級（很輕）；null 表示一般命中不震。 */
+    normal: ShakeTierName | null;
     heavy: ShakeTierName | null;
     crit: ShakeTierName | null;
     ultimate: ShakeTierName | null;
+    /** 一般命中輕震的節流間隔（秒）：距上次一般震動不足此時間的一般命中略過，避免同一波疊成劇震。 */
+    normalMinGapSec: number;
   };
   /** 依命中種類覆寫閃白曲線（全白停幾格、退色秒數與次方）；關閉時沿用 battle-hit-feedback.json 的單一曲線。 */
   flash: { enabled: boolean; normal: FlashCurveSpec; crit: FlashCurveSpec; ultimate: FlashCurveSpec; heavy: FlashCurveSpec; guard: FlashCurveSpec };
@@ -166,20 +170,23 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     enabled: true,
     decayPower: 2,
     tiers: {
+      tap: { strength: 0.012, durationSec: 0.08, frequencyHz: 26 },
       light: { strength: 0.035, durationSec: 0.12, frequencyHz: 22 },
       medium: { strength: 0.07, durationSec: 0.18, frequencyHz: 20 },
       heavy: { strength: 0.12, durationSec: 0.28, frequencyHz: 17 },
     },
-    heavy: 'light',
+    normal: 'tap',
+    heavy: 'medium',
     crit: 'medium',
     ultimate: 'heavy',
+    normalMinGapSec: 0.15,
   },
   flash: {
     enabled: true,
-    normal: { holdFrames: 2, fadeSec: 0.05, fadePower: 2 },
-    crit: { holdFrames: 3, fadeSec: 0.08, fadePower: 2 },
-    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5 },
-    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2 },
+    normal: { holdFrames: 3, fadeSec: 0.15, fadePower: 2 },
+    crit: { holdFrames: 4, fadeSec: 0.18, fadePower: 2 },
+    ultimate: { holdFrames: 5, fadeSec: 0.2, fadePower: 1.5 },
+    heavy: { holdFrames: 4, fadeSec: 0.2, fadePower: 2 },
     guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2 },
   },
   knockback: { enabled: true, ratioMul: 1, critMul: 1.4, ultimateMul: 2, heavyMul: 1.2, guardMul: 0.3 },
@@ -262,7 +269,7 @@ type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, min: number, max: number, fb: number): number => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : fb);
 const bool = (v: unknown, fb: boolean): boolean => (typeof v === 'boolean' ? v : fb);
-const TIER_NAMES: ReadonlyArray<string> = ['light', 'medium', 'heavy'];
+const TIER_NAMES: ReadonlyArray<string> = ['tap', 'light', 'medium', 'heavy'];
 const tierRef = (v: unknown, fb: ShakeTierName | null): ShakeTierName | null => {
   if (v === null) return null;
   return typeof v === 'string' && TIER_NAMES.includes(v) ? (v as ShakeTierName) : fb;
@@ -358,10 +365,12 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     cameraShake: {
       enabled: bool(cs.enabled, d.cameraShake.enabled),
       decayPower: num(cs.decayPower, 0.5, 6, d.cameraShake.decayPower),
-      tiers: { light: tier('light'), medium: tier('medium'), heavy: tier('heavy') },
+      tiers: { tap: tier('tap'), light: tier('light'), medium: tier('medium'), heavy: tier('heavy') },
+      normal: tierRef(cs.normal, d.cameraShake.normal),
       heavy: tierRef(cs.heavy, d.cameraShake.heavy),
       crit: tierRef(cs.crit, d.cameraShake.crit),
       ultimate: tierRef(cs.ultimate, d.cameraShake.ultimate),
+      normalMinGapSec: num(cs.normalMinGapSec, 0, 5, d.cameraShake.normalMinGapSec),
     },
     flash: {
       enabled: bool(fl.enabled, d.flash.enabled),
@@ -488,7 +497,7 @@ export function shakeTierFor(kind: HitKind, heavy: boolean, cfg: BattleJuiceConf
   if (kind === 'ultimate') return c.ultimate;
   if (kind === 'crit') return c.crit;
   if (kind === 'guard') return null;
-  return heavy ? c.heavy : null;
+  return heavy ? c.heavy : c.normal;
 }
 
 /** 等級對應的震動參數；開關關閉回舊版固定震動。 */
@@ -735,6 +744,8 @@ export class UltimateWindow {
 /** 全戰場共用的奧義時間窗與全場頓格限流（單例；離開戰場不必清，視窗幾秒後自己過期）。 */
 export const battleUltimateWindow = new UltimateWindow();
 export const battleHitStopGate = new HitStopGate();
+/** 一般命中輕震的節流閘（cameraShake.normalMinGapSec）；只擋一般命中，重擊／爆擊／奧義不受影響。 */
+export const battleNormalShakeGate = new HitStopGate();
 
 /** 現在這一刻（秒）；集中一處方便測試以外的呼叫端取用。 */
 export function juiceNowSec(): number { return Date.now() / 1000; }
