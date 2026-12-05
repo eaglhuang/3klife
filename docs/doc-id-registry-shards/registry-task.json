@@ -19474,5 +19474,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
     "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3679",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10769.md",
+    "title": "[PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3680",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
+    "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3693",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
+    "title": "PROG-2-10777 - 戰場出陣放置模式提示",
+    "category": "task"
   }
 ]
