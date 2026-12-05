@@ -27,6 +27,8 @@ import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { BLOCK_FLOAT_TEXT, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
+import { joinStatusLabels, statusEndFloatText, type StatusEndKind } from '../shared/StatusEndFeedback';
+import { shieldGrantedFloatText } from '../shared/HealShieldFeedback';
 import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
 import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { guideText } from '../../core/systems/GuideName';
@@ -457,6 +459,11 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.FortressDamaged,         this._onFortressDamaged.bind(this)),
       // Buff/Debuff 飄字（主戰場UI規格書 §3.2，PROG-2-1869）
       svc.event.on(EVENT_NAMES.BuffApplied,             this._onBuffApplied.bind(this)),
+      // 狀態解除／淨化飄字（PROG-2-10755）：到期飄字不出聲；淨化／驅散飄字＋輕音效
+      svc.event.on(EVENT_NAMES.BuffExpired,             this._onBuffExpired.bind(this)),
+      svc.event.on(EVENT_NAMES.BuffCleansed,            this._onBuffCleansed.bind(this)),
+      // 護盾獲得飄字（PROG-2-10760）
+      svc.event.on(EVENT_NAMES.ShieldGranted,           this._onShieldGranted.bind(this)),
       // 控制列 x2（PROG-2-1867）：整個戰場畫面加速，離開戰場時在 unsubscribeEvents 還原
       svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => setBattleTimeScale(speed)),
       svc.event.on(EVENT_NAMES.AutoBattleToggled,       this._onAutoBattleToggled.bind(this)),
@@ -522,6 +529,8 @@ export class BattleUIBridge {
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
     this.onBoardPlacement = null;
+    // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
+    this.dotTickSfxThrottle.reset();
   }
 
   // ── 公開 UI 更新 API（供 TurnFlowManager 呼叫）────────────────────────────
@@ -848,7 +857,9 @@ export class BattleUIBridge {
     // PROG-2-9437：跳字只顯示真的扣掉的生命，護盾吸收的部分改飄「格擋」並播盾擊聲
     const shieldFb = shieldHitFeedback(data.damage, data.shieldAbsorbed);
     // PROG-2-9862：回合扣血 tick 改用專屬輕音；同單位在節流窗內已響過就靜音（事件同步到達，以到達時刻判定）
-    const dotTick = resolveBattleDotTickSfx(data.damageSource);
+    // PROG-2-10760：盾全擋（一滴血都沒扣）時不播燃燒／中毒跳動聲，落到受擊分層的 blocked 音，且不吃節流窗
+    const fullyBlocked = shieldFb.blocked && shieldFb.hpLoss <= 0;
+    const dotTick = fullyBlocked ? null : resolveBattleDotTickSfx(data.damageSource);
     const dotTickSfx: DotTickSfx | 'none' | undefined = dotTick
       ? (this.dotTickSfxThrottle.shouldPlay(data.unitId, Date.now()) ? dotTick : 'none')
       : undefined;
@@ -1028,11 +1039,12 @@ export class BattleUIBridge {
     });
   }
 
-  private _onUnitHealed(data: { unitId: string; amount: number; hp: number }): void {
+  private _onUnitHealed(data: { unitId: string; amount: number; hp: number; teamRecover?: boolean }): void {
     const c = this.ctx;
     const unit = c.ctrl?.state.units.get(data.unitId);
     this.performance.observeHealed(data.amount, unit?.faction ?? null);
-    if (unit) {
+    // 團隊回復的戰報已由 TeamRecovered 彙總一行，這裡不再逐人寫「回復」（PROG-2-10760）
+    if (unit && !data.teamRecover) {
       const side = unit.faction === Faction.Player ? '我方' : '敵方';
       this.appendLog(`${side}${unit.name} 回復 ${data.amount}，目前 HP ${Math.max(0, data.hp)}`);
     }
@@ -2066,6 +2078,43 @@ export class BattleUIBridge {
       };
       if (delay > 0) this.scene.scheduleOnce(show, delay);
       else show();
+    });
+  }
+
+  /** 護盾獲得：單位頭頂飄「護盾 +X」，排進戰鬥動畫佇列，與增益共用節流音（PROG-2-10760） */
+  private _onShieldGranted(data: { unitId: string; amount: number; lane: number; depth: number }): void {
+    if (!data || !(data.amount > 0)) return;
+    this._enqueueCombatVisual(`shield-granted:${data.unitId}`, () => {
+      const live = this.ctx.ctrl?.state.units.get(data.unitId);
+      if (!live || live.isDead()) return;
+      const text = shieldGrantedFloatText(data.amount, (key, ...args) => services().i18n.t(key, ...args));
+      if (text) this.ctx.unitRenderer?.playBuffConsumeValue(live.lane, live.depth, text, 'status_buff');
+      if (this.statusCueThrottle.shouldPlay(BATTLE_AUDIO_CUE.buffGained, Date.now())) playBattleAudio(BATTLE_AUDIO_CUE.buffGained);
+    });
+  }
+
+  private _onBuffExpired(data: { unitId: string; effects: string[] }): void {
+    if (!data) return;
+    this._showStatusEnd(data.unitId, data.effects, 'expired');
+  }
+
+  private _onBuffCleansed(data: { unitId: string; effects: string[]; source: 'dispel' | 'team-recover' }): void {
+    if (!data) return;
+    this._showStatusEnd(data.unitId, data.effects, data.source === 'dispel' ? 'dispel' : 'cleanse');
+  }
+
+  /** 單位頭頂一則合併字（同單位同種類同刻只排一次）；陣亡或找不到單位就不飄 */
+  private _showStatusEnd(unitId: string, effects: string[], kind: StatusEndKind): void {
+    const labels = joinStatusLabels((effects ?? []).map((e) => statusEffectFloatText(e)));
+    if (!labels) return;
+    this._enqueueCombatVisual(`status-end:${unitId}:${kind}`, () => {
+      const live = this.ctx.ctrl?.state.units.get(unitId);
+      if (!live || live.isDead()) return;
+      const text = statusEndFloatText(labels, kind, (key, ...args) => services().i18n.t(key, ...args));
+      if (text) this.ctx.unitRenderer?.playBuffConsumeValue(live.lane, live.depth, text, 'status_buff');
+      if (kind !== 'expired' && this.statusCueThrottle.shouldPlay(BATTLE_AUDIO_CUE.unitHeal, Date.now())) {
+        playBattleAudio(BATTLE_AUDIO_CUE.unitHeal);
+      }
     });
   }
 
