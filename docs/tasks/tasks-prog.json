@@ -24198,12 +24198,69 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3739",
+      "id": "PROG-2-10819",
+      "title": "市井大街四組玩法器物草稿",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-06T06:04:41+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-06 05:48 指示，為鍛造、布莊、客棧、書坊各製作一組玩法面板器物草稿；器物完整入鏡、不畫人或臉，單一草稿 PR。畫布暫採 1024×1024 RGBA 透明底，供 PM 驗收後定稿。",
+      "related": [
+        "PROG-2-10374"
+      ],
+      "depends": [],
+      "acceptance": [
+        "鍛造、布莊、客棧、書坊四組各一張 1024×1024 RGBA 透明底 PNG",
+        "只呈現各組代表性器物，不出現人物、手、臉、文字、標誌或浮水印",
+        "所有器物完整入鏡且輪廓清楚，可供玩法面板辨識",
+        "四張使用一致的 2.5D 半寫實材質與光影，器物功能與時代感明確，避免無關裝飾",
+        "四張合併在單一 draft PR，保留 PM 審圖後再決定正式路徑"
+      ],
+      "deliverables": [
+        "artifacts/life-minigame-props-draft/blacksmith_props.png",
+        "artifacts/life-minigame-props-draft/cloth_shop_props.png",
+        "artifacts/life-minigame-props-draft/inn_props.png",
+        "artifacts/life-minigame-props-draft/bookstore_props.png"
+      ],
+      "notes": "2026-12-06 | PM 已指示製作四組玩法面板器物草稿；只做器物，不畫人物或臉；尺寸與透明底依既有玩法插圖標準暫定，提交 draft PR 供 PM 核定。",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 30,
+    "in_progress": 31,
     "open": 118,
-    "total": 545
+    "total": 546
   }
 }
