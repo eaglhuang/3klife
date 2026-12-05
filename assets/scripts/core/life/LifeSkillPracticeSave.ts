@@ -29,6 +29,9 @@ export interface ApplyPracticeOutcome {
     save: LifeSkillsSave | undefined;
     skillId: string;
     gained: number;
+    /** 寫入前後的熟練度（經驗）總量，供結算畫面顯示進度條。 */
+    expBefore: number;
+    expAfter: number;
     levelBefore: number;
     levelAfter: number;
     leveledUp: boolean;
@@ -52,7 +55,7 @@ export function applyPracticeResult(
     profile: LifeSkillsProfileFile = DEFAULT_LIFE_SKILLS_PROFILE,
 ): ApplyPracticeOutcome {
     const refuse = (reason: ApplyPracticeRefusal): ApplyPracticeOutcome => ({
-        ok: false, reason, save, skillId, gained: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false,
+        ok: false, reason, save, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false,
     });
 
     if (typeof generalId !== 'string' || generalId.length === 0 || generalId === LIFE_WORKS_SAVE_KEY) return refuse('invalidGeneral');
@@ -80,6 +83,8 @@ export function applyPracticeResult(
         save: next,
         skillId,
         gained: after - before,
+        expBefore: before,
+        expAfter: after,
         levelBefore,
         levelAfter,
         leveledUp: levelAfter > levelBefore,

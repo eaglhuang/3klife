@@ -123,7 +123,8 @@ export interface IBattleEntryParams {
 }
 
 /** 戰場頂部關卡標題：沿用版面字距，字與字之間留空格 */
-export function formatBattleStageTitle(name: string | undefined): string {
+export function formatBattleStageTitle(name: string | undefined, localizedName?: string): string {
+  if (localizedName) return localizedName;
   return Array.from((name ?? '').replace(/\s+/g, '')).join(' ');
 }
 
@@ -237,4 +238,11 @@ export function isTutorialBattle(clearedStageIds: readonly string[]): boolean {
  */
 export function firstBattleOpensLoadout(clearedStageIds: readonly string[], hasEncounter: boolean): boolean {
     return hasEncounter && isTutorialBattle(clearedStageIds);
+}
+
+/**
+ * 出陣前是否詢問戰前偵查（LVL-03）：教學戰直接開打、不跳偵查；一般關卡照舊詢問。
+ */
+export function shouldAskScoutBeforeSortie(clearedStageIds: readonly string[]): boolean {
+    return !isTutorialBattle(clearedStageIds);
 }

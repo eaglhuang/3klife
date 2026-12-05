@@ -61,7 +61,7 @@ import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
-import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle } from '../../shared/BattleEntryParams';
+import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
@@ -368,7 +368,8 @@ import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
-import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree } from '../components/character-ds3/Ds3BloodlineTree';
+import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral } from '../../core/systems/LineageTreePageModel';
 import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
 import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
 import { getStarterYouthConfig } from '../../core/services/StarterYouthService';
@@ -4071,12 +4072,14 @@ export class LobbyScene extends Component {
                     : null;
             },
         );
-        panel.setOnFinished(() => { void session.markYearEndCeremonySeen().catch(() => undefined); });
+        panel.setOnFinished(() => {
+            void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        });
         panel.setPortraits({
             npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
             player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
         });
-        panel.setFameBoards(this._buildCeremonyFameBoards());
+        panel.setFameBoards(this._buildCeremonyFameBoards(year));
         panel.bindRankingResult(result, session.yearEndCeremonySeen);
         // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
         services().event.emit('TOAST_SUPPRESS', { on: true });
@@ -4089,14 +4092,13 @@ export class LobbyScene extends Component {
      * 風雲榜（第 2 幕的第 2、3 榜）：取各榜大廳預覽（前三名＋本府最佳名次）；
      * 帳本沒資料、榜未啟用或任何錯誤都回空陣列，典禮退化成只有名門榜。
      */
-    private _buildCeremonyFameBoards(): CeremonyBoard[] {
+    private _buildCeremonyFameBoards(year: number): CeremonyBoard[] {
         try {
             const manager = AnnualRankingManager.getInstance();
             const roster = services().session.roster;
             const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean; gender: 'M' | 'F' }> = {};
             for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true, gender: g.gender === '女' ? 'F' : 'M' };
             for (const g of this._generals) if (!generals[g.id]) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: false, gender: g.gender === '女' ? 'F' : 'M' };
-            const year = this._pendingCeremonyYear > 0 ? this._pendingCeremonyYear : 1;
             const previews = manager.getLobbyPreviews(Object.keys(generals), roster.map((g) => g.id), { year, quarter: 4, generals });
             const boards: CeremonyBoard[] = [];
             for (const preview of previews) {
@@ -4128,7 +4130,7 @@ export class LobbyScene extends Component {
         if (!result || !panel || this._ceremonyClaiming) return;
         this._ceremonyClaiming = true;
         try {
-            const outcome = await claimYearEndRewards(services().api, result);
+            const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
             if (!outcome.ok) {
                 panel.showClaimMessage(this._panelT('ui.ceremony.claim_failed'));
                 return;
@@ -6792,6 +6794,8 @@ export class LobbyScene extends Component {
         const encounter = this._currentEncounter();
         const host = this._scoutPanelHost;
         if (!encounter || !host) return true;
+        // 首戰教學戰直接開打，不跳偵查面板（PROG-2-10741）
+        if (!shouldAskScoutBeforeSortie(services().session.clearedStageIds)) return true;
         await this._ensureWeatherSeasonTable();
         const enemy = this._generals.find((g) => g.id === encounter.enemyGeneralId);
         const leadId = services().session.resolveLeadGeneralId(encounter.playerGeneralId);
@@ -8452,6 +8456,8 @@ export class LobbyScene extends Component {
         if (!hostNode || !general) return;
         const stage = services().session.displayStage;
         const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage);
+        // 命分頁預設改畫傳承 7 格（取代舊 14 人樹；PROG-2-10688）
+        showDs3LineageTreePage(panel, buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general)), key => services().i18n.t(key));
         panel.onCardPeek = (view) => this._showToast(`${view.title}：${view.tendency}`);
         panel.node.active = true;
         // 本代武將的大頭像＋一句台詞（PROG-2-10129）

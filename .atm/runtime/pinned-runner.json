@@ -5,11 +5,11 @@
   "command": "node atm.mjs next --json",
   "status": "replaced",
   "sourceKind": "internal-build-sync",
-  "sourcePath": "C:\\Users\\User\\atm-wt\\aaf-0132\\release\\atm-onefile\\atm.mjs",
-  "sha256": "77cf4ffb944c90d22ae0dbf96a59d4399b237880916960fcb61ced4426689591",
-  "existingSha256": "ac7a761a4f18a586f9af99fdd9745d43756282052484eec537c1efb79bbc80d6",
-  "sizeBytes": 5563863,
-  "frameworkVersion": "0.1.32",
-  "sourceCommit": "81a6959d8d644bed864c42035fce290075660981",
-  "generatedAt": "2026-11-30T01:36:56.420Z"
+  "sourcePath": "C:\\Users\\User\\atm-wt\\identity\\release\\atm-onefile\\atm.mjs",
+  "sha256": "de15b0b5e968d75bbec8f1759ed252557e469778e8dfdab61dd281e2e308e655",
+  "existingSha256": "a1f23ebe45dcac0e7a6dc70277d9b4fe282257e955d095d5e7f8ef3ea01b0cba",
+  "sizeBytes": 5382331,
+  "frameworkVersion": "0.1.36",
+  "sourceCommit": "e1b0ef62246a3c7a9f75cc7b8d890eae7dbaa1a8",
+  "generatedAt": "2026-12-04T20:37:26.630Z"
 }
