@@ -3982,5 +3982,20 @@
   "life.practice.noPerson": "这里没有人可以练习，先让武将来这个场景",
   "life.practice.quota.left": "本季剩余 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季练习次数已用尽，下一季再来",
-  "life.practice.result.noSave": "无法写入存档"
+  "life.practice.result.noSave": "无法写入存档",
+  "ui.glossary.str.title": "武力",
+  "ui.glossary.str.body": "影响武将在战场上的物理攻击威力。",
+  "ui.glossary.int.title": "智力",
+  "ui.glossary.int.body": "影响武将施展计策时造成的伤害。",
+  "ui.glossary.lea.title": "统率",
+  "ui.glossary.lea.body": "影响部队的生命值与防御。",
+  "ui.glossary.pol.title": "政治",
+  "ui.glossary.pol.body": "影响治理与任用的成功率。",
+  "ui.glossary.cha.title": "魅力",
+  "ui.glossary.cha.body": "影响商业收益与结缘的成功率。",
+  "ui.glossary.luk.title": "运气",
+  "ui.glossary.luk.body": "影响暴击与事件触发的几率。",
+  "ui.glossary.troop.title": "最强兵种",
+  "ui.glossary.troop.body": "武将适性最高的兵种与等级（S 最高、D 最低），等级会影响该兵种的攻防与移动。",
+  "ui.glossary.close": "知道了"
 }
