@@ -12,6 +12,7 @@ import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, hudScaleFor } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
+import { battleTr } from "./BattleTr";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import {
   _decorator,
@@ -1889,7 +1890,7 @@ export class UnitRenderer extends Component {
     }
 
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
-    view.typeLabel.string = "將";
+    view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
     if (view.nameLabel && view.nameLabel.string !== general.name) view.nameLabel.string = general.name;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
@@ -2594,13 +2595,13 @@ export class UnitRenderer extends Component {
     const hpBonus = unit.getEffectiveMaxHp() - unit.maxHp;
     // 主戰場UI規格書 §3.1：Buff 帶來的數值變化顯示成「35 (+10)」（PROG-2-1870）
     const isGeneral = this.isGeneralAvatarUnit(unit);
-    view.attackLabel.string = statWithBonusText(unit.getEffectiveAttack(), attackBonus, isGeneral ? "攻 " : "");
-    view.typeLabel.string = isGeneral ? "將" : troopTypeGlyph(unit.type);
+    view.attackLabel.string = statWithBonusText(unit.getEffectiveAttack(), attackBonus, isGeneral ? battleTr("battle.unit.stat.atk", "攻 ") : "");
+    view.typeLabel.string = isGeneral ? battleTr("battle.unit.general_tag", "將") : troopTypeGlyph(unit.type);
     // PROG-2-9731：治療三步——血條最後才升，期間顯示治療前的血量（別處刷新也不會提早跳）
     const shownHp = this.healHolds.get(unit.id) ?? unit.currentHp;
     // 小兵 HUD 數字欄只有 62 寬，「240 (+160)」會被縮到看不清：小兵只顯示總數加一個正負號，增減量看點選面板（PROG-2-10289）
     view.hpLabel.string = isGeneral
-      ? statWithBonusText(Math.max(0, shownHp), hpBonus, "命 ")
+      ? statWithBonusText(Math.max(0, shownHp), hpBonus, battleTr("battle.unit.stat.hp", "命 "))
       : compactStatText(Math.max(0, shownHp), hpBonus);
     // PROG-2-9422（Q-C1 選 A）：攻擊疊到 2 倍以上變金、4 倍以上變紅加脈動光環，敵我都適用
     const surgeTier = attackSurgeTier(unit.getEffectiveAttack(), unit.attack, this.attackSurgeConfig);
@@ -2619,8 +2620,8 @@ export class UnitRenderer extends Component {
     if (view.bottomNameLabel) {
       view.bottomNameLabel.string = this.isGeneralAvatarUnit(unit)
         ? (this.latestState?.getGeneral(unit.faction)?.name ?? unit.name)
-        : view.formationLoading ? `${unit.name}（模型載入中）`
-          : view.formationLoad && !view.usingTroopFormation ? `${unit.name}（戰術棋子）` : unit.name;
+        : view.formationLoading ? battleTr("battle.unit.name_loading", "{0}（模型載入中）", unit.name)
+          : view.formationLoad && !view.usingTroopFormation ? battleTr("battle.unit.name_tactic_piece", "{0}（戰術棋子）", unit.name) : unit.name;
     }
 
     this.updateFloodRaft(view, unit);
@@ -3478,7 +3479,7 @@ export class UnitRenderer extends Component {
     // 等資源時保留陣營圓環與名牌，不把工程用方塊當成正式士兵。
     view.bodyNode.active = false;
     view.accentNode.active = false;
-    if (view.bottomNameLabel) view.bottomNameLabel.string = `${unit.name}（模型載入中）`;
+    if (view.bottomNameLabel) view.bottomNameLabel.string = battleTr("battle.unit.name_loading", "{0}（模型載入中）", unit.name);
     view.formationLoad = (async () => {
       try {
         // 模型載入逾時就放棄、改用戰術棋子（PROG-2-9404）；否則下載卡住時 formationLoading 永遠不放
@@ -3490,7 +3491,7 @@ export class UnitRenderer extends Component {
         if (view.worldNode.isValid) {
           view.bodyNode.active = !view.usingTroopFormation;
           view.accentNode.active = !view.usingTroopFormation;
-          if (view.bottomNameLabel) view.bottomNameLabel.string = view.usingTroopFormation ? unit.name : `${unit.name}（戰術棋子）`;
+          if (view.bottomNameLabel) view.bottomNameLabel.string = view.usingTroopFormation ? unit.name : battleTr("battle.unit.name_tactic_piece", "{0}（戰術棋子）", unit.name);
         }
       }
     })();

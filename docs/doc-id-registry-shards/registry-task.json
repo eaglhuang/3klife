@@ -19342,5 +19342,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10766.md",
     "title": "[PROG-2-10766] 回合橫幅 i18n 與去抖不吞敵方回合",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3692",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10774.md",
+    "title": "[PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字）",
+    "category": "task"
   }
 ]
