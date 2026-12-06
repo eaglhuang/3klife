@@ -24198,12 +24198,27 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "id": "PROG-2-10730",
+      "title": "新手缺口 A/B：公開版不連本機台詞服務；付不起的季報奇遇選項灰掉並寫缺的資源",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "status": "in_progress",
+      "created": "2026-12-05",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-05T03:30:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "description": "新手前 20 分鐘缺口盤點：A 公開版不連 127.0.0.1:8765 NPC 台詞服務（本機與 master #3152 已同樣處理，本 PR 不重做）。B 季報出資重鑄需木材，付不起的選項灰掉並標示缺木材。C 紅顏來信只查不改。",
+      "notes": "2026-12-06 | 狀態: in_progress（草稿 PR） | 變更: SeasonChroniclePopupController 灰鈕、A 端點改採 master 版 | 阻塞: 無",
+      "related": [],
+      "depends": [],
+      "priority": "P1"
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 30,
+    "in_progress": 31,
     "open": 118,
-    "total": 545
+    "total": 546
   }
 }
