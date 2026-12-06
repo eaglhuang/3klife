@@ -92,5 +92,40 @@ export function createAcademyFatigueSuite(): TestSuite {
         assert.equals(0, rested.consecutiveTraining, 'REST 新物件歸零');
     });
 
+    suite.test('逐回合 TRAIN 累積序列：1～6 回合依序為 NONE、NONE、WARN、WARN、EXHAUSTED、EXHAUSTED', () => {
+        let s = createFatigue();
+        const expected: Array<'NONE' | 'WARN' | 'EXHAUSTED'> = ['NONE', 'NONE', 'WARN', 'WARN', 'EXHAUSTED', 'EXHAUSTED'];
+        for (let turn = 1; turn <= expected.length; turn++) {
+            s = recordTurn(s, 'TRAIN');
+            assert.equals(turn, s.consecutiveTraining, `第 ${turn} 回合連續訓練數`);
+            assert.equals(expected[turn - 1], fatigueLevel(s), `第 ${turn} 回合等級`);
+        }
+    });
+
+    suite.test('6 回合連續訓練：仍為 EXHAUSTED，加成維持 exhaustedFailBonusPct', () => {
+        const s = playN(createFatigue(), 'TRAIN', 6);
+        assert.equals('EXHAUSTED', fatigueLevel(s), '6 回合等級');
+        assert.equals(ACADEMY_FATIGUE_RULES.exhaustedFailBonusPct, fatigueFailBonusPct(s), '6 回合加成');
+    });
+
+    suite.test('REST 後重新累計：TRAIN×2、REST、TRAIN×3 → 3 回合 WARN、加成 0（不接續休息前的計數）', () => {
+        let s = playN(createFatigue(), 'TRAIN', 2);
+        s = recordTurn(s, 'REST');
+        s = playN(s, 'TRAIN', 3);
+        assert.equals(3, s.consecutiveTraining, '休息後重新累計的連續數');
+        assert.equals('WARN', fatigueLevel(s), '重新累計 3 回合應為 WARN');
+        assert.equals(0, fatigueFailBonusPct(s), 'WARN 加成應為 0');
+    });
+
+    suite.test('REST 夾在 EXHAUSTED 之後：5 回合 EXHAUSTED → REST → 1 回合 TRAIN 不再有加成', () => {
+        let s = playN(createFatigue(), 'TRAIN', 5);
+        assert.equals(ACADEMY_FATIGUE_RULES.exhaustedFailBonusPct, fatigueFailBonusPct(s), '前置：EXHAUSTED 加成');
+        s = recordTurn(s, 'REST');
+        s = recordTurn(s, 'TRAIN');
+        assert.equals(1, s.consecutiveTraining, '休息後訓練一回合');
+        assert.equals('NONE', fatigueLevel(s), '一回合後應為 NONE');
+        assert.equals(0, fatigueFailBonusPct(s), '一回合後加成應為 0');
+    });
+
     return suite;
 }
