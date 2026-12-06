@@ -3,17 +3,15 @@
  * DeployModeEsc.test.ts — 出陣放置模式（按「出陣」後等玩家點綠格）可用 Esc 離開
  *
  * 行為面：controller 取消放置後回到可下指令、出陣鈕可再次使用。
- * 結構面：BattleUIBridge 的 Esc 處理先讓技能選目標優先，放置模式的取消有保護條件（回合推進／單挑演出／cut-in）。
+ * 橋接面：BattleUIBridge 的 Esc 取消後會刷新出陣鈕鎖定（refreshTacticSummary）並收掉放置提示；回合推進中不處理。
  */
-import * as fs from 'fs';
-import * as path from 'path';
+import { KeyCode } from 'cc';
 import { TestSuite, assert } from './TestRunner';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
-
-const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 
 function setupController(): BattleController {
     services().initialize();
@@ -43,18 +41,29 @@ export function createDeployModeEscSuite(): TestSuite {
         assert.equals(null, ctrl.playerGeneralUnitId ?? null);
     });
 
-    suite.test('BattleUIBridge：Esc 先讓技能選目標優先；放置模式取消有回合推進／單挑演出／cut-in 保護', () => {
-        const src = read('assets/scripts/battle/views/BattleUIBridge.ts');
-        const keyUp = src.slice(src.indexOf('private _onGlobalKeyUp'), src.indexOf('private _onGlobalKeyUp') + 500);
-        assert.isTrue(keyUp.includes('if (ev.keyCode !== KeyCode.ESCAPE) return;'));
-        const skillIdx = keyUp.indexOf('skillTargetingFlow?.isPending');
-        const deployIdx = keyUp.indexOf('_cancelDeployModeByEsc()');
-        assert.isTrue(skillIdx > 0 && deployIdx > skillIdx, '技能選目標的 Esc 先處理並 return');
-        const fn = src.slice(src.indexOf('private _cancelDeployModeByEsc'), src.indexOf('private _cancelDeployModeByEsc') + 600);
-        assert.isTrue(fn.includes('if (isUltCutinPlaying()) return;'));
-        assert.isTrue(fn.includes('!c.ctrl?.isWaitingDuelPlacement || c.isAdvancingTurn || c.isDuelPanelActive'));
-        assert.isTrue(fn.includes('c.ctrl.cancelGeneralDuelPlacement();'));
-        assert.isTrue(fn.includes('this.syncDeployModeHint();'), '取消後收掉常駐提示與綠格脈動');
+    suite.test('BattleUIBridge：Esc 取消放置後依序刷新出陣鈕鎖定與放置提示（cancel → refresh → hint）；回合推進中不取消', () => {
+        services().initialize();
+        const order: string[] = [];
+        const fakeCtrl = {
+            isWaitingDuelPlacement: true,
+            cancelGeneralDuelPlacement() { this.isWaitingDuelPlacement = false; order.push('cancel'); },
+        };
+        const ctx = createBattleSceneContext();
+        ctx.ctrl = fakeCtrl as any;
+        const bridge = new BattleUIBridge(ctx, {} as any);
+        const b = bridge as any;
+        b.refreshTacticSummary = () => { order.push('refresh'); };
+        b.syncDeployModeHint = () => { order.push('hint'); };
+        b._onGlobalKeyUp({ keyCode: KeyCode.ESCAPE } as any);
+        assert.equals('cancel,refresh,hint', order.join(','), 'Esc 取消後必須刷新出陣鈕鎖定，否則鈕會卡在鎖定');
+        assert.isFalse(fakeCtrl.isWaitingDuelPlacement);
+        // 回合推進中：Esc 不取消放置
+        order.length = 0;
+        fakeCtrl.isWaitingDuelPlacement = true;
+        ctx.isAdvancingTurn = true;
+        b._onGlobalKeyUp({ keyCode: KeyCode.ESCAPE } as any);
+        assert.equals('', order.join(','), '回合推進中不處理');
+        assert.isTrue(fakeCtrl.isWaitingDuelPlacement, '回合推進中不取消放置');
     });
 
     return suite;

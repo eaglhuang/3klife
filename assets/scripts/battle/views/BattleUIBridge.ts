@@ -2080,6 +2080,8 @@ export class BattleUIBridge {
     if (isUltCutinPlaying()) return;
     if (!c.ctrl?.isWaitingDuelPlacement || c.isAdvancingTurn || c.isDuelPanelActive) return;
     c.ctrl.cancelGeneralDuelPlacement();
+    // 出陣鈕鎖定文字在 refreshTacticSummary 內由 setDuelLocked 套用，取消後必須刷新，否則鈕會卡在鎖定（審查 12/07 必修）
+    this.refreshTacticSummary();
     this.syncDeployModeHint();
   }
 
