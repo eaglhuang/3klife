@@ -30,6 +30,7 @@ import { isVitalityBarGrayed, vitalityBarRatio } from '../../core/systems/Vitali
 import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio, fortressSharePercentText } from '../../core/systems/FortressBarView';
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { BattleButtonStyle } from './BattleButtonStyle';
+import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
 import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
 import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
 import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
@@ -38,6 +39,8 @@ const { ccclass } = _decorator;
 const VITALITY_BAR_HEIGHT = 6;
 const VITALITY_BAR_GAP = 4;
 const VITALITY_FILL_COLOR = new Color(240, 200, 60, 255);
+/** 退出鈕離開設定鈕的水平間距（像素，PROG-2-10878） */
+const EXIT_NUDGE_GAP_PX = 28;
 /** 我軍陣地血條為藍色（doc_ui_0001 §2.1）；敵軍維持紅色 */
 const PLAYER_FORTRESS_FILL_COLOR = new Color(70, 150, 255, 255);
 /** 頂列陣地兵力條：我軍藍灰（textSteelDark #7A8899）、敵軍暗紅（primary #B22222），低於資源條的飽和度（backlog 11） */
@@ -67,6 +70,8 @@ export class BattleHUDComposite extends CompositePanel {
     private _isMounted = false;
     private _settings: BattleSettingsComposite | null = null;
     private _chargeLabel: Label | null = null;
+    /** 退出鈕位移的基準記錄（節點 + 基準 X），供 nudgeExitX 冪等計算（PROG-2-10878） */
+    private _exitNudge: { node: Node; state: ExitNudgeState } | null = null;
     private _spFill: Node | null = null;
     private _spReadyLabel: Label | null = null;
     private _buildCompleted = false;
@@ -206,9 +211,19 @@ export class BattleHUDComposite extends CompositePanel {
         if (exitNode) {
             const own = exitNode.getComponent(Label);
             if (own) own.string = '';
+            // 退出鈕改低飽和的次要色（不再用偏紅邊的 danger），降低與設定鈕誤觸的刺激感（PROG-2-10878）
             BattleButtonStyle.attach(exitNode, {
-                variant: 'danger', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
+                variant: 'secondary', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
             });
+            // 設定與退出拉開間距：沿同一父節點的水平方向，退出往遠離設定的那一側推開（PROG-2-10878）。
+            // 以第一次記錄的基準 X 計算（nudgeExitX 冪等），重入 _onAfterBuildReady 不會累加位移。
+            const settingsNode = binder.getNode('BattleHudScreen_div_142');
+            if (settingsNode && settingsNode.parent === exitNode.parent) {
+                const prev = this._exitNudge?.node === exitNode ? this._exitNudge.state : null;
+                const nudged = nudgeExitX(prev, exitNode.position.x, settingsNode.position.x, EXIT_NUDGE_GAP_PX);
+                this._exitNudge = { node: exitNode, state: nudged.state };
+                exitNode.setPosition(nudged.x, exitNode.position.y, exitNode.position.z);
+            }
         }
         this._chargeLabel = binder.getLabel('BattleHudScreen_div_121');
         this._spReadyLabel = binder.getLabel('BattleHudScreen_div_129');
