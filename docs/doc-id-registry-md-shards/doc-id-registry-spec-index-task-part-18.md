@@ -88,6 +88,22 @@
 | `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
 | `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10761.md | [PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區 |
 | `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10797.md | [PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌 |
+| `doc_task_3759` | docs/tasks/PROG-2-10820_task.md | PROG-2-10820 王異高品質四件組立繪補全 |
+| `doc_task_3760` | docs/agent-briefs/tasks/PROG/PROG-2-10820.md | [PROG-2-10820] 王異高品質四件組立繪補全 |
 | `doc_task_3763` | docs/agent-briefs/tasks/PROG/PROG-2-10812.md | [PROG-2-10812] 結束回合被擋的回饋補強（我方全滅） |
 | `doc_task_3766` | docs/agent-briefs/tasks/PROG/PROG-2-10828.md | [PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行 |
 | `doc_task_3767` | docs/tasks/PROG-2-10826_task.md | PROG-2-10826 戰報回合行英文仍是中文改走 i18n |
+| `doc_task_3770` | docs/agent-briefs/tasks/PROG/PROG-2-10842.md | [PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組 |
+| `doc_task_3772` | docs/agent-briefs/tasks/PROG/PROG-2-10829.md | [PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕 |
+| `doc_task_3773` | docs/agent-briefs/tasks/PROG/PROG-2-10839.md | [PROG-2-10839] 敵方地形適性提示改為名牌小標 |
+| `doc_task_3774` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
+| `doc_task_3775` | docs/agent-briefs/tasks/PROG/PROG-2-10777.md | PROG-2-10777 - 戰場出陣放置模式提示 |
+| `doc_task_3791` | docs/agent-briefs/tasks/PROG/PROG-2-10862.md | [PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點 |
+| `doc_task_3797` | docs/agent-briefs/tasks/PROG/PROG-2-10860.md | [PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大 |
+| `doc_task_3800` | docs/agent-briefs/tasks/PROG/PROG-2-10912.md | [PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規 |
+| `doc_task_3830` | docs/agent-briefs/tasks/PROG/PROG-2-10880.md | [PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣 |
+| `doc_task_3831` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
+| `doc_task_3833` | docs/agent-briefs/tasks/PROG/PROG-2-10881.md | [PROG-2-10881] 戰場左側虎符卡列正式 UI 面板 |
+| `doc_task_3836` | docs/agent-briefs/tasks/PROG/PROG-2-10878.md | [PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距 |
+| `doc_task_3839` | docs/agent-briefs/tasks/PROG/PROG-2-10874.md | [PROG-2-10874] 戰場天氣視覺補強 |
+| `doc_task_3842` | docs/agent-briefs/tasks/PROG/PROG-2-10875.md | [PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震 |

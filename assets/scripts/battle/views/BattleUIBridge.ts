@@ -12,6 +12,7 @@
 
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
+import { applyQaMixedShortfall, parseQaTallyMode } from '../../core/systems/QaTallyFixture';
 import type { SupportRole } from '../../core/systems/BattleSupportRow';
 import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../shared/BattleDamageSourceLabel';
 import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
@@ -131,6 +132,7 @@ import {
   type BattleAudioCue,
   type DotTickSfx,
 } from '../shared/BattleAudio';
+import { deployModeHintActive } from '../../core/systems/DeployModeHintRules';
 import { attackSfxDelaySec, createHitSfxState, pickHitSfx, tryAcquireHitSfx, resolveHitTier, shouldPlayCritBoom, type HitTier } from '../shared/BattleAudioLayers';
 
 // ── 型別補充 ─────────────────────────────────────────────────────────────────
@@ -264,6 +266,8 @@ export class BattleUIBridge {
   private _freeRetryActive = false;
   /** 本場是否已提示過「剛部署的部隊下回合才行動」（PROG-2-9302，只提示一次避免洗版） */
   private _deployNextTurnHintShown = false;
+  /** 出陣放置模式提示是否已開（PROG-2-10777） */
+  private _deployModeHintOn = false;
   private readonly unsubs: (() => void)[] = [];
   /** 本場我方的戰場特定動作（騎兵衝鋒、背刺…），戰後交給覺醒判定 */
   private readonly specialActions = new BattleSpecialActionTracker();
@@ -565,6 +569,20 @@ export class BattleUIBridge {
     }
   }
 
+  /** 出陣放置模式：常駐提示與綠格脈動跟著控制器狀態開關（PROG-2-10777） */
+  private syncDeployModeHint(): void {
+    const c = this.ctx;
+    const on = deployModeHintActive({
+      waitingGeneralPlacement: c.ctrl?.isWaitingDuelPlacement === true,
+      advancingTurn: c.isAdvancingTurn,
+      duelPanelActive: c.isDuelPanelActive,
+    });
+    if (on === this._deployModeHintOn) return;
+    this._deployModeHintOn = on;
+    c.deployRuntime?.setDeployModeHint?.(on);
+    c.boardRenderer?.setDeployPulse(on);
+  }
+
   public refreshBattleViews(): void {
     const c = this.ctx;
     if (!c.ctrl) return;
@@ -573,6 +591,7 @@ export class BattleUIBridge {
     // 棋盤格狀態與兵種渲染（對應原 BattleScene.refreshBattleViews）
     c.boardRenderer?.renderState(state);
     c.unitRenderer?.renderState(state);
+    this.syncDeployModeHint();
     // 更新 deploy runtime 的技能可發動狀態
     const pg = state.playerGeneral;
     if (pg) services().event.emit(EVENT_NAMES.GeneralSpChanged, { faction: Faction.Player, sp: pg.currentSp, maxSp: pg.maxSp });
@@ -593,7 +612,10 @@ export class BattleUIBridge {
     const sortie = c.ctrl?.getSortieState();
     const status: Record<string, DeployShortfall> = {};
     if (sortie) for (const type of DEPLOY_SUGGESTION_CANDIDATES) status[type] = describeDeployShortfall(sortie, { troopType: type });
-    c.battleScenePanel.setDeployStatus(status);
+    // QA 驗收（?qaTally=mixed）：手牌前兩個不同兵種顯示缺兵；只覆寫卡面，不影響出陣判定（PROG-2-10881）
+    const qaMode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
+    const handTypes = (c.battleScenePanel.getTallyHandCards?.() ?? []).map((card) => card.unitType);
+    c.battleScenePanel.setDeployStatus(applyQaMixedShortfall(qaMode, status, handTypes));
     if (c.ctrl) c.battleScenePanel.setActiveSetMembers?.(c.ctrl.activePlayerTallySetMemberIds);
   }
 
