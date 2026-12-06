@@ -3376,6 +3376,8 @@
   "life.duel.caption.start": "{0}（無料の交流残り {1}）",
   "life.duel.caption.noQuota": "交流回数が足りません：{0}",
   "life.duel.caption.result": "{0}（{1} ラウンド {2}{3}）",
+  "ui.battle.terrain_tag.S": "得意",
+  "ui.battle.terrain_tag.D": "苦手",
   "ui.battle.kin_rescue.float": "生死を共に！",
   "ui.battle.kin_rescue.log": "{0}が{1}をかばい、{2}ダメージを肩代わりした",
   "ui.battle.status_end.float": "{0}解除",
