@@ -532,6 +532,7 @@ export class BattleScene extends Component {
       for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) this.battleLogPanel?.append(line);
       this.presentSceneGambitFeedback();
       this.playTurnBanner(Faction.Player);
+      this.turnFlowManager?.onPlanningStart();
 
       // 8. 初始背景與切換功能（Debug UI）
       this.sceneBackground = await initSceneBackground(this.node.scene!, backgroundId);
