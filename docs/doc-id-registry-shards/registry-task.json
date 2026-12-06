@@ -19492,5 +19492,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10860.md",
     "title": "[PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3798",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
   }
 ]

@@ -1,0 +1,652 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * playtest-flow.js：發版前無頭實跑流程（puppeteer-core + 真滑鼠，命中檢查由 playtest-real-mouse.js 負責）
+ *
+ * 核心流程（16 步）：開機 → 清開機遮罩 → LoginScene 開始遊戲 → 開場 → 大廳（底欄「出征」可點）
+ *   → 出征編成 → 戰場教學跳過與出陣 → 自動代打觀察 → 結算回大廳 → 推進一季 → 再出征
+ *   → 再戰 → 第二季推進與季報 → 大廳底欄仍可點 → 生活圈入口 → 武將血脈分頁
+ *
+ * 可選步驟群（--steps，逗號分隔，預設都不跑）：
+ *   academy      大廳「學府」入口：學府畫面出現、期中考評／季事件／心情文字
+ *   life         生活圈「出去逛逛」→ 大街「雜貨鋪」→ 出售成品（待實測）→ 季報掛單／買家文字
+ *   battle-hud   戰場出陣後的計謀鈕（BtnTactics）：截圖並點開計謀面板
+ *
+ * 找不到入口時不會崩潰：每個入口都寫進 summary.entries，status 為「入口找不到」，並截圖留證。
+ *
+ * 用法：
+ *   CHROME_PATH=<Chrome 執行檔路徑> node tools_node/playtest-flow.js --url <網址> [選項]
+ *   CHROME_PATH=<Chrome 執行檔路徑> node tools_node/playtest-flow.js --root <建置目錄> [選項]
+ *
+ * 選項：
+ *   --url <網址>           要測的網址（本機開發伺服器或線上試玩版）。與 --root 二選一
+ *   --root <建置目錄>      本機建置輸出目錄（例如 web-desktop），由腳本自行起靜態伺服器。與 --url 二選一
+ *   --viewport <WxH>       視窗尺寸，預設 1920x1080；手機橫向用 812x375
+ *   --out <資料夾>         截圖、console 日誌與 summary JSON 輸出目錄，預設為系統暫存目錄下的 playtest-flow
+ *   --tag <名稱>           輸出檔名前綴，預設為 viewport 字串
+ *   --steps <清單>         life,academy,battle-hud 的任意組合
+ *   --max-battle-sec <秒>  戰場自動代打觀察時限，預設 240
+ *
+ * 環境變數：
+ *   CHROME_PATH            必填，Chrome 或 Chromium 執行檔完整路徑（puppeteer-core 不附瀏覽器）
+ *
+ * 輸出：<out>/<tag>-summary.json、<tag>-console.log、<tag>-run.log、<tag>-<步驟>.png
+ * 退出碼：核心 16 步全數通過為 0；任一核心步驟失敗或瀏覽器崩潰為 1；參數錯誤為 2。
+ */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+const { createRealMouse } = require(path.join(__dirname, 'playtest-real-mouse.js'));
+
+const GROUPS = ['academy', 'life', 'battle-hud'];
+const MIME = {
+  '.html': 'text/html', '.js': 'application/javascript', '.mjs': 'application/javascript',
+  '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm',
+  '.css': 'text/css', '.atlas': 'text/plain', '.ico': 'image/x-icon', '.webmanifest': 'application/json',
+  '.bin': 'application/octet-stream',
+};
+const HELP = `用法：CHROME_PATH=<Chrome 路徑> node tools_node/playtest-flow.js (--url <網址> | --root <建置目錄>) [--viewport 1920x1080|812x375] [--out <資料夾>] [--tag <名稱>] [--steps life,academy,battle-hud] [--max-battle-sec 240]`;
+
+function parseArgs(argv) {
+  const opts = {
+    url: '', root: '', viewport: '1920x1080', out: path.join(os.tmpdir(), 'playtest-flow'),
+    tag: '', steps: [], maxBattleSec: 240,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i];
+    const need = () => {
+      const v = argv[i + 1];
+      if (v === undefined || v.startsWith('--')) throw new Error(`${k} 需要一個參數值`);
+      i++;
+      return v;
+    };
+    if (k === '--url') opts.url = need();
+    else if (k === '--root') opts.root = path.resolve(need());
+    else if (k === '--viewport') opts.viewport = need();
+    else if (k === '--out') opts.out = path.resolve(need());
+    else if (k === '--tag') opts.tag = need();
+    else if (k === '--steps') opts.steps = need().split(',').map((s) => s.trim()).filter(Boolean);
+    else if (k === '--max-battle-sec') opts.maxBattleSec = Number(need());
+    else if (k === '-h' || k === '--help') { console.log(HELP); process.exit(0); }
+    else throw new Error(`未知參數：${k}`);
+  }
+  if (!!opts.url === !!opts.root) throw new Error('--url 與 --root 必須二選一');
+  if (!/^\d+x\d+$/.test(opts.viewport)) throw new Error(`--viewport 格式錯誤：${opts.viewport}（應為 WxH）`);
+  const bad = opts.steps.filter((s) => !GROUPS.includes(s));
+  if (bad.length) throw new Error(`--steps 不認得：${bad.join(',')}（可用：${GROUPS.join(',')}）`);
+  if (!(opts.maxBattleSec > 0)) throw new Error('--max-battle-sec 必須是正數');
+  opts.tag = opts.tag || opts.viewport;
+  return opts;
+}
+
+function serveRoot(root) {
+  const server = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p === '/') p = '/index.html';
+    const file = path.normalize(path.join(root, p));
+    if (!file.startsWith(root)) { r.writeHead(403); r.end(); return; }
+    fs.readFile(file, (e, d) => {
+      if (e) { r.writeHead(404); r.end(); return; }
+      r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' });
+      r.end(d);
+    });
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+async function main() {
+  let opts;
+  try { opts = parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); console.error(HELP); process.exit(2); }
+  const chromePath = process.env.CHROME_PATH;
+  if (!chromePath) { console.error('缺少環境變數 CHROME_PATH（Chrome 執行檔路徑）'); process.exit(2); }
+  const puppeteer = require('puppeteer-core');
+
+  const [W, H] = opts.viewport.split('x').map(Number);
+  const { tag, out } = opts;
+  fs.mkdirSync(out, { recursive: true });
+  const CONSOLE_LOG = path.join(out, `${tag}-console.log`);
+  const RUN_LOG = path.join(out, `${tag}-run.log`);
+  const SUMMARY = path.join(out, `${tag}-summary.json`);
+  fs.writeFileSync(CONSOLE_LOG, '');
+  fs.writeFileSync(RUN_LOG, '');
+
+  const ts = () => new Date().toISOString().slice(11, 23);
+  const note = (s) => fs.appendFileSync(RUN_LOG, `${ts()} ${s}\n`);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const server = opts.root ? await serveRoot(opts.root) : null;
+  const target = opts.url || `http://127.0.0.1:${server.address().port}/`;
+  const groups = new Set(opts.steps);
+
+  const summary = {
+    tag, viewport: opts.viewport, url: target, groups: [...groups], steps: [], entries: [],
+    console: { total: 0, byType: {} }, pageErrors: [], crash: [], clicks: [], samples: [], rounds: [],
+    result: null, finished: null,
+  };
+  let crashed = false;
+  let closing = false;
+  let stepName = 'init';
+  let exitCode = 0;
+  const shot = (pg, name) => pg.screenshot({ path: path.join(out, `${tag}-${name}.png`) }).catch((e) => note(`shot-fail ${name} ${e}`));
+  const entry = (name, status, detail) => { summary.entries.push({ name, status, detail: detail || null }); note(`entry ${name}: ${status}`); };
+
+  note(`start viewport=${opts.viewport} target=${target} groups=${opts.steps.join(',') || '(none)'}`);
+  const browser = await puppeteer.launch({
+    executablePath: chromePath, headless: 'new', protocolTimeout: 600000,
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required'],
+  });
+  browser.on('disconnected', () => {
+    if (closing) { note('browser closed by script cleanup'); return; }
+    crashed = true; summary.crash.push({ t: ts(), what: 'browser disconnected' }); note('BROWSER DISCONNECTED');
+  });
+
+  const step = async (name, fn) => {
+    stepName = name;
+    const t0 = Date.now();
+    const rec = { name, ok: false, ms: 0 };
+    try { rec.detail = await fn(); rec.ok = true; } catch (e) {
+      rec.error = String((e && e.message) || e).slice(0, 400); note(`STEP FAIL ${name}: ${rec.error}`);
+    }
+    rec.ms = Date.now() - t0;
+    summary.steps.push(rec);
+    note(`step ${name} ok=${rec.ok} ms=${rec.ms}`);
+    return rec.ok;
+  };
+  // 可選步驟群：失敗只記錄，不中斷核心流程
+  const optional = async (name, fn) => { await step(name, fn); };
+  const waitUntil = async (cond, ms, label) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (crashed) throw new Error('page crashed');
+      if (await cond().catch(() => false)) return true;
+      await sleep(1000);
+    }
+    throw new Error(`逾時 ${Math.round(ms / 1000)}s：${label}`);
+  };
+
+  try {
+    const pg = await browser.newPage();
+    await pg.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
+    pg.on('console', (m) => {
+      summary.console.total++;
+      summary.console.byType[m.type()] = (summary.console.byType[m.type()] || 0) + 1;
+      fs.appendFileSync(CONSOLE_LOG, `${ts()} [${stepName}] ${m.type()}: ${m.text()}\n`);
+    });
+    pg.on('pageerror', (e) => {
+      const s = String(e).slice(0, 300);
+      summary.pageErrors.push({ t: ts(), step: stepName, msg: s });
+      note(`pageerror [${stepName}] ${s}`);
+      fs.appendFileSync(CONSOLE_LOG, `${ts()} [${stepName}] PAGEERROR: ${s}\n`);
+    });
+    pg.on('error', (e) => {
+      crashed = true; summary.crash.push({ t: ts(), step: stepName, what: 'page error event (renderer crash)', msg: String(e).slice(0, 200) });
+      note(`PAGE CRASH EVENT [${stepName}] ${e}`);
+    });
+    pg.on('close', () => {
+      if (closing) { note(`page closed by script cleanup [${stepName}]`); return; }
+      crashed = true; summary.crash.push({ t: ts(), step: stepName, what: 'page close (非腳本收尾)' }); note(`PAGE CLOSED [${stepName}]`);
+    });
+
+    const rm = createRealMouse(() => pg);
+    const scene = () => pg.evaluate(() => (window.cc && cc.director && cc.director.getScene()) ? cc.director.getScene().name : null).catch(() => null);
+    const present = (spec) => rm.present(spec).catch(() => 0);
+    const tryBtn = async (re) => (await rm.tryClick({ name: re, button: true }).catch(() => null)) || (await rm.tryClick({ name: re }).catch(() => null));
+    const hasText = async (re) => (await rm.texts(re).catch(() => [])).length > 0;
+    const allText = async () => (await rm.allTexts().catch(() => [])).join('|');
+    // 依文字找按鈕：先試 button 節點，再試一般節點
+    const clickText = async (re) => (await rm.tryClick({ text: re, button: true }).catch(() => null)) || (await rm.tryClick({ text: re }).catch(() => null));
+    const tapCenter = async (label) => {
+      const p = await pg.evaluate(() => { const cv = cc.game.canvas.getBoundingClientRect(); return { x: cv.left + cv.width / 2, y: cv.top + cv.height / 2 }; });
+      await pg.mouse.click(p.x, p.y);
+      summary.clicks.push({ t: ts(), step: stepName, what: label, page: [Math.round(p.x), Math.round(p.y)] });
+      note(`tap-center ${label} page=${Math.round(p.x)},${Math.round(p.y)}`);
+      await sleep(900);
+    };
+    const dumpScreen = async (tagName) => {
+      const texts = await rm.allTexts().catch((e) => [`(allTexts err ${e})`]);
+      note(`DUMP [${tagName}] scene=${await scene()} texts(${texts.length})=${JSON.stringify(texts.slice(0, 120))}`);
+      summary.dumps = summary.dumps || [];
+      summary.dumps.push({ tag: tagName, scene: await scene(), texts: texts.slice(0, 120) });
+    };
+    // 設計座標（1920x1080）換算成頁面座標，點擊前記錄命中的節點
+    const clickDesign = async (x, y, label) => {
+      const p = await pg.evaluate((x, y) => {
+        const cv = cc.game.canvas.getBoundingClientRect();
+        return { x: cv.left + (x * cv.width) / 1920, y: cv.top + (y * cv.height) / 1080 };
+      }, x, y);
+      const receiver = await rm.topAtPage(p.x, p.y).catch((e) => `topAtPage err ${e}`);
+      await pg.mouse.click(p.x, p.y);
+      summary.clicks.push({ t: ts(), what: label, design: [x, y], page: [Math.round(p.x), Math.round(p.y)], receiver: JSON.stringify(receiver).slice(0, 200) });
+      note(`click ${label} design=${x},${y} receiver=${JSON.stringify(receiver).slice(0, 160)}`);
+    };
+    const DEPLOY_RE = '^(BtnSortie|BtnStartBattle|BtnDeploy|BtnConfirmDeploy|BtnConfirmSortie|BtnStart|BtnGo|BtnNextDispatchGeneral|BtnScoutSortie|QuickSortieCommand)$';
+    const CONFIRM_RE = '^(返回首頁|確定|繼續|返回大廳|回大廳|返回|領取|下一步|關閉|完成|確認|OK)$';
+    const clickConfirm = async () => (await rm.tryClick({ text: CONFIRM_RE, button: true }).catch(() => null)) || (await rm.tryClick({ text: CONFIRM_RE }).catch(() => null));
+    const OPEN = ['BtnIntroNext', 'BtnCloseOpeningLetter', 'BtnShowcaseNext', 'GachaPullResult_close', 'BtnYouthPick0', 'BtnNextTutorial', 'OpeningOfferDecline', 'BtnRankUnlockOk'];
+    const backToLobby = async () => {
+      for (let i = 0; i < 4 && (await scene()) !== 'LobbyScene'; i++) {
+        if (!(await clickText('^(返回大廳|返回|返回首頁)$'))) break;
+        await sleep(1500);
+      }
+      await sleep(1000);
+      return scene();
+    };
+
+    // 1. 開機
+    await step('01-boot-goto', async () => {
+      await pg.goto(target, { waitUntil: 'load', timeout: 300000 });
+      await waitUntil(() => pg.evaluate(() => !!(window.cc && cc.director && cc.director.getScene())), 240000, '引擎未就緒');
+      await rm.install();
+      await shot(pg, '01-engine-ready');
+      return { scene: await scene() };
+    });
+
+    // 2. 清開機遮罩：先等它自然淡出，逾時才移除 DOM 遮罩並記錄
+    await step('02-boot-mask-clear', async () => {
+      let forced = false;
+      const hasMask = () => pg.evaluate(() => !!(document.getElementById('web-boot-backdrop') || document.getElementById('web-boot-progress')));
+      const end = Date.now() + 40000;
+      while (Date.now() < end && await hasMask()) await sleep(1000);
+      if (await hasMask()) {
+        forced = true;
+        await pg.evaluate(() => { document.getElementById('web-boot-backdrop')?.remove(); document.getElementById('web-boot-progress')?.remove(); });
+      }
+      await shot(pg, '02-boot-mask-cleared');
+      return { forced };
+    });
+
+    // 3. LoginScene → 開始遊戲
+    await step('03-login-start', async () => {
+      await waitUntil(async () => (await scene()) === 'LoginScene', 240000, '未進入 LoginScene');
+      await sleep(12000); // 沉澱時間，避免剛進場就點擊觸發開機 pageerror
+      await waitUntil(async () => (await present({ name: '^BtnStart$' })) > 0 || (await hasText('^\\s*開始遊戲\\s*$')), 240000, '標題未出現「開始遊戲」');
+      await shot(pg, '03-login');
+      const hit = (await tryBtn('^BtnStart$')) ? 'BtnStart' : (await rm.click({ text: '^\\s*開始遊戲\\s*$' }, '開始遊戲')).name;
+      summary.clicks.push({ t: ts(), step: '03', what: '開始遊戲', via: hit });
+      await waitUntil(async () => (await scene()) === 'LobbyScene', 240000, '點開始後未進入 LobbyScene');
+      return { via: hit };
+    });
+
+    // 4. 開場：每次只處理一種提示，直到大廳底欄「出征」真的可點才通過
+    await step('04-opening-and-lobby', async () => {
+      const seen = [];
+      let taps = 0, dockStable = 0;
+      const end = Date.now() + 300000;
+      while (Date.now() < end) {
+        if (crashed) throw new Error('page crashed');
+        const sc = await scene();
+        if (sc === 'BattleScene') throw new Error('開場尚未進入大廳就進入 BattleScene（非預期）');
+        const loading = await hasText('正在準備|載入中|Loading');
+        if (!loading) {
+          if (await hasText('點擊畫面繼續')) {
+            if (++taps > 60) { await dumpScreen('04-tap-overflow'); throw new Error('「點擊畫面繼續」點超過 60 次仍未前進'); }
+            await tapCenter('點擊畫面繼續'); seen.push('tap-continue'); dockStable = 0; continue;
+          }
+          let clicked = null;
+          for (const re of OPEN) { if (await tryBtn(`^${re}$`)) { clicked = re; break; } }
+          if (clicked) { seen.push(clicked); summary.clicks.push({ t: ts(), step: '04', what: clicked }); dockStable = 0; await sleep(900); continue; }
+        }
+        const dock = sc === 'LobbyScene' && !loading ? await present({ ucuf: 'lobby-hall-screen.dock-sortie' }) : 0;
+        if (dock > 0) { dockStable++; if (dockStable >= 4) break; } else dockStable = 0;
+        await sleep(1000);
+      }
+      await sleep(1500);
+      await shot(pg, '04-lobby');
+      const sc = await scene();
+      const dock = sc === 'LobbyScene' ? await present({ ucuf: 'lobby-hall-screen.dock-sortie' }) : 0;
+      if (sc !== 'LobbyScene' || dock <= 0) {
+        await dumpScreen('04-lobby-check-failed');
+        throw new Error(`開場結束時大廳底欄「出征」不可見（場景 ${sc}，dock=${dock}）`);
+      }
+      return { clicked: seen, taps };
+    });
+
+    // 4b. 可選：學府入口（大廳底欄選單「學府」）
+    if (groups.has('academy')) {
+      await optional('04b-academy-entry', async () => {
+        const sc0 = await scene();
+        if (sc0 !== 'LobbyScene') { entry('學府', '待實測', `開始時場景為 ${sc0}`); return { skipped: true }; }
+        const hit = await clickText('^學府$');
+        if (!hit) {
+          await shot(pg, '04b-academy-missing');
+          entry('學府', '入口找不到', '大廳找不到文字「學府」（ui.academy.flow.lobby.menu）');
+          return { status: '入口找不到' };
+        }
+        await sleep(2500);
+        await shot(pg, '04b-academy-screen');
+        const texts = await allText();
+        const seenTerms = {
+          期中考評: /期中考評|期中/.test(texts),
+          季事件: /季事件/.test(texts),
+          心情: /心情/.test(texts),
+        };
+        entry('學府', '已進入', seenTerms);
+        // 學府畫面沒有統一的返回鈕，這裡只回大廳，不處理修業流程
+        await backToLobby();
+        return seenTerms;
+      });
+    }
+
+    // 5. 大廳出征 → 戰場 → 首戰編成 → 出陣
+    await step('05-sortie-to-deploy', async () => {
+      const dock = await rm.click({ ucuf: 'lobby-hall-screen.dock-sortie' }, '底欄「出征」');
+      await sleep(1200);
+      await rm.click({ name: '^BtnSub', text: '戰場', button: true }, '子選單「戰場」');
+      await sleep(2500);
+      await shot(pg, '05-sortie-menu');
+      let shotLoadout = false;
+      await waitUntil(async () => {
+        if ((await scene()) === 'BattleScene') return true;
+        const t = await allText();
+        if (!shotLoadout && /編成|推薦|主將/.test(t)) { shotLoadout = true; await shot(pg, '05-loadout'); }
+        if (await tryBtn(DEPLOY_RE)) summary.clicks.push({ t: ts(), step: '05', what: 'deploy-btn' });
+        else if (await rm.tryClick({ name: '.*', text: '^\\s*強行出征\\s*$', button: true }).catch(() => null)) summary.clicks.push({ t: ts(), step: '05', what: '強行出征' });
+        await sleep(2000);
+        return (await scene()) === 'BattleScene';
+      }, 240000, '出征面板無法進入戰場');
+      return { dock: !!dock, loadoutShot: shotLoadout };
+    });
+
+    // 6. 戰場：反覆「點擊畫面繼續」→ 教學跳過（設計座標 535,940）→ 出陣（1853,942）
+    await step('06-battle-tutorial-and-deploy', async () => {
+      await waitUntil(async () => !(await hasText('正在準備戰鬥')), 120000, '戰場仍在準備畫面');
+      await sleep(2000);
+      await shot(pg, '06-battle-enter');
+      let taps = 0, tutorialSkipped = false, deployed = false;
+      const end = Date.now() + 240000;
+      while (Date.now() < end) {
+        if (crashed) throw new Error('page crashed');
+        const texts = await rm.allTexts().catch(() => []);
+        if (texts.some((t) => t.includes('點擊畫面繼續'))) {
+          if (++taps > 80) { await dumpScreen('06-tap-overflow'); throw new Error('戰場「點擊畫面繼續」點超過 80 次仍未前進'); }
+          await tapCenter('點擊畫面繼續'); continue;
+        }
+        if (!tutorialSkipped && texts.some((t) => t.includes('教學')) && !texts.some((t) => t.trim() === '出陣')) {
+          await shot(pg, '06-tutorial');
+          await clickDesign(535, 940, '教學跳過'); tutorialSkipped = true; await sleep(1500); continue;
+        }
+        if (texts.some((t) => t.trim() === '出陣')) {
+          await shot(pg, '06-before-deploy');
+          const hit = await rm.tryClick({ text: '^\\s*出陣\\s*$', button: true }).catch(() => null);
+          if (!hit) await clickDesign(1853, 942, '出陣');
+          else summary.clicks.push({ t: ts(), what: '出陣(節點)', node: hit });
+          deployed = true; break;
+        }
+        await sleep(1000);
+      }
+      await sleep(3000);
+      await shot(pg, '06-after-deploy');
+      if (!deployed) { await dumpScreen('06-no-deploy'); throw new Error('240s 內戰場畫面沒有出現「出陣」'); }
+      return { tutorialSkipped, taps, deployed, sceneAfter: await scene() };
+    });
+
+    // 6b. 可選：戰場計謀鈕（BtnTactics）。出陣後戰鬥進行中才檢查
+    if (groups.has('battle-hud')) {
+      await optional('06b-battle-hud-tactics', async () => {
+        if ((await scene()) !== 'BattleScene') { entry('戰場計謀鈕', '入口找不到', '不在戰場場景'); return { skipped: true }; }
+        const found = (await present({ name: '^BtnTactics$' })) > 0 || (await hasText('^計謀$'));
+        if (!found) {
+          await shot(pg, '06b-tactics-missing');
+          entry('戰場計謀鈕', '入口找不到', '找不到 BtnTactics 節點與文字「計謀」');
+          return { status: '入口找不到' };
+        }
+        const loc = await rm.locate({ name: '^BtnTactics$' }).catch((e) => `locate err ${e}`);
+        const hit = await tryBtn('^BtnTactics$') || await clickText('^計謀$');
+        await sleep(1200);
+        await shot(pg, '06b-tactics-panel');
+        entry('戰場計謀鈕', hit ? '已點開' : '找到但點不到', { locate: JSON.stringify(loc).slice(0, 200) });
+        return { opened: !!hit };
+      });
+    }
+
+    // 7. 自動代打並觀察回合
+    await step('07-battle-observe', async () => {
+      const t0 = Date.now();
+      const limit = opts.maxBattleSec * 1000;
+      let autoPressed = false, maxRound = 0, endedBy = null, lastShotAt = 0;
+      const sampleOnce = async (label) => {
+        try {
+          const m = await pg.metrics();
+          const s = await pg.evaluate(() => {
+            let nodes = 0, sprites = 0, labels = 0;
+            (function f(n) { nodes++; n.components.forEach((c) => { if (c instanceof cc.Sprite) sprites++; if (c instanceof cc.Label) labels++; }); n.children.forEach(f); })(cc.director.getScene());
+            let tex = 0, bytes = 0;
+            cc.assetManager.assets.forEach((v) => { if (v instanceof cc.Texture2D) { tex++; bytes += (v.width || 0) * (v.height || 0) * 4; } });
+            return { scene: cc.director.getScene().name, nodes, sprites, labels, tex, texMB: Math.round(bytes / 1048576) };
+          });
+          const rec = { t: Math.round((Date.now() - t0) / 1000), label, jsHeapMB: Math.round(m.JSHeapUsedSize / 1048576), domNodes: m.Nodes, ...s, pageErrors: summary.pageErrors.length };
+          summary.samples.push(rec);
+          note(`SAMPLE ${JSON.stringify(rec)}`);
+          return rec;
+        } catch (e) {
+          const msg = String(e).slice(0, 200);
+          summary.crash.push({ t: ts(), step: '07', what: 'sample failed', msg });
+          if (/Target closed|Session closed|detached|crash/i.test(msg)) crashed = true;
+          return null;
+        }
+      };
+      while (Date.now() - t0 < limit) {
+        if (crashed) { endedBy = 'crashed'; break; }
+        if ((await scene()) === 'LobbyScene') { endedBy = 'returned-to-lobby'; break; }
+        if (!autoPressed && (await present({ name: '^BtnAuto$', button: true })) > 0) {
+          if (await tryBtn('^BtnAuto$')) { autoPressed = true; summary.clicks.push({ t: ts(), step: '07', what: 'BtnAuto(自動代打)' }); note('auto pressed'); }
+        }
+        const texts = await allText();
+        const rounds = texts.match(/第\s*(\d+)\s*回合/g);
+        if (rounds) {
+          const n = Math.max(...rounds.map((s) => Number(s.match(/\d+/)[0])));
+          if (n > maxRound) { maxRound = n; summary.rounds.push({ t: Math.round((Date.now() - t0) / 1000), round: n }); }
+        }
+        if (/戰報|戰鬥結束|結算|勝利|敗北/.test(texts) && autoPressed && maxRound >= 3 && Date.now() - t0 > 60000) { endedBy = 'review-text'; break; }
+        if (Date.now() - lastShotAt > 30000) { lastShotAt = Date.now(); await sampleOnce('obs'); await shot(pg, `07-battle-r${maxRound}`); }
+        else await sampleOnce('obs');
+        if (maxRound >= 3 && Date.now() - t0 > 60000) { endedBy = endedBy || 'rounds>=3'; break; }
+        await sleep(5000);
+      }
+      if (!endedBy) endedBy = 'time-limit';
+      await shot(pg, '07-battle-end');
+      summary.result = { endedBy, autoPressed, maxRound, scene: await scene().catch(() => null), crashed };
+      return summary.result;
+    });
+
+    // 8. 結算 → 回大廳
+    await step('08-settlement-return-lobby', async () => {
+      const t0 = Date.now();
+      let clicks = 0, dumped = false, settleShot = false;
+      while (Date.now() - t0 < 300000) {
+        if (crashed) throw new Error('page crashed');
+        if (['LobbyScene', 'TitleScene'].includes(await scene())) break;
+        const texts = await allText();
+        if (!settleShot && /戰報|結算|勝利|敗北|戰鬥結束|戰功/.test(texts)) { settleShot = true; await shot(pg, '08-settle-screen'); }
+        if (!dumped && Date.now() - t0 > 90000) { dumped = true; await dumpScreen('08-settle-stuck'); }
+        if (await hasText('點擊畫面繼續')) { await tapCenter('結算-點擊畫面繼續'); continue; }
+        if (await clickConfirm()) { clicks++; summary.clicks.push({ t: ts(), step: '08', what: 'settle-confirm' }); await sleep(1200); continue; }
+        await sleep(2000);
+      }
+      await shot(pg, '08-after-settle');
+      return { settleClicks: clicks, scene: await scene() };
+    });
+
+    // 9. 回大廳後點「推進一季」
+    await step('09-next-season', async () => {
+      const t0 = Date.now(); let clearedPopups = 0, clickedNext = false;
+      while (Date.now() - t0 < 120000) {
+        if (await clickConfirm()) { clearedPopups++; await sleep(1200); continue; }
+        if (await clickText('^推進一季$')) { clickedNext = true; break; }
+        await sleep(1500);
+      }
+      if (!clickedNext) { await dumpScreen('09-next-season-missing'); throw new Error('找不到「推進一季」按鈕'); }
+      await sleep(3000);
+      await shot(pg, '09-after-next-season');
+      return { scene: await scene(), clearedPopups };
+    });
+
+    // 10. 下一季後再次出陣，確認能進戰場
+    await step('10-second-sortie-enters-battle', async () => {
+      const dock = await rm.click({ ucuf: 'lobby-hall-screen.dock-sortie' }, '底欄「出征」(第二次)');
+      await sleep(1200);
+      await rm.click({ name: '^BtnSub', text: '戰場', button: true }, '子選單「戰場」(第二次)');
+      await sleep(2500);
+      await waitUntil(async () => {
+        if ((await scene()) === 'BattleScene') return true;
+        if (await tryBtn(DEPLOY_RE)) { summary.clicks.push({ t: ts(), step: '10', what: 'deploy-btn' }); return false; }
+        if (await rm.tryClick({ name: '.*', text: '^\\s*強行出征\\s*$', button: true }).catch(() => null)) { summary.clicks.push({ t: ts(), step: '10', what: '強行出征' }); return false; }
+        await clickConfirm();
+        return false;
+      }, 180000, '第二次出陣未進入 BattleScene');
+      await sleep(15000);
+      await shot(pg, '10-second-battle');
+      return { dock: !!dock, scene: await scene(), pageErrors: summary.pageErrors.length };
+    });
+
+    // 11. 第二次戰鬥結束後按「再來一場」
+    await step('11-rematch-again', async () => {
+      const t0 = Date.now();
+      let autoP = false;
+      while (Date.now() - t0 < 420000) {
+        if (crashed) throw new Error('page crashed');
+        if (!autoP && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await tryBtn('^BtnAuto$')) autoP = true; }
+        if (/再來一場/.test(await allText())) break;
+        await sleep(4000);
+      }
+      await shot(pg, '11-settle-rematch');
+      const clicked = await clickText('^再來一場$');
+      if (!clicked) { await dumpScreen('11-no-rematch'); throw new Error('結算畫面未見「再來一場」'); }
+      await waitUntil(async () => (await scene()) === 'BattleScene', 180000, '再來一場後未進入 BattleScene');
+      await sleep(8000);
+      await shot(pg, '11-after-rematch');
+      return { scene: await scene(), autoP };
+    });
+
+    // 12. 第二季：結算回大廳
+    const settleToLobby = async (label) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < 300000) {
+        if (crashed) throw new Error('page crashed');
+        const sc = await scene();
+        if (sc === 'LobbyScene') return true;
+        if (sc === 'BattleScene') {
+          if (!summary.autoP2 && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await tryBtn('^BtnAuto$')) summary.autoP2 = true; }
+          if (/再來一場/.test(await allText())) await clickText('^再來一場$');
+        }
+        if (await hasText('點擊畫面繼續')) { await tapCenter(label + '-點擊畫面繼續'); continue; }
+        if (await clickConfirm()) { summary.clicks.push({ t: ts(), step: label, what: 'settle-confirm' }); await sleep(1200); continue; }
+        await sleep(2500);
+      }
+      throw new Error(label + ' 逾時未回大廳');
+    };
+    await step('12-second-battle-to-lobby', () => settleToLobby('12'));
+
+    // 13. 第二次推進一季，觀察季報
+    await step('13-second-advance-season', async () => {
+      const t0 = Date.now(); let clearedPopups = 0;
+      while (Date.now() - t0 < 120000) {
+        if (await clickConfirm()) { clearedPopups++; await sleep(1200); continue; }
+        if (await clickText('^推進一季$')) break;
+        await sleep(1500);
+      }
+      const pe0 = summary.pageErrors.length;
+      await sleep(4000);
+      await shot(pg, '13-season2-after-advance');
+      const texts = await allText();
+      const reportShown = /季報|季結|戰報|季度|本季|年終/.test(texts);
+      if (reportShown) await shot(pg, '13-season-report');
+      summary.season2 = { reportShown, newPageErrors: summary.pageErrors.slice(pe0), clearedPopups };
+      return { scene: await scene(), reportShown, clearedPopups, newPageErrors: summary.pageErrors.length - pe0 };
+    });
+
+    // 14. 第二季後大廳底欄「出征」仍可真滑鼠點到
+    await step('14-lobby-dock-clickable-after-season2', async () => {
+      for (let i = 0; i < 6; i++) { if (!(await clickConfirm())) break; await sleep(1000); }
+      await sleep(1500);
+      const dock = await present({ ucuf: 'lobby-hall-screen.dock-sortie' });
+      if (dock <= 0) { await dumpScreen('14-dock-missing'); throw new Error('第二季後大廳底欄出征不可見'); }
+      await rm.click({ ucuf: 'lobby-hall-screen.dock-sortie' }, '底欄「出征」(第二季後)');
+      await sleep(1500);
+      const subOk = await hasText('戰場');
+      await shot(pg, '14-after-season2-dock');
+      if (!subOk) throw new Error('第二季後點底欄出征沒有出現子選單');
+      return { subOk };
+    });
+
+    // 15. 生活圈「出去逛逛」入口（輔助，不影響核心判定）
+    await step('15-life-street-entry-visible', async () => {
+      const t = await allText();
+      const visible = /出去逛逛/.test(t);
+      await shot(pg, '15-lobby-street-check');
+      let clicked = false;
+      if (visible) {
+        clicked = !!((await rm.tryClick({ name: '^StreetEntryButton$', button: true }).catch(() => null)) || (await clickText('^出去逛逛$')));
+        await sleep(3000);
+        await shot(pg, '15-street-after-click');
+      }
+      if (!visible) entry('出去逛逛', /打完第一場|locked/.test(t) ? '鎖定（未開放）' : '入口找不到', '大廳找不到「出去逛逛」');
+      else entry('出去逛逛', clicked ? '已進入' : '找到但點不到');
+      return { visible, clicked, scene: await scene() };
+    });
+
+    // 15b. 可選：生活圈大街 → 雜貨鋪 → 出售成品 → 季報掛單／買家
+    if (groups.has('life')) {
+      await optional('15b-life-street-shop-sell', async () => {
+        if (!(await hasText('雜貨鋪|市井大街|街坊大街'))) {
+          entry('雜貨鋪', '入口找不到', '大街畫面沒有出現（前一步未進入大街）');
+          return { status: '入口找不到' };
+        }
+        const shop = await clickText('^雜貨鋪$');
+        if (!shop) {
+          await shot(pg, '15b-grocery-missing');
+          entry('雜貨鋪', '入口找不到', '大街找不到文字「雜貨鋪」（life.scene.mkt_grocery）');
+        } else {
+          await sleep(2500);
+          await shot(pg, '15b-grocery');
+          entry('雜貨鋪', '已進入');
+        }
+        // 出售成品：原始碼只查到 MarketListingModel 與交易決策，未查到對應的按鈕文字，標為待實測
+        const sell = await clickText('^(出售|售出|賣出)$');
+        if (sell) { await sleep(1500); await shot(pg, '15b-sell-panel'); entry('出售成品', '已點開'); }
+        else entry('出售成品', '待實測', '文字「出售／售出／賣出」未在 zh-TW.json 與 ui 原始碼查到按鈕，需實機確認入口');
+        const t = await allText();
+        entry('季報掛單與買家', /掛單|買家/.test(t) ? '已見文字' : '待實測', { visible: /掛單|買家/.test(t) });
+        await shot(pg, '15b-after-sell-check');
+        await backToLobby();
+        return { shop: !!shop, sell: !!sell };
+      });
+    }
+
+    // 16. 武將血脈（傳承）分頁（輔助）
+    await step('16-general-detail-bloodline-tab', async () => {
+      const r = { found: false };
+      await clickText('^(返回大廳|返回|返回首頁)$');
+      await sleep(1500);
+      const gen = await clickText('^武將$');
+      await sleep(2500);
+      const card = await rm.tryClick({ name: '^GeneralCard', button: true }).catch(() => null);
+      await sleep(2000);
+      r.tabHit = !!(await clickText('^血脈$'));
+      await sleep(2000);
+      await shot(pg, '16-general-bloodline-tab');
+      r.texts = (await allText()).slice(0, 400);
+      r.navigated = { gen: !!gen, card: !!card };
+      summary.bloodline = r;
+      return r;
+    });
+  } catch (e) {
+    note(`FATAL ${String(e).slice(0, 300)}`);
+    summary.crash.push({ t: ts(), what: 'fatal', msg: String(e).slice(0, 300) });
+  } finally {
+    closing = true;
+    const coreFailed = summary.steps.some((s) => !s.ok && /^(0[1-9]|1[0-6])-/.test(s.name));
+    if (coreFailed || crashed) exitCode = 1;
+    summary.finished = { crashed, exitCode, pageErrors: summary.pageErrors.length, consoleTotal: summary.console.total };
+    fs.writeFileSync(SUMMARY, JSON.stringify(summary, null, 2));
+    await browser.close().catch(() => {});
+    if (server) server.close();
+    note('closed (browser + server) by script cleanup');
+  }
+  console.log(`summary: ${SUMMARY}`);
+  process.exitCode = exitCode;
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
