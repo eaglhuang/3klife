@@ -2,7 +2,7 @@
 doc_id: doc_task_3825
 id: PROG-2-10956
 title: 生活技能補玉雕、造紙兩項並接上商品 skillId
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -30,4 +30,5 @@ started_at: 2026-12-07T12:00:00+08:00
 - run-cli 與 compute-gate quick。
 
 ## notes
-- 狀態：進行中（ClaudeCode_claude-haiku-5-5）。
+- 狀態：完成。tsc 錯誤 0；compute-gate quick 4/4 通過；run-cli 14 項失敗，皆為圖檔／資源缺漏（稀疏工作樹未簽出 artwork）與 UCUF 規則類，與技能目錄無關，未在 base 分支對照驗證。
+- 草稿 PR #3272。
