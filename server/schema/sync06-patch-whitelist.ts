@@ -16,6 +16,7 @@
  */
 
 import { validateEconomyNestedPatch } from './sync06-economy-nested';
+import { checkKnownItemIds, KNOWN_PRODUCT_ITEM_IDS } from './sync06-known-items';
 
 /** PlayerSaveSnapshot 的 頂層欄位（與客戶端存檔定義同步）。 */
 export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
@@ -173,7 +174,10 @@ export function decodeSyncPointerSegments(path: string): string[] {
 }
 
 /** 回傳第一個不合規 patch 的說明；全部合規回傳 null。 */
-export function validateSyncPatchPaths(patches: readonly unknown[]): string | null {
+export function validateSyncPatchPaths(
+    patches: readonly unknown[],
+    knownItemIds: ReadonlySet<string> | null = KNOWN_PRODUCT_ITEM_IDS,
+): string | null {
     for (let index = 0; index < patches.length; index++) {
         const patch = patches[index] as { op?: unknown; path?: unknown } | null;
         if (patch === null || typeof patch !== 'object') return `Patch #${index} is not an object.`;
@@ -188,6 +192,8 @@ export function validateSyncPatchPaths(patches: readonly unknown[]): string | nu
         }
         const nestedIssue = validateEconomyNestedPatch(segments, patch.op, (patch as { value?: unknown }).value);
         if (nestedIssue !== null) return `Patch #${index} ${nestedIssue}`;
+        const itemIssue = checkKnownItemIds(segments, patch.op, (patch as { value?: unknown }).value, knownItemIds);
+        if (itemIssue !== null) return `Patch #${index} ${itemIssue}`;
     }
     return null;
 }

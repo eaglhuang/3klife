@@ -19744,5 +19744,11 @@
     "path": "docs/tasks/PROG-2-10946_task.md",
     "title": "PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3843",
+    "path": "docs/tasks/PROG-2-10964_task.md",
+    "title": "PROG-2-10964 伺服器合法品項白名單",
+    "category": "task"
   }
 ]

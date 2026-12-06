@@ -70,9 +70,9 @@ export function createServerSchemaSync06Suite(): TestSuite {
     suite.test('經濟巢狀欄位：合法值通過', () => {
         const ok = validateSyncPatchPaths([
             { op: 'replace', path: '/economy', value: { treasury: { gold: 100, grain: 50 }, personalGold: { G1: 20 } } },
-            { op: 'replace', path: '/marketListings', value: [{ id: 'L1', sellerId: 'G1', itemId: 'tea', count: 3, unitPriceGold: 10, buyerId: null, createdSeason: 1, settledAt: null }] },
+            { op: 'replace', path: '/marketListings', value: [{ id: 'L1', sellerId: 'G1', itemId: 'ITEM_GOOD_TEA_ROAST', count: 3, unitPriceGold: 10, buyerId: null, createdSeason: 1, settledAt: null }] },
             { op: 'replace', path: '/marketListings/0/count', value: 2 },
-            { op: 'replace', path: '/generalProductStock', value: { G1: { tea: 5 } } },
+            { op: 'replace', path: '/generalProductStock', value: { G1: { ITEM_GOOD_TEA_ROAST: 5 } } },
             { op: 'replace', path: '/lifeSkills', value: { G1: { cooking: 12.5 } } },
         ]);
         assert.isTrue(ok === null, String(ok));
