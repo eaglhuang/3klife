@@ -19420,5 +19420,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10797.md",
     "title": "[PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3764",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10822.md",
+    "title": "[PROG-2-10822] 生活圈地點偶遇（5 區 15 地點，每季每地點 1 次）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3765",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10823.md",
+    "title": "[PROG-2-10823] 生活經濟：雜貨鋪收購庫房成品換銀兩（shop.sell）",
+    "category": "task"
   }
 ]

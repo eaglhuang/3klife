@@ -24198,12 +24198,123 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3764",
+      "id": "PROG-2-10822",
+      "title": "生活圈地點偶遇（5 區 15 地點，每季每地點 1 次）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-06T10:00:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活圈地點偶遇。進入軍事區、文教廟宇區、住宅區、深山秘境、官署區的地點，點按鈕遇到在場一位武將，選 2～3 個選項，結果為好感或銀兩小幅變化並存檔。純邏輯與 Cocos 面板已在 PR #3191（草稿）。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "15 個地點（5 區各 3 處）資料檔含白話台詞與 2～3 選項",
+        "每季每地點 1 次；有待選偶遇時不能再開；換季重置；存檔往返不退次數",
+        "LifeEncounterModel 針對性測試 11 項通過",
+        "尚未接 LifeProtoScene 與四語系，列為接線待辦"
+      ],
+      "deliverables": [
+        "assets/resources/data/life-encounter-events.json",
+        "assets/scripts/ui/life/LifeEncounterModel.ts",
+        "assets/scripts/ui/life/cocos/LifeEncounterPanel.ts",
+        "tests/LifeEncounterModel.test.ts"
+      ],
+      "notes": "2026-12-06 | 狀態: in-progress | 驗證: 針對性測試 11/11；compute-gate quick 4/4；全量 tsc 未跑 | 變更: 補開卡（PR #3191 原無卡檔；卡號沿用 01:00 reservation）| 阻塞: 未接 LifeProtoScene（該檔被他卡鎖）、life.encounter.* 四語系未加（i18n 檔被他卡鎖）",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3765",
+      "id": "PROG-2-10823",
+      "title": "生活經濟：雜貨鋪收購庫房成品換銀兩（shop.sell）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-06T10:30:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活經濟循環第一刀：庫房裡的成品可在雜貨鋪收購換銀兩。收購表與純規則、本機 adapter shop.sell（單價只在權威端查表，扣庫存走物品庫存 port，入銀兩走錢包 credit，帳本記 SHOP_SELL，先入帳再寫庫存）已在 PR #3193（草稿）。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "shop.sell 單價只在權威端查表",
+        "扣庫存與入銀兩同一筆交易，失敗整筆不生效，帳本記 SHOP_SELL",
+        "LifeMarketSell 針對性測試 11 項通過",
+        "Cocos 出售面板與 setLifeMarketSellConfig 啟動接線列為待辦"
+      ],
+      "deliverables": [
+        "assets/resources/data/life-market-sell.json",
+        "assets/scripts/shared/item/LifeMarketSellRules.ts",
+        "assets/scripts/core/api/localserver/ShopSellCommands.ts",
+        "assets/scripts/core/api/localserver/createLocalApi.ts",
+        "assets/scripts/shared/api/ApiCommands.ts",
+        "assets/scripts/ui/life/LifeMarketSellController.ts",
+        "tests/LifeMarketSell.test.ts"
+      ],
+      "notes": "2026-12-06 | 狀態: in-progress | 驗證: LifeMarketSell 11/11；未跑全量 tsc、run-cli、compute-gate（heavy.lock 佔用）| 變更: 補寫卡檔（卡號 10823 由 d07 reservation 保留；PR #3193 草稿）| 阻塞: 出售面板節點未做（LifeShopGamePanel／LifeProtoScene 被他卡鎖）；收購數值暫定待 PM 確認；PR #3190 亦引用 10823，撞號待其改號",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 30,
+    "in_progress": 32,
     "open": 118,
-    "total": 545
+    "total": 547
   }
 }
