@@ -24260,6 +24260,58 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10853",
+      "title": "生活經濟：城池特產 NPC 補位純函式（§七-4）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-06T12:15:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/03 口述 §七-4 實作 NPC 補位數量純函式 max(0,min(3,5-在城活躍武將))，數值進 npc-backfill.provisional.json；純邏輯，不接畫面、不改戰場／傳承／學府檔。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "computeNpcBackfillCount 依公式遞減、5 人以上歸 0、上限 3",
+        "tests/NpcBackfill.test.ts 全數通過",
+        "tsc -p tsconfig.test.json --noEmit 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/economy/NpcBackfill.ts",
+        "assets/resources/data/npc-backfill.provisional.json",
+        "tests/NpcBackfill.test.ts"
+      ],
+      "notes": "2026-12-06 | 狀態: in-review | 驗證: NpcBackfill.test.ts 5/5；tsc 全量 exit 0（未在 heavy.lock 下跑，見 PR）；輕量 tsc 0 錯；eslint 0；compute-gate quick 4/4 | 變更: 草稿 PR（純邏輯，無畫面） | 阻塞: 無；接線待掛單系統",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [
+          "在城活躍武將人數"
+        ],
+        "output": [
+          "本城 NPC 補位筆數"
+        ],
+        "validation_cmd": "npx ts-node --transpile-only --project tsconfig.test.json -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/NpcBackfill.test.ts",
+        "rollback_hint": "git revert <commit>",
+        "execution_steps": [
+          "新增純函式與設定檔",
+          "補單元測試並跑 tsc／compute-gate"
+        ]
+      }
     }
   ],
   "summary": {
