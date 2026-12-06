@@ -19492,5 +19492,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10860.md",
     "title": "[PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3809",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10881.md",
+    "title": "[PROG-2-10881] 戰場左側虎符卡列正式 UI 面板",
+    "category": "task"
   }
 ]
