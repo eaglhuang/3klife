@@ -25,13 +25,13 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
     const cfg = loadConfig();
     const fixedRng = (v: number) => () => v;
 
-    suite.test('資料：JSON 通過驗證，五項技能齊全，時限 30 秒', () => {
+    suite.test('資料：JSON 通過驗證，七項技能齊全，時限 30 秒', () => {
         assert.equals('LIFE_SKILL_PRACTICE_MINI', cfg.id);
         assert.equals(30, cfg.durationSecMax);
         assert.equals(1.5, cfg.outcomeMultipliers.success);
         assert.equals(1.0, cfg.outcomeMultipliers.draw);
         assert.equals(0.5, cfg.outcomeMultipliers.fail);
-        assert.equals(6, Object.keys(cfg.games).length);
+        assert.equals(7, Object.keys(cfg.games).length);
     });
 
     // 鍛造：success ≥4、draw ≥2、其餘 fail
@@ -136,7 +136,15 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
         assert.equals(30 + 10, r1.exp);
     });
 
-    suite.test('resolvePractice：六項技能皆可跑通，結果落在 [fail base, success max]', () => {
+    // 採買：好區段（最佳總值）成功、八成到九成五平手、超重失敗（與商店 mkt_grocery 同門檻）
+    suite.test('採買：最佳總值為成功，八成以上為平手，超重為失敗', () => {
+        assert.equals('success', judgePractice(cfg, { game: 'pack', tier: 'good', overweight: false }));
+        assert.equals('draw', judgePractice(cfg, { game: 'pack', tier: 'ok', overweight: false }));
+        assert.equals('fail', judgePractice(cfg, { game: 'pack', tier: 'bad', overweight: false }));
+        assert.equals('fail', judgePractice(cfg, { game: 'pack', tier: 'good', overweight: true }));
+    });
+
+    suite.test('resolvePractice：七項技能皆可跑通，結果落在 [fail base, success max]', () => {
         const rng = makeRng('seed-all-games');
         const perfs = [
             { game: 'smithing' as const, hits: 4 },
@@ -145,8 +153,9 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
             { game: 'medicine' as const, picked: 2, correct: 2, harmful: 0 },
             { game: 'calligraphy' as const, strokesDone: 3, strokesClean: 3, inkBroken: false },
             { game: 'tea' as const, tier: 'good' as const, spilled: false },
+            { game: 'pack' as const, tier: 'ok' as const, overweight: false },
         ];
-        const expected = ['success', 'draw', 'draw', 'success', 'success', 'success'];
+        const expected = ['success', 'draw', 'draw', 'success', 'success', 'success', 'draw'];
         perfs.forEach((p, i) => {
             const r = resolvePractice(cfg, p, rng);
             assert.equals(expected[i], r.outcome, `第 ${i} 項結果`);

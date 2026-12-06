@@ -6,7 +6,8 @@
     "cooking": "cooking_brew",
     "medicine": "herbal",
     "calligraphy": "calligraphy",
-    "tea": "music_tea"
+    "tea": "music_tea",
+    "pack": "trading"
   },
   "limits": {
     "cookRounds": 3,
