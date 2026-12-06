@@ -61,6 +61,34 @@ export function buildListingBoardScreen(
     return { view, summaryText, emptyText, moreText };
 }
 
+/** 名冊條目（只取查名需要的欄位）。 */
+export interface ListingBoardRosterEntry {
+    id: string;
+    name: string;
+}
+
+/**
+ * 組看板的名稱查詢：武將名由名冊查（sellerId 即 generalId）；查無回 undefined，列文字改用通用稱呼。
+ * 品名走既有成品 i18n 鍵 life.shop_game.item.<id>；譯文等於鍵本身代表查無，同樣回 undefined。
+ */
+export function buildListingBoardLabels(
+    roster: readonly ListingBoardRosterEntry[],
+    t: ListingBoardTranslate,
+): ListingBoardLabels {
+    const names = new Map<string, string>();
+    for (const entry of roster) {
+        if (entry.id && entry.name) names.set(entry.id, entry.name);
+    }
+    return {
+        generalName: (generalId) => names.get(generalId),
+        itemName: (itemId) => {
+            const key = `life.shop_game.item.${itemId}`;
+            const s = t(key);
+            return s === key ? undefined : s;
+        },
+    };
+}
+
 /** 一列的顯示文字：賣家、品名、數量、單價。 */
 export function formatListingRowText(
     row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number },
