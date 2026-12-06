@@ -137,6 +137,8 @@ export interface IDeployRuntimeLike {
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
     setEnemyThinkingVisible?(visible: boolean): void;
+    /** 我方全滅的規劃階段：常駐「請先部署」提示（靠近兵種卡），部署後收起（PROG-2-10812） */
+    setNeedDeployHintVisible?(visible: boolean): void;
     setTroopSlotButtonsVisible(visible: boolean): void;
     registerDragDropCallback(callback: (x: number, y: number) => void): void;
     /** 拖曳中回報手指螢幕座標；結束拖曳時回報 null（PROG-2-1880） */
@@ -164,6 +166,8 @@ export interface IBattleScenePanelLike {
     setDuelLocked?(locked: boolean, lockedText?: string): void;
     /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
     setEndTurnLocked?(locked: boolean): void;
+    /** 結束回合被擋時兵種卡列輕閃一下，提醒先部署（PROG-2-10812）；重用既有節點 */
+    flashTroopCards?(): void;
     appendLog(text: string): void;
     actionCommandComposite?: any;
     actionCommandPanel?: any;
