@@ -48,7 +48,7 @@ import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalis
 import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
-import { TerrainFeedbackTracker } from '../../core/systems/TerrainAptitudeFeedback';
+import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/TerrainAptitudeFeedback';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
 import { finalizeQuickResolve, quickResolveOutcome } from '../runtime/BattleAutoResolve';
 import { deployedTroopsOf, quickResolveConfig, resolveEnemyReserve, type QuickResolveStage } from '../../core/systems/QuickResolveGate';
@@ -1095,7 +1095,7 @@ export class BattleUIBridge {
 
   /**
    * 部隊踏上所屬主將適性 S、A 或 D 的地形時飄字（戰場適性 §E-10，PROG-2-1850）。
-   * PROG-2-10803：敵方部隊也飄，依敵方主將適性判斷；敵方字前綴「敵」以分陣營。同一部隊同一地形每場仍只飄一次，不另加飄字節流。
+   * PROG-2-10803：敵方部隊也依敵方主將適性判斷。PROG-2-10839：敵方改為名牌旁小標（只 S、D），不再飄字；我方維持飄字，同一部隊同一地形每場一次。
    */
   private _showTerrainFeedback(unitId: string, faction: Faction, data: { lane: number; depth: number; fromLane: number; fromDepth: number }): void {
     const c = this.ctx;
@@ -1104,8 +1104,13 @@ export class BattleUIBridge {
     const to = state?.getCell(data.lane, data.depth)?.terrain;
     if (!state || !from || !to) return;
     const grade = terrainGradeOf(battleAptitudeProfileOf(state.getGeneral(faction)), to);
+    // 敵方（PROG-2-10839）：不飄字，改在名牌旁顯示極強／極差小標；站在其他地形就收起來
+    if (faction === Faction.Enemy) {
+      c.unitRenderer?.setTerrainAptitudeTag(unitId, terrainTagGradeOf(grade));
+      return;
+    }
     const text = this.terrainFeedback.onMoved(unitId, from, to, grade, TERRAIN_LABEL[to]);
-    if (text) c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, faction === Faction.Enemy ? `敵 ${text}` : text);
+    if (text) c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, text);
   }
 
   private _onUnitDied(data: { unitId: string; name?: string; lane: number; depth: number; faction: Faction; type: TroopType }): void {
