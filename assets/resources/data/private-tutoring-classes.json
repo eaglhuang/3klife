@@ -1,0 +1,9 @@
+{
+  "_comment": "武將私塾今日開班樣本（PROG-2-10831，數值為佔位，依規格 shard-a 第 3、4 章：一般班 40、幼幼班 20 為基礎學費，師資倍率待接）。enrolledCount 為他人已報名人數。",
+  "classes": [
+    { "classId": "pt_zhao_yun_general", "teacherGeneralId": "zhao_yun", "teacherName": "趙雲", "teacherAlive": true, "classType": "general", "tuitionSilver": 100, "maxStudents": 6, "enrolledCount": 2 },
+    { "classId": "pt_zhuge_liang_toddler", "teacherGeneralId": "zhuge_liang", "teacherName": "諸葛亮", "teacherAlive": true, "classType": "toddler", "tuitionSilver": 20, "maxStudents": 6, "enrolledCount": 5 },
+    { "classId": "pt_huang_yueying_art", "teacherGeneralId": "huang_yue_ying", "teacherName": "黃月英", "teacherAlive": true, "classType": "art_specialty", "tuitionSilver": 60, "maxStudents": 4, "enrolledCount": 4 },
+    { "classId": "pt_cai_wenji_general", "teacherGeneralId": "cai_wenji", "teacherName": "蔡文姬", "teacherAlive": true, "classType": "general", "tuitionSilver": 40, "maxStudents": 6, "enrolledCount": 0 }
+  ]
+}
