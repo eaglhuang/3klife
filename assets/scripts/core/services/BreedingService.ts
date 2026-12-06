@@ -13,7 +13,7 @@
  */
 import type { GeneralConfig } from '../models/GeneralUnit';
 import type { RosterStore } from '../managers/GameSession';
-import { BloodlineGraph, PEDIGREE_SLOTS } from './BloodlineGraph';
+import { BloodlineGraph, PEDIGREE_SLOTS } from './LegacyBloodlineBridge';
 import { diversityOfPair } from '../systems/DiversityFactor';
 import { hiddenGoldsOf, type HiddenLineageReport, type PedigreeProbeReport } from '../systems/PedigreeProbe';
 import { normalizeRosterRoles } from '../systems/RosterRoleLoad';

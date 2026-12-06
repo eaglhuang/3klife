@@ -15,7 +15,7 @@
  * 並從 session 讀取目前回合、精力與教官站位來更新畫面。
  */
 import { performNurtureRite, ritesDue, type NurtureRiteResult } from '../systems/EnrollmentRites';
-import { performBloodlineResonance, type BloodlineResonanceResult } from '../systems/BloodlineResonance';
+import { performBloodlineResonance, type BloodlineResonanceResult } from './LegacyBloodlineBridge';
 import type { MentorCard } from '../models/MentorCard';
 import type { RosterStore } from '../managers/GameSession';
 import { GameTimeMode } from '../systems/GameClock';
@@ -50,7 +50,7 @@ import {
     type InheritedUltimate,
 } from '../systems/ChildUltimateAwaken';
 import { INSPIRE_BURST_RATE_BONUS, InspireContext, rollInspireRound } from '../systems/MentorInspiration';
-import { isBloodlineGuaranteedRound, isBloodlineMatch } from '../systems/BloodlineGuarantee';
+import { isBloodlineGuaranteedRound, isBloodlineMatch } from './LegacyBloodlineBridge';
 import { GENERAL_STATUS_DEAD } from '../systems/GeneralAging';
 import { FactorAwakenedEvent, nurturePeekChance, rollNurtureAwakening } from '../systems/FactorAwakening';
 import { getMarriageVitalityRules } from '../systems/MarriageVitality';

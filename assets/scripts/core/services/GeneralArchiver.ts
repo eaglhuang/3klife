@@ -17,7 +17,7 @@
 
 import { DataStorageAdapter } from '../storage/DataStorageAdapter';
 import { SpiritCard, DeathContext } from '../models/SpiritCard';
-import { applyBloodlineInfusion } from '../systems/BloodlineInfusion';
+import { applyBloodlineInfusion } from './LegacyBloodlineBridge';
 import {
     GeneralLifecycleClass,
     classifyGeneral,
