@@ -346,6 +346,25 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
     });
 
+    suite.test('季事件打斷點：借用 A／B 按鈕二選一，顯示事件名與兩個選項，並顯示心情數值', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        snap.pendingInterrupt = 'SEASON_EVENT';
+        snap.interruptOptions = ['A', 'B'];
+        snap.seasonEventPending = 'SE_STUDY_CIRCLE';
+        snap.mood = 80;
+        const view = sessionView({ snapshot: snap, childName: '少主', mode: 'interrupt', settle: null, notice: '', pickedCards: [] });
+        assert.equals('同窗讀書會', view.texts.acGimmickTitle);
+        assert.equals('加入讀書會', view.texts.acEventALabel);
+        assert.equals('回舍安歇', view.texts.acEventBLabel);
+        assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
+        assert.isFalse(view.actives.acInterruptBox);
+        assert.isFalse(view.enabled.btnAcRest);
+        assert.contains(view.texts.acSessEnergy, '心情 80（絕佳）');
+    });
+
     suite.test('PROG-2-9609 開局義子（adoptSource=starter）：14 歲納入名冊且差 1 年被擋，滿 15 歲解鎖入學', async () => {
         resetAcademyEnrollRules();
         const starterZhaoyun: AcademyChildLike = {

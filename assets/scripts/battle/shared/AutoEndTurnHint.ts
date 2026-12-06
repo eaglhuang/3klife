@@ -26,3 +26,12 @@ export interface EndTurnLockState {
 export function isEndTurnLocked(state: EndTurnLockState): boolean {
     return state.autoEndPending || state.autoAdvancing;
 }
+
+/**
+ * 出陣（單挑）鈕文字：未鎖定顯示「出陣」；鎖定時只顯示單行鎖定文字（PROG-2-10828）。
+ * 不再用換行拼「出陣\n鎖定」，避免按鈕內兩行擠壓。
+ */
+export function duelButtonLabel(name: string, locked: boolean, lockedText: string, fallbackLocked: string): string {
+    if (!locked) return name;
+    return lockedText || fallbackLocked;
+}
