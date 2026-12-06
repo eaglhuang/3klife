@@ -33,7 +33,7 @@
           "BtnCollapse",
           "BtnSetting"
         ],
-        "maxScale": 1.8
+        "maxScale": 1
       },
       {
         "node": "BtnLogToggle",

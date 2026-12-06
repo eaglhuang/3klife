@@ -219,15 +219,11 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         }
     });
 
-    suite.test('側欄 BtnAuto／BtnSetting 與行動群 DuelBtn 熱區最短邊達 44 CSS px', () => {
+    suite.test('側欄群放大上限為 1（不向上方頂欄與智謀條延伸，避免蓋住天氣標籤與右上條）', () => {
         const cfg = parseBattleTouchEnlargeConfig(dataJson);
-        const s = designToScreenScale(812, 375, 1920, 1080, false);
-        const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
-        const sideK = s * computeTouchEnlargeScale(s, 72, cfg, groupsFor(cfg, 'BattleLogComposite')[0].maxScale);
-        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', sideK, cfg, 'BattleLogComposite');
-        for (const r of [log.hits.BtnAuto, log.hits.BtnSetting, action.hits.DuelBtn]) {
-            assert.equals(true, Math.min(r.w, r.h) >= 44);
-        }
+        const side = groupsFor(cfg, 'BattleLogComposite')[0];
+        assert.equals('SidePanelRoot', side.node);
+        assert.equals(1, side.maxScale);
     });
 
     return suite;
