@@ -47,6 +47,7 @@ import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
+import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
 import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/TerrainAptitudeFeedback';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
@@ -252,6 +253,8 @@ export class BattleUIBridge {
   /** 上一次寫進日誌的軍師摘要（PROG-2-1744），內容沒變就不重寫 */
   private _lastStrategistLine = '';
   private _foodEmptyLogged = false;
+  /** 教學浮窗與敵軍來襲橫幅排隊狀態（同畫面一次只一個提示，教學優先） */
+  private _laneBannerQueue: LaneBannerQueueState = INITIAL_LANE_BANNER_QUEUE;
   /** 推薦戰法檢核（PROG-2-1763）：每個關卡只查一次；缺口帶進軍師 HUD 的對策缺口欄 */
   private _loadoutCheckedFor: string | null = null;
   private _loadoutGaps: string[] = [];
@@ -459,6 +462,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.TroopCounterLine,        (line: string) => { this.appendLog(line); }),
       svc.event.on(EVENT_NAMES.AptitudeDialogue,        this._onAptitudeDialogue.bind(this)),
       svc.event.on(EVENT_NAMES.ShowToast,               this._onShowToast.bind(this)),
+      svc.event.on('first-battle-guide-open',           (open: boolean) => this._onTutorialCardOpen(!!open)),
       // 工兵攻城（PROG-2-1868）：堡壘血量原本只在除錯面板看得到，受損時寫進戰報
       svc.event.on(EVENT_NAMES.FortressDamaged,         this._onFortressDamaged.bind(this)),
       // Buff/Debuff 飄字（主戰場UI規格書 §3.2，PROG-2-1869）
@@ -2136,9 +2140,22 @@ export class BattleUIBridge {
     playBattleAudio(BATTLE_AUDIO_CUE.fortressDamaged);
   }
 
-  private _onShowToast(data: { text: string; duration?: number }): void {
+  private _onShowToast(data: { text: string; duration?: number; laneBanner?: boolean }): void {
     if (!data?.text) return;
+    // 敵軍來襲等教學橫幅：教學浮窗展開時排隊，避免兩個提示同框
+    if (data.laneBanner) {
+      const step = stepLaneBannerQueue(this._laneBannerQueue, { type: 'banner', item: { text: data.text, duration: data.duration } });
+      this._laneBannerQueue = step.state;
+      if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
+      return;
+    }
     this.ctx.deployRuntime?.showToast(data.text, data.duration);
+  }
+
+  private _onTutorialCardOpen(open: boolean): void {
+    const step = stepLaneBannerQueue(this._laneBannerQueue, { type: 'card', open });
+    this._laneBannerQueue = step.state;
+    if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
   }
 
   private _onRequestGeneralQuickView(req: { side: 'player' | 'enemy'; isEnemy: boolean }): void {

@@ -1930,7 +1930,7 @@ export class BattleController {
           announce: (line) => services().event.emit(EVENT_NAMES.BattleSkillNotice, line),
           guide: (line) => {
             services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
-            services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3 });
+            services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3, laneBanner: true });
           },
         });
         return {};
