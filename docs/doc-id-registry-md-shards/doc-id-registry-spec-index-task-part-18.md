@@ -107,3 +107,4 @@
 | `doc_task_3772` | docs/agent-briefs/tasks/PROG/PROG-2-10829.md | [PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕 |
 | `doc_task_3773` | docs/agent-briefs/tasks/PROG/PROG-2-10839.md | [PROG-2-10839] 敵方地形適性提示改為名牌小標 |
 | `doc_task_3774` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
+| `doc_task_3788` | docs/tasks/PROG-2-10895_task.md | PROG-2-10895 生活線硬寫字串改走 i18n 四語系 |

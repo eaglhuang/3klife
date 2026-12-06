@@ -55,7 +55,7 @@ export function createLifeSkillHighPerksSuite(): TestSuite {
         assert.equals(0.036, p.battle.values.duelBreakPerStar, '3★ 應為 0.036');
         assert.isTrue(p.battle.provisional, '戰場區標暫定');
         assert.equals(HIGH_PERK_BATTLE_NOTE, p.battle.note, '標記文字');
-        assert.equals('待戰場專家確認', p.battle.note, '標記文字需為待戰場專家確認');
+        assert.equals('life.perk.battleNote.pending', p.battle.note, '標記文字需為待戰場專家確認的 i18n key');
     });
 
     suite.test('星數上限為 5★，超過不再增加', () => {
