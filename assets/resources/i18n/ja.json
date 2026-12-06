@@ -1818,6 +1818,8 @@
   "battle.deploy.sheet.btn.ok": "わかった",
   "battle.deploy.sheet.btn.info": "兵種情報",
   "battle.deploy.redirected": "{0}に変更しました。盤面にドラッグして出陣。",
+  "battle.deploy.mode.general": "武将出陣：光る緑のマスをタップして配置（出兵口のみ）",
+  "battle.deploy.tapHint": "カードを押したまま緑のマスへドラッグして配置。タップでは出陣しません。",
   "ui.seasonNews.title": "三国新聞",
   "ui.seasonNews.edition": "第{0}号・{1}",
   "ui.seasonNews.hint": "タップで閉じる",
