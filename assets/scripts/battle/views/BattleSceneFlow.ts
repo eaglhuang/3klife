@@ -4,6 +4,7 @@ import { playTurnBannerOn } from './TurnBannerPresenter';
 import { Faction } from '../../core/config/Constants';
 import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from './BattleTr';
 import type { BattleController } from '../controllers/BattleController';
 import { buildBattleHandLoadout, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
@@ -143,7 +144,7 @@ export class BattleSceneFlow {
 
     const battleLogPanel = this.ctx.getBattleLogPanel();
     battleLogPanel?.clear();
-    battleLogPanel?.append(`重新開始：第 ${snap.turn} 回合，糧草 ${snap.playerFood}`);
+    battleLogPanel?.append(battleTr('battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood));
     for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) battleLogPanel?.append(line);
     // 照軍師建議再戰（PROG-2-9712）：開場把提醒寫進戰報並跳提示
     const tip = consumeBattleTip();
@@ -181,7 +182,7 @@ export class BattleSceneFlow {
     const ctrl = this.ctx.getCtrl();
     if (!ctrl) return;
 
-    const summary = buildSceneGambitSummary(ctrl.state.battleTactic);
+    const summary = buildSceneGambitSummary(ctrl.state.battleTactic, battleTr);
     const hud = this.ctx.getHUD();
     if (!summary) {
       hud?.clearPersistentStatus();
@@ -195,6 +196,6 @@ export class BattleSceneFlow {
 
     this.ctx.getBoardRenderer()?.playSceneGambitPulse(ctrl.state, ctrl.state.battleTactic);
     this.ctx.getBattleLogPanel()?.append(`【${summary.label}】${summary.description}`);
-    this.ctx.getDeployRuntime()?.showToast(`${summary.label}已生效`, 1.8);
+    this.ctx.getDeployRuntime()?.showToast(battleTr('battle.toast.effect_applied', '{0}已生效', summary.label), 1.8);
   }
 }
