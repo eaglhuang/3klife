@@ -19438,5 +19438,11 @@
     "path": "docs/tasks/PROG-2-10826_task.md",
     "title": "PROG-2-10826 戰報回合行英文仍是中文改走 i18n",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3770",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10842.md",
+    "title": "[PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組",
+    "category": "task"
   }
 ]
