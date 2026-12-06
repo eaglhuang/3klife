@@ -90,6 +90,8 @@ import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
 import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
+/** 點一下的最大位移（螢幕像素）；超過視為拖曳，不開格子說明（PROG-2-10858） */
+const TILE_BUFF_TAP_SLOP_PX = 14;
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges } from '../shared/DuelPresentationCore';
@@ -265,6 +267,8 @@ export class BattleUIBridge {
   /** 本場是否已提示過「剛部署的部隊下回合才行動」（PROG-2-9302，只提示一次避免洗版） */
   private _deployNextTurnHintShown = false;
   private readonly unsubs: (() => void)[] = [];
+  /** 最近一次按下的螢幕座標（PROG-2-10858：區分點一下與拖曳） */
+  private _pressAt: { x: number; y: number } | null = null;
   /** 本場我方的戰場特定動作（騎兵衝鋒、背刺…），戰後交給覺醒判定 */
   private readonly specialActions = new BattleSpecialActionTracker();
   /** 我方主將帶隊的單場表現（擊殺 / 傷害 / 承傷 / 治療），戰後寫進戰績（PROG-2-0072） */
@@ -518,6 +522,10 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this));
+    input.on(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this);
+    this.unsubs.push(() => input.off(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this));
+    input.on(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this);
+    this.unsubs.push(() => input.off(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this));
     input.on(Input.EventType.KEY_UP, this._onGlobalKeyUp, this);
     this.unsubs.push(() => input.off(Input.EventType.KEY_UP, this._onGlobalKeyUp, this));
   }
@@ -2024,12 +2032,55 @@ export class BattleUIBridge {
 
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
     const loc = ev.getLocation();
+    this.handleTileBuffTap(loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
     const loc = ev.getLocation();
+    this.handleTileBuffTap(loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /** 按下位置（TOUCH_START／MOUSE_DOWN）：用來分辨「點一下」與拖曳部署（PROG-2-10858） */
+  private _onGlobalBoardPress(ev: EventTouch | EventMouse): void {
+    const loc = ev.getLocation();
+    this._pressAt = { x: loc.x, y: loc.y };
+  }
+
+  /**
+   * 點空格子看 buff 格說明（PROG-2-10858）。只在不衝突的情境觸發：
+   * 放置／選目標／回合推進／單挑／奧義演出中都不處理；位移超過點擊範圍視為拖曳，不處理；
+   * 格子上有單位（已吃到或站著）或沒有 buff 格時收起小卡。
+   */
+  private handleTileBuffTap(screenX: number, screenY: number): void {
+    const press = this._pressAt;
+    this._pressAt = null;
+    const renderer = this.ctx.unitRenderer;
+    if (!renderer) return;
+    if (isUltCutinPlaying() || this.ctx.skillTargetingFlow?.isPending) return;
+    if (this.ctx.ctrl?.isWaitingDuelPlacement || this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive) return;
+    if (!press || Math.hypot(screenX - press.x, screenY - press.y) > TILE_BUFF_TAP_SLOP_PX) return;
+    const cell = this.ctx.raycastBoardCell?.(screenX, screenY) ?? null;
+    const state = this.ctx.ctrl?.state;
+    const buff = cell && state ? state.getTileBuff(cell.lane, cell.depth) : null;
+    if (!cell || !state || !buff || state.getCell(cell.lane, cell.depth)?.occupantId) {
+      renderer.hideTileBuffInfo();
+      return;
+    }
+    const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
+    const badge = tileBuffBadgeOf(buff);
+    const statName = t(`ui.battle.tile_buff.card.stat.${buff.stat}`);
+    const title = badge.rare
+      ? t(badge.isDebuff ? 'ui.battle.tile_buff.card.title.rare_debuff' : 'ui.battle.tile_buff.card.title.rare_gain')
+      : t(badge.isDebuff ? 'ui.battle.tile_buff.card.title.debuff' : 'ui.battle.tile_buff.card.title.gain');
+    renderer.showTileBuffInfo(cell, {
+      title,
+      amount: t('ui.battle.tile_buff.card.amount', statName, badge.amountText),
+      effect: t(buff.op === 'mul' ? 'ui.battle.tile_buff.card.effect_mul' : 'ui.battle.tile_buff.card.effect_div', statName, String(badge.amountText.slice(1))),
+      source: t('ui.battle.tile_buff.card.source'),
+      isDebuff: badge.isDebuff,
+    });
   }
 
   private handleBoardRelease(screenX: number, screenY: number): void {
