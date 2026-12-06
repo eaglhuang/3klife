@@ -19528,5 +19528,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
     "title": "[PROG-2-10874] 戰場天氣視覺補強",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3842",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10875.md",
+    "title": "[PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震",
+    "category": "task"
   }
 ]
