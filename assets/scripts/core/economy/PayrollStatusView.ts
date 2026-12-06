@@ -86,3 +86,24 @@ export function arrearsBadgeView(
     const danger = arrears > 0 && (person.warned || person.loyalty <= config.departLoyaltyThreshold);
     return { visible, tone: danger ? 'danger' : 'owed', arrears };
 }
+
+/**
+ * 大廳府庫條旁的欠薪徽章（全名冊彙總）：挑出最需要注意的一位武將。
+ * 排序：快離職（danger）優先，其次欠薪季數較多者；沒有任何武將達門檻則 visible 為 false。
+ */
+export function rosterArrearsBadgeView(
+    payees: readonly { loyalty: number; arrears: number; warned: boolean }[],
+    config: SeasonPayrollConfig,
+    params: PayrollStatusUiParams,
+): ArrearsBadgeView {
+    let worst: ArrearsBadgeView = { visible: false, tone: 'owed', arrears: 0 };
+    for (const person of payees) {
+        const view = arrearsBadgeView(person, config, params);
+        if (!view.visible) continue;
+        const beats = !worst.visible
+            || (view.tone === 'danger' && worst.tone !== 'danger')
+            || (view.tone === worst.tone && view.arrears > worst.arrears);
+        if (beats) worst = view;
+    }
+    return worst;
+}
