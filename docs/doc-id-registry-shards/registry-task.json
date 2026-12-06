@@ -19044,6 +19044,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3598",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md",
+    "title": "[PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3599",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
     "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
@@ -19119,12 +19125,6 @@
     "id": "doc_task_3620",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
     "title": "[PROG-2-10643] 戰場跳字重疊修復",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3598",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md",
-    "title": "[PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件",
     "category": "task"
   },
   {
@@ -19314,9 +19314,27 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3702",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10795.md",
+    "title": "[PROG-2-10795] 市井大街店面小玩法接進主遊戲（4 家，#3116 移植）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3708",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
     "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3712",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10815.md",
+    "title": "[PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3737",
+    "path": "docs/tasks/PROG-2-10816_task.md",
+    "title": "PROG-2-10816 推進一季季報開啟時當機",
     "category": "task"
   },
   {
@@ -19428,27 +19446,75 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3762",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10830.md",
+    "title": "[PROG-2-10830] 市井大街 Q 版市民層",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3763",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
     "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
     "category": "task"
   },
   {
-    "id": "doc_task_3702",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10795.md",
-    "title": "[PROG-2-10795] 市井大街店面小玩法接進主遊戲（4 家，#3116 移植）",
+    "id": "doc_task_3764",
+    "path": "docs/agent-briefs/tasks/PROG/P23-C03.md",
+    "title": "[P23-C03] 包23 C03 兩城切換接上大廳城池卡",
     "category": "task"
   },
   {
-    "id": "doc_task_3712",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10815.md",
-    "title": "[PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店",
+    "id": "doc_task_3765",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
+    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
     "category": "task"
   },
   {
-    "id": "doc_task_3762",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10830.md",
-    "title": "[PROG-2-10830] 市井大街 Q 版市民層",
+    "id": "doc_task_3766",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10727.md",
+    "title": "[PROG-2-10727] 市井大街建築點擊無反應＋練習場景無人提示＋郊外渡口缺席（公開試玩 QA）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3767",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10749.md",
+    "title": "[PROG-2-10749] 名冊欄位點擊白話說明（新手名詞）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3768",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10752.md",
+    "title": "[PROG-2-10752] 首年「今天三件事」小卡",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3769",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10834.md",
+    "title": "[PROG-2-10834] 生活經濟：市場物價波動純邏輯與資料檔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3770",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10837.md",
+    "title": "[PROG-2-10837] 雜貨鋪出售成品面板（Cocos）＋行情接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3771",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10838.md",
+    "title": "PROG-2-10838 府庫常駐顯示與個人欠薪狀態",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3772",
+    "path": "docs/tasks/PROG-2-10826_task.md",
+    "title": "PROG-2-10826 戰報回合行英文仍是中文改走 i18n",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3773",
+    "path": "docs/tasks/PROG-2-10872_task.md",
+    "title": "PROG-2-10872 生活線 i18n 缺漏補齊與硬寫字串盤點",
     "category": "task"
   }
 ]
