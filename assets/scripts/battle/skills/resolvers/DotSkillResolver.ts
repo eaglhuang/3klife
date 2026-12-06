@@ -27,7 +27,8 @@ export class DotSkillResolver implements BattleSkillResolver {
       return { requestId, battleSkillId: request.battleSkillId, applied: false, blockedReason: 'no-target', deltas: [], battleLogLines: [] };
     }
 
-    const ratio = POISON_MAX_HP_RATIO;
+    // 毒箭預設 POISON_MAX_HP_RATIO；profile 有 burnMaxHpRatio 時改用（都督符燃燒 3%，PROG-2-10886）
+    const ratio = profile.burnMaxHpRatio ?? POISON_MAX_HP_RATIO;
     const turns = profile.statusTurns ?? 2;
     const deltas: SkillExecutionResult['deltas'] = [];
     const battleLogLines: string[] = [];

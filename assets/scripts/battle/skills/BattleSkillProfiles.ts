@@ -45,6 +45,10 @@ export interface BattleSkillProfile {
   healMissingRatio?: number;
   /** 精銳突擊：衝鋒傷害倍率（PROG-2-0751，規格 2.0） */
   chargeMultiplier?: number;
+  /** 強擊突刺（神威符）：衝鋒距離每多 1 格傷害 +此值（第 1 格不加），累計上限見 chargeStepCap */
+  chargeStepBonus?: number;
+  /** 強擊突刺：衝鋒步進加成的累計上限（神威符規格 +40%） */
+  chargeStepCap?: number;
   /** 依天氣的傷害倍率（PROG-2-1698 夜襲：夜晚 ×1.5）；未列的天氣不變 */
   weatherDamageMultiplier?: Readonly<Partial<Record<Weather, number>>>;
   /** 首回合傷害倍率（PROG-2-0773 威震華夏）：戰鬥第 1 回合傷害 × 此值 */
@@ -53,6 +57,8 @@ export interface BattleSkillProfile {
   resetSelfOnKill?: boolean;
   /** 毒箭：每回合扣目標最大 HP 的比例（規格 5%，PM 11/22 統一） */
   dotMaxHpRatio?: number;
+  /** 燃燒（都督符，PROG-2-10886）：每回合扣目標最大 HP 的比例（規格 3%）；未設時沿用毒的比例。與毒箭欄位分開，避免改動毒箭 */
+  burnMaxHpRatio?: number;
   /** 緩速：移動範圍減少的格數（規格 1） */
   slowAmount?: number;
   /** 鼓舞：士氣加成（規格 +20） */
@@ -665,6 +671,35 @@ const PROFILE_BY_SKILL_ID: Record<string, BattleSkillProfile> = {
     maxTargets: 1,
     hazardCross: true,
     battleLogKey: 'skill.tally_fire_chain.hit',
+  },
+  // 神威符（強擊突刺，PROG-2-10886）：沿用衝鋒管線，每多 1 格 +8%，累計上限 +40%
+  'tally-shen-wei': {
+    battleSkillId: 'tally-shen-wei',
+    targetMode: BattleSkillTargetMode.Line,
+    manualTargeting: false,
+    autoAimMode: 'densest-line',
+    effectKind: 'damage',
+    coefficient: 1.0,
+    scalingStat: 'str',
+    maxTargets: 3,
+    lineLength: 3,
+    falloffRule: 'none',
+    chargeStepBonus: 0.08,
+    chargeStepCap: 0.4,
+    battleLogKey: 'skill.tally_charge.hit',
+  },
+  // 都督符（火燒連營，PROG-2-10886）：普攻改為施放即令目標燃燒 2 回合，每回合 3% 最大 HP（沿用中毒結算，不改地格）
+  'tally-du-du-fu': {
+    battleSkillId: 'tally-du-du-fu',
+    targetMode: BattleSkillTargetMode.EnemySingle,
+    manualTargeting: false,
+    autoAimMode: 'frontmost-enemy',
+    effectKind: 'dot',
+    coefficient: 0,
+    maxTargets: 1,
+    burnMaxHpRatio: 0.03,
+    statusTurns: 2,
+    battleLogKey: 'skill.tally_poison_arrow.poison',
   },
   'tally-counter-weak': {
     battleSkillId: 'tally-counter-weak',
