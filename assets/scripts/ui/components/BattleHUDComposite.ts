@@ -203,9 +203,16 @@ export class BattleHUDComposite extends CompositePanel {
         if (exitNode) {
             const own = exitNode.getComponent(Label);
             if (own) own.string = '';
+            // 退出鈕改低飽和的次要色（不再用偏紅邊的 danger），降低與設定鈕誤觸的刺激感（PROG-2-10878）
             BattleButtonStyle.attach(exitNode, {
-                variant: 'danger', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
+                variant: 'secondary', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
             });
+            // 設定與退出拉開間距：沿同一父節點的水平方向，退出往遠離設定的那一側推開（PROG-2-10878）
+            const settingsNode = binder.getNode('BattleHudScreen_div_142');
+            if (settingsNode && settingsNode.parent === exitNode.parent) {
+                const dir = Math.sign(exitNode.position.x - settingsNode.position.x) || 1;
+                exitNode.setPosition(exitNode.position.x + dir * 28, exitNode.position.y, exitNode.position.z);
+            }
         }
         this._chargeLabel = binder.getLabel('BattleHudScreen_div_121');
         this._spReadyLabel = binder.getLabel('BattleHudScreen_div_129');

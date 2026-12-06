@@ -166,6 +166,8 @@ export interface IBattleScenePanelLike {
     setDuelLocked?(locked: boolean, lockedText?: string): void;
     /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
     setEndTurnLocked?(locked: boolean): void;
+    /** 結束回合前二次確認的判斷（還有未行動單位或可出陣名額時為 true）（PROG-2-10878） */
+    setEndTurnNeedsConfirm?(fn: () => boolean): void;
     /** 結束回合被擋時兵種卡列輕閃一下，提醒先部署（PROG-2-10812）；重用既有節點 */
     flashTroopCards?(): void;
     appendLog(text: string): void;

@@ -1187,6 +1187,20 @@ export class BattleController {
     return this.flowStateMachine.canAdvanceTurn();
   }
 
+  /**
+   * 結束回合前是否還有可做的事（PROG-2-10878）：有存活我方單位本回合尚未移動，
+   * 或仍有部署名額且本場有出征帳本（可派兵）。兩者都沒有時結束回合不需二次確認。
+   */
+  public hasPendingPlayerActions(): boolean {
+    const units = this.state?.units;
+    if (units) {
+      for (const unit of units.values()) {
+        if (unit.faction === Faction.Player && unit.currentHp > 0 && !this.turnManager.hasUnitMovedThisTurn(unit.id)) return true;
+      }
+    }
+    return this.sortie !== null && this.turnManager.canDeployPlayer();
+  }
+
   public getPlayerSeedTacticDescriptor(): { skillId: string; tacticId: string | null; targetMode: BattleSkillTargetMode } | null {
     const general = this.state.playerGeneral;
     if (!general) {

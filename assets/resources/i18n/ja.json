@@ -1411,6 +1411,7 @@
   "ui.battle.defense.banner_ready": "部隊配置完了：「ターン終了」で開戦、城塞を守り抜け",
   "ui.battle.defense.blocked_end_turn": "部隊が未配置のため開戦できません！先に兵種カードを自陣の最下段へ",
   "ui.battle.end_turn.need_deploy": "部隊が未配置です。配置してからターンを終了してください",
+  "ui.battle.end_turn.confirm": "もう一度押すとターン終了（タップでキャンセル）",
   "ui.battle.end_turn.auto_ending": "兵力の配置が完了しました。まもなく自動でターンを終了します",
   "ui.battle.defense.guard_granted": "保底券：{0}カードにのみ使えます（兵糧は消費しません）。底線のマスにドラッグして配備",
   "ui.battle.defense.guard_badge": "保",
