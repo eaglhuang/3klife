@@ -19528,5 +19528,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
     "title": "[PROG-2-10874] 戰場天氣視覺補強",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3849",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
+    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
+    "category": "task"
   }
 ]
