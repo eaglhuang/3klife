@@ -92,6 +92,18 @@ export class LocalApiAdapter implements IApiClient {
         });
     }
 
+    /**
+     * 直接執行 cmd 類處理器，但記帳與 cmd 相同：saveRev 遞增、發出處理器事件；不排佇列、不做冪等。
+     * 只給呼叫端已自行序列化寫入的情況用（ApiSaveGateway，PROG-2-10716），避免與學府命令互等。
+     */
+    public async invokeAsCommand(name: ApiCommandName, args: Record<string, unknown>): Promise<HandlerOutcome> {
+        const outcome = await this.invoke(name, args);
+        const meta = API_COMMANDS[name];
+        if (meta.kind === 'cmd') this._rev += 1;
+        for (const e of outcome.events ?? []) this._publish({ evt: e.evt, rev: this._rev, data: e.data });
+        return outcome;
+    }
+
     public subscribe(evt: string, handler: (e: ApiEvent) => void): Unsubscribe {
         const list = this._subscribers.get(evt) ?? [];
         list.push(handler);

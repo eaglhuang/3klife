@@ -2215,8 +2215,28 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
-    /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+    /**
+     * 生活技能最小練習結算寫回（PROG-2-10555）：經驗與本季次數一起寫入記憶體，並等待存檔。
+     * 存檔成功才套用記憶體並回傳 ok、發出 Saved；存檔被拒時記憶體不動、回傳 saveFailed（PROG-2-10716），
+     * 讓畫面可重試，重試時只入帳一次。寫入與一般存檔共用同一條寫入序列（見 _enqueueWrite）。
+     */
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): Promise<ApplyPracticeOutcome> {
+        return this._enqueueWrite(() => this._applyLifeSkillPracticeNow(generalId, skillId, result));
+    }
+
+    /**
+     * 寫入序列（PROG-2-10716）：所有經 GameSession 的存檔與練習寫回都排在這條鏈上，同一時間只跑一筆。
+     * 快照在輪到該筆時才取，所以後寫的快照一定包含前面已確認的練習；前一筆失敗不影響後面的寫入。
+     */
+    private _writeChain: Promise<unknown> = Promise.resolve();
+
+    private _enqueueWrite<T>(job: () => Promise<T>): Promise<T> {
+        const run = this._writeChain.then(job);
+        this._writeChain = run.catch(() => undefined);
+        return run;
+    }
+
+    private async _applyLifeSkillPracticeNow(generalId: string, skillId: string, result: LifeSkillPracticeResult): Promise<ApplyPracticeOutcome> {
         const season = this._practiceSeasonKey();
         const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
@@ -2225,9 +2245,27 @@ export class GameSession implements AcademyRecordPort {
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
         const out = applyPracticeResult(current, generalId, skillId, result);
         if (!out.ok || !out.save) return out;
-        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
-        this._practiceQuota = quota.state;
-        if (this._autoSave && this._save) void this.save();
+        const nextBook = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        const commit = (): void => {
+            this._lifeSkills = nextBook;
+            this._practiceQuota = quota.state;
+        };
+        if (!this._autoSave || !this._save) {
+            commit();
+            return out;
+        }
+        let snapshot: PlayerSaveSnapshot;
+        try {
+            const base = this.createSnapshot();
+            const lifeSkills = mergeLifeSkillsSave(nextBook.snapshot(), this._lifeWorks, quota.state);
+            snapshot = lifeSkills ? { ...base, lifeSkills } : base;
+            await this._requireSave().save(snapshot);
+        } catch (error) {
+            console.warn('[GameSession] 生活技能練習存檔失敗，未套用進度', error instanceof Error ? error.message : error);
+            return { ok: false, reason: 'saveFailed', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+        }
+        commit();
+        this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
         return out;
     }
 
@@ -2294,7 +2332,10 @@ export class GameSession implements AcademyRecordPort {
     public get academyHost(): AcademyHost {
         return {
             port: this,
-            persist: async (via) => { if (this.hasSaveService) await this.save(via); },
+            persist: async (via, stage) => {
+                if (!this.hasSaveService) { stage(); return; }
+                await this.saveStaged(stage, via);
+            },
             clanUuid: () => this.clanUuid,
         };
     }
@@ -8870,11 +8911,28 @@ export class GameSession implements AcademyRecordPort {
 
     /** via＝改用指定的存檔出口（命令處理器內存檔時用，避免經佇列排隊死結；見 AcademyHost.persist） */
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
-        const service = via ?? this._requireSave();
-        const snapshot = this.createSnapshot();
-        await service.save(snapshot);
-        this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
-        return snapshot;
+        return this.saveStaged(undefined, via);
+    }
+
+    /**
+     * 暫套後存檔（PROG-2-10716）：stage 在本寫入輪次內才執行，所以其他存檔的快照不會帶到尚未確認的暫套變更；
+     * 快照擷取或落盤失敗時呼叫 stage 回傳的撤回函式，記憶體恢復成寫入前的樣子。
+     */
+    public async saveStaged(stage: (() => () => void) | undefined, via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
+        return this._enqueueWrite(async () => {
+            const service = via ?? this._requireSave();
+            const rollback = stage ? stage() : undefined;
+            let snapshot: PlayerSaveSnapshot;
+            try {
+                snapshot = this.createSnapshot();
+                await service.save(snapshot);
+            } catch (error) {
+                rollback?.();
+                throw error;
+            }
+            this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
+            return snapshot;
+        });
     }
 
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
