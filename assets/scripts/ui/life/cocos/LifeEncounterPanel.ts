@@ -17,6 +17,7 @@ import {
 import type { EncounterData, EncounterOutcome, EncounterView } from '../LifeEncounterModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
+import type { EncounterSettleResult } from '../../../core/life/LifeEncounterSettlement';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -146,6 +147,15 @@ export class LifeEncounterPanel extends Component {
     }
 
     public get encounterModel(): LifeEncounterModel { return this.model; }
+
+    /** 改用權威端的偶遇模型（季內次數與待選狀態都在 GameSession.lifeEncounterModel）。 */
+    public useModel(model: LifeEncounterModel): void { this.model = model; }
+
+    /** 結算回傳後顯示：銀兩不夠時整件未生效，提示換成未生效字樣（成功不覆蓋好感／銀兩提示）。 */
+    public showSettle(result: EncounterSettleResult, notAppliedText: string): void {
+        if (result.ok) return;
+        this.hintLb.string = notAppliedText;
+    }
 
     private showBlocked(reason: 'unknown' | 'exhausted' | 'pending'): void {
         this.lineLb.string = this.t(

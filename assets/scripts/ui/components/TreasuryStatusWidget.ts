@@ -5,7 +5,7 @@
  * - 錨點：右上角，寬度隨文字量；展開時明細在摘要下方。
  * - 文字全走 i18n。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform, Widget } from 'cc';
 import type { TreasurySummaryView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
 
@@ -17,6 +17,12 @@ const SUMMARY_HEIGHT = 34;
 const DETAIL_LINE_HEIGHT = 26;
 const LOW_COLOR = new Color(255, 120, 110, 255);
 const NORMAL_COLOR = new Color(255, 236, 170, 255);
+
+/** UI 相機只畫 UI_2D 層；new Node 預設是 DEFAULT，子節點不設就整條看不見、點不到 */
+function setLayerRecursive(node: Node, layer: number): void {
+    node.layer = layer;
+    for (const child of node.children) setLayerRecursive(child, layer);
+}
 
 @ccclass('TreasuryStatusWidget')
 export class TreasuryStatusWidget extends Component {
@@ -41,6 +47,8 @@ export class TreasuryStatusWidget extends Component {
         widget.right = 8;
         const comp = node.addComponent(TreasuryStatusWidget);
         comp.build();
+        // 12/06 整合實測：沒設 UI_2D 層時節點存在但畫面不見、點擊不命中
+        setLayerRecursive(node, Layers.Enum.UI_2D);
         return comp;
     }
 

@@ -946,30 +946,19 @@ export class LifeProtoScene extends Component {
         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
         const cfg = this.cfg;
         // 有店面小玩法的店優先給「進店玩一次」（即使已有美術，否則小玩法走不到）；有美術者另給「進店看看」
+        // 雜貨鋪（mkt_grocery）同時有小玩法與出售入口：兩者併在同一面板，不能因小玩法分支提前 return 而漏掉「出售成品」
         const game = shopGameOf(venueId);
-        if (game) {
-            const buttons: { label: string; onTap?: () => void }[] = [
-                { label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) },
-            ];
+        const sellHere = venueId === 'mkt_grocery';
+        if (game || sellHere) {
+            const buttons: { label: string; onTap?: () => void }[] = [];
+            if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
+            // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
+            if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
                 title: this.t(`life.scene.${venueId}`),
-                body: this.t(game.lineKey),
-                buttons,
-            });
-            return;
-        }
-        // 雜貨鋪：另給「出售成品」入口（收購行情走 life-market-sell.json）
-        if (venueId === 'mkt_grocery') {
-            const buttons: { label: string; onTap?: () => void }[] = [
-                { label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() },
-            ];
-            if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
-            buttons.push({ label: this.t('life.street_shop.close') });
-            this.openInfoPanel(SHOP_PANEL, {
-                title: this.t(`life.scene.${venueId}`),
-                body: this.t(cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default'),
+                body: this.t(game?.lineKey ?? cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default'),
                 buttons,
             });
             return;
@@ -1039,17 +1028,33 @@ export class LifeProtoScene extends Component {
     private openEncounter(sceneId: string): void {
         let root = this.node.getChildByName(ENCOUNTER_PANEL);
         if (!root) {
-            root = newUiNode(ENCOUNTER_PANEL, this.node);
-            root.getComponent(UITransform)!.setContentSize(this.w, this.h);
-            const panel = root.addComponent(LifeEncounterPanel);
-            panel.build(root, {
+            const fresh = newUiNode(ENCOUNTER_PANEL, this.node);
+            root = fresh;
+            fresh.getComponent(UITransform)!.setContentSize(this.w, this.h);
+            const panel = fresh.addComponent(LifeEncounterPanel);
+            panel.build(fresh, {
                 t: this.t,
                 nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
-                onOutcome: () => undefined,
-                onClose: () => undefined,
+                // 選完即結算：好感進友誼服務、銀兩進家族帳本；銀兩不夠時面板提示未生效
+                onOutcome: (outcome) => {
+                    const result = services().session.settleLifeEncounter(outcome);
+                    panel.showSettle(result, this.encounterNotAppliedText());
+                },
+                onClose: () => { if (fresh.isValid) fresh.active = false; },
             });
         }
-        root.getComponent(LifeEncounterPanel)?.open(sceneId);
+        const panel = root.getComponent(LifeEncounterPanel);
+        if (!panel) return;
+        // 每次開啟都用權威端模型（讀檔後模型會被換掉）
+        panel.useModel(services().session.lifeEncounterModel);
+        panel.open(sceneId);
+    }
+
+    /** 偶遇「未生效」提示：走 i18n；鍵值尚未進四語系時退回繁中字樣，避免玩家看到原始鍵名 */
+    private encounterNotAppliedText(): string {
+        const key = 'life.encounter.not_applied';
+        const text = this.t(key);
+        return text === key ? '銀兩不足，這次的相遇沒有生效。' : text;
     }
 
     /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */

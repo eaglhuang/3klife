@@ -5,7 +5,7 @@
  * - 掛在武將詳情或名冊列上皆可：SalaryArrearsBadge.create(parent) 後呼叫 setView。
  * - 文字全走 i18n。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, UITransform } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import type { ArrearsBadgeView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
 
@@ -16,6 +16,11 @@ const WIDTH = 124;
 const HEIGHT = 30;
 const OWED_FILL = new Color(120, 84, 20, 230);
 const DANGER_FILL = new Color(150, 32, 32, 235);
+
+function setLayerRecursive(node: Node, layer: number): void {
+    node.layer = layer;
+    for (const child of node.children) setLayerRecursive(child, layer);
+}
 
 @ccclass('SalaryArrearsBadge')
 export class SalaryArrearsBadge extends Component {
@@ -32,6 +37,8 @@ export class SalaryArrearsBadge extends Component {
         const comp = node.addComponent(SalaryArrearsBadge);
         comp.build();
         comp.setView(null);
+        // 同 TreasuryStatusWidget：UI 相機只畫 UI_2D 層，子節點都要設
+        setLayerRecursive(node, Layers.Enum.UI_2D);
         return comp;
     }
 
