@@ -7,9 +7,9 @@ import { TestSuite, assert } from './TestRunner';
 import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
     heatAt, isHot, newPracticeRound, pickHerbPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
-    startPracticeRound, tapPracticeRound, tickPracticeRound,
+    startPracticeRound, tapPracticeRound, tickPracticeRound, pourPracticeRound, stopPourPracticeRound,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
-import type { HerbKind, PracticeLimits, PracticeRoundState } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
+import type { HerbKind, PourPracticeCfg, PracticeLimits, PracticeRoundState } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
 import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
@@ -211,6 +211,35 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         assert.equals('pick', noHerbs.phase);
         const noLimits = startPracticeRound(newPracticeRound(), 'cooking');
         assert.equals('pick', noLimits.phase);
+    });
+
+    // 斟茶：與商店茶館同一套水位分級（cap 100、好 80～94、可 66～100）；加滿 maxPours 次自動收壺
+    const TEA: PourPracticeCfg = { cap: 100, good: [80, 94], ok: [66, 100], amount: [11, 21], maxPours: 6 };
+    const teaRound = (): PracticeRoundState => startPracticeRound(newPracticeRound(), 'tea', { pour: TEA });
+
+    suite.test('斟茶：水位落在好區段收壺為成功；未給斟茶設定不開局', () => {
+        let s = teaRound();
+        for (let i = 0; i < 5; i++) s = pourPracticeRound(s, 16); // 80
+        assert.equals(80, s.pour);
+        assert.equals('playing', s.phase);
+        s = stopPourPracticeRound(s);
+        assert.equals('complete', s.endedBy);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+        assert.equals('pick', startPracticeRound(newPracticeRound(), 'tea').phase);
+    });
+
+    suite.test('斟茶：水位超過上限即溢出失敗；加滿 maxPours 次以當時水位判定', () => {
+        let s = teaRound();
+        for (let i = 0; i < 3; i++) s = pourPracticeRound(s, 30); // 90，好區段
+        s = pourPracticeRound(s, 30); // 120，溢出
+        assert.equals('overflow', s.endedBy);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+
+        // 加滿 6 次為 96：不在好區段但在可區段 → 平手，並自動收壺
+        let t = teaRound();
+        for (let i = 0; i < 6; i++) t = pourPracticeRound(t, 16);
+        assert.equals('complete', t.endedBy);
+        assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(t)!, () => 0).outcome);
     });
 
     return suite;

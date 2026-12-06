@@ -5,14 +5,16 @@
   "skillIds": {
     "cooking": "cooking_brew",
     "medicine": "herbal",
-    "calligraphy": "calligraphy"
+    "calligraphy": "calligraphy",
+    "tea": "music_tea"
   },
   "limits": {
     "cookRounds": 3,
     "cookMaxMistakes": 2,
     "strokes": 3,
     "inkBreakMisses": 2,
-    "pickCount": 2
+    "pickCount": 2,
+    "teaPours": 6
   },
   "herbs": [
     { "id": "ginseng", "nameKey": "life.practice.herb.ginseng", "kind": "good" },
