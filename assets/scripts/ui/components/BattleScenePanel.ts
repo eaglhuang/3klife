@@ -418,6 +418,11 @@ export class BattleScenePanel extends Component {
         this.actionCommandComposite?.setEndTurnLocked(locked);
     }
 
+    /** 結束回合前是否要二次確認（PROG-2-10878）：轉給操作區 */
+    public setEndTurnNeedsConfirm(fn: () => boolean): void {
+        this.actionCommandComposite?.setEndTurnNeedsConfirm(fn);
+    }
+
     /** 結束回合被擋時兵種卡列輕閃（PROG-2-10812）：轉給兵種卡 */
     public flashTroopCards(): void {
         this.tigerTallyComposite?.flashAttention();
