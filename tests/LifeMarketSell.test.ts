@@ -1,0 +1,176 @@
+/**
+ * LifeMarketSell.test.ts — 生活經濟循環第一刀：雜貨鋪收購庫房成品換銀兩（PROG-2-10823）
+ *
+ * 鎖住：收購表 JSON 與內建預設一致、壞設定回預設、報價規則、shop.sell 走權威端查價、
+ * 入帳與扣庫存原子性（入帳不能入就整筆不動）、帳本 SHOP_SELL 進存檔、出售面板清單與結果。
+ *
+ * Unity 對照：像商店收購的 EditMode 契約測試，外加一條 PlayMode 式的「賣出→銀兩→存檔」整合。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { assert, TestSuite } from './TestRunner';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import type { ItemAuthority, StockTable } from '../assets/scripts/core/api/localserver/ItemCommands';
+import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+
+import { loadMarketSellRows, marketItemNameKey, sellMarketItem } from '../assets/scripts/ui/life/LifeMarketSellController';
+import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
+import type { ShopSellResult } from '../assets/scripts/shared/api/ApiCommands';
+import type { HolderRef } from '../assets/scripts/shared/item/ItemConfig';
+import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../assets/scripts/shared/item/ItemRules';
+import {
+    DEFAULT_LIFE_MARKET_SELL, findSellPrice, normalizeLifeMarketSellConfig, sellQuote,
+} from '../assets/scripts/shared/item/LifeMarketSellRules';
+
+const ROOT = path.join(__dirname, '..');
+const BLADE = 'ITEM_SHOP_STEEL_BLADE';
+const BASKET = 'ITEM_SHOP_BASKET';
+
+class FakeWallet implements WalletAuthority {
+    public silver = 10;
+    public creditable = true;
+    public balance(currency: string): number { return currency === 'silver' ? this.silver : 0; }
+    public spend(): boolean { return false; }
+    public snapshot(): Record<string, number> { return { silver: this.silver }; }
+    public credit(currency: string, amount: number): void {
+        if (!this.creditable) throw new Error('credit refused');
+        if (currency === 'silver') this.silver += amount;
+    }
+}
+
+class MemoryAuthority implements ItemAuthority {
+    public stocks = new Map<string, Record<string, number>>([['household:home:main', {}]]);
+    public itemMeta: ItemMeta = emptyItemMeta();
+    public read(holder: HolderRef, container: string): StockTable | null {
+        const s = this.stocks.get(`${holder.kind}:${holder.id}:${container}`);
+        return s ? { ...s } : null;
+    }
+    public write(holder: HolderRef, container: string, next: StockTable): void { this.stocks.set(`${holder.kind}:${holder.id}:${container}`, { ...next }); }
+    public meta(): ItemMeta { return this.itemMeta; }
+    public setMeta(meta: ItemMeta): void { this.itemMeta = meta; }
+    public stock(): Record<string, number> { return { ...(this.stocks.get('household:home:main') ?? {}) }; }
+}
+
+function rig(stock: Record<string, number> = { [BLADE]: 3, [BASKET]: 1 }) {
+    const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
+    const authority = new MemoryAuthority();
+    authority.stocks.set('household:home:main', { ...stock });
+    const wallet = new FakeWallet();
+    bundle.setItemAuthority(authority);
+    bundle.setWallet(wallet);
+    return { api: bundle.api, bundle, authority, wallet };
+}
+
+export function createLifeMarketSellSuite(): TestSuite {
+    const suite = new TestSuite('LifeMarketSell (雜貨鋪收購庫房成品 PROG-2-10823)');
+
+    suite.test('收購表 JSON 與內建預設完全一致（鎖定數值與幣別）', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/life-market-sell.json'), 'utf8'));
+        const cfg = normalizeLifeMarketSellConfig(raw);
+        assert.equals(cfg.currency, DEFAULT_LIFE_MARKET_SELL.currency);
+        assert.equals(JSON.stringify(cfg.prices), JSON.stringify(DEFAULT_LIFE_MARKET_SELL.prices));
+    });
+
+    suite.test('壞設定不丟例外：非物件或幣別不對回預設；壞列丟掉、重複只留第一筆', () => {
+        assert.equals(normalizeLifeMarketSellConfig(null), DEFAULT_LIFE_MARKET_SELL);
+        assert.equals(normalizeLifeMarketSellConfig({ currency: 'gold', prices: [] }), DEFAULT_LIFE_MARKET_SELL);
+        const cfg = normalizeLifeMarketSellConfig({
+            currency: 'silver',
+            prices: [{ itemId: BLADE, silver: 9 }, { itemId: BLADE, silver: 99 }, { itemId: '', silver: 5 }, { itemId: 'X', silver: 0 }, { itemId: 'Y', silver: 1.5 }],
+        });
+        assert.equals(cfg.prices.length, 1);
+        assert.equals(findSellPrice(cfg, BLADE), 9);
+    });
+
+    suite.test('sellQuote：非正整數、不收購、數量不夠都拒絕；通過才算錢與剩餘量', () => {
+        const cfg = DEFAULT_LIFE_MARKET_SELL;
+        const bad = sellQuote(cfg, BLADE, 0, 3);
+        assert.isTrue(!bad.ok && bad.reason === 'INVALID_QTY');
+        const nope = sellQuote(cfg, 'ITEM_ADMISSION_TOKEN', 1, 3);
+        assert.isTrue(!nope.ok && nope.reason === 'NOT_SELLABLE');
+        const short = sellQuote(cfg, BLADE, 4, 3);
+        assert.isTrue(!short.ok && short.reason === 'INSUFFICIENT');
+        const ok = sellQuote(cfg, BLADE, 2, 3);
+        assert.isTrue(ok.ok && ok.total === 48 && ok.left === 1);
+    });
+
+    suite.test('shop.sell 走權威端查價：入銀兩、扣庫存、回應與 delta 正確', async () => {
+        const { api, authority, wallet } = rig();
+        const res = await api.cmd<ShopSellResult>('shop.sell', { itemId: BLADE, qty: 2 });
+        assert.isTrue(!isApiFail(res));
+        if (isApiFail(res)) return;
+        assert.equals(res.result.silver, 48);
+        assert.equals(res.result.count, 1);
+        assert.equals(res.result.balance, 58);
+        assert.equals(wallet.silver, 58);
+        assert.equals(authority.stock()[BLADE], 1);
+        assert.isTrue(res.delta?.some((d) => d.path === '/family/silver' && d.value === 58) === true);
+    });
+
+    suite.test('賣到歸零：庫存移除該列，帳本記下 SHOP_SELL', async () => {
+        const { api, authority } = rig();
+        const res = await api.cmd<ShopSellResult>('shop.sell', { itemId: BASKET, qty: 1 });
+        assert.isTrue(!isApiFail(res));
+        assert.isTrue(!(BASKET in authority.stock()));
+        const last = authority.meta().ledger[authority.meta().ledger.length - 1];
+        assert.equals(last.reason, 'SHOP_SELL');
+        assert.equals(last.delta, -1);
+    });
+
+    suite.test('不收購的物品與數量不夠都整筆拒絕：庫存與銀兩都不動', async () => {
+        const { api, authority, wallet } = rig({ [BLADE]: 1, ITEM_ADMISSION_TOKEN: 2 });
+        const nope = await api.cmd('shop.sell', { itemId: 'ITEM_ADMISSION_TOKEN', qty: 1 });
+        assert.isTrue(isApiFail(nope) && nope.errorCode === 'E311');
+        const short = await api.cmd('shop.sell', { itemId: BLADE, qty: 5 });
+        assert.isTrue(isApiFail(short) && short.errorCode === 'E314');
+        assert.equals(authority.stock()[BLADE], 1);
+        assert.equals(wallet.silver, 10);
+    });
+
+    suite.test('錢包不能入帳：整筆失敗、庫存與帳本都不動（原子）', async () => {
+        const { api, authority, wallet } = rig();
+        wallet.creditable = false;
+        const bad = await api.cmd('shop.sell', { itemId: BLADE, qty: 1 });
+        assert.isTrue(isApiFail(bad) && bad.errorCode === 'E303');
+        assert.equals(authority.stock()[BLADE], 3);
+        assert.equals(authority.meta().ledger.length, 0);
+    });
+
+    suite.test('存檔來回：賣出後的帳本經 JSON 往返仍在，SHOP_SELL 不遺失', async () => {
+        const { api, authority } = rig();
+        await api.cmd('shop.sell', { itemId: BLADE, qty: 1 });
+        const back = normalizeItemMeta(JSON.parse(JSON.stringify(authority.meta())));
+        const last = back.ledger[back.ledger.length - 1];
+        assert.equals(last.reason, 'SHOP_SELL');
+        assert.equals(last.delta, -1);
+    });
+
+    suite.test('出售面板清單：只列收購表內且持有 > 0 的物品，並帶總價與名稱 key', async () => {
+        const { api } = rig({ [BLADE]: 3, [BASKET]: 1, ITEM_ADMISSION_TOKEN: 2 });
+        const rows = await loadMarketSellRows(api, DEFAULT_LIFE_MARKET_SELL);
+        assert.equals(rows.map((r) => r.itemId).join(','), `${BASKET},${BLADE}`);
+        const blade = rows.find((r) => r.itemId === BLADE);
+        assert.equals(blade?.totalSilver, 72);
+        assert.equals(blade?.nameKey, marketItemNameKey(BLADE));
+    });
+
+    suite.test('出售面板動作：成功回銀兩與餘額；失敗回白話訊息且不丟例外', async () => {
+        const { api } = rig();
+        const ok = await sellMarketItem(api, BLADE, 3);
+        assert.isTrue(ok.ok && ok.silver === 72 && ok.left === 0 && ok.balance === 82);
+        const again = await sellMarketItem(api, BLADE, 1);
+        assert.isTrue(!again.ok && again.message === '庫房裡的數量不夠');
+    });
+
+    suite.test('收購表換入壞列：負價那列被丟掉，該物品不再收購，不會付出負數銀兩', async () => {
+        const { api, bundle, wallet } = rig();
+        bundle.setLifeMarketSellConfig({ currency: 'silver', prices: [{ itemId: BLADE, silver: -5 }] });
+        const res = await api.cmd('shop.sell', { itemId: BLADE, qty: 1 });
+        assert.isTrue(isApiFail(res) && res.errorCode === 'E311');
+        assert.equals(wallet.silver, 10);
+    });
+
+    return suite;
+}
