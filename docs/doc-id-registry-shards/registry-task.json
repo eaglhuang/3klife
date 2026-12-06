@@ -19746,6 +19746,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3838",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10962.md",
+    "title": "[PROG-2-10962] 市井大街路人補位改依目標人數與時段",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3843",
     "path": "docs/tasks/PROG-2-10964_task.md",
     "title": "PROG-2-10964 伺服器合法品項白名單",
