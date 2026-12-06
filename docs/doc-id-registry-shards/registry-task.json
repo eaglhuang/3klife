@@ -19474,5 +19474,17 @@
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3793",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10905.md",
+    "title": "[PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3794",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
   }
 ]
