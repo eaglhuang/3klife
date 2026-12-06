@@ -95,7 +95,7 @@ export const TALLY_PASSIVE_BY_TEMPLATE: Readonly<Record<string, TallyPassiveSpec
   // 騎射合一：攻擊射程 ＝ 弓兵射程、移動 +1（g.md 規格）；移動後攻擊由戰鬥階段用移動後格位計算
   'tiger-tally-bai-ma': { attackRangeFloor: ARCHER_ATTACK_RANGE, moveRangeBonus: 1 },
   // 結姻連射：與男性武將相鄰時攻擊次數 +1（每次攻擊判定，不是出陣時套用）
-  'tiger-tally-jiao-ji': { extraHitWhenAdjacentMale: 1 },
+  'tiger-tally-xiao-ji-fu': { extraHitWhenAdjacentMale: 1 },
   // 七進七出（龍膽符）：暫定 id，龍膽符尚未進 TallyCardCatalog，出陣前不會有單位帶到
   // 七進七出：移動穿透阻擋；閃避後反擊 50%（PROG-2-1595 暫定）
   'tiger-tally-long-dan': { ghostMove: true, evadeCounter: { ratio: 0.5 } },
