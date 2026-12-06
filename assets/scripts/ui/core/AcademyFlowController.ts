@@ -213,8 +213,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
             { buttonId: 'btnAcSkip', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); } },
             { buttonId: 'btnAcDecline', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); } },
-            { buttonId: 'btnAcEventA', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' }); } },
-            { buttonId: 'btnAcEventB', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:B' }); } },
+            { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
+            { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
             ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.act({ actionType: 'TRAIN', targetStat: key }); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
         ];
@@ -709,6 +709,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         this._afterStep();
+    }
+
+    /** A／B 按鈕：待處理的是季事件就結算打斷點（選 A 或 B），否則照潁川事件走 */
+    public async pickEventOption(option: 'A' | 'B'): Promise<void> {
+        const snap = this._snapshot();
+        if (snap?.pendingInterrupt === 'SEASON_EVENT') {
+            await this.resolveInterrupt(option);
+            return;
+        }
+        await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: `EVENT:${option}` });
     }
 
     /** 打斷點：沒有彈窗宿主時（占位框）用第一個選項繼續；帶 optionId 時照選項結算 */
