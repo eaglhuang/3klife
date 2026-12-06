@@ -6,6 +6,7 @@ import { BattleState } from '../models/BattleState';
 
 import { FLOOD_ATTACK_PUSH_DEPTH_DELTA, FLOOD_ATTACK_PUSH_LANE_DELTA } from '../shared/BattleTacticBehavior';
 import { deployCellHint, deployCellStyle } from "../shared/DeployCellHint";
+import { DEPLOY_CELL_SINK } from '../shared/DeployLanding';
 import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
 const { ccclass, property } = _decorator;
@@ -75,6 +76,8 @@ export class BoardRenderer extends Component {
 
     private boardRoot: Node | null = null;
     private cellNodes: Map<string, CellView> = new Map();
+    /** PROG-2-10875：格根節點的原始位置（格面下沉回彈時用，棋盤重建後舊節點自動丟棄） */
+    private readonly cellSinkHome = new WeakMap<Node, Vec3>();
     private flashQuadMesh: any = null;  // 戰鬥擊中閃光用的 quad，在 onLoad 建立一次再充用
     private defaultFillMaterial: Material | null = null;
     private floodBaseFillMaterial: Material | null = null;
@@ -1172,6 +1175,24 @@ export class BoardRenderer extends Component {
         }
         const parts = best.key.split(',');
         return { lane: parseInt(parts[0], 10), depth: parseInt(parts[1], 10) };
+    }
+
+    /**
+     * 部署落地（PROG-2-10875）：落點格面短暫下沉再回彈，只移動格根節點位置、不動材質；連續落地會先停掉前一段再下沉。
+     */
+    public playCellSink(lane: number, depth: number): void {
+        const root = this.cellNodes.get(`${lane},${depth}`)?.root;
+        if (!root?.isValid) return;
+        Tween.stopAllByTarget(root);
+        let home = this.cellSinkHome.get(root);
+        if (!home) {
+            home = root.position.clone();
+            this.cellSinkHome.set(root, home);
+        }
+        root.setPosition(home);
+        const dip = this.cellSize * DEPLOY_CELL_SINK.depthRatio;
+        const down = new Vec3(home.x, home.y - dip, home.z);
+        tween(root).to(DEPLOY_CELL_SINK.downSec, { position: down }).to(DEPLOY_CELL_SINK.upSec, { position: home }).start();
     }
 
     public playCellImpact(lane: number, depth: number, tint = new Color(255, 220, 140, 200)): void {
