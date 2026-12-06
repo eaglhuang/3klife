@@ -31,7 +31,7 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
         assert.equals(1.5, cfg.outcomeMultipliers.success);
         assert.equals(1.0, cfg.outcomeMultipliers.draw);
         assert.equals(0.5, cfg.outcomeMultipliers.fail);
-        assert.equals(5, Object.keys(cfg.games).length);
+        assert.equals(6, Object.keys(cfg.games).length);
     });
 
     // 鍛造：success ≥4、draw ≥2、其餘 fail
@@ -82,6 +82,14 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
         assert.equals('fail', judgePractice(cfg, { game: 'calligraphy', strokesDone: 3, strokesClean: 3, inkBroken: true }));
     });
 
+    // 斟茶：好區段成功、可區段平手、溢出或超時失敗
+    suite.test('斟茶：好區段為成功，可區段為平手，溢出或超時為失敗', () => {
+        assert.equals('success', judgePractice(cfg, { game: 'tea', tier: 'good', spilled: false }));
+        assert.equals('draw', judgePractice(cfg, { game: 'tea', tier: 'ok', spilled: false }));
+        assert.equals('fail', judgePractice(cfg, { game: 'tea', tier: 'bad', spilled: false }));
+        assert.equals('fail', judgePractice(cfg, { game: 'tea', tier: 'good', spilled: true }));
+    });
+
     suite.test('經驗：各技能 × 結果的倍率結算（baseExp × mul，加成為 0 時）', () => {
         // 鍛造 base 20：1.5→30、1.0→20、0.5→10
         assert.equals(30, computePracticeExp(cfg, 'smithing', 'success', 0));
@@ -128,7 +136,7 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
         assert.equals(30 + 10, r1.exp);
     });
 
-    suite.test('resolvePractice：五項技能皆可跑通，結果落在 [fail base, success max]', () => {
+    suite.test('resolvePractice：六項技能皆可跑通，結果落在 [fail base, success max]', () => {
         const rng = makeRng('seed-all-games');
         const perfs = [
             { game: 'smithing' as const, hits: 4 },
@@ -136,8 +144,9 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
             { game: 'cooking' as const, roundsCleared: 3, mistakes: 1 },
             { game: 'medicine' as const, picked: 2, correct: 2, harmful: 0 },
             { game: 'calligraphy' as const, strokesDone: 3, strokesClean: 3, inkBroken: false },
+            { game: 'tea' as const, tier: 'good' as const, spilled: false },
         ];
-        const expected = ['success', 'draw', 'draw', 'success', 'success'];
+        const expected = ['success', 'draw', 'draw', 'success', 'success', 'success'];
         perfs.forEach((p, i) => {
             const r = resolvePractice(cfg, p, rng);
             assert.equals(expected[i], r.outcome, `第 ${i} 項結果`);

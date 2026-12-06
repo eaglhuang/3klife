@@ -1,19 +1,38 @@
 /**
  * LifeSkillPracticePanelModel.test.ts — 生活技能練習面板狀態機（PROG-2-10555）
- * 覆蓋：熱度區間判定、鍛造敲滿即結束、超時判失敗、釣魚收線推進與斷線、超時仍依進度判定、結束後轉引擎表現摘要。
+ * 覆蓋：熱度區間判定、鍛造敲滿即結束、超時判失敗、釣魚收線推進與斷線、超時仍依進度判定、結束後轉引擎表現摘要；
+ * 煮食（火候＋失誤上限）、書法（筆數＋墨斷）、藥石（挑味、不可重複、毒草）。
  */
 import { TestSuite, assert } from './TestRunner';
 import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
-    heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
-    startPracticeRound, tapPracticeRound, tickPracticeRound,
+    heatAt, isHot, newPracticeRound, pickHerbPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
+    startPracticeRound, tapPracticeRound, tickPracticeRound, pourPracticeRound, stopPourPracticeRound,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
+import type { HerbKind, PourPracticeCfg, PracticeLimits, PracticeRoundState } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
 import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
+import practiceGamesJson from '../assets/resources/data/life-practice-games.json';
 
 const CFG = parseLifeSkillPracticeConfig(practiceJson as unknown);
 const HOT_T = SMITH_HEAT_PERIOD_SEC / 4; // 熱度 0.5，位於紅熱區正中
+
+const GAMES = practiceGamesJson as unknown as {
+    limits: PracticeLimits;
+    herbs: { kind: HerbKind }[];
+};
+
+/** 依序點擊：'h' 在第 i 個週期的紅熱區點、'c' 在第 i 個週期起點（熱度 0，冷區）點；時間只會往前 */
+function tapPattern(s: PracticeRoundState, pattern: string): PracticeRoundState {
+    let cur = s;
+    for (let i = 0; i < pattern.length; i++) {
+        const target = i * SMITH_HEAT_PERIOD_SEC + (pattern[i] === 'h' ? HOT_T : 0);
+        cur = tickPracticeRound(cur, target - cur.elapsedSec);
+        cur = tapPracticeRound(cur);
+    }
+    return cur;
+}
 
 export function createLifeSkillPracticePanelModelSuite(): TestSuite {
     const suite = new TestSuite('LifeSkillPracticePanelModel (PROG-2-10555)');
@@ -123,6 +142,104 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         const done = { ...s, phase: 'result' as const, endedBy: 'timeout' as const };
         assert.equals(done, tapPracticeRound(done));
         assert.equals(newPracticeRound().phase, 'pick');
+    });
+
+    suite.test('煮食：三次紅熱火候即完成，無失誤判成功', () => {
+        let s = startPracticeRound(newPracticeRound(), 'cooking', { limits: GAMES.limits });
+        s = tapPattern(s, 'hhh');
+        assert.equals('result', s.phase);
+        assert.equals('complete', s.endedBy);
+        const perf = practicePerformanceOf(s) as { game: string; roundsCleared: number; mistakes: number };
+        assert.equals('cooking', perf.game);
+        assert.equals(3, perf.roundsCleared);
+        assert.equals(0, perf.mistakes);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('煮食：失誤超過上限即結束並判失敗', () => {
+        let s = startPracticeRound(newPracticeRound(), 'cooking', { limits: GAMES.limits });
+        s = tapPattern(s, 'ccc');
+        assert.equals('result', s.phase);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('煮食：完成三道火候但有一次失誤判平手', () => {
+        let s = startPracticeRound(newPracticeRound(), 'cooking', { limits: GAMES.limits });
+        s = tapPattern(s, 'hhch');
+        assert.equals('complete', s.endedBy);
+        assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('書法：三筆皆穩即成功；兩筆失筆即墨斷判失敗', () => {
+        let ok = startPracticeRound(newPracticeRound(), 'calligraphy', { limits: GAMES.limits });
+        ok = tapPattern(ok, 'hhh');
+        assert.equals('complete', ok.endedBy);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(ok)!, () => 0).outcome);
+
+        let broken = startPracticeRound(newPracticeRound(), 'calligraphy', { limits: GAMES.limits });
+        broken = tapPattern(broken, 'cch');
+        assert.equals('complete', broken.endedBy);
+        const perf = practicePerformanceOf(broken) as { inkBroken: boolean };
+        assert.isTrue(perf.inkBroken);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(broken)!, () => 0).outcome);
+    });
+
+    suite.test('藥石：挑兩味好藥即成功；同一味不可重複挑', () => {
+        const herbs = GAMES.herbs.map((h) => h.kind);
+        const goodIdx = herbs.map((k, i) => (k === 'good' ? i : -1)).filter((i) => i >= 0);
+        let s = startPracticeRound(newPracticeRound(), 'medicine', { limits: GAMES.limits, herbs });
+        s = pickHerbPracticeRound(s, goodIdx[0]);
+        s = pickHerbPracticeRound(s, goodIdx[0]);
+        assert.equals(1, s.picked.length);
+        assert.equals('playing', s.phase);
+        s = pickHerbPracticeRound(s, goodIdx[1]);
+        assert.equals('complete', s.endedBy);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('藥石：挑到毒草即判失敗；未給藥材清單時不開局', () => {
+        const herbs = GAMES.herbs.map((h) => h.kind);
+        const goodIdx = herbs.findIndex((k) => k === 'good');
+        const harmIdx = herbs.findIndex((k) => k === 'harmful');
+        let s = startPracticeRound(newPracticeRound(), 'medicine', { limits: GAMES.limits, herbs });
+        s = pickHerbPracticeRound(s, goodIdx);
+        s = pickHerbPracticeRound(s, harmIdx);
+        assert.equals('complete', s.endedBy);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+
+        const noHerbs = startPracticeRound(newPracticeRound(), 'medicine', { limits: GAMES.limits });
+        assert.equals('pick', noHerbs.phase);
+        const noLimits = startPracticeRound(newPracticeRound(), 'cooking');
+        assert.equals('pick', noLimits.phase);
+    });
+
+    // 斟茶：與商店茶館同一套水位分級（cap 100、好 80～94、可 66～100）；加滿 maxPours 次自動收壺
+    const TEA: PourPracticeCfg = { cap: 100, good: [80, 94], ok: [66, 100], amount: [11, 21], maxPours: 6 };
+    const teaRound = (): PracticeRoundState => startPracticeRound(newPracticeRound(), 'tea', { pour: TEA });
+
+    suite.test('斟茶：水位落在好區段收壺為成功；未給斟茶設定不開局', () => {
+        let s = teaRound();
+        for (let i = 0; i < 5; i++) s = pourPracticeRound(s, 16); // 80
+        assert.equals(80, s.pour);
+        assert.equals('playing', s.phase);
+        s = stopPourPracticeRound(s);
+        assert.equals('complete', s.endedBy);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+        assert.equals('pick', startPracticeRound(newPracticeRound(), 'tea').phase);
+    });
+
+    suite.test('斟茶：水位超過上限即溢出失敗；加滿 maxPours 次以當時水位判定', () => {
+        let s = teaRound();
+        for (let i = 0; i < 3; i++) s = pourPracticeRound(s, 30); // 90，好區段
+        s = pourPracticeRound(s, 30); // 120，溢出
+        assert.equals('overflow', s.endedBy);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+
+        // 加滿 6 次為 96：不在好區段但在可區段 → 平手，並自動收壺
+        let t = teaRound();
+        for (let i = 0; i < 6; i++) t = pourPracticeRound(t, 16);
+        assert.equals('complete', t.endedBy);
+        assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(t)!, () => 0).outcome);
     });
 
     return suite;

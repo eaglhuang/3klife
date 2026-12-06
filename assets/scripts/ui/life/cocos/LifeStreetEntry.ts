@@ -8,7 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
-import { _decorator, Color, Component, Layers, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, director, Layers, Node, UITransform, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../../core/services/FriendshipService';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
@@ -62,11 +62,17 @@ export class LifeStreetEntryButton extends Component {
     private opened = false;
     private lastOpen: boolean | null = null;
 
-    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放） */
+    /**
+     * 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）。
+     * 安裝時大廳殿（LobbyHallHost）常還沒掛好，build 會把鈕設為 inactive；inactive 的組件不跑 update，
+     * 所以由排程器在 Canvas 上常駐輪詢，殿內掛好後把鈕叫醒（PROG-2-10815）。
+     */
     public static install(canvas: Node): void {
-        if (canvas.getChildByName(ENTRY_NODE)) return;
-        const n = newUiNode(ENTRY_NODE, canvas);
-        n.addComponent(LifeStreetEntryButton).build(canvas);
+        if (!canvas.getChildByName(ENTRY_NODE)) {
+            const n = newUiNode(ENTRY_NODE, canvas);
+            n.addComponent(LifeStreetEntryButton).build(canvas);
+        }
+        startEntryKeeper(canvas);
     }
 
     private build(canvas: Node): void {
@@ -143,7 +149,7 @@ export class LifeStreetEntryButton extends Component {
         return { firstBattleDone: session.firstBattleCleared || qaStreetOpen(), seasonIndex: session.gameTime.totalSeasonsElapsed + 1 };
     }
 
-    private refresh(force = false): void {
+    public refresh(force = false): void {
         const hall = this.canvas.getChildByName(HALL_NODE);
         const visible = !!hall && hall.active && !this.opened;
         if (this.node.active !== visible) this.node.active = visible;
@@ -236,4 +242,28 @@ export class LifeStreetEntryButton extends Component {
             console.warn('[LifeStreetEntry] 進入大街失敗', err);
         }
     }
+}
+
+/**
+ * Canvas 常駐輪詢（PROG-2-10815）：入口鈕被設 inactive 時組件不跑 update，由排程器叫醒 refresh。
+ * 不另外宣告 Component：Cocos 規定一個腳本檔只能有一個 @ccclass Component（錯誤 3615），
+ * 多一個會讓大廳開機失敗（整合版 night-int-1206 實證）。
+ */
+const entryKeeper: { canvas: Node | null } = { canvas: null };
+
+function tickEntryKeeper(): void {
+    const canvas = entryKeeper.canvas;
+    if (!canvas || !canvas.isValid) {
+        if (canvas) director.getScheduler().unschedule(tickEntryKeeper, canvas);
+        entryKeeper.canvas = null;
+        return;
+    }
+    canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton)?.refresh();
+}
+
+function startEntryKeeper(canvas: Node): void {
+    if (entryKeeper.canvas === canvas) return;
+    if (entryKeeper.canvas) director.getScheduler().unschedule(tickEntryKeeper, entryKeeper.canvas);
+    entryKeeper.canvas = canvas;
+    director.getScheduler().schedule(tickEntryKeeper, canvas, POLL_SEC);
 }

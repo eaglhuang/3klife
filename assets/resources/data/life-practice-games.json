@@ -1,0 +1,25 @@
+{
+  "schema": "life-practice-games.v1",
+  "provisional": true,
+  "note": "生活練習三項新小遊戲（煮食、藥石、書法）的數值與接入資料；數值暫定，細則以 life-skill-practice-mini.json 的經驗為準。skillIds＝寫入熟練度的生活技能 id（須存在 life-skill-catalog.json）。",
+  "skillIds": {
+    "cooking": "cooking_brew",
+    "medicine": "herbal",
+    "calligraphy": "calligraphy",
+    "tea": "music_tea"
+  },
+  "limits": {
+    "cookRounds": 3,
+    "cookMaxMistakes": 2,
+    "strokes": 3,
+    "inkBreakMisses": 2,
+    "pickCount": 2,
+    "teaPours": 6
+  },
+  "herbs": [
+    { "id": "ginseng", "nameKey": "life.practice.herb.ginseng", "kind": "good" },
+    { "id": "licorice", "nameKey": "life.practice.herb.licorice", "kind": "good" },
+    { "id": "ginger", "nameKey": "life.practice.herb.ginger", "kind": "plain" },
+    { "id": "aconite", "nameKey": "life.practice.herb.aconite", "kind": "harmful" }
+  ]
+}

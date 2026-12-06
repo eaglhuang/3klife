@@ -19474,5 +19474,17 @@
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3702",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10795.md",
+    "title": "[PROG-2-10795] 市井大街店面小玩法接進主遊戲（4 家，#3116 移植）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3712",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10815.md",
+    "title": "[PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店",
+    "category": "task"
   }
 ]
