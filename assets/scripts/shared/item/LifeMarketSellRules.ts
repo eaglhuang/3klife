@@ -81,7 +81,12 @@ export function normalizeMarketPriceConfig(raw: unknown): MarketPriceConfig {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return DEFAULT_MARKET_PRICE_CONFIG;
     const r = raw as Partial<MarketPriceConfig>;
     if (!Array.isArray(r.seasonCoefficients) || r.seasonCoefficients.length === 0) return DEFAULT_MARKET_PRICE_CONFIG;
-    return { ...DEFAULT_MARKET_PRICE_CONFIG, ...r } as MarketPriceConfig;
+    // 季係數只留有限正數；壞元素（字串、NaN、0、負數）丟掉，全壞則走預設，避免單價變 NaN。
+    const seasonCoefficients = r.seasonCoefficients.filter(
+        (v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0,
+    );
+    if (seasonCoefficients.length === 0) return DEFAULT_MARKET_PRICE_CONFIG;
+    return { ...DEFAULT_MARKET_PRICE_CONFIG, ...r, seasonCoefficients } as MarketPriceConfig;
 }
 
 /** 單價：收購表基價經行情 quote 換算；不在收購表回 null。 */

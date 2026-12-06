@@ -195,6 +195,18 @@ export function createLifeMarketSellSuite(): TestSuite {
         assert.equals(blade2?.unitSilver, sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, BLADE, { seasonIndex: 3, seed: 'other-seed' }));
     });
 
+    suite.test('行情季係數壞元素被丟掉，全壞走預設；單價永遠是有限正數', () => {
+        const junk = normalizeMarketPriceConfig({ seasonCoefficients: ['x', NaN, 0, -1, null] });
+        assert.equals(JSON.stringify(DEFAULT_MARKET_PRICE_CONFIG), JSON.stringify(junk));
+        const mixed = normalizeMarketPriceConfig({ seasonCoefficients: ['x', 1.5, NaN, 2] });
+        assert.equals(JSON.stringify([1.5, 2]), JSON.stringify(mixed.seasonCoefficients));
+        for (const bad of [{ seasonCoefficients: [NaN] }, { seasonCoefficients: ['x'] }]) {
+            const cfg = normalizeMarketPriceConfig(bad);
+            const unit = sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, BLADE, { seasonIndex: 2, seed: 's' }, cfg);
+            assert.equals(true, unit !== null && Number.isFinite(unit) && unit > 0);
+        }
+    });
+
     suite.test('行情設定壞檔走預設；好檔沿用欄位', () => {
         assert.equals(normalizeMarketPriceConfig(null), DEFAULT_MARKET_PRICE_CONFIG);
         assert.equals(normalizeMarketPriceConfig({ seasonCoefficients: [] }), DEFAULT_MARKET_PRICE_CONFIG);

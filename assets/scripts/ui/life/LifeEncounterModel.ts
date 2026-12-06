@@ -135,7 +135,8 @@ export class LifeEncounterModel {
     public encounter(sceneId: string, rng: () => number): EncounterView | null {
         if (this.blockedReason(sceneId) !== null) return null;
         const loc = this._byScene.get(sceneId)!;
-        const idx = Math.min(loc.pool.length - 1, Math.floor(rng() * loc.pool.length));
+        if (loc.pool.length === 0) return null; // 空池沒人可遇，不扣次數、不留待選
+        const idx =Math.min(loc.pool.length - 1, Math.floor(rng() * loc.pool.length));
         const generalId = loc.pool[idx];
         this._state.usedBySeason[sceneId] = (this._state.usedBySeason[sceneId] ?? 0) + 1;
         this._state.pending = { sceneId, generalId };

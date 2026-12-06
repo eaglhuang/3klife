@@ -319,6 +319,18 @@ export function createLifeEconomyBoundarySuite(): TestSuite {
         assert.equals(loc.pool[loc.pool.length - 1], last?.generalId ?? '');
     });
 
+    suite.test('偶遇池為空的地點開偶遇回 null，不扣次數、不留待選', () => {
+        const data = loadEncounterData();
+        const loc = data.locations[0];
+        const emptied: EncounterData = { ...data, locations: [{ ...loc, pool: [] }, ...data.locations.slice(1)] };
+        const model = new LifeEncounterModel(emptied);
+        const before = JSON.stringify(model.serialize());
+        assert.equals(null, model.encounter(loc.sceneId, () => 0));
+        assert.equals(before, JSON.stringify(model.serialize()));
+        assert.equals(data.limits.perSeasonPerLocation, model.remainingAt(loc.sceneId));
+        assert.equals(null, model.state.pending);
+    });
+
     suite.test('未登記的地點開偶遇回 null，狀態完全不動（不扣次數、不留待選）', () => {
         const model = new LifeEncounterModel(loadEncounterData());
         const before = JSON.stringify(model.serialize());
