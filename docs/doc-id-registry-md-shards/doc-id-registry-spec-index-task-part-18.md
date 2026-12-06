@@ -110,3 +110,4 @@
 | `doc_task_3846` | docs/agent-briefs/tasks/PROG/PROG-2-10905.md | [PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項） |
 | `doc_task_3850` | docs/agent-briefs/tasks/PROG/PROG-2-10910.md | [PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度 |
 | `doc_task_3851` | docs/agent-briefs/tasks/PROG/PROG-2-10856.md | [PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06） |
+| `doc_task_3852` | docs/agent-briefs/tasks/PROG/PROG-2-10907.md | [PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接 |

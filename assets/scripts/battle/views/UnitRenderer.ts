@@ -76,6 +76,7 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
+import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { CastJuiceFx } from "./CastJuiceFx";
@@ -1937,6 +1938,15 @@ export class UnitRenderer extends Component {
    * 受影響單位同步反應（閃白、抖動、後推、頓格；格子由戰法命中資料提供，沒有就略過，不亂猜）→ 奧義再加衝擊波、速度線、暗幕與命中大字。
    * 全部資料驅動（data/battle-juice.json 的 cast）；cast.enabled=false 時什麼都不做。
    */
+  /** 奧義 cut-in 結束的出手頓幀（UltReleaseBeat）：頓住骨架動畫、全場微震、白閃；秒數與等級全在 battle-juice.json。純表現。 */
+  public playUltReleaseBeat(beat: UltReleaseBeat): void {
+    try {
+      if (beat.hitStopSec > 0) this.spineUnits.hitStopAll(beat.hitStopSec);
+      if (beat.shake) services().effect.playHitCameraShake(beat.shake);
+      if (beat.flashSec > 0) this.castJuice.playReleaseFlash(beat.flashSec, beat.flashAlpha);
+    } catch (error) { console.warn('[UnitRenderer] 奧義出手頓幀略過', error); }
+  }
+
   public playCastRelease(opts: { faction: Faction; profile: CastProfile; ultimate: boolean; skillName?: string; cells?: ReadonlyArray<{ lane: number; depth: number }> }): void {
     const cfg = getBattleJuice();
     if (!cfg.cast.enabled) return;

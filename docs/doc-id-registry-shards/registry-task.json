@@ -19552,5 +19552,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10856.md",
     "title": "[PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3852",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10907.md",
+    "title": "[PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接",
+    "category": "task"
   }
 ]
