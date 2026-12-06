@@ -405,6 +405,8 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
+import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
 import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
 import autoListingData from '../../../resources/data/general-auto-listing.provisional.json';
@@ -7669,6 +7671,40 @@ export class GameSession implements AcademyRecordPort {
             return res.ok === true;
         });
         return this.applySeasonEndListings(committed.accepted);
+    }
+
+    /**
+     * 季末 NPC 買家採購（PROG-2-10914）：依掛單與 npc-market-buyer 參數規劃採購，逐筆經共用 API market.list.sell 成交。
+     * NPC 買方的付款池只放本季採購額（規劃完才寫入，成交後歸零），不動玩家錢包與府庫既有金額。
+     * 回傳成交筆數與金額，供季報一行使用。沒綁共用 API 時不採購。
+     */
+    public async planSeasonEndNpcBuys(api: IApiClient | null): Promise<{ bought: number; gold: number }> {
+        if (!api) return { bought: 0, gold: 0 };
+        const params = parseNpcMarketBuyParams(npcMarketBuyData);
+        const plan = planNpcMarketPurchases(this._marketListings, params, {
+            citizenCount: params.defaultCitizenCount,
+            priceFactor: params.priceFactor,
+        });
+        if (plan.purchases.length === 0) return { bought: 0, gold: 0 };
+        const host = this.marketHost;
+        const economy = host.economy();
+        host.setEconomy({ ...economy, personalGold: { ...economy.personalGold, [params.buyerId]: plan.spentGold } });
+        const season = this._clock.state.totalSeasonsElapsed;
+        let bought = 0;
+        let gold = 0;
+        for (const purchase of plan.purchases) {
+            const res = await api.cmd('market.list.sell', {
+                listingId: purchase.listingId,
+                buyerId: params.buyerId,
+                eventId: `npc-buy:${season}:${purchase.listingId}`,
+                timestamp: Date.now(),
+            });
+            if (res.ok === true) {
+                bought += 1;
+                gold += purchase.priceGold;
+            }
+        }
+        return { bought, gold };
     }
 
     /**

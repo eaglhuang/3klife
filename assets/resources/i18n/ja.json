@@ -4107,6 +4107,7 @@
   "ui.payroll.warned": "{0}は忠誠が低く未払いのまま。次季も未払いなら去るおそれあり",
   "ui.payroll.departed": "{0}は長期の給与未払いに愛想を尽かして去った",
   "ui.listing.season.added": "今季、市場に {0} 件の出品",
+  "ui.listing.npcBuy": "街の商人が {0} 件を購入、計 {1} 金",
   "ui.payroll.config_failed": "季末給与の設定を読み込めず、今季は給与を支払わなかった",
   "ui.treasury.summary": "府庫 {0} 金｜次季給与 −{1} 金",
   "ui.treasury.not_built": "府庫はまだ設定されていません",
