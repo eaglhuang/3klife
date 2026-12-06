@@ -19284,21 +19284,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3677",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
-    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3678",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10758.md",
-    "title": "[PROG-2-10758] 奧義受影響單位亮格：奧義命中格送 View、pending 不互相覆蓋",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3686",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10761.md",
-    "title": "[PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區",
+    "id": "doc_task_3680",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10755.md",
+    "title": "[PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205）",
     "category": "task"
   },
   {
@@ -19311,6 +19299,30 @@
     "id": "doc_task_3701",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
     "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3708",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
+    "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3738",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
+    "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3741",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10766.md",
+    "title": "[PROG-2-10766] 回合橫幅 i18n 與去抖不吞敵方回合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3743",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10761.md",
+    "title": "[PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區",
     "category": "task"
   }
 ]
