@@ -86,6 +86,7 @@ import { buildSageRemarks, remarkRandomOf } from '../../core/systems/SageRemarks
 import { SAGES } from '../../core/systems/SageDivination';
 import { hallTimeLabelText, seasonDisplayText, seasonStartText } from '../core/SeasonTexts';
 import { SeasonHudController } from '../core/SeasonHudController';
+import { TreasuryStatusController } from '../core/TreasuryStatusController';
 import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
@@ -587,6 +588,8 @@ export class LobbyScene extends Component {
     private _shopMain: ShopMainController | null = null;
     private _gachaHost: UIScreenPreviewHost | null = null;
     private _seasonHud: SeasonHudController<UIScreenPreviewHost> | null = null;
+    /** 府庫常駐小條（PROG-2-10838） */
+    private _treasuryStatus: TreasuryStatusController | null = null;
     private _cityHubHost: UIScreenPreviewHost | null = null;
     private _cityHubCategory: LobbyCategoryId | null = null;
     /** 上次套用子選單版面的節點與可見數量；節點或數量變動才重算 */
@@ -2199,6 +2202,8 @@ export class LobbyScene extends Component {
             afterRefresh: () => this._refreshCityHub(),
         });
         await this._seasonHud.mount();
+        this._treasuryStatus = new TreasuryStatusController(this.node);
+        await this._treasuryStatus.mount();
 
         const refresh = (): void => { this._refreshSeasonHud(); };
         const event = services().event;
@@ -2221,6 +2226,7 @@ export class LobbyScene extends Component {
 
     private _refreshSeasonHud(): void {
         this._seasonHud?.refresh();
+        this._treasuryStatus?.refresh();
     }
 
     /**
@@ -7607,6 +7613,7 @@ export class LobbyScene extends Component {
         const payload = await session.advanceSeason();
         const config = await this._loadSeasonPayrollConfig();
         const report = config ? await session.settleSeasonPayroll(config) : null;
+        this._treasuryStatus?.setLastReport(report);
         // 發薪明細（稅入、發薪、府庫餘額、欠薪、警告、下野）併進季報「本季行動」，換季後在季報看得到
         const payrollLines = report && config
             ? formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))

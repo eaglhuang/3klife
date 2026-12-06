@@ -7487,6 +7487,35 @@ export class GameSession implements AcademyRecordPort {
         return this._salaryLedger.arrears[generalId] ?? 0;
     }
 
+    /** 武將是否已處於欠薪警告狀態（上一季結束時忠誠 ≤ 門檻且仍欠薪）（PROG-2-10838） */
+    public salaryWarnedOf(generalId: string): boolean {
+        return (this._salaryLedger.warned ?? []).includes(generalId);
+    }
+
+    /** 府庫黃金；尚未建立府庫（新局或舊存檔、首次發薪前）時為 null（PROG-2-10838） */
+    public get treasuryGold(): number | null {
+        return this._economy?.treasury.gold ?? null;
+    }
+
+    /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
+    public get payrollPayees(): readonly { id: string; name: string; rank: number; loyalty: number; arrears: number; warned: boolean }[] {
+        const mercenaryIds = new Set<string>();
+        for (const merc of this._mercenaries.mercenaries) {
+            mercenaryIds.add(merc.uid);
+            if (merc.generalId) mercenaryIds.add(merc.generalId);
+        }
+        return this._roster.getAll()
+            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id))
+            .map((g) => ({
+                id: g.id,
+                name: g.name,
+                rank: g.generalRank ?? 0,
+                loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
+                arrears: this._salaryLedger.arrears[g.id] ?? 0,
+                warned: this.salaryWarnedOf(g.id),
+            }));
+    }
+
     /**
      * 每季府庫發薪（PROG-2-10651，取代 RET-10 的轉蛋錢包發薪）：薪水扣府庫黃金與軍糧，轉蛋金不動。
      * 府庫黃金尚未建立（新局或舊存檔）時，先給足 startingSeasons 季的黃金薪水再發薪。
