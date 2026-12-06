@@ -16,17 +16,24 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 
 import { loadMarketSellRows, marketItemNameKey, sellMarketItem } from '../assets/scripts/ui/life/LifeMarketSellController';
+import {
+    buildMarketSellLines, marketSellEmptyText, MARKET_SELL_MAX_ROWS, bandTextKey, marketSellSoldText,
+} from '../assets/scripts/ui/life/LifeMarketSellPanelModel';
 import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
-import type { ShopSellResult } from '../assets/scripts/shared/api/ApiCommands';
+import type { ShopSellPricesResult, ShopSellResult } from '../assets/scripts/shared/api/ApiCommands';
+import { DEFAULT_MARKET_PRICE_CONFIG, quote } from '../assets/scripts/shared/economy/MarketPriceFluctuation';
 import type { HolderRef } from '../assets/scripts/shared/item/ItemConfig';
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../assets/scripts/shared/item/ItemRules';
 import {
-    DEFAULT_LIFE_MARKET_SELL, findSellPrice, normalizeLifeMarketSellConfig, sellQuote,
+    DEFAULT_LIFE_MARKET_SELL, findSellPrice, normalizeLifeMarketSellConfig, normalizeMarketPriceConfig, sellQuote, sellUnitSilver,
 } from '../assets/scripts/shared/item/LifeMarketSellRules';
 
 const ROOT = path.join(__dirname, '..');
 const BLADE = 'ITEM_SHOP_STEEL_BLADE';
 const BASKET = 'ITEM_SHOP_BASKET';
+/** 單價走行情 quote（預設上下文：季節 0、種子 default）；以下金額都由它推得，不寫死 */
+const UNIT_BLADE = sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, BLADE) ?? -1;
+const UNIT_BASKET = sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, BASKET) ?? -1;
 
 class FakeWallet implements WalletAuthority {
     public silver = 10;
@@ -93,7 +100,8 @@ export function createLifeMarketSellSuite(): TestSuite {
         const short = sellQuote(cfg, BLADE, 4, 3);
         assert.isTrue(!short.ok && short.reason === 'INSUFFICIENT');
         const ok = sellQuote(cfg, BLADE, 2, 3);
-        assert.isTrue(ok.ok && ok.total === 48 && ok.left === 1);
+        assert.isTrue(ok.ok && ok.total === 2 * UNIT_BLADE && ok.left === 1);
+        assert.equals(UNIT_BLADE, quote(24, BLADE, 0, 'default', {}, DEFAULT_MARKET_PRICE_CONFIG));
     });
 
     suite.test('shop.sell 走權威端查價：入銀兩、扣庫存、回應與 delta 正確', async () => {
@@ -101,12 +109,12 @@ export function createLifeMarketSellSuite(): TestSuite {
         const res = await api.cmd<ShopSellResult>('shop.sell', { itemId: BLADE, qty: 2 });
         assert.isTrue(!isApiFail(res));
         if (isApiFail(res)) return;
-        assert.equals(res.result.silver, 48);
+        assert.equals(res.result.silver, 2 * UNIT_BLADE);
         assert.equals(res.result.count, 1);
-        assert.equals(res.result.balance, 58);
-        assert.equals(wallet.silver, 58);
+        assert.equals(res.result.balance, 10 + 2 * UNIT_BLADE);
+        assert.equals(wallet.silver, 10 + 2 * UNIT_BLADE);
         assert.equals(authority.stock()[BLADE], 1);
-        assert.isTrue(res.delta?.some((d) => d.path === '/family/silver' && d.value === 58) === true);
+        assert.isTrue(res.delta?.some((d) => d.path === '/family/silver' && d.value === 10 + 2 * UNIT_BLADE) === true);
     });
 
     suite.test('賣到歸零：庫存移除該列，帳本記下 SHOP_SELL', async () => {
@@ -149,19 +157,19 @@ export function createLifeMarketSellSuite(): TestSuite {
 
     suite.test('出售面板清單：只列收購表內且持有 > 0 的物品，並帶總價與名稱 key', async () => {
         const { api } = rig({ [BLADE]: 3, [BASKET]: 1, ITEM_ADMISSION_TOKEN: 2 });
-        const rows = await loadMarketSellRows(api, DEFAULT_LIFE_MARKET_SELL);
+        const rows = await loadMarketSellRows(api);
         assert.equals(rows.map((r) => r.itemId).join(','), `${BASKET},${BLADE}`);
         const blade = rows.find((r) => r.itemId === BLADE);
-        assert.equals(blade?.totalSilver, 72);
+        assert.equals(blade?.totalSilver, 3 * UNIT_BLADE);
         assert.equals(blade?.nameKey, marketItemNameKey(BLADE));
     });
 
     suite.test('出售面板動作：成功回銀兩與餘額；失敗回白話訊息且不丟例外', async () => {
         const { api } = rig();
         const ok = await sellMarketItem(api, BLADE, 3);
-        assert.isTrue(ok.ok && ok.silver === 72 && ok.left === 0 && ok.balance === 82);
+        assert.isTrue(ok.ok && ok.silver === 3 * UNIT_BLADE && ok.left === 0 && ok.balance === 10 + 3 * UNIT_BLADE);
         const again = await sellMarketItem(api, BLADE, 1);
-        assert.isTrue(!again.ok && again.message === '庫房裡的數量不夠');
+        assert.isTrue(!again.ok && again.messageKey === 'life.market_sell.fail.insufficient');
     });
 
     suite.test('收購表換入壞列：負價那列被丟掉，該物品不再收購，不會付出負數銀兩', async () => {
@@ -170,6 +178,45 @@ export function createLifeMarketSellSuite(): TestSuite {
         const res = await api.cmd('shop.sell', { itemId: BLADE, qty: 1 });
         assert.isTrue(isApiFail(res) && res.errorCode === 'E311');
         assert.equals(wallet.silver, 10);
+    });
+
+    suite.test('行情：shop.sell.prices 給權威單價與分級，與 sellUnitSilver 一致；換季上下文即時生效', async () => {
+        const { api, bundle } = rig();
+        const res = await api.cmd<ShopSellPricesResult>('shop.sell.prices', {});
+        assert.isTrue(!isApiFail(res));
+        if (isApiFail(res)) return;
+        assert.equals(res.result.prices.length, DEFAULT_LIFE_MARKET_SELL.prices.length);
+        const blade = res.result.prices.find((p) => p.itemId === BLADE);
+        assert.equals(blade?.unitSilver, UNIT_BLADE);
+        bundle.setMarketSellContext({ seasonIndex: 3, seed: 'other-seed' });
+        const again = await api.cmd<ShopSellPricesResult>('shop.sell.prices', {});
+        if (isApiFail(again)) return;
+        const blade2 = again.result.prices.find((p) => p.itemId === BLADE);
+        assert.equals(blade2?.unitSilver, sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, BLADE, { seasonIndex: 3, seed: 'other-seed' }));
+    });
+
+    suite.test('行情設定壞檔走預設；好檔沿用欄位', () => {
+        assert.equals(normalizeMarketPriceConfig(null), DEFAULT_MARKET_PRICE_CONFIG);
+        assert.equals(normalizeMarketPriceConfig({ seasonCoefficients: [] }), DEFAULT_MARKET_PRICE_CONFIG);
+        const cfg = normalizeMarketPriceConfig({ seasonCoefficients: [2], fluctuationBand: 0 });
+        assert.equals(cfg.seasonCoefficients.length, 1);
+        assert.equals(cfg.minMultiplier, DEFAULT_MARKET_PRICE_CONFIG.minMultiplier);
+    });
+
+    suite.test('面板模型：列文字走 i18n key、持有量守門、最多六列、空清單提示', () => {
+        const t = (key: string, ...args: string[]) => [key, ...args].join('|');
+        const rows = [{ itemId: BLADE, nameKey: marketItemNameKey(BLADE), qty: 3, unitSilver: 24, totalSilver: 72, band: 'high' as const }];
+        const lines = buildMarketSellLines(rows, t);
+        assert.equals(lines.length, 1);
+        assert.isTrue(lines[0].canSellOne && lines[0].canSellAll);
+        assert.equals(lines[0].sellAllQty, 3);
+        assert.equals(lines[0].bandText, `${bandTextKey('high')}`);
+        assert.equals(lines[0].totalText, 'life.market_sell.total_line|72');
+        const many = Array.from({ length: 9 }, () => rows[0]);
+        assert.equals(buildMarketSellLines(many, t).length, MARKET_SELL_MAX_ROWS);
+        assert.equals(marketSellEmptyText([], t), 'life.market_sell.empty');
+        assert.equals(marketSellEmptyText(rows, t), '');
+        assert.equals(marketSellSoldText(2, 48, t), 'life.market_sell.sold|2|48');
     });
 
     return suite;

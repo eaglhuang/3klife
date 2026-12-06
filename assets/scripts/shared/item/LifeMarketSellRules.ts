@@ -1,4 +1,4 @@
-// @spec-source → 生活經濟循環第一刀（12/06）：庫房成品賣雜貨鋪換銀兩；物品庫存 base（doc_spec_1184）與共用框架總綱（doc_spec_1182）；PROG-2-10823
+// @spec-source → 生活經濟循環第一刀（12/06）：庫房成品賣雜貨鋪換銀兩；物品庫存 base（doc_spec_1184）與共用框架總綱（doc_spec_1182）；PROG-2-10823；售價走物價波動 quote（PROG-2-10834）
 /**
  * LifeMarketSellRules — 雜貨鋪收購價表與出售報價（零依賴純函式，不 import cc）。
  *
@@ -9,7 +9,13 @@
  * Unity 對照：像 ScriptableObject 的收購價表，只讀、不存檔。
  */
 
+import {
+    classifyPriceBand, DEFAULT_MARKET_PRICE_CONFIG, priceMultiplier, quote,
+    type MarketPriceBand, type MarketPriceConfig,
+} from '../economy/MarketPriceFluctuation';
+
 export const LIFE_MARKET_SELL_JSON = 'data/life-market-sell';
+export const MARKET_PRICE_FLUCTUATION_JSON = 'data/market-price-fluctuation';
 export const LIFE_MARKET_SELL_SCHEMA = 'life-market-sell.v1';
 export const LIFE_MARKET_CURRENCY = 'silver';
 
@@ -62,16 +68,60 @@ export function findSellPrice(config: LifeMarketSellConfigV1, itemId: string): n
     return row ? row.silver : null;
 }
 
+/** 行情上下文：季節 index 與行情種子（呼叫端組成「存檔種子｜年份」）。 */
+export interface MarketSellContext {
+    readonly seasonIndex: number;
+    readonly seed: string;
+}
+
+export const DEFAULT_MARKET_SELL_CONTEXT: MarketSellContext = Object.freeze({ seasonIndex: 0, seed: 'default' });
+
+/** 行情設定讀入：缺檔或結構不對回內建預設；其餘欄位沿用預設。 */
+export function normalizeMarketPriceConfig(raw: unknown): MarketPriceConfig {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return DEFAULT_MARKET_PRICE_CONFIG;
+    const r = raw as Partial<MarketPriceConfig>;
+    if (!Array.isArray(r.seasonCoefficients) || r.seasonCoefficients.length === 0) return DEFAULT_MARKET_PRICE_CONFIG;
+    return { ...DEFAULT_MARKET_PRICE_CONFIG, ...r } as MarketPriceConfig;
+}
+
+/** 單價：收購表基價經行情 quote 換算；不在收購表回 null。 */
+export function sellUnitSilver(
+    config: LifeMarketSellConfigV1,
+    itemId: string,
+    ctx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT,
+    market: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG,
+): number | null {
+    const base = findSellPrice(config, itemId);
+    if (base === null) return null;
+    return quote(base, itemId, ctx.seasonIndex, ctx.seed, {}, market);
+}
+
+/** 該物品今日行情分級（偏高／偏低／平穩），給面板顯示用。 */
+export function sellPriceBand(
+    itemId: string,
+    ctx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT,
+    market: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG,
+): MarketPriceBand {
+    return classifyPriceBand(priceMultiplier(itemId, ctx.seasonIndex, ctx.seed, {}, market), market);
+}
+
 export type SellRejectReason = 'INVALID_QTY' | 'NOT_SELLABLE' | 'INSUFFICIENT';
 
 export type SellQuote =
     | { ok: true; unitSilver: number; total: number; left: number }
     | { ok: false; reason: SellRejectReason; have: number };
 
-/** 出售報價：qty 必須是正整數、物品在收購表內、持有量足夠；全部通過才算錢。 */
-export function sellQuote(config: LifeMarketSellConfigV1, itemId: string, qty: number, have: number): SellQuote {
+/** 出售報價：qty 必須是正整數、物品在收購表內、持有量足夠；全部通過才算錢。單價走行情 quote。 */
+export function sellQuote(
+    config: LifeMarketSellConfigV1,
+    itemId: string,
+    qty: number,
+    have: number,
+    ctx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT,
+    market: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG,
+): SellQuote {
     if (!Number.isInteger(qty) || qty <= 0) return { ok: false, reason: 'INVALID_QTY', have };
-    const unit = findSellPrice(config, itemId);
+    const unit = sellUnitSilver(config, itemId, ctx, market);
     if (unit === null) return { ok: false, reason: 'NOT_SELLABLE', have };
     if (have < qty) return { ok: false, reason: 'INSUFFICIENT', have };
     return { ok: true, unitSilver: unit, total: unit * qty, left: have - qty };

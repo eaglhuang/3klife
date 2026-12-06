@@ -7,11 +7,14 @@
  * 帳本寫進物品帳本（reason=SHOP_SELL）。先預檢、再入帳、再寫庫存，失敗整筆不生效。
  * 純邏輯，不 import cc。
  */
-import type { ShopSellResult } from '../../../shared/api/ApiCommands';
+import type { ShopSellPricesResult, ShopSellResult } from '../../../shared/api/ApiCommands';
 import { ApiError, type ApiErrorKey } from '../../../shared/api/ApiErrors';
 import { DEFAULT_CONTAINER_ID, HOUSEHOLD_HOLDER, type ItemConfigV1 } from '../../../shared/item/ItemConfig';
 import { appendLedger, withoutInstance } from '../../../shared/item/ItemRules';
-import { sellQuote, type LifeMarketSellConfigV1, type SellRejectReason } from '../../../shared/item/LifeMarketSellRules';
+import {
+    sellPriceBand, sellQuote, sellUnitSilver, type LifeMarketSellConfigV1, type MarketSellContext, type SellRejectReason,
+} from '../../../shared/item/LifeMarketSellRules';
+import type { MarketPriceConfig } from '../../../shared/economy/MarketPriceFluctuation';
 import type { LocalApiAdapter } from './LocalApiAdapter';
 import type { ItemAuthority } from './ItemCommands';
 import type { WalletAuthority } from './WalletCommands';
@@ -21,6 +24,9 @@ export interface ShopSellPorts {
     wallet: WalletAuthority | null;
     config: ItemConfigV1;
     sell: LifeMarketSellConfigV1;
+    /** 行情上下文（季節＋種子）與行情設定；售價走 quote（PROG-2-10834） */
+    marketCtx: MarketSellContext;
+    market: MarketPriceConfig;
 }
 
 const REJECT_MESSAGE: Record<SellRejectReason, [ApiErrorKey, string]> = {
@@ -33,7 +39,7 @@ export function registerShopSellCommands(adapter: LocalApiAdapter, getPorts: () 
     adapter.register('shop.sell', (args) => {
         const itemId = args.itemId;
         if (typeof itemId !== 'string' || itemId.length === 0) throw new ApiError('INVALID_SCHEMA', 'itemId 不可為空');
-        const { authority, wallet, sell } = getPorts();
+        const { authority, wallet, sell, marketCtx, market } = getPorts();
         if (!authority) throw new ApiError('ITEM_HOLDER_UNKNOWN', '物品庫存尚未就緒');
         if (!wallet || !wallet.credit) throw new ApiError('WALLET_UNAVAILABLE', '錢包尚未就緒，無法收銀兩');
 
@@ -42,7 +48,7 @@ export function registerShopSellCommands(adapter: LocalApiAdapter, getPorts: () 
         const stock = authority.read(holder, container);
         if (!stock) throw new ApiError('ITEM_HOLDER_UNKNOWN', '找不到家庭倉庫');
 
-        const quote = sellQuote(sell, itemId, args.qty as number, stock[itemId] ?? 0);
+        const quote = sellQuote(sell, itemId, args.qty as number, stock[itemId] ?? 0, marketCtx, market);
         if (!quote.ok) {
             const [key, msg] = REJECT_MESSAGE[quote.reason];
             throw new ApiError(key, `${itemId}：${msg}`);
@@ -73,5 +79,18 @@ export function registerShopSellCommands(adapter: LocalApiAdapter, getPorts: () 
                 { evt: 'inventory.changed', data: { holder, container, itemId, count: quote.left, reason: 'SHOP_SELL' } },
             ],
         };
+    });
+
+    adapter.register('shop.sell.prices', () => {
+        const { sell, marketCtx, market } = getPorts();
+        const result: ShopSellPricesResult = {
+            currency: sell.currency,
+            prices: sell.prices.map((row) => ({
+                itemId: row.itemId,
+                unitSilver: sellUnitSilver(sell, row.itemId, marketCtx, market) ?? row.silver,
+                band: sellPriceBand(row.itemId, marketCtx, market),
+            })),
+        };
+        return { result };
     });
 }
