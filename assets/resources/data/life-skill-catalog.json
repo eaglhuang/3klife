@@ -2049,6 +2049,88 @@
         "combat": {}
       },
       "provisional": true
+    },
+    {
+      "id": "jade_carving",
+      "legacy": false,
+      "batch": 4,
+      "category": "craft",
+      "tags": [
+        "patience",
+        "craft",
+        "calm"
+      ],
+      "shortName": "玉匠的",
+      "nameKey": "life.skill.jade_carving",
+      "name": "玉雕",
+      "scenes": [
+        "craft_workshop"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "int": 0.5,
+        "cha": 0.3,
+        "lea": 0.2
+      },
+      "factorKey": "life_jade_carving",
+      "gain": {
+        "craft": 3,
+        "patience": 2
+      },
+      "quirks": [
+        {
+          "id": "jade_sand",
+          "textKey": "life.quirk.jade_sand",
+          "text": "磨玉前一定先用細砂把手心搓熱"
+        }
+      ],
+      "factorNameKey": "life.skillfactor.life_jade_carving",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      },
+      "provisional": true
+    },
+    {
+      "id": "paper_making",
+      "legacy": false,
+      "batch": 4,
+      "category": "craft",
+      "tags": [
+        "craft",
+        "focus",
+        "caring"
+      ],
+      "shortName": "造紙的",
+      "nameKey": "life.skill.paper_making",
+      "name": "造紙",
+      "scenes": [
+        "craft_workshop"
+      ],
+      "festivals": [],
+      "statWeights": {
+        "int": 0.4,
+        "pol": 0.3,
+        "lea": 0.3
+      },
+      "factorKey": "life_paper_making",
+      "gain": {
+        "craft": 2,
+        "focus": 3
+      },
+      "quirks": [
+        {
+          "id": "paper_pulp",
+          "textKey": "life.quirk.paper_pulp",
+          "text": "紙漿要攪到沒有渣才肯下簾"
+        }
+      ],
+      "factorNameKey": "life.skillfactor.life_paper_making",
+      "factorEffect": {
+        "life": {},
+        "combat": {}
+      },
+      "provisional": true
     }
   ]
 }
