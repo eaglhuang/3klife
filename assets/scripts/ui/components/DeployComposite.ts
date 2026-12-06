@@ -54,6 +54,7 @@ import { TurnBannerComposite } from './TurnBannerComposite';
 import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
 import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
+import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { DeployShortSheet, type DeploySheetSpec } from './DeployShortSheet';
 import { DeployModeHint } from './DeployModeHint';
@@ -95,6 +96,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private enemyThinking: EnemyThinkingComposite | null = null;
+  private needDeployHint: NeedDeployHintComposite | null = null;
 
   private _dragState: DeployDragState = DeployDragState.Idle;
   private ghostNode: Node | null = null;
@@ -306,6 +308,16 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       this.enemyThinking = thinkingNode.getComponent(EnemyThinkingComposite) ?? thinkingNode.addComponent(EnemyThinkingComposite);
     }
     void this.enemyThinking.setVisible(visible);
+  }
+
+  /** 我方全滅的規劃階段：常駐「請先部署」提示，靠近兵種卡（PROG-2-10812）；第一次顯示才建節點，之後重用 */
+  public setNeedDeployHintVisible(visible: boolean): void {
+    if (!this.needDeployHint || !this.needDeployHint.isValid) {
+      if (!visible) return;
+      const hintNode = this.ensureFullScreenOverlayNode('NeedDeployHint');
+      this.needDeployHint = hintNode.getComponent(NeedDeployHintComposite) ?? hintNode.addComponent(NeedDeployHintComposite);
+    }
+    void this.needDeployHint.setVisible(visible);
   }
 
   /** 在部署面板的父節點（戰場 UI 根）上取得或建立一個全畫面疊加層節點 */

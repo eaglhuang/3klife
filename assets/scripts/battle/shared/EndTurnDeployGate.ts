@@ -16,3 +16,16 @@ export function endTurnNeedsDeploy<F>(units: Iterable<EndTurnUnitLike<F>>, playe
     }
     return true;
 }
+
+/**
+ * 規劃階段是否要常駐顯示「請先部署」提示：我方全滅、非自動代打、戰鬥未結束、回合沒有在推進中。
+ * 只影響提示與按鈕回饋，不改 endTurnNeedsDeploy 的門檻。
+ */
+export function needDeployHintVisible<F>(
+    units: Iterable<EndTurnUnitLike<F>>,
+    playerFaction: F,
+    state: { readonly autoPlay: boolean; readonly battleEnded: boolean; readonly advancing: boolean },
+): boolean {
+    if (state.autoPlay || state.battleEnded || state.advancing) return false;
+    return endTurnNeedsDeploy(units, playerFaction);
+}

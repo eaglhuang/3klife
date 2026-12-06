@@ -11,7 +11,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *   3. 品階 4 級 R／SR／SSR／UR 與四種收集狀態的色板、素材路徑全讀 ui-spec/tiger-tally-card-theme.json
  *   4. 點擊卡片 → emit CardSelected 事件；派不出去的卡（軍勢、糧草、條件不足）灰態，點擊仍可查看資訊
  */
-import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, UITransform, view, Widget } from 'cc';
+import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UITransform, Vec3, view, Widget } from 'cc';
 import { designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
@@ -128,6 +128,8 @@ export class TigerTallyComposite extends CompositePanel {
     /** 各卡的短按判定監聽，重畫卡片時要先拔掉舊的（PROG-2-9390） */
     private readonly _cardTapHandlers: Array<((ev: EventTouch) => void) | null> = [null, null, null, null];
     private readonly _warnedFallbacks = new Set<string>();
+    /** 結束回合被擋的輕閃動畫（PROG-2-10812） */
+    private _flashTween: Tween<Node> | null = null;
 
     async onLoad(): Promise<void> {
         services().initialize(this.node);
@@ -135,8 +137,24 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        this._flashTween?.stop();
+        this._flashTween = null;
         this.unmount();
         this._isMounted = false;
+    }
+
+    /** 結束回合被擋：兵種卡列輕閃兩下（PROG-2-10812）；重用既有根節點，不另建節點 */
+    public flashAttention(): void {
+        const root = this.node.children[0] ?? this.node;
+        if (!root.isValid) return;
+        this._flashTween?.stop();
+        root.setScale(1, 1, 1);
+        this._flashTween = tween(root)
+            .to(0.12, { scale: new Vec3(1.05, 1.05, 1) })
+            .to(0.12, { scale: new Vec3(1, 1, 1) })
+            .to(0.12, { scale: new Vec3(1.05, 1.05, 1) })
+            .to(0.12, { scale: new Vec3(1, 1, 1) })
+            .start();
     }
 
     public async mount(): Promise<void> {
