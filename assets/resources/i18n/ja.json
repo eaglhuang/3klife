@@ -203,6 +203,8 @@
   "status.buff_hp": "HP強化",
   "status.curse": "呪い",
   "battle.round": "ターン",
+  "battle.log.turn": "ターン更新：第{0}ターン、兵糧 {1}{2}",
+  "battle.log.wisdom": "、智謀 {0}",
   "battle.deploy": "配置",
   "battle.end_turn": "手番終了",
   "battle.hud.turn": "ターン {0}",
