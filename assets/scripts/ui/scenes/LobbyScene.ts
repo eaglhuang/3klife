@@ -7721,7 +7721,11 @@ export class LobbyScene extends Component {
             };
             // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
             this._seasonFlowPending = true;
-            void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) followUps(); });
+            // 開啟失敗（例如面板控制器拋錯）要留 warn 並照常走後續流程，不能變成未處理的 pageerror 把季報佇列卡住
+            void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) followUps(); }, (error) => {
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
+                followUps();
+            });
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
             this._seasonFlowPending = false;
@@ -8657,7 +8661,9 @@ export class LobbyScene extends Component {
         return {
             node: this._seasonReportPanel.node,
             show: async (payload?: unknown) => {
-                await this._seasonReportPanel!.show(payload as SeasonReportOpenPayload | undefined);
+                const panel = this._seasonReportPanel;
+                if (!panel) throw new Error('[LobbyScene] SeasonReportComposite 尚未掛載或已卸載，無法開啟季報');
+                await panel.show(payload as SeasonReportOpenPayload | undefined);
             },
             hide: () => {
                 this._seasonReportPanel!.hide();
