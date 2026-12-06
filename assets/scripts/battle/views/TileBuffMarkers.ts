@@ -29,6 +29,7 @@ import {
   type TileBuffSpawnFx,
 } from '../shared/TileBuffVfxMath';
 import { drawTileStatic, getTileBuffVfxConfig, tileBuffVfxGlyphColor } from './TileBuffVfx';
+import { TileBuffStepFx } from './TileBuffStepFx';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
 const ICON_RADIUS = 22;
@@ -90,6 +91,8 @@ export class TileBuffMarkers {
   private readonly avoidPool: FloatAvoidRect[] = [];
   /** 所有格子標記的地面層容器：固定在根節點最底，單位疊層排序後會送回最底（PROG-2-9708） */
   private groundLayer: Node | null = null;
+  /** 部隊踏入格子當下的格面回饋（PROG-2-10926）：光環、噴色粒子、倍數跳動；獨立節點池 */
+  private readonly stepFx = new TileBuffStepFx(() => this.groundNode() ?? this.getRoot(), () => this.getRoot()?.layer ?? 0);
 
   /**
    * @param getRoot 標記掛載的 UI 根節點（單位名牌同一層）
@@ -189,6 +192,8 @@ export class TileBuffMarkers {
    * 同時飛太多就直接呼叫 onArrive，不讓低階手機負擔。
    */
   public flyPickup(from: Vec3, badge: TileBuffBadge, getTarget: () => Vec3 | null, onArrive: () => void): void {
+    // 格面回饋：from 就是這格標記圖示的位置，踏入的當下播（與圖示飛行互不影響，獨立節點池）
+    this.stepFx.play(from, badge);
     const root = this.getRoot();
     const fly = root && isValid(root) ? this.acquireFly(root) : null;
     if (!fly) { onArrive(); return; }
@@ -209,6 +214,7 @@ export class TileBuffMarkers {
   /** 每幀：跟著格子重新投影、補畫還沒畫出來的標記、推進飛行圖示（標記本身不逐幀重畫） */
   public update(dt: number): void {
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    this.stepFx.update(step);
     this.markers.forEach(view => {
       this.place(view, view.root);
       if (view.drawnKey === '' && view.badge) this.render(view, view.badge);
@@ -234,6 +240,7 @@ export class TileBuffMarkers {
 
   /** 換場／重開戰鬥：全部收起來（節點保留重用） */
   public clear(): void {
+    this.stepFx.clear();
     this.markers.forEach(view => { view.root.active = false; this.resetSpawn(view); this.spare.push(view); });
     this.markers.clear();
     for (const fly of this.flies) {
