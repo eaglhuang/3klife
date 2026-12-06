@@ -198,6 +198,8 @@ export interface PlayerSaveSnapshot {
     marketListings?: MarketListing[];
     /** 武將成品庫存（PROG-2-10901）：generalId → itemId → 數量；後加的選填欄位，舊檔讀回為空 */
     generalProductStock?: Record<string, Record<string, number>>;
+    /** 上次武將每季成品入庫的季（PROG-2-10902）；後加的選填欄位，舊檔讀回為 null */
+    generalSeasonProductSeason?: number;
     /** 待處置俘虜與監獄（PROG-2-0073）；後加的選填欄位，舊檔讀回為空監獄 */
     prison?: PrisonState<GeneralConfig>;
     /** 已通關的關卡 id（連環破用）；後加的選填欄位，舊檔讀回補空陣列（沒有任何通關紀錄） */

@@ -408,6 +408,7 @@ import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/Gen
 import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
+import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
 import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
 import autoListingData from '../../../resources/data/general-auto-listing.provisional.json';
 import tradeDecisionData from '../../../resources/data/general-trade-decision.provisional.json';
@@ -1175,6 +1176,9 @@ export class GameSession implements AcademyRecordPort {
     private _marketListings: MarketListing[] = [];
     /** 武將成品庫存（PROG-2-10901）：generalId → itemId → 數量；季末自動掛單的庫存來源，存檔欄位 generalProductStock，舊檔缺欄為空 */
     private _generalProductStock: GeneralProductStock = {};
+
+    /** 上次武將每季成品入庫的季（PROG-2-10902）：同一季只入庫一次；存檔欄位 generalSeasonProductSeason，舊檔缺欄為 null */
+    private _generalSeasonProductSeason: number | null = null;
     private _marketHostCache: MarketHost | null = null;
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
@@ -3881,6 +3885,7 @@ export class GameSession implements AcademyRecordPort {
         this._economy = null;
         this._marketListings = [];
         this._generalProductStock = {};
+        this._generalSeasonProductSeason = null;
         this._extremeTask = createExtremeTaskState();
         this._pendingSceneGambit = null;
         this._shrineOfferingDay = null;
@@ -7619,6 +7624,37 @@ export class GameSession implements AcademyRecordPort {
         return this._marketHostCache;
     }
 
+    /**
+     * 季末武將成品入庫（PROG-2-10902）：有生活技能的武將依等級與性格產出少量成品，經共用 API item.grant（holder=general）入庫，
+     * 之後由 planSeasonEndListings 的庫存來源掛單扣貨。同一季只執行一次；無技能武將不產出。回傳本季成功入庫的筆數。
+     * 單筆入庫失敗只略過該筆（不重試，避免同季反覆入庫）。
+     */
+    private async _grantSeasonGeneralProducts(season: number): Promise<number> {
+        const api = this._itemApi;
+        if (!api || !shouldGrantGeneralSeasonProducts(this._generalSeasonProductSeason, season)) return 0;
+        const inputs: GeneralSeasonInput[] = this._roster.getAll()
+            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard)
+            .map((g) => ({
+                generalId: g.id,
+                personality: g.personality?.type ?? null,
+                levels: this._lifeSkills.levels(g.id),
+            }));
+        let granted = 0;
+        for (const grant of planGeneralSeasonProducts(inputs)) {
+            const res = await api.cmd('item.grant', {
+                holder: { kind: 'general', id: grant.generalId },
+                itemId: grant.itemId,
+                qty: grant.count,
+                source: 'REWARD',
+                sourceRef: `general-season:${season}:${grant.skillId}`,
+            });
+            if (res.ok === true) granted++;
+        }
+        this._generalSeasonProductSeason = season;
+        if (this._autoSave && this._save) void this.save();
+        return granted;
+    }
+
     /** 季末自動掛單寫入掛單表（GeneralAutoListing 的結果，由呼叫端傳入）；同 id 已存在者略過。回傳實際新增筆數。 */
     public applySeasonEndListings(listings: readonly MarketListing[]): number {
         const merged = appendListingsUnique(this._marketListings, listings);
@@ -7636,6 +7672,8 @@ export class GameSession implements AcademyRecordPort {
         const api = this._itemApi;
         if (!api) return 0;
         const season = this._clock.state.totalSeasonsElapsed;
+        // 季末第 ① 步：武將成品入庫（先入庫，下方掛單才有貨可掛）
+        await this._grantSeasonGeneralProducts(season);
         const goods: TradeGoodRef[] = Array.from(DEFAULT_LIFE_GOODS.values()).map((good) => ({
             itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG),
             category: good.category,
@@ -8916,6 +8954,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._economy ? { economy: this._economy } : {}),
             ...(this._marketListings.length > 0 ? { marketListings: this._marketListings.map((l) => ({ ...l })) } : {}),
             ...(Object.keys(this._generalProductStock).length > 0 ? { generalProductStock: normalizeGeneralProductStock(this._generalProductStock) } : {}),
+            ...(this._generalSeasonProductSeason !== null ? { generalSeasonProductSeason: this._generalSeasonProductSeason } : {}),
             yearAgingEvents: this._yearAgingEvents.map((event) => ({ ...event })),
             resources: {
                 fame: this._fame,
@@ -9328,6 +9367,7 @@ export class GameSession implements AcademyRecordPort {
         this._economy = snapshot.economy !== undefined ? normalizeEconomySlice(snapshot.economy) : null;
         this._marketListings = normalizeMarketListings(snapshot.marketListings);
         this._generalProductStock = normalizeGeneralProductStock(snapshot.generalProductStock);
+        this._generalSeasonProductSeason = typeof snapshot.generalSeasonProductSeason === 'number' ? snapshot.generalSeasonProductSeason : null;
         this._yearAgingEvents = normalizeYearAgingEvents(snapshot.yearAgingEvents);
         this._prison = normalizePrisonState<GeneralConfig>(snapshot.prison);
         this._fame = clampResource('fame', normalizeFame(snapshot.resources?.fame));
