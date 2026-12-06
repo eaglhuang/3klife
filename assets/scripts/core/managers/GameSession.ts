@@ -391,8 +391,17 @@ import { ITEM_EXTREME_CHALLENGE_ORDER, createExtremeTaskState, extremeFreeAttemp
 import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTaskDrop';
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
-import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
-import { planPracticeProductGrant } from '../economy/LifeProductStock';
+import { normalizeEconomySlice, normalizeMarketListings, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, type FoodStockLine } from '../economy/LifeProductStock';
+import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
+import type { MarketHost } from '../api/localserver/MarketCommands';
+import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
+import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
+/** 成交分帳參數（府庫八成、賣家兩成，12/03 PM 裁決；取自 economy-wallet.provisional.json） */
+const SALE_WALLET_PARAMS: EconomyWalletParams = {
+    saleTreasuryShare: economyWalletData.saleTreasuryShare,
+    foodToGrainRatePerUnit: economyWalletData.foodToGrainRatePerUnit,
+};
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 /** 練習結算結果＋成品入庫意圖（productGrant 為 null 表示不入庫；寫庫存由呼叫端走 api.cmd('item.grant')） */
@@ -1155,6 +1164,9 @@ export class GameSession implements AcademyRecordPort {
     private _salaryLedger: SalaryLedger = createSalaryLedger();
     /** 府庫（金＝國家府庫黃金）；null 表示尚未建立（新局或舊存檔），下一次季末發薪時補足 startingSeasons 季薪水 */
     private _economy: EconomySaveSlice | null = null;
+    /** 掛單表（生活經濟落差表第 5／6 項，PROG-2-10883）：季末自動掛單寫入、market.list.* 命令讀寫；存檔欄位 marketListings，舊檔缺欄為空表 */
+    private _marketListings: MarketListing[] = [];
+    private _marketHostCache: MarketHost | null = null;
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -3845,6 +3857,7 @@ export class GameSession implements AcademyRecordPort {
         this._infusionRecords = [];
         this._salaryLedger = createSalaryLedger();
         this._economy = null;
+        this._marketListings = [];
         this._extremeTask = createExtremeTaskState();
         this._pendingSceneGambit = null;
         this._shrineOfferingDay = null;
@@ -7564,6 +7577,76 @@ export class GameSession implements AcademyRecordPort {
         return (this._salaryLedger.warned ?? []).includes(generalId);
     }
 
+    /** 掛單表唯讀快照（PROG-2-10883） */
+    public get marketListings(): readonly MarketListing[] { return this._marketListings.map((l) => ({ ...l })); }
+
+    /** 掛單宿主（market.list.* 命令用）：穩定物件；寫入後經 autoSave 持久化（PROG-2-10883） */
+    public get marketHost(): MarketHost {
+        if (!this._marketHostCache) {
+            const persist = (): void => { if (this._autoSave && this._save) void this.save(); };
+            this._marketHostCache = {
+                listings: () => this._marketListings,
+                setListings: (next) => { this._marketListings = next.map((l) => ({ ...l })); persist(); },
+                economy: () => this._economy ?? { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+                setEconomy: (next) => { this._economy = next; persist(); },
+                walletParams: () => ({ ...SALE_WALLET_PARAMS }),
+                currentSeason: () => this._clock.state.totalSeasonsElapsed,
+            };
+        }
+        return this._marketHostCache;
+    }
+
+    /** 季末自動掛單寫入掛單表（GeneralAutoListing 的結果，由呼叫端傳入）；同 id 已存在者略過。回傳實際新增筆數。 */
+    public applySeasonEndListings(listings: readonly MarketListing[]): number {
+        const merged = appendListingsUnique(this._marketListings, listings);
+        this._marketListings = merged.listings;
+        if (merged.added.length > 0 && this._autoSave && this._save) void this.save();
+        return merged.added.length;
+    }
+
+    /**
+     * 季末食材換糧草（生活經濟落差表第 6 項，PROG-2-10883）：背包數量先經共用 API 讀成快照，
+     * settleFoodToGrain 在快照上同步判定，成功後才經 item.consume 逐筆扣貨；扣貨途中失敗則以 REFUND 補回已扣的。
+     * 沒綁共用 API 或沒有可換的食材時，軍糧原樣回傳。
+     */
+    private async _settleFoodStockForSeason(season: number): Promise<number> {
+        const api = this._itemApi;
+        const food = this._military.food;
+        if (!api) return food;
+        const lines: FoodStockLine[] = [];
+        const counts: Record<string, number> = {};
+        for (const good of Array.from(DEFAULT_LIFE_GOODS.values())) {
+            if (!good.defaultFoodMode) continue;
+            const itemId = productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG);
+            const res = await api.cmd<{ count: number }>('item.count', { itemId });
+            const count = res.ok === true ? res.result.count : 0;
+            if (count <= 0) continue;
+            counts[itemId] = count;
+            lines.push({ goodId: good.id, count });
+        }
+        if (lines.length === 0) return food;
+        const dispo = resolveFoodDispositions(lines, {}, DEFAULT_PRODUCT_STOCK_CONFIG, DEFAULT_LIFE_GOODS);
+        if (!dispo.ok) return food;
+        const settled = settleFoodToGrain({
+            eventId: `food:${season}`,
+            timestamp: Date.now(),
+            state: { treasury: { gold: this._economy?.treasury.gold ?? 0, grain: food }, personalGold: { ...(this._economy?.personalGold ?? {}) } },
+            inventory: createSnapshotInventoryPort(counts),
+            entries: dispo.entries,
+        });
+        if (!settled.ok) return food;
+        const done: Array<{ itemId: string; count: number }> = [];
+        for (const c of settled.consumed) {
+            const res = await api.cmd('item.consume', { itemId: c.itemId, qty: c.count, sink: 'SEASON_FOOD_TO_GRAIN' });
+            if (res.ok !== true) {
+                for (const d of done) await api.cmd('item.grant', { itemId: d.itemId, qty: d.count, source: 'REFUND', sourceRef: `season-food:${season}` });
+                return food;
+            }
+            done.push(c);
+        }
+        return settled.state.treasury.grain;
+    }
+
     /** 府庫黃金；尚未建立府庫（新局或舊存檔、首次發薪前）時為 null（PROG-2-10838） */
     public get treasuryGold(): number | null {
         return this._economy?.treasury.gold ?? null;
@@ -7597,6 +7680,8 @@ export class GameSession implements AcademyRecordPort {
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
+        // 季末第 ① 步：食材換糧草（先於發薪，換得的糧草計入本季軍糧）
+        this._military = { ...this._military, food: await this._settleFoodStockForSeason(season) };
         const mercenaryIds = new Set<string>();
         for (const merc of this._mercenaries.mercenaries) {
             mercenaryIds.add(merc.uid);
@@ -8726,6 +8811,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._itemMeta.seq > 0 || Object.keys(this._itemMeta.periodic).length > 0 || this._itemMeta.instances !== undefined ? { itemMeta: normalizeItemMeta(this._itemMeta) } : {}),
             military: this.military,
             ...(this._economy ? { economy: this._economy } : {}),
+            ...(this._marketListings.length > 0 ? { marketListings: this._marketListings.map((l) => ({ ...l })) } : {}),
             yearAgingEvents: this._yearAgingEvents.map((event) => ({ ...event })),
             resources: {
                 fame: this._fame,
@@ -9136,6 +9222,7 @@ export class GameSession implements AcademyRecordPort {
         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
         this._military = normalizeMilitaryReserve(snapshot.military);
         this._economy = snapshot.economy !== undefined ? normalizeEconomySlice(snapshot.economy) : null;
+        this._marketListings = normalizeMarketListings(snapshot.marketListings);
         this._yearAgingEvents = normalizeYearAgingEvents(snapshot.yearAgingEvents);
         this._prison = normalizePrisonState<GeneralConfig>(snapshot.prison);
         this._fame = clampResource('fame', normalizeFame(snapshot.resources?.fame));
