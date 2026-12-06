@@ -19480,5 +19480,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
     "title": "PROG-2-10777 - 戰場出陣放置模式提示",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3796",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10912.md",
+    "title": "[PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規",
+    "category": "task"
   }
 ]
