@@ -291,7 +291,7 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
       },
       desc: '與男性武將並肩時，射擊次數更多。',
       tacticMeta: {
-        tacticId: 'tiger-tally-jiao-ji',
+        tacticId: 'tiger-tally-xiao-ji-fu',
         battleSkillId: 'tiger-passive-jiao-ji',
         sourceType: 'tiger-tally' as SkillSourceType,
         targetMode: 'self' as BattleSkillTargetMode,
@@ -355,7 +355,6 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
 /** 規格表 id 與既有手寫卡 id 不同、但其實是同一張虎符的對照（避免重複） */
 const SPEC_TALLY_HAND_WRITTEN_ALIAS: Readonly<Record<string, string>> = {
   'tiger-tally-bai-ma-yi-cong': 'tiger-tally-bai-ma',
-  'tiger-tally-xiao-ji-fu': 'tiger-tally-jiao-ji',
 };
 
 /** 規格表「基礎兵種」欄（兵種（虎符）系統.md §特殊兵種列表；機械 = 工兵） */

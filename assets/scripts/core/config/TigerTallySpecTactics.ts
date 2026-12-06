@@ -113,7 +113,7 @@ export const NAMED_TALLY_BY_GENERAL_TEMPLATE: Readonly<Record<string, string>> =
     'pang-tong': 'tiger-tally-lian-huan-fu',
     'guo-jia': 'tiger-tally-feng-xiao-fu',
     'sima-yi': 'tiger-tally-lang-gu-fu',
-    'sun-shang-xiang': 'tiger-tally-jiao-ji',
+    'sun-shang-xiang': 'tiger-tally-xiao-ji-fu',
     'zhu-rong': 'tiger-tally-huo-shen-fu',
     'huang-yue-ying': 'tiger-tally-gong-jia-fu',
 };
