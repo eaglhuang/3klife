@@ -19720,5 +19720,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10898.md",
     "title": "[PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3838",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10962.md",
+    "title": "[PROG-2-10962] 市井大街路人補位改依目標人數與時段",
+    "category": "task"
   }
 ]
