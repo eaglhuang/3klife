@@ -60,6 +60,12 @@ export interface FloatTextStyle {
 
 const OUTLINE_DARK: FloatRgba = { r: 20, g: 20, b: 30, a: 255 };
 
+/**
+ * 手機小螢幕飄字放大目標：實際螢幕像素 / 設計單位的下限（812x375 約 0.347，會放大到此值；1920x1080 為 1 不放大）。
+ * 由 BattleReadableScale.readableScaleFor 換算倍率，上限 2 倍。
+ */
+export const FLOAT_READABLE_TARGET = 0.4;
+
 /** 沒有特別設計彈出的舊類型：保持「一出現就是大字、0.15 秒縮回 1」的原行為。 */
 function legacyPop(scalePop: number): Pick<FloatTextStyle, 'startScale' | 'peakScale' | 'popInSec' | 'settleSec'> {
     return { startScale: scalePop, peakScale: scalePop, popInSec: 0, settleSec: 0.15 };

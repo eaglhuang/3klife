@@ -371,6 +371,14 @@ export class BattleScenePanel extends Component {
     }
 
     /**
+     * 部署成功（拖放或點格）後收合兵種詳情小面板，不蓋住敵方血條（812x375）。
+     * 只隱藏、重用節點；面板沒開時 hide() 會直接略過。
+     */
+    public collapseUnitInfoAfterDeploy(): void {
+        this.unitInfoComposite?.hide();
+    }
+
+    /**
      * 追加一行戰鬥日誌。
      * Unity 對照：battleLogPanel.AppendLine(text)
      */
@@ -404,6 +412,11 @@ export class BattleScenePanel extends Component {
     /** 結束回合鈕灰化（PROG-2-10557）：轉給操作區 */
     public setEndTurnLocked(locked: boolean): void {
         this.actionCommandComposite?.setEndTurnLocked(locked);
+    }
+
+    /** 結束回合被擋時兵種卡列輕閃（PROG-2-10812）：轉給兵種卡 */
+    public flashTroopCards(): void {
+        this.tigerTallyComposite?.flashAttention();
     }
 
     // ── 私有事件處理 ─────────────────────────────────────────
