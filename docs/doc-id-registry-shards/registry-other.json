@@ -11952,6 +11952,12 @@
     "category": "other"
   },
   {
+    "id": "doc_other_4251",
+    "path": "docs/web-release-build.md",
+    "title": "試玩版網頁一鍵建置（release-web-build）",
+    "category": "other"
+  },
+  {
     "id": "doc_other_4252",
     "path": "docs/web-playtest-flow.md",
     "title": "無頭實跑流程 playtest-flow.js",
