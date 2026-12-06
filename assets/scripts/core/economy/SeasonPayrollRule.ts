@@ -60,6 +60,8 @@ export interface PayrollUnpaid {
     owedGold: number;
     /** 欠付糧草薪水（糧；沒有糧薪者為 0）。 */
     owedGrain: number;
+    /** 輪到該武將發薪時府庫黃金已不足以付其黃金薪水（判定當下的餘額，不是季末餘額）。 */
+    goldShort?: boolean;
 }
 
 export interface PayrollLoyaltyDelta {
@@ -157,7 +159,7 @@ export function runSeasonPayroll(input: SeasonPayrollInput): SeasonPayrollResult
         const applied = applyWalletDeltas(state, pay);
         if (!applied.ok) {
             hardTimes = true;
-            unpaid.push({ generalId: entry.generalId, owedGold: goldPay, owedGrain: grainPay });
+            unpaid.push({ generalId: entry.generalId, owedGold: goldPay, owedGrain: grainPay, goldShort: state.treasury.gold < goldPay });
             loyaltyDeltas.push({ generalId: entry.generalId, delta: -input.params.unpaidLoyaltyPenalty, reason: '季末欠薪' });
             continue;
         }
@@ -442,7 +444,7 @@ export function settleSeasonPayroll(input: SeasonPayrollSettleInput): SeasonPayr
         const owed = payroll.unpaid.find((u) => u.generalId === person.id);
         const owedGold = owed?.owedGold ?? 0;
         const owedGrain = owed?.owedGrain ?? 0;
-        unpaid.push({ id: person.id, name: person.name, reason: finalGold < owedGold ? 'gold-short' : 'grain-short', owedGold, owedGrain });
+        unpaid.push({ id: person.id, name: person.name, reason: owed?.goldShort ? 'gold-short' : 'grain-short', owedGold, owedGrain });
         loyaltyDeltas.push({ id: person.id, delta: -config.unpaidLoyaltyPenalty });
         const prevArrears = person.arrears;
         if (person.canDesert && person.loyalty <= config.departLoyaltyThreshold) {
