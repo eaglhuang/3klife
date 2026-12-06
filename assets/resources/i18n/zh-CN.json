@@ -271,6 +271,8 @@
   "battle.support.card.activeSkill": "主动技：{0}",
   "battle.support.cooldownRemain": "还剩 {0} 回合",
   "battle.support.activate.log": "{0} 发动 {1}",
+  "ui.battle.tile_buff.spawn_log": "路上新增 {0} 处增减益格",
+  "ui.battle.tile_buff.spawn_log_rare": "路上新增 {0} 处增减益格，其中含稀有格",
   "battle.support.activate.failed": "场上没有可作用的部队，尚未发动",
   "battle.support.card.close": "关闭",
   "battle.support.enemy.title": "敌军师",
