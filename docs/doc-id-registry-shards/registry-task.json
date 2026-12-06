@@ -19510,5 +19510,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
     "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3833",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10881.md",
+    "title": "[PROG-2-10881] 戰場左側虎符卡列正式 UI 面板",
+    "category": "task"
   }
 ]
