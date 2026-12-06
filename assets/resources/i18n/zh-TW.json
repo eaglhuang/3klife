@@ -1866,6 +1866,8 @@
   "battle.deploy.sheet.btn.ok": "知道了",
   "battle.deploy.sheet.btn.info": "兵種資訊",
   "battle.deploy.redirected": "已改選{0}，拖到棋盤上派出",
+  "battle.deploy.mode.general": "武將出陣：點亮的綠格放置主將（只能放在出兵口）",
+  "battle.deploy.tapHint": "按住卡片拖到綠格派兵，單擊不會派出",
   "ui.seasonNews.title": "三國小報",
   "ui.seasonNews.edition": "第 {0} 期・{1}",
   "ui.seasonNews.hint": "點一下收起",

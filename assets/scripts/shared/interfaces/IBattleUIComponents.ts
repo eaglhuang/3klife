@@ -146,6 +146,8 @@ export interface IDeployRuntimeLike {
     updateSkillStatus(available: boolean): void;
     /** 軍勢／糧草有變動時重畫常駐資源列（doc_spec_1341）；舊版部署面板沒有 */
     refreshResources?(): void;
+    /** 出陣放置模式常駐提示（PROG-2-10777）；退出模式傳 false */
+    setDeployModeHint?(active: boolean): void;
 }
 
 export interface IBattleScenePanelLike {
