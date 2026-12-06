@@ -21,6 +21,8 @@ import {
     cutinImagePath,
     cutinIndexHas,
     layoutCutinText,
+    layoutBustSlot,
+    CUTIN_BUST_TILT_DEG,
 } from '../assets/scripts/shared/cutin/cutinSupport';
 import { createCutinPlayer, validateConfig, type CutinConfig } from '../assets/scripts/shared/cutin/cutinCore';
 import { BATTLE_PAUSE_SCALE, isBattlePaused, setBattlePaused, setBattleTimeScale, setTimeScale, type Tickable } from '../assets/scripts/battle/views/BattleTimeScale';
@@ -196,6 +198,38 @@ export function createUltCutinSupportSuite(): TestSuite {
             if (smp.phase === 'outro') maxOutro = Math.max(maxOutro, smp.flashAlpha);
         }
         assert.isTrue(maxOutro <= 0.08 + 1e-9);
+    });
+
+    suite.test('半身像版面：入場起點在畫面右側外，定位後偏右、等比例、不超出高寬上限（PROG-2-10880）', () => {
+        const view = { width: 1920, height: 1080 };
+        const frame = { width: 512, height: 768 };
+        const start = layoutBustSlot(view, frame, 0);
+        const rest = layoutBustSlot(view, frame, 1);
+        assert.isTrue(start.x > view.width / 2, '入場起點應在畫面右側外');
+        assert.isTrue(rest.x > 0 && rest.x < start.x, '定位後應偏右並已從起點滑回');
+        assert.isTrue(Math.abs(rest.width / rest.height - frame.width / frame.height) < 1e-9, '等比例縮放');
+        assert.isTrue(rest.height <= view.height * 0.82 + 1e-9, '高度不超過 0.82 畫面高');
+        assert.isTrue(rest.width <= view.width * 0.56 + 1e-9, '寬度不超過 0.56 畫面寬');
+        assert.equals(CUTIN_BUST_TILT_DEG, rest.rotation);
+    });
+
+    suite.test('半身像版面：progress 超出範圍會夾住；圖尺寸無效時不產生 NaN（PROG-2-10880）', () => {
+        const view = { width: 1280, height: 720 };
+        const clampedHigh = layoutBustSlot(view, { width: 300, height: 400 }, 5);
+        const rest = layoutBustSlot(view, { width: 300, height: 400 }, 1);
+        assert.equals(rest.x, clampedHigh.x);
+        const broken = layoutBustSlot(view, { width: 0, height: NaN }, 0.5);
+        assert.isTrue(Number.isFinite(broken.x) && Number.isFinite(broken.y) && Number.isFinite(broken.width) && Number.isFinite(broken.height));
+    });
+
+    suite.test('玩家畫面不再畫「暫代圖 待替換」：疊層與導演只把它當開發用 log（PROG-2-10880）', () => {
+        const root = path.resolve(__dirname, '../assets/scripts');
+        const overlay = fs.readFileSync(path.join(root, 'ui/core/UltCutinOverlay.ts'), 'utf-8');
+        assert.isFalse(overlay.includes('PLACEHOLDER_CUTIN_TEXT'), '疊層不應引用待替換字樣');
+        const director = fs.readFileSync(path.join(root, 'battle/views/UltCutinDirector.ts'), 'utf-8');
+        const usages = director.split('\n').filter((line) => line.includes('${PLACEHOLDER_CUTIN_TEXT}'));
+        assert.equals(1, usages.length);
+        assert.isTrue(usages[0].includes('this.warn('), '導演只能把它放進 warn 開發警告');
     });
 
     return suite;

@@ -96,7 +96,7 @@ export function collectFlashColors(config: CutinConfig): Rgb[] {
   const add = (c: Rgb): void => { if (!seen.has(flashColorKey(c))) seen.set(flashColorKey(c), c); };
   for (const p of config.panels) add(p.flashColor ?? [1, 1, 1]);
   add(config.outro.flashColor ?? [0.86, 0.94, 1]);
-  return [...seen.values()];
+  return Array.from(seen.values());
 }
 
 /** 把安全區矩形換算成四邊內縮；沒有安全區、或矩形不合理時回傳全 0，不讓版面亂掉 */
@@ -158,8 +158,54 @@ export function layoutCutinText(input: CutinTextLayoutInput): CutinTextLayout {
 /** 暫代圖的 imageKey：不對應任何 resources 檔案，由播放層以純色貼圖現場產生 */
 export const PLACEHOLDER_CUTIN_IMAGE_KEY = 'ult_cutin/__placeholder__';
 
-/** 疊在暫代圖上的警示字樣（畫面層與測試共用） */
+/**
+ * 暫代標記字樣：只給開發用（console 警告、登記清單）。PROG-2-10880 起不再畫在玩家畫面上；
+ * 暫代演出改用武將半身像（沒有就剪影底板）＋奧義名大字。
+ */
 export const PLACEHOLDER_CUTIN_TEXT = '暫代圖 待替換';
+
+// ── 暫代演出的半身像版面（PROG-2-10880）──────────────────────────────────────
+/** 半身像靜止時的傾角（度，負值為順時針）：向右前傾，呈斜切入場的感覺 */
+export const CUTIN_BUST_TILT_DEG = -8;
+const BUST_MAX_HEIGHT_RATIO = 0.82;
+const BUST_MAX_WIDTH_RATIO = 0.56;
+/** 靜止時中心的位置（占畫面寬的比例，向右為正）：偏右，讓左側留給奧義名大字 */
+const BUST_REST_X_RATIO = 0.22;
+/** 入場起點：畫面右側外（占畫面寬的比例） */
+const BUST_ENTER_X_RATIO = 0.6;
+
+export interface BustSlot {
+  width: number;
+  height: number;
+  /** 中心 x（相對畫面中心） */
+  x: number;
+  /** 中心 y（相對畫面中心，向上為正） */
+  y: number;
+  /** 傾角（度，Cocos node.angle 的單位） */
+  rotation: number;
+}
+
+/**
+ * 半身像版面：等比例縮放進「高 0.82、寬 0.56」的框，靜止時偏右、帶傾角。
+ * progress 0→1 為入場進度，起點在畫面右側外，以 ease-out 滑到定位。
+ * 圖尺寸無效時當 1×1 處理，不讓版面亂掉。
+ */
+export function layoutBustSlot(view: SizeLike, frame: SizeLike, progress: number): BustSlot {
+  const p = Math.max(0, Math.min(1, progress));
+  const e = 1 - (1 - p) * (1 - p) * (1 - p);
+  const fw = frame.width > 0 ? frame.width : 1;
+  const fh = frame.height > 0 ? frame.height : 1;
+  const scale = Math.min((view.height * BUST_MAX_HEIGHT_RATIO) / fh, (view.width * BUST_MAX_WIDTH_RATIO) / fw);
+  const restX = view.width * BUST_REST_X_RATIO;
+  const enterX = view.width * BUST_ENTER_X_RATIO;
+  return {
+    width: fw * scale,
+    height: fh * scale,
+    x: enterX + (restX - enterX) * e,
+    y: -view.height * 0.02,
+    rotation: CUTIN_BUST_TILT_DEG,
+  };
+}
 
 /** 總開關：關掉後沒有專屬分鏡圖的武將直接接奧義特效（維持舊行為） */
 export const PLACEHOLDER_CUTIN_ENABLED = true;
