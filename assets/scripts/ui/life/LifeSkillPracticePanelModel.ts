@@ -4,11 +4,15 @@
  *
  * 本檔只做「玩到結束」的時間推進與輸入處理；成敗判定與經驗結算交給 core/life 的
  * LifeSkillPracticeEngine（judgePractice／resolvePractice），存檔寫回交給 LifeSkillPracticeSave。
- * 目前只做細則中最簡單的兩項：
+ * 項目：
  *  - 鍛造：熱度條來回擺動，點擊 5 次；落在紅熱區間才算一次有效敲擊（hits）。
  *  - 釣魚：按住收線推進度（progress），張力（tension）隨按住上升、放開下降，張力滿即斷線。
+ *  - 煮食：熱度條節奏，每次點擊落在紅熱區間即完成一道火候（roundsCleared）；失誤超過上限即結束。
+ *  - 書法：熱度條節奏，每次點擊為一筆；落在紅熱區間為穩筆，其餘為失筆（墨斷判定交引擎）。
+ *  - 藥石：從固定數量的藥材中挑 pickCount 味；藥材種類（good／plain／harmful）由資料檔給定。
  * 下列數字（熱度週期、紅熱區、收線速率、張力速率）是本原型的暫定值，對應
  * life-skill-practice-mini.json 的 provisional 標記；細則未定義，之後以資料檔調整。
+ * 煮食／書法／藥石的上限與藥材清單由 life-practice-games.json 經呼叫端傳入（PracticeSetup）。
  * 尚未實作：釣魚的「3 次拉扯」（目前以連續張力判定代替）。
  */
 import type { PracticeGameId, PracticePerformance } from '../../core/life/LifeSkillPracticeEngine';
@@ -27,14 +31,30 @@ export const FISH_TENSION_DOWN_PER_SEC = 0.6;
 
 export type PracticePhase = 'pick' | 'playing' | 'result';
 export type PracticeEndReason = 'none' | 'complete' | 'timeout' | 'snapped';
+export type HerbKind = 'good' | 'plain' | 'harmful';
+
+/** 煮食／書法／藥石的上限（來自 life-practice-games.json limits）。 */
+export interface PracticeLimits {
+    readonly cookRounds: number;
+    readonly cookMaxMistakes: number;
+    readonly strokes: number;
+    readonly inkBreakMisses: number;
+    readonly pickCount: number;
+}
+
+/** 開始一局時由呼叫端傳入的設定；煮食／書法需要 limits，藥石另需 herbs。 */
+export interface PracticeSetup {
+    readonly limits: PracticeLimits;
+    readonly herbs?: readonly HerbKind[];
+}
 
 export interface PracticeRoundState {
     readonly phase: PracticePhase;
     readonly game: PracticeGameId | null;
     readonly elapsedSec: number;
-    /** 鍛造：已敲擊次數（不論落點） */
+    /** 鍛造：已敲擊次數（不論落點）；煮食／書法：已下的次數（不論落點） */
     readonly strikes: number;
-    /** 鍛造：落在紅熱區間的次數 */
+    /** 鍛造：落在紅熱區間的次數；煮食：完成的火候數；書法：穩筆數 */
     readonly hotHits: number;
     /** 釣魚：收線進度 0～100 */
     readonly progress: number;
@@ -42,19 +62,44 @@ export interface PracticeRoundState {
     readonly tension: number;
     readonly holding: boolean;
     readonly endedBy: PracticeEndReason;
+    /** 煮食／書法：未落在紅熱區間（失誤）的次數 */
+    readonly misses: number;
+    /** 藥石：本局的藥材種類（順序同資料檔） */
+    readonly herbs: readonly HerbKind[];
+    /** 藥石：已挑選的藥材索引 */
+    readonly picked: readonly number[];
+    /** 煮食／書法／藥石：本局上限；鍛造與釣魚為 null */
+    readonly limits: PracticeLimits | null;
 }
 
 export function newPracticeRound(): PracticeRoundState {
     return {
         phase: 'pick', game: null, elapsedSec: 0, strikes: 0, hotHits: 0,
         progress: 0, tension: 0, holding: false, endedBy: 'none',
+        misses: 0, herbs: [], picked: [], limits: null,
     };
 }
 
-export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId): PracticeRoundState {
+function needsSetup(game: PracticeGameId): boolean {
+    return game === 'cooking' || game === 'calligraphy' || game === 'medicine';
+}
+
+/** 使用熱度條（點擊落在紅熱區間）的玩法。 */
+function isHeatGame(game: PracticeGameId | null): boolean {
+    return game === 'smithing' || game === 'cooking' || game === 'calligraphy';
+}
+
+export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, setup?: PracticeSetup): PracticeRoundState {
     if (s.phase !== 'pick') return s;
-    if (game !== 'smithing' && game !== 'fishing') return s;
-    return { ...s, phase: 'playing', game };
+    if (needsSetup(game) && !setup) return s;
+    if (game === 'medicine' && (!setup || setup.herbs === undefined || setup.herbs.length === 0)) return s;
+    return {
+        ...s,
+        phase: 'playing',
+        game,
+        limits: setup ? setup.limits : null,
+        herbs: setup?.herbs ?? [],
+    };
 }
 
 /** 鍛造熱度條：0～1 的三角波，週期 SMITH_HEAT_PERIOD_SEC。 */
@@ -72,12 +117,43 @@ function endRound(s: PracticeRoundState, reason: PracticeEndReason): PracticeRou
     return { ...s, phase: 'result', endedBy: reason, holding: false };
 }
 
-/** 鍛造點擊一次：消耗一次敲擊，落在紅熱區間則計入 hotHits；敲滿即結束。 */
+/**
+ * 點擊一次（鍛造、煮食、書法）：
+ *  - 鍛造：敲擊一次，落在紅熱區間則計入 hotHits；敲滿即結束。
+ *  - 煮食：落在紅熱區間完成一道火候（hotHits +1），否則記一次失誤（misses +1）；火候滿或失誤超過上限即結束。
+ *  - 書法：每次點擊一筆，落在紅熱區間為穩筆（hotHits +1），否則為失筆（misses +1）；筆數滿即結束。
+ */
 export function tapPracticeRound(s: PracticeRoundState): PracticeRoundState {
-    if (s.phase !== 'playing' || s.game !== 'smithing') return s;
-    const hotHits = s.hotHits + (isHot(s.elapsedSec) ? 1 : 0);
-    const next = { ...s, strikes: s.strikes + 1, hotHits };
-    return next.strikes >= SMITH_STRIKES ? endRound(next, 'complete') : next;
+    if (s.phase !== 'playing' || !isHeatGame(s.game)) return s;
+    const hot = isHot(s.elapsedSec);
+    if (s.game === 'smithing') {
+        const hotHits = s.hotHits + (hot ? 1 : 0);
+        const next = { ...s, strikes: s.strikes + 1, hotHits };
+        return next.strikes >= SMITH_STRIKES ? endRound(next, 'complete') : next;
+    }
+    const limits = s.limits;
+    if (!limits) return s;
+    const next: PracticeRoundState = {
+        ...s,
+        strikes: s.strikes + 1,
+        hotHits: s.hotHits + (hot ? 1 : 0),
+        misses: s.misses + (hot ? 0 : 1),
+    };
+    if (s.game === 'cooking') {
+        if (next.hotHits >= limits.cookRounds || next.misses > limits.cookMaxMistakes) return endRound(next, 'complete');
+        return next;
+    }
+    // 書法
+    return next.strikes >= limits.strokes ? endRound(next, 'complete') : next;
+}
+
+/** 藥石：挑選第 index 味藥材；同一味不可重複挑；挑滿 pickCount 味即結束。 */
+export function pickHerbPracticeRound(s: PracticeRoundState, index: number): PracticeRoundState {
+    if (s.phase !== 'playing' || s.game !== 'medicine' || !s.limits) return s;
+    if (!Number.isInteger(index) || index < 0 || index >= s.herbs.length) return s;
+    if (s.picked.includes(index)) return s;
+    const next: PracticeRoundState = { ...s, picked: [...s.picked, index] };
+    return next.picked.length >= s.limits.pickCount ? endRound(next, 'complete') : next;
 }
 
 /** 釣魚按住／放開收線。 */
@@ -120,6 +196,23 @@ export function practicePerformanceOf(s: PracticeRoundState): PracticePerformanc
     if (s.game === 'smithing') {
         if (s.endedBy !== 'complete') return { game: 'smithing', hits: 0, bonusRatio: 0 };
         return { game: 'smithing', hits: s.hotHits, bonusRatio: s.hotHits / SMITH_STRIKES };
+    }
+    if (s.game === 'cooking') {
+        return { game: 'cooking', roundsCleared: s.hotHits, mistakes: s.misses };
+    }
+    if (s.game === 'calligraphy') {
+        const breakAt = s.limits ? s.limits.inkBreakMisses : Number.POSITIVE_INFINITY;
+        return { game: 'calligraphy', strokesDone: s.strikes, strokesClean: s.hotHits, inkBroken: s.misses >= breakAt };
+    }
+    if (s.game === 'medicine') {
+        let correct = 0;
+        let harmful = 0;
+        for (const i of s.picked) {
+            const kind = s.herbs[i];
+            if (kind === 'good') correct += 1;
+            else if (kind === 'harmful') harmful += 1;
+        }
+        return { game: 'medicine', picked: s.picked.length, correct, harmful };
     }
     return {
         game: 'fishing',

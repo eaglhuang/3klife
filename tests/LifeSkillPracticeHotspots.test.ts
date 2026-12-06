@@ -10,7 +10,7 @@ import zhCN from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
 
-const IMPLEMENTED_GAMES = ['smithing', 'fishing'];
+const IMPLEMENTED_GAMES = ['smithing', 'fishing', 'cooking', 'medicine', 'calligraphy'];
 const PANEL_KEYS = [
     'life.practice.title', 'life.practice.close',
     'life.practice.smithing.name', 'life.practice.smithing.hint', 'life.practice.smithing.strike',

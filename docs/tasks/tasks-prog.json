@@ -24198,6 +24198,20 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "id": "PROG-2-10844",
+      "priority": "P1",
+      "phase": "M0",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "status": "in-progress",
+      "created": "2026-12-06",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-06T15:03:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "type": "feature",
+      "title": "練習完成跳出生活技能插圖（原 PROG-2-10823 撞號改號）",
+      "description": "生活技能練習完成後跳出對應技能插圖彈窗（PR #3190）。原卡號與 #3193 撞號，改用 PROG-2-10844。"
     }
   ],
   "summary": {
