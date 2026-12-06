@@ -11,7 +11,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *   3. 品階 4 級 R／SR／SSR／UR 與四種收集狀態的色板、素材路徑全讀 ui-spec/tiger-tally-card-theme.json
  *   4. 點擊卡片 → emit CardSelected 事件；派不出去的卡（軍勢、糧草、條件不足）灰態，點擊仍可查看資訊
  */
-import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, UITransform, view, Widget } from 'cc';
+import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UITransform, Vec3, view, Widget } from 'cc';
 import { designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
@@ -22,6 +22,7 @@ import { deployShortBand, type DeployShortfall } from '../../core/systems/Sortie
 import { emitDeployDragDebug, isCardTap } from './DeployDragDebug';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
+import { redrawIfDrawKeyChanged } from './ShortBandRedraw';
 import {
     buildTallyCardFaceB,
     TallyCardFaceB,
@@ -66,6 +67,8 @@ const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 /** 費用章：夠付綠、缺紅（doc_spec_1341 §4） */
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
+/** 缺額帶 Graphics 上次重畫時的幾何鍵（寬×高）。兵糧每次變動都會整批重刷，幾何沒變就不 clear 重畫（PROG-2-10697）。 */
+const _shortBandDrawKey = new WeakMap<Graphics, string>();
 /** 狀態小標：第一枚右緣與卡右緣的距離，留給右上角的稀有度字樣（PROG-2-10583） */
 const STATE_TAG_RARITY_INSET = 38;
 /** 狀態小標最多同時顯示幾枚（第三列起會壓到共鳴字樣） */
@@ -125,6 +128,8 @@ export class TigerTallyComposite extends CompositePanel {
     /** 各卡的短按判定監聽，重畫卡片時要先拔掉舊的（PROG-2-9390） */
     private readonly _cardTapHandlers: Array<((ev: EventTouch) => void) | null> = [null, null, null, null];
     private readonly _warnedFallbacks = new Set<string>();
+    /** 結束回合被擋的輕閃動畫（PROG-2-10812） */
+    private _flashTween: Tween<Node> | null = null;
 
     async onLoad(): Promise<void> {
         services().initialize(this.node);
@@ -132,8 +137,24 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        this._flashTween?.stop();
+        this._flashTween = null;
         this.unmount();
         this._isMounted = false;
+    }
+
+    /** 結束回合被擋：兵種卡列輕閃兩下（PROG-2-10812）；重用既有根節點，不另建節點 */
+    public flashAttention(): void {
+        const root = this.node.children[0] ?? this.node;
+        if (!root.isValid) return;
+        this._flashTween?.stop();
+        root.setScale(1, 1, 1);
+        this._flashTween = tween(root)
+            .to(0.12, { scale: new Vec3(1.05, 1.05, 1) })
+            .to(0.12, { scale: new Vec3(1, 1, 1) })
+            .to(0.12, { scale: new Vec3(1.05, 1.05, 1) })
+            .to(0.12, { scale: new Vec3(1, 1, 1) })
+            .start();
     }
 
     public async mount(): Promise<void> {
@@ -417,13 +438,15 @@ export class TigerTallyComposite extends CompositePanel {
         const h = 12 + lines.length * 24;
         band.getComponent(UITransform)!.setContentSize(cw - 12, h);
         const g = band.getComponent(Graphics)!;
-        g.clear();
-        g.fillColor = new Color(132, 32, 28, 235);
-        g.strokeColor = new Color(238, 120, 104, 255);
-        g.lineWidth = 2;
-        g.roundRect(-(cw - 12) / 2, -h / 2, cw - 12, h, 6);
-        g.fill();
-        g.stroke();
+        const drawKey = `${cw - 12}x${h}`;
+        redrawIfDrawKeyChanged(_shortBandDrawKey, g, drawKey, (gg) => {
+            gg.fillColor = new Color(132, 32, 28, 235);
+            gg.strokeColor = new Color(238, 120, 104, 255);
+            gg.lineWidth = 2;
+            gg.roundRect(-(cw - 12) / 2, -h / 2, cw - 12, h, 6);
+            gg.fill();
+            gg.stroke();
+        });
         band.setPosition(0, 4, 0);
         band.children.forEach((n, i) => {
             n.active = i < lines.length;

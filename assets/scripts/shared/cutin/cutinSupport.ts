@@ -8,7 +8,7 @@
  *
  * Unity 對照：像 Cutscene 的 PlayableAsset 路徑解析 + 一個「本場已播過」旗標。
  */
-import type { CutinConfig, PlaybackMode } from './cutinCore';
+import type { CutinConfig, PlaybackMode, Rgb } from './cutinCore';
 
 /** 設定清單：列出有 cut-in 的武將，避免對每位武將都去讀不存在的檔案而滿屏載入錯誤 */
 export const CUTIN_INDEX_PATH = 'data/ult-cutin/index';
@@ -79,6 +79,25 @@ export interface SafeRectLike extends SizeLike {
 }
 
 const NO_INSETS: SafeInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+/** 閃光色的比對鍵（0~255 取整）；同色同鍵 */
+export function flashColorKey(rgb: Rgb): string {
+  return `${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)}`;
+}
+
+/**
+ * 一份 cut-in 設定會用到的所有閃光色（分鏡閃白＋收尾淡藍），依鍵去重。
+ * 疊層每種顏色各建一個閃光節點、建立時畫一次、之後只調透明度，不再中途重畫
+ * （Graphics 重畫會把頂點 alpha 烘成 1，若同幀 UIOpacity 沒變就整屏不透明，PROG-2-10829）。
+ * 預設色與核心一致：分鏡白 [1,1,1]、收尾 [0.86,0.94,1]。
+ */
+export function collectFlashColors(config: CutinConfig): Rgb[] {
+  const seen = new Map<string, Rgb>();
+  const add = (c: Rgb): void => { if (!seen.has(flashColorKey(c))) seen.set(flashColorKey(c), c); };
+  for (const p of config.panels) add(p.flashColor ?? [1, 1, 1]);
+  add(config.outro.flashColor ?? [0.86, 0.94, 1]);
+  return [...seen.values()];
+}
 
 /** 把安全區矩形換算成四邊內縮；沒有安全區、或矩形不合理時回傳全 0，不讓版面亂掉 */
 export function computeSafeInsets(visible: SizeLike, safe: SafeRectLike | null | undefined): SafeInsets {

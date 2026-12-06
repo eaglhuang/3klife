@@ -10,7 +10,7 @@ import { BadgeBatchLayers } from "./BadgeBatchLayers";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
 import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
-import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, hudScaleFor } from "../shared/UnitHudLayout";
+import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import {
@@ -44,6 +44,7 @@ import {
   UITransform,
   Size,
   utils,
+  view,
   Vec3,
   VerticalTextAlignment,
   resources,
@@ -99,7 +100,7 @@ import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeed
 import { nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
-import type { TileBuffBadge } from "../shared/TileBuffBadge";
+import type { TileBuffBadge, TileBuffSpawnCell } from "../shared/TileBuffBadge";
 import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, BadgeAvoidSolver, badgeRectFromExtent, easePlateOffset, generalBodyRect, unionExtent, type LabelRect, type LocalExtent, type StackBadgeEntry } from "../shared/GeneralPlateAvoidance";
 import { buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
 import { services } from "../../core/managers/ServiceLoader";
@@ -137,6 +138,8 @@ interface UnitView {
   hpLabel: Label;
   labelOpacity: UIOpacity;
   bottomNameLabel: Label | null;
+  /** 敵方地形小標（PROG-2-10839）：站上極強／極差地形才顯示；第一次需要時建立，之後重用 */
+  terrainTag?: Label | null;
   /** 頭頂血條（主戰場UI規格書 §3.1，PROG-2-1874） */
   hpBar: UnitHpBarSprites;
   /** 上一次畫的血條狀態與掉血殘影（PROG-2-9412）；殘影由每幀 update 推進。 */
@@ -1689,6 +1692,46 @@ export class UnitRenderer extends Component {
   }
 
   /**
+   * 部隊站上極強（S）或極差（D）地形時，名牌右側顯示小標；其他等級傳 null 隱藏（PROG-2-10839）。
+   * 小標是狀態不是事件，不飄字、不佔飄字節流；每單位只建一個節點，之後只切換顯示與文字。
+   */
+  public setTerrainAptitudeTag(unitId: string, grade: 'S' | 'D' | null): void {
+    const view = this.unitViews.get(unitId);
+    if (!view) return;
+    if (grade === null) {
+      if (view.terrainTag) view.terrainTag.node.parent!.active = false;
+      return;
+    }
+    let tag = view.terrainTag ?? null;
+    if (!tag) {
+      tag = this.createBadgeSegment(view.labelNode, "TerrainTag", terrainTagCenterX(1), UNIT_TERRAIN_TAG_W, UNIT_TERRAIN_TAG_H, new Color(0, 0, 0, 0), new Color(255, 255, 255, 255), UNIT_TERRAIN_TAG_FONT);
+      tag.outlineColor = UNIT_HUD_OUTLINE[view.faction === Faction.Enemy ? "enemy" : "player"];
+      tag.outlineWidth = 3;
+      tag.enableOutline = true;
+      this.shrinkToFit(tag);
+      setCacheModeDeferred(tag, Label.CacheMode.BITMAP);
+      view.terrainTag = tag;
+    }
+    this.fitTerrainTag(tag);
+    tag.string = services().i18n.t(`ui.battle.terrain_tag.${grade}`);
+    tag.color = grade === "S" ? new Color(255, 214, 102, 255) : new Color(255, 120, 120, 255);
+    tag.node.parent!.active = true;
+  }
+
+  /** 依目前視窗縮放補足小標尺寸（PROG-2-10839 修正）：小視窗字高不足時整塊放大，大視窗維持原尺寸 */
+  private fitTerrainTag(tag: Label): void {
+    const boost = terrainTagBoostFor(Math.min(view.getScaleX(), view.getScaleY()));
+    const w = UNIT_TERRAIN_TAG_W * boost;
+    const h = UNIT_TERRAIN_TAG_H * boost;
+    const seg = tag.node.parent!;
+    seg.setPosition(new Vec3(terrainTagCenterX(boost), 0, 0));
+    seg.getComponent(UITransform)?.setContentSize(w, h);
+    tag.node.getComponent(UITransform)?.setContentSize(w, h);
+    tag.fontSize = UNIT_TERRAIN_TAG_FONT * boost;
+    tag.lineHeight = tag.fontSize + 2;
+  }
+
+  /**
    * 根據 delta 分派到對應特效 Pool：ATK± / HP±。
    * 由 BattleScene.onTileBuffConsumed 呼叫。
    *
@@ -2716,6 +2759,11 @@ export class UnitRenderer extends Component {
     const view = this.unitViews.get(unitId);
     if (!view) return;
     view.pendingStatusPulse = isDebuff ? 'debuff' : 'buff';
+  }
+
+  /** 路上 buff 格生成的出場過場（PROG-2-10770）；標記已由 renderState 建好，這裡只播動畫 */
+  public playTileBuffSpawnFx(cells: readonly TileBuffSpawnCell[]): void {
+    this.tileBuffMarkers.playSpawn(cells);
   }
 
   /**

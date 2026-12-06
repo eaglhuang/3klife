@@ -45,7 +45,12 @@ function start(mode = AcademyControlMode.MANUAL): AcademyStateSnapshot {
 
 /** 推進一步後，若出現經典事件就一律選 A（測試清談／抽牌時用） */
 function act(state: AcademyStateSnapshot, action: AcademyActionPayload): AcademyStateSnapshot {
-    let next = resolveAcademyAction(state, action, G);
+    // 每季事件（第 5 回合起）是待處理打斷點，清談／抽牌測試先選第一項再推進
+    let before = state;
+    while (before.pendingInterrupt === 'SEASON_EVENT') {
+        before = resolveAcademyAction(before, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: before.interruptOptions[0] }, G);
+    }
+    let next = resolveAcademyAction(before, action, G);
     while (yingchuanStateOf(next).eventPending && !next.pendingInterrupt) {
         next = resolveAcademyAction(next, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' }, G);
     }

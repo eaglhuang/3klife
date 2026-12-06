@@ -12,3 +12,14 @@ export function ultimateUsageKey(item: { skillId: string; ultimateId?: string | 
 export function markUsedUltimates<T extends { skillId: string; ultimateId?: string | null }>(skills: readonly T[], usedKeys: ReadonlySet<string>): Array<T & { used: boolean }> {
     return skills.map((skill) => ({ ...skill, used: usedKeys.has(ultimateUsageKey(skill)) }));
 }
+
+/**
+ * 奧義還差多少 SP 才能發動（百分比，整數）；0 代表已滿可發動。
+ * 判定與 GeneralUnit.canUseSkill() 同一條件（currentSp >= maxSp），上限無效時以 100 計。
+ */
+export function ultimateSpShortfallPct(sp: number, maxSp: number): number {
+    const max = Number.isFinite(maxSp) && maxSp > 0 ? maxSp : 100;
+    const cur = Number.isFinite(sp) ? Math.max(0, sp) : 0;
+    if (cur >= max) return 0;
+    return Math.max(1, Math.ceil(((max - cur) / max) * 100));
+}
