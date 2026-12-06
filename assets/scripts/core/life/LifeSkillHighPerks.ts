@@ -11,8 +11,8 @@
 import { DEFAULT_LIFE_SKILLS, type LifeSkillsConfig } from './LifeSkills';
 import { DEFAULT_LIFE_CATALOG, type LifeSkillCatalogFile, type LifeCatalogQuirk } from './LifeSkillCatalog';
 
-/** 戰場小加成的標記文字；數值未經戰場專家確認前一律顯示此標記。 */
-export const HIGH_PERK_BATTLE_NOTE = '待戰場專家確認';
+/** 戰場小加成的標記文字 i18n key（life.perk.battleNote.pending）；數值未經戰場專家確認前一律顯示此標記，由 UI 翻譯。 */
+export const HIGH_PERK_BATTLE_NOTE = 'life.perk.battleNote.pending';
 
 /** 滿級（Lv5）額外怪癖的機率（規格 shard-b §4.4：Lv5 再有 25% 長出第 2 個）。 */
 export const HIGH_PERK_LV5_EXTRA_QUIRK_CHANCE = 0.25;

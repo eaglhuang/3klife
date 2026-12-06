@@ -156,7 +156,7 @@ export class LifeMarketSellPanel extends Component {
             slot.root.active = line !== undefined;
             if (!line) continue;
             slot.name.string = this.t(line.nameKey);
-            slot.info.string = `${line.priceText}　${line.holdText}　${line.bandText}　${line.totalText}`;
+            slot.info.string = this.t('life.market.rowFormat', line.priceText, line.holdText, line.bandText, line.totalText);
             slot.oneLb.string = this.t('life.market_sell.sell_one');
             slot.allLb.string = this.t('life.market_sell.sell_all');
             setBoxColor(slot.one, line.canSellOne ? C_BTN : C_BTN_OFF);
