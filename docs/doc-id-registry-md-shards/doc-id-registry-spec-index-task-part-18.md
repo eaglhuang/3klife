@@ -107,3 +107,4 @@
 | `doc_task_3836` | docs/agent-briefs/tasks/PROG/PROG-2-10878.md | [PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距 |
 | `doc_task_3839` | docs/agent-briefs/tasks/PROG/PROG-2-10874.md | [PROG-2-10874] 戰場天氣視覺補強 |
 | `doc_task_3842` | docs/agent-briefs/tasks/PROG/PROG-2-10875.md | [PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震 |
+| `doc_task_3846` | docs/agent-briefs/tasks/PROG/PROG-2-10905.md | [PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項） |

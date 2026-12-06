@@ -25,7 +25,7 @@
           "top": 184,
           "hCenter": true
         },
-        "height": 248,
+        "height": 124,
         "skinSlot": "tutorial.card.bg",
         "children": [
           {
@@ -34,7 +34,7 @@
             "id": "guideText",
             "widget": {
               "top": 8,
-              "bottom": 88,
+              "bottom": 56,
               "left": 16,
               "right": 16
             },
@@ -46,7 +46,7 @@
             "name": "guidePrevious",
             "id": "guidePrevious",
             "width": 76,
-            "height": 72,
+            "height": 40,
             "widget": {
               "left": 12,
               "bottom": 8
@@ -73,7 +73,7 @@
             "name": "guideNext",
             "id": "guideNext",
             "width": 76,
-            "height": 72,
+            "height": 40,
             "widget": {
               "left": 94,
               "bottom": 8
@@ -100,7 +100,7 @@
             "name": "guideMinimize",
             "id": "guideMinimize",
             "width": 76,
-            "height": 72,
+            "height": 40,
             "widget": {
               "left": 176,
               "bottom": 8
@@ -127,7 +127,7 @@
             "name": "guideSkip",
             "id": "guideSkip",
             "width": 76,
-            "height": 72,
+            "height": 40,
             "widget": {
               "left": 258,
               "bottom": 8
