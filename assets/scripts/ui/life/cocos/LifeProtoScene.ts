@@ -77,6 +77,9 @@ import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
+import { planPasserbyBackfill } from '../../civilian/StreetPasserbyBackfill';
+import { parseNpcBackfillConfig } from '../../../core/economy/NpcBackfill';
+import npcBackfillJson from '../../../../resources/data/npc-backfill.provisional.json';
 
 const { ccclass } = _decorator;
 
@@ -375,6 +378,7 @@ export class LifeProtoScene extends Component {
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
         this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer);
         this.civilians.place(this.layout.ground);
+        this.backfillPasserby();
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
@@ -753,10 +757,18 @@ export class LifeProtoScene extends Component {
         this.recompute(manual);
     }
 
+    /** 路人補位（進街與季度刷新時）：依目前路人數套 NpcBackfill，不足才補 */
+    private backfillPasserby(): void {
+        if (!this.civilians) return;
+        const config = parseNpcBackfillConfig(npcBackfillJson);
+        this.civilians.addWalkers(planPasserbyBackfill(this.civilians.visibleCount(), config));
+    }
+
     private advanceSeason(): void {
         this.quarter++;
         this.slotSeq = slotOfSeq(this.slotSeq) - 1; // 換季時段序號歸零，但保留目前時段讓畫面不跳
         this.lighting.setQuarter(this.quarter);
+        this.backfillPasserby();
         this.applyGround();
         this.recompute(true, true);
     }
