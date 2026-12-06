@@ -36,6 +36,24 @@ export function createAcademyFacilityLevelSuite(): TestSuite {
         const s4 = recordTraining(s3, 'martial');
         assert.equals(1, s4.martial.level, '第 4 回合應升一級');
         assert.equals(0, s4.martial.progressTurns, '升級後進度應歸零');
+
+        const s5 = recordTraining(s4, 'martial');
+        assert.equals(1, s5.martial.level, '第 5 回合（下一級進度第 1 回合）不應再升');
+        assert.equals(1, s5.martial.progressTurns, '第 5 回合進度應為 1');
+
+        const s8 = trainN(s5, 'martial', 3);
+        assert.equals(2, s8.martial.level, '第 8 回合（自第 4 回合起累積 4 回合）應升到 2 級');
+        assert.equals(0, s8.martial.progressTurns, '升到 2 級後進度應歸零');
+    });
+
+    suite.test('createFacilityState 每個學堂 0 級、進度 0，空清單得空物件', () => {
+        const s = createFacilityState(IDS);
+        assert.equals(IDS.length, Object.keys(s).length, '學堂數量應與輸入相同');
+        for (const id of IDS) {
+            assert.equals(0, s[id].level, `${id} 初始等級應為 0`);
+            assert.equals(0, s[id].progressTurns, `${id} 初始進度應為 0`);
+        }
+        assert.equals(0, Object.keys(createFacilityState([])).length, '空清單應得空狀態');
     });
 
     suite.test('學堂等級滿 5 後不再升級，進度維持 0', () => {
