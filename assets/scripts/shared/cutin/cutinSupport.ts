@@ -96,7 +96,7 @@ export function collectFlashColors(config: CutinConfig): Rgb[] {
   const add = (c: Rgb): void => { if (!seen.has(flashColorKey(c))) seen.set(flashColorKey(c), c); };
   for (const p of config.panels) add(p.flashColor ?? [1, 1, 1]);
   add(config.outro.flashColor ?? [0.86, 0.94, 1]);
-  return [...seen.values()];
+  return Array.from(seen.values());
 }
 
 /** 把安全區矩形換算成四邊內縮；沒有安全區、或矩形不合理時回傳全 0，不讓版面亂掉 */
@@ -191,7 +191,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
         transition: 'cut',
         flashFrames: 3,
         flashColor: [1, 1, 1],
-        flashPeak: 0.9,
+        flashPeak: 0.35,
         shakeAmp: 8,
         shakeFrames: 8,
         // 暫代圖以前完全靜音（PROG-2-9435）：補切入風聲與命中吼聲，走下方的替代音表
