@@ -1,4 +1,5 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+import { END_TURN_CONFIRM_TIMEOUT_SEC, EndTurnConfirmState, readyHaloRadius } from './BattleOperationGate';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
  * ActionCommandComposite — Zone 7: 奧義指令區（CompositePanel 版）
@@ -97,8 +98,11 @@ export class ActionCommandComposite extends CompositePanel {
     private _endTurnLocked = false;
     /** 結束回合二次確認：判斷是否還有未行動單位或可出陣名額（由戰場流程注入） */
     private _endTurnNeedsConfirm: () => boolean = () => false;
-    private _endTurnConfirming = false;
+    private readonly _endTurnConfirm = new EndTurnConfirmState();
     private _endTurnHint: Node | null = null;
+    /** 光環延後重算用：SP 已滿但按鈕尚未排版時為 true，下一幀再試 */
+    private _readyWanted = false;
+    private _haloRetryScheduled = false;
     private readonly _hideEndTurnHintLater = (): void => this._hideEndTurnConfirm();
     private _isMounted = false;
 
@@ -381,11 +385,12 @@ export class ActionCommandComposite extends CompositePanel {
         const btn = this._ultimateBtnNode;
         if (!btn) return null;
         if (this._readyHalo?.isValid) return this._readyHalo;
+        // 按鈕尚未排版（contentSize 無效）時不建立，避免用錯誤半徑畫死；由 _setReadyPulse 延後重試
+        const radius = readyHaloRadius(btn.getComponent(UITransform)?.contentSize);
+        if (radius === null) return null;
         const halo = new Node('UltimateReadyHalo');
         halo.layer = btn.layer;
         btn.addChild(halo);
-        const size = btn.getComponent(UITransform)?.contentSize;
-        const radius = Math.min(size?.width ?? 128, size?.height ?? 128) / 2 + 6;
         halo.addComponent(UITransform).setContentSize(radius * 2 + 16, radius * 2 + 16);
         const g = halo.addComponent(Graphics);
         g.lineWidth = 12;
@@ -402,9 +407,17 @@ export class ActionCommandComposite extends CompositePanel {
     }
 
     private _setReadyPulse(on: boolean): void {
+        this._readyWanted = on;
         if (on) {
             const halo = this._ensureReadyHalo();
-            if (!halo) return;
+            if (!halo) {
+                // 按鈕還沒排版好：下一幀重試（只排一次，避免重複排程）
+                if (!this._haloRetryScheduled) {
+                    this._haloRetryScheduled = true;
+                    this.scheduleOnce(this._retryReadyHalo, 0);
+                }
+                return;
+            }
             halo.active = true;
             if (this._readyPulse) return;
             const { scaleMax, halfPeriodSec } = ULTIMATE_READY_PULSE;
@@ -416,6 +429,10 @@ export class ActionCommandComposite extends CompositePanel {
                 .repeatForever()
                 .start();
             return;
+        }
+        if (this._haloRetryScheduled) {
+            this._haloRetryScheduled = false;
+            this.unschedule(this._retryReadyHalo);
         }
         this._readyPulse?.stop();
         this._readyPulse = null;
@@ -481,7 +498,9 @@ export class ActionCommandComposite extends CompositePanel {
      * 已無可做的事或鈕已鎖定，直接結束。第二次按才通知父節點（BattleScene 監聽 this.node 的 'endTurn' 事件）。
      */
     private _onEndTurnClick(): void {
-        if (!this._endTurnConfirming && !this._endTurnLocked && this._endTurnNeedsConfirm()) {
+        // 只有未在確認中且鈕未鎖時才查詢是否需要確認（維持原本的惰性求值）
+        const needsConfirm = !this._endTurnConfirm.confirming && !this._endTurnLocked && this._endTurnNeedsConfirm();
+        if (this._endTurnConfirm.onEndTurnPress({ locked: this._endTurnLocked, needsConfirm }) === 'show-hint') {
             this._showEndTurnConfirm();
             return;
         }
@@ -489,22 +508,30 @@ export class ActionCommandComposite extends CompositePanel {
         this.node.emit('endTurn');
     }
 
+    /** 重試光環建立（按鈕尚未排版時）；SP 已不再滿則不做事 */
+    private readonly _retryReadyHalo = (): void => {
+        this._haloRetryScheduled = false;
+        if (this._readyWanted) this._setReadyPulse(true);
+    };
+
     /** 結束回合二次確認小提示：懶建立一次、之後重用；3 秒無動作自動收起 */
     private _showEndTurnConfirm(): void {
         const hint = this._ensureEndTurnHint();
-        if (!hint) return;
+        if (!hint) {
+            this._endTurnConfirm.cancel();
+            return;
+        }
         hint.getComponent(Label)!.string = services().i18n.t('ui.battle.end_turn.confirm');
         const endNode = this._endTurnNode;
         const endHeight = endNode?.getComponent(UITransform)?.height ?? 60;
         if (endNode) hint.setPosition(endNode.position.x, endNode.position.y + endHeight / 2 + 26, 0);
         hint.active = true;
-        this._endTurnConfirming = true;
         this.unschedule(this._hideEndTurnHintLater);
-        this.scheduleOnce(this._hideEndTurnHintLater, 3);
+        this.scheduleOnce(this._hideEndTurnHintLater, END_TURN_CONFIRM_TIMEOUT_SEC);
     }
 
     private _hideEndTurnConfirm(): void {
-        this._endTurnConfirming = false;
+        this._endTurnConfirm.cancel();
         this.unschedule(this._hideEndTurnHintLater);
         if (this._endTurnHint?.isValid) this._endTurnHint.active = false;
     }
