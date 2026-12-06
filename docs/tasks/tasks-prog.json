@@ -24198,12 +24198,130 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10828",
+      "title": "戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P2",
+      "status": "in-review",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-12-06T11:59:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "戰場資源列（BattleResourceBar）軍勢歸零時「用完了」另起一行擠在表頭：改為數字轉紅＋同列紅色警示三角、不另起一行。出陣（單挑）鈕鎖定時文字「出陣\n鎖定」兩行擠壓：改為單行「鎖定」（或已出陣）、不換行。純 UI 小修，不改核心規則、不改四語系 key。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "軍勢歸零時資源列不再出現獨立「用完了」行，數字為紅色並顯示同列警示三角",
+        "出陣鈕鎖定時為單行文字、不換行；未鎖定仍顯示「出陣」",
+        "duelButtonLabel 單元測試通過；tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/components/BattleResourceBar.ts",
+        "assets/scripts/ui/components/ActionCommandComposite.ts",
+        "assets/scripts/battle/shared/AutoEndTurnHint.ts",
+        "tests/AutoEndTurnHint.test.ts"
+      ],
+      "notes": "2026-12-06 | 狀態: in-review | 驗證: tsc 0 錯；單元測試 11372 passed；compute-gate standard 13/14 通過（1 警告）；未實機驗 | 變更: 草稿 PR #3200 | 阻塞: 實機截圖待建置驗收",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [
+          "軍勢歸零資料來源 resourceTone"
+        ],
+        "output": [
+          "同列警示三角",
+          "單行鎖定文字"
+        ],
+        "validation_cmd": "node node_modules/ts-node/dist/bin.js --transpile-only --project tsconfig.test.json -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/run-cli.ts",
+        "rollback_hint": "git revert <commit>",
+        "execution_steps": [
+          "改 BattleResourceBar 歸零顯示",
+          "改 ActionCommandComposite 鎖定文字",
+          "補單元測試並跑 tsc/單元測試/compute-gate"
+        ]
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3759",
+      "id": "PROG-2-10820",
+      "title": "王異高品質四件組立繪補全",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-06T11:50:36+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "以 busts 目錄王異半身像為造型與品質基準，完成高品質靜態、戰鬥、半身與大頭四件組；保留既有版本，檔名與版本依 PM 裁定。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "四張圖維持臉、髮型、年齡、配色及服裝一致，完成度高於 busts 參考圖。",
+        "靜態與戰鬥圖全身完整且透明背景，武器方向與握點合理。",
+        "半身像及大頭像由核定靜態圖裁切；半身下緣至完整胸部底線，大頭頭部置中且佔畫面約 70–75%，下緣到肩線。",
+        "catalog 登記四件新版本並保留歷史；正式美術 PR 只包含王異四件組與 catalog。"
+      ],
+      "deliverables": [
+        "artwork/general-art-library/standing/",
+        "artwork/general-art-library/battle/",
+        "artwork/general-art-library/avatars/",
+        "artwork/general-art-library/small_avatars/",
+        "artwork/general-art-library/catalog.json"
+      ],
+      "notes": "2026-12-06 | 狀態: in-progress | 驗證: 四張候選待 PM 審核 | 變更: PM 裁定版號 standing_0003、battle_0003、bust_0002、avatar_0004；保留 avatar_0003 | 阻塞: 等任務卡 PR #3196 合併後開純美術 PR",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 30,
+    "in_progress": 31,
     "open": 118,
-    "total": 545
+    "total": 547,
+    "in_review": 0
   }
 }

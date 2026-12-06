@@ -19284,9 +19284,15 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3692",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10774.md",
-    "title": "[PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字）",
+    "id": "doc_task_3680",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10755.md",
+    "title": "[PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3690",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10770.md",
+    "title": "[PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系）",
     "category": "task"
   },
   {
@@ -19299,6 +19305,180 @@
     "id": "doc_task_3701",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
     "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3708",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
+    "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3738",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
+    "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3741",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10766.md",
+    "title": "[PROG-2-10766] 回合橫幅 i18n 與去抖不吞敵方回合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3742",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10649.md",
+    "title": "[PROG-2-10649] 武將介紹頁「傳承」頁（卡 C 第一部分）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3743",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10664.md",
+    "title": "[PROG-2-10664] 世家頁資料接線（卡 C 世家接線）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3744",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10687.md",
+    "title": "[PROG-2-10687] 傳承師配對持久化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3745",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3746",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10759.md",
+    "title": "[PROG-2-10759] 季度戰報橫幅與正文重疊（新手缺口小卡）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3747",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10762.md",
+    "title": "[PROG-2-10762] 紅顏池貨幣改召喚券（規格文件）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3748",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10769.md",
+    "title": "[PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3749",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10771.md",
+    "title": "[PROG-2-10771] 公開試玩版不得呼叫本機台詞中台（127.0.0.1:8765）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3750",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
+    "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3751",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10775.md",
+    "title": "[PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3752",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10803.md",
+    "title": "[PROG-2-10803] 地形適性飄字敵方也顯示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3753",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10807.md",
+    "title": "[PROG-2-10807] 戰場兵種詳情面板部署後自動收合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3754",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10809.md",
+    "title": "[PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3755",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10740.md",
+    "title": "[PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3756",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10761.md",
+    "title": "[PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3757",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10797.md",
+    "title": "[PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3759",
+    "path": "docs/tasks/PROG-2-10820_task.md",
+    "title": "PROG-2-10820 王異高品質四件組立繪補全",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3760",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10820.md",
+    "title": "[PROG-2-10820] 王異高品質四件組立繪補全",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3763",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
+    "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3766",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10828.md",
+    "title": "[PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3767",
+    "path": "docs/tasks/PROG-2-10826_task.md",
+    "title": "PROG-2-10826 戰報回合行英文仍是中文改走 i18n",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3770",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10842.md",
+    "title": "[PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3772",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10829.md",
+    "title": "[PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3773",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10839.md",
+    "title": "[PROG-2-10839] 敵方地形適性提示改為名牌小標",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3774",
+    "path": "docs/tasks/PROG-2-10827_task.md",
+    "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3782",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10774.md",
+    "title": "[PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字）",
     "category": "task"
   }
 ]

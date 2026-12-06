@@ -55,7 +55,6 @@ interface Section {
     name: Label;
     value: Label;
     max: Label;
-    emptyTag: Label;
     infoHit: Node;
     infoLabel: Label;
     /** 數字滾動：目前顯示值與目標值 */
@@ -168,8 +167,6 @@ export class BattleResourceBar extends Component {
         const name = makeLabel(root, 'Name', 20, COLOR_DIM, Label.HorizontalAlign.LEFT);
         const value = makeLabel(root, 'Value', 32, COLOR_GOLD, Label.HorizontalAlign.RIGHT, true);
         const max = makeLabel(root, 'Max', 20, COLOR_DIM, Label.HorizontalAlign.LEFT);
-        const emptyTag = makeLabel(root, 'EmptyTag', 18, COLOR_RED, Label.HorizontalAlign.LEFT, true);
-        emptyTag.node.active = false;
 
         const infoHit = new Node('Info');
         infoHit.layer = root.layer;
@@ -180,7 +177,7 @@ export class BattleResourceBar extends Component {
         infoLabel.node.getComponent(UITransform)!.setContentSize(44, 30);
         infoHit.on(Node.EventType.TOUCH_END, () => this.toggleTip(key), this);
 
-        return { key, root, icon, iconLabel, name, value, max, emptyTag, infoHit, infoLabel, shown: 0, target: 0, cur: 0, maxValue: 0, tone: 'normal', popT: 0 };
+        return { key, root, icon, iconLabel, name, value, max, infoHit, infoLabel, shown: 0, target: 0, cur: 0, maxValue: 0, tone: 'normal', popT: 0 };
     }
 
     private buildTip(): void {
@@ -207,7 +204,6 @@ export class BattleResourceBar extends Component {
         if (food) {
             food.name.string = t('battle.resource.food.name');
         }
-        for (const s of this.sections) s.emptyTag.string = t('battle.resource.empty');
         this.laidOutFor = '';
         this.layout();
         this.redrawBars();
@@ -259,7 +255,6 @@ export class BattleResourceBar extends Component {
             this.enabled = true;
         }
         s.value.color = tone === 'normal' ? COLOR_GOLD : COLOR_RED;
-        s.emptyTag.node.active = tone === 'empty';
         if (tone !== 'normal' && dropped) {
             s.popT = POP_SECONDS;
             this.enabled = true;
@@ -350,7 +345,6 @@ export class BattleResourceBar extends Component {
         s.value.node.setPosition(valueRight, topY, 0);
         this.setAnchor(s.value.node, 1, 0.5);
         this.setAnchor(s.max.node, 0, 0.5);
-        this.setAnchor(s.emptyTag.node, 0, 0.5);
         s.infoHit.setPosition(w / 2 - 26, topY, 0);
     }
 
@@ -363,7 +357,6 @@ export class BattleResourceBar extends Component {
             if (!s.root.active) continue;
             const v = s.value.node.position;
             s.max.node.setPosition(v.x + 8, v.y - 3, 0);
-            s.emptyTag.node.setPosition(v.x + 98, v.y + 14, 0);
         }
     }
 
@@ -409,6 +402,21 @@ export class BattleResourceBar extends Component {
             if (ratio > 0) {
                 g.fillColor = COLOR_FILL[s.tone];
                 g.roundRect(x, y, Math.max(8, w * ratio), 8, 4);
+                g.fill();
+            }
+            // 歸零：不另起一行寫「用完了」，改在軌道右端畫同一列的紅色警示三角
+            if (s.tone === 'empty') {
+                const tx = x + w + 14;
+                const ty = y + 2;
+                g.fillColor = COLOR_RED;
+                g.moveTo(tx, ty);
+                g.lineTo(tx + 14, ty);
+                g.lineTo(tx + 7, ty + 13);
+                g.close();
+                g.fill();
+                g.fillColor = COLOR_TRACK;
+                g.rect(tx + 6, ty + 4, 2, 5);
+                g.rect(tx + 6, ty + 1, 2, 2);
                 g.fill();
             }
             const after = preview ? (s.key === 'troops' ? preview.troops : preview.food) : undefined;

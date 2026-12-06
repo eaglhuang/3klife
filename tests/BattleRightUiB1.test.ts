@@ -8,7 +8,7 @@
  *  2. 圖示：九個圖示都畫得出來，且座標落在單位方塊內。
  *  3. 版面：5 個功能鈕在頂欄右側橫排、觸控範圍 1280×720 等效 ≥48px、不再貼戰場右緣；
  *     指令座 360×156 且內部元件不重疊；結束回合（朱漆）與出陣（金漆）是不同色的主要鈕；
- *     智謀條 360×36 膠囊；SP 準備中文字面板已隱藏。
+ *     智謀條 280×36 膠囊；SP 準備中文字面板已隱藏。
  *  4. 四語系：新 key 齊全、無占位前綴、長字寬度預算（縮字下限內放得下）。
  *  5. 接線：BattleLogComposite／ActionCommandComposite／BattleHUDComposite 都改用 BattleButtonStyle。
  */
@@ -197,14 +197,24 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.isTrue(dock.widget.right === 12 && dock.widget.bottom === 20);
     });
 
-    suite.test('智謀條 360×36 膠囊，字在條內（左名稱右數值）', () => {
+    suite.test('智謀條 280×36 膠囊，字在條內（左名稱右數值）', () => {
         const col = find(json('assets/resources/ui-spec/layouts/strategist-hud-main.json').root, 'WisdomColumn');
-        assert.equals(360, col.width);
+        assert.equals(280, col.width);
         assert.equals(36, col.height);
-        assert.isTrue(col.widget.top >= 88, '在頂欄下方');
+        // PROG-2-10842：智謀條移到指令座（計謀鈕）正上方，與計謀點數成組；不再在右上頂欄
+        assert.equals(undefined, col.widget.top, '不再錨在頂欄');
+        assert.equals(12, col.widget.right, '右緣與指令座對齊');
+        const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
+        const colRect = rectIn(col, 1920, 1080);
+        const dockRect = rectIn(dock, 1920, 1080);
+        assert.isFalse(overlap(colRect, dockRect), '智謀條不與指令座相交');
+        assert.isTrue(colRect.y + colRect.h <= dockRect.y, '智謀條在指令座上方');
+        assert.isTrue(dockRect.y - (colRect.y + colRect.h) <= 16, '與指令座上緣相距不超過 16');
+        assert.isTrue(colRect.x >= 0 && colRect.x + colRect.w <= 1920, '不出畫面');
         const name = find(col, 'WisdomText'), value = find(col, 'WisdomValue');
         assert.equals('battle.hud.wisdom', name.textKey);
         assert.isTrue(name.height <= col.height && value.height <= col.height, '字壓在條內');
+        assert.isTrue(name.widget.left + name.width + 8 <= col.width - value.widget.right - value.width, '名稱框與數值框不相交');
         const skin = json('assets/resources/ui-spec/skins/strategist-hud-battle.json').slots;
         assert.equals('LEFT', skin['strategist.label.wisdom.name'].horizontalAlign);
         assert.equals('RIGHT', skin['strategist.label.wisdom.value'].horizontalAlign);

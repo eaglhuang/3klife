@@ -4,7 +4,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
-import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../assets/scripts/battle/shared/AutoEndTurnHint';
+import { AUTO_END_TURN_HINT_KEY, duelButtonLabel, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../assets/scripts/battle/shared/AutoEndTurnHint';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 // Cocos view 模組使用 CLI register-cc-test-stub
@@ -114,6 +114,13 @@ export function createAutoEndTurnHintSuite(): TestSuite {
         clock.advance(60);
         assert.equals(0, locks.filter(v => v).length, '從未鎖定');
         assert.isTrue(turn() > before, '仍自動推進');
+    });
+
+    suite.test('出陣鈕文字：未鎖定顯示出陣；鎖定時只給單行鎖定文字（不含換行，PROG-2-10828）', () => {
+        assert.equals('出陣', duelButtonLabel('出陣', false, '', '鎖定'));
+        assert.equals('鎖定', duelButtonLabel('出陣', true, '', '鎖定'));
+        assert.equals('已出陣', duelButtonLabel('出陣', true, '已出陣', '鎖定'));
+        assert.isFalse(duelButtonLabel('出陣', true, '', '鎖定').includes('\n'), '鎖定時不得換行');
     });
 
     suite.test('四語系都有提示字串，且接線在 TurnFlowManager／按鈕元件', () => {

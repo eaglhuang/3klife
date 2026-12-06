@@ -33,6 +33,7 @@ import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
+import { duelButtonLabel } from '../../battle/shared/AutoEndTurnHint';
 
 const { ccclass, property } = _decorator;
 
@@ -204,8 +205,9 @@ export class ActionCommandComposite extends CompositePanel {
         const label = this._duelStyle?.getLabel() ?? btn.getChildByName('DuelLabel')?.getComponent(Label) ?? null;
         if (!label) return;
         const i18n = services().i18n;
-        const name = i18n.t('battle.sortie');
-        label.string = this._duelLocked ? `${name}\n${this._duelLockedText || i18n.t('battle.hud.locked')}` : name;
+        // 鎖定時單行顯示、不換行，避免「出陣鎖定」擠成兩行（PROG-2-10828）
+        label.enableWrapText = false;
+        label.string = duelButtonLabel(i18n.t('battle.sortie'), this._duelLocked, this._duelLockedText, i18n.t('battle.hud.locked'));
     }
 
     public waitUntilReady(timeoutMs = 5000): Promise<boolean> {
@@ -395,7 +397,7 @@ export class ActionCommandComposite extends CompositePanel {
             ? markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds)
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
-        this.ultimateSelectPopup!.show(skills);
+        this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
