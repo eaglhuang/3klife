@@ -7,7 +7,7 @@
  */
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
 
-/** 技能檔位（§3.3 一般技能分三檔，提案）。 */
+/** 技能檔位（檔位為 JSON 提案；規格 §3.3 僅定 Lv 1–3）。 */
 export type AcademySkillTier = 'small' | 'medium' | 'large';
 
 const SKILL_TIERS: readonly AcademySkillTier[] = ['small', 'medium', 'large'];
@@ -52,7 +52,7 @@ function isNonNegativeInteger(value: number): boolean {
 }
 
 /**
- * §3.1 修業開始建立帳本。預設起始點數來自 JSON（startingPoints = 20，§5 裁定 1）。
+ * §3.1 修業開始建立帳本。預設起始點數來自 JSON（startingPoints = 20（數值來自 JSON 提案，規格未定））。
  * 起始點數視為獲得，故 balance 與 earned 同為起始值，spent 為 0。
  */
 export function createLedger(startingPoints: number = ACADEMY_SKILL_POINT_CONFIG.startingPoints): AcademySkillPointLedger {
@@ -63,7 +63,7 @@ export function createLedger(startingPoints: number = ACADEMY_SKILL_POINT_CONFIG
 }
 
 /**
- * §3.1 來源入帳（每回合訓練、期中考評、每季事件、結業）。
+ * §3.1 來源入帳（每回合訓練、期中考評、弱冠禮、每季事件、結業）。
  * amount 不是非負整數時不入帳，回傳 ok:false。
  */
 export function earnPoints(ledger: AcademySkillPointLedger, amount: number): AcademySkillPointResult {
@@ -126,7 +126,7 @@ export function hintDiscountPct(hintLevel: number): number {
 
 /**
  * §3.2 提示折扣後的實際學費：price × (1 − 折扣)，四捨五入到整數，且至少為 1。
- * 用「先乘後除」的整數運算避免浮點誤差（例如 15 × 90% = 13.5 必定進位為 14）。
+ * 用「先乘後除」的整數運算避免浮點誤差（例如 15 × 90% = 13.5，四捨五入（.5 向上）為 14）。
  */
 export function discountedPrice(price: number, hintLevel: number): number {
     if (!Number.isFinite(price) || price < 0) {
