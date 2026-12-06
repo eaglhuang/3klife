@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10851
 title: 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算
-status: in-progress
+status: in-review
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
