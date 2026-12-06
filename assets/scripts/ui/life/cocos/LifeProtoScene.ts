@@ -59,6 +59,7 @@ import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
 import type { ShopTier } from '../LifeShopGameLogic';
@@ -92,6 +93,7 @@ const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
 const MARKET_SELL_PANEL = 'LifeMarketSell';
+const LISTING_BOARD_PANEL = 'LifeListingBoard';
 const ENCOUNTER_PANEL = 'LifeEncounter';
 const ENCOUNTER_SCENES = new Set<string>(
     (encounterDataJson as unknown as { locations: { sceneId: string }[] }).locations.map((l) => l.sceneId),
@@ -967,6 +969,8 @@ export class LifeProtoScene extends Component {
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
             if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
+            // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
+            if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
@@ -1035,6 +1039,12 @@ export class LifeProtoScene extends Component {
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
         const panel = root.addComponent(LifeMarketSellPanel);
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); } });
+    }
+
+    /** 市集掛單看板（唯讀）：節點現建，資料由面板重讀 market.list.query */
+    private openListingBoard(): void {
+        if (this.node.getChildByName(LISTING_BOARD_PANEL)) return;
+        openListingBoardNode(this.node, LISTING_BOARD_PANEL, this.t);
     }
 
     /** 地點偶遇：在場武將的一次對話，結果（好感、銀兩）由面板回傳，這裡只顯示 */
