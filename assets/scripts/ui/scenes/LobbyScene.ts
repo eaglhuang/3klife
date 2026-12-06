@@ -59,7 +59,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
-import { formatSeasonPayrollNotices, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
+import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle } from '../../shared/BattleEntryParams';
@@ -7603,20 +7603,22 @@ export class LobbyScene extends Component {
         const payload = await session.advanceSeason();
         const config = await this._loadSeasonPayrollConfig();
         const report = config ? await session.settleSeasonPayroll(config) : null;
+        // 發薪明細（稅入、發薪、府庫餘額、欠薪、警告、下野）併進季報「本季行動」，換季後在季報看得到
+        const payrollLines = report && config
+            ? formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
+            : [];
         // 同一季的人事消息合併成一則，避免 toast 互相重疊
         const notices: string[] = [];
         if (payload.forcedRetirementNames?.length) {
             notices.push(formatForcedRetirementNotice(payload.forcedRetirementNames));
         }
-        if (report && config) {
-            notices.push(...formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args)));
-        } else if (!config) {
+        if (!config) {
             notices.push(services().i18n.t('ui.payroll.config_failed'));
         }
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
         }
-        return payload;
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], payrollLines) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

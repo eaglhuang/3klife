@@ -16,6 +16,7 @@ import { applyWalletDeltas, convertFoodToGrain } from './EconomyWalletModel';
 import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { salaryOfRank } from '../systems/GeneralSalary';
+import type { SeasonReportSection } from '../systems/SeasonReportSections';
 
 /** 季末發薪參數（provisional）。 */
 export interface SeasonPayrollParams {
@@ -511,4 +512,15 @@ export function formatSeasonPayrollNotices(
     if (report.warnedNames.length > 0) lines.push(t('ui.payroll.warned', report.warnedNames.join('、')));
     if (report.departedNames.length > 0) lines.push(t('ui.payroll.departed', report.departedNames.join('、')));
     return lines;
+}
+
+/** 把季末府庫發薪行併進季報的「本季行動」區段（PROG-2-10651）；沒有行時原樣回傳，沒有該區段時新建一段。 */
+export function mergePayrollIntoSeasonSections(
+    sections: readonly SeasonReportSection[],
+    lines: readonly string[],
+): SeasonReportSection[] {
+    if (lines.length === 0) return [...sections];
+    const index = sections.findIndex((s) => s.id === 'actions');
+    if (index < 0) return [{ id: 'actions', title: '本季行動', lines: [...lines] }, ...sections];
+    return sections.map((s, i) => (i === index ? { ...s, lines: [...s.lines, ...lines] } : s));
 }
