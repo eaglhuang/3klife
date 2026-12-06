@@ -79,7 +79,7 @@ export interface ListingCommitResult {
     /** 扣貨成功且寫入通過的掛單。 */
     accepted: MarketListing[];
     /** 未掛單的原因：同 id 已存在、或扣貨失敗（庫存不足等）。 */
-    skipped: Array<{ listingId: string; reason: 'duplicate-id' | 'no-stock' }>;
+    skipped: Array<{ listingId: string; reason: 'duplicate-id' | 'no-stock' | 'deduct-error' }>;
 }
 
 /**
@@ -99,7 +99,15 @@ export async function commitListingsWithStock(
             skipped.push({ listingId: listing.id, reason: 'duplicate-id' });
             continue;
         }
-        const ok = await deduct(listing);
+        // 扣貨拋例外視同扣貨失敗：已成立的前幾筆仍會回傳給呼叫端寫入掛單表，不因單筆例外整批遺失（PROG-2-10949）
+        let ok = false;
+        try {
+            ok = await deduct(listing);
+        } catch (err) {
+            console.warn(`[GeneralProductStock] 扣貨拋例外，本筆不掛：${listing.id}`, err);
+            skipped.push({ listingId: listing.id, reason: 'deduct-error' });
+            continue;
+        }
         if (!ok) {
             skipped.push({ listingId: listing.id, reason: 'no-stock' });
             continue;
