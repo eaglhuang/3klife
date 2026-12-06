@@ -19474,5 +19474,17 @@
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3776",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10862.md",
+    "title": "[PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3777",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
   }
 ]
