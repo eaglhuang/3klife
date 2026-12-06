@@ -61,6 +61,7 @@ import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
+import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
@@ -7744,7 +7745,10 @@ export class LobbyScene extends Component {
         // 季末武將自動掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨；新增筆數併進同一段季報
         const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...payrollLines, ...listingLines]) };
+        // 季末 NPC 買家採購（PROG-2-10914）：成交筆數與金額併進同一段季報
+        const npcBuy = await session.planSeasonEndNpcBuys(services().api);
+        const npcBuyLines = seasonEndNpcBuyLines(npcBuy.bought, npcBuy.gold, (key, ...args) => services().i18n.t(key, ...args));
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...payrollLines, ...listingLines, ...npcBuyLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */
