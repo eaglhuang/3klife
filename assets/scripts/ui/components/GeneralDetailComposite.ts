@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity } from 'cc';
+import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import type { ChildPanelBase } from '../core/ChildPanelBase';
@@ -15,8 +15,21 @@ import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
+import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
 
 const { ccclass } = _decorator;
+
+/** 詳情頁的姓名節點：舊版為 HeaderRow/NameTitleColumn/NameTitleRow/NameLabel，DS3 為 OverviewName。 */
+function findNameLabelNode(root: Node): Node | null {
+    const stack: Node[] = [root];
+    while (stack.length > 0) {
+        const node = stack.pop()!;
+        if (node.name === 'OverviewName') return node;
+        if (node.name === 'NameLabel' && node.parent?.name === 'NameTitleRow') return node;
+        stack.push(...node.children);
+    }
+    return null;
+}
 
 type UnifiedOverviewContentState = GeneralDetailOverviewContentState;
 
@@ -150,6 +163,7 @@ export class GeneralDetailComposite extends CompositePanel {
             await this._switchToDs3Tab(entryTab, overview);
             this._applyDs3PortraitChrome(overview);
             (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
+            await this._refreshArrearsBadge(config.id);
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] DS3 show complete', {
                 generalId: config.id,
                 nodeActive: this.node.active,
@@ -169,6 +183,7 @@ export class GeneralDetailComposite extends CompositePanel {
         });
         await this._switchToTab(entryTab);
         (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
+        await this._refreshArrearsBadge(config.id);
 
         // 確保 GeneralDetailRoot 的 UIOpacity 為完全不透明
         // playEnterTransition 在 Editor Preview 中 tween 可能不執行，導致 opacity 停在 0
@@ -193,6 +208,14 @@ export class GeneralDetailComposite extends CompositePanel {
 
     public hide(): void {
         this.node.active = false;
+    }
+
+    /** 姓名旁的欠薪／快離職徽章（PROG-2-10838）；找不到姓名節點就略過。 */
+    private async _refreshArrearsBadge(generalId: string): Promise<void> {
+        const nameLabel = findNameLabelNode(this.node);
+        if (!nameLabel) return;
+        const view = (await currentArrearsBadgeViews()).get(generalId);
+        attachArrearsBadgeBesideName(nameLabel, view, nameLabel.getComponent(UITransform)?.height ?? 40);
     }
 
     public requestClose(): void {

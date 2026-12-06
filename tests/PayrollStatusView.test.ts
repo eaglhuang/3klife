@@ -8,6 +8,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     arrearsBadgeView,
+    buildArrearsBadgeViews,
     buildTreasurySummary,
     parsePayrollStatusUiParams,
     type PayrollStatusUiParams,
@@ -86,6 +87,26 @@ export function createPayrollStatusViewSuite(): TestSuite {
         const strict: PayrollStatusUiParams = { lowTreasurySeasons: 2, badgeMinArrears: 3 };
         const hidden = arrearsBadgeView({ arrears: 2, warned: false, loyalty: 50 }, CONFIG, strict);
         assert.equals(false, hidden.visible);
+    });
+
+    suite.test('快離職即使未達欠薪門檻也顯示紅字', () => {
+        const strict: PayrollStatusUiParams = { lowTreasurySeasons: 2, badgeMinArrears: 3 };
+        const danger = arrearsBadgeView({ arrears: 1, warned: true, loyalty: 50 }, CONFIG, strict);
+        assert.equals(true, danger.visible);
+        assert.equals('danger', danger.tone);
+    });
+
+    suite.test('名冊徽章 map：只收需要顯示的武將，沒事的不進 map', () => {
+        const payees = [
+            { id: 'a', arrears: 0, warned: false, loyalty: 50 },
+            { id: 'b', arrears: 2, warned: false, loyalty: 50 },
+            { id: 'c', arrears: 1, warned: true, loyalty: 40 },
+        ];
+        const map = buildArrearsBadgeViews(payees, CONFIG, PARAMS);
+        assert.equals(false, map.has('a'));
+        assert.equals('owed', map.get('b')?.tone ?? '');
+        assert.equals('danger', map.get('c')?.tone ?? '');
+        assert.equals(2, map.size);
     });
 
     suite.test('參數 JSON：缺欄位或非法值明確回 null', () => {

@@ -73,7 +73,7 @@ export interface ArrearsBadgeView {
 }
 
 /**
- * 個人欠薪徽章。快離職判定：仍欠薪且（上一季已警告，或忠誠 ≤ departLoyaltyThreshold）。
+ * 個人欠薪徽章。快離職判定：仍欠薪且（上一季已警告，或忠誠 ≤ departLoyaltyThreshold）；快離職即使未達欠薪門檻也顯示。
  * 轉蛋名將與主將不會下野，但仍照常顯示欠薪。
  */
 export function arrearsBadgeView(
@@ -82,7 +82,22 @@ export function arrearsBadgeView(
     params: PayrollStatusUiParams,
 ): ArrearsBadgeView {
     const arrears = Math.max(0, Math.floor(person.arrears));
-    const visible = arrears >= params.badgeMinArrears;
     const danger = arrears > 0 && (person.warned || person.loyalty <= config.departLoyaltyThreshold);
+    // 快離職一律顯示紅字，不受 badgeMinArrears 門檻限制。
+    const visible = arrears >= params.badgeMinArrears || danger;
     return { visible, tone: danger ? 'danger' : 'owed', arrears };
+}
+
+/** 名冊與詳情共用：只為需要顯示徽章的武將產生 view（沒欠薪或未達門檻者不進 Map，畫面就不佔位）。 */
+export function buildArrearsBadgeViews(
+    payees: readonly { id: string; arrears: number; warned: boolean; loyalty: number }[],
+    config: SeasonPayrollConfig,
+    params: PayrollStatusUiParams,
+): Map<string, ArrearsBadgeView> {
+    const out = new Map<string, ArrearsBadgeView>();
+    for (const p of payees) {
+        const view = arrearsBadgeView(p, config, params);
+        if (view.visible) out.set(p.id, view);
+    }
+    return out;
 }
