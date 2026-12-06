@@ -88,3 +88,4 @@
 | `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
 | `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10761.md | [PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區 |
 | `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10797.md | [PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌 |
+| `doc_task_3763` | docs/agent-briefs/tasks/PROG/PROG-2-10812.md | [PROG-2-10812] 結束回合被擋的回饋補強（我方全滅） |
