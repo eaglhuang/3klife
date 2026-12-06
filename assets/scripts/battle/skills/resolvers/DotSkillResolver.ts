@@ -33,7 +33,7 @@ export class DotSkillResolver implements BattleSkillResolver {
     const deltas: SkillExecutionResult['deltas'] = [];
     const battleLogLines: string[] = [];
     for (const unit of targets) {
-      context.addUnitDot(unit, ratio, turns);
+      context.addUnitDot(unit, ratio, turns, profile.burnMaxHpRatio !== undefined ? 'burn' : 'poison');
       deltas.push({ unitUid: unit.id, notes: `dot:${request.battleSkillId}` });
       battleLogLines.push(`${profile.battleLogKey ?? request.battleSkillId}:${unit.id}:${turns}`);
     }

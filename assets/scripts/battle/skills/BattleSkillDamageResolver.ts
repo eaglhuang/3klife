@@ -32,6 +32,11 @@ export function chargeStepMultiplier(
   return 1 + Math.min(extra, profile.chargeStepCap ?? Infinity);
 }
 
+/** 衝鋒總倍率封頂（PROG-2-10886）：無上限設定時原值通過；有上限時不低於 1、不高於上限 */
+export function capChargeTotal(multiplier: number, cap?: number): number {
+  return cap === undefined ? multiplier : Math.min(multiplier, Math.max(1, cap));
+}
+
 export class BattleSkillDamageResolver {
   constructor(private readonly formula = new FormulaSystem()) {}
 
@@ -107,7 +112,7 @@ export class BattleSkillDamageResolver {
       return baseDamage;
     }
     const distance = Math.abs(target.lane - casterCell.lane) + Math.abs(target.depth - casterCell.depth);
-    const multiplier = (profile.chargeMultiplier ?? 1) * chargeStepMultiplier(profile, distance);
+    const multiplier = capChargeTotal((profile.chargeMultiplier ?? 1) * chargeStepMultiplier(profile, distance), profile.chargeTotalCap);
     return Math.max(1, Math.floor(baseDamage * multiplier));
   }
 

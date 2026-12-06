@@ -8,7 +8,7 @@
  */
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
-import { chargeStepMultiplier } from '../assets/scripts/battle/skills/BattleSkillDamageResolver';
+import { capChargeTotal, chargeStepMultiplier } from '../assets/scripts/battle/skills/BattleSkillDamageResolver';
 import { isBattleSkillImplemented, resolveBattleSkillProfile } from '../assets/scripts/battle/skills/BattleSkillProfiles';
 import { DotSkillResolver } from '../assets/scripts/battle/skills/resolvers/DotSkillResolver';
 import type { BattleSkillExecutionContext } from '../assets/scripts/battle/skills/BattleSkillResolver';
@@ -72,6 +72,30 @@ export function createTallyShellActiveEffectsSuite(): TestSuite {
         const poison = resolver.execute({ ownerUid: Faction.Player, battleSkillId: 'tally-poison-arrow' } as unknown as BattleSkillRequest, context);
         assert.isTrue(poison.applied, '毒箭施放應成功');
         assert.equals(0.05, applied[0].ratio, '毒箭不應因燃燒欄位改變');
+    });
+
+    suite.test('capChargeTotal：總倍率超過上限時封頂 ×1.8，未超過時原值通過', () => {
+        assert.equals(1.8, round2(capChargeTotal(1.6 * 1.4, 1.8)), '1.6 × 1.4 = 2.24 封頂為 1.8');
+        assert.equals(1.2, round2(capChargeTotal(1.2, 1.8)));
+        assert.equals(2.24, round2(capChargeTotal(2.24)), '無上限設定時維持原值（精銳突擊既有行為）');
+    });
+
+    suite.test('神威符 profile 帶總倍率上限 1.8', () => {
+        assert.equals(1.8, resolveBattleSkillProfile('tally-shen-wei')!.chargeTotalCap);
+    });
+
+    suite.test('DotSkillResolver：都督符以 burn 種類施加，毒箭為 poison', () => {
+        const target = new TroopUnit('enemy-2', TroopType.Infantry, Faction.Enemy, { hp: 100, attack: 10, defense: 5, moveRange: 1, attackRange: 1 });
+        const kinds: string[] = [];
+        const context = {
+            addUnitDot: (_unit: TroopUnit, _ratio: number, _turns: number, kind: string) => kinds.push(kind),
+            emitSkillEffect: () => undefined,
+        } as unknown as BattleSkillExecutionContext;
+        const resolver = new DotSkillResolver({ selectTargets: () => [target] } as never);
+        resolver.execute({ ownerUid: Faction.Player, battleSkillId: 'tally-du-du-fu' } as unknown as BattleSkillRequest, context);
+        resolver.execute({ ownerUid: Faction.Player, battleSkillId: 'tally-poison-arrow' } as unknown as BattleSkillRequest, context);
+        assert.equals('burn', kinds[0]);
+        assert.equals('poison', kinds[1]);
     });
 
     return suite;

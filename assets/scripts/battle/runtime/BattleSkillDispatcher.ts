@@ -1,5 +1,6 @@
 // @spec-source → 戰法系統.md (doc_spec_0038)、戰場部署系統.md (doc_spec_0040)；PROG-2-1429 依建檔紀錄補標出處
-import { BURN_CONFIG } from '../shared/BurnStatus';
+import { BURN_CONFIG, BURN_STATUS_ID } from '../shared/BurnStatus';
+import { mergeUnitDot } from '../shared/UnitDot';
 import { POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { igniteUnit } from './BurnIgnite';
 import {
@@ -623,10 +624,20 @@ export class BattleSkillDispatcher {
       controlUnit: (unit: TroopUnit, casterFaction: Faction, turns: number) => state.controlUnit(unit, casterFaction, turns),
       reviveFallenFriendly: (casterFaction: Faction, hpRatio: number) => state.reviveFallenUnit(casterFaction, hpRatio),
       spawnSummon: this.context.spawnSummon ? (casterFaction, spec, lane, depth, casterUnitId) => this.context.spawnSummon!(casterFaction, spec, lane, depth, casterUnitId) : undefined,
-      addUnitDot: (unit: TroopUnit, ratio: number, turns: number) => {
-        state.unitDots.set(unit.id, { unitId: unit.id, ratio, remainingTurns: turns });
+      addUnitDot: (unit: TroopUnit, ratio: number, turns: number, kind: 'poison' | 'burn' = 'poison') => {
+        // 燃燒（都督符，PROG-2-10886）：已在燃燒中就只刷新回合，不再疊一層
+        if (kind === 'burn') {
+          const burning = state.unitBurns.get(unit.id);
+          if (burning) {
+            burning.remainingTurns = Math.max(burning.remainingTurns, turns);
+            services().event.emit(EVENT_NAMES.BuffApplied, { unitId: unit.id, effect: BURN_STATUS_ID, turns: burning.remainingTurns, stacks: burning.stacks });
+            return;
+          }
+        }
+        // 每單位只有一個 DOT 槽：合併而非覆寫，較強的毒不會被較弱的燃燒降級（PROG-2-10886）
+        state.unitDots.set(unit.id, mergeUnitDot(state.unitDots.get(unit.id), { unitId: unit.id, ratio, remainingTurns: turns, kind }));
         // PROG-2-9731：毒箭上身也送 BuffApplied（以前只寫狀態表，玩家看不到命中回饋）；由 BattleUIBridge 排進戰鬥動畫佇列
-        services().event.emit(EVENT_NAMES.BuffApplied, { unitId: unit.id, effect: POISON_STATUS_ID, turns });
+        services().event.emit(EVENT_NAMES.BuffApplied, { unitId: unit.id, effect: kind === 'burn' ? BURN_STATUS_ID : POISON_STATUS_ID, turns });
       },
       setTileHazard: (cell: { lane: number; depth: number }, damagePerTurn: number) => {
         // 固定地形格（掩體、營帳）不被火場覆蓋；暫時性格子狀態則以新的覆蓋舊的

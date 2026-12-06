@@ -49,6 +49,8 @@ export interface BattleSkillProfile {
   chargeStepBonus?: number;
   /** 強擊突刺：衝鋒步進加成的累計上限（神威符規格 +40%） */
   chargeStepCap?: number;
+  /** 衝鋒總倍率上限（PROG-2-10886）：精銳突擊倍率 × 步進加成相乘後不超過此值；神威符設 1.8，避免疊到約 ×2.24 */
+  chargeTotalCap?: number;
   /** 依天氣的傷害倍率（PROG-2-1698 夜襲：夜晚 ×1.5）；未列的天氣不變 */
   weatherDamageMultiplier?: Readonly<Partial<Record<Weather, number>>>;
   /** 首回合傷害倍率（PROG-2-0773 威震華夏）：戰鬥第 1 回合傷害 × 此值 */
@@ -686,6 +688,7 @@ const PROFILE_BY_SKILL_ID: Record<string, BattleSkillProfile> = {
     falloffRule: 'none',
     chargeStepBonus: 0.08,
     chargeStepCap: 0.4,
+    chargeTotalCap: 1.8,
     battleLogKey: 'skill.tally_charge.hit',
   },
   // 都督符（火燒連營，PROG-2-10886）：普攻改為施放即令目標燃燒 2 回合，每回合 3% 最大 HP（沿用中毒結算，不改地格）
