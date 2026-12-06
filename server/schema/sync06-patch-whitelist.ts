@@ -15,6 +15,8 @@
  * Unity 對照：像伺服器端的 Save 欄位白名單，客戶端只能改 Schema 允許的欄位，其他欄位就算送來也不寫入。
  */
 
+import { validateEconomyNestedPatch } from './sync06-economy-nested';
+
 /** PlayerSaveSnapshot 的 頂層欄位（與客戶端存檔定義同步）。 */
 export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'schemaVersion',
@@ -184,6 +186,8 @@ export function validateSyncPatchPaths(patches: readonly unknown[]): string | nu
         if (segments.some((segment) => FORBIDDEN_SEGMENTS.has(segment))) {
             return `Patch #${index} path contains a forbidden segment.`;
         }
+        const nestedIssue = validateEconomyNestedPatch(segments, patch.op, (patch as { value?: unknown }).value);
+        if (nestedIssue !== null) return `Patch #${index} ${nestedIssue}`;
     }
     return null;
 }
