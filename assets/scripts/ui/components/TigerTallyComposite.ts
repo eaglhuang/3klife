@@ -14,7 +14,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *      移動超過門檻 → 拖曳部署（CardDragStart）。按住時卡片以 scale tween 浮起（重用卡節點本身）
  *   5. 派不出去的卡（軍勢、糧草、條件不足）灰態，右上角掛紅色缺口徽章（數字），卡名維持可讀；點擊仍可查看資訊
  */
-import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
+import { _decorator, Button, Canvas, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
@@ -41,17 +41,12 @@ import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/system
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 import type { TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import {
-    CARD_LONG_PRESS_SEC,
-    CARD_PRESS_IDLE,
     CARD_SELECTED_SCALE,
-    cardPressCancel,
-    cardPressDown,
-    cardPressHold,
-    cardPressMove,
-    cardPressUp,
+    CARD_LONG_PRESS_SEC,
+    TallyCardPressController,
     type CardPressAction,
-    type CardPressState,
 } from '../../core/systems/TallyCardPress';
+import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
 import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
 import { TALLY_COLUMN_MIN_WIDTH, tallyCardHeightFor } from '../../core/systems/TallyPanelLayout';
 
@@ -96,6 +91,8 @@ const SHORT_BADGE_STROKE = new Color(255, 232, 224, 255);
 /** 長按快覽面板：寬為卡寬倍率（規格 1.2~1.5 倍取 1.3）、內距、滑出秒數（規格 0.3s ease-out） */
 const PEEK_WIDTH_RATIO = 1.3;
 const PEEK_PAD = 10;
+/** 快覽與卡片的間距（設計單位） */
+const PEEK_GAP = 8;
 const PEEK_SLIDE_SEC = 0.3;
 const PEEK_SLIDE_DIST = 24;
 /** Selected 浮起／放回的 tween 秒數 */
@@ -168,8 +165,8 @@ export class TigerTallyComposite extends CompositePanel {
     private readonly _cardLoadSeq = [0, 0, 0, 0];
     /** 各卡的按壓監聽（開始／移動／放開／中斷），重畫卡片時要先拔掉舊的（PROG-2-9390） */
     private readonly _cardPressHandlers: Array<PressHandlers | null> = [null, null, null, null];
-    /** 各卡目前的按壓狀態與長按計時回呼（PROG-2-10881） */
-    private readonly _pressStates: CardPressState[] = [CARD_PRESS_IDLE, CARD_PRESS_IDLE, CARD_PRESS_IDLE, CARD_PRESS_IDLE];
+    /** 各卡目前的按壓狀態（純邏輯控制器，PROG-2-10881）；計時回呼仍由元件保管 */
+    private readonly _press = new TallyCardPressController(4);
     private readonly _pressTimers: Array<(() => void) | null> = [null, null, null, null];
     /** 長按快覽面板：全列只建一個、重用 */
     private _peekNode: Node | null = null;
@@ -184,6 +181,7 @@ export class TigerTallyComposite extends CompositePanel {
 
     protected onDestroy(): void {
         for (let i = 0; i < this._pressTimers.length; i++) this._clearPressTimer(i);
+        this._press.dispose();
         this._peekNode?.destroy();
         this._peekNode = null;
         this._flashTween?.stop();
@@ -540,6 +538,8 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _populateCards(): void {
+        // 整列重畫（setCards／setGuardTicket／重綁）前：所有卡歸零，開著的快覽先收，免得卡在畫面上（PROG-2-10881）
+        this._resetPressAll();
         if (!this._templateBinder) return;
         // 卡片尺寸可能被版面重排覆寫，每次刷新卡面前都重新撐到觸控下限（PROG-2-10474）
         for (const card of this._cardNodes) this._enforceCardTouchMin(card);
@@ -598,35 +598,30 @@ export class TigerTallyComposite extends CompositePanel {
         // 連按鈕自己掛的按下監聽一起拔掉（只留下面這組）
         cardNode.off(Node.EventType.TOUCH_START);
         this._clearPressTimer(i);
-        this._pressStates[i] = CARD_PRESS_IDLE;
+        this._runPressActions(cardNode, i, data, this._press.reset(i), null);
         this._floatCard(cardNode, false);
 
         const start = (ev: EventTouch): void => {
             const p = ev.getUILocation();
-            this._pressStates[i] = cardPressDown(p.x, p.y);
+            this._press.down(i, p.x, p.y);
             this._floatCard(cardNode, true);
             this._clearPressTimer(i);
             const timer = (): void => {
                 this._pressTimers[i] = null;
-                const step = cardPressHold(this._pressStates[i], CARD_LONG_PRESS_SEC);
-                this._pressStates[i] = step.state;
-                this._runPressActions(cardNode, i, data, step.actions, null);
+                this._runPressActions(cardNode, i, data, this._press.hold(i), null);
             };
             this._pressTimers[i] = timer;
             this.scheduleOnce(timer, CARD_LONG_PRESS_SEC);
         };
         const move = (ev: EventTouch): void => {
             const p = ev.getUILocation();
-            const step = cardPressMove(this._pressStates[i], p.x, p.y);
-            this._pressStates[i] = step.state;
-            if (step.actions.length > 0) this._clearPressTimer(i);
-            this._runPressActions(cardNode, i, data, step.actions, ev);
+            const actions = this._press.move(i, p.x, p.y);
+            if (actions.length > 0) this._clearPressTimer(i);
+            this._runPressActions(cardNode, i, data, actions, ev);
         };
         const end = (ev: EventTouch): void => {
-            const state = this._pressStates[i];
-            const done = cardPressUp(state);
+            const done = this._press.up(i);
             this._clearPressTimer(i);
-            this._pressStates[i] = done.state;
             this._floatCard(cardNode, false);
             this._runPressActions(cardNode, i, data, done.actions, ev);
             if (done.release !== 'tap') return;
@@ -643,11 +638,10 @@ export class TigerTallyComposite extends CompositePanel {
             services().event.emit(UI_EVENTS.CardSelected, { index: i, data });
         };
         const cancel = (ev: EventTouch): void => {
-            const step = cardPressCancel(this._pressStates[i]);
+            const actions = this._press.cancel(i);
             this._clearPressTimer(i);
-            this._pressStates[i] = step.state;
             this._floatCard(cardNode, false);
-            this._runPressActions(cardNode, i, data, step.actions, ev);
+            this._runPressActions(cardNode, i, data, actions, ev);
         };
         this._cardPressHandlers[i] = { start, move, end, cancel };
         cardNode.on(Node.EventType.TOUCH_START, start, this);
@@ -672,6 +666,14 @@ export class TigerTallyComposite extends CompositePanel {
         const timer = this._pressTimers[i];
         if (timer) this.unschedule(timer);
         this._pressTimers[i] = null;
+    }
+
+    /** 整列歸零：計時器拔掉、按壓狀態歸 idle、快覽收起 */
+    private _resetPressAll(): void {
+        for (let i = 0; i < this._pressTimers.length; i++) this._clearPressTimer(i);
+        for (const action of this._press.resetAll()) {
+            if (action === 'hide-peek') this._hidePeek();
+        }
     }
 
     /** Selected 浮起：重用卡節點本身做 scale tween，不另建殘影節點 */
@@ -737,7 +739,9 @@ export class TigerTallyComposite extends CompositePanel {
             this.node.addChild(panel);
             this._peekNode = panel;
         }
-        const width = Math.round(cardUi.width * PEEK_WIDTH_RATIO);
+        // 卡的寬與位置都換到快覽所在節點的座標（已乘過父層縮放，例如 touchEnlarge），快覽寬度才跟著實際卡寬走
+        const card = this._cardRectInSelf(cardUi);
+        const width = Math.round((card.right - card.left) * PEEK_WIDTH_RATIO);
         const inner = width - PEEK_PAD * 2;
         const title = panel.getChildByName('Title')!.getComponent(Label)!;
         const body = panel.getChildByName('Body')!.getComponent(Label)!;
@@ -764,19 +768,51 @@ export class TigerTallyComposite extends CompositePanel {
             g.stroke();
         });
 
-        // 定位：卡片右緣外 8 單位、垂直對齊卡中心（換算到本節點座標；寬度用卡的本地寬）
-        const local = new Vec3();
-        this.node.inverseTransformPoint(local, cardNode.worldPosition);
-        const x = local.x + (cardUi.width * (1 - cardUi.anchorX)) * cardNode.scale.x + 8;
+        // 定位：預設貼卡片右緣外、垂直對齊卡中心；右邊放不下改貼左緣外；最後夾進螢幕可視範圍（不被邊緣裁切）
+        const placement = placeTallyPeek({
+            cardLeft: card.left,
+            cardRight: card.right,
+            cardCenterY: card.centerY,
+            panelWidth: width,
+            panelHeight: height,
+            gap: PEEK_GAP,
+            bounds: this._visibleBoundsInSelf(),
+        });
         panel.setSiblingIndex(this.node.children.length - 1);
         panel.active = true;
         const opacity = panel.getComponent(UIOpacity)!;
         Tween.stopAllByTarget(panel);
         Tween.stopAllByTarget(opacity);
-        panel.setPosition(x - PEEK_SLIDE_DIST, local.y, 0);
+        const from = placement.flipped ? PEEK_SLIDE_DIST : -PEEK_SLIDE_DIST;
+        panel.setPosition(placement.x + from, placement.y, 0);
         opacity.opacity = 0;
-        tween(panel).to(PEEK_SLIDE_SEC, { position: new Vec3(x, local.y, 0) }, { easing: 'quadOut' }).start();
+        tween(panel).to(PEEK_SLIDE_SEC, { position: new Vec3(placement.x, placement.y, 0) }, { easing: 'quadOut' }).start();
         tween(opacity).to(PEEK_SLIDE_SEC, { opacity: 255 }, { easing: 'quadOut' }).start();
+    }
+
+    /** 卡片左右緣與垂直中心，換到本節點座標（經過所有父層縮放與位移） */
+    private _cardRectInSelf(ui: UITransform): { left: number; right: number; centerY: number } {
+        const midY = (0.5 - ui.anchorY) * ui.height;
+        const wl = ui.convertToWorldSpaceAR(new Vec3(-ui.width * ui.anchorX, midY, 0));
+        const wr = ui.convertToWorldSpaceAR(new Vec3(ui.width * (1 - ui.anchorX), midY, 0));
+        const l = new Vec3();
+        const r = new Vec3();
+        this.node.inverseTransformPoint(l, wl);
+        this.node.inverseTransformPoint(r, wr);
+        return { left: l.x, right: r.x, centerY: (l.y + r.y) / 2 };
+    }
+
+    /** 螢幕可視範圍（最近的 Canvas 矩形），換到本節點座標；找不到 Canvas 時不夾範圍 */
+    private _visibleBoundsInSelf(): TallyPeekBounds {
+        let canvasNode: Node | null = this.node;
+        while (canvasNode && !canvasNode.getComponent(Canvas)) canvasNode = canvasNode.parent;
+        const cu = canvasNode?.getComponent(UITransform);
+        if (!cu) return { minX: -Infinity, maxX: Infinity, minY: -Infinity, maxY: Infinity };
+        const lo = new Vec3();
+        const hi = new Vec3();
+        this.node.inverseTransformPoint(lo, cu.convertToWorldSpaceAR(new Vec3(-cu.width * cu.anchorX, -cu.height * cu.anchorY, 0)));
+        this.node.inverseTransformPoint(hi, cu.convertToWorldSpaceAR(new Vec3(cu.width * (1 - cu.anchorX), cu.height * (1 - cu.anchorY), 0)));
+        return { minX: Math.min(lo.x, hi.x), maxX: Math.max(lo.x, hi.x), minY: Math.min(lo.y, hi.y), maxY: Math.max(lo.y, hi.y) };
     }
 
     private _hidePeek(): void {

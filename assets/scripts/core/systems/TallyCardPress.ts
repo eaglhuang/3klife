@@ -85,3 +85,66 @@ export function cardPressCancel(state: CardPressState): CardPressStep {
 export function isCardFloating(state: CardPressState): boolean {
     return state.phase !== 'idle';
 }
+
+/**
+ * 整列卡片的按壓控制器（純邏輯）：每張卡一個狀態，重綁、整列重畫、銷毀時都會回傳要做的動作（收快覽等），
+ * 讓元件端只照做、不用自己記狀態。重綁時快覽若開著，一定會回傳 hide-peek，避免快覽卡在畫面上。
+ */
+export class TallyCardPressController {
+    private readonly states: CardPressState[];
+
+    constructor(slotCount: number) {
+        this.states = Array.from({ length: slotCount }, () => CARD_PRESS_IDLE);
+    }
+
+    phaseOf(slot: number): CardPressPhase {
+        return this.states[slot]?.phase ?? 'idle';
+    }
+
+    down(slot: number, x: number, y: number): void {
+        this.states[slot] = cardPressDown(x, y);
+    }
+
+    hold(slot: number): CardPressAction[] {
+        const step = cardPressHold(this.states[slot], CARD_LONG_PRESS_SEC);
+        this.states[slot] = step.state;
+        return step.actions;
+    }
+
+    move(slot: number, x: number, y: number): CardPressAction[] {
+        const step = cardPressMove(this.states[slot], x, y);
+        this.states[slot] = step.state;
+        return step.actions;
+    }
+
+    up(slot: number): CardPressEnd {
+        const end = cardPressUp(this.states[slot]);
+        this.states[slot] = end.state;
+        return end;
+    }
+
+    cancel(slot: number): CardPressAction[] {
+        const step = cardPressCancel(this.states[slot]);
+        this.states[slot] = step.state;
+        return step.actions;
+    }
+
+    /** 重綁或重畫某張卡：狀態歸零；若快覽開著就要收 */
+    reset(slot: number): CardPressAction[] {
+        return this.cancel(slot);
+    }
+
+    /** 整列重畫：全部卡歸零，收掉任何開著的快覽 */
+    resetAll(): CardPressAction[] {
+        const actions: CardPressAction[] = [];
+        for (let i = 0; i < this.states.length; i++) {
+            for (const a of this.reset(i)) if (!actions.includes(a)) actions.push(a);
+        }
+        return actions;
+    }
+
+    /** 元件銷毀：同 resetAll，之後所有卡都回到 idle */
+    dispose(): CardPressAction[] {
+        return this.resetAll();
+    }
+}

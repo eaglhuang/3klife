@@ -15,6 +15,7 @@ import {
     CARD_LONG_PRESS_SEC,
     CARD_PRESS_IDLE,
     CARD_PRESS_MOVE_THRESHOLD,
+    TallyCardPressController,
     cardPressCancel,
     cardPressDown,
     cardPressHold,
@@ -40,6 +41,7 @@ import {
 } from '../assets/scripts/core/systems/TallyPanelLayout';
 import { CARD_TAP_MAX_MOVE, isCardTap } from '../assets/scripts/ui/components/DeployDragDebug';
 import { withTallyCardTextFallback } from '../assets/scripts/core/systems/TallyCardStyle';
+import { placeTallyPeek } from '../assets/scripts/core/systems/TallyPeekLayout';
 
 const fs = require('fs');
 const path = require('path');
@@ -285,6 +287,124 @@ export function createTallyPanelUiSuite(): TestSuite {
         for (const card of layout.root.children) {
             assert.isTrue(Math.abs(card.height - tallyCardHeightFor(1920 * 0.14)) <= 1, `${card.name} 高度 ${card.height}`);
         }
+    });
+
+    // ── 長按快覽狀態機（整列控制器）與快覽定位（PROG-2-10881 審查修正）──────────
+    // TestRunner 的 equals 是 !==，陣列一律用 JSON 比對
+    const sameActions = (expected: unknown[], actual: unknown[]): void => assert.equals(JSON.stringify(expected), JSON.stringify(actual));
+
+    suite.test('控制器：長按開快覽（show-peek），放開收起且不算短按', () => {
+        const c = new TallyCardPressController(4);
+        c.down(0, 100, 100);
+        assert.equals('pressing', c.phaseOf(0));
+        sameActions(['show-peek'], c.hold(0));
+        assert.equals('peek', c.phaseOf(0));
+        const end = c.up(0);
+        assert.equals('peek-end', end.release);
+        sameActions(['hide-peek'], end.actions);
+        assert.equals('idle', c.phaseOf(0));
+    });
+
+    suite.test('控制器：重綁（reset）時快覽開著一定回傳 hide-peek 並歸零（不再卡在畫面上）', () => {
+        const c = new TallyCardPressController(4);
+        c.down(2, 0, 0);
+        c.hold(2);
+        assert.equals('peek', c.phaseOf(2));
+        sameActions(['hide-peek'], c.reset(2));
+        assert.equals('idle', c.phaseOf(2));
+        // 重綁後放開：沒有任何動作，也不會誤判成快覽結束
+        assert.equals('none', c.up(2).release);
+    });
+
+    suite.test('控制器：沒開快覽時重綁或整列重畫不會多送收起動作', () => {
+        const c = new TallyCardPressController(4);
+        c.down(1, 0, 0);
+        sameActions([], c.reset(1));
+        sameActions([], c.resetAll());
+    });
+
+    suite.test('控制器：整列重畫（resetAll）只送一次收起，所有卡回到 idle', () => {
+        const c = new TallyCardPressController(4);
+        c.down(0, 0, 0);
+        c.hold(0);
+        c.down(3, 0, 0);
+        sameActions(['hide-peek'], c.resetAll());
+        for (let i = 0; i < 4; i++) assert.equals('idle', c.phaseOf(i));
+    });
+
+    suite.test('控制器：快覽中移動超過門檻＝先收快覽再轉拖曳，之後不再進快覽', () => {
+        const c = new TallyCardPressController(4);
+        c.down(0, 0, 0);
+        c.hold(0);
+        sameActions(['hide-peek', 'begin-drag'], c.move(0, CARD_PRESS_MOVE_THRESHOLD + 5, 0));
+        assert.equals('drag', c.phaseOf(0));
+        sameActions([], c.hold(0));
+        assert.equals('drag-end', c.up(0).release);
+    });
+
+    suite.test('控制器：按住未滿 0.4s 小幅移動＝仍是短按，不開快覽', () => {
+        const c = new TallyCardPressController(4);
+        c.down(0, 10, 10);
+        sameActions([], c.move(0, 12, 12));
+        assert.equals('tap', c.up(0).release);
+    });
+
+    suite.test('控制器：觸控被中斷時快覽收起；銷毀（dispose）時快覽收起且全部歸零', () => {
+        const c = new TallyCardPressController(4);
+        c.down(0, 0, 0);
+        c.hold(0);
+        sameActions(['hide-peek'], c.cancel(0));
+        c.down(1, 0, 0);
+        c.hold(1);
+        sameActions(['hide-peek'], c.dispose());
+        for (let i = 0; i < 4; i++) assert.equals('idle', c.phaseOf(i));
+    });
+
+    suite.test('快覽定位：右邊放得下貼卡片右緣外，不翻面', () => {
+        const p = placeTallyPeek({ cardLeft: 100, cardRight: 300, cardCenterY: 500, panelWidth: 260, panelHeight: 150, gap: 8, bounds: { minX: 0, maxX: 1920, minY: 0, maxY: 1080 } });
+        assert.equals(308, p.x);
+        assert.equals(500, p.y);
+        assert.isFalse(p.flipped);
+    });
+
+    suite.test('快覽定位：右邊放不下改貼卡片左緣外（翻面）', () => {
+        const p = placeTallyPeek({ cardLeft: 1500, cardRight: 1700, cardCenterY: 500, panelWidth: 260, panelHeight: 150, gap: 8, bounds: { minX: 0, maxX: 1920, minY: 0, maxY: 1080 } });
+        assert.isTrue(p.flipped);
+        assert.equals(1500 - 8 - 260, p.x);
+    });
+
+    suite.test('快覽定位：812x375 的設計寬（約 2338）時，快覽不被螢幕邊緣裁切', () => {
+        const designW = 1080 * 812 / 375;
+        const bounds = { minX: 0, maxX: designW, minY: 0, maxY: 1080 };
+        const w = 268.8 * 1.3;
+        // 卡貼最右緣：右邊放不下、左邊放得下 → 翻到左側，右緣不超出
+        const right = placeTallyPeek({ cardLeft: designW - 300, cardRight: designW - 20, cardCenterY: 500, panelWidth: w, panelHeight: 150, gap: 8, bounds });
+        assert.isTrue(right.flipped);
+        assert.isTrue(right.x >= 0 && right.x + w <= designW + 1e-9);
+        // 卡很寬、兩側都放不下 → 夾在可視範圍內
+        const wide = placeTallyPeek({ cardLeft: 100, cardRight: designW - 100, cardCenterY: 500, panelWidth: w, panelHeight: 150, gap: 8, bounds });
+        assert.isTrue(wide.x >= 0 && wide.x + w <= designW + 1e-9);
+    });
+
+    suite.test('快覽定位：垂直方向夾進可視範圍（卡在底列時快覽不掉出螢幕下緣）', () => {
+        const p = placeTallyPeek({ cardLeft: 100, cardRight: 300, cardCenterY: 5, panelWidth: 260, panelHeight: 150, gap: 8, bounds: { minX: 0, maxX: 1920, minY: 0, maxY: 1080 } });
+        assert.equals(75, p.y);
+    });
+
+    suite.test('快覽定位：卡片右緣（已乘父層縮放）變大時，快覽位置跟著右移', () => {
+        const bounds = { minX: -1000, maxX: 1000, minY: -1000, maxY: 1000 };
+        const base = placeTallyPeek({ cardLeft: 0, cardRight: 287, cardCenterY: 0, panelWidth: 100, panelHeight: 50, gap: 8, bounds });
+        const enlarged = placeTallyPeek({ cardLeft: 0, cardRight: 287 * 1.2, cardCenterY: 0, panelWidth: 100, panelHeight: 50, gap: 8, bounds });
+        assert.equals(287 + 8, base.x);
+        assert.isTrue(Math.abs(enlarged.x - (287 * 1.2 + 8)) < 1e-9);
+    });
+
+    suite.test('元件接線：整列重畫先收快覽、快覽位置走 placeTallyPeek（原始碼鎖住）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.contains(src, 'this._resetPressAll();');
+        assert.contains(src, 'placeTallyPeek({');
+        assert.contains(src, '_visibleBoundsInSelf()');
+        assert.isFalse(src.includes('_pressStates'));
     });
 
     suite.test('i18n：快覽與徽章新增文案四語系皆有', () => {
