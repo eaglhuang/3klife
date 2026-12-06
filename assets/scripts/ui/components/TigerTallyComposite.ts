@@ -48,6 +48,7 @@ import {
 } from '../../core/systems/TallyCardPress';
 import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
 import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
+import { setNeedDeployHintPeekSuppressed } from './NeedDeployHintComposite';
 import { TALLY_COLUMN_MIN_WIDTH, tallyCardHeightFor } from '../../core/systems/TallyPanelLayout';
 
 const { ccclass } = _decorator;
@@ -780,6 +781,8 @@ export class TigerTallyComposite extends CompositePanel {
         });
         panel.setSiblingIndex(this.node.children.length - 1);
         panel.active = true;
+        // 快覽蓋在卡列上方時，常駐「尚未部署部隊」提示會疊在快覽字上，快覽期間先收起（放開後恢復）
+        setNeedDeployHintPeekSuppressed(true);
         const opacity = panel.getComponent(UIOpacity)!;
         Tween.stopAllByTarget(panel);
         Tween.stopAllByTarget(opacity);
@@ -817,6 +820,7 @@ export class TigerTallyComposite extends CompositePanel {
 
     private _hidePeek(): void {
         const panel = this._peekNode;
+        setNeedDeployHintPeekSuppressed(false);
         if (!panel?.isValid) return;
         Tween.stopAllByTarget(panel);
         const opacity = panel.getComponent(UIOpacity);

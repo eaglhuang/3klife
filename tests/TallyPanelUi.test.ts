@@ -42,6 +42,14 @@ import {
 import { CARD_TAP_MAX_MOVE, isCardTap } from '../assets/scripts/ui/components/DeployDragDebug';
 import { withTallyCardTextFallback } from '../assets/scripts/core/systems/TallyCardStyle';
 import { placeTallyPeek } from '../assets/scripts/core/systems/TallyPeekLayout';
+import type { DeployShortfall } from '../assets/scripts/core/systems/SortieDeployScripts';
+import {
+    QA_MIXED_TALLY_SPECS,
+    applyQaMixedShortfall,
+    buildQaMixedTallyCards,
+    parseQaTallyMode,
+    qaMixedShortTroopTypes,
+} from '../assets/scripts/core/systems/QaTallyFixture';
 
 const fs = require('fs');
 const path = require('path');
@@ -405,6 +413,46 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.contains(src, 'placeTallyPeek({');
         assert.contains(src, '_visibleBoundsInSelf()');
         assert.isFalse(src.includes('_pressStates'));
+    });
+
+    suite.test('QA 驗收資料：七階各一張，映射到 7 個不同外框階且與規格一致（PROG-2-10881）', () => {
+        const theme = readJson('assets/resources/ui-spec/tiger-tally-card-theme.json') as TallyCardTheme;
+        const cards = buildQaMixedTallyCards();
+        assert.equals(7, cards.length);
+        const tiers = cards.map((card) => resolveTallyFrameTier(theme.frameTierRules, card.quality, card.stars ?? 1));
+        assert.equals(7, new Set(tiers).size);
+        assert.equals(7, TALLY_FRAME_TIER_IDS.filter((id) => tiers.includes(id)).length);
+        QA_MIXED_TALLY_SPECS.forEach((spec, i) => assert.equals(spec.frameTier, tiers[i]));
+        assert.equals(7, new Set(cards.map((card) => card.uid)).size);
+    });
+
+    suite.test('QA 驗收資料：qaTally 參數解析（mixed／basic／off）', () => {
+        assert.equals('mixed', parseQaTallyMode('?qaBattle=1&qaTally=mixed'));
+        assert.equals('basic', parseQaTallyMode('?qaBattle=1&qaTally=1'));
+        assert.equals('basic', parseQaTallyMode('?qaTally=true'));
+        assert.equals('off', parseQaTallyMode('?qaBattle=1'));
+        assert.equals('off', parseQaTallyMode('?qaTally=whatever'));
+        assert.equals('off', parseQaTallyMode(null));
+    });
+
+    suite.test('QA 缺兵覆寫：只在 mixed 模式生效，取手牌前兩個不同兵種，出陣判定不動', () => {
+        assert.equals(JSON.stringify(['cavalry', 'infantry']), JSON.stringify(qaMixedShortTroopTypes(['cavalry', 'cavalry', 'infantry', 'shield'])));
+        assert.equals(JSON.stringify(['shield']), JSON.stringify(qaMixedShortTroopTypes(['shield', 'shield'])));
+        const base: Record<string, DeployShortfall> = { cavalry: { troops: { need: 1, have: 1, gap: 0 }, food: { need: 0, have: 0, gap: 0 }, fieldFull: false, kind: 'ok' } };
+        assert.equals(base.cavalry, applyQaMixedShortfall('off', base, ['cavalry', 'infantry']).cavalry);
+        const out = applyQaMixedShortfall('mixed', base, ['cavalry', 'infantry', 'shield']);
+        assert.equals('troops', out.cavalry.kind);
+        assert.equals('troops', out.infantry.kind);
+        assert.equals(undefined, out.shield);
+        assert.isTrue(out.cavalry.troops.gap > 0);
+    });
+
+    suite.test('元件接線：快覽顯示時收起常駐缺兵提示、放開恢復（原始碼鎖住）', () => {
+        const tally = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.contains(tally, 'setNeedDeployHintPeekSuppressed(true);');
+        assert.contains(tally, 'setNeedDeployHintPeekSuppressed(false);');
+        const hint = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/NeedDeployHintComposite.ts'), 'utf8');
+        assert.contains(hint, 'this.node.active = !this._peekSuppressed;');
     });
 
     suite.test('i18n：快覽與徽章新增文案四語系皆有', () => {
