@@ -8,6 +8,7 @@
  */
 
 import { JUICE_PREFS_KEY, parseJuicePrefs, type JuicePrefs } from '../../battle/shared/BattleJuice';
+import { readReduceMotionFlag } from '../../battle/shared/EnemyUltTelegraph';
 
 /** 音訊偏好（存在 localStorage，跨場景沿用） */
 export interface AudioPrefs {
@@ -51,6 +52,17 @@ export function retreatClick(armedAt: number | null, now: number): { confirmed: 
 export function retreatButtonText(armed: boolean, t?: SettingsTranslate): string {
     if (t) return t(armed ? 'battle.settings.retreat.armed' : 'battle.settings.retreat');
     return armed ? '確定撤退？再按一次' : '撤退（判定戰敗）';
+}
+
+// ───────── 減少動態效果（戰場 UX 第 3 項，敵方奧義預告圈用）：localStorage 的 3klife.reduceMotion；讀不到視為關閉 ─────────
+
+/** 讀減少動態效果偏好（"1"／"true"／"on" 為開啟）；讀不到就是關閉。 */
+export function loadReduceMotionPref(): boolean {
+    try {
+        return readReduceMotionFlag((globalThis as any)?.localStorage ?? null);
+    } catch {
+        return false;
+    }
 }
 
 // ───────── 打擊感偏好（PROG-2-10243）：命中頓格、鏡頭震動預設開啟，玩家可在設定面板關閉 ─────────

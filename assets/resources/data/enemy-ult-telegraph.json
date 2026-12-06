@@ -1,0 +1,15 @@
+{
+  "durationSec": 0.5,
+  "fadeSec": 0.12,
+  "pulseCount": 2,
+  "anchor": [0.82, 0.22],
+  "sizeRatio": 0.2,
+  "ringWidthRatio": 0.06,
+  "ringScaleFrom": 0.55,
+  "ringScaleTo": 1.0,
+  "color": [255, 72, 56],
+  "glowColor": [255, 176, 96],
+  "glowAlpha": 90,
+  "maxAlpha": 230,
+  "reduceMotionAlpha": 200
+}
