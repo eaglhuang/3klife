@@ -19482,7 +19482,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3796",
+    "id": "doc_task_3791",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10862.md",
+    "title": "[PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3797",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10860.md",
+    "title": "[PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3800",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10912.md",
     "title": "[PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規",
     "category": "task"

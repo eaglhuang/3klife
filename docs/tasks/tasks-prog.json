@@ -21022,7 +21022,7 @@
       "created": "2026-11-29",
       "created_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "started_at": "2026-11-29T23:02:48+08:00",
-      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_by_agent": "claude_code",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -24317,7 +24317,7 @@
       }
     },
     {
-      "doc_id": "doc_task_3796",
+      "doc_id": "doc_task_3800",
       "id": "PROG-2-10912",
       "title": "修 IterableSpreadGuard cutinSupport 展開違規",
       "owner": "ClaudeCode_claude-opus-5-5",
@@ -24367,8 +24367,8 @@
   ],
   "summary": {
     "done": 397,
-    "in_progress": 32,
-    "open": 119,
+    "in_progress": 31,
+    "open": 118,
     "total": 548,
     "in_review": 0
   }
