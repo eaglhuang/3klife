@@ -10,6 +10,8 @@
  *  - 煮食：熱度條節奏，每次點擊落在紅熱區間即完成一道火候（roundsCleared）；失誤超過上限即結束。
  *  - 書法：熱度條節奏，每次點擊為一筆；落在紅熱區間為穩筆，其餘為失筆（墨斷判定交引擎）。
  *  - 藥石：從固定數量的藥材中挑 pickCount 味；藥材種類（good／plain／harmful）由資料檔給定。
+ *  - 斟茶：重用商店茶館 mkt_teahouse 的倒茶玩法；每次加一段水量，水位超過上限即溢出失敗，按收壺或加滿 maxPours 次即結束，
+ *    水位落在 good／ok 區間分級（同商店判定）。
  * 下列數字（熱度週期、紅熱區、收線速率、張力速率）是本原型的暫定值，對應
  * life-skill-practice-mini.json 的 provisional 標記；細則未定義，之後以資料檔調整。
  * 煮食／書法／藥石的上限與藥材清單由 life-practice-games.json 經呼叫端傳入（PracticeSetup）。
@@ -18,6 +20,8 @@
 import type { PracticeGameId, PracticePerformance } from '../../core/life/LifeSkillPracticeEngine';
 import { expOfLevel, levelOfExp } from '../../core/life/LifeSkills';
 import type { LifeSkillsConfig } from '../../core/life/LifeSkills';
+import { pourAdd, pourTier } from './LifeShopGameLogic';
+import type { PourCfg, Range } from './LifeShopGameLogic';
 
 export const PRACTICE_DURATION_SEC = 30;
 export const SMITH_STRIKES = 5;
@@ -30,7 +34,7 @@ export const FISH_TENSION_UP_PER_SEC = 0.5;
 export const FISH_TENSION_DOWN_PER_SEC = 0.6;
 
 export type PracticePhase = 'pick' | 'playing' | 'result';
-export type PracticeEndReason = 'none' | 'complete' | 'timeout' | 'snapped';
+export type PracticeEndReason = 'none' | 'complete' | 'timeout' | 'snapped' | 'overflow';
 export type HerbKind = 'good' | 'plain' | 'harmful';
 
 /** 煮食／書法／藥石的上限（來自 life-practice-games.json limits）。 */
@@ -42,10 +46,17 @@ export interface PracticeLimits {
     readonly pickCount: number;
 }
 
-/** 開始一局時由呼叫端傳入的設定；煮食／書法需要 limits，藥石另需 herbs。 */
+/** 斟茶的水位設定（數值來自商店 mkt_teahouse，與 maxPours 由呼叫端傳入）。 */
+export interface PourPracticeCfg extends PourCfg {
+    readonly amount: Range;
+    readonly maxPours: number;
+}
+
+/** 開始一局時由呼叫端傳入的設定；煮食／書法需要 limits，藥石另需 herbs，斟茶需要 pour。 */
 export interface PracticeSetup {
-    readonly limits: PracticeLimits;
+    readonly limits?: PracticeLimits;
     readonly herbs?: readonly HerbKind[];
+    readonly pour?: PourPracticeCfg;
 }
 
 export interface PracticeRoundState {
@@ -68,15 +79,19 @@ export interface PracticeRoundState {
     readonly herbs: readonly HerbKind[];
     /** 藥石：已挑選的藥材索引 */
     readonly picked: readonly number[];
-    /** 煮食／書法／藥石：本局上限；鍛造與釣魚為 null */
+    /** 煮食／書法／藥石：本局上限；鍛造、釣魚與斟茶為 null */
     readonly limits: PracticeLimits | null;
+    /** 斟茶：目前水位（商店倒茶的水量單位） */
+    readonly pour: number;
+    /** 斟茶：本局設定；其他玩法為 null */
+    readonly pourCfg: PourPracticeCfg | null;
 }
 
 export function newPracticeRound(): PracticeRoundState {
     return {
         phase: 'pick', game: null, elapsedSec: 0, strikes: 0, hotHits: 0,
         progress: 0, tension: 0, holding: false, endedBy: 'none',
-        misses: 0, herbs: [], picked: [], limits: null,
+        misses: 0, herbs: [], picked: [], limits: null, pour: 0, pourCfg: null,
     };
 }
 
@@ -93,12 +108,14 @@ export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, 
     if (s.phase !== 'pick') return s;
     if (needsSetup(game) && !setup) return s;
     if (game === 'medicine' && (!setup || setup.herbs === undefined || setup.herbs.length === 0)) return s;
+    if (game === 'tea' && !setup?.pour) return s;
     return {
         ...s,
         phase: 'playing',
         game,
-        limits: setup ? setup.limits : null,
+        limits: setup?.limits ?? null,
         herbs: setup?.herbs ?? [],
+        pourCfg: setup?.pour ?? null,
     };
 }
 
@@ -145,6 +162,23 @@ export function tapPracticeRound(s: PracticeRoundState): PracticeRoundState {
     }
     // 書法
     return next.strikes >= limits.strokes ? endRound(next, 'complete') : next;
+}
+
+/**
+ * 斟茶加一段水量（amount 由呼叫端依 pourCfg.amount 抽取）：水位超過上限即溢出失敗；加滿 maxPours 次即結束。
+ */
+export function pourPracticeRound(s: PracticeRoundState, amount: number): PracticeRoundState {
+    if (s.phase !== 'playing' || s.game !== 'tea' || !s.pourCfg) return s;
+    const level = pourAdd(s.pour, amount);
+    const next: PracticeRoundState = { ...s, pour: level, strikes: s.strikes + 1 };
+    if (level > s.pourCfg.cap) return endRound(next, 'overflow');
+    return next.strikes >= s.pourCfg.maxPours ? endRound(next, 'complete') : next;
+}
+
+/** 斟茶收壺：以目前水位結算。 */
+export function stopPourPracticeRound(s: PracticeRoundState): PracticeRoundState {
+    if (s.phase !== 'playing' || s.game !== 'tea') return s;
+    return endRound(s, 'complete');
 }
 
 /** 藥石：挑選第 index 味藥材；同一味不可重複挑；挑滿 pickCount 味即結束。 */
@@ -213,6 +247,11 @@ export function practicePerformanceOf(s: PracticeRoundState): PracticePerformanc
             else if (kind === 'harmful') harmful += 1;
         }
         return { game: 'medicine', picked: s.picked.length, correct, harmful };
+    }
+    if (s.game === 'tea') {
+        if (!s.pourCfg) return null;
+        const spilled = s.endedBy === 'overflow' || s.endedBy === 'timeout';
+        return { game: 'tea', tier: pourTier(s.pour, s.pourCfg), spilled };
     }
     return {
         game: 'fishing',

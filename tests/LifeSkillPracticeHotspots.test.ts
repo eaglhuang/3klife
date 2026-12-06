@@ -10,11 +10,12 @@ import zhCN from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
 
-const IMPLEMENTED_GAMES = ['smithing', 'fishing'];
+const IMPLEMENTED_GAMES = ['smithing', 'fishing', 'cooking', 'medicine', 'calligraphy', 'tea'];
 const PANEL_KEYS = [
     'life.practice.title', 'life.practice.close',
     'life.practice.smithing.name', 'life.practice.smithing.hint', 'life.practice.smithing.strike',
     'life.practice.fishing.name', 'life.practice.fishing.hint', 'life.practice.fishing.hold',
+    'life.practice.tea.name', 'life.practice.tea.hint', 'life.practice.tea.strike', 'life.practice.tea.stop',
     'life.practice.result.success', 'life.practice.result.draw', 'life.practice.result.fail',
     'life.practice.result.exp', 'life.practice.result.level', 'life.practice.result.levelUp',
     'life.practice.result.capped', 'life.practice.result.noSave',
@@ -58,7 +59,7 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
     });
 
     suite.test('面板用到的 life.practice.* 鍵在四語系都存在（避免顯示 undefined 鍵）', () => {
-        const keys = [...PANEL_KEYS, 'life.practice.hotspot.smithing', 'life.practice.hotspot.fishing'];
+        const keys = [...PANEL_KEYS, 'life.practice.hotspot.smithing', 'life.practice.hotspot.fishing', 'life.practice.hotspot.tea'];
         for (const [locale, dict] of Object.entries(LOCALES)) {
             for (const k of keys) {
                 assert.isTrue(typeof dict[k] === 'string', `${locale} 缺少 ${k}`);
