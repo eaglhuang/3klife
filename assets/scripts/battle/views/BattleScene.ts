@@ -371,6 +371,8 @@ export class BattleScene extends Component {
       this.sceneContext.deployRuntime = this._deployPanelRuntime;
       this.sceneContext.battleLogPanel = this.battleLogPanel;
       this.sceneContext.battleScenePanel = this.battleScenePanel;
+      // 結束回合二次確認（PROG-2-10878）：還有未行動單位或可出陣名額時第一次按要先確認
+      this.battleScenePanel?.setEndTurnNeedsConfirm?.(() => this.turnFlowManager?.hasPendingPlayerActions() ?? false);
       this.sceneContext.strategistHud = ensureStrategistHud(canvas, (this.hud as any)?.node ?? null);
       // 底部輔助將領排（規格 §2.6）：疊在智謀條之上、提示層之下
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);

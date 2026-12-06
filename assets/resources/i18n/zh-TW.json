@@ -1480,6 +1480,7 @@
   "ui.battle.defense.banner_ready": "部隊已就位：按「結束回合」開戰，守住城寨",
   "ui.battle.defense.blocked_end_turn": "尚未部署部隊，不能開戰！先把兵種卡拖到我方底線格子",
   "ui.battle.end_turn.need_deploy": "尚未部署部隊，請先部署再結束回合",
+  "ui.battle.end_turn.confirm": "再按一次即結束回合（點此取消）",
   "ui.battle.end_turn.auto_ending": "兵力已部署完，即將自動結束回合",
   "ui.battle.defense.guard_granted": "保底券：只能用在{0}卡（不扣糧草），拖到底線格子就能部署",
   "ui.battle.defense.guard_badge": "保",
