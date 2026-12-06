@@ -19536,6 +19536,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3775",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
+    "title": "PROG-2-10777 - 戰場出陣放置模式提示",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3783",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10884.md",
     "title": "[PROG-2-10884] 市井路人補位接線",
@@ -19551,12 +19557,6 @@
     "id": "doc_task_3789",
     "path": "docs/tasks/PROG-2-10897_task.md",
     "title": "PROG-2-10897 季末武將自動掛單接上換季流程",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3799",
-    "path": "docs/tasks/PROG-2-10914_task.md",
-    "title": "PROG-2-10914 NPC 買家季末採購掛單（接季報一行）",
     "category": "task"
   },
   {
@@ -19614,6 +19614,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3799",
+    "path": "docs/tasks/PROG-2-10914_task.md",
+    "title": "PROG-2-10914 NPC 買家季末採購掛單（接季報一行）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3800",
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
@@ -19632,9 +19638,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3775",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
-    "title": "PROG-2-10777 - 戰場出陣放置模式提示",
+    "id": "doc_task_3817",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
     "category": "task"
   }
 ]
