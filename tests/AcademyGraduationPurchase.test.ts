@@ -66,10 +66,17 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
         assert.equals(0, plan.purchasable.length, '奧義不可購買');
     });
 
-    suite.test('正式表目前尚未補檔位：結業規劃不提供任何購買（待 PM 補表，見 academy-tactic-tiers.json）', () => {
-        const plan = planGraduationTactics(['tactic-cavalry-shock'], new Set(), ACADEMY_TACTIC_TIER_TABLE);
-        assert.equals(0, plan.purchasable.length, '無檔位表前不可購買');
-        assert.equals('tactic-cavalry-shock', plan.unclassified.join(','), '列入待補');
+    suite.test('正式表已補暫定檔位：tactic-cavalry-shock 為 medium，結業可用 30 點購買', () => {
+        const plan = planGraduationTactics(['tactic-cavalry-shock'], new Set(['tactic-spear-phalanx']), ACADEMY_TACTIC_TIER_TABLE);
+        assert.equals(1, plan.purchasable.length, '已補檔位，可購買');
+        assert.equals('medium', plan.purchasable[0].tier, '檔位 medium');
+        assert.equals(30, plan.purchasable[0].price, '首次價格 30');
+    });
+
+    suite.test('正式表：不在檔位表內的戰法仍列入 unclassified（待 PM 補表）', () => {
+        const plan = planGraduationTactics(['tactic-not-in-table'], new Set(), ACADEMY_TACTIC_TIER_TABLE);
+        assert.equals('tactic-not-in-table', plan.unclassified.join(','), '表外 id 列入待補');
+        assert.equals(0, plan.purchasable.length, '表外 id 不可購買');
     });
 
     suite.test('購買：扣點成功，帳本餘額與花費同步變動', () => {
