@@ -30,6 +30,8 @@ export const API_COMMANDS = Object.freeze({
     'item.count': { kind: 'query', revGuard: false },
     'item.list': { kind: 'query', revGuard: false },
     'item.ledger': { kind: 'query', revGuard: false },
+    'shop.sell': { kind: 'cmd', revGuard: false },
+    'shop.sell.prices': { kind: 'query', revGuard: false },
     'reward.roll': { kind: 'cmd', revGuard: false },
     'reward.claim': { kind: 'cmd', revGuard: false },
     'reward.pools': { kind: 'query', revGuard: false },
@@ -149,6 +151,28 @@ export interface ItemGrantArgs extends ItemHolderArgs {
     qty: number;
     source: string;
     sourceRef?: string;
+}
+
+/** shop.sell：雜貨鋪收購庫房成品換銀兩（PROG-2-10823）。單價由權威端查收購表，客戶端只送物品與數量 */
+export interface ShopSellArgs {
+    itemId: string;
+    qty: number;
+}
+
+export interface ShopSellResult {
+    itemId: string;
+    sold: number;
+    /** 賣完後庫房剩餘數量 */
+    count: number;
+    silver: number;
+    /** 入帳後的銀兩餘額 */
+    balance: number;
+}
+
+/** shop.sell.prices：收購表今日單價與行情分級（PROG-2-10834 行情接線）；單價由權威端算，客戶端只顯示 */
+export interface ShopSellPricesResult {
+    currency: string;
+    prices: { itemId: string; unitSilver: number; band: 'high' | 'low' | 'normal' }[];
 }
 
 export interface ItemGrantResult {

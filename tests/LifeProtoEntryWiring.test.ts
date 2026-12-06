@@ -72,5 +72,58 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         }
     });
 
+    suite.test('市井大街建築可點：本體與屋頂都接 onBuildingTap（PROG-2-10727）', () => {
+        const src = read(SCENE_SRC);
+        assert.isTrue(src.includes('body.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));'), '建築本體未接點擊');
+        assert.isTrue(src.includes('roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));'), '屋頂未接點擊');
+        assert.isTrue(src.includes('if (hasArt) {'), '無店面小玩法且有美術的店應直接進場景');
+    });
+
+    suite.test('店面小玩法判斷必須先於「有美術直接進場景」（PROG-2-10815：六家有美術的店也要走得到小玩法）', () => {
+        const src = read(SCENE_SRC);
+        const gameIdx = src.indexOf('const game = shopGameOf(venueId);');
+        const artIdx = src.indexOf('if (hasArt) {');
+        assert.isTrue(gameIdx > 0 && artIdx > 0, '缺少店面小玩法或有美術分支');
+        assert.isTrue(gameIdx < artIdx, '有美術分支不可先於店面小玩法判斷');
+        assert.isTrue(src.includes("this.t('life.shop_game.enter')"), '有美術的小玩法店應提供「進店看看」');
+    });
+
+    suite.test('出去逛逛入口：安裝時大廳殿未掛好也要被叫醒（Canvas 排程輪詢，PROG-2-10815）', () => {
+        const src = read('assets/scripts/ui/life/cocos/LifeStreetEntry.ts');
+        assert.isTrue(src.includes('director.getScheduler().schedule(tickEntryKeeper, canvas, POLL_SEC);'), '缺 Canvas 排程輪詢');
+        assert.isTrue(src.includes('startEntryKeeper(canvas);'), 'install 未啟動 Canvas 輪詢');
+        assert.isTrue(src.includes('?.refresh();'), '輪詢未呼叫入口鈕 refresh');
+        assert.isFalse(src.includes('LifeStreetEntryKeeper'), '不可再宣告第二個 Component（Cocos 3615）');
+    });
+
+    suite.test('街上店家資料：shopLines 只能指向街上場景，且 i18n key 四語系皆有譯文（PROG-2-10727）', () => {
+        const street = JSON.parse(read('assets/resources/data/life-proto-street.json')) as { venues: string[]; shopLines: Record<string, string>; shopDefaultLine: string };
+        for (const venue of Object.keys(street.shopLines)) {
+            assert.isTrue(street.venues.includes(venue), `shopLines 的 ${venue} 不在街上 venues`);
+        }
+        const keys = [...Object.values(street.shopLines), street.shopDefaultLine, 'life.street_shop.closed', 'life.street_shop.close', 'life.practice.noPerson.next', 'life.practice.backToStreet', 'life.practice.ok'];
+        for (const locale of LOCALES) {
+            const data = JSON.parse(read(`assets/resources/i18n/${locale}.json`)) as Record<string, string>;
+            for (const k of keys) assert.isTrue(typeof data[k] === 'string' && data[k].trim().length > 0, `${locale} 缺 ${k}`);
+        }
+    });
+
+    suite.test('練習熱區沒人時給下一步與一鍵回大街，不改人物占用規則（PROG-2-10727）', () => {
+        const src = read(SCENE_SRC);
+        assert.isTrue(src.includes('this.showNoPersonPanel();'), '無人時未開提示面板');
+        assert.isTrue(src.includes("this.t('life.practice.noPerson.next')"), '提示缺下一步');
+        assert.isTrue(src.includes('onTap: () => this.enterScene(street)'), '提示面板缺回大街鈕');
+    });
+
+    suite.test('命中順序：天空觸控層先建、建築本體後建（後建者在上層先命中）；名稱／雪／光層不接觸控', () => {
+        const src = read(SCENE_SRC);
+        const sky = src.indexOf("makeBox(this.worldNode, 'Sky'");
+        const body = src.indexOf('makeBox(this.worldNode, `Body_${id}`');
+        assert.isTrue(sky > 0 && body > sky, '建築本體必須建在天空觸控層之上（後建）');
+        for (const layer of ['nameLayer', 'snowLayer', 'glowLayer']) {
+            assert.isFalse(src.includes(`${layer}.on(`), `${layer} 不應攔截觸控`);
+        }
+    });
+
     return suite;
 }
