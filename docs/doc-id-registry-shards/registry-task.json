@@ -19474,5 +19474,17 @@
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3784",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10893.md",
+    "title": "PROG-2-10893 虎符舊 id 存檔別名遷移",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3785",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
   }
 ]

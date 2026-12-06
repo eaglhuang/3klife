@@ -292,7 +292,7 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
       desc: '與男性武將並肩時，射擊次數更多。',
       tacticMeta: {
         tacticId: 'tiger-tally-xiao-ji-fu',
-        battleSkillId: 'tiger-passive-jiao-ji',
+        battleSkillId: 'tally-xiao-ji',
         sourceType: 'tiger-tally' as SkillSourceType,
         targetMode: 'self' as BattleSkillTargetMode,
         timing: 'on-attack' as BattleSkillTiming,
