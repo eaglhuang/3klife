@@ -19546,5 +19546,11 @@
     "path": "docs/tasks/PROG-2-10895_task.md",
     "title": "PROG-2-10895 生活線硬寫字串改走 i18n 四語系",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3789",
+    "path": "docs/tasks/PROG-2-10897_task.md",
+    "title": "PROG-2-10897 季末武將自動掛單接上換季流程",
+    "category": "task"
   }
 ]

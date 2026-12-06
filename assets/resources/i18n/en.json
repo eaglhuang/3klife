@@ -4198,6 +4198,7 @@
   "ui.payroll.reason.grain": "grain short",
   "ui.payroll.warned": "{0}: loyalty is low and still unpaid; may leave next season if still unpaid",
   "ui.payroll.departed": "{0} left after long-term unpaid wages",
+  "ui.listing.season.added": "{0} market listings posted this season",
   "ui.payroll.config_failed": "Season payroll settings failed to load; no salaries paid this season",
   "ui.treasury.summary": "Treasury {0} gold | next season pay −{1} gold",
   "ui.treasury.not_built": "Treasury not set up yet",

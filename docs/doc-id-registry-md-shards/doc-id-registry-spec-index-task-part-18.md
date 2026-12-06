@@ -109,3 +109,4 @@
 | `doc_task_3774` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
 | `doc_task_3783` | docs/agent-briefs/tasks/PROG/PROG-2-10884.md | [PROG-2-10884] 市井路人補位接線 |
 | `doc_task_3788` | docs/tasks/PROG-2-10895_task.md | PROG-2-10895 生活線硬寫字串改走 i18n 四語系 |
+| `doc_task_3789` | docs/tasks/PROG-2-10897_task.md | PROG-2-10897 季末武將自動掛單接上換季流程 |

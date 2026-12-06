@@ -50,6 +50,11 @@ export function parseAutoListingParams(raw: unknown): AutoListingParams {
     return { schema: r.schema, provisional: r.provisional === true, minCount: r.minCount };
 }
 
+/** 季報一行：本季新增掛單筆數；0 筆時不產生（不佔季報版面）。t 為 i18n 查詢。 */
+export function seasonEndListingLines(added: number, t: (key: string, ...args: string[]) => string): string[] {
+    return added > 0 ? [t('ui.listing.season.added', String(added))] : [];
+}
+
 /** 掛單 id 規則（同季同武將同成品唯一）。 */
 export function autoListingId(generalId: string, productId: string, season: number): string {
     return `${generalId}:${productId}:s${season}`;

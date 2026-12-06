@@ -11,6 +11,7 @@ import {
     autoListingId,
     parseAutoListingParams,
     planSeasonEndAutoListing,
+    seasonEndListingLines,
     AutoListingParams,
 } from '../assets/scripts/core/economy/GeneralAutoListing';
 import {
@@ -132,6 +133,15 @@ export function createGeneralAutoListingSuite(): TestSuite {
             JSON.stringify(planSeasonEndAutoListing(g, c, tradeParams, autoParams, createSeededRng(seed)).listings);
         assert.equals(run('season4|auto'), run('season4|auto'));
         assert.equals(before, JSON.stringify({ g, c }));
+    });
+
+    suite.test('季報一行：0 筆不產生，有筆數時只產生一行並帶入筆數', () => {
+        const keys: string[] = [];
+        const t = (key: string, ...args: string[]) => { keys.push(`${key}|${args.join(',')}`); return key; };
+        assert.equals(0, seasonEndListingLines(0, t).length);
+        const lines = seasonEndListingLines(3, t);
+        assert.equals(1, lines.length);
+        assert.equals('ui.listing.season.added|3', keys[0]);
     });
 
     return suite;
