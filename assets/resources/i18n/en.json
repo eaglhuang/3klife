@@ -213,6 +213,8 @@
   "status.buff_hp": "HP Up",
   "status.curse": "Cursed",
   "battle.round": "Round",
+  "battle.log.turn": "Round {0} update: food {1}{2}",
+  "battle.log.wisdom": ", wisdom {0}",
   "battle.deploy": "Deploy",
   "battle.end_turn": "End Turn",
   "battle.hud.turn": "Round {0}",
