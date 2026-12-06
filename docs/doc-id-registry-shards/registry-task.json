@@ -19524,7 +19524,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3841",
+    "id": "doc_task_3839",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
+    "title": "[PROG-2-10874] 戰場天氣視覺補強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3845",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10927.md",
     "title": "[PROG-2-10927] 出陣放置模式按 Esc 離開",
     "category": "task"
