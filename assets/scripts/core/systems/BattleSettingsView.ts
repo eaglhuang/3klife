@@ -27,6 +27,26 @@ export function parseAudioPrefs(raw: string | null | undefined): AudioPrefs {
     }
 }
 
+/**
+ * 減少動態偏好（PROG-2-10926；與音訊偏好同屬戰場設定，存 localStorage）。
+ * 只有明確存成 '1' 或 'true' 才開啟；缺值、空字串或亂寫一律關閉。
+ */
+export const REDUCE_MOTION_KEY = '3klife.reduceMotion';
+
+export function parseReduceMotion(raw: string | null | undefined): boolean {
+    return raw === '1' || raw === 'true';
+}
+
+/** 讀偏好；讀不到 localStorage（部分 preview 環境）時視為關閉 */
+export function readReduceMotionPref(): boolean {
+    try {
+        const storage = (globalThis as { localStorage?: Storage }).localStorage;
+        return parseReduceMotion(storage?.getItem(REDUCE_MOTION_KEY) ?? null);
+    } catch {
+        return false;
+    }
+}
+
 /** 開關按鈕文字，例如「音樂：開」 */
 export function audioToggleText(kind: 'bgm' | 'sfx', muted: boolean): string {
     return `${kind === 'bgm' ? '音樂' : '音效'}：${muted ? '關' : '開'}`;
