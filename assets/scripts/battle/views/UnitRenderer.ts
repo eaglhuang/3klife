@@ -99,7 +99,7 @@ import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeed
 import { nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
-import type { TileBuffBadge } from "../shared/TileBuffBadge";
+import type { TileBuffBadge, TileBuffSpawnCell } from "../shared/TileBuffBadge";
 import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, BadgeAvoidSolver, badgeRectFromExtent, easePlateOffset, generalBodyRect, unionExtent, type LabelRect, type LocalExtent, type StackBadgeEntry } from "../shared/GeneralPlateAvoidance";
 import { buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
 import { services } from "../../core/managers/ServiceLoader";
@@ -107,6 +107,7 @@ import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } fr
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
 import { DEFEAT_VFX, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
+import { DeployMoveGate } from "../shared/DeployMoveGate";
 import {
   DEFAULT_ENEMY_HERO_ASSET_ID,
   DEFAULT_PLAYER_HERO_ASSET_ID,
@@ -211,6 +212,8 @@ interface BadgeView {
 
 /** PROG-2-9715：主將出陣從待命點衝到出陣格的秒數（約一格半距離，比小兵前進稍快，表現「衝出去」） */
 const GENERAL_DASH_SEC = 0.55;
+/** 出兵演出閘門的逾時保底（毫秒）：模型載入太久也不能讓移動永遠排隊（PROG-2-10674） */
+const DEPLOY_GATE_MAX_WAIT_MS = 1500;
 /** 主將素材載入最多等幾秒才起跑；超過就直接站格，不讓主將卡在待命點 */
 const GENERAL_DASH_WAIT_SEC = 3;
 
@@ -321,6 +324,12 @@ export class UnitRenderer extends Component {
   private hpLossPool:  BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
   private readonly movingUnits = new Set<string>();
+  /** 出兵演出閘門（PROG-2-10674）：演出未完成前節點釘在出兵格，移動演出排隊 */
+  private readonly deployGate = new DeployMoveGate(
+    (fn, ms) => setTimeout(fn, ms),
+    (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+    DEPLOY_GATE_MAX_WAIT_MS,
+  );
   /** 被水流強制位移中的單位（PROG-2-10100）：播沉浮搖晃與水花、不播走路。 */
   private readonly carriedUnits = new Set<string>();
   /** 漂流單位距下次水花的剩餘秒數；單位離水或移除時一併清掉。 */
@@ -586,6 +595,8 @@ export class UnitRenderer extends Component {
 
     // 等模型載入期間（首次部署最久 450ms）節點仍是預設縮放，陣營環與名牌會先閃現；
     // 先壓縮並隱藏名牌，期間 applyPlayerVision 也會維持隱藏（refresh 夾進來不會把它放出來）。
+    // PROG-2-10674：出兵演出（載入＋落下）完成前，節點釘在出兵格、移動演出排隊，落下後才走過去
+    this.deployGate.open(unit.id, { lane: unit.lane, depth: unit.depth });
     view.deployHidden = true;
     this.applyDeployHidden(view);
     try {
@@ -595,7 +606,10 @@ export class UnitRenderer extends Component {
       view.deployHidden = false;
     }
     // await 期間單位可能已被移除（回合快轉、離開戰場），節點與名牌都已銷毀。
-    if (!view.worldNode.isValid) return;
+    if (!view.worldNode.isValid) {
+      this.deployGate.close(unit.id);
+      return;
+    }
 
     // 以正確狀態（formation 已就緒）更新視圖，取得最終尺寸與面向
     this.updateUnitView(view, unit);
@@ -609,14 +623,25 @@ export class UnitRenderer extends Component {
     view.worldNode.setScale(new Vec3(targetScale.x * startRatio, targetScale.y * startRatio, targetScale.z * startRatio));
     this.updateFloodRaft(view, unit);
 
+    // 落下演完才放行排隊的移動（PROG-2-10674）
     tween(view.worldNode)
       .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale }, { easing: BATTLE_VISUAL_TIMING.deployAppearEasing })
+      .call(() => this.deployGate.close(unit.id))
       .start();
   }
 
   public animateMove(unit: TroopUnit | null, fromLane: number, fromDepth: number, forcedMoveReason?: string): void {
     if (!unit) return;
+    // 出兵演出未完成：這一段移動排隊，目標格取事件當下的格（同回合連走幾格時每格都照原順序播）（PROG-2-10674）
+    const toLane = unit.lane;
+    const toDepth = unit.depth;
+    if (this.deployGate.enqueue(unit.id, () => {
+      if (this.unitViews.get(unit.id)?.worldNode.isValid) this.playMoveSegment(unit, fromLane, fromDepth, toLane, toDepth, forcedMoveReason);
+    })) return;
+    this.playMoveSegment(unit, fromLane, fromDepth, toLane, toDepth, forcedMoveReason);
+  }
 
+  private playMoveSegment(unit: TroopUnit, fromLane: number, fromDepth: number, toLane: number, toDepth: number, forcedMoveReason?: string): void {
     let view = this.unitViews.get(unit.id);
     if (!view) {
       view = this.createUnitView(unit);
@@ -630,7 +655,7 @@ export class UnitRenderer extends Component {
 
     this.updateUnitView(view, unit);
     const eventFromPos = this.getUnitWorldPosition(fromLane, fromDepth);
-    const toPos = this.getUnitWorldPosition(unit.lane, unit.depth);
+    const toPos = this.getUnitWorldPosition(toLane, toDepth);
     if (!eventFromPos || !toPos) return;
     const plan = planMoveSegment(eventFromPos, toPos, livePos, wasMoving);
     const fromPos = wasMoving && livePos ? livePos : eventFromPos;
@@ -2460,7 +2485,9 @@ export class UnitRenderer extends Component {
   }
 
   private updateUnitView(view: UnitView, unit: TroopUnit): void {
-    const worldPos = this.getUnitWorldPosition(unit.lane, unit.depth);
+    // 出兵演出未完成：節點釘在出兵格，不跟邏輯格跳到移動後的位置（PROG-2-10674）
+    const cell = this.deployGate.cellOf(unit.id) ?? { lane: unit.lane, depth: unit.depth };
+    const worldPos = this.getUnitWorldPosition(cell.lane, cell.depth);
     if (worldPos && !this.movingUnits.has(unit.id)) {
       view.worldNode.setWorldPosition(worldPos);
     }
@@ -2689,6 +2716,11 @@ export class UnitRenderer extends Component {
     const view = this.unitViews.get(unitId);
     if (!view) return;
     view.pendingStatusPulse = isDebuff ? 'debuff' : 'buff';
+  }
+
+  /** 路上 buff 格生成的出場過場（PROG-2-10770）；標記已由 renderState 建好，這裡只播動畫 */
+  public playTileBuffSpawnFx(cells: readonly TileBuffSpawnCell[]): void {
+    this.tileBuffMarkers.playSpawn(cells);
   }
 
   /**

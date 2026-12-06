@@ -90,3 +90,61 @@ export class PickupSlotTable {
     for (const s of this.slots) s.busy = false;
   }
 }
+
+/**
+ * 生成過場（PROG-2-10770）：路上 buff 格剛生成時，由小到大回彈並淡入。
+ * 數值在 tile-buff-vfx.json 的 spawnFx；設定沒載入或缺欄位時用這裡的預設。
+ */
+export interface TileBuffSpawnFx {
+  durationSec: number;
+  startScale: number;
+  overshootScale: number;
+  rareOvershootScale: number;
+  /** 同一批多格依序錯開的秒數 */
+  staggerSec: number;
+}
+
+export const TILE_BUFF_SPAWN_FX_DEFAULT: TileBuffSpawnFx = {
+  durationSec: 0.35,
+  startScale: 0.4,
+  overshootScale: 1.15,
+  rareOvershootScale: 1.3,
+  staggerSec: 0.08,
+};
+
+/** 同一類音效的最短間隔（毫秒）：同回合連續生成只響一次 */
+export const TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS = 120;
+
+function finitePositive(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : fallback;
+}
+
+/** 把設定檔的 spawnFx 補成完整參數；壞值一律退回預設 */
+export function resolveTileBuffSpawnFx(raw: Partial<TileBuffSpawnFx> | null | undefined): TileBuffSpawnFx {
+  const d = TILE_BUFF_SPAWN_FX_DEFAULT;
+  const stagger = typeof raw?.staggerSec === 'number' && Number.isFinite(raw.staggerSec) && raw.staggerSec >= 0 ? raw.staggerSec : d.staggerSec;
+  return {
+    durationSec: finitePositive(raw?.durationSec, d.durationSec),
+    startScale: finitePositive(raw?.startScale, d.startScale),
+    overshootScale: finitePositive(raw?.overshootScale, d.overshootScale),
+    rareOvershootScale: finitePositive(raw?.rareOvershootScale, d.rareOvershootScale),
+    staggerSec: stagger,
+  };
+}
+
+/**
+ * 出場姿態：elapsedSec 小於 0 代表還在錯開等待（隱藏）。前 60% 時間放大到頂點（稀有格頂點較高），
+ * 後 40% 回落到 1；透明度前 40% 時間由 0 淡入到 1。
+ */
+export function tileBuffSpawnPose(elapsedSec: number, fx: TileBuffSpawnFx, rare: boolean): { scale: number; alpha: number; done: boolean } {
+  const t = Number.isFinite(elapsedSec) ? elapsedSec : 0;
+  if (t < 0) return { scale: fx.startScale, alpha: 0, done: false };
+  const k = Math.min(1, t / fx.durationSec);
+  const peak = rare ? fx.rareOvershootScale : fx.overshootScale;
+  const rise = 0.6;
+  const easeOut = (x: number): number => 1 - (1 - x) * (1 - x) * (1 - x);
+  const scale = k < rise
+    ? fx.startScale + (peak - fx.startScale) * easeOut(k / rise)
+    : peak + (1 - peak) * easeOut((k - rise) / (1 - rise));
+  return { scale, alpha: Math.min(1, k / 0.4), done: k >= 1 };
+}

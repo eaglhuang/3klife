@@ -69,3 +69,35 @@ export function resolveTeacherTitle(lifetimeTaughtCount: number): TeacherTitleId
     if (n >= TITLE_THRESHOLDS.shifu) return 'shifu';
     return 'none';
 }
+
+/** 一生中單次傳承紀錄（僅供稱號計算用）。 */
+export interface LifetimeTeachRecord {
+    /** 被傳承的傳承師 id */
+    mentorId: string;
+    /** 發生年份 */
+    year: number;
+    /** 該次是否為家主／生父母擔任親生子的預設傳承師 */
+    isDefaultParentTeacher: boolean;
+}
+
+/**
+ * 由一生的傳承紀錄計算某傳承師的名師稱號（扣除豁免次數後）。
+ * - 只計 mentorId 相符的紀錄。
+ * - 每筆以 evaluateTeachQuota 判定，countsTowardLimit 為 false（預設傳承豁免）者不計入。
+ * - 年上限不在此判定：紀錄為已發生的傳承，年上限已由開蒙守門處理。
+ */
+export function resolveLifetimeTeacherTitle(
+    mentorId: string,
+    records: readonly LifetimeTeachRecord[],
+): TeacherTitleId {
+    let counted = 0;
+    for (const record of records) {
+        if (record.mentorId !== mentorId) continue;
+        const quota = evaluateTeachQuota({
+            teachesThisYear: 0,
+            isDefaultParentTeacher: record.isDefaultParentTeacher,
+        });
+        if (quota.countsTowardLimit) counted += 1;
+    }
+    return resolveTeacherTitle(counted);
+}

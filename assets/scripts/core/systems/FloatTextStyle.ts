@@ -60,6 +60,12 @@ export interface FloatTextStyle {
 
 const OUTLINE_DARK: FloatRgba = { r: 20, g: 20, b: 30, a: 255 };
 
+/**
+ * 手機小螢幕飄字放大目標：實際螢幕像素 / 設計單位的下限（812x375 約 0.347，會放大到此值；1920x1080 為 1 不放大）。
+ * 由 BattleReadableScale.readableScaleFor 換算倍率，上限 2 倍。
+ */
+export const FLOAT_READABLE_TARGET = 0.4;
+
 /** 沒有特別設計彈出的舊類型：保持「一出現就是大字、0.15 秒縮回 1」的原行為。 */
 function legacyPop(scalePop: number): Pick<FloatTextStyle, 'startScale' | 'peakScale' | 'popInSec' | 'settleSec'> {
     return { startScale: scalePop, peakScale: scalePop, popInSec: 0, settleSec: 0.15 };
@@ -192,6 +198,19 @@ export function floatRealLifeMs(durationMs: number, timeScale: number): number {
  */
 export function floatPositionAnchorKey(pos: { x: number; z: number }): string {
     return `pos:${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}`;
+}
+
+/**
+ * 同一錨點仍在畫面上的字數達上限（PROG-2-10643）時，回傳要快速淡出的最舊字在 starts 裡的索引；未達上限回傳 -1。純函式。
+ * 錯開格數只有 FLOAT_STAGGER_CYCLE 格，第 cap+1 字若不先讓出格子，就會疊在仍可見的第 1 字上。
+ * @param starts 同錨點各字目前的起始時間（毫秒），順序不限
+ * @param cap    同錨點同時存活的上限（≤ 0 視為不限制）
+ */
+export function floatAnchorEvictIndex(starts: readonly number[], cap: number): number {
+    if (cap <= 0 || starts.length < cap) return -1;
+    let oldest = 0;
+    for (let i = 1; i < starts.length; i++) if (starts[i] < starts[oldest]) oldest = i;
+    return oldest;
 }
 
 export class FloatStaggerTracker {

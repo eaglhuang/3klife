@@ -17,6 +17,7 @@ import {
     ceremonyBoardAt,
     ceremonyBoardReveals,
     ceremonyBoardRevealsBetween,
+    ceremonyHintKey,
     planCeremonyBoards,
     winnerSpeechKey,
     type CeremonyBoard,
@@ -57,6 +58,17 @@ export function createYearEndCeremonyPodiumSuite(): TestSuite {
         const solo = planCeremonyBoards(house(), []);
         assert.equals(1, solo.length);
         assert.equals(8, ceremonyAct2Seconds(solo));
+    });
+
+    suite.test('底部提示：單榜不寫「切換下一榜」，兩榜以上才寫；鍵四語系都有值且單榜鍵不同', () => {
+        assert.equals('ui.ceremony.podium.hint', ceremonyHintKey(2));
+        assert.equals('ui.ceremony.podium.hint', ceremonyHintKey(3));
+        assert.equals('ui.ceremony.podium.hint.solo', ceremonyHintKey(1));
+        for (const locale of LOCALES) {
+            const tb = table(locale);
+            assert.isTrue(typeof tb['ui.ceremony.podium.hint.solo'] === 'string' && tb['ui.ceremony.podium.hint.solo'].length > 0);
+            assert.isTrue(tb['ui.ceremony.podium.hint.solo'] !== tb['ui.ceremony.podium.hint']);
+        }
     });
 
     suite.test('換榜時間：依經過秒數落在第幾榜；超出停在最後一榜', () => {

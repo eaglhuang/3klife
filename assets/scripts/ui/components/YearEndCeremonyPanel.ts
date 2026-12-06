@@ -15,6 +15,7 @@ import {
     buildHouseBoard,
     ceremonyAct2Seconds,
     ceremonyBoardAt,
+    ceremonyHintKey,
     ceremonyBoardRevealsBetween,
     planCeremonyBoards,
     playerRankOnBoard,
@@ -310,7 +311,7 @@ export class YearEndCeremonyPanel extends Component {
         const result = this._result;
         if (!result) return;
         this._view?.setActHeadline(result.year, ceremonyActHeadline(this._currentAct, this._t));
-        if (this.hintLabel) this.hintLabel.string = this._t('ui.ceremony.podium.hint');
+        if (this.hintLabel) this.hintLabel.string = this._t(ceremonyHintKey(this._boards.length));
         if (this.dialogueLabel) this.dialogueLabel.string = this.getActDialogueText();
         if (this.rewardLabel) {
             const reward = result.playerReward;

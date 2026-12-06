@@ -113,7 +113,7 @@ export function classifyResultLine(line: string, translate?: ResultHeadTranslate
 }
 
 /** 拆欄名：「虎豹騎：投入 1200｜返還 1200」→ key 虎豹騎；「出征軍勢 3000｜返還 2300」→ key 出征軍勢 */
-export function splitResultRow(line: string, heads: readonly string[] = []): ResultDetailRow {
+export function splitResultRow(line: string, heads: readonly string[] = [], valueSeparator: string = VALUE_SEPARATOR): ResultDetailRow {
     const text = line.trim();
     const colon = text.indexOf('：');
     let key = '';
@@ -140,11 +140,14 @@ export function splitResultRow(line: string, heads: readonly string[] = []): Res
             value = text.slice(space + 1);
         }
     }
-    return { key, value: value.split('｜').map((part) => part.trim()).filter((part) => part.length > 0).join(VALUE_SEPARATOR) };
+    return { key, value: value.split('｜').map((part) => part.trim()).filter((part) => part.length > 0).join(valueSeparator) };
 }
 
-/** 整份明細分區；空區段不輸出，順序固定為戰況→兵力→獎勵→戰後紀事 */
-export function buildResultSections(lines: readonly string[], translate?: ResultHeadTranslate): ResultDetailSection[] {
+/**
+ * 整份明細分區；空區段不輸出，順序固定為戰況→兵力→獎勵→戰後紀事。
+ * valueSeparator：各段之間的分隔（日文傳 '\n'，每段自成一行，避免在詞中斷行）。
+ */
+export function buildResultSections(lines: readonly string[], translate?: ResultHeadTranslate, valueSeparator: string = VALUE_SEPARATOR): ResultDetailSection[] {
     const buckets = new Map<ResultSectionId, ResultDetailRow[]>();
     for (const raw of lines) {
         for (const line of raw.split('\n')) {
@@ -152,7 +155,7 @@ export function buildResultSections(lines: readonly string[], translate?: Result
             const id = classifyResultLine(line, translate);
             const rows = buckets.get(id) ?? [];
             const extra = extraHeadsOf(translate);
-            rows.push(splitResultRow(line, [...extra.battle, ...extra.troops, ...extra.rewards]));
+            rows.push(splitResultRow(line, [...extra.battle, ...extra.troops, ...extra.rewards], valueSeparator));
             buckets.set(id, rows);
         }
     }
