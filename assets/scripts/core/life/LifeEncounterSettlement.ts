@@ -8,9 +8,9 @@
  */
 import {
     emptyEncounterState, type EncounterOutcome, type EncounterState, type PendingEncounter,
-} from '../../ui/life/LifeEncounterModel';
+} from '../../shared/life/LifeEncounterModel';
 import encounterJson from '../../../resources/data/life-encounter-events.json';
-import type { EncounterData } from '../../ui/life/LifeEncounterModel';
+import type { EncounterData } from '../../shared/life/LifeEncounterModel';
 
 export const LIFE_ENCOUNTER_DATA = encounterJson as unknown as EncounterData;
 

@@ -135,7 +135,7 @@ import { normalizeOfflineInteractionLog } from '../systems/OfflineInteractionEve
 import { normalizeCountdownState, type CountdownState } from '../systems/CountdownManager';
 import { normalizeRelationEventKeys } from '../systems/RelationEvents';
 import { normalizeNpcMemory, normalizeNpcPlayerId, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
-import type { EncounterState } from '../../ui/life/LifeEncounterModel';
+import type { EncounterState } from '../../shared/life/LifeEncounterModel';
 import { isEmptyEncounterState, normalizeEncounterState } from '../life/LifeEncounterSettlement';
 import { normalizeUnlockHistory, type SandtableStageId } from '../systems/SandtableProgress';
 import { normalizeStartingTalisman, type StartingSpiritTalisman } from '../systems/TeachingSpiritTalisman';
