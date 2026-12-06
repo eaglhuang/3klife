@@ -62,5 +62,65 @@ export function createAcademySameSchoolTrainingSuite(): TestSuite {
         assert.throws(() => parseSameSchoolConfig(null), 'null 應丟錯');
     });
 
+    suite.test('門檻 79 未達、80 達標、100 達標（字面值，對應規格 §4 P1）', () => {
+        assert.isFalse(isSameSchoolReady(79), '79 不應達標');
+        assert.isTrue(isSameSchoolReady(80), '80 應達標');
+        assert.isTrue(isSameSchoolReady(100), '100 應達標');
+    });
+
+    suite.test('parseSameSchoolConfig：缺欄位一律丟錯', () => {
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bonusPct: 165 } }), '缺 bondMin 應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: 80 } }), '缺 bonusPct 應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: {} }), 'resonance 為空物件應丟錯');
+        assert.throws(() => parseSameSchoolConfig(undefined), 'undefined 應丟錯');
+    });
+
+    suite.test('parseSameSchoolConfig：非數字、NaN、Infinity 一律丟錯', () => {
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: '80', bonusPct: 165 } }), 'bondMin 為字串應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: null, bonusPct: 165 } }), 'bondMin 為 null 應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: NaN, bonusPct: 165 } }), 'bondMin 為 NaN 應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: 80, bonusPct: '165' } }), 'bonusPct 為字串應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: 80, bonusPct: Infinity } }), 'bonusPct 為 Infinity 應丟錯');
+    });
+
+    suite.test('parseSameSchoolConfig：bonusPct 負數丟錯，bonusPct = 100 視為合法（不加成）', () => {
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: 80, bonusPct: -165 } }), 'bonusPct 為負數應丟錯');
+        const cfg = parseSameSchoolConfig({ resonance: { bondMin: 80, bonusPct: 100 } });
+        assert.equals(100, cfg.bonusPct, 'bonusPct = 100 應原樣保留');
+    });
+
+    suite.test('parseSameSchoolConfig：bondMin 負數目前照收（未檢查下限，見報告）', () => {
+        const cfg = parseSameSchoolConfig({ resonance: { bondMin: -5, bonusPct: 165 } });
+        assert.equals(-5, cfg.bondMin, '目前實作不檢查 bondMin 下限');
+    });
+
+    suite.test('parseSameSchoolConfig：合法設定原樣回傳', () => {
+        const cfg = parseSameSchoolConfig({ resonance: { bondMin: 80, bonusPct: 165 } });
+        assert.equals(80, cfg.bondMin, 'bondMin 應為 80');
+        assert.equals(165, cfg.bonusPct, 'bonusPct 應為 165');
+    });
+
+    suite.test('sameSchoolBonusPct：79 未達標回 0，80 與 100 達標回 165', () => {
+        assert.equals(0, sameSchoolBonusPct(79), '79 未達標應回 0');
+        assert.equals(0, sameSchoolBonusPct(0), '0 未達標應回 0');
+        assert.equals(165, sameSchoolBonusPct(80), '80 達標應回 165');
+        assert.equals(165, sameSchoolBonusPct(100), '100 達標應回 165');
+    });
+
+    suite.test('applySameSchoolBonus：baseGain 為 0 時結果為 0', () => {
+        assert.equals(0, applySameSchoolBonus(0, 80), '達標時 0 × 1.65 應為 0');
+        assert.equals(0, applySameSchoolBonus(0, 79), '未達標時 0 應回 0');
+    });
+
+    suite.test('applySameSchoolBonus：baseGain 為 1 時 1.65 四捨五入為 2；未達標仍為 1', () => {
+        assert.equals(2, applySameSchoolBonus(1, 80), '1 × 1.65 = 1.65 → 2');
+        assert.equals(1, applySameSchoolBonus(1, 79), '未達標應回原值 1');
+    });
+
+    suite.test('applySameSchoolBonus：baseGain 為負數時照同一公式四捨五入，無下限夾制', () => {
+        assert.equals(-2, applySameSchoolBonus(-1, 80), '-1 × 1.65 = -1.65 → -2（無夾制到 0）');
+        assert.equals(-1, applySameSchoolBonus(-1, 79), '未達標應回原值 -1');
+    });
+
     return suite;
 }
