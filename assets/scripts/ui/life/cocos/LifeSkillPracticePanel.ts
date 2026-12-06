@@ -17,12 +17,14 @@ import type { LifeSkillPracticeConfig, PracticeGameId } from '../../../core/life
 import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
 import { services } from '../../../core/managers/ServiceLoader';
 import {
-    heatAt, isHot, newPracticeRound, pickHerbPracticeRound, pourPracticeRound, practicePerformanceOf, remainingSec,
-    setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, settlementProgress, startPracticeRound,
-    stopPourPracticeRound, tapPracticeRound, tickPracticeRound,
+    heatAt, isHot, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
+    practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, settlementProgress,
+    startPracticeRound, stopPourPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
-import type { HerbKind, PourPracticeCfg, PracticeLimits, PracticeRoundState, PracticeSetup } from '../LifeSkillPracticePanelModel';
-import { pourAmount } from '../LifeShopGameLogic';
+import type {
+    HerbKind, PackPracticeCfg, PourPracticeCfg, PracticeLimits, PracticeRoundState, PracticeSetup,
+} from '../LifeSkillPracticePanelModel';
+import { packSum, pourAmount } from '../LifeShopGameLogic';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
 import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -47,7 +49,9 @@ const PRACTICE_CFG: LifeSkillPracticeConfig = parseLifeSkillPracticeConfig(pract
 
 /** 煮食／藥石／書法／斟茶的數值與接入（life-practice-games.json）；技能 id 對應熟練度寫入的生活技能 */
 interface PracticeGamesData {
-    readonly skillIds: { readonly cooking: string; readonly medicine: string; readonly calligraphy: string; readonly tea: string };
+    readonly skillIds: {
+        readonly cooking: string; readonly medicine: string; readonly calligraphy: string; readonly tea: string; readonly pack: string;
+    };
     readonly limits: PracticeLimits & { readonly teaPours: number };
     readonly herbs: readonly { readonly id: string; readonly nameKey: string; readonly kind: HerbKind }[];
 }
@@ -59,6 +63,19 @@ const SKILL_OF: Record<PracticeGameId, string> = {
     medicine: PRACTICE_GAMES.skillIds.medicine,
     calligraphy: PRACTICE_GAMES.skillIds.calligraphy,
     tea: PRACTICE_GAMES.skillIds.tea,
+    pack: PRACTICE_GAMES.skillIds.pack,
+};
+/** 採買裝籃：品項、容量與門檻直接取商店市井大街（life-shop-games.json shops.mkt_grocery），與商店同一套數值 */
+const GROCERY_SHOP = (shopGamesJson as unknown as {
+    shops: { mkt_grocery: { cap: number; ratio: { good: number; ok: number }; items: { nameKey: string; w: number; v: number }[] } };
+}).shops.mkt_grocery;
+/** 採買的品項格數（2 欄 × 4 列）；超出格數的品項不列入本局 */
+const PACK_SLOTS: [number, number][] = [[0.05, 0.66], [0.52, 0.66], [0.05, 0.52], [0.52, 0.52], [0.05, 0.38], [0.52, 0.38], [0.05, 0.24], [0.52, 0.24]];
+const PACK_ITEMS = GROCERY_SHOP.items.slice(0, PACK_SLOTS.length);
+const PACK_PRACTICE: PackPracticeCfg = {
+    items: PACK_ITEMS.map((i) => ({ w: i.w, v: i.v })),
+    cap: GROCERY_SHOP.cap,
+    ratio: GROCERY_SHOP.ratio,
 };
 /** 斟茶：水位分級與加水量直接取商店茶館（life-shop-games.json shops.mkt_teahouse），與商店同一套數值 */
 const TEA_SHOP = (shopGamesJson as unknown as {
@@ -76,6 +93,7 @@ function setupOf(game: PracticeGameId): PracticeSetup | undefined {
     if (game === 'cooking' || game === 'calligraphy') return { limits: PRACTICE_GAMES.limits };
     if (game === 'medicine') return { limits: PRACTICE_GAMES.limits, herbs: PRACTICE_GAMES.herbs.map((h) => h.kind) };
     if (game === 'tea') return { pour: TEA_PRACTICE };
+    if (game === 'pack') return { pack: PACK_PRACTICE };
     return undefined;
 }
 /** 點擊紅熱條判定的玩法（鍛造、煮食、書法） */
@@ -133,11 +151,15 @@ export class LifeSkillPracticePanel extends Component {
     private pickMedLb!: Label;
     private pickCalliLb!: Label;
     private pickTeaLb!: Label;
+    private pickPackLb!: Label;
     private stopBtn!: Node;
     private stopLb!: Label;
     /** 藥石：四味藥材的按鈕（藥石頁才顯示） */
     private readonly herbBtns: Node[] = [];
     private readonly herbLbs: Label[] = [];
+    /** 採買：品項按鈕（採買頁才顯示，最多 PACK_SLOTS 格） */
+    private readonly packBtns: Node[] = [];
+    private readonly packLbs: Label[] = [];
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
     private readonly closeLbs: Label[] = [];
 
@@ -216,8 +238,10 @@ export class LifeSkillPracticePanel extends Component {
         this.pickMedLb = this.button(pick, 'PickMedicine', 0.53, 0.44, 0.42, 0.12, C_BTN, () => this.start('medicine')).getChildByName('Text')!.getComponent(Label)!;
         this.pickCalliLb = this.button(pick, 'PickCalligraphy', 0.05, 0.28, 0.42, 0.12, C_BTN, () => this.start('calligraphy')).getChildByName('Text')!.getComponent(Label)!;
         this.pickTeaLb = this.button(pick, 'PickTea', 0.53, 0.28, 0.42, 0.12, C_BTN, () => this.start('tea')).getChildByName('Text')!.getComponent(Label)!;
-        this.quotaLb = this.text(pick, 'Quota', 0.1, 0.17, 0.8, 0.07, 24, C_SUB);
-        this.closeLbs.push(this.button(pick, 'CloseA', 0.3, 0.04, 0.4, 0.1, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        // 採買放在第 5 列左側；關閉鈕與配額字移到下方讓出位置（版面未實機驗）
+        this.pickPackLb = this.button(pick, 'PickPack', 0.05, 0.08, 0.42, 0.09, C_BTN, () => this.start('pack')).getChildByName('Text')!.getComponent(Label)!;
+        this.quotaLb = this.text(pick, 'Quota', 0.1, 0.19, 0.8, 0.06, 24, C_SUB);
+        this.closeLbs.push(this.button(pick, 'CloseA', 0.53, 0.08, 0.42, 0.09, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
 
         const play = this.makePage(panel, 'playing');
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
@@ -229,7 +253,7 @@ export class LifeSkillPracticePanel extends Component {
         this.strikeBtn = this.button(play, 'Strike', 0.1, 0.22, 0.8, 0.18, C_BTN_ACT, () => this.onStrike());
         this.strikeLb = this.strikeBtn.getChildByName('Text')!.getComponent(Label)!;
 
-        this.stopBtn = this.button(play, 'Stop', 0.52, 0.22, 0.38, 0.18, C_BTN, () => this.stopPour());
+        this.stopBtn = this.button(play, 'Stop', 0.52, 0.22, 0.38, 0.18, C_BTN, () => this.onStop());
         this.stopLb = this.stopBtn.getChildByName('Text')!.getComponent(Label)!;
         this.holdBtn = this.button(play, 'Hold', 0.1, 0.22, 0.8, 0.18, C_BTN_ACT, () => undefined);
         this.holdLb = this.holdBtn.getChildByName('Text')!.getComponent(Label)!;
@@ -250,6 +274,13 @@ export class LifeSkillPracticePanel extends Component {
             const btn = this.button(play, 'Herb' + i, fx, fy, 0.38, 0.17, C_BTN, () => this.pickHerb(i));
             this.herbBtns.push(btn);
             this.herbLbs.push(btn.getChildByName('Text')!.getComponent(Label)!);
+        });
+        // 採買：品項以 2×4 排列，依商店資料的品項數建立（最多 PACK_SLOTS 格）
+        PACK_ITEMS.forEach((_, i) => {
+            const [fx, fy] = PACK_SLOTS[i];
+            const btn = this.button(play, 'PackItem' + i, fx, fy, 0.43, 0.11, C_BTN, () => this.packToggle(i));
+            this.packBtns.push(btn);
+            this.packLbs.push(btn.getChildByName('Text')!.getComponent(Label)!);
         });
 
         const result = this.makePage(panel, 'result');
@@ -280,6 +311,7 @@ export class LifeSkillPracticePanel extends Component {
             this.pickMedLb.string = this.t('life.practice.medicine.name');
             this.pickCalliLb.string = this.t('life.practice.calligraphy.name');
             this.pickTeaLb.string = this.t('life.practice.tea.name');
+            this.pickPackLb.string = this.t('life.practice.pack.name');
             this.refreshQuota();
         }
         for (const lb of this.closeLbs) lb.string = this.t('life.practice.close');
@@ -309,17 +341,25 @@ export class LifeSkillPracticePanel extends Component {
         this.holdLb.string = this.t('life.practice.fishing.hold');
         const isHeat = isHeatGame(game);
         const isTea = game === 'tea';
+        const isPack = game === 'pack';
         this.heatTrack.active = isHeat;
         // 斟茶只用「加水」「收壺」兩顆鈕與水位條；加水鈕縮成左半、收壺鈕在右半
         this.strikeBtn.active = isHeat || isTea;
         this.place(this.strikeBtn, 0.1, 0.22, isTea ? 0.38 : 0.8, 0.18);
-        this.stopBtn.active = isTea;
-        this.strikeLb.string = this.t(`life.practice.${game}.strike`);
-        this.stopLb.string = this.t('life.practice.tea.stop');
+        // 採買沒有主按鈕：收尾鈕改為「裝好了」，置於品項列下方；斟茶收尾鈕維持原位
+        this.stopBtn.active = isTea || isPack;
+        const stopRect: [number, number, number, number] = isPack ? [0.1, 0.06, 0.8, 0.12] : [0.52, 0.22, 0.38, 0.18];
+        this.place(this.stopBtn, ...stopRect);
+        this.strikeLb.string = isPack ? '' : this.t(`life.practice.${game}.strike`);
+        this.stopLb.string = this.t(isPack ? 'life.practice.pack.confirm' : 'life.practice.tea.stop');
         this.holdBtn.active = game === 'fishing';
-        this.progressBox.active = game === 'fishing' || isTea;
-        this.progressLb.node.active = game === 'fishing' || isTea;
+        this.progressBox.active = game === 'fishing' || isTea || isPack;
+        this.progressLb.node.active = game === 'fishing' || isTea || isPack;
         this.tensionBox.active = game === 'fishing';
+        this.packBtns.forEach((b, i) => {
+            b.active = isPack;
+            if (isPack) this.packLbs[i].string = this.t('life.practice.pack.item', this.t(PACK_ITEMS[i].nameKey), String(PACK_ITEMS[i].w));
+        });
         this.herbBtns.forEach((b, i) => {
             b.active = game === 'medicine';
             if (game === 'medicine') this.herbLbs[i].string = this.t(PRACTICE_GAMES.herbs[i].nameKey);
@@ -353,6 +393,23 @@ export class LifeSkillPracticePanel extends Component {
     /** 斟茶收壺：以目前水位結算。 */
     private stopPour(): void {
         this.state = stopPourPracticeRound(this.state);
+        this.refresh();
+        if (this.state.phase === 'result' && !this.settled) this.settle();
+    }
+
+    /** 採買：點品項放進或拿出籃子；放進後超重即結算失敗。 */
+    private packToggle(index: number): void {
+        const before = this.state;
+        this.state = packToggleRound(this.state, index);
+        if (this.state === before) return;
+        this.refresh();
+        if (this.state.phase === 'result' && !this.settled) this.settle();
+    }
+
+    /** 收尾鈕：採買為「裝好了」以目前籃子結算，斟茶為「收壺」。 */
+    private onStop(): void {
+        if (this.state.game !== 'pack') { this.stopPour(); return; }
+        this.state = packCommitRound(this.state);
         this.refresh();
         if (this.state.phase === 'result' && !this.settled) this.settle();
     }
@@ -394,6 +451,11 @@ export class LifeSkillPracticePanel extends Component {
             this.strikeLb.string = `${this.t('life.practice.tea.strike')} ${s.strikes}/${s.pourCfg.maxPours}`;
             this.progressLb.string = `${Math.round(s.pour)}/${s.pourCfg.cap}`;
             this.place(this.progressFill, 0, 0, Math.min(1, s.pour / s.pourCfg.cap), 1);
+        } else if (s.game === 'pack' && s.packCfg) {
+            const sum = packSum(s.basket, s.packCfg.items, s.packCfg.cap);
+            this.progressLb.string = `${sum.weight}/${s.packCfg.cap}`;
+            this.place(this.progressFill, 0, 0, Math.min(1, sum.weight / s.packCfg.cap), 1);
+            this.packBtns.forEach((b, i) => setBoxColor(b, s.basket.includes(i) ? C_BTN_ACT : C_BTN));
         } else if (s.game === 'fishing') {
             this.progressLb.string = `${Math.floor(s.progress)}%`;
             this.place(this.progressFill, 0, 0, s.progress / 100, 1);

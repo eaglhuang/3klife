@@ -12,6 +12,7 @@
  *  - 藥石：從固定數量的藥材中挑 pickCount 味；藥材種類（good／plain／harmful）由資料檔給定。
  *  - 斟茶：重用商店茶館 mkt_teahouse 的倒茶玩法；每次加一段水量，水位超過上限即溢出失敗，按收壺或加滿 maxPours 次即結束，
  *    水位落在 good／ok 區間分級（同商店判定）。
+ *  - 採買：重用商店市井大街 mkt_grocery 的裝籃玩法；點品項放進籃子，超過容量即超重失敗，按裝好以總值判定（同商店判定）。
  * 下列數字（熱度週期、紅熱區、收線速率、張力速率）是本原型的暫定值，對應
  * life-skill-practice-mini.json 的 provisional 標記；細則未定義，之後以資料檔調整。
  * 煮食／書法／藥石的上限與藥材清單由 life-practice-games.json 經呼叫端傳入（PracticeSetup）。
@@ -20,8 +21,8 @@
 import type { PracticeGameId, PracticePerformance } from '../../core/life/LifeSkillPracticeEngine';
 import { expOfLevel, levelOfExp } from '../../core/life/LifeSkills';
 import type { LifeSkillsConfig } from '../../core/life/LifeSkills';
-import { pourAdd, pourTier } from './LifeShopGameLogic';
-import type { PourCfg, Range } from './LifeShopGameLogic';
+import { bestValue, packSum, packTier, pourAdd, pourTier } from './LifeShopGameLogic';
+import type { PackItem, PourCfg, Range } from './LifeShopGameLogic';
 
 export const PRACTICE_DURATION_SEC = 30;
 export const SMITH_STRIKES = 5;
@@ -52,11 +53,19 @@ export interface PourPracticeCfg extends PourCfg {
     readonly maxPours: number;
 }
 
-/** 開始一局時由呼叫端傳入的設定；煮食／書法需要 limits，藥石另需 herbs，斟茶需要 pour。 */
+/** 採買裝籃的設定（數值來自商店 mkt_grocery）：品項重量與價值、籃子容量、判定門檻（佔最佳總值的比例）。 */
+export interface PackPracticeCfg {
+    readonly items: readonly PackItem[];
+    readonly cap: number;
+    readonly ratio: { readonly good: number; readonly ok: number };
+}
+
+/** 開始一局時由呼叫端傳入的設定；煮食／書法需要 limits，藥石另需 herbs，斟茶需要 pour，採買需要 pack。 */
 export interface PracticeSetup {
     readonly limits?: PracticeLimits;
     readonly herbs?: readonly HerbKind[];
     readonly pour?: PourPracticeCfg;
+    readonly pack?: PackPracticeCfg;
 }
 
 export interface PracticeRoundState {
@@ -85,6 +94,10 @@ export interface PracticeRoundState {
     readonly pour: number;
     /** 斟茶：本局設定；其他玩法為 null */
     readonly pourCfg: PourPracticeCfg | null;
+    /** 採買：已放進籃子的品項索引（順序同商店資料） */
+    readonly basket: readonly number[];
+    /** 採買：本局設定；其他玩法為 null */
+    readonly packCfg: PackPracticeCfg | null;
 }
 
 export function newPracticeRound(): PracticeRoundState {
@@ -92,6 +105,7 @@ export function newPracticeRound(): PracticeRoundState {
         phase: 'pick', game: null, elapsedSec: 0, strikes: 0, hotHits: 0,
         progress: 0, tension: 0, holding: false, endedBy: 'none',
         misses: 0, herbs: [], picked: [], limits: null, pour: 0, pourCfg: null,
+        basket: [], packCfg: null,
     };
 }
 
@@ -109,6 +123,7 @@ export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, 
     if (needsSetup(game) && !setup) return s;
     if (game === 'medicine' && (!setup || setup.herbs === undefined || setup.herbs.length === 0)) return s;
     if (game === 'tea' && !setup?.pour) return s;
+    if (game === 'pack' && !setup?.pack) return s;
     return {
         ...s,
         phase: 'playing',
@@ -116,6 +131,8 @@ export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, 
         limits: setup?.limits ?? null,
         herbs: setup?.herbs ?? [],
         pourCfg: setup?.pour ?? null,
+        basket: [],
+        packCfg: setup?.pack ?? null,
     };
 }
 
@@ -178,6 +195,26 @@ export function pourPracticeRound(s: PracticeRoundState, amount: number): Practi
 /** 斟茶收壺：以目前水位結算。 */
 export function stopPourPracticeRound(s: PracticeRoundState): PracticeRoundState {
     if (s.phase !== 'playing' || s.game !== 'tea') return s;
+    return endRound(s, 'complete');
+}
+
+/**
+ * 採買：第 index 件品項放進籃子（再點一次則拿出）；放進後超過容量即溢出失敗。
+ * 容量判定沿用商店 packSum（總重 > cap 即超重）。
+ */
+export function packToggleRound(s: PracticeRoundState, index: number): PracticeRoundState {
+    if (s.phase !== 'playing' || s.game !== 'pack' || !s.packCfg) return s;
+    const { items, cap } = s.packCfg;
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) return s;
+    if (s.basket.includes(index)) return { ...s, basket: s.basket.filter((i) => i !== index) };
+    const basket = [...s.basket, index];
+    const next: PracticeRoundState = { ...s, basket };
+    return packSum(basket, items, cap).over ? endRound(next, 'overflow') : next;
+}
+
+/** 採買：按「裝好了」，以目前籃子結算。 */
+export function packCommitRound(s: PracticeRoundState): PracticeRoundState {
+    if (s.phase !== 'playing' || s.game !== 'pack') return s;
     return endRound(s, 'complete');
 }
 
@@ -252,6 +289,14 @@ export function practicePerformanceOf(s: PracticeRoundState): PracticePerformanc
         if (!s.pourCfg) return null;
         const spilled = s.endedBy === 'overflow' || s.endedBy === 'timeout';
         return { game: 'tea', tier: pourTier(s.pour, s.pourCfg), spilled };
+    }
+    if (s.game === 'pack') {
+        if (!s.packCfg) return null;
+        const { items, cap, ratio } = s.packCfg;
+        const overweight = s.endedBy === 'overflow';
+        const value = packSum(s.basket, items, cap).value;
+        const tier = s.endedBy === 'timeout' || overweight ? 'bad' : packTier(value, bestValue(items, cap), ratio);
+        return { game: 'pack', tier, overweight };
     }
     return {
         game: 'fishing',
