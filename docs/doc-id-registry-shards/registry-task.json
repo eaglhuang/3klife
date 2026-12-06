@@ -19444,5 +19444,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10842.md",
     "title": "[PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3772",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10829.md",
+    "title": "[PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3773",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10839.md",
+    "title": "[PROG-2-10839] 敵方地形適性提示改為名牌小標",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3774",
+    "path": "docs/tasks/PROG-2-10827_task.md",
+    "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
+    "category": "task"
   }
 ]
