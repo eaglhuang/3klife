@@ -3505,6 +3505,8 @@
   "life.street_first.not_target": "{0}正在忙，不是这次要找的人。",
   "life.street_entry.label": "出去逛逛",
   "life.street_entry.locked_hint": "打完第一场战斗，就能出去逛逛大街了。",
+  "life.street_entry.not_target": "{0}正在忙，不是这次要找的人。",
+  "life.encounter.not_applied": "银两不足，这次的相遇没有生效。",
   "life.street_entry.back": "回大厅",
   "life.street_shop.closed": "尚未开张",
   "life.street_shop.default": "这间店还在筹备，之后再来看看。",

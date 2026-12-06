@@ -3437,6 +3437,8 @@
   "life.street_first.not_target": "{0}は忙しそう。今回の探し人ではないよ。",
   "life.street_entry.label": "街へ出る",
   "life.street_entry.locked_hint": "最初の戦いに勝てば、街を歩けるようになるよ。",
+  "life.street_entry.not_target": "{0}は忙しそう。今回の探し人ではないよ。",
+  "life.encounter.not_applied": "銀が足りず、今回の出会いは効果がなかった。",
   "life.street_entry.back": "広間へ戻る",
   "life.street_shop.closed": "まだ開店していません",
   "life.street_shop.default": "この店はまだ準備中です。また後でお越しください。",
