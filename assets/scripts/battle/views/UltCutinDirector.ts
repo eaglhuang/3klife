@@ -53,13 +53,36 @@ export interface UltCutinDirectorDeps {
 /** 暫代圖底色：深紫灰，與戰場區隔、不會被誤認成正式美術 */
 const PLACEHOLDER_RGBA: readonly [number, number, number, number] = [58, 36, 92, 255];
 
-/** 剪影底板（PROG-2-10880）：沒有半身像時的退路，3:4 直式比例，版面與半身像相同 */
-function makeSolidFrame(): SpriteFrame | null {
+/** 剪影的既有 fallback 資源（全遊戲共用的人形剪影佔位圖）：沒有半身像時先用它 */
+export const SILHOUETTE_FALLBACK_PATH = 'sprites/battle/portrait_player_placeholder';
+
+const SIL_W = 48;
+const SIL_H = 64;
+const SIL_FIGURE: readonly [number, number, number, number] = [20, 12, 36, 255];
+const SIL_RIM: readonly [number, number, number, number] = [150, 120, 200, 255];
+
+/** 程式繪製的人形剪影（頭＋頸＋肩背）的內部判定 */
+function silhouetteInside(x: number, y: number): boolean {
+  const dx = x - SIL_W / 2;
+  if (dx * dx + (y - 21) * (y - 21) <= 11 * 11) return true; // 頭
+  if (y >= 30 && y < 36) return Math.abs(dx) <= 5; // 頸
+  if (y >= 36 && y < SIL_H) return Math.abs(dx) <= 17 - (y - 36) * 0.2; // 肩背
+  return false;
+}
+
+/** 剪影底板（PROG-2-10880）：既有剪影資源也載不到時的最後退路；3:4 直式，版面與半身像相同，輪廓有淡紫描邊 */
+function makeSilhouetteFrame(): SpriteFrame | null {
   try {
     const texture = new Texture2D();
-    texture.reset({ width: 3, height: 4, format: Texture2D.PixelFormat.RGBA8888 });
-    const data = new Uint8Array(3 * 4 * 4);
-    for (let i = 0; i < 12; i++) data.set(PLACEHOLDER_RGBA, i * 4);
+    texture.reset({ width: SIL_W, height: SIL_H, format: Texture2D.PixelFormat.RGBA8888 });
+    const data = new Uint8Array(SIL_W * SIL_H * 4);
+    for (let y = 0; y < SIL_H; y++) {
+      for (let x = 0; x < SIL_W; x++) {
+        const inside = silhouetteInside(x, y);
+        const edge = inside && !(silhouetteInside(x - 1, y) && silhouetteInside(x + 1, y) && silhouetteInside(x, y - 1) && silhouetteInside(x, y + 1));
+        data.set(edge ? SIL_RIM : inside ? SIL_FIGURE : PLACEHOLDER_RGBA, (y * SIL_W + x) * 4);
+      }
+    }
     texture.uploadData(data);
     const frame = new SpriteFrame();
     frame.texture = texture;
@@ -81,6 +104,8 @@ export class UltCutinDirector {
   private readonly tracker = new CutinReplayTracker();
   private chain: Promise<unknown> = Promise.resolve();
   private placeholderFrame: SpriteFrame | null | undefined;
+  /** 既有剪影 fallback 資源的載入結果（只試一次，之後共用） */
+  private silhouette: Promise<SpriteFrame | null> | null = null;
 
   constructor(private readonly deps: UltCutinDirectorDeps = {}) {}
 
@@ -170,7 +195,9 @@ export class UltCutinDirector {
     const bust = await awaitWithTimeout<SpriteFrame | null>(this.ensureBust(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
       { label: `ult-cutin:bust:${generalId}`, warn: (m) => this.warn(m) });
     if (token.cancelled || !parent.isValid) return 'unplayable';
-    const frame = bust ?? this.getPlaceholderFrame();
+    const silhouette = bust ? null : await this.ensureSilhouette();
+    if (token.cancelled || !parent.isValid) return 'unplayable';
+    const frame = bust ?? silhouette ?? this.getPlaceholderFrame();
     if (!frame) return 'unplayable';
     const name = opts.generalName?.trim() || generalId;
     if (placeholderCutinRegistry.note(generalId, name)) {
@@ -213,9 +240,21 @@ export class UltCutinDirector {
     return loading;
   }
 
+  /** 沒有半身像時的剪影：先用既有 fallback 資源；載不到回 null（呼叫端改用程式繪製的剪影） */
+  private ensureSilhouette(): Promise<SpriteFrame | null> {
+    if (!this.silhouette) {
+      const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
+      this.silhouette = loadFrame(SILHOUETTE_FALLBACK_PATH).then(
+        (frame) => frame ?? null,
+        () => null,
+      );
+    }
+    return this.silhouette;
+  }
+
   private getPlaceholderFrame(): SpriteFrame | null {
     if (this.placeholderFrame === undefined) {
-      this.placeholderFrame = (this.deps.makePlaceholderFrame ?? makeSolidFrame)();
+      this.placeholderFrame = (this.deps.makePlaceholderFrame ?? makeSilhouetteFrame)();
     }
     return this.placeholderFrame;
   }
