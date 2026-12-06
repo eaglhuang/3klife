@@ -10,6 +10,7 @@ import {
     arrearsBadgeView,
     buildTreasurySummary,
     parsePayrollStatusUiParams,
+    rosterArrearsBadgeView,
     type PayrollStatusUiParams,
 } from '../assets/scripts/core/economy/PayrollStatusView';
 import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
@@ -95,6 +96,37 @@ export function createPayrollStatusViewSuite(): TestSuite {
         assert.equals(null, parsePayrollStatusUiParams(null));
         const ok = parsePayrollStatusUiParams({ provisional: true, lowTreasurySeasons: 2, badgeMinArrears: 1 });
         assert.equals(2, ok?.lowTreasurySeasons);
+    });
+
+    suite.test('名冊欠薪徽章：沒人欠薪不顯示；有欠薪取欠最多季數', () => {
+        const none = rosterArrearsBadgeView([{ arrears: 0, warned: false, loyalty: 50 }], CONFIG, PARAMS);
+        assert.equals(false, none.visible);
+        assert.equals(false, rosterArrearsBadgeView([], CONFIG, PARAMS).visible);
+        const roster = [
+            { arrears: 1, warned: false, loyalty: 60 },
+            { arrears: 3, warned: false, loyalty: 60 },
+            { arrears: 2, warned: false, loyalty: 60 },
+        ];
+        const view = rosterArrearsBadgeView(roster, CONFIG, PARAMS);
+        assert.equals(true, view.visible);
+        assert.equals('owed', view.tone);
+        assert.equals(3, view.arrears);
+    });
+
+    suite.test('名冊欠薪徽章：快離職者優先於欠薪季數較多者', () => {
+        const roster = [
+            { arrears: 5, warned: false, loyalty: 60 },
+            { arrears: 1, warned: true, loyalty: 60 },
+        ];
+        const view = rosterArrearsBadgeView(roster, CONFIG, PARAMS);
+        assert.equals('danger', view.tone);
+        assert.equals(1, view.arrears);
+    });
+
+    suite.test('名冊欠薪徽章：未達 badgeMinArrears 門檻的武將不計入', () => {
+        const strict: PayrollStatusUiParams = { lowTreasurySeasons: 2, badgeMinArrears: 3 };
+        const view = rosterArrearsBadgeView([{ arrears: 2, warned: false, loyalty: 50 }], CONFIG, strict);
+        assert.equals(false, view.visible);
     });
 
     return suite;
