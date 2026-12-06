@@ -4,8 +4,8 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
-    heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
+    FISH_LEAD_IN_SEC, FISH_PROGRESS_PER_SEC, FISH_TENSION_WARN_AT, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
+    fishingNoteOf, heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
     startPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
 import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
@@ -49,10 +49,16 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
     });
 
-    suite.test('釣魚：按住推進度、放開張力回落', () => {
+    suite.test('釣魚：開局緩衝期間不推進度、不計時間，緩衝後按住才開始收線', () => {
         let s = startPracticeRound(newPracticeRound(), 'fishing');
+        assert.isTrue(Math.abs(s.readyLeftSec - FISH_LEAD_IN_SEC) < 1e-9);
+        s = tickPracticeRound(setPracticeHolding(s, true), FISH_LEAD_IN_SEC);
+        assert.equals(0, s.progress);
+        assert.equals(0, s.elapsedSec);
+        assert.equals(false, s.everHeld);
         s = tickPracticeRound(setPracticeHolding(s, true), 1);
         assert.isTrue(Math.abs(s.progress - FISH_PROGRESS_PER_SEC) < 1e-9);
+        assert.equals(true, s.everHeld);
         const held = s;
         s = tickPracticeRound(setPracticeHolding(s, false), 1);
         assert.isTrue(s.tension < held.tension);
@@ -70,7 +76,7 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
 
     suite.test('釣魚：連續按住張力滿即斷線，判定為失敗', () => {
         let s = startPracticeRound(newPracticeRound(), 'fishing');
-        s = tickPracticeRound(setPracticeHolding(s, true), 4);
+        s = tickPracticeRound(setPracticeHolding(s, true), FISH_LEAD_IN_SEC + 4.5);
         assert.equals('snapped', s.endedBy);
         const perf = practicePerformanceOf(s) as { game: string; snapped: boolean };
         assert.equals('fishing', perf.game);
@@ -90,13 +96,54 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
 
     suite.test('釣魚：超時時依進度判定（50～99 為平手）', () => {
         let s = startPracticeRound(newPracticeRound(), 'fishing');
-        for (let i = 0; i < 6; i++) {
+        // 前 2 秒為開局緩衝（吃掉第 1 組），其餘 7 次收線各 1 秒 → 進度 70
+        for (let i = 0; i < 8; i++) {
             s = tickPracticeRound(setPracticeHolding(s, true), 1);
             s = tickPracticeRound(setPracticeHolding(s, false), 1);
         }
         s = tickPracticeRound(s, PRACTICE_DURATION_SEC);
         assert.equals('timeout', s.endedBy);
         assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('模擬「完全不操作」：開局緩衝後 30 秒超時，張力與進度都是 0，判失敗並說明沒按住', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        let maxTension = 0;
+        for (let i = 0; i < 400 && s.phase === 'playing'; i++) {
+            s = tickPracticeRound(s, 0.1);
+            maxTension = Math.max(maxTension, s.tension);
+        }
+        assert.equals('timeout', s.endedBy);
+        assert.equals(0, s.progress);
+        assert.equals(0, maxTension);
+        assert.equals('neverHeld', fishingNoteOf(s));
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('模擬「正常操作」（收線 1.5 秒、放開 1.5 秒交替）：30 秒內集滿成功，張力不進預警區', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        const dt = 0.1;
+        let wall = 0;
+        let maxTension = 0;
+        for (let i = 0; i < 400 && s.phase === 'playing'; i++) {
+            const holding = Math.floor(wall / 1.5) % 2 === 0;
+            s = tickPracticeRound(setPracticeHolding(s, holding), dt);
+            wall += dt;
+            maxTension = Math.max(maxTension, s.tension);
+        }
+        assert.equals('complete', s.endedBy);
+        assert.isTrue(s.elapsedSec <= PRACTICE_DURATION_SEC);
+        assert.isTrue(maxTension < FISH_TENSION_WARN_AT);
+        assert.equals('complete', fishingNoteOf(s));
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('模擬「一直按住」：緩衝後約 4 秒張力滿格斷線，說明為張力過高', () => {
+        let s = startPracticeRound(newPracticeRound(), 'fishing');
+        s = tickPracticeRound(setPracticeHolding(s, true), FISH_LEAD_IN_SEC + 4.5);
+        assert.equals('snapped', s.endedBy);
+        assert.equals('snapped', fishingNoteOf(s));
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
     });
 
     suite.test('結算進度：未升級時仍給出本級進度與距下一級還差多少（Lv0 起算）', () => {
