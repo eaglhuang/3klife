@@ -3,6 +3,7 @@ import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 const { UnitRenderer } = require('../assets/scripts/battle/views/UnitRenderer');
+import { DeployMoveGate } from '../assets/scripts/battle/shared/DeployMoveGate';
 export function createDeployedUnitPresentationSuite(): TestSuite {
  const suite = new TestSuite('DeployedUnitPresentation');
  suite.test('主將化身不再略過顯示而留下小兵方塊，會建立主將棋子', async () => {
@@ -39,11 +40,15 @@ export function createDeployedUnitPresentationSuite(): TestSuite {
    const fake:any = {
      unitViews:new Map([['u1',{worldNode:node}]]),
      movingUnits:new Set<string>(),
+     carriedUnits:new Set<string>(), // PROG-2-10100：被水沖走的單位
      // 與真實 updateUnitView 一致：沒在移動才把節點放到單位所在格
      updateUnitView:(_v:any,u:any)=>{ if(!fake.movingUnits.has(u.id)) node.worldPosition=cellPos(u.depth); },
      getUnitWorldPosition:(_l:number,d:number)=>cellPos(d),
      playRiverCurrentMoveTween:()=>{},
      spawnMoveDust:()=>{}, // PROG-2-9406：揚塵不在此測試範圍
+     // PROG-2-10674：沒有出兵演出的單位，移動直接播（閘門未開）
+     deployGate: new DeployMoveGate(() => 0, () => {}, 1500),
+     playMoveSegment: (...args: any[]) => (UnitRenderer.prototype as any).playMoveSegment.apply(fake, args),
    };
    // 邏輯層先把單位走到第 3 格，再同步連發三個事件
    unit.depth=3;
@@ -74,6 +79,26 @@ export function createDeployedUnitPresentationSuite(): TestSuite {
    assert.equals(BATTLE_VISUAL_TIMING.moveAdvanceSec+2*BATTLE_VISUAL_TIMING.moveAdvanceExtraCellSec,moving.durationSec);
    const far = planMoveSegment(p(8),p(9),p(0),true);
    assert.equals(moving.durationSec,far.durationSec);
+ });
+ suite.test('PROG-2-10584 V2：部署彈出約 0.25～0.35 秒、ease-out、起點縮放壓到 0.01 以下', () => {
+   const { BATTLE_VISUAL_TIMING: BT } = require('../assets/scripts/battle/views/BattlePresentationTiming');
+   assert.isTrue(BT.deployAppearSec >= 0.25 && BT.deployAppearSec <= 0.35, '時長落在 0.25～0.35 秒');
+   assert.isTrue(String(BT.deployAppearEasing).endsWith('Out'), '緩動必須是 *Out（先快後慢）');
+   assert.isTrue(BT.deployAppearStartRatio > 0 && BT.deployAppearStartRatio <= 0.01, '起點縮放非 0（避免矩陣退化）且夠小');
+   // 時長走 tween（吃 director dt）：x2 時真實時間減半，數值本身不乘倍率
+   const r = require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'scripts', 'battle', 'views', 'UnitRenderer.ts'), 'utf8');
+   assert.isTrue(r.includes('deployAppearSec, { scale: targetScale }, { easing: BATTLE_VISUAL_TIMING.deployAppearEasing }'));
+ });
+ suite.test('PROG-2-10584 V10：planMoveSegment 退化與連續性（起點等於終點、事件起點等於終點、移動中以畫面位置為起點）', () => {
+   const { planMoveSegment, BATTLE_VISUAL_TIMING: BT } = require('../assets/scripts/battle/views/BattlePresentationTiming');
+   const p=(z:number)=>({x:0,y:0,z});
+   const same = planMoveSegment(p(4),p(4),null,false);
+   assert.equals(1,same.cells); assert.equals(BT.moveAdvanceSec,same.durationSec); // 步長 0 不得出 NaN
+   const live = planMoveSegment(p(2),p(6),p(3.3),true);
+   assert.equals(3.3,live.start.z); // 畫面位置起算，不回到事件起點（避免瞬移）
+   assert.isTrue(Number.isFinite(live.durationSec) && live.durationSec >= BT.moveAdvanceSec);
+   const stale = planMoveSegment(p(2),p(6),p(3.3),false);
+   assert.equals(2,stale.start.z); // 沒在移動就從事件起點起算
  });
  return suite;
 }

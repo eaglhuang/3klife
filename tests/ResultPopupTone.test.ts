@@ -13,20 +13,19 @@ export function createResultPopupToneSuite(): TestSuite {
         const t = resultPopupTone('victory');
         assert.equals(true, t.celebrate);
         assert.equals(false, t.grayscale);
-        assert.equals(176, t.titleColor[0]);
+        assert.equals(255, t.titleColor[0]);
     });
 
-    suite.test('失敗：灰階、灰色標題、不彈跳', () => {
+    suite.test('失敗：頭像灰階、不彈跳', () => {
         const t = resultPopupTone('defeat');
         assert.equals(true, t.grayscale);
         assert.equals(false, t.celebrate);
-        assert.equals(t.titleColor[0], t.titleColor[2]);
     });
 
-    suite.test('失敗與平手標題用深色，在淺色卡片上讀得到（PROG-2-9308）', () => {
+    suite.test('失敗與平手標題用亮色，在深漆底卡片上讀得到（PROG-2-10322）', () => {
         for (const type of ['defeat', 'stalemate'] as const) {
             const [r, g, b] = resultPopupTone(type).titleColor;
-            assert.equals(true, Math.max(r, g, b) <= 100);
+            assert.equals(true, Math.max(r, g, b) >= 200);
         }
     });
 

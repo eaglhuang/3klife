@@ -1,0 +1,1158 @@
+// @spec-source → 武將生活系統 QLIFE-01／QSOC-01 第 4 章；工作包 WP1～WP5；PROG-2-10214
+/**
+ * LifeProtoScene — 生活層第一個「看得到」的原型（佔位市井大街）
+ *
+ * 把 WP1～WP5 底層接成畫面：
+ *  - WP3 作息引擎（core/life）：10 位假武將每個時段挑市井大街的場景，換時段、換季重挑；
+ *  - WP1 Q 動畫管理器：走路（walk／run）、待機（idle）、睡覺（sit），單一 update 迴圈；
+ *  - WP2 頭上生活符號：依當下活動（睡、練武、喝酒、讀書、喝茶、發呆）＋同場景兩人聊天符號；
+ *  - WP5 日夜四季調色：底圖、建築依時段與季節乘色，光源／星空／積雪疊層走 OverlayLifecycle；
+ *  - WP4 場景切換面板：地圖、最近、收藏、找人四分頁，左下地圖鈕、右上時段徽章。
+ * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
+ * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+ */
+import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
+import streetJson from '../../../../resources/data/life-proto-street.json';
+import symbolJson from '../../../../resources/data/q-symbol-groups.json';
+import clipsJson from '../../../../resources/data/q-motion-clips.json';
+import budgetJson from '../../../../resources/data/q-anim-budget.json';
+import lightingJson from '../../../../resources/data/life-lighting.json';
+import profileJson from '../../../../resources/data/life-profile.json';
+import factorsJson from '../../../../resources/data/life-factors.json';
+import scenesJson from '../../../../resources/data/life-scenes.json';
+import rosterJson from '../../../../resources/data/life-roster.json';
+import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
+import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
+import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
+import { createQHeadPool } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
+import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
+import { parseSymbolData } from '../../../shared/presentation/symbol/QSymbolData';
+import { QSymbolView } from '../../../shared/presentation/symbol/QSymbolView';
+import { parseLightingTable } from '../../../shared/presentation/lighting/LightingTable';
+import type { LightingSeason } from '../../../shared/presentation/lighting/LightingTable';
+import { OverlayLifecycle } from '../../../shared/presentation/lighting/OverlayLifecycle';
+import type { IOverlayLoader } from '../../../shared/presentation/lighting/OverlayLifecycle';
+import { SceneLightingController } from '../../../shared/presentation/lighting/SceneLightingController';
+import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
+import { OpacityLightTarget } from '../../../shared/presentation/lighting/SpriteTintTarget';
+import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
+import type { LineGender } from '../../../core/life/LifeSceneLines';
+import { services } from '../../../core/managers/ServiceLoader';
+import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
+import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
+import { SceneRegistry } from '../SceneRegistry';
+import { SceneSwitchService } from '../SceneSwitchService';
+import type { SceneSwitchResult } from '../SceneSwitchService';
+import { FindPersonResolver } from '../FindPersonResolver';
+import type { FindPersonEntry } from '../FindPersonResolver';
+import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
+import {
+    activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
+    standPoint, stepWalker,
+} from '../LifeStreetModel';
+import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
+import { LifePanelView } from './LifePanelView';
+import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
+import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
+import type { Translate } from './LifePanelView';
+import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { SpriteTintTargetBox } from './LifeTintTargets';
+import { StreetFirstVisitHud } from './StreetFirstVisitHud';
+import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
+import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
+import { saveStreetFirstVisit } from '../StreetEntry';
+import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
+import type { StreetOpenFacts } from '../StreetOpenGate';
+
+const { ccclass } = _decorator;
+
+const STAR_COUNT = 20;
+const SLOT_COUNT = 7;
+
+/** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
+const LABEL_BACKING_COLOR = new Color(0, 0, 0, 150);
+const LABEL_OUTLINE_COLOR = new Color(0, 0, 0, 255);
+const LABEL_OUTLINE_WIDTH = 3;
+
+function outlineLabel(lb: Label): void {
+    lb.enableOutline = true;
+    lb.outlineColor = LABEL_OUTLINE_COLOR;
+    lb.outlineWidth = LABEL_OUTLINE_WIDTH;
+}
+
+/** 從大廳「出去逛逛」進來時帶的真實資料（沒帶＝舊的開發原型，用假名冊） */
+export interface StreetSceneOptions {
+    /** 真實名冊（玩家家臣＋他國遊歷訪客）；沒帶用 life-roster.json */
+    roster?: StreetRoster;
+    /** 首訪任務；沒帶就不跑任務 */
+    visit?: StreetFirstVisit;
+    /** 開放條件事實（開始帶路用） */
+    facts?: StreetOpenFacts;
+    /** 任務完成時發獎（走共用獎勵框架）；回傳領到的銀兩 */
+    claimReward?: () => Promise<StreetRewardOutcome>;
+}
+
+interface Actor {
+    id: string;
+    index: number;
+    view: QHeadView;
+    handle: ActorHandle;
+    symId: number;
+    walker: WalkerState;
+    sceneId: string;
+    cellIndex: number;
+    activity: string | null;
+    /** 已走到目標場景（換時段時先清掉符號，到了才顯示新活動） */
+    arrived: boolean;
+    clip: string;
+    dir: 1 | -1;
+}
+
+/** 疊層 id → 畫面層：載入＝顯示、卸載＝隱藏（節點重用，不反覆建立） */
+class LayerOverlayLoader implements IOverlayLoader {
+    public readonly log: string[] = [];
+    public constructor(private readonly layers: Record<string, Node>) {}
+    public load(id: string): void {
+        this.log.push(`+${id}`);
+        const n = this.layers[id];
+        if (n) n.active = true;
+    }
+    public unload(id: string): void {
+        this.log.push(`-${id}`);
+        const n = this.layers[id];
+        if (n) n.active = false;
+    }
+}
+
+/** 練習熱區的資料列（life-practice-hotspots.json） */
+interface PracticeSpot {
+    readonly id: string;
+    readonly sceneId: string;
+    readonly game: PracticeGameId;
+    readonly labelKey: string;
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+}
+
+@ccclass('LifeProtoScene')
+export class LifeProtoScene extends Component {
+    private readonly cfg = streetJson as unknown as StreetConfig;
+    private t: Translate = (k) => k;
+    private onExit: () => void = () => undefined;
+    private built = false;
+    private opts: StreetSceneOptions = {};
+    private hud: StreetFirstVisitHud | null = null;
+    private escortActor: Actor | null = null;
+    private btnBack: Node | null = null;
+    private btnBackLabel: Label | null = null;
+
+    // 引擎
+    private lifeData!: LifeData;
+    private states: LifeGeneralState[] = [];
+    private snapshot: LifeSnapshot | null = null;
+    private quarter = 1;
+    private slotSeq = 0;
+    private autoAcc = 0;
+    private anim!: QAnimManager;
+    private headPool!: ReturnType<typeof createQHeadPool>;
+    private symbols!: QSymbolView;
+    private lighting!: SceneLightingController;
+    private overlays!: OverlayLifecycle;
+    private overlayLoader!: LayerOverlayLoader;
+    private registry!: SceneRegistry;
+    private service!: SceneSwitchService;
+    private panelCtrl!: ScenePanelController;
+    private panel!: LifePanelView;
+
+    // 畫面
+    private w = 0;
+    private h = 0;
+    private layout!: StreetLayout;
+    private worldNode!: Node;
+    private skyBox!: Node;
+    private groundBox!: Node;
+    /** 場景底圖（生活場景背景圖）；缺圖時隱藏，保留既有佔位色塊 */
+    private artNode!: Node;
+    private artSprite!: Sprite;
+    private artPath = '';
+    private artToken = 0;
+    private actorLayer!: Node;
+    private glowLayer!: Node;
+    private starsLayer!: Node;
+    private snowLayer!: Node;
+    private tint = new SpriteTintTargetBox();
+    private readonly yardBoxes: Node[] = [];
+    private readonly buildBoxes: Node[] = [];
+    private readonly roofBoxes: Node[] = [];
+    private readonly glowBoxes: Node[] = [];
+    private readonly snowBoxes: Node[] = [];
+    private readonly nameLabels: Label[] = [];
+    private readonly nameBgs: Node[] = [];
+    private readonly starBoxes: Node[] = [];
+    private highlightBox!: Node;
+    private highlightLeft = 0;
+    private fadeBox!: Node;
+    private fadeOpacity!: UIOpacity;
+    private fadeLeft = 0;
+    private fadeTotal = 0.5;
+    private placeholder!: Node;
+    private placeholderTitle!: Label;
+    private placeholderTag!: Label;
+    private placeholderHint!: Label;
+    /** 進場景時的生活技能場景台詞（PROG-2-10470） */
+    private sceneLineLabel!: Label;
+    private sceneLineBg!: Node;
+    private sceneLineLeft = 0;
+    private btnSlot!: Node;
+    private btnSeason!: Node;
+    private btnSlotLabel!: Label;
+    private btnSeasonLabel!: Label;
+    /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
+    private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
+    /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
+    private practiceSceneId = '';
+    private statsLabel!: Label;
+    private statsAcc = 0;
+    private sortAcc = 0;
+
+    private actors: Actor[] = [];
+    private pairIds: Array<{ id: number; a: Actor; b: Actor }> = [];
+    private sizeW = 0;
+    private sizeH = 0;
+    private maxPairs = 0;
+
+    /** 由 LifeProtoEntry 呼叫：傳入翻譯函式與離開回呼，然後建好全部節點 */
+    public init(t: Translate, onExit: () => void, options: StreetSceneOptions = {}): void {
+        this.t = t;
+        this.onExit = onExit;
+        this.opts = options;
+        this.buildAll();
+    }
+
+    // ───────────────────────────── 建構 ─────────────────────────────
+
+    private buildAll(): void {
+        const cfg = this.cfg;
+        const root = this.node;
+        const ui = root.getComponent(UITransform) ?? root.addComponent(UITransform);
+        ui.setAnchorPoint(0.5, 0.5);
+        const widget = root.getComponent(Widget) ?? root.addComponent(Widget);
+        widget.isAlignLeft = widget.isAlignRight = widget.isAlignTop = widget.isAlignBottom = true;
+        widget.left = widget.right = widget.top = widget.bottom = 0;
+        widget.alignMode = Widget.AlignMode.ALWAYS;
+        widget.updateAlignment();
+        const size = ui.contentSize;
+        this.w = size.width || 1920;
+        this.h = size.height || 1080;
+
+        this.lifeData = filterStreetData({
+            profiles: profileJson as unknown as LifeData['profiles'],
+            factors: factorsJson as unknown as LifeData['factors'],
+            scenes: scenesJson as unknown as LifeData['scenes'],
+            roster: this.opts.roster
+                ? { schema: 'life-roster.v1', includeKinds: ['retainer', 'visitor'], generals: this.opts.roster.lifeRoster }
+                : rosterJson as unknown as LifeData['roster'],
+        }, cfg.venues);
+        this.states = defaultStatesFromRoster(this.lifeData);
+        this.quarter = cfg.clock.startQuarter;
+        this.slotSeq = cfg.clock.startSlotSeq;
+
+        // 世界層（以畫面中心為原點）
+        this.worldNode = newUiNode('LifeWorld', root);
+        this.worldNode.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        this.artNode = makeBox(this.worldNode, 'SceneArt', new Color(255, 255, 255, 255));
+        this.artSprite = this.artNode.getComponent(Sprite)!;
+        this.artNode.active = false;
+        this.skyBox = makeBox(this.worldNode, 'Sky', hexToColor('CFE6F5'));
+        this.skyBox.on(Node.EventType.TOUCH_START, () => undefined); // 擋住底下大廳的點擊
+        this.skyBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => this.onStreetTap(e));
+        this.groundBox = makeBox(this.worldNode, 'Ground', hexToColor(cfg.ground.spring));
+        this.tint.add(this.skyBox, hexToColor('CFE6F5'));
+        this.tint.add(this.groundBox, hexToColor(cfg.ground.spring));
+
+        this.symbols = new QSymbolView(this.worldNode, parseSymbolData(symbolJson), cfg.tier);
+        const dotFrame = this.symbols.frameOf('dot');
+        // 讓符號層在最上面：先建底圖，再把符號層與角色層排在後面
+        this.buildVenues(dotFrame);
+        this.starsLayer = this.makeLayer('Stars');
+        for (let i = 0; i < STAR_COUNT; i++) this.starBoxes.push(makeBox(this.starsLayer, `Star${i}`, new Color(255, 255, 240, 230), dotFrame));
+        this.snowLayer.setSiblingIndex(this.worldNode.children.length - 1);
+        this.glowLayer.setSiblingIndex(this.worldNode.children.length - 1);
+        this.actorLayer = newUiNode('Actors', this.worldNode);
+        this.symbols.container.setSiblingIndex(this.worldNode.children.length - 1);
+
+        this.highlightBox = makeBox(this.worldNode, 'Highlight', new Color(255, 240, 120, 0));
+        this.highlightBox.addComponent(UIOpacity).opacity = 0;
+        this.highlightBox.active = false;
+
+        // 疊層＋調色
+        const table = parseLightingTable(lightingJson);
+        this.overlayLoader = new LayerOverlayLoader({
+            lights_atlas: this.glowLayer,
+            stars: this.starsLayer,
+            overlay_winter_snow: this.snowLayer,
+        });
+        this.overlays = new OverlayLifecycle(table, this.overlayLoader);
+        const lightTargets = [
+            new OpacityLightTarget(this.glowLayer.getComponent(UIOpacity)!),
+            new OpacityLightTarget(this.starsLayer.getComponent(UIOpacity)!),
+        ];
+        this.lighting = new SceneLightingController(table, {
+            tintTargets: [this.tint as ILightingTintTarget],
+            lightTargets,
+            lifecycle: this.overlays,
+        });
+
+        // 動畫管理器、Q 頭
+        const budget = budgetJson as unknown as QAnimBudget;
+        this.anim = new QAnimManager(clipsJson as unknown as QClipLibrary, budget, { tier: cfg.tier });
+        this.headPool = createQHeadPool(budget.tiers[cfg.tier].maxActors + budget.poolSpare);
+
+        // 場景面板（WP4）
+        this.registry = new SceneRegistry();
+        this.service = new SceneSwitchService(this.registry);
+        this.panelCtrl = new ScenePanelController({
+            registry: this.registry,
+            service: this.service,
+            resolver: new FindPersonResolver(this.registry),
+            roster: () => this.findRoster(),
+            intel: () => cfg.intel,
+            onBackToLobby: () => this.onExit(),
+        });
+        this.service.switchTo(this.registry.defaultSceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+
+        // 佔位底圖（非市井大街場景）與淡入淡出蓋板
+        this.buildPlaceholder();
+        this.panel = new LifePanelView(root, this.panelCtrl, {
+            t: this.t,
+            onSwitched: (r) => this.onSwitched(r),
+            onOpenChange: (open) => { if (this.btnBack) this.btnBack.active = sceneLobbyBackVisible(open); },
+        });
+        this.buildDebugBar();
+        if (!this.opts.visit) this.buildLobbyBack();
+        this.fadeBox = makeBox(root, 'Fade', new Color(0, 0, 0, 255));
+        this.fadeOpacity = this.fadeBox.addComponent(UIOpacity);
+        this.fadeOpacity.opacity = 0;
+        this.fadeBox.active = false;
+
+        // 進入生活層：以當下時段與季度直接生成快照（不補算過去）
+        this.snapshot = buildSnapshot({ data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states });
+        this.relayout(true);
+        this.spawnActors();
+        this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
+        this.applyGround();
+        this.applySnapshot(true);
+        this.syncClockUi();
+        this.panel.setSize(this.w, this.h);
+        this.buildStreetExtras();
+        this.built = true;
+        this.startFirstVisit();
+        (globalThis as Record<string, unknown>)['__lifeProto'] = { stats: () => this.stats(), scene: this };
+    }
+
+    private makeLayer(name: string): Node {
+        const n = newUiNode(name, this.worldNode);
+        n.addComponent(UIOpacity).opacity = 0;
+        n.active = false;
+        return n;
+    }
+
+    private buildVenues(dotFrame: ReturnType<QSymbolView['frameOf']>): void {
+        const cfg = this.cfg;
+        const t = this.t;
+        this.snowLayer = this.makeLayer('Snow');
+        this.snowLayer.getComponent(UIOpacity)!.opacity = 255;
+        this.glowLayer = this.makeLayer('Glow');
+        for (let i = 0; i < cfg.venues.length; i++) {
+            const id = cfg.venues[i];
+            const yard = makeBox(this.worldNode, `Yard_${id}`, hexToColor(cfg.roadColor));
+            this.tint.add(yard, hexToColor(cfg.roadColor));
+            this.yardBoxes.push(yard);
+            const base = hexToColor(cfg.buildingColors[i % cfg.buildingColors.length]);
+            const body = makeBox(this.worldNode, `Body_${id}`, base);
+            this.tint.add(body, base);
+            this.buildBoxes.push(body);
+            const roofColor = new Color(Math.round(base.r * 0.7), Math.round(base.g * 0.7), Math.round(base.b * 0.7), 255);
+            const roof = makeBox(this.worldNode, `Roof_${id}`, roofColor);
+            this.tint.add(roof, roofColor);
+            this.roofBoxes.push(roof);
+            const nameBg = makeBox(body, 'NameBg', LABEL_BACKING_COLOR);
+            this.nameBgs.push(nameBg);
+            const lb = makeLabel(body, 'Name', 26, new Color(255, 255, 255, 255));
+            outlineLabel(lb);
+            lb.string = t(`life.scene.${id}`);
+            this.nameLabels.push(lb);
+            this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
+            this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
+        }
+    }
+
+    private buildPlaceholder(): void {
+        this.placeholder = makeBox(this.node, 'LifePlaceholder', new Color(58, 64, 82, 255));
+        this.placeholder.on(Node.EventType.TOUCH_START, () => undefined);
+        this.placeholder.on(Node.EventType.TOUCH_END, () => undefined);
+        this.placeholderTitle = makeLabel(this.placeholder, 'Title', 44, new Color(255, 255, 255, 255));
+        this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
+        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(190, 200, 220, 255));
+        this.placeholder.active = false;
+        this.sceneLineBg = makeBox(this.node, 'SceneLineBg', LABEL_BACKING_COLOR);
+        this.sceneLineBg.active = false;
+        this.sceneLineLabel = makeLabel(this.node, 'SceneLine', 30, new Color(255, 240, 190, 255));
+        outlineLabel(this.sceneLineLabel);
+        this.sceneLineLabel.node.active = false;
+    }
+
+    private buildDebugBar(): void {
+        const mk = (name: string, onTap: () => void): { box: Node; label: Label } => {
+            const box = makeBox(this.node, name, new Color(70, 110, 170, 235));
+            const label = makeLabel(box, 'Text', 24, new Color(255, 255, 255, 255));
+            box.on(Node.EventType.TOUCH_END, onTap);
+            return { box, label };
+        };
+        const a = mk('LifeDbgSlot', () => this.advanceSlot(true));
+        const b = mk('LifeDbgSeason', () => this.advanceSeason());
+        this.btnSlot = a.box;
+        this.btnSlotLabel = a.label;
+        this.btnSeason = b.box;
+        this.btnSeasonLabel = b.label;
+        // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
+        this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
+            const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
+            const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
+            label.string = this.t(spot.labelKey);
+            node.active = false;
+            node.on(Node.EventType.TOUCH_END, () => this.onPracticeSpot(spot));
+            return { node, label, spot };
+        });
+        const sbox = newUiNode('LifeStats', this.node);
+        this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
+    }
+
+    // ───────────────────────────── 武將 ─────────────────────────────
+
+    private spawnActors(): void {
+        const cfg = this.cfg;
+        const ids = this.states.map((s) => s.generalId);
+        ids.forEach((id, i) => {
+            const view = this.headPool.acquire();
+            if (!view) return;
+            for (const n of [view.root, view.shadow, view.head]) n.layer = this.worldNode.layer;
+            view.seed = (i + 1) * 7919 + 13;
+            view.focusDistance = i;
+            view.setup(hexToColor(cfg.headColors[i % cfg.headColors.length]), this.layout.headH);
+            view.root.active = true;
+            this.actorLayer.addChild(view.root);
+            const handle = this.anim.register(view);
+            if (handle === INVALID_HANDLE) {
+                this.headPool.release(view);
+                return;
+            }
+            this.anim.play(handle, 'idle');
+            const symId = this.symbols.system.addHead({ x: 0, y: 0, size: this.layout.headH, activity: null, seed: id });
+            this.actors.push({
+                id, index: i, view, handle, symId, walker: createWalker(0, 0), sceneId: '', cellIndex: 0,
+                activity: null, arrived: true, clip: 'idle', dir: 1,
+            });
+        });
+        // 兩人聊天符號：最多每個場景一個，預留池（想同時有幾組由人數決定）
+        this.maxPairs = Math.floor(this.actors.length / 2);
+    }
+
+    /** 依快照決定每個人站哪個場景；initial＝直接站定，之後＝走過去 */
+    private applySnapshot(initial: boolean): void {
+        const snap = this.snapshot;
+        if (!snap) return;
+        const slot = slotOfSeq(this.slotSeq);
+        const byScene: Record<string, Actor[]> = {};
+        for (const a of this.actors) {
+            const sceneId = snap.choices[a.id]?.sceneId ?? this.cfg.venues[0];
+            const cell = cellOf(this.layout, sceneId) ?? this.layout.cells[0];
+            const sid = cell.sceneId;
+            (byScene[sid] = byScene[sid] ?? []).push(a);
+        }
+        for (const sid of Object.keys(byScene)) {
+            const group = byScene[sid].slice().sort((x, y) => (x.id < y.id ? -1 : 1));
+            const cell = cellOf(this.layout, sid)!;
+            group.forEach((a, gi) => {
+                const p = standPoint(cell.yard, this.layout.headH, gi, group.length, a.id);
+                const moved = a.sceneId !== sid;
+                a.sceneId = sid;
+                a.cellIndex = cell.index;
+                if (initial) {
+                    a.walker = createWalker(p.x, p.y);
+                    a.arrived = true;
+                } else if (moved) {
+                    setWalkTarget(a.walker, p.x, p.y);
+                    a.arrived = false;
+                }
+                const act = activityOf(this.cfg, sid, slot);
+                if (a.arrived) this.setActivity(a, act);
+                else this.setActivity(a, null);
+            });
+        }
+        this.refreshPairs();
+    }
+
+    private setActivity(a: Actor, activity: string | null): void {
+        if (a.activity === activity) return;
+        a.activity = activity;
+        this.symbols.system.setHeadActivity(a.symId, activity);
+    }
+
+    private refreshPairs(): void {
+        for (const p of this.pairIds) this.symbols.system.remove(p.id);
+        this.pairIds = [];
+        const slot = slotOfSeq(this.slotSeq);
+        const scenes: Record<string, string> = {};
+        for (const a of this.actors) if (a.arrived) scenes[a.id] = a.sceneId;
+        const counts = countByScene(scenes);
+        for (const sid of Object.keys(counts)) {
+            if (counts[sid] < 2 || this.pairIds.length >= this.maxPairs) continue;
+            if (activityOf(this.cfg, sid, slot) !== this.cfg.defaultActivity) continue;
+            const group = this.actors.filter((a) => a.arrived && a.sceneId === sid);
+            const id = this.symbols.system.addPair(this.cfg.pairKind, 0, 0, this.layout.headH);
+            this.pairIds.push({ id, a: group[0], b: group[1] });
+        }
+    }
+
+    private findRoster(): FindPersonEntry[] {
+        const snap = this.snapshot;
+        const symbolOf = (act: string): string => symbolJson.activities[act as keyof typeof symbolJson.activities]?.symbol ?? 'S50';
+        return this.actors.map((a) => ({
+            generalId: a.id,
+            name: this.nameOf(a.id),
+            pinyin: a.id.replace(/_/g, ''),
+            faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction ?? '',
+            office: '',
+            friendship: (a.index * 17) % 60 - 10,
+            hasBond: a.index % 4 === 0,
+            sceneId: snap?.choices[a.id]?.sceneId ?? a.sceneId,
+            activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
+        }));
+    }
+
+    // ───────────────────────────── 首訪任務（大廳「出去逛逛」入口） ─────────────────────────────
+
+    private nameOf(id: string): string {
+        return this.opts.roster?.names[id] ?? this.cfg.names[id] ?? id;
+    }
+
+    private candidateOf(id: string): StreetCandidate | undefined {
+        return this.opts.roster?.candidates.find((c) => c.id === id);
+    }
+
+    /** 生活層原型（非市井大街）的返回大廳鈕；位置由 relayout 放在右下角 */
+    private buildLobbyBack(): void {
+        const btn = makeBox(this.node, 'LifeBackToLobby', new Color(70, 110, 170, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.entry.back');
+        btn.on(Node.EventType.TOUCH_END, () => this.onExit());
+        this.btnBack = btn;
+        this.btnBackLabel = label;
+    }
+
+    /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */
+    private buildStreetExtras(): void {
+        if (!this.opts.visit) return;
+        const btn = makeBox(this.node, 'StreetBackToLobby', new Color(70, 110, 170, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.street_entry.back');
+        btn.on(Node.EventType.TOUCH_END, () => this.onExit());
+        this.btnBack = btn;
+        this.btnBackLabel = label;
+        this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
+        this.relayout();
+        // 淡入蓋板留在最上面
+        this.fadeBox.setSiblingIndex(this.node.children.length - 1);
+    }
+
+    private startFirstVisit(): void {
+        const visit = this.opts.visit;
+        const hud = this.hud;
+        const roster = this.opts.roster;
+        if (!visit || !hud || !roster) return;
+        if (visit.phase === 'locked' && this.opts.facts) visit.tryStartEscort(this.opts.facts, roster.candidates);
+        if (visit.phase === 'escort') this.beginEscort(visit, hud, roster);
+        hud.refresh((id) => this.nameOf(id));
+        saveStreetFirstVisit(visit);
+    }
+
+    private beginEscort(visit: StreetFirstVisit, hud: StreetFirstVisitHud, roster: StreetRoster): void {
+        const guide = this.actors.find((a) => a.id === visit.state.guideId);
+        if (!guide) {
+            // 帶路的人這次沒排進畫面：直接當逛完
+            this.finishEscort(visit, hud, roster);
+            return;
+        }
+        const points: Vec3[] = [];
+        for (const stop of DEFAULT_STREET_FIRST_VISIT_CONFIG.escort.stops) {
+            const cell = cellOf(this.layout, stop);
+            if (cell) points.push(new Vec3(cell.yard.x + cell.yard.w / 2, cell.yard.y + cell.yard.h * 0.4, 0));
+        }
+        const gender = this.candidateOf(guide.id)?.gender ?? 'm';
+        hud.showLine(this.t(streetLineKey('life.street_first.guide_intro', gender)));
+        this.escortActor = guide;
+        guide.arrived = true;
+        this.setActivity(guide, null);
+        hud.startEscort(guide.view.root, points, () => this.finishEscort(visit, hud, roster));
+    }
+
+    private finishEscort(visit: StreetFirstVisit, hud: StreetFirstVisitHud, roster: StreetRoster): void {
+        const guide = this.escortActor;
+        this.escortActor = null;
+        if (guide) {
+            guide.walker = createWalker(guide.view.root.position.x, guide.view.root.position.y);
+            guide.clip = '';
+            guide.arrived = true;
+        }
+        const done = visit.finishEscort(roster.candidates);
+        saveStreetFirstVisit(visit);
+        hud.refresh((id) => this.nameOf(id));
+        if (done) this.onVisitCompleted(visit, hud);
+    }
+
+    /** 點到大街上的武將：目標且還沒找到的算「找到」，其他只顯示一句提示 */
+    private onStreetTap(e: EventTouch): void {
+        const visit = this.opts.visit;
+        const hud = this.hud;
+        if (!visit || !hud || visit.phase !== 'searching') return;
+        const ui = this.node.getComponent(UITransform);
+        if (!ui) return;
+        const loc = e.getUILocation();
+        const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
+        const hit = this.actorAt(local.x, local.y);
+        if (!hit) return;
+        const name = this.nameOf(hit.id);
+        const res = visit.markFound(hit.id);
+        if (!res.newlyFound) {
+            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_entry.not_target', name));
+            return;
+        }
+        const gender = this.candidateOf(hit.id)?.gender ?? 'm';
+        hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
+        hud.refresh((id) => this.nameOf(id));
+        this.flashActor(hit);
+        saveStreetFirstVisit(visit);
+        if (res.completed) this.onVisitCompleted(visit, hud);
+    }
+
+    private flashActor(a: Actor): void {
+        const h = this.layout.headH;
+        placeBox(this.highlightBox, a.walker.x - h, a.walker.y - h * 0.3, h * 2, h * 2);
+        setBoxColor(this.highlightBox, new Color(255, 240, 120, 255));
+        this.highlightBox.active = true;
+        this.highlightLeft = 1.6;
+    }
+
+    private actorAt(x: number, y: number): Actor | null {
+        const h = this.layout.headH;
+        let best: Actor | null = null;
+        let bestD = Infinity;
+        for (const a of this.actors) {
+            const dx = x - a.walker.x;
+            const dy = y - (a.walker.y + h * 0.6);
+            if (Math.abs(dx) > h * 0.9 || Math.abs(dy) > h * 1.1) continue;
+            const d = dx * dx + dy * dy;
+            if (d < bestD) { best = a; bestD = d; }
+        }
+        return best;
+    }
+
+    private onVisitCompleted(visit: StreetFirstVisit, hud: StreetFirstVisitHud): void {
+        hud.showComplete();
+        const claim = this.opts.claimReward;
+        const guideGender = this.candidateOf(visit.state.guideId ?? '')?.gender ?? 'm';
+        const giftLine = this.t(streetLineKey('life.street_first.gift_unlocked', guideGender));
+        if (!claim) { hud.showLine(giftLine); return; }
+        void claim().then((r) => {
+            if (r.ok && !r.replayed && r.silver > 0) hud.showLine(this.t('life.street_entry.reward', String(r.silver)));
+            hud.showLine(giftLine);
+        });
+    }
+
+    /** 驗收用：武將目前在畫面上的位置（UI 座標：原點左下，與 EventTouch.getUILocation 同一套） */
+    public debugActorUiPoint(id: string): { x: number; y: number } | null {
+        const a = this.actors.find((x) => x.id === id);
+        if (!a) return null;
+        return { x: a.walker.x + this.w / 2, y: a.walker.y + this.layout.headH * 0.6 + this.h / 2 };
+    }
+
+    /** 驗收用：首訪任務目前狀態與提示字 */
+    public debugVisit(): { phase: string; found: number; required: number; targets: string[]; foundIds: string[]; guide: string | null; toast: string } | null {
+        const v = this.opts.visit;
+        if (!v) return null;
+        const s = v.state;
+        return { phase: s.phase, found: s.foundIds.length, required: s.targetIds.length, targets: [...s.targetIds], foundIds: [...s.foundIds], guide: s.guideId, toast: this.hud?.toastText ?? '' };
+    }
+
+    // ───────────────────────────── 時鐘、切換 ─────────────────────────────
+
+    private advanceSlot(manual: boolean): void {
+        this.slotSeq++;
+        this.recompute(manual);
+    }
+
+    private advanceSeason(): void {
+        this.quarter++;
+        this.slotSeq = slotOfSeq(this.slotSeq) - 1; // 換季時段序號歸零，但保留目前時段讓畫面不跳
+        this.lighting.setQuarter(this.quarter);
+        this.applyGround();
+        this.recompute(true, true);
+    }
+
+    private recompute(manual: boolean, seasonChanged = false): void {
+        this.snapshot = buildSnapshot({
+            data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
+        });
+        if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
+        this.autoAcc = 0;
+        this.applySnapshot(false);
+        this.syncClockUi();
+    }
+
+    private syncClockUi(): void {
+        const season = (seasonOfQuarter(this.quarter) as LightingSeason);
+        const seasonNo = ['spring', 'summer', 'autumn', 'winter'].indexOf(season) + 1;
+        this.panelCtrl.setClock(seasonNo, slotOfSeq(this.slotSeq) - 1);
+        this.panel.refresh();
+        this.btnSlotLabel.string = this.t('life.proto.btn.slot', this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`));
+        this.btnSeasonLabel.string = this.t('life.proto.btn.season', this.t(`life.panel.season.${seasonNo}`));
+    }
+
+    private applyGround(): void {
+        const season = seasonOfQuarter(this.quarter);
+        this.tint.setBase(this.groundBox, hexToColor(this.cfg.ground[season]));
+    }
+
+    private onSwitched(r: SceneSwitchResult): void {
+        const area = r.areaId;
+        this.practiceSceneId = r.sceneId;
+        this.refreshPracticeSpots();
+        this.showSceneLine(r.sceneId);
+        this.fadeTotal = Math.max(0.1, r.transitionSec);
+        this.fadeLeft = this.fadeTotal;
+        this.fadeBox.active = true;
+        this.fadeOpacity.opacity = 200;
+        if (area === 'mkt') {
+            this.placeholder.active = false;
+            const cell = cellOf(this.layout, r.sceneId);
+            if (cell) this.flashCell(cell.index);
+        } else {
+            this.placeholder.active = true;
+            this.placeholderTitle.string = this.t(`life.scene.${r.sceneId}`);
+            this.placeholderTag.string = this.t('life.scene.underConstruction');
+            this.placeholderHint.string = this.t('life.scene.placeholderHint');
+        }
+        // 放在佔位判斷之後：有底圖（同步快取或已載入）時蓋過佔位板
+        this.applySceneArt(r.sceneId);
+    }
+
+    /** 進場景：場景內有武將且其生活技能夠等級時，顯示該技能的場景台詞；否則不顯示。 */
+    private showSceneLine(sceneId: string): void {
+        const present = this.actors.find((a) => a.arrived && a.sceneId === sceneId);
+        let key: string | null = null;
+        if (present) {
+            let skillLevels: Record<string, number> = {};
+            try { skillLevels = services().session.lifeSkills.levels(this.realIdOfActor(present.id)); } catch { skillLevels = {}; }
+            const gender: LineGender = this.candidateOf(present.id)?.gender === 'f' ? 'female' : 'male';
+            const pick = pickSceneLine(DEFAULT_SKILL_SCENE_LINES, DEFAULT_GENERIC_SCENE_LINES,
+                { sceneId, personality: 'Loyal', skillLevels, gender }, Math.random);
+            key = pick?.key ?? null;
+        }
+        if (key === null) { this.hideSceneLine(); this.sceneLineLeft = 0; return; }
+        this.sceneLineLabel.string = this.t(key);
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 4;
+    }
+
+    private hideSceneLine(): void {
+        this.sceneLineLabel.node.active = false;
+        this.sceneLineBg.active = false;
+    }
+
+    private flashCell(index: number): void {
+        const cell = this.layout.cells[index];
+        placeBox(this.highlightBox, cell.cell.x, cell.cell.y, cell.cell.w, cell.cell.h);
+        setBoxColor(this.highlightBox, new Color(255, 240, 120, 255));
+        this.highlightBox.active = true;
+        this.highlightLeft = 1.6;
+    }
+
+    // ───────────────────────────── 版面 ─────────────────────────────
+
+    private relayout(first = false): void {
+        const w = this.w;
+        const h = this.h;
+        this.layout = layoutStreet(w, h, this.cfg);
+        const L = this.layout;
+        placeBox(this.artNode, -w / 2, -h / 2, w, h);
+        placeBox(this.skyBox, -w / 2, -h / 2, w, h);
+        placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
+        L.cells.forEach((c, i) => {
+            placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
+            const b = c.building;
+            placeBox(this.buildBoxes[i], b.x, b.y, b.w, b.h);
+            // 名字放建築上半，下半留給夜間窗光；深色底條與文字同一矩形，左右各留 6%
+            const nameW = b.w * 0.88;
+            const nameH = b.h * 0.3;
+            placeBox(this.nameBgs[i], b.w * 0.06, b.h * 0.42 - nameH / 2, nameW, nameH);
+            fitLabel(this.nameLabels[i], nameW, nameH, 0);
+            this.nameLabels[i].node.setPosition(b.w / 2, b.h * 0.42, 0);
+            const roofH = b.h * 0.22;
+            placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
+            placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
+            const g = Math.min(b.w, b.h) * 0.28;
+            placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
+        });
+        this.starBoxes.forEach((s, i) => {
+            const u = ((i * 0.6180339) % 1);
+            const v = ((i * 0.3819660 + 0.11) % 1);
+            const sz = 6 + (i % 3) * 3;
+            placeBox(s, -w / 2 + u * w, h / 2 - h * 0.1 * v - sz, sz, sz);
+        });
+        this.symbols.system.setFocus(0, 0, w);
+        if (!first) {
+            for (const a of this.actors) a.view.setup(hexToColor(this.cfg.headColors[a.index % this.cfg.headColors.length]), L.headH);
+        }
+        // 全屏蓋板
+        placeBox(this.placeholder, -w / 2, -h / 2, w, h);
+        fitLabel(this.placeholderTitle, w, h * 0.12, 0);
+        this.placeholderTitle.node.setPosition(0, h * 0.56, 0);
+        fitLabel(this.placeholderTag, w, h * 0.1, 0);
+        this.placeholderTag.node.setPosition(0, h * 0.44, 0);
+        fitLabel(this.placeholderHint, w, h * 0.08, 0);
+        this.placeholderHint.node.setPosition(0, h * 0.36, 0);
+        // 台詞條：置中於畫面下方，寬 84%、高 6.5%，底條與文字同矩形
+        const lineW = w * 0.84;
+        const lineH = h * 0.065;
+        placeBox(this.sceneLineBg, -lineW / 2, -h * 0.4 - lineH / 2, lineW, lineH);
+        fitLabel(this.sceneLineLabel, lineW, lineH, 0);
+        this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
+        if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
+        for (const ps of this.practiceSpots) {
+            const sx = -w / 2 + ps.spot.x * w;
+            const sy = -h / 2 + ps.spot.y * h;
+            placeBox(ps.node, sx, sy, ps.spot.w * w, ps.spot.h * h);
+            fitLabel(ps.label, ps.spot.w * w, ps.spot.h * h, 4);
+        }
+        this.hud?.layout(w, h);
+        if (this.btnBack && this.btnBackLabel) {
+            // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            placeBox(this.btnBack, w / 2 - bw - w * 0.02, -h / 2 + h * 0.03, bw, bh);
+            fitLabel(this.btnBackLabel, bw, bh, 6);
+        }
+        // 除錯按鈕：左上，高 ≥ 56
+        const bh = Math.max(56, h * 0.06);
+        const bw = Math.max(220, Math.min(w * 0.22, 300));
+        const gap = 10;
+        const x0 = -w / 2 + w * 0.02;
+        const y0 = h / 2 - h * 0.03 - bh;
+        if (this.btnSlot) {
+            placeBox(this.btnSlot, x0, y0, bw, bh);
+            fitLabel(this.btnSlotLabel, bw, bh, 6);
+            placeBox(this.btnSeason, x0 + bw + gap, y0, bw, bh);
+            fitLabel(this.btnSeasonLabel, bw, bh, 6);
+            const sb = this.statsLabel.node.parent!;
+            placeBox(sb, x0, y0 - 40, Math.max(300, w * 0.4), 34);
+            fitLabel(this.statsLabel, Math.max(300, w * 0.4), 34, 4);
+        }
+    }
+
+    /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
+    private onPracticeSpot(spot: PracticeSpot): void {
+        if (this.node.getChildByName('LifeSkillPractice')) return;
+        if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
+        // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
+        const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
+        // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
+        const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
+        if (!generalId) {
+            // 沒人可練：給一句提示，免得點了沒反應（PROG-2-10555 實拍發現）
+            this.showHintLine(this.t('life.practice.noPerson'));
+            return;
+        }
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+    }
+
+    /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
+    private realIdOfActor(lifeId: string): string {
+        return this.opts.roster?.realIdOf[lifeId] ?? realGeneralKeyOf(lifeId);
+    }
+
+    /** 底部提示條（沿用台詞條）：幾秒後自動收起 */
+    private showHintLine(text: string): void {
+        this.sceneLineLabel.string = text;
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 3;
+    }
+
+    private refreshPracticeSpots(): void {
+        for (const ps of this.practiceSpots) ps.node.active = ps.spot.sceneId === this.practiceSceneId;
+    }
+
+    /** 回到某格的站位（換尺寸時） */
+    private reseatActors(): void {
+        const byScene: Record<string, Actor[]> = {};
+        for (const a of this.actors) (byScene[a.sceneId] = byScene[a.sceneId] ?? []).push(a);
+        for (const sid of Object.keys(byScene)) {
+            const cell = cellOf(this.layout, sid);
+            if (!cell) continue;
+            const group = byScene[sid].slice().sort((x, y) => (x.id < y.id ? -1 : 1));
+            group.forEach((a, gi) => {
+                const p = standPoint(cell.yard, this.layout.headH, gi, group.length, a.id);
+                a.cellIndex = cell.index;
+                a.walker = createWalker(p.x, p.y);
+                a.arrived = true;
+            });
+        }
+    }
+
+    // ───────────────────────────── 每幀 ─────────────────────────────
+
+    public update(dt: number): void {
+        if (this.sceneLineLeft > 0) {
+            this.sceneLineLeft -= dt;
+            if (this.sceneLineLeft <= 0) this.hideSceneLine();
+        }
+        if (!this.built) return;
+        dt = Math.min(dt, 0.1);
+        const ui = this.node.getComponent(UITransform)!;
+        const cs = ui.contentSize;
+        if (cs.width > 0 && cs.height > 0 && (Math.abs(cs.width - this.w) > 0.5 || Math.abs(cs.height - this.h) > 0.5)) {
+            this.w = cs.width;
+            this.h = cs.height;
+            this.relayout();
+            this.reseatActors();
+            this.panel.setSize(this.w, this.h);
+            this.syncClockUi();
+        }
+
+        // 自動換時段（規格：生活層每時段 90 秒）
+        if (this.cfg.clock.autoAdvance) {
+            this.autoAcc += dt;
+            if (this.autoAcc >= SLOT_REAL_SECONDS) this.advanceSlot(false);
+        }
+
+        this.hud?.tick(dt);
+        this.stepActors(dt);
+        this.anim.update(dt);
+        this.symbols.tick(dt);
+        this.lighting.update(dt);
+        this.updateOverlays(dt);
+
+        this.sortAcc += dt;
+        if (this.sortAcc > 0.3) {
+            this.sortAcc = 0;
+            this.sortActors();
+            // 大廳後掛的面板（開場信等）會被拉到最上層；生活層是全螢幕疊層，要一直留在最上面
+            const parent = this.node.parent;
+            if (parent && this.node.getSiblingIndex() !== parent.children.length - 1) this.node.setSiblingIndex(parent.children.length - 1);
+        }
+        this.statsAcc += dt;
+        if (this.statsAcc > 0.4) {
+            this.statsAcc = 0;
+            const s = this.stats();
+            this.statsLabel.string = this.t('life.proto.stats', String(s.headsAlive), String(s.symbolHeads), String(s.symbolSprites));
+        }
+    }
+
+    private stepActors(dt: number): void {
+        const L = this.layout;
+        const cfg = this.cfg;
+        const slot = slotOfSeq(this.slotSeq);
+        let arrivedAny = false;
+        for (const a of this.actors) {
+            if (a === this.escortActor) {
+                // 帶路中：位置由首訪 HUD 控制，這裡只同步走路動作與符號位置
+                const p = a.view.root.position;
+                if (p.x !== a.walker.x) a.dir = p.x < a.walker.x ? -1 : 1;
+                a.walker.x = p.x;
+                a.walker.y = p.y;
+                if (a.clip !== 'walk') { a.clip = 'walk'; this.anim.play(a.handle, 'walk'); }
+                this.anim.setFacing(a.handle, a.dir);
+                this.symbols.system.move(a.symId, p.x, p.y + L.headH * 1.45, L.headH);
+                continue;
+            }
+            const cell = L.cells[a.cellIndex];
+            const stationary = isStationary(activityOf(cfg, a.sceneId, slot)) && a.arrived;
+            const before = a.walker.phase;
+            stepWalker(a.walker, dt, {
+                speed: a.arrived ? cfg.walk.speedPxPerSec : cfg.walk.transitSpeedPxPerSec,
+                idleMinSec: cfg.walk.idleMinSec,
+                idleMaxSec: cfg.walk.idleMaxSec,
+                stationary,
+                yard: cell.yard,
+                headH: L.headH,
+                wanderPx: cell.cell.w * cfg.walk.wanderRel,
+                seed: a.id,
+            });
+            if (!a.arrived && before === 'walk' && a.walker.phase === 'idle') {
+                a.arrived = true;
+                arrivedAny = true;
+                this.setActivity(a, activityOf(cfg, a.sceneId, slot));
+            }
+            const wantClip = a.walker.phase === 'walk' ? (a.arrived ? 'walk' : 'run') : (stationary ? 'sit' : 'idle');
+            if (wantClip !== a.clip) {
+                a.clip = wantClip;
+                this.anim.play(a.handle, wantClip);
+            }
+            if (a.walker.dir !== a.dir) {
+                a.dir = a.walker.dir;
+                this.anim.setFacing(a.handle, a.dir);
+            }
+            a.view.root.setPosition(a.walker.x, a.walker.y, 0);
+            this.symbols.system.move(a.symId, a.walker.x, a.walker.y + L.headH * 1.45, L.headH);
+        }
+        if (arrivedAny) this.refreshPairs();
+        for (const p of this.pairIds) {
+            const mx = (p.a.walker.x + p.b.walker.x) / 2;
+            const my = Math.max(p.a.walker.y, p.b.walker.y) + L.headH * 2.4;
+            this.symbols.system.move(p.id, mx, my, L.headH);
+        }
+    }
+
+    private sortActors(): void {
+        const sorted = this.actors.slice().sort((x, y) => y.walker.y - x.walker.y);
+        sorted.forEach((a, i) => { if (a.view.root.getSiblingIndex() !== i) a.view.root.setSiblingIndex(i); });
+    }
+
+    private updateOverlays(dt: number): void {
+        if (this.highlightLeft > 0) {
+            this.highlightLeft -= dt;
+            const k = Math.max(0, this.highlightLeft / 1.6);
+            const pulse = 0.5 + 0.5 * Math.sin(this.highlightLeft * 10);
+            this.highlightBox.getComponent(UIOpacity)!.opacity = Math.round(150 * k * pulse);
+            if (this.highlightLeft <= 0) this.highlightBox.active = false;
+        }
+        if (this.fadeLeft > 0) {
+            this.fadeLeft -= dt;
+            const k = Math.max(0, this.fadeLeft / this.fadeTotal);
+            this.fadeOpacity.opacity = Math.round(200 * k);
+            if (this.fadeLeft <= 0) this.fadeBox.active = false;
+        }
+    }
+
+    // ───────────────────────────── 證據用統計 ─────────────────────────────
+
+    public stats(): {
+        headsAlive: number; headsWalking: number; symbolHeads: number; symbolSprites: number; symbolPoolCreated: number;
+        headPoolCreated: number; pairs: number; rowNodes: number; shownRows: number; overlaysHeld: string[];
+        season: string; slot: number; quarter: number; scenes: Record<string, number>; activities: Record<string, number>;
+    } {
+        let walking = 0;
+        let symbolHeads = 0;
+        let sprites = 0;
+        const scenes: Record<string, number> = {};
+        const activities: Record<string, number> = {};
+        for (const a of this.actors) {
+            if (a.walker.phase === 'walk') walking++;
+            if (a.activity) {
+                symbolHeads++;
+                activities[a.activity] = (activities[a.activity] ?? 0) + 1;
+            }
+            sprites += this.symbols.system.spriteCountOf(a.symId);
+            scenes[a.sceneId] = (scenes[a.sceneId] ?? 0) + 1;
+        }
+        for (const p of this.pairIds) sprites += this.symbols.system.spriteCountOf(p.id);
+        return {
+            headsAlive: this.anim.stats.alive,
+            headsWalking: walking,
+            symbolHeads,
+            symbolSprites: sprites,
+            symbolPoolCreated: this.symbols.system.pool.created,
+            headPoolCreated: this.anim.getPoolInfo().created,
+            pairs: this.pairIds.length,
+            rowNodes: this.panel.rowNodeCount,
+            shownRows: this.panel.shownRowCount,
+            overlaysHeld: this.overlays.held(),
+            season: seasonOfQuarter(this.quarter),
+            slot: slotOfSeq(this.slotSeq),
+            quarter: this.quarter,
+            scenes,
+            activities,
+        };
+    }
+
+    /** 除錯／驗收用：直接設定時段（1～7）與季度 */
+    public debugSet(slot: number, quarter: number): void {
+        if (quarter !== this.quarter) {
+            this.quarter = quarter;
+            this.lighting.setQuarter(quarter);
+            this.applyGround();
+        }
+        this.slotSeq = slot - 1;
+        this.recompute(true, false);
+    }
+
+    /**
+     * 依 sceneId 載入底圖。已載同一張就直接沿用；換場景時釋放上一張。
+     * 缺圖或 sceneId 不合法時退回既有佔位背景，不報錯。
+     * 底圖載入後：隱藏佔位色塊（天空、地面、院落、建物），並蓋掉全屏佔位板。
+     */
+    private applySceneArt(sceneId: string): void {
+        const token = ++this.artToken;
+        const path = sceneArtPath(sceneId);
+        if (!path) { this.clearSceneArt(); return; }
+        if (path === this.artPath) { this.setArtVisible(true); return; }
+        resources.load(path, SpriteFrame, (err, frame) => {
+            if (!this.isValid || token !== this.artToken) {
+                if (!err && frame) resources.release(path, SpriteFrame);
+                return;
+            }
+            if (err || !frame) { this.clearSceneArt(); return; }
+            this.releaseSceneArt();
+            this.artPath = path;
+            this.artSprite.spriteFrame = frame;
+            this.setArtVisible(true);
+        });
+    }
+
+    private clearSceneArt(): void {
+        this.releaseSceneArt();
+        this.setArtVisible(false);
+    }
+
+    private releaseSceneArt(): void {
+        if (!this.artPath) return;
+        resources.release(this.artPath, SpriteFrame);
+        this.artPath = '';
+        this.artSprite.spriteFrame = null;
+    }
+
+    /** 底圖顯示時關掉佔位色塊的繪製（節點保留，點擊區域不變）；底圖隱藏時還原。 */
+    private setArtVisible(on: boolean): void {
+        this.artNode.active = on;
+        if (on && this.placeholder) this.placeholder.active = false;
+        const blocks = [this.skyBox, this.groundBox, ...this.yardBoxes, ...this.buildBoxes, ...this.roofBoxes];
+        for (const n of blocks) {
+            const sp = n?.getComponent(Sprite);
+            if (sp) sp.enabled = !on;
+        }
+    }
+
+    public onDestroy(): void {
+        this.releaseSceneArt();
+        const g = globalThis as Record<string, unknown>;
+        if (g['__lifeProto'] && (g['__lifeProto'] as { scene?: unknown }).scene === this) delete g['__lifeProto'];
+        for (const a of this.actors) {
+            this.symbols?.system.remove(a.symId);
+            this.anim?.unregister(a.handle);
+            a.view.root.removeFromParent();
+            this.headPool?.release(a.view);
+        }
+        this.actors.length = 0;
+        this.overlays?.releaseAll();
+        this.symbols?.dispose();
+    }
+}

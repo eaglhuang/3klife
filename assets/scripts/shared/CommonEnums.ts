@@ -34,14 +34,20 @@ export enum TerrainType {
 /** encounters.json 中的地形配置：terrain[lane][depth] */
 export type TerrainGrid = TerrainType[][];
 
-/** 戰場天氣：規格六種（戰場適性系統.md §天氣適性定義）；值即規格代碼 */
+/**
+ * 戰場天氣：規格六種（戰場適性系統.md §天氣適性定義）；值即規格代碼。
+ * SNOW／SANDSTORM 為 PROG-2-10461 加入的視覺天氣，不在季節權重表內，目前只能由測試或 QA 注入出現；
+ * 戰鬥數值（命中、射程、傷害倍率）對它們都沒有設定，等同零加成。
+ */
 export enum Weather {
-    Clear   = "SUNNY",
-    Rain    = "RAINY",
-    Fog     = "FOG",
-    Windy   = "WINDY",
-    Night   = "NIGHT",
-    Thunder = "THUNDER",
+    Clear     = "SUNNY",
+    Rain      = "RAINY",
+    Fog       = "FOG",
+    Windy     = "WINDY",
+    Night     = "NIGHT",
+    Thunder   = "THUNDER",
+    Snow      = "SNOW",
+    Sandstorm = "SANDSTORM",
 }
 
 /** 舊資料的小寫代碼；snow / sandstorm 沒有規格對應，沿用既有暫定（雨 / 大風） */
@@ -94,6 +100,8 @@ export enum StatusEffect {
     Fortified = "fortified",
     /** 封射（縱深突襲，doc_spec_0309 §3，PROG-2-9368）：遠程部隊不能射擊 */
     NoShoot = "no-shoot",
+    /** 恐懼（PROG-2-10253，doc_spec_1361 §7.1）：攻擊傷害 ×FEAR_ATTACK_MULTIPLIER；不改移動與交戰對象（不碰五路對撞） */
+    Fear = "fear",
 }
 
 export enum SceneName {

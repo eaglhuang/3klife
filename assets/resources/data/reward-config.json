@@ -3,6 +3,13 @@
   "pools": [],
   "bundles": [
     {
+      "id": "BUNDLE_STREET_FIRST_VISIT",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 50 }],
+      "sources": ["life_street_first_visit"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_MILESTONE_KILL_100",
       "kind": "reward",
       "effects": [{ "kind": "item", "itemId": "ITEM_BATTLE_NOTE", "qty": 1, "itemSource": "TASK" }],
@@ -14,6 +21,34 @@
       "kind": "reward",
       "effects": [{ "kind": "item", "itemId": "ITEM_BATTLE_NOTE", "qty": 3, "itemSource": "TASK" }],
       "sources": ["milestone"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MERC_PARTING_1",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 300 }],
+      "sources": ["mercenary"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MERC_PARTING_2",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 800 }, { "kind": "item", "itemId": "ITEM_BATTLE_NOTE", "qty": 1, "itemSource": "EVENT" }],
+      "sources": ["mercenary"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MERC_PARTING_3",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 1500 }, { "kind": "item", "itemId": "ITEM_WINE_GREEN_PLUM", "qty": 1, "itemSource": "EVENT" }],
+      "sources": ["mercenary"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MERC_PARTING_4",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 3000 }, { "kind": "item", "itemId": "ITEM_WINE_DUKANG", "qty": 1, "itemSource": "EVENT" }, { "kind": "item", "itemId": "ITEM_BATTLE_NOTE", "qty": 2, "itemSource": "EVENT" }],
+      "sources": ["mercenary"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
@@ -126,6 +161,216 @@
       "kind": "reward",
       "effects": [{ "kind": "insight", "tier": "step", "friendship": 2 }],
       "sources": ["insight"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_1_Y1",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 2000 }, { "kind": "currency", "id": "gems", "amount": 150 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_1_Y2",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 2300 }, { "kind": "currency", "id": "gems", "amount": 160 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_1_Y3",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 2600 }, { "kind": "currency", "id": "gems", "amount": 170 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_1_Y4",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 2900 }, { "kind": "currency", "id": "gems", "amount": 180 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_1_Y5",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 3200 }, { "kind": "currency", "id": "gems", "amount": 190 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_2",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 1200 }, { "kind": "currency", "id": "gems", "amount": 100 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_3",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 1000 }, { "kind": "currency", "id": "gems", "amount": 80 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_RANK_4_10",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 500 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_YEAR_END_SURPRISE",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 500 }],
+      "sources": ["yearEnd"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_FIRST_BATTLE",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 150 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_FIRST_RECRUIT",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 100 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_FIRST_AFFAIRS",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 100 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_FIRST_TALK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 50 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_FIRST_SPOUSE",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 150 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_TOP3_SPRINT",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 100 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_SPRINT_CONSOLATION",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 20 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_TODDLER_BOND",
+      "kind": "reward",
+      "effects": [{ "kind": "childBond", "amount": 1 }],
+      "sources": ["fun01"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_2",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 2 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_3",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 3 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_4",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 4 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_BOND_5",
+      "kind": "reward",
+      "effects": [{ "kind": "spouseBond", "amount": 5 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_NICKNAME",
+      "kind": "reward",
+      "effects": [{ "kind": "prenatalNickname", "weight": 0.03 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_PF_ORPHAN_FRIEND",
+      "kind": "reward",
+      "effects": [{ "kind": "friendship", "amount": 2 }],
+      "sources": ["fun05"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MOONPARTY_GIFT_BRAVE",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
+      "sources": ["fun02"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MOONPARTY_GIFT_WISE",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
+      "sources": ["fun02"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MOONPARTY_GIFT_LOYAL",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 50 }],
+      "sources": ["fun02"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_MOONPARTY_GIFT_PLAYFUL",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 30 }],
+      "sources": ["fun02"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_VICTORY_CHAT",
+      "kind": "reward",
+      "effects": [{ "kind": "friendship", "amount": 1 }],
+      "sources": ["fun03"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_FIRST_FIND",
+      "kind": "reward",
+      "effects": [{ "kind": "fame", "amount": 20 }, { "kind": "title", "id": "life_first_finder" }],
+      "sources": ["life_first_find"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_WORLD_FIRST",
+      "kind": "reward",
+      "effects": [{ "kind": "fame", "amount": 60 }, { "kind": "title", "id": "life_world_first" }],
+      "sources": ["life_world_first"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     }
   ],

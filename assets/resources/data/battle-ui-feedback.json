@@ -2,7 +2,7 @@
   "version": 1,
   "_comment": "PROG-2-9731 戰場 UI 演出：名牌戰鬥淡出、狀態圖示層數與回合、奧義暫代大字、毒上身、治療時序。所有秒數、顏色、大小都在這裡調。",
   "nameplate": {
-    "combatAlpha": 0.12,
+    "combatAlpha": 1,
     "fadeOutSec": 0.12,
     "fadeInSec": 0.3,
     "restoreDelaySec": 0.35

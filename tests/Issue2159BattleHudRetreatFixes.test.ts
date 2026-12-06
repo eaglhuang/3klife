@@ -1,5 +1,6 @@
 // @spec-source → Issue #2159；PROG-2-9034
 import { TestSuite, assert } from './TestRunner';
+import { withZhTwI18n } from './seedZhTwI18n';
 import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
@@ -111,7 +112,7 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
         }
     });
 
-    suite.test('BattleHUDComposite.show 與 ActionCommandComposite.mount 可接收並渲染初期 SP，不殘留準備中佔位字', async () => {
+    suite.test('BattleHUDComposite.show 與 ActionCommandComposite.mount 可接收並渲染初期 SP，不殘留準備中佔位字', withZhTwI18n(async () => {
         services().initialize();
         const ccMod = require('cc');
         const oldOff = ccMod.director?.off;
@@ -188,26 +189,31 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
             cmd['_unsubs']?.forEach((fn: () => void) => fn());
             if (cmd['_unsubs']) cmd['_unsubs'].length = 0;
         }
-    });
+    }));
 
-    suite.test('UnitRenderer 夾限主將名牌避開左側虎符列與右上軍師區，且 UnitOverlayRoot 置於最底層', () => {
-        // 1920x1080 基準：左緣虎符安全界 -570、右緣軍師安全界 530、上下 [-220, 310]
-        const leftClamped = clampGeneralOverlayPosition(-880, -350, 1920, 1080);
-        assert.equals(-570, leftClamped.x);
-        assert.equals(-220, leftClamped.y);
+    suite.test('UnitRenderer 主將名牌只防出畫面（PROG-2-10474），畫面內不動、不避讓左側虎符列與右上鈕', () => {
+        // 1920x1080 基準：左緣 -850、右緣 850、下緣 -480、上緣 460
+        const leftClamped = clampGeneralOverlayPosition(-1000, -350, 1920, 1080);
+        assert.equals(-850, leftClamped.x);
+        assert.equals(-350, leftClamped.y);
 
-        const rightClamped = clampGeneralOverlayPosition(840, 440, 1920, 1080);
-        assert.equals(530, rightClamped.x);
-        assert.equals(310, rightClamped.y);
+        const rightClamped = clampGeneralOverlayPosition(1000, 440, 1920, 1080);
+        assert.equals(850, rightClamped.x);
+        assert.equals(440, rightClamped.y);
+
+        // 呂布 lane 附近原本被安全區夾到 (530,310)；現在畫面內保持原位，名牌與本體相對位置不變
+        const lubu = clampGeneralOverlayPosition(540, 417, 1920, 1080);
+        assert.equals(540, lubu.x);
+        assert.equals(417, lubu.y);
 
         const inside = clampGeneralOverlayPosition(120, 40, 1920, 1080);
         assert.equals(120, inside.x);
         assert.equals(40, inside.y);
 
-        // 1280x720 比例縮放驗證
+        // 1280x720 比例縮放驗證（邊界換算後 x 內縮到 -567，y 不動）
         const scaled = clampGeneralOverlayPosition(-700, 300, 1280, 720);
-        assert.equals(-380, Math.round(scaled.x));
-        assert.equals(207, Math.round(scaled.y));
+        assert.equals(-567, Math.round(scaled.x));
+        assert.equals(300, Math.round(scaled.y));
 
         const ccMod = require('cc');
         const origLayersEnum = ccMod.Layers?.Enum;
@@ -466,7 +472,11 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
         const added: unknown[] = [];
         overlay.getComponent = () => null;
         overlay.addComponent = (ctor: unknown) => { added.push(ctor); return {}; };
-        const button = (): any => ({ node: { on: () => undefined } });
+        // 假按鈕節點要涵蓋 ResultPopupComposite 實際會碰的成員（active、getComponentInChildren、getComponent）：
+        // PROG-2-10136 加了「展開詳細戰報」鈕後 _applyDetailToggle 會呼叫 getComponentInChildren，舊替身缺它而整案丟 TypeError（PROG-2-10165）
+        const button = (): any => ({
+            node: { active: true, on: () => undefined, getComponentInChildren: () => null, getComponent: () => null },
+        });
         popup._onAfterBuildReady({
             getButton: () => button(),
             getNode: (name: string) => (name === 'Overlay' ? overlay : null),

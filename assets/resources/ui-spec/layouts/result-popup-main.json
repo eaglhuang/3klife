@@ -39,7 +39,7 @@
         "name": "Card",
         "id": "card",
         "width": 1120,
-        "height": 880,
+        "height": 944,
         "skinSlot": "popup.card.bg",
         "layout": {
           "type": "vertical",
@@ -127,6 +127,88 @@
             ]
           },
           {
+            "type": "container",
+            "name": "AmiCard",
+            "id": "amiCard",
+            "width": "100%",
+            "height": 150,
+            "_comment": "阿米敗戰小教學卡（PROG-2-10322，doc_spec_1508）：只在我方首敗顯示；ResultPopupComposite 預設藏起，顯示時把 DetailScroll 高度讓出 150＋間距。名稱走 i18n ui.guide.name，UI 不出現 AI／系統",
+            "layout": {
+              "type": "horizontal",
+              "spacing": 16
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "AmiAvatar",
+                "id": "amiAvatar",
+                "width": 112,
+                "height": 112,
+                "skinSlot": "popup.avatar.ring",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AmiAvatarChar",
+                    "id": "amiAvatarChar",
+                    "widget": {
+                      "hCenter": true,
+                      "vCenter": true
+                    },
+                    "width": 84,
+                    "height": 48,
+                    "textKey": "ui.guide.name",
+                    "styleSlot": "popup.label.title"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "AmiBubble",
+                "id": "amiBubble",
+                "width": 640,
+                "height": 150,
+                "skinSlot": "popup.detail.bg",
+                "layout": {
+                  "type": "vertical",
+                  "spacing": 2,
+                  "paddingTop": 8,
+                  "paddingLeft": 16,
+                  "paddingRight": 16
+                },
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AmiTagLabel",
+                    "id": "amiTagLabel",
+                    "width": "100%",
+                    "height": 32,
+                    "textKey": "ui.guide.defeat.title",
+                    "styleSlot": "popup.label.verdict"
+                  },
+                  {
+                    "type": "label",
+                    "name": "AmiSpeechLabel",
+                    "id": "amiSpeechLabel",
+                    "width": "100%",
+                    "height": 100,
+                    "textKey": "ui.guide.defeat.title",
+                    "styleSlot": "popup.label.verdict"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnAmiRetry",
+                "id": "btnAmiRetry",
+                "width": 220,
+                "height": 96,
+                "skinSlot": "common.button.primary",
+                "textKey": "ui.guide.defeat.retry",
+                "onClick": "onClickAmiRetry"
+              }
+            ]
+          },
+          {
             "type": "scroll-view",
             "name": "DetailScroll",
             "id": "detailScroll",
@@ -149,6 +231,17 @@
               "thumbSkinSlot": "popup.scrollbar.thumb",
               "autoHide": false
             }
+          },
+          {
+            "type": "button",
+            "name": "BtnToggleDetail",
+            "id": "btnToggleDetail",
+            "width": "100%",
+            "height": 52,
+            "skinSlot": "common.button.secondary",
+            "textKey": "ui.result.hl.expand",
+            "_comment": "戰報重點整理（PROG-2-10137）：預設只顯示三項重點，點此展開／收合詳細戰報；沒有重點資料時隱藏",
+            "onClick": "onClickToggleDetail"
           },
           {
             "type": "container",

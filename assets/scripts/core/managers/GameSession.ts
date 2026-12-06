@@ -56,10 +56,12 @@ import { inspiredTacticIds, type NurtureAction, type NurtureRoundLog } from '../
 import { applyCareerMarkTpDiscountToCost } from '../systems/nurture/AcademyInheritAndMarks';
 import { computeDiscountedTpCost, tacticTagsOf } from '../systems/WhiteFactorTraits';
 import { applyPassiveSave, totalTacticTpDiscount } from '../systems/MentorPassiveSavings';
-import type { GeneralConfig } from '../models/GeneralUnit';
+import type { GeneralConfig, GeneralTacticSlotConfig } from '../models/GeneralUnit';
 import { advanceDaughtersOneYear, assignDaughterRoute, daughtersAwaitingRoute, type AssignDaughterResult, type DaughterRecord, type DaughterRoute } from '../systems/DaughterComingOfAge';
 import { isAcademyRecordActive, normalizeAcademyRecord, type AcademyRecordPort, type PersistedAcademyRecord } from '../services/GameAcademySaveStore';
 import { formatSeasonLabel, GameClock, GameTimeState, SeasonAdvanceResult, SEASONS_PER_YEAR } from '../systems/GameClock';
+import { academyScoreOfGrades, type YearEndScoreInput } from '../systems/YearEndRankingService';
+import { normalizeLastCeremonyScore, normalizeYearSilverIncome, type CeremonyContext, type LastCeremonyScore } from '../systems/YearEndCeremonyRuntime';
 import { buildYearReport, normalizeYearAgingEvents, normalizeYearEndDefenseResult, YearReport, type YearEndDefenseResult } from '../systems/YearReport';
 import { backfillTallyTroopTypes, mainTroopTypeOf } from '../systems/TigerTally';
 import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, OPENING_TRAVEL_TARGET_ID, type CountdownState } from '../systems/CountdownManager';
@@ -76,6 +78,9 @@ import type { LifecycleSettlement, SeasonLifecycle } from '../services/LegacySer
 import type { SpiritCard } from '../models/SpiritCard';
 import type { MentorCard } from '../models/MentorCard';
 import { FriendshipService } from '../services/FriendshipService';
+import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
+import { InteractionQuota } from '../../ui/life/InteractionQuota';
+import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
@@ -85,15 +90,25 @@ import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/Generation
 import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
 import { ITEM_VITALITY_PILL } from '../systems/ItemDef';
 import { createEmptyMercenaryBundle, normalizeMercenaryBundle, serializeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
+import { clampBondPoints } from '../systems/MercenaryOath';
 import { bondMercenaryToRoster, rarityOfTemplate, statsOfTemplate, type RosterBondResult } from '../systems/MercenaryRoster';
+import { BOND_POINT_COST } from '../systems/MercenaryBondPermanent';
+import { DEFAULT_OATH_CONFIG, normalizeOathConfig, type OathConfig } from '../systems/OathConfig';
+import { holdBanquet, planBondPayment, type BanquetResult } from '../systems/WineBanquet';
+import {
+    cloneSwornState, emptySwornState, formPact, isEmptySwornState, normalizeSwornState, severTies,
+    type FormPactResult, type SeverResult, type SwornState,
+} from '../systems/SwornPact';
+import { partingGiftClaim, type PartingGiftClaim } from '../systems/MercenaryParting';
 import { useTrialTicket, type TrialTicketRejectReason, type TrialTicketResult } from '../systems/MercenaryTrialTicket';
 import { createUpkeepState } from '../systems/MercenaryUpkeep';
 import { advanceTrialDay } from '../systems/MercenaryTrialDay';
 import { reachedTrialDayThree, reachedTrustStage } from '../systems/MercenaryScripts';
 import { recordTrialBattle } from '../systems/MercenaryBattleRecord';
 import { settleTrialRollover, type DepartureEvent } from '../systems/MercenaryDeparture';
+import { appendSeasonDigest, markSeasonDigestRead, normalizeSeasonDigest, type SeasonDigestNote } from '../systems/SeasonDigest';
 import { appendFarewellLetter, createEpitaphLetter, createFarewellLetter, FarewellLetter, farewellJournalEntry, markFarewellLetterRead } from '../systems/FarewellLetterInbox';
-import { EPITAPH_TEXT } from '../systems/ChildUnveiling';
+import { epitaphTextOf } from '../systems/ChildUnveiling';
 import { CAPTIVITY_SEASONS, canRansomCaptive, captiveFreedSpec, captureNoticeSpec, isCaptivityServed, isCaptive, normalizeRosterCaptivity, planGeneralCaptures, takeTalliesWithDefector, type GeneralCaptureRecord } from '../systems/GeneralCaptivity';
 import { EMPTY_LOGIN_STREAK, LoginStreakState, loginDayOf, recordLogin } from '../systems/LoginStreak';
 import { dailySubsidyOf, type SubsidyResourceKey } from '../systems/DailySubsidy';
@@ -137,7 +152,8 @@ import { DISPATCH_JOB_CATALOG, dispatchBoardRows, findDispatchJob, type Dispatch
 import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
-import { acknowledgeOnboardingSegment, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+import { applyYear1GoalEvent, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
 import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { remarkRandomOf } from '../systems/SageRemarks';
 import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
@@ -157,7 +173,7 @@ import { applyGraspChoice, comingOfAgeCrossings, enqueueLineageMilestones, grasp
 import { EMPTY_SEASON_PERSONALITY_STATE, normalizeSeasonPersonalityState, rollSeasonPersonalityEvents, seasonEventDef, seasonEventFarmMultiplier, seasonEventShortfall, strAfterExp, SEASON_PERSONALITY_TUNING, type SeasonEventInstance, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { governanceEventLine, governanceOutputMultiplier, governanceReportLine, normalizeGovernanceEvent, rollGovernanceEvent, type ActiveGovernanceEvent } from '../systems/GovernanceEvents';
 import { EMPTY_DOMESTIC_LOG, normalizeDomesticLog, runDomesticTask, type DomesticSeasonLog, type DomesticStats, type DomesticTaskResult } from '../systems/DomesticTasks';
-import type { HallCandidate } from '../systems/HallCharacterRoll';
+import { canWalkHall, type HallCandidate } from '../systems/HallCharacterRoll';
 import { buildHallSpotRows, EMPTY_HALL_SPOT_STATE, HallSpotRow, HallSpotState, refreshHallCharacterSpots } from '../systems/HallCharacterPresenter';
 import { buildHallStageFeed, type HallStageFeed, type HallStageProfile } from '../systems/HallStageFeed';
 import type { HallVolunteerTask } from '../systems/HallVolunteer';
@@ -171,6 +187,12 @@ import { ApiError } from '../../shared/api/ApiErrors';
 import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
+import { LifeSkillBook } from '../life/LifeSkills';
+import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
+import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
+import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
+import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
 import { parseOccupancyMatrix, type OccupancyMatrixV1 } from '../../shared/occupancy/OccupancyMatrix';
 import { parseFamilyConfig, spouseCapFor, type FamilyConfigV1 } from '../../shared/family/FamilyConfig';
 import { checkMatchmakerTrigger, type MatchmakerPromptType } from '../systems/MatchmakerGuideManager';
@@ -192,6 +214,7 @@ import type { IApiClient } from '../../shared/api/IApiClient';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '../../shared/item/ItemConfig';
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
+import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
 import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
@@ -223,6 +246,9 @@ import type { TigerTallyCard } from '../models/TigerTallyCard';
 import { applyBattleExpToCard, readCardStarState, tallyBattleOutcome, addTallyExp } from '../systems/TigerTallyStar';
 import { resolveTallyBreakthrough, type TallyBreakthroughResult } from '../systems/TigerTallyBreakthrough';
 import { countGeneralBagSlots } from '../systems/BagDomain';
+import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
+import { buildTallyCardCatalog } from '../config/TallyCardCatalog';
+import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
 import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
 import { deriveInventoryViews, type InventoryRecord, type InventoryViews } from '../systems/InventoryProjection';
 import { buildTallyInventoryRecords, normalizeInventoryRecords } from '../systems/InventoryRecordBridge';
@@ -251,8 +277,21 @@ import {
     normalizeDiscoveryProgress,
 } from '../systems/DiscoveryProgress';
 import type { NurtureAwakeningHooks } from '../services/NurtureService';
-import { buildStarterRoster, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
+import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
 import { buildStarterYouth, getStarterYouthConfig } from '../services/StarterYouthService';
+import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
+import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
+import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
+import { performPrenatalBlessing, emptyPrenatalBlessingState, PRENATAL_BLESSING_CONFIG } from '../systems/MarriagePrenatalBlessing';
+import { PRENATAL_FAMILY_CONFIG, commitPrenatalFamilyResolve, pendingPrenatalFamilyViews, preparePrenatalFamilyClaim, queuePrenatalFamily } from '../fun/FunPrenatalFamily';
+import type { FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult } from '../../shared/api/ApiCommands';
+import type { ChildGrowthHost, ChildTalkOutcome, GrowthEventResolveOutcome } from '../api/localserver/ChildGrowthCommands';
+import { childTalkTopicFor, loadChildTalkConfig, type ChildTalkConfig } from '../systems/ChildTalk';
+import { bloodlineSilverCost, emptyBloodlineEventState, loadBloodlineY3Y5Events, type BloodlineEventState, type BloodlineEventTable } from '../systems/BloodlineY3Y5Events';
+import { applyBloodlineEffectsToLedger, applyBloodlineStatDeltas, isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, queueBloodlineGrowthEvents, resolvePendingBloodlineEvent, type PendingBloodlineEvent } from '../systems/BloodlineGrowthSettlement';
+import { cloneFunState, emptyFunState, isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
+import { getStageLines, queueVictoryChat, victoryBandOf } from '../fun/FunStageLines';
+import { CHILD_FAVOR_DEFAULT, addChildFavor, addChildInteraction, childInteractionCountOf, childTalkCountOf, childTalkedThisYear, cloneChildLedger, childFavorOf, recordChildTalk, emptyChildLedger, isEmptyChildLedger, normalizeChildLedger, seedChildFavor, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
 import { resolveFactorColor } from '../systems/FactorInheritance';
 import { insertSpiritCard, replaceSpiritCard, setPrimarySpiritCard, unequipSpiritCard, type SpiritSlotFlowResult } from '../systems/SpiritSlotFlow';
 import type { FactorColor, FactorDefinition, FactorDictionary } from '../systems/FactorInheritance';
@@ -317,6 +356,8 @@ import { dueChildOmens, epitaphJournalEntry } from '../systems/ChildUnveiling';
 import { clanHallNameOf, normalizeClanHall } from '../systems/ClanHall';
 import { CLAN_TRADITION_MIN_TIER, clanTraditionOf, normalizeClanTradition, type ClanTradition } from '../systems/ClanTradition';
 import { seasonModifiersOf } from '../systems/SeasonModifiers';
+import { evaluateAiPower } from '../systems/AiPowerMatch';
+import { aiAgeStageOf } from '../systems/AiStatScaling';
 import { computeCommandCapacity, getDeputyFoodBonus, getStrategistBonus, getTacticTpCost, TALLY_SHORTAGE_FOOD_THRESHOLD, validateSortieLoadout, type CreateSortieInput, type DeputyFoodBonus, type SortieLoadoutCheck, type SortieMember, type StrategistBonus, type SortieSummary } from '../systems/SortieDeploy';
 import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from '../systems/BattleRecordStats';
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
@@ -330,6 +371,7 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
+import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
 import { giftToFemale, normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
 import { unveilDueGenerals, UnveilingEvent, UnveilingGeneral, UNVEILING_AGE, GENERAL_STATUS_UNVEILED } from '../systems/Unveiling';
@@ -392,7 +434,9 @@ import { consumePaidFeatureUse, EMPTY_PAID_FEATURE_QUOTA, normalizePaidFeatureQu
 import { newAiHegemonOf } from '../systems/RivalHegemony';
 import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
+import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
     normalizeGovernanceAssignments,
@@ -421,6 +465,11 @@ export const WAREHOUSE_EXPANSION_ITEM = 'warehouse.expansion';
 /** 本季他國事件（依發生順序）；kind 與 RivalNations.SeasonEvent 相同，playerWon 為自動迎戰結果。 */
 export interface RivalSeasonEventsPayload {
     events: Array<{ nationId: string; kind: string; playerWon: boolean }>;
+}
+
+/** 季事件總線（PROG-2-10480，provisional）：本次新推入佇列的事件（外交＋軍事，含玩家操作） */
+export interface WorldEventsQueuedPayload {
+    events: WorldEvent[];
 }
 
 export type DungeonRescueResult =
@@ -461,6 +510,8 @@ export const GAME_SESSION_EVENTS = {
     RivalHegemonRose: 'game-session-rival-hegemon-rose',
     /** payload: RivalSeasonEventsPayload（本季他國來犯與迎戰結果；大廳勢力圖據此逐州聚焦，UI-2-0130） */
     RivalSeasonEvents: 'game-session-rival-season-events',
+    /** payload: WorldEventsQueuedPayload（PROG-2-10480 季事件總線） */
+    WorldEventsQueued: 'game-session-world-events-queued',
     /** payload: UnveilingEvent（UI 在此播放血脈命鏡開獎演出，再讓玩家選宿命） */
     GeneralUnveiled: 'game-session-general-unveiled',
     /** payload: FriendshipActionAppliedPayload（玩家行為經權重表結算友誼後發出；applied=false 代表被次數上限／冷卻擋下，PROG-2-9954） */
@@ -493,8 +544,14 @@ export const GAME_SESSION_EVENTS = {
     Saved: 'game-session-saved',
     /** 祠堂軍功聲望變動（PROG-2-1910/1912）；payload: ClanPrestigeChangedPayload */
     ClanPrestigeChanged: 'game-session-clan-prestige-changed',
+    /** payload: Year1GoalsChangedPayload（首年目標有新完成、衝刺結算或已領獎；大廳據此刷新進度條與領獎，PROG-2-10062） */
+    Year1GoalsChanged: 'game-session-year1-goals-changed',
+    /** 義叔／義母贈禮（子嗣誕生或抓周時；payload: OathGiftGivenPayload，PROG-2-10235） */
+    OathGiftGiven: 'game-session-oath-gift-given',
     /** payload: GeneralConfig[]（本次新加入名冊的武將） */
     RosterChanged: 'game-session-roster-changed',
+    /** payload: GeneralConfig[]（本次「招募」進名冊的新武將；結緣納配偶不算；新手樂趣 FUN-04 首次招募自我介紹用，PROG-2-10185） */
+    GeneralsRecruited: 'game-session-generals-recruited',
     /** payload: undefined（第一次打贏戰鬥；新手開場第四幕紅顏的觸發點，只發一次） */
     FirstBattleCleared: 'game-session-first-battle-cleared',
     /** payload: PlayerSaveSnapshot */
@@ -514,6 +571,16 @@ export const GAME_SESSION_EVENTS = {
     /** payload: BloodlineStageAwakenedPayload（五階奧義覺醒成功時廣播，覺醒過場用；BML-06，PROG-2-2056） */
     BloodlineStageAwakened: 'game-session-bloodline-stage-awakened',
 } as const;
+
+/** Year1GoalsChanged 事件內容（PROG-2-10062） */
+export interface Year1GoalsChangedPayload {
+    /** 本次新完成的目標 id */
+    newlyCompleted: string[];
+    /** 本次剛標記為已領獎的目標 id */
+    claimedGoalId?: string;
+    /** 本次剛結算的衝刺名次（年末榜單） */
+    sprintRank?: number;
+}
 
 export interface BloodlineStageCapRaisedPayload {
     generalId: string;
@@ -580,6 +647,8 @@ export interface MatchmakerOfferNotice {
 }
 
 export interface SeasonAdvancedPayload {
+    /** 上一季已准的閒置提案結算回報（QLIFE-04）；沒有時省略 */
+    idleProposalLines?: string[];
     advance: SeasonAdvanceResult;
     /** 本季媒人說親導流通知（紅娘叩門／春季說親，PROG-2-9613）；沒有時省略 */
     matchmakerOfferNotice?: MatchmakerOfferNotice;
@@ -605,6 +674,8 @@ export interface SeasonAdvancedPayload {
     clanStipendLine?: string;
     /** 立春子嗣天象（doc_spec_0312 §2，PROG-2-2106）；只有跨年進入春季且有符合門檻的子嗣才有 */
     omenLines?: string[];
+    /** 歲末新排入的血統成長事件（PROG-2-10059）；沒有時省略。玩家用 family.resolveGrowthEvent 選擇 */
+    growthEventsQueued?: PendingBloodlineEvent[];
     agingEvents: AgingEvent[];
     /** 本季新開獎的子嗣 */
     unveilings: UnveilingEvent[];
@@ -760,6 +831,14 @@ export class InMemoryRosterStore implements RosterStore {
 }
 
 /** 出征支援：參謀官 / 後勤官（PROG-2-0083） */
+/** 主將不能出戰時的替補（PROG-2-10009） */
+export interface LeadSubstitution {
+    lead: GeneralConfig;
+    substitute: GeneralConfig;
+    /** 原主將不能出戰的原因（例：on-hall-mission） */
+    reasons: readonly string[];
+}
+
 export interface SortieSupport {
     strategistUid: string | null;
     deputyUid: string | null;
@@ -793,6 +872,15 @@ const TALLY_LOYALTY_INITIAL = 50;
 
 /** 試用券招募結果：沿用 TrialTicketResult，另加上 uid 重複的拒絕原因。 */
 export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' };
+
+/** 義叔贈禮通知內容（文字由大廳以 i18n 組） */
+export interface OathGiftGivenPayload {
+    childId: string;
+    childName: string;
+    giverName: string;
+    giverGender?: string;
+    gift: OathGift;
+}
 
 /** 退役或去世凝練生平印記（PROG-2-1794） */
 export interface ClanPrestigeChangedPayload {
@@ -918,6 +1006,10 @@ export class GameSession implements AcademyRecordPort {
     private _inventory: PlayerInventory = { ...STARTER_INVENTORY };
     private _oracleCount = 0;
     private _onboarding: OnboardingState = { ...FRESH_ONBOARDING };
+    /** 首年目標清單進度；存檔欄位 year1Goals（PROG-2-10062），舊存檔沒有此欄位視為全空 */
+    private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
+    /** 納配偶時內部會呼叫 enrollGenerals，那不算「招募」 */
+    private _enrollingSpouse = false;
     /** 開場信件已讀狀態；存檔欄位 openingLetter（PROG-2-1304） */
     private _openingLetter: OpeningLetterState = { ...FRESH_OPENING_LETTER };
     /** 結義點數（轉蛋滿轉溢出獲得，傭兵轉永久用）；存檔欄位 bondPoints */
@@ -933,6 +1025,8 @@ export class GameSession implements AcademyRecordPort {
     private _milestoneStage: MilestoneStage = 1;
     private _expertView = false;
     private _marriageProposal: MarriageProposal | null = null;
+    /** 季報紀要信箱（首年前幾季併進信箱的純資訊報表，PROG-2-10068） */
+    private _seasonDigest: SeasonDigestNote[] = [];
     private _familySynergy: FamilySynergyLedger = emptyFamilySynergyLedger();
     private _pedigreeProbes: string[] = [];
     private _hiddenLineageProbes: string[] = [];
@@ -998,10 +1092,28 @@ export class GameSession implements AcademyRecordPort {
     private _rewardApi: IApiClient | null = null;
     /** 結緣成功的本機端紀錄（BRD-12）；隨既有玩家存檔保存（PROG-2-1146） */
     private _breedingBirthRecords: BreedingBirthRecord[] = [];
+    /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；存於 bloodlineChildLedger，舊存檔缺欄位視為空帳本 */
+    private _childLedger: BloodlineChildLedgerState = emptyChildLedger();
+    /** 新手樂趣四功能（FUN-01～04，PROG-2-10177）去重與輪替狀態；空狀態不寫，舊存檔缺欄位視為空 */
+    private _funState: FunState = emptyFunState();
+    /** 結義系統參數（oath-config.json，PROG-2-10207）：好感門檻、名酒路線（Q42 可調）、離隊留念分級；未載入用預設 */
+    private _oathConfig: OathConfig = DEFAULT_OATH_CONFIG;
+    /** 桃園結義盟約與割袍斷義狀態（PROG-2-10207）；空狀態不寫存檔 */
+    private _swornState: SwornState = emptySwornState();
+    /** 離隊留念禮物：換日結算時排入，隨後以 reward.claim 入帳（失敗只記警告） */
+    private _pendingPartingClaims: PartingGiftClaim[] = [];
+    /** 親子談話話題表（PROG-2-10070，延後載入） */
+    private _childTalkCfg: ChildTalkConfig | null = null;
+    /** 血統成長事件（PROG-2-10059）：已觸發紀錄與歲末排出的待決佇列，隨存檔 bloodlineGrowthEvents 保存；事件表首次用到才載入 */
+    private _bloodlineEventState: BloodlineEventState = emptyBloodlineEventState();
+    private _bloodlinePending: PendingBloodlineEvent[] = [];
+    private _bloodlineTable: BloodlineEventTable | null = null;
     /** 世家系統解鎖旗標（PM 暫定）：第一位子嗣誕生時寫入；舊檔以出生紀錄推導。 */
     private _familySystemUnlockedFlag = false;
     /** 結緣媒人首次紅娘叩門完成旗標（PROG-2-9613）：開場教學後首次換季完成後寫入，讀檔不重複 */
     private _matchmakerFirstVisitDone = false;
+    /** 阿米敗戰小教學狀態（PROG-2-10322）：首敗跳一次、附一次免費重打；走存檔不寫 localStorage */
+    private _amiTutor: AmiTutorSave = { ...EMPTY_AMI_TUTOR_SAVE };
     /** 新玩家開場進行中的幕 id（PROG-2-1371）；開場結束為 null */
     private _postLoadHook: (() => void | Promise<void>) | null = null;
     private _openingPhase: string | null = null;
@@ -1069,6 +1181,12 @@ export class GameSession implements AcademyRecordPort {
     private _mentorGuideDone = false;
     /** 晉升縣府佐官「培育入學要帶教官，先去抽教官」提示已跳過（PROG-2-9167）；存於 resources.mentorUnlockPromptShown，舊存檔缺欄位視為未跳過 */
     private _mentorUnlockPromptShown = false;
+    /** 年終頒獎典禮已完整看過（PROG-2-10046）；第 2 次起才顯示跳過鈕。存於 resources.yearEndCeremonySeen，舊存檔缺欄位視為沒看過 */
+    private _yearEndCeremonySeen = false;
+    /** 本年家族銀兩入帳合計（典禮分數的「年收入」）；典禮結算時取走並歸零，存於 resources.yearSilverIncome（PROG-2-10050） */
+    private _yearSilverIncome = 0;
+    /** 上一次典禮的玩家榜單分數（黑馬獎比較基準）；存於 resources.lastCeremonyScore */
+    private _lastCeremonyScore: LastCeremonyScore | null = null;
     /** 內政本季紀錄：同季只能選一項 */
     private _domesticLog: DomesticSeasonLog = { ...EMPTY_DOMESTIC_LOG };
     /** 治理事件（PROG-2-1773）：只在發生那一季有效 */
@@ -1088,6 +1206,12 @@ export class GameSession implements AcademyRecordPort {
     /** 最近一次 recordLoginAt 是不是換日後第一次登入（季報首登彈窗用，不存檔） */
     private _loginStartedNewDay = false;
     private _rivals: RivalWorld = createRivalWorld();
+    /** 季事件總線佇列（執行期狀態，不存檔）；演出端用 drainWorldEvents 取走（PROG-2-10480） */
+    private _worldEvents: WorldEventQueue = createWorldEventQueue();
+    /** 天下勢力圖州幾何（州中心與根據地）；大廳載入資料後由 setHallMapGeometry 注入，純資料不存檔 */
+    private _hallMapGeometry: HallMapGeometry | null = null;
+    /** 讀檔時留存的州歸屬；幾何未注入前當作顯示來源（舊存檔為空表） */
+    private _hallMapSavedOwners: HallMapOwnership = {};
     /** 付費功能的每日額度（裁決第 19 項）；存檔欄位 paidFeatureQuota */
     private _paidFeatureQuota: PaidFeatureQuotaState = EMPTY_PAID_FEATURE_QUOTA;
     /** 他國逐將名冊與重算情境（E-9，PROG-2-1714）；未設定時他國照舊以兵力計軍力 */
@@ -1195,6 +1319,64 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 首年目標清單進度（唯讀副本；PROG-2-10062） */
+    public get year1Goals(): Year1GoalsState {
+        return copyYear1GoalsState(this._year1Goals);
+    }
+
+    /**
+     * 回報一個首年目標事件（戰鬥勝利、招募、內政、親子互動、配偶數、年末名次）。
+     * 只在資料指定的年份（第 1 年）有效；回傳本次新完成的目標，有變動時發 Year1GoalsChanged。
+     * 不在這裡存檔：呼叫點多半已在同一流程存檔，領獎標記（markYear1GoalClaimed）一定會存。
+     */
+    public reportYear1Goal(event: Year1GoalEvent): Year1GoalDef[] {
+        const result = applyYear1GoalEvent(getYear1GoalTable(), this._year1Goals, event, this._clock.state.currentYear);
+        this._year1Goals = result.state;
+        if (result.newlyCompleted.length > 0 || result.sprint) {
+            this._emit(GAME_SESSION_EVENTS.Year1GoalsChanged, {
+                newlyCompleted: result.newlyCompleted.map((goal) => goal.id),
+                ...(result.sprint ? { sprintRank: result.sprint.rank } : {}),
+            } satisfies Year1GoalsChangedPayload);
+        }
+        return result.newlyCompleted;
+    }
+
+    /** 對帳：用現有狀態補判「打贏過戰鬥」「已有配偶」（舊存檔、事件發生在目標清單上線前也能補到）；大廳載入與換季時呼叫 */
+    public syncYear1Goals(): Year1GoalDef[] {
+        const done: Year1GoalDef[] = [];
+        if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
+        done.push(...this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() }));
+        return done;
+    }
+
+    /** 真正的親子談話一次（親子談話按鈕上線後由它呼叫；目前由替代判定頂著） */
+    public recordChildInteraction(): Year1GoalDef[] {
+        return this.reportYear1Goal({ type: 'child-talk' });
+    }
+
+    /** 年末典禮結算出玩家名次：判定首年榜單衝刺目標（同一年只結算一次） */
+    public recordYear1Sprint(year: number, playerRank: number): Year1GoalDef[] {
+        return this.reportYear1Goal({ type: 'year-end-rank', year, rank: playerRank });
+    }
+
+    /** 標記某目標的銀兩已入帳並存檔（reward.claim 成功或重送回「已領過」之後呼叫）；重複標記不變 */
+    public async markYear1GoalClaimed(goalId: string): Promise<void> {
+        if (this._year1Goals.claimed.includes(goalId)) return;
+        this._year1Goals = markYear1GoalClaimed(this._year1Goals, goalId);
+        this._emit(GAME_SESSION_EVENTS.Year1GoalsChanged, { newlyCompleted: [], claimedGoalId: goalId } satisfies Year1GoalsChangedPayload);
+        if (this._autoSave && this._save) await this.save();
+    }
+
+    /**
+     * 玩家點了出征或進了戰鬥：關掉「去出征」提示並存檔（PROG-2-10067）。
+     * 沒有待辦提示時不動作、不存檔，可重複呼叫。
+     */
+    public async completeSortieHint(): Promise<void> {
+        if (this._onboarding.sortieHintPending !== true) return;
+        this._onboarding = completeSortieHint(this._onboarding);
+        if (this._autoSave && this._save) await this.save();
+    }
+
     public get inventory(): PlayerInventory {
         return { ...this._inventory };
     }
@@ -1237,10 +1419,100 @@ export class GameSession implements AcademyRecordPort {
      */
     public async advanceMercenaryDay(): Promise<MercenaryDayReport> {
         const report = this._tickMercenaryDay();
+        await this._flushPartingGifts();
         if (this._autoSave && this._save) {
             await this.save();
         }
         return report;
+    }
+
+    /** 把排隊中的離隊留念禮物經 reward.claim 入帳；grantKey 冪等，沒綁 API 就保留到下次，失敗只記警告 */
+    private async _flushPartingGifts(): Promise<void> {
+        if (!this._rewardApi || this._pendingPartingClaims.length === 0) return;
+        const claims = this._pendingPartingClaims;
+        this._pendingPartingClaims = [];
+        for (const claim of claims) {
+            try {
+                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                if (isApiFail(res)) console.warn('[GameSession] 離隊留念領取失敗 ' + claim.grantKey + ' ' + res.errorCode + ' ' + res.message);
+            } catch (error) {
+                console.warn('[GameSession] 離隊留念領取例外', error);
+            }
+        }
+    }
+
+    /** 經共通物品 API 扣道具；沒綁 API 或庫存不足回 false。扣除後同步發庫存變更事件。 */
+    private async _consumeViaItemApi(itemId: string, qty: number, sink: string): Promise<boolean> {
+        if (!this._itemApi) return false;
+        try {
+            const res = await this._itemApi.cmd('item.consume', { itemId, qty, sink });
+            if (isApiFail(res)) return false;
+            this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
+            return true;
+        } catch (error) {
+            console.warn('[GameSession] 道具扣除例外', error);
+            return false;
+        }
+    }
+
+    /** 載入結義參數（oath-config.json 原始內容）；壞資料退回預設 */
+    public setOathConfig(raw: unknown): void {
+        this._oathConfig = normalizeOathConfig(raw);
+    }
+
+    public get oathConfig(): OathConfig {
+        return this._oathConfig;
+    }
+
+    /** 盟約與割袍斷義狀態（唯讀複本） */
+    public swornState(): SwornState {
+        return cloneSwornState(this._swornState);
+    }
+
+    /** 兩位武將目前的好感（配對友誼，-100～100） */
+    public pairAffinity(a: string, b: string): number {
+        return FriendshipService.getInstance().getPair(a, b);
+    }
+
+    /**
+     * 桃園結義（doc_spec_0743 §3）：2~3 位武將兩兩好感達門檻才成立；成立後兩兩記為義兄弟（動態關係）並存檔。
+     * 失敗不改任何狀態。戰場光環與千里奔援屬戰場規則，不在這裡接線。
+     */
+    public async formSwornPact(memberIds: readonly string[]): Promise<FormPactResult> {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const result = formPact(this._swornState, memberIds, season, (a, b) => this.pairAffinity(a, b), this._oathConfig);
+        if (!result.ok) return result;
+        this._swornState = result.state;
+        const ids = result.pact.swornBrotherIds;
+        for (let i = 0; i < ids.length; i += 1) {
+            for (let j = i + 1; j < ids.length; j += 1) this.dynamicRelations.record('sworn-pact', ids[i], ids[j], season);
+        }
+        if (this._autoSave && this._save) await this.save();
+        return result;
+    }
+
+    /** 割袍斷義（doc_spec_0743 §4）：同盟約兩人，好感鎖死 -100、互為宿敵、盟約瓦解並存檔；失敗不改狀態。 */
+    public async severSwornTies(offenderId: string, victimId: string): Promise<SeverResult> {
+        const result = severTies(this._swornState, offenderId, victimId, this._clock.state.totalSeasonsElapsed, this._oathConfig);
+        if (!result.ok) return result;
+        this._swornState = result.state;
+        const service = FriendshipService.getInstance();
+        service.setLockedPairs(result.state.severedPairs);
+        service.lockPair(offenderId, victimId, result.lockedAffinity);
+        if (this._autoSave && this._save) await this.save();
+        return result;
+    }
+
+    /** 名酒宴飲（doc_spec_0743 §2）：消耗 1 瓶名酒，兩位武將好感上升；割袍斷義的配對不能宴飲。 */
+    public async holdWineBanquet(wineId: string, hostId: string, guestId: string): Promise<BanquetResult> {
+        const service = FriendshipService.getInstance();
+        const severed = this._swornState.severedPairs.includes(hostId < guestId ? hostId + '|' + guestId : guestId + '|' + hostId);
+        const result = holdBanquet(this._inventory, wineId, hostId, guestId, service.getPair(hostId, guestId), severed, this._oathConfig);
+        if (!result.ok) return result;
+        if (!await this._consumeViaItemApi(result.itemId, 1, 'OATH_BANQUET')) return { ok: false, reason: 'no-wine' };
+        service.addPair(hostId, guestId, result.affinityGain, 'wine-banquet');
+        if (this._autoSave && this._save) await this.save();
+        return result;
     }
 
     /** 傭兵日推進的狀態變更（不存檔）；advanceMercenaryDay 與季度推進共用 */
@@ -1260,6 +1532,11 @@ export class GameSession implements AcademyRecordPort {
                 events.push(...settled.events);
                 const letter = createFarewellLetter({ uid: merc.uid, generalName: this.generalNameOf(merc.generalId, merc.uid), affection: merc.affection ?? 0, day: today });
                 if (letter) letters.push(letter);
+                // 離隊留念禮物（doc_spec_0583 §5.1）：只有試用到期離隊才有，好感越高越豐厚
+                if (settled.events.some((e) => e.type === 'departed' && e.reason === 'trial-expired')) {
+                    const gift = partingGiftClaim(merc.uid, merc.affection ?? 0, today, this._oathConfig);
+                    if (gift) this._pendingPartingClaims.push(gift);
+                }
                 return { ...merc, status: settled.record.status };
             }
             const next = advanceTrialDay(merc).state;
@@ -1339,9 +1616,19 @@ export class GameSession implements AcademyRecordPort {
         if (!mercenary) {
             return { ok: false, reason: 'not-found', pointsSpent: 0 };
         }
-        const result = bondMercenaryToRoster(mercenary, template, this._bondPoints, this._mercenaries.cooldowns, this.mercenaryDay);
+        // 付款方案（點數或名酒，Q42 路線由 oath-config.json 決定）；稀有度不明時交給名冊計算回報 unknown-rarity
+        const rarity = rarityOfTemplate(template);
+        const plan = rarity ? planBondPayment(rarity, BOND_POINT_COST[rarity], this._bondPoints, this._inventory, this._oathConfig) : null;
+        const payment = plan && plan.ok && plan.path === 'wine' ? { path: 'wine' as const, available: true }
+            : plan && !plan.ok && plan.reason === 'insufficient-wine' ? { path: 'wine' as const, available: false }
+                : undefined;
+        const result = bondMercenaryToRoster(mercenary, template, this._bondPoints, this._mercenaries.cooldowns, this.mercenaryDay, payment, this._clock.state.totalSeasonsElapsed);
         if (!result.ok || !result.mercenary || !result.general || !result.cooldowns) {
             return result;
+        }
+        if (plan && plan.ok && plan.path === 'wine') {
+            // 名酒走共通物品 API 扣除（防繞過棘輪）；結義已成立，扣除失敗只記警告
+            if (!await this._consumeViaItemApi(plan.itemId, plan.qty, 'OATH_BOND')) console.warn('[GameSession] 結義名酒扣除失敗 ' + plan.itemId);
         }
         this._mercenaries = {
             mercenaries: this._mercenaries.mercenaries.map((m) => (m.uid === uid ? result.mercenary! : m)),
@@ -1484,6 +1771,7 @@ export class GameSession implements AcademyRecordPort {
         const amount = config.clanStipendBase + spouses * config.clanStipendPerSpouse;
         if (amount <= 0) return null;
         this._family.creditSilver(amount, config.startingSilver);
+        this._yearSilverIncome += amount;
         return `家族俸祿入帳：銀兩 +${amount}（目前 ${this._family.silverBalance(config.startingSilver)}）`;
     }
 
@@ -1516,7 +1804,7 @@ export class GameSession implements AcademyRecordPort {
         return {
             silverBalance: () => this._family.silverBalance(this._familyConfig?.startingSilver ?? 0),
             spendSilver: (amount) => this._savedSilver(this._family.trySpendSilver(amount, start())),
-            creditSilver: (amount) => { this._family.creditSilver(amount, start()); this._savedSilver(true); },
+            creditSilver: (amount) => { this._family.creditSilver(amount, start()); if (Number.isInteger(amount) && amount > 0) this._yearSilverIncome += amount; this._savedSilver(true); },
         };
     }
 
@@ -1588,8 +1876,10 @@ export class GameSession implements AcademyRecordPort {
         if (!config) return { ok: false, reason: 'no-config' };
         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
-        this.enrollGenerals([general]);
+        this._enrollingSpouse = true;
+        try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
         this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
+        this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true };
     }
 
@@ -1600,6 +1890,16 @@ export class GameSession implements AcademyRecordPort {
         const spouse = buildGeneratedSpouse({ slot, epRange: config.generatedSpouseEp });
         const out = this.enrollSpouse(spouse, options);
         return out.ok || out.reason === 'duplicate' ? { ...out, generalId: spouse.id } : out;
+    }
+
+    /** 結緣好感（0~100）的唯讀查詢；提親機率面板與吃醋彈窗用（PROG-2-10043） */
+    public bondAffinityOf(generalId: string): number {
+        return this._bondAffinityOf(generalId);
+    }
+
+    /** 家族配偶的武將 id 清單（入族順序） */
+    public spouseIds(): string[] {
+        return this._family.members('spouse').map((m) => m.personId);
     }
 
     /** 結緣好感（0~100）：送禮好感欄與傭兵好感取高者（規格：沿用結緣系統好感欄；PROG-2-9583） */
@@ -1638,10 +1938,12 @@ export class GameSession implements AcademyRecordPort {
         const hallLevel = options.hallLevel ?? 1;
         if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
         if (rivalOrigin) {
-            this.enrollGenerals([{ ...general, homeNationId: rivalOrigin } as GeneralConfig]);
+            this._enrollingSpouse = true;
+            try { this.enrollGenerals([{ ...general, homeNationId: rivalOrigin } as GeneralConfig]); } finally { this._enrollingSpouse = false; }
             this._rivals = dropOwnedRivalOfficers(this._rivals, new Set([generalId]));
         }
         this._family.addSpouse(generalId, this._clock.state.totalSeasonsElapsed, config, hallLevel);
+        this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true, generalId };
     }
 
@@ -1795,6 +2097,74 @@ export class GameSession implements AcademyRecordPort {
         return !this._occupancy.checkAssign(personId, activity, MATRIX_GATED_KINDS).allowed;
     }
 
+    // ───────────── 閒置武將季初提案（QLIFE-04，PROG-2-10347）─────────────
+    private _idleHost: IdleProposalHost | null = null;
+    private _idleSaved: unknown = undefined;
+    /** 場景／技能顯示名解析（大廳掛 i18n；沒掛就顯示 id） */
+    public idleNameResolver: ((kind: 'scene' | 'skill', id: string) => string) | null = null;
+
+    /** 每季互動次數（QSOC-01 4.4.1）；提案准了只花 1 次，不占整季。額度尚未進存檔，讀檔後當季視為重置。 */
+    private _interactionQuota = new InteractionQuota();
+    private _idleQuota(): InteractionQuota {
+        this._interactionQuota.onSeasonChange(this._clock.state.totalSeasonsElapsed);
+        return this._interactionQuota;
+    }
+
+    private _idleBusy(personId: string): boolean {
+        return !this._occupancy.checkAssign(personId, 'hallMission').allowed
+            || this._sortieSupport.strategistUid === personId || this._sortieSupport.deputyUid === personId
+            || this._travel?.targetId === personId;
+    }
+
+    private _idleProposalHost(): IdleProposalHost {
+        if (this._idleHost) return this._idleHost;
+        const minAge = DEFAULT_IDLE_PROPOSALS.minAge;
+        this._idleHost = new IdleProposalHost({
+            season: () => this._clock.state.totalSeasonsElapsed,
+            adults: () => {
+                const nurturing = this._nurturingIds();
+                return this._rosterRead()
+                    .filter((g) => (g.age ?? minAge) >= minAge && checkDeployable(g, { nurturingIds: nurturing }).eligible)
+                    .map((g) => {
+                        const raw = g as unknown as Record<string, unknown>;
+                        const stats: Record<string, number> = {};
+                        for (const key of ['str', 'int', 'lea', 'pol', 'cha']) stats[key] = Number(raw[key] ?? g.stats?.[key as 'str'] ?? 0);
+                        return { id: g.id, name: g.name, gender: g.gender === '女' || g.gender === 'female' ? 'female' : 'male', personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]), stats };
+                    });
+            },
+            isBusy: (id) => this._idleBusy(id),
+            skills: () => this._lifeSkills,
+            consumeInteraction: () => { const r = this._idleQuota().consume(); return r === 'free' || r === 'extra'; },
+            pairFriendship: (a, b) => this.pairAffinity(a, b),
+            applyPairFriendship: (a, b, actionId) => { this.applyFriendshipAction(actionId, a, b); },
+            applyAdopted: (id, actionId) => { this.applyFriendshipAction(actionId, id); },
+            nameOf: (kind, id) => this.idleNameResolver?.(kind, id) ?? id,
+        }, undefined, undefined, this._idleSaved);
+        return this._idleHost;
+    }
+
+    /** 本季頭頂掛「舉手」標記、還在等回覆的武將 id */
+    public idleProposalIds(): string[] { return this._idleProposalHost().pendingIds(); }
+
+    /** 點到該武將時的提案泡泡；沒有待回覆提案回 null */
+    public idleProposalView(generalId: string): IdleProposalView | null { return this._idleProposalHost().view(generalId); }
+
+    /** 玩家回覆提案：准了＝只花 1 次互動＋好感；下次吧＝無懲罰、同季不再問。成功時自動存檔 */
+    public async answerIdleProposal(generalId: string, accept: boolean): Promise<IdleAnswerResult> {
+        const result = this._idleProposalHost().answer(generalId, accept);
+        if (result.ok && this._autoSave && this._save) await this.save();
+        return result;
+    }
+
+    private _settleIdleProposals(): IdleSettleResult[] { return this._idleProposalHost().settleAll(); }
+
+    private _idleProposalSave(): IdleProposalSave | null { return this._idleHost ? this._idleHost.save() : normalizeIdleProposalSave(this._idleSaved); }
+
+    private _restoreIdleProposals(raw: unknown): void {
+        this._idleSaved = raw;
+        this._idleHost = null;
+    }
+
     private _adaptedOccupancy(personId: string, refId: string, since = 0, until: number | null = null): OccupancyRecord {
         return { personId, kind: 'governance', refId, since, until };
     }
@@ -1839,6 +2209,45 @@ export class GameSession implements AcademyRecordPort {
         if (out.ok && this._autoSave && this._save) void this.save();
         return out;
     }
+
+    /** 生活技能經驗帳本（QLIFE-03，PROG-2-10343）：人物頁與市井大街共用；存檔欄位 lifeSkills */
+    private _lifeSkills: LifeSkillBook = new LifeSkillBook();
+
+    public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
+
+    /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+        const season = this._practiceSeasonKey();
+        const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
+        if (!quota.ok) {
+            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+        }
+        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
+        const out = applyPracticeResult(current, generalId, skillId, result);
+        if (!out.ok || !out.save) return out;
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        this._practiceQuota = quota.state;
+        if (this._autoSave && this._save) void this.save();
+        return out;
+    }
+
+    /** 生活技能練習本季剩餘次數（PROG-2-10555）：每位武將每季 quota 次，換季歸零 */
+    public practiceRemaining(generalId: string): number {
+        return practiceRemaining(this._practiceQuota, this._practiceSeasonKey(), generalId, PRACTICE_QUOTA_CFG);
+    }
+
+    private _practiceSeasonKey(): string {
+        const t = this.gameTime;
+        return seasonKeyOf(t.currentYear, t.currentSeason);
+    }
+
+    /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
+    private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
+
+    /** 配方作品帳本（QLIFE-05，PROG-2-10361）：存在 lifeSkills 欄位的 lifeWorks 鍵下，不另開存檔欄位 */
+    private _lifeWorks: LifeWorksLedger = new LifeWorksLedger();
+
+    public get lifeWorks(): LifeWorksLedger { return this._lifeWorks; }
 
     /** 人員占用宿主：ServiceLoader 把它掛到本機 API 的 occupancy.* 命令 */
     public get occupancyHost(): OccupancyHost {
@@ -2049,6 +2458,8 @@ export class GameSession implements AcademyRecordPort {
     /** 送禮：回傳該武將更新後的好感（0~100） */
     public giftFemale(uid: string, giftValue: number): number {
         this._femaleSystem = giftToFemale(this._femaleSystem, uid, giftValue);
+        // 首年目標「第一次親子談話」的替代判定：府內送禮算一次
+        if (giftValue > 0) this.reportYear1Goal({ type: 'home-gift' });
         return this._femaleSystem.giftAffection[uid] ?? 0;
     }
 
@@ -2104,6 +2515,22 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         return { ok: true, outcome, general, source };
+    }
+
+    /**
+     * 入學當日女將保底（doc_spec_1495 §6.2／§6.5）：名冊沒有在世女武將時，強制觸發一次民間美女事件入冊。
+     * 免費、不耗開蒙禮；同孩子 id 固定、帶標記，重讀存檔不會重複觸發。
+     */
+    public async ensureEnrollmentBeauty(childId: string): Promise<EnrollmentBeautyResult> {
+        const result = checkEnrollmentBeauty(this._roster.getAll(), childId, this._random);
+        if (!result.triggered || !result.general) return result;
+        const source = createFemaleSource('DUNGEON', RESCUE_QUALITY.commoner, this._clock.state.totalSeasonsElapsed);
+        this._femaleSources = { ...this._femaleSources, [result.general.id]: source };
+        this.enrollGenerals([result.general]);
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return result;
     }
 
     public get gachaPityBook(): Readonly<GachaPityBook> {
@@ -2572,6 +2999,11 @@ export class GameSession implements AcademyRecordPort {
     /** 出生紀錄以子嗣 UID 去重並複製；結緣確認流程會在此之後呼叫既有 save。 */
     public recordBreedingBirth(record: BreedingBirthRecord): void {
         this._breedingBirthRecords = normalizeBreedingBirthRecords([...this._breedingBirthRecords, record]);
+        this._family.recordBiologicalChild(
+            record.child.UID,
+            [record.session.Father_UID, record.session.Mother_UID],
+            this._clock.state.totalSeasonsElapsed,
+        );
         this._familySystemUnlockedFlag = true;
         this.recordPlayerLog('GENERAL_BORN');
         this._recordEventJournal('GENERAL_BORN', this._journalSubjects([record.session.Father_UID, record.session.Mother_UID]));
@@ -2620,9 +3052,356 @@ export class GameSession implements AcademyRecordPort {
         this._matchmakerFirstVisitDone = done;
     }
 
+    /** 阿米敗戰小教學狀態（PROG-2-10322）；回傳複本 */
+    public get amiTutor(): AmiTutorSave {
+        return { ...this._amiTutor };
+    }
+
+    public setAmiTutor(next: AmiTutorSave): void {
+        this._amiTutor = normalizeAmiTutorSave(next);
+    }
+
     /** 本局已記下的結緣子嗣紀錄（回傳複本，外部改動不影響內部） */
     public breedingBirthRecords(): BreedingBirthRecord[] {
         return normalizeBreedingBirthRecords(this._breedingBirthRecords);
+    }
+
+    /** 親子好感、天賦小名碎片、同窗好友旗標的唯讀複本（PROG-2-10058）；寫入只在 GameSession 內，玩法與 UI 走 family.* 命令 */
+    public childLedger(): BloodlineChildLedgerState {
+        return cloneChildLedger(this._childLedger);
+    }
+
+    /** 子嗣成長宿主（PROG-2-10058／10059）：family.childLedger／growthEvents 讀、family.resolveGrowthEvent 選擇；入帳只在權威端 */
+    public get childGrowthHost(): ChildGrowthHost {
+        return {
+            childLedger: () => {
+                const year = this._clock.state.currentYear;
+                const children = this._familyChildren();
+                return {
+                    favor: { ...this._childLedger.favor },
+                    favorDefault: CHILD_FAVOR_DEFAULT,
+                    epithetFragments: this._childLedger.epithetFragments,
+                    classmateFriends: { ...this._childLedger.classmateFriends },
+                    children: children.map((g) => ({ id: g.id, name: g.name, age: Math.floor((g.age ?? 0) + 1e-9) })),
+                    talkedThisYear: children.filter((g) => childTalkedThisYear(this._childLedger, g.id, year)).map((g) => g.id),
+                    interactionCountThisYear: childInteractionCountOf(this._childLedger, year),
+                };
+            },
+            growthEvents: () => {
+                const table = this._bloodlineEvents();
+                this._queuePrenatalFamily();
+                return {
+                    pending: [
+                        ...this._bloodlinePending.flatMap((p) => {
+                            const event = table.events.find((e) => e.id === p.eventId);
+                            return event ? [{ childId: p.childId, eventId: p.eventId, year: p.year, titleKey: event.titleKey, descKey: event.descKey, options: event.options.map((o) => ({ id: o.id, labelKey: o.labelKey })) }] : [];
+                        }),
+                        // 待產期家庭小事件（PROG-2-10327）：同一個彈窗管道，childId 放母親 id
+                        ...pendingPrenatalFamilyViews(PRENATAL_FAMILY_CONFIG, this._funState.prenatalFamily, this._clock.state.currentYear),
+                    ],
+                };
+            },
+            prenatalFamilyPrepare: (motherId, eventId, optionId) => {
+                const prep = preparePrenatalFamilyClaim(PRENATAL_FAMILY_CONFIG, this._funState.prenatalFamily, motherId, eventId, optionId);
+                return prep.ok ? { ok: true, bundleId: prep.claim.bundleId, grantKey: prep.claim.grantKey, sourceRef: prep.claim.sourceRef, resultKey: prep.claim.option.resultKey } : prep;
+            },
+            prenatalFamilyCommit: (motherId) => this._commitPrenatalFamily(motherId),
+            resolveGrowthEvent: (childId, eventId, optionId) => this.resolveBloodlineEvent(childId, eventId, optionId),
+            talkToChild: (childId) => this.talkToChild(childId),
+            infantCare: () => this.infantCareView(),
+            patInfant: (childId) => this.patInfant(childId),
+            prenatalStatus: () => this.prenatalStatusView(),
+            prenatalBlessing: (motherId) => this.blessPrenatal(motherId),
+        };
+    }
+
+    /** 親子談話話題表（首次用到才載入並驗證） */
+    private _childTalkConfig(): ChildTalkConfig {
+        if (!this._childTalkCfg) this._childTalkCfg = loadChildTalkConfig();
+        return this._childTalkCfg;
+    }
+
+    /** 本年親子互動次數（談話與成長事件選擇；跨年自動歸零）；首年目標清單的 y1_first_talk 讀這個 */
+    public get childInteractionCountThisYear(): number {
+        return childInteractionCountOf(this._childLedger, this._clock.state.currentYear);
+    }
+
+    /**
+     * 親子談話（PROG-2-10070）：每名孩子每年一次；話題依該孩子累計談話次數輪替，好感增量由話題表決定。
+     * 入帳：好感、談話紀錄、本年互動次數；成功後存檔。
+     */
+    public talkToChild(childId: string): ChildTalkOutcome {
+        if (!this._familyChildren().some((g) => g.id === childId)) return { ok: false, reason: 'unknown-child' };
+        const year = this._clock.state.currentYear;
+        if (childTalkedThisYear(this._childLedger, childId, year)) return { ok: false, reason: 'already-talked' };
+        const topic = childTalkTopicFor(this._childTalkConfig(), childTalkCountOf(this._childLedger, childId));
+        const before = childFavorOf(this._childLedger, childId);
+        let next = addChildFavor(this._childLedger, childId, topic.favorDelta);
+        next = recordChildTalk(next, childId, year);
+        this._childLedger = next;
+        const favor = childFavorOf(next, childId);
+        // 首年目標清單：真正的親子談話一次（y1_first_talk）
+        this.recordChildInteraction();
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true, result: { childId, topicId: topic.id, lineKey: topic.lineKey, favorDelta: favor - before, favor, interactionCountThisYear: childInteractionCountOf(next, year) } };
+    }
+
+    /** 幼兒近況（PROG-2-10235）：0～4 歲子嗣、本季摸頭剩餘次數與親子好感 */
+    public infantCareView(): FamilyInfantCareResult {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const infants = this._familyChildren()
+            .filter((g) => isInfant(Math.floor((g.age ?? 0) + 1e-9)))
+            .map((g) => ({
+                id: g.id,
+                name: g.name,
+                age: Math.floor((g.age ?? 0) + 1e-9),
+                gender: g.gender,
+                patsLeft: infantPatsLeft(this._funState.infantPats, g.id, season),
+                favor: childFavorOf(this._childLedger, g.id),
+            }));
+        return { season, infants };
+    }
+
+    /** 摸頭：親子好感 +1（每季每名限一次），入帳後存檔 */
+    public patInfant(childId: string): FamilyPatInfantResult {
+        const child = this._familyChildren().find((g) => g.id === childId);
+        if (!child) return { ok: false, reason: 'unknown-child', season: this._clock.state.totalSeasonsElapsed, favorGain: 0, favor: 0 };
+        const season = this._clock.state.totalSeasonsElapsed;
+        const age = Math.floor((child.age ?? 0) + 1e-9);
+        const res = patInfantRule(this._funState.infantPats, this._childLedger, childId, age, season);
+        if (!res.ok) return { ok: false, reason: res.reason, season, favorGain: 0, favor: childFavorOf(this._childLedger, childId) };
+        // 親子好感不在這裡入帳：與 FUN-01 共用「每孩子每季一筆」獎勵（grantKey fun01.{childId}.{season}），由呼叫端經 reward.claim 領取，重送或重載同季只入帳一次
+        this._funState = { ...this._funState, infantPats: res.state };
+        this.recordChildInteraction();
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true, season, favorGain: 0, favor: childFavorOf(this._childLedger, childId), replyKey: res.replyKey };
+    }
+
+    /** 待產倒數與祈福狀態（PROG-2-10235）：待產中的母親、剩餘季數、這次待產是否已祈福 */
+    public prenatalStatusView(): FamilyPrenatalStatusResult {
+        const mothers = this._rosterRead()
+            .filter((g) => ((g as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0) > 0)
+            .map((g) => ({
+                id: g.id,
+                name: g.name,
+                gender: g.gender,
+                remainingSeasons: (g as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0,
+                blessed: (this._funState.prenatal[g.id]?.uses ?? 0) >= PRENATAL_BLESSING_CONFIG.maxUsesPerPregnancy,
+            }));
+        return { silver: this.silverLedger.silverBalance(), costSilver: PRENATAL_BLESSING_CONFIG.costSilver, mothers };
+    }
+
+    /** 胎教祈福：扣家族銀兩、每次待產限 1 次；只記祈福紀錄（小名稀有度權重增量），不直接加屬性 */
+    public blessPrenatal(motherId: string): FamilyPrenatalBlessingResult {
+        const mother = this._rosterRead().find((g) => g.id === motherId);
+        if (!mother || ((mother as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0) <= 0) return { ok: false, reason: 'not-pregnant', silver: this.silverLedger.silverBalance() };
+        const silver = this.silverLedger.silverBalance();
+        const prior = this._funState.prenatal[motherId] ?? emptyPrenatalBlessingState();
+        const res = performPrenatalBlessing(prior, silver);
+        if (!res.ok) return { ok: false, reason: res.reason, silver };
+        if (!this.silverLedger.spendSilver(silver - res.silver)) return { ok: false, reason: 'silver-low', silver };
+        this._funState = { ...this._funState, prenatal: { ...this._funState.prenatal, [motherId]: res.state } };
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true, silver: this.silverLedger.silverBalance() };
+    }
+
+    /** 待產中的母親與剩餘季數 */
+    private _pregnantMothers(): Array<{ id: string; remainingSeasons: number }> {
+        return this._rosterRead()
+            .map((g) => ({ id: g.id, remainingSeasons: (g as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0 }))
+            .filter((m) => m.remainingSeasons > 0);
+    }
+
+    /**
+     * 待產期家庭小事件（PROG-2-10327）：待產母親本季還沒排過就抽一題進待決（同季重複呼叫不變）。
+     * 待產第一季在查詢待決時補排（受孕當季），之後每季換季也會排；種子＝存檔種子，不動主亂數。
+     */
+    private _queuePrenatalFamily(): void {
+        const mothers = this._pregnantMothers();
+        if (mothers.length === 0 && Object.keys(this._funState.prenatalFamily).length === 0) return;
+        const orphanIds = this._familyChildren()
+            .filter((g) => { const kin = g as GeneralConfig & { fatherId?: string; motherId?: string }; return !kin.fatherId && !kin.motherId && (g.age ?? 0) < 15; })
+            .map((g) => g.id).sort();
+        const out = queuePrenatalFamily(PRENATAL_FAMILY_CONFIG, this._funState.prenatalFamily, { mothers, orphanIds, seasonNo: this._clock.state.totalSeasonsElapsed, seed: this.magistrateUid ?? '' });
+        if (JSON.stringify(out.state) === JSON.stringify(this._funState.prenatalFamily)) return;
+        this._funState = { ...this._funState, prenatalFamily: out.state };
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 獎勵已入帳後，把這件家庭小事件標成已處理 */
+    private _commitPrenatalFamily(motherId: string): void {
+        this._funState = { ...this._funState, prenatalFamily: commitPrenatalFamilyResolve(this._funState.prenatalFamily, motherId) };
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 獎勵框架 spouseBond 效果入帳：夫妻好感加減（沿用送禮好感 0～100），回傳實際增量 */
+    public grantSpouseBond(motherId: string, delta: number): number {
+        const before = this._femaleSystem.giftAffection[motherId] ?? 0;
+        this._femaleSystem = giftToFemale(this._femaleSystem, motherId, delta);
+        return (this._femaleSystem.giftAffection[motherId] ?? 0) - before;
+    }
+
+    /** 獎勵框架 prenatalNickname 效果入帳：本次待產的高階小名權重增量（與胎教祈福共用同一筆紀錄） */
+    public grantPrenatalNicknameWeight(motherId: string, weight: number): number {
+        const prior = this._funState.prenatal[motherId] ?? emptyPrenatalBlessingState();
+        const next = Math.max(0, prior.rarityWeightDelta + weight);
+        this._funState = { ...this._funState, prenatal: { ...this._funState.prenatal, [motherId]: { ...prior, rarityWeightDelta: next } } };
+        return next - prior.rarityWeightDelta;
+    }
+
+    /** 產後清掉不再待產的母親的祈福紀錄 */
+    private _pruneFinishedPrenatal(): void {
+        const pregnant = new Set(this._rosterRead().filter((g) => ((g as { pregnancySeasonsLeft?: number }).pregnancySeasonsLeft ?? 0) > 0).map((g) => g.id));
+        const stale = Object.keys(this._funState.prenatal).filter((id) => !pregnant.has(id));
+        const staleFamily = Object.keys(this._funState.prenatalFamily).filter((id) => !pregnant.has(id));
+        if (stale.length === 0 && staleFamily.length === 0) return;
+        const next = { ...this._funState.prenatal };
+        for (const id of stale) delete next[id];
+        const nextFamily = { ...this._funState.prenatalFamily };
+        for (const id of staleFamily) delete nextFamily[id];
+        this._funState = { ...this._funState, prenatal: next, prenatalFamily: nextFamily };
+    }
+
+    /**
+     * 義叔贈禮（PROG-2-10235）：子嗣誕生或抓周時，雙親的結義兄弟姊妹有機會贈禮。
+     * 亂數只用 childId＋階段做雜湊，不動遊戲主亂數序列；每名子嗣每階段只擲一次（紀錄在子嗣資料 oathGiftStages）。
+     * 屬性禮直接加在子嗣屬性上，名頭禮只記在 oathGift；兩者都寫進子嗣資料並發 OathGiftGiven 事件。
+     */
+    private _rollOathGiftFor(childId: string, stage: GiftStage): void {
+        const roster = this._roster.getAll();
+        const child = roster.find((g) => g.id === childId) as (GeneralConfig & { fatherId?: string; motherId?: string; oathGift?: OathGift; oathGiftStages?: string[] }) | undefined;
+        if (!child || child.oathGiftStages?.includes(stage)) return;
+        const kin = oathKinOfParents(this._swornState, child.fatherId ?? null, child.motherId ?? null).filter((id) => roster.some((g) => g.id === id && !isGeneralDead(g)));
+        let n = 0;
+        const random = (): number => {
+            n += 1;
+            let h = 2166136261;
+            for (const ch of `${childId}|${stage}|${n}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+            return ((h >>> 0) % 100000) / 100000;
+        };
+        const gift = rollOathGift({ stage, oathKinIds: kin, giftsGiven: child.oathGift ? 1 : 0, random });
+        const updated: Record<string, unknown> = { ...child, oathGiftStages: [...(child.oathGiftStages ?? []), stage] };
+        if (gift) {
+            updated.oathGift = gift;
+            if (gift.kind === 'stat' && gift.stat && GIFT_STAT_KEYS.includes(gift.stat) && typeof gift.bonus === 'number') {
+                const key = gift.stat;
+                const top = updated[key];
+                if (typeof top === 'number') updated[key] = top + gift.bonus;
+                const stats = updated.stats as Record<string, number> | undefined;
+                if (stats && typeof stats[key] === 'number') updated.stats = { ...stats, [key]: stats[key] + gift.bonus };
+                const layers = updated.dualLayerStats as Record<string, { base?: number; current?: number }> | undefined;
+                const layer = layers?.[key];
+                if (layers && layer) updated.dualLayerStats = { ...layers, [key]: { ...layer, ...(typeof layer.base === 'number' ? { base: layer.base + gift.bonus } : {}), ...(typeof layer.current === 'number' ? { current: layer.current + gift.bonus } : {}) } };
+            }
+        }
+        this._roster.replaceAll(roster.map((g) => (g.id === childId ? (updated as unknown as GeneralConfig) : g)));
+        if (!gift) return;
+        const giver = roster.find((g) => g.id === gift.giverId);
+        this._emit(GAME_SESSION_EVENTS.OathGiftGiven, { childId, childName: child.name, giverName: giver?.name ?? gift.giverId, giverGender: giver?.gender, gift } satisfies OathGiftGivenPayload);
+    }
+
+    /** 本季剛出生的子嗣（母親本季待產結束）各擲一次誕生贈禮 */
+    private _rollBirthOathGifts(bornMotherIds: readonly string[]): void {
+        if (bornMotherIds.length === 0) return;
+        const newborns = this._roster.getAll().filter((g) => bornMotherIds.includes((g as { motherId?: string }).motherId ?? '') && (g.age ?? 0) <= 1);
+        for (const baby of newborns) this._rollOathGiftFor(baby.id, 'birth');
+    }
+
+    /** 家族裡活著的孩子：家族登記的非配偶成員＋名冊上有父或母的武將（歲末成長事件與親子談話共用） */
+    private _familyChildren(): GeneralConfig[] {
+        const roster = this._roster.getAll();
+        const childIds = new Set<string>(this._family.members().filter((m) => m.kind !== 'spouse').map((m) => m.personId));
+        for (const general of roster) {
+            const kin = general as GeneralConfig & { fatherId?: string; motherId?: string };
+            if (kin.fatherId || kin.motherId) childIds.add(general.id);
+        }
+        return roster.filter((g) => childIds.has(g.id) && !isGeneralDead(g));
+    }
+
+    /** 事件表（首次用到才載入並驗證；資料不合格會丟例外，開機就看得到） */
+    private _bloodlineEvents(): BloodlineEventTable {
+        if (!this._bloodlineTable) this._bloodlineTable = loadBloodlineY3Y5Events();
+        return this._bloodlineTable;
+    }
+
+    /**
+     * 歲末排程（PROG-2-10059）：家族裡每位 9～11 歲的子嗣（含 7 歲起長大的幼苗、親生、義子與家臣子）各排至多一件成長事件進待決佇列。
+     * 只排佇列、不彈窗、不入帳；孩子名單＝家族登記的非配偶成員＋名冊上有父或母的武將，已過世者略過。
+     */
+    private _queueBloodlineGrowthEvents(year: number): PendingBloodlineEvent[] {
+        const children = this._familyChildren().map((g) => ({ id: g.id, age: g.age }));
+        const queued = queueBloodlineGrowthEvents(this._bloodlineEvents(), this._bloodlineEventState, this._bloodlinePending, children, year);
+        this._bloodlinePending = queued.pending;
+        return queued.added;
+    }
+
+    /** 待決成長事件（唯讀複本；文字只給 i18n key） */
+    public pendingBloodlineEvents(): PendingBloodlineEvent[] {
+        return this._bloodlinePending.map((p) => ({ ...p }));
+    }
+
+    /** 已觸發的成長事件紀錄（唯讀複本） */
+    public bloodlineEventRecords(): BloodlineEventState['records'] {
+        return this._bloodlineEventState.records.map((r) => ({ ...r }));
+    }
+
+    /**
+     * 玩家選擇成長事件選項（PROG-2-10059）：事件必須在待決佇列，同一孩子同一事件只能選一次。
+     * 入帳：五維加減（寫回名冊）、親子好感／小名碎片／同窗好友（帳本）、家族聲望、家族銀兩（走 silverLedger；餘額不足整件不生效）。
+     */
+    public resolveBloodlineEvent(childId: string, eventId: string, optionId: string): GrowthEventResolveOutcome {
+        const out = resolvePendingBloodlineEvent(this._bloodlineEvents(), this._bloodlineEventState, this._bloodlinePending, childId, eventId, optionId, this._clock.state.currentYear);
+        if (!out.ok) return { ok: false, reason: out.reason };
+        const { effects } = out;
+        const cost = bloodlineSilverCost(effects);
+        if (cost > 0 && !this.silverLedger.spendSilver(cost)) return { ok: false, reason: 'silver-low' };
+        if (typeof effects.silver === 'number' && effects.silver > 0) this.silverLedger.creditSilver(effects.silver);
+        this._bloodlineEventState = out.state;
+        this._bloodlinePending = out.pending;
+        this._childLedger = addChildInteraction(applyBloodlineEffectsToLedger(this._childLedger, childId, effects), this._clock.state.currentYear);
+        this._applyBloodlineStats(childId, effects);
+        if (typeof effects.prestige === 'number' && effects.prestige !== 0) {
+            const before = clanPrestigeTierOf(this._clanPrestige);
+            this._clanPrestige = Math.max(0, this._clanPrestige + effects.prestige);
+            const tier = clanPrestigeTierOf(this._clanPrestige);
+            this._emit(GAME_SESSION_EVENTS.ClanPrestigeChanged, { generalId: childId, gain: effects.prestige, prestige: this._clanPrestige, tier, tierUp: tier > before } satisfies ClanPrestigeChangedPayload);
+        }
+        if (this._autoSave && this._save) void this.save();
+        const applied: Record<string, number | boolean> = {};
+        for (const [key, value] of Object.entries(effects)) if (typeof value === 'number' || typeof value === 'boolean') applied[key] = value;
+        return { ok: true, result: { childId, eventId, optionId: out.option.id, resultKey: out.resultKey, effects: applied, ...(cost > 0 ? { silverSpent: cost } : {}) } };
+    }
+
+    private _applyBloodlineStats(childId: string, effects: Parameters<typeof applyBloodlineStatDeltas>[1]): void {
+        const roster = this._roster.getAll();
+        const child = roster.find((g) => g.id === childId);
+        if (!child) return;
+        const current = { str: child.str ?? child.stats?.str ?? 0, int: child.int ?? child.stats?.int ?? 0, lea: child.lea ?? child.stats?.lea ?? 0, pol: child.pol ?? child.stats?.pol ?? 0, cha: child.cha ?? child.stats?.cha ?? 0 };
+        const next = applyBloodlineStatDeltas(current, effects);
+        if (!next) return;
+        this._roster.replaceAll(roster.map((g) => (g.id === childId ? { ...g, ...next, stats: { ...(g.stats ?? {}), ...next } } : g)));
+    }
+
+    /** 新手樂趣四功能狀態（唯讀複本；寫入走 setFunState） */
+    public funState(): FunState {
+        return cloneFunState(this._funState);
+    }
+
+    public setFunState(next: FunState): void {
+        this._funState = normalizeFunState(next);
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 獎勵框架 childBond 效果入帳：親子好感加減（夾在 0～100），回傳實際增量（已到上限為 0） */
+    public grantChildFavor(childId: string, delta: number): number {
+        const before = childFavorOf(this._childLedger, childId);
+        this._childLedger = addChildFavor(this._childLedger, childId, delta);
+        return childFavorOf(this._childLedger, childId) - before;
+    }
+
+    /** 單一子嗣的親子好感（沒紀錄回預設值） */
+    public childFavor(childId: string): number {
+        return childFavorOf(this._childLedger, childId);
     }
 
     /** 解析全球征途階段（MVP-13）：指定階段已啟用就用它；未知或未啟用則回到第一個可玩階段 */
@@ -2648,13 +3427,13 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 主城倉庫已用格數：持有量 > 0 的道具種類數（不含擴容標記），加上統一物件庫中一般倉庫列的格數。
+     * 主城倉庫已用格數：只計統一物件庫中一般倉庫列的格數（BagDomain.countGeneralBagSlots，倉庫容量規格 §2.2）。
+     * 扁平道具（起始求籤令、試煉令等）不是倉庫列、倉庫面板也不列出，不計格；擴容標記同樣不計。
      * 已裝在武將身上的列（equippedBy）在武將背包，不計入倉庫（PROG-2-1360，BAG-10）。
      */
     public get warehouseUsedSlots(): number {
-        const flat = Object.keys(this._inventory).filter((id) => id !== WAREHOUSE_EXPANSION_ITEM && itemCount(this._inventory, id) > 0).length;
         const stored = this._inventoryRecords.filter((record) => !record.equippedBy);
-        return flat + countGeneralBagSlots(stored);
+        return countGeneralBagSlots(stored);
     }
 
     /**
@@ -2983,6 +3762,9 @@ export class GameSession implements AcademyRecordPort {
         this._npcPlayerId = npcPlayerIdFromSeed(seed);
         this._npcMemory = createNpcMemory(this._npcPlayerId);
         this._tallyLoyalty = {};
+        this._lifeSkills = new LifeSkillBook();
+        this._practiceQuota = emptyPracticeQuota();
+        this._lifeWorks = new LifeWorksLedger();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
         this._inventoryRecords = [];
@@ -3001,8 +3783,15 @@ export class GameSession implements AcademyRecordPort {
         this._family.reset();
         this._storyMeta = emptyStoryMeta();
         this._breedingBirthRecords = [];
+        this._childLedger = emptyChildLedger();
+        this._funState = emptyFunState();
+        this._swornState = emptySwornState();
+        FriendshipService.getInstance().setLockedPairs([]);
+        this._bloodlineEventState = emptyBloodlineEventState();
+        this._bloodlinePending = [];
         this._familySystemUnlockedFlag = false;
         this._matchmakerFirstVisitDone = false;
+        this._amiTutor = { ...EMPTY_AMI_TUTOR_SAVE };
         this._openingPhase = null;
         this._openingOffers = { ...FRESH_OPENING_OFFER_STATE };
         this._enrollGrantDay = null;
@@ -3016,6 +3805,7 @@ export class GameSession implements AcademyRecordPort {
         this._shrineOfferingDay = null;
         this._quickResolve = emptyQuickResolveState();
         this._seasonPass = createSeasonPassState();
+        this._restoreIdleProposals(undefined);
         this._setAcademyRecord(null);
         this._sevenDayJourney = createSevenDayJourneyState();
         this._officerState = initialOfficerState();
@@ -3033,6 +3823,7 @@ export class GameSession implements AcademyRecordPort {
         this._territories = defaultKeepTerritories();
         this._journal = createEmptyJournal();
         this._farewellLetters = [];
+        this._seasonDigest = [];
         this._loginStreak = { ...EMPTY_LOGIN_STREAK };
         this._dailySubsidy = null;
         this._monthlyCard = null;
@@ -3063,6 +3854,7 @@ export class GameSession implements AcademyRecordPort {
         this._bondPoints = 0;
         this._borrowLedger = { records: [] };
         this._onboarding = { ...FRESH_ONBOARDING };
+        this._year1Goals = createEmptyYear1GoalsState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
         this._military = { ...STARTER_MILITARY };
         this._yearAgingEvents = [];
@@ -3077,6 +3869,9 @@ export class GameSession implements AcademyRecordPort {
         this._openingRedFaceShown = false;
         this._mentorGuideDone = false;
         this._mentorUnlockPromptShown = false;
+        this._yearEndCeremonySeen = false;
+        this._yearSilverIncome = 0;
+        this._lastCeremonyScore = null;
         this._domesticLog = { ...EMPTY_DOMESTIC_LOG };
         this._governanceEvent = null;
         this._governanceBoosts = [];
@@ -3113,6 +3908,16 @@ export class GameSession implements AcademyRecordPort {
                 this._family.seedStarterAdoptee(youthId, this._clock.state.totalSeasonsElapsed);
             }
         }
+        // 開局幼苗（PROG-2-10058）：7 歲自家孩子，與親生子嗣共用名冊武將＋家族登記；父＝核心主將，來源 starter
+        if (options.includeStarterSeedling !== false) {
+            const seedlingConfig = options.starterSeedlingConfig ?? getStarterSeedlingConfig();
+            if (!initialRoster.some(general => general.id === seedlingConfig.childId)) {
+                const seedling = buildStarterSeedling(initialRoster, { coreGeneralId: coreId, config: seedlingConfig, random: this._random });
+                initialRoster.push(seedling);
+                this._family.seedStarterSeedling(seedling.id, seedling.fatherId ? [seedling.fatherId] : [], this._clock.state.totalSeasonsElapsed);
+                this._childLedger = seedChildFavor(this._childLedger, seedling.id, seedlingConfig.initialFavor);
+            }
+        }
         this._roster.replaceAll(normalizeRosterRoles(initialRoster));
         if (!await this.setLeadGeneral(coreId)) throw new Error('[GameSession] 無法設定初始核心主將');
         this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
@@ -3123,11 +3928,36 @@ export class GameSession implements AcademyRecordPort {
         return this._prison.intel;
     }
 
+    /** 敵將天生虎符（規則 8）：俘虜若帶天生虎符且玩家虎符庫還沒有同張，記下要移交的模板 id */
+    private nativeTallyToTransfer(generalId: string): string | undefined {
+        const tacticId = nativeTallyTacticOf(generalId);
+        return tacticId && !this.playerOwnsTallyTemplate(tacticId) ? tacticId : undefined;
+    }
+
+    private playerOwnsTallyTemplate(templateId: string): boolean {
+        return Object.values(this._tallyCards).some((card) => card.templateId === templateId);
+    }
+
+    /** 招降成功：天生虎符進玩家虎符庫並交給新將；同張已在庫內或新將已佩一張時不重複 */
+    private grantNativeTally(tacticId: string, generalId: string): void {
+        if (this.playerOwnsTallyTemplate(tacticId) || tallyOfGeneral(this._tallyHoldings, generalId) !== null) return;
+        const card = buildTallyCardCatalog().get(tacticId);
+        if (!card) return;
+        const uid = `native-tally:${tacticId}`;
+        const quality = TIGER_TALLY_SPEC_TACTICS.find((spec) => spec.tacticId === tacticId)?.quality ?? 'R';
+        this._tallyCards = {
+            ...this._tallyCards,
+            [uid]: { uid, templateId: tacticId, sourceGeneralUid: '', quality, score: 0, source: 'surrender', producedSeason: this._clock.state.totalSeasonsElapsed, troopType: card.unitType, stars: 1, battleExp: 0 },
+        };
+        this._tallyHoldings = { holders: { ...this._tallyHoldings.holders, [uid]: generalId } };
+        this._syncInventoryRecords();
+    }
+
     /** 俘虜與監獄（PROG-2-0073）：待處置俘虜、關押中、名聲、情報 */
     public get prison(): PrisonState<GeneralConfig> {
         return {
             ...this._prison,
-            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}) })),
+            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}) })),
             prisoners: this._prison.prisoners.map((p) => ({ ...p })),
         };
     }
@@ -3151,7 +3981,8 @@ export class GameSession implements AcademyRecordPort {
             { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
         );
         if (!record) return null;
-        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}) }] };
+        const nativeTacticId = this.nativeTallyToTransfer(target.id);
+        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}) }] };
         this._applyCaptureFriendship(target);
         if (this._autoSave && this._save) {
             await this.save();
@@ -3237,6 +4068,7 @@ export class GameSession implements AcademyRecordPort {
         if (resolution.cityTroopsSpent > 0) {
             this._military = { ...this._military, cityTroops: Math.max(0, this._military.cityTroops - resolution.cityTroopsSpent) };
         }
+        if (resolution.joined && pending.nativeTacticId) this.grantNativeTally(pending.nativeTacticId, targetUid);
         // 虎符轉移（POW-08 暫定）：勸降／招募成功 → 轉給俘虜；放走 → 虎符跟著他離開。沒有 tallyId 不動。
         // 已被我方武將持有的虎符兩者都不動（PROG-2-1336）
         const tallyHeldByGeneral = pending.tallyId !== undefined && this._tallyHoldings.holders[pending.tallyId] != null;
@@ -3297,6 +4129,15 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 偵察面板「幫我換上」／復原（PROG-2-10135）：整組覆寫武將的戰法槽，其餘欄位不動；找不到武將回傳 false */
+    public setGeneralTacticSlots(generalId: string, slots: readonly GeneralTacticSlotConfig[]): boolean {
+        const all = this._roster.getAll();
+        if (!all.some((g) => g.id === generalId)) return false;
+        this._roster.replaceAll(all.map((g) => (g.id === generalId ? { ...g, tacticSlots: slots.map((slot) => ({ ...slot })) } : g)));
+        this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
+        return true;
+    }
+
     /** 注入武將配置（generals.json），供俘虜來投時依 uid 重建武將 */
     public setGeneralTemplates(generals: readonly GeneralConfig[]): void {
         this._generalTemplates = generals;
@@ -3311,6 +4152,25 @@ export class GameSession implements AcademyRecordPort {
     /** 他國現任君主（勢力 id → 武將 id）；年終守城挑來犯主將用（PROG-2-9426） */
     public get rivalRulerIds(): Readonly<Record<string, string>> {
         return this._rivalRulerIds;
+    }
+
+    /** 大廳注入州幾何（州中心＋根據地）；注入後州歸屬依最新勢力即時推算（PROG-2-10479） */
+    public setHallMapGeometry(geometry: HallMapGeometry | null): void {
+        this._hallMapGeometry = geometry;
+    }
+
+    /**
+     * 天下勢力圖州歸屬：幾何已注入時依各勢力（含玩家）最新領地數即時推算，換季與事件後自動跟上；
+     * 未注入時回傳讀檔留存的歸屬（舊存檔為空表，不報錯）。
+     */
+    public get hallMapOwners(): HallMapOwnership {
+        const geometry = this._hallMapGeometry;
+        if (!geometry) return this._hallMapSavedOwners;
+        const holders = [
+            ...this._rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
+            { id: PLAYER_OWNER_ID, territories: this._territories.length },
+        ];
+        return allocateHallMapOwnership(holders, geometry);
     }
 
     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
@@ -3411,6 +4271,18 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 玩家外交操作推入季事件總線（PROG-2-10480）：結盟或宣戰成功後由呼叫端呼叫；不自動存檔 */
+    public recordRivalDiplomacy(kind: 'alliance' | 'war', nationId: string, message: string): void {
+        this._pushWorldEvents([{ season: this._clock.state.totalSeasonsElapsed, kind, source: 'player', nationId, message }]);
+    }
+
+    /** 取走季事件總線的全部事件並清空佇列（PROG-2-10480；演出端消費） */
+    public drainWorldEvents(): WorldEvent[] {
+        const drained = drainWorldEventQueue(this._worldEvents);
+        this._worldEvents = drained.queue;
+        return drained.events;
+    }
+
     /** 名冊中戰力最高的 3 位在世武將：出征與迎戰的預設陣容 */
     public rivalBattleSquad(): BattleGeneral[] {
         return this._roster.getAll()
@@ -3451,16 +4323,20 @@ export class GameSession implements AcademyRecordPort {
         const tick = advanceRivalSeason(this._rivals, this._random, { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this._territories.length }, this._rivalOfficers?.context);
         let world = tick.world;
         const battles: AutoBattleResult[] = [];
+        const worldInputs: WorldEventInput[] = [];
+        const season = this._clock.state.totalSeasonsElapsed;
         for (const event of tick.events) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，先處置配偶（不出戰、心情與忠誠下降），迎戰後即解除
             this.beginHomeWar(event.nationId);
             const squad = this.rivalBattleSquad();
             const battle = autoResolveBattle(world, event.nationId, squad, this._random);
             this.endHomeWar(event.nationId);
+            worldInputs.push(...battleWorldEvents({ season, source: 'ai', nationId: event.nationId, nationName: nationDef(event.nationId)?.name ?? event.nationId, battle, targetTerritories: 0 }));
             world = battle.world;
             battles.push(battle);
             this._recordOfflineBattle(squad, event.nationId, battle, battles.length);
         }
+        this._pushWorldEvents(worldInputs);
         if (tick.events.length > 0) {
             const payload: RivalSeasonEventsPayload = {
                 events: tick.events.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
@@ -3616,6 +4492,9 @@ export class GameSession implements AcademyRecordPort {
     public recordRivalCampaign(squad: readonly unknown[], nationId: string, battle: AutoBattleResult): OfflineBattleSnapshot {
         const clock = this._clock.state;
         this.endHomeWar(nationId);
+        // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
+        const targetTerritories = this._rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
+        this._pushWorldEvents(battleWorldEvents({ season: clock.totalSeasonsElapsed, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories }));
         const rule = battle.win ? CAMPAIGN_BATTLE_JOURNAL.win : CAMPAIGN_BATTLE_JOURNAL.lose;
         return this.recordAutoResolveBattle({
             battleType: 'AUTO_RESOLVE',
@@ -3740,6 +4619,7 @@ export class GameSession implements AcademyRecordPort {
         if (!general || !updated) return { ok: false, reason: 'none' };
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? (updated as unknown as GeneralConfig) : g)));
         this._lineageQueue = this._lineageQueue.filter((m) => !(m.kind === 'grasp' && m.generalId === general.id));
+        this._rollOathGiftFor(general.id, 'zhouzhua');
         if (this._autoSave && this._save) await this.save();
         return { ok: true, line: `${general.name}${def.label}，志在${def.aspiration}：${def.note}` };
     }
@@ -3866,6 +4746,7 @@ export class GameSession implements AcademyRecordPort {
         this._military = { ...this._military, food: result.stock.food, cityTroops: result.stock.cityTroops };
         this._fame = result.stock.fame;
         this._domesticLog = result.log;
+        this.reportYear1Goal({ type: 'domestic' });
         if (result.output?.resource === 'gold' && result.granted > 0) grantGold(result.granted);
         if (this._autoSave && this._save) await this.save();
         return result;
@@ -4667,6 +5548,34 @@ export class GameSession implements AcademyRecordPort {
         return this._farewellLetters.map(l => ({ ...l }));
     }
 
+    /** 季報紀要信箱（唯讀副本，PROG-2-10068）。 */
+    public get seasonDigest(): SeasonDigestNote[] {
+        return this._seasonDigest.map((n) => ({ ...n, args: [...n.args] }));
+    }
+
+    /** 寫入紀要（同 id 不重複）；不自動存檔，由換季後的存檔帶走。回傳這次真正新增的則數。 */
+    public fileSeasonDigest(notes: readonly SeasonDigestNote[]): number {
+        const had = new Set(this._seasonDigest.map((n) => n.id));
+        let added = 0;
+        for (const note of notes) {
+            if (had.has(note.id)) continue;
+            had.add(note.id);
+            added += 1;
+            this._seasonDigest = appendSeasonDigest(this._seasonDigest, note);
+        }
+        return added;
+    }
+
+    /** 開信箱算看過：紅點熄滅。 */
+    public markSeasonDigestRead(id: string): void {
+        this._seasonDigest = markSeasonDigestRead(this._seasonDigest, id);
+    }
+
+    /** 「知道了」：紀要移出信箱。 */
+    public dismissSeasonDigest(id: string): void {
+        this._seasonDigest = this._seasonDigest.filter((n) => n.id !== id);
+    }
+
     /** 標記告別信已讀；找不到 ID 時不變動。 */
     public readFarewellLetter(id: string): void {
         this._farewellLetters = markFarewellLetterRead(this._farewellLetters, id);
@@ -5416,7 +6325,7 @@ export class GameSession implements AcademyRecordPort {
     public hallCandidates(): HallCandidate[] {
         const favorites = new Set(this._favoriteGeneralIds);
         const assigned = new Set(Object.values(this._hallAssignments));
-        return this._roster.getAll().map((g) => ({
+        return this._roster.getAll().filter((g) => canWalkHall(g.age)).map((g) => ({
             id: g.id,
             favorite: favorites.has(g.id),
             assigned: assigned.has(g.id),
@@ -5554,6 +6463,29 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 戰後寫入出戰武將的記憶：勝敗（主將加重）與單挑勝負（PROG-2-9146）；戰場內部不動，只吃戰後已有的結果 */
+    /**
+     * 新手樂趣 FUN-03：勝仗後排一場搭話（本場出戰、成年、未被擒的武將挑一位；連兩場不同人、每季最多 3 次）。
+     * 只寫存檔裡的「待播搭話」，回到大廳才由大廳演出；資料表沒載入就不排（不影響結算）。
+     */
+    private _queueVictoryChat(deployedIds: readonly string[], options: RecordBattleOptions): void {
+        const lines = getStageLines();
+        if (!lines) return;
+        const roster = this._roster.getAll();
+        const performance = options.performance ?? {};
+        const mine = deployedIds.map((id) => roster.find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g);
+        if (mine.length === 0) return;
+        const topKills = Math.max(0, ...mine.map((g) => performance[g.id]?.kills ?? 0));
+        const hpRatios = mine.map((g) => options.hpRatioAfterBattle?.[g.id]).filter((v): v is number => typeof v === 'number');
+        const lowest = hpRatios.length > 0 ? Math.min(...hpRatios) : 1;
+        const candidates = mine.map((g) => ({
+            id: g.id, name: g.name, gender: g.gender, age: g.age, personality: g.personality,
+            highlight: (topKills > 0 && (performance[g.id]?.kills ?? 0) === topKills) || (hpRatios.length > 0 && options.hpRatioAfterBattle?.[g.id] === lowest && lowest < 0.5),
+        }));
+        const season = this._clock.state.totalSeasonsElapsed;
+        const next = queueVictoryChat(lines, this._funState, candidates, { seasonNo: season, resultBand: victoryBandOf(hpRatios) }, this._magistrateUid ?? '');
+        if (next) this._funState = next;
+    }
+
     private _recordMindBattle(deployedIds: readonly string[], won: boolean, options: RecordBattleOptions): void {
         const season = this._clock.state.totalSeasonsElapsed;
         const roster = this._roster.getAll();
@@ -5736,7 +6668,23 @@ export class GameSession implements AcademyRecordPort {
     /** 進戰場的我軍主將：指定的主將還能出戰就用它，否則用 fallbackId（遭遇戰預設） */
     public resolveLeadGeneralId(fallbackId: string): string {
         const lead = this._leadGeneralId;
-        return lead && this.checkDeployable(lead).eligible ? lead : fallbackId;
+        if (!lead) return fallbackId;
+        if (this.checkDeployable(lead).eligible) return lead;
+        // 主將在名冊但不能出戰（任務中、受傷…）：改由其他可出戰武將出戰，不退回名冊外的關卡指定主將（PROG-2-10009）
+        return this.leadSubstitution()?.substitute.id ?? fallbackId;
+    }
+
+    /**
+     * 主將在名冊內但目前不能出戰時的替補（PROG-2-10009）：回傳原主將與改選者（起始主將／統率最高的可出戰武將）。
+     * 主將可出戰、沒有指定主將、主將不在名冊、或名冊完全無人可出戰時回傳 null（維持原有 fallback 行為）。
+     */
+    public leadSubstitution(): LeadSubstitution | null {
+        const leadId = this._leadGeneralId;
+        if (!leadId) return null;
+        const lead = this._roster.getAll().find((g) => g.id === leadId);
+        if (!lead || this.checkDeployable(leadId).eligible) return null;
+        const substitute = pickStartingLead(this.getDeployableGenerals().filter((g) => g.id !== leadId));
+        return substitute ? { lead, substitute, reasons: this.checkDeployable(leadId).reasons } : null;
     }
 
     /** 戰場建立我軍主將時查詢：名冊內可出戰才回傳戰場用設定，否則 null（沿用內建 / JSON 武將） */
@@ -5911,7 +6859,7 @@ export class GameSession implements AcademyRecordPort {
         const outcome = createBorrow(this._borrowLedger, borrowRequest);
         if (!outcome) throw new Error('canBorrow 通過後 createBorrow 不應回傳 null');
         this._borrowLedger = outcome.ledger;
-        this._bondPoints += outcome.ownerBondReward;
+        this._bondPoints = clampBondPoints(this._bondPoints + outcome.ownerBondReward);
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -6104,6 +7052,8 @@ export class GameSession implements AcademyRecordPort {
         const current = this._roster.getAll();
         const applied = applyActiveLifespanToRoster(current, generalId, command, this._random);
         if (!applied) return null;
+        // 首年目標「第一次親子談話」的替代判定：培育互動算一次
+        if (command === 'nurture') this.reportYear1Goal({ type: 'nurture' });
         this._preLifespanRoster ??= current;
         this._roster.replaceAll(applied.roster);
         for (const event of applied.result.events) {
@@ -6189,7 +7139,7 @@ export class GameSession implements AcademyRecordPort {
      * 季報區段（PROG-2-9155，使用者裁決 69）：本季行動來自季內累計與內政紀錄，人口民心取季前後值，
      * 武將心聲取心智離線台詞（優先強烈心情或本季剛發生事件的武將，最多 3 則）。結果由純函式組出。
      */
-    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined): SeasonReportSection[] {
+    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[]): SeasonReportSection[] {
         const previous = season - 1;
         const domesticLog = this._domesticLog;
         const task = domesticLog.lastSeason === previous ? domesticLog.lastTask : null;
@@ -6206,9 +7156,28 @@ export class GameSession implements AcademyRecordPort {
             activity: this._seasonActivity,
             domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}) } : null,
             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
+            idleLines,
             population: { before: economyBase.population, after: this._cityEconomy.population },
             morale: { before: economyBase.morale, after: this._cityEconomy.morale },
             voices,
+        });
+    }
+
+    /** 風雲榜殺敵榜用的敵將戰力（未縮放模板戰力，同 AiPowerMatch.evaluateAiPower）；找不到敵將回 0 */
+    private _enemyPowerOf(generalId: string | null | undefined): number {
+        if (!generalId) return 0;
+        const g = this._generalTemplates.find((t) => t.id === generalId);
+        if (!g) return 0;
+        return evaluateAiPower({
+            str: g.str ?? 0,
+            int: g.int ?? 0,
+            lea: g.lea ?? 0,
+            pol: g.pol ?? 0,
+            cha: g.cha ?? 0,
+            luk: g.luk ?? 0,
+            ageStage: aiAgeStageOf(g.age ?? 30),
+            tacticTpCosts: (g.tacticSlots ?? []).map((slot) => getTacticTpCost(slot.tacticId)),
+            reincarnation: g.rebirthCount ?? 1,
         });
     }
 
@@ -6248,6 +7217,8 @@ export class GameSession implements AcademyRecordPort {
         this._tickTravel();
         // 動態關係每季衰退（KIN-10）：親密度歸 0 只是加成歸零，關係保留
         this.dynamicRelations.decaySeason();
+        // 閒置提案：上一季已准的在換季時結算並釋放占用，再替新一季舉手（QLIFE-04）
+        const idleSettled = this._settleIdleProposals();
         const beforeRoster = this._roster.getAll();
         // 主動扣壽命致死的武將在 beforeRoster 已是陣亡；虎符結算要用扣壽命之前的名冊才認得出「這次才死」
         const deathBaseline = this._preLifespanRoster ?? beforeRoster;
@@ -6281,6 +7252,9 @@ export class GameSession implements AcademyRecordPort {
             lifecycle = settled.settlement;
         }
         this._roster.replaceAll(roster);
+        this._rollBirthOathGifts(bred.pregnancyEnded);
+        this._pruneFinishedPrenatal();
+        this._queuePrenatalFamily();
         const nursingLines = this._settleNursing(bred.pregnancyEnded, advance.current.totalSeasonsElapsed);
         const clanStipendLine = this._grantClanStipend();
         this._emitLifeImprints(deathImprints.imprinted);
@@ -6354,6 +7328,7 @@ export class GameSession implements AcademyRecordPort {
         const rivalBattles = this._tickRivals();
         // MVP 定案：一季＝傭兵一日（PROG-2-1154，使用者裁定）
         const mercenaryDay = this._tickMercenaryDay();
+        void this._flushPartingGifts();
         const departedUids = mercenaryDay.events.filter((e) => e.type === 'departed').map((e) => e.uid);
         // 用另一條由季數與目前亂數狀態導出的序列，不消耗主亂數，既有結算的結果不變
         const governanceSeason = advance.current.totalSeasonsElapsed;
@@ -6381,6 +7356,7 @@ export class GameSession implements AcademyRecordPort {
         const eventNotice = this.governanceEventNotice;
         const yuedanLines = advance.yearEnded ? yuedanBannerLines(this._roster.getAll()) : [];
         const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
+        const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
         // 新提親取代去年沒回覆的；同樣不消耗主亂數
         if (advance.yearEnded) {
@@ -6409,10 +7385,12 @@ export class GameSession implements AcademyRecordPort {
                 candidates: offer.candidates,
             };
         }
-        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport);
+        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text));
         this._seasonActivity = emptySeasonActivity();
         this._seasonEconomyBase = { ...this._cityEconomy };
-        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+        // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
+        this._idleProposalHost().ensureSeason();
+        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -6909,7 +7887,7 @@ export class GameSession implements AcademyRecordPort {
                 this._roster.replaceAll(roster.map((general) => byId.get(general.id) ?? general));
                 for (let i = 0; i < added.length; i++) added[i] = byId.get(added[i].id) ?? added[i];
             }
-            this._bondPoints += bondPointsGained;
+            this._bondPoints = clampBondPoints(this._bondPoints + bondPointsGained);
         }
 
         if (options.fromGacha) {
@@ -6924,6 +7902,10 @@ export class GameSession implements AcademyRecordPort {
         }
         if (added.length > 0) {
             this._emit(GAME_SESSION_EVENTS.RosterChanged, added);
+            // 納配偶內部也走這裡，但那是結緣不是招募（首年目標）
+            if (!this._enrollingSpouse) this.reportYear1Goal({ type: 'recruit' });
+            // 新手樂趣 FUN-04：首次招募自我介紹（結緣納配偶不算招募）
+            if (!this._enrollingSpouse) this._emit(GAME_SESSION_EVENTS.GeneralsRecruited, added);
         }
         // 三國日報素材（暫定判定）：轉蛋抽到新武將算成功，全是重複算失敗
         if (options.rebirthOnDuplicate && (added.length > 0 || duplicates.length > 0)) {
@@ -7001,6 +7983,7 @@ export class GameSession implements AcademyRecordPort {
         if (result === 'player-win' && options.teachingSpirit) this.completeTeachingBattle(options.teachingSpirit);
         const firstClear = result === 'player-win' && !this._firstBattleCleared;
         if (firstClear) this._firstBattleCleared = true;
+        if (result === 'player-win') this.reportYear1Goal({ type: 'battle-win' });
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
         if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
@@ -7017,6 +8000,7 @@ export class GameSession implements AcademyRecordPort {
             if (result === 'player-win') this._seasonActivity.battlesWon += 1; else this._seasonActivity.battlesLost += 1;
             this._recordEventJournal(result === 'player-win' ? 'BATTLE_WIN' : 'BATTLE_LOSE', this._journalSubjects(deployedIds));
             this._recordMindBattle(deployedIds, result === 'player-win', options);
+            if (result === 'player-win' && !options.defense) this._queueVictoryChat(deployedIds, options);
         }
         const comradeChanged = this._recordBattleComrades(result, Boolean(options.sortie));
         const mercenaryChanged = this._recordTrialMercenaryBattles(deployedIds, result);
@@ -7040,7 +8024,7 @@ export class GameSession implements AcademyRecordPort {
             AnnualRankingHook.recordBattle({
                 generalId: entry.generalId,
                 kills: entry.performance?.kills ?? 0,
-                enemyPower: 0,
+                enemyPower: this._enemyPowerOf(options.encounterEnemyGeneralId),
                 battleMode: options.offBoard ? 'speed' : 'manual',
             });
         }
@@ -7264,7 +8248,7 @@ export class GameSession implements AcademyRecordPort {
             if (outcome.verdict === 'beheaded') {
                 next = next.map((g) => (g.id === outcome.generalId ? { ...g, status: GENERAL_STATUS_DEAD } : g));
                 this._farewellLetters = appendFarewellLetter(this._farewellLetters, createEpitaphLetter({
-                    generalId: outcome.generalId, generalName: outcome.generalName, season, body: EPITAPH_TEXT.BattleDeath,
+                    generalId: outcome.generalId, generalName: outcome.generalName, season, body: epitaphTextOf('BattleDeath', this.roster.find((r) => r.id === outcome.generalId)),
                 }));
             } else if (outcome.verdict === 'surrendered') {
                 next = next.filter((g) => g.id !== outcome.generalId);
@@ -7398,6 +8382,69 @@ export class GameSession implements AcademyRecordPort {
     /** 教官引導是否已結束 */
     public get mentorGuideDone(): boolean {
         return this._mentorGuideDone;
+    }
+
+    /** 年終頒獎典禮是否已看過（有看過才允許跳過） */
+    public get yearEndCeremonySeen(): boolean {
+        return this._yearEndCeremonySeen;
+    }
+
+    /**
+     * 年終典禮的榜單原料（PROG-2-10050）：年收入＝本年家族銀兩入帳合計、聲望＝clanPrestige、
+     * 子嗣＝家族名冊的親生／義子／家臣子嗣、配偶＝目前在本家的配偶、學府＝近 4 季結業子嗣的最高評級分。
+     * 子嗣互動次數目前沒有資料來源，固定回 0（撒嬌獎暫不會觸發，待互動系統記錄後接上）。
+     */
+    public yearEndScoreInputs(): { scoreInput: YearEndScoreInput; context: CeremonyContext } {
+        const totalSeasons = this._clock.state.totalSeasonsElapsed;
+        const grades = this._roster.getAll().flatMap((g) => {
+            const rating = (g as { graduationRating?: string }).graduationRating;
+            const at = (g as { graduatedSeason?: number }).graduatedSeason;
+            return rating && typeof at === 'number' && at > totalSeasons - 4 && at <= totalSeasons ? [rating] : [];
+        });
+        const members = this._family.members();
+        return {
+            scoreInput: {
+                annualIncome: this._yearSilverIncome,
+                prestige: this._clanPrestige,
+                childCount: members.filter((m) => m.kind !== 'spouse').length,
+                spouseCount: members.filter((m) => m.kind === 'spouse').length,
+                academyScore: academyScoreOfGrades(grades),
+            },
+            context: { lastYearScore: this._lastCeremonyScore?.score ?? null, childInteractions: 0 },
+        };
+    }
+
+    /** 典禮結算完成：記下本年分數（明年黑馬獎的比較基準）並讓年收入歸零重算；同一年重複呼叫只留第一次 */
+    public async recordYearEndCeremonyScore(year: number, score: number): Promise<void> {
+        if (this._lastCeremonyScore && this._lastCeremonyScore.year >= year) return;
+        this._lastCeremonyScore = { year, score: Math.max(0, Math.round(score)) };
+        this._yearSilverIncome = 0;
+        if (this._autoSave && this._save) await this.save();
+    }
+
+    /** 典禮賞賜入帳的銀兩不算明年的「年收入」：從本年計數扣回，避免獎金反過來墊高下年分數 */
+    public excludeFromYearSilverIncome(amount: number): void {
+        if (Number.isFinite(amount) && amount > 0) this._yearSilverIncome = Math.max(0, this._yearSilverIncome - amount);
+    }
+
+    /** 年終頒獎典禮播完：記下並存檔，下次起可跳過 */
+    public async markYearEndCeremonySeen(): Promise<void> {
+        if (this._yearEndCeremonySeen) return;
+        this._yearEndCeremonySeen = true;
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+    }
+
+    /**
+     * 典禮播完後把風雲榜帳本換到下一年（PROG-2-10685）：典禮讀的是當年資料，所以要等播完才歸零。
+     * 以帳本自己的年份當守門：已經換過（帳本年份 > 典禮年）就不再動，重複進典禮不會清兩次；換了就存檔。
+     */
+    public async settleAnnualRankingYear(year: number): Promise<void> {
+        const manager = AnnualRankingManager.getInstance();
+        if (manager.ledger.currentYear > year) return;
+        manager.resetForNewYear(year + 1);
+        if (this._autoSave && this._save) await this.save();
     }
 
     /** 培育解鎖提示是否已跳過 */
@@ -7550,6 +8597,9 @@ export class GameSession implements AcademyRecordPort {
                 openingRedFaceShown: this._openingRedFaceShown,
                 mentorGuideDone: this._mentorGuideDone,
                 mentorUnlockPromptShown: this._mentorUnlockPromptShown,
+                yearEndCeremonySeen: this._yearEndCeremonySeen,
+                ...(this._yearSilverIncome > 0 ? { yearSilverIncome: this._yearSilverIncome } : {}),
+                ...(this._lastCeremonyScore ? { lastCeremonyScore: { ...this._lastCeremonyScore } } : {}),
             },
             domestic: { ...this._domesticLog },
             ...(this._governanceEvent ? { governanceEvent: { ...this._governanceEvent } } : {}),
@@ -7559,9 +8609,11 @@ export class GameSession implements AcademyRecordPort {
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
+            ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
+            year1Goals: copyYear1GoalsState(this._year1Goals),
             openingLetter: { ...this._openingLetter },
             bondPoints: this._bondPoints,
             friendBorrowLedger: { records: [...this._borrowLedger.records] },
@@ -7570,6 +8622,7 @@ export class GameSession implements AcademyRecordPort {
             milestoneStage: this._milestoneStage,
             expertView: this._expertView || undefined,
             marriageProposal: this._marriageProposal ?? undefined,
+            seasonDigest: this._seasonDigest.length > 0 ? this.seasonDigest : undefined,
             familySynergy: this._familySynergy.finalizedIds.length > 0 ? this._familySynergy : undefined,
             pedigreeProbes: this._pedigreeProbes.length > 0 ? [...this._pedigreeProbes] : undefined,
             hiddenLineageProbes: this._hiddenLineageProbes.length > 0 ? [...this._hiddenLineageProbes] : undefined,
@@ -7581,6 +8634,10 @@ export class GameSession implements AcademyRecordPort {
             ...(this._travel ? { travelCountdown: { ...this._travel } } : {}),
             sortiePresets: { ...this._sortiePresets },
             ...(this._breedingBirthRecords.length > 0 ? { breedingBirthRecords: this.breedingBirthRecords() } : {}),
+            ...(isEmptyChildLedger(this._childLedger) ? {} : { bloodlineChildLedger: cloneChildLedger(this._childLedger) }),
+            ...(isEmptyFunState(this._funState) ? {} : { funState: cloneFunState(this._funState) }),
+            ...(isEmptySwornState(this._swornState) ? {} : { swornPacts: cloneSwornState(this._swornState) }),
+            ...(isEmptyBloodlineGrowth(this._bloodlineEventState, this._bloodlinePending) ? {} : { bloodlineGrowthEvents: { records: this._bloodlineEventState.records.map((r) => ({ ...r })), pending: this._bloodlinePending.map((p) => ({ ...p })) } }),
         };
     }
 
@@ -7616,12 +8673,13 @@ export class GameSession implements AcademyRecordPort {
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
+            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
         };
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -7654,6 +8712,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._startingTalisman !== null) fields.startingTalisman = this.startingTalisman!;
         if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
         if (this._matchmakerFirstVisitDone) fields.matchmakerFirstVisitDone = true;
+        if (!isAmiTutorSaveEmpty(this._amiTutor)) fields.amiTutor = { ...this._amiTutor };
         if (this._openingPhase !== null) fields.openingPhase = this._openingPhase;
         if (this._openingOffers.declined.length > 0 || this._openingOffers.purchased.length > 0) {
             fields.openingOffers = { declined: [...this._openingOffers.declined], purchased: [...this._openingOffers.purchased] };
@@ -7670,6 +8729,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
+        const idleSave = this._idleProposalSave();
+        if (idleSave) fields.idleProposals = idleSave;
         return fields;
     }
 
@@ -7700,6 +8761,7 @@ export class GameSession implements AcademyRecordPort {
         this._sandtableUnlockHistory = normalizeUnlockHistory(snapshot.sandtableUnlockHistory);
         this._familySystemUnlockedFlag = snapshot.familySystemUnlocked === true;
         this._matchmakerFirstVisitDone = snapshot.matchmakerFirstVisitDone === true;
+        this._amiTutor = normalizeAmiTutorSave(snapshot.amiTutor);
         this._recordSandtableUnlockReached();
         this._startingTalisman = normalizeStartingTalisman(snapshot.startingTalisman);
         this._openingPhase = normalizeOpeningPhaseId(snapshot.openingPhase);
@@ -7716,6 +8778,7 @@ export class GameSession implements AcademyRecordPort {
         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
         this._quickResolve = normalizeQuickResolveSave(snapshot.quickResolve);
         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);
+        this._restoreIdleProposals(snapshot.idleProposals);
     }
 
     /**
@@ -7826,6 +8889,11 @@ export class GameSession implements AcademyRecordPort {
         this._clock.restore(snapshot.gameTime);
         // 學府修業進行中：外界時鐘以入學當下的快照為準，防止修業期間被改存檔刷季（PROG-2-9189）
         this._occupancy.restore(snapshot.occupancy);
+        const lifeSave = splitLifeSkillsSave(snapshot.lifeSkills);
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
+        this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
+        this._practiceQuota = lifeSave.quota;
+        this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位
         this._questState = normalizeQuestState(snapshot.questState);
         this._family.restore(snapshot.familyState);
@@ -7839,6 +8907,7 @@ export class GameSession implements AcademyRecordPort {
         this._preLifespanRoster = preLifespanBaseline(snapshot.roster, (snapshot.pendingLifespanDeaths ?? []).map((death) => death.generalId));
         this._nurture?.restoreState(snapshot.nurture);
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
+        this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);
         this._bondPoints = normalizeBondPoints(snapshot.bondPoints);
         this._borrowLedger = normalizeBorrowLedger(snapshot.friendBorrowLedger);
@@ -7859,6 +8928,13 @@ export class GameSession implements AcademyRecordPort {
         this._sortieSupport = { strategistUid: null, deputyUid: null };
         this._sortiePresets = normalizeSortiePresets(snapshot.sortiePresets);
         this._breedingBirthRecords = normalizeBreedingBirthRecords(snapshot.breedingBirthRecords);
+        this._childLedger = normalizeChildLedger(snapshot.bloodlineChildLedger);
+        this._funState = normalizeFunState(snapshot.funState);
+        this._swornState = normalizeSwornState(snapshot.swornPacts);
+        FriendshipService.getInstance().setLockedPairs(this._swornState.severedPairs);
+        const growth = normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents);
+        this._bloodlineEventState = growth.state;
+        this._bloodlinePending = growth.pending;
         this._travel = normalizeTravelCountdown(snapshot.travelCountdown);
         this._countdown = normalizeCountdownState(snapshot.countdown);
         const progress = normalizeDiscoveryProgress(snapshot.discoveryLevel, snapshot.discoveryExp);
@@ -7927,6 +9003,9 @@ export class GameSession implements AcademyRecordPort {
         this._yearEndDefenseYear = normalizeYearEndDefenseYear(snapshot.resources?.yearEndDefenseYear);
         this._yearEndDefenseResult = normalizeYearEndDefenseResult(snapshot.resources?.yearEndDefenseResult);
         this._mentorUnlockPromptShown = normalizeFlag(snapshot.resources?.mentorUnlockPromptShown);
+        this._yearEndCeremonySeen = normalizeFlag(snapshot.resources?.yearEndCeremonySeen);
+        this._yearSilverIncome = normalizeYearSilverIncome(snapshot.resources?.yearSilverIncome);
+        this._lastCeremonyScore = normalizeLastCeremonyScore(snapshot.resources?.lastCeremonyScore);
         this._domesticLog = normalizeDomesticLog(snapshot.domestic);
         this._governanceEvent = normalizeGovernanceEvent(snapshot.governanceEvent);
         this._governanceBoosts = normalizeGovernanceBoosts(snapshot.governanceBoosts);
@@ -7935,6 +9014,7 @@ export class GameSession implements AcademyRecordPort {
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
+        this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
         if (this._postLoadHook) {
             try {
@@ -7986,5 +9066,14 @@ export class GameSession implements AcademyRecordPort {
 
     private _emit(eventName: string, payload: unknown): void {
         this._events?.emit(eventName, payload);
+    }
+
+    /** 推入季事件總線並發出 WorldEventsQueued；空輸入不發事件（PROG-2-10480） */
+    private _pushWorldEvents(inputs: readonly WorldEventInput[]): void {
+        if (inputs.length === 0) return;
+        const startSeq = this._worldEvents.nextSeq;
+        this._worldEvents = enqueueWorldEvents(this._worldEvents, inputs);
+        const payload: WorldEventsQueuedPayload = { events: this._worldEvents.events.filter((e) => e.seq >= startSeq) };
+        this._emit(GAME_SESSION_EVENTS.WorldEventsQueued, payload);
     }
 }

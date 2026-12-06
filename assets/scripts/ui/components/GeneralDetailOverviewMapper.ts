@@ -59,6 +59,9 @@ export interface GeneralDetailOverviewData {
         personalityValue: string;
         bloodlineBody: string;
         biographyBody: string;
+        /** 古文後白話吐槽（PROG-2-10146）；沒有則空字串 */
+        biographyQuip: string;
+        biographyQuipKey: string;
         crestTitle: string;
         crestHint: string;
         crestState: GeneralDetailCrestState;
@@ -94,6 +97,8 @@ export interface GeneralDetailOverviewContentState {
     bloodlineCardTitle: string;
     bloodlineBody: string;
     biographyBody: string;
+    biographyQuip?: string;
+    biographyQuipKey?: string;
     footerTitle: string;
     crestTitle: string;
     crestHint: string;
@@ -108,6 +113,8 @@ export interface GeneralDetailOverviewContentState {
     tallySlot: TalismanSlotView;
     /** 虎符戰記摘要（general-tally-summary，PROG-2-1344）：虎符、兵種傾向、近期戰績三行；畫面渲染另卡 */
     tallySummary: GeneralTallySummary;
+    /** 生活技能卡的資料來源（QLIFE-03，PROG-2-10343）：武將 id 與五維，供帳本查經驗或以屬性推導起始等級 */
+    lifeSkillSource?: { generalId: string; stats: Record<string, number> };
     /** 寶頁一般裝備 2x3 格位（PROG-2-1037）：由統一物件庫列依武將 uid 推導，沒有列時六格皆為未解鎖或空 */
     gearSlots: GearSlotView[];
     /** 寶頁傳家寶卡（TSK-04，PROG-2-1389）；倉庫數量，尚未綁定到單一武將 */
@@ -164,7 +171,7 @@ const STORY_SLOT_FALLBACK: Record<GeneralDetailStorySlot, (config: GeneralConfig
 
 const FACTION_DISPLAY: Record<string, string> = {
     player: '蜀漢',
-    enemy: '敵軍',
+    enemy: '在野',
     neutral: '在野',
 };
 
@@ -246,6 +253,8 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
             personalityValue: buildPersonalitySummary(config),
             bloodlineBody: buildBloodlineBody(config),
             biographyBody: buildBiographyBody(config),
+            biographyQuip: (config.historicalQuip ?? '').trim(),
+            biographyQuipKey: `ui.general.quip.${config.id}`,
             crestTitle: CREST_TITLE_DISPLAY[crestState],
             crestHint: buildCrestHint(config, crestState),
             crestState,
@@ -298,6 +307,16 @@ export function buildGeneralDetailIdentity(config: GeneralConfig, fame: number |
     };
 }
 
+/** 生活技能起始推導用的五維（缺值略過） */
+function lifeStatsOf(config: GeneralConfig): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const k of ['str', 'int', 'lea', 'pol', 'cha'] as const) {
+        const v = resolveStat(config, k);
+        if (typeof v === 'number') out[k] = v;
+    }
+    return out;
+}
+
 export function buildGeneralDetailOverviewContentState(
     config: GeneralConfig,
     views: InventoryViews = EMPTY_INVENTORY_VIEWS,
@@ -344,6 +363,8 @@ export function buildGeneralDetailOverviewContentState(
         bloodlineCardTitle: '血脈',
         bloodlineBody: overview.cards.bloodlineBody,
         biographyBody: overview.cards.biographyBody,
+        biographyQuip: overview.cards.biographyQuip,
+        biographyQuipKey: overview.cards.biographyQuipKey,
         footerTitle: overview.header.title,
         crestTitle: overview.cards.crestTitle,
         crestHint: overview.cards.crestHint,
@@ -366,6 +387,7 @@ export function buildGeneralDetailOverviewContentState(
         identity: buildGeneralDetailIdentity(config, readModel.generalFame.state === 'VALUE' ? readModel.generalFame.value : null),
         portraitResource: resolveGeneralPortraitResources(config).primary,
         portraitFallbackResources: resolveGeneralPortraitResources(config).fallbacks,
+        lifeSkillSource: { generalId: config.id, stats: lifeStatsOf(config) },
         tallySlot: equippedTalismanSlot(views, config.id),
         tallySummary: buildGeneralTallySummary(equippedTalismanSlot(views, config.id), battleRecord ?? battleRecordOf(config)),
         gearSlots,

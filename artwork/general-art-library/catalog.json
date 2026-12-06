@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-12-05",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -200,8 +200,8 @@
       "uid": "zhuge-liang",
       "name": "諸葛亮",
       "standing": {
-        "activeVersion": "0005",
-        "status": "asset-imported",
+        "activeVersion": "0006",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -231,16 +231,33 @@
           {
             "version": "0005",
             "file": "standing/zhuge_liang__諸葛亮__standing_0005.png",
-            "status": "asset-imported",
+            "status": "superseded",
             "sha256": "05f71f78a4f5c95932a05ab49a88f579fbe16580e382a1ac9cb34ee45092a041",
             "canvas": "1024x1536 RGBA",
             "note": "依重建男性品質基準；黑、象牙白、靛藍與銀玉色，保留羽扇、卷軸及高冠策士識別。"
+          },
+          {
+            "version": "0006",
+            "file": "standing/zhuge_liang__諸葛亮__standing_0006.png",
+            "status": "review-pending",
+            "sha256": "1458100ad08106eafc0d717021d9a3055b5f1a6daba4136d6dc33d98a726ce1a",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image-generation refinement of the established Zhuge Liang design; transparent RGBA output.",
+            "headOutlineBoundsPx": [
+              455,
+              575
+            ],
+            "headOutlineCenterXPercent": 50.3,
+            "headAngleDegreesApprox": 33,
+            "qc": "125/250px progressive preview: centered head outline, complete figure and feather fan; relaxed supporting hand; transparent background.",
+            "createdAt": "2026-11-27",
+            "note": "Four-piece revision following PM order; review pending."
           }
         ]
       },
       "battle": {
-        "activeVersion": "0003",
-        "status": "asset-imported",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
           {
@@ -260,19 +277,34 @@
           {
             "version": "0003",
             "file": "battle/zhuge_liang__諸葛亮__battle_0003.png",
-            "status": "asset-imported",
+            "status": "superseded",
             "sha256": "8e5dc65152e751dc31c6263bb82bf2f9b581bee14da9bb82b464d189b604f26d",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "feather-fan",
             "sourceStanding": "standing/zhuge_liang__諸葛亮__standing_0005.png",
             "poseLabel": "踏步旋身展扇指揮",
             "note": "同造型戰術指揮戰鬥姿勢；少量扇風弧線，遊戲內顯示未驗證。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/zhuge_liang__諸葛亮__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "a32317523259d5c010d47beb56f5b93976549830601c8466c67e79cf3acc084b",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "feather-fan",
+            "sourceStandingFile": "standing/zhuge_liang__諸葛亮__standing_0006.png",
+            "method": "Image-generation refinement using the updated standing identity; transparent RGBA output.",
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 30,
+            "qc": "125/250px preview: dynamic strategy pose, fan and hands visible; relaxed fan grip; head centered; transparent background.",
+            "createdAt": "2026-11-27",
+            "note": "Four-piece revision following PM order; review pending."
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0004",
-        "status": "asset-imported",
+        "activeVersion": "0005",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -292,7 +324,7 @@
           {
             "version": "0004",
             "file": "avatars/zhuge_liang__諸葛亮__avatar_0004.png",
-            "status": "asset-imported",
+            "status": "superseded",
             "sha256": "b993dc11485741371a4954355aea1e6f7120e2f6d1c46f592a316124019d2815",
             "canvas": "720x720 RGBA",
             "sourceBustFile": "busts/zhuge_liang__諸葛亮__bust_0001.png",
@@ -304,12 +336,27 @@
               "height": 400
             },
             "createdAt": "2026-11-23"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/zhuge_liang__諸葛亮__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "960d707d1c545f2c9d5f5cf9b28a7cb14ac2cac7700ee1fd5d40b780379a59e5",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/zhuge_liang__諸葛亮__standing_0006.png",
+            "method": "Image-generation horizontal composition correction following PM review; transparent RGBA output.",
+            "crop": "complete-chest-bust; bottom at full chest edge, no abdomen or waist belt",
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 35,
+            "qc": "250px centerline preview: head-outline center 50.0%; both shoulders visible across the frame; full chest edge visible, no waist; alpha preserved.",
+            "createdAt": "2026-11-27",
+            "note": "PM 2026-11-27 centering correction; head-outline center measured at 50.0%; review pending."
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0003",
-        "status": "integrated",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -330,7 +377,7 @@
           {
             "version": "0003",
             "file": "small_avatars/zhuge_liang__諸葛亮__small_avatar_0003.png",
-            "status": "integrated",
+            "status": "superseded",
             "sha256": "b0245039c91cc9ea2460b320533789c9561f6f9a06a83009ae973a5fe0fe6f2d",
             "canvas": "256x256 RGBA",
             "sourceAvatarVersion": "0003",
@@ -369,6 +416,34 @@
             "qc": "與七張核可小頭像及原核定大頭來源並排檢查；主頭冠及兩側飾件完整，雙肩可辨；臉框中線與畫布中線重合。只裁切與等比縮放。",
             "note": "正式站姿的高冠在參考臉部尺度下無法同時保留頭冠與肩部，改用已整合大頭來源裁切。",
             "createdAt": "2026-11-20"
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/zhuge_liang__諸葛亮__small_avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "e8c8cd65562d6e9815f0d033cec6d189caaa09fc69bf0592fd525ec39e502527",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0006",
+            "sourceStandingFile": "standing/zhuge_liang__諸葛亮__standing_0006.png",
+            "method": "Image-generation horizontal composition correction following PM review; transparent RGBA output.",
+            "cropBox": {
+              "x": 429.48,
+              "y": 160,
+              "width": 171.03,
+              "height": 171.03
+            },
+            "headOutlineBoundsPx": [
+              38,
+              218
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headHeightPercent": 72.5,
+            "faceCenterXPercent": 55.3,
+            "headAngleDegreesApprox": 35,
+            "crop": "shoulder-line; upper cap edge cropped under PM ruling; lower cap half recognizable",
+            "qc": "250px centerline preview: head-outline center 50.0%; head height retained at 72.5%; lower cap half recognizable; shoulder line at lower edge; alpha preserved.",
+            "createdAt": "2026-11-27",
+            "note": "PM 2026-11-27 centering correction; head-outline center measured at 50.0%; prior approved cap crop retained."
           }
         ]
       },
@@ -514,7 +589,7 @@
       "uid": "zhen-ji",
       "name": "甄姬",
       "standing": {
-        "activeVersion": "0003",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
@@ -530,15 +605,23 @@
           {
             "version": "0003",
             "file": "standing/zhen_ji__甄姬__standing_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "f80e62309c9ce6b8f57a57c148f2786ed130b9ee13eee885c9bef2c9c4cd521f",
             "canvas": "1024x1536 RGBA",
             "note": "依新版女性品質基準重建；保留甄姬銀白長髮與紫色識別，完整記錄同造型戰鬥及裁切來源。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/zhen_ji__甄姬__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "2effe43034dd7f2421529fbc567b3778c91cd7c53c39d1e267bcef9f4e1e064c",
+            "canvas": "1024x1536 RGBA",
+            "note": "依PM裁定重畫並沿用核准 standing_0003 姿勢；恢復露肩、銀蝶肩飾、分層薄紗、珠鏈與花瓣裙，125px及250px縮圖自查，透明底。"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0003",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
@@ -562,25 +645,36 @@
           {
             "version": "0003",
             "file": "battle/zhen_ji__甄姬__battle_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "5acbe2a991806c284face54e08656b186e088f9be2b63c403abda077cc081401",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "jian",
             "sourceStanding": "standing/zhen_ji__甄姬__standing_0003.png",
             "poseLabel": "斜步旋身低位斜斬",
             "note": "同造型低位斜向突進揮劍；保留白紫配色與全身裝飾，遊戲內顯示未驗證。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/zhen_ji__甄姬__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "a47c5abb91f9f40fae01ce7fb3e90ded2cb52fb908eea396a407edb2940995f3",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "jian",
+            "sourceStanding": "standing/zhen_ji__甄姬__standing_0004.png",
+            "poseLabel": "斜步旋身低位斜斬",
+            "note": "依PM裁定沿用核准 battle_0003 姿勢與直劍方向，服裝同步 standing_0004；武器以細直線檢查軸線，125px及250px縮圖自查，透明底。"
           }
         ],
         "displayStatus": "not-yet-verified"
       },
       "bust": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "busts/zhen_ji__甄姬__bust_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "3cc17b2a47ceeb39f49e65a7a49b7a3af692253498c38a95ff02ec221494d6bf",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0003.png",
@@ -592,11 +686,29 @@
               "height": 1000
             },
             "note": "由靜態立繪等比例裁出頭肩與胸部；裁切預覽待視覺複核。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/zhen_ji__甄姬__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "ad284423c9cc799e16f326222bff300cdf36170979b044cbb76f417083f23f4e",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0003.png",
+            "method": "generated three-quarter two-thirds bust using bust_0001 and standing_0003 for costume detail and bust_0002 for face identity; uniform fit on transparent canvas",
+            "note": "退回原胸口裁切後重畫；完整髮型置於上緣附近，畫面延伸至大腿，珠鏈、肩飾、腕飾、分層薄紗與腰間垂飾恢復；四邊透明，125px與250px縮圖複核。",
+            "sourceBustFile": "busts/zhen_ji__甄姬__bust_0001.png",
+            "sourceFaceBustFile": "busts/zhen_ji__甄姬__bust_0002.png",
+            "fitBox": {
+              "x": 20,
+              "y": 22,
+              "width": 860,
+              "height": 955
+            }
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0004",
+        "activeVersion": "0005",
         "status": "review-pending",
         "history": [
           {
@@ -618,7 +730,7 @@
           {
             "version": "0004",
             "file": "avatars/zhen_ji__甄姬__avatar_0004.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "e01b8955dc21e4a2fa4af683d2eb96b8732d6273a1421f37ce2925badcc74085",
             "canvas": "720x720 RGBA",
             "sourceBustFile": "busts/zhen_ji__甄姬__bust_0001.png",
@@ -631,6 +743,23 @@
             },
             "createdAt": "2026-11-23",
             "note": "由半身像裁出頭、雙肩及上胸；裁切預覽待視覺複核。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/zhen_ji__甄姬__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "9cd0fedefc42b6acd49587394ad93482ea6f0864b0aee5f605751f7def6d3b09",
+            "canvas": "720x720 RGBA",
+            "sourceBustFile": "busts/zhen_ji__甄姬__bust_0002.png",
+            "method": "crop-only; uniform crop and resize; no redraw, rotation or retouch",
+            "note": "由已核准 bust_0002 裁出，服裝與恢復後立繪一致；保留完整髮型、三分之四臉角與肩線，125px縮圖複核。",
+            "faceHeightRatio": 0.3,
+            "cropBox": {
+              "x": 190,
+              "y": 0,
+              "width": 600,
+              "height": 600
+            }
           }
         ]
       },
@@ -850,7 +979,7 @@
       "uid": "lu-ling-qi",
       "name": "呂玲綺",
       "standing": {
-        "activeVersion": "0003",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -866,16 +995,58 @@
           {
             "version": "0003",
             "file": "standing/lu_ling_qi__呂玲綺__standing_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "7f6d75ee193bd3772783f7ea75379367713d52c41a8381355ce48d88f6e74314",
             "canvas": "1024x1536 RGBA",
             "note": "v5品質線重建候選：銀白分層輕甲、深梅紫內層與玫瑰金結構飾件；待審。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0004.png",
+            "status": "superseded",
+            "sha256": "762628445e5f8a2bb633af59f6c8ae48ddf7510b233e0203c3dbc7bba03df9bb",
+            "canvas": "1024x1536 RGBA",
+            "note": "半寫實成熟女性立繪；豐滿胸線與收腰S曲線、上臂前臂自然飽滿；大腿小腿修長收細而不纖弱；頸部修長略露，頭部約30度三分之四側轉；銀紫輕甲與白皙膚色；武器和人物四周保留透明安全距離。"
+          },
+          {
+            "version": "0005",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
+            "status": "rejected",
+            "sha256": "776d8e04fb55b0c92582d28547b86dd3bd6083406ca033519532790587b94aaf",
+            "canvas": "1024x1536 RGBA",
+            "note": "依 bust_0002 重建半寫實女武將造型；頭部水平置中，銀紫甲與長髮完整，站姿全身入框。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
+            "status": "review-pending",
+            "sha256": "15c83ae4e6729f5ab168be2c25503ce83774827918d9333fc65a507af46a5448",
+            "canvas": "1024x1536 RGBA",
+            "note": "v0006：深紅、銀甲與精簡金色重點；保留黑色內層與紅色飄帶，頭部置中；方天畫戟完整、桿身筆直。"
+          },
+          {
+            "version": "0007",
+            "status": "review-pending",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "sha256": "AA404994D0145A9C87A9BC985536E9C231F777B67D49771AEA7F66FB9136EAB5",
+            "canvas": "1024x1536 RGBA",
+            "note": "v0007: centered full-body 3/4 portrait with complete figure, red and silver armor and transparent background; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "status": "review-pending",
+            "sha256": "8ba716edbd4a8727eb2e67a220e98cf49ae9f04a38f8b0f04b38097bcb655d91",
+            "canvas": "1024x1536 RGBA",
+            "note": "PM 子代理 12/03 收件：Codex 新候選，兩張都收（與 battle_0009 同批），alpha 最大 254 與既有版本一致，未改像素。"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0003",
+        "activeVersion": "0009",
         "history": [
           {
             "version": "0001",
@@ -899,7 +1070,7 @@
           {
             "version": "0003",
             "file": "battle/lu_ling_qi__呂玲綺__battle_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "99b6bf8a398d8ed3726b71823fba97a93307f71766fe3c0258db3074744bd283",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "crescent halberd",
@@ -907,11 +1078,85 @@
             "gaze": "forward-three-quarter",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0003.png",
             "note": "沿用靜態造型，向上挑架後跨步反擊；全身與戟保持完整，待審。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0004.png",
+            "status": "superseded",
+            "sha256": "ba2d0f14c487614f2d343533c14e20cf59fd11c45a2d9f9a496923dedcc37b8b",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "crescent halberd",
+            "poseLabel": "前跨旋身斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0004.png",
+            "note": "沿用靜態立繪的銀紫造型、豐滿胸線、收腰曲線與自然飽滿上臂前臂；大腿小腿修長收細而不纖弱；頭部約30度三分之四側轉，頸部修長略露；方天戟長約身高1.2倍，桿身由頭至尾筆直連續並經細軸線檢查；整張等比縮小置中，保留透明安全距離。"
+          },
+          {
+            "version": "0005",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0005.png",
+            "status": "rejected",
+            "sha256": "3ea1cc5f4ea98143b6f81587427143006ce28648dcaf4db9257ab3fcdaee92c5",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "crescent halberd",
+            "poseLabel": "低重心前跨斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
+            "note": "依靜態立繪重繪；兩腿與骨盆連接完整，戟桿從握點至兩端保持筆直連續，四周保留透明安全距離。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0006.png",
+            "status": "review-pending",
+            "sha256": "ce51a24acf9766119d0bdd090bb63436ebcf7e01e1051961ee5785489ca52c3f",
+            "canvas": "1024x1536 RGBA",
+            "note": "v0006：沿用靜態造型與紅銀黑配色；低重心前跨斜刺；方天畫戟桿身由戟頭至尾端通過細線直線檢查。",
+            "weaponClass": "Fangtian halberd",
+            "poseLabel": "低重心前跨斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png"
+          },
+          {
+            "version": "0007",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0007.png",
+            "status": "review-pending",
+            "sha256": "2a5f01c0b71bcdb0d9f4654aa98cbc4e7975e32caf6df745a430529a4411c14e",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "Fangtian halberd",
+            "poseLabel": "低重心前跨斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
+            "note": "v0007：戟尾至槍尖共線；依握點校直桿身並微調戟頭位置與尺寸。人物臉、姿勢與服裝沿用 v0006；武器長約人物全高 1.07 倍，尖端略高於頭頂；保留透明背景。"
+          },
+          {
+            "version": "0008",
+            "status": "rejected",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0008.png",
+            "sha256": "96617D612CB3B8DB83DB59405791817D6C4569551A523280F2C10BF64BEDD18F",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "Fangtian halberd",
+            "poseLabel": "低重心前跨斜刺",
+            "gaze": "forward-three-quarter",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "weaponShaftAxis": "straight from tip to butt; verified with a fine straight guide line",
+            "weaponLength": "slightly taller than character, tip above head",
+            "note": "v0008: straightened the complete halberd shaft from head tip to butt; transparent RGBA; pending PM review.",
+            "rejectionNote": "使用者 12/03 裁定退件（呂玲綺兩張新候選之一中的戰鬥圖）。檔案保留，不刪。"
+          },
+          {
+            "version": "0009",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0009.png",
+            "status": "review-pending",
+            "sha256": "16efd73793b3fd7560974c818a2cb4abe2013ea35a01fc3f583c4e382bdeee5c",
+            "canvas": "1024x1536 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "note": "Codex 新候選，與 standing_0008 同批收件；alpha 最大 254 與既有版本一致，未改像素。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0003",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -927,7 +1172,7 @@
           {
             "version": "0003",
             "file": "avatars/lu_ling_qi__呂玲綺__avatar_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "38d9c943ee50e509cf9634586e22763d07098fed61644fcd56ffbf7fe01ef987",
             "canvas": "256x256 RGBA",
             "sourceBust": "busts/lu_ling_qi__呂玲綺__bust_0001.png",
@@ -938,11 +1183,63 @@
               700
             ],
             "resampling": "Lanczos proportional resize to 256x256"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0004.png",
+            "status": "superseded",
+            "sha256": "0ec36fbabe907b156ed3050e48b8078d20720dfef821e425e9bc70ee337e8f2d",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0004.png",
+            "note": "依新站姿重繪的半身像；銀紫頭冠、長髮、白皙膚色；完整胸線入鏡，腰腹與腰帶未入鏡；頭部水平置中。",
+            "method": "identity-locked portrait repaint from standing_0004"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0005.png",
+            "status": "rejected",
+            "sha256": "eda87dd8c0d6363ba3a6ee1b30781a4df0aad6f0db646c012a2be7961c68dca1",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
+            "method": "identity-locked half-body repaint from standing_0005",
+            "note": "三分之四側身，頭部水平置中，完整保留高馬尾與冠飾；下緣落在完整胸部底線，不含腰腹。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "a47bff83a45c3ab1390e5aadcf8e4494a258c2ca4dd07afe7bb42f5e488924af",
+            "canvas": "256x256 RGBA",
+            "note": "v0006：由 standing_0006 等比例正方形裁切；頭部置中，完整胸甲入鏡，腰腹與腰帶未入鏡。",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
+            "method": "proportional crop from standing_0006"
+          },
+          {
+            "version": "0007",
+            "status": "review-pending",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0007.png",
+            "sha256": "45EA4F818A9A0291AFBB0AEFA9E2C94A19C14ECA93F31580F9BD84B1809619D6",
+            "canvas": "512x512 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "method": "image-generated bust portrait keyed to standing_0007; transparent RGBA",
+            "note": "v0007: centered head and both shoulder lines with 3/4 gaze; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "avatars/lu_ling_qi__呂玲綺__avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "c3048190c539916c7474bd73d3457fa7ea8180b2a4b1f1c65dcf800849300380",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "method": "proportional crop from standing_0008; crop box [311,80,420,420] (x,y,w,h) in 1024x1536 source; premultiplied Lanczos resize to 256x256; no redraw",
+            "note": "face center x≈521 at 1024 scale, box center 521; spear blade fragment removed from left edge; headwear, face, neck and both shoulders in frame. PM review pending."
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0003",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -955,12 +1252,89 @@
           {
             "version": "0003",
             "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "77fab86b7e52c3c5642474125791670958797f918ba46dcbef5a513ac322d7aa",
             "canvas": "256x256 RGBA",
             "method": "uniform resize with alpha premultiplication; no crop or redraw",
             "qc": "保留原核准來源的完整構圖與透明邊界，只作等比例縮放至256x256；未裁切、旋轉或重畫。",
             "createdAt": "2026-11-21"
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0004.png",
+            "status": "superseded",
+            "sha256": "12bf2ce0bda2ea3a4a0b4c52f105c13f0bf21f77c33c6a3501636839181e27de",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0004.png",
+            "method": "identity-locked portrait repaint derived from standing_0004",
+            "headHeightRatioEstimate": 0.73,
+            "headCenterOffsetPct": 0.02,
+            "note": "銀紫頭冠與長髮完整；顱部至下巴頭高約73%；頭部輪廓與臉中線置中，肩線保留；依站姿身份重繪並整理透明留白。"
+          },
+          {
+            "version": "0005",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0005.png",
+            "status": "rejected",
+            "sha256": "b8dda8059b3e16119f176585ad51cfd2e53f6c5ed804ab35bfe7e7f2349ac7dd",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0005.png",
+            "method": "identity-locked head portrait repaint from standing_0005",
+            "headHeightRatioEstimate": 0.7,
+            "headCenterOffsetPct": 0.02,
+            "note": "三分之四側臉，完整保留高馬尾與冠飾；頭部左右置中，下緣截至肩線。",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件 v0005；依回饋修正配色、方天畫戟戟頭與服裝細節密度。"
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "032bf81f395d0138348b8f2cc4b245116b5667ce07d0af27db0f2c0e8327c4ae",
+            "canvas": "256x256 RGBA",
+            "note": "v0006：由 avatar_0006 依標記裁切；頭高約80.6%、臉高38%、臉中線置中；保留高馬尾主髮型與雙肩。",
+            "sourceAvatar": "avatars/lu_ling_qi__呂玲綺__avatar_0006.png",
+            "method": "proportional crop from avatar_0006",
+            "headHeightRatioEstimate": 0.806,
+            "headCenterOffsetPct": 0,
+            "faceHeightRatioEstimate": 0.38
+          },
+          {
+            "version": "0007",
+            "status": "review-pending",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0007.png",
+            "sha256": "634BCE88C259AD12E2F89FA20283A99500433A99576A71D392ECF98A58B0659B",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0007.png",
+            "method": "crop-only; no redraw or retouch",
+            "cropBox": {
+              "x": 340.64,
+              "y": 102.07,
+              "width": 297.73,
+              "height": 297.73
+            },
+            "headHeightRatioEstimate": 0.756,
+            "faceHeightRatioEstimate": 0.44,
+            "faceCenterOffsetPct": 0,
+            "qc": "Geometry pass; head 75.6%, face 44%, face centered, both shoulders on visible pixels; 125px review passed; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "5a07595016dd2bece98f3cc9cfa4a0ae6111d4a17ed67389e44dd711ddd2da4a",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
+            "method": "crop-only from standing_0008; cropBox {x:404,y:145,width:235,height:235}; premultiplied Lanczos resize; no redraw",
+            "headHeightRatioEstimate": 0.76,
+            "faceHeightRatioEstimate": 0.39,
+            "faceCenterOffsetPct": 0,
+            "qc": "Re-cropped per PM: crown wing tips and ruby kept, tall ponytail top cut; face height about 39% (passes 38% minimum); head about 76%; face centered; no redraw. Shoulders only partially visible (PM accepted). Pending PM review.",
+            "cropBox": {
+              "x": 404,
+              "y": 145,
+              "width": 235,
+              "height": 235
+            }
           }
         ]
       },
@@ -1364,7 +1738,7 @@
       "uid": "huang-yue-ying",
       "name": "黃月英",
       "standing": {
-        "activeVersion": "0006",
+        "activeVersion": "0011",
         "status": "review-pending",
         "history": [
           {
@@ -1397,12 +1771,54 @@
             "sha256": "C4E6E8C01D1C059B083684E12A71C00FF43BB8F030F97AB2540B717658934964",
             "canvas": "1024x1536 RGBA",
             "note": "v6 重建候選：深青、象牙、古銅與玉色機巧設計；成熟曲線、側身動勢與頭肩至靴具的工藝完整。"
+          },
+          {
+            "version": "0007",
+            "file": "standing/huang_yue_ying__黃月英__standing_0007.png",
+            "status": "review-pending",
+            "sha256": "4E0E9170020CCF3255B178BFE4E729336B4A60061195E7F48F114695EDF76742",
+            "canvas": "1024x1536 RGBA",
+            "note": "Full-body 3/4 standing portrait; modest high-neck teal and ivory inventor outfit with mechanical embroidery; head-outline center approximately 49.8% of canvas width; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "standing/huang_yue_ying__黃月英__standing_0008.png",
+            "status": "review-pending",
+            "sha256": "C2F9CC970AFCEC3963A71A1E6B05422799C4BA3425BDB7D94A0240AEFF18765E",
+            "canvas": "1024x1536 RGBA",
+            "note": "Full-body 3/4 portrait with compact low braid, functional forearm tool pouch, shoulder satchel, waist-held brass caliper, crown-mounted oil lamp and single-eye loupe; transparent canvas with safe margins; pending PM review."
+          },
+          {
+            "version": "0009",
+            "file": "standing/huang_yue_ying__黃月英__standing_0009.png",
+            "status": "review-pending",
+            "sha256": "22A26AA57C7AB017B1DB6F531DCD24FBBFEE0C4AA1102E2B971438526B85F447",
+            "canvas": "1024x1536 RGBA",
+            "note": "Full-body 3/4 inventor design with a visible forearm tool sleeve, shoulder satchel, hand-held brass caliper, one crown-side oil lantern and single-eye loupe; transparent RGBA with safe margins; pending PM review."
+          },
+          {
+            "version": "0010",
+            "status": "superseded",
+            "file": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "sha256": "d48604e9a7cd73f8a756a39e6e38e1412fa6eddb233cde4a3317beef753694b7",
+            "canvas": "1024x1536 RGBA",
+            "note": "依PM裁定以bust_0002的臉、髮型、髮飾與青白服裝為基礎；自然三分之四姿勢、古風平底靴、不加新器具，125px及250px縮圖自查，透明底。",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
+          },
+          {
+            "version": "0011",
+            "status": "review-pending",
+            "file": "standing/huang_yue_ying__黃月英__standing_0011.png",
+            "sha256": "4D2181E5BAB27D0A4BABB52C0A011E4AC7593DCF46016701E288D5243985AF8A",
+            "canvas": "1024x1536 RGBA",
+            "note": "延伸已核准 bust_0002，保留臉髮、髮簪、渾天儀與青白服裝；一手扶腰、一手托持渾天儀，古風平底靴；125px及250px縮圖自查，透明底。",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0005",
+        "activeVersion": "0011",
         "history": [
           {
             "version": "0003",
@@ -1439,11 +1855,74 @@
             "gaze": "battlefield direction",
             "sourceStanding": "standing/huang_yue_ying__黃月英__standing_0006.png",
             "note": "沿用 v6 靜態造型與青銅機巧配件；全身、道具及透明邊界完整，候選待審。"
+          },
+          {
+            "version": "0006",
+            "file": "battle/huang_yue_ying__黃月英__battle_0006.png",
+            "status": "review-pending",
+            "sha256": "44DF3D0DFFD3D23E82DA0378B2F801792B50D01695520A92A9856249A79FB23F",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "compact armillary gear and technical scroll",
+            "poseLabel": "mechanical deployment and scroll guidance",
+            "gaze": "direct-to-camera",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0007.png",
+            "note": "Full-body action pose matched to standing colors and outfit; transparent canvas; pending PM review."
+          },
+          {
+            "version": "0008",
+            "file": "battle/huang_yue_ying__黃月英__battle_0008.png",
+            "status": "review-pending",
+            "sha256": "729D030DA76CD7FA4F8B79497EC7B24B45A31139BAFD82014AD25A8C67ADBCA0",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "compact mechanical device and brass measuring tool",
+            "poseLabel": "mechanical deployment",
+            "gaze": "task-focused 3/4 angle",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0008.png",
+            "note": "Full-body action pose in the standing costume, with visible forearm tool slots, shoulder satchel, hand-operated mechanism and crown lamp; pending PM review."
+          },
+          {
+            "version": "0009",
+            "file": "battle/huang_yue_ying__黃月英__battle_0009.png",
+            "status": "review-pending",
+            "sha256": "3280ACE7F624740EEDCE121FD543AE652532151425595D2CC67B8924950A1876",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "compact mechanical device and brass measuring tool",
+            "poseLabel": "mechanical deployment",
+            "gaze": "task-focused 3/4 angle",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0009.png",
+            "note": "Dynamic full-body mechanical deployment with matching forearm tool loops, shoulder satchel, hand-held caliper, one crown-side oil lantern and single-eye loupe; transparent RGBA with safe margins; pending PM review."
+          },
+          {
+            "version": "0010",
+            "status": "superseded",
+            "file": "battle/huang_yue_ying__黃月英__battle_0010.png",
+            "sha256": "7ff41c098d8430980819e129c537c63b10d5faadcf482b0a9c88e106520fdf20",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "weaponClass": "crossbow",
+            "poseLabel": "三分之四站姿張弩",
+            "gaze": "task-focused 3/4 angle",
+            "note": "服裝與standing_0010一致，採簡潔實用古代木弩；弩身已用細線檢查直軸，125px及250px縮圖自查，透明底。",
+            "sourceStanding": "standing/huang_yue_ying__黃月英__standing_0010.png",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png"
+          },
+          {
+            "version": "0011",
+            "status": "review-pending",
+            "file": "battle/huang_yue_ying__黃月英__battle_0011.png",
+            "sha256": "79223D5FDA495D4BC6DDD71F105623C06D10D6098DD3D6690730CB108E3E3B74",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0011.png",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "weaponClass": "armillary signaling device and technical scroll",
+            "poseLabel": "蹲步穩固渾天儀、轉環測算",
+            "gaze": "task-focused 3/4 angle",
+            "note": "沿用 standing_0011 與核准 bust_0002 的外觀，以低重心姿勢穩住底座並轉動環架施策；不含木弩或自創器具；125px及250px縮圖自查，透明底。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0004",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
@@ -1485,11 +1964,71 @@
               "width": 600,
               "height": 600
             }
+          },
+          {
+            "version": "0005",
+            "file": "avatars/huang_yue_ying__黃月英__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "29CD965E11DA5272FBB5DD9C3DD2A6977B9553EA677BEBAEB84A5EDD8186F4EA",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0007.png",
+            "method": "crop-only; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 268,
+              "y": 20,
+              "width": 479,
+              "height": 479
+            },
+            "qc": "125px/250px review: full chest seam visible with waist belt excluded; shoulder surfaces visible; head-outline center approximately 50.5% of canvas width."
+          },
+          {
+            "version": "0006",
+            "file": "avatars/huang_yue_ying__黃月英__avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "D288C52D792644A0F02417B2668AE982DDFE212325EAC1B9C18743ED5A0644E6",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0008.png",
+            "method": "crop-only; uniform resize with alpha premultiplication; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 202,
+              "y": 0,
+              "width": 590,
+              "height": 590
+            },
+            "qc": "125px/250px review: complete 3/4 head, both shoulder lines and full chest visible to chest base; waist excluded; head silhouette centered; pending PM review."
+          },
+          {
+            "version": "0007",
+            "file": "avatars/huang_yue_ying__黃月英__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "1EBCD7CCEE178B0627DADAB8667CC3B48D6C9E186078A6AF0967E9639984B518",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0009.png",
+            "method": "image-generated bust consistent with updated standing design; transparent RGBA normalized to 256x256; pending PM review",
+            "qc": "125px/250px review: complete 3/4 head, both shoulder lines and full chest visible to chest base; waist excluded; head silhouette centered; pending PM review.",
+            "note": "3/4 bust to full chest-base line with both shoulders, held brass caliper, forearm tool sleeve and satchel strap; one crown-side lantern and single-eye loupe; pending PM review."
+          },
+          {
+            "version": "0008",
+            "status": "review-pending",
+            "file": "avatars/huang_yue_ying__黃月英__avatar_0008.png",
+            "sha256": "954c88aeee6de2025c9d23ee54af714e44c01778c690694dc0525ffe5ab83497",
+            "canvas": "720x720 RGBA",
+            "sourceBustFile": "busts/huang_yue_ying__黃月英__bust_0002.png",
+            "method": "crop-only; uniform crop and resize; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 269,
+              "y": 0,
+              "width": 480,
+              "height": 480
+            },
+            "qc": "125px review: complete head, shoulders and chest-base line; transparent background; pending PM review.",
+            "note": "由已核准 bust_0002 等比裁出；保留髮型與肩線，調整臉部中心線；125px縮圖複核。"
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0002",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -1511,12 +2050,55 @@
             "createdAt": "2026-11-21",
             "sourceFileForResize": "small_avatars/huang_yue_ying__黃月英__small_avatar_0001.png",
             "sourceSha256ForResize": "7545f5289977eb550965209a78390405877ec2b5da41a4c637fa6e97ab8493b5"
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/huang_yue_ying__黃月英__small_avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "C13664AA078A2FE88BA6EB2A7417E2DFC3316C59194218DEF9EFBFE4309EFEA9",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0007.png",
+            "method": "crop-only; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 347.43,
+              "y": 25.43,
+              "width": 319.15,
+              "height": 319.15
+            },
+            "qc": "125px review: complete low-profile hairstyle and face, neck and both shoulders visible; head-outline center approximately 50.9%; cranial head height 75.2%."
+          },
+          {
+            "version": "0005",
+            "file": "small_avatars/huang_yue_ying__黃月英__small_avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "82EC699893BC768AAAD0AD32620F98383B7B8634F3F3BBB9F9FD8E3EB1544270",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0008.png",
+            "method": "crop-only; uniform resize with alpha premultiplication; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 338,
+              "y": 36,
+              "width": 320,
+              "height": 320
+            },
+            "qc": "125px/250px review: compact hairstyle and crown lamp complete; head silhouette centered with natural 3/4 face; neck and shoulder top visible; pending PM review."
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/huang_yue_ying__黃月英__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "DF5D2C69E1A657AC58D37CC026C157ADB3638C15DC6803CEB80E381948099061",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0009.png",
+            "method": "image-generated close portrait consistent with updated standing design; transparent RGBA normalized to 256x256; pending PM review",
+            "qc": "125px/250px review: compact hairstyle and crown lamp complete; head silhouette centered with natural 3/4 face; neck and shoulder top visible; pending PM review.",
+            "note": "Centered human head outline in natural 3/4 view; complete lamp and single-eye loupe, neck and shoulder line only; pending PM review."
           }
         ]
       },
       "bust": {
         "activeVersion": "0002",
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -1536,7 +2118,7 @@
           {
             "version": "0002",
             "file": "busts/huang_yue_ying__黃月英__bust_0002.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "3488346607F665410BD1F96D6EE332B5667071FD7855E7D2D695BEDF8F4E9C49",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/huang_yue_ying__黃月英__standing_0006.png",
@@ -1555,18 +2137,57 @@
       "uid": "guan-yin-ping",
       "name": "關銀屏",
       "standing": {
-        "activeVersion": "0001",
-        "status": "integrated",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "standing/guan_yin_ping__關銀屏__standing_0001.png",
             "status": "integrated"
+          },
+          {
+            "version": "0002",
+            "file": "standing/guan_yin_ping__關銀屏__standing_0002.png",
+            "status": "superseded"
+          },
+          {
+            "version": "0003",
+            "file": "standing/guan_yin_ping__關銀屏__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "b973aa9b32dff7d33039291847d6777267f2af1e0c5f2922577c0c3895a52353",
+            "canvas": "1024x1536 RGBA",
+            "method": "Built-in image_gen using the existing Guan Yinping identity and female workmanship baseline; true transparent background; isolated alpha speck cleanup only.",
+            "headOutlineBoundsPx": [
+              476,
+              564
+            ],
+            "headOutlineCenterXPercent": 50.8,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px progressive preview checked: full figure, natural hands, complete crescent polearm and boots; alpha>16 bbox x=146–824,y=94–1443; head center 50.8%, within ±3%.",
+            "createdAt": "2026-11-27",
+            "note": "關銀屏四件組，等待 PM 審核。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/guan_yin_ping__關銀屏__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "4d5074a1bceb0a73dea85e6c7b765ba47718789f6b63846fe1cbcc826031ac0e",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image_gen retouch from the existing Guan Yinping identity; uniform framing with transparent safety margin; no background.",
+            "headOutlineBoundsPx": [
+              490,
+              534
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px progressive review: head outline centered; two skin openings, long legs, flat boots and complete crescent polearm visible; alpha>=8 bbox x=147..866,y=93..1454; margins exceed 2%.",
+            "createdAt": "2026-11-27",
+            "note": "Adult 3/4 full-body design with pale skin, a defined waist, long slender legs, two visible skin openings, exposed neck, and flat boots; transparent RGBA with >2% alpha safety margins; pending PM review."
           }
         ]
       },
       "battle": {
-        "activeVersion": "0003",
+        "activeVersion": "0006",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "weaponClass": "long-polearm",
@@ -1582,7 +2203,7 @@
           {
             "version": "0002",
             "file": "battle/guan_yin_ping__關銀屏__battle_0002.png",
-            "status": "review-pending",
+            "status": "superseded",
             "poseCode": "LH-035",
             "poseLabel": "雙手蓄勢橫擊",
             "sha256": "6042472505717aa2de73b99fdbba449b9897ecbedbe974061c2640499382e167",
@@ -1591,7 +2212,7 @@
           {
             "version": "0003",
             "file": "battle/guan_yin_ping__關銀屏__battle_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "b83b27614cb801187a9e6a96005e92c2646e81865a568709402123de33a06c63",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-polearm",
@@ -1600,30 +2221,167 @@
             "gaze": "toward camera",
             "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0001.png",
             "note": "依核定站姿重畫戰鬥候選；保留關銀屏綠銀甲、長辮綠寶石髮飾與同款月牙長柄武器。雙手分握、斜向蓄勢橫擊，正面目光。alpha>16 主體範圍 x=140–889、y=148–1452，透明背景；125px 縮圖檢查完整輪廓。候選待使用者審核，尚未接入遊戲。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/guan_yin_ping__關銀屏__battle_0004.png",
+            "status": "superseded"
+          },
+          {
+            "version": "0005",
+            "file": "battle/guan_yin_ping__關銀屏__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "c8873e2c15b016db9fdffc403977fc19271958acf959132ee18386c2f1408691",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "LH-035",
+            "poseLabel": "收束步伐斜向突擊",
+            "gaze": "toward camera",
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0003.png",
+            "method": "Built-in image_gen using the new standing version for identity and clothing continuity; true transparent background; isolated alpha speck cleanup only.",
+            "headOutlineBoundsPx": [
+              470,
+              546
+            ],
+            "headOutlineCenterXPercent": 49.6,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px progressive preview checked: separated natural grip points, full crescent blade and polearm butt, both boots, compact silhouette; alpha>16 bbox x=142–855,y=98–1364; head center 49.6%, within ±3%.",
+            "createdAt": "2026-11-27",
+            "note": "關銀屏四件組，等待 PM 審核。"
+          },
+          {
+            "version": "0006",
+            "file": "battle/guan_yin_ping__關銀屏__battle_0006.png",
+            "status": "review-pending",
+            "sha256": "0ab9d9a02f5806925bf4d9e4abe009bb64b5924385026b836d74ac9f6092aa82",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "LH-036",
+            "poseLabel": "斜步半轉，長戟斜線橫掃",
+            "gaze": "toward camera",
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0004.png",
+            "method": "Image_gen battle pose based on the updated standing design; uniform scale and transparent framing; no background.",
+            "headOutlineBoundsPx": [
+              486,
+              536
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px progressive review: head outline centered; shaft verified by a thin axis line from blade socket to butt; full blade, butt and boots visible; alpha>=8 bbox x=21..910,y=175..1403; margins exceed 2%.",
+            "createdAt": "2026-11-27",
+            "note": "Dynamic polearm battle pose with slimmer thighs than Huang Yueying, pale skin, two openings, exposed neck and flat boots; weapon shaft passed the thin-line straightness check; transparent RGBA with >2% safety margins; pending PM review."
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0001",
-        "status": "integrated",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "avatars/guan_yin_ping__關銀屏__avatar_0001.png",
             "status": "integrated"
+          },
+          {
+            "version": "0002",
+            "file": "avatars/guan_yin_ping__關銀屏__avatar_0002.png",
+            "status": "superseded"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/guan_yin_ping__關銀屏__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "43ea7df51a1cab1706e281911889d4e934c5e9d41ec4bbf609aba892a9acd99a",
+            "canvas": "256x256 RGBA",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0003.png",
+            "method": "Crop-only square chest portrait from the new standing art; proportional downscale to 256x256; no redraw or face alteration.",
+            "crop": "complete-chest; bottom at full chest armor edge, above waist belt",
+            "headOutlineBoundsPx": [
+              66,
+              190
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px preview checked: three-quarter face, centered head, complete chest armor to lower edge; no waist or belt included.",
+            "createdAt": "2026-11-27",
+            "note": "關銀屏四件組，等待 PM 審核。"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/guan_yin_ping__關銀屏__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "b626620091471781c0fab7eebd707a9a1de455b51aa372854212b7764238049d",
+            "canvas": "256x256 RGBA",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0004.png",
+            "method": "Image_gen bust consistent with the updated standing design; proportional translation and resize only; no angle change.",
+            "crop": "complete-chest; bottom at chest-base seam, above waist belt",
+            "headOutlineBoundsPx": [
+              98,
+              158
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px review: head outline centered within 3%; natural 3/4 angle, long neck, both shoulder lines and full chest base visible; no waist or belt.",
+            "createdAt": "2026-11-27",
+            "note": "Mature 3/4 bust with exposed neck and shoulders, two skin openings, and complete chest-base line; no waist or belt; head centered; pending PM review."
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0001",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "54658338085ccc72d6a5ca663c4d9f9c43ded0823849e2f28e097b1939546cea",
             "canvas": "1254x1254 RGBA"
+          },
+          {
+            "version": "0002",
+            "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0002.png",
+            "status": "superseded"
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "7b3e64fa2fca33ba06fbe76c35b3a5849debe6edfe18ba546190beb72471208c",
+            "canvas": "256x256 RGBA",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0003.png",
+            "method": "Crop-only shoulder-line headshot; square frame centered on head; no redraw, rotation or face alteration.",
+            "crop": "shoulder-line",
+            "headOutlineBoundsPx": [
+              73,
+              185
+            ],
+            "headOutlineCenterXPercent": 50.4,
+            "headHeightPercent": 71.7,
+            "headAngleDegreesApprox": 32,
+            "qc": "125px progressive preview and crop geometry checked: head height 71.7%, face centered, both shoulder surfaces retained; centered head outline within ±3%.",
+            "createdAt": "2026-11-27",
+            "note": "關銀屏四件組，等待 PM 審核。"
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "29e95cc9f0eb50d142783d844dd0de3c547e430fca0c537f991379ed12c73be2",
+            "canvas": "256x256 RGBA",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0004.png",
+            "method": "Image_gen small portrait; crop-only shoulder-line reframe and proportional resize; no rotation or retouch.",
+            "crop": "shoulder-line; cropBox x=442,y=110,size=1097; no chest front",
+            "headOutlineBoundsPx": [
+              48,
+              208
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headHeightPercent": 71,
+            "headAngleDegreesApprox": 32,
+            "qc": "125/250px review: head outline centered within 3%, head height approximately 71%; both shoulder surfaces visible; no chest-front framing.",
+            "createdAt": "2026-11-27",
+            "note": "Centered human head silhouette at approximately 71% height; complete ornament, neck and shoulder line; no chest-front framing; pending PM review."
           }
         ]
       }
@@ -2667,7 +3425,7 @@
           {
             "version": "0001",
             "file": "battle/dian_wei__典韋__battle_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "poseSelection": "C"
           },
           {
@@ -2683,7 +3441,7 @@
           {
             "version": "0003",
             "file": "battle/dian_wei__典韋__battle_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "cb2e5e7595e0164f9ba10ea2f06fb4755d0de884f7ea9e35faf699ac4507da90",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "paired-axes",
@@ -2694,46 +3452,122 @@
             "qc": "125px preview checked: complete figure, both axes and hands visible; transparent background; alpha bbox x=140..882, y=81..1452 within central 75% width; no visible halo.",
             "createdAt": "2026-11-18",
             "note": "New battle candidate; user review pending."
+          },
+          {
+            "version": "0004",
+            "file": "battle/dian_wei__典韋__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "6345CA748972EB951E46BDD506321393DCA7E0E84193FC51F7CD21094F65D08C",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "paired-axes",
+            "poseLabel": "C：低重心雙斧斜向發力",
+            "sourcePortraitFile": "standing/dian_wei__典韋__standing_0003.png",
+            "method": "Image generation using standing identity and approved male finish-quality reference; transparent RGBA output.",
+            "headOutlineBoundsPx": [
+              486,
+              548
+            ],
+            "headOutlineCenterXPercent": 50.5,
+            "headAngleDegreesApprox": 30,
+            "qc": "125/250px progressive preview: low forceful stance, twin axe heads and both grip points visible; headbox near center; transparent background; no clipped hands, axes or boots.",
+            "createdAt": "2026-11-26",
+            "note": "Four-piece Dian Wei revision; PM review pending."
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0004"
       },
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/dian_wei__典韋__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/dian_wei__典韋__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "7DBA7A18FC64649BC3270BAEA921DD2C79D27D78E088CF7B00BCB98FE402EDEF",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image generation edit of the approved Dian Wei identity: head turned 30–35 degrees in three-quarter view with eyes directed toward the viewer; body, armor and paired axes retained; transparent RGBA output.",
+            "headOutlineBoundsPx": [
+              466,
+              558
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 33,
+            "qc": "125/250px progressive preview: three-quarter head turn with gaze toward viewer; head outline centered; full figure, paired axes and armor details visible; transparent background.",
+            "createdAt": "2026-11-26",
+            "note": "Four-piece Dian Wei revision; PM review pending."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/dian_wei__典韋__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/dian_wei__典韋__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "8264BBAECFAFB839C71D51C1F3E3015FCEEC569E2ED8146BCFCA16FDFF5E70E5",
+            "canvas": "256x256 RGBA",
+            "source": "standing/dian_wei__典韋__standing_0003.png",
+            "method": "Image generation using standing identity reference; uniform resize to 256x256 RGBA.",
+            "crop": "complete-chest-bust; bottom at full chest armor edge, no waist belt",
+            "headOutlineBoundsPx": [
+              96,
+              160
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 35,
+            "qc": "250px preview: both shoulders and complete chest armor visible; bottom stops above waist/belt; side angle and head centering checked.",
+            "createdAt": "2026-11-26",
+            "note": "Four-piece Dian Wei revision; PM review pending."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "smallAvatar": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "small_avatars/dian_wei__典韋__small_avatar_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "59433cebe77e524e087047e63f9db3b4c5e96ce11f0bf82c51659c8a5922916a",
             "canvas": "1254x1254 RGBA",
             "source": "standing/dian_wei__典韋__standing_0002.png",
             "crop": "shoulder-line",
             "cropBox": "x=372,y=10,w=300,h=300",
             "qc": "125px preview: direct crop from approved standing art; headband, full face and chin visible, face centered, shoulder armor edge only."
+          },
+          {
+            "version": "0002",
+            "file": "small_avatars/dian_wei__典韋__small_avatar_0002.png",
+            "status": "review-pending",
+            "sha256": "29E667E5E4538DADE1BBB86FBFA29F4A958BB2F559BEB04EA06B630C90E063DA",
+            "canvas": "256x256 RGBA",
+            "source": "small_avatars/dian_wei__典韋__small_avatar_0002.png (pre-crop candidate, SHA256 E58B3DCE1CB500CA626A92DF0DB16D1D27E1C55C994C65801D13054E57F8FD54)",
+            "method": "Proportional independent square recrop of the approved shoulder-line headshot; no redraw or rotation; 1254x1254 source crop x=133.82,y=0.41,side=1086.36, box-filter downscale.",
+            "crop": "shoulder-line",
+            "headOutlineBoundsPx": [
+              76,
+              180
+            ],
+            "headOutlineCenterXPercent": 50,
+            "headHeightPercent": 71.6,
+            "headAngleDegreesApprox": 35,
+            "qc": "125px progressive preview: head outline centered, 71.6% head height, skull and chin visible, both shoulder surfaces present at lower edge; crop guide geometry passed.",
+            "createdAt": "2026-11-26",
+            "note": "Four-piece Dian Wei revision; PM review pending."
           }
         ]
       }
@@ -3743,45 +4577,169 @@
             "canvas": "1024x1536 RGBA",
             "alpha16BBox": "x=109,y=68,w=804,h=1425",
             "note": "B 姿勢重繪候選：三分之四側身向鏡頭，羽扇前伸施策；完整人物，透明背景，畫面寬度略收，待使用者審核。"
+          },
+          {
+            "version": "0003",
+            "file": "battle/xun_yu__荀彧__battle_0003.png",
+            "status": "review-pending",
+            "poseSelection": "B",
+            "sha256": "4448BC4758ADE159E4D19E80F590A4049209118674159520F899CCC248F476C2",
+            "canvas": "1024x1536 RGBA",
+            "alpha16BBox": "x=128,y=192,w=768,h=1152",
+            "note": "沿用荀彧施策羽扇戰鬥動作候選，等比縮入中央75%寬與上下安全區；依最新 bust 保持無鬚臉、官帽、魏藍／象牙／青玉服色，待總 PM 審核。"
           }
-        ]
+        ],
+        "activeVersion": "0003"
       },
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/xun_yu__荀彧__standing_0002.png",
-            "status": "integrated"
+            "status": "superseded"
+          },
+          {
+            "version": "0003",
+            "file": "standing/xun_yu__荀彧__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "C56E0D04F3227AD51CE6BAADCE2013BDC5EFE1795A09C269622D3F09ADDB9CFF",
+            "canvas": "1024x1536 RGBA",
+            "alpha16BBox": "x=149,y=192,w=737,h=1152",
+            "source": "artwork/temp/xun-yu-v7-rebuild-20261123/xun_yu__荀彧__standing_0003.png",
+            "note": "沿用最新荀彧設計，等比縮入中央75%寬及上下安全區；待總 PM 審核。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/xun_yu__荀彧__avatar_0002.png",
-            "status": "integrated"
+            "status": "superseded"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/xun_yu__荀彧__avatar_0003.png",
+            "status": "superseded",
+            "sha256": "826ab0c1ff27207f51a930f5af318943b2ce77700e2790ad80468301940d3245",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "crop": "complete-chest-bust",
+            "cropBox": "x=399,y=192,w=388,h=388",
+            "note": "由最新站姿直接裁切，臉置中、完整保留帽冠與胸甲，下緣不含腰腹；待總 PM 審核。"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/xun_yu__荀彧__avatar_0004.png",
+            "status": "superseded",
+            "sha256": "D3BC419698589CB5F160AAEC743A947F105944884BF01A06C34711ADE6B7BCBD",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "crop": "complete-chest-bust",
+            "cropBox": "x=440,y=185,w=300,h=395; square padded left=60.5,right=34.5",
+            "headOutlineCenterXPercent": 50.1,
+            "headAngleDegreesApprox": 30,
+            "note": "退回：下緣延伸到腰部並帶入腰封飾件，不符合完整胸部底線規則。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/xun_yu__荀彧__avatar_0005.png",
+            "status": "superseded",
+            "sha256": "D57F03AB70E0E4D309C48BB5FB606601E98CFBCEB329CCB8510F4F75CB066DC2",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "reference": "avatars/xun_yu__荀彧__avatar_0004.png",
+            "method": "image-gen framing correction; chest-bottom bust",
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 30,
+            "qc": "Superseded by avatar_0006: PM review found the diagonal sash continued into a downward drape below the chest boundary."
+          },
+          {
+            "version": "0006",
+            "file": "avatars/xun_yu__荀彧__avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "8B058F1679AB9B6E37CCC93927770F8FE56251AAF7AAA14AF18648084A8B70C5",
+            "canvas": "1254x1254 RGBA",
+            "source": "avatars/xun_yu__荀彧__avatar_0005.png",
+            "crop": "complete-chest-bust",
+            "cropBox": "x=188,y=0,w=878,h=878; centered horizontal frame",
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 30,
+            "qc": "PM accepted avatar_0006 on 2026-11-26: chest boundary correct, head centered and side angle preserved; pending PR merge."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0006"
       },
       "smallAvatar": {
-        "activeVersion": "0001",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "small_avatars/xun_yu__荀彧__small_avatar_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "365718eee03aad24529b4a94b4af4295ac54064db36ce81bdfcf8fb236d1928b",
             "canvas": "1254x1254 RGBA",
             "source": "standing/xun_yu__荀彧__standing_0002.png",
             "crop": "shoulder-line",
             "cropBox": "x=380,y=0,w=420,h=420",
             "qc": "125px preview: direct crop from approved standing art; broad scholar hat, face and chin visible, face visually centered, shoulders at lower edge."
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/xun_yu__荀彧__small_avatar_0003.png",
+            "status": "superseded",
+            "sha256": "109048140fcce4209461862e6b7c664defeac76b0c63fa678f7ec79012fed325",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "crop": "shoulder-line",
+            "cropBox": "x=463,y=192,w=260,h=260",
+            "qc": "125px preview: crown and chin complete, face centered, head approx. 70-75% target, shoulder tops visible; pending PM review."
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/xun_yu__荀彧__small_avatar_0004.png",
+            "status": "rejected",
+            "sha256": "D917296194CB227239DBED94BC21A3D9ED77BE2DA39E1C3D2FFC386FFCD345BC",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "crop": "shoulder-line",
+            "cropBox": "x=467,y=180.4,w=220,h=220",
+            "headOutlineCenterXPercent": 50.2,
+            "headHeightPercent": 75,
+            "headAngleDegreesApprox": 30,
+            "qc": "PM退件：頭部主體外框偏左，需重新以顱部／臉頰／耳際外框置中。"
+          },
+          {
+            "version": "0005",
+            "file": "small_avatars/xun_yu__荀彧__small_avatar_0005.png",
+            "status": "rejected",
+            "sha256": "FF74A1526EC5BDF0811537DA77FEAD47D916342321C54D46B4C1955EF487701F",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "crop": "shoulder-line",
+            "cropBox": "x=445.33,y=147.6,w=313.33,h=313.33",
+            "headOutlineCenterXPercent": 50,
+            "headHeightPercent": 60,
+            "headAngleDegreesApprox": 30,
+            "qc": "PM第二次退件：實測頭部外框 x=7%–39%、中心約23%，偏左；需以兩耳外緣與下巴中線重新置中。"
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/xun_yu__荀彧__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "C8AEADEF1630DFD57C79F93D1E9593160F9099A8B8A571BE37D5CC0490D7E394",
+            "canvas": "1254x1254 RGBA",
+            "source": "standing/xun_yu__荀彧__standing_0003.png",
+            "crop": "shoulder-line",
+            "cropBox": "x=360.33,y=147.6,w=313.33,h=313.33",
+            "headOutlineCenterXPercent": 50,
+            "headHeightPercent": 60,
+            "headAngleDegreesApprox": 30,
+            "qc": "250px preview: head body centered on red centerline; ear/chin head outline x=427–828 px (34.0%–66.0%, center 50.0%); head height 60% excluding tall crown; full crown and shoulder line retained. QA overlay: artwork/temp/xun_yu_centering/small_avatar_0006_centerline_qa.png. Pending PM review."
           }
         ]
       }
@@ -3790,29 +4748,69 @@
       "uid": "jia-xu",
       "name": "賈詡",
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/jia_xu__賈詡__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/jia_xu__賈詡__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "CFE4A34BDA5438164783F8CFD98537BB88FDFBD86D1E40ED98B7BD81A2243D5C",
+            "canvas": "1024x1536 RGBA",
+            "sourcePortraitFile": "busts/jia_xu__賈詡__bust_0001.png",
+            "method": "Image generation edit using the approved Jia Xu bust and standing references; uniformly scaled 0.86 around canvas center on transparent RGBA canvas.",
+            "headOutlineCenterXPercent": 51.5,
+            "headAngleDegreesApprox": 35,
+            "qc": "125/250px progressive preview: three-quarter head angle and gaze match the approved bust; fine layered robe and armor materials, embroidered borders, metal fittings, and accessories remain detailed; complete figure visible on transparent background; alpha bbox within central 75% width.",
+            "createdAt": "2026-11-26",
+            "note": "Jia Xu four-piece candidate; PM review pending."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/jia_xu__賈詡__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/jia_xu__賈詡__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "FE72D83EC69D6475284EC6116313EF0C682A75A65CC136754B7CCEFA4FAE342A",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0003",
+            "sourceStandingFile": "standing/jia_xu__賈詡__standing_0003.png",
+            "method": "Crop-only from the updated standing; uniform resize to 256x256 RGBA, no redraw.",
+            "cropBox": {
+              "x": 331,
+              "y": 102,
+              "width": 397,
+              "height": 397
+            },
+            "headOutlineBoundsPx": [
+              24,
+              163
+            ],
+            "headOutlineCenterXPercent": 50.1,
+            "headAngleDegreesApprox": 35,
+            "crop": "complete-chest-bottom; both shoulders and full chest visible; no waist or belt",
+            "qc": "250px preview: bottom meets the full chest edge, ends above waist and belt; both shoulders, three-quarter angle, head centering, and transparency checked.",
+            "createdAt": "2026-11-26",
+            "note": "Jia Xu four-piece candidate; PM review pending."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "smallAvatar": {
-        "activeVersion": "0002",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
@@ -3829,26 +4827,88 @@
           {
             "version": "0002",
             "file": "small_avatars/jia_xu__賈詡__small_avatar_0002.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "8956384df0f68eb7230086aacb44f7abbad34eef6c7d28f1c31999413d23242f",
             "canvas": "1254x1254 RGBA",
             "note": "User-approved image stored pixel-identically; no redesign or crop changes."
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/jia_xu__賈詡__small_avatar_0003.png",
+            "status": "superseded",
+            "sha256": "a7af1d7bcf4f46bf2ac986f32400f13e7b9cb3a5af2cdd195807d01efb6d13c8",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0002",
+            "sourceStandingFile": "standing/jia_xu__賈詡__standing_0002.png",
+            "method": "crop-only; uniform resize; no redraw",
+            "cropBox": {
+              "x": 401.77,
+              "y": 6.34,
+              "width": 332.47,
+              "height": 332.47
+            },
+            "qc": "歷史裁切版本，完整保留髮型、冠飾、臉與鬍鬚；曾達 77% 頭高。現由更新站姿裁切版本取代。",
+            "createdAt": "2026-11-22"
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/jia_xu__賈詡__small_avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "7138EBD99F7AAFE39E9C3BCD4A74F0C81901832B834247BAA44B1C6D3597CAC2",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0003",
+            "sourceStandingFile": "standing/jia_xu__賈詡__standing_0003.png",
+            "method": "Independent crop from the updated standing; uniform resize to 256x256 RGBA, no redraw.",
+            "cropBox": {
+              "x": 377.37,
+              "y": 104.87,
+              "width": 304.26,
+              "height": 304.26
+            },
+            "headOutlineBoundsPx": [
+              29,
+              209
+            ],
+            "headOutlineCenterXPercent": 50.1,
+            "headHeightPercent": 70.7,
+            "faceHeightPercent": 42.1,
+            "faceWidthPercent": 27.9,
+            "headAngleDegreesApprox": 35,
+            "qc": "250px preview: head outline horizontally centered, 70.7% head height, full crest and hairstyle retained, both shoulder surfaces visible, face 42.1% high and centered; transparent background.",
+            "createdAt": "2026-11-26",
+            "note": "Jia Xu four-piece candidate; PM review pending."
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "history": [
           {
             "version": "0001",
             "file": "battle/jia_xu__賈詡__battle_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "46fcdd7c965a7e7b3410d1031a1483f16ce3354197a1cff38b5c6e9e7fcd1776",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "strategy-scroll",
             "poseLabel": "B｜轉身展卷施策",
-            "note": "使用者已選定 B 姿勢；登錄為戰鬥立繪候選，待審。"
+            "note": "早期戰鬥姿勢候選，由更新版取代。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/jia_xu__賈詡__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "D8DEBAA01B1377A265A5F80B67BF413FEE1F365E6AE3B90127FEDDA12DA93EBE",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "strategy-scroll",
+            "poseLabel": "優雅轉身展卷施策",
+            "sourcePortraitFile": "standing/jia_xu__賈詡__standing_0003.png",
+            "method": "Image generation using updated standing and approved bust identity references; uniformly scaled 0.80 around canvas center on transparent RGBA canvas.",
+            "headOutlineCenterXPercent": 50,
+            "headAngleDegreesApprox": 35,
+            "qc": "125/250px progressive preview: graceful, calculating three-quarter action; both hands grip the two rollers of one strategy scroll correctly; head near center, gaze engaged, full figure and transparent background retained.",
+            "createdAt": "2026-11-26",
+            "note": "Jia Xu four-piece candidate; PM review pending."
           }
         ]
       }
@@ -7739,6 +8799,86 @@
       }
     },
     {
+      "uid": "zhang-xing-cai",
+      "name": "張星彩",
+      "standing": {
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "standing/zhang_xing_cai__張星彩__standing_0001.png",
+            "status": "review-pending",
+            "sha256": "19EE4839F414F09A063F2A0F2075B50A14284DAE8522199DB0CEBF6A7BCA20E7",
+            "canvas": "1024x1536 RGBA",
+            "note": "張星彩四件組候選：中性站姿、直槍、雙腿完整可辨；待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001"
+      },
+      "battle": {
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "battle/zhang_xing_cai__張星彩__battle_0001.png",
+            "status": "review-pending",
+            "sha256": "616FDFBE6AD0CE5B46681224E1BE2989F708C0DD04F899EC97B607001F9A9941",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "spear",
+            "poseLabel": "C-style defensive parry",
+            "gaze": "three-quarter toward viewer",
+            "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0001.png",
+            "note": "C 式斜架格擋，槍桿保持連續直線；待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001"
+      },
+      "avatar": {
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "avatars/zhang_xing_cai__張星彩__avatar_0001.png",
+            "status": "review-pending",
+            "sha256": "E7AF766E191638357C7ECD085EE0D5ABB9AD24D709F0F9FEE9C86C44AE832099",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0001.png",
+            "method": "crop-only; resampled to 256x256 RGBA",
+            "cropBox": {
+              "x": 285,
+              "y": 70,
+              "width": 450,
+              "height": 450
+            },
+            "note": "重裁至胸甲底線前且完全不露腰帶；125px自檢頭部水平中心偏差約 2%；待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001"
+      },
+      "smallAvatar": {
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "small_avatars/zhang_xing_cai__張星彩__small_avatar_0001.png",
+            "status": "review-pending",
+            "sha256": "C33E1B50D2DE8D543B1117ADC1E26DED81374F8F236ECD30A1A5ABC5CF2E029E",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/zhang_xing_cai__張星彩__standing_0001.png",
+            "method": "crop-only; resampled to 256x256 RGBA",
+            "cropBox": {
+              "x": 390,
+              "y": 67,
+              "width": 267,
+              "height": 267
+            },
+            "note": "依 PM 第三次退件放大裁切框約 15%，垂直中心較前版下移約 8.5px。125px 縮圖自檢髮頂至下巴約 71–72%，上下均保留留白；頭部外框水平中心約落在畫布中線（容差 ±3%，不含高髮髻、飾冠與長辮）。待 PM 複核。"
+          }
+        ],
+        "activeVersion": "0001"
+      }
+    },
+    {
       "uid": "liu-bao",
       "name": "劉豹",
       "standing": {
@@ -10769,15 +11909,26 @@
           {
             "version": "0003",
             "file": "standing/diao_chan__貂蟬__standing_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "60129d4b0aeeb13aba0ee6339bec23106c3263e62fadc6695e1a45e7010474ff",
             "canvas": "1024x1536 RGBA",
             "palette": "mulberry-plum, warm ivory, antique gold, jade",
             "weapon": "embroidered dance fan",
             "note": "v2 女性品質基準候選；待逐項目視驗收，不代表已核准。"
+          },
+          {
+            "version": "0005",
+            "file": "standing/diao_chan__貂蟬__standing_0005.png",
+            "status": "review-pending",
+            "sha256": "67d1e1083120fb0041b9106a05ee7e53d7c7655a681e51739dabac62c46c32d7",
+            "canvas": "1024x1536 RGBA",
+            "palette": "rose-red, warm ivory, antique gold",
+            "weapon": "embroidered dance fan",
+            "poseSelection": "沿用使用者已選的靜態姿勢；優雅三分之四站姿",
+            "note": "完整全身、鞋履與折扇均在畫布內；透明背景；125px/250px縮圖自查。"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0005"
       },
       "avatar": {
         "status": "review-pending",
@@ -10790,7 +11941,7 @@
           {
             "version": "0003",
             "file": "avatars/diao_chan__貂蟬__avatar_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "44c850ef4e52db21f1471bce13389c32158c47c85091fd4e70f18ec050f23dad",
             "canvas": "720x720 RGBA",
             "sourceBustFile": "busts/diao_chan__貂蟬__bust_0001.png",
@@ -10802,9 +11953,25 @@
               "y": 0
             },
             "note": "由半身像等比裁出；待確認臉部置中與肩胸取景。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/diao_chan__貂蟬__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "08a5f415a08da31db4826018b8aff8b16dcb9667808a0688ad4fd98d5e0ca2f3",
+            "canvas": "720x720 RGBA",
+            "method": "crop from standing_0005; remove excess fan only; uniform resize; preserve approved person design",
+            "note": "由 standing_0005 矩形裁切後等比縮放；依使用者核准只移除頭像內多餘扇子，不補繪手或武器。",
+            "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            }
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0005"
       },
       "smallAvatar": {
         "activeVersion": "0003",
@@ -10838,7 +12005,7 @@
         ]
       },
       "battle": {
-        "activeVersion": "0004",
+        "activeVersion": "0007",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
@@ -10879,24 +12046,46 @@
           {
             "version": "0004",
             "file": "battle/diao_chan__貂蟬__battle_0004.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "dee7708a5b6c13a325aa946783f7af40840782837ba87e430db1ccbf7956b0da",
             "canvas": "1024x1536 RGBA",
             "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0003.png",
             "poseSelection": "持扇迴身格擋的斜向舞步",
             "weaponClass": "embroidered dance fan",
             "note": "沿用靜態造型的戰鬥候選；待逐項目視驗收。"
+          },
+          {
+            "version": "0006",
+            "file": "battle/diao_chan__貂蟬__battle_0006.png",
+            "status": "superseded",
+            "sha256": "6c81f60d88dada032bcf0c736a824286854e52f035875aded9c13b69cd0db85c",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
+            "poseSelection": "沿用已選動態姿勢；斜步旋身、持扇前格擋",
+            "weaponClass": "embroidered dance fan",
+            "note": "折扇扇骨以樞軸放射排列；雙手、鞋履及扇面完整入鏡，透明邊界已於125px/250px縮圖檢查。 PM rejected for hand/foot anatomy, weight support, and torso direction; retained as immutable history."
+          },
+          {
+            "version": "0007",
+            "file": "battle/diao_chan__貂蟬__battle_0007.png",
+            "status": "review-pending",
+            "sha256": "09355be5364886f56a954b7609c2bbba739916d3ac36b8e255a7ebc2986fc34c",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
+            "poseSelection": "左腳前踏重心落前、右腳後撤外開約45度；持扇左手前格擋，軀幹自然同向旋轉",
+            "weaponClass": "embroidered dance fan",
+            "note": "按 PM 退件重畫；縮圖檢查雙手拇指與手臂連接、前後腳支撐和地面接觸、胸胯臉方向及自然腰轉。"
           }
         ]
       },
       "bust": {
-        "activeVersion": "0001",
+        "activeVersion": "0005",
         "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "busts/diao_chan__貂蟬__bust_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "583bb7962f19d61290e30d85a5037169e7700039dd65c44b8aed14801fc90bd5",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0003.png",
@@ -10907,6 +12096,23 @@
               "x": 62,
               "y": 0
             }
+          },
+          {
+            "version": "0005",
+            "file": "busts/diao_chan__貂蟬__bust_0005.png",
+            "status": "review-pending",
+            "sha256": "268299173cd082d99ed7c77bfdfd22444db6ff47eb1bae5868994a862b2e32bd",
+            "canvas": "900x1000 RGBA",
+            "sourceStyleBustFile": "busts/diao_chan__貂蟬__bust_0003.png",
+            "sourceStandingFile": "standing/diao_chan__貂蟬__standing_0005.png",
+            "method": "crop-only from standing_0005; uniform resize; no redraw or design changes",
+            "note": "頭部、髮型、服裝取自 standing_0005 原圖裁切；未重畫或改設計；裁切至胸部區域。",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 405,
+              "height": 450
+            }
           }
         ]
       }
@@ -10915,30 +12121,49 @@
       "uid": "cai-yan",
       "name": "蔡琰",
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/cai_yan__蔡琰__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/cai_yan__蔡琰__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "c5c3d26437cd6e7f41f424ed3f399d9019d724d1ba58061c5b7c4afd86ad286a",
+            "canvas": "1024x1536 RGBA",
+            "sourceBustFile": "busts/cai_wenji__蔡文姬__bust_0002.png",
+            "note": "沿用最新蔡琰胸像的臉、髮型與紫金象牙白服裝，手持琵琶；透明全身靜態候選，待 PM 審核。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/cai_yan__蔡琰__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/cai_yan__蔡琰__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "1c5a89ed6ead1fa7b61864b97a594f2ea68a0f13e143385372379daa4d59aa87",
+            "canvas": "720x720 RGBA",
+            "sourceBustFile": "busts/cai_wenji__蔡文姬__bust_0002.png",
+            "method": "imagegen redraw; translated composition to center head silhouette",
+            "note": "胸像頭部輪廓置中，三分之四角度；下緣收在完整胸部底線，不含腰腹；眼神與暖象牙膚色、紫金服裝及玫瑰桃色唇妝協調。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "smallAvatar": {
         "status": "review-pending",
-        "activeVersion": "0002",
+        "activeVersion": "0003",
         "history": [
           {
             "version": "0001",
@@ -10951,7 +12176,7 @@
           {
             "version": "0002",
             "file": "small_avatars/cai_yan__蔡琰__small_avatar_0002.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "c233cf885a46906445f02a791f8948b08fc7c5c8e8d16917d04ab834b50f9f9e",
             "canvas": "256x256 RGBA",
             "note": "Three-quarter turned face with subtle head tilt, short natural neck, shoulder-line crop, horizontally centered face; review-pending.",
@@ -10960,23 +12185,45 @@
             "createdAt": "2026-11-21",
             "sourceFileForResize": "small_avatars/cai_yan__蔡琰__small_avatar_0001.png",
             "sourceSha256ForResize": "cedffaa569ac315c4f2f3ea42dba106ca6349db534fb75a18d9635ab6fb67072"
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/cai_yan__蔡琰__small_avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "04359ea1e517d137ba95b3387a6381ae67e865bea2d1175b518e8fdc270a7e63",
+            "canvas": "256x256 RGBA",
+            "sourceBustFile": "busts/cai_wenji__蔡文姬__bust_0002.png",
+            "method": "imagegen redraw; uniform resize",
+            "note": "頭部本體左右置中；頭高約70%，保留完整髮飾並於肩線收尾；眼神、膚色及唇妝與半身像一致。"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "history": [
           {
             "version": "0001",
             "file": "battle/cai_yan__蔡琰__battle_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "c7cbd6fe97194a13b57d47a60e0e8afffce2e085c2eedad24be2d0c9e580f815",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "guqin",
             "poseLabel": "側步撫弦，衣袖隨動勢展開",
             "sourceStanding": "standing/cai_yan__蔡琰__standing_0002.png",
             "note": "沿用蔡琰藍白服飾與古琴特色；琴體由完整四腳琴架承托且落地，候選待審。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/cai_yan__蔡琰__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "b11f881d66a1972b8d7f76dbc9d1d929870202cd11db2d1ad2b7cda7e549511d",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "pipa",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0003.png",
+            "poseLabel": "斜身踏步撥弦，衣袖與裙擺帶出旋身演奏動勢",
+            "gaze": "三分之四側臉，目光與觀者交流",
+            "note": "與靜態立繪沿用同一套服裝、髮型及琵琶；透明戰鬥候選，待 PM 審核。"
           }
         ]
       }

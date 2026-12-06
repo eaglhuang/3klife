@@ -27,6 +27,7 @@ export class UITransform {
     setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y; }
     convertToNodeSpaceAR(_worldPoint: any, _out?: any): any { return _out ?? new Vec3(); }
     convertToWorldSpaceAR(_nodePoint: any, _out?: any): any { return _out ?? new Vec3(); }
+    getBoundingBoxToWorld(): any { return { x: 0, y: 0, width: this.width, height: this.height }; }
 }
 
 export class Label {
@@ -35,7 +36,7 @@ export class Label {
     static readonly Overflow        = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 };
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
-    isBold = false; font: any = null; lineHeight = 0;
+    isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;
     declare spacingX: number;
     declare cacheMode: number;
     declare outlineColor: Color;
@@ -105,6 +106,12 @@ export class ProgressBar {
 }
 
 export class Node {
+    angle = 0;
+    getWorldScale(): Vec3 { return new Vec3(1, 1, 1); }
+    isChildOf(_parent: any): boolean { return false; }
+    /** 測試用：場景根（mock 不建場景，恆為 null） */
+    declare scene: any;
+    inverseTransformPoint(out: any, _p: any): any { return out ?? new Vec3(); }
     static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
     public children: Node[] = [];
     get components(): any[] { return this._components; }
@@ -237,11 +244,12 @@ export function tween(_target: any) {
 
 // ─── 系統 ───────────────────────────────────────────────────────────────────
 
-export const Layers = { Enum: { DEFAULT: 1 } };
+export const Layers = { Enum: { DEFAULT: 1, UI_2D: 1 << 25 } };
 export const geometry = { Ray: class { o = new Vec3(); d = new Vec3(); } };
 export const gfx = {
     CullMode: { NONE: 0 },
     BlendFactor: { ZERO: 0, ONE: 1, SRC_ALPHA: 2, ONE_MINUS_SRC_ALPHA: 3, SRC_COLOR: 4, ONE_MINUS_SRC_COLOR: 5 },
+    BufferTextureCopy: class { texOffset = { x: 0, y: 0, z: 0 }; texExtent = { width: 0, height: 0, depth: 1 }; },
 };
 // 裝飾器同時支援 @x 與 @x(...) 兩種寫法，型別放寬為 any（mock 僅供型別檢查）
 export const _decorator: {
@@ -266,6 +274,7 @@ export const js = {
 
 export const sys = {
     isBrowser: false,
+    isMobile: false,
     NetworkType: { NONE: 0, LAN: 1, WWAN: 2 },
     isNative: false,
     getNetworkType(): number { return 1; },
@@ -282,10 +291,15 @@ export const sys = {
 // 補齊 Animation 等
 export class Animation { play(_clip?: string): void {} stop(): void {} }
 export class Camera {
+    declare node: any;
     worldToScreen(_out: any, _worldPos?: any): any { return _out; }
     screenToWorld(_out: any, _screenPos?: any, _w?: number, _h?: number): any { return _out; }
     convertToUINode(_worldPos: any, _uiNode: any, _out?: any): any { return _out; }
 }
+export class Canvas {
+    node: any = null;
+}
+
 export class Graphics {
     declare fillColor: Color;
     declare strokeColor: Color;
@@ -317,6 +331,7 @@ export class Burst { time = 0; repeatCount = 1; repeatInterval = 0; count: any =
 export class AudioSource {
     loop = false;
     volume = 1;
+    playing = false;
     clip: AudioClip | null = null;
     play(): void {}
     pause(): void {}
@@ -338,6 +353,8 @@ export class ImageAsset { [key: string]: any; }
 export class Texture2D {
     [key: string]: any;
     declare static PixelFormat: any;
+    declare static Filter: any;
+    declare static WrapMode: any;
 }
 export class SpriteFrame { [key: string]: any; }
 export class Material { [key: string]: any; }
@@ -354,7 +371,8 @@ export declare namespace AssetManager {
     }
 }
 /* 單例或命名空間的佔位，mock 不提供實作（runtime 仍為 undefined，與舊行為一致） */
-export declare const director: any;
+export declare const director: { getScene(): Node | null; [key: string]: any };
+export declare const Director: any;
 export declare const resources: {
     load(path: string, type: any, onComplete: (err: any, asset: any) => void): void;
     load(path: string, onComplete: (err: any, asset: any) => void): void;
@@ -427,6 +445,9 @@ export const view = {
 /** Spine 組件最小型別替身（只供 SpineGeneralOverlay 型別檢查；測試以執行期 stub 替換實作）。 */
 export namespace sp {
     export class SkeletonData {
+        [key: string]: any;
+        addRef(): void { /* mock */ }
+        decRef(): void { /* mock */ }
         getRuntimeData(): { findAnimation(name: string): unknown; findSkin(name: string): unknown } { return { findAnimation: () => null, findSkin: () => null }; }
     }
     export class Skeleton {

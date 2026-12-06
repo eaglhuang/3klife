@@ -1,0 +1,6 @@
+{
+  "provisional": true,
+  "note": "季末發薪參數（PROG-2-10633）。欠薪扣忠誠、送禮回復忠誠；12/03 PM 裁決：季末欠薪扣少量忠誠，可用送禮或補發安撫。所有數值暫定，待 PM 裁決。",
+  "unpaidLoyaltyPenalty": 2,
+  "reliefGiftLoyalty": 3
+}

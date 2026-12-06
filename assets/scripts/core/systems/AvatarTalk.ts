@@ -133,6 +133,11 @@ export interface CenterRect {
     height: number;
 }
 
+/** 兩個中心矩形是否相交（泡泡擺位與事後檢查共用） */
+export function rectsOverlap(a: CenterRect, b: CenterRect): boolean {
+    return overlapArea(a, b) > 0;
+}
+
 function overlapArea(a: CenterRect, b: CenterRect): number {
     const w = Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2);
     const h = Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2);
@@ -155,13 +160,16 @@ export function layoutAvatarBubble(input: {
     margin: number;
     /** 不要壓住的按鈕範圍（已排除包含頭像的整列／整面板按鈕） */
     avoid?: readonly CenterRect[];
+    /** 泡泡左側保留給說話武將 Q 頭的寬度（沒有頭像就是 0） */
+    leadingPx?: number;
 }): BubbleRect {
     const { fontSize, padding, margin, anchor } = input;
-    const innerMax = Math.max(fontSize, input.maxWidth - padding * 2);
+    const leading = Math.max(0, input.leadingPx ?? 0);
+    const innerMax = Math.max(fontSize, input.maxWidth - padding * 2 - leading);
     const charsPerLine = Math.max(1, Math.floor(innerMax / fontSize));
     const lines = Math.max(1, Math.ceil(input.textLength / charsPerLine));
     const textWidth = Math.min(innerMax, input.textLength * fontSize);
-    const width = Math.min(input.canvasWidth - margin * 2, Math.max(fontSize * 4, textWidth) + padding * 2);
+    const width = Math.min(input.canvasWidth - margin * 2, Math.max(fontSize * 4, textWidth) + padding * 2 + leading);
     const height = lines * Math.round(fontSize * 1.3) + padding * 2;
     const halfW = input.canvasWidth / 2;
     const halfH = input.canvasHeight / 2;
@@ -173,6 +181,9 @@ export function layoutAvatarBubble(input: {
         { side: 'below', x: anchor.x, y: anchor.y - anchor.height / 2 - gap - height / 2 },
         { side: 'right', x: anchor.x + anchor.width / 2 + gap + width / 2, y: anchor.y },
         { side: 'left', x: anchor.x - anchor.width / 2 - gap - width / 2, y: anchor.y },
+        // 保底：畫面頂端、頭像水平位置（四邊都壓到操作列時，貼頂邊一定比壓住主按鈕好）
+        { side: 'above', x: anchor.x, y: halfH },
+        { side: 'above', x: 0, y: halfH },
     ];
     let best: BubbleRect | null = null;
     let bestScore = Infinity;
@@ -180,8 +191,9 @@ export function layoutAvatarBubble(input: {
         const rect: CenterRect = { x: clampX(candidate.x), y: clampY(candidate.y), width, height };
         let overlap = 0;
         for (const box of input.avoid ?? []) overlap += overlapArea(rect, box);
-        // 蓋住頭像本身比壓到按鈕更糟（被點的人要看得到）
-        const score = overlap + overlapArea(rect, anchor) * 4;
+        // 頭像本身也盡量不蓋（被點的人要看得到），但權重低於按鈕
+        // 壓到按鈕（主要操作列）比蓋到頭像更糟，權重更高
+        const score = overlap * 20 + overlapArea(rect, anchor) * 4;
         if (score < bestScore) {
             bestScore = score;
             best = { ...rect, side: candidate.side, overlap };

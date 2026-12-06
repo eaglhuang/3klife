@@ -1,0 +1,70 @@
+/**
+ * LifeSkillPracticeHotspots.test.ts — 練習熱區資料與 i18n 鍵一致性（PROG-2-10555）
+ * 覆蓋：每個熱區的 game 必為已實作的練習、sceneId 非空、座標落在 0～1、labelKey 與面板用到的鍵在四語系都存在。
+ * 目的：避免再出現「標題顯示 life.practice.undefined」「熱區技能對應錯」這類只能靠實拍才發現的問題。
+ */
+import { TestSuite, assert } from './TestRunner';
+import hotspotsJson from '../assets/resources/data/life-practice-hotspots.json';
+import zhTW from '../assets/resources/i18n/zh-TW.json';
+import zhCN from '../assets/resources/i18n/zh-CN.json';
+import en from '../assets/resources/i18n/en.json';
+import ja from '../assets/resources/i18n/ja.json';
+
+const IMPLEMENTED_GAMES = ['smithing', 'fishing'];
+const PANEL_KEYS = [
+    'life.practice.title', 'life.practice.close',
+    'life.practice.smithing.name', 'life.practice.smithing.hint', 'life.practice.smithing.strike',
+    'life.practice.fishing.name', 'life.practice.fishing.hint', 'life.practice.fishing.hold',
+    'life.practice.result.success', 'life.practice.result.draw', 'life.practice.result.fail',
+    'life.practice.result.exp', 'life.practice.result.level', 'life.practice.result.levelUp',
+    'life.practice.result.capped', 'life.practice.result.noSave',
+    'life.practice.quota.left', 'life.practice.quota.exhausted',
+    'life.practice.noPerson',
+];
+const LOCALES: Record<string, Record<string, string>> = {
+    'zh-TW': zhTW as Record<string, string>,
+    'zh-CN': zhCN as Record<string, string>,
+    en: en as Record<string, string>,
+    ja: ja as Record<string, string>,
+};
+
+interface HotspotRow { id: string; sceneId: string; game: string; labelKey: string; x: number; y: number; w: number; h: number }
+const HOTSPOTS = (hotspotsJson as unknown as { hotspots: HotspotRow[] }).hotspots;
+
+export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
+    const suite = new TestSuite('LifeSkillPracticeHotspots (PROG-2-10555)');
+
+    suite.test('每個熱區的 game 都是已實作的練習，且 sceneId 非空', () => {
+        assert.isTrue(HOTSPOTS.length > 0);
+        for (const h of HOTSPOTS) {
+            assert.isTrue(IMPLEMENTED_GAMES.includes(h.game));
+            assert.isTrue(h.sceneId.length > 0);
+        }
+    });
+
+    suite.test('熱區座標為 0～1 比例，且不超出畫面', () => {
+        for (const h of HOTSPOTS) {
+            assert.isTrue(h.x >= 0 && h.y >= 0 && h.w > 0 && h.h > 0);
+            assert.isTrue(h.x + h.w <= 1 && h.y + h.h <= 1);
+        }
+    });
+
+    suite.test('鍛造與釣魚各自的熱區 labelKey 在四語系都有翻譯', () => {
+        for (const h of HOTSPOTS) {
+            for (const [locale, dict] of Object.entries(LOCALES)) {
+                assert.isTrue(typeof dict[h.labelKey] === 'string', `${locale} 缺少 ${h.labelKey}`);
+            }
+        }
+    });
+
+    suite.test('面板用到的 life.practice.* 鍵在四語系都存在（避免顯示 undefined 鍵）', () => {
+        const keys = [...PANEL_KEYS, 'life.practice.hotspot.smithing', 'life.practice.hotspot.fishing'];
+        for (const [locale, dict] of Object.entries(LOCALES)) {
+            for (const k of keys) {
+                assert.isTrue(typeof dict[k] === 'string', `${locale} 缺少 ${k}`);
+            }
+        }
+    });
+
+    return suite;
+}

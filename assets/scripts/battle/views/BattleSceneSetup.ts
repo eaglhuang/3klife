@@ -5,12 +5,17 @@ import { IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents'
 // 所有函數僅依賴傳入的 Cocos Node 參數，不持有 BattleScene 實例引用。
 // Unity 對照：BattleCameraSetup + BattleSceneInitializer 靜態工具類別
 
-import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color } from "cc";
+import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color, JsonAsset, Rect, Vec3, resources } from "cc";
 
 import { BattleTactic, TroopType } from "../../core/config/Constants";
 import { SceneBackground } from "./SceneBackground";
 
 import { resolveBattleSceneBackgroundId } from "../shared/BattleSceneMode";
+import {
+  BATTLE_BOARD_VIEW_PATH, DEFAULT_BATTLE_BOARD_VIEW, computeBoardViewTransform, parseBattleBoardViewConfig,
+  type BattleBoardViewConfig, type BoardViewTransform,
+} from "../../core/systems/BattleBoardView";
+import type { BoardRenderer } from "./BoardRenderer";
 
 // ─── 兵種名稱 ───────────────────────────────────────────────────────────────
 
@@ -70,15 +75,21 @@ export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void 
   // 對照 Unity：Main Camera ClearFlags = Depth only（背景已由 Background Camera 負責）。
   cam.clearFlags = Camera.ClearFlag.DEPTH_ONLY;
 
-  // ── 讓 Canvas 相機改用 DEPTH_ONLY，才能讓 3D 底層透出來 ──────────────
+  // ── Canvas 相機不清色，3D 底層才透得出來 ──────────────────────────
   if (canvas) {
     const uiCamNode = canvas.getChildByName("Camera");
     const uiCam = uiCamNode
       ? uiCamNode.getComponent(Camera)
       : canvas.getComponentInChildren(Camera);
     if (uiCam) {
-      uiCam.clearFlags     = Camera.ClearFlag.DEPTH_ONLY;
+      // 不用 DEPTH_ONLY：實測 DEPTH_ONLY 的 UI 相機會沿用棋盤主相機的視口（縮過的 rect），
+      // 造成底排與右側按鈕被整體上推、可見位置與命中框錯開。DONT_CLEAR 不清色也不清深度，
+      // UI 仍疊在 BGCamera 與棋盤之上，且視口維持整個螢幕。
+      uiCam.clearFlags     = Camera.ClearFlag.DONT_CLEAR;
       uiCam.targetTexture  = null;
+      // Canvas 預設相機的可見層含 DEFAULT，3D 棋盤／陣營環／陰影會被 Main Camera 與 UI 相機各畫一次（PROG-2-10338 實測 3D draw 全部加倍）。
+      // 戰場的 2D 節點一律在 UI_2D 層，所以 UI 相機拿掉 DEFAULT 只少畫重複的 3D，畫面不變。
+      uiCam.visibility &= ~Layers.Enum.DEFAULT;
     }
   }
 
@@ -88,6 +99,73 @@ export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void 
     ` rot=(${cam3dNode.eulerAngles.x.toFixed(3)}, ${cam3dNode.eulerAngles.y.toFixed(3)}, ${cam3dNode.eulerAngles.z.toFixed(3)})` +
     ` fov=${cam.fov}°`,
   );
+}
+
+// ─── 棋盤上移讓位（PROG-2-10567） ────────────────────────────────────────────
+
+function loadBoardViewConfig(): Promise<BattleBoardViewConfig> {
+  return new Promise((resolve) => {
+    resources.load(BATTLE_BOARD_VIEW_PATH, JsonAsset, (err, asset) => {
+      resolve(err || !asset ? DEFAULT_BATTLE_BOARD_VIEW : parseBattleBoardViewConfig(asset.json));
+    });
+  });
+}
+
+/**
+ * 量棋盤四個外角在「未變換」主相機下的垂直範圍（畫面高度比例、由上算）。
+ * 先把視口還原成整個畫面再投影；Main Camera 是垂直 FOV，這個比例與長寬比、解析度無關。
+ */
+function measureBoardExtent(cam: Camera, board: BoardRenderer): { top: number; bottom: number } | null {
+  cam.rect = new Rect(0, 0, 1, 1);
+  const camera = cam.camera;
+  camera.update(true);
+  const height = camera.height;
+  if (!(height > 0)) return null;
+  const half = board.cellSize / 2;
+  const corners: Vec3[] = [];
+  const lanes = [0, board.cols - 1];
+  const depths = [0, board.rows - 1];
+  for (const lane of lanes) {
+    for (const depth of depths) {
+      const c = board.getCellWorldPosition(lane, depth);
+      for (const dx of [-half, half]) for (const dz of [-half, half]) corners.push(new Vec3(c.x + dx, c.y, c.z + dz));
+    }
+  }
+  let top = Infinity;
+  let bottom = -Infinity;
+  const out = new Vec3();
+  for (const p of corners) {
+    cam.worldToScreen(p, out);
+    const ny = 1 - out.y / height;
+    if (ny < top) top = ny;
+    if (ny > bottom) bottom = ny;
+  }
+  return Number.isFinite(top) && Number.isFinite(bottom) ? { top, bottom } : null;
+}
+
+/**
+ * 棋盤上移讓位：棋盤（Main Camera 視口）與地板底圖（BGMesh 材質 tilingOffset）套用同一個相似變換，
+ * 最下排綠格完整露在底排之上、最遠端頂點不頂到 HUD，格線仍貼在底圖磚線上。
+ * 參數在 data/battle-board-view.json；棋盤已在比例帶內或功能關閉時不動。
+ */
+export async function applyBoardViewLayout(
+  sceneRoot: Node,
+  board: BoardRenderer | null,
+  bg: SceneBackground | null,
+): Promise<BoardViewTransform | null> {
+  const camNode = sceneRoot.getChildByName("Main Camera");
+  const cam = camNode?.getComponent(Camera);
+  if (!cam || !board) return null;
+  const cfg = await loadBoardViewConfig();
+  const extent = measureBoardExtent(cam, board);
+  if (!extent) return null;
+  const t = computeBoardViewTransform(extent, cfg);
+  cam.rect = new Rect(t.viewport.x, t.viewport.y, t.viewport.width, t.viewport.height);
+  cam.camera.update(true);
+  bg?.applyBoardView(t);
+  UCUFLogger.info(LogCategory.BATTLE,
+    `[BattleSceneSetup] 棋盤上移 extent=(${extent.top.toFixed(4)}, ${extent.bottom.toFixed(4)}) identity=${t.identity} scale=${t.scale.toFixed(4)} offsetY=${t.offsetY.toFixed(4)}`);
+  return t;
 }
 
 // ─── 場景背景 ───────────────────────────────────────────────────────────────
@@ -159,10 +237,11 @@ export function addBackgroundSwitchUI(
   const btnNode = new Node("BtnSwitchBG");
   btnNode.layer = Layers.Enum.UI_2D;
   debugRoot.addChild(btnNode);
-  btnNode.setPosition(800, 480, 0); // 右上角
+  // 開發用按鈕放頂列左半的空檔（「展開教學」與戰場名稱之間），不壓在右上角功能鈕列上（PROG-2-10289）
+  btnNode.setPosition(-450, 497, 0);
 
   const tf = btnNode.addComponent(UITransform);
-  tf.setContentSize(160, 50);
+  tf.setContentSize(150, 44);
 
   const sprite = btnNode.addComponent(Sprite);
   sprite.type = Sprite.Type.SIMPLE;

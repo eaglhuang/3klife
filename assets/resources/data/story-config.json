@@ -78,6 +78,21 @@
         "n1": { "type": "scene", "cues": [{ "cue": "popup", "textKey": "ui.academy.flow.graduated" }], "next": "end" },
         "end": { "type": "end" }
       }
+    },
+    {
+      "id": "STORY_FIRST_DEFEAT_REINFORCEMENT",
+      "kind": "system",
+      "trigger": { "event": "battle.firstDefeat", "when": { "kind": "flag", "key": "first_defeat_reinforcement_used", "value": false } },
+      "priority": 50,
+      "interrupt": false,
+      "skippable": false,
+      "repeatable": false,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "scene", "cues": [{ "cue": "first-defeat-reinforcement", "titleKey": "ui.reinforce.title", "textKey": "ui.reinforce.text" }], "next": "fx" },
+        "fx": { "type": "effects", "effects": [{ "kind": "flag", "set": "first_defeat_reinforcement_used", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
     }
   ]
 }

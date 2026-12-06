@@ -23,6 +23,13 @@
  * pageerror（未捕捉例外）視為該步失敗；console error 只記錄、不單獨判失敗。
  * 本工具不改遊戲程式；發現的問題只寫進報告。
  *
+ * 已知環境錯誤（PROG-2-10014）：線上 HTTPS 網頁版連本機 NPC brain（POST http://127.0.0.1:8765/v1/npc/dialogue）
+ * 會被 Chrome 本機網路存取檢查擋下，出現 ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS、ERR_FAILED、CORS loopback 三種錯誤。
+ * 這屬預期環境錯誤，觸發點在大廳端（LobbyScene、AvatarTalkBubble），不是戰場。線上版不計入 console error，
+ * 報告另列 knownEnvErrors，結尾輸出「已知環境錯誤：N 筆」；判斷函式 isKnownEnvError 在 playtest-year-summary.js。本機建置目錄（--dir）不套用白名單。
+ * 【暫時性白名單】線上版本來應打 Render 中台、不該打 127.0.0.1，待線上版改打中台後移除此白名單（isKnownEnvError 與 knownEnvErrors）。
+ * 白名單只認 127.0.0.1:8765 的 NPC 對話網址；打其他網址的 NPC 錯誤仍照常計入 console error，且「已知環境錯誤：N 筆」永遠另列、不隱藏。
+ *
  * 用法：
  *   node tools_node/playtest-online.js
  *   node tools_node/playtest-online.js --url https://eaglhuang.github.io/3klife-play/
@@ -37,10 +44,17 @@
  *   --browser   Chrome 路徑（也可用環境變數 CHROME_PATH）
  *   --stuck     單步卡住上限毫秒數（預設 120000）
  *   --mind      選用：換季後點大廳小人讀泡泡台詞（武將心智，PROG-2-9146）
+ *   --opening-only 選用：只跑開機與新玩家開場兩步（量開場點擊數與秒數，PROG-2-10064）
+ *   --skip-intro   選用：開場第一幕長卷改按右下「略過」（預設等它自動播完，PROG-2-10064）
  *   --rank-unlock  選用：官職晉升解鎖節奏（PROG-2-9151）：鎖頭按鈕、點鎖頭提示、晉升彈窗與晉升後解鎖
  *   --jade      選用：玉的用途（商店看玉、許願祭壇用玉買加速卡，PROG-2-9149）
  *   --year      選用：原步驟後接一年循環（每季內政／任務牆／戰鬥／抽卡／培育／推進一季），輸出 year-report.json（PROG-2-9141）
  *   --battles-per-season  --year 時每季出征場數（預設 2）
+ *   --full-year  選用：隱含 --year；每季首場戰鬥試放計謀並逐季斷言（推進、玉／銀兩、放招、年終守城、換年），輸出 full-year-report.json，失敗列出哪一步與原因
+ *   --skill-prefer <id>  --full-year 優先放的計謀（預設 tactic-fire-scheme，需 WINDY）；--min-casts <n> 整年最少放招次數（預設 1）
+ *   --no-set-lead  --year 時不替玩家指定出戰主將（主將未定時戰場無出征帳本、自動代打不出兵，會打輸；用來重現）
+ *   --no-tactic-probe  不做首戰計謀探針（預設首戰記錄天氣、試放一次計謀並量格子特效，輸出在 report.battles，PROG-2-10010）
+ *   --battle-shots <毫秒>  戰鬥中每隔這麼久截一張 bt-<序號>.png（PROG-2-10072）
  *   --no-auto-play  戰鬥改逐回合手按結束回合（預設開場按一次「自動」走自動代打，PROG-2-9711）
  *   --academy   選用：學府實玩（PROG-2-9192）：推進到第 2 年第 1 季 → 入學潁川（核對入學令 −1）→ 36 回合 → 結業彈窗 → 回大廳；
  *               另在複製存檔的第二情境用 ?qaAcademy=11 驗快進入口。輸出 academy-report.json（回合數、打斷、評級、前後季數、節點數、
@@ -67,12 +81,15 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { createRealMouse } = require('./playtest-real-mouse');
 const { decideEndTurnAction } = require('./playtest-end-turn-fallback');
+const { formatYearQuarterLine, formatFirstBattleLine, isKnownEnvError, evaluateFullYear } = require('./playtest-year-summary');
 
 const projectRoot = path.resolve(__dirname, '..');
 const DEFAULT_URL = 'https://eaglhuang.github.io/3klife-play/';
 const DEFAULT_VIEWPORT = '1920x1080';
 const DEFAULT_STUCK_MS = 120000;
 const BATTLE_LIMIT_MS = 120000;
+/** 首戰計謀探針的嘗試時間窗（PROG-2-10014）：從第一個可放招空檔起算，超過就不再試 */
+const TACTIC_PROBE_WINDOW_MS = 60000;
 
 /** 已知無害的 console 噪音（與 run-web-smoke.js 一致） */
 const IGNORED_CONSOLE_PATTERNS = [/favicon\.ico/i];
@@ -316,14 +333,149 @@ function installPageHelpers() {
             if (sc.isAdvancingTurn) {
                 walk(scene(), (node) => { if (!thinking && node.name === 'EnemyThinking' && node.activeInHierarchy) thinking = true; });
             }
+            // 自動代打是否真的開啟（PROG-2-10072）：讀戰場橋接層旗標；x2 速度鈕亮起（UIOpacity 180）＝目前為 x2
+            const bridge = comp.battleUIBridge || null;
+            let speedX2 = null;
+            walk(scene(), (node) => {
+                if (speedX2 !== null || node.name !== 'BtnSpeed' || !node.activeInHierarchy) return;
+                const op = node.getComponent && node.getComponent('cc.UIOpacity');
+                speedX2 = Boolean(op && op.opacity === 180);
+            });
             return {
+                autoPlay: Boolean(bridge && bridge.isAutoPlayActive),
+                speedX2,
                 advancing: Boolean(sc.isAdvancingTurn),
                 duelPanel: Boolean(sc.isDuelPanelActive),
                 ultCutin: Boolean(sc.isUltCutinActive),
                 waitingDuel: Boolean(ctrl && ctrl.isWaitingDuelPlacement),
                 battleEnded: Boolean(ctrl && ctrl.state && ctrl.state.battleEndAnnounced),
+                weather: ctrl && ctrl.state ? String(ctrl.state.weather) : null,
                 canAdvance,
                 thinking,
+            };
+        },
+        /**
+         * 首戰計謀探針（PROG-2-10010）：試放一次計謀並量格子特效。
+         * 候選順序：preferId（火計）→ 我方戰法槽；先查施放條件（例如火計要 WINDY），不符的跳過並記下；
+         * 第一個條件達成、點數夠、施放成功的算數。回傳 ok/reason/tacticId/fallbackFrom 與格子特效量測：
+         *   hooks＝TacticVfxHooks 格子 hook 派發次數增量（tacticGridVfxStats）；nodes＝施放後 0.15／0.6 秒兩次取樣中，火焰／粒子類啟用節點數相對施放前的最大增量。
+         * 只呼叫既有控制器 API，不改遊戲規則；controller 找不到時 reason 為 NO_BATTLE。
+         */
+        castTacticProbe: async (preferId) => {
+            const st = window.__pt.battleState();
+            const comp = window.__ptBattleComp;
+            const ctrl = comp && comp.sceneContext ? comp.sceneContext.ctrl : null;
+            if (!st || !ctrl) return { ok: false, reason: 'NO_BATTLE', weather: st ? st.weather : null };
+            const loader = await window.System.import('chunks:///_virtual/ServiceLoader.ts').catch(() => null);
+            const vfx = await window.System.import('chunks:///_virtual/TacticVfxHooks.ts').catch(() => null);
+            const hookTotal = () => (vfx && vfx.tacticGridVfxStats ? vfx.tacticGridVfxStats['grid-fire'] + vfx.tacticGridVfxStats['grid-water-ripple'] : null);
+            const fxNodeCount = () => { let n = 0; walk(scene(), (node) => { if (node.activeInHierarchy && /cfxr|^p3d_|fire|flame|bubble|vfx/i.test(node.name)) n++; }); return n; };
+            const out = { ok: false, reason: null, weather: String(ctrl.state.weather), tacticId: null, battleSkillId: null, fallbackFrom: null, skipped: [], inSlots: null, hooks: null, nodes: null, nodesBefore: null, slots: [] };
+            const general = ctrl.state.playerGeneral;
+            const slots = ((general && general.tacticSlots) || []).map((x) => x.tacticId).filter(Boolean);
+            out.slots = slots;
+            // 場上診斷（PROG-2-10014）：施放被擋時，區分「沒有存活敵軍」「我方全員滿血（補血沒對象）」「SP／TP 不足」
+            const livingOf = (faction) => Array.from(ctrl.state.units.values()).filter((u) => u.faction === faction && u.currentHp > 0);
+            const woundedOf = (units) => units.filter((u) => { try { return u.currentHp < u.getEffectiveMaxHp(); } catch (e) { return false; } }).length;
+            const snapshotField = () => {
+                const enemies = livingOf('enemy');
+                const allies = livingOf('player');
+                return { enemyAlive: enemies.length, allyAlive: allies.length, allyWounded: woundedOf(allies), sp: general ? general.currentSp : null, maxSp: general ? general.maxSp : null };
+            };
+            out.field = snapshotField();
+            // 火計要有存活敵軍才有目標：場上沒敵軍就不試放（避免白白落空），由呼叫端等到敵軍出現再試
+            if (out.field.enemyAlive === 0) { out.reason = 'NO_ENEMY_ALIVE（場上沒有存活敵軍，未試放；我方受傷 ' + out.field.allyWounded + '/' + out.field.allyAlive + '、SP ' + out.field.sp + '/' + out.field.maxSp + '）'; out.noEnemy = true; return out; }
+            if (!ctrl.canUsePlayerSkills()) { out.reason = 'NOT_PLAYER_PHASE（現在不是我方可放招的階段）'; return out; }
+            const candidates = [];
+            if (preferId) candidates.push(preferId);
+            for (const id of slots) if (!candidates.includes(id)) candidates.push(id);
+            const defs = ctrl.tacticDefinitionMap;
+            const hooksBefore = hookTotal();
+            const nodesBefore = fxNodeCount();
+            for (const id of candidates) {
+                const def = defs && defs.get ? defs.get(id) : null;
+                if (!def || !def.battleSkillId) { out.skipped.push({ id, why: 'NO_DEFINITION' }); continue; }
+                const unmet = ctrl.skillDispatcher.findUnmetGeneralTacticCondition('player', id);
+                if (unmet) { out.skipped.push({ id, why: 'CONDITION_UNMET', condition: unmet }); continue; }
+                const tp = ctrl.getPlayerTacticPointState({ tacticId: id });
+                out.tp = tp ? { current: tp.current, max: tp.max, enabled: tp.enabled } : null;
+                if (!ctrl.canAffordTactic(id)) { out.skipped.push({ id, why: 'TP_SHORT（計謀點 ' + (tp ? tp.current + '/' + tp.max : '?') + '）' }); continue; }
+                if (ctrl.seedTacticNeedsSp() && general && !general.canUseSkill()) { out.skipped.push({ id, why: 'SP_NOT_FULL（' + general.currentSp + '/' + general.maxSp + '）' }); continue; }
+                let applied = false;
+                // 攔下結算器回傳，取得 blockedReason（探針只有布林看不到原因）；施放後立刻還原
+                const dispatcher = ctrl.skillDispatcher;
+                const origSeed = dispatcher.dispatchSeedTactic;
+                let lastResult = null;
+                dispatcher.dispatchSeedTactic = function (...args) { lastResult = origSeed.apply(this, args); return lastResult; };
+                try { applied = Boolean(ctrl.triggerPlayerBattleSkill(def.battleSkillId, 'seed-tactic', { targetMode: def.targetMode, tacticId: id })); } catch (e) { dispatcher.dispatchSeedTactic = origSeed; out.skipped.push({ id, why: 'THROW:' + String(e && e.message || e) }); continue; }
+                dispatcher.dispatchSeedTactic = origSeed;
+                if (!applied) {
+                    const f = snapshotField();
+                    const blocked = lastResult && lastResult.blockedReason ? lastResult.blockedReason : null;
+                    out.blockedReason = blocked;
+                    out.skipped.push({ id, why: 'CAST_NOT_APPLIED（存活敵軍 ' + f.enemyAlive + '、我方受傷 ' + f.allyWounded + '/' + f.allyAlive + '、SP ' + f.sp + '/' + f.maxSp + '、TP ' + (tp && Number.isFinite(tp.current) ? tp.current + '/' + tp.max : '免扣') + '、blockedReason ' + (blocked || '無') + '）' });
+                    continue;
+                }
+                out.ok = true;
+                out.tacticId = id;
+                out.battleSkillId = def.battleSkillId;
+                out.inSlots = slots.includes(id);
+                break;
+            }
+            if (!out.ok) {
+                out.reason = out.skipped.length ? out.skipped.map((x) => x.id + ':' + x.why).join('；') : 'NO_CANDIDATE（戰法槽沒有計謀）';
+                return out;
+            }
+            if (preferId && out.tacticId !== preferId) {
+                out.fallbackFrom = preferId;
+                const pk = out.skipped.find((x) => x.id === preferId);
+                out.fallbackReason = pk ? pk.why : 'NOT_TRIED';
+            }
+            let peak = 0;
+            for (const ms of [150, 450]) {
+                await new Promise((r) => setTimeout(r, ms));
+                peak = Math.max(peak, fxNodeCount() - nodesBefore);
+            }
+            const hooksAfter = hookTotal();
+            out.nodesBefore = nodesBefore;
+            out.nodes = Math.max(0, peak);
+            out.hooks = hooksBefore === null || hooksAfter === null ? null : hooksAfter - hooksBefore;
+            return out;
+        },
+        /**
+         * 委任放招計數（PROG-2-10074）：包住控制器的 runDelegateSkillPhase，逐次記回合、奧義／計謀是否放出與當下 SP／計謀點。
+         * 每個控制器只包一次；委任未開（delegateQuality 為空）時 delegating 為 false，用來確認自動代打真的開啟。
+         */
+        hookDelegateCasts: () => {
+            const comp = window.__ptBattleComp;
+            const ctrl = comp && comp.sceneContext ? comp.sceneContext.ctrl : null;
+            if (!ctrl || typeof ctrl.runDelegateSkillPhase !== 'function') return false;
+            if (ctrl.__ptCastHooked) return true;
+            const orig = ctrl.runDelegateSkillPhase.bind(ctrl);
+            window.__ptCasts = [];
+            ctrl.runDelegateSkillPhase = () => {
+                const g = ctrl.state && ctrl.state.playerGeneral;
+                let tp = null;
+                try { tp = ctrl.getPlayerTacticPointState(); } catch (e) { tp = null; }
+                const res = orig();
+                window.__ptCasts.push({ round: window.__ptRound, ultimate: Boolean(res && res.ultimate), tactic: Boolean(res && res.tactic), sp: g ? g.currentSp : null, tp: tp ? tp.current : null, delegating: Boolean(ctrl.delegateQuality), t: Math.round(performance.now()) });
+                return res;
+            };
+            ctrl.__ptCastHooked = true;
+            return true;
+        },
+        /** 放招彙整：呼叫次數、奧義／計謀放出次數、第一招出現在第幾回合 */
+        castSummary: () => {
+            const calls = window.__ptCasts || [];
+            const hit = calls.filter((c) => c.ultimate || c.tactic);
+            return {
+                calls: calls.length,
+                ultimateCount: calls.filter((c) => c.ultimate).length,
+                tacticCount: calls.filter((c) => c.tactic).length,
+                castTotal: calls.filter((c) => c.ultimate).length + calls.filter((c) => c.tactic).length,
+                firstCastRound: hit.length ? hit[0].round : null,
+                delegating: calls.length ? calls[calls.length - 1].delegating : null,
+                log: calls,
             };
         },
         /**
@@ -431,6 +583,8 @@ async function main() {
         viewport,
         browser: browserPath,
         steps: [],
+        /** 首戰探針結果（天氣、計謀施放、格子特效；PROG-2-10010） */
+        battles: [],
         passed: false,
     };
     let browser = null;
@@ -439,19 +593,25 @@ async function main() {
     let stepIndex = 0;
     let exitCode = 1;
     let reachedLobby = false;
+    let shuttingDown = false; // 收尾關瀏覽器時不再印框架卸除診斷
 
     /** 把 console error／pageerror／失敗請求收進 collector（主頁與 qa 第二情境共用） */
     function attachCollectors(p) {
+        const isOnline = !staticServer; // 線上版才套用已知環境錯誤白名單（本機建置目錄連得到本機 NPC brain）
         p.on('console', (message) => {
             const text = message.text();
             if (message.type() !== 'error') return;
             if (DUPLICATE_RESOURCE_ERROR.test(text) || IGNORED_CONSOLE_PATTERNS.some((re) => re.test(text))) return;
-            collector.push('console-error', text);
+            collector.push(isOnline && isKnownEnvError(text) ? 'known-env-error' : 'console-error', text);
         });
         p.on('pageerror', (error) => collector.push('pageerror', (error && error.stack) || error));
+        // 頁面生命週期診斷：頁面崩潰／關閉／主框架被換掉都會讓後續步驟連鎖報 detached Frame，先把原因印出來
+        p.on('error', (error) => console.error(`[playtest] 頁面崩潰（renderer crash）：${(error && error.message) || error}`));
+        p.on('framedetached', (frame) => { if (frame === p.mainFrame() && !shuttingDown) console.error(`[playtest] 主框架被卸除：${frame.url().slice(0, 120) || '(無網址)'}`); });
         p.on('requestfailed', (request) => {
             if (IGNORED_CONSOLE_PATTERNS.some((re) => re.test(request.url()))) return;
-            collector.push('request-failed', `${request.url()} (${request.failure() && request.failure().errorText})`);
+            const failedText = `${request.method()} ${request.url()} (${request.failure() && request.failure().errorText})`;
+            collector.push(isOnline && isKnownEnvError(failedText) ? 'known-env-error' : 'request-failed', failedText);
         });
         p.on('response', (response) => {
             if (response.status() >= 400 && !IGNORED_CONSOLE_PATTERNS.some((re) => re.test(response.url()))) {
@@ -472,7 +632,9 @@ async function main() {
     async function step(name, fn, { skipIfFailed = false } = {}) {
         stepIndex += 1;
         // --family-only：只跑開場與家族步驟，其餘略過（配偶實玩單獨驗收用，省下整輪 10 分鐘）
-        const skippedByFamilyOnly = Boolean(args['family-only']) && !/^(boot-login-lobby|new-player-opening|family-)/.test(name);
+        const skippedByFamilyOnly = args['opening-only']
+            ? !/^(boot-login-lobby|new-player-opening)/.test(name)
+            : Boolean(args['family-only']) && !/^(boot-login-lobby|new-player-opening|family-)/.test(name);
         const rec = { index: stepIndex, name, ok: false, durationMs: 0, screenshot: null, reason: null, detail: {}, console: [], pageErrors: [] };
         if (skippedByFamilyOnly) {
             rec.reason = '--family-only，略過';
@@ -492,6 +654,7 @@ async function main() {
         const t0 = Date.now();
         if (perfProbe) await perfProbe.begin().catch(() => {});
         rm.takeBlocked(); // 清掉前一步殘留的「被擋住」紀錄
+        if (await ensurePageAlive(`步驟 ${name} 開始前頁面已失效`)) rec.detail.pageRecovered = true;
         try {
             const detail = await fn(rec);
             if (detail) Object.assign(rec.detail, detail);
@@ -561,9 +724,43 @@ async function main() {
         const r = await rm.click({ text: '^\\s*開始遊戲\\s*$' }, '開始遊戲');
         return `真滑鼠點「開始遊戲」字樣（${r.name}）`;
     };
+    /** 等「開始遊戲」可按：先守最短沉澱時間（--login-settle，避免剛進 LoginScene 就點觸發開機 pageerror），再輪詢到字樣／BtnStart 出現，上限 stuckMs（冷載入畫面可能還停在「正在連動遊戲」） */
+    const waitLoginStartReady = async () => {
+        await delay(Number(args['login-settle'] || 12000));
+        await waitUntil(
+            () => page.evaluate(() => window.__pt.hasButton('^BtnStart$') || window.__pt.textsMatching('^\\s*開始遊戲\\s*$').length > 0),
+            stuckMs,
+            async () => `LoginScene 內未出現「開始遊戲」；畫面文字：${(await page.evaluate(() => window.__pt.textsMatching('.+')).catch(() => [])).slice(0, 4).join('|')}`
+        );
+    };
     const listButtons = () => page.evaluate(() => window.__pt.listButtons());
+    /**
+     * 年終頒獎典禮（PROG-2-10046）播放中：YearEndCeremonyHost 全螢幕吃輸入，首次不可跳過、三幕共約 23 秒，
+     * 播完才露出「收下賞賜」（BtnYcClose）。這是設計上的擋，不是殘留：等它播完、真滑鼠點收下、等宿主收起。
+     * 沒有典禮回傳 null；逾時（播完卻關不掉）才丟錯，這時才是真的殘留擋輸入。
+     */
+    const settleYearEndCeremony = async (maxMs = 70000) => {
+        const active = () => page.evaluate(() => window.__pt.activeNodeNames('^YearEndCeremonyHost$').length > 0);
+        if (!(await active())) return null;
+        const t0 = Date.now();
+        let claimed = false;
+        // 觀禮武將（PROG-2-10106）：典禮前幾秒各留一張圖，驗大頭像列與台詞輪播（不影響流程）
+        const crowdShots = [[1500, 'ceremony-crowd-1-avatars'], [4500, 'ceremony-crowd-2-line-rotate'], [7600, 'ceremony-crowd-3-line-rotate']];
+        let crowdShotIndex = 0;
+        while (Date.now() - t0 < maxMs) {
+            if (crowdShotIndex < crowdShots.length && Date.now() - t0 >= crowdShots[crowdShotIndex][0]) {
+                await page.screenshot({ path: path.join(outDir, `${crowdShots[crowdShotIndex][1]}.png`) }).catch(() => undefined);
+                crowdShotIndex++;
+            }
+            if (!(await active())) return { claimed, waitedMs: Date.now() - t0 };
+            if (await clickButton('^BtnYcClose$')) claimed = true;
+            await delay(700);
+        }
+        throw new Error(`年終典禮 ${Math.round(maxMs / 1000)} 秒後宿主 YearEndCeremonyHost 仍作用中（${claimed ? '已按收下賞賜卻沒關' : '收下賞賜鈕一直沒出現'}），會擋住全部輸入`);
+    };
     /** 把殘留的面板關掉，直到大廳底欄（BtnCatShop）回來；回傳是否成功 */
     const backToLobbyBar = async () => {
+        await settleYearEndCeremony();
         const closers = '^(CharacterDs3Main_button_3|OpeningOfferDecline|GachaReturnToLobby|BtnBack|BtnScoutCancel|BtnNextTutorial|BtnRankUnlockOk|BtnClose\\w*)$';
         for (let i = 0; i < 12; i++) {
             const hit = await clickButton(closers);
@@ -582,6 +779,41 @@ async function main() {
         if (!(await clickButton('^' + cat + '$'))) return null;
         await delay(1200);
         return clickByText('^BtnSub', textRe);
+    };
+
+    /**
+     * 頁面存活檢查與復原（PROG-2-10086）：整年實跑時 headless 分頁偶爾在長戰鬥後崩潰（renderer crash／主框架被換掉），
+     * 之後每一步都報「Attempted to use detached Frame」連鎖失敗（11/26 發布後實跑 82 步只過 20 步）。
+     * 存檔在同一個瀏覽器情境的 IndexedDB，所以在同情境開新分頁、重載登入就能回到大廳繼續（等同玩家重開網頁）。
+     */
+    const pageAlive = async () => {
+        if (!page || page.isClosed()) return false;
+        try { return (await Promise.race([page.evaluate(() => 1), delay(8000).then(() => 'timeout')])) === 1; } catch (_) { return false; }
+    };
+    const recoverPage = async (why) => {
+        const t0 = Date.now();
+        const dead = page;
+        page = await context.newPage();
+        await page.setViewport(viewport);
+        attachCollectors(page);
+        if (typeof args.inject === 'string') await page.evaluateOnNewDocument(fs.readFileSync(path.resolve(projectRoot, args.inject), 'utf8'));
+        if (dead) await dead.close().catch(() => undefined);
+        await page.goto(target, { waitUntil: 'load', timeout: stuckMs });
+        await waitUntil(() => page.evaluate(() => Boolean(window.cc && window.cc.director && window.cc.director.getScene())), stuckMs, '頁面復原後引擎未就緒');
+        await installHelpers();
+        await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, '頁面復原後未進入 LoginScene');
+        await waitLoginStartReady();
+        await clickLoginStart();
+        await waitUntil(async () => (await scene()) === 'LobbyScene', stuckMs, '頁面復原後未進入 LobbyScene');
+        await waitUntil(async () => (await page.evaluate((re) => window.__pt.textsMatching(re), '正在準備|載入中|Loading|啟動遇到問題')).length === 0 && (await page.evaluate(() => window.__pt.hasButton('^BtnCatShop$'))), stuckMs, '頁面復原後大廳沒準備好');
+        const rec = { atStep: stepIndex, why, ms: Date.now() - t0 };
+        (report.pageRecoveries = report.pageRecoveries || []).push(rec);
+        console.error(`[playtest] 頁面已復原（${why}，${rec.ms}ms）：新分頁重載登入回大廳`);
+    };
+    /** 步驟開始前呼叫：頁面死了就復原；復原失敗交給步驟自己失敗 */
+    const ensurePageAlive = async (why) => {
+        if (!reachedLobby || (await pageAlive())) return false;
+        try { await recoverPage(why); return true; } catch (e) { console.error(`[playtest] 頁面復原失敗：${String((e && e.message) || e).split('\n')[0]}`); return false; }
     };
 
     try {
@@ -608,7 +840,7 @@ async function main() {
             await installHelpers();
             await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, '未進入 LoginScene');
             // 進 LoginScene 後等待再點開始（預設 12 秒：實測 LoginScene 出現後約 1 秒內點開始會觸發開機 pageerror，見 bug 卡；--login-settle 1000 可重現）
-            await delay(Number(args['login-settle'] || 12000));
+            await waitLoginStartReady();
             rec.detail.bootToLoginMs = Date.now() - bootT0;
 
             const startT0 = Date.now();
@@ -633,7 +865,12 @@ async function main() {
             rec.detail.lobbyScene = await scene();
             return rec.detail;
         });
-        // 第一步失敗（進不了大廳）時，後續步驟全部略過；其餘情況各步獨立判定
+        // 第一步失敗（進不了大廳）時直接中止，不再跑後續步驟（避免一串假失敗）
+        if (!bootOk) {
+            report.bootAbort = buildBootAbortReason(report.steps.find((x) => x.name === 'boot-login-lobby'));
+            console.error(`[playtest] boot-abort：${report.bootAbort}`);
+            throw new Error(`boot-abort：${report.bootAbort}`);
+        }
         const requireLobby = async () => {
             if ((await scene()) !== 'LobbyScene') throw new Error('目前不在 LobbyScene（前一步未進大廳）');
         };
@@ -642,14 +879,21 @@ async function main() {
         // 現行開場（PROG-2-9104 核對）：介紹頁 → 信 → 六名將登場 → 宿命池 → 挑少年名將（PROG-2-9194，點第一位）→ 新手教學。
         // 宿命轉蛋 2026-11-12 起改為轉蛋系統的一池（PROG-2-2243），用十連結果畫面 GachaPullResult 顯示、
         // 單鍵確定（GachaPullResult_close）十位全收；舊的 BtnDestinyRoll／BtnDestinyConfirm／BtnFrame0 選將面板已不掛。
-        const openingSeq = ['BtnIntroNext', 'BtnCloseOpeningLetter', 'BtnShowcaseNext', 'GachaPullResult_close', 'BtnYouthPick0', 'BtnNextTutorial'];
+        // PROG-2-10064：第一幕改單頁自動長卷（BtnIntroNext 是右下「略過」，預設不點、等它自己播完；--skip-intro 才點）；
+        // 六名將一頁亮相（BtnShowcaseNext 只按一次）；SSR 揭曉有「點擊畫面繼續」提示（RevealTapHint 出現就立刻點畫面）。
+        const openingSeq = ['BtnCloseOpeningLetter', 'BtnShowcaseNext', 'GachaPullResult_close', 'BtnYouthPick0', 'BtnNextTutorial'];
+        const skipIntro = Boolean(args['skip-intro']);
         await step('new-player-opening', async (rec) => {
             // 依規格順序點；BtnIntroNext 是多頁「繼續」（實測 IntroStep 1/4…），可重複點直到消失。
             // 若目前可按的是後面的步驟（實際順序與規格不同），就先點它並記在 outOfOrder，不當成失敗。
             const clicked = [];
             const outOfOrder = [];
             const done = new Set();
-            const REPEATABLE = ['BtnIntroNext', 'BtnShowcaseNext', 'BtnNextTutorial']; // 多頁「繼續」鈕，可重複點直到消失
+            const REPEATABLE = ['BtnNextTutorial']; // 多頁「繼續」鈕，可重複點直到消失（教學 3 頁）
+            const openingT0 = Date.now();
+            const clickLog = []; // 每次點擊的相對秒數與目標（點擊數與耗時的取證）
+            const logClick = (what) => clickLog.push({ sec: Math.round((Date.now() - openingT0) / 100) / 10, what });
+            const shot = new Set();
             const retries = {};
             const deadline = Date.now() + stuckMs;
             let idleSince = null;
@@ -659,6 +903,25 @@ async function main() {
                 const pending = openingSeq.filter((n) => !done.has(n) || REPEATABLE.includes(n));
                 const hasIntro = visible.some((n) => REPEATABLE.includes(n));
                 const candidates = pending.filter((n) => visible.includes(n));
+                // 第一幕長卷自動播放中：預設不點、不算閒置，等它播完；--skip-intro 才按右下略過
+                if (visible.includes('BtnIntroNext')) {
+                    if (!shot.has('intro')) { shot.add('intro'); await delay(1500); await page.screenshot({ path: path.join(outDir, '02-opening-intro-scroll.png') }); }
+                    if (skipIntro && await clickButton('^BtnIntroNext$')) { clicked.push('BtnIntroNext'); logClick('BtnIntroNext(略過)'); await delay(800); continue; }
+                    idleSince = null;
+                    await delay(400);
+                    if (Date.now() > deadline) throw new Error(`開場超時（超過 ${Math.round(stuckMs / 1000)} 秒）；第一幕長卷沒有自動結束`);
+                    continue;
+                }
+                // 全螢幕揭曉的「點擊畫面繼續」提示出現：像玩家一樣立刻點畫面，不必等閒置 5 秒
+                if (!candidates.length && await page.evaluate(() => window.__pt.activeNodeNames('^RevealTapHint$').length > 0)) {
+                    if (!shot.has('reveal')) { shot.add('reveal'); await page.screenshot({ path: path.join(outDir, '02-opening-ssr-reveal-hint.png') }); }
+                    await page.mouse.click(Math.round(viewport.width / 2), Math.round(viewport.height / 2));
+                    rec.detail.screenTaps = (rec.detail.screenTaps || 0) + 1;
+                    logClick('點畫面(SSR 揭曉)');
+                    idleSince = null;
+                    await delay(800);
+                    continue;
+                }
                 if (!candidates.length) {
                     if (done.size === openingSeq.length && !hasIntro) break;
                     // 連續 45 秒沒有任何規格中的按鈕可按，視為開場結束；沒出現的步驟記為缺漏（不默默略過）
@@ -675,6 +938,7 @@ async function main() {
                     if (Date.now() - idleSince > 5000) {
                         await page.mouse.click(Math.round(viewport.width / 2), Math.round(viewport.height / 2));
                         rec.detail.screenTaps = (rec.detail.screenTaps || 0) + 1;
+                        logClick('點畫面(閒置 5 秒後)');
                     }
                     if (Date.now() - idleSince > 45000) {
                         missing = openingSeq.filter((n) => !done.has(n) && !REPEATABLE.includes(n));
@@ -690,9 +954,11 @@ async function main() {
                 const expected = openingSeq.find((n) => !done.has(n));
                 if (!REPEATABLE.includes(name) && name !== expected) outOfOrder.push(`規格順序為 ${expected}，實際先出現 ${name}`);
                 if (name === 'BtnYouthPick0') await page.screenshot({ path: path.join(outDir, '02a-youth-pick.png') });
+                if (name === 'BtnShowcaseNext' && !shot.has('showcase')) { shot.add('showcase'); await delay(1500); await page.screenshot({ path: path.join(outDir, '02-opening-showcase-row.png') }); }
                 const hit = await clickButton(`^${name}$`);
                 if (hit) {
                     clicked.push(hit);
+                    logClick(name);
                     done.add(name);
                     await delay(1200);
                 }
@@ -702,6 +968,10 @@ async function main() {
             rec.detail.outOfOrder = Array.from(new Set(outOfOrder));
             rec.detail.retries = retries;
             rec.detail.clickedCount = clicked.length;
+            // 開場點擊總數（按鈕＋點畫面）與耗時：稽核 B1 目標 ≤ 8 次、進大廳 ≤ 30 秒
+            rec.detail.clickLog = clickLog;
+            rec.detail.totalClicks = clickLog.length;
+            rec.detail.openingMs = Date.now() - openingT0;
             if (missing.length) {
                 rec.detail.missing = missing;
                 throw new Error(`開場按鈕未依規格出現：缺 ${missing.join('、')}（已點 ${[...done].join('、')}；畫面按鈕 ${(await listButtons()).join('、') || '無'}）`);
@@ -781,6 +1051,12 @@ async function main() {
             for (let i = 0; i < 4; i++) {
                 const hit = (await rm.tryClick({ name: '^BtnClose$', under: MISSION_DIALOG })) || (await rm.tryClick({ name: '^BtnClose$', under: '^HallBoardHost$' }));
                 if (!hit) break;
+                await delay(900);
+            }
+            // 通用保險：浮層（詳情窗）關閉鈕沒收掉時，點它自己的全螢幕遮罩（OverlayMask）收窗，
+            // 否則殘留的透明遮罩會擋住後面所有真滑鼠點擊（推進一季、底欄都點不到）
+            for (let i = 0; i < 3 && (await rm.present({ name: MISSION_DIALOG })); i++) {
+                if (!(await rm.tryClick({ name: '^OverlayMask$', under: MISSION_DIALOG }))) await page.keyboard.press('Escape');
                 await delay(900);
             }
         };
@@ -885,6 +1161,8 @@ async function main() {
             // 官職晉升解鎖彈窗（PROG-2-9151）：升官時蓋住整個大廳，要先按「知道了」
             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
+            // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
+            { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
             { kind: 'season-report-x', specs: [{ name: '.*', text: '^\\s*[Xx×]\\s*$', under: '^SeasonReportRoot$', button: true }] },
             { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }] },
             { kind: 'chronicle-choice', specs: [{ name: '^SeasonChronicleEncounterA$' }, { name: '^SeasonChronicleEncounterB$' }] },
@@ -900,6 +1178,14 @@ async function main() {
             const startedAt = Date.now();
             for (let i = 0; i < 30 && quiet < 2; i++) {
                 await delay(1500);
+                // 年終典禮全螢幕擋輸入且要播約 23 秒：先等它收下賞賜收起，再處理底下的年報（等待時間不計入 30 輪上限）
+                const ceremony = await settleYearEndCeremony();
+                if (ceremony) {
+                    await shot(rec, `${shotTag}-${popups.length + 1}-year-end-ceremony`);
+                    popups.push({ kind: 'year-end-ceremony', click: 'BtnYcClose', attempt: 1, waitedMs: ceremony.waitedMs });
+                    quiet = 0; blockedStreak = 0;
+                    continue;
+                }
                 let handled = false;
                 let blockedSpec = null;
                 for (const popup of SEASON_POPUPS) {
@@ -959,6 +1245,8 @@ async function main() {
             gold: readNum(await rm.textOfNodeName('LobbyHallScreen_span_1')),
             food: readNum(await rm.textOfNodeName('LobbyHallScreen_span_3')),
             troops: readNum(await rm.textOfNodeName('LobbyHallScreen_span_4')),
+            jade: readNum(await rm.textOfNodeName('LobbyHallScreen_span_2')),
+            silver: readNum(await rm.textOfNodeName('LobbyHallScreen_silver_value')),
         });
         await step('lobby-mission-loop', async (rec) => {
             await requireLobby();
@@ -1040,6 +1328,7 @@ async function main() {
             // 任務牆下緣的進行中列在詳情窗開著時可能讀不到：退而讀詳情窗「行動人物」欄位（派出的就是他）
             if (!busyName) busyName = String((await rm.textOfNodeName('SelectedGeneralLabel')) || '').trim();
             rec.detail.busyGeneral = busyName;
+            const busyRowText = '^' + busyName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '出任務中';
             if (!busyName) throw new Error(`讀不到派出的武將名（列狀態：${statusTexts.join(' / ')}）`);
             await closeMissionLayers();
             await waitToastGone();
@@ -1058,7 +1347,8 @@ async function main() {
             // 出任務中的列排在清單最後：用滑鼠滾輪把下拉往下捲到看得見，再真點
             let reachedBusyRow = false;
             for (let i = 0; i < 80 && !reachedBusyRow; i++) {
-                const hit = await rm.locate({ name: '^GeneralOption_', text: busyName });
+                // 下拉分「可派／不可派」兩區，不可派區還有同名開頭的「張飛之千金」：用「名字＋出任務中」精準比對，避免撞到別列
+                const hit = await rm.locate({ name: '^GeneralOption_', text: busyRowText });
                 // 命中檢查不看捲動遮罩：列在視窗內但被詳情窗底部遮住也會回 ok，所以另外要求列的畫面座標落在下拉可視範圍（約 y 200～800）
                 if (hit && hit.found && hit.ok && hit.page && hit.page.y > 200 && hit.page.y < 800) { reachedBusyRow = true; break; }
                 await page.mouse.move(960, 600);
@@ -1067,7 +1357,7 @@ async function main() {
             }
             if (!reachedBusyRow) throw new Error(`滾輪捲了 80 次，「${busyName}」那列仍沒進到下拉可視範圍`);
             await shot(rec, 'loop-busy-row-visible');
-            await rm.click({ name: '^GeneralOption_', text: busyName }, `下拉裡出任務中的「${busyName}」`);
+            await rm.click({ name: '^GeneralOption_', text: busyRowText }, `下拉裡出任務中的「${busyName}」`);
             await delay(600);
             const afterPick = (await rm.textOfNodeName('SelectedGeneralLabel')) || '';
             rec.detail.afterPickBusy = afterPick;
@@ -1157,7 +1447,10 @@ async function main() {
             }, 15000, async () => `商業任務詳情窗 15 秒內沒有渲染出報酬列（文字：${(await readDialog()).slice(0, 20).join(' / ')}）`);
             let dialogTexts = await readDialog();
             rec.detail.reconClicks = 0;
+            // 每次再探吃糧草 50，而派出本身也要糧草（詳情窗「資源耗費」糧草欄）：再探到只剩執行所需糧草就停，否則會因糧草不足派不出去
+            const execFood = Number(((dialogTexts[dialogTexts.indexOf('糧草') + 1] || '40').match(/^\d+/) || ['40'])[0]) || 40;
             while (rec.detail.reconClicks < 3 && !(intelOf(dialogTexts) >= 90)) {
+                if ((await readTopbar()).food - 50 < execFood) { rec.detail.reconStoppedForFood = true; break; }
                 await waitToastGone();
                 const before = intelOf(dialogTexts);
                 await rm.click({ name: '^BtnScout$', under: MISSION_DIALOG }, '再探');
@@ -1230,7 +1523,7 @@ async function main() {
             rec.detail.seasonAfter = after.text;
             if (after.ordinal !== before.ordinal + 1) throw new Error(`頂欄季別沒有前進一季：點之前「${before.text}」，彈窗全關後「${after.text || '讀不到'}」`);
             // 驗證 2：沒有顯示中的彈窗宿主、沒有 __ui-backdrop 壓在大廳之上
-            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonChronicleHost|YearReportHost)$'));
+            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
             const backdrops = await rm.backdropsOver('lobby-hall-screen.back');
             rec.detail.backdrops = backdrops;
             await shot(rec, 'lobby-after-advance');
@@ -1249,6 +1542,33 @@ async function main() {
             rec.detail.dockClick = { node: dock.name, page: { x: Math.round(dock.page.x), y: Math.round(dock.page.y) }, reaction: reacted };
             await shot(rec, 'lobby-dock-after-advance');
             if (!reacted) throw new Error(`推進一季處理完後，真滑鼠點大廳底欄「商城」（${Math.round(dock.page.x)},${Math.round(dock.page.y)}）沒有任何反應（沒有子選單、沒有新文字）`);
+            return rec.detail;
+        }, { skipIfFailed: true });
+
+        // ── 3d. 季報紀要信箱（PROG-2-10068）：前 2 季任務回報與市井奇遇進信箱；有未讀紀要時入口要有紅點、點開看得到「季報紀要」列；第 3 季起不寫紀要則略過 ──
+        await step('lobby-season-digest-mailbox', async (rec) => {
+            await requireLobby();
+            await backToLobbyBar();
+            await closeMissionLayers();
+            await waitToastGone();
+            const state = await page.evaluate(() => {
+                let entry = null; let dot = null;
+                const walk = (n) => { if (n.name === 'BtnMindMailbox' && n.activeInHierarchy) { entry = n; const d = n.getChildByName('UnreadDot'); dot = d ? d.active : null; } n.children.forEach(walk); };
+                walk(window.cc.director.getScene());
+                return { entry: !!entry, dotActive: dot };
+            });
+            rec.detail.mailbox = state;
+            if (!state.entry) { rec.detail.note = '信箱入口不在（沒有待辦也沒有紀要），略過'; return rec.detail; }
+            await shot(rec, 'digest-entry');
+            await rm.click({ name: '^BtnMindMailbox$' }, '信箱入口');
+            await delay(800);
+            const texts = (await rm.textsUnder('^MindMailboxPanel$')) || [];
+            rec.detail.panelTexts = texts.slice(0, 12);
+            await shot(rec, 'digest-panel');
+            const hasDigest = texts.some((t) => /季報紀要/.test(t));
+            rec.detail.hasDigestRow = hasDigest;
+            await rm.tryClick({ name: '^BtnMindClose$' });
+            await delay(500);
             return rec.detail;
         }, { skipIfFailed: true });
 
@@ -1395,7 +1715,16 @@ async function main() {
             const firstCard = await waitUntil(() => page.evaluate(() => window.__pt.listButtons()).then((list) => list.find((n) => n === 'Row') || list.find((n) => /^(BtnGeneral\d*|BtnGeneralCard\d*|GeneralCard\d*|BtnCard0|BtnHero0)$/i.test(n)) || null), 30000, '名冊中找不到第一位武將');
             rec.detail.firstCard = firstCard;
             if (avatarTalk) { await avatarProbe(rec, 'rosterRowAvatar', { name: '^(RowAvatar|Avatar|AvatarSprite)$', under: '^Row$' }, 'avatar-talk-roster'); await delay(200); }
-            await clickButton(`^${firstCard}$`);
+            // 名冊是回收列池（約 13 列）：locate 預設由最上層（前序最後一列）往下挑，會挑到列表遮罩下緣外、
+            // 玩家看不到也點不到的那一列（中心 y≈1068）。第一列要明確取前序第一個 Row（畫面最上方那列，玩家真的看得到）。
+            if (firstCard === 'Row') {
+                const rowLoc = await rm.locate({ name: '^Row$', button: true });
+                const rowCount = (rowLoc && rowLoc.matches) || 1;
+                rec.detail.rowCount = rowCount;
+                await rm.click({ name: '^Row$', button: true, nth: rowCount - 1 }, '名冊第一列');
+            } else {
+                await clickButton(`^${firstCard}$`);
+            }
             await waitUntil(() => page.evaluate(() => window.__pt.scenePresence('CharacterDs3|character-ds3')), 30000, '人物介紹畫面未出現');
             await delay(1200);
 
@@ -1430,9 +1759,16 @@ async function main() {
          */
         /** 已在戰場（BattleScene）後：加速、佈陣、打到結算、回大廳。runBattle 與年終守城（換季後自動進戰場）共用 */
         const driveBattle = async (rec, opts, battleT0) => {
-            // 加速（若有）
+            // 等戰場載入完成（PROG-2-10072）：讀取畫面（「正在準備戰鬥」）時按 BtnAuto 會落空，自動代打沒開成功、每回合靠補按結束回合
+            const readyDeadline = Date.now() + 60000;
+            while (Date.now() < readyDeadline) {
+                const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
+                if (st && !st.advancing && st.canAdvance !== null && st.speedX2 !== null) break;
+                await delay(500);
+            }
             await delay(1500);
-            await clickButton('^BtnFastForward$');
+            // 首戰預設 x2（PROG-2-10072）：記錄開場速度；舊的 BtnFastForward 按鈕不存在，保留點擊會誤切回 x1，已移除
+            rec.detail.speedX2AtStart = (await page.evaluate(() => window.__pt.battleState()).catch(() => null) || {}).speedX2 ?? null;
             // 首戰教學框：收起；再把第一張兵卡拖到我方底線第 3 路（座標以 1920x1080 截圖比例換算）
             await clickByText('.*', '^\\s*收起\\s*$');
             await delay(800);
@@ -1447,7 +1783,16 @@ async function main() {
             await delay(1000);
             // 自動代打（PROG-2-9707／9711）：開場按一次「自動」＝委任出兵＋每回合自動結束回合；只按一次，再按會跳到極速決戰
             // --no-auto-play 可改回逐回合手按結束回合
-            const autoPlay = !args['no-auto-play'] && opts.autoPlay !== false && Boolean(await clickButton('^BtnAuto$'));
+            let autoPlay = false;
+            if (!args['no-auto-play'] && opts.autoPlay !== false) {
+                // 按一次後驗證旗標真的亮起；沒亮才再按（最多 3 次，避免第二次按成極速決戰：亮起後絕不再按）
+                for (let attempt = 0; attempt < 3 && !autoPlay; attempt += 1) {
+                    if (!await clickButton('^BtnAuto$')) { await delay(1000); continue; }
+                    await delay(800);
+                    const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
+                    autoPlay = Boolean(st && st.autoPlay);
+                }
+            }
             rec.detail.autoPlay = autoPlay;
             rec.detail.endTurnFallbacks = 0;
             await delay(800);
@@ -1459,12 +1804,49 @@ async function main() {
             // 每回合各段演出實測秒數（PROG-2-9803）：取樣器跟著戰鬥迴圈跑，結算時彙整成 presentation-timing.json
             await page.evaluate(() => window.__pt.startTimingSampler());
             const hardDeadline = Date.now() + 360000;
+            // 首戰探針（PROG-2-10010）：記錄戰鬥天氣，並在我方可放招時試放一次計謀（火計優先，天氣不符改放第一個可放的），量格子特效
+            let tacticProbe = null;
+            let tacticAttempts = 0;
+            let noEnemyPolls = 0;
+            let probeStartedAt = null;
+            const firstBattle = { weather: null, tactic: null };
+            rec.detail.firstBattle = firstBattle;
+            // --battle-shots <毫秒>：戰鬥中每隔這麼久截一張 bt-<序號>.png（看 x2 下飄字與受擊是否看得清，PROG-2-10072）
+            const battleShotMs = Number(args['battle-shots']) || 0;
+            let lastBattleShotAt = 0;
+            let battleShotIndex = 0;
+            let castShotTaken = false;
             while (!settled) {
+                if (battleShotMs > 0 && Date.now() - lastBattleShotAt >= battleShotMs) {
+                    lastBattleShotAt = Date.now();
+                    battleShotIndex += 1;
+                    await page.screenshot({ path: path.join(outDir, `bt-${String(battleShotIndex).padStart(3, '0')}.png`) }).catch(() => {});
+                }
+                // 放招計數（PROG-2-10074）：包住委任放招階段；第一次放出招時擷取畫面
+                await page.evaluate(() => window.__pt.hookDelegateCasts()).catch(() => false);
+                if (!castShotTaken) {
+                    const cs = await page.evaluate(() => window.__pt.castSummary()).catch(() => null);
+                    if (cs && cs.castTotal > 0) { castShotTaken = true; await shot(rec, 'first-cast').catch(() => undefined); }
+                }
+                if (opts.probeTactic && !tacticProbe) {
+                    const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
+                    if (st && st.weather && !firstBattle.weather) firstBattle.weather = st.weather;
+                    if (st && !st.advancing && !st.ultCutin && !st.duelPanel && !st.battleEnded && (probeStartedAt === null || Date.now() - probeStartedAt < TACTIC_PROBE_WINDOW_MS)) {
+                        // 嘗試上限改依時間（PROG-2-10014）：從第一個空檔起算約 60 秒；沒有存活敵軍的取樣不算嘗試次數
+                        if (probeStartedAt === null) probeStartedAt = Date.now();
+                        const probe = await page.evaluate((id) => window.__pt.castTacticProbe(id), opts.preferTactic || 'tactic-fire-scheme').catch((e) => ({ ok: false, reason: 'PROBE_ERROR:' + String(e && e.message || e) }));
+                        if (probe.noEnemy) noEnemyPolls += 1; else tacticAttempts += 1;
+                        firstBattle.tactic = { ...probe, attempts: tacticAttempts, noEnemyPolls };
+                        if (probe.weather && !firstBattle.weather) firstBattle.weather = probe.weather;
+                        if (probe.ok) tacticProbe = probe;
+                    }
+                }
                 if ((await scene()) === 'LobbyScene') { settled = 'auto-lobby'; break; }
                 if (await page.evaluate(() => window.__pt.scenePresence('BattleReview'))) { settled = 'review'; break; }
                 if ((await page.evaluate(() => window.__pt.textsMatching('^(勝利|失敗|戰敗|平手)$'))).length) { settled = 'review'; break; }
-                const roundTexts = await page.evaluate(() => window.__pt.textsMatching('^第\\s*\\d+\\s*回合$'));
-                const round = roundTexts.length ? Number(String(roundTexts[0]).replace(/\D/g, '')) : -1;
+                const roundTexts = await page.evaluate(() => window.__pt.textsMatching('^第\\s*\\d+(?:\\s*/\\s*\\d+)?\\s*回合$'));
+                // 守城戰 HUD 顯示「第 3/12 回合」（有回合上限），只取第一個數字（PROG-2-10107）
+                const round = roundTexts.length ? Number((String(roundTexts[0]).match(/\d+/) || ['-1'])[0]) : -1;
                 if (round !== lastRound) { lastRound = round; lastProgressAt = Date.now(); }
                 rec.detail.lastRound = lastRound;
                 await page.evaluate((r) => { window.__ptRound = r; }, lastRound);
@@ -1491,6 +1873,21 @@ async function main() {
             rec.detail.settledBy = settled;
             rec.detail.battleMs = Date.now() - battleT0;
             {
+                const cs = await page.evaluate(() => window.__pt.castSummary()).catch(() => null);
+                if (cs) {
+                    rec.detail.casts = cs;
+                    (report.casts = report.casts || []).push({ step: rec.name, ...cs });
+                    console.log(`[playtest] 放招：${rec.name} 委任階段 ${cs.calls} 次、放招 ${cs.castTotal} 次（奧義 ${cs.ultimateCount}／計謀 ${cs.tacticCount}），第一招在第 ${cs.firstCastRound ?? '—'} 回合，自動代打${cs.delegating ? '已開啟' : '未開啟'}`);
+                }
+            }
+            if (opts.probeTactic) {
+                const fb = rec.detail.firstBattle;
+                if (!fb.tactic) fb.tactic = { ok: false, reason: 'NEVER_ATTEMPTED（戰鬥期間沒有出現我方可放招的時機）', attempts: tacticAttempts, noEnemyPolls };
+                fb.line = formatFirstBattleLine(fb);
+                report.battles.push({ step: rec.name, result: null, weather: fb.weather, tactic: fb.tactic, gridVfx: { nodes: fb.tactic.nodes ?? null, hooks: fb.tactic.hooks ?? null }, line: fb.line });
+                console.log(`[playtest] ${fb.line}`);
+            }
+            {
                 const timing = await page.evaluate(() => { window.__pt.stopTimingSampler(); return window.__pt.timingSummary(); }).catch(() => null);
                 if (timing) {
                     rec.detail.presentationTiming = { byLabel: timing.byLabel, byRound: timing.byRound };
@@ -1516,6 +1913,21 @@ async function main() {
             return rec.detail;
         };
 
+        /** 出戰主將未定（首戰編成把主將設為空）就指定第一位可出戰武將，回傳 { before, after, set }；已有主將不動 */
+        const ensureLeadGeneral = (apply = true) => page.evaluate(async (applyFlag) => {
+            const loader = await window.System.import('chunks:///_virtual/ServiceLoader.ts');
+            const session = loader.services().session;
+            const before = session.leadGeneralId;
+            const deployable = session.getDeployableGenerals();
+            const check = before ? session.checkDeployable(before) : null;
+            let set = null;
+            if (applyFlag && (!before || !deployable.some((g) => g.id === before))) {
+                const pick = deployable[0];
+                if (pick && await session.setLeadGeneral(pick.id)) set = pick.id;
+            }
+            return { before, after: session.leadGeneralId, set, eligible: check ? check.eligible : null, reasons: check ? check.reasons : null };
+        }, apply).catch((e) => ({ error: String(e && e.message || e) }));
+
         const runBattle = async (rec, opts = {}) => {
             // 回到大廳
             for (let i = 0; i < 6 && (await scene()) !== 'LobbyScene'; i++) {
@@ -1533,8 +1945,16 @@ async function main() {
             // 出征面板：依序點可按的出征確認鈕，直到進入 BattleScene（每 2 秒一次，總時限 120 秒）
             let quickClicked = false;
             let loadoutShot = false;
+            // 場景載入中（「正在準備載入場景」）不算卡住：機器忙時載入可超過 120 秒（PROG-2-10367）。
+            // 計時改成「離開載入畫面後」才累計，載入畫面本身另有 6 分鐘硬上限。
+            const sortieHardDeadline = Date.now() + 360000;
+            let sortieIdleSince = Date.now();
             await waitUntil(async () => {
                 if ((await scene()) === 'BattleScene') return true;
+                if ((await rm.allTexts().catch(() => [])).some((t) => /正在準備載入場景/.test(t))) {
+                    if (Date.now() < sortieHardDeadline) { sortieIdleSince = Date.now(); await delay(1000); return false; }
+                }
+                if (Date.now() - sortieIdleSince > BATTLE_LIMIT_MS) throw new Error(`逾時 ${Math.round(BATTLE_LIMIT_MS / 1000)} 秒：出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
                 // 新手首戰（PROG-2-9912）：出征前先出現戰前編成視窗，截一張並記錄畫面文字（預填的主將與卡組），等推薦寫入後再按確認
                 if (!loadoutShot && (await page.evaluate(() => window.__pt.hasButton('^BtnConfirmSortie$')))) {
                     loadoutShot = true;
@@ -1549,7 +1969,7 @@ async function main() {
                 await clickByText('.*', '^\\s*強行出征\\s*$');
                 await delay(2000);
                 return false;
-            }, BATTLE_LIMIT_MS, `出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
+            }, 360000 + BATTLE_LIMIT_MS, `出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
             rec.detail.toBattleMs = Date.now() - battleT0;
             if (quickClicked) {
                 // 極速決戰：等結果文字出現，截圖、記錄畫面文字，再把結果面板收掉
@@ -1579,11 +1999,56 @@ async function main() {
         await step('battle-to-settlement', async (rec) => {
             // 戰後獎懲（PROG-2-9149）：記戰前頂欄、結算畫面截圖，回大廳後再記頂欄，看糧／金／兵源的變化
             rec.detail.topBefore = await readTopbar();
-            const d = await runBattle(rec, { shotTag: 'battle-settle' });
+            const d = await runBattle(rec, { shotTag: 'battle-settle', probeTactic: !args['no-tactic-probe'] });
+            const lastBattle = report.battles[report.battles.length - 1];
+            if (lastBattle && lastBattle.result === null) lastBattle.result = d.result || null;
             await delay(2500);
             rec.detail.topAfter = await readTopbar();
             return d;
         }, { skipIfFailed: true });
+
+        // ── 6a-2. 戰前偵查面板（選用 --scout-panel，PROG-2-10073）：首戰通關後下一關必備對策缺口＝高風險，
+        //    直接開偵查面板，截面板、按「出征」截確認框、按「再想想」截回面板，最後「暫不出征」確認回 false ──
+        if (args['scout-panel']) {
+            await step('scout-panel', async (rec) => {
+                await requireLobby();
+                await backToLobbyBar();
+                // 面板是開場後背景逐個掛載，等 ScoutPanel 掛好才開（最多 90 秒）
+                await waitUntil(() => page.evaluate(() => { const walk = (n) => { for (const c of n.components) if (c && typeof c._askScoutBeforeSortie === 'function') return c; for (const ch of n.children) { const r = walk(ch); if (r) return r; } return null; }; const l = walk(window.cc.director.getScene()); return !!(l && l._scoutPanelHost); }), 90000, 'ScoutPanel 90 秒內沒掛好');
+                const opened = await page.evaluate(() => {
+                    const walk = (n) => { for (const c of n.components) if (c && typeof c._askScoutBeforeSortie === 'function') return c; for (const ch of n.children) { const r = walk(ch); if (r) return r; } return null; };
+                    const lobby = walk(window.cc.director.getScene());
+                    if (!lobby) return false;
+                    window.__scoutResult = 'pending';
+                    lobby._askScoutBeforeSortie().then((v) => { window.__scoutResult = v; });
+                    return true;
+                });
+                if (!opened) throw new Error('找不到 LobbyScene 元件');
+                await delay(3500);
+                rec.detail.diag = await page.evaluate(() => { const walk = (n) => { for (const c of n.components) if (c && typeof c._askScoutBeforeSortie === 'function') return c; for (const ch of n.children) { const r = walk(ch); if (r) return r; } return null; }; const l = walk(window.cc.director.getScene()); return { result: window.__scoutResult, host: !!(l && l._scoutPanelHost), active: !!(l && l._scoutPanelHost && l._scoutPanelHost.node.active), encounter: l && l._currentEncounter ? (l._currentEncounter() || {}).id : null }; });
+                await shot(rec, 'scout-panel');
+                rec.detail.panelTexts = (await rm.allTexts()).filter((t) => /偵查|建議|加強|風險|怎麼換|出征/.test(t)).slice(0, 20);
+                // 幫我換上（PROG-2-10135）：按一下換上並截圖、再按一下復原並截圖；按鈕只在偵查面板有缺口提示時出現
+                if (await clickButton('^BtnScoutAutofill$')) {
+                    await delay(800);
+                    rec.detail.autofillTexts = (await rm.allTexts()).filter((t) => /已換上|復原|尚未持有|戰法槽/.test(t)).slice(0, 10);
+                    await shot(rec, 'scout-autofill');
+                    if (await clickButton('^BtnScoutAutofill$')) { await delay(800); await shot(rec, 'scout-autofill-undo'); }
+                } else rec.detail.autofillTexts = ['no-button'];
+                if (!(await clickButton('^BtnScoutSortie$'))) throw new Error('點不到 BtnScoutSortie');
+                await delay(1000);
+                await shot(rec, 'scout-confirm');
+                rec.detail.confirmTexts = (await rm.allTexts()).filter((t) => /兵勢|強行|再想想/.test(t)).slice(0, 10);
+                if (!(await clickButton('^BtnScoutConfirmNo$'))) throw new Error('點不到「再想想」');
+                await delay(800);
+                await shot(rec, 'scout-back');
+                if (!(await clickButton('^BtnScoutCancel$'))) throw new Error('點不到「暫不出征」');
+                await delay(800);
+                rec.detail.result = await page.evaluate(() => window.__scoutResult);
+                if (rec.detail.result !== false) throw new Error(`暫不出征後結果應為 false，實為 ${rec.detail.result}`);
+                return rec.detail;
+            }, { skipIfFailed: true });
+        }
 
         // ── 6b. 轉蛋（排最後：返回大廳後底欄是否還在，本身就是檢查項）：切每個池子一次，切一輪後右欄節點不疊加 ──
         await step('gacha-pools', async (rec) => {
@@ -1773,7 +2238,7 @@ async function main() {
             await waitUntil(() => page.evaluate(() => Boolean(window.cc && window.cc.director && window.cc.director.getScene())), stuckMs, '重開後引擎未就緒');
             await installHelpers();
             await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, '重開後未進入 LoginScene');
-            await delay(Number(args['login-settle'] || 12000));
+            await waitLoginStartReady();
             await clickLoginStart();
             await waitUntil(async () => (await scene()) === 'LobbyScene', stuckMs, '重開後點開始未進入 LobbyScene');
             // 以「底欄出現且載入提示消失」為準；載入提示會晚一點才掛上，只看提示消失會誤判。
@@ -1912,7 +2377,8 @@ async function main() {
         }
 
         // ── 9. 一年循環（--year，選用）：從目前季節起每季內政＋任務牆派將＋出征戰鬥＋抽卡／培育＋推進一季，直到第 1 年第 4 季結束（PROG-2-9141）──
-        if (args.year) {
+        if (args.year || args['full-year']) {
+            const fullYear = Boolean(args['full-year']);
             const battlesPerSeason = Number(args['battles-per-season'] || 2);
             const yearReport = { tool: 'tools_node/playtest-online.js --year', startedAt: new Date().toISOString(), battlesPerSeason, quarters: [] };
             const writeYearReport = () => fs.writeFileSync(path.join(outDir, 'year-report.json'), JSON.stringify(yearReport, null, 2), 'utf8');
@@ -1922,13 +2388,14 @@ async function main() {
                 await waitUntil(() => page.evaluate(() => Boolean(window.cc && window.cc.director && window.cc.director.getScene())), stuckMs, '重整後引擎未就緒');
                 await installHelpers();
                 await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, '重整後未進入 LoginScene');
-                await delay(Number(args['login-settle'] || 12000));
+                await waitLoginStartReady();
                 await clickLoginStart();
                 await waitUntil(async () => (await scene()) === 'LobbyScene', stuckMs, '重整後未進入 LobbyScene');
                 await waitUntil(async () => (await page.evaluate((re) => window.__pt.textsMatching(re), '正在準備|載入中|Loading|啟動遇到問題')).length === 0 && (await page.evaluate(() => window.__pt.hasButton('^BtnCatShop$'))), stuckMs, '重整後大廳沒準備好');
             };
             /** 每個子步驟前的保險：不在大廳就想辦法回去，最後才重整 */
             const ensureLobby = async () => {
+                await ensurePageAlive('年循環子步驟前頁面已失效');
                 for (let i = 0; i < 6 && (await scene()) !== 'LobbyScene'; i++) {
                     await clickByText('.*', '返回大廳');
                     await clickButton('^(GachaReturnToLobby|BtnBack|BtnClose|BtnCloseSortie|BtnBattleReviewClose|BtnReturnLobby|BtnConfirm)$');
@@ -1989,10 +2456,14 @@ async function main() {
             const stepByName = (n) => report.steps.find((x) => x.name === n);
             const loopStep = stepByName('lobby-mission-loop');
             const advStep = stepByName('lobby-advance-season');
+            const commerceStep = stepByName('lobby-commerce-silver');
+            const battleStep = stepByName('battle-to-settlement');
             yearReport.baselineQuarters = [
                 loopStep && { via: 'lobby-mission-loop（原第 6 步）', ok: loopStep.ok, popups: loopStep.detail.advances, reportTexts: (loopStep.detail.reportCaptures || []).map((c) => c.texts), topBefore: loopStep.detail.topBefore, topAfter: loopStep.detail.topAfterAdvance, wallHeadAfter: loopStep.detail.wallHeadAfterSettle },
-                advStep && { via: 'lobby-advance-season（原第 7 步）', ok: advStep.ok, popups: (advStep.detail.popups || []).map((p) => p.kind), seasonBefore: advStep.detail.seasonBefore, seasonAfter: advStep.detail.seasonAfter },
+                commerceStep && { via: 'lobby-commerce-silver（原第 7 步，派任務後推進一季）', ok: commerceStep.ok },
+                advStep && { via: 'lobby-advance-season（原第 8 步）', ok: advStep.ok, popups: (advStep.detail.popups || []).map((p) => p.kind), seasonBefore: advStep.detail.seasonBefore, seasonAfter: advStep.detail.seasonAfter },
             ].filter(Boolean);
+            yearReport.baselineBattle = battleStep ? { ok: battleStep.ok, castOk: Boolean(battleStep.detail && battleStep.detail.firstBattle && battleStep.detail.firstBattle.tactic && battleStep.detail.firstBattle.tactic.ok) } : null;
             // 起點：目前季別；跑到「第 2 年春」（序數 8）為止，最多 6 季保險
             const endOrdinal = Number(args['year-end-ordinal'] || 8);
             for (let q = 0; q < 6; q++) {
@@ -2101,12 +2572,15 @@ async function main() {
                 for (let b = 0; b < battlesPerSeason; b++) {
                     const okB = await ys(`battle${b + 1}`, async (rec) => {
                         rec.detail.topBefore = await readTopbar();
-                        const d = await runBattle(rec, { shotTag: 'battle-settle', quick: b === 1 });
+                        // 主將未定時戰場會退回關卡指定的名冊外主將，沒有出征帳本，自動代打只會結束回合不出兵（PROG-2-10003）；
+                        // 跟玩家一樣先指定一位可出戰武將當主將。--no-set-lead 可保留未定狀態重現
+                        rec.detail.lead = await ensureLeadGeneral(!args['no-set-lead']);
+                        const d = await runBattle(rec, { shotTag: 'battle-settle', quick: b === 1, probeTactic: fullYear && b !== 1, preferTactic: args['skill-prefer'] });
                         rec.detail.topAfter = await readTopbarSettled();
                         return d;
                     });
                     const brec = yq.steps[`battle${b + 1}`];
-                    yq.battles.push({ ok: okB, result: brec.detail.result || null, reason: brec.reason, rounds: brec.detail.lastRound, ms: brec.detail.battleMs, topBefore: brec.detail.topBefore, topAfter: brec.detail.topAfter, screenshot: brec.screenshot });
+                    yq.battles.push({ ok: okB, tactic: (brec.detail.firstBattle && brec.detail.firstBattle.tactic) || null, weather: (brec.detail.firstBattle && brec.detail.firstBattle.weather) || null, result: brec.detail.result || null, lead: brec.detail.lead || null, reason: brec.reason, rounds: brec.detail.lastRound, ms: brec.detail.battleMs, topBefore: brec.detail.topBefore, topAfter: brec.detail.topAfter, screenshot: brec.screenshot });
                     if (!okB) break; // 一場失敗就不連打下一場，避免卡在壞狀態
                 }
                 // 4. 轉蛋：單抽一次（免費次數或資源足夠就會成功；結果畫面關掉）
@@ -2147,14 +2621,19 @@ async function main() {
                     if (!opened) throw new Error('底欄「培育」→「學府」打不開');
                     await delay(2500);
                     rec.detail.buttons = await listButtons();
-                    rec.detail.panelTexts = (await rm.allTexts()).slice(0, 40);
-                    // 入學鈕（AcEnrollConfirm）在不能入學時（少年名將未滿 15 歲）是灰的、不算可按按鈕，所以改認入學畫面一定會有的返回鈕與書院選項
+                    const allTexts = await rm.allTexts();
+                    rec.detail.panelTexts = allTexts.slice(0, 40);
+                    // 入學畫面有兩種合法結果（PROG-2-9609 起學府入口有空門守衛）：
+                    //  1. 有及冠子嗣：開入學畫面。入學鈕（AcEnrollConfirm）不能入學時是灰的、不算可按按鈕，所以改認一定會有的返回鈕與書院選項。
+                    //  2. 子嗣未滿入學年齡或沒有子嗣：不開畫面，改跳提示條（少年名將第 1 年必走這條）。提示字串的 {0}{1}{2} 必須已代入實際數字。
                     rec.detail.enrollScreen = rec.detail.buttons.some((n) => /^(?:[Bb]tn)?(?:AcEnrollConfirm|AcEnrollBack)$/.test(n)) && rec.detail.buttons.some((n) => /^AcAcademy\d+$/.test(n));
+                    rec.detail.guardToast = allTexts.find((t) => /離入學|入學）|歲以上的孩子|尚未招募及冠門生/.test(t)) || null;
                     await shot(rec, 'academy-enroll-open');
                     const closed = await clickButton('^(?:[Bb]tn)?AcEnrollBack$');
                     rec.detail.closed = Boolean(closed);
                     await delay(800);
-                    if (!rec.detail.enrollScreen) throw new Error(`學府入學畫面沒有出現（沒有返回鈕／書院選項；畫面按鈕：${rec.detail.buttons.join('、') || '無'}）`);
+                    if (rec.detail.guardToast && /\{[^}]*\}/.test(rec.detail.guardToast)) throw new Error(`學府守衛提示的佔位符沒有代入數字：${rec.detail.guardToast}`);
+                    if (!rec.detail.enrollScreen && !rec.detail.guardToast) throw new Error(`學府入學畫面沒有出現，也沒有守衛提示條（沒有返回鈕／書院選項；畫面按鈕：${rec.detail.buttons.join('、') || '無'}；畫面文字：${rec.detail.panelTexts.slice(0, 12).join(' / ')}）`);
                     return rec.detail;
                 });
                 // 6. 推進一季；處理所有換季彈窗
@@ -2183,6 +2662,7 @@ async function main() {
                     rec.detail.popups = popups.map((p) => p.kind);
                     rec.detail.popupTexts = popupLog;
                     yq.popups = popups.map((p) => p.kind);
+                    yq.yearEndBattles = rec.detail.yearEndBattles || 0;
                     yq.popupTexts = popupLog;
                     yq.reportTexts = reports.map((r) => r.texts);
                     await delay(1000);
@@ -2192,7 +2672,7 @@ async function main() {
                     rec.detail.topAfter = await readTopbar();
                     rec.detail.topSpansAfter = await readSpans();
                     await shot(rec, 'lobby-after');
-                    yq.topAfter = rec.detail.topAfter; yq.topSpansAfter = rec.detail.topSpansAfter; yq.seasonAfter = after.text;
+                    yq.topAfter = rec.detail.topAfter; yq.topSpansAfter = rec.detail.topSpansAfter; yq.seasonAfter = after.text; yq.seasonAfterOrdinal = after.ordinal;
                     if (cur.ordinal !== null && after.ordinal !== cur.ordinal + 1) throw new Error(`季別沒有前進：「${cur.text}」→「${after.text || '讀不到'}」`);
                     return rec.detail;
                 });
@@ -2203,11 +2683,31 @@ async function main() {
                     return { tier: o.currentTier, exp: o.officerExp };
                 }).catch(() => null);
                 writeYearReport();
-                console.log(`[playtest] 年循環 ${yq.season} → ${yq.seasonAfter || '?'}：戰鬥 ${yq.battles.map((b) => b.result || (b.ok ? '?' : '失敗')).join('/') || '無'}；錯誤 ${yq.errors.length}`);
+                console.log(`[playtest] ${formatYearQuarterLine(yq)}`);
             }
             yearReport.finishedAt = new Date().toISOString();
-            yearReport.endSeason = (await readSeason().catch(() => ({ text: null }))).text;
+            const endSeasonNow = await readSeason().catch(() => ({ text: null, ordinal: null }));
+            yearReport.endSeason = endSeasonNow.text;
             writeYearReport();
+            if (fullYear) {
+                // 逐季斷言：失敗寫出哪一步與原因，不只 timeout
+                const verdict = evaluateFullYear({
+                    startOrdinal: (yearReport.quarters[0] || {}).ordinal ?? null,
+                    baselineAdvances: yearReport.baselineQuarters.filter((x) => x.ok).length,
+                    baselineCasts: yearReport.baselineBattle && yearReport.baselineBattle.castOk ? 1 : 0,
+                    baselineBattles: yearReport.baselineBattle && yearReport.baselineBattle.ok ? 1 : 0,
+                    endOrdinal: endSeasonNow.ordinal,
+                    quarters: yearReport.quarters,
+                    config: { minCasts: Number(args['min-casts'] || 1) },
+                });
+                fs.writeFileSync(path.join(outDir, 'full-year-report.json'), JSON.stringify({ tool: 'tools_node/playtest-online.js --full-year', ...verdict }, null, 2), 'utf8');
+                verdict.lines.forEach((l) => console.log('[playtest] ' + l));
+                await step('full-year-verdict', async (rec) => {
+                    rec.detail = { checks: verdict.checks, lines: verdict.lines };
+                    if (!verdict.ok) throw new Error(verdict.checks.filter((c) => !c.ok).map((c) => '【' + c.name + '】' + c.reason).join('；'));
+                    return rec.detail;
+                });
+            }
         }
 
         // ── 9b. 配偶上場實玩（--family，選用；PROG-2-9582 F11）：把目前存檔複製到全新情境，網址帶 qaFamily=spouse／nursing，
@@ -2258,7 +2758,7 @@ async function main() {
                         await waitUntil(() => page.evaluate(() => Boolean(window.cc && window.cc.director && window.cc.director.getScene())), stuckMs, 'qa 情境引擎未就緒');
                         await installHelpers();
                         await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, 'qa 情境未進入 LoginScene');
-                        await delay(Number(args['login-settle'] || 12000));
+                        await waitLoginStartReady();
                         await clickLoginStart();
                         await waitUntil(async () => (await scene()) === 'LobbyScene', stuckMs, 'qa 情境未進入 LobbyScene');
                         let qa = null;
@@ -2524,7 +3024,7 @@ async function main() {
                     await waitUntil(() => page.evaluate(() => Boolean(window.cc && window.cc.director && window.cc.director.getScene())), stuckMs, 'qa 情境引擎未就緒');
                     await installHelpers();
                     await waitUntil(async () => (await scene()) === 'LoginScene', stuckMs, 'qa 情境未進入 LoginScene');
-                    await delay(Number(args['login-settle'] || 12000));
+                    await waitLoginStartReady();
                     await clickLoginStart();
                     await waitUntil(async () => (await scene()) === 'LobbyScene', stuckMs, 'qa 情境未進入 LobbyScene');
                     // 快進完成：學府紀錄停在第 12 回合、期中打斷掛上；畫面上修業畫面作用中
@@ -2750,18 +3250,20 @@ async function main() {
         console.error(`[playtest] 致命錯誤：${report.fatal}`);
     } finally {
         report.passed = report.steps.length > 0 && report.steps.every((s) => s.ok) && !report.fatal;
-        report.consoleErrors = collector.entries.filter((e) => e.kind !== 'pageerror').map((e) => e.detail);
+        report.consoleErrors = collector.entries.filter((e) => e.kind !== 'pageerror' && e.kind !== 'known-env-error').map((e) => e.detail);
+        report.knownEnvErrors = collector.entries.filter((e) => e.kind === 'known-env-error').map((e) => e.detail);
         report.pageErrors = collector.entries.filter((e) => e.kind === 'pageerror').map((e) => e.detail);
         fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
         if (page) await page.close().catch(() => undefined);
         if (context) await context.close().catch(() => undefined);
+        shuttingDown = true;
         if (browser) await browser.close().catch(() => undefined);
         if (staticServer) staticServer.server.close();
         exitCode = report.passed ? 0 : (report.fatal && report.steps.length === 0 ? 2 : 1);
     }
 
     const passCount = report.steps.filter((s) => s.ok).length;
-    console.log(`[playtest] 結果：${passCount}/${report.steps.length} 步通過，console error ${report.consoleErrors.length} 筆，pageerror ${report.pageErrors.length} 筆`);
+    console.log(`[playtest] 結果：${passCount}/${report.steps.length} 步通過，console error ${report.consoleErrors.length} 筆，pageerror ${report.pageErrors.length} 筆，已知環境錯誤：${report.knownEnvErrors.length} 筆`);
     console.log(`[playtest] 報告 ${path.join(outDir, 'report.json')}`);
     return exitCode;
 }
@@ -2795,6 +3297,13 @@ async function checkBloodlineBounds(page, viewport) {
     };
 }
 
+/** 開機步驟失敗時的中止原因（純函式，供單元測試） */
+function buildBootAbortReason(rec) {
+    if (!rec) return '開機步驟未執行';
+    const texts = rec.detail && rec.detail.lastLoadingTexts;
+    return `${rec.reason || '開機步驟失敗'}${texts && texts.length ? `（最後畫面文字：${texts.join('|')}）` : ''}`;
+}
+
 if (require.main === module) {
     main().then((code) => { process.exitCode = code; }, (error) => {
         console.error(`[playtest] ${error && error.stack || error}`);
@@ -2802,4 +3311,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { parseArgs, parseViewport, DEFAULT_URL };
+module.exports = { parseArgs, parseViewport, DEFAULT_URL, buildBootAbortReason };

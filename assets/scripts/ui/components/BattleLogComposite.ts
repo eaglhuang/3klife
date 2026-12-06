@@ -8,7 +8,8 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  * 職責：
  *   1. 顯示滾動式戰鬥日誌
  *   2. BtnCollapse：折疊/展開日誌區（tween 0.3s）
- *   3. Auto/x2/⚙ 控制列位於日誌上方（常駐顯示）
+ *   3. 自動／委任／加速／戰報／設定 5 個功能鈕在頂欄右側橫排（常駐顯示，PROG-2-10133 B1；
+ *      外觀由 BattleButtonStyle 統一繪製，開關型按鈕用「啟用中」狀態）
  *
  * 遷移重點：
  *   - buildScreen() → mount('battle-log-screen')
@@ -18,14 +19,29 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：BattleRightPanel，含 BattleLog + 控制列
  */
-import { _decorator, Button, Label, Node, ScrollView, tween, UIOpacity, UITransform, Widget } from "cc";
+import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
+import { styleBattleDialogButton } from './BattleDialogStyle';
+import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { BattleButtonStyle } from './BattleButtonStyle';
+import type { BattleIconId } from './BattleButtonIcons';
 
 const { ccclass, property } = _decorator;
+
+/** 取翻譯；缺鍵用預設中文 */
+function trLog(key: string, fallback: string): string {
+  try {
+    const text = services().i18n?.t(key);
+    return text && text !== key ? text : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 /** 日誌文字節點的高度上限（像素）；再高就超過文字貼圖能畫的範圍 */
 const BATTLE_LOG_MAX_LABEL_HEIGHT = 1920;
@@ -48,6 +64,12 @@ export class BattleLogComposite extends CompositePanel {
     private _contentNode: Node | null = null;
     private _collapsed = true;
     private _logPanelNode: Node | null = null;
+    /** 展開詳細戰報（PROG-2-10569）：日誌面板是否拉高到規格的 ~38%H */
+    private _logExpanded = false;
+    private _logBaseHeight = 0;
+    /** 標題列高度（首次量到後固定；捲動區吃整數行後不能再用「面板－捲動區」反推） */
+    private _logHeaderHeight = 0;
+    private _btnExpandLog: Node | null = null;
     private _isMounted = false;
     private readonly _readyWaiters: Array<(ready: boolean) => void> = [];
     // 控制列狀態
@@ -58,12 +80,22 @@ export class BattleLogComposite extends CompositePanel {
     private _btnSpeed:   Node | null = null;
     private _btnDelegate: Node | null = null;
     private _delegateActive = false;
+    /** 5 個功能鈕的統一外觀（key＝節點名） */
+    private readonly _fnStyles = new Map<string, BattleButtonStyle>();
 
     // ── 生命週期 ─────────────────────────────────────────────────────────────
 
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('BattleLogComposite');
+
     async onLoad(): Promise<void> {
         services().initialize(this.node);
+        this._touchEnlarge.load();
         await this.mount();
+    }
+
+    /** 小螢幕（如 812x375）放大戰報控制列；1920 不套用（PROG-2-10634） */
+    protected update(): void {
+        this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {
@@ -159,14 +191,34 @@ export class BattleLogComposite extends CompositePanel {
         this._btnAuto  = binder.getNode('BtnAuto');
         this._btnSpeed = binder.getNode('BtnSpeed');
         this._btnDelegate = binder.getNode('BtnDelegate');
+        this._attachFnButtons(binder);
         this.setDelegateActive(false);
         this._btnDelegate?.on(Button.EventType.CLICK, this._onDelegateClick, this);
         this._btnAuto?.on(Button.EventType.CLICK,    this._onAutoClick,    this);
         this._btnSpeed?.on(Button.EventType.CLICK,   this._onSpeedClick,   this);
+        this._syncSpeedButton();
         binder.getNode('BtnSetting')?.on(Button.EventType.CLICK, this._onSettingClick, this);
 
         // BtnCollapse：折疊 / 展開日誌
         binder.getNode('BtnCollapse')?.on(Button.EventType.CLICK, this._onCollapseClick, this);
+
+        // BtnLogToggle：規格 §2.5 的 32×32「📋」收合鈕（日誌收合後只剩它）；與頂欄戰報鈕同一個狀態
+        const btnLogToggle = binder.getNode('BtnLogToggle');
+        if (btnLogToggle) {
+            const inset = Math.max(0, ((btnLogToggle.getComponent(UITransform)?.width ?? 72) - BATTLE_LOG_TOGGLE_VISUAL_SIZE) / 2);
+            this._fnStyles.set('BtnLogToggle', BattleButtonStyle.attach(btnLogToggle, {
+                variant: 'secondary', icon: 'log', iconLayout: 'center', iconSize: 22, insetX: inset, insetY: inset,
+            }));
+            btnLogToggle.on(Button.EventType.CLICK, this._onCollapseClick, this);
+        }
+
+        // BtnExpandLog：展開／收合詳細戰報（規格 §2.5 展開高度 ~38%H）
+        this._btnExpandLog = binder.getNode('BtnExpandLog');
+        if (this._btnExpandLog) {
+            styleBattleDialogButton(this._btnExpandLog, { variant: 'secondary', fontSize: 18 });
+            this._btnExpandLog.on(Button.EventType.CLICK, this._onExpandLogClick, this);
+            this._applyLogExpanded();
+        }
 
         UCUFLogger.info(LogCategory.UI, 
             `[BattleLogComposite] 綁定完成 — ` +
@@ -203,13 +255,31 @@ export class BattleLogComposite extends CompositePanel {
         this.scrollView?.scrollToBottom(0.05);
     }
 
-    /** 委任鈕的亮暗跟控制器實際狀態走（PROG-2-1766）；由戰場橋接層呼叫 */
+    /**
+     * 頂欄 5 個功能鈕掛上統一外觀（圖示在上、2 字說明在下；觸控範圍吃滿 76×72，可視底板 68×60）。
+     * 文字走 i18n key，語系切換時由 BattleButtonStyle 自己重寫。
+     */
+    private _attachFnButtons(binder: UITemplateBinder): void {
+        const defs: Array<[string, BattleIconId, string]> = [
+            ['BtnAuto', 'auto', 'battle.hud.fn.auto'],
+            ['BtnDelegate', 'delegate', 'battle.hud.fn.delegate'],
+            ['BtnSpeed', 'speed', 'battle.hud.fn.speed'],
+            ['BtnCollapse', 'log', 'battle.hud.fn.log'],
+            ['BtnSetting', 'settings', 'battle.hud.fn.settings'],
+        ];
+        for (const [name, icon, captionKey] of defs) {
+            const node = binder.getNode(name);
+            if (!node) continue;
+            this._fnStyles.set(name, BattleButtonStyle.attach(node, {
+                variant: 'secondary', icon, iconLayout: 'top', captionKey, fontSize: 22, bold: true, insetX: 4, insetY: 6,
+            }));
+        }
+    }
+
+    /** 委任鈕的「啟用中」跟控制器實際狀態走（PROG-2-1766）；由戰場橋接層呼叫 */
     public setDelegateActive(active: boolean): void {
         this._delegateActive = active;
-        const btn = this._btnDelegate;
-        if (!btn) return;
-        const op = btn.getComponent(UIOpacity) ?? btn.addComponent(UIOpacity);
-        op.opacity = active ? 255 : 130;
+        this._fnStyles.get('BtnDelegate')?.setActive(active);
     }
 
     // ── 私有：按鈕事件處理 ───────────────────────────────────────────────────
@@ -223,20 +293,33 @@ export class BattleLogComposite extends CompositePanel {
         UCUFLogger.info(LogCategory.UI, '[BattleLogComposite] AutoBattle pressed');
     }
 
-    /** 自動代打鈕亮暗跟戰場實際狀態走（PROG-2-9707）；由戰場橋接層呼叫 */
+    /** 自動代打鈕的「啟用中」跟戰場實際狀態走（PROG-2-9707）；由戰場橋接層呼叫 */
     public setAutoActive(active: boolean): void {
-        const op = this._btnAuto?.getComponent('cc.UIOpacity') as any;
-        if (op) op.opacity = active ? 180 : 255;
+        this._fnStyles.get('BtnAuto')?.setActive(active);
     }
 
     private _onDelegateClick(): void {
         services().event.emit(EVENT_NAMES.DelegateToggled, !this._delegateActive);
     }
 
+    /**
+     * 由戰場橋接層指定速度（首戰教學預設 x2，PROG-2-10072）：只同步按鈕外觀與內部狀態，
+     * 實際倍率由橋接層自己呼叫 setBattleTimeScale；玩家仍可按速度鈕切回 x1。
+     */
+    public setSpeed(speed: 1 | 2): void {
+        this._speed = speed;
+        this._syncSpeedButton();
+    }
+
+    /** x2 時加速鈕進入「啟用中」（首戰一開場就是 x2 也成立） */
+    private _syncSpeedButton(): void {
+        this._fnStyles.get('BtnSpeed')?.setActive(this._speed === 2);
+    }
+
+    /** 戰鬥速度切換（x1 ↔ x2） */
     private _onSpeedClick(): void {
         this._speed = this._speed === 1 ? 2 : 1;
-        const op = this._btnSpeed?.getComponent('cc.UIOpacity') as any;
-        if (op) op.opacity = this._speed === 2 ? 180 : 255;
+        this._syncSpeedButton();
         services().event.emit(EVENT_NAMES.BattleSpeedToggled, this._speed);
         UCUFLogger.info(LogCategory.UI, `[BattleLogComposite] BattleSpeed → ${this._speed}x`);
     }
@@ -263,6 +346,38 @@ export class BattleLogComposite extends CompositePanel {
         return this._settings;
     }
 
+    private _onExpandLogClick(): void {
+        this._logExpanded = !this._logExpanded;
+        this._applyLogExpanded();
+    }
+
+    /**
+     * 展開／收合詳細戰報：面板高度改成畫面高度的固定比例（見 BattleLogExpand），捲動區與可視遮罩跟著改，
+     * 再重排並捲到最新一行。按鈕字樣走 i18n 四語系。
+     */
+    private _applyLogExpanded(): void {
+        const label = this._btnExpandLog?.getComponentInChildren(Label);
+        if (label) label.string = trLog(this._logExpanded ? 'battle.log.collapse' : 'battle.log.expand', this._logExpanded ? '收合詳細戰報' : '展開詳細戰報');
+        const panelTf = this._logPanelNode?.getComponent(UITransform);
+        const scrollTf = this.scrollView?.node.getComponent(UITransform);
+        if (!panelTf || !scrollTf) return;
+        if (this._logBaseHeight <= 0) {
+            this._logBaseHeight = panelTf.height;
+            this._logHeaderHeight = Math.max(0, panelTf.height - scrollTf.height);
+        }
+        const lineH = this.logLabel?.lineHeight || this.logLabel?.fontSize || 0;
+        const h = computeBattleLogHeights(this._logBaseHeight, this._logHeaderHeight, view.getVisibleSize().height || 1080, this._logExpanded, lineH);
+        panelTf.setContentSize(panelTf.width, h.panel);
+        scrollTf.setContentSize(scrollTf.width, h.scroll);
+        const viewTf = this.scrollView.content?.parent?.getComponent(UITransform);
+        if (viewTf && viewTf !== scrollTf) viewTf.setContentSize(viewTf.width, h.scroll);
+        // 面板貼右側邊緣、頂緣走比例錨點（版面 JSON 的 right／top）；尺寸改了要立刻重排 Widget，
+        // 底緣 = 頂緣＋面板高度，由 computeBattleLogHeights 限制在底排頂緣之上
+        this._logPanelNode?.getComponent(Widget)?.updateAlignment();
+        this._logPanelNode?.getComponent(Layout)?.updateLayout();
+        this._flush();
+    }
+
     private _onCollapseClick(): void {
         this._collapsed = !this._collapsed;
         this._applyCollapsedState(this._collapsed, true);
@@ -274,6 +389,9 @@ export class BattleLogComposite extends CompositePanel {
      * 蓋到敵方主將與棋盤最右兩行（PROG-2-9389）。
      */
     private _applyCollapsedState(collapsed: boolean, animated: boolean): void {
+        // 戰報鈕：日誌展開中＝啟用中
+        this._fnStyles.get('BtnCollapse')?.setActive(!collapsed);
+        this._fnStyles.get('BtnLogToggle')?.setActive(!collapsed);
         const panelNode = this._logPanelNode;
         if (!panelNode) return;
         const op = panelNode.getComponent(UIOpacity) ?? panelNode.addComponent(UIOpacity);

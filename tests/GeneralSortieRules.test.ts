@@ -84,11 +84,12 @@ export function createGeneralSortieRulesSuite(): TestSuite {
         assert.isTrue(src.includes('ctrl.placeGeneralOnBoard(lane, 0)'), '自動代打也放出兵口');
     });
 
-    suite.test('Q1：單挑到場邊演出（棋盤外側），演完各自走回出發腳點（主將回格子）', () => {
+    suite.test('Q1（PROG-2-10578 修訂）：單挑站在棋盤格內中央（不再場邊外延），演完各自走回出發腳點（主將回格子）', () => {
         const ur = read('assets/scripts/battle/views/UnitRenderer.ts');
         assert.isTrue(ur.includes('winner, fallen, exchanges, this.duelSidelineArena());'));
         const fn = ur.slice(ur.indexOf('private duelSidelineArena'), ur.indexOf('private duelSidelineArena') + 1500);
-        assert.isTrue(fn.includes('DUEL_SIDELINE_LANES'), '往棋盤外側延伸');
+        assert.isTrue(fn.includes('resolveDuelArenaGridPoint'), '站位取棋盤格內小數格座標');
+        assert.isFalse(ur.includes('DUEL_SIDELINE_LANES'), '不再往棋盤外側延伸');
         const ov = read('assets/scripts/battle/views/SpineGeneralOverlay.ts');
         assert.isTrue(ov.includes('const midpoint = arenaCenter ?'));
         assert.isTrue(ov.includes('{ unit: first.core, sideline: left,'), '回程目標是出發時的腳點');

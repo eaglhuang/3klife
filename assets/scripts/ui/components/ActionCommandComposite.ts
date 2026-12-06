@@ -21,16 +21,18 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  * Unity 對照：UltimateButtonController + ActionBtnGroup，但透過 CompositePanel 統一管理
  */
 import { _decorator, Button, Canvas, Color, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { BattleButtonStyle } from './BattleButtonStyle';
 import { ULTIMATE_READY_PULSE, ultimateRingState } from '../../core/systems/UltimateRingView';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
-import { TACTIC_REASON_NO_POINTS, TACTIC_REASON_WEATHER } from '../core/TacticAvailabilityPresenter';
+import { TACTIC_REASON_NO_POINTS, TACTIC_REASON_WEATHER, tacticReasonText } from '../core/TacticAvailabilityPresenter';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } from './UltimateSelectPopup';
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 
 const { ccclass, property } = _decorator;
 
@@ -38,9 +40,10 @@ const { ccclass, property } = _decorator;
  * 計謀鈕灰階顯示。不使用 interactable=false：Button 不可互動時收不到 CLICK，
  * 就無法跳出不可用原因的 Toast，因此按鈕保持可點，由 _onTacticsClick 擋下。
  */
-function applyTacticsDim(button: Button | null, enabled: boolean): void {
+function applyTacticsDim(button: Button | null, enabled: boolean, style?: BattleButtonStyle | null): void {
     if (!button) return;
     button.interactable = true;
+    if (style) { style.setDisabled(!enabled); return; }
     for (const sprite of button.node.getComponentsInChildren(Sprite)) sprite.grayscale = !enabled;
 }
 
@@ -58,13 +61,17 @@ export class ActionCommandComposite extends CompositePanel {
     private _spRingSprite: Sprite | null = null;
     private _ultLabel:     Label  | null = null;
     private _spPctLabel:   Label  | null = null;
-    private _tacticsButtonCaption = '計謀';
+    private _tacticsButtonCaption = '';
     private _tacticsLabel: Label  | null = null;
+    /** 三個操作鈕的統一外觀（PROG-2-10133 B2） */
+    private _endTurnStyle: BattleButtonStyle | null = null;
+    private _tacticsStyle: BattleButtonStyle | null = null;
+    private _duelStyle: BattleButtonStyle | null = null;
     private _ultimateBtnNode: Node | null = null;
     private _ultimateSkills: UltimateSkillItem[] = [];
     /** 本場玩家已施放的奧義 skillId（PROG-2-1512） */
     private readonly _usedUltimateSkillIds = new Set<string>();
-    private _tacticsSummaryLabel = '計謀';
+    private _tacticsSummaryLabel = '';
 
     // ── 目前 SP 狀態 ──────────────────────────────────────────
     private _tacticEnabled = true;
@@ -75,10 +82,9 @@ export class ActionCommandComposite extends CompositePanel {
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
     /** 鎖定時按鈕第二行的字：一般是「鎖定」，主將已在棋盤上是「已出陣」 */
-    private _duelLockedText = '鎖定';
+    private _duelLockedText = '';
     /** 單挑鈕原始文字（不含 🔒），第一次套鎖時記下 */
     private _duelLabelText: string | null = null;
-    private _tacticsEnabledColor: Color | null = null;
     private _maxSp = 100;
     private _currentSp = 0;
     /** SP 滿時奧義大圓的呼吸脈衝（doc_ui_0001 §2.4，PROG-2-1892） */
@@ -87,12 +93,24 @@ export class ActionCommandComposite extends CompositePanel {
 
     private readonly _readyWaiters: Array<(ready: boolean) => void> = [];
     private readonly _unsubs: (() => void)[] = [];
+    /** 語系切換／語系字串晚到時重繪動態字的取消訂閱函數（PROG-2-10124） */
+    private _unsubLocaleRefresh: (() => void) | null = null;
+    /** 最近一次 setTacticSummary 的輸入；語系切換時用它重組字串 */
+    private _lastTacticSummary: { label: string; points?: { current?: number; max?: number; enabled: boolean }; reason?: string | null; shortReason?: string } | null = null;
 
     // ── 生命週期 ─────────────────────────────────────────────
 
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('ActionCommandComposite');
+
     async onLoad(): Promise<void> {
         services().initialize(this.node);
+        this._touchEnlarge.load();
         await this.mount();
+    }
+
+    /** 小螢幕（如 812x375）放大操作群；1920 不套用（PROG-2-10634） */
+    protected update(): void {
+        this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {
@@ -100,6 +118,8 @@ export class ActionCommandComposite extends CompositePanel {
         this.unmount();
         this._unsubs.forEach(fn => fn());
         this._unsubs.length = 0;
+        this._unsubLocaleRefresh?.();
+        this._unsubLocaleRefresh = null;
         this._isMounted = false;
     }
 
@@ -138,45 +158,54 @@ export class ActionCommandComposite extends CompositePanel {
 
     public setTacticSummary(label: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void {
         // 不能施放時顯示原因（PROG-2-0408），否則顯示計點
-        this._tacticsSummaryLabel = (label.trim() || '計謀') +
-            (reason ? `\n${reason}` : points?.current !== undefined ? `\n點 ${points.current}/${points.max}` : '');
+        this._lastTacticSummary = { label, points, reason, shortReason };
+        const i18n = services().i18n;
+        const tacticsName = i18n.t('battle.tactics');
+        this._tacticsSummaryLabel = (label.trim() || tacticsName) +
+            (reason ? `\n${reason}` : points?.current !== undefined ? `\n${i18n.t('battle.tactics.points_full', String(points.current), String(points.max))}` : '');
         // 有兩個字的原因就直接寫在按鈕上（例如「待風」），沒有才寫「受限」（PROG-2-9333）
         // 點數不夠時照樣寫目前點數（灰字），玩家才看得到還差多少，不會只看到「受限」
         const pointText = points?.current !== undefined
-            ? (points.current > 99 ? '99+' : `${Math.max(0, Math.floor(points.current))}點`) : null;
-        this._tacticsButtonCaption = reason === TACTIC_REASON_NO_POINTS && pointText ? `計謀\n${pointText}`
-            : reason ? `計謀\n${shortReason || '受限'}`
-            : pointText ? `計謀\n${pointText}` : '計謀';
+            ? (points.current > 99 ? '99+' : i18n.t('battle.tactics.points', String(Math.max(0, Math.floor(points.current))))) : null;
+        this._tacticsButtonCaption = reason === tacticReasonText(TACTIC_REASON_NO_POINTS) && pointText ? `${tacticsName}\n${pointText}`
+            : reason ? `${tacticsName}\n${shortReason || i18n.t('battle.tactics.limited')}`
+            : pointText ? `${tacticsName}\n${pointText}` : tacticsName;
         this._tacticEnabled = points?.enabled ?? true;
         // 天氣禁用：變灰但保留點擊，讓點擊後的天氣 Toast 出得來（PROG-2-0597）
-        this._tacticClickable = this._tacticEnabled || reason === TACTIC_REASON_WEATHER;
+        this._tacticClickable = this._tacticEnabled || reason === tacticReasonText(TACTIC_REASON_WEATHER);
         this._tacticReason = reason ?? null;
-        applyTacticsDim(this._tacticsButton, this._tacticEnabled);
-        if (this._tacticsLabel) {
-            this._tacticsLabel.string = this._tacticsButtonCaption;
-            if (this._tacticsEnabledColor) this._tacticsLabel.color = this._tacticEnabled
-                ? this._tacticsEnabledColor : new Color(130, 130, 130, 255);
-        }
+        applyTacticsDim(this._tacticsButton, this._tacticEnabled, this._tacticsStyle);
+        if (this._tacticsLabel) this._tacticsLabel.string = this._tacticsButtonCaption;
     }
 
     /**
      * 單挑鈕條件不足時灰度 + 🔒（主戰場UI規格補充_v3 小按鈕 3，PROG-2-1873）。
      * 保留點擊，讓按下後的原因 Toast（前排有小兵、已上場…）照常出現。
      */
-    public setDuelLocked(locked: boolean, lockedText = '鎖定'): void {
+    public setDuelLocked(locked: boolean, lockedText?: string): void {
         this._duelLocked = locked;
-        this._duelLockedText = lockedText;
+        this._duelLockedText = lockedText ?? '';
         this._applyDuelLock();
+    }
+
+    /**
+     * 結束回合鈕灰化（PROG-2-10557）：部署額度用完、自動結束回合期間暫時停用，結束後恢復。
+     * 與單挑鈕同樣沿用 BattleButtonStyle 禁用樣式；點擊由 TurnFlowManager 擋下。
+     */
+    public setEndTurnLocked(locked: boolean): void {
+        this._endTurnStyle?.setDisabled(locked);
     }
 
     private _applyDuelLock(): void {
         const btn = this._duelButtonNode;
         if (!btn) return;
-        for (const sprite of btn.getComponentsInChildren(Sprite)) sprite.grayscale = this._duelLocked;
-        const label = btn.getChildByName('DuelLabel')?.getComponent(Label) ?? null;
+        if (this._duelStyle) this._duelStyle.setDisabled(this._duelLocked);
+        else for (const sprite of btn.getComponentsInChildren(Sprite)) sprite.grayscale = this._duelLocked;
+        const label = this._duelStyle?.getLabel() ?? btn.getChildByName('DuelLabel')?.getComponent(Label) ?? null;
         if (!label) return;
-        if (this._duelLabelText === null) this._duelLabelText = label.string.replace(/^🔒\s*/, '');
-        label.string = this._duelLocked ? `${this._duelLabelText}\n${this._duelLockedText}` : this._duelLabelText;
+        const i18n = services().i18n;
+        const name = i18n.t('battle.sortie');
+        label.string = this._duelLocked ? `${name}\n${this._duelLockedText || i18n.t('battle.hud.locked')}` : name;
     }
 
     public waitUntilReady(timeoutMs = 5000): Promise<boolean> {
@@ -197,6 +226,32 @@ export class ActionCommandComposite extends CompositePanel {
         });
     }
 
+    /**
+     * 結束回合（墨綠）、出陣（金漆）、計謀（次要）掛上統一外觀。
+     * 計謀與出陣的字由本元件動態組字（點數／原因／鎖定），不給 captionKey；結束回合是固定字，由樣式元件跟語系重寫。
+     */
+    private _attachOperationButtons(binder: UITemplateBinder): void {
+        const endNode = binder.getNode('EndTurnBtn');
+        if (endNode) {
+            this._endTurnStyle = BattleButtonStyle.attach(endNode, {
+                variant: 'jade', icon: 'endturn', iconLayout: 'left', label: binder.getLabel('EndTurnLabel'),
+                captionKey: 'battle.end_turn', fontSize: 30, bold: true,
+            });
+        }
+        const tacticsNode = binder.getNode('TacticsBtn');
+        if (tacticsNode) {
+            this._tacticsStyle = BattleButtonStyle.attach(tacticsNode, {
+                variant: 'secondary', icon: 'tactics', iconLayout: 'corner', iconSize: 12, label: this._tacticsLabel, fontSize: 19, bold: true,
+            });
+        }
+        const duelNode = binder.getNode('DuelBtn');
+        if (duelNode) {
+            this._duelStyle = BattleButtonStyle.attach(duelNode, {
+                variant: 'gold', icon: 'sortie', iconLayout: 'corner', iconSize: 16, label: binder.getLabel('DuelLabel'), fontSize: 26, bold: true,
+            });
+        }
+    }
+
     // ── CompositePanel 鉤子 ───────────────────────────────────
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
@@ -207,24 +262,21 @@ export class ActionCommandComposite extends CompositePanel {
         this._ultLabel      = binder.getLabel('UltLabel');
         this._spPctLabel    = binder.getLabel('SpPctLabel');
         this._tacticsLabel  = binder.getLabel('TacticsLabel');
-        if (this._tacticsLabel) {
-            this._tacticsEnabledColor = this._tacticsLabel.color.clone();
-            this._tacticsLabel.node.getComponent(UITransform)?.setContentSize(66, 56);
-            this._tacticsLabel.fontSize = 24;
-            this._tacticsLabel.lineHeight = 28;
-            this._tacticsLabel.overflow = Label.Overflow.CLAMP;
-            this._tacticsLabel.string = this._tacticsButtonCaption;
-            if (!this._tacticEnabled) this._tacticsLabel.color = new Color(130, 130, 130, 255);
-        }
-        
+        this._attachOperationButtons(binder);
+        if (this._tacticsLabel) this._tacticsLabel.string = this._tacticsButtonCaption || services().i18n.t('battle.tactics');
+
         // 奧義大圓點擊
         this._ultimateBtnNode = binder.getNode('UltimateBtn');
         this._ultimateBtnNode?.on(Button.EventType.CLICK, this._onUltimateClick, this);
 
+        // 語系字串晚到或切換語系時，動態字（奧義、計謀）要跟著重繪；onDestroy 取消（PROG-2-10124）
+        this._unsubLocaleRefresh?.();
+        this._unsubLocaleRefresh = services().i18n.onLocaleChanged(() => this._refreshLocaleTexts());
+
         // 結束回合、計謀、單挑
         binder.getNode('EndTurnBtn')?.on(Button.EventType.CLICK, this._onEndTurnClick, this);
         this._tacticsButton = binder.getNode('TacticsBtn')?.getComponent(Button) ?? null;
-        applyTacticsDim(this._tacticsButton, this._tacticEnabled);
+        applyTacticsDim(this._tacticsButton, this._tacticEnabled, this._tacticsStyle);
         binder.getNode('TacticsBtn')?.on(Button.EventType.CLICK, this._onTacticsClick, this);
         binder.getNode('DuelBtn')?.on(Button.EventType.CLICK, this._onDuelClick, this);
         this._duelButtonNode = binder.getNode('DuelBtn');
@@ -293,6 +345,15 @@ export class ActionCommandComposite extends CompositePanel {
         }
     }
 
+    /** 語系切換後重繪動態字：奧義標籤、計謀鈕、單挑鎖定字 */
+    private _refreshLocaleTexts(): void {
+        this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
+        const last = this._lastTacticSummary;
+        if (last) this.setTacticSummary(last.label, last.points, last.reason, last.shortReason);
+        else if (this._tacticsLabel) this._tacticsLabel.string = services().i18n.t('battle.tactics');
+        this._applyDuelLock();
+    }
+
     private _setReadyPulse(on: boolean): void {
         const btn = this._ultimateBtnNode;
         if (on) {
@@ -324,7 +385,7 @@ export class ActionCommandComposite extends CompositePanel {
     private _onUltimateClick(): void {
         const isReady = this._maxSp > 0 && this._currentSp >= this._maxSp;
         if (!isReady) {
-            services().event.emit(EVENT_NAMES.ShowToast, { text: `${services().i18n.t('ui.ultimate.charging')}（目前 SP ${this._currentSp}/${this._maxSp}，需要 ${this._maxSp}）` });
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.charging_detail', String(this._currentSp), String(this._maxSp), String(this._maxSp)) });
             return;
         }
 
@@ -334,7 +395,7 @@ export class ActionCommandComposite extends CompositePanel {
             ? markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds)
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
-        this.ultimateSelectPopup!.show(skills);
+        this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
@@ -377,7 +438,8 @@ export class ActionCommandComposite extends CompositePanel {
     }
 
     private _toastTacticsBlocked(): void {
-        const text = this._tacticReason ? `計謀暫不可用：${this._tacticReason}` : '計謀點不足或本回合已用過';
+        const i18n = services().i18n;
+        const text = this._tacticReason ? i18n.t('battle.tactics.blocked', this._tacticReason) : i18n.t('battle.tactics.blocked_generic');
         services().event.emit(EVENT_NAMES.ShowToast, { text });
     }
 

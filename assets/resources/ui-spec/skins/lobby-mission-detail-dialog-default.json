@@ -8,15 +8,19 @@
       "kind": "sprite-frame",
       "path": "sprites/common/overlay_dark/spriteFrame",
       "spriteType": "sliced",
-      "border": [1, 1, 1, 1],
+      "border": [
+        1,
+        1,
+        1,
+        1
+      ],
       "allowAutoAtlas": false
     },
     "mission.dialog.card.bg": {
-      "kind": "sprite-frame",
-      "path": "sprites/common/popup_card_bg/spriteFrame",
-      "spriteType": "sliced",
-      "border": [40, 40, 40, 40],
-      "allowAutoAtlas": true
+      "kind": "color-rect",
+      "color": "#F6E7C1",
+      "alpha": 255,
+      "_note": "樣式由主題 settle 家族套用（theme-registry familyBindings.settle）；此處只留預設值"
     },
     "mission.dialog.header.bg": {
       "kind": "color-rect",
@@ -45,13 +49,19 @@
     },
     "mission.dialog.reward.base.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 66
+      "color": "#FBE7B0",
+      "alpha": 255,
+      "cornerRadius": 10,
+      "borderWidth": 1,
+      "borderColor": "#D8B878"
     },
     "mission.dialog.reward.perfect.bg": {
       "kind": "color-rect",
-      "color": "secondary",
-      "alpha": 74
+      "color": "#F9DDB8",
+      "alpha": 255,
+      "cornerRadius": 10,
+      "borderWidth": 1,
+      "borderColor": "#D8A878"
     },
     "mission.dialog.badge.type": {
       "kind": "color-rect",
@@ -63,46 +73,25 @@
       "color": "warning",
       "alpha": 94
     },
-    "mission.dialog.badge.volunteer": {
-      "kind": "color-rect",
-      "color": "success",
-      "alpha": 94
-    },
     "mission.dialog.dropdown.btn": {
-      "kind": "button-skin",
-      "normal": "sprites/common/btn_secondary_normal/spriteFrame",
-      "pressed": "sprites/common/btn_secondary_pressed/spriteFrame",
-      "disabled": "sprites/common/btn_secondary_disabled/spriteFrame",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
+      "kind": "color-rect",
+      "color": "#2B2724",
+      "alpha": 255
     },
     "mission.dialog.close.btn": {
-      "kind": "button-skin",
-      "normal": "sprites/common/btn_secondary_normal/spriteFrame",
-      "pressed": "sprites/common/btn_secondary_pressed/spriteFrame",
-      "disabled": "sprites/common/btn_secondary_disabled/spriteFrame",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
+      "kind": "color-rect",
+      "color": "#2B2724",
+      "alpha": 255
     },
     "mission.dialog.btn.primary": {
-      "kind": "button-skin",
-      "normal": "sprites/ui_families/common/nav_ink/btn_primary_normal",
-      "pressed": "sprites/ui_families/common/nav_ink/btn_primary_pressed",
-      "disabled": "sprites/ui_families/common/nav_ink/btn_primary_disabled",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
+      "kind": "color-rect",
+      "color": "#8A5A1E",
+      "alpha": 255
     },
     "mission.dialog.btn.secondary": {
-      "kind": "button-skin",
-      "normal": "sprites/common/btn_secondary_normal/spriteFrame",
-      "pressed": "sprites/common/btn_secondary_pressed/spriteFrame",
-      "disabled": "sprites/common/btn_secondary_disabled/spriteFrame",
-      "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
-      "allowAutoAtlas": true
+      "kind": "color-rect",
+      "color": "#2B2724",
+      "alpha": 255
     },
     "mission.dialog.toggle": {
       "kind": "toggle-style",
@@ -110,7 +99,10 @@
       "selected_bg": "#30483D",
       "normal_text_color": "#9BA6B6",
       "selected_text_color": "#FFE088",
-      "border_bottom_selected": { "color": "secondary", "thickness": 3 },
+      "border_bottom_selected": {
+        "color": "secondary",
+        "thickness": 3
+      },
       "fontSize": 20
     },
     "mission.dialog.bar.track.food": {
@@ -155,8 +147,8 @@
     },
     "mission.dialog.fog.mask": {
       "kind": "color-rect",
-      "color": "colorBlack",
-      "alpha": 110
+      "color": "#8C5A1E",
+      "alpha": 30
     },
     "mission.dialog.label.header": {
       "kind": "label-style",
@@ -271,6 +263,11 @@
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
       "overflow": "CLAMP"
+    },
+    "mission.dialog.env.bg": {
+      "kind": "color-rect",
+      "color": "#8C5A1E",
+      "alpha": 30
     }
   }
 }

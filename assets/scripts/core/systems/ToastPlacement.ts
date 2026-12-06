@@ -1,0 +1,71 @@
+// @spec-source → 主戰場UI規格書.md §4.1 Toast 提示（doc_ui_0001，PROG-2-10311）
+/**
+ * ToastPlacement — 全遊戲提示（toast）的位置與等級設定（純邏輯，不依賴 cc）。
+ *
+ * 一處設定：所有 SHOW_TOAST 都由 ToastMessage 顯示，位置與等級規則都在這裡。
+ * - 一般提示（normal）：畫面中上方（離頂端約 28% 高度）、水平置中，彈窗開著也不挪位。
+ * - 重要提示（important）：整個畫面蓋半透明黑幕，提示停在畫面中央；點一下或時間到消失。
+ * 位置一律用「畫面比例」，不寫死像素與橫式，日後改直式只換這份資料。
+ *
+ * Unity 對照：像 ScriptableObject 設定檔＋一個 NotificationLevel enum。
+ */
+
+export type ToastLevel = 'normal' | 'important';
+
+export interface ToastPlacementConfig {
+    /** 一般提示中心離畫面頂端的距離（佔畫面高度比例） */
+    normalTopRatio: number;
+    /** 重要提示中心離畫面頂端的距離（0.5＝正中央） */
+    importantTopRatio: number;
+    /** 水平偏移（佔畫面寬度比例，正右負左；0＝置中） */
+    xOffsetRatio: number;
+    /** 重要提示的黑幕顏色（RGBA 0～255） */
+    dim: { r: number; g: number; b: number; a: number };
+    /** 重要提示最短停留（秒）：避免一出現就被連點跳過 */
+    importantMinHoldSec: number;
+    /** 呼叫端沒給時長時，重要提示的停留秒數 */
+    importantDefaultHoldSec: number;
+    /** 重要提示的字級放大倍率 */
+    importantScale: number;
+}
+
+export const TOAST_PLACEMENT: Readonly<ToastPlacementConfig> = Object.freeze({
+    normalTopRatio: 0.28,
+    importantTopRatio: 0.5,
+    xOffsetRatio: 0,
+    dim: { r: 0, g: 0, b: 0, a: 170 },
+    importantMinHoldSec: 0.6,
+    importantDefaultHoldSec: 3,
+    importantScale: 1.15,
+});
+
+/** 把事件傳來的等級字串收斂成合法值；未知一律當一般提示 */
+export function toastLevelOf(level: unknown): ToastLevel {
+    return level === 'important' ? 'important' : 'normal';
+}
+
+/**
+ * 提示中心相對「容器中心」的偏移（x 向右為正、y 向上為正）。
+ * 容器尺寸無效時回傳 (0, 0)（呼叫端沿用現有位置）。
+ */
+export function toastOffsetFromCenter(
+    level: ToastLevel,
+    containerWidth: number,
+    containerHeight: number,
+    config: Readonly<ToastPlacementConfig> = TOAST_PLACEMENT,
+): { x: number; y: number } {
+    if (!(containerWidth > 0) || !(containerHeight > 0)) return { x: 0, y: 0 };
+    const topRatio = level === 'important' ? config.importantTopRatio : config.normalTopRatio;
+    return { x: containerWidth * config.xOffsetRatio, y: containerHeight * (0.5 - topRatio) };
+}
+
+/** 重要提示實際停留秒數（不少於下限；未指定用預設） */
+export function importantHoldSec(duration: number | undefined, config: Readonly<ToastPlacementConfig> = TOAST_PLACEMENT): number {
+    if (duration === undefined || !Number.isFinite(duration)) return config.importantDefaultHoldSec;
+    return Math.max(config.importantMinHoldSec, duration);
+}
+
+/** 點擊是否可以收掉重要提示：出現滿最短停留才算 */
+export function canDismissImportant(shownAtMs: number, nowMs: number, config: Readonly<ToastPlacementConfig> = TOAST_PLACEMENT): boolean {
+    return nowMs - shownAtMs >= config.importantMinHoldSec * 1000;
+}

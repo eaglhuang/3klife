@@ -13,8 +13,9 @@
       {
         "type": "panel",
         "name": "Card",
+        "_doc": "PROG-2-10290：統一戰場深金風。按鈕由 BattleSettingsComposite 換成 BattleButtonStyle（深漆銅邊），所以按鈕不再掛貼圖 skinSlot。",
         "width": 480,
-        "height": 380,
+        "height": 440,
         "widget": { "center": true },
         "skinSlot": "settings.card.bg",
         "children": [
@@ -32,12 +33,13 @@
             "type": "panel",
             "name": "Body",
             "widget": { "top": 52, "bottom": 0, "left": 0, "right": 0 },
-            "layout": { "type": "vertical", "spacing": 14, "paddingTop": 20, "paddingBottom": 20, "paddingLeft": 60, "paddingRight": 60 },
+            "layout": { "type": "vertical", "spacing": 14, "paddingTop": 20, "paddingBottom": 20, "paddingLeft": 48, "paddingRight": 48 },
             "children": [
-              { "type": "button", "name": "BtnBgm", "width": 360, "height": 52, "skinSlot": "settings.btn.toggle", "children": [ { "type": "label", "name": "Label", "text": "音樂：開", "styleSlot": "settings.label.btn" } ] },
-              { "type": "button", "name": "BtnSfx", "width": 360, "height": 52, "skinSlot": "settings.btn.toggle", "children": [ { "type": "label", "name": "Label", "text": "音效：開", "styleSlot": "settings.label.btn" } ] },
-              { "type": "button", "name": "BtnRetreat", "width": 360, "height": 52, "skinSlot": "settings.btn.danger", "children": [ { "type": "label", "name": "Label", "text": "撤退（判定戰敗）", "styleSlot": "settings.label.btn" } ] },
-              { "type": "button", "name": "BtnResume", "width": 360, "height": 52, "skinSlot": "settings.btn.primary", "children": [ { "type": "label", "name": "Label", "textKey": "battle.settings.resume", "text": "繼續戰鬥", "styleSlot": "settings.label.btn" } ] }
+              { "type": "button", "name": "BtnBgm", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "text": "音樂：開", "styleSlot": "settings.label.btn" } ] },
+              { "type": "button", "name": "BtnSfx", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "text": "音效：開", "styleSlot": "settings.label.btn" } ] },
+              { "type": "button", "name": "BtnHitStop", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "textKey": "battle.settings.hitstop.on", "text": "命中頓格：開", "styleSlot": "settings.label.btn" } ] },
+              { "type": "button", "name": "BtnRetreat", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "text": "撤退（判定戰敗）", "styleSlot": "settings.label.btn" } ] },
+              { "type": "button", "name": "BtnResume", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "textKey": "battle.settings.resume", "text": "繼續戰鬥", "styleSlot": "settings.label.btn" } ] }
             ]
           }
         ]

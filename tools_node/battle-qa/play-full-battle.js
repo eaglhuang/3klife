@@ -22,7 +22,9 @@
  *   --general <武將 id>     指定主將，只能配 --fresh：宿命轉蛋免費重轉到抽中這位名將才收下
  *                          （zhang-fei｜wei-yan｜xiahou-dun｜zhang-he｜sun-ce｜gan-ning）；不改遊戲、不寫存檔
  *   --second-battle        第一場打完回大廳後再進第二場（一般戰鬥），只截圖並記下計謀鈕文字，不打完
+ *   --hook <js 檔>        打到回合上限後呼叫 module.exports = async ({ page, ev, shot, sleep, log, opt }) => {}，做額外的畫面驗收（截圖、直接觸發演出）
  *   --guard                部署時先補有敵軍而我方沒人的那一路（預設不補防，當最壞情況對照）
+ *   --record <資料夾>      進場後逐渲染幀裁存命中點／倒地點附近 640x400 原尺寸 jpg（hit_*：命中或倒地後 1.1 秒；move_*：揚塵，每 6 秒一段），供逐格看打擊感
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
  *
  * 流程：
@@ -119,7 +121,9 @@ function parseArgs(argv) {
     else if (a === '--second-battle') o.secondBattle = true;
     else if (a === '--deploy-mode') o.deployMode = next();
     else if (a === '--guard') o.guard = true;
+    else if (a === '--record') o.record = next();
     else if (a === '--general') o.general = next();
+    else if (a === '--hook') o.hook = next();
     else throw new Error(`未知參數：${a}`);
   }
   if (!['accept', 'reject'].includes(o.duel)) throw new Error('--duel 只接受 accept 或 reject');
@@ -272,9 +276,21 @@ function pageLobbyTick(wantName, skip) {
     return false;
   });
   if (idle && tryTap(idle)) return out;
-  const order = ['婉言謝絕', '收起季報', '下一步', '開始遊戲', '下一位', '前往宿命轉蛋', '繼續', '跳過', '收起', '關閉', '親自指揮', '強行出征', '出　戰', '戰場'];
+  const order = ['婉言謝絕', '收起季報', '確認出戰', '下一步', '開始遊戲', '啟動宿命轉蛋', '下一位', '前往宿命轉蛋', '繼續', '跳過', '收起', '關閉', '親自指揮', '強行出征', '出　戰', '戰場'];
   for (const t of order) if (tryTap(t)) return out;
   if (tryTap('出征')) return out;
+  // 抽完十連後的「有位少年想來投靠你」三選一彈窗：卡片本身就是按鈕，點第一張（趙雲）即留下，彈窗蓋在抽卡結果上，不先處理就點不到「全部收下」
+  let youthCard = null;
+  let youthOpen = false;
+  bq.walk(cc.director.getScene(), (n) => {
+    for (const c of n.components || []) {
+      if (typeof c.string !== 'string' || !bq.visible(n)) continue;
+      if (/有位少年想來投靠你/.test(c.string)) youthOpen = true;
+      if (!youthCard && /^【(武將|領袖|文官|教官)】/.test(c.string.trim())) youthCard = n;
+    }
+    return false;
+  });
+  if (youthOpen && youthCard) { bq.tapNode(youthCard); out.action = '點「少年三選一」第一張卡'; return out; }
   // 新手開場的抽卡結果：只點「確定 · 全部收下」；指定主將（--general）時，畫面上沒有那位名將就先點「免費重轉」
   let collect = null;
   let reroll = null;
@@ -300,6 +316,49 @@ function pageLobbyTick(wantName, skip) {
   });
   if (reveal) { bq.tapWorld(960, 540); out.action = '點畫面中央（推進抽卡演出）'; }
   return out;
+}
+
+// 頁面端：逐幀裁圖錄影器（--record 用）。hook juiceFx.playSparks／playShards、attackVfx.playDefeat 取命中點，moveDust.emit 取揚塵點。
+function installFrameRecorder() {
+  if (window.__rec) return true;
+  const rec = window.__rec = { frames: [], hit: null, move: null, lastMove: -1e9, nHit: 0, nMove: 0 };
+  const cv = document.getElementById('GameCanvas') || document.querySelector('canvas');
+  const off = document.createElement('canvas'); off.width = 640; off.height = 400;
+  const ctx = off.getContext('2d');
+  const wrapped = new WeakSet();
+  const wrap = (obj, name, kind) => {
+    if (!obj || typeof obj[name] !== 'function' || wrapped.has(obj)) return;
+    const o = obj[name].bind(obj);
+    obj[name] = (x, y, ...r) => {
+      const now = performance.now();
+      if (kind === 'hit') rec.hit = { x, y, t: now };
+      else if (now - rec.lastMove > 6000 && (!rec.hit || now - rec.hit.t > 1500)) { rec.move = { x, y, t: now }; rec.lastMove = now; }
+      return o(x, y, ...r);
+    };
+  };
+  const hookAll = () => {
+    const b = window.__bq.battle(); const ur = b && b.unitRenderer;
+    if (!ur) return null;
+    if (ur.juiceFx && !ur.juiceFx.__rec) { ur.juiceFx.__rec = 1; wrap(ur.juiceFx, 'playSparks', 'hit'); }
+    if (ur.attackVfx && !ur.attackVfx.__rec) { ur.attackVfx.__rec = 1; wrap(ur.attackVfx, 'playDefeat', 'hit'); }
+    if (ur.moveDust && !ur.moveDust.__rec) { ur.moveDust.__rec = 1; wrap(ur.moveDust, 'emit', 'move'); }
+    return ur;
+  };
+  cc.director.on(cc.Director.EVENT_AFTER_DRAW, () => {
+    const ur = hookAll();
+    if (!ur || !ur.uiRoot) return;
+    const now = performance.now();
+    const src = rec.hit && now - rec.hit.t < 1100 ? { p: rec.hit, type: 'hit' } : rec.move && now - rec.move.t < 1100 ? { p: rec.move, type: 'move' } : null;
+    if (!src || (src.type === "hit" ? rec.nHit > 1500 : rec.nMove > 200)) return;
+    if (src.type === "hit") rec.nHit += 1; else rec.nMove += 1;
+    const wp = new cc.Vec3(); cc.Vec3.transformMat4(wp, new cc.Vec3(src.p.x, src.p.y, 0), ur.uiRoot.worldMatrix);
+    const sp = new cc.Vec3(); window.__bqx.uiCam().worldToScreen(wp, sp);
+    const sx = Math.max(0, Math.min(cv.width - 640, Math.round(sp.x - 320)));
+    const sy = Math.max(0, Math.min(cv.height - 400, Math.round(cv.height - sp.y - 230)));
+    ctx.drawImage(cv, sx, sy, 640, 400, 0, 0, 640, 400);
+    rec.frames.push({ t: Math.round(now), type: src.type, url: off.toDataURL('image/jpeg', 0.78) });
+  });
+  return true;
 }
 
 // ---------- 瀏覽器 ----------
@@ -467,7 +526,7 @@ async function enterFromLobby(page, wantName = null) {
       lastLog = Date.now();
       const snap = await ev(page, pageSnapshot);
       lastTexts = snap.texts;
-      log(`大廳備用流程：場景 ${snap.scene}，已執行 ${actions.length} 個動作`);
+      log(`大廳備用流程：場景 ${snap.scene}，已執行 ${actions.length} 個動作；最近動作：${actions.slice(-2).join(' → ')}；畫面字：${snap.texts.slice(0, 14).join('｜')}`);
     }
     await sleep(1200);
   }
@@ -1078,10 +1137,24 @@ async function main() {
       }
     }
     await shot(page, opt, 'battle-start');
+    if (opt.record) {
+      // 打擊感逐格錄影：在頁面內每個渲染幀（EVENT_AFTER_DRAW）把「命中點／倒地點／揚塵點」附近 640x400 的原尺寸畫面裁下來存 jpg。
+      // 命中火花、倒地演出觸發後 1.1 秒每幀都存（檔名 hit_<毫秒>）；揚塵每 6 秒取一段（move_<毫秒>）。比 CDP screencast 精準：不丟幀、不縮圖。
+      fs.mkdirSync(opt.record, { recursive: true });
+      await ev(page, installFrameRecorder);
+      const timer = setInterval(async () => {
+        try {
+          const frames = await page.evaluate(() => (window.__rec ? window.__rec.frames.splice(0) : []));
+          for (const f of frames) fs.writeFileSync(path.join(opt.record, `${f.type}_${String(f.t).padStart(9, '0')}.jpg`), Buffer.from(f.url.split(',')[1], 'base64'));
+        } catch (e) { /* 換場景時頁面環境重建，下一輪再取 */ }
+      }, 400);
+      rep.stopRecord = () => clearInterval(timer);
+    }
     const outcome = await runStep('整場打到結束', () => playBattle(page, opt));
     if (outcome === 'max-turns') {
       // 達回合上限仍未分勝負：不是失敗，略過返回大廳（沒有結果彈窗可點）
       await shot(page, opt, 'max-turns-reached');
+      if (opt.hook) await require(path.resolve(opt.hook))({ page, ev, shot, sleep, log, opt });
       log(`達回合上限 ${opt.maxTurns} 仍未分勝負`);
       ok = false;
     } else {
@@ -1127,6 +1200,7 @@ async function main() {
       } catch (e2) { /* 忽略：頁面可能已壞 */ }
     }
   } finally {
+    if (rep.stopRecord) rep.stopRecord();
     const mdPath = writeReports(opt, ok);
     if (page) await page.close().catch(() => {});
     if (conn) {

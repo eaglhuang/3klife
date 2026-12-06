@@ -15,7 +15,7 @@
  * Unity 對照：像伺服器端的 Save 欄位白名單，客戶端只能改 Schema 允許的欄位，其他欄位就算送來也不寫入。
  */
 
-/** PlayerSaveSnapshot 的 80 個頂層欄位（與客戶端存檔定義同步）。 */
+/** PlayerSaveSnapshot 的 頂層欄位（與客戶端存檔定義同步）。 */
 export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'schemaVersion',
     'saveVersion',
@@ -48,6 +48,8 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'questState',
     'storyMeta',
     'occupancy',
+    'lifeSkills',
+    'seasonDigest',
     'familyState',
     'officerState',
     'sandtableMarkersPlaced',
@@ -80,6 +82,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'startingTalisman',
     'familySystemUnlocked',
     'matchmakerFirstVisitDone',
+    'amiTutor',
     'openingPhase',
     'enrollGrantDay',
     'itemAcquisitionLog',
@@ -105,6 +108,9 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'femaleSources',
     'pendingLifespanDeaths',
     'yearAgingEvents',
+    'year1Goals',
+    'honorWall',
+    'idleProposals',
     'gachaPity',
     'gachaWallet',
     'resources',
@@ -116,7 +122,9 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'seasonChronicleArchive',
     'lineageQueue',
     'rivals',
+    'hallMapOwners',
     'mercenaries',
+    'swornPacts',
     'femaleSystem',
     'onboarding',
     'openingLetter',
@@ -138,6 +146,9 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'countdown',
     'sortiePresets',
     'breedingBirthRecords',
+    'bloodlineChildLedger',
+    'funState',
+    'bloodlineGrowthEvents',
     'annualRanking',
     'friendships',
     'friendshipPairs',

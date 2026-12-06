@@ -128,6 +128,14 @@ export function strategistHudLogLine(input: StrategistHudInput): string {
     return parts.length > 0 ? `軍師：${parts.join('\n')}` : '';
 }
 
+/**
+ * 頂部軍師摘要條（PROG-2-10398，規格 §2.1）：只留參謀常駐行、危害、互動物件、回收累計。
+ * 環境加成與推薦缺口已併入底排軍師槽（§2.6.3），這裡不重複；戰場日誌仍用完整的 strategistHudLogLine。
+ */
+export function strategistHudBannerLine(input: StrategistHudInput): string {
+    return strategistHudLogLine({ ...input, environmentBonus: undefined, missingCounters: [] });
+}
+
 /** 「曹操／智力 91，執行：夜襲（情報 30 / 40）」；情報以 目前值 / 門檻 呈現，不用百分比（§6.3） */
 function executingTacticOf(executing: StrategistExecution | undefined): string {
     if (!executing) return '';

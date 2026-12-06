@@ -29,12 +29,7 @@ if (typeof window === 'undefined') {
     // 刻意不註冊的檔案列在 SKIP（沿用原本未登記的狀態，不改變既有測試數）。
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('fs') as typeof import('fs');
-    const SKIP = new Set<string>([
-        'BattleCombatRegression', 'BattleSkillProfileAutoTargeting',
-        'BattleSkillSourceTranslator',
-        'ucuf/assetEvictionClosedLoop', 'ucuf/editableTextPanel', 'ucuf/sceneSwitchDispose.integration',
-        'ucuf/specVersionDegradation', 'ucuf/validateTaskCardCli',
-    ]);
+    const SKIP = new Set<string>([]);
     const discovered: string[] = [];
     for (const dir of ['', 'ucuf', 'mission']) {
         const abs = path.join(__dirname, dir);

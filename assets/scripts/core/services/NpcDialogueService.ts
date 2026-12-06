@@ -1,5 +1,6 @@
 // @spec-source → NPC人性化規格書.md (doc_spec_0176)；PROG-2-1429 依建檔紀錄補標出處
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+import { readNpcBrainEnv, resolveNpcBrainBaseUrl } from './NpcBrainEndpoint';
 
 export interface NpcKeywordOption {
     keywordKey: string;
@@ -94,6 +95,10 @@ export interface NpcDialogueRequest {
     /** v2（中台台詞庫）：schemaVersion=2 時以下欄位必須全部填齊，缺了中台回 422；由 DialogueContextBuilder 產生 */
     schemaVersion?: number;
     personality?: string;
+    /** 說話者性別 'M'／'F'、年齡、自稱（SpeakerVoice 算出）：中台 prompt 要求台詞用此自稱，快取鍵也含自稱 */
+    gender?: 'M' | 'F';
+    age?: number;
+    selfPronoun?: string;
     mood?: string;
     relationBucket?: number;
     worldPhase?: string;
@@ -133,7 +138,13 @@ export interface NpcDialogueKeywordSelection extends NpcKeywordOption {
 }
 
 export class NpcDialogueService {
-    private _baseUrl = 'http://127.0.0.1:8765';
+    /** 空字串＝未設定中台（公開試玩版）：不發任何請求，呼叫端走本地後備。 */
+    private _baseUrl = resolveNpcBrainBaseUrl(readNpcBrainEnv());
+
+    /** 是否有可用的中台位址；false 時所有請求直接失敗、不送網路。 */
+    public isConfigured(): boolean {
+        return this._baseUrl.length > 0;
+    }
 
     public setBaseUrl(baseUrl: string): void {
         const normalized = baseUrl.trim().replace(/\/$/, '');
@@ -193,6 +204,9 @@ export class NpcDialogueService {
             ...(request.schemaVersion && request.schemaVersion >= 2 ? {
                 schemaVersion: request.schemaVersion,
                 personality: request.personality,
+                gender: request.gender,
+                age: request.age,
+                selfPronoun: request.selfPronoun,
                 mood: request.mood,
                 relationBucket: request.relationBucket,
                 worldPhase: request.worldPhase,
@@ -261,6 +275,9 @@ export class NpcDialogueService {
     }
 
     private _requestJson<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+        if (!this._baseUrl) {
+            return Promise.reject(new Error('[NpcDialogueService] 未設定中台位址，略過請求'));
+        }
         const url = `${this._baseUrl}${path}`;
         return new Promise<T>((resolve, reject) => {
             const xhr = new XMLHttpRequest();

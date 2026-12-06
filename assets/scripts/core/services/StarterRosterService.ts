@@ -1,11 +1,28 @@
 // @spec-source → 新手開場規格書.md §6、§7.2、§8
 import type { GeneralConfig } from '../models/GeneralUnit';
 import type { StarterYouthConfig } from './StarterYouthService';
+import type { StarterSeedlingConfig } from './StarterSeedlingService';
 
 export const STARTER_GENERAL_IDS = ['zhang-fei', 'wei-yan', 'xiahou-dun', 'zhang-he', 'sun-ce', 'gan-ning'] as const;
 export type StarterGeneralId = typeof STARTER_GENERAL_IDS[number];
 /** 預設核心（沒指定時）：張飛是真實資料中六人唯一 legendary(SSR)，保留原數值與因子。 */
 export const STARTER_CORE_GENERAL_ID: StarterGeneralId = 'zhang-fei';
+
+/**
+ * 起始主將挑選（PROG-2-10008／10009）：優先 preferredId（目前主將，須在清單內），其次預設核心（張飛），
+ * 最後統率最高者；清單為空回傳 null。清單請傳「可出戰」的武將，主將被派去任務時用來改選替補。
+ */
+export function pickStartingLead(candidates: readonly GeneralConfig[], preferredId: string | null = null): GeneralConfig | null {
+    const preferred = preferredId ? candidates.find((g) => g.id === preferredId) : undefined;
+    if (preferred) return preferred;
+    const core = candidates.find((g) => g.id === STARTER_CORE_GENERAL_ID);
+    if (core) return core;
+    const leaOf = (g: GeneralConfig): number => g.lea ?? g.stats?.lea ?? 0;
+    let best: GeneralConfig | null = null;
+    for (const g of candidates) if (!best || leaOf(g) > leaOf(best)) best = g;
+    return best;
+}
+
 export interface StarterRosterOptions {
     coreGeneralId?: StarterGeneralId;
     /** 開局紅顏（OpeningBeauty 抽出）：排在六位名將之後入名冊，讓第一次結緣有母方。 */
@@ -18,6 +35,10 @@ export interface StarterRosterOptions {
     includeStarterYouth?: boolean;
     /** 覆寫少年名將設定（未提供時用 starter-youth-config.json） */
     starterYouthConfig?: StarterYouthConfig;
+    /** 是否附贈 7 歲幼苗（預設 true；僅新局流程使用，舊存檔不補送；PROG-2-10058） */
+    includeStarterSeedling?: boolean;
+    /** 覆寫幼苗設定（未提供時用 starter-seedling-config.json） */
+    starterSeedlingConfig?: StarterSeedlingConfig;
 }
 
 function copyValue<T>(value: T): T {

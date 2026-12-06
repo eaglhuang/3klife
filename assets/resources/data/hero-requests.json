@@ -1,0 +1,524 @@
+{
+  "schema": "hero-requests.v1",
+  "_comment": "HELP-01 武將主動求助事件骨架（PROG-2-10368）。規格＋資料骨架，尚未接程式；數值為 PM 暫定。台詞不得出現「AI」「系統」「血統」「遺傳」，引導官稱阿米。",
+  "trigger": {
+    "minAge": 16,
+    "guaranteeSeasons": [
+      0,
+      1
+    ],
+    "guaranteeCount": [
+      [
+        1,
+        0.6
+      ],
+      [
+        2,
+        0.4
+      ]
+    ],
+    "afterCount": [
+      [
+        0,
+        0.65
+      ],
+      [
+        1,
+        0.3
+      ],
+      [
+        2,
+        0.05
+      ]
+    ],
+    "maxOpen": 3,
+    "openSeasons": 2,
+    "troubleCooldownSeasons": 4,
+    "generalCooldownSeasons": 2,
+    "excludeIdleProposers": true,
+    "minDistinctSolverKinds": 3,
+    "weights": {
+      "base": 1,
+      "hobbySkill": 2,
+      "friendshipBelow": 1.5,
+      "sociabilityDiv": 100
+    }
+  },
+  "phases": [
+    "ask",
+    "accept",
+    "hint",
+    "thanks",
+    "expire"
+  ],
+  "placeholders": [
+    "name",
+    "player",
+    "skill",
+    "scene",
+    "target"
+  ],
+  "solverKinds": [
+    "lifeSkill",
+    "streetSearch",
+    "visit",
+    "gacha",
+    "battle",
+    "gift"
+  ],
+  "friendshipActions": [
+    {
+      "actionId": "help_request_accepted",
+      "delta": 1,
+      "perSeasonCap": 2
+    },
+    {
+      "actionId": "help_request_solved",
+      "delta": 5,
+      "perSeasonCap": 3
+    }
+  ],
+  "bundles": {
+    "hr_rw_skill": {
+      "skillExpBonus": 25,
+      "silver": 0,
+      "friendship": "help_request_solved",
+      "journal": true,
+      "keepsake": "hr_keepsake_small"
+    },
+    "hr_rw_social": {
+      "skillExpBonus": 0,
+      "silver": 10,
+      "friendship": "help_request_solved",
+      "journal": true,
+      "keepsake": "hr_keepsake_small"
+    },
+    "hr_rw_battle": {
+      "skillExpBonus": 0,
+      "silver": 15,
+      "friendship": "help_request_solved",
+      "journal": true,
+      "keepsake": "hr_keepsake_small"
+    },
+    "hr_rw_silver": {
+      "skillExpBonus": 0,
+      "silver": 0,
+      "friendship": "help_request_solved",
+      "journal": true,
+      "keepsake": "hr_keepsake_small"
+    }
+  },
+  "failure": {
+    "penalty": false,
+    "friendshipDelta": 0,
+    "expireTone": "selfSolved",
+    "declineCooldownSeasons": 2
+  },
+  "common": {
+    "accept": {
+      "male": [
+        "好！主公肯幫忙，我心裡踏實多了。"
+      ],
+      "female": [
+        "好！主公肯幫忙，我心裡踏實多了。"
+      ]
+    },
+    "decline": {
+      "male": [
+        "沒事沒事，我再自己想想辦法，不急。"
+      ],
+      "female": [
+        "沒事沒事，我再自己想想辦法，不急的。"
+      ]
+    },
+    "expire": {
+      "male": [
+        "那件事……我自己搞定了，雖然搞得有點狼狽。"
+      ],
+      "female": [
+        "那件事……我自己搞定了，雖然搞得有點狼狽。"
+      ]
+    }
+  },
+  "troubles": [
+    {
+      "id": "lost_chicken",
+      "title": "老母雞不見了",
+      "personalityWeight": {
+        "Loyal": 1.2,
+        "Brave": 0.6,
+        "Wise": 0.8,
+        "Playful": 1.4
+      },
+      "solver": {
+        "kind": "streetSearch",
+        "target": "item_chicken",
+        "scene": "street_main"
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我家那隻老母雞又溜了！牠一天一顆蛋，比我的俸祿還準時，幫我找找吧。"
+          ],
+          "female": [
+            "主公，我家的老母雞不見了！牠每天下一顆蛋，比我的月錢還準時，幫我找找嘛。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "找到了！牠躲在豆腐攤後面偷吃。主公的恩情，我記下了。"
+          ],
+          "female": [
+            "找到了！牠躲在豆腐攤後面偷吃豆渣。主公真厲害，我請你吃蛋。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "burnt_kitchen",
+      "title": "把廚房燒了",
+      "personalityWeight": {
+        "Loyal": 1,
+        "Brave": 1,
+        "Wise": 0.8,
+        "Playful": 1.4
+      },
+      "hobbySkill": "cooking_brew",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "cooking_brew",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我煮飯把灶燒了半邊……能讓我去酒館跟人學兩手嗎？再燒下去，鄰居要收我保護費了。"
+          ],
+          "female": [
+            "主公，我煮飯把灶燒掉半邊了……讓我去酒館學兩手好不好？再燒下去，鄰居要跟我收滅火費了。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "今天的菜沒焦！我自己都不敢相信。這一碗，先給主公。"
+          ],
+          "female": [
+            "今天的菜沒焦！我自己都不敢相信。這一碗，先給主公嚐。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dull_blade",
+      "title": "佩刀鈍得切不動菜",
+      "personalityWeight": {
+        "Loyal": 1,
+        "Brave": 1.4,
+        "Wise": 0.9,
+        "Playful": 0.8
+      },
+      "hobbySkill": "smithing",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "smithing",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我的刀鈍到被同袍笑說只能拿來切菜。請讓我去鐵匠鋪學學怎麼磨，面子要緊。"
+          ],
+          "female": [
+            "主公，我的刀鈍到被同袍笑說只能拿來切菜。讓我去鐵匠鋪學學怎麼磨吧，面子要緊。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "磨好了！現在連鐵匠都誇我。往後誰再笑，我就拿刀給他看。"
+          ],
+          "female": [
+            "磨好了！現在連鐵匠都誇我。往後誰再笑，我就亮刀給他看。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fishing_bet",
+      "title": "釣魚賭輸了",
+      "personalityWeight": {
+        "Loyal": 0.9,
+        "Brave": 1.3,
+        "Wise": 0.8,
+        "Playful": 1.5
+      },
+      "hobbySkill": "fishing",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "fishing",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公救我！我跟人賭釣魚輸了，要請全營吃一個月的餅。讓我去河邊練練，把本錢釣回來。"
+          ],
+          "female": [
+            "主公救我！我跟人賭釣魚輸了，要請全營吃一個月的餅。讓我去河邊練練，把面子釣回來。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "贏了！這次一網……不對，一竿就是五條。主公，今晚加菜。"
+          ],
+          "female": [
+            "贏了！這次一竿就是五條。主公，今晚加菜，我請。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chess_loser",
+      "title": "輸給小孩子",
+      "personalityWeight": {
+        "Loyal": 0.9,
+        "Brave": 0.8,
+        "Wise": 1.5,
+        "Playful": 1
+      },
+      "hobbySkill": "chess_art",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "chess_art",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我下棋輸給了隔壁七歲的孩子，他還安慰我。我想去棋社好好練，這口氣嚥不下。"
+          ],
+          "female": [
+            "主公，我下棋輸給了隔壁七歲的孩子，他還拍拍我的頭。我想去棋社好好練，這口氣嚥不下。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "總算贏回一盤！那孩子說下次讓我三子……我還是氣，但我開心。"
+          ],
+          "female": [
+            "總算贏回一盤！那孩子說下次讓我三子……我還是有點氣，但我開心。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sore_throat",
+      "title": "咳了一個月",
+      "personalityWeight": {
+        "Loyal": 1.1,
+        "Brave": 0.7,
+        "Wise": 1.2,
+        "Playful": 1
+      },
+      "hobbySkill": "herbal",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "herbal",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我咳了一個月，大夫說多喝水。我想自己去採藥學學，不然下次又被說多喝水。"
+          ],
+          "female": [
+            "主公，我咳了一個月，大夫只叫我多喝水。我想自己去採藥學學，不然下次又是多喝水。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "藥煎好了，咳停了！主公也拿一包去，冬天用得上。"
+          ],
+          "female": [
+            "藥煎好了，咳停了！主公也拿一包去，冬天用得上。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cant_sleep",
+      "title": "睡不著，一閉眼全是陣型",
+      "personalityWeight": {
+        "Loyal": 0.8,
+        "Brave": 0.6,
+        "Wise": 1.5,
+        "Playful": 1
+      },
+      "hobbySkill": "music_tea",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "music_tea",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我一閉眼就在排陣型，數羊也數成了方陣。聽說茶道和音律能安神，讓我去學學吧。"
+          ],
+          "female": [
+            "主公，我一閉眼就在排陣型，連數羊都數成方陣。聽說茶道和音律能安神，讓我去學學吧。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "昨夜一覺到天亮！夢裡終於沒有陣型了，只有一碗茶。"
+          ],
+          "female": [
+            "昨夜一覺到天亮！夢裡終於沒有陣型了，只有一碗茶。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "no_friends",
+      "title": "沒人約我吃飯",
+      "personalityWeight": {
+        "Loyal": 1.3,
+        "Brave": 0.7,
+        "Wise": 0.8,
+        "Playful": 1.2
+      },
+      "friendshipBelow": 25,
+      "solver": {
+        "kind": "visit",
+        "minFriendshipGain": 3
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我發現最近吃飯都是一個人。你能不能……去找別人時順便帶上我？或者，你來看看我也行。"
+          ],
+          "female": [
+            "主公，我發現最近吃飯都是一個人。你能不能……去找別人時順便帶上我？或者，你來看看我也行。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "今天有人跟我同桌了！雖然是你拉來的，但我認了，開心。"
+          ],
+          "female": [
+            "今天有人跟我同桌了！雖然是你硬拉來的，但我認了，真的開心。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "want_company",
+      "title": "想找個能鬥嘴的同伴",
+      "personalityWeight": {
+        "Loyal": 0.8,
+        "Brave": 1,
+        "Wise": 0.9,
+        "Playful": 1.5
+      },
+      "solver": {
+        "kind": "gacha",
+        "poolKind": "any",
+        "pulls": 1
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，營裡太安靜了，我想要個能鬥嘴的同伴。你去招賢館看看，來個有趣的就好。"
+          ],
+          "female": [
+            "主公，營裡太安靜了，我想要個能鬥嘴的同伴。你去招賢館看看，來個有趣的就行。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "新來的那位嘴比我還毒！太好了，這下有得吵了。多謝主公。"
+          ],
+          "female": [
+            "新來的那位嘴比我還毒！太好了，這下有得吵了。多謝主公。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "brag_battle",
+      "title": "吹牛說能一人擋百人",
+      "personalityWeight": {
+        "Loyal": 0.7,
+        "Brave": 1.6,
+        "Wise": 0.6,
+        "Playful": 1.1
+      },
+      "solver": {
+        "kind": "battle",
+        "anyResult": true,
+        "count": 1
+      },
+      "bundle": "hr_rw_battle",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我酒後吹牛說自己能一人擋百人，現在全營都等著看。帶我打一仗吧，不然我要被笑到明年。"
+          ],
+          "female": [
+            "主公，我酒後吹牛說自己能一人擋百人，現在全營都等著看。帶我打一仗吧，不然我要被笑到明年。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "打完了！雖然沒擋百人，但擋了十個，吹牛吹成七成真，算進步吧？"
+          ],
+          "female": [
+            "打完了！雖然沒擋百人，但擋了十個，吹牛吹成七成真，算進步吧？"
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty_purse",
+      "title": "月底錢袋見底",
+      "personalityWeight": {
+        "Loyal": 1.2,
+        "Brave": 0.9,
+        "Wise": 0.8,
+        "Playful": 1.3
+      },
+      "solver": {
+        "kind": "gift",
+        "silver": 20
+      },
+      "bundle": "hr_rw_silver",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我月底錢袋比臉還乾淨。借我二十兩銀，下季我一定還……還不上就多幹活抵。"
+          ],
+          "female": [
+            "主公，我月底錢袋比臉還乾淨。借我二十兩銀，下季我一定還……還不上就多做事抵。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "錢袋有重量了，我感動得想哭。這份情，我用行動還。"
+          ],
+          "female": [
+            "錢袋有重量了，我感動得想哭。這份情，我用行動還。"
+          ]
+        }
+      }
+    }
+  ]
+}

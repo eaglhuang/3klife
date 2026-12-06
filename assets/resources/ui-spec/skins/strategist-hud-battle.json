@@ -7,11 +7,11 @@
     "strategist.band.bg": {
       "kind": "color",
       "color": "#160F09",
-      "alpha": 220,
+      "alpha": 235,
       "cornerRadius": 10,
-      "borderColor": "#FFD65A",
+      "borderColor": "#8A6A2F",
       "borderWidth": 2,
-      "_doc": "PROG-2-9705：對齊格子 buff 徽章，深色底＋金圈"
+      "_doc": "PROG-2-9705／10290：深漆底＋銅邊（與資源列、智謀膠囊同色系）"
     },
     "strategist.wisdom.track": {
       "kind": "color",
@@ -26,9 +26,9 @@
     "strategist.label.summary": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 24,
-      "lineHeight": 32,
-      "color": "#FFFFFF",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "#F2E6C8",
       "overflow": "RESIZE_HEIGHT",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
@@ -44,6 +44,38 @@
       "isBold": true,
       "overflow": "SHRINK",
       "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "outlineColor": "#1E1208",
+      "outlineWidth": 3
+    },
+    "strategist.wisdom.hit": {
+      "kind": "color",
+      "color": "backgroundNavyAlt",
+      "alpha": 0,
+      "_doc": "全透明；膠囊外觀由 StrategistHudComposite 繪製（PROG-2-10133）"
+    },
+    "strategist.label.wisdom.name": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "color": "textAccent",
+      "isBold": true,
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "outlineColor": "#1E1208",
+      "outlineWidth": 3
+    },
+    "strategist.label.wisdom.value": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "color": "textAccent",
+      "isBold": true,
+      "overflow": "SHRINK",
+      "horizontalAlign": "RIGHT",
       "verticalAlign": "CENTER",
       "outlineColor": "#1E1208",
       "outlineWidth": 3

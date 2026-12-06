@@ -2,9 +2,10 @@
 import { TroopCounterAnnouncer } from '../../core/systems/TroopCounterScripts';
 import { calmAdjustedAura, calmReductionOf, furyModifiersOf } from '../../core/systems/WhiteFactorTraits';
 import { critLine, SP_FULL_LINE } from '../../core/systems/NumericalScriptLines';
-import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL, StatusEffect, TerrainType, WEAK_ATTACK_MULTIPLIER, Weather } from '../../core/config/Constants';
-import { comboChanceOfPair } from '../../core/systems/ComboAttackKin';
-import type { HistoricalRelation } from '../../core/systems/KinRelation';
+import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL, StatusEffect, TerrainType, Weather } from '../../core/config/Constants';
+import { comboChanceOfLevel } from '../../core/systems/ComboAttackKin';
+import { KIN_BATTLE_CONFIG } from '../../core/systems/KinBattleConfig';
+import { KIN_LEVEL_RANK, KIN_RESCUE_CHANCE, kinRescueSplit, type KinLevel } from '../../core/systems/KinBattleEffects';
 import { services } from '../../core/managers/ServiceLoader';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import type { GeneralUnit } from '../../core/models/GeneralUnit';
@@ -61,6 +62,7 @@ import { settleDeathTriggers } from '../skills/special/SpecialRuleDispatch';
 import type { UltimateSpecialRuleDef } from '../../shared/SkillRuntimeContract';
 import { counterReflectDamage, evaluateTroopCounter, troopRangeBonus } from '../shared/TroopCounterTactics';
 import { duelVictoryCritBonus } from '../shared/DuelVictoryBuff';
+import { applyAttackerStatusPenalty } from '../shared/AttackerStatusPenalty';
 export interface BattleCombatAction {
   attackerId: string;
   targetId: string | null;
@@ -73,8 +75,10 @@ export interface BattleCombatResolverContext {
   getEnemyGeneralUnitId(): string | null;
   setPlayerGeneralUnitId(unitId: string | null): void;
   setEnemyGeneralUnitId(unitId: string | null): void;
-  /** 兩個部隊背後武將的史實關係；沒提供時不觸發史實合攻（PROG-2-1065） */
-  relationsBetween?(attackerId: string, helperId: string): readonly HistoricalRelation[];
+  /** 兩個部隊背後武將的羈絆等級（doc_spec_1358）；沒提供時不觸發合攻與援護 */
+  kinLevelBetween?(unitIdA: string, unitIdB: string): KinLevel;
+  /** 重算「兄弟齊心」光環旗標（結算每次出手前呼叫，位置與存活可能已變）；沒提供時無光環 */
+  refreshKinAura?(): void;
   /** 死亡觸發掛勾 id 對應的 USPECIAL 規則（ULT-10，PROG-2-1979）；沒提供時陣亡只清掛勾不結算 */
   getUltimateSpecialRule?(ultimateId: string): UltimateSpecialRuleDef | null | undefined;
   /** 兵種動態相剋是否啟用（doc_spec_0309 §3，PROG-2-9368）；沒提供時視為關閉。教學戰由呼叫端回 false */
@@ -90,6 +94,13 @@ export const FORTIFIED_DEFENSE_MULTIPLIER = 1.2;
 export function generalMinDamage(effectiveAttack: number): number {
   return Math.max(1, Math.round(Math.max(0, effectiveAttack) * GAME_CONFIG.generalMinDamageRatio));
 }
+
+/** 九宮格鄰格偏移（合攻與生死相隨共用）：固定掃描順序 lane 再 depth，同一局重播結果一致（doc_spec_1358 §2.4） */
+const NEIGHBOR_OFFSETS_9 = [
+  { dl: -1, dd: -1 }, { dl: -1, dd: 0 }, { dl: -1, dd: 1 },
+  { dl: 0, dd: -1 }, { dl: 0, dd: 1 },
+  { dl: 1, dd: -1 }, { dl: 1, dd: 0 }, { dl: 1, dd: 1 },
+];
 
 export class BattleCombatResolver {
   /** 命中判定用亂數；測試可換成固定序列（PROG-2-0080） */
@@ -251,9 +262,7 @@ export class BattleCombatResolver {
       if (actionReset?.firstHitPending) {
         rawDamage = Math.max(1, Math.floor(rawDamage * actionReset.firstHitMultiplier));
       }
-      if (svc.buff.hasBuff(attacker.id, StatusEffect.Weak)) {
-        rawDamage = Math.max(1, Math.floor(rawDamage * WEAK_ATTACK_MULTIPLIER));
-      }
+      rawDamage = applyAttackerStatusPenalty(svc.buff, attacker.id, rawDamage);
     }
     // 主將 HP 以整數結算（HUD 不顯示小數）；命中至少 1 點，閃避已在上方提前返回
     const damage = Math.max(1, Math.round(rawDamage));
@@ -326,9 +335,7 @@ export class BattleCombatResolver {
     if (actionReset?.firstHitPending) {
       damage = Math.max(1, Math.floor(damage * actionReset.firstHitMultiplier));
     }
-    if (svc.buff.hasBuff(attacker.id, StatusEffect.Weak)) {
-      damage = Math.max(1, Math.floor(damage * WEAK_ATTACK_MULTIPLIER));
-    }
+    damage = applyAttackerStatusPenalty(svc.buff, attacker.id, damage);
 
     // 暴擊：與部隊路徑同一組暴擊率與倍率，擲骰走戰場亂數源
     const critRate = critRateOf((tacticBehavior.getCritBonus?.(attacker, this.context.state) ?? 0) + selfBurstCritBonus(attackerBurst)
@@ -336,7 +343,9 @@ export class BattleCombatResolver {
       // 單挑勝方全軍暴擊加成（doc_spec_0314 §4.1，PROG-2-9369）
       + duelVictoryCritBonus(this.context.state.getDuelVictoryBuff?.(attacker.faction))
       // 戰中升階「天下無雙」全軍暴擊加成（doc_spec_0309 §4.2，PROG-2-9394）
-      + (this.context.state.ascensionCritBonus?.get(attacker.faction) ?? 0));
+      + (this.context.state.ascensionCritBonus?.get(attacker.faction) ?? 0)
+      // 兄弟齊心光環暴擊加成（doc_spec_1358 §2.2 ②）：同名只算一次，不隨兄弟人數增加
+      + (attacker.kinAura ? KIN_BATTLE_CONFIG.aura.critBonus : 0));
     let isCrit = false;
     if (rollCrit(critRate, this.hitRandom)) {
       damage = critDamageOf(damage);
@@ -372,6 +381,7 @@ export class BattleCombatResolver {
   }
 
   private resolveHit(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
+    this.context.refreshKinAura?.();
     const tacticBehavior = resolveBattleTacticBehavior(this.context.state.battleTactic);
     const attackerGeneral = this.context.state.getGeneral(attacker.faction);
     const aCell = this.context.state.getCell(attacker.lane, attacker.depth);
@@ -443,9 +453,7 @@ export class BattleCombatResolver {
     if (actionReset?.firstHitPending) {
       damage = Math.max(1, Math.floor(damage * actionReset.firstHitMultiplier));
     }
-    if (svc.buff.hasBuff(attacker.id, StatusEffect.Weak)) {
-      damage = Math.max(1, Math.floor(damage * WEAK_ATTACK_MULTIPLIER));
-    }
+    damage = applyAttackerStatusPenalty(svc.buff, attacker.id, damage);
 
     // 兵種動態相剋（doc_spec_0309 §3，PROG-2-9368）：疊在五角剋制之上；同路才算正面，本回合有移動才算衝鋒
     const counter = this.context.isTroopCounterTacticsEnabled?.()
@@ -486,7 +494,9 @@ export class BattleCombatResolver {
       // 單挑勝方全軍暴擊加成（doc_spec_0314 §4.1，PROG-2-9369）
       + duelVictoryCritBonus(this.context.state.getDuelVictoryBuff?.(attacker.faction))
       // 戰中升階「天下無雙」全軍暴擊加成（doc_spec_0309 §4.2，PROG-2-9394）
-      + (this.context.state.ascensionCritBonus?.get(attacker.faction) ?? 0));
+      + (this.context.state.ascensionCritBonus?.get(attacker.faction) ?? 0)
+      // 兄弟齊心光環暴擊加成（doc_spec_1358 §2.2 ②）：同名只算一次，不隨兄弟人數增加
+      + (attacker.kinAura ? KIN_BATTLE_CONFIG.aura.critBonus : 0));
     let isCrit = false;
     if (counter?.forceCrit || rollCrit(critRate, this.hitRandom)) {
       damage = critDamageOf(damage);
@@ -574,21 +584,21 @@ export class BattleCombatResolver {
   }
 
   /**
-   * 史實合攻（PM 裁定，PROG-2-1065）：與目標相鄰、且與攻擊方有史實關係的我方部隊，以基礎 20% 觸發（義兄弟 ×1.3），
-   * 追加一次 50% 傷害，不觸發反擊、不擲命中。沒有史實關係的相鄰友軍不觸發。
+   * 羈絆合攻（doc_spec_1358 §2.2）：目標九宮格（含斜角）內的我方義兄弟、夫妻或戰友部隊，依等級觸發（義兄弟 26%、夫妻 26%、戰友 20%），
+   * 多位符合時取等級最高者；追加一次 50% 傷害，不觸發反擊、不擲命中，單次攻擊最多一位合攻者。
    */
   private resolveKinComboFollowUp(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
-    const relationsBetween = this.context.relationsBetween;
-    if (!relationsBetween || defender.isDead() || attacker.isDead()) return;
-    const helper = this.findCombinedHelper(attacker, defender, (unit) => relationsBetween(attacker.id, unit.id).length > 0);
+    const levelOf = this.context.kinLevelBetween;
+    if (!levelOf || defender.isDead() || attacker.isDead()) return;
+    const helper = this.pickKinNeighbor(defender, attacker.faction, attacker.id, (unit) => levelOf(attacker.id, unit.id), ['SWORN', 'SPOUSE', 'COMRADE']);
     if (!helper) return;
-    const chance = comboChanceOfPair(relationsBetween(attacker.id, helper.id));
+    const chance = comboChanceOfLevel(levelOf(attacker.id, helper.id));
     if (this.hitRandom() >= chance) return;
     svc.event.emit(EVENT_NAMES.KinComboAttack, { attackerId: attacker.id, helperId: helper.id, targetId: defender.id });
     this.applyCombinedFollowUpDamage(helper, defender, svc, 'kin-combo-attack');
   }
 
-  /** 合攻追加傷害：助攻方對目標的傷害 × 50%，不擲命中、不反擊 */
+  /** 合攻追加傷害：助攻方對目標的傷害 × 追加比例（海戰 NAVAL 常數、羈絆合攻讀資料檔，皆 50%），不擲命中、不反擊 */
   private applyCombinedFollowUpDamage(
     helper: TroopUnit,
     defender: TroopUnit,
@@ -607,7 +617,7 @@ export class BattleCombatResolver {
       attackerAptitudeMultiplier: this.getUnitAptitude(helper).attackMultiplier,
       defenderAptitudeMultiplier: this.getUnitAptitude(defender).defenseMultiplier,
     });
-    const damage = this.applyTallyPhysicalDamageMod(Math.max(1, Math.floor(baseDamage * NAVAL_COMBINED_DAMAGE_RATIO)), helper, defender);
+    const damage = this.applyTallyPhysicalDamageMod(Math.max(1, Math.floor(baseDamage * (damageSource === 'kin-combo-attack' ? KIN_BATTLE_CONFIG.combo.followUpRatio : NAVAL_COMBINED_DAMAGE_RATIO))), helper, defender);
 
     this.applyUnitDamage(defender, damage, helper.faction, {
       attackerId: helper.id,
@@ -618,19 +628,51 @@ export class BattleCombatResolver {
     });
   }
 
-  /** 與目標四方向相鄰的我方非主將、存活部隊，且通過 accept 條件（固定掃描順序，取第一個） */
+  /** 與目標四方向相鄰的我方非主將、存活部隊（海戰合攻用，維持四方向；固定掃描順序，取第一個） */
   private findCombinedHelper(attacker: TroopUnit, defender: TroopUnit, accept: (unit: TroopUnit) => boolean): TroopUnit | null {
-    const offsets = [{ dl: 0, dd: 1 }, { dl: 0, dd: -1 }, { dl: 1, dd: 0 }, { dl: -1, dd: 0 }];
-    for (const { dl, dd } of offsets) {
-      const cell = this.context.state.getCell(defender.lane + dl, defender.depth + dd);
-      if (!cell?.occupantId) continue;
-      const unit = this.context.state.units.get(cell.occupantId);
-      if (!unit || unit.id === attacker.id || unit.faction !== attacker.faction) continue;
-      if (unit.isDead() || this.isGeneralUnit(unit.id)) continue;
+    for (const unit of this.neighborUnits(defender, attacker.faction, attacker.id)) {
       if (!isOrthogonallyAdjacent(unit.lane, unit.depth, defender.lane, defender.depth)) continue;
       if (accept(unit)) return unit;
     }
     return null;
+  }
+
+  /** center 九宮格（8 格，含斜角）內的同陣營非主將存活部隊，依固定掃描順序；排除 excludeId 與 center 自己 */
+  private neighborUnits(center: TroopUnit, faction: Faction, excludeId: string): TroopUnit[] {
+    const result: TroopUnit[] = [];
+    for (const { dl, dd } of NEIGHBOR_OFFSETS_9) {
+      const cell = this.context.state.getCell(center.lane + dl, center.depth + dd);
+      if (!cell?.occupantId) continue;
+      const unit = this.context.state.units.get(cell.occupantId);
+      if (!unit || unit.id === excludeId || unit.id === center.id || unit.faction !== faction) continue;
+      if (unit.isDead() || this.isGeneralUnit(unit.id)) continue;
+      result.push(unit);
+    }
+    return result;
+  }
+
+  /**
+   * 合攻助攻者與援護者共用的挑選（doc_spec_1358 §2.4）：九宮格內等級在 allowed 內者，取等級最高；
+   * 同等級取固定掃描順序第一個。
+   */
+  private pickKinNeighbor(
+    center: TroopUnit,
+    faction: Faction,
+    excludeId: string,
+    levelOf: (unit: TroopUnit) => KinLevel,
+    allowed: readonly KinLevel[],
+  ): TroopUnit | null {
+    let best: TroopUnit | null = null;
+    let bestRank = 0;
+    for (const unit of this.neighborUnits(center, faction, excludeId)) {
+      const level = levelOf(unit);
+      if (!allowed.includes(level)) continue;
+      if (KIN_LEVEL_RANK[level] > bestRank) {
+        best = unit;
+        bestRank = KIN_LEVEL_RANK[level];
+      }
+    }
+    return best;
   }
 
   public resolveActionResetAfterAttack(
@@ -730,6 +772,8 @@ export class BattleCombatResolver {
       skipGuard?: boolean;
       /** 本擊為暴擊：只帶給直接受擊者的 UnitDamaged，連鎖分攤不算（PROG-2-1875） */
       isCrit?: boolean;
+      /** 本擊已是生死相隨的分攤傷害，不再被援護（避免連鎖，PROG-2-10204） */
+      skipKinRescue?: boolean;
     },
   ): void {
     const svc = services();
@@ -744,6 +788,8 @@ export class BattleCombatResolver {
       if (guard.isDead()) this.onUnitKilled(guard, null, svc);
       return;
     }
+    // 生死相隨（PROG-2-10204）：致命傷害時相鄰戰友／義兄弟有機率介入，分攤一部分傷害
+    if (!options.skipKinRescue) damage = this.resolveKinRescue(unit, damage, attackerFaction, options, svc);
     // 護盾吸收量（PROG-2-9437）：只給畫面決定跳字與格擋演出，不改結算
     const shieldBefore = (unit as { shield?: number }).shield ?? 0;
     unit.takeDamage(damage);
@@ -805,6 +851,48 @@ export class BattleCombatResolver {
     }
   }
 
+  /**
+   * 生死相隨（動態關係規格 §3.1，PROG-2-10204）：unit 這一擊會致命（傷害 ≥ 兵力＋護盾）時，
+   * 找九宮格（含斜角，與合攻同一套）內的我方義兄弟／夫妻／戰友部隊（等級高者優先），50% 介入承受 30% 傷害；回傳被救者實際承受的傷害。
+   * 每次致命傷害最多一人援護；援護傷害帶 skipKinRescue，援護者不會再被援護（不連鎖）；援護者自己死亡照常結算。
+   */
+  private resolveKinRescue(
+    unit: TroopUnit,
+    damage: number,
+    attackerFaction: Faction | null,
+    options: { attackerId: string | null; attackerLane: number | null; attackerDepth: number | null },
+    svc: ReturnType<typeof services>,
+  ): number {
+    const levelOf = this.context.kinLevelBetween;
+    if (!levelOf || damage <= 0 || unit.isDead()) return damage;
+    if (damage < unit.currentHp + ((unit as { shield?: number }).shield ?? 0)) return damage;
+    const { helperDamage, rescuedDamage } = kinRescueSplit(damage);
+    if (helperDamage < 1) return damage;
+    const helper = this.pickKinNeighbor(unit, unit.faction, unit.id, (other) => levelOf(unit.id, other.id), ['SWORN', 'SPOUSE', 'COMRADE']);
+    if (!helper) return damage;
+    if (this.hitRandom() >= KIN_RESCUE_CHANCE) return damage;
+    svc.event.emit(EVENT_NAMES.KinRescue, {
+      rescuedId: unit.id,
+      helperId: helper.id,
+      helperName: helper.name,
+      rescuedName: unit.name,
+      sharedDamage: helperDamage,
+      lane: helper.lane,
+      depth: helper.depth,
+    });
+    this.applyUnitDamage(helper, helperDamage, attackerFaction, {
+      attackerId: options.attackerId,
+      attackerLane: options.attackerLane,
+      attackerDepth: options.attackerDepth,
+      damageSource: 'kin-rescue',
+      allowDamageLink: false,
+      skipGuard: true,
+      skipKinRescue: true,
+    });
+    if (helper.isDead()) this.onUnitKilled(helper, null, svc);
+    return rescuedDamage;
+  }
+
   public onGeneralUnitKilled(faction: Faction, svc: ReturnType<typeof services>): void {
     const general = this.context.state.getGeneral(faction);
     if (general) {
@@ -837,7 +925,9 @@ export class BattleCombatResolver {
     svc.buff.clearUnit(unit.id);
     clearMorale(unit);
     svc.event.emit(EVENT_NAMES.UnitDied, { unitId: unit.id, name: unit.name, lane, depth, faction, type });
-    this.context.onTroopDefeated?.({ unitId: unit.id, faction });
+    // 召喚物（doc_spec_1359 §2.4）：陣亡不計擊殺名聲、不給擊殺 SP
+    const isSummon = unit.summonedBy !== null;
+    if (!isSummon) this.context.onTroopDefeated?.({ unitId: unit.id, faction });
     // USPECIAL 死亡觸發（ULT-10，PROG-2-1979）：取出即清，每個掛勾只觸發一次
     settleDeathTriggers(this.context.state, unit.id, faction, (id) => this.context.getUltimateSpecialRule?.(id));
     // 遺計定遼（奉孝符，PROG-2-1572）：陣亡時全場敵軍混亂（暈眩）
@@ -850,7 +940,7 @@ export class BattleCombatResolver {
       }
     }
 
-    if (killer) {
+    if (killer && !isSummon) {
       this.grantSp(killer.faction, SP_PER_KILL, svc);
     }
   }

@@ -18,6 +18,7 @@ import { factorLabelOf, readableFactorName } from '../../core/systems/FactorDisp
 import { formatRosterCareerMarksLine } from './AcademyInheritView';
 import { kinshipLampLine, outcrossRecoveryLine } from '../../core/systems/BloodFatigue';
 import { evaluateMarriageVitality, marriageVitalityBadgeLine } from '../../core/systems/MarriageVitality';
+import { buildMarriageRelationTags, formatMarriageRelationTagsLine } from '../../core/systems/MarriageRelationTags';
 import { ancestorSeatVisible, diversityVisible, factorDetailVisible, formulaDetailVisible, G1_EP_DETAIL_MASK, g1EpEstimateText, G1_FACTOR_TEXT, KIN_TEXT_WARNING, kinshipScanVisible, MILESTONE_G1_HINT, type MilestoneStage } from '../../core/systems/FamilyMilestone';
 import { PEDIGREE_SLOTS } from '../../core/services/BloodlineGraph';
 import { DIVERSITY_HINT } from '../../core/systems/DiversityFactor';
@@ -533,6 +534,18 @@ export class BondingSetupController {
         if (vitalityBadge) {
             texts.conceptionLabel += `｜${vitalityBadge}`;
         }
+        const relationTagsLine = formatMarriageRelationTagsLine(
+            buildMarriageRelationTags({
+                isOathBrotherOrSister: Boolean((father as { swornIds?: string[] }).swornIds?.includes(mother.id) || (mother as { swornIds?: string[] }).swornIds?.includes(father.id)),
+                oathGender: (mother as { gender?: string }).gender === 'F' ? 'F' : 'M',
+                isRival: Boolean((father as { rivalIds?: string[] }).rivalIds?.includes(mother.id) || (mother as { rivalIds?: string[] }).rivalIds?.includes(father.id)),
+                isComrade: Boolean((father as { comradeIds?: string[] }).comradeIds?.includes(mother.id) || (mother as { comradeIds?: string[] }).comradeIds?.includes(father.id)),
+            }),
+            (key, ...args) => this._t(key, ...args),
+        );
+        if (relationTagsLine) {
+            texts.conceptionLabel += `｜${relationTagsLine}`;
+        }
         const sage = this._sageRemarks(father.id, mother.id);
         texts.sageRemarkLines = sage.hint;
         sage.lines.forEach((line, i) => { texts[`sageLine${i}`] = line; actives[`sageRow${i}`] = true; });
@@ -828,5 +841,36 @@ function parentTexts(side: 'father' | 'mother', general: BreedingGeneral | null,
             pol: statOf(general, 'pol'),
             cha: statOf(general, 'cha'),
         }),
+    };
+}
+
+/**
+ * PROG-2-10037 結緣公式分項與小名揭曉入口（供提親流程呼叫，無寫死中文與 require）
+ */
+export function getBondingBreakdownEntry(
+    compatibilityK: number,
+    favorF: number,
+    sincerityBonus: number,
+    matchmakerBonus: number = 0,
+): { finalRate: number; lines: string[] } {
+    const { BondingSuccessService } = require('../../core/systems/BondingSuccessService');
+    const { I18nSystem } = require('../../core/systems/I18nSystem');
+    const i18n = I18nSystem.instance;
+    const bd = BondingSuccessService.calculateBondingProbability({
+        compatibilityK,
+        favorF,
+        sincerityBonus,
+        matchmakerBonus,
+    });
+    const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+    return {
+        finalRate: bd.finalRate,
+        lines: [
+            i18n.t('ui.bonding.breakdown.base', String(bd.base)),
+            i18n.t('ui.bonding.breakdown.compatibility', signed(bd.compatibility)),
+            i18n.t('ui.bonding.breakdown.favor', signed(bd.favor)),
+            i18n.t('ui.bonding.breakdown.sincerity', signed(bd.sincerity)),
+            i18n.t('ui.bonding.breakdown.matchmaker', signed(bd.matchmaker)),
+        ],
     };
 }

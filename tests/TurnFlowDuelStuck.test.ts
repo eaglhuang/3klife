@@ -1,4 +1,5 @@
 // @spec-source → PROG-2-9350（使用者實玩回報：單挑後結束回合鍵按不動）
+import { TroopType } from '../assets/scripts/shared/CommonEnums';
 import { TestSuite, assert } from './TestRunner';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -31,6 +32,7 @@ function setup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: an
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
     ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
+    ctrl.deployTroop(TroopType.Infantry, 1); // 一般戰結束回合需先有我方部隊
     const clock = new FakeClock();
     const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false };
     const bridge = { refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };

@@ -4,26 +4,28 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { SPINE_UNIT_POOL_MAX_PER_PATH, SpineUnitOverlay } from '../assets/scripts/battle/views/SpineGeneralOverlay';
-import { soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { battleTroopPreloadList, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const cc: Any = require('cc');
 
+let siblingCalls = 0; // PROG-2-10155：計算兄弟索引重排次數
 class FakeNode {
   public isValid = true; public active = true; public layer = 0; public parent: FakeNode | null = null;
-  public children: FakeNode[] = []; public index = 0; public scale = { x: 1, y: 1 }; public position = { x: 0, y: 0 };
+  public children: FakeNode[] = []; public index = 0; public scale = { x: 1, y: 1 }; public position = { x: 0, y: 0, z: 0 };
   private readonly components = new Map<unknown, unknown>();
   constructor(public name: string) {}
   addChild(node: FakeNode): void { node.parent = this; this.children.push(node); }
   getSiblingIndex(): number { return this.parent ? this.parent.children.indexOf(this) : 0; }
   addComponent(Type: new () => unknown): unknown { const c = new Type(); this.components.set(Type, c); return c; }
   getComponent(Type: unknown): Any { return this.components.get(Type) ?? null; }
-  setPosition(x: number, y: number): void { this.position = { x, y }; }
+  setPosition(x: number, y: number, z = 0): void { this.position = { x, y, z }; }
   setScale(x: number, y: number): void { this.scale = { x, y }; }
   /** 與 Cocos 相同：在父節點 children 內真的移動位置 */
   setSiblingIndex(i: number): void {
+    siblingCalls += 1;
     this.index = i;
     const list = this.parent?.children; if (!list) return;
     list.splice(list.indexOf(this), 1); list.splice(Math.max(0, Math.min(i, list.length)), 0, this);
@@ -39,13 +41,12 @@ class FakeVec4 {
   constructor(public x = 0, public y = 0, public z = 0, public w = 0) {}
   set(x: number, y: number, z: number, w: number): void { this.x = x; this.y = y; this.z = z; this.w = w; }
 }
-class FakeInstance { public flash = -1; setProperty(_n: string, v: FakeVec4): void { this.flash = v.x; } }
 class FakeMaterial { initialize(): void { /* 測試替身 */ } }
 class FakeEffectAsset {}
 class FakeSkeleton {
   public timeScale = 1; public color: FakeColor = new FakeColor(); public skin = 'default'; public skeletonData: unknown = null;
   public customMaterial: unknown = null; public premultipliedAlpha = true; public tracksCleared = 0; public setupPoseCount = 0;
-  public _materialCache: Record<string, FakeInstance> = { a: new FakeInstance(), b: new FakeInstance() };
+  public enableBatch = false;
   setAnimation(): { trackTime: number; delay: number } { return { trackTime: 0, delay: 0 }; }
   setSkin(name: string): void { this.skin = name; }
   clearTracks(): void { this.tracksCleared += 1; }
@@ -53,7 +54,8 @@ class FakeSkeleton {
   getCurrent(): null { return null; }
 }
 class FakeSkeletonData {}
-const skeletonData = { getRuntimeData: () => ({ findAnimation: (name: string) => ({ name }), findSkin: (name: string) => ({ name }) }) };
+let addRefs = 0, decRefs = 0;
+const skeletonData = { addRef: () => { addRefs += 1; }, decRef: () => { decRefs += 1; }, getRuntimeData: () => ({ findAnimation: (name: string) => ({ name }), findSkin: (name: string) => ({ name }) }) };
 
 /** 暫時把全域 cc 替身換成可驗疊層的版本，跑完還原，不影響其他 suite。 */
 function withStub<T>(fn: () => T): T {
@@ -72,7 +74,8 @@ function withStub<T>(fn: () => T): T {
   try { return fn(); } finally { for (const k of keys) cc[k] = saved[k]; }
 }
 
-const flashesOf = (skel: FakeSkeleton): number[] => Object.values(skel._materialCache).map(i => i.flash);
+/** PROG-2-10492：閃白強度夾帶在節點 z（enableBatch 的頂點世界 z），不再寫 per-instance uniform。 */
+const flashesOf = (node: FakeNode): number[] => [node.position.z];
 
 export function createSpineUnitPoolSuite(): TestSuite {
   const suite = new TestSuite('SpineUnitPool (戰場 Spine 節點物件池 PROG-2-9706)');
@@ -87,10 +90,11 @@ export function createSpineUnitPoolSuite(): TestSuite {
     const node = root.children.find(n => n.name === 'SpineUnit_a') as FakeNode;
     const skel = node.getComponent(cc.sp.Skeleton) as FakeSkeleton;
     assert.isTrue(skel.customMaterial instanceof FakeMaterial, '閃白材質已套上');
+    assert.isTrue(skel.enableBatch, '骨架開合批（頂點轉世界座標）');
     // 打到閃白：強度 > 0、顏色與造型被弄髒
     assert.isTrue(overlay.hit('a', 6, true, 10));
     overlay.update(1 / 60);
-    const painted = flashesOf(skel);
+    const painted = flashesOf(node);
     assert.isTrue(painted.every(f => f > 0), '受擊閃白強度應大於 0，實際 ' + painted.join(','));
     skel.color = new FakeColor(255, 120, 110, 255); skel.timeScale = 0; skel.skin = 'hand_mirror';
     node.setScale(-0.5, 0.5);
@@ -105,16 +109,64 @@ export function createSpineUnitPoolSuite(): TestSuite {
     const reused = root.children.find(n => n.name === 'SpineUnit_b');
     assert.isTrue(reused === node, '同 path 重用同一節點');
     assert.equals(1, root.children.length, '沒有多建節點');
-    assert.isTrue(flashesOf(skel).every(f => f === 0), 'u_flash 應歸零，實際 ' + flashesOf(skel).join(','));
+    assert.isTrue(flashesOf(node).every(f => f === 0), '閃白 z 應歸零，實際 ' + flashesOf(node).join(','));
     assert.isTrue(skel.color.r === 255 && skel.color.g === 255 && skel.color.b === 255, '顏色為白');
     assert.equals(1, skel.timeScale, 'timeScale 已還原');
     assert.equals('default', skel.skin);
     assert.isTrue(skel.tracksCleared >= 1 && skel.setupPoseCount >= 1, '動作清空並回到初始姿勢');
     assert.isTrue(node.active, '取出後啟用');
     overlay.update(0);
-    assert.isTrue(flashesOf(skel).every(f => f === 0), '再畫一格仍不殘留閃白');
+    assert.isTrue(flashesOf(node).every(f => f === 0), '再畫一格仍不殘留閃白');
     overlay.clear();
   }));
+
+  suite.test('戰前預載（PROG-2-10078）：載好骨架、預建一整隊節點進池、單位上場直接取用', async () => {
+    const root = new FakeNode('root');
+    let overlay: SpineUnitOverlay = null as unknown as SpineUnitOverlay;
+    addRefs = 0; decRefs = 0;
+    await withStub(() => { overlay = new SpineUnitOverlay(() => root as Any, () => 1); return overlay.preload([squadCfg, squadCfg]); });
+    assert.equals(1, overlay.preloadedCount(), '同路徑只載一份');
+    assert.equals(1, addRefs, '持有一份引用');
+    assert.equals(3, overlay.pooledCount(squadCfg.path), '帶頭者＋兩名隊員的節點已進池');
+    assert.isTrue(root.children.every(n => !n.active), '池內節點隱藏');
+  });
+
+  suite.test('預載後單位上場從池取節點、不多建；clear 釋放預載引用', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    addRefs = 0; decRefs = 0;
+    void overlay.preload([squadCfg]);
+    const pooled = [...root.children];
+    assert.equals(3, pooled.length);
+    overlay.sync('p1', squadCfg, 0, 0, 1, false, 0, true, 3); overlay.update(0);
+    assert.equals(3, root.children.length, '沒有多建節點');
+    assert.isTrue(pooled.every(n => n.active), '取出後啟用');
+    assert.equals(0, overlay.pooledCount(squadCfg.path));
+    overlay.clear();
+    assert.equals(1, decRefs, 'clear 釋放預載引用');
+    assert.equals(0, overlay.preloadedCount());
+  }));
+
+  suite.test('預載載入失敗不標記失敗、也不拋錯', async () => {
+    const root = new FakeNode('root');
+    let overlay: SpineUnitOverlay = null as unknown as SpineUnitOverlay;
+    await withStub(() => {
+      overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+      cc.resources = { load: (_p: string, _t: unknown, cb: (e: unknown, d: unknown) => void) => cb(new Error('缺檔'), null) };
+      return overlay.preload([squadCfg]);
+    });
+    assert.isFalse(overlay.hasFailed(squadCfg.path), '交給實際單位載入時再判斷後備');
+    assert.equals(0, overlay.preloadedCount());
+  });
+
+  suite.test('預載清單：敵方取 AI 兵種池、我方取手牌，同素材只留一筆（PROG-2-10078）', () => {
+    const list = battleTroopPreloadList(['cavalry', 'infantry', 'infantry'], [
+      { unitType: 'Cavalry', tacticId: 'tiger-tally-cavalry' }, { unitType: 'infantry', tacticId: 'tiger-tally-xian-zhen' }, { unitType: '' }, {},
+    ]);
+    const key = (t: { troop: string; isEnemy: boolean }): string => `${t.isEnemy ? 'e' : 'p'}:${t.troop}`;
+    assert.equals(['e:cavalry', 'e:infantry', 'p:cavalry', 'p:infantry'].join(), list.map(key).join(), '敵我各自一份、空卡略過');
+    assert.equals('tiger-tally-xian-zhen', list.find(t => key(t) === 'p:infantry')?.tallyTemplateId, '精銳外觀模板 id 帶進來');
+  });
 
   suite.test('小隊隊員一起回收與重用', () => withStub(() => {
     const root = new FakeNode('root');
@@ -128,7 +180,7 @@ export function createSpineUnitPoolSuite(): TestSuite {
     overlay.sync('s2', squadCfg, 0, 0, 1, false, 0, true, 3); overlay.update(0);
     assert.equals(3, root.children.length, '隊員節點全數重用');
     assert.isTrue(nodes.every(n => root.children.includes(n)));
-    for (const n of nodes) assert.isTrue(flashesOf(n.getComponent(cc.sp.Skeleton)).every(f => f === 0));
+    for (const n of nodes) assert.isTrue(flashesOf(n).every(f => f === 0));
     overlay.clear();
   }));
 
@@ -189,6 +241,47 @@ export function createSpineUnitPoolSuite(): TestSuite {
     assert.isTrue(idx('TileBuffMarker') < idx('SpineUnit_far') && idx('TileBuffMarker') < idx('SpineUnit_near'), '標記要在小兵底下，實際順序 ' + root.children.map(n => n.name).join(','));
     assert.isTrue(idx('DeployDust') < idx('SpineUnit_far'), '揚塵要在小兵底下');
     assert.isTrue(idx('SpineUnit_far') < idx('SpineUnit_near'), '畫面下方（靠近鏡頭）的小兵蓋在上面');
+    overlay.clear();
+  }));
+
+  suite.test('兄弟索引：順序沒變就不碰 setSiblingIndex；順序變了才重排且結果依落腳 y 由大到小', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    const ys: Record<string, number> = { a: 300, b: 200, c: 100, d: 150 };
+    const sync = (): void => { for (const id of Object.keys(ys)) overlay.sync(id, cfg, 0, ys[id], 1, false, 0, true, 1); };
+    sync(); overlay.update(0);
+    const order = (): string => root.children.map(n => n.name.replace('SpineUnit_', '')).join('');
+    const expected = (): string => Object.keys(ys).sort((p, q) => ys[q] - ys[p]).join('');
+    assert.equals(expected(), order());
+    siblingCalls = 0;
+    for (let i = 0; i < 30; i++) { sync(); overlay.update(1 / 60); }
+    assert.equals(0, siblingCalls, '順序沒變時 30 幀都不該呼叫 setSiblingIndex');
+    assert.equals(expected(), order());
+    // 兩個單位對調高度：必須重排
+    ys.c = 260; ys.d = 20;
+    sync(); overlay.update(1 / 60);
+    assert.isTrue(siblingCalls > 0, '順序變了要重排');
+    assert.equals(expected(), order());
+    siblingCalls = 0;
+    for (let i = 0; i < 10; i++) { sync(); overlay.update(1 / 60); }
+    assert.equals(0, siblingCalls, '重排後再次穩定又不碰');
+    // 移除單位：集合改變也要正確
+    overlay.remove('a');
+    overlay.update(1 / 60);
+    assert.isTrue(!root.children.some(n => n.name === 'SpineUnit_a' && n.isValid && n.active), '移除的單位不在場上');
+    overlay.clear();
+  }));
+
+  suite.test('兄弟索引：外部動過順序時，定期對齊（SORT_RESYNC_FRAMES）會拉回正確順序', () => withStub(() => {
+    const root = new FakeNode('root');
+    const overlay = new SpineUnitOverlay(() => root as Any, () => 1);
+    overlay.sync('a', cfg, 0, 300, 1, false, 0, true, 1);
+    overlay.sync('b', cfg, 0, 100, 1, false, 0, true, 1);
+    overlay.update(0);
+    const first = root.children[0];
+    first.setSiblingIndex(1); // 外部把順序弄反
+    for (let i = 0; i < 130; i++) overlay.update(1 / 60);
+    assert.equals('SpineUnit_a', root.children[0].name, '定期對齊後恢復 y 由大到小');
     overlay.clear();
   }));
 

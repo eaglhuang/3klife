@@ -16722,12 +16722,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_2980",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9843.md",
-    "title": "[PROG-2-9843] 戰法詳情子視窗補招式描述文字",
-    "category": "task"
-  },
-  {
     "id": "doc_task_2981",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-9845.md",
     "title": "[PROG-2-9845] 騎術系統與馬廄規格（ridingTier 三級、名駒、馬廄與配種）",
@@ -16929,6 +16923,2520 @@
     "id": "doc_task_3056",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-9990.md",
     "title": "[PROG-2-9990] 任務卡號跨 worktree／PR／commit 預約防撞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3057",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10001.md",
+    "title": "[PROG-2-10001] doc_id 不得沿用卡號與任務卡身分覆寫守門",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3058",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9951.md",
+    "title": "[PROG-2-9951] 首戰（encounter-001）新手穩贏調整",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3059",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9952.md",
+    "title": "[PROG-2-9952] 大廳選卡器（手動已選）缺關閉鈕與 Esc，出征編組收起時殘留",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3060",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9953.md",
+    "title": "[PROG-2-9953] 「推進一季」鈕移到大廳右下角（手機拇指位置，X-01 裁決）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3061",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9954.md",
+    "title": "[PROG-2-9954] 友誼值行為結算接進平常遊玩（第 8 框架實作）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3062",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9960.md",
+    "title": "[PROG-2-9960] 補齊 23 個戰場招式名（走 i18n）並統一趙雲奧義名為「龍膽·破軍」",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3063",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9961.md",
+    "title": "[PROG-2-9961] 火計／水計格子 VFX hook 接線（grid-fire、grid-water-ripple）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3064",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9962.md",
+    "title": "[PROG-2-9962] 戰場招式效果說明與類別標籤走 i18n",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3065",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9972.md",
+    "title": "[PROG-2-9972] 格子火焰 VFX 不播修正：格子 hook 改用有 prefab 的積木",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3066",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9973.md",
+    "title": "[PROG-2-9973] 戰鬥 HUD 與出陣畫面多語殘留（en／ja）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3067",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9989.md",
+    "title": "[PROG-2-9989] 計謀放不出來：沒起風時按鈕看似可按、點了只跳「發動失敗」",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3068",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9994.md",
+    "title": "[PROG-2-9994] 11/25 發版前 QA 修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3069",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9995.md",
+    "title": "[PROG-2-9995] 戰場單位倒下／被擊殺演出（漫畫式、無血腥）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3070",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9997.md",
+    "title": "[PROG-2-9997] 戰場 vfx-block 必須有 prefabPath 防回歸",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3071",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10005.md",
+    "title": "[PROG-2-10005] 虎牢關之戰固定起風（首戰張飛火計放得出來）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3072",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10003.md",
+    "title": "[PROG-2-10003] playtest 年循環「戰鬥 失敗；錯誤 1」根因與修正（QA 11/25）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3073",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9739.md",
+    "title": "[PROG-2-9739] 戰場攻擊特效：主將普攻依武器分音效、暴擊命中光、劍弓武將映射",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3074",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9956.md",
+    "title": "[PROG-2-9956] 文件更正：PROG-2-0165 btnDelegate 位置補註（戰鬥 ControlBar）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3075",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9959.md",
+    "title": "[PROG-2-9959] 騎兵部署落下特效、敵方紅方騎兵骨架與趙雲騎術 2/3 級騎馬外觀",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3076",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9993.md",
+    "title": "[PROG-2-9993] 接 spine-trial 騎乘輸出：manifest 同步工具、mounted-list 資料驅動、趙雲/呂布/關羽騎乘",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3077",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9998.md",
+    "title": "[PROG-2-9998] 戰場體驗修正：提示條與教學鈕離開棋盤、長坂坡敵我同色、血條不重疊（QA 11/25）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3078",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9999.md",
+    "title": "[PROG-2-9999] playtest-online --year 學府入學畫面找不到：查根因並修復（QA 11/25）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3079",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10007.md",
+    "title": "[PROG-2-10007] 推進一季 releaseNameplateFade 讀 null 崩潰",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3080",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10009.md",
+    "title": "[PROG-2-10009] 主將被派去大廳任務時改選其他可出戰武將並提示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3081",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10008.md",
+    "title": "[PROG-2-10008] 首戰主將不在名冊時還原起始主將，不再設為空（總PM 裁決方案①）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3082",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10010.md",
+    "title": "[PROG-2-10010] 首戰實玩探針：記錄天氣、試放計謀、量格子特效",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3083",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10014.md",
+    "title": "[PROG-2-10014] playtest-online 火計探針細分失敗原因、時間上限、已知環境錯誤白名單",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3084",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10015.md",
+    "title": "[PROG-2-10015] 計謀鈕與招式失敗提示走四語 i18n；軍心鼓舞全員滿血改提示沒有需要補血",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3085",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10016.md",
+    "title": "[PROG-2-10016] 武將詳情技能預覽只播音效與浮字（方案 C）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3087",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10019.md",
+    "title": "[PROG-2-10019] 年終守城玩家引導：進場提示、部署階段橫幅、未部署警告（四語 i18n）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3088",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10018.md",
+    "title": "[PROG-2-10018] 大廳小人臉部色彩變體與名牌防疊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3089",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10021.md",
+    "title": "[PROG-2-10021] 戰場受擊音效 light 層補變體：輪播避免連續重複、同幀節流",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3090",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10022.md",
+    "title": "[PROG-2-10022] 首年四季全程實玩腳本 playtest-online --full-year（逐季斷言）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3091",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10023.md",
+    "title": "[PROG-2-10023] 年終守城保底步兵卡與自動代打放行（AI 代為部署）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3092",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10024.md",
+    "title": "[PROG-2-10024] playtest-online --full-year 殘留浮層遮罩收窗與實跑驗證",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3094",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10028.md",
+    "title": "[PROG-2-10028] 戰場手感修正：揚塵粒子分散、掠奪跳字依序錯開、倒下擬聲字偏移",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3095",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10025.md",
+    "title": "[PROG-2-10025] 戰場單挑勝利／計謀橫幅不蓋 HUD 資訊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3096",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10026.md",
+    "title": "PROG-2-10026: 結緣透明加法、誠意累積與紅娘叩門保底",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3097",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10000.md",
+    "title": "PROG-2-10000: 親生子嗣登記缺口修補",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3098",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10032.md",
+    "title": "[PROG-2-10032] 線上整年驗收開機步驟改輪詢開始鈕並失敗即中止",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3099",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10027.md",
+    "title": "PROG-2-10027 實作年末榜單頒獎服務",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3100",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10033.md",
+    "title": "PROG-2-10033 吃醋三選項與三連霸「天下名門」徽章",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3101",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10029.md",
+    "title": "PROG-2-10029 實作血統天賦小名與成長拆解表",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3102",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10036.md",
+    "title": "PROG-2-10036 結緣公式分項 UI 與小名三段揭曉 ViewModel",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3104",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10035.md",
+    "title": "[PROG-2-10035] 大廳任務類視窗套用戰場結算風格（settle 皮膚家族）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3105",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10037.md",
+    "title": "PROG-2-10037 結緣公式分項與小名三段揭曉可玩 UI 元件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3106",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10038.md",
+    "title": "PROG-2-10038 吃醋三選項彈窗 UI 與 10033 i18n 補鍵",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3107",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10043.md",
+    "title": "[PROG-2-10043] 結緣提親機率面板與吃醋彈窗掛進遊戲",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3108",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10045.md",
+    "title": "[PROG-2-10045] 戰場 HUD／飄字打磨批次",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3109",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10046.md",
+    "title": "[PROG-2-10046] 年終頒獎典禮三幕式面板掛進遊戲",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3110",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10044.md",
+    "title": "PROG-2-10044 年終頒獎典禮三幕式 UI 元件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3111",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10031.md",
+    "title": "[PROG-2-10031] 揚塵再加大加深與獎勵跳字間距略放大",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3112",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10041.md",
+    "title": "[PROG-2-10041] 保底步兵券標示與弓兵放箭時機",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3113",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10049.md",
+    "title": "[PROG-2-10049] 吃醋選項 C 改銀兩獎勵（驗收合併 Antigravity 分支）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3114",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10050.md",
+    "title": "[PROG-2-10050] 年終典禮補完：分數公式、賞賜入帳、驚喜獎、NPC i18n、演出強化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3115",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10053.md",
+    "title": "[PROG-2-10053] 年終榜單玩家分數基底 600 調 850（PM 11/26 校準）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3116",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10054.md",
+    "title": "[PROG-2-10054] 年終典禮 Host 擋輸入實跑修正：playtest 認得典禮、護欄測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3117",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10055.md",
+    "title": "[PROG-2-10055] 驗收併入 Antigravity 血統第 3~5 年成長小事件資料與四語系（僅資料，尚未接程式）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3118",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10056.md",
+    "title": "[PROG-2-10056] 武將四件組美術交付（典韋、賈詡、後續依序）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3120",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10057.md",
+    "title": "[PROG-2-10057] 血統第 3~5 年成長小事件：資料載入器、schema 驗證與觸發／一次性邏輯（核心基礎調查）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3121",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10058.md",
+    "title": "[PROG-2-10058] 幼苗與親子資料基礎：開局送 7 歲幼苗、親子好感、小名碎片帳本、同窗好友旗標",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3123",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10059.md",
+    "title": "[PROG-2-10059] 年底結算接成長事件：待處理事件佇列存檔、resolveBloodlineEvent 結算",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3124",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10060.md",
+    "title": "[PROG-2-10060] 新手前 10～20 分鐘稽核小修：開場信按鈕、教學銀兩、結緣入口、任務牆獎勵提示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3125",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10062.md",
+    "title": "[PROG-2-10062] 首年目標清單：資料、追蹤、一次性領獎與大廳進度條",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3126",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10067.md",
+    "title": "[PROG-2-10067] 新手教學結束後第一個目標：出征鈕脈動＋史小境提示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3127",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10061.md",
+    "title": "[PROG-2-10061] 首戰教學浮窗移到左下角（資料驅動、避開拇指區與接戰區）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3128",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10070.md",
+    "title": "[PROG-2-10070] 子嗣成長事件彈窗＋親子談話按鈕（最小可玩）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3130",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10072.md",
+    "title": "[PROG-2-10072] 首戰節奏：預設 x2、縮短敵方回合等待、試玩腳本自動代打校正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3131",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10074.md",
+    "title": "[PROG-2-10074] 整年放招 0 次修正：計謀起手 20／火計 25、教學戰委任放招旁路、playtest 放招計數",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3133",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10075.md",
+    "title": "[PROG-2-10075] 同步騎馬匹 mounted-list（關羽）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3134",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10077.md",
+    "title": "[PROG-2-10077] 格擋音換成 Kenney impactMetal_light_001（CC0）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3135",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10064.md",
+    "title": "[PROG-2-10064] 新手開場點擊精簡：介紹合併自動長卷、六名將一頁亮相、SSR 揭曉加點擊提示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3136",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10073.md",
+    "title": "[PROG-2-10073] 戰前偵查面板：措辭降噪＋出征確認框疊字修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3137",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10068.md",
+    "title": "[PROG-2-10068] 首年前 2 季季報彈窗精簡：任務回報與市井奇遇併進信箱，任務詳情加白話導讀",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3138",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10092.md",
+    "title": "[PROG-2-10092] 季報信箱改名：信箱標題與入口走 i18n 四語系（PM 裁決 A）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3141",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10094.md",
+    "title": "[PROG-2-10094] 天下沙盤領地解鎖教學與挑戰賽培育指引規格（11/26 修訂）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3142",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10095.md",
+    "title": "[PROG-2-10095] 天下沙盤領地：第 2 年解鎖、搞笑教學、放置效果預覽（實作）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3143",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10096.md",
+    "title": "[PROG-2-10096] 名將挑戰賽卡片：培育期推薦與一鍵前往培育（實作）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3144",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10091.md",
+    "title": "[PROG-2-10091] 索引健檢：虎符族文件補列與 keep.summary 更新",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3145",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10078.md",
+    "title": "[PROG-2-10078] 戰場小兵 Spine 骨架預載與節點池預熱（騎兵出現延遲）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3146",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10079.md",
+    "title": "[PROG-2-10079] 戰場音效預載與同檔池化（馬蹄聲首次延遲）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3147",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10080.md",
+    "title": "[PROG-2-10080] 將軍專屬單一 HUD：合併兵種徽章與武將名牌、放大騎兵將領",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3150",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10101.md",
+    "title": "[PROG-2-10101] 獲得面板規格（RewardPresenter：任何人物／物品獲得的統一出口）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3151",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10102.md",
+    "title": "[PROG-2-10102] 實作：獲得面板 RewardPresenter＋AcquirePanelController 並改接任務回報／季報／轉蛋收尾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3155",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10106.md",
+    "title": "[PROG-2-10106] 年末典禮觀禮武將大頭像與熱鬧台詞掛載（資料驅動、性別參數）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3157",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10083.md",
+    "title": "[PROG-2-10083] 大廳小人台詞依武將性別換自稱（女將不再說某）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3161",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10090.md",
+    "title": "[PROG-2-10090] 大廳小人待出場疊在畫面邊緣點不到",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3164",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10098.md",
+    "title": "[PROG-2-10098] 姻緣單一流程規格：相親 → 提親 → 成婚 → 結緣（11/26 修訂）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3165",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10099.md",
+    "title": "[PROG-2-10099] 姻緣單一流程實作：狀態機、結緣守門、存檔遷移、姻緣面板、吃醋事件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3166",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10086.md",
+    "title": "[PROG-2-10086] playtest-online 整年實跑連鎖失敗：detached Frame 與大廳小人被擋根因修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3172",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10081.md",
+    "title": "[PROG-2-10081] 奧義 C 組音效接入戰場奧義施放（蓄力／爆發／收尾）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3174",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10105.md",
+    "title": "[PROG-2-10105] UI 規格：戰場軍勢糧草常駐顯示與出牌不足提示＋內政任務詳情單屏重排（使用者 11/27 回饋）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3175",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10104.md",
+    "title": "[PROG-2-10104] 實作：戰場軍勢糧草常駐顯示、卡片費用章與不足說明面板",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3176",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10108.md",
+    "title": "[PROG-2-10108] 實作：內政任務詳情單屏三欄重排與固定底部行動列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3178",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10100.md",
+    "title": "[PROG-2-10100] 洪流／水流關卡：水淹特效與卡住沉浮",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3179",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10109.md",
+    "title": "[PROG-2-10109] 台詞性別化第二批：老年自稱、AI prompt 與快取鍵、資料檔寫死自稱",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3180",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10113.md",
+    "title": "[PROG-2-10113] Antigravity 試玩三 bug",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3181",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10107.md",
+    "title": "[PROG-2-10107] 放招微調：士氣鼓舞 TP 20 免傷兵、首年主將補通用計謀加速 15、奧義門檻方案 A",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3184",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10111.md",
+    "title": "[PROG-2-10111] playtest character-intro-tabs 點名冊第一列沒開出人物介紹",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3185",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10115.md",
+    "title": "[PROG-2-10115] 名冊出現「敵軍」陣營武將",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3186",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10116.md",
+    "title": "[PROG-2-10116] 詳情表頭 enemy 標在野",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3187",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10117.md",
+    "title": "[PROG-2-10117] pre-commit 編碼檢查在缺 tools_node 的 worktree（mailbox 分支）改走內建檢查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3188",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10118.md",
+    "title": "[PROG-2-10118] 戰場部隊徽章避讓武將本體",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3190",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10127.md",
+    "title": "[PROG-2-10127] 年末典禮熱鬧感加強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3192",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10129.md",
+    "title": "[PROG-2-10129] 三彈窗掛武將頭像與台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3194",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10131.md",
+    "title": "[PROG-2-10131] 虎符卡乙版精簡與四階品階框（暗銅/銀/金/赤金）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3195",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10124.md",
+    "title": "[PROG-2-10124] 戰場右側 UI B0 缺陷：ui.ultimate.label 顯示原始 key、委任鈕字被截、寫死中文改 i18n",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3198",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10138.md",
+    "title": "[PROG-2-10138] 戰場七種戰法專屬特效（火水風回復加速鼓舞控制）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3199",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10146.md",
+    "title": "[PROG-2-10146] 武將介紹古文後接白話吐槽",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3200",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10150.md",
+    "title": "[PROG-2-10150] 每季小報：季末彈《本季大事記》搞笑小報（3 行大事＋武將吐槽，只用既有數據）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3203",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10141.md",
+    "title": "[PROG-2-10141] Toast 括號詞斷行修正（每行字數保守估算）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3210",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10133.md",
+    "title": "[PROG-2-10133] 戰場右側 UI B1 版面搬遷＋B2 統一按鈕元件＋B4 驗收",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3213",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10136.md",
+    "title": "[PROG-2-10136] 首場戰鬥新手提示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3214",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10137.md",
+    "title": "[PROG-2-10137] 戰後重點整理三條",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3215",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10160.md",
+    "title": "[PROG-2-10160] 武將白話吐槽補 en／ja 語系與王異性別修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3216",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10154.md",
+    "title": "[PROG-2-10154] 戰場：有 Spine／立繪時不載隱藏的 3D 主將模型",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3217",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10135.md",
+    "title": "[PROG-2-10135] 偵察面板戰法一鍵自動配置",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3218",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10155.md",
+    "title": "[PROG-2-10155] 戰場：每幀重排與徽章避讓改成有變動才算",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3221",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10156.md",
+    "title": "[PROG-2-10156] 戰場：VFX 表／池預熱／Spine 預載並行載入",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3224",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10157.md",
+    "title": "[PROG-2-10157] 戰場：騎兵 Spine 圖集重打包",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3227",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10153.md",
+    "title": "[PROG-2-10153] 年末頒獎典禮 A 版領獎台實作",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3229",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10164.md",
+    "title": "[PROG-2-10164] 修正偵察面板幫我換上兩個重現錯誤",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3232",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10165.md",
+    "title": "[PROG-2-10165] 修復 PROG-2-9307 結算窗暗幕測試：測試替身缺 getComponentInChildren（run-cli 既有失敗）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3234",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10163.md",
+    "title": "[PROG-2-10163] 守城回大廳自動接典禮",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3235",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10161.md",
+    "title": "[PROG-2-10161] 修正：任務詳情畫面寫死中文標籤改走 i18n 四語",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3237",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10168.md",
+    "title": "[PROG-2-10168] 修正：結緣面板喜訊結果文字與左下譜牒密考按鈕重疊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3238",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10166.md",
+    "title": "[PROG-2-10166] 任務詳情服務層投影文字走 i18n 四語",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3239",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10170.md",
+    "title": "[PROG-2-10170] 任務詳情情報區長文字自動加高，en／ja 不再壓到風險／提示列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3240",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10172.md",
+    "title": "[PROG-2-10172] 新手第一年樂趣四功能規格書",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3241",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10174.md",
+    "title": "[PROG-2-10174] 任務系統 en／ja／zh-CN 譯文校稿",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3242",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10177.md",
+    "title": "[PROG-2-10177] 新手第一年樂趣四功能實作",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3243",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10179.md",
+    "title": "[PROG-2-10179] 武將說溜嘴破綻語與言論圖鑑系統規格書",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3244",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10119.md",
+    "title": "[PROG-2-10119] 批次補舊 PROG 卡 frontmatter task_id（讓 ATM importer 可匯入）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3246",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10185.md",
+    "title": "[PROG-2-10185] FUN-02／03／04 實作",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3247",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10184.md",
+    "title": "[PROG-2-10184] 新世界觀改寫（純規格）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3250",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10186.md",
+    "title": "[PROG-2-10186] MYS-01 UI 碎片延伸四項",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3253",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10189.md",
+    "title": "[PROG-2-10189] 三題裁決寫入規格",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3255",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10140.md",
+    "title": "[PROG-2-10140] 趙雲奧義 roar 延後至衝擊點＋洪流水花改藍白",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3257",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10134.md",
+    "title": "[PROG-2-10134] 戰場音訊：小兵攻擊／受擊分兵種音效、戰場 BGM 三段、音效池與預載",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3258",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10188.md",
+    "title": "[PROG-2-10188] 武將生活化「Q 版社會」規格（純規格）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3260",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10191.md",
+    "title": "[PROG-2-10191] 使用者裁決寫入規格（純文件）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3261",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10192.md",
+    "title": "[PROG-2-10192] 回寫使用者 11/28 裁決",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3263",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10190.md",
+    "title": "[PROG-2-10190] 戰法分組音效",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3264",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10197.md",
+    "title": "[PROG-2-10197] 市井大街改照 v2 密集版（規格第 9、10 章）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3265",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10198.md",
+    "title": "[PROG-2-10198] Q 頭生活單挑有真實後果規格補件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3266",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10201.md",
+    "title": "[PROG-2-10201] 補完：大廳傭兵結義系統（條件清單、儀式演出、i18n、義兄弟羈絆預覽）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3269",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10200.md",
+    "title": "[PROG-2-10200] 日夜四季全域規則＋市井大街熱區裁定回寫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3270",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10203.md",
+    "title": "[PROG-2-10203] 武將生活系統四份規格審查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3272",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10207.md",
+    "title": "[PROG-2-10207] 補完：大廳結義 5 項（桃園盟約、割袍斷義、名酒宴飲、離隊留念、成長快照）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3273",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10213.md",
+    "title": "[PROG-2-10213] WP3 武將作息與喜好引擎",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3275",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10211.md",
+    "title": "[PROG-2-10211] WP5 日夜四季調色與疊層程式框架",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3280",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10209.md",
+    "title": "[PROG-2-10209] Q 動畫管理器核心＋基本動作片段",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3283",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10210.md",
+    "title": "[PROG-2-10210] WP2 頭上生活符號系統",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3285",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10212.md",
+    "title": "[PROG-2-10212] WP4 場景註冊表＋任意場景切換 UI",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3286",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10214.md",
+    "title": "[PROG-2-10214] 生活層第一個看得到的原型",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3289",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10216.md",
+    "title": "[PROG-2-10216] 11/28 使用者裁決回寫規格",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3290",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-9843.md",
+    "title": "[PROG-2-9843] 戰法詳情子視窗補招式描述文字",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3294",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10204.md",
+    "title": "[PROG-2-10204] 戰場結義效果：義兄弟同陣士氣＋生死相隨援護＋動態義兄弟合攻",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3295",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10219.md",
+    "title": "[PROG-2-10219] 生活層程式對齊 11/28 使用者裁決",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3297",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10217.md",
+    "title": "[PROG-2-10217] 羈絆戰場效果整併方案規格書",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3299",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10229.md",
+    "title": "[PROG-2-10229] 市井大街首訪任務",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3300",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10223.md",
+    "title": "[PROG-2-10223] 血統與結緣體驗強化四項",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3306",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10215.md",
+    "title": "[PROG-2-10215] 戰法音效回饋修正：回復／水淹",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3307",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10225.md",
+    "title": "[PROG-2-10225] 年末典禮觀眾台詞：第 4～5 名勉勵與結義彩蛋",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3308",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10233.md",
+    "title": "[PROG-2-10233] Q 頭表情系統核心",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3315",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10221.md",
+    "title": "[PROG-2-10221] 結義戰場效果補強：士氣整場常駐、生死相隨九宮格、傭兵結義 id 同一套",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3317",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10231.md",
+    "title": "[PROG-2-10231] 生活層 Q 頭兩人切磋",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3322",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10227.md",
+    "title": "[PROG-2-10227] 羈絆戰場效果整併實作：單一等級模型、兄弟齊心光環、九宮格合攻與援護",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3324",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10235.md",
+    "title": "[PROG-2-10235] 血統與結緣四項 UI 掛點與 GameSession 接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3325",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10236.md",
+    "title": "[PROG-2-10236] 武將技能特效盤點與第一批專屬特效",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3326",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10238.md",
+    "title": "[PROG-2-10238] 修正年末典禮結義彩蛋祝賀對象",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3328",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10239.md",
+    "title": "[PROG-2-10239] 戰場量測與打擊感 Juice",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3332",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10244.md",
+    "title": "[PROG-2-10244] 夫妻戰場合攻改 26%",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3333",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10240.md",
+    "title": "[PROG-2-10240] 武將技能特效第二批：減益／光聖／號令",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3334",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10243.md",
+    "title": "[PROG-2-10243] 戰場打擊感 Juice 第二批（閃白擊退、三段緩動、衝擊環、刀光殘影、輝光）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3337",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10248.md",
+    "title": "[PROG-2-10248] 戰場三份一頁規格草稿",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3340",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10246.md",
+    "title": "[PROG-2-10246] 武將天生戰法／奧義模板＋覆寫資料落地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3343",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10254.md",
+    "title": "[PROG-2-10254] 修 playtest-online 在 12:00 發版時失敗的 7 步",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3344",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10264.md",
+    "title": "[PROG-2-10264] 規格書：街上偶遇他國武將＋武將作息表",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3345",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10253.md",
+    "title": "[PROG-2-10253] 戰場技能補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3346",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10258.md",
+    "title": "[PROG-2-10258] 市井大街 Q 頭生活雛形",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3347",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10266.md",
+    "title": "[PROG-2-10266] 戰場小兵頭頂 HUD 改單行 A 款＋兵種剪影圖示＋戰場 draw call 量測與圖集合批＋頓格開關",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3348",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10269.md",
+    "title": "[PROG-2-10269] 修 #2811 第 6、9 項",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3349",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10271.md",
+    "title": "PROG-2-10271：方案 C — 結緣選角畫面顯示關係標籤與加成",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3352",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10250.md",
+    "title": "[PROG-2-10250] 戰場 draw call 合批（目標 <60）與頓格設定開關",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3353",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10270.md",
+    "title": "[PROG-2-10270] 戰場 Spine 多頁圖集執行期合併",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3354",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10278.md",
+    "title": "[PROG-2-10278] 規格書：生活層抓起放下",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3355",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10274.md",
+    "title": "基本資訊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3356",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10275.md",
+    "title": "PROG-2-10275：方案 B — 歷年榮譽牆核心資料模型與設定",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3357",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10284.md",
+    "title": "PROG-2-10284：方案 B 第二階段 — 歷年榮譽牆 COL 分頁 UI 掛載與存檔接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3358",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10283.md",
+    "title": "[PROG-2-10283] 規格書：家族傳承（選項二，廢除親生遺傳）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3360",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10279.md",
+    "title": "[PROG-2-10279] 市井大街 B 款 Q 大頭",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3361",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10296.md",
+    "title": "[PROG-2-10296] 傳承規格重寫（乾淨版）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3362",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10302.md",
+    "title": "[PROG-2-10302] 人物頁翻頁清單",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3363",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10301.md",
+    "title": "[PROG-2-10301] 武將生活 v3",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3364",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10307.md",
+    "title": "[PROG-2-10307] 命紋靈獸與生命共鳴（神階）規格書",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3368",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10289.md",
+    "title": "[PROG-2-10289] 戰場稽核修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3371",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10311.md",
+    "title": "[PROG-2-10311] 共用提示服務",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3374",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10280.md",
+    "title": "[PROG-2-10280] 十位武將 Q 版頭像",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3375",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10309.md",
+    "title": "[PROG-2-10309] 任務詳情縮小版收尾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3376",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10313.md",
+    "title": "[PROG-2-10313] 1128 傳承規格書整合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3377",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10319.md",
+    "title": "[PROG-2-10319] 生活技能 × 傳承循環",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3378",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10324.md",
+    "title": "[PROG-2-10324] 傳承規格書 PM 七項修補",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3379",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10325.md",
+    "title": "[PROG-2-10325] 學府怪答案（童言圖鑑）× 傳承爆發",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3381",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10327.md",
+    "title": "[PROG-2-10327] 待產期家庭小事件（首年第2季空窗補強）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3382",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10332.md",
+    "title": "[PROG-2-10332] 生活白因子戰場審查修訂與異想改 TP −1",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3386",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10293.md",
+    "title": "[PROG-2-10293] 兵種符號全遊戲一致",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3387",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10317.md",
+    "title": "[PROG-2-10317] 戰場視覺打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3388",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10322.md",
+    "title": "[PROG-2-10322] 戰敗結算加阿米敗戰小教學",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3390",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10331.md",
+    "title": "[PROG-2-10331] 戰場提示條接重要提示暗幕與橫幅層級優先序",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3391",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10334.md",
+    "title": "[PROG-2-10334] 待產家庭小事件：配對關窗補開＋母親文案白話",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3392",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10336.md",
+    "title": "[PROG-2-10336] 戰場放招節奏打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3393",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10337.md",
+    "title": "[PROG-2-10337] 修 SkillCastSfx 蓄力音效測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3394",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10340.md",
+    "title": "PROG-2-10340：honorWall 補進同步白名單",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3395",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10345.md",
+    "title": "[PROG-2-10345] 入學日女將保底＋司馬徽學府導師",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3396",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10353.md",
+    "title": "[PROG-2-10353] 生活技能深化（QLIFE-05）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3397",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10350.md",
+    "title": "[PROG-2-10350] 生活技能升級小成就卡＋作品",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3398",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10354.md",
+    "title": "[PROG-2-10354] 育嬰到傳承加分小彩頭規格書",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3399",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10343.md",
+    "title": "[PROG-2-10343] 生活技能接畫面",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3400",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10348.md",
+    "title": "[PROG-2-10348] 武將生活 v4：喜好作息＋情報找人",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3401",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10356.md",
+    "title": "[PROG-2-10356] 年終典禮與季報疊放順序",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3404",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10361.md",
+    "title": "[PROG-2-10361] 生活技能深化第一批（QLIFE-05 核心 1+2+3）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3406",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10374.md",
+    "title": "[PROG-2-10374] 市井生活場景首批樣稿：鐵匠鋪與鍛造插圖",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3407",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10363.md",
+    "title": "[PROG-2-10363] 戰場動態稽核修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3408",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10338.md",
+    "title": "[PROG-2-10338] 戰場 draw call 來源分解與優化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3409",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10347.md",
+    "title": "[PROG-2-10347] 閒置武將季初提案",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3410",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10368.md",
+    "title": "[PROG-2-10368] 武將主動求助事件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3411",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10386.md",
+    "title": "[PROG-2-10386] 主戰場 UI 規格書：戰場最下方輔助將領排（軍師／參謀官／後勤官）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3413",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10387.md",
+    "title": "[PROG-2-10387] 戰場 UI 第一批缺口",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3414",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10379.md",
+    "title": "[PROG-2-10379] 缺私有 Spine 素材時退回可見替代模型",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3415",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10380.md",
+    "title": "[PROG-2-10380] 武將年度願望",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3418",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10391.md",
+    "title": "[PROG-2-10391] 戰場底部輔助將領排",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3420",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10399.md",
+    "title": "[PROG-2-10399] task-lock reserve 拒絕環境預設身份（防孤兒預約）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3421",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10393.md",
+    "title": "[PROG-2-10393] 戰場天氣視覺層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3422",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10407.md",
+    "title": "[PROG-2-10407] 主戰場UI規格書分片",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3423",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10408.md",
+    "title": "[PROG-2-10408] 新手首敗援兵",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3435",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10427.md",
+    "title": "[PROG-2-10427] 新手首敗援兵後續",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3436",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10398.md",
+    "title": "[PROG-2-10398] 頂部軍師摘要條併入底排軍師槽",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3437",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10402.md",
+    "title": "PROG-2-10402：生活場景環境台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3438",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10423.md",
+    "title": "[PROG-2-10423] PlayerSave 傳承舊存檔遷移漏轉 roster／nurture 修補",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3439",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10438.md",
+    "title": "[PROG-2-10438] 生活場景台詞 en／ja 以 Sonnet 5.5 校對",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3440",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10431.md",
+    "title": "PROG-2-10431：生活技能目錄補到 50 項",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3441",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10437.md",
+    "title": "PROG-2-10437：生活技能八大分類名四語系",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3442",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10452.md",
+    "title": "[PROG-2-10452] 戰場天氣 R5：下雪與沙塵暴",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3443",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10436.md",
+    "title": "[PROG-2-10436] 戰場 UI 第一批（殼戰法灰態、名牌、陣地條、骨架清理、暫定數值）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3444",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10451.md",
+    "title": "[PROG-2-10451] 生活技能影響場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3445",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10453.md",
+    "title": "[PROG-2-10453] Spine 閃色材質降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3446",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10454.md",
+    "title": "[PROG-2-10454] 812x375 逐項截圖",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3447",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10455.md",
+    "title": "[PROG-2-10455] 人物頁「命・傳承」區塊資料層 ViewModel",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3449",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10461.md",
+    "title": "PROG-2-10461",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3450",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10459.md",
+    "title": "[PROG-2-10459] 戰場第三批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3451",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10456.md",
+    "title": "[PROG-2-10456] 生活技能補齊 50 項專屬場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3452",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10458.md",
+    "title": "[PROG-2-10458] 生命共鳴率來源白名單結算（R1-G／R1-C／R2）純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3453",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10463.md",
+    "title": "[PROG-2-10463] 學府傳承爆發（§6A）擲骰、重擲、第二段甦醒與畢業保底純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3454",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10464.md",
+    "title": "[PROG-2-10464] 命紋靈獸輪換、初陣揚名觸發與三段覺醒代碼純邏輯＋資料 JSON",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3455",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10476.md",
+    "title": "[PROG-2-10476] 生活技能代表圖正式路徑（6 項，承接 PR #2941）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3456",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10487.md",
+    "title": "[PROG-2-10487] master tests/run-cli.ts 既有 11 項失敗修復（存檔欄位、版號、zh-CN 鍵）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3483",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10526.md",
+    "title": "[PROG-2-10526] 測試修正：Perf10156 Spine 預載斷言對齊 master",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3484",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10472.md",
+    "title": "[PROG-2-10472] 幕府大廳新增生活入口按鈕（接既有生活場景）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3485",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10478.md",
+    "title": "[PROG-2-10478] 戰場首戰拖曳部署實機驗收、結束回合請先部署截圖、小兵錨點量測（PR #2946 補完）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3486",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10479.md",
+    "title": "[PROG-2-10479] 天下勢力圖讀取最新勢力（地圖資料即時化）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3487",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10480.md",
+    "title": "[PROG-2-10480] 季事件總線擴充：外交與軍事事件統一進演出佇列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3488",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10481.md",
+    "title": "[PROG-2-10481] 大廳中央地圖收到事件時鏡頭推近",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3489",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10482.md",
+    "title": "[PROG-2-10482] 天下勢力圖外交演出（結盟線、宣戰裂痕）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3490",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10483.md",
+    "title": "[PROG-2-10483] 天下勢力圖軍事演出（行軍箭頭、攻城、占領旗幟換色）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3491",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10484.md",
+    "title": "[PROG-2-10484] 生活地圖回大廳鈕覆蓋找人分頁（#2811 小豆回報）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3492",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10488.md",
+    "title": "[PROG-2-10488] 稀有度標籤與義子候選台詞撞句（小豆 #2811）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3493",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10490.md",
+    "title": "[PROG-2-10490] 戰場按鈕畫面／命中錯位真滑鼠回歸腳本與 UI 示意圖 v3",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3494",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10492.md",
+    "title": "[PROG-2-10492] 戰場 Spine 受擊閃色降 draw call",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3495",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10494.md",
+    "title": "[PROG-2-10494] 招式名橫幅垂直位置量測、812x375 沙塵暴可辨識度調校",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3496",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10496.md",
+    "title": "[PROG-2-10496] 學府教官現身與師承共鳴（版 B 純邏輯）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3497",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10497.md",
+    "title": "PROG-2-10497：生活技能場景台詞接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3498",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10515.md",
+    "title": "PROG-2-10515：騎馬武將畫面縮放對齊步行武將",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3499",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10517.md",
+    "title": "[PROG-2-10517] 學府師承共鳴光暈判定（包6 T3，純邏輯）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3507",
+    "path": "docs/tasks/academy-school-events-engine_task.md",
+    "title": "任務卡：academy-school-events-engine（PROG-2-10535）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3508",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10534.md",
+    "title": "[PROG-2-10534] 生活技能最小練習純邏輯引擎（包 5，依 #2970 草案）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3509",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10548.md",
+    "title": "[PROG-2-10548] 第六批生活場景：官署 gov_office",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3510",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10549.md",
+    "title": "[PROG-2-10549] 第六批生活場景：錢莊 mkt_bank",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3511",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10550.md",
+    "title": "[PROG-2-10550] 第六批生活場景：馬市 mkt_horse",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3512",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10551.md",
+    "title": "[PROG-2-10551] 第六批生活場景：棋館 edu_chess",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3513",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10552.md",
+    "title": "[PROG-2-10552] 第六批生活場景：竹林 out_bamboo",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3514",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10553.md",
+    "title": "[PROG-2-10553] 第六批生活場景：山洞 mtn_cave",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3515",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10545.md",
+    "title": "[PROG-2-10545] 結束回合一次回合數 1→3 查修",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3516",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10495.md",
+    "title": "[PROG-2-10495] 戰場底排武將主動技按鈕（方案 A）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3517",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10536.md",
+    "title": "[PROG-2-10536] 傳承繼承率與星數調整純邏輯",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3518",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10546.md",
+    "title": "[PROG-2-10546] 生活技能練習結算接進存檔（applyPracticeResult）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3519",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10570.md",
+    "title": "[PROG-2-10570] 生活場景背景：官署計略室",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3520",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10571.md",
+    "title": "[PROG-2-10571] 生活場景背景：官署庫房",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3521",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10572.md",
+    "title": "[PROG-2-10572] 生活場景背景：官署馬廄",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3522",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10573.md",
+    "title": "[PROG-2-10573] 生活場景背景：官署牢房",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3523",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10574.md",
+    "title": "[PROG-2-10574] 生活場景背景：市井當鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3524",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10575.md",
+    "title": "[PROG-2-10575] 生活場景背景：市井胭脂鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3525",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10557.md",
+    "title": "[PROG-2-10557] 部署額度用完自動結束回合提示與按鈕灰化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3526",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10558.md",
+    "title": "[PROG-2-10558] 家學空池補位、家門奇才與保底補抽（純邏輯）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3527",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10559.md",
+    "title": "[PROG-2-10559] 騎兵小兵 displayScale 0.10 改 0.17",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3528",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10560.md",
+    "title": "[PROG-2-10560] 底排主動技冷卻欄位規格同步（activeCooldown）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3529",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10501.md",
+    "title": "[PROG-2-10501] 生活場景美術：街坊大街",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3530",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10502.md",
+    "title": "[PROG-2-10502] 生活場景美術：酒館",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3531",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10503.md",
+    "title": "[PROG-2-10503] 生活場景美術：鐵匠鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3532",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10504.md",
+    "title": "[PROG-2-10504] 生活場景美術：學府",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3533",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10505.md",
+    "title": "[PROG-2-10505] 生活場景美術：渡口碼頭",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3534",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10506.md",
+    "title": "[PROG-2-10506] 生活場景美術：論道茶館",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3535",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10509.md",
+    "title": "[PROG-2-10509] 生活場景美術：點將台",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3536",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10510.md",
+    "title": "[PROG-2-10510] 生活場景美術：農地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3537",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10511.md",
+    "title": "[PROG-2-10511] 生活場景美術：兵營",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3538",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10512.md",
+    "title": "[PROG-2-10512] 生活場景美術：驛站",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3539",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10513.md",
+    "title": "[PROG-2-10513] 生活場景美術：城門",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3540",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10514.md",
+    "title": "[PROG-2-10514] 生活場景美術：戶外市集",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3541",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10518.md",
+    "title": "[PROG-2-10518] 生活場景美術：政事廳",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3542",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10519.md",
+    "title": "[PROG-2-10519] 生活場景美術：射箭場",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3543",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10520.md",
+    "title": "[PROG-2-10520] 生活場景美術：演武場",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3544",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10521.md",
+    "title": "[PROG-2-10521] 生活場景美術：客棧",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3545",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10522.md",
+    "title": "[PROG-2-10522] 生活場景美術：河畔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3546",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10523.md",
+    "title": "[PROG-2-10523] 生活場景美術：林間",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3547",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10528.md",
+    "title": "[PROG-2-10528] 生活場景美術：藥鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3548",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10529.md",
+    "title": "[PROG-2-10529] 生活場景美術：書房",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3549",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10530.md",
+    "title": "[PROG-2-10530] 生活場景美術：私塾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3550",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10531.md",
+    "title": "[PROG-2-10531] 生活場景美術：木匠鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3551",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10532.md",
+    "title": "[PROG-2-10532] 生活場景美術：裁縫鋪",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3552",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10533.md",
+    "title": "[PROG-2-10533] 生活場景美術：樂坊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3554",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10586.md",
+    "title": "[PROG-2-10586] 單挑規格書 §6 R1／TC-DUEL-07 修訂為棋盤正中央，補自動出陣門檻",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3555",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10562.md",
+    "title": "[PROG-2-10562] 戰場綠格在非 100% 縮放（DPR≠1）／非 16:9 視窗是否錯位：重現與量化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3556",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10564.md",
+    "title": "[PROG-2-10564] 戰場 HUD 提示與天氣標籤重疊修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3557",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10566.md",
+    "title": "[PROG-2-10566] 戰場 Spine 兵種圖集合併",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3558",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10567.md",
+    "title": "[PROG-2-10567] 戰場棋盤上移：棋盤與地板底圖同步縮放平移，最下排部署格不被底排蓋住",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3559",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10569.md",
+    "title": "[PROG-2-10569] 戰場結算視窗與戰報面板對規格缺口檢查並補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3560",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10576.md",
+    "title": "[PROG-2-10576] 戰報／結算視窗以規格為準對齊並修日誌首行被切",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3561",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10578.md",
+    "title": "[PROG-2-10578] 單挑站位改站棋盤格內（原場邊站位被 HUD 蓋住）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3562",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10579.md",
+    "title": "[PROG-2-10579] 自動（委任）模式主將不一開戰就衝去單挑（暫定規則）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3563",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10593.md",
+    "title": "[PROG-2-10593] 新手首敗援兵演出逐格驗收",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3564",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10537.md",
+    "title": "[PROG-2-10537] 生活場景六張背景圖接進 LifeProtoScene（PM 審查 1202f）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3565",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10581.md",
+    "title": "[PROG-2-10581] 手機橫式 812×375 戰場 UI 逐項驗收",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3566",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10583.md",
+    "title": "[PROG-2-10583] 虎符卡四狀態＋Locked 小標與單挑／奧義鈕字串走 i18n（U3＋U5）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3567",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10584.md",
+    "title": "[PROG-2-10584] 戰場手感 V1/V2/V9/V10",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3568",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10591.md",
+    "title": "[PROG-2-10591] 共用基底介面層（第 0 波）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3569",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10588.md",
+    "title": "[PROG-2-10588] 戰場手感 V4＋V5",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3570",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10594.md",
+    "title": "[PROG-2-10594] 生活技能 50 項資料載入與驗證（包 17 P17-01）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3571",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10595.md",
+    "title": "[PROG-2-10595] 傳承：主屬性→基礎奧義與父母同奧義合併",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3578",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10601.md",
+    "title": "[PROG-2-10601] 首敗援兵結算彈窗修改",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3579",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10600.md",
+    "title": "[PROG-2-10600] 高等級四類好處套用（包 17 P17-05）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3582",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10612.md",
+    "title": "[PROG-2-10612] 戰場結算 i18n 收尾",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3583",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10590.md",
+    "title": "[PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3585",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10618.md",
+    "title": "[PROG-2-10618] 包23 M2 P23-F01 勢力關係四軸模型（好感／仇恨／恩義／猜忌）純函式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3586",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10622.md",
+    "title": "[PROG-2-10622] P23-E01 錢包與府庫純模型",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3587",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10597.md",
+    "title": "[PROG-2-10597] 傳承：名師稱號 1/5/15 與年末榜純邏輯",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3588",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10598.md",
+    "title": "[PROG-2-10598] 傳承：開蒙禮守門（友誼、一男一女、每年 3 次）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3589",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10599.md",
+    "title": "[PROG-2-10599] 傳承：名將天賦弱化傳承純邏輯",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3590",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10616.md",
+    "title": "[PROG-2-10616] 包23 M2 P23-E04 物價公式純函式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3591",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10624.md",
+    "title": "[PROG-2-10624] P23-E02 掛單撮合純模型",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3593",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10615.md",
+    "title": "[PROG-2-10615] 戰場結算明細與一般勝敗橫幅 i18n",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3594",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10610.md",
+    "title": "[PROG-2-10610] 傳承：稀有天賦覺醒純邏輯（§3.3）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3595",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10611.md",
+    "title": "[PROG-2-10611] 傳承：師門成立條件與拜師選項去重（§7）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3596",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10625.md",
+    "title": "[PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3599",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
+    "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3600",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10632.md",
+    "title": "[PROG-2-10632] 包23 M2 P23-F03 每季結算骨架",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3604",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10631.md",
+    "title": "[PROG-2-10631] P23-E02 市場分成預設改府庫八成",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3605",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10628.md",
+    "title": "[PROG-2-10628] 包23 M2 武將市場買賣決策純函式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3606",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10629.md",
+    "title": "[PROG-2-10629] 包23 M2 黃金換糧草比率浮動",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3607",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10633.md",
+    "title": "[PROG-2-10633] P23-E03 季末發薪流程",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3608",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10634.md",
+    "title": "[PROG-2-10634] 812x375 戰場操作介面放大",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3610",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10636.md",
+    "title": "[PROG-2-10636] P23-E04 季末發薪糧草扣減",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3611",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10645.md",
+    "title": "[PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3617",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10647.md",
+    "title": "[PROG-2-10647] 傳承卡 A 開蒙流程接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3618",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10555.md",
+    "title": "[PROG-2-10555] 生活技能最小練習：可玩畫面原型（鍛造、釣魚）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3619",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10642.md",
+    "title": "[PROG-2-10642] 戰場畫面與場景盤點與優化（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3620",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
+    "title": "[PROG-2-10643] 戰場跳字重疊修復",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3624",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10663.md",
+    "title": "[PROG-2-10663] 師門成員名冊組裝純邏輯與師父候選去重呼叫端",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3629",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10662.md",
+    "title": "[PROG-2-10662] 傳承稱號接線純邏輯",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3631",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10665.md",
+    "title": "[PROG-2-10665] 呂玲綺新候選入庫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3632",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10650.md",
+    "title": "[PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3633",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10655.md",
+    "title": "[PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3634",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10667.md",
+    "title": "[PROG-2-10667] 提交 Cocos MCP 埠號 28113",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3636",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10684.md",
+    "title": "[PROG-2-10684] 黃月英四件組依 PM 退件意見修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3637",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10683.md",
+    "title": "[PROG-2-10683] 家族傳承雙層規格書納入分片管理",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3643",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10707.md",
+    "title": "[PROG-2-10707] 生活圈商店建築補完與布莊修正版",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3644",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10659.md",
+    "title": "[PROG-2-10659] 結算視窗多語排版：812x375 日文詞中斷行與獎勵列驗收",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3645",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10674.md",
+    "title": "[PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3646",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10678.md",
+    "title": "[PROG-2-10678] 年終頒獎典禮：點擊無法切換下一榜、第 4～5 名頭像遮字",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3647",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10679.md",
+    "title": "[PROG-2-10679] 戰後敵將台詞（敗北／勝利）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3648",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10698.md",
+    "title": "[PROG-2-10698] 修正開卡掃號：信箱提及與過期保留不再佔號",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3649",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10702.md",
+    "title": "PROG-2-10702 - PROG-2 taskflow profile and ATM 0.1.34 runner sync",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3650",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10704.md",
+    "title": "[PROG-2-10704] 貂蟬四件組重畫（生活圈後）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3651",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10705.md",
+    "title": "[PROG-2-10705] 夏侯氏四件組重畫（生活圈後）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3652",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10710.md",
+    "title": "PROG-2-10710 - Sync ATM 0.1.35 runner (Windows close fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3653",
+    "path": "docs/tasks/PROG-2-10669_task.md",
+    "title": "PROG-2-10669 敵方三星名將天生虎符與招降移交",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3654",
+    "path": "docs/tasks/reward-claim-grant-save_task.md",
+    "title": "任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3655",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10701.md",
+    "title": "[PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3656",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10712.md",
+    "title": "PROG-2-10712 戰場 i18n 稽核修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3659",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10713.md",
+    "title": "[PROG-2-10713] 生活圈缺件 11 家店鋪建築與道路配置",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3661",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10726.md",
+    "title": "PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3669",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10722.md",
+    "title": "[PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3671",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10697.md",
+    "title": "[PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3676",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10741.md",
+    "title": "[PROG-2-10741] 首戰教學戰跳過戰前偵查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3680",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10755.md",
+    "title": "[PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3690",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10770.md",
+    "title": "[PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3691",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
+    "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3701",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10793.md",
+    "title": "[PROG-2-10793] 生活技能焙茶器物插圖重畫",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3708",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
+    "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3738",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
+    "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3741",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10766.md",
+    "title": "[PROG-2-10766] 回合橫幅 i18n 與去抖不吞敵方回合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3742",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10649.md",
+    "title": "[PROG-2-10649] 武將介紹頁「傳承」頁（卡 C 第一部分）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3743",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10664.md",
+    "title": "[PROG-2-10664] 世家頁資料接線（卡 C 世家接線）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3744",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10687.md",
+    "title": "[PROG-2-10687] 傳承師配對持久化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3745",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10731.md",
+    "title": "PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix)",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3746",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10759.md",
+    "title": "[PROG-2-10759] 季度戰報橫幅與正文重疊（新手缺口小卡）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3747",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10762.md",
+    "title": "[PROG-2-10762] 紅顏池貨幣改召喚券（規格文件）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3748",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10769.md",
+    "title": "[PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3749",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10771.md",
+    "title": "[PROG-2-10771] 公開試玩版不得呼叫本機台詞中台（127.0.0.1:8765）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3750",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10772.md",
+    "title": "PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3751",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10775.md",
+    "title": "[PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3752",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10803.md",
+    "title": "[PROG-2-10803] 地形適性飄字敵方也顯示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3753",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10807.md",
+    "title": "[PROG-2-10807] 戰場兵種詳情面板部署後自動收合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3754",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10809.md",
+    "title": "[PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3755",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10740.md",
+    "title": "[PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3756",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10761.md",
+    "title": "[PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3757",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10797.md",
+    "title": "[PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3763",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
+    "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3764",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10829.md",
+    "title": "[PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3765",
+    "path": "docs/tasks/PROG-2-10826_task.md",
+    "title": "PROG-2-10826 戰報回合行英文仍是中文改走 i18n",
     "category": "task"
   }
 ]

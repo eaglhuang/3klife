@@ -84,19 +84,70 @@ function testBaseRefCardsInvisibleLocallyAreOccupied() {
   });
 }
 
-function testUnmergedBranchCommitMessageIsOccupied() {
-  withRepo(({ root }) => {
-    git(root, 'checkout', '-q', '-b', 'agent-b');
-    fs.writeFileSync(path.join(root, 'note.txt'), 'wip\n', 'utf8');
-    git(root, 'add', '-A');
-    git(root, 'commit', '-q', '-m', `feat: open ${PREFIX}-0007 for battle work`);
-    git(root, 'update-ref', 'refs/remotes/origin/agent-b', 'HEAD');
-    git(root, 'checkout', '-q', 'master');
-    git(root, 'branch', '-q', '-D', 'agent-b');
+function publishUnmergedBranch(root, name, commitMessage, mutate) {
+  git(root, 'checkout', '-q', '-b', name);
+  mutate();
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', commitMessage);
+  git(root, 'update-ref', `refs/remotes/origin/${name}`, 'HEAD');
+  git(root, 'checkout', '-q', 'master');
+  git(root, 'branch', '-q', '-D', name);
+}
 
-    assert.equal(guard.previewNextTaskId(root, PREFIX), `${PREFIX}-0008`);
+// A commit message that merely names a card id is a mention, not a claim.
+function testUnmergedCommitMessageMentionIsNotOccupied() {
+  withRepo(({ root }) => {
+    publishUnmergedBranch(root, 'agent-b', `feat: mention ${PREFIX}-0007 in message only`, () => {
+      fs.writeFileSync(path.join(root, 'note.txt'), 'wip\n', 'utf8');
+    });
+
+    assert.equal(guard.previewNextTaskId(root, PREFIX), `${PREFIX}-0002`);
+    const inspection = guard.inspectTaskId(root, `${PREFIX}-0007`);
+    assert.equal(inspection.occupied, false, JSON.stringify(inspection));
+    assert.equal(inspection.remoteSources.length, 0);
+  });
+}
+
+// A real card file or task-store id on an unmerged branch still occupies the
+// id, so a cross-branch collision keeps being refused.
+function testUnmergedBranchRealCardIsOccupied() {
+  withRepo(({ root }) => {
+    publishUnmergedBranch(root, 'agent-b', 'feat: add card 0007', () => {
+      writeCard(root, `${PREFIX}-0007`);
+    });
+    publishUnmergedBranch(root, 'agent-c', 'feat: register 0009 in store', () => {
+      const dir = path.join(root, 'docs', 'tasks', 'tasks-atm');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'tasks-atm-part-1.json'), `${JSON.stringify({ tasks: [{ id: `${PREFIX}-0009`, title: 'x' }] }, null, 2)}\n`, 'utf8');
+    });
+
+    assert.equal(guard.previewNextTaskId(root, PREFIX), `${PREFIX}-0010`);
     const inspection = guard.inspectTaskId(root, `${PREFIX}-0007`);
     assert.ok(inspection.remoteSources.some((source) => source.kind === 'unmerged-commit'), JSON.stringify(inspection));
+    assert.throws(() => guard.reserveTaskId(root, `${PREFIX}-0007`, 'agent-x'), /reservation collision/);
+    assert.ok(guard.inspectTaskId(root, `${PREFIX}-0009`).occupied, 'store id on unmerged branch occupies');
+  });
+}
+
+// Reservation-only locks past the TTL no longer occupy their id; fresh ones do.
+function testExpiredLocalReservationIsReleased() {
+  withRepo(({ root }) => {
+    const lockDir = path.join(root, '.task-locks');
+    fs.mkdirSync(lockDir, { recursive: true });
+    const writeLock = (id, lockedAt) => fs.writeFileSync(path.join(lockDir, `${id}.lock.json`), JSON.stringify({
+      taskId: id, agentName: 'old-agent', lockedAt, files: [], reservationOnly: true, reservationPrefix: PREFIX,
+    }), 'utf8');
+    const staleAt = new Date(Date.now() - 200 * 3600 * 1000).toISOString();
+    writeLock(`${PREFIX}-0040`, staleAt);
+    writeLock(`${PREFIX}-0031`, new Date().toISOString());
+
+    assert.equal(guard.inspectTaskId(root, `${PREFIX}-0040`).occupied, false, 'expired reservation released');
+    assert.equal(guard.inspectTaskId(root, `${PREFIX}-0031`).occupied, true, 'fresh reservation holds');
+    assert.equal(guard.previewNextTaskId(root, PREFIX), `${PREFIX}-0032`);
+
+    const reserved = guard.reserveTaskId(root, `${PREFIX}-0040`, 'new-agent');
+    assert.equal(reserved.agentName, 'new-agent');
+    assert.equal(guard.inspectTaskId(root, `${PREFIX}-0040`).locks[0].agentName, 'new-agent');
   });
 }
 
@@ -227,7 +278,11 @@ function testLandedIdWithSameNameReservationIsNotReissued() {
 function testLockAdapterReserveFullIdIsNotAPrefix() {
   withRepo(({ root }) => {
     const { LockAdapter } = require('../adapters/atm-3klife/lock-adapter');
-    const adapter = new LockAdapter({ projectRoot: root });
+    const adapter = new LockAdapter({
+      projectRoot: root,
+      lockDir: path.join(root, '.task-locks'),
+      taskCardDir: path.join(root, 'docs', 'agent-briefs', 'tasks'),
+    });
     const log = console.log;
     console.log = () => {};
     try {
@@ -244,8 +299,45 @@ function testLockAdapterReserveFullIdIsNotAPrefix() {
   });
 }
 
+// 2026-11-25 PM report: reservations from a deleted worktree, and a reserved
+// id that was unlocked without ever becoming a card, must not keep the id.
+function testAbandonedReservationsAreReleased() {
+  withRepo(({ base, root }) => {
+    const gone = path.join(base, 'deleted-worktree');
+    fs.mkdirSync(gone);
+    const ledger = path.join(root, '.git', occupancy.DEFAULT_POLICY.reservationLedgerFile);
+    occupancy.recordSharedReservation(root, { taskId: `${PREFIX}-0050`, agentName: 'codex' });
+    const data = JSON.parse(fs.readFileSync(ledger, 'utf8'));
+    data.reservations[0].worktree = gone.replace(/\\/g, '/');
+    fs.writeFileSync(ledger, JSON.stringify(data), 'utf8');
+    assert.equal(occupancy.listSharedReservations(root).length, 1);
+    fs.rmSync(gone, { recursive: true, force: true });
+    assert.equal(occupancy.listSharedReservations(root).length, 0, 'deleted worktree entry pruned');
+
+    const { LockAdapter } = require('../adapters/atm-3klife/lock-adapter');
+    const adapter = new LockAdapter({
+      projectRoot: root,
+      lockDir: path.join(root, '.task-locks'),
+      taskCardDir: path.join(root, 'docs', 'agent-briefs', 'tasks'),
+    });
+    const log = console.log;
+    console.log = () => {};
+    try {
+      const ticket = adapter.reserve(PREFIX, 'BattleExpert');
+      assert.ok(occupancy.listSharedReservations(root).some((entry) => entry.taskId === ticket.taskId));
+      adapter.unlock(ticket.taskId, 'BattleExpert');
+    } finally {
+      console.log = log;
+    }
+    occupancy.invalidateOccupancyCache();
+    assert.equal(occupancy.listSharedReservations(root).length, 0, 'unlocked reservation-only id released');
+  });
+}
+
 testBaseRefCardsInvisibleLocallyAreOccupied();
-testUnmergedBranchCommitMessageIsOccupied();
+testUnmergedCommitMessageMentionIsNotOccupied();
+testUnmergedBranchRealCardIsOccupied();
+testExpiredLocalReservationIsReleased();
 testPullRequestOccupancy();
 testSharedLedgerAcrossWorktreesAndSameAgent();
 testExplicitCollisionReturnsNextFreeId();
@@ -253,4 +345,5 @@ testLedgerTtlAndLandedPrune();
 testNonToplevelRootSkipsRemoteChecks();
 testLandedIdWithSameNameReservationIsNotReissued();
 testLockAdapterReserveFullIdIsNotAPrefix();
+testAbandonedReservationsAreReleased();
 console.log('[task-id-remote-occupancy.test] ok');

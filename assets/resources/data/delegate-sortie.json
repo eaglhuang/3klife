@@ -1,0 +1,6 @@
+{
+  "doc": "自動（委任）模式主將何時出陣單挑（PROG-2-10579，暫定規則，PM 可調）。主將不在開戰就衝：小兵交戰過半（雙方小兵血量損失佔雙方歷史最高血量合計 >= clashAttritionRate）或我方快輸（我方小兵血量佔雙方現存合計 <= losingShareRate）才出陣；原有主將血量門檻不變。算式在 core/systems/DelegateTactics。手動出陣不受影響。",
+  "enabled": true,
+  "clashAttritionRate": 0.5,
+  "losingShareRate": 0.35
+}

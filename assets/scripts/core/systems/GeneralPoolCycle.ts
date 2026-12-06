@@ -9,3 +9,18 @@ export function cyclePoolItem<T extends { id: string }>(pool: readonly T[], curr
     const n = pool.length;
     return pool[(((index + Math.trunc(step)) % n) + n) % n];
 }
+
+/** 人物頁開啟時傳入的翻頁清單：至少 2 人才有上一位／下一位可翻；未傳（null／undefined）一律視為不可翻。 */
+export function canCyclePool<T extends { id: string }>(pool: readonly T[] | null | undefined): boolean {
+    return !!pool && pool.length > 1;
+}
+
+/**
+ * 只在「開頁時傳入的清單」內翻頁；沒傳清單或只有 1 人回傳 null，
+ * 絕不退回全武將表（否則會翻到我方沒有的武將）。
+ */
+export function cycleNavPool<T extends { id: string }>(pool: readonly T[] | null | undefined, currentId: string | null | undefined, step: number): T | null {
+    if (!pool || !canCyclePool(pool)) return null;
+    if (!pool.some(item => item.id === currentId)) return null;
+    return cyclePoolItem(pool, currentId, step);
+}

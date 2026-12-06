@@ -19,7 +19,7 @@ export function createAutoPlaySuite(): TestSuite {
     const suite = new TestSuite('AutoPlay (自動代打 PROG-2-9707)');
 
     suite.test('文案常數：開啟／停止／跳過與使用者裁決一致', () => {
-        assert.equals('自動代打：由 AI 部署並逐回合交戰，再按一次自動可跳過演出', AUTO_PLAY_ON_LINE);
+        assert.equals('自動代打：由{@ui.guide.name}部署並逐回合交戰，再按一次自動可跳過演出', AUTO_PLAY_ON_LINE);
         assert.equals('自動代打已停止，交還指揮權', AUTO_PLAY_OFF_LINE);
         assert.equals('跳過演出，極速決戰結算', AUTO_PLAY_SKIP_LINE);
         assert.isTrue(AUTO_PLAY_NO_SORTIE_LINE.includes('沒有出征軍勢'));

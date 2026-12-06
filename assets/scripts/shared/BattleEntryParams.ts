@@ -19,6 +19,8 @@ export interface EncounterConfig {
   name: string;
   playerGeneralId: string;
   enemyGeneralId: string;
+  /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
+  enemyStrategistId?: string;
   terrain?: TerrainGrid;
   /** 對應 scene-backgrounds.json 中的 id，決定要顯示的背景圖 */
   backgroundId?: string;
@@ -121,7 +123,8 @@ export interface IBattleEntryParams {
 }
 
 /** 戰場頂部關卡標題：沿用版面字距，字與字之間留空格 */
-export function formatBattleStageTitle(name: string | undefined): string {
+export function formatBattleStageTitle(name: string | undefined, localizedName?: string): string {
+  if (localizedName) return localizedName;
   return Array.from((name ?? '').replace(/\s+/g, '')).join(' ');
 }
 
@@ -156,6 +159,8 @@ export const WEATHER_LABEL: Record<Weather, string> = {
   [Weather.Windy]: '大風',
   [Weather.Night]: '夜戰',
   [Weather.Thunder]: '雷暴',
+  [Weather.Snow]: '雪天',
+  [Weather.Sandstorm]: '沙塵',
 };
 
 const TACTIC_LABEL: Record<BattleTactic, string> = {
@@ -233,4 +238,11 @@ export function isTutorialBattle(clearedStageIds: readonly string[]): boolean {
  */
 export function firstBattleOpensLoadout(clearedStageIds: readonly string[], hasEncounter: boolean): boolean {
     return hasEncounter && isTutorialBattle(clearedStageIds);
+}
+
+/**
+ * 出陣前是否詢問戰前偵查（LVL-03）：教學戰直接開打、不跳偵查；一般關卡照舊詢問。
+ */
+export function shouldAskScoutBeforeSortie(clearedStageIds: readonly string[]): boolean {
+    return !isTutorialBattle(clearedStageIds);
 }

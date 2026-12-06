@@ -10,6 +10,7 @@ import {
   TerrainType,
 } from '../../core/config/Constants';
 import { TroopUnit } from '../../core/models/TroopUnit';
+import type { SummonSpec } from '../shared/SummonRule';
 import { BattleState } from '../models/BattleState';
 import { BattleCombatResolver } from './BattleCombatResolver';
 import { isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
@@ -81,6 +82,8 @@ export interface BattleSkillDispatcherContext {
   getUltimateSpecialRule?(ultimateId: string): UltimateSpecialRuleDef | null | undefined;
   /** 團隊回復的已損 HP 比例（PM 11/22）；未提供視為 0 */
   getUltimateTeamHealMissingRatio?(ultimateId: string): number | undefined;
+  /** 生成召喚物（PROG-2-10253）；未提供時召喚招式施放失敗 */
+  spawnSummon?(casterFaction: Faction, spec: SummonSpec, lane: number, depth: number, casterUnitId: string | null): TroopUnit | null;
 }
 
 /** 負責技能分發與執行上下文建立（seed tactic、direct skill、skill request 執行、context builder） */
@@ -190,10 +193,12 @@ export class BattleSkillDispatcher {
     let dispelled = 0;
     targets.forEach((t, i) => {
       if (params.dispel) {
+        const cleared: StatusEffect[] = [];
         for (const effect of dispelPick(t.effects)) {
-          svc.buff.removeBuff(t.id, effect);
-          dispelled++;
+          if (svc.buff.removeBuff(t.id, effect)) cleared.push(effect);
         }
+        dispelled += cleared.length;
+        if (cleared.length > 0) svc.event.emit(EVENT_NAMES.BuffCleansed, { unitId: t.id, effects: cleared, source: 'dispel' });
       }
       for (const effect of massDebuffStatusesFor(params, i)) {
         // 與單體 debuff 同規則：爆發免控、全隊抗性先判
@@ -239,7 +244,8 @@ export class BattleSkillDispatcher {
       }
       // 護盾不疊加：取較大者
       unit.shield = Math.max(unit.shield, o.shield);
-      for (const effect of o.cleansed) buff.removeBuff(unit.id, effect);
+      const cleared = o.cleansed.filter((effect) => buff.removeBuff(unit.id, effect));
+      if (cleared.length > 0) services().event.emit(EVENT_NAMES.BuffCleansed, { unitId: unit.id, effects: cleared, source: 'team-recover' });
     }
     if (outcomes.length) {
       services().event.emit(EVENT_NAMES.TeamRecovered, { faction: casterFaction, ultimateId, outcomes });
@@ -616,6 +622,7 @@ export class BattleSkillDispatcher {
       addFormationZone: (zone: FormationZone) => state.setFormationZone(zone),
       controlUnit: (unit: TroopUnit, casterFaction: Faction, turns: number) => state.controlUnit(unit, casterFaction, turns),
       reviveFallenFriendly: (casterFaction: Faction, hpRatio: number) => state.reviveFallenUnit(casterFaction, hpRatio),
+      spawnSummon: this.context.spawnSummon ? (casterFaction, spec, lane, depth, casterUnitId) => this.context.spawnSummon!(casterFaction, spec, lane, depth, casterUnitId) : undefined,
       addUnitDot: (unit: TroopUnit, ratio: number, turns: number) => {
         state.unitDots.set(unit.id, { unitId: unit.id, ratio, remainingTurns: turns });
         // PROG-2-9731：毒箭上身也送 BuffApplied（以前只寫狀態表，玩家看不到命中回饋）；由 BattleUIBridge 排進戰鬥動畫佇列
@@ -629,6 +636,7 @@ export class BattleSkillDispatcher {
       addUnitBurn: (unit: TroopUnit) => igniteUnit(state, unit),
       // 火計／水計的格子 hook（PROG-2-9960）：由 View 播 vfx-block 組合；純邏輯層只送事件
       emitGridVfx: (kind, cell) => services().event.emit(EVENT_NAMES.TacticGridVfx, { kind, lane: cell.lane, depth: cell.depth }),
+      emitTacticHit: (skillId, group, cells) => services().event.emit(EVENT_NAMES.TacticHitVfx, { skillId, group, cells }),
       applyDamage: (unit: TroopUnit, damage: number, casterFaction: Faction) => {
         const svc = services();
         combatResolver.applyUnitDamage(unit, damage, casterFaction, {

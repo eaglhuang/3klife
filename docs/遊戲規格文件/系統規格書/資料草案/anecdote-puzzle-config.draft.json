@@ -1,0 +1,60 @@
+{
+  "_note": "資料草案（ANEC 異聞拼圖）。非正式載入檔；正式檔為 assets/resources/data/anecdote-puzzle-config.json，缺欄位 fail-fast。PM 設計，待企劃審定。",
+  "specRef": "doc_spec_1542",
+  "puzzleSeconds": 15,
+  "dailyPickupCap": 3,
+  "seasonPickupCap": 20,
+  "clueStackCap": 30,
+  "guessCorrectBonus": { "clue": 1 },
+  "milestoneCorrect": [5, 15, 30],
+  "redeem": [
+    { "id": "pairHint", "cost": 2, "perSeason": 1, "effect": "showCompatibleSpouse" },
+    { "id": "eventHint", "cost": 2, "perSeason": 1, "effect": "previewNextSeasonEvent" },
+    { "id": "bondCatalyst", "cost": 3, "perSeason": 2, "perPairPerSeason": 1, "effect": "bondStepPlusOne" }
+  ],
+  "milestones": [
+    { "at": 5, "rewardId": "lineageCoverTint", "kind": "cosmetic", "once": true },
+    { "at": 15, "rewardId": "qHeadAccessory", "kind": "cosmetic", "genderSplit": true, "once": true },
+    { "at": 30, "rewardId": "storytellerNewSegment", "kind": "storytellerUnlock", "once": true, "owner": "QLIFE-05" }
+  ],
+  "types": [
+    { "id": "book_typo", "nameKey": "anec.type.book_typo", "source": "bookstall", "season": "any" },
+    { "id": "winter_dream", "nameKey": "anec.type.winter_dream", "source": "residence", "season": "winter" },
+    { "id": "odd_lot", "nameKey": "anec.type.odd_lot", "source": "thatchedHut", "season": "any" },
+    { "id": "whimsy_exam", "nameKey": "anec.type.whimsy_exam", "source": "academy", "season": "academyOnly" },
+    { "id": "battle_replay", "nameKey": "anec.type.battle_replay", "source": "battleRemains", "season": "any", "postBattleOnly": true }
+  ],
+  "puzzles": [
+    {
+      "id": "bt_001",
+      "type": "book_typo",
+      "options": [
+        { "role": "comic", "textKey": "anec.bt_001.comic" },
+        { "role": "decoy", "textKey": "anec.bt_001.decoy" },
+        { "role": "key", "textKey": "anec.bt_001.key" }
+      ],
+      "lines": { "correct": "anec.bt_001.line.correct", "wrongComic": "anec.bt_001.line.comic", "wrongDecoy": "anec.bt_001.line.decoy", "timeout": "anec.bt_001.line.timeout" }
+    },
+    {
+      "id": "wd_001",
+      "type": "winter_dream",
+      "options": [
+        { "role": "comic", "textKey": "anec.wd_001.comic" },
+        { "role": "decoy", "textKey": "anec.wd_001.decoy" },
+        { "role": "key", "textKey": "anec.wd_001.key" }
+      ],
+      "lines": { "correct": "anec.wd_001.line.correct", "wrongComic": "anec.wd_001.line.comic", "wrongDecoy": "anec.wd_001.line.decoy", "timeout": "anec.wd_001.line.timeout" }
+    },
+    {
+      "id": "ol_001",
+      "type": "odd_lot",
+      "options": [
+        { "role": "comic", "textKey": "anec.ol_001.comic" },
+        { "role": "decoy", "textKey": "anec.ol_001.decoy" },
+        { "role": "key", "textKey": "anec.ol_001.key" }
+      ],
+      "lines": { "correct": "anec.ol_001.line.correct", "wrongComic": "anec.ol_001.line.comic", "wrongDecoy": "anec.ol_001.line.decoy", "timeout": "anec.ol_001.line.timeout" }
+    }
+  ],
+  "_puzzleQuota": "每類至少 12 題，草案先示意 3 題（bt_001、wd_001、ol_001）；whimsy_exam 與 battle_replay 待補。"
+}
