@@ -1,5 +1,6 @@
 // @spec-source → NPC人性化規格書.md (doc_spec_0176)；PROG-2-1429 依建檔紀錄補標出處
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+import { readNpcBrainEnv, resolveNpcBrainBaseUrl } from './NpcBrainEndpoint';
 
 export interface NpcKeywordOption {
     keywordKey: string;
@@ -136,38 +137,14 @@ export interface NpcDialogueKeywordSelection extends NpcKeywordOption {
     category: string;
 }
 
-/** 本機開發用的 NPC 台詞服務位址（只在本機頁面或明確指定時使用） */
-export const LOCAL_NPC_BRAIN_BASE_URL = 'http://127.0.0.1:8765';
-
-/**
- * 決定 NPC 台詞服務端點（缺口 17）。
- * - 網址帶 `?npcBrain=<url>`：明確指定，使用該位址。
- * - 頁面在 localhost／127.0.0.1／[::1]／*.localhost：本機開發，使用 LOCAL_NPC_BRAIN_BASE_URL。
- * - 其餘（公開試玩版等）：回傳 null，不發任何請求，呼叫端改用內建台詞後備。
- */
-export function resolveNpcBrainBaseUrl(loc: { hostname?: string; search?: string } | null | undefined): string | null {
-    if (!loc) return null;
-    try {
-        const explicit = new URLSearchParams(loc.search ?? '').get('npcBrain');
-        if (explicit && explicit.trim()) return explicit.trim().replace(/\/$/, '');
-    } catch {
-        // 網址參數解析失敗就略過，改判斷主機名稱
-    }
-    const host = (loc.hostname ?? '').toLowerCase();
-    const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1' || host.endsWith('.localhost');
-    return isLocal ? LOCAL_NPC_BRAIN_BASE_URL : null;
-}
-
-function currentPageLocation(): { hostname?: string; search?: string } | null {
-    const g = globalThis as { location?: { hostname?: string; search?: string } };
-    return g.location ?? null;
-}
-
 export class NpcDialogueService {
-    /** null＝未設定端點（公開版預設）：所有請求直接失敗，呼叫端走內建台詞後備 */
-    private _baseUrl: string | null = resolveNpcBrainBaseUrl(currentPageLocation());
+    /** 空字串＝未設定中台（公開試玩版）：不發任何請求，呼叫端走本地後備。 */
+    private _baseUrl = resolveNpcBrainBaseUrl(readNpcBrainEnv());
 
-    public get baseUrl(): string | null { return this._baseUrl; }
+    /** 是否有可用的中台位址；false 時所有請求直接失敗、不送網路。 */
+    public isConfigured(): boolean {
+        return this._baseUrl.length > 0;
+    }
 
     public setBaseUrl(baseUrl: string): void {
         const normalized = baseUrl.trim().replace(/\/$/, '');
@@ -299,8 +276,7 @@ export class NpcDialogueService {
 
     private _requestJson<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
         if (!this._baseUrl) {
-            // 未設定端點：不發請求、不寫警告，直接失敗讓呼叫端用內建台詞
-            return Promise.reject(new Error('[NpcDialogueService] 未設定台詞服務端點，改用內建台詞'));
+            return Promise.reject(new Error('[NpcDialogueService] 未設定中台位址，略過請求'));
         }
         const url = `${this._baseUrl}${path}`;
         return new Promise<T>((resolve, reject) => {

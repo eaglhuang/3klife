@@ -239,3 +239,10 @@ export function isTutorialBattle(clearedStageIds: readonly string[]): boolean {
 export function firstBattleOpensLoadout(clearedStageIds: readonly string[], hasEncounter: boolean): boolean {
     return hasEncounter && isTutorialBattle(clearedStageIds);
 }
+
+/**
+ * 出陣前是否詢問戰前偵查（LVL-03）：教學戰直接開打、不跳偵查；一般關卡照舊詢問。
+ */
+export function shouldAskScoutBeforeSortie(clearedStageIds: readonly string[]): boolean {
+    return !isTutorialBattle(clearedStageIds);
+}
