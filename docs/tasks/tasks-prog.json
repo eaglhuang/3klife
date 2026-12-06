@@ -24205,7 +24205,7 @@
       "title": "戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行",
       "owner": "ClaudeCode_claude-opus-5-5",
       "priority": "P2",
-      "status": "in-progress",
+      "status": "in-review",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-06",
@@ -24229,7 +24229,7 @@
         "assets/scripts/battle/shared/AutoEndTurnHint.ts",
         "tests/AutoEndTurnHint.test.ts"
       ],
-      "notes": "2026-12-06 | 狀態: in-progress | 驗證: pending（未實機驗，建置另排） | 變更: 軍勢歸零改同列警示三角；出陣鈕鎖定改單行 duelButtonLabel | 阻塞: 無",
+      "notes": "2026-12-06 | 狀態: in-review | 驗證: tsc 0 錯；單元測試 11372 passed；compute-gate standard 13/14 通過（1 警告）；未實機驗 | 變更: 草稿 PR #3200 | 阻塞: 實機截圖待建置驗收",
       "brief": {
         "style": "classic",
         "label": "",
@@ -24264,8 +24264,9 @@
   ],
   "summary": {
     "done": 397,
-    "in_progress": 31,
+    "in_progress": 30,
     "open": 118,
-    "total": 546
+    "total": 546,
+    "in_review": 0
   }
 }
