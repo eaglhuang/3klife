@@ -19488,7 +19488,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3798",
+    "id": "doc_task_3797",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10860.md",
+    "title": "[PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3810",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
     "title": "[PROG-2-10874] 戰場天氣視覺補強",
     "category": "task"
