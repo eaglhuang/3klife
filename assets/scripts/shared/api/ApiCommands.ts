@@ -32,7 +32,6 @@ export const API_COMMANDS = Object.freeze({
     'item.ledger': { kind: 'query', revGuard: false },
     'shop.sell': { kind: 'cmd', revGuard: false },
     'shop.sell.prices': { kind: 'query', revGuard: false },
-    'market.list.add': { kind: 'cmd', revGuard: false },
     'market.list.sell': { kind: 'cmd', revGuard: false },
     'market.list.query': { kind: 'query', revGuard: false },
     'reward.roll': { kind: 'cmd', revGuard: false },

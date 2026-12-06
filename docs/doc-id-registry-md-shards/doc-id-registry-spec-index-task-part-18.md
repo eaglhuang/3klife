@@ -124,4 +124,17 @@
 | `doc_task_3800` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
 | `doc_task_3801` | docs/tasks/PROG-2-10901_task.md | PROG-2-10901 武將成品庫存接季末自動掛單並扣貨 |
 | `doc_task_3802` | docs/tasks/PROG-2-10918_task.md | PROG-2-10918 武將每季生活成品入庫 |
+| `doc_task_3811` | docs/tasks/PROG-2-10937_task.md | PROG-2-10937 生活經濟審查修正 |
+| `doc_task_3812` | docs/agent-briefs/tasks/PROG/PROG-2-10854.md | [PROG-2-10854] 武將季末自動掛單與掛單只讀檢視（資料層，無畫面） |
+| `doc_task_3813` | docs/agent-briefs/tasks/PROG/PROG-2-10860.md | [PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大 |
+| `doc_task_3814` | docs/agent-briefs/tasks/PROG/PROG-2-10862.md | [PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點 |
+| `doc_task_3815` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
+| `doc_task_3816` | docs/agent-briefs/tasks/PROG/PROG-2-10870.md | [PROG-2-10870] 生活練習接入市井大街採買小玩法（裝籃） |
 | `doc_task_3817` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
+| `doc_task_3818` | docs/agent-briefs/tasks/PROG/PROG-2-10916.md | [PROG-2-10916] 生活經濟實作對照 PM 暫定裁決 |
+| `doc_task_3819` | docs/agent-briefs/tasks/PROG/PROG-2-10923.md | [PROG-2-10923] 黃金換糧草區間分離與食材逐項糧草值 |
+| `doc_task_3820` | docs/tasks/PROG-2-10872_task.md | PROG-2-10872 生活線 i18n 缺漏補齊與硬寫字串盤點 |
+| `doc_task_3821` | docs/tasks/PROG-2-10900_task.md | PROG-2-10900 市井市民對話氣泡補 UI_2D 層 |
+| `doc_task_3822` | docs/tasks/PROG-2-10921_task.md | PROG-2-10921 模組邊界修正：core 不再依賴 ui |
+| `doc_task_3826` | docs/tasks/PROG-2-10851_task.md | PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算 |
+| `doc_task_3827` | docs/agent-briefs/tasks/PROG/PROG-2-10898.md | [PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決） |

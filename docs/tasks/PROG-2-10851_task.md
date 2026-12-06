@@ -6,7 +6,7 @@ owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
 started_at: 2026-12-06T12:05:00+08:00
-doc_id: doc_task_3773
+doc_id: doc_task_3826
 ---
 
 # PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算
