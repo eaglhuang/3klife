@@ -395,7 +395,7 @@ export class ActionCommandComposite extends CompositePanel {
             ? markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds)
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
-        this.ultimateSelectPopup!.show(skills);
+        this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
