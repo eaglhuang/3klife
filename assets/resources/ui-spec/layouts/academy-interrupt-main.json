@@ -21,6 +21,17 @@
     "children": [
       {
         "type": "panel",
+        "name": "AcademyInterruptBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.interrupt.backdrop.bg"
+      },
+      {
+        "type": "panel",
         "name": "AcademyInterruptCard",
         "widget": {
           "vCenter": true,
@@ -28,7 +39,7 @@
         },
         "width": 900,
         "height": 640,
-        "skinSlot": "nurture.graduation.card.bg",
+        "skinSlot": "academy.interrupt.card.bg",
         "children": [
           {
             "type": "label",
