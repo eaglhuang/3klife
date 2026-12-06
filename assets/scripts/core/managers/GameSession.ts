@@ -404,6 +404,10 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 };
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
+import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
+import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
+import autoListingData from '../../../resources/data/general-auto-listing.provisional.json';
+import tradeDecisionData from '../../../resources/data/general-trade-decision.provisional.json';
 /** 練習結算結果＋成品入庫意圖（productGrant 為 null 表示不入庫；寫庫存由呼叫端走 api.cmd('item.grant')） */
 export type ApplyPracticeWithGrant = ApplyPracticeOutcome & { productGrant: { itemId: string; count: number } | null };
 import { RelationEventLedger } from '../systems/RelationEvents';
@@ -7602,6 +7606,35 @@ export class GameSession implements AcademyRecordPort {
         this._marketListings = merged.listings;
         if (merged.added.length > 0 && this._autoSave && this._save) void this.save();
         return merged.added.length;
+    }
+
+    /**
+     * 季末武將自動掛單（生活經濟落差表第 5 項，PROG-2-10897）：依 provisional 參數規劃後經 applySeasonEndListings 寫入掛單表。
+     * 回傳本季實際新增筆數。generals 為空時仍會有商人補位掛單（規則見 general-trade-decision）。
+     */
+    public planSeasonEndListings(generals: readonly TradeGeneral[]): number {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const goods: TradeGoodRef[] = Array.from(DEFAULT_LIFE_GOODS.values()).map((good) => ({
+            itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG),
+            category: good.category,
+            basePrice: good.basePrice,
+        }));
+        const ctx: TradeContext = {
+            season,
+            treasuryGrain: this._military.food,
+            overrides: {},
+            listings: this._marketListings,
+            city: { cityId: 'home', specialties: [], priceOffset: {} },
+            goods,
+        };
+        const planned = planSeasonEndAutoListing(
+            generals,
+            ctx,
+            parseTradeDecisionParams(tradeDecisionData),
+            parseAutoListingParams(autoListingData),
+            createSeededRng(`auto-listing:${season}`),
+        );
+        return this.applySeasonEndListings(planned.listings);
     }
 
     /**

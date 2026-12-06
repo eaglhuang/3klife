@@ -19044,6 +19044,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3598",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md",
+    "title": "[PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3599",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
     "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
@@ -19119,12 +19125,6 @@
     "id": "doc_task_3620",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
     "title": "[PROG-2-10643] 戰場跳字重疊修復",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3598",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md",
-    "title": "[PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件",
     "category": "task"
   },
   {
@@ -19314,9 +19314,21 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3702",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10795.md",
+    "title": "[PROG-2-10795] 市井大街店面小玩法接進主遊戲（4 家，#3116 移植）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3708",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
     "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3712",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10815.md",
+    "title": "[PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店",
     "category": "task"
   },
   {
@@ -19428,27 +19440,15 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3763",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
-    "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3702",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10795.md",
-    "title": "[PROG-2-10795] 市井大街店面小玩法接進主遊戲（4 家，#3116 移植）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3712",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10815.md",
-    "title": "[PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3762",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10830.md",
     "title": "[PROG-2-10830] 市井大街 Q 版市民層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3763",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
+    "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
     "category": "task"
   },
   {
@@ -19473,6 +19473,12 @@
     "id": "doc_task_3773",
     "path": "docs/tasks/PROG-2-10851_task.md",
     "title": "PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3789",
+    "path": "docs/tasks/PROG-2-10897_task.md",
+    "title": "PROG-2-10897 季末武將自動掛單接上換季流程",
     "category": "task"
   }
 ]
