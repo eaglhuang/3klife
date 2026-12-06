@@ -1,0 +1,297 @@
+{
+  "schema": "life-shop-games.v2",
+  "note": "市井大街店面小玩法（移植自 #3116 雛型，文案與數值暫定）。鍵為市井大街場景 id；文字一律走 i18n key。skill＝熟練度寫入的生活技能（null＝無對應技能，不寫熟練度）；bundleId＝銀兩與物品走共用獎勵框架（reward-config.json）；prof＝熟練度，經 GameSession.applyLifeSkillPractice 入帳並沿用每季練習次數。",
+  "shops": {
+    "mkt_smithy": {
+      "game": "timing",
+      "lineKey": "life.shop_game.mkt_smithy.line",
+      "helpKey": "life.shop_game.mkt_smithy.help",
+      "good": [
+        42,
+        58
+      ],
+      "ok": [
+        30,
+        70
+      ],
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_SMITHY_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_smithy.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_SMITHY_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_smithy.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_SMITHY_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_smithy.msg.bad"
+        }
+      },
+      "skill": "smithing"
+    },
+    "mkt_tailor": {
+      "game": "sequence",
+      "lineKey": "life.shop_game.mkt_tailor.line",
+      "helpKey": "life.shop_game.mkt_tailor.help",
+      "colorKeys": [
+        "life.shop_game.color.red",
+        "life.shop_game.color.blue",
+        "life.shop_game.color.yellow",
+        "life.shop_game.color.black"
+      ],
+      "length": 4,
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TAILOR_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_tailor.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TAILOR_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_tailor.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TAILOR_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_tailor.msg.bad"
+        }
+      },
+      "skill": null
+    },
+    "mkt_inn": {
+      "game": "match",
+      "lineKey": "life.shop_game.mkt_inn.line",
+      "helpKey": "life.shop_game.mkt_inn.help",
+      "rooms": [
+        {
+          "nameKey": "life.shop_game.inn.room.a",
+          "tags": [
+            "window",
+            "quiet"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.b",
+          "tags": [
+            "hotwater",
+            "stairs"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.c",
+          "tags": [
+            "airy",
+            "spacious"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.d",
+          "tags": [
+            "quiet",
+            "hotwater"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.e",
+          "tags": [
+            "window",
+            "airy"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.f",
+          "tags": [
+            "stairs",
+            "spacious"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.g",
+          "tags": [
+            "spacious",
+            "window"
+          ]
+        },
+        {
+          "nameKey": "life.shop_game.inn.room.h",
+          "tags": [
+            "quiet",
+            "airy"
+          ]
+        }
+      ],
+      "tagKeys": {
+        "window": "life.shop_game.tag.window",
+        "quiet": "life.shop_game.tag.quiet",
+        "hotwater": "life.shop_game.tag.hotwater",
+        "stairs": "life.shop_game.tag.stairs",
+        "airy": "life.shop_game.tag.airy",
+        "spacious": "life.shop_game.tag.spacious"
+      },
+      "rounds": 3,
+      "boardSize": 6,
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_INN_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_inn.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_INN_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_inn.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_INN_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_inn.msg.bad"
+        }
+      },
+      "skill": "cooking_brew"
+    },
+    "mkt_bookshop": {
+      "game": "reorder",
+      "lineKey": "life.shop_game.mkt_bookshop.line",
+      "helpKey": "life.shop_game.mkt_bookshop.help",
+      "volumeKeys": [
+        "life.shop_game.volume.1",
+        "life.shop_game.volume.2",
+        "life.shop_game.volume.3",
+        "life.shop_game.volume.4"
+      ],
+      "thr": {
+        "good": 3,
+        "max": 6
+      },
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_BOOKSHOP_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_bookshop.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_BOOKSHOP_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_bookshop.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_BOOKSHOP_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_bookshop.msg.bad"
+        }
+      },
+      "skill": "chess_art"
+    },
+    "mkt_teahouse": {
+      "game": "pour",
+      "skill": "music_tea",
+      "lineKey": "life.shop_game.mkt_teahouse.line",
+      "helpKey": "life.shop_game.mkt_teahouse.help",
+      "cap": 100,
+      "good": [
+        80,
+        94
+      ],
+      "ok": [
+        66,
+        100
+      ],
+      "amount": [
+        11,
+        21
+      ],
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_teahouse.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_teahouse.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_teahouse.msg.bad"
+        }
+      }
+    },
+    "mkt_grocery": {
+      "game": "pack",
+      "skill": null,
+      "lineKey": "life.shop_game.mkt_grocery.line",
+      "helpKey": "life.shop_game.mkt_grocery.help",
+      "cap": 10,
+      "ratio": {
+        "good": 0.95,
+        "ok": 0.8
+      },
+      "items": [
+        {
+          "nameKey": "life.shop_game.pack.item.rice",
+          "w": 2,
+          "v": 4
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.salt",
+          "w": 3,
+          "v": 5
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.cloth",
+          "w": 4,
+          "v": 8
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.jar",
+          "w": 3,
+          "v": 6
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.dried",
+          "w": 2,
+          "v": 7
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.straw",
+          "w": 2,
+          "v": 3
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.tea",
+          "w": 1,
+          "v": 4
+        },
+        {
+          "nameKey": "life.shop_game.pack.item.pot",
+          "w": 5,
+          "v": 9
+        }
+      ],
+      "gain": {
+        "good": {
+          "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_GOOD",
+          "prof": 3,
+          "msgKey": "life.shop_game.mkt_grocery.msg.good"
+        },
+        "ok": {
+          "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_OK",
+          "prof": 2,
+          "msgKey": "life.shop_game.mkt_grocery.msg.ok"
+        },
+        "bad": {
+          "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_BAD",
+          "prof": 1,
+          "msgKey": "life.shop_game.mkt_grocery.msg.bad"
+        }
+      }
+    }
+  }
+}
