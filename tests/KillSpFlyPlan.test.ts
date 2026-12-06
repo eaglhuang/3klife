@@ -5,6 +5,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     DEFAULT_KILL_SP_FLY,
     KILL_SP_POOL_HARD_CAP,
+    KillSpPulseBase,
     KillSpSlotPool,
     parseKillSpFlyConfig,
     killSpParticleCount,
@@ -12,6 +13,7 @@ import {
     resolveKillSpMode,
     sampleKillSpPath,
 } from '../assets/scripts/battle/shared/KillSpFlyPlan';
+import { bindKillSpTarget, killSpTarget, releaseKillSpTarget } from '../assets/scripts/battle/shared/KillSpTargetRegistry';
 
 export function createKillSpFlyPlanSuite(): TestSuite {
     const suite = new TestSuite('KillSpFlyPlan');
@@ -91,6 +93,47 @@ export function createKillSpFlyPlanSuite(): TestSuite {
         assert.isFalse(readReduceMotionPref('{"hitStop":true}'), '缺欄位預設關');
         assert.isFalse(readReduceMotionPref(null), 'null 預設關');
         assert.isFalse(readReduceMotionPref('{壞掉'), '壞格式預設關');
+    });
+
+    suite.test('脈動基準：連續十次擊殺（每次都從放大中的 scale 進來）後，scale 仍回到原基準', () => {
+        const base = new KillSpPulseBase();
+        const node = {}; // 同一個節點身分
+        const k = 1.5;
+        let scale = { x: 1, y: 1, z: 1 };
+        for (let i = 0; i < 10; i++) {
+            // 下一次擊殺到來時，上一次脈動可能仍在放大中，scale 停在峰值
+            const b = base.baseFor(node, scale);
+            assert.equals(1, b.x, `第 ${i + 1} 次擊殺的基準 x 不應被放大值汙染`);
+            assert.equals(1, b.y, `第 ${i + 1} 次擊殺的基準 y 不應被放大值汙染`);
+            // pulseSpBar 會先把 scale 還原為基準，再放大到峰值（尚未縮回，模擬連續擊殺）
+            scale = { x: b.x * k, y: b.y * k, z: b.z };
+        }
+        // 最後一次脈動結束（縮回基準）後，之後讀到的基準仍是原始值
+        const finalBase = base.baseFor(node, { x: 1, y: 1, z: 1 });
+        assert.equals(1, finalBase.x, '結束後基準 x 不變');
+        assert.equals(1, finalBase.y, '結束後基準 y 不變');
+    });
+
+    suite.test('脈動基準：節點重新綁定（owner 換了）才重新記錄基準', () => {
+        const base = new KillSpPulseBase();
+        const first = {}, second = {};
+        assert.equals(1, base.baseFor(first, { x: 1, y: 1, z: 1 }).x, '第一個節點記錄 1');
+        assert.equals(1, base.baseFor(first, { x: 9, y: 9, z: 9 }).x, '同節點沿用既有基準');
+        assert.equals(2, base.baseFor(second, { x: 2, y: 2, z: 1 }).x, '換節點重新記錄');
+        base.reset();
+        assert.equals(3, base.baseFor(second, { x: 3, y: 3, z: 1 }).x, 'reset 後重新記錄');
+    });
+
+    suite.test('SP 環登記：解除時只清自己的節點；已被新節點覆寫則不清', () => {
+        const oldNode = {} as never, newNode = {} as never;
+        bindKillSpTarget(oldNode);
+        bindKillSpTarget(newNode); // 新面板重新綁定
+        releaseKillSpTarget(oldNode); // 舊面板銷毀
+        assert.isTrue(killSpTarget.node === newNode, '舊面板銷毀不應清掉新登記');
+        releaseKillSpTarget(newNode);
+        assert.isTrue(killSpTarget.node === null, '自己的節點解除後清空');
+        releaseKillSpTarget(null); // 空值不拋錯
+        assert.isTrue(killSpTarget.node === null, '空值解除維持 null');
     });
 
     return suite;

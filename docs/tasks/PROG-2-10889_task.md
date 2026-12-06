@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10889
 title: 擊殺時 SP 飛入（光點沿弧線飛入 SP 條，抵達時脈動）
-status: in-review
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
@@ -32,3 +32,4 @@ doc_id: doc_task_3787
 
 ## notes
 - 2026-12-07 | in-review | tsc 0 錯；run-cli ALL PASS 11417；compute-gate quick 4/4 通過 | 擊殺 SP 飛入（KillSpFlyIn＋KillSpFlyPlan＋資料檔）；減少動態偏好讀取併入 BattleSettingsView（已列豁免）；順帶修 cutinSupport.ts 既有 [...values()] 違規 | 待實機：光點對準 SP 環、手機只脈動；減少動態尚無設定 UI
+- 2026-12-07 | done | 審查修正：脈動基準只記錄一次（KillSpPulseBase）、脈動前停舊 tween 並還原基準；ActionCommandComposite onDestroy 只清自己登記的 SP 環節點（releaseKillSpTarget）；registry 移除 PROG-2-10864 的 doc_task_3788（屬 #3230），--check-collisions 無碰撞；新增單元測試 3 組 | 擊殺 SP 飛入審查修正

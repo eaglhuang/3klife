@@ -5,13 +5,14 @@
  * 「減少動態」或低畫質（手機）時只做 SP 條脈動，不飛光點。參數在 data/battle-kill-sp-fly.json。
  * 座標是畫面層（uiRoot）座標，與 BattleJuiceFx 同一套。
  */
-import { Color, Graphics, Node, UITransform, Vec3, isValid, sys, tween } from 'cc';
+import { Color, Graphics, Node, Tween, UITransform, Vec3, isValid, sys, tween } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { killSpTarget } from '../shared/KillSpTargetRegistry';
 import {
     DEFAULT_KILL_SP_FLY,
     KillSpFlyConfig,
+    KillSpPulseBase,
     KillSpSlotPool,
     Point2,
     parseKillSpFlyConfig,
@@ -45,6 +46,7 @@ export class KillSpFlyIn {
     private dirty = false;
     /** 光點全部飛完後才觸發的脈動倒數（只脈動、不飛時為 flightSec）；< 0 代表沒有待脈動。 */
     private pulseIn = -1;
+    private readonly pulseBase = new KillSpPulseBase();
     private readonly isMobile = sys.isMobile;
 
     constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {
@@ -151,11 +153,17 @@ export class KillSpFlyIn {
         this.dirty = true;
     }
 
-    /** SP 條微脈動：放大再縮回，基準大小取抵達當下的 scale，結束後還原。 */
+    /**
+     * SP 條微脈動：放大再縮回。基準 scale 只記錄一次（見 KillSpPulseBase）；
+     * 每次脈動前先停掉該節點上的舊 tween 並還原基準，連續擊殺不會累積放大。
+     */
     private pulseSpBar(): void {
         const target = killSpTarget.node;
         if (!target || !isValid(target)) return;
-        const base = target.scale.clone();
+        const b = this.pulseBase.baseFor(target, target.scale);
+        Tween.stopAllByTarget(target);
+        target.setScale(b.x, b.y, b.z);
+        const base = new Vec3(b.x, b.y, b.z);
         const k = this.cfg.pulse.scale;
         const half = this.cfg.pulse.sec / 2;
         const big = new Vec3(base.x * k, base.y * k, base.z);

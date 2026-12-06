@@ -166,3 +166,28 @@ export function readReduceMotionPref(raw: string | null | undefined): boolean {
         return false;
     }
 }
+
+/**
+ * SP 條脈動的基準 scale。同一節點只在第一次脈動時記錄，之後一律沿用，
+ * 避免連續擊殺時把尚在放大中的 scale 當成基準（會越放越大、結束後停在較大尺寸）。
+ */
+export class KillSpPulseBase {
+    private owner: object | null = null;
+    private base: Point3 = { x: 1, y: 1, z: 1 };
+
+    /** 回傳本次脈動要還原的基準 scale（副本）。owner 換了（重新綁定）才會重新記錄。 */
+    public baseFor(owner: object, current: Point3): Point3 {
+        if (this.owner !== owner) {
+            this.owner = owner;
+            this.base = { x: current.x, y: current.y, z: current.z };
+        }
+        return { ...this.base };
+    }
+
+    /** 節點銷毀或解除綁定時呼叫，下次脈動重新記錄。 */
+    public reset(): void {
+        this.owner = null;
+    }
+}
+
+export interface Point3 { x: number; y: number; z: number }
