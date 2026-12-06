@@ -11,11 +11,13 @@
 import { existsSync } from 'fs';
 import { resolve } from 'path';
 import { assert, TestSuite } from './TestRunner';
+import type { Node } from 'cc';
 import {
     STREET_CIVILIAN_DATA,
     frameRgb,
     pickLine,
     qheadTexturePath,
+    setLayerRecursive,
     stepWalkState,
 } from '../assets/scripts/ui/life/cocos/LifeStreetCivilianLayer';
 import type { WalkState } from '../assets/scripts/ui/life/cocos/LifeStreetCivilianLayer';
@@ -70,6 +72,24 @@ export function createLifeStreetCivilianSuite(): TestSuite {
         const next = stepWalkState(start, 0.2, BAND, WALK);
         assert.isFalse(next.moving, '走動滿 walkSec 後應停留');
         assert.equals(0, next.t, '換態後計時歸零');
+    });
+
+    suite.test('UI_2D 層：遞迴設到所有子孫（含延後建立的泡泡與其 Text 子節點）', () => {
+        // 只用到 layer 與 children，以一般物件組樹，避開 cc stub 沒有樹狀 API 的限制
+        type Fake = { layer: number; children: Fake[] };
+        const leaf = (): Fake => ({ layer: 0, children: [] });
+        const bubble: Fake = { layer: 0, children: [leaf()] };
+        const root: Fake = { layer: 0, children: [{ layer: 0, children: [leaf(), leaf()] }, bubble] };
+        setLayerRecursive(root as unknown as Node, 5);
+        const all: Fake[] = [];
+        const walk = (n: Fake): void => {
+            all.push(n);
+            n.children.forEach(walk);
+        };
+        walk(root);
+        assert.equals(6, all.length);
+        assert.equals(5, Math.min(...all.map((n) => n.layer)));
+        assert.equals(5, Math.max(...all.map((n) => n.layer)));
     });
 
     suite.test('框色：女粉紅 FF7DAF、男淺藍 78BEFF，資料檔與規則一致', () => {
