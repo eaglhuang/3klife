@@ -665,7 +665,7 @@
     },
     {
       "id": "good_jade_carving",
-      "skillId": "carving",
+      "skillId": "jade_carving",
       "category": "craft",
       "basePrice": 40,
       "grainValue": 0,
@@ -678,7 +678,7 @@
     },
     {
       "id": "good_paper_making",
-      "skillId": "calligraphy",
+      "skillId": "paper_making",
       "category": "craft",
       "basePrice": 35,
       "grainValue": 0,
