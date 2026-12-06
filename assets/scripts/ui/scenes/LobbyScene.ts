@@ -60,6 +60,7 @@ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
+import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
@@ -7740,7 +7741,10 @@ export class LobbyScene extends Component {
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
         }
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], payrollLines) };
+        // 季末武將自動掛單（PROG-2-10897）：成品庫存來源未定，先以空名單規劃（商人補位掛單仍會產生）；新增筆數併進同一段季報
+        const listingAdded = session.planSeasonEndListings([]);
+        const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...payrollLines, ...listingLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

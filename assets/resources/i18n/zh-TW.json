@@ -4175,6 +4175,7 @@
   "ui.payroll.reason.grain": "糧草不足",
   "ui.payroll.warned": "{0} 忠誠偏低仍欠薪，下季若還欠薪可能離開",
   "ui.payroll.departed": "{0} 因長期欠薪憤而下野",
+  "ui.listing.season.added": "市井掛單 {0} 筆上架市場",
   "ui.payroll.config_failed": "季末發薪參數讀取失敗，本季略過發薪",
   "ui.treasury.summary": "府庫 {0} 金｜下季薪 −{1} 金",
   "ui.treasury.not_built": "府庫尚未建立",
