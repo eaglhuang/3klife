@@ -34,6 +34,7 @@ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import { duelButtonLabel } from '../../battle/shared/AutoEndTurnHint';
+import { killSpTarget } from '../../battle/shared/KillSpTargetRegistry';
 
 const { ccclass, property } = _decorator;
 
@@ -260,6 +261,8 @@ export class ActionCommandComposite extends CompositePanel {
         // SP 環 Sprite（fillRange 由事件驅動）
         const spRingNode = binder.getNode('SpRing');
         this._spRingSprite = spRingNode?.getComponent(Sprite) ?? null;
+        // 擊殺 SP 飛入的抵達點（KillSpFlyIn）；只登記節點，不改這裡的任何表現
+        killSpTarget.node = spRingNode ?? null;
 
         this._ultLabel      = binder.getLabel('UltLabel');
         this._spPctLabel    = binder.getLabel('SpPctLabel');
