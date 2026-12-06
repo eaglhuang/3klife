@@ -1,0 +1,27 @@
+{
+  "schema": "life-skill-high-level-perks.v1",
+  "id": "LIFE_SKILL_HIGH_LEVEL_PERKS",
+  "provisional": true,
+  "seasonPracticeLimitPerGeneral": 3,
+  "advancedRoguelikeUnlockLv": 3,
+  "tiers": {
+    "Lv3": {
+      "unlocksExclusiveDialogue": true,
+      "domesticBonusPct": 5,
+      "battleMinorBonusPct": 0,
+      "inheritableToChild": false
+    },
+    "Lv4": {
+      "unlocksExclusiveDialogue": true,
+      "domesticBonusPct": 10,
+      "battleMinorBonusPct": 2,
+      "inheritableToChild": false
+    },
+    "Lv5": {
+      "unlocksExclusiveDialogue": true,
+      "domesticBonusPct": 15,
+      "battleMinorBonusPct": 4,
+      "inheritableToChild": true
+    }
+  }
+}
