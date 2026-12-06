@@ -213,6 +213,8 @@
   "status.buff_hp": "生命强化",
   "status.curse": "诅咒",
   "battle.round": "回合",
+  "battle.log.turn": "回合更新：第 {0} 回合，粮草 {1}{2}",
+  "battle.log.wisdom": "，智谋 {0}",
   "battle.deploy": "部署",
   "battle.end_turn": "结束回合",
   "battle.hud.turn": "第 {0} 回合",
