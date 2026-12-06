@@ -201,7 +201,16 @@ export function createBattleRightUiB1Suite(): TestSuite {
         const col = find(json('assets/resources/ui-spec/layouts/strategist-hud-main.json').root, 'WisdomColumn');
         assert.equals(280, col.width);
         assert.equals(36, col.height);
-        assert.isTrue(col.widget.top >= 88, '在頂欄下方');
+        // PROG-2-10842：智謀條移到指令座（計謀鈕）正上方，與計謀點數成組；不再在右上頂欄
+        assert.equals(undefined, col.widget.top, '不再錨在頂欄');
+        assert.equals(12, col.widget.right, '右緣與指令座對齊');
+        const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
+        const colRect = rectIn(col, 1920, 1080);
+        const dockRect = rectIn(dock, 1920, 1080);
+        assert.isFalse(overlap(colRect, dockRect), '智謀條不與指令座相交');
+        assert.isTrue(colRect.y + colRect.h <= dockRect.y, '智謀條在指令座上方');
+        assert.isTrue(dockRect.y - (colRect.y + colRect.h) <= 16, '與指令座上緣相距不超過 16');
+        assert.isTrue(colRect.x >= 0 && colRect.x + colRect.w <= 1920, '不出畫面');
         const name = find(col, 'WisdomText'), value = find(col, 'WisdomValue');
         assert.equals('battle.hud.wisdom', name.textKey);
         assert.isTrue(name.height <= col.height && value.height <= col.height, '字壓在條內');

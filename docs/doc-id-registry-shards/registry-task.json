@@ -19426,5 +19426,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
     "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3764",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10842.md",
+    "title": "[PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3765",
+    "path": "docs/tasks/PROG-2-10826_task.md",
+    "title": "PROG-2-10826 戰報回合行英文仍是中文改走 i18n",
+    "category": "task"
   }
 ]
