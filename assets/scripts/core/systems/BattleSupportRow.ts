@@ -41,7 +41,10 @@ export interface BattleSupportRowConfig {
     fullMinSlotPx: number;
     /** 單槽寬（螢幕 px）達到此值用精簡版，低於改僅頭像 */
     compactMinSlotPx: number;
-    /** 空槽收合後的寬（螢幕 px）：空槽只留小圖示，釋放的寬讓給已編入的槽（PROG-2-10919，後續 backlog 13） */
+    /**
+     * 空槽收合後的寬（螢幕 px）：空槽只留小圖示，釋放的寬讓給已編入的槽（PROG-2-10919，後續 backlog 13）。
+     * 觸控最小值 44 px（常見觸控下限）；寬度不超過容器平均一格（supportRowLayout 夾限），窄容器不會被撐破。
+     */
     emptySlotPx: number;
     /** 字級占容器高的比例與下限（螢幕 px） */
     titleFontRatio: number;
@@ -74,7 +77,7 @@ export interface BattleSupportRowConfig {
 
 export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     heightRatio: 0.065,
-    emptySlotPx: 40,
+    emptySlotPx: 44,
     minHeightPx: 60,
     maxHeightPx: 96,
     bottomInset: 20,
@@ -320,13 +323,15 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
     const n = SUPPORT_ROLES.length;
     const isFilled = SUPPORT_ROLES.map((_, i) => filled?.[i] !== false);
     const emptyCount = isFilled.filter((f) => !f).length;
-    const emptyW = cfg.emptySlotPx * m.unitsPerPx;
+    // 窄容器夾限：容器寬不得為負；空槽寬不超過「n 格加 n-1 個間距」平均分配的一格（全部空槽時仍不撐破容器）
+    const rowWidth = Math.max(0, m.rowWidthUnits);
+    const emptyW = Math.min(cfg.emptySlotPx * m.unitsPerPx, rowWidth / (n + (n - 1) * cfg.slotGapRatio));
     // 已編入的槽按權重分配（軍師槽權重 strategistWeight，其餘 1）；空槽固定 emptyW；
     // 總寬 = 已編入槽寬 + 空槽寬 + (n-1) 個間距（間距為已編入槽寬的比例；全空時以空槽寬計）
     const weightsFor = (strategistWeight: number) => {
         const weightOf = (i: number) => (!isFilled[i] ? 0 : SUPPORT_ROLES[i] === 'strategist' ? strategistWeight : 1);
         const totalWeight = SUPPORT_ROLES.reduce((sum, _, i) => sum + weightOf(i), 0);
-        const unit = totalWeight > 0 ? (m.rowWidthUnits - emptyCount * emptyW) / (totalWeight + (n - 1) * cfg.slotGapRatio) : 0;
+        const unit = totalWeight > 0 ? Math.max(0, rowWidth - emptyCount * emptyW) / (totalWeight + (n - 1) * cfg.slotGapRatio) : 0;
         const gap = totalWeight > 0 ? unit * cfg.slotGapRatio : emptyW * cfg.slotGapRatio;
         return { weightOf, unit, gap };
     };

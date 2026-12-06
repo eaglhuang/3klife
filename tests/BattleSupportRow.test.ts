@@ -236,10 +236,30 @@ export function createBattleSupportRowSuite(): TestSuite {
         assert.isTrue(Math.abs(CFG.emptySlotPx * 1080 / 375 - phone.slots[1].width) < 0.01, "812 空槽寬");
     });
 
-    suite.test('空槽寬度來自資料檔 emptySlotPx（數值由資料決定，壞值退回預設 40）', () => {
-        assert.equals(40, json('assets/resources/data/battle-support-row.json').emptySlotPx);
-        assert.equals(40, parseBattleSupportRowConfig({ emptySlotPx: -3 }).emptySlotPx);
+    suite.test('空槽寬度來自資料檔 emptySlotPx（數值由資料決定，壞值退回預設 44 觸控下限）', () => {
+        assert.equals(44, json('assets/resources/data/battle-support-row.json').emptySlotPx);
+        assert.equals(44, parseBattleSupportRowConfig({ emptySlotPx: -3 }).emptySlotPx);
         assert.equals(56, parseBattleSupportRowConfig({ emptySlotPx: 56 }).emptySlotPx);
+    });
+
+    suite.test('窄容器夾限：容器寬不足以放下空槽時，槽寬不為負、不超出容器（PROG-2-10919 必修）', () => {
+        const narrow = (rowWidth: number, filled?: boolean[]) => supportRowLayout(CFG, { rowWidthUnits: rowWidth, visibleHeightUnits: 1080, screenHeightPx: 1080, unitsPerPx: 1 }, filled);
+        // 容器寬 50 < 三個空槽合計（3×44=132）：已編入槽寬不得為負
+        const tight = narrow(50, [true, false, false, false]);
+        for (const w of tight.slots.map((r) => r.width)) assert.isTrue(w >= 0, `槽寬為負：${w}`);
+        assert.isTrue(tight.slotWidth >= 0 && tight.strategistWidth >= 0, '一般槽／軍師槽寬不得為負');
+        const tightEnd = tight.slots[3].x + tight.slots[3].width;
+        assert.isTrue(tightEnd <= 50 + 0.01, `槽超出容器：${tightEnd}`);
+        // 容器寬 0 與全部空槽：全部非負，且不超出容器
+        const zero = narrow(0, [false, false, false, false]);
+        assert.isTrue(zero.slots.every((r) => r.width >= 0 && r.x >= 0), '容器寬 0 時槽不得為負');
+        const allEmptyTight = narrow(60, [false, false, false, false]);
+        assert.isTrue(allEmptyTight.slots.every((r) => r.width >= 0), '全空窄容器槽寬不得為負');
+        assert.isTrue(allEmptyTight.slots[3].x + allEmptyTight.slots[3].width <= 60 + 0.01, '全空窄容器超出容器');
+        // 負的容器寬（上游算錯時）也要夾到 0
+        const negative = narrow(-20, [true, false, true, false]);
+        assert.isTrue(negative.slots.every((r) => r.width >= 0), '負容器寬時槽寬不得為負');
+        assert.isTrue(negative.mode === 'avatar', '極窄容器應落到僅頭像版');
     });
 
     suite.test('軍師槽放主將：職稱為「主將」、縮寫不沿用「軍」，一般軍師槽仍為軍師', () => {
