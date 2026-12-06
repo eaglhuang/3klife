@@ -23,6 +23,7 @@ import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
 import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
+import { LifeSkillIllustrationPopup } from './LifeSkillIllustrationPopup';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -290,6 +291,7 @@ export class LifeSkillPracticePanel extends Component {
         const session = services().session;
         const out = session.applyLifeSkillPractice(this.generalId, result.game, result);
         this.showResult(result.outcome, out);
+        if (out.ok) LifeSkillIllustrationPopup.show(this.node, result.game);
     }
 
     /**
