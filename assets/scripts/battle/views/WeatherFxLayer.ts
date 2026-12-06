@@ -5,9 +5,11 @@
 import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, sys, view } from 'cc';
 import {
   BlobParticle, FlashState, WeatherFxConfig, WeatherFxSpec, WeatherFxTier, WeatherParticles,
-  applySmallScreen, blobAlphaNow, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
+  applySmallScreen, blobAlphaNow, clampStreakTail, clampToHalf, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
   RIPPLE_FLATNESS, rippleAlphaNow, rippleRadiusNow,
   spawnWeatherParticles, stepFlash, stepWeatherParticles, streakAlphaForTone, streakDirection, weatherFxTierFor,
+  weatherMinDesignSize, weatherPhysicalPx, weatherPlayfieldSize,
+  WEATHER_DOT_PX_MAX, WEATHER_DOT_PX_MIN, WEATHER_DOT_PX_PER_FRAME_H, WEATHER_LINE_PX_MAX, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_PER_FRAME_H,
 } from '../shared/BattleWeatherFx';
 
 const CONFIG_PATH = 'data/battle-weather-fx';
@@ -18,19 +20,44 @@ const SOLID_RECT = new Rect(4, 4, 24, 24);
 /** 霧團用的柔邊圓點區 */
 const BLOB_RECT = new Rect(32, 0, 32, 32);
 
+interface ScreenMetrics {
+  /** 小視窗倍率：小點與線寬依縮放倒數放大，上限 2.5 倍；大視窗 1 倍 */
+  mul: number;
+  /** 線條最小設計像素：依實體畫面高度比例，保證 1080 高約 2.4px、手機高度不低於 2px */
+  lineMin: number;
+  /** 小點最小設計像素（直徑）：同上比例，1080 高約 3px */
+  dotMin: number;
+}
+
 /**
- * 螢幕縮小時粒子放大：設計解析度 1920x1080 在小視窗（如 812x375）會被縮到約 0.35 倍，
- * 小點與線寬依縮放倒數放大，上限 2.5 倍；大視窗維持 1 倍。只影響畫面，不碰數值。
+ * 螢幕尺寸換算：設計解析度 1920x1080 在小視窗（如 812x375）會被縮到約 0.35 倍，
+ * 大視窗 scale 約 1 時線寬只剩 1px 髮絲。這裡同時給「倍率」與「依畫面高度的物理像素下限」，
+ * 取大者使用。只影響畫面，不碰數值。
  */
-function screenSizeMul(): number {
+function screenMetrics(): ScreenMetrics {
+  const fallback: ScreenMetrics = { mul: 1, lineMin: 0, dotMin: 0 };
   try {
     const frame = view.getFrameSize();
     const design = view.getDesignResolutionSize();
     const scale = Math.min(frame.width / design.width, frame.height / design.height);
-    if (!(scale > 0)) return 1;
-    return Math.min(2.5, Math.max(1, 1 / scale));
+    if (!(scale > 0)) return fallback;
+    return {
+      mul: Math.min(2.5, Math.max(1, 1 / scale)),
+      lineMin: weatherMinDesignSize(weatherPhysicalPx(frame.height, WEATHER_LINE_PX_PER_FRAME_H, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_MAX), scale),
+      dotMin: weatherMinDesignSize(weatherPhysicalPx(frame.height, WEATHER_DOT_PX_PER_FRAME_H, WEATHER_DOT_PX_MIN, WEATHER_DOT_PX_MAX), scale),
+    };
   } catch {
-    return 1;
+    return fallback;
+  }
+}
+
+/** 設計解析度（取不到回傳 0，可視區就用畫布本身） */
+function safeDesignSize(): { w: number; h: number } {
+  try {
+    const d = view.getDesignResolutionSize();
+    return { w: d.width, h: d.height };
+  } catch {
+    return { w: 0, h: 0 };
   }
 }
 
@@ -104,6 +131,9 @@ export class WeatherFxLayer {
   private flash: FlashState | null = null;
   private areaW = 0;
   private areaH = 0;
+  /** 粒子可視區（棋盤畫面，不含高度適配露出的黑邊）；撒點、繞回與夾制都以它為準 */
+  private playW = 0;
+  private playH = 0;
   private pendingDt = 0;
   private readonly tmpColor = new Color();
 
@@ -137,7 +167,7 @@ export class WeatherFxLayer {
     const step = Math.min(this.pendingDt, 0.25);
     this.pendingDt = 0;
     this.syncArea();
-    stepWeatherParticles(this.particles, this.spec, this.areaW, this.areaH, step);
+    stepWeatherParticles(this.particles, this.spec, this.playW, this.playH, step);
     this.draw(step);
   }
 
@@ -178,7 +208,7 @@ export class WeatherFxLayer {
     if (!container || !this.frames) { this.spec = null; return; }
     this.syncArea();
     const seed = (this.config?.seed ?? 1) + hashCode(this.weather ?? '');
-    this.particles = spawnWeatherParticles(this.spec, this.areaW, this.areaH, seed);
+    this.particles = spawnWeatherParticles(this.spec, this.playW, this.playH, seed);
     this.flash = this.spec.flash ? createFlashState(this.spec.flash, seed) : null;
     container.active = true;
     this.applyStatic();
@@ -197,7 +227,11 @@ export class WeatherFxLayer {
     if (w === this.areaW && h === this.areaH) return;
     const first = this.areaW === 0;
     this.areaW = w; this.areaH = h;
-    if (!first && this.spec) this.particles = spawnWeatherParticles(this.spec, w, h, this.config?.seed ?? 1); // 視窗尺寸變了：重撒
+    const design = safeDesignSize();
+    const play = weatherPlayfieldSize(w, h, design.w, design.h);
+    const playChanged = play.w !== this.playW || play.h !== this.playH;
+    this.playW = play.w; this.playH = play.h;
+    if (!first && this.spec && playChanged) this.particles = spawnWeatherParticles(this.spec, play.w, play.h, this.config?.seed ?? 1); // 可視區尺寸變了：重撒
     this.container?.getComponent(UITransform)?.setContentSize(w, h);
     this.applyStatic();
   }
@@ -290,10 +324,13 @@ export class WeatherFxLayer {
         if (s) s.color = c;
       }
     }
+    const m = screenMetrics();
+    const hw = this.playW / 2;
+    const hh = this.playH / 2;
     if (spec.streaks) {
       const sk = spec.streaks;
       const { dx, dy } = streakDirection(sk.angleDeg);
-      g.lineWidth = sk.width * screenSizeMul();
+      g.lineWidth = Math.max(sk.width * m.mul, m.lineMin);
       g.lineCap = Graphics.LineCap.ROUND;
       for (let tone = 0; tone < 3; tone++) {
         c.set(sk.color.r, sk.color.g, sk.color.b, Math.round(streakAlphaForTone(sk, tone) * 255));
@@ -301,8 +338,9 @@ export class WeatherFxLayer {
         let any = false;
         for (const p of ps.streaks) {
           if (p.tone !== tone) continue;
+          const tail = clampStreakTail(p.x, p.y, dx, dy, p.len, hw, hh);
           g.moveTo(p.x, p.y);
-          g.lineTo(p.x - dx * p.len, p.y - dy * p.len);
+          g.lineTo(tail.x, tail.y);
           any = true;
         }
         if (any) g.stroke();
@@ -310,35 +348,37 @@ export class WeatherFxLayer {
     }
     if (spec.dots) {
       const d = spec.dots;
-      const mul = screenSizeMul();
+      // 小點直徑取「依倍率放大」與「依畫面高度下限」較大者；位置夾在可視區內（含擺動）
+      const dotD = (size: number): number => Math.max(size * m.mul, m.dotMin);
       if (d.halo) {
         const h = d.halo;
         c.set(h.color.r, h.color.g, h.color.b, Math.round(h.alpha * 255));
         g.fillColor = c;
         for (const p of ps.dots) {
-          g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul * h.scale) / 2);
+          const r = (dotD(p.size) * h.scale) / 2;
+          g.circle(clampToHalf(p.x + dotSwayX(d, p), hw - r), clampToHalf(p.y, hh - r), r);
           g.fill();
         }
       }
       for (const p of ps.dots) {
         c.set(d.color.r, d.color.g, d.color.b, Math.round(Math.min(1, dotAlphaNow(d, p)) * 255));
         g.fillColor = c;
-        g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul) / 2);
+        const r = dotD(p.size) / 2;
+        g.circle(clampToHalf(p.x + dotSwayX(d, p), hw - r), clampToHalf(p.y, hh - r), r);
         g.fill();
       }
     }
     if (spec.ripples) {
       // 水窪漣漪：同一張 Graphics、單一線寬，逐個橢圓描邊（數量上限 12，不增 draw call）
       const r = spec.ripples;
-      const mul = screenSizeMul();
-      g.lineWidth = r.strokeWidth * mul;
+      g.lineWidth = Math.max(r.strokeWidth * m.mul, m.lineMin);
       for (const p of ps.ripples) {
         const a = rippleAlphaNow(p);
         if (a <= 0.002) continue;
-        const rx = rippleRadiusNow(p) * mul;
+        const rx = rippleRadiusNow(p) * m.mul;
         c.set(r.color.r, r.color.g, r.color.b, Math.round(a * 255));
         g.strokeColor = c;
-        g.ellipse(p.x, p.y, rx, rx * RIPPLE_FLATNESS);
+        g.ellipse(clampToHalf(p.x, hw - rx), clampToHalf(p.y, hh - rx * RIPPLE_FLATNESS), rx, rx * RIPPLE_FLATNESS);
         g.stroke();
       }
     }
