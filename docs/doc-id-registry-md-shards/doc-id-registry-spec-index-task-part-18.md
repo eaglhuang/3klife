@@ -86,3 +86,4 @@
 | `doc_task_3753` | docs/agent-briefs/tasks/PROG/PROG-2-10807.md | [PROG-2-10807] 戰場兵種詳情面板部署後自動收合 |
 | `doc_task_3754` | docs/agent-briefs/tasks/PROG/PROG-2-10809.md | [PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06） |
 | `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
+| `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10828.md | [PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行 |

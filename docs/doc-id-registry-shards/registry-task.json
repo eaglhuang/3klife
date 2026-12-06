@@ -19408,5 +19408,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10740.md",
     "title": "[PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3761",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10828.md",
+    "title": "[PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行",
+    "category": "task"
   }
 ]
