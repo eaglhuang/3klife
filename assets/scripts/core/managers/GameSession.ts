@@ -153,6 +153,7 @@ import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { applyYear1GoalEvent, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
 import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { remarkRandomOf } from '../systems/SageRemarks';
@@ -1010,6 +1011,8 @@ export class GameSession implements AcademyRecordPort {
     private _onboarding: OnboardingState = { ...FRESH_ONBOARDING };
     /** 首年目標清單進度；存檔欄位 year1Goals（PROG-2-10062），舊存檔沒有此欄位視為全空 */
     private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
+    /** 今天三件事小卡（PROG-2-10752）；存檔欄位 todayThree，舊存檔視為未解鎖 */
+    private _todayThree: TodayThreeState = createEmptyTodayThreeState();
     /** 納配偶時內部會呼叫 enrollGenerals，那不算「招募」 */
     private _enrollingSpouse = false;
     /** 開場信件已讀狀態；存檔欄位 openingLetter（PROG-2-1304） */
@@ -1346,6 +1349,21 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 對帳：用現有狀態補判「打贏過戰鬥」「已有配偶」（舊存檔、事件發生在目標清單上線前也能補到）；大廳載入與換季時呼叫 */
+    /** 今天三件事小卡狀態（複本） */
+    public get todayThree(): TodayThreeState {
+        return copyTodayThreeState(this._todayThree);
+    }
+
+    /** 小卡收起／展開（PROG-2-10752） */
+    public setTodayThreeCollapsed(collapsed: boolean): void {
+        this._todayThree = { ...this._todayThree, collapsed };
+    }
+
+    /** 回報今天三件事的事件（PROG-2-10752）；只在第 1 年計入，大廳於呼叫點自行刷新畫面 */
+    public reportTodayThree(event: TodayThreeEvent): void {
+        this._todayThree = applyTodayThreeEvent(this._todayThree, event, this._clock.state.currentYear).state;
+    }
+
     public syncYear1Goals(): Year1GoalDef[] {
         const done: Year1GoalDef[] = [];
         if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
@@ -3860,6 +3878,7 @@ export class GameSession implements AcademyRecordPort {
         this._borrowLedger = { records: [] };
         this._onboarding = { ...FRESH_ONBOARDING };
         this._year1Goals = createEmptyYear1GoalsState();
+        this._todayThree = createEmptyTodayThreeState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
         this._military = { ...STARTER_MILITARY };
         this._yearAgingEvents = [];
@@ -5383,6 +5402,7 @@ export class GameSession implements AcademyRecordPort {
         if (!general || !this._isDispatchable(general)) return null;
         const result = startDispatch(this._dispatch, job, generalId, this._dispatchGeneralOf(general), nowMs, auto);
         if (result.ok) this._dispatch = result.state;
+        if (result.ok && !auto) this.reportTodayThree({ type: 'dispatch' });
         return result;
     }
 
@@ -7487,6 +7507,35 @@ export class GameSession implements AcademyRecordPort {
         return this._salaryLedger.arrears[generalId] ?? 0;
     }
 
+    /** 武將是否已處於欠薪警告狀態（上一季結束時忠誠 ≤ 門檻且仍欠薪）（PROG-2-10838） */
+    public salaryWarnedOf(generalId: string): boolean {
+        return (this._salaryLedger.warned ?? []).includes(generalId);
+    }
+
+    /** 府庫黃金；尚未建立府庫（新局或舊存檔、首次發薪前）時為 null（PROG-2-10838） */
+    public get treasuryGold(): number | null {
+        return this._economy?.treasury.gold ?? null;
+    }
+
+    /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
+    public get payrollPayees(): readonly { id: string; name: string; rank: number; loyalty: number; arrears: number; warned: boolean }[] {
+        const mercenaryIds = new Set<string>();
+        for (const merc of this._mercenaries.mercenaries) {
+            mercenaryIds.add(merc.uid);
+            if (merc.generalId) mercenaryIds.add(merc.generalId);
+        }
+        return this._roster.getAll()
+            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id))
+            .map((g) => ({
+                id: g.id,
+                name: g.name,
+                rank: g.generalRank ?? 0,
+                loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
+                arrears: this._salaryLedger.arrears[g.id] ?? 0,
+                warned: this.salaryWarnedOf(g.id),
+            }));
+    }
+
     /**
      * 每季府庫發薪（PROG-2-10651，取代 RET-10 的轉蛋錢包發薪）：薪水扣府庫黃金與軍糧，轉蛋金不動。
      * 府庫黃金尚未建立（新局或舊存檔）時，先給足 startingSeasons 季的黃金薪水再發薪。
@@ -8018,6 +8067,7 @@ export class GameSession implements AcademyRecordPort {
         const firstClear = result === 'player-win' && !this._firstBattleCleared;
         if (firstClear) this._firstBattleCleared = true;
         if (result === 'player-win') this.reportYear1Goal({ type: 'battle-win' });
+        if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
         if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
@@ -8649,6 +8699,7 @@ export class GameSession implements AcademyRecordPort {
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
             year1Goals: copyYear1GoalsState(this._year1Goals),
+            todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
             bondPoints: this._bondPoints,
             friendBorrowLedger: { records: [...this._borrowLedger.records] },
@@ -8943,6 +8994,7 @@ export class GameSession implements AcademyRecordPort {
         this._nurture?.restoreState(snapshot.nurture);
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
         this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
+        this._todayThree = normalizeTodayThreeState(snapshot.todayThree);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);
         this._bondPoints = normalizeBondPoints(snapshot.bondPoints);
         this._borrowLedger = normalizeBorrowLedger(snapshot.friendBorrowLedger);

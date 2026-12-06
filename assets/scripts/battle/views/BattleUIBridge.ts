@@ -33,7 +33,7 @@ import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/sys
 import { guideText } from '../../core/systems/GuideName';
 import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState, delegateToggleStopsAutoPlay } from '../../core/systems/AutoPlay';
 import { DELEGATE_OFF_LINE, delegateOnLine, describeDeployShortfall, FOOD_EMPTY_LINE, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
-import { wisdomMeterText, WISDOM_SURGE_LOG } from '../shared/WisdomMeter';
+import { wisdomMeterValueText, WISDOM_SURGE_LOG } from '../shared/WisdomMeter';
 import { strategistHudInputOf } from '../shared/StrategistHudSource';
 import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
 import { teamAuraNoticeText, type TeamAuraChangedEvent } from '../shared/TeamAura';
@@ -768,8 +768,8 @@ export class BattleUIBridge {
     c.deployRuntime?.updateFood(snap.playerFood);
     // 軍師智謀能量（PROG-2-1577）：回合紀錄附上能量，觸發次數增加時另列一行
     const state = c.ctrl?.state;
-    const wisdom = state ? `，${wisdomMeterText(state.wisdomMeter)}` : '';
-    this.appendLog(`回合更新：第 ${snap.turn} 回合，糧草 ${snap.playerFood}${wisdom}`);
+    const wisdom = state ? hlTranslate('battle.log.wisdom', '，智謀 {0}', wisdomMeterValueText(state.wisdomMeter)) : '';
+    this.appendLog(hlTranslate('battle.log.turn', '回合更新：第 {0} 回合，糧草 {1}{2}', snap.turn, snap.playerFood, wisdom));
     // 敗因診斷：記下奧義怒氣已滿卻沒放的回合
     const pg = state?.getGeneral(Faction.Player);
     if (pg && pg.maxSp > 0 && pg.currentSp >= pg.maxSp) this._defeatStats.spFullTurns.add(snap.turn);

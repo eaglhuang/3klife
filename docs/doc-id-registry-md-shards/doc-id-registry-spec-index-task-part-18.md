@@ -86,3 +86,5 @@
 | `doc_task_3753` | docs/agent-briefs/tasks/PROG/PROG-2-10807.md | [PROG-2-10807] 戰場兵種詳情面板部署後自動收合 |
 | `doc_task_3754` | docs/agent-briefs/tasks/PROG/PROG-2-10809.md | [PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06） |
 | `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
+| `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10761.md | [PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區 |
+| `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10797.md | [PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌 |

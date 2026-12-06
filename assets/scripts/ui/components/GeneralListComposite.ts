@@ -20,6 +20,7 @@ import { CompositePanel } from '../core/CompositePanel';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
+import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -321,6 +322,8 @@ export class GeneralListComposite extends CompositePanel {
     /** 清空並重新填入列表 */
     private async _repopulate(): Promise<void> {
         const sorted = this._sortedList();
+        // 欠薪／快離職徽章只掛在需要的列（沒事的列不建節點）
+        const badgeViews = await currentArrearsBadgeViews();
         this._renderedRowsByGeneralId.clear();
         this._avatarRows = [];
         const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
@@ -354,6 +357,8 @@ export class GeneralListComposite extends CompositePanel {
             set('Faction', rosterFactionDisplayName(g.faction));
             this._renderedRowsByGeneralId.set(g.id, row);
             this._avatarRows.push({ row, generalId: g.id, requested: false });
+            const nameNode = row.getChildByName('Name');
+            if (nameNode) attachArrearsBadgeBesideName(nameNode, badgeViews.get(g.id), row.getComponent(UITransform)?.height ?? 40);
 
             const button = row.getComponent(Button) ?? row.addComponent(Button);
             button.transition = Button.Transition.NONE;

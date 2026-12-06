@@ -1,0 +1,103 @@
+/**
+ * 府庫與欠薪狀態的純邏輯（PROG-2-10838）：府庫總覽數字與個人欠薪徽章。
+ * 只算數字與分級，不讀場景；畫面元件（TreasuryStatusWidget、SalaryArrearsBadge）只負責顯示。
+ * 門檻來自 data/payroll-status-ui.provisional.json；欠薪參數沿用 season-payroll.provisional.json。
+ */
+import { goldPayrollTotal, type SeasonPayrollConfig } from './SeasonPayrollRule';
+
+export interface PayrollStatusUiParams {
+    /** 府庫黃金不足幾季的薪水時，總覽標為紅色（府庫吃緊）。 */
+    lowTreasurySeasons: number;
+    /** 欠薪幾季以上才顯示徽章（1 ＝ 只要欠一季就顯示）。 */
+    badgeMinArrears: number;
+}
+
+/** 解析 payroll-status-ui JSON；缺欄位或不是非負整數即回傳 null（明確失敗，不靜默補值）。 */
+export function parsePayrollStatusUiParams(raw: unknown): PayrollStatusUiParams | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const src = raw as Record<string, unknown>;
+    const lowTreasurySeasons = src.lowTreasurySeasons;
+    const badgeMinArrears = src.badgeMinArrears;
+    if (typeof lowTreasurySeasons !== 'number' || !Number.isInteger(lowTreasurySeasons) || lowTreasurySeasons < 0) return null;
+    if (typeof badgeMinArrears !== 'number' || !Number.isInteger(badgeMinArrears) || badgeMinArrears < 1) return null;
+    return { lowTreasurySeasons, badgeMinArrears };
+}
+
+export interface TreasurySummaryInput {
+    /** 府庫黃金；null 表示府庫尚未建立。 */
+    treasuryGold: number | null;
+    payees: readonly { rank: number }[];
+    config: SeasonPayrollConfig;
+    params: PayrollStatusUiParams;
+}
+
+export interface TreasurySummaryView {
+    treasuryGold: number;
+    /** 下季預估黃金薪水總額（不含稅）。 */
+    seasonGold: number;
+    /** 下季預估糧草薪水總額。 */
+    seasonGrain: number;
+    /** 下季預估商業稅入（與季末結算同式：黃金薪水總額 × commerceTaxPercent / 100，向下取整）。 */
+    taxGold: number;
+    headcount: number;
+    /** 府庫黃金可支付幾季的黃金薪水（不含稅）。 */
+    seasonsCovered: number;
+    lowTreasury: boolean;
+}
+
+/** 府庫總覽；府庫尚未建立時回傳 null（畫面顯示「尚未發薪」）。 */
+export function buildTreasurySummary(input: TreasurySummaryInput): TreasurySummaryView | null {
+    if (input.treasuryGold === null) return null;
+    const seasonGold = goldPayrollTotal(input.payees);
+    const seasonGrain = input.payees.reduce((sum, p) => sum + Math.max(0, Math.floor(p.rank)) * input.config.grainPerRank, 0);
+    const taxGold = Math.floor((seasonGold * input.config.commerceTaxPercent) / 100);
+    const seasonsCovered = seasonGold > 0 ? Math.floor(input.treasuryGold / seasonGold) : Number.POSITIVE_INFINITY;
+    return {
+        treasuryGold: input.treasuryGold,
+        seasonGold,
+        seasonGrain,
+        taxGold,
+        headcount: input.payees.length,
+        seasonsCovered,
+        lowTreasury: seasonsCovered < input.params.lowTreasurySeasons,
+    };
+}
+
+export type ArrearsTone = 'owed' | 'danger';
+
+export interface ArrearsBadgeView {
+    visible: boolean;
+    /** owed：欠薪中；danger：快離職（忠誠已達門檻且仍欠薪，或已進入警告）。 */
+    tone: ArrearsTone;
+    arrears: number;
+}
+
+/**
+ * 個人欠薪徽章。快離職判定：仍欠薪且（上一季已警告，或忠誠 ≤ departLoyaltyThreshold）；快離職即使未達欠薪門檻也顯示。
+ * 轉蛋名將與主將不會下野，但仍照常顯示欠薪。
+ */
+export function arrearsBadgeView(
+    person: { arrears: number; warned: boolean; loyalty: number },
+    config: SeasonPayrollConfig,
+    params: PayrollStatusUiParams,
+): ArrearsBadgeView {
+    const arrears = Math.max(0, Math.floor(person.arrears));
+    const danger = arrears > 0 && (person.warned || person.loyalty <= config.departLoyaltyThreshold);
+    // 快離職一律顯示紅字，不受 badgeMinArrears 門檻限制。
+    const visible = arrears >= params.badgeMinArrears || danger;
+    return { visible, tone: danger ? 'danger' : 'owed', arrears };
+}
+
+/** 名冊與詳情共用：只為需要顯示徽章的武將產生 view（沒欠薪或未達門檻者不進 Map，畫面就不佔位）。 */
+export function buildArrearsBadgeViews(
+    payees: readonly { id: string; arrears: number; warned: boolean; loyalty: number }[],
+    config: SeasonPayrollConfig,
+    params: PayrollStatusUiParams,
+): Map<string, ArrearsBadgeView> {
+    const out = new Map<string, ArrearsBadgeView>();
+    for (const p of payees) {
+        const view = arrearsBadgeView(p, config, params);
+        if (view.visible) out.set(p.id, view);
+    }
+    return out;
+}
