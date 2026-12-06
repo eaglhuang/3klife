@@ -322,7 +322,8 @@ export class LifeSkillPracticePanel extends Component {
                 return this.tx('life.practice.fishing.note.complete', '魚集滿了，收線成功！');
             case 'snapped':
                 return this.tx('life.practice.fishing.note.snapped',
-                    `線斷了：張力滿格。連續按住超過約 ${Math.round(FISH_SNAP_TENSION / FISH_TENSION_UP_PER_SEC)} 秒就會斷，按一下放一下`);
+                    `線斷了：張力滿格。連續按住超過約 ${Math.round(FISH_SNAP_TENSION / FISH_TENSION_UP_PER_SEC)} 秒就會斷，按一下放一下`,
+                    String(Math.round(FISH_SNAP_TENSION / FISH_TENSION_UP_PER_SEC)));
             case 'neverHeld':
                 return this.tx('life.practice.fishing.note.neverHeld', '魚沒上鉤：整場都沒按住收線，按住按鈕才會推進度');
             case 'short':
