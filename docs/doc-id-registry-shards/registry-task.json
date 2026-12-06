@@ -19530,7 +19530,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3845",
+    "id": "doc_task_3842",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10875.md",
+    "title": "[PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3848",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10927.md",
     "title": "[PROG-2-10927] 出陣放置模式按 Esc 離開",
     "category": "task"
