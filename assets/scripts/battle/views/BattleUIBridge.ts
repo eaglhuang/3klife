@@ -82,6 +82,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
+import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
 import { generalWeaponOf } from './AttackVfxPlayer';
@@ -1264,6 +1265,8 @@ export class BattleUIBridge {
           } finally {
             this.ctx.isUltCutinActive = false;
           }
+          // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
+          await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
         }, true);
         return;
@@ -1303,6 +1306,13 @@ export class BattleUIBridge {
       }
       this._presentGeneralSkillUsed(data);
     }, true);
+  }
+
+  /** 奧義 cut-in 結束後的出手頓幀：頻率與震動、白閃參數由 battle-juice.json 的 cast.ultRelease 決定（UltReleaseBeat）。 */
+  private async _playUltReleaseBeat(): Promise<void> {
+    const beat = planUltReleaseBeat(getBattleJuice());
+    this.ctx.unitRenderer?.playUltReleaseBeat(beat);
+    if (beat.hitStopSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), beat.hitStopSec));
   }
 
   /** 招式 → 放招演出類型（單體／範圍／輔助）；查不到戰法資料時當單體。 */
