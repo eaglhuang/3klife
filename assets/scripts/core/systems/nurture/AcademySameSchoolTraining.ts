@@ -28,6 +28,10 @@ export function parseSameSchoolConfig(raw: unknown): SameSchoolTrainingConfig {
     if (typeof bondMin !== 'number' || !Number.isFinite(bondMin)) {
         throw new Error(`academy-mentor-training-config: resonance.bondMin 必須是有限數字，收到 ${String(bondMin)}`);
     }
+    // PM 裁定 12/07（暫定，傳承專家代裁）：門檻下限為 0，負數門檻無意義，直接拒讀。
+    if (bondMin < 0) {
+        throw new Error(`academy-mentor-training-config: resonance.bondMin 不可為負數，收到 ${bondMin}`);
+    }
     if (typeof bonusPct !== 'number' || !Number.isFinite(bonusPct) || bonusPct < 100) {
         throw new Error(`academy-mentor-training-config: resonance.bonusPct 必須是不小於 100 的有限數字，收到 ${String(bonusPct)}`);
     }

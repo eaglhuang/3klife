@@ -10,6 +10,7 @@
  */
 
 /** 提示級數範圍（§1.2 版本 C：Lv1–5） */
+export const HINT_LEVEL_NONE = 0;
 export const HINT_LEVEL_MIN = 1;
 export const HINT_LEVEL_MAX = 5;
 
@@ -48,14 +49,16 @@ export function hintCandidatesFromCards(cards: readonly (HintTacticsCardLike | n
 
 /**
  * 某戰法目前的提示級數。hintCountMap 為 {tacticId: 已提示次數}。
- * 次數 0 或缺值視為 1；超過 5 clamp 到 5；非有限數視為 1。
+ * PM 裁定 12/07（暫定，傳承專家代裁）：未提示（缺值、0、負數、非有限數）回 HINT_LEVEL_NONE（0）＝不給折扣；
+ * 提示 1 次起為 Lv1；超過 5 clamp 到 5。
  */
 export function hintLevelFor(hintCountMap: Readonly<Record<string, number>>, tacticId: string): number {
     const has = Object.prototype.hasOwnProperty.call(hintCountMap, tacticId);
     const raw = has ? hintCountMap[tacticId] : undefined;
-    if (typeof raw !== 'number' || !Number.isFinite(raw)) return HINT_LEVEL_MIN;
+    if (typeof raw !== 'number' || !Number.isFinite(raw)) return HINT_LEVEL_NONE;
     const n = Math.floor(raw);
-    return Math.min(HINT_LEVEL_MAX, Math.max(HINT_LEVEL_MIN, n));
+    if (n < HINT_LEVEL_MIN) return HINT_LEVEL_NONE;
+    return Math.min(HINT_LEVEL_MAX, n);
 }
 
 /**

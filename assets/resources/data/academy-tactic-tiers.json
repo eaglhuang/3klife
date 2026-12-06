@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-proposal",
+  "_note": "學府結業戰法檔位表（提案，PM 暫定 12/07，傳承專家代裁，使用者可翻案）。tactic-library.json 沒有檔位欄位，檔位在此表維護。tiers 的值為 small／medium／large，對應 academy-skill-points.json 的 skillTiers；small 即 tier1，結業時自動學一個（免點）。未列入 tiers 的戰法視為無檔位，結業暫不提供，等 PM 補表。",
+  "tiers": {},
+  "secretTacticIds": [
+    "tactic-tpl-cao-cao-ult-control"
+  ],
+  "_secretNote": "奧義：教學來源只走傳承師／道場，不在學府結業取得，也不能用學識點購買（PM 裁定 12/07）。目前清單依 id 含 ult 推定，待 PM 確認。"
+}

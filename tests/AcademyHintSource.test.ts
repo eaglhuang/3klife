@@ -1,6 +1,6 @@
 import {
     HINT_LEVEL_MAX,
-    HINT_LEVEL_MIN,
+    HINT_LEVEL_NONE,
     hintCandidatesFromCard,
     hintCandidatesFromCards,
     hintLevelFor,
@@ -43,19 +43,19 @@ export function createAcademyHintSourceSuite(): TestSuite {
         );
     });
 
-    suite.test('提示級數：次數 0 或缺值為 1，次數 1 到 5 原樣回傳', () => {
-        assert.equals(HINT_LEVEL_MIN, hintLevelFor({}, 'TACA_01'), '缺值視為 1');
-        assert.equals(1, hintLevelFor({ TACA_01: 0 }, 'TACA_01'), '次數 0 視為 1');
-        assert.equals(1, hintLevelFor({ TACA_01: 1 }, 'TACA_01'), '次數 1');
+    suite.test('提示級數：未提示（缺值或 0）為 0＝不給折扣，次數 1 到 5 原樣回傳（PM 裁定 12/07）', () => {
+        assert.equals(HINT_LEVEL_NONE, hintLevelFor({}, 'TACA_01'), '缺值為未提示 0');
+        assert.equals(HINT_LEVEL_NONE, hintLevelFor({ TACA_01: 0 }, 'TACA_01'), '次數 0 為未提示 0');
+        assert.equals(1, hintLevelFor({ TACA_01: 1 }, 'TACA_01'), '次數 1 為 Lv1');
         assert.equals(3, hintLevelFor({ TACA_01: 3 }, 'TACA_01'), '次數 3');
         assert.equals(HINT_LEVEL_MAX, hintLevelFor({ TACA_01: 5 }, 'TACA_01'), '次數 5');
     });
 
-    suite.test('提示級數超過 5 clamp 到 5，負數與非有限數視為 1', () => {
+    suite.test('提示級數超過 5 clamp 到 5，負數與非有限數為未提示 0', () => {
         assert.equals(HINT_LEVEL_MAX, hintLevelFor({ TACA_01: 9 }, 'TACA_01'), '超過 5 clamp');
-        assert.equals(1, hintLevelFor({ TACA_01: -4 }, 'TACA_01'), '負數視為 1');
-        assert.equals(1, hintLevelFor({ TACA_01: Number.NaN }, 'TACA_01'), 'NaN 視為 1');
-        assert.equals(1, hintLevelFor({}, 'constructor'), '原型鏈屬性不算提示次數');
+        assert.equals(HINT_LEVEL_NONE, hintLevelFor({ TACA_01: -4 }, 'TACA_01'), '負數為未提示 0');
+        assert.equals(HINT_LEVEL_NONE, hintLevelFor({ TACA_01: Number.NaN }, 'TACA_01'), 'NaN 為未提示 0');
+        assert.equals(HINT_LEVEL_NONE, hintLevelFor({}, 'constructor'), '原型鏈屬性不算提示次數');
     });
 
     suite.test('pickHintOffer：沒有候選或全部已學會時回 null', () => {
@@ -113,9 +113,9 @@ export function createAcademyHintSourceSuite(): TestSuite {
         );
     });
 
-    suite.test('提示級數：未出現過的技能回 1（即使 map 內有其他技能）', () => {
+    suite.test('提示級數：未出現過的技能回 0（即使 map 內有其他技能）', () => {
         const map = { TACA_02: 4, TACA_03: 5 };
-        assert.equals(1, hintLevelFor(map, 'TACA_01'), '其他技能有提示，本技能仍為 1');
+        assert.equals(0, hintLevelFor(map, 'TACA_01'), '其他技能有提示，本技能仍為 0（未提示）');
         assert.equals(4, hintLevelFor(map, 'TACA_02'), '本技能 4 次維持 4');
         assert.equals(3, hintLevelFor({ TACA_01: 3.9 }, 'TACA_01'), '小數無條件捨去');
     });

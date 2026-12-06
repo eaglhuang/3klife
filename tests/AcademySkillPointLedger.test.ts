@@ -8,12 +8,15 @@ import {
     AcademySkillPointLedger,
     AcademySkillPointResult,
     createLedger,
+    cumulativeLearnPrice,
     discountedPrice,
     earnPoints,
     hintDiscountPct,
+    readAcademyPoints,
     skillLearnPrice,
     spendPoints,
     withinCeiling,
+    withinSeasonCap,
 } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 
 export function createAcademySkillPointLedgerSuite(): TestSuite {
@@ -97,12 +100,18 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(40, hintDiscountPct(5), 'Lv5');
     });
 
-    suite.test('提示級數超出範圍時 clamp 到 [1,5]', () => {
-        assert.equals(10, hintDiscountPct(0), '0 應 clamp 為 Lv1');
-        assert.equals(10, hintDiscountPct(-3), '負數應 clamp 為 Lv1');
+    suite.test('提示級數超過 5 時 clamp 到 Lv5；未提示（0、負數、NaN）不給折扣（PM 裁定 12/07）', () => {
+        assert.equals(0, hintDiscountPct(0), '0 次未提示應為 0%');
+        assert.equals(0, hintDiscountPct(-3), '負數應為 0%');
         assert.equals(40, hintDiscountPct(6), '6 應 clamp 為 Lv5');
         assert.equals(40, hintDiscountPct(99), '99 應 clamp 為 Lv5');
-        assert.equals(10, hintDiscountPct(NaN), 'NaN 視為 Lv1');
+        assert.equals(0, hintDiscountPct(NaN), 'NaN 應為 0%');
+    });
+
+    suite.test('未提示技能不給折扣：discountedPrice(學費, 0) 等於原價（PM 裁定 12/07 第 5 點）', () => {
+        assert.equals(15, discountedPrice(15, 0), '小技能未提示原價 15');
+        assert.equals(55, discountedPrice(55, 0), '大技能未提示原價 55');
+        assert.equals(9, discountedPrice(10, 1), 'Lv1 提示仍打 9 折');
     });
 
     suite.test('折扣後學費：15 × 90% = 13.5 四捨五入為 14', () => {
@@ -198,8 +207,34 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(40, hintDiscountPct(4.5), '4.5 → Lv5（Math.round 進位）');
     });
 
-    suite.test('提示級數 Infinity 視為非有限數字，回 Lv1 折扣（10）', () => {
-        assert.equals(10, hintDiscountPct(Infinity), 'Infinity 應回 Lv1');
+    suite.test('提示級數 Infinity 視為非有限數字，不給折扣（0%，PM 裁定 12/07）', () => {
+        assert.equals(0, hintDiscountPct(Infinity), 'Infinity 應為 0%');
+    });
+
+    suite.test('累計計價：同季第 n 次學費 = 單次學費 ×（1 + 10% × n），四捨五入', () => {
+        assert.equals(15, cumulativeLearnPrice('small', 1, 0), '第 1 次 15');
+        assert.equals(17, cumulativeLearnPrice('small', 1, 1), '第 2 次 15×1.1=16.5 進位 17');
+        assert.equals(18, cumulativeLearnPrice('small', 1, 2), '第 3 次 15×1.2=18');
+        assert.equals(20, cumulativeLearnPrice('small', 1, 3), '第 4 次 15×1.3=19.5 進位 20');
+        assert.equals(33, cumulativeLearnPrice('medium', 1, 1), '中檔第 2 次 30×1.1=33');
+    });
+
+    suite.test('累計計價：Lv 倍率與累計次數相乘（large Lv3 第 2 次 55×2.4×1.1 = 145.2 → 145）', () => {
+        assert.equals(132, cumulativeLearnPrice('large', 3, 0), '大檔 Lv3 首次 55×2.4=132');
+        assert.equals(145, cumulativeLearnPrice('large', 3, 1), '大檔 Lv3 第 2 次 145');
+    });
+
+    suite.test('累計計價：已買次數須為非負整數，否則丟錯', () => {
+        assert.throws(() => cumulativeLearnPrice('small', 1, -1), '負數次數應丟錯');
+        assert.throws(() => cumulativeLearnPrice('small', 1, 1.5), '小數次數應丟錯');
+    });
+
+    suite.test('單季上限：已花 + 本次價格 ≤ perSeasonSpendCap 才合格；剛好等於上限合格，多 1 不合格', () => {
+        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+        assert.isTrue(withinSeasonCap(cap - 15, 15), '剛好到上限合格');
+        assert.isFalse(withinSeasonCap(cap - 15, 16), '超過上限一點不合格');
+        assert.isFalse(withinSeasonCap(-1, 10), '負數已花應不合格');
+        assert.isFalse(withinSeasonCap(0, Number.NaN), 'NaN 價格應不合格');
     });
 
     suite.test('折扣後學費：Lv2（−20%）與 Lv4（−35%）換算正確，55 × 65% = 35.75 進位為 36', () => {
@@ -232,6 +267,18 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(cfg.maxSkillLevel, priceLevels.length, '價格倍率的 Lv 數應等於 maxSkillLevel');
         const hintLevels = Object.keys(cfg.hintDiscountByLevel).filter((k) => /^\d+$/.test(k));
         assert.equals(5, hintLevels.length, '提示折扣應有 Lv1–5 共五級');
+    });
+
+    suite.test('readAcademyPoints：舊檔缺欄回空帳本（0 點，不補起始點），合法值原樣回傳', () => {
+        assert.equals(0, readAcademyPoints(undefined).balance, '缺欄回 0 點');
+        assert.equals(0, readAcademyPoints(null).earned, 'null 回 0 累計');
+        assert.equals(18, readAcademyPoints({ balance: 18, earned: 20, spent: 2 }).balance, '合法帳本原樣');
+    });
+
+    suite.test('readAcademyPoints：型別錯誤或 balance ≠ earned − spent 一律回空帳本', () => {
+        assert.equals(0, readAcademyPoints({ balance: '5', earned: 5, spent: 0 }).balance, '字串餘額');
+        assert.equals(0, readAcademyPoints({ balance: -1, earned: 0, spent: 1 }).balance, '負數餘額');
+        assert.equals(0, readAcademyPoints({ balance: 9, earned: 20, spent: 2 }).balance, '對不上的帳本');
     });
 
     return suite;

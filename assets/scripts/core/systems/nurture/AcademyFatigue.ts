@@ -17,6 +17,18 @@ export type AcademyFatigueLevel = 'NONE' | 'WARN' | 'EXHAUSTED';
 export interface AcademyFatigueState {
     /** 目前連續訓練（非休息）回合數 */
     readonly consecutiveTraining: number;
+    /**
+     * 最近一次季末結算判定的疲勞等級（PM 裁定 12/07：判定時點定在季末結算）。
+     * 缺值視為 NONE（尚未結算過）。只有 settleSeasonFatigue 會寫入。
+     */
+    readonly settledLevel?: AcademyFatigueLevel;
+}
+
+/** 季末結算結果：判定等級、判定後的失敗率加成、寫入結算值後的新狀態。 */
+export interface AcademySeasonFatigueSettlement {
+    readonly level: AcademyFatigueLevel;
+    readonly failBonusPct: number;
+    readonly state: AcademyFatigueState;
 }
 
 export interface AcademyFatigueRules {
@@ -42,11 +54,12 @@ export function createFatigue(): AcademyFatigueState {
  * action 非 TRAIN／REST 時直接丟錯，避免錯誤行動靜默地累積進疲勞。
  */
 export function recordTurn(state: AcademyFatigueState, action: AcademyFatigueAction): AcademyFatigueState {
+    // 保留 settledLevel：季末結算結果不因單回合行動而消失（PM 裁定 12/07）
     if (action === 'TRAIN') {
-        return { consecutiveTraining: state.consecutiveTraining + 1 };
+        return { ...state, consecutiveTraining: state.consecutiveTraining + 1 };
     }
     if (action === 'REST') {
-        return { consecutiveTraining: 0 };
+        return { ...state, consecutiveTraining: 0 };
     }
     throw new Error(`AcademyFatigue: 非法行動 ${String(action)}，只接受 TRAIN 或 REST`);
 }
@@ -72,4 +85,37 @@ export function fatigueLevel(state: AcademyFatigueState): AcademyFatigueLevel {
  */
 export function fatigueFailBonusPct(state: AcademyFatigueState): number {
     return fatigueLevel(state) === 'EXHAUSTED' ? ACADEMY_FATIGUE_RULES.exhaustedFailBonusPct : 0;
+}
+
+/**
+ * PM 裁定 12/07 第 4 點：疲勞判定時點定在季末結算。
+ * 依「當下」的連續訓練數判定一次等級，寫入 settledLevel；回傳判定結果與新狀態（不改傳入物件）。
+ * 解讀（待 PM 確認）：季末結算判定的等級，從下一季起才生效（見 seasonFatigueFailBonusPct）。
+ */
+export function settleSeasonFatigue(state: AcademyFatigueState): AcademySeasonFatigueSettlement {
+    const level = fatigueLevel(state);
+    const next: AcademyFatigueState = { consecutiveTraining: state.consecutiveTraining, settledLevel: level };
+    return { level, failBonusPct: level === 'EXHAUSTED' ? ACADEMY_FATIGUE_RULES.exhaustedFailBonusPct : 0, state: next };
+}
+
+/** 季內訓練失敗率加成：只看最近一次季末結算寫入的等級（未結算過為 0）。 */
+export function seasonFatigueFailBonusPct(state: AcademyFatigueState): number {
+    return state.settledLevel === 'EXHAUSTED' ? ACADEMY_FATIGUE_RULES.exhaustedFailBonusPct : 0;
+}
+
+const FATIGUE_LEVELS: readonly AcademyFatigueLevel[] = ['NONE', 'WARN', 'EXHAUSTED'];
+
+/**
+ * 存檔讀回：缺值或型別錯誤的欄位回預設（PM 裁定 12/07 第 1 點：舊檔缺欄回預設）。
+ * 不補發任何點數；這裡只管疲勞本身。
+ */
+export function readAcademyFatigue(raw: unknown): AcademyFatigueState {
+    const r = raw as { consecutiveTraining?: unknown; settledLevel?: unknown } | null | undefined;
+    const turns = r?.consecutiveTraining;
+    const consecutiveTraining = typeof turns === 'number' && Number.isInteger(turns) && turns >= 0 ? turns : 0;
+    const settled = r?.settledLevel;
+    if (typeof settled === 'string' && (FATIGUE_LEVELS as readonly string[]).includes(settled)) {
+        return { consecutiveTraining, settledLevel: settled as AcademyFatigueLevel };
+    }
+    return { consecutiveTraining };
 }

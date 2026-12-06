@@ -89,9 +89,14 @@ export function createAcademySameSchoolTrainingSuite(): TestSuite {
         assert.equals(100, cfg.bonusPct, 'bonusPct = 100 應原樣保留');
     });
 
-    suite.test('parseSameSchoolConfig：bondMin 負數目前照收（未檢查下限，見報告）', () => {
-        const cfg = parseSameSchoolConfig({ resonance: { bondMin: -5, bonusPct: 165 } });
-        assert.equals(-5, cfg.bondMin, '目前實作不檢查 bondMin 下限');
+    suite.test('parseSameSchoolConfig：bondMin 負數丟錯（PM 裁定 12/07 補下限檢查）', () => {
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: -5, bonusPct: 165 } }), 'bondMin -5 應丟錯');
+        assert.throws(() => parseSameSchoolConfig({ resonance: { bondMin: -0.5, bonusPct: 165 } }), 'bondMin -0.5 應丟錯');
+    });
+
+    suite.test('parseSameSchoolConfig：bondMin 0 為合法下限，原樣回傳', () => {
+        const cfg = parseSameSchoolConfig({ resonance: { bondMin: 0, bonusPct: 165 } });
+        assert.equals(0, cfg.bondMin, 'bondMin 0 應原樣回傳');
     });
 
     suite.test('parseSameSchoolConfig：合法設定原樣回傳', () => {

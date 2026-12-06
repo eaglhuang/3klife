@@ -26,6 +26,10 @@ export interface AcademySkillPointConfig {
     /** 鍵為提示級數字串（"1"～"5"），值為折扣百分比。 */
     hintDiscountByLevel: Record<string, number>;
     ceilingRatio: number;
+    /** 累計計價：同季每多買一次，下一次學費加此百分比（相對單次 Lv1 學費）。PM 裁定 12/07 暫定。 */
+    cumulativeStepPct: number;
+    /** 每季花費上限（學識點）。PM 裁定 12/07 暫定。 */
+    perSeasonSpendCap: number;
     maxSkillLevel: number;
 }
 
@@ -110,17 +114,40 @@ export function skillLearnPrice(tier: AcademySkillTier, level: number): number {
 }
 
 /**
+ * PM 裁定 12/07 第 3 點：累計計價。同一季已買過 purchasesThisSeason 次時，下一次的單次學費
+ * = 技能學費 ×（1 + cumulativeStepPct% × 已買次數），四捨五入。越買越貴；不是一次直購到頂。
+ * 採整數運算（先乘後除）避免浮點誤差。已買次數須為非負整數，否則丟錯。
+ */
+export function cumulativeLearnPrice(tier: AcademySkillTier, level: number, purchasesThisSeason: number): number {
+    if (!Number.isInteger(purchasesThisSeason) || purchasesThisSeason < 0) {
+        throw new RangeError(`同季已買次數必須為非負整數，收到 ${purchasesThisSeason}`);
+    }
+    const base = skillLearnPrice(tier, level);
+    const step = ACADEMY_SKILL_POINT_CONFIG.cumulativeStepPct;
+    return Math.round((base * (100 + step * purchasesThisSeason)) / 100);
+}
+
+/**
+ * PM 裁定 12/07 第 3 點：單季花費上限。已花 spentThisSeason、再買 price 之後仍不超過 perSeasonSpendCap 才回 true。
+ */
+export function withinSeasonCap(spentThisSeason: number, price: number): boolean {
+    if (!Number.isFinite(spentThisSeason) || !Number.isFinite(price) || spentThisSeason < 0 || price < 0) return false;
+    return spentThisSeason + price <= ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+}
+
+/**
  * §4 P0 第 1 列、§5 裁定 6：師承提示折扣（版本 C，Lv1–5 = 10／20／30／35／40%）。
- * hintLevel 超出 1～5 時 clamp 到範圍內；非有限數字視為 Lv1。回傳百分比數字（例如 10 代表 −10%）。
+ * PM 裁定 12/07 第 5 點：未提示（hintLevel 小於 1、非有限數）不給折扣，回 0。
+ * hintLevel 超過 5 時 clamp 到 5。回傳百分比數字（例如 10 代表 −10%）。
  */
 export function hintDiscountPct(hintLevel: number): number {
     // 只計數級數鍵（排除 _note 等說明欄位）；JSON 目前為 1～5 共五級。
     const maxHintLevel = Object.keys(ACADEMY_SKILL_POINT_CONFIG.hintDiscountByLevel)
         .filter((key) => /^\d+$/.test(key))
         .length;
-    const level = Number.isFinite(hintLevel)
-        ? Math.min(maxHintLevel, Math.max(1, Math.round(hintLevel)))
-        : 1;
+    const n = Number.isFinite(hintLevel) ? Math.round(hintLevel) : 0;
+    if (n < 1) return 0;
+    const level = Math.min(maxHintLevel, n);
     return ACADEMY_SKILL_POINT_CONFIG.hintDiscountByLevel[String(level)];
 }
 
@@ -143,4 +170,17 @@ export function discountedPrice(price: number, hintLevel: number): number {
 export function withinCeiling(totalSpentPlanned: number, estimatedTotal: number): boolean {
     const limit = estimatedTotal * ACADEMY_SKILL_POINT_CONFIG.ceilingRatio;
     return totalSpentPlanned <= limit + 1e-9;
+}
+
+/**
+ * PM 裁定 12/07 第 1 點：存檔讀回。舊檔缺欄、型別錯誤、或 balance ≠ earned − spent 時，回空帳本（0 點）。
+ * 刻意不補起始點數：舊檔是在沒有學識點系統時存的，補發等於白送點數。
+ */
+export function readAcademyPoints(raw: unknown): AcademySkillPointLedger {
+    const r = raw as Partial<AcademySkillPointLedger> | null | undefined;
+    const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+    if (r && isCount(r.balance) && isCount(r.earned) && isCount(r.spent) && r.balance === r.earned - r.spent) {
+        return { balance: r.balance, earned: r.earned, spent: r.spent };
+    }
+    return createLedger(0);
 }
