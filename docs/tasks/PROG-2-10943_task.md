@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10943
 title: 欠薪徽章接上大廳府庫條；生活鈕註解改為無條件常駐
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -33,4 +33,4 @@ notes: 玩家視角驗收（PROG-2-10937 清單）指出 SalaryArrearsBadge 沒�
 - 畫面（812x375 不遮主要按鈕、欠薪字樣實機顯示）尚未驗。
 
 ## 狀態
-- 進行中（分支 claude-haiku/life-badge-wire-1207，底為 claude-haiku/int-1207）。
+- 程式與單元測試完成，draft PR 已開；畫面未實機驗（待小豆或使用者在 7456 實看）。
