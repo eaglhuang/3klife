@@ -392,7 +392,7 @@ import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTas
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
 import { normalizeEconomySlice, normalizeMarketListings, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
-import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, type FoodStockLine } from '../economy/LifeProductStock';
+import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
@@ -406,6 +406,7 @@ import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '..
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
 import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
+import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
 import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
@@ -7723,26 +7724,20 @@ export class GameSession implements AcademyRecordPort {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
         });
-        if (plan.purchases.length === 0) return { bought: 0, gold: 0 };
         const host = this.marketHost;
-        const economy = host.economy();
-        host.setEconomy({ ...economy, personalGold: { ...economy.personalGold, [params.buyerId]: plan.spentGold } });
         const season = this._clock.state.totalSeasonsElapsed;
-        let bought = 0;
-        let gold = 0;
-        for (const purchase of plan.purchases) {
-            const res = await api.cmd('market.list.sell', {
-                listingId: purchase.listingId,
-                buyerId: params.buyerId,
-                eventId: `npc-buy:${season}:${purchase.listingId}`,
-                timestamp: Date.now(),
-            });
-            if (res.ok === true) {
-                bought += 1;
-                gold += purchase.priceGold;
-            }
-        }
-        return { bought, gold };
+        // 每筆先經 applyWalletDeltas 特產 NPC 注入（有 ledger、守恆），成交失敗即撤回；殘金歸府庫。空計畫也會跑一次歸零。
+        const settled = await settleNpcMarketPurchases({
+            api,
+            buyerId: params.buyerId,
+            season,
+            timestamp: Date.now(),
+            purchases: plan.purchases,
+            economy: () => host.economy(),
+            setEconomy: (next) => host.setEconomy(next),
+        });
+        if (settled.failed.length > 0) console.warn('[GameSession] NPC 採購未成交 ' + settled.failed.join(','));
+        return { bought: settled.bought, gold: settled.gold };
     }
 
     /**
@@ -7780,7 +7775,8 @@ export class GameSession implements AcademyRecordPort {
         for (const c of settled.consumed) {
             const res = await api.cmd('item.consume', { itemId: c.itemId, qty: c.count, sink: 'SEASON_FOOD_TO_GRAIN' });
             if (res.ok !== true) {
-                for (const d of done) await api.cmd('item.grant', { itemId: d.itemId, qty: d.count, source: 'REFUND', sourceRef: `season-food:${season}` });
+                const lost = await refundConsumedItems(api, done, `season-food:${season}`);
+                if (lost.length > 0) console.warn('[GameSession] 食材換糧草退款失敗（物品未回補）' + JSON.stringify(lost));
                 return food;
             }
             done.push(c);

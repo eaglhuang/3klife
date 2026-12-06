@@ -116,8 +116,8 @@ export function createMarketListingStoreSuite(): TestSuite {
         if (!short.ok) assert.equals('insufficient-item', short.reason);
     });
 
-    suite.test('命令層：market.list.add 寫回掛單表、重複 id 回 ok=false；market.list.sell 成交寫回經濟與掛單', async () => {
-        let listings: MarketListing[] = [];
+    suite.test('命令層：market.list.add 不再登錄，偽造掛單被拒且掛單表不變；market.list.sell 成交寫回經濟與掛單', async () => {
+        let listings: MarketListing[] = [listingOf('L-9', 'seller', 2, 50)];
         let economy: EconomySaveSlice = fundedEconomy(300);
         const host: MarketHost = {
             listings: () => listings,
@@ -130,14 +130,10 @@ export function createMarketListingStoreSuite(): TestSuite {
         const adapter = new LocalApiAdapter();
         registerMarketCommands(adapter, () => host);
 
-        const added = await adapter.cmd<{ ok: boolean }>('market.list.add', { id: 'L-9', sellerId: 'seller', itemId: 'silk', count: 2, unitPriceGold: 50 });
-        assert.equals(true, added.ok);
-        if (added.ok) assert.equals(true, (added.result as { ok: boolean }).ok);
-        assert.equals(6, listings[0].createdSeason);
-
-        const dup = await adapter.cmd<{ ok: boolean; reason?: string }>('market.list.add', { id: 'L-9', sellerId: 'seller', itemId: 'silk', count: 2, unitPriceGold: 50 });
-        assert.equals(true, dup.ok);
-        if (dup.ok) assert.equals('duplicate-id', dup.result.reason);
+        const forged = await adapter.cmd('market.list.add', { id: 'FAKE-1', sellerId: 'nobody', itemId: 'silk', count: 999, unitPriceGold: 1 });
+        assert.equals(false, forged.ok);
+        assert.equals(1, listings.length);
+        assert.equals(null, listings.find((l) => l.id === 'FAKE-1') ?? null);
 
         const sold = await adapter.cmd<{ ok: boolean; price?: number; treasuryPart?: number; sellerPart?: number }>('market.list.sell', {
             listingId: 'L-9', buyerId: 'buyer', eventId: 'sale:cmd', timestamp: 10,

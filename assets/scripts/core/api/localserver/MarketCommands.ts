@@ -1,6 +1,6 @@
 // @spec-source → 共用框架總綱規格書 (doc_spec_1182) §5.3 命令路由、§5.5 權威原則；生活經濟落差表第 5／6 項；PROG-2-10883
 /**
- * MarketCommands — 掛單命令（market.list.add／market.list.sell／market.list.query）在本機 adapter 的處理器。
+ * MarketCommands — 掛單命令（market.list.sell／market.list.query；market.list.add 已移除，見下）在本機 adapter 的處理器。
  *
  * 掛單表與府庫、武將個人錢包的寫入都在這層完成（經 MarketListingStore 純函式判定），宿主（GameSession）只提供讀寫點。
  * 業務拒絕（重複 id、已成交、自買、餘額不足）不丟例外，回 result.ok=false 與 reason，狀態不變。
@@ -8,8 +8,7 @@
  */
 import type { MarketListing, EconomySaveSlice } from '../../shared-base/SharedBaseTypes';
 import { ApiError } from '../../../shared/api/ApiErrors';
-import { createListing } from '../../economy/MarketListingModel';
-import { appendListingsUnique, sellMarketListing } from '../../economy/MarketListingStore';
+import { sellMarketListing } from '../../economy/MarketListingStore';
 import type { EconomyWalletParams } from '../../economy/EconomyWalletModel';
 import type { LocalApiAdapter } from './LocalApiAdapter';
 
@@ -45,23 +44,8 @@ export function registerMarketCommands(adapter: LocalApiAdapter, getHost: () => 
         return host;
     };
 
-    // 上架一筆掛單（未成交）。不扣成品庫存：扣貨由呼叫端在上架前經 item.consume 完成。
-    adapter.register('market.list.add', (args) => {
-        const host = hostOrThrow();
-        const made = createListing({
-            id: requireString(args.id, 'id'),
-            sellerId: requireString(args.sellerId, 'sellerId'),
-            itemId: requireString(args.itemId, 'itemId'),
-            count: requireCount(args.count, 'count'),
-            unitPriceGold: requireCount(args.unitPriceGold, 'unitPriceGold'),
-            createdSeason: host.currentSeason(),
-        });
-        if (!made.ok) return { result: { ok: false, reason: made.reason } };
-        const merged = appendListingsUnique(host.listings(), [made.listing]);
-        if (merged.added.length === 0) return { result: { ok: false, reason: 'duplicate-id' } };
-        host.setListings(merged.listings);
-        return { result: { ok: true, listingId: made.listing.id } };
-    });
+    // 注意：不登錄 market.list.add。掛單只由季末自動掛單（GameSession，先經 item.consume 扣貨）寫入，
+    // 外部命令若能直接上架，會繞過扣貨與賣家持貨驗證（偽造掛單）。
 
     // 成交一筆掛單：買方扣款，府庫八成、賣家兩成（EconomyWalletParams.saleTreasuryShare）。
     adapter.register('market.list.sell', (args) => {

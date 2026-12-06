@@ -19470,18 +19470,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3764",
-    "path": "docs/agent-briefs/tasks/PROG/P23-C03.md",
-    "title": "[P23-C03] 包23 C03 兩城切換接上大廳城池卡",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3765",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
-    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3766",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10828.md",
     "title": "[PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行",
@@ -19494,27 +19482,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3768",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10752.md",
-    "title": "[PROG-2-10752] 首年「今天三件事」小卡",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3769",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10834.md",
-    "title": "[PROG-2-10834] 生活經濟：市場物價波動純邏輯與資料檔",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3770",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10842.md",
     "title": "[PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3771",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10838.md",
-    "title": "PROG-2-10838 府庫常駐顯示與個人欠薪狀態",
     "category": "task"
   },
   {
@@ -19525,14 +19495,14 @@
   },
   {
     "id": "doc_task_3773",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10839.md",
-    "title": "[PROG-2-10839] 敵方地形適性提示改為名牌小標",
+    "path": "docs/tasks/PROG-2-10851_task.md",
+    "title": "PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算",
     "category": "task"
   },
   {
-    "id": "doc_task_3774",
-    "path": "docs/tasks/PROG-2-10827_task.md",
-    "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
+    "id": "doc_task_3775",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
+    "title": "PROG-2-10777 - 戰場出陣放置模式提示",
     "category": "task"
   },
   {
@@ -19551,12 +19521,6 @@
     "id": "doc_task_3789",
     "path": "docs/tasks/PROG-2-10897_task.md",
     "title": "PROG-2-10897 季末武將自動掛單接上換季流程",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3799",
-    "path": "docs/tasks/PROG-2-10914_task.md",
-    "title": "PROG-2-10914 NPC 買家季末採購掛單（接季報一行）",
     "category": "task"
   },
   {
@@ -19614,6 +19578,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3799",
+    "path": "docs/tasks/PROG-2-10914_task.md",
+    "title": "PROG-2-10914 NPC 買家季末採購掛單（接季報一行）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3800",
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
@@ -19632,9 +19602,75 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3775",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
-    "title": "PROG-2-10777 - 戰場出陣放置模式提示",
+    "id": "doc_task_3811",
+    "path": "docs/tasks/PROG-2-10937_task.md",
+    "title": "PROG-2-10937 生活經濟審查修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3812",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10854.md",
+    "title": "[PROG-2-10854] 武將季末自動掛單與掛單只讀檢視（資料層，無畫面）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3813",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10860.md",
+    "title": "[PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3814",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10862.md",
+    "title": "[PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3815",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3816",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10870.md",
+    "title": "[PROG-2-10870] 生活練習接入市井大街採買小玩法（裝籃）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3817",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10898.md",
+    "title": "[PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3818",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10916.md",
+    "title": "[PROG-2-10916] 生活經濟實作對照 PM 暫定裁決",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3819",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10923.md",
+    "title": "[PROG-2-10923] 黃金換糧草區間分離與食材逐項糧草值",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3820",
+    "path": "docs/tasks/PROG-2-10872_task.md",
+    "title": "PROG-2-10872 生活線 i18n 缺漏補齊與硬寫字串盤點",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3821",
+    "path": "docs/tasks/PROG-2-10900_task.md",
+    "title": "PROG-2-10900 市井市民對話氣泡補 UI_2D 層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3822",
+    "path": "docs/tasks/PROG-2-10921_task.md",
+    "title": "PROG-2-10921 模組邊界修正：core 不再依賴 ui",
     "category": "task"
   }
 ]

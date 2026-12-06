@@ -282,3 +282,26 @@ export async function grantPracticeProductViaApi(
     const res = await api.cmd('item.grant', { itemId: grant.itemId, qty: grant.count, source: 'REWARD', sourceRef: `life-practice:${skillId}` });
     return res.ok === true;
 }
+
+/**
+ * 扣貨途中失敗時，把已扣的食材以 item.grant（來源 REFUND）逐筆退回；回傳退款失敗的品項（未回補、需記錄）。
+ * 失敗不丟例外、不中斷其餘退款，呼叫端負責記錄。
+ */
+export async function refundConsumedItems(
+    api: ItemGrantCmdPort,
+    consumed: ReadonlyArray<{ itemId: string; count: number }>,
+    sourceRef: string,
+): Promise<Array<{ itemId: string; count: number }>> {
+    const lost: Array<{ itemId: string; count: number }> = [];
+    for (const entry of consumed) {
+        let ok = false;
+        try {
+            const res = await api.cmd('item.grant', { itemId: entry.itemId, qty: entry.count, source: 'REFUND', sourceRef });
+            ok = res.ok === true;
+        } catch {
+            ok = false;
+        }
+        if (!ok) lost.push({ itemId: entry.itemId, count: entry.count });
+    }
+    return lost;
+}
