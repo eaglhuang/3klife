@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10946
 title: 洛陽、許昌特產商品補齊（玉器雕件、精製宣紙）與稀有特產單價定價
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -25,7 +25,7 @@ doc_id: doc_task_3812
 ## 驗收
 - `npx tsc -p tsconfig.test.json --noEmit` 錯誤 0。
 - CityProfile 測試套件 12 項全過。
-- 全量 run-cli 與 compute-gate quick 於重工作鎖下執行。
+- 全量 run-cli 與 compute-gate quick 於重工作鎖下執行（見 notes）。
 
 ## 待裁定（回報用）
 - good_jade_carving 暫借 skillId `carving`，good_paper_making 暫借 skillId `calligraphy`；生活技能目錄無玉雕、造紙項目，需 PM 決定是否新增技能或改對應。
@@ -33,3 +33,4 @@ doc_id: doc_task_3812
 
 ## notes
 - 2026-12-07 | in-progress | 開工：自分支 claude-haiku/city-rare-specialty-1207 開 claude-haiku/city-goods-fill-1207 | 補商品＋改稀有單價＋三項測試 | 無
+- 2026-12-07 | done | tsc 錯誤 0；CityProfile 12/12 通過；compute-gate quick exit 0；run-cli 11405 過、14 敗，皆為缺美術檔（稀疏工作樹未簽出 artwork）與 Set/Map 掃描，不在本卡 diff 內 | 商品補齊＋稀有單價＋三項測試 | 見待裁定：skillId 暫借、good_farming 單價未改；需 PM 確認
