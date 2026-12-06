@@ -134,6 +134,12 @@ export const DEFAULT_ITEM_CONFIG: ItemConfigV1 = Object.freeze({
     items: [
         { id: ADMISSION_TOKEN_ID, kind: 'token', stack: { mode: 'stackable', max: 3 }, bind: 'none', overflow: { toCurrency: 'gold', amount: 100 } },
         { id: QUICK_RESOLVE_WRIT_ID, kind: 'token', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_STEEL_BLADE', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_SILK_BOLT', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_SNACK_BOX', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_RARE_BOOK', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_TEA_LEAF', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+        { id: 'ITEM_SHOP_BASKET', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
     ],
     holders: [
         {

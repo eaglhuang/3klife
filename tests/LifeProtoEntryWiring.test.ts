@@ -76,7 +76,24 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         const src = read(SCENE_SRC);
         assert.isTrue(src.includes('body.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));'), '建築本體未接點擊');
         assert.isTrue(src.includes('roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));'), '屋頂未接點擊');
-        assert.isTrue(src.includes('if (this.registry.getScene(venueId)?.hasArt) {'), '有美術的店應直接進場景');
+        assert.isTrue(src.includes('if (hasArt) {'), '無店面小玩法且有美術的店應直接進場景');
+    });
+
+    suite.test('店面小玩法判斷必須先於「有美術直接進場景」（PROG-2-10815：六家有美術的店也要走得到小玩法）', () => {
+        const src = read(SCENE_SRC);
+        const gameIdx = src.indexOf('const game = shopGameOf(venueId);');
+        const artIdx = src.indexOf('if (hasArt) {');
+        assert.isTrue(gameIdx > 0 && artIdx > 0, '缺少店面小玩法或有美術分支');
+        assert.isTrue(gameIdx < artIdx, '有美術分支不可先於店面小玩法判斷');
+        assert.isTrue(src.includes("this.t('life.shop_game.enter')"), '有美術的小玩法店應提供「進店看看」');
+    });
+
+    suite.test('出去逛逛入口：安裝時大廳殿未掛好也要被叫醒（Canvas 排程輪詢，PROG-2-10815）', () => {
+        const src = read('assets/scripts/ui/life/cocos/LifeStreetEntry.ts');
+        assert.isTrue(src.includes('director.getScheduler().schedule(tickEntryKeeper, canvas, POLL_SEC);'), '缺 Canvas 排程輪詢');
+        assert.isTrue(src.includes('startEntryKeeper(canvas);'), 'install 未啟動 Canvas 輪詢');
+        assert.isTrue(src.includes('?.refresh();'), '輪詢未呼叫入口鈕 refresh');
+        assert.isFalse(src.includes('LifeStreetEntryKeeper'), '不可再宣告第二個 Component（Cocos 3615）');
     });
 
     suite.test('街上店家資料：shopLines 只能指向街上場景，且 i18n key 四語系皆有譯文（PROG-2-10727）', () => {
