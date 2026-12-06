@@ -11,7 +11,8 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
@@ -83,6 +84,15 @@ import { parseNpcBackfillConfig } from '../../../core/economy/NpcBackfill';
 import npcBackfillJson from '../../../../resources/data/npc-backfill.provisional.json';
 
 const { ccclass } = _decorator;
+
+/** 本機偏好（首次提示的已看進度）；localStorage 不可用時回 null，提示照常顯示但不記錄 */
+function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
+    try {
+        return sys.localStorage;
+    } catch {
+        return null;
+    }
+}
 
 const STAR_COUNT = 20;
 const SLOT_COUNT = 7;
@@ -176,6 +186,7 @@ export class LifeProtoScene extends Component {
     private built = false;
     private opts: StreetSceneOptions = {};
     private hud: StreetFirstVisitHud | null = null;
+    private firstHint: LifeFirstVisitHintView | null = null;
     private escortActor: Actor | null = null;
     private btnBack: Node | null = null;
     private btnBackLabel: Label | null = null;
@@ -390,6 +401,12 @@ export class LifeProtoScene extends Component {
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
+        // 首次進入生活圈的 4 步輕量提示（有街景首訪時讓位給 StreetFirstVisitHud）
+        if (!this.opts.visit) {
+            this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
+            this.firstHint.layout(this.w, this.h);
+            this.firstHint.show();
+        }
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
             stats: () => this.stats(),
             civilians: () => this.civilians?.visibleCount() ?? 0,
@@ -914,6 +931,7 @@ export class LifeProtoScene extends Component {
             fitLabel(ps.label, ps.spot.w * w, ps.spot.h * h, 4);
         }
         this.hud?.layout(w, h);
+        this.firstHint?.layout(w, h);
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
             const bw = Math.max(180, Math.min(w * 0.14, 260));

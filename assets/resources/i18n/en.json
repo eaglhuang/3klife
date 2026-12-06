@@ -4293,5 +4293,10 @@
   "ui.glossary.faction.body": "The state or power the general belongs to (Shu, Wei, Wu; others are rival or neutral).",
   "ui.glossary.age.title": "Age",
   "ui.glossary.age.body": "The general's age. Age affects ability: youths and the elderly are weaker, the prime-age is strongest.",
-  "ui.glossary.close": "Got it"
+  "ui.glossary.close": "Got it",
+  "life.first_hint.step_1": "Ami says: take a look around and see what the folks on the street are up to. Tap one to find out.",
+  "life.first_hint.step_2": "Running low on materials? Stop by the grocer's for supplies.",
+  "life.first_hint.step_3": "Send a general to practice a skill and make a finished product. Finished goods are worth the coin.",
+  "life.first_hint.step_4": "Post your goods at the market to sell them. The coins go straight into the treasury!",
+  "life.first_hint.skip": "Skip"
 }

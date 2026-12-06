@@ -4294,5 +4294,10 @@
   "ui.glossary.faction.body": "武將所屬的國家或勢力（蜀、魏、吳三國，其他為他國或中立）。",
   "ui.glossary.age.title": "年齡",
   "ui.glossary.age.body": "武將的年紀。年紀影響能力：少年、老年較弱，壯年最強。",
-  "ui.glossary.close": "知道了"
+  "ui.glossary.close": "知道了",
+  "life.first_hint.step_1": "阿米提醒：先看看街上的武將在忙什麼，點一下就知道啦。",
+  "life.first_hint.step_2": "缺料就去雜貨鋪買點材料，練技能要用的。",
+  "life.first_hint.step_3": "讓武將去練技能，做出成品，成品才值錢喔。",
+  "life.first_hint.step_4": "成品拿到市集掛單，換成錢，府庫就有進帳啦！",
+  "life.first_hint.skip": "略過"
 }

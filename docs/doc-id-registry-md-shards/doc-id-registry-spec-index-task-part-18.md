@@ -136,5 +136,8 @@
 | `doc_task_3820` | docs/tasks/PROG-2-10872_task.md | PROG-2-10872 生活線 i18n 缺漏補齊與硬寫字串盤點 |
 | `doc_task_3821` | docs/tasks/PROG-2-10900_task.md | PROG-2-10900 市井市民對話氣泡補 UI_2D 層 |
 | `doc_task_3822` | docs/tasks/PROG-2-10921_task.md | PROG-2-10921 模組邊界修正：core 不再依賴 ui |
+| `doc_task_3823` | docs/tasks/PROG-2-10949_task.md | PROG-2-10949 生活經濟存檔讀檔修復與季末扣貨保護 |
+| `doc_task_3825` | docs/tasks/PROG-2-10956_task.md | PROG-2-10956 生活技能補玉雕、造紙 |
 | `doc_task_3826` | docs/tasks/PROG-2-10851_task.md | PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算 |
 | `doc_task_3827` | docs/agent-briefs/tasks/PROG/PROG-2-10898.md | [PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決） |
+| `doc_task_3835` | docs/tasks/PROG-2-10946_task.md | PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價 |
