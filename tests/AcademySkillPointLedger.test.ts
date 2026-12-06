@@ -5,6 +5,8 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_SKILL_POINT_CONFIG,
+    AcademySkillPointLedger,
+    AcademySkillPointResult,
     createLedger,
     discountedPrice,
     earnPoints,
@@ -131,6 +133,105 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(107, total, '預算總量應為 107');
         assert.equals(0.7, cfg.ceilingRatio, '天花板比例應為 0.7');
         assert.equals(3, cfg.maxSkillLevel, 'Lv 上限應為 3');
+    });
+
+    suite.test('入帳 0 點合法：餘額、累計獲得皆不變，仍回 ok:true', () => {
+        const result = earnPoints(createLedger(20), 0);
+        assert.isTrue(result.ok, '入帳 0 應成功');
+        assert.equals(20, result.ledger.balance, '餘額不變');
+        assert.equals(20, result.ledger.earned, '累計獲得不變');
+    });
+
+    suite.test('入帳 NaN／Infinity 皆回 invalid-amount，回傳原物件', () => {
+        const before = createLedger(20);
+        const nanEarn = earnPoints(before, NaN);
+        const infEarn = earnPoints(before, Infinity);
+        assert.isTrue(!nanEarn.ok && nanEarn.reason === 'invalid-amount', 'NaN 入帳應為 invalid-amount');
+        assert.isTrue(!infEarn.ok && infEarn.reason === 'invalid-amount', 'Infinity 入帳應為 invalid-amount');
+        assert.isTrue(nanEarn.ledger === before, '失敗時應回傳原物件');
+    });
+
+    suite.test('扣款 0 點合法：餘額與花費皆不變，仍回 ok:true', () => {
+        const result = spendPoints(createLedger(20), 0);
+        assert.isTrue(result.ok, '扣款 0 應成功');
+        assert.equals(20, result.ledger.balance, '餘額不變');
+        assert.equals(0, result.ledger.spent, '花費仍為 0');
+    });
+
+    suite.test('扣款 NaN 回 invalid-amount，回傳原物件', () => {
+        const before = createLedger(20);
+        const result = spendPoints(before, NaN);
+        assert.isTrue(!result.ok && result.reason === 'invalid-amount', 'NaN 扣款應為 invalid-amount');
+        assert.isTrue(result.ledger === before, '失敗時應回傳原物件');
+    });
+
+    suite.test('開局點數：0 合法；負數、小數、NaN 丟錯', () => {
+        assert.equals(0, createLedger(0).balance, '開局 0 點合法');
+        assert.throws(() => createLedger(-1), '負數開局應丟錯');
+        assert.throws(() => createLedger(1.5), '小數開局應丟錯');
+        assert.throws(() => createLedger(NaN), 'NaN 開局應丟錯');
+    });
+
+    suite.test('帳本恆等式：連續入帳、扣款、0 點操作後 balance = earned − spent', () => {
+        const unwrap = (r: AcademySkillPointResult): AcademySkillPointLedger => {
+            if (!r.ok) throw new Error(`預期成功，卻得到 ${r.reason}`);
+            return r.ledger;
+        };
+        let ledger = createLedger(20);
+        ledger = unwrap(earnPoints(ledger, 5));
+        ledger = unwrap(spendPoints(ledger, 12));
+        ledger = unwrap(earnPoints(ledger, 0));
+        assert.equals(13, ledger.balance, '餘額應為 13');
+        assert.equals(25, ledger.earned, '累計獲得應為 25');
+        assert.equals(12, ledger.spent, '累計花費應為 12');
+        assert.equals(ledger.earned - ledger.spent, ledger.balance, 'balance 應等於 earned − spent');
+    });
+
+    suite.test('技能等級 NaN 丟錯；整數值 2.0 視為 Lv2', () => {
+        assert.throws(() => skillLearnPrice('small', NaN), 'NaN 等級應丟錯');
+        assert.equals(24, skillLearnPrice('small', 2.0), '2.0 等同 Lv2');
+    });
+
+    suite.test('提示級數小數四捨五入後 clamp：2.4→Lv2(20%)、2.6→Lv3(30%)、4.5→Lv5(40%)', () => {
+        assert.equals(20, hintDiscountPct(2.4), '2.4 → Lv2');
+        assert.equals(30, hintDiscountPct(2.6), '2.6 → Lv3');
+        assert.equals(40, hintDiscountPct(4.5), '4.5 → Lv5（Math.round 進位）');
+    });
+
+    suite.test('提示級數 Infinity 視為非有限數字，回 Lv1 折扣（10）', () => {
+        assert.equals(10, hintDiscountPct(Infinity), 'Infinity 應回 Lv1');
+    });
+
+    suite.test('折扣後學費：Lv2（−20%）與 Lv4（−35%）換算正確，55 × 65% = 35.75 進位為 36', () => {
+        assert.equals(24, discountedPrice(30, 2), '30 × 80% = 24');
+        assert.equals(36, discountedPrice(55, 4), '55 × 65% = 35.75 → 36');
+    });
+
+    suite.test('折扣後學費：負數或 NaN 學費丟錯', () => {
+        assert.throws(() => discountedPrice(-1, 1), '負數學費應丟錯');
+        assert.throws(() => discountedPrice(NaN, 1), 'NaN 學費應丟錯');
+    });
+
+    suite.test('天花板：FP 邊界 7 ／ 10（七成恰為 7）為 true，7.01 為 false', () => {
+        assert.isTrue(withinCeiling(7, 10), '7 ≤ 10 × 0.7 應為 true（容差保護）');
+        assert.isFalse(withinCeiling(7.01, 10), '7.01 > 7 應為 false');
+    });
+
+    suite.test('天花板：預算 107 的臨界 74.9 為 true，74.91 為 false；預算 0 時只有花費 0 合格', () => {
+        assert.isTrue(withinCeiling(74.9, 107), '74.9 應為 true（七成上限）');
+        assert.isFalse(withinCeiling(74.91, 107), '74.91 應為 false');
+        assert.isTrue(withinCeiling(0, 0), '預算 0 花費 0 應為 true');
+        assert.isFalse(withinCeiling(1, 0), '預算 0 花費 1 應為 false');
+    });
+
+    suite.test('設定表一致性：三檔皆存在；價格倍率的 Lv 數等於 maxSkillLevel；提示折扣為 Lv1–5', () => {
+        const cfg = ACADEMY_SKILL_POINT_CONFIG;
+        const tierKeys = Object.keys(cfg.skillTiers).filter((k) => k !== '_note');
+        assert.equals(3, tierKeys.length, '檔位應有 3 檔');
+        const priceLevels = Object.keys(cfg.levelPriceMultiplier).filter((k) => /^\d+$/.test(k));
+        assert.equals(cfg.maxSkillLevel, priceLevels.length, '價格倍率的 Lv 數應等於 maxSkillLevel');
+        const hintLevels = Object.keys(cfg.hintDiscountByLevel).filter((k) => /^\d+$/.test(k));
+        assert.equals(5, hintLevels.length, '提示折扣應有 Lv1–5 共五級');
     });
 
     return suite;
