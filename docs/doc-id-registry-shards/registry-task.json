@@ -19044,6 +19044,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3598",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md",
+    "title": "[PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3599",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10626.md",
     "title": "[PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式",
@@ -19119,12 +19125,6 @@
     "id": "doc_task_3620",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10643.md",
     "title": "[PROG-2-10643] 戰場跳字重疊修復",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3598",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md",
-    "title": "[PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件",
     "category": "task"
   },
   {
@@ -19257,6 +19257,12 @@
     "id": "doc_task_3656",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10712.md",
     "title": "PROG-2-10712 戰場 i18n 稽核修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3762",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10830.md",
+    "title": "[PROG-2-10830] 市井大街 Q 版市民層",
     "category": "task"
   }
 ]
