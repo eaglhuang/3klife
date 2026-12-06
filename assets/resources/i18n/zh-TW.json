@@ -4023,5 +4023,9 @@
   "ui.glossary.luk.body": "影響暴擊與事件觸發的機率。",
   "ui.glossary.troop.title": "最強兵種",
   "ui.glossary.troop.body": "武將適性最高的兵種與等級（S 最高、D 最低），等級會影響該兵種的攻防與移動。",
+  "ui.glossary.faction.title": "陣營",
+  "ui.glossary.faction.body": "武將所屬的國家或勢力（蜀、魏、吳三國，其他為他國或中立）。",
+  "ui.glossary.age.title": "年齡",
+  "ui.glossary.age.body": "武將的年紀。年紀影響能力：少年、老年較弱，壯年最強。",
   "ui.glossary.close": "知道了"
 }

@@ -3954,5 +3954,9 @@
   "ui.glossary.luk.body": "クリティカルとイベント発生の確率に影響します。",
   "ui.glossary.troop.title": "最も得意な兵種",
   "ui.glossary.troop.body": "適性が最も高い兵種と等級です（S が最高、D が最低）。等級はその兵種の攻防と移動に影響します。",
+  "ui.glossary.faction.title": "陣営",
+  "ui.glossary.faction.body": "武将が属する国や勢力です（蜀・魏・呉の三国。ほかは他国か中立です）。",
+  "ui.glossary.age.title": "年齢",
+  "ui.glossary.age.body": "武将の年齢です。年齢は能力に影響し、若年と老年は弱く、壮年が最も強くなります。",
   "ui.glossary.close": "了解"
 }

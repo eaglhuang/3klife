@@ -76,8 +76,8 @@ export function createFieldGlossarySuite(): TestSuite {
         assert.equals('luk', rosterColumnToGlossaryId('ColLuk'));
         assert.equals('troop', rosterColumnToGlossaryId('ColTroop'));
         assert.equals(null, rosterColumnToGlossaryId('ColName'));
-        assert.equals(null, rosterColumnToGlossaryId('ColAge'));
-        assert.equals(null, rosterColumnToGlossaryId('ColFaction'));
+        assert.equals('age', rosterColumnToGlossaryId('ColAge'));
+        assert.equals('faction', rosterColumnToGlossaryId('ColFaction'));
     });
 
     suite.test('查不到鍵時退回 zh-TW 文字；查到時用查到的文字', () => {

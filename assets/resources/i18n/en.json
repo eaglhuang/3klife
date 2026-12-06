@@ -4022,5 +4022,9 @@
   "ui.glossary.luk.body": "Affects the chance of critical hits and event triggers.",
   "ui.glossary.troop.title": "Best Troop",
   "ui.glossary.troop.body": "The troop type with the highest aptitude and its grade (S highest, D lowest); the grade affects that troop's attack, defense and movement.",
+  "ui.glossary.faction.title": "Faction",
+  "ui.glossary.faction.body": "The state or power the general belongs to (Shu, Wei, Wu; others are rival or neutral).",
+  "ui.glossary.age.title": "Age",
+  "ui.glossary.age.body": "The general's age. Age affects ability: youths and the elderly are weaker, the prime-age is strongest.",
   "ui.glossary.close": "Got it"
 }
