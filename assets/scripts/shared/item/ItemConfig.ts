@@ -146,6 +146,10 @@ export const DEFAULT_ITEM_CONFIG: ItemConfigV1 = Object.freeze({
             kind: 'household', aliasKey: 'holder.household.name',
             containers: [{ id: DEFAULT_CONTAINER_ID, accepts: ['token', 'consumable', 'material', 'special', 'currency', 'treasure', 'card'], capacity: null }],
         },
+        {
+            kind: 'general', aliasKey: 'holder.general.name',
+            containers: [{ id: DEFAULT_CONTAINER_ID, accepts: ['consumable', 'material'], capacity: null }],
+        },
     ],
     periodicGrants: [
         { id: ADMISSION_SEASON_RULE_ID, holder: { kind: 'household', id: 'home' }, container: DEFAULT_CONTAINER_ID, itemId: ADMISSION_TOKEN_ID, everySeasons: 1, count: 1 },
