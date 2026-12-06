@@ -1,0 +1,22 @@
+{
+  "schema": "ceremony-ranking.v1",
+  "provisional": true,
+  "stages": [
+    { "id": "opening", "durationSec": 2.5, "skippable": true },
+    { "id": "awards", "perItemSec": 1.5, "top3Sec": 2.5, "topCount": 10 },
+    { "id": "bonding", "maxInvites": 2, "waitConfirm": true }
+  ],
+  "layoutRatio": {
+    "mobileLandscape": { "headerH": 0.14, "stageW": 0.38, "listW": 0.58, "footerH": 0.14 },
+    "desktop": { "headerH": 0.12, "leftW": 0.28, "centerW": 0.44, "rightW": 0.28, "footerH": 0.14 }
+  },
+  "assetsRequired": [
+    "ceremony_hall_bg",
+    "ranking_scroll_panel",
+    "rank_badge_1",
+    "rank_badge_2",
+    "rank_badge_3",
+    "rank_badge_normal",
+    "bonding_invite_icon"
+  ]
+}
