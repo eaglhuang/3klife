@@ -45,7 +45,7 @@ export function createTallyPassiveSuite(): TestSuite {
   });
 
   suite.test('梟姬卡目錄：弓兵、SR、攻擊時觸發', () => {
-    const card = buildTallyCardCatalog().get('tiger-tally-jiao-ji');
+    const card = buildTallyCardCatalog().get('tiger-tally-xiao-ji-fu');
     assert.isDefined(card);
     assert.equals('archer', card!.unitType);
     assert.equals('SR', card!.rarityLabel);
@@ -62,7 +62,7 @@ export function createTallyPassiveSuite(): TestSuite {
 
   suite.test('結姻連射：梟姬與男性武將相鄰時攻擊次數 +1，否則 0', () => {
     const unit = new TroopUnit('archer', TroopType.Archer, Faction.Player, { hp: 80, attack: 30, defense: 15 });
-    unit.tallyTemplateId = 'tiger-tally-jiao-ji';
+    unit.tallyTemplateId = 'tiger-tally-xiao-ji-fu';
     assert.equals(1, extraAttackHitsOf(unit, true));
     assert.equals(0, extraAttackHitsOf(unit, false));
   });

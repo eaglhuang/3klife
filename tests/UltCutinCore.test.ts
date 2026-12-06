@@ -14,6 +14,7 @@ import {
     type CutinConfig,
     type CutinPanelConfig,
     type CutinPlayer,
+    BURST_OUTRO_ALPHA_START,
     createCutinPlayer,
     fullDuration,
     resolvePlayablePanels,
@@ -144,6 +145,9 @@ export function createUltCutinCoreSuite(): TestSuite {
       const outro = player.sample(2.2);
       A.equal(outro.phase, "outro");
       A.ok(outro.burstProgress > 0);
+      // 爆光起始透明度下調（PROG-2-10829）：不再從 1.0 開始
+      A.ok(outro.burstAlpha <= BURST_OUTRO_ALPHA_START + 1e-9);
+      A.ok(Math.abs(BURST_OUTRO_ALPHA_START - 0.6) < 1e-9);
       A.ok(outro.letterbox < 1);
 
       const done = player.sample(2.6);

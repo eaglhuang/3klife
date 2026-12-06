@@ -6,7 +6,8 @@
  *
  * Unity 對照：像在 Editor 裡掃一遍 ScriptableObject 清單，確認每個技能資產都有掛到執行腳本。
  */
-import { TIGER_TALLY_SPEC_TACTICS, TIGER_TALLY_PENDING_SKILL_IDS } from '../assets/scripts/core/config/TigerTallySpecTactics';
+import { TIGER_TALLY_SPEC_TACTICS, TIGER_TALLY_PENDING_SKILL_IDS, NAMED_TALLY_BY_GENERAL_TEMPLATE } from '../assets/scripts/core/config/TigerTallySpecTactics';
+import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
 import { resolveBattleSkillProfile } from '../assets/scripts/battle/skills/BattleSkillProfiles';
 import { TigerTallyTacticAdapter } from '../assets/scripts/battle/skills/adapters/TigerTallyTacticAdapter';
 import { BattleSkillTargetMode, SkillSourceType } from '../assets/scripts/shared/SkillRuntimeContract';
@@ -21,6 +22,16 @@ export function createTigerTallySpecTacticsSuite(): TestSuite {
     assert.equals(17, TIGER_TALLY_SPEC_TACTICS.filter(tactic => tactic.group === 'named').length);
     assert.equals(34, new Set(TIGER_TALLY_SPEC_TACTICS.map(tactic => tactic.tacticId)).size);
     assert.equals(34, new Set(TIGER_TALLY_SPEC_TACTICS.map(tactic => tactic.battleSkillId)).size);
+  });
+
+  suite.test('名將自帶虎符 id 皆存在於虎符卡目錄（孫尚香＝梟姬符 tiger-tally-xiao-ji-fu）', () => {
+    const catalog = buildTallyCardCatalog();
+    const missing = Object.entries(NAMED_TALLY_BY_GENERAL_TEMPLATE).filter(([, tacticId]) => !catalog.has(tacticId)).map(([generalId]) => generalId);
+    assert.equals('', missing.join(','));
+    assert.equals('tiger-tally-xiao-ji-fu', NAMED_TALLY_BY_GENERAL_TEMPLATE['sun-shang-xiang']);
+    for (const tactic of TIGER_TALLY_SPEC_TACTICS.filter(t => t.group === 'named')) {
+      assert.isTrue(catalog.has(tactic.tacticId), `${tactic.sourceGeneral} 的 ${tactic.tacticId} 應在卡目錄`);
+    }
   });
 
   suite.test('每條 battleSkillId 都能解析成 BattleSkill profile', () => {

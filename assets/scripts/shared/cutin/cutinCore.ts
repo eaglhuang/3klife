@@ -12,6 +12,13 @@ export type ZoomEase = "linear" | "easeInOut" | "easeOut" | "punch";
 export type PlaybackMode = "full" | "replay";
 export type Rgb = readonly [number, number, number];
 
+/** 收尾爆光起始透明度（1 = 原本全不透明；降低可避免爆光在最亮時蓋滿畫面，PROG-2-10829） */
+export const BURST_OUTRO_ALPHA_START = 0.6;
+/** 收尾閃光峰值：全螢幕淺藍閃光會讓整屏變藍（PROG-2-10829），只留極淡一絲，方向感交給爆光圓 */
+export const BURST_OUTRO_FLASH_PEAK = 0.08;
+/** 收尾爆光淡出指數：越大越快淡掉（原 0.65 尾段仍很亮） */
+export const BURST_OUTRO_FADE_POW = 1.2;
+
 export interface PanelCue {
   /** SFX or voice key understood by the host audio table. */
   key: string;
@@ -760,9 +767,9 @@ export class CutinPlayer {
       letterbox = local >= openDur ? 0 : 1 - easeInOut(local / Math.max(openDur, 1e-6));
       const u = stage.duration > 0 ? local / stage.duration : 1;
       burstProgress = u;
-      burstAlpha = (1 - u) ** 0.65;
+      burstAlpha = BURST_OUTRO_ALPHA_START * (1 - u) ** BURST_OUTRO_FADE_POW;
       flashColor = cfg.outro.flashColor ?? [0.86, 0.94, 1];
-      flashA = flashAlphaAt(local, cfg.outro.flashFrames ?? 3, this.fps, 0.95, stage.timeScale);
+      flashA = flashAlphaAt(local, cfg.outro.flashFrames ?? 3, this.fps, BURST_OUTRO_FLASH_PEAK, stage.timeScale);
       // Hold last panel faintly under the burst? Host may keep last sprite; we clear it.
       panelAlpha = 0;
     }

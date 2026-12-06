@@ -12,6 +12,9 @@ import * as path from 'path';
 import {
     CUTIN_INDEX_PATH,
     CutinReplayTracker,
+    collectFlashColors,
+    flashColorKey,
+    buildPlaceholderCutinConfig,
     computeSafeInsets,
     cutinConfigPath,
     cutinFileKey,
@@ -168,6 +171,31 @@ export function createUltCutinSupportSuite(): TestSuite {
         assert.isFalse(player.playable);
         player.start();
         assert.equals('end', events.join(','));
+    });
+
+    suite.test('閃光色收集：暫代圖有分鏡白與收尾淡藍兩種，各一個，不重複（PROG-2-10829）', () => {
+        const colors = collectFlashColors(buildPlaceholderCutinConfig('g', '某將'));
+        assert.equals(colors.map(flashColorKey).sort().join('|'), ['219,240,255', '255,255,255'].join('|'));
+        // 未寫顏色時用核心預設色，且與明寫的同色合併
+        const cfg = buildPlaceholderCutinConfig('g', '某將');
+        delete (cfg.panels[0] as { flashColor?: unknown }).flashColor;
+        delete (cfg.outro as { flashColor?: unknown }).flashColor;
+        assert.equals(collectFlashColors(cfg).length, 2);
+        cfg.outro.flashColor = [1, 1, 1];
+        assert.equals(collectFlashColors(cfg).length, 1);
+    });
+
+    suite.test('收尾取樣的閃光色必在收集清單內，且峰值 <= 0.08（疊層才不用中途重畫）', () => {
+        const cfg = buildPlaceholderCutinConfig('g', '某將');
+        const keys = new Set(collectFlashColors(cfg).map(flashColorKey));
+        const player = createCutinPlayer(cfg, { mode: 'full' });
+        let maxOutro = 0;
+        for (let t = 0; t <= player.duration; t += 1 / 120) {
+            const smp = player.sample(t);
+            assert.isTrue(keys.has(flashColorKey(smp.flashColor)));
+            if (smp.phase === 'outro') maxOutro = Math.max(maxOutro, smp.flashAlpha);
+        }
+        assert.isTrue(maxOutro <= 0.08 + 1e-9);
     });
 
     return suite;
