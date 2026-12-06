@@ -1,6 +1,9 @@
 // PROG-2-10926：部隊踏入 buff 格的格面回饋（光環、粒子、倍數跳動）時間軸與設定檔契約（headless，run-cli suite）
-import { REDUCE_MOTION_KEY, parseReduceMotion } from '../assets/scripts/core/systems/BattleSettingsView';
+import { REDUCE_MOTION_KEY, parseReduceMotion, readReduceMotionPref } from '../assets/scripts/core/systems/BattleSettingsView';
 import {
+  DEFAULT_TILE_BUFF_STEP_FX_CONFIG,
+  acquirePoolSlot,
+  parseTileBuffStepFxConfig,
   stepFxBumpScale,
   stepFxParticleAt,
   stepFxRing,
@@ -109,15 +112,22 @@ export function createTileBuffStepFxSuite(): TestSuite {
         assert.equals('gain', stepFxToneOf(false));
     });
 
-    suite.test('設定檔契約：時長、池大小、倍數跳動合理，粒子壽命不超過整段時長', () => {
-        assert.isTrue(cfg.durationSec > 0 && cfg.durationSec <= 2, '時長應介於 0～2 秒');
+    suite.test('設定檔契約：JSON 本身逐欄都合法，解析後與原檔一致（沒有欄位被退回預設）', () => {
+        const parsed = parseTileBuffStepFxConfig(cfg);
+        for (const key of ['durationSec', 'boxRatio', 'poolMax']) assert.equals(cfg[key], (parsed as any)[key], key);
+        for (const group of ['ring', 'particles', 'bump', 'label', 'gain', 'loss']) {
+            for (const key of Object.keys(cfg[group])) {
+                assert.equals(cfg[group][key], (parsed as any)[group][key], `${group}.${key} 被退回預設，代表 JSON 值不合法`);
+            }
+        }
+    });
+
+    suite.test('設定檔契約：長度全是比例（沒有 px 欄位），池大小與粒子數在手機可承受範圍', () => {
+        const text = JSON.stringify(cfg);
+        assert.isFalse(/Px"/.test(text), '設定檔不應再有寫死像素的欄位');
         assert.isTrue(cfg.poolMax >= 1 && cfg.poolMax <= 6, '池大小 1～6（手機記憶體優先）');
-        assert.isTrue(cfg.bump.scale > 1 && cfg.bump.scale <= 2, '跳動峰值應大於 1 且不過頭');
-        assert.isTrue(cfg.bump.sec > 0 && cfg.bump.sec <= cfg.durationSec, '跳動時長不超過整段');
-        assert.isTrue(cfg.particles.lifeSec > 0 && cfg.particles.lifeSec <= cfg.durationSec, '粒子壽命不超過整段');
         assert.isTrue(cfg.particles.count >= 4 && cfg.particles.count <= 24, '粒子數 4～24');
-        assert.isTrue(cfg.ring.endRadius > cfg.ring.startRadius, '光環要往外擴');
-        assert.isTrue(cfg.ring.ry > 0 && cfg.ring.ry <= 1, '橢圓扁度 0～1（貼地）');
+        assert.isTrue(cfg.ring.endRatio > cfg.ring.startRatio, '光環要往外擴');
     });
 
     suite.test('設定檔契約：增益與減益都有合法色碼，且兩組顏色不同', () => {
@@ -128,6 +138,146 @@ export function createTileBuffStepFxSuite(): TestSuite {
         }
         assert.isTrue(cfg.gain.particle !== cfg.loss.particle, '增益與減益粒子要分得出來');
         assert.isTrue(cfg.gain.ring !== cfg.loss.ring, '增益與減益光環要分得出來');
+    });
+
+    suite.test('設定解析：整份壞掉（null、字串、陣列、數字）都回完整預設，不拋例外', () => {
+        for (const bad of [null, undefined, 'x', 42, [], true]) {
+            const c = parseTileBuffStepFxConfig(bad);
+            assert.equals(JSON.stringify(DEFAULT_TILE_BUFF_STEP_FX_CONFIG), JSON.stringify(c));
+        }
+    });
+
+    suite.test('設定解析：缺 ring／particles／bump／label 任一整塊，都退回該塊預設，沒有 NaN', () => {
+        for (const drop of ['ring', 'particles', 'bump', 'label', 'gain', 'loss']) {
+            const raw = JSON.parse(JSON.stringify(cfg));
+            delete raw[drop];
+            const c = parseTileBuffStepFxConfig(raw) as any;
+            assert.equals(JSON.stringify((DEFAULT_TILE_BUFF_STEP_FX_CONFIG as any)[drop]), JSON.stringify(c[drop]), `缺 ${drop}`);
+            assert.isTrue(!JSON.stringify(c).includes('null'), `缺 ${drop} 後出現 null（NaN 序列化成 null）`);
+        }
+    });
+
+    suite.test('設定解析：單欄壞值（NaN、字串、負數、超大、壞色碼）只退回那一欄，其餘照設定檔', () => {
+        const raw = JSON.parse(JSON.stringify(cfg));
+        raw.durationSec = 'abc';
+        raw.ring.startRatio = NaN;
+        raw.particles.count = -5;
+        raw.particles.speedRatio = 1e9;
+        raw.gain.ring = 'green';
+        raw.poolMax = 99;
+        raw.bump.scale = 2;
+        const c = parseTileBuffStepFxConfig(raw);
+        const d = DEFAULT_TILE_BUFF_STEP_FX_CONFIG;
+        assert.equals(d.durationSec, c.durationSec);
+        assert.equals(d.ring.startRatio, c.ring.startRatio);
+        assert.equals(d.particles.count, c.particles.count);
+        assert.equals(d.particles.speedRatio, c.particles.speedRatio);
+        assert.equals(d.gain.ring, c.gain.ring);
+        assert.equals(d.poolMax, c.poolMax);
+        assert.equals(2, c.bump.scale);
+        assert.equals(cfg.loss.ring, c.loss.ring);
+    });
+
+    suite.test('設定解析：光環結束半徑不大於起始時自動校正；粒子壽命與跳動時長不超過整段時長；粒子數取整', () => {
+        const raw = JSON.parse(JSON.stringify(cfg));
+        raw.ring.startRatio = 1.5;
+        raw.ring.endRatio = 0.5;
+        raw.durationSec = 0.3;
+        raw.particles.lifeSec = 1.5;
+        raw.bump.sec = 1.2;
+        raw.particles.count = 7.6;
+        const c = parseTileBuffStepFxConfig(raw);
+        assert.isTrue(c.ring.endRatio > c.ring.startRatio);
+        assert.equals(0.3, c.particles.lifeSec);
+        assert.equals(0.3, c.bump.sec);
+        assert.equals(8, c.particles.count);
+    });
+
+    interface FakeSlot { id: number; alive: boolean; busy: boolean; elapsed: number }
+    const pool = (slots: FakeSlot[], max: number, next: { n: number }) =>
+        acquirePoolSlot<FakeSlot>(slots, max, s => s.alive, s => s.busy, s => s.elapsed,
+            () => ({ id: ++next.n, alive: true, busy: false, elapsed: 0 }));
+
+    suite.test('節點池：沒有閒置就新建，達上限前每次都不同槽', () => {
+        const slots: FakeSlot[] = [];
+        const next = { n: 0 };
+        const a = pool(slots, 3, next); a.busy = true;
+        const b = pool(slots, 3, next); b.busy = true;
+        const c = pool(slots, 3, next); c.busy = true;
+        assert.equals(3, slots.length);
+        assert.isTrue(a !== b && b !== c && a !== c);
+    });
+
+    suite.test('節點池：播完（busy=false）的槽會被重用，不再新建', () => {
+        const slots: FakeSlot[] = [];
+        const next = { n: 0 };
+        const a = pool(slots, 3, next); a.busy = true;
+        pool(slots, 3, next).busy = true;
+        a.busy = false;
+        const again = pool(slots, 3, next);
+        assert.isTrue(again === a, '應重用閒置的槽');
+        assert.equals(2, slots.length);
+        assert.equals(2, next.n);
+    });
+
+    suite.test('節點池：滿了回收播得最久的那一個，不超過上限', () => {
+        const slots: FakeSlot[] = [];
+        const next = { n: 0 };
+        for (let i = 0; i < 3; i++) { const s = pool(slots, 3, next); s.busy = true; s.elapsed = [0.1, 0.5, 0.3][i]; }
+        const recycled = pool(slots, 3, next);
+        assert.equals(2, recycled.id, '應回收 elapsed 最大（0.5）的第 2 個');
+        assert.equals(3, slots.length);
+    });
+
+    suite.test('節點池：已銷毀的節點（換場後）被移出並重建新槽，不會回傳失效槽', () => {
+        const slots: FakeSlot[] = [];
+        const next = { n: 0 };
+        const a = pool(slots, 2, next); a.busy = true;
+        const b = pool(slots, 2, next); b.busy = false;
+        a.alive = false;
+        b.alive = false; // 整個地面層被銷毀：兩個槽節點都失效，其中一個還是閒置狀態
+        const fresh = pool(slots, 2, next);
+        assert.isTrue(fresh.alive, '回傳的槽必須有效');
+        assert.isTrue(fresh !== a && fresh !== b);
+        assert.equals(1, slots.length, '失效槽應被移除');
+        assert.equals(3, next.n, '應重建一個新槽');
+    });
+
+    suite.test('節點池：池滿且其中一個失效時，優先重建，不回收仍在播的有效槽', () => {
+        const slots: FakeSlot[] = [];
+        const next = { n: 0 };
+        const a = pool(slots, 2, next); a.busy = true; a.elapsed = 0.4;
+        const b = pool(slots, 2, next); b.busy = true; b.elapsed = 0.2;
+        b.alive = false;
+        const got = pool(slots, 2, next);
+        assert.isTrue(got !== a && got !== b, '應新建而不是搶 a');
+        assert.equals(2, slots.length);
+    });
+
+    suite.test('節點池：上限小於 1 或非整數時至少給 1 個', () => {
+        const slots: FakeSlot[] = [];
+        const next = { n: 0 };
+        const a = pool(slots, 0, next); a.busy = true;
+        pool(slots, 0, next);
+        assert.equals(1, slots.length);
+    });
+
+    suite.test('減少動態：readReduceMotionPref 讀 localStorage 3klife.reduceMotion（1 → 略過特效，其餘 → 播放）', () => {
+        const g = globalThis as { localStorage?: unknown };
+        const saved = g.localStorage;
+        const store = new Map<string, string>();
+        g.localStorage = { getItem: (k: string) => (store.has(k) ? store.get(k)! : null) };
+        try {
+            assert.isFalse(readReduceMotionPref(), '沒存值預設播放');
+            store.set('3klife.reduceMotion', '1');
+            assert.isTrue(readReduceMotionPref());
+            store.set('3klife.reduceMotion', '0');
+            assert.isFalse(readReduceMotionPref());
+            g.localStorage = { getItem: () => { throw new Error('denied'); } };
+            assert.isFalse(readReduceMotionPref(), '讀取丟例外時視為關閉減少動態');
+        } finally {
+            g.localStorage = saved;
+        }
     });
 
     return suite;

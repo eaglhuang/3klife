@@ -1,10 +1,12 @@
 {
   "version": 1,
-  "_comment": "PROG-2-10926：部隊踏入有 buff 的格子時，格面閃一圈光環＋噴色粒子＋倍數跳動（View 層，不吃貼圖）。數值為企劃自訂，可調。",
+  "_comment": "PROG-2-10926：部隊踏入有 buff 的格子時，格面閃一圈光環＋噴色粒子＋倍數跳動（View 層，不吃貼圖）。長度類數值皆為「格面半寬」的比例，不寫死像素；缺欄位或壞值由 parseTileBuffStepFxConfig 退回預設。數值為企劃自訂，可調。",
   "durationSec": 0.6,
-  "ring": { "startRadius": 14, "endRadius": 60, "lineWidth": 4, "ry": 0.42 },
-  "particles": { "count": 10, "speedPx": 110, "gravityPx": 60, "lifeSec": 0.55, "radiusPx": 3.2 },
+  "boxRatio": 2.7,
+  "ring": { "startRatio": 0.23, "endRatio": 1, "lineWidthRatio": 0.07, "ry": 0.42 },
+  "particles": { "count": 10, "speedRatio": 1.83, "gravityRatio": 1, "lifeSec": 0.55, "radiusRatio": 0.053, "spreadX": 0.9, "spreadY": 0.45 },
   "bump": { "scale": 1.5, "sec": 0.3 },
+  "label": { "fontRatio": 0.5, "widthRatio": 1.33, "heightRatio": 0.6, "riseRatio": 0.3, "fadeStartK": 0.6 },
   "poolMax": 3,
   "gain": { "ring": "#8BFFA8", "particle": "#6EE88C", "text": "#E8FFD0" },
   "loss": { "ring": "#C07BFF", "particle": "#B050E6", "text": "#F0D8FF" }

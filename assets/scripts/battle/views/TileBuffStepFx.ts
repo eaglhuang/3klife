@@ -1,40 +1,19 @@
-// @spec-source → docs/agent-briefs/tasks/PROG/PROG-2-10926.md（格子 buff 踏入回饋）
-/**
- * TileBuffStepFx — 部隊踏入有 buff 的格子時，格面上的一次性回饋（View 層）。
- *
- * 一次踏入播：格面光環（橢圓、往外擴散淡出）＋ 噴出一圈色粒子 ＋ 倍數字（×3、÷5）跳動一次。
- * 增益綠、減益紫（顏色與數值在 resources/data/tile-buff-step-fx.json）。
- *
- * - 純計算在 shared/TileBuffStepFxMath.ts；這裡只負責節點與繪製。
- * - 節點池：最多 poolMax 個（預設 3）同時播放，滿了回收最早那個；播完隱藏留著重用，不 new／destroy。
- * - 不建貼圖、不用 CHAR 圖集；粒子是 Graphics 圓點，每幀只重畫播放中的那幾個。
- * - 可關閉：玩家在 localStorage 存 REDUCE_MOTION_KEY = '1' 時整個效果略過。
- * - 設定檔還沒讀到時略過（戰鬥開始就會載入，實務上不會發生），不阻塞戰鬥。
- *
- * Unity 對照：一組一次性 Particle Burst＋Sprite Punch，掛在地面層上、用物件池重用。
- */
 import { Color, Graphics, JsonAsset, Label, Node, UITransform, Vec3, isValid, resources } from 'cc';
 import { readReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import {
+  DEFAULT_TILE_BUFF_STEP_FX_CONFIG,
+  acquirePoolSlot,
+  parseTileBuffStepFxConfig,
   stepFxBumpScale,
   stepFxParticleAt,
   stepFxRing,
   stepFxToneOf,
   type StepFxParticle,
+  type TileBuffStepFxConfig,
 } from '../shared/TileBuffStepFxMath';
 import type { TileBuffBadge } from '../shared/TileBuffBadge';
 
-interface ToneConfig { ring: string; particle: string; text: string }
-export interface TileBuffStepFxConfig {
-  version: number;
-  durationSec: number;
-  ring: { startRadius: number; endRadius: number; lineWidth: number; ry: number };
-  particles: { count: number; speedPx: number; gravityPx: number; lifeSec: number; radiusPx: number };
-  bump: { scale: number; sec: number };
-  poolMax: number;
-  gain: ToneConfig;
-  loss: ToneConfig;
-}
+export type { TileBuffStepFxConfig };
 
 interface Slot {
   node: Node;
@@ -56,16 +35,20 @@ const colorCache = new Map<string, Color>();
 const colorScratch = Array.from({ length: 8 }, () => new Color());
 let colorScratchIdx = 0;
 
-/** 讀 resources/data/tile-buff-step-fx.json（只讀一次）。讀到前回傳 null，呼叫端略過這一次。 */
-export function getTileBuffStepFxConfig(): TileBuffStepFxConfig | null {
+/**
+ * 讀 resources/data/tile-buff-step-fx.json（只讀一次，逐欄解析）。
+ * 還沒讀到、讀取失敗、內容壞掉時都回傳預設值，不略過特效；讀到後自動換成設定檔數值。
+ * TileBuffMarkers 建構時先呼叫一次預載，第一次踏入前通常已讀好。
+ */
+export function getTileBuffStepFxConfig(): TileBuffStepFxConfig {
   if (!loaded && !loading) {
     loading = true;
     resources.load('data/tile-buff-step-fx', JsonAsset, (err, asset) => {
-      if (!err && asset) loaded = asset.json as TileBuffStepFxConfig;
-      else loading = false;
+      // 失敗也標成已載入（用預設值），避免每次踏入都重試讀檔
+      loaded = parseTileBuffStepFxConfig(!err && asset ? asset.json : null);
     });
   }
-  return loaded;
+  return loaded ?? (DEFAULT_TILE_BUFF_STEP_FX_CONFIG as TileBuffStepFxConfig);
 }
 
 /** 回傳暫存顏色（輪流使用 8 個物件，不每幀配置）；只能立刻拿去設色 */
@@ -87,18 +70,25 @@ export class TileBuffStepFx {
   /**
    * @param getParent 掛載的父節點（建議用地面層：壓在單位底下，與格子標記同一座標系）
    * @param getLayer 節點 layer
+   * @param getUnit 長度基準（格面半寬，UI 座標）；光環、粒子、字級都是它的比例，不寫死像素
    */
   constructor(
     private readonly getParent: () => Node | null,
     private readonly getLayer: () => number,
+    private readonly getUnit: () => number,
   ) {}
 
   /** 部隊踏入格子的當下呼叫。pos 為格子在 UI（根節點）座標系的位置。 */
   public play(pos: Vec3, badge: TileBuffBadge): void {
     const cfg = getTileBuffStepFxConfig();
     const parent = this.getParent();
-    if (!cfg || !parent || !isValid(parent) || readReduceMotionPref()) return;
+    if (!parent || !isValid(parent) || readReduceMotionPref()) return;
+    const unit = this.unit();
     const slot = this.acquire(cfg, parent);
+    slot.node.getComponent(UITransform)?.setContentSize(unit * cfg.boxRatio, unit * cfg.boxRatio);
+    slot.labelNode.getComponent(UITransform)?.setContentSize(unit * cfg.label.widthRatio, unit * cfg.label.heightRatio);
+    slot.label.fontSize = Math.max(8, Math.round(unit * cfg.label.fontRatio));
+    slot.label.lineHeight = Math.round(slot.label.fontSize * 1.13);
     slot.x = pos.x;
     slot.y = pos.y;
     slot.seed = Math.round(pos.x) * 7 + Math.round(pos.y) * 13;
@@ -112,15 +102,15 @@ export class TileBuffStepFx {
     slot.labelNode.setPosition(0, 0, 0);
     slot.node.active = true;
     slot.labelNode.active = true;
-    this.draw(slot, cfg, 0);
+    this.draw(slot, cfg, 0, unit);
   }
 
   /** 每幀推進播放中的特效；播完就收起來 */
   public update(dt: number): void {
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
     if (step === 0) return;
-    const cfg = loaded;
-    if (!cfg) return;
+    const cfg = getTileBuffStepFxConfig();
+    const unit = this.unit();
     for (const slot of this.slots) {
       if (!slot.busy || !isValid(slot.node)) continue;
       slot.elapsed += step;
@@ -128,7 +118,7 @@ export class TileBuffStepFx {
         this.hide(slot);
         continue;
       }
-      this.draw(slot, cfg, slot.elapsed);
+      this.draw(slot, cfg, slot.elapsed, unit);
     }
   }
 
@@ -137,13 +127,21 @@ export class TileBuffStepFx {
     for (const slot of this.slots) this.hide(slot);
   }
 
+  private unit(): number {
+    const u = this.getUnit();
+    return Number.isFinite(u) && u > 0 ? u : 60;
+  }
+
+  /** 取槽：已銷毀的節點（換場後地面層被清掉）由 acquirePoolSlot 移出陣列，再重建新的 */
   private acquire(cfg: TileBuffStepFxConfig, parent: Node): Slot {
-    let slot = this.slots.find(s => !s.busy || !isValid(s.node));
-    if (!slot && this.slots.length < Math.max(1, cfg.poolMax)) slot = this.createSlot(parent);
-    if (!slot) {
-      // 池滿：回收播得最久的那一個
-      slot = this.slots.reduce((a, b) => (b.elapsed > a.elapsed ? b : a));
-    }
+    const slot = acquirePoolSlot(
+      this.slots,
+      cfg.poolMax,
+      s => isValid(s.node),
+      s => s.busy,
+      s => s.elapsed,
+      () => this.createSlot(parent),
+    );
     if (slot.node.parent !== parent) parent.addChild(slot.node);
     slot.node.setSiblingIndex(parent.children.length - 1);
     return slot;
@@ -153,17 +151,15 @@ export class TileBuffStepFx {
     const layer = this.getLayer();
     const node = new Node('TileBuffStepFx');
     node.layer = layer;
-    node.addComponent(UITransform).setContentSize(160, 160);
+    node.addComponent(UITransform);
     const g = node.addComponent(Graphics);
     parent.addChild(node);
 
     const labelNode = new Node('StepFxAmount');
     labelNode.layer = layer;
-    labelNode.addComponent(UITransform).setContentSize(80, 36);
+    labelNode.addComponent(UITransform);
     node.addChild(labelNode);
     const label = labelNode.addComponent(Label);
-    label.fontSize = 30;
-    label.lineHeight = 34;
     label.isBold = true;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
@@ -171,25 +167,30 @@ export class TileBuffStepFx {
 
     const slot: Slot = { node, g, labelNode, label, busy: false, elapsed: 0, x: 0, y: 0, seed: 0, tone: 'gain' };
     node.active = false;
-    this.slots.push(slot);
     return slot;
   }
 
-  private draw(slot: Slot, cfg: TileBuffStepFxConfig, elapsed: number): void {
+  private draw(slot: Slot, cfg: TileBuffStepFxConfig, elapsed: number, unit: number): void {
     const k = elapsed / cfg.durationSec;
     const tone = cfg[slot.tone];
     const g = slot.g;
     g.clear();
 
     // 格面光環（橢圓，貼地）
-    const ring = stepFxRing(k, cfg.ring.startRadius, cfg.ring.endRadius);
-    g.lineWidth = cfg.ring.lineWidth;
+    const ring = stepFxRing(k, cfg.ring.startRatio * unit, cfg.ring.endRatio * unit);
+    g.lineWidth = Math.max(1, cfg.ring.lineWidthRatio * unit);
     g.strokeColor = hexColor(tone.ring, ring.alpha * 0.9);
     g.ellipse(0, 0, ring.radius, ring.radius * cfg.ring.ry);
     g.stroke();
 
     // 噴出粒子
-    const opts = { speedPx: cfg.particles.speedPx, gravityPx: cfg.particles.gravityPx, radiusPx: cfg.particles.radiusPx };
+    const opts = {
+      speedPx: cfg.particles.speedRatio * unit,
+      gravityPx: cfg.particles.gravityRatio * unit,
+      radiusPx: cfg.particles.radiusRatio * unit,
+      spreadX: cfg.particles.spreadX,
+      spreadY: cfg.particles.spreadY,
+    };
     const pk = elapsed / cfg.particles.lifeSec;
     if (pk <= 1) {
       for (let i = 0; i < cfg.particles.count; i++) {
@@ -203,8 +204,8 @@ export class TileBuffStepFx {
     // 倍數字跳動一次（縮放＋從格面往上浮一點）
     const bump = stepFxBumpScale(elapsed, cfg.bump.scale, cfg.bump.sec);
     slot.labelNode.setScale(bump, bump, 1);
-    slot.labelNode.setPosition(0, 18 * k, 0);
-    slot.label.color = hexColor(tone.text, 1 - Math.max(0, k - 0.6) / 0.4);
+    slot.labelNode.setPosition(0, cfg.label.riseRatio * unit * k, 0);
+    slot.label.color = hexColor(tone.text, 1 - Math.max(0, k - cfg.label.fadeStartK) / (1 - cfg.label.fadeStartK));
   }
 
   private hide(slot: Slot): void {
