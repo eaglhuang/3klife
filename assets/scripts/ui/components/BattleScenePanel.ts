@@ -360,6 +360,10 @@ export class BattleScenePanel extends Component {
         this.tigerTallyComposite?.setDeployStatus(status);
     }
 
+    public getTallyHandCards(): ReadonlyArray<{ unitType: string }> {
+        return this.tigerTallyComposite?.getCards() ?? [];
+    }
+
     /** 實跑檢查用：第 slot 張卡的費用章與缺額帶 */
     public readDeployChips(slot: number): { troops: string; food: string; band: string[]; grayed: boolean } | null {
         return this.tigerTallyComposite?.readDeployChips(slot) ?? null;
@@ -412,6 +416,11 @@ export class BattleScenePanel extends Component {
     /** 結束回合鈕灰化（PROG-2-10557）：轉給操作區 */
     public setEndTurnLocked(locked: boolean): void {
         this.actionCommandComposite?.setEndTurnLocked(locked);
+    }
+
+    /** 結束回合前是否要二次確認（PROG-2-10878）：轉給操作區 */
+    public setEndTurnNeedsConfirm(fn: () => boolean): void {
+        this.actionCommandComposite?.setEndTurnNeedsConfirm(fn);
     }
 
     /** 結束回合被擋時兵種卡列輕閃（PROG-2-10812）：轉給兵種卡 */

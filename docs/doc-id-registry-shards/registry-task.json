@@ -19494,7 +19494,37 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3810",
+    "id": "doc_task_3800",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10912.md",
+    "title": "[PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3830",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10880.md",
+    "title": "[PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3831",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3833",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10881.md",
+    "title": "[PROG-2-10881] 戰場左側虎符卡列正式 UI 面板",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3836",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10878.md",
+    "title": "[PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3839",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
     "title": "[PROG-2-10874] 戰場天氣視覺補強",
     "category": "task"

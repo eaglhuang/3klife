@@ -131,6 +131,7 @@ import { pickLowestHpEnemy, pickSupportLowAlly, pickEnemyCluster, type AimUnit }
 import { estimateTacticDamage, estimateTacticHitCount } from '../shared/TacticDamageEstimate';
 import type { TacticAiSituation } from '../shared/TacticAiRules';
 import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/EnemyTacticBoard';
+import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
@@ -1185,6 +1186,22 @@ export class BattleController {
 
   public canAdvanceBattleTurn(): boolean {
     return this.flowStateMachine.canAdvanceTurn();
+  }
+
+  /**
+   * 結束回合前是否還有可做的事（PROG-2-10878）：有存活我方單位本回合尚未移動，
+   * 或仍有部署名額且本場有出征帳本（可派兵）。兩者都沒有時結束回合不需二次確認。
+   */
+  public hasPendingPlayerActions(): boolean {
+    const playerUnits = Array.from(this.state?.units?.values() ?? [])
+      .filter(unit => unit.faction === Faction.Player)
+      .map(unit => ({ id: unit.id, alive: unit.currentHp > 0 }));
+    return hasPendingPlayerActions({
+      playerUnits,
+      hasMoved: id => this.turnManager.hasUnitMovedThisTurn(id),
+      hasSortie: this.sortie !== null,
+      canDeploy: this.turnManager.canDeployPlayer(),
+    });
   }
 
   public getPlayerSeedTacticDescriptor(): { skillId: string; tacticId: string | null; targetMode: BattleSkillTargetMode } | null {
