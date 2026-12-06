@@ -140,4 +140,8 @@
 | `doc_task_3825` | docs/tasks/PROG-2-10956_task.md | PROG-2-10956 生活技能補玉雕、造紙 |
 | `doc_task_3826` | docs/tasks/PROG-2-10851_task.md | PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算 |
 | `doc_task_3827` | docs/agent-briefs/tasks/PROG/PROG-2-10898.md | [PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決） |
+| `doc_task_3831` | docs/tasks/PROG-2-10957_task.md | PROG-2-10957 伺服器白名單補經濟巢狀驗證 |
 | `doc_task_3835` | docs/tasks/PROG-2-10946_task.md | PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價 |
+| `doc_task_3838` | docs/agent-briefs/tasks/PROG/PROG-2-10962.md | [PROG-2-10962] 市井大街路人補位改依目標人數與時段 |
+| `doc_task_3843` | docs/tasks/PROG-2-10964_task.md | PROG-2-10964 伺服器合法品項白名單 |
+| `doc_task_3853` | docs/agent-briefs/tasks/PROG/PROG-2-10963.md | PROG-2-10963：玉雕／造紙練習場景台詞 |
