@@ -19290,6 +19290,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3690",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10770.md",
+    "title": "[PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3691",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10773.md",
     "title": "[PROG-2-10773] chess_art v2 棋藝場景圖單圖交付",
@@ -19381,8 +19387,8 @@
   },
   {
     "id": "doc_task_3755",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10775.md",
-    "title": "[PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理）",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10740.md",
+    "title": "[PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀",
     "category": "task"
   },
   {
@@ -19401,6 +19407,12 @@
     "id": "doc_task_3758",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10809.md",
     "title": "[PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3759",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10775.md",
+    "title": "[PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理）",
     "category": "task"
   }
 ]

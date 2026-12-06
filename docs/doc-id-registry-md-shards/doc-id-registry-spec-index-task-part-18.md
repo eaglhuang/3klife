@@ -66,6 +66,7 @@
 | `doc_task_3671` | docs/agent-briefs/tasks/PROG/PROG-2-10697.md | [PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫 |
 | `doc_task_3676` | docs/agent-briefs/tasks/PROG/PROG-2-10741.md | [PROG-2-10741] 首戰教學戰跳過戰前偵查 |
 | `doc_task_3680` | docs/agent-briefs/tasks/PROG/PROG-2-10755.md | [PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205） |
+| `doc_task_3690` | docs/agent-briefs/tasks/PROG/PROG-2-10770.md | [PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系） |
 | `doc_task_3691` | docs/agent-briefs/tasks/PROG/PROG-2-10773.md | [PROG-2-10773] chess_art v2 棋藝場景圖單圖交付 |
 | `doc_task_3701` | docs/agent-briefs/tasks/PROG/PROG-2-10793.md | [PROG-2-10793] 生活技能焙茶器物插圖重畫 |
 | `doc_task_3708` | docs/agent-briefs/tasks/PROG/PROG-2-10688.md | [PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀） |
@@ -81,7 +82,8 @@
 | `doc_task_3752` | docs/agent-briefs/tasks/PROG/PROG-2-10769.md | [PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記 |
 | `doc_task_3753` | docs/agent-briefs/tasks/PROG/PROG-2-10771.md | [PROG-2-10771] 公開試玩版不得呼叫本機台詞中台（127.0.0.1:8765） |
 | `doc_task_3754` | docs/agent-briefs/tasks/PROG/PROG-2-10772.md | PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37 |
-| `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10775.md | [PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理） |
+| `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
 | `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10803.md | [PROG-2-10803] 地形適性飄字敵方也顯示 |
 | `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10807.md | [PROG-2-10807] 戰場兵種詳情面板部署後自動收合 |
 | `doc_task_3758` | docs/agent-briefs/tasks/PROG/PROG-2-10809.md | [PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06） |
+| `doc_task_3759` | docs/agent-briefs/tasks/PROG/PROG-2-10775.md | [PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理） |
