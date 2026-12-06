@@ -30,6 +30,8 @@ export interface LifeCatalogSkill {
     factorKey?: string | null;
     factorNameKey?: string;
     factorEffect?: { life: Record<string, number>; combat: Record<string, number> };
+    /** 暫定數值旗標（規格標 provisional 者）；validate 只檢查型別，不改寫。 */
+    provisional?: boolean;
 }
 
 export interface LifeCatalogEntry { id: string; nameKey: string; name: string }
@@ -50,9 +52,14 @@ export interface LifeCatalogContext {
     configSkillIds: string[];
     configPlannedScenes: string[];
     sceneIds: string[];
+    /** life-skills-config.json 既有 legacy 白因子 key；非 legacy 技能不得與之衝突。 */
+    configFactorKeys?: string[];
 }
 
 /** legacy 項不得重複填的經驗／場景／白因子欄位（以 life-skills-config.json 為準）。 */
+/** 白因子 key 格式：life_ 前綴＋小寫英數與底線。 */
+const FACTOR_KEY_RE = /^life_[a-z][a-z0-9_]*$/;
+
 const LEGACY_FORBIDDEN = ['baseExp', 'hobbyMul', 'levelExp', 'energyMul', 'scenes', 'festivals', 'statWeights', 'factorKey', 'factorNameKey', 'factorEffect'];
 
 export function validateLifeSkillCatalog(c: LifeSkillCatalogFile, ctx: LifeCatalogContext): LifeSkillCatalogFile {
@@ -69,6 +76,8 @@ export function validateLifeSkillCatalog(c: LifeSkillCatalogFile, ctx: LifeCatal
     const scenes = new Set(ctx.sceneIds);
     const ids = new Set<string>();
     const shorts = new Set<string>();
+    const factorKeys = new Set<string>();
+    const cfgFactorKeys = new Set(ctx.configFactorKeys ?? []);
     for (const s of c.skills) {
         need(!!s.id && !!s.shortName, `技能欄位缺漏 ${s.id}`);
         need(!ids.has(s.id), `技能 id 重複 ${s.id}`);
@@ -80,6 +89,7 @@ export function validateLifeSkillCatalog(c: LifeSkillCatalogFile, ctx: LifeCatal
         need(new Set(s.tags).size === s.tags.length, `${s.id}.tags 重複`);
         for (const t of s.tags) need(tags.has(t), `${s.id}.tags 不在標籤表 ${t}`);
         need(!!s.gain && Object.keys(s.gain).length > 0, `${s.id}.gain`);
+        need(s.provisional === undefined || typeof s.provisional === 'boolean', `${s.id}.provisional 需為布林`);
         need(Array.isArray(s.quirks) && s.quirks.length > 0, `${s.id}.quirks`);
         if (s.legacy) {
             need(ctx.configSkillIds.includes(s.id), `legacy 技能不在 life-skills-config：${s.id}`);
@@ -93,6 +103,10 @@ export function validateLifeSkillCatalog(c: LifeSkillCatalogFile, ctx: LifeCatal
             need(!!s.statWeights, `${s.id}.statWeights`);
             // PM 裁決 2026-11-29：第二批之後的技能要產生活白因子
             need(typeof s.factorKey === 'string' && s.factorKey.length > 0 && !!s.factorNameKey, `${s.id} 需有 factorKey／factorNameKey（第二批技能要產白因子）`);
+            need(FACTOR_KEY_RE.test(s.factorKey!), `${s.id}.factorKey 格式不合法 ${s.factorKey}`);
+            need(!factorKeys.has(s.factorKey!), `factorKey 重複 ${s.factorKey}`);
+            need(!cfgFactorKeys.has(s.factorKey!), `${s.id}.factorKey 與既有白因子衝突 ${s.factorKey}`);
+            factorKeys.add(s.factorKey!);
             need(!!s.factorEffect && !!s.factorEffect.life && !!s.factorEffect.combat, `${s.id}.factorEffect`);
         }
     }
@@ -100,10 +114,11 @@ export function validateLifeSkillCatalog(c: LifeSkillCatalogFile, ctx: LifeCatal
 }
 
 export function buildDefaultCatalogContext(): LifeCatalogContext {
-    const cfg = configData as unknown as { skills: Array<{ id: string }>; plannedScenes: string[] };
+    const cfg = configData as unknown as { skills: Array<{ id: string; factorKey?: string }>; plannedScenes: string[] };
     return {
         configSkillIds: cfg.skills.map(s => s.id),
         configPlannedScenes: cfg.plannedScenes,
+        configFactorKeys: cfg.skills.map(s => s.factorKey).filter((k): k is string => typeof k === 'string'),
         sceneIds: (scenesData as unknown as { scenes: Array<{ id: string }> }).scenes.map(s => s.id),
     };
 }

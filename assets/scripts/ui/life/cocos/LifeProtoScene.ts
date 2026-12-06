@@ -11,7 +11,9 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, Label, Node, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
@@ -36,6 +38,9 @@ import { SceneLightingController } from '../../../shared/presentation/lighting/S
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { OpacityLightTarget } from '../../../shared/presentation/lighting/SpriteTintTarget';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
+import type { LineGender } from '../../../core/life/LifeSceneLines';
+import { services } from '../../../core/managers/ServiceLoader';
 import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { SceneRegistry } from '../SceneRegistry';
@@ -43,13 +48,16 @@ import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
-import { ScenePanelController } from '../ScenePanelController';
+import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
     standPoint, stepWalker,
 } from '../LifeStreetModel';
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
+import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
+import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
@@ -64,6 +72,17 @@ const { ccclass } = _decorator;
 
 const STAR_COUNT = 20;
 const SLOT_COUNT = 7;
+
+/** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
+const LABEL_BACKING_COLOR = new Color(0, 0, 0, 150);
+const LABEL_OUTLINE_COLOR = new Color(0, 0, 0, 255);
+const LABEL_OUTLINE_WIDTH = 3;
+
+function outlineLabel(lb: Label): void {
+    lb.enableOutline = true;
+    lb.outlineColor = LABEL_OUTLINE_COLOR;
+    lb.outlineWidth = LABEL_OUTLINE_WIDTH;
+}
 
 /** 從大廳「出去逛逛」進來時帶的真實資料（沒帶＝舊的開發原型，用假名冊） */
 export interface StreetSceneOptions {
@@ -109,6 +128,18 @@ class LayerOverlayLoader implements IOverlayLoader {
     }
 }
 
+/** 練習熱區的資料列（life-practice-hotspots.json） */
+interface PracticeSpot {
+    readonly id: string;
+    readonly sceneId: string;
+    readonly game: PracticeGameId;
+    readonly labelKey: string;
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+}
+
 @ccclass('LifeProtoScene')
 export class LifeProtoScene extends Component {
     private readonly cfg = streetJson as unknown as StreetConfig;
@@ -146,6 +177,11 @@ export class LifeProtoScene extends Component {
     private worldNode!: Node;
     private skyBox!: Node;
     private groundBox!: Node;
+    /** 場景底圖（生活場景背景圖）；缺圖時隱藏，保留既有佔位色塊 */
+    private artNode!: Node;
+    private artSprite!: Sprite;
+    private artPath = '';
+    private artToken = 0;
     private actorLayer!: Node;
     private glowLayer!: Node;
     private starsLayer!: Node;
@@ -157,6 +193,7 @@ export class LifeProtoScene extends Component {
     private readonly glowBoxes: Node[] = [];
     private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
+    private readonly nameBgs: Node[] = [];
     private readonly starBoxes: Node[] = [];
     private highlightBox!: Node;
     private highlightLeft = 0;
@@ -168,10 +205,18 @@ export class LifeProtoScene extends Component {
     private placeholderTitle!: Label;
     private placeholderTag!: Label;
     private placeholderHint!: Label;
+    /** 進場景時的生活技能場景台詞（PROG-2-10470） */
+    private sceneLineLabel!: Label;
+    private sceneLineBg!: Node;
+    private sceneLineLeft = 0;
     private btnSlot!: Node;
     private btnSeason!: Node;
     private btnSlotLabel!: Label;
     private btnSeasonLabel!: Label;
+    /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
+    private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
+    /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
+    private practiceSceneId = '';
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -221,6 +266,9 @@ export class LifeProtoScene extends Component {
         // 世界層（以畫面中心為原點）
         this.worldNode = newUiNode('LifeWorld', root);
         this.worldNode.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        this.artNode = makeBox(this.worldNode, 'SceneArt', new Color(255, 255, 255, 255));
+        this.artSprite = this.artNode.getComponent(Sprite)!;
+        this.artNode.active = false;
         this.skyBox = makeBox(this.worldNode, 'Sky', hexToColor('CFE6F5'));
         this.skyBox.on(Node.EventType.TOUCH_START, () => undefined); // 擋住底下大廳的點擊
         this.skyBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => this.onStreetTap(e));
@@ -284,8 +332,10 @@ export class LifeProtoScene extends Component {
         this.panel = new LifePanelView(root, this.panelCtrl, {
             t: this.t,
             onSwitched: (r) => this.onSwitched(r),
+            onOpenChange: (open) => { if (this.btnBack) this.btnBack.active = sceneLobbyBackVisible(open); },
         });
         this.buildDebugBar();
+        if (!this.opts.visit) this.buildLobbyBack();
         this.fadeBox = makeBox(root, 'Fade', new Color(0, 0, 0, 255));
         this.fadeOpacity = this.fadeBox.addComponent(UIOpacity);
         this.fadeOpacity.opacity = 0;
@@ -332,7 +382,10 @@ export class LifeProtoScene extends Component {
             const roof = makeBox(this.worldNode, `Roof_${id}`, roofColor);
             this.tint.add(roof, roofColor);
             this.roofBoxes.push(roof);
+            const nameBg = makeBox(body, 'NameBg', LABEL_BACKING_COLOR);
+            this.nameBgs.push(nameBg);
             const lb = makeLabel(body, 'Name', 26, new Color(255, 255, 255, 255));
+            outlineLabel(lb);
             lb.string = t(`life.scene.${id}`);
             this.nameLabels.push(lb);
             this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
@@ -348,6 +401,11 @@ export class LifeProtoScene extends Component {
         this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
         this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(190, 200, 220, 255));
         this.placeholder.active = false;
+        this.sceneLineBg = makeBox(this.node, 'SceneLineBg', LABEL_BACKING_COLOR);
+        this.sceneLineBg.active = false;
+        this.sceneLineLabel = makeLabel(this.node, 'SceneLine', 30, new Color(255, 240, 190, 255));
+        outlineLabel(this.sceneLineLabel);
+        this.sceneLineLabel.node.active = false;
     }
 
     private buildDebugBar(): void {
@@ -363,6 +421,15 @@ export class LifeProtoScene extends Component {
         this.btnSlotLabel = a.label;
         this.btnSeason = b.box;
         this.btnSeasonLabel = b.label;
+        // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
+        this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
+            const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
+            const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
+            label.string = this.t(spot.labelKey);
+            node.active = false;
+            node.on(Node.EventType.TOUCH_END, () => this.onPracticeSpot(spot));
+            return { node, label, spot };
+        });
         const sbox = newUiNode('LifeStats', this.node);
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
     }
@@ -478,6 +545,16 @@ export class LifeProtoScene extends Component {
 
     private candidateOf(id: string): StreetCandidate | undefined {
         return this.opts.roster?.candidates.find((c) => c.id === id);
+    }
+
+    /** 生活層原型（非市井大街）的返回大廳鈕；位置由 relayout 放在右下角 */
+    private buildLobbyBack(): void {
+        const btn = makeBox(this.node, 'LifeBackToLobby', new Color(70, 110, 170, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        label.string = this.t('life.entry.back');
+        btn.on(Node.EventType.TOUCH_END, () => this.onExit());
+        this.btnBack = btn;
+        this.btnBackLabel = label;
     }
 
     /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */
@@ -655,6 +732,9 @@ export class LifeProtoScene extends Component {
 
     private onSwitched(r: SceneSwitchResult): void {
         const area = r.areaId;
+        this.practiceSceneId = r.sceneId;
+        this.refreshPracticeSpots();
+        this.showSceneLine(r.sceneId);
         this.fadeTotal = Math.max(0.1, r.transitionSec);
         this.fadeLeft = this.fadeTotal;
         this.fadeBox.active = true;
@@ -669,6 +749,32 @@ export class LifeProtoScene extends Component {
             this.placeholderTag.string = this.t('life.scene.underConstruction');
             this.placeholderHint.string = this.t('life.scene.placeholderHint');
         }
+        // 放在佔位判斷之後：有底圖（同步快取或已載入）時蓋過佔位板
+        this.applySceneArt(r.sceneId);
+    }
+
+    /** 進場景：場景內有武將且其生活技能夠等級時，顯示該技能的場景台詞；否則不顯示。 */
+    private showSceneLine(sceneId: string): void {
+        const present = this.actors.find((a) => a.arrived && a.sceneId === sceneId);
+        let key: string | null = null;
+        if (present) {
+            let skillLevels: Record<string, number> = {};
+            try { skillLevels = services().session.lifeSkills.levels(this.realIdOfActor(present.id)); } catch { skillLevels = {}; }
+            const gender: LineGender = this.candidateOf(present.id)?.gender === 'f' ? 'female' : 'male';
+            const pick = pickSceneLine(DEFAULT_SKILL_SCENE_LINES, DEFAULT_GENERIC_SCENE_LINES,
+                { sceneId, personality: 'Loyal', skillLevels, gender }, Math.random);
+            key = pick?.key ?? null;
+        }
+        if (key === null) { this.hideSceneLine(); this.sceneLineLeft = 0; return; }
+        this.sceneLineLabel.string = this.t(key);
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 4;
+    }
+
+    private hideSceneLine(): void {
+        this.sceneLineLabel.node.active = false;
+        this.sceneLineBg.active = false;
     }
 
     private flashCell(index: number): void {
@@ -686,14 +792,19 @@ export class LifeProtoScene extends Component {
         const h = this.h;
         this.layout = layoutStreet(w, h, this.cfg);
         const L = this.layout;
+        placeBox(this.artNode, -w / 2, -h / 2, w, h);
         placeBox(this.skyBox, -w / 2, -h / 2, w, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
             placeBox(this.buildBoxes[i], b.x, b.y, b.w, b.h);
-            fitLabel(this.nameLabels[i], b.w, b.h * 0.5, 4);
-            this.nameLabels[i].node.setPosition(4, b.h * 0.42, 0); // 名字放建築上半，下半留給夜間窗光
+            // 名字放建築上半，下半留給夜間窗光；深色底條與文字同一矩形，左右各留 6%
+            const nameW = b.w * 0.88;
+            const nameH = b.h * 0.3;
+            placeBox(this.nameBgs[i], b.w * 0.06, b.h * 0.42 - nameH / 2, nameW, nameH);
+            fitLabel(this.nameLabels[i], nameW, nameH, 0);
+            this.nameLabels[i].node.setPosition(b.w / 2, b.h * 0.42, 0);
             const roofH = b.h * 0.22;
             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
             placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
@@ -718,7 +829,20 @@ export class LifeProtoScene extends Component {
         this.placeholderTag.node.setPosition(0, h * 0.44, 0);
         fitLabel(this.placeholderHint, w, h * 0.08, 0);
         this.placeholderHint.node.setPosition(0, h * 0.36, 0);
+        // 台詞條：置中於畫面下方，寬 84%、高 6.5%，底條與文字同矩形
+        const lineW = w * 0.84;
+        const lineH = h * 0.065;
+        placeBox(this.sceneLineBg, -lineW / 2, -h * 0.4 - lineH / 2, lineW, lineH);
+        fitLabel(this.sceneLineLabel, lineW, lineH, 0);
+        this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
+        for (const ps of this.practiceSpots) {
+            const sx = -w / 2 + ps.spot.x * w;
+            const sy = -h / 2 + ps.spot.y * h;
+            placeBox(ps.node, sx, sy, ps.spot.w * w, ps.spot.h * h);
+            fitLabel(ps.label, ps.spot.w * w, ps.spot.h * h, 4);
+        }
         this.hud?.layout(w, h);
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
@@ -744,6 +868,39 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
+    private onPracticeSpot(spot: PracticeSpot): void {
+        if (this.node.getChildByName('LifeSkillPractice')) return;
+        if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
+        // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
+        const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
+        // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
+        const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
+        if (!generalId) {
+            // 沒人可練：給一句提示，免得點了沒反應（PROG-2-10555 實拍發現）
+            this.showHintLine(this.t('life.practice.noPerson'));
+            return;
+        }
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+    }
+
+    /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
+    private realIdOfActor(lifeId: string): string {
+        return this.opts.roster?.realIdOf[lifeId] ?? realGeneralKeyOf(lifeId);
+    }
+
+    /** 底部提示條（沿用台詞條）：幾秒後自動收起 */
+    private showHintLine(text: string): void {
+        this.sceneLineLabel.string = text;
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 3;
+    }
+
+    private refreshPracticeSpots(): void {
+        for (const ps of this.practiceSpots) ps.node.active = ps.spot.sceneId === this.practiceSceneId;
+    }
+
     /** 回到某格的站位（換尺寸時） */
     private reseatActors(): void {
         const byScene: Record<string, Actor[]> = {};
@@ -764,6 +921,10 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 每幀 ─────────────────────────────
 
     public update(dt: number): void {
+        if (this.sceneLineLeft > 0) {
+            this.sceneLineLeft -= dt;
+            if (this.sceneLineLeft <= 0) this.hideSceneLine();
+        }
         if (!this.built) return;
         dt = Math.min(dt, 0.1);
         const ui = this.node.getComponent(UITransform)!;
@@ -934,7 +1095,54 @@ export class LifeProtoScene extends Component {
         this.recompute(true, false);
     }
 
+    /**
+     * 依 sceneId 載入底圖。已載同一張就直接沿用；換場景時釋放上一張。
+     * 缺圖或 sceneId 不合法時退回既有佔位背景，不報錯。
+     * 底圖載入後：隱藏佔位色塊（天空、地面、院落、建物），並蓋掉全屏佔位板。
+     */
+    private applySceneArt(sceneId: string): void {
+        const token = ++this.artToken;
+        const path = sceneArtPath(sceneId);
+        if (!path) { this.clearSceneArt(); return; }
+        if (path === this.artPath) { this.setArtVisible(true); return; }
+        resources.load(path, SpriteFrame, (err, frame) => {
+            if (!this.isValid || token !== this.artToken) {
+                if (!err && frame) resources.release(path, SpriteFrame);
+                return;
+            }
+            if (err || !frame) { this.clearSceneArt(); return; }
+            this.releaseSceneArt();
+            this.artPath = path;
+            this.artSprite.spriteFrame = frame;
+            this.setArtVisible(true);
+        });
+    }
+
+    private clearSceneArt(): void {
+        this.releaseSceneArt();
+        this.setArtVisible(false);
+    }
+
+    private releaseSceneArt(): void {
+        if (!this.artPath) return;
+        resources.release(this.artPath, SpriteFrame);
+        this.artPath = '';
+        this.artSprite.spriteFrame = null;
+    }
+
+    /** 底圖顯示時關掉佔位色塊的繪製（節點保留，點擊區域不變）；底圖隱藏時還原。 */
+    private setArtVisible(on: boolean): void {
+        this.artNode.active = on;
+        if (on && this.placeholder) this.placeholder.active = false;
+        const blocks = [this.skyBox, this.groundBox, ...this.yardBoxes, ...this.buildBoxes, ...this.roofBoxes];
+        for (const n of blocks) {
+            const sp = n?.getComponent(Sprite);
+            if (sp) sp.enabled = !on;
+        }
+    }
+
     public onDestroy(): void {
+        this.releaseSceneArt();
         const g = globalThis as Record<string, unknown>;
         if (g['__lifeProto'] && (g['__lifeProto'] as { scene?: unknown }).scene === this) delete g['__lifeProto'];
         for (const a of this.actors) {

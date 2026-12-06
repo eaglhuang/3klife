@@ -1,0 +1,24 @@
+{
+  "id": "need-deploy-hint-main",
+  "version": 1,
+  "canvas": { "fitWidth": true, "fitHeight": true, "safeArea": true, "designWidth": 1920, "designHeight": 1080 },
+  "root": {
+    "type": "panel",
+    "name": "NeedDeployHintRoot",
+    "width": 320,
+    "height": 48,
+    "widget": { "top": 184, "left": 290 },
+    "skinSlot": "needDeploy.bg",
+    "children": [
+      {
+        "type": "label",
+        "name": "NeedDeployText",
+        "text": "尚未部署部隊，請先部署再結束回合",
+        "width": 300,
+        "height": 40,
+        "widget": { "hCenter": 0, "vCenter": 0 },
+        "styleSlot": "needDeploy.label"
+      }
+    ]
+  }
+}

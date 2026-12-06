@@ -20,6 +20,10 @@ export interface ToastOptions {
   level?: ToastLevel;
   /** 戰場提示層級（battle-overlay-priority.json）；大廳版不用，只是讓兩版共用同一型別（PROG-2-10331） */
   layer?: string;
+  /** 'center'＝畫面中央（棋盤與底排之間）、底色不透明、不上浮，避開頂部資源列與 HUD；預設 'top' */
+  placement?: 'top' | 'center';
+  /** 短暫狀態提示（戰場版立刻取代目前一句、不補播；大廳版忽略，PROG-2-10557） */
+  transient?: boolean;
 }
 
 interface QueuedToast {
@@ -38,6 +42,8 @@ export class ToastMessage extends UIPreviewBuilder {
   private _rootBasePos: Vec3 | null = null;
   /** 重要提示的全螢幕暗幕（點擊可提前收掉）；第一次用到才建立，之後重用 */
   private _dim: Node | null = null;
+  /** 每個底色元件原本的透明度（中央提示會暫時改成不透明，之後要還原） */
+  private _bgOriginalAlpha = new WeakMap<SolidBackground, number>();
   private _dimTween: Tween<UIOpacity> | null = null;
   private _importantShownAtMs = 0;
   private _importantActive = false;
@@ -193,13 +199,15 @@ export class ToastMessage extends UIPreviewBuilder {
     this._stopRise();
     if (!this._rootBasePos) this._rootBasePos = rootNode.position.clone();
     const important = options?.level === 'important';
-    this._placeRoot(rootNode, important ? 'important' : 'normal');
+    const center = !important && options?.placement === 'center';
+    this._placeRoot(rootNode, important ? 'important' : 'normal', center);
+    this._setPanelOpaque(rootNode, center);
     const hold = important ? importantHoldSec(duration) : toastHoldSec(duration);
     if (important) this._showDim(rootNode);
     else this._hideDim();
 
-    // 一般提示：停留後同時淡出並上浮（§4.1）；重要提示只淡出，不上浮
-    if (!important) {
+    // 一般提示：停留後同時淡出並上浮（§4.1）；重要提示只淡出，不上浮；中央提示也不上浮（避免飄進資源列）
+    if (!important && !center) {
       this.riseTween = tween(rootNode)
         .delay(hold)
         .by(TOAST_FADE_SEC, { position: new Vec3(0, TOAST_RISE_PX, 0) })
@@ -227,16 +235,27 @@ export class ToastMessage extends UIPreviewBuilder {
   }
 
   /** 放 ToastRoot：位置由比例設定（ToastPlacement）決定，彈窗開著也不挪位 */
-  private _placeRoot(root: Node, level: ToastLevel): void {
+  private _placeRoot(root: Node, level: ToastLevel, center = false): void {
     const widget = root.getComponent(Widget);
     if (widget) widget.enabled = false;
     const size = this.node.getComponent(UITransform)?.contentSize;
-    const o = toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT);
+    // 中央提示：畫面正中（棋盤與底排之間），不走頂部偏移
+    const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT);
     const base = this._rootBasePos ?? root.position.clone();
     this._rootBasePos = new Vec3(o.x, o.y, base.z);
     root.setPosition(this._rootBasePos);
     const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
     root.setScale(scale, scale, 1);
+  }
+
+  /** 中央提示底色不透明（避免下層資源列文字透出來疊字）；一般提示還原成皮膚原本的透明度 */
+  private _setPanelOpaque(root: Node, opaque: boolean): void {
+    for (const sb of root.getComponentsInChildren(SolidBackground)) {
+      if (!this._bgOriginalAlpha.has(sb)) this._bgOriginalAlpha.set(sb, sb.color.a);
+      const c = sb.color;
+      const alpha = opaque ? 255 : (this._bgOriginalAlpha.get(sb) ?? c.a);
+      sb.color = new Color(c.r, c.g, c.b, alpha);
+    }
   }
 
   /** 顯示重要提示的暗幕（重用同一個節點）；暗幕在提示下方，點擊滿最短停留後提前收掉 */

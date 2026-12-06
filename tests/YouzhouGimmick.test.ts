@@ -46,6 +46,7 @@ export function createYouzhouGimmickSuite(): TestSuite {
 
     suite.test('第 10 回合胡騎犯邊須先處理', () => {
         const s = fresh();
+        s.seasonEventsDrawn = [0, 1, 2, 3]; // 季事件另有測試覆蓋，這裡只測胡騎
         s.currentTurn = 9;
         s.energy = 100;
         const t = train(s);

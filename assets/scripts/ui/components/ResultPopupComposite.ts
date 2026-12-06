@@ -18,7 +18,7 @@ import { ResultDetailsBuffer } from '../../shared/ResultDetailsBuffer';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { services } from '../../core/managers/ServiceLoader';
-import { buildResultSections, RESULT_SECTION_TITLE, type ResultDetailRow } from '../../shared/ResultDetailSections';
+import { buildResultSections, RESULT_SECTION_TITLE, type ResultDetailRow, type ResultReliefView } from '../../shared/ResultDetailSections';
 import { currentScreenCssScale, readableText } from '../core/ReadableText';
 import type { ThemeService } from '../core/ThemeService';
 
@@ -52,7 +52,11 @@ export const RESULT_CAUSE_DESCRIPTION: Readonly<Record<string, Partial<Record<Ba
 
 /** 已有多語系的結束原因文案（PROG-2-9424）；找不到翻譯時用 RESULT_CAUSE_DESCRIPTION 的中文 */
 const RESULT_CAUSE_I18N: Readonly<Record<string, Partial<Record<BattleResult['resultType'], string>>>> = {
+    'general': { defeat: 'ui.result.cause.general_defeat' },
+    'fortress': { victory: 'ui.result.cause.fortress_victory' },
     'time-up': { victory: 'ui.result.cause.time_up_victory', defeat: 'ui.result.cause.time_up_defeat' },
+    'camp': { victory: 'ui.result.cause.camp_victory' },
+    'auto': { victory: 'ui.result.cause.auto_victory', defeat: 'ui.result.cause.auto_defeat', stalemate: 'ui.result.cause.auto_stalemate' },
 };
 
 /** 取翻譯；多語系還沒載入或缺鍵（t 回傳鍵本身）時用預設中文 */
@@ -88,6 +92,8 @@ type DetailStyle = { -readonly [K in keyof typeof DETAIL_STYLE]: (typeof DETAIL_
 
 /** 勝負說明（頭像旁大字）在皮膚 popup.label.verdict 的字級 */
 const VERDICT_FONT = { fontSize: 32, lineHeight: 42 } as const;
+/** 戰報重點收合時明細區的最低高度（PROG-2-10860），避免只剩一兩行時區塊過扁 */
+const DETAIL_MIN_HEIGHT = 120;
 
 /**
  * 手機小螢幕放大明細字（PROG-2-9433）：812×375 時 26px 只剩約 9 CSS px，放大到至少 12 CSS px；
@@ -121,6 +127,10 @@ export class ResultPopupComposite extends CompositePanel {
     private _amiCard: { tag: string; line: string; name: string; retry: string } | null = null;
     /** 明細捲動區原本的高度（阿米卡顯示時讓出空間，隱藏時還原） */
     private _scrollBaseHeight = 0;
+    /** 結算卡原本的高度（戰報重點收合時縮高，展開時還原） */
+    private _cardBaseHeight = 0;
+    /** 戰報重點收合時明細內容需要的高度；null＝不收縮（展開或沒有重點） */
+    private _compactDetailHeight: number | null = null;
     /** 返回大廳鈕原本的寬度（藏起再戰鈕時拉寬，恢復時還原） */
     private _backBaseWidth = 0;
     private _isMounted = false;
@@ -134,6 +144,8 @@ export class ResultPopupComposite extends CompositePanel {
     /** 戰報重點三列（PROG-2-10137）；null＝沒有重點，直接顯示完整明細 */
     private _highlights: readonly ResultDetailRow[] | null = null;
     private _detailExpanded = false;
+    /** 援兵救場呈現（PROG-2-10601）；null＝一般結算 */
+    private _relief: ResultReliefView | null = null;
     /** 明細列節點池：結算窗重複使用，列節點只建一次，下一場重設文字（手機省節點） */
     private readonly _detailRows: Node[] = [];
     /** 預載中的主將頭像（PROG-2-9427） */
@@ -190,6 +202,13 @@ export class ResultPopupComposite extends CompositePanel {
         for (const widget of childWidgets) {
             widget.updateAlignment?.();
         }
+        // 子層 Widget 對齊後，按鈕列與各 Layout 才拿到最終尺寸；前面先排的按鈕會留在對齊前的座標，
+        // 造成畫面位置與命中區錯開（PROG-2-10474）。這裡補排一次並刷新世界矩陣。
+        this._applyReplayVisibility();
+        const subLayouts = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Layout) => Layout[] })
+            .getComponentsInChildren?.(Layout) ?? [];
+        for (const layout of subLayouts) layout.updateLayout?.();
+        this.node.updateWorldTransform?.();
 
         this.node.active = true;
         this._visible = true;
@@ -218,9 +237,8 @@ export class ResultPopupComposite extends CompositePanel {
         const label = card.getComponent(Label)!;
         label.fontSize = 44;
         label.lineHeight = 60;
-        label.string = `${result.title}
-${result.description}
-（點此返回大廳）`;
+        const causes = this._relief ? [this._relief.causeHeading, ...this._relief.causes.map((c) => `・${c}`)] : [];
+        label.string = [result.title, result.description, ...causes, tr('ui.result.hint.return_lobby', '（點此返回大廳）')].join('\n');
         card.active = true;
         this.node.active = true;
         this._visible = true;
@@ -228,6 +246,7 @@ ${result.description}
 
     public hide(): void {
         this._details.reset();
+        this._relief = null;
         this._highlights = null;
         this._detailExpanded = false;
         const emergency = this.node.getChildByName?.('EmergencyResult');
@@ -253,14 +272,14 @@ ${result.description}
             'draw': 'stalemate',     'stalemate': 'stalemate',
         };
         const titleMap: Record<BattleResult['resultType'], string> = {
-            victory: '勝利',
-            defeat: '失敗',
-            stalemate: '平手',
+            victory: tr('ui.result.victory', '勝利'),
+            defeat: tr('ui.result.defeat', '失敗'),
+            stalemate: tr('ui.result.title.stalemate', '平手'),
         };
         const descMap: Record<BattleResult['resultType'], string> = {
-            victory: '我方成功擊敗敵軍，取得大勝！',
-            defeat: '敵方突破防線，再接再厲！',
-            stalemate: '雙方勢均力敵，不分勝負。',
+            victory: tr('ui.result.desc.victory', '我方成功擊敗敵軍，取得大勝！'),
+            defeat: tr('ui.result.desc.defeat', '敵方突破防線，再接再厲！'),
+            stalemate: tr('ui.result.desc.stalemate', '雙方勢均力敵，不分勝負。'),
         };
         const resultType = typeMap[result] ?? 'stalemate';
         // 主動撤退也判戰敗，但標題與文案要說撤退（#2107-2）
@@ -269,13 +288,15 @@ ${result.description}
         const causeZh = cause ? RESULT_CAUSE_DESCRIPTION[cause]?.[resultType] : undefined;
         const causeKey = cause ? RESULT_CAUSE_I18N[cause]?.[resultType] : undefined;
         const causeDesc = causeZh && causeKey ? tr(causeKey, causeZh) : causeZh;
-        const desc = causeDesc ?? (retreat ? RETREAT_DESCRIPTION : descMap[resultType]);
+        // 援兵救場不是打出來的大勝：標題與說明都換掉，也不套結束原因文案（PROG-2-10601）
+        const relief = resultType === 'victory' ? this._relief : null;
+        const desc = relief?.summary ?? causeDesc ?? (retreat ? tr('ui.result.desc.retreat', RETREAT_DESCRIPTION) : descMap[resultType]);
         // 頭像跟掛載同時開始載；結算窗開出來時還沒載好就先藏著（PROG-2-9427）
         this.preloadAvatar(generalId);
         this._avatarPendingId = generalId ?? null;
         await this.show({
             resultType,
-            title: retreat ? '撤退' : titleMap[resultType],
+            title: retreat ? tr('ui.result.title.retreat', '撤退') : relief?.title ?? titleMap[resultType],
             description: details ? `${desc}\n${details}` : desc,
         });
         this._applyReplayVisibility();
@@ -295,6 +316,11 @@ ${result.description}
         this._applyDetailToggle();
     }
 
+    /** 設定下一次結算窗改用援兵救場呈現（PROG-2-10601）；傳 null 回到一般結算 */
+    public setRelief(relief: ResultReliefView | null): void {
+        this._relief = relief;
+    }
+
     /**
      * 設定下一次結算窗的阿米敗戰小教學卡（PROG-2-10322）；傳 null 就不顯示。
      * 文字已由呼叫端翻好（名稱走 ui.guide.name），這裡只負責排版。
@@ -310,13 +336,7 @@ ${result.description}
         if (!cardNode) return;
         const show = this._amiCard !== null;
         cardNode.active = show;
-        const scrollTf = this._binder?.getNode('DetailScroll')?.getComponent(UITransform);
-        if (scrollTf) {
-            if (this._scrollBaseHeight <= 0) this._scrollBaseHeight = scrollTf.contentSize.height;
-            const gap = this._binder?.getNode('Card')?.getComponent(Layout)?.spacingY ?? 12;
-            const taken = show ? (cardNode.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
-            scrollTf.setContentSize(scrollTf.contentSize.width, this._scrollBaseHeight - taken);
-        }
+        this._applyDetailArea();
         if (show && this._amiCard) {
             const text = readableText(24, 30);
             const style = (label: Label | null | undefined, string: string, color: Color, bold: boolean): void => {
@@ -348,6 +368,39 @@ ${result.description}
             if (retryLabel) retryLabel.string = this._amiCard.retry;
         }
         this._binder?.getNode('Card')?.getComponent(Layout)?.updateLayout();
+    }
+
+    /**
+     * 明細區高度（PROG-2-10860）：阿米卡顯示時讓出空間；戰報重點收合且內容較少時，
+     * 明細區與結算卡一起縮到內容高度（最低 DETAIL_MIN_HEIGHT），按鈕列跟著上移，卡片仍由中心置中。
+     */
+    private _applyDetailArea(): void {
+        const scrollTf = this._binder?.getNode('DetailScroll')?.getComponent(UITransform);
+        const cardNode = this._binder?.getNode('Card');
+        const cardTf = cardNode?.getComponent(UITransform);
+        if (!scrollTf || !cardTf) return;
+        if (this._scrollBaseHeight <= 0) this._scrollBaseHeight = scrollTf.contentSize.height;
+        if (this._cardBaseHeight <= 0) this._cardBaseHeight = cardTf.contentSize.height;
+        const gap = cardNode?.getComponent(Layout)?.spacingY ?? 12;
+        const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
+        const available = this._scrollBaseHeight - amiTaken;
+        const target = this._compactDetailHeight !== null
+            ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
+            : available;
+        scrollTf.setContentSize(scrollTf.contentSize.width, target);
+        cardTf.setContentSize(cardTf.contentSize.width, this._cardBaseHeight - (available - target));
+        cardNode?.getComponent(Layout)?.updateLayout();
+    }
+
+    /** 量出前 count 列（含區段標題）加上 Layout 的上下留白與列距（排版後高度） */
+    private _measureDetailContent(content: Node, count: number): number {
+        const layout = content.getComponent(Layout);
+        let height = (layout?.paddingTop ?? 0) + (layout?.paddingBottom ?? 0);
+        for (let i = 0; i < count; i++) {
+            if (i > 0) height += layout?.spacingY ?? 0;
+            height += this._detailRows[i]?.getComponent(UITransform)?.contentSize.height ?? 0;
+        }
+        return height;
     }
 
     private _applyDetailToggle(): void {
@@ -427,18 +480,29 @@ ${result.description}
         const width = content.getComponent(UITransform)?.contentSize.width ?? 1000;
         const style = detailStyleFor(currentScreenCssScale(), this._theme);
         let used = 0;
+        // 援兵救場的敗因固定排在最上面、永遠展開（PROG-2-10601）
+        const relief = this._relief;
+        if (relief && relief.causes.length > 0) {
+            this._fillHeader(this._takeRow(content, used++), relief.causeHeading, width, style);
+            relief.causes.forEach((cause, index) => this._fillRow(this._takeRow(content, used++), { key: '', value: `・${cause}` }, width, index % 2 === 0, style));
+        }
         const hl = this._highlights;
         if (hl) {
             this._fillHeader(this._takeRow(content, used++), tr('ui.result.hl.title', '戰報重點'), width, style);
             hl.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));
         }
-        for (const section of hl && !this._detailExpanded ? [] : buildResultSections(lines)) {
+        // 日文段落各自換行：Cocos 換行不認詞界，橫排接在一起時會在「ターン」「回復まで」中間斷開（PROG-2-10659）
+        const partSeparator = services().i18n?.currentLocale === 'ja' ? '\n' : undefined;
+        for (const section of hl && !this._detailExpanded ? [] : buildResultSections(lines, tr, partSeparator)) {
             const title = RESULT_SECTION_TITLE[section.id];
             this._fillHeader(this._takeRow(content, used++), tr(title.key, title.fallback), width, style);
             section.rows.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));
         }
+        // 戰報重點收合時只有重點列（沒有展開的完整明細），量出內容高度讓明細區縮到剛好
+        this._compactDetailHeight = hl && !this._detailExpanded ? this._measureDetailContent(content, used) : null;
         for (let i = used; i < this._detailRows.length; i++) this._detailRows[i].active = false;
         content.getComponent(Layout)?.updateLayout();
+        this._applyDetailArea();
         scroll.scrollToTop(0);
     }
 

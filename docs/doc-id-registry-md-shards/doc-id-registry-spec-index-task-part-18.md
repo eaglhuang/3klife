@@ -1,0 +1,98 @@
+# Doc ID Registry Markdown Index — Spec / Index / Task
+
+> 生成日期: 2026-12-06
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
+
+## 任務卡類 (`doc_task`) — Part 12/12
+
+| doc_id | 路徑 | 標題 |
+|--------|------|------|
+| `doc_task_3570` | docs/agent-briefs/tasks/PROG/PROG-2-10594.md | [PROG-2-10594] 生活技能 50 項資料載入與驗證（包 17 P17-01） |
+| `doc_task_3571` | docs/agent-briefs/tasks/PROG/PROG-2-10595.md | [PROG-2-10595] 傳承：主屬性→基礎奧義與父母同奧義合併 |
+| `doc_task_3578` | docs/agent-briefs/tasks/PROG/PROG-2-10601.md | [PROG-2-10601] 首敗援兵結算彈窗修改 |
+| `doc_task_3579` | docs/agent-briefs/tasks/PROG/PROG-2-10600.md | [PROG-2-10600] 高等級四類好處套用（包 17 P17-05） |
+| `doc_task_3582` | docs/agent-briefs/tasks/PROG/PROG-2-10612.md | [PROG-2-10612] 戰場結算 i18n 收尾 |
+| `doc_task_3583` | docs/agent-briefs/tasks/PROG/PROG-2-10590.md | [PROG-2-10590] 戰場首次建立跳字與特效 longtask 量測與針對性預熱（F3） |
+| `doc_task_3585` | docs/agent-briefs/tasks/PROG/PROG-2-10618.md | [PROG-2-10618] 包23 M2 P23-F01 勢力關係四軸模型（好感／仇恨／恩義／猜忌）純函式 |
+| `doc_task_3586` | docs/agent-briefs/tasks/PROG/PROG-2-10622.md | [PROG-2-10622] P23-E01 錢包與府庫純模型 |
+| `doc_task_3587` | docs/agent-briefs/tasks/PROG/PROG-2-10597.md | [PROG-2-10597] 傳承：名師稱號 1/5/15 與年末榜純邏輯 |
+| `doc_task_3588` | docs/agent-briefs/tasks/PROG/PROG-2-10598.md | [PROG-2-10598] 傳承：開蒙禮守門（友誼、一男一女、每年 3 次） |
+| `doc_task_3589` | docs/agent-briefs/tasks/PROG/PROG-2-10599.md | [PROG-2-10599] 傳承：名將天賦弱化傳承純邏輯 |
+| `doc_task_3590` | docs/agent-briefs/tasks/PROG/PROG-2-10616.md | [PROG-2-10616] 包23 M2 P23-E04 物價公式純函式 |
+| `doc_task_3591` | docs/agent-briefs/tasks/PROG/PROG-2-10624.md | [PROG-2-10624] P23-E02 掛單撮合純模型 |
+| `doc_task_3593` | docs/agent-briefs/tasks/PROG/PROG-2-10615.md | [PROG-2-10615] 戰場結算明細與一般勝敗橫幅 i18n |
+| `doc_task_3594` | docs/agent-briefs/tasks/PROG/PROG-2-10610.md | [PROG-2-10610] 傳承：稀有天賦覺醒純邏輯（§3.3） |
+| `doc_task_3595` | docs/agent-briefs/tasks/PROG/PROG-2-10611.md | [PROG-2-10611] 傳承：師門成立條件與拜師選項去重（§7） |
+| `doc_task_3596` | docs/agent-briefs/tasks/PROG/PROG-2-10625.md | [PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準） |
+| `doc_task_3599` | docs/agent-briefs/tasks/PROG/PROG-2-10626.md | [PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式 |
+| `doc_task_3600` | docs/agent-briefs/tasks/PROG/PROG-2-10632.md | [PROG-2-10632] 包23 M2 P23-F03 每季結算骨架 |
+| `doc_task_3604` | docs/agent-briefs/tasks/PROG/PROG-2-10631.md | [PROG-2-10631] P23-E02 市場分成預設改府庫八成 |
+| `doc_task_3605` | docs/agent-briefs/tasks/PROG/PROG-2-10628.md | [PROG-2-10628] 包23 M2 武將市場買賣決策純函式 |
+| `doc_task_3606` | docs/agent-briefs/tasks/PROG/PROG-2-10629.md | [PROG-2-10629] 包23 M2 黃金換糧草比率浮動 |
+| `doc_task_3607` | docs/agent-briefs/tasks/PROG/PROG-2-10633.md | [PROG-2-10633] P23-E03 季末發薪流程 |
+| `doc_task_3608` | docs/agent-briefs/tasks/PROG/PROG-2-10634.md | [PROG-2-10634] 812x375 戰場操作介面放大 |
+| `doc_task_3610` | docs/agent-briefs/tasks/PROG/PROG-2-10636.md | [PROG-2-10636] P23-E04 季末發薪糧草扣減 |
+| `doc_task_3611` | docs/agent-briefs/tasks/PROG/PROG-2-10645.md | [PROG-2-10645] 武將 busts 立繪未追蹤 PNG 入庫 |
+| `doc_task_3617` | docs/agent-briefs/tasks/PROG/PROG-2-10647.md | [PROG-2-10647] 傳承卡 A 開蒙流程接線 |
+| `doc_task_3618` | docs/agent-briefs/tasks/PROG/PROG-2-10555.md | [PROG-2-10555] 生活技能最小練習：可玩畫面原型（鍛造、釣魚） |
+| `doc_task_3619` | docs/agent-briefs/tasks/PROG/PROG-2-10642.md | [PROG-2-10642] 戰場畫面與場景盤點與優化（12/03） |
+| `doc_task_3620` | docs/agent-briefs/tasks/PROG/PROG-2-10643.md | [PROG-2-10643] 戰場跳字重疊修復 |
+| `doc_task_3624` | docs/agent-briefs/tasks/PROG/PROG-2-10663.md | [PROG-2-10663] 師門成員名冊組裝純邏輯與師父候選去重呼叫端 |
+| `doc_task_3629` | docs/agent-briefs/tasks/PROG/PROG-2-10662.md | [PROG-2-10662] 傳承稱號接線純邏輯 |
+| `doc_task_3631` | docs/agent-briefs/tasks/PROG/PROG-2-10665.md | [PROG-2-10665] 呂玲綺新候選入庫 |
+| `doc_task_3632` | docs/agent-briefs/tasks/PROG/PROG-2-10650.md | [PROG-2-10650] 標題畫面副標改「傳承不滅」＋「傳」印章置中（12/03） |
+| `doc_task_3633` | docs/agent-briefs/tasks/PROG/PROG-2-10655.md | [PROG-2-10655] 生活技能練習結算畫面：熟練度進度與距升級還差多少 |
+| `doc_task_3634` | docs/agent-briefs/tasks/PROG/PROG-2-10667.md | [PROG-2-10667] 提交 Cocos MCP 埠號 28113 |
+| `doc_task_3636` | docs/agent-briefs/tasks/PROG/PROG-2-10684.md | [PROG-2-10684] 黃月英四件組依 PM 退件意見修正 |
+| `doc_task_3637` | docs/agent-briefs/tasks/PROG/PROG-2-10683.md | [PROG-2-10683] 家族傳承雙層規格書納入分片管理 |
+| `doc_task_3643` | docs/agent-briefs/tasks/PROG/PROG-2-10707.md | [PROG-2-10707] 生活圈商店建築補完與布莊修正版 |
+| `doc_task_3644` | docs/agent-briefs/tasks/PROG/PROG-2-10659.md | [PROG-2-10659] 結算視窗多語排版：812x375 日文詞中斷行與獎勵列驗收 |
+| `doc_task_3645` | docs/agent-briefs/tasks/PROG/PROG-2-10674.md | [PROG-2-10674] 敵方出兵應先在第一排落下，再一格一格走過來 |
+| `doc_task_3646` | docs/agent-briefs/tasks/PROG/PROG-2-10678.md | [PROG-2-10678] 年終頒獎典禮：點擊無法切換下一榜、第 4～5 名頭像遮字 |
+| `doc_task_3647` | docs/agent-briefs/tasks/PROG/PROG-2-10679.md | [PROG-2-10679] 戰後敵將台詞（敗北／勝利） |
+| `doc_task_3648` | docs/agent-briefs/tasks/PROG/PROG-2-10698.md | [PROG-2-10698] 修正開卡掃號：信箱提及與過期保留不再佔號 |
+| `doc_task_3649` | docs/agent-briefs/tasks/PROG/PROG-2-10702.md | PROG-2-10702 - PROG-2 taskflow profile and ATM 0.1.34 runner sync |
+| `doc_task_3650` | docs/agent-briefs/tasks/PROG/PROG-2-10704.md | [PROG-2-10704] 貂蟬四件組重畫（生活圈後） |
+| `doc_task_3651` | docs/agent-briefs/tasks/PROG/PROG-2-10705.md | [PROG-2-10705] 夏侯氏四件組重畫（生活圈後） |
+| `doc_task_3652` | docs/agent-briefs/tasks/PROG/PROG-2-10710.md | PROG-2-10710 - Sync ATM 0.1.35 runner (Windows close fix) |
+| `doc_task_3653` | docs/tasks/PROG-2-10669_task.md | PROG-2-10669 敵方三星名將天生虎符與招降移交 |
+| `doc_task_3654` | docs/tasks/reward-claim-grant-save_task.md | 任務卡 PROG-2-10685：領獎後立即存檔（防重整重複領取） |
+| `doc_task_3655` | docs/agent-briefs/tasks/PROG/PROG-2-10701.md | [PROG-2-10701] 戰場 buff 格靜態光暈與腳下火星收尖細刃（只改表現） |
+| `doc_task_3656` | docs/agent-briefs/tasks/PROG/PROG-2-10712.md | PROG-2-10712 戰場 i18n 稽核修正 |
+| `doc_task_3659` | docs/agent-briefs/tasks/PROG/PROG-2-10713.md | [PROG-2-10713] 生活圈缺件 11 家店鋪建築與道路配置 |
+| `doc_task_3661` | docs/agent-briefs/tasks/PROG/PROG-2-10726.md | PROG-2-10726 首戰教學浮窗「展開教學」i18n 與每幀重排修正 |
+| `doc_task_3669` | docs/agent-briefs/tasks/PROG/PROG-2-10722.md | [PROG-2-10722] 戰場小面板窄螢幕可讀性（812x375） |
+| `doc_task_3671` | docs/agent-briefs/tasks/PROG/PROG-2-10697.md | [PROG-2-10697] 戰場 Graphics 重畫審查：閒置不重畫、缺額帶同尺寸不重畫 |
+| `doc_task_3676` | docs/agent-briefs/tasks/PROG/PROG-2-10741.md | [PROG-2-10741] 首戰教學戰跳過戰前偵查 |
+| `doc_task_3680` | docs/agent-briefs/tasks/PROG/PROG-2-10755.md | [PROG-2-10755] 戰場狀態到期與淨化頭頂回饋（審計 1205） |
+| `doc_task_3690` | docs/agent-briefs/tasks/PROG/PROG-2-10770.md | [PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系） |
+| `doc_task_3691` | docs/agent-briefs/tasks/PROG/PROG-2-10773.md | [PROG-2-10773] chess_art v2 棋藝場景圖單圖交付 |
+| `doc_task_3701` | docs/agent-briefs/tasks/PROG/PROG-2-10793.md | [PROG-2-10793] 生活技能焙茶器物插圖重畫 |
+| `doc_task_3708` | docs/agent-briefs/tasks/PROG/PROG-2-10688.md | [PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀） |
+| `doc_task_3738` | docs/agent-briefs/tasks/PROG/PROG-2-10787.md | [PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正 |
+| `doc_task_3741` | docs/agent-briefs/tasks/PROG/PROG-2-10766.md | [PROG-2-10766] 回合橫幅 i18n 與去抖不吞敵方回合 |
+| `doc_task_3742` | docs/agent-briefs/tasks/PROG/PROG-2-10649.md | [PROG-2-10649] 武將介紹頁「傳承」頁（卡 C 第一部分） |
+| `doc_task_3743` | docs/agent-briefs/tasks/PROG/PROG-2-10664.md | [PROG-2-10664] 世家頁資料接線（卡 C 世家接線） |
+| `doc_task_3744` | docs/agent-briefs/tasks/PROG/PROG-2-10687.md | [PROG-2-10687] 傳承師配對持久化 |
+| `doc_task_3745` | docs/agent-briefs/tasks/PROG/PROG-2-10731.md | PROG-2-10731 - Sync ATM 0.1.36 runner (commit identity fix) |
+| `doc_task_3746` | docs/agent-briefs/tasks/PROG/PROG-2-10759.md | [PROG-2-10759] 季度戰報橫幅與正文重疊（新手缺口小卡） |
+| `doc_task_3747` | docs/agent-briefs/tasks/PROG/PROG-2-10762.md | [PROG-2-10762] 紅顏池貨幣改召喚券（規格文件） |
+| `doc_task_3748` | docs/agent-briefs/tasks/PROG/PROG-2-10769.md | [PROG-2-10769] 測試登記缺口盤點與 run-cli 補登記 |
+| `doc_task_3749` | docs/agent-briefs/tasks/PROG/PROG-2-10771.md | [PROG-2-10771] 公開試玩版不得呼叫本機台詞中台（127.0.0.1:8765） |
+| `doc_task_3750` | docs/agent-briefs/tasks/PROG/PROG-2-10772.md | PROG-2-10772 - 同步 ATM 凍結 runner 到 0.1.37 |
+| `doc_task_3751` | docs/agent-briefs/tasks/PROG/PROG-2-10775.md | [PROG-2-10775] 測試檔頂層 assert 改寫為 create*Suite（測試整理） |
+| `doc_task_3752` | docs/agent-briefs/tasks/PROG/PROG-2-10803.md | [PROG-2-10803] 地形適性飄字敵方也顯示 |
+| `doc_task_3753` | docs/agent-briefs/tasks/PROG/PROG-2-10807.md | [PROG-2-10807] 戰場兵種詳情面板部署後自動收合 |
+| `doc_task_3754` | docs/agent-briefs/tasks/PROG/PROG-2-10809.md | [PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06） |
+| `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
+| `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10761.md | [PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區 |
+| `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10797.md | [PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌 |
+| `doc_task_3763` | docs/agent-briefs/tasks/PROG/PROG-2-10812.md | [PROG-2-10812] 結束回合被擋的回饋補強（我方全滅） |
+| `doc_task_3766` | docs/agent-briefs/tasks/PROG/PROG-2-10828.md | [PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行 |
+| `doc_task_3767` | docs/tasks/PROG-2-10826_task.md | PROG-2-10826 戰報回合行英文仍是中文改走 i18n |
+| `doc_task_3770` | docs/agent-briefs/tasks/PROG/PROG-2-10842.md | [PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組 |
+| `doc_task_3772` | docs/agent-briefs/tasks/PROG/PROG-2-10829.md | [PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕 |
+| `doc_task_3773` | docs/agent-briefs/tasks/PROG/PROG-2-10839.md | [PROG-2-10839] 敵方地形適性提示改為名牌小標 |
+| `doc_task_3774` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
+| `doc_task_3775` | docs/agent-briefs/tasks/PROG/PROG-2-10777.md | PROG-2-10777 - 戰場出陣放置模式提示 |

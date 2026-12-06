@@ -11,6 +11,7 @@
  *
  * Unity 對照：像 EditMode 測試裡的「快轉 N 回合」輔助函式，只存在於偵錯入口。
  */
+import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_TUNING } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { ACADEMY_TOTAL_TURNS, type AcademyActionPayload, type AcademyStateSnapshot, type IAcademyGimmickHandler } from '../../core/systems/nurture/AcademyTypes';
 
@@ -49,7 +50,7 @@ export function nextFastForwardAction(snapshot: Readonly<AcademyStateSnapshot>, 
         return { actionType: 'GIMMICK_INTERACT', selectedOptionId: gimmick.autoInteraction(state) };
     }
     // 平衡策略的 BALANCE 方針每次多耗 5 精力，留足餘裕避免因精力不足被引擎拒絕
-    const need = ACADEMY_TUNING.trainEnergyCost + ACADEMY_TUNING.midtermBalanceExtraEnergy;
+    const need = ACADEMY_GROWTH_RULES.energy.trainCost.max + ACADEMY_TUNING.midtermBalanceExtraEnergy;
     return snapshot.energy >= need ? { actionType: 'TRAIN', targetStat: 'int' } : { actionType: 'REST' };
 }
 

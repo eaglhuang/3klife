@@ -65,7 +65,7 @@ export function createBattlePlaytest2Suite(): TestSuite {
         const bridge = { refreshBattleViews() {}, hideEnemyThinkingPanel() {}, playTurnBanner() {} };
         const flow = new TurnFlowManager(ctx as any, { scheduleOnce: (fn: () => void) => callbacks.push(fn) } as any, bridge as any);
         flow.onPlayerDeployed();
-        assert.contains(toasts[0], '本回合部署已用完，自動結束回合');
+        assert.equals(services().i18n.t('ui.battle.end_turn.auto_ending'), toasts[0], '額度用完走 i18n 提示（PROG-2-10557）');
         assert.equals(1, callbacks.length, '一般模式達上限也會排程自動結束回合（PROG-2-9397）');
         callbacks.shift()!();
         assert.equals(1, resolves, '排程回呼觸發 onEndTurn → resolvePlayerTurn');

@@ -10,10 +10,12 @@ Button.EventType ??= { CLICK: 'click' };
 const { BattleSettingsComposite } = require('../assets/scripts/ui/components/BattleSettingsComposite');
 const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
 const noop = () => undefined;
+// 戰後台詞的 then 會延到微任務，撤退後要先讓它跑完才會開結算
+const flush = async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
 
 export function createBattleRetreatConfirmationSuite(): TestSuite {
     const suite = new TestSuite('BattleRetreatConfirmation');
-    suite.test('設定按鈕第二次確認即使隔 60 秒仍送達戰敗結算，返回事件可回大廳', () => {
+    suite.test('設定按鈕第二次確認即使隔 60 秒仍送達戰敗結算，返回事件可回大廳', async () => {
         services().initialize();
         const ctrl = new BattleController();
         const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
@@ -25,6 +27,8 @@ export function createBattleRetreatConfirmationSuite(): TestSuite {
         const bridge = new BattleUIBridge(ctx, {});
         // 略過與撤退接線無關的美術演出與名冊獎勵；保留真實 RetreatRequested → controller → BattleEnded → showResult。
         bridge['_settleRosterBattle'] = () => [];
+        // 敵將戰後台詞是非同步劇情演出（會等玩家點完），這裡測的是撤退接線與同步結算，略過台詞
+        bridge['_playEnemyLastWords'] = async () => undefined;
         bridge.refreshBattleViews = noop;
         bridge.subscribeEvents({ onEndTurn: noop, onPlayerDeployed: noop, onTactics: noop,
             onGeneralDuelRequest: noop, onReplay: noop, onBack: () => { backs++; } });
@@ -34,18 +38,18 @@ export function createBattleRetreatConfirmationSuite(): TestSuite {
         settings['_onAfterBuildReady']({ getNode: (name: string) => name === 'BtnRetreat' ? retreat : null });
         const now = Date.now; let clock = 1000; Date.now = () => clock;
         try {
-            retreat.emit(Button.EventType.CLICK);
+            retreat.emit(Button.EventType.CLICK); await flush();
             assert.equals(0, ended); assert.equals(0, results);
             clock += 60000;
-            retreat.emit(Button.EventType.CLICK);
+            retreat.emit(Button.EventType.CLICK); await flush();
             assert.equals(1, ended); assert.equals(1, results);
             assert.isFalse(ctrl.canAdvanceBattleTurn());
             resultNode.emit('back'); assert.equals(1, backs);
-            retreat.emit(Button.EventType.CLICK); retreat.emit(Button.EventType.CLICK);
+            retreat.emit(Button.EventType.CLICK); await flush(); retreat.emit(Button.EventType.CLICK); await flush();
             assert.equals(1, ended); assert.equals(1, results);
         } finally { Date.now = now; off(); bridge.unsubscribeEvents(); }
     });
-    suite.test('確認撤退時戰報與 Toast 說明我軍鳴金收兵，結算窗標記 retreated', () => {
+    suite.test('確認撤退時戰報與 Toast 說明我軍鳴金收兵，結算窗標記 retreated', async () => {
         services().initialize();
         const ctrl = new BattleController();
         const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
@@ -55,6 +59,8 @@ export function createBattleRetreatConfirmationSuite(): TestSuite {
         ctx.resultPopup = { node: new Node('Result'), showResult: (_r: string, _d?: string, _g?: string, retreated?: boolean) => { retreatedFlag = retreated; } };
         const bridge = new BattleUIBridge(ctx, {});
         bridge['_settleRosterBattle'] = () => [];
+        // 敵將戰後台詞是非同步劇情演出（會等玩家點完），這裡測的是撤退接線與同步結算，略過台詞
+        bridge['_playEnemyLastWords'] = async () => undefined;
         bridge.refreshBattleViews = noop;
         bridge.subscribeEvents({ onEndTurn: noop, onPlayerDeployed: noop, onTactics: noop,
             onGeneralDuelRequest: noop, onReplay: noop, onBack: noop });
@@ -67,9 +73,9 @@ export function createBattleRetreatConfirmationSuite(): TestSuite {
         settings['_onAfterBuildReady']({ getNode: (name: string) => name === 'BtnRetreat' ? retreat : null });
         const now = Date.now; let clock = 1000; Date.now = () => clock;
         try {
-            retreat.emit(Button.EventType.CLICK);
+            retreat.emit(Button.EventType.CLICK); await flush();
             assert.equals(0, toasts.length);
-            retreat.emit(Button.EventType.CLICK);
+            retreat.emit(Button.EventType.CLICK); await flush();
             assert.isTrue(logs.includes('我軍鳴金收兵，撤出戰場'));
             assert.isTrue(toasts.includes('我軍鳴金收兵，撤出戰場'));
             assert.equals(true, retreatedFlag);

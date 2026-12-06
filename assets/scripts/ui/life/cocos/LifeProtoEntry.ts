@@ -1,21 +1,23 @@
 // @spec-source → 武將生活系統；PROG-2-10214
 /**
- * LifeProtoEntry — 從大廳進入生活層原型的開發入口
+ * LifeProtoEntry — 從大廳進入生活層的入口
  *
- * 開發旗標（任一成立才出現入口，正式玩家看不到）：
- *  - 網址帶 ?lifeProto=1（只放入口鈕）或 ?lifeProto=open（進大廳後自動打開生活層）；
- *  - ?lifeProto=street（進大廳後自動打開「市井大街 Q 頭生活雛形」，PROG-2-10258）。
- * 入口＝大廳 Canvas 左下的小按鈕；生活層是蓋在大廳上的全螢幕疊層，回大廳就銷毀疊層，大廳本身一個節點都不動。
+ * - 大廳左下「生活」鈕（PROG-2-10472）：常駐顯示，文字走 life.entry.enter。
+ * - 網址旗標（開發用）：?lifeProto=open（進大廳後自動打開生活層）；?lifeProto=street（自動打開市井大街雛形，PROG-2-10258）。
+ * 生活層是蓋在大廳上的全螢幕疊層，返回鈕回大廳就銷毀疊層，大廳本身一個節點都不動。
  */
-import { Color, Layers, Node } from 'cc';
+import { _decorator, Color, Component, Layers, Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LifeProtoScene } from './LifeProtoScene';
 import { StreetQHeadProto } from './StreetQHeadProto';
 import { fitLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
 
+const { ccclass } = _decorator;
+
 const ENTRY_NODE = 'LifeProtoEntryButton';
 const LAYER_NODE = 'LifeProtoLayer';
 const STREET_NODE = 'StreetQHeadLayer';
+const HALL_NODE = 'LobbyHallHost';
 
 function queryFlag(): string | null {
     try {
@@ -28,15 +30,39 @@ function queryFlag(): string | null {
     return null;
 }
 
+/**
+ * 掛在大廳 Canvas 上（Canvas 常駐、不會被隱藏）：每幀把入口鈕維持在大廳層之上，
+ * 大廳隱藏或生活層開啟時收起入口鈕，回大廳再顯示。
+ */
+@ccclass('LifeProtoEntryKeeper')
+class LifeProtoEntryKeeper extends Component {
+    private btn: Node | null = null;
+
+    public bind(btn: Node): void {
+        this.btn = btn;
+    }
+
+    public update(): void {
+        const btn = this.btn;
+        if (!btn || !btn.isValid) return;
+        const hall = this.node.getChildByName(HALL_NODE);
+        const visible = !!hall && hall.active && !this.node.getChildByName(LAYER_NODE);
+        if (btn.active !== visible) btn.active = visible;
+        if (!visible) return;
+        const want = Math.min(this.node.children.length - 1, hall!.getSiblingIndex() + 1);
+        if (btn.getSiblingIndex() !== want) btn.setSiblingIndex(want);
+    }
+}
+
 export class LifeProtoEntry {
     public static isEnabled(): boolean {
         return queryFlag() !== null;
     }
 
-    /** 大廳就緒後呼叫一次：旗標開啟才放入口鈕（已存在就不重放） */
+    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）；旗標只控制自動打開 */
     public static install(canvas: Node): void {
         const flag = queryFlag();
-        if (!flag || canvas.getChildByName(ENTRY_NODE)) return;
+        if (canvas.getChildByName(ENTRY_NODE)) return;
         const t = (k: string): string => services().i18n.t(k);
         const btn = makeBox(canvas, ENTRY_NODE, new Color(70, 110, 170, 235));
         btn.layer = Layers.Enum.UI_2D;
@@ -45,13 +71,17 @@ export class LifeProtoEntry {
         placeBox(btn, 0, 0, w, h);
         const label = makeLabel(btn, 'Text', 22, new Color(255, 255, 255, 255));
         fitLabel(label, w, h, 6);
-        label.string = t('life.proto.enter');
+        label.string = t('life.entry.enter');
         // 左下角：以 Canvas 實際尺寸換算（錨點 0,0 的方塊座標以 Canvas 中心為原點）
         const ui = canvas.getComponent('cc.UITransform') as unknown as { contentSize: { width: number; height: number } } | null;
         const cw = ui?.contentSize.width ?? 1920;
         const ch = ui?.contentSize.height ?? 1080;
         btn.setPosition(-cw / 2 + 12, -ch / 2 + 84, 0);
         btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.open(canvas));
+        // 層級守護：大廳之後才加的面板不會把入口鈕蓋住
+        let keeper = canvas.getComponent(LifeProtoEntryKeeper);
+        if (!keeper) keeper = canvas.addComponent(LifeProtoEntryKeeper);
+        keeper.bind(btn);
         if (flag === 'open') LifeProtoEntry.open(canvas);
         if (flag === 'street') LifeProtoEntry.openStreet(canvas);
     }

@@ -49,6 +49,8 @@ export interface LifePanelHooks {
     t: Translate;
     /** 切換場景成功後（面板已收起）通知外層換畫面 */
     onSwitched: (result: SceneSwitchResult) => void;
+    /** 抽屜開合改變時通知外層（外層據此隱藏底層的回大廳鈕） */
+    onOpenChange?: (open: boolean) => void;
 }
 
 export class LifePanelView {
@@ -73,6 +75,7 @@ export class LifePanelView {
     private scroll = 0;
     private lastTab = '';
     private lastArea: string | null = null;
+    private lastOpen = false;
     private wheelAcc = 0;
     private lastView: ScenePanelView | null = null;
 
@@ -231,6 +234,10 @@ export class LifePanelView {
 
         // 抽屜
         const open = view.open;
+        if (open !== this.lastOpen) {
+            this.lastOpen = open;
+            this.hooks.onOpenChange?.(open);
+        }
         this.scrim.active = open;
         this.drawer.active = open;
         this.fab.active = !open; // 抽屜開著時地圖鈕會蓋住第一個分頁，先收起

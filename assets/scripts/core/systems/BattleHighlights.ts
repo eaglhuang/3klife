@@ -73,30 +73,34 @@ export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance
         : { key: 'ui.result.hl.reason.lose_behind', fallback: '承受 {1} 傷害、我方只輸出 {0}，兵力被壓制' };
 }
 
-/** 組出三列重點；沒有任何資料（例如 0 傷害）回傳空陣列，結算窗就維持原樣 */
+/**
+ * 組出三列重點；沒有任何資料（例如 0 傷害）回傳空陣列，結算窗就維持原樣。
+ * omitReason：援兵救場的結算不是靠自己打贏，不列勝敗原因（PROG-2-10601）。
+ */
 export function buildBattleHighlights(
     tracker: BattleHighlightTracker, perf: BattlePerformance, outcome: HighlightOutcome, retreated: boolean, tr: HighlightTranslate,
+    omitReason = false,
 ): HighlightRow[] {
     if (perf.damageDealt <= 0 && perf.damageTaken <= 0 && perf.kills <= 0) return [];
     const unit = tracker.topUnit();
     const skill = tracker.topSkill();
     const reason = outcomeReason(outcome, perf, retreated);
-    return [
+    const rows: HighlightRow[] = [
         {
             key: tr('ui.result.hl.merit', '首功'),
             value: unit
                 ? tr('ui.result.hl.merit.value', '{0}　造成 {1} 傷害', unit.name, Math.round(unit.damage))
                 : tr('ui.result.hl.merit.none', '本場沒有明確的首功單位'),
         },
-        {
+        // 沒有造成傷害的技能（例如純普攻）就整行不列，不再顯示「本場沒有造成傷害的技能」
+        ...(skill ? [{
             key: tr('ui.result.hl.skill', '最強技能'),
-            value: skill
-                ? tr('ui.result.hl.skill.value', '{0}　共 {1} 傷害', skill.name, Math.round(skill.damage))
-                : tr('ui.result.hl.skill.none', '本場沒有造成傷害的技能'),
-        },
+            value: tr('ui.result.hl.skill.value', '{0}　共 {1} 傷害', skill.name, Math.round(skill.damage)),
+        }] : []),
         {
             key: outcome === 'victory' ? tr('ui.result.hl.reason.win', '勝因') : outcome === 'defeat' ? tr('ui.result.hl.reason.lose', '敗因') : tr('ui.result.hl.reason.even', '戰況'),
             value: tr(reason.key, reason.fallback, Math.round(perf.damageDealt), Math.round(perf.damageTaken), perf.kills),
         },
     ];
+    return omitReason ? rows.slice(0, -1) : rows;
 }

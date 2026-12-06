@@ -9,28 +9,6 @@
  */
 import { TestRunner } from './TestRunner';
 import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
-import { createYearEndRankingServiceSuite } from './YearEndRankingService.test';
-import { createBondingSuccessServiceSuite } from './BondingSuccessService.test';
-import { createBondingAndEpithetPanelSuite } from './BondingAndEpithetPanel.test';
-import { createJealousyPopupPanelSuite } from './JealousyPopupPanel.test';
-import { createLifeSkillWorksSuite } from './LifeSkillWorks.test';
-import { createLifeSceneLinesSuite } from './LifeSceneLines.test';
-import { createHeroRequestsSuite } from './HeroRequests.test';
-import { createLineageRecordViewModelSuite } from './LineageRecordViewModel.test';
-import { createBondingJealousyMountSuite } from './BondingJealousyMount.test';
-import { createYearEndCeremonyPanelSuite } from './YearEndCeremonyPanel.test';
-import { createYearEndCeremonyMountSuite } from './YearEndCeremonyMount.test';
-import { createYearEndCeremonyOrderSuite } from './YearEndCeremonyOrder.test';
-import { createYearEndCeremonyDataSuite } from './YearEndCeremonyData.test';
-import { createYearEndCeremonyCrowdSuite } from './YearEndCeremonyCrowd.test';
-import { createYearEndCeremonyPodiumSuite } from './YearEndCeremonyPodium.test';
-import { createYear1GoalsSuite } from './Year1Goals.test';
-import { createHeroWishesSuite } from './HeroWishes.test';
-import { createBloodlineY3Y5EventsSuite } from './BloodlineY3Y5Events.test';
-import { createBloodlineChildLedgerSuite } from './BloodlineChildLedger.test';
-import { createFunStageLinesSuite } from './FunStageLines.test';
-import { createStreetPraiseSuite } from './StreetPraise.test';
-import { createFunPrenatalFamilySuite } from './FunPrenatalFamily.test';
 
 /**
  * 只在 Node.js CLI 環境（ts-node）下執行。
@@ -51,12 +29,7 @@ if (typeof window === 'undefined') {
     // 刻意不註冊的檔案列在 SKIP（沿用原本未登記的狀態，不改變既有測試數）。
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('fs') as typeof import('fs');
-    const SKIP = new Set<string>([
-        'BattleCombatRegression', 'BattleSkillProfileAutoTargeting',
-        'BattleSkillSourceTranslator',
-        'ucuf/assetEvictionClosedLoop', 'ucuf/editableTextPanel', 'ucuf/sceneSwitchDispose.integration',
-        'ucuf/specVersionDegradation', 'ucuf/validateTaskCardCli',
-    ]);
+    const SKIP = new Set<string>([]);
     const discovered: string[] = [];
     for (const dir of ['', 'ucuf', 'mission']) {
         const abs = path.join(__dirname, dir);
@@ -93,29 +66,6 @@ if (typeof window === 'undefined') {
         const n = Number(raw);
         if (n === 1 || n === 2 || n === 3) layerFilter = n;
     }
-
-    runner.register(createYearEndRankingServiceSuite());
-    runner.register(createBondingSuccessServiceSuite());
-    runner.register(createBondingAndEpithetPanelSuite());
-    runner.register(createJealousyPopupPanelSuite());
-    runner.register(createBondingJealousyMountSuite());
-    runner.register(createYearEndCeremonyPanelSuite());
-    runner.register(createYearEndCeremonyMountSuite());
-    runner.register(createYearEndCeremonyOrderSuite());
-    runner.register(createYearEndCeremonyDataSuite());
-    runner.register(createYearEndCeremonyCrowdSuite());
-    runner.register(createYearEndCeremonyPodiumSuite());
-    runner.register(createYear1GoalsSuite());
-    runner.register(createHeroWishesSuite());
-    runner.register(createLifeSkillWorksSuite());
-    runner.register(createLifeSceneLinesSuite());
-    runner.register(createHeroRequestsSuite());
-    runner.register(createLineageRecordViewModelSuite());
-    runner.register(createBloodlineY3Y5EventsSuite());
-    runner.register(createBloodlineChildLedgerSuite());
-    runner.register(createFunStageLinesSuite());
-    runner.register(createStreetPraiseSuite());
-    runner.register(createFunPrenatalFamilySuite());
 
     const summary = await runner.runAll(layerFilter);
 

@@ -18,15 +18,23 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：CharacterInfoPanel，帶 SlideIn 動畫的 UGUI Panel
  */
-import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
+import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TallyCardData } from './TigerTallyComposite';
 import { styleBattleDialogButton } from './BattleDialogStyle';
+import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
 
 const { ccclass } = _decorator;
+
+/** 窄螢幕字級下限：內文 20 設計字 × 此比例 ≈ 實際 11px 以上 */
+const UNITINFO_READABLE_TARGET = 0.6;
+/** 關閉鈕設計尺寸（1920 時維持原值） */
+const UNITINFO_CLOSE_BASE = 44;
+/** 放大時面板頂端的設計座標下限：約在頂部資訊列（兵力／糧草）下緣之下 */
+const UNITINFO_READABLE_TOP = 190;
 const WHITE = new Color(255, 255, 255, 255);
 /** 兵種單字的顏色：與面板標題同一系的淡金色 */
 
@@ -80,9 +88,14 @@ export class UnitInfoComposite extends CompositePanel {
     private _scrollView: ScrollView | null = null;
     private _contentNode: Node | null = null;
     private _rootNode: Node | null = null;
+    private _closeNode: Node | null = null;
     private _lastData: TallyCardData | null = null;
     private _unsubLocale: (() => void) | null = null;
     private _shownKey: string | null = null;
+    /** 目前面板的可讀性放大倍數（1920 時為 1） */
+    private _readableK = 1;
+    /** 版面檔原本的頂端偏移（第一次套用前記下，1920 時還原用） */
+    private _baseTopOffset: number | null = null;
 
     private _isMounted = false;
     private _visible = false;
@@ -109,6 +122,7 @@ export class UnitInfoComposite extends CompositePanel {
         }
 
         this.node.active = true;
+        this._applyReadableScale();
         this._populate(data);
         this._shownKey = unitInfoKey(data);
         this._visible = true;
@@ -156,8 +170,12 @@ export class UnitInfoComposite extends CompositePanel {
         }
 
         this._rootNode = binder.getNode('unitInfoPanelRoot') ?? binder.getNode('UnitInfoPanelRoot');
+        // 面板以左上角為錨點放大：貼著 widget 的左上位置，放大後不會往左右外擴蓋到別的區域
+        this._rootNode?.getComponent(UITransform)?.setAnchorPoint(0, 1);
+        this._rootNode?.getComponent(Widget)?.updateAlignment();
         // 關閉鈕換成戰場統一的深漆銅邊按鈕（原本是整顆紅底的圓叉，和其他戰場按鈕不搭）
         const closeNode = binder.getNode('BtnClose');
+        this._closeNode = closeNode ?? null;
         const closeStyle = styleBattleDialogButton(closeNode, { variant: 'secondary', fontSize: 24, glyph: '✕' });
         const closeLabel = closeStyle?.getLabel();
         if (closeLabel) closeLabel.string = '✕';
@@ -201,8 +219,10 @@ export class UnitInfoComposite extends CompositePanel {
      * 上限走設計高度的比例（不寫死像素，日後改直式或手機橫式仍可用）。
      */
     private _fitPanelHeight(wantedBodyHeight: number): number {
+        // 高度上限換算成局部座標：實際高度 = 局部高度 × 放大倍數，仍不超過設計高度的比例
         const designHeight = view.getDesignResolutionSize().height || 1080;
-        const maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, designHeight * UNITINFO_MAX_HEIGHT_RATIO - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
+        const maxLocal = (designHeight * UNITINFO_MAX_HEIGHT_RATIO) / this._readableK;
+        const maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, maxLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
         const viewport = Math.round(Math.max(UNITINFO_MIN_BODY_HEIGHT, Math.min(maxBody, wantedBodyHeight)));
         const scrollNode = this._scrollView?.node;
         const scrollTf = scrollNode?.getComponent(UITransform);
@@ -222,6 +242,32 @@ export class UnitInfoComposite extends CompositePanel {
             this._rootNode.getComponent(Widget)?.updateAlignment();
         }
         return viewport;
+    }
+
+    /**
+     * 窄螢幕（812x375）時整個面板等比放大，字與關閉鈕才夠大；1920x1080 時倍數為 1，外觀不變。
+     * 關閉鈕同步加大到觸控下限（實際 40px）。
+     */
+    private _applyReadableScale(): void {
+        const k = readablePanelScale(UNITINFO_READABLE_TARGET);
+        this._readableK = k;
+        const rootWidget = this._rootNode?.getComponent(Widget) ?? null;
+        if (rootWidget) {
+            // 放大後往下挪到頂部資訊列之下，不蓋住兵力／糧草列（1920 時維持原位）
+            this._baseTopOffset ??= rootWidget.top;
+            rootWidget.top = k > 1 ? Math.max(this._baseTopOffset, UNITINFO_READABLE_TOP) : this._baseTopOffset;
+        }
+        if (this._rootNode) {
+            this._rootNode.setScale(k, k, 1);
+            rootWidget?.updateAlignment();
+        }
+        const closeTf = this._closeNode?.getComponent(UITransform);
+        if (closeTf) {
+            const size = touchLocalSize(k, UNITINFO_CLOSE_BASE);
+            closeTf.setContentSize(size, size);
+            // 關閉鈕尺寸改了，標題列要重排，否則鈕會留在舊位置被推到畫面外
+            this._closeNode?.parent?.getComponent(Layout)?.updateLayout();
+        }
     }
 
     private _applyTypeIcon(data: TallyCardData): void {
