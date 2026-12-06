@@ -280,3 +280,4 @@
 | `doc_other_4250` | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | Doc ID Registry Markdown Index — Spec / Index / Task |
 | `doc_other_4251` | docs/web-release-build.md | 試玩版網頁一鍵建置（release-web-build） |
 | `doc_other_4252` | docs/web-playtest-flow.md | 無頭實跑流程 playtest-flow.js |
+| `doc_other_4253` | artifacts/playtest-checklist/life-circle-playtest-checklist-1207.md | 生活圈玩家視角試玩清單（int-1207 整合分支） |

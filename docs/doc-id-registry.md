@@ -23,8 +23,8 @@
 | AI Agent 專用 | `doc_ai` | 43 |
 | Agent Skill 專用 | `doc_agentskill` | 106 |
 | Server 文件類 | `doc_server_<subtype>` | 3 |
-| 其它類 | `doc_other` | 1994 |
-| **合計** | — | **7009** |
+| 其它類 | `doc_other` | 1995 |
+| **合計** | — | **7010** |
 
 ## Markdown 分片
 
