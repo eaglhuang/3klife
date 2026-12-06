@@ -347,6 +347,7 @@ export class LifeProtoScene extends Component {
             service: this.service,
             resolver: new FindPersonResolver(this.registry),
             roster: () => this.findRoster(),
+            t: (k) => this.t(k),
             intel: () => cfg.intel,
             onBackToLobby: () => this.onExit(),
         });
@@ -1050,11 +1051,11 @@ export class LifeProtoScene extends Component {
         panel.open(sceneId);
     }
 
-    /** 偶遇「未生效」提示：走 i18n；鍵值尚未進四語系時退回繁中字樣，避免玩家看到原始鍵名 */
+    /** 偶遇「未生效」提示：走 i18n（四語系已有鍵） */
     private encounterNotAppliedText(): string {
         const key = 'life.encounter.not_applied';
         const text = this.t(key);
-        return text === key ? '銀兩不足，這次的相遇沒有生效。' : text;
+        return text;
     }
 
     /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */
