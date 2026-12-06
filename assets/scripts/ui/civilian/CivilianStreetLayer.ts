@@ -108,6 +108,19 @@ export class CivilianStreetLayer {
         }
     }
 
+    /** 補位：新增 count 位路人並重排站位（沿用 place 的地面帶）；回傳實際新增數 */
+    public addWalkers(count: number): number {
+        if (count <= 0) return 0;
+        const start = this.walkers.length;
+        for (let i = 0; i < count; i++) {
+            const view = new CivilianNpcView(this.node, this.diameter);
+            view.setIdentity({ kind: 'passerby' });
+            this.walkers.push({ view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1 });
+        }
+        this.place(this.band);
+        return count;
+    }
+
     /** 畫面上可見的路人數（驗收與除錯用） */
     public visibleCount(): number {
         return this.walkers.filter((w) => w.view.root.active).length;
