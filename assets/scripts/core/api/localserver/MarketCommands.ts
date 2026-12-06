@@ -89,7 +89,10 @@ export function registerMarketCommands(adapter: LocalApiAdapter, getHost: () => 
     // 未成交掛單清單（唯讀）。
     adapter.register('market.list.query', () => {
         const host = hostOrThrow();
-        const open = host.listings().filter((listing) => listing.settledAt === null).map((listing) => ({ ...listing }));
-        return { result: { listings: open } };
+        const all = host.listings();
+        const open = all.filter((listing) => listing.settledAt === null).map((listing) => ({ ...listing }));
+        // settled：已成交掛單（市集看板算當季成交摘要用）；season：目前季序
+        const settled = all.filter((listing) => listing.settledAt !== null).map((listing) => ({ ...listing }));
+        return { result: { listings: open, settled, season: host.currentSeason() } };
     });
 }
