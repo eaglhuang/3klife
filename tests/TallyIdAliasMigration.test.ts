@@ -6,6 +6,7 @@
  */
 import { migrateTallyTemplateAliases, resolveTallyTemplateId } from '../assets/scripts/core/storage/TallyIdAliasMigration';
 import { migratePlayerSaveRaw } from '../assets/scripts/core/storage/PlayerSaveMigrations';
+import { normalizeDeck, PLAYER_DECK_MAX_SIZE } from '../assets/scripts/core/services/PlayerDeckRules';
 import { TestSuite, assert } from './TestRunner';
 
 function legacyTallySave(): Record<string, unknown> {
@@ -72,6 +73,17 @@ export function createTallyIdAliasMigrationSuite(): TestSuite {
         save.deck = ['tiger-tally-jiao-ji', 'tiger-tally-bai-ma', 'tiger-tally-xiao-ji-fu'];
         const migrated = migrateTallyTemplateAliases(save);
         assert.equals(JSON.stringify(migrated.deck), JSON.stringify(['tiger-tally-xiao-ji-fu', 'tiger-tally-bai-ma']), '舊新並存應只剩一個新 id');
+    });
+
+    suite.test('滿 4 格卡組舊新並存去重後仍 ≤ 上限，且與 normalizeDeck 讀檔規則一致（不被截斷、不補空）', () => {
+        const save = legacyTallySave();
+        save.deck = ['tiger-tally-jiao-ji', 'tiger-tally-xiao-ji-fu', 'tiger-tally-bai-ma', 'tiger-tally-du-du'];
+        const migrated = migrateTallyTemplateAliases(save);
+        const deck = migrated.deck as string[];
+        assert.equals(3, deck.length, '舊新並存應去重為 3 格');
+        assert.isTrue(deck.length <= PLAYER_DECK_MAX_SIZE, '去重後不得超過卡組上限');
+        assert.equals(JSON.stringify(deck), JSON.stringify(['tiger-tally-xiao-ji-fu', 'tiger-tally-bai-ma', 'tiger-tally-du-du']), '保留第一次出現的順序');
+        assert.equals(JSON.stringify(normalizeDeck(deck)), JSON.stringify(deck), '讀檔 normalizeDeck 不應再改動遷移結果');
     });
 
     suite.test('resolveTallyTemplateId：舊 id 換新、新 id 與未知 id 原樣、原型鍵不誤判', () => {
