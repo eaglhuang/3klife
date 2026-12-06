@@ -73,6 +73,7 @@ import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
 import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
+import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 
 const { ccclass } = _decorator;
 
@@ -83,6 +84,8 @@ const SHOP_PANEL = 'LifeShopPanel';
 /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
 const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
+/** 玩家畫面不顯示 Q 頭／符號統計列；要除錯時改 true */
+const SHOW_DEBUG_STATS = false;
 
 /** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
 const LABEL_BACKING_COLOR = new Color(0, 0, 0, 150);
@@ -194,6 +197,7 @@ export class LifeProtoScene extends Component {
     private artPath = '';
     private artToken = 0;
     private actorLayer!: Node;
+    private civilians: CivilianStreetLayer | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
     private snowLayer!: Node;
@@ -337,7 +341,8 @@ export class LifeProtoScene extends Component {
             intel: () => cfg.intel,
             onBackToLobby: () => this.onExit(),
         });
-        this.service.switchTo(this.registry.defaultSceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+        // 開場切到預設場景：結果留到 panel 與街景節點建好後再走 onSwitched（同一條路徑）
+        const initialSwitch = this.service.switchTo(this.registry.defaultSceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
 
         // 佔位底圖（非市井大街場景）與淡入淡出蓋板
         this.buildPlaceholder();
@@ -357,15 +362,23 @@ export class LifeProtoScene extends Component {
         this.snapshot = buildSnapshot({ data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states });
         this.relayout(true);
         this.spawnActors();
+        // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
+        this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer);
+        this.civilians.place(this.layout.ground);
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
+        this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
-        (globalThis as Record<string, unknown>)['__lifeProto'] = { stats: () => this.stats(), scene: this };
+        (globalThis as Record<string, unknown>)['__lifeProto'] = {
+            stats: () => this.stats(),
+            civilians: () => this.civilians?.visibleCount() ?? 0,
+            scene: this,
+        };
     }
 
     private makeLayer(name: string): Node {
@@ -411,6 +424,19 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
+    private onVenueTap(sceneId: string): void {
+        const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+        if (!r.ok) {
+            this.sceneLineLabel.string = this.t('life.scene.underConstruction');
+            this.sceneLineLabel.node.active = true;
+            this.sceneLineBg.active = true;
+            this.sceneLineLeft = 3;
+            return;
+        }
+        this.onSwitched(r);
+    }
+
     private buildPlaceholder(): void {
         this.placeholder = makeBox(this.node, 'LifePlaceholder', new Color(58, 64, 82, 255));
         this.placeholder.on(Node.EventType.TOUCH_START, () => undefined);
@@ -450,6 +476,7 @@ export class LifeProtoScene extends Component {
         });
         const sbox = newUiNode('LifeStats', this.node);
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
+        sbox.active = SHOW_DEBUG_STATS;
     }
 
     // ───────────────────────────── 武將 ─────────────────────────────
@@ -813,6 +840,7 @@ export class LifeProtoScene extends Component {
         placeBox(this.artNode, -w / 2, -h / 2, w, h);
         placeBox(this.skyBox, -w / 2, -h / 2, w, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
+        this.civilians?.place(L.ground);
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
@@ -1089,6 +1117,7 @@ export class LifeProtoScene extends Component {
 
         this.hud?.tick(dt);
         this.stepActors(dt);
+        this.civilians?.tick(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.lighting.update(dt);

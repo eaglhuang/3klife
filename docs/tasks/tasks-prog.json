@@ -24233,12 +24233,45 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-10630",
+      "title": "包23 N04 市井 Q 頭彈跳＋底盤元件（CivilianNpcView）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in_progress",
+      "type": "implementation",
+      "phase": "M2",
+      "created": "2026-12-03",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-03T14:00:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "description": "包23 M2 拆卡 P23-N04：彈跳只用縮放補間（重用 anticipate 曲線）、底盤依身分分色；PR 保持 Draft 待實機截圖",
+      "related": [],
+      "depends": [],
+      "notes": "2026-12-03 | 狀態: done（PR Draft，待截圖） | 驗證: 見卡檔 | 變更: 見卡檔 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/agent-briefs/tasks/PROG/PROG-2-10630.md"
+      },
+      "deliverables": [
+        "assets/scripts/ui/civilian/CivilianNpcView.ts",
+        "assets/scripts/ui/civilian/CivilianStreetLayer.ts",
+        "assets/scripts/ui/civilian/CivilianStreetLayer.ts.meta",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "tests/CivilianNpcView.test.ts",
+        "tests/CivilianStreetLayer.test.ts",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10630.md"
+      ]
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 31,
+    "in_progress": 32,
     "open": 118,
-    "total": 546
+    "total": 547
   }
 }
