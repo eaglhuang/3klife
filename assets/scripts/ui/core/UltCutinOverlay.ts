@@ -321,7 +321,8 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const imageCur = makeImage(`${ULT_CUTIN_NODE}Cur`, layer);
   const dim = makeSolid(`${ULT_CUTIN_NODE}Dim`, layer, viewW, viewH, 0.5);
   dim.paint(new Color(0, 0, 0, 255));
-  const burstSize = Math.max(viewW, viewH);
+  // 爆光基準半徑跟螢幕「高」走（不是寬），寬螢幕才不會被放大到蓋滿（PROG-2-10829）
+  const burstSize = viewH;
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
   const flash = makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
 

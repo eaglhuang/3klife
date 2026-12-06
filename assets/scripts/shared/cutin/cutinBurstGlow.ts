@@ -77,10 +77,11 @@ export function burstGlowOpacityAt(baseRadius: number, radius: number): number {
 
 /**
  * 收尾爆光的縮放倍率（相對 baseRadius）：progress u 由 0 到 1。
- * 上限約 1.25 倍（PROG-2-10829 由 1.6 倍降下來，避免蓋滿全螢幕）。
+ * 基準半徑 = 螢幕高的一半，上限 0.92 倍 → 最大半徑約 0.46 倍螢幕高，圓面積約 0.66 H²，
+ * 16:9 約佔 37%、手機橫式約 30%，任何一幀都不會蓋滿全螢幕（PROG-2-10829）。
  */
 export const BURST_SCALE_BASE = 0.35;
-export const BURST_SCALE_GROWTH = 0.9;
+export const BURST_SCALE_GROWTH = 0.57;
 export function burstScaleAt(progress: number): number {
   const u = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
   return BURST_SCALE_BASE + BURST_SCALE_GROWTH * u;
