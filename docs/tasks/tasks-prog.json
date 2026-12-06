@@ -24315,13 +24315,68 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3778",
+      "id": "PROG-2-10882",
+      "title": "孫尚香人物四件組重製與裁切一致化",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-06T23:36:26+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "沿用已核准姿勢選項完成孫尚香新版四件組，提升半寫實質感並統一頭臉、髮型與服飾；avatar 與 small_avatar 嚴格從新版站姿裁切。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "靜態立繪沿用已選 F1 持弓穩站姿，完整呈現全身、服裝與鳳凰反曲弓，頭部置中。",
+        "戰鬥立繪沿用已選 F3 拉弓發射姿勢，腰胯與肩線自然受力，弓弦、弓臂與握弓手結構可信。",
+        "繪製武器細軸檢查線，確認弓把到弓梢與弓弦結構，再移除檢查線輸出。",
+        "半身 avatar 與 small_avatar 僅從同一新版站姿等比裁切，頭臉髮型不得重畫；半身底線完整至胸部底線，大頭頭部置中且高占比、下緣到肩線。",
+        "四張 PNG 透明背景、尺寸與檔名符合 skill，catalog 記錄四張新版本與裁切來源，專屬 PR CI 通過。"
+      ],
+      "deliverables": [
+        "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+        "battle/sun_shang_xiang__孫尚香__battle_0004.png",
+        "avatars/sun_shang_xiang__孫尚香__avatar_0007.png",
+        "small_avatars/sun_shang_xiang__孫尚香__small_avatar_0006.png",
+        "artwork/general-art-library/catalog.json"
+      ],
+      "notes": "2026-12-06 | 狀態: in-progress | 驗證: pending | 變更: 依已選 F1/F3 姿勢開始重製孫尚香四件組 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 31,
-    "open": 118,
-    "total": 547,
-    "in_review": 0
+    "in_progress": 32,
+    "open": 119,
+    "total": 548
   }
 }
