@@ -160,6 +160,8 @@ export interface IBattleScenePanelLike {
     collapseUnitInfoAfterDeploy?(): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
+    /** 目前手牌虎符（只讀副本）；QA 缺兵覆寫用（PROG-2-10881） */
+    getTallyHandCards?(): ReadonlyArray<{ unitType: string }>;
     setUltimateSkills(skills: any[]): void;
     /** reason：戰法不能施放時的短原因（PROG-2-0408），有值時取代計點行 */
     setTacticSummary(summary: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void;

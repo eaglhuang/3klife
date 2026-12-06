@@ -50,6 +50,7 @@ import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
+import { buildQaMixedTallyCards, parseQaTallyMode } from "../../core/systems/QaTallyFixture";
 import { resolveDefenseTurnLimit, siegeDefenderOf } from "../../core/systems/DefenseBattle";
 
 const { ccclass, property } = _decorator;
@@ -655,8 +656,13 @@ export class BattleScene extends Component {
    * 讓手牌綁到真實持有實例（uid 才有值）。templateId 留空，出陣名單仍只有主將。遊戲規則不變。
    */
   private async _qaGrantTallyCards(): Promise<void> {
-    const flag = new URLSearchParams((globalThis as any)?.window?.location?.search ?? '').get('qaTally');
-    if (flag !== '1' && flag !== 'true') return;
+    const mode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
+    if (mode === 'off') return;
+    if (mode === 'mixed') {
+      // 七階外框＋缺兵驗收資料（PROG-2-10881）：七張持有卡，手牌缺兵覆寫在 BattleUIBridge.refreshResourceViews
+      await services().session.registerTallyCards(buildQaMixedTallyCards());
+      return;
+    }
     const cards: TigerTallyCard[] = ['cavalry', 'infantry', 'shield', 'archer'].map((troopType) => ({
       uid: `qa-tally-${troopType}`,
       templateId: '',
