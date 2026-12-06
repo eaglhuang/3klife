@@ -25,6 +25,7 @@
 | `doc_task_3594` | docs/agent-briefs/tasks/PROG/PROG-2-10610.md | [PROG-2-10610] 傳承：稀有天賦覺醒純邏輯（§3.3） |
 | `doc_task_3595` | docs/agent-briefs/tasks/PROG/PROG-2-10611.md | [PROG-2-10611] 傳承：師門成立條件與拜師選項去重（§7） |
 | `doc_task_3596` | docs/agent-briefs/tasks/PROG/PROG-2-10625.md | [PROG-2-10625] 包23 N02 職業稱謂文案鍵（zh-TW 基準） |
+| `doc_task_3598` | docs/agent-briefs/tasks/PROG/PROG-2-10630.md | [PROG-2-10630] 包23 N04 市井 Q 頭彈跳＋底盤元件 |
 | `doc_task_3599` | docs/agent-briefs/tasks/PROG/PROG-2-10626.md | [PROG-2-10626] 包23 M2 P23-F02 人物層態度與事件池格式 |
 | `doc_task_3600` | docs/agent-briefs/tasks/PROG/PROG-2-10632.md | [PROG-2-10632] 包23 M2 P23-F03 每季結算骨架 |
 | `doc_task_3604` | docs/agent-briefs/tasks/PROG/PROG-2-10631.md | [PROG-2-10631] P23-E02 市場分成預設改府庫八成 |
@@ -69,7 +70,10 @@
 | `doc_task_3690` | docs/agent-briefs/tasks/PROG/PROG-2-10770.md | [PROG-2-10770] 路上格子增益生成時的回饋（出場過場、輕音效、節流、戰報、四語系） |
 | `doc_task_3691` | docs/agent-briefs/tasks/PROG/PROG-2-10773.md | [PROG-2-10773] chess_art v2 棋藝場景圖單圖交付 |
 | `doc_task_3701` | docs/agent-briefs/tasks/PROG/PROG-2-10793.md | [PROG-2-10793] 生活技能焙茶器物插圖重畫 |
+| `doc_task_3702` | docs/agent-briefs/tasks/PROG/PROG-2-10795.md | [PROG-2-10795] 市井大街店面小玩法接進主遊戲（4 家，#3116 移植） |
 | `doc_task_3708` | docs/agent-briefs/tasks/PROG/PROG-2-10688.md | [PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀） |
+| `doc_task_3712` | docs/agent-briefs/tasks/PROG/PROG-2-10815.md | [PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店 |
+| `doc_task_3737` | docs/tasks/PROG-2-10816_task.md | PROG-2-10816 推進一季季報開啟時當機 |
 | `doc_task_3738` | docs/agent-briefs/tasks/PROG/PROG-2-10787.md | [PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正 |
 | `doc_task_3741` | docs/agent-briefs/tasks/PROG/PROG-2-10766.md | [PROG-2-10766] 回合橫幅 i18n 與去抖不吞敵方回合 |
 | `doc_task_3742` | docs/agent-briefs/tasks/PROG/PROG-2-10649.md | [PROG-2-10649] 武將介紹頁「傳承」頁（卡 C 第一部分） |
@@ -88,6 +92,22 @@
 | `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
 | `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10761.md | [PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區 |
 | `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10797.md | [PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌 |
+| `doc_task_3762` | docs/agent-briefs/tasks/PROG/PROG-2-10830.md | [PROG-2-10830] 市井大街 Q 版市民層 |
 | `doc_task_3763` | docs/agent-briefs/tasks/PROG/PROG-2-10812.md | [PROG-2-10812] 結束回合被擋的回饋補強（我方全滅） |
 | `doc_task_3766` | docs/agent-briefs/tasks/PROG/PROG-2-10828.md | [PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行 |
 | `doc_task_3767` | docs/tasks/PROG-2-10826_task.md | PROG-2-10826 戰報回合行英文仍是中文改走 i18n |
+| `doc_task_3770` | docs/agent-briefs/tasks/PROG/PROG-2-10842.md | [PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組 |
+| `doc_task_3773` | docs/tasks/PROG-2-10851_task.md | PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算 |
+| `doc_task_3789` | docs/tasks/PROG-2-10897_task.md | PROG-2-10897 季末武將自動掛單接上換季流程 |
+| `doc_task_3790` | docs/agent-briefs/tasks/PROG/P23-C03.md | [P23-C03] 包23 C03 兩城切換接上大廳城池卡 |
+| `doc_task_3791` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
+| `doc_task_3792` | docs/agent-briefs/tasks/PROG/PROG-2-10727.md | [PROG-2-10727] 市井大街建築點擊無反應＋練習場景無人提示＋郊外渡口缺席（公開試玩 QA） |
+| `doc_task_3793` | docs/agent-briefs/tasks/PROG/PROG-2-10749.md | [PROG-2-10749] 名冊欄位點擊白話說明（新手名詞） |
+| `doc_task_3794` | docs/agent-briefs/tasks/PROG/PROG-2-10752.md | [PROG-2-10752] 首年「今天三件事」小卡 |
+| `doc_task_3795` | docs/agent-briefs/tasks/PROG/PROG-2-10834.md | [PROG-2-10834] 生活經濟：市場物價波動純邏輯與資料檔 |
+| `doc_task_3796` | docs/agent-briefs/tasks/PROG/PROG-2-10837.md | [PROG-2-10837] 雜貨鋪出售成品面板（Cocos）＋行情接線 |
+| `doc_task_3797` | docs/agent-briefs/tasks/PROG/PROG-2-10838.md | PROG-2-10838 府庫常駐顯示與個人欠薪狀態 |
+| `doc_task_3798` | docs/agent-briefs/tasks/PROG/PROG-2-10839.md | [PROG-2-10839] 敵方地形適性提示改為名牌小標 |
+| `doc_task_3799` | docs/agent-briefs/tasks/PROG/PROG-2-10854.md | [PROG-2-10854] 武將季末自動掛單與掛單只讀檢視（資料層，無畫面） |
+| `doc_task_3800` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
+| `doc_task_3801` | docs/tasks/PROG-2-10901_task.md | PROG-2-10901 武將成品庫存接季末自動掛單並扣貨 |

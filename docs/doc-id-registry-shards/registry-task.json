@@ -19332,6 +19332,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3737",
+    "path": "docs/tasks/PROG-2-10816_task.md",
+    "title": "PROG-2-10816 推進一季季報開啟時當機",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3738",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10787.md",
     "title": "[PROG-2-10787] 戰場 HUD 頭像 7 處 missing_sprite 修正",
@@ -19479,6 +19485,84 @@
     "id": "doc_task_3789",
     "path": "docs/tasks/PROG-2-10897_task.md",
     "title": "PROG-2-10897 季末武將自動掛單接上換季流程",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3790",
+    "path": "docs/agent-briefs/tasks/PROG/P23-C03.md",
+    "title": "[P23-C03] 包23 C03 兩城切換接上大廳城池卡",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3791",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
+    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3792",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10727.md",
+    "title": "[PROG-2-10727] 市井大街建築點擊無反應＋練習場景無人提示＋郊外渡口缺席（公開試玩 QA）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3793",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10749.md",
+    "title": "[PROG-2-10749] 名冊欄位點擊白話說明（新手名詞）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3794",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10752.md",
+    "title": "[PROG-2-10752] 首年「今天三件事」小卡",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3795",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10834.md",
+    "title": "[PROG-2-10834] 生活經濟：市場物價波動純邏輯與資料檔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3796",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10837.md",
+    "title": "[PROG-2-10837] 雜貨鋪出售成品面板（Cocos）＋行情接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3797",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10838.md",
+    "title": "PROG-2-10838 府庫常駐顯示與個人欠薪狀態",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3798",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10839.md",
+    "title": "[PROG-2-10839] 敵方地形適性提示改為名牌小標",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3799",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10854.md",
+    "title": "[PROG-2-10854] 武將季末自動掛單與掛單只讀檢視（資料層，無畫面）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3800",
+    "path": "docs/tasks/PROG-2-10827_task.md",
+    "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3801",
+    "path": "docs/tasks/PROG-2-10901_task.md",
+    "title": "PROG-2-10901 武將成品庫存接季末自動掛單並扣貨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3802",
+    "path": "docs/tasks/PROG-2-10918_task.md",
+    "title": "PROG-2-10918 武將每季生活成品入庫",
     "category": "task"
   }
 ]
