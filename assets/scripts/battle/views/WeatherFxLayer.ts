@@ -6,6 +6,7 @@ import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite
 import {
   BlobParticle, FlashState, WeatherFxConfig, WeatherFxSpec, WeatherFxTier, WeatherParticles,
   applySmallScreen, blobAlphaNow, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
+  RIPPLE_FLATNESS, rippleAlphaNow, rippleRadiusNow,
   spawnWeatherParticles, stepFlash, stepWeatherParticles, streakAlphaForTone, streakDirection, weatherFxTierFor,
 } from '../shared/BattleWeatherFx';
 
@@ -324,6 +325,21 @@ export class WeatherFxLayer {
         g.fillColor = c;
         g.circle(p.x + dotSwayX(d, p), p.y, (p.size * mul) / 2);
         g.fill();
+      }
+    }
+    if (spec.ripples) {
+      // 水窪漣漪：同一張 Graphics、單一線寬，逐個橢圓描邊（數量上限 12，不增 draw call）
+      const r = spec.ripples;
+      const mul = screenSizeMul();
+      g.lineWidth = r.strokeWidth * mul;
+      for (const p of ps.ripples) {
+        const a = rippleAlphaNow(p);
+        if (a <= 0.002) continue;
+        const rx = rippleRadiusNow(p) * mul;
+        c.set(r.color.r, r.color.g, r.color.b, Math.round(a * 255));
+        g.strokeColor = c;
+        g.ellipse(p.x, p.y, rx, rx * RIPPLE_FLATNESS);
+        g.stroke();
       }
     }
     if (spec.flash && this.flash && this.flashNode?.isValid) {

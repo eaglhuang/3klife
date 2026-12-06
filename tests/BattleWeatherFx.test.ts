@@ -6,6 +6,7 @@ import { Weather } from '../assets/scripts/shared/CommonEnums';
 import {
     WEATHER_FX_MAX_BLOBS,
     WEATHER_FX_MAX_DOTS,
+    WEATHER_FX_MAX_RIPPLES,
     WEATHER_FX_MAX_STREAKS,
     WeatherFxConfig,
     applySmallScreen,
@@ -13,6 +14,8 @@ import {
     flashEnvelope,
     parseFxColor,
     parseWeatherFxConfig,
+    rippleAlphaNow,
+    rippleProgress,
     resolveWeatherFxSpec,
     spawnWeatherParticles,
     stepFlash,
@@ -185,6 +188,44 @@ export function createBattleWeatherFxSuite(): TestSuite {
         assert.isTrue(applySmallScreen(base, null, 812) === base, '無規則原樣回傳');
         assert.isTrue(applySmallScreen(null, CONFIG.smallScreen, 812) === null, '無規格回傳 null');
         assert.isTrue(parseWeatherFxConfig({ weathers: {}, smallScreen: { maxFrameWidth: 0 } })?.smallScreen === null, '門檻 0 視為未設定');
+    });
+
+    suite.test('大風：橫向線條數量足夠、近水平，並有暖色塵粒', () => {
+        const wind = resolveWeatherFxSpec(CONFIG, 'WINDY', 'high');
+        assert.isTrue(wind !== null && wind.streaks !== null && wind.dots !== null, '大風有線條與塵粒');
+        assert.isTrue(wind!.streaks!.count >= 40, `大風線條至少 40 條（實際 ${wind!.streaks!.count}）`);
+        const { dy } = streakDirection(wind!.streaks!.angleDeg);
+        assert.isTrue(Math.abs(dy) < 0.2, '大風線條近水平');
+        const low = resolveWeatherFxSpec(CONFIG, 'WINDY', 'low');
+        assert.isTrue(low!.streaks!.count >= 24, `手機低畫質大風仍有至少 24 條（實際 ${low!.streaks!.count}）`);
+    });
+
+    suite.test('粒子種類依天氣：雨有雨絲與漣漪；晴只有浮塵；大風無漣漪', () => {
+        const rain = resolveWeatherFxSpec(CONFIG, 'RAINY', 'high')!;
+        assert.isTrue(rain.streaks !== null && rain.ripples !== null, '雨有雨絲＋漣漪');
+        const sun = resolveWeatherFxSpec(CONFIG, 'SUNNY', 'high')!;
+        assert.isTrue(sun.streaks === null && sun.ripples === null && sun.dots !== null, '晴只有浮塵');
+        assert.isTrue(resolveWeatherFxSpec(CONFIG, 'WINDY', 'high')!.ripples === null, '大風沒有漣漪');
+        const ps = spawnWeatherParticles(rain, W, H, 9);
+        assert.equals(rain.ripples!.count, ps.ripples.length, '漣漪撒點數量等於規格');
+        assert.equals(0, spawnWeatherParticles(sun, W, H, 9).streaks.length, '晴不撒線條');
+    });
+
+    suite.test('漣漪數量有硬上限；擴散完會重生且數量不變；透明度與半徑合理', () => {
+        const bogus = parseWeatherFxConfig({ weathers: { RAINY: { ripples: { count: 500, color: '#ffffff' } } } }) as WeatherFxConfig;
+        const capped = resolveWeatherFxSpec(bogus, 'RAINY', 'high')!;
+        assert.equals(WEATHER_FX_MAX_RIPPLES, capped.ripples!.count, '超量資料被夾到上限');
+        const rain = resolveWeatherFxSpec(CONFIG, 'RAINY', 'high')!;
+        const ps = spawnWeatherParticles(rain, W, H, 4);
+        const n = ps.ripples.length;
+        for (let i = 0; i < 900; i++) stepWeatherParticles(ps, rain, W, H, 1 / 30);
+        assert.equals(n, ps.ripples.length, '推進後漣漪數量不變');
+        for (const p of ps.ripples) {
+            assert.isTrue(p.age >= 0 && p.age < p.life, '年齡在壽命內');
+            const a = rippleAlphaNow(p);
+            assert.isTrue(a >= 0 && a <= 1, '透明度 0~1');
+            assert.isTrue(rippleProgress(p) >= 0 && rippleProgress(p) <= 1, '進度 0~1');
+        }
     });
 
     return suite;
