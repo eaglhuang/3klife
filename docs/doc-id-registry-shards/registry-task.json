@@ -19474,5 +19474,11 @@
     "path": "docs/tasks/PROG-2-10827_task.md",
     "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3780",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
+    "title": "[PROG-2-10874] 戰場天氣視覺補強",
+    "category": "task"
   }
 ]
