@@ -16,6 +16,11 @@ export const UNIT_HUD_BASE_SCALE = 0.7;
 export const UNIT_HP_BAR_W = 100;
 export const UNIT_HP_BAR_H = 5;
 export const UNIT_HP_BAR_Y = -(UNIT_HUD_ROW_H / 2 + 5);
+/** 敵方地形小標（PROG-2-10839）：名牌右側、與數字列同高，只顯示極強／極差 */
+export const UNIT_TERRAIN_TAG_W = 44;
+export const UNIT_TERRAIN_TAG_H = 20;
+export const UNIT_TERRAIN_TAG_FONT = 18;
+export const UNIT_TERRAIN_TAG_X = UNIT_HUD_W / 2 + 4 + UNIT_TERRAIN_TAG_W / 2;
 
 /** 畫面基準 1920x1080；較短邊比例夾在 0.7～1.2，乘上基準縮放 */
 export function hudScaleFor(rootW: number, rootH: number): number {
