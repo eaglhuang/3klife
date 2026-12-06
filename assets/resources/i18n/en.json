@@ -1835,6 +1835,8 @@
   "battle.deploy.sheet.btn.ok": "Got it",
   "battle.deploy.sheet.btn.info": "Unit info",
   "battle.deploy.redirected": "Switched to {0}. Drag it onto the board to deploy.",
+  "battle.deploy.mode.general": "General sortie: tap a glowing green cell to place your general (sortie row only)",
+  "battle.deploy.tapHint": "Press and hold a card, then drag it onto a green cell to deploy. A tap does not send it out.",
   "ui.seasonNews.title": "Three Kingdoms Gazette",
   "ui.seasonNews.edition": "Issue {0} - {1}",
   "ui.seasonNews.hint": "Tap to close",
