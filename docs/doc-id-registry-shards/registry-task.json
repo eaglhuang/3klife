@@ -19522,5 +19522,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10878.md",
     "title": "[PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3839",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
+    "title": "[PROG-2-10874] 戰場天氣視覺補強",
+    "category": "task"
   }
 ]
