@@ -3444,6 +3444,8 @@
   "life.duel.caption.start": "{0} ({1} free interactions left)",
   "life.duel.caption.noQuota": "Not enough interactions: {0}",
   "life.duel.caption.result": "{0} ({1} rounds, {2}{3})",
+  "ui.battle.terrain_tag.S": "Excellent",
+  "ui.battle.terrain_tag.D": "Poor",
   "ui.battle.kin_rescue.float": "Bound in life and death!",
   "ui.battle.kin_rescue.log": "{0} stepped in for {1}, taking {2} damage",
   "ui.battle.status_end.float": "{0} ended",

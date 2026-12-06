@@ -3444,6 +3444,8 @@
   "life.duel.caption.start": "{0}（剩余免费互动 {1}）",
   "life.duel.caption.noQuota": "互动次数不足：{0}",
   "life.duel.caption.result": "{0}（{1} 回合 {2}{3}）",
+  "ui.battle.terrain_tag.S": "极强",
+  "ui.battle.terrain_tag.D": "极差",
   "ui.battle.kin_rescue.float": "生死相随！",
   "ui.battle.kin_rescue.log": "{0}与{1}生死相随，替其分摊 {2} 点伤害",
   "ui.battle.status_end.float": "{0}解除",
