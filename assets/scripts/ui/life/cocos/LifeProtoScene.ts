@@ -79,9 +79,8 @@ import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
-import { planPasserbyBackfill } from '../../civilian/StreetPasserbyBackfill';
-import { parseNpcBackfillConfig } from '../../../core/economy/NpcBackfill';
-import npcBackfillJson from '../../../../resources/data/npc-backfill.provisional.json';
+import { parseStreetPasserbyBackfillConfig, planStreetPasserbyFill } from '../../civilian/StreetPasserbyBackfill';
+import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
 
@@ -776,11 +775,17 @@ export class LifeProtoScene extends Component {
         this.recompute(manual);
     }
 
-    /** 路人補位（進街與季度刷新時）：依目前路人數套 NpcBackfill，不足才補 */
+    /** 路人補位（進街、季度與時段刷新時）：街上武將＋路人數不足目標人數才補 */
     private backfillPasserby(): void {
         if (!this.civilians) return;
-        const config = parseNpcBackfillConfig(npcBackfillJson);
-        this.civilians.addWalkers(planPasserbyBackfill(this.civilians.visibleCount(), config));
+        const config = parseStreetPasserbyBackfillConfig(streetPasserbyJson);
+        const walkingGenerals = this.actors.filter((a) => a.walker.phase === 'walk').length;
+        this.civilians.addWalkers(planStreetPasserbyFill({
+            cityId: config.defaultCityId,
+            slot: slotOfSeq(this.slotSeq),
+            walkingGenerals,
+            visiblePasserby: this.civilians.visibleCount(),
+        }, config));
     }
 
     private advanceSeason(): void {
@@ -798,6 +803,7 @@ export class LifeProtoScene extends Component {
         });
         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
         this.autoAcc = 0;
+        this.backfillPasserby();
         this.applySnapshot(false);
         this.syncClockUi();
     }
