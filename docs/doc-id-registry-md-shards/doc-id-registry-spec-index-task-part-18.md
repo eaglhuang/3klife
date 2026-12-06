@@ -100,5 +100,6 @@
 | `doc_task_3775` | docs/agent-briefs/tasks/PROG/PROG-2-10777.md | PROG-2-10777 - 戰場出陣放置模式提示 |
 | `doc_task_3791` | docs/agent-briefs/tasks/PROG/PROG-2-10862.md | [PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點 |
 | `doc_task_3797` | docs/agent-briefs/tasks/PROG/PROG-2-10860.md | [PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大 |
-| `doc_task_3806` | docs/agent-briefs/tasks/PROG/PROG-2-10880.md | [PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣 |
-| `doc_task_3807` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
+| `doc_task_3800` | docs/agent-briefs/tasks/PROG/PROG-2-10912.md | [PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規 |
+| `doc_task_3830` | docs/agent-briefs/tasks/PROG/PROG-2-10880.md | [PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣 |
+| `doc_task_3831` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |

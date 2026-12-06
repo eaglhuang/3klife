@@ -237,7 +237,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
         transition: 'cut',
         flashFrames: 3,
         flashColor: [1, 1, 1],
-        flashPeak: 0.9,
+        flashPeak: 0.35,
         shakeAmp: 8,
         shakeFrames: 8,
         // 暫代圖以前完全靜音（PROG-2-9435）：補切入風聲與命中吼聲，走下方的替代音表
