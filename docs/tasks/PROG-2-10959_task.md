@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10959
 title: 生活經濟實作對照表同步 int-1207 現況（文件）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
