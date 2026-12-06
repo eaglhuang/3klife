@@ -30,6 +30,7 @@ import { registerAcademyHostCommands, type AcademyHost } from './AcademyHostComm
 import { registerSaveCommands, type LocalSaveStore } from './SaveCommands';
 import { registerWalletCommands, type WalletAuthority } from './WalletCommands';
 import { registerShopSellCommands } from './ShopSellCommands';
+import { registerMarketCommands, type MarketHost } from './MarketCommands';
 import {
     DEFAULT_LIFE_MARKET_SELL, DEFAULT_MARKET_SELL_CONTEXT, normalizeLifeMarketSellConfig, normalizeMarketPriceConfig,
     type LifeMarketSellConfigV1, type MarketSellContext,
@@ -78,6 +79,8 @@ export interface LocalApiBundle {
     setMarketPriceConfig(config: unknown): void;
     /** 行情上下文：季節 index 與種子（宿主每季換季、讀檔後呼叫；未呼叫前用預設） */
     setMarketSellContext(ctx: MarketSellContext): void;
+    /** 綁定掛單宿主（單機＝GameSession）：market.list.* 命令每次呼叫才取 */
+    setMarketHost(host: MarketHost | null): void;
 }
 
 export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptions = {}): LocalApiBundle {
@@ -106,6 +109,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let marketSell: LifeMarketSellConfigV1 = DEFAULT_LIFE_MARKET_SELL;
     let marketCtx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT;
     let marketPrice: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG;
+    let marketHost: MarketHost | null = null;
     registerSaveCommands(api, store);
     registerWalletCommands(api, () => wallet);
     registerItemCommands(api, () => ({ authority, wallet, config }));
@@ -118,6 +122,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerChildGrowthCommands(api, () => childGrowthHost);
     registerDebugCommands(api, () => debugHost, () => wallet);
     registerAcademyHostCommands(api, () => academyHost);
+    registerMarketCommands(api, () => marketHost);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
     return {
         api,
@@ -145,5 +150,6 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         setLifeMarketSellConfig: (next) => { marketSell = normalizeLifeMarketSellConfig(next); },
         setMarketPriceConfig: (next) => { marketPrice = normalizeMarketPriceConfig(next); },
         setMarketSellContext: (next) => { marketCtx = { seasonIndex: next.seasonIndex, seed: next.seed }; },
+        setMarketHost: (next) => { marketHost = next; },
     };
 }

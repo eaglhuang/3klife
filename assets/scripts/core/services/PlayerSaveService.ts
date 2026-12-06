@@ -50,7 +50,7 @@ import { normalizeYear1GoalsState, type Year1GoalsState } from '../systems/Year1
 import { normalizeTodayThreeState, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { normalizeMilitaryReserve, MilitaryReserve } from '../systems/MilitaryReserve';
-import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
+import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar';
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
@@ -194,6 +194,8 @@ export interface PlayerSaveSnapshot {
     military?: MilitaryReserve;
     /** 府庫與個人錢包（PROG-2-10651）；舊檔沒有時為 undefined，第一次季末發薪時補足開局府庫 */
     economy?: EconomySaveSlice;
+    /** 掛單表（生活經濟落差表第 5／6 項，PROG-2-10883）；後加的選填欄位，舊檔讀回補空表 */
+    marketListings?: MarketListing[];
     /** 待處置俘虜與監獄（PROG-2-0073）；後加的選填欄位，舊檔讀回為空監獄 */
     prison?: PrisonState<GeneralConfig>;
     /** 已通關的關卡 id（連環破用）；後加的選填欄位，舊檔讀回補空陣列（沒有任何通關紀錄） */
