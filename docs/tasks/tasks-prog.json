@@ -24315,13 +24315,70 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3792",
+      "id": "PROG-2-10911",
+      "title": "小喬高品質四件組立繪補全",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-07",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-07T02:35:24+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 指示，以 busts/ 小喬既有設計為基準，完成高品質靜態、戰鬥、半身與大頭四件組，並與呂玲綺女性武將基準並排自查。候選圖目前留在工作區外，依正式路徑與姿勢裁定後再提交美術 PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "四張圖造型、臉髮與服裝一致",
+        "靜態與戰鬥尺寸為1024x1536 RGBA透明PNG",
+        "半身像為900x1000並止於完整胸部底線",
+        "大頭像為720x720且頭部置中",
+        "catalog路徑、版本、尺寸及SHA同步",
+        "與呂玲綺女性武將基準並排比較",
+        "PR 僅包含該角色四張圖與 catalog"
+      ],
+      "deliverables": [
+        "artwork/general-art-library/standing/xiao_qiao__小喬__standing_0004.png",
+        "artwork/general-art-library/battle/xiao_qiao__小喬__battle_0004.png",
+        "artwork/general-art-library/busts/xiao_qiao__小喬__bust_0002.png",
+        "artwork/general-art-library/avatars/xiao_qiao__小喬__avatar_0005.png",
+        "artwork/general-art-library/catalog.json"
+      ],
+      "notes": "2026-12-07 | 狀態: in-progress | 驗證: 待姿勢確認與四件組自查 | 變更: codex-gpt-6.2-sol 開始處理小喬四件組 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 397,
-    "in_progress": 31,
-    "open": 118,
-    "total": 547,
-    "in_review": 0
+    "in_progress": 32,
+    "open": 119,
+    "total": 548
   }
 }
