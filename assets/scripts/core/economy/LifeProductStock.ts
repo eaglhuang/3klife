@@ -261,3 +261,24 @@ export function settleFoodToGrain(params: {
     }
     return { ok: true, state: applied.state, grainGained: plan.grainGained, consumed };
 }
+
+// ───────── 練習成品經共用 API 入庫 ─────────
+
+/** 呼叫共用 API 的最小能力（services().api 滿足此形狀；測試可傳假物件）。 */
+export interface ItemGrantCmdPort {
+    cmd(name: string, args: unknown): Promise<{ ok: boolean; errorCode?: string }>;
+}
+
+/**
+ * 把 applyLifeSkillPractice 回傳的入庫意圖送進共用 API（item.grant，來源 REWARD）。
+ * 意圖為 null（不入庫）時不呼叫 API；失敗回傳 false，由呼叫端決定提示。
+ */
+export async function grantPracticeProductViaApi(
+    api: ItemGrantCmdPort,
+    grant: { itemId: string; count: number } | null,
+    skillId: string,
+): Promise<boolean> {
+    if (!grant || grant.count <= 0) return true;
+    const res = await api.cmd('item.grant', { itemId: grant.itemId, qty: grant.count, source: 'REWARD', sourceRef: `life-practice:${skillId}` });
+    return res.ok === true;
+}

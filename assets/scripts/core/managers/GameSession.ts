@@ -392,10 +392,11 @@ import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTas
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
 import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
-import { applyPracticeProductGrant, planPracticeProductGrant } from '../economy/LifeProductStock';
+import { planPracticeProductGrant } from '../economy/LifeProductStock';
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
-import type { IInventoryPort } from '../shared-base/SharedBasePorts';
+/** 練習結算結果＋成品入庫意圖（productGrant 為 null 表示不入庫；寫庫存由呼叫端走 api.cmd('item.grant')） */
+export type ApplyPracticeWithGrant = ApplyPracticeOutcome & { productGrant: { itemId: string; count: number } | null };
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -2246,39 +2247,24 @@ export class GameSession implements AcademyRecordPort {
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
     /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeWithGrant {
         const season = this._practiceSeasonKey();
         const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
-            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
         // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
         const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
         const out = applyPracticeResult(current, generalId, skillId, effective);
-        if (!out.ok || !out.save) return out;
+        if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
-        // 練習成品入庫（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則不入庫）
+        // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
+        // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
         const grant = planPracticeProductGrant(skillId, result.outcome);
-        if (grant.ok) {
-            const port: IInventoryPort = {
-                countOf: (itemId) => itemCount(this._inventory, itemId),
-                consume: (itemId, count) => {
-                    const next = consumeItem(this._inventory, itemId, count);
-                    if (!next) return { code: 'refused' };
-                    this._setInventory(next);
-                    return { code: 'ok' };
-                },
-                grant: (itemId, count) => {
-                    this._setInventory(addItem(this._inventory, itemId, count));
-                    return { code: 'ok' };
-                },
-            };
-            if (applyPracticeProductGrant(port, grant).ok) this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
-        }
         if (this._autoSave && this._save) void this.save();
-        return out;
+        return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
 
     /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
