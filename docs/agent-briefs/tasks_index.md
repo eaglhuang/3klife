@@ -13,11 +13,11 @@ manifest: ../ui-quality-todo.json
 
 ## Summary
 
-- Total: 3150
-- done: 2566
+- Total: 3159
+- done: 2567
 - completed: 4
-- in-progress: 116
-- in-review: 289
+- in-progress: 117
+- in-review: 296
 - open: 81
 - blocked: 4
 - closed: 60
