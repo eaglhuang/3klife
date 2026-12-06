@@ -371,6 +371,14 @@ export class BattleScenePanel extends Component {
     }
 
     /**
+     * 部署成功（拖放或點格）後收合兵種詳情小面板，不蓋住敵方血條（812x375）。
+     * 只隱藏、重用節點；面板沒開時 hide() 會直接略過。
+     */
+    public collapseUnitInfoAfterDeploy(): void {
+        this.unitInfoComposite?.hide();
+    }
+
+    /**
      * 追加一行戰鬥日誌。
      * Unity 對照：battleLogPanel.AppendLine(text)
      */
