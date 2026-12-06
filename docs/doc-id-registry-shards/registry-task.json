@@ -19720,5 +19720,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10898.md",
     "title": "[PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3812",
+    "path": "docs/tasks/PROG-2-10946_task.md",
+    "title": "PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價",
+    "category": "task"
   }
 ]

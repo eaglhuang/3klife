@@ -97,6 +97,47 @@ export function createCityProfileSuite(): TestSuite {
         }
     });
 
+    suite.test('每座城市的常見與稀有特產 id 都能在商品表解析', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string }[];
+        const goodIds = new Set(goods.map((g) => g.id));
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        for (const c of result.cities) {
+            for (const id of [...c.specialties, getRareSpecialty(c) as string]) {
+                assert.isTrue(goodIds.has(id), `${c.cityId} 的特產 ${id} 不在商品資料檔`);
+            }
+        }
+    });
+
+    suite.test('稀有特產單價大於同城每一項常見特產單價', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string; basePrice: number }[];
+        const priceOf = new Map(goods.map((g) => [g.id, g.basePrice] as const));
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        for (const c of result.cities) {
+            const rare = getRareSpecialty(c) as string;
+            for (const common of c.specialties as string[]) {
+                assert.isTrue((priceOf.get(rare) ?? 0) > (priceOf.get(common) ?? 0), `${c.cityId} 稀有 ${rare} 單價未高於常見 ${common}`);
+            }
+        }
+    });
+
+    suite.test('城市特產商品的名稱四語系鍵齊全且非空', () => {
+        const goods = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/market-goods-provisional.json'), 'utf8')).goods as { id: string; name: Record<string, string> }[];
+        const result = parseCityProfileFile(readCityFile());
+        if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+        const used = new Set<string>();
+        for (const c of result.cities) {
+            used.add(getRareSpecialty(c) as string);
+            for (const id of c.specialties as string[]) used.add(id);
+        }
+        for (const g of goods.filter((x) => used.has(x.id))) {
+            for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+                assert.isTrue(typeof g.name?.[lang] === 'string' && g.name[lang].length > 0, `${g.id} 缺 name.${lang}`);
+            }
+        }
+    });
+
     suite.test('稀有特產缺欄位時容錯：解析通過、取值為 null', () => {
         const f = cloneFile();
         for (const c of f.cities) delete c.rareSpecialty;

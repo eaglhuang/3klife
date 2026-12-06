@@ -393,7 +393,7 @@
       "id": "good_stargazing",
       "skillId": "stargazing",
       "category": "letters",
-      "basePrice": 26,
+      "basePrice": 160,
       "grainValue": 0,
       "name": {
         "zh-TW": "星象簡圖",
@@ -615,7 +615,7 @@
       "id": "good_calligraphy",
       "skillId": "calligraphy",
       "category": "letters",
-      "basePrice": 20,
+      "basePrice": 150,
       "grainValue": 0,
       "name": {
         "zh-TW": "名家字帖",
@@ -661,6 +661,32 @@
         "zh-CN": "鉴宝放大镜",
         "en": "Appraisal Lens",
         "ja": "鑑定ルーペ"
+      }
+    },
+    {
+      "id": "good_jade_carving",
+      "skillId": "carving",
+      "category": "craft",
+      "basePrice": 40,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "玉器雕件",
+        "zh-CN": "玉器雕件",
+        "en": "Jade Carving",
+        "ja": "玉彫りの細工"
+      }
+    },
+    {
+      "id": "good_paper_making",
+      "skillId": "calligraphy",
+      "category": "craft",
+      "basePrice": 35,
+      "grainValue": 0,
+      "name": {
+        "zh-TW": "精製宣紙",
+        "zh-CN": "精制宣纸",
+        "en": "Fine Paper",
+        "ja": "上質な和紙"
       }
     }
   ]
