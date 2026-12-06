@@ -14,16 +14,26 @@
 import type { PracticeGameId, PracticePerformance } from '../../core/life/LifeSkillPracticeEngine';
 import { expOfLevel, levelOfExp } from '../../core/life/LifeSkills';
 import type { LifeSkillsConfig } from '../../core/life/LifeSkills';
+import practiceData from '../../../resources/data/life-skill-practice-mini.json';
 
 export const PRACTICE_DURATION_SEC = 30;
 export const SMITH_STRIKES = 5;
 export const SMITH_HEAT_PERIOD_SEC = 1.2;
 export const SMITH_HOT_MIN = 0.35;
 export const SMITH_HOT_MAX = 0.65;
-export const FISH_TARGET_PROGRESS = 100;
-export const FISH_PROGRESS_PER_SEC = 10;
-export const FISH_TENSION_UP_PER_SEC = 0.5;
-export const FISH_TENSION_DOWN_PER_SEC = 0.6;
+// 釣魚數值全部來自 life-skill-practice-mini.json（games.fishing），調整手感只改資料檔
+const FISH_DATA = (practiceData as unknown as { games: { fishing: Record<string, number> } }).games.fishing;
+export const FISH_TARGET_PROGRESS = FISH_DATA.targetProgress;
+export const FISH_PROGRESS_PER_SEC = FISH_DATA.progressPerSec;
+export const FISH_TENSION_UP_PER_SEC = FISH_DATA.tensionUpPerSec;
+export const FISH_TENSION_DOWN_PER_SEC = FISH_DATA.tensionDownPerSec;
+export const FISH_SNAP_TENSION = FISH_DATA.snapTension;
+/** 開局緩衝秒數：這段時間不推進度、不累張力、不計超時，讓玩家先看懂畫面。 */
+export const FISH_LEAD_IN_SEC = FISH_DATA.leadInSec;
+/** 張力條的預警線：超過此值進入橙色區，提醒玩家放開。 */
+export const FISH_TENSION_WARN_AT = FISH_DATA.tensionWarnAt;
+/** 進度達此值（超時）即判平手，這條線也畫在進度條上當刻度。 */
+export const FISH_DRAW_PROGRESS_MIN = FISH_DATA.drawProgressMin;
 
 export type PracticePhase = 'pick' | 'playing' | 'result';
 export type PracticeEndReason = 'none' | 'complete' | 'timeout' | 'snapped';
@@ -42,19 +52,27 @@ export interface PracticeRoundState {
     readonly tension: number;
     readonly holding: boolean;
     readonly endedBy: PracticeEndReason;
+    /** 釣魚：開局緩衝剩餘秒數（0 即已開始收線） */
+    readonly readyLeftSec: number;
+    /** 釣魚：開局緩衝後是否曾按住收線（用來區分「完全沒按」與「按了但收不足」） */
+    readonly everHeld: boolean;
 }
+
+/** 釣魚結束的原因，給結算頁說明失敗或平手的原因。 */
+export type FishingNote = 'complete' | 'snapped' | 'neverHeld' | 'short' | 'draw';
 
 export function newPracticeRound(): PracticeRoundState {
     return {
         phase: 'pick', game: null, elapsedSec: 0, strikes: 0, hotHits: 0,
         progress: 0, tension: 0, holding: false, endedBy: 'none',
+        readyLeftSec: 0, everHeld: false,
     };
 }
 
 export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId): PracticeRoundState {
     if (s.phase !== 'pick') return s;
     if (game !== 'smithing' && game !== 'fishing') return s;
-    return { ...s, phase: 'playing', game };
+    return { ...s, phase: 'playing', game, readyLeftSec: game === 'fishing' ? FISH_LEAD_IN_SEC : 0 };
 }
 
 /** 鍛造熱度條：0～1 的三角波，週期 SMITH_HEAT_PERIOD_SEC。 */
@@ -83,26 +101,51 @@ export function tapPracticeRound(s: PracticeRoundState): PracticeRoundState {
 /** 釣魚按住／放開收線。 */
 export function setPracticeHolding(s: PracticeRoundState, holding: boolean): PracticeRoundState {
     if (s.phase !== 'playing' || s.game !== 'fishing') return s;
-    return { ...s, holding };
+    // 緩衝期間的按住不算數（畫面顯示準備中），開始收線後才記為「有按過」
+    const counts = holding && s.readyLeftSec <= 0;
+    return { ...s, holding, everHeld: s.everHeld || counts };
 }
 
-/** 推進時間（秒）。超過 30 秒即超時結束；釣魚依收線狀態推進度與張力。 */
+/**
+ * 推進時間（秒）。開局緩衝（釣魚）不計入練習時間；超過 30 秒即超時結束。
+ * 釣魚依收線狀態推進度與張力。
+ */
 export function tickPracticeRound(s: PracticeRoundState, dtSec: number): PracticeRoundState {
     if (s.phase !== 'playing' || !(dtSec > 0)) return s;
-    const elapsedSec = s.elapsedSec + dtSec;
-    let next: PracticeRoundState = { ...s, elapsedSec };
+    let dt = dtSec;
+    let readyLeftSec = s.readyLeftSec;
+    if (readyLeftSec > 0) {
+        const used = Math.min(readyLeftSec, dt);
+        readyLeftSec -= used;
+        dt -= used;
+        if (dt <= 0) return { ...s, readyLeftSec };
+    }
+    const elapsedSec = s.elapsedSec + dt;
+    let next: PracticeRoundState = { ...s, elapsedSec, readyLeftSec };
     if (s.game === 'fishing') {
         const progress = s.holding
-            ? Math.min(FISH_TARGET_PROGRESS, s.progress + FISH_PROGRESS_PER_SEC * dtSec)
+            ? Math.min(FISH_TARGET_PROGRESS, s.progress + FISH_PROGRESS_PER_SEC * dt)
             : s.progress;
         const tension = s.holding
-            ? Math.min(1, s.tension + FISH_TENSION_UP_PER_SEC * dtSec)
-            : Math.max(0, s.tension - FISH_TENSION_DOWN_PER_SEC * dtSec);
+            ? Math.min(1, s.tension + FISH_TENSION_UP_PER_SEC * dt)
+            : Math.max(0, s.tension - FISH_TENSION_DOWN_PER_SEC * dt);
         next = { ...next, progress, tension };
-        if (tension >= 1) return endRound(next, 'snapped');
+        if (tension >= FISH_SNAP_TENSION) return endRound(next, 'snapped');
         if (progress >= FISH_TARGET_PROGRESS) return endRound(next, 'complete');
     }
     return elapsedSec >= PRACTICE_DURATION_SEC ? endRound(next, 'timeout') : next;
+}
+
+/**
+ * 釣魚結束後的原因（結算頁說明用）；尚未結束或非釣魚回傳 null。
+ * 斷線 → snapped；集滿 → complete；超時且從沒按住 → neverHeld；超時且進度未過一半 → short；其餘超時 → draw。
+ */
+export function fishingNoteOf(s: PracticeRoundState): FishingNote | null {
+    if (s.phase !== 'result' || s.game !== 'fishing') return null;
+    if (s.endedBy === 'snapped') return 'snapped';
+    if (s.endedBy === 'complete') return 'complete';
+    if (!s.everHeld) return 'neverHeld';
+    return s.progress < FISH_DRAW_PROGRESS_MIN ? 'short' : 'draw';
 }
 
 /** 剩餘秒數（不小於 0），給倒數顯示用。 */
@@ -140,17 +183,24 @@ export interface SettlementProgress {
     readonly fraction: number;
     /** 距下一級還差的熟練度；已滿級為 0。 */
     readonly toNext: number;
+    /** 累積熟練度總量（與「本次獲得」同一口徑）。 */
+    readonly totalExp: number;
+    /** 下一級的累積門檻（與 totalExp 同一口徑）；已滿級為 0。 */
+    readonly nextExp: number;
 }
 
 /** 依等級表（levelExp）算出結算進度；數值全由既有 life-skills-config 提供，不另造。 */
 export function settlementProgress(cfg: LifeSkillsConfig, exp: number): SettlementProgress {
     const level = levelOfExp(cfg, exp);
     if (level >= cfg.maxLevel) {
-        return { level, maxed: true, intoLevel: 0, bandSize: 0, fraction: 1, toNext: 0 };
+        return { level, maxed: true, intoLevel: 0, bandSize: 0, fraction: 1, toNext: 0, totalExp: exp, nextExp: 0 };
     }
     const floorExp = expOfLevel(cfg, level);
     const nextExp = cfg.levelExp[level];
     const bandSize = nextExp - floorExp;
     const intoLevel = Math.min(bandSize, Math.max(0, exp - floorExp));
-    return { level, maxed: false, intoLevel, bandSize, fraction: intoLevel / bandSize, toNext: Math.max(0, nextExp - exp) };
+    return {
+        level, maxed: false, intoLevel, bandSize, fraction: intoLevel / bandSize,
+        toNext: Math.max(0, nextExp - exp), totalExp: exp, nextExp,
+    };
 }
