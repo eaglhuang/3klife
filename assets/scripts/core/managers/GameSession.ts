@@ -391,8 +391,9 @@ import { ITEM_EXTREME_CHALLENGE_ORDER, createExtremeTaskState, extremeFreeAttemp
 import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTaskDrop';
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
-import { normalizeEconomySlice, normalizeMarketListings, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
+import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
@@ -968,6 +969,9 @@ export class AcademyFrozenError extends Error {
         this.name = 'AcademyFrozenError';
     }
 }
+
+/** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
+const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
 
 export class GameSession implements AcademyRecordPort {
     private _clock = new GameClock();
@@ -9257,7 +9261,7 @@ export class GameSession implements AcademyRecordPort {
         this._clock.restore(snapshot.gameTime);
         // 學府修業進行中：外界時鐘以入學當下的快照為準，防止修業期間被改存檔刷季（PROG-2-9189）
         this._occupancy.restore(snapshot.occupancy);
-        const lifeSave = splitLifeSkillsSave(snapshot.lifeSkills);
+        const lifeSave = splitLifeSkillsSave(guardLifeSkillsSave(snapshot.lifeSkills) as Parameters<typeof splitLifeSkillsSave>[0]);
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
@@ -9360,9 +9364,10 @@ export class GameSession implements AcademyRecordPort {
         this._femaleSystem = normalizeFemaleSystemState(snapshot.femaleSystem);
         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
         this._military = normalizeMilitaryReserve(snapshot.military);
-        this._economy = snapshot.economy !== undefined ? normalizeEconomySlice(snapshot.economy) : null;
-        this._marketListings = normalizeMarketListings(snapshot.marketListings);
-        this._generalProductStock = normalizeGeneralProductStock(snapshot.generalProductStock);
+        // 讀檔修復（PROG-2-10949）：巢狀欄位負數歸零、未知品項丟棄、掛單 id 去重；正常存檔讀回不變
+        this._economy = snapshot.economy !== undefined ? guardEconomySlice(snapshot.economy) : null;
+        this._marketListings = guardMarketListings(snapshot.marketListings, { knownItemIds: KNOWN_PRODUCT_ITEM_IDS });
+        this._generalProductStock = guardGeneralProductStock(snapshot.generalProductStock, { knownItemIds: KNOWN_PRODUCT_ITEM_IDS });
         this._generalSeasonProductSeason = typeof snapshot.generalSeasonProductSeason === 'number' ? snapshot.generalSeasonProductSeason : null;
         this._yearAgingEvents = normalizeYearAgingEvents(snapshot.yearAgingEvents);
         this._prison = normalizePrisonState<GeneralConfig>(snapshot.prison);
