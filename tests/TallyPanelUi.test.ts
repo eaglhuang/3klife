@@ -1,0 +1,300 @@
+// @spec-source → 戰場UI規格 battle-ui-layout §2.2；PROG-2-10881 虎符卡列正式 UI 面板（外框 7 階、長按快覽、缺口徽章、列寬 14%）
+/**
+ * 虎符卡列正式面板的純邏輯：外框階對照表、按壓手勢判定、快覽內容、缺口徽章、列寬比例。
+ */
+import { TestSuite, assert } from './TestRunner';
+import {
+    TALLY_FRAME_TIER_IDS,
+    resolveTallyFrameTier,
+    tallyFrameTierRank,
+    validateTallyFrameTiers,
+    type TallyFrameTierRules,
+} from '../assets/scripts/core/systems/TallyFrameTier';
+import { buildTallyCardFaceB, tallyFrameTierOfCard, validateTallyCardTheme, type TallyCardTheme } from '../assets/scripts/core/systems/TallyCardStyle';
+import {
+    CARD_LONG_PRESS_SEC,
+    CARD_PRESS_IDLE,
+    CARD_PRESS_MOVE_THRESHOLD,
+    cardPressCancel,
+    cardPressDown,
+    cardPressHold,
+    cardPressMove,
+    cardPressUp,
+    isCardFloating,
+} from '../assets/scripts/core/systems/TallyCardPress';
+import {
+    buildTallyPeek,
+    formatGapShort,
+    formatTallyNumber,
+    tallyEffectText,
+    tallyShortBadgeOf,
+} from '../assets/scripts/core/systems/TallyCardPeek';
+import { createSortieState, type SortieState } from '../assets/scripts/core/systems/SortieDeploy';
+import { describeDeployShortfall } from '../assets/scripts/core/systems/SortieDeployScripts';
+import {
+    TALLY_COLUMN_MIN_WIDTH,
+    TALLY_COLUMN_TOP_RATIO,
+    tallyCardHeightFor,
+    tallyColumnStackHeight,
+    tallyColumnWidth,
+} from '../assets/scripts/core/systems/TallyPanelLayout';
+import { CARD_TAP_MAX_MOVE, isCardTap } from '../assets/scripts/ui/components/DeployDragDebug';
+import { withTallyCardTextFallback } from '../assets/scripts/core/systems/TallyCardStyle';
+
+const fs = require('fs');
+const path = require('path');
+
+function readJson(rel: string): any {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+}
+
+// 以 zh-TW 語系表當查詢（battle.deploy.* 鍵不在卡面文字預設表內，執行期走 i18n 服務）
+const zhTable = readJson('assets/resources/i18n/zh-TW.json') as Record<string, string>;
+const t = withTallyCardTextFallback((key, ...args) => (zhTable[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? ''));
+
+function stateWith(patch: Partial<SortieState>): SortieState {
+    return { ...createSortieState({ commandCapacity: 9000, cityTroops: 9000, food: 500 }), ...patch };
+}
+
+export function createTallyPanelUiSuite(): TestSuite {
+    const suite = new TestSuite('TallyPanelUi (虎符卡列正式面板 PROG-2-10881)');
+    const theme = readJson('assets/resources/ui-spec/tiger-tally-card-theme.json') as TallyCardTheme;
+
+    // ── 外框 7 階（品階表）────────────────────────────────────────────────────
+    suite.test('外框 7 階：順序白綠藍紫金紅彩，主題資料合格且每階色調不同', () => {
+        assert.equals('white,green,blue,purple,gold,red,rainbow', TALLY_FRAME_TIER_IDS.join(','));
+        assert.equals('', validateTallyCardTheme(theme).join('；'));
+        assert.equals('白,綠,藍,紫,金,紅,彩', TALLY_FRAME_TIER_IDS.map((id) => theme.frameTiers[id].name).join(','));
+        assert.equals(7, new Set(TALLY_FRAME_TIER_IDS.map((id) => theme.frameTiers[id].tint.join(','))).size);
+        assert.equals(1, tallyFrameTierRank('white'));
+        assert.equals(7, tallyFrameTierRank('rainbow'));
+    });
+
+    suite.test('外框階映射：R／SR／SSR／UR 依星級落在 7 階（建議映射）', () => {
+        const rules = theme.frameTierRules;
+        const at = (tier: 'R' | 'SR' | 'SSR' | 'UR', star: number) => resolveTallyFrameTier(rules, tier, star);
+        assert.equals('white,white,green', [1, 2, 3].map((s) => at('R', s)).join(','));
+        assert.equals('blue,blue,purple,purple', [1, 2, 3, 4].map((s) => at('SR', s)).join(','));
+        assert.equals('gold,gold,gold,gold,gold', [1, 2, 3, 4, 5].map((s) => at('SSR', s)).join(','));
+        assert.equals('red,red,red,red,rainbow', [1, 2, 3, 4, 5].map((s) => at('UR', s)).join(','));
+        // 7 階都有至少一個品階＋星級會落進去（沒有死階）
+        const hit = new Set<string>();
+        for (const tier of ['R', 'SR', 'SSR', 'UR'] as const) for (let s = 1; s <= 5; s++) hit.add(at(tier, s));
+        assert.equals(7, hit.size);
+    });
+
+    suite.test('外框階映射：星級異常（0、小數、NaN）與規則缺漏都退到安全階', () => {
+        const rules = theme.frameTierRules;
+        assert.equals('white', resolveTallyFrameTier(rules, 'R', 0));
+        assert.equals('green', resolveTallyFrameTier(rules, 'R', 3.9));
+        assert.equals('white', resolveTallyFrameTier(rules, 'R', Number.NaN));
+        const empty = { R: [], SR: [], SSR: [], UR: [] } as unknown as TallyFrameTierRules;
+        assert.equals('white', resolveTallyFrameTier(empty, 'UR', 5));
+    });
+
+    suite.test('外框階：卡面（品階＋持有星級）走主題規則；換規則就換結果（資料驅動）', () => {
+        const face = buildTallyCardFaceB({ unitName: '陷陣營', rarity: 'legendary', cost: 185, starLevel: 5, stars: '★★★★★' });
+        assert.equals('rainbow', tallyFrameTierOfCard(theme, face));
+        const faceR = buildTallyCardFaceB({ unitName: '民兵', rarity: 'normal', cost: 20, starLevel: 1, stars: '★' });
+        assert.equals('white', tallyFrameTierOfCard(theme, faceR));
+        const swapped = { frameTierRules: { ...theme.frameTierRules, UR: [{ minStar: 1, tier: 'purple' as const }] } };
+        assert.equals('purple', tallyFrameTierOfCard(swapped, face));
+    });
+
+    suite.test('外框階資料驗證：缺階、壞色碼、規則指到不存在的階、minStar 次序都會被抓到', () => {
+        assert.isTrue(validateTallyFrameTiers(undefined, undefined).length > 0);
+        const bad = JSON.parse(JSON.stringify(theme));
+        delete bad.frameTiers.rainbow;
+        bad.frameTiers.red.tint = [1, 2, 3];
+        bad.frameTierRules.SR = [{ minStar: 2, tier: 'blue' }, { minStar: 1, tier: 'nope' }];
+        const problems = validateTallyFrameTiers(bad.frameTiers, bad.frameTierRules).join('；');
+        assert.contains(problems, '缺外框階 rainbow');
+        assert.contains(problems, 'red.tint');
+        assert.contains(problems, '不存在的外框階 nope');
+        assert.contains(problems, 'minStar');
+    });
+
+    suite.test('尚無新框美術的階用共用框圖暫代：frame 皆為 null 或檔案存在', () => {
+        for (const id of TALLY_FRAME_TIER_IDS) {
+            const frame = theme.frameTiers[id].frame;
+            if (frame === null) continue;
+            assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${frame}.png`)), `${id} 框圖缺檔 ${frame}`);
+        }
+        assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${theme.placeholderFrame}.png`)));
+    });
+
+    // ── 按壓手勢 ──────────────────────────────────────────────────────────────
+    suite.test('手勢：門檻與短按判定同一個數字（0.4s、16 畫面單位）', () => {
+        assert.equals(0.4, CARD_LONG_PRESS_SEC);
+        assert.equals(16, CARD_PRESS_MOVE_THRESHOLD);
+        assert.equals(CARD_PRESS_MOVE_THRESHOLD, CARD_TAP_MAX_MOVE);
+        assert.isTrue(isCardTap(0, 0, 16, 0));
+        assert.isFalse(isCardTap(0, 0, 17, 0));
+    });
+
+    suite.test('手勢：按下未滿 0.4s 放開＝短按，不開快覽', () => {
+        const s0 = cardPressDown(100, 100);
+        const early = cardPressHold(s0, 0.39);
+        assert.equals('pressing', early.state.phase);
+        assert.equals(0, early.actions.length);
+        const up = cardPressUp(early.state);
+        assert.equals('tap', up.release);
+        assert.equals('idle', up.state.phase);
+        assert.equals(0, up.actions.length);
+    });
+
+    suite.test('手勢：按住不動滿 0.4s＝長按快覽，放開收快覽且不算短按', () => {
+        const s0 = cardPressDown(100, 100);
+        const held = cardPressHold(s0, 0.4);
+        assert.equals('peek', held.state.phase);
+        assert.equals('show-peek', held.actions.join(','));
+        // 快覽期間小幅抖動（未超門檻）仍是快覽
+        const jitter = cardPressMove(held.state, 108, 106);
+        assert.equals('peek', jitter.state.phase);
+        assert.equals(0, jitter.actions.length);
+        const up = cardPressUp(jitter.state);
+        assert.equals('peek-end', up.release);
+        assert.equals('hide-peek', up.actions.join(','));
+    });
+
+    suite.test('手勢：移動超過門檻轉拖曳（只轉一次），之後不會再進快覽', () => {
+        const s0 = cardPressDown(100, 100);
+        const small = cardPressMove(s0, 110, 100);
+        assert.equals('pressing', small.state.phase);
+        const big = cardPressMove(s0, 120, 100);
+        assert.equals('drag', big.state.phase);
+        assert.equals('begin-drag', big.actions.join(','));
+        const again = cardPressMove(big.state, 300, 300);
+        assert.equals(0, again.actions.length);
+        const late = cardPressHold(again.state, 5);
+        assert.equals('drag', late.state.phase);
+        assert.equals(0, late.actions.length);
+        assert.equals('drag-end', cardPressUp(late.state).release);
+    });
+
+    suite.test('手勢：快覽中再移動超過門檻＝先收快覽再轉拖曳', () => {
+        const held = cardPressHold(cardPressDown(0, 0), 0.5);
+        const moved = cardPressMove(held.state, 0, 40);
+        assert.equals('drag', moved.state.phase);
+        assert.equals('hide-peek,begin-drag', moved.actions.join(','));
+    });
+
+    suite.test('手勢：中斷收快覽、idle 放開無動作、按住中卡片浮起', () => {
+        const held = cardPressHold(cardPressDown(0, 0), 0.4);
+        assert.equals('hide-peek', cardPressCancel(held.state).actions.join(','));
+        assert.equals(0, cardPressCancel(cardPressDown(0, 0)).actions.length);
+        assert.equals('none', cardPressUp(CARD_PRESS_IDLE).release);
+        assert.isFalse(isCardFloating(CARD_PRESS_IDLE));
+        assert.isTrue(isCardFloating(cardPressDown(0, 0)));
+        assert.isTrue(isCardFloating(held.state));
+        // idle 狀態下的移動與計時都不會誤觸
+        assert.equals(0, cardPressMove(CARD_PRESS_IDLE, 999, 999).actions.length);
+        assert.equals(0, cardPressHold(CARD_PRESS_IDLE, 9).actions.length);
+    });
+
+    // ── 快覽內容 ──────────────────────────────────────────────────────────────
+    suite.test('快覽：沒有出征帳本時，投入兵力與糧耗取虎符資料表（單一來源），限調 1 隊', () => {
+        const c = buildTallyPeek({ name: '陷陣營', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
+        assert.equals('陷陣營', c.title);
+        assert.equals('投入兵力 1,500', c.lines[0]);
+        assert.equals('糧耗 185 斛／次', c.lines[1]);
+        assert.equals('全場限調遣 1 隊', c.lines[2]);
+        assert.equals('突擊：首擊必中', c.lines[3]);
+        assert.equals(4, c.lines.length);
+    });
+
+    suite.test('快覽：有出征帳本取實際需求；缺兵缺糧附缺口；殼戰法顯示效果待補', () => {
+        const sf = describeDeployShortfall(stateWith({ poolCurrent: 100, food: 5 }), { troopType: 'infantry' });
+        const c = buildTallyPeek({ name: '民兵', tier: 'R', starLevel: 1, shortfall: sf, effectText: '', pending: true }, t);
+        assert.contains(c.lines.join('|'), '效果待補');
+        assert.contains(c.lines.join('|'), `投入兵力 ${formatTallyNumber(sf.troops.need)}`);
+        assert.contains(c.lines.join('|'), `缺 ${sf.troops.gap} 兵`);
+        assert.contains(c.lines.join('|'), `缺 ${sf.food.gap} 糧`);
+    });
+
+    suite.test('快覽：效果文字取第一個戰法（名：說明），過長截斷、沒有就空', () => {
+        assert.equals('火攻：燒敵', tallyEffectText({ abilityDetails: [{ name: '火攻', detail: '燒敵' }] }));
+        assert.equals('火攻', tallyEffectText({ abilityDetails: [{ name: '火攻' }] }));
+        assert.equals('衝鋒', tallyEffectText({ abilities: ['衝鋒'], desc: 'x' }));
+        assert.equals('只有描述', tallyEffectText({ desc: '只有描述' }));
+        assert.equals('', tallyEffectText({}));
+        const long = tallyEffectText({ desc: '長'.repeat(200) });
+        assert.equals(56, Array.from(long).length);
+        assert.isTrue(long.endsWith('…'));
+        assert.equals('1,500', formatTallyNumber(1500));
+        assert.equals('0', formatTallyNumber(-3));
+    });
+
+    // ── 缺兵狀態 ──────────────────────────────────────────────────────────────
+    suite.test('缺口徽章：缺兵顯示兵缺口數字，缺糧顯示糧缺口，兩者皆缺兵優先，夠付不顯示', () => {
+        const troops = describeDeployShortfall(stateWith({ poolCurrent: 0 }), { troopType: 'infantry' });
+        assert.equals('troops', tallyShortBadgeOf(troops, t)!.kind);
+        assert.equals(formatGapShort(troops.troops.gap), tallyShortBadgeOf(troops, t)!.text);
+        const food = describeDeployShortfall(stateWith({ food: 0 }), { troopType: 'infantry' });
+        assert.equals('food', tallyShortBadgeOf(food, t)!.kind);
+        assert.equals(String(food.food.gap), tallyShortBadgeOf(food, t)!.text);
+        const both = describeDeployShortfall(stateWith({ poolCurrent: 0, food: 0 }), { troopType: 'infantry' });
+        assert.equals('troops', tallyShortBadgeOf(both, t)!.kind);
+        const ok = describeDeployShortfall(stateWith({}), { troopType: 'infantry' });
+        assert.equals(null, tallyShortBadgeOf(ok, t));
+        assert.equals(null, tallyShortBadgeOf(null, t));
+    });
+
+    suite.test('缺口徽章：場上已滿用單字、大數字縮成 k', () => {
+        assert.equals('滿', tallyShortBadgeOf({ troops: { need: 0, have: 0, gap: 0 }, food: { need: 0, have: 0, gap: 0 }, fieldFull: true, kind: 'field' }, t)!.text);
+        assert.equals('999', formatGapShort(999));
+        assert.equals('1.2k', formatGapShort(1200));
+        assert.equals('1.5k', formatGapShort(1500));
+        assert.equals('2k', formatGapShort(2000));
+        assert.equals('0', formatGapShort(-5));
+    });
+
+    suite.test('缺口徽章：卡面不再有蓋住卡名的紅色缺額帶（原始碼不含 ShortBand 節點）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.isFalse(src.includes('ShortBand${slot}'));
+        assert.contains(src, 'ShortBadge${slot}');
+        assert.contains(src, 'DisabledMask');
+    });
+
+    // ── 列寬與版面 ────────────────────────────────────────────────────────────
+    suite.test('列寬：14% 螢幕寬、卡比例 287:142，窄視窗夾住下限', () => {
+        assert.isTrue(Math.abs(tallyColumnWidth(1920) - 268.8) < 0.01);
+        assert.equals(TALLY_COLUMN_MIN_WIDTH, tallyColumnWidth(607));
+        assert.isTrue(Math.abs(tallyCardHeightFor(287) - 142) < 1e-9);
+        assert.isTrue(Math.abs(tallyCardHeightFor(268.8) * 287 / 268.8 - 142) < 1e-9);
+    });
+
+    suite.test('版面：1920x1080 與 812x375 的卡列都在頂列之下、底排之上', () => {
+        // 設計單位：fitHeight 時設計高 1080；812x375 的設計寬 = 1080*812/375
+        for (const [vw, vh] of [[1920, 1080], [812, 375]]) {
+            const designW = 1080 * vw / vh;
+            const width = tallyColumnWidth(designW);
+            const top = TALLY_COLUMN_TOP_RATIO * 1080;
+            const bottom = top + tallyColumnStackHeight(width);
+            assert.isTrue(top >= 112, `${vw}x${vh} 卡列頂邊 ${top} 低於頂列 112`);
+            // 底排輔助將領區從設計高約 800 起（簡報 §4.3）
+            assert.isTrue(bottom <= 800, `${vw}x${vh} 卡列底邊 ${bottom} 壓到底排`);
+        }
+    });
+
+    suite.test('版面 JSON：根節點 14% 寬、比例錨點頂邊，4 張卡高度符合 287:142', () => {
+        const layout = readJson('assets/resources/ui-spec/layouts/tiger-tally-main.json');
+        assert.equals('14%', layout.root.width);
+        assert.equals(`${(TALLY_COLUMN_TOP_RATIO * 100).toFixed(1)}%`, layout.root.widget.top);
+        assert.equals('string', typeof layout.root.widget.left);
+        for (const card of layout.root.children) {
+            assert.isTrue(Math.abs(card.height - tallyCardHeightFor(1920 * 0.14)) <= 1, `${card.name} 高度 ${card.height}`);
+        }
+    });
+
+    suite.test('i18n：快覽與徽章新增文案四語系皆有', () => {
+        for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = readJson(`assets/resources/i18n/${loc}.json`);
+            for (const key of ['ui.tally.peek.troops', 'ui.tally.peek.food', 'ui.tally.peek.limit', 'ui.tally.badge.field']) {
+                assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${loc} 缺 ${key}`);
+            }
+        }
+    });
+
+    return suite;
+}
