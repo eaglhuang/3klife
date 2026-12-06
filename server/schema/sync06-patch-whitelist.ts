@@ -34,6 +34,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'military',
     'economy',
     'marketListings',
+    'generalProductStock',
     'lifeEncounter',
     'prison',
     'clearedStageIds',

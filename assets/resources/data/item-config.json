@@ -65,6 +65,13 @@
       "containers": [
         { "id": "main", "accepts": ["token", "consumable", "material", "special", "currency", "treasure", "card"], "capacity": null }
       ]
+    },
+    {
+      "kind": "general",
+      "aliasKey": "holder.general.name",
+      "containers": [
+        { "id": "main", "accepts": ["consumable", "material"], "capacity": null }
+      ]
     }
   ],
   "periodicGrants": [

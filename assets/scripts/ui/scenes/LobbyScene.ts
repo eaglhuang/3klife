@@ -7741,8 +7741,8 @@ export class LobbyScene extends Component {
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
         }
-        // 季末武將自動掛單（PROG-2-10897）：成品庫存來源未定，先以空名單規劃（商人補位掛單仍會產生）；新增筆數併進同一段季報
-        const listingAdded = session.planSeasonEndListings([]);
+        // 季末武將自動掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨；新增筆數併進同一段季報
+        const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
         return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...payrollLines, ...listingLines]) };
     }
