@@ -1888,6 +1888,8 @@
   "battle.deploy.sheet.btn.ok": "Got it",
   "battle.deploy.sheet.btn.info": "Unit info",
   "battle.deploy.redirected": "Switched to {0}. Drag it onto the board to deploy.",
+  "battle.deploy.mode.general": "Tap a glowing green cell to place your general",
+  "battle.deploy.tapHint": "Hold a card, drag it onto a green cell. Tap does not deploy.",
   "ui.seasonNews.title": "Three Kingdoms Gazette",
   "ui.seasonNews.edition": "Issue {0} - {1}",
   "ui.seasonNews.hint": "Tap to close",
