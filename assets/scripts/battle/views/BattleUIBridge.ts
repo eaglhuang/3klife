@@ -12,6 +12,7 @@
 
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
+import { applyQaMixedShortfall, parseQaTallyMode } from '../../core/systems/QaTallyFixture';
 import type { SupportRole } from '../../core/systems/BattleSupportRow';
 import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../shared/BattleDamageSourceLabel';
 import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
@@ -611,7 +612,10 @@ export class BattleUIBridge {
     const sortie = c.ctrl?.getSortieState();
     const status: Record<string, DeployShortfall> = {};
     if (sortie) for (const type of DEPLOY_SUGGESTION_CANDIDATES) status[type] = describeDeployShortfall(sortie, { troopType: type });
-    c.battleScenePanel.setDeployStatus(status);
+    // QA 驗收（?qaTally=mixed）：手牌前兩個不同兵種顯示缺兵；只覆寫卡面，不影響出陣判定（PROG-2-10881）
+    const qaMode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
+    const handTypes = (c.battleScenePanel.getTallyHandCards?.() ?? []).map((card) => card.unitType);
+    c.battleScenePanel.setDeployStatus(applyQaMixedShortfall(qaMode, status, handTypes));
     if (c.ctrl) c.battleScenePanel.setActiveSetMembers?.(c.ctrl.activePlayerTallySetMemberIds);
   }
 
