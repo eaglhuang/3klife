@@ -57,6 +57,7 @@ import { EnemyThinkingComposite } from './EnemyThinkingComposite';
 import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { DeployShortSheet, type DeploySheetSpec } from './DeployShortSheet';
+import { DeployModeHint } from './DeployModeHint';
 
 const { ccclass } = _decorator;
 
@@ -108,6 +109,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   /** 常駐資源列與出牌不足說明面板（doc_spec_1341）；掛在戰場 UI 根上，第一次用到才建 */
   private resourceBar: BattleResourceBar | null = null;
   private shortSheet: DeployShortSheet | null = null;
+  /** 出陣放置模式常駐提示（PROG-2-10777）；模式中不再提示「按住卡片拖曳」 */
+  private modeHint: DeployModeHint | null = null;
+  private deployModeOn = false;
   private _lastDragMoveLogAt = 0;
 
   private isMounted = false;
@@ -227,6 +231,19 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     });
     spec.buttons.push({ label: t('battle.deploy.sheet.btn.ok'), onClick: () => this.shortSheet?.hide() });
     this.shortSheet.show(spec);
+  }
+
+  /** 出陣放置模式（等玩家點綠格放武將）的常駐提示；退出模式即收掉（PROG-2-10777） */
+  public setDeployModeHint(active: boolean): void {
+    this.deployModeOn = active;
+    if (!active) {
+      this.modeHint?.hide();
+      return;
+    }
+    const host = this.node.parent;
+    if (!host?.isValid) return;
+    if (!this.modeHint?.isValid) this.modeHint = DeployModeHint.mount(host);
+    this.modeHint.show(services().i18n.t('battle.deploy.mode.general'));
   }
 
   /**
@@ -388,6 +405,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.updateSelectionLabels();
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
+        // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
+        if (!this.deployModeOn) this.showToast(services().i18n.t('battle.deploy.tapHint'), 2.5);
       },
     );
 
