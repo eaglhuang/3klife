@@ -6,7 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
-    buildListingBoardScreen, buildSeasonSummaryText, formatListingRowText, type ListingBoardTranslate,
+    buildListingBoardLabels, buildListingBoardScreen, buildSeasonSummaryText, formatListingRowText, type ListingBoardTranslate,
 } from '../assets/scripts/ui/life/LifeListingBoardModel';
 import {
     parseMarketListingBoardParams, type ListingBoardLabels, type MarketListingBoardParams,
@@ -90,6 +90,35 @@ export function createLifeListingBoardModelSuite(): TestSuite {
     suite.test('列文字：賣家、品名、數量、單價依序組裝', () => {
         const screen = buildListingBoardScreen({ listings: [listing({ id: 'a' })], settled: [], season: 6 }, LABELS, params, t);
         assert.equals('life.listing_board.row|甲|工藝品|3|20', formatListingRowText(screen.view.rows[0], t));
+    });
+
+    suite.test('名稱查詢：武將名由名冊查出，列文字顯示名字而非 id', () => {
+        const labels = buildListingBoardLabels([{ id: 'gen_7', name: '甲乙' }], t);
+        const screen = buildListingBoardScreen(
+            { listings: [listing({ id: 'a', sellerId: 'gen_7' })], settled: [], season: 6 },
+            labels,
+            params,
+            t,
+        );
+        assert.equals('甲乙', screen.view.rows[0].sellerLabel);
+        assert.equals(false, formatListingRowText(screen.view.rows[0], t).includes('gen_7'));
+    });
+
+    suite.test('名稱查詢：名冊查無或缺名時退回通用稱呼；品名譯文等於鍵時視為查無', () => {
+        const labels = buildListingBoardLabels([{ id: 'gen_8', name: '' }], t);
+        assert.equals(undefined, labels.generalName('gen_8'));
+        assert.equals(undefined, labels.generalName('gen_missing'));
+        assert.equals(undefined, labels.itemName('no_such_item'));
+        const zh = (key: string) => (key === 'life.shop_game.item.good_craft' ? '工藝品' : key);
+        assert.equals('工藝品', buildListingBoardLabels([], zh).itemName('good_craft') ?? '');
+        const screen = buildListingBoardScreen(
+            { listings: [listing({ id: 'a', sellerId: 'gen_missing', itemId: 'no_such_item' })], settled: [], season: 6 },
+            labels,
+            params,
+            t,
+        );
+        assert.equals(params.unknownGeneralLabel, screen.view.rows[0].sellerLabel);
+        assert.equals(params.unknownItemLabel, screen.view.rows[0].itemLabel);
     });
 
     suite.test('輸入不被修改', () => {

@@ -12,7 +12,7 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
-import { buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
+import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
 import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -68,16 +68,9 @@ export class LifeListingBoardPanel extends Component {
         const data: ListingBoardQueryResult = isApiFail(res) ? { listings: [], settled: [], season: 0 } : res.result;
         const params = parseMarketListingBoardParams(boardJson);
         const t = this.t;
-        const screen = buildListingBoardScreen(data, {
-            // 武將名稱暫無統一查詢點：一律以通用稱呼顯示，不露出內部 id
-            generalName: () => undefined,
-            // 品名走既有成品 i18n 鍵；查無（譯文等於鍵本身）時回 undefined，由模型改用「不明成品」
-            itemName: (id) => {
-                const key = `life.shop_game.item.${id}`;
-                const s = t(key);
-                return s === key ? undefined : s;
-            },
-        }, params, t, LISTING_VISIBLE_ROWS);
+        // 武將名由名冊（session.roster）查；查無時模型改用通用稱呼，不露出內部 id
+        const labels = buildListingBoardLabels(services().session.roster, t);
+        const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS);
 
         this.summaryLb.string = screen.summaryText;
         this.emptyLb.string = screen.emptyText;
