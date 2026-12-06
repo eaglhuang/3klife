@@ -108,3 +108,5 @@
 | `doc_task_3839` | docs/agent-briefs/tasks/PROG/PROG-2-10874.md | [PROG-2-10874] 戰場天氣視覺補強 |
 | `doc_task_3842` | docs/agent-briefs/tasks/PROG/PROG-2-10875.md | [PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震 |
 | `doc_task_3846` | docs/agent-briefs/tasks/PROG/PROG-2-10905.md | [PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項） |
+| `doc_task_3850` | docs/agent-briefs/tasks/PROG/PROG-2-10910.md | [PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度 |
+| `doc_task_3851` | docs/agent-briefs/tasks/PROG/PROG-2-10856.md | [PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06） |
