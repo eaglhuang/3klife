@@ -19476,7 +19476,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3780",
+    "id": "doc_task_3775",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10777.md",
+    "title": "PROG-2-10777 - 戰場出陣放置模式提示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3791",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10862.md",
+    "title": "[PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3798",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
     "title": "[PROG-2-10874] 戰場天氣視覺補強",
     "category": "task"

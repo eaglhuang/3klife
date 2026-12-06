@@ -91,3 +91,8 @@
 | `doc_task_3763` | docs/agent-briefs/tasks/PROG/PROG-2-10812.md | [PROG-2-10812] 結束回合被擋的回饋補強（我方全滅） |
 | `doc_task_3766` | docs/agent-briefs/tasks/PROG/PROG-2-10828.md | [PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行 |
 | `doc_task_3767` | docs/tasks/PROG-2-10826_task.md | PROG-2-10826 戰報回合行英文仍是中文改走 i18n |
+| `doc_task_3770` | docs/agent-briefs/tasks/PROG/PROG-2-10842.md | [PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組 |
+| `doc_task_3772` | docs/agent-briefs/tasks/PROG/PROG-2-10829.md | [PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕 |
+| `doc_task_3773` | docs/agent-briefs/tasks/PROG/PROG-2-10839.md | [PROG-2-10839] 敵方地形適性提示改為名牌小標 |
+| `doc_task_3774` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
+| `doc_task_3775` | docs/agent-briefs/tasks/PROG/PROG-2-10777.md | PROG-2-10777 - 戰場出陣放置模式提示 |
