@@ -19468,5 +19468,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10842.md",
     "title": "[PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3773",
+    "path": "docs/tasks/PROG-2-10851_task.md",
+    "title": "PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算",
+    "category": "task"
   }
 ]
