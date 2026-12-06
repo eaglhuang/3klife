@@ -14,13 +14,13 @@ started_at: "2026-12-06T11:50:36+08:00"
 started_by_agent: codex-gpt-6.2-sol
 related_cards: []
 depends: []
-notes: "2026-12-06 | 狀態: in-progress | 驗證: pending | 變更: 以 busts 參考完成四張候選並備妥任務卡 PR | 阻塞: avatar_0003 版本檔名待 PM 裁定"
+notes: "2026-12-06 | 狀態: in-progress | 驗證: 四張候選待 PM 審核 | 變更: PM 裁定版號 standing_0003、battle_0003、bust_0002、avatar_0004；保留 avatar_0003 | 阻塞: 等任務卡 PR #3196 合併後開純美術 PR"
 ---
 
 # PROG-2-10820 王異高品質四件組立繪補全
 
 ## 摘要
-- 以 busts 目錄王異半身像為造型與品質基準，完成高品質靜態、戰鬥、半身與大頭四件組；保留既有版本，檔名與版本依 PM 裁定。
+- 以 busts 目錄王異半身像為造型與品質基準，完成高品質靜態、戰鬥、半身與大頭四件組。PM 已裁定版號為 standing_0003、battle_0003、bust_0002、avatar_0004；保留 avatar_0003，activeVersion 留待任務卡 PR 更新。
 
 ## 驗證條件
 - 四張圖維持臉、髮型、年齡、配色及服裝一致，完成度高於 busts 參考圖。
@@ -39,4 +39,4 @@ notes: "2026-12-06 | 狀態: in-progress | 驗證: pending | 變更: 以 busts �
 - 無
 
 ## 備註
-- 2026-12-06 | 狀態: in-progress | 驗證: pending | 變更: task-card-opener 產生骨架 | 阻塞: 無
+- 2026-12-06 | 狀態: in-progress | 驗證: 四張候選待 PM 審核 | 變更: PM 裁定版號 standing_0003、battle_0003、bust_0002、avatar_0004；保留 avatar_0003 | 阻塞: 等任務卡 PR #3196 合併後開純美術 PR

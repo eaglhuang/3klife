@@ -24293,7 +24293,7 @@
         "artwork/general-art-library/small_avatars/",
         "artwork/general-art-library/catalog.json"
       ],
-      "notes": "2026-12-06 | 狀態: in-progress | 驗證: pending | 變更: 以 busts 參考完成四張候選並備妥任務卡 PR | 阻塞: avatar_0003 版本檔名待 PM 裁定",
+      "notes": "2026-12-06 | 狀態: in-progress | 驗證: 四張候選待 PM 審核 | 變更: PM 裁定版號 standing_0003、battle_0003、bust_0002、avatar_0004；保留 avatar_0003 | 阻塞: 等任務卡 PR #3196 合併後開純美術 PR",
       "brief": {
         "style": "classic",
         "label": "",
