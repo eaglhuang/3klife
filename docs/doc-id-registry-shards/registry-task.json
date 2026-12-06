@@ -19444,5 +19444,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10815.md",
     "title": "[PROG-2-10815] 生活圈實玩修正：出去逛逛入口與有美術的小玩法店",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3762",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10830.md",
+    "title": "[PROG-2-10830] 市井大街 Q 版市民層",
+    "category": "task"
   }
 ]
