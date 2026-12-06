@@ -11,7 +11,7 @@
  *
  * 純函式（pickLine、stepWalkState、frameRgb）與 cc 元件放同一檔，可在 ts-node 直接測。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, resources, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Layers, Node, resources, SpriteFrame, Texture2D, UITransform } from 'cc';
 import dataJson from '../../../../resources/data/life-street-civilians.json';
 import { CivilianNpcView } from '../../civilian/CivilianNpcView';
 import { CIVILIAN_STREET, civilianStepX } from '../../civilian/CivilianStreetLayer';
@@ -46,6 +46,12 @@ export function qheadTexturePath(id: string): string {
 export function frameRgb(hex: string): [number, number, number] {
     const n = parseInt(hex, 16);
     return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
+}
+
+/** UI 相機只畫 UI_2D 層；new Node 預設是 DEFAULT，子節點不設就整條看不見、點不到 */
+export function setLayerRecursive(node: Node, layer: number): void {
+    node.layer = layer;
+    for (const child of node.children) setLayerRecursive(child, layer);
 }
 
 /**
@@ -118,6 +124,8 @@ export class LifeStreetCivilianLayer extends Component {
         parent.addChild(node);
         const layer = node.addComponent(LifeStreetCivilianLayer);
         layer.build(band, diameter);
+        // 市民與 Q 頭、框、頭像節點都在 build 時建好，掛載時一次遞迴設 UI_2D（泡泡另在 ensureBubble 設）
+        setLayerRecursive(node, Layers.Enum.UI_2D);
         return layer;
     }
 
@@ -219,6 +227,8 @@ export class LifeStreetCivilianLayer extends Component {
         bg.fillColor = new Color(255, 248, 230, 235);
         bg.roundRect(-width / 2, -height / 2, width, height, height * 0.3);
         bg.fill();
+        // 泡泡是延後才建的節點，不在 mount 的遞迴範圍內，要自己設 UI_2D（含 Text 子節點）
+        setLayerRecursive(node, Layers.Enum.UI_2D);
         node.active = false;
         this.bubble = { node, bg, label, width, height };
         return this.bubble;
