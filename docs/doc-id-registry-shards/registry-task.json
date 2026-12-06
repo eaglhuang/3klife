@@ -19410,7 +19410,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3758",
+    "id": "doc_task_3756",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10761.md",
+    "title": "[PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3757",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10797.md",
+    "title": "[PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3763",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
     "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
     "category": "task"
