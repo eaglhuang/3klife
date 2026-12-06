@@ -7,13 +7,57 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { parseNpcBackfillConfig } from '../assets/scripts/core/economy/NpcBackfill';
-import { planPasserbyBackfill } from '../assets/scripts/ui/civilian/StreetPasserbyBackfill';
+import {
+    parseStreetPasserbyBackfillConfig,
+    planPasserbyBackfill,
+    planStreetPasserbyFill,
+    streetCrowdTarget,
+} from '../assets/scripts/ui/civilian/StreetPasserbyBackfill';
 import rawConfig from '../assets/resources/data/npc-backfill.provisional.json';
+import rawStreetConfig from '../assets/resources/data/street-passerby-backfill.provisional.json';
 
 const config = parseNpcBackfillConfig(rawConfig);
+const streetConfig = parseStreetPasserbyBackfillConfig(rawStreetConfig);
 
 export function createStreetPasserbyBackfillSuite(): TestSuite {
     const suite = new TestSuite('StreetPasserbyBackfill (市井路人補位 PROG-2-10884)');
+
+    suite.test('新介面：武將多（計入上限 3）、路人已夠時補 0，不為負', () => {
+        // 白天洛陽目標 10：武將 6 位走動只計 3 位，路人 6 位 → 10 - 3 - 6 = 1
+        assert.equals(1, planStreetPasserbyFill({ cityId: 'luoyang', slot: 3, walkingGenerals: 6, visiblePasserby: 6 }, streetConfig));
+        // 武將 9 位、路人 7 位：10 - 3 - 7 = 0
+        assert.equals(0, planStreetPasserbyFill({ cityId: 'luoyang', slot: 3, walkingGenerals: 9, visiblePasserby: 7 }, streetConfig));
+        // 人數超過目標：不為負
+        assert.equals(0, planStreetPasserbyFill({ cityId: 'luoyang', slot: 3, walkingGenerals: 3, visiblePasserby: 20 }, streetConfig));
+    });
+
+    suite.test('新介面：武將少時補足到目標（白天與夜晚目標不同）', () => {
+        // 白天洛陽 10：無武將、路人 6 → 補 4
+        assert.equals(4, planStreetPasserbyFill({ cityId: 'luoyang', slot: 4, walkingGenerals: 0, visiblePasserby: 6 }, streetConfig));
+        // 夜晚洛陽 5：無武將、路人 6 → 0（夜晚不補）
+        assert.equals(0, planStreetPasserbyFill({ cityId: 'luoyang', slot: 6, walkingGenerals: 0, visiblePasserby: 6 }, streetConfig));
+        // 夜晚洛陽 5：無武將、路人 1 → 4
+        assert.equals(4, planStreetPasserbyFill({ cityId: 'luoyang', slot: 7, walkingGenerals: 0, visiblePasserby: 1 }, streetConfig));
+        // 許昌白天 8 與夜晚 4：同樣 6 位路人，白天補 2、夜晚補 0
+        assert.equals(2, planStreetPasserbyFill({ cityId: 'xuchang', slot: 2, walkingGenerals: 0, visiblePasserby: 6 }, streetConfig));
+        assert.equals(0, planStreetPasserbyFill({ cityId: 'xuchang', slot: 1, walkingGenerals: 0, visiblePasserby: 6 }, streetConfig));
+    });
+
+    suite.test('新介面：補位上限 maxFill、負數與 NaN 防呆、未知城市回預設城', () => {
+        const tight = parseStreetPasserbyBackfillConfig({ ...rawStreetConfig, maxFill: 2 });
+        assert.equals(2, planStreetPasserbyFill({ cityId: 'luoyang', slot: 3, walkingGenerals: 0, visiblePasserby: 0 }, tight));
+        assert.equals(10, planStreetPasserbyFill({ cityId: 'luoyang', slot: 3, walkingGenerals: 0, visiblePasserby: 0 }, streetConfig));
+        assert.equals(10, planStreetPasserbyFill({ cityId: 'luoyang', slot: 3, walkingGenerals: Number.NaN, visiblePasserby: -4 }, streetConfig));
+        assert.equals(streetCrowdTarget(streetConfig, 'luoyang', 3), streetCrowdTarget(streetConfig, 'no-such-city', 3));
+    });
+
+    suite.test('設定：暫定檔可解析；缺欄位或超出範圍會丟錯', () => {
+        assert.isTrue(streetConfig.provisional);
+        assert.throws(() => parseStreetPasserbyBackfillConfig({ ...rawStreetConfig, schema: 'x' }));
+        assert.throws(() => parseStreetPasserbyBackfillConfig({ ...rawStreetConfig, daySlots: [8] }));
+        assert.throws(() => parseStreetPasserbyBackfillConfig({ ...rawStreetConfig, defaultCityId: 'nope' }));
+        assert.throws(() => parseStreetPasserbyBackfillConfig({ ...rawStreetConfig, maxFill: -1 }));
+    });
 
     suite.test('路人數不足門檻時，依 5－人數補位', () => {
         assert.equals(3, planPasserbyBackfill(0, config));
