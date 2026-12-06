@@ -1933,6 +1933,8 @@
   "ui.result.banner.lose": "Defeat",
   "ui.result.banner.retreat": "Retreat",
   "ui.result.banner.draw": "Draw",
+  "ui.battle.turn.player": "Player Turn Start",
+  "ui.battle.turn.enemy": "Enemy Turn Start",
   "ui.general.quip.cao-cao": "Hauling the emperor around like a rubber stamp for his office. Efficient, sure, but nobody's signing up for the next team-building trip.",
   "ui.general.quip.liu-bei": "Started out weaving mats and selling sandals, then built an empire on tears and networking. Honestly, the resume beats the diploma.",
   "ui.general.quip.sun-quan": "Holds the southeast like a fortress, but every war needs a full court meeting and a poll first. Democracy, but make it slow.",
