@@ -193,10 +193,12 @@ export class BattleSkillDispatcher {
     let dispelled = 0;
     targets.forEach((t, i) => {
       if (params.dispel) {
+        const cleared: StatusEffect[] = [];
         for (const effect of dispelPick(t.effects)) {
-          svc.buff.removeBuff(t.id, effect);
-          dispelled++;
+          if (svc.buff.removeBuff(t.id, effect)) cleared.push(effect);
         }
+        dispelled += cleared.length;
+        if (cleared.length > 0) svc.event.emit(EVENT_NAMES.BuffCleansed, { unitId: t.id, effects: cleared, source: 'dispel' });
       }
       for (const effect of massDebuffStatusesFor(params, i)) {
         // 與單體 debuff 同規則：爆發免控、全隊抗性先判
@@ -242,7 +244,8 @@ export class BattleSkillDispatcher {
       }
       // 護盾不疊加：取較大者
       unit.shield = Math.max(unit.shield, o.shield);
-      for (const effect of o.cleansed) buff.removeBuff(unit.id, effect);
+      const cleared = o.cleansed.filter((effect) => buff.removeBuff(unit.id, effect));
+      if (cleared.length > 0) services().event.emit(EVENT_NAMES.BuffCleansed, { unitId: unit.id, effects: cleared, source: 'team-recover' });
     }
     if (outcomes.length) {
       services().event.emit(EVENT_NAMES.TeamRecovered, { faction: casterFaction, ultimateId, outcomes });
