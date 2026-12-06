@@ -8,8 +8,11 @@ import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
     heatAt, isHot, newPracticeRound, pickHerbPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
     startPracticeRound, tapPracticeRound, tickPracticeRound, pourPracticeRound, stopPourPracticeRound,
+    packToggleRound, packCommitRound,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
-import type { HerbKind, PourPracticeCfg, PracticeLimits, PracticeRoundState } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
+import type {
+    HerbKind, PackPracticeCfg, PourPracticeCfg, PracticeLimits, PracticeRoundState,
+} from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
 import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
@@ -240,6 +243,52 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         for (let i = 0; i < 6; i++) t = pourPracticeRound(t, 16);
         assert.equals('complete', t.endedBy);
         assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(t)!, () => 0).outcome);
+    });
+
+    // 採買：與商店 mkt_grocery 同一套判定（容量 cap、門檻佔最佳總值比例）；此處用四件小品項便於手算
+    // 最佳總值：A(2,4)+B(3,5)+D(5,9)=重10、值18；C(4,8)+D(5,9)=重9、值17 → 17/18 ≈ 0.94 落在 ok 區
+    const PACK: PackPracticeCfg = {
+        items: [{ w: 2, v: 4 }, { w: 3, v: 5 }, { w: 4, v: 8 }, { w: 5, v: 9 }],
+        cap: 10,
+        ratio: { good: 0.95, ok: 0.8 },
+    };
+    const packRound = (): PracticeRoundState => startPracticeRound(newPracticeRound(), 'pack', { pack: PACK });
+
+    suite.test('採買：放進最佳組合（總值達最佳）收尾為成功；未給採買設定不開局', () => {
+        let s = packRound();
+        s = packToggleRound(s, 0);
+        s = packToggleRound(s, 1);
+        s = packToggleRound(s, 3);
+        assert.equals('playing', s.phase);
+        s = packCommitRound(s);
+        assert.equals('complete', s.endedBy);
+        assert.equals('success', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+        assert.equals('pick', startPracticeRound(newPracticeRound(), 'pack').phase);
+    });
+
+    suite.test('採買：總值約九成五以下、八成以上為平手；再點一次可拿出品項', () => {
+        let s = packRound();
+        s = packToggleRound(s, 2);
+        s = packToggleRound(s, 3); // 重 9、值 17
+        assert.equals('draw', resolvePractice(CFG, practicePerformanceOf(packCommitRound(s))!, () => 0).outcome);
+        const back = packToggleRound(packToggleRound(packRound(), 1), 1);
+        assert.equals(0, back.basket.length);
+    });
+
+    suite.test('採買：放進後超過容量即超重失敗；收尾前超重不會被判成功', () => {
+        let s = packRound();
+        s = packToggleRound(s, 2); // 4
+        s = packToggleRound(s, 3); // 9
+        s = packToggleRound(s, 0); // 11 > 10，超重
+        assert.equals('overflow', s.endedBy);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
+    });
+
+    suite.test('採買：超時未收尾即判失敗', () => {
+        let s = packToggleRound(packRound(), 0);
+        s = tickPracticeRound(s, PRACTICE_DURATION_SEC);
+        assert.equals('timeout', s.endedBy);
+        assert.equals('fail', resolvePractice(CFG, practicePerformanceOf(s)!, () => 0).outcome);
     });
 
     return suite;

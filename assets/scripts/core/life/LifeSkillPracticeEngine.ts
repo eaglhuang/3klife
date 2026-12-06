@@ -10,10 +10,10 @@
  * 呼叫端若已量測就直接傳入；未傳入時改由注入的 rng 抽取，確保同種子結果可重現。
  */
 
-export type PracticeGameId = 'smithing' | 'fishing' | 'cooking' | 'medicine' | 'calligraphy' | 'tea';
+export type PracticeGameId = 'smithing' | 'fishing' | 'cooking' | 'medicine' | 'calligraphy' | 'tea' | 'pack';
 export type PracticeOutcome = 'success' | 'draw' | 'fail';
 
-export const PRACTICE_GAME_IDS: readonly PracticeGameId[] = ['smithing', 'fishing', 'cooking', 'medicine', 'calligraphy', 'tea'];
+export const PRACTICE_GAME_IDS: readonly PracticeGameId[] = ['smithing', 'fishing', 'cooking', 'medicine', 'calligraphy', 'tea', 'pack'];
 
 interface PracticeRuleBase {
     baseExp: number;
@@ -59,6 +59,11 @@ export interface TeaRule extends PracticeRuleBase {
 
 export type TeaTier = 'good' | 'ok' | 'bad';
 
+/** 採買裝籃（重用商店市井大街 mkt_grocery 的 pack 玩法）；容量與門檻由呼叫端依商店資料傳入。 */
+export interface PackRule extends PracticeRuleBase {
+    input: string;
+}
+
 export interface LifeSkillPracticeConfig {
     schema: string;
     id: string;
@@ -72,6 +77,7 @@ export interface LifeSkillPracticeConfig {
         medicine: MedicineRule;
         calligraphy: CalligraphyRule;
         tea: TeaRule;
+        pack: PackRule;
     };
 }
 
@@ -82,7 +88,8 @@ export type PracticePerformance =
     | { game: 'cooking'; roundsCleared: number; mistakes: number; bonusRatio?: number }
     | { game: 'medicine'; picked: number; correct: number; harmful: number; bonusRatio?: number }
     | { game: 'calligraphy'; strokesDone: number; strokesClean: number; inkBroken: boolean; bonusRatio?: number }
-    | { game: 'tea'; tier: TeaTier; spilled: boolean; bonusRatio?: number };
+    | { game: 'tea'; tier: TeaTier; spilled: boolean; bonusRatio?: number }
+    | { game: 'pack'; tier: TeaTier; overweight: boolean; bonusRatio?: number };
 
 export interface PracticeResult {
     game: PracticeGameId;
@@ -131,6 +138,7 @@ export function parseLifeSkillPracticeConfig(raw: unknown): LifeSkillPracticeCon
     const me = requireRecord(games.medicine, 'games.medicine');
     const ca = requireRecord(games.calligraphy, 'games.calligraphy');
     const te = requireRecord(games.tea, 'games.tea');
+    const pk = requireRecord(games.pack, 'games.pack');
 
     return {
         schema: SCHEMA,
@@ -179,6 +187,10 @@ export function parseLifeSkillPracticeConfig(raw: unknown): LifeSkillPracticeCon
                 input: String(te.input),
                 ...readBase(te, 'games.tea'),
             },
+            pack: {
+                input: String(pk.input),
+                ...readBase(pk, 'games.pack'),
+            },
         },
     };
 }
@@ -217,6 +229,12 @@ export function judgePractice(config: LifeSkillPracticeConfig, perf: PracticePer
             if (perf.inkBroken) return 'fail';
             if (perf.strokesDone === r.strokes && perf.strokesClean === r.strokes) return 'success';
             if (perf.strokesDone >= r.drawStrokesMin) return 'draw';
+            return 'fail';
+        }
+        case 'pack': {
+            if (perf.overweight) return 'fail';
+            if (perf.tier === 'good') return 'success';
+            if (perf.tier === 'ok') return 'draw';
             return 'fail';
         }
         case 'tea': {
