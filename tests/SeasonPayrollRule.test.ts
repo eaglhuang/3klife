@@ -187,6 +187,8 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         const file = path.resolve(__dirname, '../assets/resources/data/season-payroll.provisional.json');
         const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
         assert.equals(true, raw.provisional === true);
+        // 12/06 使用者裁決：欠薪每次扣 2 點忠誠
+        assert.equals(2, raw.unpaidLoyaltyPenalty);
         assert.equals(true, parseSeasonPayrollParams(raw) !== null);
         assert.equals(null, parseSeasonPayrollParams({ unpaidLoyaltyPenalty: 2 }));
         assert.equals(null, parseSeasonPayrollParams({ unpaidLoyaltyPenalty: 1.5, reliefGiftLoyalty: 3 }));
