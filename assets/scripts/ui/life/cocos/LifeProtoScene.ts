@@ -58,6 +58,9 @@ import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
+import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeEncounterPanel } from './LifeEncounterPanel';
+import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
 import type { ShopTier } from '../LifeShopGameLogic';
 import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
 import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
@@ -84,6 +87,12 @@ const SHOP_PANEL = 'LifeShopPanel';
 /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
 const SHOP_GAME_PANEL = 'LifeShopGame';
 const NOPERSON_PANEL = 'LifeNoPersonPanel';
+/** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
+const MARKET_SELL_PANEL = 'LifeMarketSell';
+const ENCOUNTER_PANEL = 'LifeEncounter';
+const ENCOUNTER_SCENES = new Set<string>(
+    (encounterDataJson as unknown as { locations: { sceneId: string }[] }).locations.map((l) => l.sceneId),
+);
 /** 玩家畫面不顯示 Q 頭／符號統計列；要除錯時改 true */
 const SHOW_DEBUG_STATS = false;
 
@@ -951,6 +960,20 @@ export class LifeProtoScene extends Component {
             });
             return;
         }
+        // 雜貨鋪：另給「出售成品」入口（收購行情走 life-market-sell.json）
+        if (venueId === 'mkt_grocery') {
+            const buttons: { label: string; onTap?: () => void }[] = [
+                { label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() },
+            ];
+            if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
+            buttons.push({ label: this.t('life.street_shop.close') });
+            this.openInfoPanel(SHOP_PANEL, {
+                title: this.t(`life.scene.${venueId}`),
+                body: this.t(cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default'),
+                buttons,
+            });
+            return;
+        }
         if (hasArt) {
             this.enterScene(venueId);
             return;
@@ -1000,6 +1023,33 @@ export class LifeProtoScene extends Component {
         const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
         if (r.ok) this.onSwitched(r);
         this.panel.refresh();
+        if (r.ok && ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);
+    }
+
+    /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
+    private openMarketSell(): void {
+        if (this.node.getChildByName(MARKET_SELL_PANEL)) return;
+        const root = newUiNode(MARKET_SELL_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        const panel = root.addComponent(LifeMarketSellPanel);
+        panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); } });
+    }
+
+    /** 地點偶遇：在場武將的一次對話，結果（好感、銀兩）由面板回傳，這裡只顯示 */
+    private openEncounter(sceneId: string): void {
+        let root = this.node.getChildByName(ENCOUNTER_PANEL);
+        if (!root) {
+            root = newUiNode(ENCOUNTER_PANEL, this.node);
+            root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+            const panel = root.addComponent(LifeEncounterPanel);
+            panel.build(root, {
+                t: this.t,
+                nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
+                onOutcome: () => undefined,
+                onClose: () => undefined,
+            });
+        }
+        root.getComponent(LifeEncounterPanel)?.open(sceneId);
     }
 
     /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */

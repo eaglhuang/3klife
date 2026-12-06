@@ -7233,12 +7233,24 @@ export class GameSession implements AcademyRecordPort {
         return governanceReportLine(gains, grant ? { [grant.resource]: grant.amount } : undefined);
     }
 
+    /** 雜貨鋪收購行情的換季上下文接收端（由 ServiceLoader 接到本機 API）。 */
+    private _marketSellSink: ((ctx: { seasonIndex: number; seed: string }) => void) | null = null;
+    public setMarketSellSink(sink: ((ctx: { seasonIndex: number; seed: string }) => void) | null): void {
+        this._marketSellSink = sink;
+        this._syncMarketSellContext();
+    }
+    /** 行情以季序與年份決定（每季固定，讀檔後一致）。 */
+    private _syncMarketSellContext(): void {
+        this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: `${this._clock.state.currentYear}` });
+    }
+
     /** epochMs 用來判斷月卡是否有效（月卡期間精力回復 ×1.2，VIT-08）；預設現在時間 */
     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
         // 學府修業期間外界時間凍結（PROG-2-9189）：結業流程要先清掉學府紀錄才會推進 1 季
         if (this.isAcademyActive) throw new AcademyFrozenError();
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
+        this._syncMarketSellContext();
         this._tickTravel();
         // 動態關係每季衰退（KIN-10）：親密度歸 0 只是加成歸零，關係保留
         this.dynamicRelations.decaySeason();
@@ -8986,6 +8998,7 @@ export class GameSession implements AcademyRecordPort {
         this._setAcademyRecord(normalizeAcademyRecord(snapshot.academy, snapshot.gameTime));
         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
+        this._syncMarketSellContext();
         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
         this._reconcileStarterAdoptees();
         this._pendingLifespanEvents = (snapshot.pendingLifespanDeaths ?? []).map((death) => ({ type: 'died', generalId: death.generalId, age: death.age }));
