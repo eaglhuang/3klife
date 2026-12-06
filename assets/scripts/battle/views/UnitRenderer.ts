@@ -62,7 +62,7 @@ import { attackVfxFor } from "../shared/AttackVfxMapping";
 import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployLandingDust, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
-import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
+import { playBattleAudio, playBattleFootstep, playDeployLandingSfx } from "../shared/BattleAudio";
 import { effectiveBattleScale } from "./BattleTimeScale";
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { WeatherFxLayer } from "./WeatherFxLayer";
@@ -711,6 +711,11 @@ export class UnitRenderer extends Component {
     // 騎術落下（riding-tiers.json deployDrop.fx = dust_ring）：騎兵落地再加外圍一圈塵，只由帶頭者出，避免小隊疊三圈
     if (isLeader && dust.kind !== 'none') for (const puff of riderDeployRingPuffs(unit.type, this.riderDeployDrop)) this.moveDust.emit(x + puff.dx, y, puff.driftFacing, dust, true);
     if (!isLeader) return;
+    // PROG-2-10802：非騎兵改用專用落地聲（重腳步＋輕尾音，見 battle-audio-layers.json deployLanding）；騎兵仍用蹄聲
+    if (unit.type !== TroopType.Cavalry) {
+      if (this.canPlayDeferredMoveSfx() && tryAcquireMoveSfx(this.moveSfxThrottle, Date.now())) playDeployLandingSfx(() => this.canPlayDeferredMoveSfx());
+      return;
+    }
     const thud = deployLandingThud(beat.footstep, unit.type);
     for (let i = 0; i < thud.beats; i++) {
       const play = (): void => { if (this.canPlayDeferredMoveSfx() && tryAcquireMoveSfx(this.moveSfxThrottle, Date.now())) playBattleAudio(thud.cue, thud.volume); };
