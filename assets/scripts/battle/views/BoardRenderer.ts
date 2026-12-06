@@ -6,6 +6,7 @@ import { BattleState } from '../models/BattleState';
 
 import { FLOOD_ATTACK_PUSH_DEPTH_DELTA, FLOOD_ATTACK_PUSH_LANE_DELTA } from '../shared/BattleTacticBehavior';
 import { deployCellHint, deployCellStyle } from "../shared/DeployCellHint";
+import { DEPLOY_PULSE_HALF_PERIOD_SEC, deployPulseLit } from '../../core/systems/DeployModeHintRules';
 import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
 const { ccclass, property } = _decorator;
@@ -132,6 +133,10 @@ export class BoardRenderer extends Component {
     private isIceCrystalLoading: boolean = false;
     private iceCrystalLoadRequested: boolean = false;
     private deployHintFaction: Faction | null = Faction.Player;
+    /** 出陣放置模式綠格脈動狀態（PROG-2-10777） */
+    private deployPulseOn = false;
+    private deployPulseTick = 0;
+    private readonly deployPulseKeys: string[] = [];
     private readonly tileBuffFxViews: Map<string, TileBuffFxView> = new Map();
     private readonly activeImpactFxViews: Map<string, ImpactFxView> = new Map();
     private boardRevision: number = 0;
@@ -150,6 +155,7 @@ export class BoardRenderer extends Component {
     }
 
     onDestroy(): void {
+        this.unschedule(this._tickDeployPulse);
         this.clearActiveImpactFx('component-destroy');
         this.tileBuffFxViews.forEach((view) => {
             if (view.node?.isValid) {
@@ -903,6 +909,36 @@ export class BoardRenderer extends Component {
         }
     }
 
+    /**
+     * 出陣放置模式的綠格脈動（PROG-2-10777）：開啟時定時切換可部署綠格的亮暗；關閉時還原亮起。
+     * 只動既有格子覆蓋層的 enabled，不重建材質，記憶體不增加。
+     */
+    public setDeployPulse(on: boolean): void {
+        if (on === this.deployPulseOn) return;
+        this.deployPulseOn = on;
+        this.unschedule(this._tickDeployPulse);
+        if (on) {
+            this.deployPulseTick = 0;
+            this.schedule(this._tickDeployPulse, DEPLOY_PULSE_HALF_PERIOD_SEC);
+            this._applyDeployPulse(true);
+            return;
+        }
+        this._applyDeployPulse(true);
+        this.deployPulseKeys.length = 0;
+    }
+
+    private _tickDeployPulse = (): void => {
+        this.deployPulseTick++;
+        this._applyDeployPulse(deployPulseLit(this.deployPulseTick));
+    };
+
+    private _applyDeployPulse(lit: boolean): void {
+        for (const key of this.deployPulseKeys) {
+            const overlay = this.cellNodes.get(key)?.overlayRenderer;
+            if (overlay) overlay.enabled = lit;
+        }
+    }
+
     public setDeployHintFaction(faction: Faction | null): void {
         this.deployHintFaction = faction;
         if (this.lastRenderedState) {
@@ -1344,6 +1380,7 @@ export class BoardRenderer extends Component {
         this.renderZocOverlay(state);
 
         // 玩家部署提示 (只在玩家回合顯示)：可部署亮綠、被占或被擋覆蓋紅色（主戰場UI規格書 §3.3，PROG-2-1876）
+        this.deployPulseKeys.length = 0;
         if (this.deployHintFaction === Faction.Player) {
             const deployDepth = 0;
             for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
@@ -1353,6 +1390,7 @@ export class BoardRenderer extends Component {
                 const cellNode = this.cellNodes.get(`${lane},${deployDepth}`);
                 if (!cellNode) continue;
                 const style = deployCellStyle(hint, this.deployHoverKey === `${lane},${deployDepth}`);
+                if (style === 'open') this.deployPulseKeys.push(`${lane},${deployDepth}`);
                 this.applyCellOverlayStyle(cellNode, style === 'selected'
                     ? this.deployHoverFillMaterial
                     : style === 'open' ? this.playerDeployHintFillMaterial : this.enemyDeployHintFillMaterial);

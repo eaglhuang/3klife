@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { TILE_BUFF_CARD, computeTileBuffCardPlacement, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
 import { FirstBattleOperationGuide, OPERATION_GUIDE } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -46,6 +47,44 @@ export function createTileBuffLegendSuite(): TestSuite {
             for (const k of CARD_KEYS) assert.isTrue(typeof t[k] === 'string' && t[k].length > 0, `${loc} 缺 ${k}`);
             assert.contains(t['ui.battle.tile_buff.card.amount'], '{1}');
             assert.contains(t['ui.battle.tile_buff.card.effect_div'], '{1}');
+        }
+    });
+
+    suite.test('小卡底板高度涵蓋標題、倍數、說明、來源四行，內容都在底板內', () => {
+        const h = tileBuffCardHeight();
+        const ys = tileBuffCardRowCenters();
+        assert.equals(4, ys.length);
+        ys.forEach((y, i) => {
+            const rh = TILE_BUFF_CARD.rowHeights[i];
+            assert.isTrue(y + rh / 2 <= h / 2 - TILE_BUFF_CARD.padding + 1e-6, `row ${i} 超出上緣`);
+            assert.isTrue(y - rh / 2 >= -h / 2 + TILE_BUFF_CARD.padding - 1e-6, `row ${i} 超出下緣`);
+        });
+    });
+
+    suite.test('小卡位置：上排格子翻到下方、下排放上方、左右邊緣夾在範圍內，且不進頂列保留帶', () => {
+        for (const [w, rh] of [[812, 375], [1920, 1080]] as const) {
+            const sc = tileBuffCardScale(rh);
+            const h = tileBuffCardHeight() * sc;
+            const cw = TILE_BUFF_CARD.width * sc;
+            const top = rh / 2 - rh * TILE_BUFF_CARD.topReserveRatio;
+            const bottom = -rh / 2 + rh * TILE_BUFF_CARD.bottomReserveRatio;
+            const inView = (p: { x: number; y: number }): boolean =>
+                p.y + h / 2 <= top + 1e-6 && p.y - h / 2 >= bottom - 1e-6
+                && p.x - cw / 2 >= -w / 2 - 1e-6 && p.x + cw / 2 <= w / 2 + 1e-6;
+            // 下排：上方放得下
+            const low = computeTileBuffCardPlacement(w, rh, 0, -rh * 0.3);
+            assert.equals('above', low.side);
+            assert.isTrue(inView(low), `${w} 下排`);
+            // 上排：上方會進頂列保留帶，改下方
+            const high = computeTileBuffCardPlacement(w, rh, 0, rh * 0.15);
+            assert.equals('below', high.side);
+            assert.isTrue(inView(high), `${w} 上排`);
+            // 左右邊緣
+            for (const ax of [-w / 2 + 5, w / 2 - 5]) {
+                for (const ay of [-rh * 0.3, 0, rh * 0.15]) {
+                    assert.isTrue(inView(computeTileBuffCardPlacement(w, rh, ax, ay)), `${w} 邊緣 ${ax},${ay}`);
+                }
+            }
         }
     });
 

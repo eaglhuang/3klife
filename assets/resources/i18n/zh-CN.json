@@ -1875,6 +1875,8 @@
   "battle.deploy.sheet.btn.ok": "知道了",
   "battle.deploy.sheet.btn.info": "兵种信息",
   "battle.deploy.redirected": "已改选{0}，拖到棋盘上派出",
+  "battle.deploy.mode.general": "武将出阵：点亮的绿格放置主将（只能放在出兵口）",
+  "battle.deploy.tapHint": "按住卡片拖到绿格派兵，单击不会派出",
   "ui.seasonNews.title": "三国小报",
   "ui.seasonNews.edition": "第 {0} 期・{1}",
   "ui.seasonNews.hint": "点一下收起",
