@@ -96,7 +96,7 @@ export function collectFlashColors(config: CutinConfig): Rgb[] {
   const add = (c: Rgb): void => { if (!seen.has(flashColorKey(c))) seen.set(flashColorKey(c), c); };
   for (const p of config.panels) add(p.flashColor ?? [1, 1, 1]);
   add(config.outro.flashColor ?? [0.86, 0.94, 1]);
-  return [...seen.values()];
+  return Array.from(seen.values());
 }
 
 /** 把安全區矩形換算成四邊內縮；沒有安全區、或矩形不合理時回傳全 0，不讓版面亂掉 */

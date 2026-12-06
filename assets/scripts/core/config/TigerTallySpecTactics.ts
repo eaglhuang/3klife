@@ -63,14 +63,14 @@ export const TIGER_TALLY_SPEC_TACTICS: readonly TigerTallySpecTactic[] = [
     { tacticId: 'tiger-tally-qi-lin-fu', battleSkillId: 'tally-counter-weak', group: 'named', tallyName: '麒麟符', unitName: '天算禁軍', sourceGeneral: '姜維', quality: 'SSR', effect: '幼麒天算：反擊傷害加倍，附帶虛弱效果', reusesProfile: true },
     { tacticId: 'tiger-tally-hu-chi-fu', battleSkillId: 'tally-hu-chi', group: 'named', tallyName: '虎痴符', unitName: '虎衛禁軍', sourceGeneral: '許褚', quality: 'SSR', effect: '裸衣決鬥：防禦減半，攻擊力翻倍', reusesProfile: false },
     { tacticId: 'tiger-tally-e-lai-fu', battleSkillId: 'tally-e-lai', group: 'named', tallyName: '惡來符', unitName: '鐵戟死士', sourceGeneral: '典韋', quality: 'SSR', effect: '捨命護主：替周圍友軍承傷，血低防高', reusesProfile: false },
-    { tacticId: 'tiger-tally-zhi-ti-fu', battleSkillId: 'tally-zhi-ti', group: 'named', tallyName: '止啼符', unitName: '逍遙精騎', sourceGeneral: '張遼', quality: 'SSR', effect: '突襲止啼：對敵方後排兩列傷害 +50%', reusesProfile: false },
+    { tacticId: 'tiger-tally-zhi-ti-fu', battleSkillId: 'tally-zhi-ti', group: 'named', tallyName: '止啼符', unitName: '逍遙精騎', sourceGeneral: '張遼', quality: 'SSR', effect: '突襲止啼：對敵方後排兩列傷害 +50%', reusesProfile: true },
     { tacticId: 'tiger-tally-wu-shuang-fu', battleSkillId: 'tally-wushuang', group: 'named', tallyName: '無雙符', unitName: '并州狼騎', sourceGeneral: '呂布', quality: 'UR', effect: '無雙亂舞：範圍攻擊周圍 8 格並擊退', reusesProfile: true },
     { tacticId: 'tiger-tally-lian-huan-fu', battleSkillId: 'tally-link', group: 'named', tallyName: '連環符', unitName: '鳳雛軍', sourceGeneral: '龐統', quality: 'SSR', effect: '連環計：多個敵方單位受到的傷害同步', reusesProfile: true },
     { tacticId: 'tiger-tally-feng-xiao-fu', battleSkillId: 'tally-feng-xiao', group: 'named', tallyName: '奉孝符', unitName: '鬼謀營', sourceGeneral: '郭嘉', quality: 'SSR', effect: '遺計定遼：陣亡時引發全場敵軍混亂', reusesProfile: false },
     { tacticId: 'tiger-tally-lang-gu-fu', battleSkillId: 'tally-lang-gu', group: 'named', tallyName: '狼顧符', unitName: '冥影衛', sourceGeneral: '司馬懿', quality: 'SSR', effect: '鷹視狼顧：每回合隨機使一名敵軍叛變', reusesProfile: false },
     { tacticId: 'tiger-tally-xiao-ji-fu', battleSkillId: 'tally-xiao-ji', group: 'named', tallyName: '梟姬符', unitName: '巾幗軍', sourceGeneral: '孫尚香', quality: 'SR', effect: '結姻連射：與男性相鄰時攻擊次數 +1', reusesProfile: false },
     { tacticId: 'tiger-tally-huo-shen-fu', battleSkillId: 'tally-fire-god-hunt', group: 'named', tallyName: '火神符', unitName: '烈火騎', sourceGeneral: '祝融', quality: 'SR', effect: '火神狩獵：騎乘巨獸，附帶火傷與擊退', reusesProfile: true },
-    { tacticId: 'tiger-tally-gong-jia-fu', battleSkillId: 'tally-gong-jia', group: 'named', tallyName: '工甲符', unitName: '機關營', sourceGeneral: '黃月英', quality: 'SR', effect: '工甲連弩：連擊時傷害提升，可穿透防禦', reusesProfile: false },
+    { tacticId: 'tiger-tally-gong-jia-fu', battleSkillId: 'tally-gong-jia', group: 'named', tallyName: '工甲符', unitName: '機關營', sourceGeneral: '黃月英', quality: 'SR', effect: '工甲連弩：連擊時傷害提升，可穿透防禦', reusesProfile: true },
 ];
 
 /** 尚未有實作效果的殼 battleSkillId（reusesProfile = false），供 BattleSkillProfiles 建立殼 profile */

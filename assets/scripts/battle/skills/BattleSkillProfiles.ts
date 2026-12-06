@@ -692,6 +692,30 @@ const PROFILE_BY_SKILL_ID: Record<string, BattleSkillProfile> = {
     linkMaxTargets: 2,
     battleLogKey: 'skill.tally_link.link',
   },
+  // 止啼符（逍遙精騎，PROG-2-10891）：突襲單體傷害；「敵方後排兩列 ×1.5」由 TallyPassive 的 backRowDamage 結算
+  'tally-zhi-ti': {
+    battleSkillId: 'tally-zhi-ti',
+    targetMode: BattleSkillTargetMode.EnemySingle,
+    manualTargeting: false,
+    autoAimMode: 'frontmost-enemy',
+    effectKind: 'damage',
+    coefficient: 1.0,
+    scalingStat: 'str',
+    maxTargets: 1,
+    battleLogKey: 'skill.tally_zhi_ti.hit',
+  },
+  // 工甲符（機關營，PROG-2-10891）：連弩單體傷害；穿透 30% 防禦與連擊增傷由 TallyPassive 結算
+  'tally-gong-jia': {
+    battleSkillId: 'tally-gong-jia',
+    targetMode: BattleSkillTargetMode.EnemySingle,
+    manualTargeting: false,
+    autoAimMode: 'frontmost-enemy',
+    effectKind: 'damage',
+    coefficient: 1.0,
+    scalingStat: 'int',
+    maxTargets: 1,
+    battleLogKey: 'skill.tally_gong_jia.hit',
+  },
   'tally-hundred-steps': {
     battleSkillId: 'tally-hundred-steps',
     targetMode: BattleSkillTargetMode.EnemySingle,

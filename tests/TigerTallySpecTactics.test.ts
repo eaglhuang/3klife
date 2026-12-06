@@ -40,9 +40,9 @@ export function createTigerTallySpecTacticsSuite(): TestSuite {
     }
   });
 
-  suite.test('沿用既有 profile 的 11 條與規格一致；其餘 23 條為殼', () => {
-    assert.equals(11, TIGER_TALLY_SPEC_TACTICS.filter(tactic => tactic.reusesProfile).length);
-    assert.equals(23, TIGER_TALLY_PENDING_SKILL_IDS.length);
+  suite.test('沿用既有 profile 的 13 條與規格一致；其餘 21 條為殼（PROG-2-10891 新增止啼、工甲）', () => {
+    assert.equals(13, TIGER_TALLY_SPEC_TACTICS.filter(tactic => tactic.reusesProfile).length);
+    assert.equals(21, TIGER_TALLY_PENDING_SKILL_IDS.length);
     for (const tactic of TIGER_TALLY_SPEC_TACTICS.filter(item => item.reusesProfile)) {
       assert.isTrue(resolveBattleSkillProfile(tactic.battleSkillId)!.battleSkillId === tactic.battleSkillId);
     }
