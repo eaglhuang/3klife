@@ -19500,7 +19500,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3832",
+    "id": "doc_task_3830",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10880.md",
+    "title": "[PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3831",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3834",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10919.md",
     "title": "[PROG-2-10919] 戰場底排空槽收合（backlog 13）",
     "category": "task"
