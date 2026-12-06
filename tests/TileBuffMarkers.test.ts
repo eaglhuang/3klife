@@ -1,5 +1,7 @@
 // PROG-2-10888：路上 buff 格生成出場過場的時序與節點重用（TileBuffMarkers 的純 View 邏輯，cc 用 mock）
-import { TileBuffMarkers } from '../assets/scripts/battle/views/TileBuffMarkers';
+// 以 require 載入：避免 tsc 把整個 views 依賴圖拉進型別檢查（cc mock 缺少部分型別）
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { TileBuffMarkers } = require('../assets/scripts/battle/views/TileBuffMarkers') as { TileBuffMarkers: new (getRoot: () => Any, place: (cell: Any, node: Any) => void) => Any };
 import { TILE_BUFF_SPAWN_FX_DEFAULT } from '../assets/scripts/battle/shared/TileBuffVfxMath';
 import { TestSuite, assert } from './TestRunner';
 
@@ -36,7 +38,7 @@ function opacityOf(markerRoot: Any): number {
   return (markerRoot.components as Any[]).find(c => typeof c.opacity === 'number').opacity;
 }
 
-function newMarkers(root: Any): TileBuffMarkers {
+function newMarkers(root: Any): Any {
   return new TileBuffMarkers(() => root, () => { /* 座標由呼叫端處理，這裡不需要 */ });
 }
 
