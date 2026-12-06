@@ -19710,6 +19710,18 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3823",
+    "path": "docs/tasks/PROG-2-10949_task.md",
+    "title": "PROG-2-10949 生活經濟存檔讀檔修復與季末扣貨保護",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3825",
+    "path": "docs/tasks/PROG-2-10956_task.md",
+    "title": "PROG-2-10956 生活技能補玉雕、造紙",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3826",
     "path": "docs/tasks/PROG-2-10851_task.md",
     "title": "PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算",
@@ -19719,18 +19731,6 @@
     "id": "doc_task_3827",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10898.md",
     "title": "[PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3812",
-    "path": "docs/tasks/PROG-2-10946_task.md",
-    "title": "PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3825",
-    "path": "docs/tasks/PROG-2-10956_task.md",
-    "title": "PROG-2-10956 生活技能補玉雕、造紙",
     "category": "task"
   }
 ]
