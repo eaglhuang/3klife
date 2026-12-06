@@ -19492,5 +19492,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10860.md",
     "title": "[PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3812",
+    "path": "docs/tasks/PROG-2-10946_task.md",
+    "title": "PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價",
+    "category": "task"
   }
 ]
