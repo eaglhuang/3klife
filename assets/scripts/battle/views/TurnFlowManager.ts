@@ -372,6 +372,8 @@ export class TurnFlowManager {
       case 'ok':
         c.deployRuntime?.showToast('請點擊棋盤上的空格放置武將');
         c.battleLogPanel?.append('武將準備出陣，等待選擇位置...');
+        // 立刻同步常駐提示與綠格脈動（PROG-2-10777）
+        this.bridge.refreshBattleViews();
         break;
       case 'already-deployed':
         c.deployRuntime?.showToast('武將已在戰場上！');
