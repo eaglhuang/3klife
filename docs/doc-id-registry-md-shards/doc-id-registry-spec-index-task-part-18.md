@@ -130,3 +130,6 @@
 | `doc_task_3820` | docs/tasks/PROG-2-10872_task.md | PROG-2-10872 生活線 i18n 缺漏補齊與硬寫字串盤點 |
 | `doc_task_3821` | docs/tasks/PROG-2-10900_task.md | PROG-2-10900 市井市民對話氣泡補 UI_2D 層 |
 | `doc_task_3822` | docs/tasks/PROG-2-10921_task.md | PROG-2-10921 模組邊界修正：core 不再依賴 ui |
+| `doc_task_3823` | docs/tasks/PROG-2-10949_task.md | PROG-2-10949 生活經濟存檔讀檔修復與季末扣貨保護 |
+| `doc_task_3831` | docs/tasks/PROG-2-10957_task.md | PROG-2-10957 伺服器白名單補經濟巢狀驗證 |
+| `doc_task_3843` | docs/tasks/PROG-2-10964_task.md | PROG-2-10964 伺服器合法品項白名單 |
