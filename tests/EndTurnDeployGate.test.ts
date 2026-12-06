@@ -58,8 +58,17 @@ export function createEndTurnDeployGateSuite(): TestSuite {
         assert.contains(src, 'needDeployHintVisible(units ? units.values() : [], Faction.Player');
         assert.contains(src, 'c.deployRuntime?.setNeedDeployHintVisible?.(visible);');
         assert.contains(src, "if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));");
-        // 接線點：onEndTurn 推進開始、finalizeAdvance、onPlayerDeployed、武將出陣（doDeployRaycast）各一次
-        assert.equals(4, src.split('this._syncNeedDeployHint();').length - 1);
+        // 接線點：onEndTurn 被擋、onEndTurn 推進開始、finalizeAdvance、onPlayerDeployed、武將出陣（doDeployRaycast）、規劃階段開始（onPlanningStart）各一次
+        assert.equals(6, src.split('this._syncNeedDeployHint();').length - 1);
+        // 被擋分支（閃卡之後、return 之前）必須同步常駐提示，否則全滅後第一次按結束回合不會更新提示
+        const flashAt = src.indexOf('c.battleScenePanel?.flashTroopCards?.();');
+        const returnAt = src.indexOf('return;', flashAt);
+        assert.isTrue(flashAt > 0 && returnAt > flashAt, '找不到被擋分支');
+        assert.contains(src.slice(flashAt, returnAt), 'this._syncNeedDeployHint();');
+        // 規劃階段開始：BattleScene.start() 在開場橫幅後呼叫 onPlanningStart
+        assert.contains(src, 'public onPlanningStart(): void {\n    this._syncNeedDeployHint();\n  }');
+        const bsrc = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
+        assert.contains(bsrc, 'this.playTurnBanner(Faction.Player);\n      this.turnFlowManager?.onPlanningStart();');
         // 門檻不動：仍是同一個 endTurnNeedsDeploy 分支與自動代打豁免
         assert.contains(src, '!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)');
     });

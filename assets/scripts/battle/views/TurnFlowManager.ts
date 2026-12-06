@@ -82,6 +82,8 @@ export class TurnFlowManager {
       c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3, { placement: 'center' });
       // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
       c.battleScenePanel?.flashTroopCards?.();
+      // 被擋下也要同步常駐提示：開局或全滅時提示應已顯示，這裡兜底不漏
+      this._syncNeedDeployHint();
       return;
     }
 
@@ -313,6 +315,11 @@ export class TurnFlowManager {
       if (!c.isAdvancingTurn) this._autoEndAdvancing = false;
       this._syncEndTurnLock();
     }, delay);
+  }
+
+  /** 戰鬥開場進入規劃階段時同步一次常駐提示（開局場上無我方單位也要顯示）（PROG-2-10812） */
+  public onPlanningStart(): void {
+    this._syncNeedDeployHint();
   }
 
   /**
