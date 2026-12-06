@@ -3479,6 +3479,7 @@
   "life.market_sell.sell_all": "全部売る",
   "life.market_sell.close": "閉じる",
   "life.encounter.close": "離れる",
+  "life.encounter.not_applied": "銀が足りず、今回の出会いは反映されませんでした。",
   "life.encounter.friendship": "好感 {0}",
   "life.encounter.silver": "銀 {0}",
   "life.encounter.exhausted": "今季はここで既に出会いました。次の季節にまた来てください。",

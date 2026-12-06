@@ -16,6 +16,7 @@ import { parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/lif
 import type { LifeSkillPracticeConfig, PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
 import { services } from '../../../core/managers/ServiceLoader';
+import { grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
 import {
     heatAt, isHot, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
     practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, settlementProgress,
@@ -472,7 +473,10 @@ export class LifeSkillPracticePanel extends Component {
         if (!perf) return;
         const result = resolvePractice(PRACTICE_CFG, perf, Math.random);
         const session = services().session;
-        const out = session.applyLifeSkillPractice(this.generalId, SKILL_OF[result.game], result);
+        const skillId = SKILL_OF[result.game];
+        const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
+        // 成品入庫走共用 API（item.grant），GameSession 只給入庫意圖
+        if (out.ok) void grantPracticeProductViaApi(services().api, out.productGrant, skillId);
         this.showResult(result.outcome, out);
     }
 

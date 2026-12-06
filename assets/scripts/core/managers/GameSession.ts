@@ -392,6 +392,11 @@ import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTas
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
 import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
+import { planPracticeProductGrant } from '../economy/LifeProductStock';
+import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
+import poorShareData from '../../../resources/data/poor-share.provisional.json';
+/** 練習結算結果＋成品入庫意圖（productGrant 為 null 表示不入庫；寫庫存由呼叫端走 api.cmd('item.grant')） */
+export type ApplyPracticeWithGrant = ApplyPracticeOutcome & { productGrant: { itemId: string; count: number } | null };
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -2242,20 +2247,31 @@ export class GameSession implements AcademyRecordPort {
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
     /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeWithGrant {
         const season = this._practiceSeasonKey();
         const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
-            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
+        // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
+        const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
-        const out = applyPracticeResult(current, generalId, skillId, result);
-        if (!out.ok || !out.save) return out;
+        const out = applyPracticeResult(current, generalId, skillId, effective);
+        if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
+        // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
+        // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
+        const grant = planPracticeProductGrant(skillId, result.outcome);
         if (this._autoSave && this._save) void this.save();
-        return out;
+        return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
+
+    /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
+    private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
+
+    /** 目前清貧效率係數（供 UI 與測試讀取） */
+    public get poorShareEffect(): PoorShareEffect { return { ...this._poorShare }; }
 
     /** 生活技能練習本季剩餘次數（PROG-2-10555）：每位武將每季 quota 次，換季歸零 */
     public practiceRemaining(generalId: string): number {
@@ -7618,6 +7634,10 @@ export class GameSession implements AcademyRecordPort {
             rollOf,
         });
         this._economy = result.economy;
+        // 清貧共苦係數：府庫不足發薪（hardTimes）時練習效率打折；下一季發足即解除（不改欠薪忠誠規則）
+        const poorParams = parsePoorShareParams(poorShareData);
+        // 府庫不足即有人欠薪（與 runSeasonPayroll 的 hardTimes 定義相同）
+        this._poorShare = poorParams ? resolvePoorShare({ hardTimes: result.unpaid.length > 0 }, poorParams) : { active: false, coefficient: 1 };
         this._military = { ...this._military, food: result.food };
         this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;

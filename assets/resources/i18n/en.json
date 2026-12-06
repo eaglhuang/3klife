@@ -3547,6 +3547,7 @@
   "life.market_sell.sell_all": "Sell all",
   "life.market_sell.close": "Close",
   "life.encounter.close": "Leave",
+  "life.encounter.not_applied": "Not enough silver, this encounter did not take effect.",
   "life.encounter.friendship": "Affinity {0}",
   "life.encounter.silver": "Silver {0}",
   "life.encounter.exhausted": "You have already met someone here this season. Come back next season.",

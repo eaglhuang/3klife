@@ -3547,6 +3547,7 @@
   "life.market_sell.sell_all": "全卖",
   "life.market_sell.close": "离开",
   "life.encounter.close": "离开",
+  "life.encounter.not_applied": "银两不足，这次的相遇没有生效。",
   "life.encounter.friendship": "好感 {0}",
   "life.encounter.silver": "银两 {0}",
   "life.encounter.exhausted": "这一季在这里已经遇过人了，下一季再来。",
