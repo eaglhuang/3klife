@@ -11,7 +11,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, EndTurnConfirmState, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
+import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
 import { hasPendingPlayerActions } from '../assets/scripts/battle/controllers/PendingPlayerActions';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -151,7 +151,54 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.equals(500, third.state.baseX);
     });
 
+    // ── 4b. 結束回合確認提示版面：貼在按鈕上方、右緣對齊、夾在可視範圍內 ──
+
+    const BTN = { cx: 800, cy: -300, width: 200, height: 60 };
+    const SCREEN = { minX: -960, maxX: 960 };
+
+    suite.test('提示版面：貼在結束回合鈕上方（y = 按鈕頂緣 + 間距 + 提示半高）', () => {
+        const l = endTurnHintLayout(BTN, SCREEN);
+        assert.equals(-300 + 30 + END_TURN_HINT_GAP + END_TURN_HINT_HEIGHT / 2, l.y);
+        assert.isTrue(l.y > BTN.cy + BTN.height / 2);
+    });
+
+    suite.test('提示版面：右緣對齊結束回合鈕右緣（不靠中心對齊）', () => {
+        const l = endTurnHintLayout(BTN, SCREEN);
+        assert.equals(BTN.cx + BTN.width / 2, l.x + l.width / 2);
+    });
+
+    suite.test('提示版面：靠右邊界時夾住，右緣不超出可視範圍', () => {
+        // 按鈕貼近螢幕右緣：右對齊後會超出，必須往左收回
+        const nearRight = { cx: 940, cy: -300, width: 200, height: 60 };
+        const l = endTurnHintLayout(nearRight, SCREEN);
+        assert.isTrue(l.x + l.width / 2 <= SCREEN.maxX - END_TURN_HINT_MARGIN + 1e-9);
+        assert.equals(SCREEN.maxX - END_TURN_HINT_MARGIN, l.x + l.width / 2);
+    });
+
+    suite.test('提示版面：靠左邊界時夾住，左緣不超出可視範圍', () => {
+        const nearLeft = { cx: -940, cy: -300, width: 200, height: 60 };
+        const l = endTurnHintLayout(nearLeft, SCREEN);
+        assert.equals(SCREEN.minX + END_TURN_HINT_MARGIN, l.x - l.width / 2);
+    });
+
+    suite.test('提示版面：寬度不超過上限，窄螢幕時縮成可視寬度減留白', () => {
+        const wide = endTurnHintLayout(BTN, SCREEN);
+        assert.equals(END_TURN_HINT_MAX_WIDTH, wide.width);
+        const narrow = endTurnHintLayout(BTN, { minX: -150, maxX: 150 });
+        assert.equals(300 - END_TURN_HINT_MARGIN * 2, narrow.width);
+        assert.isTrue(narrow.x - narrow.width / 2 >= -150 + END_TURN_HINT_MARGIN - 1e-9);
+        assert.isTrue(narrow.x + narrow.width / 2 <= 150 - END_TURN_HINT_MARGIN + 1e-9);
+    });
+
     // ── 5. 接線（源碼層）：元件確實改用上述純函式，不再硬寫像素或預設半徑 ──
+
+    suite.test('接線：結束回合提示走 endTurnHintLayout 並以底板＋子節點文字建立', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
+        assert.contains(src, 'endTurnHintLayout(');
+        assert.contains(src, "getChildByName('Text')");
+        assert.contains(src, 'roundRect(');
+        assert.isFalse(src.includes('endNode.position.y + endHeight / 2 + 26'));
+    });
 
     suite.test('接線：HUD 退出鈕走 nudgeExitX，不再硬寫位移 28', () => {
         const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/BattleHUDComposite.ts'), 'utf8');

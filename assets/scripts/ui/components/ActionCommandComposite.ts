@@ -1,5 +1,5 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, EndTurnConfirmState, readyHaloRadius } from './BattleOperationGate';
+import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, readyHaloRadius } from './BattleOperationGate';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
  * ActionCommandComposite — Zone 7: 奧義指令區（CompositePanel 版）
@@ -521,10 +521,8 @@ export class ActionCommandComposite extends CompositePanel {
             this._endTurnConfirm.cancel();
             return;
         }
-        hint.getComponent(Label)!.string = services().i18n.t('ui.battle.end_turn.confirm');
-        const endNode = this._endTurnNode;
-        const endHeight = endNode?.getComponent(UITransform)?.height ?? 60;
-        if (endNode) hint.setPosition(endNode.position.x, endNode.position.y + endHeight / 2 + 26, 0);
+        hint.getChildByName('Text')!.getComponent(Label)!.string = services().i18n.t('ui.battle.end_turn.confirm');
+        this._layoutEndTurnHint(hint);
         hint.active = true;
         this.unschedule(this._hideEndTurnHintLater);
         this.scheduleOnce(this._hideEndTurnHintLater, END_TURN_CONFIRM_TIMEOUT_SEC);
@@ -536,15 +534,62 @@ export class ActionCommandComposite extends CompositePanel {
         if (this._endTurnHint?.isValid) this._endTurnHint.active = false;
     }
 
+    /**
+     * 把提示放到結束回合鈕上方（右緣對齊、水平夾在可視範圍內），並重畫底板寬度。
+     * 位置計算走 endTurnHintLayout（純函式）；可視範圍由 Canvas 換算成父節點座標。
+     */
+    private _layoutEndTurnHint(hint: Node): void {
+        const endNode = this._endTurnNode;
+        const parent = endNode?.parent;
+        const endTf = endNode?.getComponent(UITransform);
+        const parentTf = parent?.getComponent(UITransform);
+        const canvasNode = this.node.scene?.getComponentInChildren(Canvas)?.node ?? null;
+        const canvasTf = canvasNode?.getComponent(UITransform);
+        if (!endNode || !parent || !endTf || !parentTf || !canvasNode || !canvasTf) {
+            hint.setPosition(0, 0, 0);
+            return;
+        }
+        // 按鈕中心（父節點座標）：position 是錨點位置，換成中心
+        const cx = endNode.position.x + (0.5 - endTf.anchorPoint.x) * endTf.width;
+        const cy = endNode.position.y + (0.5 - endTf.anchorPoint.y) * endTf.height;
+        // 可視範圍：Canvas 左右邊（世界座標）換成父節點座標
+        const leftW = canvasNode.worldPosition.x - canvasTf.contentSize.width * canvasTf.anchorPoint.x;
+        const rightW = leftW + canvasTf.contentSize.width;
+        const aLocal = parentTf.convertToNodeSpaceAR(new Vec3(leftW, 0, 0)).x;
+        const bLocal = parentTf.convertToNodeSpaceAR(new Vec3(rightW, 0, 0)).x;
+        const layout = endTurnHintLayout(
+            { cx, cy, width: endTf.width, height: endTf.height },
+            { minX: Math.min(aLocal, bLocal), maxX: Math.max(aLocal, bLocal) },
+            END_TURN_HINT_HEIGHT,
+        );
+        hint.setPosition(layout.x, layout.y, 0);
+        hint.getComponent(UITransform)!.setContentSize(layout.width, END_TURN_HINT_HEIGHT);
+        const g = hint.getComponent(Graphics)!;
+        g.clear();
+        g.fillColor = new Color(24, 16, 10, 235);
+        g.strokeColor = new Color(244, 206, 96, 255);
+        g.lineWidth = 2;
+        g.roundRect(-layout.width / 2, -END_TURN_HINT_HEIGHT / 2, layout.width, END_TURN_HINT_HEIGHT, 10);
+        g.fill();
+        g.stroke();
+        hint.getChildByName('Text')!.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
+    }
+
     private _ensureEndTurnHint(): Node | null {
         if (this._endTurnHint?.isValid) return this._endTurnHint;
         const parent = this._endTurnNode?.parent;
         if (!parent) return null;
+        // 單一重用節點：底板畫在提示本身（Graphics），文字放子節點，子節點渲染在底板之上
         const hint = new Node('EndTurnConfirmHint');
         hint.layer = parent.layer;
         parent.addChild(hint);
-        hint.addComponent(UITransform).setContentSize(300, 40);
-        const label = hint.addComponent(Label);
+        hint.addComponent(UITransform).setContentSize(END_TURN_HINT_MAX_WIDTH, END_TURN_HINT_HEIGHT);
+        hint.addComponent(Graphics);
+        const textNode = new Node('Text');
+        textNode.layer = hint.layer;
+        hint.addChild(textNode);
+        textNode.addComponent(UITransform).setContentSize(END_TURN_HINT_MAX_WIDTH - 16, END_TURN_HINT_HEIGHT - 8);
+        const label = textNode.addComponent(Label);
         label.useSystemFont = true;
         const font = services().i18n.getFont('body');
         if (font) label.font = font;
@@ -552,10 +597,10 @@ export class ActionCommandComposite extends CompositePanel {
         label.enableWrapText = false;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
         label.verticalAlign = Label.VerticalAlign.CENTER;
-        label.fontSize = 20;
-        label.lineHeight = 24;
+        label.fontSize = 22;
+        label.lineHeight = 26;
         label.isBold = true;
-        label.color = new Color(242, 230, 200, 255);
+        label.color = new Color(244, 206, 96, 255);
         label.enableOutline = true;
         label.outlineColor = new Color(0, 0, 0, 255);
         label.outlineWidth = 2;

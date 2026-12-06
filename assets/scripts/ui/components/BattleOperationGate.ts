@@ -68,3 +68,58 @@ export function nudgeExitX(
     const dir = Math.sign(base.baseX - settingsX) || 1;
     return { state: base, x: base.baseX + dir * gap };
 }
+
+/** 結束回合確認提示的版面常數（與結束回合鈕同一父節點座標系） */
+export const END_TURN_HINT_MAX_WIDTH = 380;
+export const END_TURN_HINT_HEIGHT = 44;
+/** 提示底邊與結束回合鈕頂邊的間距 */
+export const END_TURN_HINT_GAP = 8;
+/** 提示與可視範圍左右邊的最小留白 */
+export const END_TURN_HINT_MARGIN = 8;
+
+export interface EndTurnHintRect {
+    /** 結束回合鈕中心（父節點座標） */
+    cx: number;
+    cy: number;
+    width: number;
+    height: number;
+}
+
+export interface EndTurnHintBounds {
+    /** 可視範圍（螢幕，已換算成父節點座標）的左右邊界 */
+    minX: number;
+    maxX: number;
+}
+
+export interface EndTurnHintLayout {
+    /** 提示中心 X／Y（父節點座標，錨點置中） */
+    x: number;
+    y: number;
+    /** 提示寬度：不超過可視範圍，也不超過 END_TURN_HINT_MAX_WIDTH */
+    width: number;
+}
+
+/**
+ * 結束回合確認提示的位置：貼在結束回合鈕「上方」，右緣對齊按鈕右緣，
+ * 水平夾在可視範圍內（不被螢幕邊緣截斷）。純函式，不依賴 cc。
+ */
+export function endTurnHintLayout(
+    btn: EndTurnHintRect,
+    bounds: EndTurnHintBounds,
+    height: number = END_TURN_HINT_HEIGHT,
+): EndTurnHintLayout {
+    const span = Math.max(0, bounds.maxX - bounds.minX);
+    const width = Math.max(1, Math.min(END_TURN_HINT_MAX_WIDTH, span - END_TURN_HINT_MARGIN * 2));
+    const btnRight = btn.cx + btn.width / 2;
+    const minCenter = bounds.minX + END_TURN_HINT_MARGIN + width / 2;
+    const maxCenter = bounds.maxX - END_TURN_HINT_MARGIN - width / 2;
+    // 右緣對齊按鈕右緣
+    let x = btnRight - width / 2;
+    if (minCenter <= maxCenter) {
+        x = Math.min(Math.max(x, minCenter), maxCenter);
+    } else {
+        x = (bounds.minX + bounds.maxX) / 2;
+    }
+    const y = btn.cy + btn.height / 2 + END_TURN_HINT_GAP + height / 2;
+    return { x, y, width };
+}
