@@ -327,5 +327,46 @@ export function createUIManagerSuite(): TestSuite {
         assert.equals(tm.showCount, 11, "open 共 11 次（包含最後一次）");
     });
 
+    // ── 場景離開取消登記（季報當機修復） ─────────────────────────────────────
+
+    suite.test("unregister: 同一控制器移除後 open 回傳 false", async () => {
+        const mgr = new UIManager();
+        let shown = 0;
+        const ctrl = { node: { isValid: true }, show: async () => { shown++; }, hide: () => {} };
+        mgr.register(UIID.SeasonReport, ctrl as any);
+        assert.equals(mgr.unregister(UIID.SeasonReport, ctrl as any), true, "應移除");
+        assert.equals(await mgr.open(UIID.SeasonReport), false, "移除後不應再開舊控制器");
+        assert.equals(shown, 0, "舊控制器的 show 不應被呼叫");
+    });
+
+    suite.test("unregister: 登記已換成別的控制器時不誤刪", async () => {
+        const mgr = new UIManager();
+        const oldCtrl = { node: { isValid: true }, show: async () => {}, hide: () => {} };
+        const newCtrl = { node: { isValid: true }, show: async () => {}, hide: () => {} };
+        mgr.register(UIID.SeasonReport, oldCtrl as any);
+        mgr.register(UIID.SeasonReport, newCtrl as any);
+        assert.equals(mgr.unregister(UIID.SeasonReport, oldCtrl as any), false, "舊控制器已被取代，不應刪新登記");
+        assert.equals(await mgr.open(UIID.SeasonReport), true, "新登記仍應可開啟");
+    });
+
+    suite.test("場景切換後舊實例的季報控制器不再被 open 呼叫", async () => {
+        const mgr = new UIManager();
+        const calls: string[] = [];
+        // 模擬：場景 A 登記季報控制器 → 離開場景 A（取消登記）→ 場景 B 還沒掛好面板時玩家按推進一季
+        const sceneA = { node: { isValid: true }, show: async () => { calls.push("A"); }, hide: () => {} };
+        mgr.register(UIID.SeasonReport, sceneA as any);
+        mgr.unregister(UIID.SeasonReport, sceneA as any);
+        let resolved = false;
+        mgr.setMissingResolver(async (uiId) => {
+            if (uiId === UIID.SeasonReport) {
+                resolved = true;
+                mgr.register(UIID.SeasonReport, { node: { isValid: true }, show: async () => { calls.push("B"); }, hide: () => {} } as any);
+            }
+        });
+        assert.equals(await mgr.open(UIID.SeasonReport), true, "應由場景 B 補建後開啟");
+        assert.equals(resolved, true, "應走補建流程而非沿用舊控制器");
+        assert.equals(calls.join(","), "B", "只能呼叫場景 B 的控制器");
+    });
+
     return suite;
 }
