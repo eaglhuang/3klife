@@ -81,6 +81,8 @@ import { FriendshipService } from '../services/FriendshipService';
 import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
 import { InteractionQuota } from '../../ui/life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
+import { LifeEncounterModel, type EncounterOutcome } from '../../ui/life/LifeEncounterModel';
+import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult } from '../life/LifeEncounterSettlement';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
@@ -960,6 +962,8 @@ export class GameSession implements AcademyRecordPort {
     /** NPC 記憶擁有者 id 與 NPC_Memory read model（NPC-09）：新局由種子決定，讀檔缺欄位時補產 */
     private _npcPlayerId: string | null = null;
     private _npcMemory: NpcMemoryRecord | null = null;
+    /** 地點偶遇（PROG-2-10822）：每季每地點次數與待選狀態，隨存檔保存 */
+    private _lifeEncounter: LifeEncounterModel = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
     /** 離線互動的高權重限流（F-1 第 3 點）：同一登入窗內每位武將只排一則高權重互動；本次不寫入存檔 */
     private readonly _npcInteractionLimiter = new NpcInteractionLimiter();
     /** 七天歷程進度（RET-12）：首次登入日與已觸發的觸發點；寫入存檔 */
@@ -3783,6 +3787,8 @@ export class GameSession implements AcademyRecordPort {
         this._friendshipActions.restore(undefined);
         this._npcPlayerId = npcPlayerIdFromSeed(seed);
         this._npcMemory = createNpcMemory(this._npcPlayerId);
+        this._syncMarketSellContext();
+        this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
@@ -7241,7 +7247,25 @@ export class GameSession implements AcademyRecordPort {
     }
     /** 行情以季序與年份決定（每季固定，讀檔後一致）。 */
     private _syncMarketSellContext(): void {
-        this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: `${this._clock.state.currentYear}` });
+        this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: lifeMarketSeedOf(this.clanUuid, this._clock.state.currentYear) });
+    }
+
+    /** 地點偶遇：目前的偶遇模型（換季時先把次數重置）。畫面面板與結算都用這一份。 */
+    public get lifeEncounterModel(): LifeEncounterModel {
+        this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
+        return this._lifeEncounter;
+    }
+
+    /** 玩家選完偶遇選項後呼叫：好感進友誼服務、銀兩進家族帳本；銀兩不夠時整件不生效。 */
+    public settleLifeEncounter(outcome: EncounterOutcome): EncounterSettleResult {
+        const result = settleEncounterOutcome(outcome, {
+            addFriendship: (generalId, delta, reason) => { FriendshipService.getInstance().add(generalId, delta, reason); },
+            silverBalance: () => this.silverLedger.silverBalance(),
+            spendSilver: (amount) => this.silverLedger.spendSilver(amount),
+            creditSilver: (amount) => this.silverLedger.creditSilver(amount),
+        });
+        if (result.ok && result.friendship !== 0 && this._autoSave && this._save) void this.save();
+        return result;
     }
 
     /** epochMs 用來判斷月卡是否有效（月卡期間精力回復 ×1.2，VIT-08）；預設現在時間 */
@@ -8767,6 +8791,7 @@ export class GameSession implements AcademyRecordPort {
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
+            ...(isEmptyEncounterState(this._lifeEncounter.serialize()) ? {} : { lifeEncounter: this._lifeEncounter.serialize() }),
             ...(isEmptyGeneralMind(mindSave) ? {} : { generalMind: mindSave }),
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
@@ -8998,7 +9023,6 @@ export class GameSession implements AcademyRecordPort {
         this._setAcademyRecord(normalizeAcademyRecord(snapshot.academy, snapshot.gameTime));
         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
-        this._syncMarketSellContext();
         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
         this._reconcileStarterAdoptees();
         this._pendingLifespanEvents = (snapshot.pendingLifespanDeaths ?? []).map((death) => ({ type: 'died', generalId: death.generalId, age: death.age }));
@@ -9057,6 +9081,8 @@ export class GameSession implements AcademyRecordPort {
         const npcIdBackfilled = savedNpcPlayerId === null;
         this._npcPlayerId = savedNpcPlayerId ?? npcPlayerIdFromSeed(Math.floor(Math.random() * 4294967296));
         this._npcMemory = normalizeNpcMemory(snapshot.npcMemory, this._npcPlayerId) ?? createNpcMemory(this._npcPlayerId);
+        this._syncMarketSellContext();
+        this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA, normalizeEncounterState(snapshot.lifeEncounter));
         this._mindWrite().restore(snapshot.generalMind);
         FriendshipService.getInstance().loadSnapshot(snapshot.friendships);
         FriendshipService.getInstance().loadPairs(snapshot.friendshipPairs);
