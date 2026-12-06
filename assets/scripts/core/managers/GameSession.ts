@@ -392,6 +392,10 @@ import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTas
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
 import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
+import { applyPracticeProductGrant, planPracticeProductGrant } from '../economy/LifeProductStock';
+import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
+import poorShareData from '../../../resources/data/poor-share.provisional.json';
+import type { IInventoryPort } from '../shared-base/SharedBasePorts';
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -2248,14 +2252,40 @@ export class GameSession implements AcademyRecordPort {
         if (!quota.ok) {
             return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
         }
+        // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
+        const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
-        const out = applyPracticeResult(current, generalId, skillId, result);
+        const out = applyPracticeResult(current, generalId, skillId, effective);
         if (!out.ok || !out.save) return out;
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
+        // 練習成品入庫（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則不入庫）
+        const grant = planPracticeProductGrant(skillId, result.outcome);
+        if (grant.ok) {
+            const port: IInventoryPort = {
+                countOf: (itemId) => itemCount(this._inventory, itemId),
+                consume: (itemId, count) => {
+                    const next = consumeItem(this._inventory, itemId, count);
+                    if (!next) return { code: 'refused' };
+                    this._setInventory(next);
+                    return { code: 'ok' };
+                },
+                grant: (itemId, count) => {
+                    this._setInventory(addItem(this._inventory, itemId, count));
+                    return { code: 'ok' };
+                },
+            };
+            if (applyPracticeProductGrant(port, grant).ok) this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
+        }
         if (this._autoSave && this._save) void this.save();
         return out;
     }
+
+    /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
+    private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
+
+    /** 目前清貧效率係數（供 UI 與測試讀取） */
+    public get poorShareEffect(): PoorShareEffect { return { ...this._poorShare }; }
 
     /** 生活技能練習本季剩餘次數（PROG-2-10555）：每位武將每季 quota 次，換季歸零 */
     public practiceRemaining(generalId: string): number {
@@ -7618,6 +7648,10 @@ export class GameSession implements AcademyRecordPort {
             rollOf,
         });
         this._economy = result.economy;
+        // 清貧共苦係數：府庫不足發薪（hardTimes）時練習效率打折；下一季發足即解除（不改欠薪忠誠規則）
+        const poorParams = parsePoorShareParams(poorShareData);
+        // 府庫不足即有人欠薪（與 runSeasonPayroll 的 hardTimes 定義相同）
+        this._poorShare = poorParams ? resolvePoorShare({ hardTimes: result.unpaid.length > 0 }, poorParams) : { active: false, coefficient: 1 };
         this._military = { ...this._military, food: result.food };
         this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;
