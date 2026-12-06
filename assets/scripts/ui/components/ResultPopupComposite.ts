@@ -92,6 +92,8 @@ type DetailStyle = { -readonly [K in keyof typeof DETAIL_STYLE]: (typeof DETAIL_
 
 /** 勝負說明（頭像旁大字）在皮膚 popup.label.verdict 的字級 */
 const VERDICT_FONT = { fontSize: 32, lineHeight: 42 } as const;
+/** 戰報重點收合時明細區的最低高度（PROG-2-10860），避免只剩一兩行時區塊過扁 */
+const DETAIL_MIN_HEIGHT = 120;
 
 /**
  * 手機小螢幕放大明細字（PROG-2-9433）：812×375 時 26px 只剩約 9 CSS px，放大到至少 12 CSS px；
@@ -125,6 +127,10 @@ export class ResultPopupComposite extends CompositePanel {
     private _amiCard: { tag: string; line: string; name: string; retry: string } | null = null;
     /** 明細捲動區原本的高度（阿米卡顯示時讓出空間，隱藏時還原） */
     private _scrollBaseHeight = 0;
+    /** 結算卡原本的高度（戰報重點收合時縮高，展開時還原） */
+    private _cardBaseHeight = 0;
+    /** 戰報重點收合時明細內容需要的高度；null＝不收縮（展開或沒有重點） */
+    private _compactDetailHeight: number | null = null;
     /** 返回大廳鈕原本的寬度（藏起再戰鈕時拉寬，恢復時還原） */
     private _backBaseWidth = 0;
     private _isMounted = false;
@@ -330,13 +336,7 @@ export class ResultPopupComposite extends CompositePanel {
         if (!cardNode) return;
         const show = this._amiCard !== null;
         cardNode.active = show;
-        const scrollTf = this._binder?.getNode('DetailScroll')?.getComponent(UITransform);
-        if (scrollTf) {
-            if (this._scrollBaseHeight <= 0) this._scrollBaseHeight = scrollTf.contentSize.height;
-            const gap = this._binder?.getNode('Card')?.getComponent(Layout)?.spacingY ?? 12;
-            const taken = show ? (cardNode.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
-            scrollTf.setContentSize(scrollTf.contentSize.width, this._scrollBaseHeight - taken);
-        }
+        this._applyDetailArea();
         if (show && this._amiCard) {
             const text = readableText(24, 30);
             const style = (label: Label | null | undefined, string: string, color: Color, bold: boolean): void => {
@@ -368,6 +368,39 @@ export class ResultPopupComposite extends CompositePanel {
             if (retryLabel) retryLabel.string = this._amiCard.retry;
         }
         this._binder?.getNode('Card')?.getComponent(Layout)?.updateLayout();
+    }
+
+    /**
+     * 明細區高度（PROG-2-10860）：阿米卡顯示時讓出空間；戰報重點收合且內容較少時，
+     * 明細區與結算卡一起縮到內容高度（最低 DETAIL_MIN_HEIGHT），按鈕列跟著上移，卡片仍由中心置中。
+     */
+    private _applyDetailArea(): void {
+        const scrollTf = this._binder?.getNode('DetailScroll')?.getComponent(UITransform);
+        const cardNode = this._binder?.getNode('Card');
+        const cardTf = cardNode?.getComponent(UITransform);
+        if (!scrollTf || !cardTf) return;
+        if (this._scrollBaseHeight <= 0) this._scrollBaseHeight = scrollTf.contentSize.height;
+        if (this._cardBaseHeight <= 0) this._cardBaseHeight = cardTf.contentSize.height;
+        const gap = cardNode?.getComponent(Layout)?.spacingY ?? 12;
+        const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
+        const available = this._scrollBaseHeight - amiTaken;
+        const target = this._compactDetailHeight !== null
+            ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
+            : available;
+        scrollTf.setContentSize(scrollTf.contentSize.width, target);
+        cardTf.setContentSize(cardTf.contentSize.width, this._cardBaseHeight - (available - target));
+        cardNode?.getComponent(Layout)?.updateLayout();
+    }
+
+    /** 量出前 count 列（含區段標題）加上 Layout 的上下留白與列距（排版後高度） */
+    private _measureDetailContent(content: Node, count: number): number {
+        const layout = content.getComponent(Layout);
+        let height = (layout?.paddingTop ?? 0) + (layout?.paddingBottom ?? 0);
+        for (let i = 0; i < count; i++) {
+            if (i > 0) height += layout?.spacingY ?? 0;
+            height += this._detailRows[i]?.getComponent(UITransform)?.contentSize.height ?? 0;
+        }
+        return height;
     }
 
     private _applyDetailToggle(): void {
@@ -465,8 +498,11 @@ export class ResultPopupComposite extends CompositePanel {
             this._fillHeader(this._takeRow(content, used++), tr(title.key, title.fallback), width, style);
             section.rows.forEach((row, index) => this._fillRow(this._takeRow(content, used++), row, width, index % 2 === 0, style));
         }
+        // 戰報重點收合時只有重點列（沒有展開的完整明細），量出內容高度讓明細區縮到剛好
+        this._compactDetailHeight = hl && !this._detailExpanded ? this._measureDetailContent(content, used) : null;
         for (let i = used; i < this._detailRows.length; i++) this._detailRows[i].active = false;
         content.getComponent(Layout)?.updateLayout();
+        this._applyDetailArea();
         scroll.scrollToTop(0);
     }
 
