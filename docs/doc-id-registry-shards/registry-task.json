@@ -19422,6 +19422,18 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3759",
+    "path": "docs/tasks/PROG-2-10820_task.md",
+    "title": "PROG-2-10820 王異高品質四件組立繪補全",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3760",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10820.md",
+    "title": "[PROG-2-10820] 王異高品質四件組立繪補全",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3763",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10812.md",
     "title": "[PROG-2-10812] 結束回合被擋的回饋補強（我方全滅）",
