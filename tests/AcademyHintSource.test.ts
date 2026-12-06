@@ -99,5 +99,63 @@ export function createAcademyHintSourceSuite(): TestSuite {
         assert.isFalse(touched, 'pickHintOffer 不得呼叫 Math.random');
     });
 
+    suite.test('多卡合併：null、undefined、空 hintTactics 陣列與重複 id 都不影響結果', () => {
+        assert.lengthEquals(0, hintCandidatesFromCards([]), '空卡陣列');
+        assert.equals(
+            JSON.stringify(['TACA_01']),
+            JSON.stringify(hintCandidatesFromCards([null, { hintTactics: [] }, undefined, { hintTactics: ['TACA_01'] }])),
+            '空陣列卡不產生候選',
+        );
+        assert.equals(
+            JSON.stringify(['TACA_01']),
+            JSON.stringify(hintCandidatesFromCards([{ hintTactics: ['TACA_01', 'TACA_01'] }])),
+            '單卡內重複 id 經合併只留一個',
+        );
+    });
+
+    suite.test('提示級數：未出現過的技能回 1（即使 map 內有其他技能）', () => {
+        const map = { TACA_02: 4, TACA_03: 5 };
+        assert.equals(1, hintLevelFor(map, 'TACA_01'), '其他技能有提示，本技能仍為 1');
+        assert.equals(4, hintLevelFor(map, 'TACA_02'), '本技能 4 次維持 4');
+        assert.equals(3, hintLevelFor({ TACA_01: 3.9 }, 'TACA_01'), '小數無條件捨去');
+    });
+
+    suite.test('pickHintOffer：候選只剩重複或空字串時回 null', () => {
+        const learned = new Set<string>(['TACA_01']);
+        assert.isTrue(pickHintOffer(['TACA_01', 'TACA_01'], learned, () => 0) === null, '重複且已學');
+        assert.isTrue(pickHintOffer(['', '   '], new Set<string>(), () => 0) === null, '僅空字串候選');
+    });
+
+    suite.test('pickHintOffer：候選重複時以去重後的池子計算索引', () => {
+        const candidates = ['TACA_01', 'TACA_01', 'TACA_02'];
+        // 去重後池 = [TACA_01, TACA_02]
+        assert.equals('TACA_01', pickHintOffer(candidates, new Set<string>(), () => 0), '去重後 rng=0 取首');
+        assert.equals('TACA_02', pickHintOffer(candidates, new Set<string>(), () => 0.9), '去重後 rng=0.9 取尾');
+    });
+
+    suite.test('pickHintOffer：單一可選候選時任何 rng 值都回它', () => {
+        const candidates = ['TACA_01', 'TACA_02'];
+        const learned = new Set(['TACA_01']);
+        assert.equals('TACA_02', pickHintOffer(candidates, learned, () => 0), 'rng=0');
+        assert.equals('TACA_02', pickHintOffer(candidates, learned, () => 0.999), 'rng 接近 1');
+    });
+
+    suite.test('pickHintOffer：rng 回傳邊界外的值時索引夾在合法範圍', () => {
+        const candidates = ['TACA_01', 'TACA_02', 'TACA_03'];
+        const learned = new Set<string>();
+        assert.equals('TACA_03', pickHintOffer(candidates, learned, () => 1), 'rng=1 夾到池尾');
+        assert.equals('TACA_01', pickHintOffer(candidates, learned, () => -0.5), 'rng 為負夾到池首');
+        assert.equals('TACA_01', pickHintOffer(candidates, learned, () => Number.NaN), 'rng 為 NaN 視為 0');
+    });
+
+    suite.test('pickHintOffer：每次只呼叫一次 rng', () => {
+        let calls = 0;
+        pickHintOffer(['TACA_01', 'TACA_02'], new Set<string>(), () => {
+            calls++;
+            return 0.5;
+        });
+        assert.equals(1, calls, 'rng 呼叫次數');
+    });
+
     return suite;
 }
