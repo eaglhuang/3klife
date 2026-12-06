@@ -1,0 +1,148 @@
+{
+  "schema": "city-life-profiles-demo.v1",
+  "provisional": true,
+  "cities": [
+    {
+      "cityId": "luoyang",
+      "name": "洛陽",
+      "region": "central_plains",
+      "terrainSkin": "loess_north",
+      "adjacency": [
+        "xuchang",
+        "liangzhou"
+      ],
+      "specialties": [
+        "good_smithing",
+        "good_jade_carving"
+      ],
+      "priceOffset": {
+        "arms": 0.9,
+        "food": 1.05
+      },
+      "facilityOwnerSeeds": [
+        "luoyang:craft_workshop",
+        "luoyang:mkt_fortune"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "patrol_guard",
+          "titleKey": "npc.role.guard"
+        },
+        {
+          "role": "peddler",
+          "titleKey": "npc.role.peddler"
+        }
+      ]
+    },
+    {
+      "cityId": "jianye",
+      "name": "建業",
+      "region": "jiangnan",
+      "terrainSkin": "jiangnan_water",
+      "adjacency": [
+        "xuchang"
+      ],
+      "specialties": [
+        "good_fishing",
+        "good_weaving"
+      ],
+      "priceOffset": {
+        "arms": 1.15,
+        "food": 0.85
+      },
+      "facilityOwnerSeeds": [
+        "jianye:craft_loom",
+        "jianye:mkt_snack"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "fisher",
+          "titleKey": "npc.role.fisher"
+        }
+      ]
+    },
+    {
+      "cityId": "chengdu",
+      "name": "成都",
+      "region": "bashu",
+      "terrainSkin": "bashu_mountain",
+      "adjacency": [
+        "liangzhou"
+      ],
+      "specialties": [
+        "good_tea_roasting",
+        "good_silkworm"
+      ],
+      "priceOffset": {
+        "arms": 1,
+        "food": 0.9
+      },
+      "facilityOwnerSeeds": [
+        "chengdu:craft_loom",
+        "chengdu:mkt_story"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "storyteller",
+          "titleKey": "npc.role.storyteller"
+        }
+      ]
+    },
+    {
+      "cityId": "xuchang",
+      "name": "許昌",
+      "region": "central_plains",
+      "terrainSkin": "loess_north",
+      "adjacency": [
+        "luoyang",
+        "jianye"
+      ],
+      "specialties": [
+        "good_farming",
+        "good_paper_making"
+      ],
+      "priceOffset": {
+        "arms": 0.95,
+        "food": 0.9
+      },
+      "facilityOwnerSeeds": [
+        "xuchang:craft_workshop",
+        "xuchang:gov_stargazing"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "bailiff",
+          "titleKey": "npc.role.bailiff"
+        }
+      ]
+    },
+    {
+      "cityId": "liangzhou",
+      "name": "涼州",
+      "region": "xiliang",
+      "terrainSkin": "xiliang_frontier",
+      "adjacency": [
+        "luoyang",
+        "chengdu"
+      ],
+      "specialties": [
+        "good_horse_care",
+        "good_leatherwork"
+      ],
+      "priceOffset": {
+        "arms": 0.85,
+        "food": 1.2
+      },
+      "facilityOwnerSeeds": [
+        "liangzhou:mil_stable",
+        "liangzhou:mil_ground"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "courier",
+          "titleKey": "npc.role.courier"
+        }
+      ]
+    }
+  ]
+}
