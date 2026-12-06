@@ -35,6 +35,14 @@ export class SeasonPopupQueue {
     private readonly _waiting: SeasonPopupItem[] = [];
     private _current: SeasonPopupItem | null = null;
     private _pumping = false;
+    /** 自上次閒置後是否開過彈窗；用來讓 onIdle 只在「由忙轉閒」時觸發一次 */
+    private _busySinceIdle = false;
+
+    /**
+     * @param _onIdle 佇列由忙轉為完全閒置時呼叫一次（宿主用來確認沒有殘留的遮擋節點）。
+     *                不變式：閒置時不應有任何啟用中的換季彈窗；宿主在此收掉所有窗體的節點。
+     */
+    constructor(private readonly _onIdle?: () => void) {}
 
     /** 排入一張彈窗；閒置時立刻開。回傳 false 代表 id 重複被忽略 */
     public enqueue(item: SeasonPopupItem): boolean {
@@ -76,6 +84,7 @@ export class SeasonPopupQueue {
             while (this._current === null && this._waiting.length > 0) {
                 const next = this._waiting.shift() as SeasonPopupItem;
                 this._current = next;
+                this._busySinceIdle = true;
                 if (!next.open() && this._current === next) this._current = null;
             }
         } catch (error) {
@@ -84,6 +93,10 @@ export class SeasonPopupQueue {
             throw error;
         } finally {
             this._pumping = false;
+        }
+        if (this.isIdle() && this._busySinceIdle) {
+            this._busySinceIdle = false;
+            this._onIdle?.();
         }
     }
 }

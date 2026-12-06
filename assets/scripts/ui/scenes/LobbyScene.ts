@@ -611,7 +611,7 @@ export class LobbyScene extends Component {
     private _openingOfferPopup: OpeningOfferPopupController<UIScreenPreviewHost> | null = null;
     private _seasonEventPopup: SeasonEventPopupController<UIScreenPreviewHost> | null = null;
     /** 換季彈窗佇列（PROG-2-10744）：一次只開一張，前一張收起才開下一張 */
-    private readonly _seasonPopupQueue = new SeasonPopupQueue();
+    private readonly _seasonPopupQueue = new SeasonPopupQueue(() => this._settleSeasonPopupHosts());
     /** 武將信箱面板（PROG-2-9150）：右上角入口＋請求列表 */
     private _mindPanel: MindRequestPanel | null = null;
     private _seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null = null;
@@ -1804,6 +1804,17 @@ export class LobbyScene extends Component {
             this._refreshWalletPreviewState();
         }
         return { resolution, details };
+    }
+
+    /**
+     * 佇列收尾（忙轉閒）時的保底：佇列內沒有任何彈窗在顯示，所以事件／血統宿主若仍啟用就是殘留，
+     * 收掉它，免得看不見的節點繼續擋住大廳點擊（PROG-2-10744 整合版實玩：季報後殘留遮擋）。
+     * 三國季報可能是信箱「去看看」另開，不在佇列內，故不動；它自己 close 時會收節點。
+     */
+    private _settleSeasonPopupHosts(): void {
+        for (const host of [this._seasonEventPopup?.host, this._lineagePopup?.host]) {
+            if (host?.node.isValid && host.node.active) host.node.active = false;
+        }
     }
 
     /** 血統里程碑排進換季佇列（PROG-2-10744） */

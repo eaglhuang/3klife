@@ -178,8 +178,11 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
     /** 開場狀態改變時重查；有遮擋就真正隱藏，解除後最多重播一筆待開請求。 */
     public refreshAvailability(): boolean {
         if (this._deps.canOpen?.() === false) {
-            if (this.isOpen) this._pendingOpen = true;
+            // 開著的窗被遮擋收起時，要同時通知宿主放行換季佇列；否則佇列卡在這張，後面的彈窗永遠開不了
+            const wasOpen = this.isOpen;
+            if (wasOpen) this._pendingOpen = true;
             if (this._host) this._host.node.active = false;
+            if (wasOpen) this._deps.onClosed?.();
             return false;
         }
         return this._pendingOpen ? this.open() : false;
