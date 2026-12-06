@@ -9,6 +9,7 @@ import {
     BURST_RING_RADIUS_RATIO,
     burstGlowLayers,
     burstGlowOpacityAt,
+    burstScaleAt,
     lightenChannel,
 } from '../assets/scripts/shared/cutin/cutinBurstGlow';
 import { TestSuite, assert } from './TestRunner';
@@ -51,6 +52,16 @@ export function createUltCutinBurstGlowSuite(): TestSuite {
         assert.equals(0, burstGlowLayers(0).length);
         assert.equals(0, burstGlowLayers(-5).length);
         assert.equals(0, burstGlowLayers(Number.NaN).length);
+    });
+
+    suite.test('縮放：0.35 倍長到 1.25 倍，超出 0~1 夾住（PROG-2-10829 避免蓋滿全螢幕）', () => {
+        const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+        assert.isTrue(near(burstScaleAt(0), 0.35));
+        assert.isTrue(near(burstScaleAt(1), 1.25));
+        assert.isTrue(burstScaleAt(0.5) > burstScaleAt(0.2));
+        assert.isTrue(near(burstScaleAt(2), 1.25));
+        assert.isTrue(near(burstScaleAt(-1), 0.35));
+        assert.isTrue(near(burstScaleAt(Number.NaN), 0.35));
     });
 
     return suite;

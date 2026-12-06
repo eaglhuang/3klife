@@ -13,7 +13,7 @@
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
 import { createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, computeSafeInsets, layoutCutinText } from '../../shared/cutin/cutinSupport';
-import { burstGlowLayers, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
+import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
 const { ccclass } = _decorator;
 
@@ -282,7 +282,7 @@ export class UltCutinDriver extends Component {
     // 爆發光：從中心放大並淡出
     p.burst.paint(toColor(s.burstColor));
     p.burst.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.burstAlpha)) * 255);
-    const burstScale = 0.35 + 1.25 * Math.max(0, Math.min(1, s.burstProgress));
+    const burstScale = burstScaleAt(s.burstProgress);
     p.burst.node.setScale(burstScale, burstScale, 1);
 
     p.flash.paint(toColor(s.flashColor));

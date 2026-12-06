@@ -75,6 +75,17 @@ export function burstGlowOpacityAt(baseRadius: number, radius: number): number {
   return 1 - transparent;
 }
 
+/**
+ * 收尾爆光的縮放倍率（相對 baseRadius）：progress u 由 0 到 1。
+ * 上限約 1.25 倍（PROG-2-10829 由 1.6 倍降下來，避免蓋滿全螢幕）。
+ */
+export const BURST_SCALE_BASE = 0.35;
+export const BURST_SCALE_GROWTH = 0.9;
+export function burstScaleAt(progress: number): number {
+  const u = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
+  return BURST_SCALE_BASE + BURST_SCALE_GROWTH * u;
+}
+
 /** 0~255 的顏色分量往白色提亮 */
 export function lightenChannel(value: number, lighten: number): number {
   const k = Math.max(0, Math.min(1, lighten));
