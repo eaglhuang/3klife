@@ -9,6 +9,8 @@ import { TestSuite, assert } from './TestRunner';
 import { GAME_SESSION_EVENTS, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import type { SessionSaveService } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
 import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
 import type { PracticeResult } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import hotspotsJson from '../assets/resources/data/life-practice-hotspots.json';
@@ -50,6 +52,15 @@ class FlakySaveService implements SessionSaveService {
     }
     load(): Promise<PlayerSaveSnapshot | null> { return this.inner.load(); }
     lastLoadRecoveredFromBackup(): boolean { return this.inner.lastLoadRecoveredFromBackup(); }
+}
+
+/** 本機 API 用的存檔後端：沿用 PlayerSaveService（含 loadRev），failing=true 時寫入被拒（整合測試用）。 */
+class FlakyPlayerStore extends PlayerSaveService {
+    public failing = false;
+    async save(snapshot: PlayerSaveSnapshot): Promise<void> {
+        if (this.failing) throw new Error('write rejected');
+        await super.save(snapshot);
+    }
 }
 
 /** 寫檔順序可控的存檔服務（PROG-2-10716）：每次 save 都排進 pending，由測試決定何時成功（寫入真正落盤）或被拒。 */
@@ -371,6 +382,39 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
         const reloaded = makePracticeSession(new GatedSaveService(adapter)).session;
         assert.isTrue(await reloaded.load());
         assert.equals(expBefore + outA.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
+    });
+
+    // 整合：GameSession → ApiSaveGateway → 本機 API（save.full 處理器）→ PlayerSaveService → 記憶體儲存；
+    // 存檔被拒、重試、重載三情境都走真正的本機 API 鏈，不用假的存檔服務。
+    suite.test('整合：本機 API 存檔被拒 → saveFailed 回滾 → 重試只入帳一次 → 重載一致（PROG-2-10716）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const flaky = new FlakyPlayerStore(adapter);
+        const bundle = createLocalApi(flaky);
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(new ApiSaveGateway(bundle.api));
+        const remainingBefore = session.practiceRemaining(PRACTICE_GEN);
+        const expBefore = session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL);
+
+        flaky.failing = true;
+        const rejected = await session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        assert.equals('saveFailed', rejected.reason ?? '');
+        assert.equals(expBefore, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore, session.practiceRemaining(PRACTICE_GEN));
+
+        flaky.failing = false;
+        const retried = await session.applyLifeSkillPractice(PRACTICE_GEN, PRACTICE_SKILL, WIN);
+        assert.isTrue(retried.ok);
+        assert.equals(expBefore + retried.gained, session.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
+        assert.equals(remainingBefore - 1, session.practiceRemaining(PRACTICE_GEN));
+
+        const reloadBundle = createLocalApi(new FlakyPlayerStore(adapter));
+        const reloaded = new GameSession();
+        reloaded.setRosterStore(new InMemoryRosterStore([]));
+        reloaded.setSaveService(new ApiSaveGateway(reloadBundle.api));
+        assert.isTrue(await reloaded.load());
+        assert.equals(expBefore + retried.gained, reloaded.lifeSkills.exp(PRACTICE_GEN, PRACTICE_SKILL));
         assert.equals(remainingBefore - 1, reloaded.practiceRemaining(PRACTICE_GEN));
     });
 
