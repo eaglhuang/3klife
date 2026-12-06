@@ -1,11 +1,15 @@
 {
   "schema": "gold-grain-rate.v1",
   "provisional": true,
-  "_comment": "包23 M2 黃金換糧草比率（PROG-2-10629）。金＝國家府庫黃金，糧＝府庫糧草。全部暫定，待 PM 裁決；戰爭、天災事件係數沿用 price-formula.provisional.json。",
+  "_comment": "包23 M2 黃金換糧草比率（PROG-2-10629，PROG-2-10923 拆分區間）。金＝國家府庫黃金，糧＝府庫糧草。全部暫定，待 PM 裁決；戰爭、天災事件係數沿用 price-formula.provisional.json。normalGrainPerGold＝平時行情（1 金可換糧數）；eventBounds＝事件期間（戰爭、戰後遞減、天災、豐收）的極端上下限，允許超出平時區間。",
   "baseGoldPerGrain": 0.1,
   "grainCategory": "food",
   "fluctuationAmplitude": 0.02,
-  "bounds": {
+  "normalGrainPerGold": {
+    "min": 8,
+    "max": 15
+  },
+  "eventBounds": {
     "min": 0.05,
     "max": 0.5
   }

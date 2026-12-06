@@ -296,5 +296,18 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         assert.equals(30, relief.state.personalGold.g2);
     });
 
+    suite.test('逐項糧草值（PROG-2-10923）：食材有 grainRate 時用品目值，無則退回全域比率', () => {
+        const food: PayrollFoodEntry[] = [
+            { product: { kind: 'food', itemId: 'cooking_brew' }, count: 2, policy: 'toGrain', grainRate: 18 },
+            { product: { kind: 'food', itemId: 'rice' }, count: 3, policy: 'toGrain' },
+        ];
+        const start = withTreasury(300, 0);
+        const result = runSeasonPayroll(baseInput({ food, state: start, roster: [] }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(2 * 18 + 3 * RATE, result.state.treasury.grain);
+        assert.equals(totalGold(start), totalGold(result.state));
+    });
+
     return suite;
 }

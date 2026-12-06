@@ -10,7 +10,7 @@
  * - 糧草薪水（PROG-2-10636）：roster.salaryGrain 由府庫糧草消耗（consumption: grain-salary）扣減，與黃金同批原子套用；
  *   糧草不足即與黃金不足同樣欠薪（扣忠誠、清貧旗標）。糧草見底另以 grainDepleted 旗標表達。
  */
-import { applyWalletDeltas, convertFoodToGrain } from './EconomyWalletModel';
+import { applyWalletDeltas, convertFoodToGrain, resolveFoodGrainRate } from './EconomyWalletModel';
 import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 
@@ -27,6 +27,8 @@ export interface PayrollFoodEntry {
     product: FoodProduct;
     count: number;
     policy: 'toGrain' | 'list' | 'keep';
+    /** 逐項糧草值（每單位 → 糧，取自市場品目 grainValue）；省略或非正整數時用 SeasonPayrollInput.foodToGrainRate。 */
+    grainRate?: number;
 }
 
 export interface PayrollRosterEntry {
@@ -119,7 +121,7 @@ export function runSeasonPayroll(input: SeasonPayrollInput): SeasonPayrollResult
             eventId: `${input.eventId}:food:${i}`,
             product: entry.product,
             count: entry.count,
-            rate: input.foodToGrainRate,
+            rate: resolveFoodGrainRate(entry.grainRate, input.foodToGrainRate),
             timestamp: input.timestamp,
         });
         if (!('batch' in conv)) return;
