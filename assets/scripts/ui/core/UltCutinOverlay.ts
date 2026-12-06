@@ -12,7 +12,7 @@
  */
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
 import { createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
-import { PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, computeSafeInsets, layoutCutinText } from '../../shared/cutin/cutinSupport';
+import { PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, collectFlashColors, computeSafeInsets, flashColorKey, layoutCutinText } from '../../shared/cutin/cutinSupport';
 import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
 const { ccclass } = _decorator;
@@ -158,7 +158,8 @@ interface OverlayParts {
   imageCur: { node: Node; sprite: Sprite; opacity: UIOpacity };
   imagePrev: { node: Node; sprite: Sprite; opacity: UIOpacity };
   dim: Solid;
-  flash: Solid;
+  /** 每種閃光色一個節點（建立時畫一次，之後只調透明度）；key = flashColorKey */
+  flash: Map<string, Solid>;
   burst: Solid;
   barTop: Node;
   barBottom: Node;
@@ -285,8 +286,10 @@ export class UltCutinDriver extends Component {
     const burstScale = burstScaleAt(s.burstProgress);
     p.burst.node.setScale(burstScale, burstScale, 1);
 
-    p.flash.paint(toColor(s.flashColor));
-    p.flash.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.flashAlpha)) * 255);
+    // 閃光：只有目前這個顏色的節點亮，其餘歸零；不重畫 Graphics（重畫會讓頂點 alpha 變 1，PROG-2-10829）
+    const flashKey = flashColorKey(s.flashColor);
+    const flashAlpha = Math.round(Math.max(0, Math.min(1, s.flashAlpha)) * 255);
+    for (const [key, layer] of p.flash) layer.opacity.opacity = key === flashKey ? flashAlpha : 0;
 
     // 黑邊：以邊緣為錨點，縮放 Y 即高度變化
     const barScale = Math.max(0, Math.min(1, s.letterbox));
@@ -324,7 +327,12 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   // 爆光基準半徑跟螢幕「高」走（不是寬），寬螢幕才不會被放大到蓋滿（PROG-2-10829）
   const burstSize = viewH;
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
-  const flash = makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+  const flash = new Map<string, Solid>();
+  for (const color of collectFlashColors(config)) {
+    const solid = makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+    solid.paint(toColor(color));
+    flash.set(flashColorKey(color), solid);
+  }
 
   const barMax = (config.letterboxMax ?? 44 / REFERENCE_HEIGHT) * viewH;
   const barTop = makeSolid(`${ULT_CUTIN_NODE}BarTop`, layer, viewW, barMax, 1);
@@ -407,7 +415,7 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   root.addChild(imageCur.node);
   if (placeholderParts) root.addChild(placeholderParts.node);
   root.addChild(burst.node);
-  root.addChild(flash.node);
+  for (const solid of flash.values()) root.addChild(solid.node);
   root.addChild(barTop.node);
   root.addChild(barBottom.node);
   root.addChild(textRoot);
