@@ -6,7 +6,7 @@ owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
 started_at: 2026-12-07T10:00:00+08:00
-doc_id: doc_task_3812
+doc_id: doc_task_3835
 ---
 
 # PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價

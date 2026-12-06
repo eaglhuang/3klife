@@ -57,7 +57,7 @@ export function createLifeProductStockSuite(): TestSuite {
     });
 
     suite.test('成品表：每技能一種，成品 id 與 itemId 規則', () => {
-        assert.equals(50, DEFAULT_LIFE_GOODS.size);
+        assert.equals(52, DEFAULT_LIFE_GOODS.size);
         const smithing = goodOfSkill('smithing');
         assert.equals('good_smithing', smithing?.id ?? '');
         assert.equals('ITEM_GOOD_COOKING_BREW', productItemIdOf('good_cooking_brew'));
