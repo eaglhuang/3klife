@@ -76,6 +76,8 @@
     },
     "bow": {
       "kind": "arrowTrail",
+      "impactShakePx": 5,
+      "impactShakeSec": 0.14,
       "_note": "弓兵：箭矢身後拖一條寬亮漸細尾跡＋閃光點，與既有箭矢 Sprite 同路徑同時間（flightSec 要一致）",
       "delaySec": 0,
       "durationSec": 0.5,
@@ -112,6 +114,8 @@
     },
     "charge": {
       "kind": "chargeRush",
+      "radialDustPuffs": 7,
+      "radialDustLenPx": 58,
       "sizeMul": 0.68,
       "alphaMul": 0.55,
       "_note": "騎兵：衝撞速度線＋腳下前方土黃揚塵扇形（一般混合，另一個 Graphics）＋命中星形閃光",

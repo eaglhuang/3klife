@@ -12,12 +12,14 @@
  */
 import { Color, Graphics, Label, Node, UIOpacity, UITransform, isValid, view } from 'cc';
 import { getBattleJuice, sampleSlam, ultDimAlpha, ultDimTotalSec, type SlamSample } from '../shared/BattleJuice';
+import { ultFlashAlphaAt } from '../shared/UltReleaseBeat';
 
 const DIM_NODE = 'CastJuiceDim';
 const SLAM_NODE = 'CastJuiceSlam';
+const FLASH_NODE = 'CastJuiceFlash';
 
 /** 播放統計（QA 與單元測試用，不影響畫面）。 */
-export const castJuiceStats = { dim: 0, slam: 0 };
+export const castJuiceStats = { dim: 0, slam: 0, flash: 0 };
 (globalThis as { __CAST_JUICE_FX__?: unknown }).__CAST_JUICE_FX__ = castJuiceStats;
 
 export class CastJuiceFx {
@@ -31,6 +33,13 @@ export class CastJuiceFx {
   private slamOpacity: UIOpacity | null = null;
   private slamT = -1;
   private readonly slamSample: SlamSample = { scale: 1, alpha: 0, active: false };
+  private flashNode: Node | null = null;
+  private flashG: Graphics | null = null;
+  private flashT = -1;
+  private flashSec = 0;
+  private flashW = 0;
+  private flashH = 0;
+  private flashAlpha = 0;
   private readonly color = new Color();
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {}
@@ -43,9 +52,44 @@ export class CastJuiceFx {
     if (text) this.playSlam(text, x, y + cfg.cast.ult.slam.offsetYPx);
   }
 
-  public get active(): boolean { return this.dimT >= 0 || this.slamT >= 0; }
+  /**
+   * 奧義 cut-in 結束的出手白閃（UltReleaseBeat）：全場白色矩形，第一幀拉到 alpha 再淡出；sec<=0 不做事。
+   * 只用一個節點重複使用；疊層在最上，但透明度低且很短，不擋點擊（Graphics 不接收事件）。
+   */
+  public playReleaseFlash(sec: number, alpha: number): void {
+    if (!(sec > 0) || !(alpha > 0)) return;
+    const parent = this.getParent();
+    if (!parent || !isValid(parent)) return;
+    if (!this.flashNode || !isValid(this.flashNode)) {
+      const n = new Node(FLASH_NODE);
+      n.layer = this.layer();
+      n.addComponent(UITransform);
+      this.flashG = n.addComponent(Graphics);
+      this.flashNode = n;
+    }
+    const n = this.flashNode;
+    if (n.parent !== parent) parent.addChild(n);
+    n.setSiblingIndex(parent.children.length - 1);
+    const tf = parent.getComponent(UITransform);
+    const vs = view.getVisibleSize();
+    this.flashW = (tf?.width || vs.width) * 1.3;
+    this.flashH = (tf?.height || vs.height) * 1.3;
+    this.flashSec = sec;
+    this.flashAlpha = alpha;
+    this.flashT = 0;
+    this.drawFlash(0);
+    n.active = true;
+    castJuiceStats.flash++;
+  }
+
+  public get active(): boolean { return this.dimT >= 0 || this.slamT >= 0 || this.flashT >= 0; }
 
   public update(dt: number): void {
+    if (this.flashT >= 0) {
+      this.flashT += dt > 0 ? dt : 0;
+      if (this.flashT >= this.flashSec || !this.flashG) this.stopFlash();
+      else this.drawFlash(ultFlashAlphaAt(this.flashT / this.flashSec, this.flashAlpha));
+    }
     if (this.dimT < 0 && this.slamT < 0) return;
     const cfg = getBattleJuice().cast.ult;
     const step = dt > 0 ? dt : 0;
@@ -64,9 +108,22 @@ export class CastJuiceFx {
   }
 
   public destroy(): void {
-    for (const n of [this.dimNode, this.slamNode]) if (n && isValid(n)) n.destroy();
+    for (const n of [this.dimNode, this.slamNode, this.flashNode]) if (n && isValid(n)) n.destroy();
     this.dimNode = null; this.dimG = null; this.dimT = -1;
+    this.flashNode = null; this.flashG = null; this.flashT = -1;
     this.slamNode = null; this.slamLabel = null; this.slamOpacity = null; this.slamT = -1;
+  }
+
+  private drawFlash(a: number): void {
+    const g = this.flashG;
+    if (!g) return;
+    this.color.set(255, 255, 255, Math.round(255 * a));
+    g.clear(); g.fillColor = this.color; g.rect(-this.flashW / 2, -this.flashH / 2, this.flashW, this.flashH); g.fill();
+  }
+
+  private stopFlash(): void {
+    this.flashT = -1;
+    if (this.flashNode && isValid(this.flashNode)) this.flashNode.active = false;
   }
 
   private playDim(): void {

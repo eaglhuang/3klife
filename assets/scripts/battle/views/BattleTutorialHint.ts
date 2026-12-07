@@ -5,6 +5,28 @@ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 /** 放招講完（④ 勝負）後，提示自己收掉的秒數：放完即消失、不霸佔畫面（PROG-2-10136） */
 export const TUTORIAL_HINT_AUTO_DISMISS_MS = 10000;
 
+/** 同畫面只允許一個提示：教學浮窗展開時，敵軍來襲等橫幅排隊（教學優先） */
+export interface LaneBannerItem { text: string; duration?: number }
+export interface LaneBannerQueueState { cardOpen: boolean; pending: LaneBannerItem | null }
+export type LaneBannerQueueEvent = { type: 'card'; open: boolean } | { type: 'banner'; item: LaneBannerItem };
+export interface LaneBannerQueueStep { state: LaneBannerQueueState; show: LaneBannerItem | null }
+
+export const INITIAL_LANE_BANNER_QUEUE: LaneBannerQueueState = { cardOpen: false, pending: null };
+
+/**
+ * 橫幅排隊純函式（不碰引擎）。
+ * - 浮窗展開中收到橫幅：只留最新一則排隊（舊的已過時），不顯示。
+ * - 浮窗收起（含縮成頁籤）：若有排隊中的橫幅，立即補上顯示。
+ */
+export function stepLaneBannerQueue(state: LaneBannerQueueState, event: LaneBannerQueueEvent): LaneBannerQueueStep {
+    if (event.type === 'card') {
+        if (event.open) return { state: { cardOpen: true, pending: state.pending }, show: null };
+        return { state: { cardOpen: false, pending: null }, show: state.pending };
+    }
+    if (state.cardOpen) return { state: { cardOpen: true, pending: event.item }, show: null };
+    return { state, show: event.item };
+}
+
 export class BattleTutorialHint {
     private readonly _guide = new FirstBattleOperationGuide();
     private _dismissTimer: ReturnType<typeof setTimeout> | null = null;

@@ -61,8 +61,8 @@ export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
     region: { x: 0, y: 0, width: 0.56, height: 1 },
     forbidden: [{ x: 0.3, y: 0.3, width: 0.45, height: 0.3 }],
     cards: [
-        { widthRatio: 0.34, minWidth: 360, maxWidth: 720, height: 248 },
-        { widthRatio: 0.26, minWidth: 360, maxWidth: 480, height: 308 },
+        { widthRatio: 0.34, minWidth: 360, maxWidth: 720, height: 124 },
+        { widthRatio: 0.26, minWidth: 360, maxWidth: 480, height: 154 },
     ],
     tabHintKeys: ['battle.guide.step.deploy'],
     blockedZone: { x: 0.2, y: 0.4, width: 0.35, height: 0.48 },

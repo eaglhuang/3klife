@@ -342,6 +342,11 @@ export class TurnFlowManager {
     if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));
   }
 
+  /** 結束回合前是否還有可做的事，決定第一次按下是否要二次確認（PROG-2-10878） */
+  public hasPendingPlayerActions(): boolean {
+    return this.ctx.ctrl?.hasPendingPlayerActions() ?? false;
+  }
+
   /** 結束回合鈕灰化／恢復（PROG-2-10557）；灰化沿用既有按鈕禁用樣式，點擊另由 onEndTurn 擋下 */
   private _syncEndTurnLock(): void {
     this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({ autoEndPending: this._autoEndPending, autoAdvancing: this._autoEndAdvancing }));
@@ -372,6 +377,8 @@ export class TurnFlowManager {
       case 'ok':
         c.deployRuntime?.showToast('請點擊棋盤上的空格放置武將');
         c.battleLogPanel?.append('武將準備出陣，等待選擇位置...');
+        // 立刻同步常駐提示與綠格脈動（PROG-2-10777）
+        this.bridge.refreshBattleViews();
         break;
       case 'already-deployed':
         c.deployRuntime?.showToast('武將已在戰場上！');

@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-06
+> 生成日期: 2026-12-07
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -249,3 +249,4 @@
 | `doc_spec_1567` | docs/遊戲規格文件/系統規格書/城市生活圈與跨城旅行規格書_包21.md | 城市生活圈與跨城旅行規格書（包 21 定案版） |
 | `doc_spec_1568` | docs/遊戲規格文件/系統規格書/傳承人物頁UI實作規格_e.md | 傳承人物頁 UI 實作規格（e） |
 | `doc_spec_1569` | docs/遊戲規格文件/系統規格書/學府與傳承情境定義表.md | 學府與傳承情境定義表 |
+| `doc_spec_1570` | docs/遊戲規格文件/系統規格書/學府培育心情季事件與期中達標規格書.md | 學府培育心情、每季隨機事件與期中達標規格書 |
