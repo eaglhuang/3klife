@@ -80,7 +80,7 @@ export function createGeneralSortieRulesSuite(): TestSuite {
         const src = read('assets/scripts/battle/views/TurnFlowManager.ts');
         const i = src.indexOf('if (c.ctrl?.isWaitingDuelPlacement)');
         const block = src.slice(i, src.indexOf('placeGeneralOnBoard(cell.lane, cell.depth)', i));
-        assert.isTrue(block.includes("if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast('主將只能從出兵口出陣'"));
+        assert.isTrue(block.includes("if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast(battleTr('battle.toast.sortie_only_gate', '主將只能從出兵口出陣'"));
         assert.isTrue(src.includes('ctrl.placeGeneralOnBoard(lane, 0)'), '自動代打也放出兵口');
     });
 

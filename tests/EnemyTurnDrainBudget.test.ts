@@ -7,7 +7,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING, enemyDrainMaxPollAttempts } from '../assets/scripts/battle/views/BattlePresentationTiming';
-import { battleTimeScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattleTimeScale, setEnemyTurnPlayback } from '../assets/scripts/battle/views/BattleTimeScale';
+import { battleTimeScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattleTimeScale, setEnemyTurnPlayback } from '../assets/scripts/core/systems/BattleTimeScale';
 import { ATTACK_IMPACT_SEC } from '../assets/scripts/battle/shared/AttackShotStyle';
 import { SKILL_CAST_TIMING } from '../assets/scripts/battle/shared/SkillCastPresentation';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';

@@ -21,6 +21,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { buildResultSections, RESULT_SECTION_TITLE, type ResultDetailRow, type ResultReliefView } from '../../shared/ResultDetailSections';
 import { currentScreenCssScale, readableText } from '../core/ReadableText';
 import type { ThemeService } from '../core/ThemeService';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 
 /** 結算畫面規格掛載的等待上限（毫秒，PROG-2-9404）：畫面規格或皮膚下載 404／卡住時不能讓玩家永遠看不到結果 */
 const RESULT_MOUNT_MAX_MS = 15000;
@@ -148,6 +150,12 @@ export class ResultPopupComposite extends CompositePanel {
     private _relief: ResultReliefView | null = null;
     /** 明細列節點池：結算窗重複使用，列節點只建一次，下一場重設文字（手機省節點） */
     private readonly _detailRows: Node[] = [];
+    /** 這次結算窗是否減少動態（開啟時讀一次，決定卡片彈入、標題回彈與明細淡入是否播放） */
+    private _reduceMotion = false;
+    /** 上一次排版實際使用的明細列數（逐列淡入只動這些列） */
+    private _activeRowCount = 0;
+    /** 本次逐列淡入的列透明度節點；點擊結算卡可跳過到全部顯示 */
+    private _revealRows: UIOpacity[] = [];
     /** 預載中的主將頭像（PROG-2-9427） */
     private _avatarPreload: { id: string; frame: Promise<SpriteFrame | null> } | null = null;
     /** 這次結算窗等著換上的主將頭像；null 表示沒有要等的 */
@@ -180,6 +188,7 @@ export class ResultPopupComposite extends CompositePanel {
         }
 
         this._description = result.description;
+        this._reduceMotion = loadReduceMotionPref();
         this._theme = await services().specLoader.getThemeService().catch(() => null);
         if (!this._isMounted) { this._showEmergencyCard(result); return; }
         // 第一行是勝負說明，放頭像旁大字；其餘明細分區排進捲動區（PROG-2-9424）
@@ -214,8 +223,41 @@ export class ResultPopupComposite extends CompositePanel {
         this._visible = true;
         this._writeDetails(this._details.markShown());
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
-        opacity.opacity = 0;
-        tween(opacity).to(0.3, { opacity: 255 }).start();
+        opacity.opacity = this._reduceMotion ? 255 : 0;
+        if (!this._reduceMotion) tween(opacity).to(0.3, { opacity: 255 }).start();
+        this._playRowReveal();
+    }
+
+    /**
+     * 明細列逐列淡入（結算演出）：每列依 planResultReveal 的延遲淡入；減少動態時直接顯示。
+     * 點結算卡任一處即跳過到全部顯示（_skipRowReveal）。
+     */
+    private _playRowReveal(): void {
+        this._revealRows = [];
+        const plan = planResultReveal(this._activeRowCount, this._reduceMotion);
+        for (let i = 0; i < this._activeRowCount; i++) {
+            const op = this._detailRows[i]?.getComponent(UIOpacity);
+            if (!op) continue;
+            Tween.stopAllByTarget(op);
+            if (plan.rowFadeSec <= 0) {
+                op.opacity = 255;
+                continue;
+            }
+            op.opacity = 0;
+            tween(op).delay(plan.rowDelays[i]).to(plan.rowFadeSec, { opacity: 255 }).start();
+            this._revealRows.push(op);
+        }
+    }
+
+    /** 點擊結算卡：逐列淡入還在跑就停掉，全部列直接顯示；沒有進行中的淡入時不做事 */
+    private _skipRowReveal(): void {
+        if (this._revealRows.length === 0) return;
+        for (const op of this._revealRows) {
+            if (!op.isValid) continue;
+            Tween.stopAllByTarget(op);
+            op.opacity = 255;
+        }
+        this._revealRows = [];
     }
 
     /**
@@ -500,6 +542,7 @@ export class ResultPopupComposite extends CompositePanel {
         }
         // 戰報重點收合時只有重點列（沒有展開的完整明細），量出內容高度讓明細區縮到剛好
         this._compactDetailHeight = hl && !this._detailExpanded ? this._measureDetailContent(content, used) : null;
+        this._activeRowCount = used;
         for (let i = used; i < this._detailRows.length; i++) this._detailRows[i].active = false;
         content.getComponent(Layout)?.updateLayout();
         this._applyDetailArea();
@@ -512,6 +555,7 @@ export class ResultPopupComposite extends CompositePanel {
             row = new Node(`DetailRow${index}`);
             row.layer = content.layer;
             row.addComponent(UITransform).setAnchorPoint(0.5, 0.5);
+            row.addComponent(UIOpacity);
             const bg = new Node('Bg');
             bg.layer = content.layer;
             bg.parent = row;
@@ -626,14 +670,20 @@ export class ResultPopupComposite extends CompositePanel {
 
     private _applyResultTone(resultType: BattleResult['resultType']): void {
         const tone = resultPopupTone(resultType);
+        // 減少動態：卡片不縮放、標題不回彈，直接定位（planResultReveal 依設定決定）
+        const plan = planResultReveal(0, this._reduceMotion, tone.celebrate);
         const card = this._binder?.getNode('Card');
         if (card) {
             // 只把頭像轉灰；卡片、阿米氣泡、明細底是深金風色塊，轉灰會變成低對比灰底（PROG-2-10322）
             for (const sprite of card.getComponentsInChildren(Sprite)) sprite.grayscale = tone.grayscale && this._isAvatarSprite(sprite.node);
             // 卡片隨遮罩淡入時微縮彈出，不是平平地浮現（PROG-2-9427）
             Tween.stopAllByTarget(card);
-            card.setScale(0.88, 0.88, 1);
-            tween(card).to(0.28, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+            if (plan.cardPopSec > 0) {
+                card.setScale(plan.cardPopFrom, plan.cardPopFrom, 1);
+                tween(card).to(plan.cardPopSec, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+            } else {
+                card.setScale(1, 1, 1);
+            }
         }
         this._hideAvatarWhilePending();
         const title = this._binder?.getLabel('TitleLabel');
@@ -642,7 +692,7 @@ export class ResultPopupComposite extends CompositePanel {
         title.color = new Color(r, g, b, 255);
         Tween.stopAllByTarget(title.node);
         title.node.setScale(1, 1, 1);
-        if (tone.celebrate) {
+        if (plan.titlePulse) {
             title.node.setScale(1.35, 1.35, 1);
             tween(title.node).to(0.35, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
         }
@@ -694,6 +744,13 @@ export class ResultPopupComposite extends CompositePanel {
         binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);
         binder.getButton('BtnAmiRetry')?.node.on(Button.EventType.CLICK, this._onClickAmiRetry, this);
         binder.getButton('BtnToggleDetail')?.node.on(Button.EventType.CLICK, this._onClickToggleDetail, this);
+        // 觸控按鈕最低 48px，版型高度較矮時補到下限（手指按得到）
+        for (const name of ['BtnBack', 'BtnToggleDetail', 'BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) {
+            const tf = binder.getButton(name)?.node.getComponent(UITransform);
+            if (tf) tf.setContentSize(tf.contentSize.width, touchButtonHeight(tf.contentSize.height));
+        }
+        // 點結算卡跳過明細逐列淡入（演出可跳過）
+        binder.getNode('Card')?.on(Node.EventType.TOUCH_END, this._skipRowReveal, this);
         this._applyDetailToggle();
         this._applyAmiCard();
         this._applyReplayVisibility();

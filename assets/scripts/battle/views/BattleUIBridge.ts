@@ -19,7 +19,7 @@ import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLi
 import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
 import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
-import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from './BattleTimeScale';
+import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
@@ -89,6 +89,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
 import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../shared/UltSfx';
+import { bindBattleEventSfx } from '../shared/BattleEventSfx';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
@@ -487,6 +488,8 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.RequestGeneralQuickView, this._onRequestGeneralQuickView.bind(this)),
       svc.event.on(EVENT_NAMES.UltimateSkillSelected,   this._onUltimateSkillSelected.bind(this)),
     );
+    // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
+    this.unsubs.push(bindBattleEventSfx(svc.event));
 
     // 節點事件：由 TurnFlowManager 回呼轉接
     bindNodeEvent(c.deployRuntime?.node, 'endTurn', externalHandlers.onEndTurn);
@@ -904,7 +907,7 @@ export class BattleUIBridge {
     if (unit) {
       const side = unit.faction === Faction.Player ? '我方' : '敵方';
       // 內部傷害來源代號換成中文說明，不認得的不顯示（PROG-2-9375）
-      const sourceLabel = battleDamageSourceLabel(data.damageSource);
+      const sourceLabel = battleDamageSourceLabel(data.damageSource, hlTranslate);
       const suffix = sourceLabel ? `（${sourceLabel}）` : '';
       const critLabel = data.isCrit ? '《暴擊》' : '';
       const shieldNote = shieldFb.blocked ? `（護盾吸收 ${data.damage - shieldFb.hpLoss}）` : '';
@@ -1418,25 +1421,25 @@ export class BattleUIBridge {
   /** 自身爆發開始／結束寫進戰報（SYS-SKILL-ULT-0001）；爆發 icon 待美術 */
   /** 團隊回復結算寫進戰報並刷新血條與狀態 icon（SYS-SKILL-ULT-0003） */
   private _onTeamRecovered(data: TeamRecoveredEvent): void {
-    const text = teamRecoverNoticeText(data, data.faction === Faction.Player);
+    const text = teamRecoverNoticeText(data, data.faction === Faction.Player, hlTranslate);
     if (text) this.appendLog(text);
     this.refreshBattleViews();
   }
 
   /** 敵方全體減益開始／結束寫進戰報（SYS-SKILL-ULT-0004） */
   private _onMassDebuffChanged(data: EnemyMassDebuffChangedEvent): void {
-    this.appendLog(enemyMassDebuffNoticeText(data, data.faction === Faction.Player));
+    this.appendLog(enemyMassDebuffNoticeText(data, data.faction === Faction.Player, hlTranslate));
     this.refreshBattleViews();
   }
 
   /** 全隊增益開始／結束寫進戰報（SYS-SKILL-ULT-0002） */
   private _onTeamAuraChanged(data: TeamAuraChangedEvent): void {
-    this.appendLog(teamAuraNoticeText(data, data.faction === Faction.Player));
+    this.appendLog(teamAuraNoticeText(data, data.faction === Faction.Player, hlTranslate));
     this.refreshBattleViews();
   }
 
   private _onSelfBurstChanged(data: SelfBurstChangedEvent): void {
-    this.appendLog(selfBurstNoticeText(data, data.faction === Faction.Player));
+    this.appendLog(selfBurstNoticeText(data, data.faction === Faction.Player, hlTranslate));
     this.refreshBattleViews();
   }
 
@@ -1882,7 +1885,7 @@ export class BattleUIBridge {
     if (data.result === 'player-win') playBattleAudio(BATTLE_AUDIO_CUE.battleVictory);
     else if (data.result === 'enemy-win') playBattleAudio(BATTLE_AUDIO_CUE.battleDefeat);
     setBattleBgmResult(data.result); // PROG-2-10134：戰場 BGM 換勝利／敗北曲，平手淡出
-    this.appendLog(battleEndLogLine(data.result));
+    this.appendLog(battleEndLogLine(data.result, hlTranslate));
     // 援兵改判要在戰報留一筆，玩家事後翻戰報才知道這場為什麼贏（PROG-2-10593）
     if (relief) this.appendLog(relief.summary);
     this.hideEnemyThinkingPanel();

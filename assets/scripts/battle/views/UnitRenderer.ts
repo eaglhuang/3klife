@@ -65,7 +65,7 @@ import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
-import { effectiveBattleScale, isBattlePaused } from "./BattleTimeScale";
+import { effectiveBattleScale, isBattlePaused } from "../../core/systems/BattleTimeScale";
 import { BattleScheduler } from "../shared/BattleScheduler";
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { WeatherFxLayer } from "./WeatherFxLayer";
@@ -85,7 +85,7 @@ import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
-import { loadJuicePrefs } from "../../core/systems/BattleSettingsView";
+import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
@@ -1139,7 +1139,10 @@ export class UnitRenderer extends Component {
     const liftPos = originalPos.clone();
     liftPos.y += this.unitHeight * 0.08;
     const spunEuler = new Vec3(originalEuler.x, originalEuler.y + 360, originalEuler.z + 16);
-    const pulseScale = new Vec3(originalScale.x * 1.05, originalScale.y * 1.03, originalScale.z * 1.05);
+    // 減少動態：不做縮放脈衝，只保留位移與旋轉（PROG-2-11088）
+    const pulseScale = loadReduceMotionPref()
+      ? originalScale.clone()
+      : new Vec3(originalScale.x * 1.05, originalScale.y * 1.03, originalScale.z * 1.05);
 
     Tween.stopAllByTarget(pulseNode);
     tween(spinNode)
@@ -1687,6 +1690,7 @@ export class UnitRenderer extends Component {
     glow.active = true;
     glow.setScale(1, 1, 1);
     opacity.opacity = 210;
+    if (loadReduceMotionPref()) return; // 減少動態：停在靜態光暈，不做呼吸脈動（PROG-2-11088）
     const half = Math.max(0.2, this.attackSurgeConfig.pulsePeriodSec / 2);
     tween(glow)
       .repeatForever(tween(glow)
