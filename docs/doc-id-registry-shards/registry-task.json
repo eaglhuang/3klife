@@ -19780,5 +19780,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11102.md",
     "title": "[PROG-2-11102] 戰場天氣小點改 Sprite 池",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4005",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11100.md",
+    "title": "[PROG-2-11100] 戰場五路對撞核心規則補鎖定測試",
+    "category": "task"
   }
 ]
