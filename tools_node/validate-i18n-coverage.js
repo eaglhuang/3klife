@@ -42,6 +42,12 @@ for (let i = 0; i < args.length; i++) {
 // ─────────────────────────── 掃描 .ts 中的 t() key ───────────────
 const T_CALL_RE = /\bthis\.t\(['"]([^'"]+)['"]/g;
 
+// 部分控制器的 this.t() 會在執行期自動加命名空間前綴（例：OathHallController 經 oathHallText() 查 `oathHall.<key>`），
+// 這裡依檔名補上前綴，避免把已存在的鍵誤報為缺漏。
+const KEY_PREFIX_BY_FILE = {
+    'OathHallController.ts': 'oathHall.',
+};
+
 /** Strip single-line and block comments from TypeScript source */
 function stripComments(src) {
     // Remove block comments /* ... */
@@ -63,10 +69,11 @@ function collectKeysFromDir(dir) {
             } else if (entry.isFile() && entry.name.endsWith('.ts')) {
                 const raw = fs.readFileSync(full, 'utf8');
                 const src = stripComments(raw);
+                const prefix = KEY_PREFIX_BY_FILE[entry.name] || '';
                 let m;
                 T_CALL_RE.lastIndex = 0;
                 while ((m = T_CALL_RE.exec(src)) !== null) {
-                    keys.add(m[1]);
+                    keys.add(prefix + m[1]);
                 }
             }
         }
