@@ -57,9 +57,17 @@ export interface WeatherFxConfig {
   tiers: Record<WeatherFxTier, { countScale: number; stepIntervalSec: number }>;
   weathers: Record<string, Partial<Omit<WeatherFxSpec, 'stepIntervalSec'>>>;
   smallScreen: WeatherSmallScreenRule | null;
+  /** 單一天氣各類粒子同時存在的上限（PROG-2-11010：由 json 設定，缺欄位用下方常數） */
+  limits: WeatherFxLimits;
+  /** 玩家開「減少動態」時的降量規則 */
+  reduceMotion: WeatherReduceMotionRule;
 }
 
-/** 單一天氣同時存在的粒子數硬上限（資料填再大也不超過，保手機記憶體與 CPU） */
+export interface WeatherFxLimits { maxStreaks: number; maxDots: number; maxBlobs: number; maxRipples: number }
+/** 減少動態：粒子數再乘 countScale、推進間隔至少 stepIntervalSec（種類、顏色、密度分布不變，只降配置與重繪成本） */
+export interface WeatherReduceMotionRule { countScale: number; stepIntervalSec: number }
+
+/** 單一天氣同時存在的粒子數預設上限（json 的 limits 沒填時用；資料填再大也不超過上限，保手機記憶體與 CPU） */
 export const WEATHER_FX_MAX_STREAKS = 140;
 export const WEATHER_FX_MAX_DOTS = 100;
 export const WEATHER_FX_MAX_BLOBS = 10;
@@ -115,6 +123,11 @@ export function wrapInto(v: number, half: number): number {
   if (v < -half) return v + 2 * half;
   return v;
 }
+
+const DEFAULT_LIMITS: WeatherFxLimits = {
+  maxStreaks: WEATHER_FX_MAX_STREAKS, maxDots: WEATHER_FX_MAX_DOTS, maxBlobs: WEATHER_FX_MAX_BLOBS, maxRipples: WEATHER_FX_MAX_RIPPLES,
+};
+const DEFAULT_REDUCE_MOTION: WeatherReduceMotionRule = { countScale: 0.5, stepIntervalSec: 1 / 30 };
 
 const DEFAULT_TIERS: WeatherFxConfig['tiers'] = {
   high: { countScale: 1, stepIntervalSec: 0 },
@@ -214,7 +227,31 @@ export function parseWeatherFxConfig(raw: unknown): WeatherFxConfig | null {
       blobs: parseBlobs(entry.blobs), ripples: parseRipples(entry.ripples), flash: parseFlash(entry.flash),
     };
   }
-  return { seed: Math.floor(num(raw.seed, 1)), tiers, weathers, smallScreen: parseSmallScreen(raw.smallScreen) };
+  return {
+    seed: Math.floor(num(raw.seed, 1)), tiers, weathers, smallScreen: parseSmallScreen(raw.smallScreen),
+    limits: parseLimits(raw.limits), reduceMotion: parseReduceMotion(raw.reduceMotion),
+  };
+}
+
+/** 上限至少 1（0 以下或非數字回預設），避免設定填錯整類粒子消失 */
+function parseLimits(v: unknown): WeatherFxLimits {
+  const lim = (x: unknown, d: number): number => {
+    const n = Math.floor(num(x, d));
+    return n >= 1 ? n : d;
+  };
+  const r = isRec(v) ? v : {};
+  return {
+    maxStreaks: lim(r.maxStreaks, DEFAULT_LIMITS.maxStreaks), maxDots: lim(r.maxDots, DEFAULT_LIMITS.maxDots),
+    maxBlobs: lim(r.maxBlobs, DEFAULT_LIMITS.maxBlobs), maxRipples: lim(r.maxRipples, DEFAULT_LIMITS.maxRipples),
+  };
+}
+
+function parseReduceMotion(v: unknown): WeatherReduceMotionRule {
+  const r = isRec(v) ? v : {};
+  return {
+    countScale: Math.min(1, Math.max(0, num(r.countScale, DEFAULT_REDUCE_MOTION.countScale))),
+    stepIntervalSec: Math.max(0, num(r.stepIntervalSec, DEFAULT_REDUCE_MOTION.stepIntervalSec)),
+  };
 }
 
 function parseSmallScreen(v: unknown): WeatherSmallScreenRule | null {
@@ -251,23 +288,28 @@ export function weatherFxTierFor(isMobile: boolean, forced?: string | null): Wea
 }
 
 /** 依天氣代碼與畫質取規格；沒有這種天氣或沒有任何效果回傳 null */
-export function resolveWeatherFxSpec(config: WeatherFxConfig, weather: string, tier: WeatherFxTier): WeatherFxSpec | null {
+export function resolveWeatherFxSpec(
+  config: WeatherFxConfig, weather: string, tier: WeatherFxTier, options?: { reduceMotion?: boolean },
+): WeatherFxSpec | null {
   const entry = config.weathers[weather];
   if (!entry) return null;
   const t = config.tiers[tier];
+  const rm = options?.reduceMotion === true ? (config.reduceMotion ?? DEFAULT_REDUCE_MOTION) : null;
+  const lim = config.limits ?? DEFAULT_LIMITS;
+  const scale = t.countScale * (rm ? rm.countScale : 1);
   const scaled = <T extends { count: number }>(s: T | null | undefined, cap: number): T | null => {
     if (!s) return null;
-    const count = Math.min(cap, Math.max(1, Math.round(s.count * t.countScale)));
+    const count = Math.min(cap, Math.max(1, Math.round(s.count * scale)));
     return { ...s, count };
   };
   const spec: WeatherFxSpec = {
     tint: entry.tint ?? null,
-    streaks: scaled(entry.streaks, WEATHER_FX_MAX_STREAKS),
-    dots: scaled(entry.dots, WEATHER_FX_MAX_DOTS),
-    blobs: scaled(entry.blobs, WEATHER_FX_MAX_BLOBS),
-    ripples: scaled(entry.ripples, WEATHER_FX_MAX_RIPPLES),
+    streaks: scaled(entry.streaks, lim.maxStreaks),
+    dots: scaled(entry.dots, lim.maxDots),
+    blobs: scaled(entry.blobs, lim.maxBlobs),
+    ripples: scaled(entry.ripples, lim.maxRipples),
     flash: entry.flash ?? null,
-    stepIntervalSec: t.stepIntervalSec,
+    stepIntervalSec: rm ? Math.max(t.stepIntervalSec, rm.stepIntervalSec) : t.stepIntervalSec,
   };
   return spec.tint || spec.streaks || spec.dots || spec.blobs || spec.ripples || spec.flash ? spec : null;
 }
@@ -443,4 +485,58 @@ export function stepFlash(st: FlashState, spec: WeatherFlashSpec, dt: number): n
     return 0;
   }
   return spec.alpha * flashEnvelope(st.elapsed / spec.durationSec);
+}
+
+// ─── 繪製成本控制（PROG-2-11010）────────────────────────────────────────────────
+
+/** 低於此透明度（約 1/255）肉眼不可見，不送進 Graphics */
+export const WEATHER_MIN_VISIBLE_ALPHA = 0.004;
+/** 線條夾制後短於此像素視為一個點，不畫 */
+export const WEATHER_MIN_STREAK_PX = 0.5;
+
+/** 線條夾制後的可見長度（頭在可視區內，尾巴夾進可視區；不配置新物件） */
+export function streakVisibleLength(p: StreakParticle, dx: number, dy: number, hw: number, hh: number): number {
+  const tx = clampToHalf(p.x - dx * p.len, hw);
+  const ty = clampToHalf(p.y - dy * p.len, hh);
+  return Math.hypot(p.x - tx, p.y - ty);
+}
+
+/**
+ * 把「畫得出來」的線條依透明度檔位分到 3 個池化索引陣列（呼叫端重用同一組陣列，每步不配置）。
+ * 剔除：整檔透明度不可見、夾制後長度趨近 0。回傳要畫的線條總數。
+ */
+export function collectStreaksByTone(ps: WeatherParticles, spec: WeatherStreakSpec, hw: number, hh: number, out: number[][]): number {
+  for (let i = 0; i < out.length; i++) out[i].length = 0;
+  const { dx, dy } = streakDirection(spec.angleDeg);
+  let total = 0;
+  for (let i = 0; i < ps.streaks.length; i++) {
+    const p = ps.streaks[i];
+    const tone = Math.min(2, Math.max(0, p.tone));
+    if (streakAlphaForTone(spec, tone) < WEATHER_MIN_VISIBLE_ALPHA) continue;
+    if (streakVisibleLength(p, dx, dy, hw, hh) < WEATHER_MIN_STREAK_PX) continue;
+    out[tone].push(i);
+    total++;
+  }
+  return total;
+}
+
+/** 小點目前是否值得畫（透明度肉眼可見） */
+export function isDotDrawable(spec: WeatherDotSpec, p: DotParticle): boolean {
+  return dotAlphaNow(spec, p) >= WEATHER_MIN_VISIBLE_ALPHA;
+}
+
+/** 霧團中心與半尺寸是否與可視區相交（相交才更新節點、才啟用） */
+export function isBlobOnScreen(p: BlobParticle, hw: number, hh: number): boolean {
+  return Math.abs(p.x) < hw + p.size / 2 && Math.abs(p.y) < hh + (p.size * 0.6) / 2;
+}
+
+/** 一步重繪的圖元數估算（Graphics 路徑段、填色、描邊與霧團節點），供降量前後對照與測試 */
+export interface WeatherDrawLoad { segments: number; fills: number; strokes: number; blobNodes: number; total: number }
+export function weatherDrawLoad(spec: WeatherFxSpec): WeatherDrawLoad {
+  const segments = spec.streaks?.count ?? 0;
+  const dots = spec.dots?.count ?? 0;
+  const fills = dots * (spec.dots?.halo ? 2 : 1);
+  const strokes = (spec.streaks ? 3 : 0) + (spec.ripples?.count ?? 0);
+  const blobNodes = spec.blobs?.count ?? 0;
+  return { segments, fills, strokes, blobNodes, total: segments + fills + strokes + blobNodes };
 }
