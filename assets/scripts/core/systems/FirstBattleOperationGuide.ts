@@ -5,7 +5,7 @@ export interface OperationHint { message: string; target: string; key?: string; 
 export const OPERATION_GUIDE = {
     deploy: { key: 'battle.guide.step.deploy', message: '① 部署：從左側選一張兵種卡，拖到我方底線中路格放下。糧或兵不夠、條件未達的卡派不出去，點一下會說明缺什麼。', target: 'TigerTallyRoot' },
     clash: { key: 'battle.guide.step.clash', message: '② 看軍勢：按「結束回合」推進部隊，接觸敵軍自動交鋒；留意雙方血條，兵力多的一方占上風。', target: 'EndTurnBtn' },
-    ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP。蓄滿後，「奧義」鈕會變成「發動」，點它再選技能與目標。', target: 'UltimateBtn' },
+    ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺累積 SP，蓄滿後「奧義」鈕變「發動」，點它再選技能與目標。', target: 'UltimateBtn' },
     victory: { key: 'battle.guide.step.victory', message: '④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。', target: 'EndTurnBtn' },
     retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：點上方「退出」，到設定按「撤退（判定戰敗）」並確認。嫌吵可在設定開「減少動態」。', target: 'BattleHudScreen_div_12' },
     tile: { key: 'battle.guide.step.tile', message: '⑥ 格子倍數：紫為減益（÷），綠為生命增益（×），橘紅為攻擊增益（×）；點有標記且空著的格子可看說明。', target: 'BattleHudScreen_div_12' },

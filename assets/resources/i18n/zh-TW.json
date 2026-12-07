@@ -470,7 +470,7 @@
   "battle.guide.resume": "展開教學",
   "battle.guide.step.deploy": "① 部署：從左側選一張兵種卡，拖到我方底線中路格放下。糧或兵不夠、條件未達的卡派不出去，點一下會說明缺什麼。",
   "battle.guide.step.clash": "② 看軍勢：按「結束回合」推進部隊，接觸敵軍自動交鋒；留意雙方血條，兵力多的一方占上風。",
-  "battle.guide.step.ultimate": "③ 放招：擊殺敵人累積 SP。蓄滿後，「奧義」鈕會變成「發動」，點它再選技能與目標。",
+  "battle.guide.step.ultimate": "③ 放招：擊殺累積 SP，蓄滿後「奧義」鈕變「發動」，點它再選技能與目標。",
   "battle.guide.step.victory": "④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。",
   "battle.guide.step.retreat": "⑤ 撤退：點上方「退出」，到設定按「撤退（判定戰敗）」並確認。嫌吵可在設定開「減少動態」。",
   "battle.guide.step.stalemate": "⑤ 提示：再守幾回合敵軍就會退兵，算我方獲勝。想快點結束，可點「退出」，再於設定撤退（判定戰敗）。",
