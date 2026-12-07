@@ -4,7 +4,7 @@ import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipNam
 import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
 import { sampleChargePose } from '../shared/SkillCastPresentation';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
-import { UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationConfig';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { loadSkeletonData } from './SpineSharedAtlas';
@@ -14,6 +14,7 @@ import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCo
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
 const DUEL_SIDELINE_GAP = 70;
 import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
+import { computeSquadDisplayCount, denseSquadTargetScale, isSquadCrowded, stepSquadScale } from '../shared/DenseSquad';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
 
 /**
@@ -47,6 +48,10 @@ interface Entry {
   followers: Node[];
   /** 目前要顯示的人數（含帶頭者），由呼叫端依兵力決定。 */
   members: number;
+  /** 密集小隊（PROG-2-10978）：隊員站位縮放（1 = 正常，擁擠時往 crowdedScale 收），每幀平滑追目標；只影響畫面站位。 */
+  squadScale: number;
+  /** 實際顯示人數（含帶頭者）＝血量人數經擁擠上限後的結果。 */
+  shown: number;
   /** 受擊回饋進行中的狀態（PROG-2-9401）；結束後為 null。只疊加在畫面位置與顏色上，不碰移動與動作狀態。 */
   /** frame：受擊後第幾格；holdEnd：全白停留最後一格時的 elapsed（PROG-2-9483） */
   hit: { elapsed: number; amplitude: number; flash: boolean; push: number; frame: number; holdEnd: number; curve: HitFlashCurve | null } | null;
@@ -189,18 +194,20 @@ export class SpineUnitOverlay {
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
     private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner) { ensureHitFlashCurve(); }
 
-  public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1): boolean {
+  public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1, crowd = 0): boolean {
     this.pendingRemovals.delete(id);
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
     if (!entry.node && !entry.loading) this.load(id, entry);
     entry.visible = visible;
     entry.members = members;
+    entry.squadScale = stepSquadScale(entry.squadScale, denseSquadTargetScale(crowd, DENSE_SQUAD_TUNING), dt, DENSE_SQUAD_TUNING);
+    entry.shown = computeSquadDisplayCount(members, isSquadCrowded(entry.squadScale, DENSE_SQUAD_TUNING), DENSE_SQUAD_TUNING);
     if (!this.duel?.ids.includes(id)) entry.core.follow({ x, y }, moving, dt);
     return !!entry.node?.isValid;
   }
@@ -335,7 +342,7 @@ export class SpineUnitOverlay {
       if (!entry.node?.isValid) continue;
       const footY = entry.core.footY();
       put(entry.node, footY);
-      entry.followers.forEach((node, i) => { if (node.isValid && node.active) put(node, footY + (entry.config.squad?.[i]?.y ?? 0)); });
+      entry.followers.forEach((node, i) => { if (node.isValid && node.active) put(node, footY + (entry.config.squad?.[i]?.y ?? 0) * entry.squadScale); });
     }
     items.length = count;
     items.sort((a, b) => b.y - a.y); // 穩定排序：同高度維持先後，避免來回跳
@@ -687,14 +694,14 @@ export class SpineUnitOverlay {
       const followerSkel = skeletonOf(follower);
       if (!slot || !follower.isValid || !followerSkel) return;
       const memberLanding = this.landingSample(entry, i + 1);
-      follower.active = node.active && i < entry.members - 1 && memberLanding.visible;
+      follower.active = node.active && i < entry.shown - 1 && memberLanding.visible;
       const pos = node.position;
       // 站位以「面向的後方」為準，所以 x 要跟著朝向翻面
       // pos 已含抖動偏移與帶頭者起伏；起伏換成隊員自己相位的，才是錯開的集體走路
       const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, gait.bobPx, gait.footfallIntervalSec) - leaderBob : 0;
       // 漂流：隊員各自錯開相位，沉浮不同步才像一群人在水裡掙扎；pos 已含帶頭者的沉浮，這裡換成自己的
       const memberDrift = entry.drift ? floodDriftSample(entry.drift.t, slot.phase + 0.25 * (i + 1)) : null;
-      follower.setPosition(pos.x - slot.x * state.facing, pos.y + slot.y + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
+      follower.setPosition(pos.x - slot.x * entry.squadScale * state.facing, pos.y + slot.y * entry.squadScale + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
       const memberTilt = memberDrift?.angle ?? 0;
       setTilt(follower, memberTilt);
       if (flashChanged) this.setSkeletonFlash(followerSkel, flash, entryBaseColor(entry));
@@ -742,9 +749,9 @@ export class SpineUnitOverlay {
     if (landingCrossed(prev, now)) this.onLanding(id, x, y, true);
     entry.followers.forEach((follower, i) => {
       const slot = entry.config.squad?.[i];
-      if (!slot || i >= entry.members - 1) return;
+      if (!slot || i >= entry.shown - 1) return;
       const delay = memberDeployDelay(i + 1);
-      if (landingCrossed(prev - delay, now - delay)) this.onLanding?.(id, x - slot.x * state.facing, y + slot.y, false);
+      if (landingCrossed(prev - delay, now - delay)) this.onLanding?.(id, x - slot.x * entry.squadScale * state.facing, y + slot.y * entry.squadScale, false);
     });
   }
 
@@ -764,7 +771,7 @@ export class SpineUnitOverlay {
       const slot = entry.config.squad?.[i];
       if (!slot || !follower.isValid || !follower.active) return;
       if (dustBeatsFor(prev, state.animationSpeed, dt, slot.phase * state.clip.duration, interval) > 0) {
-        this.onFootfall?.(id, x - slot.x * state.facing, y + slot.y, state.facing, false);
+        this.onFootfall?.(id, x - slot.x * entry.squadScale * state.facing, y + slot.y * entry.squadScale, state.facing, false);
       }
     });
   }

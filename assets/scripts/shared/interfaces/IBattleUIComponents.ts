@@ -29,6 +29,8 @@ export interface IBattleHUDLike {
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     playerSpBarNode: Node | null;
     enemySpBarNode: Node | null;
+    /** 敵將頭像節點（敵方奧義預告圈對準用）；舊 HUD 不實作 */
+    readonly enemyPortraitNode?: Node | null;
     showPersistentStatus(msg: string): void;
     clearPersistentStatus(): void;
     clearSceneGambitBadge(): void;

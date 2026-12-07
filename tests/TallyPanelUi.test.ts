@@ -5,6 +5,8 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     TALLY_FRAME_TIER_IDS,
+    TALLY_RAINBOW_PERIOD_SEC,
+    tallyRainbowTint,
     resolveTallyFrameTier,
     tallyFrameTierRank,
     validateTallyFrameTiers,
@@ -45,6 +47,8 @@ import { placeTallyPeek } from '../assets/scripts/core/systems/TallyPeekLayout';
 import type { DeployShortfall } from '../assets/scripts/core/systems/SortieDeployScripts';
 import {
     QA_MIXED_TALLY_SPECS,
+    parseQaTallyPage,
+    qaMixedPageSpecIndexes,
     applyQaMixedShortfall,
     buildQaMixedTallyCards,
     parseQaTallyMode,
@@ -424,6 +428,42 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.equals(7, TALLY_FRAME_TIER_IDS.filter((id) => tiers.includes(id)).length);
         QA_MIXED_TALLY_SPECS.forEach((spec, i) => assert.equals(spec.frameTier, tiers[i]));
         assert.equals(7, new Set(cards.map((card) => card.uid)).size);
+    });
+
+    suite.test('QA mixed 輪播：兩頁各 4 格、合起來涵蓋七階，兵種逐格對齊手牌（PROG-2-11007）', () => {
+        const theme = readJson('assets/resources/ui-spec/tiger-tally-card-theme.json') as TallyCardTheme;
+        const hand = ['cavalry', 'infantry', 'shield', 'archer'];
+        const seen = new Set<string>();
+        for (const page of [0, 1]) {
+            const cards = buildQaMixedTallyCards(hand, page);
+            assert.equals(4, cards.length);
+            assert.equals(hand.join(','), cards.map((c) => c.troopType).join(','));
+            for (const c of cards) seen.add(resolveTallyFrameTier(theme.frameTierRules, c.quality, c.stars ?? 1));
+        }
+        assert.equals(TALLY_FRAME_TIER_IDS.join(','), TALLY_FRAME_TIER_IDS.filter((id) => seen.has(id)).join(','));
+        assert.equals(JSON.stringify([3, 4, 5, 6]), JSON.stringify(qaMixedPageSpecIndexes(1)));
+        assert.equals(JSON.stringify([0, 1, 2, 3]), JSON.stringify(qaMixedPageSpecIndexes(2)));
+        assert.equals(7, buildQaMixedTallyCards().length);
+        assert.equals(1, parseQaTallyPage('?qaTallyPage=1'));
+        assert.equals(0, parseQaTallyPage('?qaTallyPage=9'));
+        assert.equals(0, parseQaTallyPage(null));
+    });
+
+    suite.test('彩階描邊：色相隨時間循環、週期一圈、光暈錯開、非法輸入不炸（PROG-2-11007）', () => {
+        const a = tallyRainbowTint(0);
+        assert.equals(255, a[3]);
+        assert.equals(a.join(','), tallyRainbowTint(TALLY_RAINBOW_PERIOD_SEC).join(','));
+        assert.isTrue(a.join(',') !== tallyRainbowTint(1).join(','));
+        assert.isTrue(a.join(',') !== tallyRainbowTint(0, 0.5).join(','));
+        const seen = new Set<string>();
+        for (let t = 0; t < TALLY_RAINBOW_PERIOD_SEC; t += 0.125) {
+            const c = tallyRainbowTint(t);
+            assert.isTrue(c.every((n) => n >= 0 && n <= 255 && Number.isInteger(n)));
+            seen.add(c.join(','));
+        }
+        assert.isTrue(seen.size >= 24);
+        assert.equals(a.join(','), tallyRainbowTint(Number.NaN).join(','));
+        assert.isTrue(tallyRainbowTint(-1).every((n) => n >= 0 && n <= 255));
     });
 
     suite.test('QA 驗收資料：qaTally 參數解析（mixed／basic／off）', () => {
