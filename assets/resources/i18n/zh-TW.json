@@ -3535,6 +3535,7 @@
   "life.street_first.not_target": "{0}正在忙，不是這次要找的人。",
   "life.street_entry.label": "出去逛逛",
   "life.street_entry.locked_hint": "打完第一場戰鬥，就能出去逛逛大街了。",
+  "life.street_entry.locked_season": "再過一陣子，到第 {0} 季就能出去逛逛大街了。",
   "life.street_entry.not_target": "{0}正在忙，不是這次要找的人。",
   "life.encounter.not_applied": "銀兩不足，這次的相遇沒有生效。",
   "life.find.name.zhangfei": "張飛",
