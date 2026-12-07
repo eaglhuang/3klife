@@ -19560,7 +19560,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3856",
+    "id": "doc_task_3855",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10886.md",
+    "title": "[PROG-2-10886] 名將專屬殼戰法前 5 條落地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3857",
+    "path": "docs/tasks/PROG-2-10889_task.md",
+    "title": "PROG-2-10889 擊殺時 SP 飛入",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3861",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10926.md",
     "title": "[PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動）",
     "category": "task"

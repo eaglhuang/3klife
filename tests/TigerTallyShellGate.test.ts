@@ -1,7 +1,8 @@
 /**
  * TigerTallyShellGate — 殼戰法不可施放（PROG-2-0933，QA 提醒）
  *
- * TRP-15 的 23 條殼 profile 效果尚未實作，必須擋下施放：不扣 SP、不改敵方血量。
+ * TRP-15 的殼 profile（PROG-2-10886 後為 21 條）效果尚未實作，必須擋下施放：不扣 SP、不改敵方血量。
+ * 範例改用虎痴符（尚為殼）；神威符、都督符已實作，見 TallyShellActiveEffects.test.ts。
  * 用真實 BattleController 跑完整回合；同場景的已實作虎符戰法當正向對照，確認閘門沒有誤擋。
  *
  * Unity 對照：像技能按鈕的 interactable 條件，效果腳本沒掛上時按鈕本身就不能按。
@@ -54,7 +55,7 @@ export function createTigerTallyShellGateSuite(): TestSuite {
     const suite = new TestSuite('TigerTallyShellGate (殼戰法不可施放 PROG-2-0933)');
 
     suite.test('isBattleSkillImplemented：殼為 false，已實作與查無 profile 的 id 為 true', () => {
-        assert.isFalse(isBattleSkillImplemented('tally-shen-wei'));
+        assert.isFalse(isBattleSkillImplemented('tally-hu-chi'));
         assert.isTrue(isBattleSkillImplemented('tally-defense-pierce'));
         assert.isTrue(isBattleSkillImplemented('no-such-skill'));
     });
@@ -63,7 +64,7 @@ export function createTigerTallyShellGateSuite(): TestSuite {
         const { ctrl, player, enemies } = setup();
         const hpBefore = enemies.reduce((sum, troop) => sum + troop.currentHp, 0);
 
-        const applied = ctrl.triggerPlayerBattleSkill('tally-shen-wei', SkillSourceType.TigerTally);
+        const applied = ctrl.triggerPlayerBattleSkill('tally-hu-chi', SkillSourceType.TigerTally);
         assert.isFalse(applied, '殼戰法不應施放成功');
         assert.equals(player.maxSp, player.currentSp, '未施放時 SP 不應被重置');
 

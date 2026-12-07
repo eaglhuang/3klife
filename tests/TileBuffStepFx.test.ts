@@ -1,5 +1,5 @@
 // PROG-2-10926：部隊踏入 buff 格的格面回饋（光環、粒子、倍數跳動）時間軸與設定檔契約（headless，run-cli suite）
-import { REDUCE_MOTION_KEY, parseReduceMotion, readReduceMotionPref } from '../assets/scripts/core/systems/BattleSettingsView';
+import { REDUCE_MOTION_KEY, loadReduceMotionPref, parseReduceMotion } from '../assets/scripts/core/systems/BattleSettingsView';
 import {
   DEFAULT_TILE_BUFF_STEP_FX_CONFIG,
   acquirePoolSlot,
@@ -263,19 +263,24 @@ export function createTileBuffStepFxSuite(): TestSuite {
         assert.equals(1, slots.length);
     });
 
-    suite.test('減少動態：readReduceMotionPref 讀 localStorage 3klife.reduceMotion（1 → 略過特效，其餘 → 播放）', () => {
+    suite.test('減少動態：loadReduceMotionPref 讀 localStorage 3klife.reduceMotion（1 → 略過特效，其餘 → 播放）', () => {
         const g = globalThis as { localStorage?: unknown };
         const saved = g.localStorage;
         const store = new Map<string, string>();
         g.localStorage = { getItem: (k: string) => (store.has(k) ? store.get(k)! : null) };
         try {
-            assert.isFalse(readReduceMotionPref(), '沒存值預設播放');
+            assert.isFalse(loadReduceMotionPref(), '沒存值預設播放');
             store.set('3klife.reduceMotion', '1');
-            assert.isTrue(readReduceMotionPref());
+            assert.isTrue(loadReduceMotionPref());
             store.set('3klife.reduceMotion', '0');
-            assert.isFalse(readReduceMotionPref());
+            assert.isFalse(loadReduceMotionPref());
+            store.set('3klife.reduceMotion', 'true');
+            assert.isTrue(loadReduceMotionPref(), "'true' 也開啟");
+            store.delete('3klife.reduceMotion');
+            store.set('3klife.juicePrefs', JSON.stringify({ reduceMotion: true }));
+            assert.isTrue(loadReduceMotionPref(), '打擊感偏好的 reduceMotion 也算開啟（與擊殺 SP 飛入同一入口）');
             g.localStorage = { getItem: () => { throw new Error('denied'); } };
-            assert.isFalse(readReduceMotionPref(), '讀取丟例外時視為關閉減少動態');
+            assert.isFalse(loadReduceMotionPref(), '讀取丟例外時視為關閉減少動態');
         } finally {
             g.localStorage = saved;
         }

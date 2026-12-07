@@ -8,6 +8,7 @@
  */
 
 import { JUICE_PREFS_KEY, parseJuicePrefs, type JuicePrefs } from '../../battle/shared/BattleJuice';
+import { readReduceMotionPref } from '../../battle/shared/KillSpFlyPlan';
 
 /** 音訊偏好（存在 localStorage，跨場景沿用） */
 export interface AudioPrefs {
@@ -30,23 +31,14 @@ export function parseAudioPrefs(raw: string | null | undefined): AudioPrefs {
 }
 
 /**
- * 減少動態偏好（PROG-2-10926；與音訊偏好同屬戰場設定，存 localStorage）。
+ * 減少動態偏好的獨立旗標（PROG-2-10926／10942 共用）：localStorage 的 3klife.reduceMotion。
  * 只有明確存成 '1' 或 'true' 才開啟；缺值、空字串或亂寫一律關閉。
+ * 讀取統一走 loadReduceMotionPref（下方），特效不要自己直接讀這把 key。
  */
 export const REDUCE_MOTION_KEY = '3klife.reduceMotion';
 
 export function parseReduceMotion(raw: string | null | undefined): boolean {
     return raw === '1' || raw === 'true';
-}
-
-/** 讀偏好；讀不到 localStorage（部分 preview 環境）時視為關閉 */
-export function readReduceMotionPref(): boolean {
-    try {
-        const storage = (globalThis as { localStorage?: Storage }).localStorage;
-        return parseReduceMotion(storage?.getItem(REDUCE_MOTION_KEY) ?? null);
-    } catch {
-        return false;
-    }
 }
 
 /** 翻譯函式（services().i18n.t 的形狀）；單元測試不給就用繁中預設字 */
@@ -83,6 +75,20 @@ export function loadJuicePrefs(): JuicePrefs {
         return parseJuicePrefs((globalThis as any)?.localStorage?.getItem(JUICE_PREFS_KEY) ?? null);
     } catch {
         return parseJuicePrefs(null);
+    }
+}
+
+/**
+ * 讀玩家的「減少動態」偏好（全戰場特效共用的唯一入口）：
+ * 打擊感偏好（JUICE_PREFS_KEY）的 reduceMotion 欄位為 true，或獨立旗標 3klife.reduceMotion 為 '1'／'true'，任一成立即開啟；讀不到就是關閉。
+ */
+export function loadReduceMotionPref(): boolean {
+    try {
+        const storage = (globalThis as any)?.localStorage;
+        return readReduceMotionPref(storage?.getItem(JUICE_PREFS_KEY) ?? null)
+            || parseReduceMotion(storage?.getItem(REDUCE_MOTION_KEY) ?? null);
+    } catch {
+        return false;
     }
 }
 

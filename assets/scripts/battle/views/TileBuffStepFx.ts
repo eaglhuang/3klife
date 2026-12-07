@@ -1,5 +1,5 @@
 import { Color, Graphics, JsonAsset, Label, Node, UITransform, Vec3, isValid, resources } from 'cc';
-import { readReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import {
   DEFAULT_TILE_BUFF_STEP_FX_CONFIG,
   acquirePoolSlot,
@@ -86,7 +86,7 @@ export class TileBuffStepFx {
   public play(pos: Vec3, badge: TileBuffBadge): void {
     const cfg = getTileBuffStepFxConfig();
     const parent = this.getParent();
-    if (!parent || !isValid(parent) || readReduceMotionPref()) return;
+    if (!parent || !isValid(parent) || loadReduceMotionPref()) return;
     const unit = this.unit();
     const slot = this.acquire(cfg, parent);
     slot.node.getComponent(UITransform)?.setContentSize(unit * cfg.boxRatio, unit * cfg.boxRatio);
