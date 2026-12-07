@@ -10,6 +10,8 @@
  * Unity 對照：像一個共用的 Additive 材質 LineRenderer 池，每個特效只是池裡一格的計時與參數。
  */
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
+import { reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
 const enum FxKind { Ring, Glow, Trail, Ghost, Sparks, Shards, Gather, Burst, Shock, Lines }
@@ -49,6 +51,8 @@ export class BattleJuiceFx {
   private readonly slots: Slot[] = [];
   private activeCount = 0;
   private dirty = false;
+  /** 放招閃白的透明度倍率：減少動態時 ×0.4（每幀於 update 讀一次偏好）。 */
+  private flashK = 1;
   private needAdditive = true;
   private prewarmed = false;
   private readonly color = new Color();
@@ -184,6 +188,7 @@ export class BattleJuiceFx {
     if (!g) return;
     g.clear();
     this.dirty = true;
+    this.flashK = reduceMotionFlashAlpha(1, loadReduceMotionPref());
     const cfg = getBattleJuice();
     const step = dt > 0 ? dt : 0;
     for (let i = 0; i < SLOTS; i++) {
@@ -329,7 +334,7 @@ export class BattleJuiceFx {
       const fade = Math.pow(1 - fu, 1.2);
       const R = spec.flashRadiusPx * (0.8 + 0.5 * easeValue('quadOut', fu));
       if (spec.rays > 0) {
-        this.color.set(fc[0], fc[1], fc[2], 255 * fade);
+        this.color.set(fc[0], fc[1], fc[2], 255 * fade * this.flashK);
         g.fillColor = this.color;
         const rot = s.prof === 'single' ? Math.PI / 2 : s.seed;
         for (let i = 0; i < spec.rays; i++) {
@@ -346,7 +351,7 @@ export class BattleJuiceFx {
       }
       for (let L = 0; L < 2; L++) {
         const c = L === 0 ? gc : fc;
-        this.color.set(c[0], c[1], c[2], 255 * fade * (L === 0 ? 0.5 : 0.9));
+        this.color.set(c[0], c[1], c[2], 255 * fade * this.flashK * (L === 0 ? 0.5 : 0.9));
         g.fillColor = this.color;
         g.circle(s.x, s.y, R * (L === 0 ? 0.75 : 0.42));
         g.fill();
@@ -358,7 +363,7 @@ export class BattleJuiceFx {
       const fade = Math.pow(1 - su, 1.5);
       if (fade > 0.01) {
         const hw = 8 * (1 - su * 0.5);
-        this.color.set(fc[0], fc[1], fc[2], 255 * fade);
+        this.color.set(fc[0], fc[1], fc[2], 255 * fade * this.flashK);
         g.fillColor = this.color;
         g.moveTo(s.x, s.y + hw);
         g.lineTo(s.x + s.dir * head, s.y);
