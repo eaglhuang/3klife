@@ -19558,5 +19558,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10907.md",
     "title": "[PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3855",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10886.md",
+    "title": "[PROG-2-10886] 名將專屬殼戰法前 5 條落地",
+    "category": "task"
   }
 ]
