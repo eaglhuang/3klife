@@ -24586,13 +24586,57 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3885",
+      "id": "PROG-2-10926",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P2",
+      "status": "done",
+      "type": "vfx",
+      "phase": "M1",
+      "created": "2026-12-07",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-12-06T20:11:30Z",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "completed_at": "",
+      "completed_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "related": [],
+      "depends": [],
+      "acceptance": [],
+      "deliverables": [],
+      "notes": "",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 397,
+    "done": 398,
     "in_progress": 31,
     "open": 118,
-    "total": 548,
+    "total": 549,
     "in_review": 0
   }
 }
