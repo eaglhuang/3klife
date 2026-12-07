@@ -384,6 +384,8 @@
   "battle.settings.resume": "继续战斗",
   "battle.settings.hitstop.on": "命中顿帧：开",
   "battle.settings.hitstop.off": "命中顿帧：关",
+  "battle.settings.reducemotion.on": "减少动态：开",
+  "battle.settings.reducemotion.off": "减少动态：关",
   "battle.settings.bgm.on": "音乐：开",
   "battle.settings.bgm.off": "音乐：关",
   "battle.settings.sfx.on": "音效：开",

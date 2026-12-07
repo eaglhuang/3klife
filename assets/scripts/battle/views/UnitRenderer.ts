@@ -65,7 +65,8 @@ import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
-import { effectiveBattleScale } from "./BattleTimeScale";
+import { effectiveBattleScale, isBattlePaused } from "./BattleTimeScale";
+import { BattleScheduler } from "../shared/BattleScheduler";
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { WeatherFxLayer } from "./WeatherFxLayer";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
@@ -333,6 +334,8 @@ export class UnitRenderer extends Component {
   private hpLossPool:  BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
   private readonly movingUnits = new Set<string>();
+  /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
+  private readonly scheduler = new BattleScheduler(() => isBattlePaused());
   /** 出兵演出閘門（PROG-2-10674）：演出未完成前節點釘在出兵格，移動演出排隊 */
   private readonly deployGate = new DeployMoveGate(
     (fn, ms) => setTimeout(fn, ms),
@@ -706,7 +709,7 @@ export class UnitRenderer extends Component {
     for (let i = 0; i < footstep.beats; i++) {
       // PROG-2-9729：分兵種變調 clip、隨機音量與延遲、總量上限都在 playBattleFootstep 內處理
       const play = (): void => { if (this.canPlayDeferredMoveSfx()) playBattleFootstep(unit.type, footstep.cue, footstep.volume); };
-      if (i === 0) play(); else setTimeout(play, i * footstep.intervalMs);
+      if (i === 0) play(); else this.scheduler.schedule(i * footstep.intervalMs, play);
     }
   }
 
@@ -727,12 +730,12 @@ export class UnitRenderer extends Component {
     const shake = deployFormationShakeTier(getBattleJuice().cameraShake.enabled);
     if (shake) {
       const members = this.isGeneralAvatarUnit(unit) ? 1 : squadMemberCount(unit.currentHp, unit.getEffectiveMaxHp());
-      setTimeout(() => { if (this.canPlayDeferredMoveSfx()) services().effect.playHitCameraShake(shake); }, deployFormationLastLandSec(members) * 1000);
+      this.scheduler.schedule(deployFormationLastLandSec(members) * 1000, () => { if (this.canPlayDeferredMoveSfx()) services().effect.playHitCameraShake(shake); });
     }
     const thud = deployLandingThud(beat.footstep, unit.type);
     for (let i = 0; i < thud.beats; i++) {
       const play = (): void => { if (this.canPlayDeferredMoveSfx() && tryAcquireMoveSfx(this.moveSfxThrottle, Date.now())) playBattleAudio(thud.cue, thud.volume); };
-      if (i === 0) play(); else setTimeout(play, i * thud.intervalMs);
+      if (i === 0) play(); else this.scheduler.schedule(i * thud.intervalMs, play);
     }
   }
 
@@ -746,7 +749,7 @@ export class UnitRenderer extends Component {
   }
 
   /**
-   * 腳步／落地聲的後續拍用 setTimeout 延後播放；離開戰場後元件已銷毀、欄位被引擎清成 null，延後的拍要直接略過（避免 windowStartMs of null）。
+   * 腳步／落地聲的後續拍用 scheduler 延後播放（暫停時凍結）；離開戰場後元件已銷毀、欄位被引擎清成 null，延後的拍要直接略過（避免 windowStartMs of null）。
    */
   private canPlayDeferredMoveSfx(): boolean {
     return this.isValid && Boolean(this.moveSfxThrottle);
@@ -1029,13 +1032,13 @@ export class UnitRenderer extends Component {
     if (plan.flash && !spineHit) {
       services().material.setRim(`${defenderId}_body`, "unit-base", new Color(255, 255, 255, 255));
       services().material.setRim(`${defenderId}_accent`, "unit-base", new Color(255, 255, 255, 255));
-      setTimeout(() => {
+      this.scheduler.schedule(BATTLE_VISUAL_TIMING.hitRimFlashMs, () => {
         // 確保仍存在才清空（可能已經死亡被銷毀）
         if (this.unitViews.has(defenderId)) {
           services().material.clearRim(`${defenderId}_body`, "unit-base");
           services().material.clearRim(`${defenderId}_accent`, "unit-base");
         }
-      }, BATTLE_VISUAL_TIMING.hitRimFlashMs);
+      });
     }
     if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true);
   }
@@ -1287,7 +1290,7 @@ export class UnitRenderer extends Component {
     if (!worldPos) return;
 
     // 延遲傷害數字跳出，配合攻擊方抵達的時刻。
-    setTimeout(() => {
+    this.scheduler.schedule(BATTLE_VISUAL_TIMING.valuePopupDelayMs, () => {
       const sign = kind === "heal" ? "+" : "-";
       // 主戰場UI規格書 §3.2：暴擊用橘金放大字（PROG-2-1875）
       const dmgType: FloatTextType = unitValueFloatType(kind, unit.faction === Faction.Player, isCrit, heavy, damageSource);
@@ -1316,7 +1319,7 @@ export class UnitRenderer extends Component {
             .start();
         }
       }
-    }, BATTLE_VISUAL_TIMING.valuePopupDelayMs);
+    });
   }
 
   public async playValueChangeAsync(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string): Promise<void> {
@@ -1472,6 +1475,7 @@ export class UnitRenderer extends Component {
   }
 
   lateUpdate(dt = 0): void {
+    this.scheduler.update(dt);
     if (!this.uiRoot || !this.worldCamera) return;
     perfFrame();
     const tAll = perfBegin();
@@ -2218,7 +2222,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
+  onDestroy(): void { this.scheduler.clear(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
@@ -3306,6 +3310,17 @@ export class UnitRenderer extends Component {
     if (!ground) return null;
     ground.y += this.unitHeight * 0.5;
     return ground;
+  }
+
+  /**
+   * 主將在畫面上的位置，以 UI 世界座標回傳（可直接丟給任何 UI 節點的 convertToNodeSpaceAR）。
+   * 敵方奧義預告圈用它對準施放的敵將；棋盤或相機還沒好時回傳 null。（PROG-2-10942）
+   */
+  public getGeneralUiWorldPosition(faction: Faction): Vec3 | null {
+    const world = this.getGeneralSidelineWorldPosition(faction);
+    const point = world ? this.overlayPoint(world) : null;
+    if (!point || !this.uiRoot?.isValid) return null;
+    return Vec3.transformMat4(new Vec3(), point, this.uiRoot.worldMatrix);
   }
 
   private generalSidelineWorld(faction: Faction): Vec3 | null {

@@ -27,6 +27,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { getBattleUiFeedback } from '../shared/BattleUiFeedback';
+import { ensureUltSfxConfig, playUltCutinCue, withUltCutinSfx } from '../shared/UltSfx';
 
 /** 播放時的額外資訊：暫代圖要用的武將名與奧義名（專屬 cut-in 用自己的設定檔，不看這個） */
 export interface UltCutinPlayOptions {
@@ -173,6 +174,7 @@ export class UltCutinDirector {
     const config = await awaitWithTimeout<CutinConfig | null>(this.ensureLoaded(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
       { label: `ult-cutin:load:${generalId}`, warn: (m) => this.warn(m) });
     if (token.cancelled || !parent.isValid) return 'unplayable';
+    await ensureUltSfxConfig(); // PROG-2-11008：斜切／名牌／收尾音效表（失敗用預設）
     const mode = this.tracker.consume(generalId);
     const play = this.deps.play ?? playUltCutin;
     const setPaused = this.deps.setPaused ?? setBattlePaused;
@@ -180,7 +182,7 @@ export class UltCutinDirector {
 
     if (config) {
       const outcome = await play({
-        parent, config, mode,
+        parent, config: withUltCutinSfx(config), mode,
         frames: (key) => this.frames.get(key) ?? null,
         playCue,
         onPauseRequest: () => setPaused(true),
@@ -206,7 +208,7 @@ export class UltCutinDirector {
     }
     return play({
       parent,
-      config: buildPlaceholderCutinConfig(generalId, name, opts.skillName),
+      config: withUltCutinSfx(buildPlaceholderCutinConfig(generalId, name, opts.skillName)),
       mode,
       frames: (key) => (key === PLACEHOLDER_CUTIN_IMAGE_KEY ? frame : null),
       // PROG-2-9731：暫代分鏡以前傳 () => undefined，整段 1.6 秒無聲（9435 補的 whoosh／roar 設定從沒被播出來）。
@@ -319,7 +321,7 @@ export class UltCutinDirector {
 /** 預設音效播放：音效與語音各自一個 key，缺檔由 AudioSystem 記一行 log，畫面照播 */
 const defaultCuePlayer: CutinCuePlayer = (kind, key) => {
   try {
-    services().audio.playSfx(kind === 'sfx' ? resolveCutinSfxClip(key) : key);
+    playUltCutinCue(kind, kind === 'sfx' ? resolveCutinSfxClip(key) : key, (clip, volume) => services().audio.playSfx(clip, volume));
   } catch {
     // 音效系統還沒就緒（例如預覽模式）：靜音略過
   }
