@@ -19,7 +19,7 @@ export interface HallWanderData {
     animMix: number;
     spineDebug?: boolean;
     /** 新版步態名稱，可用骨架資源路徑覆寫個別套件。 */
-    spineAnimations?: { walk?: string; packages?: Record<string, { idle?: string; walk?: string }> };
+    spineAnimations?: { packages?: Record<string, { idle?: string; walk?: string }> };
     /** 點擊判定半徑（設計像素，以腳底為圓心）。 */
     clickRadius: number;
     bubbleSeconds: number;
@@ -72,10 +72,9 @@ export function resolveSpineWanderAnimations(
     data: Readonly<HallWanderData>, path: string, exists: (name: string) => boolean,
 ): { idle: string | null; walk: string | null; preferredWalk: string; usedLegacyWalk: boolean } {
     const legacy = WANDER_ANIMS.general;
-    const config = data.spineAnimations;
-    const asset = config?.packages?.[path];
+    const asset = data.spineAnimations?.packages?.[path];
     const name = (value: unknown) => typeof value === 'string' ? value.trim() : '';
-    const preferredWalk = name(asset?.walk) || name(config?.walk) || legacy.walk;
+    const preferredWalk = name(asset?.walk) || legacy.walk;
     const preferredIdle = name(asset?.idle) || legacy.idle;
     const idle = exists(preferredIdle) ? preferredIdle : exists(legacy.idle) ? legacy.idle : null;
     const walk = exists(preferredWalk) ? preferredWalk : exists(legacy.walk) ? legacy.walk : null;

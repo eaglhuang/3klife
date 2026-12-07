@@ -140,7 +140,8 @@ assets/resources/spine/generals/*
 # 2026-12-07 使用者同意之甄姬單包例外
 !assets/resources/spine/generals/zhen_ji/
 !assets/resources/spine/generals/zhen_ji.meta
-assets/resources/spine/generals.meta
+# 甄姬資產的父目錄需要固定的 Cocos UUID
+!assets/resources/spine/generals.meta
 assets/resources/spine/soldiers/
 assets/resources/spine/soldiers.meta
 

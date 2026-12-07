@@ -73,11 +73,11 @@ export function createLobbyWanderSupportSuite(): TestSuite {
         const path = 'spine/test/skeleton';
         const data = parseHallWanderData({
             ...raw,
-            spineAnimations: { walk: 'walk', packages: { [path]: { walk: 'gait', idle: 'rest' } } },
+            spineAnimations: { packages: { [path]: { walk: 'gait', idle: 'rest' } } },
         })!;
         const available = new Set(['gait', 'rest', 'walk', 'walk_in_place', 'idle']);
         const exists = (name: string) => available.has(name);
-        assert.equals('walk', resolveSpineWanderAnimations(data, 'spine/other', exists).walk);
+        assert.equals('walk_in_place', resolveSpineWanderAnimations(data, 'spine/other', exists).walk);
         assert.equals('gait', resolveSpineWanderAnimations(data, path, exists).walk);
         assert.equals('rest', resolveSpineWanderAnimations(data, path, exists).idle);
         available.delete('gait');
@@ -86,6 +86,22 @@ export function createLobbyWanderSupportSuite(): TestSuite {
         assert.isTrue(fallback.usedLegacyWalk);
         available.delete('walk_in_place');
         assert.equals(null, resolveSpineWanderAnimations(data, path, exists).walk);
+    });
+
+    suite.test('大廳設定：甄姬優先播 walk，趙雲維持 walk_in_place 與 idle', () => {
+        const data = parseHallWanderData(loadData())!;
+        const zhenJiPath = spinePathFor(data, 'zhen-ji')!;
+        const zhaoYunPath = spinePathFor(data, 'zhao-yun')!;
+        const available = new Set(['walk', 'walk_in_place', 'idle']);
+        const exists = (name: string) => available.has(name);
+
+        assert.equals('walk', resolveSpineWanderAnimations(data, zhenJiPath, exists).walk);
+        const zhaoYun = resolveSpineWanderAnimations(data, zhaoYunPath, exists);
+        assert.equals('walk_in_place', zhaoYun.walk);
+        assert.equals('idle', zhaoYun.idle);
+
+        available.delete('walk');
+        assert.equals('walk_in_place', resolveSpineWanderAnimations(data, zhenJiPath, exists).walk);
     });
 
     suite.test('舊設定沿用舊動作，除錯只接受明確啟用', () => {
