@@ -19684,5 +19684,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11033.md",
     "title": "[PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3923",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11052.md",
+    "title": "[PROG-2-11052] 學堂等級產生端接線",
+    "category": "task"
   }
 ]
