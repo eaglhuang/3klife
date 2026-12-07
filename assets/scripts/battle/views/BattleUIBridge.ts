@@ -89,7 +89,8 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
 import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../shared/UltSfx';
-import { bindBattleEventSfx } from '../shared/BattleEventSfx';
+import { bindBattleEventSfx, duelHitSfxKind, playDuelSfx } from '../shared/BattleEventSfx';
+import { duelLockLabelKey } from '../shared/AutoEndTurnHint';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
@@ -101,7 +102,7 @@ import { planSkillCast } from '../shared/SkillCastPresentation';
 import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
-import { selectDuelExchanges } from '../shared/DuelPresentationCore';
+import { selectDuelExchanges, type DuelExchange } from '../shared/DuelPresentationCore';
 import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
 import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
 import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
@@ -332,12 +333,15 @@ export class BattleUIBridge {
     const duelWinner = ctrl.getLastDuelWinner?.() ?? null;
     const winner: 0 | 1 | null = playerDead !== enemyDead ? (playerDead ? 1 : 0)
       : duelWinner === Faction.Player ? 0 : duelWinner === Faction.Enemy ? 1 : null;
-    const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged })));
+    const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit })));
     let played: unknown;
     // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
     // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
+    // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
     try {
-      played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer?.playDuelPresentation?.(winner, playerDead || enemyDead, exchanges) ?? Promise.resolve(),
+      if (loadReduceMotionPref()) played = false;
+      else played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer?.playDuelPresentation?.(winner, playerDead || enemyDead, exchanges,
+        (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)) ?? Promise.resolve(),
         BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
         { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
     }
@@ -351,11 +355,15 @@ export class BattleUIBridge {
         if (!this.scene.isValid) return result;
       }
       this.commitDuelDamage(capture.hits[i]);
+      // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
+      if (played === false) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
     }
     if (gap > 0) {
       await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
       if (!this.scene.isValid) return result;
     }
+    // 戰鬥就此結束時由戰鬥勝敗音效接手，不疊兩聲
+    if (winner !== null && !capture.ended) playDuelSfx(winner === 0 ? 'win' : 'lose');
     for (const line of capture.notices) this.appendLog(line);
     for (const death of capture.deaths) this._onUnitDied(death);
     if (capture.ended) this._onBattleEnded(capture.ended);
@@ -581,7 +589,8 @@ export class BattleUIBridge {
       );
       // 主將已經在棋盤上時寫「已出陣」，不寫「鎖定」，免得玩家以為功能被關掉（PROG-2-9331）
       const duelBlock = c.ctrl.generalDuelBlockReason();
-      c.battleScenePanel?.setDuelLocked?.(duelBlock !== null, duelBlock === 'already-deployed' ? services().i18n.t('battle.hud.duel_deployed') : undefined);
+      const duelLockKey = duelLockLabelKey(duelBlock);
+      c.battleScenePanel?.setDuelLocked?.(duelBlock !== null, duelLockKey ? services().i18n.t(duelLockKey) : undefined);
     }
   }
 
