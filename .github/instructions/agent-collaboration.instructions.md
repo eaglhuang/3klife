@@ -26,6 +26,8 @@ applyTo: "**"
 > 並立即更新任務卡 frontmatter：`status: in-progress` / `started_at: <RFC3339>` / `started_by_agent: <agent-name>`
 > 違反此規則視為無效接手。完整流程見 `docs/agent-briefs/Readme.md (doc_ai_0023)` §鎖卡流程。
 
+> **例外**：純美術交付（PR 只含圖片與 Cocos 自動產生的 `.meta`）免 `atm next`／claim／reserve／上鎖；條件與留痕要求以 `AGENTS.md`「純美術交付豁免」一節為準。
+
 1. 讀 `docs/keep.summary.md (doc_index_0012)` (doc_index_0012)
 2. **[強制] 執行計算型健康掃描與邊界檢查**：
    確認專案現況，若有既有違規需在修改前知悉：

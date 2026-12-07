@@ -236,6 +236,105 @@
   "battle.status.fear": "恐懼",
   "battle.status.burn": "燃燒",
   "battle.status.poison": "中毒",
+  "battle.damage_source.night_raid": "夜襲先制",
+  "battle.damage_source.troop_counter": "拒馬反擊",
+  "battle.damage_source.tally_splash": "虎符濺射",
+  "battle.damage_source.tally_guard": "虎符護衛代擋",
+  "battle.damage_source.kin_rescue": "生死相隨分攤",
+  "battle.damage_source.naval_combined": "水軍合擊",
+  "battle.damage_source.kin_combo": "血親合擊",
+  "battle.damage_source.mass_debuff_dot": "持續傷害",
+  "battle.damage_source.hazard_fire": "火焰",
+  "battle.damage_source.hazard_rock": "落石",
+  "battle.damage_source.river_current": "水流",
+  "battle.damage_source.linked_share": "傷害分攤",
+  "battle.damage_source.counter": "反擊",
+  "battle.log.end.player_win": "戰鬥結束：我方獲勝",
+  "battle.log.end.enemy_win": "戰鬥結束：敵方獲勝",
+  "battle.log.end.draw": "戰鬥結束：平手",
+  "battle.log.end.plain": "戰鬥結束",
+  "battle.log.cell": "第 {0} 路第 {1} 格",
+  "battle.log.auto_sortie": "自動代打：我方武將出陣至 {0}",
+  "battle.log.sortie_at": "我方武將出陣至 {0}",
+  "battle.log.waiting_cell": "武將準備出陣，等待選擇位置...",
+  "battle.log.side.our_army": "我軍",
+
+  "battle.log.side.enemy_army": "敵軍",
+
+  "battle.log.side.ours": "我方",
+
+  "battle.log.side.enemy": "敵方",
+
+  "battle.log.list_sep": "、",
+
+  "battle.buff.ability_up": "能力提升",
+
+  "battle.buff.control_immune": "免控",
+
+  "battle.team_recover.heal": "{0} 支部隊回復 {1} HP",
+
+  "battle.team_recover.cleanse": "解除 {0} 個負面狀態",
+
+  "battle.team_recover.morale": "{0} 支部隊士氣提升",
+
+  "battle.team_recover.shield": "{0} 支部隊獲得護盾",
+
+  "battle.team_recover.line": "{0}團隊回復：{1}",
+
+  "battle.team_aura.ended": "{0}全隊增益結束",
+
+  "battle.team_aura.line": "{0}全隊增益：{1}（{2} 回合）",
+
+  "battle.team_aura.attack": "攻擊 +{0}",
+
+  "battle.team_aura.defense": "防禦 +{0}",
+
+  "battle.team_aura.dmg_reduce": "減傷 {0}",
+
+  "battle.team_aura.counter": "反擊率 +{0}",
+
+  "battle.team_aura.resist": "抗性 +{0}",
+
+  "battle.team_aura.accuracy": "指定兵種命中 +{0}",
+
+  "battle.team_aura.vs_debuffed": "對負面狀態目標增傷 {0}",
+
+  "battle.self_burst.ended": "{0}爆發結束，能力回復原狀",
+
+  "battle.self_burst.line": "{0}進入爆發：{1}（{2} 回合）",
+
+  "battle.self_burst.attack": "攻擊 ×{0}",
+
+  "battle.self_burst.crit": "暴擊 +{0}%",
+
+  "battle.enemy_mass.ended": "{0}全體減益解除",
+
+  "battle.enemy_mass.line": "{0}全體受減益：{1}（{2} 回合）",
+
+  "battle.enemy_mass.accuracy": "命中 -{0}%",
+
+  "battle.enemy_mass.crit": "暴擊 -{0}%",
+
+  "battle.enemy_mass.attack": "攻擊 ×{0}",
+
+  "battle.enemy_mass.taken": "易傷 ×{0}",
+
+  "battle.enemy_mass.dot": "每回合 -{0}% HP",
+
+  "battle.toast.need_general_first": "請先完成武將出陣",
+  "battle.hud.deploy_done": "部署完成，可繼續部署或按結束回合",
+  "battle.hud.deploy_progress": "已部署 {0}/{1}，可繼續部署或按結束回合",
+  "battle.toast.tactic_not_loaded": "尚未載入我方主將戰法",
+  "battle.toast.tactic_no_tp": "計謀點不足或尚未配置戰法",
+  "battle.toast.pick_cell": "請點擊棋盤上的空格放置武將",
+  "battle.toast.general_on_field": "武將已在戰場上！",
+  "battle.toast.front_full": "前排沒有空格，武將無法出陣！",
+  "battle.toast.general_dead": "武將已陣亡，無法出陣！",
+  "battle.toast.flow_blocked": "目前流程尚未允許出陣",
+  "battle.toast.battle_ended": "戰鬥已結束，無法出陣！",
+  "battle.toast.sortie_only_gate": "主將只能從出兵口出陣",
+  "battle.toast.back_row_blocked": "無法在後方部署",
+  "battle.toast.general_sortie_bonus": "武將出陣！全軍攻擊力加倍！",
   "battle.block.shield": "格擋",
   "battle.block.invincible": "無敵",
   "battle.block.flee_immune": "免戰",
@@ -628,6 +727,10 @@
   "ui.battle.last_spurt.entered": "第 {0} 回合・殘局爆發！破釜沉舟",
   "ui.battle.stamina.exhausted_player": "我軍主將體力耗盡，殘局爆發失效",
   "ui.battle.stamina.exhausted_enemy": "敵將體力耗盡，殘局爆發失效",
+  "battle.enemy_turn.lane_hint": "敵軍從第 {0} 路來襲",
+  "battle.enemy_turn.buff_log": "敵方獲得「{0}」：{1}",
+  "battle.enemy_turn.buff_more": "{0} 等 {1} 隊",
+  "battle.enemy_turn.list_sep": "、",
   "ui.battle.skill.cast_done": "{0}已發動",
   "ui.battle.skill.cast_failed": "{0}發動失敗",
   "ui.battle.skill.cast_failed_target": "{0}發動失敗，請重新選擇目標",

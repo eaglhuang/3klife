@@ -27,10 +27,14 @@ export const BATTLE_OVERLAY_CONFIG: Readonly<BattleOverlayConfig> = Object.freez
 
 export interface OverlayClaimEvent { layer: string; endMs: number }
 
+/** 全屏劇情演出層（首敗援兵、敵將遺言）：rank 高於勝敗，演出期間所有橫幅與提示讓路 */
+export const FULLSCREEN_STORY_LAYER = 'fullscreenStory';
+
 export class BattleOverlayArbiter {
     private readonly rank = new Map<string, number>();
     private readonly active = new Map<string, number>();
     private readonly listeners = new Set<(e: OverlayClaimEvent) => void>();
+    private readonly releaseListeners = new Set<(layer: string) => void>();
 
     constructor(public readonly config: Readonly<BattleOverlayConfig> = BATTLE_OVERLAY_CONFIG) {
         config.layers.forEach((l) => this.rank.set(l.id, l.rank));
@@ -48,8 +52,30 @@ export class BattleOverlayArbiter {
         Array.from(this.listeners).forEach((cb) => cb({ layer, endMs }));
     }
 
-    /** 這層提早播完 */
-    release(layer: string): void { this.active.delete(layer); }
+    /** 全屏演出開始：占用到收尾為止（結束時間為無限），低層橫幅與提示條一律讓路；收尾前一定要 release */
+    claimOpen(layer: string): void {
+        if (!this.rank.has(layer)) return;
+        this.active.set(layer, Number.POSITIVE_INFINITY);
+        Array.from(this.listeners).forEach((cb) => cb({ layer, endMs: Number.POSITIVE_INFINITY }));
+    }
+
+    /**
+     * 跑一段全屏演出：開始前占用、結束（不論正常或拋錯）都釋放，避免占用卡死把之後的橫幅與提示全擋住。
+     */
+    async holdOpen<T>(layer: string, run: () => Promise<T>): Promise<T> {
+        this.claimOpen(layer);
+        try {
+            return await run();
+        } finally {
+            this.release(layer);
+        }
+    }
+
+    /** 這層提早播完（有實際占用時才通知釋放訂閱者，讓被延後的橫幅與提示重新判斷） */
+    release(layer: string): void {
+        if (!this.active.delete(layer)) return;
+        Array.from(this.releaseListeners).forEach((cb) => cb(layer));
+    }
 
     /** 比 layer 更高、且還在播的層當中最晚結束的時間（含緩衝）；沒有擋它的回傳 0 */
     blockedUntilMs(layer: string, nowMs: number): number {
@@ -93,6 +119,12 @@ export class BattleOverlayArbiter {
     subscribe(cb: (e: OverlayClaimEvent) => void): () => void {
         this.listeners.add(cb);
         return () => { this.listeners.delete(cb); };
+    }
+
+    /** 有層級釋放時通知（被全屏演出延後的橫幅與提示據此重新判斷）；回傳取消訂閱函式 */
+    subscribeRelease(cb: (layer: string) => void): () => void {
+        this.releaseListeners.add(cb);
+        return () => { this.releaseListeners.delete(cb); };
     }
 
     /** 戰場重開時清空登記簿（保留訂閱） */
