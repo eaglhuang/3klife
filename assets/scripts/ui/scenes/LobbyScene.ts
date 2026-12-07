@@ -7812,6 +7812,13 @@ export class LobbyScene extends Component {
         if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending })) this._openYearEndCeremony();
     }
 
+    /** 收起大廳出征子選單（若開著），換季彈窗才不會疊在子選單上（新手缺口 2026-12-07） */
+    private _collapseCityHubSubMenu(): void {
+        if (this._cityHubCategory === null) return;
+        this._cityHubCategory = null;
+        this._refreshCityHub();
+    }
+
     private async _onClickAdvanceSeason(): Promise<void> {
         // 換季結算是非同步的，連點不重入（PROG-2-9116：大廳右上角也接這個入口）
         if (this._advancingSeason) return;
@@ -7836,6 +7843,8 @@ export class LobbyScene extends Component {
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();
             const hallLines = hallMissionReport?.lines ?? [];
+            // 換季彈窗出場前先收起出征子選單，不然彈窗會蓋在子選單上（新手缺口 2026-12-07）
+            this._collapseCityHubSubMenu();
             // 首年前 2 季只彈戰報＋決策事件：任務回報與市井奇遇併進信箱，第 3 季起恢復完整流程（PROG-2-10068）
             const flow = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed);
             if (flow.fileDigest) this._fileSeasonDigest(hallMissionReport);
@@ -7846,6 +7855,7 @@ export class LobbyScene extends Component {
             const afterNews = (): void => {
                 this._seasonFlowPending = false;
                 this._openSeasonChronicle('season-advance');
+                this._collapseCityHubSubMenu();
                 this._syncSeasonEventPopup();
                 this._syncLineagePopup();
                 // 年終頒獎典禮排在季報之後（PROG-2-10046）；典禮播放期間不再疊吃醋彈窗，吃醋留到下一季
