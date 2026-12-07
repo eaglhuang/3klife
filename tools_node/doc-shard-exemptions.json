@@ -1,0 +1,1 @@
+{"_note": "文件健康檢查豁免清單：列出可超過大小限制的單檔文件，檢查時跳過並輸出「已豁免」。新增項目須寫原因。", "exemptions": [{"path": "docs/agent-briefs/tasks/PROG/PROG-2-11051.md", "cardId": "PROG-2-11051", "reason": "單檔卡，鎖卡流程（lock-adapter）直接讀 frontmatter，不分片；12/07 總 PM 裁定豁免"}]}
