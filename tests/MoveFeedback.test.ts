@@ -160,7 +160,7 @@ export function createMoveFeedbackSuite(): TestSuite {
         assert.isTrue(Math.abs(stepBobOffset(FOOTFALL_INTERVAL_SEC)) < 1e-9);
         assert.isTrue(Math.abs(stepBobOffset(half) - MOVE_GAIT_TUNING.bobPx) < 1e-9);
         assert.isTrue(Math.abs(stepBobOffset(0, half) - MOVE_GAIT_TUNING.bobPx) < 1e-9);
-        assert.isTrue(MOVE_GAIT_TUNING.bobPx >= 3 && MOVE_GAIT_TUNING.bobPx <= 4);
+        assert.isTrue(MOVE_GAIT_TUNING.bobPx >= 4 && MOVE_GAIT_TUNING.bobPx <= 8);
         assert.isTrue(stepBobOffset(-1) === 0 && stepBobOffset(NaN) === 0);
     });
 

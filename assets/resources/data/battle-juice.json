@@ -433,7 +433,7 @@
       "maxHitStopSec": 0.12,
       "shake": "light",
       "flashSec": 0.08,
-      "flashAlpha": 0.85
+      "flashAlpha": 0.5
     }
   },
   "bladeTrail": {

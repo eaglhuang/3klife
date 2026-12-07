@@ -251,7 +251,7 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
       slam: { fontPx: 110, startScale: 2.6, popSec: 0.14, holdSec: 0.45, fadeSec: 0.25, color: [255, 226, 140], offsetYPx: -40 },
       shake: 'heavy',
     },
-    ultRelease: { hitStopSec: 0.1, minHitStopSec: 0.08, maxHitStopSec: 0.12, shake: 'light', flashSec: 0.08, flashAlpha: 0.85 },
+    ultRelease: { hitStopSec: 0.1, minHitStopSec: 0.08, maxHitStopSec: 0.12, shake: 'light', flashSec: 0.08, flashAlpha: 0.5 },
   },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },

@@ -19690,5 +19690,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
     "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3931",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11073.md",
+    "title": "[PROG-2-11073] 戰場手感實跑打磨",
+    "category": "task"
   }
 ]

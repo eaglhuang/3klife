@@ -8,22 +8,22 @@
     ".png"
   ],
   "subMetas": {
-    "9bed0": {
+    "6c48a": {
       "importer": "texture",
-      "uuid": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@9bed0",
+      "uuid": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@6c48a",
       "displayName": "mkt_L4_winter_blossom_cover",
-      "id": "9bed0",
+      "id": "6c48a",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "35827a13-4f3f-4f89-b1f2-561ab558bd9d",
+        "isUuid": true,
+        "visible": false,
         "minfilter": "linear",
         "magfilter": "linear",
         "mipfilter": "none",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "35827a13-4f3f-4f89-b1f2-561ab558bd9d",
-        "visible": false
+        "anisotropy": 0
       },
       "ver": "1.0.22",
       "imported": true,
@@ -32,11 +32,11 @@
       ],
       "subMetas": {}
     },
-    "ae795": {
+    "f9941": {
       "importer": "sprite-frame",
-      "uuid": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@ae795",
+      "uuid": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@f9941",
       "displayName": "mkt_L4_winter_blossom_cover",
-      "id": "ae795",
+      "id": "f9941",
       "name": "spriteFrame",
       "userData": {
         "trimThreshold": 1,
@@ -83,12 +83,12 @@
           ],
           "uv": [
             0,
-            384,
-            1024,
-            384,
+            768,
+            2048,
+            768,
             0,
             0,
-            1024,
+            2048,
             0
           ],
           "nuv": [
@@ -102,18 +102,18 @@
             1
           ],
           "minPos": [
-            -512,
-            -192,
+            -1024,
+            -384,
             0
           ],
           "maxPos": [
-            512,
-            192,
+            1024,
+            384,
             0
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "35827a13-4f3f-4f89-b1f2-561ab558bd9d",
+        "imageUuidOrDatabaseUri": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -128,8 +128,8 @@
   "userData": {
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
-    "hasAlpha": false,
-    "redirect": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@9bed0",
+    "hasAlpha": true,
+    "redirect": "35827a13-4f3f-4f89-b1f2-561ab558bd9d@6c48a",
     "compressSettings": {
       "useCompressTexture": true
     }
