@@ -62,7 +62,7 @@ import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPla
 import { attackVfxFor } from "../shared/AttackVfxMapping";
 import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
-import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployLandingDust, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
+import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale } from "./BattleTimeScale";
 import { MoveDustEmitter } from "./MoveDustEmitter";
@@ -76,6 +76,7 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
+import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { CastJuiceFx } from "./CastJuiceFx";
@@ -713,12 +714,28 @@ export class UnitRenderer extends Component {
     if (dust.kind !== 'none') for (const puff of DEPLOY_LANDING_PUFFS) this.moveDust.emit(x + puff.dx, y, puff.driftFacing, dust, isLeader);
     // 騎術落下（riding-tiers.json deployDrop.fx = dust_ring）：騎兵落地再加外圍一圈塵，只由帶頭者出，避免小隊疊三圈
     if (isLeader && dust.kind !== 'none') for (const puff of riderDeployRingPuffs(unit.type, this.riderDeployDrop)) this.moveDust.emit(x + puff.dx, y, puff.driftFacing, dust, true);
+    if (isLeader && dust.kind !== 'none') this.emitDeployImpact(unit.lane, unit.depth, x, y, this.latestState?.getCell(unit.lane, unit.depth)?.terrain);
     if (!isLeader) return;
+    // PROG-2-10875：整陣最後一名士兵落地時一次輕微鏡頭微震（沿用「鏡頭震動」偏好關閉即不震；進行中的震動不疊）
+    const shake = deployFormationShakeTier(getBattleJuice().cameraShake.enabled);
+    if (shake) {
+      const members = this.isGeneralAvatarUnit(unit) ? 1 : squadMemberCount(unit.currentHp, unit.getEffectiveMaxHp());
+      setTimeout(() => { if (this.canPlayDeferredMoveSfx()) services().effect.playHitCameraShake(shake); }, deployFormationLastLandSec(members) * 1000);
+    }
     const thud = deployLandingThud(beat.footstep, unit.type);
     for (let i = 0; i < thud.beats; i++) {
       const play = (): void => { if (this.canPlayDeferredMoveSfx() && tryAcquireMoveSfx(this.moveSfxThrottle, Date.now())) playBattleAudio(thud.cue, thud.volume); };
       if (i === 0) play(); else setTimeout(play, i * thud.intervalMs);
     }
+  }
+
+  /** PROG-2-10875：帶頭者落地的衝擊：腳下落地圈、地形碎屑、格面下沉（河流不出，沿用揚塵規則）。 */
+  private emitDeployImpact(lane: number, depth: number, x: number, y: number, terrain: string | null | undefined): void {
+    const material = deployLandingMaterial(terrain);
+    if (!material) return;
+    this.moveDust.emitImpactRing(x, y);
+    this.moveDust.emitDebris(x, y, material);
+    this.boardRenderer?.playCellSink(lane, depth);
   }
 
   /**
@@ -1921,6 +1938,15 @@ export class UnitRenderer extends Component {
    * 受影響單位同步反應（閃白、抖動、後推、頓格；格子由戰法命中資料提供，沒有就略過，不亂猜）→ 奧義再加衝擊波、速度線、暗幕與命中大字。
    * 全部資料驅動（data/battle-juice.json 的 cast）；cast.enabled=false 時什麼都不做。
    */
+  /** 奧義 cut-in 結束的出手頓幀（UltReleaseBeat）：頓住骨架動畫、全場微震、白閃；秒數與等級全在 battle-juice.json。純表現。 */
+  public playUltReleaseBeat(beat: UltReleaseBeat): void {
+    try {
+      if (beat.hitStopSec > 0) this.spineUnits.hitStopAll(beat.hitStopSec);
+      if (beat.shake) services().effect.playHitCameraShake(beat.shake);
+      if (beat.flashSec > 0) this.castJuice.playReleaseFlash(beat.flashSec, beat.flashAlpha);
+    } catch (error) { console.warn('[UnitRenderer] 奧義出手頓幀略過', error); }
+  }
+
   public playCastRelease(opts: { faction: Faction; profile: CastProfile; ultimate: boolean; skillName?: string; cells?: ReadonlyArray<{ lane: number; depth: number }> }): void {
     const cfg = getBattleJuice();
     if (!cfg.cast.enabled) return;

@@ -76,7 +76,7 @@ export interface LineageTreePageViewModel {
 /**
  * 版面錨點：row 0 最上（前輩）、1 中（傳承師）、2 最下（本人）。
  * 前輩四格等距排在 0.125／0.375／0.625／0.875，相鄰中心距 0.25 × 寬；傳承師置於各自兩位前輩的正中央。
- * 格寬上限為 0.22 × 寬（見 LineageTreeCellLayout），故同排相鄰格不會重疊。
+ * 格寬上限為 0.18 × 寬、且左側留 0.2 × 寬給功能鈕欄（見 LineageTreeCellLayout），故同排相鄰格不會重疊。
  */
 const SLOT_ANCHORS: ReadonlyArray<{ role: LineageTreeCellRole; mentorSlot: 1 | 2 | null; xFrac: number; yFrac: number }> = [
     { role: 'self', mentorSlot: null, xFrac: 0.5, yFrac: 0.8 },

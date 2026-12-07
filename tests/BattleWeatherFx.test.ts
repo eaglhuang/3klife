@@ -6,19 +6,29 @@ import { Weather } from '../assets/scripts/shared/CommonEnums';
 import {
     WEATHER_FX_MAX_BLOBS,
     WEATHER_FX_MAX_DOTS,
+    WEATHER_FX_MAX_RIPPLES,
     WEATHER_FX_MAX_STREAKS,
+    WEATHER_LINE_PX_MAX,
+    WEATHER_LINE_PX_MIN,
+    WEATHER_LINE_PX_PER_FRAME_H,
     WeatherFxConfig,
     applySmallScreen,
+    clampStreakTail,
     createFlashState,
     flashEnvelope,
     parseFxColor,
     parseWeatherFxConfig,
+    rippleAlphaNow,
+    rippleProgress,
     resolveWeatherFxSpec,
     spawnWeatherParticles,
     stepFlash,
     stepWeatherParticles,
     streakDirection,
     weatherFxTierFor,
+    weatherMinDesignSize,
+    weatherPhysicalPx,
+    weatherPlayfieldSize,
 } from '../assets/scripts/battle/shared/BattleWeatherFx';
 
 function loadJson(rel: string): unknown {
@@ -185,6 +195,105 @@ export function createBattleWeatherFxSuite(): TestSuite {
         assert.isTrue(applySmallScreen(base, null, 812) === base, '無規則原樣回傳');
         assert.isTrue(applySmallScreen(null, CONFIG.smallScreen, 812) === null, '無規格回傳 null');
         assert.isTrue(parseWeatherFxConfig({ weathers: {}, smallScreen: { maxFrameWidth: 0 } })?.smallScreen === null, '門檻 0 視為未設定');
+    });
+
+    suite.test('大風：橫向線條數量足夠、近水平，並有暖色塵粒', () => {
+        const wind = resolveWeatherFxSpec(CONFIG, 'WINDY', 'high');
+        assert.isTrue(wind !== null && wind.streaks !== null && wind.dots !== null, '大風有線條與塵粒');
+        assert.isTrue(wind!.streaks!.count >= 40, `大風線條至少 40 條（實際 ${wind!.streaks!.count}）`);
+        const { dy } = streakDirection(wind!.streaks!.angleDeg);
+        assert.isTrue(Math.abs(dy) < 0.2, '大風線條近水平');
+        const low = resolveWeatherFxSpec(CONFIG, 'WINDY', 'low');
+        assert.isTrue(low!.streaks!.count >= 24, `手機低畫質大風仍有至少 24 條（實際 ${low!.streaks!.count}）`);
+    });
+
+    suite.test('粒子種類依天氣：雨有雨絲與漣漪；晴只有浮塵；大風無漣漪', () => {
+        const rain = resolveWeatherFxSpec(CONFIG, 'RAINY', 'high')!;
+        assert.isTrue(rain.streaks !== null && rain.ripples !== null, '雨有雨絲＋漣漪');
+        const sun = resolveWeatherFxSpec(CONFIG, 'SUNNY', 'high')!;
+        assert.isTrue(sun.streaks === null && sun.ripples === null && sun.dots !== null, '晴只有浮塵');
+        assert.isTrue(resolveWeatherFxSpec(CONFIG, 'WINDY', 'high')!.ripples === null, '大風沒有漣漪');
+        const ps = spawnWeatherParticles(rain, W, H, 9);
+        assert.equals(rain.ripples!.count, ps.ripples.length, '漣漪撒點數量等於規格');
+        assert.equals(0, spawnWeatherParticles(sun, W, H, 9).streaks.length, '晴不撒線條');
+    });
+
+    suite.test('漣漪數量有硬上限；擴散完會重生且數量不變；透明度與半徑合理', () => {
+        const bogus = parseWeatherFxConfig({ weathers: { RAINY: { ripples: { count: 500, color: '#ffffff' } } } }) as WeatherFxConfig;
+        const capped = resolveWeatherFxSpec(bogus, 'RAINY', 'high')!;
+        assert.equals(WEATHER_FX_MAX_RIPPLES, capped.ripples!.count, '超量資料被夾到上限');
+        const rain = resolveWeatherFxSpec(CONFIG, 'RAINY', 'high')!;
+        const ps = spawnWeatherParticles(rain, W, H, 4);
+        const n = ps.ripples.length;
+        for (let i = 0; i < 900; i++) stepWeatherParticles(ps, rain, W, H, 1 / 30);
+        assert.equals(n, ps.ripples.length, '推進後漣漪數量不變');
+        for (const p of ps.ripples) {
+            assert.isTrue(p.age >= 0 && p.age < p.life, '年齡在壽命內');
+            const a = rippleAlphaNow(p);
+            assert.isTrue(a >= 0 && a <= 1, '透明度 0~1');
+            assert.isTrue(rippleProgress(p) >= 0 && rippleProgress(p) <= 1, '進度 0~1');
+        }
+    });
+
+    suite.test('線寬依畫面高度：1080 高約 2.4px、低高度夾在下限 2px、極高夾在上限 3.2px', () => {
+        const at1080 = weatherPhysicalPx(1080, WEATHER_LINE_PX_PER_FRAME_H, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_MAX);
+        assert.inRange(at1080, 2.3, 2.5, '1080 高物理線寬');
+        assert.equals(WEATHER_LINE_PX_MIN, weatherPhysicalPx(375, WEATHER_LINE_PX_PER_FRAME_H, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_MAX), '375 高夾在下限');
+        assert.equals(WEATHER_LINE_PX_MAX, weatherPhysicalPx(4000, WEATHER_LINE_PX_PER_FRAME_H, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_MAX), '超高夾在上限');
+        assert.equals(WEATHER_LINE_PX_MIN, weatherPhysicalPx(0, WEATHER_LINE_PX_PER_FRAME_H, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_MAX), '取不到高度用下限');
+        // 1080 且 scale=1：雨絲設計寬 1.8 → 有效線寬取兩者較大，應落在 2～3.2px
+        const rainDesign = resolveWeatherFxSpec(CONFIG, 'RAINY', 'high')!.streaks!.width;
+        const rainEffective = Math.max(rainDesign, weatherMinDesignSize(at1080, 1));
+        assert.isTrue(rainEffective >= 2 && rainEffective <= 3.2, `1080 雨絲約 ${rainEffective.toFixed(2)}px`);
+        // 812x375（scale≈0.347，倍率 2.5）：下限只往上托、不把既有加粗效果變細
+        const scale = 375 / 1080;
+        const mul = 2.5;
+        const small = applySmallScreen(resolveWeatherFxSpec(CONFIG, 'WINDY', 'high')!, CONFIG.smallScreen, 812)!;
+        const oldPhysical = small.streaks!.width * mul * scale;
+        const lineMin = weatherMinDesignSize(weatherPhysicalPx(375, WEATHER_LINE_PX_PER_FRAME_H, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_MAX), scale);
+        const newPhysical = Math.max(small.streaks!.width * mul, lineMin) * scale;
+        assert.isTrue(newPhysical >= oldPhysical - 1e-9, `812 不變細：新 ${newPhysical.toFixed(2)}px ≥ 舊 ${oldPhysical.toFixed(2)}px`);
+        assert.isTrue(newPhysical >= 2 - 1e-9, `812 物理線寬至少 2px（實際 ${newPhysical.toFixed(2)}px）`);
+    });
+
+    suite.test('粒子可視區：畫布比設計寬（812 黑邊）時只用設計範圍；畫布較小時用畫布', () => {
+        assert.equals(1920, weatherPlayfieldSize(2340, 1080, 1920, 1080).w, '露出黑邊時寬度夾回設計寬');
+        assert.equals(1080, weatherPlayfieldSize(2340, 1400, 1920, 1080).h, '高度也夾回設計高');
+        assert.equals(1500, weatherPlayfieldSize(1500, 900, 1920, 1080).w, '畫布較窄用畫布寬');
+        assert.equals(1600, weatherPlayfieldSize(1600, 900, 0, 0).w, '無設計解析度用畫布');
+    });
+
+    suite.test('尾巴與粒子不進黑邊：線條尾端夾在可視區內；大風與雨推進後頭尾都在區內', () => {
+        const hw = 960;
+        const hh = 540;
+        const tail = clampStreakTail(-hw + 10, 0, 1, 0, 120, hw, hh);
+        assert.equals(-hw, tail.x, '尾巴超出左緣時夾在左緣');
+        const tail2 = clampStreakTail(0, hh - 5, 0, -1, 60, hw, hh);
+        assert.equals(hh, tail2.y, '尾巴超出上緣時夾在上緣');
+        for (const code of ['WINDY', 'RAINY', 'SUNNY', 'SANDSTORM', 'SNOW', 'FOG']) {
+            const spec = resolveWeatherFxSpec(CONFIG, code, 'high')!;
+            const ps = spawnWeatherParticles(spec, hw * 2, hh * 2, 11);
+            for (let i = 0; i < 900; i++) stepWeatherParticles(ps, spec, hw * 2, hh * 2, 1 / 30);
+            for (const p of ps.streaks) {
+                assert.inRange(p.x, -hw, hw, `${code} 線條頭 x`);
+                assert.inRange(p.y, -hh, hh, `${code} 線條頭 y`);
+            }
+            for (const p of ps.dots) {
+                assert.inRange(p.x, -hw, hw, `${code} 小點 x`);
+                assert.inRange(p.y, -hh, hh, `${code} 小點 y`);
+            }
+            for (const p of ps.blobs) {
+                assert.inRange(p.x, -hw, hw, `${code} 霧團 x`);
+            }
+        }
+    });
+
+    suite.test('晴天浮塵略增但在低畫質上限內（手機 low 總數 ≤ 15）', () => {
+        const sun = resolveWeatherFxSpec(CONFIG, 'SUNNY', 'high')!;
+        assert.isTrue(sun.dots!.count >= 20, `晴天高畫質浮塵至少 20 顆（實際 ${sun.dots!.count}）`);
+        const sunLow = resolveWeatherFxSpec(CONFIG, 'SUNNY', 'low')!;
+        assert.isTrue(sunLow.dots!.count <= 15, `晴天手機 low 浮塵 ≤ 15（實際 ${sunLow.dots!.count}）`);
+        assert.isTrue(sunLow.dots!.count <= WEATHER_FX_MAX_DOTS, '未超過小點硬上限');
     });
 
     return suite;
