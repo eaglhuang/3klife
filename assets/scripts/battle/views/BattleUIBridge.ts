@@ -49,7 +49,8 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
-import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
@@ -270,6 +271,8 @@ export class BattleUIBridge {
   /** 出陣放置模式提示是否已開（PROG-2-10777） */
   private _deployModeHintOn = false;
   private readonly unsubs: (() => void)[] = [];
+  /** 最近一次按下的螢幕座標（PROG-2-10858：區分點一下與拖曳） */
+  private _pressAt: { x: number; y: number } | null = null;
   /** 本場我方的戰場特定動作（騎兵衝鋒、背刺…），戰後交給覺醒判定 */
   private readonly specialActions = new BattleSpecialActionTracker();
   /** 我方主將帶隊的單場表現（擊殺 / 傷害 / 承傷 / 治療），戰後寫進戰績（PROG-2-0072） */
@@ -527,6 +530,10 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this));
+    input.on(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this);
+    this.unsubs.push(() => input.off(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this));
+    input.on(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this);
+    this.unsubs.push(() => input.off(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this));
     input.on(Input.EventType.KEY_UP, this._onGlobalKeyUp, this);
     this.unsubs.push(() => input.off(Input.EventType.KEY_UP, this._onGlobalKeyUp, this));
   }
@@ -2079,12 +2086,87 @@ export class BattleUIBridge {
 
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
     const loc = ev.getLocation();
+    this.handleTileBuffTap(loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
     const loc = ev.getLocation();
+    this.handleTileBuffTap(loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /** 按下位置（TOUCH_START／MOUSE_DOWN）：用來分辨「點一下」與拖曳部署（PROG-2-10858） */
+  private _onGlobalBoardPress(ev: EventTouch | EventMouse): void {
+    const loc = ev.getLocation();
+    this._pressAt = { x: loc.x, y: loc.y };
+  }
+
+  /**
+   * 點到的螢幕位置是否落在可互動 UI 上（按鈕、會擋輸入的面板／彈窗）。
+   * 從場景根往下找 active 的 Button 與 BlockInputEvents 節點，檢查世界範圍；只在短點擊時才呼叫（PROG-2-10858）。
+   */
+  private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
+    if (!anchor) return false;
+    let root: Node = anchor;
+    while (root.parent) root = root.parent;
+    const stack: Node[] = [root];
+    while (stack.length > 0) {
+      const n = stack.pop()!;
+      if (!n.activeInHierarchy) continue;
+      // 棋盤的祖先節點（整個場景的根容器）本來就包住棋盤，不算遮擋
+      const isBoardAncestor = anchor.isChildOf(n);
+      if (!isBoardAncestor && (n.getComponent(Button) || n.getComponent(BlockInputEvents))) {
+        const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
+        if (box && pointInRect(screenX, screenY, box)) return true;
+      }
+      for (const child of n.children) stack.push(child);
+    }
+    return false;
+  }
+
+  /**
+   * 點空格子看 buff 格說明（PROG-2-10858）。只在不衝突的情境觸發：
+   * 放置／選目標／回合推進／單挑／奧義演出中都不處理；位移超過點擊範圍視為拖曳，不處理；
+   * 格子上有單位（已吃到或站著）或沒有 buff 格時收起小卡。
+   */
+  private handleTileBuffTap(screenX: number, screenY: number): void {
+    const press = this._pressAt;
+    this._pressAt = null;
+    const renderer = this.ctx.unitRenderer;
+    if (!renderer) return;
+    const cell = this.ctx.raycastBoardCell?.(screenX, screenY) ?? null;
+    const state = this.ctx.ctrl?.state;
+    const buff = cell && state ? state.getTileBuff(cell.lane, cell.depth) : null;
+    const action = decideTileBuffTap({
+      press,
+      release: { x: screenX, y: screenY },
+      slopPx: TILE_BUFF_TAP_SLOP_PX,
+      flowBusy: isUltCutinPlaying() || !!this.ctx.skillTargetingFlow?.isPending
+        || !!this.ctx.ctrl?.isWaitingDuelPlacement || !!this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive,
+      onBoardCell: !!cell,
+      cellHasBuff: !!buff,
+      cellOccupied: !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId,
+      onUi: () => this._isOnInteractiveUi(screenX, screenY, renderer.node),
+    });
+    if (action === 'ignore') return;
+    if (action === 'hide' || !cell || !buff) {
+      renderer.hideTileBuffInfo();
+      return;
+    }
+    const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
+    const badge = tileBuffBadgeOf(buff);
+    const statName = t(`ui.battle.tile_buff.card.stat.${buff.stat}`);
+    const title = badge.rare
+      ? t(badge.isDebuff ? 'ui.battle.tile_buff.card.title.rare_debuff' : 'ui.battle.tile_buff.card.title.rare_gain')
+      : t(badge.isDebuff ? 'ui.battle.tile_buff.card.title.debuff' : 'ui.battle.tile_buff.card.title.gain');
+    renderer.showTileBuffInfo(cell, {
+      title,
+      amount: t('ui.battle.tile_buff.card.amount', statName, badge.amountText),
+      effect: t(buff.op === 'mul' ? 'ui.battle.tile_buff.card.effect_mul' : 'ui.battle.tile_buff.card.effect_div', statName, String(badge.amountText.slice(1))),
+      source: t('ui.battle.tile_buff.card.source'),
+      isDebuff: badge.isDebuff,
+    });
   }
 
   private handleBoardRelease(screenX: number, screenY: number): void {

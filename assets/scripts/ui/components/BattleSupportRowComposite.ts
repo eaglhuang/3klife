@@ -90,6 +90,8 @@ export class BattleSupportRowComposite extends Component {
     private _layout: SupportRowLayout | null = null;
     private _unitsPerPx = 1;
     private _signature = '';
+    /** 已編入與否的遮罩（'1'＝已編入）；變了就重排版，空槽收成小圖示 */
+    private _filledSig = '';
     private _openRole: SupportRole | null = null;
     private _unsubLocale: (() => void) | null = null;
     private _outsideListening = false;
@@ -249,12 +251,13 @@ export class BattleSupportRowComposite extends Component {
         const { left, right } = this._measureInsets(vs.width);
         const widget = this.node.getComponent(Widget);
         if (widget) { widget.left = left; widget.bottom = this._cfg.bottomInset; widget.updateAlignment(); }
+        const filled = this._views.length > 0 ? this._views.map((v) => v.state !== 'empty') : undefined;
         const layout = supportRowLayout(this._cfg, {
             rowWidthUnits: Math.max(0, vs.width - left - right),
             visibleHeightUnits: vs.height,
             screenHeightPx: fs.height,
             unitsPerPx,
-        });
+        }, filled);
         this._layout = layout;
         this.node.getComponent(UITransform)!.setContentSize(Math.max(0, vs.width - left - right), layout.rowHeight);
         this._slots.forEach((slot, i) => {
@@ -271,7 +274,13 @@ export class BattleSupportRowComposite extends Component {
     private _refreshViews(): void {
         const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
         this._views = buildSupportRowViews(t, this._inputs);
-        this._render();
+        const filledSig = this._views.map((v) => (v.state !== 'empty' ? '1' : '0')).join('');
+        if (filledSig !== this._filledSig) {
+            this._filledSig = filledSig;
+            this._relayout();
+        } else {
+            this._render();
+        }
         if (this._openRole) {
             const view = this._views[SUPPORT_ROLES.indexOf(this._openRole)];
             if (view && supportSlotOpensCard(view)) this._renderCard(); else this.closeCard();
@@ -289,6 +298,17 @@ export class BattleSupportRowComposite extends Component {
             const sl = SUPPORT_ROLES[i] === 'strategist' ? layout.strategistLayout : sl0;
             const filled = v.state !== 'empty';
             this._drawSlotBg(slot.bg, rect, v);
+            if (!filled) {
+                // 空槽：收成小圖示（只畫虛線框與職稱縮寫），不畫頭像、名稱與摘要
+                slot.avatarNode.active = false;
+                slot.title.node.active = false;
+                slot.name.node.active = false;
+                slot.summary.node.active = false;
+                slot.badge.node.active = true;
+                slot.ring.clear();
+                this._setText(slot.badge, v.shortTitle, layout.emptyIcon, layout.slotLayout.titleFont, hex(cfg.emptyTint));
+                return;
+            }
             // 頭像：空槽不顯示；失能灰階；位置與尺寸取版型矩形
             slot.avatarNode.active = filled;
             this._place(slot.avatarNode, sl.avatar);

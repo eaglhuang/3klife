@@ -24440,7 +24440,65 @@
       "notes": "2026-12-05 | 狀態: in-progress | 驗證: pending | 變更: ClaudeCode_claude-opus-5-5 開始處理戰場畫面寫死中文第一批 i18n | 阻塞: none\\n2026-12-05 | 狀態: in-review | 驗證: tsc 0 錯、run-cli 全過（含 BattleI18nBatch1）、compute-gate standard 見提交；Cocos 實機未驗 | 變更: 單挑後備彈窗、單位頭頂將／攻／命與模型載入字、狀態飄字 11 鍵、擋下飄字 3 鍵，共 24 個 battle.* 鍵四語系；戰報長文與回合橫幅未動 | 阻塞: none"
     },
     {
-      "doc_id": "doc_task_3884",
+      "doc_id": "doc_task_10858",
+      "id": "PROG-2-10858",
+      "title": "棋盤 buff 格圖例與點格說明（教學第六步＋點格小卡）",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P2",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-12-06T15:19:09+08:00",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "戰場格子標記（紫減益÷、綠增益×、攻／命）沒有圖例：首戰教學加「格子倍數」一步；點空格子（無單位、非部署／選目標）彈出單一重用小卡說明增減、倍數與來源。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "首戰教學翻頁可到格子倍數一步，說明紫＝減益、綠＝增益",
+        "點空格子（無單位）彈出小卡；有單位或拖曳不彈",
+        "四語系文案鍵齊全",
+        "tests/run-cli.ts 無新增失敗（既有 cutinSupport.ts spread 失敗除外）"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/FirstBattleOperationGuide.ts",
+        "assets/scripts/battle/views/TileBuffInfoCard.ts",
+        "assets/scripts/battle/views/TileBuffMarkers.ts",
+        "assets/scripts/battle/views/UnitRenderer.ts",
+        "assets/scripts/battle/views/BattleUIBridge.ts",
+        "assets/resources/i18n/*.json",
+        "tests/TileBuffLegend.test.ts",
+        "tests/cc.mock.ts"
+      ],
+      "notes": "2026-12-06 | 狀態: done | 驗證: tsc 0 錯；tests/run-cli.ts 11409 通過，僅既有 shared/cutin/cutinSupport.ts spread 失敗（master 即存在）；compute-gate quick 4/4 | 變更: 首戰教學第六步格子倍數；點空格子說明小卡（單一重用節點）；四語系鍵；tests/cc.mock.ts 補 TOUCH_START/MOUSE_DOWN | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_3889",
       "id": "PROG-2-10942",
       "title": "戰場敵方奧義預告圈（telegraph）：施放前紅色預告圈＋敵將蓄力光",
       "owner": "ClaudeCode_claude-opus-5-5",
