@@ -331,6 +331,7 @@
   "battle.ultimate.used": "{0}（已用）",
   "battle.ultimate.load_failed": "奧義選單載入失敗，請稍後再試",
   "battle.unitinfo.stats1": "攻擊 {0}　防禦 {1}　生命 {2}",
+  "battle.float.rock_slide": "落石 {0}",
   "battle.unitinfo.stats2": "速度 {0}　糧草 {1}",
   "battle.unitinfo.traits": "特性：{0}",
   "battle.unitinfo.source": "出處：{0}",

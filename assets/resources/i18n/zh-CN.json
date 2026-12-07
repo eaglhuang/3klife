@@ -329,6 +329,7 @@
   "battle.ultimate.used": "{0}（已用）",
   "battle.ultimate.load_failed": "奥义菜单加载失败，请稍后再试",
   "battle.unitinfo.stats1": "攻击 {0}　防御 {1}　生命 {2}",
+  "battle.float.rock_slide": "落石 {0}",
   "battle.unitinfo.stats2": "速度 {0}　粮草 {1}",
   "battle.unitinfo.traits": "特性：{0}",
   "battle.unitinfo.source": "出处：{0}",

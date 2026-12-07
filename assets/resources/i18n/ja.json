@@ -319,6 +319,7 @@
   "battle.ultimate.used": "{0}（使用済み）",
   "battle.ultimate.load_failed": "奥義メニューの読み込みに失敗しました。後でもう一度お試しください",
   "battle.unitinfo.stats1": "攻撃 {0}　防御 {1}　体力 {2}",
+  "battle.float.rock_slide": "落石 {0}",
   "battle.unitinfo.stats2": "速度 {0}　兵糧 {1}",
   "battle.unitinfo.traits": "特性：{0}",
   "battle.unitinfo.source": "出典：{0}",
