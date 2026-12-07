@@ -123,3 +123,15 @@ export function computeGoldPerGrain(
         clamped: goldPerGrain !== rawGoldPerGrain,
     };
 }
+
+/**
+ * 食物成品換糧草的逐單位匯率（PROG-2-10979）。
+ * 食物金值 ＝ grainValue × baseGoldPerGrain（基準季的換糧價）；換成糧草 ＝ 金值 ÷ 本季 goldPerGrain。
+ * 結果四捨五入為正整數（convertFoodToGrain 要求整數匯率），最低為 1；本季匯率等於基準時即為 grainValue。
+ * grainValue 必須為正整數；匯率與基準必須大於 0，否則丟錯（不靜默補值）。
+ */
+export function foodGrainRateFromQuote(grainValue: number, quote: GoldGrainRateQuote, baseGoldPerGrain: number): number {
+    if (!Number.isInteger(grainValue) || grainValue <= 0) throw new Error('gold-grain-rate: grainValue 必須為正整數');
+    if (!(quote.goldPerGrain > 0) || !(baseGoldPerGrain > 0)) throw new Error('gold-grain-rate: 匯率與基準必須大於 0');
+    return Math.max(1, Math.round((grainValue * baseGoldPerGrain) / quote.goldPerGrain));
+}
