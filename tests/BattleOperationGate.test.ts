@@ -11,7 +11,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
+import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
 import { hasPendingPlayerActions } from '../assets/scripts/battle/controllers/PendingPlayerActions';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -190,11 +190,67 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.isTrue(narrow.x + narrow.width / 2 <= 150 - END_TURN_HINT_MARGIN + 1e-9);
     });
 
+    // ── 4c. 結束回合提示不遮可點按鈕（計謀／出陣／奧義）──
+    // 幾何取自 assets/resources/ui-spec/layouts/action-command-main.json（ActionCommandRoot 360×156，右下錨定）：
+    // 原點在根節點左下，y 向上。EndTurn 200×76 右下；Ultimate 128×128 左 14 下 14；
+    // Tactics 84×72 右 116 上 0；Duel 108×72 右 0 上 0。
+    const ROOT_W = 360;
+    const ROOT_H = 156;
+    const endTurnRect: EndTurnHintRect = { cx: ROOT_W - 100, cy: 38, width: 200, height: 76 };
+    const ultimateRect: EndTurnHintRect = { cx: 14 + 64, cy: 14 + 64, width: 128, height: 128 };
+    const tacticsRect: EndTurnHintRect = { cx: ROOT_W - 116 - 42, cy: ROOT_H - 36, width: 84, height: 72 };
+    const duelRect: EndTurnHintRect = { cx: ROOT_W - 54, cy: ROOT_H - 36, width: 108, height: 72 };
+    const avoidRects = [tacticsRect, duelRect, ultimateRect];
+    // 根節點右緣距螢幕右緣 12；螢幕寬（設計單位）＝實寬 × 1080 / 實高（fitHeight 換算）
+    const viewportBounds = (screenW: number, screenH: number) => {
+        const designW = (screenW * 1080) / screenH;
+        return { minX: ROOT_W - (designW - 12), maxX: ROOT_W };
+    };
+    const VIEWPORTS: Array<[string, number, number]> = [['812x375', 812, 375], ['1920x1080', 1920, 1080]];
+
+    suite.test('幾何前提：舊版「貼正上方」位置確實會與計謀／出陣相交（問題可重現）', () => {
+        const old = endTurnHintLayout(endTurnRect, viewportBounds(1920, 1080), END_TURN_HINT_HEIGHT);
+        const oldRect = { cx: old.x, cy: old.y, width: old.width, height: END_TURN_HINT_HEIGHT };
+        assert.isTrue(rectsOverlap(oldRect, tacticsRect) || rectsOverlap(oldRect, duelRect));
+    });
+
+    for (const [label, w, h] of VIEWPORTS) {
+        suite.test(`提示位置不與計謀／出陣／奧義按鈕相交（${label}）`, () => {
+            const l = endTurnHintPlacement(endTurnRect, avoidRects, viewportBounds(w, h), END_TURN_HINT_HEIGHT);
+            const rect = { cx: l.x, cy: l.y, width: l.width, height: END_TURN_HINT_HEIGHT };
+            for (const r of [tacticsRect, duelRect, ultimateRect, endTurnRect]) {
+                assert.isFalse(rectsOverlap(rect, r));
+            }
+        });
+
+        suite.test(`提示位置仍在可視範圍內且高於結束回合鈕（${label}）`, () => {
+            const b = viewportBounds(w, h);
+            const l = endTurnHintPlacement(endTurnRect, avoidRects, b, END_TURN_HINT_HEIGHT);
+            assert.isTrue(l.x - l.width / 2 >= b.minX - 1e-9);
+            assert.isTrue(l.x + l.width / 2 <= b.maxX + 1e-9);
+            assert.isTrue(l.y - END_TURN_HINT_HEIGHT / 2 >= endTurnRect.cy + endTurnRect.height / 2);
+        });
+    }
+
+    suite.test('提示位置：無遮擋時維持貼結束回合鈕上方（不無謂移動）', () => {
+        const free = [{ cx: -5000, cy: 0, width: 10, height: 10 }];
+        const b = viewportBounds(1920, 1080);
+        const l = endTurnHintPlacement(endTurnRect, free, b, END_TURN_HINT_HEIGHT);
+        assert.equals(endTurnHintLayout(endTurnRect, b, END_TURN_HINT_HEIGHT).y, l.y);
+    });
+
+    suite.test('幾何判定：貼邊不算相交，重疊才算', () => {
+        const a = { cx: 0, cy: 0, width: 10, height: 10 };
+        assert.isFalse(rectsOverlap(a, { cx: 10, cy: 0, width: 10, height: 10 }));
+        assert.isTrue(rectsOverlap(a, { cx: 9, cy: 0, width: 10, height: 10 }));
+    });
+
     // ── 5. 接線（源碼層）：元件確實改用上述純函式，不再硬寫像素或預設半徑 ──
 
-    suite.test('接線：結束回合提示走 endTurnHintLayout 並以底板＋子節點文字建立', () => {
+    suite.test('接線：結束回合提示走 endTurnHintPlacement（避開按鈕）並以底板＋子節點文字建立', () => {
         const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
-        assert.contains(src, 'endTurnHintLayout(');
+        assert.contains(src, 'endTurnHintPlacement(');
+        assert.contains(src, "'TacticsBtn', 'DuelBtn', 'UltimateBtn'");
         assert.contains(src, "getChildByName('Text')");
         assert.contains(src, 'roundRect(');
         assert.isFalse(src.includes('endNode.position.y + endHeight / 2 + 26'));

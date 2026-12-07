@@ -19540,5 +19540,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10905.md",
     "title": "[PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3856",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10971.md",
+    "title": "[PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3857",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10856.md",
+    "title": "[PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06）",
+    "category": "task"
   }
 ]
