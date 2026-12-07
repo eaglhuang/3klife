@@ -19564,5 +19564,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10886.md",
     "title": "[PROG-2-10886] 名將專屬殼戰法前 5 條落地",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3857",
+    "path": "docs/tasks/PROG-2-10889_task.md",
+    "title": "PROG-2-10889 擊殺時 SP 飛入",
+    "category": "task"
   }
 ]

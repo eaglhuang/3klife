@@ -8,6 +8,7 @@
  */
 
 import { JUICE_PREFS_KEY, parseJuicePrefs, type JuicePrefs } from '../../battle/shared/BattleJuice';
+import { readReduceMotionPref } from '../../battle/shared/KillSpFlyPlan';
 
 /** 音訊偏好（存在 localStorage，跨場景沿用） */
 export interface AudioPrefs {
@@ -63,6 +64,15 @@ export function loadJuicePrefs(): JuicePrefs {
         return parseJuicePrefs((globalThis as any)?.localStorage?.getItem(JUICE_PREFS_KEY) ?? null);
     } catch {
         return parseJuicePrefs(null);
+    }
+}
+
+/** 讀玩家的「減少動態」偏好（與打擊感偏好同一把 key，欄位 reduceMotion）；讀不到就是關閉。 */
+export function loadReduceMotionPref(): boolean {
+    try {
+        return readReduceMotionPref((globalThis as any)?.localStorage?.getItem(JUICE_PREFS_KEY) ?? null);
+    } catch {
+        return false;
     }
 }
 

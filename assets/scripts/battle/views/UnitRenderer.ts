@@ -79,6 +79,8 @@ import { DuelExchange } from '../shared/DuelPresentationCore';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
+import { KillSpFlyIn } from "./KillSpFlyIn";
+import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs } from "../../core/systems/BattleSettingsView";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
@@ -388,6 +390,8 @@ export class UnitRenderer extends Component {
   /** PROG-2-10243：命中衝擊環／輝光、刀光拖尾、殘影（單一加色節點，開關在 battle-juice.json） */
   private readonly vfxTarget = { x: 0, y: 0 };
   private readonly juiceFx = new BattleJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  /** 擊殺敵方單位時光點飛入 SP 條（單一重用 Graphics，池上限 6；見 KillSpFlyIn.ts） */
+  private readonly killSpFly = new KillSpFlyIn(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly castReactPending = new Map<string, { due: number; spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single']; kind: HitKind; lane: number; depth: number }>();
   private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
@@ -824,6 +828,7 @@ export class UnitRenderer extends Component {
 
     this.dyingUnits.add(unitId);
     this.playDefeatComic(unitId, view.worldNode.worldPosition);
+    this.playKillSpFly(view.faction, view.worldNode.worldPosition);
     if (this.spineUnits.play(unitId, 'fall')) {
       // PROG-2-10317：倒地後先躺一會（holdSec）再淡出（fadeSec），最後才回收；以前躺滿 1.8 秒後瞬間消失
       const dfx = getBattleJuice().deathFx;
@@ -890,6 +895,22 @@ export class UnitRenderer extends Component {
       defeatVfxStats.text++;
       (globalThis as { __DEFEAT_VFX_STATS__?: unknown }).__DEFEAT_VFX_STATS__ = defeatVfxStats;
     } catch (error) { console.warn('[UnitRenderer] 倒下演出略過', error); }
+  }
+
+  /** 擊殺敵方單位：死亡位置飛光點到 SP 條（只在 SP 條已登記時動作；失敗只略過，不影響死亡流程）。 */
+  private playKillSpFly(faction: Faction, worldPos: Vec3): void {
+    if (faction !== Faction.Enemy || !this.uiRoot || !killSpTarget.node) return;
+    try {
+      const from = this.overlayPoint(worldPos);
+      if (!from) return;
+      const fx = from.x;
+      const fy = from.y;
+      const rootTf = this.uiRoot.getComponent(UITransform);
+      if (!rootTf) return;
+      const to = new Vec3();
+      rootTf.convertToNodeSpaceAR(killSpTarget.node.worldPosition, to);
+      this.killSpFly.playKill(fx, fy, to.x, to.y);
+    } catch (error) { console.warn('[UnitRenderer] 擊殺 SP 飛入略過', error); }
   }
 
   public async playDeathAsync(unitId: string): Promise<void> {
@@ -1520,6 +1541,7 @@ export class UnitRenderer extends Component {
     this.slashShots.update(dt);
     this.attackVfx.update(dt);
     this.juiceFx.update(dt);
+    this.killSpFly.update(dt);
     this.castJuice.update(dt);
     this.flushCastReactions();
     this.updatePersistLoops();
@@ -1592,6 +1614,7 @@ export class UnitRenderer extends Component {
 
   /** 讀戰場打擊感參數（PROG-2-10239，data/battle-juice.json）；讀不到沿用預設（不影響戰鬥） */
   private async loadBattleJuiceConfig(): Promise<void> {
+    void this.killSpFly.loadConfig();
     try {
       const raw = await services().resource.loadJson<unknown>("data/battle-juice", { tags: ["battle"] });
       setBattleJuice(applyJuicePrefs(parseBattleJuice(raw), loadJuicePrefs()));
