@@ -19762,5 +19762,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10963.md",
     "title": "PROG-2-10963：玉雕／造紙練習場景台詞",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3854",
+    "path": "docs/tasks/PROG-2-10968_task.md",
+    "title": "PROG-2-10968 實跑腳本補生活圈流程",
+    "category": "task"
   }
 ]

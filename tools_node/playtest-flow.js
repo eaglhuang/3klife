@@ -9,7 +9,8 @@
  *
  * 可選步驟群（--steps，逗號分隔，預設都不跑）：
  *   academy      大廳「學府」入口：學府畫面出現、期中考評／季事件／心情文字
- *   life         生活圈「出去逛逛」→ 大街「雜貨鋪」→ 出售成品（待實測）→ 季報掛單／買家文字
+ *   life         生活圈（「生活」或「出去逛逛」）→ 首次引導（最多 4 步）→ 雜貨鋪買一件 → 看市集（掛單看板）
+ *                → 欠薪徽章（只記錄）→ 回大廳；每步獨立，失敗只記 entries 並繼續
  *   battle-hud   戰場出陣後的計謀鈕（BtnTactics）：截圖並點開計謀面板
  *
  * 找不到入口時不會崩潰：每個入口都寫進 summary.entries，status 為「入口找不到」，並截圖留證。
@@ -587,31 +588,130 @@ async function main() {
       return { visible, clicked, scene: await scene() };
     });
 
-    // 15b. 可選：生活圈大街 → 雜貨鋪 → 出售成品 → 季報掛單／買家
+    // 15b. 可選：生活圈流程（life 群組）。每一步獨立 try，失敗只記錄並繼續下一步。
+    //   進生活圈 → 首次引導（最多 4 步：下一步／略過）→ 雜貨鋪買一件（小遊戲）→ 看市集
+    //   → 欠薪徽章（只記錄）→ 回大廳。按鈕文字以 zh-TW.json 的 life.* 為準。
     if (groups.has('life')) {
-      await optional('15b-life-street-shop-sell', async () => {
-        if (!(await hasText('雜貨鋪|市井大街|街坊大街'))) {
-          entry('雜貨鋪', '入口找不到', '大街畫面沒有出現（前一步未進入大街）');
-          return { status: '入口找不到' };
+      const LIFE_ENTER_RE = '^生活$';                       // life.entry.enter
+      const STREET_RE = '^出去逛逛$';                        // life.street_entry.label
+      const BACK_RE = '^(回大廳|返回大廳)$';                  // life.entry.back／life.street.back／life.panel.backToLobby
+      const GUIDE_RE = /跟我來|大街我熟|要找：|已找到|看到誰在忙/; // life.street_first.*
+      const probe = async (re) => JSON.stringify(await rm.locate({ text: re }).catch((e) => `locate err ${e}`)).slice(0, 200);
+      const visibleTexts = async () => (await allText()).slice(0, 300);
+      const notFound = async (label, re) => `找不到「${label}」（${re}）；畫面文字：${await visibleTexts()}；定位：${await probe(re)}`;
+
+      // 15b-1 進生活圈：優先「生活」，其次「出去逛逛」（步驟 15 若已進大街則直接記錄）
+      await optional('15b-life-enter', async () => {
+        if (/雜貨鋪|市井大街|街坊大街/.test(await allText())) { entry('生活圈', '已在大街', { via: 'step15' }); return { via: 'already' }; }
+        const via = (await clickText(LIFE_ENTER_RE)) ? '生活' : ((await clickText(STREET_RE)) ? '出去逛逛' : null);
+        if (!via) {
+          await shot(pg, '15b-life-enter-missing');
+          const msg = await notFound('生活／出去逛逛', `${LIFE_ENTER_RE} 或 ${STREET_RE}`);
+          entry('生活圈', '入口找不到', msg);
+          throw new Error(msg);
         }
+        await sleep(3000);
+        await shot(pg, '15b-life-enter');
+        entry('生活圈', '已進入', { via });
+        return { via };
+      });
+
+      // 15b-2 首次引導：最多 4 步，每步看提示文字後按「下一步」或「略過」
+      await optional('15b-life-first-guide', async () => {
+        const hits = [];
+        for (let i = 0; i < 4; i++) {
+          const m = (await allText()).match(GUIDE_RE);
+          if (!m) break;
+          hits.push(m[0]);
+          if (i === 0) await shot(pg, '15b-guide-step1');
+          const next = await clickText('^(下一步|繼續|知道了)$');
+          if (!next) {
+            const skip = await clickText('^(略過|跳過)$');
+            if (!skip) break;
+          }
+          await sleep(1200);
+        }
+        if (!hits.length) {
+          entry('首次引導', '未見提示（可能已完成）', { visible: (await visibleTexts()) });
+          return { hits };
+        }
+        entry('首次引導', `看到 ${hits.length} 段提示`, { hits });
+        return { hits };
+      });
+
+      // 15b-3 雜貨鋪買一件：進店 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
+      await optional('15b-life-grocery-buy', async () => {
         const shop = await clickText('^雜貨鋪$');
         if (!shop) {
           await shot(pg, '15b-grocery-missing');
-          entry('雜貨鋪', '入口找不到', '大街找不到文字「雜貨鋪」（life.scene.mkt_grocery）');
-        } else {
-          await sleep(2500);
-          await shot(pg, '15b-grocery');
-          entry('雜貨鋪', '已進入');
+          const msg = await notFound('雜貨鋪', '^雜貨鋪$');
+          entry('雜貨鋪', '入口找不到', msg);
+          throw new Error(msg);
         }
-        // 出售成品：原始碼只查到 MarketListingModel 與交易決策，未查到對應的按鈕文字，標為待實測
-        const sell = await clickText('^(出售|售出|賣出)$');
-        if (sell) { await sleep(1500); await shot(pg, '15b-sell-panel'); entry('出售成品', '已點開'); }
-        else entry('出售成品', '待實測', '文字「出售／售出／賣出」未在 zh-TW.json 與 ui 原始碼查到按鈕，需實機確認入口');
+        await sleep(2500);
+        await shot(pg, '15b-grocery-front');
+        const enter = await clickText('^(進店玩一次|進店看看)$');
+        if (!enter) {
+          await shot(pg, '15b-grocery-enter-missing');
+          const msg = await notFound('進店玩一次／進店看看', '^進店(玩一次|看看)$');
+          entry('雜貨鋪', '進店按鈕找不到', msg);
+          throw new Error(msg);
+        }
+        await sleep(2500);
+        const item = await clickText('^(米袋|鹽包|布匹|陶罐|乾果|草鞋|茶餅|銅鍋)$');
+        await sleep(800);
+        const pack = await clickText('^收籃$');
+        await sleep(3000);
+        await shot(pg, '15b-grocery-result');
+        const resultText = await allText();
+        const bought = /獲得物品|銀兩 \+|大成|小成|未成|結算中|這次沒有入帳/.test(resultText);
+        entry('雜貨鋪買一件', bought ? '已買（小遊戲結算）' : '待實測', { item: !!item, pack: !!pack, visible: resultText.slice(0, 200) });
+        const leave = await clickText('^(離開|關閉)$');
+        await sleep(1500);
+        if (!leave) entry('雜貨鋪離開', '找不到離開鈕', { visible: (await visibleTexts()) });
+        return { item: !!item, pack: !!pack, bought };
+      });
+
+      // 15b-4 看市集：掛單看板有列「掛單／買家／行情」，或顯示「市集今天很安靜」
+      await optional('15b-life-market', async () => {
+        const hit = await clickText('^(市集|掛單看板|看市集|市集看板)$');
+        if (hit) await sleep(1500);
+        await shot(pg, '15b-market');
         const t = await allText();
-        entry('季報掛單與買家', /掛單|買家/.test(t) ? '已見文字' : '待實測', { visible: /掛單|買家/.test(t) });
-        await shot(pg, '15b-after-sell-check');
-        await backToLobby();
-        return { shop: !!shop, sell: !!sell };
+        const m = t.match(/市集今天很安靜|掛單|買家|行情/);
+        if (!m) {
+          const msg = `市集看板沒有列出掛單，也沒有「市集今天很安靜」；畫面文字：${t.slice(0, 300)}`;
+          entry('市集掛單看板', '未見', msg);
+          throw new Error(msg);
+        }
+        entry('市集掛單看板', m[0] === '市集今天很安靜' ? '顯示安靜字樣' : '有列掛單／行情', { matched: m[0], clickedEntry: !!hit });
+        return { matched: m[0] };
+      });
+
+      // 15b-5 欠薪徽章：只記錄，不算失敗（zh-TW.json 目前沒有欠薪相關字串，以文字比對記錄）
+      await optional('15b-life-debt-badge', async () => {
+        const t = await allText();
+        const seen = /欠薪|欠款|拖欠|薪俸/.exec(t);
+        entry('欠薪徽章', seen ? `可見：${seen[0]}` : '未見（只記錄）', { visible: t.slice(0, 160) });
+        return { seen: !!seen };
+      });
+
+      // 15b-6 回大廳
+      await optional('15b-life-back-lobby', async () => {
+        for (let i = 0; i < 4 && (await scene()) !== 'LobbyScene'; i++) {
+          if (!(await clickText(BACK_RE))) break;
+          await sleep(1500);
+        }
+        await sleep(1000);
+        const sc = await scene();
+        if (sc !== 'LobbyScene') {
+          await shot(pg, '15b-life-back-failed');
+          const msg = await notFound('回大廳', BACK_RE);
+          entry('生活圈回大廳', '失敗', msg);
+          throw new Error(`回大廳後場景為 ${sc}：${msg}`);
+        }
+        entry('生活圈回大廳', '已回大廳');
+        return { scene: sc };
       });
     }
 

@@ -58,13 +58,29 @@ CHROME_PATH=<chrome 路徑> node tools_node/playtest-flow.js --url <網址> --st
 | 群組 | 執行時機 | 內容 | 入口來源 |
 | --- | --- | --- | --- |
 | `academy` | 大廳，第 4 步後 | 點大廳「學府」，檢查期中考評、季事件、心情文字，回大廳 | `ui.academy.flow.lobby.menu`（AcademyFlowView.ts）；期中、季事件、心情字樣來自 `ui.academy.flow.int.kind.*`、`ui.academy.flow.sess.energy_mood` |
-| `life` | 大街，第 15 步後 | 點「雜貨鋪」，嘗試「出售／售出／賣出」，檢查「掛單」或「買家」文字，回大廳 | 出去逛逛節點 `StreetEntryButton`（LifeStreetEntry.ts）、文字 `life.street_entry.label`；雜貨鋪文字為 `life.scene.mkt_grocery`（zh-TW 為「雜貨鋪」） |
+| `life` | 大廳，第 15 步後 | 生活圈流程，依序：進生活圈 → 首次引導 → 雜貨鋪買一件 → 看市集 → 欠薪徽章 → 回大廳（每步獨立，見下表） | 見下方「生活圈子步驟」 |
+
+#### 生活圈子步驟（`life` 群組）
+
+每一步都獨立：失敗只寫入 `summary.steps` 與 `entries`，然後繼續下一步。核心 16 步的退出碼不受影響。失敗訊息會附上畫面文字與 `rm.locate` 的定位結果。
+
+| 步驟名稱 | 做什麼 | 按鈕／文字來源（zh-TW.json） | 失敗判定 |
+| --- | --- | --- | --- |
+| `15b-life-enter` | 若已在大街則直接記錄；否則優先點「生活」，其次「出去逛逛」 | `life.entry.enter`（生活）、`life.street_entry.label`（出去逛逛） | 兩者都找不到 → 失敗 |
+| `15b-life-first-guide` | 最多 4 步：看到「跟我來／大街我熟／要找：／已找到」提示，按「下一步／繼續／知道了」或「略過／跳過」 | `life.street_first.*`、`life.street_first.progress` | 沒看到提示 → 只記錄「未見（可能已完成）」，不算失敗 |
+| `15b-life-grocery-buy` | 點「雜貨鋪」→「進店玩一次／進店看看」→ 點一樣物品放進背籃 → 「收籃」→ 「離開」 | `life.scene.mkt_grocery`、`life.shop_game.play`／`enter`／`leave`、`life.shop_game.pack.*` | 找不到雜貨鋪或進店鈕 → 失敗；結算文字沒出現 → 記「待實測」 |
+| `15b-life-market` | 點「市集／掛單看板」（若有），檢查「市集今天很安靜」或「掛單／買家／行情」文字 | zh-TW.json 沒有「市集今天很安靜」字串，以文字比對 | 兩種文字都沒有 → 失敗 |
+| `15b-life-debt-badge` | 以文字比對「欠薪／欠款／拖欠／薪俸」，只記錄 | zh-TW.json 目前沒有欠薪相關字串 | 永不失敗（只記錄） |
+| `15b-life-back-lobby` | 點「回大廳／返回大廳」直到場景為 `LobbyScene` | `life.entry.back`、`life.street.back`、`life.panel.backToLobby` | 仍不在大廳 → 失敗 |
+
+截圖檔名：`<tag>-15b-life-enter.png`、`<tag>-15b-guide-step1.png`、`<tag>-15b-grocery-front.png`、`<tag>-15b-grocery-result.png`、`<tag>-15b-market.png`，回大廳失敗時另存 `<tag>-15b-life-back-failed.png`。
 | `battle-hud` | 戰場出陣後 | 找計謀鈕 `BtnTactics`（或文字「計謀」），記錄位置、點開面板並截圖 | DeployPanel.ts、action-command-main.json |
 
 ### 待實測項目
 
-- **出售成品**：原始碼中有 `MarketListingModel` 與交易決策邏輯，但沒有查到對應按鈕文字。腳本會記為「待實測」，需實機確認入口。
-- **季報掛單與 NPC 買家**：只檢查文字是否出現，沒有查到固定節點名稱。
+- **雜貨鋪買一件**：腳本走的是雜貨鋪小遊戲（進店 → 放物品進背籃 → 收籃），買入的確切按鈕未在 zh-TW.json 查到，結果以結算文字判定，未出現則記「待實測」。
+- **市集看板與欠薪徽章**：zh-TW.json 沒有「市集今天很安靜」與欠薪相關字串，目前只做文字比對，實機需確認實際文案與節點。
+- **首次引導 4 步**：提示文字來自 `life.street_first.*`，按鈕文字以「下一步／略過」比對，實機需確認。
 
 ## 輸出
 
