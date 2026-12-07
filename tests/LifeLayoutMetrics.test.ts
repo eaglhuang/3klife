@@ -8,8 +8,10 @@ import { assert, TestSuite } from './TestRunner';
 import {
     badgeTopBelowPanel, estimateTextWidth, fitBadgeWidth, MIN_READABLE_FONT_PX, MIN_TOUCH_PX,
     sellPanelLayout, SELL_PANEL_RATIO, touchAreaRect, touchAreaSize,
+    treasuryBarFontSize, treasuryBarLayout, treasuryChangeKind, treasuryPulseScale,
 } from '../assets/scripts/ui/life/LifeLayoutMetrics';
 import { MARKET_SELL_MAX_ROWS } from '../assets/scripts/ui/life/LifeMarketSellPanelModel';
+import { resolveLifeUiLayout } from '../assets/scripts/ui/life/ScenePanelController';
 
 export function createLifeLayoutMetricsSuite(): TestSuite {
     const suite = new TestSuite('LifeLayoutMetrics (生活圈版面數學 PROG-2-10988)');
@@ -82,6 +84,67 @@ export function createLifeLayoutMetricsSuite(): TestSuite {
         assert.equals(48, badgeTopBelowPanel(8, 34, 6));
         const expandedTop = badgeTopBelowPanel(8, 34 + 8 + 26 * 4, 6);
         assert.isTrue(expandedTop > 8 + 34 + 8 + 26 * 4);
+    });
+
+    const VIEWS: Array<[number, number]> = [[812, 375], [1920, 1080]];
+    const BAR_TEXT = '黃金 1234  銀兩 5678';
+
+    suite.test('府庫條：在 812x375 與 1920x1080 上都在時段徽章正下方、不蓋徽章、右半邊', () => {
+        for (const [w, h] of VIEWS) {
+            const badge = resolveLifeUiLayout(w, h).slotBadge;
+            const L = treasuryBarLayout(badge, w, h, BAR_TEXT, null);
+            assert.isTrue(L.bar.y + L.bar.h < badge.y, `bar must sit below badge at ${w}x${h}`);
+            assert.isTrue(L.bar.x >= w / 2, `bar must stay in right half at ${w}x${h}`);
+            assert.isTrue(L.bar.x + L.bar.w <= badge.x + badge.w + 0.001, `right edge aligns to badge at ${w}x${h}`);
+            assert.isTrue(L.bar.y > 0, `bar inside view at ${w}x${h}`);
+        }
+    });
+
+    suite.test('府庫條：欠薪小紅點與季數排在數字條左側同一列，不增加列高、不往下占抽屜頂緣', () => {
+        for (const [w, h] of VIEWS) {
+            const badge = resolveLifeUiLayout(w, h).slotBadge;
+            const L = treasuryBarLayout(badge, w, h, BAR_TEXT, '欠薪 3 季');
+            assert.isTrue(L.arrears !== null);
+            const a = L.arrears!;
+            assert.equals(L.bar.y, a.y);
+            assert.equals(L.bar.h, a.h);
+            assert.isTrue(a.x + a.w <= L.bar.x);
+            // 抽屜收起時的頂緣為 h * 0.4（scenePanel heightRel 0.6 的上緣），府庫條整列在它上方
+            assert.isTrue(L.bar.y > h * 0.4, `bar row stays above drawer top at ${w}x${h}`);
+        }
+    });
+
+    suite.test('府庫條：沒有欠薪時不給欠薪列', () => {
+        const badge = resolveLifeUiLayout(812, 375).slotBadge;
+        assert.equals(null, treasuryBarLayout(badge, 812, 375, BAR_TEXT, null).arrears);
+    });
+
+    suite.test('府庫條字級：夾在 [16, 22]，小螢幕不低於可讀下限', () => {
+        assert.equals(375 * 0.045, treasuryBarFontSize(812, 375));
+        assert.equals(22, treasuryBarFontSize(1920, 1080));
+        assert.isTrue(treasuryBarFontSize(480, 320) >= MIN_READABLE_FONT_PX);
+    });
+
+    suite.test('府庫條寬度：不超過畫面寬的一半', () => {
+        const badge = resolveLifeUiLayout(812, 375).slotBadge;
+        const long = '黃金 99999999  銀兩 99999999 '.repeat(6);
+        const L = treasuryBarLayout(badge, 812, 375, long, null);
+        assert.isTrue(L.bar.w <= 812 * 0.5 + 0.001);
+    });
+
+    suite.test('數字變動判定：首次出現不算變動，增與減分開，沒變不算', () => {
+        assert.equals('none', treasuryChangeKind(null, 100));
+        assert.equals('none', treasuryChangeKind(100, 100));
+        assert.equals('up', treasuryChangeKind(100, 130));
+        assert.equals('down', treasuryChangeKind(130, 100));
+        assert.equals('none', treasuryChangeKind(100, null));
+    });
+
+    suite.test('變動放大：0 與結束時為 1，中點到峰值，超過時長仍為 1', () => {
+        assert.equals(1, treasuryPulseScale(0, 0.5, 1.25));
+        assert.equals(1.25, treasuryPulseScale(0.25, 0.5, 1.25));
+        assert.equals(1, treasuryPulseScale(0.5, 0.5, 1.25));
+        assert.equals(1, treasuryPulseScale(9, 0.5, 1.25));
     });
 
     return suite;

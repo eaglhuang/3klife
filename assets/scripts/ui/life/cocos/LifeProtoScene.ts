@@ -13,6 +13,7 @@
  */
 import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
+import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
@@ -49,7 +50,7 @@ import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
-import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
+import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, nameTagRect,
     setWalkTarget, standPoint, stepWalker,
@@ -188,6 +189,8 @@ export class LifeProtoScene extends Component {
     private firstHint: LifeFirstVisitHintView | null = null;
     private escortActor: Actor | null = null;
     private btnBack: Node | null = null;
+    /** 右上角府庫條（黃金、銀兩）；設定讀取失敗時為 null */
+    private treasuryBar: LifeTreasuryBar | null = null;
     private btnBackLabel: Label | null = null;
 
     // 引擎
@@ -378,6 +381,7 @@ export class LifeProtoScene extends Component {
         });
         this.buildDebugBar();
         if (!this.opts.visit) this.buildLobbyBack();
+        void LifeTreasuryBar.mount(this.node).then((bar) => { this.treasuryBar = bar; this.layoutTreasuryBar(); });
         this.fadeBox = makeBox(root, 'Fade', new Color(0, 0, 0, 255));
         this.fadeOpacity = this.fadeBox.addComponent(UIOpacity);
         this.fadeOpacity.opacity = 0;
@@ -622,6 +626,12 @@ export class LifeProtoScene extends Component {
 
     private candidateOf(id: string): StreetCandidate | undefined {
         return this.opts.roster?.candidates.find((c) => c.id === id);
+    }
+
+    /** 府庫條貼在時段徽章正下方（同一份版面解析，不會蓋到徽章） */
+    private layoutTreasuryBar(): void {
+        if (!this.treasuryBar) return;
+        this.treasuryBar.layout(this.w, this.h, resolveLifeUiLayout(this.w, this.h).slotBadge);
     }
 
     /** 生活層原型（非市井大街）的返回大廳鈕；位置由 relayout 放在右下角 */
@@ -938,6 +948,7 @@ export class LifeProtoScene extends Component {
         }
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
+        this.layoutTreasuryBar();
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
             const bw = Math.max(180, Math.min(w * 0.14, 260));
