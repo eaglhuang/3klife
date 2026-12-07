@@ -21,6 +21,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { buildResultSections, RESULT_SECTION_TITLE, type ResultDetailRow, type ResultReliefView } from '../../shared/ResultDetailSections';
 import { currentScreenCssScale, readableText } from '../core/ReadableText';
 import type { ThemeService } from '../core/ThemeService';
+import { enforceTouchMinDesign } from '../core/TouchTargetMin';
 
 /** 結算畫面規格掛載的等待上限（毫秒，PROG-2-9404）：畫面規格或皮膚下載 404／卡住時不能讓玩家永遠看不到結果 */
 const RESULT_MOUNT_MAX_MS = 15000;
@@ -94,6 +95,8 @@ type DetailStyle = { -readonly [K in keyof typeof DETAIL_STYLE]: (typeof DETAIL_
 const VERDICT_FONT = { fontSize: 32, lineHeight: 42 } as const;
 /** 戰報重點收合時明細區的最低高度（PROG-2-10860），避免只剩一兩行時區塊過扁 */
 const DETAIL_MIN_HEIGHT = 120;
+/** 結算按鈕觸控下限（螢幕 CSS px） */
+const RESULT_TOUCH_MIN_PX = 48;
 
 /**
  * 手機小螢幕放大明細字（PROG-2-9433）：812×375 時 26px 只剩約 9 CSS px，放大到至少 12 CSS px；
@@ -133,6 +136,9 @@ export class ResultPopupComposite extends CompositePanel {
     private _compactDetailHeight: number | null = null;
     /** 返回大廳鈕原本的寬度（藏起再戰鈕時拉寬，恢復時還原） */
     private _backBaseWidth = 0;
+    /** 小螢幕加高展開鈕與按鈕列後多吃掉的設計高度（由明細區讓出，PROG-2-11071） */
+    private _toggleGrowth = 0;
+    private _rowGrowth = 0;
     private _isMounted = false;
     /** 主題服務：明細顏色取 settle.* token（PROG-2-9832 家族）；取不到用預設色 */
     private _theme: ThemeService | null = null;
@@ -383,7 +389,8 @@ export class ResultPopupComposite extends CompositePanel {
         if (this._cardBaseHeight <= 0) this._cardBaseHeight = cardTf.contentSize.height;
         const gap = cardNode?.getComponent(Layout)?.spacingY ?? 12;
         const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
-        const available = this._scrollBaseHeight - amiTaken;
+        const toggleTaken = this._binder?.getButton('BtnToggleDetail')?.node.active ? this._toggleGrowth : 0;
+        const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth;
         const target = this._compactDetailHeight !== null
             ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
             : available;
@@ -681,8 +688,29 @@ export class ResultPopupComposite extends CompositePanel {
         sprite.enabled = true;
     }
 
+    /**
+     * 小螢幕觸控下限（PROG-2-11071）：812x375 時原高 52／72／96 只剩約 18／25／33 CSS px。
+     * 依目前縮放把按鈕撐到 48 CSS px；大螢幕本來就夠大，尺寸不變。多出的高度由明細區讓出。
+     */
+    private _applyTouchHeights(binder: UITemplateBinder): void {
+        const scale = currentScreenCssScale();
+        const grow = (node: Node | null | undefined): number => {
+            const tf = node?.getComponent(UITransform);
+            if (!tf) return 0;
+            const base = tf.contentSize.height;
+            const next = Math.ceil(enforceTouchMinDesign(base, scale, RESULT_TOUCH_MIN_PX));
+            if (next <= base) return 0;
+            tf.setContentSize(tf.contentSize.width, next);
+            return next - base;
+        };
+        this._toggleGrowth = grow(binder.getButton('BtnToggleDetail')?.node);
+        this._rowGrowth = grow(binder.getNode('ButtonRow'));
+        for (const name of ['BtnBack', 'BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) grow(binder.getButton(name)?.node);
+    }
+
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
+        this._applyTouchHeights(binder);
         // 戰場深金風按鈕（PROG-2-10322，同 BattleDialogStyle）：返回／展開為銅邊，再戰／建議／阿米重打為金邊
         styleBattleDialogButton(binder.getButton('BtnBack')?.node, { variant: 'secondary', fontSize: 28 });
         styleBattleDialogButton(binder.getButton('BtnToggleDetail')?.node, { variant: 'secondary', fontSize: 24 });
