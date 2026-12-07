@@ -62,6 +62,7 @@ import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
 import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
+import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDelist';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
@@ -7724,6 +7725,9 @@ export class LobbyScene extends Component {
         const payload = await session.advanceSeason();
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
+        // 季末第 ① 步：NPC 買家採購（PROG-2-10914）：先於發薪，成交金額計入府庫黃金再發薪
+        const npcBuy = await session.planSeasonEndNpcBuys(services().api);
+        const npcBuyLines = seasonEndNpcBuyLines(npcBuy.bought, npcBuy.gold, (key, ...args) => services().i18n.t(key, ...args));
         const config = await this._loadSeasonPayrollConfig();
         const report = config ? await session.settleSeasonPayroll(config) : null;
         this._treasuryStatus?.setLastReport(report);
@@ -7745,10 +7749,10 @@ export class LobbyScene extends Component {
         // 季末武將自動掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨；新增筆數併進同一段季報
         const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
-        // 季末 NPC 買家採購（PROG-2-10914）：成交筆數與金額併進同一段季報
-        const npcBuy = await session.planSeasonEndNpcBuys(services().api);
-        const npcBuyLines = seasonEndNpcBuyLines(npcBuy.bought, npcBuy.gold, (key, ...args) => services().i18n.t(key, ...args));
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...payrollLines, ...listingLines, ...npcBuyLines]) };
+        // 季末第 ③ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：發薪與掛單後糧草見底，未成交食物下架轉糧草
+        const delisted = session.applySeasonEndGrainDelist();
+        const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...npcBuyLines, ...payrollLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

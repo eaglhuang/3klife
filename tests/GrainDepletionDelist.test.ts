@@ -11,6 +11,8 @@ import {
     GRAIN_DEPLETION_DELIST_SCHEMA,
     GrainDepletionParams,
     parseGrainDepletionParams,
+    seasonEndGrainDelistLines,
+    settleSeasonEndGrainDelist,
 } from '../assets/scripts/core/economy/GrainDepletionDelist';
 import { createEmptyWalletState } from '../assets/scripts/core/economy/EconomyWalletModel';
 import { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
@@ -156,6 +158,78 @@ export function createGrainDepletionDelistSuite(): TestSuite {
         assert.equals(true, result.triggered);
         assert.equals(0, result.listings.length);
         assert.equals(0, result.grainGained);
+    });
+
+    return suite;
+}
+
+/** 季末接線（PROG-2-10985）：軍糧當府庫糧草、季末前後金／糧／物品守恆，並驗季報行。 */
+export function createSeasonEndGrainDelistSuite(): TestSuite {
+    const suite = new TestSuite('SeasonEndGrainDelist (季末赤字安全閥接線 PROG-2-10985)');
+    const seasonFood = (food: number, listings: MarketListing[], gold = 50) => settleSeasonEndGrainDelist({
+        eventId: 'S-1',
+        timestamp: 200,
+        food,
+        economy: { ...economy(0, gold), personalGold: { g1: 7 } },
+        listings,
+        params: PARAMS,
+        isFood: (itemId) => itemId === 'rice_cake' || itemId === 'rice_cake_2',
+        itemGrainValue: (itemId) => FOOD_GRAIN_VALUE[itemId],
+        fallbackRate: 10,
+    });
+    const mixed = (): MarketListing[] => [
+        listing('L-a', 'rice_cake', 3),
+        listing('L-b', 'rice_cake_2', 2),
+        listing('L-sword', 'sword', 1),
+        listing('L-sold', 'rice_cake', 1, { buyerId: 'npc', settledAt: 2 }),
+    ];
+    const unitsOf = (ls: readonly MarketListing[]) => ls.reduce((sum, l) => sum + l.count, 0);
+
+    suite.test('見底：未成交食物全數下架，軍糧＝原糧＋Σ數量×兌換率，金與個人錢包不變', () => {
+        const result = seasonFood(0, mixed());
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(2, result.delisted.length);
+        assert.equals(36 + 20, result.food);
+        assert.equals(50, result.economy.treasury.gold);
+        assert.equals(0, result.economy.treasury.grain);
+        assert.equals(7, result.economy.personalGold.g1);
+        assert.equals(result.food, result.grainGained);
+    });
+
+    suite.test('守恆：下架前後金不變、糧增量＝下架數量×兌換率、掛單總件數減少＝下架件數', () => {
+        const before = mixed();
+        const result = seasonFood(0, before, 50);
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        const removedUnits = result.delisted.reduce((sum, d) => sum + d.count, 0);
+        const expectedGrain = result.delisted.reduce((sum, d) => sum + d.count * (d.itemId === 'rice_cake' ? 12 : 10), 0);
+        assert.equals(50, result.economy.treasury.gold);
+        assert.equals(expectedGrain, result.food);
+        assert.equals(expectedGrain, result.grainGained);
+        assert.equals(unitsOf(before) - removedUnits, unitsOf(result.listings));
+        assert.equals(5, removedUnits);
+        assert.equals(true, result.listings.some((l) => l.id === 'L-sword'));
+        assert.equals(true, result.listings.some((l) => l.id === 'L-sold'));
+    });
+
+    suite.test('未見底：軍糧與掛單原樣保留，不下架', () => {
+        const before = mixed();
+        const result = seasonFood(5, before);
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(0, result.delisted.length);
+        assert.equals(5, result.food);
+        assert.equals(before.length, result.listings.length);
+        assert.equals(50, result.economy.treasury.gold);
+    });
+
+    suite.test('季報行：無下架不顯示；有下架顯示一行並帶筆數', () => {
+        const t = (key: string, ...args: string[]) => key + '|' + args.join(',');
+        assert.equals(0, seasonEndGrainDelistLines(0, t).length);
+        const lines = seasonEndGrainDelistLines(2, t);
+        assert.equals(1, lines.length);
+        assert.equals('ui.listing.grainDelist|2', lines[0]);
     });
 
     return suite;

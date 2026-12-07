@@ -409,6 +409,8 @@ import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/Gen
 import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
+import { parseGrainDepletionParams, settleSeasonEndGrainDelist } from '../economy/GrainDepletionDelist';
+import grainDepletionData from '../../../resources/data/grain-depletion-delist.provisional.json';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
 import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
 import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
@@ -7742,6 +7744,37 @@ export class GameSession implements AcademyRecordPort {
         });
         if (settled.failed.length > 0) console.warn('[GameSession] NPC 採購未成交 ' + settled.failed.join(','));
         return { bought: settled.bought, gold: settled.gold };
+    }
+
+    /**
+     * 季末赤字安全閥（生活經濟規格 §四，PROG-2-10985）：府庫糧草（軍糧）見底時，未成交食物掛單全數下架，轉為府庫糧草。
+     * 須排在發薪與掛單之後呼叫。回傳下架筆數（未觸發或無食物掛單為 0）。
+     */
+    public applySeasonEndGrainDelist(): number {
+        const params = parseGrainDepletionParams(grainDepletionData);
+        if (!params) return 0;
+        const foodGrainValue = new Map<string, number>();
+        for (const good of Array.from(DEFAULT_LIFE_GOODS.values())) {
+            if (!good.defaultFoodMode) continue;
+            foodGrainValue.set(productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), good.grainValue);
+        }
+        const result = settleSeasonEndGrainDelist({
+            eventId: `grain-delist:${this._clock.state.totalSeasonsElapsed}`,
+            timestamp: Date.now(),
+            food: this._military.food,
+            economy: this._economy ?? { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+            listings: this._marketListings,
+            params,
+            isFood: (itemId) => foodGrainValue.has(itemId),
+            itemGrainValue: (itemId) => foodGrainValue.get(itemId),
+            fallbackRate: SALE_WALLET_PARAMS.foodToGrainRatePerUnit,
+        });
+        if (!result.ok || result.delisted.length === 0) return 0;
+        this._military = { ...this._military, food: result.food };
+        this._economy = result.economy;
+        this._marketListings = result.listings;
+        if (this._autoSave && this._save) void this.save();
+        return result.delisted.length;
     }
 
     /**

@@ -4217,6 +4217,7 @@
   "ui.payroll.departed": "{0} 因长期欠薪愤而下野",
   "ui.listing.season.added": "市井挂单 {0} 笔上架市场",
   "ui.listing.npcBuy": "城中商旅采购 {0} 笔，共 {1} 金",
+  "ui.listing.grainDelist": "粮草见底，{0} 笔食物挂单已下架，粮草转回府库",
   "ui.payroll.config_failed": "季末发薪参数读取失败，本季略过发薪",
   "ui.treasury.summary": "府库 {0} 金｜下季薪 −{1} 金",
   "ui.treasury.not_built": "府库尚未建立",

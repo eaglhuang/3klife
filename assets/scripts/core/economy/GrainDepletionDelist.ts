@@ -125,3 +125,54 @@ export function applyGrainDepletionDelist(input: GrainDepletionInput): GrainDepl
         ledger: applied.ledger,
     };
 }
+
+/** 季末赤字安全閥的輸入：府庫糧草以 food（軍糧）為準，經濟槽的 treasury.grain 只作為本函式的轉帳暫存，結束後原值保留。 */
+export interface SeasonEndGrainDelistInput extends Omit<GrainDepletionInput, 'economy'> {
+    /** 軍糧（GameSession._military.food），即實際的府庫糧草。 */
+    food: number;
+    economy: EconomySaveSlice;
+}
+
+export type SeasonEndGrainDelistResult =
+    | {
+        ok: true;
+        /** 結算後的軍糧（府庫糧草）。 */
+        food: number;
+        economy: EconomySaveSlice;
+        listings: MarketListing[];
+        delisted: DelistedListing[];
+        grainGained: number;
+    }
+    | { ok: false; reason: string };
+
+/**
+ * 季末赤字安全閥（接線用）：把軍糧當作府庫糧草套入 applyGrainDepletionDelist，回收入帳後的糧草為新軍糧。
+ * 府庫黃金、個人錢包與其他欄位原樣保留；未觸發時回傳原狀態。不修改輸入。
+ */
+export function settleSeasonEndGrainDelist(input: SeasonEndGrainDelistInput): SeasonEndGrainDelistResult {
+    const economyWithFood: EconomySaveSlice = { ...input.economy, treasury: { gold: input.economy.treasury.gold, grain: input.food } };
+    const result = applyGrainDepletionDelist({
+        eventId: input.eventId,
+        timestamp: input.timestamp,
+        economy: economyWithFood,
+        listings: input.listings,
+        params: input.params,
+        isFood: input.isFood,
+        itemGrainValue: input.itemGrainValue,
+        fallbackRate: input.fallbackRate,
+    });
+    if (!result.ok) return result;
+    return {
+        ok: true,
+        food: result.economy.treasury.grain,
+        economy: { ...result.economy, treasury: { gold: result.economy.treasury.gold, grain: input.economy.treasury.grain } },
+        listings: result.listings,
+        delisted: result.delisted,
+        grainGained: result.grainGained,
+    };
+}
+
+/** 季報一行（有下架才顯示）。 */
+export function seasonEndGrainDelistLines(delistedCount: number, t: (key: string, ...args: string[]) => string): string[] {
+    return delistedCount > 0 ? [t('ui.listing.grainDelist', String(delistedCount))] : [];
+}
