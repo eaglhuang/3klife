@@ -19726,5 +19726,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11089.md",
     "title": "[PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3981",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11094.md",
+    "title": "[PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示）",
+    "category": "task"
   }
 ]
