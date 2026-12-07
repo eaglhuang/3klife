@@ -19792,5 +19792,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4009",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11119.md",
+    "title": "[PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續）",
+    "category": "task"
   }
 ]
