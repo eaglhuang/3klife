@@ -19708,5 +19708,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11067.md",
     "title": "[PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3960",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11104.md",
+    "title": "[PROG-2-11104] 敵方回合視覺佇列固定等待上限過短：依排隊演出數放寬（有硬上限）",
+    "category": "task"
   }
 ]
