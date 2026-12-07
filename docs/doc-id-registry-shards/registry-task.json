@@ -19606,5 +19606,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10927.md",
     "title": "[PROG-2-10927] 出陣放置模式按 Esc 離開",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3890",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10971.md",
+    "title": "[PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)）",
+    "category": "task"
   }
 ]
