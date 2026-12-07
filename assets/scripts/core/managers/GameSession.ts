@@ -9376,7 +9376,10 @@ export class GameSession implements AcademyRecordPort {
         this._autoNurtureTickets = normalizeAutoNurtureTickets(snapshot.resources?.autoNurtureTickets);
         this._mainlineNurtureClearedOnce = normalizeFlag(snapshot.resources?.mainlineNurtureClearedOnce);
         // 舊檔沒有旗標：已有通關紀錄視為打過首戰，否則 false
-        this._firstBattleCleared = normalizeFlag(snapshot.resources?.firstBattleCleared) || this._clearedStageIds.length > 0;
+        // 本次遊玩已打贏首戰就不可被較舊的存檔洗回 false：戰後存檔還在寫、玩家就回大廳時，大廳讀到的是戰前舊檔，
+        // 會讓「出去逛逛」打贏後仍上鎖（PROG-2-11004）。新局由 startNewGame 重置，不受此影響。
+        this._firstBattleCleared = this._firstBattleCleared
+            || normalizeFlag(snapshot.resources?.firstBattleCleared) || this._clearedStageIds.length > 0;
         this._openingRedFaceShown = normalizeFlag(snapshot.resources?.openingRedFaceShown)
             || (snapshot.resources?.firstBattleCleared === undefined && this._clearedStageIds.length > 0);
         this._mentorGuideDone = normalizeFlag(snapshot.resources?.mentorGuideDone);
