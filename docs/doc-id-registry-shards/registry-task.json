@@ -19708,5 +19708,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11067.md",
     "title": "[PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3966",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11106.md",
+    "title": "PROG-2-11106 戰場音效音量修正（程式與資料層）",
+    "category": "task"
   }
 ]

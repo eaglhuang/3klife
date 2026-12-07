@@ -8,6 +8,7 @@ import { floatPositionAnchorKey } from "./FloatTextStyle";
 import { services } from "../managers/ServiceLoader";
 import { ParticleOverride, applyParticleOverride, applyParticleSizeScale } from "../utils/ParticleUtils";
 import { VFX_BLOCK_REGISTRY } from '../config/vfx-block-registry';
+import { sfxClipVolume } from '../config/SfxVolumeTable';
 
 /**
  * 視覺特效系統
@@ -490,7 +491,7 @@ export class EffectSystem {
 
         // 3. 播放音效
         if (def.audio) {
-            services().audio.playSfx(def.audio);
+            services().audio.playSfx(def.audio, sfxClipVolume(def.audio)); // PROG-2-11106：沒帶音量時依 sfx-volume.json 的 clip 表
         }
 
         // 4. 顯示 floatText 通知
