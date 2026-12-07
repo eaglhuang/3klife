@@ -87,13 +87,13 @@ export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     summaryFontRatio: 0.2,
     minFontPx: 10,
     fill: '#0D0A08',
-    fillAlpha: 110,
+    fillAlpha: 165,
     ringPlayer: '#4F8DDB',
     ringEmpty: '#6F6350',
     ringDisabled: '#7A7A7A',
     titleTint: '#D4AF37',
     nameTint: '#F2E6C8',
-    summaryTint: '#C9BBA0',
+    summaryTint: '#EFE4C8',
     emptyTint: '#8C8068',
     cardWidth: 300,
     cardHeight: 250,
@@ -348,7 +348,8 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
  * summaryLines＝摘要佔的行數（0＝不顯示摘要）；職稱、姓名各佔一行，其餘高度平分給摘要行。
  */
 export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number, summaryLines: number): SupportSlotLayout {
-    const pad = h * 0.08;
+    // 上下留白 5%（PROG-2-10860）：兩行摘要多留一點字高，環境字不再縮到看不清
+    const pad = h * 0.05;
     const avatarSize = h - pad * 2;
     const avatar: SupportRect = { x: pad, y: pad, width: avatarSize, height: avatarSize };
     const minFont = cfg.minFontPx * unitsPerPx;

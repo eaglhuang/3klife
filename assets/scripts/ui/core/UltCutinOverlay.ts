@@ -11,9 +11,9 @@
  * Unity 對照：像一個 Timeline Director 掛在全螢幕 Canvas 上，Time.unscaledDeltaTime 驅動。
  */
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
-import { createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
-import { PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, computeSafeInsets, layoutCutinText } from '../../shared/cutin/cutinSupport';
-import { burstGlowLayers, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
+import { OUTRO_FLASH_AREA_RATIO, createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
+import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
+import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
 const { ccclass } = _decorator;
 
@@ -75,6 +75,8 @@ const REFERENCE_HEIGHT = 720;
 const NAME_FONT = 0.075;
 const SKILL_FONT = 0.052;
 const TEXT_MARGIN = 24;
+/** 暫代演出的速度線在入場後淡出所需秒數 */
+const SPEED_FADE_SECONDS = 0.8;
 
 function nowSeconds(): number {
   const perf = (globalThis as { performance?: { now(): number } }).performance;
@@ -153,12 +155,37 @@ function makeSolid(name: string, layer: number, width: number, height: number, a
   return { node, opacity, paint };
 }
 
+/**
+ * 速度線（PROG-2-10880）：一張 Graphics 一次畫好，之後只調位置與 UIOpacity。
+ * 線條位置用黃金分割排開（不用亂數，畫面可重現、好測）；線粗與透明度依序微調。
+ */
+function makeSpeedLines(name: string, layer: number, width: number, height: number): { node: Node; opacity: UIOpacity } {
+  const node = makeNode(name, layer, width, height);
+  const g = node.addComponent(Graphics);
+  const opacity = node.addComponent(UIOpacity);
+  opacity.opacity = 0;
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const f = (i * 0.618) % 1;
+    const y = -height / 2 + f * height;
+    const x0 = -width * 0.5 + ((i * 0.37) % 1) * width * 0.35;
+    const len = width * (0.18 + ((i * 0.53) % 1) * 0.22);
+    g.lineWidth = Math.max(2, Math.round(height * 0.003 * (1 + f)));
+    g.strokeColor = new Color(255, 255, 255, 90 + Math.round(f * 120));
+    g.moveTo(x0, y);
+    g.lineTo(x0 + len, y + len * 0.2);
+    g.stroke();
+  }
+  return { node, opacity };
+}
+
 interface OverlayParts {
   root: Node;
   imageCur: { node: Node; sprite: Sprite; opacity: UIOpacity };
   imagePrev: { node: Node; sprite: Sprite; opacity: UIOpacity };
   dim: Solid;
-  flash: Solid;
+  /** 每種閃光色一個節點（建立時畫一次，之後只調透明度）；key = flashColorKey */
+  flash: Map<string, Solid>;
   burst: Solid;
   barTop: Node;
   barBottom: Node;
@@ -167,8 +194,12 @@ interface OverlayParts {
   nameLabel: Label;
   skillLabel: Label;
   textStrip: Solid;
-  /** 暫代圖警示字樣（非暫代圖演出為 null） */
+  /** 暫代演出的奧義名大字（非暫代圖演出為 null） */
   placeholder: { node: Node; opacity: UIOpacity } | null;
+  /** 暫代演出的速度線（非暫代圖演出為 null） */
+  speed: { node: Node; opacity: UIOpacity } | null;
+  /** 入場秒數（半身像斜切入場的時間基準） */
+  introSeconds: number;
   viewW: number;
   viewH: number;
   barMax: number;
@@ -262,31 +293,71 @@ export class UltCutinDriver extends Component {
     slot.opacity.opacity = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
   }
 
+  /**
+   * 暫代演出的半身像（PROG-2-10880）：入場段從畫面右側斜切滑入（進度＝取樣時間／入場秒數），
+   * 定位後傾角固定；沒有半身像時 resources 會給剪影底板，同一套版面。
+   */
+  private _applyBust(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
+    const slot = p.imageCur;
+    const frame = this._frames(PLACEHOLDER_CUTIN_IMAGE_KEY) ?? null;
+    const enter = p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1;
+    let alpha = 0;
+    if (s.phase === 'intro') alpha = enter;
+    else if (s.phase === 'panel' && s.imageKey === PLACEHOLDER_CUTIN_IMAGE_KEY) alpha = s.panelAlpha;
+    if (!frame || alpha <= 0) {
+      slot.opacity.opacity = 0;
+      return;
+    }
+    if (slot.sprite.spriteFrame !== frame) slot.sprite.spriteFrame = frame;
+    const rect = frame.rect;
+    const bust = layoutBustSlot({ width: p.viewW, height: p.viewH }, { width: rect.width, height: rect.height }, enter);
+    slot.node.getComponent(UITransform)!.setContentSize(bust.width, bust.height);
+    slot.node.angle = bust.rotation;
+    slot.node.setScale(s.scale, s.scale, 1);
+    slot.node.setPosition(bust.x + ox, bust.y + oy, 0);
+    slot.opacity.opacity = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+  }
+
+  /** 速度線（PROG-2-10880）：入場段隨半身像一起從右往左收進來，之後淡出；只調位置與 UIOpacity，不重畫 */
+  private _applySpeed(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
+    const speed = p.speed!;
+    const enter = p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1;
+    let alpha = 0;
+    if (s.phase === 'intro') alpha = enter;
+    else if (s.phase === 'panel') alpha = Math.max(0, 1 - (s.t - p.introSeconds) / SPEED_FADE_SECONDS);
+    speed.opacity.opacity = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+    speed.node.setPosition(ox + (1 - enter) * p.viewW * 0.25, oy, 0);
+  }
+
   private _apply(s: CutinSample, p: OverlayParts): void {
     const shakeScale = p.viewH / REFERENCE_HEIGHT;
     const ox = s.shakeX * shakeScale;
     const oy = s.shakeY * shakeScale;
     // 前一格先畫在下面，當作淡入的底
     this._applyImage(p.imagePrev, s.prevImageKey, s.prevPanelAlpha, s.scale, ox, oy, p);
-    this._applyImage(p.imageCur, s.imageKey, s.panelAlpha, s.scale, ox, oy, p);
+    if (p.placeholder) this._applyBust(p, s, ox, oy);
+    else this._applyImage(p.imageCur, s.imageKey, s.panelAlpha, s.scale, ox, oy, p);
 
     p.dim.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.dim)) * 255);
 
-    // 暫代圖警示字樣：跟著分鏡圖淡入淡出，同樣吃震動
+    // 暫代演出：速度線與奧義名大字跟著分鏡圖淡入淡出，同樣吃震動
     if (p.placeholder) {
       const on = s.imageKey === PLACEHOLDER_CUTIN_IMAGE_KEY;
       p.placeholder.opacity.opacity = on ? Math.round(Math.max(0, Math.min(1, s.panelAlpha)) * 255) : 0;
       p.placeholder.node.setPosition(ox, oy, 0);
     }
+    if (p.speed) this._applySpeed(p, s, ox, oy);
 
     // 爆發光：從中心放大並淡出
     p.burst.paint(toColor(s.burstColor));
     p.burst.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.burstAlpha)) * 255);
-    const burstScale = 0.35 + 1.25 * Math.max(0, Math.min(1, s.burstProgress));
+    const burstScale = burstScaleAt(s.burstProgress);
     p.burst.node.setScale(burstScale, burstScale, 1);
 
-    p.flash.paint(toColor(s.flashColor));
-    p.flash.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.flashAlpha)) * 255);
+    // 閃光：只有目前這個顏色的節點亮，其餘歸零；不重畫 Graphics（重畫會讓頂點 alpha 變 1，PROG-2-10829）
+    const flashKey = flashColorKey(s.flashColor);
+    const flashAlpha = Math.round(Math.max(0, Math.min(1, s.flashAlpha)) * 255);
+    for (const [key, layer] of p.flash) layer.opacity.opacity = key === flashKey ? flashAlpha : 0;
 
     // 黑邊：以邊緣為錨點，縮放 Y 即高度變化
     const barScale = Math.max(0, Math.min(1, s.letterbox));
@@ -321,9 +392,22 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const imageCur = makeImage(`${ULT_CUTIN_NODE}Cur`, layer);
   const dim = makeSolid(`${ULT_CUTIN_NODE}Dim`, layer, viewW, viewH, 0.5);
   dim.paint(new Color(0, 0, 0, 255));
-  const burstSize = Math.max(viewW, viewH);
+  // 爆光基準半徑跟螢幕「高」走（不是寬），寬螢幕才不會被放大到蓋滿（PROG-2-10829）
+  const burstSize = viewH;
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
-  const flash = makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+  const flash = new Map<string, Solid>();
+  // 收尾閃光色若不與分鏡閃光共用，只畫中央一塊（不整屏淺藍，PROG-2-10912）
+  const outroKey = flashColorKey(config.outro.flashColor ?? [0.86, 0.94, 1]);
+  const panelKeys = new Set(config.panels.map((p) => flashColorKey(p.flashColor ?? [1, 1, 1])));
+  for (const color of collectFlashColors(config)) {
+    const k = flashColorKey(color);
+    const partial = k === outroKey && !panelKeys.has(k);
+    const solid = partial
+      ? makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW * OUTRO_FLASH_AREA_RATIO, viewH * OUTRO_FLASH_AREA_RATIO, 0.5)
+      : makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+    solid.paint(toColor(color));
+    flash.set(flashColorKey(color), solid);
+  }
 
   const barMax = (config.letterboxMax ?? 44 / REFERENCE_HEIGHT) * viewH;
   const barTop = makeSolid(`${ULT_CUTIN_NODE}BarTop`, layer, viewW, barMax, 1);
@@ -363,50 +447,41 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   textStrip.opacity.opacity = 120;
   textRoot.insertChild(textStrip.node, 0);
 
-  // 暫代圖警示字樣：畫面中央一行大字，淡入淡出跟著分鏡圖
+  // 暫代演出（PROG-2-10880）：半身像斜切入場（imageCur）＋速度線＋奧義名大字；不再畫「暫代圖 待替換」
   let placeholderParts: OverlayParts['placeholder'] = null;
+  let speedParts: OverlayParts['speed'] = null;
   if (placeholder) {
-    // PROG-2-9731：中央改放招式名大字（以前是「暫代圖 待替換」警示，玩家看不出放的是什麼招），
-    // 「暫代圖 待替換」降成下方小字標記；暫代清單與 console 警告照舊，補專屬分鏡後整個節點就不會再出現。
+    // 奧義名大字放在半身像的左側（靜止時半身像偏右），寬度只占左半邊，兩者不重疊
     const size = Math.round(viewH * style.skillFontRatio);
-    const tagSize = Math.max(12, Math.round(viewH * style.tagFontRatio));
-    const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, Math.round(size * 1.5 + tagSize * 1.6));
-    const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, viewW, Math.round(size * 1.5));
+    const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, Math.round(size * 1.5));
+    const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, Math.round(viewW * 0.4), Math.round(size * 1.5));
     node.addChild(skillNode);
-    skillNode.setPosition(0, Math.round(tagSize * 0.8), 0);
+    skillNode.setPosition(-Math.round(viewW * 0.27), 0, 0);
     const label = skillNode.addComponent(Label);
     label.string = config.skillName || '奧義';
     label.fontSize = size;
     label.lineHeight = Math.round(size * 1.3);
     label.isBold = true;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.horizontalAlign = Label.HorizontalAlign.LEFT;
     label.overflow = Label.Overflow.SHRINK;
     label.color = new Color(style.skillColor[0], style.skillColor[1], style.skillColor[2], style.skillColor[3]);
     label.enableOutline = true;
     label.outlineColor = new Color(style.skillOutlineColor[0], style.skillOutlineColor[1], style.skillOutlineColor[2], style.skillOutlineColor[3]);
     label.outlineWidth = Math.max(3, Math.round(size * 0.05));
-    const tagNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderTag`, layer, viewW, Math.round(tagSize * 1.5));
-    node.addChild(tagNode);
-    tagNode.setPosition(0, -Math.round(size * 0.65), 0);
-    const tag = tagNode.addComponent(Label);
-    tag.string = PLACEHOLDER_CUTIN_TEXT;
-    tag.fontSize = tagSize;
-    tag.lineHeight = Math.round(tagSize * 1.3);
-    tag.horizontalAlign = Label.HorizontalAlign.CENTER;
-    tag.overflow = Label.Overflow.SHRINK;
-    tag.color = new Color(style.tagColor[0], style.tagColor[1], style.tagColor[2], style.tagColor[3]);
     const opacity = node.addComponent(UIOpacity);
     opacity.opacity = 0;
     placeholderParts = { node, opacity };
+    speedParts = makeSpeedLines(`${ULT_CUTIN_NODE}SpeedLines`, layer, viewW, viewH);
   }
 
-  // 由下往上：暗幕（蓋在戰場上）→ 前一格 → 目前這格 → 爆發光 → 閃白 → 黑邊 → 文字
+  // 由下往上：暗幕（蓋在戰場上）→ 前一格 → 目前這格（暫代時為半身像）→ 速度線 → 奧義名 → 爆發光 → 閃白 → 黑邊 → 文字
   root.addChild(dim.node);
   root.addChild(imagePrev.node);
   root.addChild(imageCur.node);
+  if (speedParts) root.addChild(speedParts.node);
   if (placeholderParts) root.addChild(placeholderParts.node);
   root.addChild(burst.node);
-  root.addChild(flash.node);
+  for (const solid of flash.values()) root.addChild(solid.node);
   root.addChild(barTop.node);
   root.addChild(barBottom.node);
   root.addChild(textRoot);
@@ -418,6 +493,8 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     barTop: barTop.node, barBottom: barBottom.node,
     textRoot, textOpacity, nameLabel, skillLabel, textStrip,
     placeholder: placeholderParts,
+    speed: speedParts,
+    introSeconds: config.intro.duration,
     viewW, viewH, barMax, textHeight,
   };
 }

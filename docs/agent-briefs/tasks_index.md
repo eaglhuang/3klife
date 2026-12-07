@@ -13,15 +13,16 @@ manifest: ../ui-quality-todo.json
 
 ## Summary
 
-- Total: 3134
-- done: 2561
+- Total: 3150
+- done: 2566
 - completed: 4
-- in-progress: 113
-- in-review: 282
+- in-progress: 116
+- in-review: 289
 - open: 81
 - blocked: 4
 - closed: 60
 - deferred: 2
+- handoff-wip: 1
 - partial: 19
 - ready: 6
 - todo: 1
@@ -93,3 +94,4 @@ manifest: ../ui-quality-todo.json
 | PROG-2-10713 | codex-gpt-6.2-sol | in-progress | P1 | M0 | implementation | [PROG-2-10713](./tasks/PROG/PROG-2-10713.md) |
 | PROG-2-10773 | codex-gpt-6.2-sol | in-review | P1 | M0 | implementation | [PROG-2-10773](./tasks/PROG/PROG-2-10773.md) |
 | PROG-2-10782 | codex-gpt-6.2-sol | in-review | P1 | M0 | implementation | [PROG-2-10782](./tasks/PROG/PROG-2-10782.md) |
+| PROG-2-10820 | codex-gpt-6.2-sol | in-progress | P1 | M0 | implementation | [PROG-2-10820](./tasks/PROG/PROG-2-10820.md) |

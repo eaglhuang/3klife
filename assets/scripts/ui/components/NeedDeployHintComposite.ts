@@ -1,0 +1,70 @@
+// @spec-source → 戰場底排／兵種卡提示（PROG-2-10812，我方全滅的規劃階段常駐提示）
+/**
+ * NeedDeployHintComposite — 「尚未部署部隊，請先部署再結束回合」常駐提示
+ *
+ * 以 `need-deploy-hint-screen` 三層 spec 建構；setVisible(true) 顯示、setVisible(false) 收起。
+ * 版面為錨點＋設計像素（靠近兵種卡列右側，不蓋頂列與軍勢列）；文字走 i18n，由程式在掛載後填入。
+ * 不擋點擊，只提示；部署一隊後由 TurnFlowManager 收起。
+ */
+import { _decorator } from 'cc';
+import { CompositePanel } from '../core/CompositePanel';
+import { UITemplateBinder } from '../core/UITemplateBinder';
+import { services } from '../../core/managers/ServiceLoader';
+
+const { ccclass } = _decorator;
+
+/** 提示文字的 i18n 鍵（四語系；與結束回合被擋下的 toast 同一句） */
+export const NEED_DEPLOY_HINT_KEY = 'ui.battle.end_turn.need_deploy';
+
+/** 掛著的提示實例（供戰場快覽暫時收起，不靠節點名稱或父子關係找） */
+const liveHints = new Set<NeedDeployHintComposite>();
+
+/** 虎符快覽顯示時暫時收起所有常駐提示（快覽放開後由 setNeedDeployHintPeekSuppressed(false) 恢復） */
+export function setNeedDeployHintPeekSuppressed(suppressed: boolean): void {
+    for (const hint of Array.from(liveHints)) hint.setPeekSuppressed(suppressed);
+}
+
+@ccclass('NeedDeployHintComposite')
+export class NeedDeployHintComposite extends CompositePanel {
+    private _isMounted = false;
+    private _mounting: Promise<void> | null = null;
+    private _visible = false;
+    private _peekSuppressed = false;
+
+    protected onDestroy(): void {
+        liveHints.delete(this);
+        this.unmount();
+        this._isMounted = false;
+    }
+
+    /** 快覽顯示中收起提示；狀態仍記在 _visible，放開快覽後依原本的可見需求恢復 */
+    public setPeekSuppressed(suppressed: boolean): void {
+        this._peekSuppressed = suppressed;
+        if (this.node.isValid) this.node.active = this._visible && !suppressed;
+    }
+
+    public async setVisible(visible: boolean): Promise<void> {
+        this._visible = visible;
+        if (!visible) {
+            if (this.node.isValid) this.node.active = false;
+            return;
+        }
+        if (!this._isMounted) {
+            this._mounting ??= this.mount('need-deploy-hint-screen').then(() => { this._isMounted = true; });
+            await this._mounting;
+            // 掛載等待期間可能已收到隱藏要求
+            if (!this._visible) {
+                this.node.active = false;
+                return;
+            }
+            liveHints.add(this);
+        }
+        if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
+        this.node.active = !this._peekSuppressed;
+    }
+
+    protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+        const label = binder.getLabel('NeedDeployText');
+        if (label) label.string = services().i18n.t(NEED_DEPLOY_HINT_KEY);
+    }
+}

@@ -230,3 +230,9 @@
 |---|---|---|---|
 | [PROG-2-10773](tasks/PROG/PROG-2-10773.md) | chess_art v2 單圖 | #3160 草稿審核 | in-review |
 | [PROG-2-10782](tasks/PROG/PROG-2-10782.md) | chess_art 正式圖搬檔 | #3167 審核中 | in-review |
+
+## 王異高品質四件組立繪
+
+| 任務 | 工作 | PR | 狀態 |
+|---|---|---|---|
+| [PROG-2-10820](tasks/PROG/PROG-2-10820.md) | 靜態、戰鬥、半身與大頭四件組；版本命名待 PM 裁定 | — | in-progress |

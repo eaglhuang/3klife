@@ -54,8 +54,10 @@ import { TurnBannerComposite } from './TurnBannerComposite';
 import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
 import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
+import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { DeployShortSheet, type DeploySheetSpec } from './DeployShortSheet';
+import { DeployModeHint } from './DeployModeHint';
 
 const { ccclass } = _decorator;
 
@@ -94,6 +96,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private enemyThinking: EnemyThinkingComposite | null = null;
+  private needDeployHint: NeedDeployHintComposite | null = null;
 
   private _dragState: DeployDragState = DeployDragState.Idle;
   private ghostNode: Node | null = null;
@@ -106,6 +109,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   /** 常駐資源列與出牌不足說明面板（doc_spec_1341）；掛在戰場 UI 根上，第一次用到才建 */
   private resourceBar: BattleResourceBar | null = null;
   private shortSheet: DeployShortSheet | null = null;
+  /** 出陣放置模式常駐提示（PROG-2-10777）；模式中不再提示「按住卡片拖曳」 */
+  private modeHint: DeployModeHint | null = null;
+  private deployModeOn = false;
   private _lastDragMoveLogAt = 0;
 
   private isMounted = false;
@@ -227,6 +233,19 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     this.shortSheet.show(spec);
   }
 
+  /** 出陣放置模式（等玩家點綠格放武將）的常駐提示；退出模式即收掉（PROG-2-10777） */
+  public setDeployModeHint(active: boolean): void {
+    this.deployModeOn = active;
+    if (!active) {
+      this.modeHint?.hide();
+      return;
+    }
+    const host = this.node.parent;
+    if (!host?.isValid) return;
+    if (!this.modeHint?.isValid) this.modeHint = DeployModeHint.mount(host);
+    this.modeHint.show(services().i18n.t('battle.deploy.mode.general'));
+  }
+
   /**
    * TigerTallyComposite 已接手卡槽主視覺，Composite 路徑下此 API 保留為相容 stub。
    */
@@ -291,6 +310,16 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     void this.enemyThinking.setVisible(visible);
   }
 
+  /** 我方全滅的規劃階段：常駐「請先部署」提示，靠近兵種卡（PROG-2-10812）；第一次顯示才建節點，之後重用 */
+  public setNeedDeployHintVisible(visible: boolean): void {
+    if (!this.needDeployHint || !this.needDeployHint.isValid) {
+      if (!visible) return;
+      const hintNode = this.ensureFullScreenOverlayNode('NeedDeployHint');
+      this.needDeployHint = hintNode.getComponent(NeedDeployHintComposite) ?? hintNode.addComponent(NeedDeployHintComposite);
+    }
+    void this.needDeployHint.setVisible(visible);
+  }
+
   /** 在部署面板的父節點（戰場 UI 根）上取得或建立一個全畫面疊加層節點 */
   private ensureFullScreenOverlayNode(name: string): Node {
     const host = this.node.parent ?? this.node;
@@ -327,6 +356,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   protected onDestroy(): void {
     emitDeployDragDebug('DeployComposite', 'on-destroy');
+    if (this.ghostNode?.isValid) this.ghostNode.destroy();
+    this.ghostNode = null;
     input.off(Input.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
     input.off(Input.EventType.TOUCH_END, this.onGlobalTouchEnd, this);
     input.off(Input.EventType.TOUCH_CANCEL, this.onGlobalTouchEnd, this);
@@ -374,6 +405,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.updateSelectionLabels();
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
+        // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
+        if (!this.deployModeOn) this.showToast(services().i18n.t('battle.deploy.tapHint'), 2.5);
       },
     );
 
@@ -419,32 +452,35 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const canvas = this.node.parent;
     if (!canvas) return;
 
-    this.ghostNode = new Node('DragGhost');
-    this.ghostNode.layer = this.node.layer;
-    canvas.addChild(this.ghostNode);
+    // 拖曳殘影全場只建一個、重用（PROG-2-10881）：已建過就只換名字與顯示，結束時隱藏不銷毀
+    if (!this.ghostNode?.isValid) {
+      const ghost = new Node('DragGhost');
+      ghost.layer = this.node.layer;
+      canvas.addChild(ghost);
 
-    const transform = this.ghostNode.addComponent(UITransform);
-    transform.setContentSize(120, 60);
+      ghost.addComponent(UITransform).setContentSize(120, 60);
 
-    const graphics = this.ghostNode.addComponent(Graphics);
-    graphics.clear();
-    graphics.fillColor = new Color(255, 220, 80, 210);
-    graphics.roundRect(-60, -30, 120, 60, 8);
-    graphics.fill();
+      const graphics = ghost.addComponent(Graphics);
+      graphics.fillColor = new Color(255, 220, 80, 210);
+      graphics.roundRect(-60, -30, 120, 60, 8);
+      graphics.fill();
 
-    const opacity = this.ghostNode.addComponent(UIOpacity);
-    opacity.opacity = 200;
+      ghost.addComponent(UIOpacity).opacity = 200;
 
-    const labelNode = new Node('GhostLabel');
-    labelNode.layer = this.node.layer;
-    this.ghostNode.addChild(labelNode);
-    const labelTf = labelNode.addComponent(UITransform);
-    labelTf.setContentSize(120, 60);
-    const label = labelNode.addComponent(Label);
-    label.string = this.selectedUnitName || this.toTroopDisplayName(type);
-    label.fontSize = 24;
-    label.lineHeight = 28;
-    label.color = new Color(20, 20, 20, 255);
+      const labelNode = new Node('GhostLabel');
+      labelNode.layer = this.node.layer;
+      ghost.addChild(labelNode);
+      labelNode.addComponent(UITransform).setContentSize(120, 60);
+      const label = labelNode.addComponent(Label);
+      label.fontSize = 24;
+      label.lineHeight = 28;
+      label.color = new Color(20, 20, 20, 255);
+      this.ghostNode = ghost;
+    }
+    const ghostLabel = this.ghostNode.getChildByName('GhostLabel')?.getComponent(Label);
+    if (ghostLabel) ghostLabel.string = this.selectedUnitName || this.toTroopDisplayName(type);
+    this.ghostNode.setSiblingIndex(canvas.children.length - 1);
+    this.ghostNode.active = true;
 
     this.moveGhostToTouch(ev);
     this._watchDragSourceRelease(ev);
@@ -470,7 +506,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   }
 
   private moveGhostToTouch(ev: EventTouch): void {
-    if (!this.ghostNode) return;
+    if (!this.ghostNode?.isValid) return;
     const canvas = this.node.parent;
     const canvasTf = canvas?.getComponent(UITransform);
     if (!canvasTf) return;
@@ -490,8 +526,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     });
     this._dragState = DeployDragState.Idle;
     this.resourceBar?.setPreview(null);
-    this.ghostNode?.destroy();
-    this.ghostNode = null;
+    if (this.ghostNode?.isValid) this.ghostNode.active = false;
     this.dragHoverCallback?.(null);
   }
 
