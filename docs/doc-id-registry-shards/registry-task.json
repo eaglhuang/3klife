@@ -19960,5 +19960,11 @@
     "path": "docs/tasks/PROG-2-11056_task.md",
     "title": "PROG-2-11056 validate-i18n-coverage 誤報結義堂 41 個鍵（命名空間前綴）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3927",
+    "path": "docs/tasks/PROG-2-11060_task.md",
+    "title": "PROG-2-11060 實跑腳本 C1／15b-life-enter 誤判",
+    "category": "task"
   }
 ]

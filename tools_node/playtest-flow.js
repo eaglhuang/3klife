@@ -244,17 +244,42 @@ async function main() {
       // 事件彈窗可能晚於換場才出現：先等最多 8 秒看見事件文字，再點不花錢的選項（兩種比對都試）
       let closed = 0;
       const EVT_RE = /軍中索酒|預修水利|校場苦練|嚴詞拒絕|由他自練|暫緩/;
+      // 事件主機節點（SeasonEventHost，全螢幕擋輸入）是否開著：新事件的選項文字不在上面的清單裡，也要能認出來
+      const hostOpen = () => pg.evaluate(() => { let h = null; (function f(n) { if (h) return; if (n.name === 'SeasonEventHost') { h = n; return; } n.children.forEach(f); })(cc.director.getScene()); return !!(h && h.activeInHierarchy); }).catch(() => false);
       for (let i = 0; i < 8; i++) {
         const texts = (await rm.allTexts().catch(() => [])).join('|');
-        if (EVT_RE.test(texts)) break;
+        if (EVT_RE.test(texts) || await hostOpen()) break;
         await sleep(1000);
       }
+      // 備援：事件主機開著但選項不在清單內（如「撫恤遺孤」的「庫存吃緊」）：點第一個文字沒有扣數值（－數字）的按鈕
+      const clickFreeOption = async () => {
+        if (!(await hostOpen())) return null;
+        const labels = await pg.evaluate(() => {
+          let h = null; (function f(n) { if (h) return; if (n.name === 'SeasonEventHost') { h = n; return; } n.children.forEach(f); })(cc.director.getScene());
+          const out = [];
+          (function w(n) {
+            if (!n.activeInHierarchy) return;
+            const b = n.getComponent(cc.Button);
+            if (b && b.interactable) { let t = ''; (function g(m) { if (!m.activeInHierarchy) return; const l = m.getComponent(cc.Label); if (l && l.string) t += l.string; m.children.forEach(g); })(n); if (t.trim()) out.push(t.trim()); }
+            n.children.forEach(w);
+          })(h);
+          return out;
+        }).catch(() => []);
+        const free = labels.find((t) => !/[-−－]\s*\d|花費|消耗|支付/.test(t));
+        if (!free) { note(`dismissEventPopups: 事件選項都要付出代價，不代選：${JSON.stringify(labels)}`); return null; }
+        const re = '^' + free.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$';
+        // 選項文字常在按鈕的子節點上，先試「按鈕本身帶文字」，再試純文字節點（與上面固定清單的寬鬆比對同理）
+        const ok = (await rm.tryClick({ text: re, button: true }).catch(() => null)) || (await rm.tryClick({ text: re }).catch(() => null));
+        note(`dismissEventPopups: 事件主機備援 選項=${JSON.stringify(labels)} 選「${free}」點擊=${ok ? '成功' : '失敗'}`);
+        return ok ? `host-free:${free}` : null;
+      };
       for (let i = 0; i < 4; i++) {
         let hit = null;
         for (const spec of EVENT_CLOSE_SPECS) {
           if (await rm.tryClick(spec).catch(() => null)) { hit = spec.text; break; }
           if (await rm.tryClick({ text: spec.text }).catch(() => null)) { hit = spec.text + '(loose)'; break; }
         }
+        if (!hit) hit = await clickFreeOption();
         if (!hit) break;
         closed++;
         summary.clicks.push({ t: ts(), step: stepName, what: 'dismiss-event-popup', hit });
@@ -275,6 +300,15 @@ async function main() {
       const dr = cc.view.getDesignResolutionSize();
       return { found: true, px: cv.left + wp.x * cv.width / dr.width, py: cv.top + (dr.height - wp.y) * cv.height / dr.height };
     }, nm).catch(() => ({ found: false }));
+    // 大街入口與大街疊層的實際節點狀態（文字比對會被大廳底層文字干擾：大街疊層開著時大廳的 Label 仍在作用中樹上）
+    // entry＝「出去逛逛」鈕存在；gate／lock＝鈕上的街門圖示（開放）與鎖頭圖示（上鎖）是否顯示；layer＝已疊上的大街層名稱
+    const streetGate = async () => pg.evaluate(() => {
+      const find = (nm) => { let hit = null; (function f(n) { if (hit) return; if (n.name === nm) { hit = n; return; } n.children.forEach(f); })(cc.director.getScene()); return hit; };
+      const btn = find('StreetEntryButton');
+      const on = (parent, nm) => { const c = parent && parent.getChildByName(nm); return !!(c && c.active); }; // 圖示本身的 active（按鈕被大街層蓋住而隱藏時仍可讀）
+      const layer = ['StreetLayer', 'LifeProtoLayer'].find((nm) => { const n = find(nm); return n && n.activeInHierarchy; }) || null;
+      return { entry: !!btn, entryActive: !!(btn && btn.activeInHierarchy), gate: on(btn, 'GateIcon'), lock: on(btn, 'LockIcon'), layer };
+    }).catch(() => ({ entry: false, entryActive: false, gate: false, lock: false, layer: null }));
     const dismissSeasonPopups = async () => {
       let closed = 0;
       for (let i = 0; i < 3; i++) {
@@ -319,7 +353,7 @@ async function main() {
     // 生活圈入口（已在大街則不動）；回傳是否在大街
     const enterStreetForCheck = async () => {
       await dismissSeasonPopups();
-      if (/雜貨鋪|市井大街|街坊大街/.test(await allText())) return true;
+      if ((await streetGate()).layer || /雜貨鋪|市井大街|街坊大街/.test(await allText())) return true;
       const via = (await clickText('^生活$')) || (await clickText('^出去逛逛$'));
       if (!via) return false;
       await sleep(3000);
@@ -586,11 +620,11 @@ async function main() {
         await dismissSeasonPopups();
         const sc = await scene();
         if (sc !== 'LobbyScene') return { status: 'FAIL', detail: `首戰後未回大廳（場景 ${sc}）` };
-        const t = await allText();
-        if (!/出去逛逛/.test(t)) return { status: 'FAIL', detail: '大廳找不到「出去逛逛」文字（入口未出現）' };
-        const locked = t.match(/打完第一場|鎖定|未開放|locked/);
-        if (locked) return { status: 'FAIL', detail: `「出去逛逛」仍有上鎖字樣「${locked[0]}」：${t.slice(0, 200)}` };
-        return { status: 'PASS', detail: '「出去逛逛」可見，無上鎖字樣' };
+        // 鎖頭與街門是圖形、不是文字，所以看鈕上的圖示節點；不再用整個畫面文字找「未開放」（其他面板也會出現該字樣，會誤判）
+        const g = await streetGate();
+        if (!g.entry) return { status: 'FAIL', detail: '大廳找不到「出去逛逛」鈕節點（StreetEntryButton，入口未出現）' };
+        if (g.lock || !g.gate) return { status: 'FAIL', detail: `「出去逛逛」仍上鎖：街門圖示=${g.gate} 鎖頭圖示=${g.lock}` };
+        return { status: 'PASS', detail: `「出去逛逛」開放：街門圖示顯示、鎖頭隱藏（鈕可見=${g.entryActive}）` };
       });
     }
 
@@ -786,7 +820,9 @@ async function main() {
       // 15b-1 進生活圈：優先「生活」，其次「出去逛逛」（步驟 15 若已進大街則直接記錄）
       await optional('15b-life-enter', async () => {
       await dismissSeasonPopups();
-        if (/雜貨鋪|市井大街|街坊大街/.test(await allText())) { entry('生活圈', '已在大街', { via: 'step15' }); return { via: 'already' }; }
+        // 步驟 15 已點「出去逛逛」進了大街：大街疊層（StreetLayer／LifeProtoLayer）開著，入口鈕被收起，找不到「生活／出去逛逛」是正常的
+        const sg = await streetGate();
+        if (sg.layer || /雜貨鋪|市井大街|街坊大街/.test(await allText())) { entry('生活圈', '已在大街', { via: 'step15', layer: sg.layer }); return { via: 'already', layer: sg.layer }; }
         const via = (await clickText(LIFE_ENTER_RE)) ? '生活' : ((await clickText(STREET_RE)) ? '出去逛逛' : null);
         if (!via) {
           await shot(pg, '15b-life-enter-missing');
@@ -829,7 +865,18 @@ async function main() {
         let shop = await clickText('^雜貨鋪$');
         if (!shop) {
           const gb = await nodeInfo('Body_mkt_grocery');
-          if (gb.found) { await pg.mouse.click(gb.px, gb.py); await sleep(1500); shop = true; entry('雜貨鋪', '以節點 Body_mkt_grocery 點進（文字找不到）'); }
+          if (gb.found) {
+            const top = await rm.topAtPage(gb.px, gb.py).catch(() => null);
+            const st = await pg.evaluate(() => {
+              let found = null; (function f(n) { if (found) return; if (n.name === 'Body_mkt_grocery') { found = n; return; } n.children.forEach(f); })(cc.director.getScene());
+              if (!found) return null;
+              const ut = found.getComponent(cc.UITransform);
+              const chain = []; for (let c = found; c && c.parent; c = c.parent) chain.unshift(c.name);
+              return { activeInHierarchy: found.activeInHierarchy, size: ut ? `${Math.round(ut.width)}x${Math.round(ut.height)}` : null, chain: chain.slice(-4).join('>') };
+            }).catch(() => null);
+            await pg.mouse.click(gb.px, gb.py); await sleep(1500); shop = true;
+            entry('雜貨鋪', '以節點 Body_mkt_grocery 點進（文字找不到）', { px: Math.round(gb.px), py: Math.round(gb.py), top, node: st });
+          }
         }
         if (!shop) {
           await shot(pg, '15b-grocery-missing');
