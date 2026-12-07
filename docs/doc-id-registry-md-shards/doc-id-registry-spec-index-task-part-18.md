@@ -103,3 +103,11 @@
 | `doc_task_3800` | docs/agent-briefs/tasks/PROG/PROG-2-10912.md | [PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規 |
 | `doc_task_3830` | docs/agent-briefs/tasks/PROG/PROG-2-10880.md | [PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣 |
 | `doc_task_3831` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
+| `doc_task_3833` | docs/agent-briefs/tasks/PROG/PROG-2-10881.md | [PROG-2-10881] 戰場左側虎符卡列正式 UI 面板 |
+| `doc_task_3836` | docs/agent-briefs/tasks/PROG/PROG-2-10878.md | [PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距 |
+| `doc_task_3839` | docs/agent-briefs/tasks/PROG/PROG-2-10874.md | [PROG-2-10874] 戰場天氣視覺補強 |
+| `doc_task_3842` | docs/agent-briefs/tasks/PROG/PROG-2-10875.md | [PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震 |
+| `doc_task_3846` | docs/agent-briefs/tasks/PROG/PROG-2-10905.md | [PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項） |
+| `doc_task_3850` | docs/agent-briefs/tasks/PROG/PROG-2-10910.md | [PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度 |
+| `doc_task_3851` | docs/agent-briefs/tasks/PROG/PROG-2-10856.md | [PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06） |
+| `doc_task_3852` | docs/agent-briefs/tasks/PROG/PROG-2-10907.md | [PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接 |
