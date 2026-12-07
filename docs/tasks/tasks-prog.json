@@ -24630,13 +24630,69 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3798",
+      "id": "PROG-2-10873",
+      "title": "王元姬人物四件組補全",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-06",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-06T23:28:15+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "以王元姬現有立繪與 busts 設計作為品質參考，補強正式人物四件組並更新 catalog，提交單一角色 PR。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "靜態立繪為完整全身、頭髮與雙腿清楚，未裁斷肢體。",
+        "戰鬥立繪姿勢符合人體工學；有長柄武器時須完成端點到尾端細軸線檢查。",
+        "半身 avatar 由核准靜態立繪裁切，底線恰至完整胸部底線，不重繪頭臉。",
+        "small_avatar 由同一靜態立繪裁切，頭部水平置中、占畫面高度70至75%，下緣到肩線。",
+        "四圖透明背景、使用正式檔名與規格尺寸，catalog 登記完整，PR CI 通過。"
+      ],
+      "deliverables": [
+        "standing/wang_yuan_ji__王元姬__standing_0004.png",
+        "battle/wang_yuan_ji__王元姬__battle_0003.png",
+        "avatars/wang_yuan_ji__王元姬__avatar_0003.png",
+        "small_avatars/wang_yuan_ji__王元姬__small_avatar_0005.png",
+        "artwork/general-art-library/catalog.json"
+      ],
+      "notes": "2026-12-06 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始完成王元姬四件組 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 398,
-    "in_progress": 31,
+    "in_progress": 32,
     "open": 118,
-    "total": 549,
+    "total": 550,
     "in_review": 0
   }
 }
