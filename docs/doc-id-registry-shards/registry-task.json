@@ -19702,5 +19702,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11098.md",
     "title": "[PROG-2-11098] 戰場 HUD 觸控實高 48px（812x375）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3971",
+    "path": "docs/tasks/PROG-2-11109_task.md",
+    "title": "PROG-2-11109 812x375 資源條 Info 觸控實高 48px",
+    "category": "task"
   }
 ]

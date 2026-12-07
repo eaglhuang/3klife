@@ -209,3 +209,21 @@ export function computeTouchEnlargeScale(
 export function groupsFor(cfg: BattleTouchEnlargeConfig, owner: string): TouchEnlargeGroup[] {
     return cfg.groups[owner] ?? [];
 }
+
+/** 資源條 Info 圖示的觸控下限（螢幕 CSS px，PROG-2-11109） */
+export const RESOURCE_INFO_TARGET_PX = 48;
+
+/**
+ * 資源條 Info 判定區的設計邊長。
+ * 小螢幕（screenScale < activeBelowScale）時放大到 targetPx 螢幕 px，大螢幕維持 baseDesign。
+ * @param baseDesign 原本的設計邊長（Info 節點為 44）
+ */
+export function resourceInfoHitSide(
+    screenScale: number,
+    baseDesign: number,
+    targetPx: number = RESOURCE_INFO_TARGET_PX,
+    activeBelowScale: number = DEFAULT_BATTLE_TOUCH_ENLARGE.activeBelowScale,
+): number {
+    if (!(screenScale > 0 && screenScale < activeBelowScale)) return baseDesign;
+    return Math.max(baseDesign, targetPx / screenScale);
+}

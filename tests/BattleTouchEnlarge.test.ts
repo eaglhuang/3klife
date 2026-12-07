@@ -10,6 +10,7 @@ import {
     hitAreasFor,
     liftsFor,
     isTouchEnlargeActive,
+    resourceInfoHitSide,
     parseBattleTouchEnlargeConfig,
     touchHitLocalRect,
 } from '../assets/scripts/core/systems/BattleTouchEnlarge';
@@ -252,6 +253,14 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         assert.isTrue(184 + wisdom >= commandTop);
         assert.isFalse(isTouchEnlargeActive(1, cfg));
         assert.equals(0, liftsFor(parseBattleTouchEnlargeConfig({ lifts: { X: [{ node: '' }] } }), 'X').length);
+    });
+
+    suite.test('資源條 Info：812x375 放大到 48 CSS px（138 設計px），1920x1080 維持 44', () => {
+        const s812 = designToScreenScale(812, 375, 1920, 1080, false);
+        const side = resourceInfoHitSide(s812, 44);
+        assert.isTrue(Math.abs(side * s812 - 48) < 0.01);
+        assert.equals(44, resourceInfoHitSide(1, 44));
+        assert.equals(44, resourceInfoHitSide(0, 44));
     });
 
     return suite;
