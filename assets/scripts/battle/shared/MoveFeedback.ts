@@ -125,6 +125,15 @@ export const FOOTFALL_INTERVAL_SEC = 0.4;
  */
 export const MOVE_GAIT_TUNING = { maxAnimationSpeed: 2.2, bobPx: 6 } as const;
 
+/** 窄螢幕（手機）起伏放大規則；數值在 data/battle-juice.json 的 walkBob。 */
+export interface WalkBobSpec { narrowMaxFrameWidthPx: number; narrowScale: number }
+
+/** 依實際畫面寬決定起伏幅度：手機整體縮小後 6px 只剩約 2px，窄螢幕放大到實顯約 3px。bobPx=0（騎兵）維持 0。 */
+export function walkBobPxFor(bobPx: number | undefined, frameWidthPx: number, spec: WalkBobSpec): number {
+  const base = bobPx ?? MOVE_GAIT_TUNING.bobPx;
+  return frameWidthPx > 0 && frameWidthPx <= spec.narrowMaxFrameWidthPx ? base * spec.narrowScale : base;
+}
+
 /** 依步態時鐘算上下起伏位移：落腳時 0，兩次落腳中間到頂 bobPx。offset 給小隊隊員錯開相位。 */
 export function stepBobOffset(clock: number, offset = 0, bobPx: number = MOVE_GAIT_TUNING.bobPx, interval = FOOTFALL_INTERVAL_SEC): number {
   if (!Number.isFinite(clock) || clock < 0 || !(interval > 0) || bobPx === 0) return 0;

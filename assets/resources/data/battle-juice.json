@@ -436,6 +436,10 @@
       "flashAlpha": 0.5
     }
   },
+  "walkBob": {
+    "narrowMaxFrameWidthPx": 900,
+    "narrowScale": 1.45
+  },
   "bladeTrail": {
     "enabled": false,
     "maxActive": 4,

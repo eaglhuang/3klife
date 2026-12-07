@@ -75,6 +75,8 @@ export interface AttackEase {
 export interface UltReleaseSpec { hitStopSec: number; minHitStopSec: number; maxHitStopSec: number; shake: ShakeTierName | null; flashSec: number; flashAlpha: number }
 
 export interface BattleJuiceConfig {
+  /** 走路起伏的窄螢幕放大（PROG-2-11073） */
+  walkBob: { narrowMaxFrameWidthPx: number; narrowScale: number };
   hitStop: {
     enabled: boolean;
     normalSec: number;
@@ -253,6 +255,7 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     },
     ultRelease: { hitStopSec: 0.1, minHitStopSec: 0.08, maxHitStopSec: 0.12, shake: 'light', flashSec: 0.08, flashAlpha: 0.5 },
   },
+  walkBob: { narrowMaxFrameWidthPx: 900, narrowScale: 1.45 },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
   floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9, evictFadeSec: 0.16, anchorSlotCap: 5, anchorEvictFadeSec: 0.1, spreadEnabled: false, spreadStepYPx: 34, spreadStepXPx: 34, spreadMaxTries: 4, spreadMarginPx: 4 },
@@ -348,6 +351,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const sp = isRec(src.sparks) ? src.sparks : {};
   const bp = isRec(src.burstPalette) ? src.burstPalette : {};
   const bt = isRec(src.bladeTrail) ? src.bladeTrail : {};
+  const wb = isRec(src.walkBob) ? src.walkBob : {};
   const ct = isRec(src.cast) ? src.cast : {};
   const ctp = isRec(ct.profiles) ? ct.profiles : {};
   const ai = isRec(src.afterimage) ? src.afterimage : {};
@@ -413,6 +417,10 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       profiles: Object.fromEntries(CAST_PROFILES.map(k => [k, castProfileSpec(ctp[k], d.cast.profiles[k])])) as Record<CastProfile, CastProfileSpec>,
       ult: ultCastSpec(ct.ult, d.cast.ult),
       ultRelease: ultReleaseSpec(ct.ultRelease, d.cast.ultRelease),
+    },
+    walkBob: {
+      narrowMaxFrameWidthPx: num(wb.narrowMaxFrameWidthPx, 0, 4000, d.walkBob.narrowMaxFrameWidthPx),
+      narrowScale: num(wb.narrowScale, 1, 3, d.walkBob.narrowScale),
     },
     bladeTrail: {
       enabled: bool(bt.enabled, d.bladeTrail.enabled), maxActive: Math.round(num(bt.maxActive, 1, 16, d.bladeTrail.maxActive)),
