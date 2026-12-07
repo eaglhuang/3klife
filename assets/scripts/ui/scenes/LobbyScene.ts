@@ -138,6 +138,8 @@ import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText } from '../
 import { startFunLobbyDirector } from '../fun/FunLobbyDirector';
 import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
+import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
+import { SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
     DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine,
     type SeasonNewsRules,
@@ -6103,6 +6105,11 @@ export class LobbyScene extends Component {
     private readonly _hallReportStack = new HallMissionReportStack();
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
+    /** 換季前段彈窗佇列（任務回報疊 → 季報 → 季末小報，PROG-2-11020）；換季流程進行中才有 */
+    private _seasonPopupQueue: SeasonPopupQueue | null = null;
+    /** 目前顯示中的前段彈窗要怎麼收起（略過全部用）；沒有可收的（例如任務回報疊）為 null */
+    private _seasonPopupCloser: (() => void) | null = null;
+    private readonly _seasonSkipButton = new SeasonPopupSkipButton();
     private _seasonNewsRules: SeasonNewsRules = DEFAULT_SEASON_NEWS_RULES;
 
     /** 任務回報／派出台詞：先問台詞系統（本機快取或中台，限時），不通就用本機預設（i18n），玩家看不出差別 */
@@ -7802,6 +7809,30 @@ export class LobbyScene extends Component {
         if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending })) this._openYearEndCeremony();
     }
 
+    /** 換季前段佇列的「略過全部」：清掉排隊中的純資訊彈窗，顯示中的若可略過就收起（PROG-2-11020） */
+    private _onSeasonSkipAll(): void {
+        const queue = this._seasonPopupQueue;
+        if (!queue) return;
+        const result = queue.skipAll();
+        if (result.closeCurrent) this._seasonPopupCloser?.();
+        this._refreshSeasonSkipAll();
+    }
+
+    /** 佇列有 2 則以上純資訊彈窗（含顯示中）才露出「略過全部」鈕（PROG-2-11020） */
+    private _refreshSeasonSkipAll(): void {
+        if (!this.node?.isValid) return;
+        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const queue = this._seasonPopupQueue;
+        this._seasonSkipButton.setVisible(host, !!queue && canOfferSkipAll(queue), () => this._onSeasonSkipAll());
+    }
+
+    /** 換季前段佇列結束：清掉佇列與略過鈕 */
+    private _endSeasonPopupQueue(): void {
+        this._seasonPopupQueue = null;
+        this._seasonPopupCloser = null;
+        this._refreshSeasonSkipAll();
+    }
+
     /** 收起大廳出征子選單（若開著），換季彈窗才不會疊在子選單上（新手缺口 2026-12-07） */
     private _collapseCityHubSubMenu(): void {
         if (this._cityHubCategory === null) return;
@@ -7838,12 +7869,10 @@ export class LobbyScene extends Component {
             // 首年前 2 季只彈戰報＋決策事件：任務回報與市井奇遇併進信箱，第 3 季起恢復完整流程（PROG-2-10068）
             const flow = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed);
             if (flow.fileDigest) this._fileSeasonDigest(hallMissionReport);
-            // 本季所有任務回報合成一疊卡片：逐張點或全部略過，看完才開季報（PROG-2-9966）
-            if (flow.showMissionStack) await this._showMissionReportStack(hallMissionReport?.cards ?? []);
             // 換季彈窗佇列：任務回報卡 → 季報 → 季末小報 → 三國季報／事件／血統 → 年終典禮（規格 doc_spec_1345 §5）
-            const followUps = (): void => { void this._showSeasonNews(advance, newsBefore).finally(afterNews); };
             const afterNews = (): void => {
                 this._seasonFlowPending = false;
+                this._endSeasonPopupQueue();
                 this._openSeasonChronicle('season-advance');
                 this._collapseCityHubSubMenu();
                 this._syncSeasonEventPopup();
@@ -7855,24 +7884,53 @@ export class LobbyScene extends Component {
                 // 換年排出的孩子成長小事排在最後；前面有彈窗開著就合併成待開，等它們收起再補開（PROG-2-10070）
                 void this._childGrowthPopup?.open();
             };
-            // 季報每季都開（PROG-2-9155）：沒事的季也顯示簡短一句，官職預告才不會漏
-            // 關閉要走 UIManager，遮罩與堆疊才會一起收（PROG-2-9122）
-            const payload: SeasonReportOpenPayload = {
-                seasonLabel: seasonText(advance.current),
-                reports: quarterlyReports ?? [],
-                hallMissionLines: hallLines,
-                sections: seasonReportSections ?? [],
-                rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
-                bondRowLimit: flow.bondRowLimit,
-                // 季度戰報關了才輪到季報／事件／血統彈窗，兩者不會疊在一起搶點擊（建置版實測 06）
-                onRequestClose: () => { void Promise.resolve(services().ui.close(UIID.SeasonReport)).finally(followUps); },
+            // 季報每季都開（PROG-2-9155）：一則彈窗的收起（onRequestClose 或略過全部）才完成這一步
+            const showSeasonReportStep = (): Promise<void> => new Promise<void>((resolve) => {
+                const close = (): void => { void Promise.resolve(services().ui.close(UIID.SeasonReport)).finally(() => resolve()); };
+                this._seasonPopupCloser = close;
+                // 關閉要走 UIManager，遮罩與堆疊才會一起收（PROG-2-9122）
+                const payload: SeasonReportOpenPayload = {
+                    seasonLabel: seasonText(advance.current),
+                    reports: quarterlyReports ?? [],
+                    hallMissionLines: hallLines,
+                    sections: seasonReportSections ?? [],
+                    rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
+                    bondRowLimit: flow.bondRowLimit,
+                    // 季度戰報關了才輪到季報／事件／血統彈窗，兩者不會疊在一起搶點擊（建置版實測 06）
+                    onRequestClose: close,
+                };
+                // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
+                this._seasonFlowPending = true;
+                // 開啟失敗（例如面板控制器拋錯）要留 warn 並照常走後續流程，不能變成未處理的 pageerror 把季報佇列卡住
+                void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) resolve(); }, (error) => {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
+                    resolve();
+                });
+            });
+            // 前段佇列：任務回報疊（有開才排）→ 季報 → 季末小報，一次只開一則，收起後才輪下一則（PROG-2-11020）
+            const queue = new SeasonPopupQueue();
+            for (const kind of planSeasonFrontPopups({ showMissionStack: flow.showMissionStack })) queue.enqueue(kind);
+            this._seasonPopupQueue = queue;
+            const runStep = (kind: SeasonPopupKind): Promise<void> => {
+                if (kind === 'mission-stack') {
+                    this._seasonPopupCloser = () => this._hallReportStack.dispose();
+                    return this._showMissionReportStack(hallMissionReport?.cards ?? []);
+                }
+                if (kind === 'season-report') return showSeasonReportStep();
+                this._seasonPopupCloser = () => this._seasonNewsPopup.dismiss();
+                return this._showSeasonNews(advance, newsBefore);
             };
-            // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
-            this._seasonFlowPending = true;
-            // 開啟失敗（例如面板控制器拋錯）要留 warn 並照常走後續流程，不能變成未處理的 pageerror 把季報佇列卡住
-            void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) followUps(); }, (error) => {
-                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
-                followUps();
+            const drain = async (): Promise<void> => {
+                for (let entry = queue.next(); entry; entry = queue.next()) {
+                    this._seasonPopupCloser = null;
+                    this._refreshSeasonSkipAll();
+                    await runStep(entry.kind);
+                    queue.done();
+                }
+            };
+            void drain().then(afterNews, (error) => {
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 換季前段彈窗佇列失敗，略過直接進後續流程', error);
+                afterNews();
             });
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);

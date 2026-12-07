@@ -6,7 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
-    SEASON_POPUP_ORDER, SEASON_POPUP_SKIPPABLE, SeasonPopupQueue, type SeasonPopupKind,
+    SEASON_POPUP_ORDER, SEASON_POPUP_SKIPPABLE, SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind,
 } from '../assets/scripts/core/systems/SeasonPopupQueue';
 
 export function createSeasonPopupQueueSuite(): TestSuite {
@@ -85,6 +85,56 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         const result = queue.skipAll();
         assert.equals(0, result.dropped.length);
         assert.isFalse(result.closeCurrent);
+    });
+
+    suite.test('接線決策：有任務回報疊就排 疊→季報→小報，沒有就只排季報→小報', () => {
+        assert.equals(JSON.stringify(['mission-stack', 'season-report', 'season-news']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: true })));
+        assert.equals(JSON.stringify(['season-report', 'season-news']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: false })));
+    });
+
+    suite.test('前段排好的佇列出場順序仍是 疊→季報→小報，且一次只一則', () => {
+        const queue = new SeasonPopupQueue();
+        for (const kind of planSeasonFrontPopups({ showMissionStack: true })) queue.enqueue(kind);
+        const shown: string[] = [];
+        for (let entry = queue.next(); entry; entry = queue.next()) {
+            assert.equals(null as unknown as string, queue.next() as unknown as string);
+            shown.push(entry.kind);
+            queue.done();
+        }
+        assert.equals(JSON.stringify(['mission-stack', 'season-report', 'season-news']), JSON.stringify(shown));
+    });
+
+    suite.test('略過全部鈕：佇列（含顯示中）純資訊彈窗 2 則以上才露出，只剩一則或只有選擇類都不露出', () => {
+        const queue = new SeasonPopupQueue();
+        assert.isFalse(canOfferSkipAll(queue));
+        queue.enqueue('season-report');
+        assert.isFalse(canOfferSkipAll(queue));
+        queue.enqueue('season-news');
+        assert.isTrue(canOfferSkipAll(queue));
+        queue.next();
+        assert.equals(2, queue.skippableCount());
+        assert.isTrue(canOfferSkipAll(queue));
+
+        const choiceOnly = new SeasonPopupQueue();
+        choiceOnly.enqueue('decision-event');
+        choiceOnly.enqueue('lineage');
+        assert.equals(0, choiceOnly.skippableCount());
+        assert.isFalse(canOfferSkipAll(choiceOnly));
+    });
+
+    suite.test('略過全部：排隊中的純資訊清掉、選擇類保留；顯示中可略過時要求收起', () => {
+        const queue = new SeasonPopupQueue();
+        queue.enqueue('season-report');
+        queue.enqueue('season-news');
+        queue.enqueue('decision-event');
+        const current = queue.next();
+        assert.equals('season-report', current!.kind);
+        const result = queue.skipAll();
+        assert.equals(JSON.stringify(['season-news']), JSON.stringify(result.dropped));
+        assert.isTrue(result.closeCurrent);
+        queue.done();
+        assert.equals(JSON.stringify(['decision-event']), JSON.stringify(queue.pendingKinds()));
+        assert.isFalse(canOfferSkipAll(queue));
     });
 
     return suite;

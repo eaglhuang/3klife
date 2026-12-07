@@ -1891,6 +1891,7 @@
   "ui.seasonNews.title": "Three Kingdoms Gazette",
   "ui.seasonNews.edition": "Issue {0} - {1}",
   "ui.seasonNews.hint": "Tap to close",
+  "ui.seasonPopup.skipAll": "Skip All",
   "ui.seasonNews.etc": " and {0} more",
   "ui.seasonNews.item.marriage": "{0} tied the knot. Wedding invitations went city-wide; my lord is advancing the gift money",
   "ui.seasonNews.item.birth": "{0} welcomed a new heir: one more mouth to feed, one more red packet to hand out",

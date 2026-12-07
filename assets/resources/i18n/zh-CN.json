@@ -1891,6 +1891,7 @@
   "ui.seasonNews.title": "三国小报",
   "ui.seasonNews.edition": "第 {0} 期・{1}",
   "ui.seasonNews.hint": "点一下收起",
+  "ui.seasonPopup.skipAll": "略过全部",
   "ui.seasonNews.etc": "等 {0} 人",
   "ui.seasonNews.item.marriage": "{0}结缘成亲，全城都收到喜帖，份子钱请主公先垫",
   "ui.seasonNews.item.birth": "{0}喜得子嗣，家里多一张嘴吃饭，主公多一个要包红包的人",
