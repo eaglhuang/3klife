@@ -17,8 +17,9 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 
 import { loadMarketSellRows, marketItemNameKey, sellMarketItem } from '../assets/scripts/ui/life/LifeMarketSellController';
 import {
-    buildMarketSellLines, marketSellEmptyText, MARKET_SELL_MAX_ROWS, bandTextKey, marketSellSoldText,
+    buildMarketSellLines, marketSellEmptyText, marketSellEmptyView, MARKET_SELL_MAX_ROWS, bandTextKey, marketSellSoldText,
 } from '../assets/scripts/ui/life/LifeMarketSellPanelModel';
+import { MIN_TOUCH_PX, sellEmptyGuideLayout, sellPanelLayout, touchAreaRect } from '../assets/scripts/ui/life/LifeLayoutMetrics';
 import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
 import type { ShopSellPricesResult, ShopSellResult } from '../assets/scripts/shared/api/ApiCommands';
 import { DEFAULT_MARKET_PRICE_CONFIG, quote } from '../assets/scripts/shared/economy/MarketPriceFluctuation';
@@ -217,6 +218,41 @@ export function createLifeMarketSellSuite(): TestSuite {
         assert.equals(marketSellEmptyText([], t), 'life.market_sell.empty');
         assert.equals(marketSellEmptyText(rows, t), '');
         assert.equals(marketSellSoldText(2, 48, t), 'life.market_sell.sold|2|48');
+    });
+
+    suite.test('空狀態引導：庫房無成品才顯示白話引導；有入口才給按鈕；版位在 812x375 與 1920x1080 都不超出卡片', () => {
+        const t = (key: string) => key;
+        const rows = [{ itemId: BLADE, nameKey: marketItemNameKey(BLADE), qty: 1, unitSilver: 24, totalSilver: 24, band: 'high' as const }];
+        const none = marketSellEmptyView([], t, true);
+        assert.isTrue(none.visible);
+        assert.equals(none.text, 'life.market_sell.empty');
+        assert.isTrue(none.showSkillButton);
+        assert.equals(none.buttonText, 'life.market_sell.empty_btn');
+        const noEntry = marketSellEmptyView([], t, false);
+        assert.isFalse(noEntry.showSkillButton);
+        assert.equals(noEntry.buttonText, '');
+        assert.equals(noEntry.text, 'life.market_sell.empty');
+        const has = marketSellEmptyView(rows, t, true);
+        assert.isFalse(has.visible);
+        assert.equals(has.text, '');
+        assert.isFalse(has.showSkillButton);
+
+        const inside = (r: { x: number; y: number; w: number; h: number }, W: number, H: number): boolean =>
+            r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H;
+        for (const [PW, PH] of [[812, 375], [1920, 1080]]) {
+            const L = sellPanelLayout(PW, PH, MARKET_SELL_MAX_ROWS);
+            const g = sellEmptyGuideLayout(L.cardW, L.cardH);
+            assert.isTrue(inside(g.text, L.cardW, L.cardH), `文字區超出卡片 ${PW}x${PH}`);
+            assert.isTrue(inside(g.btn, L.cardW, L.cardH), `按鈕超出卡片 ${PW}x${PH}`);
+            const hit = touchAreaRect(g.btn);
+            assert.isTrue(hit.w >= MIN_TOUCH_PX && hit.h >= MIN_TOUCH_PX, `熱區小於 ${MIN_TOUCH_PX}px ${PW}x${PH}`);
+            assert.isTrue(inside(hit, L.cardW, L.cardH), `熱區超出卡片 ${PW}x${PH}`);
+            // 文字與按鈕不碰標題列與腳列
+            const bandLo = L.footH;
+            const bandHi = L.cardH - L.titleH;
+            assert.isTrue(g.text.y >= bandLo && g.text.y + g.text.h <= bandHi, `文字區壓到標題或腳列 ${PW}x${PH}`);
+            assert.isTrue(g.btn.y >= bandLo && g.btn.y + g.btn.h <= bandHi, `按鈕壓到標題或腳列 ${PW}x${PH}`);
+        }
     });
 
     return suite;

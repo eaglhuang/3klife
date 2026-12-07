@@ -14,10 +14,12 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import { loadMarketSellRows, sellMarketItem, type MarketSellRow } from '../LifeMarketSellController';
 import {
-    buildMarketSellLines, marketSellEmptyText, marketSellFailText, marketSellSilverText, marketSellSoldText,
+    buildMarketSellLines, marketSellEmptyView, marketSellFailText, marketSellSilverText, marketSellSoldText,
     MARKET_SELL_MAX_ROWS, type MarketSellLineView, type MarketSellTranslate,
 } from '../LifeMarketSellPanelModel';
-import { MIN_READABLE_FONT_PX, sellPanelLayout, SELL_PANEL_RATIO, touchAreaRect } from '../LifeLayoutMetrics';
+import {
+    MIN_READABLE_FONT_PX, sellEmptyGuideLayout, sellPanelLayout, SELL_PANEL_RATIO, touchAreaRect,
+} from '../LifeLayoutMetrics';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -60,12 +62,17 @@ export class LifeMarketSellPanel extends Component {
     private titleLb!: Label;
     private silverLb!: Label;
     private emptyLb!: Label;
+    private guideBtn!: Node;
+    private guideLb!: Label;
     private msgLb!: Label;
+    /** 生活技能入口（由畫面傳入）；沒有就不顯示「去看生活技能」按鈕 */
+    private onGoSkills?: () => void;
 
     /** 開啟面板：清單與銀兩都從權威端重讀。 */
-    public open(opts: { t: MarketSellTranslate; onClose: () => void }): void {
+    public open(opts: { t: MarketSellTranslate; onClose: () => void; onGoSkills?: () => void }): void {
         this.t = opts.t;
         this.onClose = opts.onClose;
+        this.onGoSkills = opts.onGoSkills;
         this.node.active = true;
         if (!this.built) this.build();
         this.msgLb.string = '';
@@ -108,8 +115,19 @@ export class LifeMarketSellPanel extends Component {
         this.silverLb = makeLabel(card, 'Silver', 18, C_GOLD, 'right');
         placeBox(this.silverLb.node, cw * 0.5, titleY, cw * 0.47, L.titleH);
 
+        // 空狀態引導（庫房無成品）：白話文字＋可選的「去看生活技能」按鈕，比例版位、可換行
+        const guide = sellEmptyGuideLayout(cw, ch);
         this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
-        placeBox(this.emptyLb.node, cw * 0.05, ch * 0.4, cw * 0.9, ch * 0.12);
+        this.emptyLb.enableWrapText = true;
+        this.emptyLb.overflow = Label.Overflow.CLAMP;
+        placeBox(this.emptyLb.node, guide.text.x, guide.text.y, guide.text.w, guide.text.h);
+        this.guideBtn = makeBox(card, 'GuideBtn', C_BTN);
+        placeBox(this.guideBtn, guide.btn.x, guide.btn.y, guide.btn.w, guide.btn.h);
+        this.guideLb = makeLabel(this.guideBtn, 'Label', 16, C_TEXT);
+        const guideHit = newUiNode('GuideHit', card);
+        const guideR = touchAreaRect(guide.btn);
+        placeBox(guideHit, guideR.x, guideR.y, guideR.w, guideR.h);
+        guideHit.on(Node.EventType.TOUCH_END, () => this.goSkills());
 
         for (let i = 0; i < MARKET_SELL_MAX_ROWS; i++) {
             // 列距由列區平分，保證相鄰熱區不重疊；列高略小於列距
@@ -165,7 +183,11 @@ export class LifeMarketSellPanel extends Component {
 
     private render(): void {
         this.silverLb.string = marketSellSilverText(this.silver, this.t);
-        this.emptyLb.string = marketSellEmptyText(this.rows, this.t);
+        const empty = marketSellEmptyView(this.rows, this.t, this.onGoSkills !== undefined);
+        this.emptyLb.node.active = empty.visible;
+        this.emptyLb.string = empty.text;
+        this.guideBtn.active = empty.showSkillButton;
+        this.guideLb.string = empty.buttonText;
         for (let i = 0; i < this.slots.length; i++) {
             const slot = this.slots[i];
             const line = this.lines[i];
@@ -180,6 +202,14 @@ export class LifeMarketSellPanel extends Component {
             fitLabel(slot.name, slot.name.node.getComponent(UITransform)!.width, slot.name.node.getComponent(UITransform)!.height);
             fitLabel(slot.info, slot.info.node.getComponent(UITransform)!.width, slot.info.node.getComponent(UITransform)!.height);
         }
+    }
+
+    /** 空狀態按鈕：先關面板，再交給畫面開生活技能入口。 */
+    private goSkills(): void {
+        const go = this.onGoSkills;
+        if (!go) return;
+        this.close();
+        go();
     }
 
     private async sell(index: number, qty: number): Promise<void> {

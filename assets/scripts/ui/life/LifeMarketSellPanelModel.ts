@@ -66,3 +66,33 @@ export function marketSellSoldText(sold: number, silver: number, t: MarketSellTr
 export function marketSellFailText(messageKey: string, t: MarketSellTranslate): string {
     return t(messageKey);
 }
+
+/** 空狀態文字鍵（庫房沒有可賣成品時顯示的白話引導）與引導按鈕鍵 */
+export const MARKET_SELL_EMPTY_KEY = 'life.market_sell.empty';
+export const MARKET_SELL_EMPTY_BTN_KEY = 'life.market_sell.empty_btn';
+
+export interface MarketSellEmptyView {
+    /** 是否顯示空狀態區（rows 為空才顯示） */
+    readonly visible: boolean;
+    readonly text: string;
+    /** 是否顯示「去看生活技能」按鈕（需有入口回呼才顯示） */
+    readonly showSkillButton: boolean;
+    readonly buttonText: string;
+}
+
+/**
+ * 空狀態內容：庫房沒有可賣成品（rows 為空）時給出引導文字與按鈕；有列時整段隱藏。
+ * hasSkillEntry 為 false（畫面沒接生活技能入口）時不顯示按鈕，只顯示文字。
+ */
+export function marketSellEmptyView(
+    rows: readonly MarketSellRow[], t: MarketSellTranslate, hasSkillEntry: boolean,
+): MarketSellEmptyView {
+    const empty = rows.length === 0;
+    const showSkillButton = empty && hasSkillEntry;
+    return {
+        visible: empty,
+        text: empty ? t(MARKET_SELL_EMPTY_KEY) : '',
+        showSkillButton,
+        buttonText: showSkillButton ? t(MARKET_SELL_EMPTY_BTN_KEY) : '',
+    };
+}
