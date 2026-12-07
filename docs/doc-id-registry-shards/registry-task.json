@@ -19690,5 +19690,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
     "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3927",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3937",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11076.md",
+    "title": "[PROG-2-11076] 大廳走路 runtime log 與 Spine JSON 檢查工具",
+    "category": "task"
   }
 ]
