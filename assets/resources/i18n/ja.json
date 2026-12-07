@@ -374,6 +374,8 @@
   "battle.settings.resume": "戦闘を続ける",
   "battle.settings.hitstop.on": "ヒットストップ：オン",
   "battle.settings.hitstop.off": "ヒットストップ：オフ",
+  "battle.settings.reducemotion.on": "動きを減らす：オン",
+  "battle.settings.reducemotion.off": "動きを減らす：オフ",
   "battle.settings.bgm.on": "BGM：オン",
   "battle.settings.bgm.off": "BGM：オフ",
   "battle.settings.sfx.on": "効果音：オン",

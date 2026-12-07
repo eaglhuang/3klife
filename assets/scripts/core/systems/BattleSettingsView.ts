@@ -30,6 +30,17 @@ export function parseAudioPrefs(raw: string | null | undefined): AudioPrefs {
     }
 }
 
+/**
+ * 減少動態偏好的獨立旗標（PROG-2-10926／10942 共用）：localStorage 的 3klife.reduceMotion。
+ * 只有明確存成 '1' 或 'true' 才開啟；缺值、空字串或亂寫一律關閉。
+ * 讀取統一走 loadReduceMotionPref（下方），特效不要自己直接讀這把 key。
+ */
+export const REDUCE_MOTION_KEY = '3klife.reduceMotion';
+
+export function parseReduceMotion(raw: string | null | undefined): boolean {
+    return raw === '1' || raw === 'true';
+}
+
 /** 翻譯函式（services().i18n.t 的形狀）；單元測試不給就用繁中預設字 */
 export type SettingsTranslate = (key: string) => string;
 
@@ -67,23 +78,90 @@ export function loadJuicePrefs(): JuicePrefs {
     }
 }
 
-/** 讀玩家的「減少動態」偏好（與打擊感偏好同一把 key，欄位 reduceMotion）；讀不到就是關閉。 */
+/**
+ * 讀玩家的「減少動態」偏好（全戰場特效共用的唯一入口）：
+ * 打擊感偏好（JUICE_PREFS_KEY）的 reduceMotion 欄位為 true，或獨立旗標 3klife.reduceMotion 為 '1'／'true'，任一成立即開啟；讀不到就是關閉。
+ */
 export function loadReduceMotionPref(): boolean {
     try {
-        return readReduceMotionPref((globalThis as any)?.localStorage?.getItem(JUICE_PREFS_KEY) ?? null);
+        const storage = (globalThis as any)?.localStorage;
+        return readReduceMotionPref(storage?.getItem(JUICE_PREFS_KEY) ?? null)
+            || parseReduceMotion(storage?.getItem(REDUCE_MOTION_KEY) ?? null);
     } catch {
         return false;
     }
 }
 
-/** 存玩家的打擊感偏好；私密模式或無 localStorage 時只在本次執行有效（回傳 false）。 */
+/**
+ * 把新的打擊感偏好疊到既有存檔字串上（保留 reduceMotion 等其他欄位，不被覆蓋掉）；既有字串壞掉就從空物件開始。
+ */
+export function mergeJuicePrefsRaw(raw: string | null | undefined, prefs: JuicePrefs): string {
+    return JSON.stringify({ ...parseRawObject(raw), ...prefs });
+}
+
+/** 把「減少動態」寫進既有存檔字串（保留打擊感欄位）；純函式，供設定面板與測試共用。 */
+export function withReduceMotion(raw: string | null | undefined, enabled: boolean): string {
+    return JSON.stringify({ ...parseRawObject(raw), reduceMotion: enabled });
+}
+
+function parseRawObject(raw: string | null | undefined): Record<string, unknown> {
+    if (!raw) return {};
+    try {
+        const d = JSON.parse(raw) as unknown;
+        return d && typeof d === 'object' && !Array.isArray(d) ? { ...(d as Record<string, unknown>) } : {};
+    } catch {
+        return {};
+    }
+}
+
+/** 存玩家的打擊感偏好（保留既有 reduceMotion）；私密模式或無 localStorage 時只在本次執行有效（回傳 false）。 */
 export function saveJuicePrefs(prefs: JuicePrefs): boolean {
     try {
-        (globalThis as any)?.localStorage?.setItem(JUICE_PREFS_KEY, JSON.stringify(prefs));
+        const ls = (globalThis as any)?.localStorage;
+        ls?.setItem(JUICE_PREFS_KEY, mergeJuicePrefsRaw(ls?.getItem(JUICE_PREFS_KEY) ?? null, prefs));
         return true;
     } catch {
         return false;
     }
+}
+
+// ───────── 減少動態開關（PROG-2-11011）：設定面板按鈕 → 寫回偏好 → 即時通知監聽者 ─────────
+
+type ReduceMotionListener = (enabled: boolean) => void;
+const reduceMotionListeners = new Set<ReduceMotionListener>();
+
+/** 訂閱「減少動態」變更（設定面板切換時立刻通知）；回傳取消訂閱函式。 */
+export function onReduceMotionChanged(cb: ReduceMotionListener): () => void {
+    reduceMotionListeners.add(cb);
+    return () => { reduceMotionListeners.delete(cb); };
+}
+
+/** 存「減少動態」偏好並通知監聽者；localStorage 寫不進去時仍通知（本次執行內有效），回傳是否存檔成功。 */
+export function saveReduceMotionPref(enabled: boolean): boolean {
+    let saved = false;
+    try {
+        const ls = (globalThis as any)?.localStorage;
+        ls?.setItem(JUICE_PREFS_KEY, withReduceMotion(ls?.getItem(JUICE_PREFS_KEY) ?? null, enabled));
+        saved = !!ls;
+    } catch {
+        saved = false;
+    }
+    for (const cb of Array.from(reduceMotionListeners)) {
+        try { cb(enabled); } catch { /* 單一監聽者出錯不影響其他人 */ }
+    }
+    return saved;
+}
+
+/** 切換「減少動態」：讀目前值反轉後存檔並通知，回傳新值。 */
+export function toggleReduceMotionPref(): boolean {
+    const next = !loadReduceMotionPref();
+    saveReduceMotionPref(next);
+    return next;
+}
+
+/** 減少動態開關按鈕的 i18n 鍵（預設關）。 */
+export function reduceMotionToggleKey(enabled: boolean): string {
+    return enabled ? 'battle.settings.reducemotion.on' : 'battle.settings.reducemotion.off';
 }
 
 /** 命中頓格開關按鈕的 i18n 鍵（預設開；PROG-2-10266）。 */

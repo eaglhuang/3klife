@@ -386,6 +386,8 @@
   "battle.settings.resume": "繼續戰鬥",
   "battle.settings.hitstop.on": "命中頓格：開",
   "battle.settings.hitstop.off": "命中頓格：關",
+  "battle.settings.reducemotion.on": "減少動態：開",
+  "battle.settings.reducemotion.off": "減少動態：關",
   "battle.settings.bgm.on": "音樂：開",
   "battle.settings.bgm.off": "音樂：關",
   "battle.settings.sfx.on": "音效：開",

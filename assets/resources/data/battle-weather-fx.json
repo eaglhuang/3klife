@@ -2,6 +2,8 @@
   "version": 1,
   "doc": "戰場天氣視覺層參數（PROG-2-10393）。只管畫面氛圍，不影響戰鬥數值。座標為戰場疊層像素（1920x1080 基準，y 向上；速度單位 px/秒）。每種天氣可含 tint 全畫面色罩、streaks 線條（雨絲／風痕）、dots 小點（塵光／螢火／落葉）、blobs 柔邊大團（霧）、ripples 水窪漣漪（扁橢圓向外擴散）、flash 雷閃。tiers.low 給手機或低階機：粒子數乘 countScale、改約 30Hz 推進。",
   "seed": 20261129,
+  "limits": {"maxStreaks": 140, "maxDots": 100, "maxBlobs": 10, "maxRipples": 12},
+  "reduceMotion": {"countScale": 0.5, "stepIntervalSec": 0.0333},
   "smallScreen": {"maxFrameWidth": 900, "lineWidthScale": 2.2, "alphaScale": 1.3, "sizeScale": 1.6},
   "tiers": {"high": {"countScale": 1, "stepIntervalSec": 0}, "low": {"countScale": 0.6, "stepIntervalSec": 0.0333}},
   "weathers": {
