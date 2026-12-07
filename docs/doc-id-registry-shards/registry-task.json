@@ -19792,5 +19792,53 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4008",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4009",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
+    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4010",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
+    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4011",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4012",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4013",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4014",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
+    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4016",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11124.md",
+    "title": "[PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」",
+    "category": "task"
   }
 ]
