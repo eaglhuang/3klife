@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TILE_BUFF_CARD, computeTileBuffCardPlacement, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
+import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
 import { FirstBattleOperationGuide, OPERATION_GUIDE } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -85,6 +85,63 @@ export function createTileBuffLegendSuite(): TestSuite {
                     assert.isTrue(inView(computeTileBuffCardPlacement(w, rh, ax, ay)), `${w} 邊緣 ${ax},${ay}`);
                 }
             }
+        }
+    });
+
+    const tapBase = {
+        press: { x: 100, y: 100 },
+        release: { x: 102, y: 101 },
+        slopPx: TILE_BUFF_TAP_SLOP_PX,
+        flowBusy: false,
+        onBoardCell: true,
+        cellHasBuff: true,
+        cellOccupied: false,
+        onUi: () => false,
+    };
+
+    suite.test('點格判斷：短點擊在有 buff 的空格顯示；拖曳、無按下、流程忙碌一律忽略', () => {
+        assert.equals('show', decideTileBuffTap(tapBase));
+        assert.equals('ignore', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX + 1, y: 100 } }));
+        assert.equals('show', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX, y: 100 } }));
+        assert.equals('ignore', decideTileBuffTap({ ...tapBase, press: null }));
+        assert.equals('ignore', decideTileBuffTap({ ...tapBase, flowBusy: true }));
+    });
+
+    suite.test('點格判斷：點到按鈕或面板（UI 遮擋）時不開卡，也不收卡', () => {
+        assert.equals('ignore', decideTileBuffTap({ ...tapBase, onUi: () => true }));
+        assert.equals('ignore', decideTileBuffTap({ ...tapBase, onUi: () => true, cellHasBuff: false }));
+    });
+
+    suite.test('點格判斷：空白區、無 buff 格或格上有單位時收起卡片', () => {
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, onBoardCell: false }));
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, cellHasBuff: false }));
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, cellOccupied: true }));
+    });
+
+    suite.test('點格判斷：UI 命中檢查只在短點擊時才呼叫（惰性）', () => {
+        let calls = 0;
+        const probe = (): boolean => { calls++; return false; };
+        decideTileBuffTap({ ...tapBase, release: { x: 300, y: 100 }, onUi: probe });
+        decideTileBuffTap({ ...tapBase, flowBusy: true, onUi: probe });
+        assert.equals(0, calls);
+        decideTileBuffTap({ ...tapBase, onUi: probe });
+        assert.equals(1, calls);
+    });
+
+    suite.test('矩形命中：邊界含在內，矩形外不算', () => {
+        const r = { x: 10, y: 20, width: 100, height: 50 };
+        assert.isTrue(pointInRect(10, 20, r));
+        assert.isTrue(pointInRect(110, 70, r));
+        assert.isFalse(pointInRect(9, 20, r));
+        assert.isFalse(pointInRect(111, 60, r));
+    });
+
+    suite.test('i18n：教學第六步 en 編號為 "6."，與其他步驟格式一致；ui.guide.name 四語系保留', () => {
+        const en = loadLocale('en');
+        assert.isTrue(/^6\. /.test(en['battle.guide.step.tile']), en['battle.guide.step.tile']);
+        assert.isTrue(/^5\. /.test(en['battle.guide.step.stalemate']));
+        for (const loc of ['en', 'ja', 'zh-CN', 'zh-TW']) {
+            assert.isTrue(typeof loadLocale(loc)['ui.guide.name'] === 'string', loc);
         }
     });
 

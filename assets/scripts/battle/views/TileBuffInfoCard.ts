@@ -95,6 +95,44 @@ export function computeTileBuffCardPlacement(rootW: number, rootH: number, ax: n
   return { x: clampX(ax), y: clampY(belowY), side: 'below', scale };
 }
 
+/** 點一下的最大位移（螢幕像素）；超過視為拖曳，不開格子說明 */
+export const TILE_BUFF_TAP_SLOP_PX = 14;
+
+/** 點格判斷的輸入（BattleUIBridge 收集後交給純函式決定） */
+export interface TileBuffTapInput {
+  /** 按下位置；沒有（只收到放開）時不處理 */
+  press: { x: number; y: number } | null;
+  release: { x: number; y: number };
+  slopPx: number;
+  /** 放置／選目標／回合推進／單挑／奧義演出中：不處理 */
+  flowBusy: boolean;
+  /** 點到的是否為棋盤格（射線有命中） */
+  onBoardCell: boolean;
+  /** 該格是否有 buff 格 */
+  cellHasBuff: boolean;
+  /** 該格是否已有單位（吃到或站著） */
+  cellOccupied: boolean;
+  /** 點到可互動 UI（按鈕、會擋輸入的面板或彈窗）；惰性求值，只在短點擊時才呼叫 */
+  onUi: () => boolean;
+}
+
+/** ignore：不動卡片；hide：收起卡片；show：顯示該格說明 */
+export type TileBuffTapAction = 'ignore' | 'hide' | 'show';
+
+/** 純函式：決定這次點擊對 buff 格小卡要做什麼（PROG-2-10858） */
+export function decideTileBuffTap(input: TileBuffTapInput): TileBuffTapAction {
+  if (input.flowBusy || !input.press) return 'ignore';
+  if (Math.hypot(input.release.x - input.press.x, input.release.y - input.press.y) > input.slopPx) return 'ignore';
+  if (input.onUi()) return 'ignore';
+  if (!input.onBoardCell || !input.cellHasBuff || input.cellOccupied) return 'hide';
+  return 'show';
+}
+
+/** 純函式：點是否落在矩形內（含邊界） */
+export function pointInRect(x: number, y: number, r: { x: number; y: number; width: number; height: number }): boolean {
+  return x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;
+}
+
 export interface TileBuffInfoLines {
   title: string;
   amount: string;

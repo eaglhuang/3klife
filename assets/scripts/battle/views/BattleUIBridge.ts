@@ -46,7 +46,8 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
-import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
@@ -93,8 +94,6 @@ import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
 import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
-/** 點一下的最大位移（螢幕像素）；超過視為拖曳，不開格子說明（PROG-2-10858） */
-const TILE_BUFF_TAP_SLOP_PX = 14;
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges } from '../shared/DuelPresentationCore';
@@ -2085,6 +2084,29 @@ export class BattleUIBridge {
   }
 
   /**
+   * 點到的螢幕位置是否落在可互動 UI 上（按鈕、會擋輸入的面板／彈窗）。
+   * 從場景根往下找 active 的 Button 與 BlockInputEvents 節點，檢查世界範圍；只在短點擊時才呼叫（PROG-2-10858）。
+   */
+  private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
+    if (!anchor) return false;
+    let root: Node = anchor;
+    while (root.parent) root = root.parent;
+    const stack: Node[] = [root];
+    while (stack.length > 0) {
+      const n = stack.pop()!;
+      if (!n.activeInHierarchy) continue;
+      // 棋盤的祖先節點（整個場景的根容器）本來就包住棋盤，不算遮擋
+      const isBoardAncestor = anchor.isChildOf(n);
+      if (!isBoardAncestor && (n.getComponent(Button) || n.getComponent(BlockInputEvents))) {
+        const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
+        if (box && pointInRect(screenX, screenY, box)) return true;
+      }
+      for (const child of n.children) stack.push(child);
+    }
+    return false;
+  }
+
+  /**
    * 點空格子看 buff 格說明（PROG-2-10858）。只在不衝突的情境觸發：
    * 放置／選目標／回合推進／單挑／奧義演出中都不處理；位移超過點擊範圍視為拖曳，不處理；
    * 格子上有單位（已吃到或站著）或沒有 buff 格時收起小卡。
@@ -2094,13 +2116,22 @@ export class BattleUIBridge {
     this._pressAt = null;
     const renderer = this.ctx.unitRenderer;
     if (!renderer) return;
-    if (isUltCutinPlaying() || this.ctx.skillTargetingFlow?.isPending) return;
-    if (this.ctx.ctrl?.isWaitingDuelPlacement || this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive) return;
-    if (!press || Math.hypot(screenX - press.x, screenY - press.y) > TILE_BUFF_TAP_SLOP_PX) return;
     const cell = this.ctx.raycastBoardCell?.(screenX, screenY) ?? null;
     const state = this.ctx.ctrl?.state;
     const buff = cell && state ? state.getTileBuff(cell.lane, cell.depth) : null;
-    if (!cell || !state || !buff || state.getCell(cell.lane, cell.depth)?.occupantId) {
+    const action = decideTileBuffTap({
+      press,
+      release: { x: screenX, y: screenY },
+      slopPx: TILE_BUFF_TAP_SLOP_PX,
+      flowBusy: isUltCutinPlaying() || !!this.ctx.skillTargetingFlow?.isPending
+        || !!this.ctx.ctrl?.isWaitingDuelPlacement || !!this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive,
+      onBoardCell: !!cell,
+      cellHasBuff: !!buff,
+      cellOccupied: !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId,
+      onUi: () => this._isOnInteractiveUi(screenX, screenY, renderer.node),
+    });
+    if (action === 'ignore') return;
+    if (action === 'hide' || !cell || !buff) {
       renderer.hideTileBuffInfo();
       return;
     }
