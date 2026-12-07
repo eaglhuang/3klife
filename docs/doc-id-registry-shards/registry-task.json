@@ -19572,7 +19572,25 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3861",
+    "id": "doc_task_3860",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10893.md",
+    "title": "PROG-2-10893 虎符舊 id 存檔別名遷移",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3862",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10774.md",
+    "title": "[PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3863",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10786.md",
+    "title": "[PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3868",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10926.md",
     "title": "[PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動）",
     "category": "task"
