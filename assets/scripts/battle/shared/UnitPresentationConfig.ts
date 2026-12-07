@@ -1,5 +1,6 @@
 import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentationCore';
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
+import type { DenseSquadTuning } from './DenseSquad';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
 export interface UnitSpineConfig extends UnitPresentationConfig {
@@ -32,6 +33,13 @@ export function squadMemberCount(currentHp: number, maxHp: number, squadSize = S
   if (!(maxHp > 0) || !(currentHp > 0)) return 1;
   return Math.max(1, Math.min(squadSize, Math.ceil(currentHp / maxHp * squadSize)));
 }
+/**
+ * 密集小隊參數（PROG-2-10978）：與鄰隊腳點距離小於 130 像素（約 0.9 格寬）就把隊員站位收到 55%、顯示人數降到 2 人，
+ * 離開後以較慢速度回彈。計算在 DenseSquad.ts（純函式），這裡只放數值。
+ */
+export const DENSE_SQUAD_TUNING: DenseSquadTuning = {
+  overlapDistancePx: 130, crowdedScale: 0.55, crowdedMaxMembers: 2, minMembers: 1, minNeighbors: 1, shrinkPerSec: 3, recoverPerSec: 1.5,
+};
 const clip = (name: string, duration: number, loop = false, fallback?: string): ActionClip => ({ name, duration, loop, ...(fallback ? { fallback } : {}) });
 /**
  * 步態倍率上限（PROG-2-9407）。倍率 1 時 walk 一個週期 0.8 秒、左右腳各一步；
@@ -211,9 +219,10 @@ const CAVALRY_RED_NAME = 'soldier_cavalry_red';
 const CAVALRY_RED_MOUNTED_NAME = `${CAVALRY_RED_NAME}__mount_horse_bay`;
 /** 騎乘版骨架檔名（PROG-2-9868）：騎手騎在栗色馬上，動作名稱與舊合成骨架相同；缺圖時退回 CAVALRY_NAME。 */
 const CAVALRY_MOUNTED_NAME = `${CAVALRY_NAME}__mount_horse_bay`;
+/** 騎兵站位（PROG-2-10978）：馬身寬約等於格寬，隊員 y 收到 ±14、x 收到 24～36，三騎幾乎都在自己格內，相鄰格不再互蓋。 */
 const CAVALRY_SQUAD_SLOTS: ReadonlyArray<{ x: number; y: number; phase: number }> = [
-  { x: 30, y: 24, phase: 0.35 },
-  { x: 48, y: -22, phase: 0.7 },
+  { x: 24, y: 14, phase: 0.35 },
+  { x: 36, y: -14, phase: 0.7 },
 ];
 function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir = CAVALRY_NAME, mountedName = CAVALRY_MOUNTED_NAME): UnitSpineConfig {
   const skeleton = mounted ? mountedName : dir;
