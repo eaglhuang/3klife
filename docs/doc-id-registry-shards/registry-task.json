@@ -19786,5 +19786,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11100.md",
     "title": "[PROG-2-11100] 戰場五路對撞核心規則補鎖定測試",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4007",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
+    "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
+    "category": "task"
   }
 ]
