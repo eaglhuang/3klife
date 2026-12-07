@@ -2,18 +2,24 @@
  * SalaryArrearsBadge — 可重用的欠薪小徽章（PROG-2-10838）：「欠薪 N 季」；快離職時改紅色「快離職」字樣。
  *
  * - 判定與文字分級在 core/economy/PayrollStatusView（arrearsBadgeView），這裡只顯示。
+ * - 寬度隨文字：fitBadgeWidth 估寬，夾在 [最小寬, 父寬的一定比例]；高度固定。
  * - 掛在武將詳情或名冊列上皆可：SalaryArrearsBadge.create(parent) 後呼叫 setView。
  * - 文字全走 i18n。
  */
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import type { ArrearsBadgeView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
+import { fitBadgeWidth } from '../life/LifeLayoutMetrics';
 
 const { ccclass } = _decorator;
 
 const NODE_NAME = 'SalaryArrearsBadge';
-const WIDTH = 124;
 const HEIGHT = 30;
+const FONT_SIZE = 16;
+const PAD_X = 14;
+/** 寬度下限（文字很短時的最小外觀）與上限（占父節點寬的比例，避免蓋住其他內容） */
+const MIN_WIDTH = 96;
+const MAX_WIDTH_RATIO = 0.42;
 const OWED_FILL = new Color(120, 84, 20, 230);
 const DANGER_FILL = new Color(150, 32, 32, 235);
 
@@ -26,6 +32,8 @@ function setLayerRecursive(node: Node, layer: number): void {
 export class SalaryArrearsBadge extends Component {
     private label: Label | null = null;
     private panel: Graphics | null = null;
+    private bgNode: Node | null = null;
+    private textNode: Node | null = null;
 
     /** 在 parent 下建立徽章（只建立一次；已存在則沿用）。 */
     public static create(parent: Node): SalaryArrearsBadge {
@@ -33,7 +41,7 @@ export class SalaryArrearsBadge extends Component {
         if (existing) return existing.getComponent(SalaryArrearsBadge)!;
         const node = new Node(NODE_NAME);
         parent.addChild(node);
-        node.addComponent(UITransform).setContentSize(WIDTH, HEIGHT);
+        node.addComponent(UITransform).setContentSize(MIN_WIDTH, HEIGHT);
         const comp = node.addComponent(SalaryArrearsBadge);
         comp.build();
         comp.setView(null);
@@ -45,16 +53,29 @@ export class SalaryArrearsBadge extends Component {
     private build(): void {
         const bg = new Node('Panel');
         this.node.addChild(bg);
-        bg.addComponent(UITransform).setContentSize(WIDTH, HEIGHT);
+        bg.addComponent(UITransform).setContentSize(MIN_WIDTH, HEIGHT);
         this.panel = bg.addComponent(Graphics);
+        this.bgNode = bg;
 
         const text = new Node('Text');
         this.node.addChild(text);
-        text.addComponent(UITransform).setContentSize(WIDTH, HEIGHT);
+        text.addComponent(UITransform).setContentSize(MIN_WIDTH, HEIGHT);
         this.label = text.addComponent(Label);
-        this.label.fontSize = 16;
+        this.label.fontSize = FONT_SIZE;
         this.label.lineHeight = HEIGHT;
         this.label.overflow = Label.Overflow.SHRINK;
+        this.textNode = text;
+    }
+
+    /** 依文字與父寬決定徽章寬度，並同步背景與文字節點。 */
+    private applyWidth(text: string): number {
+        const hostW = this.node.parent?.getComponent(UITransform)?.width ?? 0;
+        const maxW = Math.max(MIN_WIDTH, hostW * MAX_WIDTH_RATIO);
+        const w = fitBadgeWidth(text, FONT_SIZE, PAD_X, MIN_WIDTH, maxW);
+        this.node.getComponent(UITransform)?.setContentSize(w, HEIGHT);
+        this.bgNode?.getComponent(UITransform)?.setContentSize(w, HEIGHT);
+        this.textNode?.getComponent(UITransform)?.setContentSize(w, HEIGHT);
+        return w;
     }
 
     /** 傳入 null 或 visible 為 false 即隱藏。 */
@@ -72,9 +93,10 @@ export class SalaryArrearsBadge extends Component {
             this.label.string = view.tone === 'danger' ? t('ui.payroll.badge.danger') : t('ui.payroll.badge.owed', String(view.arrears));
         }
         this.label.color = Color.WHITE;
+        const w = this.applyWidth(this.label.string);
         this.panel.clear();
         this.panel.fillColor = view.tone === 'danger' ? DANGER_FILL : OWED_FILL;
-        this.panel.roundRect(-WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT, HEIGHT / 2);
+        this.panel.roundRect(-w / 2, -HEIGHT / 2, w, HEIGHT, HEIGHT / 2);
         this.panel.fill();
     }
 }

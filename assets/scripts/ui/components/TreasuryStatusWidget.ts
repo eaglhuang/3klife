@@ -3,6 +3,7 @@
  *
  * - 只顯示，不算數：數字來自 core/economy/PayrollStatusView（buildTreasurySummary），明細來自 formatSeasonPayrollNotices。
  * - 錨點：右上角，寬度隨文字量；展開時明細在摘要下方。
+ * - 高度變動時透過 onHeightChanged 通知（欠薪徽章等掛在府庫條下方的元件據此下移，不被明細蓋住）。
  * - 文字全走 i18n。
  */
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform, Widget } from 'cc';
@@ -32,6 +33,15 @@ export class TreasuryStatusWidget extends Component {
     private expanded = false;
     private view: TreasurySummaryView | null = null;
     private detailLines: string[] = [];
+    private lastHeight = SUMMARY_HEIGHT;
+
+    /** 面板高度改變時呼叫（收起＝摘要高；展開＝摘要＋明細）。 */
+    public onHeightChanged: ((height: number) => void) | null = null;
+
+    /** 目前面板高度（含展開明細）。 */
+    public get panelHeight(): number {
+        return this.lastHeight;
+    }
 
     /** 掛在 host 下（重複掛載會回傳既有節點） */
     public static mount(host: Node): TreasuryStatusWidget {
@@ -120,6 +130,10 @@ export class TreasuryStatusWidget extends Component {
         this.detailLabel.node.active = this.expanded;
         const height = this.expanded ? SUMMARY_HEIGHT + 8 + DETAIL_LINE_HEIGHT * Math.max(1, detail.length) : SUMMARY_HEIGHT;
         this.node.getComponent(UITransform)?.setContentSize(WIDTH, height);
+        if (height !== this.lastHeight) {
+            this.lastHeight = height;
+            this.onHeightChanged?.(height);
+        }
         this.panel.clear();
         this.panel.fillColor = new Color(20, 24, 32, 200);
         this.panel.roundRect(-WIDTH / 2, -height / 2, WIDTH, height, 10);

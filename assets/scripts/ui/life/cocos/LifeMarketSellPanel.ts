@@ -17,6 +17,7 @@ import {
     buildMarketSellLines, marketSellEmptyText, marketSellFailText, marketSellSilverText, marketSellSoldText,
     MARKET_SELL_MAX_ROWS, type MarketSellLineView, type MarketSellTranslate,
 } from '../LifeMarketSellPanelModel';
+import { MIN_READABLE_FONT_PX, sellPanelLayout, SELL_PANEL_RATIO, touchAreaRect } from '../LifeLayoutMetrics';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -29,13 +30,8 @@ const C_TEXT = new Color(255, 255, 255, 255);
 const C_SUB = new Color(190, 200, 220, 255);
 const C_GOLD = new Color(255, 214, 120, 255);
 
-/** 版面比例（相對於面板根節點的寬高；原點在左下） */
-const CARD_W = 0.92;
-const CARD_H = 0.9;
-const TITLE_H = 0.13;
-const LIST_TOP = 0.80;      // 列區上緣（相對卡片高）
-const ROW_H = 0.105;
-const FOOT_H = 0.12;
+/** 資訊字級：比原本小，但允許換行；不低於可讀字級 */
+const INFO_FONT = Math.max(MIN_READABLE_FONT_PX, 13);
 
 interface RowSlot {
     root: Node;
@@ -45,6 +41,8 @@ interface RowSlot {
     oneLb: Label;
     all: Node;
     allLb: Label;
+    oneHit: Node;
+    allHit: Node;
 }
 
 const { ccclass } = _decorator;
@@ -97,53 +95,71 @@ export class LifeMarketSellPanel extends Component {
         placeBox(scrim, 0, 0, W, H);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
 
-        const cw = W * CARD_W;
-        const ch = H * CARD_H;
-        const cx = (W - cw) / 2;
-        const cy = (H - ch) / 2;
+        const L = sellPanelLayout(W, H, MARKET_SELL_MAX_ROWS);
+        const cw = L.cardW;
+        const ch = L.cardH;
         const card = makeBox(this.node, 'Card', C_CARD);
-        placeBox(card, cx, cy, cw, ch);
+        placeBox(card, L.cardX, L.cardY, cw, ch);
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
-        const titleY = ch * (1 - TITLE_H);
+        const titleY = ch - L.titleH;
         this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
-        placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.45, ch * TITLE_H);
+        placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.45, L.titleH);
         this.silverLb = makeLabel(card, 'Silver', 18, C_GOLD, 'right');
-        placeBox(this.silverLb.node, cw * 0.5, titleY, cw * 0.47, ch * TITLE_H);
+        placeBox(this.silverLb.node, cw * 0.5, titleY, cw * 0.47, L.titleH);
 
         this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.4, cw * 0.9, ch * 0.12);
 
         for (let i = 0; i < MARKET_SELL_MAX_ROWS; i++) {
-            const rowTop = ch * LIST_TOP;
-            const y = rowTop - (i + 1) * ch * ROW_H;
+            // 列距由列區平分，保證相鄰熱區不重疊；列高略小於列距
+            const rowY = L.listTop - (i + 1) * L.rowPitch + (L.rowPitch - L.rowH) / 2;
             const root = makeBox(card, `Row${i}`, C_ROW);
-            placeBox(root, cw * 0.02, y + ch * ROW_H * 0.08, cw * 0.96, ch * ROW_H * 0.84);
-            const rh = ch * ROW_H * 0.84;
+            placeBox(root, cw * 0.02, rowY, cw * 0.96, L.rowH);
+            const rh = L.rowH;
             const name = makeLabel(root, 'Name', 17, C_TEXT, 'left');
             placeBox(name.node, cw * 0.01, 0, cw * 0.22, rh);
-            const info = makeLabel(root, 'Info', 14, C_SUB, 'left');
+            // 資訊列允許換行（不再靠縮字），字級不低於可讀下限
+            const info = makeLabel(root, 'Info', INFO_FONT, C_SUB, 'left');
+            info.enableWrapText = true;
+            info.overflow = Label.Overflow.CLAMP;
             placeBox(info.node, cw * 0.24, 0, cw * 0.44, rh);
+
+            // 視覺按鈕維持小尺寸；點擊熱區另外放透明節點，至少 MIN_TOUCH_PX
+            const btnH = rh * SELL_PANEL_RATIO.btnFill;
+            const btnY = (rh - btnH) / 2;
             const one = makeBox(root, 'SellOne', C_BTN);
-            placeBox(one, cw * 0.70, rh * 0.15, cw * 0.11, rh * 0.7);
+            const oneVis = { x: cw * 0.70, y: btnY, w: cw * 0.11, h: btnH };
+            placeBox(one, oneVis.x, oneVis.y, oneVis.w, oneVis.h);
             const oneLb = makeLabel(one, 'Label', 16, C_TEXT);
             const all = makeBox(root, 'SellAll', C_BTN);
-            placeBox(all, cw * 0.83, rh * 0.15, cw * 0.12, rh * 0.7);
+            const allVis = { x: cw * 0.83, y: btnY, w: cw * 0.12, h: btnH };
+            placeBox(all, allVis.x, allVis.y, allVis.w, allVis.h);
             const allLb = makeLabel(all, 'Label', 16, C_TEXT);
+            const oneHit = newUiNode('SellOneHit', root);
+            const oneR = touchAreaRect(oneVis);
+            placeBox(oneHit, oneR.x, oneR.y, oneR.w, oneR.h);
+            const allHit = newUiNode('SellAllHit', root);
+            const allR = touchAreaRect(allVis);
+            placeBox(allHit, allR.x, allR.y, allR.w, allR.h);
             const idx = i;
-            one.on(Node.EventType.TOUCH_END, () => void this.sell(idx, 1));
-            all.on(Node.EventType.TOUCH_END, () => void this.sell(idx, this.lines[idx]?.sellAllQty ?? 0));
-            this.slots.push({ root, name, info, one, oneLb, all, allLb });
+            oneHit.on(Node.EventType.TOUCH_END, () => void this.sell(idx, 1));
+            allHit.on(Node.EventType.TOUCH_END, () => void this.sell(idx, this.lines[idx]?.sellAllQty ?? 0));
+            this.slots.push({ root, name, info, one, oneLb, all, allLb, oneHit, allHit });
         }
 
         this.msgLb = makeLabel(card, 'Message', 16, C_GOLD, 'left');
-        placeBox(this.msgLb.node, cw * 0.03, ch * FOOT_H * 0.5, cw * 0.70, ch * FOOT_H * 0.9);
+        placeBox(this.msgLb.node, cw * 0.03, L.footH * 0.1, cw * 0.70, L.footH * 0.8);
 
+        const closeVis = { x: cw * 0.80, y: L.footH * (1 - SELL_PANEL_RATIO.closeFill) / 2, w: cw * 0.17, h: L.footH * SELL_PANEL_RATIO.closeFill };
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
-        placeBox(closeBtn, cw * 0.80, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
+        placeBox(closeBtn, closeVis.x, closeVis.y, closeVis.w, closeVis.h);
         const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
         closeLb.string = this.t('life.market_sell.close');
-        closeBtn.on(Node.EventType.TOUCH_END, () => this.close());
+        const closeHit = newUiNode('CloseHit', card);
+        const closeR = touchAreaRect(closeVis);
+        placeBox(closeHit, closeR.x, closeR.y, closeR.w, closeR.h);
+        closeHit.on(Node.EventType.TOUCH_END, () => this.close());
         this.titleLb.string = this.t('life.market_sell.title');
     }
 
