@@ -1140,8 +1140,7 @@ export class UnitRenderer extends Component {
     liftPos.y += this.unitHeight * 0.08;
     const spunEuler = new Vec3(originalEuler.x, originalEuler.y + 360, originalEuler.z + 16);
     // 減少動態：不做縮放脈衝，只保留位移與旋轉（PROG-2-11088）
-    const reduceMotion = loadReduceMotionPref();
-    const pulseScale = reduceMotion
+    const pulseScale = loadReduceMotionPref()
       ? originalScale.clone()
       : new Vec3(originalScale.x * 1.05, originalScale.y * 1.03, originalScale.z * 1.05);
 
@@ -1153,7 +1152,7 @@ export class UnitRenderer extends Component {
     // Spine 單位改由 SpineUnitOverlay 每幀併入位置與縮放；抬升＝一格寬的 8%，與 3D 後備的 unitHeight×0.08 同一個比例意圖。
     const unit = this.findUnitById(defenderId);
     const cellPx = unit ? this.hitShakeAmplitudePx(unit.lane, unit.depth) / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio : 0;
-    const spinePulsed = this.spineUnits.boundaryPulse(defenderId, BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, cellPx * 0.08, reduceMotion ? 0 : 0.05);
+    const spinePulsed = this.spineUnits.boundaryPulse(defenderId, BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, cellPx * 0.08, loadReduceMotionPref() ? 0 : 0.05);
     if (!spinePulsed) {
       Tween.stopAllByTarget(pulseNode);
       tween(pulseNode)
