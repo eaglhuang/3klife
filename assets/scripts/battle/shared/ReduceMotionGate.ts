@@ -23,3 +23,11 @@ export function reduceMotionFlashAlpha(alpha: number, reduceMotion: boolean): nu
 export function reduceMotionPulseAmp(amp: number, reduceMotion: boolean): number {
     return reduceMotion ? 0 : amp;
 }
+
+/** SP 條擊殺回饋計畫：一般為縮放脈動；減少動態時不縮放，改成一次淡亮（透明度 from→1）。 */
+export type KillSpPulsePlan = { kind: 'pulse'; scale: number; sec: number } | { kind: 'fadeIn'; from: number; sec: number };
+
+/** SP 條擊殺回饋：減少動態時不做縮放脈動，改為一次淡亮（PROG-2-11096）。 */
+export function killSpPulsePlan(scale: number, sec: number, reduceMotion: boolean, fadeFrom = 0.55): KillSpPulsePlan {
+    return reduceMotion ? { kind: 'fadeIn', from: fadeFrom, sec } : { kind: 'pulse', scale, sec };
+}
