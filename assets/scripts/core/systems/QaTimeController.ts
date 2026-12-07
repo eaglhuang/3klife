@@ -25,7 +25,7 @@ import {
     parseQaTimeParams,
     planStepSlices,
     scaleTimerDelay,
-} from '../../core/systems/QaTimeScale';
+} from './QaTimeScale';
 import { isQaTimeFrozen, qaTimeMultiplier, setQaTimeFrozen, setQaTimeMultiplier, stepDirector } from './BattleTimeScale';
 
 export interface QaTimeApi {
