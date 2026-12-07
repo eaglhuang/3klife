@@ -19692,13 +19692,31 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3941",
+    "id": "doc_task_3929",
+    "path": "docs/tasks/PROG-2-11066_task.md",
+    "title": "PROG-2-11066 基礎戰鬥手感打磨 #4／#5",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3954",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11068.md",
+    "title": "[PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3957",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11067.md",
+    "title": "[PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3969",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11088.md",
     "title": "[PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動",
     "category": "task"
   },
   {
-    "id": "doc_task_3947",
+    "id": "doc_task_3973",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11096.md",
     "title": "[PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動",
     "category": "task"

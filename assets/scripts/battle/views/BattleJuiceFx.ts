@@ -35,7 +35,13 @@ interface Slot {
   big: boolean;
 }
 
-const SLOTS = 24;
+/** 槽位池：平常 24 格；奧義（衝擊波＋速度線）期間擴到 40 格（PROG-2-11068），仍受各類 maxActive 上限約束。 */
+export const JUICE_FX_SLOTS_BASE = 24;
+export const JUICE_FX_SLOTS_ULT = 40;
+/** 依是否有奧義特效在播，回傳本幀可用的槽位數（純函式，供測試）。 */
+export function juiceFxPoolLimit(ultActive: boolean): number {
+  return ultActive ? JUICE_FX_SLOTS_ULT : JUICE_FX_SLOTS_BASE;
+}
 const hash = (n: number): number => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 /** 刀光尾巴切成幾段畫（段數越多越圓滑，也越多描邊指令）。 */
 const TRAIL_SEGMENTS = 8;
@@ -50,6 +56,8 @@ export class BattleJuiceFx {
   private g: Graphics | null = null;
   private readonly slots: Slot[] = [];
   private activeCount = 0;
+  /** 本幀新特效可用的槽位數（只影響 spawn 取格，不影響已在播放中的特效）。 */
+  private poolLimit = JUICE_FX_SLOTS_BASE;
   private dirty = false;
   /** 放招閃白的透明度倍率：減少動態時 ×0.4（每幀於 update 讀一次偏好）。 */
   private flashK = 1;
@@ -62,7 +70,7 @@ export class BattleJuiceFx {
   private readonly gather: GatherSample = { radius: 0, alpha: 0, core: 0 };
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {
-    for (let i = 0; i < SLOTS; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0, prof: 'single', big: false });
+    for (let i = 0; i < JUICE_FX_SLOTS_ULT; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0, prof: 'single', big: false });
   }
 
   /** 蓄力光環收束（PROG-2-10317）：sec 秒內由大收束到施放者身上；dir +1 往右看、-1 往左。 */
@@ -89,6 +97,7 @@ export class BattleJuiceFx {
     const c = getBattleJuice().cast;
     if (!c.enabled) return false;
     const u = c.ult;
+    this.poolLimit = juiceFxPoolLimit(true);
     let ok = false;
     for (let i = 0; i < u.shockwave.count; i++) {
       if (this.spawn(FxKind.Shock, x, y, dir, u.shockwave.sec, 'ultimate', c.maxActive, false, 'area', -i * u.shockwave.staggerSec)) { juiceFxStats.shock++; ok = true; }
@@ -191,7 +200,10 @@ export class BattleJuiceFx {
     this.flashK = reduceMotionFlashAlpha(1, loadReduceMotionPref());
     const cfg = getBattleJuice();
     const step = dt > 0 ? dt : 0;
-    for (let i = 0; i < SLOTS; i++) {
+    let ultActive = false;
+    for (const s of this.slots) if (s.active && (s.kind === FxKind.Shock || s.kind === FxKind.Lines)) { ultActive = true; break; }
+    this.poolLimit = juiceFxPoolLimit(ultActive);
+    for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i];
       if (!s.active) continue;
       s.t += step;
@@ -224,9 +236,9 @@ export class BattleJuiceFx {
   private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number, big = false, prof: CastProfile = 'single', t0 = 0): boolean {
     let used = 0;
     let free: Slot | null = null;
-    for (let i = 0; i < SLOTS; i++) {
+    for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i];
-      if (s.active) { if (s.kind === kind) used++; } else if (!free) free = s;
+      if (s.active) { if (s.kind === kind) used++; } else if (!free && i < this.poolLimit) free = s;
     }
     if (!free || used >= maxActive) return false;
     free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = t0; free.dur = dur; free.hit = hit; free.big = big; free.seed = this.seedCounter++ * 7.13; free.prof = prof;
