@@ -3586,7 +3586,7 @@
   "life.listing_board.row": "{0}　{1}　{2} 個　1 個 {3} 金",
   "life.listing_board.more": "ほか {0} 件は表示されていません",
   "life.listing_board.close": "閉じる",
-  "life.market_sell.empty": "倉庫にまだ完成品がありません。家臣に生活技能を練習させて、品物を作ってから売りましょう。",
+  "life.market_sell.empty": "倉庫にまだ完成品がありません。武将に生活技能を練習させて、品物を作ってから売りましょう。",
   "life.market_sell.empty_btn": "生活技能を見る",
   "life.market_sell.sell_one": "1個売る",
   "life.market_sell.sell_all": "全部売る",
