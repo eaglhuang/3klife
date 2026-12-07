@@ -86,6 +86,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
+import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../shared/UltSfx';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
@@ -679,6 +680,8 @@ export class BattleUIBridge {
     const layered = picked && picked.clip ? picked : null;
     const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource);
     const play = () => {
+      // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
+      if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');
       if (dotTickSfx === 'none') { /* 同回合同單位已響過 DOT tick */ }
       else if (dotTickSfx) playBattleAudio(dotTickSfx.cue, dotTickSfx.volume);
       else if (hitThrottled) { /* 輕擊音節流：略過這一聲 */ }
@@ -1370,6 +1373,12 @@ export class BattleUIBridge {
       faction: data.faction, profile: this._castProfileOf(skillId), ultimate: data.sourceType === SkillSourceType.Ultimate,
       skillName: getBattleSkillPresentation(skillId).name, cells: pending?.cells,
     });
+    // PROG-2-11008：奧義頓幀命中重音＋全場震動低頻（資料在 data/battle-ult-sfx.json；暫代音見該檔）
+    if (data.sourceType === SkillSourceType.Ultimate) {
+      void ensureUltSfxConfig();
+      playUltSfx('impact');
+      playUltSfx('shake');
+    }
     // PROG-2-10190：分組特效播出就配一聲對應音效（一次施放一聲）
     if (grouped && fxGroup) playTacticSfx(fxGroup);
     if (!grouped) {
