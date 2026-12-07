@@ -232,6 +232,32 @@ async function main() {
       { text: '^X$', button: true },
       { text: '^X$' },
     ];
+    const EVENT_CLOSE_SPECS = [{ text: '^嚴詞拒絕$', button: true }, { text: '^暫緩$', button: true }, { text: '^由他自練$', button: true }];
+    // 隨機事件彈窗（如「軍中索酒」）會蓋住大廳與大街，先關掉（只選不花錢的選項）
+    const dismissEventPopups = async () => {
+      let closed = 0;
+      for (let i = 0; i < 4; i++) {
+        let hit = null;
+        for (const spec of EVENT_CLOSE_SPECS) { if (await rm.tryClick(spec).catch(() => null)) { hit = spec.text; break; } }
+        if (!hit) break;
+        closed++;
+        summary.clicks.push({ t: ts(), step: stepName, what: 'dismiss-event-popup', hit });
+        note('dismissEventPopups closed ' + hit);
+        await sleep(1200);
+      }
+      return closed;
+    };
+    // 以 Cocos 節點名定位建築（文字找不到時的備援）
+    const nodeInfo = async (nm) => pg.evaluate((nm) => {
+      let found = null;
+      (function f(n) { if (found) return; if (n.name === nm) { found = n; return; } n.children.forEach(f); })(cc.director.getScene());
+      if (!found) return { found: false };
+      const ut = found.getComponent(cc.UITransform);
+      const wp = ut ? ut.convertToWorldSpaceAR(cc.v3(0, 0, 0)) : found.getWorldPosition();
+      const cv = cc.game.canvas.getBoundingClientRect();
+      const dr = cc.view.getDesignResolutionSize();
+      return { found: true, px: cv.left + wp.x * cv.width / dr.width, py: cv.top + (dr.height - wp.y) * cv.height / dr.height };
+    }, nm).catch(() => ({ found: false }));
     const dismissSeasonPopups = async () => {
       let closed = 0;
       for (let i = 0; i < 3; i++) {
@@ -586,6 +612,7 @@ async function main() {
 
     // 14. 第二季後大廳底欄「出征」仍可真滑鼠點到
     await step('14-lobby-dock-clickable-after-season2', async () => {
+      await dismissEventPopups();
       await dismissSeasonPopups();
       for (let i = 0; i < 6; i++) { if (!(await clickConfirm())) break; await sleep(1000); }
       await sleep(1500);
@@ -601,6 +628,7 @@ async function main() {
 
     // 15. 生活圈「出去逛逛」入口（輔助，不影響核心判定）
     await step('15-life-street-entry-visible', async () => {
+      await dismissEventPopups();
       await dismissSeasonPopups();
       const t = await allText();
       const visible = /出去逛逛/.test(t);
@@ -671,7 +699,11 @@ async function main() {
       // 15b-3 雜貨鋪買一件：進店 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
       await optional('15b-life-grocery-buy', async () => {
       await dismissSeasonPopups();
-        const shop = await clickText('^雜貨鋪$');
+        let shop = await clickText('^雜貨鋪$');
+        if (!shop) {
+          const gb = await nodeInfo('Body_mkt_grocery');
+          if (gb.found) { await pg.mouse.click(gb.px, gb.py); await sleep(1500); shop = true; entry('雜貨鋪', '以節點 Body_mkt_grocery 點進（文字找不到）'); }
+        }
         if (!shop) {
           await shot(pg, '15b-grocery-missing');
           const msg = await notFound('雜貨鋪', '^雜貨鋪$');
