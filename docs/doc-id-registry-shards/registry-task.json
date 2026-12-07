@@ -19648,5 +19648,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11008.md",
     "title": "[PROG-2-11008] 奧義演出音效掛點盤點與補線（資料表驅動）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3908",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11007.md",
+    "title": "[PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階",
+    "category": "task"
   }
 ]

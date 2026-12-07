@@ -54,6 +54,29 @@ export function tallyFrameTierRank(id: TallyFrameTierId): number {
     return TALLY_FRAME_TIER_IDS.indexOf(id) + 1;
 }
 
+/** 彩階色相循環一圈的秒數；畫面端以約 8Hz 低頻更新（TALLY_RAINBOW_TICK_SEC），不逐幀 */
+export const TALLY_RAINBOW_PERIOD_SEC = 4;
+export const TALLY_RAINBOW_TICK_SEC = 0.125;
+
+/**
+ * 彩階描邊的漸層色：依時間讓色相繞一圈（純函式）。hueOffset 0~1 讓光暈與框錯開色相。
+ * 飽和度偏低（0.55）、明度滿，維持「彩」而不刺眼；只回傳 Rgba，不依賴 cc。
+ */
+export function tallyRainbowTint(timeSec: number, hueOffset = 0): Rgba {
+    const t = Number.isFinite(timeSec) ? timeSec : 0;
+    const hue = ((((t / TALLY_RAINBOW_PERIOD_SEC) + hueOffset) % 1) + 1) % 1;
+    const s = 0.55;
+    const v = 1;
+    const h6 = hue * 6;
+    const i = Math.floor(h6) % 6;
+    const f = h6 - Math.floor(h6);
+    const p = v * (1 - s);
+    const q = v * (1 - s * f);
+    const u = v * (1 - s * (1 - f));
+    const rgb = [[v, u, p], [q, v, p], [p, v, u], [p, q, v], [u, p, v], [v, p, q]][i];
+    return [Math.round(rgb[0] * 255), Math.round(rgb[1] * 255), Math.round(rgb[2] * 255), 255];
+}
+
 function isRgba(v: unknown): v is Rgba {
     return Array.isArray(v) && v.length === 4 && v.every((n) => typeof n === 'number' && n >= 0 && n <= 255);
 }
