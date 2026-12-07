@@ -4229,7 +4229,7 @@
   "battle.hazard.water_push": "水流推移",
   "battle.hazard.ambush_trap": "埋伏陷阱",
   "battle.tile_buff.tone_buff": "增益",
-  "battle.tile_buff.tone_debuff": "減益",
+  "battle.tile_buff.tone_debuff": "减益",
   "battle.tile_buff.pickup_line": "{0}吃到{1}：{2}",
   "battle.tile_buff.delta_attack": "攻击 {0}",
   "battle.tile_buff.delta_hp": "生命 {0}",

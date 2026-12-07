@@ -1463,7 +1463,7 @@ export class BattleUIBridge {
 
   private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; attackDelta: number; hpDelta: number; factor: number }): void {
     const c = this.ctx;
-    const deltaText = tileBuffDeltaText(data.attackDelta, data.hpDelta);
+    const deltaText = tileBuffDeltaText(data.attackDelta, data.hpDelta, hlTranslate);
     const isDebuff = tileBuffPickupIsDebuff(data.attackDelta, data.hpDelta);
     // 減益格以前也寫「吃到增益」、播增益音效；PROG-2-9411 起分開
     this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: data.buffText, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
