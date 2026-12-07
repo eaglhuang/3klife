@@ -160,6 +160,8 @@ export interface IBattleScenePanelLike {
     collapseUnitInfoAfterDeploy?(): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
+    /** 目前手牌虎符（只讀副本）；QA 缺兵覆寫用（PROG-2-10881） */
+    getTallyHandCards?(): ReadonlyArray<{ unitType: string }>;
     setUltimateSkills(skills: any[]): void;
     /** reason：戰法不能施放時的短原因（PROG-2-0408），有值時取代計點行 */
     setTacticSummary(summary: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void;
@@ -168,6 +170,8 @@ export interface IBattleScenePanelLike {
     setDuelLocked?(locked: boolean, lockedText?: string): void;
     /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
     setEndTurnLocked?(locked: boolean): void;
+    /** 結束回合前二次確認的判斷（還有未行動單位或可出陣名額時為 true）（PROG-2-10878） */
+    setEndTurnNeedsConfirm?(fn: () => boolean): void;
     /** 結束回合被擋時兵種卡列輕閃一下，提醒先部署（PROG-2-10812）；重用既有節點 */
     flashTroopCards?(): void;
     appendLog(text: string): void;
