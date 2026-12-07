@@ -19690,5 +19690,17 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
     "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3935",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11074.md",
+    "title": "[PROG-2-11074] 生活技能彈出插圖：jade_carving（玉雕）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3936",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11075.md",
+    "title": "[PROG-2-11075] 生活技能彈出插圖：paper_making（造紙）",
+    "category": "task"
   }
 ]
