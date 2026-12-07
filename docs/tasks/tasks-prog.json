@@ -24630,13 +24630,66 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_3913",
+      "id": "PROG-2-10782",
+      "title": "chess_art 正式 512×512 棋藝彈窗圖",
+      "owner": "ClaudeCode_claude-sonnet-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-05",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-07T15:42:31+08:00",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 PM 2026-12-05 裁定，將已合併的 chess_art_v2.png 縮為 512×512 RGBA，放入正式路徑，保留透明底；素材由 Codex 製作（原 PR #3167），本卡由 Claude 從最新 master 重新入庫。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "512×512 RGBA PNG，透明背景保留",
+        "正式路徑為 assets/resources/life/skill-art/popups/chess_art.png",
+        "來源為已核准的 chess_art_v2.png，不重畫",
+        "圖片 meta 由 Cocos 匯入產生"
+      ],
+      "deliverables": [
+        "assets/resources/life/skill-art/popups/chess_art.png",
+        "assets/resources/life/skill-art/popups/chess_art.png.meta",
+        "docs/agent-briefs/tasks/PROG/PROG-2-10782.md",
+        "docs/tasks/tasks-prog.json"
+      ],
+      "notes": "2026-12-07 | 狀態: in-progress | 變更: 取代 PR #3167，素材由 Codex 製作；素材畫面未目視 | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 398,
-    "in_progress": 31,
-    "open": 118,
-    "total": 549,
-    "in_review": 0
+    "done": 403,
+    "in_progress": 32,
+    "open": 120,
+    "total": 555
   }
 }

@@ -19666,5 +19666,11 @@
     "path": "docs/tasks/PROG-2-11011_task.md",
     "title": "PROG-2-11011 戰場設定面板新增「減少動態」開關",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3913",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10782.md",
+    "title": "[PROG-2-10782] chess_art 正式 512×512 棋藝彈窗圖",
+    "category": "task"
   }
 ]
