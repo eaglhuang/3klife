@@ -12,6 +12,10 @@
  *   life         生活圈（「生活」或「出去逛逛」）→ 首次引導（最多 4 步）→ 雜貨鋪買一件 → 看市集（掛單看板）
  *                → 欠薪徽章（只記錄）→ 回大廳；每步獨立，失敗只記 entries 並繼續
  *   battle-hud   戰場出陣後的計謀鈕（BtnTactics）：截圖並點開計謀面板
+ *   checks       r9 新功能檢查點（C1～C5，每項截圖與斷言，失敗或找不到節點只記錄並續跑，不影響核心退出碼）：
+ *                C1 首戰勝利回大廳後「出去逛逛」不上鎖；C2 大廳首年進度條「第 N/6 步」（節點 Year1Strip 前綴）；
+ *                C3 生活圈右上府庫條顯示黃金與銀兩；C4 雜貨鋪庫存空狀態引導文案，與測試注入 1 件成品後的可賣清單（需 --injected-goods）；
+ *                C5 換季彈窗 2 則以上時「略過全部」鈕出現且點後全部收起
  *
  * 找不到入口時不會崩潰：每個入口都寫進 summary.entries，status 為「入口找不到」，並截圖留證。
  *
@@ -41,19 +45,19 @@ const path = require('path');
 const http = require('http');
 const { createRealMouse } = require(path.join(__dirname, 'playtest-real-mouse.js'));
 
-const GROUPS = ['academy', 'life', 'battle-hud'];
+const GROUPS = ['academy', 'life', 'battle-hud', 'checks'];
 const MIME = {
   '.html': 'text/html', '.js': 'application/javascript', '.mjs': 'application/javascript',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm',
   '.css': 'text/css', '.atlas': 'text/plain', '.ico': 'image/x-icon', '.webmanifest': 'application/json',
   '.bin': 'application/octet-stream',
 };
-const HELP = `用法：CHROME_PATH=<Chrome 路徑> node tools_node/playtest-flow.js (--url <網址> | --root <建置目錄>) [--viewport 1920x1080|812x375] [--out <資料夾>] [--tag <名稱>] [--steps life,academy,battle-hud] [--max-battle-sec 240]`;
+const HELP = `用法：CHROME_PATH=<Chrome 路徑> node tools_node/playtest-flow.js (--url <網址> | --root <建置目錄>) [--viewport 1920x1080|812x375] [--out <資料夾>] [--tag <名稱>] [--steps life,academy,battle-hud,checks] [--max-battle-sec 240] [--injected-goods]`;
 
 function parseArgs(argv) {
   const opts = {
     url: '', root: '', viewport: '1920x1080', out: path.join(os.tmpdir(), 'playtest-flow'),
-    tag: '', steps: [], maxBattleSec: 240,
+    tag: '', steps: [], maxBattleSec: 240, injectedGoods: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -70,6 +74,8 @@ function parseArgs(argv) {
     else if (k === '--tag') opts.tag = need();
     else if (k === '--steps') opts.steps = need().split(',').map((s) => s.trim()).filter(Boolean);
     else if (k === '--max-battle-sec') opts.maxBattleSec = Number(need());
+    // 僅供測試：表示操作者已用既有測試入口（開發者工具 ?dev=1 的存檔匯入）給了 1 件成品；C4 才會檢查可賣清單
+    else if (k === '--injected-goods') opts.injectedGoods = true;
     else if (k === '-h' || k === '--help') { console.log(HELP); process.exit(0); }
     else throw new Error(`未知參數：${k}`);
   }
@@ -122,7 +128,7 @@ async function main() {
   const groups = new Set(opts.steps);
 
   const summary = {
-    tag, viewport: opts.viewport, url: target, groups: [...groups], steps: [], entries: [],
+    tag, viewport: opts.viewport, url: target, groups: [...groups], steps: [], entries: [], checks: [],
     console: { total: 0, byType: {} }, pageErrors: [], crash: [], clicks: [], samples: [], rounds: [],
     result: null, finished: null,
   };
@@ -295,6 +301,31 @@ async function main() {
       return scene();
     };
 
+    // r9 檢查點（--steps checks）：每項獨立，回傳 PASS／FAIL／SKIP 寫入 summary.checks 並截圖；例外與找不到節點都只記錄，不拋錯、不影響核心退出碼
+    const checkpoint = async (id, label, fn) => {
+      const rec = { id, label, status: 'FAIL', detail: null, shot: `${tag}-${id}.png` };
+      try {
+        const r = await fn();
+        rec.status = r.status;
+        rec.detail = r.detail || null;
+      } catch (e) {
+        rec.detail = `例外：${String((e && e.message) || e).slice(0, 300)}`;
+      }
+      await shot(pg, id);
+      summary.checks.push(rec);
+      note(`CHECK ${id} ${rec.status} ${label} ${JSON.stringify(rec.detail).slice(0, 300)}`);
+      return rec;
+    };
+    // 生活圈入口（已在大街則不動）；回傳是否在大街
+    const enterStreetForCheck = async () => {
+      await dismissSeasonPopups();
+      if (/雜貨鋪|市井大街|街坊大街/.test(await allText())) return true;
+      const via = (await clickText('^生活$')) || (await clickText('^出去逛逛$'));
+      if (!via) return false;
+      await sleep(3000);
+      return /雜貨鋪|市井大街|街坊大街|生活圈|府庫/.test(await allText());
+    };
+
     // 1. 開機
     await step('01-boot-goto', async () => {
       await pg.goto(target, { waitUntil: 'load', timeout: 300000 });
@@ -363,6 +394,24 @@ async function main() {
       }
       return { clicked: seen, taps };
     });
+
+    // C2（checks）：大廳首年進度條「第 N/6 步」可見且不蓋底欄「出征」。#3320 未合併時節點不存在 → SKIP
+    if (groups.has('checks')) {
+      await checkpoint('c2-year1-strip', '大廳首年進度條「第 N/6 步」可見且不蓋底欄出征', async () => {
+        if ((await scene()) !== 'LobbyScene') return { status: 'FAIL', detail: `不在大廳（場景 ${await scene()}）` };
+        const strip = await rm.locate({ name: '^Year1Strip' }).catch((e) => ({ found: false, err: String(e) }));
+        const txt = (await allText()).match(/第\s*\d+\s*\/\s*6\s*步/);
+        if (!strip.found && !txt) {
+          return { status: 'SKIP', detail: '找不到 Year1Strip 節點與「第 N/6 步」文字（#3320 可能尚未併入此建置）' };
+        }
+        if (!txt) return { status: 'FAIL', detail: '有 Year1Strip 節點，但畫面找不到「第 N/6 步」文字' };
+        const dock = await rm.locate({ ucuf: 'lobby-hall-screen.dock-sortie' }).catch(() => ({ found: false }));
+        if (!dock.found || !dock.page) return { status: 'FAIL', detail: `進度條「${txt[0]}」可見，但底欄「出征」找不到，無法比對是否重疊` };
+        const top = await rm.topAtPage(dock.page.x, dock.page.y).catch((e) => `topAtPage err ${e}`);
+        if (JSON.stringify(top).includes('Year1Strip')) return { status: 'FAIL', detail: '進度條蓋住底欄「出征」的中心點' };
+        return { status: 'PASS', detail: `顯示「${txt[0]}」，底欄出征中心點未被進度條蓋住` };
+      });
+    }
 
     // 4b. 可選：學府入口（大廳底欄選單「學府」）
     if (groups.has('academy')) {
@@ -530,6 +579,21 @@ async function main() {
       return { settleClicks: clicks, scene: await scene() };
     });
 
+    // C1（checks）：首戰勝利回大廳後「出去逛逛」不再上鎖
+    if (groups.has('checks')) {
+      await checkpoint('c1-street-unlocked', '首戰勝利回大廳後「出去逛逛」不上鎖', async () => {
+        await dismissEventPopups();
+        await dismissSeasonPopups();
+        const sc = await scene();
+        if (sc !== 'LobbyScene') return { status: 'FAIL', detail: `首戰後未回大廳（場景 ${sc}）` };
+        const t = await allText();
+        if (!/出去逛逛/.test(t)) return { status: 'FAIL', detail: '大廳找不到「出去逛逛」文字（入口未出現）' };
+        const locked = t.match(/打完第一場|鎖定|未開放|locked/);
+        if (locked) return { status: 'FAIL', detail: `「出去逛逛」仍有上鎖字樣「${locked[0]}」：${t.slice(0, 200)}` };
+        return { status: 'PASS', detail: '「出去逛逛」可見，無上鎖字樣' };
+      });
+    }
+
     // 9. 回大廳後點「推進一季」
     await step('09-next-season', async () => {
       const t0 = Date.now(); let clearedPopups = 0, clickedNext = false;
@@ -540,6 +604,22 @@ async function main() {
       }
       if (!clickedNext) { await dumpScreen('09-next-season-missing'); throw new Error('找不到「推進一季」按鈕'); }
       await sleep(3000);
+      // C5（checks）：換季彈窗 2 則以上時「略過全部」鈕出現，點後全部收起。必須在 dismissSeasonPopups 逐則關閉之前檢查
+      if (groups.has('checks')) {
+        await checkpoint('c5-season-skip-all', '換季彈窗 2 則以上時「略過全部」出現，點後全部收起', async () => {
+          const POPUP_RE = /三國小報|季度戰報|季報/;
+          if (!(await hasText('^略過全部$')) && !/略過全部/.test(await allText())) {
+            return { status: 'SKIP', detail: '本次換季沒有露出「略過全部」（彈窗未達 2 則，或 #3321 未在此建置）' };
+          }
+          const before = (await allText()).match(POPUP_RE);
+          if (!(await clickText('^略過全部$'))) return { status: 'FAIL', detail: '看見「略過全部」文字但真滑鼠點不到' };
+          await sleep(1500);
+          const after = await allText();
+          if (/略過全部/.test(after)) return { status: 'FAIL', detail: '點「略過全部」後按鈕仍在' };
+          if (POPUP_RE.test(after)) return { status: 'FAIL', detail: `點「略過全部」後仍有彈窗：${after.match(POPUP_RE)[0]}` };
+          return { status: 'PASS', detail: `點「略過全部」後彈窗全部收起（點擊前可見：${before ? before[0] : '未辨識'}）` };
+        });
+      }
       await dismissSeasonPopups();
       await shot(pg, '09-after-next-season');
       return { scene: await scene(), clearedPopups };
@@ -790,6 +870,49 @@ async function main() {
       });
     }
 
+    // C3／C4（checks）：生活圈府庫條（黃金＋銀兩）；雜貨鋪收購的空狀態與注入後的可賣清單
+    if (groups.has('checks')) {
+      await checkpoint('c3-life-treasury-bar', '生活圈右上府庫條顯示黃金與銀兩', async () => {
+        if (!(await enterStreetForCheck())) return { status: 'FAIL', detail: '進不了生活圈（找不到「生活」「出去逛逛」）' };
+        await sleep(1500);
+        const t = await allText();
+        const m = t.match(/黃金\s*(—|\d+)\s*銀兩\s*\d+/);
+        if (!m) return { status: 'FAIL', detail: `生活圈畫面找不到「黃金 N 銀兩 N」府庫條：${t.slice(0, 200)}` };
+        return { status: 'PASS', detail: `府庫條：${m[0]}` };
+      });
+
+      await checkpoint('c4-grocery-sell-panel', '雜貨鋪庫存空狀態引導；注入 1 件成品後可賣清單出現', async () => {
+        if (!(await enterStreetForCheck())) return { status: 'FAIL', detail: '進不了生活圈' };
+        let shop = await clickText('^雜貨鋪$');
+        if (!shop) {
+          const gb = await nodeInfo('Body_mkt_grocery');
+          if (gb.found) { await pg.mouse.click(gb.px, gb.py); await sleep(1500); shop = true; }
+        }
+        if (!shop) return { status: 'FAIL', detail: '找不到雜貨鋪（文字「雜貨鋪」與節點 Body_mkt_grocery 都找不到）' };
+        await sleep(2000);
+        // 收購面板入口文字未在 zh-TW.json 逐一確認（life.market_sell.title 為「雜貨鋪收購」），依序試三個候選
+        const sellOpen = (await clickText('^雜貨鋪收購$')) || (await clickText('^收購$')) || (await clickText('^賣東西$'));
+        if (!sellOpen) return { status: 'FAIL', detail: '找不到收購入口（試過「雜貨鋪收購」「收購」「賣東西」）；畫面文字：' + (await allText()).slice(0, 200) };
+        await sleep(1500);
+        const t = await allText();
+        if (!opts.injectedGoods) {
+          // 空狀態：庫房沒有成品時的引導文案（life.market_sell.empty）與「去看生活技能」鈕
+          const hasEmpty = /庫房還沒有成品/.test(t);
+          const hasGuideBtn = /去看生活技能/.test(t);
+          if (!hasEmpty) return { status: 'FAIL', detail: '庫存為空時找不到空狀態引導文案「庫房還沒有成品…」：' + t.slice(0, 200) };
+          return { status: 'PASS', detail: `空狀態引導顯示；「去看生活技能」鈕${hasGuideBtn ? '有' : '無（未見）'}。注入成品請另跑 --injected-goods` };
+        }
+        // 已注入 1 件成品（僅供測試，操作者於啟動前以開發者工具存檔匯入）：空狀態應消失，出現可賣的「賣 1 個」鈕
+        if (/庫房還沒有成品/.test(t)) return { status: 'FAIL', detail: '注入成品後仍顯示空狀態文案' };
+        if (!/賣 1 個|全賣/.test(t)) return { status: 'FAIL', detail: '注入成品後找不到可賣清單（「賣 1 個」「全賣」）：' + t.slice(0, 200) };
+        return { status: 'PASS', detail: '注入 1 件成品後出現可賣清單' };
+      });
+      // 收尾：關收購面板、回大廳，讓後面的步驟（16）從大廳開始
+      await clickText('^離開$');
+      await sleep(1000);
+      await backToLobby();
+    }
+
     // 16. 武將血脈（傳承）分頁（輔助）
     await step('16-general-detail-bloodline-tab', async () => {
       const r = { found: false };
@@ -815,7 +938,10 @@ async function main() {
     closing = true;
     const coreFailed = summary.steps.some((s) => !s.ok && /^(0[1-9]|1[0-6])-/.test(s.name));
     if (coreFailed || crashed) exitCode = 1;
-    summary.finished = { crashed, exitCode, pageErrors: summary.pageErrors.length, consoleTotal: summary.console.total };
+    summary.finished = {
+      crashed, exitCode, pageErrors: summary.pageErrors.length, consoleTotal: summary.console.total,
+      checks: summary.checks.map((c) => `${c.id}:${c.status}`),
+    };
     fs.writeFileSync(SUMMARY, JSON.stringify(summary, null, 2));
     await browser.close().catch(() => {});
     if (server) server.close();
