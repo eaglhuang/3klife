@@ -35,10 +35,13 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         assert.isTrue(src.includes("if (flag === 'open') LifeProtoEntry.open(canvas);"), '?lifeProto=open 自動打開功能被移除');
     });
 
-    suite.test('入口文字使用 life.entry.enter，點擊導向 LifeProtoEntry.open', () => {
+    suite.test('入口文字使用 life.entry.enter，點擊經 onEntryTap 導向 LifeProtoEntry.open', () => {
         const src = read(ENTRY_SRC);
         assert.isTrue(src.includes("label.string = t('life.entry.enter');"), '入口文字未走 life.entry.enter');
-        assert.isTrue(src.includes('btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.open(canvas));'), '點擊未導向生活場景');
+        // #3302 起點擊先過 onEntryTap（大街未開放時給提示），開放時才呼叫 open
+        assert.isTrue(src.includes('btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.onEntryTap(canvas));'), '點擊未導向 onEntryTap');
+        const tapBody = src.slice(src.indexOf('public static onEntryTap('), src.indexOf('public static open('));
+        assert.isTrue(tapBody.includes('LifeProtoEntry.open(canvas);'), 'onEntryTap 開放時未導向生活場景');
     });
 
     suite.test('入口鈕由常駐守護元件維持在大廳層之上（不被後建立的大廳層蓋住）', () => {
