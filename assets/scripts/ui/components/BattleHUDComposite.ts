@@ -125,6 +125,7 @@ export class BattleHUDComposite extends CompositePanel {
     private _playerFortressBarLabel: Label | null = null;
     private _enemyFortressBarLabel: Label | null = null;
     private _enemyFortressFill:   Node   | null = null;
+    private _enemyPortraitNode:   Node   | null = null;
     private _playerFortressTotalW = 691;
     private _enemyFortressTotalW  = 691;
     // 頂部長條顯示城寨（陣地）血量，頭像旁標籤顯示主將血量（doc_ui_0001 §2.1，PROG-2-1889）
@@ -256,7 +257,8 @@ export class BattleHUDComposite extends CompositePanel {
         this._playerFortressLabel = binder.getLabel('PlayerFortressLabel');
         this._enemyFortressLabel  = binder.getLabel('EnemyFortressLabel');
         this._battleArt.bindPortrait('player', binder.getNode('PlayerPortrait'));
-        this._battleArt.bindPortrait('enemy', binder.getNode('EnemyPortrait'));
+        this._enemyPortraitNode = binder.getNode('EnemyPortrait');
+        this._battleArt.bindPortrait('enemy', this._enemyPortraitNode);
     }
 
     /**
@@ -417,6 +419,7 @@ export class BattleHUDComposite extends CompositePanel {
     /** SP bar 目前未使用，保留介面相容性 */
     public get playerSpBarNode(): Node | null { return null; }
     public get enemySpBarNode():  Node | null { return null; }
+    public get enemyPortraitNode(): Node | null { return this._enemyPortraitNode; }
 
     /**
      * 等待 HUD 建構完成的 Promise。
