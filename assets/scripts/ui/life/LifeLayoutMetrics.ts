@@ -115,3 +115,70 @@ export function fitBadgeWidth(text: string, fontSize: number, padX: number, minW
 export function badgeTopBelowPanel(panelTop: number, panelHeight: number, gap: number): number {
     return panelTop + panelHeight + gap;
 }
+
+// ---------- 生活圈府庫條（右上角，貼在時段徽章正下方） ----------
+
+/** 府庫條與時段徽章之間的間距佔短邊比例（最小 4 物理像素）。 */
+const TREASURY_GAP_RATIO = 0.012;
+/** 府庫條字級：隨畫面短邊縮放，夾在 [16, 22]，不低於 MIN_READABLE_FONT_PX。 */
+const TREASURY_FONT_MIN = 16;
+const TREASURY_FONT_MAX = 22;
+const TREASURY_PAD_X = 12;
+/** 府庫條最寬不超過畫面寬的一半，避免蓋住左側的除錯鈕與人物。 */
+const TREASURY_MAX_WIDTH_RATIO = 0.5;
+
+export interface TreasuryBarLayout {
+    readonly fontSize: number;
+    /** 數字條（黃金、銀兩）；右緣與時段徽章右緣對齊 */
+    readonly bar: Rect;
+    /** 欠薪小紅點與季數（有欠薪才給）；排在數字條左側、同一列 */
+    readonly arrears: Rect | null;
+}
+
+/** 府庫條字級：依畫面短邊，夾在 [TREASURY_FONT_MIN, TREASURY_FONT_MAX]。 */
+export function treasuryBarFontSize(viewW: number, viewH: number): number {
+    const short = Math.min(viewW, viewH);
+    return Math.min(TREASURY_FONT_MAX, Math.max(TREASURY_FONT_MIN, short * 0.045));
+}
+
+/**
+ * 府庫條版面（座標原點左下，與 ResolvedLifeLayout 相同）。
+ * badge 為時段徽章矩形；府庫條放在它正下方、右緣對齊，寬度隨文字、夾在 [徽章寬, 畫面寬 × 0.5]。
+ * 欠薪（arrearsText 非 null）排在數字條左側同一列，不增加列高，不往下占到抽屜頂緣。
+ */
+export function treasuryBarLayout(
+    badge: Rect,
+    viewW: number,
+    viewH: number,
+    barText: string,
+    arrearsText: string | null,
+): TreasuryBarLayout {
+    const fontSize = treasuryBarFontSize(viewW, viewH);
+    const gap = Math.max(4, Math.min(viewW, viewH) * TREASURY_GAP_RATIO);
+    const barH = fontSize * 1.7;
+    const barW = fitBadgeWidth(barText, fontSize, TREASURY_PAD_X, badge.w, viewW * TREASURY_MAX_WIDTH_RATIO);
+    const right = badge.x + badge.w;
+    const barTop = badge.y - gap;
+    const bar: Rect = { x: right - barW, y: barTop - barH, w: barW, h: barH };
+    let arrears: Rect | null = null;
+    if (arrearsText !== null) {
+        const dotSpace = fontSize * 0.9;
+        const aW = fitBadgeWidth(arrearsText, fontSize, TREASURY_PAD_X, fontSize * 3, viewW * 0.25) + dotSpace;
+        arrears = { x: bar.x - gap - aW, y: bar.y, w: aW, h: barH };
+    }
+    return { fontSize, bar, arrears };
+}
+
+/** 府庫數字變動方向：數字第一次出現或沒變化不算變動。prev 為 null 表示尚未有值（不放大）。 */
+export function treasuryChangeKind(prev: number | null, next: number | null): 'none' | 'up' | 'down' {
+    if (prev === null || next === null || prev === next) return 'none';
+    return next > prev ? 'up' : 'down';
+}
+
+/** 變動放大：時間軸 0→duration 內先放大到 peak 再縮回 1，超過 duration 為 1。 */
+export function treasuryPulseScale(elapsed: number, duration: number, peak: number): number {
+    if (duration <= 0 || elapsed >= duration || elapsed < 0) return 1;
+    const t = elapsed / duration;
+    const tri = t < 0.5 ? t * 2 : (1 - t) * 2;
+    return 1 + (peak - 1) * tri;
+}
