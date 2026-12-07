@@ -19666,5 +19666,11 @@
     "path": "docs/tasks/PROG-2-11011_task.md",
     "title": "PROG-2-11011 戰場設定面板新增「減少動態」開關",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3911",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11029.md",
+    "title": "[PROG-2-11029] 戰場延後事件改走暫停感知排程器",
+    "category": "task"
   }
 ]
