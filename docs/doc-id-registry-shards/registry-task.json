@@ -19674,7 +19674,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3914",
+    "id": "doc_task_3916",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11042.md",
+    "title": "[PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3921",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11033.md",
     "title": "[PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume",
     "category": "task"
