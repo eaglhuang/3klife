@@ -1,0 +1,4 @@
+{
+  "_comment": "PROG-2-11069：奧義 id → 音效覆蓋。ults 的鍵是奧義 id（與戰場 skillId 相同）；每個節點可只寫 clip 或 volume，沒寫的沿用 battle-ult-sfx.json 的通用節點。clip 必須是 assets/bundles/audio/clips 內已存在的檔名（無副檔名）；缺檔執行期自動退回通用節點。格式見 docs/agent-briefs/tasks/PROG/PROG-2-11069.md。",
+  "ults": {}
+}

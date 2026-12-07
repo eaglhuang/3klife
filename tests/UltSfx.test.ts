@@ -3,11 +3,12 @@
  *
  * 覆蓋：設定解析（壞值退預設）、cut-in 補斜切／名牌／收尾 cue 且不重複、傷害結算閘只放行奧義窗內第一次、
  * data/battle-ult-sfx.json 每個節點的 clip 都存在於 audio bundle。
+ * PROG-2-11069：奧義 id → 音效覆蓋（有覆蓋／缺覆蓋／缺檔退回通用節點），覆蓋資料檔的 clip 都存在於 audio bundle。
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { DEFAULT_ULT_SFX, ULT_SFX_NODES, UltSettleGate, parseUltSfx, playUltCutinCue, ultCutinCueVolume, withUltCutinSfx } from '../assets/scripts/battle/shared/UltSfx';
+import { DEFAULT_ULT_SFX, ULT_SFX_NODES, UltSettleGate, parseUltSfx, parseUltSfxByUlt, playUltCutinCue, resolveUltSfx, resolveUltSfxTable, ultCutinCueVolume, withUltCutinSfx } from '../assets/scripts/battle/shared/UltSfx';
 import { buildPlaceholderCutinConfig } from '../assets/scripts/shared/cutin/cutinSupport';
 
 const root = path.resolve(__dirname, '..');
@@ -87,6 +88,82 @@ export function createUltSfxSuite(): TestSuite {
         assert.equals(true, g.allow(10, true, 1.5));
         assert.equals(false, g.allow(10.5, true, 1.5));
         assert.equals(true, g.allow(12, true, 1.5));
+    });
+
+    const assertSameJson = (a: unknown, b: unknown): void => assert.equals(JSON.stringify(a), JSON.stringify(b));
+    const ALL_CLIPS = (): Set<string> => {
+        const dir = path.join(root, 'assets/bundles/audio/clips');
+        return new Set(fs.readdirSync(dir).filter((f) => !f.endsWith('.meta')).map((f) => f.replace(/\.[^.]+$/, '')));
+    };
+    const byUltRaw = {
+        ults: {
+            ult_x: { cutinSlash: { clip: 'ult_c_charge', volume: 0.4 }, impact: { volume: 0.5 } },
+            ult_missing: { shake: { clip: 'no_such_clip_zz', volume: 0.2 } },
+        },
+    };
+
+    suite.test('奧義覆蓋解析：壞列略過、音量夾範圍、ults 不是物件就空表', () => {
+        assertSameJson({}, parseUltSfxByUlt(null));
+        assertSameJson({}, parseUltSfxByUlt({ ults: 'nope' }));
+        const p = parseUltSfxByUlt({ ults: { a: 'bad', b: { impact: { clip: '', volume: 9 }, shake: { volume: -3 }, settle: 'x' } } });
+        assert.equals(undefined, p.a);
+        assert.equals(undefined, p.b.impact?.clip);
+        assert.equals(1, p.b.impact?.volume);
+        assert.equals(0, p.b.shake?.volume);
+        assert.equals(undefined, p.b.settle);
+    });
+
+    suite.test('有覆蓋：該奧義該節點用覆蓋的 clip／volume，offsetSec 與 substitute 沿用通用節點', () => {
+        const byUlt = parseUltSfxByUlt(byUltRaw);
+        const scope = { table: DEFAULT_ULT_SFX, byUlt, hasClip: (): boolean => true };
+        const slash = resolveUltSfx('ult_x', 'cutinSlash', scope);
+        assert.equals('ult_c_charge', slash.clip);
+        assert.equals(0.4, slash.volume);
+        assert.equals(DEFAULT_ULT_SFX.nodes.cutinSlash.offsetSec, slash.offsetSec);
+        // 只覆蓋 volume：clip 沿用通用節點
+        const impact = resolveUltSfx('ult_x', 'impact', scope);
+        assert.equals(DEFAULT_ULT_SFX.nodes.impact.clip, impact.clip);
+        assert.equals(0.5, impact.volume);
+        // 覆蓋後的整表：cut-in 補 cue 會用覆蓋的 clip
+        const table = resolveUltSfxTable('ult_x', scope);
+        assert.equals('ult_c_charge', table.nodes.cutinSlash.clip);
+        assert.equals(DEFAULT_ULT_SFX.nodes.settle.clip, table.nodes.settle.clip);
+        const cfg = withUltCutinSfx(buildPlaceholderCutinConfig('x', '某將'), table);
+        assert.isTrue(cfg.panels.some((p) => (p.sfx ?? []).some((c) => c.key === 'ult_c_charge')), '斜切 cue 用覆蓋 clip');
+        assert.equals(0.4, ultCutinCueVolume('ult_c_charge', table));
+    });
+
+    suite.test('缺覆蓋：沒有奧義 id、奧義不在表內、節點沒寫覆蓋，都回通用節點', () => {
+        const byUlt = parseUltSfxByUlt(byUltRaw);
+        const scope = { table: DEFAULT_ULT_SFX, byUlt, hasClip: (): boolean => true };
+        for (const ultId of [null, undefined, 'ult_other']) {
+            assertSameJson(DEFAULT_ULT_SFX.nodes.cutinSlash, resolveUltSfx(ultId, 'cutinSlash', scope));
+        }
+        assertSameJson(DEFAULT_ULT_SFX.nodes.settle, resolveUltSfx('ult_x', 'settle', scope));
+        assert.equals(DEFAULT_ULT_SFX, resolveUltSfxTable(null, scope));
+    });
+
+    suite.test('缺檔退回：覆蓋的 clip 不在 audio 時整個退回通用節點（clip 與 volume 一起退）', () => {
+        const byUlt = parseUltSfxByUlt(byUltRaw);
+        const onlyBase = (clip: string): boolean => clip !== 'ult_c_charge' && clip !== 'no_such_clip_zz';
+        const slash = resolveUltSfx('ult_x', 'cutinSlash', { table: DEFAULT_ULT_SFX, byUlt, hasClip: onlyBase });
+        assertSameJson(DEFAULT_ULT_SFX.nodes.cutinSlash, slash);
+        const shake = resolveUltSfx('ult_missing', 'shake', { table: DEFAULT_ULT_SFX, byUlt, hasClip: onlyBase });
+        assertSameJson(DEFAULT_ULT_SFX.nodes.shake, shake);
+        // 檢查函式出錯視同缺檔（執行期 hasClip 有 try 包住，這裡驗證覆蓋不會被無條件採用）
+        const none = resolveUltSfx('ult_x', 'cutinSlash', { table: DEFAULT_ULT_SFX, byUlt, hasClip: (): boolean => false });
+        assert.equals(DEFAULT_ULT_SFX.nodes.cutinSlash.clip, none.clip);
+    });
+
+    suite.test('奧義覆蓋資料檔 battle-ult-sfx-by-ult.json 可解析，且覆蓋的 clip 都存在於 audio bundle', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/battle-ult-sfx-by-ult.json'), 'utf8'));
+        const parsed = parseUltSfxByUlt(raw);
+        const clips = ALL_CLIPS();
+        for (const [ultId, nodes] of Object.entries(parsed)) {
+            for (const [node, ov] of Object.entries(nodes)) {
+                if (ov?.clip) assert.isTrue(clips.has(ov.clip), `${ultId}.${node} 覆蓋的 clip 缺檔：${ov.clip}`);
+            }
+        }
     });
 
     return suite;

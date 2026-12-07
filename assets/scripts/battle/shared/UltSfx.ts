@@ -58,21 +58,95 @@ export function parseUltSfx(raw: unknown): UltSfxConfig {
   return { settleMinGapSec: clamp(raw.settleMinGapSec, 0, 30, d.settleMinGapSec), nodes };
 }
 
+/**
+ * 奧義 id → 節點覆蓋（data/battle-ult-sfx-by-ult.json 的 ults）。只能覆蓋 clip／volume；
+ * 沒寫的節點沿用通用表（DEFAULT_ULT_SFX 或 battle-ult-sfx.json）的同一節點。
+ */
+export type UltSfxOverride = Partial<Pick<UltSfxEntry, 'clip' | 'volume'>>;
+export type UltSfxByUltConfig = Record<string, Partial<Record<UltSfxNode, UltSfxOverride>>>;
+export const DEFAULT_ULT_SFX_BY_ULT: UltSfxByUltConfig = {};
+
+/** 解析奧義覆蓋表；壞掉的列直接略過，不丟例外。 */
+export function parseUltSfxByUlt(raw: unknown): UltSfxByUltConfig {
+  if (!isRec(raw) || !isRec(raw.ults)) return {};
+  const out: UltSfxByUltConfig = {};
+  for (const [ultId, nodesRaw] of Object.entries(raw.ults)) {
+    if (!isRec(nodesRaw)) continue;
+    const nodes: Partial<Record<UltSfxNode, UltSfxOverride>> = {};
+    for (const n of ULT_SFX_NODES) {
+      const e = nodesRaw[n];
+      if (!isRec(e)) continue;
+      const ov: UltSfxOverride = {};
+      if (typeof e.clip === 'string' && e.clip.length > 0) ov.clip = e.clip;
+      if (typeof e.volume === 'number' && Number.isFinite(e.volume)) ov.volume = clamp(e.volume, 0, 1, 1);
+      if (ov.clip !== undefined || ov.volume !== undefined) nodes[n] = ov;
+    }
+    if (Object.keys(nodes).length > 0) out[ultId] = nodes;
+  }
+  return out;
+}
+
+/** 缺檔判斷：執行期用 audio 系統查；查不到或出錯一律當缺檔（退回通用音）。 */
+export type UltSfxClipCheck = (clip: string) => boolean;
+const runtimeHasClip: UltSfxClipCheck = (clip) => { try { return services().audio.hasClip(clip); } catch { return false; } };
+
+/** 解析範圍：通用表、奧義覆蓋表、缺檔判斷；預設為執行期目前載入的設定。 */
+export interface UltSfxScope {
+  table?: UltSfxConfig;
+  byUlt?: UltSfxByUltConfig;
+  hasClip?: UltSfxClipCheck;
+}
+
+/**
+ * 查某奧義某節點實際要用的音。順序：奧義覆蓋 → 缺覆蓋／查無奧義 → 通用節點；
+ * 覆蓋的 clip 缺檔時整個退回通用節點（clip 與 volume 一起退）。
+ */
+export function resolveUltSfx(ultId: string | null | undefined, node: UltSfxNode, scope: UltSfxScope = {}): UltSfxEntry {
+  const table = scope.table ?? current;
+  const base = table.nodes[node];
+  const ov = ultId ? (scope.byUlt ?? currentByUlt)[ultId]?.[node] : undefined;
+  if (!ov) return base;
+  const clip = ov.clip ?? base.clip;
+  const hasClip = scope.hasClip ?? runtimeHasClip;
+  if (!hasClip(clip)) return base;
+  return { ...base, clip, volume: ov.volume ?? base.volume };
+}
+
+/** 把某奧義的覆蓋合進通用表，回傳新表（給 cut-in 補 cue、查 cue 音量用）。沒有覆蓋就原樣回傳。 */
+export function resolveUltSfxTable(ultId: string | null | undefined, scope: UltSfxScope = {}): UltSfxConfig {
+  const table = scope.table ?? current;
+  if (!ultId) return table;
+  const nodes = {} as Record<UltSfxNode, UltSfxEntry>;
+  for (const n of ULT_SFX_NODES) nodes[n] = resolveUltSfx(ultId, n, { ...scope, table });
+  return { ...table, nodes };
+}
+
 let current: UltSfxConfig = DEFAULT_ULT_SFX;
+let currentByUlt: UltSfxByUltConfig = DEFAULT_ULT_SFX_BY_ULT;
 let requested = false;
 let pending: Promise<void> = Promise.resolve();
+/** 最近一次奧義的 id：結算（settle）節點發生在命中瞬間，沒有奧義 id，改用這個。 */
+let lastUltId: string | null = null;
 
 export function getUltSfx(): UltSfxConfig { return current; }
 export function setUltSfx(cfg: UltSfxConfig): void { current = cfg; }
+export function getUltSfxByUlt(): UltSfxByUltConfig { return currentByUlt; }
+export function setUltSfxByUlt(cfg: UltSfxByUltConfig): void { currentByUlt = cfg; }
+/** 施放奧義時記下奧義 id（給之後的 settle 查覆蓋用）。 */
+export function noteUltSfxUlt(ultId: string | null | undefined): void { lastUltId = ultId ?? null; }
 
-/** 讀 data/battle-ult-sfx.json（只讀一次）；失敗用預設。 */
+/** 讀 data/battle-ult-sfx.json 與 data/battle-ult-sfx-by-ult.json（只讀一次）；失敗用預設。 */
 export function ensureUltSfxConfig(): Promise<void> {
   if (requested) return pending;
   requested = true;
   try {
-    pending = services().resource.loadJson<unknown>('data/battle-ult-sfx', { tags: ['battle'] })
+    const base = services().resource.loadJson<unknown>('data/battle-ult-sfx', { tags: ['battle'] })
       .then((raw) => { current = parseUltSfx(raw); })
       .catch(() => { /* 讀不到用預設 */ });
+    const byUlt = services().resource.loadJson<unknown>('data/battle-ult-sfx-by-ult', { tags: ['battle'] })
+      .then((raw) => { currentByUlt = parseUltSfxByUlt(raw); })
+      .catch(() => { /* 讀不到就沒有覆蓋 */ });
+    pending = Promise.all([base, byUlt]).then(() => undefined);
   } catch { /* 資源系統未就緒：用預設 */ }
   return pending;
 }
@@ -137,9 +211,12 @@ export class UltSettleGate {
 }
 export const ultSettleGate = new UltSettleGate();
 
-/** 播放放招瞬間／結算節點（impact、shake、settle）；offsetSec > 0 延遲播。走發聲池 cast 類別，缺檔靜音。 */
-export function playUltSfx(node: UltSfxNode, table: UltSfxConfig = current): void {
-  const e = table.nodes[node];
+/**
+ * 播放放招瞬間／結算節點（impact、shake、settle）；offsetSec > 0 延遲播。走發聲池 cast 類別，缺檔靜音。
+ * ultId 有值就先套該奧義覆蓋（PROG-2-11069）；settle 沒有奧義 id 時用最近一次 noteUltSfxUlt 記的。
+ */
+export function playUltSfx(node: UltSfxNode, ultId: string | null = null, scope: UltSfxScope = {}): void {
+  const e = resolveUltSfx(ultId ?? (node === 'settle' ? lastUltId : null), node, scope);
   if (!e || !e.clip || e.volume <= 0) return;
   const play = (): void => { playBattleClip(e.clip, e.volume, node === 'settle' ? 'hit-heavy' : 'cast'); };
   if (e.offsetSec > 0) setTimeout(play, e.offsetSec * 1000); else play();
