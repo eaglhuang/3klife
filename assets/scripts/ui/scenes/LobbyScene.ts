@@ -17,7 +17,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, Mask, Node, Sprite, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
@@ -224,7 +224,8 @@ import { OfficerPanelsController } from '../core/OfficerPanelsController';
 import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
-import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
+import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
+import { buildLockReason, buildYear1StripWire, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
@@ -2274,7 +2275,7 @@ export class LobbyScene extends Component {
                 // 未解鎖的功能只給提示、不關選單，讓玩家看得到目標（PROG-2-9151）
                 const lock = action ? lobbyActionLock(action, services().session.officerState.currentTier) : null;
                 if (action && lock?.locked) {
-                    this._showToast(lockedActionToast(lobbyActionName(action), lock, services().session.officerState.officerExp));
+                    this._showLockReason(action, lock);
                     return;
                 }
                 this._cityHubCategory = null;
@@ -4034,10 +4035,17 @@ export class LobbyScene extends Component {
         const session = services().session;
         const lock = lobbyActionLock(action, session.officerState.currentTier);
         if (lock.locked) {
-            this._showToast(lockedActionToast(lobbyActionName(action), lock, session.officerState.officerExp));
+            this._showLockReason(action, lock);
             return;
         }
         this._runCityHubAction(action);
+    }
+
+    /** 上鎖原因白話提示（PROG-2-11028）：走 lobby.lock.reason* 鍵與參數，不寫死中文 */
+    private _showLockReason(action: string, lock: LobbyActionLock): void {
+        const reason = buildLockReason(lobbyActionName(action), lock, services().session.officerState.officerExp);
+        const text = lockReasonText(reason, this._panelT);
+        if (text) this._showToast(text);
     }
 
     private async _mountYear1Goals(): Promise<void> {
@@ -4067,6 +4075,7 @@ export class LobbyScene extends Component {
             toast: (message) => this._queueYear1Toast(message),
         });
         this._year1Panel = panel;
+        this._ensureYear1Strip(host.node);
         const refresh = (): void => { void this._settleYear1Goals(); };
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.Year1GoalsChanged, refresh),
@@ -4103,6 +4112,7 @@ export class LobbyScene extends Component {
         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
             panel.node.active = false;
+            if (this._year1Strip) this._year1Strip.active = false;
             this.unschedule(this._retryYear1Goals);
             this.scheduleOnce(this._retryYear1Goals, 1);
             return;
@@ -4110,18 +4120,64 @@ export class LobbyScene extends Component {
         services().session.syncYear1Goals();
         this._raiseYear1Host();
         panel.refresh(goals.getView());
+        this._refreshYear1Strip();
         await goals.settle();
-        if (this.node?.isValid) panel.refresh(goals.getView());
+        if (this.node?.isValid) {
+            panel.refresh(goals.getView());
+            this._refreshYear1Strip();
+        }
     }
 
-    /** 「下一步」按鈕：未解鎖只給提示，已解鎖就開對應功能 */
+    /** 首年精簡條（PROG-2-11028）：「第 N/6 步：下一步」；節點只建一次，之後只改字與顯示，位置錨在畫面上方中央 */
+    private _year1Strip: Node | null = null;
+    private _year1StripLabel: Label | null = null;
+
+    private _ensureYear1Strip(parent: Node): void {
+        if (this._year1Strip?.isValid) return;
+        const node = new Node('Year1ProgressStrip');
+        node.layer = parent.layer;
+        node.addComponent(UITransform);
+        const label = node.addComponent(Label);
+        label.fontSize = 22;
+        label.lineHeight = 26;
+        label.color = new Color().fromHEX('#FFF4D6');
+        const outline = node.addComponent(LabelOutline);
+        outline.color = Color.BLACK;
+        outline.width = 2;
+        const widget = node.addComponent(Widget);
+        widget.isAlignTop = true;
+        widget.isAbsoluteTop = false;
+        widget.top = 0.08;
+        widget.isAlignHorizontalCenter = true;
+        widget.isAbsoluteHorizontalCenter = false;
+        widget.horizontalCenter = 0;
+        node.on(Node.EventType.TOUCH_END, () => { this._runYear1GoalsNext(); }, this);
+        parent.addChild(node);
+        this._year1Strip = node;
+        this._year1StripLabel = label;
+    }
+
+    /** 依 Year1ProgressHint 的接線決策更新精簡條；隱藏時只關顯示 */
+    private _refreshYear1Strip(): void {
+        const strip = this._year1Strip;
+        const goals = this._year1Goals;
+        if (!strip?.isValid || !goals) return;
+        const hint = goals.getProgressHint();
+        const wire = buildYear1StripWire(hint, hint.nextNameKey ? this._panelT(hint.nextNameKey) : '');
+        strip.active = wire.textKey !== null;
+        if (wire.textKey && this._year1StripLabel) {
+            this._year1StripLabel.string = this._panelT(wire.textKey, ...wire.textParams.map((value) => String(value)));
+        }
+    }
+
+    /** 「下一步」按鈕與精簡條點擊共用：未解鎖只給提示，已解鎖就開對應功能 */
     private _runYear1GoalsNext(): void {
         const action = this._year1Goals?.getView().nextAction as LobbyActionId | null | undefined;
         if (!action) return;
         const session = services().session;
         const lock = lobbyActionLock(action, session.officerState.currentTier);
         if (lock.locked) {
-            this._showToast(lockedActionToast(lobbyActionName(action), lock, session.officerState.officerExp));
+            this._showLockReason(action, lock);
             return;
         }
         this._runCityHubAction(action);

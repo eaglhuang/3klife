@@ -77,3 +77,25 @@ export function buildLockReason(name: string, lock: LobbyActionLock, currentExp?
         params: [name, lock.requiredTitle, need, Math.max(0, Math.floor(currentExp))],
     };
 }
+
+/** 大廳精簡條的接線決策：textKey 為 null 代表隱藏；其餘照 hint 組字，點擊導向 action（null＝只顯示不導向） */
+export interface Year1StripWire {
+    readonly textKey: Year1ProgressHintKey | null;
+    readonly textParams: ReadonlyArray<string | number>;
+    readonly action: string | null;
+}
+
+/** nextName 為已翻譯的下一步名稱（hint.nextNameKey 為 null 時傳空字串） */
+export function buildYear1StripWire(hint: Year1ProgressHint, nextName: string): Year1StripWire {
+    if (hint.key === 'year1.hint.hidden') return { textKey: null, textParams: [], action: null };
+    if (hint.key === 'year1.hint.step') {
+        return { textKey: hint.key, textParams: [hint.step, hint.total, nextName], action: hint.nextAction };
+    }
+    return { textKey: hint.key, textParams: [], action: null };
+}
+
+/** 上鎖原因組字：沒鎖回 null；參數一律轉成字串後交給 t（與 i18n 的 {0}{1}… 對應） */
+export function lockReasonText(reason: LockReason, t: (key: string, ...args: string[]) => string): string | null {
+    if (reason.key === null) return null;
+    return t(reason.key, ...reason.params.map((value) => String(value)));
+}
