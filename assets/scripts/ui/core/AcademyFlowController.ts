@@ -58,6 +58,9 @@ import {
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+import { academyFacilityView } from './AcademyFacilityView';
+import { buildSeasonEndViewModel, type SeasonEndCandidate, type SeasonEndInput } from '../../core/systems/nurture/AcademySeasonEndViewModel';
+import { createLedger } from '../../core/systems/nurture/AcademySkillPointLedger';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -126,6 +129,12 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onChanged?(): void;
     /** PROG-2-9190 打斷點彈窗宿主（學府打斷宿主，見 academy-interrupt-screen）；沒有時用修業畫面的占位框 */
     mountInterruptHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 學堂加成與期末加點畫面宿主（academy-facility-screen）；沒有時修業畫面不顯示入口 */
+    mountFacilityHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 目前學堂等級（學堂等級尚未進存檔，未提供時視為 0 級） */
+    facilityLevel?(): number;
+    /** 期末加點的本季花費、候選戰法與奧義表（未提供時候選為空，只顯示空列表） */
+    seasonEndInput?(): Pick<SeasonEndInput, 'purchasesThisSeason' | 'spentThisSeason' | 'candidates' | 'secretIds' | 'learnedIds'>;
     /** 戰法顯示名（tactic-library，查無回 undefined）；打斷彈窗的戰法選項用 */
     tacticName?(id: string): string | undefined;
     /** PROG-2-9183：期中（12）、弱冠（24）打斷結算後呼叫，傳結算前後快照與先祖教官名 */
@@ -171,6 +180,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _busy = false;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
     private _interruptHost: H | null = null;
+    /** 學堂加成與期末加點畫面宿主（沒掛宿主時為 null，修業畫面不顯示入口） */
+    private _facilityHost: H | null = null;
     /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
     private _interruptPick: string | null = null;
 
@@ -206,6 +217,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         ];
         const sessionBindings: AcademyButtonBinding[] = [
             { buttonId: 'btnAcLeave', handler: () => { void this.leave(); } },
+            { buttonId: 'btnAcFacility', handler: () => { void this.openFacility(); } },
             { buttonId: 'btnAcMode', handler: () => { void this.cycleSessionMode(); } },
             { buttonId: 'btnAcRest', handler: () => { void this.act({ actionType: 'REST' }); } },
             { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
@@ -218,6 +230,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.act({ actionType: 'TRAIN', targetStat: key }); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
         ];
+        const facilityBindings: AcademyButtonBinding[] = [
+            { buttonId: 'btnAcFacBack', handler: () => this.closeFacility() },
+        ];
         const interruptBindings: AcademyButtonBinding[] = [
             ...Array.from({ length: ACADEMY_INTERRUPT_OPTION_SLOTS }, (_, i) => ({ buttonId: `interruptOption${i}`, handler: () => this.selectInterruptOption(i) })),
             { buttonId: 'interruptConfirm', handler: () => { void this.confirmInterrupt(); } },
@@ -226,6 +241,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
+        if (this._deps.mountFacilityHost) this._facilityHost = await this._deps.mountFacilityHost(facilityBindings);
         this.closeAll();
     }
 
@@ -247,6 +263,40 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
+        if (this._facilityHost) this._facilityHost.node.active = false;
+    }
+
+    /** 學堂加成與期末加點畫面：開在修業畫面之上，返回後修業畫面仍在 */
+    public async openFacility(): Promise<void> {
+        const host = this._facilityHost;
+        if (!host || !this._snapshot()) return;
+        this._refreshFacility();
+        host.node.active = true;
+        this._deps.bringToFront(host);
+    }
+
+    public closeFacility(): void {
+        if (this._facilityHost) this._facilityHost.node.active = false;
+    }
+
+    private _refreshFacility(): void {
+        const host = this._facilityHost;
+        const snap = this._snapshot();
+        if (!host || !snap) return;
+        const input = this._deps.seasonEndInput?.() ?? { purchasesThisSeason: 0, spentThisSeason: 0, candidates: [] as SeasonEndCandidate[], secretIds: [] as string[] };
+        const season = buildSeasonEndViewModel({
+            ledger: snap.academyPoints ?? createLedger(),
+            purchasesThisSeason: input.purchasesThisSeason,
+            spentThisSeason: input.spentThisSeason,
+            candidates: input.candidates,
+            secretIds: input.secretIds,
+            learnedIds: input.learnedIds,
+        });
+        this._deps.apply(host, academyFacilityView({
+            facilityLevel: this._deps.facilityLevel?.() ?? 0,
+            season,
+            tacticName: (id) => this._deps.tacticName?.(id),
+        }, this._lookup));
     }
 
     // ── 入學 ────────────────────────────────────────────
