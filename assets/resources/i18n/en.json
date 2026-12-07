@@ -4216,6 +4216,7 @@
   "ui.payroll.departed": "{0} left after long-term unpaid wages",
   "ui.listing.season.added": "{0} market listings posted this season",
   "ui.listing.npcBuy": "Town merchants bought {0} listings for {1} gold",
+  "ui.listing.grainDelist": "Grain ran out: {0} food listings delisted, grain returned to the treasury",
   "ui.payroll.config_failed": "Season payroll settings failed to load; no salaries paid this season",
   "ui.treasury.summary": "Treasury {0} gold | next season pay −{1} gold",
   "ui.treasury.not_built": "Treasury not set up yet",
