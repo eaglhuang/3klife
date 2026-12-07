@@ -6,7 +6,7 @@
  * Unity 對照：EditMode 測試一個 Toast 槽位與取消舊 Coroutine 的 token 檢查。
  */
 import { assert, TestSuite } from './TestRunner';
-import { BattleBannerSlot, type BannerSlotItem } from '../assets/scripts/battle/shared/BattleBannerSlot';
+import { BattleBannerSlot, isBannerBlockedBy, type BannerSlotItem, type BannerSlotLayer } from '../assets/scripts/battle/shared/BattleBannerSlot';
 
 function turn(text: string): BannerSlotItem<string> {
     return { layer: 'turnBanner', text, color: 'blue', durationSec: 1.5 };
@@ -89,6 +89,28 @@ export function createBattleBannerSlotSuite(): TestSuite {
         assert.isTrue(slot.take(plan.token, 1500) === null);
         const next = slot.offer(turn('新戰場'), 2000, 0)!;
         assert.equals('新戰場', slot.take(next.token, 2000)?.text ?? '');
+    });
+
+    suite.test('isBannerBlockedBy：只有暫存的是勝敗、來的是回合時才擋（延後路徑與排隊共用）', () => {
+        assert.isTrue(isBannerBlockedBy('result', 'turnBanner'));
+        assert.isFalse(isBannerBlockedBy('result', 'result'));
+        assert.isFalse(isBannerBlockedBy('turnBanner', 'result'));
+        assert.isFalse(isBannerBlockedBy('turnBanner', 'turnBanner'));
+        assert.isFalse(isBannerBlockedBy(null, 'turnBanner'));
+    });
+
+    suite.test('全屏延後暫存的勝敗橫幅，不會被後到的回合橫幅覆寫（規則與排隊一致）', () => {
+        // 模擬 DeployComposite.deferBannerUntilReleased：暫存單格，勝敗在前則回合不取代
+        let deferred: BannerSlotLayer | null = null;
+        const defer = (layer: BannerSlotLayer): void => {
+            if (isBannerBlockedBy(deferred, layer)) return;
+            deferred = layer;
+        };
+        defer('result');
+        defer('turnBanner');
+        assert.equals('result', deferred ?? '');
+        defer('result');
+        assert.equals('result', deferred ?? '');
     });
 
     return suite;

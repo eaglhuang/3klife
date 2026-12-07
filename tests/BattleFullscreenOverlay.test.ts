@@ -112,6 +112,13 @@ export function createBattleFullscreenOverlaySuite(): TestSuite {
         const deploy = read('assets/scripts/ui/components/DeployComposite.ts');
         assert.isTrue(/Number\.isFinite\(waitMs\)\) \{ this\.deferBannerUntilReleased/.test(deploy), '全屏期間橫幅暫存而非排計時器');
         assert.isTrue(/subscribeRelease/.test(deploy), '橫幅暫存後等釋放重播');
+        // 延後路徑與排隊共用勝敗優先規則，不再直接覆寫暫存的勝敗橫幅
+        assert.isTrue(/isBannerBlockedBy\(this\.deferredBanner\?\.layer \?\? null, layer\)\) return;/.test(deploy), '延後路徑套用勝敗優先');
+        // 計時器等待中若全屏已開始：改暫存，不在演出中淡入
+        assert.isTrue(/if \(!Number\.isFinite\(arb\.startDelayMs\(layer, nowFire\)\)\)/.test(deploy), '排程計時器觸發時遇全屏改暫存');
+        // 首敗援兵釋放後回合橫幅先交接一段時間，交接中又開全屏（敵將遺言）就作廢，不閃一下
+        assert.isTrue(/private flushTurnBannerAfterHandover\(\): void/.test(deploy), '回合橫幅釋放後走交接');
+        assert.isTrue(/e\.layer === FULLSCREEN_STORY_LAYER\) superseded = true/.test(deploy), '交接期間若又開全屏則作廢回合橫幅');
 
         const toast = read('assets/scripts/ui/components/ToastMessageComposite.ts');
         assert.isTrue(/subscribeRelease\(\(\) => this\._releaseHeld\(\)\)/.test(toast), '提示條訂閱釋放');

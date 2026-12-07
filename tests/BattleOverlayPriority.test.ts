@@ -212,7 +212,7 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
         const skill = read('assets/scripts/battle/views/SkillNameBanner.ts');
         assert.isTrue(/admitsSkillName\(/.test(skill) && /hideNow\(\)/.test(skill) && /dropPending\(\)/.test(skill) && /resultSeen/.test(skill));
         const deploy = read('assets/scripts/ui/components/DeployComposite.ts');
-        assert.isTrue(/startDelayMs\(layer/.test(deploy) && /scheduleOnce/.test(deploy) && /blockerOf\(layer, Date\.now\(\)\) === 'result'/.test(deploy));
+        assert.isTrue(/startDelayMs\(layer/.test(deploy) && /scheduleOnce/.test(deploy) && /blockerOf\(layer, nowFire\) === 'result'/.test(deploy));
     });
 
     suite.test('暗幕保留區與教學框避讓 HUD 同源：量實際 HUD 節點的比例，不靠寫死的橫式像素', () => {
