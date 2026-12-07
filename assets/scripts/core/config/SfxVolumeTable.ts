@@ -53,3 +53,8 @@ export function sfxCueVolume(cue: string): number | undefined {
 export function sfxClipVolume(clip: string): number {
   return current.clip[clip] ?? current.defaultClip;
 }
+
+/** 音檔名有明確列在 clip 表才回音量；沒列回 undefined（給沿用既有行為的呼叫端判斷）。 */
+export function sfxListedClipVolume(clip: string): number | undefined {
+  return current.clip[clip];
+}
