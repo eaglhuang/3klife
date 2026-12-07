@@ -1,0 +1,162 @@
+/**
+ * GrainDepletionDelist — 赤字安全閥純函式測試（PROG-2-10980）
+ *
+ * 驗證：糧草見底才觸發、門檻邊界、未成交食物下架轉糧草、已成交／非食物保留、
+ * 兌換率（品目值優先、退回全域）、多筆守恆、參數驗證、輸入不被修改、兌換率不合法整批拒絕。
+ * 不經 run-cli.ts 註冊（依卡片不改 run-cli）。
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    applyGrainDepletionDelist,
+    GRAIN_DEPLETION_DELIST_SCHEMA,
+    GrainDepletionParams,
+    parseGrainDepletionParams,
+} from '../assets/scripts/core/economy/GrainDepletionDelist';
+import { createEmptyWalletState } from '../assets/scripts/core/economy/EconomyWalletModel';
+import { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+
+const PARAMS: GrainDepletionParams = { schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: 0 };
+const FOOD_GRAIN_VALUE: Record<string, number> = { rice_cake: 12 };
+
+function listing(id: string, itemId: string, count: number, overrides: Partial<MarketListing> = {}): MarketListing {
+    return { id, sellerId: 'seller', itemId, count, unitPriceGold: 5, buyerId: null, createdSeason: 3, settledAt: null, ...overrides };
+}
+
+function economy(grain: number, gold = 0): EconomySaveSlice {
+    return { ...createEmptyWalletState(), treasury: { gold, grain } };
+}
+
+function runWith(overrides: Partial<Parameters<typeof applyGrainDepletionDelist>[0]>) {
+    return applyGrainDepletionDelist({
+        eventId: 'D-1',
+        timestamp: 100,
+        economy: economy(0, 50),
+        listings: [listing('L-food', 'rice_cake', 3)],
+        params: PARAMS,
+        isFood: (itemId) => itemId === 'rice_cake' || itemId === 'rice_cake_2',
+        itemGrainValue: (itemId) => FOOD_GRAIN_VALUE[itemId],
+        fallbackRate: 10,
+        ...overrides,
+    });
+}
+
+export function createGrainDepletionDelistSuite(): TestSuite {
+    const suite = new TestSuite('GrainDepletionDelist (赤字安全閥 PROG-2-10980)');
+
+    suite.test('糧草未見底：不觸發，掛單與府庫原樣保留', () => {
+        const result = runWith({ economy: economy(5, 50) });
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(false, result.triggered);
+        assert.equals(1, result.listings.length);
+        assert.equals(0, result.delisted.length);
+        assert.equals(5, result.economy.treasury.grain);
+        assert.equals(0, result.ledger.length);
+    });
+
+    suite.test('門檻邊界：糧草等於門檻即觸發，高於門檻不觸發', () => {
+        const atThreshold = runWith({ economy: economy(5), params: { ...PARAMS, triggerGrainAtOrBelow: 5 } });
+        assert.equals(true, atThreshold.ok);
+        if (atThreshold.ok) assert.equals(true, atThreshold.triggered);
+        const above = runWith({ economy: economy(6), params: { ...PARAMS, triggerGrainAtOrBelow: 5 } });
+        assert.equals(true, above.ok);
+        if (above.ok) assert.equals(false, above.triggered);
+    });
+
+    suite.test('糧草見底：未成交食物下架，數量 × 品目兌換值轉為府庫糧草', () => {
+        const result = runWith({});
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(true, result.triggered);
+        assert.equals(0, result.listings.length);
+        assert.equals(1, result.delisted.length);
+        assert.equals(36, result.grainGained);
+        assert.equals(36, result.economy.treasury.grain);
+        assert.equals(50, result.economy.treasury.gold);
+    });
+
+    suite.test('守恆：分錄糧草合計等於府庫增量，黃金不動，分錄皆為注入', () => {
+        const result = runWith({
+            listings: [listing('L-a', 'rice_cake', 3), listing('L-b', 'rice_cake_2', 2)],
+            itemGrainValue: () => undefined,
+        });
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        const ledgerGrain = result.ledger.reduce((sum, entry) => sum + (entry.currency === 'grain' ? entry.delta : 0), 0);
+        assert.equals(50, result.grainGained);
+        assert.equals(50, ledgerGrain);
+        assert.equals(50, result.economy.treasury.grain);
+        assert.equals(50, result.economy.treasury.gold);
+        assert.equals(true, result.ledger.every((entry) => entry.inKind !== undefined));
+    });
+
+    suite.test('兌換率：品目無 grainValue 時退回全域 fallbackRate', () => {
+        const result = runWith({ itemGrainValue: () => undefined });
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(30, result.grainGained);
+    });
+
+    suite.test('保留：非食物與已成交（或已有買家）的掛單不下架', () => {
+        const result = runWith({
+            listings: [
+                listing('L-silk', 'silk', 4),
+                listing('L-settled', 'rice_cake', 2, { settledAt: 2, buyerId: 'buyer' }),
+                listing('L-food', 'rice_cake', 1),
+            ],
+        });
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(2, result.listings.length);
+        assert.equals('L-silk', result.listings[0].id);
+        assert.equals('L-settled', result.listings[1].id);
+        assert.equals(1, result.delisted.length);
+        assert.equals(12, result.grainGained);
+    });
+
+    suite.test('無食物掛單：觸發但不產生分錄，府庫不變', () => {
+        const result = runWith({ listings: [listing('L-silk', 'silk', 4)] });
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(true, result.triggered);
+        assert.equals(1, result.listings.length);
+        assert.equals(0, result.ledger.length);
+        assert.equals(0, result.economy.treasury.grain);
+    });
+
+    suite.test('輸入掛單表與經濟狀態不被修改', () => {
+        const input = [listing('L-food', 'rice_cake', 3)];
+        const eco = economy(0, 50);
+        const result = runWith({ listings: input, economy: eco });
+        assert.equals(true, result.ok);
+        assert.equals(1, input.length);
+        assert.equals(null, input[0].settledAt);
+        assert.equals(0, eco.treasury.grain);
+    });
+
+    suite.test('兌換率不合法（fallback 為 0 且品目無值）整批拒絕', () => {
+        const result = runWith({ itemGrainValue: () => undefined, fallbackRate: 0 });
+        assert.equals(false, result.ok);
+    });
+
+    suite.test('參數驗證：格式不符回傳 null', () => {
+        assert.equals(null, parseGrainDepletionParams(null));
+        assert.equals(null, parseGrainDepletionParams({ schema: 'other.v1', provisional: true, triggerGrainAtOrBelow: 0 }));
+        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, triggerGrainAtOrBelow: 0 }));
+        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: -1 }));
+        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: 1.5 }));
+        const ok = parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: 0 });
+        assert.equals(true, ok !== null);
+    });
+
+    suite.test('空掛單表：觸發且府庫不變', () => {
+        const result = runWith({ listings: [] });
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(true, result.triggered);
+        assert.equals(0, result.listings.length);
+        assert.equals(0, result.grainGained);
+    });
+
+    return suite;
+}

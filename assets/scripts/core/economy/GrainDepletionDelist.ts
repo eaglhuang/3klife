@@ -1,0 +1,127 @@
+/**
+ * GrainDepletionDelist — 赤字安全閥：糧草見底時強制下架未成交食材（純函式，PROG-2-10980）
+ *
+ * 規格依據：生活經濟閉環規格書_包18.md §四「赤字安全閥」—「糧草見底時，強制將市場未成交食材下架轉為糧草」。
+ *
+ * 規則（provisional，數值注入自 grain-depletion-delist.provisional.json）：
+ *   - 觸發條件：府庫糧草 ≤ triggerGrainAtOrBelow（預設 0，即見底）。未觸發時回傳原狀態。
+ *   - 下架對象：未成交（buyerId、settledAt 皆為 null）且為食物類（isFood 為 true）的掛單。
+ *   - 兌換：每筆下架掛單的 count × 兌換率 = 府庫糧草入帳；兌換率沿用 resolveFoodGrainRate
+ *     （品目 grainValue 優先，否則退回全域 foodToGrainRatePerUnit），分錄由 convertFoodToGrain 產生。
+ *   - 掛單已在上架時由呼叫端扣過背包（見 GeneralAutoListing：扣庫存由呼叫端處理），
+ *     因此本函式不產生背包扣貨（不回傳 inventoryChange）。
+ *   - 非食物、已成交的掛單保留原樣。
+ *
+ * 約束：不依賴 cc，不讀檔、不寫存檔、不接畫面。分錄經 applyWalletDeltas 原子套用，守恆由其保證。
+ */
+import type { EconomySaveSlice, MarketListing } from '../shared-base/SharedBaseTypes';
+import { applyWalletDeltas, convertFoodToGrain, resolveFoodGrainRate } from './EconomyWalletModel';
+import type { WalletDelta } from './EconomyWalletModel';
+
+export const GRAIN_DEPLETION_DELIST_SCHEMA = 'grain-depletion-delist.v1';
+
+export interface GrainDepletionParams {
+    schema: typeof GRAIN_DEPLETION_DELIST_SCHEMA;
+    provisional: boolean;
+    /** 府庫糧草 ≤ 此值即視為見底。 */
+    triggerGrainAtOrBelow: number;
+}
+
+/** 驗證資料檔參數；格式不符回傳 null（呼叫端應拒絕啟用，不得以預設值硬補）。 */
+export function parseGrainDepletionParams(raw: unknown): GrainDepletionParams | null {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const src = raw as Record<string, unknown>;
+    if (src.schema !== GRAIN_DEPLETION_DELIST_SCHEMA) return null;
+    if (typeof src.provisional !== 'boolean') return null;
+    if (typeof src.triggerGrainAtOrBelow !== 'number' || !Number.isInteger(src.triggerGrainAtOrBelow) || src.triggerGrainAtOrBelow < 0) return null;
+    return {
+        schema: GRAIN_DEPLETION_DELIST_SCHEMA,
+        provisional: src.provisional,
+        triggerGrainAtOrBelow: src.triggerGrainAtOrBelow,
+    };
+}
+
+export interface GrainDepletionInput {
+    eventId: string;
+    timestamp: number;
+    economy: EconomySaveSlice;
+    listings: readonly MarketListing[];
+    params: GrainDepletionParams;
+    /** 此品目是否為食物類成品（非食物不下架）。 */
+    isFood: (itemId: string) => boolean;
+    /** 品目自身的糧草兌換值（grainValue）；未設定回傳 undefined，退回全域兌換率。 */
+    itemGrainValue: (itemId: string) => number | undefined;
+    /** 全域食物兌換率（EconomyWalletParams.foodToGrainRatePerUnit）。 */
+    fallbackRate: number;
+}
+
+export interface DelistedListing {
+    listingId: string;
+    itemId: string;
+    count: number;
+    grainGained: number;
+}
+
+export type GrainDepletionResult =
+    | {
+        ok: true;
+        triggered: boolean;
+        listings: MarketListing[];
+        economy: EconomySaveSlice;
+        delisted: DelistedListing[];
+        grainGained: number;
+        ledger: WalletDelta[];
+    }
+    | { ok: false; reason: string };
+
+/**
+ * 糧草見底時下架未成交食材並轉為府庫糧草。回傳新掛單表與新經濟狀態；不修改輸入。
+ * 任一分錄不合法或套用失敗時整批拒絕，呼叫端保留原狀態。
+ */
+export function applyGrainDepletionDelist(input: GrainDepletionInput): GrainDepletionResult {
+    if (!input.eventId) return { ok: false, reason: 'missing-event-id' };
+    const keep = input.listings.map((item) => ({ ...item }));
+    if (input.economy.treasury.grain > input.params.triggerGrainAtOrBelow) {
+        return { ok: true, triggered: false, listings: keep, economy: input.economy, delisted: [], grainGained: 0, ledger: [] };
+    }
+
+    const batch: WalletDelta[] = [];
+    const delisted: DelistedListing[] = [];
+    const removedIds = new Set<string>();
+    let grainGained = 0;
+
+    for (const listing of input.listings) {
+        if (listing.settledAt !== null || listing.buyerId !== null) continue;
+        if (!input.isFood(listing.itemId)) continue;
+        const rate = resolveFoodGrainRate(input.itemGrainValue(listing.itemId), input.fallbackRate);
+        const conv = convertFoodToGrain({
+            eventId: `${input.eventId}:delist:${listing.id}`,
+            product: { kind: 'food', itemId: listing.itemId },
+            count: listing.count,
+            rate,
+            timestamp: input.timestamp,
+        });
+        if ('reason' in conv) return { ok: false, reason: conv.reason };
+        batch.push(...conv.batch);
+        grainGained += conv.grainGained;
+        removedIds.add(listing.id);
+        delisted.push({ listingId: listing.id, itemId: listing.itemId, count: listing.count, grainGained: conv.grainGained });
+    }
+
+    if (batch.length === 0) {
+        return { ok: true, triggered: true, listings: keep, economy: input.economy, delisted, grainGained, ledger: [] };
+    }
+
+    const applied = applyWalletDeltas(input.economy, batch);
+    if (!applied.ok) return { ok: false, reason: applied.reason };
+
+    return {
+        ok: true,
+        triggered: true,
+        listings: keep.filter((item) => !removedIds.has(item.id)),
+        economy: applied.state,
+        delisted,
+        grainGained,
+        ledger: applied.ledger,
+    };
+}
