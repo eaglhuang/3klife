@@ -21,6 +21,7 @@ import {
     validateProductStockConfig,
 } from '../assets/scripts/core/economy/LifeProductStock';
 import type { FoodDisposition } from '../assets/scripts/core/economy/LifeProductStock';
+import type { GoldGrainRateQuote } from '../assets/scripts/core/economy/GoldGrainRate';
 
 const COOKING_ITEM = 'ITEM_GOOD_COOKING_BREW';
 
@@ -141,6 +142,31 @@ export function createLifeProductStockSuite(): TestSuite {
         if (!r2.ok) assert.equals('insufficient-item', r2.reason);
         assert.equals(1, inv.countOf(COOKING_ITEM));
         assert.equals(0, state.treasury.grain);
+    });
+
+    suite.test('食物換糧（本季報價）：逐項匯率改由 GoldGrainRate 換算，戰時少糧；糧草增量＝數量×匯率；先驗足量失敗不動狀態', () => {
+        const inv = new InMemoryInventoryPort();
+        inv.grant(COOKING_ITEM, 2);
+        const state = createEmptyWalletState();
+        // 戰爭中本季換糧價 0.18（基準 0.1）：grainValue 18 → 18 × 0.1 ÷ 0.18 = 10 糧／件
+        const quote: GoldGrainRateQuote = { goldPerGrain: 0.18, rawGoldPerGrain: 0.18, factors: { event: 1.8, fluctuation: 1 }, clamped: false };
+        const entries = resolveFoodDispositions([{ goodId: 'good_cooking_brew', count: 2 }], {}, undefined, undefined, { quote, baseGoldPerGrain: 0.1 });
+        assert.isTrue(entries.ok);
+        if (!entries.ok) return;
+        assert.equals(10, entries.entries[0].grainRate);
+        const r = settleFoodToGrain({ eventId: 'T-P1', timestamp: 1, state, inventory: inv, entries: entries.entries });
+        assert.isTrue(r.ok);
+        if (r.ok) {
+            assert.equals(20, r.grainGained);
+            assert.equals(20, r.state.treasury.grain);
+        }
+        const tooMany: FoodDisposition[] = [{ ...entries.entries[0], count: 5 }];
+        const r2 = settleFoodToGrain({ eventId: 'T-P2', timestamp: 1, state, inventory: inv, entries: tooMany });
+        assert.equals(false, r2.ok);
+        assert.equals(0, inv.countOf(COOKING_ITEM));
+        assert.equals(0, state.treasury.grain);
+        const noPricing = resolveFoodDispositions([{ goodId: 'good_cooking_brew', count: 1 }]);
+        if (noPricing.ok) assert.equals(18, noPricing.entries[0].grainRate);
     });
 
     suite.test('食物處置 list／keep 不動府庫與背包', () => {
