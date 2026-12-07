@@ -10,7 +10,7 @@ import { Color, Label, Node } from 'cc';
 import type { HintStorage, FirstVisitHintConfig, FirstVisitHintState } from '../LifeFirstVisitHint';
 import {
     DEFAULT_FIRST_VISIT_HINT_CONFIG, advanceFirstVisitHint, currentFirstVisitHintStep, firstVisitHintRect,
-    loadFirstVisitHint, saveFirstVisitHint, skipFirstVisitHint,
+    firstVisitSkipRect, loadFirstVisitHint, saveFirstVisitHint, skipFirstVisitHint,
 } from '../LifeFirstVisitHint';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
@@ -36,6 +36,8 @@ export class LifeFirstVisitHintView {
         this._bubble = makeBox(root, 'Bubble', hexToColor('FFF6E0', 235));
         this._bubble.on(Node.EventType.TOUCH_END, () => this._advance());
         this._text = makeLabel(this._bubble, 'Text', 26, new Color(60, 40, 20, 255), 'left');
+        // 英文、日文步驟較長：允許換行成兩行，SHRINK 只在兩行仍放不下時才縮字（否則單行會縮到看不清）
+        this._text.enableWrapText = true;
         // 略過鈕與氣泡同層（不巢狀），點略過不會連帶觸發下一步
         this._skipNode = makeBox(root, 'SkipBtn', hexToColor('EADBC0', 255));
         this._skipNode.on(Node.EventType.TOUCH_END, () => this._skipAll());
@@ -48,10 +50,10 @@ export class LifeFirstVisitHintView {
         const r = firstVisitHintRect(parentW, parentH, this._config);
         placeBox(this._root, 0, 0, parentW, parentH);
         placeBox(this._bubble, r.x, r.y, r.w, r.h);
-        const skipW = r.w * 0.2;
-        placeBox(this._skipNode, r.x + r.w - skipW - 8, r.y + r.h * 0.2, skipW, r.h * 0.6);
-        fitLabel(this._text, r.w - skipW - 24, r.h, 12);
-        fitLabel(this._skip, skipW, r.h * 0.6);
+        const skip = firstVisitSkipRect(r);
+        placeBox(this._skipNode, skip.x, skip.y, skip.w, skip.h);
+        fitLabel(this._text, r.w - skip.w - 24, r.h, 12);
+        fitLabel(this._skip, skip.w, skip.h);
     }
 
     /** 進入生活圈時呼叫：已看過就什麼都不顯示 */
