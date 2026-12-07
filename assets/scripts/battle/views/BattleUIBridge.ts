@@ -22,6 +22,7 @@ import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
+import { attachEnemyTurnNotices } from './EnemyTurnNotices';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
@@ -491,6 +492,17 @@ export class BattleUIBridge {
     );
     // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
     this.unsubs.push(bindBattleEventSfx(svc.event));
+
+    // 敵方回合看得懂（PROG-2-11101）：敵方增益寫進戰報、一般戰出兵路線提示
+    this.unsubs.push(...attachEnemyTurnNotices({
+      on: (event, handler) => svc.event.on(event, handler),
+      translate: hlTranslate,
+      unitOf: (id) => c.ctrl?.state.units.get(id),
+      isTutorialBattle: () => c.ctrl?.tutorialBattle === true,
+      appendLog: (line) => this.appendLog(line),
+      showToast: (text, sec) => c.deployRuntime?.showToast(text, sec, { key: 'enemy-lane' }),
+      showLanes: (lanes) => c.unitRenderer?.showEnemyLaneArrows?.(lanes),
+    }));
 
     // 節點事件：由 TurnFlowManager 回呼轉接
     bindNodeEvent(c.deployRuntime?.node, 'endTurn', externalHandlers.onEndTurn);
