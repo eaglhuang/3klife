@@ -15,7 +15,7 @@
         "name": "Card",
         "_doc": "PROG-2-10290：統一戰場深金風。按鈕由 BattleSettingsComposite 換成 BattleButtonStyle（深漆銅邊），所以按鈕不再掛貼圖 skinSlot。",
         "width": 480,
-        "height": 440,
+        "height": 480,
         "widget": { "center": true },
         "skinSlot": "settings.card.bg",
         "children": [
@@ -38,6 +38,7 @@
               { "type": "button", "name": "BtnBgm", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "text": "音樂：開", "styleSlot": "settings.label.btn" } ] },
               { "type": "button", "name": "BtnSfx", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "text": "音效：開", "styleSlot": "settings.label.btn" } ] },
               { "type": "button", "name": "BtnHitStop", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "textKey": "battle.settings.hitstop.on", "text": "命中頓格：開", "styleSlot": "settings.label.btn" } ] },
+              { "type": "button", "name": "BtnReduceMotion", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "textKey": "battle.settings.reducemotion.off", "text": "減少動態：關", "styleSlot": "settings.label.btn" } ] },
               { "type": "button", "name": "BtnRetreat", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "text": "撤退（判定戰敗）", "styleSlot": "settings.label.btn" } ] },
               { "type": "button", "name": "BtnResume", "width": 384, "height": 52, "children": [ { "type": "label", "name": "Label", "textKey": "battle.settings.resume", "text": "繼續戰鬥", "styleSlot": "settings.label.btn" } ] }
             ]

@@ -21,6 +21,8 @@ import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from './BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
+import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
@@ -47,7 +49,8 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
-import { Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
@@ -85,6 +88,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
+import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../shared/UltSfx';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
@@ -268,6 +272,8 @@ export class BattleUIBridge {
   /** 出陣放置模式提示是否已開（PROG-2-10777） */
   private _deployModeHintOn = false;
   private readonly unsubs: (() => void)[] = [];
+  /** 最近一次按下的螢幕座標（PROG-2-10858：區分點一下與拖曳） */
+  private _pressAt: { x: number; y: number } | null = null;
   /** 本場我方的戰場特定動作（騎兵衝鋒、背刺…），戰後交給覺醒判定 */
   private readonly specialActions = new BattleSpecialActionTracker();
   /** 我方主將帶隊的單場表現（擊殺 / 傷害 / 承傷 / 治療），戰後寫進戰績（PROG-2-0072） */
@@ -288,6 +294,8 @@ export class BattleUIBridge {
   private readonly autoPlay = new AutoPlayState();
   /** 奧義漫畫分鏡 cut-in（Issue #2139）：一場戰鬥一個，「第二次施放走重播」以單場為界 */
   private readonly ultCutin = new UltCutinDirector();
+  /** 敵方奧義施放前的預告圈（戰場 UX 第 3 項）：一場一個，重用節點 */
+  private readonly enemyUltTelegraph = new EnemyUltTelegraphFx();
   /** 一招打到多個目標時，同一聲只播一次（PROG-2-9435） */
   private readonly statusCueThrottle = new StatusCueThrottle();
   /** 路上 buff 格生成：同一回合連續生成的多格先收進這裡，下一拍一次刷新／一聲／一行戰報（PROG-2-10770） */
@@ -402,6 +410,7 @@ export class BattleUIBridge {
     this.duelOutcomes = [];
     this.generalCaptures = [];
     this.ultCutin.resetBattle();
+    this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
@@ -522,6 +531,10 @@ export class BattleUIBridge {
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this));
+    input.on(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this);
+    this.unsubs.push(() => input.off(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this));
+    input.on(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this);
+    this.unsubs.push(() => input.off(Input.EventType.MOUSE_DOWN, this._onGlobalBoardPress, this));
     input.on(Input.EventType.KEY_UP, this._onGlobalKeyUp, this);
     this.unsubs.push(() => input.off(Input.EventType.KEY_UP, this._onGlobalKeyUp, this));
   }
@@ -672,6 +685,8 @@ export class BattleUIBridge {
     const layered = picked && picked.clip ? picked : null;
     const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource);
     const play = () => {
+      // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
+      if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');
       if (dotTickSfx === 'none') { /* 同回合同單位已響過 DOT tick */ }
       else if (dotTickSfx) playBattleAudio(dotTickSfx.cue, dotTickSfx.volume);
       else if (hitThrottled) { /* 輕擊音節流：略過這一聲 */ }
@@ -1290,10 +1305,29 @@ export class BattleUIBridge {
           await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
         }, true);
+        this._enqueueEnemyUltTelegraph(data);
         return;
       }
     }
     this._castGeneralSkill(data);
+    this._enqueueEnemyUltTelegraph(data);
+  }
+
+  /**
+   * 敵方奧義預告圈（戰場 UX 第 3 項）：敵方放奧義前在敵將 HUD 旁播一次紅色預告圈，約 0.5 秒。
+   * 排在最前面（front），所以播在這次施放的分鏡或出招之前；只是表現層，不改奧義結算。
+   * 呼叫時機：cut-in 或一般出招已排入佇列之後呼叫，預告才會排在它們前面。
+   */
+  private _enqueueEnemyUltTelegraph(data: { faction: Faction; sourceType?: SkillSourceType }): void {
+    if (data.faction !== Faction.Enemy || data.sourceType !== SkillSourceType.Ultimate) return;
+    const hud = this.ctx.hud;
+    const hudNode = hud?.node;
+    if (!hudNode?.isValid) return;
+    const parent = hudNode.parent?.isValid ? hudNode.parent : hudNode;
+    const reduceMotion = loadReduceMotionPref();
+    // 對準施放的敵將在棋盤上的單位位置（取不到才用棋盤右上比例）；位置在播放當下才取，視窗縮放後仍準
+    this._enqueueCombatVisual('enemy-ult-telegraph', () => this.enemyUltTelegraph.play(
+      parent, reduceMotion, this.ctx.unitRenderer?.getGeneralUiWorldPosition?.(Faction.Enemy) ?? null), true);
   }
 
   /**
@@ -1363,6 +1397,12 @@ export class BattleUIBridge {
       faction: data.faction, profile: this._castProfileOf(skillId), ultimate: data.sourceType === SkillSourceType.Ultimate,
       skillName: getBattleSkillPresentation(skillId).name, cells: pending?.cells,
     });
+    // PROG-2-11008：奧義頓幀命中重音＋全場震動低頻（資料在 data/battle-ult-sfx.json；暫代音見該檔）
+    if (data.sourceType === SkillSourceType.Ultimate) {
+      void ensureUltSfxConfig();
+      playUltSfx('impact');
+      playUltSfx('shake');
+    }
     // PROG-2-10190：分組特效播出就配一聲對應音效（一次施放一聲）
     if (grouped && fxGroup) playTacticSfx(fxGroup);
     if (!grouped) {
@@ -2055,12 +2095,87 @@ export class BattleUIBridge {
 
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
     const loc = ev.getLocation();
+    this.handleTileBuffTap(loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
     const loc = ev.getLocation();
+    this.handleTileBuffTap(loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /** 按下位置（TOUCH_START／MOUSE_DOWN）：用來分辨「點一下」與拖曳部署（PROG-2-10858） */
+  private _onGlobalBoardPress(ev: EventTouch | EventMouse): void {
+    const loc = ev.getLocation();
+    this._pressAt = { x: loc.x, y: loc.y };
+  }
+
+  /**
+   * 點到的螢幕位置是否落在可互動 UI 上（按鈕、會擋輸入的面板／彈窗）。
+   * 從場景根往下找 active 的 Button 與 BlockInputEvents 節點，檢查世界範圍；只在短點擊時才呼叫（PROG-2-10858）。
+   */
+  private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
+    if (!anchor) return false;
+    let root: Node = anchor;
+    while (root.parent) root = root.parent;
+    const stack: Node[] = [root];
+    while (stack.length > 0) {
+      const n = stack.pop()!;
+      if (!n.activeInHierarchy) continue;
+      // 棋盤的祖先節點（整個場景的根容器）本來就包住棋盤，不算遮擋
+      const isBoardAncestor = anchor.isChildOf(n);
+      if (!isBoardAncestor && (n.getComponent(Button) || n.getComponent(BlockInputEvents))) {
+        const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
+        if (box && pointInRect(screenX, screenY, box)) return true;
+      }
+      for (const child of n.children) stack.push(child);
+    }
+    return false;
+  }
+
+  /**
+   * 點空格子看 buff 格說明（PROG-2-10858）。只在不衝突的情境觸發：
+   * 放置／選目標／回合推進／單挑／奧義演出中都不處理；位移超過點擊範圍視為拖曳，不處理；
+   * 格子上有單位（已吃到或站著）或沒有 buff 格時收起小卡。
+   */
+  private handleTileBuffTap(screenX: number, screenY: number): void {
+    const press = this._pressAt;
+    this._pressAt = null;
+    const renderer = this.ctx.unitRenderer;
+    if (!renderer) return;
+    const cell = this.ctx.raycastBoardCell?.(screenX, screenY) ?? null;
+    const state = this.ctx.ctrl?.state;
+    const buff = cell && state ? state.getTileBuff(cell.lane, cell.depth) : null;
+    const action = decideTileBuffTap({
+      press,
+      release: { x: screenX, y: screenY },
+      slopPx: TILE_BUFF_TAP_SLOP_PX,
+      flowBusy: isUltCutinPlaying() || !!this.ctx.skillTargetingFlow?.isPending
+        || !!this.ctx.ctrl?.isWaitingDuelPlacement || !!this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive,
+      onBoardCell: !!cell,
+      cellHasBuff: !!buff,
+      cellOccupied: !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId,
+      onUi: () => this._isOnInteractiveUi(screenX, screenY, renderer.node),
+    });
+    if (action === 'ignore') return;
+    if (action === 'hide' || !cell || !buff) {
+      renderer.hideTileBuffInfo();
+      return;
+    }
+    const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
+    const badge = tileBuffBadgeOf(buff);
+    const statName = t(`ui.battle.tile_buff.card.stat.${buff.stat}`);
+    const title = badge.rare
+      ? t(badge.isDebuff ? 'ui.battle.tile_buff.card.title.rare_debuff' : 'ui.battle.tile_buff.card.title.rare_gain')
+      : t(badge.isDebuff ? 'ui.battle.tile_buff.card.title.debuff' : 'ui.battle.tile_buff.card.title.gain');
+    renderer.showTileBuffInfo(cell, {
+      title,
+      amount: t('ui.battle.tile_buff.card.amount', statName, badge.amountText),
+      effect: t(buff.op === 'mul' ? 'ui.battle.tile_buff.card.effect_mul' : 'ui.battle.tile_buff.card.effect_div', statName, String(badge.amountText.slice(1))),
+      source: t('ui.battle.tile_buff.card.source'),
+      isDebuff: badge.isDebuff,
+    });
   }
 
   private handleBoardRelease(screenX: number, screenY: number): void {
@@ -2076,9 +2191,26 @@ export class BattleUIBridge {
   }
 
   private _onGlobalKeyUp(ev: EventKeyboard): void {
-    if (!this.ctx.skillTargetingFlow?.isPending) return;
     if (ev.keyCode !== KeyCode.ESCAPE) return;
-    this.ctx.skillTargetingFlow.cancelPendingSkillTargeting(true);
+    if (this.ctx.skillTargetingFlow?.isPending) {
+      this.ctx.skillTargetingFlow.cancelPendingSkillTargeting(true);
+      return;
+    }
+    this._cancelDeployModeByEsc();
+  }
+
+  /**
+   * Esc 離開出陣放置模式（PROG-2-10927）：只在等玩家點綠格時生效；回合推進、單挑演出、cut-in 播放中不處理。
+   * 走既有的 cancelGeneralDuelPlacement（與自動代打找不到空格時相同），出陣鈕可再次使用。
+   */
+  private _cancelDeployModeByEsc(): void {
+    const c = this.ctx;
+    if (isUltCutinPlaying()) return;
+    if (!c.ctrl?.isWaitingDuelPlacement || c.isAdvancingTurn || c.isDuelPanelActive) return;
+    c.ctrl.cancelGeneralDuelPlacement();
+    // 出陣鈕鎖定文字在 refreshTacticSummary 內由 setDuelLocked 套用，取消後必須刷新，否則鈕會卡在鎖定（審查 12/07 必修）
+    this.refreshTacticSummary();
+    this.syncDeployModeHint();
   }
 
   /** 本場已發動過的敵方戰法 id；快覽只對這些顯示名稱（PROG-2-1756） */

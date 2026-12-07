@@ -1,5 +1,5 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, readyHaloRadius } from './BattleOperationGate';
+import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
  * ActionCommandComposite — Zone 7: 奧義指令區（CompositePanel 版）
@@ -543,8 +543,20 @@ export class ActionCommandComposite extends CompositePanel {
         if (this._endTurnHint?.isValid) this._endTurnHint.active = false;
     }
 
+    /** 節點在父節點座標系的矩形（中心＋寬高）；position 是錨點位置，換成中心 */
+    private _rectInParent(node: Node | null | undefined): EndTurnHintRect | null {
+        const tf = node?.getComponent(UITransform);
+        if (!node || !tf) return null;
+        return {
+            cx: node.position.x + (0.5 - tf.anchorPoint.x) * tf.width,
+            cy: node.position.y + (0.5 - tf.anchorPoint.y) * tf.height,
+            width: tf.width,
+            height: tf.height,
+        };
+    }
+
     /**
-     * 把提示放到結束回合鈕上方（右緣對齊、水平夾在可視範圍內），並重畫底板寬度。
+     * 把提示放到結束回合鈕上方（右緣對齊、水平夾在可視範圍內，且不遮計謀／出陣／奧義），並重畫底板寬度。
      * 位置計算走 endTurnHintLayout（純函式）；可視範圍由 Canvas 換算成父節點座標。
      */
     private _layoutEndTurnHint(hint: Node): void {
@@ -558,16 +570,21 @@ export class ActionCommandComposite extends CompositePanel {
             hint.setPosition(0, 0, 0);
             return;
         }
-        // 按鈕中心（父節點座標）：position 是錨點位置，換成中心
-        const cx = endNode.position.x + (0.5 - endTf.anchorPoint.x) * endTf.width;
-        const cy = endNode.position.y + (0.5 - endTf.anchorPoint.y) * endTf.height;
         // 可視範圍：Canvas 左右邊（世界座標）換成父節點座標
         const leftW = canvasNode.worldPosition.x - canvasTf.contentSize.width * canvasTf.anchorPoint.x;
         const rightW = leftW + canvasTf.contentSize.width;
         const aLocal = parentTf.convertToNodeSpaceAR(new Vec3(leftW, 0, 0)).x;
         const bLocal = parentTf.convertToNodeSpaceAR(new Vec3(rightW, 0, 0)).x;
-        const layout = endTurnHintLayout(
-            { cx, cy, width: endTf.width, height: endTf.height },
+        // 需避開的可點按鈕：計謀、出陣、奧義（同一父節點）
+        const avoid: EndTurnHintRect[] = [];
+        for (const name of ['TacticsBtn', 'DuelBtn', 'UltimateBtn']) {
+            const rect = this._rectInParent(parent.getChildByName(name));
+            if (rect) avoid.push(rect);
+        }
+        const btnRect = this._rectInParent(endNode)!;
+        const layout = endTurnHintPlacement(
+            btnRect,
+            avoid,
             { minX: Math.min(aLocal, bLocal), maxX: Math.max(aLocal, bLocal) },
             END_TURN_HINT_HEIGHT,
         );

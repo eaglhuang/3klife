@@ -127,8 +127,8 @@ export const TALLY_PASSIVE_BY_TEMPLATE: Readonly<Record<string, TallyPassiveSpec
     attackTerrains: [TerrainType.River],
     terrainMoveBonus: { terrains: [TerrainType.River], bonus: 1 },
   },
-  // 工甲符：可穿透防禦，無視 30% 防禦（「連擊時傷害提升」需連擊來源，未做）
-  'tiger-tally-gong-jia-fu': { defensePenetration: 0.3, comboDamage: { perStack: 0.2, maxStacks: 3 } },
+  // 工甲符：可穿透防禦，無視 30% 防禦；連擊每層 +20%、封頂 2 層（草案 A，PROG-2-10891）
+  'tiger-tally-gong-jia-fu': { defensePenetration: 0.3, comboDamage: { perStack: 0.2, maxStacks: 2 } },
   // 白耳：剋制弓兵，對弓兵傷害 ×1.5（替主將承傷、斷後防禦 ×2 未做）
   'tiger-tally-bai-er': { damageVsTroopTypes: { types: [TroopType.Archer], multiplier: 1.5 }, guardsGeneral: { radius: 1 }, rearguardDefenseMultiplier: 2 },
   // 元戎：連弩齊射，每次攻擊多打 1 下；壓制步兵，對步兵傷害 ×1.5；範圍傷害沿用濺射 1 格 50%（PROG-2-1528 暫定）

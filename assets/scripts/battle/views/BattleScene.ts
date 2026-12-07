@@ -27,7 +27,7 @@ import { BoardRenderer } from "./BoardRenderer";
 import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
@@ -51,7 +51,7 @@ import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
-import { buildQaMixedTallyCards, parseQaTallyMode } from "../../core/systems/QaTallyFixture";
+import { buildQaMixedTallyCards, parseQaTallyMode, parseQaTallyPage } from "../../core/systems/QaTallyFixture";
 import { resolveDefenseTurnLimit, siegeDefenderOf } from "../../core/systems/DefenseBattle";
 
 const { ccclass, property } = _decorator;
@@ -661,7 +661,11 @@ export class BattleScene extends Component {
     if (mode === 'off') return;
     if (mode === 'mixed') {
       // 七階外框＋缺兵驗收資料（PROG-2-10881）：七張持有卡，手牌缺兵覆寫在 BattleUIBridge.refreshResourceViews
-      await services().session.registerTallyCards(buildQaMixedTallyCards());
+      // qaTallyPage=0／1 輪播七階（手牌只有 4 格）；兵種對齊預設手牌（PROG-2-11007）
+      const search = (globalThis as any)?.window?.location?.search;
+      await services().session.registerTallyCards(
+        buildQaMixedTallyCards(buildTallyCards().map((card) => card.unitType), parseQaTallyPage(search)),
+      );
       return;
     }
     const cards: TigerTallyCard[] = ['cavalry', 'infantry', 'shield', 'archer'].map((troopType) => ({

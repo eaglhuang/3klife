@@ -310,6 +310,7 @@ export class BattleHUD extends UIPreviewBuilder {
 
     public get playerSpBarNode(): Node | null { return null; }
     public get enemySpBarNode():  Node | null { return null; }
+    public get enemyPortraitNode(): Node | null { return this._enemyPortraitNode; }
 
     /**
      * 玩家/敵方武將顯示名稱（由 BattleScene 在 start() 填入）

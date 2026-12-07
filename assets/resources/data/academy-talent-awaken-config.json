@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "_note": "PM 暫定 12/07，可翻案。學府培育『天賦覺醒』P2：季末結算擲一次骰，覺醒機率 = min(capPct, baseChancePct + perTrainingTurnBonusPct × 本季訓練回合數)，單位為百分比。一生最多覺醒 maxAwakenings 次（預設 1）。數值為提案，非使用者原話。",
+  "baseChancePct": 5,
+  "perTrainingTurnBonusPct": 1,
+  "capPct": 25,
+  "maxAwakenings": 1
+}
