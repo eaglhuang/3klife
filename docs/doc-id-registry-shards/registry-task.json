@@ -19720,5 +19720,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11096.md",
     "title": "[PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3974",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11089.md",
+    "title": "[PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內）",
+    "category": "task"
   }
 ]
