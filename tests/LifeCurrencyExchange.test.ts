@@ -9,7 +9,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     CURRENCY_EXCHANGE_SCHEMA, DEFAULT_CURRENCY_EXCHANGE, SHOP_CURRENCY, TREASURY_CURRENCY,
-    goldToSilver, normalizeCurrencyExchangeConfig, silverToGold, trySpend,
+    getCurrencyExchangeConfig, goldToSilver, normalizeCurrencyExchangeConfig, setCurrencyExchangeConfig, silverToGold, trySpend,
 } from '../assets/scripts/shared/economy/CurrencyExchange';
 import {
     DEFAULT_LIFE_MARKET_SELL, sellQuote, sellUnitSilver,
@@ -27,6 +27,29 @@ export function createLifeCurrencyExchangeSuite(): TestSuite {
         assert.equals(DEFAULT_CURRENCY_EXCHANGE.silverPerGold, cfg.silverPerGold);
         assert.equals(100, cfg.silverPerGold);
         assert.isTrue(cfg.provisional);
+    });
+
+    suite.test('改參數後換算跟著變：注入 silverPerGold 後金銀換算與守恆都改用新比率；壞資料與 null 退回 100', () => {
+        try {
+            assert.equals(100, getCurrencyExchangeConfig().silverPerGold);
+
+            const changed = setCurrencyExchangeConfig({ schema: CURRENCY_EXCHANGE_SCHEMA, provisional: false, silverPerGold: 50 });
+            assert.equals(50, changed.silverPerGold);
+            assert.equals(50, getCurrencyExchangeConfig().silverPerGold);
+            assert.equals(150, goldToSilver(3) ?? -1);
+            const r = silverToGold(250);
+            assert.equals(5, r!.gold);
+            assert.equals(0, r!.remainder);
+            assert.equals(250, (r!.gold * 50) + r!.remainder);
+
+            // 壞資料（小數）不採用，退回預設 100
+            assert.equals(100, setCurrencyExchangeConfig({ schema: CURRENCY_EXCHANGE_SCHEMA, silverPerGold: 12.5 }).silverPerGold);
+            assert.equals(300, goldToSilver(3) ?? -1);
+        } finally {
+            setCurrencyExchangeConfig(null);
+        }
+        assert.equals(100, getCurrencyExchangeConfig().silverPerGold);
+        assert.equals(300, goldToSilver(3) ?? -1);
     });
 
     suite.test('壞設定回預設：非物件、schema 不對、比率非正整數或小數都不採用', () => {

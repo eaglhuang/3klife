@@ -41,8 +41,22 @@ export function normalizeCurrencyExchangeConfig(raw: unknown): CurrencyExchangeC
     return { schema: CURRENCY_EXCHANGE_SCHEMA, provisional: r.provisional !== false, silverPerGold: r.silverPerGold };
 }
 
+/** 目前生效的換算設定；開機時由 ServiceLoader 讀 JSON 後注入，缺檔或壞檔時維持預設（1 金＝100 銀兩）。 */
+let activeCurrencyExchange: CurrencyExchangeConfigV1 = DEFAULT_CURRENCY_EXCHANGE;
+
+/** 注入換算設定（原始 JSON 物件）。傳 null 或壞資料會退回預設。回傳實際生效的設定。 */
+export function setCurrencyExchangeConfig(raw: unknown): CurrencyExchangeConfigV1 {
+    activeCurrencyExchange = normalizeCurrencyExchangeConfig(raw);
+    return activeCurrencyExchange;
+}
+
+/** 取得目前生效的換算設定。 */
+export function getCurrencyExchangeConfig(): CurrencyExchangeConfigV1 {
+    return activeCurrencyExchange;
+}
+
 /** 黃金換銀兩：金額必須是非負整數；結果整數、不損耗。不合法回 null。 */
-export function goldToSilver(gold: number, cfg: CurrencyExchangeConfigV1 = DEFAULT_CURRENCY_EXCHANGE): number | null {
+export function goldToSilver(gold: number, cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig()): number | null {
     if (!Number.isInteger(gold) || gold < 0) return null;
     return gold * cfg.silverPerGold;
 }
@@ -53,7 +67,7 @@ export function goldToSilver(gold: number, cfg: CurrencyExchangeConfigV1 = DEFAU
  */
 export function silverToGold(
     silver: number,
-    cfg: CurrencyExchangeConfigV1 = DEFAULT_CURRENCY_EXCHANGE,
+    cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig(),
 ): { gold: number; remainder: number } | null {
     if (!Number.isInteger(silver) || silver < 0) return null;
     const gold = Math.floor(silver / cfg.silverPerGold);
