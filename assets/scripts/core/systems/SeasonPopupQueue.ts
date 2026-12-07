@@ -122,6 +122,6 @@ export class SeasonPopupQueue {
 
     private sortedPending(): SeasonPopupEntry[] {
         const rank = (kind: SeasonPopupKind): number => SEASON_POPUP_ORDER.indexOf(kind);
-        return [...this._pending].sort((a, b) => rank(a.kind) - rank(b.kind) || a.seq - b.seq);
+        return this._pending.slice().sort((a, b) => rank(a.kind) - rank(b.kind) || a.seq - b.seq);
     }
 }

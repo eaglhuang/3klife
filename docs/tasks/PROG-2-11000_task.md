@@ -1,7 +1,7 @@
 ---
 id: PROG-2-11000
 title: 換季彈窗統一佇列（純邏輯）＋換季前收起出征子選單
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -27,4 +27,6 @@ notes: 新手缺口報告 2026-12-07 第 (1) 點第 2 項。純佇列（一次�
 
 ## 驗收
 - 針對性測試 `tests/SeasonPopupQueue.test.ts` 7 案全過。
-- 全量 tsc、run-cli、compute-gate 待 heavy.lock 釋放後補跑。
+- 全量 tsc 0 錯；compute-gate quick 4/4 通過。
+- run-cli：11706 通過、16 失敗，皆與本卡無關：素材檢查（sparse 工作樹未簽出 artwork／png）與既有 Set/Map 展開掃描（VfxEffectConfig、LifeWorks、DeltaPatchBuilder、AwakeningTitle 既有寫法）。本卡新檔已改用 slice() 通過掃描。
+- 未驗：實機換季畫面、子選單收起的觸控實測。
