@@ -29,7 +29,8 @@ function parseFiles(rawArgs) {
 const DELIBERATE_RESERVE_IDENTITY_SOURCES = ['env'];
 
 function printUsage() {
-  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list> [task-id|task-prefix] [agent-name]');
+  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list|release-reservations> [task-id|task-prefix] [agent-name]');
+  console.log('       task-lock.js release-reservations --prefix <PREFIX> [--older-than 72h] [--apply --confirm <planHash>] (dry-run by default)');
 }
 
 function printIdentityHint() {
@@ -127,6 +128,9 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
       console.log(JSON.stringify(result, null, 2));
       return result.ok ? 0 : 1;
     }
+
+    case 'release-reservations':
+      return require('./adapters/atm-3klife/lock-release-reservations').main(rawArgs.slice(1), adapter);
 
     case 'list':
       adapter.list();
