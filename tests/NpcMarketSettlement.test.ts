@@ -16,6 +16,7 @@ import { refundConsumedItems } from '../assets/scripts/core/economy/LifeProductS
 import type { NpcPurchase } from '../assets/scripts/core/economy/NpcMarketBuyer';
 import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import type { EconomyWalletParams } from '../assets/scripts/core/economy/EconomyWalletModel';
+import { guardEconomySlice, guardMarketListings } from '../assets/scripts/core/economy/EconomySaveGuard';
 
 const BUYER = 'npc:market-buyer';
 const PARAMS: EconomyWalletParams = { saleTreasuryShare: 0.8, foodToGrainRatePerUnit: 10 };
@@ -153,6 +154,71 @@ export function createNpcMarketSettlementSuite(): TestSuite {
         assert.equals(JSON.stringify([{ itemId: 'food_b', count: 3 }, { itemId: 'food_c', count: 1 }]), JSON.stringify(lost));
         assert.equals(3, calls.length);
         assert.equals(true, calls.every((c) => c.source === 'REFUND'));
+    });
+
+    suite.test('舊存檔快照：缺欄位讀回不丟例外；NPC 殘金季末一次歸府庫、守恆、帳本有說明；二次季末不重複轉入', async () => {
+        const warnings: string[] = [];
+        const warn = (message: string): void => { warnings.push(message); };
+        // 舊檔：沒有 grain、個人錢包缺鍵、掛單缺 buyerId／createdSeason／settledAt
+        const economy0 = guardEconomySlice({ treasury: { gold: 100 }, personalGold: { [BUYER]: 37, seller: 5 } }, { warn });
+        const listings0 = guardMarketListings([
+            { id: 'OLD-1', sellerId: 'seller', itemId: 'silk', count: 2, unitPriceGold: 25 },
+            { id: 'OLD-2', sellerId: 'seller', itemId: 'silk', count: 1, unitPriceGold: 30 },
+        ], { warn });
+        assert.equals(2, listings0.length);
+        assert.equals(0, economy0.treasury.grain);
+        assert.equals(0, warnings.length);
+
+        const market = new FakeMarket(listings0);
+        market.economy = economy0;
+        const goldBefore = totalGold(market.economy);
+        const season6 = await settleNpcMarketPurchases({
+            api: market.api, buyerId: BUYER, season: 6, timestamp: 9,
+            purchases: [purchaseOf(listings0[1])],
+            economy: () => market.economy, setEconomy: (next) => { market.economy = next; },
+        });
+        assert.equals(1, season6.bought);
+        assert.equals(30, season6.gold);
+        assert.equals(37, season6.swept);
+        assert.equals(0, market.economy.personalGold[BUYER] ?? 0);
+        assert.equals(161, market.economy.treasury.gold);
+        assert.equals(goldBefore + 30, totalGold(market.economy));
+        const sweepEntries = season6.ledger.filter((entry) => entry.eventId === 'npc-sweep:6');
+        assert.equals(2, sweepEntries.length);
+        assert.equals(true, sweepEntries.every((entry) => entry.reason.includes('殘留金歸府庫')));
+        assert.equals(0, sweepEntries.reduce((sum, entry) => sum + entry.delta, 0));
+
+        const season7 = await settleNpcMarketPurchases({
+            api: market.api, buyerId: BUYER, season: 7, timestamp: 10,
+            purchases: [],
+            economy: () => market.economy, setEconomy: (next) => { market.economy = next; },
+        });
+        assert.equals(0, season7.swept);
+        assert.equals(0, season7.ledger.length);
+        assert.equals(161, market.economy.treasury.gold);
+        assert.equals(goldBefore + 30, totalGold(market.economy));
+        assert.equals(0, warnings.length);
+    });
+
+    suite.test('舊存檔殘金帶小數：整數部分歸府庫（不因小數整筆失敗），零頭留在買方，守恆不變', async () => {
+        const market = new FakeMarket([]);
+        market.economy = guardEconomySlice({ treasury: { gold: 10, grain: 0 }, personalGold: { [BUYER]: 37.5 } }, { warn: () => undefined });
+        const result = await settleNpcMarketPurchases({
+            api: market.api, buyerId: BUYER, season: 8, timestamp: 9,
+            purchases: [],
+            economy: () => market.economy, setEconomy: (next) => { market.economy = next; },
+        });
+        assert.equals(37, result.swept);
+        assert.equals(47, market.economy.treasury.gold);
+        assert.equals(0.5, market.economy.personalGold[BUYER] ?? 0);
+        assert.equals(47.5, totalGold(market.economy));
+        const again = await settleNpcMarketPurchases({
+            api: market.api, buyerId: BUYER, season: 9, timestamp: 10,
+            purchases: [],
+            economy: () => market.economy, setEconomy: (next) => { market.economy = next; },
+        });
+        assert.equals(0, again.swept);
+        assert.equals(47, market.economy.treasury.gold);
     });
 
     return suite;
