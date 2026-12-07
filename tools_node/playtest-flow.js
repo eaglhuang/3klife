@@ -644,7 +644,8 @@ async function main() {
       // C5（checks）：換季彈窗 2 則以上時「略過全部」鈕出現，點後全部收起。必須在 dismissSeasonPopups 逐則關閉之前檢查
       if (groups.has('checks')) {
         await checkpoint('c5-season-skip-all', '換季彈窗 2 則以上時「略過全部」出現，點後全部收起', async () => {
-          const POPUP_RE = /三國小報|季度戰報|季報/;
+          // 「季報信箱」是大廳右下角常駐入口（跳過全部後仍在），不是彈窗，排除；換季後的隨機事件選擇彈窗（如「幕中來客」）也不屬於略過全部的範圍
+          const POPUP_RE = /三國小報|季度戰報|季報(?!信箱)/;
           if (!(await hasText('^略過全部$')) && !/略過全部/.test(await allText())) {
             return { status: 'SKIP', detail: '本次換季沒有露出「略過全部」（彈窗未達 2 則，或 #3321 未在此建置）' };
           }
