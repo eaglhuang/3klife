@@ -1935,10 +1935,15 @@ export class LobbyScene extends Component {
     private async _mountAcademyFlow(): Promise<void> {
         // 任務／獎勵／劇情／物品定義表只在這支載入（原本只有開結緣畫面才載）；入學走 task.accept 要有 ACADEMY_36，否則回 E350。重複呼叫不會重載
         await services().loadBloodlineRuleTables();
+        // 打斷彈窗的戰法選項要顯示戰法名，先載戰法庫（與學府結業共用快取）
+        await this._ensureTacticNames();
         const session = services().session;
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
+            mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+            onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
             apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),

@@ -41,3 +41,59 @@ export function attackVfxFor(troopType: string | null | undefined): AttackVfx {
   const kind = KIND_BY_STYLE[style];
   return { kind, effectId: kind === 'arrow' ? 'proj_arrow' : ATTACK_SLASH_EFFECT_ID, style, shots: ATTACK_SHOTS[style] };
 }
+
+/**
+ * 命中形狀的資料欄位（attack-vfx.json 兵種區段）。弓兵釘入震顫、騎兵放射塵；刀劍、長槍沿用既有形狀，不填。
+ * 缺欄位或數值不合理時用 HIT_SHAPE_DEFAULTS，不因此漏播。
+ */
+export interface HitShapeData {
+  impactShakePx?: unknown;
+  impactShakeSec?: unknown;
+  radialDustPuffs?: unknown;
+  radialDustLenPx?: unknown;
+}
+
+export const HIT_SHAPE_DEFAULTS = { shakePx: 0, shakeSec: 0.14, radialDustPuffs: 0, radialDustLenPx: 56 } as const;
+
+/** 暴擊命中時形狀放大的倍數（以一般命中為 1）。 */
+export const CRIT_SIZE_MUL = 1.2;
+
+export interface HitShape {
+  kind: AttackVfxKind;
+  /** 釘入震顫的最大位移（畫面像素）；0 為不震。 */
+  shakePx: number;
+  shakeSec: number;
+  /** 放射塵團數（騎兵撞擊）；0 為不放。 */
+  radialDustPuffs: number;
+  radialDustLenPx: number;
+  /** 形狀放大倍數：一般 1，暴擊 CRIT_SIZE_MUL。 */
+  sizeMul: number;
+  crit: boolean;
+}
+
+function finiteOr(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : fallback;
+}
+
+/** 依兵種與是否暴擊決定命中形狀；資料缺欄位時逐項用預設。 */
+export function hitShapeFor(troopType: string | null | undefined, crit: boolean, data?: HitShapeData | null): HitShape {
+  return {
+    kind: attackVfxFor(troopType).kind,
+    shakePx: finiteOr(data?.impactShakePx, HIT_SHAPE_DEFAULTS.shakePx),
+    shakeSec: finiteOr(data?.impactShakeSec, HIT_SHAPE_DEFAULTS.shakeSec),
+    radialDustPuffs: Math.floor(finiteOr(data?.radialDustPuffs, HIT_SHAPE_DEFAULTS.radialDustPuffs)),
+    radialDustLenPx: finiteOr(data?.radialDustLenPx, HIT_SHAPE_DEFAULTS.radialDustLenPx),
+    sizeMul: crit ? CRIT_SIZE_MUL : 1,
+    crit,
+  };
+}
+
+/**
+ * 弓箭釘入後的震顫位移（畫面像素）。elapsedSec 為釘入後經過的秒數，震幅隨時間遞減，超過 shakeSec 即停。
+ * seed 讓不同支箭的震向不同。
+ */
+export function impactShakeOffset(elapsedSec: number, shakePx: number, shakeSec: number, seed: number): { x: number; y: number } {
+  if (!(shakePx > 0) || !(shakeSec > 0) || !(elapsedSec >= 0) || elapsedSec > shakeSec) return { x: 0, y: 0 };
+  const k = 1 - elapsedSec / shakeSec;
+  return { x: Math.sin(elapsedSec * 90 + seed) * shakePx * k, y: Math.cos(elapsedSec * 70 + seed) * shakePx * k * 0.5 };
+}

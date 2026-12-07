@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { BattleTutorialHint } from '../assets/scripts/battle/views/BattleTutorialHint';
+import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 import { EVENT_NAMES, Faction, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
 import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
@@ -142,5 +142,27 @@ export function createBattleCoachSuite(): TestSuite {
   assert.contains(src,'if (!covered && blocks) obstacles.push(r)');
   assert.contains(src,'visit(child, covered || blocks)');
  });
+ suite.test('教學浮窗展開時敵軍橫幅排隊（只留最新一則），收起後補上；收起時直接顯示', () => {
+  const banner = (text: string) => ({ type: 'banner' as const, item: { text, duration: 3 } });
+  let st = INITIAL_LANE_BANNER_QUEUE;
+  // 浮窗收起：橫幅直接顯示
+  let r = stepLaneBannerQueue(st, banner('第 1 路來襲')); assert.equals('第 1 路來襲', r.show?.text ?? null); st = r.state;
+  // 浮窗展開：橫幅不顯示，排隊
+  st = stepLaneBannerQueue(st, { type: 'card', open: true }).state;
+  r = stepLaneBannerQueue(st, banner('第 2 路來襲')); assert.equals(null, r.show); st = r.state;
+  // 連續兩則：只留最新一則（舊的已過時）
+  r = stepLaneBannerQueue(st, banner('第 3 路來襲')); assert.equals(null, r.show); st = r.state;
+  assert.equals('第 3 路來襲', st.pending?.text ?? null);
+  // 浮窗收起（含縮成頁籤）：補上排隊中的橫幅，並清空佇列
+  r = stepLaneBannerQueue(st, { type: 'card', open: false }); assert.equals('第 3 路來襲', r.show?.text ?? null);
+  assert.equals(null, r.state.pending); assert.isFalse(r.state.cardOpen);
+  // 收起時沒有排隊：不顯示任何東西
+  assert.equals(null, stepLaneBannerQueue(r.state, { type: 'card', open: false }).show);
+  // 重複通知展開不會清掉排隊
+  st = stepLaneBannerQueue({ cardOpen: false, pending: null }, { type: 'card', open: true }).state;
+  st = stepLaneBannerQueue(st, banner('第 4 路來襲')).state;
+  assert.equals('第 4 路來襲', stepLaneBannerQueue(stepLaneBannerQueue(st, { type: 'card', open: true }).state, { type: 'card', open: false }).show?.text ?? null);
+ });
+
  return suite;
 }
