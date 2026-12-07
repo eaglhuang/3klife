@@ -94,3 +94,13 @@ export function firstVisitHintRect(parentW: number, parentH: number, config: Fir
     const h = parentH * l.heightRatio;
     return { x: parentW * l.anchorX - w / 2, y: parentH * l.bottomRatio, w, h };
 }
+
+/**
+ * 略過鈕的點擊區：貼在氣泡右側，高度取氣泡高的 80%（812x375 時約 48px，達到約 44px 的觸控下限）。
+ * 寬度 20%、距右邊 8px 不變。全部由氣泡比例算出，不寫死像素。
+ */
+export function firstVisitSkipRect(bubble: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number } {
+    const w = bubble.w * 0.2;
+    const h = bubble.h * 0.8;
+    return { x: bubble.x + bubble.w - w - 8, y: bubble.y + (bubble.h - h) / 2, w, h };
+}

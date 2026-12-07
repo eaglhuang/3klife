@@ -8,7 +8,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     DEFAULT_FIRST_VISIT_HINT_CONFIG, FRESH_FIRST_VISIT_HINT, advanceFirstVisitHint, currentFirstVisitHintStep,
-    firstVisitHintRect, loadFirstVisitHint, normalizeFirstVisitHintState, saveFirstVisitHint, skipFirstVisitHint,
+    firstVisitHintRect, firstVisitSkipRect, loadFirstVisitHint, normalizeFirstVisitHintState, saveFirstVisitHint, skipFirstVisitHint,
 } from '../assets/scripts/ui/life/LifeFirstVisitHint';
 import type { HintStorage } from '../assets/scripts/ui/life/LifeFirstVisitHint';
 
@@ -120,6 +120,18 @@ export function createLifeFirstVisitHintSuite(): TestSuite {
             assert.isTrue(r.y + r.h <= h, `上邊溢出 ${w}x${h}`);
             assert.isTrue(r.h > 0 && r.w > 0);
         }
+    });
+
+    suite.test('略過鈕點擊區：812x375 高度至少 44px，且落在氣泡內、不超出右邊', () => {
+        for (const [w, h] of [[812, 375], [1920, 1080]]) {
+            const bubble = firstVisitHintRect(w, h, cfg);
+            const skip = firstVisitSkipRect(bubble);
+            assert.isTrue(skip.x >= bubble.x && skip.y >= bubble.y, `略過鈕溢出氣泡左下 ${w}x${h}`);
+            assert.isTrue(skip.x + skip.w <= bubble.x + bubble.w, `略過鈕溢出氣泡右邊 ${w}x${h}`);
+            assert.isTrue(skip.y + skip.h <= bubble.y + bubble.h, `略過鈕溢出氣泡上緣 ${w}x${h}`);
+        }
+        const small = firstVisitSkipRect(firstVisitHintRect(812, 375, cfg));
+        assert.isTrue(small.h >= 44, `812x375 略過鈕高度 ${small.h} 不足 44px`);
     });
 
     return suite;
