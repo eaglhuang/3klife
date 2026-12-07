@@ -225,6 +225,29 @@ async function main() {
     const DEPLOY_RE = '^(BtnSortie|BtnStartBattle|BtnDeploy|BtnConfirmDeploy|BtnConfirmSortie|BtnStart|BtnGo|BtnNextDispatchGeneral|BtnScoutSortie|QuickSortieCommand)$';
     const CONFIRM_RE = '^(返回首頁|確定|繼續|返回大廳|回大廳|返回|領取|下一步|關閉|完成|確認|OK)$';
     const clickConfirm = async () => (await rm.tryClick({ text: CONFIRM_RE, button: true }).catch(() => null)) || (await rm.tryClick({ text: CONFIRM_RE }).catch(() => null));
+    // 季報（季度戰報）與季末「三國小報」會蓋住大廳（int-1207 實跑診斷）。推進一季後與每個大廳操作前呼叫，最多 3 輪，沒有就略過。
+    const SEASON_CLOSE_SPECS = [
+      { name: '^btnClose$', button: true },
+      { text: '^進入第\s*\d+\s*年\s*\d+\s*季$', button: true },
+      { text: '^X$', button: true },
+      { text: '^X$' },
+    ];
+    const dismissSeasonPopups = async () => {
+      let closed = 0;
+      for (let i = 0; i < 3; i++) {
+        let hit = null;
+        for (const spec of SEASON_CLOSE_SPECS) {
+          if (await rm.tryClick(spec).catch(() => null)) { hit = JSON.stringify(spec); break; }
+        }
+        if (!hit && /三國小報/.test(await allText())) { await tapCenter('關閉三國小報'); hit = 'tap-news'; }
+        if (!hit) break;
+        closed++;
+        summary.clicks.push({ t: ts(), step: stepName, what: 'dismiss-season-popup', hit });
+        note('dismissSeasonPopups closed ' + hit);
+        await sleep(1200);
+      }
+      return closed;
+    };
     const OPEN = ['BtnIntroNext', 'BtnCloseOpeningLetter', 'BtnShowcaseNext', 'GachaPullResult_close', 'BtnYouthPick0', 'BtnNextTutorial', 'OpeningOfferDecline', 'BtnRankUnlockOk'];
     const backToLobby = async () => {
       for (let i = 0; i < 4 && (await scene()) !== 'LobbyScene'; i++) {
@@ -480,12 +503,14 @@ async function main() {
       }
       if (!clickedNext) { await dumpScreen('09-next-season-missing'); throw new Error('找不到「推進一季」按鈕'); }
       await sleep(3000);
+      await dismissSeasonPopups();
       await shot(pg, '09-after-next-season');
       return { scene: await scene(), clearedPopups };
     });
 
     // 10. 下一季後再次出陣，確認能進戰場
     await step('10-second-sortie-enters-battle', async () => {
+      await dismissSeasonPopups();
       const dock = await rm.click({ ucuf: 'lobby-hall-screen.dock-sortie' }, '底欄「出征」(第二次)');
       await sleep(1200);
       await rm.click({ name: '^BtnSub', text: '戰場', button: true }, '子選單「戰場」(第二次)');
@@ -550,6 +575,7 @@ async function main() {
       }
       const pe0 = summary.pageErrors.length;
       await sleep(4000);
+      await dismissSeasonPopups();
       await shot(pg, '13-season2-after-advance');
       const texts = await allText();
       const reportShown = /季報|季結|戰報|季度|本季|年終/.test(texts);
@@ -560,6 +586,7 @@ async function main() {
 
     // 14. 第二季後大廳底欄「出征」仍可真滑鼠點到
     await step('14-lobby-dock-clickable-after-season2', async () => {
+      await dismissSeasonPopups();
       for (let i = 0; i < 6; i++) { if (!(await clickConfirm())) break; await sleep(1000); }
       await sleep(1500);
       const dock = await present({ ucuf: 'lobby-hall-screen.dock-sortie' });
@@ -574,6 +601,7 @@ async function main() {
 
     // 15. 生活圈「出去逛逛」入口（輔助，不影響核心判定）
     await step('15-life-street-entry-visible', async () => {
+      await dismissSeasonPopups();
       const t = await allText();
       const visible = /出去逛逛/.test(t);
       await shot(pg, '15-lobby-street-check');
@@ -602,6 +630,7 @@ async function main() {
 
       // 15b-1 進生活圈：優先「生活」，其次「出去逛逛」（步驟 15 若已進大街則直接記錄）
       await optional('15b-life-enter', async () => {
+      await dismissSeasonPopups();
         if (/雜貨鋪|市井大街|街坊大街/.test(await allText())) { entry('生活圈', '已在大街', { via: 'step15' }); return { via: 'already' }; }
         const via = (await clickText(LIFE_ENTER_RE)) ? '生活' : ((await clickText(STREET_RE)) ? '出去逛逛' : null);
         if (!via) {
@@ -641,6 +670,7 @@ async function main() {
 
       // 15b-3 雜貨鋪買一件：進店 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
       await optional('15b-life-grocery-buy', async () => {
+      await dismissSeasonPopups();
         const shop = await clickText('^雜貨鋪$');
         if (!shop) {
           await shot(pg, '15b-grocery-missing');
@@ -674,6 +704,7 @@ async function main() {
 
       // 15b-4 看市集：掛單看板有列「掛單／買家／行情」，或顯示「市集今天很安靜」
       await optional('15b-life-market', async () => {
+      await dismissSeasonPopups();
         const hit = await clickText('^(市集|掛單看板|看市集|市集看板)$');
         if (hit) await sleep(1500);
         await shot(pg, '15b-market');
@@ -698,6 +729,7 @@ async function main() {
 
       // 15b-6 回大廳
       await optional('15b-life-back-lobby', async () => {
+      await dismissSeasonPopups();
         for (let i = 0; i < 4 && (await scene()) !== 'LobbyScene'; i++) {
           if (!(await clickText(BACK_RE))) break;
           await sleep(1500);
@@ -718,6 +750,7 @@ async function main() {
     // 16. 武將血脈（傳承）分頁（輔助）
     await step('16-general-detail-bloodline-tab', async () => {
       const r = { found: false };
+      await dismissSeasonPopups();
       await clickText('^(返回大廳|返回|返回首頁)$');
       await sleep(1500);
       const gen = await clickText('^武將$');
