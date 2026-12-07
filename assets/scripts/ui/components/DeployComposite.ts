@@ -53,6 +53,7 @@ import { UCUFLogger, LogLevel } from '../../core/utils/UCUFLogger';
 import { TurnBannerComposite } from './TurnBannerComposite';
 import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
 import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
+import { BattleBannerSlot } from '../../battle/shared/BattleBannerSlot';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
 import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
@@ -95,6 +96,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private hintLabel: Label | null = null;
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
+  private bannerSlot: BattleBannerSlot<Color> | null = null;
   private enemyThinking: EnemyThinkingComposite | null = null;
   private needDeployHint: NeedDeployHintComposite | null = null;
 
@@ -289,15 +291,25 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     // 改走優先序登記簿（勝敗 ＞ 招式名 ＞ 回合 ＞ 提示，PROG-2-10331）：提示條自己訂閱，高層開播就讓路
     // 招式名橫幅（較高層）還在播：回合橫幅等它播完再出，兩條不互蓋；占用時間連等待一起算，提示條照樣讓路
     const arb = battleOverlayArbiter();
-    const waitMs = arb.startDelayMs(layer, Date.now());
-    arb.claim(layer, Date.now(), waitMs + turnBannerVisibleSeconds(durationSec) * 1000);
+    const now = Date.now();
+    const waitMs = arb.startDelayMs(layer, now);
+    // 共用節點單格排隊（BattleBannerSlot）：新橫幅取代尚未播出的舊橫幅；舊計時器 token 不符就不播，不會把舊文字蓋回去
+    const slot = (this.bannerSlot ??= new BattleBannerSlot<Color>());
+    const plan = slot.offer({ layer, text, color, durationSec }, now, waitMs);
+    if (!plan) return; // 待播的勝敗橫幅還在，回合橫幅不播
+    arb.claim(layer, now, plan.delayMs + turnBannerVisibleSeconds(durationSec) * 1000);
     const banner = this.turnBanner;
-    if (waitMs <= 0) { void banner.show(text, color, durationSec); return; }
-    this.scheduleOnce(() => {
-      if (!banner.isValid || arb.blockerOf(layer, Date.now()) === 'result') return; // 等待期間勝敗橫幅已出現就不再補播回合橫幅
+    const playPending = (): void => {
+      const item = slot.take(plan.token, Date.now());
+      if (!item || !banner.isValid) return;
       banner.node.setSiblingIndex(banner.node.parent!.children.length - 1);
-      void banner.show(text, color, durationSec);
-    }, waitMs / 1000);
+      void banner.show(item.text, item.color, item.durationSec);
+    };
+    if (plan.delayMs <= 0) { playPending(); return; }
+    this.scheduleOnce(() => {
+      if (arb.blockerOf(layer, Date.now()) === 'result') { slot.take(plan.token, Date.now()); return; } // 等待期間勝敗橫幅已出現就不再補播回合橫幅
+      playPending();
+    }, plan.delayMs / 1000);
   }
 
   /** 敵方回合「敵軍行動中…」細帶：與回合橫幅同樣掛在戰場 UI 根上（PROG-2-1891） */
