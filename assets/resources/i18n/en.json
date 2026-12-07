@@ -3605,6 +3605,7 @@
   "life.street_first.not_target": "{0} is busy, not who we are looking for.",
   "life.street_entry.label": "Go Out",
   "life.street_entry.locked_hint": "Win your first battle to stroll the town streets.",
+  "life.street_entry.locked_season": "The town streets open up in season {0}.",
   "life.street_entry.not_target": "{0} is busy, not who we are looking for.",
   "life.find.name.zhangfei": "Zhang Fei",
   "life.find.name.zhugeliang": "Zhuge Liang",

@@ -166,7 +166,7 @@ export class LifeStreetEntryButton extends Component {
         // 跟著大廳層級：別的面板被拉到前面時，鈕就被蓋在下面
         const want = Math.min(this.canvas.children.length - 1, hall!.getSiblingIndex() + 1);
         if (this.node.getSiblingIndex() !== want) this.node.setSiblingIndex(want);
-        const open = streetEntryState(this.facts()).open;
+        const open = currentStreetEntryState().open;
         if (!force && open === this.lastOpen) return;
         this.lastOpen = open;
         this.gateIcon.active = open;
@@ -184,10 +184,10 @@ export class LifeStreetEntryButton extends Component {
     }
 
     private onTap(): void {
-        const state = streetEntryState(this.facts());
+        const state = currentStreetEntryState();
         const s = services();
         if (!state.open) {
-            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey), duration: 3 });
+            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey, ...state.lockedHintArgs), duration: 3 });
             return;
         }
         void this.openStreet();

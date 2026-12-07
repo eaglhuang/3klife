@@ -105,7 +105,7 @@ export class LifeProtoEntry {
         const state = currentStreetEntryState();
         const s = services();
         if (!state.open) {
-            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey), duration: 3 });
+            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey, ...state.lockedHintArgs), duration: 3 });
             return;
         }
         LifeProtoEntry.open(canvas);
