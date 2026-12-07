@@ -4,9 +4,11 @@
  *
  * Unity 對照：EditMode Test，只驗純邏輯，不開 Scene。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
-    SEASON_POPUP_ORDER, SEASON_POPUP_SKIPPABLE, SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind,
+    SEASON_POPUP_ORDER, SEASON_POPUP_SKIPPABLE, SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, skipButtonNeedsRaise, type SeasonPopupKind,
 } from '../assets/scripts/core/systems/SeasonPopupQueue';
 
 export function createSeasonPopupQueueSuite(): TestSuite {
@@ -135,6 +137,23 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         queue.done();
         assert.equals(JSON.stringify(['decision-event']), JSON.stringify(queue.pendingKinds()));
         assert.isFalse(canOfferSkipAll(queue));
+    });
+
+    suite.test('略過全部鈕要在宿主最上層：後面還有彈窗節點就要拉回（實跑 C5 被季報遮罩蓋住）', () => {
+        assert.isTrue(skipButtonNeedsRaise(50, 54), '按鈕後面接著 backdrop、季報、今日三事、提示：要拉');
+        assert.isTrue(skipButtonNeedsRaise(0, 2));
+        assert.isFalse(skipButtonNeedsRaise(53, 54), '已在最後一個：不再動，避免每次新增子節點都重排');
+        assert.isFalse(skipButtonNeedsRaise(0, 0), '宿主沒有子節點：不動');
+    });
+
+    suite.test('略過全部鈕接線：彈窗開啟後與新增子節點時都會拉回最上層', () => {
+        const root = path.resolve(__dirname, '..');
+        const button = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonPopupSkipButton.ts'), 'utf8');
+        const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(/host\.on\(Node\.EventType\.CHILD_ADDED, this\.raise, this\)/.test(button), '按鈕要監聽宿主新增子節點');
+        assert.isTrue(/host\.off\(Node\.EventType\.CHILD_ADDED|_host\.off\(Node\.EventType\.CHILD_ADDED/.test(button), '銷毀時要解除監聽');
+        assert.isTrue(/const stepDone = runStep\(entry\.kind\);[\s\S]{0,200}this\._seasonSkipButton\.raise\(\);/.test(lobby), '佇列每則彈窗開啟後要再拉回按鈕');
+        assert.isTrue(/else this\._seasonSkipButton\.raise\(\)/.test(lobby), '季報 UIManager.open 完成後要再拉回按鈕');
     });
 
     return suite;

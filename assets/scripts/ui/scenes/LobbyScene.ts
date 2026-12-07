@@ -7974,7 +7974,7 @@ export class LobbyScene extends Component {
                 // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
                 this._seasonFlowPending = true;
                 // 開啟失敗（例如面板控制器拋錯）要留 warn 並照常走後續流程，不能變成未處理的 pageerror 把季報佇列卡住
-                void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) resolve(); }, (error) => {
+                void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) resolve(); else this._seasonSkipButton.raise(); }, (error) => {
                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
                     resolve();
                 });
@@ -7996,7 +7996,10 @@ export class LobbyScene extends Component {
                 for (let entry = queue.next(); entry; entry = queue.next()) {
                     this._seasonPopupCloser = null;
                     this._refreshSeasonSkipAll();
-                    await runStep(entry.kind);
+                    const stepDone = runStep(entry.kind);
+                    // 彈窗剛掛上或拉到最前面：略過全部鈕再拉回最上層，不然被彈窗遮罩蓋住點不到
+                    this._seasonSkipButton.raise();
+                    await stepDone;
                     queue.done();
                 }
             };

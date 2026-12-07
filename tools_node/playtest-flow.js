@@ -612,7 +612,37 @@ async function main() {
             return { status: 'SKIP', detail: '本次換季沒有露出「略過全部」（彈窗未達 2 則，或 #3321 未在此建置）' };
           }
           const before = (await allText()).match(POPUP_RE);
-          if (!(await clickText('^略過全部$'))) return { status: 'FAIL', detail: '看見「略過全部」文字但真滑鼠點不到' };
+          if (!(await clickText('^略過全部$'))) {
+            // 點不到時補足診斷：命中檢查的阻擋者、按鈕節點狀態與同層節點順序，供查「被誰蓋住」
+            const blockedNow = rm.takeBlocked();
+            const diag = await pg.evaluate(() => {
+              const cc = window.cc;
+              let hit = null;
+              const stack = [cc.director.getScene()];
+              while (stack.length) {
+                const n = stack.pop();
+                if (!n.active) continue;
+                if (n.name === 'SeasonPopupSkipButton') { hit = n; break; }
+                for (let i = n.children.length - 1; i >= 0; i--) stack.push(n.children[i]);
+              }
+              if (!hit) return { found: false };
+              const ut = hit.getComponent('cc.UITransform');
+              const p = hit.worldPosition;
+              const par = hit.parent;
+              return {
+                found: true,
+                activeInHierarchy: hit.activeInHierarchy,
+                size: ut ? `${ut.contentSize.width}x${ut.contentSize.height}` : null,
+                world: `${Math.round(p.x)},${Math.round(p.y)}`,
+                parent: par ? par.name : null,
+                siblingIndex: hit.getSiblingIndex(),
+                siblingsAfter: par ? par.children.slice(hit.getSiblingIndex() + 1).map((c) => `${c.name}${c.active ? '' : '(off)'}`) : [],
+                visible: window.__rm.frame(),
+              };
+            }).catch((e) => ({ err: String(e) }));
+            note('C5 diag ' + JSON.stringify({ blockedNow, diag }));
+            return { status: 'FAIL', detail: `看見「略過全部」文字但真滑鼠點不到：${blockedNow.join('；') || '(無阻擋紀錄)'}；節點 ${JSON.stringify(diag)}` };
+          }
           await sleep(1500);
           const after = await allText();
           if (/略過全部/.test(after)) return { status: 'FAIL', detail: '點「略過全部」後按鈕仍在' };
@@ -628,6 +658,8 @@ async function main() {
     // 10. 下一季後再次出陣，確認能進戰場
     await step('10-second-sortie-enters-battle', async () => {
       await dismissSeasonPopups();
+      // 換季後可能跳出要玩家選擇的隨機事件（如「軍中索酒」）：它蓋住整個大廳（SeasonEventHost 擋輸入），不先選掉底欄「出征」點不到
+      if (await dismissEventPopups()) await dismissSeasonPopups();
       const dock = await rm.click({ ucuf: 'lobby-hall-screen.dock-sortie' }, '底欄「出征」(第二次)');
       await sleep(1200);
       await rm.click({ name: '^BtnSub', text: '戰場', button: true }, '子選單「戰場」(第二次)');
@@ -646,6 +678,10 @@ async function main() {
 
     // 11. 第二次戰鬥結束後按「再來一場」
     await step('11-rematch-again', async () => {
+      // 第二次出征沒進戰場就不用等 7 分鐘：直接報出真正原因（上一步已記錄）
+      if ((await scene()) !== 'BattleScene' && !summary.steps.some((x) => x.name === '10-second-sortie-enters-battle' && x.ok)) {
+        throw new Error('第二次出征未成功進入戰場（見步驟 10），無結算畫面可再來一場');
+      }
       const t0 = Date.now();
       let autoP = false;
       while (Date.now() - t0 < 420000) {

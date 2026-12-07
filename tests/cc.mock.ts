@@ -112,7 +112,7 @@ export class Node {
     /** 測試用：場景根（mock 不建場景，恆為 null） */
     declare scene: any;
     inverseTransformPoint(out: any, _p: any): any { return out ?? new Vec3(); }
-    static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
+    static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', CHILD_ADDED: 'child-added', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
     public children: Node[] = [];
     get components(): any[] { return this._components; }
     destroyAllChildren(): void { /* mock */ }

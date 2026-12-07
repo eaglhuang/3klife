@@ -145,3 +145,12 @@ export function planSeasonFrontPopups(input: { readonly showMissionStack: boolea
 export function canOfferSkipAll(queue: SeasonPopupQueue): boolean {
     return queue.skippableCount() >= 2;
 }
+
+/**
+ * 按鈕要不要再拉到最上層：不在宿主最後一個子節點就要拉。
+ * 換季彈窗（季報走 UIManager、小報與任務回報疊自己掛）都是按鈕露出之後才掛上或拉到最前面，
+ * 不拉的話按鈕被彈窗的全螢幕遮罩蓋住：看得到字、真滑鼠點不到（int-1207 實跑 C5）。
+ */
+export function skipButtonNeedsRaise(siblingIndex: number, siblingCount: number): boolean {
+    return siblingCount > 0 && siblingIndex !== siblingCount - 1;
+}
