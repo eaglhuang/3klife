@@ -208,6 +208,60 @@ export function createBattleSupportRowSuite(): TestSuite {
         assert.isTrue(l.rowHeight <= 72, '底排高度應約 64～72px');
     });
 
+    suite.test('空槽收合：未編入的槽只留 emptySlotPx 寬的小圖示，釋放的寬全給已編入的槽（PROG-2-10919）', () => {
+        const m = { rowWidthUnits: 1920 - CFG.leftInset - CFG.rightInset, visibleHeightUnits: 1080, screenHeightPx: 1080, unitsPerPx: 1 };
+        const base = supportRowLayout(CFG, m);
+        // 只有軍師槽已編入：三個空槽各 40px，軍師槽獨占剩餘寬
+        const onlyStrategist = supportRowLayout(CFG, m, [true, false, false, false]);
+        assert.equals(CFG.emptySlotPx, onlyStrategist.slots[1].width);
+        assert.equals(CFG.emptySlotPx, onlyStrategist.slots[3].width);
+        assert.isTrue(Math.abs(onlyStrategist.slots[3].x + onlyStrategist.slots[3].width - m.rowWidthUnits) < 0.01, '已編入槽應撐滿剩餘寬');
+        assert.isTrue(onlyStrategist.slots[0].width > base.slots[0].width * 2, '空槽收合後已編入槽應明顯變寬');
+        // 空槽不重疊、順序固定
+        for (let i = 1; i < 4; i++) assert.isTrue(onlyStrategist.slots[i].x >= onlyStrategist.slots[i - 1].x + onlyStrategist.slots[i - 1].width, '空槽收合後槽重疊');
+        // 空槽的小圖示置中且在槽內
+        const icon = onlyStrategist.emptyIcon;
+        assert.isTrue(icon.x >= 0 && icon.x + icon.width <= CFG.emptySlotPx + 0.01 && icon.y >= 0 && icon.y + icon.height <= onlyStrategist.rowHeight + 0.01, '空槽圖示超出槽');
+        // 全部已編入 == 舊行為（省略 filled 參數）
+        const allFilled = supportRowLayout(CFG, m, [true, true, true, true]);
+        assert.equals(JSON.stringify(base.slots), JSON.stringify(allFilled.slots));
+        assert.equals(base.mode, allFilled.mode);
+        // 全部空槽：四個 40px 小圖示左側排列，不撐破容器
+        const allEmpty = supportRowLayout(CFG, m, [false, false, false, false]);
+        assert.isTrue(allEmpty.slots.every((r) => Math.abs(r.width - CFG.emptySlotPx) < 0.01), '全空時每槽應為小圖示寬');
+        assert.isTrue(allEmpty.slots[3].x + allEmpty.slots[3].width <= m.rowWidthUnits + 0.01);
+        // 812×375：空槽收合後已編入槽仍落在正確版型
+        const phone = supportRowLayout(CFG, { rowWidthUnits: 1080 * 812 / 375 - CFG.leftInset - CFG.rightInset, visibleHeightUnits: 1080, screenHeightPx: 375, unitsPerPx: 1080 / 375 }, [true, false, true, false]);
+        assert.isTrue(phone.slots[0].width > 0 && phone.slots[2].width > 0);
+        assert.isTrue(Math.abs(CFG.emptySlotPx * 1080 / 375 - phone.slots[1].width) < 0.01, "812 空槽寬");
+    });
+
+    suite.test('空槽寬度來自資料檔 emptySlotPx（數值由資料決定，壞值退回預設 44 觸控下限）', () => {
+        assert.equals(44, json('assets/resources/data/battle-support-row.json').emptySlotPx);
+        assert.equals(44, parseBattleSupportRowConfig({ emptySlotPx: -3 }).emptySlotPx);
+        assert.equals(56, parseBattleSupportRowConfig({ emptySlotPx: 56 }).emptySlotPx);
+    });
+
+    suite.test('窄容器夾限：容器寬不足以放下空槽時，槽寬不為負、不超出容器（PROG-2-10919 必修）', () => {
+        const narrow = (rowWidth: number, filled?: boolean[]) => supportRowLayout(CFG, { rowWidthUnits: rowWidth, visibleHeightUnits: 1080, screenHeightPx: 1080, unitsPerPx: 1 }, filled);
+        // 容器寬 50 < 三個空槽合計（3×44=132）：已編入槽寬不得為負
+        const tight = narrow(50, [true, false, false, false]);
+        for (const w of tight.slots.map((r) => r.width)) assert.isTrue(w >= 0, `槽寬為負：${w}`);
+        assert.isTrue(tight.slotWidth >= 0 && tight.strategistWidth >= 0, '一般槽／軍師槽寬不得為負');
+        const tightEnd = tight.slots[3].x + tight.slots[3].width;
+        assert.isTrue(tightEnd <= 50 + 0.01, `槽超出容器：${tightEnd}`);
+        // 容器寬 0 與全部空槽：全部非負，且不超出容器
+        const zero = narrow(0, [false, false, false, false]);
+        assert.isTrue(zero.slots.every((r) => r.width >= 0 && r.x >= 0), '容器寬 0 時槽不得為負');
+        const allEmptyTight = narrow(60, [false, false, false, false]);
+        assert.isTrue(allEmptyTight.slots.every((r) => r.width >= 0), '全空窄容器槽寬不得為負');
+        assert.isTrue(allEmptyTight.slots[3].x + allEmptyTight.slots[3].width <= 60 + 0.01, '全空窄容器超出容器');
+        // 負的容器寬（上游算錯時）也要夾到 0
+        const negative = narrow(-20, [true, false, true, false]);
+        assert.isTrue(negative.slots.every((r) => r.width >= 0), '負容器寬時槽寬不得為負');
+        assert.isTrue(negative.mode === 'avatar', '極窄容器應落到僅頭像版');
+    });
+
     suite.test('軍師槽放主將：職稱為「主將」、縮寫不沿用「軍」，一般軍師槽仍為軍師', () => {
         const cmd = buildSupportSlotView(tr, { role: 'strategist', general: GUAN, commander: true, environmentText: '平原 +20%' });
         assert.equals('主將', cmd.title);
