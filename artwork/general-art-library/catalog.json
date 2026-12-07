@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-07",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -1364,8 +1364,8 @@
       "uid": "xiao-qiao",
       "name": "小喬",
       "standing": {
-        "activeVersion": "0003",
-        "status": "asset-imported",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -1384,12 +1384,20 @@
             "sha256": "859b0051c20ce32a2bf56fb58d1d20bcc4519516b1ac68199d27dc5cab939cf8",
             "canvas": "1024x1536 RGBA",
             "note": "重建女性品質基準；藍色水系、雙扇與原角色識別保留。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/xiao_qiao__小喬__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "ba5ac7ea7b8c17a82dce3fc72208642156564970faddc5591060efb52621adce",
+            "canvas": "1024x1536 RGBA",
+            "note": "PM 核准候選；延續小喬雙髻、雙扇與水藍系角色識別，完整全身靜態立繪。"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0003",
-        "status": "asset-imported",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
           {
@@ -1423,12 +1431,21 @@
             "weaponClass": "paired hand fans",
             "sourceStanding": "standing/xiao_qiao__小喬__standing_0003.png",
             "note": "同一套重建服裝的雙扇戰鬥舞姿；透明通道已確認，尚未驗證遊戲內顯示。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/xiao_qiao__小喬__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "ea61d635cc7bbc61e75b7543d47e9b4fedb309f39561bd33e5dae4902d42be5c",
+            "canvas": "1024x1536 RGBA",
+            "note": "PM 核准候選；與靜態立繪保持同臉、髮型與服裝，雙扇動勢清楚。",
+            "sourceStanding": "standing/xiao_qiao__小喬__standing_0004.png"
           }
         ]
       },
       "bust": {
-        "activeVersion": "0001",
-        "status": "asset-imported",
+        "activeVersion": "0002",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -1444,12 +1461,21 @@
               "width": 900,
               "height": 1000
             }
+          },
+          {
+            "version": "0002",
+            "file": "busts/xiao_qiao__小喬__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "f9dbfb52e28e8152172b4835bd8f348b5c0f28333ecebc6b92591e9d7e421e52",
+            "canvas": "900x1000 RGBA",
+            "note": "PM 核准候選；保持同批角色造型，頭肩三分之四角度並保留完整胸部底線。",
+            "sourceStanding": "standing/xiao_qiao__小喬__standing_0004.png"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0004",
-        "status": "asset-imported",
+        "activeVersion": "0005",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -1487,6 +1513,15 @@
               "height": 720
             },
             "createdAt": "2026-11-22"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/xiao_qiao__小喬__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "036b05f0cb16dd02e2c65e732198c9e9b05ec1107bcdf4ea25a54fe9efa77e6a",
+            "canvas": "720x720 RGBA",
+            "note": "PM 核准候選；頭部輪廓約 60–62%，依 PM 核准例外完整保留小喬髮型與頭飾。",
+            "sourceBust": "busts/xiao_qiao__小喬__bust_0002.png"
           }
         ]
       },
