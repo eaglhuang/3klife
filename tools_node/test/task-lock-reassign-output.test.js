@@ -124,10 +124,17 @@ async function main() {
   assert.strictEqual(r.reassignLines.length, 0);
 
   // 6. two concurrent reserves of the same fresh id => distinct ids, one warned
-  const [x, y] = await Promise.all([
-    runCliAsync(['reserve', 'ZZ-9-0900', 'agent-x']),
-    runCliAsync(['reserve', 'ZZ-9-0900', 'agent-y']),
-  ]);
+  // The id fence is fail-fast by design: the loser of the fence race gets
+  // TASK_ID_RESERVATION_BUSY and must retry, exactly as a real agent would.
+  const reserveWithBusyRetry = async (agent) => {
+    let result = await runCliAsync(['reserve', 'ZZ-9-0900', agent]);
+    for (let attempt = 0; attempt < 5 && result.status !== 0 && /reservation busy/.test(result.stderr); attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      result = await runCliAsync(['reserve', 'ZZ-9-0900', agent]);
+    }
+    return result;
+  };
+  const [x, y] = await Promise.all([reserveWithBusyRetry('agent-x'), reserveWithBusyRetry('agent-y')]);
   assert.strictEqual(x.status, 0, x.stderr);
   assert.strictEqual(y.status, 0, y.stderr);
   assert.notStrictEqual(x.json.assignedId, y.json.assignedId);
