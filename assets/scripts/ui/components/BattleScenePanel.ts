@@ -25,6 +25,7 @@ import { ActionCommandComposite } from './ActionCommandComposite';
 import type { BattleHUD } from './BattleHUD';
 import { BattleHUDComposite } from './BattleHUDComposite';
 import { BattleLogComposite } from './BattleLogComposite';
+import { styleBattleDialogButton } from './BattleDialogStyle';
 import type { TallyCardData } from './TigerTallyComposite';
 import { TigerTallyDetailComposite } from './TigerTallyDetailComposite';
 import { TigerTallyComposite } from './TigerTallyComposite';
@@ -81,6 +82,8 @@ export class BattleScenePanel extends Component {
     /** 上次實際套用的教學浮窗版面簽章；相同則略過寫入，避免每 0.25 秒重排 */
     private _guideLayoutSig = '';
     private _guideHint: OperationHint | null = null;
+    /** 教學浮窗是否展開中（縮成頁籤或收起不算）；變動時通知 BattleUIBridge 排隊橫幅 */
+    private _tutorialCardOpen = false;
     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
     private _coachConfig: CoachPlacementConfig = DEFAULT_COACH_PLACEMENT;
     private _coachConfigLoad: Promise<void> | null = null;
@@ -99,9 +102,15 @@ export class BattleScenePanel extends Component {
         return suffix && suffix !== hint.suffixKey ? `${base} ${suffix}` : base;
     }
 
+    private _setTutorialCardOpen(open: boolean): void {
+        if (this._tutorialCardOpen === open) return;
+        this._tutorialCardOpen = open;
+        services().event.emit('first-battle-guide-open', open);
+    }
+
     private async _showOperationGuide(hint: OperationHint | null): Promise<void> {
         this._guideHint = hint;
-        if (!hint) { if (this._guideHost) this._guideHost.node.active = false; return; }
+        if (!hint) { if (this._guideHost) this._guideHost.node.active = false; this._setTutorialCardOpen(false); return; }
         if (!this._guideHost) {
             const node = new Node('FirstBattleOperationGuide');
             node.layer = this.node.layer;
@@ -128,6 +137,11 @@ export class BattleScenePanel extends Component {
             binder?.getNode('guideSkip')?.on(Button.EventType.CLICK, () => services().event.emit('first-battle-guide-skip', undefined), this);
             binder?.getNode('guideNext')?.on(Button.EventType.CLICK, () => services().event.emit('first-battle-guide-next', undefined), this);
             binder?.getNode('guideMinimize')?.on(Button.EventType.CLICK, () => { this._guideMinimized = true; this._layoutOperationGuide(); }, this);
+            // 按鈕統一換成戰場主題樣式（只換外觀，點擊接線不動）
+            styleBattleDialogButton(binder?.getNode('guidePrevious') ?? null, { variant: 'secondary' });
+            styleBattleDialogButton(binder?.getNode('guideNext') ?? null, { variant: 'gold' });
+            styleBattleDialogButton(binder?.getNode('guideMinimize') ?? null, { variant: 'secondary' });
+            styleBattleDialogButton(binder?.getNode('guideSkip') ?? null, { variant: 'secondary' });
             binder?.getNode('guideResume')?.on(Button.EventType.CLICK, () => { this._guideMinimized = false; this._guideTabOverrideKey = this._guideHint?.key ?? null; this._layoutOperationGuide(); }, this);
             this.schedule(this._guideLayoutTick, 0.25);
         }
@@ -168,6 +182,7 @@ export class BattleScenePanel extends Component {
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
         const expanded = !this._guideMinimized && !tabbedStep && battleCoachPlacement(root.width,root.height,obstacles,false,this._coachConfig);
         const compact = !expanded;
+        this._setTutorialCardOpen(!compact);
         const rect = expanded || battleCoachPlacement(root.width,root.height,obstacles,true,this._coachConfig);
         const text = this._guideText(current);
         // 版面與文字都未變就略過寫入（setActives／setTexts／setContentSize／updateAlignment／setPosition 都會觸發重排）
