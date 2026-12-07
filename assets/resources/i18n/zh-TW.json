@@ -1969,6 +1969,7 @@
   "ui.seasonNews.title": "三國小報",
   "ui.seasonNews.edition": "第 {0} 期・{1}",
   "ui.seasonNews.hint": "點一下收起",
+  "ui.seasonPopup.skipAll": "略過全部",
   "ui.seasonNews.etc": "等 {0} 人",
   "ui.seasonNews.item.marriage": "{0}結緣成親，全城都收到喜帖，份子錢請主公先墊",
   "ui.seasonNews.item.birth": "{0}喜得子嗣，家裡多一張嘴吃飯，主公多一個要包紅包的人",

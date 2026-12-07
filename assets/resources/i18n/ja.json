@@ -1904,6 +1904,7 @@
   "ui.seasonNews.title": "三国新聞",
   "ui.seasonNews.edition": "第{0}号・{1}",
   "ui.seasonNews.hint": "タップで閉じる",
+  "ui.seasonPopup.skipAll": "すべてスキップ",
   "ui.seasonNews.etc": "ほか{0}名",
   "ui.seasonNews.item.marriage": "{0}が結ばれた。招待状は街中に届き、ご祝儀は殿が立て替え中",
   "ui.seasonNews.item.birth": "{0}に跡継ぎ誕生。食い扶持が増え、殿のお年玉も増えた",

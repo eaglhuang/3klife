@@ -72,6 +72,11 @@ export class SeasonPopupQueue {
         return this._current;
     }
 
+    /** 佇列裡（含顯示中）純資訊彈窗的則數；「略過全部」鈕靠它決定要不要露出 */
+    skippableCount(): number {
+        return (this._current?.skippable ? 1 : 0) + this._pending.filter((entry) => entry.skippable).length;
+    }
+
     /** 排隊中（尚未顯示）的種類，已依出場順序排好 */
     pendingKinds(): readonly SeasonPopupKind[] {
         return this.sortedPending().map((entry) => entry.kind);
@@ -124,4 +129,19 @@ export class SeasonPopupQueue {
         const rank = (kind: SeasonPopupKind): number => SEASON_POPUP_ORDER.indexOf(kind);
         return this._pending.slice().sort((a, b) => rank(a.kind) - rank(b.kind) || a.seq - b.seq);
     }
+}
+
+/**
+ * 換季前段要排進佇列的彈窗（接線決策）：任務回報疊只在本季有開才排，之後一定是季報、季末小報。
+ * 決策事件、血統、典禮、吃醋、孩子成長仍由 LobbyScene 既有同步觸發，不在這裡排。
+ */
+export function planSeasonFrontPopups(input: { readonly showMissionStack: boolean }): SeasonPopupKind[] {
+    return input.showMissionStack
+        ? ['mission-stack', 'season-report', 'season-news']
+        : ['season-report', 'season-news'];
+}
+
+/** 「略過全部」要不要露出：佇列（含顯示中）裡純資訊彈窗至少 2 則 */
+export function canOfferSkipAll(queue: SeasonPopupQueue): boolean {
+    return queue.skippableCount() >= 2;
 }
