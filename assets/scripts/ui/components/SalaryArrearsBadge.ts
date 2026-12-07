@@ -10,6 +10,7 @@ import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransfor
 import type { ArrearsBadgeView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
 import { fitBadgeWidth } from '../life/LifeLayoutMetrics';
+import { PayrollGiftPanel } from './PayrollGiftPanel';
 import payrollJson from '../../../resources/data/season-payroll.provisional.json';
 
 const { ccclass } = _decorator;
@@ -84,13 +85,13 @@ export class SalaryArrearsBadge extends Component {
         return w;
     }
 
+    /** 點擊開啟說明面板：頂部白話說明，下方為欠薪送禮安撫入口（PROG-2-10998） */
     private onTap(): void {
         if (!this.node.active || this.shownArrears <= 0) return;
-        const s = services();
-        s.event.emit('SHOW_TOAST', {
-            message: s.i18n.t('ui.payroll.badge.help', String(this.shownArrears), String(UNPAID_LOYALTY_PENALTY)),
-            duration: 4,
-        });
+        const host = this.node.parent;
+        if (!host) return;
+        const help = services().i18n.t('ui.payroll.badge.help', String(this.shownArrears), String(UNPAID_LOYALTY_PENALTY));
+        PayrollGiftPanel.open(host, help);
     }
 
     /** 傳入 null 或 visible 為 false 即隱藏。 */

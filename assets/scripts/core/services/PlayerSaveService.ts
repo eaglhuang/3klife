@@ -155,6 +155,7 @@ import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMis
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -452,6 +453,8 @@ export interface PlayerSaveSnapshot {
     friendshipPairs?: Record<string, number>;
     /** 友誼行為每季次數與冷卻紀錄（PROG-2-9954） */
     friendshipActionLog?: Record<string, { season: number; count: number; last: number }>;
+    /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998）；舊檔沒有時讀回空物件 */
+    payrollGiftLog?: PayrollGiftLog;
 }
 
 /** 讀回編制預設：只保留格式正確的條目；缺欄位、非物件一律丟棄（舊存檔視為空） */
@@ -888,6 +891,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.friendships !== undefined ? { friendships: snapshot.friendships } : {}),
         ...(snapshot.friendshipPairs !== undefined ? { friendshipPairs: snapshot.friendshipPairs } : {}),
         ...(snapshot.friendshipActionLog !== undefined ? { friendshipActionLog: snapshot.friendshipActionLog } : {}),
+        ...(snapshot.payrollGiftLog !== undefined ? { payrollGiftLog: normalizePayrollGiftLog(snapshot.payrollGiftLog) } : {}),
     };
 }
 

@@ -19840,5 +19840,11 @@
     "path": "docs/tasks/PROG-2-10957_task.md",
     "title": "PROG-2-10957 伺服器白名單補經濟巢狀驗證",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3902",
+    "path": "docs/tasks/PROG-2-10998_task.md",
+    "title": "PROG-2-10998 欠薪送禮安撫",
+    "category": "task"
   }
 ]

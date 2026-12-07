@@ -392,6 +392,7 @@ import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTas
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
 import { type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
@@ -1081,6 +1082,8 @@ export class GameSession implements AcademyRecordPort {
     private _hallSpotState: HallSpotState = EMPTY_HALL_SPOT_STATE;
     /** 武將 id → 虎符忠誠度狀態（TRP-09） */
     private _tallyLoyalty: Record<string, TallyLoyaltyState> = {};
+    /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998） */
+    private _payrollGiftLog: PayrollGiftLog = {};
     /** 虎符持有關係（TRP-08）：虎符 uid → 持有武將 id（null 為君主） */
     private _tallyHoldings: TallyHoldings = createTallyHoldings([]);
     /** 虎符卡資料（uid → 卡）；陣亡產出的卡會登記到這裡 */
@@ -3848,6 +3851,7 @@ export class GameSession implements AcademyRecordPort {
         FriendshipService.getInstance().loadSnapshot();
         FriendshipService.getInstance().loadPairs();
         this._friendshipActions.restore(undefined);
+        this._payrollGiftLog = {};
         this._npcPlayerId = npcPlayerIdFromSeed(seed);
         this._npcMemory = createNpcMemory(this._npcPlayerId);
         this._syncMarketSellContext();
@@ -7844,6 +7848,44 @@ export class GameSession implements AcademyRecordPort {
         return this._economy?.treasury.gold ?? null;
     }
 
+    /** 欠薪送禮紀錄（武將 id → 最後收禮的季）；說明面板用來判斷本季是否已收過（PROG-2-10998） */
+    public get payrollGiftLog(): Readonly<PayrollGiftLog> {
+        return this._payrollGiftLog;
+    }
+
+    /**
+     * 欠薪送禮安撫（PROG-2-10998）：把庫房生活成品送給欠薪武將，回復忠誠。
+     * 驗證與忠誠數值在 PayrollGiftRule；扣貨走 item.consume，扣貨失敗則不動忠誠與紀錄。不動府庫黃金（成品 → 忠誠，守恆）。
+     */
+    public async giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan> {
+        const api = this._itemApi;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const good = DEFAULT_LIFE_GOODS.get(goodId);
+        const itemId = good ? productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG) : '';
+        let stockCount = 0;
+        if (api && good) {
+            const res = await api.cmd<{ count: number }>('item.count', { itemId });
+            stockCount = res.ok === true ? res.result.count : 0;
+        }
+        const plan = planPayrollGift({
+            generalId,
+            goodId,
+            season,
+            unpaidIds: this.payrollPayees.filter((p) => p.arrears > 0).map((p) => p.id),
+            giftLog: this._payrollGiftLog,
+            stockCount,
+        });
+        if (!plan.ok) return plan;
+        if (!api) return { ok: false, reason: 'no-api' };
+        const consumed = await api.cmd('item.consume', { itemId: plan.itemId, qty: 1, sink: 'PAYROLL_GIFT' });
+        if (consumed.ok !== true) return { ok: false, reason: 'no-stock' };
+        const current = this._tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
+        this._tallyLoyalty = { ...this._tallyLoyalty, [generalId]: { ...current, loyalty: Math.min(SEASON_PERSONALITY_TUNING.loyaltyMax, current.loyalty + plan.loyaltyDelta) } };
+        this._payrollGiftLog = commitPayrollGift(this._payrollGiftLog, plan);
+        await this._autoSaveAfterTallyChange();
+        return plan;
+    }
+
     /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
     public get payrollPayees(): readonly { id: string; name: string; rank: number; loyalty: number; arrears: number; warned: boolean }[] {
         const mercenaryIds = new Set<string>();
@@ -9087,6 +9129,7 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(friendships).length > 0 ? { friendships } : {}),
             ...(Object.keys(friendshipPairs).length > 0 ? { friendshipPairs } : {}),
             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
+            ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
@@ -9389,6 +9432,7 @@ export class GameSession implements AcademyRecordPort {
         FriendshipService.getInstance().loadSnapshot(snapshot.friendships);
         FriendshipService.getInstance().loadPairs(snapshot.friendshipPairs);
         this._friendshipActions.restore(snapshot.friendshipActionLog);
+        this._payrollGiftLog = normalizePayrollGiftLog(snapshot.payrollGiftLog);
         this._legacyCount = normalizeLegacyCount(snapshot.legacyCount);
         this._officerState = normalizeOfficerState(snapshot.officerState);
         this._officerTrial = normalizeOfficerTrial(snapshot.officerTrial);
