@@ -13,7 +13,7 @@ import {
   weatherMinDesignSize, weatherPhysicalPx, weatherPlayfieldSize,
   WEATHER_DOT_PX_MAX, WEATHER_DOT_PX_MIN, WEATHER_DOT_PX_PER_FRAME_H, WEATHER_LINE_PX_MAX, WEATHER_LINE_PX_MIN, WEATHER_LINE_PX_PER_FRAME_H,
 } from '../shared/BattleWeatherFx';
-import { effectiveBattleScale } from './BattleTimeScale';
+import { effectiveBattleScale } from '../../core/systems/BattleTimeScale';
 
 const CONFIG_PATH = 'data/battle-weather-fx';
 const TEX_W = 64;
