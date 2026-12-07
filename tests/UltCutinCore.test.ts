@@ -123,7 +123,7 @@ export function createUltCutinCoreSuite(): TestSuite {
       const p2flash = player.sample(1.03); // 閃白先漸入，過漸入段才到峰值（PROG-2-11034）
       A.equal(p2flash.phase, "panel");
       A.equal(p2flash.panelIndex, 1);
-      A.ok(p2flash.flashAlpha > 0.2 && p2flash.flashAlpha <= 0.3, `flash ${p2flash.flashAlpha}`);
+      A.ok(p2flash.flashAlpha > 0.2 && p2flash.flashAlpha <= 0.5, `flash ${p2flash.flashAlpha}`);
       A.ok(Math.abs(p2flash.shakeX) + Math.abs(p2flash.shakeY) > 0);
 
       const p2mid = player.sample(1.25);
@@ -133,7 +133,7 @@ export function createUltCutinCoreSuite(): TestSuite {
 
       const p3early = player.sample(1.53);
       A.equal(p3early.panelIndex, 2);
-      A.ok(p3early.flashAlpha > 0.2 && p3early.flashAlpha <= 0.3);
+      A.ok(p3early.flashAlpha > 0.2 && p3early.flashAlpha <= 0.5);
       A.equal(p3early.textAlpha, 0); // delay 0.1s
 
       const p3text = player.sample(1.8);

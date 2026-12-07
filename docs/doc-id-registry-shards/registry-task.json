@@ -19674,9 +19674,21 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3915",
+    "id": "doc_task_3916",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11042.md",
+    "title": "[PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3922",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
     "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3923",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
     "category": "task"
   }
 ]

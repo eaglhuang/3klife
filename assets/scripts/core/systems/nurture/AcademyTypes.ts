@@ -10,6 +10,8 @@
  */
 
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
+import type { AcademyFatigueState } from './AcademyFatigue';
+import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -117,6 +119,10 @@ export interface AcademyStateSnapshot {
     seasonEventPending?: string | null;
     /** 已發生過的季隨機事件 id，同一件不重複抽 */
     seasonEventDoneIds?: string[];
+    /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
+    academyPoints?: AcademySkillPointLedger;
+    /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
+    academyFatigue?: AcademyFatigueState;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
