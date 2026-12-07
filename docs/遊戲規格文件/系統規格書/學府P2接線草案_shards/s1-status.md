@@ -8,7 +8,7 @@
 
 以下模組位於 assets/scripts/core/systems/nurture/，各自有對應的測試檔（純函式性質本草案未逐一核對，接線前需確認）。
 
-- AcademyQuickLearnTrait.ts（快學特質）：匯出 createQuickLearnTrait、recordSkillLearned、quickLearnTier、resetSeason、readQuickLearnTrait。
+- AcademyQuickLearnTrait.ts（速學特質）：匯出 createQuickLearnTrait、recordSkillLearned、quickLearnTier、resetSeason、readQuickLearnTrait。
 - AcademyTalentAwaken.ts（天賦覺醒）：匯出 createTalentAwakenState、talentAwakenChancePct、rollTalentAwaken、readTalentAwakenState。
 - AcademyOpportunitySkill.ts（機緣技能）：匯出 createOpportunityState、pickOpportunitySkill、readOpportunityState。
 - AcademySecretEventGrant.ts（事件給予秘技）：匯出 isSecretTactic、grantSecretByEvent、assertNoSecretInPurchasePool。
