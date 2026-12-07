@@ -68,5 +68,14 @@ export function createServerSchemaSync06KnownItemsSuite(): TestSuite {
         assert.equals(JSON.stringify(expected), JSON.stringify(actual), '請重新產生 sync06-known-product-item-ids.json');
     });
 
+    suite.test('資料與表一致：產生器輸出與 sync06-known-product-item-ids.json 逐字相同', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const gen = require('../tools_node/gen-sync06-known-product-item-ids') as { buildDocument: () => unknown };
+        const jsonPath = path.resolve(__dirname, '../server/schema/sync06-known-product-item-ids.json');
+        const onDisk = JSON.parse(fs.readFileSync(jsonPath, 'utf8')) as { itemIds: string[] };
+        assert.equals(JSON.stringify(gen.buildDocument()), JSON.stringify(JSON.parse(fs.readFileSync(jsonPath, 'utf8'))), '請執行 node tools_node/gen-sync06-known-product-item-ids.js 重新產生');
+        assert.isTrue(new Set(onDisk.itemIds).size === onDisk.itemIds.length, '品項 id 不得重複');
+    });
+
     return suite;
 }
