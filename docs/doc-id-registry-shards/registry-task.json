@@ -19702,5 +19702,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11068.md",
     "title": "[PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3957",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11067.md",
+    "title": "[PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化",
+    "category": "task"
   }
 ]
