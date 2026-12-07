@@ -97,6 +97,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private bannerSlot: BattleBannerSlot<Color> | null = null;
+  /** 全屏演出期間被暫存的回合／勝敗橫幅（單格，後來的取代）；演出收尾釋放後重播 */
+  private deferredBanner: { text: string; color: Color; durationSec: number; layer: 'turnBanner' | 'result' } | null = null;
+  private unsubDeferredBanner: (() => void) | null = null;
   private enemyThinking: EnemyThinkingComposite | null = null;
   private needDeployHint: NeedDeployHintComposite | null = null;
 
@@ -293,6 +296,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const arb = battleOverlayArbiter();
     const now = Date.now();
     const waitMs = arb.startDelayMs(layer, now);
+    // 全屏劇情演出（首敗援兵、敵將遺言）還在：不排計時器，暫存到演出釋放後再播
+    if (!Number.isFinite(waitMs)) { this.deferBannerUntilReleased(text, color, durationSec, layer); return; }
     // 共用節點單格排隊（BattleBannerSlot）：新橫幅取代尚未播出的舊橫幅；舊計時器 token 不符就不播，不會把舊文字蓋回去
     const slot = (this.bannerSlot ??= new BattleBannerSlot<Color>());
     const plan = slot.offer({ layer, text, color, durationSec }, now, waitMs);
@@ -310,6 +315,26 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       if (arb.blockerOf(layer, Date.now()) === 'result') { slot.take(plan.token, Date.now()); return; } // 等待期間勝敗橫幅已出現就不再補播回合橫幅
       playPending();
     }, plan.delayMs / 1000);
+  }
+
+  /** 全屏演出期間暫存橫幅；登記簿釋放後若已無全屏占用才重播（演出被異常中斷時 arbiter 會照常釋放） */
+  private deferBannerUntilReleased(text: string, color: Color, durationSec: number, layer: 'turnBanner' | 'result'): void {
+    this.deferredBanner = { text, color, durationSec, layer };
+    if (this.unsubDeferredBanner) return;
+    const arb = battleOverlayArbiter();
+    this.unsubDeferredBanner = arb.subscribeRelease(() => {
+      const d = this.deferredBanner;
+      if (d && !Number.isFinite(arb.blockedUntilMs(d.layer, Date.now()))) return; // 仍有全屏演出，繼續等
+      this.flushDeferredBanner();
+    });
+  }
+
+  private flushDeferredBanner(): void {
+    this.unsubDeferredBanner?.();
+    this.unsubDeferredBanner = null;
+    const d = this.deferredBanner;
+    this.deferredBanner = null;
+    if (d) this.showTurnBanner(d.text, d.color, d.durationSec, d.layer);
   }
 
   /** 敵方回合「敵軍行動中…」細帶：與回合橫幅同樣掛在戰場 UI 根上（PROG-2-1891） */
@@ -368,6 +393,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   protected onDestroy(): void {
     emitDeployDragDebug('DeployComposite', 'on-destroy');
+    this.unsubDeferredBanner?.();
+    this.unsubDeferredBanner = null;
+    this.deferredBanner = null;
     if (this.ghostNode?.isValid) this.ghostNode.destroy();
     this.ghostNode = null;
     input.off(Input.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);

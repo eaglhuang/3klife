@@ -22,7 +22,7 @@ export function createBattleOverlayPrioritySuite(): TestSuite {
 
     suite.test('優先序來自 JSON：勝敗 ＞ 招式名 ＞ 回合 ＞ 重要提示 ＞ 軍師提示 ＞ 一般提示', () => {
         const a = arb();
-        const order = ['result', 'skillBanner', 'turnBanner', 'importantToast', 'strategistHint', 'normalToast'];
+        const order = ['fullscreenStory', 'result', 'skillBanner', 'turnBanner', 'importantToast', 'strategistHint', 'normalToast'];
         for (let i = 0; i < order.length - 1; i += 1) {
             assert.isTrue(a.rankOf(order[i]) > a.rankOf(order[i + 1]), `${order[i]} 應高於 ${order[i + 1]}`);
         }
