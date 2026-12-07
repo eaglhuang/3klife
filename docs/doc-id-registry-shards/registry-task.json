@@ -19696,5 +19696,11 @@
     "path": "docs/tasks/PROG-2-11066_task.md",
     "title": "PROG-2-11066 基礎戰鬥手感打磨 #4／#5",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3958",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11102.md",
+    "title": "[PROG-2-11102] 戰場天氣小點改 Sprite 池",
+    "category": "task"
   }
 ]
