@@ -6,7 +6,7 @@ owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-07T10:00:00+08:00
-doc_id: doc_task_3888
+doc_id: doc_task_3898
 ---
 
 # PROG-2-10891 名將專屬殼戰法 6～10 條落地
