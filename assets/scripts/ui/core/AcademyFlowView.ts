@@ -11,6 +11,7 @@ import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { facilityViewText } from './AcademyFacilityView';
 
 export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.title_enroll": "學府入學",
@@ -386,6 +387,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSessPhase: t(`sess.phase.${academyPhaseOf(turnShown)}`),
         acSessEnergy: t('sess.energy_mood', s.energy, energyMax, clampMood(s.mood), t(`sess.mood.${moodTierOf(s.mood).id}`)),
         acLeaveLabel: t('leave'),
+        acFacilityLabel: facilityViewText(lookup, 'academy.view.facility.open'),
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
         acRestLabel: t('sess.rest'),
         acSessNotice: vm.notice,

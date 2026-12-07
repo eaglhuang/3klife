@@ -1,0 +1,341 @@
+{
+  "id": "academy-facility-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyFacilityRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyFacilityRootBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "nurture.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AcademyFacilityRootCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": "92%",
+        "height": "92%",
+        "skinSlot": "nurture.card.bg",
+        "children": [
+          {
+            "id": "acFacTitle",
+            "type": "label",
+            "name": "AcFacTitle",
+            "widget": {
+              "top": "2%",
+              "left": "3%"
+            },
+            "width": "62%",
+            "height": "9%",
+            "styleSlot": "nurture.label.title"
+          },
+          {
+            "id": "btnAcFacBack",
+            "type": "button",
+            "name": "BtnAcFacBack",
+            "widget": {
+              "top": "2%",
+              "right": "2%"
+            },
+            "width": "16%",
+            "height": "10%",
+            "skinSlot": "nurture.button.bg",
+            "children": [
+              {
+                "id": "acFacBackLabel",
+                "type": "label",
+                "name": "BtnAcFacBackLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": "4%",
+                  "right": "4%"
+                },
+                "width": "100%",
+                "height": "80%",
+                "styleSlot": "nurture.label.button"
+              }
+            ]
+          },
+          {
+            "id": "acFacBonusBox",
+            "type": "container",
+            "name": "AcFacBonusBox",
+            "widget": {
+              "top": "14%",
+              "left": "3%"
+            },
+            "width": "45%",
+            "height": "70%",
+            "children": [
+              {
+                "id": "acFacSectionTitle",
+                "type": "label",
+                "name": "AcFacSectionTitle",
+                "widget": {
+                  "top": "0%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.name"
+              },
+              {
+                "id": "acFacLevel",
+                "type": "label",
+                "name": "AcFacLevel",
+                "widget": {
+                  "top": "14%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.stats"
+              },
+              {
+                "id": "acFacBonusNow",
+                "type": "label",
+                "name": "AcFacBonusNow",
+                "widget": {
+                  "top": "28%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacBonusRule",
+                "type": "label",
+                "name": "AcFacBonusRule",
+                "widget": {
+                  "top": "42%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.meta"
+              },
+              {
+                "id": "acFacExample",
+                "type": "label",
+                "name": "AcFacExample",
+                "widget": {
+                  "top": "56%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.meta"
+              },
+              {
+                "id": "acFacLevelHint",
+                "type": "label",
+                "name": "AcFacLevelHint",
+                "widget": {
+                  "top": "70%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.meta"
+              }
+            ]
+          },
+          {
+            "id": "acFacSeasonBox",
+            "type": "container",
+            "name": "AcFacSeasonBox",
+            "widget": {
+              "top": "14%",
+              "right": "3%"
+            },
+            "width": "48%",
+            "height": "70%",
+            "children": [
+              {
+                "id": "acFacSeasonTitle",
+                "type": "label",
+                "name": "AcFacSeasonTitle",
+                "widget": {
+                  "top": "0%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.name"
+              },
+              {
+                "id": "acFacBalance",
+                "type": "label",
+                "name": "AcFacBalance",
+                "widget": {
+                  "top": "12%",
+                  "left": "0%"
+                },
+                "width": "45%",
+                "height": "10%",
+                "styleSlot": "nurture.label.meta"
+              },
+              {
+                "id": "acFacRemaining",
+                "type": "label",
+                "name": "AcFacRemaining",
+                "widget": {
+                  "top": "12%",
+                  "right": "0%"
+                },
+                "width": "50%",
+                "height": "10%",
+                "styleSlot": "nurture.label.meta"
+              },
+              {
+                "id": "acFacSeasonEmpty",
+                "type": "label",
+                "name": "AcFacSeasonEmpty",
+                "widget": {
+                  "top": "28%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "12%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacRow0",
+                "type": "label",
+                "name": "AcFacRow0",
+                "widget": {
+                  "top": "28%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacRow1",
+                "type": "label",
+                "name": "AcFacRow1",
+                "widget": {
+                  "top": "37%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacRow2",
+                "type": "label",
+                "name": "AcFacRow2",
+                "widget": {
+                  "top": "46%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacRow3",
+                "type": "label",
+                "name": "AcFacRow3",
+                "widget": {
+                  "top": "55%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacRow4",
+                "type": "label",
+                "name": "AcFacRow4",
+                "widget": {
+                  "top": "64%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacRow5",
+                "type": "label",
+                "name": "AcFacRow5",
+                "widget": {
+                  "top": "73%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "id": "acFacMore",
+                "type": "label",
+                "name": "AcFacMore",
+                "widget": {
+                  "top": "82%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.meta"
+              },
+              {
+                "id": "acFacSeasonNote",
+                "type": "label",
+                "name": "AcFacSeasonNote",
+                "widget": {
+                  "top": "92%",
+                  "left": "0%"
+                },
+                "width": "100%",
+                "height": "8%",
+                "styleSlot": "nurture.label.meta"
+              }
+            ]
+          },
+          {
+            "id": "acFacNotice",
+            "type": "label",
+            "name": "AcFacNotice",
+            "widget": {
+              "bottom": "2%",
+              "left": "3%"
+            },
+            "width": "70%",
+            "height": "8%",
+            "styleSlot": "nurture.label.meta"
+          }
+        ]
+      }
+    ]
+  }
+}
