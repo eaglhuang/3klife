@@ -19626,7 +19626,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3899",
+    "id": "doc_task_3896",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10942.md",
+    "title": "[PROG-2-10942] 戰場敵方奧義預告圈（telegraph）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3906",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10926.md",
     "title": "[PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動）",
     "category": "task"
