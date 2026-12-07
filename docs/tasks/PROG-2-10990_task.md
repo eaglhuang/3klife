@@ -2,7 +2,7 @@
 doc_id: doc_task_3879
 id: PROG-2-10990
 title: 存檔白名單補掛單／成品庫存／入庫季／欠薪警告名單（生活經濟存讀缺口）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -10,6 +10,9 @@ started_at: 2026-12-07T09:30:00+08:00
 ---
 
 # PROG-2-10990 存檔白名單補缺口
+
+## notes
+- 狀態：完成，draft PR #3295（base claude-haiku/int-1207）。
 
 ## 依據
 - 基底：`origin/claude-haiku/int-1207`。
