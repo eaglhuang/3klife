@@ -19560,18 +19560,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3790",
-    "path": "docs/agent-briefs/tasks/PROG/P23-C03.md",
-    "title": "[P23-C03] 包23 C03 兩城切換接上大廳城池卡",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3791",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
-    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3792",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10727.md",
     "title": "[PROG-2-10727] 市井大街建築點擊無反應＋練習場景無人提示＋郊外渡口缺席（公開試玩 QA）",
@@ -19584,33 +19572,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3794",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10752.md",
-    "title": "[PROG-2-10752] 首年「今天三件事」小卡",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3795",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10834.md",
-    "title": "[PROG-2-10834] 生活經濟：市場物價波動純邏輯與資料檔",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3796",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10837.md",
     "title": "[PROG-2-10837] 雜貨鋪出售成品面板（Cocos）＋行情接線",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3797",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10838.md",
-    "title": "PROG-2-10838 府庫常駐顯示與個人欠薪狀態",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3798",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10839.md",
-    "title": "[PROG-2-10839] 敵方地形適性提示改為名牌小標",
     "category": "task"
   },
   {
@@ -19621,8 +19585,8 @@
   },
   {
     "id": "doc_task_3800",
-    "path": "docs/tasks/PROG-2-10827_task.md",
-    "title": "PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10912.md",
+    "title": "[PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規",
     "category": "task"
   },
   {
@@ -19662,21 +19626,9 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3815",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
-    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3816",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10870.md",
     "title": "[PROG-2-10870] 生活練習接入市井大街採買小玩法（裝籃）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3817",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
-    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
     "category": "task"
   },
   {
@@ -19734,72 +19686,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3831",
-    "path": "docs/tasks/PROG-2-10957_task.md",
-    "title": "PROG-2-10957 伺服器白名單補經濟巢狀驗證",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3835",
-    "path": "docs/tasks/PROG-2-10946_task.md",
-    "title": "PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3838",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10962.md",
-    "title": "[PROG-2-10962] 市井大街路人補位改依目標人數與時段",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3843",
-    "path": "docs/tasks/PROG-2-10964_task.md",
-    "title": "PROG-2-10964 伺服器合法品項白名單",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3853",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10963.md",
-    "title": "PROG-2-10963：玉雕／造紙練習場景台詞",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3854",
-    "path": "docs/tasks/PROG-2-10968_task.md",
-    "title": "PROG-2-10968 實跑腳本補生活圈流程",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3865",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10980.md",
-    "title": "[PROG-2-10980] 送禮回復盤點 ＋ 赤字安全閥純函式",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3874",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10985.md",
-    "title": "[PROG-2-10985] 赤字安全閥接線（季末）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3879",
-    "path": "docs/tasks/PROG-2-10990_task.md",
-    "title": "PROG-2-10990 存檔白名單補缺口",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3873",
-    "path": "docs/tasks/PROG-2-10982_task.md",
-    "title": "PROG-2-10982 生活圈貨幣單位用語統一",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3800",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10912.md",
-    "title": "[PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3830",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10880.md",
     "title": "[PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣",
@@ -19818,9 +19704,21 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3835",
+    "path": "docs/tasks/PROG-2-10946_task.md",
+    "title": "PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3836",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10878.md",
     "title": "[PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3838",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10962.md",
+    "title": "[PROG-2-10962] 市井大街路人補位改依目標人數與時段",
     "category": "task"
   },
   {
@@ -19833,6 +19731,12 @@
     "id": "doc_task_3842",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10875.md",
     "title": "[PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3843",
+    "path": "docs/tasks/PROG-2-10964_task.md",
+    "title": "PROG-2-10964 伺服器合法品項白名單",
     "category": "task"
   },
   {
@@ -19857,6 +19761,18 @@
     "id": "doc_task_3852",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10907.md",
     "title": "[PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3853",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10963.md",
+    "title": "PROG-2-10963：玉雕／造紙練習場景台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3854",
+    "path": "docs/tasks/PROG-2-10968_task.md",
+    "title": "PROG-2-10968 實跑腳本補生活圈流程",
     "category": "task"
   },
   {
@@ -19890,9 +19806,39 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3865",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10980.md",
+    "title": "[PROG-2-10980] 送禮回復盤點 ＋ 赤字安全閥純函式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3873",
+    "path": "docs/tasks/PROG-2-10982_task.md",
+    "title": "PROG-2-10982 生活圈貨幣單位用語統一",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3874",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10985.md",
+    "title": "[PROG-2-10985] 赤字安全閥接線（季末）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3879",
+    "path": "docs/tasks/PROG-2-10990_task.md",
+    "title": "PROG-2-10990 存檔白名單補缺口",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3883",
     "path": "docs/tasks/PROG-2-10994_task.md",
     "title": "PROG-2-10994 sync06 合法品項表重新產生",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3891",
+    "path": "docs/tasks/PROG-2-10957_task.md",
+    "title": "PROG-2-10957 伺服器白名單補經濟巢狀驗證",
     "category": "task"
   }
 ]

@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_3831
+doc_id: doc_task_3891
 id: PROG-2-10957
 title: 伺服器 /sync/delta 白名單補經濟巢狀欄位驗證（掛單、庫存、府庫、錢包、生活技能經驗）
 status: done
