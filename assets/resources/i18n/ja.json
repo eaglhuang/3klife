@@ -4149,6 +4149,7 @@
   "ui.payroll.departed": "{0}は長期の給与未払いに愛想を尽かして去った",
   "ui.listing.season.added": "今季、市場に {0} 件の出品",
   "ui.listing.npcBuy": "街の商人が {0} 件を購入、計 {1} 金",
+  "ui.listing.grainDelist": "糧草が尽きた：食材の出品 {0} 件を取り下げ、糧草は府庫へ",
   "ui.payroll.config_failed": "季末給与の設定を読み込めず、今季は給与を支払わなかった",
   "ui.treasury.summary": "府庫 {0} 金｜次季給与 −{1} 金",
   "ui.treasury.not_built": "府庫はまだ設定されていません",
