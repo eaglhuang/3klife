@@ -19624,5 +19624,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10978.md",
     "title": "[PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3896",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10942.md",
+    "title": "[PROG-2-10942] 戰場敵方奧義預告圈（telegraph）",
+    "category": "task"
   }
 ]
