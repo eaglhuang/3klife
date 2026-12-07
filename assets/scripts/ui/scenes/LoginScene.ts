@@ -8,7 +8,7 @@ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { TitleScreenBinder } from '../core/TitleScreenBinder';
 import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
-import { installQaTime } from '../../battle/views/QaTimeController';
+import { installQaTime } from '../../core/systems/QaTimeController';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
 
 const { ccclass } = _decorator;

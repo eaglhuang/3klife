@@ -4,21 +4,29 @@
  *
  * - 「吃到」的事件：BattleScene 的 TileBuffConsumed → BattleUIBridge._onTileBuffConsumed → UnitRenderer.playTileBuffPickup，
  *   在格子被吃掉的那一刻呼叫 play()；一個部隊一份（不是每個小兵各播），同一部隊連續吃到只重啟不疊加。
- * - 每份特效 2 個 Graphics 節點：地面層（放進格子地面容器，壓在單位下）與火星層（放在 UI 根最上，單位上方看得到）。
+ * - 每份特效 3 個 Graphics 節點：靜態底板（只在吃到時畫一次，淡入淡出靠 UIOpacity）、地面層（環與踩上爆發環，放進格子地面容器，壓在單位下）、火星層（放在 UI 根最上，單位上方看得到）。
+ * - 踩上爆發環（PROG-2-11068）：吃到當下 0.3 秒，不計入 2.5 秒循環；減少動態開啟時不播。
  * - 節點池：最多 poolMax 份，滿了回收播最久的；到期隱藏並留著重用，不 new／destroy，不新增貼圖。
  * - 每幀重畫只發生在特效播放中；沒有特效時 update 幾乎不花時間。
  *
  * Unity 對照：一個 ParticleSystem 池＋「跟隨目標」的 Follow 元件；PickupSlotTable 是誰在用哪一個的登記簿。
  */
-import { Graphics, Node, UITransform, isValid } from 'cc';
-import { PickupSlotTable, tileBuffTierIndex, type PickupSlot } from '../shared/TileBuffVfxMath';
-import { drawPickupFrame, getTileBuffVfxConfig, type TileBuffVfxKind } from './TileBuffVfx';
+import { Graphics, Node, UIOpacity, UITransform, isValid } from 'cc';
+import { PickupSlotTable, pickupEnvelope, tileBuffTierIndex, type PickupSlot } from '../shared/TileBuffVfxMath';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { drawPickupBase, drawPickupFrame, getTileBuffVfxConfig, type TileBuffVfxKind } from './TileBuffVfx';
 
 interface PickupView {
+  /** 靜態底板（只在吃到時畫一次）；淡入淡出靠 baseOpacity 的透明度，不重畫 */
+  base: Node;
+  baseG: Graphics;
+  baseOpacity: UIOpacity;
   ground: Node;
   groundG: Graphics;
   spark: Node;
   sparkG: Graphics;
+  /** 踩上瞬間的爆發環是否播放（減少動態時關閉） */
+  burst: boolean;
   kind: TileBuffVfxKind;
   isDebuff: boolean;
   /** 層級（stackTiers 的索引）：由吃到的倍率決定，×2／×3／×5 分三級 */
@@ -72,18 +80,26 @@ export class UnitBuffPickupVfx {
     view.isDebuff = isDebuff;
     view.tierIndex = tileBuffTierIndex(cfg.stackTiers, factor);
     view.getFoot = getFoot;
+    view.burst = !loadReduceMotionPref();
     const foot = getFoot();
     if (foot) { view.lastX = foot.x; view.lastY = foot.y; }
     const groundParent = this.getGroundParent() ?? root;
+    if (view.base.parent !== groundParent) groundParent.addChild(view.base);
     if (view.ground.parent !== groundParent) groundParent.addChild(view.ground);
     if (view.spark.parent !== root) root.addChild(view.spark);
+    view.base.setPosition(view.lastX, view.lastY, 0);
     view.ground.setPosition(view.lastX, view.lastY, 0);
     view.spark.setPosition(view.lastX, view.lastY, 0);
+    // 底板壓在環與爆發環之下
+    view.base.setSiblingIndex(view.ground.getSiblingIndex());
+    view.base.active = true;
     view.ground.active = true;
     view.spark.active = true;
     view.spark.setSiblingIndex(view.spark.parent ? view.spark.parent.children.length - 1 : 0);
     view.drawAcc = 0;
-    drawPickupFrame(view.groundG, view.sparkG, cfg, kind, isDebuff, view.tierIndex, 0);
+    drawPickupBase(view.baseG, cfg, kind, isDebuff, view.tierIndex);
+    view.baseOpacity.opacity = 0;
+    drawPickupFrame(view.groundG, view.sparkG, cfg, kind, isDebuff, view.tierIndex, 0, view.burst);
   }
 
   /** 每幀：跟著部隊腳下移動並重畫；到期的隱藏回收 */
@@ -98,12 +114,16 @@ export class UnitBuffPickupVfx {
       if (!slot.busy || !view) continue;
       const foot = view.getFoot();
       if (foot) { view.lastX = foot.x; view.lastY = foot.y; }
+      view.base.setPosition(view.lastX, view.lastY, 0);
       view.ground.setPosition(view.lastX, view.lastY, 0);
       view.spark.setPosition(view.lastX, view.lastY, 0);
+      // 底板不重畫，淡入淡出只改透明度（每幀，與環的 pickupEnvelope 同步）
+      const op = Math.round(255 * pickupEnvelope(slot.elapsed, cfg.pickup.durationSec, cfg.pickup.fadeInSec, cfg.pickup.fadeOutSec));
+      if (view.baseOpacity.opacity !== op) view.baseOpacity.opacity = op;
       view.drawAcc += dt;
       if (view.drawAcc < PICKUP_REDRAW_SEC) continue;
       view.drawAcc = 0;
-      drawPickupFrame(view.groundG, view.sparkG, cfg, view.kind, view.isDebuff, view.tierIndex, slot.elapsed);
+      drawPickupFrame(view.groundG, view.sparkG, cfg, view.kind, view.isDebuff, view.tierIndex, slot.elapsed, view.burst);
     }
     for (const slot of expired) this.hide(this.views[slot.index]);
   }
@@ -117,6 +137,7 @@ export class UnitBuffPickupVfx {
   private hide(view: PickupView | undefined): void {
     if (!view) return;
     view.getFoot = () => null;
+    if (isValid(view.base)) { view.baseG.clear(); view.base.active = false; }
     if (isValid(view.ground)) { view.groundG.clear(); view.ground.active = false; }
     if (isValid(view.spark)) { view.sparkG.clear(); view.spark.active = false; }
   }
@@ -131,8 +152,16 @@ export class UnitBuffPickupVfx {
       parent.addChild(node);
       return { node, g };
     };
-    const ground = make('BuffPickupGround', this.getGroundParent() ?? root);
+    const groundParent = this.getGroundParent() ?? root;
+    const base = make('BuffPickupBase', groundParent);
+    const baseOpacity = base.node.addComponent(UIOpacity);
+    baseOpacity.opacity = 0;
+    const ground = make('BuffPickupGround', groundParent);
     const spark = make('BuffPickupSparks', root);
-    return { ground: ground.node, groundG: ground.g, spark: spark.node, sparkG: spark.g, kind: 'attack', isDebuff: false, tierIndex: 0, getFoot: () => null, lastX: 0, lastY: 0, drawAcc: 0 };
+    return {
+      base: base.node, baseG: base.g, baseOpacity,
+      ground: ground.node, groundG: ground.g, spark: spark.node, sparkG: spark.g,
+      burst: true, kind: 'attack', isDebuff: false, tierIndex: 0, getFoot: () => null, lastX: 0, lastY: 0, drawAcc: 0,
+    };
   }
 }

@@ -59,6 +59,8 @@ node tools_node/task-lock.js lock <task-id> <agent-name>
 node tools_node/task-lock.js unlock <task-id> <agent-name>
 ```
 
+> **例外**：純美術交付（PR 只含圖片與 Cocos 自動產生的 `.meta`）免 `atm next`／claim／reserve／上鎖；條件與留痕要求以 `AGENTS.md`「純美術交付豁免」一節為準。
+
 ## 執行前置檢查 (Pre-flight Check)
 
 1. **強制讀取 `docs/keep.summary.md (doc_index_0012)` (doc_index_0012)**: 每次請求前先讀摘要；需修改共識時才讀 `docs/keep.md (doc_index_0011)` (doc_index_0011) 全文。
