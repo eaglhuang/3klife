@@ -357,7 +357,14 @@ export class BattleLogComposite extends CompositePanel {
      */
     private _applyLogExpanded(): void {
         const label = this._btnExpandLog?.getComponentInChildren(Label);
-        if (label) label.string = trLog(this._logExpanded ? 'battle.log.collapse' : 'battle.log.expand', this._logExpanded ? '收合詳細戰報' : '展開詳細戰報');
+        if (label) {
+            label.string = trLog(this._logExpanded ? 'battle.log.collapse' : 'battle.log.expand', this._logExpanded ? '收合詳細戰報' : '展開詳細戰報');
+            // 英日字串較長：按鈕寬度不夠時縮字，不再溢出按鈕或擠到標題。zh-TW 字寬足夠，不會觸發縮字。
+            label.enableWrapText = false;
+            label.overflow = Label.Overflow.SHRINK;
+            const btnTf = this._btnExpandLog?.getComponent(UITransform);
+            if (btnTf) label.node.getComponent(UITransform)?.setContentSize(Math.max(1, btnTf.width - 8), Math.max(1, btnTf.height - 6));
+        }
         const panelTf = this._logPanelNode?.getComponent(UITransform);
         const scrollTf = this.scrollView?.node.getComponent(UITransform);
         if (!panelTf || !scrollTf) return;

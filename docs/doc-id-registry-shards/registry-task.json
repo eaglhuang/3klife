@@ -19768,5 +19768,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11111.md",
     "title": "[PROG-2-11111] 戰場玩家可見文字 i18n 第六批",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4008",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11117.md",
+    "title": "[PROG-2-11117] 戰場英日版面溢出修正（1208 稽核）",
+    "category": "task"
   }
 ]

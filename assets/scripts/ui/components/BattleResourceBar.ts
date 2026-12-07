@@ -342,6 +342,11 @@ export class BattleResourceBar extends Component {
         s.name.node.setPosition(left + 40, topY, 0);
         this.setAnchor(s.name.node, 0, 0.5);
         const valueRight = left + 40 + (compact ? 70 : 78) + (compact ? 60 : 96);
+        // 名稱欄寬度止於數值欄左緣前留空；英文名（如 Provisions）過長時縮字，不再與數字黏成一串。zh-TW 短名稱不受影響。
+        const nameW = Math.max(40, (valueRight - left - 40) - (compact ? 70 : 90));
+        s.name.node.getComponent(UITransform)?.setContentSize(nameW, 28);
+        s.name.enableWrapText = false;
+        s.name.overflow = Label.Overflow.SHRINK;
         s.value.node.setPosition(valueRight, topY, 0);
         this.setAnchor(s.value.node, 1, 0.5);
         this.setAnchor(s.max.node, 0, 0.5);
