@@ -3,6 +3,7 @@ import { REDUCE_MOTION_KEY, parseReduceMotion, readReduceMotionPref } from '../a
 import {
   DEFAULT_TILE_BUFF_STEP_FX_CONFIG,
   acquirePoolSlot,
+  cellHalfWidthFromProbe,
   parseTileBuffStepFxConfig,
   stepFxBumpScale,
   stepFxParticleAt,
@@ -278,6 +279,29 @@ export function createTileBuffStepFxSuite(): TestSuite {
         } finally {
             g.localStorage = saved;
         }
+    });
+
+    suite.test('格寬基準：相鄰格投影位移取較大者的一半；量不到、非有限數或 0 退回預設', () => {
+        assert.equals(50, cellHalfWidthFromProbe(100, 30, 60));
+        assert.equals(45, cellHalfWidthFromProbe(-20, -90, 60), '方向相反也取絕對值');
+        assert.equals(60, cellHalfWidthFromProbe(0, 0, 60));
+        assert.equals(60, cellHalfWidthFromProbe(NaN, Infinity, 60));
+        assert.equals(40, cellHalfWidthFromProbe(NaN, 80, 60), '一邊壞掉仍用另一邊');
+    });
+
+    suite.test('減少動態：parseReduceMotion 只認 1 與 true', () => {
+        assert.isTrue(parseReduceMotion('1'));
+        assert.isTrue(parseReduceMotion('true'));
+        assert.isFalse(parseReduceMotion('on'));
+        assert.isFalse(parseReduceMotion(null));
+    });
+
+    suite.test('draw 不每幀配置：粒子參數用模組層暫存物件、TileBuffMarkers 不再把 60 當格寬', () => {
+        const fx = fs.readFileSync(path.join(__dirname, '../assets/scripts/battle/views/TileBuffStepFx.ts'), 'utf8');
+        assert.isTrue(fx.includes('particleOptsScratch'));
+        assert.isFalse(/const opts = \{/.test(fx), 'draw 內不可每幀 new opts');
+        const markers = fs.readFileSync(path.join(__dirname, '../assets/scripts/battle/views/TileBuffMarkers.ts'), 'utf8');
+        assert.isFalse(markers.includes('() => PLATE_RX)'), '踏入回饋長度基準要取真實格寬');
     });
 
     return suite;

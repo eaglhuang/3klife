@@ -26,11 +26,15 @@ interface Slot {
   y: number;
   seed: number;
   tone: 'gain' | 'loss';
+  /** 踏入當下取的長度基準（UI 座標），播放期間固定，update 不再重取 */
+  unit: number;
 }
 
 let loaded: TileBuffStepFxConfig | null = null;
 let loading = false;
 const particleScratch: StepFxParticle = { x: 0, y: 0, alpha: 0, radius: 0 };
+/** 粒子參數暫存：draw 每幀重用，不每幀配置 */
+const particleOptsScratch = { speedPx: 0, gravityPx: 0, radiusPx: 0, spreadX: 0, spreadY: 0 };
 const colorCache = new Map<string, Color>();
 const colorScratch = Array.from({ length: 8 }, () => new Color());
 let colorScratchIdx = 0;
@@ -70,7 +74,7 @@ export class TileBuffStepFx {
   /**
    * @param getParent 掛載的父節點（建議用地面層：壓在單位底下，與格子標記同一座標系）
    * @param getLayer 節點 layer
-   * @param getUnit 長度基準（格面半寬，UI 座標）；光環、粒子、字級都是它的比例，不寫死像素
+   * @param getUnit 長度基準（格面半寬，UI 座標；每次踏入取一次，取不到由呼叫端退預設）；光環、粒子、字級都是它的比例，不寫死像素
    */
   constructor(
     private readonly getParent: () => Node | null,
@@ -93,6 +97,7 @@ export class TileBuffStepFx {
     slot.y = pos.y;
     slot.seed = Math.round(pos.x) * 7 + Math.round(pos.y) * 13;
     slot.tone = stepFxToneOf(badge.isDebuff);
+    slot.unit = unit;
     slot.elapsed = 0;
     slot.busy = true;
     slot.node.setPosition(pos.x, pos.y, 0);
@@ -110,7 +115,6 @@ export class TileBuffStepFx {
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
     if (step === 0) return;
     const cfg = getTileBuffStepFxConfig();
-    const unit = this.unit();
     for (const slot of this.slots) {
       if (!slot.busy || !isValid(slot.node)) continue;
       slot.elapsed += step;
@@ -118,7 +122,7 @@ export class TileBuffStepFx {
         this.hide(slot);
         continue;
       }
-      this.draw(slot, cfg, slot.elapsed, unit);
+      this.draw(slot, cfg, slot.elapsed, slot.unit);
     }
   }
 
@@ -165,7 +169,7 @@ export class TileBuffStepFx {
     label.verticalAlign = Label.VerticalAlign.CENTER;
     label.overflow = Label.Overflow.NONE;
 
-    const slot: Slot = { node, g, labelNode, label, busy: false, elapsed: 0, x: 0, y: 0, seed: 0, tone: 'gain' };
+    const slot: Slot = { node, g, labelNode, label, busy: false, elapsed: 0, x: 0, y: 0, seed: 0, tone: 'gain', unit: 60 };
     node.active = false;
     return slot;
   }
@@ -184,13 +188,12 @@ export class TileBuffStepFx {
     g.stroke();
 
     // 噴出粒子
-    const opts = {
-      speedPx: cfg.particles.speedRatio * unit,
-      gravityPx: cfg.particles.gravityRatio * unit,
-      radiusPx: cfg.particles.radiusRatio * unit,
-      spreadX: cfg.particles.spreadX,
-      spreadY: cfg.particles.spreadY,
-    };
+    const opts = particleOptsScratch;
+    opts.speedPx = cfg.particles.speedRatio * unit;
+    opts.gravityPx = cfg.particles.gravityRatio * unit;
+    opts.radiusPx = cfg.particles.radiusRatio * unit;
+    opts.spreadX = cfg.particles.spreadX;
+    opts.spreadY = cfg.particles.spreadY;
     const pk = elapsed / cfg.particles.lifeSec;
     if (pk <= 1) {
       for (let i = 0; i < cfg.particles.count; i++) {

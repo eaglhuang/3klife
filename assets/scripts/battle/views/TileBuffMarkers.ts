@@ -30,6 +30,7 @@ import {
 } from '../shared/TileBuffVfxMath';
 import { drawTileStatic, getTileBuffVfxConfig, tileBuffVfxGlyphColor } from './TileBuffVfx';
 import { TileBuffStepFx, getTileBuffStepFxConfig } from './TileBuffStepFx';
+import { cellHalfWidthFromProbe } from '../shared/TileBuffStepFxMath';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
 const ICON_RADIUS = 22;
@@ -91,8 +92,11 @@ export class TileBuffMarkers {
   private readonly avoidPool: FloatAvoidRect[] = [];
   /** 所有格子標記的地面層容器：固定在根節點最底，單位疊層排序後會送回最底（PROG-2-9708） */
   private groundLayer: Node | null = null;
+  /** 量格寬用的隱藏探針節點與目前踏入的格子（PROG-2-10926） */
+  private readonly probes: Node[] = [];
+  private stepFxRefCell: TileBuffCell | null = null;
   /** 部隊踏入格子當下的格面回饋（PROG-2-10926）：光環、噴色粒子、倍數跳動；獨立節點池 */
-  private readonly stepFx = new TileBuffStepFx(() => this.groundNode() ?? this.getRoot(), () => this.getRoot()?.layer ?? 0, () => PLATE_RX);
+  private readonly stepFx = new TileBuffStepFx(() => this.groundNode() ?? this.getRoot(), () => this.getRoot()?.layer ?? 0, () => this.measureCellHalfWidth());
 
   /**
    * @param getRoot 標記掛載的 UI 根節點（單位名牌同一層）
@@ -195,6 +199,7 @@ export class TileBuffMarkers {
    */
   public flyPickup(from: Vec3, badge: TileBuffBadge, getTarget: () => Vec3 | null, onArrive: () => void): void {
     // 格面回饋：from 就是這格標記圖示的位置，踏入的當下播（與圖示飛行互不影響，獨立節點池）
+    this.stepFxRefCell = this.nearestMarkerCell(from);
     this.stepFx.play(from, badge);
     const root = this.getRoot();
     const fly = root && isValid(root) ? this.acquireFly(root) : null;
@@ -305,6 +310,49 @@ export class TileBuffMarkers {
     ground.setSiblingIndex(0); // 壓在單位、名牌與跳字之下；座標系與根節點相同（原點、無縮放）
     this.groundLayer = ground;
     return ground;
+  }
+
+  /**
+   * 踏入回饋的長度基準：用 place 把相鄰兩格投影到 UI，量真實格寬的一半（隨解析度與棋盤縮放變化）。
+   * 以 stepFxRefCell 為基準格（踏入當下的格子）；量不到就退回 PLATE_RX。
+   */
+  private measureCellHalfWidth(): number {
+    const root = this.getRoot();
+    const ref = this.stepFxRefCell;
+    if (!root || !isValid(root) || !ref) return PLATE_RX;
+    const probeA = this.probeNode(root, 0);
+    const probeB = this.probeNode(root, 1);
+    this.place(ref, probeA);
+    const x0 = probeA.position.x;
+    this.place({ lane: ref.lane + 1, depth: ref.depth }, probeA);
+    const dxLane = probeA.position.x - x0;
+    this.place({ lane: ref.lane, depth: ref.depth + 1 }, probeB);
+    const dxDepth = probeB.position.x - x0;
+    return cellHalfWidthFromProbe(dxLane, dxDepth, PLATE_RX);
+  }
+
+  /** 離 pos 最近的標記格；沒有標記回 null（量格寬時退預設） */
+  private nearestMarkerCell(pos: Vec3): TileBuffCell | null {
+    let best: MarkerView | null = null;
+    let bestD = Infinity;
+    this.markers.forEach(view => {
+      const p = view.root.position;
+      const d = (p.x - pos.x) * (p.x - pos.x) + (p.y - pos.y) * (p.y - pos.y);
+      if (d < bestD) { bestD = d; best = view; }
+    });
+    return best;
+  }
+
+  private probeNode(root: Node, idx: number): Node {
+    let n = this.probes[idx];
+    if (!n || !isValid(n)) {
+      n = new Node('TileBuffProbe');
+      n.layer = root.layer;
+      n.active = false;
+      this.probes[idx] = n;
+    }
+    if (n.parent !== root) root.addChild(n);
+    return n;
   }
 
   private createMarker(root: Node): MarkerView {

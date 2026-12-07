@@ -193,3 +193,14 @@ function hash01(n: number): number {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 }
+
+/**
+ * 由相鄰兩格的投影位移估格面半寬（UI 座標）：取兩個方向水平位移較大者的一半。
+ * 量不到（投影失敗、位移為 0 或非有限數）時回傳 fallback，不讓特效尺寸壞掉。
+ */
+export function cellHalfWidthFromProbe(dxA: number, dxB: number, fallback: number): number {
+  const a = Number.isFinite(dxA) ? Math.abs(dxA) : 0;
+  const b = Number.isFinite(dxB) ? Math.abs(dxB) : 0;
+  const half = Math.max(a, b) / 2;
+  return half > 0 ? half : fallback;
+}
