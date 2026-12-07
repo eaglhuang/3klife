@@ -19696,5 +19696,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
     "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3950",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11098.md",
+    "title": "[PROG-2-11098] 戰場 HUD 觸控實高 48px（812x375）",
+    "category": "task"
   }
 ]

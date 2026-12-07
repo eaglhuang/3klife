@@ -399,16 +399,18 @@ export class BattleLogComposite extends CompositePanel {
         if (!animated) {
             op.opacity = collapsed ? 0 : 255;
             panelNode.active = !collapsed;
+            this._touchEnlarge.invalidate();
             return;
         }
         if (!collapsed) {
             panelNode.active = true;
             op.opacity = 0;
             this.scrollView?.scrollToBottom(0);
+            this._touchEnlarge.invalidate();
         }
         tween(op)
             .to(0.2, { opacity: collapsed ? 0 : 255 }, { easing: 'quadOut' })
-            .call(() => { if (collapsed && panelNode.isValid) panelNode.active = false; })
+            .call(() => { if (collapsed && panelNode.isValid) panelNode.active = false; this._touchEnlarge.invalidate(); })
             .start();
     }
 

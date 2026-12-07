@@ -2,7 +2,8 @@ import { TestSuite, assert } from './TestRunner';
 import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 import { EVENT_NAMES, Faction, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
-import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
+import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, isCompactCoachScreen, compactCoachTab, compactCoachCard, compactCoachInner, coachTouchSide, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
+import { touchLocalSizeFor } from '../assets/scripts/ui/core/BattleReadableScale';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 export function createBattleCoachSuite(): TestSuite {
@@ -162,6 +163,27 @@ export function createBattleCoachSuite(): TestSuite {
   st = stepLaneBannerQueue({ cardOpen: false, pending: null }, { type: 'card', open: true }).state;
   st = stepLaneBannerQueue(st, banner('第 4 路來襲')).state;
   assert.equals('第 4 路來襲', stepLaneBannerQueue(stepLaneBannerQueue(st, { type: 'card', open: true }).state, { type: 'card', open: false }).show?.text ?? null);
+ });
+
+ suite.test('812x375 小螢幕：貼底一列在棋盤下緣之下、避開指令鈕，鈕與頁籤實高 ≥48；1920 不套用（PROG-2-11098）', () => {
+  const cfg=DEFAULT_COACH_PLACEMENT, s=375/1080, w=812/s, h=1080;
+  assert.isTrue(isCompactCoachScreen(s,cfg));assert.isFalse(isCompactCoachScreen(1,cfg));
+  const side=coachTouchSide(s,cfg);assert.isTrue(side*s>=48);
+  const command={x:678/s,y:300/s,width:130/s,height:68/s};
+  const card=compactCoachCard(w,h,s,[command],cfg)!;
+  assert.isTrue(card.y*s>=310,'棋盤下緣約 310 CSS px');
+  assert.isFalse(coachRectsOverlap(card,command));assert.isTrue(card.y+card.height<=h);
+  const inner=compactCoachInner(card.width,side,cfg.compactScreen.margin);
+  assert.equals(4,inner.buttonLefts.length);
+  assert.isTrue(inner.buttonLefts[3]+side<=card.width);assert.isTrue(inner.buttonLefts[0]>=card.width-inner.textRight);
+  const tab=compactCoachTab(w,s,cfg);assert.isTrue(tab.height*s>=48&&tab.width*s>=48);
+  assert.isTrue(tab.x*s>=120,'讓出左側虎符列');
+  assert.equals(null,compactCoachCard(600,h,s,[],cfg),'太窄退回頁籤');
+ });
+ suite.test('奧義小窗 812x375 觸控實高 ≥48，1920 維持原值', () => {
+  const real=375/1080;
+  assert.isTrue(touchLocalSizeFor(real,2,36,48)*real*2>=48);
+  assert.equals(36,touchLocalSizeFor(1,1,36,48));
  });
 
  return suite;

@@ -17,6 +17,7 @@ import {
     groupsFor,
     hitAreasFor,
     isTouchEnlargeActive,
+    liftsFor,
     parseBattleTouchEnlargeConfig,
     touchHitLocalRect,
 } from '../../core/systems/BattleTouchEnlarge';
@@ -56,6 +57,8 @@ export class BattleTouchEnlargeApplier {
     private _cfg: BattleTouchEnlargeConfig = DEFAULT_BATTLE_TOUCH_ENLARGE;
     private _signature = '';
     private readonly _saved = new Map<Node, SavedGroupState>();
+    /** 上移前的 Widget 邊距（大螢幕還原用） */
+    private readonly _lifted = new Map<Node, { top: number; bottom: number }>();
 
     constructor(private readonly _owner: string) {}
 
@@ -66,6 +69,11 @@ export class BattleTouchEnlargeApplier {
             this._cfg = parseBattleTouchEnlargeConfig(asset.json);
             this._signature = '';
         });
+    }
+
+    /** 版面狀態改變（例如戰報面板收合）時呼叫，下一次 refresh 重算 */
+    invalidate(): void {
+        this._signature = '';
     }
 
     /** 每幀可呼叫；只有畫面尺寸或資料變更時才真的重算 */
@@ -90,6 +98,11 @@ export class BattleTouchEnlargeApplier {
             }
             this._apply(node, group, screenScale);
         }
+        for (const lift of liftsFor(this._cfg, this._owner)) {
+            const node = findNodeDeep(host, lift.node);
+            if (!node) { missing = true; continue; }
+            this._applyLift(node, active ? lift.dy : 0);
+        }
         // 不可見觸控判定區：只在小螢幕時新增（或重用）子節點 TouchHit；大螢幕隱藏
         for (const area of hitAreasFor(this._cfg, this._owner)) {
             const node = findNodeDeep(host, area.node);
@@ -97,6 +110,21 @@ export class BattleTouchEnlargeApplier {
             this._applyHit(node, area, active, screenScale);
         }
         if (!missing) this._signature = sig;
+    }
+
+    /** 依原始 Widget 邊距上移 dy；dy=0 還原。只動靠上或靠下的對齊 */
+    private _applyLift(node: Node, dy: number): void {
+        const widget = node.getComponent(Widget);
+        if (!widget) return;
+        let saved = this._lifted.get(node);
+        if (!saved) {
+            if (dy === 0) return;
+            saved = { top: widget.top, bottom: widget.bottom };
+            this._lifted.set(node, saved);
+        }
+        if (widget.isAlignTop) widget.top = saved.top - dy;
+        if (widget.isAlignBottom) widget.bottom = saved.bottom + dy;
+        widget.updateAlignment();
     }
 
     /** 判定區：子節點 TouchHit 不畫圖、不加貼圖；大小與位置由延伸量換算 */
@@ -119,7 +147,9 @@ export class BattleTouchEnlargeApplier {
             hit.on(Node.EventType.TOUCH_END, passTouch);
             hit.on(Node.EventType.TOUCH_CANCEL, passTouch);
         }
-        const r = touchHitLocalRect(ut.width, ut.height, ut.anchorX, ut.anchorY, area.ext, screenScale, worldScaleOf(node));
+        const peer = area.whenHidden ? node.parent?.getChildByName(area.whenHidden.node) : null;
+        const ext = peer && !peer.active ? area.whenHidden!.ext : area.ext;
+        const r = touchHitLocalRect(ut.width, ut.height, ut.anchorX, ut.anchorY, ext, screenScale, worldScaleOf(node));
         hit.getComponent(UITransform)!.setContentSize(r.w, r.h);
         hit.setPosition(r.x, r.y, 0);
         hit.active = true;

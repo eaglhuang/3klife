@@ -8,6 +8,7 @@ import {
     computeTouchEnlargeScale,
     groupsFor,
     hitAreasFor,
+    liftsFor,
     isTouchEnlargeActive,
     parseBattleTouchEnlargeConfig,
     touchHitLocalRect,
@@ -80,6 +81,9 @@ function layoutGeometry(
         if (!child.name) continue;
         const rect = designRectOf(child, root.width ?? 0, root.height ?? 0);
         if (rect && (rect.w > 0 && rect.h > 0)) visuals[child.name] = { x: rect.x * k, y: rect.y * k, w: rect.w * k, h: rect.h * k };
+    }
+    for (const lift of liftsFor(cfg, owner)) {
+        if (visuals[lift.node]) visuals[lift.node].y -= lift.dy * k;
     }
     const hits: Record<string, CssRect> = {};
     for (const area of hitAreasFor(cfg, owner)) {
@@ -224,6 +228,30 @@ export function createBattleTouchEnlargeSuite(): TestSuite {
         const side = groupsFor(cfg, 'BattleLogComposite')[0];
         assert.equals('SidePanelRoot', side.node);
         assert.equals(1, side.maxScale);
+    });
+
+    suite.test('812x375 觸控實高 ≥48：側欄五鈕、收合鈕（面板收合時）、指令座四鈕（PROG-2-11098）', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const s = designToScreenScale(812, 375, 1920, 1080, false);
+        const action = layoutGeometry(actionLayoutJson, 'ActionCommandRoot', s * 1.04, cfg, 'ActionCommandComposite');
+        const log = layoutGeometry(battleLogLayoutJson, 'ControlBar', s, cfg, 'BattleLogComposite');
+        for (const hit of [...Object.values(action.hits), ...Object.values(log.hits)]) assert.isTrue(hit.h >= 48 - 1e-6, `h=${hit.h}`);
+        assert.equals(4, Object.keys(action.hits).length);
+        assert.equals(5, Object.keys(log.hits).length);
+        const toggle = hitAreasFor(cfg, 'BattleLogComposite').find(a => a.node === 'BtnLogToggle')!;
+        assert.isTrue(72 * s + toggle.whenHidden!.ext.top + toggle.whenHidden!.ext.bottom >= 48 - 0.01);
+        // 側欄熱區底緣不壓到收合鈕（頂緣 13% 畫面高）
+        assert.isTrue(Math.max(...Object.values(log.hits).map(h => h.y + h.h)) + 8 * s <= 375 * 0.13);
+    });
+
+    suite.test('指令座上排上移後，智謀條上移量足以讓開（1920 不啟用）', () => {
+        const cfg = parseBattleTouchEnlargeConfig(dataJson);
+        const lift = liftsFor(cfg, 'ActionCommandComposite')[0].dy;
+        const wisdom = liftsFor(cfg, 'StrategistHudComposite')[0].dy;
+        const commandTop = 20 + (156 + lift) * groupsFor(cfg, 'ActionCommandComposite')[0].maxScale;
+        assert.isTrue(184 + wisdom >= commandTop);
+        assert.isFalse(isTouchEnlargeActive(1, cfg));
+        assert.equals(0, liftsFor(parseBattleTouchEnlargeConfig({ lifts: { X: [{ node: '' }] } }), 'X').length);
     });
 
     return suite;
