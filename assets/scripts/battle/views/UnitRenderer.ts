@@ -1431,11 +1431,18 @@ export class UnitRenderer extends Component {
     const opacity = floatNode.addComponent(UIOpacity);
     opacity.opacity = 255;
     const label = floatNode.addComponent(Label);
-    label.fontSize = 24;
-    label.lineHeight = 26;
+    // 字級／顏色／描邊改讀 FLOAT_TEXT_STYLES.sp_gain，與其他飄字一致（PROG-2-11066 #4）
+    const spStyle = FLOAT_TEXT_STYLES.sp_gain;
+    label.fontSize = spStyle.fontSize;
+    label.lineHeight = spStyle.fontSize + 2;
     label.string = `+${amount} SP`;
-    label.color = new Color(255, 230, 80, 255); // 金黃色
-    label.isBold = true;
+    label.color = new Color(spStyle.color.r, spStyle.color.g, spStyle.color.b, 255);
+    label.isBold = spStyle.isBold;
+    label.enableOutline = spStyle.outlineWidth > 0;
+    if (spStyle.outlineWidth > 0) {
+      label.outlineColor = new Color(spStyle.outlineColor.r, spStyle.outlineColor.g, spStyle.outlineColor.b, spStyle.outlineColor.a);
+      label.outlineWidth = spStyle.outlineWidth;
+    }
     floatNode.setPosition(startPos);
 
     floatNode.setScale(new Vec3(1, 1, 1));
