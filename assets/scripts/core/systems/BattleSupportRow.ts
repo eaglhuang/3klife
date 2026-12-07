@@ -7,7 +7,7 @@
  *  1. 每槽顯示什麼（空槽／已編入／失能、職稱、一行摘要、冷卻環），文字全走 i18n；
  *  2. 依「單槽實際寬度（螢幕 px）」切完整／精簡／僅頭像三種版型，門檻在 data/battle-support-row.json；
  *  3. 容器高度、槽矩形、槽內各元素的矩形與字級，全用相對比例換算（日後改直式只換錨點與排列軸向）。
- * 棋盤為底排讓出的比例也在這裡算（boardReserveRatio），由元件套到棋盤相機的視口。
+ * 棋盤不縮：底排是覆蓋在棋盤下緣的半透明條，不改主相機視口（見 BattleSupportRowComposite 註解的回歸原因）。
  *
  * Unity 對照：HUD Presenter 的 ViewModel 加一個 LayoutProfile ScriptableObject。
  */
@@ -20,9 +20,9 @@ export type SupportLayoutMode = 'full' | 'compact' | 'avatar';
 export type SupportSlotState = 'filled' | 'empty' | 'disabled';
 
 export interface BattleSupportRowConfig {
-    /** 容器高占畫面高的比例（規格 8.5%） */
+    /** 容器高占畫面高的比例（1080 高約 70px，依相對比例；夾在 minHeightPx～maxHeightPx） */
     heightRatio: number;
-    /** 容器高下限／上限（螢幕 px；規格 44dp／96px） */
+    /** 容器高下限／上限（螢幕 px；規格 60～96px，依 4 行摘要（軍師槽）定下限） */
     minHeightPx: number;
     maxHeightPx: number;
     /** 距畫面下緣（設計單位）；與右下指令鈕同一條下緣線 */
@@ -33,14 +33,14 @@ export interface BattleSupportRowConfig {
     rightInset: number;
     /** 槽與槽之間的間距占單槽寬的比例 */
     slotGapRatio: number;
+    /** 軍師槽權重（其餘槽權重 1）：軍師槽要容納「環境｜缺口」兩行，故較寬 */
+    strategistWeight: number;
+    /** 精簡版／僅頭像版的軍師槽權重：窄螢幕（812×375）環境值不可省略號截斷，把寬度從其餘三槽勻給軍師槽（規格 §2.6.2） */
+    compactStrategistWeight: number;
     /** 單槽寬（螢幕 px）達到此值用完整版 */
     fullMinSlotPx: number;
     /** 單槽寬（螢幕 px）達到此值用精簡版，低於改僅頭像 */
     compactMinSlotPx: number;
-    /** 棋盤讓位：底排上緣之上再多讓的比例（占畫面高） */
-    boardGapRatio: number;
-    /** false＝不縮棋盤（除錯用） */
-    shrinkBoard: boolean;
     /** 字級占容器高的比例與下限（螢幕 px） */
     titleFontRatio: number;
     nameFontRatio: number;
@@ -66,41 +66,44 @@ export interface BattleSupportRowConfig {
     enemyChipHeight: number;
     enemyChipFill: string;
     enemyChipRing: string;
+    /** 主動技沒填 activeCooldown 時的全域預設冷卻回合（暫定，PM 後續設計；規格 §8.1.2 建議 3–5） */
+    defaultActiveCooldownTurns: number;
 }
 
 export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
-    heightRatio: 0.085,
-    minHeightPx: 44,
+    heightRatio: 0.065,
+    minHeightPx: 60,
     maxHeightPx: 96,
     bottomInset: 20,
     leftInset: 8,
     rightInset: 388,
     slotGapRatio: 0.04,
+    strategistWeight: 1.6,
+    compactStrategistWeight: 2.4,
     fullMinSlotPx: 300,
     compactMinSlotPx: 116,
-    boardGapRatio: 0.006,
-    shrinkBoard: true,
     titleFontRatio: 0.2,
     nameFontRatio: 0.27,
     summaryFontRatio: 0.2,
     minFontPx: 10,
     fill: '#0D0A08',
-    fillAlpha: 190,
+    fillAlpha: 165,
     ringPlayer: '#4F8DDB',
     ringEmpty: '#6F6350',
     ringDisabled: '#7A7A7A',
     titleTint: '#D4AF37',
     nameTint: '#F2E6C8',
-    summaryTint: '#C9BBA0',
+    summaryTint: '#EFE4C8',
     emptyTint: '#8C8068',
     cardWidth: 300,
-    cardHeight: 230,
+    cardHeight: 250,
     enemyChipTop: 22,
     enemyChipRight: 836,
     enemyChipWidth: 200,
     enemyChipHeight: 44,
     enemyChipFill: '#1A0D0A',
     enemyChipRing: '#E0653A',
+    defaultActiveCooldownTurns: 4,
 };
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -111,15 +114,16 @@ export function parseBattleSupportRowConfig(raw: unknown): BattleSupportRowConfi
     const out: BattleSupportRowConfig = { ...DEFAULT_BATTLE_SUPPORT_ROW };
     if (!raw || typeof raw !== 'object') return out;
     const src = raw as Record<string, unknown>;
-    const positive = ['heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
-    const nonNeg = ['bottomInset', 'leftInset', 'rightInset', 'slotGapRatio', 'boardGapRatio', 'fillAlpha', 'enemyChipTop', 'enemyChipRight'] as const;
+    const positive = ['strategistWeight', 'compactStrategistWeight', 'heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
+    const nonNeg = ['bottomInset', 'leftInset', 'rightInset', 'slotGapRatio', 'fillAlpha', 'enemyChipTop', 'enemyChipRight'] as const;
     for (const key of positive) { const v = src[key]; if (isNum(v) && v > 0) out[key] = v; }
     for (const key of nonNeg) { const v = src[key]; if (isNum(v) && v >= 0) out[key] = v; }
     for (const key of ['fill', 'ringPlayer', 'ringEmpty', 'ringDisabled', 'titleTint', 'nameTint', 'summaryTint', 'emptyTint', 'enemyChipFill', 'enemyChipRing'] as const) {
         const v = src[key];
         if (isHex(v)) out[key] = v.trim();
     }
-    if (typeof src.shrinkBoard === 'boolean') out.shrinkBoard = src.shrinkBoard;
+    out.defaultActiveCooldownTurns = isNum(src.defaultActiveCooldownTurns) && src.defaultActiveCooldownTurns >= 1
+        ? Math.floor(src.defaultActiveCooldownTurns) : DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns;
     out.fillAlpha = Math.min(255, out.fillAlpha);
     out.heightRatio = Math.min(0.3, out.heightRatio);
     out.slotGapRatio = Math.min(0.3, out.slotGapRatio);
@@ -157,6 +161,8 @@ export interface SupportCooldown {
 export interface SupportSlotInput {
     role: SupportRole;
     general?: SupportGeneralInfo | null;
+    /** 軍師槽放的是我方主將（戰場沒有獨立軍師）：職稱顯示「主將」，不沿用「軍師」 */
+    commander?: boolean;
     /** 參謀官：計謀點上限／開局加成 */
     tacticCapBonus?: number;
     tacticStartBonus?: number;
@@ -166,6 +172,8 @@ export interface SupportSlotInput {
     environmentText?: string;
     gaps?: readonly string[];
     cooldown?: SupportCooldown | null;
+    /** 主動技名稱（彈卡顯示；沒有主動技不填） */
+    activeSkillName?: string | null;
     /** 失能原因（i18n 文字）；有值即失能 */
     disabledReason?: string | null;
 }
@@ -181,6 +189,10 @@ export interface SupportSlotView {
     summary: string;
     /** 冷卻環進度 0~1（1＝剛施放、0＝就緒）；沒有主動技為 null，失能時也為 null */
     cooldownProgress: number | null;
+    /** 冷卻剩餘回合；沒有主動技或失能為 null */
+    cooldownRemaining: number | null;
+    /** 主動技名稱；沒有主動技為 null */
+    activeSkillName: string | null;
     ready: boolean;
     disabledReason: string | null;
     general: SupportGeneralInfo | null;
@@ -193,10 +205,13 @@ export function supportRoleTitle(t: SupportTranslate, role: SupportRole): string
 function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
     switch (input.role) {
         case 'strategist': {
+            // 環境加成與推薦缺口分兩行（第一行環境、第二行缺口，規格 §2.6.3）；兩者都沒有才顯示「環境無加成」
             const gaps = (input.gaps ?? []).filter((g) => g.length > 0);
-            if (gaps.length > 0) return t('battle.support.summary.gap', gaps.join('、'));
-            if (input.environmentText) return t('battle.support.summary.env', input.environmentText);
-            return t('battle.support.summary.envNone');
+            const lines: string[] = [];
+            if (input.environmentText) lines.push(t('battle.support.summary.env', input.environmentText));
+            if (gaps.length > 0) lines.push(t('battle.support.summary.gap', gaps.join('、')));
+            if (lines.length === 0) return t('battle.support.summary.envNone');
+            return lines.join('\n');
         }
         case 'staff':
             return t('battle.support.summary.staff', String(Math.max(0, Math.floor(input.tacticCapBonus ?? 0))), String(Math.max(0, Math.floor(input.tacticStartBonus ?? 0))));
@@ -208,11 +223,12 @@ function summaryOf(t: SupportTranslate, input: SupportSlotInput): string {
 }
 
 export function buildSupportSlotView(t: SupportTranslate, input: SupportSlotInput): SupportSlotView {
-    const title = supportRoleTitle(t, input.role);
-    const shortTitle = t(`battle.support.short.${input.role}`);
+    const commander = input.role === 'strategist' && input.commander === true;
+    const title = commander ? t('prebattle.role.commander') : supportRoleTitle(t, input.role);
+    const shortTitle = commander ? title.charAt(0) : t(`battle.support.short.${input.role}`);
     const general = input.general ?? null;
     if (!general) {
-        return { role: input.role, state: 'empty', generalId: null, title, shortTitle, name: t('battle.support.empty'), summary: '', cooldownProgress: null, ready: false, disabledReason: null, general: null };
+        return { role: input.role, state: 'empty', generalId: null, title, shortTitle, name: t('battle.support.empty'), summary: '', cooldownProgress: null, cooldownRemaining: null, activeSkillName: null, ready: false, disabledReason: null, general: null };
     }
     const disabledReason = input.disabledReason ? input.disabledReason : null;
     const cd = input.cooldown && input.cooldown.total > 0 ? input.cooldown : null;
@@ -226,6 +242,8 @@ export function buildSupportSlotView(t: SupportTranslate, input: SupportSlotInpu
         name: general.name,
         summary: summaryOf(t, input),
         cooldownProgress: cd && !disabledReason ? remaining / cd.total : null,
+        cooldownRemaining: cd && !disabledReason ? remaining : null,
+        activeSkillName: cd && input.activeSkillName ? input.activeSkillName : null,
         ready: !!cd && !disabledReason && remaining === 0,
         disabledReason,
         general,
@@ -268,12 +286,15 @@ export interface SupportSlotLayout {
 export interface SupportRowLayout {
     mode: SupportLayoutMode;
     rowHeight: number;
+    /** 一般槽寬（軍師槽寬見 strategistWidth） */
     slotWidth: number;
+    strategistWidth: number;
     slotPx: number;
     slots: SupportRect[];
+    /** 一般槽（參謀官、後勤官、預留）的版面 */
     slotLayout: SupportSlotLayout;
-    /** 棋盤讓出的比例（占畫面高，0~1）：底排下緣到上緣加間距 */
-    boardReserveRatio: number;
+    /** 軍師槽的版面：摘要固定兩行（環境、缺口），完整與精簡版都保留 */
+    strategistLayout: SupportSlotLayout;
 }
 
 export function supportLayoutModeOf(cfg: BattleSupportRowConfig, slotPx: number): SupportLayoutMode {
@@ -286,56 +307,69 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
     const heightPx = Math.min(cfg.maxHeightPx, Math.max(cfg.minHeightPx, cfg.heightRatio * m.screenHeightPx));
     const rowHeight = heightPx * m.unitsPerPx;
     const n = SUPPORT_ROLES.length;
-    // 槽寬 = 可用寬 ÷ 4 均分（含間距）：n 槽 + (n-1) 個間距 = 總寬
-    const slotWidth = m.rowWidthUnits / (n + (n - 1) * cfg.slotGapRatio);
-    const gap = slotWidth * cfg.slotGapRatio;
+    // 槽寬按權重分配：軍師槽權重 strategistWeight，其餘槽權重 1；n 槽寬 + (n-1) 個間距 = 總寬
+    const weightsFor = (strategistWeight: number) => {
+        const weightOf = (role: SupportRole) => (role === 'strategist' ? strategistWeight : 1);
+        const totalWeight = SUPPORT_ROLES.reduce((sum, role) => sum + weightOf(role), 0);
+        const unit = m.rowWidthUnits / (totalWeight + (n - 1) * cfg.slotGapRatio);
+        return { weightOf, unit };
+    };
+    // 先用完整版權重判斷版型；落到精簡／僅頭像版時改用軍師槽加寬的權重重算（槽寬判斷仍以一般槽為準）
+    let mode = supportLayoutModeOf(cfg, weightsFor(cfg.strategistWeight).unit / m.unitsPerPx);
+    const strategistWeight = mode === 'full' ? cfg.strategistWeight : cfg.compactStrategistWeight;
+    const { weightOf, unit } = weightsFor(strategistWeight);
+    const gap = unit * cfg.slotGapRatio;
+    const slotWidth = unit;
+    const strategistWidth = unit * strategistWeight;
     const slotPx = slotWidth / m.unitsPerPx;
-    const mode = supportLayoutModeOf(cfg, slotPx);
-    const slots = SUPPORT_ROLES.map((_, i) => ({ x: i * (slotWidth + gap), y: 0, width: slotWidth, height: rowHeight }));
-    const reservedUnits = cfg.bottomInset + rowHeight + cfg.boardGapRatio * m.visibleHeightUnits;
+    // 加寬軍師槽後一般槽變窄，版型以最終槽寬為準（只會往更精簡的方向走）
+    mode = supportLayoutModeOf(cfg, slotPx);
+    let cursor = 0;
+    const slots = SUPPORT_ROLES.map((role) => {
+        const width = unit * weightOf(role);
+        const rect = { x: cursor, y: 0, width, height: rowHeight };
+        cursor += width + gap;
+        return rect;
+    });
     return {
         mode,
         rowHeight,
         slotWidth,
+        strategistWidth,
         slotPx,
         slots,
-        slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx),
-        boardReserveRatio: cfg.shrinkBoard ? Math.min(0.4, reservedUnits / m.visibleHeightUnits) : 0,
+        slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx, mode === 'full' ? 1 : 0),
+        strategistLayout: slotLayoutOf(cfg, mode, strategistWidth, rowHeight, m.unitsPerPx, 2),
     };
 }
 
-/** 槽內各元素矩形（槽左下為原點）；字級取 max(比例×高, 下限 px 換算) */
-export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number): SupportSlotLayout {
-    const pad = h * 0.08;
+/**
+ * 槽內各元素矩形（槽左下為原點）；字級取 max(比例×高, 下限 px 換算)。
+ * summaryLines＝摘要佔的行數（0＝不顯示摘要）；職稱、姓名各佔一行，其餘高度平分給摘要行。
+ */
+export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number, summaryLines: number): SupportSlotLayout {
+    // 上下留白 5%（PROG-2-10860）：兩行摘要多留一點字高，環境字不再縮到看不清
+    const pad = h * 0.05;
     const avatarSize = h - pad * 2;
     const avatar: SupportRect = { x: pad, y: pad, width: avatarSize, height: avatarSize };
     const minFont = cfg.minFontPx * unitsPerPx;
     const titleFont = Math.max(minFont, h * cfg.titleFontRatio);
     const nameFont = Math.max(minFont, h * cfg.nameFontRatio);
-    const summaryFont = Math.max(minFont, h * cfg.summaryFontRatio);
     const textX = avatar.x + avatar.width + pad;
     const textW = Math.max(0, w - textX - pad);
-    const base = { avatar, titleFont, nameFont, summaryFont };
     if (mode === 'avatar') {
         const bw = Math.min(avatarSize * 0.62, w - pad * 2);
-        return { ...base, mode, title: null, name: null, summary: null, badge: { x: w - pad - bw, y: pad, width: bw, height: titleFont * 1.15 } };
+        return { mode, avatar, titleFont, nameFont, summaryFont: minFont, title: null, name: null, summary: null, badge: { x: w - pad - bw, y: pad, width: bw, height: titleFont * 1.15 } };
     }
-    if (mode === 'compact') {
-        // 兩行：職稱、姓名，上下各占一半
-        const lineH = (h - pad * 2) / 2;
-        return {
-            ...base, mode, badge: null, summary: null,
-            title: { x: textX, y: pad + lineH, width: textW, height: lineH },
-            name: { x: textX, y: pad, width: textW, height: lineH },
-        };
-    }
-    // 完整版三行：職稱、姓名、一行摘要
-    const lineH = (h - pad * 2) / 3;
+    const n = Math.max(0, Math.floor(summaryLines));
+    const lineH = (h - pad * 2) / (2 + n);
+    // 摘要字級不超過行高（多行摘要時避免行距重疊）
+    const summaryFont = Math.max(minFont, Math.min(h * cfg.summaryFontRatio, lineH / 1.15));
     return {
-        ...base, mode, badge: null,
-        title: { x: textX, y: pad + lineH * 2, width: textW, height: lineH },
-        name: { x: textX, y: pad + lineH, width: textW, height: lineH },
-        summary: { x: textX, y: pad, width: textW, height: lineH },
+        mode, avatar, titleFont, nameFont, summaryFont, badge: null,
+        title: { x: textX, y: pad + lineH * (n + 1), width: textW, height: lineH },
+        name: { x: textX, y: pad + lineH * n, width: textW, height: lineH },
+        summary: n > 0 ? { x: textX, y: pad, width: textW, height: lineH * n } : null,
     };
 }
 
@@ -358,6 +392,11 @@ export function supportCardShowsActivate(view: SupportSlotView): boolean {
     return view.state === 'filled' && view.ready;
 }
 
+/** 冷卻中的發動鈕：灰階禁用並顯示剩餘回合（規格 §8.1.1／待決 A-3 建議）；就緒、沒有主動技、失能都不是這個狀態 */
+export function supportCardShowsCooling(view: SupportSlotView): boolean {
+    return view.state === 'filled' && view.cooldownProgress !== null && !view.ready;
+}
+
 /** 彈卡能不能開：空槽點了沒反應；其餘（含失能，卡內說明原因）都能開 */
 export function supportSlotOpensCard(view: SupportSlotView): boolean {
     return view.state !== 'empty' && !!view.general;
@@ -376,6 +415,7 @@ export function supportCardLines(t: SupportTranslate, view: SupportSlotView): st
     lines.push(t('battle.support.card.tactics', tactics.length > 0 ? tactics.join('、') : t('battle.support.card.none')));
     const buffs = (g.buffs ?? []).filter((x) => x.length > 0);
     lines.push(t('battle.support.card.buffs', buffs.length > 0 ? buffs.join('、') : t('battle.support.card.none')));
+    if (view.activeSkillName) lines.push(t('battle.support.card.activeSkill', view.activeSkillName));
     if (view.cooldownProgress !== null && !view.ready) lines.push(t('battle.support.card.cooling'));
     return lines;
 }

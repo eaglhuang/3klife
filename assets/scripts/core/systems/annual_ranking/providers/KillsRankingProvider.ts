@@ -31,7 +31,8 @@ export class KillsRankingProvider implements IRankingBoardProvider {
     const leadMultiplier = config.leadMultiplier;
     const duelBonuses = config.duelBonuses;
 
-    let totalScore = 0;
+    // 單場分數先不取整、累計小數，最後才四捨五入（否則單場 0.x 分會全被吃掉，PROG-2-10685）
+    let totalRaw = 0;
 
     // 從 highlights 中提取每場戰鬥明細
     for (const h of highlights) {
@@ -50,24 +51,22 @@ export class KillsRankingProvider implements IRankingBoardProvider {
 
         // ((kills / 100) * clampedPower + duelBonus) * commanderFactor
         const rawBattleScore = ((kills / killsDivisor) * clampedPower + duelBonus) * commanderFactor;
-        const battleScore = Math.min(maxSingleBattleScore, Math.round(rawBattleScore));
-
-        totalScore += battleScore;
+        totalRaw += Math.min(maxSingleBattleScore, rawBattleScore);
       }
     }
 
     // 若 highlights 稀疏但有總數（向下相容 fallback）
-    if (totalScore === 0) {
+    if (totalRaw === 0) {
       const totalKills = ledger.getMetric(generalId, 'kills.total');
       if (totalKills > 0) {
         const maxEnemyPower = ledger.getMetric(generalId, 'kills.maxEnemyPower') || baseEnemyPowerRef;
         const powerRatio = maxEnemyPower / baseEnemyPowerRef;
         const clampedPower = Math.min(Math.max(powerRatio, powerClampMin), powerClampMax);
-        totalScore = Math.round((totalKills / killsDivisor) * clampedPower);
+        totalRaw = (totalKills / killsDivisor) * clampedPower;
       }
     }
 
-    return totalScore;
+    return Math.round(totalRaw);
   }
 
   public buildEvidence(

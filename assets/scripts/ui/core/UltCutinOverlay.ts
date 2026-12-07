@@ -11,9 +11,9 @@
  * Unity 對照：像一個 Timeline Director 掛在全螢幕 Canvas 上，Time.unscaledDeltaTime 驅動。
  */
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
-import { createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
-import { PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, computeSafeInsets, layoutCutinText } from '../../shared/cutin/cutinSupport';
-import { burstGlowLayers, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
+import { OUTRO_FLASH_AREA_RATIO, createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
+import { PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, collectFlashColors, computeSafeInsets, flashColorKey, layoutCutinText } from '../../shared/cutin/cutinSupport';
+import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
 const { ccclass } = _decorator;
 
@@ -158,7 +158,8 @@ interface OverlayParts {
   imageCur: { node: Node; sprite: Sprite; opacity: UIOpacity };
   imagePrev: { node: Node; sprite: Sprite; opacity: UIOpacity };
   dim: Solid;
-  flash: Solid;
+  /** 每種閃光色一個節點（建立時畫一次，之後只調透明度）；key = flashColorKey */
+  flash: Map<string, Solid>;
   burst: Solid;
   barTop: Node;
   barBottom: Node;
@@ -282,11 +283,13 @@ export class UltCutinDriver extends Component {
     // 爆發光：從中心放大並淡出
     p.burst.paint(toColor(s.burstColor));
     p.burst.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.burstAlpha)) * 255);
-    const burstScale = 0.35 + 1.25 * Math.max(0, Math.min(1, s.burstProgress));
+    const burstScale = burstScaleAt(s.burstProgress);
     p.burst.node.setScale(burstScale, burstScale, 1);
 
-    p.flash.paint(toColor(s.flashColor));
-    p.flash.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.flashAlpha)) * 255);
+    // 閃光：只有目前這個顏色的節點亮，其餘歸零；不重畫 Graphics（重畫會讓頂點 alpha 變 1，PROG-2-10829）
+    const flashKey = flashColorKey(s.flashColor);
+    const flashAlpha = Math.round(Math.max(0, Math.min(1, s.flashAlpha)) * 255);
+    for (const [key, layer] of p.flash) layer.opacity.opacity = key === flashKey ? flashAlpha : 0;
 
     // 黑邊：以邊緣為錨點，縮放 Y 即高度變化
     const barScale = Math.max(0, Math.min(1, s.letterbox));
@@ -321,9 +324,22 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const imageCur = makeImage(`${ULT_CUTIN_NODE}Cur`, layer);
   const dim = makeSolid(`${ULT_CUTIN_NODE}Dim`, layer, viewW, viewH, 0.5);
   dim.paint(new Color(0, 0, 0, 255));
-  const burstSize = Math.max(viewW, viewH);
+  // 爆光基準半徑跟螢幕「高」走（不是寬），寬螢幕才不會被放大到蓋滿（PROG-2-10829）
+  const burstSize = viewH;
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
-  const flash = makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+  const flash = new Map<string, Solid>();
+  // 收尾閃光色若不與分鏡閃光共用，只畫中央一塊（不整屏淺藍，PROG-2-10912）
+  const outroKey = flashColorKey(config.outro.flashColor ?? [0.86, 0.94, 1]);
+  const panelKeys = new Set(config.panels.map((p) => flashColorKey(p.flashColor ?? [1, 1, 1])));
+  for (const color of collectFlashColors(config)) {
+    const k = flashColorKey(color);
+    const partial = k === outroKey && !panelKeys.has(k);
+    const solid = partial
+      ? makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW * OUTRO_FLASH_AREA_RATIO, viewH * OUTRO_FLASH_AREA_RATIO, 0.5)
+      : makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+    solid.paint(toColor(color));
+    flash.set(flashColorKey(color), solid);
+  }
 
   const barMax = (config.letterboxMax ?? 44 / REFERENCE_HEIGHT) * viewH;
   const barTop = makeSolid(`${ULT_CUTIN_NODE}BarTop`, layer, viewW, barMax, 1);
@@ -406,7 +422,7 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   root.addChild(imageCur.node);
   if (placeholderParts) root.addChild(placeholderParts.node);
   root.addChild(burst.node);
-  root.addChild(flash.node);
+  for (const solid of flash.values()) root.addChild(solid.node);
   root.addChild(barTop.node);
   root.addChild(barBottom.node);
   root.addChild(textRoot);

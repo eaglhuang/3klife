@@ -1,4 +1,4 @@
-import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, Vec4, resources, sp } from 'cc';
+import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
 import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
@@ -7,6 +7,7 @@ import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeplo
 import { UnitSpineConfig } from '../shared/UnitPresentationConfig';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
+import { loadSkeletonData } from './SpineSharedAtlas';
 import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
@@ -14,6 +15,16 @@ import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCo
 const DUEL_SIDELINE_GAP = 70;
 import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
+
+/**
+ * 新骨架元件的共同設定。PROG-2-10492：enableBatch 讓頂點轉成世界座標，同貼圖、同材質、相鄰的骨架合成一個 draw call；
+ * 閃白強度夾帶在頂點世界 z（見 flashZ），不靠 per-instance uniform，所以不會因閃色而拆批次。
+ */
+function configureSkeleton(skeleton: sp.Skeleton, data: sp.SkeletonData): void {
+  skeleton.premultipliedAlpha = false;
+  skeleton.skeletonData = data;
+  (skeleton as unknown as { enableBatch: boolean }).enableBatch = true;
+}
 
 /** 2D 節點繞 z 軸傾斜（度）；角度沒變就不寫，省得每幀弄髒節點變換。 */
 const paintedTilt = new WeakMap<Node, number>();
@@ -206,7 +217,7 @@ export class SpineUnitOverlay {
     const paths = new Map<string, UnitSpineConfig>();
     for (const config of configs) if (!this.failed.has(config.path) && !this.preloaded.has(config.path)) paths.set(config.path, config);
     const jobs = Array.from(paths.values()).map(config => new Promise<void>(resolve => {
-      resources.load(config.path, sp.SkeletonData, (err, data) => {
+      loadSkeletonData(config.path, (err, data) => {
         if (err || !data) { resolve(); return; }
         data.addRef();
         this.preloaded.set(config.path, data);
@@ -233,7 +244,7 @@ export class SpineUnitOverlay {
       const node = new Node('SpineUnit_pooled');
       node.layer = this.layer(); node.addComponent(UITransform); parent.addChild(node);
       const skeleton = node.addComponent(sp.Skeleton);
-      skeleton.premultipliedAlpha = false; skeleton.skeletonData = data;
+      configureSkeleton(skeleton, data);
       fresh.push(node);
     }
     for (const node of fresh) this.releaseNode(path, node);
@@ -623,7 +634,7 @@ export class SpineUnitOverlay {
     const node = new Node(name);
     node.layer = this.layer(); node.addComponent(UITransform); parent.addChild(node); node.setSiblingIndex(0);
     const skeleton = node.addComponent(sp.Skeleton);
-    skeleton.premultipliedAlpha = false; skeleton.skeletonData = data;
+    configureSkeleton(skeleton, data);
     return node;
   }
 
@@ -652,7 +663,7 @@ export class SpineUnitOverlay {
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
     node.setPosition(state.foot.x - offset.x * entry.config.displayScale * state.facing + shakeX + recoilX + lungeX,
-      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0), 0);
+      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0), this.flashZ(skeleton, flash));
     const tilt = drift?.angle ?? 0;
     setTilt(node, tilt);
     node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale, entry.config.displayScale * landing.scaleY * chargePose.scale, 1);
@@ -683,7 +694,7 @@ export class SpineUnitOverlay {
       const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, gait.bobPx, gait.footfallIntervalSec) - leaderBob : 0;
       // 漂流：隊員各自錯開相位，沉浮不同步才像一群人在水裡掙扎；pos 已含帶頭者的沉浮，這裡換成自己的
       const memberDrift = entry.drift ? floodDriftSample(entry.drift.t, slot.phase + 0.25 * (i + 1)) : null;
-      follower.setPosition(pos.x - slot.x * state.facing, pos.y + slot.y + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), 0);
+      follower.setPosition(pos.x - slot.x * state.facing, pos.y + slot.y + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
       const memberTilt = memberDrift?.angle ?? 0;
       setTilt(follower, memberTilt);
       if (flashChanged) this.setSkeletonFlash(followerSkel, flash, entryBaseColor(entry));
@@ -759,7 +770,15 @@ export class SpineUnitOverlay {
   }
 
   private readonly flashColor = new Color();
-  private readonly flashVec = new Vec4();
+
+  private usesFlashMaterial(skeleton: sp.Skeleton): boolean {
+    return !!hitFlashMaterial && skeleton.customMaterial === hitFlashMaterial;
+  }
+
+  /** 閃白材質的強度寫在節點 z（enableBatch 把頂點轉成世界座標，z 隨頂點進 shader）；沒套材質時 z 一律 0。 */
+  private flashZ(skeleton: sp.Skeleton, strength: number): number {
+    return this.usesFlashMaterial(skeleton) ? Math.min(1, Math.max(0, strength)) : 0;
+  }
 
   /** 把閃色強度畫到帶頭者骨架上；強度沒變就不動。回傳是否有變，讓 apply 的隊員迴圈跟著畫。 */
   private paintFlash(skeleton: sp.Skeleton, entry: Entry, strength: number): boolean {
@@ -770,14 +789,9 @@ export class SpineUnitOverlay {
   }
 
   private setSkeletonFlash(skeleton: sp.Skeleton, strength: number, base: Color = Color.WHITE): void {
-    // PROG-2-9412：閃白材質已套上時，直接改 shader 的閃白強度（真正的白光）；
-    // 每具骨架依混合模式各有自己的材質實例，逐一寫入。材質還沒載好才退回下面的相乘暖色。
-    if (hitFlashMaterial && skeleton.customMaterial === hitFlashMaterial) {
-      this.flashVec.set(strength, 0, 0, 0);
-      const cache = (skeleton as unknown as { _materialCache?: Record<string, { setProperty(name: string, value: Vec4): void }> })._materialCache;
-      if (cache) for (const key of Object.keys(cache)) cache[key].setProperty('u_flash', this.flashVec);
-      return;
-    }
+    // PROG-2-9412：閃白材質已套上時走 shader 的真正白光；PROG-2-10492 起強度夾帶在頂點 z（見 flashZ），
+    // 不再逐骨架寫 uniform（那會讓每具骨架各一個材質狀態、無法合批），這裡不用做事。材質還沒載好才退回下面的相乘暖色。
+    if (this.usesFlashMaterial(skeleton)) return;
     const t = HIT_FLASH_TINT;
     this.flashColor.set(base.r * (255 - (255 - t.r) * strength) / 255, base.g * (255 - (255 - t.g) * strength) / 255,
       base.b * (255 - (255 - t.b) * strength) / 255, 255);
@@ -788,7 +802,7 @@ export class SpineUnitOverlay {
     const parent = this.getParent();
     if (!parent || this.failed.has(entry.config.path)) return;
     entry.loading = true;
-    resources.load(entry.config.path, sp.SkeletonData, (err, data) => {
+    loadSkeletonData(entry.config.path, (err, data) => {
       entry.loading = false;
       if (this.entries.get(id) !== entry || !parent.isValid) { this.finishLoading(entry, false); return; }
       if (err || !data) {

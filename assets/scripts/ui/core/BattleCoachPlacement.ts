@@ -33,6 +33,8 @@ export function coachTabPlacement(width: number, obstacles: readonly CoachRect[]
  *   forbidden  區域內另外禁放的矩形（比例），例如接戰區核心
  *   cards      展開卡的尺寸候選（寬度比例夾在 min／max；高度為設計像素），依序嘗試
  *   tabHintKeys 預設收成小頁籤的步驟（部署步驟要拖兵卡，卡片不可蓋住左下部署格）
+ *   blockedZone 棋盤部署帶（比例）：只在 blockedZoneKeys 列出的步驟當成障礙，展開卡不得蓋住它（
+ *               部署時蓋住 lane 格會讓拖放失敗）；region 放寬到整個左半，讓卡可以往上讓
  * 解析失敗或缺欄位時退回 DEFAULT_COACH_PLACEMENT（兩者由單元測試鎖定一致）。
  */
 export type CoachAnchor = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
@@ -47,18 +49,24 @@ export interface CoachPlacementConfig {
     cards: CoachCardSize[];
     /** 這些提示 key 的步驟預設收成小頁籤（例如部署要拖兵卡到左下格，不能被卡片蓋住）；玩家按頁籤可展開 */
     tabHintKeys: string[];
+    /** 部署帶（比例矩形）；null 表示不設 */
+    blockedZone: CoachRatioRect | null;
+    /** 哪些提示步驟要避開 blockedZone */
+    blockedZoneKeys: string[];
 }
 export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
     anchor: 'bottom-left',
     margin: 16,
     step: 16,
-    region: { x: 0, y: 0.6, width: 0.56, height: 0.4 },
+    region: { x: 0, y: 0, width: 0.56, height: 1 },
     forbidden: [{ x: 0.3, y: 0.3, width: 0.45, height: 0.3 }],
     cards: [
         { widthRatio: 0.34, minWidth: 360, maxWidth: 720, height: 248 },
         { widthRatio: 0.26, minWidth: 360, maxWidth: 480, height: 308 },
     ],
     tabHintKeys: ['battle.guide.step.deploy'],
+    blockedZone: { x: 0.2, y: 0.4, width: 0.35, height: 0.48 },
+    blockedZoneKeys: ['battle.guide.step.deploy'],
 };
 const COACH_ANCHORS: readonly CoachAnchor[] = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -79,10 +87,18 @@ export function parseCoachPlacementConfig(raw: unknown): CoachPlacementConfig {
     const cards = c.cards as CoachCardSize[];
     if (cards.some(k => !k || !finite(k.widthRatio) || !finite(k.minWidth) || !finite(k.maxWidth) || !finite(k.height) || k.widthRatio <= 0 || k.height <= 0)) return DEFAULT_COACH_PLACEMENT;
     const tabHintKeys = Array.isArray(c.tabHintKeys) && c.tabHintKeys.every(k => typeof k === 'string') ? c.tabHintKeys : DEFAULT_COACH_PLACEMENT.tabHintKeys;
-    return { anchor: c.anchor as CoachAnchor, margin: c.margin, step: c.step, region, forbidden: forbidden as CoachRatioRect[], cards, tabHintKeys };
+    const blockedZone = c.blockedZone === undefined ? DEFAULT_COACH_PLACEMENT.blockedZone : parseRatioRect(c.blockedZone);
+    if (c.blockedZone !== null && c.blockedZone !== undefined && !blockedZone) return DEFAULT_COACH_PLACEMENT;
+    const blockedZoneKeys = Array.isArray(c.blockedZoneKeys) && c.blockedZoneKeys.every(k => typeof k === 'string') ? c.blockedZoneKeys : DEFAULT_COACH_PLACEMENT.blockedZoneKeys;
+    return { anchor: c.anchor as CoachAnchor, margin: c.margin, step: c.step, region, forbidden: forbidden as CoachRatioRect[], cards, tabHintKeys, blockedZone, blockedZoneKeys };
 }
 const toRect = (r: CoachRatioRect, width: number, height: number): CoachRect =>
     ({ x: r.x * width, y: r.y * height, width: r.width * width, height: r.height * height });
+/** 目前提示步驟要避開的部署帶（畫面座標）；其他步驟回傳空陣列 */
+export function coachBlockedZoneRects(cfg: CoachPlacementConfig, hintKey: string | null | undefined, width: number, height: number): CoachRect[] {
+    if (!cfg.blockedZone || !hintKey || !cfg.blockedZoneKeys.includes(hintKey)) return [];
+    return [toRect(cfg.blockedZone, width, height)];
+}
 const inside = (r: CoachRect, area: CoachRect): boolean =>
     r.x >= area.x - 0.5 && r.y >= area.y - 0.5 && r.x + r.width <= area.x + area.width + 0.5 && r.y + r.height <= area.y + area.height + 0.5;
 

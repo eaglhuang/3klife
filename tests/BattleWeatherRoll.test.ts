@@ -71,7 +71,7 @@ export function createBattleWeatherRollSuite(): TestSuite {
         assert.throws(() => validateBattleWeatherSeasonTable({ version: 1, randomExcluded: [], seasons: { '1': { weights: { SUNNY: 1 } } } }));
         assert.throws(() => validateBattleWeatherSeasonTable({ version: 1, seasons: { '5': { weights: { SUNNY: 1 } } } }));
         assert.throws(() => validateBattleWeatherSeasonTable({ version: 1, seasons: { '1': { weights: { SUNNY: 0 } } } }));
-        assert.throws(() => validateBattleWeatherSeasonTable({ version: 1, seasons: { '1': { weights: { SNOW: 1 } } } }));
+        assert.throws(() => validateBattleWeatherSeasonTable({ version: 1, seasons: { '1': { weights: { BLIZZARD: 1 } } } }));
     });
 
     suite.test('劇情固定優先：weather 有值就不抽，舊碼 RAIN 也認得', () => {

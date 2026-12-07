@@ -1,0 +1,495 @@
+{
+  "schema": "life-skill-scene-lines.v1",
+  "id": "LIFE_SKILL_SCENE_LINES",
+  "provisional": true,
+  "note": "生活技能影響場景台詞（PROG-2-10451）。武將在場景有人時，若某生活技能於該場景等級 ≥ minSkillLevel，優先取該技能專屬台詞；否則退回 life-scene-lines.json 的通用台詞。性格決定語氣標籤（tone），台詞若有同 tone 版本則優先。只存 i18n key，不存中文字面。數值與台詞皆為暫定（PROG-2-10456 補齊 50 項，每項 1 句 steady 通用語氣；PROG-2-10470：原 provisional 九條改對應 life-area-maps.json 既有最近場景（不新增場景）），待企劃審閱。",
+  "minSkillLevel": 3,
+  "personalityTone": {
+    "Loyal": "steady",
+    "Brave": "bold",
+    "Wise": "measured",
+    "Playful": "playful"
+  },
+  "toneValues": [
+    "steady",
+    "bold",
+    "measured",
+    "playful"
+  ],
+  "skillLines": {
+    "smithing": {
+      "scene": "mkt_smithy",
+      "lines": [
+        {
+          "key": "life.skill_line.smithing.1",
+          "tone": "steady"
+        },
+        {
+          "key": "life.skill_line.smithing.2",
+          "tone": "bold"
+        }
+      ]
+    },
+    "cooking_brew": {
+      "scene": "mkt_tavern",
+      "lines": [
+        {
+          "key": "life.skill_line.cooking_brew.1",
+          "tone": "steady"
+        },
+        {
+          "key": "life.skill_line.cooking_brew.2",
+          "tone": "playful"
+        }
+      ]
+    },
+    "fishing": {
+      "scene": "out_river",
+      "lines": [
+        {
+          "key": "life.skill_line.fishing.1",
+          "tone": "measured"
+        },
+        {
+          "key": "life.skill_line.fishing.2",
+          "tone": "bold"
+        }
+      ]
+    },
+    "chess_art": {
+      "scene": "edu_chess",
+      "lines": [
+        {
+          "key": "life.skill_line.chess_art.1",
+          "tone": "measured"
+        },
+        {
+          "key": "life.skill_line.chess_art.2",
+          "tone": "playful"
+        }
+      ]
+    },
+    "herbal": {
+      "scene": "mkt_pharmacy",
+      "lines": [
+        {
+          "key": "life.skill_line.herbal.1",
+          "tone": "steady"
+        },
+        {
+          "key": "life.skill_line.herbal.2",
+          "tone": "measured"
+        }
+      ]
+    },
+    "music_tea": {
+      "scene": "edu_music",
+      "lines": [
+        {
+          "key": "life.skill_line.music_tea.1",
+          "tone": "steady"
+        },
+        {
+          "key": "life.skill_line.music_tea.2",
+          "tone": "playful"
+        }
+      ]
+    },
+    "weaving": {
+      "scene": "mkt_tailor",
+      "lines": [
+        {
+          "key": "life.skill_line.weaving.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "carpentry": {
+      "scene": "mkt_carpenter",
+      "lines": [
+        {
+          "key": "life.skill_line.carpentry.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "horse_care": {
+      "scene": "out_ranch",
+      "lines": [
+        {
+          "key": "life.skill_line.horse_care.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "farming": {
+      "scene": "out_farm",
+      "lines": [
+        {
+          "key": "life.skill_line.farming.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "hunting": {
+      "scene": "mtn_deep",
+      "lines": [
+        {
+          "key": "life.skill_line.hunting.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "poetry": {
+      "scene": "edu_academy",
+      "lines": [
+        {
+          "key": "life.skill_line.poetry.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "divination": {
+      "scene": "edu_daoist",
+      "lines": [
+        {
+          "key": "life.skill_line.divination.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "acupuncture": {
+      "scene": "mkt_clinic",
+      "lines": [
+        {
+          "key": "life.skill_line.acupuncture.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "sword_dance": {
+      "scene": "mkt_tavern",
+      "lines": [
+        {
+          "key": "life.skill_line.sword_dance.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "archery": {
+      "scene": "mil_range",
+      "lines": [
+        {
+          "key": "life.skill_line.archery.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "spear_drill": {
+      "scene": "mil_barracks",
+      "lines": [
+        {
+          "key": "life.skill_line.spear_drill.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "storytelling": {
+      "scene": "mkt_story",
+      "lines": [
+        {
+          "key": "life.skill_line.storytelling.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "trading": {
+      "scene": "mkt_street",
+      "lines": [
+        {
+          "key": "life.skill_line.trading.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "snacks": {
+      "scene": "mkt_street",
+      "lines": [
+        {
+          "key": "life.skill_line.snacks.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "carving": {
+      "scene": "mkt_carpenter",
+      "lines": [
+        {
+          "key": "life.skill_line.carving.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "dyeing": {
+      "scene": "mkt_tailor",
+      "lines": [
+        {
+          "key": "life.skill_line.dyeing.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "pottery": {
+      "scene": "mkt_smithy",
+      "lines": [
+        {
+          "key": "life.skill_line.pottery.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "rope": {
+      "scene": "home_general",
+      "lines": [
+        {
+          "key": "life.skill_line.rope.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "tofu": {
+      "scene": "mkt_grocery",
+      "lines": [
+        {
+          "key": "life.skill_line.tofu.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "pickling": {
+      "scene": "home_garden",
+      "lines": [
+        {
+          "key": "life.skill_line.pickling.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "noodles": {
+      "scene": "mkt_inn",
+      "lines": [
+        {
+          "key": "life.skill_line.noodles.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "tea_roast": {
+      "scene": "mkt_teahouse",
+      "lines": [
+        {
+          "key": "life.skill_line.tea_roast.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "woodcutting": {
+      "scene": "out_forest",
+      "lines": [
+        {
+          "key": "life.skill_line.woodcutting.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "beekeeping": {
+      "scene": "out_orchard",
+      "lines": [
+        {
+          "key": "life.skill_line.beekeeping.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "foraging": {
+      "scene": "out_bamboo",
+      "lines": [
+        {
+          "key": "life.skill_line.foraging.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "stargazing": {
+      "scene": "mtn_deep",
+      "lines": [
+        {
+          "key": "life.skill_line.stargazing.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "calligraphy": {
+      "scene": "gov_library",
+      "lines": [
+        {
+          "key": "life.skill_line.calligraphy.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "riddles": {
+      "scene": "mkt_teahouse",
+      "lines": [
+        {
+          "key": "life.skill_line.riddles.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "painting": {
+      "scene": "edu_academy",
+      "lines": [
+        {
+          "key": "life.skill_line.painting.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "seal_carving": {
+      "scene": "gov_office",
+      "lines": [
+        {
+          "key": "life.skill_line.seal_carving.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "bonesetting": {
+      "scene": "mkt_clinic",
+      "lines": [
+        {
+          "key": "life.skill_line.bonesetting.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "decoction": {
+      "scene": "home_general",
+      "lines": [
+        {
+          "key": "life.skill_line.decoction.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "midwife": {
+      "scene": "home_nursery",
+      "lines": [
+        {
+          "key": "life.skill_line.midwife.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "massage": {
+      "scene": "mkt_bath",
+      "lines": [
+        {
+          "key": "life.skill_line.massage.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "flute": {
+      "scene": "mkt_teahouse",
+      "lines": [
+        {
+          "key": "life.skill_line.flute.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "drumming": {
+      "scene": "mkt_theater",
+      "lines": [
+        {
+          "key": "life.skill_line.drumming.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "singing": {
+      "scene": "mkt_tavern",
+      "lines": [
+        {
+          "key": "life.skill_line.singing.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "puppetry": {
+      "scene": "mkt_theater",
+      "lines": [
+        {
+          "key": "life.skill_line.puppetry.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "wrestling": {
+      "scene": "mil_arena",
+      "lines": [
+        {
+          "key": "life.skill_line.wrestling.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "staff": {
+      "scene": "mil_barracks",
+      "lines": [
+        {
+          "key": "life.skill_line.staff.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "dagger": {
+      "scene": "mil_range",
+      "lines": [
+        {
+          "key": "life.skill_line.dagger.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "street_stall": {
+      "scene": "mkt_street",
+      "lines": [
+        {
+          "key": "life.skill_line.street_stall.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "ferrying": {
+      "scene": "out_river",
+      "lines": [
+        {
+          "key": "life.skill_line.ferrying.1",
+          "tone": "steady"
+        }
+      ]
+    },
+    "appraisal": {
+      "scene": "mkt_pawn",
+      "lines": [
+        {
+          "key": "life.skill_line.appraisal.1",
+          "tone": "steady"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "price-formula.v1",
+  "provisional": true,
+  "_comment": "包23 P23-E04 物價係數。全部為暫定值（provisional），調整只改本檔。金＝國家府庫、銀兩＝家族。",
+  "cityFactor": {
+    "origin": 0.85,
+    "nonOrigin": 1.25
+  },
+  "supplyDemand": {
+    "min": 0.8,
+    "max": 1.3
+  },
+  "war": {
+    "activeMultiplier": 1.8,
+    "postWarPeakMultiplier": 1.6,
+    "postWarDecaySeasons": 4
+  },
+  "disaster": {
+    "multiplier": 2.0,
+    "affectedCategories": ["food"]
+  },
+  "harvest": {
+    "multiplier": 0.7,
+    "affectedCategories": ["food", "nature"]
+  },
+  "fluctuation": {
+    "amplitude": 0.03
+  },
+  "bounds": {
+    "war": { "min": 1.5, "max": 2.0 },
+    "disaster": { "min": 1.8, "max": 2.5 },
+    "harvest": { "min": 0.6, "max": 0.8 }
+  }
+}

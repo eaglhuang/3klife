@@ -1,9 +1,10 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { Camera, Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from "cc";
-import { floatCritTiltDeg, floatEvictFadeSec, floatPopMul } from "../../battle/shared/BattleJuice";
+import { floatAnchorEvictFadeSec, floatAnchorSlotCap, floatCritTiltDeg, floatEvictFadeSec, floatPopMul, floatSpreadTuning } from "../../battle/shared/BattleJuice";
+import { currentRealPerDesign, readableScaleFor } from "../../ui/core/BattleReadableScale";
 import {
-    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatRealLifeMs,
-    type FloatAvoidRect, type FloatTextStyle, type FloatTextType,
+    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift, FLOAT_READABLE_TARGET,
+    type FloatAvoidRect, type FloatSpreadRect, type FloatTextStyle, type FloatTextType,
 } from "./FloatTextStyle";
 
 export type { FloatTextType } from './FloatTextStyle';
@@ -12,7 +13,19 @@ interface PoolEntry {
     node: Node;
     label: Label;
     opacity: UIOpacity;
+    /** 目前這個字的半寬／半高（UI 像素），跨單位錯開比對用（PROG-2-10588） */
+    halfW: number;
+    halfH: number;
+    /** 起點 y 與往上飄的總距離，用來換算已完成的比例（跨單位錯開預測路徑用） */
+    startY: number;
+    rise: number;
+    /** 錨點（單位 id 或座標錨點）與本次出現時間；同錨點超額時據以挑出最舊的字（PROG-2-10643） */
+    anchor: string;
+    startMs: number;
 }
+
+/** 低於這個不透明度視為已淡出，不再擋後來的字 */
+const SPREAD_MIN_OPACITY = 60;
 
 /**
  * 動態飄字系統 — 統一管理所有浮動文字
@@ -59,10 +72,15 @@ export class FloatTextSystem {
     private readonly tmpUiPos = new Vec3();
     private readonly tmpScreenPos = new Vec3();
     private readonly tmpUiWorldPos = new Vec3();
+    /** 跨單位錯開：畫面上仍可見的字的矩形（重用物件，不每次跳字配置）與挪動結果 */
+    private readonly spreadRects: FloatSpreadRect[] = [];
+    private readonly spreadOut = { x: 0, y: 0 };
     private uiCameraCache: (Camera & { isValid: boolean }) | null = null;
     /** 跳字要避開的標記（例如棋盤 buff 格圖示）；由戰場註冊，離開戰場時清掉（PROG-2-9415） */
     /** 目前正在快速淡出的被擠掉的字數（上限同 maxConcurrent） */
     private evicting = 0;
+    /** 正在快速淡出的被擠掉的字（已不在 activeList，但淡出前仍佔畫面，跨單位錯開要算進去） */
+    private readonly evictingEntries: PoolEntry[] = [];
     private timeScaleProvider: (() => number) | null = null;
     private avoidProvider: (() => readonly FloatAvoidRect[]) | null = null;
 
@@ -122,8 +140,15 @@ export class FloatTextSystem {
         if (!this.uiRoot || !this.worldCamera || !this.canvasNode) return;
 
         const config = FLOAT_TEXT_STYLES[type];
+        // 手機橫式等小螢幕：依實際像素放大（1920x1080 倍率為 1，畫面不變）
+        const k = readableScaleFor(currentRealPerDesign(), FLOAT_READABLE_TARGET);
         const uiPos = this.toUiPosition(worldPos);
+        const nowMs = Date.now();
+        const anchor = anchorKey ?? floatPositionAnchorKey(worldPos);
+        this.evictAnchorOverflow(anchor);
         const entry = this.acquireEntry(type, config);
+        entry.anchor = anchor;
+        entry.startMs = nowMs;
 
         // ── 設定外觀（重用 tmpColor，避免每次跳字配置 Color） ──
         const font = this.customFonts.get(type) ?? null;
@@ -152,19 +177,32 @@ export class FloatTextSystem {
 
         // 錯開：同一錨點連續跳字依序往旁邊、往上排開；再加一點隨機，避免不同單位的字完全重疊
         // PROG-2-9402：依前一個字的存活時間與大小錯開，爆擊大字還在畫面上時後面的字不會疊上去
-        const stagger = anchorKey
-            ? this.stagger.place(anchorKey, Date.now(), floatRealLifeMs(config.durationMs, this.timeScaleProvider?.() ?? 1), floatEffectiveHeight(config))
-            : { x: 0, y: 0 };
-        const offsetX = (Math.random() - 0.5) * 2 * config.randomOffsetX + stagger.x + (offset?.x ?? 0);
+        // PROG-2-10588：沒傳錨點的呼叫端（showStatus／showHint 等）改用座標量化當錨點，一樣會依序錯開
+        const stagger = this.stagger.place(anchor, nowMs,floatRealLifeMs(config.durationMs, this.timeScaleProvider?.() ?? 1), floatEffectiveHeight(config) * k);
+        const offsetX = ((Math.random() - 0.5) * 2 * config.randomOffsetX + stagger.x) * k + (offset?.x ?? 0);
         let startX = uiPos.x + offsetX;
-        const startY = uiPos.y + stagger.y + (offset?.y ?? 0);
+        let startY = uiPos.y + stagger.y + (offset?.y ?? 0);
         // PROG-2-9415：往上飄的路徑會蓋到棋盤 buff 格的圖示與倍數時，水平挪到旁邊，兩邊都看得清楚
         const avoid = this.avoidProvider?.();
         if (avoid && avoid.length > 0) {
-            startX += floatAvoidShift(startX, startY, floatHalfWidth(text, { fontSize }), floatEffectiveHeight(config) / 2, config.risePixels, avoid);
+            startX += floatAvoidShift(startX, startY, floatHalfWidth(text, { fontSize }) * k, floatEffectiveHeight(config) * k / 2, config.risePixels * k, avoid);
         }
+        // PROG-2-10588：範圍招同幀多單位各跳一字時，與畫面上還看得到的字重疊就往下／左右挪開（只看實際節點位置，不依時鐘）
+        const effH = floatEffectiveHeight(config) * k;
+        entry.halfW = floatHalfWidth(text, { fontSize }) * k;
+        entry.halfH = effH / 2;
+        entry.rise = config.risePixels * k;
+        const spread = floatSpreadTuning();
+        if (spread.enabled) {
+            const count = this.collectSpreadRects(entry);
+            if (floatSpreadShift(startX, startY, entry.halfW, entry.halfH, config.risePixels, this.spreadRects, count, spread, this.spreadOut)) {
+                startX += this.spreadOut.x;
+                startY += this.spreadOut.y;
+            }
+        }
+        entry.startY = startY;
         entry.node.setPosition(startX, startY, 0);
-        entry.node.setScale(config.startScale, config.startScale, 1);
+        entry.node.setScale(config.startScale * k, config.startScale * k, 1);
         // PROG-2-10317：暴擊字先歪一個角度（隨機左右），隨彈出回正時帶回彈，像蓋印章；其他字不歪
         const tilt = type === 'dmg_crit' ? floatCritTiltDeg() : 0;
         entry.node.setRotationFromEuler(0, 0, tilt > 0 ? (Math.random() < 0.5 ? -tilt : tilt) : 0);
@@ -173,7 +211,7 @@ export class FloatTextSystem {
 
         // ── Tween 1：向上飄動（只動 position，結束時回收節點） ──
         tween(entry.node)
-            .to(duration, { position: new Vec3(startX, startY + config.risePixels, 0) }, { easing: 'quadOut' })
+            .to(duration, { position: new Vec3(startX, startY + config.risePixels * k, 0) }, { easing: 'quadOut' })
             .call(() => this.releaseEntry(type, entry))
             .start();
 
@@ -182,10 +220,11 @@ export class FloatTextSystem {
         if (config.popInSec > 0) {
             // PROG-2-10239：打擊感倍率（data/battle-juice.json floatPop；關閉時為 1，維持樣式表原值）
             const pop = floatPopMul(type === 'dmg_crit' ? 'crit' : type === 'dmg_heavy' ? 'heavy' : 'normal');
-            const peak = type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' ? config.peakScale * pop.peak : config.peakScale;
-            scaleTween.to(config.popInSec * (peak === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
+            const peakBase = type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' ? config.peakScale * pop.peak : config.peakScale;
+            const peak = peakBase * k;
+            scaleTween.to(config.popInSec * (peakBase === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
         }
-        scaleTween.to(config.settleSec, { scale: new Vec3(1, 1, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
+        scaleTween.to(config.settleSec, { scale: new Vec3(k, k, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
         if (tilt > 0) tween(entry.node).to(Math.max(0.12, config.popInSec + config.settleSec), { eulerAngles: new Vec3(0, 0, 0) }, { easing: 'backOut' }).start();
 
         // ── Tween 3（獨立）：前半段不透明，後半段淡出 ──
@@ -254,17 +293,69 @@ export class FloatTextSystem {
         // PROG-2-10363：最舊的字原地快速淡出再回收，新字另取節點；淡出中的字數也設上限，爆量時退回直接重用
         const fadeSec = floatEvictFadeSec();
         if (fadeSec > 0 && this.evicting < config.maxConcurrent) {
-            this.evicting++;
-            tween(oldest.opacity)
-                .to(fadeSec, { opacity: 0 })
-                .call(() => { this.evicting--; this.releaseEntry(type, oldest); })
-                .start();
+            this.fadeOutEvicted(type, oldest, fadeSec);
             const entry = this.createEntry();
             active.push(entry);
             return entry;
         }
         active.push(oldest);
         return oldest;
+    }
+
+    /**
+     * 同一錨點（單位）同時存活的字數達上限（PROG-2-10643）：最舊的那個快速淡出，新字沿用它的格子。
+     * 錯開格數只有 FLOAT_STAGGER_CYCLE 格，不先讓出就會第 6 字回到第 0 格，疊在仍可見的第 1 字上。
+     */
+    private evictAnchorOverflow(anchor: string): void {
+        const owners: { type: FloatTextType; entry: PoolEntry }[] = [];
+        for (const [type, list] of this.activeList) {
+            for (const entry of list) if (entry.anchor === anchor) owners.push({ type, entry });
+        }
+        const at = floatAnchorEvictIndex(owners.map((o) => o.entry.startMs), floatAnchorSlotCap());
+        if (at < 0) return;
+        const { type, entry } = owners[at];
+        const list = this.activeList.get(type)!;
+        const idx = list.indexOf(entry);
+        if (idx >= 0) list.splice(idx, 1);
+        Tween.stopAllByTarget(entry.node);
+        Tween.stopAllByTarget(entry.opacity);
+        const fadeSec = floatAnchorEvictFadeSec();
+        if (fadeSec > 0) this.fadeOutEvicted(type, entry, fadeSec);
+        else this.releaseEntry(type, entry);
+    }
+
+    /** 被擠掉的字原地淡出（已不在 activeList，但淡出前仍佔畫面）；淡完才歸還閒置池，計入 evicting 上限。 */
+    private fadeOutEvicted(type: FloatTextType, entry: PoolEntry, fadeSec: number): void {
+        this.evicting++;
+        this.evictingEntries.push(entry);
+        tween(entry.opacity)
+            .to(fadeSec, { opacity: 0 })
+            .call(() => {
+                this.evicting--;
+                const at = this.evictingEntries.indexOf(entry);
+                if (at >= 0) this.evictingEntries.splice(at, 1);
+                this.releaseEntry(type, entry);
+            })
+            .start();
+    }
+
+    /** 蒐集畫面上除了 self 以外仍可見的字，填進重用的矩形陣列並回傳筆數 */
+    private collectSpreadRects(self: PoolEntry): number {
+        let n = 0;
+        const add = (e: PoolEntry, still: boolean): void => {
+            if (e === self || e.opacity.opacity < SPREAD_MIN_OPACITY || !e.node.parent) return;
+            const p = e.node.position;
+            let r = this.spreadRects[n];
+            if (!r) { r = { x: 0, y: 0, halfW: 0, halfH: 0, rise: 0, prog: 1 }; this.spreadRects[n] = r; }
+            r.x = p.x; r.y = p.y; r.halfW = e.halfW; r.halfH = e.halfH;
+            // 被擠掉淡出中的字位置已凍結（rise 0）；其餘的字依實際位置換算已飄完的比例
+            r.rise = still ? 0 : e.rise;
+            r.prog = still || e.rise <= 0 ? 1 : (p.y - e.startY) / e.rise;
+            n++;
+        };
+        for (const list of this.activeList.values()) for (const e of list) add(e, false);
+        for (const e of this.evictingEntries) add(e, true);
+        return n;
     }
 
     private releaseEntry(type: FloatTextType, entry: PoolEntry): void {
@@ -290,7 +381,7 @@ export class FloatTextSystem {
         label.string = '';   // 明確清空預設字串 "label"，避免設定 BMFont 時觸發 atlas 找不到 ASCII 字元的警告
         label.lineHeight = 60;
         label.overflow = Label.Overflow.NONE;
-        return { node, label, opacity };
+        return { node, label, opacity, halfW: 0, halfH: 0, startY: 0, rise: 0, anchor: '', startMs: 0 };
     }
 
     private getActive(type: FloatTextType): PoolEntry[] {

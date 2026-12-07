@@ -2,7 +2,7 @@ import { TestSuite, assert } from './TestRunner';
 import { BattleTutorialHint } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 import { EVENT_NAMES, Faction, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
-import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
+import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 export function createBattleCoachSuite(): TestSuite {
@@ -61,6 +61,24 @@ export function createBattleCoachSuite(): TestSuite {
   assert.isTrue(!fallback||fallback.y>=96||fallback.x!==190,'被擋住退回掃描');
  });
 
+ suite.test('部署步驟展開卡不蓋部署帶：1691x943／1920x1080／1440x1080 有位置就不重疊，沒位置退頁籤', () => {
+  const hud = (w: number, h: number) => [{x:0,y:0,width:w,height:168},{x:0,y:184,width:w*.162,height:h-184},
+    {x:w-300,y:100,width:280,height:64},{x:w-250,y:168,width:234,height:480},
+    {x:w-362,y:h-244,width:344,height:226},{x:(w-944)/2,y:h-184,width:944,height:160}];
+  for (const [w,h] of [[1691,943],[1920,1080],[1440,1080]]) {
+    const band = coachBlockedZoneRects(DEFAULT_COACH_PLACEMENT,'battle.guide.step.deploy',w,h);
+    assert.equals(1,band.length);
+    // 有位置就不得蓋部署帶；沒位置（HUD 與部署帶把左半占滿）就退回既有頁籤，不硬塞
+    const r = battleCoachPlacement(w,h,[...hud(w,h),...band],false);
+    if (r) {
+      assert.isFalse(coachRectsOverlap(r,band[0]),`${w}x${h} 展開卡不蓋部署帶`);
+      assert.isTrue(r.x>=0&&r.y>=0&&r.x+r.width<=w&&r.y+r.height<=h);
+    }
+  }
+  assert.equals(0,coachBlockedZoneRects(DEFAULT_COACH_PLACEMENT,'battle.guide.step.clash',1691,943).length,'其他步驟不設部署帶');
+  assert.equals(0,coachBlockedZoneRects(parseCoachPlacementConfig({...DEFAULT_COACH_PLACEMENT,blockedZone:null}),'battle.guide.step.deploy',1691,943).length);
+  assert.equals(DEFAULT_COACH_PLACEMENT,parseCoachPlacementConfig({...DEFAULT_COACH_PLACEMENT,blockedZone:{x:0.9,y:0,width:0.5,height:0.5}}),'越界的部署帶整份退回預設');
+ });
  suite.test('展開卡貼左下角：位於區域內、離左下比離右下近、不進右下拇指區與接戰區（PROG-2-10061）', () => {
   for (const [w,h] of [[1920,1080],[1600,1000],[1440,1080],[1080,1920]]) {
    const r=battleCoachPlacement(w,h,[])!;

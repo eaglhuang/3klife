@@ -8,7 +8,7 @@
  *  2. 圖示：九個圖示都畫得出來，且座標落在單位方塊內。
  *  3. 版面：5 個功能鈕在頂欄右側橫排、觸控範圍 1280×720 等效 ≥48px、不再貼戰場右緣；
  *     指令座 360×156 且內部元件不重疊；結束回合（朱漆）與出陣（金漆）是不同色的主要鈕；
- *     智謀條 360×36 膠囊；SP 準備中文字面板已隱藏。
+ *     智謀條 280×36 膠囊；SP 準備中文字面板已隱藏。
  *  4. 四語系：新 key 齊全、無占位前綴、長字寬度預算（縮字下限內放得下）。
  *  5. 接線：BattleLogComposite／ActionCommandComposite／BattleHUDComposite 都改用 BattleButtonStyle。
  */
@@ -153,19 +153,20 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.equals(undefined, log.layout, '不再是右緣直排');
     });
 
-    suite.test('戰報本體展開位置：右下、指令座左側，不蓋頂欄與棋盤右緣', () => {
-        // PROG-2-10387：戰報本體改貼全螢幕根節點的右下（bottom 錨點），4:3 與手機橫式不再位移
+    suite.test('戰報本體位置：右側邊緣（規格 §2.5）、頂緣比例錨點，不蓋頂欄、指令座與底排', () => {
+        // PROG-2-10576：以規格為準，日誌貼右側邊緣；頂緣用 20%H 比例，展開 38%H 後底緣約 58%H
         const root = json('assets/resources/ui-spec/layouts/battle-log-main.json').root;
         const panel = find(root, 'BattleLogPanel');
-        const W = 1920, H = 1080;
-        assert.equals(undefined, panel.widget.top, '戰報本體不得再用 top 絕對座標');
-        const x = W - panel.widget.right - panel.width;
-        const y = H - panel.widget.bottom - panel.height;
+        const H = 1080;
+        assert.equals(undefined, panel.widget.bottom, '戰報本體不得再貼底');
+        assert.equals('20%', panel.widget.top);
+        assert.isTrue(panel.widget.right <= 16, '貼右側邊緣');
+        const top = H * 0.2;
         const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
-        const dockX = W - dock.widget.right - dock.width;
-        assert.isTrue(x + panel.width <= dockX, '戰報本體右緣在指令座左側');
-        assert.isTrue(y + panel.height <= H, '不超出畫面下緣');
-        assert.isTrue(y >= 600, '在畫面下半部');
+        const dockTop = H - dock.widget.bottom - dock.height;
+        assert.isTrue(top > 88 + 40, '在頂欄之下');
+        assert.isTrue(top + H * 0.38 <= dockTop, '展開後不蓋右下指令座');
+        assert.isTrue(top + H * 0.38 <= H * 0.898, '展開後不越過底排頂緣');
     });
 
     suite.test('指令座 360×156：元件互不重疊、都在範圍內，觸控 ≥48px', () => {
@@ -196,14 +197,24 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.isTrue(dock.widget.right === 12 && dock.widget.bottom === 20);
     });
 
-    suite.test('智謀條 360×36 膠囊，字在條內（左名稱右數值）', () => {
+    suite.test('智謀條 280×36 膠囊，字在條內（左名稱右數值）', () => {
         const col = find(json('assets/resources/ui-spec/layouts/strategist-hud-main.json').root, 'WisdomColumn');
-        assert.equals(360, col.width);
+        assert.equals(280, col.width);
         assert.equals(36, col.height);
-        assert.isTrue(col.widget.top >= 88, '在頂欄下方');
+        // PROG-2-10842：智謀條移到指令座（計謀鈕）正上方，與計謀點數成組；不再在右上頂欄
+        assert.equals(undefined, col.widget.top, '不再錨在頂欄');
+        assert.equals(12, col.widget.right, '右緣與指令座對齊');
+        const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
+        const colRect = rectIn(col, 1920, 1080);
+        const dockRect = rectIn(dock, 1920, 1080);
+        assert.isFalse(overlap(colRect, dockRect), '智謀條不與指令座相交');
+        assert.isTrue(colRect.y + colRect.h <= dockRect.y, '智謀條在指令座上方');
+        assert.isTrue(dockRect.y - (colRect.y + colRect.h) <= 16, '與指令座上緣相距不超過 16');
+        assert.isTrue(colRect.x >= 0 && colRect.x + colRect.w <= 1920, '不出畫面');
         const name = find(col, 'WisdomText'), value = find(col, 'WisdomValue');
         assert.equals('battle.hud.wisdom', name.textKey);
         assert.isTrue(name.height <= col.height && value.height <= col.height, '字壓在條內');
+        assert.isTrue(name.widget.left + name.width + 8 <= col.width - value.widget.right - value.width, '名稱框與數值框不相交');
         const skin = json('assets/resources/ui-spec/skins/strategist-hud-battle.json').slots;
         assert.equals('LEFT', skin['strategist.label.wisdom.name'].horizontalAlign);
         assert.equals('RIGHT', skin['strategist.label.wisdom.value'].horizontalAlign);

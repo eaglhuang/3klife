@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { BATTLE_BOTTOM_ROW_TOP_RATIO, battleLogBottomEdgeRatio, BATTLE_LOG_EXPANDED_HEIGHT_RATIO, BATTLE_LOG_TOP_RATIO, computeBattleLogHeights } from '../assets/scripts/shared/BattleLogExpand';
 import { BattleHighlightTracker, buildBattleHighlights, outcomeReason } from '../assets/scripts/core/systems/BattleHighlights';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -45,8 +46,13 @@ export function createBattleHighlightsSuite(): TestSuite {
         assert.isTrue(rows[1].value.includes('火計') && rows[1].value.includes('90'));
         assert.isTrue(rows[2].value.includes('130') && rows[2].value.includes('20'));
         assert.equals(0, buildBattleHighlights(new BattleHighlightTracker(), perf(0, 0, 0), 'victory', false, tr).length);
+        // 無傷害技能：最強技能整行隱藏，只剩首功與敗因，不列「沒有造成傷害的技能」
         const none = buildBattleHighlights(new BattleHighlightTracker(), perf(10, 5), 'defeat', false, tr);
-        assert.equals('敗因', none[2].key);
+        assert.equals(2, none.length);
+        assert.equals('首功', none[0].key);
+        assert.equals('敗因', none[1].key);
+        assert.isFalse(none.some((r) => r.key === '最強技能' || r.value.includes('沒有造成傷害的技能')));
+        assert.equals(1, buildBattleHighlights(new BattleHighlightTracker(), perf(10, 5), 'defeat', false, tr, true).length);
     });
 
     suite.test('勝敗原因分支：撤退、平手、勝（壓制／逆轉）、敗（接近／被壓制）', () => {
@@ -71,6 +77,60 @@ export function createBattleHighlightsSuite(): TestSuite {
         assert.isTrue(popup.includes('setHighlights') && popup.includes("'BtnToggleDetail'"));
         const bridge = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.isTrue(bridge.includes('buildBattleHighlights') && bridge.includes('observePlayerSkill'));
+    });
+
+    suite.test('日誌面板展開詳細戰報（PROG-2-10569）：高度走畫面比例 38%H，收合還原，不小於原高', () => {
+        assert.equals(0.38, BATTLE_LOG_EXPANDED_HEIGHT_RATIO);
+        const collapsed = computeBattleLogHeights(216, 44, 1080, false);
+        assert.equals(216, collapsed.panel);
+        assert.equals(172, collapsed.scroll);
+        const expanded = computeBattleLogHeights(216, 44, 1080, true);
+        assert.equals(410, expanded.panel);
+        assert.equals(366, expanded.scroll);
+        // 手機橫式（高 375）：38%H 小於原高時不縮，維持原高
+        assert.equals(216, computeBattleLogHeights(216, 44, 375, true).panel);
+        assert.equals(216, computeBattleLogHeights(216, 44, 375, false).panel);
+        // 規格 §2.5：貼右側邊緣、頂緣 20%H；展開後底緣仍在底排頂緣 0.898H 之上，頂緣在畫面內
+        assert.equals(0.2, BATTLE_LOG_TOP_RATIO);
+        for (const H of [375, 720, 1080]) {
+            const panel = computeBattleLogHeights(248, 76, H, true).panel;
+            assert.isTrue(battleLogBottomEdgeRatio(panel, H) <= BATTLE_BOTTOM_ROW_TOP_RATIO + 1e-6 || panel <= 77, `H=${H} 底緣 ${battleLogBottomEdgeRatio(panel, H)}`);
+        }
+        // 給行高時捲動區吃整數行＋上下留白（最舊一行不被切）
+        const snapped = computeBattleLogHeights(248, 76, 1080, true, 32);
+        assert.equals(0, (snapped.scroll - 8 - 12) % 32);
+        assert.equals(76 + snapped.scroll, snapped.panel);
+    });
+
+    suite.test('日誌位置與結算窗文字對齊規格：右緣＋20%H 錨點、📋 鈕、再來一場／返回首頁、VICTORY／DEFEAT 四語', () => {
+        const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/battle-log-main.json'), 'utf8'));
+        const kids: any[] = layout.root.children;
+        const panel = kids.find((k) => k.name === 'BattleLogPanel');
+        assert.equals('20%', panel.widget.top);
+        assert.equals(undefined, panel.widget.bottom);
+        assert.isTrue(panel.widget.right <= 16, '貼右側邊緣');
+        const toggle = kids.find((k) => k.name === 'BtnLogToggle');
+        assert.isTrue(!!toggle && toggle.width * 720 / 1080 >= 47.9, '📋 鈕觸控 ≥48px（1280×720 等效）');
+        const rows: Record<string, Record<string, string>> = {
+            'zh-TW': { 'ui.result.victory': '大勝', 'ui.result.defeat': '敗北', 'ui.result.retry': '再來一場', 'ui.result.back_to_lobby': '返回首頁' },
+            'en': { 'ui.result.victory': 'VICTORY', 'ui.result.defeat': 'DEFEAT' },
+        };
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/resources/i18n/${lang}.json`), 'utf8')) as Record<string, string>;
+            for (const [k, v] of Object.entries(rows[lang] ?? {})) assert.equals(v, table[k], `${lang} ${k}`);
+            for (const k of ['ui.result.victory', 'ui.result.defeat', 'ui.result.retry', 'ui.result.back_to_lobby']) assert.isTrue(!!table[k] && !table[k].includes('[ZH-CN]'), `${lang} ${k}`);
+        }
+    });
+
+    suite.test('日誌面板展開鈕接線：版面有 BtnExpandLog、四語系有 battle.log.expand／collapse', () => {
+        const layout = fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/battle-log-main.json'), 'utf8');
+        assert.isTrue(layout.includes('BtnExpandLog') && layout.includes('battle.log.expand'));
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const table = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/resources/i18n/${lang}.json`), 'utf8')) as Record<string, string>;
+            assert.isTrue(!!table['battle.log.expand'] && !!table['battle.log.collapse'], lang);
+        }
+        const comp = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/BattleLogComposite.ts'), 'utf8');
+        assert.isTrue(comp.includes("'BtnExpandLog'") && comp.includes('computeBattleLogHeights'));
     });
 
     return suite;

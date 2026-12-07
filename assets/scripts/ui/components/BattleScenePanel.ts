@@ -13,7 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
-import { battleCoachPlacement, battleCoachIsObstacle, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
+import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -78,6 +78,8 @@ export class BattleScenePanel extends Component {
     private _guideTabOverrideKey: string | null = null;
     private _guideControlsBound = false;
     private readonly _guideLayoutTick = (): void => { this._layoutOperationGuide(); };
+    /** 上次實際套用的教學浮窗版面簽章；相同則略過寫入，避免每 0.25 秒重排 */
+    private _guideLayoutSig = '';
     private _guideHint: OperationHint | null = null;
     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
     private _coachConfig: CoachPlacementConfig = DEFAULT_COACH_PLACEMENT;
@@ -118,6 +120,7 @@ export class BattleScenePanel extends Component {
         const current = this._guideHint;
         this._guideHost.node.active = !!current;
         if (!current) return;
+        this._guideLayoutSig = '';
         if (!this._guideControlsBound) {
             this._guideControlsBound = true;
             const binder = this._guideHost.binder;
@@ -160,12 +163,21 @@ export class BattleScenePanel extends Component {
             for (const child of n.children) visit(child, covered || blocks);
         };
         if (this.node.parent) visit(this.node.parent);
+        // 部署帶（棋盤部署格）不得被展開卡蓋住，否則拖放落到覆蓋層會部署失敗
+        obstacles.push(...coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height));
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
         const expanded = !this._guideMinimized && !tabbedStep && battleCoachPlacement(root.width,root.height,obstacles,false,this._coachConfig);
         const compact = !expanded;
         const rect = expanded || battleCoachPlacement(root.width,root.height,obstacles,true,this._coachConfig);
+        const text = this._guideText(current);
+        // 版面與文字都未變就略過寫入（setActives／setTexts／setContentSize／updateAlignment／setPosition 都會觸發重排）
+        const tb = (target as Node | null)?.getComponent(UITransform)?.getBoundingBoxToWorld();
+        const targetSig = tb ? `${tb.x},${tb.y},${tb.width},${tb.height}` : '-';
+        const sig = [compact, rect ? `${rect.x},${rect.y},${rect.width},${rect.height}` : '-', text, current.key ?? '', root.width, root.height, targetSig].join('|');
+        if (sig === this._guideLayoutSig) return;
+        this._guideLayoutSig = sig;
         binder?.setActives({ guideCard: !!rect && !compact, guideResume: !!rect && compact });
-        binder?.setTexts({ guideText: this._guideText(current) });
+        binder?.setTexts({ guideText: text });
         const panel = binder?.getNode(compact ? 'guideResume' : 'guideCard');
         if (panel && rect) {
             const widget = panel.getComponent(Widget);
@@ -340,6 +352,10 @@ export class BattleScenePanel extends Component {
     }
 
     /** 各兵種出牌狀態（兵／糧費用章、缺額帶、灰化；doc_spec_1341） */
+    public setActiveSetMembers(templateIds: Iterable<string>): void {
+        this.tigerTallyComposite?.setActiveSetMembers(templateIds);
+    }
+
     public setDeployStatus(status: Readonly<Record<string, DeployShortfall>>): void {
         this.tigerTallyComposite?.setDeployStatus(status);
     }
@@ -352,6 +368,14 @@ export class BattleScenePanel extends Component {
     /** 守城保底券持券兵種（null＝沒券）；符合的卡面顯示「保」小標（PROG-2-10041） */
     public setGuardTicket(unitType: string | null): void {
         this.tigerTallyComposite?.setGuardTicket(unitType);
+    }
+
+    /**
+     * 部署成功（拖放或點格）後收合兵種詳情小面板，不蓋住敵方血條（812x375）。
+     * 只隱藏、重用節點；面板沒開時 hide() 會直接略過。
+     */
+    public collapseUnitInfoAfterDeploy(): void {
+        this.unitInfoComposite?.hide();
     }
 
     /**
@@ -383,6 +407,16 @@ export class BattleScenePanel extends Component {
     /** 單挑鈕鎖定（PROG-2-1873）：轉給操作區 */
     public setDuelLocked(locked: boolean, lockedText?: string): void {
         this.actionCommandComposite?.setDuelLocked(locked, lockedText);
+    }
+
+    /** 結束回合鈕灰化（PROG-2-10557）：轉給操作區 */
+    public setEndTurnLocked(locked: boolean): void {
+        this.actionCommandComposite?.setEndTurnLocked(locked);
+    }
+
+    /** 結束回合被擋時兵種卡列輕閃（PROG-2-10812）：轉給兵種卡 */
+    public flashTroopCards(): void {
+        this.tigerTallyComposite?.flashAttention();
     }
 
     // ── 私有事件處理 ─────────────────────────────────────────

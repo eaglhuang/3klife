@@ -27,6 +27,7 @@ export class UITransform {
     setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y; }
     convertToNodeSpaceAR(_worldPoint: any, _out?: any): any { return _out ?? new Vec3(); }
     convertToWorldSpaceAR(_nodePoint: any, _out?: any): any { return _out ?? new Vec3(); }
+    getBoundingBoxToWorld(): any { return { x: 0, y: 0, width: this.width, height: this.height }; }
 }
 
 export class Label {
@@ -35,7 +36,7 @@ export class Label {
     static readonly Overflow        = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 };
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
-    isBold = false; font: any = null; lineHeight = 0;
+    isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;
     declare spacingX: number;
     declare cacheMode: number;
     declare outlineColor: Color;
@@ -105,6 +106,12 @@ export class ProgressBar {
 }
 
 export class Node {
+    angle = 0;
+    getWorldScale(): Vec3 { return new Vec3(1, 1, 1); }
+    isChildOf(_parent: any): boolean { return false; }
+    /** 測試用：場景根（mock 不建場景，恆為 null） */
+    declare scene: any;
+    inverseTransformPoint(out: any, _p: any): any { return out ?? new Vec3(); }
     static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
     public children: Node[] = [];
     get components(): any[] { return this._components; }
@@ -237,7 +244,7 @@ export function tween(_target: any) {
 
 // ─── 系統 ───────────────────────────────────────────────────────────────────
 
-export const Layers = { Enum: { DEFAULT: 1 } };
+export const Layers = { Enum: { DEFAULT: 1, UI_2D: 1 << 25 } };
 export const geometry = { Ray: class { o = new Vec3(); d = new Vec3(); } };
 export const gfx = {
     CullMode: { NONE: 0 },
@@ -284,10 +291,15 @@ export const sys = {
 // 補齊 Animation 等
 export class Animation { play(_clip?: string): void {} stop(): void {} }
 export class Camera {
+    declare node: any;
     worldToScreen(_out: any, _worldPos?: any): any { return _out; }
     screenToWorld(_out: any, _screenPos?: any, _w?: number, _h?: number): any { return _out; }
     convertToUINode(_worldPos: any, _uiNode: any, _out?: any): any { return _out; }
 }
+export class Canvas {
+    node: any = null;
+}
+
 export class Graphics {
     declare fillColor: Color;
     declare strokeColor: Color;
@@ -359,7 +371,7 @@ export declare namespace AssetManager {
     }
 }
 /* 單例或命名空間的佔位，mock 不提供實作（runtime 仍為 undefined，與舊行為一致） */
-export declare const director: any;
+export declare const director: { getScene(): Node | null; [key: string]: any };
 export declare const Director: any;
 export declare const resources: {
     load(path: string, type: any, onComplete: (err: any, asset: any) => void): void;

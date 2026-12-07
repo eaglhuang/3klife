@@ -32,6 +32,8 @@ import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } 
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
+import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
+import { duelButtonLabel } from '../../battle/shared/AutoEndTurnHint';
 
 const { ccclass, property } = _decorator;
 
@@ -99,9 +101,17 @@ export class ActionCommandComposite extends CompositePanel {
 
     // ── 生命週期 ─────────────────────────────────────────────
 
+    private readonly _touchEnlarge = new BattleTouchEnlargeApplier('ActionCommandComposite');
+
     async onLoad(): Promise<void> {
         services().initialize(this.node);
+        this._touchEnlarge.load();
         await this.mount();
+    }
+
+    /** 小螢幕（如 812x375）放大操作群；1920 不套用（PROG-2-10634） */
+    protected update(): void {
+        this._touchEnlarge.refresh(this.node);
     }
 
     protected onDestroy(): void {
@@ -179,6 +189,14 @@ export class ActionCommandComposite extends CompositePanel {
         this._applyDuelLock();
     }
 
+    /**
+     * 結束回合鈕灰化（PROG-2-10557）：部署額度用完、自動結束回合期間暫時停用，結束後恢復。
+     * 與單挑鈕同樣沿用 BattleButtonStyle 禁用樣式；點擊由 TurnFlowManager 擋下。
+     */
+    public setEndTurnLocked(locked: boolean): void {
+        this._endTurnStyle?.setDisabled(locked);
+    }
+
     private _applyDuelLock(): void {
         const btn = this._duelButtonNode;
         if (!btn) return;
@@ -187,8 +205,9 @@ export class ActionCommandComposite extends CompositePanel {
         const label = this._duelStyle?.getLabel() ?? btn.getChildByName('DuelLabel')?.getComponent(Label) ?? null;
         if (!label) return;
         const i18n = services().i18n;
-        const name = i18n.t('battle.sortie');
-        label.string = this._duelLocked ? `${name}\n${this._duelLockedText || i18n.t('battle.hud.locked')}` : name;
+        // 鎖定時單行顯示、不換行，避免「出陣鎖定」擠成兩行（PROG-2-10828）
+        label.enableWrapText = false;
+        label.string = duelButtonLabel(i18n.t('battle.sortie'), this._duelLocked, this._duelLockedText, i18n.t('battle.hud.locked'));
     }
 
     public waitUntilReady(timeoutMs = 5000): Promise<boolean> {
@@ -368,7 +387,7 @@ export class ActionCommandComposite extends CompositePanel {
     private _onUltimateClick(): void {
         const isReady = this._maxSp > 0 && this._currentSp >= this._maxSp;
         if (!isReady) {
-            services().event.emit(EVENT_NAMES.ShowToast, { text: `${services().i18n.t('ui.ultimate.charging')}（目前 SP ${this._currentSp}/${this._maxSp}，需要 ${this._maxSp}）` });
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.charging_detail', String(this._currentSp), String(this._maxSp), String(this._maxSp)) });
             return;
         }
 
@@ -378,7 +397,7 @@ export class ActionCommandComposite extends CompositePanel {
             ? markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds)
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
-        this.ultimateSelectPopup!.show(skills);
+        this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */

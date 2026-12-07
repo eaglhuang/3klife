@@ -470,7 +470,14 @@
     "critOffsetXPx": 44,
     "critOffsetYPx": 46,
     "critTiltDeg": 9,
-    "evictFadeSec": 0.12
+    "evictFadeSec": 0.16,
+    "anchorSlotCap": 5,
+    "anchorEvictFadeSec": 0.1,
+    "spreadEnabled": false,
+    "spreadStepYPx": 34,
+    "spreadStepXPx": 34,
+    "spreadMaxTries": 4,
+    "spreadMarginPx": 4
   },
   "deathFx": {
     "enabled": true,

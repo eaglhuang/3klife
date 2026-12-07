@@ -3,26 +3,26 @@
  * BattleSupportRowComposite — 戰場最下方的輔助將領排（軍師、參謀官、後勤官、＋1 預留）
  *
  * 版面全走錨點與相對比例：容器左下錨點（Widget），寬度＝畫面寬扣虎符列左緣與右下指令鈕群，
- * 高度＝畫面高 8.5%（螢幕 px 夾 44~96），槽寬四等分；版型（完整／精簡／僅頭像）依實際量到的槽寬切換，
+ * 高度＝畫面高 6.5%（螢幕 px 夾 60~96，1080 高約 70px），槽寬四等分；版型（完整／精簡／僅頭像）依實際量到的槽寬切換，
  * 門檻與色票在 data/battle-support-row.json，算式在 core/systems/BattleSupportRow（純邏輯、有單元測試）。
- * 棋盤為底排讓位：把主相機視口的下緣抬高 boardReserveRatio，棋盤等比縮小、上抬，不被底排遮到。
+ * 底排為覆蓋式半透明條，疊在棋盤下緣之上；不縮主相機視口。回歸原因：36ed40499（PROG-2-10391）把 Main Camera rect 縮成 (0,0.11,1,0.89)，
+ *   3D 棋盤格被縮放上移，但地板美術圖由 BGCamera（全視口）畫，綠色部署格與地板格因此錯位約 100px。地板圖是基準，棋盤格不再讓位。
  * 觸控：只有槽本身可點；容器底板與槽間空隙沒有監聽，點擊穿透到棋盤。點槽在槽上方彈出武將小卡。
  * 效能：槽與彈卡節點只建一次、之後重用；底板用 Graphics 繪製、不佔圖集；頭像沿用武將頭像快取。
  *
  * Unity 對照：底部 HorizontalLayoutGroup 加四個 Slot prefab，點擊時在槽上方開 Popover。
  */
-import { _decorator, Camera, Color, Component, director, Graphics, Input, input, JsonAsset, Label, Node, Rect, resources, Sprite, Tween, tween, UIOpacity, UITransform, view, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, Input, input, JsonAsset, Label, Node, resources, Sprite, Tween, tween, UIOpacity, UITransform, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
     BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, parseBattleSupportRowConfig,
-    supportCardLines, supportCardRect, supportCardShowsActivate, supportRowLayout, supportSlotOpensCard,
+    supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
 
 const { ccclass } = _decorator;
 
-const MAIN_CAMERA_NAME = 'Main Camera';
 const TALLY_ROOT_NAME = 'TigerTallyRoot';
 const COMMAND_ROOT_NAME = 'ActionCommandRoot';
 const CARD_NODE = 'SupportCard';
@@ -91,12 +91,12 @@ export class BattleSupportRowComposite extends Component {
     private _unitsPerPx = 1;
     private _signature = '';
     private _openRole: SupportRole | null = null;
-    private _cameraRestore: Rect | null = null;
-    private _appliedReserve = -1;
     private _unsubLocale: (() => void) | null = null;
     private _outsideListening = false;
     /** 發動鈕被按下的回呼（槽本身不施放，只有就緒時彈卡內的發動鈕可用，規格 §2.6.4） */
     public onActivate: ((role: SupportRole) => void) | null = null;
+    /** 主動技沒填冷卻回合時的全域預設（資料檔 battle-support-row.json） */
+    public get defaultActiveCooldownTurns(): number { return this._cfg.defaultActiveCooldownTurns; }
 
     protected onLoad(): void {
         const tf = this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform);
@@ -117,7 +117,6 @@ export class BattleSupportRowComposite extends Component {
         this._unsubLocale?.();
         this._unsubLocale = null;
         this._stopOutsideListen();
-        this._restoreCamera();
         for (const s of this._slots) Tween.stopAllByTarget(s.ringOpacity);
     }
 
@@ -132,8 +131,6 @@ export class BattleSupportRowComposite extends Component {
     /** 目前四槽的檢視資料（測試與截圖驗收用） */
     public get views(): readonly SupportSlotView[] { return this._views; }
     public get layoutMode(): string { return this._layout?.mode ?? ''; }
-    /** 底排讓給棋盤的畫面高比例（實測用） */
-    public get boardReserveRatio(): number { return this._layout?.boardReserveRatio ?? 0; }
     public get openRole(): SupportRole | null { return this._openRole; }
 
     public openCard(role: SupportRole): void {
@@ -266,28 +263,7 @@ export class BattleSupportRowComposite extends Component {
             slot.root.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
         });
         this._render();
-        this._applyBoardReserve(layout.boardReserveRatio);
         if (this._openRole) this._renderCard();
-    }
-
-    /** 棋盤相機視口下緣抬高：棋盤等比縮小並上抬，底排不遮到棋盤（量測值由 boardReserveRatio 回報） */
-    private _applyBoardReserve(ratio: number): void {
-        const camNode = director.getScene()?.getChildByName(MAIN_CAMERA_NAME);
-        const cam = camNode?.getComponent(Camera);
-        if (!cam) return;
-        if (!this._cameraRestore) this._cameraRestore = cam.rect.clone();
-        if (Math.abs(ratio - this._appliedReserve) < 1e-4) return;
-        this._appliedReserve = ratio;
-        const base = this._cameraRestore;
-        const reserve = Math.max(0, Math.min(0.4, ratio));
-        cam.rect = new Rect(base.x, base.y + reserve * base.height, base.width, base.height * (1 - reserve));
-    }
-
-    private _restoreCamera(): void {
-        const cam = director.getScene()?.getChildByName(MAIN_CAMERA_NAME)?.getComponent(Camera);
-        if (cam && this._cameraRestore) cam.rect = this._cameraRestore;
-        this._cameraRestore = null;
-        this._appliedReserve = -1;
     }
 
     // ── 繪製 ──────────────────────────────────────────────────────────────
@@ -306,10 +282,11 @@ export class BattleSupportRowComposite extends Component {
         const layout = this._layout;
         if (!layout || this._views.length === 0) return;
         const cfg = this._cfg;
-        const sl = layout.slotLayout;
+        const sl0 = layout.slotLayout;
         this._slots.forEach((slot, i) => {
             const v = this._views[i];
             const rect = layout.slots[i];
+            const sl = SUPPORT_ROLES[i] === 'strategist' ? layout.strategistLayout : sl0;
             const filled = v.state !== 'empty';
             this._drawSlotBg(slot.bg, rect, v);
             // 頭像：空槽不顯示；失能灰階；位置與尺寸取版型矩形
@@ -357,7 +334,8 @@ export class BattleSupportRowComposite extends Component {
         label.fontSize = font;
         label.lineHeight = Math.ceil(font * 1.15);
         label.color = color;
-        label.string = clipTextToWidth(text, font, r.width);
+        // 摘要可能有多行（軍師槽：環境、缺口），逐行截字
+        label.string = text.split('\n').map((line) => clipTextToWidth(line, font, r.width)).join('\n');
         label.horizontalAlign = badge ? Label.HorizontalAlign.CENTER : Label.HorizontalAlign.LEFT;
         this._place(label.node, r, badge);
     }
@@ -462,9 +440,16 @@ export class BattleSupportRowComposite extends Component {
     private _onOutside(event: { getUILocation?: () => { x: number; y: number } }): void {
         const loc = event.getUILocation?.();
         if (!loc || !this._card?.root.activeInHierarchy) return;
+        // getUILocation 是畫布（設計解析度）座標，節點世界框要先扣掉畫布原點才同一空間（X、Y 都要扣）
+        const canvas = this.node.parent;
+        const ctf = canvas?.getComponent(UITransform);
+        const ox = canvas && ctf ? canvas.worldPosition.x - ctf.width * ctf.anchorX : 0;
+        const oy = canvas && ctf ? canvas.worldPosition.y - ctf.height * ctf.anchorY : 0;
         const inside = (n: Node): boolean => {
             const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
-            return !!box && loc.x >= box.x && loc.x <= box.x + box.width && loc.y >= box.y && loc.y <= box.y + box.height;
+            if (!box) return false;
+            const bx = box.x - ox, by = box.y - oy;
+            return loc.x >= bx && loc.x <= bx + box.width && loc.y >= by && loc.y <= by + box.height;
         };
         if (inside(this._card.root)) return;
         if (this._slots.some((s) => s.root.activeInHierarchy && inside(s.root))) return;
@@ -509,7 +494,11 @@ export class BattleSupportRowComposite extends Component {
         const activateLabel = makeLabel(activate, 'Caption', true);
         activateLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
         activateLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-        activate.on(Node.EventType.TOUCH_END, () => { if (this._openRole) this.onActivate?.(this._openRole); }, this);
+        activate.on(Node.EventType.TOUCH_END, () => {
+            // 冷卻中的灰階鈕不發動（控制器也會擋，這裡先不打擾）
+            const v = this._openRole ? this._views[SUPPORT_ROLES.indexOf(this._openRole)] : null;
+            if (this._openRole && v && supportCardShowsActivate(v)) this.onActivate?.(this._openRole);
+        }, this);
         this._card = { root, bg, portrait, name, title, body, close, activate, activateLabel, seq: 0 };
         return this._card;
     }
@@ -575,19 +564,23 @@ export class BattleSupportRowComposite extends Component {
         const glyph = card.close.getChildByName('Glyph')!.getComponent(Label)!;
         glyph.fontSize = cs; glyph.lineHeight = cs; glyph.color = hex('#F2E6C8');
         glyph.node.getComponent(UITransform)!.setContentSize(cs * 1.6, cs * 1.6);
-        // 發動鈕：只有就緒才出現（冷卻中或失能不顯示，原因寫在內文）
-        const showActivate = supportCardShowsActivate(v);
-        card.activate.active = showActivate;
-        if (showActivate) {
-            const bw = 96 * s; const bh = 34 * s;
+        // 發動鈕：就緒時亮綠可按；冷卻中灰階禁用並顯示剩餘回合（規格 §8.1.1、待決 A-3 建議）；沒有主動技或失能不顯示。
+        // 觸控下限 44 螢幕 px（換算成設計單位 44*u），寬約為卡寬 0.4 以上
+        const ready = supportCardShowsActivate(v);
+        const cooling = supportCardShowsCooling(v);
+        card.activate.active = ready || cooling;
+        if (ready || cooling) {
+            const bh = Math.max(34 * s, 44 * u);
+            const bw = Math.max(96 * s, rect.width * 0.4, 44 * u);
             card.activate.getComponent(UITransform)!.setContentSize(bw, bh);
             card.activate.setPosition(rect.width - pad - bw / 2, pad + bh / 2, 0);
             const ag = card.activate.getComponent(Graphics)!; ag.clear();
-            ag.fillColor = hex('#2F7352'); ag.roundRect(-bw / 2, -bh / 2, bw, bh, 8 * s); ag.fill();
-            ag.lineWidth = Math.max(1.5, 2 * s); ag.strokeColor = hex('#D4AF37'); ag.roundRect(-bw / 2, -bh / 2, bw, bh, 8 * s); ag.stroke();
-            card.activateLabel.string = t('battle.support.card.activate');
-            card.activateLabel.fontSize = 18 * s; card.activateLabel.lineHeight = 22 * s;
-            card.activateLabel.color = hex('#F4F7E8');
+            ag.fillColor = hex(ready ? '#2F7352' : '#3A3A3A'); ag.roundRect(-bw / 2, -bh / 2, bw, bh, 8 * s); ag.fill();
+            ag.lineWidth = Math.max(1.5, 2 * s); ag.strokeColor = hex(ready ? '#D4AF37' : '#6A6A6A'); ag.roundRect(-bw / 2, -bh / 2, bw, bh, 8 * s); ag.stroke();
+            card.activateLabel.string = ready ? t('battle.support.card.activate') : t('battle.support.cooldownRemain', String(v.cooldownRemaining ?? 0));
+            const aFont = Math.min(18 * s, bh * 0.5);
+            card.activateLabel.fontSize = aFont; card.activateLabel.lineHeight = Math.ceil(aFont * 1.2);
+            card.activateLabel.color = hex(ready ? '#F4F7E8' : '#9A9A9A');
             card.activateLabel.node.getComponent(UITransform)!.setContentSize(bw, bh);
         }
     }

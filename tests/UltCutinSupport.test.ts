@@ -9,9 +9,13 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { BURST_OUTRO_FLASH_PEAK, OUTRO_FLASH_AREA_RATIO } from '../assets/scripts/shared/cutin/cutinCore';
 import {
     CUTIN_INDEX_PATH,
     CutinReplayTracker,
+    collectFlashColors,
+    flashColorKey,
+    buildPlaceholderCutinConfig,
     computeSafeInsets,
     cutinConfigPath,
     cutinFileKey,
@@ -168,6 +172,41 @@ export function createUltCutinSupportSuite(): TestSuite {
         assert.isFalse(player.playable);
         player.start();
         assert.equals('end', events.join(','));
+    });
+
+    suite.test('閃光色收集：暫代圖有分鏡白與收尾淡藍兩種，各一個，不重複（PROG-2-10829）', () => {
+        const colors = collectFlashColors(buildPlaceholderCutinConfig('g', '某將'));
+        assert.equals(colors.map(flashColorKey).sort().join('|'), ['219,240,255', '255,255,255'].join('|'));
+        // 未寫顏色時用核心預設色，且與明寫的同色合併
+        const cfg = buildPlaceholderCutinConfig('g', '某將');
+        delete (cfg.panels[0] as { flashColor?: unknown }).flashColor;
+        delete (cfg.outro as { flashColor?: unknown }).flashColor;
+        assert.equals(collectFlashColors(cfg).length, 2);
+        cfg.outro.flashColor = [1, 1, 1];
+        assert.equals(collectFlashColors(cfg).length, 1);
+    });
+
+    suite.test('收尾取樣的閃光色必在收集清單內，且峰值 <= 0.35（收尾閃光不刺眼）', () => {
+        const cfg = buildPlaceholderCutinConfig('g', '某將');
+        const keys = new Set(collectFlashColors(cfg).map(flashColorKey));
+        const player = createCutinPlayer(cfg, { mode: 'full' });
+        let maxOutro = 0;
+        for (let t = 0; t <= player.duration; t += 1 / 120) {
+            const smp = player.sample(t);
+            assert.isTrue(keys.has(flashColorKey(smp.flashColor)));
+            if (smp.phase === 'outro') maxOutro = Math.max(maxOutro, smp.flashAlpha);
+        }
+        assert.isTrue(maxOutro <= 0.35 + 1e-9);
+        assert.isTrue(maxOutro > 0.1, `收尾仍須有可見點綴 ${maxOutro}`);
+    });
+
+    suite.test('閃光設計值：收尾峰值 0.25、範圍 < 40% 整屏、入場分鏡白閃峰值 <= 0.35', () => {
+        assert.equals(BURST_OUTRO_FLASH_PEAK, 0.25);
+        assert.isTrue(OUTRO_FLASH_AREA_RATIO * OUTRO_FLASH_AREA_RATIO < 0.4);
+        const cfg = buildPlaceholderCutinConfig('g', '某將');
+        for (const p of cfg.panels) assert.isTrue((p.flashPeak ?? 0.9) <= 0.35);
+        const zy = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'ult-cutin', 'zhao_yun.json'), 'utf8'));
+        for (const p of zy.panels) if (p.flashFrames) assert.isTrue(p.flashPeak <= 0.4);
     });
 
     return suite;

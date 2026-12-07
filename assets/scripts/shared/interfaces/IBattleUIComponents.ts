@@ -1,4 +1,5 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
+import type { ResultReliefView } from '../ResultDetailSections';
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
 import type { SupportRole, SupportSlotInput } from '../../core/systems/BattleSupportRow';
 import { Color, Node } from 'cc';
@@ -49,6 +50,10 @@ export interface ISupportRowLike {
     /** 設定部分或全部槽位內容；沒傳的角色維持原值 */
     setSlots(inputs: Partial<Record<SupportRole, SupportSlotInput>>): void;
     closeCard(): void;
+    /** 彈卡「發動」鈕回呼（規格 §8.2）：由戰場橋接層綁到戰場控制器的主動技入口 */
+    onActivate?: ((role: SupportRole) => void) | null;
+    /** 資料檔的全域預設冷卻回合（battle-support-row.json）；測試替身可不實作 */
+    readonly defaultActiveCooldownTurns?: number;
 }
 
 export interface IBattleLogLike {
@@ -85,6 +90,8 @@ export interface IResultPopupLike {
     setAmiCard?(card: { tag: string; line: string; name: string; retry: string } | null): void;
     /** 下一次結算窗的戰報重點三列（首功、最強技能、勝敗原因）；空陣列＝直接顯示完整明細（PROG-2-10137） */
     setHighlights?(rows: readonly { key: string; value: string }[] | null): void;
+    /** 下一次結算窗改用援兵救場呈現（解圍標題、敗因直接展開，PROG-2-10601）；null＝一般結算 */
+    setRelief?(relief: ResultReliefView | null): void;
     /** 勝敗停頓期間先載主將頭像，結算窗開出來不先閃剪影（PROG-2-9427） */
     preloadAvatar?(generalId?: string): void;
     /** 戰場覺醒定格演出（PROG-2-1702） */
@@ -125,11 +132,13 @@ export interface IDeployRuntimeLike {
     updateDp(food: number): void;
     selectLane(lane: number): void;
     deploySelected(): void;
-    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string }): void;
+    showToast(message: string, duration?: number, options?: { color?: Color; key?: string; level?: 'normal' | 'important'; layer?: string; placement?: 'top' | 'center'; transient?: boolean }): void;
     /** 回合開始橫幅；舊版 DeployPanel 沒有時呼叫端退回 showToast（PROG-2-1888） */
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
     setEnemyThinkingVisible?(visible: boolean): void;
+    /** 我方全滅的規劃階段：常駐「請先部署」提示（靠近兵種卡），部署後收起（PROG-2-10812） */
+    setNeedDeployHintVisible?(visible: boolean): void;
     setTroopSlotButtonsVisible(visible: boolean): void;
     registerDragDropCallback(callback: (x: number, y: number) => void): void;
     /** 拖曳中回報手指螢幕座標；結束拖曳時回報 null（PROG-2-1880） */
@@ -137,6 +146,8 @@ export interface IDeployRuntimeLike {
     updateSkillStatus(available: boolean): void;
     /** 軍勢／糧草有變動時重畫常駐資源列（doc_spec_1341）；舊版部署面板沒有 */
     refreshResources?(): void;
+    /** 出陣放置模式常駐提示（PROG-2-10777）；退出模式傳 false */
+    setDeployModeHint?(active: boolean): void;
 }
 
 export interface IBattleScenePanelLike {
@@ -145,13 +156,20 @@ export interface IBattleScenePanelLike {
     setCards(cards: any[]): void;
     /** 守城保底券持券兵種；null 清除（PROG-2-10041） */
     setGuardTicket?(unitType: string | null): void;
+    /** 部署成功後收合兵種詳情小面板（PROG-2-10807） */
+    collapseUnitInfoAfterDeploy?(): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
     setUltimateSkills(skills: any[]): void;
     /** reason：戰法不能施放時的短原因（PROG-2-0408），有值時取代計點行 */
     setTacticSummary(summary: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void;
     /** 單挑鈕條件不足時灰度 + 🔒（PROG-2-1873） */
+    setActiveSetMembers?(templateIds: Iterable<string>): void;
     setDuelLocked?(locked: boolean, lockedText?: string): void;
+    /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
+    setEndTurnLocked?(locked: boolean): void;
+    /** 結束回合被擋時兵種卡列輕閃一下，提醒先部署（PROG-2-10812）；重用既有節點 */
+    flashTroopCards?(): void;
     appendLog(text: string): void;
     actionCommandComposite?: any;
     actionCommandPanel?: any;
