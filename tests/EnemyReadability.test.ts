@@ -70,6 +70,23 @@ export function createEnemyReadabilitySuite(): TestSuite {
         assert.equals('neutral', battleLogSideOf('工兵攻城：敵方堡壘受損，剩餘 10'));
     });
 
+    suite.test('戰報陣營：四語實際字串（battle.self_burst.line 套陣營詞）句首都認得', () => {
+        // 句首陣營詞取自四語 battle.log.side.*（en 的 ours 與 enemy 來自 battle-i18n-batch3-1207 分支，master 尚未有）；句型套 battle.self_burst.line
+        const cases: Array<[string, string]> = [
+            ['Ours enters burst: Lu Bu (2 turns)', 'player'],            // en: 我方標籤 "Ours"
+            ['Our army holds the pass', 'player'],                      // en: battle.log.side.our_army
+            ['Enemy enters burst: Lu Bu (2 turns)', 'enemy'],           // en: 敵方標籤 "Enemy"
+            ['Enemy army advances to lane 2', 'enemy'],                 // en: battle.log.side.enemy_army
+            ['我方進入爆發：呂布（2 回合）', 'player'],                    // zh-TW
+            ['我方进入爆发：吕布（2 回合）', 'player'],                    // zh-CN
+            ['味方が爆発状態に：呂布（2ターン）', 'player'],                // ja
+            ['敵方進入爆發：呂布（2 回合）', 'enemy'],                     // zh-TW 敵方
+            ['敌方进入爆发：吕布（2 回合）', 'enemy'],                     // zh-CN 敌方
+            ['敵方が爆発状態に：呂布（2ターン）', 'enemy'],                 // ja 敵方
+        ];
+        for (const [line, side] of cases) assert.equals(side, battleLogSideOf(line), line);
+    });
+
     suite.test('戰報分段：相鄰同陣營合併，超過上限時最舊的併成原色一段且不掉行', () => {
         const runs = battleLogRuns(['我方A', '我方B', '敵方C']);
         assert.equals(2, runs.length);

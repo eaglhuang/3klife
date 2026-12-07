@@ -60,7 +60,8 @@ export const BATTLE_LOG_SIDE_RGB: Readonly<Record<'player' | 'enemy', readonly [
 };
 
 const ENEMY_PREFIXES = ['敵方', '敵軍', '敵將', '敌方', '敌军', '敌将', '危急！敵', 'Enemy', '敵の', '敵が'];
-const PLAYER_PREFIXES = ['我方', '我軍', '我军', 'Our ', 'Your ', 'Ally', 'Allied', '味方', '自軍'];
+// en 的我方陣營詞是 "Ours"（battle.log.side.ours），與 "Our army" 並列，兩者都要認得，否則整行落成中性色
+const PLAYER_PREFIXES = ['我方', '我軍', '我军', 'Our ', 'Ours ', 'Your ', 'Ally', 'Allied', '味方', '自軍'];
 
 /** 依句首判斷這一行是誰的事；看不出來就是 neutral（不猜） */
 export function battleLogSideOf(line: string): BattleLogSide {
