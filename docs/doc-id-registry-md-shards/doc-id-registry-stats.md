@@ -14,9 +14,9 @@
 | 數值類 | `doc_data` | 2 |
 | 遊戲規格類 | `doc_spec` | 1410 |
 | 索引類 | `doc_index` | 115 |
-| 任務卡類 | `doc_task` | 3282 |
+| 任務卡類 | `doc_task` | 3298 |
 | AI Agent 專用 | `doc_ai` | 43 |
 | Agent Skill 專用 | `doc_agentskill` | 106 |
 | Server 文件類 | `doc_server_<subtype>` | 3 |
 | 其它類 | `doc_other` | 1992 |
-| **合計** | — | **7033** |
+| **合計** | — | **7049** |

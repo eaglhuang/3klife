@@ -19740,9 +19740,51 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3987",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
-    "title": "[PROG-2-11107] 戰場首戰新手引導文案修正",
+    "id": "doc_task_3996",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11115.md",
+    "title": "[PROG-2-11115] 戰場首戰新手引導文案修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3997",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3998",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
+    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3999",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
+    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4000",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4001",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4002",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4003",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
+    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
     "category": "task"
   }
 ]

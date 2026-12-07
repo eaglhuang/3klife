@@ -18,7 +18,7 @@ export function createBattleHudIssue2086Suite(): TestSuite {
     suite.test('卡牌說明與乙版卡面欄位對應，不寫攻／命數字（PROG-2-10131）', () => {
         const text = OPERATION_GUIDE.deploy.message;
         assert.contains(text, '拖到'); assert.contains(text, '中路');
-        assert.contains(text, '糧不夠');
+        assert.contains(text, '兵不夠');
         assert.isFalse(text.includes('攻40／命100'));
         assert.isFalse(text.includes('點一下卡片查看'));
         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
