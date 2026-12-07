@@ -181,7 +181,7 @@ export class PayrollGiftPanel extends Component {
             return;
         }
         const result = await s.session.giftPayrollRelief(generalId, this.selectedGoodId);
-        if (!result.ok) {
+        if (result.ok === false) {
             const key = result.reason === 'already-gifted' ? 'ui.payroll.gift.already'
                 : result.reason === 'no-stock' ? 'ui.payroll.gift.nostock'
                     : 'ui.payroll.gift.fail';
