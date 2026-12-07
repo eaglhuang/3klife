@@ -24438,13 +24438,71 @@
       "depends": [],
       "acceptance": [],
       "notes": "2026-12-05 | 狀態: in-progress | 驗證: pending | 變更: ClaudeCode_claude-opus-5-5 開始處理戰場畫面寫死中文第一批 i18n | 阻塞: none\\n2026-12-05 | 狀態: in-review | 驗證: tsc 0 錯、run-cli 全過（含 BattleI18nBatch1）、compute-gate standard 見提交；Cocos 實機未驗 | 變更: 單挑後備彈窗、單位頭頂將／攻／命與模型載入字、狀態飄字 11 鍵、擋下飄字 3 鍵，共 24 個 battle.* 鍵四語系；戰報長文與回合橫幅未動 | 阻塞: none"
+    },
+    {
+      "doc_id": "doc_task_3880",
+      "id": "PROG-2-10993",
+      "title": "小喬四件組正式入庫",
+      "owner": "codex-gpt-6.2-sol",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-07",
+      "created_by_agent": "codex-gpt-6.2-sol",
+      "started_at": "2026-12-07T09:34:01+08:00",
+      "started_by_agent": "codex-gpt-6.2-sol",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依總 PM 2026-12-07 裁定，建立獨立小喬美術入庫工作卡；與既有 #3251／PROG-2-10911 任務卡相互關聯但分開交付。只將已核准的四張候選圖與 catalog 更新送入角色美術 draft PR，不修改舊卡／舊 PR，不自行合併。",
+      "related": [
+        "PROG-2-10911"
+      ],
+      "depends": [],
+      "acceptance": [
+        "art PR 僅含本角色四張圖與 catalog.json",
+        "靜態與戰鬥立繪為 1024x1536 RGBA 並有透明背景",
+        "半身像 900x1000，髮型與造型沿核准來源，底緣至完整胸部底線",
+        "大頭像 720x720，頭部水平置中且髮型完整",
+        "catalog 版本與檔案 SHA 登錄一致",
+        "draft PR 說明附四張縮圖與 PORTRAIT-STANDARD 自查結果，不自行合併"
+      ],
+      "deliverables": [
+        "artwork/general-art-library/standing/xiao_qiao__小喬__standing_0004.png",
+        "artwork/general-art-library/battle/xiao_qiao__小喬__battle_0004.png",
+        "artwork/general-art-library/busts/xiao_qiao__小喬__bust_0002.png",
+        "artwork/general-art-library/avatars/xiao_qiao__小喬__avatar_0005.png",
+        "artwork/general-art-library/catalog.json"
+      ],
+      "notes": "2026-12-07 | 狀態: in-progress | 驗證: pending | 變更: Codex 開始小喬獨立美術入庫 | 阻塞: 等候 PR 審核與 CI",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 397,
-    "in_progress": 31,
-    "open": 118,
-    "total": 548,
-    "in_review": 0
+    "done": 399,
+    "in_progress": 32,
+    "open": 120,
+    "total": 551
   }
 }
