@@ -19614,7 +19614,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3893",
+    "id": "doc_task_3892",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10972.md",
+    "title": "[PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3894",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10978.md",
+    "title": "[PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3901",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11008.md",
     "title": "[PROG-2-11008] 奧義演出音效掛點盤點與補線（資料表驅動）",
     "category": "task"
