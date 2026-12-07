@@ -162,6 +162,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'friendships',
     'friendshipPairs',
     'friendshipActionLog',
+    'payrollGiftLog',
 ];
 
 const ROOT_KEY_SET = new Set(SYNC_PATCH_ROOT_KEYS);
