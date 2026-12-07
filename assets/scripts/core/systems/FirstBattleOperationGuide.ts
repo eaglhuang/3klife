@@ -3,13 +3,13 @@ export type OperationStep = 'deploy' | 'clash' | 'ultimate' | 'victory' | 'retre
 /** 教學提示：message 是 zh-TW 後備文字；key／suffixKey 走 i18n 四語系（suffixArgs 依序代入 {0}{1}{2}）。 */
 export interface OperationHint { message: string; target: string; key?: string; suffixKey?: string; suffixArgs?: string[] }
 export const OPERATION_GUIDE = {
-    deploy: { key: 'battle.guide.step.deploy', message: '① 部署：選左側兵種卡，拖到我方底線的中路格（第3路）部署；灰色卡表示糧草或條件不足。卡上「糧 15」是糧草費用、「共鳴」是星級加成；攻擊／生命等詳細數值點一下卡片查看，不是蓄力。奧義蓄力請看 SP。', target: 'TigerTallyRoot' },
+    deploy: { key: 'battle.guide.step.deploy', message: '① 部署：從左側選一張兵種卡，拖到我方底線的中路格放下。糧不夠或條件未達的卡派不出去，點一下會說明缺什麼。', target: 'TigerTallyRoot' },
     clash: { key: 'battle.guide.step.clash', message: '② 看軍勢：按「結束回合」推進部隊，接觸敵軍自動交鋒；留意雙方血條，兵力多的一方占上風。', target: 'EndTurnBtn' },
-    ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP，蓄滿後點「斬／奧義」選技能與目標。', target: 'UltimateBtn' },
+    ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP。蓄滿後，「奧義」鈕會變成「發動」，點它再選技能與目標。', target: 'UltimateBtn' },
     victory: { key: 'battle.guide.step.victory', message: '④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。', target: 'EndTurnBtn' },
-    retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：隨時點上方「退」可撤退；嫌吵按「跳過」關掉提示。', target: 'BattleHudScreen_div_12' },
-    tile: { key: 'battle.guide.step.tile', message: '⑥ 格子倍數：紫為減益（÷）、綠為增益（×），如「命÷4」「攻×2」是生命或攻擊的倍數；點空格子可看說明。', target: 'BattleHudScreen_div_12' },
-    stalemate: { key: 'battle.guide.step.stalemate', message: '⑤ 提示：再守幾回合敵軍就會退兵，算我方獲勝；不想等也可點擊上方「退」結束教學進入政廳。', target: 'BattleHudScreen_div_12' },
+    retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：點上方「退」撤退，會判戰敗。嫌吵可按「跳過」，或到設定開「減少動態」。', target: 'BattleHudScreen_div_12' },
+    tile: { key: 'battle.guide.step.tile', message: '⑥ 格子倍數：紫為減益（÷）、綠為增益（×），如「攻×2」；點有標記且空著的格子可看說明。', target: 'BattleHudScreen_div_12' },
+    stalemate: { key: 'battle.guide.step.stalemate', message: '⑤ 提示：再守幾回合敵軍就會退兵，算我方獲勝。想快點結束，可按上方「退」撤退（判戰敗）。', target: 'BattleHudScreen_div_12' },
 } as const;
 export class FirstBattleOperationGuide {
     step: OperationStep = 'deploy';

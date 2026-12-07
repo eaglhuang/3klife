@@ -15,11 +15,12 @@ export function createBattleHudIssue2086Suite(): TestSuite {
         const r = battleCoachPlacement(1920, 1080, [buff]);
         assert.isTrue(!!r); assert.isTrue(r!.y >= 594); assert.isFalse(coachRectsOverlap(r!, buff));
     });
-    suite.test('卡牌數字說明與乙版卡面欄位對應，不誤稱蓄力（PROG-2-10131：攻／命移到短按面板）', () => {
+    suite.test('卡牌說明與乙版卡面欄位對應，不寫攻／命數字（PROG-2-10131）', () => {
         const text = OPERATION_GUIDE.deploy.message;
-        assert.contains(text, '「糧 15」是糧草費用'); assert.contains(text, '點一下卡片查看');
+        assert.contains(text, '拖到'); assert.contains(text, '中路');
+        assert.contains(text, '糧不夠');
         assert.isFalse(text.includes('攻40／命100'));
-        assert.contains(text, '不是蓄力'); assert.contains(text, 'SP');
+        assert.isFalse(text.includes('點一下卡片查看'));
         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
         // 乙版卡面只放糧耗與共鳴，不再常駐攻／命前綴；數字由 buildTallyCardFaceB 組字並走 i18n
         assert.isFalse(src.includes('TALLY_STAT_PREFIX'));
