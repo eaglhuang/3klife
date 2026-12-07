@@ -115,3 +115,31 @@ export function fitBadgeWidth(text: string, fontSize: number, padX: number, minW
 export function badgeTopBelowPanel(panelTop: number, panelHeight: number, gap: number): number {
     return panelTop + panelHeight + gap;
 }
+
+// ---------- 出售面板空狀態引導（雜貨鋪庫房無成品時） ----------
+
+/** 空狀態區比例（卡片內座標，原點左下）：文字區與引導按鈕置於卡片中段，不碰標題與腳列。 */
+export const SELL_EMPTY_GUIDE_RATIO = {
+    textX: 0.05,
+    textW: 0.90,
+    textY: 0.40,
+    textH: 0.16,
+    btnY: 0.22,
+    btnH: 0.12,
+    btnW: 0.34,
+} as const;
+
+export interface SellEmptyGuideLayout {
+    readonly text: Rect;
+    /** 視覺按鈕（熱區請再套 touchAreaRect） */
+    readonly btn: Rect;
+}
+
+export function sellEmptyGuideLayout(cardW: number, cardH: number): SellEmptyGuideLayout {
+    const R = SELL_EMPTY_GUIDE_RATIO;
+    const btnW = cardW * R.btnW;
+    return {
+        text: { x: cardW * R.textX, y: cardH * R.textY, w: cardW * R.textW, h: cardH * R.textH },
+        btn: { x: (cardW - btnW) / 2, y: cardH * R.btnY, w: btnW, h: cardH * R.btnH },
+    };
+}
