@@ -210,3 +210,63 @@ export function sellEmptyGuideLayout(cardW: number, cardH: number): SellEmptyGui
         btn: { x: (cardW - btnW) / 2, y: cardH * R.btnY, w: btnW, h: cardH * R.btnH },
     };
 }
+
+// ---------- 街上小面板（店面、無人可練等）：標題、內文、狀態字、按鈕列 ----------
+
+/** 小面板每列最多放幾顆按鈕；超過就換列，避免 5 顆擠在同一列把字縮到看不見。 */
+export const INFO_PANEL_MAX_PER_ROW = 3;
+/** 小面板內文最小高度：兩行 28 字級（行高 1.2）。 */
+export const INFO_PANEL_BODY_MIN_H = 64;
+
+export interface InfoPanelLayout {
+    readonly cardW: number;
+    readonly cardH: number;
+    /** 以下矩形都在卡片內座標（原點左下） */
+    readonly title: Rect;
+    readonly body: Rect;
+    /** 沒有狀態字時為 null */
+    readonly status: Rect | null;
+    /** 依傳入順序，左到右、上到下 */
+    readonly buttons: readonly Rect[];
+}
+
+/**
+ * 街上小面板的版面（純函式）。
+ * 舊版把標題與內文用 fitLabel 重設成卡片左下角，結果字壓在按鈕列上（12/07 實測 1920x1080 與 812x375 都中）；
+ * 這裡把每個區塊的位置一次算好：標題在上、內文在中、狀態字在按鈕列上方、按鈕列在最下。
+ * 按鈕高度不低於 MIN_TOUCH_PX；按鈕多時分列，每列最多 INFO_PANEL_MAX_PER_ROW 顆。
+ */
+export function infoPanelLayout(viewW: number, viewH: number, buttonCount: number, hasStatus: boolean): InfoPanelLayout {
+    const cardW = Math.max(360, Math.min(viewW * 0.5, 760));
+    const pad = cardW * 0.06;
+    const innerW = cardW - pad * 2;
+    const gap = Math.max(8, cardW * 0.02);
+    const count = Math.max(1, Math.floor(buttonCount));
+    const rows = Math.ceil(count / INFO_PANEL_MAX_PER_ROW);
+    const btnH = Math.max(MIN_TOUCH_PX, Math.min(64, viewH * 0.075));
+    const titleH = Math.max(34, viewH * 0.06);
+    const statusH = hasStatus ? Math.max(26, viewH * 0.04) : 0;
+    const bottomPad = pad * 0.8;
+    const btnBlockH = rows * btnH + (rows - 1) * gap;
+    const needH = bottomPad + btnBlockH + gap + (hasStatus ? statusH + gap : 0) + INFO_PANEL_BODY_MIN_H + gap + titleH + bottomPad;
+    const cardH = Math.min(Math.max(240, viewH * 0.42, needH), Math.max(needH, viewH * 0.92));
+
+    const buttons: Rect[] = [];
+    for (let i = 0; i < count; i++) {
+        const row = Math.floor(i / INFO_PANEL_MAX_PER_ROW);
+        const inRow = Math.min(INFO_PANEL_MAX_PER_ROW, count - row * INFO_PANEL_MAX_PER_ROW);
+        const col = i - row * INFO_PANEL_MAX_PER_ROW;
+        const w = (innerW - gap * (inRow - 1)) / inRow;
+        buttons.push({ x: pad + col * (w + gap), y: bottomPad + (rows - 1 - row) * (btnH + gap), w, h: btnH });
+    }
+    let cursor = bottomPad + btnBlockH + gap; // 按鈕列上緣再加間距
+    let status: Rect | null = null;
+    if (hasStatus) {
+        status = { x: pad, y: cursor, w: innerW, h: statusH };
+        cursor += statusH + gap;
+    }
+    const title: Rect = { x: pad, y: cardH - bottomPad - titleH, w: innerW, h: titleH };
+    const bodyTop = title.y - gap;
+    const body: Rect = { x: pad, y: cursor, w: innerW, h: bodyTop - cursor };
+    return { cardW, cardH, title, body, status, buttons };
+}
