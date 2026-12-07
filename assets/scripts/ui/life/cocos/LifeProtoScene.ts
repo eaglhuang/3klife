@@ -1073,7 +1073,19 @@ export class LifeProtoScene extends Component {
         const root = newUiNode(MARKET_SELL_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
         const panel = root.addComponent(LifeMarketSellPanel);
-        panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); } });
+        // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
+        panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+    }
+
+    /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
+    private openSkillPractice(): void {
+        if (this.node.getChildByName('LifeSkillPractice')) return;
+        const generalId = services().session.roster[0]?.id;
+        if (!generalId) {
+            this.showNoPersonPanel();
+            return;
+        }
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId });
     }
 
     /** 市集掛單看板（唯讀）：節點現建，資料由面板重讀 market.list.query */

@@ -255,5 +255,17 @@ export function createLifeMarketSellSuite(): TestSuite {
         }
     });
 
+    suite.test('空狀態「去看生活技能」：LifeProtoScene 開出售面板時有傳 onGoSkills，並接到生活技能練習選項頁', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+        const m = /private openMarketSell\(\): void \{[\s\S]*?\r?\n    \}\r?\n/.exec(src);
+        assert.isTrue(!!m, '找不到 openMarketSell');
+        assert.isTrue(/onGoSkills:\s*\(\)\s*=>\s*this\.openSkillPractice\(\)/.test(m![0]), 'openMarketSell 沒傳 onGoSkills');
+        const n = /private openSkillPractice\(\): void \{[\s\S]*?\r?\n    \}\r?\n/.exec(src);
+        assert.isTrue(!!n, '找不到 openSkillPractice');
+        // 不指定 game：停在選項頁；名冊空時走無人可練引導，不丟例外
+        assert.isTrue(/LifeSkillPracticePanel\.open\(this\.node, this\.t, \(\) => undefined, \{ generalId \}\)/.test(n![0]), '未開練習選項頁');
+        assert.isTrue(n![0].includes('showNoPersonPanel'), '名冊空時沒有退路');
+    });
+
     return suite;
 }
