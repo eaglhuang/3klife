@@ -106,6 +106,25 @@ export function withUltCutinSfx(config: CutinConfig, table: UltSfxConfig = curre
   return { ...config, panels };
 }
 
+const CUTIN_NODES: readonly UltSfxNode[] = ['cutinSlash', 'cutinNameplate', 'cutinTail'];
+
+/**
+ * cut-in cue 只有 key／offset、沒有音量欄位，所以播放端要依 clip 名回查資料表音量（PROG-2-11033）。
+ * 不是 cutin* 節點的 clip 回 1（維持原行為）。
+ */
+export function ultCutinCueVolume(clip: string, table: UltSfxConfig = current): number {
+  for (const n of CUTIN_NODES) {
+    const e = table.nodes[n];
+    if (e && e.clip === clip) return e.volume;
+  }
+  return 1;
+}
+
+/** cut-in cue 播放：sfx 套資料表音量，voice 原樣（音量 1）。playSfx 由呼叫端注入。 */
+export function playUltCutinCue(kind: 'sfx' | 'voice', clip: string, playSfx: (clip: string, volume: number) => void, table: UltSfxConfig = current): void {
+  playSfx(clip, kind === 'sfx' ? ultCutinCueVolume(clip, table) : 1);
+}
+
 /** 傷害結算閘：奧義時間窗內只放行第一個命中，minGapSec 內不重複。 */
 export class UltSettleGate {
   private last = -Infinity;

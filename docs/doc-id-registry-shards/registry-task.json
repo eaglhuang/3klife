@@ -19672,5 +19672,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11029.md",
     "title": "[PROG-2-11029] 戰場延後事件改走暫停感知排程器",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3914",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11033.md",
+    "title": "[PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume",
+    "category": "task"
   }
 ]
