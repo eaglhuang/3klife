@@ -187,7 +187,8 @@ export function createGrainDelistState(): GrainDelistState {
 export function normalizeGrainDelistState(value: unknown): GrainDelistState {
     if (typeof value !== 'object' || value === null) return createGrainDelistState();
     const raw = value as { armed?: unknown; lastFood?: unknown };
-    const lastFood = typeof raw.lastFood === 'number' && Number.isFinite(raw.lastFood) ? Math.floor(raw.lastFood) : null;
+    // 糧草不會是負數；負數與非有限值都視為壞值，回退 null（新狀態）
+    const lastFood = typeof raw.lastFood === 'number' && Number.isFinite(raw.lastFood) && raw.lastFood >= 0 ? Math.floor(raw.lastFood) : null;
     return { armed: raw.armed !== false, lastFood };
 }
 
