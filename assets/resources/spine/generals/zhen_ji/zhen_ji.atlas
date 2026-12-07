@@ -1,0 +1,204 @@
+zhen_ji_1.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+three_quarter_pony
+bounds: 2,2,262,508
+side_pony
+bounds: 268,2,204,508
+three_quarter_pauldron_l
+bounds: 476,2,34,40
+
+zhen_ji_2.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+front_head
+bounds: 2,2,432,436
+back_fill_leg_r
+bounds: 438,2,56,270
+side_fill_sleeve_r
+bounds: 438,276,63,110
+front_fill_sleeve_r
+bounds: 438,390,62,96
+back_r_upper
+bounds: 2,442,48,67
+three_quarter_r_hand
+bounds: 54,442,55,64
+front_r_bracer
+bounds: 113,442,71,63
+front_r_hand
+bounds: 188,442,50,58
+side_pauldron_r
+bounds: 242,442,82,56
+three_quarter_pauldron_r
+bounds: 328,442,76,50
+
+zhen_ji_3.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+front_pony
+bounds: 2,2,167,413
+side_head
+bounds: 173,2,302,393
+front_l_bracer
+bounds: 173,399,96,106
+three_quarter_fill_collar
+bounds: 273,399,77,104
+front_l_hand
+bounds: 354,399,56,93
+side_r_bracer
+bounds: 414,399,52,90
+front_fill_sleeve_l
+bounds: 2,419,53,84
+back_r_bracer
+bounds: 59,419,59,83
+side_r_hand
+bounds: 122,419,45,69
+
+zhen_ji_4.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+three_quarter_l_arm
+bounds: 2,2,114,380
+three_quarter_head
+bounds: 120,2,254,366
+side_fill_leg_r
+bounds: 378,2,80,284
+three_quarter_r_leg
+bounds: 378,290,129,204
+back_fill_collar
+bounds: 120,372,90,135
+three_quarter_torso
+bounds: 214,372,110,133
+back_r_hand
+bounds: 2,386,100,122
+three_quarter_fill_sleeve_l
+bounds: 328,372,41,69
+
+zhen_ji_5.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+three_quarter_cape
+bounds: 2,2,388,300
+side_l_leg
+bounds: 394,2,114,263
+three_quarter_l_leg
+bounds: 2,306,135,204
+back_l_arm
+bounds: 141,306,191,201
+side_fill_collar
+bounds: 394,269,92,171
+back_fill_sleeve_r
+bounds: 336,306,52,76
+three_quarter_r_upper
+bounds: 336,386,50,76
+front_pauldron_r
+bounds: 390,444,67,50
+back_pauldron_l
+bounds: 461,444,49,41
+
+zhen_ji_6.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+three_quarter_skirt
+bounds: 2,2,281,298
+three_quarter_unassigned
+bounds: 287,2,212,285
+front_r_leg
+bounds: 287,291,142,217
+back_ornament
+bounds: 2,304,242,165
+back_fill_sleeve_l
+bounds: 433,291,50,75
+side_r_upper
+bounds: 433,370,68,73
+back_pauldron_r
+bounds: 433,447,52,43
+
+zhen_ji_7.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+side_ornament
+bounds: 2,2,172,272
+side_skirt
+bounds: 178,2,272,264
+three_quarter_fill_leg_l
+bounds: 178,270,125,232
+front_l_leg
+bounds: 307,270,158,216
+side_fill_skirt
+bounds: 2,278,152,160
+front_pauldron_l
+bounds: 2,442,88,46
+
+zhen_ji_8.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+back_head
+bounds: 2,2,278,259
+front_fill_leg_l
+bounds: 284,2,118,258
+back_l_leg
+bounds: 406,2,83,256
+side_r_leg
+bounds: 406,262,88,244
+front_ornament
+bounds: 2,265,385,242
+
+zhen_ji_9.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+back_r_leg
+bounds: 2,2,158,256
+front_skirt
+bounds: 2,262,420,236
+front_r_upper
+bounds: 426,2,80,81
+three_quarter_fill_sleeve_r
+bounds: 426,87,52,72
+
+zhen_ji_10.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+back_skirt
+bounds: 2,2,251,160
+back_pony
+bounds: 257,2,177,159
+side_pony_tile_0_1
+bounds: 257,165,204,157
+side_torso
+bounds: 2,166,104,148
+front_fill_skirt
+bounds: 2,318,191,146
+front_torso
+bounds: 197,326,122,144
+front_fill_collar
+bounds: 323,326,116,143
+
+zhen_ji_11.png
+size: 512,512
+filter: Linear,Linear
+pma: false
+back_fill_skirt
+bounds: 2,2,145,129
+back_torso
+bounds: 151,2,93,128
+three_quarter_fill_skirt
+bounds: 248,2,152,122
+side_l_arm
+bounds: 404,2,97,115
+three_quarter_r_bracer
+bounds: 404,121,87,77
+three_quarter_pony_tile_0_1
+bounds: 2,135,262,71
+front_l_arm
+bounds: 268,128,110,71
