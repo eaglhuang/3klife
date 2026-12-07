@@ -1,7 +1,7 @@
 ---
 id: PROG-2-11020
 title: 換季彈窗佇列接線（前段）＋季末小報關閉鈕＋略過全部鈕
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -36,4 +36,7 @@ notes: 接續 PROG-2-11000。前段（任務回報疊→季報→季末小報）
 
 ## 驗收
 - `tests/SeasonPopupQueue.test.ts` 11 案（原 7 案＋接線決策、略過全部 4 案）。
+- 全量 tests/run-cli.ts：11710 通過、16 失敗，皆與本卡無關（素材 png 未簽出、既有 Set/Map 展開掃描在 LobbyScene 既有行）；接線原始碼斷言已改成新結構（SeasonNews.test.ts）。
+- tsc tests 0 錯；compute-gate quick 4/4。
 - 注意：`LobbyScene.ts` 不在 tsconfig.test 範圍，僅以暫存 tsconfig 做型別檢查（mock 造成的既有錯誤除外）。
+- 鎖：`task-lock lock` 回 busy，僅有 reserve 保留（ClaudeCode_claude-haiku-5-5），未取得正式鎖，需人工確認。
