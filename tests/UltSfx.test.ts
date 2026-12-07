@@ -7,7 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { DEFAULT_ULT_SFX, ULT_SFX_NODES, UltSettleGate, parseUltSfx, withUltCutinSfx } from '../assets/scripts/battle/shared/UltSfx';
+import { DEFAULT_ULT_SFX, ULT_SFX_NODES, UltSettleGate, parseUltSfx, playUltCutinCue, ultCutinCueVolume, withUltCutinSfx } from '../assets/scripts/battle/shared/UltSfx';
 import { buildPlaceholderCutinConfig } from '../assets/scripts/shared/cutin/cutinSupport';
 
 const root = path.resolve(__dirname, '..');
@@ -23,6 +23,25 @@ export function createUltSfxSuite(): TestSuite {
         assert.equals(DEFAULT_ULT_SFX.nodes.impact.offsetSec, c.nodes.impact.offsetSec);
         assert.equals(false, c.nodes.shake.substitute);
         assert.equals(0, c.settleMinGapSec);
+    });
+
+    suite.test('cut-in cue 播放帶資料表音量（斜切 0.85／名牌 0.6／收尾 0.9），非 cutin clip 與 voice 為 1', () => {
+        const calls: Array<[string, number]> = [];
+        const spy = (clip: string, volume: number): void => { calls.push([clip, volume]); };
+        for (const n of ['cutinSlash', 'cutinNameplate', 'cutinTail'] as const) {
+            const e = DEFAULT_ULT_SFX.nodes[n];
+            playUltCutinCue('sfx', e.clip, spy, DEFAULT_ULT_SFX);
+            assert.equals(e.volume, calls[calls.length - 1][1]);
+        }
+        assert.equals(0.85, calls[0][1]);
+        assert.equals(0.6, calls[1][1]);
+        assert.equals(0.9, calls[2][1]);
+        playUltCutinCue('sfx', 'whoosh', spy, DEFAULT_ULT_SFX);
+        assert.equals(1, calls[3][1]);
+        playUltCutinCue('voice', DEFAULT_ULT_SFX.nodes.cutinSlash.clip, spy, DEFAULT_ULT_SFX);
+        assert.equals(1, calls[4][1]);
+        const custom = parseUltSfx({ nodes: { cutinTail: { clip: 'ult_c_tail', volume: 0.3 } } });
+        assert.equals(0.3, ultCutinCueVolume('ult_c_tail', custom));
     });
 
     suite.test('資料表六個節點都有 clip，且 clip 檔存在 audio bundle', () => {
