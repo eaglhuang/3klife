@@ -5,10 +5,11 @@
  * 「減少動態」或低畫質（手機）時只做 SP 條脈動，不飛光點。參數在 data/battle-kill-sp-fly.json。
  * 座標是畫面層（uiRoot）座標，與 BattleJuiceFx 同一套。
  */
-import { Color, Graphics, Node, Tween, UITransform, Vec3, isValid, sys, tween } from 'cc';
+import { Color, Graphics, Node, Tween, UIOpacity, UITransform, Vec3, isValid, sys, tween } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { killSpTarget } from '../shared/KillSpTargetRegistry';
+import { killSpPulsePlan } from '../shared/ReduceMotionGate';
 import {
     DEFAULT_KILL_SP_FLY,
     KillSpFlyConfig,
@@ -160,6 +161,16 @@ export class KillSpFlyIn {
     private pulseSpBar(): void {
         const target = killSpTarget.node;
         if (!target || !isValid(target)) return;
+        const plan = killSpPulsePlan(this.cfg.pulse.scale, this.cfg.pulse.sec, loadReduceMotionPref());
+        if (plan.kind === 'fadeIn') {
+            // 減少動態：不縮放，只做一次淡亮（PROG-2-11096）
+            let op = target.getComponent(UIOpacity);
+            if (!op) op = target.addComponent(UIOpacity);
+            Tween.stopAllByTarget(op);
+            op.opacity = Math.round(255 * plan.from);
+            tween(op).to(plan.sec, { opacity: 255 }, { easing: 'sineOut' }).start();
+            return;
+        }
         const b = this.pulseBase.baseFor(target, target.scale);
         Tween.stopAllByTarget(target);
         target.setScale(b.x, b.y, b.z);
