@@ -61,6 +61,14 @@ export const BATTLE_AUDIO_CUE = {
   dotBurnTick: 'dot-burn-tick',
   /** 中毒回合扣血 tick（PROG-2-9862） */
   dotPoisonTick: 'dot-poison-tick',
+  /** 戰中事件音效（PROG-2-11090，資料表 data/battle-event-sfx）：原本沒有任何聲音的既有事件 */
+  kinRescue: 'kin-rescue',
+  kinCombo: 'kin-combo',
+  lastSpurt: 'last-spurt',
+  generalCaptured: 'general-captured',
+  generalAscended: 'general-ascended',
+  generalDuelStart: 'general-duel-start',
+  stageSalvage: 'stage-salvage',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -111,6 +119,14 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
+  // PROG-2-11090：戰中事件音效借既有 clip（未實機聽過；專屬音檔待 Antigravity，見 battle-sfx-gap-1207.md）
+  [BATTLE_AUDIO_CUE.kinRescue]: 'buff',
+  [BATTLE_AUDIO_CUE.kinCombo]: 'sfx_atk_charge',
+  [BATTLE_AUDIO_CUE.lastSpurt]: 'skill3',
+  [BATTLE_AUDIO_CUE.generalCaptured]: 'die',
+  [BATTLE_AUDIO_CUE.generalAscended]: 'tactic_morale',
+  [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
+  [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */
