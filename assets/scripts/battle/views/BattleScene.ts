@@ -39,6 +39,7 @@ import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
+import { battleTr } from './BattleTr';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -525,10 +526,10 @@ export class BattleScene extends Component {
       }
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] HUD 已刷新: ${!!this.hud}`);
       this.battleLogPanel?.clear();
-      this.battleLogPanel?.append(`第 ${snap.turn} 回合開始，糧草 ${snap.playerFood}`);
+      this.battleLogPanel?.append(battleTr('battle.log.turn_start', '第 {0} 回合開始，糧草 {1}', snap.turn, snap.playerFood));
       const turnLimitLine = battleParams.tutorial ? null : turnLimitIntroLine(turnLimitRule.turnLimit, turnLimitRule.timeUpRule);
       if (turnLimitLine) this.battleLogPanel?.append(turnLimitLine);
-      if (battleParams.tutorial) this.battleLogPanel?.append(`首戰教學最多 ${GAME_CONFIG.TUTORIAL_TURN_LIMIT} 回合；守到最後敵軍會自行退兵，算我方獲勝。也可隨時從「退」確認撤退。`);
+      if (battleParams.tutorial) this.battleLogPanel?.append(battleTr('battle.tutorial.turn_limit', '首戰教學最多 {0} 回合；守到最後敵軍會自行退兵，算我方獲勝。也可隨時從「退」確認撤退。', GAME_CONFIG.TUTORIAL_TURN_LIMIT));
       const deputyLine = deputySupportLine(support.deputy?.name, support.deputyBonus.foodCapBonus);
       if (deputyLine) this.battleLogPanel?.append(deputyLine);
       if (enemyScale?.adaptiveHint) this.battleLogPanel?.append(enemyScale.adaptiveHint);
@@ -622,7 +623,7 @@ export class BattleScene extends Component {
         errorNode.parent = canvas;
         errorNode.addComponent(UITransform).setContentSize(1200, 160);
         const label = errorNode.addComponent(Label);
-        label.string = '戰鬥載入失敗，請重新整理頁面再試。';
+        label.string = battleTr('battle.error.load_failed', '戰鬥載入失敗，請重新整理頁面再試。');
         label.fontSize = 32;
         label.lineHeight = 44;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;

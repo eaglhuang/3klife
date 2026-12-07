@@ -2,6 +2,7 @@
 import { EVENT_NAMES, Faction, SP_PER_KILL } from '../../core/config/Constants';
 import { FirstBattleOperationGuide, type OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+import { battleTr } from './BattleTr';
 /** 放招講完（④ 勝負）後，提示自己收掉的秒數：放完即消失、不霸佔畫面（PROG-2-10136） */
 export const TUTORIAL_HINT_AUTO_DISMISS_MS = 10000;
 
@@ -68,7 +69,9 @@ export class BattleTutorialHint {
         const hint: OperationHint | null = base && this._guide.step === 'ultimate'
             ? {
                 ...base,
-                message: `${base.message} 每擊殺 +${SP_PER_KILL}；${sp ? `目前 ${sp.current}/${sp.max}，本將消耗 ${sp.max} SP。` : '消耗值依HUD的本將SP上限。'}`,
+                message: `${base.message} ${sp
+                    ? battleTr('battle.tutorial.sp_hint_known', '每擊殺 +{0}；目前 {1}/{2}，本將消耗 {3} SP。', SP_PER_KILL, sp.current, sp.max, sp.max)
+                    : battleTr('battle.tutorial.sp_hint_unknown', '每擊殺 +{0}；消耗值依HUD的本將SP上限。', SP_PER_KILL)}`,
                 suffixKey: sp ? 'battle.guide.step.ultimateSp' : 'battle.guide.step.ultimateNoSp',
                 suffixArgs: sp ? [String(SP_PER_KILL), String(sp.current), String(sp.max)] : [String(SP_PER_KILL)],
             } : base;
