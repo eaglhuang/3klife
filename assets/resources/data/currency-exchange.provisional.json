@@ -1,0 +1,6 @@
+{
+  "schema": "currency-exchange.v1",
+  "provisional": true,
+  "_comment": "黃金（府庫）與銀兩（家族）換算比率。12/07 PM 暫定：1 黃金＝100 銀兩，使用者可翻案。雜貨鋪收銀兩、府庫用黃金；本比率只給換算用，不改存檔。",
+  "silverPerGold": 100
+}
