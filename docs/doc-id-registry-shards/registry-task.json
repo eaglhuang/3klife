@@ -19768,5 +19768,11 @@
     "path": "docs/tasks/PROG-2-10968_task.md",
     "title": "PROG-2-10968 實跑腳本補生活圈流程",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3879",
+    "path": "docs/tasks/PROG-2-10990_task.md",
+    "title": "PROG-2-10990 存檔白名單補缺口",
+    "category": "task"
   }
 ]

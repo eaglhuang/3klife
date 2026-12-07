@@ -51,6 +51,7 @@ import { normalizeTodayThreeState, type TodayThreeState } from '../systems/Today
 import { normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { normalizeMilitaryReserve, MilitaryReserve } from '../systems/MilitaryReserve';
 import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { guardGeneralProductStock, guardMarketListings } from '../economy/EconomySaveGuard';
 import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar';
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
@@ -727,6 +728,17 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (snapshot.tallyLoyalty !== undefined && (!snapshot.tallyLoyalty || typeof snapshot.tallyLoyalty !== 'object' || Array.isArray(snapshot.tallyLoyalty))) {
         throw new Error('[PlayerSaveService] 存檔 tallyLoyalty 不是物件');
     }
+    if (snapshot.marketListings !== undefined && !Array.isArray(snapshot.marketListings)) {
+        throw new Error('[PlayerSaveService] 存檔 marketListings 不是陣列');
+    }
+    if (snapshot.generalProductStock !== undefined && (!snapshot.generalProductStock || typeof snapshot.generalProductStock !== 'object' || Array.isArray(snapshot.generalProductStock))) {
+        throw new Error('[PlayerSaveService] 存檔 generalProductStock 不是物件');
+    }
+    // null 是記憶體內「尚未入庫」的值，視同沒有此欄；其餘必須是非負整數
+    if (snapshot.generalSeasonProductSeason !== undefined && snapshot.generalSeasonProductSeason !== null
+        && (typeof snapshot.generalSeasonProductSeason !== 'number' || !Number.isInteger(snapshot.generalSeasonProductSeason) || snapshot.generalSeasonProductSeason < 0)) {
+        throw new Error('[PlayerSaveService] 存檔 generalSeasonProductSeason 不是非負整數');
+    }
     return {
         schemaVersion: snapshot.schemaVersion,
         saveVersion: saveVersionOf(snapshot),
@@ -749,6 +761,9 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         oracleCount: normalizeDiscoveryExp(snapshot.oracleCount),
         ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military) } : {}),
         ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
+        ...(snapshot.marketListings !== undefined ? { marketListings: guardMarketListings(snapshot.marketListings) } : {}),
+        ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
+        ...(typeof snapshot.generalSeasonProductSeason === 'number' ? { generalSeasonProductSeason: snapshot.generalSeasonProductSeason } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),
         tallyLoyalty: normalizeTallyLoyaltyMap(snapshot.tallyLoyalty),
