@@ -1,7 +1,7 @@
 /**
  * GrainDepletionDelist — 赤字安全閥純函式測試（PROG-2-10980）
  *
- * 驗證：糧草見底才觸發、門檻邊界、未成交食物下架轉糧草、已成交／非食物保留、
+ * 驗證：未成交食物下架轉糧草、已成交／非食物保留、
  * 兌換率（品目值優先、退回全域）、多筆守恆、參數驗證、輸入不被修改、兌換率不合法整批拒絕。
  * 不經 run-cli.ts 註冊（依卡片不改 run-cli）。
  */
@@ -21,7 +21,7 @@ import {
 import { createEmptyWalletState } from '../assets/scripts/core/economy/EconomyWalletModel';
 import { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 
-const PARAMS: GrainDepletionParams = { schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: 0 };
+const PARAMS: GrainDepletionParams = { schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true };
 const FOOD_GRAIN_VALUE: Record<string, number> = { rice_cake: 12 };
 
 function listing(id: string, itemId: string, count: number, overrides: Partial<MarketListing> = {}): MarketListing {
@@ -48,26 +48,6 @@ function runWith(overrides: Partial<Parameters<typeof applyGrainDepletionDelist>
 
 export function createGrainDepletionDelistSuite(): TestSuite {
     const suite = new TestSuite('GrainDepletionDelist (赤字安全閥 PROG-2-10980)');
-
-    suite.test('糧草未見底：不觸發，掛單與府庫原樣保留', () => {
-        const result = runWith({ economy: economy(5, 50) });
-        assert.equals(true, result.ok);
-        if (!result.ok) return;
-        assert.equals(false, result.triggered);
-        assert.equals(1, result.listings.length);
-        assert.equals(0, result.delisted.length);
-        assert.equals(5, result.economy.treasury.grain);
-        assert.equals(0, result.ledger.length);
-    });
-
-    suite.test('門檻邊界：糧草等於門檻即觸發，高於門檻不觸發', () => {
-        const atThreshold = runWith({ economy: economy(5), params: { ...PARAMS, triggerGrainAtOrBelow: 5 } });
-        assert.equals(true, atThreshold.ok);
-        if (atThreshold.ok) assert.equals(true, atThreshold.triggered);
-        const above = runWith({ economy: economy(6), params: { ...PARAMS, triggerGrainAtOrBelow: 5 } });
-        assert.equals(true, above.ok);
-        if (above.ok) assert.equals(false, above.triggered);
-    });
 
     suite.test('糧草見底：未成交食物下架，數量 × 品目兌換值轉為府庫糧草', () => {
         const result = runWith({});
@@ -147,11 +127,9 @@ export function createGrainDepletionDelistSuite(): TestSuite {
 
     suite.test('參數驗證：格式不符回傳 null', () => {
         assert.equals(null, parseGrainDepletionParams(null));
-        assert.equals(null, parseGrainDepletionParams({ schema: 'other.v1', provisional: true, triggerGrainAtOrBelow: 0 }));
-        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, triggerGrainAtOrBelow: 0 }));
-        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: -1 }));
-        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: 1.5 }));
-        const ok = parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true, triggerGrainAtOrBelow: 0 });
+        assert.equals(null, parseGrainDepletionParams({ schema: 'other.v1', provisional: true }));
+        assert.equals(null, parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA }));
+        const ok = parseGrainDepletionParams({ schema: GRAIN_DEPLETION_DELIST_SCHEMA, provisional: true });
         assert.equals(true, ok !== null);
     });
 

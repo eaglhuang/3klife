@@ -1,6 +1,5 @@
 {
   "schema": "grain-depletion-delist.v1",
   "provisional": true,
-  "note": "赤字安全閥（生活經濟閉環規格書_包18 §四）：府庫糧草 ≤ triggerGrainAtOrBelow 即強制下架未成交食材，轉為府庫糧草（兌換率沿用 food-grain 規則）。數值暫定，待 PM 裁決。",
-  "triggerGrainAtOrBelow": 0
+  "note": "赤字安全閥（生活經濟閉環規格書_包18 §四）：季末觸發判定（shouldDelistForGrain）後強制下架未成交食材，轉為府庫糧草（兌換率沿用 food-grain 規則）。數值暫定，待 PM 裁決。"
 }

@@ -91,7 +91,7 @@ export function sellPanelLayout(panelW: number, panelH: number, rows: number): S
 
 // ---------- 文字寬度與徽章 ----------
 
-const CJK_RE = /[⺀-鿿가-힯豈-﫿＀-￯　-〿]/;
+const CJK_RE = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/;
 
 /** 粗估文字寬（CJK 一字約一個字級，拉丁數字約 0.6 個字級，空白約 0.3）。僅用於徽章寬度估算。 */
 export function estimateTextWidth(text: string, fontSize: number): number {

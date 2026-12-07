@@ -4,7 +4,7 @@
  * 規格依據：生活經濟閉環規格書_包18.md §四「赤字安全閥」—「糧草見底時，強制將市場未成交食材下架轉為糧草」。
  *
  * 規則（provisional，數值注入自 grain-depletion-delist.provisional.json）：
- *   - 觸發條件：府庫糧草 ≤ triggerGrainAtOrBelow（預設 0，即見底）。未觸發時回傳原狀態。
+ *   - 觸發判定由呼叫端以 shouldDelistForGrain 完成（本函式不再以糧草門檻判斷）。
  *   - 下架對象：未成交（buyerId、settledAt 皆為 null）且為食物類（isFood 為 true）的掛單。
  *   - 兌換：每筆下架掛單的 count × 兌換率 = 府庫糧草入帳；兌換率沿用 resolveFoodGrainRate
  *     （品目 grainValue 優先，否則退回全域 foodToGrainRatePerUnit），分錄由 convertFoodToGrain 產生。
@@ -23,8 +23,6 @@ export const GRAIN_DEPLETION_DELIST_SCHEMA = 'grain-depletion-delist.v1';
 export interface GrainDepletionParams {
     schema: typeof GRAIN_DEPLETION_DELIST_SCHEMA;
     provisional: boolean;
-    /** 府庫糧草 ≤ 此值即視為見底。 */
-    triggerGrainAtOrBelow: number;
 }
 
 /** 驗證資料檔參數；格式不符回傳 null（呼叫端應拒絕啟用，不得以預設值硬補）。 */
@@ -33,11 +31,9 @@ export function parseGrainDepletionParams(raw: unknown): GrainDepletionParams | 
     const src = raw as Record<string, unknown>;
     if (src.schema !== GRAIN_DEPLETION_DELIST_SCHEMA) return null;
     if (typeof src.provisional !== 'boolean') return null;
-    if (typeof src.triggerGrainAtOrBelow !== 'number' || !Number.isInteger(src.triggerGrainAtOrBelow) || src.triggerGrainAtOrBelow < 0) return null;
     return {
         schema: GRAIN_DEPLETION_DELIST_SCHEMA,
         provisional: src.provisional,
-        triggerGrainAtOrBelow: src.triggerGrainAtOrBelow,
     };
 }
 
@@ -81,10 +77,6 @@ export type GrainDepletionResult =
 export function applyGrainDepletionDelist(input: GrainDepletionInput): GrainDepletionResult {
     if (!input.eventId) return { ok: false, reason: 'missing-event-id' };
     const keep = input.listings.map((item) => ({ ...item }));
-    if (input.economy.treasury.grain > input.params.triggerGrainAtOrBelow) {
-        return { ok: true, triggered: false, listings: keep, economy: input.economy, delisted: [], grainGained: 0, ledger: [] };
-    }
-
     const batch: WalletDelta[] = [];
     const delisted: DelistedListing[] = [];
     const removedIds = new Set<string>();
@@ -157,7 +149,7 @@ export function settleSeasonEndGrainDelist(input: SeasonEndGrainDelistInput): Se
         timestamp: input.timestamp,
         economy: economyWithFood,
         listings: input.listings,
-        params: { ...input.params, triggerGrainAtOrBelow: Number.MAX_SAFE_INTEGER },
+        params: input.params,
         isFood: input.isFood,
         itemGrainValue: input.itemGrainValue,
         fallbackRate: input.fallbackRate,
