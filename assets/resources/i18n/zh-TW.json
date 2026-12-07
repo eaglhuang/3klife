@@ -4224,6 +4224,7 @@
   "ui.treasury.low": "府庫吃緊，不夠支付幾季薪水",
   "ui.treasury.no_report": "尚未有季末發薪紀錄",
   "ui.payroll.badge.owed": "欠薪 {0} 季",
+  "ui.payroll.badge.summary": "{0} 人欠薪（最久 {1} 季）",
   "ui.payroll.badge.danger": "快離職",
   "auto.title-screen.title-screen-div-9": "傳承不滅 英靈長存",
   "life.practice.entry": "練習",

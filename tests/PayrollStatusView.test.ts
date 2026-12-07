@@ -129,5 +129,61 @@ export function createPayrollStatusViewSuite(): TestSuite {
         assert.equals(false, view.visible);
     });
 
+    suite.test('參數 JSON：displayMode 未填預設 worst；非法值回 null', () => {
+        const dflt = parsePayrollStatusUiParams({ lowTreasurySeasons: 2, badgeMinArrears: 1 });
+        assert.equals('worst', dflt?.displayMode);
+        const summary = parsePayrollStatusUiParams({ lowTreasurySeasons: 2, badgeMinArrears: 1, displayMode: 'summary' });
+        assert.equals('summary', summary?.displayMode);
+        assert.equals(null, parsePayrollStatusUiParams({ lowTreasurySeasons: 2, badgeMinArrears: 1, displayMode: 'bogus' }));
+    });
+
+    const SUMMARY: PayrollStatusUiParams = { lowTreasurySeasons: 2, badgeMinArrears: 1, displayMode: 'summary' };
+
+    suite.test('彙總模式：0 人欠薪不顯示', () => {
+        const view = rosterArrearsBadgeView([{ arrears: 0, warned: false, loyalty: 50 }], CONFIG, SUMMARY);
+        assert.equals(false, view.visible);
+        assert.equals(0, view.headcount);
+    });
+
+    suite.test('彙總模式：1 人欠薪，人數 1、最久季數為該人', () => {
+        const view = rosterArrearsBadgeView([{ arrears: 2, warned: false, loyalty: 60 }], CONFIG, SUMMARY);
+        assert.equals(true, view.visible);
+        assert.equals(1, view.headcount);
+        assert.equals(2, view.arrears);
+        assert.equals('owed', view.tone);
+    });
+
+    suite.test('彙總模式：多人欠薪，人數為達門檻人數、季數取最久，且有人快離職即 danger', () => {
+        const roster = [
+            { arrears: 1, warned: false, loyalty: 60 },
+            { arrears: 3, warned: false, loyalty: 60 },
+            { arrears: 0, warned: false, loyalty: 60 },
+            { arrears: 2, warned: true, loyalty: 60 },
+        ];
+        const view = rosterArrearsBadgeView(roster, CONFIG, SUMMARY);
+        assert.equals(true, view.visible);
+        assert.equals(3, view.headcount);
+        assert.equals(3, view.arrears);
+        assert.equals('danger', view.tone);
+    });
+
+    suite.test('彙總模式：未達 badgeMinArrears 門檻的不計入人數', () => {
+        const strict: PayrollStatusUiParams = { lowTreasurySeasons: 2, badgeMinArrears: 3, displayMode: 'summary' };
+        const roster = [
+            { arrears: 2, warned: false, loyalty: 60 },
+            { arrears: 4, warned: false, loyalty: 60 },
+        ];
+        const view = rosterArrearsBadgeView(roster, CONFIG, strict);
+        assert.equals(1, view.headcount);
+        assert.equals(4, view.arrears);
+    });
+
+    suite.test('worst 模式（預設）不帶 headcount，行為維持原樣', () => {
+        const roster = [{ arrears: 3, warned: false, loyalty: 60 }];
+        const view = rosterArrearsBadgeView(roster, CONFIG, { ...PARAMS, displayMode: 'worst' });
+        assert.equals(undefined, view.headcount);
+        assert.equals(3, view.arrears);
+    });
+
     return suite;
 }

@@ -4223,6 +4223,7 @@
   "ui.treasury.low": "Treasury is low: covers only a few seasons of pay",
   "ui.treasury.no_report": "No season payroll record yet",
   "ui.payroll.badge.owed": "Unpaid {0} season(s)",
+  "ui.payroll.badge.summary": "{0} unpaid (longest {1} season(s))",
   "ui.payroll.badge.danger": "About to leave",
   "auto.title-screen.title-screen-div-9": "Legacy Endures · Heroes Live On",
   "life.practice.entry": "Practice",

@@ -4223,6 +4223,7 @@
   "ui.treasury.low": "府库吃紧，不够支付几季薪水",
   "ui.treasury.no_report": "尚未有季末发薪纪录",
   "ui.payroll.badge.owed": "欠薪 {0} 季",
+  "ui.payroll.badge.summary": "{0} 人欠薪（最久 {1} 季）",
   "ui.payroll.badge.danger": "快离职",
   "auto.title-screen.title-screen-div-9": "传承不灭 英灵长存",
   "life.practice.entry": "练习",
