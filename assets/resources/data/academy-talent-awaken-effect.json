@@ -1,12 +1,16 @@
 {
   "schemaVersion": 1,
   "status": "draft-proposal",
-  "_note": "天賦覺醒效果，提案數值，PM 暫定，待 PM 確認。判定（機率、一生次數）沿用 academy-talent-awaken-config.json 與 AcademyTalentAwaken.ts，本檔只定義覺醒成功後套用的效果。尚未接入遊戲，接線另開卡。",
+  "_note": "天賦覺醒效果，數值已由總 PM 於 12/07 裁決確認（照提案：主修屬性 +2、學識點 +5、訓練增益 ×1.05，範圍 100～110）。增益到畢業為止有效；效果對象是武將本人（學府只是場所）。天賦等級 +1 本次不做，之後另開小卡。判定（機率、一生次數）沿用 academy-talent-awaken-config.json 與 AcademyTalentAwaken.ts，本檔只定義覺醒成功後套用的效果。尚未接入遊戲，接線另開卡。",
   "applyOn": "覺醒成功當下套用一次（季末結算）",
+  "target": "general",
+  "duration": "graduation",
   "primaryStatDelta": 2,
   "primaryStatDeltaNote": "主修屬性一次性 +2，主修 = 本季訓練回合數最多的五維之一（str／lea／int／pol／cha）；平手時取 ACADEMY_STAT_KEYS 順序較前者。",
   "skillPointBonus": 5,
   "skillPointBonusNote": "學識點一次性 +5，入 AcademySkillPointLedger；與 academy-skill-points.json 的 graduationBonus（30）同量級，屬小幅加成。",
   "trainGainPctAfterAwaken": 105,
-  "trainGainPctAfterAwakenNote": "覺醒後到畢業為止，每次訓練的屬性增益乘 ×1.05（100 = 不加成）。語意與 AcademyTrainingEngine 的 bonusPct 相同（100 為基準），數值範圍限 100～110。"
+  "trainGainPctAfterAwakenNote": "覺醒後到畢業為止，每次訓練的屬性增益乘 ×1.05（100 = 不加成）。語意與 AcademyTrainingEngine 的 bonusPct 相同（100 為基準），數值範圍限 100～110。",
+  "targetNote": "效果對象是武將本人（學府只是場所）。",
+  "durationNote": "duration graduation：覺醒後到畢業為止有效（主修屬性與學識點為一次性，訓練增益持續到畢業）。"
 }
