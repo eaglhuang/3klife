@@ -16,9 +16,10 @@ export const CAPPING_RITE_ROUND = 24;
 const RITE_DEFAULT_APTITUDE = 'C';
 const RITE_AWAKENING_TRIGGERS: readonly AwakeningTrigger[] = ['nurture-peek', 'mentor', 'sage'];
 
-/** G1 §G 典禮句 */
-export const RITE_CEREMONY_LINE: Readonly<Record<NurtureRiteKind, string>> = {
-    enrollment: '今逢少主十二開蒙之期，延請名師授業，啟發宿慧！',
+/**
+ * G1 §G 典禮句（文言）。開蒙禮的典禮句已改走 i18n `lineage.kaimeng.line`（白話版，PROG-2-11083），此處只留加冠禮。
+ */
+export const RITE_CEREMONY_LINE: Readonly<Record<'capping', string>> = {
     capping: '棄爾幼志，順爾成德！列祖列宗在上，佑我麒麟兒！',
 };
 

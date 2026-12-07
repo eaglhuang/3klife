@@ -469,10 +469,10 @@ export class NurtureFlowController {
         return true;
     }
 
-    /** 開蒙禮、加冠禮：§G 典禮句走 toast，§H 覺醒句接在提示列（PROG-2-1821） */
+    /** 開蒙禮、加冠禮：§G 典禮句走 toast，§H 覺醒句接在提示列（PROG-2-1821）；開蒙禮白話句走 i18n（PROG-2-11083） */
     private _announceRites(childName: string, rites: readonly NurtureRiteResult[] | undefined): void {
         for (const rite of rites ?? []) {
-            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind]);
+            this._deps.showToast?.(rite.kind === 'enrollment' ? this._t('lineage.kaimeng.line') : RITE_CEREMONY_LINE.capping);
             for (const line of riteNoticeLines(childName, rite)) this._notice += `　${line}`;
         }
     }
