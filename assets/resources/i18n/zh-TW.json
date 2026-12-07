@@ -2340,7 +2340,6 @@
   "mission.detail.ai_hint": "委任：{@ui.guide.name}依武將記憶與適性選人",
   "mission.detail.volunteer_raised": "（舉手）",
   "ui.gacha.shop.notice_title": "{@ui.guide.name}通知",
-  "ui.guide.name": "阿米",
   "mission.detail.no_general": "目前沒有可選武將",
   "mission.detail.unspecified_general": "未指定武將",
   "mission.detail.dropdown.available": "可派武將（{0}）",

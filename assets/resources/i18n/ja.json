@@ -2271,7 +2271,6 @@
   "mission.detail.ai_hint": "委任：武将の記憶と適性で{@ui.guide.name}が選びます",
   "mission.detail.volunteer_raised": "（挙手）",
   "ui.gacha.shop.notice_title": "{@ui.guide.name}からのお知らせ",
-  "ui.guide.name": "アミ",
   "mission.detail.no_general": "選べる武将がいません",
   "mission.detail.unspecified_general": "武将未指定",
   "mission.detail.dropdown.available": "派遣可能な武将（{0}）",
