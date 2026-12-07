@@ -19590,7 +19590,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3868",
+    "id": "doc_task_3872",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
+    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3885",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10926.md",
     "title": "[PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動）",
     "category": "task"
