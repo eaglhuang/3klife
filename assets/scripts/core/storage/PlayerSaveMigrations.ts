@@ -10,6 +10,7 @@
  * 舊資料在反序列化前先整理成新結構。
  */
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
+import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
 
 /**
  * 1.0.0 → 1.1.0：傳承系統批 0 一次性舊存檔遷移（PROG-2-10360）
@@ -126,5 +127,6 @@ export function migratePlayerSaveRaw(
     latest: SaveVersionString = SAVE_VERSION_LATEST,
 ): Record<string, unknown> {
     const upgraded = runSemverMigrations(raw, steps, latest).data;
-    return migrateLineageToShimen110(upgraded);
+    // PROG-2-10864：虎符舊 id（tiger-tally-jiao-ji）同樣每次讀檔掃一次，不升版號（見 TallyIdAliasMigration）
+    return migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded));
 }

@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-06
+> 生成日期: 2026-12-07
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片索引。
 > 本分片已再切成 18 個 part；每份不超過 300 行。
 
@@ -23,4 +23,4 @@
 | 15 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-15.md | 298 |
 | 16 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-16.md | 298 |
 | 17 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-17.md | 298 |
-| 18 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | 110 |
+| 18 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | 119 |
