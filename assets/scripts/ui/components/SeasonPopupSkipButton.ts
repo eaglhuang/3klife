@@ -10,6 +10,7 @@
  */
 import { Color, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { skipButtonNeedsRaise } from '../../core/systems/SeasonPopupQueue';
 
 /** 按鈕中心與大小佔宿主可視尺寸的比例（右下角，避開季報與小報的關閉鈕） */
 export const SEASON_SKIP_BUTTON_RECT = { fx: 0.87, fy: 0.12, fw: 0.2, fh: 0.06 } as const;
@@ -38,13 +39,24 @@ export class SeasonPopupSkipButton {
         const root = this._ensureBuilt(host);
         this._label!.string = services().i18n.t('ui.seasonPopup.skipAll');
         root.active = true;
-        root.setSiblingIndex(host.children.length - 1);
+        this.raise();
         this._layout();
+    }
+
+    /** 露出中就把按鈕拉回宿主最上層；彈窗在按鈕之後才掛上或拉到最前面時由宿主呼叫（或由子節點新增事件自動呼叫） */
+    raise(): void {
+        const root = this._root;
+        const host = this._host;
+        if (!root?.isValid || !host?.isValid || !root.active) return;
+        if (skipButtonNeedsRaise(root.getSiblingIndex(), host.children.length)) root.setSiblingIndex(host.children.length - 1);
     }
 
     /** 場景離開時銷毀 */
     dispose(): void {
-        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._layout, this);
+        if (this._host?.isValid) {
+            this._host.off(Node.EventType.SIZE_CHANGED, this._layout, this);
+            this._host.off(Node.EventType.CHILD_ADDED, this.raise, this);
+        }
         if (this._root?.isValid) this._root.destroy();
         this._root = null;
         this._host = null;
@@ -89,6 +101,8 @@ export class SeasonPopupSkipButton {
 
         host.addChild(root);
         host.on(Node.EventType.SIZE_CHANGED, this._layout, this);
+        // 之後才掛上的彈窗（例如 UIManager 開季報）不能蓋住按鈕
+        host.on(Node.EventType.CHILD_ADDED, this.raise, this);
         this._root = root;
         this._host = host;
         return root;
