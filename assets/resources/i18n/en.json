@@ -4225,6 +4225,7 @@
   "ui.payroll.badge.owed": "Unpaid {0} season(s)",
   "ui.payroll.badge.summary": "{0} unpaid (longest {1} season(s))",
   "ui.payroll.badge.danger": "About to leave",
+  "ui.payroll.badge.help": "The treasury lacks gold for wages. Unpaid for {0} season(s); loyalty drops {1} each season. Sell goods or win battles to earn gold and clear it.",
   "auto.title-screen.title-screen-div-9": "Legacy Endures · Heroes Live On",
   "life.practice.entry": "Practice",
   "life.practice.title": "Life Practice",

@@ -46,6 +46,15 @@ function qaStreetOpen(): boolean {
     }
 }
 
+/** 大街目前是否開放（「出去逛逛」鈕與「生活」鈕共用同一判斷） */
+export function currentStreetEntryState(): ReturnType<typeof streetEntryState> {
+    const session = services().session;
+    return streetEntryState({
+        firstBattleDone: session.firstBattleCleared || qaStreetOpen(),
+        seasonIndex: session.gameTime.totalSeasonsElapsed + 1,
+    });
+}
+
 function toReal(g: GeneralConfig): RealGeneral {
     return { id: g.id, name: g.name, gender: g.gender, faction: g.faction as unknown as string };
 }

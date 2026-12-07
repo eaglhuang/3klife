@@ -8,10 +8,13 @@
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import type { ArrearsBadgeView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
+import payrollJson from '../../../resources/data/season-payroll.provisional.json';
 
 const { ccclass } = _decorator;
 
 const NODE_NAME = 'SalaryArrearsBadge';
+/** 每季欠薪扣忠誠數（與 season-payroll.provisional.json 同值，讀不到時退回 2） */
+const UNPAID_LOYALTY_PENALTY = (payrollJson as { unpaidLoyaltyPenalty?: number }).unpaidLoyaltyPenalty ?? 2;
 const WIDTH = 124;
 const HEIGHT = 30;
 const OWED_FILL = new Color(120, 84, 20, 230);
@@ -26,6 +29,7 @@ function setLayerRecursive(node: Node, layer: number): void {
 export class SalaryArrearsBadge extends Component {
     private label: Label | null = null;
     private panel: Graphics | null = null;
+    private shownArrears = 0;
 
     /** 在 parent 下建立徽章（只建立一次；已存在則沿用）。 */
     public static create(parent: Node): SalaryArrearsBadge {
@@ -55,6 +59,17 @@ export class SalaryArrearsBadge extends Component {
         this.label.fontSize = 16;
         this.label.lineHeight = HEIGHT;
         this.label.overflow = Label.Overflow.SHRINK;
+        // 點擊（或長按同一觸控結束事件）顯示白話說明
+        this.node.on(Node.EventType.TOUCH_END, this.onTap, this);
+    }
+
+    private onTap(): void {
+        if (!this.node.active || this.shownArrears <= 0) return;
+        const s = services();
+        s.event.emit('SHOW_TOAST', {
+            message: s.i18n.t('ui.payroll.badge.help', String(this.shownArrears), String(UNPAID_LOYALTY_PENALTY)),
+            duration: 4,
+        });
     }
 
     /** 傳入 null 或 visible 為 false 即隱藏。 */
@@ -65,7 +80,8 @@ export class SalaryArrearsBadge extends Component {
             return;
         }
         this.node.active = true;
-        const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+        this.shownArrears = view.arrears;
+        const t =(key: string, ...args: string[]): string => services().i18n.t(key, ...args);
         if (view.headcount !== undefined) {
             this.label.string = t('ui.payroll.badge.summary', String(view.headcount), String(view.arrears));
         } else {

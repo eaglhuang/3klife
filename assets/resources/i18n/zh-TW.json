@@ -4226,6 +4226,7 @@
   "ui.payroll.badge.owed": "欠薪 {0} 季",
   "ui.payroll.badge.summary": "{0} 人欠薪（最久 {1} 季）",
   "ui.payroll.badge.danger": "快離職",
+  "ui.payroll.badge.help": "府庫黃金不夠發薪，已欠 {0} 季，武將忠誠每季掉 {1}。趕快賣東西或打仗賺錢，把欠薪補上。",
   "auto.title-screen.title-screen-div-9": "傳承不滅 英靈長存",
   "life.practice.entry": "練習",
   "life.practice.title": "生活練習",

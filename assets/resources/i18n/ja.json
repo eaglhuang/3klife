@@ -4157,6 +4157,7 @@
   "ui.payroll.badge.owed": "未払い {0} 季",
   "ui.payroll.badge.summary": "{0}人が未払い（最長 {1} 季）",
   "ui.payroll.badge.danger": "離職間近",
+  "ui.payroll.badge.help": "府庫の黄金が足りず給料を払えません。{0} 季未払いで、忠誠は毎季 {1} 下がります。物を売るか戦で稼いで払いましょう。",
   "auto.title-screen.title-screen-div-9": "伝承は不滅、英霊は永遠に",
   "life.practice.entry": "練習",
   "life.practice.title": "生活練習",
