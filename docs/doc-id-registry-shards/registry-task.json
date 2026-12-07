@@ -19738,5 +19738,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11097.md",
     "title": "[PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3990",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
+    "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
+    "category": "task"
   }
 ]
