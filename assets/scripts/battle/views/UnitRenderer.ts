@@ -104,6 +104,7 @@ import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
 import { nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
+import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
 import type { TileBuffBadge, TileBuffSpawnCell } from "../shared/TileBuffBadge";
 import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, BadgeAvoidSolver, badgeRectFromExtent, easePlateOffset, generalBodyRect, unionExtent, type LabelRect, type LocalExtent, type StackBadgeEntry } from "../shared/GeneralPlateAvoidance";
@@ -2826,6 +2827,15 @@ export class UnitRenderer extends Component {
     const view = this.unitViews.get(unitId);
     if (!view) return;
     view.pendingStatusPulse = isDebuff ? 'debuff' : 'buff';
+  }
+
+  /** 點空格子的 buff 格說明小卡（PROG-2-10858） */
+  public showTileBuffInfo(cell: { lane: number; depth: number }, lines: TileBuffInfoLines): void {
+    this.tileBuffMarkers.showInfo(cell, lines);
+  }
+
+  public hideTileBuffInfo(): void {
+    this.tileBuffMarkers.hideInfo();
   }
 
   /** 路上 buff 格生成的出場過場（PROG-2-10770）；標記已由 renderState 建好，這裡只播動畫 */

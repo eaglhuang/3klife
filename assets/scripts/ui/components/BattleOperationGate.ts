@@ -123,3 +123,26 @@ export function endTurnHintLayout(
     const y = btn.cy + btn.height / 2 + END_TURN_HINT_GAP + height / 2;
     return { x, y, width };
 }
+
+/** 兩矩形（中心＋寬高）是否相交；僅貼邊不算相交 */
+export function rectsOverlap(a: EndTurnHintRect, b: EndTurnHintRect): boolean {
+    return Math.abs(a.cx - b.cx) < (a.width + b.width) / 2 && Math.abs(a.cy - b.cy) < (a.height + b.height) / 2;
+}
+
+/**
+ * 結束回合確認提示的最終位置：先試「貼在結束回合鈕正上方」（endTurnHintLayout）；
+ * 若與 avoid（計謀、出陣、奧義等可點按鈕）相交，改放到整列按鈕上方一個間距。
+ * 該位置高於列內所有按鈕，因此必定不與任何按鈕相交；水平沿用右緣對齊與可視範圍夾住。純函式。
+ */
+export function endTurnHintPlacement(
+    btn: EndTurnHintRect,
+    avoid: readonly EndTurnHintRect[],
+    bounds: EndTurnHintBounds,
+    height: number = END_TURN_HINT_HEIGHT,
+): EndTurnHintLayout {
+    const above = endTurnHintLayout(btn, bounds, height);
+    const hintRect: EndTurnHintRect = { cx: above.x, cy: above.y, width: above.width, height };
+    if (!avoid.some(r => rectsOverlap(hintRect, r))) return above;
+    const rowTop = Math.max(btn.cy + btn.height / 2, ...avoid.map(r => r.cy + r.height / 2));
+    return { x: above.x, y: rowTop + END_TURN_HINT_GAP + height / 2, width: above.width };
+}

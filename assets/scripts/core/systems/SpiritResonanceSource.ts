@@ -167,7 +167,7 @@ export function settleResonanceForUltimate(
     return {
         ledger: {
             rates,
-            settledKeys: [...settled],
+            settledKeys: Array.from(settled),
             mentorGainByLife: mentorGain,
         },
         grants,
