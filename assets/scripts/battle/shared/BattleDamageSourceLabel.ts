@@ -58,6 +58,6 @@ export function battleEndLogLine(result?: string | null, tr: BattleLabelTranslat
 }
 
 /** 日誌用的格子寫法：「第 1 路第 2 格」；lane 從 0 起算，depth 照原值 */
-export function battleCellLabel(lane: number, depth: number): string {
-  return `第 ${lane + 1} 路第 ${depth} 格`;
+export function battleCellLabel(lane: number, depth: number, tr: BattleLabelTranslate = identityTranslate): string {
+  return tr('battle.log.cell', '第 {0} 路第 {1} 格', lane + 1, depth);
 }

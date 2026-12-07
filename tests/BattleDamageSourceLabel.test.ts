@@ -109,5 +109,33 @@ export function createBattleDamageSourceLabelSuite(): TestSuite {
         assert.isFalse(bridge.includes('L${data.lane + 1} D${data.depth}'));
     });
 
+    suite.test('第二批戰場玩家文字（格子名、出陣戰報、HUD 提示）四語系齊全、佔位符一致，且改走 battleTr（PROG-2-11094）', () => {
+        const keys = [
+            'battle.log.cell', 'battle.log.auto_sortie', 'battle.log.sortie_at', 'battle.log.waiting_cell',
+            'battle.toast.need_general_first', 'battle.hud.deploy_done', 'battle.hud.deploy_progress',
+            'battle.toast.tactic_not_loaded', 'battle.toast.tactic_no_tp', 'battle.toast.pick_cell',
+            'battle.toast.general_on_field', 'battle.toast.front_full', 'battle.toast.general_dead',
+            'battle.toast.flow_blocked', 'battle.toast.battle_ended', 'battle.toast.sortie_only_gate',
+            'battle.toast.back_row_blocked', 'battle.toast.general_sortie_bonus',
+        ];
+        assert.isTrue(keys.length <= 40);
+        const locale = (lang: string): Record<string, string> =>
+            JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/i18n', `${lang}.json`), 'utf8'));
+        const zh = locale('zh-TW');
+        const placeholders = (text: string) => (text.match(/\{\d+\}/g) ?? []).sort().join(',');
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = locale(lang);
+            for (const key of keys) {
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${lang} 缺 ${key}`);
+                assert.equals(placeholders(zh[key]), placeholders(dict[key]), `${lang} ${key} 佔位符不一致`);
+            }
+        }
+        const tr = (key: string, _zh: string, ...args: (string | number)[]) => `[${key}:${args.join(',')}]`;
+        assert.equals('[battle.log.cell:2,5]', battleCellLabel(1, 5, tr));
+        const turnFlow = read('assets/scripts/battle/views/TurnFlowManager.ts');
+        assert.isTrue(turnFlow.includes("battleTr('battle.toast.need_general_first'"));
+        assert.isTrue(turnFlow.includes("battleTr('battle.hud.deploy_progress'"));
+    });
+
     return suite;
 }
