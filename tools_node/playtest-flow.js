@@ -235,16 +235,27 @@ async function main() {
     const EVENT_CLOSE_SPECS = [{ text: '^嚴詞拒絕$', button: true }, { text: '^暫緩$', button: true }, { text: '^由他自練$', button: true }];
     // 隨機事件彈窗（如「軍中索酒」）會蓋住大廳與大街，先關掉（只選不花錢的選項）
     const dismissEventPopups = async () => {
+      // 事件彈窗可能晚於換場才出現：先等最多 8 秒看見事件文字，再點不花錢的選項（兩種比對都試）
       let closed = 0;
+      const EVT_RE = /軍中索酒|預修水利|校場苦練|嚴詞拒絕|由他自練|暫緩/;
+      for (let i = 0; i < 8; i++) {
+        const texts = (await rm.allTexts().catch(() => [])).join('|');
+        if (EVT_RE.test(texts)) break;
+        await sleep(1000);
+      }
       for (let i = 0; i < 4; i++) {
         let hit = null;
-        for (const spec of EVENT_CLOSE_SPECS) { if (await rm.tryClick(spec).catch(() => null)) { hit = spec.text; break; } }
+        for (const spec of EVENT_CLOSE_SPECS) {
+          if (await rm.tryClick(spec).catch(() => null)) { hit = spec.text; break; }
+          if (await rm.tryClick({ text: spec.text }).catch(() => null)) { hit = spec.text + '(loose)'; break; }
+        }
         if (!hit) break;
         closed++;
         summary.clicks.push({ t: ts(), step: stepName, what: 'dismiss-event-popup', hit });
         note('dismissEventPopups closed ' + hit);
         await sleep(1200);
       }
+      if (!closed) note('dismissEventPopups: no event popup closed');
       return closed;
     };
     // 以 Cocos 節點名定位建築（文字找不到時的備援）
