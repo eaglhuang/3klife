@@ -19672,5 +19672,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11029.md",
     "title": "[PROG-2-11029] 戰場延後事件改走暫停感知排程器",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3916",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11042.md",
+    "title": "[PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375）",
+    "category": "task"
   }
 ]
