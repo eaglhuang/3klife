@@ -9,6 +9,7 @@ import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color, JsonAs
 
 import { BattleTactic, TroopType } from "../../core/config/Constants";
 import { SceneBackground } from "./SceneBackground";
+import { battleTr } from "./BattleTr";
 
 import { resolveBattleSceneBackgroundId } from "../shared/BattleSceneMode";
 import {
@@ -24,14 +25,14 @@ import type { BoardRenderer } from "./BoardRenderer";
  * Unity 對照：TroopNameResolver.Resolve(type)
  */
 export function troopName(type: TroopType): string {
-  if (type === TroopType.Cavalry)  return "騎兵";
-  if (type === TroopType.Infantry) return "步兵";
-  if (type === TroopType.Shield)   return "盾兵";
-  if (type === TroopType.Archer)   return "弓兵";
-  if (type === TroopType.Pikeman)  return "長槍兵";
-  if (type === TroopType.Engineer) return "工兵";
-  if (type === TroopType.Medic)    return "醫護兵";
-  return "水軍";
+  if (type === TroopType.Cavalry)  return battleTr("battle.troop.cavalry", "騎兵");
+  if (type === TroopType.Infantry) return battleTr("battle.troop.infantry", "步兵");
+  if (type === TroopType.Shield)   return battleTr("battle.troop.shield", "盾兵");
+  if (type === TroopType.Archer)   return battleTr("battle.troop.archer", "弓兵");
+  if (type === TroopType.Pikeman)  return battleTr("battle.troop.pikeman", "長槍兵");
+  if (type === TroopType.Engineer) return battleTr("battle.troop.engineer", "工兵");
+  if (type === TroopType.Medic)    return battleTr("battle.troop.medic", "醫護兵");
+  return battleTr("battle.troop.navy", "水軍");
 }
 
 // ─── 相機設置 ───────────────────────────────────────────────────────────────
@@ -252,7 +253,7 @@ export function addBackgroundSwitchUI(
   labelNode.layer = Layers.Enum.UI_2D;
   btnNode.addChild(labelNode);
   const lbl = labelNode.addComponent(Label);
-  lbl.string = "切換背景";
+  lbl.string = battleTr("battle.bg.toggle", "切換背景");
   lbl.fontSize = 20;
 
   const btn = btnNode.addComponent(Button);
@@ -261,7 +262,8 @@ export function addBackgroundSwitchUI(
     isNight = !isNight;
     const bgId = isNight ? "bg_normal_night" : "bg_normal_day";
     sceneBackground?.loadBackground(bgId).then(() => {
-      deployRuntime?.showToast(`背景已切換為：${isNight ? "夜晚" : "白天"}`);
+      const modeName = isNight ? battleTr("battle.bg.night", "夜晚") : battleTr("battle.bg.day", "白天");
+      deployRuntime?.showToast(battleTr("battle.bg.switched", "背景已切換為：{0}", modeName));
     });
   });
 }

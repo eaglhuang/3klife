@@ -35,6 +35,7 @@ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import { duelButtonLabel } from '../../battle/shared/AutoEndTurnHint';
+import { bindKillSpTarget, releaseKillSpTarget } from '../../battle/shared/KillSpTargetRegistry';
 
 const { ccclass, property } = _decorator;
 
@@ -116,6 +117,8 @@ export class ActionCommandComposite extends CompositePanel {
     // ── 生命週期 ─────────────────────────────────────────────
 
     private readonly _touchEnlarge = new BattleTouchEnlargeApplier('ActionCommandComposite');
+    /** 本面板登記到 KillSpTargetRegistry 的 SP 環節點（onDestroy 時只清自己的登記） */
+    private _killSpNode: Node | null = null;
 
     async onLoad(): Promise<void> {
         services().initialize(this.node);
@@ -130,6 +133,9 @@ export class ActionCommandComposite extends CompositePanel {
 
     protected onDestroy(): void {
         this._setReadyPulse(false);
+        // 只清自己登記的節點；若已有新面板綁定新節點則不動（PROG-2-10889）
+        releaseKillSpTarget(this._killSpNode);
+        this._killSpNode = null;
         this.unmount();
         this._unsubs.forEach(fn => fn());
         this._unsubs.length = 0;
@@ -281,6 +287,9 @@ export class ActionCommandComposite extends CompositePanel {
         const spRingNode = binder.getNode('SpRing');
         this._spRingNode = spRingNode ?? null;
         this._spRingSprite = spRingNode?.getComponent(Sprite) ?? null;
+        // 擊殺 SP 飛入的抵達點（KillSpFlyIn）；只登記節點，不改這裡的任何表現
+        this._killSpNode = spRingNode ?? null;
+        bindKillSpTarget(this._killSpNode);
 
         this._ultLabel      = binder.getLabel('UltLabel');
         this._spPctLabel    = binder.getLabel('SpPctLabel');
