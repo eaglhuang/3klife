@@ -19590,7 +19590,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3869",
+    "id": "doc_task_3872",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
+    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3877",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10919.md",
     "title": "[PROG-2-10919] 戰場底排空槽收合（backlog 13）",
     "category": "task"
