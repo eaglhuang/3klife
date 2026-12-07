@@ -11,6 +11,8 @@
   "minDistance": 150,
   "generalScale": 0.22,
   "animMix": 0.18,
+  "spineAnimations": { "walk": "walk" },
+  "spineDebug": false,
   "clickRadius": 90,
   "bubbleSeconds": 2,
   "maxStepSec": 0.1,

@@ -27,6 +27,7 @@ import {
     buildWanderConfig,
     clampWanderDt,
     spinePathFor,
+    resolveSpineWanderAnimations,
     staticBobOffset,
     wanderEntryPoint,
     wanderToStage,
@@ -51,7 +52,12 @@ interface CrowdActor {
     skeleton: sp.Skeleton | null;
     tag: Node;
     mark: Node | null;
-    anim: string;
+    spinePlayback?: {
+        path: string;
+        idle: string | null;
+        walk: string | null;
+        animation: string | null;
+    };
     state: WanderActorState | null;
     /** 站位（舞台座標）：靜態小人固定在這；Spine 武將是第一次進場的位置 */
     stageX: number;
@@ -307,7 +313,7 @@ export class HallStageCrowd extends Component {
         }
         const actor: CrowdActor = {
             id: placement.generalId, placement, node: body, skeleton: null, tag, mark,
-            anim: '', state: null, stageX: at.x, stageY: at.y, leaving: false,
+            state: null, stageX: at.x, stageY: at.y, leaving: false,
             baseScaleX: Math.abs(pose.body.scaleX), baseScaleY: pose.body.scaleY,
             breathSec: pose.idleDelaySec, walkSec: 0,
         };
@@ -340,13 +346,14 @@ export class HallStageCrowd extends Component {
         // 點擊判定框要在這之後才設，否則會落在錯的位置與大小
         transform.setAnchorPoint(0.5, 0);
         transform.setContentSize(SKELETON_BOX.width, SKELETON_BOX.height);
-        const anims = WANDER_ANIMS.general;
         const runtime = skeletonData.getRuntimeData();
-        // 舊版骨架可能還沒有新步態；缺動作就不播，避免踩空報錯
-        const hasIdle = !!runtime?.findAnimation(anims.idle);
-        const hasWalk = !!runtime?.findAnimation(anims.walk);
-        if (hasIdle) skeleton.setAnimation(0, anims.idle, true);
-        if (hasIdle && hasWalk) {
+        const anims = resolveSpineWanderAnimations(data, path, name => !!runtime?.findAnimation(name));
+        if (anims.usedLegacyWalk) {
+            console.warn('[HallStageCrowd] Spine walk fallback', { skeleton: path, preferred: anims.preferredWalk, animation: anims.walk });
+        } else if (!anims.walk) {
+            console.warn('[HallStageCrowd] Spine walk missing', { skeleton: path, preferred: anims.preferredWalk });
+        }
+        if (anims.idle && anims.walk && anims.idle !== anims.walk) {
             skeleton.setMix(anims.idle, anims.walk, data.animMix);
             skeleton.setMix(anims.walk, anims.idle, data.animMix);
         }
@@ -366,9 +373,11 @@ export class HallStageCrowd extends Component {
         this._headPositions.set(placement.generalId, new Vec3(at.x, headY, 0));
         const actor: CrowdActor = {
             id: placement.generalId, placement, node: body, skeleton, tag, mark,
-            anim: anims.idle, state: null, stageX: at.x, stageY: at.y, leaving: false,
+            spinePlayback: { path, idle: anims.idle, walk: anims.walk, animation: null },
+            state: null, stageX: at.x, stageY: at.y, leaving: false,
             baseScaleX: data.generalScale, baseScaleY: data.generalScale, breathSec: 0, walkSec: 0,
         };
+        this._playSpineMotion(actor, false);
         this._bindTap(actor);
         // 輪替進場的人先隱藏，等走動模擬放行、走進地板帶才顯示（PROG-2-10090）
         if (data && arrive) this._setActorVisible(actor, false);
@@ -503,9 +512,26 @@ export class HallStageCrowd extends Component {
         actor.tag.setPosition(stage.x, stage.y - decor.tagBelowFootPx, 0);
         actor.mark?.setPosition(stage.x, headY, 0);
         this._headPositions.set(state.id, new Vec3(stage.x, headY, 0));
-        if (actor.anim !== state.anim && actor.skeleton.skeletonData?.getRuntimeData()?.findAnimation(state.anim)) {
-            actor.anim = state.anim;
-            actor.skeleton.setAnimation(0, state.anim, true);
+        this._playSpineMotion(actor, state.anim === WANDER_ANIMS.general.walk);
+    }
+
+    private _playSpineMotion(actor: CrowdActor, walking: boolean): void {
+        const { skeleton, spinePlayback: playback } = actor;
+        if (!skeleton || !playback) return;
+        const name = walking ? playback.walk : playback.idle;
+        if (!name || name === playback.animation) return;
+        const from = playback.animation;
+        const entry = skeleton.setAnimation(0, name, true);
+        if (!entry) return;
+        playback.animation = entry.animation.name;
+        if (this._wanderData?.spineDebug) {
+            console.info('[HallStageCrowd] Spine motion', {
+                skeleton: playback.path,
+                skin: skeleton._skeleton?.skin?.name ?? skeleton._skeleton?.data.defaultSkin?.name ?? null,
+                from,
+                animation: playback.animation,
+                mixSeconds: entry.mixDuration,
+            });
         }
     }
 
