@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "_note": "提案數值，PM 暫定 12/07，可翻案。速學→敏學：技能以提示折扣學會（提示級數 >= requireHintLevelAtLeast）且在本季內，每次記 1 點速學點數；點數達 quickThreshold 獲得「速學」，達 sharpThreshold 升為「敏學」。換季點數歸零、已獲得的等級保留。",
+  "quickThreshold": 3,
+  "sharpThreshold": 6,
+  "requireHintLevelAtLeast": 1
+}
