@@ -26,7 +26,7 @@
 
 - 接線點：AcademySchoolEventEngine.ts 的事件獎勵處，呼叫 grantSecretByEvent；AcademyGraduationPurchase.ts 的購買池載入處，呼叫 assertNoSecretInPurchasePool 做防呆。
 - 接線方式：grantSecretByEvent 回傳授予結果，呼叫端寫入快照。isSecretTactic 用於判斷秘技 id。
-- 風險：秘技來源目前定義為 EVENT、PURCHASE、GRADUATION、INHERIT_MASTER 四種。若購買池的既有選項含有秘技，接線後會被阻擋，會改變現有購買選項，需對照 AcademyGraduationPurchase 既有測試。
+- 風險：秘技來源先只收 EVENT（12/07 總 PM 裁決），PURCHASE、GRADUATION、INHERIT_MASTER 列為後續。若購買池的既有選項含有秘技，接線後會被阻擋，會改變現有購買選項，需對照 AcademyGraduationPurchase 既有測試。
 
 ### 5. 季末結算畫面資料（AcademySeasonEndViewModel）
 
