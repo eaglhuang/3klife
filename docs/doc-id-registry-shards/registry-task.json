@@ -19612,5 +19612,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10971.md",
     "title": "[PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3892",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10972.md",
+    "title": "[PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知",
+    "category": "task"
   }
 ]
