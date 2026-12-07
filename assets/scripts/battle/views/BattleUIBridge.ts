@@ -29,6 +29,7 @@ import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, pla
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from './BattleTr';
+import { resolveBattleUnitName } from '../shared/BattleUnitDisplayName';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
 import { joinStatusLabels, statusEndFloatText, type StatusEndKind } from '../shared/StatusEndFeedback';
@@ -861,7 +862,7 @@ export class BattleUIBridge {
     c.hud?.setFood(snap.playerFood, services().battle.getMaxFood());
     c.deployRuntime?.updateFood(snap.playerFood);
     const side = sideLabelOf(data.faction);
-    const unitName = data.unitName?.trim() || this.toTroopName(data.type);
+    const unitName = resolveBattleUnitName(data.type, data.unitName, hlTranslate);
     this.appendLog(hlTranslate('battle.log.deploy', '{0}部署 {1}（路線 {2}）', side, unitName, data.lane + 1));
     this._noteDefeatStatsDeploy(data.faction, data.unitId, data.type, data.lane);
     if (data.faction === Faction.Player) {
@@ -918,7 +919,7 @@ export class BattleUIBridge {
       const suffix = sourceLabel ? `（${sourceLabel}）` : '';
       const critLabel = data.isCrit ? hlTranslate('battle.log.crit', '《暴擊》') : '';
       const shieldNote = shieldFb.blocked ? hlTranslate('battle.log.shield_absorb', '（護盾吸收 {0}）', data.damage - shieldFb.hpLoss) : '';
-      this.appendLog(hlTranslate('battle.log.unit_damage', '{0}{1} {2}受到 {3} 傷害{4}{5}，剩餘生命 {6}', side, unit.name, critLabel, data.damage, shieldNote, suffix, Math.max(0, data.hp)));
+      this.appendLog(hlTranslate('battle.log.unit_damage', '{0}{1} {2}受到 {3} 傷害{4}{5}，剩餘生命 {6}', side, this.unitNameOf(unit), critLabel, data.damage, shieldNote, suffix, Math.max(0, data.hp)));
       this._enqueueCombatVisual(`unit-damage:${data.unitId}`, async () => {
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] unit-damage start unit=${data.unitId}`);
         const isRiverBoundaryDamage = typeof data.damageSource === 'string' && data.damageSource.startsWith('river-current:');
@@ -1024,7 +1025,7 @@ export class BattleUIBridge {
     const target = c.ctrl?.state.units.get(data.targetId);
     if (!attacker || !helper || !target) return;
     const side = sideLabelOf(helper.faction);
-    this.appendLog(hlTranslate('battle.log.combo_assist', '{0}{1} 與{2}史實合攻，追擊{3}', side, helper.name, attacker.name, target.name));
+    this.appendLog(hlTranslate('battle.log.combo_assist', '{0}{1} 與{2}史實合攻，追擊{3}', side, this.unitNameOf(helper), this.unitNameOf(attacker), this.unitNameOf(target)));
     this._enqueueCombatVisual(`kin-combo:${data.helperId}`, async () => {
       await (c.unitRenderer?.playAttackAnimationAsync(data.helperId, target.lane, target.depth) ?? Promise.resolve());
     });
@@ -1049,7 +1050,7 @@ export class BattleUIBridge {
     const target = c.ctrl?.state.units.get(data.targetId);
     if (!attacker || !target) return;
     const side = sideLabelOf(attacker.faction);
-    this.appendLog(hlTranslate('battle.log.attack_miss', '{0}{1} 攻擊{2}落空（命中率 {3}%）', side, attacker.name, target.name, Math.round(data.hitRate * 100)));
+    this.appendLog(hlTranslate('battle.log.attack_miss', '{0}{1} 攻擊{2}落空（命中率 {3}%）', side, this.unitNameOf(attacker), this.unitNameOf(target), Math.round(data.hitRate * 100)));
     this._enqueueCombatVisual(`unit-miss:${data.attackerId}`, async () => {
       c.unitRenderer?.playDodgeAnimation?.(target.id);
       c.unitRenderer?.playMissFloat?.(target);
@@ -1067,7 +1068,7 @@ export class BattleUIBridge {
     if (!target) return;
     const attacker = data.attackerId ? c.ctrl?.state.units.get(data.attackerId) ?? null : null;
     const side = sideLabelOf(target.faction);
-    this.appendLog(hlTranslate('battle.log.blocked', '{0}{1} {2}，擋下 {3} 傷害', side, target.name, blockFloatText(data.reason, hlTranslate), data.damage));
+    this.appendLog(hlTranslate('battle.log.blocked', '{0}{1} {2}，擋下 {3} 傷害', side, this.unitNameOf(target), blockFloatText(data.reason, hlTranslate), data.damage));
     this._enqueueCombatVisual(`unit-blocked:${data.unitId}`, async () => {
       const impactSec = attacker ? ATTACK_IMPACT_SEC[attackStyleFor(attacker.type)] : 0;
       const attackPromise = attacker
@@ -1090,7 +1091,7 @@ export class BattleUIBridge {
     this.performance.observeHealed(data.amount, unit?.faction ?? null);
     if (unit) {
       const side = sideLabelOf(unit.faction);
-      this.appendLog(hlTranslate('battle.log.heal', '{0}{1} 回復 {2}，目前 HP {3}', side, unit.name, data.amount, Math.max(0, data.hp)));
+      this.appendLog(hlTranslate('battle.log.heal', '{0}{1} 回復 {2}，目前 HP {3}', side, this.unitNameOf(unit), data.amount, Math.max(0, data.hp)));
     }
     // PROG-2-9731：治療三步依序——治療光 → 綠字（＋治療聲）→ 血條增加。
     // 以前事件一到就同時跳字、播聲、刷新血條，比蓄力中的出招還早 0.4 秒；現在排進戰鬥動畫佇列，
@@ -1124,15 +1125,15 @@ export class BattleUIBridge {
     if (unit) {
       const side = sideLabelOf(unit.faction);
       if (data.swapWithUnitId) {
-        this.appendLog(hlTranslate('battle.log.swap_advance', '{0}{1} 與友軍換位後推進到 {2}', side, unit.name, battleCellLabel(data.lane, data.depth)));
+        this.appendLog(hlTranslate('battle.log.swap_advance', '{0}{1} 與友軍換位後推進到 {2}', side, this.unitNameOf(unit), battleCellLabel(data.lane, data.depth)));
         c.unitRenderer?.playSwapAdvanceAnimation(unit, data.swapWithUnitId, data.fromLane, data.fromDepth, data.swapDuration ?? BATTLE_VISUAL_TIMING.swapAdvanceMinSec,
           data.swapPassengerFromLane, data.swapPassengerFromDepth, data.swapPassengerToLane, data.swapPassengerToDepth);
       } else if (data.forcedMove) {
-        this.appendLog(hlTranslate('battle.log.forced_move', '{0}{1} 受地格影響位移到 {2}', side, unit.name, battleCellLabel(data.lane, data.depth)));
+        this.appendLog(hlTranslate('battle.log.forced_move', '{0}{1} 受地格影響位移到 {2}', side, this.unitNameOf(unit), battleCellLabel(data.lane, data.depth)));
         c.unitRenderer?.animateMove(unit, data.fromLane, data.fromDepth, data.forcedMoveReason);
         playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.forcedMove, data.lane, data.depth, 0.95, 0.1);
       } else if (!data.isSwapPassenger) {
-        this.appendLog(hlTranslate('battle.log.advance', '{0}{1} 前進到 {2}', side, unit.name, battleCellLabel(data.lane, data.depth)));
+        this.appendLog(hlTranslate('battle.log.advance', '{0}{1} 前進到 {2}', side, this.unitNameOf(unit), battleCellLabel(data.lane, data.depth)));
         c.unitRenderer?.animateMove(unit, data.fromLane, data.fromDepth, data.forcedMoveReason);
       }
       this._showTerrainFeedback(unit.id, unit.faction, data);
@@ -1166,7 +1167,8 @@ export class BattleUIBridge {
     this.performance.observeUnitDied(data.faction);
     // 陣亡時單位可能已從狀態移除，名稱優先取事件帶來的
     const side = sideLabelOf(data.faction);
-    const deadName = data.name ?? c.ctrl?.state.units.get(data.unitId)?.name ?? data.unitId;
+    const deadUnit = c.ctrl?.state.units.get(data.unitId);
+    const deadName = data.name ? resolveBattleUnitName(data.type, data.name, hlTranslate) : deadUnit ? this.unitNameOf(deadUnit) : data.unitId;
     this.appendLog(hlTranslate('battle.log.death', '{0}{1} 陣亡', side, deadName));
     c.unitRenderer?.markDyingUnit?.(data.unitId);
     this._enqueueCombatVisual(`unit-death:${data.unitId}`, async () => {
@@ -2407,6 +2409,11 @@ export class BattleUIBridge {
     // 佇列已清空：不會再有排隊中的奧義 cut-in。任務逾時被略過時它的 finally 可能沒跑，旗標在這裡保底放掉。
     c.isUltCutinActive = false;
     UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] drain-end`);
+  }
+
+  /** 戰報顯示用單位名：通用兵種依 type 翻譯，專名走 battle.unit.name.<id>（見 BattleUnitDisplayName） */
+  private unitNameOf(unit: { type: TroopType; name: string }): string {
+    return resolveBattleUnitName(unit.type, unit.name, hlTranslate);
   }
 
   private toTroopName(type: TroopType): string {
