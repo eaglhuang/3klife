@@ -228,6 +228,7 @@ import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVig
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
+import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
 import { buildLockReason, buildYear1StripWire, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
@@ -4136,7 +4137,7 @@ export class LobbyScene extends Component {
         }
     }
 
-    /** 首年精簡條（PROG-2-11028）：「第 N/6 步：下一步」；節點只建一次，之後只改字與顯示，位置錨在畫面上方中央 */
+    /** 首年精簡條（PROG-2-11028）：「第 N/6 步：下一步」；節點只建一次，之後只改字與顯示，位置錨在進度卡正下方中央（Year1StripLayout） */
     private _year1Strip: Node | null = null;
     private _year1StripLabel: Label | null = null;
 
@@ -4146,16 +4147,21 @@ export class LobbyScene extends Component {
         node.layer = parent.layer;
         node.addComponent(UITransform);
         const label = node.addComponent(Label);
-        label.fontSize = 22;
-        label.lineHeight = 26;
+        label.fontSize = YEAR1_STRIP.fontSize;
+        label.lineHeight = YEAR1_STRIP.lineHeight;
         label.color = new Color().fromHEX('#FFF4D6');
         const outline = node.addComponent(LabelOutline);
         outline.color = Color.BLACK;
         outline.width = 2;
+        // 條寬固定、文字縮放塞進去；位置貼在進度卡正下方（Year1StripLayout，避開頂列與進度卡）
+        node.getComponent(UITransform)!.setContentSize(YEAR1_STRIP.width, YEAR1_STRIP.height);
+        label.overflow = Label.Overflow.SHRINK;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
         const widget = node.addComponent(Widget);
         widget.isAlignTop = true;
-        widget.isAbsoluteTop = false;
-        widget.top = 0.08;
+        widget.isAbsoluteTop = true;
+        widget.top = year1StripTop();
         widget.isAlignHorizontalCenter = true;
         widget.isAbsoluteHorizontalCenter = false;
         widget.horizontalCenter = 0;
