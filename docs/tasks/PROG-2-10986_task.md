@@ -4,7 +4,7 @@ task_id: "PROG-2-10986"
 title: "i18n 重複鍵掃描與清除（ui.guide.name）"
 owner: "ClaudeCode_claude-haiku-5-5"
 priority: "P2"
-status: "in-progress"
+status: "done"
 type: "implementation"
 phase: "M0"
 created: "2026-12-07"
@@ -13,7 +13,7 @@ started_at: "2026-12-07T09:16:00+08:00"
 started_by_agent: "ClaudeCode_claude-haiku-5-5"
 related_cards: []
 depends: []
-notes: "2026-12-07 | 狀態: in-progress | 驗證: 掃描四語系 JSON 重複鍵 | 變更: 清除 ui.guide.name 重複定義（值相同，保留後者）、新增重複鍵檢查 | 阻塞: 無"
+notes: "2026-12-07 | 狀態: done | 驗證: tsc 0；run-cli 11544 過 16 失敗（皆為稀疏工作樹缺美術 png 與 fetch，非本卡）；compute-gate quick 4/4 | 變更: 清除 ui.guide.name 重複鍵（值相同，保留後者）、新增 check-i18n-duplicate-keys 與測試 | 阻塞: 無"
 ---
 
 # PROG-2-10986 i18n 重複鍵掃描與清除（ui.guide.name）
