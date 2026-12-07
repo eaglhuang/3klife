@@ -2182,9 +2182,26 @@ export class BattleUIBridge {
   }
 
   private _onGlobalKeyUp(ev: EventKeyboard): void {
-    if (!this.ctx.skillTargetingFlow?.isPending) return;
     if (ev.keyCode !== KeyCode.ESCAPE) return;
-    this.ctx.skillTargetingFlow.cancelPendingSkillTargeting(true);
+    if (this.ctx.skillTargetingFlow?.isPending) {
+      this.ctx.skillTargetingFlow.cancelPendingSkillTargeting(true);
+      return;
+    }
+    this._cancelDeployModeByEsc();
+  }
+
+  /**
+   * Esc 離開出陣放置模式（PROG-2-10927）：只在等玩家點綠格時生效；回合推進、單挑演出、cut-in 播放中不處理。
+   * 走既有的 cancelGeneralDuelPlacement（與自動代打找不到空格時相同），出陣鈕可再次使用。
+   */
+  private _cancelDeployModeByEsc(): void {
+    const c = this.ctx;
+    if (isUltCutinPlaying()) return;
+    if (!c.ctrl?.isWaitingDuelPlacement || c.isAdvancingTurn || c.isDuelPanelActive) return;
+    c.ctrl.cancelGeneralDuelPlacement();
+    // 出陣鈕鎖定文字在 refreshTacticSummary 內由 setDuelLocked 套用，取消後必須刷新，否則鈕會卡在鎖定（審查 12/07 必修）
+    this.refreshTacticSummary();
+    this.syncDeployModeHint();
   }
 
   /** 本場已發動過的敵方戰法 id；快覽只對這些顯示名稱（PROG-2-1756） */

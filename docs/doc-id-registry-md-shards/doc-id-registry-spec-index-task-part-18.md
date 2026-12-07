@@ -117,4 +117,9 @@
 | `doc_task_3862` | docs/agent-briefs/tasks/PROG/PROG-2-10774.md | [PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字） |
 | `doc_task_3863` | docs/agent-briefs/tasks/PROG/PROG-2-10786.md | [PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種） |
 | `doc_task_3872` | docs/agent-briefs/tasks/PROG/PROG-2-10965.md | [PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import |
-| `doc_task_3884` | docs/agent-briefs/tasks/PROG/PROG-2-10942.md | [PROG-2-10942] 戰場敵方奧義預告圈（telegraph） |
+| `doc_task_3877` | docs/agent-briefs/tasks/PROG/PROG-2-10919.md | [PROG-2-10919] 戰場底排空槽收合（backlog 13） |
+| `doc_task_3887` | docs/agent-briefs/tasks/PROG/PROG-2-10927.md | [PROG-2-10927] 出陣放置模式按 Esc 離開 |
+| `doc_task_3890` | docs/agent-briefs/tasks/PROG/PROG-2-10971.md | [PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)） |
+| `doc_task_3892` | docs/agent-briefs/tasks/PROG/PROG-2-10972.md | [PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知 |
+| `doc_task_3894` | docs/agent-briefs/tasks/PROG/PROG-2-10978.md | [PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人 |
+| `doc_task_3896` | docs/agent-briefs/tasks/PROG/PROG-2-10942.md | [PROG-2-10942] 戰場敵方奧義預告圈（telegraph） |

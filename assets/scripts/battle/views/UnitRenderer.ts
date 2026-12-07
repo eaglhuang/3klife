@@ -75,8 +75,9 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
-import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
+import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
@@ -1458,11 +1459,24 @@ export class UnitRenderer extends Component {
       .start();
   }
 
+  /** 密集小隊（PROG-2-10978）：本幀小兵腳點，重用物件不配置；鄰隊判定用上一幀的快照，差一幀看不出來。 */
+  private crowdFeet: FootPoint[] = [];
+  private crowdPrevFeet: FootPoint[] = [];
+  private crowdCount = 0;
+  private crowdPrevCount = 0;
+  private crowdNeighborsOf(id: string, x: number, y: number): number {
+    const slot = this.crowdFeet[this.crowdCount] ?? (this.crowdFeet[this.crowdCount] = { id, x, y });
+    slot.id = id; slot.x = x; slot.y = y;
+    this.crowdCount += 1;
+    return countCrowdingNeighbors(id, x, y, this.crowdPrevFeet, this.crowdPrevCount, DENSE_SQUAD_TUNING);
+  }
+
   lateUpdate(dt = 0): void {
     if (!this.uiRoot || !this.worldCamera) return;
     perfFrame();
     const tAll = perfBegin();
     let t = tAll;
+    this.crowdCount = 0;
 
     this.unitViews.forEach((view, unitId) => {
       const unit = this.latestState?.units.get(unitId);
@@ -1492,7 +1506,8 @@ export class UnitRenderer extends Component {
           const moving = this.movingUnits.has(unitId) || (isGeneral && this.generalDashes.has(unitId));
           const shown = this.spineUnits.sync(unitId, config, foot?.x ?? p.x, foot?.y ?? p.y - config.labelToFoot,
             unit.faction === Faction.Enemy ? -1 : 1, moving && !drifting, dt, view.labelNode.active,
-            isGeneral ? 1 : squadMemberCount(unit.currentHp, unit.getEffectiveMaxHp()));
+            isGeneral ? 1 : squadMemberCount(unit.currentHp, unit.getEffectiveMaxHp()),
+            isGeneral ? 0 : this.crowdNeighborsOf(unitId, foot?.x ?? p.x, foot?.y ?? p.y - config.labelToFoot));
           view.visualNode.active = !shown;
           if (shown && view.persistPainted !== view.persistKind) {
             this.spineUnits.setTint(unitId, view.persistKind ? (STATUS_PERSIST_VFX[view.persistKind]?.tint ?? null) : null);
@@ -1502,6 +1517,8 @@ export class UnitRenderer extends Component {
       }
     });
     perfEnd('unitViews', t); t = perfBegin();
+    [this.crowdFeet, this.crowdPrevFeet] = [this.crowdPrevFeet, this.crowdFeet];
+    this.crowdPrevCount = this.crowdCount;
 
     this.generalViews.forEach((view, faction) => {
       this.projectClampedGeneralLabel(view);
