@@ -5,6 +5,7 @@ import { Faction } from '../../core/config/Constants';
 import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from './BattleTr';
+import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import type { BattleController } from '../controllers/BattleController';
 import { buildBattleHandLoadout, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
@@ -112,7 +113,7 @@ export class BattleSceneFlow {
     const handLoadout = buildBattleHandLoadout(battleParams?.selectedCardIds, pg.id, services().session.tallyCards);
     ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
     const scenePanel = this.ctx.getBattleScenePanel();
-    scenePanel?.setCards(handLoadout.cards);
+    scenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
     scenePanel?.setUltimateSkills(buildUltimateSkills(pg));
     scenePanel?.setTacticSummary(buildTacticSummary(pg).label, ctrl.getPlayerTacticPointState());
 

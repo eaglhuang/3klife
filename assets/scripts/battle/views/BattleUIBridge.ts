@@ -97,7 +97,7 @@ import { buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../s
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
-import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
+import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
 import { selectDuelExchanges } from '../shared/DuelPresentationCore';
@@ -729,7 +729,7 @@ export class BattleUIBridge {
     const state = c.ctrl?.state;
     if (!state) return '';
     const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel, hlTranslate);
-    const view = strategistHudViewOf(hudInput, state.wisdomMeter);
+    const view = strategistHudViewOf(hudInput, state.wisdomMeter, hlTranslate);
     c.strategistHud?.setView(view);
     this._syncSupportRow(hudInput.environmentBonus ?? '');
     return view.summaryText;
@@ -1471,15 +1471,16 @@ export class BattleUIBridge {
     this.appendLog(services().i18n.t(log.key, log.count));
   }
 
-  private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; attackDelta: number; hpDelta: number; factor: number }): void {
+  private _onTileBuffConsumed(data: { unitId: string; faction: Faction; lane: number; depth: number; buffText: string; ruleId?: string; attackDelta: number; hpDelta: number; factor: number }): void {
     const c = this.ctx;
     const deltaText = tileBuffDeltaText(data.attackDelta, data.hpDelta);
     const isDebuff = tileBuffPickupIsDebuff(data.attackDelta, data.hpDelta);
+    const buffName = tileBuffNameOf(data.ruleId, data.factor, data.buffText, hlTranslate);
     // 減益格以前也寫「吃到增益」、播增益音效；PROG-2-9411 起分開
-    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: data.buffText, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
+    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: buffName, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
     c.boardRenderer?.playBuffConsumeBurst(data.lane, data.depth, isDebuff);
     playBattleAudio(isDebuff ? BATTLE_AUDIO_CUE.debuffGained : BATTLE_AUDIO_CUE.buffGained);
-    c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || data.buffText);
+    c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || buffName);
     if (data.attackDelta !== 0 || data.hpDelta !== 0) {
       c.unitRenderer?.playBuffEffect(data.unitId, data.lane, data.depth, data.attackDelta, data.hpDelta);
       // 格子上的同款圖示飛到頭頂，抵達時頭頂圖示列彈出＋腳下光環（要在刷新收起標記之前呼叫）
@@ -2409,14 +2410,16 @@ export class BattleUIBridge {
   }
 
   private toTroopName(type: TroopType): string {
-    if (type === TroopType.Cavalry)  return '騎兵';
-    if (type === TroopType.Infantry) return '步兵';
-    if (type === TroopType.Shield)   return '盾兵';
-    if (type === TroopType.Archer)   return '弓兵';
-    if (type === TroopType.Pikeman)  return '長槍兵';
-    if (type === TroopType.Engineer) return '工兵';
-    if (type === TroopType.Medic)    return '醫護兵';
-    return '水軍';
+    let zh = '水軍';
+    if (type === TroopType.Cavalry)  zh = '騎兵';
+    else if (type === TroopType.Infantry) zh = '步兵';
+    else if (type === TroopType.Shield)   zh = '盾兵';
+    else if (type === TroopType.Archer)   zh = '弓兵';
+    else if (type === TroopType.Pikeman)  zh = '長槍兵';
+    else if (type === TroopType.Engineer) zh = '工兵';
+    else if (type === TroopType.Medic)    zh = '醫護兵';
+    // 兵種顯示名走 battle.troop.*（資料表 id 不動，缺鍵時退回繁中）
+    return hlTranslate(`battle.troop.${type}`, zh);
   }
 }
 

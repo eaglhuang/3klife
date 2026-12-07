@@ -96,6 +96,7 @@ export class BattleTileBuffLifecycleManager {
         op: rule.op,
         factor,
         text,
+        ruleId: rule.id,
         rarity: factor >= cfg.rareFactorThreshold ? "rare" : "normal",
       };
       this.context.state.setTileBuff(buff);
@@ -130,6 +131,7 @@ export class BattleTileBuffLifecycleManager {
       lane: unit.lane,
       depth: unit.depth,
       buffText: buff.text,
+      ruleId: buff.ruleId,
       attackDelta,
       hpDelta,
       // 倍數（×3、÷5 的 3、5）：腳下特效依此分級

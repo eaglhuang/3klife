@@ -35,6 +35,8 @@ export interface TileBuff {
   op: "mul" | "div";
   factor: number;
   text: string;
+  /** 格子規則 id（攻擊乘、生命除…），顯示名走 i18n 用；舊存檔可能沒有 */
+  ruleId?: string;
   rarity: "normal" | "rare";
 }
 

@@ -144,3 +144,5 @@
 | `doc_task_3966` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
 | `doc_task_3967` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
 | `doc_task_3968` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_3972` | docs/agent-briefs/tasks/PROG/PROG-2-11108.md | [PROG-2-11108] 戰場玩家可見文字 i18n 第五批 |
+| `doc_task_3983` | docs/agent-briefs/tasks/PROG/PROG-2-11111.md | [PROG-2-11111] 戰場玩家可見文字 i18n 第六批 |

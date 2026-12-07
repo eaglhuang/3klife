@@ -55,6 +55,20 @@ export function tileBuffSourceFromDelta(attackDelta: number, hpDelta: number): T
   return { stat, op: tileBuffPickupIsDebuff(attackDelta, hpDelta) ? 'div' : 'mul', factor: 1, rarity: 'normal' };
 }
 
+/** 格子規則 id → 顯示名的 i18n 鍵（規則表在 BattleTileBuffLifecycleManager，數值與 id 不動） */
+const TILE_BUFF_RULE_LABEL: Readonly<Record<string, [string, string]>> = {
+  'atk-mul': ['battle.tile_buff.rule.atk_mul', '攻擊 x {0}'],
+  'hp-mul': ['battle.tile_buff.rule.hp_mul', '生命 x {0}'],
+  'atk-div': ['battle.tile_buff.rule.atk_div', '攻擊 / {0}'],
+  'hp-div': ['battle.tile_buff.rule.hp_div', '生命 / {0}'],
+};
+
+/** 格子增益／減益的顯示名（戰報、飄字）：有規則 id 走 i18n，沒有就用原文 */
+export function tileBuffNameOf(ruleId: string | undefined, factor: number, fallback: string, tr: BattleLabelTranslate = identityTranslate): string {
+  const entry = ruleId ? TILE_BUFF_RULE_LABEL[ruleId] : undefined;
+  return entry ? tr(entry[0], entry[1], factor) : fallback;
+}
+
 /** 吃到 buff 格的結果：兩項都沒變好、且至少一項變差，才算減益（與頭頂光環判定一致） */
 export function tileBuffPickupIsDebuff(attackDelta: number, hpDelta: number): boolean {
   return attackDelta <= 0 && hpDelta <= 0 && (attackDelta < 0 || hpDelta < 0);

@@ -4172,14 +4172,15 @@ export class UnitRenderer extends Component {
   }
 
   private toTroopName(type: TroopType): string {
-    if (type === TroopType.Cavalry) return "騎兵";
-    if (type === TroopType.Infantry) return "步兵";
-    if (type === TroopType.Shield) return "盾兵";
-    if (type === TroopType.Archer) return "弓兵";
-    if (type === TroopType.Pikeman) return "長槍兵";
-    if (type === TroopType.Engineer) return "工兵";
-    if (type === TroopType.Medic) return "醫護兵";
-    return "水軍";
+    let zh = "水軍";
+    if (type === TroopType.Cavalry) zh = "騎兵";
+    else if (type === TroopType.Infantry) zh = "步兵";
+    else if (type === TroopType.Shield) zh = "盾兵";
+    else if (type === TroopType.Archer) zh = "弓兵";
+    else if (type === TroopType.Pikeman) zh = "長槍兵";
+    else if (type === TroopType.Engineer) zh = "工兵";
+    else if (type === TroopType.Medic) zh = "醫護兵";
+    return battleTr(`battle.troop.${type}`, zh);
   }
 
   private playCavalryChargeAnimation(node: Node, targetWorldPos: Vec3): void {
