@@ -19786,5 +19786,11 @@
     "path": "docs/tasks/PROG-2-10990_task.md",
     "title": "PROG-2-10990 存檔白名單補缺口",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3873",
+    "path": "docs/tasks/PROG-2-10982_task.md",
+    "title": "PROG-2-10982 生活圈貨幣單位用語統一",
+    "category": "task"
   }
 ]
