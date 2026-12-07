@@ -19684,5 +19684,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11033.md",
     "title": "[PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3926",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
+    "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
+    "category": "task"
   }
 ]
