@@ -19812,6 +19812,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3872",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
+    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3873",
     "path": "docs/tasks/PROG-2-10982_task.md",
     "title": "PROG-2-10982 生活圈貨幣單位用語統一",
@@ -19821,6 +19827,12 @@
     "id": "doc_task_3874",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10985.md",
     "title": "[PROG-2-10985] 赤字安全閥接線（季末）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3877",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10919.md",
+    "title": "[PROG-2-10919] 戰場底排空槽收合（backlog 13）",
     "category": "task"
   },
   {
@@ -19836,48 +19848,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3891",
-    "path": "docs/tasks/PROG-2-10957_task.md",
-    "title": "PROG-2-10957 伺服器白名單補經濟巢狀驗證",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3902",
-    "path": "docs/tasks/PROG-2-10998_task.md",
-    "title": "PROG-2-10998 欠薪送禮安撫",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3916",
-    "path": "docs/tasks/PROG-2-11041_task.md",
-    "title": "PROG-2-11041 玩家文字審查",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3919",
-    "path": "docs/tasks/PROG-2-11038_task.md",
-    "title": "PROG-2-11038 實機流程腳本 r9 檢查點",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3918",
-    "path": "docs/tasks/PROG-2-11036_task.md",
-    "title": "PROG-2-11036 欠薪送禮真實背包路徑整合測試",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3872",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
-    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3877",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10919.md",
-    "title": "[PROG-2-10919] 戰場底排空槽收合（backlog 13）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3887",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10927.md",
     "title": "[PROG-2-10927] 出陣放置模式按 Esc 離開",
@@ -19887,6 +19857,12 @@
     "id": "doc_task_3890",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10971.md",
     "title": "[PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3891",
+    "path": "docs/tasks/PROG-2-10957_task.md",
+    "title": "PROG-2-10957 伺服器白名單補經濟巢狀驗證",
     "category": "task"
   },
   {
@@ -19911,6 +19887,12 @@
     "id": "doc_task_3898",
     "path": "docs/tasks/PROG-2-10891_task.md",
     "title": "PROG-2-10891 名將專屬殼戰法 6～10 條落地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3902",
+    "path": "docs/tasks/PROG-2-10998_task.md",
+    "title": "PROG-2-10998 欠薪送禮安撫",
     "category": "task"
   },
   {
@@ -19950,15 +19932,39 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3916",
+    "path": "docs/tasks/PROG-2-11041_task.md",
+    "title": "PROG-2-11041 玩家文字審查",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3917",
     "path": "docs/tasks/PROG-2-11043_task.md",
     "title": "PROG-2-11043 整體存檔相容測試",
     "category": "task"
   },
   {
+    "id": "doc_task_3918",
+    "path": "docs/tasks/PROG-2-11036_task.md",
+    "title": "PROG-2-11036 欠薪送禮真實背包路徑整合測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3919",
+    "path": "docs/tasks/PROG-2-11038_task.md",
+    "title": "PROG-2-11038 實機流程腳本 r9 檢查點",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3924",
     "path": "docs/tasks/PROG-2-11056_task.md",
     "title": "PROG-2-11056 validate-i18n-coverage 誤報結義堂 41 個鍵（命名空間前綴）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3939",
+    "path": "docs/tasks/PROG-2-11077_task.md",
+    "title": "PROG-2-11077 雜貨鋪點擊不開店面",
     "category": "task"
   }
 ]

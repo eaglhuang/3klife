@@ -50,6 +50,7 @@ import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
+import { infoPanelLayout } from '../LifeLayoutMetrics';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, nameTagRect,
@@ -1151,35 +1152,32 @@ export class LifeProtoScene extends Component {
         placeBox(scrim, -w / 2, -h / 2, w, h);
         scrim.on(Node.EventType.TOUCH_START, () => undefined);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
-        const cardW = Math.max(360, Math.min(w * 0.5, 760));
-        const cardH = Math.max(240, h * 0.42);
+        // 版面一次算好（純函式，tests 鎖住不重疊）：標題在上、內文在中、狀態字在按鈕列上方、按鈕列在最下，按鈕多時分列
+        const L = infoPanelLayout(w, h, opt.buttons.length, !!opt.status);
+        const cardW = L.cardW;
+        const cardH = L.cardH;
         const card = makeBox(panel, 'Card', new Color(44, 30, 22, 245));
         placeBox(card, -cardW / 2, -cardH / 2, cardW, cardH);
         card.on(Node.EventType.TOUCH_END, () => undefined);
-        const pad = cardW * 0.06;
-        const innerW = cardW - pad * 2;
+        // 文字節點的錨點在左下：直接 placeBox 定位與尺寸；不能再呼叫 fitLabel（它會把位置重設成 0,0，字就掉到卡片左下角壓住按鈕）
         const title = makeLabel(card, 'Title', 40, new Color(255, 214, 120, 255));
-        placeBox(title.node, pad, cardH * 0.72, innerW, cardH * 0.16);
-        fitLabel(title, innerW, cardH * 0.16, 0);
+        placeBox(title.node, L.title.x, L.title.y, L.title.w, L.title.h);
         title.string = opt.title;
         const body = makeLabel(card, 'Body', 28, new Color(240, 236, 228, 255));
-        placeBox(body.node, pad, cardH * 0.38, innerW, cardH * 0.28);
-        fitLabel(body, innerW, cardH * 0.28, 0);
+        body.enableWrapText = true; // 內文可能一兩句：先換行，放不下才縮字
+        placeBox(body.node, L.body.x, L.body.y, L.body.w, L.body.h);
         body.string = opt.body;
-        if (opt.status) {
+        if (opt.status && L.status) {
             const status = makeLabel(card, 'Status', 30, new Color(200, 170, 120, 255));
-            placeBox(status.node, pad, cardH * 0.28, innerW, cardH * 0.08);
-            fitLabel(status, innerW, cardH * 0.08, 0);
+            placeBox(status.node, L.status.x, L.status.y, L.status.w, L.status.h);
             status.string = opt.status;
         }
-        const btnH = cardH * 0.16;
-        const gap = pad;
-        const btnW = (innerW - gap * (opt.buttons.length - 1)) / opt.buttons.length;
         opt.buttons.forEach((b, i) => {
+            const r = L.buttons[i];
             const box = makeBox(card, 'Btn' + i, new Color(70, 110, 170, 235));
-            placeBox(box, pad + i * (btnW + gap), pad * 0.8, btnW, btnH);
+            placeBox(box, r.x, r.y, r.w, r.h);
             const lb = makeLabel(box, 'Text', 28, new Color(255, 255, 255, 255));
-            fitLabel(lb, btnW, btnH, 6);
+            fitLabel(lb, r.w, r.h, 6);
             lb.string = b.label;
             box.on(Node.EventType.TOUCH_END, () => {
                 if (panel.isValid) panel.destroy();

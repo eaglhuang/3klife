@@ -269,8 +269,11 @@ async function main() {
       let found = null;
       (function f(n) { if (found) return; if (n.name === nm) { found = n; return; } n.children.forEach(f); })(cc.director.getScene());
       if (!found) return { found: false };
-      const ut = found.getComponent(cc.UITransform);
-      const wp = ut ? ut.convertToWorldSpaceAR(cc.v3(0, 0, 0)) : found.getWorldPosition();
+      // 建置版的 cc 命名空間沒有 UITransform 屬性（cc.UITransform 為 undefined，getComponent 會報 Error 3804 並回 null），必須用字串類名。
+      // 生活圈方塊的錨點在左下，節點原點是左下角：要換算成中心才點得進節點（點在邊界會落到底下的天空層，店面面板不會開）
+      const ut = found.getComponent('cc.UITransform');
+      const ap = ut ? ut.anchorPoint : { x: 0.5, y: 0.5 };
+      const wp = ut ? ut.convertToWorldSpaceAR(cc.v3((0.5 - ap.x) * ut.width, (0.5 - ap.y) * ut.height, 0)) : found.getWorldPosition();
       const cv = cc.game.canvas.getBoundingClientRect();
       const dr = cc.view.getDesignResolutionSize();
       return { found: true, px: cv.left + wp.x * cv.width / dr.width, py: cv.top + (dr.height - wp.y) * cv.height / dr.height };
@@ -823,23 +826,34 @@ async function main() {
         return { hits };
       });
 
-      // 15b-3 雜貨鋪買一件：進店 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
-      await optional('15b-life-grocery-buy', async () => {
-      await dismissSeasonPopups();
-        let shop = await clickText('^雜貨鋪$');
-        if (!shop) {
-          const gb = await nodeInfo('Body_mkt_grocery');
-          if (gb.found) { await pg.mouse.click(gb.px, gb.py); await sleep(1500); shop = true; entry('雜貨鋪', '以節點 Body_mkt_grocery 點進（文字找不到）'); }
+      // 開雜貨鋪的店面面板（街上點店面本體）。以面板按鈕（進店玩一次／雜貨鋪收購／市集掛單看板）真的出現為準，
+      // 不再把「點了名稱標籤」當成開成功：名稱標籤沒有點擊處理，點了不會有反應
+      const SHOP_FRONT_RE = /進店玩一次|雜貨鋪收購|市集掛單看板/;
+      const openShopFront = async () => {
+        if (SHOP_FRONT_RE.test(await allText())) return 'already';
+        const gb = await nodeInfo('Body_mkt_grocery');
+        if (gb.found) {
+          await pg.mouse.click(gb.px, gb.py); await sleep(1500);
+          if (SHOP_FRONT_RE.test(await allText())) return 'node-center';
         }
-        if (!shop) {
+        if (await clickText('^雜貨鋪$')) { await sleep(1500); if (SHOP_FRONT_RE.test(await allText())) return 'label'; }
+        return null;
+      };
+
+      // 15b-3 雜貨鋪買一件：開店面 → 進店玩一次 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
+      await optional('15b-life-grocery-buy', async () => {
+        await dismissSeasonPopups();
+        const via = await openShopFront();
+        if (!via) {
           await shot(pg, '15b-grocery-missing');
-          const msg = await notFound('雜貨鋪', '^雜貨鋪$');
-          entry('雜貨鋪', '入口找不到', msg);
+          const msg = await notFound('雜貨鋪店面面板', SHOP_FRONT_RE.source);
+          entry('雜貨鋪', '店面面板沒開出來', msg);
           throw new Error(msg);
         }
-        await sleep(2500);
+        entry('雜貨鋪', '店面面板已開', { via });
+        await sleep(1000);
         await shot(pg, '15b-grocery-front');
-        const enter = await clickText('^(進店玩一次|進店看看)$');
+        const enter = (await clickText('^進店玩一次$')) || (await clickText('^進店看看$'));
         if (!enter) {
           await shot(pg, '15b-grocery-enter-missing');
           const msg = await notFound('進店玩一次／進店看看', '^進店(玩一次|看看)$');
@@ -853,7 +867,7 @@ async function main() {
         await sleep(3000);
         await shot(pg, '15b-grocery-result');
         const resultText = await allText();
-        const bought = /獲得物品|銀兩 \+|大成|小成|未成|結算中|這次沒有入帳/.test(resultText);
+        const bought = /獲得物品|銀兩 +|大成|小成|未成|結算中|這次沒有入帳/.test(resultText);
         entry('雜貨鋪買一件', bought ? '已買（小遊戲結算）' : '待實測', { item: !!item, pack: !!pack, visible: resultText.slice(0, 200) });
         const leave = await clickText('^(離開|關閉)$');
         await sleep(1500);
@@ -861,10 +875,17 @@ async function main() {
         return { item: !!item, pack: !!pack, bought };
       });
 
-      // 15b-4 看市集：掛單看板有列「掛單／買家／行情」，或顯示「市集今天很安靜」
+      // 15b-4 看市集：再開雜貨鋪店面面板，點「市集掛單看板」；看板有列「掛單／買家／行情」，或顯示「市集今天很安靜」
       await optional('15b-life-market', async () => {
-      await dismissSeasonPopups();
-        const hit = await clickText('^(市集|掛單看板|看市集|市集看板)$');
+        await dismissSeasonPopups();
+        const via = await openShopFront();
+        if (!via) {
+          await shot(pg, '15b-market-front-missing');
+          const msg = await notFound('雜貨鋪店面面板', SHOP_FRONT_RE.source);
+          entry('市集掛單看板', '店面面板沒開出來', msg);
+          throw new Error(msg);
+        }
+        const hit = await clickText('^(市集掛單看板|市集|掛單看板|看市集|市集看板)$');
         if (hit) await sleep(1500);
         await shot(pg, '15b-market');
         const t = await allText();
@@ -874,7 +895,8 @@ async function main() {
           entry('市集掛單看板', '未見', msg);
           throw new Error(msg);
         }
-        entry('市集掛單看板', m[0] === '市集今天很安靜' ? '顯示安靜字樣' : '有列掛單／行情', { matched: m[0], clickedEntry: !!hit });
+        entry('市集掛單看板', m[0] === '市集今天很安靜' ? '顯示安靜字樣' : '有列掛單／行情', { matched: m[0], clickedEntry: !!hit, via });
+        await clickText('^關閉$'); await sleep(800);
         return { matched: m[0] };
       });
 
