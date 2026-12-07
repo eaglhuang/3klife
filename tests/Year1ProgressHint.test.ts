@@ -11,7 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { buildYear1GoalsView, createEmptyYear1GoalsState, getYear1GoalTable, type Year1GoalsState } from '../assets/scripts/core/systems/Year1Goals';
-import { buildYear1ProgressHint, buildLockReason } from '../assets/scripts/core/systems/Year1ProgressHint';
+import { buildYear1ProgressHint, buildLockReason, buildYear1StripWire, lockReasonText } from '../assets/scripts/core/systems/Year1ProgressHint';
 
 const ROOT = path.join(__dirname, '..');
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
@@ -81,6 +81,33 @@ export function createYear1ProgressHintSuite(): TestSuite {
         assert.equals(reason.key, 'lobby.lock.reason');
         assert.equals(reason.params[0], '招賢館');
         assert.equals(reason.params[1], '郡守');
+    });
+
+    suite.test('接線：第 N 步帶 步數／總數／下一步名稱與導向；隱藏時不顯示', () => {
+        const view = buildYear1GoalsView(table, createEmptyYear1GoalsState(), table.year);
+        const wire = buildYear1StripWire(buildYear1ProgressHint(table, view), '名A');
+        assert.equals(wire.textKey, 'year1.hint.step');
+        assert.equals(wire.textParams[0], 1);
+        assert.equals(wire.textParams[1], table.goals.length);
+        assert.equals(wire.textParams[2], '名A');
+        assert.equals(wire.action, table.goals[0].nextAction ?? null);
+
+        const hidden = buildYear1StripWire(buildYear1ProgressHint(table, buildYear1GoalsView(table, createEmptyYear1GoalsState(), table.year + 1)), '');
+        assert.equals(hidden.textKey, null);
+    });
+
+    suite.test('接線：完成與結算後不導向，只顯示 done／wrapup', () => {
+        const done: Year1GoalsState = { ...createEmptyYear1GoalsState(), completed: table.goals.map((g) => g.id) };
+        const wire = buildYear1StripWire(buildYear1ProgressHint(table, buildYear1GoalsView(table, done, table.year)), '');
+        assert.equals(wire.textKey, 'year1.hint.done');
+        assert.equals(wire.textParams.length, 0);
+        assert.equals(wire.action, null);
+    });
+
+    suite.test('上鎖原因組字：沒鎖回 null；有鎖把參數轉字串後交給 t', () => {
+        assert.equals(lockReasonText(buildLockReason('招賢館', { locked: false, requiredTier: 0, requiredTitle: '' }), (k) => k), null);
+        const text = lockReasonText(buildLockReason('招賢館', { locked: true, requiredTier: 2, requiredTitle: '郡守' }), (key, ...args) => `${key}|${args.join(',')}`);
+        assert.equals(text, 'lobby.lock.reason|招賢館,郡守');
     });
 
     suite.test('四語系含新提示鍵，且佔位符數量與 zh-TW 一致', () => {
