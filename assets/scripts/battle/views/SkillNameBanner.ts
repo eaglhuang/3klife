@@ -87,9 +87,13 @@ export class SkillNameBanner {
   private now(): number { return Date.now() / 1000; }
 
   private ensureNode(): boolean {
-    if (this.node?.isValid && this.node.parent?.isValid) return true;
     const parent = this.getParent();
     if (!parent?.isValid) return false;
+    // 節點仍有效：只在父節點換了時重新掛載，不重建（每次施放都保留同一個節點）
+    if (this.node?.isValid) {
+      if (this.node.parent !== parent) parent.addChild(this.node);
+      return true;
+    }
     const node = new Node(BANNER_NODE);
     node.layer = parent.layer;
     node.addComponent(UITransform).setContentSize(BANNER_WIDTH, BANNER_HEIGHT);

@@ -19692,13 +19692,79 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3948",
+    "id": "doc_task_3929",
+    "path": "docs/tasks/PROG-2-11066_task.md",
+    "title": "PROG-2-11066 基礎戰鬥手感打磨 #4／#5",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3954",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11068.md",
+    "title": "[PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3957",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11067.md",
+    "title": "[PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3969",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11088.md",
+    "title": "[PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3973",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11096.md",
+    "title": "[PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3974",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11089.md",
+    "title": "[PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3981",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11094.md",
+    "title": "[PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3982",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11097.md",
+    "title": "[PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3988",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11090.md",
+    "title": "[PROG-2-11090] 戰場音效缺口盤點與表驅動補音（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3989",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11093.md",
+    "title": "[PROG-2-11093] 戰場橫幅與提示排隊：共用橫幅單格排隊（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3992",
+    "path": "docs/tasks/PROG-2-11092_task.md",
+    "title": "PROG-2-11092 戰場結算窗演出補強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3993",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11099.md",
     "title": "[PROG-2-11099] 模組邊界守衛零行為修正",
     "category": "task"
   },
   {
-    "id": "doc_task_3959",
+    "id": "doc_task_3994",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11103.md",
     "title": "[PROG-2-11103] 模組邊界守衛 ui→battle 剩餘 3 筆",
     "category": "task"

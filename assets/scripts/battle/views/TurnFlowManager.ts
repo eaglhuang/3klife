@@ -1,5 +1,6 @@
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
+import { battleTr } from './BattleTr';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
 
 /**
@@ -71,7 +72,7 @@ export class TurnFlowManager {
     if (this._autoEndPending) return;
     c.skillTargetingFlow?.cancelPendingSkillTargeting(false);
     if (c.ctrl.isWaitingDuelPlacement) {
-      c.deployRuntime?.showToast('請先完成武將出陣', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      c.deployRuntime?.showToast(battleTr('battle.toast.need_general_first', '請先完成武將出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
       return;
     }
     if (!c.ctrl.canAdvanceBattleTurn()) return;
@@ -228,7 +229,7 @@ export class TurnFlowManager {
     const lane = ctrl.pickDelegateLane();
     const unit = lane >= 0 ? ctrl.placeGeneralOnBoard(lane, 0) : null;
     if (unit) {
-      this.ctx.battleLogPanel?.append(`自動代打：我方武將出陣至 ${battleCellLabel(lane, 0)}`);
+      this.ctx.battleLogPanel?.append(battleTr('battle.log.auto_sortie', '自動代打：我方武將出陣至 {0}', battleCellLabel(lane, 0, battleTr)));
       this.bridge.refreshBattleViews();
       this.ctx.unitRenderer?.playDeploy(unit);
       return;
@@ -286,10 +287,10 @@ export class TurnFlowManager {
     const delegate = c.ctrl?.isDelegateEnabled?.() === true;
     const showAutoHint = shouldShowAutoEndTurnHint(reached, delegate);
     const text = !progress
-      ? '部署完成，可繼續部署或按結束回合'
+      ? battleTr('battle.hud.deploy_done', '部署完成，可繼續部署或按結束回合')
       : reached
         ? ''
-        : `已部署 ${progress.used}/${progress.limit}，可繼續部署或按結束回合`;
+        : battleTr('battle.hud.deploy_progress', '已部署 {0}/{1}，可繼續部署或按結束回合', progress.used, progress.limit);
     if (showAutoHint) {
       // 兵力用完：置中提示一句即將自動結束回合（走 i18n），並鎖住結束回合鈕直到推進收尾
       c.deployRuntime?.showToast(services().i18n.t(AUTO_END_TURN_HINT_KEY), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: 'center', transient: true });
@@ -355,13 +356,13 @@ export class TurnFlowManager {
   public onTactics(): void {
     const general = this.ctx.pg;
     if (!general) {
-      this.ctx.deployRuntime?.showToast('尚未載入我方主將戰法', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_not_loaded', '尚未載入我方主將戰法'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
       return;
     }
 
     const descriptor = this.ctx.ctrl?.getPlayerSeedTacticDescriptor();
     if (!descriptor || !this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
-      this.ctx.deployRuntime?.showToast('計謀點不足或尚未配置戰法');
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_no_tp', '計謀點不足或尚未配置戰法'));
       return;
     }
     this.ctx.skillTargetingFlow?.beginPlayerSkillFlow(descriptor.skillId, SkillSourceType.SeedTactic, services().i18n.t('ui.battle.skill.source_tactic'));
@@ -375,25 +376,25 @@ export class TurnFlowManager {
     const result = c.ctrl.startGeneralDuel();
     switch (result) {
       case 'ok':
-        c.deployRuntime?.showToast('請點擊棋盤上的空格放置武將');
-        c.battleLogPanel?.append('武將準備出陣，等待選擇位置...');
+        c.deployRuntime?.showToast(battleTr('battle.toast.pick_cell', '請點擊棋盤上的空格放置武將'));
+        c.battleLogPanel?.append(battleTr('battle.log.waiting_cell', '武將準備出陣，等待選擇位置...'));
         // 立刻同步常駐提示與綠格脈動（PROG-2-10777）
         this.bridge.refreshBattleViews();
         break;
       case 'already-deployed':
-        c.deployRuntime?.showToast('武將已在戰場上！');
+        c.deployRuntime?.showToast(battleTr('battle.toast.general_on_field', '武將已在戰場上！'));
         break;
       case 'front-blocked':
-        c.deployRuntime?.showToast('前排沒有空格，武將無法出陣！');
+        c.deployRuntime?.showToast(battleTr('battle.toast.front_full', '前排沒有空格，武將無法出陣！'));
         break;
       case 'general-dead':
-        c.deployRuntime?.showToast('武將已陣亡，無法出陣！');
+        c.deployRuntime?.showToast(battleTr('battle.toast.general_dead', '武將已陣亡，無法出陣！'));
         break;
       case 'battle-locked':
-        c.deployRuntime?.showToast('目前流程尚未允許出陣', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+        c.deployRuntime?.showToast(battleTr('battle.toast.flow_blocked', '目前流程尚未允許出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
         break;
       case 'battle-ended':
-        c.deployRuntime?.showToast('戰鬥已結束，無法出陣！', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+        c.deployRuntime?.showToast(battleTr('battle.toast.battle_ended', '戰鬥已結束，無法出陣！'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
         break;
     }
   }
@@ -430,13 +431,13 @@ export class TurnFlowManager {
     if (c.ctrl?.isWaitingDuelPlacement) {
       if (cell.depth < 0 || cell.depth >= GAME_CONFIG.GRID_DEPTH) return;
       // Q4=A（使用者 11/22 裁決）：主將只能從出兵口（depth 0）衝出，不可直接空降到前排
-      if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast('主將只能從出兵口出陣', 1.2); return; }
+      if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast(battleTr('battle.toast.sortie_only_gate', '主將只能從出兵口出陣'), 1.2); return; }
       const stateCell = c.ctrl.state.getCell(cell.lane, cell.depth);
-      if (stateCell?.occupantId) { c.deployRuntime?.showToast('無法在後方部署', 1.2); return; }
+      if (stateCell?.occupantId) { c.deployRuntime?.showToast(battleTr('battle.toast.back_row_blocked', '無法在後方部署'), 1.2); return; }
       const unit = c.ctrl.placeGeneralOnBoard(cell.lane, cell.depth);
       if (unit) {
-        c.deployRuntime?.showToast('武將出陣！全軍攻擊力加倍！');
-        c.battleLogPanel?.append(`我方武將出陣至 ${battleCellLabel(cell.lane, cell.depth)}`);
+        c.deployRuntime?.showToast(battleTr('battle.toast.general_sortie_bonus', '武將出陣！全軍攻擊力加倍！'));
+        c.battleLogPanel?.append(battleTr('battle.log.sortie_at', '我方武將出陣至 {0}', battleCellLabel(cell.lane, cell.depth, battleTr)));
         this.bridge.refreshBattleViews();
         c.unitRenderer?.playDeploy(unit);
         this._syncNeedDeployHint();
