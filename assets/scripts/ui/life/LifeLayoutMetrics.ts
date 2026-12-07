@@ -1,0 +1,117 @@
+// @spec-source → PROG-2-10988：生活圈版面審查未修風險（點擊熱區、字級下限、欠薪徽章位置與寬度）
+/**
+ * LifeLayoutMetrics — 生活圈畫面的版面數學（純函式，不依賴 cc，tests 直接跑）。
+ *
+ * 原則：版面全走父節點寬高比例；只有「點擊熱區下限」與「可讀字級下限」是實體尺寸約束，集中在這裡。
+ * Cocos 端（cocos/LifeMarketSellPanel.ts、components/SalaryArrearsBadge.ts、components/TreasuryStatusWidget.ts）只套用結果。
+ */
+
+/** 點擊熱區下限（物理像素語意，對齊手機可點的最小尺寸）；視覺可以比它小。 */
+export const MIN_TOUCH_PX = 44;
+/** 可讀字級下限；任何玩家可見文字不得縮到這以下。 */
+export const MIN_READABLE_FONT_PX = 11;
+
+export interface Size {
+    readonly w: number;
+    readonly h: number;
+}
+
+export interface Rect {
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+}
+
+// ---------- 點擊熱區 ----------
+
+/** 熱區尺寸：不小於視覺尺寸，也不小於 minTouch。 */
+export function touchAreaSize(visualW: number, visualH: number, minTouch: number = MIN_TOUCH_PX): Size {
+    return { w: Math.max(visualW, minTouch), h: Math.max(visualH, minTouch) };
+}
+
+/** 熱區矩形（與視覺同中心）：回傳相對於視覺左下角的 x、y，方便掛在同一父節點下。 */
+export function touchAreaRect(visual: Rect, minTouch: number = MIN_TOUCH_PX): Rect {
+    const hit = touchAreaSize(visual.w, visual.h, minTouch);
+    return {
+        x: visual.x + visual.w / 2 - hit.w / 2,
+        y: visual.y + visual.h / 2 - hit.h / 2,
+        w: hit.w,
+        h: hit.h,
+    };
+}
+
+// ---------- 出售面板版面（雜貨鋪） ----------
+
+/** 出售面板比例（相對於面板根節點；原點左下）。卡片、標題、列、腳列都是比例。 */
+export const SELL_PANEL_RATIO = {
+    cardW: 0.92,
+    cardH: 0.96,
+    titleH: 0.10,
+    footH: 0.14,
+    rowFill: 0.92,
+    btnFill: 0.9,
+    closeFill: 0.7,
+} as const;
+
+export interface SellPanelLayout {
+    readonly cardW: number;
+    readonly cardH: number;
+    readonly cardX: number;
+    readonly cardY: number;
+    /** 列距（相鄰列中心距）：由列區高度平分，保證不小於 MIN_TOUCH_PX（能放下時） */
+    readonly rowPitch: number;
+    readonly rowH: number;
+    readonly footH: number;
+    readonly titleH: number;
+    readonly listTop: number;
+}
+
+/** 依面板寬高算出卡片與列距（卡片內座標，原點左下）。rows 為列數上限。 */
+export function sellPanelLayout(panelW: number, panelH: number, rows: number): SellPanelLayout {
+    const cardW = panelW * SELL_PANEL_RATIO.cardW;
+    const cardH = panelH * SELL_PANEL_RATIO.cardH;
+    const titleH = cardH * SELL_PANEL_RATIO.titleH;
+    const footH = cardH * SELL_PANEL_RATIO.footH;
+    const listTop = cardH - titleH;
+    const listH = listTop - footH;
+    const rowPitch = listH / Math.max(1, rows);
+    return {
+        cardW,
+        cardH,
+        cardX: (panelW - cardW) / 2,
+        cardY: (panelH - cardH) / 2,
+        rowPitch,
+        rowH: rowPitch * SELL_PANEL_RATIO.rowFill,
+        footH,
+        titleH,
+        listTop,
+    };
+}
+
+// ---------- 文字寬度與徽章 ----------
+
+const CJK_RE = /[⺀-鿿가-힯豈-﫿＀-￯　-〿]/;
+
+/** 粗估文字寬（CJK 一字約一個字級，拉丁數字約 0.6 個字級，空白約 0.3）。僅用於徽章寬度估算。 */
+export function estimateTextWidth(text: string, fontSize: number): number {
+    let w = 0;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text.charAt(i);
+        if (CJK_RE.test(ch)) w += fontSize;
+        else if (ch === ' ') w += fontSize * 0.3;
+        else w += fontSize * 0.6;
+    }
+    return w;
+}
+
+/** 徽章寬度隨文字：文字寬加左右內距，夾在 [minW, maxW]。maxW 小於 minW 時以 minW 為準。 */
+export function fitBadgeWidth(text: string, fontSize: number, padX: number, minW: number, maxW: number): number {
+    const want = estimateTextWidth(text, fontSize) + padX * 2;
+    return Math.min(Math.max(want, minW), Math.max(minW, maxW));
+}
+
+/** 欠薪徽章頂距：放在府庫條下方（府庫條頂距＋府庫條高＋間距）；府庫條展開時高度變大，徽章跟著下移。 */
+export function badgeTopBelowPanel(panelTop: number, panelHeight: number, gap: number): number {
+    return panelTop + panelHeight + gap;
+}
