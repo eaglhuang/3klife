@@ -23,4 +23,4 @@
 | 15 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-15.md | 298 |
 | 16 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-16.md | 298 |
 | 17 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-17.md | 298 |
-| 18 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | 119 |
+| 18 | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | 132 |

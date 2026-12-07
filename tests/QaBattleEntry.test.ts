@@ -22,6 +22,7 @@ import {
     pickDefaultEncounter,
     QA_MAX_PLAYER_TROOPS,
     resolveQaBattle,
+    QA_BATTLE_QUERY,
     splitList,
     type QaBattleCatalog,
     type QaBattleResolution,
@@ -131,6 +132,11 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.contains(expectErrors(resolveQaBattle('?qaBattle=1&qaTutorial=maybe', catalog)).join('|'), 'qaTutorial=maybe');
         assert.contains(expectErrors(resolveQaBattle('?qaBattle=1&qaEnemey=lu-bu', catalog)).join('|'), '不認得的參數 qaEnemey');
         assert.contains(expectErrors(resolveQaBattle('?qaBattle=1&qaEnemy=', catalog)).join('|'), 'qaEnemy=');
+    });
+
+    suite.test('qaTally 與 qaTallyPage 在白名單內，不被「不認得的參數」擋下（PROG-2-11007）', () => {
+        expectOk(resolveQaBattle('?qaBattle=1&qaTally=mixed&qaTallyPage=1', catalog));
+        assert.equals('qaTallyPage', QA_BATTLE_QUERY.tallyPage);
     });
 
     suite.test('不合法：與 previewMode 併用會落入 capture 模式，直接拒絕', () => {

@@ -3,9 +3,10 @@
 // 手機優先：整層只用一張程式產生的 64x32 小貼圖；線條與小點走同一個 Graphics，霧與色罩共用貼圖的 Sprite。
 // draw call 上限 3：[色罩＋霧團 Sprite 批次] → [Graphics 線條與小點] → [雷閃 Sprite]。換天氣只換參數，節點池重用；離場整個釋放。
 import { Color, Graphics, JsonAsset, Layers, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, sys, view } from 'cc';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import {
   BlobParticle, FlashState, WeatherFxConfig, WeatherFxSpec, WeatherFxTier, WeatherParticles,
-  applySmallScreen, blobAlphaNow, clampStreakTail, clampToHalf, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
+  applySmallScreen, blobAlphaNow, clampToHalf, collectStreaksByTone, isBlobOnScreen, isDotDrawable, createFlashState, dotAlphaNow, dotSwayX, parseWeatherFxConfig, resolveWeatherFxSpec,
   RIPPLE_FLATNESS, rippleAlphaNow, rippleRadiusNow,
   spawnWeatherParticles, stepFlash, stepWeatherParticles, streakAlphaForTone, streakDirection, weatherFxTierFor,
   weatherMinDesignSize, weatherPhysicalPx, weatherPlayfieldSize,
@@ -19,6 +20,11 @@ const TEX_H = 32;
 const SOLID_RECT = new Rect(4, 4, 24, 24);
 /** 霧團用的柔邊圓點區 */
 const BLOB_RECT = new Rect(32, 0, 32, 32);
+/** 螢幕尺寸與減少動態偏好的重讀間隔（秒）：不必每步都問 view／localStorage */
+const ENV_REFRESH_SEC = 1;
+
+/** 霧團池項目：節點與元件在建立時一次取好，每步不再 getComponent */
+interface BlobSlot { node: Node; tf: UITransform; sprite: Sprite }
 
 interface ScreenMetrics {
   /** 小視窗倍率：小點與線寬依縮放倒數放大，上限 2.5 倍；大視窗 1 倍 */
@@ -118,7 +124,16 @@ export class WeatherFxLayer {
   private flashNode: Node | null = null;
   private gfx: Graphics | null = null;
   private frames: { solid: SpriteFrame; blob: SpriteFrame } | null | undefined;
-  private readonly blobNodes: Node[] = [];
+  private readonly blobPool: BlobSlot[] = [];
+  private tintTf: UITransform | null = null;
+  private tintSprite: Sprite | null = null;
+  private flashTf: UITransform | null = null;
+  private flashSprite: Sprite | null = null;
+  /** 線條依透明度檔位分組的索引池（每步重用，不配置） */
+  private readonly toneBuckets: number[][] = [[], [], []];
+  private metrics: ScreenMetrics = { mul: 1, lineMin: 0, dotMin: 0 };
+  private envAge = 0;
+  private reduceMotion = false;
 
   private config: WeatherFxConfig | null = null;
   private configState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
@@ -162,8 +177,15 @@ export class WeatherFxLayer {
   public update(dt: number): void {
     if (!this.spec || !this.particles || !this.container?.isValid) return;
     this.keepBelowAnchor();
+    if (!this.container.activeInHierarchy) return; // 整層不在畫面上（場景或父層被關）：不推進也不畫
     this.pendingDt += dt;
     if (this.pendingDt < this.spec.stepIntervalSec) return;
+    this.envAge += this.pendingDt;
+    if (this.envAge >= ENV_REFRESH_SEC) {
+      this.envAge = 0;
+      if (loadReduceMotionPref() !== this.reduceMotion) { this.rebuild(); return; } // 玩家中途切換「減少動態」
+      this.metrics = screenMetrics();
+    }
     const step = Math.min(this.pendingDt, 0.25);
     this.pendingDt = 0;
     this.syncArea();
@@ -175,7 +197,8 @@ export class WeatherFxLayer {
   public destroy(): void {
     if (this.container?.isValid) this.container.destroy();
     this.container = null; this.tintNode = null; this.flashNode = null; this.gfx = null;
-    this.blobNodes.length = 0;
+    this.blobPool.length = 0;
+    this.tintTf = null; this.tintSprite = null; this.flashTf = null; this.flashSprite = null;
     this.spec = null; this.particles = null; this.flash = null; this.weather = null;
     const frames = this.frames;
     this.frames = undefined;
@@ -197,8 +220,11 @@ export class WeatherFxLayer {
   /** 換天氣：重算規格、重撒粒子、只啟用需要的節點；沒有效果就整層關掉 */
   private rebuild(): void {
     // 小視窗分級用實體視窗寬度判斷（設計寬度會隨高度適配變動，不能拿來判斷螢幕大小）
+    this.reduceMotion = loadReduceMotionPref();
+    this.envAge = 0;
+    this.metrics = screenMetrics();
     this.spec = this.config && this.weather
-      ? applySmallScreen(resolveWeatherFxSpec(this.config, this.weather, this.tier), this.config.smallScreen, physicalFrameWidth())
+      ? applySmallScreen(resolveWeatherFxSpec(this.config, this.weather, this.tier, { reduceMotion: this.reduceMotion }), this.config.smallScreen, physicalFrameWidth())
       : null;
     this.particles = null;
     this.flash = null;
@@ -206,6 +232,7 @@ export class WeatherFxLayer {
     if (!this.spec) { this.hideAll(); return; }
     const container = this.ensureNodes();
     if (!container || !this.frames) { this.spec = null; return; }
+    this.ensureBlobPool(this.spec.blobs?.count ?? 0);
     this.syncArea();
     const seed = (this.config?.seed ?? 1) + hashCode(this.weather ?? '');
     this.particles = spawnWeatherParticles(this.spec, this.playW, this.playH, seed);
@@ -256,14 +283,8 @@ export class WeatherFxLayer {
     tintSprite.sizeMode = Sprite.SizeMode.CUSTOM;
     tintSprite.spriteFrame = this.frames.solid;
     this.tintNode = tint;
-    for (let i = 0; i < 10; i++) {
-      const b = mk(`Blob${i}`, container);
-      const s = b.addComponent(Sprite);
-      s.sizeMode = Sprite.SizeMode.CUSTOM;
-      s.spriteFrame = this.frames.blob;
-      b.active = false;
-      this.blobNodes.push(b);
-    }
+    this.tintSprite = tintSprite;
+    this.tintTf = tint.getComponent(UITransform);
     this.gfx = mk('Gfx', container).addComponent(Graphics);
     const flash = mk('Flash', container);
     const flashSprite = flash.addComponent(Sprite);
@@ -271,8 +292,34 @@ export class WeatherFxLayer {
     flashSprite.spriteFrame = this.frames.solid;
     flash.active = false;
     this.flashNode = flash;
+    this.flashSprite = flashSprite;
+    this.flashTf = flash.getComponent(UITransform);
     this.keepBelowAnchor();
     return container;
+  }
+
+  /**
+   * 霧團節點池：依本次天氣需要的數量按需長出（不再固定先建 10 個），之後只重用。
+   * 新節點插在色罩之後、線條 Graphics 之前，維持「色罩 → 霧團 → 線條小點 → 雷閃」的繪製順序。
+   */
+  private ensureBlobPool(need: number): void {
+    const container = this.container;
+    const frames = this.frames;
+    if (!container?.isValid || !frames) return;
+    const layer = container.layer;
+    while (this.blobPool.length < need) {
+      const node = new Node(`Blob${this.blobPool.length}`);
+      node.layer = layer;
+      container.addChild(node);
+      const sprite = node.addComponent(Sprite);
+      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      sprite.spriteFrame = frames.blob;
+      node.active = false;
+      this.blobPool.push({ node, tf: node.getComponent(UITransform)!, sprite });
+    }
+    // 補建的節點會排在 Gfx／Flash 後面，統一依序重排：Tint → 霧團 → Gfx → Flash
+    let idx = 1;
+    for (const b of this.blobPool) b.node.setSiblingIndex(idx++);
   }
 
   /** 保持在單位疊層正下方（單位疊層若被重新排到最底，天氣層跟著下沉） */
@@ -292,15 +339,14 @@ export class WeatherFxLayer {
     const t = spec.tint;
     this.tintNode.active = !!t;
     if (t) {
-      this.tintNode.getComponent(UITransform)?.setContentSize(this.areaW + 8, this.areaH + 8);
+      this.tintTf?.setContentSize(this.areaW + 8, this.areaH + 8);
       this.tmpColor.set(t.color.r, t.color.g, t.color.b, Math.round(t.alpha * 255));
-      const s = this.tintNode.getComponent(Sprite);
-      if (s) s.color = this.tmpColor;
+      if (this.tintSprite) this.tintSprite.color = this.tmpColor;
     }
     const blobs = spec.blobs;
-    for (let i = 0; i < this.blobNodes.length; i++) this.blobNodes[i].active = !!blobs && i < blobs.count;
+    for (let i = 0; i < this.blobPool.length; i++) this.blobPool[i].node.active = !!blobs && i < blobs.count;
     if (this.flashNode?.isValid) {
-      this.flashNode.getComponent(UITransform)?.setContentSize(this.areaW + 8, this.areaH + 8);
+      this.flashTf?.setContentSize(this.areaW + 8, this.areaH + 8);
       this.flashNode.active = false;
     }
   }
@@ -312,38 +358,40 @@ export class WeatherFxLayer {
     if (!spec || !ps || !g) return;
     g.clear();
     const c = this.tmpColor;
-    if (spec.blobs) {
-      const b = spec.blobs;
-      for (let i = 0; i < ps.blobs.length && i < this.blobNodes.length; i++) {
-        const p: BlobParticle = ps.blobs[i];
-        const n = this.blobNodes[i];
-        n.setPosition(p.x, p.y, 0);
-        n.getComponent(UITransform)?.setContentSize(p.size, p.size * 0.6);
-        c.set(b.color.r, b.color.g, b.color.b, Math.round(Math.min(1, blobAlphaNow(b, p)) * 255));
-        const s = n.getComponent(Sprite);
-        if (s) s.color = c;
-      }
-    }
-    const m = screenMetrics();
+    const m = this.metrics;
     const hw = this.playW / 2;
     const hh = this.playH / 2;
+    if (spec.blobs) {
+      const b = spec.blobs;
+      for (let i = 0; i < ps.blobs.length && i < this.blobPool.length; i++) {
+        const p: BlobParticle = ps.blobs[i];
+        const slot = this.blobPool[i];
+        const on = isBlobOnScreen(p, this.areaW / 2, this.areaH / 2);
+        if (slot.node.active !== on) slot.node.active = on; // 完全離開畫面的霧團不更新也不參與批次
+        if (!on) continue;
+        slot.node.setPosition(p.x, p.y, 0);
+        slot.tf.setContentSize(p.size, p.size * 0.6);
+        c.set(b.color.r, b.color.g, b.color.b, Math.round(Math.min(1, blobAlphaNow(b, p)) * 255));
+        slot.sprite.color = c;
+      }
+    }
     if (spec.streaks) {
       const sk = spec.streaks;
       const { dx, dy } = streakDirection(sk.angleDeg);
       g.lineWidth = Math.max(sk.width * m.mul, m.lineMin);
       g.lineCap = Graphics.LineCap.ROUND;
+      collectStreaksByTone(ps, sk, hw, hh, this.toneBuckets); // 一趟分檔並剔除看不見的線，取代原本三趟全掃
       for (let tone = 0; tone < 3; tone++) {
+        const bucket = this.toneBuckets[tone];
+        if (bucket.length === 0) continue;
         c.set(sk.color.r, sk.color.g, sk.color.b, Math.round(streakAlphaForTone(sk, tone) * 255));
         g.strokeColor = c;
-        let any = false;
-        for (const p of ps.streaks) {
-          if (p.tone !== tone) continue;
-          const tail = clampStreakTail(p.x, p.y, dx, dy, p.len, hw, hh);
+        for (let k = 0; k < bucket.length; k++) {
+          const p = ps.streaks[bucket[k]];
           g.moveTo(p.x, p.y);
-          g.lineTo(tail.x, tail.y);
-          any = true;
+          g.lineTo(clampToHalf(p.x - dx * p.len, hw), clampToHalf(p.y - dy * p.len, hh));
         }
-        if (any) g.stroke();
+        g.stroke();
       }
     }
     if (spec.dots) {
@@ -361,6 +409,7 @@ export class WeatherFxLayer {
         }
       }
       for (const p of ps.dots) {
+        if (!isDotDrawable(d, p)) continue;
         c.set(d.color.r, d.color.g, d.color.b, Math.round(Math.min(1, dotAlphaNow(d, p)) * 255));
         g.fillColor = c;
         const r = dotD(p.size) / 2;
@@ -387,8 +436,7 @@ export class WeatherFxLayer {
       this.flashNode.active = a > 0.002;
       if (this.flashNode.active) {
         c.set(spec.flash.color.r, spec.flash.color.g, spec.flash.color.b, Math.round(a * 255));
-        const s = this.flashNode.getComponent(Sprite);
-        if (s) s.color = c;
+        if (this.flashSprite) this.flashSprite.color = c;
       }
     }
   }

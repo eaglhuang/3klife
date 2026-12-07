@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_3895
+doc_id: doc_task_3910
 id: PROG-2-11011
 title: 戰場設定面板新增「減少動態」開關
 status: done
