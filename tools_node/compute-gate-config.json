@@ -26,6 +26,17 @@
       "description": "確保所有文字檔為 UTF-8 without BOM"
     },
     {
+      "id": "import-path-guard",
+      "label": "靜態匯入路徑守衛",
+      "cmd": "node",
+      "args": [
+        "tools_node/check-import-paths.js"
+      ],
+      "priority": 2.5,
+      "failAction": "block",
+      "description": "掃 assets/scripts 與 tests 的相對匯入與路徑別名，目標檔不存在即失敗（防止搬檔後舊路徑殘留）"
+    },
+    {
       "id": "ui-spec-contract",
       "label": "UI Spec 三層契約驗證",
       "cmd": "node",
@@ -287,6 +298,7 @@
       "gates": [
         "ts-syntax",
         "encoding",
+        "import-path-guard",
         "eslint-rules",
         "api-bypass"
       ]
@@ -296,6 +308,7 @@
       "gates": [
         "ts-syntax",
         "encoding",
+        "import-path-guard",
         "eslint-rules",
         "ui-spec-contract",
         "general-detail-ui",

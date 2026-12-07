@@ -19792,5 +19792,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4018",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11122.md",
+    "title": "[PROG-2-11122] 靜態匯入路徑守衛：防止搬檔後舊相對路徑殘留到主分支",
+    "category": "task"
   }
 ]
