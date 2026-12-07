@@ -86,7 +86,9 @@ export async function settleNpcMarketPurchases(input: NpcMarketSettleInput): Pro
     }
 
     const economy = input.economy();
-    const residual = economy.personalGold[input.buyerId] ?? 0;
+    // 舊存檔可能帶小數金額（guardEconomySlice 只清負數與非數字）；applyWalletDeltas 只接受整數，
+    // 不取整會讓整筆殘金歸府庫失敗且每季重試。取整數部分轉入，小數零頭留在買方（不影響守恆）。
+    const residual = Math.floor(economy.personalGold[input.buyerId] ?? 0);
     if (residual > 0) {
         const reason = '特產 NPC 殘留金歸府庫';
         const sweep = applyWalletDeltas(economy, [
