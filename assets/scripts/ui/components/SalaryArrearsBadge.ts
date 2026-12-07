@@ -10,10 +10,13 @@ import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransfor
 import type { ArrearsBadgeView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
 import { fitBadgeWidth } from '../life/LifeLayoutMetrics';
+import payrollJson from '../../../resources/data/season-payroll.provisional.json';
 
 const { ccclass } = _decorator;
 
 const NODE_NAME = 'SalaryArrearsBadge';
+/** 每季欠薪扣忠誠數（與 season-payroll.provisional.json 同值，讀不到時退回 2） */
+const UNPAID_LOYALTY_PENALTY = (payrollJson as { unpaidLoyaltyPenalty?: number }).unpaidLoyaltyPenalty ?? 2;
 const HEIGHT = 30;
 const FONT_SIZE = 16;
 const PAD_X = 14;
@@ -34,6 +37,7 @@ export class SalaryArrearsBadge extends Component {
     private panel: Graphics | null = null;
     private bgNode: Node | null = null;
     private textNode: Node | null = null;
+    private shownArrears = 0;
 
     /** 在 parent 下建立徽章（只建立一次；已存在則沿用）。 */
     public static create(parent: Node): SalaryArrearsBadge {
@@ -65,6 +69,8 @@ export class SalaryArrearsBadge extends Component {
         this.label.lineHeight = HEIGHT;
         this.label.overflow = Label.Overflow.SHRINK;
         this.textNode = text;
+        // 點擊（或長按同一觸控結束事件）顯示白話說明
+        this.node.on(Node.EventType.TOUCH_END, this.onTap, this);
     }
 
     /** 依文字與父寬決定徽章寬度，並同步背景與文字節點。 */
@@ -78,6 +84,15 @@ export class SalaryArrearsBadge extends Component {
         return w;
     }
 
+    private onTap(): void {
+        if (!this.node.active || this.shownArrears <= 0) return;
+        const s = services();
+        s.event.emit('SHOW_TOAST', {
+            message: s.i18n.t('ui.payroll.badge.help', String(this.shownArrears), String(UNPAID_LOYALTY_PENALTY)),
+            duration: 4,
+        });
+    }
+
     /** 傳入 null 或 visible 為 false 即隱藏。 */
     public setView(view: ArrearsBadgeView | null): void {
         if (!this.label || !this.panel) return;
@@ -86,6 +101,7 @@ export class SalaryArrearsBadge extends Component {
             return;
         }
         this.node.active = true;
+        this.shownArrears = view.arrears;
         const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
         if (view.headcount !== undefined) {
             this.label.string = t('ui.payroll.badge.summary', String(view.headcount), String(view.arrears));
