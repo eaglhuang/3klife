@@ -9148,7 +9148,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._infusionRecords.length > 0) fields.infusionRecords = this._infusionRecords.map((record) => ({ ...record }));
         if (this._pendingSceneGambit) fields.pendingSceneGambit = { ...this._pendingSceneGambit };
         if (this._extremeTask.weekIndex >= 0 || this._extremeTask.rewards.length > 0) fields.extremeTask = { ...this._extremeTask, rewards: this._extremeTask.rewards.map((drop) => ({ ...drop })) };
-        if (this._salaryLedger.lastSettledSeason !== null) fields.salaryLedger = { arrears: { ...this._salaryLedger.arrears }, lastSettledSeason: this._salaryLedger.lastSettledSeason };
+        if (this._salaryLedger.lastSettledSeason !== null) fields.salaryLedger = { arrears: { ...this._salaryLedger.arrears }, lastSettledSeason: this._salaryLedger.lastSettledSeason, ...((this._salaryLedger.warned ?? []).length > 0 ? { warned: [...(this._salaryLedger.warned ?? [])] } : {}) };
         if (this._grainDelist.lastFood !== null || !this._grainDelist.armed) fields.grainDelist = { ...this._grainDelist };
         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
