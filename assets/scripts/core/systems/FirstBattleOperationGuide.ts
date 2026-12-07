@@ -1,5 +1,5 @@
 /** 首戰操作第一版：事件推進提示；不改戰鬥規則、不自行發獎。 */
-export type OperationStep = 'deploy' | 'clash' | 'ultimate' | 'victory' | 'retreat' | 'stalemate' | 'completed';
+export type OperationStep = 'deploy' | 'clash' | 'ultimate' | 'victory' | 'retreat' | 'stalemate' | 'tile' | 'completed';
 /** 教學提示：message 是 zh-TW 後備文字；key／suffixKey 走 i18n 四語系（suffixArgs 依序代入 {0}{1}{2}）。 */
 export interface OperationHint { message: string; target: string; key?: string; suffixKey?: string; suffixArgs?: string[] }
 export const OPERATION_GUIDE = {
@@ -8,6 +8,7 @@ export const OPERATION_GUIDE = {
     ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP，蓄滿後點「斬／奧義」選技能與目標。', target: 'UltimateBtn' },
     victory: { key: 'battle.guide.step.victory', message: '④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。', target: 'EndTurnBtn' },
     retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：隨時點上方「退」可撤退；嫌吵按「跳過」關掉提示。', target: 'BattleHudScreen_div_12' },
+    tile: { key: 'battle.guide.step.tile', message: '⑥ 格子倍數：紫為減益（÷）、綠為增益（×），如「命÷4」「攻×2」是生命或攻擊的倍數；點空格子可看說明。', target: 'BattleHudScreen_div_12' },
     stalemate: { key: 'battle.guide.step.stalemate', message: '⑤ 提示：再守幾回合敵軍就會退兵，算我方獲勝；不想等也可點擊上方「退」結束教學進入政廳。', target: 'BattleHudScreen_div_12' },
 } as const;
 export class FirstBattleOperationGuide {
@@ -17,7 +18,7 @@ export class FirstBattleOperationGuide {
         // skip：玩家按「跳過」，整段提示結束（PROG-2-10136）
         if (event === 'won' || event === 'ended' || event === 'skip') this.step = 'completed';
         else if ((event === 'next' || event === 'previous') && this.step !== 'completed') {
-            const pages: OperationStep[] = ['deploy','clash','ultimate','victory','retreat'];
+            const pages: OperationStep[] = ['deploy','clash','ultimate','victory','retreat','tile'];
             const index = this.step === 'stalemate' ? 4 : pages.indexOf(this.step);
             this.step = pages[(index + (event === 'next' ? 1 : pages.length - 1)) % pages.length];
         }
