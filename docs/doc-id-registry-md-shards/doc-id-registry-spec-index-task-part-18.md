@@ -113,3 +113,4 @@
 | `doc_task_3852` | docs/agent-briefs/tasks/PROG/PROG-2-10907.md | [PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接 |
 | `doc_task_3855` | docs/agent-briefs/tasks/PROG/PROG-2-10886.md | [PROG-2-10886] 名將專屬殼戰法前 5 條落地 |
 | `doc_task_3857` | docs/tasks/PROG-2-10889_task.md | PROG-2-10889 擊殺時 SP 飛入 |
+| `doc_task_3866` | docs/agent-briefs/tasks/PROG/PROG-2-10978.md | [PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人 |
