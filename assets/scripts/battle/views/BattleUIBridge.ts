@@ -92,6 +92,8 @@ import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../sha
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
+import { planUnitAttack } from '../shared/TroopAttackRuntime';
+import type { AttackPlan } from '../shared/TroopAttackProfile';
 import { generalWeaponOf } from './AttackVfxPlayer';
 import { buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../shared/BattleSkillPresentation';
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
@@ -655,19 +657,31 @@ export class BattleUIBridge {
     this.ctx.deployRuntime?.setEnemyThinkingVisible?.(false);
   }
 
-  private _scheduleBattleAudio(cue: BattleAudioCue, delaySec = 0): Promise<void> {
+  private _scheduleBattleAudio(cue: BattleAudioCue, delaySec = 0, volume = 1): Promise<void> {
     return new Promise((resolve) => {
       if (delaySec <= 0) {
-        playBattleAudio(cue);
+        playBattleAudio(cue, volume);
         resolve();
         return;
       }
 
       this.scene.scheduleOnce(() => {
-        playBattleAudio(cue);
+        playBattleAudio(cue, volume);
         resolve();
       }, delaySec);
     });
+  }
+
+  /**
+   * 小兵出手音（PROG-2-11072）：主將化身依武器；小兵走這次出手的攻擊檔案（兵種專屬音鍵與音量），
+   * 連弩等有連發的，首發之後每隔偏移秒數再響一聲。plan 為 null 時退回兵種預設。
+   */
+  private _scheduleAttackAudio(attackerId: string, troopType: Parameters<typeof resolveBattleUnitAttackSfxKey>[0], plan: AttackPlan | null, delaySec: number): Promise<void> {
+    if (!plan || this._generalWeaponSfxOf(attackerId) !== null) return this._scheduleBattleAudio(this._attackSfxKeyOf(attackerId, troopType), delaySec);
+    const cue = plan.sfxCue as BattleAudioCue;
+    const first = this._scheduleBattleAudio(cue, delaySec, plan.sfxVolume);
+    const bursts = plan.volleys.map(offset => this._scheduleBattleAudio(cue, delaySec + offset, plan.sfxVolume * 0.85));
+    return Promise.all([first, ...bursts]).then(() => undefined);
   }
 
   /**
@@ -913,19 +927,22 @@ export class BattleUIBridge {
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] unit-damage start unit=${data.unitId}`);
         const isRiverBoundaryDamage = typeof data.damageSource === 'string' && data.damageSource.startsWith('river-current:');
         const attackerUnit = data.attackerId ? c.ctrl?.state.units.get(data.attackerId) ?? null : null;
+        // PROG-2-11072：這次出手只規劃一次（大戟士揮刺交替會推進狀態），動畫、特效、命中秒、出手音共用同一份
+        const attackPlan: AttackPlan | null = attackerUnit && data.defenderLane !== null && data.defenderDepth !== null && !isRiverBoundaryDamage
+          ? planUnitAttack(attackerUnit.id, attackerUnit.type, attackerUnit.tallyTemplateId, unit.type) : null;
         const attackPromise = data.attackerId && data.defenderLane !== null && data.defenderDepth !== null && !isRiverBoundaryDamage
-          ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] attacker-lunge attacker=${data.attackerId} target=${data.unitId}`), c.unitRenderer?.playAttackAnimationAsync(data.attackerId, data.defenderLane, data.defenderDepth) ?? Promise.resolve())
+          ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] attacker-lunge attacker=${data.attackerId} target=${data.unitId}`), c.unitRenderer?.playAttackAnimationAsync(data.attackerId, data.defenderLane, data.defenderDepth, attackPlan ?? undefined) ?? Promise.resolve())
           : Promise.resolve();
 
         // PROG-2-9412：受擊閃白、傷害跳字、受擊音效與暴擊聲等攻擊方「打中」的那一刻才出現（依兵種命中秒數），
         // 揮刀聲維持在出手當下。沒有攻擊動作（河流邊界扣血等）就立刻播。
         const attackPlayed = !!data.attackerId && data.defenderLane !== null && data.defenderDepth !== null && !isRiverBoundaryDamage;
-        const impactSec = attackPlayed && attackerUnit ? ATTACK_IMPACT_SEC[attackStyleFor(attackerUnit.type)] : 0;
+        const impactSec = attackPlayed && attackerUnit ? (attackPlan?.impactSec ?? ATTACK_IMPACT_SEC[attackStyleFor(attackerUnit.type)]) : 0;
         // PROG-2-9729：出手音改在揮動中段響（距命中不超過 maxGapToImpactSec），只動音效排程、不動畫
         ensureAudioLayersConfig();
-        const attackSfxDelay = attackPlayed && attackerUnit ? attackSfxDelaySec(impactSec, attackStyleFor(attackerUnit.type), battleAudioLayers) : 0;
+        const attackSfxDelay = attackPlayed && attackerUnit ? attackSfxDelaySec(impactSec, attackPlan?.style ?? attackStyleFor(attackerUnit.type), battleAudioLayers) : 0;
         const attackAudioPromise = data.attackerId && attackerUnit && !isRiverBoundaryDamage
-          ? this._scheduleBattleAudio(this._attackSfxKeyOf(data.attackerId, attackerUnit.type), attackSfxDelay)
+          ? this._scheduleAttackAudio(data.attackerId, attackerUnit.type, attackPlan, attackSfxDelay)
           : Promise.resolve();
         const heavy = isHeavyHit(shieldFb.hpLoss, unit.getEffectiveMaxHp(), data.isCrit ?? false);
         const impactPromise = (async () => {
@@ -947,7 +964,7 @@ export class BattleUIBridge {
             c.unitRenderer?.playBuffConsumeValue(hitLane, hitDepth, blockFloatText('shield', hlTranslate));
           }
           // PROG-2-10134：小兵打出的傷害，輕擊受擊音依攻擊方式（刀劈／槍刺／箭／盾／騎兵）換檔；主將或無攻擊者維持原本輕擊池
-          const hitAttackStyle = attackerUnit && !this._generalWeaponSfxOf(data.attackerId ?? '') ? attackStyleFor(attackerUnit.type) : null;
+          const hitAttackStyle = attackerUnit && !this._generalWeaponSfxOf(data.attackerId ?? '') ? (attackPlan?.style ?? attackStyleFor(attackerUnit.type)) : null;
           const hitFeedbackPromise = this._scheduleBattleUnitHitFeedback(hitLane, hitDepth, data.damageSource, impactSec > 0 ? 0 : undefined, hitTier, dotTickSfx, hitAttackStyle);
           // 暴擊命中額外播 boom（與既有攻擊／受擊音效疊加）
           // 致命暴擊不再疊 boom（已有 hit_lethal＋die）；其餘 boom 與 die 由 playBattleAudio 錯開 80ms
@@ -1044,8 +1061,9 @@ export class BattleUIBridge {
       c.unitRenderer?.playDodgeAnimation?.(target.id);
       c.unitRenderer?.playMissFloat?.(target);
       playBattleAudio(BATTLE_AUDIO_CUE.unitDodge);
-      playBattleAudio(resolveBattleUnitAttackSfxKey(attacker.type));
-      await (c.unitRenderer?.playAttackAnimationAsync(data.attackerId, target.lane, target.depth) ?? Promise.resolve());
+      const missPlan = planUnitAttack(attacker.id, attacker.type, attacker.tallyTemplateId, target.type);
+      void this._scheduleAttackAudio(attacker.id, attacker.type, missPlan, 0);
+      await (c.unitRenderer?.playAttackAnimationAsync(data.attackerId, target.lane, target.depth, missPlan) ?? Promise.resolve());
     });
   }
 
@@ -1059,9 +1077,10 @@ export class BattleUIBridge {
     const side = target.faction === Faction.Player ? '我方' : '敵方';
     this.appendLog(`${side}${target.name} ${blockFloatText(data.reason, hlTranslate)}，擋下 ${data.damage} 傷害`);
     this._enqueueCombatVisual(`unit-blocked:${data.unitId}`, async () => {
-      const impactSec = attacker ? ATTACK_IMPACT_SEC[attackStyleFor(attacker.type)] : 0;
+      const blockedPlan = attacker ? planUnitAttack(attacker.id, attacker.type, attacker.tallyTemplateId, target.type) : null;
+      const impactSec = attacker ? (blockedPlan?.impactSec ?? ATTACK_IMPACT_SEC[attackStyleFor(attacker.type)]) : 0;
       const attackPromise = attacker
-        ? (playBattleAudio(resolveBattleUnitAttackSfxKey(attacker.type)), c.unitRenderer?.playAttackAnimationAsync(attacker.id, target.lane, target.depth) ?? Promise.resolve())
+        ? (void this._scheduleAttackAudio(attacker.id, attacker.type, blockedPlan, 0), c.unitRenderer?.playAttackAnimationAsync(attacker.id, target.lane, target.depth, blockedPlan ?? undefined) ?? Promise.resolve())
         : Promise.resolve();
       const impactPromise = (async () => {
         if (impactSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), impactSec));

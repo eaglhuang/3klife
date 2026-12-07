@@ -60,6 +60,9 @@ export interface MoveDustSpec {
   particleMin: number;
   /** 帶頭者每次落腳揚起的塵粒數上限（含） */
   particleMax: number;
+  /** 塵色兩端（兩端之間隨機取）；不設用預設土黃（PROG-2-11072：騎兵系依虎符模板換塵色）。 */
+  colorLight?: { r: number; g: number; b: number };
+  colorDark?: { r: number; g: number; b: number };
 }
 
 const DUST_NONE: MoveDustSpec = { kind: 'none', scale: 0, particleMin: 0, particleMax: 0 };
@@ -216,7 +219,7 @@ export function rollDustParticle(spec: MoveDustSpec, rand: () => number = Math.r
     jitterX: between(-r.jitterX, r.jitterX),
     jitterY: between(-r.jitterY, r.jitterY),
     lifeSec: between(r.lifeSec[0], r.lifeSec[1]),
-    color: { r: lerp(DUST_COLOR_LIGHT.r, DUST_COLOR_DARK.r), g: lerp(DUST_COLOR_LIGHT.g, DUST_COLOR_DARK.g), b: lerp(DUST_COLOR_LIGHT.b, DUST_COLOR_DARK.b) },
+    color: ((hi, lo) => ({ r: lerp(hi.r, lo.r), g: lerp(hi.g, lo.g), b: lerp(hi.b, lo.b) }))(spec.colorLight ?? DUST_COLOR_LIGHT, spec.colorDark ?? DUST_COLOR_DARK),
   };
 }
 

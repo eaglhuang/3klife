@@ -8,7 +8,7 @@ import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationC
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { loadSkeletonData } from './SpineSharedAtlas';
-import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
+import { AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
@@ -376,15 +376,17 @@ export class SpineUnitOverlay {
   }
 
   /** attackStyle 只對 'attack' 有效：依兵種風格播分動作，缺動作時退回通用攻擊動作（PROG-2-9400）。 */
-  public play(id: string, action: UnitAction, attackStyle?: AttackStyle): boolean {
+  public play(id: string, action: UnitAction, attackStyle?: AttackStyle, plan?: { clip: string | null; timeScale: number } | null): boolean {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid) return false;
     const runtime = entry.node.getComponent(sp.Skeleton)?.skeletonData?.getRuntimeData();
     const has = (name: string): boolean => !!runtime?.findAnimation(name);
     if (!has(resolveClipName(entry.config.clips[action], has))) return false;
+    // PROG-2-11072：兵種攻擊檔案指定了分動作就用它（plan.clip），並套動畫倍率；沒有就照風格預設
     const clip = action === 'attack' && attackStyle
-      ? pickAttackClip(attackStyle, entry.config.clips.attack, has) : undefined;
-    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip);
+      ? (plan?.clip ? pickAttackClipByName(plan.clip, entry.config.clips.attack, has) : pickAttackClip(attackStyle, entry.config.clips.attack, has)) : undefined;
+    const speed = action === 'attack' && plan ? plan.timeScale : 1;
+    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip, speed);
     // 倒地時不再抖動閃色，避免和 fall、boom 疊在一起（下一次 apply 會把顏色刷回正常）
     if (action === 'fall') entry.hit = null;
     return true;
