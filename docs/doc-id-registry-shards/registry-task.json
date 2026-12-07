@@ -19590,7 +19590,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3871",
+    "id": "doc_task_3872",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
+    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3878",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10927.md",
     "title": "[PROG-2-10927] 出陣放置模式按 Esc 離開",
     "category": "task"
