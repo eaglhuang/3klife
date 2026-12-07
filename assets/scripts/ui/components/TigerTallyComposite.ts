@@ -39,7 +39,7 @@ import {
 } from '../../core/systems/TallyCardStyle';
 import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
-import type { TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
+import { TALLY_RAINBOW_TICK_SEC, tallyRainbowTint, type TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import {
     CARD_SELECTED_SCALE,
     CARD_LONG_PRESS_SEC,
@@ -174,6 +174,10 @@ export class TigerTallyComposite extends CompositePanel {
     private readonly _warnedFallbacks = new Set<string>();
     /** 結束回合被擋的輕閃動畫（PROG-2-10812） */
     private _flashTween: Tween<Node> | null = null;
+    /** 彩階卡（共用框圖乘色）：slot -> 亮度；單一低頻計時器統一換色，不增節點（PROG-2-11007） */
+    private readonly _rainbowSlots = new Map<number, number>();
+    private _rainbowElapsed = 0;
+    private _rainbowTicking = false;
 
     async onLoad(): Promise<void> {
         services().initialize(this.node);
@@ -187,6 +191,8 @@ export class TigerTallyComposite extends CompositePanel {
         this._peekNode = null;
         this._flashTween?.stop();
         this._flashTween = null;
+        this._rainbowSlots.clear();
+        this._syncRainbowTimer();
         this.unmount();
         this._isMounted = false;
     }
@@ -903,6 +909,10 @@ export class TigerTallyComposite extends CompositePanel {
             frameSprite.color = own ? toColor([255, 255, 255, 255], bright) : toColor(ft.tint, bright);
             this._fitToCard(cardNode, frameSprite.node, theme, true);
         }
+        // 彩階：共用框圖＋光暈做色相漸層（正式框圖自帶色就不染）
+        if (!own && frameSprite && tallyFrameTierOfCard(theme, face) === 'rainbow') this._rainbowSlots.set(slot, bright);
+        else this._rainbowSlots.delete(slot);
+        this._syncRainbowTimer();
         this._applyGlow(cardNode, slot, frame, theme, ft, face);
 
         const brushed = await this._loadThemeFrame(theme.brushed);
@@ -931,6 +941,30 @@ export class TigerTallyComposite extends CompositePanel {
         }
         if (face.infuseBadge) setColor('InfuseBadge', toColor(face.infuseBadge === 'lv8' ? theme.infuse.lv8Color : theme.infuse.lv5Color));
     }
+
+    private _syncRainbowTimer(): void {
+        const need = this._rainbowSlots.size > 0;
+        if (need && !this._rainbowTicking) {
+            this._rainbowTicking = true;
+            this.schedule(this._tickRainbow, TALLY_RAINBOW_TICK_SEC);
+        } else if (!need && this._rainbowTicking) {
+            this._rainbowTicking = false;
+            this.unschedule(this._tickRainbow);
+        }
+    }
+
+    private readonly _tickRainbow = (): void => {
+        const binder = this._templateBinder;
+        if (!binder) return;
+        this._rainbowElapsed += TALLY_RAINBOW_TICK_SEC;
+        for (const [slot, bright] of this._rainbowSlots) {
+            const frameSprite = binder.getSprite(`FrameShell${slot}`);
+            if (frameSprite?.isValid) frameSprite.color = toColor(tallyRainbowTint(this._rainbowElapsed), bright);
+            const glow = this._cardNodes[slot - 1]?.getChildByName(`FrameGlow${slot}`);
+            const glowSprite = glow?.active ? glow.getComponent(Sprite) : null;
+            if (glowSprite?.isValid) glowSprite.color = toColor(tallyRainbowTint(this._rainbowElapsed, 0.5), bright, 0.82);
+        }
+    };
 
     /** 外光暈：框圖放大一圈墊在後面。紫／金／紅／彩階依主題有常駐光暈；其餘階只有星階共鳴時畫淺金描邊；節點只在需要時才建 */
     private _applyGlow(cardNode: Node, slot: number, frame: SpriteFrame | null, theme: TallyCardTheme, ft: TallyFrameTierTheme, face: TallyCardFaceB): void {

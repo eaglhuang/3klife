@@ -19606,5 +19606,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10927.md",
     "title": "[PROG-2-10927] 出陣放置模式按 Esc 離開",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3892",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11007.md",
+    "title": "[PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階",
+    "category": "task"
   }
 ]
