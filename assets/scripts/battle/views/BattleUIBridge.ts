@@ -21,6 +21,8 @@ import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from './BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
+import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, planHealSteps, statusFloatWithStacks } from '../shared/BattleUiFeedback';
@@ -292,6 +294,8 @@ export class BattleUIBridge {
   private readonly autoPlay = new AutoPlayState();
   /** 奧義漫畫分鏡 cut-in（Issue #2139）：一場戰鬥一個，「第二次施放走重播」以單場為界 */
   private readonly ultCutin = new UltCutinDirector();
+  /** 敵方奧義施放前的預告圈（戰場 UX 第 3 項）：一場一個，重用節點 */
+  private readonly enemyUltTelegraph = new EnemyUltTelegraphFx();
   /** 一招打到多個目標時，同一聲只播一次（PROG-2-9435） */
   private readonly statusCueThrottle = new StatusCueThrottle();
   /** 路上 buff 格生成：同一回合連續生成的多格先收進這裡，下一拍一次刷新／一聲／一行戰報（PROG-2-10770） */
@@ -406,6 +410,7 @@ export class BattleUIBridge {
     this.duelOutcomes = [];
     this.generalCaptures = [];
     this.ultCutin.resetBattle();
+    this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
@@ -1300,10 +1305,29 @@ export class BattleUIBridge {
           await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
         }, true);
+        this._enqueueEnemyUltTelegraph(data);
         return;
       }
     }
     this._castGeneralSkill(data);
+    this._enqueueEnemyUltTelegraph(data);
+  }
+
+  /**
+   * 敵方奧義預告圈（戰場 UX 第 3 項）：敵方放奧義前在敵將 HUD 旁播一次紅色預告圈，約 0.5 秒。
+   * 排在最前面（front），所以播在這次施放的分鏡或出招之前；只是表現層，不改奧義結算。
+   * 呼叫時機：cut-in 或一般出招已排入佇列之後呼叫，預告才會排在它們前面。
+   */
+  private _enqueueEnemyUltTelegraph(data: { faction: Faction; sourceType?: SkillSourceType }): void {
+    if (data.faction !== Faction.Enemy || data.sourceType !== SkillSourceType.Ultimate) return;
+    const hud = this.ctx.hud;
+    const hudNode = hud?.node;
+    if (!hudNode?.isValid) return;
+    const parent = hudNode.parent?.isValid ? hudNode.parent : hudNode;
+    const reduceMotion = loadReduceMotionPref();
+    // 對準施放的敵將在棋盤上的單位位置（取不到才用棋盤右上比例）；位置在播放當下才取，視窗縮放後仍準
+    this._enqueueCombatVisual('enemy-ult-telegraph', () => this.enemyUltTelegraph.play(
+      parent, reduceMotion, this.ctx.unitRenderer?.getGeneralUiWorldPosition?.(Faction.Enemy) ?? null), true);
   }
 
   /**
