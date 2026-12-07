@@ -1294,6 +1294,8 @@
   "dev.group.generals": "武将（骨架：按钮清单已定，命令待接）",
   "dev.group.log": "操作纪录",
   "dev.group.resources": "资源加减（写入存档；输入负数为扣除）",
+  "dev.group.goods": "生活成品（发放进背包，走正式库房）",
+  "dev.goods.row": "成品",
   "dev.group.save_io": "汇出／汇入 JSON",
   "dev.group.save_presets": "测试存档（会覆盖目前存档并重载场景）",
   "dev.group.time_academy": "学府快转（需在大厅；走修业流程）",

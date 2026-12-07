@@ -1293,6 +1293,8 @@
   "dev.group.generals": "Generals (skeleton: button list defined, commands pending)",
   "dev.group.log": "Operation log",
   "dev.group.resources": "Adjust resources (written to save; negative = deduct)",
+  "dev.group.goods": "Life goods (added to inventory via the main stock API)",
+  "dev.goods.row": "Goods",
   "dev.group.save_io": "Export / import JSON",
   "dev.group.save_presets": "Test saves (overwrites the current save and reloads the scene)",
   "dev.group.time_academy": "Academy fast-forward (in Lobby; uses the academy flow)",

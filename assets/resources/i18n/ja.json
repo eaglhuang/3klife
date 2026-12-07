@@ -4355,6 +4355,8 @@
   "dev.group.generals": "武将（骨組み：ボタン一覧は定義済み、コマンドは接続待ち）",
   "dev.group.log": "操作ログ",
   "dev.group.resources": "資源の増減（セーブに書き込み。負数で減算）",
+  "dev.group.goods": "生活成品（所持品へ付与・正式在庫経由）",
+  "dev.goods.row": "成品",
   "dev.group.save_io": "JSON の書き出し／読み込み",
   "dev.group.save_presets": "テストセーブ（現在のセーブを上書きしてシーンを再読込）",
   "dev.group.time_academy": "学府の早送り（大広間で実行。修業の流れを使用）",
