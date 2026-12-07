@@ -149,6 +149,7 @@ import { normalizePendingSceneGambit, type PendingSceneGambit } from '../systems
 import { isDefaultSeasonPassState, normalizeSeasonPassState, type SeasonPassState } from '../systems/SeasonPass';
 import { normalizeAcademyRecord, type PersistedAcademyRecord } from './GameAcademySaveStore';
 import { normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
+import { normalizeGrainDelistState, type GrainDelistState } from '../economy/GrainDepletionDelist';
 import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMissionActions';
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
@@ -316,6 +317,8 @@ export interface PlayerSaveSnapshot {
     infusionRecords?: InfusionRecord[];
     /** 武將欠薪帳本（RET-10）；後加的選填欄位，舊檔缺值視為沒有欠薪；版號不升 */
     salaryLedger?: SalaryLedger;
+    /** 赤字安全閥跨季狀態（PROG-2-10985）；後加的選填欄位，舊檔缺值視為新狀態；版號不升 */
+    grainDelist?: GrainDelistState;
     /** 天下征鋒每週次數與待領獎勵（PROG-2-2101）；後加的選填欄位，舊檔缺值視為本週未挑戰；版號不升 */
     extremeTask?: ExtremeTaskState;
     /** 軍事任務帶來、等下一場戰鬥判定的場景戰法（SCN-04，PROG-2-2103）；後加的選填欄位，舊檔缺值視為沒有；版號不升 */
@@ -839,6 +842,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.aiAdaptiveStreak !== undefined ? { aiAdaptiveStreak: normalizeAiAdaptiveStreak(snapshot.aiAdaptiveStreak) } : {}),
         ...(normalizeInfusionRecords(snapshot.infusionRecords).length > 0 ? { infusionRecords: normalizeInfusionRecords(snapshot.infusionRecords) } : {}),
         ...(snapshot.salaryLedger !== undefined ? { salaryLedger: normalizeSalaryLedger(snapshot.salaryLedger) } : {}),
+        ...(snapshot.grainDelist !== undefined ? { grainDelist: normalizeGrainDelistState(snapshot.grainDelist) } : {}),
         ...(normalizePendingSceneGambit(snapshot.pendingSceneGambit) ? { pendingSceneGambit: normalizePendingSceneGambit(snapshot.pendingSceneGambit)! } : {}),
         ...(snapshot.extremeTask !== undefined ? { extremeTask: normalizeExtremeTaskState(snapshot.extremeTask) } : {}),
         ...(normalizeClanPrestige(snapshot.clanPrestige) > 0 ? { clanPrestige: normalizeClanPrestige(snapshot.clanPrestige) } : {}),

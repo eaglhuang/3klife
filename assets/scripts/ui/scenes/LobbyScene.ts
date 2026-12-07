@@ -7725,9 +7725,13 @@ export class LobbyScene extends Component {
         const payload = await session.advanceSeason();
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
-        // 季末第 ① 步：NPC 買家採購（PROG-2-10914）：先於發薪，成交金額計入府庫黃金再發薪
+        // 季末第 ① 步：武將成品掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨
+        const listingAdded = await session.planSeasonEndListings();
+        const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
+        // 季末第 ② 步：NPC 買家採購（PROG-2-10914）：可買到本季新掛單，成交金額計入府庫黃金
         const npcBuy = await session.planSeasonEndNpcBuys(services().api);
         const npcBuyLines = seasonEndNpcBuyLines(npcBuy.bought, npcBuy.gold, (key, ...args) => services().i18n.t(key, ...args));
+        // 季末第 ③ 步：府庫發薪（PROG-2-10651）
         const config = await this._loadSeasonPayrollConfig();
         const report = config ? await session.settleSeasonPayroll(config) : null;
         this._treasuryStatus?.setLastReport(report);
@@ -7746,11 +7750,8 @@ export class LobbyScene extends Component {
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
         }
-        // 季末武將自動掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨；新增筆數併進同一段季報
-        const listingAdded = await session.planSeasonEndListings();
-        const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
-        // 季末第 ③ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：發薪與掛單後糧草見底，未成交食物下架轉糧草
-        const delisted = session.applySeasonEndGrainDelist();
+        // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
+        const delisted = session.applySeasonEndGrainDelist(config);
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
         return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...npcBuyLines, ...payrollLines, ...listingLines, ...delistLines]) };
     }

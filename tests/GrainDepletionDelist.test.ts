@@ -13,6 +13,10 @@ import {
     parseGrainDepletionParams,
     seasonEndGrainDelistLines,
     settleSeasonEndGrainDelist,
+    shouldDelistForGrain,
+    nextGrainDelistState,
+    createGrainDelistState,
+    normalizeGrainDelistState,
 } from '../assets/scripts/core/economy/GrainDepletionDelist';
 import { createEmptyWalletState } from '../assets/scripts/core/economy/EconomyWalletModel';
 import { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
@@ -213,15 +217,27 @@ export function createSeasonEndGrainDelistSuite(): TestSuite {
         assert.equals(true, result.listings.some((l) => l.id === 'L-sold'));
     });
 
-    suite.test('未見底：軍糧與掛單原樣保留，不下架', () => {
-        const before = mixed();
-        const result = seasonFood(5, before);
-        assert.equals(true, result.ok);
-        if (!result.ok) return;
-        assert.equals(0, result.delisted.length);
-        assert.equals(5, result.food);
-        assert.equals(before.length, result.listings.length);
-        assert.equals(50, result.economy.treasury.gold);
+    suite.test('觸發判定：第一年不觸發；過年後需已武裝、糧草低於預估消耗、且較上季下降', () => {
+        const armed = { armed: true, lastFood: 5 };
+        const base = { seasonsPerYear: 4, food: 2, estimatedConsumption: 3, state: armed };
+        assert.equals(false, shouldDelistForGrain({ ...base, seasonsElapsed: 4 }));
+        assert.equals(true, shouldDelistForGrain({ ...base, seasonsElapsed: 5 }));
+        assert.equals(false, shouldDelistForGrain({ ...base, seasonsElapsed: 5, food: 3 }));
+        assert.equals(false, shouldDelistForGrain({ ...base, seasonsElapsed: 5, state: { armed: true, lastFood: 2 } }));
+        assert.equals(false, shouldDelistForGrain({ ...base, seasonsElapsed: 5, state: { armed: false, lastFood: 5 } }));
+        assert.equals(false, shouldDelistForGrain({ ...base, seasonsElapsed: 5, state: { armed: true, lastFood: null } }));
+    });
+
+    suite.test('武裝狀態：觸發後解除；糧草回升 > 0 才重新武裝；新局為武裝且無紀錄', () => {
+        assert.equals(false, nextGrainDelistState({ armed: true, lastFood: 5 }, 0, true).armed);
+        assert.equals(false, nextGrainDelistState({ armed: false, lastFood: 0 }, 0, false).armed);
+        assert.equals(true, nextGrainDelistState({ armed: false, lastFood: 0 }, 4, false).armed);
+        assert.equals(0, nextGrainDelistState({ armed: true, lastFood: null }, 0, false).lastFood as number);
+        assert.equals(true, createGrainDelistState().armed);
+        assert.equals(null, createGrainDelistState().lastFood);
+        assert.equals(true, normalizeGrainDelistState(undefined).armed);
+        assert.equals(null, normalizeGrainDelistState({ armed: false }).lastFood);
+        assert.equals(false, normalizeGrainDelistState({ armed: false, lastFood: 3 }).armed);
     });
 
     suite.test('季報行：無下架不顯示；有下架顯示一行並帶筆數', () => {

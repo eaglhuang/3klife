@@ -147,7 +147,8 @@ export type SeasonEndGrainDelistResult =
 
 /**
  * 季末赤字安全閥（接線用）：把軍糧當作府庫糧草套入 applyGrainDepletionDelist，回收入帳後的糧草為新軍糧。
- * 府庫黃金、個人錢包與其他欄位原樣保留；未觸發時回傳原狀態。不修改輸入。
+ * 觸發判定已由呼叫端以 shouldDelistForGrain 完成，因此此處門檻固定放行（不再以糧草 ≤ 門檻判斷）。
+ * 府庫黃金、個人錢包與其他欄位原樣保留。不修改輸入。
  */
 export function settleSeasonEndGrainDelist(input: SeasonEndGrainDelistInput): SeasonEndGrainDelistResult {
     const economyWithFood: EconomySaveSlice = { ...input.economy, treasury: { gold: input.economy.treasury.gold, grain: input.food } };
@@ -156,7 +157,7 @@ export function settleSeasonEndGrainDelist(input: SeasonEndGrainDelistInput): Se
         timestamp: input.timestamp,
         economy: economyWithFood,
         listings: input.listings,
-        params: input.params,
+        params: { ...input.params, triggerGrainAtOrBelow: Number.MAX_SAFE_INTEGER },
         isFood: input.isFood,
         itemGrainValue: input.itemGrainValue,
         fallbackRate: input.fallbackRate,
@@ -175,4 +176,56 @@ export function settleSeasonEndGrainDelist(input: SeasonEndGrainDelistInput): Se
 /** 季報一行（有下架才顯示）。 */
 export function seasonEndGrainDelistLines(delistedCount: number, t: (key: string, ...args: string[]) => string): string[] {
     return delistedCount > 0 ? [t('ui.listing.grainDelist', String(delistedCount))] : [];
+}
+
+/**
+ * 赤字安全閥的跨季狀態（存檔欄位 grainDelist）。
+ * armed：可觸發；觸發後解除，糧草回升到 > 0 時重新武裝。lastFood：上一季結算後的軍糧，null 表示尚無紀錄。
+ */
+export interface GrainDelistState {
+    armed: boolean;
+    lastFood: number | null;
+}
+
+export function createGrainDelistState(): GrainDelistState {
+    return { armed: true, lastFood: null };
+}
+
+/** 讀存檔欄位；缺欄或格式不符視為新狀態（舊存檔不會誤觸發，因 lastFood 為 null）。 */
+export function normalizeGrainDelistState(value: unknown): GrainDelistState {
+    if (typeof value !== 'object' || value === null) return createGrainDelistState();
+    const raw = value as { armed?: unknown; lastFood?: unknown };
+    const lastFood = typeof raw.lastFood === 'number' && Number.isFinite(raw.lastFood) ? Math.floor(raw.lastFood) : null;
+    return { armed: raw.armed !== false, lastFood };
+}
+
+export interface GrainDelistDecisionInput {
+    /** 結算時的累計季數（GameClock.totalSeasonsElapsed）。 */
+    seasonsElapsed: number;
+    /** 每年季數；第一年（累計季數 ≤ 此值）不觸發。 */
+    seasonsPerYear: number;
+    /** 目前軍糧（府庫糧草），已扣除本季發薪。 */
+    food: number;
+    /** 下一季預估糧草消耗（武將糧薪合計）。 */
+    estimatedConsumption: number;
+    state: GrainDelistState;
+}
+
+/**
+ * 糧草見底判定：過了第一年、已武裝、糧草低於下一季預估消耗，且較上季下降（負成長）。
+ * 新局與第一年不觸發。
+ */
+export function shouldDelistForGrain(input: GrainDelistDecisionInput): boolean {
+    if (input.seasonsElapsed <= input.seasonsPerYear) return false;
+    if (!input.state.armed) return false;
+    if (input.state.lastFood === null) return false;
+    return input.food < input.estimatedConsumption && input.food < input.state.lastFood;
+}
+
+/**
+ * 季末結算後的新狀態。fired 為本季實際下架（有掛單被下架）時解除武裝；
+ * 否則糧草 > 0 即保持或重新武裝。lastFood 記錄結算後（下架後）的軍糧。
+ */
+export function nextGrainDelistState(state: GrainDelistState, foodAfter: number, fired: boolean): GrainDelistState {
+    return { armed: fired ? false : (state.armed || foodAfter > 0), lastFood: foodAfter };
 }

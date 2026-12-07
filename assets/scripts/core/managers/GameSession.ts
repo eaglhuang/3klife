@@ -409,7 +409,7 @@ import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/Gen
 import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
-import { parseGrainDepletionParams, settleSeasonEndGrainDelist } from '../economy/GrainDepletionDelist';
+import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
 import grainDepletionData from '../../../resources/data/grain-depletion-delist.provisional.json';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
 import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
@@ -1177,6 +1177,8 @@ export class GameSession implements AcademyRecordPort {
     private _clanPrestige = 0;
     private _infusionRecords: InfusionRecord[] = [];
     private _salaryLedger: SalaryLedger = createSalaryLedger();
+    /** 赤字安全閥跨季狀態（PROG-2-10985）：存檔欄位 grainDelist，舊檔缺欄為新狀態 */
+    private _grainDelist: GrainDelistState = createGrainDelistState();
     /** 府庫（金＝國家府庫黃金）；null 表示尚未建立（新局或舊存檔），下一次季末發薪時補足 startingSeasons 季薪水 */
     private _economy: EconomySaveSlice | null = null;
     /** 掛單表（生活經濟落差表第 5／6 項，PROG-2-10883）：季末自動掛單寫入、market.list.* 命令讀寫；存檔欄位 marketListings，舊檔缺欄為空表 */
@@ -3889,6 +3891,7 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = 0;
         this._infusionRecords = [];
         this._salaryLedger = createSalaryLedger();
+        this._grainDelist = createGrainDelistState();
         this._economy = null;
         this._marketListings = [];
         this._generalProductStock = {};
@@ -7747,34 +7750,49 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 季末赤字安全閥（生活經濟規格 §四，PROG-2-10985）：府庫糧草（軍糧）見底時，未成交食物掛單全數下架，轉為府庫糧草。
-     * 須排在發薪與掛單之後呼叫。回傳下架筆數（未觸發或無食物掛單為 0）。
+     * 季末赤字安全閥（生活經濟規格 §四，PROG-2-10985）：糧草見底時，未成交食物掛單全數下架，轉為府庫糧草。
+     * 觸發條件（shouldDelistForGrain）：過第一年、軍糧低於下一季預估糧薪消耗且較上季下降，並且已武裝（觸發後糧草回升 > 0 才重新武裝）。
+     * 須排在掛單、NPC 採購、發薪之後呼叫（最後一步）。回傳下架筆數（未觸發或無食物掛單為 0）。
      */
-    public applySeasonEndGrainDelist(): number {
+    public applySeasonEndGrainDelist(config: SeasonPayrollConfig | null): number {
         const params = parseGrainDepletionParams(grainDepletionData);
         if (!params) return 0;
-        const foodGrainValue = new Map<string, number>();
-        for (const good of Array.from(DEFAULT_LIFE_GOODS.values())) {
-            if (!good.defaultFoodMode) continue;
-            foodGrainValue.set(productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), good.grainValue);
+        const season = this._clock.state.totalSeasonsElapsed;
+        const food = this._military.food;
+        const estimatedConsumption = config
+            ? this.payrollPayees.reduce((sum, p) => sum + Math.max(0, Math.floor(p.rank)) * config.grainPerRank, 0)
+            : 0;
+        const fire = shouldDelistForGrain({ seasonsElapsed: season, seasonsPerYear: SEASONS_PER_YEAR, food, estimatedConsumption, state: this._grainDelist });
+        let delistedCount = 0;
+        let foodAfter = food;
+        if (fire) {
+            const foodGrainValue = new Map<string, number>();
+            for (const good of Array.from(DEFAULT_LIFE_GOODS.values())) {
+                if (!good.defaultFoodMode) continue;
+                foodGrainValue.set(productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), good.grainValue);
+            }
+            const result = settleSeasonEndGrainDelist({
+                eventId: `grain-delist:${season}`,
+                timestamp: Date.now(),
+                food,
+                economy: this._economy ?? { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+                listings: this._marketListings,
+                params,
+                isFood: (itemId) => foodGrainValue.has(itemId),
+                itemGrainValue: (itemId) => foodGrainValue.get(itemId),
+                fallbackRate: SALE_WALLET_PARAMS.foodToGrainRatePerUnit,
+            });
+            if (result.ok && result.delisted.length > 0) {
+                this._military = { ...this._military, food: result.food };
+                this._economy = result.economy;
+                this._marketListings = result.listings;
+                delistedCount = result.delisted.length;
+                foodAfter = result.food;
+            }
         }
-        const result = settleSeasonEndGrainDelist({
-            eventId: `grain-delist:${this._clock.state.totalSeasonsElapsed}`,
-            timestamp: Date.now(),
-            food: this._military.food,
-            economy: this._economy ?? { treasury: { gold: 0, grain: 0 }, personalGold: {} },
-            listings: this._marketListings,
-            params,
-            isFood: (itemId) => foodGrainValue.has(itemId),
-            itemGrainValue: (itemId) => foodGrainValue.get(itemId),
-            fallbackRate: SALE_WALLET_PARAMS.foodToGrainRatePerUnit,
-        });
-        if (!result.ok || result.delisted.length === 0) return 0;
-        this._military = { ...this._military, food: result.food };
-        this._economy = result.economy;
-        this._marketListings = result.listings;
+        this._grainDelist = nextGrainDelistState(this._grainDelist, foodAfter, delistedCount > 0);
         if (this._autoSave && this._save) void this.save();
-        return result.delisted.length;
+        return delistedCount;
     }
 
     /**
@@ -9083,8 +9101,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -9131,6 +9149,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._pendingSceneGambit) fields.pendingSceneGambit = { ...this._pendingSceneGambit };
         if (this._extremeTask.weekIndex >= 0 || this._extremeTask.rewards.length > 0) fields.extremeTask = { ...this._extremeTask, rewards: this._extremeTask.rewards.map((drop) => ({ ...drop })) };
         if (this._salaryLedger.lastSettledSeason !== null) fields.salaryLedger = { arrears: { ...this._salaryLedger.arrears }, lastSettledSeason: this._salaryLedger.lastSettledSeason };
+        if (this._grainDelist.lastFood !== null || !this._grainDelist.armed) fields.grainDelist = { ...this._grainDelist };
         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
@@ -9178,6 +9197,7 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = normalizeClanPrestige(snapshot.clanPrestige);
         this._infusionRecords = normalizeInfusionRecords(snapshot.infusionRecords);
         this._salaryLedger = normalizeSalaryLedger(snapshot.salaryLedger);
+        this._grainDelist = normalizeGrainDelistState(snapshot.grainDelist);
         this._extremeTask = normalizeExtremeTaskState(snapshot.extremeTask);
         this._pendingSceneGambit = normalizePendingSceneGambit(snapshot.pendingSceneGambit);
         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
