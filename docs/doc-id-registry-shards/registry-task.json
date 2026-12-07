@@ -19792,5 +19792,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4013",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11095.md",
+    "title": "[PROG-2-11095] 全屏演出進戰場登記簿：演出期間橫幅與提示讓路（草稿 PR，疊在 #3369 之上）",
+    "category": "task"
   }
 ]
