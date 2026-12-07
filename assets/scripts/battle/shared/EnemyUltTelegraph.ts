@@ -4,7 +4,7 @@
  *
  * 只決定「預告怎麼播」：時長、脈衝次數、透明度、縮放步驟。預告只是表現層，不改奧義的結算與數值。
  * 數值與顏色全在 assets/resources/data/enemy-ult-telegraph.json，這裡只負責檢查與補預設。
- * 減少動態效果（3klife.reduceMotion = 1）時不做縮放脈衝，改成單一靜態圈＋淡出。
+ * 減少動態效果（loadReduceMotionPref）時不做縮放脈衝，改成單一靜態圈＋淡出。
  *
  * Unity 對照：一個 Telegraph ScriptableObject（時長、曲線、顏色）＋純函式產生關鍵影格；View 只照表播。
  */
@@ -16,7 +16,7 @@ export interface EnemyUltTelegraphConfig {
   fadeSec: number;
   /** 脈衝次數：圈從 ringScaleFrom 漲到 ringScaleTo 重複幾次 */
   pulseCount: number;
-  /** 錨點（相對於預告所在覆蓋層，0~1，x 由左、y 由下）；敵將 HUD 位置未實跑確認前先用此值 */
+  /** 錨點（相對於預告所在覆蓋層，0~1，x 由左、y 由下）；只在取不到敵將頭像節點時當後備（頂列右側，敵將頭像所在） */
   anchor: [number, number];
   /** 圈的直徑＝覆蓋層短邊 × sizeRatio */
   sizeRatio: number;
@@ -40,7 +40,7 @@ export const ENEMY_ULT_TELEGRAPH_DEFAULTS: EnemyUltTelegraphConfig = {
   durationSec: 0.5,
   fadeSec: 0.12,
   pulseCount: 2,
-  anchor: [0.82, 0.22],
+  anchor: [0.9, 0.86],
   sizeRatio: 0.2,
   ringWidthRatio: 0.06,
   ringScaleFrom: 0.55,
@@ -113,13 +113,31 @@ export function enemyUltTelegraphSteps(cfg: EnemyUltTelegraphConfig, reduced: bo
   return steps;
 }
 
-/** 讀減少動態效果旗標：localStorage 的 3klife.reduceMotion 為 "1" / "true" / "on" 視為開啟；讀不到（非瀏覽器）視為關閉 */
-export function readReduceMotionFlag(storage: { getItem(key: string): string | null } | null | undefined): boolean {
-  if (!storage) return false;
-  try {
-    const v = storage.getItem('3klife.reduceMotion');
-    return v === '1' || v === 'true' || v === 'on';
-  } catch {
-    return false;
-  }
+/** 敵將頭像的所在位置（覆蓋層本地座標）；取不到就是 null */
+export interface TelegraphPoint { x: number; y: number }
+
+/**
+ * 預告圈圓心（覆蓋層本地座標，原點在覆蓋層錨點）。
+ * 優先用敵將頭像節點的真實位置（portrait）；頭像取不到或座標不是有限數，才用 anchor 比例（頂列右側）退回。
+ */
+export function resolveTelegraphCenter(
+  cfg: Pick<EnemyUltTelegraphConfig, 'anchor'>,
+  w: number, h: number, anchorX: number, anchorY: number,
+  portrait: TelegraphPoint | null | undefined,
+): TelegraphPoint {
+  if (portrait && Number.isFinite(portrait.x) && Number.isFinite(portrait.y)) return { x: portrait.x, y: portrait.y };
+  return { x: (cfg.anchor[0] - anchorX) * w, y: (cfg.anchor[1] - anchorY) * h };
+}
+
+/**
+ * 「等待中的 Promise」收尾槽：arm 時記下 resolve，settle 時呼叫並清掉（可重複呼叫）。
+ * 預告被 stop、重播或節點銷毀時一律 settle，戰鬥動畫佇列才不會卡到逾時。
+ */
+export function createSettleSlot(): { arm(resolve: () => void): void; settle(): void; readonly pending: boolean } {
+  let pending: (() => void) | null = null;
+  return {
+    arm(resolve) { if (pending) { const prev = pending; pending = null; prev(); } pending = resolve; },
+    settle() { const r = pending; pending = null; if (r) r(); },
+    get pending() { return pending !== null; },
+  };
 }

@@ -2,9 +2,13 @@
 import {
     ENEMY_ULT_TELEGRAPH_DEFAULTS,
     enemyUltTelegraphSteps,
-    readReduceMotionFlag,
+    createSettleSlot,
     resolveEnemyUltTelegraphConfig,
+    resolveTelegraphCenter,
 } from '../assets/scripts/battle/shared/EnemyUltTelegraph';
+import * as fs from 'fs';
+import * as path from 'path';
+import { REDUCE_MOTION_KEY, loadReduceMotionPref } from '../assets/scripts/core/systems/BattleSettingsView';
 import telegraphJson from '../assets/resources/data/enemy-ult-telegraph.json';
 import { TestSuite, assert } from './TestRunner';
 
@@ -61,14 +65,69 @@ export function createEnemyUltTelegraphSuite(): TestSuite {
         assert.isTrue(cfg.fadeSec <= cfg.durationSec * 0.5 + 1e-9);
     });
 
-    suite.test('減少動態效果旗標只認 localStorage 的 3klife.reduceMotion', () => {
-        const mk = (v: string | null) => ({ getItem: (k: string) => (k === '3klife.reduceMotion' ? v : null) });
-        assert.isTrue(readReduceMotionFlag(mk('1')));
-        assert.isTrue(readReduceMotionFlag(mk('true')));
-        assert.isFalse(readReduceMotionFlag(mk('0')));
-        assert.isFalse(readReduceMotionFlag(mk(null)));
-        assert.isFalse(readReduceMotionFlag(null));
-        assert.isFalse(readReduceMotionFlag({ getItem: () => { throw new Error('denied'); } }));
+    suite.test('錨點後備落在頂列右側（敵將頭像所在），不在畫面下半', () => {
+        const cfg = resolveEnemyUltTelegraphConfig(telegraphJson);
+        assert.isTrue(cfg.anchor[0] >= 0.5, 'x 在右半');
+        assert.isTrue(cfg.anchor[1] >= 0.7, 'y 由下往上算，要在頂列');
+        assert.isTrue(ENEMY_ULT_TELEGRAPH_DEFAULTS.anchor[1] >= 0.7);
+    });
+
+    suite.test('圓心：有頭像座標就用頭像，取不到或非有限數才退回比例', () => {
+        const cfg = resolveEnemyUltTelegraphConfig(telegraphJson);
+        const p = resolveTelegraphCenter(cfg, 1000, 500, 0.5, 0.5, { x: 123, y: 210 });
+        assert.equals(123, p.x);
+        assert.equals(210, p.y);
+        const fb = resolveTelegraphCenter(cfg, 1000, 500, 0.5, 0.5, null);
+        assert.isTrue(near(fb.x, (cfg.anchor[0] - 0.5) * 1000));
+        assert.isTrue(near(fb.y, (cfg.anchor[1] - 0.5) * 500));
+        const bad = resolveTelegraphCenter(cfg, 1000, 500, 0.5, 0.5, { x: NaN, y: 1 });
+        assert.isTrue(near(bad.x, fb.x));
+    });
+
+    suite.test('等待收尾槽：settle 會 resolve 等待中的 Promise，可重複呼叫；重新 arm 先放掉上一個', () => {
+        const slot = createSettleSlot();
+        let a = 0;
+        let b = 0;
+        slot.arm(() => { a++; });
+        assert.isTrue(slot.pending);
+        slot.arm(() => { b++; });
+        assert.equals(1, a, '重播時上一個先 resolve');
+        slot.settle();
+        slot.settle();
+        assert.equals(1, b);
+        assert.isFalse(slot.pending);
+        slot.settle();
+        assert.equals(1, a);
+    });
+
+    suite.test('View 與接線：節點設 layer、stop 會 settle、戰場重置呼叫 stop、減少動態走共用 loadReduceMotionPref', () => {
+        const root = path.join(__dirname, '../assets/scripts');
+        const fx = fs.readFileSync(path.join(root, 'battle/views/EnemyUltTelegraphFx.ts'), 'utf8');
+        assert.isTrue(fx.includes('node.layer = parent.layer'));
+        assert.isTrue(/public stop\(\)[\s\S]*this\.settle\.settle\(\)/.test(fx));
+        assert.isFalse(fx.includes('fillColor.set('), '不要改 getter 回傳的顏色物件');
+        const bridge = fs.readFileSync(path.join(root, 'battle/views/BattleUIBridge.ts'), 'utf8');
+        assert.isTrue(bridge.includes('this.enemyUltTelegraph.stop()'));
+        assert.isTrue(bridge.includes('hud?.enemyPortraitNode'));
+        assert.isTrue(bridge.includes('loadReduceMotionPref()'));
+    });
+
+    suite.test('減少動態：共用 loadReduceMotionPref 認 3klife.reduceMotion 的 1 與 true', () => {
+        const g = globalThis as { localStorage?: unknown };
+        const saved = g.localStorage;
+        const store = new Map<string, string>();
+        g.localStorage = { getItem: (k: string) => (store.has(k) ? store.get(k)! : null) };
+        try {
+            assert.isFalse(loadReduceMotionPref());
+            store.set(REDUCE_MOTION_KEY, '1');
+            assert.isTrue(loadReduceMotionPref());
+            store.set(REDUCE_MOTION_KEY, 'true');
+            assert.isTrue(loadReduceMotionPref());
+            store.set(REDUCE_MOTION_KEY, 'on');
+            assert.isFalse(loadReduceMotionPref());
+        } finally {
+            g.localStorage = saved;
+        }
     });
 
     return suite;

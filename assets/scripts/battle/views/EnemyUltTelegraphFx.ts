@@ -10,9 +10,9 @@
  *
  * Unity 對照：一個 Telegraph 預製體（Graphics 圈＋Animator 曲線），由 Director 按需啟用、用完停用。
  */
-import { Graphics, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { Color, Graphics, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import {
-  enemyUltTelegraphSteps, resolveEnemyUltTelegraphConfig, type EnemyUltTelegraphConfig,
+  createSettleSlot, enemyUltTelegraphSteps, resolveEnemyUltTelegraphConfig, resolveTelegraphCenter, type EnemyUltTelegraphConfig,
 } from '../shared/EnemyUltTelegraph';
 import telegraphJson from '../../../resources/data/enemy-ult-telegraph.json';
 
@@ -22,13 +22,19 @@ export class EnemyUltTelegraphFx {
   private node: Node | null = null;
   private g: Graphics | null = null;
   private opacity: UIOpacity | null = null;
+  private readonly settle = createSettleSlot();
+  private readonly fill = new Color();
+  private readonly stroke = new Color();
+  private readonly centerPos = new Vec3();
 
   /**
    * 在 parent 覆蓋層上播一次預告圈，回傳播完（或被 stop 中斷）才 resolve 的 Promise。
-   * parent 無效時直接 resolve，不擋佇列。
+   * anchorNode 為敵將頭像節點：圈會對準它的真實位置；沒有才用設定檔的頂列比例。
+   * parent 無效時直接 resolve，不擋佇列；重播或 stop 時，上一次還在等的 Promise 會先 resolve。
    */
-  public play(parent: Node | null, reduceMotion: boolean, cfg: EnemyUltTelegraphConfig = ENEMY_ULT_TELEGRAPH_CONFIG): Promise<void> {
+  public play(parent: Node | null, reduceMotion: boolean, anchorNode: Node | null = null, cfg: EnemyUltTelegraphConfig = ENEMY_ULT_TELEGRAPH_CONFIG): Promise<void> {
     if (!parent?.isValid) return Promise.resolve();
+    this.settle.settle();
     const node = this.ensureNode(parent);
     const tf = parent.getComponent(UITransform);
     const w = tf?.width ?? 0;
@@ -37,20 +43,24 @@ export class EnemyUltTelegraphFx {
 
     const diameter = Math.min(w, h) * cfg.sizeRatio;
     const radius = diameter / 2;
-    const x = (cfg.anchor[0] - (tf?.anchorX ?? 0.5)) * w;
-    const y = (cfg.anchor[1] - (tf?.anchorY ?? 0.5)) * h;
-    node.setPosition(x, y, 0);
-    node.setScale(new Vec3(cfg.ringScaleFrom, cfg.ringScaleFrom, 1));
+    let portrait: { x: number; y: number } | null = null;
+    if (anchorNode?.isValid && tf) {
+      tf.convertToNodeSpaceAR((anchorNode as unknown as { worldPosition: Vec3 }).worldPosition, this.centerPos);
+      portrait = { x: this.centerPos.x, y: this.centerPos.y };
+    }
+    const c = resolveTelegraphCenter(cfg, w, h, tf?.anchorX ?? 0.5, tf?.anchorY ?? 0.5, portrait);
+    node.setPosition(c.x, c.y, 0);
+    node.setScale(cfg.ringScaleFrom, cfg.ringScaleFrom, 1);
     node.active = true;
     node.setSiblingIndex(parent.children.length - 1);
 
     const g = this.g!;
     g.clear();
-    g.fillColor.set(cfg.glowColor[0], cfg.glowColor[1], cfg.glowColor[2], cfg.glowAlpha);
+    g.fillColor = this.fill.set(cfg.glowColor[0], cfg.glowColor[1], cfg.glowColor[2], cfg.glowAlpha);
     g.circle(0, 0, radius * 1.15);
     g.fill();
     g.lineWidth = Math.max(1, diameter * cfg.ringWidthRatio);
-    g.strokeColor.set(cfg.color[0], cfg.color[1], cfg.color[2], 255);
+    g.strokeColor = this.stroke.set(cfg.color[0], cfg.color[1], cfg.color[2], 255);
     g.circle(0, 0, radius * 0.9);
     g.stroke();
 
@@ -69,26 +79,29 @@ export class EnemyUltTelegraphFx {
       alphaChain.to(s.sec, { opacity: s.alpha });
     }
     return new Promise<void>(resolve => {
+      this.settle.arm(resolve);
       scaleChain
-        .call(() => { node.active = false; resolve(); })
+        .call(() => { node.active = false; this.settle.settle(); })
         .start();
       alphaChain.start();
     });
   }
 
-  /** 立即停止並隱藏（例如戰鬥結束或場景切換） */
+  /** 立即停止並隱藏（例如戰鬥結束或場景切換）；等待中的 Promise 會 resolve，不讓動畫佇列卡到逾時 */
   public stop(): void {
     if (this.node?.isValid) {
       Tween.stopAllByTarget(this.node);
       if (this.opacity) Tween.stopAllByTarget(this.opacity);
       this.node.active = false;
     }
+    this.settle.settle();
   }
 
   private ensureNode(parent: Node): Node {
     if (this.node?.isValid && this.node.parent === parent) return this.node;
     if (this.node?.isValid) this.node.destroy();
     const node = new Node('EnemyUltTelegraph');
+    node.layer = parent.layer;
     node.addComponent(UITransform);
     this.opacity = node.addComponent(UIOpacity);
     this.g = node.addComponent(Graphics);

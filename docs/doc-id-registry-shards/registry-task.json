@@ -19566,7 +19566,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3859",
+    "id": "doc_task_3857",
+    "path": "docs/tasks/PROG-2-10889_task.md",
+    "title": "PROG-2-10889 擊殺時 SP 飛入",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3860",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10893.md",
+    "title": "PROG-2-10893 虎符舊 id 存檔別名遷移",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3864",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10942.md",
     "title": "[PROG-2-10942] 戰場敵方奧義預告圈（telegraph）",
     "category": "task"

@@ -411,6 +411,7 @@ export class BattleUIBridge {
     this.duelOutcomes = [];
     this.generalCaptures = [];
     this.ultCutin.resetBattle();
+    this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
@@ -1314,11 +1315,13 @@ export class BattleUIBridge {
    */
   private _enqueueEnemyUltTelegraph(data: { faction: Faction; sourceType?: SkillSourceType }): void {
     if (data.faction !== Faction.Enemy || data.sourceType !== SkillSourceType.Ultimate) return;
-    const hudNode = this.ctx.hud?.node;
+    const hud = this.ctx.hud;
+    const hudNode = hud?.node;
     if (!hudNode?.isValid) return;
     const parent = hudNode.parent?.isValid ? hudNode.parent : hudNode;
     const reduceMotion = loadReduceMotionPref();
-    this._enqueueCombatVisual('enemy-ult-telegraph', () => this.enemyUltTelegraph.play(parent, reduceMotion), true);
+    // 對準敵將頭像的真實位置（取不到才用頂列右側比例）；頭像節點在播放當下才取，視窗縮放後仍準
+    this._enqueueCombatVisual('enemy-ult-telegraph', () => this.enemyUltTelegraph.play(parent, reduceMotion, hud?.enemyPortraitNode ?? null), true);
   }
 
   /**

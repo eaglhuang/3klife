@@ -2,7 +2,7 @@
   "durationSec": 0.5,
   "fadeSec": 0.12,
   "pulseCount": 2,
-  "anchor": [0.82, 0.22],
+  "anchor": [0.9, 0.86],
   "sizeRatio": 0.2,
   "ringWidthRatio": 0.06,
   "ringScaleFrom": 0.55,
