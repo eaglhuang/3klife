@@ -384,6 +384,8 @@
   "battle.settings.resume": "Resume",
   "battle.settings.hitstop.on": "Hit stop: On",
   "battle.settings.hitstop.off": "Hit stop: Off",
+  "battle.settings.reducemotion.on": "Reduce motion: On",
+  "battle.settings.reducemotion.off": "Reduce motion: Off",
   "battle.settings.bgm.on": "Music: On",
   "battle.settings.bgm.off": "Music: Off",
   "battle.settings.sfx.on": "SFX: On",
