@@ -132,8 +132,9 @@ export function getUltSfx(): UltSfxConfig { return current; }
 export function setUltSfx(cfg: UltSfxConfig): void { current = cfg; }
 export function getUltSfxByUlt(): UltSfxByUltConfig { return currentByUlt; }
 export function setUltSfxByUlt(cfg: UltSfxByUltConfig): void { currentByUlt = cfg; }
-/** 施放奧義時記下奧義 id（給之後的 settle 查覆蓋用）。 */
+/** 施放奧義時記下奧義 id（ultimateId，給之後的 settle 查覆蓋用）。 */
 export function noteUltSfxUlt(ultId: string | null | undefined): void { lastUltId = ultId ?? null; }
+export function getLastUltSfxUlt(): string | null { return lastUltId; }
 
 /** 讀 data/battle-ult-sfx.json 與 data/battle-ult-sfx-by-ult.json（只讀一次）；失敗用預設。 */
 export function ensureUltSfxConfig(): Promise<void> {
@@ -213,7 +214,7 @@ export const ultSettleGate = new UltSettleGate();
 
 /**
  * 播放放招瞬間／結算節點（impact、shake、settle）；offsetSec > 0 延遲播。走發聲池 cast 類別，缺檔靜音。
- * ultId 有值就先套該奧義覆蓋（PROG-2-11069）；settle 沒有奧義 id 時用最近一次 noteUltSfxUlt 記的。
+ * ultId（奧義 id，即 ultimateId）有值就先套該奧義覆蓋（PROG-2-11069）；settle 沒有奧義 id 時用最近一次 noteUltSfxUlt 記的。
  */
 export function playUltSfx(node: UltSfxNode, ultId: string | null = null, scope: UltSfxScope = {}): void {
   const e = resolveUltSfx(ultId ?? (node === 'settle' ? lastUltId : null), node, scope);

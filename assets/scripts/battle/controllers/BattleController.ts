@@ -1575,6 +1575,7 @@ export class BattleController {
       faction: Faction.Enemy,
       skillName: choice.battleSkillId,
       skillId: choice.battleSkillId,
+      ultimateId: choice.ultimateId,
       sourceType: SkillSourceType.Ultimate,
       generalName: general.name,
     });

@@ -8,7 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { DEFAULT_ULT_SFX, ULT_SFX_NODES, UltSettleGate, parseUltSfx, parseUltSfxByUlt, playUltCutinCue, resolveUltSfx, resolveUltSfxTable, ultCutinCueVolume, withUltCutinSfx } from '../assets/scripts/battle/shared/UltSfx';
+import { DEFAULT_ULT_SFX, ULT_SFX_NODES, UltSettleGate, getLastUltSfxUlt, noteUltSfxUlt, parseUltSfx, parseUltSfxByUlt, playUltCutinCue, resolveUltSfx, resolveUltSfxTable, ultCutinCueVolume, withUltCutinSfx } from '../assets/scripts/battle/shared/UltSfx';
 import { buildPlaceholderCutinConfig } from '../assets/scripts/shared/cutin/cutinSupport';
 
 const root = path.resolve(__dirname, '..');
@@ -164,6 +164,34 @@ export function createUltSfxSuite(): TestSuite {
                 if (ov?.clip) assert.isTrue(clips.has(ov.clip), `${ultId}.${node} 覆蓋的 clip 缺檔：${ov.clip}`);
             }
         }
+    });
+
+    suite.test('以奧義 id 查覆蓋：填奧義 id 生效；戰法 id（skillId）不可誤中', () => {
+        // 戰法 wei-yan-ziwu-raid 可對應多個奧義；覆蓋只能用 ultimateId（ult-wei-yan-1）查
+        const byUlt = parseUltSfxByUlt({ ults: { 'ult-wei-yan-1': { impact: { clip: 'ult_c_charge', volume: 0.3 } } } });
+        const scope = { table: DEFAULT_ULT_SFX, byUlt, hasClip: (): boolean => true };
+        assert.equals('ult_c_charge', resolveUltSfx('ult-wei-yan-1', 'impact', scope).clip);
+        assert.equals(DEFAULT_ULT_SFX.nodes.impact.clip, resolveUltSfx('wei-yan-ziwu-raid', 'impact', scope).clip);
+    });
+
+    suite.test('同戰法不同奧義分得開：覆蓋只作用在指定的奧義 id', () => {
+        const byUlt = parseUltSfxByUlt({ ults: { 'ult-wei-yan-1': { shake: { clip: 'ult_c_burst', volume: 0.2 } } } });
+        const scope = { table: DEFAULT_ULT_SFX, byUlt, hasClip: (): boolean => true };
+        assert.equals('ult_c_burst', resolveUltSfx('ult-wei-yan-1', 'shake', scope).clip);
+        assertSameJson(DEFAULT_ULT_SFX.nodes.shake, resolveUltSfx('ult-wei-yan-2', 'shake', scope));
+    });
+
+    suite.test('敵方路徑：noteUltSfxUlt 記下的奧義 id 供 settle 查覆蓋；null 時清空', () => {
+        noteUltSfxUlt('ult-wei-yan-1');
+        assert.equals('ult-wei-yan-1', getLastUltSfxUlt());
+        noteUltSfxUlt(null);
+        assert.equals(null, getLastUltSfxUlt());
+    });
+
+    suite.test('覆蓋資料檔註解指明為 ultimateId（不是戰法 skillId）', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/battle-ult-sfx-by-ult.json'), 'utf8'));
+        assert.contains(String(raw._comment), 'ultimateId');
+        assert.notContains(String(raw._comment), '與戰場 skillId 相同');
     });
 
     return suite;
