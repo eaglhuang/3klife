@@ -1,7 +1,7 @@
 ---
 id: PROG-2-10998
 title: 欠薪送禮安撫（府庫生活成品送禮回復忠誠，含說明面板入口）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -30,7 +30,7 @@ doc_id: doc_task_3902
 
 ## 狀態與證據
 - 純邏輯與測試：定向測試通過（PayrollGiftRule 10 項、NewbieQuickfix1207 3 項）。
-- 待跑：全量 tsc、run-cli、compute-gate quick（等 heavy.lock）。
+- 全量：tsc 測試設定 0 錯誤；run-cli PayrollGiftRule 全過（整體 17 項既有失敗，與本卡無關）；compute-gate quick 4/4。draft PR #3325。
 
 ## 待裁定
 - 無。
