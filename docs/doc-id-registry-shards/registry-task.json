@@ -19708,5 +19708,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11097.md",
     "title": "[PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3961",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11105.md",
+    "title": "[PROG-2-11105] 戰場玩家可見文字 i18n 第四批",
+    "category": "task"
   }
 ]

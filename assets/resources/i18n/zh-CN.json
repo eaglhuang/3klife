@@ -4222,5 +4222,19 @@
   "life.practice.noPerson": "这里没有人可以练习，先让武将来这个场景",
   "life.practice.quota.left": "本季剩余 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季练习次数已用尽，下一季再来",
-  "life.practice.result.noSave": "无法写入存档"
+  "life.practice.result.noSave": "无法写入存档",
+  "battle.scene.preparing": "正在准备战斗",
+  "battle.hazard.fire_spread": "火场延烧",
+  "battle.hazard.deep_water": "深水",
+  "battle.hazard.water_push": "水流推移",
+  "battle.hazard.ambush_trap": "埋伏陷阱",
+  "battle.tile_buff.tone_buff": "增益",
+  "battle.tile_buff.tone_debuff": "減益",
+  "battle.tile_buff.pickup_line": "{0}吃到{1}：{2}",
+  "battle.tile_buff.delta_attack": "攻击 {0}",
+  "battle.tile_buff.delta_hp": "生命 {0}",
+  "battle.tactic_summary.label": "计谋",
+  "battle.tactic_summary.count": "计谋 {0}",
+  "battle.tactic_summary.empty": "尚未配置天赋战法",
+  "battle.tactic_summary.list": "可用战法（{0}）：{1}"
 }

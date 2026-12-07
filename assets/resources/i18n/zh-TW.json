@@ -4223,5 +4223,19 @@
   "life.practice.noPerson": "這裡沒有人可以練習，先讓武將來這個場景",
   "life.practice.quota.left": "本季剩餘 {0}／{1} 次",
   "life.practice.quota.exhausted": "本季練習次數已用盡，下一季再來",
-  "life.practice.result.noSave": "無法寫入存檔"
+  "life.practice.result.noSave": "無法寫入存檔",
+  "battle.scene.preparing": "正在準備戰鬥",
+  "battle.hazard.fire_spread": "火場延燒",
+  "battle.hazard.deep_water": "深水",
+  "battle.hazard.water_push": "水流推移",
+  "battle.hazard.ambush_trap": "埋伏陷阱",
+  "battle.tile_buff.tone_buff": "增益",
+  "battle.tile_buff.tone_debuff": "減益",
+  "battle.tile_buff.pickup_line": "{0}吃到{1}：{2}",
+  "battle.tile_buff.delta_attack": "攻擊 {0}",
+  "battle.tile_buff.delta_hp": "生命 {0}",
+  "battle.tactic_summary.label": "計謀",
+  "battle.tactic_summary.count": "計謀 {0}",
+  "battle.tactic_summary.empty": "尚未配置天賦戰法",
+  "battle.tactic_summary.list": "可用戰法（{0}）：{1}"
 }

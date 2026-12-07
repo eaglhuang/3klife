@@ -4154,5 +4154,19 @@
   "life.practice.noPerson": "ここに練習できる武将がいません。先に武将を呼んでください",
   "life.practice.quota.left": "今季の残り練習回数 {0}／{1}",
   "life.practice.quota.exhausted": "今季の練習回数は使い切りました。次の季節にどうぞ",
-  "life.practice.result.noSave": "セーブできませんでした"
+  "life.practice.result.noSave": "セーブできませんでした",
+  "battle.scene.preparing": "戦闘の準備中",
+  "battle.hazard.fire_spread": "延焼中",
+  "battle.hazard.deep_water": "深水",
+  "battle.hazard.water_push": "水流で押し流し",
+  "battle.hazard.ambush_trap": "伏兵の罠",
+  "battle.tile_buff.tone_buff": "強化",
+  "battle.tile_buff.tone_debuff": "弱体",
+  "battle.tile_buff.pickup_line": "{0}が{1}を取得：{2}",
+  "battle.tile_buff.delta_attack": "攻撃 {0}",
+  "battle.tile_buff.delta_hp": "HP {0}",
+  "battle.tactic_summary.label": "計略",
+  "battle.tactic_summary.count": "計略 {0}",
+  "battle.tactic_summary.empty": "天賦の戦法はまだ未設定",
+  "battle.tactic_summary.list": "使用可能な戦法（{0}）：{1}"
 }

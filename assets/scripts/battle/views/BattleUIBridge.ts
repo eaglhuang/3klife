@@ -718,7 +718,7 @@ export class BattleUIBridge {
     const c = this.ctx;
     const state = c.ctrl?.state;
     if (!state) return '';
-    const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel);
+    const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel, hlTranslate);
     const view = strategistHudViewOf(hudInput, state.wisdomMeter);
     c.strategistHud?.setView(view);
     this._syncSupportRow(hudInput.environmentBonus ?? '');
@@ -1466,7 +1466,7 @@ export class BattleUIBridge {
     const deltaText = tileBuffDeltaText(data.attackDelta, data.hpDelta);
     const isDebuff = tileBuffPickupIsDebuff(data.attackDelta, data.hpDelta);
     // 減益格以前也寫「吃到增益」、播增益音效；PROG-2-9411 起分開
-    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: data.buffText, attackDelta: data.attackDelta, hpDelta: data.hpDelta }));
+    this.appendLog(tileBuffPickupLogLine({ isPlayer: data.faction === Faction.Player, buffText: data.buffText, attackDelta: data.attackDelta, hpDelta: data.hpDelta, tr: hlTranslate }));
     c.boardRenderer?.playBuffConsumeBurst(data.lane, data.depth, isDebuff);
     playBattleAudio(isDebuff ? BATTLE_AUDIO_CUE.debuffGained : BATTLE_AUDIO_CUE.buffGained);
     c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, deltaText || data.buffText);
