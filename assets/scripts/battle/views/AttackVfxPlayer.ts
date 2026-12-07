@@ -29,9 +29,12 @@
  */
 import { Color, gfx, Graphics, JsonAsset, Material, Node, resources } from 'cc';
 import { AptitudeWeaponRule, buildGeneralWeaponTable, resolveGeneralWeapon, weaponByAptitude, weaponTemplateKeys } from '../shared/GeneralWeapon';
+import { CRIT_SIZE_MUL, HIT_SHAPE_DEFAULTS, impactShakeOffset } from '../shared/AttackVfxMapping';
 
 export interface AtkPalette { main: string; glow: string; core: string; accent: string }
 type Params = Record<string, number | string | AtkPalette>;
+/** 可缺欄位的數值讀取：JSON 沒填就用預設（舊資料檔照常播）。 */
+const numOr = (p: Params, k: string, fallback: number): number => typeof p[k] === 'number' && Number.isFinite(p[k] as number) ? p[k] as number : fallback;
 export interface GlowConfig {
   /** 外層暈寬 = 核心寬 × 此倍數（約 4~6） */
   outerWidthMul: number;
@@ -251,7 +254,9 @@ export class AttackVfxPlayer {
     const cfg = getAttackVfxConfig();
     if (!cfg || !isAttackVfxEnabled(cfg) || !cfg.critBurst) return false;
     attackVfxStats.crit++;
-    return this.spawn(cfg, cfg.critBurst.kind, cfg.critBurst, cfg.critBurst.palette, null, '', bx, by, bx, by, 1);
+    // 暴擊再放大（CRIT_SIZE_MUL）：閃光倍數乘上去，顏色仍用 critBurst 的金色調色盤
+    const crit = { ...cfg.critBurst, flashScale: opt(cfg.critBurst, 'flashScale', 1) * CRIT_SIZE_MUL };
+    return this.spawn(cfg, crit.kind, crit, crit.palette, null, '', bx, by, bx, by, 1);
   }
 
   /**
@@ -716,10 +721,13 @@ export class AttackVfxPlayer {
       }
       this.dot(g, f, hx, hy, num(p, 'glintSizePx') * 0.9, post); prims++; // 箭頭亮點（小）
     }
-    prims += this.flash(g, f, f.bx, f.by, (t - flight) / GL.flash.sec, opt(p, 'flashScale', 1));
+    // 釘入震顫：箭落地後命中點輕微抖動，震幅隨時間遞減（JSON impactShakePx／impactShakeSec）
+    const sh = impactShakeOffset(t - flight, numOr(p, 'impactShakePx', HIT_SHAPE_DEFAULTS.shakePx), numOr(p, 'impactShakeSec', HIT_SHAPE_DEFAULTS.shakeSec), f.seed);
+    const ix = f.bx + sh.x, iy = f.by + sh.y;
+    prims += this.flash(g, f, ix, iy, (t - flight) / GL.flash.sec, opt(p, 'flashScale', 1));
     const hk = clamp01((t - flight) / (num(p, 'durationSec') - flight));
     const nSpark = Math.min(num(p, 'sparkCount'), f.particles);
-    prims += this.burst(g, f, f.bx, f.by, hk, nSpark, num(p, 'sparkLenPx'), num(p, 'sparkWidthPx'), num(p, 'ringPx'), f.ang + Math.PI, Math.PI * 1.2);
+    prims += this.burst(g, f, ix, iy, hk, nSpark, num(p, 'sparkLenPx'), num(p, 'sparkWidthPx'), num(p, 'ringPx'), f.ang + Math.PI, Math.PI * 1.2);
     return prims;
   }
 
@@ -801,6 +809,20 @@ export class AttackVfxPlayer {
           d.fillColor = col(hex, al * dfade);
           d.circle(ox + Math.cos(a) * rr, oy + Math.sin(a) * rr * 0.6 + du * 18, sz); this.fil(d); prims++;
         }
+      }
+    }
+    // 放射塵：撞上的那一刻從衝撞點往四周噴開的塵團（一般混合，畫在揚塵的 Graphics 上）
+    const radial = Math.floor(numOr(p, 'radialDustPuffs', HIT_SHAPE_DEFAULTS.radialDustPuffs));
+    const dg2 = this.dg;
+    const ru = clamp01((u - hf) / (1 - hf));
+    if (radial > 0 && dg2 && ru > 0 && ru < 1) {
+      this.dustUsed = true;
+      const R = numOr(p, 'radialDustLenPx', HIT_SHAPE_DEFAULTS.radialDustLenPx) * easeOut(ru);
+      dg2.fillColor = col(p.dustColor as string, num(p, 'dustAlpha') * (1 - ru));
+      for (let i = 0; i < radial; i++) {
+        const a = (i / radial) * Math.PI * 2 + hash(f.seed + i) * 0.5;
+        const sz = num(p, 'dustPuffSizePx') * (0.5 + 0.6 * ru) * (0.8 + hash(f.seed + i * 3) * 0.4);
+        dg2.circle(f.bx + Math.cos(a) * R, f.by + Math.sin(a) * R * 0.6, sz); this.fil(dg2); prims++;
       }
     }
     // 命中：星形閃光＋火花＋光圈

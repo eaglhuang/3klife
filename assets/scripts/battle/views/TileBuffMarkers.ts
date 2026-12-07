@@ -29,6 +29,7 @@ import {
   type TileBuffSpawnFx,
 } from '../shared/TileBuffVfxMath';
 import { drawTileStatic, getTileBuffVfxConfig, tileBuffVfxGlyphColor } from './TileBuffVfx';
+import { TileBuffInfoCard, type TileBuffInfoLines } from './TileBuffInfoCard';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
 const ICON_RADIUS = 22;
@@ -90,6 +91,8 @@ export class TileBuffMarkers {
   private readonly avoidPool: FloatAvoidRect[] = [];
   /** 所有格子標記的地面層容器：固定在根節點最底，單位疊層排序後會送回最底（PROG-2-9708） */
   private groundLayer: Node | null = null;
+  /** 點空格子的說明小卡（PROG-2-10858）：單一節點重用 */
+  private readonly infoCard: TileBuffInfoCard;
 
   /**
    * @param getRoot 標記掛載的 UI 根節點（單位名牌同一層）
@@ -98,7 +101,22 @@ export class TileBuffMarkers {
   constructor(
     private readonly getRoot: () => Node | null,
     private readonly place: (cell: TileBuffCell, node: Node) => void,
-  ) {}
+  ) {
+    this.infoCard = new TileBuffInfoCard(() => this.getRoot(), () => this.getRoot()?.layer ?? 0);
+  }
+
+  /** 點空格子：在該格標記上方顯示說明；那格沒有標記就收起 */
+  public showInfo(cell: TileBuffCell, lines: TileBuffInfoLines): void {
+    const key = `${cell.lane},${cell.depth}`;
+    const view = this.markers.get(key);
+    if (!view || !view.root.active) { this.infoCard.hide(); return; }
+    this.infoCard.show(key, view.root.position, lines);
+  }
+
+  /** 收起說明小卡 */
+  public hideInfo(): void {
+    this.infoCard.hide();
+  }
 
   /** 依目前場上的 buff 格建立／更新／隱藏標記 */
   public sync(buffs: Iterable<TileBuffSource & TileBuffCell & { text?: string }>): void {
@@ -125,6 +143,7 @@ export class TileBuffMarkers {
     this.markers.forEach((view, key) => {
       if (active.has(key)) return;
       view.root.active = false;
+      this.infoCard.hide(key);
       this.resetSpawn(view);
       this.markers.delete(key);
       this.spare.push(view);
@@ -236,6 +255,7 @@ export class TileBuffMarkers {
   public clear(): void {
     this.markers.forEach(view => { view.root.active = false; this.resetSpawn(view); this.spare.push(view); });
     this.markers.clear();
+    this.infoCard.hide();
     for (const fly of this.flies) {
       fly.busy = false;
       fly.onArrive = null;
