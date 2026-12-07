@@ -6,7 +6,7 @@ owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-07T10:00:00+08:00
-doc_id: doc_task_3787
+doc_id: doc_task_3857
 ---
 
 # PROG-2-10889 擊殺時 SP 飛入

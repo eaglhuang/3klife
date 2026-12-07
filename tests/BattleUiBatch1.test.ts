@@ -26,10 +26,10 @@ export function createBattleUiBatch1Suite(): TestSuite {
     const suite = new TestSuite('BattleUiBatch1 (戰場 UI 第一批)');
 
     suite.test('殼戰法判定：殼（pendingEffect）為待補；已實作戰法與無綁定卡不待補', () => {
-        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-shen-wei' }), '殼戰法應待補');
+        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-hu-chi' }), '殼戰法應待補');
         assert.isFalse(isTallyCardPendingEffect({ battleSkillId: 'tally-charge' }), '已實作戰法不待補');
         assert.isFalse(isTallyCardPendingEffect({}), '沒有綁定戰法不待補');
-        assert.isTrue(resolveBattleSkillProfile('tally-shen-wei')?.pendingEffect === true);
+        assert.isTrue(resolveBattleSkillProfile('tally-hu-chi')?.pendingEffect === true);
         assert.isTrue(isBattleSkillImplemented("tally-charge"));
     });
 
