@@ -19696,5 +19696,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11099.md",
     "title": "[PROG-2-11099] 模組邊界守衛零行為修正",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3959",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11103.md",
+    "title": "[PROG-2-11103] 模組邊界守衛 ui→battle 剩餘 3 筆",
+    "category": "task"
   }
 ]
