@@ -131,18 +131,5 @@
 | `doc_task_3910` | docs/tasks/PROG-2-11011_task.md | PROG-2-11011 戰場設定面板新增「減少動態」開關 |
 | `doc_task_3911` | docs/agent-briefs/tasks/PROG/PROG-2-11029.md | [PROG-2-11029] 戰場延後事件改走暫停感知排程器 |
 | `doc_task_3916` | docs/agent-briefs/tasks/PROG/PROG-2-11042.md | [PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375） |
-| `doc_task_3921` | docs/agent-briefs/tasks/PROG/PROG-2-11033.md | [PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume |
-| `doc_task_3926` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
-| `doc_task_3929` | docs/tasks/PROG-2-11066_task.md | PROG-2-11066 基礎戰鬥手感打磨 #4／#5 |
-| `doc_task_3954` | docs/agent-briefs/tasks/PROG/PROG-2-11068.md | [PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11） |
-| `doc_task_3957` | docs/agent-briefs/tasks/PROG/PROG-2-11067.md | [PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化 |
-| `doc_task_3969` | docs/agent-briefs/tasks/PROG/PROG-2-11088.md | [PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動 |
-| `doc_task_3970` | docs/agent-briefs/tasks/PROG/PROG-2-11110.md | [PROG-2-11110] 戰場邊界傷害縮放脈衝失效修正 |
-| `doc_task_3973` | docs/agent-briefs/tasks/PROG/PROG-2-11096.md | [PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動 |
-| `doc_task_3974` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
-| `doc_task_3975` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
-| `doc_task_3976` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
-| `doc_task_3977` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
-| `doc_task_3978` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
-| `doc_task_3979` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
-| `doc_task_3980` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_3922` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
+| `doc_task_3923` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
