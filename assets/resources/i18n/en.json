@@ -255,6 +255,70 @@
   "battle.log.auto_sortie": "Auto-deploy: our general entered at {0}",
   "battle.log.sortie_at": "Our general entered at {0}",
   "battle.log.waiting_cell": "General ready to deploy, choose a cell...",
+  "battle.log.side.our_army": "Our army",
+
+  "battle.log.side.enemy_army": "Enemy army",
+
+  "battle.log.side.ours": "Ours",
+
+  "battle.log.side.enemy": "Enemy",
+
+  "battle.log.list_sep": ", ",
+
+  "battle.buff.ability_up": "stats up",
+
+  "battle.buff.control_immune": "control immune",
+
+  "battle.team_recover.heal": "{0} units healed {1} HP",
+
+  "battle.team_recover.cleanse": "Cleared {0} negative effects",
+
+  "battle.team_recover.morale": "{0} units gained morale",
+
+  "battle.team_recover.shield": "{0} units gained a shield",
+
+  "battle.team_recover.line": "{0} team recovery: {1}",
+
+  "battle.team_aura.ended": "{0} team buff ended",
+
+  "battle.team_aura.line": "{0} team buff: {1} ({2} turns)",
+
+  "battle.team_aura.attack": "ATK +{0}",
+
+  "battle.team_aura.defense": "DEF +{0}",
+
+  "battle.team_aura.dmg_reduce": "Damage reduction {0}",
+
+  "battle.team_aura.counter": "Counter rate +{0}",
+
+  "battle.team_aura.resist": "Resist +{0}",
+
+  "battle.team_aura.accuracy": "Accuracy vs. chosen troops +{0}",
+
+  "battle.team_aura.vs_debuffed": "Bonus damage vs. debuffed targets {0}",
+
+  "battle.self_burst.ended": "{0} burst ended, stats back to normal",
+
+  "battle.self_burst.line": "{0} enters burst: {1} ({2} turns)",
+
+  "battle.self_burst.attack": "ATK ×{0}",
+
+  "battle.self_burst.crit": "Crit +{0}%",
+
+  "battle.enemy_mass.ended": "{0} mass debuff lifted",
+
+  "battle.enemy_mass.line": "{0} hit by mass debuff: {1} ({2} turns)",
+
+  "battle.enemy_mass.accuracy": "Accuracy -{0}%",
+
+  "battle.enemy_mass.crit": "Crit -{0}%",
+
+  "battle.enemy_mass.attack": "ATK ×{0}",
+
+  "battle.enemy_mass.taken": "Damage taken ×{0}",
+
+  "battle.enemy_mass.dot": "-{0}% HP per turn",
+
   "battle.toast.need_general_first": "Finish deploying your general first",
   "battle.hud.deploy_done": "Deployment done. Deploy more or end the turn.",
   "battle.hud.deploy_progress": "Deployed {0}/{1}. Deploy more or end the turn.",

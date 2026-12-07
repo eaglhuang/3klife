@@ -13,7 +13,7 @@
 export type BattleLabelTranslate = (key: string, zh: string, ...args: (string | number)[]) => string;
 
 /** 預設翻譯：不查語系，只代入 {0}{1}… 佔位符，回繁中。 */
-const identityTranslate: BattleLabelTranslate = (_key, zh, ...args) =>
+export const identityTranslate: BattleLabelTranslate = (_key, zh, ...args) =>
   zh.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
 
 const EXACT_LABELS: Readonly<Record<string, readonly [string, string]>> = {

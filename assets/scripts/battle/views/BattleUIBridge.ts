@@ -1418,25 +1418,25 @@ export class BattleUIBridge {
   /** 自身爆發開始／結束寫進戰報（SYS-SKILL-ULT-0001）；爆發 icon 待美術 */
   /** 團隊回復結算寫進戰報並刷新血條與狀態 icon（SYS-SKILL-ULT-0003） */
   private _onTeamRecovered(data: TeamRecoveredEvent): void {
-    const text = teamRecoverNoticeText(data, data.faction === Faction.Player);
+    const text = teamRecoverNoticeText(data, data.faction === Faction.Player, hlTranslate);
     if (text) this.appendLog(text);
     this.refreshBattleViews();
   }
 
   /** 敵方全體減益開始／結束寫進戰報（SYS-SKILL-ULT-0004） */
   private _onMassDebuffChanged(data: EnemyMassDebuffChangedEvent): void {
-    this.appendLog(enemyMassDebuffNoticeText(data, data.faction === Faction.Player));
+    this.appendLog(enemyMassDebuffNoticeText(data, data.faction === Faction.Player, hlTranslate));
     this.refreshBattleViews();
   }
 
   /** 全隊增益開始／結束寫進戰報（SYS-SKILL-ULT-0002） */
   private _onTeamAuraChanged(data: TeamAuraChangedEvent): void {
-    this.appendLog(teamAuraNoticeText(data, data.faction === Faction.Player));
+    this.appendLog(teamAuraNoticeText(data, data.faction === Faction.Player, hlTranslate));
     this.refreshBattleViews();
   }
 
   private _onSelfBurstChanged(data: SelfBurstChangedEvent): void {
-    this.appendLog(selfBurstNoticeText(data, data.faction === Faction.Player));
+    this.appendLog(selfBurstNoticeText(data, data.faction === Faction.Player, hlTranslate));
     this.refreshBattleViews();
   }
 
