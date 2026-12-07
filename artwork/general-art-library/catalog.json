@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-07",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -2455,13 +2455,13 @@
             "version": "0003",
             "file": "avatars/bao_san_niang__鮑三娘__avatar_0003.png",
             "status": "review-pending",
-            "sha256": "7e327e7034f5e7d483ab6d86a7179a234b524362a8184031d4088ba1d6dcf593",
+            "sha256": "4337ebce5dd584aadb27439e53bd5db6a283e871a9135817a675a7a6be1b5302",
             "canvas": "256x256 RGBA",
             "sourceStandingVersion": "0002",
             "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
             "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
-            "method": "imagegen bust refinement from approved standing design; uniform resize; transparent background",
-            "qc": "250px 縮圖確認頭冠完整、頭部置中、肩甲可見；畫面止於胸甲底線，不含腰腹與腰帶。"
+            "method": "pure crop from approved standing_0002; weapon-only alpha removal; no person redraw",
+            "qc": "半身像由 standing_0002 純裁切；僅將頭肩框內兵器像素轉為透明，人物像素未重畫。250px 縮圖確認髮型、頭飾完整且頭部置中。"
           }
         ]
       },
@@ -2480,13 +2480,13 @@
             "version": "0003",
             "file": "small_avatars/bao_san_niang__鮑三娘__small_avatar_0003.png",
             "status": "review-pending",
-            "sha256": "d33e6d06b9e37b529d4d19fd9911851c71ec48ac3a1091762cf66848b39f7f9a",
+            "sha256": "62fe11807760aea816610a8ac3ab6e585943008e844ba3fb288b755aa11578ab",
             "canvas": "256x256 RGBA",
             "sourceStandingVersion": "0002",
             "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
             "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
-            "method": "imagegen portrait variant based on standing v0002; uniform resize to 256x256; transparent RGBA",
-            "qc": "250px 縮圖檢視：頭部置中、三分之四側轉且視線朝向觀者；冠飾完整，取景停在肩線附近。"
+            "method": "pure crop from approved standing_0002; weapon-only alpha removal; no person redraw",
+            "qc": "大頭像由 standing_0002 純裁切；僅將頭肩框內兵器像素轉為透明，人物像素未重畫。250px 縮圖確認完整髮型與頭部置中。"
           }
         ]
       }
