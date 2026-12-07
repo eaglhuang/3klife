@@ -28,7 +28,7 @@ import { BattleUIBridge } from './BattleUIBridge';
 import { DuelChallengeFallback } from './DuelChallengeFallback';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
 import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
-import { setEnemyTurnPlayback } from './BattleTimeScale';
+import { setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { duelLogType } from '../../core/systems/DailyNewsEngine';
 import type { BattleResult } from '../BattleTypes';

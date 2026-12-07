@@ -19,7 +19,7 @@ import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLi
 import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
 import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
-import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from './BattleTimeScale';
+import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
