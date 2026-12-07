@@ -19756,5 +19756,11 @@
     "path": "docs/tasks/PROG-2-11092_task.md",
     "title": "PROG-2-11092 戰場結算窗演出補強",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3993",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11099.md",
+    "title": "[PROG-2-11099] 模組邊界守衛零行為修正",
+    "category": "task"
   }
 ]
