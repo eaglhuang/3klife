@@ -19552,5 +19552,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10856.md",
     "title": "[PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3858",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10972.md",
+    "title": "[PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知",
+    "category": "task"
   }
 ]
