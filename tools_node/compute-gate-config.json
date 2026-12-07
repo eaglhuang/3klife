@@ -26,6 +26,17 @@
       "description": "確保所有文字檔為 UTF-8 without BOM"
     },
     {
+      "id": "life-i18n",
+      "label": "生活圈四語系完整性",
+      "cmd": "node",
+      "args": [
+        "tools_node/check-life-i18n.js"
+      ],
+      "priority": 2,
+      "failAction": "block",
+      "description": "生活圈鍵缺鍵／未翻譯／佔位符／禁用字樣／簡繁混用／重複鍵"
+    },
+    {
       "id": "ui-spec-contract",
       "label": "UI Spec 三層契約驗證",
       "cmd": "node",
@@ -296,6 +307,7 @@
       "gates": [
         "ts-syntax",
         "encoding",
+        "life-i18n",
         "eslint-rules",
         "ui-spec-contract",
         "general-detail-ui",
