@@ -257,6 +257,70 @@
   "battle.log.auto_sortie": "自動代打：我方武將出陣至 {0}",
   "battle.log.sortie_at": "我方武將出陣至 {0}",
   "battle.log.waiting_cell": "武將準備出陣，等待選擇位置...",
+  "battle.log.side.our_army": "我軍",
+
+  "battle.log.side.enemy_army": "敵軍",
+
+  "battle.log.side.ours": "我方",
+
+  "battle.log.side.enemy": "敵方",
+
+  "battle.log.list_sep": "、",
+
+  "battle.buff.ability_up": "能力提升",
+
+  "battle.buff.control_immune": "免控",
+
+  "battle.team_recover.heal": "{0} 支部隊回復 {1} HP",
+
+  "battle.team_recover.cleanse": "解除 {0} 個負面狀態",
+
+  "battle.team_recover.morale": "{0} 支部隊士氣提升",
+
+  "battle.team_recover.shield": "{0} 支部隊獲得護盾",
+
+  "battle.team_recover.line": "{0}團隊回復：{1}",
+
+  "battle.team_aura.ended": "{0}全隊增益結束",
+
+  "battle.team_aura.line": "{0}全隊增益：{1}（{2} 回合）",
+
+  "battle.team_aura.attack": "攻擊 +{0}",
+
+  "battle.team_aura.defense": "防禦 +{0}",
+
+  "battle.team_aura.dmg_reduce": "減傷 {0}",
+
+  "battle.team_aura.counter": "反擊率 +{0}",
+
+  "battle.team_aura.resist": "抗性 +{0}",
+
+  "battle.team_aura.accuracy": "指定兵種命中 +{0}",
+
+  "battle.team_aura.vs_debuffed": "對負面狀態目標增傷 {0}",
+
+  "battle.self_burst.ended": "{0}爆發結束，能力回復原狀",
+
+  "battle.self_burst.line": "{0}進入爆發：{1}（{2} 回合）",
+
+  "battle.self_burst.attack": "攻擊 ×{0}",
+
+  "battle.self_burst.crit": "暴擊 +{0}%",
+
+  "battle.enemy_mass.ended": "{0}全體減益解除",
+
+  "battle.enemy_mass.line": "{0}全體受減益：{1}（{2} 回合）",
+
+  "battle.enemy_mass.accuracy": "命中 -{0}%",
+
+  "battle.enemy_mass.crit": "暴擊 -{0}%",
+
+  "battle.enemy_mass.attack": "攻擊 ×{0}",
+
+  "battle.enemy_mass.taken": "易傷 ×{0}",
+
+  "battle.enemy_mass.dot": "每回合 -{0}% HP",
+
   "battle.toast.need_general_first": "請先完成武將出陣",
   "battle.hud.deploy_done": "部署完成，可繼續部署或按結束回合",
   "battle.hud.deploy_progress": "已部署 {0}/{1}，可繼續部署或按結束回合",

@@ -19732,5 +19732,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11094.md",
     "title": "[PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3982",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11097.md",
+    "title": "[PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句）",
+    "category": "task"
   }
 ]

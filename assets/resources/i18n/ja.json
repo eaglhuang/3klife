@@ -245,6 +245,70 @@
   "battle.log.auto_sortie": "自動代打：味方武将が {0} に出陣",
   "battle.log.sortie_at": "味方武将が {0} に出陣",
   "battle.log.waiting_cell": "武将は出陣準備中。配置するマスを選んでください…",
+  "battle.log.side.our_army": "味方軍",
+
+  "battle.log.side.enemy_army": "敵軍",
+
+  "battle.log.side.ours": "味方",
+
+  "battle.log.side.enemy": "敵方",
+
+  "battle.log.list_sep": "、",
+
+  "battle.buff.ability_up": "能力上昇",
+
+  "battle.buff.control_immune": "状態異常無効",
+
+  "battle.team_recover.heal": "{0}部隊が{1} HP回復",
+
+  "battle.team_recover.cleanse": "デバフ{0}件を解除",
+
+  "battle.team_recover.morale": "{0}部隊の士気上昇",
+
+  "battle.team_recover.shield": "{0}部隊が護盾を獲得",
+
+  "battle.team_recover.line": "{0}・全体回復：{1}",
+
+  "battle.team_aura.ended": "{0}の全体強化が終了",
+
+  "battle.team_aura.line": "{0}の全体強化：{1}（{2}ターン）",
+
+  "battle.team_aura.attack": "攻撃 +{0}",
+
+  "battle.team_aura.defense": "防御 +{0}",
+
+  "battle.team_aura.dmg_reduce": "被ダメ軽減 {0}",
+
+  "battle.team_aura.counter": "反撃率 +{0}",
+
+  "battle.team_aura.resist": "耐性 +{0}",
+
+  "battle.team_aura.accuracy": "指定兵種の命中 +{0}",
+
+  "battle.team_aura.vs_debuffed": "デバフ中の敵への与ダメ増加 {0}",
+
+  "battle.self_burst.ended": "{0}の爆発が終了、能力は元に戻った",
+
+  "battle.self_burst.line": "{0}が爆発状態に：{1}（{2}ターン）",
+
+  "battle.self_burst.attack": "攻撃 ×{0}",
+
+  "battle.self_burst.crit": "クリティカル +{0}%",
+
+  "battle.enemy_mass.ended": "{0}の全体弱体が解除",
+
+  "battle.enemy_mass.line": "{0}に全体弱体：{1}（{2}ターン）",
+
+  "battle.enemy_mass.accuracy": "命中 -{0}%",
+
+  "battle.enemy_mass.crit": "クリティカル -{0}%",
+
+  "battle.enemy_mass.attack": "攻撃 ×{0}",
+
+  "battle.enemy_mass.taken": "被ダメ ×{0}",
+
+  "battle.enemy_mass.dot": "毎ターン -{0}% HP",
+
   "battle.toast.need_general_first": "先に武将の出陣を完了してください",
   "battle.hud.deploy_done": "配置完了。さらに配置するか、ターン終了を押してください",
   "battle.hud.deploy_progress": "配置済み {0}/{1}。さらに配置するか、ターン終了を押してください",

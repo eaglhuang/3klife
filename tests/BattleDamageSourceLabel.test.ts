@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { battleDamageSourceLabel, battleEndLogLine, battleCellLabel } from '../assets/scripts/battle/shared/BattleDamageSourceLabel';
+import { teamRecoverNoticeText, type TeamRecoveredEvent } from '../assets/scripts/battle/shared/TeamRecover';
 
 function read(relative: string): string {
     return fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
@@ -135,6 +136,41 @@ export function createBattleDamageSourceLabelSuite(): TestSuite {
         const turnFlow = read('assets/scripts/battle/views/TurnFlowManager.ts');
         assert.isTrue(turnFlow.includes("battleTr('battle.toast.need_general_first'"));
         assert.isTrue(turnFlow.includes("battleTr('battle.hud.deploy_progress'"));
+    });
+
+    suite.test('第三批戰報句（團隊回復、全隊增益、自身爆發、全體減益）四語系齊全、佔位符一致，純邏輯檔收 tr（PROG-2-11097）', () => {
+        const keys = [
+            'battle.log.side.our_army', 'battle.log.side.enemy_army', 'battle.log.side.ours', 'battle.log.side.enemy',
+            'battle.log.list_sep', 'battle.buff.ability_up', 'battle.buff.control_immune',
+            'battle.team_recover.heal', 'battle.team_recover.cleanse', 'battle.team_recover.morale',
+            'battle.team_recover.shield', 'battle.team_recover.line',
+            'battle.team_aura.ended', 'battle.team_aura.line', 'battle.team_aura.attack', 'battle.team_aura.defense',
+            'battle.team_aura.dmg_reduce', 'battle.team_aura.counter', 'battle.team_aura.resist',
+            'battle.team_aura.accuracy', 'battle.team_aura.vs_debuffed',
+            'battle.self_burst.ended', 'battle.self_burst.line', 'battle.self_burst.attack', 'battle.self_burst.crit',
+            'battle.enemy_mass.ended', 'battle.enemy_mass.line', 'battle.enemy_mass.accuracy', 'battle.enemy_mass.crit',
+            'battle.enemy_mass.attack', 'battle.enemy_mass.taken', 'battle.enemy_mass.dot',
+        ];
+        assert.isTrue(keys.length <= 40);
+        const locale = (lang: string): Record<string, string> =>
+            JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/i18n', `${lang}.json`), 'utf8'));
+        const zh = locale('zh-TW');
+        const placeholders = (text: string) => (text.match(/\{\d+\}/g) ?? []).sort().join(',');
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = locale(lang);
+            for (const key of keys) {
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${lang} 缺 ${key}`);
+                assert.equals(placeholders(zh[key]), placeholders(dict[key]), `${lang} ${key} 佔位符不一致`);
+            }
+        }
+        const tr = (key: string, _zh: string, ...args: (string | number)[]) => `[${key}:${args.join(',')}]`;
+        const event = { faction: 'p', ultimateId: 'x', outcomes: [{ healed: 5, cleansed: [], moraleGained: 0, shield: 0 }] } as unknown as TeamRecoveredEvent;
+        const line = teamRecoverNoticeText(event, true, tr);
+        assert.isTrue(line.startsWith('[battle.team_recover.line:'));
+        assert.isTrue(line.includes('[battle.team_recover.heal:1,5]'));
+        const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
+        assert.isTrue(bridge.includes('teamRecoverNoticeText(data, data.faction === Faction.Player, hlTranslate)'));
+        assert.isTrue(bridge.includes('enemyMassDebuffNoticeText(data, data.faction === Faction.Player, hlTranslate)'));
     });
 
     return suite;
