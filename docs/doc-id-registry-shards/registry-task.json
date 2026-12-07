@@ -19792,5 +19792,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4010",
+    "path": "docs/tasks/PROG-2-11120_task.md",
+    "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
+    "category": "task"
   }
 ]
