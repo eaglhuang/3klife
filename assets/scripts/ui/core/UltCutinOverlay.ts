@@ -11,7 +11,8 @@
  * Unity 對照：像一個 Timeline Director 掛在全螢幕 Canvas 上，Time.unscaledDeltaTime 驅動。
  */
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
-import { OUTRO_FLASH_AREA_RATIO, createCutinPlayer, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
+import { createCutinPlayer, flashAreaRatio, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
 import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
@@ -396,15 +397,11 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const burstSize = viewH;
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
   const flash = new Map<string, Solid>();
-  // 收尾閃光色若不與分鏡閃光共用，只畫中央一塊（不整屏淺藍，PROG-2-10912）
-  const outroKey = flashColorKey(config.outro.flashColor ?? [0.86, 0.94, 1]);
+  // 閃光層一律只畫中央一塊（PROG-2-10912 收尾、PROG-2-11034 入場分鏡），不整屏
   const panelKeys = new Set(config.panels.map((p) => flashColorKey(p.flashColor ?? [1, 1, 1])));
   for (const color of collectFlashColors(config)) {
-    const k = flashColorKey(color);
-    const partial = k === outroKey && !panelKeys.has(k);
-    const solid = partial
-      ? makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW * OUTRO_FLASH_AREA_RATIO, viewH * OUTRO_FLASH_AREA_RATIO, 0.5)
-      : makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW, viewH, 0.5);
+    const ratio = flashAreaRatio(panelKeys.has(flashColorKey(color)));
+    const solid = makeSolid(`${ULT_CUTIN_NODE}Flash`, layer, viewW * ratio, viewH * ratio, 0.5);
     solid.paint(toColor(color));
     flash.set(flashColorKey(color), solid);
   }
@@ -510,6 +507,7 @@ export function playUltCutin(args: UltCutinPlayArgs): Promise<UltCutinOutcome> {
     try {
       player = createCutinPlayer(args.config, {
         mode: args.mode,
+        reduceMotion: loadReduceMotionPref(),
         hasImage: (key) => !!args.frames(key),
         onPauseRequest: args.onPauseRequest,
         onResumeRequest: args.onResumeRequest,

@@ -19672,5 +19672,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11029.md",
     "title": "[PROG-2-11029] 戰場延後事件改走暫停感知排程器",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3915",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
+    "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
+    "category": "task"
   }
 ]

@@ -18,6 +18,25 @@ export const BURST_OUTRO_ALPHA_START = 0.6;
 export const BURST_OUTRO_FLASH_PEAK = 0.25;
 /** 收尾閃光矩形佔整屏寬、高的比例（0.55 × 0.55 約 30% 面積，< 40%） */
 export const OUTRO_FLASH_AREA_RATIO = 0.55;
+/** 入場分鏡閃白峰值上限（PROG-2-11034）：實錄整屏約 88% 純白，改成柔和一抹；分鏡設定檔 flashPeak 超過就夾到這裡 */
+export const INTRO_FLASH_PEAK = 0.3;
+/** 入場分鏡閃白矩形佔整屏寬、高的比例（0.6 × 0.6 = 36% 面積，任一幀純白占比理論上限 < 40%） */
+export const INTRO_FLASH_AREA_RATIO = 0.6;
+/** 入場分鏡閃白漸入佔整段閃光的比例（先漸亮再漸隱，不是第一幀就最亮） */
+export const INTRO_FLASH_RISE_RATIO = 0.25;
+/** 減少動態（loadReduceMotionPref）時入場閃白峰值的倍率：0.3 × 0.4 = 0.12，只留微光 */
+export const REDUCE_MOTION_FLASH_SCALE = 0.4;
+
+/** 閃光層面積比例：分鏡用色走入場比例，只有收尾用的色走收尾比例（取較大者，共用色以分鏡為準） */
+export function flashAreaRatio(usedByPanel: boolean): number {
+  return usedByPanel ? Math.max(INTRO_FLASH_AREA_RATIO, OUTRO_FLASH_AREA_RATIO) : OUTRO_FLASH_AREA_RATIO;
+}
+
+/** 入場分鏡閃白的實際峰值：設定值夾到上限，減少動態再縮小 */
+export function introFlashPeak(configured: number | undefined, reduceMotion: boolean): number {
+  const peak = Math.min(configured ?? INTRO_FLASH_PEAK, INTRO_FLASH_PEAK);
+  return reduceMotion ? peak * REDUCE_MOTION_FLASH_SCALE : peak;
+}
 /** 收尾爆光淡出指數：越大越快淡掉（原 0.65 尾段仍很亮） */
 export const BURST_OUTRO_FADE_POW = 1.2;
 
@@ -179,6 +198,8 @@ export interface CutinSample {
 
 export interface CutinPlayerOptions {
   mode?: PlaybackMode;
+  /** 減少動態：入場閃白峰值再縮小（見 REDUCE_MOTION_FLASH_SCALE） */
+  reduceMotion?: boolean;
   seed?: number;
   onEnd?: () => void;
   /** Request only — this core never pauses the battle itself. */
@@ -250,11 +271,16 @@ function applyEase(kind: ZoomEase | undefined, t: number): number {
   }
 }
 
-function flashAlphaAt(local: number, frames: number, fps: number, peak: number, scale: number): number {
+function flashAlphaAt(local: number, frames: number, fps: number, peak: number, scale: number, riseRatio = 0): number {
   if (frames <= 0) return 0;
   const raw = frames / fps;
   const dur = Math.max(Math.min(raw, MIN_FLASH_S), raw * scale);
   if (local < 0 || local >= dur) return 0;
+  const rise = dur * riseRatio;
+  if (rise > 0) {
+    if (local < rise) return peak * (local / rise);
+    return peak * (1 - (local - rise) / (dur - rise)) ** 0.7;
+  }
   return peak * (1 - local / dur) ** 0.7;
 }
 
@@ -735,11 +761,11 @@ export class CutinPlayer {
       const sh = shakeOffset(local, p.shakeFrames ?? 0, p.shakeAmp ?? 0, this.fps, this.seed + stage.sourceIndex, stage.timeScale);
       shakeX = sh.x;
       shakeY = sh.y;
-      const peak = p.flashPeak ?? 0.9;
+      const peak = introFlashPeak(p.flashPeak, this.opts.reduceMotion === true);
       flashColor = p.flashColor ?? WHITE;
-      flashA = flashAlphaAt(local, p.flashFrames ?? 0, this.fps, peak, stage.timeScale);
+      flashA = flashAlphaAt(local, p.flashFrames ?? 0, this.fps, peak, stage.timeScale, INTRO_FLASH_RISE_RATIO);
       if ((p.transition ?? "cut") === "flash" && (p.flashFrames ?? 0) <= 0) {
-        flashA = Math.max(flashA, flashAlphaAt(local, 3, this.fps, peak, stage.timeScale));
+        flashA = Math.max(flashA, flashAlphaAt(local, 3, this.fps, peak, stage.timeScale, INTRO_FLASH_RISE_RATIO));
       }
 
       // fadeIn is specified in speed=1 seconds; convert with timeScale

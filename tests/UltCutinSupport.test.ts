@@ -9,7 +9,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { BURST_OUTRO_FLASH_PEAK, OUTRO_FLASH_AREA_RATIO } from '../assets/scripts/shared/cutin/cutinCore';
+import { BURST_OUTRO_FLASH_PEAK, INTRO_FLASH_AREA_RATIO, INTRO_FLASH_PEAK, OUTRO_FLASH_AREA_RATIO, REDUCE_MOTION_FLASH_SCALE, flashAreaRatio, introFlashPeak } from '../assets/scripts/shared/cutin/cutinCore';
 import {
     CUTIN_INDEX_PATH,
     CutinReplayTracker,
@@ -202,13 +202,48 @@ export function createUltCutinSupportSuite(): TestSuite {
         assert.isTrue(maxOutro > 0.1, `收尾仍須有可見點綴 ${maxOutro}`);
     });
 
-    suite.test('閃光設計值：收尾峰值 0.25、範圍 < 40% 整屏、入場分鏡白閃峰值 <= 0.35', () => {
+    suite.test('閃光設計值：收尾峰值 0.25、範圍 < 40% 整屏、入場分鏡白閃峰值 <= 0.3', () => {
         assert.equals(BURST_OUTRO_FLASH_PEAK, 0.25);
         assert.isTrue(OUTRO_FLASH_AREA_RATIO * OUTRO_FLASH_AREA_RATIO < 0.4);
         const cfg = buildPlaceholderCutinConfig('g', '某將');
-        for (const p of cfg.panels) assert.isTrue((p.flashPeak ?? 0.9) <= 0.35);
+        for (const p of cfg.panels) assert.isTrue((p.flashPeak ?? 0.9) <= INTRO_FLASH_PEAK);
         const zy = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'ult-cutin', 'zhao_yun.json'), 'utf8'));
-        for (const p of zy.panels) if (p.flashFrames) assert.isTrue(p.flashPeak <= 0.4);
+        for (const p of zy.panels) if (p.flashFrames) assert.isTrue(p.flashPeak <= INTRO_FLASH_PEAK);
+    });
+
+    suite.test('入場分鏡閃白（PROG-2-11034）：峰值夾到 0.3、只畫中央、面積上限 < 40%、先漸入再漸隱、減少動態更低', () => {
+        assert.equals(INTRO_FLASH_PEAK, 0.3);
+        // 閃光矩形佔比：任一幀純白占比理論上限 = 面積比 × 峰值前提下最差情形（全不透明）也 < 40%
+        for (const used of [true, false]) {
+            const r = flashAreaRatio(used);
+            assert.isTrue(r * r < 0.4, `面積比 ${r}`);
+        }
+        assert.isTrue(INTRO_FLASH_AREA_RATIO * INTRO_FLASH_AREA_RATIO < 0.4);
+        // 設定值 0.9 也會被夾到上限；減少動態再縮小
+        assert.equals(introFlashPeak(0.9, false), INTRO_FLASH_PEAK);
+        assert.isTrue(Math.abs(introFlashPeak(0.9, true) - INTRO_FLASH_PEAK * REDUCE_MOTION_FLASH_SCALE) < 1e-9);
+        assert.isTrue(introFlashPeak(undefined, true) < introFlashPeak(undefined, false));
+        // 在播放器取樣：分鏡階段閃光不超過峰值；第一刻不是最亮（漸入）；減少動態峰值更低
+        const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'ult-cutin', 'zhao_yun.json'), 'utf8'));
+        const peakOf = (reduceMotion: boolean): { max: number; first: number } => {
+            const player = createCutinPlayer(cfg, { mode: 'full', reduceMotion });
+            let max = 0;
+            let first = -1;
+            for (let t = 0; t <= player.duration; t += 1 / 240) {
+                const smp = player.sample(t);
+                if (smp.phase !== 'panel' || smp.flashAlpha <= 0) continue;
+                if (first < 0) first = smp.flashAlpha;
+                max = Math.max(max, smp.flashAlpha);
+            }
+            return { max, first };
+        };
+        const normal = peakOf(false);
+        const reduced = peakOf(true);
+        assert.isTrue(normal.max <= INTRO_FLASH_PEAK + 1e-9, `峰值 ${normal.max}`);
+        assert.isTrue(normal.max > 0.15, `仍有可見閃光 ${normal.max}`);
+        assert.isTrue(normal.first < normal.max * 0.5, `應漸入 first=${normal.first}`);
+        assert.isTrue(reduced.max <= INTRO_FLASH_PEAK * REDUCE_MOTION_FLASH_SCALE + 1e-9);
+        assert.isTrue(reduced.max < normal.max);
     });
 
     suite.test('半身像版面：入場起點在畫面右側外，定位後偏右、等比例、不超出高寬上限（PROG-2-10880）', () => {
