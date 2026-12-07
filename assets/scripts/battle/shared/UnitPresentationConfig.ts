@@ -185,7 +185,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
 const SOLDIER_ART: Record<string, { name: string; attack: number; bow?: boolean }> = {
   pikeman: { name: 'spear', attack: 1 }, archer: { name: 'bow', attack: 1.2, bow: true },
   shield: { name: 'shield', attack: 0.9 }, infantry: { name: 'infantry', attack: 1 },
-  engineer: { name: 'engineer', attack: 1 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
+  engineer: { name: 'engineer', attack: 1.15 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
   elite_infantry: { name: 'elite_infantry', attack: 1 }, elite_shield: { name: 'elite_shield', attack: 1 },
 };
 /** 虎符卡目錄 id（tacticId）對應的精銳外觀；底兵種不符時不套用。 */

@@ -19692,7 +19692,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3932",
+    "id": "doc_task_3929",
+    "path": "docs/tasks/PROG-2-11066_task.md",
+    "title": "PROG-2-11066 基礎戰鬥手感打磨 #4／#5",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3956",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11072.md",
     "title": "[PROG-2-11072] 小兵攻擊差異化（程式端）",
     "category": "task"

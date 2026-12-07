@@ -1,7 +1,7 @@
 {
   "_comment": "PROG-2-11072：小兵攻擊檔案（資料驅動）。profiles＝攻擊變體（style 沿用 AttackStyle 的特效／命中火花、clip 為 Spine 分動作名、timeScale 為動畫倍率、impactSec 為命中秒數、sfxCue 為出手音鍵、sfxVolume 為音量倍率、volleys 為首發之後的連發偏移秒數）。byTroop＝兵種預設變體；byTemplate＝虎符模板（tacticId）專屬變體，底兵種要相符才套用。halberd＝大戟士揮擊／刺擊交替規則。cavalryLooks＝騎兵系依虎符模板的染色與揚塵色。素材動作長度（秒）：attack_slash 1.0、attack_spear 1.0、attack_shield 0.9、attack_bow 1.2；timeScale 要讓 動作長度／timeScale 不超過交鋒動作長度，否則收招被截斷。TroopAttackProfile.ts 內有同內容預設值（測試會比對）。",
   "profiles": {
-    "engineer_smash": { "style": "shield", "clip": "attack_shield", "timeScale": 0.9, "impactSec": 0.39, "sfxCue": "unit-attack-hammer", "sfxVolume": 1.1, "volleys": [] },
+    "engineer_smash": { "style": "slash", "clip": "attack_slash", "timeScale": 0.88, "impactSec": 0.48, "sfxCue": "unit-attack-hammer", "sfxVolume": 1.1, "volleys": [] },
     "medic_poke": { "style": "thrust", "clip": "attack_spear", "timeScale": 1.25, "impactSec": 0.32, "sfxCue": "unit-attack-staff", "sfxVolume": 0.85, "volleys": [] },
     "navy_sweep": { "style": "slash", "clip": "attack_slash", "timeScale": 1, "impactSec": 0.42, "sfxCue": "unit-attack-oar", "sfxVolume": 1, "volleys": [] },
     "elite_infantry_cleave": { "style": "slash", "clip": "attack_slash", "timeScale": 1.15, "impactSec": 0.37, "sfxCue": "unit-attack-common", "sfxVolume": 1.15, "volleys": [] },

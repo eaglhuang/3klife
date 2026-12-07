@@ -57,7 +57,7 @@ export interface TroopAttackConfig {
 
 export const DEFAULT_TROOP_ATTACK_CONFIG: TroopAttackConfig = {
   profiles: {
-    engineer_smash: { style: 'shield', clip: 'attack_shield', timeScale: 0.9, impactSec: 0.39, sfxCue: 'unit-attack-hammer', sfxVolume: 1.1, volleys: [] },
+    engineer_smash: { style: 'slash', clip: 'attack_slash', timeScale: 0.88, impactSec: 0.48, sfxCue: 'unit-attack-hammer', sfxVolume: 1.1, volleys: [] },
     medic_poke: { style: 'thrust', clip: 'attack_spear', timeScale: 1.25, impactSec: 0.32, sfxCue: 'unit-attack-staff', sfxVolume: 0.85, volleys: [] },
     navy_sweep: { style: 'slash', clip: 'attack_slash', timeScale: 1, impactSec: 0.42, sfxCue: 'unit-attack-oar', sfxVolume: 1, volleys: [] },
     elite_infantry_cleave: { style: 'slash', clip: 'attack_slash', timeScale: 1.15, impactSec: 0.37, sfxCue: 'unit-attack-common', sfxVolume: 1.15, volleys: [] },

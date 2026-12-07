@@ -49,7 +49,10 @@ export function createTroopAttackProfileSuite(): TestSuite {
     // 五者的「動作＋命中秒＋音鍵」組合兩兩不同
     const sig = Object.values(plans).map(p => `${p.clip}|${p.timeScale}|${p.impactSec}|${p.sfxCue}`);
     assert.equal(new Set(sig).size, 5, sig.join('\n'));
-    assert.equal(plans.engineer.clip, 'attack_shield');
+    // 工兵錘子掛在 weapon 骨：只有揮砍會往前下砸（借盾擊時錘子只後仰），靠放慢、晚命中、錘擊聲與步兵區分
+    assert.equal(plans.engineer.clip, 'attack_slash');
+    assert.ok(plans.engineer.timeScale < 1 && plans.engineer.impactSec > plans.infantry.impactSec);
+    assert.ok(1 / plans.engineer.timeScale <= troopSpineConfig(TroopType.Engineer).clips.attack.duration, '放慢後收招不可被截斷');
     assert.equal(plans.medic.clip, 'attack_spear');
     assert.ok(plans.medic.impactSec < plans.engineer.impactSec, '醫護點刺前搖短、工兵重砸前搖長');
     assert.ok(plans.elite.impactSec < plans.infantry.impactSec, '陷陣營出手更俐落');
@@ -205,7 +208,7 @@ export function createTroopAttackProfileSuite(): TestSuite {
     assert.equal(resolveAttackPlan(TroopType.Engineer).sfxCue, attackSfxFor(TroopType.Archer), 'sfxCue 為 null 退回該風格代表兵種的音');
     assert.equal(resolveAttackPlan(TroopType.Medic).clip, 'attack_slash', '資料沒列的兵種走舊行為');
     setTroopAttackConfig(null);
-    assert.equal(resolveAttackPlan(TroopType.Engineer).clip, 'attack_shield');
+    assert.equal(resolveAttackPlan(TroopType.Engineer).clip, 'attack_slash');
     assert.ok(existsSync(join(__dirname, '../assets/resources/data/troop-attack-profiles.json')));
   });
 
