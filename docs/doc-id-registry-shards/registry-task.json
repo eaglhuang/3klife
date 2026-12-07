@@ -19590,7 +19590,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3875",
+    "id": "doc_task_3872",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10965.md",
+    "title": "[PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3881",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10971.md",
     "title": "[PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)）",
     "category": "task"
