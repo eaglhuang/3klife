@@ -31,6 +31,8 @@ export interface LifeGood {
     grainValue: number;
     /** 食物類成品才有；有此欄位即視為食物成品（FoodProduct.kind = 'food'）。 */
     defaultFoodMode?: FoodModeId;
+    /** 各語系顯示名（成品表內建）；測試工具面板用 */
+    name?: Readonly<Record<string, string>>;
 }
 
 export interface ProductStockConfig {

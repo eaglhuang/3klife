@@ -75,6 +75,8 @@ CHROME_PATH=<chrome 路徑> node tools_node/playtest-flow.js --url <網址> --st
 | `15b-life-debt-badge` | 以文字比對「欠薪／欠款／拖欠／薪俸」，只記錄 | zh-TW.json 有 `ui.payroll.*`（如「欠薪：{0}，忠誠各 −{1}」「欠薪 {0} 季」「快離職」）；欠薪徽章點擊會顯示 `ui.payroll.badge.help` 白話說明 | 永不失敗（只記錄） |
 | `15b-life-back-lobby` | 點「回大廳／返回大廳」直到場景為 `LobbyScene` | `life.entry.back`、`life.street.back`、`life.panel.backToLobby` | 仍不在大廳 → 失敗 |
 
+C4（`15b-life-grocery-buy` 前置）：雜貨鋪要有成品可賣。無頭流程若手上沒有成品，可在網址帶 `?dev=1` 開測試工具，呼叫 `window.__dev.grantGoods(itemId, n)` 發放（`itemId` 為成品 id 或 `ITEM_GOOD_*`，`n` 為 1～20 的整數）。發放走共用庫房 API `item.grant`（來源 REWARD），與正式成品入庫相同；正式網址沒有 `?dev=1` 時 `window.__dev` 不存在。面板的「生活成品」區也可點 +1／+5／+20 發放。
+
 截圖檔名：`<tag>-15b-life-enter.png`、`<tag>-15b-guide-step1.png`、`<tag>-15b-grocery-front.png`、`<tag>-15b-grocery-result.png`、`<tag>-15b-market.png`，回大廳失敗時另存 `<tag>-15b-life-back-failed.png`。
 | `battle-hud` | 戰場出陣後 | 找計謀鈕 `BtnTactics`（或文字「計謀」），記錄位置、點開面板並截圖 | DeployPanel.ts、action-command-main.json |
 
