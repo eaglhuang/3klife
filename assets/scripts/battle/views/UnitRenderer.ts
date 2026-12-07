@@ -12,6 +12,7 @@ import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
+import { battleTr } from "./BattleTr";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import {
   _decorator,
@@ -76,8 +77,11 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback, shouldLoadHeroModel } from "./GeneralPortraitStandee";
 import { generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
+import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
+import { KillSpFlyIn } from "./KillSpFlyIn";
+import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs } from "../../core/systems/BattleSettingsView";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
@@ -387,6 +391,8 @@ export class UnitRenderer extends Component {
   /** PROG-2-10243：命中衝擊環／輝光、刀光拖尾、殘影（單一加色節點，開關在 battle-juice.json） */
   private readonly vfxTarget = { x: 0, y: 0 };
   private readonly juiceFx = new BattleJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  /** 擊殺敵方單位時光點飛入 SP 條（單一重用 Graphics，池上限 6；見 KillSpFlyIn.ts） */
+  private readonly killSpFly = new KillSpFlyIn(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly castReactPending = new Map<string, { due: number; spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single']; kind: HitKind; lane: number; depth: number }>();
   private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
@@ -823,6 +829,7 @@ export class UnitRenderer extends Component {
 
     this.dyingUnits.add(unitId);
     this.playDefeatComic(unitId, view.worldNode.worldPosition);
+    this.playKillSpFly(view.faction, view.worldNode.worldPosition);
     if (this.spineUnits.play(unitId, 'fall')) {
       // PROG-2-10317：倒地後先躺一會（holdSec）再淡出（fadeSec），最後才回收；以前躺滿 1.8 秒後瞬間消失
       const dfx = getBattleJuice().deathFx;
@@ -889,6 +896,22 @@ export class UnitRenderer extends Component {
       defeatVfxStats.text++;
       (globalThis as { __DEFEAT_VFX_STATS__?: unknown }).__DEFEAT_VFX_STATS__ = defeatVfxStats;
     } catch (error) { console.warn('[UnitRenderer] 倒下演出略過', error); }
+  }
+
+  /** 擊殺敵方單位：死亡位置飛光點到 SP 條（只在 SP 條已登記時動作；失敗只略過，不影響死亡流程）。 */
+  private playKillSpFly(faction: Faction, worldPos: Vec3): void {
+    if (faction !== Faction.Enemy || !this.uiRoot || !killSpTarget.node) return;
+    try {
+      const from = this.overlayPoint(worldPos);
+      if (!from) return;
+      const fx = from.x;
+      const fy = from.y;
+      const rootTf = this.uiRoot.getComponent(UITransform);
+      if (!rootTf) return;
+      const to = new Vec3();
+      rootTf.convertToNodeSpaceAR(killSpTarget.node.worldPosition, to);
+      this.killSpFly.playKill(fx, fy, to.x, to.y);
+    } catch (error) { console.warn('[UnitRenderer] 擊殺 SP 飛入略過', error); }
   }
 
   public async playDeathAsync(unitId: string): Promise<void> {
@@ -1519,6 +1542,7 @@ export class UnitRenderer extends Component {
     this.slashShots.update(dt);
     this.attackVfx.update(dt);
     this.juiceFx.update(dt);
+    this.killSpFly.update(dt);
     this.castJuice.update(dt);
     this.flushCastReactions();
     this.updatePersistLoops();
@@ -1591,6 +1615,7 @@ export class UnitRenderer extends Component {
 
   /** 讀戰場打擊感參數（PROG-2-10239，data/battle-juice.json）；讀不到沿用預設（不影響戰鬥） */
   private async loadBattleJuiceConfig(): Promise<void> {
+    void this.killSpFly.loadConfig();
     try {
       const raw = await services().resource.loadJson<unknown>("data/battle-juice", { tags: ["battle"] });
       setBattleJuice(applyJuicePrefs(parseBattleJuice(raw), loadJuicePrefs()));
@@ -1873,7 +1898,7 @@ export class UnitRenderer extends Component {
     }
 
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
-    view.typeLabel.string = "將";
+    view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
     if (view.nameLabel && view.nameLabel.string !== general.name) view.nameLabel.string = general.name;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
@@ -1937,6 +1962,15 @@ export class UnitRenderer extends Component {
    * 受影響單位同步反應（閃白、抖動、後推、頓格；格子由戰法命中資料提供，沒有就略過，不亂猜）→ 奧義再加衝擊波、速度線、暗幕與命中大字。
    * 全部資料驅動（data/battle-juice.json 的 cast）；cast.enabled=false 時什麼都不做。
    */
+  /** 奧義 cut-in 結束的出手頓幀（UltReleaseBeat）：頓住骨架動畫、全場微震、白閃；秒數與等級全在 battle-juice.json。純表現。 */
+  public playUltReleaseBeat(beat: UltReleaseBeat): void {
+    try {
+      if (beat.hitStopSec > 0) this.spineUnits.hitStopAll(beat.hitStopSec);
+      if (beat.shake) services().effect.playHitCameraShake(beat.shake);
+      if (beat.flashSec > 0) this.castJuice.playReleaseFlash(beat.flashSec, beat.flashAlpha);
+    } catch (error) { console.warn('[UnitRenderer] 奧義出手頓幀略過', error); }
+  }
+
   public playCastRelease(opts: { faction: Faction; profile: CastProfile; ultimate: boolean; skillName?: string; cells?: ReadonlyArray<{ lane: number; depth: number }> }): void {
     const cfg = getBattleJuice();
     if (!cfg.cast.enabled) return;
@@ -2578,13 +2612,13 @@ export class UnitRenderer extends Component {
     const hpBonus = unit.getEffectiveMaxHp() - unit.maxHp;
     // 主戰場UI規格書 §3.1：Buff 帶來的數值變化顯示成「35 (+10)」（PROG-2-1870）
     const isGeneral = this.isGeneralAvatarUnit(unit);
-    view.attackLabel.string = statWithBonusText(unit.getEffectiveAttack(), attackBonus, isGeneral ? "攻 " : "");
-    view.typeLabel.string = isGeneral ? "將" : troopTypeGlyph(unit.type);
+    view.attackLabel.string = statWithBonusText(unit.getEffectiveAttack(), attackBonus, isGeneral ? battleTr("battle.unit.stat.atk", "攻 ") : "");
+    view.typeLabel.string = isGeneral ? battleTr("battle.unit.general_tag", "將") : troopTypeGlyph(unit.type);
     // PROG-2-9731：治療三步——血條最後才升，期間顯示治療前的血量（別處刷新也不會提早跳）
     const shownHp = this.healHolds.get(unit.id) ?? unit.currentHp;
     // 小兵 HUD 數字欄只有 62 寬，「240 (+160)」會被縮到看不清：小兵只顯示總數加一個正負號，增減量看點選面板（PROG-2-10289）
     view.hpLabel.string = isGeneral
-      ? statWithBonusText(Math.max(0, shownHp), hpBonus, "命 ")
+      ? statWithBonusText(Math.max(0, shownHp), hpBonus, battleTr("battle.unit.stat.hp", "命 "))
       : compactStatText(Math.max(0, shownHp), hpBonus);
     // PROG-2-9422（Q-C1 選 A）：攻擊疊到 2 倍以上變金、4 倍以上變紅加脈動光環，敵我都適用
     const surgeTier = attackSurgeTier(unit.getEffectiveAttack(), unit.attack, this.attackSurgeConfig);
@@ -2603,8 +2637,8 @@ export class UnitRenderer extends Component {
     if (view.bottomNameLabel) {
       view.bottomNameLabel.string = this.isGeneralAvatarUnit(unit)
         ? (this.latestState?.getGeneral(unit.faction)?.name ?? unit.name)
-        : view.formationLoading ? `${unit.name}（模型載入中）`
-          : view.formationLoad && !view.usingTroopFormation ? `${unit.name}（戰術棋子）` : unit.name;
+        : view.formationLoading ? battleTr("battle.unit.name_loading", "{0}（模型載入中）", unit.name)
+          : view.formationLoad && !view.usingTroopFormation ? battleTr("battle.unit.name_tactic_piece", "{0}（戰術棋子）", unit.name) : unit.name;
     }
 
     this.updateFloodRaft(view, unit);
@@ -3467,7 +3501,7 @@ export class UnitRenderer extends Component {
     // 等資源時保留陣營圓環與名牌，不把工程用方塊當成正式士兵。
     view.bodyNode.active = false;
     view.accentNode.active = false;
-    if (view.bottomNameLabel) view.bottomNameLabel.string = `${unit.name}（模型載入中）`;
+    if (view.bottomNameLabel) view.bottomNameLabel.string = battleTr("battle.unit.name_loading", "{0}（模型載入中）", unit.name);
     view.formationLoad = (async () => {
       try {
         // 模型載入逾時就放棄、改用戰術棋子（PROG-2-9404）；否則下載卡住時 formationLoading 永遠不放
@@ -3479,7 +3513,7 @@ export class UnitRenderer extends Component {
         if (view.worldNode.isValid) {
           view.bodyNode.active = !view.usingTroopFormation;
           view.accentNode.active = !view.usingTroopFormation;
-          if (view.bottomNameLabel) view.bottomNameLabel.string = view.usingTroopFormation ? unit.name : `${unit.name}（戰術棋子）`;
+          if (view.bottomNameLabel) view.bottomNameLabel.string = view.usingTroopFormation ? unit.name : battleTr("battle.unit.name_tactic_piece", "{0}（戰術棋子）", unit.name);
         }
       }
     })();

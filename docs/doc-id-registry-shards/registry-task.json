@@ -19554,7 +19554,43 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3858",
+    "id": "doc_task_3852",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10907.md",
+    "title": "[PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3855",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10886.md",
+    "title": "[PROG-2-10886] 名將專屬殼戰法前 5 條落地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3857",
+    "path": "docs/tasks/PROG-2-10889_task.md",
+    "title": "PROG-2-10889 擊殺時 SP 飛入",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3860",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10893.md",
+    "title": "PROG-2-10893 虎符舊 id 存檔別名遷移",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3862",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10774.md",
+    "title": "[PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3863",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10786.md",
+    "title": "[PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3876",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10972.md",
     "title": "[PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知",
     "category": "task"
