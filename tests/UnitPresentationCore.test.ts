@@ -1,7 +1,7 @@
 import { strict as assert } from 'assert';
 import { ActionClip, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
-import { MAX_WALK_ANIMATION_SPEED, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { MAX_WALK_ANIMATION_SPEED, MOUNTED_GENERAL_DISPLAY_SCALE, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { resolveClipName } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { ENEMY_CAVALRY_TINT, ENEMY_TROOP_TINT, troopSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { selectDuelExchanges } from '../assets/scripts/battle/shared/DuelPresentationCore';
@@ -141,6 +141,9 @@ export function createUnitPresentationCoreSuite(): TestSuite {
         assert.equal(mountedZhao?.path, 'spine/generals/zhao_yun_mounted/v2_horse_bay/zhao_v2__mount_horse_bay');
         // 精騎、神駒已有 v2 外觀（見下方測試）
         assert.equal(mountedZhao?.clips.move.name, 'gallop');
+        // PROG-2-11032：騎馬武將與步行武將骨架同高，顯示比例必須相同（原 0.17 偏小 23%）
+        assert.equal(mountedZhao?.displayScale, MOUNTED_GENERAL_DISPLAY_SCALE);
+        assert.equal(mountedZhao?.displayScale, generalSpineConfig('zhao-yun')?.displayScale);
         assert.equal(generalSpineConfig('zhao-yun', null, 2, p => p.includes('zhao_yun_mounted'))?.path, 'spine/generals/zhao_yun/zhao_v2');
         // 天生騎術：資料欄位與表格取高者；表格未讀到時只看欄位
         assert.equal(resolveRidingTier('zhao_yun', 0, { 'zhao-yun': 2 }), 2);

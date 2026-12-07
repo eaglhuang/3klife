@@ -19666,5 +19666,11 @@
     "path": "docs/tasks/PROG-2-11011_task.md",
     "title": "PROG-2-11011 戰場設定面板新增「減少動態」開關",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3912",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11032.md",
+    "title": "[PROG-2-11032] 騎馬武將顯示比例 0.17 改 0.22",
+    "category": "task"
   }
 ]

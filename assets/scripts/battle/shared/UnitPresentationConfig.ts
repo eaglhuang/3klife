@@ -106,6 +106,8 @@ export function setMountedList(raw: unknown): void {
 function pickTier(tiers: number[], ridingTier: number): number | undefined {
   return tiers.filter(t => t <= ridingTier).sort((a, b) => b - a)[0];
 }
+/** 騎馬武將顯示比例：骨架高與步行武將同為 1300，比例須相同（PROG-2-11032，原 0.17 偏小 23%）。 */
+export const MOUNTED_GENERAL_DISPLAY_SCALE = 0.22;
 function mountedConfig(cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
   let config = mountedCache.get(cacheKey);
   if (!config) {
