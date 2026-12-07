@@ -122,4 +122,8 @@
 | `doc_task_3890` | docs/agent-briefs/tasks/PROG/PROG-2-10971.md | [PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)） |
 | `doc_task_3892` | docs/agent-briefs/tasks/PROG/PROG-2-10972.md | [PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知 |
 | `doc_task_3894` | docs/agent-briefs/tasks/PROG/PROG-2-10978.md | [PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人 |
-| `doc_task_3900` | docs/agent-briefs/tasks/PROG/PROG-2-11007.md | [PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階 |
+| `doc_task_3896` | docs/agent-briefs/tasks/PROG/PROG-2-10942.md | [PROG-2-10942] 戰場敵方奧義預告圈（telegraph） |
+| `doc_task_3898` | docs/tasks/PROG-2-10891_task.md | PROG-2-10891 名將專屬殼戰法 6～10 條落地 |
+| `doc_task_3906` | docs/agent-briefs/tasks/PROG/PROG-2-10926.md | [PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動） |
+| `doc_task_3907` | docs/agent-briefs/tasks/PROG/PROG-2-11008.md | [PROG-2-11008] 奧義演出音效掛點盤點與補線（資料表驅動） |
+| `doc_task_3908` | docs/agent-briefs/tasks/PROG/PROG-2-11007.md | [PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階 |
