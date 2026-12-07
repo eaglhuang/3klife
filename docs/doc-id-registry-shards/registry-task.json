@@ -19690,5 +19690,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11034.md",
     "title": "[PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3942",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11090.md",
+    "title": "[PROG-2-11090] 戰場音效缺口盤點與表驅動補音（草稿 PR）",
+    "category": "task"
   }
 ]
