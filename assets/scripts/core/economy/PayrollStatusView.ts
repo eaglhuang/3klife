@@ -10,9 +10,18 @@ export interface PayrollStatusUiParams {
     lowTreasurySeasons: number;
     /** 欠薪幾季以上才顯示徽章（1 ＝ 只要欠一季就顯示）。 */
     badgeMinArrears: number;
+    /** 大廳名冊徽章的呈現：worst ＝ 最需注意的一位（預設）；summary ＝ 欠薪人數彙總。 */
+    displayMode?: PayrollBadgeDisplayMode;
 }
 
-/** 解析 payroll-status-ui JSON；缺欄位或不是非負整數即回傳 null（明確失敗，不靜默補值）。 */
+export type PayrollBadgeDisplayMode = 'worst' | 'summary';
+
+const BADGE_DISPLAY_MODES: readonly PayrollBadgeDisplayMode[] = ['worst', 'summary'];
+
+/**
+ * 解析 payroll-status-ui JSON；缺欄位或不是非負整數即回傳 null（明確失敗，不靜默補值）。
+ * displayMode 未填時視為 'worst'；填了但不是可認的值也回傳 null。
+ */
 export function parsePayrollStatusUiParams(raw: unknown): PayrollStatusUiParams | null {
     if (!raw || typeof raw !== 'object') return null;
     const src = raw as Record<string, unknown>;
@@ -20,7 +29,10 @@ export function parsePayrollStatusUiParams(raw: unknown): PayrollStatusUiParams 
     const badgeMinArrears = src.badgeMinArrears;
     if (typeof lowTreasurySeasons !== 'number' || !Number.isInteger(lowTreasurySeasons) || lowTreasurySeasons < 0) return null;
     if (typeof badgeMinArrears !== 'number' || !Number.isInteger(badgeMinArrears) || badgeMinArrears < 1) return null;
-    return { lowTreasurySeasons, badgeMinArrears };
+    const rawMode = src.displayMode ?? 'worst';
+    const displayMode = BADGE_DISPLAY_MODES.find((m) => m === rawMode);
+    if (!displayMode) return null;
+    return { lowTreasurySeasons, badgeMinArrears, displayMode };
 }
 
 export interface TreasurySummaryInput {
@@ -69,7 +81,10 @@ export interface ArrearsBadgeView {
     visible: boolean;
     /** owed：欠薪中；danger：快離職（忠誠已達門檻且仍欠薪，或已進入警告）。 */
     tone: ArrearsTone;
+    /** worst 模式：最需注意的那位的欠薪季數；summary 模式：全名冊欠薪最久的季數。 */
     arrears: number;
+    /** 只在 summary 模式有值：欠薪達門檻的人數（0 時 visible 為 false）。 */
+    headcount?: number;
 }
 
 /**
@@ -90,12 +105,14 @@ export function arrearsBadgeView(
 /**
  * 大廳府庫條旁的欠薪徽章（全名冊彙總）：挑出最需要注意的一位武將。
  * 排序：快離職（danger）優先，其次欠薪季數較多者；沒有任何武將達門檻則 visible 為 false。
+ * displayMode 為 summary 時改為彙總：人數＋欠薪最久季數（tone 只要有一人快離職即為 danger）。
  */
 export function rosterArrearsBadgeView(
     payees: readonly { loyalty: number; arrears: number; warned: boolean }[],
     config: SeasonPayrollConfig,
     params: PayrollStatusUiParams,
 ): ArrearsBadgeView {
+    if (params.displayMode === 'summary') return rosterArrearsSummaryView(payees, config, params);
     let worst: ArrearsBadgeView = { visible: false, tone: 'owed', arrears: 0 };
     for (const person of payees) {
         const view = arrearsBadgeView(person, config, params);
@@ -106,4 +123,24 @@ export function rosterArrearsBadgeView(
         if (beats) worst = view;
     }
     return worst;
+}
+
+/** 名冊彙總模式：達門檻的人數、欠薪最久季數、是否有人快離職。0 人時 visible 為 false。 */
+function rosterArrearsSummaryView(
+    payees: readonly { loyalty: number; arrears: number; warned: boolean }[],
+    config: SeasonPayrollConfig,
+    params: PayrollStatusUiParams,
+): ArrearsBadgeView {
+    let headcount = 0;
+    let longest = 0;
+    let anyDanger = false;
+    for (const person of payees) {
+        const view = arrearsBadgeView(person, config, params);
+        if (!view.visible) continue;
+        headcount += 1;
+        longest = Math.max(longest, view.arrears);
+        if (view.tone === 'danger') anyDanger = true;
+    }
+    if (headcount === 0) return { visible: false, tone: 'owed', arrears: 0, headcount: 0 };
+    return { visible: true, tone: anyDanger ? 'danger' : 'owed', arrears: longest, headcount };
 }

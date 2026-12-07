@@ -2,5 +2,6 @@
   "provisional": true,
   "note": "府庫總覽與欠薪徽章門檻（PROG-2-10838）；數值暫定。",
   "lowTreasurySeasons": 2,
-  "badgeMinArrears": 1
+  "badgeMinArrears": 1,
+  "displayMode": "worst"
 }

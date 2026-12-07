@@ -66,7 +66,11 @@ export class SalaryArrearsBadge extends Component {
         }
         this.node.active = true;
         const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
-        this.label.string = view.tone === 'danger' ? t('ui.payroll.badge.danger') : t('ui.payroll.badge.owed', String(view.arrears));
+        if (view.headcount !== undefined) {
+            this.label.string = t('ui.payroll.badge.summary', String(view.headcount), String(view.arrears));
+        } else {
+            this.label.string = view.tone === 'danger' ? t('ui.payroll.badge.danger') : t('ui.payroll.badge.owed', String(view.arrears));
+        }
         this.label.color = Color.WHITE;
         this.panel.clear();
         this.panel.fillColor = view.tone === 'danger' ? DANGER_FILL : OWED_FILL;
