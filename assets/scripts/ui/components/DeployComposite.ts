@@ -356,6 +356,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   protected onDestroy(): void {
     emitDeployDragDebug('DeployComposite', 'on-destroy');
+    if (this.ghostNode?.isValid) this.ghostNode.destroy();
+    this.ghostNode = null;
     input.off(Input.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
     input.off(Input.EventType.TOUCH_END, this.onGlobalTouchEnd, this);
     input.off(Input.EventType.TOUCH_CANCEL, this.onGlobalTouchEnd, this);
@@ -450,32 +452,35 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const canvas = this.node.parent;
     if (!canvas) return;
 
-    this.ghostNode = new Node('DragGhost');
-    this.ghostNode.layer = this.node.layer;
-    canvas.addChild(this.ghostNode);
+    // 拖曳殘影全場只建一個、重用（PROG-2-10881）：已建過就只換名字與顯示，結束時隱藏不銷毀
+    if (!this.ghostNode?.isValid) {
+      const ghost = new Node('DragGhost');
+      ghost.layer = this.node.layer;
+      canvas.addChild(ghost);
 
-    const transform = this.ghostNode.addComponent(UITransform);
-    transform.setContentSize(120, 60);
+      ghost.addComponent(UITransform).setContentSize(120, 60);
 
-    const graphics = this.ghostNode.addComponent(Graphics);
-    graphics.clear();
-    graphics.fillColor = new Color(255, 220, 80, 210);
-    graphics.roundRect(-60, -30, 120, 60, 8);
-    graphics.fill();
+      const graphics = ghost.addComponent(Graphics);
+      graphics.fillColor = new Color(255, 220, 80, 210);
+      graphics.roundRect(-60, -30, 120, 60, 8);
+      graphics.fill();
 
-    const opacity = this.ghostNode.addComponent(UIOpacity);
-    opacity.opacity = 200;
+      ghost.addComponent(UIOpacity).opacity = 200;
 
-    const labelNode = new Node('GhostLabel');
-    labelNode.layer = this.node.layer;
-    this.ghostNode.addChild(labelNode);
-    const labelTf = labelNode.addComponent(UITransform);
-    labelTf.setContentSize(120, 60);
-    const label = labelNode.addComponent(Label);
-    label.string = this.selectedUnitName || this.toTroopDisplayName(type);
-    label.fontSize = 24;
-    label.lineHeight = 28;
-    label.color = new Color(20, 20, 20, 255);
+      const labelNode = new Node('GhostLabel');
+      labelNode.layer = this.node.layer;
+      ghost.addChild(labelNode);
+      labelNode.addComponent(UITransform).setContentSize(120, 60);
+      const label = labelNode.addComponent(Label);
+      label.fontSize = 24;
+      label.lineHeight = 28;
+      label.color = new Color(20, 20, 20, 255);
+      this.ghostNode = ghost;
+    }
+    const ghostLabel = this.ghostNode.getChildByName('GhostLabel')?.getComponent(Label);
+    if (ghostLabel) ghostLabel.string = this.selectedUnitName || this.toTroopDisplayName(type);
+    this.ghostNode.setSiblingIndex(canvas.children.length - 1);
+    this.ghostNode.active = true;
 
     this.moveGhostToTouch(ev);
     this._watchDragSourceRelease(ev);
@@ -501,7 +506,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   }
 
   private moveGhostToTouch(ev: EventTouch): void {
-    if (!this.ghostNode) return;
+    if (!this.ghostNode?.isValid) return;
     const canvas = this.node.parent;
     const canvasTf = canvas?.getComponent(UITransform);
     if (!canvasTf) return;
@@ -521,8 +526,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     });
     this._dragState = DeployDragState.Idle;
     this.resourceBar?.setPreview(null);
-    this.ghostNode?.destroy();
-    this.ghostNode = null;
+    if (this.ghostNode?.isValid) this.ghostNode.active = false;
     this.dragHoverCallback?.(null);
   }
 

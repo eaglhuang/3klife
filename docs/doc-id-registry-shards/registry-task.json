@@ -19494,7 +19494,79 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3816",
+    "id": "doc_task_3800",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10912.md",
+    "title": "[PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3830",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10880.md",
+    "title": "[PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3831",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10864.md",
+    "title": "[PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3833",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10881.md",
+    "title": "[PROG-2-10881] 戰場左側虎符卡列正式 UI 面板",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3836",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10878.md",
+    "title": "[PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3839",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10874.md",
+    "title": "[PROG-2-10874] 戰場天氣視覺補強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3842",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10875.md",
+    "title": "[PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3846",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10905.md",
+    "title": "[PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3850",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10910.md",
+    "title": "[PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3851",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10856.md",
+    "title": "[PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3852",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10907.md",
+    "title": "[PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3855",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10886.md",
+    "title": "[PROG-2-10886] 名將專屬殼戰法前 5 條落地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3859",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10942.md",
     "title": "[PROG-2-10942] 戰場敵方奧義預告圈（telegraph）",
     "category": "task"
