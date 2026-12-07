@@ -30,6 +30,7 @@
 import { Color, gfx, Graphics, JsonAsset, Material, Node, resources } from 'cc';
 import { AptitudeWeaponRule, buildGeneralWeaponTable, resolveGeneralWeapon, weaponByAptitude, weaponTemplateKeys } from '../shared/GeneralWeapon';
 import { CRIT_SIZE_MUL, HIT_SHAPE_DEFAULTS, impactShakeOffset } from '../shared/AttackVfxMapping';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 
 export interface AtkPalette { main: string; glow: string; core: string; accent: string }
 type Params = Record<string, number | string | AtkPalette>;
@@ -109,12 +110,20 @@ function resolveGlow(g: GlowConfig): GlowConfig {
 
 let loaded: AttackVfxConfig | null = null;
 let loading = false;
-/** 讀 resources/data/attack-vfx.json（只讀一次）；讀到前回傳 null，呼叫端退回舊特效。 */
+let loadAttempts = 0;
+/** 讀取失敗最多重試的次數（1207：原本失敗後永遠 null、整條特效靜默不播） */
+const CONFIG_LOAD_MAX_ATTEMPTS = 3;
+/** 讀 resources/data/attack-vfx.json；讀到前回傳 null，呼叫端退回舊特效。讀失敗會在下次呼叫時重試，超過上限才警告一次。 */
 export function getAttackVfxConfig(): AttackVfxConfig | null {
-  if (!loaded && !loading) {
+  if (!loaded && !loading && loadAttempts < CONFIG_LOAD_MAX_ATTEMPTS) {
     loading = true;
+    loadAttempts++;
     resources.load('data/attack-vfx', JsonAsset, (err, asset) => {
-      if (err || !asset) return;
+      loading = false;
+      if (err || !asset) {
+        if (loadAttempts >= CONFIG_LOAD_MAX_ATTEMPTS) console.warn('[AttackVfxPlayer] attack-vfx.json 讀取失敗，攻擊特效停用', err);
+        return;
+      }
       const cfg = asset.json as AttackVfxConfig;
       GL = resolveGlow(cfg.glow ?? DEFAULT_GLOW); minLine = cfg.budget?.minLinePx ?? 2;
       loaded = cfg;
@@ -310,6 +319,8 @@ export class AttackVfxPlayer {
       const dx = bx - ax, dy = by - ay;
       slot.alphaMul = opt(p, 'alphaMul', 1);
       slot.kind = kind; slot.p = scaleParams(p); slot.pal = pal; slot.sig = sig; slot.sigName = sigName;
+      // 減少動態：箭釘入的震顫關掉（其餘命中閃光保留）；每次出招才讀偏好，玩家中途切換即時生效
+      if (kind === 'arrowTrail' && loadReduceMotionPref()) slot.p = { ...slot.p, impactShakePx: 0 };
       slot.t = 0; slot.seed = this.seedCounter++ * 7.31; slot.flip = (this.flipCounter++ & 1) ? -1 : 1;
       slot.ang = Math.atan2(dy, dx); slot.dist = Math.hypot(dx, dy);
       slot.ax = ax; slot.ay = ay;
