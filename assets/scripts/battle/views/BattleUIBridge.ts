@@ -904,7 +904,7 @@ export class BattleUIBridge {
     if (unit) {
       const side = unit.faction === Faction.Player ? '我方' : '敵方';
       // 內部傷害來源代號換成中文說明，不認得的不顯示（PROG-2-9375）
-      const sourceLabel = battleDamageSourceLabel(data.damageSource);
+      const sourceLabel = battleDamageSourceLabel(data.damageSource, hlTranslate);
       const suffix = sourceLabel ? `（${sourceLabel}）` : '';
       const critLabel = data.isCrit ? '《暴擊》' : '';
       const shieldNote = shieldFb.blocked ? `（護盾吸收 ${data.damage - shieldFb.hpLoss}）` : '';
@@ -1882,7 +1882,7 @@ export class BattleUIBridge {
     if (data.result === 'player-win') playBattleAudio(BATTLE_AUDIO_CUE.battleVictory);
     else if (data.result === 'enemy-win') playBattleAudio(BATTLE_AUDIO_CUE.battleDefeat);
     setBattleBgmResult(data.result); // PROG-2-10134：戰場 BGM 換勝利／敗北曲，平手淡出
-    this.appendLog(battleEndLogLine(data.result));
+    this.appendLog(battleEndLogLine(data.result, hlTranslate));
     // 援兵改判要在戰報留一筆，玩家事後翻戰報才知道這場為什麼贏（PROG-2-10593）
     if (relief) this.appendLog(relief.summary);
     this.hideEnemyThinkingPanel();
