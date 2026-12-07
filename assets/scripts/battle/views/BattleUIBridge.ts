@@ -1315,8 +1315,9 @@ export class BattleUIBridge {
     if (!hudNode?.isValid) return;
     const parent = hudNode.parent?.isValid ? hudNode.parent : hudNode;
     const reduceMotion = loadReduceMotionPref();
-    // 對準敵將頭像的真實位置（取不到才用頂列右側比例）；頭像節點在播放當下才取，視窗縮放後仍準
-    this._enqueueCombatVisual('enemy-ult-telegraph', () => this.enemyUltTelegraph.play(parent, reduceMotion, hud?.enemyPortraitNode ?? null), true);
+    // 對準施放的敵將在棋盤上的單位位置（取不到才用棋盤右上比例）；位置在播放當下才取，視窗縮放後仍準
+    this._enqueueCombatVisual('enemy-ult-telegraph', () => this.enemyUltTelegraph.play(
+      parent, reduceMotion, this.ctx.unitRenderer?.getGeneralUiWorldPosition?.(Faction.Enemy) ?? null), true);
   }
 
   /**

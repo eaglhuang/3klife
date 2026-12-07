@@ -29,10 +29,11 @@ export class EnemyUltTelegraphFx {
 
   /**
    * 在 parent 覆蓋層上播一次預告圈，回傳播完（或被 stop 中斷）才 resolve 的 Promise。
-   * anchorNode 為敵將頭像節點：圈會對準它的真實位置；沒有才用設定檔的頂列比例。
+   * targetWorld 為施放奧義的敵方武將在畫面上的 UI 世界座標：圈會對準它；取不到才用設定檔的棋盤右上比例。
+   * 無論哪種，圈都不會進頂列按鈕區。
    * parent 無效時直接 resolve，不擋佇列；重播或 stop 時，上一次還在等的 Promise 會先 resolve。
    */
-  public play(parent: Node | null, reduceMotion: boolean, anchorNode: Node | null = null, cfg: EnemyUltTelegraphConfig = ENEMY_ULT_TELEGRAPH_CONFIG): Promise<void> {
+  public play(parent: Node | null, reduceMotion: boolean, targetWorld: Vec3 | null = null, cfg: EnemyUltTelegraphConfig = ENEMY_ULT_TELEGRAPH_CONFIG): Promise<void> {
     if (!parent?.isValid) return Promise.resolve();
     this.settle.settle();
     const node = this.ensureNode(parent);
@@ -43,12 +44,12 @@ export class EnemyUltTelegraphFx {
 
     const diameter = Math.min(w, h) * cfg.sizeRatio;
     const radius = diameter / 2;
-    let portrait: { x: number; y: number } | null = null;
-    if (anchorNode?.isValid && tf) {
-      tf.convertToNodeSpaceAR((anchorNode as unknown as { worldPosition: Vec3 }).worldPosition, this.centerPos);
-      portrait = { x: this.centerPos.x, y: this.centerPos.y };
+    let target: { x: number; y: number } | null = null;
+    if (targetWorld && tf) {
+      tf.convertToNodeSpaceAR(targetWorld, this.centerPos);
+      target = { x: this.centerPos.x, y: this.centerPos.y };
     }
-    const c = resolveTelegraphCenter(cfg, w, h, tf?.anchorX ?? 0.5, tf?.anchorY ?? 0.5, portrait);
+    const c = resolveTelegraphCenter(cfg, w, h, tf?.anchorX ?? 0.5, tf?.anchorY ?? 0.5, target, radius * 1.15);
     node.setPosition(c.x, c.y, 0);
     node.setScale(cfg.ringScaleFrom, cfg.ringScaleFrom, 1);
     node.active = true;

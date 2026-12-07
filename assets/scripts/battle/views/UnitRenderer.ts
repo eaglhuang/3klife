@@ -3281,6 +3281,17 @@ export class UnitRenderer extends Component {
     return ground;
   }
 
+  /**
+   * 主將在畫面上的位置，以 UI 世界座標回傳（可直接丟給任何 UI 節點的 convertToNodeSpaceAR）。
+   * 敵方奧義預告圈用它對準施放的敵將；棋盤或相機還沒好時回傳 null。（PROG-2-10942）
+   */
+  public getGeneralUiWorldPosition(faction: Faction): Vec3 | null {
+    const world = this.getGeneralSidelineWorldPosition(faction);
+    const point = world ? this.overlayPoint(world) : null;
+    if (!point || !this.uiRoot?.isValid) return null;
+    return Vec3.transformMat4(new Vec3(), point, this.uiRoot.worldMatrix);
+  }
+
   private generalSidelineWorld(faction: Faction): Vec3 | null {
     const lane = Math.floor(GAME_CONFIG.GRID_LANES / 2);
     const frontDepth = faction === Faction.Player ? 0 : GAME_CONFIG.GRID_DEPTH - 1;

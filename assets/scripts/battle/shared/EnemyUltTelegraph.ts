@@ -16,8 +16,10 @@ export interface EnemyUltTelegraphConfig {
   fadeSec: number;
   /** 脈衝次數：圈從 ringScaleFrom 漲到 ringScaleTo 重複幾次 */
   pulseCount: number;
-  /** 錨點（相對於預告所在覆蓋層，0~1，x 由左、y 由下）；只在取不到敵將頭像節點時當後備（頂列右側，敵將頭像所在） */
+  /** 後備錨點（相對於預告所在覆蓋層，0~1，x 由左、y 由下）；只在取不到敵將單位位置時使用（棋盤右上區域，須在頂列按鈕之下） */
   anchor: [number, number];
+  /** 頂列（戰報／設定等按鈕所在）高度占覆蓋層高度的比例；預告圈圓心不得落在這一列內 */
+  topBarHeightRatio: number;
   /** 圈的直徑＝覆蓋層短邊 × sizeRatio */
   sizeRatio: number;
   /** 線寬＝直徑 × ringWidthRatio */
@@ -40,7 +42,8 @@ export const ENEMY_ULT_TELEGRAPH_DEFAULTS: EnemyUltTelegraphConfig = {
   durationSec: 0.5,
   fadeSec: 0.12,
   pulseCount: 2,
-  anchor: [0.9, 0.86],
+  anchor: [0.88, 0.62],
+  topBarHeightRatio: 0.14,
   sizeRatio: 0.2,
   ringWidthRatio: 0.06,
   ringScaleFrom: 0.55,
@@ -73,6 +76,7 @@ export function resolveEnemyUltTelegraphConfig(raw: unknown): EnemyUltTelegraphC
     fadeSec: Math.min(clampNum(r.fadeSec, 0, 1, d.fadeSec), durationSec * 0.5),
     pulseCount: Math.round(clampNum(r.pulseCount, 1, 4, d.pulseCount)),
     anchor: [clampNum(anchorRaw[0], 0, 1, d.anchor[0]), clampNum(anchorRaw[1], 0, 1, d.anchor[1])],
+    topBarHeightRatio: clampNum(r.topBarHeightRatio, 0, 0.5, d.topBarHeightRatio),
     sizeRatio: clampNum(r.sizeRatio, 0.02, 1, d.sizeRatio),
     ringWidthRatio: clampNum(r.ringWidthRatio, 0.01, 0.3, d.ringWidthRatio),
     ringScaleFrom: clampNum(r.ringScaleFrom, 0.1, 2, d.ringScaleFrom),
@@ -113,20 +117,32 @@ export function enemyUltTelegraphSteps(cfg: EnemyUltTelegraphConfig, reduced: bo
   return steps;
 }
 
-/** 敵將頭像的所在位置（覆蓋層本地座標）；取不到就是 null */
+/** 預告圈目標位置（覆蓋層本地座標）；取不到就是 null */
 export interface TelegraphPoint { x: number; y: number }
 
 /**
  * 預告圈圓心（覆蓋層本地座標，原點在覆蓋層錨點）。
- * 優先用敵將頭像節點的真實位置（portrait）；頭像取不到或座標不是有限數，才用 anchor 比例（頂列右側）退回。
+ * 優先用施放奧義的敵方武將在棋盤上的單位位置（target）；取不到或不是有限數，才用 anchor 比例（棋盤右上區域）退回。
+ * 不論來源，圓心一律被推到頂列按鈕區之下（圈的上緣不碰頂列），避免蓋在戰報／設定等按鈕上。
+ * radius 為圈半徑，用來讓圈的上緣也不進頂列；不給則只管圓心。
  */
 export function resolveTelegraphCenter(
-  cfg: Pick<EnemyUltTelegraphConfig, 'anchor'>,
+  cfg: Pick<EnemyUltTelegraphConfig, 'anchor' | 'topBarHeightRatio'>,
   w: number, h: number, anchorX: number, anchorY: number,
-  portrait: TelegraphPoint | null | undefined,
+  target: TelegraphPoint | null | undefined,
+  radius = 0,
 ): TelegraphPoint {
-  if (portrait && Number.isFinite(portrait.x) && Number.isFinite(portrait.y)) return { x: portrait.x, y: portrait.y };
-  return { x: (cfg.anchor[0] - anchorX) * w, y: (cfg.anchor[1] - anchorY) * h };
+  let x: number;
+  let y: number;
+  if (target && Number.isFinite(target.x) && Number.isFinite(target.y)) { x = target.x; y = target.y; }
+  else { x = (cfg.anchor[0] - anchorX) * w; y = (cfg.anchor[1] - anchorY) * h; }
+  const maxY = telegraphTopBarBottomY(cfg, h, anchorY) - Math.max(0, radius);
+  return { x, y: y > maxY ? maxY : y };
+}
+
+/** 頂列下緣的本地 Y（覆蓋層本地座標，y 往上為正）：圓心必須在此線之下 */
+export function telegraphTopBarBottomY(cfg: Pick<EnemyUltTelegraphConfig, 'topBarHeightRatio'>, h: number, anchorY: number): number {
+  return (1 - anchorY) * h - cfg.topBarHeightRatio * h;
 }
 
 /**
