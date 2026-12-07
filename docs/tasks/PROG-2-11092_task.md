@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_3945
+doc_id: doc_task_3992
 id: PROG-2-11092
 title: 戰場結算窗演出補強（減少動態、逐列淡入可跳過、觸控按鈕 48px）
 status: done
