@@ -12,6 +12,7 @@
  */
 import { BlockInputEvents, Button, Color, js, Label, Node, tween, UIOpacity, UITransform, Widget } from 'cc';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
+import { battleTr } from './BattleTr';
 
 /**
  * 替節點鋪純色底。底色元件屬於 ui 模組，battle 模組依邊界規則不可直接引用，
@@ -32,13 +33,13 @@ const DEFAULT_HOST_H = 1080;
 
 /** 彈窗標題（純文字，方便單元測試） */
 export function formatDuelChallengeTitle(enemyName: string, playerName: string): string {
-  return `敵將 ${enemyName} 向 ${playerName} 發起單挑！`;
+  return battleTr('battle.duel.challenge.title', '敵將 {0} 向 {1} 發起單挑！', enemyName, playerName);
 }
 
 /** 勝算一行文字；playerScore 為 0~1 的我方勝算，超出範圍夾住，NaN 視為 0 */
 export function formatDuelWinRateText(playerScore: number): string {
   const safe = Number.isFinite(playerScore) ? Math.min(1, Math.max(0, playerScore)) : 0;
-  return `我方勝算約 ${Math.round(safe * 100)}%`;
+  return battleTr('battle.duel.challenge.win_rate', '我方勝算約 {0}%', Math.round(safe * 100));
 }
 
 function createLabelNode(
@@ -127,12 +128,12 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
     this._titleLabel = createLabelNode(card, 'Title', PANEL_W - 40, 48, '', 30, Color.WHITE, 0, PANEL_H / 2 - 50);
     this._rateLabel = createLabelNode(card, 'Rate', PANEL_W - 40, 40, '', 26, new Color(255, 214, 120, 255), 0, 20);
     createLabelNode(
-      card, 'Hint', PANEL_W - 40, 40, '接受可一決雌雄，拒絕則全軍攻防減半。', 22,
+      card, 'Hint', PANEL_W - 40, 40, battleTr('battle.duel.challenge.hint', '接受可一決雌雄，拒絕則全軍攻防減半。'), 22,
       new Color(210, 210, 210, 255), 0, -20,
     );
     const btnY = -PANEL_H / 2 + 50;
-    createButtonNode(card, 'BtnAccept', '接受', -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
-    createButtonNode(card, 'BtnReject', '拒絕', 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
+    createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.accept', '接受'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
+    createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.reject', '拒絕'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
 
     this.node.active = false;
   }

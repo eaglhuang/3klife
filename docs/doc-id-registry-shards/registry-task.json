@@ -19536,7 +19536,61 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3847",
+    "id": "doc_task_3846",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10905.md",
+    "title": "[PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3850",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10910.md",
+    "title": "[PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3851",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10856.md",
+    "title": "[PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3852",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10907.md",
+    "title": "[PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3855",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10886.md",
+    "title": "[PROG-2-10886] 名將專屬殼戰法前 5 條落地",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3857",
+    "path": "docs/tasks/PROG-2-10889_task.md",
+    "title": "PROG-2-10889 擊殺時 SP 飛入",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3860",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10893.md",
+    "title": "PROG-2-10893 虎符舊 id 存檔別名遷移",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3862",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10774.md",
+    "title": "[PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3863",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10786.md",
+    "title": "[PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3869",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10919.md",
     "title": "[PROG-2-10919] 戰場底排空槽收合（backlog 13）",
     "category": "task"
