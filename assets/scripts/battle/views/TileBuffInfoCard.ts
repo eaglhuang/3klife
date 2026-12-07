@@ -119,11 +119,15 @@ export interface TileBuffTapInput {
 /** ignore：不動卡片；hide：收起卡片；show：顯示該格說明 */
 export type TileBuffTapAction = 'ignore' | 'hide' | 'show';
 
-/** 純函式：決定這次點擊對 buff 格小卡要做什麼（PROG-2-10858） */
+/**
+ * 純函式：決定這次點擊對 buff 格小卡要做什麼（PROG-2-10858；PROG-2-11116 補收起時機）。
+ * 拖曳（位移超過點擊範圍）與沒有按下位置時不動卡片；短點擊若落在流程忙碌中、可互動 UI 上，
+ * 或不是可說明的 buff 空格，一律收起小卡。
+ */
 export function decideTileBuffTap(input: TileBuffTapInput): TileBuffTapAction {
-  if (input.flowBusy || !input.press) return 'ignore';
+  if (!input.press) return 'ignore';
   if (Math.hypot(input.release.x - input.press.x, input.release.y - input.press.y) > input.slopPx) return 'ignore';
-  if (input.onUi()) return 'ignore';
+  if (input.flowBusy || input.onUi()) return 'hide';
   if (!input.onBoardCell || !input.cellHasBuff || input.cellOccupied) return 'hide';
   return 'show';
 }

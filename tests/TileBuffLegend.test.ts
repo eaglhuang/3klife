@@ -99,17 +99,20 @@ export function createTileBuffLegendSuite(): TestSuite {
         onUi: () => false,
     };
 
-    suite.test('點格判斷：短點擊在有 buff 的空格顯示；拖曳、無按下、流程忙碌一律忽略', () => {
+    suite.test('點格判斷：短點擊在有 buff 的空格顯示；拖曳、無按下一律不動卡片', () => {
         assert.equals('show', decideTileBuffTap(tapBase));
         assert.equals('ignore', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX + 1, y: 100 } }));
         assert.equals('show', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX, y: 100 } }));
         assert.equals('ignore', decideTileBuffTap({ ...tapBase, press: null }));
-        assert.equals('ignore', decideTileBuffTap({ ...tapBase, flowBusy: true }));
     });
 
-    suite.test('點格判斷：點到按鈕或面板（UI 遮擋）時不開卡，也不收卡', () => {
-        assert.equals('ignore', decideTileBuffTap({ ...tapBase, onUi: () => true }));
-        assert.equals('ignore', decideTileBuffTap({ ...tapBase, onUi: () => true, cellHasBuff: false }));
+    suite.test('點格判斷：流程忙碌（回合推進、選目標等）中的短點擊收起卡片，不開新卡', () => {
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, flowBusy: true }));
+    });
+
+    suite.test('點格判斷：點到按鈕或面板（UI 遮擋）的短點擊收起卡片，不開新卡', () => {
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, onUi: () => true }));
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, onUi: () => true, cellHasBuff: false }));
     });
 
     suite.test('點格判斷：空白區、無 buff 格或格上有單位時收起卡片', () => {
