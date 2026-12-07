@@ -173,3 +173,63 @@ export function hitStopToggleKey(enabled: boolean): string {
 export function toggleHitStopPref(prefs: JuicePrefs): JuicePrefs {
     return { ...prefs, hitStop: !prefs.hitStop };
 }
+
+// ───────── 面板按鈕觸控下限：實際螢幕高度 = max(設計高 × 縮放, 48 CSS px)，不給例外 ─────────
+// 卡片以倍數 k 放大（BattleReadableScale），按鈕實高 = 局部高 × k × s（s＝實際像素／設計像素）。
+// 設計稿按鈕高 52（1920 時維持）；窄螢幕反推局部高，並在單欄放不進螢幕高度 92% 時改兩欄。
+
+/** 設定面板按鈕實際螢幕高度下限（CSS px） */
+export const SETTINGS_BUTTON_MIN_CSS_PX = 48;
+/** 面板實際總高占螢幕實際高度的上限（比例） */
+export const SETTINGS_PANEL_MAX_HEIGHT_RATIO = 0.92;
+
+export interface SettingsPanelLayoutInput {
+    /** 實際像素／設計像素（s） */
+    realPerDesign: number;
+    /** 卡片放大倍數（k），1920 時為 1 */
+    k: number;
+    /** 螢幕實際高度（CSS px）；省略時以 1080 × s 估算 */
+    screenRealHeight?: number;
+    buttonCount: number;
+}
+
+export interface SettingsPanelLayout {
+    columns: 1 | 2;
+    rows: number;
+    /** 卡片局部座標的按鈕高；實高 = buttonHeight × k × s ≥ 48 */
+    buttonHeight: number;
+    buttonWidth: number;
+    gap: number;
+    cardWidth: number;
+    cardHeight: number;
+}
+
+const SETTINGS_BASE_BTN_H = 52;
+const SETTINGS_BASE_BTN_W = 384;
+const SETTINGS_BASE_GAP = 14;
+const SETTINGS_BASE_CARD_W = 480;
+const SETTINGS_BASE_CARD_H = 480;
+const SETTINGS_PAD = 20;
+const SETTINGS_PAD_X = 48;
+const SETTINGS_HEADER = 52;
+
+/** 計算設定面板版面（卡片局部單位）；輸入無效時回到設計稿原值。 */
+export function computeSettingsPanelLayout(input: SettingsPanelLayoutInput): SettingsPanelLayout {
+    const count = Math.max(1, Math.floor(input.buttonCount));
+    const s = input.realPerDesign > 0 ? input.realPerDesign : 1;
+    const k = input.k > 0 ? input.k : 1;
+    const real = s * k;
+    const screenH = input.screenRealHeight && input.screenRealHeight > 0 ? input.screenRealHeight : 1080 * s;
+    const buttonHeight = Math.max(SETTINGS_BASE_BTN_H, Math.ceil(SETTINGS_BUTTON_MIN_CSS_PX / real));
+    // 間距：至少設計值，窄螢幕時放大到實際約 8 CSS px，避免按鈕貼在一起誤觸
+    const gap = Math.max(SETTINGS_BASE_GAP, Math.ceil(8 / real));
+    const build = (columns: 1 | 2): SettingsPanelLayout => {
+        const rows = Math.ceil(count / columns);
+        const body = SETTINGS_PAD * 2 + rows * buttonHeight + (rows - 1) * gap;
+        const cardHeight = columns === 1 ? Math.max(SETTINGS_BASE_CARD_H, SETTINGS_HEADER + body) : SETTINGS_HEADER + body;
+        const cardWidth = columns === 1 ? SETTINGS_BASE_CARD_W : SETTINGS_PAD_X * 2 + SETTINGS_BASE_BTN_W * 2 + gap;
+        return { columns, rows, buttonHeight, buttonWidth: SETTINGS_BASE_BTN_W, gap, cardWidth, cardHeight };
+    };
+    const single = build(1);
+    return single.cardHeight * real <= screenH * SETTINGS_PANEL_MAX_HEIGHT_RATIO ? single : build(2);
+}
