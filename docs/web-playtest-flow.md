@@ -85,9 +85,43 @@ CHROME_PATH=<chrome 路徑> node tools_node/playtest-flow.js --url <網址> --st
 - **欠薪徽章**：只在有人欠薪時顯示，點擊會出現白話說明；實機需確認沒人欠薪時徽章隱藏、有欠薪時點擊可見提示。
 - **首次引導 4 步**：提示文字來自 `life.street_first.*`，按鈕文字以「下一步／略過」比對，實機需確認。
 
+## r9 新功能檢查點（`checks` 群組）
+
+`--steps checks` 會跑 C1～C5 檢查點。每一項獨立：回傳 `PASS`／`FAIL`／`SKIP` 寫入 `summary.checks`，並截圖 `<tag>-<id>.png`；例外與找不到節點都只記錄，不中斷、不影響核心 16 步的退出碼。`SKIP` 表示該功能在此建置尚未存在，訊息會說明原因。
+
+| 編號 | 位置 | 斷言 | 截圖 |
+| --- | --- | --- | --- |
+| C1 `c1-street-unlocked` | 第 8 步結算回大廳之後 | 大廳有「出去逛逛」文字，且沒有「打完第一場／鎖定／未開放／locked」等上鎖字樣 | `c1-street-unlocked` |
+| C2 `c2-year1-strip` | 第 4 步大廳就緒之後 | 節點 `Year1Strip` 前綴（模糊匹配）與文字「第 N/6 步」可見，且進度條不蓋住底欄「出征」中心點；#3320 未合併時節點不存在 → `SKIP` | `c2-year1-strip` |
+| C3 `c3-life-treasury-bar` | 生活圈內（不在大街時會先點「生活」或「出去逛逛」） | 文字符合「黃金 N 銀兩 N」（`LifeTreasuryBar`，#3319） | `c3-life-treasury-bar` |
+| C4 `c4-grocery-sell-panel` | 雜貨鋪 → 收購面板 | 未帶 `--injected-goods`：出現空狀態文案「庫房還沒有成品…」；帶 `--injected-goods`：空狀態消失，出現「賣 1 個」或「全賣」 | `c4-grocery-sell-panel` |
+| C5 `c5-season-skip-all` | 第 9 步推進一季之後、逐則關閉之前 | 出現「略過全部」才點；點後按鈕與「三國小報／季報」都收起。彈窗不足 2 則時 `SKIP` | `c5-season-skip-all` |
+
+### 注入成品（C4 第二段，僅供測試）
+
+C4 的可賣清單需要庫房至少 1 件成品。腳本**不注入任何東西**，也不改產品程式。做法是兩次執行：
+
+1. 第一次不帶 `--injected-goods`：檢查空狀態引導文案。
+2. 第二次帶 `--injected-goods`：操作者需在啟動前，用既有測試入口（開發者工具，網址帶 `?dev=1`，存檔匯入）給存檔 1 件成品。腳本只檢查結果。
+
+目前開發者工具的面板設定（`assets/resources/data/dev-tools/dev-tool-panels.json`）沒有直接發放物品的項目，所以「注入」這一步仍待確認，目前只有存檔匯入一條路。若要改成腳本自動注入，需要另開卡決定測試入口，不在本次範圍。
+
+## 視窗尺寸
+
+兩種視窗都用同一支腳本，只換 `--viewport`：
+
+```bash
+# 桌面 1920x1080
+CHROME_PATH=<chrome 路徑> node tools_node/playtest-flow.js --url <網址> --viewport 1920x1080 --steps checks --tag r9-desktop
+# 手機橫向 812x375
+CHROME_PATH=<chrome 路徑> node tools_node/playtest-flow.js --url <網址> --viewport 812x375 --steps checks --tag r9-mobile
+# 注入成品後的可賣清單（僅供測試）
+CHROME_PATH=<chrome 路徑> node tools_node/playtest-flow.js --url <網址> --viewport 1920x1080 --steps checks --injected-goods --tag r9-inject
+```
+
 ## 輸出
 
-- `<out>/<tag>-summary.json`：步驟結果、`entries`（入口狀態）、console 統計、pageErrors、崩潰紀錄、回合與記憶體樣本
+- `<out>/<tag>-summary.json`：步驟結果、`entries`（入口狀態）、`checks`（r9 檢查點）、console 統計、pageErrors、崩潰紀錄、回合與記憶體樣本
 - `<out>/<tag>-console.log`：console 與 pageerror 全文
 - `<out>/<tag>-run.log`：執行過程日誌
 - `<out>/<tag>-<步驟>.png`：各步驟截圖
