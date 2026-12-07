@@ -19720,5 +19720,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11096.md",
     "title": "[PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3984",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11113.md",
+    "title": "[PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR）",
+    "category": "task"
   }
 ]
