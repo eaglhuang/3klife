@@ -19870,5 +19870,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
     "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4062",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11151.md",
+    "title": "PROG-2-11151 - 部署出兵時顯示兵種剋制與路線提示",
+    "category": "task"
   }
 ]
