@@ -537,6 +537,7 @@ export class BattleScene extends Component {
       if (enemyScale?.adaptiveHint) this.battleLogPanel?.append(enemyScale.adaptiveHint);
       for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) this.battleLogPanel?.append(line);
       this.presentSceneGambitFeedback();
+      this.turnFlowManager?.resetAutoPause();
       this.playTurnBanner(Faction.Player);
       this.turnFlowManager?.onPlanningStart();
 
