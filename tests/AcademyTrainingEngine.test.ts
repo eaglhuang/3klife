@@ -554,8 +554,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
         assert.equals(0, counts[zeroId] ?? 0, '權重 0 的季事件不應被抽中');
         const heavy = counts[heavyId] ?? 0;
-        // 期望約 150 次（4 / (4 + 4×1)）；下限 100 只防止權重失效
-        assert.greaterOrEqual(100, heavy);
+        // 期望次數 = 300 × 4 /（4 + 其餘可抽件數×1）；池子擴充時依池大小計算下限，只防止權重失效
+        const others = pool.length - 2;
+        const expectedHeavy = (300 * 4) / (4 + others);
+        assert.greaterOrEqual(Math.floor(expectedHeavy * 0.6), heavy);
         for (const e of pool) {
             if (e.id === heavyId || e.id === zeroId) continue;
             assert.isTrue(heavy > (counts[e.id] ?? 0), `${e.id} 抽中 ${counts[e.id] ?? 0} 次，不應不低於高權重件的 ${heavy} 次`);
