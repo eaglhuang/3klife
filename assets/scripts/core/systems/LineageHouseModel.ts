@@ -188,3 +188,39 @@ export function lineageHouseInputFromRoster(
         children,
     };
 }
+
+/** 家族登記表成員（含父母 id），逐位武將篩選用。 */
+export interface LineageHouseFamilyMemberWithParents extends LineageHouseFamilyMember {
+    parentIds?: readonly string[] | null;
+}
+
+/**
+ * 組「某一位武將」的道場頁輸入（純函式）。
+ * 家族登記表記的是整個家族，不能整張套給任何一位武將：
+ * - 子女：登記表非配偶成員中 parentIds 含本人者，加上名冊 fatherId／motherId 指向本人者。
+ * - 配偶：只認這些子女的另一位父母（登記表的配偶欄沒有記對象，不拿來推）。
+ * 本人不在名冊時回傳 null。
+ */
+export function lineageHouseInputForGeneral(
+    selfId: string,
+    roster: readonly LineageHouseRosterEntry[],
+    familyMembers: readonly LineageHouseFamilyMemberWithParents[],
+): LineageHouseInput | null {
+    const own = familyMembers.filter((m) => m.kind !== 'spouse' && (m.parentIds ?? []).includes(selfId));
+    const childIds = new Set(own.map((m) => m.personId));
+    for (const entry of roster) {
+        if (entry.fatherId === selfId || entry.motherId === selfId) childIds.add(entry.id);
+    }
+    const coParents = new Set<string>();
+    const addCoParent = (id: string | null | undefined): void => {
+        if (id && id !== selfId) coParents.add(id);
+    };
+    for (const entry of roster) {
+        if (!childIds.has(entry.id)) continue;
+        addCoParent(entry.fatherId);
+        addCoParent(entry.motherId);
+    }
+    for (const member of own) (member.parentIds ?? []).forEach(addCoParent);
+    const spouses: LineageHouseFamilyMember[] = [...coParents].map((personId) => ({ personId, kind: 'spouse' }));
+    return lineageHouseInputFromRoster(selfId, roster, [...spouses, ...own]);
+}
