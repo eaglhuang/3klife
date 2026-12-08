@@ -4,7 +4,9 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     TALLY_CARD_ART_FALLBACK, buildTallyCardFace, findIncompleteTallyCardConfigs, resolveTallyCardArt, tallyResonancePercent,
+    tallyTroopLabelOf,
 } from '../assets/scripts/core/systems/TallyCardFace';
+import { TALLY_TROOP_COST } from '../assets/scripts/core/systems/SortieDeploy';
 
 export function createTallyCardFaceSuite(): TestSuite {
     const suite = new TestSuite('TallyCardFace (虎符卡面 doc_spec_0355 PROG-2-2041)');
@@ -22,11 +24,28 @@ export function createTallyCardFaceSuite(): TestSuite {
 
     suite.test('§1 四欄與星級共鳴', () => {
         assert.equals('0,50,100', [1, 3, 5].map(tallyResonancePercent).join(','));
-        const face = buildTallyCardFace({ campId: 'baier', campName: '白毦兵', star: 3, grainCost: 80, tacticName: '白毦護主' });
+        const face = buildTallyCardFace({ campId: 'baier', campName: '白毦兵', tier: 'UR', star: 3, grainCost: 80, tacticName: '白毦護主' });
         assert.equals('投入兵力 1,500', face.troopLabel);
         assert.equals('糧耗 80 斛/次', face.grainLabel);
         assert.equals('共鳴倍率 +50%', face.resonanceLabel);
         assert.equals('全場限調遣 1 隊', face.limitLabel);
+    });
+
+    suite.test('投入兵力依品階：R 1,200 / SR 1,300 / SSR 1,400 / UR 1,500（單一來源 TALLY_TROOP_COST）', () => {
+        const label = (tier: string) => buildTallyCardFace({ campId: 'c', campName: 'C', tier, star: 1, grainCost: 10, tacticName: 'T' }).troopLabel;
+        assert.equals('投入兵力 1,200', label('R'));
+        assert.equals('投入兵力 1,300', label('SR'));
+        assert.equals('投入兵力 1,400', label('SSR'));
+        assert.equals('投入兵力 1,500', label('UR'));
+        for (const tier of ['R', 'SR', 'SSR', 'UR']) {
+            assert.equals(`投入兵力 ${TALLY_TROOP_COST[tier].toLocaleString('en-US')}`, tallyTroopLabelOf(tier));
+        }
+    });
+
+    suite.test('未知品階不自創數值，投入兵力顯示「—」', () => {
+        assert.equals('投入兵力 —', tallyTroopLabelOf('X'));
+        assert.equals('投入兵力 —', tallyTroopLabelOf(''));
+        assert.equals('投入兵力 —', tallyTroopLabelOf('SEVEN'));
     });
 
     suite.test('§4-3 卡面設定缺欄位會被列出', () => {

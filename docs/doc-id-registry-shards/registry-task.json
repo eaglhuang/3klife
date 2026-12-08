@@ -19840,5 +19840,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
     "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4039",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11133.md",
+    "title": "[PROG-2-11133] 虎符卡面投入兵力改讀品階兵力表",
+    "category": "task"
   }
 ]
