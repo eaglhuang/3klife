@@ -46,6 +46,7 @@ export interface GeneralBloodlineProfileConfig {
   ancestorTemplateId?: string;
 }
 // @spec-source → 見 docs/cross-reference-index.md
+import type { AcademyGraduateLedger } from '../systems/nurture/AcademyGraduateLedger';
 import { Faction, TerrainType } from "../config/Constants";
 import type { HeroElement, HeroInitialRole } from './HeroBase';
 import type { AiLaneStrategy } from '../systems/AiProfiles';
@@ -429,6 +430,8 @@ export interface GeneralConfig {
   pinkAncestorCounts?: Record<string, number>;
 
   learnedTactics?: string[];
+  /** 學府結業後留下的學識點帳本與本季購買紀錄（PROG-2-11259）；舊存檔缺欄位視為 0 點 */
+  academyLedger?: AcademyGraduateLedger;
   /**
    * 技能持有紀錄（PROG-2-9204 SKL-M）：技能 id → 等級、熟練度與來源；戰法清單仍以 learnedTactics 為準。
    * 舊存檔沒有此欄位，讀取端補成「等級 1、來源 legacy」。

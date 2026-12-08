@@ -83,7 +83,7 @@ export function createAcademySeasonEndPurchaseSuite(): TestSuite {
     suite.test('購買成功：扣點、本季計數累加、交給宿主 commit，並回報 toast', async () => {
         const { controller, commits, toasts } = makeController({ hintCounts: { [MEDIUM]: 2 } }, 100);
         await controller.mount();
-        const outcome = controller.purchaseTactic(MEDIUM);
+        const outcome = await controller.purchaseTactic(MEDIUM);
         assert.isTrue(outcome.ok, '餘額足夠應購買成功');
         assert.equals(1, commits.length, '成功只 commit 一次');
         assert.equals(24, commits[0].price);
@@ -97,14 +97,14 @@ export function createAcademySeasonEndPurchaseSuite(): TestSuite {
     suite.test('累計計價：同季已買一次後，下一次學費加 10%（medium 30 → 33）', async () => {
         const { controller, commits } = makeController({ purchasesThisSeason: 1, spentThisSeason: 0 }, 100);
         await controller.mount();
-        controller.purchaseTactic(MEDIUM);
+        await controller.purchaseTactic(MEDIUM);
         assert.equals(33, commits[0].price, '30 × (100 + 10 × 1) / 100 = 33');
     });
 
     suite.test('餘額不足：回報 insufficient，不 commit，宿主帳本不變', async () => {
         const { controller, commits, toasts } = makeController({}, 10);
         await controller.mount();
-        const outcome = controller.purchaseTactic(MEDIUM);
+        const outcome = await controller.purchaseTactic(MEDIUM);
         assert.isFalse(outcome.ok, '10 點買 30 點的戰法應失敗');
         assert.equals(0, commits.length, '失敗不寫回');
         assert.equals(1, toasts.length, '失敗也要提示');
@@ -113,7 +113,7 @@ export function createAcademySeasonEndPurchaseSuite(): TestSuite {
     suite.test('單季上限：花費加上此次價格超過 perSeasonSpendCap（40）即拒絕', async () => {
         const { controller, commits } = makeController({ spentThisSeason: 0 }, 500);
         await controller.mount();
-        const outcome = controller.purchaseTactic(LARGE); // 55 > 40
+        const outcome = await controller.purchaseTactic(LARGE); // 55 > 40
         assert.isFalse(outcome.ok, '單次 55 超過單季上限 40');
         assert.equals(0, commits.length);
     });
@@ -121,8 +121,8 @@ export function createAcademySeasonEndPurchaseSuite(): TestSuite {
     suite.test('奧義與不在池中的戰法都不能買', async () => {
         const { controller, commits } = makeController({}, 500);
         await controller.mount();
-        assert.isFalse(controller.purchaseTactic(SECRET).ok, '奧義不可用學識點買');
-        assert.isFalse(controller.purchaseTactic('tactic-not-in-pool').ok, '不在池中不可買');
+        assert.isFalse((await controller.purchaseTactic(SECRET)).ok, '奧義不可用學識點買');
+        assert.isFalse((await controller.purchaseTactic('tactic-not-in-pool')).ok, '不在池中不可買');
         assert.equals(0, commits.length);
     });
 
@@ -142,14 +142,38 @@ export function createAcademySeasonEndPurchaseSuite(): TestSuite {
         without.controller.refreshSeasonEnd();
         assert.isFalse(without.actives.academyBuyTitle, '未注入時標題隱藏');
         assert.isFalse(without.actives.academyBuyRow0, '未注入時列隱藏');
-        assert.isFalse(without.controller.purchaseSlot(0).ok, '未注入時購買一律失敗');
+        assert.isFalse((await without.controller.purchaseSlot(0)).ok, '未注入時購買一律失敗');
+    });
+
+    suite.test('結業結果帶回的 seasonEnd 優先；commit 回 false 時回報失敗；授予中不收第二筆', async () => {
+        const { host } = makeHost();
+        let release: (done: boolean) => void = () => {};
+        let commits = 0;
+        const state: SeasonEndHostState = { ledger: createLedger(100), purchasesThisSeason: 0, spentThisSeason: 0, hintCounts: {}, poolIds: [SMALL, MEDIUM], learnedIds: [] };
+        const controller = new AcademyGraduationController<typeof host>({
+            mountHost: async () => host,
+            graduate: async () => ({
+                general: { id: 'g', name: 'g' }, grade: 'C', statTotal: 0, newTactics: [], traits: [], careerMark: null, aptitudeBoosts: [],
+                seasonEnd: { state: () => state, commit: () => { commits++; return new Promise<boolean>((resolve) => { release = resolve; }); } },
+            }) as never,
+            view: () => ({ lookup: (key: string) => key, tacticName: (id) => id }),
+            toast: () => {},
+        });
+        await controller.mount();
+        await controller.show('g', {} as never);
+        const first = controller.purchaseTactic(MEDIUM);
+        const second = await controller.purchaseTactic(MEDIUM);
+        assert.isFalse(second.ok, '授予中第二筆被擋');
+        release(false);
+        assert.isFalse((await first).ok, '宿主沒成交就回報失敗');
+        assert.equals(1, commits);
     });
 
     suite.test('列按鈕：purchaseSlot 依列購買，成功後刷新餘額文字', async () => {
         const { controller, commits, texts } = makeController({}, 100);
         await controller.mount();
         controller.refreshSeasonEnd();
-        const outcome = controller.purchaseSlot(0);
+        const outcome = await controller.purchaseSlot(0);
         assert.isTrue(outcome.ok, '第 0 列是 medium，30 點足夠');
         assert.equals(70, commits[0].ledger.balance, '扣 30 點後餘額 70');
         assert.equals('學識點：70', texts.academyBuyBalance, '餘額文字刷新');

@@ -1,6 +1,8 @@
 /**
  * AcademySeasonEndState — 期末加點的宿主狀態轉換（純函式，不依賴 cc）（gradbuy）
  *
+ * 備援路徑：GameSession 的結業結果已帶 seasonEnd（見 AcademyGraduateLedger），控制器優先用它；
+ * 這裡只在結果沒帶時使用。LobbyScene 解鎖後可連同注入一起移除。
  * LobbyScene 把結業當下的學府快照交給這裡：讀出 AcademyGraduationController 要的 SeasonEndHostState，
  * 購買成功後再把 SeasonEndCommit 寫回快照（學識點帳本、本季計數、已學會）。
  * 欄位名沿用學府快照（academyPoints、academyHintCounts、academyHintCandidates），舊檔缺欄位一律當 0／空。

@@ -86,6 +86,7 @@ import { FriendshipActionEngine, normalizeFriendshipActionTable, type Friendship
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
 import { applyAcademyGraduation, type AcademyGraduationResult } from '../systems/nurture/AcademyGraduation';
+import { academySeasonEndFor, graduateLedgerFrom, type SeasonEndDeps } from '../systems/nurture/AcademyGraduateLedger';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
 import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
@@ -1712,16 +1713,20 @@ export class GameSession implements AcademyRecordPort {
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`);
         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
+        const season = this._clock.state.totalSeasonsElapsed;
+        // 學識點與本季購買紀錄跟著武將存檔（結業會清掉修業紀錄）
+        const academyLedger = graduateLedgerFrom(snapshot, granted.academyLedger, season);
         const stamped = {
             ...applied.general,
+            ...(academyLedger ? { academyLedger } : {}),
             learnedTactics: granted.learnedTactics,
             skillMeta: granted.skillMeta,
             // 結業時清掉「持續到結業」的調整值（期中方針 policy:*）
             skillModifiers: (granted.skillModifiers ?? []).filter((m) => m.until !== 'graduation'),
             graduationRating: applied.grade,
-            graduatedSeason: this._clock.state.totalSeasonsElapsed,
+            graduatedSeason: season,
         } as GeneralConfig;
-        const result: AcademyGraduationResult = { ...applied, general: stamped };
+        const result: AcademyGraduationResult = { ...applied, general: stamped, seasonEnd: this._academySeasonEnd(generalId) };
         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)]);
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
@@ -1730,6 +1735,17 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         return result;
+    }
+
+    /** 結業武將的期末加點（PROG-2-11259）：戰法經 skill.grant 授予，拿到才扣點並存檔 */
+    private _academySeasonEnd(generalId: string): SeasonEndDeps {
+        return academySeasonEndFor({
+            find: (id) => this._roster.getAll().find((g) => g.id === id),
+            replace: (general) => this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? general : g))),
+            grant: (id, tacticId) => this._grantSkills(id, [tacticId], 'academy', `skill.grant:academy-buy:${id}:${tacticId}`),
+            season: () => this._clock.state.totalSeasonsElapsed,
+            persist: async () => { if (this._autoSave && this._save) await this.save(); },
+        }, generalId);
     }
 
     /** 家族成員登記表（PROG-2-9441 F1）：隨存檔欄位 familyState 保存；寫入一律走共通 API，玩法與 UI 不直接碰 */

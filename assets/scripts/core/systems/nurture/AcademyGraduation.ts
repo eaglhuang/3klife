@@ -7,6 +7,7 @@
  *
  * Unity 對照：像副本結束時把暫存角色資料 Commit 回存檔角色。
  */
+import type { SeasonEndDeps } from './AcademyGraduateLedger';
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
@@ -34,6 +35,8 @@ export interface AcademyGraduationResult {
     careerMark?: CareerMarkRecord | null;
     /** 這次結業套用的雙年適性升階結果（PROG-2-9185） */
     aptitudeBoosts?: AptitudeBoostOutcome[];
+    /** 期末加點存取（由 GameSession 附上；純結算函式不帶） */
+    seasonEnd?: SeasonEndDeps;
 }
 
 const APTITUDE_RANK_ORDER: readonly string[] = ['D', 'C', 'B', 'A', 'S'];

@@ -8,13 +8,15 @@
  *
  * 期末加點：宿主若注入 seasonEnd，彈窗下方會列出可用學識點購買的戰法（最多 SEASON_END_BUY_SLOTS 列）。
  * 價格與可買判斷全部沿用 AcademySeasonEndViewModel／AcademyGraduationPurchase 的計價，提示折扣來自 AcademyHintSource。
- * 購買成功只把新帳本與計數交給宿主 commit（存檔由宿主負責），本控制器不寫存檔。
+ * 加點存取優先用結業結果帶回的 seasonEnd（GameSession：授予戰法、扣點、存檔），沒有才用宿主注入的。
+ * 本控制器只計價與把結果交給 commit，不寫存檔。
  */
 import {
     ACADEMY_TACTIC_TIER_TABLE,
     planGraduationTactics,
     purchaseTactic,
 } from '../../core/systems/nurture/AcademyGraduationPurchase';
+import type { SeasonEndCommit, SeasonEndDeps, SeasonEndHostState } from '../../core/systems/nurture/AcademyGraduateLedger';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import { hintLevelFor } from '../../core/systems/nurture/AcademyHintSource';
 import { hintDiscountPct, type AcademySkillPointLedger } from '../../core/systems/nurture/AcademySkillPointLedger';
@@ -40,39 +42,11 @@ const SEASON_END_NODE_IDS: readonly string[] = [
     ...Array.from({ length: SEASON_END_BUY_SLOTS }, (_, slot) => `academyBuyRow${slot}`),
 ];
 
-/** 宿主提供的期末加點狀態（由存檔與戰法池組成） */
-export interface SeasonEndHostState {
-    readonly ledger: AcademySkillPointLedger;
-    /** 本季已買次數（驅動累計計價） */
-    readonly purchasesThisSeason: number;
-    /** 本季已花費學識點（驅動單季上限） */
-    readonly spentThisSeason: number;
-    /** 提示次數 {戰法 id: 次數}；未提示不給折扣 */
-    readonly hintCounts: Readonly<Record<string, number>>;
-    /** 結業可取得的戰法 id（依來源順序） */
-    readonly poolIds: readonly string[];
-    /** 已學會的戰法 id */
-    readonly learnedIds: readonly string[];
-}
-
-/** 購買成功後宿主要寫回的內容 */
-export interface SeasonEndCommit {
-    readonly tacticId: string;
-    readonly price: number;
-    readonly ledger: AcademySkillPointLedger;
-    readonly purchasesThisSeason: number;
-    readonly spentThisSeason: number;
-}
-
-export interface SeasonEndDeps {
-    state(): SeasonEndHostState;
-    /** 宿主寫回帳本與本季計數（存檔由宿主負責） */
-    commit(next: SeasonEndCommit): void;
-}
+export type { SeasonEndCommit, SeasonEndDeps, SeasonEndHostState };
 
 export type SeasonEndPurchaseOutcome =
     | { ok: true; price: number; tacticId: string }
-    | { ok: false; reason: 'not-listed' | 'insufficient' | 'season-cap' | 'secret' | 'learned' | 'invalid' };
+    | { ok: false; reason: 'not-listed' | 'insufficient' | 'season-cap' | 'secret' | 'learned' | 'invalid' | 'busy' };
 
 export interface AcademyGraduationDeps<H extends MentorHoldingsHostLike> {
     mountHost(bindings: MentorHoldingsButtonBinding[]): Promise<H>;
@@ -89,13 +63,19 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     private _host: H | null = null;
     /** 目前畫面上各列對應的戰法（依 slot 順序） */
     private _seasonRows: SeasonEndRow[] = [];
+    /** 本次彈窗用的期末加點存取 */
+    private _seasonEnd: SeasonEndDeps | undefined;
+    /** 有一筆購買還在授予中，期間不收下一筆 */
+    private _buying = false;
 
-    constructor(private readonly _deps: AcademyGraduationDeps<H>) {}
+    constructor(private readonly _deps: AcademyGraduationDeps<H>) {
+        this._seasonEnd = _deps.seasonEnd;
+    }
 
     public async mount(): Promise<void> {
         const buyBindings: MentorHoldingsButtonBinding[] = Array.from({ length: SEASON_END_BUY_SLOTS }, (_, slot) => ({
             buttonId: `btnAcademyBuy${slot}`,
-            handler: () => this.purchaseSlot(slot),
+            handler: () => { void this.purchaseSlot(slot); },
         }));
         this._host = await this._deps.mountHost([
             { buttonId: 'btnAcademyGradClose', handler: () => this.setOpen(false) },
@@ -124,6 +104,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
             this._deps.toast(academyGraduationFailedText(this._lookup()));
             return null;
         }
+        this._seasonEnd = result.seasonEnd ?? this._deps.seasonEnd;
         const view = this._deps.view();
         const generalName = view.generalName ?? result.general.name;
         this._host?.binder?.setTexts({ ...academyGraduationTexts(result, { ...view, generalName }) });
@@ -134,7 +115,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
 
     /** 依目前宿主狀態組出期末加點列（純計算，不改狀態）；未注入 seasonEnd 回 null */
     public buildSeasonEnd(): SeasonEndViewModel | null {
-        const deps = this._deps.seasonEnd;
+        const deps = this._seasonEnd;
         if (!deps) return null;
         const state = deps.state();
         const plan = planGraduationTactics(state.poolIds, new Set(state.learnedIds), ACADEMY_TACTIC_TIER_TABLE);
@@ -162,14 +143,14 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         const vm = this.buildSeasonEnd();
         const texts: Record<string, string> = {};
         const actives: Record<string, boolean> = {};
-        if (!vm || !this._deps.seasonEnd) {
+        if (!vm || !this._seasonEnd) {
             // 未注入期末加點：整段隱藏，彈窗只剩結算內容
             this._seasonRows = [];
             for (const id of SEASON_END_NODE_IDS) actives[id] = false;
             binder.setActives(actives);
             return;
         }
-        const hintCounts = this._deps.seasonEnd.state().hintCounts;
+        const hintCounts = this._seasonEnd.state().hintCounts;
         this._seasonRows = vm.rows.slice(0, SEASON_END_BUY_SLOTS);
         texts.academyBuyTitle = academyGraduationText(lookup, 'ui.academy.season_end.title');
         texts.academyBuyBalance = academyGraduationText(lookup, 'ui.academy.season_end.balance', vm.balance);
@@ -194,15 +175,16 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     }
 
     /** 購買指定列（slot）的戰法；成功後寫回宿主並刷新畫面 */
-    public purchaseSlot(slot: number): SeasonEndPurchaseOutcome {
+    public async purchaseSlot(slot: number): Promise<SeasonEndPurchaseOutcome> {
         const row = this._seasonRows[slot];
         if (!row) return this._finish({ ok: false, reason: 'not-listed' });
         return this.purchaseTactic(row.id);
     }
 
     /** 以學識點購買一個戰法（Lv1）。計價與判斷沿用 purchaseTactic；失敗時宿主狀態不變。 */
-    public purchaseTactic(tacticId: string): SeasonEndPurchaseOutcome {
-        const deps = this._deps.seasonEnd;
+    public async purchaseTactic(tacticId: string): Promise<SeasonEndPurchaseOutcome> {
+        if (this._buying) return { ok: false, reason: 'busy' };
+        const deps = this._seasonEnd;
         if (!deps) return this._finish({ ok: false, reason: 'not-listed' });
         const vm = this.buildSeasonEnd();
         const row = vm?.rows.find((r) => r.id === tacticId);
@@ -219,13 +201,22 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         if (!paid.ok) {
             return this._finish({ ok: false, reason: paid.reason === 'invalid-amount' ? 'invalid' : paid.reason });
         }
-        deps.commit({
-            tacticId,
-            price: paid.price,
-            ledger: paid.ledger,
-            purchasesThisSeason: state.purchasesThisSeason + 1,
-            spentThisSeason: state.spentThisSeason + paid.price,
-        });
+        this._buying = true;
+        let done: boolean | void = false;
+        try {
+            done = await deps.commit({
+                tacticId,
+                price: paid.price,
+                ledger: paid.ledger,
+                purchasesThisSeason: state.purchasesThisSeason + 1,
+                spentThisSeason: state.spentThisSeason + paid.price,
+            });
+        } catch {
+            done = false;
+        } finally {
+            this._buying = false;
+        }
+        if (done === false) return this._finish({ ok: false, reason: 'invalid' });
         return this._finish({ ok: true, price: paid.price, tacticId });
     }
 
@@ -255,14 +246,14 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         if (outcome.ok) {
             this._deps.toast(academyGraduationText(lookup, 'ui.academy.season_end.bought', name, outcome.price));
         } else {
-            const reasonText = this._reasonText(outcome.reason);
+            const reasonText = this._reasonText(outcome.reason === 'busy' ? 'invalid' : outcome.reason);
             this._deps.toast(academyGraduationText(lookup, 'ui.academy.season_end.buy_failed', reasonText));
         }
         this.refreshSeasonEnd();
         return outcome;
     }
 
-    private _reasonText(reason: Exclude<SeasonEndPurchaseOutcome, { ok: true }>['reason']): string {
+    private _reasonText(reason: Exclude<Extract<SeasonEndPurchaseOutcome, { ok: false }>['reason'], 'busy'>): string {
         const lookup = this._lookup();
         const key = reason === 'not-listed' ? 'ui.academy.season_end.none' : `ui.academy.season_end.blocked_${reason === 'season-cap' ? 'season_cap' : reason}`;
         return academyGraduationText(lookup, key);

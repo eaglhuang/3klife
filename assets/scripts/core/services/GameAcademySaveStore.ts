@@ -79,6 +79,15 @@ function readCourseResidentBonds(raw: unknown): Record<string, number> {
     return out;
 }
 
+/** 師承提示次數：只留非負整數 */
+function readHintCounts(raw: object): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const [id, count] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) out[id] = count;
+    }
+    return out;
+}
+
 /**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
  * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
@@ -109,22 +118,24 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
-    if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
-    // 期末加點與師承提示（gradbuy）：舊檔缺欄位不補值，壞值丟掉改回預設
     if (state.academyHintCandidates !== undefined) {
-        state.academyHintCandidates = Array.isArray(state.academyHintCandidates)
-            ? state.academyHintCandidates.filter((id): id is string => typeof id === 'string') : [];
+        const ids: unknown = state.academyHintCandidates;
+        if (Array.isArray(ids)) {
+            state.academyHintCandidates = Array.from(new Set(ids.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)));
+        } else {
+            delete state.academyHintCandidates;
+        }
     }
     if (state.academyHintCounts !== undefined) {
-        const raw = state.academyHintCounts as unknown;
-        const counts: Record<string, number> = {};
-        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-            for (const [id, n] of Object.entries(raw as Record<string, unknown>)) {
-                if (typeof n === 'number' && Number.isSafeInteger(n) && n > 0) counts[id] = n;
-            }
+        const counts: unknown = state.academyHintCounts;
+        if (counts && typeof counts === 'object' && !Array.isArray(counts)) {
+            state.academyHintCounts = readHintCounts(counts);
+        } else {
+            delete state.academyHintCounts;
         }
-        state.academyHintCounts = counts;
     }
+    if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
+    // 期末加點本季計數（gradbuy）：舊檔缺欄位不補值，壞值丟掉改回預設
     for (const key of ['purchasesThisSeason', 'spentThisSeason'] as const) {
         const v = state[key];
         if (v === undefined) continue;
