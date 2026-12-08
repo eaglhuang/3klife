@@ -132,6 +132,28 @@ export function decideTileBuffTap(input: TileBuffTapInput): TileBuffTapAction {
   return 'show';
 }
 
+/** 可掛點擊監聽的最小節點介面（正式是 cc.Node，測試用假節點） */
+export interface UiTapSource {
+  isValid?: boolean;
+  on(type: string, callback: () => void): unknown;
+  off(type: string, callback: () => void): unknown;
+}
+
+/**
+ * 監看一批可互動 UI 節點的點擊（PROG-2-11116）。Cocos 的 UI 節點會吃掉觸控，全域 input 收不到，
+ * 所以小卡顯示期間要直接掛在這些節點上。只能傳入本來就會接觸控的節點（Button、BlockInputEvents），
+ * 否則會改變原本的點擊命中。回傳取消監看的函式。
+ */
+export function watchUiTaps(sources: UiTapSource[], eventType: string, onTap: () => void): () => void {
+  const listener = () => onTap();
+  for (const source of sources) source.on(eventType, listener);
+  return () => {
+    for (const source of sources) {
+      if (source.isValid !== false) source.off(eventType, listener);
+    }
+  };
+}
+
 /** 純函式：點是否落在矩形內（含邊界） */
 export function pointInRect(x: number, y: number, r: { x: number; y: number; width: number; height: number }): boolean {
   return x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;

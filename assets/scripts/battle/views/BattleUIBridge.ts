@@ -51,7 +51,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
-import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
+import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
@@ -557,6 +557,7 @@ export class BattleUIBridge {
     bindNodeEvent(c.deployRuntime?.node, 'generalDuel', externalHandlers.onGeneralDuelRequest);
     input.on(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this);
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
+    this.unsubs.push(() => this._unwatchTileBuffUiTaps());
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
     this.unsubs.push(() => input.off(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this));
     input.on(Input.EventType.TOUCH_START, this._onGlobalBoardPress, this);
@@ -2167,30 +2168,43 @@ export class BattleUIBridge {
   }
 
   /**
-   * 點到的螢幕位置是否落在可互動 UI 上（按鈕、會擋輸入的面板／彈窗）。
-   * 從場景根往下找 active 的 Button 與 BlockInputEvents 節點，檢查世界範圍；只在短點擊時才呼叫（PROG-2-10858）。
+   * 場景內可互動 UI（active 的 Button 與 BlockInputEvents 節點），不含棋盤的祖先節點
+   * （整個場景的根容器本來就包住棋盤，不算遮擋）（PROG-2-10858）。
    */
-  private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
-    if (!anchor) return false;
+  private _collectInteractiveUi(anchor: Node | null | undefined): Node[] {
+    if (!anchor) return [];
     let root: Node = anchor;
     while (root.parent) root = root.parent;
+    const found: Node[] = [];
     const stack: Node[] = [root];
     while (stack.length > 0) {
       const n = stack.pop()!;
       if (!n.activeInHierarchy) continue;
-      // 棋盤的祖先節點（整個場景的根容器）本來就包住棋盤，不算遮擋
-      const isBoardAncestor = anchor.isChildOf(n);
-      if (!isBoardAncestor && (n.getComponent(Button) || n.getComponent(BlockInputEvents))) {
-        const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
-        if (box && pointInRect(screenX, screenY, box)) return true;
-      }
+      if (!anchor.isChildOf(n) && (n.getComponent(Button) || n.getComponent(BlockInputEvents))) found.push(n);
       for (const child of n.children) stack.push(child);
     }
-    return false;
+    return found;
+  }
+
+  /** 點到的螢幕位置是否落在可互動 UI 上；只在短點擊時才呼叫（PROG-2-10858） */
+  private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
+    return this._collectInteractiveUi(anchor).some((n) => {
+      const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
+      return !!box && pointInRect(screenX, screenY, box);
+    });
+  }
+
+  /** 小卡顯示期間監看 UI 點擊的取消函式（PROG-2-11116） */
+  private _stopTileBuffUiWatch: (() => void) | null = null;
+
+  private _unwatchTileBuffUiTaps(): void {
+    this._stopTileBuffUiWatch?.();
+    this._stopTileBuffUiWatch = null;
   }
 
   /** 收起 buff 格說明小卡（PROG-2-11116：回合推進、部署、放招、奧義選擇、戰鬥結束時呼叫） */
   private _hideTileBuffInfo(): void {
+    this._unwatchTileBuffUiTaps();
     // 測試用的部分 mock 可能沒有此方法，故用可選呼叫
     this.ctx.unitRenderer?.hideTileBuffInfo?.();
   }
@@ -2221,7 +2235,7 @@ export class BattleUIBridge {
     });
     if (action === 'ignore') return;
     if (action === 'hide' || !cell || !buff) {
-      renderer.hideTileBuffInfo();
+      this._hideTileBuffInfo();
       return;
     }
     const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
@@ -2237,6 +2251,10 @@ export class BattleUIBridge {
       source: t('ui.battle.tile_buff.card.source'),
       isDebuff: badge.isDebuff,
     });
+    // 之後點任何 UI 鈕都收起：那些點擊被 UI 吃掉，不會進到這個全域處理（PROG-2-11116）
+    this._unwatchTileBuffUiTaps();
+    this._stopTileBuffUiWatch = watchUiTaps(
+      this._collectInteractiveUi(renderer.node), Node.EventType.TOUCH_END, () => this._hideTileBuffInfo());
   }
 
   private handleBoardRelease(screenX: number, screenY: number): void {

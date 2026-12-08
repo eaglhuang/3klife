@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
+import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, watchUiTaps, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
 import { FirstBattleOperationGuide, OPERATION_GUIDE } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -104,6 +104,30 @@ export function createTileBuffLegendSuite(): TestSuite {
         assert.equals('ignore', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX + 1, y: 100 } }));
         assert.equals('show', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX, y: 100 } }));
         assert.equals('ignore', decideTileBuffTap({ ...tapBase, press: null }));
+    });
+
+    suite.test('UI 點擊監看：每個可互動節點點一下都通知收卡；取消後不再通知，已銷毀節點略過', () => {
+        const fake = (isValid: boolean) => {
+            const listeners = new Set<() => void>();
+            return {
+                isValid,
+                listeners,
+                on: (_type: string, cb: () => void) => { listeners.add(cb); },
+                off: (_type: string, cb: () => void) => { listeners.delete(cb); },
+            };
+        };
+        const speed = fake(true);
+        const setting = fake(true);
+        const gone = fake(false);
+        let taps = 0;
+        const stop = watchUiTaps([speed, setting, gone], 'touch-end', () => { taps += 1; });
+        speed.listeners.forEach(cb => cb());
+        setting.listeners.forEach(cb => cb());
+        assert.equals(2, taps);
+        stop();
+        assert.equals(0, speed.listeners.size);
+        assert.equals(0, setting.listeners.size);
+        assert.equals(1, gone.listeners.size);
     });
 
     suite.test('點格判斷：流程忙碌（回合推進、選目標等）中的短點擊收起卡片，不開新卡', () => {
