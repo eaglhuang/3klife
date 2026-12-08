@@ -166,27 +166,24 @@
 | `doc_task_4049` | docs/agent-briefs/tasks/PROG/PROG-2-11069.md | [PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層 |
 | `doc_task_4061` | docs/agent-briefs/tasks/PROG/PROG-2-11071.md | [PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080 |
 | `doc_task_4064` | docs/tasks/PROG-2-11142_task.md | PROG-2-11142 台詞中台離線退避與本機心情台詞 |
-| `doc_task_4078` | docs/agent-briefs/tasks/PROG/PROG-2-11129.md | [PROG-2-11129] 弓、盾、箭音效增益版音檔 |
 | `doc_task_4088` | docs/agent-briefs/tasks/PROG/PROG-2-11124.md | [PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」 |
 | `doc_task_4091` | docs/tasks/PROG-2-11128_task.md | PROG-2-11128 戰場特效參數重用 |
 | `doc_task_4094` | docs/agent-briefs/tasks/PROG/PROG-2-11137.md | [PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住 |
 | `doc_task_4101` | docs/tasks/PROG-2-11130_task.md | PROG-2-11130 戰場載入期間輸入閘門 |
 | `doc_task_4102` | docs/agent-briefs/tasks/PROG/PROG-2-11119.md | [PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續） |
 | `doc_task_4104` | docs/tasks/PROG-2-11120_task.md | PROG-2-11120 戰場「按了沒反應」回饋補齊 |
-| `doc_task_4108` | docs/agent-briefs/tasks/PROG/PROG-2-11123.md | [PROG-2-11123] 單挑音效、入口鎖定原因、單挑戰報四語（草稿 PR） |
-| `doc_task_4123` | docs/tasks/PROG-2-11121_task.md | PROG-2-11121 戰敗結算修正 |
-| `doc_task_4124` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
-| `doc_task_4125` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
-| `doc_task_4126` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
-| `doc_task_4127` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
-| `doc_task_4128` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
-| `doc_task_4129` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
-| `doc_task_4130` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
-| `doc_task_4131` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
-| `doc_task_4132` | docs/agent-briefs/tasks/PROG/PROG-2-11044.md | [PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔 |
-| `doc_task_4133` | docs/agent-briefs/tasks/PROG/PROG-2-11047.md | [PROG-2-11047] 傳承相關存檔整體往返測試 |
-| `doc_task_4134` | docs/agent-briefs/tasks/PROG/PROG-2-11054.md | [PROG-2-11054] 傳承分區接進 PlayerSaveService |
-| `doc_task_4135` | docs/agent-briefs/tasks/PROG/PROG-2-11082.md | [PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2） |
-| `doc_task_4136` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
-| `doc_task_4137` | docs/agent-briefs/tasks/PROG/PROG-2-11152.md | PROG-2-11152 - run-cli 全量單元測試接進 CI |
-| `doc_task_4138` | docs/tasks/PROG-2-11143_task.md | PROG-2-11143 轉蛋池保底進度顯示 |
+| `doc_task_4105` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
+| `doc_task_4106` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
+| `doc_task_4107` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
+| `doc_task_4108` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
+| `doc_task_4109` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
+| `doc_task_4110` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
+| `doc_task_4111` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
+| `doc_task_4112` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_4113` | docs/agent-briefs/tasks/PROG/PROG-2-11044.md | [PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔 |
+| `doc_task_4114` | docs/agent-briefs/tasks/PROG/PROG-2-11047.md | [PROG-2-11047] 傳承相關存檔整體往返測試 |
+| `doc_task_4115` | docs/agent-briefs/tasks/PROG/PROG-2-11054.md | [PROG-2-11054] 傳承分區接進 PlayerSaveService |
+| `doc_task_4116` | docs/agent-briefs/tasks/PROG/PROG-2-11082.md | [PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2） |
+| `doc_task_4117` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
+| `doc_task_4118` | docs/agent-briefs/tasks/PROG/PROG-2-11152.md | PROG-2-11152 - run-cli 全量單元測試接進 CI |
+| `doc_task_4119` | docs/tasks/PROG-2-11143_task.md | PROG-2-11143 轉蛋池保底進度顯示 |

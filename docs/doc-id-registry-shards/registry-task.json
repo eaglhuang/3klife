@@ -19950,7 +19950,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4168",
+    "id": "doc_task_4151",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11171.md",
+    "title": "[PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4172",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11129.md",
     "title": "[PROG-2-11129] 弓、盾、箭音效增益版音檔",
     "category": "task"
