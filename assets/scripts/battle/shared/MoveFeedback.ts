@@ -123,10 +123,19 @@ export const FOOTFALL_INTERVAL_SEC = 0.4;
 /**
  * 走路手感可調參數（PROG-2-9407，總PM 11/18 定案）。
  * - maxAnimationSpeed：步態倍率上限 2.2（2.5 腿會抖得像快轉）。
- * - bobPx：整隊依落腳上下起伏的幅度（畫面像素），落腳瞬間最低、兩步之間最高。
+ * - bobPx：整隊依落腳上下起伏的幅度（畫面像素；12/07 實跑逐格看 3.5 幾乎只剩滑行，改 6），落腳瞬間最低、兩步之間最高。
  * 根本解是素材：小兵 walk 與 dash_in 關鍵影格相同、步幅太小，位移比步伐快；換成真正的 walk clip 後可調回。
  */
-export const MOVE_GAIT_TUNING = { maxAnimationSpeed: 2.2, bobPx: 3.5 } as const;
+export const MOVE_GAIT_TUNING = { maxAnimationSpeed: 2.2, bobPx: 6 } as const;
+
+/** 窄螢幕（手機）起伏放大規則；數值在 data/battle-juice.json 的 walkBob。 */
+export interface WalkBobSpec { narrowMaxFrameWidthPx: number; narrowScale: number }
+
+/** 依實際畫面寬決定起伏幅度：手機整體縮小後 6px 只剩約 2px，窄螢幕放大到實顯約 3px。bobPx=0（騎兵）維持 0。 */
+export function walkBobPxFor(bobPx: number | undefined, frameWidthPx: number, spec: WalkBobSpec): number {
+  const base = bobPx ?? MOVE_GAIT_TUNING.bobPx;
+  return frameWidthPx > 0 && frameWidthPx <= spec.narrowMaxFrameWidthPx ? base * spec.narrowScale : base;
+}
 
 /** 依步態時鐘算上下起伏位移：落腳時 0，兩次落腳中間到頂 bobPx。offset 給小隊隊員錯開相位。 */
 export function stepBobOffset(clock: number, offset = 0, bobPx: number = MOVE_GAIT_TUNING.bobPx, interval = FOOTFALL_INTERVAL_SEC): number {
