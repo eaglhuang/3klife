@@ -11,10 +11,10 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
 import {
-    bestValue, bookDeal, bookTier, innDeal, innHas, innTier, isSorted, packSum, packTier, pourAdd, pourAmount, pourTier,
+    bestValue, bookDeal, bookTier, innDeal, innHas, innTier, isSorted, packBreakdown, packSum, packTier, pourAdd, pourAmount, pourTier,
     sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
 } from '../LifeShopGameLogic';
-import type { PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
+import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import type { ShopGainDef, ShopSettleResult } from '../LifeShopGameSettle';
@@ -97,6 +97,9 @@ export class LifeShopGamePanel extends Component {
     private resultMsgLb!: Label;
     private resultGainLb!: Label;
     private resultItemLb!: Label;
+    private resultDetailLb!: Label;
+    private resultStatLb!: Label;
+    private resultComboLb!: Label;
     private resultNoteLb!: Label;
     private stopBtn!: Node;
     private stopLb!: Label;
@@ -126,6 +129,8 @@ export class LifeShopGamePanel extends Component {
     private pourLevel = 0;
     private pourOn = false;
     private packChosen: number[] = [];
+    /** 雜貨鋪收籃時的明細（結果頁逐項列出） */
+    private packResult: PackBreakdown | null = null;
 
     /**
      * 開啟店面小玩法：掛在 parent 底下、覆蓋整個 parent；離開即銷毀根節點。
@@ -220,15 +225,21 @@ export class LifeShopGamePanel extends Component {
         // 結算頁（頁二）：蓋在玩法區之上
         this.resultPage = newUiNode('Result', card);
         this.place(this.resultPage, 0, 0, 1, 1);
-        this.resultTierLb = this.label(this.resultPage, 'Tier', 0.06, 0.66, 0.88, 0.12, 48, C_GOLD);
-        this.resultMsgLb = this.label(this.resultPage, 'Msg', 0.06, 0.5, 0.88, 0.12, 30, C_BODY);
-        this.resultGainLb = this.label(this.resultPage, 'Gain', 0.06, 0.36, 0.88, 0.12, 30, C_SUB);
-        this.resultItemLb = this.label(this.resultPage, 'Item', 0.06, 0.26, 0.88, 0.08, 28, C_BODY);
-        this.resultNoteLb = this.label(this.resultPage, 'Note', 0.06, 0.18, 0.88, 0.08, 22, C_SUB);
+        this.resultTierLb = this.label(this.resultPage, 'Tier', 0.06, 0.78, 0.88, 0.11, 44, C_GOLD);
+        this.resultMsgLb = this.label(this.resultPage, 'Msg', 0.06, 0.68, 0.88, 0.09, 26, C_BODY);
+        this.resultDetailLb = this.label(this.resultPage, 'Detail', 0.06, 0.57, 0.88, 0.10, 24, C_BODY);
+        this.resultStatLb = this.label(this.resultPage, 'Stat', 0.06, 0.48, 0.88, 0.08, 22, C_SUB);
+        this.resultGainLb = this.label(this.resultPage, 'Gain', 0.06, 0.38, 0.88, 0.09, 28, C_GOLD);
+        this.resultComboLb = this.label(this.resultPage, 'Combo', 0.06, 0.29, 0.88, 0.08, 24, C_BODY);
+        this.resultItemLb = this.label(this.resultPage, 'Item', 0.06, 0.20, 0.88, 0.08, 24, C_BODY);
+        this.resultNoteLb = this.label(this.resultPage, 'Note', 0.06, 0.145, 0.88, 0.055, 20, C_SUB);
         // 離開鈕與物品行：Label 預設字是「label」，沒設字會直接顯示在畫面上，玩家與實跑腳本都找不到離開鈕
-        const leave = this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.12, C_BTN, () => this.onClose());
+        const leave = this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.11, C_BTN, () => this.onClose());
         leave.lb.string = this.t('life.shop_game.leave');
         this.resultItemLb.string = '';
+        this.resultDetailLb.string = '';
+        this.resultStatLb.string = '';
+        this.resultComboLb.string = '';
         this.resultPage.active = false;
     }
 
@@ -525,6 +536,7 @@ export class LifeShopGamePanel extends Component {
         const items = this.def.items ?? [];
         const cap = this.def.cap ?? 0;
         const s = packSum(this.packChosen, items, cap);
+        this.packResult = packBreakdown(this.packChosen, items, cap);
         this.finish(packTier(s.value, bestValue(items, cap), this.def.ratio ?? { good: 1, ok: 1 }));
     }
 
@@ -624,6 +636,7 @@ export class LifeShopGamePanel extends Component {
         this.resultMsgLb.string = this.t(g.msgKey);
         this.resultGainLb.string = this.t('life.shop_game.result.settling');
         this.resultNoteLb.string = '';
+        this.showPackDetail();
         this.statusLb.string = '';
         if (!this.settle) { this.showSettled(null); return; }
         void this.settle(tier, this.playId).then((r) => this.showSettled(r), () => this.showSettled(null));
@@ -637,6 +650,7 @@ export class LifeShopGamePanel extends Component {
             this.resultNoteLb.string = this.t('life.shop_game.result.refusedNote');
             return;
         }
+        this.showCombo(r);
         const parts: string[] = [];
         if (r.reward) parts.push(this.t('life.shop_game.result.silver', String(r.reward.silver)));
         if (r.practice && r.practice.ok) parts.push(this.t('life.shop_game.result.prof', String(r.practice.gained)));
@@ -647,6 +661,30 @@ export class LifeShopGamePanel extends Component {
             this.resultItemLb.string = this.t('life.shop_game.result.item', names);
         }
         this.resultNoteLb.string = this.t(r.reward && r.reward.ok ? 'life.shop_game.result.saved' : 'life.shop_game.result.rewardFailed');
+    }
+
+    /** 雜貨鋪：逐項列出裝進籃的貨，總重與總值照各項加總 */
+    private showPackDetail(): void {
+        const b = this.packResult;
+        if (!b || this.def.game !== 'pack') return;
+        const items = this.def.items ?? [];
+        this.resultDetailLb.string = b.lines.length > 0
+            ? this.t('life.shop_game.result.packed', b.lines.map((l) => this.t(items[l.index].nameKey)).join('、'))
+            : this.t('life.shop_game.result.packedNone');
+        this.resultStatLb.string = this.t('life.shop_game.result.packStat',
+            String(b.lines.length), String(b.weight), String(b.cap), String(b.value), String(b.best));
+    }
+
+    /** 連擊與每日首次：只顯示真的入帳的加成 */
+    private showCombo(r: ShopSettleResult): void {
+        const b = r.bonus;
+        if (!b) return;
+        const parts: string[] = [];
+        if (b.streak > 0) parts.push(this.t('life.shop_game.result.combo', String(b.streak)));
+        else parts.push(this.t('life.shop_game.result.comboBroke'));
+        if (b.streakSilver > 0) parts.push(this.t('life.shop_game.result.comboBonus', String(b.streakSilver)));
+        if (b.dailySilver > 0) parts.push(this.t('life.shop_game.result.dailyFirst', String(b.dailySilver)));
+        this.resultComboLb.string = parts.join('　');
     }
 
     // 計時：擺動條每幀推進
