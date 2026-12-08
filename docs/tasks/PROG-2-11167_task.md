@@ -2,11 +2,12 @@
 doc_id: doc_task_4139
 id: PROG-2-11167
 title: 手機貼圖記憶體審計收斂：走動武將骨架與街頭 Q 頭素材配對釋放
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-08T15:30:00+08:00
+finished_at: 2026-12-08T18:00:00+08:00
 ---
 
 # PROG-2-11167 手機貼圖記憶體審計收斂
@@ -33,4 +34,4 @@ started_at: 2026-12-08T15:30:00+08:00
 - `compute-gate quick` 通過。
 
 ## 備註
-- 2026-12-08 | 狀態: in-progress | 驗證: 待跑 | 變更: 見範圍 | 阻塞: 無
+- 2026-12-08 | 狀態: done | 驗證: tsc 0；compute-gate quick 4/4；run-cli 12101 passed、14 failed 皆為稀疏工作樹缺圖檔（與本卡無關）；合併後重跑結果相同 | 變更: 見範圍，實作 PR #3452（squash fa377e560） | 阻塞: 未做實機記憶體量測；LobbyHallThemeNodeView 留待 loader 契約一併處理

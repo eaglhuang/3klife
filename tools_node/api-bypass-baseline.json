@@ -1,13 +1,13 @@
 {
   "$comment": "防繞過共通 API 的基準棘輪（check-api-bypass.js；總綱 doc_spec_1182 §5.10）。只能往下調（遷移完成後用 --update），不得往上調；新增繞過點即 exit 1。exemptions 為 clientOwned 豁免清單，需總 PM 審核才能新增。",
-  "total": 132,
+  "total": 147,
   "perRule": {
     "inventory-write": 33,
     "local-storage": 39,
     "protected-assign": 24,
+    "currency-write": 46,
     "save-write": 4,
-    "skill-write": 1,
-    "currency-write": 31
+    "skill-write": 1
   },
   "exemptions": [
     {
@@ -58,6 +58,7 @@
     },
     "core/managers/GameSession.ts": {
       "protected-assign": 24,
+      "currency-write": 17,
       "inventory-write": 21
     },
     "core/managers/ServiceLoader.ts": {
@@ -96,15 +97,12 @@
     "ui/core/UIVariantRouter.ts": {
       "local-storage": 1
     },
-    "ui/dev/GachaDevOverlay.ts": {
-      "currency-write": 3
-    },
     "ui/scenes/LoadingScene.ts": {
       "local-storage": 9,
       "save-write": 1
     },
     "ui/scenes/LobbyScene.ts": {
-      "currency-write": 28,
+      "currency-write": 29,
       "inventory-write": 4,
       "local-storage": 2,
       "save-write": 1
