@@ -44,6 +44,19 @@
 | thunder.mp3 | `"thunder"` | 雷電 | 🚧 WIP | — |
 | wave.mp3 | `"wave"` | 波紋衝擊 | 🚧 WIP | — |
 | weapon.mp3 | `"weapon"` | 武器揮斬 | 🚧 WIP | — |
+| ui_button_click.ogg | `"ui_button_click"` | 全域按鈕點擊（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| gacha_reveal_common.ogg | `"gacha_reveal_common"` | 轉蛋出貨：普通（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| gacha_reveal_rare.ogg | `"gacha_reveal_rare"` | 轉蛋出貨：稀有（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| gacha_reveal_legendary.ogg | `"gacha_reveal_legendary"` | 轉蛋出貨：傳說/大獎（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| item_acquire.ogg | `"item_acquire"` | 獲得物品：入庫／寶箱／獎勵（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| skill_level_up.ogg | `"skill_level_up"` | 升級：生活技能／學子升班（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| shop_purchase_success.ogg | `"shop_purchase_success"` | 商店購買成功（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| inventory_store.ogg | `"inventory_store"` | 入庫提示：背包／庫房（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| salary_payout.ogg | `"salary_payout"` | 發薪：武將薪俸發放（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| season_change.ogg | `"season_change"` | 季節切換：春夏秋冬轉換（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| practice_success.ogg | `"practice_success"` | 練習成功（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| practice_fail.ogg | `"practice_fail"` | 練習失手（CC0，Kenney.nl） | 🚧 待接線 | `AudioSystem` 共用入口 |
+| ceremony_applause.ogg | `"ceremony_applause"` | 年度典禮掌聲（CC0，Wikimedia Commons） | 🚧 待接線 | `AudioSystem` 共用入口 |
 
 ---
 
@@ -54,6 +67,7 @@
 | bgm_battle_start.ogg | 戰場開戰段（號角＋戰鼓前奏，淡入，不循環）；PROG-2-10134，多個 Freesound CC0 素材混成，授權見 `clips/LICENSES-cc0.md` | ✅ 使用中（`BattleBgm.ts`，由 `BattleScene` 開戰呼叫） |
 | bgm_battle_tense.ogg | 戰場緊張段（戰鼓循環，開戰段尾端交叉淡入） | ✅ 使用中 |
 | bgm_battle_victory.ogg／bgm_battle_defeat.ogg | 戰場結束勝利號角／敗北短曲（交叉淡入，不循環）；平手淡出、離開戰場停止 | ✅ 使用中 |
+| lobby_bgm.ogg | 大廳背景音樂（循環播放，CC0，Wikimedia Commons） | 🚧 待接線（`AudioSystem.playBgm`） |
 
 ---
 
