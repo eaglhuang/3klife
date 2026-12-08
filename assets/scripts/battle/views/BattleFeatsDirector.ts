@@ -62,7 +62,9 @@ export class BattleFeatsDirector {
             this.refresh(false);
         });
         const offs = [
-            watch(EVENT_NAMES.UnitDeployed, (d: { faction: Faction; type: string; lane: number }) => {
+            watch(EVENT_NAMES.UnitDeployed, (d: { unitId: string; faction: Faction; type: string }) => {
+                // 主將出陣也發這個事件（固定帶步兵），不是玩家派兵，不計入部署數與兵種數
+                if (d.unitId === this.ctx.ctrl?.playerGeneralUnitId) return;
                 this.tracker.observeDeploy(d.faction === Faction.Player, d.type);
             }),
             watch(EVENT_NAMES.UnitMoved, (d: { unitId: string; lane: number; depth: number }) => {

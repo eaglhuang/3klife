@@ -6,6 +6,8 @@ import {
     FEAT_REWARD_SOURCE, FeatTracker, featGrantKey, parseFeatConfig, pickFeats, settleFeats, type FeatDef,
 } from '../assets/scripts/core/systems/BattleFeats';
 import { findBundle, normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
+import { BattleFeatsDirector } from '../assets/scripts/battle/views/BattleFeatsDirector';
+import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = (p: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -94,6 +96,26 @@ export function createBattleFeatsSuite(): TestSuite {
                 assert.isFalse(/系統|系统|\bAI\b/.test(text), `${lang} ${key}`);
             }
         }
+    });
+
+    suite.test('主將出陣的部署事件不算部署數與兵種數', () => {
+        const general = {};
+        const ctx = { hud: null, ctrl: { playerGeneralUnitId: 'player-general-1', state: { getGeneral: () => general } } };
+        const director = new BattleFeatsDirector(ctx as never, {} as never);
+        const handlers = new Map<string, (data: unknown) => void>();
+        director.attach((event, handler) => { handlers.set(event, handler); return () => {}; });
+        // 直接放進「本場已出題」狀態，只驗事件到統計的接線
+        const inner = director as unknown as { battleOwner: unknown; feats: FeatDef[]; tracker: FeatTracker };
+        inner.battleOwner = general;
+        inner.feats = [defOf('deployMany'), defOf('mixed')];
+        const deploy = (unitId: string, type: string) => handlers.get(EVENT_NAMES.UnitDeployed)!({ unitId, faction: Faction.Player, type, lane: 0 });
+        deploy('u1', 'archer');
+        deploy('u2', 'cavalry');
+        deploy('player-general-1', 'infantry');
+        for (let i = 3; i <= 6; i++) deploy(`u${i}`, 'archer');
+        assert.isTrue(inner.tracker.achievedNow(defOf('deployMany')));
+        assert.isFalse(inner.tracker.achievedNow(defOf('mixed')));
+        assert.isFalse(inner.tracker.achievedNow({ ...defOf('deployMany'), value: 7 }));
     });
 
     return suite;
