@@ -19840,5 +19840,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
     "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4036",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
+    "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
+    "category": "task"
   }
 ]
