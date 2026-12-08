@@ -557,10 +557,8 @@ export class SyncManager {
             });
 
             if (response.status === 409) {
-                // hash 衝突 → fallback 全量同步
-                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta conflict (409) - falling back to full sync');
-                this.isSyncing = false;
-                await this.syncFull(currentSave);
+                // 錨點衝突：伺服器為準，全量同步也會被同一個 baseHash 檢查擋下，故不再自動覆蓋
+                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta conflict (409) - server anchor differs, pull latest save required');
                 return;
             }
 
@@ -596,6 +594,7 @@ export class SyncManager {
                 playerId: this.PLAYER_ID,
                 deviceId: this.deviceId,
                 sessionToken: this.sessionSecret,
+                baseHash: this.anchorHash,
                 saveData,
                 clientTimestamp: Date.now(),
             };
@@ -606,7 +605,9 @@ export class SyncManager {
                 body: JSON.stringify(request),
             });
 
-            if (response.ok) {
+            if (response.status === 409) {
+                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] full sync conflict (409) - pull latest save required');
+            } else if (response.ok) {
                 const result: SyncEndpointResponse = await response.json();
                 this.applySyncSuccess(sentCount, result.newHash, result.newSessionSecret);
                 this.deltaPatchQueue = [];
