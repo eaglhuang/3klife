@@ -368,6 +368,16 @@ export class ServiceLoader {
         return new SilverRoutedWallet(this.walletAuthority, this.session.silverLedger);
     }
 
+    /** 生活圈／雜貨鋪共用的錢包檢視（銀兩走家族帳本；同一份 silverLedger 與權威錢包，不另存餘額） */
+    public get wallet(): SilverRoutedWallet {
+        return new SilverRoutedWallet(this.walletAuthority, this.session.silverLedger);
+    }
+
+    /** 生活作品帳本（與 session.lifeWorks 同一實例，唯讀取得） */
+    public get lifeWorks() {
+        return this.session.lifeWorks;
+    }
+
     /** 偵錯宿主（PROG-2-9192）：大廳場景只在網址帶 qa 參數時綁定；API 重建時沿用，沒綁定時 debug.fastForward 回 E107 */
     private debugHost: DebugHost | null = null;
 

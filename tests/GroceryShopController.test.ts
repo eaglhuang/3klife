@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import {
-    EMPTY_GROCERY_MARKET, GroceryMarketSave, GroceryWalletPort, parseGroceryShopConfig,
+    EMPTY_GROCERY_MARKET, GroceryMarketSave, GroceryWalletPort, parseGroceryShopConfig, walletLines,
 } from '../assets/scripts/core/economy/GroceryShopModel';
 import { GroceryShopController, GroceryWorkView } from '../assets/scripts/core/economy/GroceryShopController';
 import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
@@ -139,6 +139,30 @@ export function createGroceryShopControllerSuite(): TestSuite {
         assert.equals(2, rows.length);
         assert.isTrue(rows[0].sellable);
         assert.isFalse(rows[1].sellable);
+    });
+
+    suite.test('錢包 HUD：交易後 walletLines 反映新餘額（買扣銀兩、賣入帳）', () => {
+        const h = harness(100, [{ uid: 'w_hud', recipeId: 'r_tea', quality: 'good', heirloom: false }]);
+        const port: GroceryWalletPort = {
+            balance: (c) => (c === 'silver' ? h.silver : 0),
+            spend: (c, a) => (c === 'silver' && h.silver >= a ? ((h.silver -= a), true) : false),
+            credit: (c, a) => { if (c === 'silver') h.silver += a; },
+        };
+        assert.equals(100, walletLines(port)[0].amount);
+        const bought = h.controller.buy('salt', 2);
+        assert.isTrue(bought.ok);
+        assert.equals(100 - (bought.ok ? bought.amount : 0), walletLines(port)[0].amount);
+        const sold = h.controller.sell('w_hud');
+        assert.isTrue(sold.ok);
+        assert.equals(h.silver, walletLines(port)[0].amount);
+        assert.equals(1, walletLines(port).length);
+    });
+
+    suite.test('雜貨鋪入口：tofu 熱區掛在 mkt_grocery（點它開面板、練手藝分頁才進豆腐）', () => {
+        const spots = (readJson('life-practice-hotspots.json') as { hotspots: Array<{ skillId: string; sceneId: string }> }).hotspots;
+        const tofu = spots.filter((sp) => sp.skillId === 'tofu');
+        assert.equals(1, tofu.length);
+        assert.equals('mkt_grocery', tofu[0].sceneId);
     });
 
     return suite;

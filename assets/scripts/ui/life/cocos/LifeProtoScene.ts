@@ -13,7 +13,7 @@
  */
 import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
-import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
+import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
@@ -57,6 +57,13 @@ import {
 import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import { GroceryShopPanel } from './GroceryShopPanel';
+import { WalletHud } from './WalletHud';
+import { GroceryShopController } from '../../../core/economy/GroceryShopController';
+import { EMPTY_GROCERY_MARKET, GroceryMarketSave, GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
+import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
+import groceryShopJson from '../../../../resources/data/grocery-shop.json';
+import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
@@ -72,6 +79,8 @@ import type { StreetOpenFacts } from '../StreetOpenGate';
 const { ccclass } = _decorator;
 
 const STAR_COUNT = 20;
+/** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
+const GROCERY_SCENE_ID = 'mkt_grocery';
 const SLOT_COUNT = 7;
 
 /** 文字可讀性：半透明深色底條＋黑色描邊（亮色底圖上淺色字才看得清）。 */
@@ -230,6 +239,9 @@ export class LifeProtoScene extends Component {
     private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
+    /** 雜貨鋪市場存檔（季價與近期成交）；本場景內常駐 */
+    private groceryMarket: GroceryMarketSave = EMPTY_GROCERY_MARKET;
+    private walletHud: WalletHud | null = null;
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -444,9 +456,11 @@ export class LifeProtoScene extends Component {
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
             node.active = false;
-            node.on(Node.EventType.TOUCH_END, () => this.onPracticeSpot(spot));
+            // 雜貨鋪熱區先開三分頁面板；做豆腐改在面板的「練手藝」分頁（PROG-2-11275）
+            node.on(Node.EventType.TOUCH_END, () => (spot.sceneId === GROCERY_SCENE_ID ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
             return { node, label, spot };
         });
+        this.refreshWalletHud();
         const sbox = newUiNode('LifeStats', this.node);
         sbox.active = devOn;
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
@@ -892,6 +906,50 @@ export class LifeProtoScene extends Component {
             placeBox(sb, x0, y0 - 40, Math.max(300, w * 0.4), 34);
             fitLabel(this.statsLabel, Math.max(300, w * 0.4), 34, 4);
         }
+    }
+
+    /** 雜貨鋪面板（買、賣、練手藝）；交易後刷新右上角錢包 */
+    private openGroceryShop(tofuSpot: PracticeSpot): void {
+        if (this.node.getChildByName('GroceryShopPanel')) return;
+        const svc = services();
+        const port = this.groceryWalletPort();
+        const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
+        const controller = new GroceryShopController({
+            cfg: parseGroceryShopConfig(groceryShopJson),
+            seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
+            wallet: port,
+            season: () => svc.session.gameTime.currentSeason,
+            getSave: () => this.groceryMarket,
+            setSave: (save) => { this.groceryMarket = save; },
+            grantItem: (itemId, count) => { void svc.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' }).catch((e) => console.warn('[grocery] item.grant failed', e)); return true; },
+            removeWork: (uid) => svc.lifeWorks.removeWork(uid),
+            works: () => svc.lifeWorks.allWorks().map((w) => ({ uid: w.uid, recipeId: w.recipeId, quality: w.quality, heirloom: w.heirloom })),
+        });
+        GroceryShopPanel.open(this.node, {
+            t: this.t,
+            controller,
+            workName: (uid) => { const w = svc.lifeWorks.allWorks().find((x) => x.uid === uid); return w ? workDisplayName(w) : uid; },
+            onPractice: () => { close(); this.onPracticeSpot(tofuSpot); },
+            onClose: close,
+            onChanged: () => this.refreshWalletHud(),
+        });
+    }
+
+    /** 雜貨鋪用的錢包埠：讀餘額失敗（未綁權威錢包）時當 0，不讓面板開不起來 */
+    private groceryWalletPort(): GroceryWalletPort {
+        const w = services().wallet;
+        return {
+            balance: (c) => { try { return w.balance(c); } catch { return 0; } },
+            spend: (c, a) => w.spend(c, a),
+            credit: (c, a) => w.credit(c, a),
+        };
+    }
+
+    /** 生活圈右上角錢包 HUD：建立一次，之後只重畫數字 */
+    private refreshWalletHud(): void {
+        const lines = walletLines(this.groceryWalletPort());
+        if (this.walletHud) this.walletHud.setLines(lines);
+        else this.walletHud = WalletHud.attach(this.node, this.t, lines);
     }
 
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
