@@ -9,6 +9,8 @@ import { services } from "../managers/ServiceLoader";
 import { ParticleOverride, applyParticleOverride, applyParticleSizeScale } from "../utils/ParticleUtils";
 import { VFX_BLOCK_REGISTRY } from '../config/vfx-block-registry';
 import { sfxClipVolume } from '../config/SfxVolumeTable';
+import { loadReduceMotionPref } from './BattleSettingsView';
+import { cameraShakeAllowed } from '../../battle/shared/ReduceMotionGate';
 
 /**
  * 視覺特效系統
@@ -568,6 +570,7 @@ export class EffectSystem {
      * @param duration  總持續秒數
      */
     public playCameraShake(strength: number, duration: number): void {
+        if (!cameraShakeAllowed(loadReduceMotionPref())) return; // 減少動態：不震（PROG-2-11088）
         const scene = director.getScene();
         if (!scene) return;
 
@@ -617,6 +620,7 @@ export class EffectSystem {
      * enabled=false 時退回舊版固定震動（playCameraShake）。已有更強的震動進行中就忽略，不疊加。
      */
     public playHitCameraShake(tierName: ShakeTierName): void {
+        if (!cameraShakeAllowed(loadReduceMotionPref())) return; // 減少動態：不震（PROG-2-11088）
         const cfg = getBattleJuice();
         if (!cfg.cameraShake.enabled) { this.playCameraShake(LEGACY_SHAKE.strength, LEGACY_SHAKE.durationSec); return; }
         const tier = shakeParamsFor(tierName, cfg);

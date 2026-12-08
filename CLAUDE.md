@@ -28,6 +28,8 @@ node tools_node/task-lock.js lock <task-id> ClaudeCode_<model-name>
 
 ---
 
+> **例外**：純美術交付（PR 只含圖片與 Cocos 自動產生的 `.meta`）免 `atm next`／claim／reserve／上鎖；條件與留痕要求以 `AGENTS.md`「純美術交付豁免」一節為準。
+
 ## Pre-flight（每次入場必做）
 
 1. **讀 `docs/keep.summary.md (doc_index_0012)`**（Agent 共識摘要）
