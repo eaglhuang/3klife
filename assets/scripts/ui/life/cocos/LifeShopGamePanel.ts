@@ -225,7 +225,10 @@ export class LifeShopGamePanel extends Component {
         this.resultGainLb = this.label(this.resultPage, 'Gain', 0.06, 0.36, 0.88, 0.12, 30, C_SUB);
         this.resultItemLb = this.label(this.resultPage, 'Item', 0.06, 0.26, 0.88, 0.08, 28, C_BODY);
         this.resultNoteLb = this.label(this.resultPage, 'Note', 0.06, 0.18, 0.88, 0.08, 22, C_SUB);
-        this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.12, C_BTN, () => this.onClose());
+        // 離開鈕與物品行：Label 預設字是「label」，沒設字會直接顯示在畫面上，玩家與實跑腳本都找不到離開鈕
+        const leave = this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.12, C_BTN, () => this.onClose());
+        leave.lb.string = this.t('life.shop_game.leave');
+        this.resultItemLb.string = '';
         this.resultPage.active = false;
     }
 

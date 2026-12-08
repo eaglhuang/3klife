@@ -200,6 +200,39 @@ async function main() {
     const scene = () => pg.evaluate(() => (window.cc && cc.director && cc.director.getScene()) ? cc.director.getScene().name : null).catch(() => null);
     const present = (spec) => rm.present(spec).catch(() => 0);
     const tryBtn = async (re) => (await rm.tryClick({ name: re, button: true }).catch(() => null)) || (await rm.tryClick({ name: re }).catch(() => null));
+    // 戰場載入條是 DOM（#scene-load-progress），不是 cc 文字；載入完成前戰場還沒訂閱事件，這時按任何戰場鈕都會被吞（int-1207 r16 首戰 240 秒停在第 1 回合）
+    const sceneLoading = () => pg.evaluate(() => {
+      const el = document.getElementById('scene-load-progress');
+      if (!el) return false;
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
+    }).catch(() => false);
+    const waitSceneLoaded = async (ms = 120000) => {
+      const end = Date.now() + ms;
+      while (Date.now() < end) { if (!(await sceneLoading())) return true; await sleep(500); }
+      return false;
+    };
+    const maxRoundNow = async () => {
+      const m = (await allText()).match(/第\s*(\d+)\s*回合/g);
+      return m ? Math.max(...m.map((x) => Number(x.match(/\d+/)[0]))) : 0;
+    };
+    // 按「自動」並確認生效（回合推進到 2 以上），沒生效才重按；已開啟時再按會變極速決戰，所以不盲按。回傳是否確認生效
+    const pressAutoConfirmed = async (maxTries = 3) => {
+      for (let i = 0; i < maxTries; i++) {
+        await waitSceneLoaded();
+        await sleep(1500);
+        if (!(await tryBtn('^BtnAuto$'))) return false;
+        summary.clicks.push({ t: ts(), what: `BtnAuto(自動代打) 第 ${i + 1} 次` });
+        const end = Date.now() + 25000;
+        while (Date.now() < end) {
+          if (crashed || (await scene()) !== 'BattleScene') return true;
+          if ((await maxRoundNow()) >= 2) return true;
+          await sleep(1500);
+        }
+        note(`auto press ${i + 1} 未見回合推進，重按`);
+      }
+      return false;
+    };
     const hasText = async (re) => (await rm.texts(re).catch(() => [])).length > 0;
     const allText = async () => (await rm.allTexts().catch(() => [])).join('|');
     // 依文字找按鈕：先試 button 節點，再試一般節點
@@ -294,8 +327,11 @@ async function main() {
       let found = null;
       (function f(n) { if (found) return; if (n.name === nm) { found = n; return; } n.children.forEach(f); })(cc.director.getScene());
       if (!found) return { found: false };
-      const ut = found.getComponent(cc.UITransform);
-      const wp = ut ? ut.convertToWorldSpaceAR(cc.v3(0, 0, 0)) : found.getWorldPosition();
+      // 建置版的 cc 命名空間沒有 UITransform 屬性（cc.UITransform 為 undefined，getComponent 會報 Error 3804 並回 null），必須用字串類名。
+      // 生活圈方塊的錨點在左下，節點原點是左下角：要換算成中心才點得進節點（點在邊界會落到底下的天空層，店面面板不會開）
+      const ut = found.getComponent('cc.UITransform');
+      const ap = ut ? ut.anchorPoint : { x: 0.5, y: 0.5 };
+      const wp = ut ? ut.convertToWorldSpaceAR(cc.v3((0.5 - ap.x) * ut.width, (0.5 - ap.y) * ut.height, 0)) : found.getWorldPosition();
       const cv = cc.game.canvas.getBoundingClientRect();
       const dr = cc.view.getDesignResolutionSize();
       return { found: true, px: cv.left + wp.x * cv.width / dr.width, py: cv.top + (dr.height - wp.y) * cv.height / dr.height };
@@ -495,7 +531,7 @@ async function main() {
 
     // 6. 戰場：反覆「點擊畫面繼續」→ 教學跳過（設計座標 535,940）→ 出陣（1853,942）
     await step('06-battle-tutorial-and-deploy', async () => {
-      await waitUntil(async () => !(await hasText('正在準備戰鬥')), 120000, '戰場仍在準備畫面');
+      await waitUntil(async () => !(await hasText('正在準備戰鬥')) && !(await sceneLoading()), 120000, '戰場仍在準備畫面');
       await sleep(2000);
       await shot(pg, '06-battle-enter');
       let taps = 0, tutorialSkipped = false, deployed = false;
@@ -575,7 +611,7 @@ async function main() {
         if (crashed) { endedBy = 'crashed'; break; }
         if ((await scene()) === 'LobbyScene') { endedBy = 'returned-to-lobby'; break; }
         if (!autoPressed && (await present({ name: '^BtnAuto$', button: true })) > 0) {
-          if (await tryBtn('^BtnAuto$')) { autoPressed = true; summary.clicks.push({ t: ts(), step: '07', what: 'BtnAuto(自動代打)' }); note('auto pressed'); }
+          if (await pressAutoConfirmed()) { autoPressed = true; summary.clicks.push({ t: ts(), step: '07', what: 'BtnAuto(自動代打，已確認生效)' }); note('auto pressed'); }
         }
         const texts = await allText();
         const rounds = texts.match(/第\s*(\d+)\s*回合/g);
@@ -641,7 +677,8 @@ async function main() {
       // C5（checks）：換季彈窗 2 則以上時「略過全部」鈕出現，點後全部收起。必須在 dismissSeasonPopups 逐則關閉之前檢查
       if (groups.has('checks')) {
         await checkpoint('c5-season-skip-all', '換季彈窗 2 則以上時「略過全部」出現，點後全部收起', async () => {
-          const POPUP_RE = /三國小報|季度戰報|季報/;
+          // 「季報信箱」是大廳右下角常駐入口（跳過全部後仍在），不是彈窗，排除；換季後的隨機事件選擇彈窗（如「幕中來客」）也不屬於略過全部的範圍
+          const POPUP_RE = /三國小報|季度戰報|季報(?!\s*信\s*箱)/;
           if (!(await hasText('^略過全部$')) && !/略過全部/.test(await allText())) {
             return { status: 'SKIP', detail: '本次換季沒有露出「略過全部」（彈窗未達 2 則，或 #3321 未在此建置）' };
           }
@@ -680,7 +717,8 @@ async function main() {
           await sleep(1500);
           const after = await allText();
           if (/略過全部/.test(after)) return { status: 'FAIL', detail: '點「略過全部」後按鈕仍在' };
-          if (POPUP_RE.test(after)) return { status: 'FAIL', detail: `點「略過全部」後仍有彈窗：${after.match(POPUP_RE)[0]}` };
+          // 要玩家抉擇的季報（顯示「請先抉擇」）不是純資訊彈窗，略過全部本來就不收；只要小報等資訊彈窗收掉就算過
+          if (POPUP_RE.test(after) && !(/請先抉擇/.test(after) && !/三國小報/.test(after))) { const mi = after.search(POPUP_RE); return { status: 'FAIL', detail: `點「略過全部」後仍有彈窗：${after.slice(Math.max(0, mi - 20), mi + 30)}` }; }
           return { status: 'PASS', detail: `點「略過全部」後彈窗全部收起（點擊前可見：${before ? before[0] : '未辨識'}）` };
         });
       }
@@ -720,7 +758,7 @@ async function main() {
       let autoP = false;
       while (Date.now() - t0 < 420000) {
         if (crashed) throw new Error('page crashed');
-        if (!autoP && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await tryBtn('^BtnAuto$')) autoP = true; }
+        if (!autoP && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await pressAutoConfirmed()) autoP = true; }
         if (/再來一場/.test(await allText())) break;
         await sleep(4000);
       }
@@ -741,7 +779,7 @@ async function main() {
         const sc = await scene();
         if (sc === 'LobbyScene') return true;
         if (sc === 'BattleScene') {
-          if (!summary.autoP2 && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await tryBtn('^BtnAuto$')) summary.autoP2 = true; }
+          if (!summary.autoP2 && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await pressAutoConfirmed()) summary.autoP2 = true; }
           if (/再來一場/.test(await allText())) await clickText('^再來一場$');
         }
         if (await hasText('點擊畫面繼續')) { await tapCenter(label + '-點擊畫面繼續'); continue; }
@@ -859,34 +897,34 @@ async function main() {
         return { hits };
       });
 
-      // 15b-3 雜貨鋪買一件：進店 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
-      await optional('15b-life-grocery-buy', async () => {
-      await dismissSeasonPopups();
-        let shop = await clickText('^雜貨鋪$');
-        if (!shop) {
-          const gb = await nodeInfo('Body_mkt_grocery');
-          if (gb.found) {
-            const top = await rm.topAtPage(gb.px, gb.py).catch(() => null);
-            const st = await pg.evaluate(() => {
-              let found = null; (function f(n) { if (found) return; if (n.name === 'Body_mkt_grocery') { found = n; return; } n.children.forEach(f); })(cc.director.getScene());
-              if (!found) return null;
-              const ut = found.getComponent(cc.UITransform);
-              const chain = []; for (let c = found; c && c.parent; c = c.parent) chain.unshift(c.name);
-              return { activeInHierarchy: found.activeInHierarchy, size: ut ? `${Math.round(ut.width)}x${Math.round(ut.height)}` : null, chain: chain.slice(-4).join('>') };
-            }).catch(() => null);
-            await pg.mouse.click(gb.px, gb.py); await sleep(1500); shop = true;
-            entry('雜貨鋪', '以節點 Body_mkt_grocery 點進（文字找不到）', { px: Math.round(gb.px), py: Math.round(gb.py), top, node: st });
-          }
+      // 開雜貨鋪的店面面板（街上點店面本體）。以面板按鈕（進店玩一次／雜貨鋪收購／市集掛單看板）真的出現為準，
+      // 不再把「點了名稱標籤」當成開成功：名稱標籤沒有點擊處理，點了不會有反應
+      const SHOP_FRONT_RE = /進店玩一次|雜貨鋪收購|市集掛單看板/;
+      const openShopFront = async () => {
+        if (SHOP_FRONT_RE.test(await allText())) return 'already';
+        const gb = await nodeInfo('Body_mkt_grocery');
+        if (gb.found) {
+          await pg.mouse.click(gb.px, gb.py); await sleep(1500);
+          if (SHOP_FRONT_RE.test(await allText())) return 'node-center';
         }
-        if (!shop) {
+        if (await clickText('^雜貨鋪$')) { await sleep(1500); if (SHOP_FRONT_RE.test(await allText())) return 'label'; }
+        return null;
+      };
+
+      // 15b-3 雜貨鋪買一件：開店面 → 進店玩一次 → 小遊戲點一樣物品放進背籃 → 收籃 → 離開
+      await optional('15b-life-grocery-buy', async () => {
+        await dismissSeasonPopups();
+        const via = await openShopFront();
+        if (!via) {
           await shot(pg, '15b-grocery-missing');
-          const msg = await notFound('雜貨鋪', '^雜貨鋪$');
-          entry('雜貨鋪', '入口找不到', msg);
+          const msg = await notFound('雜貨鋪店面面板', SHOP_FRONT_RE.source);
+          entry('雜貨鋪', '店面面板沒開出來', msg);
           throw new Error(msg);
         }
-        await sleep(2500);
+        entry('雜貨鋪', '店面面板已開', { via });
+        await sleep(1000);
         await shot(pg, '15b-grocery-front');
-        const enter = await clickText('^(進店玩一次|進店看看)$');
+        const enter = (await clickText('^進店玩一次$')) || (await clickText('^進店看看$'));
         if (!enter) {
           await shot(pg, '15b-grocery-enter-missing');
           const msg = await notFound('進店玩一次／進店看看', '^進店(玩一次|看看)$');
@@ -900,7 +938,7 @@ async function main() {
         await sleep(3000);
         await shot(pg, '15b-grocery-result');
         const resultText = await allText();
-        const bought = /獲得物品|銀兩 \+|大成|小成|未成|結算中|這次沒有入帳/.test(resultText);
+        const bought = /獲得物品|銀兩 +|大成|小成|未成|結算中|這次沒有入帳/.test(resultText);
         entry('雜貨鋪買一件', bought ? '已買（小遊戲結算）' : '待實測', { item: !!item, pack: !!pack, visible: resultText.slice(0, 200) });
         const leave = await clickText('^(離開|關閉)$');
         await sleep(1500);
@@ -908,10 +946,17 @@ async function main() {
         return { item: !!item, pack: !!pack, bought };
       });
 
-      // 15b-4 看市集：掛單看板有列「掛單／買家／行情」，或顯示「市集今天很安靜」
+      // 15b-4 看市集：再開雜貨鋪店面面板，點「市集掛單看板」；看板有列「掛單／買家／行情」，或顯示「市集今天很安靜」
       await optional('15b-life-market', async () => {
-      await dismissSeasonPopups();
-        const hit = await clickText('^(市集|掛單看板|看市集|市集看板)$');
+        await dismissSeasonPopups();
+        const via = await openShopFront();
+        if (!via) {
+          await shot(pg, '15b-market-front-missing');
+          const msg = await notFound('雜貨鋪店面面板', SHOP_FRONT_RE.source);
+          entry('市集掛單看板', '店面面板沒開出來', msg);
+          throw new Error(msg);
+        }
+        const hit = await clickText('^(市集掛單看板|市集|掛單看板|看市集|市集看板)$');
         if (hit) await sleep(1500);
         await shot(pg, '15b-market');
         const t = await allText();
@@ -921,7 +966,8 @@ async function main() {
           entry('市集掛單看板', '未見', msg);
           throw new Error(msg);
         }
-        entry('市集掛單看板', m[0] === '市集今天很安靜' ? '顯示安靜字樣' : '有列掛單／行情', { matched: m[0], clickedEntry: !!hit });
+        entry('市集掛單看板', m[0] === '市集今天很安靜' ? '顯示安靜字樣' : '有列掛單／行情', { matched: m[0], clickedEntry: !!hit, via });
+        await clickText('^關閉$'); await sleep(800);
         return { matched: m[0] };
       });
 
