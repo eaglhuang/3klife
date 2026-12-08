@@ -4374,6 +4374,7 @@
   "battle.weather.thunder": "雷暴",
   "battle.weather.snow": "雪天",
   "battle.weather.sandstorm": "沙塵",
+  "combo.log": "組合奧義：{0}（威力 ×{1}）",
   "combo.entry": "合攻組合（本場可用 {0}）",
   "combo.title": "合攻與組合奧義",
   "combo.empty": "目前沒有任何組合",

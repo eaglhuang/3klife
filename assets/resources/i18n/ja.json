@@ -4305,6 +4305,7 @@
   "battle.weather.thunder": "雷雨",
   "battle.weather.snow": "雪",
   "battle.weather.sandstorm": "砂嵐",
+  "combo.log": "連携奥義：{0}（威力×{1}）",
   "combo.entry": "合撃（使用可 {0}）",
   "combo.title": "合撃と連携奥義",
   "combo.empty": "組み合わせはまだありません",

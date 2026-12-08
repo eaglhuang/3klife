@@ -47,7 +47,7 @@ const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
 const ULTIMATE_USED_LINE = '此奧義本場已施放過';
 const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
-import { COMBO_ULTIMATE_MULTIPLIER, findComboUltimate } from '../shared/ComboUltimate';
+import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
 
 export interface GeneralSkillCastOptions {
@@ -371,7 +371,7 @@ export class BattleSkillDispatcher {
       : baseRequest;
     const executed = this.skillExecutor.execute(ultimateRequest, this.buildBattleSkillExecutionContext());
     const comboLine = combo && ultimateRequest !== baseRequest && executed.applied
-      ? `組合奧義：${combo.name}（威力 ×${COMBO_ULTIMATE_MULTIPLIER}）`
+      ? comboUltimateLogLine(combo, (key, ...args) => services().i18n.t(key, ...args))
       : null;
     const result = comboLine ? { ...executed, battleLogLines: [comboLine, ...executed.battleLogLines] } : executed;
     if (result.applied && request.sourceType === SkillSourceType.Ultimate) {

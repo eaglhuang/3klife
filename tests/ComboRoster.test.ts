@@ -3,7 +3,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { COMBO_ULTIMATE_PAIRS } from '../assets/scripts/battle/shared/ComboUltimate';
+import { COMBO_ULTIMATE_PAIRS, comboUltimateLogLine } from '../assets/scripts/battle/shared/ComboUltimate';
 import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
 import {
     combosOfTally, comboHandSources, comboRowText, listCombos, readyCombos, type ComboContext,
@@ -71,6 +71,17 @@ export function createComboRosterSuite(): TestSuite {
         const row = comboRowText(find(base, 'guan-yu', 'zhang-fei', 'assist'), t, (id) => id, 1.5);
         assert.isTrue(row.title.includes('26%'));
         assert.isTrue(row.status.includes('尚未取得guan-yu虎符'));
+    });
+
+    suite.test('組合奧義戰報句四語系；語系表未載入時退回中文', () => {
+        const pair = COMBO_ULTIMATE_PAIRS[1];
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = json(`i18n/${lang}.json`) as Record<string, string>;
+            const t = (key: string, ...args: string[]) => args.reduce((s, a, i) => s.split(`{${i}}`).join(a), dict[key] ?? key);
+            const line = comboUltimateLogLine(pair, t);
+            assert.isTrue(line.includes(dict[`combo.name.${pair.id}`]) && line.includes('1.5'), lang);
+        }
+        assert.equals('組合奧義：苦肉火攻（威力 ×1.5）', comboUltimateLogLine(pair, (key) => key));
     });
 
     return suite;

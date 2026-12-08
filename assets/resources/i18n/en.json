@@ -4373,6 +4373,7 @@
   "battle.weather.thunder": "Thunderstorm",
   "battle.weather.snow": "Snow",
   "battle.weather.sandstorm": "Sandstorm",
+  "combo.log": "Combo ultimate: {0} (power x{1})",
   "combo.entry": "Combos ({0} ready)",
   "combo.title": "Joint attacks and combo ultimates",
   "combo.empty": "No combos yet",
