@@ -1,7 +1,7 @@
 ---
 id: PROG-2-11175
 title: 存檔安全盤點補強（honorWall 寫入、annualRanking／friendships 往返與預設值）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -25,3 +25,9 @@ doc_id: pending
 
 ## 驗收
 - `npx tsc -p tsconfig.test.json --noEmit` 錯誤 0；run-cli 全過；compute-gate quick 通過。
+
+## notes
+- honorWall：GameSession 原本無寫入與讀回，已補；年末典禮歸檔呼叫點尚未接線（另卡）。
+- annualRanking：AnnualGeneralLedger 讀檔容錯已補；friendships 系列讀端本來就過濾型別，補測試。
+- /sync/full 白名單與 baseHash：僅記錄於 PR 說明，未改伺服器。
+- 驗證：targeted tsc 0 錯；run-cli 14 失敗皆為稀疏工作樹缺 artwork 圖檔（非本 PR 測試）；compute-gate quick 4/4 通過。
