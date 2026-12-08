@@ -108,6 +108,7 @@ import {
   type SortieSummary,
   applyFreeDeploy,
 } from '../../core/systems/SortieDeploy';
+import { tallyTierOfQuality } from '../../core/systems/TallyCardStyle';
 import {
   delegateAiIqOf,
   delegatePickDeploy,
@@ -577,7 +578,7 @@ export class BattleController {
     }
 
     // 帶虎符照品階扣兵、糧與精銳照兵種；不夠扣時不自動降級，由 UI 改成不帶 tally 呼叫（裁決 2026-12-08）
-    const request = { troopType: type, militia: options.militia, tallyTier: options.tally ? options.tally.quality ?? 'R' : null };
+    const request = { troopType: type, militia: options.militia, tallyTier: options.tally ? tallyTierOfQuality(options.tally.quality) ?? 'R' : null };
     if (this.sortie) {
       this.syncSortieWithField();
       const check = checkDeploy(this.sortie, request);

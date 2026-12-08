@@ -46,9 +46,10 @@ export function tallyTierOfRarity(rarity: string | null | undefined): TallyTier 
     return RARITY_TO_TIER[`${rarity ?? ''}`.trim().toLowerCase()] ?? 'R';
 }
 
-/** 虎符持有卡品質（TigerTallyQuality）字串轉品階；不認得回 null */
+/** 虎符持有卡品質（TigerTallyQuality）字串轉品階；LR（舊 mythic 標示）併入 UR；不認得回 null */
 export function tallyTierOfQuality(quality: string | null | undefined): TallyTier | null {
     const q = `${quality ?? ''}`.trim().toUpperCase();
+    if (q === 'LR') return 'UR';
     return (TALLY_TIERS as readonly string[]).includes(q) ? (q as TallyTier) : null;
 }
 
