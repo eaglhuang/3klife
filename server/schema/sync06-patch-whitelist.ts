@@ -183,3 +183,19 @@ export function validateSyncPatchPaths(patches: readonly unknown[]): string | nu
     }
     return null;
 }
+
+/**
+ * 驗證 /sync/full 的完整存檔：必須是一般物件（非陣列），
+ * 頂層欄位全部在白名單內，且不含原型污染用的欄位名。
+ * 回傳第一個問題的說明；全部合規回傳 null。
+ */
+export function validateSyncFullSaveKeys(saveData: unknown): string | null {
+    if (saveData === null || typeof saveData !== 'object' || Array.isArray(saveData)) {
+        return 'saveData must be an object.';
+    }
+    for (const key of Object.keys(saveData as Record<string, unknown>)) {
+        if (FORBIDDEN_SEGMENTS.has(key)) return `saveData field "${key}" is forbidden.`;
+        if (!ROOT_KEY_SET.has(key)) return `saveData field "${key}" is outside the save whitelist.`;
+    }
+    return null;
+}

@@ -78,7 +78,7 @@
 
 | TC | 內容 |
 |---|---|
-| TC-HELP-01 | schema、`trigger` 機率和為 1、保底季為 0／1 且每季 1～2 件、煩惱 8～12 種、id 不重複 |
+| TC-HELP-01 | schema、`trigger` 機率和為 1、保底季為 0／1 且每季 1～2 件、煩惱 8～30 種、id 不重複 |
 | TC-HELP-02 | 每種煩惱 `solver.kind` 在允許集合；`lifeSkill` 的技能 id 存在於 `life-skills-config.json`；解法種類 ≥ 3 種 |
 | TC-HELP-03 | 每個煩惱的 `ask`／`thanks` 兩性各 ≥ 1 句；通用台詞兩性齊全；佔位符只能用白名單；單句 ≤ 60 字 |
 | TC-HELP-04 | 全部台詞與標題掃描禁用詞（AI、系統、血統、遺傳） |

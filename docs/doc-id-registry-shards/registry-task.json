@@ -19968,7 +19968,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4215",
+    "id": "doc_task_4197",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11213.md",
+    "title": "[PROG-2-11213] 刪除戰場孤兒模組（總 PM 裁決，2026-12-08）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4221",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11116.md",
     "title": "[PROG-2-11116] 棋盤 buff 格說明小卡未依時機收起",
     "category": "task"
