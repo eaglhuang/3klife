@@ -394,7 +394,8 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 語系切換後重繪動態字：奧義標籤、計謀鈕、單挑鎖定字 */
     private _refreshLocaleTexts(): void {
-        if (this._endTurnConfirm.confirming) this._showEndTurnConfirm();
+        // ?.：測試以 Object.create 造出沒有欄位初始值的實例
+        if (this._endTurnConfirm?.confirming) this._showEndTurnConfirm();
         this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
         const last = this._lastTacticSummary;
         if (last) this.setTacticSummary(last.label, last.points, last.reason, last.shortReason);
