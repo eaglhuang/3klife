@@ -11,6 +11,7 @@ import {
     createStreetPraiseState, decideStreetPraise, isStreetPraiseEligible, streetPraiseContextFields, streetPraiseLineKey,
     type StreetPraiseData, type StreetPraiseInput,
 } from '../assets/scripts/core/dialogue/StreetPraise';
+import { StreetPraiseHost, type StreetPraiseCandidate } from '../assets/scripts/ui/life/StreetPraiseHost';
 
 const DATA_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'street-praise-lines.json');
 const DATA = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) as StreetPraiseData;
@@ -156,6 +157,48 @@ export function createStreetPraiseSuite(): TestSuite {
         assert.equals('spear_drill', f.lifeSkills[0]);
         assert.equals('rare', f.workRarity as string);
         assert.equals(null, streetPraiseContextFields(BASE).workRarity);
+    });
+
+    suite.test('主機：依候選順序挑第一位可講的；冷卻中全部講不了回 null', () => {
+        const host = new StreetPraiseHost(DATA);
+        const cands: StreetPraiseCandidate[] = [
+            { generalId: 'G1', personality: 'Brave', gender: 'male' },
+            { generalId: 'G2', personality: 'Wise', gender: 'female' },
+        ];
+        const opp = { skillId: 'spear_drill', skillLevel: 3 };
+        const first = host.tryPraiseAny(cands, opp, 1, 0);
+        assert.isTrue(first !== null);
+        if (first) assert.equals('G1', first.speakerId);
+        assert.isTrue(host.tryPraiseAny(cands, opp, 1, 1) === null, '全域冷卻內不應有人講');
+        const next = host.tryPraiseAny(cands, opp, 1, DATA.cooldownMs);
+        assert.isTrue(next !== null);
+        // G1 是上一位說話的人，所以輪到 G2
+        if (next) assert.equals('G2', next.speakerId);
+    });
+
+    suite.test('主機：每季上限與換季歸零由主機狀態接住；被拒絕的嘗試不改狀態', () => {
+        const host = new StreetPraiseHost(DATA);
+        const opp = { skillId: 'archery', skillLevel: 5 };
+        let now = 0;
+        for (let i = 0; i < DATA.seasonCap; i++) {
+            const hit = host.tryPraiseAny([{ generalId: `P${i}`, personality: 'Playful', gender: 'female' }], opp, 7, now);
+            assert.isTrue(hit !== null, `第 ${i + 1} 次應可講`);
+            now += DATA.cooldownMs + 1;
+        }
+        const before = JSON.stringify(host.snapshot());
+        const capped = host.tryPraiseAny([{ generalId: 'PX', personality: 'Playful', gender: 'female' }], opp, 7, now);
+        assert.isTrue(capped === null, '每季上限到了不應再講');
+        assert.equals(before, JSON.stringify(host.snapshot()));
+        const nextSeason = host.tryPraiseAny([{ generalId: 'PX', personality: 'Playful', gender: 'female' }], opp, 8, now);
+        assert.isTrue(nextSeason !== null, '換季後應歸零');
+    });
+
+    suite.test('主機：找不到台詞格（技能不在表內）回 null 且不寫入狀態', () => {
+        const host = new StreetPraiseHost(DATA);
+        const before = JSON.stringify(host.snapshot());
+        const hit = host.tryPraiseAny([{ generalId: 'G1', personality: 'Brave', gender: 'male' }], { skillId: 'nope', skillLevel: 9 }, 1, 0);
+        assert.isTrue(hit === null);
+        assert.equals(before, JSON.stringify(host.snapshot()));
     });
 
     return suite;
