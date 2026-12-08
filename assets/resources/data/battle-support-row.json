@@ -27,6 +27,8 @@
   "emptyTint": "#8C8068",
   "cardWidth": 300,
   "cardHeight": 250,
+  "cardWidthLong": 440,
+  "cardHeightLong": 320,
   "enemyChipTop": 22,
   "enemyChipRight": 836,
   "enemyChipWidth": 200,

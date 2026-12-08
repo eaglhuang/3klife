@@ -19,6 +19,7 @@ import {
     parseBattleSupportRowConfig,
     supportCardLines,
     supportCardRect,
+    supportCardSize,
     supportCardShowsActivate,
     supportLayoutModeOf,
     supportRowLayout,
@@ -271,6 +272,16 @@ export function createBattleSupportRowSuite(): TestSuite {
         assert.equals('軍師', plain.title);
         const notStrategist = buildSupportSlotView(tr, { role: 'staff', general: GUAN, commander: true });
         assert.equals('參謀官', notStrategist.title);
+    });
+
+    suite.test('英日且有發動鈕時彈卡加寬加高；其他語系與沒有鈕時維持原尺寸（PROG-2-11117）', () => {
+        const cfg = DEFAULT_BATTLE_SUPPORT_ROW;
+        for (const locale of ['ja', 'en']) {
+            const long = supportCardSize(cfg, locale, true);
+            assert.isTrue(long.longText && long.width > cfg.cardWidth && long.height > cfg.cardHeight, locale);
+            assert.equals(cfg.cardHeight, supportCardSize(cfg, locale, false).height);
+        }
+        for (const locale of ['zh-TW', 'zh-CN']) assert.equals(cfg.cardWidth, supportCardSize(cfg, locale, true).width);
     });
 
     suite.test('彈卡位置：在槽上方、左右夾在畫面內', () => {

@@ -67,6 +67,9 @@ export interface BattleSupportRowConfig {
     /** 彈卡尺寸（螢幕 px 的設計值，換算成設計單位後夾在畫面內） */
     cardWidth: number;
     cardHeight: number;
+    /** 英日文且有發動鈕時的彈卡寬高（PROG-2-11117） */
+    cardWidthLong: number;
+    cardHeightLong: number;
     /** 頂部右側敵方軍師小 chip（規格 §2.1 3a）：距頂、距右（讓開季節・天氣標籤）、尺寸、紅橘框 */
     enemyChipTop: number;
     enemyChipRight: number;
@@ -106,6 +109,8 @@ export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     emptyTint: '#8C8068',
     cardWidth: 300,
     cardHeight: 250,
+    cardWidthLong: 440,
+    cardHeightLong: 320,
     enemyChipTop: 22,
     enemyChipRight: 836,
     enemyChipWidth: 200,
@@ -123,7 +128,7 @@ export function parseBattleSupportRowConfig(raw: unknown): BattleSupportRowConfi
     const out: BattleSupportRowConfig = { ...DEFAULT_BATTLE_SUPPORT_ROW };
     if (!raw || typeof raw !== 'object') return out;
     const src = raw as Record<string, unknown>;
-    const positive = ['emptySlotPx', 'strategistWeight', 'compactStrategistWeight', 'heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
+    const positive = ['emptySlotPx', 'strategistWeight', 'compactStrategistWeight', 'heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'cardWidthLong', 'cardHeightLong', 'enemyChipWidth', 'enemyChipHeight'] as const;
     const nonNeg = ['bottomInset', 'leftInset', 'rightInset', 'slotGapRatio', 'fillAlpha', 'enemyChipTop', 'enemyChipRight'] as const;
     for (const key of positive) { const v = src[key]; if (isNum(v) && v > 0) out[key] = v; }
     for (const key of nonNeg) { const v = src[key]; if (isNum(v) && v >= 0) out[key] = v; }
@@ -369,6 +374,20 @@ export function supportCardRect(slot: SupportRect, rowHeight: number, rowLeftWor
     const overflow = rowLeftWorld + x + width - screenWidthUnits;
     if (overflow > 0) x -= overflow;
     return { x, y: rowHeight + gap, width, height: cardH };
+}
+
+/** 英日文且右下角有發動／冷卻鈕時，彈卡用的尺寸（卡寬高為基準像素；maxHeightRatio 是可占畫面高度比例） */
+export interface SupportCardSize { width: number; height: number; maxHeightRatio: number; longText: boolean }
+
+/**
+ * 彈卡尺寸（PROG-2-11117）：英日內文行數多，發動鈕又占掉底部，原尺寸會把後段裁掉，
+ * 這兩種語系改用較寬較高的卡；其他情況維持原尺寸。
+ */
+export function supportCardSize(cfg: Pick<BattleSupportRowConfig, 'cardWidth' | 'cardHeight' | 'cardWidthLong' | 'cardHeightLong'>, locale: string, hasButton: boolean): SupportCardSize {
+    const longText = hasButton && (locale === 'ja' || locale === 'en');
+    return longText
+        ? { width: cfg.cardWidthLong, height: cfg.cardHeightLong, maxHeightRatio: 0.66, longText }
+        : { width: cfg.cardWidth, height: cfg.cardHeight, maxHeightRatio: 0.5, longText };
 }
 
 /** 彈卡內「發動」鈕只在主動技就緒時出現（規格 §2.6.4） */

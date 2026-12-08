@@ -17,7 +17,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
     BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, parseBattleSupportRowConfig,
-    supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
+    supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportCardSize, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
 
@@ -532,10 +532,12 @@ export class BattleSupportRowComposite extends Component {
         const card = this._ensureCard();
         const u = this._unitsPerPx;
         const vs = view.getVisibleSize();
-        const fit = Math.min(1, (vs.height * 0.5) / (this._cfg.cardHeight * u), vs.width / (this._cfg.cardWidth * u));
+        const showAct = supportCardShowsActivate(v) || supportCardShowsCooling(v);
+        const size = supportCardSize(this._cfg, services().i18n.currentLocale, showAct);
+        const fit = Math.min(1, (vs.height * size.maxHeightRatio) / (size.height * u), vs.width / (size.width * u));
         const s = u * fit;
         const rowLeftWorld = this.node.worldPosition.x - this._canvasOriginX();
-        const rect = supportCardRect(layout.slots[idx], layout.rowHeight, rowLeftWorld, vs.width, this._cfg.cardWidth * s, this._cfg.cardHeight * s, 8 * u);
+        const rect = supportCardRect(layout.slots[idx], layout.rowHeight, rowLeftWorld, vs.width, size.width * s, size.height * s, 8 * u);
         card.root.active = true;
         card.root.setSiblingIndex(this.node.children.length - 1);
         card.root.setPosition(rect.x, rect.y, 0);
@@ -571,18 +573,15 @@ export class BattleSupportRowComposite extends Component {
         const bodyTop = rect.height - pad - pSize - pad * 0.8;
         const bodyW = rect.width - pad * 2;
         // 發動／冷卻鈕佔右下角；英日文較長，內文底緣要抬到鈕頂之上並略縮字級，免得最後一行（アクティブスキル）被蓋住。
-        // 只限 ja／en，zh-TW 版面維持原樣。
+        // 卡片同時加寬加高（supportCardSize），仍放不下就整段縮字，不裁掉後段。只限 ja／en，zh-TW 版面維持原樣。
         const actH = Math.max(34 * s, 44 * u);
-        const showAct = supportCardShowsActivate(v) || supportCardShowsCooling(v);
-        const loc = services().i18n.currentLocale;
-        const liftBody = showAct && (loc === 'ja' || loc === 'en');
-        const bodyFontUse = liftBody ? bodyFont * 0.9 : bodyFont;
-        const bodyBottom = liftBody ? pad + actH + pad * 0.5 : pad;
+        const bodyFontUse = size.longText ? bodyFont * 0.9 : bodyFont;
+        const bodyBottom = size.longText ? pad + actH + pad * 0.5 : pad;
         card.body.fontSize = bodyFontUse;
         card.body.lineHeight = Math.ceil(bodyFontUse * 1.35);
         card.body.color = hex('#E8DCC0');
         card.body.string = lines.join('\n');
-        card.body.overflow = Label.Overflow.CLAMP;
+        card.body.overflow = size.longText ? Label.Overflow.SHRINK : Label.Overflow.CLAMP;
         card.body.node.getComponent(UITransform)!.setContentSize(bodyW, Math.max(10, bodyTop - bodyBottom));
         card.body.node.setPosition(pad, bodyTop, 0);
         // 關閉鈕（右上）
