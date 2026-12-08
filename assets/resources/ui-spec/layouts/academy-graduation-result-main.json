@@ -27,7 +27,7 @@
           "vCenter": true
         },
         "width": 720,
-        "height": 568,
+        "height": 800,
         "skinSlot": "academy.graduation.card.bg",
         "children": [
           {
@@ -144,6 +144,261 @@
                 "height": 60,
                 "text": "",
                 "styleSlot": "academy.graduation.label.body"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "AcademyBuyTitleLabel",
+            "id": "academyBuyTitle",
+            "widget": {
+              "top": 484,
+              "left": 24,
+              "right": 24
+            },
+            "height": 32,
+            "text": "期末加點",
+            "styleSlot": "academy.graduation.label.body"
+          },
+          {
+            "type": "label",
+            "name": "AcademyBuyBalanceLabel",
+            "id": "academyBuyBalance",
+            "widget": {
+              "top": 512,
+              "left": 24,
+              "right": 24
+            },
+            "height": 28,
+            "text": "",
+            "styleSlot": "academy.graduation.label.body"
+          },
+          {
+            "type": "label",
+            "name": "AcademyBuyEmptyLabel",
+            "id": "academyBuyEmpty",
+            "widget": {
+              "top": 548,
+              "left": 24,
+              "right": 24
+            },
+            "height": 32,
+            "text": "",
+            "styleSlot": "academy.graduation.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "AcademyBuyRow0",
+            "id": "academyBuyRow0",
+            "widget": {
+              "top": 548,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyBuyLabel0",
+                "id": "academyBuyLabel0",
+                "widget": {
+                  "top": 6,
+                  "left": 12,
+                  "width": 300
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              },
+              {
+                "type": "button",
+                "name": "AcademyBuyButton0",
+                "id": "btnAcademyBuy0",
+                "widget": {
+                  "top": 4,
+                  "right": 6
+                },
+                "width": 230,
+                "height": 36,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyBuyButtonLabel0",
+                    "id": "academyBuyBtnLabel0",
+                    "widget": {
+                      "top": 4,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcademyBuyRow1",
+            "id": "academyBuyRow1",
+            "widget": {
+              "top": 600,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyBuyLabel1",
+                "id": "academyBuyLabel1",
+                "widget": {
+                  "top": 6,
+                  "left": 12,
+                  "width": 300
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              },
+              {
+                "type": "button",
+                "name": "AcademyBuyButton1",
+                "id": "btnAcademyBuy1",
+                "widget": {
+                  "top": 4,
+                  "right": 6
+                },
+                "width": 230,
+                "height": 36,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyBuyButtonLabel1",
+                    "id": "academyBuyBtnLabel1",
+                    "widget": {
+                      "top": 4,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcademyBuyRow2",
+            "id": "academyBuyRow2",
+            "widget": {
+              "top": 652,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyBuyLabel2",
+                "id": "academyBuyLabel2",
+                "widget": {
+                  "top": 6,
+                  "left": 12,
+                  "width": 300
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              },
+              {
+                "type": "button",
+                "name": "AcademyBuyButton2",
+                "id": "btnAcademyBuy2",
+                "widget": {
+                  "top": 4,
+                  "right": 6
+                },
+                "width": 230,
+                "height": 36,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyBuyButtonLabel2",
+                    "id": "academyBuyBtnLabel2",
+                    "widget": {
+                      "top": 4,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcademyBuyRow3",
+            "id": "academyBuyRow3",
+            "widget": {
+              "top": 704,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "skinSlot": "academy.graduation.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyBuyLabel3",
+                "id": "academyBuyLabel3",
+                "widget": {
+                  "top": 6,
+                  "left": 12,
+                  "width": 300
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "academy.graduation.label.body"
+              },
+              {
+                "type": "button",
+                "name": "AcademyBuyButton3",
+                "id": "btnAcademyBuy3",
+                "widget": {
+                  "top": 4,
+                  "right": 6
+                },
+                "width": 230,
+                "height": 36,
+                "skinSlot": "academy.graduation.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyBuyButtonLabel3",
+                    "id": "academyBuyBtnLabel3",
+                    "widget": {
+                      "top": 4,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 28,
+                    "text": "",
+                    "styleSlot": "academy.graduation.label.button"
+                  }
+                ]
               }
             ]
           },
