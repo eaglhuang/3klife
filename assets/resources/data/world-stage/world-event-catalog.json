@@ -1,0 +1,2765 @@
+{
+  "_comment": "天下大勢季度事件目錄（PROG-2-11253）。每季由引擎依觸發條件與諸侯個性抽事件。文字 key 走四語系（見 world-event-strings.json）。effects 的 role：actor=發動方、target=對象諸侯、player=主公；stat=relation 時代表 actor 與 target（或 player）之間的關係值。personalityCoef 對應七項個性（0～100），權重公式：weight = baseWeight * max(0, 1 + Σ coef * (trait - 50) / 50)。 天災季節與效果依 doc_spec_0588；外族 tribeId 依 doc_spec_0734 的 TribalFactionId（NANMAN／WUHUAN／XIANBEI／QIANG）。勢力以 role 表示，實際勢力 id 由引擎對應 NATION id。",
+  "schemaVersion": 1,
+  "kinds": [
+    "trade",
+    "gift",
+    "diplomacy",
+    "summit",
+    "war",
+    "scheme",
+    "intel",
+    "assassination",
+    "marriage",
+    "beauty_show",
+    "disaster",
+    "unrest",
+    "barbarian",
+    "domestic"
+  ],
+  "stats": [
+    "money",
+    "grain",
+    "troops",
+    "morale",
+    "prestige",
+    "relation"
+  ],
+  "roles": [
+    "actor",
+    "target",
+    "player"
+  ],
+  "events": [
+    {
+      "id": "trade_silk_caravan",
+      "kind": "trade",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 30,
+      "personalityCoef": {
+        "greed": 0.8,
+        "cunning": 0.3,
+        "honor": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": 300
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 2
+        }
+      ],
+      "headlineKey": "world.event.trade_silk_caravan.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "trade_grain_broker",
+      "kind": "trade",
+      "trigger": {
+        "seasons": [
+          "winter",
+          "spring"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 20,
+      "personalityCoef": {
+        "greed": 0.9,
+        "charm": 0.2,
+        "honor": -0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.trade_grain_broker.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "buy",
+          "labelKey": "world.event.trade_grain_broker.choice.buy",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -200
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 300
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "labelKey": "world.event.trade_grain_broker.choice.sell",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -200
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 250
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "labelKey": "world.event.trade_grain_broker.choice.ignore",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trade_horse_market",
+      "kind": "trade",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 18,
+      "personalityCoef": {
+        "aggression": 0.5,
+        "greed": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -150
+        },
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": 40
+        }
+      ],
+      "headlineKey": "world.event.trade_horse_market.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "trade_salt_smuggler",
+      "kind": "trade",
+      "trigger": {
+        "seasons": [
+          "summer",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "greed": 0.9,
+        "honor": -0.6,
+        "caution": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": 200
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.trade_salt_smuggler.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "gift_jade_to_player",
+      "kind": "gift",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 25,
+      "personalityCoef": {
+        "charm": 0.5,
+        "honor": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 5
+        }
+      ],
+      "headlineKey": "world.event.gift_jade_to_player.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "return_gift",
+          "labelKey": "world.event.gift_jade_to_player.choice.return_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -100
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 10
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "labelKey": "world.event.gift_jade_to_player.choice.accept",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "labelKey": "world.event.gift_jade_to_player.choice.refuse",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -5
+            },
+            {
+              "role": "actor",
+              "stat": "prestige",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gift_wine_banquet",
+      "kind": "gift",
+      "trigger": {
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          60
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 20,
+      "personalityCoef": {
+        "charm": 0.6,
+        "honor": 0.3,
+        "greed": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 6
+        }
+      ],
+      "headlineKey": "world.event.gift_wine_banquet.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "gift_horse_to_target",
+      "kind": "gift",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -30,
+          80
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 15,
+      "personalityCoef": {
+        "ambition": 0.4,
+        "aggression": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": -20
+        },
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 8
+        }
+      ],
+      "headlineKey": "world.event.gift_horse_to_target.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "gift_fake_scroll",
+      "kind": "gift",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "cunning": 0.9,
+        "charm": -0.2
+      },
+      "effects": [],
+      "headlineKey": "world.event.gift_fake_scroll.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "return_gift",
+          "labelKey": "world.event.gift_fake_scroll.choice.return_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -50
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 4
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "labelKey": "world.event.gift_fake_scroll.choice.open",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": -1
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "labelKey": "world.event.gift_fake_scroll.choice.sell",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy_alliance_offer",
+      "kind": "diplomacy",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          20,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 18,
+      "personalityCoef": {
+        "honor": 0.6,
+        "caution": 0.3,
+        "aggression": -0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 15
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 3
+        }
+      ],
+      "headlineKey": "world.event.diplomacy_alliance_offer.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "diplomacy_greeting_letter",
+      "kind": "diplomacy",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 35,
+      "personalityCoef": {
+        "charm": 0.3,
+        "honor": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 3
+        }
+      ],
+      "headlineKey": "world.event.diplomacy_greeting_letter.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "diplomacy_player_alliance",
+      "kind": "diplomacy",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          30,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "ambition": 0.6,
+        "honor": 0.4,
+        "caution": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 5
+        }
+      ],
+      "headlineKey": "world.event.diplomacy_player_alliance.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "accept",
+          "labelKey": "world.event.diplomacy_player_alliance.choice.accept",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -100
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 3
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 10
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "labelKey": "world.event.diplomacy_player_alliance.choice.decline",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -4
+            }
+          ]
+        },
+        {
+          "id": "condition",
+          "labelKey": "world.event.diplomacy_player_alliance.choice.condition",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy_border_protest",
+      "kind": "diplomacy",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -20
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 22,
+      "personalityCoef": {
+        "honor": 0.5,
+        "aggression": 0.4,
+        "caution": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -10
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.diplomacy_border_protest.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "summit_peace_talk",
+      "kind": "summit",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -40,
+          40
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 18,
+      "personalityCoef": {
+        "honor": 0.4,
+        "caution": 0.4,
+        "aggression": -0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 10
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 1
+        }
+      ],
+      "headlineKey": "world.event.summit_peace_talk.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "summit_rival_shouting",
+      "kind": "summit",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -10
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 16,
+      "personalityCoef": {
+        "aggression": 0.6,
+        "honor": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -5
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.summit_rival_shouting.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "summit_player_invite",
+      "kind": "summit",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          0,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "caution": 0.5,
+        "ambition": 0.3,
+        "charm": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.summit_player_invite.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "attend",
+          "labelKey": "world.event.summit_player_invite.choice.attend",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -50
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 8
+            }
+          ]
+        },
+        {
+          "id": "send_envoy",
+          "labelKey": "world.event.summit_player_invite.choice.send_envoy",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "excuse",
+          "labelKey": "world.event.summit_player_invite.choice.excuse",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -4
+            },
+            {
+              "role": "actor",
+              "stat": "morale",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summit_poetry_contest",
+      "kind": "summit",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "charm": 0.7,
+        "cunning": 0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 2
+        },
+        {
+          "role": "target",
+          "stat": "prestige",
+          "delta": 2
+        }
+      ],
+      "headlineKey": "world.event.summit_poetry_contest.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "war_border_skirmish",
+      "kind": "war",
+      "trigger": {
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -30
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 20,
+      "personalityCoef": {
+        "aggression": 0.9,
+        "caution": -0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": -120
+        },
+        {
+          "role": "target",
+          "stat": "troops",
+          "delta": -120
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -2
+        },
+        {
+          "role": "target",
+          "stat": "morale",
+          "delta": -2
+        }
+      ],
+      "headlineKey": "world.event.war_border_skirmish.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "war_siege_small_town",
+      "kind": "war",
+      "trigger": {
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "strength": "stronger",
+        "relation": [
+          -100,
+          -40
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "aggression": 0.7,
+        "ambition": 0.8,
+        "honor": -0.4
+      },
+      "effects": [
+        {
+          "role": "target",
+          "stat": "grain",
+          "delta": -300
+        },
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": 300
+        },
+        {
+          "role": "target",
+          "stat": "morale",
+          "delta": -3
+        }
+      ],
+      "headlineKey": "world.event.war_siege_small_town.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "war_player_border_probe",
+      "kind": "war",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -60,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "aggression": 0.6,
+        "cunning": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -3
+        }
+      ],
+      "headlineKey": "world.event.war_player_border_probe.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "fight",
+          "labelKey": "world.event.war_player_border_probe.choice.fight",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "troops",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "troops",
+              "delta": -100
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -8
+            }
+          ]
+        },
+        {
+          "id": "tribute",
+          "labelKey": "world.event.war_player_border_probe.choice.tribute",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -200
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            }
+          ]
+        },
+        {
+          "id": "spy",
+          "labelKey": "world.event.war_player_border_probe.choice.spy",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -40
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "war_retreat_lost_shoe",
+      "kind": "war",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "weaker",
+        "relation": [
+          -100,
+          -20
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "aggression": 0.5,
+        "caution": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -3
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.war_retreat_lost_shoe.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "scheme_fake_letter",
+      "kind": "scheme",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          50
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 15,
+      "personalityCoef": {
+        "cunning": 1,
+        "honor": -0.7
+      },
+      "effects": [
+        {
+          "role": "target",
+          "stat": "relation",
+          "delta": -15
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.scheme_fake_letter.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "scheme_smoke_bomb_camp",
+      "kind": "scheme",
+      "trigger": {
+        "seasons": [
+          "summer",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          0
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "cunning": 0.8,
+        "aggression": 0.3
+      },
+      "effects": [
+        {
+          "role": "target",
+          "stat": "troops",
+          "delta": -60
+        },
+        {
+          "role": "target",
+          "stat": "morale",
+          "delta": -2
+        },
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -80
+        }
+      ],
+      "headlineKey": "world.event.scheme_smoke_bomb_camp.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "scheme_player_bait",
+      "kind": "scheme",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -50,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "cunning": 0.9,
+        "greed": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.scheme_player_bait.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "counter",
+          "labelKey": "world.event.scheme_player_bait.choice.counter",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "money",
+              "delta": -100
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "play_dumb",
+          "labelKey": "world.event.scheme_player_bait.choice.play_dumb",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -50
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "angry",
+          "labelKey": "world.event.scheme_player_bait.choice.angry",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -15
+            },
+            {
+              "role": "actor",
+              "stat": "troops",
+              "delta": -50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scheme_rumor_backfire",
+      "kind": "scheme",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "cunning": 0.6,
+        "caution": -0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -3
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -2
+        }
+      ],
+      "headlineKey": "world.event.scheme_rumor_backfire.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "intel_scout_report",
+      "kind": "intel",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 30,
+      "personalityCoef": {
+        "cunning": 0.7,
+        "caution": 0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -20
+        }
+      ],
+      "headlineKey": "world.event.intel_scout_report.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "intel_player_leak",
+      "kind": "intel",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -30,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "cunning": 0.6,
+        "greed": 0.5,
+        "honor": -0.4
+      },
+      "effects": [
+        {
+          "role": "player",
+          "stat": "prestige",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.intel_player_leak.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "hunt",
+          "labelKey": "world.event.intel_player_leak.choice.hunt",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "money",
+              "delta": -60
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -5
+            }
+          ]
+        },
+        {
+          "id": "counter",
+          "labelKey": "world.event.intel_player_leak.choice.counter",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "prestige",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "labelKey": "world.event.intel_player_leak.choice.ignore",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intel_bribed_clerk",
+      "kind": "intel",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -10
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "greed": 0.8,
+        "honor": -0.7
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -5
+        }
+      ],
+      "headlineKey": "world.event.intel_bribed_clerk.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "intel_street_gossip",
+      "kind": "intel",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 35,
+      "personalityCoef": {
+        "charm": 0.4,
+        "cunning": 0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": 1
+        }
+      ],
+      "headlineKey": "world.event.intel_street_gossip.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "assassination_bath_mixup",
+      "kind": "assassination",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -30
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 6,
+      "personalityCoef": {
+        "aggression": 0.8,
+        "cunning": -0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -3
+        },
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -5
+        }
+      ],
+      "headlineKey": "world.event.assassination_bath_mixup.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "assassination_dog_alarm",
+      "kind": "assassination",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -20
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 6,
+      "personalityCoef": {
+        "aggression": 0.7,
+        "caution": -0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -2
+        },
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -30
+        }
+      ],
+      "headlineKey": "world.event.assassination_dog_alarm.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "assassination_player_attempt",
+      "kind": "assassination",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 4,
+      "personalityCoef": {
+        "aggression": 0.9,
+        "cunning": 0.3,
+        "honor": -0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -10
+        }
+      ],
+      "headlineKey": "world.event.assassination_player_attempt.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "hire_cook",
+          "labelKey": "world.event.assassination_player_attempt.choice.hire_cook",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "money",
+              "delta": -50
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "send_back",
+          "labelKey": "world.event.assassination_player_attempt.choice.send_back",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "labelKey": "world.event.assassination_player_attempt.choice.laugh",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "morale",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assassination_salt_for_sugar",
+      "kind": "assassination",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -10
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 5,
+      "personalityCoef": {
+        "aggression": 0.6,
+        "cunning": -0.6,
+        "caution": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -2
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.assassination_salt_for_sugar.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "marriage_sister_offer",
+      "kind": "marriage",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          10,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "charm": 0.6,
+        "ambition": 0.6,
+        "honor": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 20
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 2
+        }
+      ],
+      "headlineKey": "world.event.marriage_sister_offer.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "marriage_matchmaker_mixup",
+      "kind": "marriage",
+      "trigger": {
+        "seasons": [
+          "spring"
+        ],
+        "strength": "any",
+        "relation": [
+          -40,
+          60
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "charm": 0.5,
+        "caution": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -5
+        },
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -30
+        }
+      ],
+      "headlineKey": "world.event.marriage_matchmaker_mixup.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "marriage_player_offer",
+      "kind": "marriage",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 9,
+      "personalityCoef": {
+        "charm": 0.8,
+        "ambition": 0.7
+      },
+      "effects": [],
+      "headlineKey": "world.event.marriage_player_offer.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "accept",
+          "labelKey": "world.event.marriage_player_offer.choice.accept",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -100
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 3
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 15
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "labelKey": "world.event.marriage_player_offer.choice.refuse",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -10
+            }
+          ]
+        },
+        {
+          "id": "meet_first",
+          "labelKey": "world.event.marriage_player_offer.choice.meet_first",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 4
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marriage_dowry_quarrel",
+      "kind": "marriage",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -30,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "greed": 0.7,
+        "charm": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -200
+        },
+        {
+          "role": "target",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -3
+        }
+      ],
+      "headlineKey": "world.event.marriage_dowry_quarrel.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "beauty_show_local_contest",
+      "kind": "beauty_show",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 16,
+      "personalityCoef": {
+        "charm": 1,
+        "greed": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": 100
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 3
+        }
+      ],
+      "headlineKey": "world.event.beauty_show_local_contest.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "beauty_show_judges_swoon",
+      "kind": "beauty_show",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "charm": 0.9,
+        "honor": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -1
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": 2
+        }
+      ],
+      "headlineKey": "world.event.beauty_show_judges_swoon.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "beauty_show_player_invite",
+      "kind": "beauty_show",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -10,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 9,
+      "personalityCoef": {
+        "charm": 0.9,
+        "ambition": 0.4,
+        "caution": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 1
+        }
+      ],
+      "headlineKey": "world.event.beauty_show_player_invite.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "send_guest",
+          "labelKey": "world.event.beauty_show_player_invite.choice.send_guest",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -40
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 4
+            }
+          ]
+        },
+        {
+          "id": "send_gift",
+          "labelKey": "world.event.beauty_show_player_invite.choice.send_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -150
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "labelKey": "world.event.beauty_show_player_invite.choice.skip",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beauty_show_rival_contest",
+      "kind": "beauty_show",
+      "trigger": {
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "charm": 0.7,
+        "ambition": 0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 1
+        },
+        {
+          "role": "target",
+          "stat": "prestige",
+          "delta": -1
+        },
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -50
+        }
+      ],
+      "headlineKey": "world.event.beauty_show_rival_contest.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "disaster_roof_blown",
+      "kind": "disaster",
+      "trigger": {
+        "seasons": [
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 22,
+      "personalityCoef": {
+        "caution": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -2
+        }
+      ],
+      "headlineKey": "world.event.disaster_roof_blown.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "disaster_spring_cold_snap",
+      "kind": "disaster",
+      "trigger": {
+        "seasons": [
+          "spring"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 16,
+      "personalityCoef": {
+        "caution": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -120
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.disaster_spring_cold_snap.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "disaster_drought_dance",
+      "kind": "disaster",
+      "trigger": {
+        "seasons": [
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 18,
+      "personalityCoef": {
+        "charm": 0.3,
+        "honor": 0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -150
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": 1
+        }
+      ],
+      "headlineKey": "world.event.disaster_drought_dance.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "disaster_flood_fish",
+      "kind": "disaster",
+      "trigger": {
+        "seasons": [
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "caution": 0.4,
+        "charm": 0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -150
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.disaster_flood_fish.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "repair_dike",
+          "labelKey": "world.event.disaster_flood_fish.choice.repair_dike",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "morale",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "open_granary",
+          "labelKey": "world.event.disaster_flood_fish.choice.open_granary",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "morale",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "catch_fish",
+          "labelKey": "world.event.disaster_flood_fish.choice.catch_fish",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 80
+            },
+            {
+              "role": "actor",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disaster_locust_swarm",
+      "kind": "disaster",
+      "trigger": {
+        "seasons": [
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "caution": 0.3,
+        "greed": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -150
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.disaster_locust_swarm.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "unrest_mountain_bandits",
+      "kind": "unrest",
+      "trigger": {
+        "seasons": [
+          "winter",
+          "spring"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 18,
+      "personalityCoef": {
+        "aggression": 0.4,
+        "caution": -0.4,
+        "honor": -0.2
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": -50
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -2
+        }
+      ],
+      "headlineKey": "world.event.unrest_mountain_bandits.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "unrest_tax_protest",
+      "kind": "unrest",
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "honor": 0.6,
+        "caution": 0.5,
+        "greed": 0.3
+      },
+      "effects": [
+        {
+          "role": "player",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.unrest_tax_protest.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "cut_tax",
+          "labelKey": "world.event.unrest_tax_protest.choice.cut_tax",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -200
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "crackdown",
+          "labelKey": "world.event.unrest_tax_protest.choice.crackdown",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "troops",
+              "delta": -100
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -3
+            }
+          ]
+        },
+        {
+          "id": "feed",
+          "labelKey": "world.event.unrest_tax_protest.choice.feed",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -200
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unrest_giant_snake_rumor",
+      "kind": "unrest",
+      "trigger": {
+        "seasons": [
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "charm": 0.2,
+        "caution": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -50
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.unrest_giant_snake_rumor.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "unrest_office_brawl",
+      "kind": "unrest",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 16,
+      "personalityCoef": {
+        "aggression": 0.3,
+        "honor": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": -1
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.unrest_office_brawl.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "barbarian_horse_raid",
+      "kind": "barbarian",
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter",
+          "spring"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "aggression": 0.6,
+        "caution": 0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": -80
+        },
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -100
+        }
+      ],
+      "headlineKey": "world.event.barbarian_horse_raid.headline",
+      "involvesPlayer": false,
+      "tribeId": "WUHUAN"
+    },
+    {
+      "id": "barbarian_fur_envoy",
+      "kind": "barbarian",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 18,
+      "personalityCoef": {
+        "greed": 0.7,
+        "honor": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "troops",
+          "delta": 50
+        }
+      ],
+      "headlineKey": "world.event.barbarian_fur_envoy.headline",
+      "involvesPlayer": false,
+      "tribeId": "XIANBEI"
+    },
+    {
+      "id": "barbarian_tribute_demand",
+      "kind": "barbarian",
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "aggression": 0.5,
+        "caution": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.barbarian_tribute_demand.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "pay",
+          "labelKey": "world.event.barbarian_tribute_demand.choice.pay",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -200
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "labelKey": "world.event.barbarian_tribute_demand.choice.talk",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -50
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "labelKey": "world.event.barbarian_tribute_demand.choice.fight",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "troops",
+              "delta": -120
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        }
+      ],
+      "tribeId": "QIANG"
+    },
+    {
+      "id": "barbarian_mateng_visit",
+      "kind": "barbarian",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          0,
+          100
+        ],
+        "needsTarget": true
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "charm": 0.6,
+        "honor": 0.5,
+        "aggression": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": 8
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 1
+        }
+      ],
+      "headlineKey": "world.event.barbarian_mateng_visit.headline",
+      "involvesPlayer": false,
+      "tribeId": "QIANG"
+    },
+    {
+      "id": "barbarian_nanman_border_harass",
+      "kind": "barbarian",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "aggression": 0.6,
+        "caution": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": -60
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -1
+        }
+      ],
+      "headlineKey": "world.event.barbarian_nanman_border_harass.headline",
+      "involvesPlayer": false,
+      "tribeId": "NANMAN"
+    },
+    {
+      "id": "domestic_irrigation",
+      "kind": "domestic",
+      "trigger": {
+        "seasons": [
+          "spring"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 20,
+      "personalityCoef": {
+        "caution": 0.6,
+        "honor": 0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -100
+        },
+        {
+          "role": "actor",
+          "stat": "grain",
+          "delta": 200
+        }
+      ],
+      "headlineKey": "world.event.domestic_irrigation.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "domestic_school_open",
+      "kind": "domestic",
+      "trigger": {
+        "seasons": [
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 16,
+      "personalityCoef": {
+        "honor": 0.7,
+        "ambition": 0.4
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": -50
+        },
+        {
+          "role": "actor",
+          "stat": "prestige",
+          "delta": 2
+        }
+      ],
+      "headlineKey": "world.event.domestic_school_open.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "domestic_tax_reform",
+      "kind": "domestic",
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 14,
+      "personalityCoef": {
+        "greed": 0.8,
+        "honor": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "money",
+          "delta": 200
+        },
+        {
+          "role": "actor",
+          "stat": "morale",
+          "delta": -2
+        }
+      ],
+      "headlineKey": "world.event.domestic_tax_reform.headline",
+      "involvesPlayer": false
+    },
+    {
+      "id": "domestic_player_wall",
+      "kind": "domestic",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "caution": 0.8,
+        "ambition": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.domestic_player_wall.headline",
+      "involvesPlayer": true,
+      "playerChoices": [
+        {
+          "id": "approve",
+          "labelKey": "world.event.domestic_player_wall.choice.approve",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -200
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "delay",
+          "labelKey": "world.event.domestic_player_wall.choice.delay",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "morale",
+              "delta": -1
+            }
+          ]
+        },
+        {
+          "id": "inspect",
+          "labelKey": "world.event.domestic_player_wall.choice.inspect",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -30
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
