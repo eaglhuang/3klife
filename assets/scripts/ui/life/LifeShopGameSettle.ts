@@ -12,7 +12,9 @@ import type { ApplyPracticeOutcome } from '../../core/life/LifeSkillPracticeSave
 import type { RewardGrantResult } from '../../shared/api/ApiCommands';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { IApiClient } from '../../shared/api/IApiClient';
-import type { ShopTier } from './LifeShopGameLogic';
+import shopGamesJson from '../../../resources/data/life-shop-games.json';
+import { ShopStreak, streakBonusFor } from './LifeShopGameLogic';
+import type { ShopTier, StreakBonusStep } from './LifeShopGameLogic';
 
 export interface ShopGainDef {
     bundleId: string;
@@ -38,6 +40,23 @@ export interface ShopRewardOutcome {
     items: ShopRewardLine[];
 }
 
+/** 連擊與每日首次加成設定（data/life-shop-games.json 的 bonus 區塊；銀兩數量在 reward-config.json 的套件裡） */
+export interface ShopBonusCfg {
+    /** 只對這些店面生效 */
+    shops: string[];
+    /** 品級達到這一檔才算連擊 */
+    minTier: ShopTier;
+    streak: StreakBonusStep[];
+    dailyBundleId: string;
+}
+
+export interface ShopBonusOutcome {
+    /** 這一把算進去後的連擊數（0＝沒接上） */
+    streak: number;
+    streakSilver: number;
+    dailySilver: number;
+}
+
 export interface ShopSettlePorts {
     practice(generalId: string, skillId: string, exp: number): Promise<ApplyPracticeOutcome>;
     claim(bundleId: string, grantKey: string, sourceRef: string): Promise<ShopRewardOutcome>;
@@ -50,7 +69,18 @@ export interface ShopSettleResult {
     /** refused＝練習未入帳（次數用完或存檔被拒），此時不領獎勵 */
     refused: boolean;
     reward: ShopRewardOutcome | null;
+    /** 連擊與每日首次加成（沒有加成設定、或獎勵沒入帳時為 null） */
+    bonus: ShopBonusOutcome | null;
 }
+
+export interface ShopSettleOpts {
+    /** null＝關閉加成；預設讀 life-shop-games.json */
+    bonus?: ShopBonusCfg | null;
+    streak?: ShopStreak;
+}
+
+const DEFAULT_BONUS: ShopBonusCfg | null = ((shopGamesJson as unknown as { bonus?: ShopBonusCfg }).bonus) ?? null;
+const SHARED_STREAK = new ShopStreak();
 
 /**
  * 結算一次店面小玩法。playId 必須每次玩法都不同（作為 reward.claim 的 grantKey，防止同一次重複入帳）。
@@ -62,16 +92,36 @@ export async function settleShopPlay(
     tier: ShopTier,
     generalId: string | undefined,
     playId: string,
+    opts: ShopSettleOpts = {},
 ): Promise<ShopSettleResult> {
     const gain = def.gain[tier];
     let practice: ApplyPracticeOutcome | null = null;
     if (def.skill && gain.prof > 0) {
-        if (!generalId) return { tier, practice, refused: true, reward: null };
+        if (!generalId) return { tier, practice, refused: true, reward: null, bonus: null };
         practice = await ports.practice(generalId, def.skill, gain.prof);
-        if (!practice.ok) return { tier, practice, refused: true, reward: null };
+        if (!practice.ok) return { tier, practice, refused: true, reward: null, bonus: null };
     }
     const reward = await ports.claim(gain.bundleId, `life_shop:${def.sceneId}:${playId}`, def.sceneId);
-    return { tier, practice, refused: false, reward };
+    const bonus = reward.ok ? await settleBonus(ports, def.sceneId, tier, playId, opts) : null;
+    return { tier, practice, refused: false, reward, bonus };
+}
+
+/** 連擊加成＋每日首次加成：各自獨立的 reward.claim；每日首次的 grantKey 含日期，帳本擋掉同日重複 */
+async function settleBonus(ports: ShopSettlePorts, sceneId: string, tier: ShopTier, playId: string, opts: ShopSettleOpts): Promise<ShopBonusOutcome | null> {
+    const cfg = opts.bonus === undefined ? DEFAULT_BONUS : opts.bonus;
+    if (!cfg || cfg.shops.indexOf(sceneId) < 0) return null;
+    const rec = (opts.streak ?? SHARED_STREAK).record(sceneId, tier, cfg.minTier);
+    const out: ShopBonusOutcome = { streak: rec.streak, streakSilver: 0, dailySilver: 0 };
+    const step = streakBonusFor(rec.streak, cfg.streak);
+    if (step) {
+        const r = await ports.claim(step.bundleId, `life_shop_streak:${sceneId}:${playId}`, sceneId);
+        if (r.ok) out.streakSilver = r.silver;
+    }
+    if (rec.dailyFirst) {
+        const r = await ports.claim(cfg.dailyBundleId, `life_shop_daily:${sceneId}:${rec.day}`, sceneId);
+        if (r.ok) out.dailySilver = r.silver;
+    }
+    return out;
 }
 
 /** 共用獎勵框架入帳（reward.claim）：grantKey 每次玩法不同，帳本會擋同一 key 的重複入帳。 */
