@@ -12,9 +12,55 @@
     "nanman": "jiao"
   },
   "eventKinds": {
+    "alliance": {
+      "glyph": "盟",
+      "label": "{nation}結盟 · {province}",
+      "fx": "link"
+    },
+    "war": {
+      "glyph": "宣",
+      "label": "{nation}宣戰 · {province}",
+      "fx": "clash"
+    },
+    "truce": {
+      "glyph": "和",
+      "label": "{nation}議和 · {province}",
+      "fx": "link"
+    },
+    "marriage": {
+      "glyph": "喜",
+      "label": "{nation}結親 · {province}",
+      "fx": "redline"
+    },
     "attack": {
       "glyph": "戰",
-      "label": "{nation}來犯 · {province}"
+      "label": "{nation}來犯 · {province}",
+      "fx": "clash"
+    },
+    "campaign": {
+      "glyph": "征",
+      "label": "{nation}出征 · {province}",
+      "fx": "clash"
+    },
+    "siege": {
+      "glyph": "圍",
+      "label": "{nation}圍城 · {province}",
+      "fx": "shadow"
+    },
+    "victory": {
+      "glyph": "捷",
+      "label": "{nation}告捷 · {province}",
+      "fx": "festival"
+    },
+    "defeat": {
+      "glyph": "敗",
+      "label": "{nation}敗退 · {province}",
+      "fx": "shadow"
+    },
+    "occupy": {
+      "glyph": "占",
+      "label": "{nation}占據 · {province}",
+      "fx": "fire"
     }
   },
   "nationColors": {

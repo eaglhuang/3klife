@@ -12,6 +12,8 @@ import type { HallMapEvent } from './HallMapFocusPlanner';
 
 export interface HallMapEventKindStyle {
     glyph: string;
+    /** 季度演出效果（WORLD_STAGE_FX 之一）。 */
+    fx?: string;
     /** 標籤樣板，可用 {nation}、{province}。 */
     label: string;
 }
@@ -57,7 +59,7 @@ export function mapSeasonEventsToHallMap(
             nation: names.nationName(e.nationId) ?? e.nationId,
             province: names.provinceName(provinceId) ?? provinceId,
         });
-        out.push({ provinceId, label, glyph: style.glyph });
+        out.push({ provinceId, label, glyph: style.glyph, ...(style.fx ? { fx: style.fx } : {}) });
     }
     return out;
 }

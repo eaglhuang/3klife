@@ -48,6 +48,8 @@ export interface HallMapEvent {
     provinceId: string;
     label: string;
     glyph: string;
+    /** 季度演出效果種類（WORLD_STAGE_FX），未設定則只顯示字章。 */
+    fx?: string;
 }
 
 export interface HallMapTurnStep {
