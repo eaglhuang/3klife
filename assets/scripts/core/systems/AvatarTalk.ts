@@ -41,9 +41,14 @@ export interface AvatarTalkCooldown {
 
 export type AvatarTalkResult = AvatarTalkLine | AvatarTalkCooldown;
 
+/** 大廳武將小人情境（與 LobbyLineService 的情境相同） */
+export type AvatarTalkSituation = 'greet' | 'idle' | 'happy' | 'tired' | 'gift_thanks';
+
 export interface AvatarTalkDeps {
     /** 大廳台詞接口；尚未建立時回 null，直接走保底 */
     provider: () => LobbyDialogueProvider | null;
+    /** 大廳武將小人情境台詞（PROG-2-11230）；情境檔未載入或武將無句時回 null，改走底稿 */
+    situationLine?: (generalId: string, situation: AvatarTalkSituation, lastLineId: string | null) => { text: string; lineId: string } | null;
     /** 本機 AI 台詞快取查詢；沒有回 null */
     cacheLine: (generalId: string) => NpcDialogueRecord | null;
     friendship: (generalId: string) => number;
@@ -60,12 +65,15 @@ export class AvatarTalkPicker {
     constructor(private readonly _deps: AvatarTalkDeps) {}
 
     /** 點一次頭像：回一句台詞；極短間隔的重複點擊回 cooldown。永遠不會回空文字。 */
-    public speak(generalId: string): AvatarTalkResult {
+    public speak(generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
         const now = this._deps.nowMs();
         const last = this._last.get(generalId);
         if (last && now - last.atMs >= 0 && now - last.atMs < AVATAR_TALK_COOLDOWN_MS) return { kind: 'cooldown' };
         const lastId = last?.lineId ?? null;
-        const line = this._fromCache(generalId, lastId) ?? this._fromBook(generalId, lastId) ?? this._fromGeneric(lastId);
+        const line = this._fromCache(generalId, lastId)
+            ?? this._fromSituation(generalId, situation, lastId)
+            ?? this._fromBook(generalId, lastId)
+            ?? this._fromGeneric(lastId);
         this._last.set(generalId, { lineId: line.lineId, atMs: now });
         return line;
     }
@@ -83,6 +91,12 @@ export class AvatarTalkPicker {
         // 上一句剛說過這句 AI 台詞：這次換底稿句，輪流說才不會連點一直同一句
         if (lineId === lastId) return null;
         return { kind: 'line', text, source: 'cache', lineId };
+    }
+
+    private _fromSituation(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {
+        const pick = this._deps.situationLine?.(generalId, situation, lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
     }
 
     private _fromBook(generalId: string, lastId: string | null): AvatarTalkLine | null {
