@@ -76,6 +76,8 @@ export const BATTLE_AUDIO_CUE = {
   generalAscended: 'general-ascended',
   generalDuelStart: 'general-duel-start',
   stageSalvage: 'stage-salvage',
+  /** 兵種戰術剋制生效（PROG-2-11159） */
+  troopCounter: 'troop-counter',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -140,6 +142,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.generalAscended]: 'tactic_morale',
   [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
   [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
+  [BATTLE_AUDIO_CUE.troopCounter]: 'shield',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */

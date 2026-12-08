@@ -1,4 +1,5 @@
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
 import { battleTr } from './BattleTr';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
@@ -551,19 +552,21 @@ export class TurnFlowManager {
     const state = c.ctrl.state;
     const playerGeneralName = state.playerGeneral?.name ?? battleTr('battle.duel.name.player_general', '我方武將');
     const enemyGeneralName  = state.enemyGeneral?.name  ?? battleTr('battle.duel.name.enemy_general', '敵方武將');
-    const decision = c.ctrl.evaluateDuelAcceptance(Faction.Enemy);
-    const playerScore = 1.0 - decision.score;
+    // 畫面勝算與自動代打共用同一個雙方對稱估計
+    const playerScore = c.ctrl.estimateDuelOdds(Faction.Player);
     c.isDuelPanelActive = true;
 
-    // 自動代打中不等玩家點選（PROG-2-9712）：照單挑評估代為接受或拒絕，停一下讓玩家看到發生了什麼
+    // 自動代打中不等玩家點選（PROG-2-9712）：照畫面同一個勝算代為接受或拒絕，停一下讓玩家看到發生了什麼
     if (this.bridge.isAutoPlayActive) {
-      const line = decision.accepted
+      const accepted = shouldAutoAcceptDuel(playerScore);
+      UCUFLogger.info(LogCategory.BATTLE, `[TurnFlowManager] 自動代打單挑判斷：勝算 ${Math.round(playerScore * 100)}% → ${accepted ? '接受' : '拒絕'}`);
+      const line = accepted
         ? battleTr('battle.duel.log.auto_accept', '自動代打：接受{0}的單挑', enemyGeneralName)
         : battleTr('battle.duel.log.auto_reject', '自動代打：拒絕{0}的單挑', enemyGeneralName);
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
-      this.scene.scheduleOnce(() => { void this._onPlayerDuelDecision(decision.accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+      this.scene.scheduleOnce(() => { void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       return;
     }
 

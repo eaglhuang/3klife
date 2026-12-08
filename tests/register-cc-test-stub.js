@@ -226,6 +226,24 @@ const baseCcStub = {
       const callback = typeof cb === 'function' ? cb : (typeof _typeOrCb === 'function' ? _typeOrCb : undefined);
       callback?.(null, loadTestResourceJson(_path));
     },
+    // 目錄載入：讀 assets/resources/<dir> 下所有 .json，名稱為去副檔名的檔名（同 runtime JsonAsset.name，例如 T13.en）
+    loadDir(dirPath, _typeOrCb, _progressOrCb, cb) {
+      // 簽章 loadDir(dir, type, [onProgress], onComplete)：type 也是 function，不能當 callback
+      const callback = typeof cb === 'function' ? cb : (typeof _progressOrCb === 'function' ? _progressOrCb : undefined);
+      const fs = require('fs');
+      const path = require('path');
+      const dir = path.join(RESOURCES_ROOT, String(dirPath));
+      const inRoot = dir.startsWith(RESOURCES_ROOT) && fs.existsSync(dir);
+      const assets = inRoot
+        ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => ({
+          name: f.replace(/\.json$/, ''),
+          json: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')),
+          addRef() { return this; },
+          decRef() { return this; },
+        }))
+        : [];
+      callback?.(null, assets);
+    },
     release() {},
   },
   renderer: {},

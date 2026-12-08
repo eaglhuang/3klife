@@ -82,7 +82,8 @@
           ],
           "basePrice": 30,
           "grainValue": 0,
-          "nameKey": "life.work.work_smithing_1"
+          "nameKey": "life.work.work_smithing_1",
+          "descKey": "life.work.work_smithing_1.desc"
         },
         {
           "tier": 2,
@@ -93,7 +94,8 @@
           ],
           "basePrice": 90,
           "grainValue": 0,
-          "nameKey": "life.work.work_smithing_2"
+          "nameKey": "life.work.work_smithing_2",
+          "descKey": "life.work.work_smithing_2.desc"
         },
         {
           "tier": 3,
@@ -104,7 +106,8 @@
           ],
           "basePrice": 220,
           "grainValue": 0,
-          "nameKey": "life.work.work_smithing_3"
+          "nameKey": "life.work.work_smithing_3",
+          "descKey": "life.work.work_smithing_3.desc"
         },
         {
           "tier": 4,
@@ -115,7 +118,8 @@
           ],
           "basePrice": 550,
           "grainValue": 0,
-          "nameKey": "life.work.work_smithing_4"
+          "nameKey": "life.work.work_smithing_4",
+          "descKey": "life.work.work_smithing_4.desc"
         }
       ]
     },
@@ -135,7 +139,8 @@
           ],
           "basePrice": 30,
           "grainValue": 0,
-          "nameKey": "life.work.work_cooking_brew_1"
+          "nameKey": "life.work.work_cooking_brew_1",
+          "descKey": "life.work.work_cooking_brew_1.desc"
         },
         {
           "tier": 2,
@@ -146,7 +151,8 @@
           ],
           "basePrice": 90,
           "grainValue": 0,
-          "nameKey": "life.work.work_cooking_brew_2"
+          "nameKey": "life.work.work_cooking_brew_2",
+          "descKey": "life.work.work_cooking_brew_2.desc"
         },
         {
           "tier": 3,
@@ -157,7 +163,8 @@
           ],
           "basePrice": 220,
           "grainValue": 0,
-          "nameKey": "life.work.work_cooking_brew_3"
+          "nameKey": "life.work.work_cooking_brew_3",
+          "descKey": "life.work.work_cooking_brew_3.desc"
         },
         {
           "tier": 4,
@@ -168,7 +175,8 @@
           ],
           "basePrice": 550,
           "grainValue": 0,
-          "nameKey": "life.work.work_cooking_brew_4"
+          "nameKey": "life.work.work_cooking_brew_4",
+          "descKey": "life.work.work_cooking_brew_4.desc"
         }
       ]
     },
@@ -187,7 +195,8 @@
           ],
           "basePrice": 25,
           "grainValue": 0,
-          "nameKey": "life.work.work_fishing_1"
+          "nameKey": "life.work.work_fishing_1",
+          "descKey": "life.work.work_fishing_1.desc"
         },
         {
           "tier": 2,
@@ -198,7 +207,8 @@
           ],
           "basePrice": 100,
           "grainValue": 0,
-          "nameKey": "life.work.work_fishing_2"
+          "nameKey": "life.work.work_fishing_2",
+          "descKey": "life.work.work_fishing_2.desc"
         },
         {
           "tier": 3,
@@ -209,7 +219,8 @@
           ],
           "basePrice": 240,
           "grainValue": 0,
-          "nameKey": "life.work.work_fishing_3"
+          "nameKey": "life.work.work_fishing_3",
+          "descKey": "life.work.work_fishing_3.desc"
         },
         {
           "tier": 4,
@@ -220,7 +231,8 @@
           ],
           "basePrice": 600,
           "grainValue": 0,
-          "nameKey": "life.work.work_fishing_4"
+          "nameKey": "life.work.work_fishing_4",
+          "descKey": "life.work.work_fishing_4.desc"
         }
       ]
     },
@@ -241,7 +253,8 @@
           ],
           "basePrice": 30,
           "grainValue": 0,
-          "nameKey": "life.work.work_chess_art_1"
+          "nameKey": "life.work.work_chess_art_1",
+          "descKey": "life.work.work_chess_art_1.desc"
         },
         {
           "tier": 2,
@@ -252,18 +265,18 @@
           ],
           "basePrice": 90,
           "grainValue": 0,
-          "nameKey": "life.work.work_chess_art_2"
+          "nameKey": "life.work.work_chess_art_2",
+          "descKey": "life.work.work_chess_art_2.desc"
         },
         {
           "tier": 3,
           "id": "work_chess_art_3",
           "name": "山水字畫",
-          "tags": [
-            "tag_poetry"
-          ],
+          "tags": [],
           "basePrice": 220,
           "grainValue": 0,
-          "nameKey": "life.work.work_chess_art_3"
+          "nameKey": "life.work.work_chess_art_3",
+          "descKey": "life.work.work_chess_art_3.desc"
         },
         {
           "tier": 4,
@@ -275,7 +288,8 @@
           ],
           "basePrice": 550,
           "grainValue": 0,
-          "nameKey": "life.work.work_chess_art_4"
+          "nameKey": "life.work.work_chess_art_4",
+          "descKey": "life.work.work_chess_art_4.desc"
         }
       ]
     },
@@ -294,7 +308,8 @@
           ],
           "basePrice": 30,
           "grainValue": 0,
-          "nameKey": "life.work.work_herbal_1"
+          "nameKey": "life.work.work_herbal_1",
+          "descKey": "life.work.work_herbal_1.desc"
         },
         {
           "tier": 2,
@@ -305,7 +320,8 @@
           ],
           "basePrice": 90,
           "grainValue": 0,
-          "nameKey": "life.work.work_herbal_2"
+          "nameKey": "life.work.work_herbal_2",
+          "descKey": "life.work.work_herbal_2.desc"
         },
         {
           "tier": 3,
@@ -316,7 +332,8 @@
           ],
           "basePrice": 220,
           "grainValue": 0,
-          "nameKey": "life.work.work_herbal_3"
+          "nameKey": "life.work.work_herbal_3",
+          "descKey": "life.work.work_herbal_3.desc"
         },
         {
           "tier": 4,
@@ -327,7 +344,8 @@
           ],
           "basePrice": 550,
           "grainValue": 0,
-          "nameKey": "life.work.work_herbal_4"
+          "nameKey": "life.work.work_herbal_4",
+          "descKey": "life.work.work_herbal_4.desc"
         }
       ]
     },
@@ -347,7 +365,8 @@
           ],
           "basePrice": 30,
           "grainValue": 0,
-          "nameKey": "life.work.work_music_tea_1"
+          "nameKey": "life.work.work_music_tea_1",
+          "descKey": "life.work.work_music_tea_1.desc"
         },
         {
           "tier": 2,
@@ -358,7 +377,8 @@
           ],
           "basePrice": 90,
           "grainValue": 0,
-          "nameKey": "life.work.work_music_tea_2"
+          "nameKey": "life.work.work_music_tea_2",
+          "descKey": "life.work.work_music_tea_2.desc"
         },
         {
           "tier": 3,
@@ -369,7 +389,8 @@
           ],
           "basePrice": 220,
           "grainValue": 0,
-          "nameKey": "life.work.work_music_tea_3"
+          "nameKey": "life.work.work_music_tea_3",
+          "descKey": "life.work.work_music_tea_3.desc"
         },
         {
           "tier": 4,
@@ -380,7 +401,8 @@
           ],
           "basePrice": 550,
           "grainValue": 0,
-          "nameKey": "life.work.work_music_tea_4"
+          "nameKey": "life.work.work_music_tea_4",
+          "descKey": "life.work.work_music_tea_4.desc"
         }
       ]
     },
@@ -393,47 +415,55 @@
           "id": "work_acupuncture_1",
           "name": "粗針一組",
           "nameKey": "life.work.work_acupuncture_1",
+          "descKey": "life.work.work_acupuncture_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_acupuncture_2",
           "name": "針灸套組",
           "nameKey": "life.work.work_acupuncture_2",
+          "descKey": "life.work.work_acupuncture_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_acupuncture_3",
           "name": "銀針藥箱",
           "nameKey": "life.work.work_acupuncture_3",
+          "descKey": "life.work.work_acupuncture_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_acupuncture_4",
           "name": "神醫金針",
           "nameKey": "life.work.work_acupuncture_4",
+          "descKey": "life.work.work_acupuncture_4.desc",
           "basePrice": 600,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "focus"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -446,10 +476,14 @@
           "id": "work_appraisal_1",
           "name": "估價草稿",
           "nameKey": "life.work.work_appraisal_1",
+          "descKey": "life.work.work_appraisal_1.desc",
           "basePrice": 20,
           "grainValue": 0,
           "giftTags": [
             "focus"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -457,11 +491,15 @@
           "id": "work_appraisal_2",
           "name": "估價簿冊",
           "nameKey": "life.work.work_appraisal_2",
+          "descKey": "life.work.work_appraisal_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "focus"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -469,11 +507,15 @@
           "id": "work_appraisal_3",
           "name": "估價鑑定書",
           "nameKey": "life.work.work_appraisal_3",
+          "descKey": "life.work.work_appraisal_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -481,11 +523,15 @@
           "id": "work_appraisal_4",
           "name": "古器鑑定錄",
           "nameKey": "life.work.work_appraisal_4",
+          "descKey": "life.work.work_appraisal_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_book"
           ]
         }
       ]
@@ -499,48 +545,56 @@
           "id": "work_beekeeping_1",
           "name": "粗蜂蠟",
           "nameKey": "life.work.work_beekeeping_1",
+          "descKey": "life.work.work_beekeeping_1.desc",
           "basePrice": 30,
           "grainValue": 0,
           "giftTags": [
             "patience",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_beekeeping_2",
           "name": "蜂蜜罐",
           "nameKey": "life.work.work_beekeeping_2",
+          "descKey": "life.work.work_beekeeping_2.desc",
           "basePrice": 90,
           "grainValue": 9,
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_beekeeping_3",
           "name": "蜂蠟燭",
           "nameKey": "life.work.work_beekeeping_3",
+          "descKey": "life.work.work_beekeeping_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "patience",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_beekeeping_4",
           "name": "百花蜜",
           "nameKey": "life.work.work_beekeeping_4",
+          "descKey": "life.work.work_beekeeping_4.desc",
           "basePrice": 560,
           "grainValue": 56,
           "giftTags": [
             "caring",
             "patience"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -553,22 +607,28 @@
           "id": "work_bonesetting_1",
           "name": "草藥夾板",
           "nameKey": "life.work.work_bonesetting_1",
+          "descKey": "life.work.work_bonesetting_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_bonesetting_2",
           "name": "接骨藥酒",
           "nameKey": "life.work.work_bonesetting_2",
+          "descKey": "life.work.work_bonesetting_2.desc",
           "basePrice": 90,
           "grainValue": 9,
           "giftTags": [
             "caring",
             "strength"
+          ],
+          "tags": [
+            "tag_wine"
           ]
         },
         {
@@ -576,24 +636,28 @@
           "id": "work_bonesetting_3",
           "name": "活血膏藥",
           "nameKey": "life.work.work_bonesetting_3",
+          "descKey": "life.work.work_bonesetting_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "bold"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_bonesetting_4",
           "name": "續骨靈丹",
           "nameKey": "life.work.work_bonesetting_4",
+          "descKey": "life.work.work_bonesetting_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -606,10 +670,14 @@
           "id": "work_calligraphy_1",
           "name": "粗紙手卷",
           "nameKey": "life.work.work_calligraphy_1",
+          "descKey": "life.work.work_calligraphy_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "focus"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -617,11 +685,15 @@
           "id": "work_calligraphy_2",
           "name": "狼毫抄經",
           "nameKey": "life.work.work_calligraphy_2",
+          "descKey": "life.work.work_calligraphy_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "calm"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -629,11 +701,15 @@
           "id": "work_calligraphy_3",
           "name": "名家題字",
           "nameKey": "life.work.work_calligraphy_3",
+          "descKey": "life.work.work_calligraphy_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "calm"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -641,11 +717,15 @@
           "id": "work_calligraphy_4",
           "name": "御筆法帖",
           "nameKey": "life.work.work_calligraphy_4",
+          "descKey": "life.work.work_calligraphy_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "focus"
+          ],
+          "tags": [
+            "tag_book"
           ]
         }
       ]
@@ -659,46 +739,56 @@
           "id": "work_carpentry_1",
           "name": "粗木椅凳",
           "nameKey": "life.work.work_carpentry_1",
+          "descKey": "life.work.work_carpentry_1.desc",
           "basePrice": 28,
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_carpentry_2",
           "name": "榫卯木箱",
           "nameKey": "life.work.work_carpentry_2",
+          "descKey": "life.work.work_carpentry_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_carpentry_3",
           "name": "機關木盒",
           "nameKey": "life.work.work_carpentry_3",
+          "descKey": "life.work.work_carpentry_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_carpentry_4",
           "name": "連弩木機",
           "nameKey": "life.work.work_carpentry_4",
+          "descKey": "life.work.work_carpentry_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "craft"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -712,47 +802,55 @@
           "id": "work_carving_1",
           "name": "粗木小人",
           "nameKey": "life.work.work_carving_1",
+          "descKey": "life.work.work_carving_1.desc",
           "basePrice": 20,
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_carving_2",
           "name": "花紋木梳",
           "nameKey": "life.work.work_carving_2",
+          "descKey": "life.work.work_carving_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "patience",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_carving_3",
           "name": "雲紋木盒",
           "nameKey": "life.work.work_carving_3",
+          "descKey": "life.work.work_carving_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_carving_4",
           "name": "玲瓏玉雕",
           "nameKey": "life.work.work_carving_4",
+          "descKey": "life.work.work_carving_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -765,11 +863,15 @@
           "id": "work_dagger_1",
           "name": "粗鐵飛刀",
           "nameKey": "life.work.work_dagger_1",
+          "descKey": "life.work.work_dagger_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "daring",
             "focus"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -777,11 +879,15 @@
           "id": "work_dagger_2",
           "name": "鋼製擲刀",
           "nameKey": "life.work.work_dagger_2",
+          "descKey": "life.work.work_dagger_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "wit"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -789,11 +895,15 @@
           "id": "work_dagger_3",
           "name": "精鋼飛刃",
           "nameKey": "life.work.work_dagger_3",
+          "descKey": "life.work.work_dagger_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "daring",
             "wit"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -801,11 +911,15 @@
           "id": "work_dagger_4",
           "name": "百鍊寒星刀",
           "nameKey": "life.work.work_dagger_4",
+          "descKey": "life.work.work_dagger_4.desc",
           "basePrice": 600,
           "grainValue": 0,
           "giftTags": [
             "daring",
             "focus"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -819,47 +933,55 @@
           "id": "work_decoction_1",
           "name": "粗製湯藥",
           "nameKey": "life.work.work_decoction_1",
+          "descKey": "life.work.work_decoction_1.desc",
           "basePrice": 22,
           "grainValue": 2,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_decoction_2",
           "name": "退熱湯藥",
           "nameKey": "life.work.work_decoction_2",
+          "descKey": "life.work.work_decoction_2.desc",
           "basePrice": 85,
           "grainValue": 9,
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_decoction_3",
           "name": "止血藥膏",
           "nameKey": "life.work.work_decoction_3",
+          "descKey": "life.work.work_decoction_3.desc",
           "basePrice": 210,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_decoction_4",
           "name": "回春丹湯",
           "nameKey": "life.work.work_decoction_4",
+          "descKey": "life.work.work_decoction_4.desc",
           "basePrice": 520,
           "grainValue": 52,
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -872,10 +994,14 @@
           "id": "work_drumming_1",
           "name": "粗皮鼓",
           "nameKey": "life.work.work_drumming_1",
+          "descKey": "life.work.work_drumming_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -883,11 +1009,15 @@
           "id": "work_drumming_2",
           "name": "松木大鼓",
           "nameKey": "life.work.work_drumming_2",
+          "descKey": "life.work.work_drumming_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "bold"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -895,11 +1025,15 @@
           "id": "work_drumming_3",
           "name": "牛皮戰鼓",
           "nameKey": "life.work.work_drumming_3",
+          "descKey": "life.work.work_drumming_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "focus"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -907,11 +1041,15 @@
           "id": "work_drumming_4",
           "name": "雷鳴神鼓",
           "nameKey": "life.work.work_drumming_4",
+          "descKey": "life.work.work_drumming_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "strength"
+          ],
+          "tags": [
+            "tag_music"
           ]
         }
       ]
@@ -925,47 +1063,55 @@
           "id": "work_dyeing_1",
           "name": "粗布染料",
           "nameKey": "life.work.work_dyeing_1",
+          "descKey": "life.work.work_dyeing_1.desc",
           "basePrice": 18,
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_dyeing_2",
           "name": "靛藍棉布",
           "nameKey": "life.work.work_dyeing_2",
+          "descKey": "life.work.work_dyeing_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_dyeing_3",
           "name": "雲紋綢布",
           "nameKey": "life.work.work_dyeing_3",
+          "descKey": "life.work.work_dyeing_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_dyeing_4",
           "name": "蜀錦染絹",
           "nameKey": "life.work.work_dyeing_4",
+          "descKey": "life.work.work_dyeing_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -978,47 +1124,55 @@
           "id": "work_farming_1",
           "name": "粗糧種子",
           "nameKey": "life.work.work_farming_1",
+          "descKey": "life.work.work_farming_1.desc",
           "basePrice": 20,
           "grainValue": 2,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_farming_2",
           "name": "新收粟米",
           "nameKey": "life.work.work_farming_2",
+          "descKey": "life.work.work_farming_2.desc",
           "basePrice": 90,
           "grainValue": 9,
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_farming_3",
           "name": "上等稻米",
           "nameKey": "life.work.work_farming_3",
+          "descKey": "life.work.work_farming_3.desc",
           "basePrice": 220,
           "grainValue": 22,
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_farming_4",
           "name": "御田金穗",
           "nameKey": "life.work.work_farming_4",
+          "descKey": "life.work.work_farming_4.desc",
           "basePrice": 500,
           "grainValue": 50,
           "giftTags": [
             "patience",
             "strength"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1031,11 +1185,15 @@
           "id": "work_flute_1",
           "name": "竹製短笛",
           "nameKey": "life.work.work_flute_1",
+          "descKey": "life.work.work_flute_1.desc",
           "basePrice": 30,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "calm"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1043,11 +1201,15 @@
           "id": "work_flute_2",
           "name": "梅木長笛",
           "nameKey": "life.work.work_flute_2",
+          "descKey": "life.work.work_flute_2.desc",
           "basePrice": 100,
           "grainValue": 0,
           "giftTags": [
             "calm",
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1055,11 +1217,15 @@
           "id": "work_flute_3",
           "name": "紫竹雅笛",
           "nameKey": "life.work.work_flute_3",
+          "descKey": "life.work.work_flute_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1067,11 +1233,15 @@
           "id": "work_flute_4",
           "name": "玉紋龍笛",
           "nameKey": "life.work.work_flute_4",
+          "descKey": "life.work.work_flute_4.desc",
           "basePrice": 600,
           "grainValue": 0,
           "giftTags": [
             "calm",
             "focus"
+          ],
+          "tags": [
+            "tag_music"
           ]
         }
       ]
@@ -1085,47 +1255,55 @@
           "id": "work_midwife_1",
           "name": "粗布接生包",
           "nameKey": "life.work.work_midwife_1",
+          "descKey": "life.work.work_midwife_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_midwife_2",
           "name": "草藥止血粉",
           "nameKey": "life.work.work_midwife_2",
+          "descKey": "life.work.work_midwife_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "calm",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_midwife_3",
           "name": "安胎藥丸",
           "nameKey": "life.work.work_midwife_3",
+          "descKey": "life.work.work_midwife_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_midwife_4",
           "name": "回春保命丹",
           "nameKey": "life.work.work_midwife_4",
+          "descKey": "life.work.work_midwife_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "daring",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1138,22 +1316,28 @@
           "id": "work_noodles_1",
           "name": "清水素麵",
           "nameKey": "life.work.work_noodles_1",
+          "descKey": "life.work.work_noodles_1.desc",
           "basePrice": 20,
           "grainValue": 2,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_noodles_2",
           "name": "肉絲炒麵",
           "nameKey": "life.work.work_noodles_2",
+          "descKey": "life.work.work_noodles_2.desc",
           "basePrice": 85,
           "grainValue": 9,
           "giftTags": [
             "strength",
             "caring"
+          ],
+          "tags": [
+            "tag_meat"
           ]
         },
         {
@@ -1161,11 +1345,15 @@
           "id": "work_noodles_3",
           "name": "雞湯湯麵",
           "nameKey": "life.work.work_noodles_3",
+          "descKey": "life.work.work_noodles_3.desc",
           "basePrice": 220,
           "grainValue": 22,
           "giftTags": [
             "caring",
             "social"
+          ],
+          "tags": [
+            "tag_meat"
           ]
         },
         {
@@ -1173,11 +1361,15 @@
           "id": "work_noodles_4",
           "name": "鮮蝦湯麵",
           "nameKey": "life.work.work_noodles_4",
+          "descKey": "life.work.work_noodles_4.desc",
           "basePrice": 520,
           "grainValue": 52,
           "giftTags": [
             "social",
             "caring"
+          ],
+          "tags": [
+            "tag_meat"
           ]
         }
       ]
@@ -1191,10 +1383,14 @@
           "id": "work_painting_1",
           "name": "粗紙速寫",
           "nameKey": "life.work.work_painting_1",
+          "descKey": "life.work.work_painting_1.desc",
           "basePrice": 18,
           "grainValue": 0,
           "giftTags": [
             "patience"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1202,36 +1398,42 @@
           "id": "work_painting_2",
           "name": "山水小幅",
           "nameKey": "life.work.work_painting_2",
+          "descKey": "life.work.work_painting_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_painting_3",
           "name": "花鳥立軸",
           "nameKey": "life.work.work_painting_3",
+          "descKey": "life.work.work_painting_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_painting_4",
           "name": "名家長卷",
           "nameKey": "life.work.work_painting_4",
+          "descKey": "life.work.work_painting_4.desc",
           "basePrice": 620,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1244,48 +1446,56 @@
           "id": "work_pickling_1",
           "name": "粗鹽醃蘿蔔",
           "nameKey": "life.work.work_pickling_1",
+          "descKey": "life.work.work_pickling_1.desc",
           "basePrice": 20,
           "grainValue": 2,
           "giftTags": [
             "patience",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_pickling_2",
           "name": "家常酸菜",
           "nameKey": "life.work.work_pickling_2",
+          "descKey": "life.work.work_pickling_2.desc",
           "basePrice": 85,
           "grainValue": 9,
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_pickling_3",
           "name": "醬漬瓜條",
           "nameKey": "life.work.work_pickling_3",
+          "descKey": "life.work.work_pickling_3.desc",
           "basePrice": 220,
           "grainValue": 22,
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_pickling_4",
           "name": "百味醃菜",
           "nameKey": "life.work.work_pickling_4",
+          "descKey": "life.work.work_pickling_4.desc",
           "basePrice": 560,
           "grainValue": 56,
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1298,10 +1508,14 @@
           "id": "work_poetry_1",
           "name": "隨手小詩",
           "nameKey": "life.work.work_poetry_1",
+          "descKey": "life.work.work_poetry_1.desc",
           "basePrice": 20,
           "grainValue": 0,
           "giftTags": [
             "wit"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1309,11 +1523,15 @@
           "id": "work_poetry_2",
           "name": "春日短賦",
           "nameKey": "life.work.work_poetry_2",
+          "descKey": "life.work.work_poetry_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1321,11 +1539,15 @@
           "id": "work_poetry_3",
           "name": "山居吟集",
           "nameKey": "life.work.work_poetry_3",
+          "descKey": "life.work.work_poetry_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1333,11 +1555,15 @@
           "id": "work_poetry_4",
           "name": "名家詩卷",
           "nameKey": "life.work.work_poetry_4",
+          "descKey": "life.work.work_poetry_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_document"
           ]
         }
       ]
@@ -1351,47 +1577,55 @@
           "id": "work_pottery_1",
           "name": "粗陶碗",
           "nameKey": "life.work.work_pottery_1",
+          "descKey": "life.work.work_pottery_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_pottery_2",
           "name": "彩繪陶罐",
           "nameKey": "life.work.work_pottery_2",
+          "descKey": "life.work.work_pottery_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "patience",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_pottery_3",
           "name": "青釉陶瓶",
           "nameKey": "life.work.work_pottery_3",
+          "descKey": "life.work.work_pottery_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_pottery_4",
           "name": "三彩陶壺",
           "nameKey": "life.work.work_pottery_4",
+          "descKey": "life.work.work_pottery_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "calm"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1404,47 +1638,55 @@
           "id": "work_puppetry_1",
           "name": "草紙木偶",
           "nameKey": "life.work.work_puppetry_1",
+          "descKey": "life.work.work_puppetry_1.desc",
           "basePrice": 20,
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_puppetry_2",
           "name": "布袋木偶",
           "nameKey": "life.work.work_puppetry_2",
+          "descKey": "life.work.work_puppetry_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_puppetry_3",
           "name": "彩繪提線偶",
           "nameKey": "life.work.work_puppetry_3",
+          "descKey": "life.work.work_puppetry_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_puppetry_4",
           "name": "精雕戲偶套組",
           "nameKey": "life.work.work_puppetry_4",
+          "descKey": "life.work.work_puppetry_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "patience"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1457,10 +1699,14 @@
           "id": "work_riddles_1",
           "name": "草紙謎題",
           "nameKey": "life.work.work_riddles_1",
+          "descKey": "life.work.work_riddles_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "wit"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1468,23 +1714,29 @@
           "id": "work_riddles_2",
           "name": "精巧字謎盒",
           "nameKey": "life.work.work_riddles_2",
+          "descKey": "life.work.work_riddles_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_riddles_3",
           "name": "燈會謎題冊",
           "nameKey": "life.work.work_riddles_3",
+          "descKey": "life.work.work_riddles_3.desc",
           "basePrice": 230,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1492,11 +1744,15 @@
           "id": "work_riddles_4",
           "name": "名家謎題卷",
           "nameKey": "life.work.work_riddles_4",
+          "descKey": "life.work.work_riddles_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "bold"
+          ],
+          "tags": [
+            "tag_document"
           ]
         }
       ]
@@ -1510,47 +1766,55 @@
           "id": "work_rope_1",
           "name": "粗麻繩",
           "nameKey": "life.work.work_rope_1",
+          "descKey": "life.work.work_rope_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_rope_2",
           "name": "草編手環",
           "nameKey": "life.work.work_rope_2",
+          "descKey": "life.work.work_rope_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "patience",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_rope_3",
           "name": "彩線平安結",
           "nameKey": "life.work.work_rope_3",
+          "descKey": "life.work.work_rope_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_rope_4",
           "name": "五色同心結",
           "nameKey": "life.work.work_rope_4",
+          "descKey": "life.work.work_rope_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1563,47 +1827,55 @@
           "id": "work_seal_carving_1",
           "name": "粗木印章",
           "nameKey": "life.work.work_seal_carving_1",
+          "descKey": "life.work.work_seal_carving_1.desc",
           "basePrice": 20,
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_seal_carving_2",
           "name": "竹刻名章",
           "nameKey": "life.work.work_seal_carving_2",
+          "descKey": "life.work.work_seal_carving_2.desc",
           "basePrice": 85,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_seal_carving_3",
           "name": "青田石印",
           "nameKey": "life.work.work_seal_carving_3",
+          "descKey": "life.work.work_seal_carving_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_seal_carving_4",
           "name": "玉質雕章",
           "nameKey": "life.work.work_seal_carving_4",
+          "descKey": "life.work.work_seal_carving_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "calm",
             "craft"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1616,10 +1888,14 @@
           "id": "work_singing_1",
           "name": "村口小調",
           "nameKey": "life.work.work_singing_1",
+          "descKey": "life.work.work_singing_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1627,11 +1903,15 @@
           "id": "work_singing_2",
           "name": "酒樓小曲",
           "nameKey": "life.work.work_singing_2",
+          "descKey": "life.work.work_singing_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "social",
             "bold"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1639,11 +1919,15 @@
           "id": "work_singing_3",
           "name": "三弦長調",
           "nameKey": "life.work.work_singing_3",
+          "descKey": "life.work.work_singing_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1651,11 +1935,15 @@
           "id": "work_singing_4",
           "name": "宮廷雅樂",
           "nameKey": "life.work.work_singing_4",
+          "descKey": "life.work.work_singing_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_music"
           ]
         }
       ]
@@ -1669,47 +1957,55 @@
           "id": "work_snacks_1",
           "name": "粗麥餅",
           "nameKey": "life.work.work_snacks_1",
+          "descKey": "life.work.work_snacks_1.desc",
           "basePrice": 20,
           "grainValue": 2,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_snacks_2",
           "name": "芝麻酥餅",
           "nameKey": "life.work.work_snacks_2",
+          "descKey": "life.work.work_snacks_2.desc",
           "basePrice": 85,
           "grainValue": 9,
           "giftTags": [
             "caring",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_snacks_3",
           "name": "桂花蜜糕",
           "nameKey": "life.work.work_snacks_3",
+          "descKey": "life.work.work_snacks_3.desc",
           "basePrice": 220,
           "grainValue": 22,
           "giftTags": [
             "caring",
             "social"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_snacks_4",
           "name": "宮廷蓮蓉酥",
           "nameKey": "life.work.work_snacks_4",
+          "descKey": "life.work.work_snacks_4.desc",
           "basePrice": 520,
           "grainValue": 52,
           "giftTags": [
             "craft",
             "social"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1722,10 +2018,14 @@
           "id": "work_spear_drill_1",
           "name": "粗木長棍",
           "nameKey": "life.work.work_spear_drill_1",
+          "descKey": "life.work.work_spear_drill_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1733,11 +2033,15 @@
           "id": "work_spear_drill_2",
           "name": "鐵頭槍",
           "nameKey": "life.work.work_spear_drill_2",
+          "descKey": "life.work.work_spear_drill_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "bold"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1745,11 +2049,15 @@
           "id": "work_spear_drill_3",
           "name": "精鋼長槍",
           "nameKey": "life.work.work_spear_drill_3",
+          "descKey": "life.work.work_spear_drill_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "bold"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1757,11 +2065,15 @@
           "id": "work_spear_drill_4",
           "name": "百鍊鋼槍",
           "nameKey": "life.work.work_spear_drill_4",
+          "descKey": "life.work.work_spear_drill_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -1775,10 +2087,14 @@
           "id": "work_staff_1",
           "name": "粗木棍",
           "nameKey": "life.work.work_staff_1",
+          "descKey": "life.work.work_staff_1.desc",
           "basePrice": 20,
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1786,11 +2102,15 @@
           "id": "work_staff_2",
           "name": "鐵頭齊眉棍",
           "nameKey": "life.work.work_staff_2",
+          "descKey": "life.work.work_staff_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "focus"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1798,11 +2118,15 @@
           "id": "work_staff_3",
           "name": "百鍊鋼棍",
           "nameKey": "life.work.work_staff_3",
+          "descKey": "life.work.work_staff_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "bold"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1810,11 +2134,15 @@
           "id": "work_staff_4",
           "name": "龍紋霸王棍",
           "nameKey": "life.work.work_staff_4",
+          "descKey": "life.work.work_staff_4.desc",
           "basePrice": 600,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -1828,22 +2156,28 @@
           "id": "work_stargazing_1",
           "name": "粗製星圖",
           "nameKey": "life.work.work_stargazing_1",
+          "descKey": "life.work.work_stargazing_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_stargazing_2",
           "name": "夜觀筆記",
           "nameKey": "life.work.work_stargazing_2",
+          "descKey": "life.work.work_stargazing_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "calm",
             "wit"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1851,24 +2185,28 @@
           "id": "work_stargazing_3",
           "name": "銅製渾儀",
           "nameKey": "life.work.work_stargazing_3",
+          "descKey": "life.work.work_stargazing_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "focus",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_stargazing_4",
           "name": "星象天球",
           "nameKey": "life.work.work_stargazing_4",
+          "descKey": "life.work.work_stargazing_4.desc",
           "basePrice": 620,
           "grainValue": 0,
           "giftTags": [
             "calm",
             "focus"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1881,10 +2219,14 @@
           "id": "work_storytelling_1",
           "name": "三國小段子",
           "nameKey": "life.work.work_storytelling_1",
+          "descKey": "life.work.work_storytelling_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "social"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1892,11 +2234,15 @@
           "id": "work_storytelling_2",
           "name": "說書唱本",
           "nameKey": "life.work.work_storytelling_2",
+          "descKey": "life.work.work_storytelling_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "social",
             "wit"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1904,11 +2250,15 @@
           "id": "work_storytelling_3",
           "name": "名家評書稿",
           "nameKey": "life.work.work_storytelling_3",
+          "descKey": "life.work.work_storytelling_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1916,11 +2266,15 @@
           "id": "work_storytelling_4",
           "name": "傳世說唱集",
           "nameKey": "life.work.work_storytelling_4",
+          "descKey": "life.work.work_storytelling_4.desc",
           "basePrice": 600,
           "grainValue": 0,
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_book"
           ]
         }
       ]
@@ -1934,48 +2288,56 @@
           "id": "work_street_stall_1",
           "name": "粗糙草編籃",
           "nameKey": "life.work.work_street_stall_1",
+          "descKey": "life.work.work_street_stall_1.desc",
           "basePrice": 25,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_street_stall_2",
           "name": "手工木梳",
           "nameKey": "life.work.work_street_stall_2",
+          "descKey": "life.work.work_street_stall_2.desc",
           "basePrice": 90,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "social"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_street_stall_3",
           "name": "彩繪布偶",
           "nameKey": "life.work.work_street_stall_3",
+          "descKey": "life.work.work_street_stall_3.desc",
           "basePrice": 220,
           "grainValue": 0,
           "giftTags": [
             "social",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_street_stall_4",
           "name": "鎏金香囊",
           "nameKey": "life.work.work_street_stall_4",
+          "descKey": "life.work.work_street_stall_4.desc",
           "basePrice": 550,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "wit"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1988,10 +2350,14 @@
           "id": "work_sword_dance_1",
           "name": "木劍",
           "nameKey": "life.work.work_sword_dance_1",
+          "descKey": "life.work.work_sword_dance_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1999,35 +2365,43 @@
           "id": "work_sword_dance_2",
           "name": "舞劍扇",
           "nameKey": "life.work.work_sword_dance_2",
+          "descKey": "life.work.work_sword_dance_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_sword_dance_3",
           "name": "飛鴻劍穗",
           "nameKey": "life.work.work_sword_dance_3",
+          "descKey": "life.work.work_sword_dance_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_sword_dance_4",
           "name": "鳳鳴寶劍",
           "nameKey": "life.work.work_sword_dance_4",
+          "descKey": "life.work.work_sword_dance_4.desc",
           "basePrice": 620,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "daring"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -2041,10 +2415,14 @@
           "id": "work_tea_roast_1",
           "name": "粗炒茶葉",
           "nameKey": "life.work.work_tea_roast_1",
+          "descKey": "life.work.work_tea_roast_1.desc",
           "basePrice": 20,
           "grainValue": 2,
           "giftTags": [
             "calm"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         },
         {
@@ -2052,11 +2430,15 @@
           "id": "work_tea_roast_2",
           "name": "香炒綠茶",
           "nameKey": "life.work.work_tea_roast_2",
+          "descKey": "life.work.work_tea_roast_2.desc",
           "basePrice": 90,
           "grainValue": 9,
           "giftTags": [
             "calm",
             "craft"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         },
         {
@@ -2064,11 +2446,15 @@
           "id": "work_tea_roast_3",
           "name": "清香龍井",
           "nameKey": "life.work.work_tea_roast_3",
+          "descKey": "life.work.work_tea_roast_3.desc",
           "basePrice": 240,
           "grainValue": 24,
           "giftTags": [
             "calm",
             "wit"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         },
         {
@@ -2076,11 +2462,15 @@
           "id": "work_tea_roast_4",
           "name": "御用貢茶",
           "nameKey": "life.work.work_tea_roast_4",
+          "descKey": "life.work.work_tea_roast_4.desc",
           "basePrice": 560,
           "grainValue": 56,
           "giftTags": [
             "calm",
             "craft"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         }
       ]
@@ -2094,47 +2484,55 @@
           "id": "work_weaving_1",
           "name": "粗麻布",
           "nameKey": "life.work.work_weaving_1",
+          "descKey": "life.work.work_weaving_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_weaving_2",
           "name": "花紋布",
           "nameKey": "life.work.work_weaving_2",
+          "descKey": "life.work.work_weaving_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_weaving_3",
           "name": "刺繡錦帕",
           "nameKey": "life.work.work_weaving_3",
+          "descKey": "life.work.work_weaving_3.desc",
           "basePrice": 230,
           "grainValue": 0,
           "giftTags": [
             "caring",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_weaving_4",
           "name": "雲紋錦袍",
           "nameKey": "life.work.work_weaving_4",
+          "descKey": "life.work.work_weaving_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -2147,47 +2545,55 @@
           "id": "work_wrestling_1",
           "name": "粗布護腕",
           "nameKey": "life.work.work_wrestling_1",
+          "descKey": "life.work.work_wrestling_1.desc",
           "basePrice": 22,
           "grainValue": 0,
           "giftTags": [
             "strength"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
           "id": "work_wrestling_2",
           "name": "皮革束腰帶",
           "nameKey": "life.work.work_wrestling_2",
+          "descKey": "life.work.work_wrestling_2.desc",
           "basePrice": 95,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "bold"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
           "id": "work_wrestling_3",
           "name": "虎紋摔角袍",
           "nameKey": "life.work.work_wrestling_3",
+          "descKey": "life.work.work_wrestling_3.desc",
           "basePrice": 240,
           "grainValue": 0,
           "giftTags": [
             "bold",
             "daring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
           "id": "work_wrestling_4",
           "name": "力士護身甲",
           "nameKey": "life.work.work_wrestling_4",
+          "descKey": "life.work.work_wrestling_4.desc",
           "basePrice": 560,
           "grainValue": 0,
           "giftTags": [
             "strength",
             "daring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -2207,7 +2613,10 @@
             "social"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_trading_1.desc"
+          "descKey": "life.work.work_trading_1.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 2,
@@ -2221,7 +2630,10 @@
             "daring"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_trading_2.desc"
+          "descKey": "life.work.work_trading_2.desc",
+          "tags": [
+            "tag_book"
+          ]
         },
         {
           "tier": 3,
@@ -2235,7 +2647,10 @@
             "wit"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_trading_3.desc"
+          "descKey": "life.work.work_trading_3.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 4,
@@ -2249,7 +2664,8 @@
             "social"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_trading_4.desc"
+          "descKey": "life.work.work_trading_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2269,7 +2685,10 @@
             "daring"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_archery_1.desc"
+          "descKey": "life.work.work_archery_1.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         },
         {
           "tier": 2,
@@ -2283,7 +2702,10 @@
             "calm"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_archery_2.desc"
+          "descKey": "life.work.work_archery_2.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         },
         {
           "tier": 3,
@@ -2297,7 +2719,10 @@
             "bold"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_archery_3.desc"
+          "descKey": "life.work.work_archery_3.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         },
         {
           "tier": 4,
@@ -2311,7 +2736,10 @@
             "focus"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_archery_4.desc"
+          "descKey": "life.work.work_archery_4.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         }
       ]
     },
@@ -2331,7 +2759,10 @@
             "patience"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_horse_care_1.desc"
+          "descKey": "life.work.work_horse_care_1.desc",
+          "tags": [
+            "tag_horse"
+          ]
         },
         {
           "tier": 2,
@@ -2345,7 +2776,10 @@
             "patience"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_horse_care_2.desc"
+          "descKey": "life.work.work_horse_care_2.desc",
+          "tags": [
+            "tag_horse"
+          ]
         },
         {
           "tier": 3,
@@ -2359,7 +2793,10 @@
             "caring"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_horse_care_3.desc"
+          "descKey": "life.work.work_horse_care_3.desc",
+          "tags": [
+            "tag_horse"
+          ]
         },
         {
           "tier": 4,
@@ -2373,7 +2810,10 @@
             "bold"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_horse_care_4.desc"
+          "descKey": "life.work.work_horse_care_4.desc",
+          "tags": [
+            "tag_horse"
+          ]
         }
       ]
     },
@@ -2393,7 +2833,8 @@
             "calm"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_ferrying_1.desc"
+          "descKey": "life.work.work_ferrying_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2407,7 +2848,8 @@
             "patience"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_ferrying_2.desc"
+          "descKey": "life.work.work_ferrying_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2421,7 +2863,8 @@
             "social"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_ferrying_3.desc"
+          "descKey": "life.work.work_ferrying_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2435,7 +2878,8 @@
             "strength"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_ferrying_4.desc"
+          "descKey": "life.work.work_ferrying_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2455,7 +2899,8 @@
             "patience"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_tofu_1.desc"
+          "descKey": "life.work.work_tofu_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2469,7 +2914,8 @@
             "strength"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_tofu_2.desc"
+          "descKey": "life.work.work_tofu_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2483,7 +2929,8 @@
             "patience"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_tofu_3.desc"
+          "descKey": "life.work.work_tofu_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2497,7 +2944,8 @@
             "strength"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_tofu_4.desc"
+          "descKey": "life.work.work_tofu_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2517,7 +2965,10 @@
             "wit"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_divination_1.desc"
+          "descKey": "life.work.work_divination_1.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 2,
@@ -2531,7 +2982,10 @@
             "focus"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_divination_2.desc"
+          "descKey": "life.work.work_divination_2.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 3,
@@ -2545,7 +2999,8 @@
             "focus"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_divination_3.desc"
+          "descKey": "life.work.work_divination_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2559,7 +3014,10 @@
             "calm"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_divination_4.desc"
+          "descKey": "life.work.work_divination_4.desc",
+          "tags": [
+            "tag_book"
+          ]
         }
       ]
     },
@@ -2579,7 +3037,8 @@
             "focus"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_hunting_1.desc"
+          "descKey": "life.work.work_hunting_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2593,7 +3052,8 @@
             "bold"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_hunting_2.desc"
+          "descKey": "life.work.work_hunting_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2607,7 +3067,8 @@
             "daring"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_hunting_3.desc"
+          "descKey": "life.work.work_hunting_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2621,7 +3082,8 @@
             "bold"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_hunting_4.desc"
+          "descKey": "life.work.work_hunting_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2641,7 +3103,8 @@
             "patience"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_massage_1.desc"
+          "descKey": "life.work.work_massage_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2655,7 +3118,8 @@
             "caring"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_massage_2.desc"
+          "descKey": "life.work.work_massage_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2669,7 +3133,10 @@
             "caring"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_massage_3.desc"
+          "descKey": "life.work.work_massage_3.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 4,
@@ -2683,7 +3150,10 @@
             "patience"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_massage_4.desc"
+          "descKey": "life.work.work_massage_4.desc",
+          "tags": [
+            "tag_book"
+          ]
         }
       ]
     },
@@ -2703,7 +3173,8 @@
             "bold"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_woodcutting_1.desc"
+          "descKey": "life.work.work_woodcutting_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2717,7 +3188,8 @@
             "focus"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_woodcutting_2.desc"
+          "descKey": "life.work.work_woodcutting_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2731,7 +3203,8 @@
             "strength"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_woodcutting_3.desc"
+          "descKey": "life.work.work_woodcutting_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2745,7 +3218,8 @@
             "focus"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_woodcutting_4.desc"
+          "descKey": "life.work.work_woodcutting_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2765,7 +3239,8 @@
             "caring"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_foraging_1.desc"
+          "descKey": "life.work.work_foraging_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2779,7 +3254,8 @@
             "caring"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_foraging_2.desc"
+          "descKey": "life.work.work_foraging_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2793,7 +3269,8 @@
             "patience"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_foraging_3.desc"
+          "descKey": "life.work.work_foraging_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2807,7 +3284,8 @@
             "wit"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_foraging_4.desc"
+          "descKey": "life.work.work_foraging_4.desc",
+          "tags": []
         }
       ]
     }
