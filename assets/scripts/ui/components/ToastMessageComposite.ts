@@ -79,6 +79,7 @@ export class ToastMessageComposite extends CompositePanel {
     /** 正在顯示的提示屬於哪一層；高層橫幅開播時據此判斷要不要讓路 */
     private _currentLayer: string | null = null;
     private _unsubOverlay: (() => void) | null = null;
+    private _unsubRelease: (() => void) | null = null;
     /** 重要提示的暗幕：不擋操作（沒有 BlockInputEvents、沒有點擊監聽），第一次用到才建、之後重用 */
     private _dim: Node | null = null;
     private _dimGfx: Graphics | null = null;
@@ -106,6 +107,9 @@ export class ToastMessageComposite extends CompositePanel {
         const now = Date.now();
         this._holdUntilMs = Math.max(this._holdUntilMs, untilMs);
         if (this._holdTimer) clearTimeout(this._holdTimer);
+        this._holdTimer = null;
+        // 全屏演出未收尾（結束時間無限）：不排計時器，等登記簿釋放時由 _releaseHeld 接手
+        if (!Number.isFinite(this._holdUntilMs)) return;
         this._holdTimer = setTimeout(() => this._releaseHeld(), Math.max(0, this._holdUntilMs - now));
     }
 
@@ -157,6 +161,8 @@ export class ToastMessageComposite extends CompositePanel {
     protected onDestroy(): void {
         this._unsubOverlay?.();
         this._unsubOverlay = null;
+        this._unsubRelease?.();
+        this._unsubRelease = null;
         if (this._holdTimer) {
             clearTimeout(this._holdTimer);
             this._holdTimer = null;
@@ -218,6 +224,8 @@ export class ToastMessageComposite extends CompositePanel {
 
     private _ensureOverlaySubscription(): void {
         if (!this._unsubOverlay) this._unsubOverlay = battleOverlayArbiter().subscribe((e) => this._onOverlayClaim(e));
+        // 登記簿有層級釋放（例如全屏演出收尾）：被壓下的提示重新判斷，能播就播
+        if (!this._unsubRelease) this._unsubRelease = battleOverlayArbiter().subscribeRelease(() => this._releaseHeld());
     }
 
     /** 正在等版面掛載或正在播的期間為 true */

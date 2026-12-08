@@ -1,4 +1,4 @@
-<!-- doc_id: doc_other_4251 -->
+<!-- doc_id: doc_other_4256 -->
 # 試玩版網頁一鍵建置（release-web-build）
 
 `tools_node/release-web-build.ps1` 把發試玩版的網頁建置步驟收成一支腳本：取建置鎖、建分離工作樹、`npm ci --prefer-offline`、複製 gitignore 的 Spine、Cocos CLI 分離建置、驗四檔、蓋章、複製到 play 目錄、釋放鎖、移除工作樹。

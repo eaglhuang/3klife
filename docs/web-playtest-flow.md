@@ -1,4 +1,4 @@
-<!-- doc_id: doc_other_4252 -->
+<!-- doc_id: doc_other_4258 -->
 # 無頭實跑流程 playtest-flow.js
 
 本文件說明 `tools_node/playtest-flow.js` 的用法。它用 puppeteer-core 開本機 Chrome 無頭模式，以真滑鼠（命中檢查由 `tools_node/playtest-real-mouse.js` 負責）走一遍新玩家流程，供發版前驗收用。

@@ -247,6 +247,105 @@
   "battle.status.fear": "Fear",
   "battle.status.burn": "Burning",
   "battle.status.poison": "Poisoned",
+  "battle.damage_source.night_raid": "Night opening strike",
+  "battle.damage_source.troop_counter": "Palisade counter",
+  "battle.damage_source.tally_splash": "Tiger tally splash",
+  "battle.damage_source.tally_guard": "Tiger tally guard",
+  "battle.damage_source.kin_rescue": "Shared by kin",
+  "battle.damage_source.naval_combined": "Naval combined",
+  "battle.damage_source.kin_combo": "Kin combo",
+  "battle.damage_source.mass_debuff_dot": "Ongoing damage",
+  "battle.damage_source.hazard_fire": "Fire",
+  "battle.damage_source.hazard_rock": "Falling rock",
+  "battle.damage_source.river_current": "Current",
+  "battle.damage_source.linked_share": "Shared damage",
+  "battle.damage_source.counter": "Counter",
+  "battle.log.end.player_win": "Battle over: we won",
+  "battle.log.end.enemy_win": "Battle over: enemy won",
+  "battle.log.end.draw": "Battle over: draw",
+  "battle.log.end.plain": "Battle over",
+  "battle.log.cell": "Lane {0}, cell {1}",
+  "battle.log.auto_sortie": "Auto-deploy: our general entered at {0}",
+  "battle.log.sortie_at": "Our general entered at {0}",
+  "battle.log.waiting_cell": "General ready to deploy, choose a cell...",
+  "battle.log.side.our_army": "Our army",
+
+  "battle.log.side.enemy_army": "Enemy army",
+
+  "battle.log.side.ours": "Ours",
+
+  "battle.log.side.enemy": "Enemy",
+
+  "battle.log.list_sep": ", ",
+
+  "battle.buff.ability_up": "stats up",
+
+  "battle.buff.control_immune": "control immune",
+
+  "battle.team_recover.heal": "{0} units healed {1} HP",
+
+  "battle.team_recover.cleanse": "Cleared {0} negative effects",
+
+  "battle.team_recover.morale": "{0} units gained morale",
+
+  "battle.team_recover.shield": "{0} units gained a shield",
+
+  "battle.team_recover.line": "{0} team recovery: {1}",
+
+  "battle.team_aura.ended": "{0} team buff ended",
+
+  "battle.team_aura.line": "{0} team buff: {1} ({2} turns)",
+
+  "battle.team_aura.attack": "ATK +{0}",
+
+  "battle.team_aura.defense": "DEF +{0}",
+
+  "battle.team_aura.dmg_reduce": "Damage reduction {0}",
+
+  "battle.team_aura.counter": "Counter rate +{0}",
+
+  "battle.team_aura.resist": "Resist +{0}",
+
+  "battle.team_aura.accuracy": "Accuracy vs. chosen troops +{0}",
+
+  "battle.team_aura.vs_debuffed": "Bonus damage vs. debuffed targets {0}",
+
+  "battle.self_burst.ended": "{0} burst ended, stats back to normal",
+
+  "battle.self_burst.line": "{0} enters burst: {1} ({2} turns)",
+
+  "battle.self_burst.attack": "ATK ×{0}",
+
+  "battle.self_burst.crit": "Crit +{0}%",
+
+  "battle.enemy_mass.ended": "{0} mass debuff lifted",
+
+  "battle.enemy_mass.line": "{0} hit by mass debuff: {1} ({2} turns)",
+
+  "battle.enemy_mass.accuracy": "Accuracy -{0}%",
+
+  "battle.enemy_mass.crit": "Crit -{0}%",
+
+  "battle.enemy_mass.attack": "ATK ×{0}",
+
+  "battle.enemy_mass.taken": "Damage taken ×{0}",
+
+  "battle.enemy_mass.dot": "-{0}% HP per turn",
+
+  "battle.toast.need_general_first": "Finish deploying your general first",
+  "battle.hud.deploy_done": "Deployment done. Deploy more or end the turn.",
+  "battle.hud.deploy_progress": "Deployed {0}/{1}. Deploy more or end the turn.",
+  "battle.toast.tactic_not_loaded": "Our general's tactic is not loaded yet",
+  "battle.toast.tactic_no_tp": "Not enough tactic points, or no tactic set",
+  "battle.toast.pick_cell": "Tap an empty cell on the board to place the general",
+  "battle.toast.general_on_field": "The general is already on the field!",
+  "battle.toast.front_full": "No empty front cell, the general cannot deploy!",
+  "battle.toast.general_dead": "The general has fallen and cannot deploy!",
+  "battle.toast.flow_blocked": "Not allowed to deploy at this stage",
+  "battle.toast.battle_ended": "The battle has ended, cannot deploy!",
+  "battle.toast.sortie_only_gate": "Generals can only sortie from the gate row",
+  "battle.toast.back_row_blocked": "Cannot deploy to the back row",
+  "battle.toast.general_sortie_bonus": "General deployed! Whole army's attack doubled!",
   "battle.block.shield": "Blocked",
   "battle.block.invincible": "Invincible",
   "battle.block.flee_immune": "Immune",
@@ -628,6 +727,10 @@
   "ui.battle.last_spurt.entered": "Turn {0} · Last Spurt!",
   "ui.battle.stamina.exhausted_player": "Our general is exhausted: Last Spurt lost",
   "ui.battle.stamina.exhausted_enemy": "Enemy general is exhausted: Last Spurt lost",
+  "battle.enemy_turn.lane_hint": "Enemy troops incoming on lane {0}",
+  "battle.enemy_turn.buff_log": "Enemy gains {0}: {1}",
+  "battle.enemy_turn.buff_more": "{0} and others ({1} squads)",
+  "battle.enemy_turn.list_sep": ", ",
   "ui.battle.skill.cast_done": "{0} activated",
   "ui.battle.skill.cast_failed": "{0} failed to activate",
   "ui.battle.skill.cast_failed_target": "{0} failed to activate, please choose another target",
@@ -4408,5 +4511,75 @@
   "life.first_hint.step_2": "Running low on materials? Stop by the grocer's for supplies.",
   "life.first_hint.step_3": "Send a general to practice a skill and make a finished product. Finished goods are worth the coin.",
   "life.first_hint.step_4": "Post your goods at the market to sell them. The coins go straight into the treasury!",
-  "life.first_hint.skip": "Skip"
+  "life.first_hint.skip": "Skip",
+  "battle.scene.preparing": "Preparing battle",
+  "battle.hazard.fire_spread": "Fire spreading",
+  "battle.hazard.deep_water": "Deep water",
+  "battle.hazard.water_push": "Pushed by current",
+  "battle.hazard.ambush_trap": "Ambush trap",
+  "battle.tile_buff.tone_buff": "buff",
+  "battle.tile_buff.tone_debuff": "debuff",
+  "battle.tile_buff.pickup_line": "{0} picked up {1}: {2}",
+  "battle.tile_buff.delta_attack": "ATK {0}",
+  "battle.tile_buff.delta_hp": "HP {0}",
+  "battle.tactic_summary.label": "Tactics",
+  "battle.tactic_summary.count": "Tactics {0}",
+  "battle.tactic_summary.empty": "No innate tactics yet",
+  "battle.tactic_summary.list": "Usable tactics ({0}): {1}",
+  "battle.log.side_player": "Ally",
+  "battle.log.side_enemy": "Enemy",
+  "battle.log.general_player": "Ally general",
+  "battle.log.general_enemy": "Enemy general",
+  "battle.log.deploy": "{0} deployed {1} (lane {2})",
+  "battle.log.deploy_wait": "Newly deployed units act next turn",
+  "battle.toast.deployed": "Deployed {0} (lane {1})",
+  "battle.log.unit_damage": "{0} {1} {2}took {3} damage{4}{5}, HP left {6}",
+  "battle.log.crit": "(Critical) ",
+  "battle.log.crit_general": "(Critical) ",
+  "battle.log.general_damage": "{0} {1}took a hit, HP left {2}",
+  "battle.log.general_dodge": "{0} dodged!",
+  "battle.log.shield_absorb": "(shield absorbed {0})",
+  "battle.log.attack_miss": "{0} {1} missed {2} (hit rate {3}%)",
+  "battle.log.blocked": "{0} {1} {2}, blocked {3} damage",
+  "battle.log.heal": "{0} {1} healed {2}, HP now {3}",
+  "battle.log.swap_advance": "{0} {1} swapped with an ally and advanced to {2}",
+  "battle.log.forced_move": "{0} {1} was pushed by terrain to {2}",
+  "battle.log.advance": "{0} {1} advanced to {2}",
+  "battle.log.death": "{0} {1} fell",
+  "battle.log.combo_assist": "{0} {1} joined {2} in a historical combined attack on {3}",
+  "battle.counter.siege": "Siege",
+  "battle.counter.anti_stealth": "Anti-Ambush",
+  "battle.counter.breakthrough": "Breakthrough",
+  "battle.counter.anti_water": "Anti-Flood",
+  "battle.counter.night": "Night Battle",
+  "battle.counter.water": "Water Attack",
+  "battle.counter.fire": "Fire Attack",
+  "battle.counter.ranged": "Ranged Attack",
+  "battle.counter.defend": "Defend Walls",
+  "battle.counter.rally": "Rally",
+  "battle.counter.anti_chaos": "Anti-Chaos",
+  "battle.counter.pin": "Pin Down",
+  "battle.counter.snipe": "Snipe Leader",
+  "battle.counter.sep": ", ",
+  "battle.loadout.high_risk": "Recommended tactics check: high risk, can still challenge (missing {0})",
+  "battle.loadout.missing": "Recommended tactics check: missing {0}",
+  "battle.loadout.ready": "Recommended tactics check: ready",
+  "battle.lane.label": "Lane {0}",
+  "battle.lane.join": ", ",
+  "battle.tutorial.unguarded": "{0} has no defenders and enemies are closing in on your general! Send troops to block it",
+  "battle.tutorial.enemy_lane": "Enemies attack from {0}! Units only fight the enemy in front of them on their own lane, so send counter troops to that lane",
+  "battle.terrain.plain": "Plains",
+  "battle.terrain.river": "Water",
+  "battle.terrain.mountain": "Mountains",
+  "battle.terrain.fortress": "Pass",
+  "battle.terrain.desert": "Desert",
+  "battle.terrain.forest": "Forest",
+  "battle.weather.clear": "Clear",
+  "battle.weather.rain": "Rain",
+  "battle.weather.fog": "Fog",
+  "battle.weather.windy": "Strong wind",
+  "battle.weather.night": "Night",
+  "battle.weather.thunder": "Thunderstorm",
+  "battle.weather.snow": "Snow",
+  "battle.weather.sandstorm": "Sandstorm"
 }

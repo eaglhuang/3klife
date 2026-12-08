@@ -55,6 +55,7 @@ import { fertilityConceptionMod } from "../systems/FertilityBoost";
 import { ITEM_FERTILITY_ARMED } from "../systems/PlayerInventory";
 import { UCUFLogger, LogCategory } from "../utils/UCUFLogger";
 import { normalizeVfxEffectTable } from "../config/VfxEffectConfig";
+import { parseSfxVolumeTable, setSfxVolumeTable } from "../config/SfxVolumeTable";
 import { STARTER_YOUTH_CONFIG_JSON, configureStarterYouth, type StarterYouthConfig } from "../services/StarterYouthService";
 import { STARTER_SEEDLING_CONFIG_JSON, configureStarterSeedling, type StarterSeedlingConfig } from "../services/StarterSeedlingService";
 import { normalizeSeasonModifiers, seasonModifiersOf, setActiveSeasonModifiers } from "../systems/SeasonModifiers";
@@ -738,6 +739,12 @@ export class ServiceLoader {
             this.effect.registerEffects(table.effects);
         } catch (e) {
             UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] vfx-effects.json 載入失敗，三位一體特效停用:', e);
+        }
+        // PROG-2-11106：音效音量表（cue／clip），讀不到就用備援（音量 1.0，同修正前）
+        try {
+            setSfxVolumeTable(parseSfxVolumeTable(await this.resource.loadJson<unknown>('data/sfx-volume')));
+        } catch (e) {
+            UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] sfx-volume.json 載入失敗，音量用備援:', e);
         }
     }
 }
