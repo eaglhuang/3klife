@@ -367,6 +367,7 @@ export class ActionCommandComposite extends CompositePanel {
             this._spRingSprite.node.active = !isReady;
         }
         this._setReadyPulse(isReady);
+        this._applyUltimateDim(isReady);
 
         // 更新奧義標籤（SP滿→發動，SP未滿→奧義）
         if (this._ultLabel) {
@@ -377,6 +378,20 @@ export class ActionCommandComposite extends CompositePanel {
         if (this._spPctLabel) {
             this._spPctLabel.node.active = !isReady;
             if (!isReady) this._spPctLabel.string = `SP ${pct}%`;
+        }
+    }
+
+    /**
+     * SP 未滿時奧義鈕灰階（PROG-2-11120）：只灰按鈕本體，不動 SP 環；不改 interactable，
+     * 點擊仍由 _onUltimateClick 顯示「蓄力中」提示。
+     */
+    private _applyUltimateDim(ready: boolean): void {
+        const btn = this._ultimateBtnNode;
+        if (!btn) return;
+        const ringNode = this._spRingSprite?.node ?? null;
+        for (const sprite of btn.getComponentsInChildren(Sprite)) {
+            if (ringNode && (sprite.node === ringNode || sprite.node.isChildOf(ringNode))) continue;
+            sprite.grayscale = !ready;
         }
     }
 

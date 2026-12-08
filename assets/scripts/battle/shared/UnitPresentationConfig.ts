@@ -1,6 +1,7 @@
 import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentationCore';
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
 import type { DenseSquadTuning } from './DenseSquad';
+import { cavalryLookFor } from './TroopAttackProfile';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
 export interface UnitSpineConfig extends UnitPresentationConfig {
@@ -184,7 +185,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
 const SOLDIER_ART: Record<string, { name: string; attack: number; bow?: boolean }> = {
   pikeman: { name: 'spear', attack: 1 }, archer: { name: 'bow', attack: 1.2, bow: true },
   shield: { name: 'shield', attack: 0.9 }, infantry: { name: 'infantry', attack: 1 },
-  engineer: { name: 'engineer', attack: 1 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
+  engineer: { name: 'engineer', attack: 1.15 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
   elite_infantry: { name: 'elite_infantry', attack: 1 }, elite_shield: { name: 'elite_shield', attack: 1 },
 };
 /** 虎符卡目錄 id（tacticId）對應的精銳外觀；底兵種不符時不套用。 */
@@ -242,7 +243,8 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
 }
 /** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵目前只有我方藍色版。 */
 export function troopSpineConfig(troop: string, isEnemy = false, tallyTemplateId?: string | null): UnitSpineConfig {
-  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig();
+  // PROG-2-11072：騎兵系（虎符模板）我方依 troop-attack-profiles.json 的 cavalryLooks 染色；共用同一副骨架，不另載素材。敵方是紅骨架，不再疊色。
+  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig(true, cavalryLookFor(tallyTemplateId)?.tint);
   const elite = tallyTemplateId ? ELITE_ART[tallyTemplateId] : undefined;
   const key = elite && elite.troop === troop ? elite.art : SOLDIER_ART[troop] ? troop : 'pikeman';
   const art = SOLDIER_ART[key];

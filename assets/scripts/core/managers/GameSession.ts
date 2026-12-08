@@ -79,7 +79,7 @@ import type { SpiritCard } from '../models/SpiritCard';
 import type { MentorCard } from '../models/MentorCard';
 import { FriendshipService } from '../services/FriendshipService';
 import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
-import { InteractionQuota } from '../../ui/life/InteractionQuota';
+import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
@@ -386,7 +386,9 @@ import { AnnualRankingManager } from '../systems/annual_ranking/AnnualRankingMan
 import { checkQuickResolve, emptyQuickResolveState, isDefaultQuickResolveState, normalizeQuickResolveSave, quickResolveConfig, quickResolveSaveOf, rollQuickResolveDaily, spendQuickResolve, type QuickResolveCheck, type QuickResolveStage, type QuickResolveState } from '../systems/QuickResolveGate';
 import { ITEM_EXTREME_CHALLENGE_ORDER, createExtremeTaskState, extremeFreeAttemptsLeft, extremeStageOfWeek, extremeWeekIndexOf, isExtremeStage, normalizeExtremeTaskState, startExtremeTask, type ExtremeTaskState } from '../systems/ExtremeTaskBoard';
 import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTaskDrop';
-import { SALARY_ARREARS_PENALTY, createSalaryLedger, normalizeSalaryLedger, settleSalaries, type SalaryLedger, type SalarySettlement } from '../systems/GeneralSalary';
+import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
+import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
+import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -1139,6 +1141,8 @@ export class GameSession implements AcademyRecordPort {
     private _clanPrestige = 0;
     private _infusionRecords: InfusionRecord[] = [];
     private _salaryLedger: SalaryLedger = createSalaryLedger();
+    /** 府庫（金＝國家府庫黃金）；null 表示尚未建立（新局或舊存檔），下一次季末發薪時補足 startingSeasons 季薪水 */
+    private _economy: EconomySaveSlice | null = null;
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -3800,6 +3804,7 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = 0;
         this._infusionRecords = [];
         this._salaryLedger = createSalaryLedger();
+        this._economy = null;
         this._extremeTask = createExtremeTaskState();
         this._pendingSceneGambit = null;
         this._shrineOfferingDay = null;
@@ -7483,15 +7488,12 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 每季武將薪資（RET-10）：薪資從國庫扣，欠薪者忠誠與親密各 -15，連續欠薪滿 2 季起 30% 下野。
+     * 每季府庫發薪（PROG-2-10651，取代 RET-10 的轉蛋錢包發薪）：薪水扣府庫黃金與軍糧，轉蛋金不動。
+     * 府庫黃金尚未建立（新局或舊存檔）時，先給足 startingSeasons 季的黃金薪水再發薪。
+     * 欠薪扣少量忠誠；忠誠 ≤ 門檻且仍欠薪時，第一季只警告，之後每季依機率下野（轉蛋名將與主將不離開）。
      * 同一季只結算一次，重複呼叫回傳 null。傭兵由傭兵維持費負責，退役與陣亡者不領薪。
-     *
-     * 暫定：親密扣該將所有動態關係；轉蛋名將與主將不下野；下野者直接離開名冊，虎符收回。
      */
-    public async settleGeneralSalaries(
-        wallet: { gold: () => number; spendGold: (amount: number) => boolean },
-        rollOf?: (generalId: string) => number,
-    ): Promise<(SalarySettlement & { departedNames: string[] }) | null> {
+    public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
         const mercenaryIds = new Set<string>();
@@ -7502,37 +7504,69 @@ export class GameSession implements AcademyRecordPort {
         const isGacha = (general: GeneralConfig): boolean =>
             this._tallyLoyalty[general.id]?.isGachaHero === true || general.loyaltyState?.sourceType === 'Gacha';
         const roster = this._roster.getAll();
-        const payees = roster
-            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id))
-            .map((g) => ({ id: g.id, rank: g.generalRank ?? 0, canDesert: !isGacha(g) && g.id !== this._leadGeneralId }));
+        const payees = roster.filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id));
+        const warnedBefore = new Set(this._salaryLedger.warned ?? []);
+        const people: PayrollPerson[] = payees.map((g) => ({
+            id: g.id,
+            name: g.name,
+            rank: g.generalRank ?? 0,
+            canDesert: !isGacha(g) && g.id !== this._leadGeneralId,
+            isGacha: isGacha(g),
+            loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
+            arrears: this._salaryLedger.arrears[g.id] ?? 0,
+            warned: warnedBefore.has(g.id),
+        }));
         // 下野判定另開序列，不消耗主亂數，既有結算的結果不受影響
-        const roll = rollOf ?? ((id: string): number => remarkRandomOf(`salary|${season}|${id}`)());
-        let settlement = settleSalaries(payees, wallet.gold(), this._salaryLedger, season, roll);
-        if (settlement.totalPaid > 0 && !wallet.spendGold(settlement.totalPaid)) {
-            settlement = settleSalaries(payees, 0, this._salaryLedger, season, roll);
-        }
-        this._salaryLedger = settlement.ledger;
+        const rollOf = (id: string): number => remarkRandomOf(`salary|${season}|${id}`)();
+        const economyBefore: EconomySaveSlice = this._economy ?? {
+            treasury: { gold: startingTreasuryGold(people, config), grain: 0 },
+            personalGold: {},
+        };
+        const result = settleSeasonPayroll({
+            eventId: `payroll:${season}`,
+            season,
+            timestamp: Date.now(),
+            economy: economyBefore,
+            food: this._military.food,
+            people,
+            config,
+            rollOf,
+        });
+        this._economy = result.economy;
+        this._military = { ...this._military, food: result.food };
+        this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;
-        for (const id of settlement.unpaid) {
-            this.dynamicRelations.weakenFor(id, SALARY_ARREARS_PENALTY);
-            const general = roster.find((g) => g.id === id);
-            if (!general || isGacha(general)) continue;
+        const nameOf = new Map(people.map((p) => [p.id, p.name] as const));
+        for (const { id, delta } of result.loyaltyDeltas) {
+            const person = people.find((p) => p.id === id);
+            if (!person || person.isGacha) continue;
             const current = this._tallyLoyalty[id] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
-            this._tallyLoyalty = { ...this._tallyLoyalty, [id]: { ...current, loyalty: Math.max(0, current.loyalty - SALARY_ARREARS_PENALTY) } };
+            this._tallyLoyalty = { ...this._tallyLoyalty, [id]: { ...current, loyalty: Math.max(0, current.loyalty + delta) } };
             loyaltyDropped = true;
         }
         if (loyaltyDropped) this.recordPlayerLog('LOYALTY_DROP');
-        const gone = new Set(settlement.departed);
-        const departedNames = roster.filter((g) => gone.has(g.id)).map((g) => g.name);
+        const gone = new Set(result.departed);
+        const departedNames = result.departed.map((id) => nameOf.get(id) ?? id);
         if (gone.size > 0) {
             this._roster.replaceAll(roster.filter((g) => !gone.has(g.id)));
-            for (const id of settlement.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
+            for (const id of result.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
         }
         if (this._autoSave && this._save) await this.save();
-        return { ...settlement, departedNames };
+        return {
+            season,
+            taxGold: result.taxGold,
+            paidGold: result.paidGold,
+            paidGrain: result.paidGrain,
+            treasuryGold: result.economy.treasury.gold,
+            foodLeft: result.food,
+            unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
+            warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
+            departedNames,
+        };
     }
+
 
     /**
      * 年度推進：一直推進季，直到本年年末（第 4 季結束）為止，回傳年報。
@@ -8585,6 +8619,7 @@ export class GameSession implements AcademyRecordPort {
             ...(isEmptyStoryMeta(this._storyMeta) ? {} : { storyMeta: normalizeStoryMeta(this._storyMeta) }),
             ...(this._itemMeta.seq > 0 || Object.keys(this._itemMeta.periodic).length > 0 || this._itemMeta.instances !== undefined ? { itemMeta: normalizeItemMeta(this._itemMeta) } : {}),
             military: this.military,
+            ...(this._economy ? { economy: this._economy } : {}),
             yearAgingEvents: this._yearAgingEvents.map((event) => ({ ...event })),
             resources: {
                 fame: this._fame,
@@ -8989,6 +9024,7 @@ export class GameSession implements AcademyRecordPort {
         this._femaleSystem = normalizeFemaleSystemState(snapshot.femaleSystem);
         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
         this._military = normalizeMilitaryReserve(snapshot.military);
+        this._economy = snapshot.economy !== undefined ? normalizeEconomySlice(snapshot.economy) : null;
         this._yearAgingEvents = normalizeYearAgingEvents(snapshot.yearAgingEvents);
         this._prison = normalizePrisonState<GeneralConfig>(snapshot.prison);
         this._fame = clampResource('fame', normalizeFame(snapshot.resources?.fame));

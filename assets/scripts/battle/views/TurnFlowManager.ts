@@ -27,8 +27,8 @@ import { BattleSceneContext } from './BattleUIBridge';
 import { BattleUIBridge } from './BattleUIBridge';
 import { DuelChallengeFallback } from './DuelChallengeFallback';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
-import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
-import { setEnemyTurnPlayback } from './BattleTimeScale';
+import { BATTLE_TURN_FLOW_TIMING, enemyDrainMaxPollAttempts } from './BattlePresentationTiming';
+import { battleTimeScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { duelLogType } from '../../core/systems/DailyNewsEngine';
 import type { BattleResult } from '../BattleTypes';
@@ -38,6 +38,8 @@ import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } fr
 
 export class TurnFlowManager {
   private _advanceTurnGeneration = 0;
+  /** 敵方回合佇列等待放寬時，安全解鎖可順延的遊戲秒數（PROG-2-11104） */
+  private _drainGraceSec = 0;
   /**
    * 我方回合已結算、敵方回合還沒收尾。回合推進被中途放掉（安全解鎖、單挑收尾）時要靠它把敵方回合補完，
    * 否則戰鬥流程永遠停在「結算中」，結束回合鍵再也按不動（PROG-2-9350）。
@@ -67,9 +69,17 @@ export class TurnFlowManager {
 
   public onEndTurn(): void {
     const c = this.ctx;
-    if (!c.ctrl || c.isAdvancingTurn || c.isDuelPanelActive) return;
+    if (!c.ctrl || c.isDuelPanelActive) return;
+    // 敵方回合行動中：鈕已灰化，點擊仍要有回饋（PROG-2-11120）
+    if (c.isAdvancingTurn) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.enemy_acting'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
     // 部署額度用完、自動結束回合排程中：手動點擊一律擋下，由自動流程推進一次就好（PROG-2-10557）
-    if (this._autoEndPending) return;
+    if (this._autoEndPending) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.auto_ending_now'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
     c.skillTargetingFlow?.cancelPendingSkillTargeting(false);
     if (c.ctrl.isWaitingDuelPlacement) {
       c.deployRuntime?.showToast(battleTr('battle.toast.need_general_first', '請先完成武將出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
@@ -90,6 +100,7 @@ export class TurnFlowManager {
 
     c.battleLogPanel?.append('執行回合推進');
     c.isAdvancingTurn = true;
+    this._syncEndTurnLock();
     this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
     this.bridge.refreshBattleViews();
@@ -98,6 +109,7 @@ export class TurnFlowManager {
     // 不然演出一結束時限就到期，後面的敵方回合整段被跳過（PROG-2-9350）
     let duelSeen = false;
     let presentationWaitedSec = 0;
+    this._drainGraceSec = 0;
     const checkAdvanceSafety = (): void => {
       if (c.isAdvancingTurn && this._advanceTurnGeneration === gen) {
         // 奧義 cut-in 與單挑同理：演出不算在安全時限內，演出結束後重新給一段完整時限（PROG-2-9352）
@@ -114,6 +126,13 @@ export class TurnFlowManager {
           duelSeen = true; this.scene.scheduleOnce(checkAdvanceSafety, 1); return;
         }
         if (duelSeen) { duelSeen = false; this.scene.scheduleOnce(checkAdvanceSafety, BATTLE_TURN_FLOW_TIMING.advanceSafetyUnlockSec); return; }
+        // 敵方回合演出還在播（佇列等待已放寬）：安全解鎖順延一次，順延秒數受佇列等待硬上限限制（PROG-2-11104）
+        if (c.isDrainingCombatVisual && this._drainGraceSec > 0) {
+          const graceSec = this._drainGraceSec;
+          this._drainGraceSec = 0;
+          this.scene.scheduleOnce(checkAdvanceSafety, graceSec);
+          return;
+        }
         UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] isAdvancingTurn safety-reset（超時 20s），強制解鎖');
         this.finalizeAdvance();
       }
@@ -257,20 +276,29 @@ export class TurnFlowManager {
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, `[TurnFlowManager] ${label}失敗，略過並繼續回合流程`, error); }
   }
 
-  private pollCombatDrain(attempts: number, onDone: () => void): void {
+  private pollCombatDrain(attempts: number, onDone: () => void, budget?: number): void {
     const c = this.ctx;
     if (c.isDuelPanelActive || c.isUltCutinActive) {
-      this.scene.scheduleOnce(() => this.pollCombatDrain(attempts, onDone), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
+      this.scene.scheduleOnce(() => this.pollCombatDrain(attempts, onDone, budget), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
       return;
     }
 
-    const maxAttempts = BATTLE_TURN_FLOW_TIMING.combatDrainMaxPollAttempts;
+    const maxAttempts = budget ?? this.drainPollBudget();
     if (!c.isDrainingCombatVisual || attempts >= maxAttempts) {
       onDone();
       return;
     }
 
-    this.scene.scheduleOnce(() => this.pollCombatDrain(attempts + 1, onDone), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
+    this.scene.scheduleOnce(() => this.pollCombatDrain(attempts + 1, onDone, maxAttempts), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
+  }
+
+  /** 這次佇列等待的輪詢上限：只有敵方回合依排隊數放寬（PROG-2-11104），我方回合維持原值 */
+  private drainPollBudget(): number {
+    if (!isEnemyTurnPlaybackActive()) return BATTLE_TURN_FLOW_TIMING.combatDrainMaxPollAttempts;
+    const pending = this.ctx.combatVisualQueue?.length ?? 0;
+    const budget = enemyDrainMaxPollAttempts(pending, battleTimeScale() * ENEMY_TURN_PLAYBACK_SCALE);
+    if (pending > 0) this._drainGraceSec = budget * BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec;
+    return budget;
   }
 
   /**
@@ -350,7 +378,12 @@ export class TurnFlowManager {
 
   /** 結束回合鈕灰化／恢復（PROG-2-10557）；灰化沿用既有按鈕禁用樣式，點擊另由 onEndTurn 擋下 */
   private _syncEndTurnLock(): void {
-    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({ autoEndPending: this._autoEndPending, autoAdvancing: this._autoEndAdvancing }));
+    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({
+      autoEndPending: this._autoEndPending,
+      autoAdvancing: this._autoEndAdvancing,
+      // 委任開啟維持原行為：敵方行動中不灰化（點擊仍有提示），與 PROG-2-10557 的委任契約一致
+      advancing: this.ctx.isAdvancingTurn && this.ctx.ctrl?.isDelegateEnabled?.() !== true,
+    }));
   }
 
   public onTactics(): void {
