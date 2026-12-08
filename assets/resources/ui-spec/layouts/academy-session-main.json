@@ -115,6 +115,30 @@
             "styleSlot": "nurture.label.meta"
           },
           {
+            "type": "label",
+            "name": "AcSessPoints",
+            "id": "acSessPoints",
+            "widget": {
+              "left": "19%",
+              "right": "71%",
+              "top": 178
+            },
+            "height": 34,
+            "styleSlot": "academy.label.side"
+          },
+          {
+            "type": "label",
+            "name": "AcSessHints",
+            "id": "acSessHints",
+            "widget": {
+              "left": "29.6%",
+              "right": "49.2%",
+              "top": 170
+            },
+            "height": 50,
+            "styleSlot": "academy.label.hint"
+          },
+          {
             "type": "button",
             "name": "BtnAcMode",
             "id": "btnAcMode",
