@@ -1,0 +1,145 @@
+/**
+ * GroceryShopController 測試（雜貨鋪買賣的副作用順序：扣錢→入庫、入帳→移除作品，失敗就退回）
+ *
+ * 獨立執行：npx ts-node --project tsconfig.test.json tests/GroceryShopController.test.ts
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { TestSuite, assert } from './TestRunner';
+import {
+    EMPTY_GROCERY_MARKET, GroceryMarketSave, GroceryWalletPort, parseGroceryShopConfig,
+} from '../assets/scripts/core/economy/GroceryShopModel';
+import { GroceryShopController, GroceryWorkView } from '../assets/scripts/core/economy/GroceryShopController';
+import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
+
+const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
+const readJson = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
+const cfg = parseGroceryShopConfig(readJson('grocery-shop.json'));
+const seasonCfg = parseSeasonalPriceConfig(readJson('seasonal-price-drift.provisional.json'));
+
+interface Harness {
+    silver: number;
+    save: GroceryMarketSave;
+    grants: Array<{ itemId: string; count: number }>;
+    removed: string[];
+    saves: number;
+    grantOk: boolean;
+    removeOk: boolean;
+    works: GroceryWorkView[];
+    controller: GroceryShopController;
+}
+
+function harness(silver: number, works: GroceryWorkView[] = []): Harness {
+    const h: Harness = {
+        silver, save: EMPTY_GROCERY_MARKET, grants: [], removed: [], saves: 0,
+        grantOk: true, removeOk: true, works, controller: null as unknown as GroceryShopController,
+    };
+    const wallet: GroceryWalletPort = {
+        balance: (c) => (c === 'silver' ? h.silver : 0),
+        spend: (c, amount) => { if (c !== 'silver' || h.silver < amount) return false; h.silver -= amount; return true; },
+        credit: (c, amount) => { if (c === 'silver') h.silver += amount; },
+    };
+    h.controller = new GroceryShopController({
+        cfg, seasonCfg, wallet, season: () => 8,
+        getSave: () => h.save,
+        setSave: (s) => { h.save = s; h.saves++; },
+        grantItem: (itemId, count) => { h.grants.push({ itemId, count }); return h.grantOk; },
+        removeWork: (uid) => { h.removed.push(uid); return h.removeOk; },
+        works: () => h.works,
+    });
+    return h;
+}
+
+export function createGroceryShopControllerSuite(): TestSuite {
+    const suite = new TestSuite('GroceryShopController (雜貨鋪買賣副作用)');
+
+    suite.test('買入：扣銀兩、入庫、存檔各一次', () => {
+        const h = harness(100000);
+        const r = h.controller.buy('salt', 3);
+        assert.isTrue(r.ok);
+        if (!r.ok) return;
+        assert.equals(100000 - r.amount, h.silver);
+        assert.equals(1, h.grants.length);
+        assert.equals('salt', h.grants[0].itemId);
+        assert.equals(3, h.grants[0].count);
+        assert.equals(1, h.saves);
+        assert.equals(1, h.save.log.length);
+    });
+
+    suite.test('買入：銀兩不足整筆不成交（不入庫、不存檔、錢包不變）', () => {
+        const h = harness(0);
+        const r = h.controller.buy('salt', 1);
+        assert.isFalse(r.ok);
+        assert.equals(0, h.silver);
+        assert.equals(0, h.grants.length);
+        assert.equals(0, h.saves);
+    });
+
+    suite.test('買入：入庫失敗就退回銀兩，回 grant-failed', () => {
+        const h = harness(100000);
+        h.grantOk = false;
+        const before = h.silver;
+        const r = h.controller.buy('oil', 2);
+        assert.isFalse(r.ok);
+        if (!r.ok) assert.equals('grant-failed', r.reason);
+        assert.equals(before, h.silver);
+        assert.equals(0, h.saves);
+    });
+
+    suite.test('買入：未知品項直接拒絕，不扣錢', () => {
+        const h = harness(100000);
+        const r = h.controller.buy('no_such_item', 1);
+        assert.isFalse(r.ok);
+        assert.equals(100000, h.silver);
+        assert.equals(0, h.grants.length);
+    });
+
+    suite.test('賣作品：入帳銀兩、從帳本移除、存檔', () => {
+        const h = harness(0, [{ uid: 'w_1', recipeId: 'r_tea', quality: 'good', heirloom: false }]);
+        const r = h.controller.sell('w_1');
+        assert.isTrue(r.ok);
+        if (!r.ok) return;
+        assert.equals(r.amount, h.silver);
+        assert.equals('w_1', h.removed[0]);
+        assert.equals(1, h.saves);
+    });
+
+    suite.test('賣作品：傳家寶拒絕，銀兩與帳本都不動', () => {
+        const h = harness(0, [{ uid: 'w_2', recipeId: 'r_tea', quality: 'heirloom', heirloom: true }]);
+        const r = h.controller.sell('w_2');
+        assert.isFalse(r.ok);
+        if (!r.ok) assert.equals('heirloom', r.reason);
+        assert.equals(0, h.silver);
+        assert.equals(0, h.removed.length);
+    });
+
+    suite.test('賣作品：移除失敗就扣回銀兩，不存檔', () => {
+        const h = harness(0, [{ uid: 'w_3', recipeId: 'r_tea', quality: 'fine', heirloom: false }]);
+        h.removeOk = false;
+        const r = h.controller.sell('w_3');
+        assert.isFalse(r.ok);
+        assert.equals(0, h.silver);
+        assert.equals(0, h.saves);
+    });
+
+    suite.test('賣作品：找不到的 uid 回 work-missing', () => {
+        const h = harness(0);
+        const r = h.controller.sell('w_none');
+        assert.isFalse(r.ok);
+        if (!r.ok) assert.equals('work-missing', r.reason);
+    });
+
+    suite.test('列表：買入列對應每個品項；賣出列傳家寶不可賣', () => {
+        const h = harness(0, [
+            { uid: 'w_a', recipeId: 'r_tea', quality: 'good', heirloom: false },
+            { uid: 'w_b', recipeId: 'r_tea', quality: 'heirloom', heirloom: true },
+        ]);
+        assert.equals(cfg.items.length, h.controller.buyRows().length);
+        const rows = h.controller.sellRows();
+        assert.equals(2, rows.length);
+        assert.isTrue(rows[0].sellable);
+        assert.isFalse(rows[1].sellable);
+    });
+
+    return suite;
+}
