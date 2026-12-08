@@ -14,11 +14,16 @@ import { DialogueRequester } from './DialogueRequester';
 import { DialogueReactionHub } from './DialogueReactionHub';
 import type { NpcDialogueRecord } from './NpcDialogueCache';
 import { createGameDialogueStateSource } from './GameDialogueStateSource';
+import genericLifeSkillLines from '../../../resources/data/life-skill-lines-generic.json';
+import { LifeSkillLineService } from './LifeSkillLineService';
+import type { GenericLifeSkillLines } from './LifeSkillLineService';
+import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
     private _requester: DialogueRequester | null = null;
     private _unsubscribe: (() => void) | null = null;
+    private _lifeSkillLines: LifeSkillLineService | null = null;
     public readonly log = new DialogueEventLog();
 
     /** 載入規則檔（data/dialogue-mood-rules.json 原始內容）；壞資料視為未載入，之後的請求一律不送 */
@@ -28,6 +33,21 @@ export class DialogueSystem {
 
     public get rules(): DialogueRulesConfig | null {
         return this._rules;
+    }
+
+    /**
+     * 生活技能練習台詞來源（PROG-2-11199）：第一次取用時才建立，台詞檔依技能懶載入、離開即釋放。
+     * locale 由呼叫端提供目前語系（通常是 services().i18n.currentLocale），整個遊戲共用同一份。
+     */
+    public lifeSkillLineSource(locale: () => string): LifeSkillLineService {
+        if (!this._lifeSkillLines) {
+            this._lifeSkillLines = new LifeSkillLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                generic: genericLifeSkillLines as unknown as GenericLifeSkillLines,
+                locale,
+            });
+        }
+        return this._lifeSkillLines;
     }
 
     /** 尚未 setup 時為 null（呼叫端要容許沒有台詞系統） */
@@ -82,6 +102,8 @@ export class DialogueSystem {
     }
 
     public dispose(): void {
+        this._lifeSkillLines?.releaseAll();
+        this._lifeSkillLines = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;
