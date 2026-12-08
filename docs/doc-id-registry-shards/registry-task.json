@@ -19968,9 +19968,15 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4219",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11218.md",
-    "title": "[PROG-2-11218] 生活技能練習面板通用按時機模式",
+    "id": "doc_task_4197",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11213.md",
+    "title": "[PROG-2-11213] 刪除戰場孤兒模組（總 PM 裁決，2026-12-08）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4179",
+    "path": "docs/tasks/PROG-2-11200_task.md",
+    "title": "PROG-2-11200 轉蛋價格統一",
     "category": "task"
   }
 ]
