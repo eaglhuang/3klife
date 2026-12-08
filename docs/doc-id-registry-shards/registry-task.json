@@ -19956,7 +19956,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4182",
+    "id": "doc_task_4185",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11173.md",
+    "title": "[PROG-2-11173] 轉蛋錢包與保底：移除直寫 localStorage",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4191",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11205.md",
     "title": "PROG-2-11205 - 敵方下一手預告",
     "category": "task"
