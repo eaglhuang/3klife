@@ -1,0 +1,9 @@
+{
+  "ui.gacha.pity.progress": "天井 {0} / {1}：あと {2} 回で {3} 確定",
+  "ui.gacha.pity.next": "天井 {0} / {1}：次の一回で {2} 確定",
+  "ui.gacha.pity.reset": "{0} を獲得、天井リセット：あと {1} 回で {0} 確定",
+  "ui.gacha.pity.target.ssr": "SSR",
+  "ui.gacha.pity.target.sr_up": "SR 以上",
+  "ui.gacha.destiny.progress": "👑 天命値 {0} / {1}：あと {2} 回で限定 SSR と交換可能（天井とは別計算）",
+  "ui.gacha.destiny.ready": "👑 天命値満タン：天命ショップで限定 SSR と交換できます"
+}

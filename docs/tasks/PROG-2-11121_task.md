@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4019
+doc_id: doc_task_4123
 id: PROG-2-11121
 title: 戰敗結算修正：時限敗不再寫「主動撤退」、敗因與時限文案改四語 i18n、補時限敗測試
 status: done

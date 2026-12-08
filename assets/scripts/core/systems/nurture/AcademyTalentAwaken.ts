@@ -1,14 +1,20 @@
-// @spec-source → 學府培育機制拆解_賽馬娘對照.md §4 P2「天賦覺醒」（提案數字，PM 暫定 12/07）
+// @spec-source → 學府培育機制拆解_賽馬娘對照.md §4 P2「天賦覺醒」（提案數字，PM 暫定 12/07）；天賦等級結構 PROG-2-11082（PM 裁決 12/07）
 /**
- * AcademyTalentAwaken — 天賦覺醒（事件式天賦升級，純邏輯，不依賴 cc）。
+ * AcademyTalentAwaken — 天賦覺醒與天賦等級（純邏輯，不依賴 cc）。
  *
- * - 每位孩子一生最多覺醒 maxAwakenings 次（預設 1）。
+ * - 每位孩子一生最多覺醒 maxAwakenings 次（預設 1，一生一次裁決）。
  * - 季末結算時擲一次骰：覺醒機率 = min(capPct, baseChancePct + perTrainingTurnBonusPct × 本季訓練回合數)，單位為百分比。
+ * - 天賦等級：起始 startLevel（Lv1）；覺醒成功時 +1；上限 maxLevel（Lv2）。
+ * - 天賦等級加成：等級 × levelBonusPct（每級 +5% modifier）。
+ * - 家族稀有天賦：以獨立 domain 擲 familyRareChancePct（15%），與天賦覺醒各自獨立判定，可同時擁有。
+ *   擁有時固定 +familyRareBonusPct（15%，等同 Lv3），與天賦等級加成相加，合計上限 modifierCapPct（50%）。
+ *   （12/08 PM 裁定，取代先前「不疊加」的寫法。）
  * - 數值全部在 assets/resources/data/academy-talent-awaken-config.json，這裡只做讀取與判定。
  *
  * 亂數種子導出（照 AcademyDeterministicRng.ts 的做法）：
- *   seedHex = HMAC-SHA256(key = 固定領域字串 'academy-talent-awaken', message = 呼叫端傳入的 seed 十進位字串)
- *   再以 AcademyRng（DeterministicRngSession）在該種子上做一次 chance(chancePct, 100)。
+ *   seedHex = HMAC-SHA256(key = 固定領域字串, message = 呼叫端傳入的 seed 十進位字串)
+ *   再以 AcademyRng（DeterministicRngSession）在該種子上做一次 chance(pct, 100)。
+ *   天賦覺醒與家族稀有天賦使用不同的 domain 字串，因此同一個 seed 下兩者互不影響。
  *   同一組 (state, trainingTurnsThisSeason, seed) 必得同一結果；狀態不保存亂數步數，讀回即可重播。
  *   呼叫端負責提供每季不重複的 seed（例如由 AcademyDeterministicRng 的根種子＋季次導出）。
  */
@@ -16,10 +22,14 @@ import talentJson from '../../../../resources/data/academy-talent-awaken-config.
 import { hmacSha256Hex } from '../../../shared/foundation/Sha256';
 import { AcademyRng } from './AcademyDeterministicRng';
 
-/** 種子導出的領域字串（HMAC key），與其他學府系統區隔。 */
+/** 天賦覺醒種子導出的領域字串（HMAC key），與其他學府系統區隔。 */
 const TALENT_AWAKEN_SEED_DOMAIN = 'academy-talent-awaken';
-/** 擲骰時的 salt 標籤。 */
+/** 天賦覺醒擲骰時的 salt 標籤。 */
 const TALENT_AWAKEN_ROLL_SALT = 'talent-awaken-roll';
+/** 家族稀有天賦種子導出的領域字串（與天賦覺醒區隔，確保獨立判定）。 */
+const FAMILY_RARE_TALENT_SEED_DOMAIN = 'academy-family-rare-talent';
+/** 家族稀有天賦擲骰時的 salt 標籤。 */
+const FAMILY_RARE_TALENT_ROLL_SALT = 'family-rare-talent-roll';
 
 export interface TalentAwakenRules {
     schemaVersion: number;
@@ -31,9 +41,21 @@ export interface TalentAwakenRules {
     capPct: number;
     /** 一生最多覺醒次數 */
     maxAwakenings: number;
+    /** 天賦起始等級（PM 12/07：Lv1） */
+    startLevel: number;
+    /** 天賦等級上限（PM 12/07：Lv2） */
+    maxLevel: number;
+    /** 每級加成（百分比 modifier，加成 = 等級 × levelBonusPct；PM 12/07：+5%） */
+    levelBonusPct: number;
+    /** 家族稀有天賦獨立判定機率（百分比；PM 12/07：15%） */
+    familyRareChancePct: number;
+    /** 擁有家族稀有天賦時的固定加成（百分比；PM 12/08：+15%，等同 Lv3，與等級加成相加） */
+    familyRareBonusPct: number;
+    /** 天賦修正合計上限（百分比；PM 12/08：50%） */
+    modifierCapPct: number;
 }
 
-/** 天賦覺醒門檻與加成，來自 academy-talent-awaken-config.json。 */
+/** 天賦覺醒門檻、等級與加成，來自 academy-talent-awaken-config.json。 */
 export const ACADEMY_TALENT_AWAKEN_RULES: TalentAwakenRules = talentJson;
 
 export interface TalentAwakenState {
@@ -41,6 +63,11 @@ export interface TalentAwakenState {
     readonly awakened: boolean;
     /** 已覺醒次數，0 ~ maxAwakenings */
     readonly awakenings: number;
+    /**
+     * 天賦等級，startLevel ~ maxLevel。本模組產生的狀態一律帶此欄；
+     * 省略時（舊呼叫端／舊快照型別）視為 startLevel，請用 talentLevelOf 讀取。
+     */
+    readonly level?: number;
 }
 
 export interface TalentAwakenRollInput {
@@ -59,9 +86,28 @@ export interface TalentAwakenRollResult {
     readonly state: TalentAwakenState;
 }
 
-/** 建立初始狀態（尚未覺醒）。 */
+export interface FamilyRareTalentRollResult {
+    /** 本次是否獲得家族稀有天賦 */
+    readonly owned: boolean;
+    /** 判定使用的機率（百分比） */
+    readonly chancePct: number;
+}
+
+/** 天賦修正拆解：等級加成與家族稀有天賦加成相加，合計不超過 modifierCapPct。 */
+export interface TalentModifierBreakdown {
+    /** 覺醒天賦的等級加成（百分比） */
+    readonly talentLevelBonusPct: number;
+    /** 是否擁有家族稀有天賦 */
+    readonly familyRareOwned: boolean;
+    /** 家族稀有天賦加成（百分比）；未擁有為 0 */
+    readonly familyRareBonusPct: number;
+    /** 合計修正（百分比）= min(modifierCapPct, 等級加成 + 稀有加成) */
+    readonly totalPct: number;
+}
+
+/** 建立初始狀態（尚未覺醒，天賦為起始等級）。 */
 export function createTalentAwakenState(): TalentAwakenState {
-    return { awakened: false, awakenings: 0 };
+    return { awakened: false, awakenings: 0, level: ACADEMY_TALENT_AWAKEN_RULES.startLevel };
 }
 
 /** 依本季訓練回合數計算覺醒機率（百分比），已套用上限。回合數須為非負整數。 */
@@ -72,8 +118,28 @@ export function talentAwakenChancePct(trainingTurnsThisSeason: number): number {
 }
 
 /**
+ * 天賦等級 +1（覺醒效果）。夾在 maxLevel 上限；已達上限時回傳同一個物件，不改動傳入的狀態。
+ */
+export function raiseTalentLevel(state: TalentAwakenState): TalentAwakenState {
+    const level = clampLevel(talentLevelOf(state) + 1);
+    if (level === state.level) return state;
+    return { ...state, level };
+}
+
+/** 讀取天賦等級；省略時視為 startLevel。 */
+export function talentLevelOf(state: TalentAwakenState): number {
+    return state.level ?? ACADEMY_TALENT_AWAKEN_RULES.startLevel;
+}
+
+/** 天賦等級對應的等級加成（百分比）= 等級 × levelBonusPct。等級須為 startLevel ~ maxLevel 的整數。 */
+export function talentLevelBonusPct(level: number): number {
+    assertLevel(level);
+    return level * ACADEMY_TALENT_AWAKEN_RULES.levelBonusPct;
+}
+
+/**
  * 季末擲一次覺醒骰。已達 maxAwakenings 時直接回 awakened=false、chancePct=0，不擲骰、不改狀態。
- * 覺醒成功回傳新物件（awakenings +1），不改動傳入的狀態。
+ * 覺醒成功回傳新物件（awakenings +1、天賦等級 +1），不改動傳入的狀態。
  */
 export function rollTalentAwaken(state: TalentAwakenState, input: TalentAwakenRollInput): TalentAwakenRollResult {
     assertTurns(input.trainingTurnsThisSeason);
@@ -90,12 +156,35 @@ export function rollTalentAwaken(state: TalentAwakenState, input: TalentAwakenRo
     }
 
     const awakenings = state.awakenings + 1;
-    return { awakened: true, chancePct, state: { awakened: awakenings > 0, awakenings } };
+    const level = talentLevelOf(raiseTalentLevel(state));
+    return { awakened: true, chancePct, state: { awakened: awakenings > 0, awakenings, level } };
+}
+
+/**
+ * 家族稀有天賦獨立判定（機率 familyRareChancePct）。不讀取也不改動天賦覺醒狀態；
+ * 與 rollTalentAwaken 使用不同的 HMAC domain，同一 seed 下兩者互不影響。
+ */
+export function rollFamilyRareTalent(seed: number): FamilyRareTalentRollResult {
+    assertSeed(seed);
+    const chancePct = ACADEMY_TALENT_AWAKEN_RULES.familyRareChancePct;
+    const rng = new AcademyRng(hmacSha256Hex(String(seed), FAMILY_RARE_TALENT_SEED_DOMAIN));
+    return { owned: rng.chance(chancePct, 100, FAMILY_RARE_TALENT_ROLL_SALT), chancePct };
+}
+
+/**
+ * 天賦修正拆解：天賦等級加成 + 家族稀有天賦固定加成（擁有才計），合計以 modifierCapPct 封頂。
+ */
+export function talentModifierBreakdown(state: TalentAwakenState, familyRareOwned: boolean): TalentModifierBreakdown {
+    const talentLevelBonus = talentLevelBonusPct(talentLevelOf(state));
+    const familyRareBonus = familyRareOwned ? ACADEMY_TALENT_AWAKEN_RULES.familyRareBonusPct : 0;
+    const totalPct = Math.min(ACADEMY_TALENT_AWAKEN_RULES.modifierCapPct, talentLevelBonus + familyRareBonus);
+    return { talentLevelBonusPct: talentLevelBonus, familyRareOwned, familyRareBonusPct: familyRareBonus, totalPct };
 }
 
 /**
  * 存檔讀回。缺欄、型別錯、非整數或負數一律回初始狀態，不拖垮整份存檔。
  * 超過 maxAwakenings 時夾到 maxAwakenings（視為已用滿），不歸零，避免重新開放覺醒。
+ * 天賦等級缺欄（舊存檔）時依覺醒次數推得：startLevel + awakenings，並夾在 startLevel ~ maxLevel。
  */
 export function readTalentAwakenState(raw: unknown): TalentAwakenState {
     if (typeof raw !== 'object' || raw === null) return createTalentAwakenState();
@@ -104,7 +193,16 @@ export function readTalentAwakenState(raw: unknown): TalentAwakenState {
         return createTalentAwakenState();
     }
     const clamped = Math.min(awakenings, ACADEMY_TALENT_AWAKEN_RULES.maxAwakenings);
-    return { awakened: clamped > 0, awakenings: clamped };
+    const storedLevel = (raw as { level?: unknown }).level;
+    const level = typeof storedLevel === 'number' && Number.isInteger(storedLevel)
+        ? clampLevel(storedLevel)
+        : clampLevel(ACADEMY_TALENT_AWAKEN_RULES.startLevel + clamped);
+    return { awakened: clamped > 0, awakenings: clamped, level };
+}
+
+function clampLevel(level: number): number {
+    const { startLevel, maxLevel } = ACADEMY_TALENT_AWAKEN_RULES;
+    return Math.min(maxLevel, Math.max(startLevel, level));
 }
 
 function assertTurns(turns: number): void {
@@ -116,5 +214,12 @@ function assertTurns(turns: number): void {
 function assertSeed(seed: number): void {
     if (!Number.isSafeInteger(seed) || seed < 0) {
         throw new Error(`AcademyTalentAwaken: 種子必須是非負安全整數，收到 ${seed}`);
+    }
+}
+
+function assertLevel(level: number): void {
+    const { startLevel, maxLevel } = ACADEMY_TALENT_AWAKEN_RULES;
+    if (!Number.isInteger(level) || level < startLevel || level > maxLevel) {
+        throw new Error(`AcademyTalentAwaken: 天賦等級必須是 ${startLevel}～${maxLevel} 的整數，收到 ${level}`);
     }
 }
