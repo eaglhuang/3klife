@@ -194,6 +194,7 @@ import { MentorHoldingsController } from '../core/MentorHoldingsController';
 import { MentorBorrowController } from '../core/MentorBorrowController';
 import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
+import { applySeasonEndCommit, seasonEndHostStateOf } from '../core/AcademySeasonEndState';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
@@ -609,6 +610,8 @@ export class LobbyScene extends Component {
     private _graduation: GraduationRecordController<UIScreenPreviewHost> | null = null;
     /** 學府結業結算彈窗（PROG-2-1956） */
     private _academyGraduation: AcademyGraduationController<UIScreenPreviewHost> | null = null;
+    /** 結業彈窗期末加點用的快照副本（購買會寫回這裡；存檔見 AcademySeasonEndState） */
+    private _academySeasonEndSnapshot: AcademyStateSnapshot | null = null;
     /** 結業結算進行中（防重入，PROG-2-9211） */
     private _academyGraduating = false;
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
@@ -1907,6 +1910,10 @@ export class LobbyScene extends Component {
                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
             }),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
+            seasonEnd: {
+                state: () => seasonEndHostStateOf(this._academySeasonEndSnapshot),
+                commit: (next) => { if (this._academySeasonEndSnapshot) this._academySeasonEndSnapshot = applySeasonEndCommit(this._academySeasonEndSnapshot, next); },
+            },
         });
         await this._academyGraduation.mount();
     }
@@ -2098,6 +2105,7 @@ export class LobbyScene extends Component {
             }
             this._academyTacticNames = names;
         }
+        this._academySeasonEndSnapshot = { ...snapshot };
         return (await this._academyGraduation?.show(generalId, snapshot)) ?? null;
     }
 

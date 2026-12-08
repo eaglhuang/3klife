@@ -110,6 +110,27 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
     if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
+    // 期末加點與師承提示（gradbuy）：舊檔缺欄位不補值，壞值丟掉改回預設
+    if (state.academyHintCandidates !== undefined) {
+        state.academyHintCandidates = Array.isArray(state.academyHintCandidates)
+            ? state.academyHintCandidates.filter((id): id is string => typeof id === 'string') : [];
+    }
+    if (state.academyHintCounts !== undefined) {
+        const raw = state.academyHintCounts as unknown;
+        const counts: Record<string, number> = {};
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+            for (const [id, n] of Object.entries(raw as Record<string, unknown>)) {
+                if (typeof n === 'number' && Number.isSafeInteger(n) && n > 0) counts[id] = n;
+            }
+        }
+        state.academyHintCounts = counts;
+    }
+    for (const key of ['purchasesThisSeason', 'spentThisSeason'] as const) {
+        const v = state[key];
+        if (v === undefined) continue;
+        if (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0) state[key] = v;
+        else delete state[key];
+    }
     if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
     if (state.rainbowResonanceDoneIds !== undefined) {
         state.rainbowResonanceDoneIds = Array.isArray(state.rainbowResonanceDoneIds)

@@ -133,6 +133,14 @@ export interface AcademyStateSnapshot {
     academyPoints?: AcademySkillPointLedger;
     /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
     academyFatigue?: AcademyFatigueState;
+    /** 師承提示的候選戰法 id（入學時由支援卡 hintTactics 固定下來，與 g07 欄位同名）；缺值為空 */
+    academyHintCandidates?: string[];
+    /** 提示次數 {戰法 id: 次數}（與 g07 欄位同名）；缺值為空，未提示不給折扣 */
+    academyHintCounts?: Record<string, number>;
+    /** 期末加點：本季已買次數（驅動累計計價）；缺值為 0 */
+    purchasesThisSeason?: number;
+    /** 期末加點：本季已花費學識點（驅動單季上限）；缺值為 0 */
+    spentThisSeason?: number;
     /** 學堂等級 0～FACILITY_MAX_LEVEL，乘入訓練收益（AcademyFacilityBonus，PROG-2-11044）；缺值視為 0 級、無加成 */
     facilityLevel?: number;
     /** 本季已完成的訓練回合數，季末結算天賦覺醒用（PROG-2-11044）；缺值為 0，季末歸零 */
