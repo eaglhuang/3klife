@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-08",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -12246,6 +12246,14 @@
             "sha256": "BA57F8CB82A77EAE201BEDEEAC6EB00186F0F4024A7AD97284E87FDE77102912",
             "canvas": "1024x1536 RGBA",
             "note": "v6 重建候選：成熟半寫實、酒紫石榴紅與古金配色；三分之四前後步、立體胸腰剪裁及全身刺繡工藝。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "B4AEE2E752E07A023C1F087498D01DB2134868BA7CBB96A49FAA192D68FFA951",
+            "canvas": "1024x1536 RGBA",
+            "note": "候選延續酒紫紅與古金成熟半寫實設計；全身完整留白，直劍軸線檢查通過。"
           }
         ],
         "activeVersion": "0003"
@@ -12272,6 +12280,22 @@
               "height": 600
             },
             "note": "由半身候選裁出，保留完整髮型、臉部自然側角、肩線與上胸；未重畫。"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/zhang_chun_hua__張春華__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "3FD8172F07AA80C1CA0C7B2068749463FA1718165E05D34A8401208A9CE6C367",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 390,
+              "y": 45,
+              "width": 280,
+              "height": 280
+            },
+            "method": "crop-only; uniform resize; no redraw",
+            "note": "由同一靜態立繪裁切，保留同一臉與髮型、三分之四角度及肩線。"
           }
         ],
         "activeVersion": "0003"
@@ -12328,6 +12352,16 @@
             "sha256": "B7E4D7FB777F13C433D90E86BD80E60C04E8332FFDE4A0540585F602A903FCD1",
             "canvas": "1024x1536 RGBA",
             "qc": "v6 combat candidate keeps the v6 static identity and costume; distinct forward diagonal thrust; full figure and weapon within transparent margins."
+          },
+          {
+            "version": "0003",
+            "file": "battle/zhang_chun_hua__張春華__battle_0003.png",
+            "status": "review-pending",
+            "sha256": "BF783397C1FA4E433AA945D3EE40807B65D37DC7A8B69B2C2C77719D6424D260",
+            "canvas": "1024x1536 RGBA",
+            "poseLabel": "前踏斜刺，轉肩發力",
+            "weaponClass": "sword",
+            "qc": "全身動態姿勢；直劍端點、握點及柄身軸線連續，縮圖確認無裁切。"
           }
         ]
       },
@@ -12349,6 +12383,22 @@
               "height": 1000
             },
             "note": "依照靜態→半身→大頭順序，從 v6 靜態候選直接裁切，未重畫。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/zhang_chun_hua__張春華__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "7960F74B395193F89E1A5194B9134388BA39C6FCCD2D8D77DBAAFC90F4ACF483",
+            "canvas": "1024x1024 RGBA",
+            "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 340,
+              "y": 0,
+              "width": 560,
+              "height": 560
+            },
+            "method": "crop-only; uniform resize; no redraw",
+            "note": "由核准候選靜態立繪裁切，頭部水平置中，保留完整胸部底線。"
           }
         ]
       }
