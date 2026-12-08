@@ -732,6 +732,8 @@
   "ui.ultimate.charging": "奥义蓄力中，SP 不足",
   "ui.ultimate.need_sp": "还差 {0}% SP 才能发动奥义",
   "ui.ultimate.need_sp_short": "还差{0}%",
+  "ui.ultimate.vitality_short": "精力不足",
+  "ui.ultimate.vitality_need": "精力不足：要超过一半才能发动奥义（目前 {0}%）",
   "ui.ultimate.unassigned": "未配置奥义",
   "ui.ultimate.unassigned_toast": "尚未配置可施放奥义",
   "ui.battle.skill.source_tactic": "战法",

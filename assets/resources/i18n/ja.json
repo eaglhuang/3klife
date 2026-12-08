@@ -722,6 +722,8 @@
   "ui.ultimate.charging": "奥義チャージ中、SPが不足しています",
   "ui.ultimate.need_sp": "あと {0}% のSPで奥義を発動できます",
   "ui.ultimate.need_sp_short": "あと{0}%",
+  "ui.ultimate.vitality_short": "精力不足",
+  "ui.ultimate.vitality_need": "精力不足：奥義は半分を超えないと使えません（現在 {0}%）",
   "ui.ultimate.unassigned": "奥義が未設定",
   "ui.ultimate.unassigned_toast": "発動可能な奥義が未設定です",
   "ui.battle.skill.source_tactic": "戦法",

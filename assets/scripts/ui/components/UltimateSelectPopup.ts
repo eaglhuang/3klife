@@ -56,6 +56,8 @@ export interface UltimateSkillItem {
     used?: boolean;
     /** 殼戰法（效果未實作）：灰態、標「效果待補」、不可點（PROG-2-10436） */
     pending?: boolean;
+    /** 即時查主將精力：不夠發動時回目前百分比，可發動回 null（PROG-2-11191） */
+    vitalityBlockedPct?: () => number | null;
 }
 
 @ccclass('UltimateSelectPopup')
@@ -288,8 +290,12 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         const spShortPct = this._sp ? ultimateSpShortfallPct(this._sp.current, this._sp.max) : 0;
         skills.forEach((skill) => {
             const isUnassigned = skill.skillId === UNASSIGNED_ULTIMATE_SKILL_ID;
-            const lacksSp = !skill.used && !skill.pending && !isUnassigned && spShortPct > 0;
-            const costWidth = lacksSp ? 84 : 44;
+            // 精力不夠（戰場閘門會擋下）優先於 SP：蓄滿 SP 也放不出來，要先講這個（PROG-2-11191）
+            const vitalityPct = skill.used || skill.pending || isUnassigned ? null : skill.vitalityBlockedPct?.() ?? null;
+            const lacksVitality = vitalityPct !== null;
+            const lacksSp = !lacksVitality && !skill.used && !skill.pending && !isUnassigned && spShortPct > 0;
+            const lacksResource = lacksVitality || lacksSp;
+            const costWidth = lacksResource ? 84 : 44;
             const nameWidth = Math.max(60, rowWidth - 32 - costWidth - 12 * 2 - 8 * 2);
             const rowNode = new Node(`SkillBtn_${skill.skillId}`);
             rowNode.layer = contentNode.layer;
@@ -299,12 +305,12 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             rowTransform.setContentSize(rowWidth, rowHeight);
 
             const background = rowNode.addComponent(SolidBackground);
-            const grayedOut = !!skill.used || !!skill.pending || lacksSp;
+            const grayedOut = !!skill.used || !!skill.pending || lacksResource;
             background.color = grayedOut ? new Color(36, 28, 22, 120) : new Color(36, 28, 22, 235);
 
             const button = rowNode.addComponent(Button);
             button.target = rowNode;
-            // SP 不足的列保持可點，點了才給白話提示（不施放）；已用、殼戰法、未配置仍照舊鎖住
+            // SP 或精力不足的列保持可點，點了才給白話提示（不施放）；已用、殼戰法、未配置仍照舊鎖住
             button.interactable = !skill.used && !skill.pending && !isUnassigned;
 
             const rowLayout = rowNode.addComponent(Layout);
@@ -324,14 +330,19 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
                 grayedOut ? new Color(128, 118, 100, 255) : new Color(242, 230, 200, 255));
             nameNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.LEFT;
 
-            const costText = lacksSp ? services().i18n.t('ui.ultimate.need_sp_short', String(spShortPct)) : `${skill.costSp}`;
-            const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, costWidth, costText, lacksSp ? 14 : 16, lacksSp ? new Color(214, 120, 100, 255) : new Color(246, 222, 154, 255));
+            const costText = lacksVitality ? services().i18n.t('ui.ultimate.vitality_short')
+                : lacksSp ? services().i18n.t('ui.ultimate.need_sp_short', String(spShortPct)) : `${skill.costSp}`;
+            const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, costWidth, costText, lacksResource ? 14 : 16, lacksResource ? new Color(214, 120, 100, 255) : new Color(246, 222, 154, 255));
             costNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.RIGHT;
 
             rowNode.on(Button.EventType.CLICK, () => {
                 if (skill.used || skill.pending) return;
                 if (isUnassigned) {
                     services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
+                    return;
+                }
+                if (lacksVitality) {
+                    services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.vitality_need', String(vitalityPct)) });
                     return;
                 }
                 if (lacksSp) {

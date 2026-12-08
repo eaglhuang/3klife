@@ -732,6 +732,8 @@
   "ui.ultimate.charging": "Ultimate charging, not enough SP",
   "ui.ultimate.need_sp": "Need {0}% more SP to cast this ultimate",
   "ui.ultimate.need_sp_short": "Need {0}%",
+  "ui.ultimate.vitality_short": "Tired",
+  "ui.ultimate.vitality_need": "Not enough vitality: ultimates need more than half (now {0}%)",
   "ui.ultimate.unassigned": "No ultimate assigned",
   "ui.ultimate.unassigned_toast": "No castable ultimate assigned yet",
   "ui.battle.skill.source_tactic": "Tactic",

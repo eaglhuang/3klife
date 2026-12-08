@@ -175,6 +175,7 @@ export class ActionCommandComposite extends CompositePanel {
         this._usedUltimateSkillIds.clear();
         // 預先建好奧義小窗：範本載入要好幾幀，等到玩家第一次點「發動」才建，面板會空著一陣子（issue #2238）
         if (this.node.scene) this._ensureUltimatePopup();
+        this._refreshUltimateState();
     }
 
     public setTacticSummary(label: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void {
@@ -339,6 +340,9 @@ export class ActionCommandComposite extends CompositePanel {
             services().event.on('hud-ultimate-requested', () => this._onUltimateClick()),
             services().event.on(EVENT_NAMES.GeneralSpChanged, this._onSpChanged.bind(this)),
             services().event.on(EVENT_NAMES.GeneralSkillUsed, this._onSkillUsed.bind(this)),
+            services().event.on(EVENT_NAMES.GeneralVitalityChanged, (d: { faction: Faction }) => {
+                if (d.faction === Faction.Player) this._refreshUltimateState();
+            }),
         );
     }
 
@@ -366,19 +370,27 @@ export class ActionCommandComposite extends CompositePanel {
             // 滿格時改由金色圓形光環表現，藍色環隱藏，避免方框殘影
             this._spRingSprite.node.active = !isReady;
         }
-        this._setReadyPulse(isReady);
-        this._applyUltimateDim(isReady);
+        // 精力不夠時就算 SP 滿也不亮「發動」：灰鈕並寫原因，點開小窗可看詳細（PROG-2-11191）
+        const lowVitality = (this._ultimateSkills?.[0]?.vitalityBlockedPct?.() ?? null) !== null;
+        const castable = isReady && !lowVitality;
+        this._setReadyPulse(castable);
+        this._applyUltimateDim(castable);
 
         // 更新奧義標籤（SP滿→發動，SP未滿→奧義）
         if (this._ultLabel) {
-            this._ultLabel.string = services().i18n.t(isReady ? 'ui.ultimate.ready' : 'ui.ultimate.label');
+            this._ultLabel.string = services().i18n.t(castable ? 'ui.ultimate.ready' : 'ui.ultimate.label');
         }
 
         // 更新 SP 百分比數字（SP 滿時隱藏）
         if (this._spPctLabel) {
-            this._spPctLabel.node.active = !isReady;
-            if (!isReady) this._spPctLabel.string = `SP ${pct}%`;
+            this._spPctLabel.node.active = !castable;
+            if (!castable) this._spPctLabel.string = lowVitality ? services().i18n.t('ui.ultimate.vitality_short') : `SP ${pct}%`;
         }
+    }
+
+    /** 以目前 SP 重繪奧義鈕（精力或奧義清單變動時用） */
+    private _refreshUltimateState(): void {
+        this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
     }
 
     /**
