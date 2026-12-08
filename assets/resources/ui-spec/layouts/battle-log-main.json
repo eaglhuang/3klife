@@ -1,166 +1,130 @@
 {
   "id": "battle-log-main",
-  "version": 5,
+  "version": 6,
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
     "safeArea": true,
     "designWidth": 1920,
-    "designHeight": 1080,
-    "safeAreaConstrained": true
+    "designHeight": 1080
   },
   "root": {
     "type": "container",
-    "name": "SidePanelRoot",
-    "width": 72,
+    "name": "BattleLogRoot",
     "widget": {
-      "right": 16,
-      "top": 320
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
     },
     "children": [
       {
-        "type": "panel",
-        "name": "ControlBar",
-        "width": 72,
-        "height": 392,
-        "skinSlot": "log.header.bg",
-        "layout": {
-          "type": "vertical",
-          "spacing": 8
+        "type": "container",
+        "name": "SidePanelRoot",
+        "width": 436,
+        "widget": {
+          "right": 104,
+          "top": 8
         },
         "children": [
           {
-            "type": "button",
-            "name": "BtnAuto",
-            "id": "btnAuto",
-            "width": 72,
+            "type": "container",
+            "name": "ControlBar",
+            "width": 412,
             "height": 72,
-            "skinSlot": "log.btn.auto",
+            "widget": {
+              "left": 0,
+              "top": 0
+            },
             "children": [
               {
-                "type": "image",
-                "name": "AutoIcon",
-                "id": "autoIcon",
-                "widget": {
-                  "hCenter": true,
-                  "vCenter": true
-                },
-                "width": 32,
-                "height": 32,
-                "skinSlot": "log.icon.auto",
-                "_doc": "F8 tactical control overlay glyph"
-              }
-            ]
-          },
-          {
-            "type": "button",
-            "name": "BtnDelegate",
-            "id": "btnDelegate",
-            "width": 72,
-            "height": 72,
-            "skinSlot": "log.btn.auto",
-            "children": [
-              {
-                "type": "label",
-                "name": "DelegateText",
-                "id": "delegateText",
-                "width": 72,
+                "type": "button",
+                "name": "BtnAuto",
+                "id": "btnAuto",
+                "width": 76,
                 "height": 72,
-                "text": "委",
-                "styleSlot": "log.label.title",
+                "skinSlot": "log.btn.hit",
                 "widget": {
-                  "hCenter": true,
-                  "vCenter": true
+                  "left": 0,
+                  "top": 0
                 },
-                "textKey": "battle.log.delegate"
+                "_doc": "外觀（底板、線稿圖示、說明字 自動）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
+              },
+              {
+                "type": "button",
+                "name": "BtnDelegate",
+                "id": "btnDelegate",
+                "width": 76,
+                "height": 72,
+                "skinSlot": "log.btn.hit",
+                "widget": {
+                  "left": 84,
+                  "top": 0
+                },
+                "_doc": "外觀（底板、線稿圖示、說明字 委任）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
+              },
+              {
+                "type": "button",
+                "name": "BtnSpeed",
+                "id": "btnSpeed",
+                "width": 76,
+                "height": 72,
+                "skinSlot": "log.btn.hit",
+                "widget": {
+                  "left": 168,
+                  "top": 0
+                },
+                "_doc": "外觀（底板、線稿圖示、說明字 加速）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
+              },
+              {
+                "type": "button",
+                "name": "BtnCollapse",
+                "id": "btnCollapse",
+                "width": 76,
+                "height": 72,
+                "skinSlot": "log.btn.hit",
+                "widget": {
+                  "left": 252,
+                  "top": 0
+                },
+                "_doc": "外觀（底板、線稿圖示、說明字 戰報）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
+              },
+              {
+                "type": "button",
+                "name": "BtnSetting",
+                "id": "btnSetting",
+                "width": 76,
+                "height": 72,
+                "skinSlot": "log.btn.hit",
+                "widget": {
+                  "left": 336,
+                  "top": 0
+                },
+                "_doc": "外觀（底板、線稿圖示、說明字 設定）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
               }
             ]
           },
           {
-            "type": "button",
-            "name": "BtnSpeed",
-            "id": "btnSpeed",
-            "width": 72,
-            "height": 72,
-            "skinSlot": "log.btn.speed",
-            "children": [
-              {
-                "type": "image",
-                "name": "SpeedIcon",
-                "id": "speedIcon",
-                "widget": {
-                  "hCenter": true,
-                  "vCenter": true
-                },
-                "width": 32,
-                "height": 32,
-                "skinSlot": "log.icon.speed",
-                "_doc": "F8 tactical control overlay glyph"
-              }
-            ]
-          },
-          {
-            "type": "button",
-            "name": "BtnSetting",
-            "id": "btnSetting",
-            "width": 72,
-            "height": 72,
-            "skinSlot": "log.btn.setting",
-            "children": [
-              {
-                "type": "image",
-                "name": "SettingIcon",
-                "id": "settingIcon",
-                "widget": {
-                  "hCenter": true,
-                  "vCenter": true
-                },
-                "width": 32,
-                "height": 32,
-                "skinSlot": "log.icon.setting",
-                "_doc": "F8 tactical control overlay glyph"
-              }
-            ]
-          },
-          {
-            "type": "button",
-            "name": "BtnCollapse",
-            "id": "btnCollapse",
-            "width": 72,
-            "height": 72,
-            "text": "戰報",
-            "skinSlot": "log.btn.collapse",
-            "styleSlot": "log.label.toggle",
-            "children": [
-              {
-                "type": "image",
-                "name": "CollapseIcon",
-                "id": "collapseIcon",
-                "widget": {
-                  "hCenter": true,
-                  "bottom": 6
-                },
-                "width": 12,
-                "height": 12,
-                "skinSlot": "log.icon.collapse",
-                "_doc": "F8 tactical control overlay glyph"
-              }
-            ],
-            "_comment": "Collapse only hides the log body; control touch targets remain full size.",
-            "textKey": "battle.log.toggle"
+            "type": "panel",
+            "name": "Divider",
+            "width": 2,
+            "height": 44,
+            "widget": {
+              "right": 11,
+              "top": 14
+            },
+            "skinSlot": "log.divider",
+            "_doc": "功能群與退出鈕的分隔線"
           }
         ],
-        "widget": {
-          "right": 0,
-          "top": 0
-        }
+        "height": 72
       },
       {
         "type": "panel",
         "name": "BattleLogPanel",
         "id": "battleLogPanel",
         "width": 280,
-        "height": 216,
+        "height": 248,
         "skinSlot": "log.root.bg",
         "layout": {
           "type": "vertical",
@@ -171,7 +135,7 @@
             "type": "panel",
             "name": "Header",
             "width": "100%",
-            "height": 44,
+            "height": 76,
             "skinSlot": "log.header.bg",
             "layout": {
               "type": "horizontal",
@@ -184,11 +148,21 @@
                 "type": "label",
                 "name": "Title",
                 "id": "logTitle",
-                "width": 140,
+                "width": 104,
                 "height": 36,
                 "text": "戰鬥日誌",
                 "styleSlot": "log.label.title",
                 "textKey": "battle.log.title"
+              },
+              {
+                "type": "button",
+                "name": "BtnExpandLog",
+                "id": "btnExpandLog",
+                "width": 136,
+                "height": 72,
+                "skinSlot": "log.btn.toggle",
+                "textKey": "battle.log.expand",
+                "_comment": "展開詳細戰報（PROG-2-10569，規格 §2.5）：把日誌面板拉高到約 38% 畫面高度，再按收合"
               }
             ]
           },
@@ -221,12 +195,25 @@
           }
         ],
         "widget": {
-          "right": 352,
-          "top": 534
-        }
+          "right": 8,
+          "top": "20%"
+        },
+        "_doc": "規格 §2.5：日誌貼畫面右側邊緣、頂緣用比例錨點（20%H，落在智謀條與 📋 鈕下方）；展開 38%H 後底緣約 58%H，遠在底排頂緣 89.8%H 之上，也不碰右下指令座。"
+      },
+      {
+        "type": "button",
+        "name": "BtnLogToggle",
+        "id": "btnLogToggle",
+        "width": 72,
+        "height": 72,
+        "skinSlot": "log.btn.hit",
+        "widget": {
+          "right": 8,
+          "top": "13%"
+        },
+        "_doc": "規格 §2.5 的 32×32「📋」收合鈕：可視底板 32×32（BattleButtonStyle 內縮），觸控範圍 72×72（1280×720 等效 48）。日誌收合後只剩這顆；與頂欄「戰報」鈕切換同一個狀態。"
       }
     ],
-    "height": 392,
-    "_comment": "PROG-2-9377: 5 buttons stacked on the right edge; the log body opens to the left of the column so the two right-most board columns stay visible while collapsed. PROG-2-9389: the log body now opens below the board (bottom-right gap, left of the SP panel) so it never covers the enemy general or the two right-most board columns."
+    "_comment": "PROG-2-10133 (B1): 5 個功能鈕搬到頂欄右側橫排（圖示＋2 字說明，外觀由 BattleButtonStyle 統一繪製）；退出鈕在 HUD 頂欄最右（72 寬），與功能群隔 24px。戰報本體貼右側邊緣（規格 §2.5，PROG-2-10576 起改回右緣，取代 10133 的右下指令座左側）。SidePanelRoot 右緣 = 頂欄 padding 32 + 退出 72；觸控範圍 76×72，1280×720 等效 51×48。 改全螢幕錨點（不再用固定 1920x1080 安全區）：戰報本體貼右緣＋頂緣比例、功能鈕貼頂右，4:3 與手機橫式不位移（PROG-2-10387）。"
   }
 }

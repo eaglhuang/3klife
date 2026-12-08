@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../Q版生活作息與情報找人規格書.md",
+  "indexTitle": "Q版生活作息與情報找人規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    {"name": "shard-a", "title": "0–2 結論、名詞、作息表算法", "pattern": "^[0-2] "},
+    {"name": "shard-b", "title": "3–4 情報找人、找到後互動", "pattern": "^[34] "},
+    {"name": "shard-c", "title": "5–10 接觸簿、框架對照、接點、驗收 TC、待問、相關文件", "pattern": "."}
+  ]
+}

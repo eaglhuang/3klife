@@ -4,6 +4,7 @@ import { TestSuite, assert } from './TestRunner';
 import {
     avatarCandidates,
     battleCandidates,
+    bustCandidates,
     avatarPlaceholderPath,
     configureGeneralArtPaths,
     firstKnownGender,
@@ -117,6 +118,19 @@ export function createGeneralArtPathsSuite(): TestSuite {
             portraitKey: 'diao-chan',
         });
         assert.equals('sprites/generals/diao_chan_portrait', customChild.primary);
+    });
+
+    suite.test('bust 半身像路徑支援武將 id 與 portraitKey，並與 JSON 一致', () => {
+        resetGeneralArtPaths();
+        assert.equals('sprites/generals/bust/lu_bu_bust', bustCandidates('lu-bu')[0]);
+        assert.equals('sprites/generals/bust/lu_bu_bust', bustCandidates('portraits/generals/lu-bu')[0]);
+        const raw = JSON.parse(fs.readFileSync(JSON_PATH, 'utf8'));
+        assert.equals(JSON.stringify(defaultGeneralArtPaths().bust), JSON.stringify(raw.bust));
+    });
+
+    suite.test('同步後的呂布半身像檔存在（沒有就由呼叫端退回立繪）', () => {
+        const bustPng = path.resolve(__dirname, '../assets/resources/sprites/generals/bust/lu_bu_bust.png');
+        assert.equals(true, fs.existsSync(bustPng));
     });
 
     return suite;

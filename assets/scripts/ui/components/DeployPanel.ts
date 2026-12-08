@@ -24,6 +24,7 @@ export enum DeployDragState {
   Cancelled,
 }
 
+import { guideText } from '../../core/systems/GuideName';
 import {
   _decorator,
   Button,
@@ -789,7 +790,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
     if (reason === 'battle-locked') return '目前流程鎖定，暫時無法部署';
     if (reason === 'limit') return '本回合部署已達上限，請按結束回合';
     if (reason === 'occupied') return '目標格已有單位，請改放其他格子';
-    if (reason === 'troops-short') return '⚠ 軍勢不足，這張卡派不出去（本場兵力快用完了）';
+    if (reason === 'troops-short') return services().i18n.t('battle.deploy.sheet.title.troops');
     if (reason === 'field-limit') return '⚠ 場上部隊已滿，請先等待退場或撤回部隊';
     if (reason === 'order-refused') return '⚠ 主將忠誠不足，本回合拒絕執行命令';
     return '糧草不足，無法部署';
@@ -868,7 +869,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
     if (!this.ctrl) return;
     const next = !this.ctrl.isDelegateEnabled();
     this.ctrl.setDelegateEnabled(next);
-    this.showToast(next ? '委任已開啟：部署交由委任 AI' : '委任已關閉：回到手動部署');
+    this.showToast(next ? guideText('委任已開啟：部署交由{@ui.guide.name}') : '委任已關閉：回到手動部署');
   }
 
   private onEndTurnClick(): void {

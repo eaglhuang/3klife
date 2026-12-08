@@ -2,7 +2,7 @@
  * TerrainAptitudeFeedback.test.ts — 部隊踏上擅長或極差地形時的提示（PROG-2-1850）
  */
 import { TestSuite, assert } from './TestRunner';
-import { TerrainFeedbackTracker, terrainFeedbackText } from '../assets/scripts/core/systems/TerrainAptitudeFeedback';
+import { TerrainFeedbackTracker, terrainFeedbackText, terrainTagGradeOf } from '../assets/scripts/core/systems/TerrainAptitudeFeedback';
 import { terrainGradeOf } from '../assets/scripts/core/systems/BattleAptitude';
 import { TerrainType } from '../assets/scripts/shared/CommonEnums';
 import { TERRAIN_LABEL } from '../assets/scripts/ui/core/EnvScoutPresenter';
@@ -40,6 +40,14 @@ export function createTerrainAptitudeFeedbackSuite(): TestSuite {
         const tracker = new TerrainFeedbackTracker();
         assert.isTrue(tracker.onMoved('u1', 'plain', 'forest', 'B', '林地') === null);
         assert.isTrue(tracker.onMoved('u1', 'plain', 'forest', 'S', '林地') !== null);
+    });
+
+    suite.test('敵方名牌小標只給 S、D，A、B、C 不顯示（PROG-2-10839）', () => {
+        assert.equals('S', terrainTagGradeOf('S'));
+        assert.equals('D', terrainTagGradeOf('D'));
+        assert.isTrue(terrainTagGradeOf('A') === null);
+        assert.isTrue(terrainTagGradeOf('B') === null);
+        assert.isTrue(terrainTagGradeOf('C') === null);
     });
 
     suite.test('戰場地形列舉都查得到適性等級與名稱', () => {

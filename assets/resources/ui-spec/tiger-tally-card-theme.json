@@ -1,0 +1,106 @@
+{
+  "_doc": "虎符卡主題資料（PROG-2-10131、PROG-2-10881）。品階 4 級 R／SR／SSR／UR 只決定右上稀有度字章（tiers）；外框 7 階 白綠藍紫金紅彩（frameTiers）由品階＋星級依 frameTierRules 查出。frameTiers.*.frame 為 null 或缺檔時，統一用 placeholderFrame（單一共用框圖）乘 tint 暫代；補新框圖只填 frame 路徑。frameTierRules 為建議映射，待企劃確認。色碼為 [R,G,B,A]。",
+  "version": 2,
+  "cardWidth": 287,
+  "cardHeight": 142,
+  "sliceBorder": [56, 40, 40, 40],
+  "brushed": "ui/tiger-tally/theme/brushed-128",
+  "brushedOpacity": 70,
+  "placeholderFrame": "ui/tiger-tally/theme/tally_frame_placeholder",
+  "infuse": {
+    "lv5": "ui/tiger-tally/theme/tally_infuse_lv5",
+    "lv8": "ui/tiger-tally/theme/tally_infuse_lv8",
+    "lv5Color": [223, 229, 236, 255],
+    "lv8Color": [241, 196, 83, 255]
+  },
+  "tiers": {
+    "R": {
+      "name": "暗銅",
+      "chipBg": [0, 0, 0, 130],
+      "chipText": [232, 176, 116, 255]
+    },
+    "SR": {
+      "name": "銀",
+      "chipBg": [0, 0, 0, 130],
+      "chipText": [255, 255, 255, 255]
+    },
+    "SSR": {
+      "name": "金",
+      "chipBg": [0, 0, 0, 130],
+      "chipText": [255, 241, 168, 255]
+    },
+    "UR": {
+      "name": "赤金",
+      "chipBg": [122, 43, 208, 255],
+      "chipText": [255, 255, 255, 255]
+    }
+  },
+  "frameTiers": {
+    "white": {
+      "name": "白",
+      "frame": null,
+      "tint": [226, 226, 230, 255],
+      "accent": [255, 255, 255, 255],
+      "glow": null
+    },
+    "green": {
+      "name": "綠",
+      "frame": null,
+      "tint": [84, 170, 96, 255],
+      "accent": [214, 255, 216, 255],
+      "glow": null
+    },
+    "blue": {
+      "name": "藍",
+      "frame": null,
+      "tint": [60, 128, 214, 255],
+      "accent": [206, 230, 255, 255],
+      "glow": null
+    },
+    "purple": {
+      "name": "紫",
+      "frame": null,
+      "tint": [142, 84, 206, 255],
+      "accent": [236, 214, 255, 255],
+      "glow": [170, 110, 235, 110]
+    },
+    "gold": {
+      "name": "金",
+      "frame": null,
+      "tint": [200, 150, 30, 255],
+      "accent": [255, 241, 168, 255],
+      "glow": [255, 200, 60, 150]
+    },
+    "red": {
+      "name": "紅",
+      "frame": null,
+      "tint": [185, 64, 42, 255],
+      "accent": [255, 210, 122, 255],
+      "glow": [255, 90, 40, 190]
+    },
+    "rainbow": {
+      "name": "彩",
+      "frame": null,
+      "tint": [236, 120, 190, 255],
+      "accent": [255, 248, 214, 255],
+      "glow": [255, 150, 230, 210]
+    }
+  },
+  "frameTierRules": {
+    "R": [
+      {"minStar": 1, "tier": "white"},
+      {"minStar": 3, "tier": "green"}
+    ],
+    "SR": [
+      {"minStar": 1, "tier": "blue"},
+      {"minStar": 3, "tier": "purple"}
+    ],
+    "SSR": [
+      {"minStar": 1, "tier": "gold"}
+    ],
+    "UR": [
+      {"minStar": 1, "tier": "red"},
+      {"minStar": 5, "tier": "rainbow"}
+    ]
+  }
+}

@@ -3,7 +3,7 @@
  *
  * Unity 對照：純函式 EditMode 測試，不需場景。
  */
-import { statBonusTone, statWithBonusText } from '../assets/scripts/battle/shared/StatBonusText';
+import { compactStatText, statBonusTone, statWithBonusText } from '../assets/scripts/battle/shared/StatBonusText';
 import { TestSuite, assert } from './TestRunner';
 
 export function createStatBonusTextSuite(): TestSuite {
@@ -24,6 +24,12 @@ export function createStatBonusTextSuite(): TestSuite {
         assert.equals('up', statBonusTone(10));
         assert.equals('down', statBonusTone(-1));
         assert.equals('normal', statBonusTone(0.2));
+    });
+
+    suite.test('窄欄位精簡版：只顯示總數加正負號（PROG-2-10289）', () => {
+        assert.equals('240+', compactStatText(240, 160));
+        assert.equals('80-', compactStatText(80, -20));
+        assert.equals('300', compactStatText(300, 0));
     });
 
     return suite;

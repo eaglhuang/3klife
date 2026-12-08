@@ -4,6 +4,8 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { warmBattleAudio } from '../shared/BattleAudio';
+import { battleTr } from './BattleTr';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
 import { assetManager, AudioClip } from "cc";
 import { services } from "../../core/managers/ServiceLoader";
@@ -24,7 +26,7 @@ import type {
 } from "../../shared/SkillRuntimeContract";
 import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
 import { checkRecommendedLoadout, loadoutTagsOf, type LoadoutCheckResult, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
-import { buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
+import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
 import { cinematicProfileOf } from '../../core/systems/UltimateCinematic';
 import { TallyCardData } from '../../shared/TallyCardContract';
 import { parseAiDifficultyTable, aiDifficultyEntryOf, type AiDifficultyEntry } from '../../core/systems/AiDifficultyTable';
@@ -35,6 +37,7 @@ import type { AiDifficulty } from '../../core/systems/AiSpCharge';
 import { aiAgeStageOf, scaleAiEnemyConfig } from '../../core/systems/AiStatScaling';
 import { evaluateAiPower, matchAiScaleToPlayerPower } from '../../core/systems/AiPowerMatch';
 import { getTacticTpCost } from '../../core/systems/SortieDeploy';
+import { isBattleSkillImplemented } from '../skills/BattleSkillProfiles';
 import { buildStageChainNodes, stageChapterOf, type EncounterChainSource } from '../../core/systems/StageChainNodes';
 
 export interface BattleTacticSummary {
@@ -259,6 +262,9 @@ export async function prewarmBattleAudioClips(): Promise<void> {
     }
 
     services().audio.registerClips(clips);
+    // PROG-2-10134：馬蹄、放招、攻擊、受擊音效戰前暖機，戰鬥中第一次播放不再臨時初始化
+    const warm = await warmBattleAudio();
+    UCUFLogger.info(LogCategory.LIFECYCLE, `[BattleSceneLoader] 戰場音效暖機 enabled=${warm.enabled} warmed=${warm.warmed} missing=${warm.missing.length} ms=${warm.ms.toFixed(1)}`);
   } catch (error) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, '[BattleSceneLoader] battle audio clips 預熱失敗', error);
   }
@@ -492,16 +498,16 @@ export function buildTacticSummary(general: GeneralUnit): BattleTacticSummary {
   if (names.length === 0) {
     return {
       count: 0,
-      label: '計謀',
-      message: '尚未配置天賦戰法',
+      label: battleTr('battle.tactic_summary.label', '計謀'),
+      message: battleTr('battle.tactic_summary.empty', '尚未配置天賦戰法'),
       names: [],
     };
   }
 
   return {
     count: names.length,
-    label: `計謀 ${names.length}`,
-    message: `可用戰法（${names.length}）：${names.join('、')}`,
+    label: battleTr('battle.tactic_summary.count', '計謀 {0}', names.length),
+    message: battleTr('battle.tactic_summary.list', '可用戰法（{0}）：{1}', names.length, names.join(battleTr('battle.log.list_sep', '、'))),
     names,
   };
 }
@@ -526,6 +532,22 @@ export const TALLY_HAND_SIZE = 4;
 export function buildTallyCards(selectedCardIds?: readonly string[]): TallyCardData[] {
   const catalog = buildTallyCardCatalog();
   return resolveTallyDeckIds(selectedCardIds).map((cardId) => ({ ...catalog.get(cardId)! }));
+}
+
+/**
+ * 開戰與再戰共用：手牌虎符（綁定持有實例）與出戰名單（主將＋手牌來源武將）。
+ * 首次開戰（BattleScene.initBattle）與再戰（BattleSceneFlow.restartBattle）都走這裡，避免兩條路徑再分岔（PROG-2-10490）。
+ */
+export function buildBattleHandLoadout(
+  selectedCardIds: readonly string[] | undefined,
+  commanderId: string,
+  heldTallyCards: Parameters<typeof bindHeldTallyInstances>[1] & Readonly<Record<string, { templateId?: string }>>,
+): { cards: TallyCardData[]; sortieLineupIds: string[] } {
+  const cards = bindHeldTallyInstances(buildTallyCards(selectedCardIds), heldTallyCards);
+  const sortieLineupIds = [commanderId, ...cards
+    .map((card) => (card.instanceUid ? heldTallyCards[card.instanceUid]?.templateId : undefined))
+    .filter((id): id is string => !!id)];
+  return { cards, sortieLineupIds };
 }
 
 /** 卡片目錄中所有可用的虎符卡片 ID（目前 = demo 預設 4 張） */
@@ -583,6 +605,8 @@ export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
         ultimateId: slot.ultimateId,
         label: ultimateDef?.name ?? skillDef?.label ?? slot.ultimateId,
         costSp: skillDef?.costSp ?? general.maxSp,
+        // 殼戰法（效果未實作）標灰態，判定只看 BattleSkillProfiles
+        pending: !isBattleSkillImplemented(resolvedSkillId),
         cinematicProfile: cinematicProfileOf({ family: ultimateDef?.family, cinematicProfile: ultimateDef?.cinematicProfile }),
       } as UltimateSkillItem;
     })

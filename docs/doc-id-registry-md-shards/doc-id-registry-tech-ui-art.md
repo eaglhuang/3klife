@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Tech / UI / Art / Data
 
-> 生成日期: 2026-11-23
+> 生成日期: 2026-12-08
 > 這是 `doc-id-registry.md` 的「Tech / UI / Art / Data」分片。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -36,7 +36,7 @@
 
 | doc_id | 路徑 | 標題 |
 |--------|------|------|
-| `doc_ui_0001` | docs/主戰場UI規格書.md | 主戰場 UI 規格書 (Main Battlefield UI Specification) |
+| `doc_ui_0001` | docs/主戰場UI規格書.md | 主戰場 UI 規格書 |
 | `doc_ui_0002` | docs/主戰場UI規格補充_v2.md | 主戰場 UI 規格補充 v2（線框圖修訂依據） |
 | `doc_ui_0003` | docs/主戰場UI規格補充_v3.md | 主戰場 UI 規格補充 v3（線框圖修訂依據） |
 | `doc_ui_0005` | docs/遊戲規格文件/系統規格書/血脈命鏡過場載入規格書.md | 血脈命鏡過場載入規格書 |

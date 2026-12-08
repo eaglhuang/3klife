@@ -32,7 +32,8 @@ export type FloatTextType =
     | 'poison'      // 毒箭上身（紫綠，PROG-2-9731；數值由 data/battle-ui-feedback.json 覆蓋）
     | 'hint'        // 場景提示 / Debug 用（半透明白）
     | 'loot'        // 掠奪資源（金色，戰法系統 §H-3）
-    | 'defeat';     // 單位倒下的漫畫式短字（白字深描邊，系統字型；小兵／武將共用）
+    | 'defeat'      // 單位倒下的漫畫式短字（白字深描邊，系統字型；小兵／武將共用）
+    | 'sp_gain';    // 擊殺後光點飛向主將的「+N SP」（UnitRenderer 自建節點，只讀字級／顏色／描邊）
 
 /** 純資料色彩（避免依賴 cc.Color，才能在單元測試直接比對）。 */
 export interface FloatRgba { r: number; g: number; b: number; a: number }
@@ -60,6 +61,12 @@ export interface FloatTextStyle {
 
 const OUTLINE_DARK: FloatRgba = { r: 20, g: 20, b: 30, a: 255 };
 
+/**
+ * 手機小螢幕飄字放大目標：實際螢幕像素 / 設計單位的下限（812x375 約 0.347，會放大到此值；1920x1080 為 1 不放大）。
+ * 由 BattleReadableScale.readableScaleFor 換算倍率，上限 2 倍。
+ */
+export const FLOAT_READABLE_TARGET = 0.4;
+
 /** 沒有特別設計彈出的舊類型：保持「一出現就是大字、0.15 秒縮回 1」的原行為。 */
 function legacyPop(scalePop: number): Pick<FloatTextStyle, 'startScale' | 'peakScale' | 'popInSec' | 'settleSec'> {
     return { startScale: scalePop, peakScale: scalePop, popInSec: 0, settleSec: 0.15 };
@@ -77,8 +84,8 @@ export const FLOAT_TEXT_STYLES: Readonly<Record<FloatTextType, FloatTextStyle>> 
         startScale: 0.6, peakScale: 1.3, popInSec: 0.06, settleSec: 0.10, maxConcurrent: 12, randomOffsetX: 8,
         outlineColor: OUTLINE_DARK, outlineWidth: 3 },
     // 爆擊：金色大字，放大到 2 倍後回彈到 1（backOut 會稍微過衝再收）
-    dmg_crit: { color: { r: 255, g: 210, b: 40, a: 255 }, fontSize: 78, isBold: true, durationMs: 1100, risePixels: 120,
-        startScale: 0.5, peakScale: 2.0, popInSec: 0.09, settleSec: 0.16, maxConcurrent: 8, randomOffsetX: 10,
+    dmg_crit: { color: { r: 255, g: 210, b: 40, a: 255 }, fontSize: 66, isBold: true, durationMs: 1000, risePixels: 110,
+        startScale: 0.5, peakScale: 2.0, popInSec: 0.09, settleSec: 0.12, maxConcurrent: 8, randomOffsetX: 10,
         outlineColor: { r: 110, g: 45, b: 0, a: 255 }, outlineWidth: 4 },
     // 重擊（PROG-2-9412）：橘色、比一般大、比爆擊小，玩家一眼分得出「這下打得重」。
     // 避開地形適性飄字的綠 #48C774／藍 #3273DC／紅 #F14668，也不和爆擊金撞色。
@@ -92,6 +99,9 @@ export const FLOAT_TEXT_STYLES: Readonly<Record<FloatTextType, FloatTextStyle>> 
     dmg_dot_poison: { color: { r: 170, g: 255, b: 110, a: 255 }, fontSize: 54, isBold: true, durationMs: 1000, risePixels: 90,
         startScale: 0.7, peakScale: 1.2, popInSec: 0.07, settleSec: 0.10, maxConcurrent: 10, randomOffsetX: 10,
         outlineColor: { r: 70, g: 20, b: 100, a: 255 }, outlineWidth: 3 },
+    // SP 飄字：金黃、描邊與其他飄字一致；飛行軌跡與時長仍由 UnitRenderer.playSpGainAnimation 的 tween 決定
+    sp_gain: { color: { r: 255, g: 230, b: 80, a: 255 }, fontSize: 30, isBold: true, durationMs: 900, risePixels: 60,
+        ...legacyPop(1.0), maxConcurrent: 6, randomOffsetX: 0, outlineColor: OUTLINE_DARK, outlineWidth: 2 },
     // 閃避：灰字，不彈出
     dmg_miss: { color: { r: 175, g: 175, b: 175, a: 255 }, fontSize: 40, isBold: false, durationMs: 800, risePixels: 70,
         ...legacyPop(1.0), maxConcurrent: 8, randomOffsetX: 6, outlineColor: OUTLINE_DARK, outlineWidth: 2 },
@@ -167,6 +177,20 @@ export function floatStaggerOffset(index: number): { x: number; y: number } {
     return { x: FLOAT_STAGGER_X[slot], y: slot * FLOAT_STAGGER_STEP_Y };
 }
 
+/** 同錨點連續傷害字的垂直錯開步長（像素，往下）與循環格數：第 3 格後回到第 1 格。 */
+export const FLOAT_ANCHOR_STACK_STEP_PX = 24;
+export const FLOAT_ANCHOR_STACK_CYCLE = 3;
+
+/**
+ * 同錨點第 index 個（0 起算）連續傷害字的 Y 偏移（像素，負值為往下）。純函式。
+ * 第 0 格不偏移；每多一格往下 24px；超過 FLOAT_ANCHOR_STACK_CYCLE 格循環，不會一路堆出畫面。
+ * 注意：FloatTextSystem 目前已用 FloatStaggerTracker 做同錨點錯開，接線前需先決定只保留一套。
+ */
+export function floatAnchorStackOffsetY(index: number): number {
+    const slot = ((Math.floor(index) % FLOAT_ANCHOR_STACK_CYCLE) + FLOAT_ANCHOR_STACK_CYCLE) % FLOAT_ANCHOR_STACK_CYCLE;
+    return -slot * FLOAT_ANCHOR_STACK_STEP_PX;
+}
+
 /** 飄字的有效高度（像素），用來估算與相鄰字的垂直間距。純函式。 */
 export function floatEffectiveHeight(style: Pick<FloatTextStyle, 'fontSize' | 'peakScale'>): number {
     return style.fontSize * (1 + (Math.max(1, style.peakScale) - 1) / 2);
@@ -177,6 +201,36 @@ export function floatEffectiveHeight(style: Pick<FloatTextStyle, 'fontSize' | 'p
  * PROG-2-9402：佔位時間依「前一個字的存活時間」判斷，而不是固定視窗。
  * 只存少量數字，不配置節點；過期的鍵會在數量偏多時順便清掉。
  */
+/**
+ * 跳字存活時間換成真實毫秒（PROG-2-10363）：durationMs 是 tween 時間，會被戰場 x2／x3 與敵方回合 x1.5 縮短，
+ * 錯開佔位用的是真實時鐘，要除以倍率才不會佔位比字實際壽命長。倍率夾在 [0.25, 8]，暫停（極小值）時不會算出天文數字。
+ */
+export function floatRealLifeMs(durationMs: number, timeScale: number): number {
+    const scale = Number.isFinite(timeScale) ? Math.min(8, Math.max(0.25, timeScale)) : 1;
+    return durationMs / scale;
+}
+
+/**
+ * 呼叫端手上只有座標、沒有單位 id 時的錯開錨點（PROG-2-10363）：同一格附近的字視為同一錨點，才會依序錯開不疊字。
+ * 世界座標以 0.5 為單位量化（一格約 0.86），y 不參與（同格不同高度仍是同一堆字）。
+ */
+export function floatPositionAnchorKey(pos: { x: number; z: number }): string {
+    return `pos:${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}`;
+}
+
+/**
+ * 同一錨點仍在畫面上的字數達上限（PROG-2-10643）時，回傳要快速淡出的最舊字在 starts 裡的索引；未達上限回傳 -1。純函式。
+ * 錯開格數只有 FLOAT_STAGGER_CYCLE 格，第 cap+1 字若不先讓出格子，就會疊在仍可見的第 1 字上。
+ * @param starts 同錨點各字目前的起始時間（毫秒），順序不限
+ * @param cap    同錨點同時存活的上限（≤ 0 視為不限制）
+ */
+export function floatAnchorEvictIndex(starts: readonly number[], cap: number): number {
+    if (cap <= 0 || starts.length < cap) return -1;
+    let oldest = 0;
+    for (let i = 1; i < starts.length; i++) if (starts[i] < starts[oldest]) oldest = i;
+    return oldest;
+}
+
 export class FloatStaggerTracker {
     private readonly records = new Map<string, { busyUntilMs: number; count: number; lastY: number; lastHeight: number }>();
 
@@ -236,6 +290,87 @@ export const FLOAT_AVOID_MAX_SHIFT = 140;
  * 讓字靠近單位的那一側邊緣最多離原中心這麼遠，字仍貼在受擊單位旁。
  */
 export const FLOAT_AVOID_EDGE_REACH = 70;
+
+/** 跳字最寬允許多少像素；超過就等比縮字級，免得長句（攻擊 +40 生命 -96）蓋住名牌（PROG-2-10045） */
+export const FLOAT_MAX_WIDTH = 340;
+/** 縮字級的下限，再小在戰場上就看不清 */
+export const FLOAT_MIN_FONT_SIZE = 28;
+
+/**
+ * 長字縮放：依估算寬度把字級縮到不超過 FLOAT_MAX_WIDTH，但不低於 FLOAT_MIN_FONT_SIZE（也不放大）。純函式。
+ * 短字（傷害數字、兩三個中文字）寬度不到上限，原樣回傳設定字級。
+ */
+export function floatFitFontSize(text: string, fontSize: number): number {
+    const width = floatHalfWidth(text, { fontSize }) * 2;
+    if (width <= FLOAT_MAX_WIDTH) return fontSize;
+    const fitted = Math.floor((fontSize * FLOAT_MAX_WIDTH) / width);
+    return Math.max(Math.min(FLOAT_MIN_FONT_SIZE, fontSize), fitted);
+}
+
+/** 範圍招跨單位錯開的參數（資料來源 battle-juice.json floatPop.spread*，PROG-2-10588） */
+export interface FloatSpreadTuning { enabled: boolean; stepYPx: number; stepXPx: number; maxTries: number; marginPx: number }
+
+/** 畫面上已有的字：目前位置、半寬半高、往上飄的總距離與已完成的比例（0～1，依 quadOut 緩動換算） */
+export interface FloatSpreadRect { x: number; y: number; halfW: number; halfH: number; rise: number; prog: number }
+
+/** 預測路徑的取樣點數（含起點與終點）：用來檢查「現在不重疊、之後新字追上舊字」的情況 */
+const FLOAT_SPREAD_SAMPLES = 5;
+const easeQuadOut = (u: number): number => 1 - (1 - u) * (1 - u);
+
+/**
+ * 範圍招同幀多個單位各跳一個字時，不同單位的錨點不同，單位內的錯開（FloatStaggerTracker）管不到彼此。
+ * 這裡把新字的起點與畫面上「仍可見」的字比對，重疊就往下、往左右挪開。
+ *
+ * 重疊檢查不只看起點：字都是 quadOut 往上飄，後出現的字起步快、會追上先出現的字，
+ * 所以沿著舊字剩餘的生命取樣幾個時間點，新舊兩字在任何一點重疊都算擠（不然剛好挪開、之後又疊上）。
+ * 候選順序：第 k 步往下 k*stepYPx，依序試 正中、右 stepXPx、左 stepXPx；全擠不開取重疊數最少者。
+ * 結果寫進 out（呼叫端重用同一個物件，不配置）；回傳是否有挪動。純函式，只讀 rects 前 count 筆。
+ *
+ * @param newRise 新字往上飄的總距離（像素）
+ */
+export function floatSpreadShift(
+    x: number, y: number, halfW: number, halfH: number, newRise: number,
+    rects: readonly FloatSpreadRect[], count: number, tuning: FloatSpreadTuning, out: { x: number; y: number },
+): boolean {
+    out.x = 0; out.y = 0;
+    if (!tuning.enabled || count <= 0) return false;
+    const overlaps = (dx: number, dy: number): number => {
+        let n = 0;
+        for (let i = 0; i < count; i++) {
+            const r = rects[i];
+            if (Math.abs(x + dx - r.x) >= halfW + r.halfW + tuning.marginPx) continue; // 水平不重疊：兩字都只往上飄，x 不變
+            const prog = r.prog < 0 ? 0 : r.prog > 1 ? 1 : r.prog;
+            const age = 1 - Math.sqrt(1 - prog); // 舊字目前的生命進度（quadOut 反推）
+            const steps = age >= 1 || r.rise <= 0 ? 1 : FLOAT_SPREAD_SAMPLES;
+            for (let k = 0; k < steps; k++) {
+                const tau = steps === 1 ? 0 : (k / (steps - 1)) * (1 - age); // 新字已經過的生命比例
+                const oldY = r.y + r.rise * (easeQuadOut(age + tau) - prog);
+                const newY = y + dy + newRise * easeQuadOut(tau);
+                if (Math.abs(newY - oldY) < halfH + r.halfH + tuning.marginPx) { n++; break; }
+            }
+        }
+        return n;
+    };
+    const base = overlaps(0, 0);
+    if (base === 0) return false;
+    let bestN = base, bestX = 0, bestY = 0;
+    for (let k = 1; k <= tuning.maxTries; k++) {
+        const dy = -k * tuning.stepYPx;
+        for (let side = 0; side < 3; side++) {
+            const dx = side === 0 ? 0 : side === 1 ? tuning.stepXPx : -tuning.stepXPx;
+            const n = overlaps(dx, dy);
+            if (n < bestN) { bestN = n; bestX = dx; bestY = dy; }
+            if (n === 0) { out.x = dx; out.y = dy; return true; }
+        }
+    }
+    out.x = bestX; out.y = bestY;
+    return bestN < base;
+}
+
+/** 格子錨點：沒有單位 id 的字（地形、buff、毒、狀態）用「格子」當錨點，同格連發才會依序錯開 */
+export function cellFloatAnchor(lane: number, depth: number): string {
+    return `cell:${lane}:${depth}`;
+}
 
 /**
  * 估算跳字的半寬（像素）。數字與英文約 0.6 字寬，中日韓字約 1 字寬。純函式。

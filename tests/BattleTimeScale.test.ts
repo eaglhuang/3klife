@@ -5,10 +5,13 @@
  *
  * Unity 對照：測 Time.timeScale 設 2 後 deltaTime 變兩倍、設回 1 後恢復。
  */
-import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback, setTimeScale, BATTLE_PAUSE_SCALE, type Tickable } from '../assets/scripts/battle/views/BattleTimeScale';
+import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback, setTimeScale, BATTLE_PAUSE_SCALE, resolvePhaseSwitch, PLAYBACK_SWITCH_DEFER_MAX_MS, type Tickable } from '../assets/scripts/core/systems/BattleTimeScale';
 import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../assets/scripts/core/config/Constants';
+import { floatPositionAnchorKey, floatRealLifeMs, FloatStaggerTracker } from '../assets/scripts/core/systems/FloatTextStyle';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
 
 function fakeDirector(): Tickable & { seen: number[] } {
@@ -85,6 +88,54 @@ export function createBattleTimeScaleSuite(): TestSuite {
         bridge.unsubscribeEvents();
         assert.isFalse(isEnemyTurnPlaybackActive());
         assert.equals(1, effectiveBattleScale());
+    });
+
+    suite.test('PROG-2-10363：有單位在移動時延後切換倍率，停下當幀才切；逾時硬切', () => {
+        assert.isTrue(resolvePhaseSwitch(false, 0, PLAYBACK_SWITCH_DEFER_MAX_MS), '沒人在動立刻切');
+        assert.isFalse(resolvePhaseSwitch(true, 100, PLAYBACK_SWITCH_DEFER_MAX_MS), '移動中等待');
+        assert.isTrue(resolvePhaseSwitch(true, PLAYBACK_SWITCH_DEFER_MAX_MS, PLAYBACK_SWITCH_DEFER_MAX_MS), '逾時硬切');
+        setBattleTimeScale(1);
+        let busy = true;
+        setEnemyTurnPlayback(true, null, () => busy);
+        assert.equals(1, effectiveBattleScale(), '移動中進入敵方回合，倍率先不變');
+        assert.isTrue(isEnemyTurnPlaybackActive());
+        busy = false;
+        assert.equals(1.5, effectiveBattleScale(), '移動停下後才生效');
+        busy = true;
+        setEnemyTurnPlayback(false, null, () => busy);
+        assert.equals(1.5, effectiveBattleScale(), '還原也要等移動結束');
+        busy = false;
+        assert.equals(1, effectiveBattleScale());
+        setEnemyTurnPlayback(true, null, () => true);
+        setEnemyTurnPlayback(false);
+        assert.equals(1, effectiveBattleScale(), '沒給探針（離開戰場）一律立刻還原');
+        setBattleTimeScale(1);
+    });
+
+    suite.test('PROG-2-10363：跳字錯開佔位換算真實時間；座標錨點同格同鍵', () => {
+        assert.equals(450, floatRealLifeMs(900, 2));
+        assert.equals(900, floatRealLifeMs(900, 1));
+        assert.equals(900 / 0.25, floatRealLifeMs(900, 0.0001), '暫停極小倍率被夾住');
+        assert.equals(floatPositionAnchorKey({ x: 0.86, z: 0.4 }), floatPositionAnchorKey({ x: 0.9, z: 0.45 }));
+        assert.isTrue(floatPositionAnchorKey({ x: 0, z: 0 }) !== floatPositionAnchorKey({ x: 0.86, z: 0 }));
+        // x2 下字 450ms 就消失；真實時間 500ms 後新字應回到第一格（不再被 900ms 佔位擠開）
+        const t = new FloatStaggerTracker();
+        t.place('u', 0, floatRealLifeMs(900, 2), 40);
+        assert.equals(0, t.place('u', 500, floatRealLifeMs(900, 2), 40).index);
+    });
+
+    suite.test('PROG-2-10363：playDeploy 在等模型前先隱藏單位；超額跳字改快速淡出；呼叫端補錨點', () => {
+        const root = join(__dirname, '..', 'assets', 'scripts');
+        const unit = readFileSync(join(root, 'battle', 'views', 'UnitRenderer.ts'), 'utf8');
+        const fn = unit.slice(unit.indexOf('public async playDeploy('), unit.indexOf('public animateMove('));
+        assert.isTrue(fn.indexOf('view.deployHidden = true') > 0 && fn.indexOf('view.deployHidden = true') < fn.indexOf('await this.ensureTroopFormation'), '先隱藏再 await');
+        assert.isTrue(fn.includes('deployHidden = false'), 'finally 解除');
+        assert.isTrue(unit.includes('if (view.deployHidden) { this.applyDeployHidden(view); return; }'), 'refresh 夾進來也維持隱藏');
+        const ft = readFileSync(join(root, 'core', 'systems', 'FloatTextSystem.ts'), 'utf8');
+        assert.isTrue(ft.includes('floatEvictFadeSec()') && ft.includes('.to(fadeSec, { opacity: 0 })'));
+        const act = readFileSync(join(root, 'core', 'systems', 'ActionSystem.ts'), 'utf8');
+        const eff = readFileSync(join(root, 'core', 'systems', 'EffectSystem.ts'), 'utf8');
+        assert.isTrue(act.includes('ctx.targetUnitIds[i]') && eff.includes('floatPositionAnchorKey(position)'));
     });
 
     return suite;

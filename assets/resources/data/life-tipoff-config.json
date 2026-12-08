@@ -1,0 +1,69 @@
+{
+  "schema": "life-tipoff.v1",
+  "_comment": "QLIFE-04（doc_spec_1510，PROG-2-10348）：茶館／酒館打聽線索。數值為 PM 暫定、全可調。lineKey 的 i18n 四語系由實作卡補（本卡只寫規格與資料）。",
+  "places": {
+    "mkt_teahouse": {
+      "kinds": ["routine"],
+      "costSilver": 2,
+      "regularFriendshipMin": 10,
+      "regularFreePerSeason": 3,
+      "baseAccuracy": { "routine": 0.65 },
+      "openBuckets": ["morning", "noon", "evening"],
+      "lineKey": "life.tipoff.line.teahouse"
+    },
+    "mkt_tavern": {
+      "kinds": ["routine", "live"],
+      "costSilver": 3,
+      "regularFriendshipMin": 10,
+      "regularFreePerSeason": 3,
+      "baseAccuracy": { "routine": 0.55, "live": 0.6 },
+      "buyDrink": { "extraSilver": 1, "accuracyBonus": 0.1 },
+      "openBuckets": ["noon", "evening", "night"],
+      "lineKey": "life.tipoff.line.tavern"
+    }
+  },
+  "kinds": {
+    "routine": { "covers": "bucket", "validUntil": "seasonEnd", "minIntelLv": 1 },
+    "live":    { "covers": "nextSlot", "validSlots": 1, "minIntelLv": 2 }
+  },
+  "accuracy": {
+    "friendshipPerTen": 0.03,
+    "friendshipCap": 0.12,
+    "intelPerLevel": 0.04,
+    "trustPerPoint": 0.02,
+    "trustRange": [-3, 3],
+    "min": 0.2,
+    "max": 0.95
+  },
+  "missSplit": { "areaOnly": 0.6, "decoy": 0.4 },
+  "caps": { "perLifeDay": 3, "perSeason": 12, "sameGeneralSameBucketPerDay": 1 },
+  "missCompensation": { "freeAskTokens": 1, "tokenCap": 2 },
+  "trustChange": { "hit": 1, "miss": -1 },
+  "foundCondition": { "sameSceneAsPlayer": true, "minDisplayLv": 3 },
+  "foundReward": {
+    "friendshipAction": "life_tipoff_found",
+    "friendshipDelta": 1,
+    "perGeneralPerSeason": 1,
+    "intel": { "amount": 0.3, "perSeasonCap": 2 }
+  },
+  "encounterActions": [
+    { "id": "talk",   "countsQuota": true,  "framework": "friendship" },
+    { "id": "gift",   "countsQuota": true,  "framework": "inventory", "highlightLikes": true },
+    { "id": "invite", "countsQuota": true,  "framework": "friendship", "createsAppointment": true },
+    { "id": "duel",   "countsQuota": true,  "framework": "friendship" },
+    { "id": "bond",   "countsQuota": false, "framework": "bonding", "needsGate": "bondingFlow" },
+    { "id": "tutor",  "countsQuota": false, "framework": "tutoring", "needsGate": "tutorOpenClass" }
+  ],
+  "contactBook": {
+    "maxNonRetainerContacts": 200,
+    "evict": "lastSeenSeqOldestFirst",
+    "sources": ["friendship_entry", "met_in_life", "retainer", "bonded_or_married", "academy_mate", "tutor_pair"],
+    "habitMemory": { "scenesPerBucket": 2, "decayQuarters": 4 },
+    "strangerLineKey": "life.tipoff.line.stranger"
+  },
+  "questTemplates": [
+    { "id": "find_person",   "titleKey": "life.tipoff.quest.find_person",   "goal": "foundOnce",        "rewardSilver": 5, "rewardIntel": 0.5, "seasonCap": 2 },
+    { "id": "ambush_gift",   "titleKey": "life.tipoff.quest.ambush_gift",   "goal": "giftLikedItem",    "rewardSilver": 8, "rewardFriendship": 2, "seasonCap": 1 },
+    { "id": "routine_watch", "titleKey": "life.tipoff.quest.routine_watch", "goal": "metInRoutineSlot", "rewardSilver": 6, "rewardIntel": 0.5, "seasonCap": 1 }
+  ]
+}

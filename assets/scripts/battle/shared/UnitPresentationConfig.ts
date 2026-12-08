@@ -1,5 +1,7 @@
 import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentationCore';
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
+import type { DenseSquadTuning } from './DenseSquad';
+import { cavalryLookFor } from './TroopAttackProfile';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
 export interface UnitSpineConfig extends UnitPresentationConfig {
@@ -32,6 +34,13 @@ export function squadMemberCount(currentHp: number, maxHp: number, squadSize = S
   if (!(maxHp > 0) || !(currentHp > 0)) return 1;
   return Math.max(1, Math.min(squadSize, Math.ceil(currentHp / maxHp * squadSize)));
 }
+/**
+ * 密集小隊參數（PROG-2-10978）：與鄰隊腳點距離小於 130 像素（約 0.9 格寬）就把隊員站位收到 55%、顯示人數降到 2 人，
+ * 離開後以較慢速度回彈。計算在 DenseSquad.ts（純函式），這裡只放數值。
+ */
+export const DENSE_SQUAD_TUNING: DenseSquadTuning = {
+  overlapDistancePx: 130, crowdedScale: 0.55, crowdedMaxMembers: 2, minMembers: 1, minNeighbors: 1, shrinkPerSec: 3, recoverPerSec: 1.5,
+};
 const clip = (name: string, duration: number, loop = false, fallback?: string): ActionClip => ({ name, duration, loop, ...(fallback ? { fallback } : {}) });
 /**
  * 步態倍率上限（PROG-2-9407）。倍率 1 時 walk 一個週期 0.8 秒、左右腳各一步；
@@ -101,7 +110,7 @@ function pickTier(tiers: number[], ridingTier: number): number | undefined {
 function mountedConfig(cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
   let config = mountedCache.get(cacheKey);
   if (!config) {
-    config = { path, displayScale: 0.12, labelToFoot: 230, footOffset: { x: foot, y: 0 },
+    config = { path, displayScale: 0.22, labelToFoot: 230, footOffset: { x: foot, y: 0 },
       walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror',
       footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, clips, ...(castClip ? { castClip } : {}) };
     mountedCache.set(cacheKey, config);
@@ -176,7 +185,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
 const SOLDIER_ART: Record<string, { name: string; attack: number; bow?: boolean }> = {
   pikeman: { name: 'spear', attack: 1 }, archer: { name: 'bow', attack: 1.2, bow: true },
   shield: { name: 'shield', attack: 0.9 }, infantry: { name: 'infantry', attack: 1 },
-  engineer: { name: 'engineer', attack: 1 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
+  engineer: { name: 'engineer', attack: 1.15 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
   elite_infantry: { name: 'elite_infantry', attack: 1 }, elite_shield: { name: 'elite_shield', attack: 1 },
 };
 /** 虎符卡目錄 id（tacticId）對應的精銳外觀；底兵種不符時不套用。 */
@@ -201,20 +210,28 @@ const CAVALRY_NAME = 'soldier_cavalry_blue';
  * 紅方骨架缺檔時的後備：沿用藍騎兵騎馬骨架、以紅色相乘染色（藍甲會偏暗，只剩輪廓，所以只當後備）。
  */
 export const ENEMY_CAVALRY_TINT = { r: 255, g: 96, b: 96 } as const;
+/**
+ * 敵方步／弓／盾等小兵的陣營底色（QA 11/25；騎兵紅骨架維持不染色，缺檔時才走 ENEMY_CAVALRY_TINT）：長坂坡突圍敵我兵看起來都是綠色，一眼分不出誰是敵人。
+ * 紅色圖集本身就偏紅，這層淡紅相乘是保險：就算美術或載入路徑出錯、敵兵退到別色素材，
+ * 敵方仍偏暖紅、與我方藍／綠色素材區分。只輕壓綠藍通道，不把紅色素材染得過暗。
+ */
+export const ENEMY_TROOP_TINT = { r: 255, g: 170, b: 170 } as const;
 const CAVALRY_RED_NAME = 'soldier_cavalry_red';
 const CAVALRY_RED_MOUNTED_NAME = `${CAVALRY_RED_NAME}__mount_horse_bay`;
 /** 騎乘版骨架檔名（PROG-2-9868）：騎手騎在栗色馬上，動作名稱與舊合成骨架相同；缺圖時退回 CAVALRY_NAME。 */
 const CAVALRY_MOUNTED_NAME = `${CAVALRY_NAME}__mount_horse_bay`;
+/** 騎兵站位（PROG-2-10978）：馬身寬約等於格寬，隊員 y 收到 ±14、x 收到 24～36，三騎幾乎都在自己格內，相鄰格不再互蓋。 */
 const CAVALRY_SQUAD_SLOTS: ReadonlyArray<{ x: number; y: number; phase: number }> = [
-  { x: 30, y: 24, phase: 0.35 },
-  { x: 48, y: -22, phase: 0.7 },
+  { x: 24, y: 14, phase: 0.35 },
+  { x: 36, y: -14, phase: 0.7 },
 ];
 function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir = CAVALRY_NAME, mountedName = CAVALRY_MOUNTED_NAME): UnitSpineConfig {
   const skeleton = mounted ? mountedName : dir;
   const cacheKey = `${dir}/${skeleton}${tint ? `#${tint.r},${tint.g},${tint.b}` : ''}`;
   const cached = soldierCache.get(cacheKey);
   if (cached) return cached;
-  const config: UnitSpineConfig = { path: `spine/soldiers/${dir}/${skeleton}`, displayScale: 0.1, labelToFoot: 150, footOffset: { x: 0, y: 0 },
+  // 使用者 12/02 裁決選 B：騎兵小兵放大到 0.17（騎馬武將 0.22 已於 #2976 放大）。
+  const config: UnitSpineConfig = { path: `spine/soldiers/${dir}/${skeleton}`, displayScale: 0.17, labelToFoot: 150, footOffset: { x: 0, y: 0 },
     walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', squad: CAVALRY_SQUAD_SLOTS,
     footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, ...(tint ? { tint } : {}),
     clips: {
@@ -226,20 +243,35 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
 }
 /** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵目前只有我方藍色版。 */
 export function troopSpineConfig(troop: string, isEnemy = false, tallyTemplateId?: string | null): UnitSpineConfig {
-  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig();
+  // PROG-2-11072：騎兵系（虎符模板）我方依 troop-attack-profiles.json 的 cavalryLooks 染色；共用同一副骨架，不另載素材。敵方是紅骨架，不再疊色。
+  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig(true, cavalryLookFor(tallyTemplateId)?.tint);
   const elite = tallyTemplateId ? ELITE_ART[tallyTemplateId] : undefined;
   const key = elite && elite.troop === troop ? elite.art : SOLDIER_ART[troop] ? troop : 'pikeman';
   const art = SOLDIER_ART[key];
   const name = `soldier_${art.name}_${isEnemy ? 'red' : 'blue'}`;
   const cached = soldierCache.get(name);
   if (cached) return cached;
-  const config: UnitSpineConfig = { path: `spine/soldiers/${name}/${name}`, displayScale: 0.18, labelToFoot: 110, footOffset: { x: 4, y: 0 },
+  const config: UnitSpineConfig = { path: `spine/soldiers/${name}/${name}`, displayScale: 0.18, ...(isEnemy ? { tint: ENEMY_TROOP_TINT } : {}), labelToFoot: 110, footOffset: { x: 4, y: 0 },
     // walkGroundSpeed 由 walk 骨架估算：踩地腳 foot_f 在 0～0.4 秒、foot_n 在 0.4～0.8 秒各向後掃 40 骨架單位，
     // 身體每步前進 40 單位 / 0.4 秒 = 100 單位/秒，與原值相同，不需調整。
     walkGroundSpeed: 100, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: art.bow ? undefined : 'hand_mirror', squad: SOLDIER_SQUAD_SLOTS,
     clips: clips('soldier', art.attack) };
   soldierCache.set(name, config);
   return config;
+}
+/**
+ * 戰前要預載 Spine 的兵種清單（PROG-2-10078）：敵方取 AI 可用兵種池，我方取手牌虎符（含精銳外觀的模板 id）。
+ * 相同素材路徑只留一筆，所以兩邊都有的兵種仍會各載自己的藍／紅版本。
+ */
+export function battleTroopPreloadList(enemyTroops: ReadonlyArray<string>,
+  playerCards: ReadonlyArray<{ unitType?: string | null; tacticId?: string | null }>): Array<{ troop: string; isEnemy: boolean; tallyTemplateId: string | null }> {
+  const out = new Map<string, { troop: string; isEnemy: boolean; tallyTemplateId: string | null }>();
+  const add = (troop: string, isEnemy: boolean, tallyTemplateId: string | null): void => {
+    out.set(troopSpineConfig(troop, isEnemy, tallyTemplateId).path, { troop, isEnemy, tallyTemplateId });
+  };
+  for (const troop of enemyTroops) add(troop, true, null);
+  for (const card of playerCards) if (card.unitType) add(card.unitType.trim().toLowerCase(), false, card.tacticId ?? null);
+  return Array.from(out.values());
 }
 /**
  * 兵種素材載不起來時逐層退回：精銳外觀 → 兵種外觀 → 槍兵／弓兵。
@@ -254,6 +286,36 @@ export function troopSpineConfigWithFallback(troop: string, isEnemy: boolean, ta
     troopSpineConfig(troop === 'archer' ? 'archer' : 'pikeman', isEnemy)];
   return candidates.find(config => !hasFailed(config.path)) ?? candidates[candidates.length - 1];
 }
+
+interface TroopSpineCacheSlot { isEnemy: boolean; template: string | null; failedVersion: number; config: UnitSpineConfig }
+
+/**
+ * troopSpineConfigWithFallback 的結果快取（PROG-2-10155）：lateUpdate 每幀每單位都要查，原本每次建 4～6 份設定物件。
+ * 兵種／陣營／模板相同且「載不起來的素材數」沒變，後備選擇就不會變，直接回上次的設定物件。
+ */
+export class TroopSpineConfigCache {
+  private readonly byTroop = new Map<string, TroopSpineCacheSlot[]>();
+
+  public get(troop: string, isEnemy: boolean, tallyTemplateId: string | null | undefined, failedVersion: number,
+    hasFailed: (path: string) => boolean): UnitSpineConfig {
+    const template = tallyTemplateId ?? null;
+    let slots = this.byTroop.get(troop);
+    if (!slots) { slots = []; this.byTroop.set(troop, slots); }
+    for (const slot of slots) {
+      if (slot.isEnemy === isEnemy && slot.template === template) {
+        if (slot.failedVersion !== failedVersion) {
+          slot.config = troopSpineConfigWithFallback(troop, isEnemy, template, hasFailed);
+          slot.failedVersion = failedVersion;
+        }
+        return slot.config;
+      }
+    }
+    const config = troopSpineConfigWithFallback(troop, isEnemy, template, hasFailed);
+    slots.push({ isEnemy, template, failedVersion, config });
+    return config;
+  }
+}
+
 /**
  * 小兵依兵種（弓／其餘）與陣營選素材：我方藍、敵方紅，戰場上一眼分得出敵我。
  * 紅色版由藍色圖集換色產生（見 tools_node/battle-chibi/），骨架與動作和藍色版共用。

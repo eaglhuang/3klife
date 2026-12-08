@@ -20,12 +20,33 @@ export interface OnboardingDeps {
     state: () => OnboardingState;
     /** 正式環境接 GameSession.acknowledgeOnboarding */
     acknowledge: (segmentId: 'fate' | 'growth' | 'legacy') => Promise<OnboardingResult>;
+    /** 文字翻譯（正式環境接 services().i18n.t）；未提供或缺鍵時回退繁中原文。 */
+    t?: (key: string) => string;
 }
 
+/** label／text 為繁中後備；畫面實際文字走 labelKey／textKey（ui.onboarding.*，四語系）。 */
 export const ONBOARDING_ACTIONS = {
-    fate: { target: 'ResourceBar', label: '資源列', text: '右上資源列：金是黃金，用於日常養成；玉是玉璧，用於召喚與購物；糧供出征部署；兵是城池可用兵力。數量以畫面即時顯示為準。' },
-    growth: { target: 'btnCatSortie', label: '出征', text: '下方「出征」開啟出征選單；先看戰前偵查與推薦對策，再選戰鬥。首次請選需要棋盤操作的戰鬥，學習部署、推進與奧義。' },
-    legacy: { target: 'btnCatGenerals', label: '武將', text: '下方「武將」查看名冊；選主將後可看「技」的戰法與「命」的血統。完成本頁後，從「出征」開始第一戰。' },
+    fate: {
+        target: 'ResourceBar',
+        labelKey: 'ui.onboarding.fate.label',
+        textKey: 'ui.onboarding.fate.action',
+        label: '資源列',
+        text: '右上資源列：金是黃金，用於日常養成；銀兩是家族私房錢，養家與子嗣開銷用；玉是玉璧，用於召喚與購物；糧供出征部署；兵是城池可用兵力。數量以畫面即時顯示為準。',
+    },
+    growth: {
+        target: 'btnCatSortie',
+        labelKey: 'ui.onboarding.growth.label',
+        textKey: 'ui.onboarding.growth.action',
+        label: '出征',
+        text: '下方「出征」開啟出征選單；先看戰前偵查與推薦對策，再選戰鬥。首次請選需要棋盤操作的戰鬥，學習部署、推進與奧義。',
+    },
+    legacy: {
+        target: 'btnCatGenerals',
+        labelKey: 'ui.onboarding.legacy.label',
+        textKey: 'ui.onboarding.legacy.action',
+        label: '武將',
+        text: '下方「武將」查看名冊；選主將後可看「技」的戰法與「命」的血統。完成本頁後，從「出征」開始第一戰。',
+    },
 } as const;
 
 export class OnboardingFlowController {
@@ -45,19 +66,26 @@ export class OnboardingFlowController {
         return result.ok ? result : null;
     }
 
+    /** 翻譯鍵缺席或未注入時回退繁中原文 */
+    private tr(key: string, fallback: string): string {
+        const value = this._deps.t?.(key);
+        return value && value !== key ? value : fallback;
+    }
+
     /** 扁平 view：key 與 onboarding-tutorial-main.json 的節點 id 一一對應 */
     public getFlowView(): FlowViewState {
         const state = this._deps.state();
         const segment = currentOnboardingSegment(state);
         const total = ONBOARDING_SEGMENTS.length;
         const shown = Math.min(state.nextIndex + 1, total);
+        const action = segment ? ONBOARDING_ACTIONS[segment.id] : null;
         return {
             texts: {
-                tutorialText: segment ? segment.text : '',
-                tutorialAction: segment ? ONBOARDING_ACTIONS[segment.id].text : '',
-                tutorialPointer: segment ? `▲ ${ONBOARDING_ACTIONS[segment.id].label}` : '',
+                tutorialText: segment ? this.tr(segment.key, segment.text) : '',
+                tutorialAction: action ? this.tr(action.textKey, action.text) : '',
+                tutorialPointer: action ? `▲ ${this.tr(action.labelKey, action.label)}` : '',
                 tutorialStep: segment ? `${shown} / ${total}` : '',
-                btnNextTutorialLabel: shown >= total ? '開始遊戲' : '下一步',
+                btnNextTutorialLabel: shown >= total ? this.tr('ui.onboarding.start', '開始遊戲') : this.tr('ui.onboarding.next', '下一步'),
             },
             actives: {
                 tutorialCard: segment !== null,

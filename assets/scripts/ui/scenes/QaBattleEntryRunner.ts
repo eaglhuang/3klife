@@ -56,7 +56,10 @@ export interface QaBattleEntryDeps {
  */
 export async function prepareBattleGlobals(): Promise<void> {
     try {
-        await services().i18n.setLocale(services().i18n.locale);
+        // 網址 battleLang=zh-TW|zh-CN|en|ja：直進戰場時指定語系，驗四語系文字用（PROG-2-10576）
+        const battleLang = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('battleLang') : null;
+        const locale = (battleLang === 'zh-TW' || battleLang === 'zh-CN' || battleLang === 'en' || battleLang === 'ja') ? battleLang : services().i18n.locale;
+        await services().i18n.setLocale(locale);
     } catch (error) {
         UCUFLogger.warn(LogCategory.LIFECYCLE, '[QaBattleEntry] 語系字串載入失敗', error);
     }

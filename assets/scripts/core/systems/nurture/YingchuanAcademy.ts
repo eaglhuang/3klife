@@ -12,11 +12,14 @@
  * - 教官（§7.2）：入學時以 assignYingchuanMentors 指派至多 3 位；清談每打出一張同系牌好感 +15，
  *   滿 100 後於下一場清談觸發【七日清談頓悟】，專屬戰法 100% 寫入靈感庫；弱冠禮候選優先列出靈感。
  * - 經典事件（§8）：第 3、10、15、22、33 回合依條件觸發，玩家以 EVENT:A／EVENT:B 抉擇，完成前不得訓練。
+ * - 每回合教官站哪一課、同格與彩圈加成在 AcademyCourseStation（PROG-2-11258），本檔只管清談與事件。
  * - 規格未給的數字（牌品機率、清談成長換算、評審線、清談精力、事件機率）集中在 YINGCHUAN_TUNING（暫定）。
  *
  * Unity 對照：像掛在 AcademyTrainingEngine 上的一個 Strategy 物件，狀態存在快照的 gimmickStatePayload。
  */
 import { ACADEMY_GENERIC_RITE_OPTIONS, addAcademyStatCapped } from './AcademyTrainingEngine';
+import type { AcademyMentorRarity } from './AcademyCoursePlacement';
+import { ACADEMY_MENTOR_TRAINING, normalizeAcademyMentorTrainingConfig } from './AcademyCourseStation';
 import {
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
@@ -65,6 +68,10 @@ export interface YingchuanGimmickState {
     fameEarned: number;
 }
 
+/** 教官站位設定的解析與數值移到 AcademyCourseStation（PROG-2-11258），這裡沿用舊名匯出 */
+export { normalizeAcademyMentorTrainingConfig };
+export const YINGCHUAN_MENTOR_TRAINING = ACADEMY_MENTOR_TRAINING;
+
 export interface YingchuanMentorDef {
     generalId: string;
     name: string;
@@ -72,6 +79,10 @@ export interface YingchuanMentorDef {
     signatureTactic: string;
     /** 入學時的起始羈絆（先祖血親教官 50，見 GenerationalLegacy）；未給為 0 */
     initialBond?: number;
+    /** 專長課（PROG-2-11258）；未給時依 academy-course-placement.json 或系別推定 */
+    specialty?: AcademyStatKey;
+    /** 稀有度，影響同堂加成；未給為 R */
+    rarity?: AcademyMentorRarity;
 }
 
 export interface YingchuanMentorSlot extends YingchuanMentorDef {
@@ -302,7 +313,8 @@ export function assignYingchuanMentors(state: AcademyStateSnapshot, mentors: rea
     if (mentors.length > slots) throw new Error(`教官至多 ${slots} 位`);
     if (new Set(mentors.map((m) => m.generalId)).size !== mentors.length) throw new Error('教官不可重複');
     const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
-    yingchuanStateOf(next).mentors = mentors.map((m) => ({ ...m, bond: Math.min(YINGCHUAN_BOND_MAX, Math.max(0, m.initialBond ?? 0)), epiphanyDone: false }));
+    const g = yingchuanStateOf(next);
+    g.mentors = mentors.map((m) => ({ ...m, bond: Math.min(YINGCHUAN_BOND_MAX, Math.max(0, m.initialBond ?? 0)), epiphanyDone: false }));
     return next;
 }
 

@@ -11,6 +11,34 @@ import {
     RESULT_SECTION_TITLE,
     splitResultRow,
 } from '../assets/scripts/shared/ResultDetailSections';
+import { formatPerformance } from '../assets/scripts/core/systems/BattleRecordStats';
+import { formatSortieSummary } from '../assets/scripts/core/systems/SortieDeploy';
+import { formatAftermathLines } from '../assets/scripts/core/systems/BattleAftermath';
+import { fillTemplate, type LineTranslate } from '../assets/scripts/core/systems/LineTranslate';
+
+/** 讀四語系字串檔；缺鍵時回傳繁中原文（與 UI 端的退回規則一致） */
+function dictOf(locale: string): Record<string, string> {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/i18n', `${locale}.json`), 'utf8')) as Record<string, string>;
+}
+function lineTranslateOf(dict: Record<string, string>): LineTranslate {
+    return (key, zhTemplate, ...args) => fillTemplate(dict[key] ?? zhTemplate, args);
+}
+const SETTLE_PERF = { kills: 3, damageDealt: 120, damageTaken: 40, healingDone: 10 };
+const SETTLE_SORTIE = {
+    poolMax: 3000, returnedTroops: 2300, lostTroops: 700, foodSpent: 42, cityTroopsBefore: 3000, cityTroopsAfter: 2300,
+    recruitRegen: 750, turnsToRecover: 3, tallyReports: [{ name: '虎豹騎', deployedTroops: 1200, returnedTroops: 1200, lostTroops: 0, expGain: 5 }],
+} as const;
+const SETTLE_LEDGER = {
+    outcome: 'loss', food: 30, foodTruncated: 5, gold: 20, goldTruncated: 3, generalExp: 40, lostTroops: 35,
+    noviceProtectionReduced: 4, woundedSent: 12, woundedRecoveryPercent: 30, loot: [{ itemId: 'wood', quantity: 2 }], morale: -3, populationLost: 100,
+} as const;
+function settleLinesOf(tr: LineTranslate): string[] {
+    return [
+        formatPerformance(SETTLE_PERF as never, 7, tr),
+        ...formatSortieSummary(SETTLE_SORTIE as never, tr),
+        ...formatAftermathLines(SETTLE_LEDGER as never, tr),
+    ];
+}
 
 /** 瓦口隘時限勝利的實際結算明細（第一行勝負說明之後的部分） */
 const WAKOU_LINES = [
@@ -80,6 +108,30 @@ export function createResultDetailSectionsSuite(): TestSuite {
         assert.isTrue(layout.includes('"popup.label.verdict"'));
         const popup = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/ResultPopupComposite.ts'), 'utf8');
         assert.isTrue(popup.includes('this._renderDetails(detailLines)'));
+    });
+
+    suite.test('譯文欄名：en／ja 行首整段當欄名（不受 8 字上限），戰績／兵力／獎勵各行切對', () => {
+        for (const locale of ['en', 'ja']) {
+            const dict = dictOf(locale);
+            const sections = buildResultSections(settleLinesOf(lineTranslateOf(dict)), (key, zh) => dict[key] ?? zh);
+            const rowsOf = (id: string) => sections.find((sec) => sec.id === id)?.rows ?? [];
+            const keysOf = (id: string) => rowsOf(id).map((row) => row.key);
+            assert.isTrue(keysOf('battle').includes(dict['settle.head.battle']), `${locale} battle key`);
+            assert.isTrue(keysOf('troops').includes(dict['settle.head.pool']), `${locale} pool key`);
+            assert.isTrue(keysOf('troops').includes(dict['settle.head.city']), `${locale} city key`);
+            assert.isTrue(keysOf('troops').includes(dict['settle.head.refund']), `${locale} refund key`);
+            assert.isTrue(keysOf('troops').includes(dict['settle.head.wounded']), `${locale} wounded key`);
+            assert.isTrue(keysOf('rewards').includes(dict['settle.aft.head.loss']), `${locale} loss head key`);
+            assert.isTrue(keysOf('rewards').includes(dict['settle.head.loot']), `${locale} loot key`);
+            for (const row of [...rowsOf('battle'), ...rowsOf('troops')]) assert.isTrue(row.key.length > 0 && !row.key.includes('｜'), `${locale} row ${row.key}`);
+        }
+    });
+
+    suite.test('譯文欄名：zh-TW 分區與拆欄與不傳翻譯器完全相同（繁中輸出不變）', () => {
+        const dict = dictOf('zh-TW');
+        const lines = settleLinesOf(lineTranslateOf(dict));
+        assert.equals(JSON.stringify(buildResultSections(lines)), JSON.stringify(buildResultSections(lines, (key, zh) => dict[key] ?? zh)));
+        assert.equals('本場戰績', splitResultRow('本場戰績：斬敵 3｜傷害 120', ['本場戰績']).key === '本場戰績' ? '本場戰績' : 'miss');
     });
 
     return suite;

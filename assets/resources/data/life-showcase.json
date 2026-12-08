@@ -1,0 +1,64 @@
+{
+  "schema": "life-showcase.v1",
+  "_comment": "QLIFE-05。市井風雲榜、展示櫃位、半成品、傳家寶、年末說書。數值 PM 暫定。",
+  "submitPerSeason": 2,
+  "aiEntries": 8,
+  "topN": 5,
+  "rankFame": [
+    40,
+    25,
+    15,
+    8,
+    4
+  ],
+  "score": {
+    "quality": {
+      "rough": 2,
+      "good": 8,
+      "fine": 18,
+      "heirloom": 30
+    },
+    "rarity": {
+      "common": 0,
+      "rare": 5,
+      "legend": 12
+    },
+    "firstFinder": 6,
+    "heirloomGen": 2,
+    "namedBonus": {
+      "custom": 1,
+      "engraved": 2
+    },
+    "namedBonusMax": 3
+  },
+  "showcaseSlots": {
+    "base": 1,
+    "max": 4,
+    "topThreeMilestones": [
+      3,
+      8,
+      15
+    ]
+  },
+  "boardHistorySeasons": 8,
+  "wipSlotMax": 3,
+  "heirloomMax": 5,
+  "worksMax": 200,
+  "heirloomChainShow": 5,
+  "storyBeats": {
+    "min": 3,
+    "max": 5,
+    "pool": [
+      "firstRecipe",
+      "rarestAffix",
+      "funniestJunk",
+      "longestRelay",
+      "mostQuirks",
+      "heirloomGen"
+    ],
+    "scene": "mkt_story",
+    "shySymbol": "S30",
+    "oncePerYear": true
+  },
+  "aiEntryRivalFamily": true
+}

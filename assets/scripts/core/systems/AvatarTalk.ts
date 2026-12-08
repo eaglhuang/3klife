@@ -41,9 +41,16 @@ export interface AvatarTalkCooldown {
 
 export type AvatarTalkResult = AvatarTalkLine | AvatarTalkCooldown;
 
+/** 大廳武將小人情境（與 LobbyLineService 的情境相同） */
+export type AvatarTalkSituation = 'greet' | 'idle' | 'happy' | 'tired' | 'gift_thanks';
+
 export interface AvatarTalkDeps {
     /** 大廳台詞接口；尚未建立時回 null，直接走保底 */
     provider: () => LobbyDialogueProvider | null;
+    /** 大廳武將小人情境台詞（PROG-2-11230）；情境檔未載入或武將無句時回 null，改走底稿 */
+    situationLine?: (generalId: string, situation: AvatarTalkSituation, lastLineId: string | null) => { text: string; lineId: string } | null;
+    /** 換季／節慶當天的應景句（PROG-2-11273）；非應景日或檔未載入回 null，改走情境句 */
+    festiveLine?: (generalId: string, lastLineId: string | null) => { text: string; lineId: string } | null;
     /** 本機 AI 台詞快取查詢；沒有回 null */
     cacheLine: (generalId: string) => NpcDialogueRecord | null;
     friendship: (generalId: string) => number;
@@ -60,12 +67,16 @@ export class AvatarTalkPicker {
     constructor(private readonly _deps: AvatarTalkDeps) {}
 
     /** 點一次頭像：回一句台詞；極短間隔的重複點擊回 cooldown。永遠不會回空文字。 */
-    public speak(generalId: string): AvatarTalkResult {
+    public speak(generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
         const now = this._deps.nowMs();
         const last = this._last.get(generalId);
         if (last && now - last.atMs >= 0 && now - last.atMs < AVATAR_TALK_COOLDOWN_MS) return { kind: 'cooldown' };
         const lastId = last?.lineId ?? null;
-        const line = this._fromCache(generalId, lastId) ?? this._fromBook(generalId, lastId) ?? this._fromGeneric(lastId);
+        const line = this._fromCache(generalId, lastId)
+            ?? this._fromFestive(generalId, lastId)
+            ?? this._fromSituation(generalId, situation, lastId)
+            ?? this._fromBook(generalId, lastId)
+            ?? this._fromGeneric(lastId);
         this._last.set(generalId, { lineId: line.lineId, atMs: now });
         return line;
     }
@@ -83,6 +94,18 @@ export class AvatarTalkPicker {
         // 上一句剛說過這句 AI 台詞：這次換底稿句，輪流說才不會連點一直同一句
         if (lineId === lastId) return null;
         return { kind: 'line', text, source: 'cache', lineId };
+    }
+
+    private _fromFestive(generalId: string, lastId: string | null): AvatarTalkLine | null {
+        const pick = this._deps.festiveLine?.(generalId, lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
+    }
+
+    private _fromSituation(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {
+        const pick = this._deps.situationLine?.(generalId, situation, lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
     }
 
     private _fromBook(generalId: string, lastId: string | null): AvatarTalkLine | null {
@@ -133,6 +156,11 @@ export interface CenterRect {
     height: number;
 }
 
+/** 兩個中心矩形是否相交（泡泡擺位與事後檢查共用） */
+export function rectsOverlap(a: CenterRect, b: CenterRect): boolean {
+    return overlapArea(a, b) > 0;
+}
+
 function overlapArea(a: CenterRect, b: CenterRect): number {
     const w = Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2);
     const h = Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2);
@@ -155,13 +183,16 @@ export function layoutAvatarBubble(input: {
     margin: number;
     /** 不要壓住的按鈕範圍（已排除包含頭像的整列／整面板按鈕） */
     avoid?: readonly CenterRect[];
+    /** 泡泡左側保留給說話武將 Q 頭的寬度（沒有頭像就是 0） */
+    leadingPx?: number;
 }): BubbleRect {
     const { fontSize, padding, margin, anchor } = input;
-    const innerMax = Math.max(fontSize, input.maxWidth - padding * 2);
+    const leading = Math.max(0, input.leadingPx ?? 0);
+    const innerMax = Math.max(fontSize, input.maxWidth - padding * 2 - leading);
     const charsPerLine = Math.max(1, Math.floor(innerMax / fontSize));
     const lines = Math.max(1, Math.ceil(input.textLength / charsPerLine));
     const textWidth = Math.min(innerMax, input.textLength * fontSize);
-    const width = Math.min(input.canvasWidth - margin * 2, Math.max(fontSize * 4, textWidth) + padding * 2);
+    const width = Math.min(input.canvasWidth - margin * 2, Math.max(fontSize * 4, textWidth) + padding * 2 + leading);
     const height = lines * Math.round(fontSize * 1.3) + padding * 2;
     const halfW = input.canvasWidth / 2;
     const halfH = input.canvasHeight / 2;
@@ -173,6 +204,9 @@ export function layoutAvatarBubble(input: {
         { side: 'below', x: anchor.x, y: anchor.y - anchor.height / 2 - gap - height / 2 },
         { side: 'right', x: anchor.x + anchor.width / 2 + gap + width / 2, y: anchor.y },
         { side: 'left', x: anchor.x - anchor.width / 2 - gap - width / 2, y: anchor.y },
+        // 保底：畫面頂端、頭像水平位置（四邊都壓到操作列時，貼頂邊一定比壓住主按鈕好）
+        { side: 'above', x: anchor.x, y: halfH },
+        { side: 'above', x: 0, y: halfH },
     ];
     let best: BubbleRect | null = null;
     let bestScore = Infinity;
@@ -180,8 +214,9 @@ export function layoutAvatarBubble(input: {
         const rect: CenterRect = { x: clampX(candidate.x), y: clampY(candidate.y), width, height };
         let overlap = 0;
         for (const box of input.avoid ?? []) overlap += overlapArea(rect, box);
-        // 蓋住頭像本身比壓到按鈕更糟（被點的人要看得到）
-        const score = overlap + overlapArea(rect, anchor) * 4;
+        // 頭像本身也盡量不蓋（被點的人要看得到），但權重低於按鈕
+        // 壓到按鈕（主要操作列）比蓋到頭像更糟，權重更高
+        const score = overlap * 20 + overlapArea(rect, anchor) * 4;
         if (score < bestScore) {
             bestScore = score;
             best = { ...rect, side: candidate.side, overlap };

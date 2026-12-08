@@ -515,6 +515,14 @@ export class GeneralDetailChromePresenter {
     }
 
 
+    /** 依節點名顯示／隱藏按鈕（人物頁 < > 翻頁鈕沒有可翻清單時隱藏）。 */
+    public setButtonVisibleByNodeName(nodeName: string, visible: boolean): void {
+        const button = this.host.binder()?.getButton(nodeName);
+        if (button) {
+            button.node.active = visible;
+        }
+    }
+
     public setOptionalLabel(path: string, text: string): void {
         const label = this.host.findNode(path)?.getComponent(Label);
         if (label) {

@@ -22,7 +22,13 @@
 | hoof_gallop.wav | `"hoof_gallop"` | 騎兵攻擊馬蹄聲（22.05kHz 單聲道、約 0.58 秒；署名見文末「第三方音效授權」） | ✅ 使用中 | `BattleAudio.ts` `unitAttackPrimary`（PROG-2-9580） |
 | hit_light.wav / hit_heavy.wav / hit_block.wav / hit_lethal.wav | `"hit_light"` 等 | 受擊分層變調版本（PROG-2-9729）：由 hurt／shield／bite 重取樣（22.05kHz 單聲道），規則見 `data/battle-audio-layers.json` | ✅ 使用中 | `BattleAudioLayers.ts`；產生腳本 `tools_node/gen-audio-variants.js` |
 | footstep_light.wav / footstep_heavy.wav / footstep_hoof.wav | `"footstep_light"` 等 | 分兵種腳步變調版本（PROG-2-9729）：由 footstep／hoof_gallop 重取樣；馬蹄沿用 hoof_gallop 的 CC-BY 署名（見文末） | ✅ 使用中 | `BattleAudio.ts` `playBattleFootstep` |
+| cc0_block_metal_bright.ogg | `"cc0_block_metal_bright"` | 格擋音（PROG-2-10077，Kenney impactMetal_light_001，CC0），`cc0Clips.hit_block` 指向它；cc0_hit_metal 保留 | ✅ 使用中 | `BattleAudioLayers.ts` |
 | cc0_hit_metal.ogg / cc0_hit_flesh.ogg / cc0_hoof_single.wav | `"cc0_hit_metal"` 等 | CC0 外部素材（PROG-2-9732）：金屬擊打取代 hit_block、肉體悶擊取代 hit_heavy、單拍馬蹄取代 footstep_hoof；`battle-audio-layers.json` 的 `clipSource` 設 `cc0`（預設）使用，設 `pitched` 回到變調代用版。授權見 `clips/LICENSES-cc0.md` | ✅ 使用中 | `BattleAudioLayers.ts` `resolveClipName` |
+| ult_c_charge.ogg / ult_c_burst.ogg / ult_c_tail.ogg | `"ult_c_charge"` 等 | 奧義 C 組（PROG-2-10081，使用者 11/26 試聽選定）：蓄力 Woosh、爆發 war horn、收尾 War Horn Dark Cinematic，皆 Freesound CC0，已裁短轉單聲道 ogg；授權見 `clips/LICENSES-cc0.md` | ✅ 使用中 | `cutinSupport.ts` `CUTIN_SFX_FALLBACK`（whoosh／roar）、`CUTIN_ULT_TAIL_CLIP`；`UltCutinDirector` 分鏡音效 |
+| sfx_atk_blade／sfx_atk_thrust／sfx_atk_bow／sfx_atk_arrow_whoosh／sfx_atk_shield／sfx_atk_charge .ogg | `"sfx_atk_*"` | 小兵出手音，依兵種（劈砍／槍刺／箭／盾擊／騎兵衝鋒）分檔（PROG-2-10134）；Freesound CC0，授權見 `clips/LICENSES-cc0.md` | ✅ 使用中 | `BattleAudio.ts` `playBattleAudio`（`pickUnitAttackSfx`），設定 `data/battle-audio-layers.json` 的 `attack` |
+| sfx_hit_blade／sfx_hit_pierce／sfx_hit_arrow／sfx_hit_clash／sfx_hit_wood／sfx_hit_body_a／sfx_hit_body_b .ogg | `"sfx_hit_*"` | 小兵受擊音，輕擊依攻擊方式分檔、重擊與擋下擴充（PROG-2-10134）；Freesound CC0 | ✅ 使用中 | `BattleUIBridge.ts` `_scheduleBattleUnitHitFeedback`（`pickHitSfx` 的 `byStyle`） |
+| tactic_fire／tactic_water／tactic_wind／tactic_heal／tactic_haste／tactic_morale／tactic_stun .ogg | `"tactic_*"` | 戰法分組特效音效（PROG-2-10190）：火＝點燃爆燃、水＝瀑布急流、風＝強風呼嘯、回復＝風鈴上行、加速＝咻、鼓舞＝三擊戰鼓、控制＝悶響鐵鍊落鎖；BigSoundBank CC0，已裁切轉單聲道 ogg；授權與來源見 `clips/LICENSES-cc0.md` | ✅ 使用中 | `BattleUIBridge.ts` `_presentGeneralSkillUsed` → `BattleAudio.ts` `playTacticSfx`（`battle-audio-layers.json` 的 `tactic` 區塊） |
+| tactic_heal_sparkle／tactic_splash_a／tactic_splash_b .ogg | `"tactic_*"` 疊層 | 戰法額外疊層（PROG-2-10215）：回復閃光風鈴（每次施放 2～3 聲）、水淹水花（每次施放 3～5 聲）；tactic_heal／tactic_water 同卡改為多層混音版（回復 1.7 秒、水淹 2.4 秒）；全由既有 CC0 素材＋程式合成混成，見 `clips/LICENSES-cc0.md` | ✅ 使用中 | `BattleAudio.ts` `playTacticSfx`（`battle-audio-layers.json` 的 `tactic.layers`） |
 | heal.mp3 | `"heal"` | 治療 | 🚧 WIP | — |
 | hurt.mp3 | `"hurt"` | 受擊 | 🚧 WIP | — |
 | laser.mp3 | `"laser"` | 雷射 | 🚧 WIP | — |
@@ -45,7 +51,9 @@
 
 | 檔名 | 使用場景 | 使用狀態 |
 |------|---------|---------|
-| _(尚未加入 BGM)_ | — | — |
+| bgm_battle_start.ogg | 戰場開戰段（號角＋戰鼓前奏，淡入，不循環）；PROG-2-10134，多個 Freesound CC0 素材混成，授權見 `clips/LICENSES-cc0.md` | ✅ 使用中（`BattleBgm.ts`，由 `BattleScene` 開戰呼叫） |
+| bgm_battle_tense.ogg | 戰場緊張段（戰鼓循環，開戰段尾端交叉淡入） | ✅ 使用中 |
+| bgm_battle_victory.ogg／bgm_battle_defeat.ogg | 戰場結束勝利號角／敗北短曲（交叉淡入，不循環）；平手淡出、離開戰場停止 | ✅ 使用中 |
 
 ---
 

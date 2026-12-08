@@ -56,7 +56,7 @@ export function createHallStringsSuite(): TestSuite {
         const zhTW = loadLocale('zh-TW');
         assert.equals('幕府大廳', zhTW.UI_HALL_TITLE);
         assert.equals('情報度：{0}%', zhTW.UI_HALL_TASK_INTEL_LABEL);
-        assert.equals('AI 委任', zhTW.UI_HALL_TASK_AI_ASSIGN);
+        assert.equals('委任', zhTW.UI_HALL_TASK_AI_ASSIGN);
         assert.equals('此處為幕府議事之所，軍務、內政、天下大勢皆匯於此。', zhTW.UI_HALL_SCRIPT_FIRST_VISIT);
         assert.equals('消耗城市兵源 {0}', zhTW.UI_HALL_COST_TROOPS);
     });

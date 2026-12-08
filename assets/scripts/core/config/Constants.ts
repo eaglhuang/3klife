@@ -141,6 +141,15 @@ export const GAME_CONFIG = {
    */
   tutorialEnemyGeneralHpRatio: 0.3,
   /**
+   * 首戰教學戰：開場預設戰場倍速（1 | 2），玩家可按控制列速度鈕切回 x1（總PM 2026-11-26 裁決，PROG-2-10072）。
+   * 只動戰場時間倍率，不改規則與結算；一般戰鬥維持 x1。
+   */
+  tutorialDefaultBattleSpeed: 2 as 1 | 2,
+  /** 首戰教學戰：敵方子回合開始前「敵軍思考」前置秒數（一般戰鬥 2.0，見 BATTLE_TURN_FLOW_TIMING；僅限首戰，總PM 2026-11-26 裁決） */
+  tutorialEnemyThinkingLeadInSec: 1.0,
+  /** 首戰教學戰：子回合邏輯跑完後等待戰鬥視覺佇列的最少秒數（一般戰鬥 2.3；僅限首戰） */
+  tutorialPostSubturnVisualBufferSec: 1.2,
+  /**
    * 首戰教學戰：出征軍勢至少補到這個數，補上的兵力不扣城市兵源。
    * 原因：首戰軍勢 3000 只夠派 5 隊，第 3 回合起玩家無兵可派；8000 又能派到 12 隊，敵軍全場只有 6 隊，幾乎沒有戰損。
    * 5000 大約派到第 4 回合共 7～8 隊，後半段要靠場上部隊、計謀與奧義（總PM 2026-11-17 裁決，PROG-2-9334）。
@@ -216,6 +225,8 @@ export const TROOP_DEPLOY_COST: Record<TroopType, number> = {
 export const SP_PER_KILL = 20;
 
 export const WEAK_ATTACK_MULTIPLIER = 0.7;
+/** 恐懼（PROG-2-10253）：被恐懼單位的攻擊傷害倍率；與虛弱同時存在時相乘 */
+export const FEAR_ATTACK_MULTIPLIER = 0.8;
 
 
 export const EVENT_NAMES = {
@@ -234,6 +245,8 @@ export const EVENT_NAMES = {
   UnitAttackMissed:  "unit-attack-missed",
   /** 史實合攻觸發（KIN-09 演出）：payload { attackerId, helperId, targetId }，於追加傷害前發出 */
   KinComboAttack:    "kin-combo-attack-triggered",
+  /** 生死相隨（PROG-2-10204）：戰友／義兄弟相鄰，致命傷害時援護者介入。payload { rescuedId, helperId, rescuedName, helperName, sharedDamage, lane, depth } */
+  KinRescue:         "kin-rescue-triggered",
   UnitDied:          "unit-died",
   UnitMoved:         "unit-moved",
   UnitHealed:        "unit-healed",
@@ -245,6 +258,8 @@ export const EVENT_NAMES = {
   GeneralSkillUsed:  "general-skill-used",
   /** 火計／水計格子 hook（PROG-2-9960）：payload { kind: grid-fire | grid-water-ripple, lane, depth } */
   TacticGridVfx: "tactic-grid-vfx",
+  /** 戰法分組特效命中格（PROG-2-10138）：payload { skillId, group, cells: {lane, depth}[] } */
+  TacticHitVfx: "tactic-hit-vfx",
   LastSpurtEntered: "last-spurt-entered",
   StaminaExhausted: "stamina-exhausted",
   TallySpiritInserted: "tally-spirit-inserted",
@@ -252,6 +267,10 @@ export const EVENT_NAMES = {
   FortressDamaged:   "fortress-damaged",
   UiBackRequested:   "ui-back-requested",
   BuffApplied:       "buff-applied",
+  /** 狀態到期（tickBuff 結算）：{ unitId, effects }，每單位每回合一則（PROG-2-10755） */
+  BuffExpired:       "buff-expired",
+  /** 狀態被驅散／團隊回復淨化：{ unitId, effects, source }，每單位一則（PROG-2-10755） */
+  BuffCleansed:      "buff-cleansed",
   /** 奧義自身爆發開始／結束（SYS-SKILL-ULT-0001）：{ faction, phase, ultimateId, turns } */
   SelfBurstChanged:  "self-burst-changed",
   /** 落石擊破／火燒掠奪入帳（戰法系統 §H-3，PROG-2-1852）：{ lane, depth, source, gain } */
@@ -280,10 +299,13 @@ export const EVENT_NAMES = {
   ShowGeneralQuickView: "show-general-quickview",
   /** 奧義選擇：ActionCommandPanel 觸發，payload: { skillId: string } */
   UltimateSkillSelected: "ultimate-skill-selected",
+  SkillPreviewRequested: "skill-preview-requested", // payload: { sourceType: 'tactic' | 'ultimate', skillId?, ultimateId? }（長按預覽傷害，PROG-2-11160）
+  SkillPreviewEnded:    "skill-preview-ended",
   // 戰鬥控制列
   TallyDeployed:        "tally-deployed",        // payload: string (虎符模板 id)
   BattleSkillNotice:    "battle-skill-notice",   // payload: string (戰法與奧義要進戰報的句子，PROG-2-1780、PROG-2-1781)
   TroopCounterLine:     "troop-counter-line",    // payload: string (剋制戰鬥句，PROG-2-1772)
+  TroopCounterTriggered: "troop-counter-triggered", // payload: TroopCounterTriggeredEvent（兵種戰術剋制生效，只給演出與音效，PROG-2-11159）
   AutoBattleToggled:    "auto-battle-toggled",   // payload: true＝自動鈕被按下（PROG-2-9707：由戰場橋接層決定開啟自動代打或跳過演出）
   DelegateToggled:      "delegate-toggled",      // payload: boolean (要求開或關)
   BattleSpeedToggled:   "battle-speed-toggled",  // payload: number  (1 | 2)

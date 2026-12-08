@@ -1,7 +1,11 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { resolveLocalizedString } from './LocaleFallback';
+import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
+
+/** 語系分檔目錄（相對 resources）；檔名 {群}.{locale}.json，見 I18nPartsMerge.ts */
+const PART_DIR = 'i18n/parts';
 
 /**
  * 語系代碼 — 可隨時擴充；對應 resources/i18n/{locale}.json 的檔名
@@ -87,6 +91,18 @@ export class I18nSystem {
         this.changeHandlers.forEach(h => h(locale));
     }
 
+    /** 目前語系的字串是否已載入（未載入時 t(key) 只會回傳 key） */
+    get isLoaded(): boolean { return this.cache.has(this._locale); }
+
+    /**
+     * 確保目前語系字串已載入；已載入就直接返回，否則載入並通知 onLocaleChanged 訂閱者重繪。
+     * 給不經大廳直接進入的場景（戰場）使用，免得所有 t(key) 都回傳鍵名（PROG-2-10124）。
+     */
+    async ensureLoaded(): Promise<void> {
+        if (this.isLoaded) return;
+        await this.setLocale(this._locale);
+    }
+
     /**
      * 翻譯字串，支援 {0}{1} 佔位符。
      * 若 key 不存在，回傳 key 本身（便於除錯，不會白畫面）。
@@ -98,7 +114,14 @@ export class I18nSystem {
     t(key: string, ...args: string[]): string {
         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
-        return fillI18nArgs(str, args);
+        // {@key} 引用另一個字串（例：新手引導官代號 {@ui.guide.name}），改名只改一處
+        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+        return fillI18nArgs(resolved, args);
+    }
+
+    /** 只展開字串中的 {@key} 引用（給版面／內容資料直接寫的文字用）；沒有引用就原樣回傳 */
+    resolveRefs(text: string): string {
+        return text.includes('{@') ? text.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref)) : text;
     }
 
     /**
@@ -137,11 +160,18 @@ export class I18nSystem {
         const assets: LocaleAssets = { strings: {}, fonts: {} };
 
         // 字串資源（必要，找不到時回退為空字典）
+        let mainStrings: Record<string, string> = {};
         try {
-            assets.strings = await this.loadJson<Record<string, string>>(`i18n/${locale}`);
+            mainStrings = await this.loadJson<Record<string, string>>(`i18n/${locale}`);
         } catch {
             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到語系字串 resources/i18n/${locale}.json，t(key) 將直接回傳 key`);
         }
+
+        // 語系分檔（resources/i18n/parts/*.{locale}.json）併入主檔；主檔優先
+        const parts = await this.loadPartFiles();
+        const merged = mergeLocalePartStrings(locale, parts, mainStrings);
+        merged.warnings.forEach(w => UCUFLogger.warn(LogCategory.DATA, w));
+        assets.strings = merged.strings;
 
         // 語系字型（選配，找不到時靜默略過，使用系統字型）
         const fontRoles: FontRole[] = ['body', 'title'];
@@ -165,6 +195,20 @@ export class I18nSystem {
         const roles: FontRole[] = ['body', 'title'];
         roles.forEach(role => assets.fonts[role]?.decRef());
         assets.fonts = {};
+    }
+
+    /** 載入 resources/i18n/parts/ 下所有語系分檔；目錄不存在時回傳空陣列 */
+    private loadPartFiles(): Promise<PartFile[]> {
+        return new Promise((resolve) => {
+            resources.loadDir(PART_DIR, JsonAsset, (err, assets) => {
+                if (err || !assets) {
+                    UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 無法載入語系分檔 resources/${PART_DIR}：${err ?? 'empty'}`);
+                    resolve([]);
+                    return;
+                }
+                resolve(assets.map(asset => ({ name: asset.name, strings: asset.json as Record<string, string> })));
+            });
+        });
     }
 
     private loadJson<T>(path: string): Promise<T> {

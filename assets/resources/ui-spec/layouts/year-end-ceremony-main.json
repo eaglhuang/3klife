@@ -1,0 +1,151 @@
+{
+  "id": "year-end-ceremony-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "YearEndCeremonyRoot",
+    "id": "yearEndCeremonyRoot",
+    "width": 1920,
+    "height": 1080,
+    "children": [
+      {
+        "type": "panel",
+        "name": "YearEndCeremonyCard",
+        "id": "yearEndCeremonyCard",
+        "width": 1500,
+        "height": 1000,
+        "skinSlot": "yc.card.bg",
+        "layout": {
+          "type": "vertical",
+          "justifyContent": "start",
+          "spacingY": 6,
+          "paddingTop": 12,
+          "paddingRight": 20,
+          "paddingBottom": 12,
+          "paddingLeft": 20
+        },
+        "children": [
+          {
+            "type": "container",
+            "name": "YcStage",
+            "id": "ycStage",
+            "lazySlot": true,
+            "width": 1460,
+            "height": 640
+          },
+          {
+            "type": "label",
+            "name": "YcDialogue",
+            "id": "ycDialogue",
+            "width": 1460,
+            "height": 56,
+            "text": "",
+            "styleSlot": "yc.label.body"
+          },
+          {
+            "type": "container",
+            "name": "YcCrowd",
+            "id": "ycCrowd",
+            "lazySlot": true,
+            "width": 1420,
+            "height": 110
+          },
+          {
+            "type": "label",
+            "name": "YcCrowdLine",
+            "id": "ycCrowdLine",
+            "width": 1460,
+            "height": 40,
+            "text": "",
+            "styleSlot": "yc.label.body"
+          },
+          {
+            "type": "label",
+            "name": "YcReward",
+            "id": "ycReward",
+            "width": 1460,
+            "height": 36,
+            "text": "",
+            "styleSlot": "yc.label.reward"
+          },
+          {
+            "type": "container",
+            "name": "YcButtonRow",
+            "id": "ycButtonRow",
+            "width": 1460,
+            "height": 56,
+            "children": [
+              {
+                "type": "label",
+                "name": "YcHint",
+                "id": "ycHint",
+                "width": 700,
+                "height": 36,
+                "text": "",
+                "styleSlot": "yc.label.hint",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                }
+              },
+              {
+                "type": "button",
+                "name": "BtnYcSkip",
+                "id": "btnYcSkip",
+                "width": 220,
+                "height": 52,
+                "skinSlot": "yc.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnYcSkipLabel",
+                    "id": "btnYcSkipLabel",
+                    "width": 200,
+                    "height": 40,
+                    "text": "跳過典禮",
+                    "styleSlot": "yc.label.button"
+                  }
+                ],
+                "widget": {
+                  "left": 0,
+                  "vCenter": true
+                }
+              },
+              {
+                "type": "button",
+                "name": "BtnYcClose",
+                "id": "btnYcClose",
+                "width": 220,
+                "height": 52,
+                "skinSlot": "yc.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnYcCloseLabel",
+                    "id": "btnYcCloseLabel",
+                    "width": 200,
+                    "height": 40,
+                    "text": "收下賞賜",
+                    "styleSlot": "yc.label.button"
+                  }
+                ],
+                "widget": {
+                  "right": 0,
+                  "vCenter": true
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

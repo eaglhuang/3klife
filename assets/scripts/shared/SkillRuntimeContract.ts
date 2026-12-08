@@ -112,6 +112,11 @@ export interface CanonicalTacticDefinition {
     manualTargeting?: boolean;
     autoAimMode?: BattleSkillAutoAimMode | null;
     tacticModules?: TacticModuleType[];
+    /** 是否為底排主動技（武將主動技 A，PROG-2-10495）；預設 false，只有標記者才有冷卻環與發動鈕 */
+    activeSlot?: boolean;
+    /** 主動技冷卻回合；暫定，PM 後續設計；沒填用 battle-support-row.json 的 defaultActiveCooldownTurns */
+    activeCooldown?: number;
+    cooldownNote?: string;
 }
 
 /** USPECIAL 特殊規則（ULT-10，PROG-2-1978）：kind 為白名單五項之一，參數由資料給 */
@@ -206,4 +211,21 @@ export interface SkillExecutionResult {
 
 export function buildIdMap<T extends { id: string }>(items?: T[] | null): Map<string, T> {
     return new Map((items ?? []).map((item) => [item.id, item]));
+}
+
+/** 召喚物兵種限盾／步／弓（裁決 11/28 問 5＝A）；值對應 TroopType 字串 */
+export const SUMMON_TROOPS = ['shield', 'infantry', 'archer'] as const;
+export type SummonTroop = (typeof SUMMON_TROOPS)[number];
+
+/** 召喚招式資料（掛在 BattleSkillProfile.summon） */
+export interface SummonSpec {
+  troop: SummonTroop;
+  /** 單次召喚隊數（裁決：1） */
+  count: number;
+  /** 存活回合，含召喚當回合（裁決：4） */
+  durationTurns: number;
+  /** 同陣營同時存活的召喚物上限（裁決：3） */
+  maxAlive: number;
+  /** 攻防占基礎比例（裁決：0.4；現行 militia 即 40%） */
+  statScale: number;
 }

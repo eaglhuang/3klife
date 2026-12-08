@@ -53,7 +53,13 @@
         {
           "id": "encoding-integrity",
           "kind": "always",
+          "comment": "Worktrees that do not carry tools_node (e.g. the mailbox branch, which still\nruns this hook via core.hooksPath) use the built-in staged BOM/U+FFFD check.",
           "run": "node tools_node/check-encoding-integrity.js --staged",
+          "fallback": {
+            "whenMissing": "tools_node/check-encoding-integrity.js",
+            "announce": "[pre-commit] tools_node/check-encoding-integrity.js not found in this worktree; running built-in staged encoding check",
+            "run": "node \"$HOOK_DIR/staged-encoding-fallback.js\""
+          },
           "failMessages": [
             "pre-commit blocked: encoding integrity check failed."
           ]
@@ -141,6 +147,11 @@
         },
         "preSteps": [
           {
+            "name": "Static import path guard",
+            "shell": "bash",
+            "run": "set -euo pipefail\nnode tools_node/check-import-paths.js\nnode tools_node/test/check-import-paths.test.js"
+          },
+          {
             "name": "Test tsc baseline",
             "shell": "bash",
             "run": "node tools_node/check-test-tsc-baseline.js"
@@ -154,6 +165,11 @@
             "name": "Task ID reservation guard",
             "shell": "bash",
             "run": "set -euo pipefail\nnode tools_node/test/task-id-guard-flow.test.js\nnode tools_node/test/task-id-remote-occupancy.test.js"
+          },
+          {
+            "name": "Task card identity guard",
+            "shell": "bash",
+            "run": "set -euo pipefail\nnode tools_node/test/task-card-identity-guard.test.js\nif [[ \"${GITHUB_EVENT_NAME}\" == \"pull_request\" ]]; then\n  git fetch --quiet --no-tags origin \"${{ github.base_ref }}\"\n  base_ref=\"origin/${{ github.base_ref }}\"\nelse\n  base_ref=\"${{ github.event.before }}\"\n  if [[ -z \"${base_ref}\" || \"${base_ref}\" =~ ^0+$ ]]; then\n    echo \"No previous commit for this push; skipping task card identity guard.\"\n    exit 0\n  fi\nfi\nnode tools_node/validate-task-card-identity.js --base \"${base_ref}\""
           },
           {
             "name": "Bootstrap CI task locks",

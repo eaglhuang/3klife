@@ -1,0 +1,80 @@
+{
+  "schema": "life-skills.v1",
+  "maxLevel": 5,
+  "hobbyCompatMinLv": 3,
+  "whiteFactorMinLv": 4,
+  "lv5FactorRateMul": 1.25,
+  "_comment_lv5FactorRateMul": "只是傳承儀式抽樣時的機率加權（0.25×1.25）與選技能權重，不是戰場效果；戰場數值只看 factorEffect.combat，每星線性、5★ 為上限",
+  "levelExp": [30, 120, 360, 900, 2000],
+  "baseExp": 4,
+  "hobbyMul": 1.5,
+  "coachExp": 20,
+  "festivalMul": 1.5,
+  "energyMul": { "fresh": 1, "ok": 1, "tired": 0.5, "exhausted": 0 },
+  "passRate": { "4": 0.25, "5": 0.25 },
+  "starTable": {
+    "4": [[1, 0.6], [2, 0.3], [3, 0.1]],
+    "5": [[2, 0.3], [3, 0.4], [4, 0.2], [5, 0.1]]
+  },
+  "derive": { "topCount": 2, "lv2Score": 88, "lv1Score": 75, "hobbyScore": 80, "maxStartLevel": 2 },
+  "plannedScenes": ["out_ferry", "edu_chess", "edu_paint", "gov_strategy", "edu_music"],
+  "hostedScenes": { "mkt_pharmacy": "mkt_clinic" },
+  "_comment_hostedScenes": "尚無獨立店面、但已有現成店面可承載的場景：藥鋪由市井大街醫館承載（同一排藥材櫃檯），練習時以承載場景計算。其餘 plannedScenes（渡口、棋館、畫館、軍略廳、樂坊）等場景入檔後再移出。",
+  "_comment_factorEffect": "戰場相關數值（combat 區）暫定，需戰場專家確認；perStar 為每星增量，5★＝上限。六項不新增戰場行為、不違反五路對撞，不併入夫妻／義兄弟／戰友合攻機率（20%/26%）也不與其疊加；百鍊不吃合攻追加。靜候 burstTriggerRatePerStar 屬學府擲骰（burstBonusCap）、觀局 burstHintWeightPerStar 屬學府提示骰、養生 postBattleInjuryCutPerStar 屬戰後結算，三者不作用於戰場內；靜候戰場內只有 ambushDmgCutPerStar，觀局戰場內只有 tacticRatePerStar（限自動施放的天賦戰法）。澄心 confuseTauntResistPerStar 與既有抗性相乘 1-(1-已有)(1-澄心)，總上限 resistCap，不含恐懼。百鍊 duelBreakPerStar 的「破防」：戰場尚無普攻／單挑無視防禦比例欄位（僅有 SingleExecute.pureHpPct 純傷害），待戰場專家指定。豪飲 burstExtendTurns 單位為回合（沿用 selfBurst.remainingTurns），4★ 起 +1 回合，需實測。",
+  "skills": [
+    {
+      "id": "smithing", "nameKey": "life.skill.smithing", "factorKey": "life_forged", "factorNameKey": "life.skillfactor.life_forged",
+      "scenes": ["mkt_smithy", "mil_armory"], "festivals": [],
+      "statWeights": { "str": 0.6, "pol": 0.2, "lea": 0.2 },
+      "factorEffect": {
+        "life": { "gearWearCutPerStar": 0.1 },
+        "combat": { "duelBreakPerStar": 0.012 }
+      }
+    },
+    {
+      "id": "cooking_brew", "nameKey": "life.skill.cooking_brew", "factorKey": "life_feast", "factorNameKey": "life.skillfactor.life_feast",
+      "scenes": ["mkt_tavern", "mkt_inn"], "festivals": [{ "id": "fest_lantern", "scene": "mkt_street" }],
+      "statWeights": { "cha": 0.5, "pol": 0.3, "str": 0.2 },
+      "factorEffect": {
+        "life": { "drinkEnergyCutPerStar": 0.1, "drinkBuffExtraQuarterMinStars": 3 },
+        "combat": { "spiritHealPerStar": 0.016, "burstExtendTurns": 1, "extendMinStars": 4 }
+      }
+    },
+    {
+      "id": "fishing", "nameKey": "life.skill.fishing", "factorKey": "life_angler", "factorNameKey": "life.skillfactor.life_angler",
+      "scenes": ["out_river", "out_ferry"], "festivals": [{ "id": "fest_icelake", "scene": "out_river" }],
+      "statWeights": { "int": 0.5, "pol": 0.5 },
+      "factorEffect": {
+        "life": { "fishRewardPerStar": 0.04, "soloMoodRecoverPerStar": 0.02 },
+        "combat": { "burstTriggerRatePerStar": 0.008, "ambushDmgCutPerStar": 0.04 }
+      }
+    },
+    {
+      "id": "chess_art", "nameKey": "life.skill.chess_art", "factorKey": "life_board", "factorNameKey": "life.skillfactor.life_board",
+      "scenes": ["edu_chess", "edu_paint", "gov_strategy"], "festivals": [],
+      "statWeights": { "int": 0.7, "pol": 0.3 },
+      "factorEffect": {
+        "life": { "chessFriendshipPerStar": 0.1 },
+        "combat": { "tacticRatePerStar": 0.008, "burstHintWeightPerStar": 0.1 }
+      }
+    },
+    {
+      "id": "herbal", "nameKey": "life.skill.herbal", "factorKey": "life_vitality", "factorNameKey": "life.skillfactor.life_vitality",
+      "scenes": ["mkt_pharmacy", "mkt_clinic", "mtn_deep"], "festivals": [{ "id": "fest_climb", "scene": "mtn_deep" }],
+      "statWeights": { "int": 0.5, "pol": 0.3, "cha": 0.2 },
+      "factorEffect": {
+        "life": { "lifespanDecayCutPerStar": 0.04 },
+        "combat": { "postBattleInjuryCutPerStar": 0.05 }
+      }
+    },
+    {
+      "id": "music_tea", "nameKey": "life.skill.music_tea", "factorKey": "life_serenity", "factorNameKey": "life.skillfactor.life_serenity",
+      "scenes": ["edu_music", "mkt_teahouse", "out_bamboo"], "festivals": [{ "id": "fest_moon", "scene": "home_garden" }],
+      "statWeights": { "cha": 0.6, "int": 0.4 },
+      "factorEffect": {
+        "life": { "moodDropCutPerStar": 0.1 },
+        "combat": { "confuseTauntResistPerStar": 0.06, "resistCap": 0.75 }
+      }
+    }
+  ]
+}

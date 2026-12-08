@@ -7,6 +7,7 @@
  * 4. 嚴格落實「先結算發獎、後播放演出」，支援跳過與加速，跳過絕不遺漏任何獎項發放
  */
 
+import { guideText } from '../GuideName';
 import { BoardRankResult, RankingCandidate } from './AnnualRankingTypes';
 
 export interface CeremonyHost {
@@ -113,7 +114,7 @@ export class CeremonyScriptAssembler {
       speakerAvatar: hosts[1].avatarSpritePath,
       dialogueText: year === 1
         ? `……好！` // 司馬徽經典名梗
-        : `與 ${hosts[0].name} 一同登台主持，乃在下莫大榮幸！今夜就讓我們揭曉全天下最強風雲人物！`,
+        : `與 ${hosts[0].name} 一同登台主持，乃我莫大榮幸！今夜就讓我們揭曉全天下最強風雲人物！`,
       durationMs: 2500
     });
 
@@ -123,7 +124,7 @@ export class CeremonyScriptAssembler {
       type: 'MONARCH_HOLOGRAM_CONNECT',
       order: cueOrder++,
       speakerId: 'system',
-      speakerName: '雲端金殿系統',
+      speakerName: '雲端金殿',
       dialogueText: `跨伺服器金殿全息投影連線就緒，曹操、劉備、孫權等各路諸侯全息投影已入場入座觀禮！`,
       hologramMonarchs: holograms,
       durationMs: 2500
@@ -257,7 +258,7 @@ export class CeremonyScriptAssembler {
         {
           hostId: 'shi_xiaojing',
           name: '史小境',
-          title: '頭盔 AI 客服',
+          title: guideText('頭盔{@ui.guide.name}客服'),
           avatarSpritePath: 'sprites/ui_families/ceremony/hosts/shi_xiaojing',
           isFirstYearHost: true
         },

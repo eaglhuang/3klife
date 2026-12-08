@@ -16,17 +16,20 @@ import { ActionSystem } from "../systems/ActionSystem";
 import { NpcDialogueService } from "../services/NpcDialogueService";
 import { BattleSystem } from "../systems/BattleSystem";
 import { NetworkService } from "../systems/NetworkService";
-import { SyncManager } from "../systems/SyncManager";
+import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
+import type { SaveSyncOutcome } from "../systems/SyncManager";
+import { CloudSaveSync } from "./CloudSaveSync";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
 import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
 import { SceneManager } from "./SceneManager";
 import { GameManager } from "./GameManager";
-import { GameSession, InMemoryRosterStore } from "./GameSession";
+import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSession";
 import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
 import type { IMissionService } from "../mission/service/IMissionService";
 import { PlayerSaveService } from "../services/PlayerSaveService";
+import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
@@ -55,7 +58,9 @@ import { fertilityConceptionMod } from "../systems/FertilityBoost";
 import { ITEM_FERTILITY_ARMED } from "../systems/PlayerInventory";
 import { UCUFLogger, LogCategory } from "../utils/UCUFLogger";
 import { normalizeVfxEffectTable } from "../config/VfxEffectConfig";
+import { parseSfxVolumeTable, setSfxVolumeTable } from "../config/SfxVolumeTable";
 import { STARTER_YOUTH_CONFIG_JSON, configureStarterYouth, type StarterYouthConfig } from "../services/StarterYouthService";
+import { STARTER_SEEDLING_CONFIG_JSON, configureStarterSeedling, type StarterSeedlingConfig } from "../services/StarterSeedlingService";
 import { normalizeSeasonModifiers, seasonModifiersOf, setActiveSeasonModifiers } from "../systems/SeasonModifiers";
 import { CHILD_APTITUDE_RULES_JSON, configureChildAptitudeRules, type ChildAptitudeRulesConfig } from "../systems/ChildAptitudeInheritance";
 import { configureFamilyCompatibilityRules, computeFamilyCompatibilityK, FAMILY_COMPATIBILITY_RULES_JSON, type FamilyCompatibilityRulesConfig } from "../systems/FamilyCompatibility";
@@ -70,6 +75,7 @@ import { configureAcademyStories } from "../systems/nurture/AcademyStoryTexts";
 import { QUICK_RESOLVE_CONFIG_JSON, configureQuickResolve } from "../systems/QuickResolveGate";
 import { configureTroopLossRules, TROOP_LOSS_RULES_JSON, type TroopLossRulesConfig } from "../systems/CommandSortieLoss";
 import { ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules, type AcademyEnrollRulesConfig } from "../systems/nurture/AcademyEnrollRules";
+import { ACADEMY_WHIMSY_JSON, configureAcademyWhimsy } from "../systems/nurture/AcademyWhimsy";
 import { createAcademyQuestAdapter } from "../../shared/quest/AcademyQuest";
 import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/QuestConfig";
 import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
@@ -79,6 +85,7 @@ import { DEFAULT_INSIGHT_CONFIG, DEFAULT_REWARD_CONFIG, normalizeRewardConfig, R
 import { isApiFail } from "../../shared/api/ApiProtocol";
 import { evaluateInsight, type InsightDecision } from "../dialogue/NpcDialogueCache";
 import { FriendshipService } from "../services/FriendshipService";
+import { FUN_STAGE_LINES_JSON, normalizeStageLines, setStageLines } from '../fun/FunStageLines';
 import { FRIENDSHIP_ACTION_WEIGHTS_JSON } from "../systems/FriendshipActionEngine";
 import { DEFAULT_STORY_CONFIG, normalizeStoryConfig, STORY_CONFIG_JSON, type StoryConfigV1 } from "../../shared/story/StoryConfig";
 import { ITEM_CONFIG_JSON, normalizeItemConfig, DEFAULT_ITEM_CONFIG, type ItemConfigV1 } from "../../shared/item/ItemConfig";
@@ -277,6 +284,7 @@ export class ServiceLoader {
         this.session.setRosterStore(this.rosterStore);
         this.session.setNurtureStatePort(this.nurture);
         this.bindSaveStorage();
+        this.wireCloudSave();
 
         // 血統圖本身不依賴 cc，person-registry.json 由 ResourceManager 讀取
         BloodlineGraph.getInstance().setRegistryLoader(
@@ -373,6 +381,19 @@ export class ServiceLoader {
         this.bindDebugHost(partial === null ? null : { ...(this.debugHost ?? {}), ...partial });
     }
 
+    /**
+     * 線上同步接線：存檔後送 delta（只在設定同步伺服器時）、衝突事件取代記憶體存檔並提示玩家。
+     * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
+     */
+    private wireCloudSave(): void {
+        const cloud = new CloudSaveSync(this.sync, this.session, () => {
+            this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
+        });
+        this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
+        this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });
+        this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
@@ -398,6 +419,8 @@ export class ServiceLoader {
             enrollMatchmaker: async (pick) => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.enrollMatchmaker(pick); },
             enrollClanProposal: async (proposalId) => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.enrollClanProposal(proposalId); },
         });
+        // 子嗣成長帳本（PROG-2-10058）：親子好感、小名碎片、同窗好友只讀命令；寫入由 GameSession 權威入帳
+        this.localApi.setChildGrowthHost(this.session.childGrowthHost);
         // 學府修業（PROG-2-9215）：紀錄讀寫（save.read／save.write domain=academy）與種子簽發（rng.issueSeed）由 GameSession 提供
         this.localApi.setAcademyHost(this.session.academyHost);
         // 物品庫存（PROG-2-9203）：家庭倉庫＝玩家庫存表；季結的定期發放與入學／退還都走 item.* 命令
@@ -419,6 +442,52 @@ export class ServiceLoader {
                 trace: [`FRIENDSHIP+${amount}`],
                 events: [{ evt: 'insight.granted', data: { generalId, tier: effect.tier ?? null, friendship: amount } }],
                 undo: async () => { FriendshipService.getInstance().add(generalId, -amount, 'insight:undo'); },
+            };
+        });
+        // 新手樂趣 FUN-01／FUN-03（PROG-2-10177）：親子好感與武將友誼都走獎勵框架，對象由 source.ref 帶入；已到上限時 applied 為 0（仍播放、不浮字）
+        this.localApi.registerRewardEffect('childBond', (effect, env) => {
+            const childId = env.source?.ref ?? '';
+            const amount = typeof effect.amount === 'number' ? effect.amount : 0;
+            if (!childId || amount <= 0) throw new Error('childBond 效果缺少孩子 id 或好感量');
+            const applied = this.session.grantChildFavor(childId, amount);
+            return {
+                applied: { ...effect, amount: applied },
+                trace: [`CHILD_BOND+${applied}`],
+                undo: async () => { this.session.grantChildFavor(childId, -applied); },
+            };
+        });
+        this.localApi.registerRewardEffect('friendship', (effect, env) => {
+            const generalId = env.source?.ref ?? '';
+            const amount = typeof effect.amount === 'number' ? effect.amount : 0;
+            if (!generalId || amount <= 0) throw new Error('friendship 效果缺少武將 id 或友誼量');
+            FriendshipService.getInstance().add(generalId, amount, 'fun03');
+            return {
+                applied: effect,
+                trace: [`FRIENDSHIP+${amount}`],
+                undo: async () => { FriendshipService.getInstance().add(generalId, -amount, 'fun03:undo'); },
+            };
+        });
+        // 待產期家庭小事件 FUN-05（PROG-2-10327）：夫妻好感與小名權重走獎勵框架，對象（母親）由 source.ref 帶入；友誼沿用上面的 friendship
+        this.localApi.registerRewardEffect('spouseBond', (effect, env) => {
+            const motherId = env.source?.ref ?? '';
+            const amount = typeof effect.amount === 'number' ? effect.amount : 0;
+            if (!motherId || amount <= 0) throw new Error('spouseBond 效果缺少母親 id 或好感量');
+            const applied = this.session.grantSpouseBond(motherId, amount);
+            return {
+                applied: { ...effect, amount: applied },
+                trace: [`SPOUSE_BOND+${applied}`],
+                undo: async () => { this.session.grantSpouseBond(motherId, -applied); },
+            };
+        });
+        this.localApi.registerRewardEffect('prenatalNickname', (effect, env) => {
+            const motherId = env.source?.ref ?? '';
+            const weight = typeof effect.weight === 'number' ? effect.weight : 0;
+            if (!motherId || weight <= 0) throw new Error('prenatalNickname 效果缺少母親 id 或權重');
+            const applied = this.session.grantPrenatalNicknameWeight(motherId, weight);
+            return {
+                applied: { ...effect, weight: applied },
+                trace: [`NICKNAME_WEIGHT+${applied}`],
+                undo: async () => { this.session.grantPrenatalNicknameWeight(motherId, -applied); },
             };
         });
         if (this.generalGrantHost) this.localApi.registerRewardEffect('general', createGeneralGrantHandler(this.generalGrantHost));
@@ -571,11 +640,13 @@ export class ServiceLoader {
             loadSafe<Partial<MindMarriageRulesConfig>>(MIND_MARRIAGE_RULES_JSON, configureMindMarriageRules),
             loadSafe<Partial<AcademyInheritMarksConfig>>(ACADEMY_INHERIT_MARKS_JSON, configureAcademyInheritMarks),
             loadSafe<Partial<AcademyEnrollRulesConfig>>(ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules),
+            loadSafe<unknown>(ACADEMY_WHIMSY_JSON, configureAcademyWhimsy),
             loadSafe<Partial<TroopLossRulesConfig>>(TROOP_LOSS_RULES_JSON, configureTroopLossRules),
             loadSafe<unknown>(STORY_CONFIG_JSON, (raw) => { this.storyConfig = normalizeStoryConfig(raw); this.localApi?.setStoryConfig(this.storyConfig); configureAcademyStories(this.storyConfig); }),
             loadSafe<unknown>(DIALOGUE_MOOD_RULES_JSON, (raw) => { this.dialogue.setRules(raw); }),
             loadSafe<unknown>(FRIENDSHIP_ACTION_WEIGHTS_JSON, (raw) => { this.session.setFriendshipWeights(raw); }),
             loadSafe<unknown>(REWARD_CONFIG_JSON, (raw) => { this.rewardConfig = normalizeRewardConfig(raw); this.applyRewardConfig(); }),
+            loadSafe<unknown>(FUN_STAGE_LINES_JSON, (raw) => { setStageLines(normalizeStageLines(raw)); }),
             loadSafe<unknown>(QUEST_CONFIG_JSON, (raw) => { this.questConfig = normalizeQuestConfig(raw); this.localApi?.setQuestConfig(this.questConfig); }),
             loadSafe<unknown>(ITEM_CONFIG_JSON, (raw) => { this.itemConfig = normalizeItemConfig(raw); this.applyItemConfig(); }),
             loadSafe<unknown>(SUPPORT_CARDS_JSON, (raw) => { this.supportCards = normalizeSupportCards(raw); this.applyItemConfig(); }),
@@ -637,6 +708,16 @@ export class ServiceLoader {
         }
     }
 
+    /** 載入開局 7 歲幼苗設定（PROG-2-10058）；失敗時退回內建預設 */
+    public async loadStarterSeedlingConfig(): Promise<void> {
+        try {
+            const raw = await this.resource.loadJson<Partial<StarterSeedlingConfig>>(STARTER_SEEDLING_CONFIG_JSON);
+            configureStarterSeedling(raw);
+        } catch (e) {
+            UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] starter-seedling-config.json 載入失敗，使用內建預設:', e);
+        }
+    }
+
     /** 載入四季特色修正表（TIME-08）；失敗時退回程式內建預設，遊戲照常進行 */
     public async loadSeasonModifiers(): Promise<void> {
         try {
@@ -671,6 +752,12 @@ export class ServiceLoader {
             this.effect.registerEffects(table.effects);
         } catch (e) {
             UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] vfx-effects.json 載入失敗，三位一體特效停用:', e);
+        }
+        // PROG-2-11106：音效音量表（cue／clip），讀不到就用備援（音量 1.0，同修正前）
+        try {
+            setSfxVolumeTable(parseSfxVolumeTable(await this.resource.loadJson<unknown>('data/sfx-volume')));
+        } catch (e) {
+            UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] sfx-volume.json 載入失敗，音量用備援:', e);
         }
     }
 }

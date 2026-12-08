@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "provisional": true,
+  "minEventsPerSeason": 3,
+  "maxEventsPerSeason": 6,
+  "favoriteMultiplier": 2,
+  "dislikedMultiplier": 0.25,
+  "minWeightFactor": 0.05,
+  "defaultCooldownSeasons": 2,
+  "defaultAxisValue": 50,
+  "guarantees": [
+    {
+      "kind": "barbarian",
+      "bySeason": 3,
+      "actorId": "nanman"
+    }
+  ],
+  "statMap": {
+    "money": "gold",
+    "grain": "food",
+    "prestige": "fame",
+    "troops": "troops",
+    "relation": "relation",
+    "morale": "morale"
+  },
+  "tribeNations": {
+    "NANMAN": [
+      "nanman"
+    ],
+    "WUHUAN": [
+      "yuan"
+    ],
+    "XIANBEI": [
+      "yuan",
+      "mateng"
+    ],
+    "QIANG": [
+      "mateng",
+      "liuzhang"
+    ]
+  }
+}

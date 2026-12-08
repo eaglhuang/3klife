@@ -13,8 +13,11 @@ import { PEDIGREE_SEAT_WEIGHTS, pedigreeRowLabel, TREE_CARD_AVATAR, TREE_CARD_KI
 import { type MilestoneStage } from '../../../core/systems/FamilyMilestone';
 import { bloodlineTreeRowVisible } from '../../../core/systems/BloodlineTreeViewMode';
 import { BloodlineTreePanel } from '../../panels/BloodlineTreePanel';
-import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion, type Ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
+import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion, ds3ContentScale, type Ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
+import type { PopupSpeakerPlacement } from '../../core/PopupGeneralSpeaker';
 import { BLOODLINE_VIEW_TOGGLE_NODE, ensureBloodlineViewToggle, refreshBloodlineViewToggle } from '../BloodlineTreeViewToggle';
+import { paintLineageTreePage, type LineageTextTranslator } from '../lineage/LineageTreePageView';
+import type { LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
 
 export const DS3_BLOODLINE_TREE_NODE_NAME = 'Ds3BloodlineTree';
 
@@ -25,6 +28,13 @@ const CARDS_CENTER_X = 115;
 const TITLE = { text: '家族血統樹', y: 480, width: 920, height: 40, fontSize: 26, color: '#FFE088' };
 /** 簡化／專家切換鈕：標題列右端，曾祖父母列上方（血統理論 §E-6，PROG-2-1897；共用元件 PROG-2-1899） */
 const TOGGLE_POS = { x: 500, y: 480 };
+
+/** 本代武將的頭像與一句台詞：左區右下角，位置用左區尺寸的比例（避開本代卡與圖例） */
+export const BLOODLINE_SPEAKER_SLOT = 'subject';
+export const BLOODLINE_SPEAKER_PLACEMENT: PopupSpeakerPlacement = {
+    avatarX: 0.92, avatarY: 0.17, avatarSize: 0.13,
+    bubble: { x: 0.74, y: 0.17, width: 0.27, height: 0.1 },
+};
 
 const ROWS = [
     { row: 1, container: 'Gen1Container', count: 8, step: 115, y: 380, width: 108, height: 96, zh: '曾祖父母', weight: PEDIGREE_SEAT_WEIGHTS.greatGrandparent, color: '#8C8575' },
@@ -146,14 +156,25 @@ function buildTree(host: Node): Node {
     panel.gen2Container = root.getChildByName('Gen2Container');
     panel.gen3Container = root.getChildByName('Gen3Container');
     ensureBloodlineViewToggle(root, panel, TOGGLE_POS.x, TOGGLE_POS.y, () => refreshGenLabels(root, panel));
+    root.children.forEach((child) => BASE_POSITION.set(child, { x: child.position.x, y: child.position.y }));
     return root;
 }
 
-/** 依主體尺寸把左區撐滿（左到右欄、上到下），並重畫底板；只改外框，樹內容維持置中 */
+/** 建樹時記下每個子節點的設計位置，縮放時從這裡重算（每次開啟都可重複套用，不會越縮越小） */
+const BASE_POSITION = new WeakMap<Node, { x: number; y: number }>();
+
+/** 依主體尺寸把左區撐滿（左到右欄、上到下），並重畫底板；區域窄時樹內容等比縮小，寬時維持置中 */
 function fitRegion(root: Node, region: Ds3BloodlineRegion): void {
     root.setPosition(region.x, 0, root.position.z);
     root.getComponent(UITransform)?.setContentSize(region.width, region.height);
     root.getChildByName('LineGraphics')?.getComponent(UITransform)?.setContentSize(region.width, region.height);
+    const scale = ds3ContentScale(region);
+    root.children.forEach((child) => {
+        const base = BASE_POSITION.get(child);
+        if (!base) return;
+        child.setPosition(base.x * scale, base.y * scale, child.position.z);
+        child.setScale(scale, scale, 1);
+    });
     const background = root.getComponent(Graphics);
     if (!background) return;
     background.clear();
@@ -177,4 +198,29 @@ export function ensureDs3BloodlineTree(host: Node, subjectName: string, clanTier
     const toggle = root.getChildByName(BLOODLINE_VIEW_TOGGLE_NODE);
     if (toggle) refreshBloodlineViewToggle(toggle, panel);
     return panel;
+}
+
+/** 命分頁舊 14 人樹的節點：代數容器、代數標題、連線、主體頭像、圖例、簡化／專家切換鈕 */
+const OLD_TREE_NODE_NAMES: readonly string[] = [
+    'Gen1Container', 'Gen2Container', 'Gen3Container',
+    'GenLabel_1', 'GenLabel_2', 'GenLabel_3', 'GenLabel_Subject',
+    'TargetPortrait', 'LineGraphics', BLOODLINE_VIEW_TOGGLE_NODE,
+    ...LEGEND.items.map((_, i) => `Legend_${i}`),
+];
+
+/**
+ * 命分頁（DS3 預設版面）改畫傳承 7 格（PROG-2-10688）：隱藏舊 14 人樹的卡片列與圖例，7 格畫在左區。
+ * 每次刷新都要在 ensureDs3BloodlineTree 之後呼叫（該函式會重新打開代數標題）。
+ * 面板的代數容器參照一併清掉，BloodlineTreePanel 之後就不會再把舊卡打開。
+ */
+export function showDs3LineageTreePage(panel: BloodlineTreePanel, vm: LineageTreePageViewModel, translate: LineageTextTranslator): Node {
+    const root = panel.node;
+    panel.gen1Container = null;
+    panel.gen2Container = null;
+    panel.gen3Container = null;
+    for (const name of OLD_TREE_NODE_NAMES) {
+        const node = root.getChildByName(name);
+        if (node) node.active = false;
+    }
+    return paintLineageTreePage(root, vm, translate);
 }

@@ -35,7 +35,7 @@ export function validateFamilyMember(member: FamilyMemberRecord): string | null 
     } else if (member.adoptSource !== undefined) {
         return `只有義子可以有 adoptSource（${member.kind}）`;
     }
-    if (member.kind === 'retainerChild' && member.parentIds.length === 0) return '家臣子嗣必須記錄家臣（父母）';
+    if (member.kind === 'retainerChild' && member.parentIds.length === 0) return '武將子嗣必須記錄武將（父母）';
     if (member.branchId !== null && (typeof member.branchId !== 'string' || member.branchId === '')) return 'branchId 必須是 null 或非空字串';
     if (typeof member.joinedAt !== 'number' || !Number.isFinite(member.joinedAt)) return 'joinedAt 必須是有限數字';
     return null;
@@ -199,5 +199,30 @@ export class FamilyService {
         const existing = this.get(personId);
         if (existing) return existing;
         return this.addFamilyMember({ personId, kind: 'adopted', adoptSource: 'starter', parentIds: [], branchId: null, joinedAt });
+    }
+
+    /**
+     * 宿主初始化：登記「開局幼苗」（PROG-2-10058，7 歲，父＝核心主將）。
+     * 與開局義子特例同為 kind=adopted、adoptSource=starter（進家譜、可入學、不遺傳血統），差別只在有父親紀錄；冪等。
+     */
+    public seedStarterSeedling(personId: string, parentIds: readonly string[], joinedAt: number): FamilyMemberRecord {
+        const existing = this.get(personId);
+        if (existing) return existing;
+        return this.addFamilyMember({ personId, kind: 'adopted', adoptSource: 'starter', parentIds: [...parentIds], branchId: null, joinedAt });
+    }
+
+    /**
+     * 結緣誕生親生子嗣登記（PROG-2-9973）：寫入家族登記表 kind='biological'；冪等，已在名冊就保留原紀錄。
+     */
+    public recordBiologicalChild(personId: string, parentIds: readonly string[], joinedAt: number): FamilyMemberRecord {
+        const existing = this.get(personId);
+        if (existing) return existing;
+        return this.addFamilyMember({
+            personId,
+            kind: 'biological',
+            parentIds: [...parentIds],
+            branchId: null,
+            joinedAt,
+        });
     }
 }

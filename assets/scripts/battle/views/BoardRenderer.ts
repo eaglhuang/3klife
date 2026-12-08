@@ -1,11 +1,15 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset } from 'cc';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { reduceMotionPulseAmp } from '../shared/ReduceMotionGate';
 import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { BattleState } from '../models/BattleState';
 
 import { FLOOD_ATTACK_PUSH_DEPTH_DELTA, FLOOD_ATTACK_PUSH_LANE_DELTA } from '../shared/BattleTacticBehavior';
 import { deployCellHint, deployCellStyle } from "../shared/DeployCellHint";
+import { DEPLOY_CELL_SINK } from '../shared/DeployLanding';
+import { DEPLOY_PULSE_HALF_PERIOD_SEC, deployPulseLit } from '../../core/systems/DeployModeHintRules';
 import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
 const { ccclass, property } = _decorator;
@@ -75,6 +79,8 @@ export class BoardRenderer extends Component {
 
     private boardRoot: Node | null = null;
     private cellNodes: Map<string, CellView> = new Map();
+    /** PROG-2-10875：格根節點的原始位置（格面下沉回彈時用，棋盤重建後舊節點自動丟棄） */
+    private readonly cellSinkHome = new WeakMap<Node, Vec3>();
     private flashQuadMesh: any = null;  // 戰鬥擊中閃光用的 quad，在 onLoad 建立一次再充用
     private defaultFillMaterial: Material | null = null;
     private floodBaseFillMaterial: Material | null = null;
@@ -132,6 +138,10 @@ export class BoardRenderer extends Component {
     private isIceCrystalLoading: boolean = false;
     private iceCrystalLoadRequested: boolean = false;
     private deployHintFaction: Faction | null = Faction.Player;
+    /** 出陣放置模式綠格脈動狀態（PROG-2-10777） */
+    private deployPulseOn = false;
+    private deployPulseTick = 0;
+    private readonly deployPulseKeys: string[] = [];
     private readonly tileBuffFxViews: Map<string, TileBuffFxView> = new Map();
     private readonly activeImpactFxViews: Map<string, ImpactFxView> = new Map();
     private boardRevision: number = 0;
@@ -150,6 +160,7 @@ export class BoardRenderer extends Component {
     }
 
     onDestroy(): void {
+        this.unschedule(this._tickDeployPulse);
         this.clearActiveImpactFx('component-destroy');
         this.tileBuffFxViews.forEach((view) => {
             if (view.node?.isValid) {
@@ -443,7 +454,7 @@ export class BoardRenderer extends Component {
         material.setProperty('arcColor', new Vec4(0.62, 0.86, 1.0, 0.9));
         material.setProperty('uvTiling', new Vec4(1.35, 1.35, 0.0, 0.0));
         material.setProperty('arcParams', new Vec4(0.26, 9.0, 0.1, 1.0));
-        material.setProperty('pulseParams', new Vec4(1.8, 0.4, 0.45, 0.68));
+        material.setProperty('pulseParams', new Vec4(1.8, reduceMotionPulseAmp(0.4, loadReduceMotionPref()), 0.45, 0.68));
         material.setProperty('worldParams', new Vec4(0.14, 0.14, 0.9, 0.75));
         return material;
     }
@@ -506,7 +517,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.18, 1.18, 0.0, 0.0));
         material.setProperty('flowParams', new Vec4(0.085, 0.035, 2.6, 0.72));
         material.setProperty('densityParams', new Vec4(0.4, 0.8, 0.56, 0.18));
-        material.setProperty('pulseParams', new Vec4(0.58, 0.38, 0.24, 0.68));
+        material.setProperty('pulseParams', new Vec4(0.58, reduceMotionPulseAmp(0.38, loadReduceMotionPref()), 0.24, 0.68));
         material.setProperty('worldParams', new Vec4(0.12, 0.12, 0.9, 0.82));
         return material;
     }
@@ -569,7 +580,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.36, 1.36, 0.0, 0.0));
         material.setProperty('swirlParams', new Vec4(0.16, 0.72, 2.4, 0.28));
         material.setProperty('streakParams', new Vec4(3.8, 0.44, 0.24, 0.66));
-        material.setProperty('pulseParams', new Vec4(0.9, 0.35, 0.42, 0.7));
+        material.setProperty('pulseParams', new Vec4(0.9, reduceMotionPulseAmp(0.35, loadReduceMotionPref()), 0.42, 0.7));
         material.setProperty('worldParams', new Vec4(0.11, 0.11, 0.9, 0.82));
         return material;
     }
@@ -632,7 +643,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.18, 1.18, 0.0, 0.0));
         material.setProperty('flowParams', new Vec4(0.06, 0.028, 2.1, 0.64));
         material.setProperty('facetParams', new Vec4(1.55, 0.32, 0.18, 0.72));
-        material.setProperty('pulseParams', new Vec4(0.86, 0.42, 0.34, 0.74));
+        material.setProperty('pulseParams', new Vec4(0.86, reduceMotionPulseAmp(0.42, loadReduceMotionPref()), 0.34, 0.74));
         material.setProperty('worldParams', new Vec4(0.12, 0.12, 0.9, 0.82));
         return material;
     }
@@ -900,6 +911,36 @@ export class BoardRenderer extends Component {
                 cellView.overlayAccentRenderer.enabled = true;
                 cellView.overlayAccentRenderer.setSharedMaterial(accentMaterial, 0);
             }
+        }
+    }
+
+    /**
+     * 出陣放置模式的綠格脈動（PROG-2-10777）：開啟時定時切換可部署綠格的亮暗；關閉時還原亮起。
+     * 只動既有格子覆蓋層的 enabled，不重建材質，記憶體不增加。
+     */
+    public setDeployPulse(on: boolean): void {
+        if (on === this.deployPulseOn) return;
+        this.deployPulseOn = on;
+        this.unschedule(this._tickDeployPulse);
+        if (on) {
+            this.deployPulseTick = 0;
+            this.schedule(this._tickDeployPulse, DEPLOY_PULSE_HALF_PERIOD_SEC);
+            this._applyDeployPulse(true);
+            return;
+        }
+        this._applyDeployPulse(true);
+        this.deployPulseKeys.length = 0;
+    }
+
+    private _tickDeployPulse = (): void => {
+        this.deployPulseTick++;
+        this._applyDeployPulse(deployPulseLit(this.deployPulseTick));
+    };
+
+    private _applyDeployPulse(lit: boolean): void {
+        for (const key of this.deployPulseKeys) {
+            const overlay = this.cellNodes.get(key)?.overlayRenderer;
+            if (overlay) overlay.enabled = lit;
         }
     }
 
@@ -1174,6 +1215,24 @@ export class BoardRenderer extends Component {
         return { lane: parseInt(parts[0], 10), depth: parseInt(parts[1], 10) };
     }
 
+    /**
+     * 部署落地（PROG-2-10875）：落點格面短暫下沉再回彈，只移動格根節點位置、不動材質；連續落地會先停掉前一段再下沉。
+     */
+    public playCellSink(lane: number, depth: number): void {
+        const root = this.cellNodes.get(`${lane},${depth}`)?.root;
+        if (!root?.isValid) return;
+        Tween.stopAllByTarget(root);
+        let home = this.cellSinkHome.get(root);
+        if (!home) {
+            home = root.position.clone();
+            this.cellSinkHome.set(root, home);
+        }
+        root.setPosition(home);
+        const dip = this.cellSize * DEPLOY_CELL_SINK.depthRatio;
+        const down = new Vec3(home.x, home.y - dip, home.z);
+        tween(root).to(DEPLOY_CELL_SINK.downSec, { position: down }).to(DEPLOY_CELL_SINK.upSec, { position: home }).start();
+    }
+
     public playCellImpact(lane: number, depth: number, tint = new Color(255, 220, 140, 200)): void {
         if (!this.boardRoot?.isValid) {
             UCUFLogger.error(LogCategory.LIFECYCLE, `[BoardRenderer] playCellImpact: boardRoot 無效 lane=${lane} depth=${depth} revision=${this.boardRevision}`);
@@ -1344,6 +1403,7 @@ export class BoardRenderer extends Component {
         this.renderZocOverlay(state);
 
         // 玩家部署提示 (只在玩家回合顯示)：可部署亮綠、被占或被擋覆蓋紅色（主戰場UI規格書 §3.3，PROG-2-1876）
+        this.deployPulseKeys.length = 0;
         if (this.deployHintFaction === Faction.Player) {
             const deployDepth = 0;
             for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
@@ -1353,6 +1413,7 @@ export class BoardRenderer extends Component {
                 const cellNode = this.cellNodes.get(`${lane},${deployDepth}`);
                 if (!cellNode) continue;
                 const style = deployCellStyle(hint, this.deployHoverKey === `${lane},${deployDepth}`);
+                if (style === 'open') this.deployPulseKeys.push(`${lane},${deployDepth}`);
                 this.applyCellOverlayStyle(cellNode, style === 'selected'
                     ? this.deployHoverFillMaterial
                     : style === 'open' ? this.playerDeployHintFillMaterial : this.enemyDeployHintFillMaterial);

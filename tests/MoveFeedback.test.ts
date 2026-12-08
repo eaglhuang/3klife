@@ -1,9 +1,14 @@
 // PROG-2-9406：移動揚塵與腳步聲設定的純邏輯測試
 import { TerrainType, TroopType } from '../assets/scripts/shared/CommonEnums';
+import * as fs from 'fs';
+import * as path from 'path';
 import {
     DUST_COLOR_DARK,
     DUST_COLOR_LIGHT,
+    DUST_PARTICLE_RANGES,
     FOOTFALL_INTERVAL_SEC,
+    MOVE_DUST_LOWEND_DEFAULT,
+    MOVE_DUST_POOL_MAX_DESKTOP,
     MOVE_FOOTSTEP_MAX_VOLUME,
     MOVE_FOOTSTEP_TABLE,
     MOVE_GAIT_TUNING,
@@ -11,10 +16,14 @@ import {
     dustBeatsFor,
     dustCountFor,
     moveDustFor,
+    resolveMoveDustTuning,
+    scaleDustCount,
     moveBeatFor,
     moveFootstepFor,
     rollDustParticle,
-    stepBobOffset,
+    walkBobPxFor, stepBobOffset,
+    SPLASH_COLOR_FOAM,
+    SPLASH_COLOR_MUD,
     tryAcquireMoveSfx,
 } from '../assets/scripts/battle/shared/MoveFeedback';
 import { TestSuite, assert } from './TestRunner';
@@ -55,14 +64,14 @@ export function createMoveFeedbackSuite(): TestSuite {
         }
     });
 
-    suite.test('陸上兵種出塵：步兵 4～7 顆、騎兵 7～10 顆且塵粒較大；沙漠多大、森林少小', () => {
+    suite.test('陸上兵種出塵：步兵 8～12 顆、騎兵 12～16 顆且塵粒較大；沙漠多大、森林少小', () => {
         const cav = moveDustFor(TroopType.Cavalry, TerrainType.Plain);
         const inf = moveDustFor(TroopType.Infantry, TerrainType.Plain);
         assert.equals('dust', inf.kind);
-        assert.equals(4, inf.particleMin);
-        assert.equals(7, inf.particleMax);
-        assert.equals(7, cav.particleMin);
-        assert.equals(10, cav.particleMax);
+        assert.equals(8, inf.particleMin);
+        assert.equals(12, inf.particleMax);
+        assert.equals(12, cav.particleMin);
+        assert.equals(16, cav.particleMax);
         assert.isTrue(cav.scale > inf.scale);
         const desert = moveDustFor(TroopType.Infantry, TerrainType.Desert);
         const forest = moveDustFor(TroopType.Infantry, TerrainType.Forest);
@@ -72,14 +81,14 @@ export function createMoveFeedbackSuite(): TestSuite {
 
     suite.test('每次落腳的粒子數落在區間內；隊員減量但至少 2 顆；不出塵為 0', () => {
         const inf = moveDustFor(TroopType.Infantry, TerrainType.Plain);
-        assert.equals(4, dustCountFor(inf, true, () => 0));
-        assert.equals(7, dustCountFor(inf, true, () => 0.999));
+        assert.equals(8, dustCountFor(inf, true, () => 0));
+        assert.equals(12, dustCountFor(inf, true, () => 0.999));
         const member = dustCountFor(inf, false, () => 0.999);
-        assert.isTrue(member >= 2 && member < 7, `隊員 ${member}`);
-        assert.equals(2, dustCountFor(inf, false, () => 0));
+        assert.isTrue(member >= 2 && member < 12, `隊員 ${member}`);
+        assert.equals(4, dustCountFor(inf, false, () => 0));
         assert.equals(0, dustCountFor(moveDustFor(TroopType.Navy), true));
         const cav = moveDustFor(TroopType.Cavalry, TerrainType.Plain);
-        assert.isTrue(dustCountFor(cav, true, () => 0) >= 7);
+        assert.isTrue(dustCountFor(cav, true, () => 0) >= 12);
     });
 
     suite.test('落腳節奏：每 0.4 動畫秒一次，倍率越高越密；停住或無效輸入不發', () => {
@@ -112,11 +121,16 @@ export function createMoveFeedbackSuite(): TestSuite {
         const spec = moveDustFor(TroopType.Infantry, TerrainType.Plain);
         for (const r of [0, 0.25, 0.5, 0.75, 0.999]) {
             const p = rollDustParticle(spec, () => r);
-            assert.isTrue(p.startSize >= 16 && p.startSize <= 24, `粒徑 ${p.startSize}`);
-            assert.isTrue(p.endScale >= 1.8 && p.endScale <= 2.5);
-            assert.isTrue(p.rise >= 25 && p.rise <= 45);
-            assert.isTrue(p.drift >= 15 && p.drift <= 40);
-            assert.isTrue(p.lifeSec >= 0.6 && p.lifeSec <= 0.9);
+            const R = DUST_PARTICLE_RANGES;
+            assert.isTrue(p.startSize >= R.startSize[0] && p.startSize <= R.startSize[1], `粒徑 ${p.startSize}`);
+            assert.isTrue(p.endScale >= R.endScale[0] && p.endScale <= R.endScale[1]);
+            assert.isTrue(p.rise >= R.rise[0] && p.rise <= R.rise[1]);
+            assert.isTrue(p.drift >= R.drift[0] && p.drift <= R.drift[1]);
+            assert.isTrue(p.lifeSec >= R.lifeSec[0] && p.lifeSec <= R.lifeSec[1]);
+            // 單顆終端大小（粒徑 × 放大）要小於 1 倍粒徑上限的 2 倍，避免又糊成一整塊
+            assert.isTrue(p.startSize * p.endScale <= R.startSize[1] * R.endScale[1] + 1e-6, '終端粒徑不得過大');
+            assert.isTrue(R.startSize[1] * R.endScale[1] <= 22, '單顆終端粒徑要小，粒子才不糊成團');
+            assert.isTrue(R.jitterX >= 40 && R.drift[1] >= 80, '散布要寬，粒子間才有空隙');
             assert.isTrue(p.color.r <= DUST_COLOR_LIGHT.r && p.color.r >= DUST_COLOR_DARK.r);
             assert.isTrue(p.color.g <= DUST_COLOR_LIGHT.g && p.color.g >= DUST_COLOR_DARK.g);
             assert.isTrue(p.color.b <= DUST_COLOR_LIGHT.b && p.color.b >= DUST_COLOR_DARK.b);
@@ -152,8 +166,15 @@ export function createMoveFeedbackSuite(): TestSuite {
         assert.isTrue(Math.abs(stepBobOffset(FOOTFALL_INTERVAL_SEC)) < 1e-9);
         assert.isTrue(Math.abs(stepBobOffset(half) - MOVE_GAIT_TUNING.bobPx) < 1e-9);
         assert.isTrue(Math.abs(stepBobOffset(0, half) - MOVE_GAIT_TUNING.bobPx) < 1e-9);
-        assert.isTrue(MOVE_GAIT_TUNING.bobPx >= 3 && MOVE_GAIT_TUNING.bobPx <= 4);
+        assert.isTrue(MOVE_GAIT_TUNING.bobPx >= 4 && MOVE_GAIT_TUNING.bobPx <= 8);
         assert.isTrue(stepBobOffset(-1) === 0 && stepBobOffset(NaN) === 0);
+    });
+
+    suite.test('窄螢幕起伏放大：手機寬放大、桌機不變、騎兵 0 維持 0', () => {
+        const spec = { narrowMaxFrameWidthPx: 900, narrowScale: 1.45 };
+        assert.isTrue(Math.abs(walkBobPxFor(undefined, 812, spec) - MOVE_GAIT_TUNING.bobPx * 1.45) < 1e-9);
+        assert.isTrue(walkBobPxFor(undefined, 1920, spec) === MOVE_GAIT_TUNING.bobPx);
+        assert.isTrue(walkBobPxFor(0, 812, spec) === 0);
     });
 
     suite.test('落腳間隔可依兵種設定（騎兵 trot 半週期）、起伏可關掉', () => {
@@ -167,6 +188,42 @@ export function createMoveFeedbackSuite(): TestSuite {
 
     suite.test('步態倍率上限 2.2（總PM 定案，不到 2.5）', () => {
         assert.isTrue(MOVE_GAIT_TUNING.maxAnimationSpeed === 2.2);
+    });
+
+    suite.test('洪流水花偏藍白：泡沫端約 (200,225,255)，泥漿端藍度高於綠度', () => {
+        assert.isTrue(SPLASH_COLOR_FOAM.r === 200 && SPLASH_COLOR_FOAM.g === 225 && SPLASH_COLOR_FOAM.b === 255, '泡沫色');
+        assert.isTrue(SPLASH_COLOR_FOAM.b >= SPLASH_COLOR_FOAM.g && SPLASH_COLOR_FOAM.g >= SPLASH_COLOR_FOAM.r, '泡沫色應由紅到藍遞增');
+        assert.isTrue(SPLASH_COLOR_MUD.b > SPLASH_COLOR_MUD.g, '泥漿端應偏藍而非偏綠');
+    });
+
+    suite.test('揚塵調校（PROG-2-11068）：桌機固定池 160、倍率 1，資料檔不影響桌機', () => {
+        const t = resolveMoveDustTuning({ poolMax: 8, countScale: 0.1 }, false);
+        assert.isTrue(t.poolMax === 160 && MOVE_DUST_POOL_MAX_DESKTOP === 160 && t.countScale === 1, JSON.stringify(t));
+        assert.isTrue(resolveMoveDustTuning(null, false).poolMax === 160);
+    });
+
+    suite.test('揚塵調校：手機預設池 64、每步粒子數 ×0.6；資料檔讀不到時用預設', () => {
+        const t = resolveMoveDustTuning(null, true);
+        assert.isTrue(t.poolMax === 64 && t.countScale === 0.6, JSON.stringify(t));
+        assert.isTrue(MOVE_DUST_LOWEND_DEFAULT.poolMax === 64 && MOVE_DUST_LOWEND_DEFAULT.countScale === 0.6);
+    });
+
+    suite.test('揚塵調校：資料檔 lowEnd 與程式預設一致；壞值退回預設並夾限範圍', () => {
+        const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/move-dust-vfx.json'), 'utf8'));
+        assert.isTrue(file.lowEnd.poolMax === MOVE_DUST_LOWEND_DEFAULT.poolMax && file.lowEnd.countScale === MOVE_DUST_LOWEND_DEFAULT.countScale);
+        const bad = resolveMoveDustTuning({ poolMax: NaN, countScale: -1 }, true);
+        assert.isTrue(bad.poolMax === 64 && bad.countScale === 0.6, JSON.stringify(bad));
+        const big = resolveMoveDustTuning({ poolMax: 9999, countScale: 5 }, true);
+        assert.isTrue(big.poolMax === 160 && big.countScale === 1, JSON.stringify(big));
+        const small = resolveMoveDustTuning({ poolMax: 1 }, true);
+        assert.isTrue(small.poolMax === 8, JSON.stringify(small));
+    });
+
+    suite.test('每步粒子數倍率：0 顆維持 0、非 0 至少 1 顆，手機 12 顆約 7 顆', () => {
+        assert.isTrue(scaleDustCount(0, 0.6) === 0);
+        assert.isTrue(scaleDustCount(1, 0.6) === 1);
+        assert.isTrue(scaleDustCount(12, 0.6) === 7);
+        assert.isTrue(scaleDustCount(12, 1) === 12);
     });
 
     return suite;

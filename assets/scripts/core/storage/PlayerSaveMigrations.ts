@@ -10,18 +10,123 @@
  * 舊資料在反序列化前先整理成新結構。
  */
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
+import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
 
-/** 依版號由舊到新排列的遷移步驟；目前最新版為 1.0.0，尚無步驟 */
-export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [];
+/**
+ * 1.0.0 → 1.1.0：傳承系統批 0 一次性舊存檔遷移（PROG-2-10360）
+ * - 舊父母（fatherId / motherId / parentIds）改當傳承師（mentorIds）
+ * - 舊世家（clanId / clanName / nobleHouse）改師門（shimenId / shimenName）
+ * - 刪 originalSurname 前先回填至 surname，再刪除 originalSurname
+ */
+function migrateLineageRecord(record: Record<string, unknown>): void {
+    // 1. 刪 originalSurname 前先遷移回 surname（姓氏回歸自家）
+    if (typeof record.originalSurname === 'string' && record.originalSurname.length > 0) {
+        record.surname = record.originalSurname;
+    }
+    delete record.originalSurname;
+
+    // 2. 舊父母改當傳承師（mentorIds）
+    const existingMentors = Array.isArray(record.mentorIds)
+        ? record.mentorIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+        : [];
+    const mentorSet = new Set<string>(existingMentors);
+    if (typeof record.fatherId === 'string' && record.fatherId.length > 0) {
+        mentorSet.add(record.fatherId);
+    }
+    if (typeof record.motherId === 'string' && record.motherId.length > 0) {
+        mentorSet.add(record.motherId);
+    }
+    if (Array.isArray(record.parentIds)) {
+        for (const pid of record.parentIds) {
+            if (typeof pid === 'string' && pid.length > 0) {
+                mentorSet.add(pid);
+            }
+        }
+    }
+    if (mentorSet.size > 0) {
+        record.mentorIds = Array.from(mentorSet);
+    }
+
+    // 3. 舊世家改師門
+    if (record.clanId !== undefined && record.shimenId === undefined) {
+        record.shimenId = record.clanId;
+    }
+    if (record.clanName !== undefined && record.shimenName === undefined) {
+        record.shimenName = record.clanName;
+    }
+    if (record.nobleHouse !== undefined && record.shimenName === undefined) {
+        record.shimenName = record.nobleHouse;
+    }
+    delete record.clanId;
+    delete record.clanName;
+    delete record.nobleHouse;
+}
+
+/** 逐筆複製並遷移陣列內的物件紀錄；非陣列回傳 undefined（不動原值） */
+function migrateRecordList(list: unknown): unknown[] | undefined {
+    if (!Array.isArray(list)) return undefined;
+    return list.map((item) => {
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+            const copy = { ...(item as Record<string, unknown>) };
+            migrateLineageRecord(copy);
+            return copy;
+        }
+        return item;
+    });
+}
+
+export function migrateLineageToShimen110(raw: Record<string, unknown>): Record<string, unknown> {
+    const next: Record<string, unknown> = { ...raw };
+    migrateLineageRecord(next);
+
+    if (next.clans !== undefined && next.shimens === undefined) {
+        next.shimens = next.clans;
+    }
+    delete next.clans;
+
+    // 名冊（roster，即 PlayerSaveSnapshot.roster）是武將主資料，舊血緣欄位都在這裡；generals／children 為更早期的鍵名
+    const listKeys = ['roster', 'generals', 'children', 'nurtureSessions'] as const;
+    for (const key of listKeys) {
+        const migrated = migrateRecordList(next[key]);
+        if (migrated !== undefined) next[key] = migrated;
+    }
+
+    // 培育（nurture.sessions／graduationRecords）內也夾帶舊血緣欄位，要跟著遷移
+    const nurture = next.nurture;
+    if (nurture && typeof nurture === 'object' && !Array.isArray(nurture)) {
+        const nurtureCopy = { ...(nurture as Record<string, unknown>) };
+        for (const key of ['sessions', 'graduationRecords'] as const) {
+            const migrated = migrateRecordList(nurtureCopy[key]);
+            if (migrated !== undefined) nurtureCopy[key] = migrated;
+        }
+        next.nurture = nurtureCopy;
+    }
+
+    return next;
+}
+
+/** 依版號由舊到新排列的遷移步驟 */
+export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
+    {
+        from: '1.0.0',
+        to: '1.1.0',
+        migrate: migrateLineageToShimen110,
+    },
+];
 
 /**
  * 讀檔前把原始存檔升級到 latest，回傳已蓋上新版號的資料。
  * 版號等於或新於 latest 時原樣回傳（不降版）；缺少可接的步驟時拋錯，交給讀檔的備份回復流程處理。
+ *
+ * PROG-2-10423：#2898 曾把漏轉的存檔直接標成 1.1.0，版號檢查會跳過遷移，所以血緣舊欄位清掃
+ * 不能只掛在步驟上。最後再對結果掃一次舊欄位（migrateLineageToShimen110 冪等，已遷移過的存檔不變）。
  */
 export function migratePlayerSaveRaw(
     raw: Record<string, unknown>,
     steps: readonly SemverMigrationStep<Record<string, unknown>>[] = PLAYER_SAVE_MIGRATIONS,
     latest: SaveVersionString = SAVE_VERSION_LATEST,
 ): Record<string, unknown> {
-    return runSemverMigrations(raw, steps, latest).data;
+    const upgraded = runSemverMigrations(raw, steps, latest).data;
+    // PROG-2-10864：虎符舊 id（tiger-tally-jiao-ji）同樣每次讀檔掃一次，不升版號（見 TallyIdAliasMigration）
+    return migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded));
 }

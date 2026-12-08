@@ -66,6 +66,24 @@ export interface TallyCardData {
     targetMode?: BattleSkillTargetMode;
     timing?: BattleSkillTiming;
     isDisabled?: boolean;
+    /** 守城保底券可用於這張卡（卡面顯示「保」小標；PROG-2-10041） */
+    guardTicket?: boolean;
+    /** 持有卡品質 R／SR／SSR／UR（綁到持有實例時填；卡面品階優先採用，沒有就看 rarity；PROG-2-10131） */
+    qualityTier?: string;
+    /** 持有卡實際星級 1~5（卡面星數與共鳴倍率依此；沒有就數 stars 字串的 ★） */
+    starLevel?: number;
+    /** 持有武將名（卡面「持有 ○○」；沒有就不顯示該行） */
+    ownerName?: string;
+    /** 灌注等級（Lv5 銀章、Lv8 金章） */
+    infuseLevel?: number;
+    /** 圖鑑狀態 LOCKED／DISCOVERED／ACQUIRED／STAR_ENHANCED；戰場出戰卡沒填，依星級推導 */
+    collectionState?: 'LOCKED' | 'DISCOVERED' | 'ACQUIRED' | 'STAR_ENHANCED';
+    /** 卡面鎖定原因（規格 deployState=Locked）：虎符未裝備／來源未結算／AI 保留；有值時卡灰態並掛鎖定小標（PROG-2-10583） */
+    deployLock?: 'SOURCE_PENDING' | 'TALLY_UNEQUIPPED' | 'AI_RESERVED';
+    /** 虎符範本 id（對應 TigerTallySetBonus 的成員 id）；有值才可能掛「套裝羈絆」小標 */
+    tallyTemplateId?: string;
+    /** 已出戰（卡面顯示「出戰中」標籤，不做冷卻） */
+    deployed?: boolean;
     rarityLabel?: string;
     stars?: string;
     artResource?: string;
@@ -87,6 +105,7 @@ export const TROOP_TYPE_GLYPH: Readonly<Record<string, string>> = {
     engineer: '工',
     medic: '醫',
     navy: '水',
+    blade: '刀',
 };
 
 /** 兵種代號 → 單字符號；不認得的兵種回空字串 */

@@ -17,6 +17,7 @@ import { _decorator, Color, Component, Label, LabelOutline, Node, resources, Spr
 import { services } from '../../core/managers/ServiceLoader';
 import type { HallStagePlacement } from '../../core/systems/HallStagePlanner';
 import { HallMarkStyle, HallStageDecor, hallStageCrowdPose } from '../../core/systems/HallStageCrowdPose';
+import { crowdTintFor, smoothToward, staggerTagRows, type TagBox } from '../../core/systems/HallCrowdVariant';
 import type { HallCrowdReaction } from '../../core/systems/HallCrowdReaction';
 import { HallWander, WANDER_ANIMS, type WanderActorState } from '../../shared/lobby/wanderCore';
 import {
@@ -37,6 +38,9 @@ const CONTENT_TAG = 'lobby-hall-crowd';
 const TAG_COLOR = new Color(255, 233, 176, 255);
 const MARK_COLOR = new Color(255, 224, 136, 255);
 /** Spine 骨架高度（單位）：點擊判定框與名牌高度用，與 SpineGeneralOverlay 的 1300px 骨架一致 */
+/** 名牌防疊：每列錯開高度與最多列數 */
+const TAG_ROW_HEIGHT = 20;
+const TAG_MAX_ROWS = 4;
 const SKELETON_BOX = { width: 420, height: 1300 };
 
 /** 場上的一位武將：Spine 武將會走動（skeleton 非 null），靜態小人固定站著當障礙物 */
@@ -57,10 +61,14 @@ interface CrowdActor {
     /** 靜態小人的通用步態用：站位姿態的縮放（正值，翻面由走動方向決定）與兩個累計時鐘 */
     baseScaleX: number;
     baseScaleY: number;
+    /** 名牌防疊：目前往下錯開的距離（px，平滑後） */
+    tagDy?: number;
     /** 站立呼吸的相位時鐘（秒） */
     breathSec: number;
     /** 這一段連續走動已走了幾秒（落腳節奏的相位），停下就歸零 */
     walkSec: number;
+    /** 走動武將的骨架資料：spawn 成功時 addRef，拆節點或 clear 時 decRef（與 SpineGeneralOverlay 同一套配對） */
+    skeletonData?: sp.SkeletonData;
 }
 
 @ccclass('HallStageCrowd')
@@ -107,6 +115,17 @@ export class HallStageCrowd extends Component {
     /** 目前在場（含正在退場）的武將 id，測試與外部查詢用 */
     public actorIds(): string[] {
         return Array.from(this._actors.keys());
+    }
+
+    /** 在場且沒在退場的武將名牌節點：大廳武將自己開口時，泡泡以它當錨點（PROG-2-11238） */
+    public talkAnchorOf(generalId: string): Node | null {
+        const actor = this._actors.get(generalId);
+        return actor && !actor.leaving && actor.tag.isValid && actor.tag.active ? actor.tag : null;
+    }
+
+    /** 在場且沒在退場的武將 id（大廳武將自己開口的候選） */
+    public talkableIds(): string[] {
+        return Array.from(this._actors.values()).filter((a) => !a.leaving && a.tag.isValid && a.tag.active).map((a) => a.id);
     }
 
     /** 某位武將的頭頂位置（舞台座標）；不在場回傳 null，對話泡泡定位用 */
@@ -178,13 +197,36 @@ export class HallStageCrowd extends Component {
         const step = clampWanderDt(dt, data.maxStepSec);
         const states = wander.step(step);
         states.forEach((state, order) => this._applyState(state, order, data, step));
+        this._staggerTags(step);
         wander.drainRemoved().forEach(id => this._dispose(id));
+    }
+
+    /** 名牌防疊：位置相近的名牌分到不同列往下錯開，平滑移動；由場上實際位置算，不寫死座標（名牌基準位置每幀由走動更新重設，這裡只疊加偏移） */
+    private _staggerTags(dt: number): void {
+        const decor = this._decor;
+        if (!decor || !this._tagsVisible) return;
+        const boxes: TagBox[] = [];
+        this._actors.forEach((a) => {
+            if (!a.tag.isValid || !a.tag.active) return;
+            const w = a.tag.getComponent(UITransform)?.width ?? 80;
+            boxes.push({ id: a.id, x: a.tag.position.x, y: a.tag.position.y, width: w });
+        });
+        const rowHeight = TAG_ROW_HEIGHT;
+        const rows = staggerTagRows(boxes, { rowHeight, maxRows: TAG_MAX_ROWS });
+        this._actors.forEach((a) => {
+            if (!a.tag.isValid || !a.tag.active) return;
+            const target = (rows.get(a.id) ?? 0) * rowHeight;
+            const cur = smoothToward(a.tagDy ?? 0, target, dt);
+            a.tagDy = cur;
+            a.tag.setPosition(a.tag.position.x, a.tag.position.y - cur, 0);
+        });
     }
 
     /** 集體反應（大廳 §E-5，PROG-2-1740）：在場每位武將頭上短暫跳出字，時間到自動移除；人群為空時不動 */
     public react(reaction: Readonly<HallCrowdReaction>): void {
         let index = 0;
         for (const [generalId, head] of this._headPositions) {
+            if (this._actors.get(generalId)?.node.active === false) continue;
             const node = this._makeLabel(`react-${generalId}`, reaction.text, 34, MARK_COLOR);
             node.setPosition(head.x, head.y, 0);
             node.setScale(0.2, 0.2, 1);
@@ -204,6 +246,7 @@ export class HallStageCrowd extends Component {
         this._shown = false;
         this._headPositions.clear();
         this._wander = null;
+        this._actors.forEach(actor => { actor.skeletonData?.decRef(); actor.skeletonData = undefined; });
         this._actors.clear();
         this._pending.clear();
         for (const child of [...this.node.children]) {
@@ -232,13 +275,19 @@ export class HallStageCrowd extends Component {
         sprite.sizeMode = Sprite.SizeMode.RAW;
         this.node.addChild(body);
 
-        const frame = await this._loadFirst(placement.spriteCandidates);
+        const loaded = await this._loadFirst(placement.spriteCandidates);
+        const frame = loaded.frame;
         if (token !== this._showToken || !body.isValid) {
             if (body.isValid) body.destroy();
             return null;
         }
         if (frame) {
             sprite.spriteFrame = frame;
+            // 沒有專屬圖（退到最後一個候選＝通用素體）時，依武將 id 乘一組色調，避免全員同一張臉；重用同一張貼圖
+            if (placement.spriteCandidates.length > 1 && loaded.index === placement.spriteCandidates.length - 1) {
+                const t = crowdTintFor(placement.generalId);
+                sprite.color = new Color(t.r, t.g, t.b, 255);
+            }
             const origW = frame.originalSize.width;
             const origH = frame.originalSize.height;
             const targetH = placement.height;
@@ -277,6 +326,8 @@ export class HallStageCrowd extends Component {
             breathSec: pose.idleDelaySec, walkSec: 0,
         };
         this._bindTap(actor);
+        // 輪替進場的人先隱藏，等走動模擬放行、走進地板帶才顯示（PROG-2-10090）
+        if (data && arrive) this._setActorVisible(actor, false);
         return actor;
     }
 
@@ -292,6 +343,8 @@ export class HallStageCrowd extends Component {
             resources.load(path, sp.SkeletonData, (err, asset) => resolve(err || !asset ? null : asset));
         });
         if (token !== this._showToken || !skeletonData) return null;
+        // 骨架資料交給這位武將持有：拆節點（_dispose）或 clear 時 decRef，避免每位武將的骨架永久留在快取
+        skeletonData.addRef();
 
         const body = new Node(`crowd-${placement.generalId}`);
         body.layer = this.node.layer;
@@ -331,8 +384,11 @@ export class HallStageCrowd extends Component {
             id: placement.generalId, placement, node: body, skeleton, tag, mark,
             anim: anims.idle, state: null, stageX: at.x, stageY: at.y, leaving: false,
             baseScaleX: data.generalScale, baseScaleY: data.generalScale, breathSec: 0, walkSec: 0,
+            skeletonData,
         };
         this._bindTap(actor);
+        // 輪替進場的人先隱藏，等走動模擬放行、走進地板帶才顯示（PROG-2-10090）
+        if (data && arrive) this._setActorVisible(actor, false);
         return actor;
     }
 
@@ -375,6 +431,8 @@ export class HallStageCrowd extends Component {
             Tween.stopAllByTarget(node);
             node.destroy();
         });
+        actor.skeletonData?.decRef();
+        actor.skeletonData = undefined;
     }
 
     /** 本來就在場上的人：只同步頭上的「!」標記，位置與走動照舊 */
@@ -408,6 +466,7 @@ export class HallStageCrowd extends Component {
     private _applyStaticState(actor: CrowdActor, state: WanderActorState, order: number, data: HallWanderData, dt: number): void {
         const decor = this._decor;
         if (!decor) return;
+        this._setActorVisible(actor, state.visible);
         const stage = wanderToStage({ x: state.x, y: state.y }, this._canvas);
         const walking = state.anim === WANDER_ANIMS.general.walk;
         actor.state = state;
@@ -431,6 +490,17 @@ export class HallStageCrowd extends Component {
         this._headPositions.set(state.id, new Vec3(stage.x, headY, 0));
     }
 
+    /**
+     * 排隊等進場／走在地板帶外側的人整組隱藏（本體、名牌、「!」標記），不佔點擊、不疊在畫面邊緣（PROG-2-10090）。
+     * 節點 active 為 false 時引擎不派觸控事件，左右面板旁不會有點不到的小人。
+     */
+    private _setActorVisible(actor: CrowdActor, visible: boolean): void {
+        if (actor.node.active !== visible) actor.node.active = visible;
+        const tagOn = visible && this._tagsVisible;
+        if (actor.tag.isValid && actor.tag.active !== tagOn) actor.tag.active = tagOn;
+        if (actor.mark?.isValid && actor.mark.active !== visible) actor.mark.active = visible;
+    }
+
     private _applyState(state: WanderActorState, order: number, data: HallWanderData, dt: number): void {
         const actor = this._actors.get(state.id);
         const decor = this._decor;
@@ -440,6 +510,7 @@ export class HallStageCrowd extends Component {
             return;
         }
         if (!decor) return;
+        this._setActorVisible(actor, state.visible);
         const stage = wanderToStage({ x: state.x, y: state.y }, this._canvas);
         const headY = stage.y + actor.placement.height + this._markRise(actor.placement, decor);
         actor.state = state;
@@ -508,15 +579,16 @@ export class HallStageCrowd extends Component {
         return node;
     }
 
-    private async _loadFirst(paths: readonly string[]): Promise<SpriteFrame | null> {
-        for (const path of paths) {
+    private async _loadFirst(paths: readonly string[]): Promise<{ frame: SpriteFrame | null; index: number }> {
+        for (let index = 0; index < paths.length; index++) {
+            const path = paths[index];
             const frame = await services().resource.loadSpriteFrame(path, {
                 tags: [CONTENT_TAG],
                 preferTextureFallback: true,
             }).catch(() => null);
-            if (frame) return frame;
+            if (frame) return { frame, index };
         }
-        return null;
+        return { frame: null, index: -1 };
     }
 
     private _playIdle(body: Node, scaleX: number, scaleY: number, delaySec: number, decor: HallStageDecor): void {

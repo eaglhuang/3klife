@@ -44,6 +44,7 @@ export const API_COMMANDS = Object.freeze({
     'story.flags': { kind: 'query', revGuard: false },
     'save.load': { kind: 'query', revGuard: false },
     'save.rev': { kind: 'query', revGuard: false },
+    'save.pull': { kind: 'query', revGuard: false },
     'save.commit': { kind: 'cmd', revGuard: true },
     'save.full': { kind: 'cmd', revGuard: false },
     // 分域存檔（學府修業 domain=academy；A0 PROG-2-9215）：寫入由權威端驗證結構、補入學時鐘後落盤
@@ -66,6 +67,29 @@ export const API_COMMANDS = Object.freeze({
     // 家族（配偶納入名冊；只送意圖，名冊與上限由權威端判定；PROG-2-9582）
     'family.enrollSpouse': { kind: 'cmd', revGuard: false },
     'family.matchmakerOffer': { kind: 'query', revGuard: false },
+    // 買賣商店（商店 base 書 §11；本機最小版：無輪替、折扣、賣出）
+    'shop.list': { kind: 'query', revGuard: false },
+    'shop.shelf': { kind: 'query', revGuard: false },
+    'shop.quote': { kind: 'query', revGuard: false },
+    'shop.buy': { kind: 'cmd', revGuard: false },
+    // 收藏／圖鑑（COL；神秘圖鑑書 §6.1，本機最小版：無 collection.sync）
+    'collection.list': { kind: 'query', revGuard: false },
+    'collection.get': { kind: 'query', revGuard: false },
+    'collection.stats': { kind: 'query', revGuard: false },
+    'collection.unlock': { kind: 'cmd', revGuard: false },
+    'collection.claim': { kind: 'cmd', revGuard: false },
+    // 子嗣成長（親子好感、小名碎片、同窗好友；PROG-2-10058）：帳本只讀，寫入由權威端的成長事件結算入帳
+    'family.childLedger': { kind: 'query', revGuard: false },
+    // 子嗣成長事件（PROG-2-10059）：歲末排出的待決事件、玩家選擇後由權威端入帳（屬性、好感、銀兩、聲望、碎片、同窗好友）
+    'family.growthEvents': { kind: 'query', revGuard: false },
+    'family.resolveGrowthEvent': { kind: 'cmd', revGuard: false },
+    // 親子談話（PROG-2-10070）：每名孩子每年一次，好感增量與話題由權威端依話題表決定，客戶端只送 childId
+    'family.talkToChild': { kind: 'cmd', revGuard: false },
+    // 幼兒近況與摸頭、待產倒數與胎教祈福（PROG-2-10235）：次數、好感與扣款都由權威端判定，客戶端只送 id
+    'family.infantCare': { kind: 'query', revGuard: false },
+    'family.patInfant': { kind: 'cmd', revGuard: false },
+    'family.prenatalStatus': { kind: 'query', revGuard: false },
+    'family.prenatalBlessing': { kind: 'cmd', revGuard: false },
     // 偵錯（只有本機 adapter 掛處理器；網路 adapter 一律回 COMMAND_UNKNOWN，避免變成外掛入口）
     'debug.fastForward': { kind: 'cmd', revGuard: false },
     // 測試工具 2.0（PROG-2-9858）：資源、屬性、時間、存檔匯出入；同樣只有本機 adapter 掛處理器，且要綁定偵錯宿主才生效
@@ -459,6 +483,14 @@ export interface SaveLoadResult {
     recoveredFromBackup: boolean;
 }
 
+/** save.pull：衝突（E011／409）後拉取權威端最新存檔；對應連線版的 POST /sync/pull */
+export interface SavePullResult {
+    /** null 代表權威端還沒有存檔 */
+    snapshot: unknown | null;
+    /** 權威端目前存檔的錨點雜湊；下一次 save.commit 的 baseHash 以它為準。沒有存檔為 null */
+    anchorHash: string | null;
+}
+
 export interface SaveRevResult {
     saveRev: number;
     hash: string | null;
@@ -670,6 +702,106 @@ export interface FamilyEnrollSpouseResult {
     /** false＝這位配偶早已在名冊（冪等重送） */
     created: boolean;
     /** 本次實扣的家族銀兩（媒人禮金；其他來源不扣則缺） */
+    silverSpent?: number;
+}
+
+/** family.childLedger：子嗣成長帳本唯讀檢視（好感只含有紀錄的孩子；沒紀錄者客戶端視為預設好感） */
+export interface FamilyChildLedgerResult {
+    /** 子嗣 id → 親子好感（0~100） */
+    favor: Record<string, number>;
+    /** 沒有好感紀錄的孩子的預設好感 */
+    favorDefault: number;
+    /** 天賦小名圖鑑碎片總數 */
+    epithetFragments: number;
+    /** 子嗣 id → 已結識的同窗好友數 */
+    classmateFriends: Record<string, number>;
+    /** 家族裡活著的孩子（親子談話面板列名用） */
+    children: FamilyChildView[];
+    /** 今年已談過話的孩子 id */
+    talkedThisYear: string[];
+    /** 本年親子互動次數（談話與成長事件選擇；跨年歸零，供首年目標清單） */
+    interactionCountThisYear: number;
+}
+
+/** 家族孩子的顯示資料 */
+export interface FamilyChildView {
+    id: string;
+    name: string;
+    /** 整歲 */
+    age: number;
+}
+
+/** family.talkToChild：只送 childId；話題與好感增量由權威端依話題表決定 */
+export interface FamilyTalkToChildResult {
+    childId: string;
+    topicId: string;
+    /** 談話內容的 i18n key */
+    lineKey: string;
+    /** 這次好感實際增加量（好感已滿則為 0） */
+    favorDelta: number;
+    /** 談完後的親子好感 */
+    favor: number;
+    interactionCountThisYear: number;
+}
+
+/** family.infantCare：0～4 歲子嗣本季近況（趣事鍵由客戶端以 id＋季數取得，文字走 i18n） */
+export interface FamilyInfantCareResult {
+    /** 目前總季數（趣事每季刷新的種子） */
+    season: number;
+    infants: Array<{ id: string; name: string; age: number; gender?: string; patsLeft: number; favor: number }>;
+}
+
+/** family.patInfant：只送 childId；好感增量與每季次數由權威端判定 */
+export interface FamilyPatInfantResult {
+    ok: boolean;
+    reason?: 'not-infant' | 'limit' | 'unknown-child';
+    /** 當下總季數（與 FUN-01 共用的每季獎勵 grantKey 用） */
+    season: number;
+    /** 權威端不直接加好感：好感走 FUN-01 同一筆每季獎勵，由客戶端 reward.claim 後填入實際增量 */
+    favorGain: number;
+    favor: number;
+    replyKey?: string;
+}
+
+/** family.prenatalStatus：待產中的母親與胎教祈福狀態 */
+export interface FamilyPrenatalStatusResult {
+    silver: number;
+    costSilver: number;
+    mothers: Array<{ id: string; name: string; gender?: string; remainingSeasons: number; blessed: boolean }>;
+}
+
+/** family.prenatalBlessing：只送 motherId；扣家族銀兩、每次待產限次由權威端判定 */
+export interface FamilyPrenatalBlessingResult {
+    ok: boolean;
+    reason?: 'silver-low' | 'limit' | 'not-pregnant';
+    silver: number;
+}
+
+/** family.growthEvents 的一筆待決事件（文字只給 i18n key，客戶端自己翻） */
+export interface FamilyGrowthEventView {
+    childId: string;
+    eventId: string;
+    /** 排入時的遊戲曆年 */
+    year: number;
+    titleKey: string;
+    descKey: string;
+    options: Array<{ id: 'A' | 'B'; labelKey: string }>;
+}
+
+/** family.growthEvents：目前等玩家決定的成長事件（每名孩子每年最多一件） */
+export interface FamilyGrowthEventsResult {
+    pending: FamilyGrowthEventView[];
+}
+
+/** family.resolveGrowthEvent：只送 childId、eventId、optionId；效果由權威端依事件表入帳，客戶端不得帶數值 */
+export interface FamilyResolveGrowthEventResult {
+    childId: string;
+    eventId: string;
+    optionId: 'A' | 'B';
+    resultKey: string;
+    /** 實際套用的效果（含屬性、好感、銀兩、聲望、小名碎片、同窗好友） */
+    effects: Record<string, number | boolean>;
+    /** 實扣的家族銀兩（沒支出則缺） */
     silverSpent?: number;
 }
 

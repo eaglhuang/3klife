@@ -13,6 +13,12 @@ export function statWithBonusText(value: number, bonus: number, prefix = ''): st
   return `${prefix}${value} (${delta > 0 ? '+' : ''}${delta})`;
 }
 
+/** 窄欄位用：只顯示總數，有增益尾綴「+」、減益尾綴「-」（顏色由 statBonusTone 決定），例：240 (+160) → "240+" */
+export function compactStatText(value: number, bonus: number): string {
+  const tone = statBonusTone(bonus);
+  return `${value}${tone === 'up' ? '+' : tone === 'down' ? '-' : ''}`;
+}
+
 /** 增益綠、減益紅、無變化白 */
 export function statBonusTone(bonus: number): StatBonusTone {
   const delta = Math.round(bonus);

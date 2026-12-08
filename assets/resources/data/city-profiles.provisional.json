@@ -1,0 +1,37 @@
+{
+  "schema": "city-profiles.v1",
+  "provisional": true,
+  "cities": [
+    {
+      "cityId": "luoyang",
+      "name": "洛陽",
+      "region": "central_plains",
+      "terrainSkin": "loess_north",
+      "adjacency": ["xuchang"],
+      "specialties": ["good_smithing", "good_jade_carving"],
+      "priceOffset": { "arms": 0.9, "food": 1.05 },
+      "facilityOwnerSeeds": ["luoyang:craft_workshop", "luoyang:mkt_fortune"],
+      "roamingNpcs": [
+        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
+        { "role": "peddler", "titleKey": "npc.role.peddler" }
+      ],
+      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
+      "provisional": true
+    },
+    {
+      "cityId": "xuchang",
+      "name": "許昌",
+      "region": "central_plains",
+      "terrainSkin": "loess_north",
+      "adjacency": ["luoyang"],
+      "specialties": ["good_farming", "good_paper_making"],
+      "priceOffset": { "arms": 0.95, "food": 0.9 },
+      "facilityOwnerSeeds": ["xuchang:craft_workshop", "xuchang:gov_stargazing"],
+      "roamingNpcs": [
+        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
+      ],
+      "governance": { "baseTaxRate": 0.12, "baseStability": 55 },
+      "provisional": true
+    }
+  ]
+}

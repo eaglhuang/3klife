@@ -1,5 +1,6 @@
 // @spec-source → 戰法系統.md (doc_spec_0038)、戰場部署系統.md (doc_spec_0040)；PROG-2-1429 依建檔紀錄補標出處
-import { BURN_CONFIG } from '../shared/BurnStatus';
+import { BURN_CONFIG, BURN_STATUS_ID } from '../shared/BurnStatus';
+import { mergeUnitDot } from '../shared/UnitDot';
 import { POISON_STATUS_ID } from '../shared/StatusEffectLabel';
 import { igniteUnit } from './BurnIgnite';
 import {
@@ -10,6 +11,8 @@ import {
   TerrainType,
 } from '../../core/config/Constants';
 import { TroopUnit } from '../../core/models/TroopUnit';
+import type { GeneralUnit } from '../../core/models/GeneralUnit';
+import type { SummonSpec } from '../shared/SummonRule';
 import { BattleState } from '../models/BattleState';
 import { BattleCombatResolver } from './BattleCombatResolver';
 import { isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
@@ -81,6 +84,8 @@ export interface BattleSkillDispatcherContext {
   getUltimateSpecialRule?(ultimateId: string): UltimateSpecialRuleDef | null | undefined;
   /** 團隊回復的已損 HP 比例（PM 11/22）；未提供視為 0 */
   getUltimateTeamHealMissingRatio?(ultimateId: string): number | undefined;
+  /** 生成召喚物（PROG-2-10253）；未提供時召喚招式施放失敗 */
+  spawnSummon?(casterFaction: Faction, spec: SummonSpec, lane: number, depth: number, casterUnitId: string | null): TroopUnit | null;
 }
 
 /** 負責技能分發與執行上下文建立（seed tactic、direct skill、skill request 執行、context builder） */
@@ -128,17 +133,7 @@ export class BattleSkillDispatcher {
       };
     }
 
-    const result = this.executeBattleSkillRequest({
-      sourceType,
-      ownerUid: casterFaction,
-      generalTemplateId: general.id,
-      battleSkillId: skillId,
-      ultimateId: options.ultimateId ?? null,
-      targetMode: options.targetMode ?? resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
-      timing: BattleSkillTiming.ActiveCast,
-      targetUnitUid: options.targetUnitUid ?? null,
-      targetTileId: options.targetTileId ?? null,
-    });
+    const result = this.executeBattleSkillRequest(this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options));
     // 自身爆發家族奧義施放成功後開窗（SYS-SKILL-ULT-0001）；非爆發奧義 startSelfBurst 原樣回傳
     if (result.applied && options.ultimateId) {
       const state = this.context.state;
@@ -190,10 +185,12 @@ export class BattleSkillDispatcher {
     let dispelled = 0;
     targets.forEach((t, i) => {
       if (params.dispel) {
+        const cleared: StatusEffect[] = [];
         for (const effect of dispelPick(t.effects)) {
-          svc.buff.removeBuff(t.id, effect);
-          dispelled++;
+          if (svc.buff.removeBuff(t.id, effect)) cleared.push(effect);
         }
+        dispelled += cleared.length;
+        if (cleared.length > 0) svc.event.emit(EVENT_NAMES.BuffCleansed, { unitId: t.id, effects: cleared, source: 'dispel' });
       }
       for (const effect of massDebuffStatusesFor(params, i)) {
         // 與單體 debuff 同規則：爆發免控、全隊抗性先判
@@ -239,7 +236,8 @@ export class BattleSkillDispatcher {
       }
       // 護盾不疊加：取較大者
       unit.shield = Math.max(unit.shield, o.shield);
-      for (const effect of o.cleansed) buff.removeBuff(unit.id, effect);
+      const cleared = o.cleansed.filter((effect) => buff.removeBuff(unit.id, effect));
+      if (cleared.length > 0) services().event.emit(EVENT_NAMES.BuffCleansed, { unitId: unit.id, effects: cleared, source: 'team-recover' });
     }
     if (outcomes.length) {
       services().event.emit(EVENT_NAMES.TeamRecovered, { faction: casterFaction, ultimateId, outcomes });
@@ -262,13 +260,7 @@ export class BattleSkillDispatcher {
       };
     }
 
-    const request = this.skillSourceTranslator.buildSeedTacticRequest(general, casterFaction, {
-      tacticId: options.tacticId ?? null,
-      battleSkillId: options.battleSkillId ?? general.skillId ?? general.battlePrimarySkillId ?? null,
-      targetMode: options.targetMode,
-      targetUnitUid: options.targetUnitUid ?? null,
-      targetTileId: options.targetTileId ?? null,
-    });
+    const request = this.buildSeedRequest(general, casterFaction, options);
 
     if (request) {
       return this.executeBattleSkillRequest(request);
@@ -280,6 +272,78 @@ export class BattleSkillDispatcher {
       casterFaction,
       options,
     );
+  }
+
+  private buildDirectRequest(
+    generalTemplateId: string,
+    skillId: string,
+    sourceType: SkillSourceType,
+    casterFaction: Faction,
+    options: GeneralSkillCastOptions,
+  ): BattleSkillRequest {
+    return {
+      sourceType,
+      ownerUid: casterFaction,
+      generalTemplateId,
+      battleSkillId: skillId,
+      ultimateId: options.ultimateId ?? null,
+      targetMode: options.targetMode ?? resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
+      timing: BattleSkillTiming.ActiveCast,
+      targetUnitUid: options.targetUnitUid ?? null,
+      targetTileId: options.targetTileId ?? null,
+    };
+  }
+
+  private buildSeedRequest(general: GeneralUnit, casterFaction: Faction, options: GeneralSkillCastOptions): BattleSkillRequest | null {
+    return this.skillSourceTranslator.buildSeedTacticRequest(general, casterFaction, {
+      tacticId: options.tacticId ?? null,
+      battleSkillId: options.battleSkillId ?? general.skillId ?? general.battlePrimarySkillId ?? null,
+      targetMode: options.targetMode,
+      targetUnitUid: options.targetUnitUid ?? null,
+      targetTileId: options.targetTileId ?? null,
+    });
+  }
+
+  /**
+   * 放招前預覽用（唯讀）：回傳「現在按下去」會送進執行器的請求，含奧義攻擊基準與組合奧義倍率。
+   * 天氣、戰法條件或殼戰法擋下時回 null；不扣資源、不發事件、不記已使用。
+   */
+  public planPreviewRequest(
+    casterFaction: Faction,
+    sourceType: SkillSourceType,
+    skillId: string,
+    options: GeneralSkillCastOptions = {},
+  ): BattleSkillRequest | null {
+    const general = this.context.state.getGeneral(casterFaction);
+    if (!general) return null;
+    const request = (sourceType === SkillSourceType.SeedTactic ? this.buildSeedRequest(general, casterFaction, options) : null)
+      ?? this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options);
+    if (!isBattleSkillImplemented(request.battleSkillId)) return null;
+    if (!checkTacticWeather(resolveBattleSkillProfile(request.battleSkillId)?.tags ?? [], this.context.state.weather).allowed) return null;
+    if (!this.checkTacticConditions(request).ok) return null;
+    const usedKey = this.usedUltimateKey(request);
+    if (usedKey && this.usedUltimates.has(usedKey)) return null;
+    return this.withUltimateModifiers(request).request;
+  }
+
+  /** 奧義攻擊基準＋組合奧義倍率；comboName 只有真的加乘時才有值 */
+  private withUltimateModifiers(request: BattleSkillRequest): { request: BattleSkillRequest; comboName: string | null } {
+    const combo = this.findCombo(request);
+    const base = this.withUltimateAttack(request);
+    if (!combo || base.ultimateAttack == null) return { request: base, comboName: null };
+    return { request: { ...base, ultimateAttack: Math.floor(base.ultimateAttack * COMBO_ULTIMATE_MULTIPLIER) }, comboName: combo.name };
+  }
+
+  /** 英靈附體的虛影請求（不判斷本場用過沒有以外的任何副作用）；不觸發回 null。units 為施放後的場上單位 */
+  public planAncestralEcho(request: BattleSkillRequest, units: Iterable<TroopUnit>): BattleSkillRequest | null {
+    if (request.sourceType !== SkillSourceType.Ultimate) return null;
+    const general = this.resolveCasterGeneral(request);
+    if (!general || this.ancestralSpiritUsed.has(general.faction)) return null;
+    if (!isOutnumbered(units, general.faction)) return null;
+    const spiritAttack = ancestralSpiritAttackOf(request.ultimateAttack);
+    if (spiritAttack === null) return null;
+    const ancestorSkillId = this.context.getAncestorSignatureSkillId?.(general.ancestorTemplateId ?? null) ?? null;
+    return { ...request, ultimateAttack: spiritAttack, battleSkillId: ancestorSkillId ?? request.battleSkillId };
   }
 
   public executeBattleSkillRequest(request: BattleSkillRequest): SkillExecutionResult {
@@ -357,14 +421,10 @@ export class BattleSkillDispatcher {
         battleLogLines: [vitalityCheck.reason],
       };
     }
-    const combo = this.findCombo(request);
-    const baseRequest = this.withUltimateAttack(request);
-    const ultimateRequest = combo && baseRequest.ultimateAttack != null
-      ? { ...baseRequest, ultimateAttack: Math.floor(baseRequest.ultimateAttack * COMBO_ULTIMATE_MULTIPLIER) }
-      : baseRequest;
+    const { request: ultimateRequest, comboName } = this.withUltimateModifiers(request);
     const executed = this.skillExecutor.execute(ultimateRequest, this.buildBattleSkillExecutionContext());
-    const comboLine = combo && ultimateRequest !== baseRequest && executed.applied
-      ? `組合奧義：${combo.name}（威力 ×${COMBO_ULTIMATE_MULTIPLIER}）`
+    const comboLine = comboName && executed.applied
+      ? `組合奧義：${comboName}（威力 ×${COMBO_ULTIMATE_MULTIPLIER}）`
       : null;
     const result = comboLine ? { ...executed, battleLogLines: [comboLine, ...executed.battleLogLines] } : executed;
     if (result.applied && request.sourceType === SkillSourceType.Ultimate) {
@@ -428,15 +488,12 @@ export class BattleSkillDispatcher {
    * 祖先虛影以 50% 奧義攻擊基準同步再施放一次；不再扣精力。
    */
   private tryAncestralSpirit(request: BattleSkillRequest, result: SkillExecutionResult): SkillExecutionResult {
+    const echoRequest = this.planAncestralEcho(request, this.context.state.units.values());
     const general = this.resolveCasterGeneral(request);
-    if (!general || this.ancestralSpiritUsed.has(general.faction)) return result;
-    if (!isOutnumbered(this.context.state.units.values(), general.faction)) return result;
-    const spiritAttack = ancestralSpiritAttackOf(request.ultimateAttack);
-    if (spiritAttack === null) return result;
+    if (!echoRequest || !general) return result;
     this.ancestralSpiritUsed.add(general.faction);
-    const ancestorSkillId = this.context.getAncestorSignatureSkillId?.(general.ancestorTemplateId ?? null) ?? null;
     services().event.emit(EVENT_NAMES.BattleSkillNotice, ANCESTRAL_SPIRIT_LOG);
-    const echo = this.skillExecutor.execute({ ...request, ultimateAttack: spiritAttack, battleSkillId: ancestorSkillId ?? request.battleSkillId }, this.buildBattleSkillExecutionContext());
+    const echo = this.skillExecutor.execute(echoRequest, this.buildBattleSkillExecutionContext());
     return {
       ...result,
       deltas: [...result.deltas, ...echo.deltas],
@@ -529,6 +586,11 @@ export class BattleSkillDispatcher {
     });
   }
 
+  /** 位移的落點是否可站：沒有人、且地格狀態不擋進入（實際位移與放招前預覽共用） */
+  public isPushTargetFree(lane: number, depth: number, occupied: boolean): boolean {
+    return !occupied && !tileStateRuleOf(this.context.state.getTileEffect(lane, depth)).blocksOnEnter;
+  }
+
   public buildBattleSkillExecutionContext(): BattleSkillExecutionContext {
     const { state, combatResolver } = this.context;
     return {
@@ -586,7 +648,7 @@ export class BattleSkillDispatcher {
       isCellFreeForPush: (lane: number, depth: number) => {
         if (lane < 0 || lane >= GAME_CONFIG.GRID_LANES || depth < 0 || depth >= GAME_CONFIG.GRID_DEPTH) return false;
         const cell = state.getCell(lane, depth);
-        return !!cell && !cell.occupantId && !tileStateRuleOf(state.getTileEffect(lane, depth)).blocksOnEnter;
+        return !!cell && this.isPushTargetFree(lane, depth, !!cell.occupantId);
       },
       isHazardCell: (lane: number, depth: number) => {
         const effect = state.getTileEffect(lane, depth);
@@ -616,10 +678,21 @@ export class BattleSkillDispatcher {
       addFormationZone: (zone: FormationZone) => state.setFormationZone(zone),
       controlUnit: (unit: TroopUnit, casterFaction: Faction, turns: number) => state.controlUnit(unit, casterFaction, turns),
       reviveFallenFriendly: (casterFaction: Faction, hpRatio: number) => state.reviveFallenUnit(casterFaction, hpRatio),
-      addUnitDot: (unit: TroopUnit, ratio: number, turns: number) => {
-        state.unitDots.set(unit.id, { unitId: unit.id, ratio, remainingTurns: turns });
+      spawnSummon: this.context.spawnSummon ? (casterFaction, spec, lane, depth, casterUnitId) => this.context.spawnSummon!(casterFaction, spec, lane, depth, casterUnitId) : undefined,
+      addUnitDot: (unit: TroopUnit, ratio: number, turns: number, kind: 'poison' | 'burn' = 'poison') => {
+        // 燃燒（都督符，PROG-2-10886）：已在燃燒中就只刷新回合，不再疊一層
+        if (kind === 'burn') {
+          const burning = state.unitBurns.get(unit.id);
+          if (burning) {
+            burning.remainingTurns = Math.max(burning.remainingTurns, turns);
+            services().event.emit(EVENT_NAMES.BuffApplied, { unitId: unit.id, effect: BURN_STATUS_ID, turns: burning.remainingTurns, stacks: burning.stacks });
+            return;
+          }
+        }
+        // 每單位只有一個 DOT 槽：合併而非覆寫，較強的毒不會被較弱的燃燒降級（PROG-2-10886）
+        state.unitDots.set(unit.id, mergeUnitDot(state.unitDots.get(unit.id), { unitId: unit.id, ratio, remainingTurns: turns, kind }));
         // PROG-2-9731：毒箭上身也送 BuffApplied（以前只寫狀態表，玩家看不到命中回饋）；由 BattleUIBridge 排進戰鬥動畫佇列
-        services().event.emit(EVENT_NAMES.BuffApplied, { unitId: unit.id, effect: POISON_STATUS_ID, turns });
+        services().event.emit(EVENT_NAMES.BuffApplied, { unitId: unit.id, effect: kind === 'burn' ? BURN_STATUS_ID : POISON_STATUS_ID, turns });
       },
       setTileHazard: (cell: { lane: number; depth: number }, damagePerTurn: number) => {
         // 固定地形格（掩體、營帳）不被火場覆蓋；暫時性格子狀態則以新的覆蓋舊的
@@ -629,6 +702,7 @@ export class BattleSkillDispatcher {
       addUnitBurn: (unit: TroopUnit) => igniteUnit(state, unit),
       // 火計／水計的格子 hook（PROG-2-9960）：由 View 播 vfx-block 組合；純邏輯層只送事件
       emitGridVfx: (kind, cell) => services().event.emit(EVENT_NAMES.TacticGridVfx, { kind, lane: cell.lane, depth: cell.depth }),
+      emitTacticHit: (skillId, group, cells) => services().event.emit(EVENT_NAMES.TacticHitVfx, { skillId, group, cells }),
       applyDamage: (unit: TroopUnit, damage: number, casterFaction: Faction) => {
         const svc = services();
         combatResolver.applyUnitDamage(unit, damage, casterFaction, {

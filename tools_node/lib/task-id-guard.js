@@ -101,24 +101,39 @@ function listTasksAtmIds(projectRoot = projectConfig.ROOT) {
   }
 }
 
+/**
+ * A reservation-only lock (a card id held but never turned into a real lock or
+ * card) expires after the same TTL as the shared ledger. A lock that was never
+ * upgraded and has aged past it no longer occupies its id.
+ */
+function isStaleReservation(entry, now = Date.now()) {
+  if (!entry.reservationOnly) return false;
+  const lockedAt = Date.parse(entry.lockedAt || '');
+  if (!Number.isFinite(lockedAt)) return true;
+  const ttlHours = Number(remoteOccupancy.DEFAULT_POLICY.reservationTtlHours) || 168;
+  return now - lockedAt > ttlHours * 3600 * 1000;
+}
+
+function readLockEntry(filePath, projectRoot = projectConfig.ROOT) {
+  const data = readJson(filePath);
+  return {
+    taskId: normalizeTaskId(data.taskId),
+    agentName: String(data.agentName || '').trim(),
+    lockedAt: String(data.lockedAt || '').trim(),
+    reservationOnly: Boolean(data.reservationOnly),
+    reservationPrefix: normalizeTaskId(data.reservationPrefix),
+    path: relPath(projectRoot, filePath),
+  };
+}
+
 function listTaskLocks(projectRoot = projectConfig.ROOT) {
   const lockDir = ensureLockDir(projectRoot);
   return fs.readdirSync(lockDir)
     .filter((entryName) => entryName.endsWith('.lock.json'))
     .sort((left, right) => left.localeCompare(right))
-    .map((entryName) => {
-      const filePath = path.join(lockDir, entryName);
-      const data = readJson(filePath);
-      return {
-        taskId: normalizeTaskId(data.taskId),
-        agentName: String(data.agentName || '').trim(),
-        lockedAt: String(data.lockedAt || '').trim(),
-        reservationOnly: Boolean(data.reservationOnly),
-        reservationPrefix: normalizeTaskId(data.reservationPrefix),
-        path: relPath(projectRoot, filePath),
-      };
-    })
-    .filter((entry) => entry.taskId.length > 0);
+    .map((entryName) => readLockEntry(path.join(lockDir, entryName), projectRoot))
+    .filter((entry) => entry.taskId.length > 0)
+    .filter((entry) => !isStaleReservation(entry));
 }
 
 function collectOccupiedTaskIds(projectRoot = projectConfig.ROOT, options = {}) {
@@ -305,7 +320,13 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
       reservationOnly: true,
       reservationPrefix: normalizeTaskId(options.prefix),
     };
-    writeJsonFile(taskLockPath(projectRoot, normalizedTaskId), lockData, { flag: 'wx' });
+    const lockPath = taskLockPath(projectRoot, normalizedTaskId);
+    // An expired reservation-only lock file for this id is dead: clear it so
+    // the id can be re-reserved instead of failing on EEXIST.
+    if (fs.existsSync(lockPath) && isStaleReservation(readLockEntry(lockPath, projectRoot))) {
+      fs.unlinkSync(lockPath);
+    }
+    writeJsonFile(lockPath, lockData, { flag: 'wx' });
   }
 
   return {
@@ -447,6 +468,20 @@ function reserveNextTaskId(projectRoot = projectConfig.ROOT, prefix, agentName, 
 }
 
 /**
+ * Throw TASK_ID_COLLISION when taskId is already occupied (card, ledger entry,
+ * lock or remote source) by anything other than agentName's own reservation.
+ * Read-only: creates no lock file and no ledger entry.
+ */
+function assertTaskIdFree(projectRoot = projectConfig.ROOT, taskId, agentName, options = {}) {
+  const normalizedTaskId = normalizeTaskId(taskId);
+  const inspection = inspectTaskId(projectRoot, normalizedTaskId, options);
+  if (inspection.occupied && !hasOnlyOwnReservation(inspection, String(agentName || '').trim())) {
+    throw buildCollisionError(projectRoot, normalizedTaskId, taskIdPrefix(normalizedTaskId), inspection, options);
+  }
+  return inspection;
+}
+
+/**
  * Broker-style exact reservation: reserve taskId when it is free, otherwise
  * reserve the next free id under the same prefix and report the reassignment
  * instead of refusing.
@@ -468,6 +503,7 @@ function reserveTaskIdOrNext(projectRoot = projectConfig.ROOT, taskId, agentName
 
 module.exports = {
   TASK_CARD_DIR_REL,
+  assertTaskIdFree,
   LOCK_DIR_REL,
   collectOccupiedTaskIds,
   formatTaskIdInspection,

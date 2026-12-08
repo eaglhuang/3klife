@@ -37,6 +37,8 @@ export interface RivalDiplomacyDeps {
     /** 宣戰成功後通知（配偶母國牽掛：心情／忠誠下降並擋出征，Q-SP2；GameSession.beginHomeWar） */
     onWarDeclared?: (nationId: string) => void;
     recordBattle?: (squad: readonly BattleGeneral[], nationId: string, battle: AutoBattleResult) => void;
+    /** 結盟或宣戰成功後推入季事件總線（GameSession.recordRivalDiplomacy，PROG-2-10480） */
+    recordDiplomacy?: (kind: 'alliance' | 'war', nationId: string, message: string) => void;
     /** 回覆他國提議（GameSession.respondRivalProposal，PROG-2-1770） */
     respondProposal?: (nationId: string, accept: boolean) => Promise<{ readonly message: string }>;
 }
@@ -70,7 +72,10 @@ export class RivalDiplomacyController {
 
     public async alliance(): Promise<void> {
         const result = proposeAlliance(this._deps.world(), this.selectedId);
-        if (result.ok) await this._deps.setWorld(result.world);
+        if (result.ok) {
+            this._deps.recordDiplomacy?.('alliance', this.selectedId, result.message);
+            await this._deps.setWorld(result.world);
+        }
         this._lines = [result.message];
     }
 
@@ -78,6 +83,7 @@ export class RivalDiplomacyController {
         const result = declareWar(this._deps.world(), this.selectedId);
         if (result.ok) {
             this._deps.onWarDeclared?.(this.selectedId);
+            this._deps.recordDiplomacy?.('war', this.selectedId, result.message);
             await this._deps.setWorld(result.world);
         }
         this._lines = [result.message];

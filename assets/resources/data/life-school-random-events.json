@@ -1,0 +1,128 @@
+{
+  "schema": "life-school-random-events.v1",
+  "id": "LIFE_SCHOOL_RANDOM_EVENTS",
+  "provisional": true,
+  "note": "學府隨機事件表擴充 12 則（PROG-2-10500，第一年 12 回合之外的小插曲）。en/ja 標註 [待校]。",
+  "events": [
+    {
+      "id": "school_rnd_01",
+      "trigger": { "season": "spring", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "演武場借槍", "en": "[待校] Borrowing a Spear", "ja": "[待校] 槍を借りる" },
+      "description": { "zh-TW": "趙雲教官把長槍立在架上，問誰敢試試單手挑起。", "en": "[待校] Instructor Zhao Yun asks who dares lift his spear.", "ja": "[待校] 趙雲教官が槍を差し出し、片手で持てるか試している。" },
+      "options": [
+        { "id": "try_lift", "label": { "zh-TW": "雙手穩穩接住", "en": "[待校] Grip firmly", "ja": "[待校] 両手でしっかり持つ" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "martial": 3 } },
+        { "id": "ask_form", "label": { "zh-TW": "先請教發力架式", "en": "[待校] Ask stance first", "ja": "[待校] 先に構えを教わる" }, "mentorBondDelta": { "zhao_yun": 8 }, "statDelta": { "command": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_02",
+      "trigger": { "season": "summer", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "午後烤肉香", "en": "[待校] Afternoon Skewers", "ja": "[待校] 午後の串焼き" },
+      "description": { "zh-TW": "祝融教官在操場邊架起炭火，香氣飄進了講堂。", "en": "[待校] Zhurong sets up a grill near the yard.", "ja": "[待校] 祝融教官が広場の隅で炭火を起こした。" },
+      "options": [
+        { "id": "help_grill", "label": { "zh-TW": "幫忙翻面顧火候", "en": "[待校] Help tend the fire", "ja": "[待校] 火加減を手伝う" }, "mentorBondDelta": { "zhu_rong": 8 }, "statDelta": { "charm": 2 } },
+        { "id": "eat_and_train", "label": { "zh-TW": "吃飽再去跑三圈", "en": "[待校] Eat and run laps", "ja": "[待校] 食べてから走る" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "martial": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_03",
+      "trigger": { "season": "autumn", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "殘局棋譜", "en": "[待校] Unfinished Chess", "ja": "[待校] 詰め将棋" },
+      "description": { "zh-TW": "吳起教官在石桌上擺了一盤殘局，說是三步內必分勝負。", "en": "[待校] Wu Qi sets an endgame puzzle on the stone table.", "ja": "[待校] 呉起教官が石卓に詰みの盤面を並べた。" },
+      "options": [
+        { "id": "solve_bold", "label": { "zh-TW": "棄子強攻中路", "en": "[待校] Sacrifice and rush", "ja": "[待校] 駒を捨てて攻める" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "intellect": 3 } },
+        { "id": "solve_steady", "label": { "zh-TW": "先守住兩側要道", "en": "[待校] Secure the flanks", "ja": "[待校] まず両翼を固める" }, "mentorBondDelta": { "wu_qi": 7 }, "statDelta": { "command": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_04",
+      "trigger": { "season": "winter", "minAge": 15, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "雪天掃階", "en": "[待校] Clearing Snow", "ja": "[待校] 雪かき" },
+      "description": { "zh-TW": "大雪封住學府石階，阿米拿著掃帚笑咪咪看著大家。", "en": "[待校] Snow covers the steps; Ami hands out brooms.", "ja": "[待校] 雪が石段を覆い、アミが箒を持って待っている。" },
+      "options": [
+        { "id": "team_sweep", "label": { "zh-TW": "找同窗分工分段掃", "en": "[待校] Divide the work", "ja": "[待校] 仲間と分担して掃く" }, "mentorBondDelta": { "zhao_yun": 4 }, "statDelta": { "politics": 3 } },
+        { "id": "solo_sweep", "label": { "zh-TW": "一口氣掃出一條路", "en": "[待校] Clear a path fast", "ja": "[待校] 一気に道を切り開く" }, "mentorBondDelta": { "zhu_rong": 4 }, "statDelta": { "martial": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_05",
+      "trigger": { "season": "any", "minAge": 15, "maxAge": 18, "childOrigin": "orphan" },
+      "title": { "zh-TW": "家書一封", "en": "[待校] A Letter Home", "ja": "[待校] 実家への手紙" },
+      "description": { "zh-TW": "阿米提醒可以寫信回主家報平安，順便說說學府趣事。", "en": "[待校] Ami suggests writing a letter back home.", "ja": "[待校] アミが家へ近況の手紙を書くよう勧める。" },
+      "options": [
+        { "id": "write_funny", "label": { "zh-TW": "寫幾件教官的糗事", "en": "[待校] Share funny stories", "ja": "[待校] 楽しい出来事を書く" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 3 } },
+        { "id": "write_progress", "label": { "zh-TW": "認真報告修業進度", "en": "[待校] Report training progress", "ja": "[待校] 稽古の成果を報告する" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "politics": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_06",
+      "trigger": { "season": "spring", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "春風放紙鳶", "en": "[待校] Flying Kites", "ja": "[待校] 凧揚げ" },
+      "description": { "zh-TW": "學府後山風正好，幾位同窗正比賽誰的紙鳶飛得高。", "en": "[待校] Students compete to fly kites highest.", "ja": "[待校] 裏山で誰の凧が高く上がるか競っている。" },
+      "options": [
+        { "id": "check_wind", "label": { "zh-TW": "先看風向再放線", "en": "[待校] Read the wind first", "ja": "[待校] 風向きを読んで放つ" }, "mentorBondDelta": { "wu_qi": 4 }, "statDelta": { "intellect": 2 } },
+        { "id": "run_fast", "label": { "zh-TW": "迎風狂奔拉高線", "en": "[待校] Sprint into the wind", "ja": "[待校] 風に向かって走る" }, "mentorBondDelta": { "zhao_yun": 4 }, "statDelta": { "martial": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_07",
+      "trigger": { "season": "summer", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "茶寮借墨", "en": "[待校] Borrowing Ink", "ja": "[待校] 墨を借りる" },
+      "description": { "zh-TW": "抄寫兵書到一半墨乾了，隔壁桌的同窗剛好有備用墨錠。", "en": "[待校] Your ink runs dry while copying manuals.", "ja": "[待校] 兵書を書き写している途中で墨が切れた。" },
+      "options": [
+        { "id": "trade_snack", "label": { "zh-TW": "用點心交換借墨", "en": "[待校] Trade snacks for ink", "ja": "[待校] お菓子と交換に借りる" }, "mentorBondDelta": { "zhu_rong": 4 }, "statDelta": { "charm": 3 } },
+        { "id": "borrow_polite", "label": { "zh-TW": "拱手借墨明日奉還", "en": "[待校] Borrow politely", "ja": "[待校] 丁寧に借りて翌日返す" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "politics": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_08",
+      "trigger": { "season": "autumn", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "夜巡燈籠", "en": "[待校] Night Patrol Lantern", "ja": "[待校] 夜回りの提灯" },
+      "description": { "zh-TW": "輪到你跟趙雲教官一起巡視學府院牆，夜風微涼。", "en": "[待校] Night patrol duty with Zhao Yun.", "ja": "[待校] 趙雲教官と夜の校舎を見回る番だ。" },
+      "options": [
+        { "id": "ask_battle", "label": { "zh-TW": "請教夜戰辨位訣竅", "en": "[待校] Ask night-battle tips", "ja": "[待校] 夜戦のコツを聞く" }, "mentorBondDelta": { "zhao_yun": 7 }, "statDelta": { "command": 3 } },
+        { "id": "share_tea", "label": { "zh-TW": "遞上一壺熱茶暖身", "en": "[待校] Offer warm tea", "ja": "[待校] 温かいお茶を差し出す" }, "mentorBondDelta": { "zhao_yun": 8 }, "statDelta": { "charm": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_09",
+      "trigger": { "season": "winter", "minAge": 16, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "藏書閣整卷", "en": "[待校] Sorting Scrolls", "ja": "[待校] 書庫の整理" },
+      "description": { "zh-TW": "藏書閣竹簡堆得像小山，需要重新按年份與門類排好。", "en": "[待校] Bamboo slips in the library need sorting.", "ja": "[待校] 書庫の竹簡を分類して並べ直す必要がある。" },
+      "options": [
+        { "id": "sort_by_topic", "label": { "zh-TW": "依兵法政務分類", "en": "[待校] Sort by subject", "ja": "[待校] 兵法と政務で分ける" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "politics": 3 } },
+        { "id": "read_hidden", "label": { "zh-TW": "順便翻看冷門筆記", "en": "[待校] Browse rare notes", "ja": "[待校] 珍しい覚書を読む" }, "mentorBondDelta": { "wu_qi": 5 }, "statDelta": { "intellect": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_10",
+      "trigger": { "season": "any", "minAge": 16, "maxAge": 18, "childOrigin": "any", "requiresEventDone": "school_rnd_01" },
+      "title": { "zh-TW": "木樁對練", "en": "[待校] Wooden Dummy Spar", "ja": "[待校] 木人での組手" },
+      "description": { "zh-TW": "演武場新換了幾座結實木樁，適合練習連環招式。", "en": "[待校] New wooden dummies are set up in the yard.", "ja": "[待校] 稽古場に新しい木人が並んだ。" },
+      "options": [
+        { "id": "power_strike", "label": { "zh-TW": "全力劈砍練爆發", "en": "[待校] Practice heavy blows", "ja": "[待校] 全力の一撃を練る" }, "mentorBondDelta": { "zhu_rong": 6 }, "statDelta": { "martial": 4 } },
+        { "id": "footwork", "label": { "zh-TW": "繞樁練習步法閃避", "en": "[待校] Practice footwork", "ja": "[待校] ステップを練習する" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "command": 2, "martial": 2 } }
+      ]
+    },
+    {
+      "id": "school_rnd_11",
+      "trigger": { "season": "any", "minAge": 17, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "市集採買任務", "en": "[待校] Market Errand", "ja": "[待校] 市場の買い出し" },
+      "description": { "zh-TW": "學府廚房缺幾樣香料與紙筆，阿米派你去市井大街跑一趟。", "en": "[待校] Ami sends you to the market for supplies.", "ja": "[待校] アミに頼まれて市場へ買い出しに行く。" },
+      "options": [
+        { "id": "bargain", "label": { "zh-TW": "跟攤販討價還價", "en": "[待校] Bargain with vendors", "ja": "[待校] 店主と値段交渉する" }, "mentorBondDelta": { "zhu_rong": 4 }, "statDelta": { "politics": 3 } },
+        { "id": "chat_locals", "label": { "zh-TW": "順道打聽街坊消息", "en": "[待校] Chat with locals", "ja": "[待校] 町の噂を聞き込む" }, "mentorBondDelta": { "wu_qi": 4 }, "statDelta": { "charm": 3 } }
+      ]
+    },
+    {
+      "id": "school_rnd_12",
+      "trigger": { "season": "autumn", "minAge": 17, "maxAge": 18, "childOrigin": "any" },
+      "title": { "zh-TW": "結業前夜茶會", "en": "[待校] Pre-Graduation Tea", "ja": "[待校] 卒業前夜の茶会" },
+      "description": { "zh-TW": "距離結業只剩幾季，幾位教官難得坐下來一起喝茶聊天。", "en": "[待校] Instructors gather for tea before graduation.", "ja": "[待校] 卒業を控え、教官たちが茶会を開いた。" },
+      "options": [
+        { "id": "toast_mentors", "label": { "zh-TW": "敬三位教官一杯熱茶", "en": "[待校] Toast the instructors", "ja": "[待校] 教官たちに感謝を述べる" }, "mentorBondDelta": { "zhao_yun": 4, "zhu_rong": 4, "wu_qi": 4 }, "statDelta": { "charm": 3 } },
+        { "id": "ask_future", "label": { "zh-TW": "請教出師後的去向", "en": "[待校] Ask about the future", "ja": "[待校] 卒業後の進路を相談する" }, "mentorBondDelta": { "wu_qi": 6 }, "statDelta": { "command": 2, "intellect": 2 } }
+      ]
+    }
+  ]
+}

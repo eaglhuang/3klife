@@ -14,6 +14,18 @@
 
 每步記錄耗時、截圖、期間的 console error 與 pageerror。pageerror 會讓該步失敗；console error 只記錄。
 
+### 首戰計謀探針（PROG-2-10010／10014）
+
+首戰戰鬥中試放一次火計（`castTacticProbe`），結果寫進 `report.battles` 與摘要行。只在場上已有存活敵軍時才試放；嘗試時間窗約 60 秒（從第一個可放招空檔起算），沒有存活敵軍的取樣不算嘗試。失敗時摘要行與 `reason` 寫明細分原因：存活敵軍數、我方受傷單位數、SP、TP、`blockedReason`（取自結算器回傳），並附「嘗試 N 次、無敵軍空檔 M 次」。
+
+### 已知環境錯誤（暫時性白名單）
+
+線上 HTTPS 網頁版連本機 NPC brain（`POST http://127.0.0.1:8765/v1/npc/dialogue`）會被 Chrome 本機網路存取檢查擋下，出現 `ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS`、`ERR_FAILED`、CORS loopback 三種錯誤。這是預期環境錯誤，觸發點在大廳端（LobbyScene、AvatarTalkBubble），不是戰場。
+
+- 線上版這三種錯誤不計入 console error 數，報告另列 `knownEnvErrors`，結尾輸出「已知環境錯誤：N 筆」，不隱藏。
+- 只認 `127.0.0.1:8765` 的 NPC 對話網址；打其他網址的 NPC 錯誤仍計入錯誤數。本機建置目錄（`--dir`）不套用。
+- 暫時性：線上版本來應打 Render 中台，待線上版改打中台後移除（`isKnownEnvError` 在 `tools_node/playtest-year-summary.js`）。
+
 ## 用法
 
 ```bash
@@ -52,7 +64,7 @@ puppeteer-core 從本 repo 的 `node_modules` 找；在 git worktree 內會自�
 
 - 大廳選單用底欄 `BtnCat*` 加子選單文字（`BtnSub0..4` 同名，靠鈕上文字辨認：商店→轉蛋、武將→武將名冊、出征→戰場）；`lobby-menu-map` 步驟會把每個分類的子選單記進報告。
 - 人物介紹分頁用鈕上文字首字（將／屬／命／技／寶／兵）辨認；血統樹底板量 `Ds3BloodlineTree`（左區；`TabBloodlineContent` 是右欄 560 寬的分頁內容，不是血統樹）。
-- 開場順序：介紹頁 `BtnIntroNext` → 信 `BtnCloseOpeningLetter` → 六名將登場 `BtnShowcaseNext` → 宿命池（轉蛋系統十連結果畫面，確定鈕 `GachaPullResult_close`）→ 教學 `BtnNextTutorial`。舊的 `BtnDestinyRoll`／`BtnDestinyConfirm`／`BtnFrame0` 選將面板已於 2026-11-12 改版移除（PROG-2-9104）。
+- 開場順序（PROG-2-10064 起）：介紹單頁自動長卷（右下略過 `BtnIntroNext`，預設不點、等它播完；`--skip-intro` 才點）→ 信 `BtnCloseOpeningLetter` → 六名將一頁亮相（`BtnShowcaseNext` 按一次）→ 宿命池揭曉（出現 `RevealTapHint`「點擊畫面繼續」就點畫面）→ 十連結果確定鈕 `GachaPullResult_close` → 少年 `BtnYouthPick0` → 教學 `BtnNextTutorial`。報告 detail 有 `totalClicks`、`openingMs`、`clickLog`（稽核 B1 目標 ≤ 8 次點擊、≤ 30 秒）。舊的 `BtnDestinyRoll`／`BtnDestinyConfirm`／`BtnFrame0` 選將面板已於 2026-11-12 改版移除（PROG-2-9104）。
 - 大廳對話泡泡用 UCUF 語意 id `lobby-hall-screen.bubble`（節點上的 `_ucufId`）判斷；轉換器產生的節點名是 `LobbyHallScreen_div_N` 流水號，不能用名稱找（PROG-2-9107）。
 - 節點名稱以程式為準（例如開場按鈕 `BtnIntroNext`、`BtnShowcaseNext`；大廳走動小人為 `crowd-<武將>`）。若遊戲改名，報告的「逾時」或「找不到…」會直接指出缺哪個名稱。
 - 本工具不改遊戲程式；發現的問題只寫進報告。

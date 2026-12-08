@@ -105,10 +105,10 @@ export function classifyNpcDialogue(response: Readonly<NpcDialogueResponse>, now
     };
 }
 
-/** 快取鍵：同武將、同情境、同語系、同一組關鍵詞（不分順序）視為同一請求。 */
+/** 快取鍵：同武將、同情境、同語系、同一組關鍵詞（不分順序）、同一自稱（性別／年齡不同自稱就不同）視為同一請求。 */
 export function npcDialogueCacheKey(request: Readonly<NpcDialogueRequest>): string {
     const keywords = [...request.selectedKeywordKeys].sort().join(',');
-    return [request.generalId, request.contextKey ?? '', request.locale ?? 'zh-TW', request.speechContextMode ?? '', keywords].join('|');
+    return [request.generalId, request.contextKey ?? '', request.locale ?? 'zh-TW', request.speechContextMode ?? '', keywords, request.selfPronoun ?? ''].join('|');
 }
 
 export class NpcDialogueCache {
@@ -157,3 +157,68 @@ export class NpcDialogueCache {
 
 /** 全遊戲共用的一份本機台詞快取：NPC 對話測試寫入，頭像點擊說話讀取（PROG-2-9885） */
 export const sharedNpcDialogueCache = new NpcDialogueCache();
+
+/** 本機心情台詞池設定（data/dialogue-mood-rules.json 的 localLines）：心情 → 分段 → i18n 鍵清單 */
+export interface LocalMoodLinesConfig {
+    fallbackBand: string;
+    bandOfMood: Record<string, string>;
+    pools: Record<string, string[]>;
+}
+
+/** 讀 localLines；缺池、缺後備分段或壞資料回 null（呼叫端就不出本機心情台詞）。 */
+export function parseLocalMoodLines(raw: unknown): LocalMoodLinesConfig | null {
+    const src = (raw as { localLines?: Partial<LocalMoodLinesConfig> } | null)?.localLines;
+    if (!src || typeof src.fallbackBand !== 'string' || !src.pools || !src.bandOfMood) return null;
+    const pools: Record<string, string[]> = {};
+    for (const [band, keys] of Object.entries(src.pools)) {
+        if (Array.isArray(keys)) pools[band] = keys.filter((k): k is string => typeof k === 'string' && k.length > 0);
+    }
+    if (!pools[src.fallbackBand] || pools[src.fallbackBand].length === 0) return null;
+    return { fallbackBand: src.fallbackBand, bandOfMood: { ...src.bandOfMood }, pools };
+}
+
+/**
+ * 本機心情台詞挑句（中台離線時用，純邏輯）：
+ * 心情先對到分段（高興／平靜／低落），再從該段隨機挑一句；同一武將不連續講同一句。
+ * 文字走 translate（i18n）；翻不出來（回傳原鍵或空字串）就換下一句，全都翻不出來回 null。
+ */
+export class LocalMoodLinePicker {
+    private readonly _lastKey = new Map<string, string>();
+
+    constructor(private readonly _config: LocalMoodLinesConfig, private readonly _random: () => number = Math.random) {}
+
+    public bandOf(mood: string): string {
+        const band = this._config.bandOfMood[mood];
+        return band && this._config.pools[band]?.length ? band : this._config.fallbackBand;
+    }
+
+    public pick(generalId: string, mood: string, translate: (key: string) => string): string | null {
+        const pool = this._config.pools[this.bandOf(mood)] ?? [];
+        const last = this._lastKey.get(generalId);
+        const candidates = pool.length > 1 ? pool.filter((k) => k !== last) : [...pool];
+        while (candidates.length > 0) {
+            const idx = Math.min(candidates.length - 1, Math.max(0, Math.floor(this._random() * candidates.length)));
+            const key = candidates.splice(idx, 1)[0];
+            const text = translate(key);
+            if (text && text !== key) {
+                this._lastKey.set(generalId, key);
+                return text;
+            }
+        }
+        return null;
+    }
+}
+
+/**
+ * 離線時的取句順序：先讀本機快取（只讀、不送請求，限同語系且不取降級句），沒有才用本機心情台詞。
+ * 取到的快取句不記入心情台詞的「上一句」，兩邊各自去重。
+ */
+export function resolveOfflineLine(
+    cache: Pick<NpcDialogueCache, 'latestFor'>,
+    picker: LocalMoodLinePicker | null,
+    args: { generalId: string; mood: string; locale?: string; translate: (key: string) => string },
+): string | null {
+    const cached = cache.latestFor(args.generalId, args.locale);
+    if (cached) return cached.text;
+    return picker ? picker.pick(args.generalId, args.mood, args.translate) : null;
+}

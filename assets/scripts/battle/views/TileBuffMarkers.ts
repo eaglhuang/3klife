@@ -11,18 +11,27 @@
  *
  * Unity 對照：一個掛在 UI Overlay 上的 Marker Pool，外加一個「飛向 HUD」的小型 Tween 系統。
  */
-import { Color, Graphics, Label, Node, UITransform, Vec3, isValid } from 'cc';
+import { Color, Graphics, Label, Node, UIOpacity, UITransform, Vec3, isValid } from 'cc';
 import {
   TILE_BUFF_PICKUP,
   sampleTileBuffPickup,
   tileBuffBadgeOf,
   type TileBuffBadge,
   type TileBuffSource,
+  type TileBuffSpawnCell,
 } from '../shared/TileBuffBadge';
 import { drawStatusIconDisc, statusIconTextColor } from './UnitStatusIconBar';
 import type { FloatAvoidRect } from '../../core/systems/FloatTextStyle';
-import { tileBuffFactorFromText } from '../shared/TileBuffVfxMath';
+import {
+  resolveTileBuffSpawnFx,
+  tileBuffFactorFromText,
+  tileBuffSpawnPose,
+  type TileBuffSpawnFx,
+} from '../shared/TileBuffVfxMath';
 import { drawTileStatic, getTileBuffVfxConfig, tileBuffVfxGlyphColor } from './TileBuffVfx';
+import { TileBuffInfoCard, type TileBuffInfoLines } from './TileBuffInfoCard';
+import { TileBuffStepFx, getTileBuffStepFxConfig } from './TileBuffStepFx';
+import { cellHalfWidthFromProbe } from '../shared/TileBuffStepFxMath';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
 const ICON_RADIUS = 22;
@@ -54,6 +63,13 @@ interface MarkerView {
   badge: TileBuffBadge | null;
   /** 目前畫的內容；相同就不重畫 */
   drawnKey: string;
+  /** 出場過場（PROG-2-10770）：-1 表示沒有在播；>= 0 為已經過的秒數（含錯開等待） */
+  spawnElapsed: number;
+  spawnDelay: number;
+  spawnRare: boolean;
+  spawnFx: TileBuffSpawnFx;
+  /** 整個標記的透明度（出場淡入用） */
+  fade: UIOpacity;
 }
 
 interface FlyView {
@@ -77,6 +93,13 @@ export class TileBuffMarkers {
   private readonly avoidPool: FloatAvoidRect[] = [];
   /** 所有格子標記的地面層容器：固定在根節點最底，單位疊層排序後會送回最底（PROG-2-9708） */
   private groundLayer: Node | null = null;
+  /** 點空格子的說明小卡（PROG-2-10858）：單一節點重用 */
+  private readonly infoCard: TileBuffInfoCard;
+  /** 量格寬用的隱藏探針節點與目前踏入的格子（PROG-2-10926） */
+  private readonly probes: Node[] = [];
+  private stepFxRefCell: TileBuffCell | null = null;
+  /** 部隊踏入格子當下的格面回饋（PROG-2-10926）：光環、噴色粒子、倍數跳動；獨立節點池 */
+  private readonly stepFx = new TileBuffStepFx(() => this.groundNode() ?? this.getRoot(), () => this.getRoot()?.layer ?? 0, () => this.measureCellHalfWidth());
 
   /**
    * @param getRoot 標記掛載的 UI 根節點（單位名牌同一層）
@@ -85,7 +108,23 @@ export class TileBuffMarkers {
   constructor(
     private readonly getRoot: () => Node | null,
     private readonly place: (cell: TileBuffCell, node: Node) => void,
-  ) {}
+  ) {
+    this.infoCard = new TileBuffInfoCard(() => this.getRoot(), () => this.getRoot()?.layer ?? 0);
+    getTileBuffStepFxConfig(); // 預載踏入回饋設定（PROG-2-10926）
+  }
+
+  /** 點空格子：在該格標記上方顯示說明；那格沒有標記就收起 */
+  public showInfo(cell: TileBuffCell, lines: TileBuffInfoLines): void {
+    const key = `${cell.lane},${cell.depth}`;
+    const view = this.markers.get(key);
+    if (!view || !view.root.active) { this.infoCard.hide(); return; }
+    this.infoCard.show(key, view.root.position, lines);
+  }
+
+  /** 收起說明小卡 */
+  public hideInfo(): void {
+    this.infoCard.hide();
+  }
 
   /** 依目前場上的 buff 格建立／更新／隱藏標記 */
   public sync(buffs: Iterable<TileBuffSource & TileBuffCell & { text?: string }>): void {
@@ -102,6 +141,7 @@ export class TileBuffMarkers {
         view.depth = buff.depth;
         view.drawnKey = '';
         view.badge = null;
+        this.resetSpawn(view);
         view.root.active = true;
         this.markers.set(key, view);
         this.place(view, view.root);
@@ -111,9 +151,32 @@ export class TileBuffMarkers {
     this.markers.forEach((view, key) => {
       if (active.has(key)) return;
       view.root.active = false;
+      this.infoCard.hide(key);
+      this.resetSpawn(view);
       this.markers.delete(key);
       this.spare.push(view);
     });
+  }
+
+  /**
+   * 出場過場（PROG-2-10770）：指定的格子（本回合新生成的）由小到大回彈並淡入，多格依序錯開。
+   * 格子不存在（例如剛被吃掉）就略過；標記本身已由 sync() 建好，這裡只設定動畫狀態。
+   */
+  public playSpawn(cells: readonly TileBuffSpawnCell[]): void {
+    const fx = resolveTileBuffSpawnFx(getTileBuffVfxConfig()?.spawnFx);
+    let order = 0;
+    for (const cell of cells) {
+      const view = this.markers.get(`${cell.lane},${cell.depth}`);
+      if (!view) continue;
+      view.spawnFx = fx;
+      view.spawnRare = cell.rarity === 'rare';
+      view.spawnDelay = order * fx.staggerSec;
+      view.spawnElapsed = 0;
+      order++;
+      const pose = tileBuffSpawnPose(-view.spawnDelay, fx, view.spawnRare);
+      view.root.setScale(pose.scale, pose.scale, 1);
+      view.fade.opacity = 0;
+    }
   }
 
   /** 某格標記目前圖示的 UI 位置（拾取飛入的起點）；那格沒有標記時回傳 null */
@@ -153,6 +216,9 @@ export class TileBuffMarkers {
    * 同時飛太多就直接呼叫 onArrive，不讓低階手機負擔。
    */
   public flyPickup(from: Vec3, badge: TileBuffBadge, getTarget: () => Vec3 | null, onArrive: () => void): void {
+    // 格面回饋：from 就是這格標記圖示的位置，踏入的當下播（與圖示飛行互不影響，獨立節點池）
+    this.stepFxRefCell = this.nearestMarkerCell(from);
+    this.stepFx.play(from, badge);
     const root = this.getRoot();
     const fly = root && isValid(root) ? this.acquireFly(root) : null;
     if (!fly) { onArrive(); return; }
@@ -173,9 +239,11 @@ export class TileBuffMarkers {
   /** 每幀：跟著格子重新投影、補畫還沒畫出來的標記、推進飛行圖示（標記本身不逐幀重畫） */
   public update(dt: number): void {
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    this.stepFx.update(step);
     this.markers.forEach(view => {
       this.place(view, view.root);
       if (view.drawnKey === '' && view.badge) this.render(view, view.badge);
+      if (view.spawnElapsed >= 0) this.stepSpawn(view, step);
     });
     for (const fly of this.flies) {
       if (!fly.busy) continue;
@@ -197,13 +265,32 @@ export class TileBuffMarkers {
 
   /** 換場／重開戰鬥：全部收起來（節點保留重用） */
   public clear(): void {
-    this.markers.forEach(view => { view.root.active = false; this.spare.push(view); });
+    this.stepFx.clear();
+    this.markers.forEach(view => { view.root.active = false; this.resetSpawn(view); this.spare.push(view); });
     this.markers.clear();
+    this.infoCard.hide();
     for (const fly of this.flies) {
       fly.busy = false;
       fly.onArrive = null;
       if (isValid(fly.node)) fly.node.active = false;
     }
+  }
+
+  /** 推進一個標記的出場過場；播完還原成平常姿態（縮放 1、不透明） */
+  private stepSpawn(view: MarkerView, dt: number): void {
+    view.spawnElapsed += dt;
+    const pose = tileBuffSpawnPose(view.spawnElapsed - view.spawnDelay, view.spawnFx, view.spawnRare);
+    if (pose.done) { this.resetSpawn(view); return; }
+    view.root.setScale(pose.scale, pose.scale, 1);
+    view.fade.opacity = Math.round(pose.alpha * 255);
+  }
+
+  private resetSpawn(view: MarkerView): void {
+    view.spawnElapsed = -1;
+    view.spawnDelay = 0;
+    view.spawnRare = false;
+    view.root.setScale(1, 1, 1);
+    view.fade.opacity = 255;
   }
 
   private draw(view: MarkerView, badge: TileBuffBadge): void {
@@ -244,10 +331,54 @@ export class TileBuffMarkers {
     return ground;
   }
 
+  /**
+   * 踏入回饋的長度基準：用 place 把相鄰兩格投影到 UI，量真實格寬的一半（隨解析度與棋盤縮放變化）。
+   * 以 stepFxRefCell 為基準格（踏入當下的格子）；量不到就退回 PLATE_RX。
+   */
+  private measureCellHalfWidth(): number {
+    const root = this.getRoot();
+    const ref = this.stepFxRefCell;
+    if (!root || !isValid(root) || !ref) return PLATE_RX;
+    const probeA = this.probeNode(root, 0);
+    const probeB = this.probeNode(root, 1);
+    this.place(ref, probeA);
+    const x0 = probeA.position.x;
+    this.place({ lane: ref.lane + 1, depth: ref.depth }, probeA);
+    const dxLane = probeA.position.x - x0;
+    this.place({ lane: ref.lane, depth: ref.depth + 1 }, probeB);
+    const dxDepth = probeB.position.x - x0;
+    return cellHalfWidthFromProbe(dxLane, dxDepth, PLATE_RX);
+  }
+
+  /** 離 pos 最近的標記格；沒有標記回 null（量格寬時退預設） */
+  private nearestMarkerCell(pos: Vec3): TileBuffCell | null {
+    let best: MarkerView | null = null;
+    let bestD = Infinity;
+    this.markers.forEach(view => {
+      const p = view.root.position;
+      const d = (p.x - pos.x) * (p.x - pos.x) + (p.y - pos.y) * (p.y - pos.y);
+      if (d < bestD) { bestD = d; best = view; }
+    });
+    return best;
+  }
+
+  private probeNode(root: Node, idx: number): Node {
+    let n = this.probes[idx];
+    if (!n || !isValid(n)) {
+      n = new Node('TileBuffProbe');
+      n.layer = root.layer;
+      n.active = false;
+      this.probes[idx] = n;
+    }
+    if (n.parent !== root) root.addChild(n);
+    return n;
+  }
+
   private createMarker(root: Node): MarkerView {
     const node = new Node('TileBuffMarker');
     node.layer = root.layer;
     node.addComponent(UITransform).setContentSize(PLATE_RX * 2 + 20, PLATE_RY * 2 + 80);
+    const fade = node.addComponent(UIOpacity);
     this.ensureGround(root).addChild(node);
 
     const plateNode = new Node('Plate');
@@ -278,7 +409,10 @@ export class TileBuffMarkers {
     amount.outlineColor = AMOUNT_OUTLINE;
     amount.outlineWidth = 3;
 
-    return { root: node, plate, icon, glyph, amount, lane: 0, depth: 0, badge: null, drawnKey: '' };
+    return {
+      root: node, plate, icon, glyph, amount, lane: 0, depth: 0, badge: null, drawnKey: '',
+      spawnElapsed: -1, spawnDelay: 0, spawnRare: false, spawnFx: resolveTileBuffSpawnFx(null), fade,
+    };
   }
 
   private acquireFly(root: Node): FlyView | null {

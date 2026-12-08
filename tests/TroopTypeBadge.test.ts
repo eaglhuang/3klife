@@ -17,9 +17,7 @@ const CALL_SITES = [
     'assets/scripts/battle/views/UnitRenderer.ts',
     'assets/scripts/ui/components/TigerTallyComposite.ts',
     'assets/scripts/ui/components/TigerTallyDetailComposite.ts',
-    'assets/scripts/ui/components/TigerTallyPanel.ts',
     'assets/scripts/ui/components/UnitInfoComposite.ts',
-    'assets/scripts/ui/components/UnitInfoPanel.ts',
     'assets/scripts/ui/components/EliteTroopCodexComposite.ts',
 ];
 
@@ -61,10 +59,10 @@ export function createTroopTypeBadgeSuite(): TestSuite {
         assert.equals(null, troopTypeIconPath(null));
     });
 
-    suite.test('單字對照與規格一致：騎步盾弓槍工醫水', () => {
+    suite.test('單字對照與規格一致：騎步盾弓槍工醫水刀', () => {
         const expected: Array<[string, string]> = [
             ['cavalry', '騎'], ['infantry', '步'], ['shield', '盾'], ['archer', '弓'],
-            ['pikeman', '槍'], ['engineer', '工'], ['medic', '醫'], ['navy', '水'],
+            ['pikeman', '槍'], ['engineer', '工'], ['medic', '醫'], ['navy', '水'], ['blade', '刀'],
         ];
         for (const [key, glyph] of expected) {
             assert.equals(glyph, troopTypeGlyph(key));

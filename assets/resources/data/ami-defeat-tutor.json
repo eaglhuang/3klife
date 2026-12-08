@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "_comment": "阿米敗戰小教學（PROG-2-10322）：門檻、判定優先序、台詞變體。台詞文字在 i18n（zh-TW/zh-CN/en/ja），本檔只放鍵名；{0}=阿米（ui.guide.name）。UI 文字不可出現 AI／系統。",
+  "firstDefeatOnly": true,
+  "freeRetry": { "count": 1, "chargeStamina": false, "chargeResources": false, "keepSettlementRewards": true },
+  "laneCount": 5,
+  "thresholds": {
+    "levelSevereStatRatio": 1.5,
+    "levelSevereRankGap": 3,
+    "levelMildStatRatio": 1.25,
+    "levelMildRankGap": 2,
+    "counterMinDeploys": 3,
+    "counterNetShare": 0.25,
+    "formationEmptyLanes": 2
+  },
+  "priority": ["levelSevere", "counter", "formation", "levelMild"],
+  "fallbackCause": "steady",
+  "causes": {
+    "level": {
+      "tagKey": "ui.guide.defeat.tag.level",
+      "lines": [
+        { "key": "ui.guide.defeat.level.1", "gender": "any" },
+        { "key": "ui.guide.defeat.level.2", "gender": "any" },
+        { "key": "ui.guide.defeat.level.3", "gender": "any" }
+      ]
+    },
+    "counter": {
+      "tagKey": "ui.guide.defeat.tag.counter",
+      "lines": [
+        { "key": "ui.guide.defeat.counter.1", "gender": "any" },
+        { "key": "ui.guide.defeat.counter.2", "gender": "any" },
+        { "key": "ui.guide.defeat.counter.3", "gender": "any" }
+      ]
+    },
+    "formation": {
+      "tagKey": "ui.guide.defeat.tag.formation",
+      "lines": [
+        { "key": "ui.guide.defeat.formation.1", "gender": "any" },
+        { "key": "ui.guide.defeat.formation.2", "gender": "any" },
+        { "key": "ui.guide.defeat.formation.3", "gender": "any" }
+      ]
+    },
+    "steady": {
+      "tagKey": "ui.guide.defeat.tag.steady",
+      "lines": [
+        { "key": "ui.guide.defeat.steady.1", "gender": "any" },
+        { "key": "ui.guide.defeat.steady.2", "gender": "any" },
+        { "key": "ui.guide.defeat.steady.3", "gender": "any" }
+      ]
+    }
+  }
+}

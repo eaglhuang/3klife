@@ -13,7 +13,7 @@
  * Unity 對照：GameHUDController，監聽事件更新各個 Binding
  */
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { _decorator, Button, Color, Director, director, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Button, Color, Director, director, Graphics, JsonAsset, Label, Node, resources, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
 import { bringNodeToFront } from '../core/NodeBringToFront';
 import { stretchWidgetToParent } from '../core/WidgetStretch';
 import { BattleArtController } from '../core/BattleArtController';
@@ -27,16 +27,29 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { SolidBackground } from './SolidBackground';
 import { isVitalityBarGrayed, vitalityBarRatio } from '../../core/systems/VitalityBarView';
-import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio } from '../../core/systems/FortressBarView';
+import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio, fortressSharePercentText } from '../../core/systems/FortressBarView';
 import { foodLabelText } from '../../core/systems/FoodLabelText';
-import { turnLabelText } from '../../core/systems/TimeUpJudgement';
+import { BattleButtonStyle } from './BattleButtonStyle';
+import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
+import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
+import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
+import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
 const { ccclass } = _decorator;
 /** 精力條（FORM-11）在血條正下方的高度與間距 */
 const VITALITY_BAR_HEIGHT = 6;
 const VITALITY_BAR_GAP = 4;
 const VITALITY_FILL_COLOR = new Color(240, 200, 60, 255);
+/** 退出鈕離開設定鈕的水平間距（像素，PROG-2-10878） */
+const EXIT_NUDGE_GAP_PX = 28;
 /** 我軍陣地血條為藍色（doc_ui_0001 §2.1）；敵軍維持紅色 */
 const PLAYER_FORTRESS_FILL_COLOR = new Color(70, 150, 255, 255);
+/** 頂列陣地兵力條：我軍藍灰（textSteelDark #7A8899）、敵軍暗紅（primary #B22222），低於資源條的飽和度（backlog 11） */
+const FORTRESS_ALLY_FILL_COLOR = new Color(122, 136, 153, 255);
+const FORTRESS_ENEMY_FILL_COLOR = new Color(178, 34, 34, 255);
+/** 陣地條底色（執行期建立的 PlayerFortressBar／EnemyFortressBar 共用） */
+const FORTRESS_TRACK_COLOR = new Color(18, 18, 26, 235);
+/** 陣地條金邊（與 HUD 面板同一金色） */
+const FORTRESS_FRAME_COLOR = new Color(212, 170, 80, 255);
 const VITALITY_TRACK_COLOR = new Color(0, 0, 0, 160);
 /** 守城戰我方城寨血條（PROG-2-9430）：頂欄正下方置中 */
 const DEFENSE_BAR_NODE = 'DefenseFortressBar';
@@ -45,6 +58,8 @@ const DEFENSE_BAR_HEIGHT = 30;
 const DEFENSE_BAR_TOP = 96;
 const DEFENSE_BAR_TRACK_COLOR = new Color(10, 14, 28, 200);
 const DEFENSE_BAR_WARN_COLOR = new Color(225, 70, 55, 255);
+/** 頂列「季節・天氣」標籤的節點名（版面與色票在 data/battle-env-chip.json） */
+const ENV_CHIP_NODE = 'BattleEnvChip';
 /** 體力歸零時底板變灰，表示已無法發動大招 */
 const VITALITY_TRACK_GRAYED_COLOR = new Color(90, 90, 90, 200);
 
@@ -54,8 +69,9 @@ export class BattleHUDComposite extends CompositePanel {
     // ── 私有狀態 ─────────────────────────────────────────────
     private _isMounted = false;
     private _settings: BattleSettingsComposite | null = null;
-    private _spLabel: Label | null = null;
     private _chargeLabel: Label | null = null;
+    /** 退出鈕位移的基準記錄（節點 + 基準 X），供 nudgeExitX 冪等計算（PROG-2-10878） */
+    private _exitNudge: { node: Node; state: ExitNudgeState } | null = null;
     private _spFill: Node | null = null;
     private _spReadyLabel: Label | null = null;
     private _buildCompleted = false;
@@ -65,6 +81,17 @@ export class BattleHUDComposite extends CompositePanel {
     private _defenseBarNode: Node | null = null;
     private _defenseBarFill: Node | null = null;
     private _defenseBarLabel: Label | null = null;
+    private _envWeather: string | null = null;
+    private _envSeason = 0;
+    private _envChipCfg: BattleEnvChipConfig = DEFAULT_BATTLE_ENV_CHIP;
+    private _envChipNode: Node | null = null;
+    private _envChipLabel: Label | null = null;
+    private _envChipGfx: Graphics | null = null;
+    private _envChipConfigRequested = false;
+    private _enemyStrategist: EnemyStrategistInfo | null = null;
+    private _enemyChip: BattleEnemyStrategistChip | null = null;
+    private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
+    private _supportRowCfgRequested = false;
     private _playerGeneralMaxHp = 1;
     private _enemyGeneralMaxHp  = 1;
     private readonly _unsubs: Array<() => void> = [];
@@ -95,7 +122,10 @@ export class BattleHUDComposite extends CompositePanel {
     private _enemyFortressLabel:  Label  | null = null;
     // HP bar：以 SolidBackground 子節點 + 直接設 contentSize.width 取代 ProgressBar
     private _playerFortressFill:  Node   | null = null;
+    private _playerFortressBarLabel: Label | null = null;
+    private _enemyFortressBarLabel: Label | null = null;
     private _enemyFortressFill:   Node   | null = null;
+    private _enemyPortraitNode:   Node   | null = null;
     private _playerFortressTotalW = 691;
     private _enemyFortressTotalW  = 691;
     // 頂部長條顯示城寨（陣地）血量，頭像旁標籤顯示主將血量（doc_ui_0001 §2.1，PROG-2-1889）
@@ -125,6 +155,10 @@ export class BattleHUDComposite extends CompositePanel {
     async onLoad(): Promise<void> {
         director.on(Director.EVENT_BEFORE_SCENE_LAUNCH, this._hideForSceneLeave, this);
         if (!this._isActiveBattleScene()) { this.node.active = false; return; }
+        // 場景裡的 HUD 宿主是固定 1920x1080 又沒有 Widget：Canvas 在 4:3／手機橫式變高或變寬時，
+        // HUD 會原尺寸置中，頂列下移、左右欄縮進、與用畫面頂緣定位的軍勢條錯開。這裡拉滿 Canvas，
+        // 版面全交給錨點與相對比例（日後改直式只要換版型資料）。
+        stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         services().initialize(this.node);
         // 建構前就接收 SP，避免掛載期間漏掉已知上限（各將可能為 80 或 100）。
         this._subscribeEvents();
@@ -166,14 +200,32 @@ export class BattleHUDComposite extends CompositePanel {
      */
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         binder.getButton('btnHudUltimate')?.node.on(Button.EventType.CLICK, () => { services().event.emit('hud-ultimate-requested', undefined); }, this);
-        // HTML 匯入的齒輪／退原本只是裝飾，沒有任何 Button 或事件。
+        // HTML 匯入的「退」原本只是裝飾，沒有任何 Button 或事件；改掛統一按鈕外觀（danger＝次要鈕＋偏紅邊，與功能鈕分開）。
         for (const id of ['BattleHudScreen_div_12', 'BattleHudScreen_div_142']) {
             const node = binder.getNode(id);
             if (!node) continue;
             if (!node.getComponent(Button)) node.addComponent(Button);
             node.on(Button.EventType.CLICK, () => { void this._showSettings(); }, this);
         }
-        this._spLabel = binder.getLabel('BattleHudScreen_div_127');
+        this._spLabel = binder.getLabel('BattleHudScreen_div_127'); // 版型已隱藏（B1 刪除 SP 文字面板），仍維持同源數值
+        const exitNode = binder.getNode('BattleHudScreen_div_12');
+        if (exitNode) {
+            const own = exitNode.getComponent(Label);
+            if (own) own.string = '';
+            // 退出鈕改低飽和的次要色（不再用偏紅邊的 danger），降低與設定鈕誤觸的刺激感（PROG-2-10878）
+            BattleButtonStyle.attach(exitNode, {
+                variant: 'secondary', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
+            });
+            // 設定與退出拉開間距：沿同一父節點的水平方向，退出往遠離設定的那一側推開（PROG-2-10878）。
+            // 以第一次記錄的基準 X 計算（nudgeExitX 冪等），重入 _onAfterBuildReady 不會累加位移。
+            const settingsNode = binder.getNode('BattleHudScreen_div_142');
+            if (settingsNode && settingsNode.parent === exitNode.parent) {
+                const prev = this._exitNudge?.node === exitNode ? this._exitNudge.state : null;
+                const nudged = nudgeExitX(prev, exitNode.position.x, settingsNode.position.x, EXIT_NUDGE_GAP_PX);
+                this._exitNudge = { node: exitNode, state: nudged.state };
+                exitNode.setPosition(nudged.x, exitNode.position.y, exitNode.position.z);
+            }
+        }
         this._chargeLabel = binder.getLabel('BattleHudScreen_div_121');
         this._spReadyLabel = binder.getLabel('BattleHudScreen_div_129');
         this._spFill = binder.getNode('BattleHudScreen_div_126')?.getChildByName('skinLayer_BattleHudScreen_div_128_BattleHudScreen_i_9') ?? null;
@@ -205,7 +257,8 @@ export class BattleHUDComposite extends CompositePanel {
         this._playerFortressLabel = binder.getLabel('PlayerFortressLabel');
         this._enemyFortressLabel  = binder.getLabel('EnemyFortressLabel');
         this._battleArt.bindPortrait('player', binder.getNode('PlayerPortrait'));
-        this._battleArt.bindPortrait('enemy', binder.getNode('EnemyPortrait'));
+        this._enemyPortraitNode = binder.getNode('EnemyPortrait');
+        this._battleArt.bindPortrait('enemy', this._enemyPortraitNode);
     }
 
     /**
@@ -215,8 +268,9 @@ export class BattleHUDComposite extends CompositePanel {
      * Unity 對照：Awake() — 取得物件引用並初始化非標準元件。
      */
     protected override onBuildComplete(rootNode: Node): void {
-        this._playerFortressFill = this._ensureBarFill(rootNode, 'PlayerFortressBar', PLAYER_FORTRESS_FILL_COLOR);
-        this._enemyFortressFill  = this._ensureBarFill(rootNode, 'EnemyFortressBar',  Color.RED);
+        this._ensureFortressBars(rootNode);
+        this._playerFortressFill = this._ensureBarFill(rootNode, 'PlayerFortressBar', FORTRESS_ALLY_FILL_COLOR);
+        this._enemyFortressFill  = this._ensureBarFill(rootNode, 'EnemyFortressBar',  FORTRESS_ENEMY_FILL_COLOR);
 
         const playerBarTf = rootNode.getChildByPath('PlayerFortressBar')?.getComponent(UITransform);
         const enemyBarTf  = rootNode.getChildByPath('EnemyFortressBar')?.getComponent(UITransform);
@@ -285,6 +339,8 @@ export class BattleHUDComposite extends CompositePanel {
         if (faction === Faction.Player) this._playerFortressHp = hp;
         else                            this._enemyFortressHp  = hp;
         this._renderFortress(faction);
+        // 我方佔比依雙方血量計算，敵方血量變動時我方標籤也要重繪
+        if (faction === Faction.Enemy) this._renderFortress(Faction.Player);
         if (faction === Faction.Player) this._renderDefenseFortressBar(dropped);
     }
 
@@ -363,6 +419,7 @@ export class BattleHUDComposite extends CompositePanel {
     /** SP bar 目前未使用，保留介面相容性 */
     public get playerSpBarNode(): Node | null { return null; }
     public get enemySpBarNode():  Node | null { return null; }
+    public get enemyPortraitNode(): Node | null { return this._enemyPortraitNode; }
 
     /**
      * 等待 HUD 建構完成的 Promise。
@@ -394,25 +451,27 @@ export class BattleHUDComposite extends CompositePanel {
             await this._settings.show();
             bringNodeToFront(node);
         } catch {
-            services().event.emit(EVENT_NAMES.ShowToast, { text: '設定載入失敗，請再試一次' });
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('battle.hud.settings_load_failed') });
         }
     }
 
     private _spState = { sp: 0, maxSp: 0 };
+    private _spLabel: Label | null = null;
 
     private _renderSp(sp: number, maxSp: number): void {
         this._spState = { sp, maxSp };
         // 真實主將尚未就緒時不假造上限，也不曝光無意義的 0/0。
+        const i18n = services().i18n;
         if (maxSp <= 0) {
-            if (this._spLabel) this._spLabel.string = 'SP 準備中';
-            if (this._chargeLabel) this._chargeLabel.string = '奧義數值準備中';
-            if (this._spReadyLabel) this._spReadyLabel.string = '奧義準備中';
+            if (this._spLabel) this._spLabel.string = i18n.t('battle.hud.sp_preparing');
+            if (this._chargeLabel) this._chargeLabel.string = i18n.t('battle.hud.ult_value_preparing');
+            if (this._spReadyLabel) this._spReadyLabel.string = i18n.t('battle.hud.ult_preparing');
             this._spFill?.setScale(0, 1, 1);
             return;
         }
         if (this._spLabel) this._spLabel.string = `SP ${sp}/${maxSp}`;
-        if (this._chargeLabel) this._chargeLabel.string = `奧義消耗 SP ${maxSp}；目前 ${sp}/${maxSp}`;
-        if (this._spReadyLabel) this._spReadyLabel.string = maxSp > 0 && sp >= maxSp ? '奧義可施放' : '奧義蓄力中';
+        if (this._chargeLabel) this._chargeLabel.string = i18n.t('battle.hud.ult_cost', String(maxSp), String(sp), String(maxSp));
+        if (this._spReadyLabel) this._spReadyLabel.string = i18n.t(maxSp > 0 && sp >= maxSp ? 'battle.hud.ult_castable' : 'battle.hud.ult_charging');
         this._spFill?.setScale(maxSp > 0 ? Math.min(1, sp / maxSp) : 0, 1, 1);
     }
 
@@ -431,6 +490,76 @@ export class BattleHUDComposite extends CompositePanel {
      * 在玩家血條正下方建立精力條（底板 + 填充），沿用血條的 SolidBackground 做法。
      * 布局 JSON 沒有這個節點，所以執行期建立；位置以血條中心為錨點推算。
      */
+    private _ensureFortressBars(root: Node): void {
+        const L = FORTRESS_BAR_ROW;
+        const offset = L.gap / 2 + L.barWidth / 2;
+        const place = (node: Node, side: 'left' | 'right', grow: number): void => {
+            const widget = node.addComponent(Widget);
+            widget.isAlignTop = true;
+            widget.top = L.top - grow;
+            widget.isAlignHorizontalCenter = true;
+            widget.horizontalCenter = side === 'left' ? -offset : offset;
+            widget.updateAlignment();
+        };
+        const stripe = (parent: Node, name: string, edge: 'top' | 'bottom', h: number, color: Color): void => {
+            const n = new Node(name);
+            n.layer = root.layer;
+            parent.addChild(n);
+            n.addComponent(UITransform).setContentSize(L.barWidth, h);
+            n.addComponent(SolidBackground).color = color;
+            const w = n.addComponent(Widget);
+            w.isAlignLeft = true; w.left = 0; w.isAlignRight = true; w.right = 0;
+            if (edge === 'top') { w.isAlignTop = true; w.top = 0; } else { w.isAlignBottom = true; w.bottom = 0; }
+            w.updateAlignment();
+        };
+        const build = (name: string, side: 'left' | 'right', fillColor: Color): Label | null => {
+            if (root.getChildByPath(name)) return null;
+            // 金邊：先加的兄弟節點畫在下面，比條每邊大 2px
+            const frame = new Node(`${name}Frame`);
+            frame.layer = root.layer;
+            root.addChild(frame);
+            frame.addComponent(UITransform).setContentSize(L.barWidth + 4, L.barHeight + 4);
+            frame.addComponent(SolidBackground).color = FORTRESS_FRAME_COLOR;
+            place(frame, side, 2);
+
+            const node = new Node(name);
+            node.layer = root.layer;
+            root.addChild(node);
+            node.addComponent(UITransform).setContentSize(L.barWidth, L.barHeight);
+            node.addComponent(SolidBackground).color = FORTRESS_TRACK_COLOR;
+            place(node, side, 0);
+
+            // 填充：直接在此建好（_ensureBarFill 會沿用）；頂部亮帶＋底部暗帶做出漸層感
+            const fill = new Node('Fill');
+            fill.layer = root.layer;
+            node.addChild(fill);
+            const ftf = fill.addComponent(UITransform);
+            ftf.setContentSize(L.barWidth, L.barHeight);
+            ftf.setAnchorPoint(0, 0.5);
+            fill.addComponent(SolidBackground).color = fillColor;
+            fill.setPosition(-L.barWidth / 2, 0, 0);
+            stripe(fill, 'Gloss', 'top', Math.round(L.barHeight * 0.3), new Color(255, 255, 255, 90));
+            stripe(fill, 'Shade', 'bottom', Math.round(L.barHeight * 0.2), new Color(0, 0, 0, 90));
+
+            const text = new Node('Label');
+            text.layer = root.layer;
+            node.addChild(text);
+            text.addComponent(UITransform).setContentSize(L.barWidth - 16, L.barHeight);
+            const label = text.addComponent(Label);
+            label.fontSize = 14;
+            label.lineHeight = L.barHeight;
+            label.isBold = true;
+            label.horizontalAlign = Label.HorizontalAlign.CENTER;
+            label.verticalAlign = Label.VerticalAlign.CENTER;
+            label.enableOutline = true;
+            label.outlineColor = new Color(10, 10, 20, 255);
+            label.outlineWidth = 2;
+            return label;
+        };
+        this._playerFortressBarLabel = build('PlayerFortressBar', 'left', FORTRESS_ALLY_FILL_COLOR);
+        this._enemyFortressBarLabel = build('EnemyFortressBar', 'right', FORTRESS_ENEMY_FILL_COLOR);
+    }
+
     private _ensureVitalityBar(root: Node): void {
         const hpBar = root.getChildByPath('PlayerFortressBar');
         if (!hpBar) return;
@@ -473,11 +602,15 @@ export class BattleHUDComposite extends CompositePanel {
         let fillNode = barNode.getChildByPath('Fill');
         if (!fillNode) {
             fillNode = new Node('Fill');
+            // 未設 layer 會落在 DEFAULT 層，UI 相機不畫，填色整條消失（PROG-2-10436）
+            fillNode.layer = barNode.layer;
             barNode.addChild(fillNode);
-            const bg = fillNode.addComponent(SolidBackground);
-            bg.color = color;
+            // UITransform 必須先加：先加 SolidBackground 時 Fill 會沒有尺寸元件，條整條不畫（PROG-2-10436）
             const fillTf = fillNode.addComponent(UITransform);
             fillTf.setContentSize(totalW, totalH);
+            fillTf.setAnchorPoint(0, 0.5);
+            const bg = fillNode.addComponent(SolidBackground);
+            bg.color = color;
 
             const _anchorPoint = fillNode.getComponent(UITransform) ?? fillTf;
             const pos = fillNode.position.clone();
@@ -502,6 +635,9 @@ export class BattleHUDComposite extends CompositePanel {
             ev.on(EVENT_NAMES.GeneralSkillUsed,  (d) => this._onGeneralSkillUsed(d as { faction: Faction; skillId?: string; skillName?: string; sourceType?: any })),
             ev.on(EVENT_NAMES.GeneralSkillEffect,(d) => this._onSkillEffect(d as { faction: Faction; skillId: string })),
             ev.on(EVENT_NAMES.FortressDamaged,   (d) => this._onFortressDamaged(d as { faction: Faction; hp: number })),
+            ev.on(EVENT_NAMES.WeatherChanged, (d) => this.setBattleEnvironment((d as { current: string }).current, this._envSeason)),
+            // 語系字串晚到或切換語系時重繪 SP 文字；隨 _unsubs 在 onDestroy 取消（PROG-2-10124）
+            services().i18n.onLocaleChanged(() => { this._renderSp(this._spState.sp, this._spState.maxSp); this._renderEnvChip(); }),
         );
     }
 
@@ -533,6 +669,8 @@ export class BattleHUDComposite extends CompositePanel {
             this._pendingSceneGambitBadgeText = null;
         }
         this._renderSp(this._spState.sp, this._spState.maxSp);
+        this._renderEnvChip();
+        this._renderEnemyStrategist();
     }
 
     public showSceneGambitBadge(text: string): void {
@@ -559,6 +697,121 @@ export class BattleHUDComposite extends CompositePanel {
         }
         if (this._sceneGambitBadgeLabel) {
             this._sceneGambitBadgeLabel.string = '';
+        }
+    }
+
+    /**
+     * 頂列「季節・天氣」標籤（主戰場UI規格書 §6.3）：開戰時由戰場場景帶入，戰中天氣改變（道具、排程）由事件更新。
+     * 版面走錨點（距頂、距右）並讓開右側功能鈕列，不遮棋盤；mount 前呼叫會先存著，建好後補畫。
+     */
+    public setBattleEnvironment(weather: string | null, season: number): void {
+        this._envWeather = weather;
+        this._envSeason = season;
+        this._renderEnvChip();
+    }
+
+    /**
+     * 頂部右側敵方軍師小 chip（規格 §2.1 3a）：只放敵方軍師，沒有軍師（傳 null）整個 chip 不顯示。
+     * mount 前呼叫會先存著，建好後補畫。
+     */
+    public setEnemyStrategist(info: EnemyStrategistInfo | null): void {
+        this._enemyStrategist = info;
+        this._renderEnemyStrategist();
+    }
+
+    private _renderEnemyStrategist(): void {
+        const root = this._rootNode;
+        if (!root?.isValid) return;
+        if (!this._supportRowCfgRequested) {
+            this._supportRowCfgRequested = true;
+            resources.load(BATTLE_SUPPORT_ROW_PATH, JsonAsset, (err, asset) => {
+                if (err || !asset || !this.isValid) return;
+                this._supportRowCfg = parseBattleSupportRowConfig(asset.json);
+                this._renderEnemyStrategist();
+            });
+        }
+        if (!this._enemyChip?.isValid) {
+            if (!this._enemyStrategist) return;
+            const node = new Node('BattleEnemyStrategistChip');
+            node.layer = root.layer;
+            root.addChild(node);
+            this._enemyChip = node.addComponent(BattleEnemyStrategistChip);
+        }
+        this._enemyChip.setInfo(this._enemyStrategist, this._supportRowCfg);
+    }
+
+    private _loadEnvChipConfig(): void {
+        if (this._envChipConfigRequested) return;
+        this._envChipConfigRequested = true;
+        resources.load(BATTLE_ENV_CHIP_PATH, JsonAsset, (err, asset) => {
+            if (err || !asset || !this.isValid) return;
+            this._envChipCfg = parseBattleEnvChipConfig(asset.json);
+            if (this._envChipNode?.isValid) { this._envChipNode.destroy(); this._envChipNode = null; }
+            this._renderEnvChip();
+        });
+    }
+
+    private _ensureEnvChip(): boolean {
+        if (this._envChipNode?.isValid) return true;
+        const root = this._rootNode;
+        if (!root?.isValid) return false;
+        const cfg = this._envChipCfg;
+        const node = new Node(ENV_CHIP_NODE);
+        node.layer = root.layer;
+        root.addChild(node);
+        node.addComponent(UITransform).setContentSize(cfg.width, cfg.height);
+        this._envChipGfx = node.addComponent(Graphics);
+        const widget = node.addComponent(Widget);
+        widget.isAlignTop = true;
+        widget.top = cfg.top;
+        widget.isAlignRight = true;
+        widget.right = cfg.right;
+        widget.updateAlignment();
+
+        const text = new Node('Label');
+        text.layer = root.layer;
+        node.addChild(text);
+        text.addComponent(UITransform).setContentSize(cfg.width - 24, cfg.height);
+        const label = text.addComponent(Label);
+        label.fontSize = cfg.fontSize;
+        label.lineHeight = cfg.height;
+        label.isBold = true;
+        label.overflow = Label.Overflow.SHRINK;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+        label.enableOutline = true;
+        label.outlineColor = new Color(20, 12, 6, 255);
+        label.outlineWidth = 2;
+        this._envChipNode = node;
+        this._envChipLabel = label;
+        return true;
+    }
+
+    private _renderEnvChip(): void {
+        this._loadEnvChipConfig();
+        if (!this._rootNode?.isValid) return;
+        const text = envChipText((key, ...args) => services().i18n.t(key, ...args), this._envWeather, this._envSeason);
+        if (!text) { if (this._envChipNode?.isValid) this._envChipNode.active = false; return; }
+        if (!this._ensureEnvChip()) return;
+        const cfg = this._envChipCfg;
+        const node = this._envChipNode!;
+        node.active = true;
+        const gfx = this._envChipGfx;
+        if (gfx) {
+            const fill = new Color().fromHEX(cfg.fill);
+            fill.a = cfg.fillAlpha;
+            gfx.clear();
+            gfx.fillColor = fill;
+            gfx.roundRect(-cfg.width / 2, -cfg.height / 2, cfg.width, cfg.height, 10);
+            gfx.fill();
+            gfx.lineWidth = 2;
+            gfx.strokeColor = new Color().fromHEX(cfg.ring);
+            gfx.roundRect(-cfg.width / 2, -cfg.height / 2, cfg.width, cfg.height, 10);
+            gfx.stroke();
+        }
+        if (this._envChipLabel) {
+            this._envChipLabel.string = text;
+            this._envChipLabel.color = new Color().fromHEX(envChipTint(cfg, this._envWeather));
         }
     }
 
@@ -594,7 +847,11 @@ export class BattleHUDComposite extends CompositePanel {
 
     private _setTurn(turn: number): void {
         // 關卡自訂時限時顯示分母「第 3/15 回合」（PROG-2-9423）
-        if (this._turnLabel) this._turnLabel.string = turnLabelText(turn, services().battle?.getDisplayTurnLimit?.() ?? null);
+        const limit = services().battle?.getDisplayTurnLimit?.() ?? null;
+        const i18n = services().i18n;
+        if (this._turnLabel) this._turnLabel.string = limit && limit > 0
+            ? i18n.t('battle.hud.turn_limit', String(Math.min(turn, limit)), String(limit))
+            : i18n.t('battle.hud.turn', String(turn));
     }
 
     private _setFood(food: number, maxFood: number): void {
@@ -676,10 +933,14 @@ export class BattleHUDComposite extends CompositePanel {
     }
 
     private _renderFortress(faction: Faction): void {
-        if (faction === Faction.Player) {
-            this._setBarFillRatio(this._playerFortressFill, this._playerFortressTotalW, fortressBarRatio(this._playerFortressHp));
-        } else {
-            this._setBarFillRatio(this._enemyFortressFill, this._enemyFortressTotalW, fortressBarRatio(this._enemyFortressHp));
+        const isPlayer = faction === Faction.Player;
+        const hp = isPlayer ? this._playerFortressHp : this._enemyFortressHp;
+        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
+        const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
+        if (label) {
+            const base = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
+            // 我方標籤尾端附上我方佔比（我方／(我方+敵方)），敵方標籤不變
+            label.string = isPlayer ? `${base}  ${fortressSharePercentText(this._playerFortressHp, this._enemyFortressHp)}` : base;
         }
     }
 

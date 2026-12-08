@@ -291,7 +291,7 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
       },
       desc: '與男性武將並肩時，射擊次數更多。',
       tacticMeta: {
-        tacticId: 'tiger-tally-jiao-ji',
+        tacticId: 'tiger-tally-xiao-ji-fu',
         battleSkillId: 'tiger-passive-jiao-ji',
         sourceType: 'tiger-tally' as SkillSourceType,
         targetMode: 'self' as BattleSkillTargetMode,
@@ -355,7 +355,6 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
 /** 規格表 id 與既有手寫卡 id 不同、但其實是同一張虎符的對照（避免重複） */
 const SPEC_TALLY_HAND_WRITTEN_ALIAS: Readonly<Record<string, string>> = {
   'tiger-tally-bai-ma-yi-cong': 'tiger-tally-bai-ma',
-  'tiger-tally-xiao-ji-fu': 'tiger-tally-jiao-ji',
 };
 
 /** 規格表「基礎兵種」欄（兵種（虎符）系統.md §特殊兵種列表；機械 = 工兵） */
@@ -477,13 +476,14 @@ export function tallyDeployRefOf(card: Pick<TallyCardData, 'tacticId' | 'instanc
  */
 export function bindHeldTallyInstances(
     cards: readonly TallyCardData[],
-    held: Readonly<Record<string, Pick<TigerTallyCard, 'uid' | 'troopType'>>>,
+    held: Readonly<Record<string, Pick<TigerTallyCard, 'uid' | 'troopType'> & Partial<Pick<TigerTallyCard, 'stars' | 'quality'>>>>,
 ): TallyCardData[] {
     const free = Object.keys(held).sort().map((key) => held[key]);
     return cards.map((card) => {
         const index = free.findIndex((instance) => instance.troopType === card.unitType);
         if (index < 0) return { ...card };
         const [instance] = free.splice(index, 1);
-        return { ...card, instanceUid: instance.uid };
+        // 卡面乙版（PROG-2-10131）：品階與星級以持有卡為準
+        return { ...card, instanceUid: instance.uid, qualityTier: instance.quality, starLevel: instance.stars };
     });
 }

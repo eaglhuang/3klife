@@ -15,7 +15,8 @@
  */
 import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId } from './AcademyTypes';
 import type { AcademyStateSnapshot, AcademyStatKey, AcademyTrainResult, IAcademyGimmickHandler, IDeterministicRng } from './AcademyTypes';
-import { ACADEMY_TUNING, addAcademyStatCapped } from './AcademyTrainingEngine';
+import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
+import { addAcademyStatCapped } from './AcademyTrainingEngine';
 import {
     createYouzhouState, isYouzhouSkirmishTurn, processYouzhouTurn, resolveYouzhouSkirmish, startSurge,
     youzhouGraduationRewards, type YouzhouGimmickState, type YouzhouSkirmishOption,
@@ -69,14 +70,16 @@ export const YOUZHOU_GIMMICK: IAcademyGimmickHandler = {
         // 犯邊由 onTurnEnd 預先標記
     },
 
-    onTrain(state: AcademyStateSnapshot, _target: AcademyStatKey, rng: IDeterministicRng): AcademyTrainResult {
+    onTrain(state: AcademyStateSnapshot, _target: AcademyStatKey, rng: IDeterministicRng, baseEnergyCost?: number): AcademyTrainResult {
+        const base = baseEnergyCost ?? ACADEMY_GROWTH_RULES.energy.trainCost.min;
         const p = youzhouPayloadOf(state);
         const r = processYouzhouTurn(coreOf(p), state.energy, p.isRecon, rng);
         writeCore(p, r.state);
         p.trainedThisTurn = true;
         return {
             statBonusPct: Math.round(r.statMultiplier * 100),
-            extraEnergyCost: -r.energyDelta - ACADEMY_TUNING.trainEnergyCost,
+            // 潁川的精力變化是絕對值：基礎消耗（隨機）加上這個額外消耗，合計仍等於 -energyDelta
+            extraEnergyCost: -r.energyDelta - base,
             gimmickLogs: r.logs,
         };
     },

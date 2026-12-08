@@ -22,6 +22,7 @@ import {
     pickDefaultEncounter,
     QA_MAX_PLAYER_TROOPS,
     resolveQaBattle,
+    QA_BATTLE_QUERY,
     splitList,
     type QaBattleCatalog,
     type QaBattleResolution,
@@ -131,6 +132,11 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.contains(expectErrors(resolveQaBattle('?qaBattle=1&qaTutorial=maybe', catalog)).join('|'), 'qaTutorial=maybe');
         assert.contains(expectErrors(resolveQaBattle('?qaBattle=1&qaEnemey=lu-bu', catalog)).join('|'), '不認得的參數 qaEnemey');
         assert.contains(expectErrors(resolveQaBattle('?qaBattle=1&qaEnemy=', catalog)).join('|'), 'qaEnemy=');
+    });
+
+    suite.test('qaTally 與 qaTallyPage 在白名單內，不被「不認得的參數」擋下（PROG-2-11007）', () => {
+        expectOk(resolveQaBattle('?qaBattle=1&qaTally=mixed&qaTallyPage=1', catalog));
+        assert.equals('qaTallyPage', QA_BATTLE_QUERY.tallyPage);
     });
 
     suite.test('不合法：與 previewMode 併用會落入 capture 模式，直接拒絕', () => {
@@ -284,9 +290,11 @@ export function createQaBattleEntrySuite(): TestSuite {
     });
 
     suite.test('直進入口載語系的呼叫與大廳開場相同', () => {
+        // 直進入口的 setLocale 允許 battleLang 覆寫（PROG-2-10576），未指定時回到大廳同一個語系來源
         const runner = read('assets/scripts/ui/scenes/QaBattleEntryRunner.ts');
-        assert.contains(runner, 'await services().i18n.setLocale(services().i18n.locale)');
-        // 與大廳開場載語系是同一個呼叫
+        assert.contains(runner, 'await services().i18n.setLocale(locale)');
+        assert.contains(runner, 'services().i18n.locale');
+        // 大廳開場的載語系呼叫維持不變
         assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'await services().i18n.setLocale(services().i18n.locale)');
     });
 
