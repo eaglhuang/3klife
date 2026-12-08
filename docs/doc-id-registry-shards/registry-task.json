@@ -19960,5 +19960,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11173.md",
     "title": "[PROG-2-11173] 轉蛋錢包與保底：移除直寫 localStorage",
     "category": "task"
+    },
+    {
+    "id": "doc_task_4186",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11213.md",
+    "title": "[PROG-2-11213] 刪除戰場孤兒模組（總 PM 裁決，2026-12-08）",
+    "category": "task"
   }
 ]
