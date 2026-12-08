@@ -22,6 +22,12 @@ export const DUEL_MAX_ROUNDS = 50;
 
 export type { BattleResult };
 
+/** 戰報翻譯：缺鍵或翻譯服務未就緒時用繁中預設 */
+const lineTr = (key: string, zh: string, ...args: (string | number)[]): string => {
+  const found = services().i18n?.t(key);
+  return (found && found !== key ? found : zh).replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+};
+
 /** 單挑勝負效果事件（PROG-2-9369）：畫面用來寫戰報與提示 */
 export interface DuelOutcomeAppliedEvent {
   winner: Faction;
@@ -482,7 +488,7 @@ export class BattleGeneralDuelFlow {
     const captureExempt = this.context.isCaptureExempt?.(loser) === true;
     const escaped = fled && (captureExempt || rollDuelEscape(loserGeneral.luk, winnerGeneral?.luk ?? 0, svc.session.randomSource()));
     if (fled && !escaped) {
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelEscapeFailedLine(loserGeneral.name, winnerGeneral?.name ?? null));
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelEscapeFailedLine(loserGeneral.name, winnerGeneral?.name ?? null, lineTr));
       loserGeneral.takeDamage(loserGeneral.currentHp);
       const loserUnit = loserUnitId ? this.context.state.units.get(loserUnitId) ?? null : null;
       if (loserUnit) loserUnit.currentHp = 0;
@@ -491,7 +497,7 @@ export class BattleGeneralDuelFlow {
     } else if (fled) {
       // 敗逃當回合不可被攻擊，下回合起恢復；雙方都適用（PROG-2-9386）
       this.context.state.duelFleeImmuneTurns.set(loser, svc.battle.getSnapshot().turn);
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelFleeImmuneLine(loserGeneral.name));
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelFleeImmuneLine(loserGeneral.name, lineTr));
       loserGeneral.currentHp = Math.min(loserGeneral.currentHp, DUEL_FLEE_HP);
       this.context.state.units.forEach((unit) => {
         if (unit.faction !== loser || unit.isDead()) return;
@@ -502,7 +508,7 @@ export class BattleGeneralDuelFlow {
       svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: loser, hp: loserGeneral.currentHp, damage: 0, attackerId: null });
     }
     if (killed && !tutorial && !captureExempt) {
-      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelSlainCapturedLine(loserGeneral.name, winnerGeneral?.name ?? null));
+      svc.event.emit(EVENT_NAMES.BattleSkillNotice, duelSlainCapturedLine(loserGeneral.name, winnerGeneral?.name ?? null, lineTr));
       this.recordCapture(loser, 'duel-slain', svc);
     }
     const payload: DuelOutcomeAppliedEvent = {
