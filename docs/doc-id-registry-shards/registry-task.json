@@ -19870,11 +19870,5 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
     "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
     "category": "task"
-  },
-  {
-    "id": "doc_task_4092",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11160.md",
-    "title": "[PROG-2-11160] 放招前預覽傷害與可否擊破",
-    "category": "task"
   }
 ]
