@@ -9,8 +9,9 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     CURRENCY_EXCHANGE_SCHEMA, DEFAULT_CURRENCY_EXCHANGE, SHOP_CURRENCY, TREASURY_CURRENCY,
-    getCurrencyExchangeConfig, goldToSilver, normalizeCurrencyExchangeConfig, setCurrencyExchangeConfig, silverToGold, trySpend,
+    getCurrencyExchangeConfig, goldToSilver, silverGoldHint, normalizeCurrencyExchangeConfig, setCurrencyExchangeConfig, silverToGold, trySpend,
 } from '../assets/scripts/shared/economy/CurrencyExchange';
+import { marketSellSilverText } from '../assets/scripts/ui/life/LifeMarketSellPanelModel';
 import {
     DEFAULT_LIFE_MARKET_SELL, sellQuote, sellUnitSilver,
 } from '../assets/scripts/shared/item/LifeMarketSellRules';
@@ -113,6 +114,29 @@ export function createLifeCurrencyExchangeSuite(): TestSuite {
         // 守恆：入帳增量等於 單價×數量；庫存剩餘 = 持有 − 數量
         assert.equals(q.unitSilver * 2, q.total);
         assert.equals(3, q.left);
+    });
+
+    suite.test('畫面提示讀生效比率：改參數後「約合黃金」跟著變，不夠 1 金不顯示', () => {
+        const before = getCurrencyExchangeConfig();
+        try {
+            setCurrencyExchangeConfig({ schema: CURRENCY_EXCHANGE_SCHEMA, provisional: true, silverPerGold: 100 });
+            assert.isTrue(silverGoldHint(99) === null, '99 銀兩不夠 1 金，不顯示');
+            assert.isTrue(silverGoldHint(250)?.gold === 2, '100 比率：250 銀兩約 2 金');
+            const t = (key: string, ...a: string[]): string => (key === 'UI_SHOP_TAB_GOLD' ? '黃金' : `銀兩 ${a[0]}`);
+            assert.isTrue(marketSellSilverText(250, t) === '銀兩 250（≈ 黃金 2）', '雜貨鋪銀兩列補約合黃金');
+            assert.isTrue(marketSellSilverText(50, t) === '銀兩 50', '不足 1 金維持原樣');
+            setCurrencyExchangeConfig({ schema: CURRENCY_EXCHANGE_SCHEMA, provisional: true, silverPerGold: 50 });
+            assert.isTrue(silverGoldHint(250)?.gold === 5, '改成 50 比率：250 銀兩約 5 金');
+            assert.isTrue(marketSellSilverText(250, t) === '銀兩 250（≈ 黃金 5）', '雜貨鋪銀兩列跟著新比率');
+        } finally {
+            setCurrencyExchangeConfig(before);
+        }
+    });
+
+    suite.test('存檔不存匯率：存檔服務與家族存檔欄位都不含 silverPerGold', () => {
+        for (const f of ['assets/scripts/core/services/PlayerSaveService.ts', 'assets/scripts/shared/family/FamilyTypes.ts', 'assets/scripts/core/shared-base/SharedBaseTypes.ts']) {
+            assert.isTrue(!fs.readFileSync(path.join(ROOT, f), 'utf8').includes('silverPerGold'), `${f} 不應存匯率`);
+        }
     });
 
     return suite;

@@ -74,6 +74,18 @@ export function silverToGold(
     return { gold, remainder: silver - gold * cfg.silverPerGold };
 }
 
+/**
+ * 畫面用的「約合黃金」提示：銀兩換得出至少 1 黃金才有值，否則回 null（畫面不顯示）。
+ * 只讀目前生效的比率，不存檔；改參數後畫面下次重算就跟著變。
+ */
+export function silverGoldHint(
+    silver: number,
+    cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig(),
+): { gold: number; remainder: number } | null {
+    const r = silverToGold(silver, cfg);
+    return r && r.gold >= 1 ? r : null;
+}
+
 /** 扣款：餘額不足整筆拒絕（回原餘額、ok=false）；通過回扣後餘額。 */
 export function trySpend(balance: number, amount: number): { ok: boolean; balance: number } {
     if (!Number.isInteger(amount) || amount <= 0 || !Number.isInteger(balance) || balance < 0) {
