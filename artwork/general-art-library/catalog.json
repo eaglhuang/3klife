@@ -7644,6 +7644,22 @@
           }
         ],
         "activeVersion": "0002"
+      },
+      "battle": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "battle/cheng_yu__\u7a0b\u6631__battle_0001.png",
+            "status": "review-pending",
+            "sha256": "de7c618ff62c5d88f70ad02bf27c5a455fa82f1d5b3fb878617d9548fb8e59ae",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/cheng_yu__\u7a0b\u6631__standing_0002.png",
+            "poseSelection": "\u5074\u6b65\u6307\u5411\u6230\u5834\uff0c\u624b\u6301\u5377\u8ef8",
+            "note": "\u4f9d\u6838\u51c6\u59ff\u52e2 C \u751f\u6210\u4e4b\u6230\u9b25\u5716\u5019\u9078\uff0c\u5f85 PM \u5be9\u6838\u3002"
+          }
+        ]
       }
     },
     {
