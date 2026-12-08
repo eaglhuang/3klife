@@ -162,6 +162,18 @@ export class I18nSystem {
             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到語系字串 resources/i18n/${locale}.json，t(key) 將直接回傳 key`);
         }
 
+        // 分段譯文（i18n/parts/T<n>.<locale>.json，PROG-11223）：選配，缺檔靜默略過；不覆蓋基礎語系已有的鍵
+        for (const part of ['T1']) {
+            try {
+                const extra = await this.loadJson<Record<string, string>>(`i18n/parts/${part}.${locale}`);
+                Object.keys(extra).forEach((key) => {
+                    if (!(key in assets.strings)) assets.strings[key] = extra[key];
+                });
+            } catch {
+                // 分段檔不存在時靜默略過
+            }
+        }
+
         // 語系字型（選配，找不到時靜默略過，使用系統字型）
         const fontRoles: FontRole[] = ['body', 'title'];
         await Promise.all(fontRoles.map(async (role) => {
