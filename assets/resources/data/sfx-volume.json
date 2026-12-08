@@ -1,7 +1,7 @@
 {
-  "_comment": "音效音量表（PROG-2-11106，依 battle-sfx-mix-1208 稽核）。cue＝戰鬥語意鍵，呼叫端沒傳音量才用；clip＝音檔名，VFX／ActionSystem 沒帶音量時用；沒列的 clip 用 defaultClip。boom／thunder 峰值過 0 dBFS，故降到 0.5。",
+  "_comment": "音效音量表（PROG-2-11106，依 battle-sfx-mix-1208 稽核）。cue＝戰鬥語意鍵，呼叫端沒傳音量才用；clip＝音檔名，VFX／ActionSystem 沒帶音量時用；沒列的 clip 用 defaultClip。boom／thunder 峰值過 0 dBFS，故降到 0.5；crit-hit 例外給 0.6（PROG-2-11214，起音慢聽感偏弱，超過滿刻度的樣本僅 4 個）。",
   "cue": {
-    "crit-hit": 0.5,
+    "crit-hit": 0.6,
     "fortress-damaged": 0.5,
     "unit-hit-secondary": 0.5,
     "turn-enemy-start": 0.5
