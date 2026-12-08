@@ -1527,7 +1527,8 @@ export class LobbyScene extends Component {
         } catch {
             table = null;
         }
-        if (!table) return;
+        // 總開關關閉（data/opening-offers.json enabled:false，開賣前）：不掛彈窗、不彈
+        if (!table || table.enabled === false) return;
         const offers = table;
         const popup = new OpeningOfferPopupController<UIScreenPreviewHost>({
             mountHost: (bindings) => this._mountPreviewScreenHost('OpeningOfferHost', 'opening-offer-screen', bindings, false),
@@ -9977,7 +9978,7 @@ export class LobbyScene extends Component {
                     resolveGeneral: (id) => this._cloneGeneralById(id),
                     resolveSupportCard: (id) => findSupportCard(loader.supportCardsConfig(), id),
                     afterPull: (info) => {
-                        this._localGachaService.recordExternalPull(info.poolId, info.currency as 'gems' | 'bronze', info.cost, info.results);
+                        this._localGachaService.recordExternalPull(info.poolId, info.currency as 'gems' | 'bronze' | 'tickets', info.cost, info.results);
                         loader.session.queueGachaMentorDraw({ drawn: info.results.map((r) => r.general), time: { ...loader.session.gameTime }, poolId: info.poolId });
                         this._saveGachaState();
                     },
