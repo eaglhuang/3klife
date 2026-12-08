@@ -20,7 +20,7 @@ import { TroopTypeBadge } from '../../ui/shared/TroopTypeBadge';
 import type { BattleController } from '../controllers/BattleController';
 import { resolveBattleTacticBehavior } from '../shared/BattleTacticBehavior';
 import { deployCellHint } from '../shared/DeployCellHint';
-import { evaluateDeployLanes, panelBottomLimit, type HintChipBox, type HintPanelSpan, type LaneEnemy, type LaneHint, type LaneVerdict } from '../shared/DeployLaneHint';
+import { evaluateDeployLanes, layoutLaneCallout, panelBottomLimit, type HintChipBox, type HintPanelSpan, type LaneEnemy, type LaneHint, type LaneVerdict } from '../shared/DeployLaneHint';
 
 const { ccclass } = _decorator;
 
@@ -37,10 +37,10 @@ const CALLOUT_W = 460;
 const CALLOUT_H = 48;
 /** 說明框寬占格寬的比例 */
 const CALLOUT_CELL_RATIO = 2.6;
-/** 說明框離懸停格中心的高度（格寬倍數），避開手指下的拖曳殘影 */
-const CALLOUT_RAISE = 0.85;
 /** 資訊窗底緣與路籤頂緣的間隙（格寬倍數） */
 const PANEL_GAP = 0.08;
+/** 說明框與路籤帶之間的間距（格寬倍數） */
+const CALLOUT_GAP_CELL_RATIO = 0.12;
 
 const VERDICT_FILL: Record<LaneVerdict, Color> = {
     advantage: new Color(24, 96, 46, 230),
@@ -256,12 +256,21 @@ export class DeployLaneHintView extends Component {
         const point = mechanic && hover ? this.cellPoint(hover.lane) : null;
         this.callout.active = !!point && cellWidth > 0;
         if (!point || !mechanic || cellWidth <= 0) return;
-        const scale = (cellWidth * CALLOUT_CELL_RATIO) / CALLOUT_W;
-        // 最左、最右路的說明框往內收，不超出畫面
-        const halfLimit = Math.max(0, ((this.canvas?.getComponent(UITransform)?.width ?? 0) - CALLOUT_W * scale) / 2);
-        const x = halfLimit > 0 ? Math.max(-halfLimit, Math.min(halfLimit, point.x)) : point.x;
-        this.callout.setPosition(x, point.y + cellWidth * CALLOUT_RAISE, 0);
-        this.callout.setScale(scale, scale, 1);
+        const canvasSize = this.canvas?.getComponent(UITransform);
+        const layout = layoutLaneCallout({
+            anchorX: point.x,
+            anchorY: point.y,
+            cellWidth,
+            designWidth: CALLOUT_W,
+            designHeight: CALLOUT_H,
+            widthCellRatio: CALLOUT_CELL_RATIO,
+            chipHalfHeight: (CHIP_H * cellWidth * CHIP_CELL_RATIO) / CHIP_W / 2,
+            gapCellRatio: CALLOUT_GAP_CELL_RATIO,
+            halfViewWidth: (canvasSize?.width ?? 0) / 2,
+            halfViewHeight: (canvasSize?.height ?? 0) / 2,
+        });
+        this.callout.setPosition(layout.x, layout.y, 0);
+        this.callout.setScale(layout.scale, layout.scale, 1);
         this.calloutLabel.string = services().i18n.t(`battle.deployHint.mech.${mechanic}`);
     }
 

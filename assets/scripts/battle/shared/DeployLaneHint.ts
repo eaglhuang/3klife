@@ -141,3 +141,52 @@ export function deployGhostLiftY(ghostHeight: number): number {
 
 /** 殘影底緣與手指之間的間距（占殘影高度的比例） */
 const DEPLOY_GHOST_GAP_RATIO = 0.1;
+
+/** 說明框幾何輸入（畫面座標；寬高以設計尺寸給，縮放由本函式依格寬算） */
+export interface LaneCalloutLayoutInput {
+    /** 懸停格中心（與路籤同一座標系） */
+    anchorX: number;
+    anchorY: number;
+    /** 相鄰兩路格心距離（畫面像素） */
+    cellWidth: number;
+    /** 說明框設計尺寸 */
+    designWidth: number;
+    designHeight: number;
+    /** 說明框寬占格寬的比例 */
+    widthCellRatio: number;
+    /** 路籤半高（畫面像素，已含縮放） */
+    chipHalfHeight: number;
+    /** 說明框與路籤帶之間的間距（占格寬的比例） */
+    gapCellRatio: number;
+    /** 可視區半寬、半高 */
+    halfViewWidth: number;
+    halfViewHeight: number;
+}
+
+export interface LaneCalloutLayout {
+    x: number;
+    y: number;
+    scale: number;
+    /** true = 放在路籤帶上方；上方放不下（短畫面）時改放下方 */
+    above: boolean;
+}
+
+/**
+ * 拖曳說明框的位置（純函式，相對比例）。
+ * 說明框的底緣（上方時）或頂緣（下方時）必與路籤帶保留間距，不蓋到鄰路標籤；
+ * 橫向夾在可視區內；上方放不下時翻到下方；上下都夾在可視區內。
+ */
+export function layoutLaneCallout(input: Readonly<LaneCalloutLayoutInput>): LaneCalloutLayout {
+    const scale = (input.cellWidth * input.widthCellRatio) / input.designWidth;
+    const halfW = (input.designWidth * scale) / 2;
+    const halfH = (input.designHeight * scale) / 2;
+    const clearance = input.chipHalfHeight + input.gapCellRatio * input.cellWidth + halfH;
+    const aboveY = input.anchorY + clearance;
+    const above = aboveY + halfH <= input.halfViewHeight;
+    const rawY = above ? aboveY : input.anchorY - clearance;
+    const maxY = Math.max(-input.halfViewHeight, input.halfViewHeight - halfH);
+    const y = Math.max(-input.halfViewHeight + halfH, Math.min(maxY, rawY));
+    const limitX = Math.max(0, input.halfViewWidth - halfW);
+    const x = Math.max(-limitX, Math.min(limitX, input.anchorX));
+    return { x, y, scale, above };
+}
