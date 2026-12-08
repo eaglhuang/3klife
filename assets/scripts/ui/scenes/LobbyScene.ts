@@ -126,12 +126,18 @@ import { JobChangeController } from '../core/JobChangeController';
 import { jobChangeEntryState, JOB_CHANGE_ENTRY_LABEL } from '../../core/systems/JobChangeEntry';
 import type { JobWiringGeneral } from '../../core/systems/JobChangeWiring';
 import { OverlayCandidate, pickTopOverlay } from '../core/OverlayStack';
+import { bindLobbyShowToast, bindUiBackRequested, requestUiBack } from '../core/LobbyGlobalEventBridge';
 import { DomesticPanelController } from '../core/DomesticPanelController';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
 import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from '../core/RecruitHallController';
 import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText } from '../core/AvatarTalkBubble';
+import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
+import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
+import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
+import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
+import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { startFunLobbyDirector } from '../fun/FunLobbyDirector';
 import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
@@ -220,6 +226,8 @@ import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVig
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
+import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
+import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
@@ -634,6 +642,13 @@ export class LobbyScene extends Component {
     private _generalGalleryHost: UIScreenPreviewHost | null = null;
     private readonly _generalGallery = new GeneralVersionGalleryController();
     private _honorWallHost: UIScreenPreviewHost | null = null;
+    /** 大廳面板點不開時說白話原因（PROG-2-11238） */
+    private readonly _mountNotice = new LobbyMountNoticeController();
+    /** 大廳武將閒晃／心情／送禮時自己開口（PROG-2-11238） */
+    private _avatarTalk: LobbyAvatarTalkController | null = null;
+    /** 天下風雲榜即時看板（PROG-2-11194 controller，PROG-2-11238 掛載） */
+    private _rankingBoardHost: UIScreenPreviewHost | null = null;
+    private _rankingBoard: LobbyRankingBoardController | null = null;
     private readonly _honorWall = new HonorWallCollectionController();
     private _supportCatalog: SupportCatalog | null = null;
     private _bondingHost: UIScreenPreviewHost | null = null;
@@ -875,7 +890,7 @@ export class LobbyScene extends Component {
         };
         for (const general of starUpTargetsOf(owned, choices)) {
             const result = await services().session.addStarUpCard(general.id);
-            if (result?.raised) this._showToast(`${general.name} 升至 ★${result.stars}`);
+            if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
             else if (result) this._showToast(`${general.name} 同名卡 +1`);
         }
         for (const general of infusionTargetsOf(owned, choices)) {
@@ -924,6 +939,7 @@ export class LobbyScene extends Component {
     /** 回大廳不重建：去戰鬥前停放已掛的介面（Issue #2120） */
     private readonly _retention = new LobbyScreenRetention(() => services().i18n.currentLocale);
     private _offBeforeSwitch: (() => void) | null = null;
+    private _offLobbyBridges: Array<() => void> = [];
 
     /** 等待 LobbyScene 資料初始化完成（供 headless smoke route 使用） */
     public async waitForReady(timeoutMs = 8000): Promise<boolean> {
@@ -944,6 +960,10 @@ export class LobbyScene extends Component {
         services().bindWalletAuthority(new GachaWalletPort(this._localGachaService));
         this._offBeforeSwitch = services().scene.onBeforeSwitch((target) => { this._cancelMountScheduler(); this._retention.onBeforeSwitch(target); });
         input.on(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
+        this._offLobbyBridges = [
+            bindLobbyShowToast(services().event),
+            bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+        ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
         const bgNode = this.node.getChildByName('Background');
@@ -972,6 +992,7 @@ export class LobbyScene extends Component {
             await this._mountOpeningPanels();
             if (!this.node?.isValid) return;
         }
+        this._mountNotice.begin();
         const mounts: Array<() => Promise<void>> = [
             () => this._mountLobbyMainHub(),
             () => this._mountLobbyBackdrop(),
@@ -1024,6 +1045,7 @@ export class LobbyScene extends Component {
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
             { id: 'HonorWall', run: () => this._mountHonorWall() },
+            { id: 'LobbyRankingBoard', run: () => this._mountLobbyRankingBoard() },
             { id: 'BondingSetup', run: () => this._mountBondingSetup() },
             { id: 'BondingProposal', run: () => this._mountBondingProposal() },
             { id: 'JealousyPopup', run: () => this._mountJealousyPopup() },
@@ -1061,6 +1083,7 @@ export class LobbyScene extends Component {
             } catch (error) {
                 // PROG-2-9196: scene destroyed mid-mount is a normal abort, not a mount failure
                 if (!this.node?.isValid) return;
+                this._mountNotice.markFailed(`blocking-${index}`);
                 UCUFLogger.error(LogCategory.UI, `[LobbyScene] 第 ${index} 個面板掛載失敗，已略過`, error);
             }
             if (!this.node?.isValid) return;
@@ -1150,6 +1173,7 @@ export class LobbyScene extends Component {
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
 
         this._ready = true;
+        this._startLobbyWire();
         SceneLoadProgress.complete();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
@@ -1204,8 +1228,10 @@ export class LobbyScene extends Component {
         await scheduler.runAll((id, error) => {
             // 玩家在背景掛載途中離開大廳（例如直接出征）時節點已銷毀、欄位讀到 null，屬正常中止不算錯誤（PROG-2-9108）
             if (!this.node?.isValid) return;
+            this._mountNotice.markFailed(id);
             UCUFLogger.error(LogCategory.UI, `[LobbyScene] 背景面板 ${id} 掛載失敗，已略過`, error);
         });
+        this._mountNotice.finish();
         if (scheduler.cancelled || !this.node?.isValid) return;
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
@@ -1311,6 +1337,8 @@ export class LobbyScene extends Component {
         this._funDirectorStop?.();
         this._funDirectorStop = null;
         input.off(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
+        for (const unbind of this._offLobbyBridges) unbind();
+        this._offLobbyBridges = [];
         for (const unsubscribe of this._sessionEventUnsubscribers) {
             unsubscribe();
         }
@@ -2684,6 +2712,98 @@ export class LobbyScene extends Component {
         applyFlowView(binder, { texts: view.texts, actives: view.actives, enabled: {} });
     }
 
+    /**
+     * 大廳就緒後的接線（PROG-2-11238）：武將偶爾自己開口（閒晃／心情）、放風雲榜入口鈕。
+     * 邏輯在 LobbyAvatarTalkController／LobbyRankingBoardController，這裡只提供資料來源與畫面動作。
+     */
+    private _startLobbyWire(): void {
+        const session = services().session;
+        this._avatarTalk = new LobbyAvatarTalkController({
+            nowMs: () => Date.now(),
+            random: () => session.randomSource(),
+            onStageIds: () => this._lobbyHall?.talkableIds() ?? [],
+            canTalk: () => this._canLobbyTalk(),
+            mindMoodOf: (id) => session.mindMoodOf(id),
+            talk: (id, situation) => this._lobbySpeak(id, situation),
+        });
+        // 每 15 秒擲一次骰（機率與間隔在 controller），一分鐘內最多一句
+        this.schedule(this._tickAvatarTalk, 15);
+        LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
+    }
+
+    private readonly _tickAvatarTalk = (): void => {
+        if (!this.isValid) return;
+        this._avatarTalk?.tick();
+    };
+
+    /** 大廳殿內開著、開場結束、沒有任何彈窗（吃點擊的宿主）開著才說話 */
+    private _canLobbyTalk(): boolean {
+        if (!this._openingUiReady || this._isOpeningInProgress()) return false;
+        const hall = this._lobbyHallHost?.node;
+        if (!hall?.active) return false;
+        return !this.node.children.some((c) => c.active && c !== hall && !!c.getComponent(BlockInputEvents));
+    }
+
+    private _lobbySpeak(generalId: string, situation: 'idle' | 'happy' | 'tired' | 'gift_thanks'): boolean {
+        const anchor = this._lobbyHall?.talkAnchorOf(generalId);
+        if (!anchor) return false;
+        return showAvatarTalk(anchor, generalId, situation).kind !== 'cooldown';
+    }
+
+    /** 送禮成功：俘虜窗的頭像旁說謝謝（沒有頭像節點就略過，不影響送禮） */
+    private _thankForGift(generalId: string): void {
+        const anchor = this._prisonerHost?.binder?.getNode('powPortraitMask') ?? null;
+        if (!anchor || !anchor.isValid) return;
+        showAvatarTalk(anchor, generalId, 'gift_thanks');
+    }
+
+    private async _mountLobbyRankingBoard(): Promise<void> {
+        const board = new LobbyRankingBoardController({
+            view: new LobbyRankingBoardView(AnnualRankingManager.getInstance()),
+            boardIds: () => AnnualRankingManager.getInstance().getActiveBoardConfigs().map((b) => b.boardId),
+            candidateIds: () => this._generals.map((g) => g.id),
+            playerGeneralIds: () => services().session.roster.map((g) => g.id),
+            context: () => {
+                const time = services().session.gameTime;
+                const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean }> = {};
+                const roster = services().session.roster;
+                for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true };
+                for (const g of this._generals) if (!generals[g.id]) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: false };
+                return { year: time.currentYear, quarter: time.currentSeason, generals };
+            },
+            nameOf: (id) => this._generals.find((g) => g.id === id)?.name ?? services().session.roster.find((g) => g.id === id)?.name ?? id,
+            // 風雲榜字串用具名佔位（{index}／{total}），i18n.t 只認 {0}，所以先取原字串再換具名佔位
+            t: (key, params) => services().i18n.t(key).replace(/\{(\w+)\}/g, (whole, name: string) => (params && name in params ? String(params[name]) : whole)),
+        });
+        this._rankingBoard = board;
+        this._rankingBoardHost = await this._mountPreviewScreenHost('LobbyRankingBoardHost', 'lobby-ranking-board-screen', [
+            { buttonId: 'btnPrevBoard', handler: () => { board.prevBoard(); this._refreshRankingBoard(); } },
+            { buttonId: 'btnNextBoard', handler: () => { board.nextBoard(); this._refreshRankingBoard(); } },
+            { buttonId: 'btnClose', handler: () => this._closeRankingBoard() },
+        ]);
+        if (this._rankingBoardHost) this._rankingBoardHost.node.active = false;
+    }
+
+    private _openRankingBoard(): void {
+        const host = this._rankingBoardHost;
+        if (!host || !this._rankingBoard) { this._showNotOpenYet(); return; }
+        this._rankingBoard.reset();
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        this._refreshRankingBoard();
+    }
+
+    private _closeRankingBoard(): void {
+        if (this._rankingBoardHost) this._rankingBoardHost.node.active = false;
+    }
+
+    private _refreshRankingBoard(): void {
+        const binder = this._rankingBoardHost?.binder;
+        if (!binder || !this._rankingBoard) return;
+        const view = this._rankingBoard.getFlowView();
+        applyFlowView(binder, { texts: view.texts, actives: view.visible, enabled: view.enabled });
+    }
+
     /** 歷年榮譽牆 COL 分頁（PROG-2-10284）：以 honor-wall-panel-screen 組裝並對接共通存檔與獎勵徽章 */
     private async _mountHonorWall(): Promise<void> {
         const bindings = [{ buttonId: 'btnCloseHonorWall', handler: () => { this._closeHonorWall(); } }];
@@ -2899,6 +3019,9 @@ export class LobbyScene extends Component {
             season: () => services().session.gameTime.totalSeasonsElapsed,
             seasonDisplay: () => seasonDisplayText((key, ...args) => services().i18n.t(key, ...args), services().session.gameTime),
             outputMultiplier: (taskId: DomesticTaskId) => services().session.domesticOutputMultiplier(taskId),
+            // 太守府格數與 i18n（PROG-2-11244）：空格派不進去時說明原因、引導文字走四語系
+            maxSlots: () => services().session.maxTaskSlots,
+            t: (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String)),
             eventLine: () => services().session.governanceEventNotice,
             journalPending: () => services().session.pendingMorningJournalCount + (services().session.seasonChronicleUnread ? 1 : 0),
             choose: (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); }),
@@ -5706,13 +5829,19 @@ export class LobbyScene extends Component {
         this._raisePopupsAboveHall();
     }
 
-    /** 已啟用的彈窗宿主若排在殿內之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。 */
+    /**
+     * 已啟用的彈窗宿主若排在任何底層宿主（殿內、城池、選將等）之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。
+     * 只用 setSiblingIndex 不呼叫 _bringNodeToFront，避免互相遞迴；抬完把提示條放回最上層。
+     */
     private _raisePopupsAboveHall(): void {
         const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
-        for (const name of planPopupsAboveHall(children)) {
-            const node = this.node.getChildByName(name);
-            if (node) this._bringNodeToFront(node);
+        const names = planPopupsAboveHall(children);
+        if (names.length === 0) return;
+        const top = (): number => this.node.children.length - 1;
+        for (const name of names) {
+            this.node.getChildByName(name)?.setSiblingIndex(top());
         }
+        this.node.getChildByName('ToastContainer')?.setSiblingIndex(top());
     }
 
     /**
@@ -6091,6 +6220,11 @@ export class LobbyScene extends Component {
      */
     private _onEscapeKeyUp(event: EventKeyboard): void {
         if (event.keyCode !== KeyCode.ESCAPE) return;
+        requestUiBack(services().event);
+    }
+
+    /** UiBackRequested 的處理端：關最上層大廳彈窗；沒有彈窗開著回傳 false（PROG-2-11249） */
+    private _closeTopLobbyOverlay(): boolean {
         const hosts = [
             ...this._secondaryOverlayHosts(),
             this._mentorCardHost,
@@ -6112,7 +6246,9 @@ export class LobbyScene extends Component {
             candidates.push({ id: node.uuid, active: node.activeInHierarchy, order });
         }
         const top = pickTopOverlay(candidates);
-        if (top) byId.get(top.id)!.node.active = false;
+        if (!top) return false;
+        byId.get(top.id)!.node.active = false;
+        return true;
     }
 
     /** 切換功能頁面或回到主政廳前，統一收起所有大廳次級覆蓋彈窗，避免遮擋或攔截點擊 */
@@ -6321,7 +6457,8 @@ export class LobbyScene extends Component {
                 }
                 // 傭兵試用期滿離隊告別（傭兵 §G 退場告別，PROG-2-1154、PROG-2-1771）
                 for (const uid of payload?.mercenaryDepartures ?? []) {
-                    services().event.emit('SHOW_TOAST', { message: this._oathText('farewellLine', mercName(uid)), duration: 3 });
+                    const farewellId = services().session.mercenaries.mercenaries.find((m) => m.uid === uid)?.generalId;
+                    void this._recruitLineToast(farewellId, 'farewell_short').then((line) => services().event.emit('SHOW_TOAST', { message: line ?? this._oathText('farewellLine', mercName(uid)), duration: 3 }));
                 }
                 if (payload?.matchmakerOfferNotice) {
                     this._enqueueMatchmakerGuide(payload.matchmakerOfferNotice);
@@ -7088,7 +7225,9 @@ export class LobbyScene extends Component {
 
     private async _onClickPrisonerGift(): Promise<void> {
         try {
-            await this._prisoner?.gift();
+            const giftTargetId = this._prisoner?.getView().targetUid ?? null;
+            const giftResult = await this._prisoner?.gift();
+            if (giftResult?.ok && giftTargetId) this._thankForGift(giftTargetId);
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 送禮失敗', error);
             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '送禮失敗', duration: 2.5 });
@@ -7811,6 +7950,9 @@ export class LobbyScene extends Component {
             await this._routeGachaOwnedDuplicates();
             const { added, duplicates, rebirths } = this._gachaEnrollResult ?? { added: [], duplicates: [], rebirths: [] };
             const parts: string[] = [];
+            // 十連只讓新入冊中稀有度最高的那位說一句招募台詞
+            const introLine = await this._recruitLineToast(topRarityGeneralId(added.map((g) => g.id), this._generals), 'recruit_intro');
+            if (introLine) parts.push(introLine);
             if (added.length > 0) {
                 parts.push(`新增 ${added.length} 位武將入名冊`);
             }
@@ -8119,6 +8261,8 @@ export class LobbyScene extends Component {
         this._bindScreenButtons(host, bindings);
         hostNode.active = false;
         if (retain) this._retention.register(hostName, hostNode);
+        // 新掛或取回的宿主可能壓在已開彈窗之上：統一把彈窗抬回最上層，不靠掛載先後（PROG-2-11137）
+        this._raisePopupsAboveHall();
         return host;
     }
 
@@ -8524,7 +8668,7 @@ export class LobbyScene extends Component {
 
     /** 子選單項目的畫面還沒就緒時，至少讓玩家知道不是壞掉（PROG-2-9121） */
     private _showNotOpenYet(): void {
-        this._showToast(LOBBY_ACTION_NOT_OPEN_TEXT);
+        this._showToast(this._mountNotice.message((key) => services().i18n.t(key), LOBBY_ACTION_NOT_OPEN_TEXT));
     }
 
     /** 任務詳情流程用的翻譯函式與取字（查不到鍵退回繁中原文） */
@@ -8535,6 +8679,13 @@ export class LobbyScene extends Component {
 
     private _showToast(message: string): void {
         services().event.emit('SHOW_TOAST', { message, duration: 2 });
+    }
+
+    /** 招募／升星／外派情境台詞（PROG-2-11247）：取到句子回文字，取不到回 null 由呼叫端退回既有文案 */
+    private async _recruitLineToast(generalId: string | null | undefined, situation: RecruitLineSituation): Promise<string | null> {
+        if (!generalId) return null;
+        const pick = await loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, situation);
+        return pick?.text ?? null;
     }
 
     private _syncCharacterDs3PreviewTabVisualState(): void {
@@ -9196,6 +9347,8 @@ export class LobbyScene extends Component {
                 toastNode.setSiblingIndex(parent.children.length - 1);
             }
         }
+        // 任何節點被抬到最上層後，彈窗仍必須壓在底層宿主之上（PROG-2-11137 延伸）
+        if (parent === this.node) this._raisePopupsAboveHall();
     }
 
     private _refreshWalletPreviewState(): void {

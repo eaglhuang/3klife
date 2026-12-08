@@ -144,6 +144,7 @@
 | `save.commit` | 玩家端非權威欄位的增量補丁（RFC 6902，路徑白名單）；帶 `baseHash`、`saveRev` |
 | `save.full` | 全量上傳（換機、首次連線、`E011` fallback）；Gzip＋Base64，≤5MB |
 | `save.rev` | 只問目前 `saveRev` 與 hash（輕量對帳） |
+| `save.pull` | 衝突（`E011`／`409`）後拉取權威端最新快照與 `anchorHash`（連線版對應 `POST /sync/pull`，見同步 API 規格書 §4.6）；沒有存檔時兩者皆 `null` |
 
 規則：
 1. 權威欄位（5.1 所列）**只能由命令的副作用改變**，不能經 `save.commit` 補丁寫入；補丁白名單分兩類：`clientOwned`（偏好、已讀、收藏、介面）可寫；`critical`（貨幣、庫存、任務、技能、旗標…）補丁一律 `E002 PATCH_PATH_FORBIDDEN`。
