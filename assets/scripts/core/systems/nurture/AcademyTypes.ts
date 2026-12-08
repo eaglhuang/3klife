@@ -9,6 +9,7 @@
  * Unity 對照：像一組 ScriptableObject 定義檔 + enum，Engine 與各學府 Gimmick 共用。
  */
 
+import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
@@ -114,6 +115,12 @@ export interface AcademyStateSnapshot {
     pendingAptitudeBoosts?: string[];
     /** 最近一次訓練的教官現身效果；休息或尚未訓練為 null（PROG-2-10496；舊快照缺值視同 null） */
     lastTrainMentorEffect?: AcademyMentorTrainEffect | null;
+    /** 最近一次訓練的演出資料（彩圈、同格教官、收益）；休息為 null，舊快照缺值（PROG-2-11258） */
+    lastTrainFx?: IAcademyTrainFx | null;
+    /** 駐院名師的好感（玩家教官不足時補位者，PROG-2-11258）；缺值為全 0 */
+    courseResidentBonds?: Record<string, number>;
+    /** 已用掉「首次彩圈重大共鳴」的教官 id（PROG-2-11258）；缺值為空 */
+    rainbowResonanceDoneIds?: string[];
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
@@ -172,7 +179,7 @@ export interface IDeterministicRng {
     pickWeighted(weights: readonly number[], salt: string): number;
 }
 
-/** 當回合訓練時現身於該訓練旁的教官效果（PROG-2-10496）；未現身或無加成時為 null */
+/** 本次訓練同格教官中的代表一位（彩圈優先，PROG-2-10496／11258）；同格無人為 null */
 export interface AcademyMentorTrainEffect {
     generalId: string;
     name: string;
@@ -192,8 +199,6 @@ export interface AcademyTrainResult {
     statBonusPct: number;
     extraEnergyCost: number;
     gimmickLogs: string[];
-    /** 教官現身效果（PROG-2-10496） */
-    mentorEffect?: AcademyMentorTrainEffect | null;
 }
 
 /** 學府專屬機制外掛介面（§4；倍率改用百分比整數） */
