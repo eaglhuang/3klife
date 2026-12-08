@@ -32,8 +32,8 @@ export const BATTLE_TURN_FLOW_TIMING = {
   combatDrainPollIntervalSec: 0.5,
   /** 戰鬥視覺佇列的最多輪詢次數，避免互動永久鎖死。 */
   combatDrainMaxPollAttempts: 12,
-  /** 敵方回合放寬佇列等待用：每個排隊中演出預估的真實秒數（PROG-2-11104）。佇列一清空就收尾，高估不會拖慢。 */
-  enemyDrainRealSecPerTask: 0.6,
+  /** 敵方回合放寬佇列等待用：每個排隊中演出預估的真實秒數（PROG-2-11104；PROG-2-11119 由 0.6 提為 1.0，壓力實測每段約 1 秒時會差約 0.2 秒）。佇列一清空就收尾，高估不會拖慢。 */
+  enemyDrainRealSecPerTask: 1.0,
   /** 敵方回合放寬佇列等待用：佇列開播前等移動走完的真實秒數餘裕。 */
   enemyDrainRealSecMargin: 1.0,
   /** 敵方回合單次佇列等待的真實秒數硬上限（放寬後也不超過）。 */

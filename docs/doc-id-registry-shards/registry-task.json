@@ -19914,7 +19914,31 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4103",
+    "id": "doc_task_4102",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11119.md",
+    "title": "[PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4104",
+    "path": "docs/tasks/PROG-2-11120_task.md",
+    "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4108",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11123.md",
+    "title": "[PROG-2-11123] 單挑音效、入口鎖定原因、單挑戰報四語（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4123",
+    "path": "docs/tasks/PROG-2-11121_task.md",
+    "title": "PROG-2-11121 戰敗結算修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4140",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11116.md",
     "title": "[PROG-2-11116] 棋盤 buff 格說明小卡未依時機收起",
     "category": "task"
