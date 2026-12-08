@@ -7645,6 +7645,19 @@
         ],
         "activeVersion": "0002"
       },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "busts/cheng_yu__\u7a0b\u6631__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "7cf080275c0e0911eadf7c5092aa62c06858a27d1699abe9d2cc4d2b06d5ffd",
+            "canvas": "900x1000 RGBA"
+          }
+        ]
+      },
       "battle": {
         "activeVersion": "0001",
         "status": "review-pending",
