@@ -366,7 +366,7 @@ import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type Leade
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
 import { graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
@@ -3970,7 +3970,7 @@ export class GameSession implements AcademyRecordPort {
     public get prison(): PrisonState<GeneralConfig> {
         return {
             ...this._prison,
-            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}) })),
+            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}), ...captureMetaFields(p) })),
             prisoners: this._prison.prisoners.map((p) => ({ ...p })),
         };
     }
@@ -3995,7 +3995,11 @@ export class GameSession implements AcademyRecordPort {
         );
         if (!record) return null;
         const nativeTacticId = this.nativeTallyToTransfer(target.id);
-        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}) }] };
+        const captureMeta = captureMetaFields({
+            capturedSeason: this._clock.state.totalSeasonsElapsed,
+            factionId: typeof target.faction === 'string' ? target.faction : undefined,
+        });
+        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
         if (this._autoSave && this._save) {
             await this.save();
@@ -4067,6 +4071,7 @@ export class GameSession implements AcademyRecordPort {
                     targetName: pending.record.targetName,
                     imprisonedSeason: this._clock.state.totalSeasonsElapsed,
                     yieldPerSeason: { ...pending.record.options.prisonYield },
+                    ...captureMetaFields(pending),
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
