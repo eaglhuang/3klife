@@ -9,6 +9,7 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'SeasonChronicleHost',
     'DailyReportHost',
     'OpeningOfferHost',
+    'LordInteractionHost',
 ];
 
 /** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
