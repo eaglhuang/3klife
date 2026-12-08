@@ -462,7 +462,7 @@
   "battle.guide.minimize": "Hide",
   "battle.guide.skip": "Skip",
   "battle.guide.resume": "Show Guide",
-  "battle.guide.step.deploy": "Deploy: pick a troop card on the left and drag it to the middle-lane tile (lane 3) on your baseline. Greyed cards mean not enough food or a condition not met. The \"15\" on a card is its food cost; the bottom ATK/HP numbers are attack and health, not charge. Watch SP for your ultimate.",
+  "battle.guide.step.deploy": "1. Deploy: pick a troop card on the left and drag it to the middle-lane tile (lane 3) on your baseline. Greyed cards mean not enough food or a condition not met. The \"15\" on a card is its food cost; the bottom ATK/HP numbers are attack and health, not charge. Watch SP for your ultimate.",
   "battle.guide.step.clash": "2. Watch the armies: press End Turn to advance; units fight on contact. Keep an eye on both health bars, the bigger army has the edge.",
   "battle.guide.step.ultimate": "3. Cast: kills build SP; when full, tap Slash/Ultimate and pick a skill and target.",
   "battle.guide.step.victory": "4. Winning: defeat the enemy general or destroy their base. No ultimate needed.",
