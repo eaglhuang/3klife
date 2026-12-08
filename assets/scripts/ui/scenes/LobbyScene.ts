@@ -988,7 +988,7 @@ export class LobbyScene extends Component {
             // 否則玩家進大廳時牆上沒有真任務、點了也開不出詳情
             () => this._mountHallBoard(),
             () => this._mountYear1Goals(),
-            async () => { await this._mountLobbyMissionDetailDialogPanel(); services().ui.register(UIID.LobbyMissionDetailDialog, this._createLobbyMissionDetailDialogController()); },
+            async () => { await this._mountLobbyMissionDetailDialogPanel(); this._registerOwnedUi(UIID.LobbyMissionDetailDialog, this._createLobbyMissionDetailDialogController()); },
             () => this._mountRedFaceShowcase(),
             ...(openingFirst ? [] : [() => this._mountOpeningPanels()]),
             () => this._mountDaughterRoutePopup(),
@@ -1006,10 +1006,10 @@ export class LobbyScene extends Component {
             { id: 'LeadSelect', run: () => this._mountLeadSelect() },
             { id: 'SortieSetup', run: () => this._mountSortieSetup() },
             { id: 'CharacterDs3Host', run: () => this._mountCharacterDs3Host() },
-            { id: 'EliteTroopCodex', uiId: UIID.EliteTroopCodex, run: async () => { await this._mountEliteTroopCodexPanel(); services().ui.register(UIID.EliteTroopCodex, this._createEliteTroopCodexController()); } },
-            { id: 'LobbyLeaderboard', uiId: UIID.LobbyLeaderboard, run: async () => { await this._mountLobbyLeaderboardPanel(); services().ui.register(UIID.LobbyLeaderboard, this._createLobbyLeaderboardController()); } },
-            { id: 'SeasonReport', uiId: UIID.SeasonReport, run: async () => { await this._mountSeasonReportPanel(); services().ui.register(UIID.SeasonReport, this._createSeasonReportController()); } },
-            { id: 'SandtableTerritory', uiId: UIID.SandtableTerritory, run: async () => { await this._mountSandtableTerritoryPanel(); services().ui.register(UIID.SandtableTerritory, this._createSandtableTerritoryController()); } },
+            { id: 'EliteTroopCodex', uiId: UIID.EliteTroopCodex, run: async () => { await this._mountEliteTroopCodexPanel(); this._registerOwnedUi(UIID.EliteTroopCodex, this._createEliteTroopCodexController()); } },
+            { id: 'LobbyLeaderboard', uiId: UIID.LobbyLeaderboard, run: async () => { await this._mountLobbyLeaderboardPanel(); this._registerOwnedUi(UIID.LobbyLeaderboard, this._createLobbyLeaderboardController()); } },
+            { id: 'SeasonReport', uiId: UIID.SeasonReport, run: async () => { await this._mountSeasonReportPanel(); this._registerOwnedUi(UIID.SeasonReport, this._createSeasonReportController()); } },
+            { id: 'SandtableTerritory', uiId: UIID.SandtableTerritory, run: async () => { await this._mountSandtableTerritoryPanel(); this._registerOwnedUi(UIID.SandtableTerritory, this._createSandtableTerritoryController()); } },
             { id: 'GraduationRecord', run: () => this._mountGraduationRecord() },
             { id: 'AcademyGraduation', run: () => this._mountAcademyGraduation() },
             { id: 'AcademyFlow', run: () => this._mountAcademyFlow() },
@@ -1300,6 +1300,21 @@ export class LobbyScene extends Component {
         }
     }
 
+    /** 本場景實例登記到 UIManager 的控制器；UIManager 是程序共用服務，離開場景時要逐一取消登記 */
+    private readonly _ownedUi: { uiId: UIID; controller: IUIManagedController }[] = [];
+
+    private _registerOwnedUi(uiId: UIID, controller: IUIManagedController): void {
+        services().ui.register(uiId, controller);
+        this._ownedUi.push({ uiId, controller });
+    }
+
+    /** 離開場景：只移除仍是本實例登記的控制器（新場景若已同名登記則保留） */
+    private _unregisterOwnedUi(): void {
+        for (const { uiId, controller } of this._ownedUi.splice(0)) {
+            services().ui.unregister(uiId, controller);
+        }
+    }
+
     protected onDestroy(): void {
         this._cancelMountScheduler();
         this._seasonNewsPopup.dispose();
@@ -1316,6 +1331,7 @@ export class LobbyScene extends Component {
         }
         this._sessionEventUnsubscribers.length = 0;
         void services().ui.closeAll();
+        this._unregisterOwnedUi();
         detachCurrencyCheatPanel();
         detachRosterClearButton();
     }
@@ -8627,17 +8643,17 @@ export class LobbyScene extends Component {
         const bloodlineMirrorAscensionController = this._createPreviewScreenController(this._bloodlineMirrorAscensionHost, 'bloodline-mirror-ascension-screen');
         const bloodlineMirrorUnownedController = this._createPreviewScreenController(this._bloodlineMirrorUnownedHost, 'bloodline-mirror-unowned-screen');
 
-        services().ui.register(UIID.LobbyMain, lobbyMainController);
-        services().ui.register(UIID.GeneralList, generalListController);
-        services().ui.register(UIID.GeneralDetail, generalDetailController);
-        services().ui.register(UIID.ShopMain, shopMainController);
-        services().ui.register(UIID.GachaMain, gachaController);
-        services().ui.register(UIID.Gacha, gachaController);
-        services().ui.register(UIID.SpiritFamilyOverview, spiritFamilyOverviewController);
-        services().ui.register(UIID.BloodlineMirrorLoading, bloodlineMirrorLoadingController);
-        services().ui.register(UIID.BloodlineMirrorAwakening, bloodlineMirrorAwakeningController);
-        services().ui.register(UIID.BloodlineMirrorAscension, bloodlineMirrorAscensionController);
-        services().ui.register(UIID.BloodlineMirrorUnowned, bloodlineMirrorUnownedController);
+        this._registerOwnedUi(UIID.LobbyMain, lobbyMainController);
+        this._registerOwnedUi(UIID.GeneralList, generalListController);
+        this._registerOwnedUi(UIID.GeneralDetail, generalDetailController);
+        this._registerOwnedUi(UIID.ShopMain, shopMainController);
+        this._registerOwnedUi(UIID.GachaMain, gachaController);
+        this._registerOwnedUi(UIID.Gacha, gachaController);
+        this._registerOwnedUi(UIID.SpiritFamilyOverview, spiritFamilyOverviewController);
+        this._registerOwnedUi(UIID.BloodlineMirrorLoading, bloodlineMirrorLoadingController);
+        this._registerOwnedUi(UIID.BloodlineMirrorAwakening, bloodlineMirrorAwakeningController);
+        this._registerOwnedUi(UIID.BloodlineMirrorAscension, bloodlineMirrorAscensionController);
+        this._registerOwnedUi(UIID.BloodlineMirrorUnowned, bloodlineMirrorUnownedController);
         // 精兵圖鑑、任務詳情、排行榜、季報、沙盤的控制器在背景掛好後才註冊（PROG-2-9046）
     }
 
