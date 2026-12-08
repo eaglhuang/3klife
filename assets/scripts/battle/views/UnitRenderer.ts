@@ -132,6 +132,8 @@ import {
   GENERAL_SUBFACTION_MAP,
   getTroopSubFactionPrefabPath,
 } from "../../core/config/UnitAssetCatalog";
+import { SkillPreviewBadges } from './SkillPreviewBadges';
+import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 
 const { ccclass, property } = _decorator;
 interface UnitView {
@@ -358,6 +360,7 @@ export class UnitRenderer extends Component {
   private readonly generalDashes = new Map<string, { from: { x: number; y: number }; t: number; wait: number }>();
   private readonly dyingUnits = new Set<string>();
   private readonly uiProjectionBuffer = new Vec3();
+  private readonly skillPreviewBadges = new SkillPreviewBadges();
   private readonly screenProjectionBuffer = new Vec3();
   // lateUpdate 每幀重用的 Vec3 暫存，避免動態分配（對照 Unity: 快取 Vector3 工具變數）
   private readonly labelWorldPosBuf = new Vec3();
@@ -2836,6 +2839,20 @@ export class UnitRenderer extends Component {
   /** QA 用：色光累計播放次數 */
   public debugGlowPlayCount(): number { return this.feedbackGlows?.playCount ?? 0; }
 
+  /** 高光光跡的掛點（PROG-2-11159，BattleHighlightFx 用） */
+  public highlightRoot(): Node | null { return this.uiRoot ?? null; }
+
+  public highlightFootOf(unitId: string): { x: number; y: number } | null {
+    const view = this.unitViews.get(unitId);
+    const foot = view ? this.unitGroundFoot(view) : null;
+    return foot ? { x: foot.x, y: foot.y } : null;
+  }
+
+  /** 主將腳點：在棋盤上取部隊，否則取場邊立繪 */
+  public highlightGeneralFoot(faction: Faction): { x: number; y: number } | null {
+    return this.highlightFootOf(this.generalSpineId(faction)) ?? this.generalSidelineFoot(faction);
+  }
+
   /** 毒箭上身：受擊者身上罩一團紫綠光（顏色、大小、秒數見 battle-ui-feedback.json poisonHit） */
   public playPoisonHit(unitId: string): void {
     const view = this.unitViews.get(unitId);
@@ -2925,6 +2942,17 @@ export class UnitRenderer extends Component {
   /** 點空格子的 buff 格說明小卡（PROG-2-10858） */
   public showTileBuffInfo(cell: { lane: number; depth: number }, lines: TileBuffInfoLines): void {
     this.tileBuffMarkers.showInfo(cell, lines);
+  }
+
+  /** 放招前傷害預覽（PROG-2-11160）：受波及單位頭上顯示預估傷害，名牌同時亮出方便對照兵力 */
+  public showSkillPreview(entries: readonly SkillPreviewEntry[]): void {
+    this.setPlateFocus(entries.map((entry) => entry.unitId));
+    this.skillPreviewBadges.show(entries, (id) => this.unitViews.get(id)?.labelNode ?? null, (key) => services().i18n.t(key));
+  }
+
+  public hideSkillPreview(): void {
+    this.setPlateFocus([]);
+    this.skillPreviewBadges.hide();
   }
 
   public hideTileBuffInfo(): void {

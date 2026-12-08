@@ -6,6 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
+    duelCardLayout,
     formatDuelChallengeTitle,
     formatDuelWinRateText,
 } from '../assets/scripts/battle/views/DuelChallengeFallback';
@@ -27,6 +28,26 @@ export function createDuelChallengeFallbackSuite(): TestSuite {
         assert.equals('我方勝算約 100%', formatDuelWinRateText(1.5));
         assert.equals('我方勝算約 0%', formatDuelWinRateText(-0.2));
         assert.equals('我方勝算約 0%', formatDuelWinRateText(Number.NaN));
+    });
+
+    suite.test('812x375 接受／拒絕鈕高 ≥48px，且不蓋住提示文字', () => {
+        const scale = 375 / 1080;
+        const layout = duelCardLayout(scale);
+        assert.isTrue(layout.buttonHeight * scale >= 48);
+        const buttonTop = layout.buttonY + layout.buttonHeight / 2;
+        const hintBottom = -20 + layout.shift - 20;
+        assert.isTrue(buttonTop < hintBottom);
+        assert.isTrue(layout.cardHeight * scale <= 375);
+    });
+
+    suite.test('1920x1080 或量不到倍率時維持原版面', () => {
+        for (const scale of [1, 0]) {
+            const layout = duelCardLayout(scale);
+            assert.equals(300, layout.cardHeight);
+            assert.equals(64, layout.buttonHeight);
+            assert.equals(-100, layout.buttonY);
+            assert.equals(0, layout.shift);
+        }
     });
 
     return suite;

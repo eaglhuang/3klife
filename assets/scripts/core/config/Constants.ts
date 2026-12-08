@@ -299,10 +299,13 @@ export const EVENT_NAMES = {
   ShowGeneralQuickView: "show-general-quickview",
   /** 奧義選擇：ActionCommandPanel 觸發，payload: { skillId: string } */
   UltimateSkillSelected: "ultimate-skill-selected",
+  SkillPreviewRequested: "skill-preview-requested", // payload: { sourceType: 'tactic' | 'ultimate', skillId?, ultimateId? }（長按預覽傷害，PROG-2-11160）
+  SkillPreviewEnded:    "skill-preview-ended",
   // 戰鬥控制列
   TallyDeployed:        "tally-deployed",        // payload: string (虎符模板 id)
   BattleSkillNotice:    "battle-skill-notice",   // payload: string (戰法與奧義要進戰報的句子，PROG-2-1780、PROG-2-1781)
   TroopCounterLine:     "troop-counter-line",    // payload: string (剋制戰鬥句，PROG-2-1772)
+  TroopCounterTriggered: "troop-counter-triggered", // payload: TroopCounterTriggeredEvent（兵種戰術剋制生效，只給演出與音效，PROG-2-11159）
   AutoBattleToggled:    "auto-battle-toggled",   // payload: true＝自動鈕被按下（PROG-2-9707：由戰場橋接層決定開啟自動代打或跳過演出）
   DelegateToggled:      "delegate-toggled",      // payload: boolean (要求開或關)
   BattleSpeedToggled:   "battle-speed-toggled",  // payload: number  (1 | 2)

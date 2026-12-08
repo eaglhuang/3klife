@@ -134,21 +134,21 @@ export function createBattleSettingsViewSuite(): TestSuite {
         for (const [w, h] of [[812, 375], [1920, 1080], [667, 375], [1280, 720], [568, 320]]) {
             const s = Math.min(w / 1920, h / 1080);
             const k = Math.min(2, Math.max(1, 0.6 / s)); // 與 BattleSettingsComposite 的 readablePanelScale(0.6) 一致
-            const lay = computeSettingsPanelLayout({ realPerDesign: s, k, screenRealHeight: h, buttonCount: 6 });
+            const lay = computeSettingsPanelLayout({ realPerDesign: s, k, screenRealHeight: h, buttonCount: 7 });
             assert.isTrue(lay.buttonHeight * k * s >= SETTINGS_BUTTON_MIN_CSS_PX - 1e-9, `${w}x${h} 按鈕實高 ${lay.buttonHeight * k * s}`);
             assert.isTrue(lay.cardHeight * k * s <= h * SETTINGS_PANEL_MAX_HEIGHT_RATIO + 1e-9, `${w}x${h} 面板實高 ${lay.cardHeight * k * s}`);
             assert.isTrue(lay.cardWidth * k * s <= w, `${w}x${h} 面板寬度在螢幕內`);
         }
     });
 
-    suite.test('設定面板：1920×1080 維持設計高 52 單欄；812×375 六鍵改兩欄', () => {
-        const big = computeSettingsPanelLayout({ realPerDesign: 1, k: 1, screenRealHeight: 1080, buttonCount: 6 });
+    suite.test('設定面板：1920×1080 維持設計高 52 單欄；812×375 七鍵改兩欄', () => {
+        const big = computeSettingsPanelLayout({ realPerDesign: 1, k: 1, screenRealHeight: 1080, buttonCount: 7 });
         assert.equals(52, big.buttonHeight);
         assert.equals(1, big.columns);
         const s = 375 / 1080;
-        const small = computeSettingsPanelLayout({ realPerDesign: s, k: 0.6 / s, screenRealHeight: 375, buttonCount: 6 });
+        const small = computeSettingsPanelLayout({ realPerDesign: s, k: 0.6 / s, screenRealHeight: 375, buttonCount: 7 });
         assert.equals(2, small.columns);
-        assert.equals(52, computeSettingsPanelLayout({ realPerDesign: 0, k: 0, buttonCount: 6 }).buttonHeight);
+        assert.equals(52, computeSettingsPanelLayout({ realPerDesign: 0, k: 0, buttonCount: 7 }).buttonHeight);
     });
 
     return suite;
