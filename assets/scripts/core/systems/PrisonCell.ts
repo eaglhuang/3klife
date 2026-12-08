@@ -3,7 +3,8 @@
  *
  * 職責：
  *   - 把 session.prison.prisoners（已關押的俘虜）整理成監獄列表的資料列
- *   - 計算被關了幾季（以季為單位，對應 PrisonEntry.imprisonedSeason = totalSeasonsElapsed）
+ *   - 計算被關了幾季（以季為單位）：以被俘當下的 capturedSeason 為準（= totalSeasonsElapsed），
+ *     舊存檔沒有 capturedSeason 時退而讀 imprisonedSeason，兩者都缺才顯示「不詳」
  *   - 所屬勢力：讀選填欄位 factionId（戰場補上前一律顯示「不詳」）
  *   - 探望台詞：依俘虜與當下季數決定性地挑一句，同一個人同一季看到的台詞不會跳來跳去
  *
@@ -63,12 +64,12 @@ export function seasonsHeldOf(imprisonedSeason: number | null | undefined, nowSe
     return Number.isFinite(held) && held > 0 ? held : 0;
 }
 
-/** 組監獄列表；保持存檔中的關押順序（先關的在前）。入獄季缺值時退而讀 capturedSeason */
+/** 組監獄列表；保持存檔中的關押順序（先關的在前）。被關季數以 capturedSeason 為準，缺值時退而讀 imprisonedSeason */
 export function buildPrisonCellRows(prisoners: readonly PrisonEntryWithOptionalFields[], nowSeason: number): PrisonCellRow[] {
     return prisoners.map((p) => ({
         targetUid: p.targetUid,
         targetName: p.targetName,
-        seasonsHeld: seasonsHeldOf(p.imprisonedSeason ?? p.capturedSeason, nowSeason),
+        seasonsHeld: seasonsHeldOf(p.capturedSeason ?? p.imprisonedSeason, nowSeason),
         factionLabel: factionLabelOf(p.factionId),
         intelPerSeason: p.yieldPerSeason.intel,
         resourcePerSeason: p.yieldPerSeason.resource,

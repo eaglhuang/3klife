@@ -49,12 +49,35 @@ export function createPrisonCellRosterSuite(): TestSuite {
         assert.equals(40, rows[0].resourcePerSeason);
     });
 
-    suite.test('缺入獄季時退而讀 capturedSeason；兩者都缺為「不詳」', () => {
-        const withCaptured = { ...entry('C', '丙', 0), imprisonedSeason: undefined as unknown as number, capturedSeason: 4 };
-        const noInfo = { ...entry('D', '丁', 0), imprisonedSeason: undefined as unknown as number };
-        const rows = buildPrisonCellRows([withCaptured, noInfo], 9);
+    suite.test('被關季數以 capturedSeason 為準；舊存檔缺它時退而讀 imprisonedSeason，兩者都缺為「不詳」', () => {
+        const captured = { ...entry('C', '丙', 1), capturedSeason: 4 };
+        const oldSave = { ...entry('D', '丁', 3), capturedSeason: undefined };
+        const noInfo = { ...entry('E', '戊', 0), imprisonedSeason: undefined as unknown as number };
+        const rows = buildPrisonCellRows([captured, oldSave, noInfo], 9);
         assert.equals(5, rows[0].seasonsHeld);
-        assert.equals(null, rows[1].seasonsHeld);
+        assert.equals(6, rows[1].seasonsHeld);
+        assert.equals(null, rows[2].seasonsHeld);
+    });
+
+    suite.test('舊存檔沒有 capturedSeason／factionId 時不壞：列表與畫面都照常顯示', () => {
+        const legacy = [entry('L', '舊', 2)];
+        const rows = buildPrisonCellRows(legacy, 5);
+        assert.equals(3, rows[0].seasonsHeld);
+        assert.equals(null, rows[0].factionLabel);
+        const c = new PrisonCellController({ session: sessionWith(legacy, 5) });
+        assert.equals('被關：3 季', c.getView().texts.prisonRowHeld0);
+        assert.equals('勢力：不詳', c.getView().texts.prisonRowFaction0);
+    });
+
+    suite.test('不詳字串走 translate 查譯文；查無時退回 zh-TW 基底', () => {
+        const translated = new PrisonCellController({
+            translate: (key) => (key === 'prison.unknown' ? 'Unknown' : undefined),
+            session: sessionWith([entry('A', '甲', 1)], 4),
+        });
+        assert.equals('被關：3 季', translated.getView().texts.prisonRowHeld0);
+        assert.equals('勢力：Unknown', translated.getView().texts.prisonRowFaction0);
+        const fallback = new PrisonCellController({ translate: () => undefined, session: sessionWith([entry('A', '甲', 1)], 4) });
+        assert.equals('勢力：不詳', fallback.getView().texts.prisonRowFaction0);
     });
 
     suite.test('勢力：魏蜀吳對應中文，缺值或未知代號回 null（畫面顯示不詳）', () => {

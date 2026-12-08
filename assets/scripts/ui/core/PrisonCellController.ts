@@ -20,6 +20,8 @@ import type { PrisonState } from '../../core/systems/PrisonerOfWar';
 export const PRISON_PAGE_SIZE = 6;
 
 export interface PrisonCellDeps {
+    /** 選填：語系查詢（i18n key → 譯文）；未給或查無則用 zh-TW 基底字串 */
+    readonly translate?: (key: string) => string | undefined;
     session: {
         readonly prison: PrisonState;
         /** 與 GameSession.gameTime 同一座標；PrisonEntry.imprisonedSeason 亦為此季數 */
@@ -43,6 +45,10 @@ export class PrisonCellController {
     private _notice = '';
 
     constructor(private readonly _deps: PrisonCellDeps) {}
+
+    private get _unknownLabel(): string {
+        return this._deps.translate?.('prison.unknown') || PRISON_TEXT.unknown;
+    }
 
     private get _now(): number {
         return this._deps.session.gameTime.totalSeasonsElapsed;
@@ -139,10 +145,10 @@ export class PrisonCellController {
             texts[`prisonVisitLabel${i}`] = PRISON_TEXT.visit;
             texts[`prisonRowName${i}`] = row?.targetName ?? '';
             texts[`prisonRowHeld${i}`] = row
-                ? fill(PRISON_TEXT.heldLine, { v: row.seasonsHeld === null ? PRISON_TEXT.unknown : `${row.seasonsHeld} ${PRISON_TEXT.seasonUnit}` })
+                ? fill(PRISON_TEXT.heldLine, { v: row.seasonsHeld === null ? this._unknownLabel : `${row.seasonsHeld} ${PRISON_TEXT.seasonUnit}` })
                 : '';
             texts[`prisonRowFaction${i}`] = row
-                ? fill(PRISON_TEXT.factionLine, { v: row.factionLabel ?? PRISON_TEXT.unknown })
+                ? fill(PRISON_TEXT.factionLine, { v: row.factionLabel ?? this._unknownLabel })
                 : '';
         }
         return { texts, actives, enabled };
