@@ -66,6 +66,17 @@ export const API_COMMANDS = Object.freeze({
     // 家族（配偶納入名冊；只送意圖，名冊與上限由權威端判定；PROG-2-9582）
     'family.enrollSpouse': { kind: 'cmd', revGuard: false },
     'family.matchmakerOffer': { kind: 'query', revGuard: false },
+    // 買賣商店（商店 base 書 §11；本機最小版：無輪替、折扣、賣出）
+    'shop.list': { kind: 'query', revGuard: false },
+    'shop.shelf': { kind: 'query', revGuard: false },
+    'shop.quote': { kind: 'query', revGuard: false },
+    'shop.buy': { kind: 'cmd', revGuard: false },
+    // 收藏／圖鑑（COL；神秘圖鑑書 §6.1，本機最小版：無 collection.sync）
+    'collection.list': { kind: 'query', revGuard: false },
+    'collection.get': { kind: 'query', revGuard: false },
+    'collection.stats': { kind: 'query', revGuard: false },
+    'collection.unlock': { kind: 'cmd', revGuard: false },
+    'collection.claim': { kind: 'cmd', revGuard: false },
     // 子嗣成長（親子好感、小名碎片、同窗好友；PROG-2-10058）：帳本只讀，寫入由權威端的成長事件結算入帳
     'family.childLedger': { kind: 'query', revGuard: false },
     // 子嗣成長事件（PROG-2-10059）：歲末排出的待決事件、玩家選擇後由權威端入帳（屬性、好感、銀兩、聲望、碎片、同窗好友）
