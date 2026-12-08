@@ -15,6 +15,7 @@ export function createLifeSkillWorksSuite(): TestSuite {
     const works = readJson('life-skill-works.json');
     const cfg = readJson('life-skills-config.json');
     const profile = readJson('life-skills-profile.json');
+    const catalog = readJson('life-skill-catalog.json');
 
     suite.test('TC-LIFE-08 資料驅動：config 每項技能都有 4 階作品，category 存在，id 全域唯一', () => {
         const ids = new Set<string>();
@@ -29,7 +30,7 @@ export function createLifeSkillWorksSuite(): TestSuite {
                 ids.add(w.id);
             });
         }
-        for (const k of Object.keys(works.skills)) assert.isTrue(cfg.skills.some((s: { id: string }) => s.id === k), `多餘作品技能：${k}`);
+        for (const k of Object.keys(works.skills)) assert.isTrue(catalog.skills.some((s: { id: string }) => s.id === k), `多餘作品技能：${k}`);
     });
 
     suite.test('TC-LIFE-09 Lv2～Lv5 對應 tier1～4，品質名與送禮友誼隨階遞增', () => {
@@ -60,6 +61,22 @@ export function createLifeSkillWorksSuite(): TestSuite {
 
     suite.test('TC-LIFE-12 作品文案不含「AI」「系統」「血統」「遺傳」', () => {
         assert.isFalse(BANNED.test(JSON.stringify(works)), '作品資料不得出現禁用詞');
+    });
+
+    suite.test('TC-LIFE-13 作品價格落在階區間、技能存在於 catalog、四語名稱齊全', () => {
+        const band: Record<number, [number, number]> = { 1: [15, 60], 2: [60, 150], 3: [150, 350], 4: [350, 800] };
+        const catIds = new Set(catalog.skills.map((s: { id: string }) => s.id));
+        const parts = ['zh-TW', 'zh-CN', 'en', 'ja'].map(l =>
+            JSON.parse(fs.readFileSync(path.join(DATA, '..', 'i18n', 'parts', `T12.${l}.json`), 'utf8')));
+        for (const sk of Object.keys(works.skills)) {
+            assert.isTrue(catIds.has(sk), `技能不在 catalog：${sk}`);
+            for (const w of works.skills[sk].works) {
+                const [lo, hi] = band[w.tier];
+                assert.isTrue(typeof w.basePrice === 'number' && w.basePrice >= lo && w.basePrice <= hi, `價格超出階區間：${w.id}`);
+                assert.equals(`life.work.${w.id}`, w.nameKey);
+                for (const p of parts) assert.isTrue(typeof p[w.nameKey] === 'string' && p[w.nameKey].length > 0, `缺四語名稱：${w.nameKey}`);
+            }
+        }
     });
 
     return suite;
