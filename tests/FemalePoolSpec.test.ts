@@ -26,11 +26,11 @@ export function createFemalePoolSpecSuite(): TestSuite {
         assert.equals(0, females.length);
     });
 
-    suite.test('紅顏池價格：單抽 160 玉璧（靈玉）', () => {
+    suite.test('紅顏池價格：單抽 1 張召喚券（不用靈玉，使用者 12/08 裁決）', () => {
         const pool = poolOf('support-pool');
-        assert.equals(160, pool.singlePullCost!);
-        assert.equals('gem', pool.currencyType!);
-        assert.equals('gems', pool.presentation!.currency);
+        assert.equals(1, pool.singlePullCost!);
+        assert.equals('ticket', pool.currencyType!);
+        assert.equals('tickets', pool.presentation!.currency);
     });
 
     suite.test('紅顏池保底：5 抽小保底、50 抽大保底', () => {
@@ -44,7 +44,7 @@ export function createFemalePoolSpecSuite(): TestSuite {
         assert.equals(60, pool.initialAffection!);
     });
 
-    suite.test('紅顏池規則以設定的單抽價扣靈玉（不扣召喚券）', async () => {
+    suite.test('紅顏池規則以召喚券計價（每抽 1 張，不扣靈玉）', async () => {
         const pool = poolOf('support-pool');
         const calls: Array<{ fn: string; args: unknown[] }> = [];
         const service = {
@@ -54,9 +54,8 @@ export function createFemalePoolSpecSuite(): TestSuite {
         const general = { id: 'da-qiao' } as never;
         await beautyPoolRule(service).pull({ poolId: pool.poolId, drawCount: 2, generals: [general] } as never, pool);
         assert.equals(1, calls.length);
-        assert.equals('performLocalGacha', calls[0].fn);
-        assert.equals(320, calls[0].args[2]);
-        assert.equals('gems', calls[0].args[5]);
+        assert.equals('performPoolTicketSummon', calls[0].fn);
+        assert.equals(2, calls[0].args[1]);
     });
 
     return suite;

@@ -9,6 +9,8 @@
  *  - 文字全走 i18n key（t 由外部注入）；
  *  - 武將台詞泡泡（PROG-2-11199）：開始說 start、結果好說 good、失敗或閒置說 fail_or_idle；
  *    台詞檔只在這項練習開始時載入、面板關閉時釋放（core/dialogue/LifeSkillLineService）。
+ *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
+ *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
@@ -17,8 +19,8 @@ import type { LifeSkillPracticeConfig, PracticeGameId } from '../../../core/life
 import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
 import { services } from '../../../core/managers/ServiceLoader';
 import {
-    heatAt, isHot, newPracticeRound, practicePerformanceOf, remainingSec, setPracticeHolding,
-    SMITH_HOT_MAX, SMITH_HOT_MIN, SMITH_STRIKES, settlementProgress, startPracticeRound, tapPracticeRound, tickPracticeRound,
+    heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, practicePerformanceOf, remainingSec, setPracticeHolding,
+    SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, startPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
 import type { PracticeRoundState } from '../LifeSkillPracticePanelModel';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
@@ -45,6 +47,13 @@ const C_BUBBLE = new Color(255, 244, 214, 255);
 const C_BUBBLE_TEXT = new Color(40, 30, 24, 255);
 
 const PRACTICE_CFG: LifeSkillPracticeConfig = parseLifeSkillPracticeConfig(practiceJson as unknown);
+/** 通用按時機練習的節奏（資料檔 timing 區塊） */
+const TIMING_TUNE: HeatTune = {
+    taps: PRACTICE_CFG.games.timing.taps,
+    periodSec: PRACTICE_CFG.games.timing.periodSec,
+    hotMin: PRACTICE_CFG.games.timing.hotMin,
+    hotMax: PRACTICE_CFG.games.timing.hotMax,
+};
 
 type Page = 'pick' | 'playing' | 'result';
 
@@ -52,6 +61,8 @@ type Page = 'pick' | 'playing' | 'result';
 export interface PracticeOpenOptions {
     readonly generalId: string;
     readonly game?: PracticeGameId;
+    /** 生活技能 id（存檔與台詞用）；game 為 timing（通用練習）時必填，其餘未填則以 game 為技能 id */
+    readonly skillId?: string;
 }
 
 const { ccclass } = _decorator;
@@ -62,6 +73,8 @@ export class LifeSkillPracticePanel extends Component {
     private onClose: () => void = () => undefined;
     /** 練習的武將（場景裡點到的那位，PROG-2-10555）；結算與次數都記在他身上 */
     private generalId = '';
+    /** 本次練習的生活技能 id（存檔與台詞檔的鍵） */
+    private skillKey = '';
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
@@ -72,6 +85,7 @@ export class LifeSkillPracticePanel extends Component {
     private timerLb!: Label;
     private hintLb!: Label;
     private heatTrack!: Node;
+    private heatHot!: Node;
     private heatMark!: Node;
     private strikeBtn!: Node;
     private strikeLb!: Label;
@@ -95,7 +109,7 @@ export class LifeSkillPracticePanel extends Component {
     private bubbleBox!: Node;
     private bubbleLb!: Label;
     /** 目前已載入台詞檔的技能（面板關閉時要離開）；loadSeq 用來丟掉過期的非同步載入 */
-    private lineSkill: PracticeGameId | null = null;
+    private lineSkill: string | null = null;
     private loadSeq = 0;
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
     private readonly closeLbs: Label[] = [];
@@ -123,7 +137,7 @@ export class LifeSkillPracticePanel extends Component {
         this.generalId = opts.generalId;
         this.build();
         this.showPage('pick');
-        if (opts.game) this.start(opts.game);
+        if (opts.game) this.start(opts.game, opts.skillId);
     }
 
     /** 以父節點尺寸的比例定位：fx/fy 為左下角、fw/fh 為寬高（0～1）。 */
@@ -181,8 +195,8 @@ export class LifeSkillPracticePanel extends Component {
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
-        const hot = makeBox(this.heatTrack, 'HeatHot', C_HOT);
-        this.place(hot, SMITH_HOT_MIN, 0, SMITH_HOT_MAX - SMITH_HOT_MIN, 1);
+        this.heatHot = makeBox(this.heatTrack, 'HeatHot', C_HOT);
+        this.place(this.heatHot, SMITH_HOT_MIN, 0, SMITH_HOT_MAX - SMITH_HOT_MIN, 1);
         this.heatMark = makeBox(this.heatTrack, 'HeatMark', C_MARK);
         this.strikeBtn = this.button(play, 'Strike', 0.1, 0.22, 0.8, 0.18, C_BTN_ACT, () => this.tap());
         this.strikeLb = this.strikeBtn.getChildByName('Text')!.getComponent(Label)!;
@@ -236,13 +250,13 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     /** 開始練習：載入該技能台詞檔，載入完說 start 句（期間若換技能或面板已關，丟掉結果） */
-    private enterLines(game: PracticeGameId): void {
+    private enterLines(skillId: string): void {
         this.leaveLines();
         const seq = ++this.loadSeq;
         const src = this.lineSource();
-        void src.enter(game).then(() => {
-            if (seq !== this.loadSeq || !this.node.isValid) { src.leave(game); return; }
-            this.lineSkill = game;
+        void src.enter(skillId).then(() => {
+            if (seq !== this.loadSeq || !this.node.isValid) { src.leave(skillId); return; }
+            this.lineSkill = skillId;
             this.sayLine('start');
         });
     }
@@ -282,27 +296,42 @@ export class LifeSkillPracticePanel extends Component {
             : this.t('life.practice.quota.exhausted');
     }
 
-    private start(game: PracticeGameId): void {
-        if (game !== 'smithing' && game !== 'fishing') return;
+    /** 技能名稱：有該技能的四語系名稱就用；沒有（通用練習的缺名技能）退回通用標題。 */
+    private skillTitle(skillId: string): string {
+        const k = `life.skill.${skillId}`;
+        const name = this.t(k);
+        return name && name !== k ? name : this.t('life.practice.timing.name');
+    }
+
+    private start(game: PracticeGameId, skillId?: string): void {
+        if (game !== 'smithing' && game !== 'fishing' && game !== 'timing') return;
+        const key = skillId || game;
+        if (game === 'timing' && !skillId) return;
         if (services().session.practiceRemaining(this.generalId) <= 0) {
             this.showPage('pick');
             this.refreshQuota();
             return;
         }
-        this.state = startPracticeRound(newPracticeRound(), game);
-        this.enterLines(game);
+        const tune = game === 'timing' ? TIMING_TUNE : undefined;
+        this.state = startPracticeRound(newPracticeRound(), game, tune);
+        this.skillKey = key;
+        this.enterLines(key);
         this.settled = false;
-        this.titleLb.string = this.t(`life.practice.${game}.name`);
+        this.titleLb.string = game === 'timing' ? this.skillTitle(key) : this.t(`life.practice.${game}.name`);
         this.hintLb.string = this.t(`life.practice.${game}.hint`);
         this.strikeLb.string = this.t('life.practice.smithing.strike');
         this.holdLb.string = this.t('life.practice.fishing.hold');
-        const isSmith = game === 'smithing';
-        this.heatTrack.active = isSmith;
-        this.strikeBtn.active = isSmith;
-        this.holdBtn.active = !isSmith;
-        this.progressBox.active = !isSmith;
-        this.progressLb.node.active = !isSmith;
-        this.tensionBox.active = !isSmith;
+        const isStrike = isStrikeGame(game);
+        this.heatTrack.active = isStrike;
+        this.strikeBtn.active = isStrike;
+        this.holdBtn.active = !isStrike;
+        this.progressBox.active = !isStrike;
+        this.progressLb.node.active = !isStrike;
+        this.tensionBox.active = !isStrike;
+        if (isStrike) {
+            const t = this.state.tune;
+            this.place(this.heatHot, t.hotMin, 0, t.hotMax - t.hotMin, 1);
+        }
         this.showPage('playing');
         this.refresh();
     }
@@ -328,10 +357,11 @@ export class LifeSkillPracticePanel extends Component {
     private refresh(): void {
         const s = this.state;
         this.timerLb.string = `${Math.ceil(remainingSec(s))}s`;
-        if (s.game === 'smithing') {
-            this.strikeLb.string = `${this.t('life.practice.smithing.strike')} ${s.strikes}/${SMITH_STRIKES}`;
-            this.place(this.heatMark, Math.min(0.98, heatAt(s.elapsedSec)), 0, 0.02, 1);
-            setBoxColor(this.heatTrack, isHot(s.elapsedSec) ? C_HOT : C_TRACK);
+        if (isStrikeGame(s.game)) {
+            const t = s.tune;
+            this.strikeLb.string = `${this.t('life.practice.smithing.strike')} ${s.strikes}/${t.taps}`;
+            this.place(this.heatMark, Math.min(0.98, heatAt(s.elapsedSec, t.periodSec)), 0, 0.02, 1);
+            setBoxColor(this.heatTrack, isHot(s.elapsedSec, t.hotMin, t.hotMax, t.periodSec) ? C_HOT : C_TRACK);
         } else if (s.game === 'fishing') {
             this.progressLb.string = `${Math.floor(s.progress)}%`;
             this.place(this.progressFill, 0, 0, s.progress / 100, 1);
@@ -346,7 +376,7 @@ export class LifeSkillPracticePanel extends Component {
         if (!perf) return;
         const result = resolvePractice(PRACTICE_CFG, perf, Math.random);
         const session = services().session;
-        const out = session.applyLifeSkillPractice(this.generalId, result.game, result);
+        const out = session.applyLifeSkillPractice(this.generalId, this.skillKey, result);
         this.showResult(result.outcome, out);
         this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle');
     }

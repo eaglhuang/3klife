@@ -28,7 +28,7 @@
       "nameKey": "year1.goal.first_recruit.name",
       "actionKey": "year1.goal.first_recruit.action",
       "toastKey": "year1.goal.first_recruit.toast",
-      "nextAction": "recruitHall"
+      "nextAction": "gacha"
     },
     {
       "id": "y1_first_affairs",

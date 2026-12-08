@@ -2190,6 +2190,626 @@
           ]
         }
       ]
+    },
+    "trading": {
+      "category": "market",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_trading_1",
+          "name": "小販貨單",
+          "nameKey": "life.work.work_trading_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "wit",
+            "social"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_trading_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_trading_2",
+          "name": "行商帳本",
+          "nameKey": "life.work.work_trading_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "wit",
+            "daring"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_trading_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_trading_3",
+          "name": "通商契書",
+          "nameKey": "life.work.work_trading_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "social",
+            "wit"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_trading_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_trading_4",
+          "name": "千金商號印信",
+          "nameKey": "life.work.work_trading_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "wit",
+            "social"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_trading_4.desc"
+        }
+      ]
+    },
+    "archery": {
+      "category": "martial",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_archery_1",
+          "name": "竹弓",
+          "nameKey": "life.work.work_archery_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "daring"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_archery_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_archery_2",
+          "name": "角弓",
+          "nameKey": "life.work.work_archery_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "daring",
+            "calm"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_archery_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_archery_3",
+          "name": "硬弓",
+          "nameKey": "life.work.work_archery_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "bold"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_archery_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_archery_4",
+          "name": "百步穿楊弓",
+          "nameKey": "life.work.work_archery_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "calm",
+            "focus"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_archery_4.desc"
+        }
+      ]
+    },
+    "horse_care": {
+      "category": "nature",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_horse_care_1",
+          "name": "麻編馬韁",
+          "nameKey": "life.work.work_horse_care_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "caring",
+            "patience"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_horse_care_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_horse_care_2",
+          "name": "皮革馬鞍",
+          "nameKey": "life.work.work_horse_care_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "caring",
+            "patience"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_horse_care_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_horse_care_3",
+          "name": "銅飾馬轡",
+          "nameKey": "life.work.work_horse_care_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "bold",
+            "caring"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_horse_care_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_horse_care_4",
+          "name": "千里良駒鞍具",
+          "nameKey": "life.work.work_horse_care_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "caring",
+            "bold"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_horse_care_4.desc"
+        }
+      ]
+    },
+    "ferrying": {
+      "category": "market",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_ferrying_1",
+          "name": "竹筏",
+          "nameKey": "life.work.work_ferrying_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "strength",
+            "calm"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_ferrying_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_ferrying_2",
+          "name": "木舟",
+          "nameKey": "life.work.work_ferrying_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "strength",
+            "patience"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_ferrying_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_ferrying_3",
+          "name": "渡船",
+          "nameKey": "life.work.work_ferrying_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "patience",
+            "social"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_ferrying_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_ferrying_4",
+          "name": "樓船",
+          "nameKey": "life.work.work_ferrying_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "bold",
+            "strength"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_ferrying_4.desc"
+        }
+      ]
+    },
+    "tofu": {
+      "category": "food",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_tofu_1",
+          "name": "豆漿",
+          "nameKey": "life.work.work_tofu_1",
+          "basePrice": 30,
+          "grainValue": 2,
+          "giftTags": [
+            "caring",
+            "patience"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_tofu_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_tofu_2",
+          "name": "嫩豆腐",
+          "nameKey": "life.work.work_tofu_2",
+          "basePrice": 90,
+          "grainValue": 9,
+          "giftTags": [
+            "caring",
+            "strength"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_tofu_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_tofu_3",
+          "name": "鹵水豆腐",
+          "nameKey": "life.work.work_tofu_3",
+          "basePrice": 220,
+          "grainValue": 24,
+          "giftTags": [
+            "caring",
+            "patience"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_tofu_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_tofu_4",
+          "name": "千層豆腐皮",
+          "nameKey": "life.work.work_tofu_4",
+          "basePrice": 550,
+          "grainValue": 56,
+          "giftTags": [
+            "patience",
+            "strength"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_tofu_4.desc"
+        }
+      ]
+    },
+    "divination": {
+      "category": "letters",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_divination_1",
+          "name": "籤詩",
+          "nameKey": "life.work.work_divination_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "calm",
+            "wit"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_divination_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_divination_2",
+          "name": "卦象圖",
+          "nameKey": "life.work.work_divination_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "calm",
+            "focus"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_divination_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_divination_3",
+          "name": "星卜盤",
+          "nameKey": "life.work.work_divination_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "wit",
+            "focus"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_divination_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_divination_4",
+          "name": "天機命書",
+          "nameKey": "life.work.work_divination_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "wit",
+            "calm"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_divination_4.desc"
+        }
+      ]
+    },
+    "hunting": {
+      "category": "nature",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_hunting_1",
+          "name": "兔皮帽",
+          "nameKey": "life.work.work_hunting_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "daring",
+            "focus"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_hunting_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_hunting_2",
+          "name": "獵箭囊",
+          "nameKey": "life.work.work_hunting_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "bold"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_hunting_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_hunting_3",
+          "name": "虎皮坐墊",
+          "nameKey": "life.work.work_hunting_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "bold",
+            "daring"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_hunting_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_hunting_4",
+          "name": "猛虎獵裘",
+          "nameKey": "life.work.work_hunting_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "daring",
+            "bold"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_hunting_4.desc"
+        }
+      ]
+    },
+    "massage": {
+      "category": "medicine",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_massage_1",
+          "name": "熱敷藥包",
+          "nameKey": "life.work.work_massage_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "caring",
+            "patience"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_massage_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_massage_2",
+          "name": "活血膏",
+          "nameKey": "life.work.work_massage_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "strength",
+            "caring"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_massage_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_massage_3",
+          "name": "推拿手札",
+          "nameKey": "life.work.work_massage_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "patience",
+            "caring"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_massage_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_massage_4",
+          "name": "回春推拿秘卷",
+          "nameKey": "life.work.work_massage_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "caring",
+            "patience"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_massage_4.desc"
+        }
+      ]
+    },
+    "woodcutting": {
+      "category": "nature",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_woodcutting_1",
+          "name": "木柴",
+          "nameKey": "life.work.work_woodcutting_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "strength",
+            "bold"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_woodcutting_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_woodcutting_2",
+          "name": "原木",
+          "nameKey": "life.work.work_woodcutting_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "strength",
+            "focus"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_woodcutting_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_woodcutting_3",
+          "name": "梁柱",
+          "nameKey": "life.work.work_woodcutting_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "strength"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_woodcutting_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_woodcutting_4",
+          "name": "千年神木棟樑",
+          "nameKey": "life.work.work_woodcutting_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "bold",
+            "focus"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_woodcutting_4.desc"
+        }
+      ]
+    },
+    "foraging": {
+      "category": "nature",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_foraging_1",
+          "name": "野菜籃",
+          "nameKey": "life.work.work_foraging_1",
+          "basePrice": 30,
+          "grainValue": 0,
+          "giftTags": [
+            "calm",
+            "caring"
+          ],
+          "unlockLv": 2,
+          "descKey": "life.work.work_foraging_1.desc"
+        },
+        {
+          "tier": 2,
+          "id": "work_foraging_2",
+          "name": "山菇",
+          "nameKey": "life.work.work_foraging_2",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "wit",
+            "caring"
+          ],
+          "unlockLv": 3,
+          "descKey": "life.work.work_foraging_2.desc"
+        },
+        {
+          "tier": 3,
+          "id": "work_foraging_3",
+          "name": "竹筍乾",
+          "nameKey": "life.work.work_foraging_3",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "calm",
+            "patience"
+          ],
+          "unlockLv": 4,
+          "descKey": "life.work.work_foraging_3.desc"
+        },
+        {
+          "tier": 4,
+          "id": "work_foraging_4",
+          "name": "百草囊",
+          "nameKey": "life.work.work_foraging_4",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "calm",
+            "wit"
+          ],
+          "unlockLv": 5,
+          "descKey": "life.work.work_foraging_4.desc"
+        }
+      ]
     }
   },
   "signature": [
