@@ -12,6 +12,7 @@ import { shouldShowOpeningLetter } from '../../core/systems/OpeningLetter';
 import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/OpeningBeauty';
 import { isYouthGeneral } from '../../core/services/StarterYouthService';
 import { applyFlowView } from './NurtureFlowViewApplier';
+import { services } from '../../core/managers/ServiceLoader';
 
 /** Scene supplies the existing Cocos host; tests need only these used capabilities. */
 export interface LobbyOpeningPanelHost {
@@ -90,6 +91,10 @@ export class LobbyOpeningPanels {
                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
             state: () => this._ports.session().onboarding,
             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
+            // 缺鍵回傳原鍵，OnboardingFlowController 會改用繁中後備
+            t: key => {
+                try { return services().i18n.t(key); } catch { return key; }
+            },
         });
         this._onboardingHost = await this._ports.mountHost('OnboardingTutorialHost', 'onboarding-tutorial-screen', [
             { buttonId: 'btnNextTutorial', handler: () => { void this.nextTutorial(); } },

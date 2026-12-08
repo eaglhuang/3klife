@@ -2,6 +2,9 @@
 /**
  * FirstBattleTutorial — 首戰教學戰的提示順序（純邏輯，不依賴 cc）
  *
+ * @deprecated 全專案無引用（死碼）。首戰實際提示走 battle/views/BattleTutorialHint。
+ *   保留檔案只為追溯；確認無人需要後再整檔移除。hint 字串仍為繁中硬編，不走 i18n。
+ *
  * 教學戰使用標準 5 路 x 8 格棋盤（GAME_CONFIG），依序教三件事：部署 → 推進 → 對推。
  * 提示只顯示第一個尚未完成的步驟；順序與完成狀態由呼叫端事件推進。
  *
