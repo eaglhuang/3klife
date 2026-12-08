@@ -33,5 +33,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # run-cli 以 process.exit() 收尾；Linux 上寫到管線是非同步的，報表尾端（含總計與失敗案）
+      # 會被截掉。寫到檔案是同步的，所以先落檔再印出。
       - name: Run unit tests
-        run: npm run test:unit
+        run: npm run test:unit > unit-tests.log 2>&1
+
+      - name: Show test report
+        if: always()
+        run: cat unit-tests.log
