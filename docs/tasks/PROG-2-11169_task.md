@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4109
+doc_id: doc_task_4146
 id: PROG-2-11169
 title: i18n 英文溢出高風險鍵縮短（前 50 名，戰場鍵除外）
 status: in-progress

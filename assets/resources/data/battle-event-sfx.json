@@ -1,5 +1,5 @@
 {
-  "_comment": "PROG-2-11090：戰中事件音效表。key 為 EVENT_NAMES 的事件名，cue 為 BattleAudio.ts 的 BATTLE_AUDIO_CUE 值（不認識的 cue 會被丟棄），volume 為 [最小,最大] 隨機範圍，throttleMs 為同一事件的最小間隔（同刻連發只播一聲）。表內沒列的事件不出聲；要換音效只改這裡與 BATTLE_AUDIO_CLIP_MAP。",
+  "_comment": "PROG-2-11090：戰中事件音效表。key 為 EVENT_NAMES 的事件名，cue 為 BattleAudio.ts 的 BATTLE_AUDIO_CUE 值（不認識的 cue 會被丟棄），volume 為 [最小,最大] 隨機範圍，throttleMs 為同一事件的最小間隔（同刻連發只播一聲）。表內沒列的事件不出聲；要換音效只改這裡與 BATTLE_AUDIO_CLIP_MAP。PROG-2-11123：general-duel-accepted 是單挑開打；duel 區塊是單挑交鋒（hit／crit／dodge）與分勝負（win／lose）的 cue 與音量，hit.delayMs 讓受擊聲落在出手之後。",
   "events": {
     "kin-rescue-triggered": { "cue": "kin-rescue", "volume": [0.45, 0.55], "throttleMs": 400 },
     "kin-combo-attack-triggered": { "cue": "kin-combo", "volume": [0.5, 0.6], "throttleMs": 400 },
@@ -7,6 +7,14 @@
     "general-captured": { "cue": "general-captured", "volume": [0.5, 0.6], "throttleMs": 1000 },
     "general-ascended": { "cue": "general-ascended", "volume": [0.65, 0.75], "throttleMs": 1000 },
     "general-duel-start": { "cue": "general-duel-start", "volume": [0.55, 0.65], "throttleMs": 1000 },
-    "stage-salvage-gained": { "cue": "stage-salvage", "volume": [0.3, 0.4], "throttleMs": 300 }
+    "stage-salvage-gained": { "cue": "stage-salvage", "volume": [0.3, 0.4], "throttleMs": 300 },
+    "general-duel-accepted": { "cue": "general-duel-start", "volume": [0.65, 0.75], "throttleMs": 1000 }
+  },
+  "duel": {
+    "hit": { "cue": "general-hit-common", "volume": [0.55, 0.7], "throttleMs": 120, "delayMs": 250 },
+    "crit": { "cue": "crit-hit", "volume": [0.45, 0.55], "throttleMs": 120, "delayMs": 250 },
+    "dodge": { "cue": "unit-dodge", "volume": [0.4, 0.5], "throttleMs": 120, "delayMs": 250 },
+    "win": { "cue": "battle-victory", "volume": [0.6, 0.7], "throttleMs": 1000 },
+    "lose": { "cue": "battle-defeat", "volume": [0.55, 0.65], "throttleMs": 1000 }
   }
 }
