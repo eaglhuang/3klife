@@ -25,6 +25,7 @@
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
 import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
 import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
 import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
@@ -1086,6 +1087,8 @@ export class GameSession implements AcademyRecordPort {
     private _itemApi: IApiClient | null = null;
     /** 獎勵 base 的持久化狀態（亂數會話、保底計數、發放紀錄，PROG-2-9205）；舊檔缺值為空 */
     private _rewardMeta: RewardMeta = emptyRewardMeta();
+    /** 歷年榮譽牆存檔切片（honorWallRecords／currentYearSnapshot）；舊檔缺值為空 */
+    private _honorWall: HonorWallSaveSlice = migrateHonorWallSaveSlice(null);
     /** 任務 base 狀態（PROG-2-9209）：實例、步驟、閘門、暫離、結算紀錄隨存檔 questState 保存 */
     private _questState: QuestStateV1 = emptyQuestState();
     /** 劇情 base 中繼資料（PROG-2-9208） */
@@ -3781,6 +3784,7 @@ export class GameSession implements AcademyRecordPort {
         this._legacyCount = 0;
         this._legendaryMentoringUsedIds = [];
         AnnualRankingManager.getInstance().restoreSaveData(null);
+        this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
         this._rewardMeta = emptyRewardMeta();
         this._questState = emptyQuestState();
@@ -5979,7 +5983,11 @@ export class GameSession implements AcademyRecordPort {
         }
         const service = new OfflineMissionService(data, this._missionHost(), snapshot, this._missionSeedNow());
         this._missionService = service;
-        if (service.ensureBoards()) changed = true;
+        // 讀回的 v2 存檔照原樣還原，不補板：板子的補充只在換季結算（refill）與新局／舊檔遷移時發生，
+        // 否則派出任務後讀檔會多冒出一張任務卡，與存檔前的牆不一致
+        if (!snapshot || changed) {
+            if (service.ensureBoards()) changed = true;
+        }
         return changed || !snapshot;
     }
 
@@ -8607,12 +8615,35 @@ export class GameSession implements AcademyRecordPort {
         return { ...outcome, toast };
     }
 
+    /** 榮譽牆切片讀寫（年末典禮歸檔與讀端共用）；回傳副本，外部改動不影響存檔狀態 */
+    public honorWallSlice(): HonorWallSaveSlice {
+        return migrateHonorWallSaveSlice(this._honorWall);
+    }
+
+    public setHonorWallSlice(slice: HonorWallSaveSlice): void {
+        this._honorWall = migrateHonorWallSaveSlice(slice);
+    }
+
+    /**
+     * 年末典禮播完後把當年紀錄正式歸檔進榮譽牆（PROG-2-11215）。
+     * 同一年已有紀錄就不再寫（重複進典禮不會重複歸檔）；寫入後存檔。回傳是否真的歸檔。
+     */
+    public async archiveYearEndHonor(record: Omit<HonorWallYearRecord, 'isPreview'>): Promise<boolean> {
+        if (this._honorWall.honorWallRecords.some((item) => item.year === record.year)) return false;
+        this._honorWall = archiveYearEndHonorRecord(this._honorWall, record);
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
     public createSnapshot(now?: Date): PlayerSaveSnapshot {
         const pending = this._pendingLifespanEvents.map((event) => ({ generalId: event.generalId, age: event.age }));
         return {
             ...this._createBaseSnapshot(now),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
+            ...(this._honorWall.honorWallRecords.length > 0 || this._honorWall.currentYearSnapshot
+                ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
+                : {}),
             ...(isEmptyRewardMeta(this._rewardMeta) ? {} : { rewardMeta: normalizeRewardMeta(this._rewardMeta) }),
             ...(isEmptyQuestState(this._questState) ? {} : { questState: normalizeQuestState(this._questState) }),
             ...(isEmptyFamilyState(this._family.snapshot()) ? {} : { familyState: this._family.snapshot() }),
@@ -8918,6 +8949,18 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        await this.applySnapshot(snapshot);
+        if (this._requireSave().lastLoadRecoveredFromBackup()) {
+            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+        }
+        return true;
+    }
+
+    /**
+     * 把一份存檔快照套用到記憶體（讀檔與線上同步衝突取代共用）。不從後端讀取；
+     * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+     */
+    public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
         this._preLifespanRoster = null;
@@ -8978,6 +9021,7 @@ export class GameSession implements AcademyRecordPort {
         this._setInventory(normalizeInventory(snapshot.inventory));
         this._legendaryMentoringUsedIds = (snapshot.legendaryMentoringUsedIds ?? []).filter((id) => typeof id === 'string');
         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
+        this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
         this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
@@ -9063,10 +9107,6 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     private async _commitDeck(): Promise<void> {

@@ -9,8 +9,9 @@ import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
+import skillCatalogJson from '../assets/resources/data/life-skill-catalog.json';
 
-const IMPLEMENTED_GAMES = ['smithing', 'fishing'];
+const IMPLEMENTED_GAMES = ['smithing', 'fishing', 'timing'];
 const PANEL_KEYS = [
     'life.practice.title', 'life.practice.close',
     'life.practice.smithing.name', 'life.practice.smithing.hint', 'life.practice.smithing.strike',
@@ -28,8 +29,15 @@ const LOCALES: Record<string, Record<string, string>> = {
     ja: ja as Record<string, string>,
 };
 
-interface HotspotRow { id: string; sceneId: string; game: string; labelKey: string; x: number; y: number; w: number; h: number }
+interface HotspotRow { id: string; skillId: string; sceneId: string; game: string; labelKey: string; x: number; y: number; w: number; h: number }
 const HOTSPOTS = (hotspotsJson as unknown as { hotspots: HotspotRow[] }).hotspots;
+const CATALOG_SKILL_IDS = new Set(
+    (skillCatalogJson as unknown as { skills: { id: string }[] }).skills.map((s) => s.id),
+);
+
+function overlaps(a: HotspotRow, b: HotspotRow): boolean {
+    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
 
 export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
     const suite = new TestSuite('LifeSkillPracticeHotspots (PROG-2-10555)');
@@ -39,6 +47,26 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
         for (const h of HOTSPOTS) {
             assert.isTrue(IMPLEMENTED_GAMES.includes(h.game));
             assert.isTrue(h.sceneId.length > 0);
+        }
+    });
+
+    suite.test('每個熱區的 skillId 都存在於 life-skill-catalog，且 skillId 不重複', () => {
+        const seen = new Set<string>();
+        for (const h of HOTSPOTS) {
+            assert.isTrue(CATALOG_SKILL_IDS.has(h.skillId), `skillId 不在 catalog：${h.skillId}`);
+            assert.isTrue(!seen.has(h.skillId), `skillId 重複：${h.skillId}`);
+            seen.add(h.skillId);
+        }
+    });
+
+    suite.test('同一場景內的熱區座標不重疊', () => {
+        for (let i = 0; i < HOTSPOTS.length; i++) {
+            for (let j = i + 1; j < HOTSPOTS.length; j++) {
+                const a = HOTSPOTS[i];
+                const b = HOTSPOTS[j];
+                if (a.sceneId !== b.sceneId) continue;
+                assert.isTrue(!overlaps(a, b), `${a.id} 與 ${b.id} 在 ${a.sceneId} 重疊`);
+            }
         }
     });
 

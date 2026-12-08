@@ -6,7 +6,7 @@ export interface BattleSkillPresentation {
   name: string;
   /** 類別標籤（已翻譯，顯示用）；未掛 translator 時為繁中原文 */
   categoryTag: string;
-  /** 類別繁中原文（與語系無關），供 TileSkillCategory 等邏輯對照 */
+  /** 類別繁中原文（與語系無關），供邏輯對照用 */
   categoryZh: string;
   /** 效果說明（已翻譯，顯示用，含【類別】前綴） */
   effectStatus: string;

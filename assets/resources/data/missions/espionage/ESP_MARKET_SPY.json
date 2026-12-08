@@ -1,0 +1,486 @@
+{
+  "schema": "mission-def.v1",
+  "id": "ESP_MARKET_SPY",
+  "version": 1,
+  "theme": "espionage",
+  "difficulty": "EASY",
+  "tags": [
+    "espionage",
+    "market"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：市井打探風聲，掌櫃的落腳處由情報揭露。"
+  },
+  "text": {
+    "title": "市井耳目",
+    "brief": "城裡的茶肆傳出風聲，有人在打探我方的糧價。",
+    "detail": "你要派人混進茶肆與腳行，聽出是誰在背後放消息。聽得越多，越能看出對方的底牌。"
+  },
+  "facts": [
+    {
+      "key": "rumor_source",
+      "label": "風聲的來源",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "茶肆裡說的都是些閒話，聽不出頭緒。"
+        },
+        {
+          "minIntel": 35,
+          "text": "有個腳伕常提起一位外地口音的掌櫃。"
+        },
+        {
+          "minIntel": 70,
+          "text": "那位掌櫃每晚都會把賬本送進同一間宅子。"
+        }
+      ],
+      "decoy": "茶肆的閒話多半是假的，聽了也白聽。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "int": 1,
+      "lea": 0.4
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "LISTENER",
+      "weight": 50
+    },
+    {
+      "id": "PEDDLER",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_ESP_MARKET_SPY_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "idle_listen",
+        "text": "先在茶肆裡閒坐，聽聽風向"
+      },
+      "presented": {
+        "hints": [
+          "只聽到閒話，無從判斷真假"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你不動聲色地把對方的眼線反過來用，三天內風聲全變了方向。",
+            "effects": [
+              {
+                "kind": "intel",
+                "delta": 20,
+                "target": {
+                  "tag": "market_rumor"
+                }
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "rumor_turned",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "LISTENER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你查出了掌櫃的落腳處，把消息壓了下來。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 15,
+                        "target": {
+                          "tag": "market_rumor"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PEDDLER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你摸清了茶肆的規矩，之後傳來的消息都先過你的手。",
+                    "effects": [
+                      {
+                        "kind": "fame",
+                        "amount": 3
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 8
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "線索斷在半路，只知道對方和某個宅子有往來。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "你在茶肆坐了一整天，什麼有用的都沒聽到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的身分被掌櫃識破，眼線被當場拿下，你自己也被堵在巷子裡摔傷。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_MARKET_SPY_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "follow_clerk",
+        "text": "跟上那位掌櫃，看他去哪裡"
+      },
+      "presented": {
+        "hints": [
+          "有人提起一位外地來的掌櫃"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你不動聲色地把對方的眼線反過來用，三天內風聲全變了方向。",
+            "effects": [
+              {
+                "kind": "intel",
+                "delta": 20,
+                "target": {
+                  "tag": "market_rumor"
+                }
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "rumor_turned",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "LISTENER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你查出了掌櫃的落腳處，把消息壓了下來。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 15,
+                        "target": {
+                          "tag": "market_rumor"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PEDDLER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你摸清了茶肆的規矩，之後傳來的消息都先過你的手。",
+                    "effects": [
+                      {
+                        "kind": "fame",
+                        "amount": 3
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 8
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "線索斷在半路，只知道對方和某個宅子有往來。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "你在茶肆坐了一整天，什麼有用的都沒聽到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的身分被掌櫃識破，眼線被當場拿下，你自己也被堵在巷子裡摔傷。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_MARKET_SPY_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "raid_ledger",
+        "text": "趁夜截下賬本，揭開對方的底牌"
+      },
+      "presented": {
+        "hints": [
+          "掌櫃每晚都去同一間宅子"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你不動聲色地把對方的眼線反過來用，三天內風聲全變了方向。",
+            "effects": [
+              {
+                "kind": "intel",
+                "delta": 20,
+                "target": {
+                  "tag": "market_rumor"
+                }
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "rumor_turned",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "LISTENER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你查出了掌櫃的落腳處，把消息壓了下來。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 15,
+                        "target": {
+                          "tag": "market_rumor"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PEDDLER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你摸清了茶肆的規矩，之後傳來的消息都先過你的手。",
+                    "effects": [
+                      {
+                        "kind": "fame",
+                        "amount": 3
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 8
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "線索斷在半路，只知道對方和某個宅子有往來。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "你在茶肆坐了一整天，什麼有用的都沒聽到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的身分被掌櫃識破，眼線被當場拿下，你自己也被堵在巷子裡摔傷。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -19942,5 +19942,227 @@
     "path": "docs/tasks/PROG-2-11167_task.md",
     "title": "PROG-2-11167 手機貼圖記憶體審計收斂",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4146",
+    "path": "docs/tasks/PROG-2-11169_task.md",
+    "title": "PROG-2-11169 i18n 英文溢出高風險鍵縮短",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4151",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11171.md",
+    "title": "[PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4179",
+    "path": "docs/tasks/PROG-2-11200_task.md",
+    "title": "PROG-2-11200 轉蛋價格統一",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4185",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11173.md",
+    "title": "[PROG-2-11173] 轉蛋錢包與保底：移除直寫 localStorage",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4190",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11122.md",
+    "title": "[PROG-2-11122] 靜態匯入路徑守衛：防止搬檔後舊相對路徑殘留到主分支",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4197",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11213.md",
+    "title": "[PROG-2-11213] 刪除戰場孤兒模組（總 PM 裁決，2026-12-08）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4222",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11218.md",
+    "title": "[PROG-2-11218] 生活技能練習面板通用按時機模式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4223",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
+    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4224",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4225",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
+    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4226",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
+    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4227",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4228",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4229",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4230",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
+    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4231",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11044.md",
+    "title": "[PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4232",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11047.md",
+    "title": "[PROG-2-11047] 傳承相關存檔整體往返測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4233",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11054.md",
+    "title": "[PROG-2-11054] 傳承分區接進 PlayerSaveService",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4234",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11082.md",
+    "title": "[PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4235",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11138.md",
+    "title": "PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4236",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11152.md",
+    "title": "PROG-2-11152 - run-cli 全量單元測試接進 CI",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4237",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11185.md",
+    "title": "[PROG-2-11185] 武將生活檔案 226 位併入資料檔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4238",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11194.md",
+    "title": "[PROG-2-11194] 大廳天下風雲榜即時看板 controller 接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4239",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11195.md",
+    "title": "[PROG-2-11195] 英雄求助煩惱池擴充至 22 件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4240",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11197.md",
+    "title": "PROG-2-11197 政務事件補足為 5 件",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4241",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11199.md",
+    "title": "[PROG-2-11199] 生活技能台詞接進遊戲（依技能拆檔、懶載入、練習面板泡泡）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4242",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11209.md",
+    "title": "[PROG-2-11209] 刪除無接線的舊大廳任務與解鎖彈窗",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4243",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11215.md",
+    "title": "PROG-2-11215 年末頒獎後歸檔榮譽牆",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4244",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11220.md",
+    "title": "[PROG-2-11220] 大廳季報／日報彈窗仍可能被大廳後加節點蓋住",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4245",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11224.md",
+    "title": "[PROG-2-11224] 生活技能資料對齊：併入 215 位武將技能與 i18n 補名",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4246",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11225.md",
+    "title": "PROG-2-11225 /sync/full 白名單與 baseHash",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4247",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11226.md",
+    "title": "PROG-2-11226 生活技能補齊第 4 階",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4248",
+    "path": "docs/tasks/PROG-2-11143_task.md",
+    "title": "PROG-2-11143 轉蛋池保底進度顯示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4249",
+    "path": "docs/tasks/PROG-2-11165_task.md",
+    "title": "PROG-2-11165 UI 寫死清理（列表下拉、人物總覽文案）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4250",
+    "path": "docs/tasks/PROG-2-11175_task.md",
+    "title": "PROG-2-11175 存檔安全盤點補強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4251",
+    "path": "docs/tasks/PROG-2-11181_task.md",
+    "title": "PROG-2-11181 生活技能作品草稿併入作品表",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4252",
+    "path": "docs/tasks/PROG-2-11221_task.md",
+    "title": "PROG-2-11221 生活技能台詞 zh-CN 繁體殘留偵測",
+    "category": "task"
   }
 ]

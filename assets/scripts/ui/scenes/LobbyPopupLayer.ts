@@ -1,8 +1,8 @@
-// 大廳彈窗層序（PROG-2-11137）：純函式，不碰 cc。
-// 背景掛載、戰後取回停放節點時，大廳殿內（LobbyHallHost）常比彈窗晚掛而蓋在彈窗上，
-// 玩家看不到季報、日報、紅顏來信等彈窗。這裡算出「哪些彈窗要抬到殿內之上」，由 LobbyScene 照順序抬。
+// 大廳彈窗層序（PROG-2-11137，本次改為「彈窗一律在非彈窗節點之上」）：純函式，不碰 cc。
+// 大廳殿內（LobbyHallHost）、城池、選將等底層宿主若在彈窗之後才掛載或被取回，會蓋住季報、日報、紅顏來信等彈窗。
+// 這裡不再只看殿內，而是看「任何啟用中的非彈窗宿主」是否壓在彈窗之上；有的話，LobbyScene 把彈窗整批抬到最上層。
 
-/** 必須壓在大廳殿內之上的彈窗宿主，由下到上的相對層序（後面的在上面）。 */
+/** 必須壓在大廳底層宿主之上的彈窗宿主，由下到上的相對層序（後面的在上面）。 */
 export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'Year1GoalsHost',
     'RedFaceShowcaseHost',
@@ -11,7 +11,8 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'OpeningOfferHost',
 ];
 
-export const LOBBY_HALL_HOST_NAME = 'LobbyHallHost';
+/** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
+export const LOBBY_LAYER_NEUTRAL_NODES: readonly string[] = ['ToastContainer'];
 
 export interface LobbyLayerChild {
     readonly name: string;
@@ -20,14 +21,16 @@ export interface LobbyLayerChild {
 
 /**
  * 依目前子節點順序（由下到上），回傳要抬到最上層的彈窗宿主名單（依原本相對順序，新的在最後）。
- * 只抬「啟用中」而且「排在殿內之下」的彈窗；殿內不存在或沒有彈窗被蓋住就回空陣列。
- * 若被蓋的彈窗只有一部分，仍依目前相對順序整批抬，避免彈窗彼此順序被打亂。
+ * 只要有「啟用中、非彈窗、非中性」的節點排在某個啟用中彈窗之上，就整批抬起所有啟用中彈窗；
+ * 否則回空陣列。整批抬起可保持彈窗彼此的相對順序。
  */
 export function planPopupsAboveHall(children: readonly LobbyLayerChild[], popupNames: readonly string[] = LOBBY_POPUP_HOST_ORDER): string[] {
-    const hallIndex = children.findIndex((c) => c.name === LOBBY_HALL_HOST_NAME);
-    if (hallIndex < 0) return [];
     const popups = new Set(popupNames);
-    const covered = children.some((c, i) => i < hallIndex && c.active && popups.has(c.name));
+    const neutral = new Set(LOBBY_LAYER_NEUTRAL_NODES);
+    const activePopupIndexes = children.map((c, i) => (c.active && popups.has(c.name) ? i : -1)).filter((i) => i >= 0);
+    if (activePopupIndexes.length === 0) return [];
+    const lowestPopup = activePopupIndexes[0];
+    const covered = children.some((c, i) => i > lowestPopup && c.active && !popups.has(c.name) && !neutral.has(c.name));
     if (!covered) return [];
-    return children.filter((c) => c.active && popups.has(c.name)).map((c) => c.name);
+    return activePopupIndexes.map((i) => children[i].name);
 }
