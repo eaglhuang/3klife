@@ -96,6 +96,10 @@ export interface WorldEvent {
     /** true 時互動端要彈出互動 */
     readonly involvesPlayer?: boolean;
     readonly playerChoices?: readonly WorldEventPlayerChoice[];
+    /** 外族事件的部族 id（NANMAN／WUHUAN／XIANBEI／QIANG） */
+    readonly tribeId?: string;
+    /** 事件所屬目錄條目 id（演出分流用） */
+    readonly entryId?: string;
 }
 
 /** 呼叫端提供的事件內容；seq 與 group 由佇列補上 */

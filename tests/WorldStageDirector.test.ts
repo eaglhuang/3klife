@@ -12,7 +12,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { NATION_DEFS, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import {
-    applyWorldEffects, directWorldStage, kindFactor, loadWorldStageData, normalizeCatalog, normalizePersonalities, normalizeTuning,
+    applyWorldEffects, directWorldStage, entryFactor, loadWorldStageData, worldEventText, normalizeCatalog, normalizePersonalities, normalizeTuning,
     type WorldStageData,
 } from '../assets/scripts/core/systems/WorldStageDirector';
 import { WORLD_ACTION_KINDS, EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport } from '../assets/scripts/core/systems/WorldStageTypes';
@@ -49,6 +49,11 @@ export function createWorldStageDirectorSuite(): TestSuite {
         const data = loadWorldStageData();
         for (const kind of WORLD_ACTION_KINDS) assert.isTrue(data.catalog.some((e) => e.kind === kind), `目錄缺 ${kind}`);
         assert.isTrue(Object.keys(data.personalities).length >= 3, '至少 3 位諸侯');
+        assert.isTrue(data.catalog.length >= 58, '正式目錄 58 筆');
+        for (const e of data.catalog) {
+            assert.isTrue(worldEventText(e.headlineKey) !== e.headlineKey, `標題缺字串 ${e.id}`);
+            for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) assert.isTrue(worldEventText(e.headlineKey, locale) !== e.headlineKey, `${locale} 缺 ${e.headlineKey}`);
+        }
     });
 
     suite.test('同一個種子結果完全相同；不同種子結果不同', () => {
@@ -80,7 +85,8 @@ export function createWorldStageDirectorSuite(): TestSuite {
         const shu = countKinds(data, 'shu');
         assert.isTrue(ratio(wei, ['war']) > ratio(shu, ['war']), `征戰比例 wei=${ratio(wei, ['war'])} shu=${ratio(shu, ['war'])}`);
         assert.isTrue(ratio(shu, ['scheme', 'assassination']) < ratio(wei, ['scheme', 'assassination']), '重信少計略刺殺');
-        assert.isTrue(kindFactor('scheme', data.personalities.shu, data.tuning) < kindFactor('scheme', data.personalities.wei, data.tuning), '權重倍率也低');
+        const scheme = data.catalog.find((e) => e.id === 'scheme_fake_letter')!;
+        assert.isTrue(entryFactor(scheme, data.personalities.shu, data.tuning) < entryFactor(scheme, data.personalities.wei, data.tuning), '權重倍率也低');
     });
 
     suite.test('效果套到勢力狀態：兵力、邦交、資源、不低於下限；玩家效果略過', () => {

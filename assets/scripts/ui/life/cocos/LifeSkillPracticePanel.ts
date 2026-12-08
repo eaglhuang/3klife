@@ -20,11 +20,11 @@ import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeS
 import { services } from '../../../core/managers/ServiceLoader';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, practicePerformanceOf, remainingSec, setPracticeHolding,
-    SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, startPracticeRound, tapPracticeRound, tickPracticeRound,
+    SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, startPracticeRound, tapPracticeRound, tickPracticeRound, practiceSkillIdOf,
 } from '../LifeSkillPracticePanelModel';
 import type { PracticeRoundState } from '../LifeSkillPracticePanelModel';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
-import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSkills';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
@@ -215,8 +215,8 @@ export class LifeSkillPracticePanel extends Component {
         this.tensionFill = makeBox(this.tensionBox, 'TensionFill', C_TENSION);
 
         const result = this.makePage(panel, 'result');
-        this.resultTitle = this.text(result, 'ResultTitle', 0.05, 0.8, 0.9, 0.12, 44, C_TEXT);
-        this.resultExp = this.text(result, 'ResultExp', 0.05, 0.69, 0.9, 0.09, 30, C_GOLD);
+        this.resultTitle = this.text(result, 'ResultTitle', 0.05, 0.75, 0.9, 0.09, 44, C_TEXT);
+        this.resultExp = this.text(result, 'ResultExp', 0.05, 0.67, 0.9, 0.07, 30, C_GOLD);
         this.resultLevel = this.text(result, 'ResultLevel', 0.05, 0.6, 0.9, 0.07, 28, C_TEXT);
         this.resultProgressLb = this.text(result, 'ResultProgress', 0.05, 0.52, 0.9, 0.06, 24, C_SUB);
         this.resultBarBox = makeBox(result, 'ResultBarTrack', C_TRACK);
@@ -300,13 +300,15 @@ export class LifeSkillPracticePanel extends Component {
     private skillTitle(skillId: string): string {
         const k = `life.skill.${skillId}`;
         const name = this.t(k);
-        return name && name !== k ? name : this.t('life.practice.timing.name');
+        const missing = !name || name === k || name.includes('undefined');
+        return missing ? this.t('life.practice.timing.name') : name;
     }
 
     private start(game: PracticeGameId, skillId?: string): void {
         if (game !== 'smithing' && game !== 'fishing' && game !== 'timing') return;
-        const key = skillId || game;
-        if (game === 'timing' && !skillId) return;
+        // 解析不到技能 id（例如通用按時機沒給 skillId）就不開練習，絕不組出含 undefined 的鍵
+        const key = practiceSkillIdOf(game, skillId);
+        if (!key) return;
         if (services().session.practiceRemaining(this.generalId) <= 0) {
             this.showPage('pick');
             this.refreshQuota();
@@ -397,7 +399,9 @@ export class LifeSkillPracticePanel extends Component {
             this.resultNote.string = this.t(out.reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.practice.result.noSave');
             return;
         }
-        const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter);
+        // 第二批技能自帶等級門檻（levelExp），進度要用該技能自己的曲線，不可沿用全域表
+        const curve = findLifeSkillDef(DEFAULT_LIFE_SKILLS, out.skillId)?.levelExp;
+        const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter, curve);
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));
         if (out.leveledUp) {
             this.resultLevel.string = this.t('life.practice.result.level', String(out.levelBefore), String(out.levelAfter));

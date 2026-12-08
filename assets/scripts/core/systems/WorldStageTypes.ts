@@ -46,9 +46,9 @@ export interface LordPersonality {
     readonly catchphraseKey?: string;
 }
 
-/** 事件效果的對象：actor／target 於抽中時換成實際勢力 id */
+/** 事件目錄的效果：role 為 actor（發動方）、target（對象諸侯）、player（主公）；抽中時換成實際勢力 id */
 export interface CatalogEffect {
-    readonly factionId: string;
+    readonly role: string;
     readonly stat: string;
     readonly delta: number;
 }
@@ -56,25 +56,34 @@ export interface CatalogEffect {
 export interface CatalogChoice {
     readonly id: string;
     readonly labelKey: string;
-    readonly label?: string;
     readonly effects: readonly CatalogEffect[];
 }
+
+export type CatalogStrength = 'any' | 'stronger' | 'weaker';
 
 /** 事件目錄（C）一筆 */
 export interface WorldEventCatalogEntry {
     readonly id: string;
     readonly kind: WorldActionKind;
     readonly headlineKey: string;
-    /** 目錄內白話標題；{actor}、{target} 會換成勢力名 */
-    readonly headline: string;
-    readonly weight: number;
+    readonly baseWeight: number;
+    /** 個性軸係數：weight = baseWeight × max(下限, 1 + Σ coef × (軸值-50)/50) */
+    readonly personalityCoef: Readonly<Partial<Record<LordAxis, number>>>;
+    readonly trigger: {
+        /** 'spring'｜'summer'｜'autumn'｜'winter'；空＝不限 */
+        readonly seasons: readonly string[];
+        /** stronger＝發動方兵力高於對象；weaker＝低於對象 */
+        readonly strength: CatalogStrength;
+        /** 發動方對玩家的邦交範圍（只在對象是玩家時檢查） */
+        readonly relation: readonly [number, number];
+        readonly needsTarget: boolean;
+    };
     /** true＝對象固定是玩家，會彈互動 */
     readonly involvesPlayer: boolean;
-    /** 限定發起勢力；空＝不限 */
-    readonly actors: readonly string[];
+    /** 外族事件的部族 id（NANMAN／WUHUAN／XIANBEI／QIANG），決定由哪些勢力承受 */
+    readonly tribeId?: string;
     readonly effects: readonly CatalogEffect[];
     readonly playerChoices: readonly CatalogChoice[];
-    readonly cooldownSeasons?: number;
 }
 
 export interface WorldStageTuning {
@@ -86,9 +95,11 @@ export interface WorldStageTuning {
     readonly defaultCooldownSeasons: number;
     /** 前幾季（含）保證某些種類至少出現一次 */
     readonly guarantees: readonly { readonly kind: WorldActionKind; readonly bySeason: number; readonly actorId?: string }[];
-    /** 各種類的個性軸影響：正值＝該軸越高越愛做，負值＝越高越少做；以 (軸值-50)/50 計 */
-    readonly kindAxisWeights: Readonly<Record<string, Readonly<Partial<Record<LordAxis, number>>>>>;
-    /** 預設個性（缺資料的勢力） */
+    /** 目錄 stat → 遊戲內 stat 名稱（money→gold、grain→food、prestige→fame…） */
+    readonly statMap: Readonly<Record<string, string>>;
+    /** 外族部族 → 承受的 NATION id 清單 */
+    readonly tribeNations: Readonly<Record<string, readonly string[]>>;
+    /** 預設個性軸值（缺資料的勢力） */
     readonly defaultAxisValue: number;
 }
 

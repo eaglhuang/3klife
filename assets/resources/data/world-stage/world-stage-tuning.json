@@ -15,64 +15,28 @@
       "actorId": "nanman"
     }
   ],
-  "kindAxisWeights": {
-    "war": {
-      "aggression": 1.0,
-      "ambition": 0.6,
-      "caution": -0.8
-    },
-    "scheme": {
-      "cunning": 1.0,
-      "honor": -1.2,
-      "ambition": 0.3
-    },
-    "assassination": {
-      "cunning": 0.8,
-      "honor": -1.5,
-      "aggression": 0.3,
-      "caution": -0.2
-    },
-    "trade": {
-      "greed": 1.0,
-      "caution": 0.3
-    },
-    "gift": {
-      "charm": 0.5,
-      "honor": 0.5,
-      "greed": -0.4
-    },
-    "diplomacy": {
-      "honor": 0.5,
-      "caution": 0.5,
-      "aggression": -0.5
-    },
-    "summit": {
-      "honor": 0.6,
-      "charm": 0.5,
-      "ambition": 0.3
-    },
-    "intel": {
-      "cunning": 0.7,
-      "caution": 0.5
-    },
-    "marriage": {
-      "ambition": 0.5,
-      "charm": 0.3,
-      "honor": 0.2
-    },
-    "beauty_show": {
-      "charm": 1.2,
-      "greed": 0.2
-    },
-    "domestic": {
-      "caution": 0.6,
-      "greed": 0.3,
-      "aggression": -0.4
-    },
-    "barbarian": {
-      "aggression": 0.2
-    },
-    "disaster": {},
-    "unrest": {}
+  "statMap": {
+    "money": "gold",
+    "grain": "food",
+    "prestige": "fame",
+    "troops": "troops",
+    "relation": "relation",
+    "morale": "morale"
+  },
+  "tribeNations": {
+    "NANMAN": [
+      "nanman"
+    ],
+    "WUHUAN": [
+      "yuan"
+    ],
+    "XIANBEI": [
+      "yuan",
+      "mateng"
+    ],
+    "QIANG": [
+      "mateng",
+      "liuzhang"
+    ]
   }
 }

@@ -19,12 +19,13 @@ import { SeededRandom } from './SeededRandom';
 import type { WorldEvent, WorldEventEffect, WorldEventInput, WorldEventPlayerChoice } from './RivalWorldEvents';
 import {
     EMPTY_WORLD_STAGE_SAVE, LORD_AXES, WORLD_ACTION_KINDS,
-    type CatalogEffect, type LordAxis, type LordPersonality, type SeasonWorldReport, type WorldActionKind,
+    type CatalogEffect, type CatalogStrength, type LordAxis, type LordPersonality, type SeasonWorldReport, type WorldActionKind,
     type WorldEventCatalogEntry, type WorldStageEvent, type WorldStageSave, type WorldStageTuning,
 } from './WorldStageTypes';
 import tuningJson from '../../../resources/data/world-stage/world-stage-tuning.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
 import catalogJson from '../../../resources/data/world-stage/world-event-catalog.json';
+import stringsJson from '../../../resources/data/world-stage/world-event-strings.json';
 
 const KIND_SET: ReadonlySet<string> = new Set(WORLD_ACTION_KINDS);
 const isKind = (v: unknown): v is WorldActionKind => typeof v === 'string' && KIND_SET.has(v);
@@ -43,30 +44,28 @@ function normalizeEffects(raw: unknown): CatalogEffect[] {
     const out: CatalogEffect[] = [];
     for (const e of raw) {
         if (!isRecord(e)) continue;
-        const factionId = str(e.factionId) || str(e.target);
+        const role = str(e.role) || str(e.factionId);
         const stat = str(e.stat);
-        if (!factionId || !stat) continue;
-        out.push({ factionId, stat, delta: num(e.delta, 0) });
+        if (!role || !stat) continue;
+        out.push({ role, stat, delta: num(e.delta, 0) });
     }
     return out;
 }
+
+const DEFAULT_STAT_MAP: Readonly<Record<string, string>> = { money: 'gold', grain: 'food', prestige: 'fame', troops: 'troops', relation: 'relation', morale: 'morale' };
+const DEFAULT_TRIBE_NATIONS: Readonly<Record<string, readonly string[]>> = { NANMAN: ['nanman'], WUHUAN: ['yuan'], XIANBEI: ['yuan', 'mateng'], QIANG: ['mateng', 'liuzhang'] };
 
 export function normalizeTuning(raw: unknown): WorldStageTuning {
     const r = isRecord(raw) ? raw : {};
     const min = Math.max(1, Math.floor(num(r.minEventsPerSeason, 3)));
     const max = Math.max(min, Math.floor(num(r.maxEventsPerSeason, 6)));
-    const kindAxisWeights: Record<string, Partial<Record<LordAxis, number>>> = {};
-    if (isRecord(r.kindAxisWeights)) {
-        for (const [kind, w] of Object.entries(r.kindAxisWeights)) {
-            if (!isRecord(w)) continue;
-            const entry: Partial<Record<LordAxis, number>> = {};
-            for (const axis of LORD_AXES) if (typeof w[axis] === 'number') entry[axis] = w[axis] as number;
-            kindAxisWeights[kind] = entry;
-        }
-    }
     const guarantees = Array.isArray(r.guarantees)
         ? r.guarantees.filter(isRecord).filter((g) => isKind(g.kind)).map((g) => ({ kind: g.kind as WorldActionKind, bySeason: Math.floor(num(g.bySeason, 3)), ...(str(g.actorId) ? { actorId: str(g.actorId) } : {}) }))
         : [];
+    const statMap: Record<string, string> = { ...DEFAULT_STAT_MAP };
+    if (isRecord(r.statMap)) for (const [k, v] of Object.entries(r.statMap)) if (typeof v === 'string') statMap[k] = v;
+    const tribeNations: Record<string, readonly string[]> = { ...DEFAULT_TRIBE_NATIONS };
+    if (isRecord(r.tribeNations)) for (const [k, v] of Object.entries(r.tribeNations)) if (Array.isArray(v)) tribeNations[k] = v.filter((x): x is string => typeof x === 'string');
     return {
         minEventsPerSeason: min,
         maxEventsPerSeason: max,
@@ -76,7 +75,8 @@ export function normalizeTuning(raw: unknown): WorldStageTuning {
         defaultCooldownSeasons: Math.max(0, Math.floor(num(r.defaultCooldownSeasons, 2))),
         defaultAxisValue: num(r.defaultAxisValue, 50),
         guarantees,
-        kindAxisWeights,
+        statMap,
+        tribeNations,
     };
 }
 
@@ -113,22 +113,41 @@ export function normalizeCatalog(raw: unknown): WorldEventCatalogEntry[] {
     for (const item of list) {
         if (!isRecord(item) || !isKind(item.kind) || !str(item.id)) continue;
         const choices = Array.isArray(item.playerChoices) ? item.playerChoices.filter(isRecord).map((c) => ({
-            id: str(c.id), labelKey: str(c.labelKey), ...(str(c.label) ? { label: str(c.label) } : {}), effects: normalizeEffects(c.effects),
+            id: str(c.id), labelKey: str(c.labelKey), effects: normalizeEffects(c.effects),
         })).filter((c) => c.id) : [];
+        const trig = isRecord(item.trigger) ? item.trigger : {};
+        const rel = Array.isArray(trig.relation) && trig.relation.length === 2 ? [num(trig.relation[0], -100), num(trig.relation[1], 100)] as const : [-100, 100] as const;
+        const strength: CatalogStrength = trig.strength === 'stronger' || trig.strength === 'weaker' ? trig.strength : 'any';
+        const coef: Partial<Record<LordAxis, number>> = {};
+        if (isRecord(item.personalityCoef)) for (const axis of LORD_AXES) if (typeof item.personalityCoef[axis] === 'number') coef[axis] = item.personalityCoef[axis] as number;
         out.push({
             id: str(item.id),
             kind: item.kind,
-            headlineKey: str(item.headlineKey) || `world.event.${str(item.id)}`,
-            headline: str(item.headline),
-            weight: Math.max(0, num(item.weight, 1)),
+            headlineKey: str(item.headlineKey) || `world.event.${str(item.id)}.headline`,
+            baseWeight: Math.max(0, num(item.baseWeight, num(item.weight, 1))),
+            personalityCoef: coef,
+            trigger: {
+                seasons: Array.isArray(trig.seasons) ? trig.seasons.filter((x): x is string => typeof x === 'string') : [],
+                strength,
+                relation: rel,
+                needsTarget: trig.needsTarget === true,
+            },
             involvesPlayer: item.involvesPlayer === true,
-            actors: Array.isArray(item.actors) ? item.actors.filter((a): a is string => typeof a === 'string') : [],
+            ...(str(item.tribeId) ? { tribeId: str(item.tribeId) } : {}),
             effects: normalizeEffects(item.effects),
             playerChoices: choices,
-            ...(typeof item.cooldownSeasons === 'number' ? { cooldownSeasons: item.cooldownSeasons } : {}),
         });
     }
     return out;
+}
+
+const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'] as const;
+
+type StringTable = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+/** 天下大勢事件文字（四語系）；直接查 world-event-strings.json，查不到回 key 本身 */
+export function worldEventText(key: string, locale: string = 'zh-TW', table: StringTable = stringsJson as unknown as StringTable): string {
+    return table[locale]?.[key] ?? table['zh-TW']?.[key] ?? key;
 }
 
 let cachedData: WorldStageData | null = null;
@@ -154,18 +173,16 @@ export function normalizeWorldStageSave(raw: unknown): WorldStageSave {
     return { lastSeason: Math.floor(num(raw.lastSeason, -1)), kindLast: rec(raw.kindLast), entryLast: rec(raw.entryLast), ...report };
 }
 
-/** 個性對種類的權重倍率：1 + Σ(軸權重 × (軸值-50)/50)，再套偏好／厭惡，下限 minWeightFactor */
-export function kindFactor(kind: WorldActionKind, lord: LordPersonality | undefined, tuning: WorldStageTuning): number {
-    const weights = tuning.kindAxisWeights[kind] ?? {};
+/** 條目的個性倍率：max(下限, 1 + Σ coef × (軸值-50)/50)，再套偏好／厭惡種類 */
+export function entryFactor(entry: WorldEventCatalogEntry, lord: LordPersonality | undefined, tuning: WorldStageTuning): number {
     let factor = 1;
     for (const axis of LORD_AXES) {
-        const w = weights[axis];
-        if (w === undefined) continue;
-        const value = lord ? lord.axes[axis] : tuning.defaultAxisValue;
-        factor += w * ((value - 50) / 50);
+        const coef = entry.personalityCoef[axis];
+        if (coef === undefined) continue;
+        factor += coef * (((lord ? lord.axes[axis] : tuning.defaultAxisValue)) - 50) / 50;
     }
-    if (lord?.favoriteActions.includes(kind)) factor *= tuning.favoriteMultiplier;
-    if (lord?.dislikedActions.includes(kind)) factor *= tuning.dislikedMultiplier;
+    if (lord?.favoriteActions.includes(entry.kind)) factor *= tuning.favoriteMultiplier;
+    if (lord?.dislikedActions.includes(entry.kind)) factor *= tuning.dislikedMultiplier;
     return Math.max(tuning.minWeightFactor, factor);
 }
 
@@ -200,15 +217,18 @@ export interface WorldStageResult {
 
 const PLAYER = 'player';
 
-function resolveEffect(effect: CatalogEffect, actorId: string, targetId: string | undefined): WorldEventEffect | undefined {
-    const factionId = effect.factionId === 'actor' ? actorId : effect.factionId === 'target' ? targetId : effect.factionId;
-    return factionId ? { factionId, stat: effect.stat, delta: effect.delta } : undefined;
+/** 目錄效果 → 實際效果：role 換勢力 id，stat 換遊戲內名稱；對象不是玩家時 relation 只是雙方交情，不動「對玩家邦交」 */
+function resolveEffect(effect: CatalogEffect, actorId: string, targetId: string | undefined, tuning: WorldStageTuning): WorldEventEffect | undefined {
+    const factionId = effect.role === 'actor' ? actorId : effect.role === 'target' ? targetId : effect.role === 'player' ? PLAYER : effect.role;
+    if (!factionId) return undefined;
+    let stat = tuning.statMap[effect.stat] ?? effect.stat;
+    if (stat === 'relation' && targetId !== PLAYER) stat = 'peerRelation';
+    return { factionId, stat, delta: effect.delta };
 }
 
-const usesTarget = (entry: WorldEventCatalogEntry): boolean => entry.involvesPlayer
-    || entry.headline.includes('{target}')
-    || entry.effects.some((e) => e.factionId === 'target')
-    || entry.playerChoices.some((c) => c.effects.some((e) => e.factionId === 'target'));
+const usesTarget = (entry: WorldEventCatalogEntry): boolean => entry.involvesPlayer || entry.trigger.needsTarget
+    || entry.effects.some((e) => e.role === 'target')
+    || entry.playerChoices.some((c) => c.effects.some((e) => e.role === 'target'));
 
 /** 抽出本季事件（不改輸入；效果由 applyWorldEffects 套用） */
 export function directWorldStage(input: WorldStageInput): WorldStageResult {
@@ -223,7 +243,6 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
     const rng = new SeededRandom(((season + 1) * 2654435761 + (input.seed ?? 0) * 40503) >>> 0);
     const entryLast: Record<string, number> = { ...save.entryLast };
     const kindLast: Record<string, number> = { ...save.kindLast };
-    const nameOf = (id: string): string => input.nationNames?.[id] ?? alive.find((n) => n.id === id)?.id ?? id;
     const count = tuning.minEventsPerSeason + Math.floor(rng.next() * (tuning.maxEventsPerSeason - tuning.minEventsPerSeason + 1));
     const events: WorldEventInput[] = [];
     const usedThisSeason = new Set<string>();
@@ -231,27 +250,41 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
     const ready = (entry: WorldEventCatalogEntry): boolean => {
         if (usedThisSeason.has(entry.id)) return false;
         const last = entryLast[entry.id];
-        return last === undefined || season - last > (entry.cooldownSeasons ?? tuning.defaultCooldownSeasons);
+        return last === undefined || season - last > tuning.defaultCooldownSeasons;
+    };
+    const seasonName = SEASON_NAMES[season % SEASON_NAMES.length];
+
+    /** 非玩家對象的候選勢力（依 strength 條件過濾） */
+    const targetsFor = (entry: WorldEventCatalogEntry, actor: NationState): NationState[] => alive.filter((n) => n.id !== actor.id
+        && (entry.trigger.strength === 'any' || (entry.trigger.strength === 'stronger' ? actor.troops > n.troops : actor.troops < n.troops)));
+    /** 條目對該發起勢力是否成立（季節、部族、邦交範圍、有無對象） */
+    const eligible = (entry: WorldEventCatalogEntry, actor: NationState): boolean => {
+        if (entry.trigger.seasons.length > 0 && !entry.trigger.seasons.includes(seasonName)) return false;
+        const tribe = entry.tribeId ? tuning.tribeNations[entry.tribeId] : undefined;
+        if (tribe && tribe.length > 0 && !tribe.includes(actor.id)) return false;
+        if (entry.involvesPlayer) return actor.relation >= entry.trigger.relation[0] && actor.relation <= entry.trigger.relation[1];
+        return !usesTarget(entry) || targetsFor(entry, actor).length > 0;
     };
 
     const emit = (entry: WorldEventCatalogEntry, actorId: string): void => {
         let targetId: string | undefined;
         if (entry.involvesPlayer) targetId = PLAYER;
         else if (usesTarget(entry)) {
-            const others = alive.filter((n) => n.id !== actorId);
-            targetId = pickWeighted(others, () => 1, rng)?.id ?? PLAYER;
+            const actor = alive.find((n) => n.id === actorId)!;
+            targetId = pickWeighted(targetsFor(entry, actor), () => 1, rng)?.id ?? PLAYER;
         }
-        const fill = (text: string): string => text.split('{actor}').join(nameOf(actorId)).split('{target}').join(targetId === PLAYER ? '你' : nameOf(targetId ?? ''));
-        const effects = entry.effects.map((e) => resolveEffect(e, actorId, targetId)).filter((e): e is WorldEventEffect => !!e);
+        const effects = entry.effects.map((e) => resolveEffect(e, actorId, targetId, tuning)).filter((e): e is WorldEventEffect => !!e);
         const playerChoices: WorldEventPlayerChoice[] = entry.playerChoices.map((c) => ({
-            id: c.id, labelKey: c.labelKey, ...(c.label ? { label: c.label } : {}),
-            effects: c.effects.map((e) => resolveEffect(e, actorId, targetId)).filter((e): e is WorldEventEffect => !!e),
+            id: c.id, labelKey: c.labelKey, label: worldEventText(c.labelKey),
+            effects: c.effects.map((e) => resolveEffect(e, actorId, targetId, tuning)).filter((e): e is WorldEventEffect => !!e),
         }));
         const regionId = input.regionOf?.(actorId);
         events.push({
             season, kind: entry.kind, source: 'ai', nationId: actorId,
             id: `ws-${season}-${events.length + 1}-${entry.id}`,
-            message: fill(entry.headline) || entry.headlineKey,
+            message: worldEventText(entry.headlineKey),
+            entryId: entry.id,
+            ...(entry.tribeId ? { tribeId: entry.tribeId } : {}),
             headlineKey: entry.headlineKey,
             ...(targetId ? { targetNationId: targetId } : {}),
             ...(regionId ? { regionId } : {}),
@@ -270,8 +303,8 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
             if (!ready(entry)) continue;
             for (const nation of alive) {
                 if (actorOnly && nation.id !== actorOnly) continue;
-                if (entry.actors.length > 0 && !entry.actors.includes(nation.id)) continue;
-                pairs.push({ entry, actorId: nation.id, w: entry.weight * kindFactor(entry.kind, personalities[nation.id], tuning) });
+                if (!eligible(entry, nation)) continue;
+                pairs.push({ entry, actorId: nation.id, w: entry.baseWeight * entryFactor(entry, personalities[nation.id], tuning) });
             }
         }
         const chosen = pickWeighted(pairs, (p) => p.w, rng);
