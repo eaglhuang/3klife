@@ -67,6 +67,8 @@ interface CrowdActor {
     breathSec: number;
     /** 這一段連續走動已走了幾秒（落腳節奏的相位），停下就歸零 */
     walkSec: number;
+    /** 走動武將的骨架資料：spawn 成功時 addRef，拆節點或 clear 時 decRef（與 SpineGeneralOverlay 同一套配對） */
+    skeletonData?: sp.SkeletonData;
 }
 
 @ccclass('HallStageCrowd')
@@ -113,6 +115,17 @@ export class HallStageCrowd extends Component {
     /** 目前在場（含正在退場）的武將 id，測試與外部查詢用 */
     public actorIds(): string[] {
         return Array.from(this._actors.keys());
+    }
+
+    /** 在場且沒在退場的武將名牌節點：大廳武將自己開口時，泡泡以它當錨點（PROG-2-11238） */
+    public talkAnchorOf(generalId: string): Node | null {
+        const actor = this._actors.get(generalId);
+        return actor && !actor.leaving && actor.tag.isValid && actor.tag.active ? actor.tag : null;
+    }
+
+    /** 在場且沒在退場的武將 id（大廳武將自己開口的候選） */
+    public talkableIds(): string[] {
+        return Array.from(this._actors.values()).filter((a) => !a.leaving && a.tag.isValid && a.tag.active).map((a) => a.id);
     }
 
     /** 某位武將的頭頂位置（舞台座標）；不在場回傳 null，對話泡泡定位用 */
@@ -233,6 +246,7 @@ export class HallStageCrowd extends Component {
         this._shown = false;
         this._headPositions.clear();
         this._wander = null;
+        this._actors.forEach(actor => { actor.skeletonData?.decRef(); actor.skeletonData = undefined; });
         this._actors.clear();
         this._pending.clear();
         for (const child of [...this.node.children]) {
@@ -329,6 +343,8 @@ export class HallStageCrowd extends Component {
             resources.load(path, sp.SkeletonData, (err, asset) => resolve(err || !asset ? null : asset));
         });
         if (token !== this._showToken || !skeletonData) return null;
+        // 骨架資料交給這位武將持有：拆節點（_dispose）或 clear 時 decRef，避免每位武將的骨架永久留在快取
+        skeletonData.addRef();
 
         const body = new Node(`crowd-${placement.generalId}`);
         body.layer = this.node.layer;
@@ -368,6 +384,7 @@ export class HallStageCrowd extends Component {
             id: placement.generalId, placement, node: body, skeleton, tag, mark,
             anim: anims.idle, state: null, stageX: at.x, stageY: at.y, leaving: false,
             baseScaleX: data.generalScale, baseScaleY: data.generalScale, breathSec: 0, walkSec: 0,
+            skeletonData,
         };
         this._bindTap(actor);
         // 輪替進場的人先隱藏，等走動模擬放行、走進地板帶才顯示（PROG-2-10090）
@@ -414,6 +431,8 @@ export class HallStageCrowd extends Component {
             Tween.stopAllByTarget(node);
             node.destroy();
         });
+        actor.skeletonData?.decRef();
+        actor.skeletonData = undefined;
     }
 
     /** 本來就在場上的人：只同步頭上的「!」標記，位置與走動照舊 */

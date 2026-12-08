@@ -105,5 +105,16 @@ export function createEnemyTurnDrainBudgetSuite(): TestSuite {
         assert.equals(hard, enemyDrainMaxPollAttempts(9999, 3));
     });
 
+    suite.test('每段約 1 秒的演出（壓力情境）：x2 倍速下輪詢預算仍涵蓋真實秒數（PROG-2-11119）', () => {
+        // 壓力實測：每回合 10 段 setTimeout 1 秒，x2（玩家 2 × 敵方 1.5 = 3）原先只等 7 真實秒，差約 0.2 秒
+        const t = BATTLE_TURN_FLOW_TIMING;
+        const scale = 2 * ENEMY_TURN_PLAYBACK_SCALE;
+        for (const pending of [5, 10]) {
+            const budget = enemyDrainMaxPollAttempts(pending, scale);
+            const realCoveredSec = budget * t.combatDrainPollIntervalSec / scale;
+            assert.isTrue(realCoveredSec >= pending, `pending ${pending}：預算只涵蓋 ${realCoveredSec.toFixed(2)} 真實秒，不足 ${pending} 秒`);
+        }
+    });
+
     return suite;
 }
