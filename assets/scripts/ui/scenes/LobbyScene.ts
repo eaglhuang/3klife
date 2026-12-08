@@ -189,6 +189,7 @@ import { MentorBorrowController } from '../core/MentorBorrowController';
 import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { createAcademyStagePort } from '../core/AcademyStageHost';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
 import { AcademyApiClient } from '../core/AcademyApi';
@@ -1913,6 +1914,13 @@ export class LobbyScene extends Component {
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+            // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
+            stage: createAcademyStagePort<UIScreenPreviewHost>({
+                lookup: () => (key: string): string => services().i18n.t(key),
+                loadSpriteFrame: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
+                child: (childId) => session.roster.find((g) => g.id === childId),
+                audio: services().audio,
+            }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
             apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
             bringToFront: (host) => this._bringNodeToFront(host.node),
