@@ -1,15 +1,17 @@
-import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp } from 'cc';
+import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys, view } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
-import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
+import { dustBeatsFor, floodDriftSample, stepBobOffset, walkBobPxFor } from '../shared/MoveFeedback';
+import { getBattleJuice } from '../shared/BattleJuice';
 import { sampleChargePose } from '../shared/SkillCastPresentation';
 import { sampleBoundaryPulse } from '../shared/BoundaryPulse';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
 import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } from '../shared/SpineUnitPoolTuning';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { loadSkeletonData } from './SpineSharedAtlas';
-import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
+import { AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
@@ -152,8 +154,22 @@ const SQUAD_ONE_SHOT_STAGGER_SEC = 0.12;
 /** 兄弟索引順序沒變時，每隔幾幀仍強制對齊一次（防外部改動順序；PROG-2-10155） */
 export const SORT_RESYNC_FRAMES = 120;
 
-/** 節點池每個骨架路徑最多保留幾個閒置節點（PROG-2-9706）；超過的直接銷毀，避免池無限長大吃記憶體。 */
-export const SPINE_UNIT_POOL_MAX_PER_PATH = 24;
+/** 節點池每個骨架路徑最多保留幾個閒置節點的桌機預設（實際值由 data/spine-unit-pool.json 依裝置決定）；超過的直接銷毀。 */
+export const SPINE_UNIT_POOL_MAX_PER_PATH = SPINE_POOL_MAX_DESKTOP;
+
+/** 讀 resources/data/spine-unit-pool.json（只讀一次）；讀到前回傳 null，上限退回預設。 */
+let spinePoolCfg: SpineUnitPoolConfig | null = null;
+let spinePoolLoading = false;
+function poolMaxPerPath(): number {
+  if (!spinePoolCfg && !spinePoolLoading) {
+    spinePoolLoading = true;
+    resources.load('data/spine-unit-pool', JsonAsset, (err, asset) => {
+      if (!err && asset) spinePoolCfg = asset.json as SpineUnitPoolConfig;
+      else spinePoolLoading = false;
+    });
+  }
+  return resolveSpineUnitPoolMax(spinePoolCfg, sys.isMobile);
+}
 
 /** 節點 → 骨架元件快取（PROG-2-10155）：每幀每隊員不再 getComponent；節點銷毀後由 WeakMap 自動釋放。 */
 const skeletonCache = new WeakMap<Node, sp.Skeleton>();
@@ -248,7 +264,7 @@ export class SpineUnitOverlay {
   private prewarmNodes(path: string, data: sp.SkeletonData, count: number): void {
     const parent = this.getParent();
     if (!parent?.isValid || count <= 0) return;
-    const want = Math.min(count, SPINE_UNIT_POOL_MAX_PER_PATH) - (this.nodePool.get(path)?.length ?? 0);
+    const want = Math.min(count, poolMaxPerPath()) - (this.nodePool.get(path)?.length ?? 0);
     const fresh: Node[] = [];
     for (let i = 0; i < want; i += 1) {
       const node = new Node('SpineUnit_pooled');
@@ -391,15 +407,17 @@ export class SpineUnitOverlay {
   }
 
   /** attackStyle 只對 'attack' 有效：依兵種風格播分動作，缺動作時退回通用攻擊動作（PROG-2-9400）。 */
-  public play(id: string, action: UnitAction, attackStyle?: AttackStyle): boolean {
+  public play(id: string, action: UnitAction, attackStyle?: AttackStyle, plan?: { clip: string | null; timeScale: number } | null): boolean {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid) return false;
     const runtime = entry.node.getComponent(sp.Skeleton)?.skeletonData?.getRuntimeData();
     const has = (name: string): boolean => !!runtime?.findAnimation(name);
     if (!has(resolveClipName(entry.config.clips[action], has))) return false;
+    // PROG-2-11072：兵種攻擊檔案指定了分動作就用它（plan.clip），並套動畫倍率；沒有就照風格預設
     const clip = action === 'attack' && attackStyle
-      ? pickAttackClip(attackStyle, entry.config.clips.attack, has) : undefined;
-    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip);
+      ? (plan?.clip ? pickAttackClipByName(plan.clip, entry.config.clips.attack, has) : pickAttackClip(attackStyle, entry.config.clips.attack, has)) : undefined;
+    const speed = action === 'attack' && plan ? plan.timeScale : 1;
+    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip, speed);
     // 倒地時不再抖動閃色，避免和 fall、boom 疊在一起（下一次 apply 會把顏色刷回正常）
     if (action === 'fall') entry.hit = null;
     return true;
@@ -624,7 +642,7 @@ export class SpineUnitOverlay {
   private releaseNode(path: string, node: Node): void {
     if (!node.isValid) return;
     const pool = this.nodePool.get(path) ?? [];
-    if (pool.length >= SPINE_UNIT_POOL_MAX_PER_PATH || !node.getComponent(sp.Skeleton)) { node.destroy(); return; }
+    if (pool.length >= poolMaxPerPath() || !node.getComponent(sp.Skeleton)) { node.destroy(); return; }
     this.resetNode(node);
     node.active = false;
     pool.push(node);
@@ -681,7 +699,8 @@ export class SpineUnitOverlay {
     // 走路起伏：落腳最低、兩步中間最高，避免整隊像在地上滑
     const walking = state.action === 'move';
     const gait = entry.config;
-    const leaderBob = walking ? stepBobOffset(entry.stepClock, 0, gait.bobPx, gait.footfallIntervalSec) : 0;
+    const bobPx = walking ? walkBobPxFor(gait.bobPx, view.getFrameSize().width, getBattleJuice().walkBob) : 0;
+    const leaderBob = walking ? stepBobOffset(entry.stepClock, 0, bobPx, gait.footfallIntervalSec) : 0;
     // 部署落地：往上的位移與壓扁縮放（腳點為骨架原點，縮放不會讓腳離地）
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
@@ -716,7 +735,7 @@ export class SpineUnitOverlay {
       const pos = node.position;
       // 站位以「面向的後方」為準，所以 x 要跟著朝向翻面
       // pos 已含抖動偏移與帶頭者起伏；起伏換成隊員自己相位的，才是錯開的集體走路
-      const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, gait.bobPx, gait.footfallIntervalSec) - leaderBob : 0;
+      const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, bobPx, gait.footfallIntervalSec) - leaderBob : 0;
       // 漂流：隊員各自錯開相位，沉浮不同步才像一群人在水裡掙扎；pos 已含帶頭者的沉浮，這裡換成自己的
       const memberDrift = entry.drift ? floodDriftSample(entry.drift.t, slot.phase + 0.25 * (i + 1)) : null;
       follower.setPosition(pos.x - slot.x * entry.squadScale * state.facing, pos.y + slot.y * entry.squadScale + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
