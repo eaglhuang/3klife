@@ -2,9 +2,12 @@
 /**
  * AcademyCoursePlacement — 每回合教官站位、同格協同與彩圈訓練（純邏輯，不依賴 cc）。
  *
- * 本版先提供畫面端依此開發的型別與函式簽名，實作在下一個提交。
+ * 畫面端的唯一入口：站位與加成在 AcademyCourseStation，收益公式在 AcademyTrainingEngine，
+ * 這裡只組合兩者，所以卡片上的預覽值就是按下去的結算值。
  */
-import type { AcademyStateSnapshot, AcademyStatKey } from './AcademyTypes';
+import { stationAcademyCourses } from './AcademyCourseStation';
+import { previewAcademyTrain } from './AcademyTrainingEngine';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyStat = AcademyStatKey;
 export type AcademyMentorRarity = 'R' | 'SR' | 'SSR';
@@ -65,11 +68,25 @@ export interface IAcademyTrainFx {
 }
 
 /** 本回合五個屬性課程卡（順序同 ACADEMY_STAT_KEYS）；同一快照永遠得到同一結果 */
-export function getAcademyCourseCards(_state: Readonly<AcademyStateSnapshot>): IAcademyCourseCard[] {
-    return [];
+export function getAcademyCourseCards(state: Readonly<AcademyStateSnapshot>): IAcademyCourseCard[] {
+    const stations = stationAcademyCourses(state);
+    return ACADEMY_STAT_KEYS.map((stat) => {
+        const station = stations[stat];
+        const preview = previewAcademyTrain(state, stat, station.bonusPct);
+        return {
+            stat,
+            mentors: station.mentors,
+            gainPreview: preview.gain,
+            bonusPct: station.bonusPct,
+            failRatePct: Math.round(preview.failRate * 100),
+            rainbow: station.rainbowCount > 0,
+            rainbowCount: station.rainbowCount,
+            synergyPct: station.synergyPct,
+        };
+    });
 }
 
 /** 上一次行動的訓練演出資料；上一動作是休息或尚未訓練回 null */
-export function getAcademyLastTrainFx(_state: Readonly<AcademyStateSnapshot>): IAcademyTrainFx | null {
-    return null;
+export function getAcademyLastTrainFx(state: Readonly<AcademyStateSnapshot>): IAcademyTrainFx | null {
+    return state.lastTrainFx ?? null;
 }
