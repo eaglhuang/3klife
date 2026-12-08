@@ -5,8 +5,8 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    bestValue, bookDeal, bookTier, innDeal, innHas, innTier, isSorted, packSum, packTier, pourAdd, pourAmount, pourTier,
-    sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
+    bestValue, bookDeal, bookTier, innDeal, innHas, innTier, isSorted, packBreakdown, packSum, packTier, pourAdd, pourAmount, pourTier,
+    sequenceDeal, sequenceTier, ShopStreak, streakBonusFor, swapped, timingPos, timingTier,
 } from '../assets/scripts/ui/life/LifeShopGameLogic';
 import type { Room } from '../assets/scripts/ui/life/LifeShopGameLogic';
 
@@ -120,6 +120,51 @@ export function createLifeShopGameLogicSuite(): TestSuite {
         assert.equals('good', packTier(13, 13, { good: 0.95, ok: 0.8 }));
         assert.equals('ok', packTier(11, 13, { good: 0.95, ok: 0.8 }));
         assert.equals('bad', packTier(0, 13, { good: 0.95, ok: 0.8 }));
+    });
+
+    suite.test('雜貨鋪明細：逐項列出，總重總值等於各項加總，重複點同一件只算一次', () => {
+        const items = [{ w: 2, v: 4 }, { w: 3, v: 5 }, { w: 4, v: 8 }, { w: 5, v: 9 }];
+        const b = packBreakdown([2, 0, 2], items, 7);
+        assert.equals(2, b.lines.length);
+        assert.equals(0, b.lines[0].index);
+        assert.equals(6, b.weight);
+        assert.equals(12, b.value);
+        assert.equals(b.lines.reduce((a, l) => a + l.v, 0), b.value);
+        assert.equals(1, b.spare);
+        assert.equals(false, b.over);
+        assert.equals(bestValue(items, 7), b.best);
+        const empty = packBreakdown([], items, 7);
+        assert.equals(0, empty.value);
+        assert.equals(7, empty.spare);
+        assert.equals(true, packBreakdown([0, 1, 2], items, 6).over);
+    });
+
+    suite.test('連擊：小成以上累加、未成歸零；各店面分開算', () => {
+        const st = new ShopStreak(() => 'd1');
+        assert.equals(1, st.record('a', 'ok').streak);
+        assert.equals(2, st.record('a', 'good').streak);
+        assert.equals(1, st.record('b', 'good').streak);
+        assert.equals(0, st.record('a', 'bad').streak);
+        assert.equals(1, st.record('a', 'ok').streak);
+    });
+
+    suite.test('每日首次：同一天同一家店只有第一把算，換天再算一次', () => {
+        let day = 'd1';
+        const st = new ShopStreak(() => day);
+        assert.equals(true, st.record('a', 'bad').dailyFirst);
+        assert.equals(false, st.record('a', 'good').dailyFirst);
+        assert.equals(true, st.record('b', 'good').dailyFirst);
+        day = 'd2';
+        const r = st.record('a', 'good');
+        assert.equals(true, r.dailyFirst);
+        assert.equals('d2', r.day);
+    });
+
+    suite.test('連擊加成檔：取最高達標的一檔，未達標為 null', () => {
+        const steps = [{ from: 2, bundleId: 'S2' }, { from: 4, bundleId: 'S4' }];
+        assert.equals(null, streakBonusFor(1, steps));
+        assert.equals('S2', streakBonusFor(3, steps)!.bundleId);
+        assert.equals('S4', streakBonusFor(9, steps)!.bundleId);
     });
 
     return suite;
