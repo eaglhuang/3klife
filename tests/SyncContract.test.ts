@@ -11,7 +11,7 @@ import { sys } from 'cc';
  *
  * 1. 雜湊算法：客戶端純 TS HMAC-SHA256 與伺服器 crypto-js 版本逐位元相同，且對得上 smoke fixture。
  * 2. 端到端：真實 SyncManager 透過真實 fetch 打 in-process 的 express 伺服器，
- *    覆蓋 /sync、/sync/delta、/sync/full（409 fallback）、/sync/actions 與竄改拒絕。
+ *    覆蓋 /sync、/sync/delta、/sync/full（baseHash 409、白名單 400）、/sync/actions 與竄改拒絕。
  *
  * Unity 對照：像 PlayMode 測試直接連本機 Dedicated Server，而不是 mock 掉 UnityWebRequest。
  */
@@ -125,13 +125,46 @@ export function createSyncContractSuite() {
         assert.equals(player().Last_Sync_Hash, sync.getAnchorHash());
     });
 
-    suite.test('/sync/delta 錨點不符回 409 時自動改走 /sync/full', async () => {
+    suite.test('/sync/delta 錨點不符回 409 時不覆蓋伺服器存檔', async () => {
         (globalThis as any).fetch = realFetch;
-        player().Last_Sync_Hash = 'ANCHOR_FROM_OTHER_DEVICE';
-        const current = { year: 3, generals: [] as unknown[] };
-        await sync.syncDelta({ year: 2 }, current);
-        assert.equals(JSON.stringify(current), JSON.stringify(player().Save_Snapshot), 'fallback full sync 應覆蓋快照');
-        assert.equals(player().Last_Sync_Hash, sync.getAnchorHash(), 'fallback 後錨點應重新對齊');
+        const before = JSON.stringify(player().Save_Snapshot);
+        const serverAnchor = 'ANCHOR_FROM_OTHER_DEVICE';
+        player().Last_Sync_Hash = serverAnchor;
+        await sync.syncDelta({ discoveryLevel: 2 }, { discoveryLevel: 3 });
+        assert.equals(before, JSON.stringify(player().Save_Snapshot), '衝突時不得以全量覆蓋快照');
+        assert.equals(serverAnchor, player().Last_Sync_Hash, '伺服器錨點不應被改動');
+        player().Last_Sync_Hash = sync.getAnchorHash(); // 還原供後續測試
+    });
+
+    suite.test('/sync/full：baseHash 不符回 409 且不覆蓋；非白名單欄位回 400；正常通過', async () => {
+        (globalThis as any).fetch = realFetch;
+        const url = (sync as any).serverUrl as string;
+        const post = async (extra: Record<string, unknown>) => {
+            const res = await realFetch!(`${url}/sync/full`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    playerId: 'PLAYER_TEST_01', deviceId: 'd', sessionToken: player().Session_Secret,
+                    clientTimestamp: Date.now(), ...extra,
+                }),
+            });
+            return res.status;
+        };
+        const before = JSON.stringify(player().Save_Snapshot);
+        const anchor = player().Last_Sync_Hash;
+
+        assert.equals(409, await post({ baseHash: 'STALE', saveData: { discoveryLevel: 9 } }), 'baseHash 不符應 409');
+        assert.equals(409, await post({ saveData: { discoveryLevel: 9 } }), '缺 baseHash 應 409');
+        assert.equals(400, await post({ baseHash: anchor, saveData: { evilField: 1 } }), '非白名單欄位應 400');
+        assert.equals(400, await post({ baseHash: anchor, saveData: [1, 2] }), '陣列存檔應 400');
+        assert.equals(before, JSON.stringify(player().Save_Snapshot), '被拒絕的請求不得改動快照');
+        assert.equals(anchor, player().Last_Sync_Hash, '被拒絕的請求不得移動錨點');
+
+        assert.equals(200, await post({ baseHash: anchor, saveData: { discoveryLevel: 7 } }), '正常同步應通過');
+        assert.equals('{"discoveryLevel":7}', JSON.stringify(player().Save_Snapshot), '正常同步應覆蓋快照');
+        assert.notEquals(anchor, player().Last_Sync_Hash, '成功後錨點應前進');
+        // 客戶端錨點已落後，重新對齊供後續測試
+        (sync as any).applySyncSuccess(0, player().Last_Sync_Hash, player().Session_Secret);
     });
 
     suite.test('/sync/actions：gzip 壓縮批次上傳通過驗證', async () => {

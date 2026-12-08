@@ -121,7 +121,7 @@
 
 ### 4.1 用途
 
-上傳完整存檔（首次同步、hash 衝突後 fallback、或手動強制同步）。
+上傳完整存檔（首次同步或手動強制同步）。與 delta 同一套保護：`baseHash` 必須等於伺服器錨點（不符回 409，客戶端須先重新拉取最新存檔，不得直接覆蓋），`saveData` 頂層欄位必須在存檔白名單內（不合回 400）。
 
 ### 4.2 Request
 
@@ -143,7 +143,8 @@
 |------|------|------|------|
 | `deviceId` | string | ✅ | 裝置唯一識別碼 |
 | `sessionToken` | string | ✅ | 當前會話 Token |
-| `saveData` | object | ✅ | 完整存檔物件（未壓縮 JSON）|
+| `baseHash` | string | ✅ | 客戶端所持的伺服器錨點；不符回 409 |
+| `saveData` | object | ✅ | 完整存檔物件（未壓縮 JSON），頂層欄位須在白名單內 |
 | `clientTimestamp` | number | ✅ | 客戶端 Unix ms 時間戳 |
 
 > **注意**：若使用 gzip 壓縮（Header `Content-Encoding: gzip`），`saveData` 欄位應為壓縮後的 Base64 字串，並附帶 `"compressed": true` 欄位。
@@ -207,10 +208,7 @@
     │
     ├─ 200 → 更新 lastHash → 結束
     │
-    ├─ 409 → fallback to /sync/full
-    │           │
-    │           ├─ 200 → 更新 lastHash → 結束
-    │           └─ 4xx/5xx → 通知玩家，排程重試
+    ├─ 409 → 錨點衝突，須重新拉取最新存檔（/sync/full 也會用同一個 baseHash 檢查擋下）
     │
     └─ 401 → 重新驗證 Token → 重試
     └─ 5xx → 排程重試（指數退避，最多 3 次）
