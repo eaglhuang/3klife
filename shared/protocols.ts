@@ -57,8 +57,9 @@ export interface DeltaSyncRequest extends SyncEndpointRequestBase {
     actionRecords: ActionRecord[];
 }
 
-/** POST /sync/full：以完整存檔覆蓋伺服器快照（delta 衝突時的 fallback） */
+/** POST /sync/full：以完整存檔覆蓋伺服器快照；baseHash 須等於伺服器錨點，否則回 409 要求重新拉取 */
 export interface FullSyncRequest extends SyncEndpointRequestBase {
+    baseHash: string;
     saveData: unknown;
 }
 
