@@ -1,6 +1,7 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
 import { ultimateSpShortfallPct } from '../core/UltimateUsage';
+import { bindLongPressPreview } from '../core/LongPressPreview';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
  * @deprecated
@@ -263,6 +264,12 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
 
     // ── 內部實作 ─────────────────────────────────────────────
 
+    private _setSeeThrough(on: boolean): void {
+        const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
+        Tween.stopAllByTarget(opacity);
+        opacity.opacity = on ? 0 : 255;
+    }
+
     /**
      * 動態建立每個技能按鈕。
      * 因為 dialog-select 的 scroll-panel 是靜態結構，我們直接在 ScrollContent 節點下建立子按鈕。
@@ -328,8 +335,19 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, costWidth, costText, lacksSp ? 14 : 16, lacksSp ? new Color(214, 120, 100, 255) : new Color(246, 222, 154, 255));
             costNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.RIGHT;
 
+            // 長按預覽傷害（PROG-2-11160）：小窗暫時透明讓棋盤看得到，放開恢復、不施放
+            const previewHeld = isUnassigned || skill.used || skill.pending ? () => false : bindLongPressPreview(this, rowNode,
+                () => {
+                    this._setSeeThrough(true);
+                    services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'ultimate', skillId: skill.skillId, ultimateId: skill.ultimateId });
+                },
+                () => {
+                    this._setSeeThrough(false);
+                    services().event.emit(EVENT_NAMES.SkillPreviewEnded, {});
+                });
+
             rowNode.on(Button.EventType.CLICK, () => {
-                if (skill.used || skill.pending) return;
+                if (previewHeld() || skill.used || skill.pending) return;
                 if (isUnassigned) {
                     services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
                     return;

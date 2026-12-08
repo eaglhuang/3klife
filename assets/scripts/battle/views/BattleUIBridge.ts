@@ -501,6 +501,8 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.DelegateToggled,         this._onDelegateToggled.bind(this)),
       svc.event.on(EVENT_NAMES.RequestGeneralQuickView, this._onRequestGeneralQuickView.bind(this)),
       svc.event.on(EVENT_NAMES.UltimateSkillSelected,   this._onUltimateSkillSelected.bind(this)),
+      svc.event.on(EVENT_NAMES.SkillPreviewRequested,   this._onSkillPreviewRequested.bind(this)),
+      svc.event.on(EVENT_NAMES.SkillPreviewEnded,       () => this.ctx.unitRenderer?.hideSkillPreview?.()),
     );
     // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
     this.unsubs.push(bindBattleEventSfx(svc.event));
@@ -2130,6 +2132,22 @@ export class BattleUIBridge {
       .catch((error) => {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜敵將失敗', error);
       });
+  }
+
+  /** 長按計謀鈕／奧義列（PROG-2-11160）：只估算與顯示，不施放、不扣資源 */
+  private _onSkillPreviewRequested(data: { sourceType: 'tactic' | 'ultimate'; skillId?: string | null; ultimateId?: string | null }): void {
+    const ctrl = this.ctx.ctrl;
+    if (!ctrl || this.ctx.isAdvancingTurn || isUltCutinPlaying()) return;
+    const isTactic = data.sourceType === 'tactic';
+    const skillId = isTactic ? ctrl.getPlayerSeedTacticDescriptor()?.skillId : data.skillId;
+    if (!skillId) return;
+    const entries = ctrl.previewPlayerSkill(skillId, isTactic ? SkillSourceType.SeedTactic : SkillSourceType.Ultimate, data.ultimateId ?? undefined);
+    if (!entries?.length) {
+      const label = services().i18n.t(isTactic ? 'ui.battle.skill.source_tactic' : 'ui.ultimate.label');
+      this.ctx.deployRuntime?.showToast(services().i18n.t('ui.battle.preview.none', label), 1.5);
+      return;
+    }
+    this.ctx.unitRenderer?.showSkillPreview?.(entries);
   }
 
   private _onUltimateSkillSelected(data: { skillId?: string | null; ultimateId?: string | null }): void {

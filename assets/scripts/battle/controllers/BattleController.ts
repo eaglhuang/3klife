@@ -130,6 +130,7 @@ import { burnStamina, staminaPool, willOf } from '../../core/systems/StaminaBurn
 import { advanceWisdomMeter, applyWisdomSurge } from '../shared/WisdomMeter';
 import { pickLowestHpEnemy, pickSupportLowAlly, pickEnemyCluster, type AimUnit } from '../shared/AiCadenceTargeting';
 import { estimateTacticDamage, estimateTacticHitCount } from '../shared/TacticDamageEstimate';
+import { previewSkillDamage, type SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 import type { TacticAiSituation } from '../shared/TacticAiRules';
 import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/EnemyTacticBoard';
 import { hasPendingPlayerActions } from './PendingPlayerActions';
@@ -1709,6 +1710,24 @@ export class BattleController {
       ...(options.ultimateId ? { ultimateId: options.ultimateId } : {}),
     });
     return true;
+  }
+
+  /**
+   * 放招前預覽（唯讀，PROG-2-11160）：長按計謀鈕或奧義列時用。參數取法與實際施放（BattleSkillTargetingFlow →
+   * triggerPlayerBattleSkill）一致。不扣任何資源；不能放或招式不直接扣血時回 null。
+   */
+  public previewPlayerSkill(skillId: string, sourceType: SkillSourceType, ultimateId?: string): SkillPreviewEntry[] | null {
+    if (!this.canUsePlayerSkills()) return null;
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const options: GeneralSkillCastOptions = sourceType === SkillSourceType.SeedTactic
+      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}) }
+      : { targetMode, ultimateId };
+    return previewSkillDamage({
+      state: this.state,
+      dispatcher: this.skillDispatcher,
+      combatResolver: this.combatResolver,
+      getGeneralUnitId: (faction) => (faction === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId),
+    }, Faction.Player, sourceType, skillId, options);
   }
 
   /**
