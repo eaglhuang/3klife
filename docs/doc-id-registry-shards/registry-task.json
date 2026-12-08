@@ -19962,9 +19962,15 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4192",
+    "id": "doc_task_4190",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11122.md",
+    "title": "[PROG-2-11122] 靜態匯入路徑守衛：防止搬檔後舊相對路徑殘留到主分支",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4199",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11133.md",
-    "title": "[PROG-2-11133] 虎符投入兵力顯示改為實際扣兵值",
+    "title": "[PROG-2-11133] 帶虎符照品階扣兵，不足時改派普通兵",
     "category": "task"
   }
 ]
