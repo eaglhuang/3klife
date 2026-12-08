@@ -552,7 +552,8 @@ export class TurnFlowManager {
     const playerGeneralName = state.playerGeneral?.name ?? battleTr('battle.duel.name.player_general', '我方武將');
     const enemyGeneralName  = state.enemyGeneral?.name  ?? battleTr('battle.duel.name.enemy_general', '敵方武將');
     const decision = c.ctrl.evaluateDuelAcceptance(Faction.Enemy);
-    const playerScore = 1.0 - decision.score;
+    // decision.score 是防守方（我方）的有利程度，數值越高我方越佔優，不可再取 1-score
+    const playerScore = decision.score;
     c.isDuelPanelActive = true;
 
     // 自動代打中不等玩家點選（PROG-2-9712）：照單挑評估代為接受或拒絕，停一下讓玩家看到發生了什麼
@@ -607,7 +608,8 @@ export class TurnFlowManager {
       c.isDuelPanelActive = false; return;
     }
     if (!this.scene.isValid) return;
-    this._showDuelResultToast(duelResult, accepted, Faction.Enemy);
+    // 敵將發起、我方防守：拒絕懲罰套在我方（defenderFaction = Player）
+    this._showDuelResultToast(duelResult, accepted, Faction.Player);
     // 只放掉單挑鎖：回合推進還在等單挑結束，接著會自己做敵方回合收尾並解鎖。
     // 以前在這裡直接解鎖，敵方回合收尾被跳過，流程卡在「結算中」（PROG-2-9350）
     c.isDuelPanelActive = false;
@@ -678,10 +680,10 @@ export class TurnFlowManager {
       }
     } else {
       if (defenderFaction === Faction.Player) {
-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻防減半！'));
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻擊與生命減半！'));
         c.battleLogPanel?.append(battleTr('battle.duel.log.we_reject', '我將拒絕單挑！我方全體攻擊力與生命力減半！'));
       } else {
-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻防減半！'));
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻擊與生命減半！'));
         c.battleLogPanel?.append(battleTr('battle.duel.log.they_reject', '敵將拒絕單挑！敵方全體攻擊力與生命力減半！'));
       }
     }

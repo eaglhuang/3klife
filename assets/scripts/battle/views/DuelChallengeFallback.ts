@@ -127,7 +127,7 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
     this._titleLabel = createLabelNode(card, 'Title', PANEL_W - 40, 48, '', 30, Color.WHITE, 0, PANEL_H / 2 - 50);
     this._rateLabel = createLabelNode(card, 'Rate', PANEL_W - 40, 40, '', 26, new Color(255, 214, 120, 255), 0, 20);
     createLabelNode(
-      card, 'Hint', PANEL_W - 40, 40, battleTr('battle.duel.challenge.hint', '接受可一決雌雄，拒絕則全軍攻防減半。'), 22,
+      card, 'Hint', PANEL_W - 40, 40, battleTr('battle.duel.challenge.hint', '接受可一決雌雄，拒絕則全軍攻擊與生命減半。'), 22,
       new Color(210, 210, 210, 255), 0, -20,
     );
     const btnY = -PANEL_H / 2 + 50;
