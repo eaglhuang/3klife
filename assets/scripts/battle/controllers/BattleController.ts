@@ -2534,4 +2534,9 @@ export class BattleController {
   } {
     return this.duelFlow.evaluateDuelAcceptance(challengerFaction);
   }
+
+  /** 單挑勝算估計（只供畫面顯示） */
+  public estimateDuelOdds(faction: Faction): number {
+    return this.duelFlow.estimateDuelOdds(faction);
+  }
 }
