@@ -19,6 +19,7 @@ import { LifeSkillLineService } from './LifeSkillLineService';
 import type { GenericLifeSkillLines } from './LifeSkillLineService';
 import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 import { LobbyLineService } from './LobbyLineService';
+import { PairDialogueService } from './PairDialogueService';
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
@@ -26,6 +27,7 @@ export class DialogueSystem {
     private _unsubscribe: (() => void) | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
     private _lobbyLines: LobbyLineService | null = null;
+    private _pairDialogues: PairDialogueService | null = null;
     public readonly log = new DialogueEventLog();
 
     /** 載入規則檔（data/dialogue-mood-rules.json 原始內容）；壞資料視為未載入，之後的請求一律不送 */
@@ -113,6 +115,20 @@ export class DialogueSystem {
         return this._lobbyLines;
     }
 
+    /**
+     * 同僚／對手閒聊來源（PROG-2-11283）：兩位武將之間的一來一往，語系檔第一次需要才載入。
+     * locale 同 lobbyLineSource，由呼叫端提供目前語系。
+     */
+    public pairDialogueSource(locale: () => string): PairDialogueService {
+        if (!this._pairDialogues) {
+            this._pairDialogues = new PairDialogueService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._pairDialogues;
+    }
+
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
         this._requester?.prefetch({ generalId, contextKey, ...(scene ? { scene } : {}) });
     }
@@ -122,6 +138,8 @@ export class DialogueSystem {
         this._lifeSkillLines = null;
         this._lobbyLines?.releaseAll();
         this._lobbyLines = null;
+        this._pairDialogues?.releaseAll();
+        this._pairDialogues = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;
