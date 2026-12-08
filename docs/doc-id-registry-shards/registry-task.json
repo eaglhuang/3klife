@@ -19792,17 +19792,5 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
-  },
-  {
-    "id": "doc_task_4012",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11123.md",
-    "title": "[PROG-2-11123] 單挑音效、入口鎖定原因、單挑戰報四語（草稿 PR）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_4038",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11132.md",
-    "title": "[PROG-2-11132] 敵方叫陣單挑勝算改為雙方對稱估計（只修顯示）",
-    "category": "task"
   }
 ]
