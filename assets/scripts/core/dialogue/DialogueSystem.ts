@@ -19,6 +19,8 @@ import { LifeSkillLineService } from './LifeSkillLineService';
 import type { GenericLifeSkillLines } from './LifeSkillLineService';
 import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 import { LobbyLineService } from './LobbyLineService';
+import { FestiveLineService } from './FestiveLineService';
+import { GiftReactionService } from './GiftReactionService';
 import { RecruitLineService } from './RecruitLineService';
 
 export class DialogueSystem {
@@ -27,6 +29,8 @@ export class DialogueSystem {
     private _unsubscribe: (() => void) | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
     private _lobbyLines: LobbyLineService | null = null;
+    private _festiveLines: FestiveLineService | null = null;
+    private _giftReactions: GiftReactionService | null = null;
     private _recruitLines: RecruitLineService | null = null;
     public readonly log = new DialogueEventLog();
 
@@ -116,6 +120,31 @@ export class DialogueSystem {
     }
 
     /**
+     * 換季與節慶當天的應景台詞（PROG-2-11273）：時間取本機日期，應景日才會讀檔；非應景日 pick 回 null。
+     */
+    public festiveLineSource(locale: () => string): FestiveLineService {
+        if (!this._festiveLines) {
+            this._festiveLines = new FestiveLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+                now: () => {
+                    const d = new Date();
+                    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+                },
+            });
+        }
+        return this._festiveLines;
+    }
+
+    /** 送禮反應台詞來源（PROG-2-11273）：依禮物標籤與武將喜好等級取句，標籤檔依需要才載入。 */
+    public giftReactionSource(locale: () => string): GiftReactionService {
+        if (!this._giftReactions) {
+            this._giftReactions = new GiftReactionService({ loader: createResourcesLifeSkillLineLoader(), locale });
+        }
+        return this._giftReactions;
+    }
+
+    /**
      * 招募／升星／初見／外派情境台詞來源（PROG-2-11247）：recruit_intro／star_up／first_meet_protagonist／farewell_short，
      * 情境檔第一次需要才載入。locale 同 lobbyLineSource，由呼叫端提供目前語系。
      */
@@ -138,6 +167,10 @@ export class DialogueSystem {
         this._lifeSkillLines = null;
         this._lobbyLines?.releaseAll();
         this._lobbyLines = null;
+        this._festiveLines?.releaseAll();
+        this._festiveLines = null;
+        this._giftReactions?.releaseAll();
+        this._giftReactions = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;
