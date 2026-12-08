@@ -36,6 +36,10 @@ import {
     type LifeMarketSellConfigV1, type MarketSellContext,
 } from '../../../shared/item/LifeMarketSellRules';
 import { DEFAULT_MARKET_PRICE_CONFIG, type MarketPriceConfig } from '../../../shared/economy/MarketPriceFluctuation';
+import { registerShopCommands, type ShopAuthority } from './ShopCommands';
+import { registerCollectionCommands, type CollectionAuthority } from './CollectionCommands';
+import type { ShopConfigV1 } from '../../../shared/shop/ShopRules';
+import type { CollectionConfigV1 } from '../../../shared/collection/CollectionRules';
 
 export interface LocalApiBundle {
     api: LocalApiAdapter;
@@ -81,6 +85,12 @@ export interface LocalApiBundle {
     setMarketSellContext(ctx: MarketSellContext): void;
     /** 綁定掛單宿主（單機＝GameSession）：market.list.* 命令每次呼叫才取 */
     setMarketHost(host: MarketHost | null): void;
+    /** 買賣商店（PROG-2-11228）：狀態存放綁定與商店設定換入 */
+    setShopAuthority(authority: ShopAuthority | null): void;
+    setShopConfig(config: ShopConfigV1): void;
+    /** 收藏／圖鑑（PROG-2-11228）：狀態存放綁定與圖鑑設定換入 */
+    setCollectionAuthority(authority: CollectionAuthority | null): void;
+    setCollectionConfig(config: CollectionConfigV1): void;
 }
 
 export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptions = {}): LocalApiBundle {
@@ -110,6 +120,10 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let marketCtx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT;
     let marketPrice: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG;
     let marketHost: MarketHost | null = null;
+    let shopAuthority: ShopAuthority | null = null;
+    let shopConfig: ShopConfigV1 = { schema: 'shop-config.v1', shops: [] };
+    let collectionAuthority: CollectionAuthority | null = null;
+    let collectionConfig: CollectionConfigV1 = { schema: 'collection-def.v1', collections: [] };
     registerSaveCommands(api, store);
     registerWalletCommands(api, () => wallet);
     registerItemCommands(api, () => ({ authority, wallet, config }));
@@ -124,7 +138,13 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerAcademyHostCommands(api, () => academyHost);
     registerMarketCommands(api, () => marketHost);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
+    registerShopCommands(api, () => ({ authority: shopAuthority, wallet, config: shopConfig }));
+    registerCollectionCommands(api, () => ({ authority: collectionAuthority, config: collectionConfig }));
     return {
+        setShopAuthority: (next) => { shopAuthority = next; },
+        setShopConfig: (next) => { shopConfig = next; },
+        setCollectionAuthority: (next) => { collectionAuthority = next; },
+        setCollectionConfig: (next) => { collectionConfig = next; },
         api,
         setWallet: (next) => { wallet = next; },
         setDebugHost: (next) => { debugHost = next; },

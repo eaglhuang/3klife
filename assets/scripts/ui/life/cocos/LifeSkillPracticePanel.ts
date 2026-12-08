@@ -25,7 +25,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
-    practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress,
+    practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
     startPracticeRound, stopPourPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
 import type {
@@ -33,7 +33,7 @@ import type {
 } from '../LifeSkillPracticePanelModel';
 import { packSum, pourAmount } from '../LifeShopGameLogic';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
-import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSkills';
 import { buildHighPerkRows } from '../LifeSkillPresenter';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
@@ -479,12 +479,14 @@ export class LifeSkillPracticePanel extends Component {
     private skillTitle(skillId: string): string {
         const k = `life.skill.${skillId}`;
         const name = this.t(k);
-        return name && name !== k ? name : this.t('life.practice.timing.name');
+        const missing = !name || name === k || name.includes('undefined');
+        return missing ? this.t('life.practice.timing.name') : name;
     }
 
     private start(game: PracticeGameId, skillId?: string): void {
-        if (game === 'timing' && !skillId) return;
-        const key = skillId || SKILL_OF[game as Exclude<PracticeGameId, 'timing'>];
+        // 解析不到技能 id（例如通用按時機沒給 skillId）就不開練習，絕不組出含 undefined 的鍵
+        const key = practiceSkillIdOf(game, skillId) ?? (game === 'timing' ? null : SKILL_OF[game]);
+        if (!key) return;
         if (services().session.practiceRemaining(this.generalId) <= 0) {
             this.showPage('pick');
             this.refreshQuota();
@@ -663,7 +665,9 @@ export class LifeSkillPracticePanel extends Component {
             this.resultNote.string = this.t(out.reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.practice.result.noSave');
             return;
         }
-        const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter);
+        // 第二批技能自帶等級門檻（levelExp），進度要用該技能自己的曲線，不可沿用全域表
+        const curve = findLifeSkillDef(DEFAULT_LIFE_SKILLS, out.skillId)?.levelExp;
+        const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter, curve);
         this.showPerks(this.skillKey, p.level);
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));
         if (out.leveledUp) {

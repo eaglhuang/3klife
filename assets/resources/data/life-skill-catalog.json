@@ -283,8 +283,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_weaving",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "craftQualityPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -323,8 +340,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_carpentry",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "craftQualityPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -363,8 +397,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_horse_care",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -403,8 +454,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_farming",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -444,8 +512,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_hunting",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -484,8 +569,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_poetry",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "studyExpPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -525,8 +627,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_divination",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "studyExpPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -564,8 +683,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_acupuncture",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "herbHealPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -604,8 +740,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_sword_dance",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "moodRecoverPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -643,8 +796,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_archery",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "trainEnergyCutPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -682,8 +852,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_spear_drill",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "trainEnergyCutPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -721,8 +908,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_storytelling",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "tradePricePerStar": 0.04
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -762,8 +966,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_trading",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "tradePricePerStar": 0.04
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -801,8 +1022,25 @@
       ],
       "factorNameKey": "life.skillfactor.life_snacks",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "mealEnergyPerStar": 0.05
+        },
         "combat": {}
+      },
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
       }
     },
     {
@@ -841,10 +1079,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_carving",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "craftQualityPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "dyeing",
@@ -883,10 +1138,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_dyeing",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "craftQualityPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "pottery",
@@ -924,10 +1196,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_pottery",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "craftQualityPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "rope",
@@ -966,10 +1255,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_rope",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "craftQualityPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "tofu",
@@ -1007,10 +1313,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_tofu",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "mealEnergyPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "pickling",
@@ -1048,10 +1371,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_pickling",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "mealEnergyPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "noodles",
@@ -1089,10 +1429,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_noodles",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "mealEnergyPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "tea_roast",
@@ -1131,10 +1488,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_tea_roast",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "mealEnergyPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "woodcutting",
@@ -1172,10 +1546,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_woodcutting",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "beekeeping",
@@ -1214,10 +1605,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_beekeeping",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "foraging",
@@ -1256,10 +1664,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_foraging",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "stargazing",
@@ -1297,10 +1722,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_stargazing",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "gatherRewardPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "calligraphy",
@@ -1338,10 +1780,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_calligraphy",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "studyExpPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "riddles",
@@ -1379,10 +1838,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_riddles",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "studyExpPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "painting",
@@ -1421,10 +1897,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_painting",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "studyExpPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "seal_carving",
@@ -1462,10 +1955,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_seal",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "studyExpPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "bonesetting",
@@ -1504,10 +2014,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_bonesetting",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "herbHealPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "decoction",
@@ -1545,10 +2072,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_decoction",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "herbHealPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "midwife",
@@ -1587,10 +2131,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_midwife",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "herbHealPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "massage",
@@ -1629,10 +2190,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_massage",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "herbHealPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "flute",
@@ -1671,10 +2249,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_flute",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "moodRecoverPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "drumming",
@@ -1713,10 +2308,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_drumming",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "moodRecoverPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "singing",
@@ -1754,10 +2366,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_singing",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "moodRecoverPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "puppetry",
@@ -1796,10 +2425,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_puppetry",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "moodRecoverPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "wrestling",
@@ -1838,10 +2484,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_wrestling",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "trainEnergyCutPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "staff",
@@ -1880,10 +2543,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_staff",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "trainEnergyCutPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "dagger",
@@ -1921,10 +2601,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_dagger",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "trainEnergyCutPerStar": 0.05
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "street_stall",
@@ -1962,10 +2659,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_stall",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "tradePricePerStar": 0.04
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "ferrying",
@@ -2004,10 +2718,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_ferrying",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "tradePricePerStar": 0.04
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "appraisal",
@@ -2045,10 +2776,27 @@
       ],
       "factorNameKey": "life.skillfactor.life_appraisal",
       "factorEffect": {
-        "life": {},
+        "life": {
+          "tradePricePerStar": 0.04
+        },
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "jade_carving",
@@ -2089,7 +2837,22 @@
         "life": {},
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     },
     {
       "id": "paper_making",
@@ -2130,7 +2893,22 @@
         "life": {},
         "combat": {}
       },
-      "provisional": true
+      "provisional": true,
+      "levelExp": [
+        30,
+        120,
+        360,
+        900,
+        2000
+      ],
+      "baseExp": 4,
+      "hobbyMul": 1.5,
+      "energyMul": {
+        "fresh": 1,
+        "ok": 1,
+        "tired": 0.5,
+        "exhausted": 0
+      }
     }
   ]
 }

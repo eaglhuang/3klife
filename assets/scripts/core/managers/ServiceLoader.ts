@@ -16,17 +16,20 @@ import { ActionSystem } from "../systems/ActionSystem";
 import { NpcDialogueService } from "../services/NpcDialogueService";
 import { BattleSystem } from "../systems/BattleSystem";
 import { NetworkService } from "../systems/NetworkService";
-import { SyncManager } from "../systems/SyncManager";
+import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
+import type { SaveSyncOutcome } from "../systems/SyncManager";
+import { CloudSaveSync } from "./CloudSaveSync";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
 import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
 import { SceneManager } from "./SceneManager";
 import { GameManager } from "./GameManager";
-import { GameSession, InMemoryRosterStore } from "./GameSession";
+import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSession";
 import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
 import type { IMissionService } from "../mission/service/IMissionService";
 import { PlayerSaveService } from "../services/PlayerSaveService";
+import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
@@ -283,6 +286,7 @@ export class ServiceLoader {
         this.session.setRosterStore(this.rosterStore);
         this.session.setNurtureStatePort(this.nurture);
         this.bindSaveStorage();
+        this.wireCloudSave();
 
         // 血統圖本身不依賴 cc，person-registry.json 由 ResourceManager 讀取
         BloodlineGraph.getInstance().setRegistryLoader(
@@ -377,6 +381,19 @@ export class ServiceLoader {
     /** 合併偵錯宿主能力（測試工具 2.0；PROG-2-9858）：場景與測試工具各提供不同能力，互不覆蓋；傳 null 清空 */
     public extendDebugHost(partial: DebugHost | null): void {
         this.bindDebugHost(partial === null ? null : { ...(this.debugHost ?? {}), ...partial });
+    }
+
+    /**
+     * 線上同步接線：存檔後送 delta（只在設定同步伺服器時）、衝突事件取代記憶體存檔並提示玩家。
+     * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
+     */
+    private wireCloudSave(): void {
+        const cloud = new CloudSaveSync(this.sync, this.session, () => {
+            this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
+        });
+        this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
+        this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });
+        this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
     }
 
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */

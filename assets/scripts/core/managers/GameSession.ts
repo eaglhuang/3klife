@@ -83,7 +83,7 @@ import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSav
 import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { LifeEncounterModel, type EncounterOutcome } from '../../shared/life/LifeEncounterModel';
-import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult } from '../life/LifeEncounterSettlement';
+import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult, type EncounterSilverPort } from '../life/LifeEncounterSettlement';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
@@ -1197,6 +1197,10 @@ export class GameSession implements AcademyRecordPort {
     /** 上次武將每季成品入庫的季（PROG-2-10902）：同一季只入庫一次；存檔欄位 generalSeasonProductSeason，舊檔缺欄為 null */
     private _generalSeasonProductSeason: number | null = null;
     private _marketHostCache: MarketHost | null = null;
+    /** 生活圈市場 tick 讀取府庫／錢包快照；null 表示尚未開季發薪（市場暫不成交）。 */
+    public get economySlice(): EconomySaveSlice | null { return this._economy; }
+    /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
+    public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -6082,7 +6086,11 @@ export class GameSession implements AcademyRecordPort {
         }
         const service = new OfflineMissionService(data, this._missionHost(), snapshot, this._missionSeedNow());
         this._missionService = service;
-        if (service.ensureBoards()) changed = true;
+        // 讀回的 v2 存檔照原樣還原，不補板：板子的補充只在換季結算（refill）與新局／舊檔遷移時發生，
+        // 否則派出任務後讀檔會多冒出一張任務卡，與存檔前的牆不一致
+        if (!snapshot || changed) {
+            if (service.ensureBoards()) changed = true;
+        }
         return changed || !snapshot;
     }
 
@@ -7333,13 +7341,11 @@ export class GameSession implements AcademyRecordPort {
         return this._lifeEncounter;
     }
 
-    /** 玩家選完偶遇選項後呼叫：好感進友誼服務、銀兩進家族帳本；銀兩不夠時整件不生效。 */
-    public settleLifeEncounter(outcome: EncounterOutcome): EncounterSettleResult {
-        const result = settleEncounterOutcome(outcome, {
+    /** 玩家選完偶遇選項後呼叫：好感進友誼服務、銀兩走呼叫端給的錢包埠（wallet.* 命令）；銀兩不夠時整件不生效。 */
+    public async settleLifeEncounter(outcome: EncounterOutcome, silver: EncounterSilverPort): Promise<EncounterSettleResult> {
+        const result = await settleEncounterOutcome(outcome, {
             addFriendship: (generalId, delta, reason) => { FriendshipService.getInstance().add(generalId, delta, reason); },
-            silverBalance: () => this.silverLedger.silverBalance(),
-            spendSilver: (amount) => this.silverLedger.spendSilver(amount),
-            creditSilver: (amount) => this.silverLedger.creditSilver(amount),
+            ...silver,
         });
         if (result.ok && result.friendship !== 0 && this._autoSave && this._save) void this.save();
         return result;
@@ -7966,7 +7972,11 @@ export class GameSession implements AcademyRecordPort {
             config,
             rollOf,
         });
-        this._economy = result.economy;
+        this._economy = {
+            ...result.economy,
+            ...(economyBefore.marketListings ? { marketListings: economyBefore.marketListings } : {}),
+            ...(economyBefore.marketRecords ? { marketRecords: economyBefore.marketRecords } : {}),
+        };
         // 清貧共苦係數：府庫不足發薪（hardTimes）時練習效率打折；下一季發足即解除（不改欠薪忠誠規則）
         const poorParams = parsePoorShareParams(poorShareData);
         // 府庫不足即有人欠薪（與 runSeasonPayroll 的 hardTimes 定義相同）
@@ -9388,6 +9398,18 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        await this.applySnapshot(snapshot);
+        if (this._requireSave().lastLoadRecoveredFromBackup()) {
+            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+        }
+        return true;
+    }
+
+    /**
+     * 把一份存檔快照套用到記憶體（讀檔與線上同步衝突取代共用）。不從後端讀取；
+     * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+     */
+    public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
         this._preLifespanRoster = null;
@@ -9545,10 +9567,6 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     private async _commitDeck(): Promise<void> {

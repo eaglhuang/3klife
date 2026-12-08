@@ -107,5 +107,30 @@ export function createLifeSkillWorksSuite(): TestSuite {
         }
     });
 
+    suite.test('TC-LIFE-15 JSON 驗證：50 項技能各 4 階、作品 id 不重複、每件都有說明鍵、四語名稱與說明鍵齊全且不含禁用詞', () => {
+        const langs = ['zh-TW', 'zh-CN', 'en', 'ja'];
+        const parts = langs.map(l => JSON.parse(fs.readFileSync(path.join(DATA, '..', 'i18n', 'parts', `T12.${l}.json`), 'utf8')));
+        const ids = new Set<string>();
+        assert.equals(52, catalog.skills.length, '技能數應為 52');
+        for (const sk of catalog.skills) {
+            const e = works.skills[sk.id];
+            assert.isTrue(!!e, `缺作品表：${sk.id}`);
+            assert.equals(4, e.works.length, `作品須為 4 階：${sk.id}`);
+            e.works.forEach((w: { tier: number; id: string; nameKey: string; descKey?: string; basePrice: number }, i: number) => {
+                assert.equals(i + 1, w.tier);
+                assert.isTrue(!ids.has(w.id), `作品 id 重複：${w.id}`);
+                ids.add(w.id);
+                assert.equals(`${w.nameKey}.desc`, w.descKey, `說明鍵缺漏：${w.id}`);
+                parts.forEach(p => {
+                    assert.isTrue(typeof p[w.nameKey] === 'string' && p[w.nameKey].length > 0, `缺四語名稱：${w.nameKey}`);
+                    assert.isTrue(typeof p[w.descKey as string] === 'string' && p[w.descKey as string].length > 0, `缺四語說明：${w.descKey}`);
+                });
+                for (const p of parts) assert.isFalse(BANNED.test(p[w.descKey as string]), `說明含禁用詞：${w.descKey}`);
+                if (i > 0) assert.isTrue(w.basePrice > e.works[i - 1].basePrice, `價格須遞增：${w.id}`);
+            });
+        }
+        assert.equals(208, ids.size, '作品總數應為 208');
+    });
+
     return suite;
 }

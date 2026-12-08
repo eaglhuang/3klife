@@ -29,14 +29,14 @@ function fakeSink(balance: number): EncounterSettleSink & { calls: string[]; fri
         get calls() { return state.calls; },
         get friendships() { return state.friendships; },
         addFriendship(generalId, delta, reason) { state.calls.push('friendship'); state.friendships.push([generalId, delta, reason]); },
-        silverBalance() { return state.balance; },
-        spendSilver(amount) {
+        async silverBalance() { return state.balance; },
+        async payOutSilver(amount) {
             state.calls.push('spend');
             if (state.balance < amount) return false;
             state.balance -= amount;
             return true;
         },
-        creditSilver(amount) { state.calls.push('credit'); state.balance += amount; },
+        async payInSilver(amount) { state.calls.push('credit'); state.balance += amount; },
     };
 }
 
@@ -49,41 +49,41 @@ function sessionOn(adapter: MemoryStorageAdapter, seed: number): GameSession {
 export function createLifeEncounterSettlementSuite(): TestSuite {
     const suite = new TestSuite('LifeEncounterSettlement (PROG-2-10846)');
 
-    suite.test('好感與銀兩正常套用，回傳實際變化量', () => {
+    suite.test('好感與銀兩正常套用，回傳實際變化量', async () => {
         const sink = fakeSink(100);
-        const result = settleEncounterOutcome(outcome(3, 15), sink);
+        const result = await settleEncounterOutcome(outcome(3, 15), sink);
         assert.equals(true, result.ok);
         assert.equals(3, (result as { friendship: number }).friendship);
         assert.equals(15, (result as { silver: number }).silver);
-        assert.equals(115, sink.silverBalance());
+        assert.equals(115, await sink.silverBalance());
         assert.equals('zhang-fei', sink.friendships[0][0]);
         assert.equals(3, sink.friendships[0][1]);
         assert.equals(ENCOUNTER_FRIENDSHIP_REASON, sink.friendships[0][2]);
     });
 
-    suite.test('扣銀兩：餘額足夠時扣掉並套用好感', () => {
+    suite.test('扣銀兩：餘額足夠時扣掉並套用好感', async () => {
         const sink = fakeSink(30);
-        const result = settleEncounterOutcome(outcome(2, -10), sink);
+        const result = await settleEncounterOutcome(outcome(2, -10), sink);
         assert.equals(true, result.ok);
-        assert.equals(20, sink.silverBalance());
+        assert.equals(20, await sink.silverBalance());
         assert.equals(1, sink.friendships.length);
     });
 
-    suite.test('銀兩不夠扣時整件不生效：不扣錢、不加好感', () => {
+    suite.test('銀兩不夠扣時整件不生效：不扣錢、不加好感', async () => {
         const sink = fakeSink(5);
-        const result = settleEncounterOutcome(outcome(2, -10), sink);
+        const result = await settleEncounterOutcome(outcome(2, -10), sink);
         assert.equals(false, result.ok);
         assert.equals('silver-low', (result as { reason: string }).reason);
-        assert.equals(5, sink.silverBalance());
+        assert.equals(5, await sink.silverBalance());
         assert.equals(0, sink.friendships.length);
     });
 
-    suite.test('只有好感或零效果的選項也能套用', () => {
+    suite.test('只有好感或零效果的選項也能套用', async () => {
         const sink = fakeSink(0);
-        const r0 = settleEncounterOutcome(outcome(), sink);
+        const r0 = await settleEncounterOutcome(outcome(), sink);
         assert.equals(true, r0.ok);
         assert.equals(0, sink.friendships.length);
-        const r1 = settleEncounterOutcome(outcome(-2), sink);
+        const r1 = await settleEncounterOutcome(outcome(-2), sink);
         assert.equals(true, r1.ok);
         assert.equals(-2, sink.friendships[0][1]);
     });
@@ -150,7 +150,11 @@ export function createLifeEncounterSettlementSuite(): TestSuite {
         assert.isTrue(await restored.load());
         assert.equals('pending', restored.lifeEncounterModel.blockedReason('mil_barracks'));
         const choice = view!.choices[0].id;
-        const settled = restored.settleLifeEncounter(restored.lifeEncounterModel.choose(choice) as EncounterOutcome);
+        const settled = await restored.settleLifeEncounter(restored.lifeEncounterModel.choose(choice) as EncounterOutcome, {
+            silverBalance: async () => restored.silverLedger.silverBalance(),
+            payOutSilver: async (amount) => restored.silverLedger.spendSilver(amount),
+            payInSilver: async (amount) => { restored.silverLedger.creditSilver(amount); },
+        });
         assert.equals(true, settled.ok);
         assert.equals('exhausted', restored.lifeEncounterModel.blockedReason('mil_barracks'));
     });

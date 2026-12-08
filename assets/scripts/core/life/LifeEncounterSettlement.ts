@@ -2,7 +2,7 @@
 /**
  * LifeEncounterSettlement — 地點偶遇結果套用、存檔欄位讀回、行情種子（純邏輯，不 import cc）
  *
- * 好感走既有 FriendshipService.add；銀兩走家族銀兩帳本（SilverLedger）。
+ * 好感走既有 FriendshipService.add；銀兩由呼叫端接 wallet.* 命令（共通 API），這裡不直接碰帳本。
  * 銀兩不夠扣時整件不生效（同家族銀兩的規則），由呼叫端決定如何告知玩家。
  * 同一地點同季只能遇一次：次數由 LifeEncounterModel 的 usedBySeason 擋住，存檔欄位是它的序列化結果。
  */
@@ -19,22 +19,25 @@ export const ENCOUNTER_FRIENDSHIP_REASON = 'life-encounter';
 
 export interface EncounterSettleSink {
     addFriendship(generalId: string, delta: number, reason: string): void;
-    silverBalance(): number;
-    spendSilver(amount: number): boolean;
-    creditSilver(amount: number): void;
+    silverBalance(): Promise<number>;
+    payOutSilver(amount: number): Promise<boolean>;
+    payInSilver(amount: number): Promise<void>;
 }
+
+/** 銀兩部分的錢包埠：由呼叫端接 wallet.balance／wallet.spend／wallet.earn 命令 */
+export type EncounterSilverPort = Omit<EncounterSettleSink, 'addFriendship'>;
 
 export type EncounterSettleResult =
     | { readonly ok: true; readonly friendship: number; readonly silver: number }
     | { readonly ok: false; readonly reason: 'silver-low' };
 
 /** 套用一次偶遇的效果：銀兩不夠扣時整件不生效；成功回傳實際套用的好感與銀兩變化。 */
-export function settleEncounterOutcome(outcome: EncounterOutcome, sink: EncounterSettleSink): EncounterSettleResult {
+export async function settleEncounterOutcome(outcome: EncounterOutcome, sink: EncounterSettleSink): Promise<EncounterSettleResult> {
     const friendship = outcome.effect.friendship ?? 0;
     const silver = outcome.effect.silver ?? 0;
-    if (silver < 0 && sink.silverBalance() < -silver) return { ok: false, reason: 'silver-low' };
-    if (silver < 0 && !sink.spendSilver(-silver)) return { ok: false, reason: 'silver-low' };
-    if (silver > 0) sink.creditSilver(silver);
+    if (silver < 0 && (await sink.silverBalance()) < -silver) return { ok: false, reason: 'silver-low' };
+    if (silver < 0 && !(await sink.payOutSilver(-silver))) return { ok: false, reason: 'silver-low' };
+    if (silver > 0) await sink.payInSilver(silver);
     if (friendship !== 0) sink.addFriendship(outcome.generalId, friendship, ENCOUNTER_FRIENDSHIP_REASON);
     return { ok: true, friendship, silver };
 }
