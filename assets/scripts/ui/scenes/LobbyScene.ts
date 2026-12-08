@@ -141,6 +141,7 @@ import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRa
 import { startFunLobbyDirector } from '../fun/FunLobbyDirector';
 import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
+import { DomesticOutcomeView } from '../components/DomesticOutcomeView';
 import {
     DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine,
     type SeasonNewsRules,
@@ -6133,6 +6134,8 @@ export class LobbyScene extends Component {
     private readonly _hallReportStack = new HallMissionReportStack();
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
+    /** 內政成果演出（PROG-2-11293）：派將入帳後播插圖＋數字飄字＋光暈，節點重用 */
+    private readonly _domesticOutcome = new DomesticOutcomeView();
     private _seasonNewsRules: SeasonNewsRules = DEFAULT_SEASON_NEWS_RULES;
 
     /** 任務回報／派出台詞：先問台詞系統（本機快取或中台，限時），不通就用本機預設（i18n），玩家看不出差別 */
@@ -6577,6 +6580,8 @@ export class LobbyScene extends Component {
     private async _onClickDomesticTask(domestic: DomesticPanelController, taskId: DomesticTaskId): Promise<void> {
         try {
             await domestic.choose(taskId);
+            const cue = domestic.takeOutcomeCue();
+            if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '內政任務失敗', duration: 2.5 });
