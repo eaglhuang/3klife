@@ -1,9 +1,9 @@
 // @spec-source → 學府培育機制拆解_賽馬娘對照.md §4 P2「學堂等級」（提案數字，PM 暫定 12/07）
 /**
- * AcademyFacilityBonus — 學堂等級 → 訓練收益加成（純函式，不依賴 cc，尚未接入 AcademyTrainingEngine）。
+ * AcademyFacilityBonus — 學堂等級 → 訓練收益加成（純函式，不依賴 cc；AcademyTrainingEngine 以快照的 facilityLevel 套用）。
  *
  * 每升一級加的百分比寫在 assets/resources/data/academy-facility-bonus.json（PM 暫定 12/07，可翻案），
- * 這裡只做查表與計算。等級上限沿用 AcademyFacilityLevel 的 FACILITY_MAX_LEVEL。
+ * 這裡只做查表與計算。學堂為單一等級（PM 裁決 12/07），等級上限沿用 AcademyFacilityLevel 的 FACILITY_MAX_LEVEL。
  * 等級非整數或超出 0 ～ FACILITY_MAX_LEVEL 一律丟錯，不靜默夾住。
  */
 import bonusJson from '../../../../resources/data/academy-facility-bonus.json';
@@ -42,13 +42,13 @@ export function facilityBonusPct(level: number): number {
  * 套用學堂加成後的訓練收益：baseGain × (1 + 加成%)，四捨五入到整數。
  * 計算寫成 baseGain × (100 + 加成%) ÷ 100，避免浮點誤差讓 .5 的結果落到錯的一側。
  * 四捨五入的精度說明：只保證整數 baseGain 的 .5 進位正確；非整數 baseGain 的誤差可接受，不另做處理。
- * baseGain 必須為有限且不為負的數字，否則丟錯；level 規則同 facilityBonusPct。
+ * baseGain 必須為有限且不為負的數字，否則丟錯；facilityLevel 規則同 facilityBonusPct。
  */
-export function facilityBonusForTraining(levelOfSubject: number, baseGain: number): number {
-    assertValidLevel(levelOfSubject, 'facilityBonusForTraining');
+export function facilityBonusForTraining(facilityLevel: number, baseGain: number): number {
+    assertValidLevel(facilityLevel, 'facilityBonusForTraining');
     if (!Number.isFinite(baseGain) || baseGain < 0) {
         throw new Error(`facilityBonusForTraining：baseGain 必須為有限且不為負的數字，收到 ${baseGain}`);
     }
-    const pct = facilityBonusPct(levelOfSubject);
+    const pct = facilityBonusPct(facilityLevel);
     return Math.round((baseGain * (100 + pct)) / 100);
 }

@@ -29,7 +29,7 @@ const TRAIN_INT: AcademyActionPayload = { actionType: 'TRAIN', targetStat: 'int'
 /** 把快照轉成「舊版存檔」：拿掉 P2 新欄位。 */
 function legacyOf(snapshot: AcademyStateSnapshot): AcademyStateSnapshot {
     const copy = JSON.parse(JSON.stringify(snapshot)) as Record<string, unknown>;
-    for (const key of ['facilityLevel', 'seasonTrainTurns', 'quickLearn', 'talentAwaken', 'opportunitySkill', 'academyPoints', 'academyFatigue']) {
+    for (const key of ['facilityLevel', 'facilityProgressTurns', 'seasonTrainTurns', 'quickLearn', 'talentAwaken', 'opportunitySkill', 'academyPoints', 'academyFatigue']) {
         delete copy[key];
     }
     return copy as unknown as AcademyStateSnapshot;
@@ -92,7 +92,7 @@ export function createAcademyP2EngineSaveSuite(): TestSuite {
         }, FALLBACK_TIME);
         assert.isTrue(record !== null, '舊檔仍可讀回');
         const c = record!.committed as unknown as Record<string, unknown>;
-        for (const key of ['facilityLevel', 'seasonTrainTurns', 'quickLearn', 'talentAwaken', 'opportunitySkill', 'academyPoints', 'academyFatigue']) {
+        for (const key of ['facilityLevel', 'facilityProgressTurns', 'seasonTrainTurns', 'quickLearn', 'talentAwaken', 'opportunitySkill', 'academyPoints', 'academyFatigue']) {
             assert.isTrue(!(key in c), `${key} 不得被補進舊檔`);
         }
     });
@@ -107,6 +107,7 @@ export function createAcademyP2EngineSaveSuite(): TestSuite {
     suite.test('存檔壞值：學堂等級越界、季回合為負、帳本對不上時回預設，不拖垮整份紀錄', () => {
         const base = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
         base.facilityLevel = 9;
+        base.facilityProgressTurns = 4;
         base.seasonTrainTurns = -3;
         base.academyPoints = { balance: 99, earned: 2, spent: 0 };
         base.talentAwaken = { awakenings: 'many' };
@@ -114,16 +115,18 @@ export function createAcademyP2EngineSaveSuite(): TestSuite {
         assert.isTrue(record !== null, '整份紀錄仍可讀回');
         const c = record!.committed as unknown as Record<string, unknown>;
         assert.isTrue(!('facilityLevel' in c), '越界等級移除，視為無加成');
+        assert.isTrue(!('facilityProgressTurns' in c), '進度達門檻（4）即越界，移除視為 0');
         assert.isTrue(!('seasonTrainTurns' in c), '負數移除');
         assert.equals(0, readAcademyPoints(c.academyPoints).balance, '對不上的帳本回空');
         assert.equals(0, (c.talentAwaken as { awakenings: number }).awakenings, '壞覺醒次數回 0');
     });
 
     suite.test('存檔往返：新欄位寫入後 JSON 存取讀回數值不變', () => {
-        const base = { ...createAcademySnapshot(ADMISSION), facilityLevel: 3, seasonTrainTurns: 4 };
+        const base = { ...createAcademySnapshot(ADMISSION), facilityLevel: 3, facilityProgressTurns: 2, seasonTrainTurns: 4 };
         const record = normalizeAcademyRecord({ committed: base, before: null, action: null, acknowledged: true }, FALLBACK_TIME);
         const again = normalizeAcademyRecord(JSON.parse(JSON.stringify(record)), FALLBACK_TIME);
         assert.equals(3, again!.committed.facilityLevel, '學堂等級 3');
+        assert.equals(2, again!.committed.facilityProgressTurns, '學堂進度 2');
         assert.equals(4, again!.committed.seasonTrainTurns, '季訓練回合 4');
     });
 

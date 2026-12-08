@@ -126,8 +126,10 @@ export interface AcademyStateSnapshot {
     academyPoints?: AcademySkillPointLedger;
     /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
     academyFatigue?: AcademyFatigueState;
-    /** 學堂等級 0～FACILITY_MAX_LEVEL，乘入訓練收益（AcademyFacilityBonus，PROG-2-11044）；缺值視為 0 級、無加成 */
+    /** 學堂等級 0～FACILITY_MAX_LEVEL，乘入訓練收益（AcademyFacilityBonus，PROG-2-11044）；缺值視為 0 級、無加成；升級來源見 AcademyFacilityLevel（PROG-2-11052） */
     facilityLevel?: number;
+    /** 距下一級已累積的學堂科目訓練回合數 0～TURNS_PER_FACILITY_LEVEL-1（PROG-2-11052）；缺值為 0 */
+    facilityProgressTurns?: number;
     /** 本季已完成的訓練回合數，季末結算天賦覺醒用（PROG-2-11044）；缺值為 0，季末歸零 */
     seasonTrainTurns?: number;
     /** 速學 → 敏學狀態（PROG-2-11044）；缺值為初始狀態，見 readQuickLearnTrait */

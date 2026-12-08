@@ -1,74 +1,76 @@
-// @spec-source → 學府培育機制拆解_賽馬娘對照.md §4 P1「夏訓／避暑講學」與 P2「學堂等級（練 4 回合升一級）」（提案數字，待 PM 確認）
+// @spec-source → 學府培育機制拆解_賽馬娘對照.md §4 P1「夏訓／避暑講學」與 P2「學堂等級（練 4 回合升一級）」；PM 裁決 12/07（學府題目裁決落地_1207.md 第二節）
 /**
  * AcademyFacilityLevel — 學堂等級與夏訓（純邏輯，不依賴 cc）。
  *
- * 提案數字（待 PM 確認，確認後再搬進 JSON）：
- * - 學堂最高 5 級。
- * - 每累積 4 回合的學堂相關訓練升一級，升級後進度歸零。
- * - 夏訓：一季內把所有學堂直接設為 5 級，每季只能觸發一次。
+ * PM 暫定裁決（12/07，可翻案）：
+ * - 全學府只有一個學堂，等級不分科（單一等級＋單一進度計數）。
+ * - 每累積 4 回合的學堂科目訓練升一級，升級後進度歸零；上限 5 級。
+ * - 學堂科目先只計讀書、算術（FACILITY_SUBJECT_STATS）。
+ * - 夏訓：本檔只保留「一季設為 5 級」的純函式；觸發入口待學府頁排版時另開卡（PROG-2-11078）。
  *
  * 季序沿用 AcademyGrowthRules 的 seasonIndexOf（每季 9 回合，第 1、10、19、28 回合起算），不在這裡另訂。
  * 所有函式都是純函式：回傳新物件，不修改傳入的 state 與 usedSeasons。
  */
 import { seasonIndexOf } from './AcademyGrowthRules';
+import type { AcademyStatKey } from './AcademyTypes';
 
-/** 學堂最高等級（提案，待 PM 確認） */
+/** 學堂最高等級（PM 暫定 12/07，數值沿用卡內暫定值） */
 export const FACILITY_MAX_LEVEL = 5;
 
-/** 每升一級需要累積的學堂訓練回合數（提案，待 PM 確認） */
+/** 每升一級需要累積的學堂訓練回合數（PM 暫定 12/07，數值沿用卡內暫定值） */
 export const TURNS_PER_FACILITY_LEVEL = 4;
 
-export interface FacilityProgress {
-    /** 目前等級，0 ～ FACILITY_MAX_LEVEL */
+/**
+ * 學堂科目對應的五維（PM 裁決 12/07 第 1、4 項：科目對應沿用現有表，不另立映射）。
+ * - 讀書 → 智力（int）：對應子嗣十歲規格「治學」專長→智力
+ * - 算術 → 政治（pol）：對應子嗣十歲規格「算術」專長→政治
+ * 「讀書」與「治學」的對應為依名稱推定，待 PM 確認。
+ */
+export const FACILITY_SUBJECT_STATS: readonly AcademyStatKey[] = ['int', 'pol'];
+
+/** 單一學堂的等級與進度 */
+export interface FacilityLevelState {
+    /** 學堂等級，0 ～ FACILITY_MAX_LEVEL */
     level: number;
-    /** 距離下一級已累積的回合數，0 ～ TURNS_PER_FACILITY_LEVEL - 1 */
+    /** 距離下一級已累積的學堂訓練回合數，0 ～ TURNS_PER_FACILITY_LEVEL - 1 */
     progressTurns: number;
 }
 
-/** 學堂 id → 等級與進度 */
-export type AcademyFacilityState = Readonly<Record<string, FacilityProgress>>;
-
 export type SummerTrainingResult =
-    | { ok: true; state: AcademyFacilityState; usedSeasons: number[] }
-    | { ok: false; reason: string; state: AcademyFacilityState; usedSeasons: number[] };
+    | { ok: true; state: FacilityLevelState; usedSeasons: number[] }
+    | { ok: false; reason: string; state: FacilityLevelState; usedSeasons: number[] };
 
-/** 建立初始狀態：每個學堂 0 級、進度 0。 */
-export function createFacilityState(facilityIds: readonly string[]): AcademyFacilityState {
-    const state: Record<string, FacilityProgress> = {};
-    for (const id of facilityIds) {
-        state[id] = { level: 0, progressTurns: 0 };
-    }
-    return state;
+/** 建立初始狀態：0 級、進度 0。 */
+export function createFacilityLevelState(): FacilityLevelState {
+    return { level: 0, progressTurns: 0 };
+}
+
+/** 該訓練科目是否計入學堂進度（讀書、算術）。 */
+export function isFacilitySubject(stat: AcademyStatKey): boolean {
+    return FACILITY_SUBJECT_STATS.indexOf(stat) >= 0;
 }
 
 /**
- * 該學堂的一回合訓練：進度 +1，滿 TURNS_PER_FACILITY_LEVEL 且未達上限就升一級並歸零進度。
- * 已達上限的學堂不再累積進度（維持 0）。學堂 id 不存在時丟錯，避免靜默吃掉錯誤的 id。
+ * 一回合學堂科目訓練：進度 +1，滿 TURNS_PER_FACILITY_LEVEL 且未達上限就升一級並歸零進度。
+ * 已達上限時不再累積進度（維持 0）。
  */
-export function recordTraining(state: AcademyFacilityState, facilityId: string): AcademyFacilityState {
-    const current = state[facilityId];
-    if (!current) {
-        throw new Error(`recordTraining：未知學堂 ${facilityId}`);
+export function recordTraining(state: FacilityLevelState): FacilityLevelState {
+    if (state.level >= FACILITY_MAX_LEVEL) {
+        return { level: FACILITY_MAX_LEVEL, progressTurns: 0 };
     }
-
-    const next: FacilityProgress = { ...current };
-    if (next.level < FACILITY_MAX_LEVEL) {
-        next.progressTurns += 1;
-        if (next.progressTurns >= TURNS_PER_FACILITY_LEVEL) {
-            next.level = Math.min(FACILITY_MAX_LEVEL, next.level + 1);
-            next.progressTurns = 0;
-        }
+    const progressTurns = state.progressTurns + 1;
+    if (progressTurns >= TURNS_PER_FACILITY_LEVEL) {
+        return { level: state.level + 1, progressTurns: 0 };
     }
-
-    return { ...state, [facilityId]: next };
+    return { level: state.level, progressTurns };
 }
 
 /**
- * 夏訓（避暑講學）：一季內把所有學堂直接設為最高等級，進度歸零。
+ * 夏訓（避暑講學）：一季內把學堂直接設為最高等級，進度歸零。
  * 同一季（seasonIndex）已用過則回傳 ok:false，狀態不變。
  */
 export function summerTraining(
-    state: AcademyFacilityState,
+    state: FacilityLevelState,
     seasonIndex: number,
     usedSeasons: readonly number[],
 ): SummerTrainingResult {
@@ -80,17 +82,16 @@ export function summerTraining(
         return {
             ok: false,
             reason: `第 ${seasonIndex} 季已使用過夏訓，每季只能觸發一次`,
-            state,
+            state: { ...state },
             usedSeasons: [...usedSeasons],
         };
     }
 
-    const next: Record<string, FacilityProgress> = {};
-    for (const id of Object.keys(state)) {
-        next[id] = { level: FACILITY_MAX_LEVEL, progressTurns: 0 };
-    }
-
-    return { ok: true, state: next, usedSeasons: [...usedSeasons, seasonIndex] };
+    return {
+        ok: true,
+        state: { level: FACILITY_MAX_LEVEL, progressTurns: 0 },
+        usedSeasons: [...usedSeasons, seasonIndex],
+    };
 }
 
 /**

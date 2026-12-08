@@ -21,7 +21,7 @@ import { readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
-import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
+import { FACILITY_MAX_LEVEL, TURNS_PER_FACILITY_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
@@ -85,6 +85,14 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
             state.facilityLevel = level;
         } else {
             delete state.facilityLevel;
+        }
+    }
+    if (state.facilityProgressTurns !== undefined) {
+        const progress = state.facilityProgressTurns;
+        if (typeof progress === 'number' && Number.isInteger(progress) && progress >= 0 && progress < TURNS_PER_FACILITY_LEVEL) {
+            state.facilityProgressTurns = progress;
+        } else {
+            delete state.facilityProgressTurns;
         }
     }
     if (state.seasonTrainTurns !== undefined) {

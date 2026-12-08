@@ -24,6 +24,7 @@ import {
     seasonIndexOf,
 } from './AcademyGrowthRules';
 import { facilityBonusForTraining } from './AcademyFacilityBonus';
+import { isFacilitySubject, recordTraining } from './AcademyFacilityLevel';
 import { readTalentAwakenState, rollTalentAwaken } from './AcademyTalentAwaken';
 import {
     ACADEMY_CONTROL_EFFICIENCY_PCT,
@@ -211,6 +212,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     if (action.actionType === 'TRAIN') {
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
         const outcome = applyTrain(state, action.targetStat, rng, gimmick);
+        advanceFacilityProgress(state, action.targetStat);
         state.seasonTrainTurns = (state.seasonTrainTurns ?? 0) + 1;
         resonance = outcome.resonance;
         state.lastTrainMentorEffect = outcome.mentor;
@@ -281,6 +283,17 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         mentor,
         failed,
     };
+}
+
+/**
+ * 學堂進度（PROG-2-11052）：讀書、算術這類學堂科目的 TRAIN 回合計入進度（失敗也算一回合），
+ * 滿 4 回合升一級、上限 5。必須在 applyTrain 之後呼叫，讓本回合收益仍用訓練前的等級。不消耗 RNG 步數。
+ */
+function advanceFacilityProgress(state: AcademyStateSnapshot, target: AcademyStatKey): void {
+    if (!isFacilitySubject(target)) return;
+    const next = recordTraining({ level: state.facilityLevel ?? 0, progressTurns: state.facilityProgressTurns ?? 0 });
+    state.facilityLevel = next.level;
+    state.facilityProgressTurns = next.progressTurns;
 }
 
 function midtermPolicyPct(state: AcademyStateSnapshot, target: AcademyStatKey): number {
