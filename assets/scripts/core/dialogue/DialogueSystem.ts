@@ -18,12 +18,14 @@ import genericLifeSkillLines from '../../../resources/data/life-skill-lines-gene
 import { LifeSkillLineService } from './LifeSkillLineService';
 import type { GenericLifeSkillLines } from './LifeSkillLineService';
 import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
+import { LobbyLineService } from './LobbyLineService';
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
     private _requester: DialogueRequester | null = null;
     private _unsubscribe: (() => void) | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
+    private _lobbyLines: LobbyLineService | null = null;
     public readonly log = new DialogueEventLog();
 
     /** 載入規則檔（data/dialogue-mood-rules.json 原始內容）；壞資料視為未載入，之後的請求一律不送 */
@@ -97,6 +99,20 @@ export class DialogueSystem {
     }
 
     /** 背景向中台補句（快取已滿或參數不齊時什麼都不做），供「下次點擊才用」的觸發點 */
+    /**
+     * 大廳武將小人情境台詞來源（PROG-2-11230）：greet／idle／happy／tired／gift_thanks，情境檔第一次需要才載入。
+     * locale 同 lifeSkillLineSource，由呼叫端提供目前語系。
+     */
+    public lobbyLineSource(locale: () => string): LobbyLineService {
+        if (!this._lobbyLines) {
+            this._lobbyLines = new LobbyLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._lobbyLines;
+    }
+
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
         this._requester?.prefetch({ generalId, contextKey, ...(scene ? { scene } : {}) });
     }
@@ -104,6 +120,8 @@ export class DialogueSystem {
     public dispose(): void {
         this._lifeSkillLines?.releaseAll();
         this._lifeSkillLines = null;
+        this._lobbyLines?.releaseAll();
+        this._lobbyLines = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;
