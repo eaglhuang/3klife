@@ -1198,20 +1198,28 @@ export class UnitRenderer extends Component {
       ? originalScale.clone()
       : new Vec3(originalScale.x * 1.05, originalScale.y * 1.03, originalScale.z * 1.05);
 
-    Tween.stopAllByTarget(pulseNode);
     tween(spinNode)
       .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, { eulerAngles: spunEuler }, { easing: "quadInOut" })
       .start();
-    tween(pulseNode)
-      .parallel(
-        tween<Node>()
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { position: liftPos }, { easing: "quadOut" })
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { position: originalPos }, { easing: "quadIn" }),
-        tween<Node>()
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { scale: pulseScale }, { easing: "quadOut" })
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { scale: originalScale }, { easing: "quadIn" }),
-      )
-      .start();
+
+    // PROG-2-11110：有 Spine 的單位 visualNode 是隱藏的，它上面的 tween 不前進，脈衝等於沒播。
+    // Spine 單位改由 SpineUnitOverlay 每幀併入位置與縮放；抬升＝一格寬的 8%，與 3D 後備的 unitHeight×0.08 同一個比例意圖。
+    const unit = this.findUnitById(defenderId);
+    const cellPx = unit ? this.hitShakeAmplitudePx(unit.lane, unit.depth) / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio : 0;
+    const spinePulsed = this.spineUnits.boundaryPulse(defenderId, BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, cellPx * 0.08, loadReduceMotionPref() ? 0 : 0.05);
+    if (!spinePulsed) {
+      Tween.stopAllByTarget(pulseNode);
+      tween(pulseNode)
+        .parallel(
+          tween<Node>()
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { position: liftPos }, { easing: "quadOut" })
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { position: originalPos }, { easing: "quadIn" }),
+          tween<Node>()
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { scale: pulseScale }, { easing: "quadOut" })
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { scale: originalScale }, { easing: "quadIn" }),
+        )
+        .start();
+    }
 
     await this.waitSeconds(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec);
   }
