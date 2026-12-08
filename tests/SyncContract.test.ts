@@ -125,15 +125,16 @@ export function createSyncContractSuite() {
         assert.equals(player().Last_Sync_Hash, sync.getAnchorHash());
     });
 
-    suite.test('/sync/delta 錨點不符回 409 時不覆蓋伺服器存檔', async () => {
+    suite.test('/sync/delta 錨點不符回 409：不盲目覆蓋，拉取最新存檔後把本機 delta 重套上去（細節見 SyncConflictPull）', async () => {
         (globalThis as any).fetch = realFetch;
-        const before = JSON.stringify(player().Save_Snapshot);
         const serverAnchor = 'ANCHOR_FROM_OTHER_DEVICE';
         player().Last_Sync_Hash = serverAnchor;
-        await sync.syncDelta({ discoveryLevel: 2 }, { discoveryLevel: 3 });
-        assert.equals(before, JSON.stringify(player().Save_Snapshot), '衝突時不得以全量覆蓋快照');
-        assert.equals(serverAnchor, player().Last_Sync_Hash, '伺服器錨點不應被改動');
-        player().Last_Sync_Hash = sync.getAnchorHash(); // 還原供後續測試
+        const serverBefore = player().Save_Snapshot as { roster: unknown };
+        const outcome = await sync.syncDelta({ discoveryLevel: 2 }, { discoveryLevel: 3 });
+        assert.equals('merged', outcome.status, '衝突應以拉取＋重套收斂');
+        assert.equals(JSON.stringify({ discoveryLevel: 3, roster: serverBefore.roster }), JSON.stringify(player().Save_Snapshot), '伺服器版為底，只套上本機變更的欄位');
+        assert.notEquals(serverAnchor, player().Last_Sync_Hash, '重送成功後錨點前進');
+        assert.equals(player().Last_Sync_Hash, sync.getAnchorHash(), '客戶端錨點與伺服器一致');
     });
 
     suite.test('/sync/full：baseHash 不符回 409 且不覆蓋；非白名單欄位回 400；正常通過', async () => {

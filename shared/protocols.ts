@@ -63,6 +63,18 @@ export interface FullSyncRequest extends SyncEndpointRequestBase {
     saveData: unknown;
 }
 
+/** POST /sync/pull：拉取伺服器最新存檔（409 衝突後的恢復路徑）；不改動伺服器資料、不輪換金鑰 */
+export type PullSyncRequest = SyncEndpointRequestBase;
+
+/** /sync/pull 的回應：snapshot 為伺服器目前的完整存檔，anchorHash 為客戶端下一次同步要帶的 baseHash */
+export interface PullSyncResponse {
+    success: boolean;
+    snapshot?: unknown;
+    anchorHash?: string;
+    message?: string;
+    serverTime: number;
+}
+
 /** POST /sync/actions：gzip + Base64 壓縮後的 ActionRecord[] 批次上傳 */
 export interface CompressedActionsSyncRequest extends SyncEndpointRequestBase {
     baseHash: string;
