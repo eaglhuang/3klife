@@ -87,7 +87,7 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
     byStyle: {
       slash: { clips: ['sfx_hit_blade'], volume: [0.65, 0.85] },
       thrust: { clips: ['sfx_hit_pierce'], volume: [0.65, 0.85] },
-      bow: { clips: ['sfx_hit_arrow'], volume: [0.6, 0.8] },
+      bow: { clips: ['sfx_hit_arrow_loud'], volume: [0.6, 0.8] },
       shield: { clips: ['sfx_hit_wood', 'sfx_hit_clash'], volume: [0.6, 0.8] },
       charge: { clips: ['sfx_hit_body_a', 'sfx_hit_body_b'], volume: [0.7, 0.9] },
     },
@@ -111,8 +111,8 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
     clips: {
       'unit-attack-common': ['sfx_atk_blade'],
       'unit-attack-thrust': ['sfx_atk_thrust'],
-      'unit-attack-shield': ['sfx_atk_shield'],
-      'unit-attack-bow': ['sfx_atk_bow', 'sfx_atk_arrow_whoosh'],
+      'unit-attack-shield': ['sfx_atk_shield_loud'],
+      'unit-attack-bow': ['sfx_atk_bow_loud', 'sfx_atk_arrow_whoosh_loud'],
       'unit-attack-primary': ['sfx_atk_charge'],
     },
     volume: {
@@ -142,8 +142,8 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
   pool: DEFAULT_SFX_VOICE_POOL,
   preload: [
     'cc0_hoof_single', 'hoof_gallop', 'footstep_hoof', 'skill1', 'skill7',
-    'sfx_atk_blade', 'sfx_atk_thrust', 'sfx_atk_bow', 'sfx_atk_arrow_whoosh', 'sfx_atk_shield', 'sfx_atk_charge',
-    'sfx_hit_blade', 'sfx_hit_pierce', 'sfx_hit_arrow', 'sfx_hit_clash', 'sfx_hit_wood', 'sfx_hit_body_a', 'sfx_hit_body_b',
+    'sfx_atk_blade', 'sfx_atk_thrust', 'sfx_atk_bow_loud', 'sfx_atk_arrow_whoosh_loud', 'sfx_atk_shield_loud', 'sfx_atk_charge',
+    'sfx_hit_blade', 'sfx_hit_pierce', 'sfx_hit_arrow_loud', 'sfx_hit_clash', 'sfx_hit_wood', 'sfx_hit_body_a', 'sfx_hit_body_b',
     'hit_light', 'hit_heavy', 'hit_lethal', 'cc0_block_metal_bright', 'cc0_hit_flesh', 'die', 'boom',
     'tactic_fire', 'tactic_water', 'tactic_wind', 'tactic_heal', 'tactic_haste', 'tactic_morale', 'tactic_stun',
     'tactic_splash_a', 'tactic_splash_b', 'tactic_heal_sparkle',
