@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "provisional": true,
+  "note": "最小樣本；正式資料由諸侯個性資料卡合併後覆蓋",
+  "lords": {
+    "wei": {
+      "rulerName": "曹操",
+      "axes": {
+        "aggression": 70,
+        "ambition": 85,
+        "greed": 50,
+        "honor": 45,
+        "cunning": 90,
+        "charm": 55,
+        "caution": 50
+      },
+      "favoriteActions": [
+        "scheme",
+        "intel",
+        "war"
+      ],
+      "dislikedActions": [
+        "beauty_show"
+      ],
+      "attitudeToPlayer": -30,
+      "catchphraseKey": "world.lord.wei.catchphrase"
+    },
+    "shu": {
+      "rulerName": "劉備",
+      "axes": {
+        "aggression": 30,
+        "ambition": 55,
+        "greed": 25,
+        "honor": 95,
+        "cunning": 40,
+        "charm": 40,
+        "caution": 55
+      },
+      "favoriteActions": [
+        "diplomacy",
+        "gift",
+        "summit"
+      ],
+      "dislikedActions": [
+        "assassination",
+        "scheme"
+      ],
+      "attitudeToPlayer": 20,
+      "catchphraseKey": "world.lord.shu.catchphrase"
+    },
+    "wu": {
+      "rulerName": "孫權",
+      "axes": {
+        "aggression": 75,
+        "ambition": 65,
+        "greed": 45,
+        "honor": 60,
+        "cunning": 50,
+        "charm": 60,
+        "caution": 45
+      },
+      "favoriteActions": [
+        "war",
+        "beauty_show"
+      ],
+      "dislikedActions": [
+        "domestic"
+      ],
+      "attitudeToPlayer": 20,
+      "catchphraseKey": "world.lord.wu.catchphrase"
+    }
+  }
+}

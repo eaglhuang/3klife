@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "provisional": true,
+  "note": "最小樣本（每種 kind 一筆）；正式目錄由事件目錄資料卡合併後覆蓋",
+  "events": [
+    {
+      "id": "trade_caravan",
+      "kind": "trade",
+      "headlineKey": "world.event.trade_caravan",
+      "headline": "{actor}的商隊帶著貨物來到你的城下",
+      "weight": 10,
+      "involvesPlayer": true,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "gold",
+          "delta": 50
+        }
+      ],
+      "playerChoices": [
+        {
+          "id": "buy",
+          "labelKey": "world.choice.trade_buy",
+          "label": "買下一批糧食",
+          "effects": [
+            {
+              "factionId": "player",
+              "stat": "gold",
+              "delta": -100
+            },
+            {
+              "factionId": "player",
+              "stat": "food",
+              "delta": 200
+            },
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "pass",
+          "labelKey": "world.choice.trade_pass",
+          "label": "笑著婉拒",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gift_envoy",
+      "kind": "gift",
+      "headlineKey": "world.event.gift_envoy",
+      "headline": "{actor}派使者送來一份心意",
+      "weight": 8,
+      "involvesPlayer": true,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "gold",
+          "delta": -50
+        }
+      ],
+      "playerChoices": [
+        {
+          "id": "accept",
+          "labelKey": "world.choice.gift_accept",
+          "label": "收下並道謝",
+          "effects": [
+            {
+              "factionId": "player",
+              "stat": "gold",
+              "delta": 80
+            },
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": 5
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "labelKey": "world.choice.gift_refuse",
+          "label": "客氣退回",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy_envoy",
+      "kind": "diplomacy",
+      "headlineKey": "world.event.diplomacy_envoy",
+      "headline": "{actor}與{target}互派使者，聊得很熱絡",
+      "weight": 8,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "fame",
+          "delta": 2
+        },
+        {
+          "factionId": "target",
+          "stat": "fame",
+          "delta": 1
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "summit_invite",
+      "kind": "summit",
+      "headlineKey": "world.event.summit_invite",
+      "headline": "{actor}邀你參加一場茶會，各路豪傑都到了",
+      "weight": 6,
+      "involvesPlayer": true,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "fame",
+          "delta": 2
+        }
+      ],
+      "playerChoices": [
+        {
+          "id": "attend",
+          "labelKey": "world.choice.summit_attend",
+          "label": "欣然赴會",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": 8
+            },
+            {
+              "factionId": "player",
+              "stat": "fame",
+              "delta": 5
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "labelKey": "world.choice.summit_skip",
+          "label": "推說有事",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "war_border_clash",
+      "kind": "war",
+      "headlineKey": "world.event.war_border_clash",
+      "headline": "{actor}與{target}在邊境打了一場，雙方都灰頭土臉",
+      "weight": 10,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "troops",
+          "delta": -200
+        },
+        {
+          "factionId": "target",
+          "stat": "troops",
+          "delta": -300
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "scheme_rumor",
+      "kind": "scheme",
+      "headlineKey": "world.event.scheme_rumor",
+      "headline": "{actor}放出風聲，說{target}的糧倉鬧老鼠",
+      "weight": 7,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "target",
+          "stat": "fame",
+          "delta": -3
+        },
+        {
+          "factionId": "target",
+          "stat": "troops",
+          "delta": -100
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "intel_spy",
+      "kind": "intel",
+      "headlineKey": "world.event.intel_spy",
+      "headline": "{actor}的探子在你的城外探頭探腦",
+      "weight": 7,
+      "involvesPlayer": true,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "intel",
+          "delta": 1
+        }
+      ],
+      "playerChoices": [
+        {
+          "id": "report",
+          "labelKey": "world.choice.intel_report",
+          "label": "假裝沒看到，順便送他們一碗茶",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "shoo",
+          "labelKey": "world.choice.intel_shoo",
+          "label": "把探子趕走",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assassination_prank",
+      "kind": "assassination",
+      "headlineKey": "world.event.assassination_prank",
+      "headline": "{actor}派出的刺客在{target}的牆頭睡著了，被人叫醒請走",
+      "weight": 4,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "fame",
+          "delta": -2
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "marriage_offer",
+      "kind": "marriage",
+      "headlineKey": "world.event.marriage_offer",
+      "headline": "{actor}想和你家結親，媒人已經在門口了",
+      "weight": 5,
+      "involvesPlayer": true,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "fame",
+          "delta": 1
+        }
+      ],
+      "playerChoices": [
+        {
+          "id": "accept",
+          "labelKey": "world.choice.marriage_accept",
+          "label": "答應這門親事",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": 10
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "labelKey": "world.choice.marriage_decline",
+          "label": "委婉謝絕",
+          "effects": [
+            {
+              "factionId": "actor",
+              "stat": "relation",
+              "delta": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beauty_show_gala",
+      "kind": "beauty_show",
+      "headlineKey": "world.event.beauty_show",
+      "headline": "{actor}辦了一場全國美人大會，滿城都是胭脂香",
+      "weight": 5,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "fame",
+          "delta": 3
+        },
+        {
+          "factionId": "actor",
+          "stat": "gold",
+          "delta": -40
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "disaster_flood",
+      "kind": "disaster",
+      "headlineKey": "world.event.disaster_flood",
+      "headline": "{actor}那邊下大雨，田裡成了池塘",
+      "weight": 5,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "food",
+          "delta": -150
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "unrest_riot",
+      "kind": "unrest",
+      "headlineKey": "world.event.unrest_riot",
+      "headline": "{actor}的一些鄉親聚在一起抗議稅太重，領頭的被請去喝茶",
+      "weight": 5,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "troops",
+          "delta": -100
+        },
+        {
+          "factionId": "actor",
+          "stat": "food",
+          "delta": -50
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "barbarian_raid",
+      "kind": "barbarian",
+      "headlineKey": "world.event.barbarian_raid",
+      "headline": "{actor}的蠻兵騎著大象在{target}邊境晃了一圈就走了",
+      "weight": 6,
+      "involvesPlayer": false,
+      "actors": [
+        "nanman"
+      ],
+      "effects": [
+        {
+          "factionId": "target",
+          "stat": "troops",
+          "delta": -150
+        },
+        {
+          "factionId": "actor",
+          "stat": "food",
+          "delta": 100
+        }
+      ],
+      "playerChoices": []
+    },
+    {
+      "id": "domestic_harvest",
+      "kind": "domestic",
+      "headlineKey": "world.event.domestic_harvest",
+      "headline": "{actor}今年豐收，倉庫堆得滿滿的",
+      "weight": 8,
+      "involvesPlayer": false,
+      "actors": [],
+      "effects": [
+        {
+          "factionId": "actor",
+          "stat": "food",
+          "delta": 200
+        }
+      ],
+      "playerChoices": []
+    }
+  ]
+}
