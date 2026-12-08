@@ -19932,7 +19932,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4121",
+    "id": "doc_task_4123",
+    "path": "docs/tasks/PROG-2-11121_task.md",
+    "title": "PROG-2-11121 戰敗結算修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4130",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11127.md",
     "title": "[PROG-2-11127] 虎符投入兵力規格改為實際扣兵值",
     "category": "task"
