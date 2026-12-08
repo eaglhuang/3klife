@@ -19926,7 +19926,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4111",
+    "id": "doc_task_4108",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11123.md",
+    "title": "[PROG-2-11123] 單挑音效、入口鎖定原因、單挑戰報四語（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4123",
+    "path": "docs/tasks/PROG-2-11121_task.md",
+    "title": "PROG-2-11121 戰敗結算修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4128",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11133.md",
     "title": "[PROG-2-11133] 虎符投入兵力顯示改為實際扣兵值",
     "category": "task"
