@@ -4428,5 +4428,16 @@
   "battle.weather.night": "Night",
   "battle.weather.thunder": "Thunderstorm",
   "battle.weather.snow": "Snow",
-  "battle.weather.sandstorm": "Sandstorm"
+  "battle.weather.sandstorm": "Sandstorm",
+  "ui.herowish.title": "Yearly Wish",
+  "ui.herowish.intro": "{guide}: What do you want to achieve this year? Pick one of three. Once chosen it cannot be changed; it is checked at the year-end ceremony.",
+  "ui.herowish.optionTitle": "{title} | {reward}",
+  "ui.herowish.reward": "Reward {silver} silver",
+  "ui.herowish.reqCounterMin": "{label}: at least {value}",
+  "ui.herowish.reqCounterMax": "{label}: at most {value}",
+  "ui.herowish.reqRankMax": "{label}: top {value}",
+  "ui.herowish.reqJoin": ", ",
+  "ui.herowish.picked": "This year's wish is set: {title}.",
+  "ui.herowish.alreadyPicked": "This year's wish is already set and cannot be changed.",
+  "ui.herowish.invalidChoice": "That option does not exist."
 }

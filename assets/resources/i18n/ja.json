@@ -4364,5 +4364,16 @@
   "battle.weather.night": "夜戦",
   "battle.weather.thunder": "雷雨",
   "battle.weather.snow": "雪",
-  "battle.weather.sandstorm": "砂嵐"
+  "battle.weather.sandstorm": "砂嵐",
+  "ui.herowish.title": "年間の願い",
+  "ui.herowish.intro": "{guide}：今年はどんなことを成し遂げたいですか？3つから一つ選んでください。決めたら変更できず、年末の式典で確認されます。",
+  "ui.herowish.optionTitle": "{title}｜{reward}",
+  "ui.herowish.reward": "達成報酬 銀{silver}",
+  "ui.herowish.reqCounterMin": "{label}：{value}以上",
+  "ui.herowish.reqCounterMax": "{label}：{value}以下",
+  "ui.herowish.reqRankMax": "{label}：{value}位以内",
+  "ui.herowish.reqJoin": "、",
+  "ui.herowish.picked": "今年の願いが決まりました：{title}。",
+  "ui.herowish.alreadyPicked": "今年の願いはすでに決まっており、変更できません。",
+  "ui.herowish.invalidChoice": "その選択肢はありません。"
 }
