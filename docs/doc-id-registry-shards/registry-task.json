@@ -20172,15 +20172,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4076",
-    "path": "docs/tasks/PROG-2-11041_task.md",
-    "title": "PROG-2-11041 玩家文字審查",
-    "id": "doc_task_4090",
-    "path": "docs/tasks/PROG-2-11141_task.md",
-    "title": "PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_4060",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11145.md",
     "title": "[PROG-2-11145] 生活圈接線補件",
@@ -20196,6 +20187,18 @@
     "id": "doc_task_4066",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11154.md",
     "title": "[PROG-2-11154] 雜貨鋪小玩法結果頁：品項明細、連擊與每日首次加成",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4090",
+    "path": "docs/tasks/PROG-2-11141_task.md",
+    "title": "PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4145",
+    "path": "docs/tasks/PROG-2-11186_task.md",
+    "title": "PROG-2-11186 zh-CN 語系繁體照抄改為簡體",
     "category": "task"
   }
 ]
