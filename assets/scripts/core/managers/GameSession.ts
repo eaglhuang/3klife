@@ -5987,7 +5987,11 @@ export class GameSession implements AcademyRecordPort {
         }
         const service = new OfflineMissionService(data, this._missionHost(), snapshot, this._missionSeedNow());
         this._missionService = service;
-        if (service.ensureBoards()) changed = true;
+        // 讀回的 v2 存檔照原樣還原，不補板：板子的補充只在換季結算（refill）與新局／舊檔遷移時發生，
+        // 否則派出任務後讀檔會多冒出一張任務卡，與存檔前的牆不一致
+        if (!snapshot || changed) {
+            if (service.ensureBoards()) changed = true;
+        }
         return changed || !snapshot;
     }
 

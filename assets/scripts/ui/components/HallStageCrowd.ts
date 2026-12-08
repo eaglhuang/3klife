@@ -117,6 +117,17 @@ export class HallStageCrowd extends Component {
         return Array.from(this._actors.keys());
     }
 
+    /** 在場且沒在退場的武將名牌節點：大廳武將自己開口時，泡泡以它當錨點（PROG-2-11238） */
+    public talkAnchorOf(generalId: string): Node | null {
+        const actor = this._actors.get(generalId);
+        return actor && !actor.leaving && actor.tag.isValid && actor.tag.active ? actor.tag : null;
+    }
+
+    /** 在場且沒在退場的武將 id（大廳武將自己開口的候選） */
+    public talkableIds(): string[] {
+        return Array.from(this._actors.values()).filter((a) => !a.leaving && a.tag.isValid && a.tag.active).map((a) => a.id);
+    }
+
     /** 某位武將的頭頂位置（舞台座標）；不在場回傳 null，對話泡泡定位用 */
     public headPositionOf(generalId: string): { x: number; y: number } | null {
         const head = this._headPositions.get(generalId);
