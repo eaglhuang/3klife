@@ -1222,6 +1222,8 @@ export class LobbyScene extends Component {
     }
 
     private _createMountEnv(): LobbyMountEnv {
+        // 先拆掉上一輪的排程與輸入監聽，避免重複呼叫時舊的 touch 監聽拆不掉（只靠 _mountInputTouch 覆寫會漏）
+        this._cancelMountScheduler();
         const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
         this._lastInputAt = now();
         const touch = () => { this._lastInputAt = now(); };
