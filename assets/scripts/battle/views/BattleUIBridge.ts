@@ -92,6 +92,7 @@ import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from
 import { ensureUltSfxConfig, getUltSfx, noteUltSfxUlt, playUltSfx, ultSettleGate } from '../shared/UltSfx';
 import { bindBattleEventSfx, duelHitSfxKind, playDuelSfx } from '../shared/BattleEventSfx';
 import { duelLockLabelKey } from '../shared/AutoEndTurnHint';
+import { BattleHighlightFx } from './BattleHighlightFx';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
@@ -262,6 +263,7 @@ export class BattleUIBridge {
   private duelCapture: {
     hits: Array<{ faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean }>;
     deaths: Array<{ unitId: string; lane: number; depth: number; faction: Faction; type: TroopType }>;
+    highlights: Array<() => void>;
     ended: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string } | null;
     /** 單挑結算當下發出的戰報提示：等逐招紀錄寫完才寫，順序才對（PROG-2-9389） */
     notices: string[];
@@ -329,6 +331,31 @@ export class BattleUIBridge {
     return hud?.isValid ? (hud.parent?.isValid ? hud.parent : hud) : null;
   });
 
+  /** 高光時刻（升階、合攻、剋制）的獨立監聽元件接線（PROG-2-11159）；單挑演出中觸發的延到演出後播 */
+  private createHighlightFx(): BattleHighlightFx {
+    const c = this.ctx;
+    const generalUnitId = (faction: Faction): string | null =>
+      (faction === Faction.Player ? c.ctrl?.playerGeneralUnitId : c.ctrl?.enemyGeneralUnitId) ?? null;
+    return new BattleHighlightFx({
+      unitOf: (id) => c.ctrl?.state.units.get(id) ?? null,
+      root: () => c.unitRenderer?.highlightRoot?.() ?? null,
+      footOfUnit: (id) => c.unitRenderer?.highlightFootOf?.(id) ?? null,
+      footOfGeneral: (faction) => c.unitRenderer?.highlightGeneralFoot?.(faction) ?? null,
+      generalCell: (faction) => {
+        const id = generalUnitId(faction);
+        return (id ? c.ctrl?.state.units.get(id) : null) ?? null;
+      },
+      floatAt: (lane, depth, text) => c.unitRenderer?.playBuffConsumeValue(lane, depth, text),
+      banner: (item) => this.skillBanner.push(item),
+      enqueue: (label, run) => {
+        const deferred = this.duelCapture?.highlights;
+        const task = () => this._enqueueCombatVisual(label, run);
+        if (deferred) deferred.push(task); else task();
+      },
+      t: (key, ...args) => services().i18n.t(key, ...args),
+    });
+  }
+
   /** 結算仍同步執行；只延後其視覺事件與戰後畫面，直到單挑演出結束。 */
   public async resolveDuelPresentation(challenger: Faction, accepted: boolean): Promise<string> {
     const ctrl = this.ctx.ctrl;
@@ -336,7 +363,7 @@ export class BattleUIBridge {
     if (!accepted) return ctrl.resolveDuelChallenge(challenger, false);
     const capture = { hits: [] as NonNullable<BattleUIBridge['duelCapture']>['hits'],
       deaths: [] as NonNullable<BattleUIBridge['duelCapture']>['deaths'], ended: null as { result: string; retreated?: boolean } | null,
-      notices: [] as string[] };
+      notices: [] as string[], highlights: [] as Array<() => void> };
     this.duelCapture = capture;
     let result: string;
     try { result = ctrl.resolveDuelChallenge(challenger, true); }
@@ -379,6 +406,7 @@ export class BattleUIBridge {
     // 戰鬥就此結束時由戰鬥勝敗音效接手，不疊兩聲
     if (winner !== null && !capture.ended) playDuelSfx(winner === 0 ? 'win' : 'lose');
     for (const line of capture.notices) this.appendLog(line);
+    for (const run of capture.highlights) run();
     for (const death of capture.deaths) this._onUnitDied(death);
     if (capture.ended) this._onBattleEnded(capture.ended);
     return result;
@@ -509,9 +537,12 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.DelegateToggled,         this._onDelegateToggled.bind(this)),
       svc.event.on(EVENT_NAMES.RequestGeneralQuickView, this._onRequestGeneralQuickView.bind(this)),
       svc.event.on(EVENT_NAMES.UltimateSkillSelected,   this._onUltimateSkillSelected.bind(this)),
+      svc.event.on(EVENT_NAMES.SkillPreviewRequested,   this._onSkillPreviewRequested.bind(this)),
+      svc.event.on(EVENT_NAMES.SkillPreviewEnded,       () => this.ctx.unitRenderer?.hideSkillPreview?.()),
     );
     // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
     this.unsubs.push(bindBattleEventSfx(svc.event));
+    this.unsubs.push(this.createHighlightFx().bind(svc.event));
 
     // 敵方回合看得懂（PROG-2-11101）：敵方增益寫進戰報、一般戰出兵路線提示
     this.unsubs.push(...attachEnemyTurnNotices({
@@ -2149,6 +2180,22 @@ export class BattleUIBridge {
       .catch((error) => {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜敵將失敗', error);
       });
+  }
+
+  /** 長按計謀鈕／奧義列（PROG-2-11160）：只估算與顯示，不施放、不扣資源 */
+  private _onSkillPreviewRequested(data: { sourceType: 'tactic' | 'ultimate'; skillId?: string | null; ultimateId?: string | null }): void {
+    const ctrl = this.ctx.ctrl;
+    if (!ctrl || this.ctx.isAdvancingTurn || isUltCutinPlaying()) return;
+    const isTactic = data.sourceType === 'tactic';
+    const skillId = isTactic ? ctrl.getPlayerSeedTacticDescriptor()?.skillId : data.skillId;
+    if (!skillId) return;
+    const entries = ctrl.previewPlayerSkill(skillId, isTactic ? SkillSourceType.SeedTactic : SkillSourceType.Ultimate, data.ultimateId ?? undefined);
+    if (!entries?.length) {
+      const label = services().i18n.t(isTactic ? 'ui.battle.skill.source_tactic' : 'ui.ultimate.label');
+      this.ctx.deployRuntime?.showToast(services().i18n.t('ui.battle.preview.none', label), 1.5);
+      return;
+    }
+    this.ctx.unitRenderer?.showSkillPreview?.(entries);
   }
 
   private _onUltimateSkillSelected(data: { skillId?: string | null; ultimateId?: string | null }): void {
