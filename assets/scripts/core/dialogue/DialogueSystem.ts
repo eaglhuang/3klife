@@ -19,6 +19,8 @@ import { LifeSkillLineService } from './LifeSkillLineService';
 import type { GenericLifeSkillLines } from './LifeSkillLineService';
 import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 import { LobbyLineService } from './LobbyLineService';
+import { AffinityLineService, type AffinityStageTable } from './AffinityLineService';
+import affinityStageConfig from '../../../resources/data/affinity-line-stages.json';
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
@@ -26,6 +28,7 @@ export class DialogueSystem {
     private _unsubscribe: (() => void) | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
     private _lobbyLines: LobbyLineService | null = null;
+    private _affinityLines: AffinityLineService | null = null;
     public readonly log = new DialogueEventLog();
 
     /** 載入規則檔（data/dialogue-mood-rules.json 原始內容）；壞資料視為未載入，之後的請求一律不送 */
@@ -113,6 +116,21 @@ export class DialogueSystem {
         return this._lobbyLines;
     }
 
+    /**
+     * 好感段台詞來源（PROG-2-11236）：greet／request／thanks 依友誼段表選段，任務完成／失敗共用同一份服務。
+     * 段門檻來自 data/affinity-line-stages.json；locale 同上。
+     */
+    public affinityLineSource(locale: () => string): AffinityLineService {
+        if (!this._affinityLines) {
+            this._affinityLines = new AffinityLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+                stages: (affinityStageConfig as unknown as { stages: AffinityStageTable }).stages,
+            });
+        }
+        return this._affinityLines;
+    }
+
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
         this._requester?.prefetch({ generalId, contextKey, ...(scene ? { scene } : {}) });
     }
@@ -122,6 +140,8 @@ export class DialogueSystem {
         this._lifeSkillLines = null;
         this._lobbyLines?.releaseAll();
         this._lobbyLines = null;
+        this._affinityLines?.releaseAll();
+        this._affinityLines = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;

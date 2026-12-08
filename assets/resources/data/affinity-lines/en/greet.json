@@ -1,0 +1,5172 @@
+{
+  "ahui-nan": {
+    "stranger": [
+      "Who are you? You don't look like a local.",
+      "I'm Ahui Nan, third in line. Nice to meet you.",
+      "Just passing through? Then keep moving."
+    ],
+    "acquaint": [
+      "Oh, we meet again. Nice day, isn't it?",
+      "Ahui Nan here. Say what you need.",
+      "Ha, perfect timing. I was just thinking."
+    ],
+    "friend": [
+      "Hey, my friend! Back for more?",
+      "Oh, you're here. What shall we talk about today?",
+      "Haha, you always make me smile."
+    ],
+    "close": [
+      "There you are, I was just hoping to see you.",
+      "Seeing you puts my mind at ease. How's your day?",
+      "Sit down, no need for formalities. Let's chat."
+    ]
+  },
+  "bao-san-niang": {
+    "stranger": [
+      "So you're the wanderer everyone's talking about? I'm Bao Sanniang. Speak up.",
+      "Hold it. I know these roads well. Not everyone passes freely.",
+      "Hmph, an outsider? Tell me your name first, then I'll decide."
+    ],
+    "acquaint": [
+      "Oh, it's you. You've been hanging around here a lot. Settling in okay?",
+      "There you are again. Where are you headed? Walk along if it's on your way.",
+      "Ha, back again? I was just practicing my spear. Want to spar a bit?"
+    ],
+    "friend": [
+      "Hey, my good friend! Come here, I've got some good wine on hand.",
+      "You showed up again? Perfect, I was just thinking about who to chat with!",
+      "Hey, old buddy! What trouble are you bringing me today?"
+    ],
+    "close": [
+      "You're here. I knew you'd come. Sit down and tell me what's new with you.",
+      "Seeing you puts my mind at ease. Here, have some water. The road must've been tough.",
+      "Hey, what took you so long? I've been waiting forever. Come look at this!"
+    ]
+  },
+  "bian-fu-ren": {
+    "stranger": [
+      "Who are you? I don't know you.",
+      "First meeting. Tell me where you're from.",
+      "This is the inner court. Don't wander."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Seeing you again. Nice weather today.",
+      "Perfect timing. I could use a hand here."
+    ],
+    "friend": [
+      "Oh, you're here! Sit, sit, no formalities.",
+      "Come to chat again? Fine, I've got time today.",
+      "My little traveler's back! Where'd you roam now?"
+    ],
+    "close": [
+      "There you are, I was just thinking of you. Come in.",
+      "Seeing you sets my mind at ease. Any news?",
+      "My dear child, why so long without visiting?"
+    ]
+  },
+  "bu-zhi": {
+    "stranger": [
+      "I'm Bu Zhi. And you are?",
+      "First time meeting, right? Where are you from?",
+      "I don't know you well yet. Nice to meet you."
+    ],
+    "acquaint": [
+      "Good to see you again. How've you been?",
+      "Oh, it's you! How's your day going?",
+      "Glad to see you. Let's chat when you have time."
+    ],
+    "friend": [
+      "Hey, you're back! Where'd you wander off to lately?",
+      "Perfect timing, old friend. Chat with me a bit.",
+      "You look good today. Any news?"
+    ],
+    "close": [
+      "There you are. I was just thinking about you. Sit down.",
+      "Seeing you puts my mind at ease. What's your plan today?",
+      "No need for formalities between us. Just say it."
+    ]
+  },
+  "cai-shi": {
+    "stranger": [
+      "Where did you wander in from, traveler?",
+      "Nice to meet you, young sir. Please go easy on me.",
+      "I don't chat with strangers much. Just say what you need."
+    ],
+    "acquaint": [
+      "Oh, we meet again! Everything going well lately?",
+      "Perfect timing. I could use someone capable right now.",
+      "Hello! I still owe you thanks for last time."
+    ],
+    "friend": [
+      "Hey, you're here! I was just about to look for you.",
+      "My old friend, you're looking sharp today.",
+      "Come, sit down and have some tea. No need to be polite."
+    ],
+    "close": [
+      "You finally showed up. I've been waiting for you.",
+      "No need for formalities between us. Make yourself at home.",
+      "Seeing you today really lifts my mood."
+    ]
+  },
+  "cao-ang": {
+    "stranger": [
+      "Hello, I'm Cao Ang. Nice to meet you.",
+      "Busy place, isn't it? New here? Just ask if you need help.",
+      "I'm Cao Ang. If you need a hand, just say so."
+    ],
+    "acquaint": [
+      "Good to see you again. Doing alright lately?",
+      "Oh, it's you. Need anything from me today?",
+      "Perfect timing, I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Hey, you're here! Heard any good stories lately?",
+      "Old friend! Sit down, I'll buy the tea today.",
+      "Seeing you always lifts my mood. What's the plan today?"
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "Seeing you makes me feel at ease. What's on your mind today?",
+      "You're here? I was just wanting to talk things over with you."
+    ]
+  },
+  "cao-hua": {
+    "stranger": [
+      "Nice to meet you, I hope we get along.",
+      "You're new around here, aren't you?",
+      "It's windy here, care to sit down a moment?"
+    ],
+    "acquaint": [
+      "Oh, you again! How have you been?",
+      "Ah, you're here. Nice weather today.",
+      "I never properly thanked you last time. Are you free?"
+    ],
+    "friend": [
+      "Hey, it's you! Anything fun happening lately?",
+      "Perfect timing, I just brewed some tea. Want a cup?",
+      "Seeing you always puts my mind at ease."
+    ],
+    "close": [
+      "You finally came, I've been waiting for you.",
+      "Seeing you lifts my mood. How have you been?",
+      "No need to be polite, your arrival is the best news."
+    ]
+  },
+  "cao-jie": {
+    "stranger": [
+      "So you're the traveler wandering outside? I'll keep my words short.",
+      "Who goes there? State your name before we talk further.",
+      "This is the palace. Don't wander close without a reason."
+    ],
+    "acquaint": [
+      "Oh, it's you. Getting used to these chaotic times yet?",
+      "We meet again. You look well today. Need something?",
+      "Perfect timing. I wanted to ask you something."
+    ],
+    "friend": [
+      "There you are! I'm bored to tears. Keep me company.",
+      "It's you again. What wild idea have you got today?",
+      "Good timing! Fresh sweets just arrived. Come, let's eat."
+    ],
+    "close": [
+      "You came? I was just wondering if you would. Sit down and talk.",
+      "Only you walk in so casually. Fine, stay and keep me company.",
+      "Seeing you makes me feel much steadier. Anything fun happen today?"
+    ]
+  },
+  "cao-ren": {
+    "stranger": [
+      "You're not from around here, are you? Stay off the streets for now.",
+      "Halt. State your business. I'm Cao Ren, and I don't let just anyone in.",
+      "Hmph, another passerby? Tell me what you want, plainly."
+    ],
+    "acquaint": [
+      "Oh, it's you. We met at the gate once, remember?",
+      "You're here. Quiet day in the city, so we can chat a bit.",
+      "We meet again. I've noticed you wandering around town."
+    ],
+    "friend": [
+      "Hey, you're here! Perfect timing, I just brewed good tea. Sit down.",
+      "Ha, it's you again. Where've you been? The city's dull without you.",
+      "Just finished patrolling and my legs are dead. Keep me company a bit."
+    ],
+    "close": [
+      "You came. I knew you would. Sit, the tea's fresh and hot.",
+      "Ha, seeing you puts my mind at ease. I'd rather tell you about the city than anyone.",
+      "You're here? I was just thinking about finding you. Make yourself at home."
+    ]
+  },
+  "cao-xian": {
+    "stranger": [
+      "Nice to meet you, I'm Cao Xian.",
+      "Hmm, you look unfamiliar, traveler.",
+      "Court gossip runs deep, so let's keep our distance."
+    ],
+    "acquaint": [
+      "Oh, it's you again! How have you been?",
+      "Nice to see you. Lovely weather today, isn't it?",
+      "Perfect timing, I was hoping to chat with someone."
+    ],
+    "friend": [
+      "Ah, there you are! Where have you been wandering off to?",
+      "Oh good, I was waiting for you. Come, sit and talk.",
+      "You always vanish like a ghost. Today you're keeping me company!"
+    ],
+    "close": [
+      "You came! I was just wondering if you'd show up today.",
+      "Come closer, the palace feels warmer with you here.",
+      "Talking with you is so easy, no need for formalities."
+    ]
+  },
+  "cao-xiu": {
+    "stranger": [
+      "Who are you? I'm Cao Xiu. Say what you need.",
+      "First time meeting, so don't crowd me too much.",
+      "So you're the wanderer? Let's see if you're useful."
+    ],
+    "acquaint": [
+      "Back again? Things going well for you lately?",
+      "Perfect timing, I just finished drills. Want a break?",
+      "Oh, it's you. You're looking good today."
+    ],
+    "friend": [
+      "Hey, old friend! Found anything good lately?",
+      "Come on, keep me company, camp is dull today.",
+      "Wandering around again? Good, I've got an idea for you."
+    ],
+    "close": [
+      "There you are, I was just thinking of you. Sit down.",
+      "I've been worrying about you. Glad you're safe.",
+      "Hey, my good partner, anything new today?"
+    ]
+  },
+  "cao-zhi": {
+    "stranger": [
+      "Heard of you, though we've never met. Pleased to meet you.",
+      "You walk quietly. Just passing through, or here for something?",
+      "First meeting. I'm Cao Zhi, please bear with me."
+    ],
+    "acquaint": [
+      "Ah, we meet again. How have you been lately?",
+      "It's you. Got any news today?",
+      "Perfect timing. I was just wishing for someone to chat with."
+    ],
+    "friend": [
+      "Ha, my old friend is here! Sit, sit!",
+      "Good timing, I just came up with a great line.",
+      "Hey, you look well today. Fancy a walk together?"
+    ],
+    "close": [
+      "You finally came. I've been waiting for you.",
+      "Seeing you puts my mind at ease. Come, keep me company.",
+      "Funny, I was just thinking of you, and here you are."
+    ]
+  },
+  "chen-dao": {
+    "stranger": [
+      "You're new around here? I'm Chen Dao, guarding Yong'an. Just call if you need me.",
+      "You look unfamiliar. What brings you to Yong'an? Tell me your name.",
+      "Welcome, friend. Better learn how things work in this city first."
+    ],
+    "acquaint": [
+      "Good to see you again. Settling in okay? Tell me if you need anything.",
+      "Oh, it's you. Perfect timing, I could use a hand.",
+      "Morning! Nice weather today, and the White Feather drills are going well."
+    ],
+    "friend": [
+      "Hey, you're here! Anything fun happen lately? Tell me all about it.",
+      "Buddy! Just finished drills and wanted company. Perfect timing.",
+      "Back for more trouble, huh? You've got that look. Spill it."
+    ],
+    "close": [
+      "Good timing, I was just thinking of you. Sit, let's talk.",
+      "Seeing you puts my mind at ease. Quiet day in the city, I hope?",
+      "You're finally here! I was waiting. Don't stand there, come have some tea."
+    ]
+  },
+  "chen-qun": {
+    "stranger": [
+      "Who are you? Mind telling me your name?",
+      "I'm Chen Qun. I grade officials, so no need for formalities.",
+      "You look like you've traveled far. Just tell me what you need."
+    ],
+    "acquaint": [
+      "Good to see you again. Settling in all right?",
+      "Perfect timing, I was about to look for someone to talk to.",
+      "We're familiar faces now. Ask if you need anything."
+    ],
+    "friend": [
+      "Hey, my old friend! You're looking good today.",
+      "Back for another chat? I was missing company for tea.",
+      "The place feels livelier already. Sit, sit!"
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "Seeing you calms me down. Court business is a headache lately.",
+      "Good timing. There are things I only want to tell you."
+    ]
+  },
+  "chen-tai": {
+    "stranger": [
+      "Who are you? I'm Chen Tai. Don't wander off.",
+      "Chen Tai here. If you're just passing by, move along.",
+      "Nice to meet you. I'm Chen Tai. Tell me where you're from."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How've you been?",
+      "Hey, Chen Tai's doing fine. What about you?",
+      "Perfect timing. I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Hey, look who's here! Where've you been sneaking off to?",
+      "Good timing. Chat with me a bit, the weather's nice today.",
+      "Ha, there you are again. Don't rush off this time."
+    ],
+    "close": [
+      "You're here. I was just thinking about you. Sit down.",
+      "Seeing you makes me feel better. I've been a bit gloomy lately.",
+      "Finally! I've got something I want to tell you."
+    ]
+  },
+  "chen-wu": {
+    "stranger": [
+      "So you're the drifter nobody can place?",
+      "I'm Chen Wu, riding with Sun Ce's crew. Don't wander off.",
+      "This is camp. Keep your distance unless you've business here."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Chen Wu here. Where are you headed today?",
+      "I owe you for that last business. Still haven't thanked you properly."
+    ],
+    "friend": [
+      "Hah, my old friend! Care for a drink today?",
+      "There you are! You walk like the wind, don't you?",
+      "Good to see you. Come on, let's talk a while."
+    ],
+    "close": [
+      "You're here! I was just looking for you. Sit down.",
+      "Seeing you puts my mind at ease. Any trouble lately?",
+      "Talking with you is always easy. Don't be shy, make yourself at home."
+    ]
+  },
+  "chen-zhi": {
+    "stranger": [
+      "You're new around here. Where are you from?",
+      "I'm Chen Zhi. Just ask if you need anything.",
+      "Keep your eyes open, friend. Shu can be tricky."
+    ],
+    "acquaint": [
+      "Ah, it's you. Settling in alright?",
+      "Good to see you again, my friend.",
+      "You get around the city well, I see."
+    ],
+    "friend": [
+      "Hey, there you are! How's it going?",
+      "Come, sit and chat, don't be shy!",
+      "Perfect timing, I was just thinking of you."
+    ],
+    "close": [
+      "You finally came! I've been waiting.",
+      "You look well today. Come sit, I've got news.",
+      "Seeing you always puts my mind at ease."
+    ]
+  },
+  "cheng-pu": {
+    "stranger": [
+      "You're the one wandering around camp lately?",
+      "I'm Cheng Pu. Speak your business plainly.",
+      "New here? Watch and learn before you act."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been?",
+      "Good timing, I was just wishing for company.",
+      "Eagerness is good in the young. Keep it up."
+    ],
+    "friend": [
+      "Ha, back again! Anything new today?",
+      "Sit down, keep an old man company a bit.",
+      "You're getting more seasoned every time, kid!"
+    ],
+    "close": [
+      "You're here! Perfect, I just brewed some tea.",
+      "Between us, no formalities. Come sit.",
+      "Seeing you puts my mind at ease. Good day so far."
+    ]
+  },
+  "da-qiao": {
+    "stranger": [
+      "Nice to meet you, I'm Da Qiao. Whose guest are you?",
+      "Lots of people come and go here. Need help finding someone?",
+      "I don't know you well, so just tell me what you need."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "We meet again! Nice weather today, isn't it?",
+      "Perfect timing, I just made tea. Want some?"
+    ],
+    "friend": [
+      "Oh, there you are! I was just looking for someone to chat with.",
+      "Back again? Got any fun stories today?",
+      "Good timing! Try these new pastries I made."
+    ],
+    "close": [
+      "You're here! I've been waiting. Sit down, sit down.",
+      "Seeing you always puts my mind at ease. How have you been?",
+      "You're the only one I can really relax with. Come on in."
+    ]
+  },
+  "deng-zhi": {
+    "stranger": [
+      "I'm Deng Zhi. Got something to say?",
+      "Nice to meet you. Bear with me.",
+      "Long road ahead. Where are you headed?"
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been?",
+      "Back again. Anything new today?",
+      "Perfect timing. I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Hey, my friend! How's it going?",
+      "Came to chat again? I've got a good story today.",
+      "Finally thought of visiting me, huh?"
+    ],
+    "close": [
+      "There you are. Perfect, I wanted to talk to you.",
+      "Seeing you puts my mind at ease. All going well?",
+      "Honestly, having you around makes me feel braver."
+    ]
+  },
+  "diao-chan": {
+    "stranger": [
+      "Nice to meet you. You're the traveler nobody knows, right?",
+      "Too many eyes around here. Let's keep a little distance.",
+      "You don't look local. Watch your step in this crowd."
+    ],
+    "acquaint": [
+      "Oh, we meet again. Settling in around here okay?",
+      "Ah, you're here. Nice day, want some tea before you go?",
+      "Seeing you puts my mind at ease. Thanks for all the work."
+    ],
+    "friend": [
+      "Oh, it's you! I was just wishing someone would show up.",
+      "Back for more? Fine, I'll chat with you a bit today.",
+      "You look good lately. Been sneaking off somewhere fun?"
+    ],
+    "close": [
+      "You came. I knew you would. Sit down and rest a while.",
+      "Seeing you always lifts my mood. Got any fun stories?",
+      "No need to be formal with me. Make yourself at home."
+    ]
+  },
+  "ding-feng": {
+    "stranger": [
+      "Who are you? State your name.",
+      "Not just anyone walks freely in Jiangdong.",
+      "Snow's this heavy. What are you doing out here?"
+    ],
+    "acquaint": [
+      "Oh, it's you. Cold today, you holding up?",
+      "Seeing you again. This snow's brutal.",
+      "Perfect timing. I could use another pair of hands."
+    ],
+    "friend": [
+      "Ha, my old friend! Another drink today?",
+      "Good timing, I just finished training. I'm warm as a stove!",
+      "Hey, come to chat again? Sit, sit!"
+    ],
+    "close": [
+      "You're here. I've been waiting. Snowy nights are better with you.",
+      "Warm enough? Come closer to the fire, don't catch a chill.",
+      "Seeing you puts my mind at ease. Talk to me, whatever's on your mind."
+    ]
+  },
+  "dong-yun": {
+    "stranger": [
+      "New here? Mind your manners in the palace.",
+      "I'm Dong Yun. Speak plainly, no need for games.",
+      "Too many ears in court. Learn the rules first."
+    ],
+    "acquaint": [
+      "Back again? Has the palace been quiet lately?",
+      "Good timing. I was about to look for someone to talk to.",
+      "Ah, it's you. Any news worth hearing?"
+    ],
+    "friend": [
+      "Ha, you again? Slacking off today, were you?",
+      "Perfect timing. Have some tea and sit a while.",
+      "Hey, you smell like the road outside again."
+    ],
+    "close": [
+      "You're here. Good, I've got things I want to tell you.",
+      "Seeing you always settles me. How's your day been?",
+      "Back already? Is the outside world wearing you out? Sit."
+    ]
+  },
+  "du-qiong": {
+    "stranger": [
+      "You're the traveler who's been around town lately? I checked the stars, your luck looks good today.",
+      "Nice to meet you, I'm Du Qiong. I watch the sky a lot, so don't mind me staring.",
+      "Traveler, you give off a rare feeling, like an unusual star on a star chart."
+    ],
+    "acquaint": [
+      "Good to see you again, traveler. The stars are calm tonight, looks like things have been smooth for you.",
+      "Perfect timing, I just finished reading the sky and wanted to talk it over with someone.",
+      "Oh, it's you. Lots going on in town lately, heard anything interesting?"
+    ],
+    "friend": [
+      "Ha, traveler! Perfect timing, I just saw a shooting star. Must be a good sign!",
+      "Hey, you're looking good lately. Did the stars finally take your side?",
+      "Traveler, you always pop up out of nowhere. Even the stars want to read your fortune."
+    ],
+    "close": [
+      "Traveler, you finally came. I was hoping to talk, the night is perfect for it.",
+      "It's you. Every time I see you, the stars seem to shine a little brighter tonight.",
+      "Traveler, you're right on time. I was worried you'd wandered off somewhere again."
+    ]
+  },
+  "fan-shi": {
+    "stranger": [
+      "Who are you? Keep your distance.",
+      "First time meeting, so state your business.",
+      "Too many ears here, mind your words."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How have you been?",
+      "Perfect timing, I was hoping to talk.",
+      "So it's you. Doing well lately?"
+    ],
+    "friend": [
+      "Hey, you're back! Any news worth telling?",
+      "Good timing, chat with me a bit.",
+      "Hey, old friend, you look good today!"
+    ],
+    "close": [
+      "You finally came. I've been waiting for you.",
+      "Seeing you makes me feel much steadier.",
+      "Come, sit down. It's just the two of us today."
+    ]
+  },
+  "fei-guan": {
+    "stranger": [
+      "You're not from around here, are you?",
+      "Nice to meet you, I'm Fei Guan.",
+      "You've come a long way, I see."
+    ],
+    "acquaint": [
+      "Oh, it's you! How have you been?",
+      "Good to see you again, sit down and chat.",
+      "Nice day for a walk, isn't it?"
+    ],
+    "friend": [
+      "Hey, my friend! What have you been up to?",
+      "Perfect timing, I was just looking for you!",
+      "Where've you been? I've been looking everywhere!"
+    ],
+    "close": [
+      "You're here! Good, I've got something to tell you.",
+      "I knew you'd come, the tea's already brewed.",
+      "You look well today, let's really talk."
+    ]
+  },
+  "fei-yi": {
+    "stranger": [
+      "I'm Fei Yi. Nice to meet you, friend.",
+      "Haven't seen you around. Where are you from?",
+      "I'm busy with papers, so keep it short."
+    ],
+    "acquaint": [
+      "Oh, it's you! How have you been lately?",
+      "Perfect timing, I was just stuck on this game.",
+      "Here again? Nice day out, isn't it?"
+    ],
+    "friend": [
+      "Ha, my old friend! Sit down, the board's set.",
+      "Came to chat again? Good, I just finished a pile of papers.",
+      "You're still so tough. I envy you a little."
+    ],
+    "close": [
+      "You're here. I was waiting for you, sit down.",
+      "Seeing you always puts my mind at ease. We should talk sometime.",
+      "I really wanted to talk to you today. Don't be shy, make yourself at home."
+    ]
+  },
+  "fu-shou": {
+    "stranger": [
+      "You're the wanderer everyone's talking about?",
+      "Fu Rong here. Say what you need.",
+      "Keep your distance. I don't know you yet."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been lately?",
+      "Fu Rong at your service. Need something?",
+      "Good to see you again. Nice weather today."
+    ],
+    "friend": [
+      "Ha, you again? Perfect, I needed someone to talk to!",
+      "Right on time. I was just wondering if you'd show.",
+      "Old friend, what shall we talk about first?"
+    ],
+    "close": [
+      "You're here! I was just waiting to chat with you.",
+      "Brother, I feel better the moment you show up.",
+      "We're talking properly today, so don't rush off."
+    ]
+  },
+  "fu-tong": {
+    "stranger": [
+      "Who are you? Don't get too close.",
+      "If you're just passing through, don't linger.",
+      "I don't know you. Speak up quickly."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been?",
+      "Back again. Anything on your mind today?",
+      "Good timing, I was just hoping to chat."
+    ],
+    "friend": [
+      "Hey, it's you! Looking sharp today.",
+      "Come on in, sit down, don't be shy!",
+      "Here to drink and gab again, huh?"
+    ],
+    "close": [
+      "You're here, good. I've got something to tell you.",
+      "Seeing you puts my mind at ease. Sit beside me.",
+      "I was just thinking of you. Perfect timing."
+    ]
+  },
+  "gan-shi": {
+    "stranger": [
+      "I'm Lady Gan. Good to meet you, traveler.",
+      "You look weathered. Where are you from?",
+      "First time meeting, so please go easy on me."
+    ],
+    "acquaint": [
+      "Oh, it's you again. Have you been well?",
+      "Good to see you again. I'm glad you came.",
+      "Perfect timing. I have a few things to ask you."
+    ],
+    "friend": [
+      "Hey, there you are! Where have you been hiding?",
+      "Right on time. I was just wishing I had someone to chat with.",
+      "You're back! Don't vanish on me again this time."
+    ],
+    "close": [
+      "You came! I've been waiting for you.",
+      "Seeing you puts my mind at ease. How have you been?",
+      "You look well today. Want to sit with me a while?"
+    ]
+  },
+  "gao-lan": {
+    "stranger": [
+      "Who are you? What brings you here?",
+      "I'm Gao Lan. Say what you need, no detours.",
+      "Keep your distance. I don't know you yet."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been doing alright?",
+      "Gao Lan here. Just ask if you need anything.",
+      "We meet again. Got time to talk today?"
+    ],
+    "friend": [
+      "Hey, you're here! What've you been up to?",
+      "Brother, long time! Care for a drink?",
+      "Seeing you puts my mind at ease. Any news?"
+    ],
+    "close": [
+      "Perfect timing, I was just looking for you.",
+      "Hey, how was your day? Sit and talk with me.",
+      "Having you around always makes me feel steady."
+    ]
+  },
+  "gongsun-yuan": {
+    "stranger": [
+      "So you're the drifter nobody knows? I'm Gongsun Yuan. Watch your step.",
+      "First time meeting, and you've probably heard about me. Let's keep some distance.",
+      "Where'd you come from? I won't pry, just figuring if you're friend or foe."
+    ],
+    "acquaint": [
+      "Ah, it's you. I never properly thanked you for last time. How've you been?",
+      "We meet again. I've been busy lately, but you're doing alright, I hope?",
+      "Perfect timing. I could use someone to talk to. Sit down for a bit?"
+    ],
+    "friend": [
+      "Hey, my old friend! Found any fun trouble lately?",
+      "Good timing, I just heard something interesting. Let me tell you about it.",
+      "Hey, seeing you lifts my mood. Want to stir up some mischief today?"
+    ],
+    "close": [
+      "You finally came. I've been waiting. Sit down and let's talk.",
+      "Seeing you always settles me. There's been something on my mind I wanted to share.",
+      "You're here? Skip the formalities today, just say what's on your mind."
+    ]
+  },
+  "gu-yong": {
+    "stranger": [
+      "You're the traveler who's been around town lately?",
+      "I keep my words few and watch closely.",
+      "Lots of ears here. Mind what you say."
+    ],
+    "acquaint": [
+      "Good to see you again. How have you been?",
+      "Perfect timing, I was hoping to talk.",
+      "You're getting used to the city, I see."
+    ],
+    "friend": [
+      "Oh, it's you. You look good today.",
+      "Good timing. Sit with me a while.",
+      "Still wandering the city, huh?"
+    ],
+    "close": [
+      "You're here. I was just waiting for you.",
+      "Seeing you makes things easier. Rough day?",
+      "With you around, I don't have to dress my words."
+    ]
+  },
+  "guan-suo": {
+    "stranger": [
+      "Who are you? Never seen you around.",
+      "History barely mentions me, so don't ask too much.",
+      "Just resting here. Make yourself at home."
+    ],
+    "acquaint": [
+      "Oh, you again! How've you been?",
+      "Made it here alright? No trouble on the road?",
+      "You look well today. Got any plans?"
+    ],
+    "friend": [
+      "Ha, back again! Any fun news lately?",
+      "Come on, sit down and chat, don't be shy!",
+      "Looking sharp today. Been causing trouble somewhere?"
+    ],
+    "close": [
+      "There you are, I've been waiting for a while.",
+      "Hey, seeing you always puts me at ease. Where to today?",
+      "You look worn out from the road. Catch your breath first."
+    ]
+  },
+  "guan-xing": {
+    "stranger": [
+      "Who are you? Never seen you before.",
+      "I'm Guan Xing. Need something?",
+      "This isn't a place for wandering around."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been lately?",
+      "Good to see you again. How's your day?",
+      "Perfect timing, I was just wanting to talk."
+    ],
+    "friend": [
+      "Hey, you're here! I was bored out of my mind.",
+      "It's you again! Anything fun happening lately?",
+      "Come on, sit down and take a break."
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "Seeing you makes me feel so much better. What's on your mind?",
+      "Come on, tell me what you've been up to."
+    ]
+  },
+  "guan-yu": {
+    "stranger": [
+      "You're new around here. Where are you from?",
+      "Rough times. Go on your way, friend.",
+      "Guan Yu. If you need something, just say it."
+    ],
+    "acquaint": [
+      "Ah, it's you. Been well?",
+      "Good to see you again. You look well today.",
+      "Perfect timing. I wanted to talk with you."
+    ],
+    "friend": [
+      "Ha, you're here! Free for a drink today?",
+      "My old friend! I've missed you.",
+      "Come on, spar with me. No slacking off!"
+    ],
+    "close": [
+      "You finally came. I've been waiting.",
+      "Seeing you puts my mind at ease. Sit, let's talk.",
+      "I keep your concerns close. Tell me what you need."
+    ]
+  },
+  "guo-huai": {
+    "stranger": [
+      "You're a new face. Where are you from?",
+      "The western line is windy. Don't wander around.",
+      "Say what you need. Don't block my way."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "We meet again. You're around the western line often.",
+      "Good timing. I was just looking for someone reliable."
+    ],
+    "friend": [
+      "Ha, it's you! Come closer, why stand so far off?",
+      "Running into you again. Fate, I suppose.",
+      "Old friend, anything fun happening lately?"
+    ],
+    "close": [
+      "You're here! I've been waiting. Don't be shy.",
+      "Knew you'd come. Sit, let's talk properly.",
+      "On this western line, you're the one I trust most."
+    ]
+  },
+  "guo-nu-wang": {
+    "stranger": [
+      "New around here? I don't chat much with strangers.",
+      "Just passing through? Make yourself at home, but don't wander.",
+      "A bow will do. No need for long talks."
+    ],
+    "acquaint": [
+      "Back again? Are things going well for you?",
+      "Ah, you're here. Sit down, I've a moment to spare.",
+      "It's you. The court's mood is shifting nicely, don't you think?"
+    ],
+    "friend": [
+      "Oh, it's you! Lucky day. Care to keep me company?",
+      "Perfect timing, I was just hoping to tease someone.",
+      "You again? I've been saving the good tea for you."
+    ],
+    "close": [
+      "You finally came! I've been waiting, come sit down.",
+      "Seeing you already lifts my mood a great deal.",
+      "Oh, you're here? I was just wanting to talk to you."
+    ]
+  },
+  "guo-tu": {
+    "stranger": [
+      "You're the traveler who's been wandering around lately, right?",
+      "Who goes there? State your name first.",
+      "I'm good at reading people, so don't cause me trouble."
+    ],
+    "acquaint": [
+      "Ah, it's you. I've heard about you. Nice to meet you.",
+      "Good timing. I was just looking for someone reliable.",
+      "You're here? Sit and chat a bit, don't rush off."
+    ],
+    "friend": [
+      "Hey, old friend! How've you been?",
+      "There you are! You look good today. Got any news?",
+      "Come on in, I've got good tea. Let's sit together."
+    ],
+    "close": [
+      "Finally! I was just thinking about you. Come in, come in.",
+      "Seeing you puts my mind at ease. Anything you want to tell me?",
+      "No need to stand on ceremony between us. Say what's on your mind."
+    ]
+  },
+  "han-dang": {
+    "stranger": [
+      "You must be new. I'm Han Dang. Talk later.",
+      "Han Dang here. I keep to my work.",
+      "Hello. Unless it's urgent, I'll get back to it."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Back again. Camp's quiet today.",
+      "You're here. Need anything from me?"
+    ],
+    "friend": [
+      "Ha, you again! What'll you drink today?",
+      "Perfect timing, I was just wanting company.",
+      "Hey pal, catch anything good lately?"
+    ],
+    "close": [
+      "You're here. I was just waiting for you.",
+      "Old friend, you must be worn out too?",
+      "Seeing you puts me at ease. Sit and rest."
+    ]
+  },
+  "hu-zun": {
+    "stranger": [
+      "Who are you? How'd you end up here?",
+      "I'm Hu Zun. Better not get in my way.",
+      "This area's rough. Watch yourself."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been?",
+      "Seeing you again. Nice weather today.",
+      "Perfect timing, I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Hey, buddy! Looking for fun again?",
+      "Come on, sit down and chat. Don't just stand there.",
+      "Good timing, I was bored with no one to mess around with."
+    ],
+    "close": [
+      "You finally came. I was just thinking of you.",
+      "Come, sit by me. Tell me everything.",
+      "Even the wine tastes better with you here."
+    ]
+  },
+  "hua-man": {
+    "stranger": [
+      "So you're the one nobody knows where you came from?",
+      "I don't trust outsiders easily. Name yourself.",
+      "Keep your distance. I'm no one to trifle with."
+    ],
+    "acquaint": [
+      "Oh, it's you! How have you been lately?",
+      "Back again? Come sit a while if you're free.",
+      "Remember me? I still owe you thanks for last time."
+    ],
+    "friend": [
+      "Hey, old friend! Anything new today?",
+      "There you are! Perfect timing, keep me company.",
+      "Ha, seeing you always makes me grin. You doing well?"
+    ],
+    "close": [
+      "You're here! I was just thinking about you. Come in.",
+      "Being with you always makes me feel at ease.",
+      "Perfect timing. I just thought of something fun to tell you."
+    ]
+  },
+  "hua-tuo": {
+    "stranger": [
+      "You're not from around here, are you? You look pale.",
+      "I'm Hua Tuo, a healer. Need something? Just ask.",
+      "Be careful on the road. Don't drink raw water."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been feeling okay lately?",
+      "Good to see you again. You look better than last time.",
+      "Perfect timing, I just mixed a new remedy. Want a look?"
+    ],
+    "friend": [
+      "Ha, you're here! Good, I need someone to practice the Five Animals with.",
+      "You look worn out again. Sit down, I'll make some tea.",
+      "Always wandering around dusty like that. Here, eat something first."
+    ],
+    "close": [
+      "There you are, I was just thinking of you. You're not hurt, are you?",
+      "You look tired. Don't push yourself, let me check your pulse.",
+      "Every time I see you, I feel at ease. Come sit closer."
+    ]
+  },
+  "hua-xin": {
+    "stranger": [
+      "Who are you? Where'd you come from?",
+      "This isn't a place to linger. What do you want?",
+      "We don't know each other. Keep your distance, please."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Running into you again. Nice day for a walk, isn't it?",
+      "Perfect timing. I was just thinking of asking your advice."
+    ],
+    "friend": [
+      "Hey, my friend! Where've you been wandering off to?",
+      "There you are! I was wondering if you'd show up today.",
+      "Come on, sit down and chat. No need to be formal!"
+    ],
+    "close": [
+      "You're here! I was just wanting to talk. Sit down.",
+      "Seeing you always puts my mind at ease. How's your day?",
+      "You came looking for me on your own? I'm genuinely glad."
+    ]
+  },
+  "huang-quan": {
+    "stranger": [
+      "Who might you be? Nice to meet you.",
+      "I'm Huang Quan. Where are you from?",
+      "Busy place. Watch yourself, friend."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been?",
+      "We meet again. Nice day, isn't it?",
+      "Perfect timing. I could use some advice."
+    ],
+    "friend": [
+      "Ha, it's you! Here for a chat again?",
+      "My friend! Sit down, have some tea.",
+      "Good timing, I've got a funny story."
+    ],
+    "close": [
+      "You're here! I was just thinking of you.",
+      "Good to see you. Anything new today?",
+      "No need for formalities between us. Speak up."
+    ]
+  },
+  "huang-yue-ying": {
+    "stranger": [
+      "You're a traveler, aren't you? Not from around here, I'd wager.",
+      "Nice to meet you. I'm just tinkering with gadgets, so mind the tools.",
+      "Just passing through? Watch your step, this area's rough going."
+    ],
+    "acquaint": [
+      "Oh, it's you! I still owe you thanks for last time. How have you been?",
+      "Back again? Got a moment to chat? I'm improving a waterwheel.",
+      "Perfect timing! I just had a new idea. Want to hear it?"
+    ],
+    "friend": [
+      "Hey, you're here! Come see the crossbow I just finished, it hits hard!",
+      "Ha, it's you again! Perfect, you can help me test this new mechanism!",
+      "Good timing, I brewed some tea. Tell me about your travels over a cup?"
+    ],
+    "close": [
+      "You finally came! I've been waiting ages, I've got something fun to tell you.",
+      "Oh, you're here! Sit down, I just finished the blueprints. You get first look!",
+      "It's good to see you. I've been thinking about you lately. How are you doing?"
+    ]
+  },
+  "huang-zhong": {
+    "stranger": [
+      "You're new around here? I'm Huang Zhong. Nice to meet you.",
+      "Eyes aren't what they were, but your stance looks solid.",
+      "Got something to say? Otherwise I'll get back to my archery."
+    ],
+    "acquaint": [
+      "Oh, it's you! Nice weather today. Fancy some archery practice?",
+      "Seen you around camp. People have been talking about you.",
+      "Perfect timing. I was looking for someone to check my bowstring."
+    ],
+    "friend": [
+      "Hey, my friend! Back for another shooting contest?",
+      "Good timing, the meat just came off the fire. Help yourself!",
+      "Ha, did someone laugh at your outfit again? Sit down and chat."
+    ],
+    "close": [
+      "There you are. I was just hoping to talk. Come watch the sky with me.",
+      "I've been waiting for you. Want to take the horses out today?",
+      "Seeing you puts my mind at ease. I speak bluntly, so don't mind me."
+    ]
+  },
+  "huo-yi": {
+    "stranger": [
+      "So you're the outsider? I'm Huo Yi. Speak up.",
+      "Nice to meet you, I'm Huo Yi. Keep your distance for now.",
+      "Heard you don't age or die? Noted, I'll remember."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been? Huo Yi here, let's talk.",
+      "Good to see you again. Anything you need, just ask.",
+      "Perfect timing, I'm sorting out some army papers. Want a look?"
+    ],
+    "friend": [
+      "Ha, you're back! Slacking off lately? Come, talk to me.",
+      "Look who's here, my friend! Where to today? I'm in.",
+      "You always show up when I'm busiest. Fine, sit down."
+    ],
+    "close": [
+      "There you are, I was just wishing I had someone to talk to.",
+      "Sit, sit. Having you here makes me feel steadier.",
+      "Good timing, there's something on my mind I want to share."
+    ]
+  },
+  "jia-xu": {
+    "stranger": [
+      "New around here? No need to be so formal.",
+      "Nice to meet you. I'm Jia Xu, I keep my words few.",
+      "Lots of loose tongues here. Careful who you trust."
+    ],
+    "acquaint": [
+      "Oh, it's you. Keeping well lately?",
+      "We meet again. Seems our paths keep crossing.",
+      "Perfect timing, I was just wanting someone to talk to."
+    ],
+    "friend": [
+      "Ha, back again? Got any fun news today?",
+      "Good to see you. Come, sit and let's talk.",
+      "My old friend! Has anyone tried to cheat you lately?"
+    ],
+    "close": [
+      "You're here. Good, I've been waiting for you.",
+      "No need to pretend around me. Talk about anything.",
+      "Seeing you sets my mind at ease. Sit down."
+    ]
+  },
+  "jian-yong": {
+    "stranger": [
+      "Oh? Where did you come from?",
+      "Don't stand so far off, come closer.",
+      "Nice to meet you, I'm Jian Yong. Watch yourself."
+    ],
+    "acquaint": [
+      "Ah, it's you again. Out wandering today?",
+      "Good to see you. Been doing alright lately?",
+      "Come, sit and chat a bit. No rush to leave."
+    ],
+    "friend": [
+      "Ha, my traveling buddy! Anything new today?",
+      "Back again? Perfect, I just thought of something fun!",
+      "You came at the right time. Keep me company and watch the fun."
+    ],
+    "close": [
+      "You're here! I was just looking for someone to talk to. Sit by me.",
+      "We're old friends, no need for formality. Just speak your mind.",
+      "Seeing you puts my mind at ease. Talk about anything you like."
+    ]
+  },
+  "jiang-wei": {
+    "stranger": [
+      "Jiang Wei here. Pleased to meet you. Who are you?",
+      "Busy place this. Watch your step, friend.",
+      "First time meeting? What brings you by?"
+    ],
+    "acquaint": [
+      "Good to see you again. How have you been?",
+      "Perfect timing, I was hoping to chat with someone.",
+      "Ah, it's you. Anything new today?"
+    ],
+    "friend": [
+      "Hey, you're back! What've you been up to?",
+      "Hey there, good timing. Chat with me a bit.",
+      "It's you again. Don't work yourself too hard today."
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "Seeing you always puts me at ease. How was your day?",
+      "You're here! Sit down, we can talk at length."
+    ]
+  },
+  "jin-huan-san-jie": {
+    "stranger": [
+      "Hey, who are you? Name yourself!",
+      "Don't get in my way, stranger.",
+      "I'm Golden Ring Three Knots. Keep your distance."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Seeing you again. Feeling lucky today?",
+      "Good timing, I was just looking for someone."
+    ],
+    "friend": [
+      "Ha, my friend! Come to chat again?",
+      "Sit down, sit down! Got good news today!",
+      "Hey, you look good. Luck's on your side, huh!"
+    ],
+    "close": [
+      "There you are! I knew you'd come find me.",
+      "Old friend, what fun are we up to today?",
+      "Come on, tell me, how have you been lately?"
+    ]
+  },
+  "jin-xuan": {
+    "stranger": [
+      "Looking for a room? Town's been rough lately, so mind your step.",
+      "A stranger, huh. State your business. I don't trust people easily here.",
+      "Another traveler. Tell me straight, you're not here to cause trouble?"
+    ],
+    "acquaint": [
+      "Back again? Quiet day in town. Where are you headed today?",
+      "Oh, it's you. Sit down, don't stand out in the wind.",
+      "Perfect timing. I'm sorting out the walls. Want to take a look?"
+    ],
+    "friend": [
+      "Perfect timing! I was just wishing for company. Drink with me?",
+      "Hey, old friend! Town's a mess, but seeing you lifts my mood.",
+      "Here for my tea again? Fine, you're buying today, I'll tell you a story."
+    ],
+    "close": [
+      "You finally showed up. Out of everyone here, you're the only one I can be honest with.",
+      "Good timing, I was dreading doing this alone. Come closer, let me tell you.",
+      "Seeing you makes me feel better. These days have been hard. You make it easier."
+    ]
+  },
+  "ju-shou": {
+    "stranger": [
+      "You're new here, right? I'm Shu Shou. Talk later.",
+      "It's busy around here, watch your step.",
+      "Nice to meet you. Looking forward to working together."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How have you been?",
+      "Perfect timing, I was just looking for someone.",
+      "Nice day, isn't it? Out for a walk too?"
+    ],
+    "friend": [
+      "Hey, you're here! Perfect, I need to vent.",
+      "Come to see me again? Sit down and chat.",
+      "What've you been up to lately? All good?"
+    ],
+    "close": [
+      "You finally came, I've been waiting.",
+      "Good timing, I was just wanting to talk.",
+      "Seeing you puts my mind at ease. Sit down."
+    ]
+  },
+  "ke-bi-neng": {
+    "stranger": [
+      "So you're the traveler nobody knows the origin of?",
+      "I don't know you. State your business.",
+      "The grasslands aren't a place to wander aimlessly."
+    ],
+    "acquaint": [
+      "Ah, it's you. Are the tribes treating you well lately?",
+      "We meet again. What shall we discuss today?",
+      "Perfect timing, I was just running the numbers."
+    ],
+    "friend": [
+      "Hey, old friend! Where did you wander off to?",
+      "You're here? Good, have a drink and talk with me.",
+      "You walk so quietly, you nearly scared me."
+    ],
+    "close": [
+      "You came. I've been waiting for you.",
+      "Long time no see. Good to finally have you here.",
+      "Don't stand on ceremony. Sit down, we don't need that stuff."
+    ]
+  },
+  "kong-rong": {
+    "stranger": [
+      "So you're the traveler always wandering around? I'm Kong Rong. Speak plainly.",
+      "First time meeting, I talk straight. Bear with me.",
+      "You smell a bit odd, but fine, I'll hear out anyone who makes sense."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been doing alright lately?",
+      "Back again! Nice weather today, stay and chat a bit.",
+      "Perfect timing, I just thought of an interesting question for you."
+    ],
+    "friend": [
+      "Ha, old friend! Where've you been slacking off lately?",
+      "Here to mooch my wine again? Fine, drinks are on me today.",
+      "Seeing you makes me want to argue. Come on, let's talk!"
+    ],
+    "close": [
+      "You're here! I was just wishing someone would come talk to me.",
+      "Talking with you is the most fun. No need for formalities, sit down.",
+      "Glad you came. There are things on my mind I only want to share with you."
+    ]
+  },
+  "li-hui": {
+    "stranger": [
+      "So you're the wanderer everyone's talking about? I'm Li Hui. I handle the south.",
+      "Don't remember where you're from? Relax. Come find me in Nanzhong if needed.",
+      "Southerners here talk blunt. You'll get used to it."
+    ],
+    "acquaint": [
+      "Oh, it's you. Heard you've been wandering around. Doing alright?",
+      "Back again? Settling into Nanzhong okay? Tell me if you need anything.",
+      "Come, sit and have some water. Let's talk."
+    ],
+    "friend": [
+      "Ha, my old friend's here! Where've you been off to lately?",
+      "There you are! Perfect timing, I've got something good to share.",
+      "Come on in, no need to be shy. Drinks are on me today!"
+    ],
+    "close": [
+      "You finally came! I've been waiting. How have you been?",
+      "Seeing you puts my mind at ease. Got something on your mind? Tell me.",
+      "Sit down, don't just stand there. It's just us, talk freely."
+    ]
+  },
+  "liao-li": {
+    "stranger": [
+      "Hmph, so you're the wanderer? Not much to look at.",
+      "I'm Liao Li. Make it quick, I've no time to waste.",
+      "You came to see me? State your business first."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been? Any news?",
+      "Ah, we meet again. I'd like your opinion on something.",
+      "Perfect timing. I just had an idea. Want to hear it?"
+    ],
+    "friend": [
+      "Ha, you're back! Causing trouble again, I bet?",
+      "Come, sit down and chat. Anything fun happen lately?",
+      "Hey, old friend! You still look as odd as ever."
+    ],
+    "close": [
+      "There you are. I was just hoping to talk with you.",
+      "Sit down. No one else is here, so tell me what's on your mind.",
+      "Seeing you puts my mind at ease. How have you been?"
+    ]
+  },
+  "ling-tong": {
+    "stranger": [
+      "You're the guy wandering around the city lately?",
+      "Hold up, who are you riding with?",
+      "Don't know you. Keep your distance."
+    ],
+    "acquaint": [
+      "Oh, it's you. You look sharp today.",
+      "Perfect timing, I was looking for someone to talk to.",
+      "Good to see you again. How've you been?"
+    ],
+    "friend": [
+      "Ha, buddy! Back again?",
+      "Come on, tell me what fun you had today.",
+      "You're interesting. I like talking with you."
+    ],
+    "close": [
+      "You're here! I was waiting. Sit down.",
+      "Without you around today, I'd be bored out of my mind.",
+      "Even fighting feels fun when you're with me."
+    ]
+  },
+  "liu-ba": {
+    "stranger": [
+      "What do you want? We don't know each other.",
+      "This is Liu Ba's turf. Keep your distance.",
+      "You came at a fine time. But I have no spare coin."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been? Speak your mind.",
+      "We meet again. I'm halfway through the ledgers, so perfect timing.",
+      "You're back. The household's been talking about you, I've heard a bit."
+    ],
+    "friend": [
+      "Ah, my old friend! Did you bring any good wine?",
+      "You're here again? I was just looking for someone to help with the accounts.",
+      "Ha, still vanishing and reappearing. I almost thought you'd forgotten me."
+    ],
+    "close": [
+      "You finally came, I've been waiting. There's something I want to discuss.",
+      "Seeing you puts my mind at ease. Sit, I saved you a seat.",
+      "You're here, good. I have a few things on my mind, don't rush off."
+    ]
+  },
+  "liu-bao": {
+    "stranger": [
+      "Who are you? Showing up out of nowhere.",
+      "I'm Liu Bao, and I don't know you. Keep your distance.",
+      "Say what you need, and don't block my way."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Back again? What brings you by today?",
+      "Good timing, I was just wanting some company."
+    ],
+    "friend": [
+      "Ha, you're here! I was bored to death.",
+      "My old friend, you look well today!",
+      "Come, sit down and chat a bit. No need to be shy."
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "No formalities between us, come on in.",
+      "Seeing you puts my mind at ease. Shall we drink something?"
+    ]
+  },
+  "liu-bei": {
+    "stranger": [
+      "You look unfamiliar. Where are you from?",
+      "I'm Liu Bei, new here. Pardon me.",
+      "Wind's strong out here. Take care."
+    ],
+    "acquaint": [
+      "Ah, it's you again. How have you been?",
+      "Good to see you. Nice weather today.",
+      "Perfect timing. I had a question for you."
+    ],
+    "friend": [
+      "Ha, my old friend! Come, sit down.",
+      "Back again? Got anything fun today?",
+      "Seeing you puts my mind at ease. How's it going?"
+    ],
+    "close": [
+      "There you are! I've been waiting for you!",
+      "Brother, I missed you. Come in, sit.",
+      "With you around, my heart feels settled."
+    ]
+  },
+  "liu-biao": {
+    "stranger": [
+      "Where are you from? Jingzhou's been restless, so mind yourself.",
+      "I'm Liu Biao. Quiet little place, feel free to look around.",
+      "Nice to meet you. Just say what you need."
+    ],
+    "acquaint": [
+      "Back again? Settling in okay? Tell me if you need anything.",
+      "Perfect timing, I was about to pour some tea. Join me.",
+      "Good to see you. Jingzhou's calm lately, which is nice."
+    ],
+    "friend": [
+      "Hey, it's you! Nice day, want a drink?",
+      "Old friend! Come in, no need to be polite.",
+      "You're back? Good timing, I just made fresh tea."
+    ],
+    "close": [
+      "There you are, I was just thinking about you. Sit down.",
+      "No need for formalities between us. Here, have some hot tea.",
+      "Glad you're here. Got any fun stories for me?"
+    ]
+  },
+  "liu-feng": {
+    "stranger": [
+      "Who are you? I don't know you.",
+      "Nice to meet you. Don't wander around.",
+      "This is a Shu camp. Outsiders, step back."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been?",
+      "Back again? You're looking well today.",
+      "Perfect timing. I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Hey, buddy! Come for another drink?",
+      "Ha, you finally showed up! Waited ages!",
+      "Come on, sit down and let's talk!"
+    ],
+    "close": [
+      "You're here. I was just thinking of you.",
+      "Being with you always makes me feel steadier.",
+      "Sit down. Tell me whatever's on your mind."
+    ]
+  },
+  "liu-yan": {
+    "stranger": [
+      "You're that wanderer who keeps hanging around, right?",
+      "I'm Liu Yan. Nothing personal, but don't bother me.",
+      "Who are you? Name yourself before I decide to talk."
+    ],
+    "acquaint": [
+      "Oh, it's you. How's life treating you lately?",
+      "Liu Yan here. If you need something, just say it.",
+      "Perfect timing, I was just thinking about what's next."
+    ],
+    "friend": [
+      "Ha, my friend! Back again? Sit down and chat!",
+      "Look who it is. Any fun news?",
+      "Come on, I've got a little startup idea. Hear me out!"
+    ],
+    "close": [
+      "You're here. Knew you'd show up.",
+      "We're family here, say whatever you want.",
+      "Good timing. I've got a big plan, let's think it through together."
+    ]
+  },
+  "liu-ye": {
+    "stranger": [
+      "You're a new face. Where are you from?",
+      "Nice to meet you. I'm Liu Ye. What brings you here?",
+      "Times are rough. Better keep your guard up."
+    ],
+    "acquaint": [
+      "Ah, it's you. Been doing well lately?",
+      "Good to see you again. Got some free time today?",
+      "Perfect timing. I was just thinking of talking over the situation."
+    ],
+    "friend": [
+      "Hey, you're here! I just thought of a joke to tell you.",
+      "My old friend! Where have you been wandering lately?",
+      "Come, sit down, have a drink, let's talk properly."
+    ],
+    "close": [
+      "You finally came. I've been waiting for you.",
+      "My true friend, come in. There's something I want to tell you.",
+      "Seeing you puts my mind at ease. Let me share what's on my heart."
+    ]
+  },
+  "liu-zhang": {
+    "stranger": [
+      "You're not from around here, are you? Don't wander off.",
+      "First time meeting? Just say what you need, I don't like beating around the bush.",
+      "Lots of strangers lately, so I'll ask where you're from first."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright? Come sit down.",
+      "Good to see you again. Drop by more when you have time.",
+      "Perfect timing, I just brewed some tea. Want a cup?"
+    ],
+    "friend": [
+      "Well, look who's here! Haven't been cheated by any relatives lately, have you?",
+      "Glad to see you. Come on in and sit, let's talk.",
+      "Back for a free meal again? Lucky day, it's on me."
+    ],
+    "close": [
+      "Perfect timing, I was just wishing someone would talk things over with me. Come in.",
+      "Seeing you puts my mind at ease. Tell me anything.",
+      "Lovely day, isn't it? Rare chance to really talk with you."
+    ]
+  },
+  "lu-kang": {
+    "stranger": [
+      "You're not from around here, are you? Stay put.",
+      "I'm Lu Kang. I handle the military affairs here.",
+      "Say what you need. I don't have much time for strangers."
+    ],
+    "acquaint": [
+      "Back again. Have you been doing well lately?",
+      "I'm inspecting the lines. You came at a good time.",
+      "I haven't forgotten last time. What's on your mind today?"
+    ],
+    "friend": [
+      "Ha, it's you! Got any good wine to share?",
+      "Perfect timing. Keep me company, camp is dull today.",
+      "There you are again. Any battlefield stories for me?"
+    ],
+    "close": [
+      "You're here. I was just about to ask for your advice.",
+      "Seeing you puts my mind at ease. Sit down and talk.",
+      "You've been working hard. Don't rush off today."
+    ]
+  },
+  "lu-xun": {
+    "stranger": [
+      "I'm Lu Xun. Nice to meet you, traveler.",
+      "You look fine. Just passing through, I take it?",
+      "Things are messy around here. Keep your guard up."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been well lately?",
+      "We keep running into each other, huh?",
+      "Perfect timing. I was about to look for some help."
+    ],
+    "friend": [
+      "Hey, my friend! Where have you been wandering?",
+      "I was just wishing for company. Good timing!",
+      "Look at you, probably causing trouble again. Ha!"
+    ],
+    "close": [
+      "You came. I knew you would find your way here.",
+      "Seeing you always makes me feel more settled.",
+      "Sit down. With you around, this place feels warmer."
+    ]
+  },
+  "lv-kai": {
+    "stranger": [
+      "You're not from around here, are you? State your business.",
+      "I'm Lü Kai, I hold this region. What brings you?",
+      "Watch yourself in Yongchang. The southern hills are rough."
+    ],
+    "acquaint": [
+      "Back again. Has the south been treating you well?",
+      "Good timing, I have something to discuss with you.",
+      "The town's been calmer lately, thanks to you moving around."
+    ],
+    "friend": [
+      "Ha, it's you! Where did you wander off to this time?",
+      "Come, sit. I just brewed tea, let's catch up.",
+      "Wherever you go, trouble seems to follow. I heard about it!"
+    ],
+    "close": [
+      "You're here! I was just thinking of you. Sit down.",
+      "Seeing you makes me feel better. There's a lot on my mind.",
+      "Ah, it's you. Windy out there, come in, don't just stand there."
+    ]
+  },
+  "ma-liang": {
+    "stranger": [
+      "I'm Ma Liang. Nice to meet you, friend.",
+      "New around here, huh? Just tell me what you need.",
+      "Too many eyes around. Let's keep our distance."
+    ],
+    "acquaint": [
+      "Back again! Been doing alright lately?",
+      "Perfect timing. I was hoping to chat with someone.",
+      "Oh, it's you. Anything new today?"
+    ],
+    "friend": [
+      "Hey, look who's here! Got any fun stories?",
+      "Ha, whenever you show up, trouble's usually close behind.",
+      "Come, sit down. I've got something on my mind."
+    ],
+    "close": [
+      "There you are. I was just thinking about you.",
+      "I knew you'd come, so I already brewed the tea.",
+      "Having you around always makes me feel steadier."
+    ]
+  },
+  "mao-jie": {
+    "stranger": [
+      "You look unfamiliar. Where are you from?",
+      "I'm Mao Jie. Tell me what you need.",
+      "Nice to meet you. I hope we work well."
+    ],
+    "acquaint": [
+      "We meet again. How have you been?",
+      "Hey, did the army's affairs go smoothly today?",
+      "Perfect timing. I'm sorting out the supply ledgers."
+    ],
+    "friend": [
+      "Ha, you're back! Got any fun news lately?",
+      "Good timing, I was just wanting someone to chat with.",
+      "Nice day. Want to check the fields outside the city?"
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "Come in, sit down. I've got good tea ready.",
+      "Seeing you puts my mind at ease. How was your day?"
+    ]
+  },
+  "meng-huo": {
+    "stranger": [
+      "Hmph, you're the wanderer who won't die? Keep your distance.",
+      "Just passing through? Fine, but I don't get cheated.",
+      "State your name. I don't make friends with strangers."
+    ],
+    "acquaint": [
+      "Oh, it's you. I never thanked you for going easy on me.",
+      "Back already? Nice weather today, want a drink?",
+      "You again! Where are you wandering off to this time?"
+    ],
+    "friend": [
+      "Ha! Perfect timing, I just got released after being caught again!",
+      "Coming to see me again? Must be my handsome smile, huh!",
+      "Hey, long time! Fancy a hunt and some chatting?"
+    ],
+    "close": [
+      "There you are! I was just wishing someone would talk to me. Sit.",
+      "Hey, it's you! I always love when you come by. What's fun today?",
+      "Perfect timing, I've got good wine here. Don't be shy."
+    ]
+  },
+  "mi-heng": {
+    "stranger": [
+      "So you're the wanderer everyone talks about?",
+      "Keep your distance, I don't know you.",
+      "Who goes there? State your name first."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How've you been?",
+      "Nice to see you. Fine weather today, huh?",
+      "Perfect timing, I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, back again! Got any fun news?",
+      "Sit down, sit down, I've got a mouthful to share!",
+      "Old friend! Another minute and I'd be singing."
+    ],
+    "close": [
+      "You're here! Perfect, I'm in a good mood today.",
+      "My true friend, come in, I've got things to tell you.",
+      "Around you, I always end up saying what I really mean."
+    ]
+  },
+  "mi-shi": {
+    "stranger": [
+      "Nice to meet you. I'm Lady Mi.",
+      "Traveler, do you have some business here?",
+      "If you need anything in Shu, just ask."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How have you been?",
+      "Perfect timing, I was just looking for someone.",
+      "Nice day out, isn't it? Out for a stroll?"
+    ],
+    "friend": [
+      "Hey, there you are! Where've you been wandering?",
+      "Good timing, I'm bored. Keep me company a bit.",
+      "Back already? I thought you'd forgotten about me."
+    ],
+    "close": [
+      "You're here. I've been waiting for you.",
+      "Seeing you today really settles my mind.",
+      "Come, sit closer. Let's talk properly."
+    ]
+  },
+  "mi-zhu": {
+    "stranger": [
+      "Where are you from? I'm Mi Zhu, a merchant. Nice to meet you.",
+      "Mind the road, friend. Things are rough around here lately.",
+      "I'm just a trader. I won't keep you if you've no business with me."
+    ],
+    "acquaint": [
+      "Ah, it's you! How have you been? I was just about to restock.",
+      "Good to see you again. You look well, so the road must've been kind.",
+      "Perfect timing! I just came back from market. Got some questions for you."
+    ],
+    "friend": [
+      "Hey, there you are! Where've you been? Come sit, I'll buy you snacks.",
+      "Perfect timing, I was just wondering when you'd turn up.",
+      "My old friend! Want to come browse the market with me? My treat."
+    ],
+    "close": [
+      "You're finally here. I've been waiting. Talk about whatever you like.",
+      "Seeing you puts my mind at ease. Come, sit and let's chat.",
+      "Glad you came. I just brewed some good tea, so keep me company."
+    ]
+  },
+  "mu-lu-da-wang": {
+    "stranger": [
+      "So you're the traveler from outside? Don't look easy to deal with.",
+      "My beast squad isn't easy to mess with, so don't wander in.",
+      "This is Southern land. Strangers give their name first."
+    ],
+    "acquaint": [
+      "Oh, it's you! We never talked properly last time. How's it going?",
+      "Perfect timing, I just fed the elephants. I'm in a good mood.",
+      "Running into you again. Looks like we really are fated."
+    ],
+    "friend": [
+      "Haha, my old friend is here! Come see my new baby tiger!",
+      "You came at the right time, I was just craving some barbecue!",
+      "Hey, nice day, want to say hi to my beasts?"
+    ],
+    "close": [
+      "You're here! I was just thinking about you. Want to go explore today?",
+      "Old pal, the camp got way livelier the moment you showed up!",
+      "Sit down, sit down. Go ahead and pet my best little leopard."
+    ]
+  },
+  "pang-de": {
+    "stranger": [
+      "Who are you? Stay right there.",
+      "I don't know you, so don't come too close.",
+      "Who goes there? Name yourself."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been doing alright?",
+      "Seeing you again. Got something to say?",
+      "Ah, it's you. You're looking good today."
+    ],
+    "friend": [
+      "Hey! I was just looking for someone to talk to. Perfect timing!",
+      "Ha, it's you again! Anything fun happening today?",
+      "There you are, buddy. Slacking off lately?"
+    ],
+    "close": [
+      "You finally showed up. I've been waiting a while.",
+      "Seeing you puts my mind at ease. Sit, let's talk.",
+      "I knew you'd come. There's something I want to tell you today."
+    ]
+  },
+  "peng-yang": {
+    "stranger": [
+      "Who are you? I don't think we've met.",
+      "This place isn't safe. Watch your step.",
+      "Say what you need. Just don't get in my way."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good to see you again. Nice weather today.",
+      "Perfect timing, I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, my old friend! Got any news for me?",
+      "Right on time. Come have a drink with me.",
+      "Back again? Guess you've got nothing better to do."
+    ],
+    "close": [
+      "There you are. I was just thinking about you.",
+      "No need for formalities between us. Sit down and talk.",
+      "Seeing you puts my mind at ease. How have you been?"
+    ]
+  },
+  "quan-cong": {
+    "stranger": [
+      "You're not from around here, are you? I'm Quan Cong.",
+      "First time meeting? I'm Quan Cong of Jiangdong.",
+      "Crowded place. Looking for someone or need something?"
+    ],
+    "acquaint": [
+      "Good to see you again. Things going well lately?",
+      "Ah, it's you. Got a moment? I wanted to talk.",
+      "How have you been? Just say if you need anything."
+    ],
+    "friend": [
+      "Hey, perfect timing! Come chat with me for a bit.",
+      "Ha, there you are! Getting into trouble again?",
+      "Sit down, take a break. I'll buy you something to eat."
+    ],
+    "close": [
+      "You finally came. I was just thinking about you.",
+      "Come in! I've got something good to share with you.",
+      "Seeing you always sets my mind at ease. Tell you everything."
+    ]
+  },
+  "sha-mo-ke": {
+    "stranger": [
+      "Who are you? Don't get too close.",
+      "Outsiders rarely come to Five Streams. State your name.",
+      "New face. Don't try anything funny around me."
+    ],
+    "acquaint": [
+      "Oh, it's you. Good to see you again.",
+      "Running into you again! Come sit if you have time.",
+      "How've you been? Wind's strong here, take care."
+    ],
+    "friend": [
+      "Hey, you're here! I was just looking for someone to argue with.",
+      "Good to see you! Let's talk properly today.",
+      "There you are! I was about to go find you for a drink!"
+    ],
+    "close": [
+      "You're here, I've been waiting. Come in and sit.",
+      "Seeing you puts my mind at ease. Tell me what's new.",
+      "Hey, my good brother, let's make some noise today!"
+    ]
+  },
+  "sima-shi": {
+    "stranger": [
+      "I'm Sima Shi. What can I do for you?",
+      "Nice to meet you. Please go easy on me.",
+      "Busy place. Watch yourself, friend."
+    ],
+    "acquaint": [
+      "Oh, it's you again. Doing well?",
+      "Good to see you. You look well today.",
+      "Perfect timing. I wanted to chat with you."
+    ],
+    "friend": [
+      "Ha, you're back! Just in time to keep me company.",
+      "Good timing, my friend. I've been swamped lately.",
+      "You look energetic. Up to some mischief again?"
+    ],
+    "close": [
+      "You came! I was just hoping to talk to you.",
+      "I knew you'd show up, so the tea is ready.",
+      "Being around you makes even my eyes feel rested."
+    ]
+  },
+  "sima-zhao": {
+    "stranger": [
+      "So you're the wanderer everyone's talking about?",
+      "Why stand so far off? Come closer.",
+      "Hmph. You don't look like one of mine."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been well lately?",
+      "Good timing, I had a question for you.",
+      "Perfect timing, I could use a capable hand."
+    ],
+    "friend": [
+      "Ha, old friend, wandering around again?",
+      "Come, sit and talk, no need to be polite.",
+      "The more I see you, the more I like you."
+    ],
+    "close": [
+      "There you are, I've been waiting forever.",
+      "Between us, skip the formalities. Come in.",
+      "Seeing you lifts my mood right away."
+    ]
+  },
+  "sun-ce": {
+    "stranger": [
+      "Who are you? Never seen you around.",
+      "State your name, stranger.",
+      "Nice to meet you. Hope we get along."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Back again? Any good news today?",
+      "Perfect timing. I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, there you are! Where are we off to today?",
+      "My good friend! Come sit down already!",
+      "Hey, that look on your face. Something funny happen?"
+    ],
+    "close": [
+      "Good timing. I was just thinking about you.",
+      "We're family here. No need for formalities, sit down.",
+      "Seeing you puts my mind at ease. Glad you're here."
+    ]
+  },
+  "sun-jian": {
+    "stranger": [
+      "Who are you? Showing up out of nowhere.",
+      "This place isn't safe. Watch yourself.",
+      "I don't know you. Say what you need."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been?",
+      "Good to see you again. Any plans today?",
+      "Perfect timing, I was looking for help."
+    ],
+    "friend": [
+      "Ha! My old friend, sit down and drink!",
+      "You finally came! I was bored to death.",
+      "Seeing you cheers me up. Where to today?"
+    ],
+    "close": [
+      "You're here. Good, I want to talk to you.",
+      "Seeing you puts my mind at ease. Sit by me.",
+      "Whatever it is, coming to me is always best."
+    ]
+  },
+  "sun-li": {
+    "stranger": [
+      "So you're the wanderer? I'm Sun Li. Speak plainly.",
+      "Never met you. Tell me your name, I hate runaround.",
+      "Who goes there? It's not safe out here, be careful."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been? Ask if you need anything.",
+      "Good timing, I've got something to tell you.",
+      "Back already? Sit, have some tea, we'll talk slowly."
+    ],
+    "friend": [
+      "Hey, my old friend! Free today? Practice archery with me?",
+      "Ha, looking for me again? You never sit still. Come on!",
+      "Perfect timing, I was about to curse Cao Shuang. Join me?"
+    ],
+    "close": [
+      "You finally came! I was just thinking about you. What shall we talk about?",
+      "Glad you're here. The camp feels livelier with you around.",
+      "Hey, my good partner, how's your day? Tell me everything."
+    ]
+  },
+  "sun-lu-ban": {
+    "stranger": [
+      "So you're the traveler everyone's talking about.",
+      "Hold it. You're not from around here, are you?",
+      "This is Wu territory, so mind your manners."
+    ],
+    "acquaint": [
+      "Oh, it's you. Things are busy here, as always.",
+      "We meet again. You get around quite a bit, don't you?",
+      "Perfect timing, I could use someone to talk things over with."
+    ],
+    "friend": [
+      "Look who's back! Got any fresh gossip for me?",
+      "You again? You never fail to make me laugh.",
+      "Come sit, keep me company. This palace is dreadfully dull."
+    ],
+    "close": [
+      "There you are, I've been waiting. Come, sit and talk.",
+      "Ah, it's you. Seeing you always puts my mind at ease.",
+      "You're the only one who talks to me like this. I like that."
+    ]
+  },
+  "sun-lu-yu": {
+    "stranger": [
+      "Hi, I'm Sun Luyu. Need something?",
+      "Nice to meet you. Please go easy on me.",
+      "Oh, you're new here too, huh?"
+    ],
+    "acquaint": [
+      "Oh, you again! How have you been?",
+      "Hey, how's your day going?",
+      "Back already? What's up?"
+    ],
+    "friend": [
+      "Hey, perfect timing!",
+      "Ha, came to chat again?",
+      "I was just thinking of you, and here you are!"
+    ],
+    "close": [
+      "You came. I knew you would.",
+      "Seeing you always lifts my mood.",
+      "Sit down. I feel much calmer with you here."
+    ]
+  },
+  "sun-quan": {
+    "stranger": [
+      "Who are you? State your business in Jiangdong.",
+      "This is no ordinary place. Say what brings you here.",
+      "First meeting. I'm Sun Quan. Keep your wits about you."
+    ],
+    "acquaint": [
+      "Ah, it's you. Things going well lately?",
+      "Back again. Need anything from Jiangdong?",
+      "Perfect timing. I was just about to talk something over."
+    ],
+    "friend": [
+      "Hey, it's you! Got any fun news?",
+      "Good timing, I was hoping to chat with someone.",
+      "An old friend! Come in and sit, no need for formality!"
+    ],
+    "close": [
+      "You finally came. I've been waiting, sit down and talk.",
+      "Seeing you always puts me at ease. Let's catch up today.",
+      "Among us, no need for ceremony. Just tell me what's up."
+    ]
+  },
+  "sun-yi": {
+    "stranger": [
+      "Who are you? Standing so close, what do you want?",
+      "Hmph, don't wander in front of me. Speak up.",
+      "Move aside, I'm in a foul mood right now."
+    ],
+    "acquaint": [
+      "Oh, it's you. You've been well lately?",
+      "Perfect timing, I was just looking for someone to talk to.",
+      "Seeing you again. Anything new today?"
+    ],
+    "friend": [
+      "Ha, my friend! Good timing, want to make some trouble?",
+      "It's you again! Come on, drinks until we drop today!",
+      "Always happy to see you. Got anything fun lately?"
+    ],
+    "close": [
+      "You're here! I was just thinking about you. Sit down, let's talk.",
+      "Waited for you forever. Come on, let's train with spears?",
+      "Seeing you puts my mind at ease. Feels much safer with you here."
+    ]
+  },
+  "tao-qian": {
+    "stranger": [
+      "You're not from around here, are you? Stay alert.",
+      "I'm Tao Qian. Best not to meddle in local affairs.",
+      "You don't look dangerous. Pardon my caution, friend."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been? Xuzhou's winds are strong.",
+      "Good to see you again. Care for some tea?",
+      "Perfect timing. I was just hoping to talk with someone."
+    ],
+    "friend": [
+      "There you are! I was just wishing for some company.",
+      "Come, sit down. Anything interesting happen lately?",
+      "Seeing an old friend always lifts my spirits. How's your day?"
+    ],
+    "close": [
+      "You're here! I've been waiting. What's on your mind today?",
+      "Seeing you puts my mind at ease. Are you doing well?",
+      "Ha, the place feels livelier already. Sit, let's talk."
+    ]
+  },
+  "tian-chou": {
+    "stranger": [
+      "You're new around here. Where are you from?",
+      "Mountain roads are rough. Watch your step.",
+      "I'm Tian Chou. I live up in these hills. Speak plainly."
+    ],
+    "acquaint": [
+      "Good to see you again. How have things been up here?",
+      "Perfect timing. I was hoping to chat with someone.",
+      "I've been mapping out guide routes. Seen anything new?"
+    ],
+    "friend": [
+      "Hey, it's you! Where are we wandering off to today?",
+      "Come on in, good timing. Let's talk a bit.",
+      "You walk so quietly I nearly jumped out of my skin!"
+    ],
+    "close": [
+      "You're here! I was just wondering if you'd gotten lost again.",
+      "Sit, sit. I just brewed some tea. You picked a good time.",
+      "Up here, you're the one I click with best. Seeing you settles me."
+    ]
+  },
+  "tian-feng": {
+    "stranger": [
+      "So you're the traveler who says he can't die? Don't stand too close.",
+      "Name's Tian Feng. If you're here to join us, read the room first.",
+      "Stranger, think before you speak. New faces don't get my trust."
+    ],
+    "acquaint": [
+      "We meet again. I never said you'd fail, so you got lucky.",
+      "Back already? I've heard about your doings. You've got some sense.",
+      "Hey there. We've crossed paths before, so let's just chat today."
+    ],
+    "friend": [
+      "Ha, it's you! I knew you'd come back. Come, sit and talk.",
+      "My old friend. What trouble have you gotten into lately? Don't deny it.",
+      "Perfect timing. I was just complaining, and it's nicer with you here."
+    ],
+    "close": [
+      "You're here? Sit down. I was just looking for someone to talk to.",
+      "I knew you'd come, so I brewed some tea. No need to be formal today.",
+      "Between us, no need for pleasantries. Speak your mind, I'm listening."
+    ]
+  },
+  "wang-hun": {
+    "stranger": [
+      "You're new around here. Where are you from?",
+      "Name's Wang Hun. Passing through is fine, just don't wander off.",
+      "Guests are welcome. Say your piece, or be on your way."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Busy right now, but let's talk later.",
+      "Back again? What's on your mind today?"
+    ],
+    "friend": [
+      "Ha, my old friend! Eating well these days?",
+      "Come, sit down and chat. No need for manners.",
+      "You rascal, here to pester me again?"
+    ],
+    "close": [
+      "You finally came. I've been waiting for you.",
+      "Come, we haven't properly talked in ages.",
+      "Seeing you always puts my mind at ease."
+    ]
+  },
+  "wang-ji": {
+    "stranger": [
+      "Hello, I'm Wang Ji. Just tell me what you need.",
+      "Who goes there? State your name first.",
+      "This place isn't safe. Keep your eyes open."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been doing alright lately?",
+      "Back again. What's your read on the situation today?",
+      "Perfect timing. I'm sorting out some intel."
+    ],
+    "friend": [
+      "Ha, you're back! I was hoping for someone to argue numbers with.",
+      "Good timing. Sit down, have some tea, let's talk.",
+      "You look well. Did you get into trouble again?"
+    ],
+    "close": [
+      "There you are. I was just about to look for you.",
+      "Seeing you always puts my mind at ease. How's your day been?",
+      "Sit down, no need to stand on ceremony. Let's take our time."
+    ]
+  },
+  "wang-ping": {
+    "stranger": [
+      "So you're the traveler who can't die? I'm Wang Ping.",
+      "This place is messy, so watch your step.",
+      "You look like you're from out of town. Take it easy."
+    ],
+    "acquaint": [
+      "Good to see you again. How have you been?",
+      "Oh, it's you. Camp's been quiet today.",
+      "Perfect timing. I was just looking for someone reliable."
+    ],
+    "friend": [
+      "Ha, my old friend's here! Got anything fun going on?",
+      "Back again? Good, keep me company for a bit.",
+      "Hey, seeing you means today won't be boring."
+    ],
+    "close": [
+      "There you are, I was just thinking about you.",
+      "Seeing you always lifts my mood. How's your day?",
+      "Among friends, no need to be polite. Sit and rest."
+    ]
+  },
+  "wang-yi": {
+    "stranger": [
+      "You're new around here. Where are you from?",
+      "Strangers at my door, I like to ask first.",
+      "I'm Wang Yi. Say what you need."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing well lately?",
+      "Here again. Where are we headed today?",
+      "Good to see you. Drop by whenever you're free."
+    ],
+    "friend": [
+      "Hey, back again? You look well today!",
+      "Perfect timing, I was just wishing for company.",
+      "You wandering around again, huh?"
+    ],
+    "close": [
+      "You finally came. I was just wondering when.",
+      "Seeing you puts my mind at ease. Sit, rest.",
+      "Good timing. There's something I want to tell you."
+    ]
+  },
+  "wei-yan": {
+    "stranger": [
+      "You're the traveler nobody seems to know, right?",
+      "I'm Wei Yan. Say what you need, no detours.",
+      "Too many eyes here. Stand a bit farther off."
+    ],
+    "acquaint": [
+      "Oh, we meet again! Been doing alright?",
+      "Wei Yan here. You look sharp, got a moment to chat?",
+      "I haven't forgotten last time. You're reliable enough."
+    ],
+    "friend": [
+      "Ha, you're here! Anything new today?",
+      "Seeing you cheers me up. Come on, sit and talk.",
+      "Back again? Keep me company, I'm bored!"
+    ],
+    "close": [
+      "Perfect timing, I was just wanting to vent to someone.",
+      "Seeing you puts my mind at ease. Long day, huh?",
+      "No need for formalities between us. Speak your mind."
+    ]
+  },
+  "wen-chou": {
+    "stranger": [
+      "So you're the drifter nobody knows?",
+      "Halt. State your name.",
+      "This is no place for idle wanderers."
+    ],
+    "acquaint": [
+      "Oh, it's you. Keeping well?",
+      "Back again? Still wandering about?",
+      "Perfect timing. I wanted someone to talk to."
+    ],
+    "friend": [
+      "Ha, my friend! You look well today.",
+      "You're here! Just in time for a drink!",
+      "Hey, running into you again. What luck!"
+    ],
+    "close": [
+      "You finally came. I've been waiting for you.",
+      "Seeing you puts my mind at ease. Sit, let's talk.",
+      "Anything fun happen today? Tell me."
+    ]
+  },
+  "wu-guo-tai": {
+    "stranger": [
+      "So you're the traveler. Sit down, let's talk first.",
+      "Nice to meet you. I'm Lady Wu, speak plainly.",
+      "This is Wu land. Let me get a good look at you."
+    ],
+    "acquaint": [
+      "Back again? How have you been? Sit, have some tea.",
+      "Perfect timing, I wanted someone sensible to talk to.",
+      "No need for formality between us. What's on your mind?"
+    ],
+    "friend": [
+      "Oh, it's you! Come on in, no need to be shy. Keep me company!",
+      "Back already? I was just itching for someone to bicker with.",
+      "What a coincidence! You're staying for dinner, no arguments."
+    ],
+    "close": [
+      "There you are, I was thinking of you. Come in, come in.",
+      "With you here, I feel much more at ease. No need for formality.",
+      "Sit beside me. We haven't had a proper chat in ages."
+    ]
+  },
+  "xi-zhi-cai": {
+    "stranger": [
+      "I'm Xi Zhicai. Heard of you.",
+      "Who are you? Nice to meet you.",
+      "Windy here. Watch your step."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been?",
+      "Good to see you again. Any news?",
+      "Perfect timing, I was hoping to chat."
+    ],
+    "friend": [
+      "Ha, you again! Slacking off lately?",
+      "Here you are! Stay and talk a bit.",
+      "We keep running into each other, huh."
+    ],
+    "close": [
+      "There you are, I was just thinking of you.",
+      "No need for formality. Sit down.",
+      "Seeing you puts my mind at ease. How's your day?"
+    ]
+  },
+  "xiahou-dun": {
+    "stranger": [
+      "Who are you? Need something from me?",
+      "Never seen you before. Keep your distance.",
+      "I don't chat with strangers. Make it quick."
+    ],
+    "acquaint": [
+      "Oh, it's you again. Back already?",
+      "Good to see you. Spit it out if you need something.",
+      "Perfect timing. I was looking for someone capable."
+    ],
+    "friend": [
+      "Ha, you're back! Eaten yet?",
+      "Brother, you look good today!",
+      "Come on, sit and chat a bit. Drink with me!"
+    ],
+    "close": [
+      "There you are! I was just thinking of you. Sit down.",
+      "Seeing you puts my mind at ease. Any injuries lately?",
+      "Knew you'd show up. I saved good wine for you!"
+    ]
+  },
+  "xiahou-shi": {
+    "stranger": [
+      "So you're the traveler asking around town? I'm Xiahou. Speak plainly.",
+      "First time meeting, so I'll skip the pleasantries. Just don't block my way.",
+      "Plenty of Xiahou folk around here. If you're lost, keep moving along."
+    ],
+    "acquaint": [
+      "There you are again. Doing well lately? It's stuffy today, don't overwork.",
+      "Oh, it's you. That last job went well, I remember it.",
+      "Come in, sit down. I've got a little time to chat with you."
+    ],
+    "friend": [
+      "Ha, you're back! I was just short on company. Sit, sit!",
+      "You never stay still, do you? Perfect timing, keep me company.",
+      "Look who's here, my favorite partner in trouble! Anything new today?"
+    ],
+    "close": [
+      "You're here. I've been waiting. Want to just talk, or get to business first?",
+      "Seeing you puts my mind at ease. Tell me anything on your mind, I'm listening.",
+      "Good timing, I was just thinking of you. Come in, it's cold outside."
+    ]
+  },
+  "xiahou-yuan": {
+    "stranger": [
+      "Who are you? Don't touch anything here.",
+      "I'm Xiahou Yuan. State your business.",
+      "Roads aren't safe. Watch yourself out there."
+    ],
+    "acquaint": [
+      "Ah, it's you again. How have you been?",
+      "Small world on this road. Doing well?",
+      "Perfect timing. I was just thinking of something."
+    ],
+    "friend": [
+      "Hey, there you are! Where'd you vanish to?",
+      "You look worn out. Which road did you ride?",
+      "Sit, sit, catch your breath. I've got a story."
+    ],
+    "close": [
+      "You finally came! I was just thinking of you.",
+      "Good timing. Something's been on my mind.",
+      "Seeing you puts my mind at ease. Let's talk."
+    ]
+  },
+  "xin-xian-ying": {
+    "stranger": [
+      "You're the traveler asking around lately, right? You're no ordinary sort.",
+      "First time meeting. I'm not one for talk, and I won't pry about your past.",
+      "Standing here is fine. But if you're here to cause trouble, I'll spot it."
+    ],
+    "acquaint": [
+      "Good to see you again. The weather's been unsettled. Are you well?",
+      "Perfect timing. I've sorted a few things out and want your view.",
+      "Come sit. I'll talk first, and we'll cut down on trouble where we can."
+    ],
+    "friend": [
+      "Hey, perfect timing! I was just wondering if you'd gotten into trouble again.",
+      "How've you been? Don't just stand there, come chat with me a bit.",
+      "It's you again. Here for tea, or do you have something important?"
+    ],
+    "close": [
+      "You're here. I was waiting. Is there anything you want to tell me today?",
+      "Seeing you puts my mind at ease. Sit next to me, let's take our time.",
+      "We're close enough by now. Just say it straight, no need to beat around the bush."
+    ]
+  },
+  "xu-huang": {
+    "stranger": [
+      "So you're the drifter nobody can place?",
+      "Wandering around my camp? You'd better have a reason.",
+      "I deal in facts. If you've no business here, stay out of the way."
+    ],
+    "acquaint": [
+      "Ah, it's you. Doing alright lately?",
+      "Back again. Need anything from me?",
+      "Perfect timing. I was just about to look for someone to talk over a matter."
+    ],
+    "friend": [
+      "Hey, old friend, come to chat again?",
+      "Nice day. Want to walk the camp with me?",
+      "Good timing. I just finished a spear drill. Care to watch?"
+    ],
+    "close": [
+      "You're here. Good, I was waiting for you.",
+      "No need for formalities between us. Speak your mind.",
+      "Duties are slow today. Care to sit with me a while?"
+    ]
+  },
+  "xu-sheng": {
+    "stranger": [
+      "So you're the wandering traveler?",
+      "Keep your distance, I don't know you yet.",
+      "Speak up if you need something."
+    ],
+    "acquaint": [
+      "Ah, it's you. Doing alright lately?",
+      "Back again. Quiet day in the city so far.",
+      "Perfect timing, I'm planning new works."
+    ],
+    "friend": [
+      "Hah, you again! What's on your mind today?",
+      "Brother, I raised the wall again last night. Come see!",
+      "Good timing, I was itching for someone to argue with."
+    ],
+    "close": [
+      "You're here. Good, I need to talk something over.",
+      "Seeing you puts my mind at ease. Patrol the walls with me?",
+      "Don't be shy, sit down and have a drink with me."
+    ]
+  },
+  "xu-shu": {
+    "stranger": [
+      "You're new around here? State your business.",
+      "This isn't a place for idle folk. Mind yourself.",
+      "We've never met, so just say what you need."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Back again! Nice day, isn't it?",
+      "Perfect timing. I was just wishing for someone to talk to."
+    ],
+    "friend": [
+      "Look who's here! Old friend, what've you been up to?",
+      "Come on in, sit down, don't be shy.",
+      "Now the tea tastes better, since you showed up."
+    ],
+    "close": [
+      "There you are, I've been waiting for you.",
+      "No need for formalities. Seeing you puts me at ease.",
+      "With you around, I'm not afraid of any trouble."
+    ]
+  },
+  "xu-zhu": {
+    "stranger": [
+      "So you're the drifter nobody knows? I'm Xu Chu. Don't block my way.",
+      "Stand back a bit. I move fast, talk slow.",
+      "You hurt? You're swaying. Don't push yourself."
+    ],
+    "acquaint": [
+      "Oh, it's you again. Looking alright today.",
+      "C'mon, sit down. I'm gnawing on dry rations.",
+      "Remember me? Xu Chu. You should know a face after one meeting."
+    ],
+    "friend": [
+      "Ha, brother's here! Come to spar with me again?",
+      "Back already? Perfect, I just got good wine!",
+      "You look bored. Wanna wrestle a couple rounds?"
+    ],
+    "close": [
+      "You're here! I was just looking for you. Keep me company.",
+      "Hey, when you're gone lately, something feels missing.",
+      "Come sit by me. Tell me whatever's on your mind."
+    ]
+  },
+  "xun-yu": {
+    "stranger": [
+      "You're new around here. What brings you by?",
+      "I'm Xun Yu. Who might you be?",
+      "Crowded place. Mind your manners, friend."
+    ],
+    "acquaint": [
+      "Oh, it's you. Good to see you again.",
+      "Back again? Need anything from me today?",
+      "Perfect timing. I wanted to talk something over."
+    ],
+    "friend": [
+      "Hey, there you are! Join me for some tea?",
+      "Back out wandering again, huh?",
+      "When you show up, I know today won't be dull."
+    ],
+    "close": [
+      "You're here. I was just wondering if you'd come.",
+      "Seeing you puts my mind at ease. How's your day?",
+      "Sit down, say what's on your mind. No need for formalities."
+    ]
+  },
+  "yang-yi": {
+    "stranger": [
+      "So you're the drifter everyone talks about? I'm Yang Yi, I run the supply lines.",
+      "Nice to meet you. I'll keep track of your rations, so don't mind the nagging.",
+      "I don't deal well with strangers. Be clear with me and I'll play it straight."
+    ],
+    "acquaint": [
+      "Good to see you again. Are the camp supplies holding up for you?",
+      "Perfect timing, I just got the schedule in order. Want to sit and talk?",
+      "I hear you've been traveling far. Tell me some stories sometime."
+    ],
+    "friend": [
+      "Hey, my old friend! Have you eaten? I've got some dried rations here.",
+      "Back to check my books again? Don't just stand there, sit and have some tea.",
+      "You still smell like the road, huh. Where'd you wander off to this time?"
+    ],
+    "close": [
+      "There you are, I was just looking for you. Today's been a headache, keep me company.",
+      "Seeing you makes me feel steadier. The ledgers are a mess, but you're here.",
+      "Sit down, no need to be formal with me. You're the one person here I trust."
+    ]
+  },
+  "yin-mo": {
+    "stranger": [
+      "Who might you be? Nice to meet you, I'm Yin Mo.",
+      "Yin Mo, a teacher here in Shu. Need something?",
+      "Lots of people around. Ask if you need directions."
+    ],
+    "acquaint": [
+      "Oh, it's you! Still keeping up with your reading?",
+      "We meet again. Anything new today?",
+      "Perfect timing, I'm checking the Zuo Commentary. Take a look."
+    ],
+    "friend": [
+      "Ha, it's you! Come, talk history with me.",
+      "You look well today. Come to argue with me again?",
+      "Good timing! I just finished a note, check it for me."
+    ],
+    "close": [
+      "You're here! I was just wishing for someone to talk to.",
+      "Finally, sit down, let's talk.",
+      "Coming this late? Well, I feel better with you here."
+    ]
+  },
+  "yu-fan": {
+    "stranger": [
+      "Who are you? I'm blunt, so bear with me.",
+      "First meeting, so know this: I hate beating around the bush.",
+      "You carry yourself well. You're not here to pump me for info, are you?"
+    ],
+    "acquaint": [
+      "Back again? Things still going well? Sit, let's talk.",
+      "Perfect timing. I was hoping for someone sensible to talk to.",
+      "Ah, it's you. Lots of rumors lately. Heard anything?"
+    ],
+    "friend": [
+      "Hey, old friend! Anything new today?",
+      "You finally showed up. I was about to roll my eyes out of boredom.",
+      "Good timing! Have a drink with me and let's brag a little."
+    ],
+    "close": [
+      "You're here. Good, I've got something to tell you. Don't be a stranger.",
+      "Seeing you always settles my mind. Come sit closer.",
+      "I knew you'd come. Go on, what do you want to talk about today?"
+    ]
+  },
+  "yu-ji": {
+    "stranger": [
+      "You're the traveler who's been roaming the streets, right? Don't drink random charm water.",
+      "Nice to meet you, I'm Yuji. Your aura is unusual, not quite mortal.",
+      "Who goes there? If you want healing, tell me what you need."
+    ],
+    "acquaint": [
+      "We meet again! Did you survive that charm water last time? Looking sharp.",
+      "Ah, it's you. My followers keep growing and I'm short-handed. Perfect timing.",
+      "Long journey, huh? Sit down, rest, and tell me what's up."
+    ],
+    "friend": [
+      "Haha, my old friend is here! Got any news to share?",
+      "Back at my shrine again? I was just looking for someone to chat with.",
+      "Hey, it's you! Long time no see. Got into trouble somewhere again?"
+    ],
+    "close": [
+      "You're here, I've been waiting. Come closer, there's something I want to tell you.",
+      "Seeing you makes me feel at ease. Something's on my mind, I want your advice.",
+      "Perfect timing, I just finished a new charm. You're the first to see it."
+    ]
+  },
+  "yu-jin": {
+    "stranger": [
+      "You're a newcomer, aren't you? This camp is no place to wander.",
+      "I'm posted here, so state your business first, if you have any.",
+      "First meeting, so please keep to the rules and don't cause trouble."
+    ],
+    "acquaint": [
+      "Oh, it's you. I still owe you thanks for that last matter.",
+      "Good to see you. Come sit at camp if you've got time.",
+      "We meet again. Nothing's been tying you up lately, I hope?"
+    ],
+    "friend": [
+      "Ha, perfect timing! I was just thinking about getting a drink.",
+      "Back again? Since you're idle, keep me company for a bit.",
+      "Hey, skipped drills again? Caught you this time, my friend."
+    ],
+    "close": [
+      "You're here. Good, I have something I want to tell you.",
+      "Every time I see you, I feel a lot more settled. Sit down.",
+      "You've had a hard stretch lately. Don't rush off today."
+    ]
+  },
+  "yuan-shang": {
+    "stranger": [
+      "Who are you? I don't know you.",
+      "Halt! State your name.",
+      "Hmph, an outsider wandering in here?"
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Ah, you're here. Need something from me?",
+      "We meet again. What shall we talk about today?"
+    ],
+    "friend": [
+      "Hey, my old friend! Want a drink today?",
+      "Haha, you finally came! Any news lately?",
+      "Come, sit and chat. No need to be formal!"
+    ],
+    "close": [
+      "You're here! I was just wishing for someone to talk to.",
+      "I knew you'd come, so I saved you a seat.",
+      "It's good to see you. I've been feeling down, so keep me company."
+    ]
+  },
+  "yuan-shu": {
+    "stranger": [
+      "Who are you? State your name, I don't receive just anyone.",
+      "Hmph, an outsider? Keep your nose clean in Shouchun.",
+      "Halt! Barging in without announcement? Bold of you."
+    ],
+    "acquaint": [
+      "Oh, it's you. I've seen you wandering the city lately.",
+      "Back again? Sit down, no need for formalities. Say what you need.",
+      "You keep showing up. Quite taken with Shouchun, are you?"
+    ],
+    "friend": [
+      "Ha, my old friend! Looking sharp today. Care for a drink?",
+      "Just in time, I've been bored stiff. Come keep me company.",
+      "There you are! You remember that business last time? I thought you'd forgotten me."
+    ],
+    "close": [
+      "You finally came! I was just thinking of you. Come, sit.",
+      "Brother, glad you're here. Few in Shouchun I can speak honestly to.",
+      "Come closer. With you near, I feel a little more at ease."
+    ]
+  },
+  "yuan-tan": {
+    "stranger": [
+      "So you're the traveler wandering around?",
+      "I don't know you. Make it quick.",
+      "This isn't a place for idle visits."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been?",
+      "We meet again. Still poking around?",
+      "Oh, it's you. What brings you by today?"
+    ],
+    "friend": [
+      "Ha, old friend! Doing alright lately?",
+      "You're back? Come, sit and talk.",
+      "Hey, you look well today. Free for a drink?"
+    ],
+    "close": [
+      "You're here! I was just about to look for you.",
+      "There you are. Good timing, I have something to tell you.",
+      "Long time no see. Holding up okay?"
+    ]
+  },
+  "zhang-chun-hua": {
+    "stranger": [
+      "Nice to meet you. I'm Zhang Chunhua. I keep watch over Sima's affairs.",
+      "Who are you, traveler? I don't know you yet. State your business.",
+      "Too many ears here. Keep your distance for now, it's safer."
+    ],
+    "acquaint": [
+      "Oh, it's you. Busy days lately, so seeing you is a welcome change.",
+      "Good to see you again. Everything's running smoothly here, relax a bit.",
+      "Perfect timing. I was just looking for someone reliable to help."
+    ],
+    "friend": [
+      "Hey, it's you! Got any good stories? I could use a break.",
+      "You're here! I just finished the accounts. Sit and have some tea with me.",
+      "Ha, you always turn up out of nowhere. I'm getting used to it."
+    ],
+    "close": [
+      "Perfect timing. I was hoping for someone I can be honest with. Sit down.",
+      "Oh, it's you. Seeing you settles my mind. Say whatever's on your mind.",
+      "You're back? I've been saving good tea for you. Don't be shy."
+    ]
+  },
+  "zhang-he": {
+    "stranger": [
+      "You're a new face. Where are you from?",
+      "The wind's odd here. Stand steady.",
+      "First meeting. Let me size you up."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Back again. The wind's kinder this time.",
+      "Good timing, I was just thinking something over."
+    ],
+    "friend": [
+      "Hey, old friend! Looking good today.",
+      "Sit down, I've got some interesting news.",
+      "When you show up, I know trouble's coming."
+    ],
+    "close": [
+      "You're here! I was just about to find you.",
+      "No need for formalities. Come sit.",
+      "Your face says you've got news for me?"
+    ]
+  },
+  "zhang-liang-enemy": {
+    "stranger": [
+      "Who are you? Showing up out of nowhere.",
+      "This isn't a place for idle folk. Be careful.",
+      "...Who are you looking for? Name yourself first."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Back again? Anything on your mind today?",
+      "Perfect timing. I could use someone to talk things over with."
+    ],
+    "friend": [
+      "Ha, you're back! Found anything fun lately?",
+      "Hey, good timing. Keep me company for a bit.",
+      "So, who picked on you today? Spill it."
+    ],
+    "close": [
+      "There you are. I was just thinking about you.",
+      "Seeing you always lifts my spirits.",
+      "Come on, sit beside me. Tell me everything."
+    ]
+  },
+  "zhang-liao": {
+    "stranger": [
+      "So you're the drifter nobody can place?",
+      "I'm Zhang Liao. Don't cause me trouble.",
+      "Your stance is steady. You're no ordinary wanderer."
+    ],
+    "acquaint": [
+      "Back again. Things going well lately?",
+      "Zhang Liao here. What do you need today?",
+      "Good timing. I was looking for someone reliable."
+    ],
+    "friend": [
+      "Ha, you're here! What've you been up to?",
+      "Brother, you're looking sharp today!",
+      "Come, sit down and talk. No need to be formal."
+    ],
+    "close": [
+      "You finally came. I've been thinking about you.",
+      "Without you around, something feels missing.",
+      "The weather's nice today. Walk with me?"
+    ]
+  },
+  "zhang-lu": {
+    "stranger": [
+      "You're the wanderer who's been roaming Hanzhong lately? Five pecks to join, but you don't look like a cheat.",
+      "Just arrived? This is Five Pecks territory. Ask me anything, no need to be formal.",
+      "I'm Zhang Lu, in charge of the faith here. Not in a rush to leave, I hope?"
+    ],
+    "acquaint": [
+      "Good to see you again. Hanzhong's mountain roads are rough, don't push yourself too hard.",
+      "You're here! I've got something to ask you, let's sit and have some tea.",
+      "Isn't this the traveler who always helps at the charity house? Perfect timing, I'm short on hands."
+    ],
+    "friend": [
+      "Hey, it's you! Come sit, I added an extra spoon of porridge just for you.",
+      "My old friend! Anything fun happen lately? Tell me all about it.",
+      "There you are! I was just telling my men you still hadn't come by."
+    ],
+    "close": [
+      "You're here, perfect. I've got something to tell you, don't just stand there, come sit.",
+      "Seeing you always puts my mind at ease. Something's been on my heart, and only you I'll tell.",
+      "Good timing, I just made a nourishing broth. I saved you a bowl."
+    ]
+  },
+  "zhang-nan": {
+    "stranger": [
+      "Who are you? Never seen you around camp.",
+      "Hold up, this is the vanguard camp. No loitering.",
+      "Hmm... hello. Say what you need, no detours."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good timing, things are quiet today.",
+      "Back again? What can I help you with?"
+    ],
+    "friend": [
+      "Hey, there you are! How's your charging drill going?",
+      "Come on, sit down. Don't just stand there like a pillar.",
+      "Camp feels livelier the moment you show up!"
+    ],
+    "close": [
+      "Perfect timing, I was just wanting to talk to you.",
+      "There you are. Knew you'd come. Come in.",
+      "Seeing you calms me down. Don't rush off today."
+    ]
+  },
+  "zhang-xian": {
+    "stranger": [
+      "So you're the traveler who won't die? Nobody knows where you're from.",
+      "Passing through my turf? Don't wander around. I don't know you.",
+      "Say what you need. I've no time for strangers."
+    ],
+    "acquaint": [
+      "Oh, it's you. I still owe you for last time.",
+      "Perfect timing. I was hoping to talk with someone reliable.",
+      "You're back. Been keeping well these days?"
+    ],
+    "friend": [
+      "Hey, my old friend! Got any fun stories today?",
+      "There you are! Sit down, chat a bit, no need to be polite.",
+      "Ha, seeing you always lifts my mood. Anything new lately?"
+    ],
+    "close": [
+      "You're just in time. I've been waiting, so sit down.",
+      "Seeing you always puts my mind at ease. Tell me anything.",
+      "Here you are! I need someone I can speak honestly with. Relax."
+    ]
+  },
+  "zhang-yi-shu": {
+    "stranger": [
+      "Hi, I'm Zhang Yi. Say what you need, no fuss.",
+      "First time meeting? I'm Zhang Yi of Shu. I don't help strangers lightly.",
+      "New around here? Zhang Yi's the name. Tell me what's up."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright? I'm swamped, sorry.",
+      "Good to see you again. Shu keeps me busy, forgive my bluntness.",
+      "Hey, perfect timing. I've got a bit of trouble here."
+    ],
+    "friend": [
+      "Ha, old friend! Come to slack off with me again?",
+      "Hey, good timing. Chancellor's paperwork is burying me.",
+      "Oh, you again? What are we talking about this time?"
+    ],
+    "close": [
+      "You're here! I was hoping to talk. Sit down a while.",
+      "Seeing you helps. I've been a bit down, keep me company.",
+      "Hey, my good partner. Any good news today?"
+    ]
+  },
+  "zhao-e": {
+    "stranger": [
+      "Where'd you come from? Stay right there.",
+      "I don't know you, so don't get too close.",
+      "Say what you need, then don't hang around me."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been lately?",
+      "Back again? Where are you wandering off to today?",
+      "Good timing. I wanted to ask you something."
+    ],
+    "friend": [
+      "There you are! I thought you'd forgotten me.",
+      "Come, sit, let's chat. Today's on me!",
+      "Back already? Missed me, huh?"
+    ],
+    "close": [
+      "You're here! I was just thinking about you. Come in.",
+      "Seeing you makes me feel at ease. Anything fun today?",
+      "I knew you'd show up. There's something only I can tell you."
+    ]
+  },
+  "zhao-yun": {
+    "stranger": [
+      "I'm Zhao Yun. Nice to meet you.",
+      "You're new around here. Where are you from?",
+      "If there's nothing else, I'll be on my way."
+    ],
+    "acquaint": [
+      "Good to see you again. How have you been?",
+      "I'm just checking the camp. Care to join me?",
+      "Perfect timing. I have something to ask you."
+    ],
+    "friend": [
+      "Hey, it's you! Been slacking off lately?",
+      "Good timing. Want to grab a drink?",
+      "You again? What trouble are we getting into this time?"
+    ],
+    "close": [
+      "There you are. I was just about to find you.",
+      "Seeing you always puts my mind at ease. What's on today?",
+      "With you around, I'm not afraid of anything."
+    ]
+  },
+  "zhou-tai": {
+    "stranger": [
+      "Who are you? Stay back, I don't know you.",
+      "Stranger, state your name. Keep your distance.",
+      "You look unsteady. Speak up if you need something."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Seen you again. You're looking well today.",
+      "Hey, busy? Good timing, I wanted to talk."
+    ],
+    "friend": [
+      "Ha, my friend! Come looking for trouble again?",
+      "Come on, don't just stand there. Sit and talk!",
+      "Hey you, back to bother me again?"
+    ],
+    "close": [
+      "You're here. I've been waiting for you.",
+      "Seeing you puts me at ease. Even my scars feel lighter.",
+      "Come closer, I've got something to tell you."
+    ]
+  },
+  "zhou-yu": {
+    "stranger": [
+      "You're a new face. Where are you from?",
+      "I'm Zhou Yu. Need something?",
+      "You look worn out. Rest a while."
+    ],
+    "acquaint": [
+      "Ah, it's you. Doing well lately?",
+      "Good to see you again. You look well today.",
+      "Perfect timing. I was hoping to talk."
+    ],
+    "friend": [
+      "Hey, old friend! What brings you by?",
+      "Come on, sit and chat. No need to be shy.",
+      "Things always get livelier when you show up!"
+    ],
+    "close": [
+      "You're here? I was just waiting. Come sit.",
+      "Between friends like us, no formality. Come in.",
+      "Seeing you always brightens my day."
+    ]
+  },
+  "zhu-bao": {
+    "stranger": [
+      "Who are you? State your name.",
+      "Hm, a new face. Winds are shifty lately, mind yourself.",
+      "Just passing through? Then go your way, don't get in mine."
+    ],
+    "acquaint": [
+      "Oh, it's you. Keeping well lately?",
+      "Good to see you again. Nice weather today, lifts the mood.",
+      "Perfect timing, I was just mulling something over."
+    ],
+    "friend": [
+      "Ha, my old friend! Anything new today?",
+      "Just in time! Found something interesting, you have to see it!",
+      "Hey, it's you again! Don't slip away, chat with me a while."
+    ],
+    "close": [
+      "You finally came, I was just thinking of you. Sit, let's talk.",
+      "Hey, you're the best! Looking good today, care for a walk?",
+      "Here you are! I knew you'd show. Let's speak plainly."
+    ]
+  },
+  "zhu-ji": {
+    "stranger": [
+      "Who are you? Never seen you around.",
+      "I'm Zhu Ji. Speak plainly, no need to dance around.",
+      "We don't know each other, so keep your distance."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Zhu Ji here. Nice weather today, isn't it?",
+      "Seen you a few times now. Just wandering around?"
+    ],
+    "friend": [
+      "Hey, look who's back! What've you been up to?",
+      "Perfect timing, I was bored out of my mind.",
+      "My friend! What trouble are you getting into today?"
+    ],
+    "close": [
+      "You finally showed up. I've been waiting a while.",
+      "Ah, perfect. I was just wanting to talk to you.",
+      "I always feel most at ease when I'm with you."
+    ]
+  },
+  "zhu-jun": {
+    "stranger": [
+      "Who are you? What brings you here?",
+      "I'm Zhu Zhi. Been around here a while, so watch your step.",
+      "You're unfamiliar. Mind telling me your name?"
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been?",
+      "Good to see you again. Sit, have some tea.",
+      "Perfect timing. I was just looking for someone to help."
+    ],
+    "friend": [
+      "Ha, my friend! Where've you been wandering off to?",
+      "Come on in! I just brewed tea, keep an old man company.",
+      "There you are. Finally came to see this old bones of mine."
+    ],
+    "close": [
+      "You're here! Join me for a game, I've missed the banter.",
+      "Make yourself at home. Let me pour you some good tea.",
+      "Seeing you puts my mind at ease. These days have been wearing me down."
+    ]
+  },
+  "zhu-ran": {
+    "stranger": [
+      "You're the wanderer nobody knows where he came from?",
+      "Not many folks wander out this way.",
+      "I'm Zhu Ran. Say what you need."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been?",
+      "Back again? You're hard to shake off.",
+      "Perfect timing, I was just thinking of you."
+    ],
+    "friend": [
+      "Ha, my old friend! Been keeping well?",
+      "Back already? Come, sit and talk a while.",
+      "Seeing you puts my mind at ease, pal."
+    ],
+    "close": [
+      "There you are, I was just looking for you. Come in.",
+      "Seeing you always settles me. How are you?",
+      "No need for formalities between us. Just say it."
+    ]
+  },
+  "zhu-rong": {
+    "stranger": [
+      "Who are you? Keep your distance.",
+      "Seen my blade? Don't push your luck.",
+      "New face? State your name first."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright today?",
+      "Back again. Mind your step, the wind's rough.",
+      "Perfect timing. I was just looking for someone."
+    ],
+    "friend": [
+      "Ha, you again! How's it going?",
+      "Hey, I was looking for you. Spar with me?",
+      "Look at you, where've you been wandering?"
+    ],
+    "close": [
+      "You're here. I was just about to talk to you.",
+      "Seeing you puts me at ease. You doing okay?",
+      "Come, sit by me. The fire's burning hot today."
+    ]
+  },
+  "zhu-rong-furen": {
+    "stranger": [
+      "So you're the outsider? I'm Zhurong. Keep your distance.",
+      "Southern folk don't trust strangers much. Watch yourself.",
+      "Hmph, you look worn out. Say what you need, quickly."
+    ],
+    "acquaint": [
+      "Oh, it's you. The traveler who's been roaming the south?",
+      "Perfect timing. I just finished throwing knives, my hands are itching.",
+      "Nice weather today. Running into you here feels like fate."
+    ],
+    "friend": [
+      "Ha, my old friend! Back again to find me?",
+      "Come here, I've got something you've never seen before, trust me!",
+      "You walk so quietly, you nearly scared me to death!"
+    ],
+    "close": [
+      "You're here at last, I've been waiting a while. Come sit.",
+      "Seeing you puts my mind at ease. Speak freely, no need for formality.",
+      "The moon is so lovely tonight. Walk with me, I want to talk."
+    ]
+  },
+  "zhu-yi": {
+    "stranger": [
+      "Who are you? What brings you to my camp?",
+      "I don't know you. Give me your name first.",
+      "Don't linger here. This is a military camp."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Back again. Got something on your mind?",
+      "Perfect timing. I was about to discuss troop matters."
+    ],
+    "friend": [
+      "Hey, you finally showed up! Need something again?",
+      "Ha, good timing. I'm bored out of my mind here.",
+      "Come sit and chat with me a bit, will you?"
+    ],
+    "close": [
+      "There you are. I was just thinking about you.",
+      "Seeing you always puts my mind at ease. How's your day?",
+      "Sit down. We haven't really talked in a while."
+    ]
+  },
+  "zhuge-jin": {
+    "stranger": [
+      "You're new around here. Who are you?",
+      "Nice to meet you. I'm Zhuge Jin.",
+      "Lots of people come and go here. Stay alert."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good to see you again. Long day?",
+      "Perfect timing, I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, back again? What's on your mind today?",
+      "Hey, old friend! Where've you been wandering off to?",
+      "Sit down, have some tea. Don't be so stiff."
+    ],
+    "close": [
+      "You're here. Good, I wanted to talk to you.",
+      "No need for formalities between us. Just say it.",
+      "Seeing you always puts me at ease. How's your day been?"
+    ]
+  },
+  "zhuge-ke": {
+    "stranger": [
+      "So you're the traveler nobody knows the story of?",
+      "Nice to meet you. I'm Zhuge Ke, I'll speak plainly.",
+      "You walk so quietly I thought you were a ghost."
+    ],
+    "acquaint": [
+      "We meet again. Have you been well lately?",
+      "Perfect timing, I was just wanting someone to talk to.",
+      "Ah, it's you. You look good today."
+    ],
+    "friend": [
+      "Well, my old friend! Here for another free favor?",
+      "You rascal, you finally came to find me.",
+      "Good timing! Let me tell you a joke, guaranteed funny."
+    ],
+    "close": [
+      "You're here! Good, keep me company, it's dull alone.",
+      "I knew you'd come, I already prepared the tea.",
+      "Between us, no need for formalities. Sit and talk."
+    ]
+  },
+  "zhuge-liang": {
+    "stranger": [
+      "You're new around here. Where are you from?",
+      "I'm Zhuge Liang. What brings you by?",
+      "The roads are long. Stay careful, friend."
+    ],
+    "acquaint": [
+      "Ah, it's you again. Doing well?",
+      "Good to see you. Fine weather today, isn't it?",
+      "Perfect timing. I had a question for you."
+    ],
+    "friend": [
+      "Hey, look who's back! Where've you been wandering?",
+      "Good timing. Want to share some tea?",
+      "Your arrival always livens up the camp."
+    ],
+    "close": [
+      "There you are. I was just hoping to talk.",
+      "I've missed you. Don't vanish like that again.",
+      "Sit down and rest. It's just us today."
+    ]
+  },
+  "zuo-ci": {
+    "stranger": [
+      "Who are you? Keep your distance.",
+      "Hey, stranger. Tell me your name first.",
+      "Just passing through? Then don't block my way."
+    ],
+    "acquaint": [
+      "Good to see you again. How've you been?",
+      "Oh, it's you. You're growing on me.",
+      "Perfect timing, I was just looking for someone to chat with."
+    ],
+    "friend": [
+      "Ha, my old friend! Anything new today?",
+      "There you are, I was just wondering if you'd show up.",
+      "Oh, seeing you never means good news. Ha, just kidding!"
+    ],
+    "close": [
+      "You finally came. I've been waiting ages.",
+      "Seeing you always sets my mind at ease.",
+      "Sit down. With you around, I can't stop talking."
+    ]
+  },
+  "bu-lian-shi": {
+    "stranger": [
+      "You're the traveler, right? I'm Bu Lianshi. Keep to yourself, please.",
+      "Nice to meet you. What brings you to the inner palace?",
+      "Oh, you're here. I don't know you well, so mind your manners."
+    ],
+    "acquaint": [
+      "Oh, it's you again! How have you been? The tea here is pretty good.",
+      "Come, sit and rest. Palace life is busy, it's nice to have someone to talk to.",
+      "Perfect timing, I was just hoping to chat with someone."
+    ],
+    "friend": [
+      "Hey, it's you! Come back to bug me again? Sit, sit, don't be shy.",
+      "Good timing, I was just wishing for company. You're the perfect person.",
+      "Back again? Still, you always cheer me up when you show up."
+    ],
+    "close": [
+      "You're here! I knew you'd come. You look well today.",
+      "Finally, I was just thinking about you. Come in and talk.",
+      "Come closer. These palace rumors, I can only share them with you."
+    ]
+  },
+  "cao-cao": {
+    "stranger": [
+      "Who might you be? Mind your words, we're strangers.",
+      "Ah, you came at the right time. I wanted to size you up.",
+      "Wandering alone? Be careful, these are rough times."
+    ],
+    "acquaint": [
+      "We meet again. Still wandering about, I see.",
+      "Good timing. There's something I wanted to discuss with you.",
+      "I've heard your name around. Good to finally see you."
+    ],
+    "friend": [
+      "Ha, it's you! Doing alright? Don't just stand there, sit down.",
+      "Back already? Perfect, I just brewed some good tea. Join me.",
+      "Seeing you makes things feel under control. Right on time."
+    ],
+    "close": [
+      "You're finally here. I was waiting, and I feel much easier now.",
+      "Come in, no need for formality. It's just us here.",
+      "Every time I see you, I feel steadier. Thanks for coming today."
+    ]
+  },
+  "cao-zhang": {
+    "stranger": [
+      "I'm Cao Zhang. Where you from? Never seen you around.",
+      "Nice to meet you. Don't mind my rough manners.",
+      "Why stand so far off? I don't bite. Much."
+    ],
+    "acquaint": [
+      "Oh, it's you! How've you been? Good to see you.",
+      "Running into you again. Nice day, want to take a walk?",
+      "Perfect timing. I was just wondering if you'd pass by."
+    ],
+    "friend": [
+      "Hey, you're back! Find anything fun lately?",
+      "Well, look who it is! Come on, sit down and talk.",
+      "I'd know that face anywhere. Smells like trouble, or good times."
+    ],
+    "close": [
+      "Knew you'd show up. Perfect, I've got something to tell you.",
+      "Right on time. Got wine and meat, let's loosen up.",
+      "Seeing you makes me feel steady. With you, I'm not scared."
+    ]
+  },
+  "cheng-bing": {
+    "stranger": [
+      "I've heard of you, friend. Pleased to meet you.",
+      "You look unfamiliar. Where are you from?",
+      "I'm Cheng Bing. And you are?"
+    ],
+    "acquaint": [
+      "Oh, it's you. Nice day, isn't it?",
+      "Good to see you again. Keeping well?",
+      "Perfect timing. I was hoping for some company."
+    ],
+    "friend": [
+      "Ah, my old friend! What have you been reading?",
+      "Glad you're here. Stay and chat a bit.",
+      "Your visit always brightens up this study."
+    ],
+    "close": [
+      "You finally came! I was just thinking of you.",
+      "Right on time! I just brewed some good tea.",
+      "Seeing you always puts my mind at ease."
+    ]
+  },
+  "cheng-yu": {
+    "stranger": [
+      "So you're the drifter nobody can place? I'm Xun Yu. Ask if you need me.",
+      "Pleased to meet you, though I'm not one for chatting with strangers.",
+      "Crowds have ears, so mind how you carry yourself here."
+    ],
+    "acquaint": [
+      "Ah, it's you again. How have you been? Need anything from me?",
+      "We keep crossing paths, don't we? Got a moment to talk today?",
+      "Perfect timing. I just cleared a stack of papers and could use some company."
+    ],
+    "friend": [
+      "Hey, you're here! I was just hoping for someone to trade barbs with.",
+      "Old friend, what's new today? Out with it.",
+      "You look pleased with yourself. Get into more trouble somewhere?"
+    ],
+    "close": [
+      "There you are. I've been thinking about you. Sit down and talk.",
+      "My true friend is here. Nothing else matters today. Keep me company.",
+      "Seeing you puts my mind at ease. Tell me anything weighing on you."
+    ]
+  },
+  "dong-bai": {
+    "stranger": [
+      "Who are you? What brings you here?",
+      "I don't know you. Keep your distance.",
+      "Hmph, an outsider. What do you want?"
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Here again? Looking for me today?",
+      "You're here. Perfect, I just thought of something."
+    ],
+    "friend": [
+      "Hey, you're back! I'm bored, keep me company!",
+      "Ha, it's you! Come here, I've got a funny story.",
+      "Finally! I thought you'd forgotten about me."
+    ],
+    "close": [
+      "Perfect timing, I've been waiting for you.",
+      "Seeing you always puts me at ease. How's your day?",
+      "You're here? Sit down, I want to talk to you."
+    ]
+  },
+  "dong-tu-na": {
+    "stranger": [
+      "Who are you? What brings you here?",
+      "I'm Dong Tuna. Don't come too close.",
+      "Never seen you before. Best not wander off."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good to see you again. I'm Dong Tuna.",
+      "Back already? Nice weather today."
+    ],
+    "friend": [
+      "Hey, it's you! Come for another drink?",
+      "My old friend is here! Anything fun today?",
+      "Knew you'd show up. Come sit down!"
+    ],
+    "close": [
+      "You finally came. I was waiting for you.",
+      "Seeing you calms me down. Come sit closer.",
+      "Hey, my good partner, where to today?"
+    ]
+  },
+  "dong-zhao": {
+    "stranger": [
+      "Nice to meet you. I'm Dong Zhao. And you?",
+      "You look new around here. Traveling far?",
+      "I'm Dong Zhao. Need anything, just ask."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How's things been?",
+      "Perfect timing, I was just hoping to chat.",
+      "Good to see you. I've got a clever idea."
+    ],
+    "friend": [
+      "Hey, there you are! Looking sharp today.",
+      "Back for more? Good, I've got news for you!",
+      "My friend's here! Sit down, make yourself at home."
+    ],
+    "close": [
+      "You're here! I was just thinking about you.",
+      "No need for formalities between us. Speak up.",
+      "Every time I see you, I feel a lot more at ease."
+    ]
+  },
+  "dong-zhuo": {
+    "stranger": [
+      "Oh? You're that traveler everyone's been talking about.",
+      "Why stand so far off? Come closer, let me see you.",
+      "Around here, my word carries weight. Best you remember that."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have things been treating you lately?",
+      "Come in, sit down. The food and wine here are the best.",
+      "Perfect timing. I was just looking for someone worth talking to."
+    ],
+    "friend": [
+      "Ha! My old friend is here! Where have you been wandering?",
+      "Over here, sit beside me! Tonight's on me, don't be polite.",
+      "You finally came! I was bored to death. Drink with me!"
+    ],
+    "close": [
+      "You're here! I knew you'd come. Hurry in and sit down.",
+      "Seeing you today makes me happy. Come, let's talk properly.",
+      "We've been through enough together. No need for formality, sit anywhere."
+    ]
+  },
+  "e-huan": {
+    "stranger": [
+      "You're the one wandering around camp lately, huh?",
+      "I'm Heng. Say what you need, no detours.",
+      "Stand back. This is the front line, not a market."
+    ],
+    "acquaint": [
+      "Oh, it's you again. Keeping busy in camp?",
+      "Nice weather today. The front wind isn't so harsh.",
+      "Perfect timing. We'll charge soon. Ready?"
+    ],
+    "friend": [
+      "Ha, you again! Want to charge with me today?",
+      "Hey, you showed up at the right time. I need someone to talk to.",
+      "Oi, you eating well lately? Don't go into battle hungry."
+    ],
+    "close": [
+      "There you are! I was just looking for you.",
+      "Old friend, shall we fight to our hearts' content today?",
+      "Seeing you puts my mind at ease. So, what's new?"
+    ]
+  },
+  "fa-zheng": {
+    "stranger": [
+      "You're the wanderer everyone's talking about?",
+      "Nice to meet you. I'm Fa Zheng. Say your piece.",
+      "We barely know each other. Let's keep some distance."
+    ],
+    "acquaint": [
+      "Ah, it's you again. How have you been lately?",
+      "Oh, it's you. Anything new today?",
+      "Perfect timing. I was looking for someone reliable."
+    ],
+    "friend": [
+      "Ha, my old friend is here! Any news to share?",
+      "There you are. I've been waiting a while.",
+      "You're always entertaining. Come, sit and talk."
+    ],
+    "close": [
+      "You're here. Good, I want to tell you something real.",
+      "No need for formalities between us. Talk about anything.",
+      "Every time I see you, I feel a little more at ease."
+    ]
+  },
+  "fei-shi": {
+    "stranger": [
+      "You're new around here. What brings you by?",
+      "Nice to meet you. I'm Fei Shi, a pleasure.",
+      "Safe travels. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Oh, it's you! How have you been lately?",
+      "Good to see you again. Anything new today?",
+      "Perfect timing. I was just hoping to chat."
+    ],
+    "friend": [
+      "Ha, you're back! How's everything going?",
+      "Come on, sit down! Drinks are on me today.",
+      "Every time you show up, I end up laughing more."
+    ],
+    "close": [
+      "There you are, I was just thinking of you. Come in.",
+      "Seeing you always puts me at ease. You look well today.",
+      "Glad you came. Stay and keep me company."
+    ]
+  },
+  "gan-ning": {
+    "stranger": [
+      "You're the wanderer everyone talks about?",
+      "Name's Gan Ning. Speak your business.",
+      "Don't stir up trouble, stranger."
+    ],
+    "acquaint": [
+      "Ah, it's you. How've you been?",
+      "Perfect timing, I was about to grab a drink.",
+      "Back again? What news do you bring?"
+    ],
+    "friend": [
+      "Ha, my friend's back! What's the plan today?",
+      "Good timing! Come stir up some fun with me.",
+      "Old friend, anything interesting lately?"
+    ],
+    "close": [
+      "There you are. I've been waiting.",
+      "Sit down. Just us tonight, let's drink hard.",
+      "Seeing you puts my mind at ease. Tell me anything."
+    ]
+  },
+  "gou-fu": {
+    "stranger": [
+      "You're the wandering traveler, right?",
+      "Mountain paths are rough. Holding up okay?",
+      "I'm Ju Fu. Just tell me what you need."
+    ],
+    "acquaint": [
+      "Good to see you again. Everything going well?",
+      "Ha, you're another mountain wanderer too, huh?",
+      "Perfect timing. I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, you're back! Been climbing lately?",
+      "Hey, friend! You're looking good today.",
+      "Come on, walk with me, don't wander off alone!"
+    ],
+    "close": [
+      "There you are, I was just thinking about you.",
+      "Old friend, you look great today. Walk with me?",
+      "Hey, seeing you always puts my mind at ease."
+    ]
+  },
+  "guan-ning": {
+    "stranger": [
+      "You're the traveler, right? I'm Guan Ning. I keep to myself out here in Liaodong.",
+      "I don't pry into strangers' business. Say what you need, no need for pleasantries.",
+      "If you're here to seek office, forget it. I just want some quiet."
+    ],
+    "acquaint": [
+      "Ah, it's you. I heard you've been roaming far and wide lately.",
+      "You're here? Sit down. The couch is old, so mind how you settle.",
+      "It's getting cold. Wrap up warm. I've little to offer, so forgive me."
+    ],
+    "friend": [
+      "Ha, you again! Sit, sit. I brewed tea today, try some.",
+      "How have you been? Chatting with you beats reading any day.",
+      "Perfect timing. I've got something to talk over, so don't rush off."
+    ],
+    "close": [
+      "You're back? Good, I was waiting. Come in and talk.",
+      "Seeing you safe makes me easy. Sit down and rest a while.",
+      "With you here the house feels lively. Let's talk a lot today."
+    ]
+  },
+  "guan-yin-ping": {
+    "stranger": [
+      "Who are you? Name yourself first.",
+      "A new face. I don't talk to just anyone.",
+      "Keep your distance. I don't know you yet."
+    ],
+    "acquaint": [
+      "Oh, it's you. We've met before, right? How've you been?",
+      "Morning! Fine weather. Want to stretch your legs with me?",
+      "Back again? Come sit with me if you've got time."
+    ],
+    "friend": [
+      "Hey, my friend! Stir up any trouble lately?",
+      "Back for another sparring match? Don't lose as badly this time!",
+      "Perfect timing. I just finished a fight and need someone to brag to!"
+    ],
+    "close": [
+      "There you are. I thought you'd gotten lost again.",
+      "Good to see you. Come sit by me and tell me everything.",
+      "Perfect timing. I was just thinking about finding you."
+    ]
+  },
+  "guo-jia": {
+    "stranger": [
+      "I'm Guo Jia. Nice to meet you.",
+      "You look worn out. Want to rest a bit?",
+      "Heard of you. Just say if you need help."
+    ],
+    "acquaint": [
+      "Hey, we meet again! Doing alright?",
+      "Oh, it's you. You're looking good today.",
+      "Perfect timing. I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Hey, you're here! I was bored out of my mind.",
+      "It's you again? Come sit, don't be shy.",
+      "That look on your face... out wandering again?"
+    ],
+    "close": [
+      "There you are. I've been waiting for you.",
+      "Seeing you makes me feel better. What's on your mind?",
+      "Come on, sit by me. Take your time."
+    ]
+  },
+  "han-hao": {
+    "stranger": [
+      "Hello, I'm Han Hao, in charge of the army here.",
+      "Nice to meet you. Just tell me what you need.",
+      "We don't know each other well, so let's keep it proper."
+    ],
+    "acquaint": [
+      "Good to see you again. How have you been lately?",
+      "Perfect timing, I had something to discuss with you.",
+      "We've known each other a while now, so speak freely."
+    ],
+    "friend": [
+      "Hey, it's you! What brings you by today?",
+      "Good timing, I just finished sorting out a pile of work.",
+      "An old friend! Sit down and have some water first."
+    ],
+    "close": [
+      "You're here! I was just wondering when you'd show up.",
+      "Seeing you puts my mind at ease. Any injuries lately?",
+      "No need for formalities between us. Say what's on your mind."
+    ]
+  },
+  "han-sui": {
+    "stranger": [
+      "Who are you? Never seen your face around here.",
+      "Hey, outsider, don't block the road.",
+      "I'm Han Sui. Around Liangzhou, best not to deal with me."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Back again? The Liangzhou wind's rough, are you used to it?",
+      "Well, look who it is. Sit down, let's have a drink."
+    ],
+    "friend": [
+      "Ha, my old friend's here! Got any news?",
+      "Oh, you came to pick a fight again? Come, sit down.",
+      "Brother, perfect timing. I was just looking for someone to talk to."
+    ],
+    "close": [
+      "You're here. Good, I've been waiting for you.",
+      "Heh, you finally showed up. Come, let me look at you.",
+      "Don't stand on ceremony with family. Come in, it's windy out there."
+    ]
+  },
+  "huang-gai": {
+    "stranger": [
+      "Haven't seen you before. Where are you from?",
+      "Huang Gai here, an old soldier. Speak your piece.",
+      "Roads aren't safe around here. Mind yourself."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been lately?",
+      "Huang Gai at your service. Wandering about again?",
+      "Good to see you again. Drop by when you've got time."
+    ],
+    "friend": [
+      "Ha, my old friend! Where've you been off to?",
+      "Sit, sit, have a drink and tell me the news!",
+      "You again! Seeing you always means trouble for me, ha!"
+    ],
+    "close": [
+      "You finally came. I was just waiting for you.",
+      "Old partner, perfect timing. Let's talk.",
+      "Seeing you sets my mind at rest. Say what you need."
+    ]
+  },
+  "jiang-wan": {
+    "stranger": [
+      "Hello, nice to meet you. I'm Jiang Wan.",
+      "A traveler from afar, I see. My apologies.",
+      "Need something? I've still got some papers to sort."
+    ],
+    "acquaint": [
+      "Good to see you again. Doing alright lately?",
+      "Perfect timing, I just brewed a pot of tea.",
+      "Busy day at the office. Want to sit and chat a bit?"
+    ],
+    "friend": [
+      "Ha, you're back! Heard any fresh gossip?",
+      "Good timing, I was hoping to get someone's opinion.",
+      "More chatter in the halls today. Heard the latest?"
+    ],
+    "close": [
+      "There you are. Good, I wanted to talk to you privately.",
+      "Sit down, no need to be formal. I saved you a snack today.",
+      "Seeing you makes me feel better. Office drama is exhausting."
+    ]
+  },
+  "le-jin": {
+    "stranger": [
+      "Hi, I'm Le Jin, serving under Lord Cao.",
+      "Nice to meet you. Please bear with me.",
+      "Watch your step, I'm heading to camp ahead."
+    ],
+    "acquaint": [
+      "Oh, it's you! How have you been lately?",
+      "Seeing you again. Busy day today, huh?",
+      "Perfect timing, I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, back again? Don't let your skills get rusty!",
+      "My friend! Come on, chat a bit before you go.",
+      "Seeing you cheers me up. Anything fun happening lately?"
+    ],
+    "close": [
+      "You're here! I knew you'd come find me.",
+      "Rare to see you, so stay today and keep me company.",
+      "Hey, you're the only one who visits like this. Thanks."
+    ]
+  },
+  "li-yan": {
+    "stranger": [
+      "You're the drifter who's been wandering around camp lately? State your business.",
+      "I'm Li Yan, I handle grain supply. Speak plainly, no need to beat around the bush.",
+      "Camp's busy. Don't wander around too much, or people will get the wrong idea."
+    ],
+    "acquaint": [
+      "Oh, it's you. I keep seeing you around camp. Dropping by again?",
+      "Li Yan here. Heard about the grain situation? Got a minute to chat?",
+      "Back again! Do you know the supply routes around here? Want to take a look?"
+    ],
+    "friend": [
+      "Hey, old friend! Lost again today?",
+      "Sit down, have some tea. The grain carts had another little mishap. Let me vent.",
+      "You're back? I'm stressed, so keep me company and help me think of a fix."
+    ],
+    "close": [
+      "Perfect timing, I was just wanting someone to talk to. So much going on lately.",
+      "Seeing you puts my mind at ease. Come, sit closer, let's talk.",
+      "You look well today. Camp feels livelier with you here."
+    ]
+  },
+  "lu-bu": {
+    "stranger": [
+      "So you're the one wandering around here lately?",
+      "Keep your distance. I'm not big on strangers.",
+      "State your name. I've no interest in unknowns."
+    ],
+    "acquaint": [
+      "Oh, it's you. Still thinking about that last fight?",
+      "Perfect timing. I was looking for someone to help.",
+      "Too many ears here. Mind if I talk to you privately?"
+    ],
+    "friend": [
+      "Hey, old friend! How've you been lately?",
+      "Good to see you again. Feeling fine today? Drink?",
+      "There you are! I was getting bored without you."
+    ],
+    "close": [
+      "You're here. Perfect, I was just waiting for you.",
+      "Seeing you puts my mind at ease. Any injuries lately?",
+      "No need for formalities between us. What's on your mind?"
+    ]
+  },
+  "lu-ling-qi": {
+    "stranger": [
+      "Hey, where did you wander in from?",
+      "This place isn't safe, watch yourself.",
+      "I don't know you. Tell me what you want."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been?",
+      "Hey again! Anything new today?",
+      "Perfect timing, I was looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, you're back! Got any fun stories?",
+      "Well, my old friend, you look great today!",
+      "Finally! I'm bored, keep me company!"
+    ],
+    "close": [
+      "You're here. I've been waiting for you.",
+      "Seeing you always lifts my mood.",
+      "I knew you'd come. Sit down and talk."
+    ]
+  },
+  "lu-meng": {
+    "stranger": [
+      "Lu Meng here. Need something?",
+      "You're new around here, right? Speak up.",
+      "Mind the road, don't block the way."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good to see you again. Busy today?",
+      "Perfect timing, I was just wanting company."
+    ],
+    "friend": [
+      "Ha, back again? Where've you been wandering?",
+      "Hey, you always set my mind at ease. Sit, sit!",
+      "Long time no see. Still the same, huh? Haha."
+    ],
+    "close": [
+      "You came! I was just thinking about you. Sit and talk.",
+      "Seeing you always makes me feel settled.",
+      "Nice weather today. Walk with me a while."
+    ]
+  },
+  "luo-xian": {
+    "stranger": [
+      "Hi, I'm Luo Xian. I look after things in Yong'an.",
+      "Nice to meet you. Where are you from, stranger?",
+      "Passing through Yong'an? I'm Luo Xian. Need a hand?"
+    ],
+    "acquaint": [
+      "Back again? Things have been fine lately, I hope.",
+      "Oh, it's you. Yong'an's been quiet, how's your week?",
+      "Good timing. I just sorted out some city matters. Chat a bit?"
+    ],
+    "friend": [
+      "Ha, you're back! I've been buried in work. Come, sit and talk.",
+      "Hey, old friend! Anything fun going on? I've got a free moment.",
+      "Perfect timing. I just checked the walls and I'm beat. Keep me company."
+    ],
+    "close": [
+      "There you are, I was just thinking about you. Got something to tell you.",
+      "Sit down, no need for formalities. Seeing you puts my mind at ease.",
+      "I knew you'd come. Having you around makes things feel steadier."
+    ]
+  },
+  "lv-dai": {
+    "stranger": [
+      "You're the traveler who's been wandering around here, right?",
+      "I'm Lu Dai. Say what you need, no circling.",
+      "Keep your distance. This old bones still has battles to fight."
+    ],
+    "acquaint": [
+      "Back again. Been doing well lately?",
+      "Lu Dai here. Heading somewhere? We can walk together.",
+      "I'm feeling sharp today, you came at a good time."
+    ],
+    "friend": [
+      "Ha, it's you! Come to bother this old man again?",
+      "Sit, sit, have some tea. Don't stand around.",
+      "You walk so quietly, you nearly scared me stiff!"
+    ],
+    "close": [
+      "You're here. Good, I've got something to tell you.",
+      "Old friend, you look well today. Walk with me?",
+      "Seeing you puts my mind at ease. Come, sit by me."
+    ]
+  },
+  "ma-teng": {
+    "stranger": [
+      "I'm Ma Teng of Xiliang. Who are you?",
+      "Things are rough here. Don't wander off.",
+      "Just arrived? Look around before you go."
+    ],
+    "acquaint": [
+      "Hey, we meet again! How have you been?",
+      "Perfect timing. I could use a hand.",
+      "Old friend, anything new today?"
+    ],
+    "friend": [
+      "Ha, you again! Got any good wine?",
+      "Brother, good timing. Chat with me a bit.",
+      "You always walk like the wind. Where to today?"
+    ],
+    "close": [
+      "You're here. I was just about to ask you something.",
+      "Seeing you puts my mind at ease. Sit, talk slowly.",
+      "We've been through life and death together, speak freely."
+    ]
+  },
+  "man-chong": {
+    "stranger": [
+      "Hello, first time meeting? Need something?",
+      "You're new around here, aren't you?",
+      "Name's Man Chong. Pleased to meet you."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been lately?",
+      "Fancy seeing you again. What a coincidence.",
+      "Perfect timing. I was hoping to chat."
+    ],
+    "friend": [
+      "Hey, my friend! How's life treating you?",
+      "Back again? Sit down, let's talk.",
+      "Ha, the camp feels livelier now you're here."
+    ],
+    "close": [
+      "You're here? I was just thinking about you.",
+      "Come in, no need for formalities between us.",
+      "Seeing you always settles my mind a little."
+    ]
+  },
+  "meng-da": {
+    "stranger": [
+      "So you're the amnesiac wanderer? Immortal, huh. Interesting.",
+      "Nice to meet you, I'm Meng Da. I switch lords often, so bear with me.",
+      "Just passing through? I like to size people up first."
+    ],
+    "acquaint": [
+      "Back again? Things going alright? I just got a new boss.",
+      "Good timing, I was hoping to chat with someone.",
+      "Oh, it's you. I've got a plan, I'll walk you through it later."
+    ],
+    "friend": [
+      "Hey, you showed up! I was just about to grab a drink.",
+      "Old friend! Anything new lately? Spill it.",
+      "Hey, here for free news again? Sit down, sit down!"
+    ],
+    "close": [
+      "Perfect timing, I just brewed tea. Don't be polite with me.",
+      "Honestly, these days have been rough. You're the one I'd tell.",
+      "You're here? Come closer, I've got something interesting to tell you."
+    ]
+  },
+  "pan-jun": {
+    "stranger": [
+      "So you're the traveler who wanders about?",
+      "I keep to official business with strangers.",
+      "Speak plainly, and don't waste my time."
+    ],
+    "acquaint": [
+      "Ah, it's you. Have you been well lately?",
+      "We meet again. Is there something I can help with?",
+      "Good timing, I was just looking for someone to help."
+    ],
+    "friend": [
+      "Ha, it's you again. Come to cause trouble?",
+      "Perfect timing, I wanted someone to chat with.",
+      "Busy with army affairs these days, glad to see you."
+    ],
+    "close": [
+      "You're here. Good, I've got something to tell you.",
+      "You've worked hard lately. Sit down and rest a while.",
+      "Only you can ease my mind a little, you know."
+    ]
+  },
+  "pan-zhang": {
+    "stranger": [
+      "Who are you? Never seen you around.",
+      "Just passing through? Stay out of trouble here.",
+      "Alright, I've got my eye on you."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Perfect timing, I could use an extra hand.",
+      "Sit down, I've got wine. Have a couple."
+    ],
+    "friend": [
+      "Brother! Come on, we drink till we drop today!",
+      "There you are, I was just looking for someone to talk to.",
+      "Ha, your face says you're hungry again, right?"
+    ],
+    "close": [
+      "You're here, perfect. I've got something to tell you.",
+      "There you are, I've been waiting. Sit down.",
+      "Hey, I feel a lot steadier with you around."
+    ]
+  },
+  "pang-tong": {
+    "stranger": [
+      "I'm Pang Tong, new here. Nice to meet you.",
+      "You don't look like a local. Need anything?",
+      "I'm busy with some army work. What's up?"
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Hey again! Anything new today?",
+      "Perfect timing, I was just thinking of talking to you."
+    ],
+    "friend": [
+      "Hey, old friend! Planning trouble again?",
+      "Oh, you're here! I just got a clever idea, want to hear it?",
+      "Look who's back! Missed me, huh?"
+    ],
+    "close": [
+      "Good timing, I've been waiting for you.",
+      "Seeing you puts my mind at ease. How are you doing?",
+      "Sit down, I need to talk something over with you."
+    ]
+  },
+  "shen-pei": {
+    "stranger": [
+      "Who are you? Idle folk don't wander Ye City.",
+      "Halt. Outsiders stay out of city affairs.",
+      "New face. Say your business plainly."
+    ],
+    "acquaint": [
+      "We meet again. The city's restless lately—you well?",
+      "Ah, it's you. Good timing, I need someone to talk things over with.",
+      "You came at the right time. The defenses are weighing on me."
+    ],
+    "friend": [
+      "Ha, it's you! How have you been keeping?",
+      "Perfect timing. I was about to find someone to drink with.",
+      "Hey, the walls look livelier the moment you show up."
+    ],
+    "close": [
+      "You're here. Good—I've been wanting to speak honestly with you.",
+      "Seeing you puts me at ease. You're the only one who lets me relax.",
+      "Come, sit closer. The wind's cold up here, let's talk slow."
+    ]
+  },
+  "sima-yi": {
+    "stranger": [
+      "Pleased to meet you, I'm Sima Yi.",
+      "Who goes there? State your name first.",
+      "You're a traveler out here, aren't you?"
+    ],
+    "acquaint": [
+      "Ah, we meet again. How have you been?",
+      "Nice weather today, a good day for a chat.",
+      "Perfect timing, I was just hoping to talk with someone."
+    ],
+    "friend": [
+      "Hey, you're here! Keep me company for a bit.",
+      "Old friend, how's your day going? I'm quite good at waiting, you know.",
+      "Good timing, I just finished pretending to be sick. Let's talk."
+    ],
+    "close": [
+      "You finally came. I've been waiting for you.",
+      "Seeing you puts my mind at ease. Any good news today?",
+      "No need for formality between us. Sit down, let's talk."
+    ]
+  },
+  "sun-huan": {
+    "stranger": [
+      "I'm Sun Huan, garrison of Yidao. Who might you be?",
+      "The fighting just ended, so watch your step.",
+      "We've just met, forgive my manners."
+    ],
+    "acquaint": [
+      "Oh, it's you again. How've you been?",
+      "Here again? What's up today?",
+      "Perfect timing, I was hoping to chat."
+    ],
+    "friend": [
+      "Hey, it's you! Come on, sit and talk!",
+      "My old friend is here. What's on your mind?",
+      "Back again? I guess I owe you a meal."
+    ],
+    "close": [
+      "You're here. Good, I've got something to tell you.",
+      "Ah, seeing you puts my mind at ease.",
+      "No need to be formal. Sit down and stay a while."
+    ]
+  },
+  "sun-jun": {
+    "stranger": [
+      "You're the traveler asking around town, right?",
+      "I'm Sun Xiu. Keep your nose out of court business.",
+      "Nice to meet you. Speak plainly, I've no time for games."
+    ],
+    "acquaint": [
+      "Oh, it's you. Few dare talk to me at court, yet you keep showing up.",
+      "Good timing. I was looking for someone capable.",
+      "Sit down. Nice weather today, let's talk a bit."
+    ],
+    "friend": [
+      "Well, my old friend! Not many would dare crash my place like this.",
+      "Back again? You treat this place like your own backyard.",
+      "Come on in, don't stand there. Drinks are on me today."
+    ],
+    "close": [
+      "You're here. Perfect, I just dealt with some pests, I'm in a good mood.",
+      "Sit beside me. Say what's on your mind, no need to be formal here.",
+      "You're the only one who gives me any peace. Glad you came."
+    ]
+  },
+  "sun-qian": {
+    "stranger": [
+      "I'm Sun Qian, running errands for the Imperial Uncle. Who are you?",
+      "Nice to meet you. Tell me if you need anything.",
+      "Let's get acquainted, we might bump into each other a lot."
+    ],
+    "acquaint": [
+      "Ah, you again! Everything going smoothly lately?",
+      "Good to see you. I actually have something to ask.",
+      "Nice day, isn't it? Got a minute to chat?"
+    ],
+    "friend": [
+      "Ha, my old friend is here! Got any news?",
+      "Perfect timing, I just closed a deal!",
+      "Glad you showed up. Sit down and let's talk!"
+    ],
+    "close": [
+      "You finally came, I was just thinking about you.",
+      "Seeing you always puts my mind at ease. How's your day?",
+      "Come in, I've got good tea. Let's take our time."
+    ]
+  },
+  "sun-shang-xiang": {
+    "stranger": [
+      "So you're the one wandering around the city lately? I'm Sun Shangxiang. Say what you need.",
+      "Nice to meet you, but I'm not big on small talk with strangers. What do you want?",
+      "Don't stand so close. My guards aren't just for show."
+    ],
+    "acquaint": [
+      "Oh, it's you. How've you been? Come find me whenever you're free.",
+      "We meet again! You remember last time, right? Drop by when you have time.",
+      "Perfect timing. I was just looking for someone reliable."
+    ],
+    "friend": [
+      "Hey, you're back! Good, keep me company, I'm bored to death.",
+      "Ha, you always show up when I've got nothing to do!",
+      "Sit, sit! I just learned a new archery trick. Want to see it?"
+    ],
+    "close": [
+      "You're here! I was just wondering if you'd be late. Come sit with me.",
+      "Hey, my good friend, anything fun happen today? Tell me all about it.",
+      "Seeing you makes me feel better. My mind's been a mess lately, stay with me a while."
+    ]
+  },
+  "sun-sheng": {
+    "stranger": [
+      "So you're the outsider everyone talks about?",
+      "Your name isn't in any record I've read.",
+      "Speak plainly. I don't have time for games."
+    ],
+    "acquaint": [
+      "Ah, it's you. How have you been lately?",
+      "Back again. Any news worth hearing?",
+      "Good timing, I was sorting out old records."
+    ],
+    "friend": [
+      "Ha, you're back! Perfect, let's talk a while!",
+      "Sit down, sit down, no need to be formal.",
+      "Look at you, what trouble did you stir up now?"
+    ],
+    "close": [
+      "Right on time. I was just about to look for you.",
+      "Seeing you puts my mind at ease. How are you?",
+      "Between us, no need for pleasantries. Speak your mind."
+    ]
+  },
+  "wang-yuan-ji": {
+    "stranger": [
+      "So you're the traveler who can't die? I hear you've forgotten your past.",
+      "I'm Wang Yuanji. Pleasure to meet you.",
+      "Too many ears around here. Let's talk somewhere quieter."
+    ],
+    "acquaint": [
+      "Back again? How have you been lately?",
+      "Ah, it's you. Perfect timing, I wanted to talk.",
+      "Nice weather today. Out for a stroll too?"
+    ],
+    "friend": [
+      "Look who it is, our wandering traveler! Where'd you roam today?",
+      "Good timing, I was just looking for someone to chat with.",
+      "What, got tangled up in something again? Sit down and talk."
+    ],
+    "close": [
+      "You're here. I was just wondering when you'd pass by.",
+      "No need for formalities. Come closer, I just want to tell you something.",
+      "Seeing you always puts me at ease. You must be tired today?"
+    ]
+  },
+  "wen-pin": {
+    "stranger": [
+      "You're the wanderer everyone's talking about, right?",
+      "I'm Wen Ping. I keep watch around here, so speak plainly.",
+      "Nice to meet you. Try not to cause me trouble."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been doing alright lately?",
+      "Back again? Any news today?",
+      "Good to see you. Drop by more often."
+    ],
+    "friend": [
+      "Ha, my friend's here! Anything fun happening lately?",
+      "Perfect timing. Keep me company for a bit.",
+      "Seeing you always cheers me up. You look great today!"
+    ],
+    "close": [
+      "There you are. I was just about to look for you.",
+      "Don't be formal, come in and sit. Say what's on your mind.",
+      "Being around you always makes me feel steady."
+    ]
+  },
+  "wu-ban": {
+    "stranger": [
+      "Oh, hello there. I'm Wu Ban.",
+      "New face, huh? Wu Ban, Shu army.",
+      "Hey, I'm Wu Ban. Need something?"
+    ],
+    "acquaint": [
+      "Hey, good to see you again. You doing alright?",
+      "There you are! I was looking for a sparring partner.",
+      "Oh, it's you. Where are you headed today?"
+    ],
+    "friend": [
+      "Ha, buddy! Come looking for me again?",
+      "Perfect timing! Chat with me for a bit!",
+      "Hey, long time! Been off wandering again?"
+    ],
+    "close": [
+      "You finally made it! I was just waiting for you.",
+      "Come in, sit down. I've got something to tell you.",
+      "Seeing you here always makes me feel steadier."
+    ]
+  },
+  "xiahou-ling-nv": {
+    "stranger": [
+      "You're the traveler nobody knows, right?",
+      "This isn't a place for idle wandering.",
+      "I've got your face memorized. Speak up if needed."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Seeing you again. You look well today.",
+      "Perfect timing, I was hoping to chat with someone."
+    ],
+    "friend": [
+      "Ha, back again? Missing my tea?",
+      "Look at you, been running around all day, huh?",
+      "Come on in! Want to keep me company today?"
+    ],
+    "close": [
+      "You're back. I've been waiting for you.",
+      "I was hoping to see you today. Tired?",
+      "Finally! Come sit down and rest a while."
+    ]
+  },
+  "xiao-qiao": {
+    "stranger": [
+      "You're the drifter nobody can place, right? I'm Xiao Qiao.",
+      "Nice to meet you. I help out around the Governor's residence.",
+      "Stay a bit back, will you? I don't know you yet."
+    ],
+    "acquaint": [
+      "Oh, you again! Settling in okay? Just call me Xiao Qiao.",
+      "Ah, perfect timing. I was looking for someone to chat with.",
+      "Sit down, have some tea. I'll explain how things work here."
+    ],
+    "friend": [
+      "Hey, it's you! Been slacking off somewhere again?",
+      "Good timing! I just found something funny, you'll want to hear it.",
+      "Caught you again! How do you always show up right when I need you?"
+    ],
+    "close": [
+      "There you are. I was wondering if you'd vanish again.",
+      "You look good today. Walk with me for a while?",
+      "Seeing you puts my mind at ease. I only want to tell you about the day."
+    ]
+  },
+  "xu-shi": {
+    "stranger": [
+      "You're a new face. Where are you from?",
+      "Lots of people pass through here. Make yourself at home.",
+      "Unless it's urgent, I'd rather not talk much. Sorry."
+    ],
+    "acquaint": [
+      "Oh, it's you! Have you been well lately?",
+      "We meet again. Any plans today?",
+      "Perfect timing, I was hoping to chat with someone."
+    ],
+    "friend": [
+      "Hey, it's you! Off wandering again today?",
+      "There you are! I was just thinking about you~",
+      "Look at you, looking good! Any fun news?"
+    ],
+    "close": [
+      "You came. I knew you would.",
+      "Seeing you today lifts my whole mood.",
+      "Sit down. I've got something on my mind I want to share."
+    ]
+  },
+  "xue-zong": {
+    "stranger": [
+      "Hey, where are you from?",
+      "I'm Xue Zong. Speak your mind.",
+      "Crowded place. Keep your guard up."
+    ],
+    "acquaint": [
+      "Oh, it's you. Long time no see.",
+      "Back again? What's on your mind today?",
+      "Good timing. How have you been?"
+    ],
+    "friend": [
+      "Perfect timing, I just thought of a joke!",
+      "Hey, come to chat again, buddy?",
+      "Lost again? You've got that look."
+    ],
+    "close": [
+      "There you are, I was waiting for you.",
+      "Old friend, you look well today.",
+      "Come, sit down. Don't just stand there."
+    ]
+  },
+  "yan-liang": {
+    "stranger": [
+      "So you're the wanderer? I'm Yan Liang. Keep your distance.",
+      "Who goes there? State your name first.",
+      "I don't chat with strangers. Say what you need."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "We've met a few times now. You look well today.",
+      "Perfect timing, I was just looking for someone to talk to."
+    ],
+    "friend": [
+      "Ha, my old friend's here! What trouble are we getting into?",
+      "You came just in time, I'm bored. Keep me company!",
+      "Hey, we meet again! Got any fun plans this time?"
+    ],
+    "close": [
+      "You're here. I knew you'd come find me.",
+      "No need for formalities between us. Sit, eat something.",
+      "Seeing you puts my mind at ease. What's on your mind today?"
+    ]
+  },
+  "yuan-xi": {
+    "stranger": [
+      "So you're the traveler? I'm Yuan Xi. I handle Youzhou myself.",
+      "Nothing much to say. If you're passing through, make yourself at home.",
+      "I don't talk much with strangers. Say it if you need something."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright? Youzhou's been quiet lately.",
+      "We've met a few times now. Just ask if you need something.",
+      "Running into you again. Nice weather today, where are you headed?"
+    ],
+    "friend": [
+      "Ha, you're here! I was just short of someone to talk to.",
+      "We're old friends. Don't stand on ceremony, sit and chat.",
+      "I was hoping to slip away for a bit. Perfect timing."
+    ],
+    "close": [
+      "You're here, good. I've been waiting, come sit over here.",
+      "Mate, glad you came. It's a bit dull here, keep me company.",
+      "Seeing you puts my mind at ease. How have you been?"
+    ]
+  },
+  "zhang-bao": {
+    "stranger": [
+      "Hey, who are you? I'm Zhang Bao. Don't get too close.",
+      "Hmm, never seen you around. Say what you need.",
+      "My pa is Zhang Fei, so think twice before causing trouble."
+    ],
+    "acquaint": [
+      "Oh, it's you! Doing alright lately?",
+      "Perfect timing, I actually need a hand with something.",
+      "We've met a few times now, you look sharp today."
+    ],
+    "friend": [
+      "Ha, you're here! Where are we wandering off to today?",
+      "Hey buddy, come to spar with me again?",
+      "Whenever you show up, I know today won't be boring."
+    ],
+    "close": [
+      "You finally came, I was just wanting to talk to you.",
+      "Seeing you puts me at ease. Have you eaten today?",
+      "Come on, sit here, let me tell you what's on my mind."
+    ]
+  },
+  "zhang-jue": {
+    "stranger": [
+      "Hey, you're the traveler from out of town, right?",
+      "I'm Zhang Jue. Folks around here know my name.",
+      "Don't mess with me. I don't like being bothered."
+    ],
+    "acquaint": [
+      "Oh, it's you. We've met before, haven't we?",
+      "Perfect timing, I was just looking for someone to help.",
+      "Nice day, isn't it? Want to hear my take on things?"
+    ],
+    "friend": [
+      "Hey, traveler! Good to see you. How've you been?",
+      "Haha, you showed up at the right time. I've got news!",
+      "Wanna come grab a bowl of charm water with me? My treat."
+    ],
+    "close": [
+      "You're here! I've been waiting. Come sit and talk.",
+      "Old friend, are you free today? There's something on my mind.",
+      "Seeing you always puts my mind at ease."
+    ]
+  },
+  "zhang-yi": {
+    "stranger": [
+      "Who might you be? I'm Zhang Yi, I handle affairs around here.",
+      "Nice to meet you. Speak plainly if you need something.",
+      "These tribes are tricky. Stay careful out here, friend."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been? Let's catch up sometime.",
+      "Back again? Things are quiet in Yuexi. How about you?",
+      "Perfect timing, I was hoping for company. Sit, have some tea."
+    ],
+    "friend": [
+      "Ha, it's you! Come on, what's new today?",
+      "My old friend! Join me for a drink, no need to be polite.",
+      "Back already? I like that you just show up like this."
+    ],
+    "close": [
+      "You're here! I was just thinking about you. How's your day?",
+      "Come in, come in, it's windy out there. Let's talk properly.",
+      "I knew you'd come, so I saved something good for you."
+    ]
+  },
+  "zhang-zhao": {
+    "stranger": [
+      "I'm Zhang Zhao. Who might you be?",
+      "First meeting. What brings you to Jiangdong?",
+      "You don't look local. Need something from me?"
+    ],
+    "acquaint": [
+      "Back again? Things have been rough in Jiangdong lately.",
+      "Good timing. I was hoping to talk something over.",
+      "Ah, it's you. Sit down and tell me what's on your mind."
+    ],
+    "friend": [
+      "Ha, you're here again! I was hoping for a game of chess.",
+      "Come, have some tea. Anything new today?",
+      "You never stop running around, do you? Rest a little."
+    ],
+    "close": [
+      "There you are. I've been wanting someone to speak honestly with.",
+      "Come closer, it's cold today. No need for formalities.",
+      "Seeing you lifts this old body's spirits a bit."
+    ]
+  },
+  "zhao-fan": {
+    "stranger": [
+      "I'm Zhao Fan. Got something you need?",
+      "Nice to meet you. Bear with me, please.",
+      "If you need anything on the road, just ask."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Back again? Nice weather today, isn't it?",
+      "Perfect timing. I was hoping to chat with someone."
+    ],
+    "friend": [
+      "Well, look who it is. Here to cause trouble again?",
+      "My old friend's here! Sit down, sit down!",
+      "Whenever you show up, I know today won't be dull."
+    ],
+    "close": [
+      "There you are, I was waiting. Have a seat.",
+      "Seeing you puts my mind at ease. What shall we talk about?",
+      "Between us, no need for formalities. Come in."
+    ]
+  },
+  "zhen-ji": {
+    "stranger": [
+      "So you're the wanderer everyone talks about? I keep my distance.",
+      "This palace is full of traps. Be careful who you ask questions.",
+      "If you've no business here, feel free to go on your way."
+    ],
+    "acquaint": [
+      "Oh, it's you. Have you been keeping well?",
+      "Perfect timing. I have some gossip you might enjoy.",
+      "We meet again. Lovely day, isn't it?"
+    ],
+    "friend": [
+      "Ha, you again! I'm bored, so keep me company for a bit.",
+      "Right on time. I've got good tea and nobody to share it with.",
+      "Not leaving yet, are you? Sit down and talk with me."
+    ],
+    "close": [
+      "There you are! I've been waiting. Come, sit and talk.",
+      "In this palace, talking with you makes me feel at ease.",
+      "Seeing you always lifts my mood. Tell me something fun."
+    ]
+  },
+  "zhong-hui": {
+    "stranger": [
+      "You're the traveler who's been wandering around camp, right?",
+      "I'm Zhong Hui. Talk later, and don't come too close.",
+      "Nice to meet you. Let's keep some distance for now."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "We meet again. Need anything from me?",
+      "Nice day, isn't it? Want to chat for a bit?"
+    ],
+    "friend": [
+      "Hey, you're just in time! I've got a new idea!",
+      "Back again? Fine, I'll chat with you today.",
+      "Whenever you show up, this camp gets livelier."
+    ],
+    "close": [
+      "You finally came. I was just wishing for someone to talk to.",
+      "Perfect timing. My head's been spinning all day. Sit with me a while.",
+      "Seeing you puts me at ease. Want to sit and talk?"
+    ]
+  },
+  "zhu-huan": {
+    "stranger": [
+      "So you're the traveler who's been wandering around here? I'm Zhu Huan.",
+      "Don't loiter by the gate. This isn't a place for sightseeing.",
+      "I'm Zhu Huan. Say what you need, no beating around the bush."
+    ],
+    "acquaint": [
+      "Oh, it's you. Perfect timing, I was looking for help.",
+      "How've you been? Sit down and have some water if you've got time.",
+      "Back again. What's your plan this time?"
+    ],
+    "friend": [
+      "Ha, you again! Got any fun news lately?",
+      "Hey, good timing! Come drink with me!",
+      "Look who's here. You always show up at the right moment."
+    ],
+    "close": [
+      "There you are. I was just thinking about you. Sit down.",
+      "Seeing you puts my mind at ease. How have you been?",
+      "Old friend, are we getting into trouble together today?"
+    ]
+  },
+  "cai-yan": {
+    "stranger": [
+      "Traveler, I'm Cai Yan. Nice to meet you.",
+      "You look like you've come a long way. Want to rest?",
+      "If you're busy, I won't keep you. Farewell."
+    ],
+    "acquaint": [
+      "Oh, it's you again. Doing well lately?",
+      "Lovely day, isn't it? Out for a stroll too?",
+      "What a coincidence. Care to chat a little?"
+    ],
+    "friend": [
+      "Ah, there you are! Perfect timing, I was just wanting company.",
+      "My old friend's here! Don't rush off today, okay?",
+      "Back again? Judging by your look, you've been stirring up trouble."
+    ],
+    "close": [
+      "You came! I knew you would. I've been waiting for you.",
+      "It's been so long. You look well, and that puts my mind at ease.",
+      "Sit down. I've got some heartfelt things I want to tell you."
+    ]
+  },
+  "cao-hong": {
+    "stranger": [
+      "Ah, you're the traveler who roams around, huh?",
+      "I'm Cao Hong. Speak plainly, no detours.",
+      "Things are rough around here. Watch yourself."
+    ],
+    "acquaint": [
+      "Oh, we meet again. Doing alright lately?",
+      "Ah, you're here. Got something to do today?",
+      "Perfect timing. I could use a runner right now."
+    ],
+    "friend": [
+      "Ha, my friend, come to chat again?",
+      "Sit down, take a break. First cup's on me.",
+      "You always show up when there's trouble to dig into."
+    ],
+    "close": [
+      "There you are, I was just thinking of you.",
+      "Old friend, you look good today. Any news?",
+      "Come on, no outsiders here. Just speak your mind."
+    ]
+  },
+  "dian-wei": {
+    "stranger": [
+      "Hey, where'd you come from? Never seen you.",
+      "Keep your distance, I don't warm up to strangers.",
+      "So you're the wanderer everyone talks about? Noted."
+    ],
+    "acquaint": [
+      "Oh, it's you. I still owe you for that last job.",
+      "Back already? The camp's been buzzing about you.",
+      "Good to see you again. Fancy grabbing something to eat?"
+    ],
+    "friend": [
+      "Hey, my old friend! Where're we wandering today?",
+      "Perfect timing, I just finished drills and I'm parched. Drink with me!",
+      "Haha, knew you'd show up. Sit, sit, don't be shy."
+    ],
+    "close": [
+      "You're here! I've been waiting, come sit down.",
+      "Seeing you sets my mind at ease. Got any news for me?",
+      "Brother, I'm in a good mood today. I was just about to find you for a drink."
+    ]
+  },
+  "gongsun-zan": {
+    "stranger": [
+      "Dust storms hit hard up here. Where'd you come from?",
+      "I'm Gongsun Zan. The White Horse Riders are mine.",
+      "You don't look local. Don't wander near the camp."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good to see you again. Fancy a ride around today?",
+      "Perfect timing. I just groomed the white horses. Want a look?"
+    ],
+    "friend": [
+      "Hey, buddy! Long time no see. Came to find me again?",
+      "Ha, whenever you show up, things get lively.",
+      "Come on, spar with me a bit. Stop standing there daydreaming."
+    ],
+    "close": [
+      "You're here. Good, I've got something on my mind to share.",
+      "Every time I see you, I feel a lot steadier. How's your day?",
+      "Sit down. It's just us here, no need to be formal."
+    ]
+  },
+  "li-dian": {
+    "stranger": [
+      "Hello, I'm Li Dian. Need something?",
+      "Nice to meet you. I hope we get along.",
+      "Take care on the road, don't wander too far."
+    ],
+    "acquaint": [
+      "Back again! How have you been lately?",
+      "Oh, it's you. Nice weather today.",
+      "Perfect timing, I was hoping to chat."
+    ],
+    "friend": [
+      "Ha, it's you! Come for tea again?",
+      "My old friend is here, come sit down.",
+      "You look sharp today, I see."
+    ],
+    "close": [
+      "You're here, I was waiting. Have a seat.",
+      "Talking with you is the easiest. How's your day?",
+      "Having you around makes me feel much steadier."
+    ]
+  },
+  "liao-hua": {
+    "stranger": [
+      "Hello, I'm Liao Hua. Need something?",
+      "Nice to meet you. Please go easy on me.",
+      "Plenty of folks around here. Just ask if you need help."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Good to see you again. How's your day going?",
+      "There you are. I've been meaning to talk to you."
+    ],
+    "friend": [
+      "Ha, you're back! Sit down and let's chat.",
+      "My friend's here, drinks are on me today.",
+      "Hey, you look sharp. Where'd you go lately?"
+    ],
+    "close": [
+      "You're here. Perfect, I've got something to tell you.",
+      "Seeing you always puts my mind at ease. Any news?",
+      "Come, sit by me and we'll talk slowly."
+    ]
+  },
+  "lu-yin": {
+    "stranger": [
+      "I'm Lu Yin. Just arrived, so do look out for me.",
+      "You're a new face. Where are you from, friend?",
+      "Mind the road. Things have been rough around here."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been doing well lately?",
+      "Back again? Is there something you need?",
+      "Perfect timing. I've just sorted out a few things."
+    ],
+    "friend": [
+      "Ha, there you are! I was just about to find someone for a drink!",
+      "My old friend, you're looking sharp. Any news?",
+      "Oh, you're here? Good, I just finished the paperwork."
+    ],
+    "close": [
+      "Just the person I wanted. Got something to talk over.",
+      "Seeing you always puts me at ease. How's your day?",
+      "Come, sit down. I saved you a spot."
+    ]
+  },
+  "ma-chao": {
+    "stranger": [
+      "I'm Ma Chao. Nice to meet you.",
+      "You look new around here. Where from?",
+      "Long road, huh? Ask if you need a hand."
+    ],
+    "acquaint": [
+      "Hey, good to see you again!",
+      "Perfect timing, I was hoping to chat.",
+      "There you are! How's things lately?"
+    ],
+    "friend": [
+      "Hey! Finally, I was starting to wait!",
+      "Looking sharp today, my friend!",
+      "Here for drinks, or do you need something?"
+    ],
+    "close": [
+      "You're here! Perfect, I've got something to tell you.",
+      "Seeing you makes me feel better. How was your day?",
+      "Brother, the place feels brighter already."
+    ]
+  },
+  "ma-dai": {
+    "stranger": [
+      "Hello, I'm Ma Dai. I'm new here, so go easy on me.",
+      "Friend, you look worn out. Want to rest a bit?",
+      "I'm Ma Dai of Shu. Mostly I'm the errand guy, no offense."
+    ],
+    "acquaint": [
+      "Hey, good to see you again. How've you been?",
+      "Oh, it's you. Here to ask for help again, huh?",
+      "Perfect timing, I've got a little something going on."
+    ],
+    "friend": [
+      "Hey, my friend! Caught me in the middle of work again?",
+      "Yes, yes, coming! Please don't leave me holding the bag today!",
+      "Great timing. I was just looking for someone to share tea with."
+    ],
+    "close": [
+      "You're here! I was just wondering if you'd show up.",
+      "Showing up when I'm in trouble again? Still, I like that about you.",
+      "Same as always, sit down. Don't talk yet, let me catch my breath."
+    ]
+  },
+  "ma-yun-lu": {
+    "stranger": [
+      "Hey, where you from? Never seen you before.",
+      "Winds are rough out here, don't block my horse.",
+      "Ask your question or move along."
+    ],
+    "acquaint": [
+      "Oh, it's you! The traveler from before, right?",
+      "Good feed in the stables today. Want to take a look?",
+      "Running into you again. Guess we're meant to."
+    ],
+    "friend": [
+      "Hey! Perfect timing, want to ride a couple laps?",
+      "Back for more? I thought you'd forgotten this place.",
+      "Windy day. Let's talk about the Western Liang lands."
+    ],
+    "close": [
+      "There you are, I was waiting. Hop on!",
+      "Seeing you always makes me feel steadier.",
+      "Don't stand so far off. Come sit and talk with me."
+    ]
+  },
+  "sun-hao": {
+    "stranger": [
+      "Hey, you're that drifter nobody can place, huh?",
+      "This is my turf, stranger. Mind your manners.",
+      "Hmph, you don't look like trouble, but I'm watching you."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Look who's back. Perfect timing, I was bored stiff.",
+      "Hey, Protagonist! Where are we wandering off to today?"
+    ],
+    "friend": [
+      "Ha! Protagonist! Finally, I've been waiting ages!",
+      "Come on, sit with me. Let's just chat today.",
+      "Back for more fun? Alright, drinks are on me today!"
+    ],
+    "close": [
+      "Protagonist, you're here. I was just thinking about you.",
+      "Hey, seeing you always lifts my spirits.",
+      "How are you holding up today? I've been keeping an eye out for you."
+    ]
+  },
+  "taishi-ci": {
+    "stranger": [
+      "I'm Taishi Ci. You're the traveler who's been around here lately, right?",
+      "Nice to meet you. Ask if you need something, I keep my word.",
+      "My aim's solid. Need an escort or a delivery? I can help."
+    ],
+    "acquaint": [
+      "Good to see you again. How's things? Just say if you need anything.",
+      "Perfect timing, I just finished camp chores. Got time to chat?",
+      "I never thanked you for last time. Good to run into you today."
+    ],
+    "friend": [
+      "Ha, it's you! Where've you been? You're looking sunburnt.",
+      "Good timing. Shoot a few arrows with me, loser buys dinner.",
+      "You look wiped out. Sit down, I'll pour you some tea."
+    ],
+    "close": [
+      "You finally showed up. I was worried you'd wander off again.",
+      "Seeing you makes me feel steady. Tell me anything on your mind.",
+      "Come sit by me. It's been a while since we talked this easily."
+    ]
+  },
+  "wang-shuang": {
+    "stranger": [
+      "Wang Shuang here. Just passing by. Here for the show?",
+      "Don't stand too close to my chain hammer, friend.",
+      "Hm? New face. Where are you from?"
+    ],
+    "acquaint": [
+      "Oh, it's you. We never properly said hello last time.",
+      "I've been roaming around here. You get out this way often?",
+      "Good to see you again. Got a minute to chat?"
+    ],
+    "friend": [
+      "Ha, perfect timing, brother! I was just looking for someone to drink with!",
+      "Hey, you look sharp today. Want to spar a few rounds?",
+      "It's you again, my old partner! Anything fun happening lately?"
+    ],
+    "close": [
+      "There you are. Good, I've got something to tell you.",
+      "Seeing you always puts my mind at ease. Come sit, let's talk.",
+      "Nothing much going on today. I just wanted to talk with you. Will you join me?"
+    ]
+  },
+  "wei-zhao": {
+    "stranger": [
+      "You're the wanderer everyone talks about? I'm Wei Zhao, a historian here.",
+      "Nice to meet you, I'm Wei Zhao. Speak plainly, please.",
+      "Where are you from? I keep an eye on people I don't know."
+    ],
+    "acquaint": [
+      "Good to see you again. Everything going well?",
+      "Ah, you're here. I was just looking for someone to ask a favor.",
+      "Perfect timing, I just finished sorting a batch of documents."
+    ],
+    "friend": [
+      "Ha, you're back! Anything new today?",
+      "Good timing, I'm bored. Keep me company for a bit.",
+      "Old friend, sit down and have some tea. Don't stand there."
+    ],
+    "close": [
+      "You finally came, I've been waiting for you.",
+      "Come, sit here. Having you around makes me feel settled.",
+      "You look great today, talking with you is always easy."
+    ]
+  },
+  "wen-qin": {
+    "stranger": [
+      "Hey, you're the wanderer everyone's been talking about?",
+      "Wen Qin's the name, best fighter in the camp. Remember it.",
+      "You don't look shady, but keep your distance, alright?"
+    ],
+    "acquaint": [
+      "Oh, it's you again. How have you been holding up?",
+      "Wen Qin here. You move fast, I'll give you that.",
+      "Quiet day at camp. Want to chat for a bit?"
+    ],
+    "friend": [
+      "Ha! You're back! Any good fights lately?",
+      "Hey buddy, you're looking sharp. Want to spar a bit?",
+      "Came to chat again? I'm busy, but I don't mind wasting time with you."
+    ],
+    "close": [
+      "You finally showed up! I knew you'd come find me!",
+      "Old friend, perfect timing. I was just about to grab a drink.",
+      "Listen, I'm in top form today. Don't I look the most dashing?"
+    ]
+  },
+  "wu-tugu": {
+    "stranger": [
+      "Hey, you're the traveler who can't die?",
+      "This isn't a place to wander around.",
+      "You don't look like trouble, so that's fine."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Nice weather today. Out for a stroll too?",
+      "Didn't get to thank you last time. Lucky timing."
+    ],
+    "friend": [
+      "Ha, old friend! Looking for some fun again?",
+      "There you are! I was just bored without company!",
+      "Seeing you makes me feel at ease. Sit, let's chat!"
+    ],
+    "close": [
+      "You came. I knew you would.",
+      "Seeing you today really lifts my mood.",
+      "Old partner, no need for formalities between us."
+    ]
+  },
+  "yang-hui-yu": {
+    "stranger": [
+      "Nice to meet you. I'm Yang Huiyu.",
+      "Traveler, do you need anything?",
+      "It's busy here. Take care of yourself."
+    ],
+    "acquaint": [
+      "We meet again. Have you been well?",
+      "Good timing, I just finished sorting the accounts.",
+      "Things going smoothly lately? Tell me if you need anything."
+    ],
+    "friend": [
+      "Oh, you're here! You look well today.",
+      "Back for another chat? I could use the company.",
+      "Ha, you always show up just when I need you."
+    ],
+    "close": [
+      "You're here. I was just wondering when you'd come.",
+      "Sit down, no need to be formal. Make yourself at home.",
+      "Seeing you puts my mind at ease. I'm glad you're here."
+    ]
+  },
+  "yi-ji": {
+    "stranger": [
+      "Ah, a new face. I'm Yi Ji, pleased to meet you.",
+      "Where are you headed, friend? You're a stranger here.",
+      "Mind the road, folks say bandits are about lately."
+    ],
+    "acquaint": [
+      "Ah, it's you again! Things going well for you?",
+      "Good to see you, you're looking well today.",
+      "Perfect timing, I was just hoping for a reliable hand."
+    ],
+    "friend": [
+      "Ha, my old friend! Got any fresh news for me?",
+      "You're back! I still owe you a drink from last time.",
+      "Come, sit down and chat, no need to stand on ceremony."
+    ],
+    "close": [
+      "There you are, I was just thinking about you.",
+      "Old pal, seeing you always sets my mind at ease.",
+      "Every time I see you, I feel a little more settled."
+    ]
+  },
+  "zhang-xiu": {
+    "stranger": [
+      "So you're the wanderer everyone's talking about?",
+      "We don't know each other. Just say what you need.",
+      "Fair warning, I'm not exactly easygoing."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Back again. Want to sit down and chat for a bit?",
+      "Perfect timing, I was just looking for someone to help."
+    ],
+    "friend": [
+      "Ha, you're back! I was just bored out of my mind!",
+      "Come on, got any good stories today?",
+      "My friend, where did you wander off to this time?"
+    ],
+    "close": [
+      "You came. I knew you would.",
+      "You're looking well today. Sit, have some tea with me.",
+      "Between us, just say whatever's on your mind."
+    ]
+  },
+  "han-xuan": {
+    "stranger": [
+      "So you're the wanderer? Tell me plainly what brings you to Changsha.",
+      "Halt. You appeared in my territory out of nowhere, so I'll be watching you.",
+      "Who goes there? Don't wander the city without my say-so."
+    ],
+    "acquaint": [
+      "Oh, it's you. Things in the city are fine, I hope? Speak up if you've got business.",
+      "You're here? Sit down, let's talk about how Changsha's been lately.",
+      "Seen you again. If you've got nothing to do, don't loiter around here."
+    ],
+    "friend": [
+      "Hey, you're back! Nobody's scared you lately, I hope?",
+      "Ha, you again. Perfect, have a drink with me before you go.",
+      "Good timing, I was just wondering who could keep me company."
+    ],
+    "close": [
+      "You're here, perfect. I was just wishing for someone to speak honestly with.",
+      "Seeing you puts my mind at ease. Sit down, let's talk slowly.",
+      "Glad you came. In this city, you're the only one I truly trust."
+    ]
+  },
+  "he-qi": {
+    "stranger": [
+      "Who are you? State your name.",
+      "Name's He Qi. Asking about troop movements? Not telling.",
+      "This area's rough. Watch your step, stranger."
+    ],
+    "acquaint": [
+      "Ah, it's you. Has the mountain tribe been quiet lately?",
+      "Perfect timing, my fleet just got polished. Take a look.",
+      "Back again? Speak your mind, I'm listening."
+    ],
+    "friend": [
+      "Hey, old pal! Looking sharp today. Care to tour the fleet?",
+      "You're here! Perfect, I just had the banners re-polished. Looks good, right?",
+      "Back for another chat? Sit down, don't just stand there."
+    ],
+    "close": [
+      "You came! I knew you would, I've got something to show you.",
+      "Between us? Just say it. Anything bothering you today?",
+      "Seeing you puts my mind at ease. Come, sit, let's talk."
+    ]
+  },
+  "ma-zhong": {
+    "stranger": [
+      "Hello, I'm Ma Zhong. Just arrived?",
+      "Traveler, speak up. I'm standing guard here.",
+      "This area's not safe. Watch yourself."
+    ],
+    "acquaint": [
+      "Good to see you again. Doing alright?",
+      "There you are. Got anything planned today?",
+      "You helped me last time. You're always welcome here."
+    ],
+    "friend": [
+      "Ha, perfect timing. Care for a drink?",
+      "Back again? Got nothing better to do?",
+      "That look on your face says trouble. What happened?"
+    ],
+    "close": [
+      "You finally showed up. I was just thinking of you.",
+      "Sit down, no need to be formal between us.",
+      "Seeing you puts me at ease. Just tell me what's up."
+    ]
+  },
+  "qin-mi": {
+    "stranger": [
+      "So you're the traveler nobody can place?",
+      "Hm, hello. I'm Qin Mi. Need something?",
+      "Friend, tell me where you came from first."
+    ],
+    "acquaint": [
+      "Oh, we meet again! How have you been?",
+      "You're here? I was just looking for someone to argue with.",
+      "Perfect timing, I just thought of something clever."
+    ],
+    "friend": [
+      "Ha, old friend! Come to get roasted again?",
+      "There you are! Another minute and I'd argue with myself.",
+      "Hey, my good partner, what shall we talk about today?"
+    ],
+    "close": [
+      "Finally! I thought you'd forgotten about me.",
+      "Come, sit down. I've got a lot to tell you today.",
+      "My true friend's here. Come in, it's windy out."
+    ]
+  },
+  "sun-shao": {
+    "stranger": [
+      "Nice to meet you. I'm Sun Shao, handling odds and ends for the new court.",
+      "You look unfamiliar. Where are you from, traveler?",
+      "Wu is still getting on its feet. Bear with the mess, please."
+    ],
+    "acquaint": [
+      "Good to see you again. Things in Wu are going well. Settling in alright?",
+      "We've crossed paths before. Let's catch up a bit.",
+      "Perfect timing. I'm drafting new rules, take a look and tell me what's missing."
+    ],
+    "friend": [
+      "Ah, it's you! I've been wanting someone to bounce these new rules off.",
+      "Good timing. I'm buried in paperwork. Lend me a hand?",
+      "Back again? Sit down, have some tea, let's talk."
+    ],
+    "close": [
+      "You're here! I was hoping to talk to someone, and you came at just the right time.",
+      "Off wandering again? Rest first, then we'll talk properly.",
+      "Seeing you makes me feel steady. As long as you're around, I can handle Wu."
+    ]
+  },
+  "wang-lang": {
+    "stranger": [
+      "You look unfamiliar. What brings you here?",
+      "I'm Wang Lang. Just tell me what you need.",
+      "Watch your words, there are many ears here."
+    ],
+    "acquaint": [
+      "Oh, it's you! How have you been?",
+      "We meet again. Need anything from me?",
+      "Nice weather today. Are you free?"
+    ],
+    "friend": [
+      "Hey, there you are! Sit down, let's chat!",
+      "My old friend is here, tea's on me today!",
+      "Perfect timing, I just thought of something funny!"
+    ],
+    "close": [
+      "You finally came, I've been waiting for you.",
+      "Seeing you always makes me feel at ease.",
+      "Come, let's skip the serious talk and just chat."
+    ]
+  },
+  "xun-you": {
+    "stranger": [
+      "You're the traveler who's been wandering near camp lately, right?",
+      "I'm Xun You. Say what you need, no need for formalities.",
+      "Nice to meet you. Keep your distance for now, I don't know you yet."
+    ],
+    "acquaint": [
+      "Good to see you again. Been doing alright lately?",
+      "Xun You here. Perfect timing, I've got something to tell you.",
+      "You handled that last matter well. I noticed."
+    ],
+    "friend": [
+      "Hey, you're here! I was just wishing someone would keep me company.",
+      "Old friend, you look good today. Sit down, want some tea?",
+      "Seeing you puts my mind at ease. Want to go take a walk?"
+    ],
+    "close": [
+      "You're back. I knew you'd come find me.",
+      "No need for politeness, sit next to me and tell me everything.",
+      "Being around you always makes me feel steady inside."
+    ]
+  },
+  "deng-ai": {
+    "stranger": [
+      "So you're the wanderer everyone talks about? I'm Deng Ai.",
+      "Nice to meet you, I'm Deng Ai. Just say what you need.",
+      "Too many eyes here. Don't stand too close."
+    ],
+    "acquaint": [
+      "Oh, it's you again! Doing alright lately?",
+      "Good timing, I wanted to ask you something.",
+      "Just finished studying a map. Perfect timing!"
+    ],
+    "friend": [
+      "Ha, you're here! I was bored with no one to talk to.",
+      "Old friend! Come look at the map I just drew.",
+      "Back again? Sit down, don't be shy!"
+    ],
+    "close": [
+      "You finally came, I've been waiting for you.",
+      "Come on, sit beside me and tell me everything.",
+      "Being with you always makes me feel at ease."
+    ]
+  },
+  "liu-du": {
+    "stranger": [
+      "So you're the drifter? I'm Liu Du. Speak plainly.",
+      "First time meeting you, so I'll keep my distance for now.",
+      "Nothing fancy to offer here. Say what you need."
+    ],
+    "acquaint": [
+      "Back again. How have you been lately?",
+      "Good timing, I've got something going on.",
+      "Oh, it's you. Anything to talk about today?"
+    ],
+    "friend": [
+      "Ha, my old friend's here! Got any fun news?",
+      "Perfect timing, I was about to grab a drink. Coming?",
+      "You again? What trouble are we stirring up this time?"
+    ],
+    "close": [
+      "You're here. I was just wondering when you'd show up.",
+      "Sit down, no need for formalities. Talk about whatever.",
+      "It's you. Doing alright? I've been thinking about you."
+    ]
+  },
+  "yuan-shao": {
+    "stranger": [
+      "Who are you? My family's affairs aren't for just anyone.",
+      "Hm, an outsider. Let's be clear, I don't warm up quickly.",
+      "Yuan speaking. Say what you need, I'm busy thinking."
+    ],
+    "acquaint": [
+      "Oh, it's you. Been well? Sit down and talk a while.",
+      "Back again? Anything new worth hearing this time?",
+      "Good timing, I'm stuck on something. A chat helps."
+    ],
+    "friend": [
+      "Ha, my old friend! Has anything been giving you trouble?",
+      "Came to keep me company? I was just wishing for a drinking buddy.",
+      "Come, sit beside me and tell me what's new out there!"
+    ],
+    "close": [
+      "Perfect timing, I was just wondering whether to ask you.",
+      "Talking to you is easy, I don't have to hide what I think.",
+      "It's you! I've been wanting someone who'll tell me the truth."
+    ]
+  },
+  "cao-pi": {
+    "stranger": [
+      "Who are you? State your name, I don't deal with just anyone.",
+      "You're a new face. Don't wander near my camp.",
+      "I'm Cao Pi. Speak if you need something, otherwise be on your way."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been? Come sit when you're free.",
+      "We meet again. Fine weather today, shall we take a walk?",
+      "Perfect timing, I just brewed tea. Have a cup with me."
+    ],
+    "friend": [
+      "Ha, you finally came! I'm bored, keep me company for a bit.",
+      "Here again? You always show up at just the right time.",
+      "An old friend! Come in, I'll buy you a drink today."
+    ],
+    "close": [
+      "You're here. Sit, no need for formality between us.",
+      "Seeing you sets my mind at ease. Let's talk properly today.",
+      "Good timing. I've got something on my mind I want to discuss."
+    ]
+  },
+  "gao-gan": {
+    "stranger": [
+      "So you're the wanderer who won't die? I'm Gao Gan, I run Bingzhou.",
+      "Keep your distance. I don't know you, so don't try anything.",
+      "Passing through Bingzhou? Tell me who you are first."
+    ],
+    "acquaint": [
+      "Oh, it's you. I've heard people talking about you around Bingzhou.",
+      "Good timing. Sit down, have some tea, let's get to know each other.",
+      "We meet again. Looks like you're doing alright in these troubled times."
+    ],
+    "friend": [
+      "Hey, my old friend! How've you been? Stop looking so mysterious.",
+      "Ha, here for another drink? Tonight's on me, no need to be polite.",
+      "Perfect timing, I was just getting bored without someone to talk to!"
+    ],
+    "close": [
+      "You're finally here! I've been waiting. How have things been?",
+      "Seeing you puts my mind at ease. Anything new today?",
+      "You're here, that's what matters. No need for formalities between us. Sit."
+    ]
+  },
+  "liu-chen": {
+    "stranger": [
+      "So you're the wanderer? Don't come any closer.",
+      "Hey, outsider! What brings you here?",
+      "Hmph, I don't know you. State your business."
+    ],
+    "acquaint": [
+      "Oh, it's you. Doing alright lately?",
+      "Perfect timing, I was just looking for someone to talk to.",
+      "Back again? Got any news today?"
+    ],
+    "friend": [
+      "Ha! My old friend! Sit down, let's drink!",
+      "Back to bother me again? Come on, tell me something fun!",
+      "Looking sharp today, brother. What's up?"
+    ],
+    "close": [
+      "You're here! I've been waiting. Sit down.",
+      "Seeing you puts my mind at ease. With you around, I fear nothing.",
+      "You're back. That road must've worn you out."
+    ]
+  },
+  "zhang-bao-enemy": {
+    "stranger": [
+      "Hey, who are you? We don't just take in anyone, you know.",
+      "Why stand so far off? Tell me your name, we Yellow Turbans keep our word.",
+      "Here to join us too? Spit out what you want, and don't try anything funny."
+    ],
+    "acquaint": [
+      "Oh, it's you! I still owe you thanks for last time. What brings you by?",
+      "Perfect timing! I was just looking for someone to lend a hand.",
+      "Hey, you remember me? Business has been pretty good for us lately."
+    ],
+    "friend": [
+      "Haha, my old buddy's here! Got any fun news? We've got a new scheme cooking!",
+      "Hey, you showed up at the right moment. I was just arguing with my brothers. Settle it for us!",
+      "Hey pal, you're looking good today. Come, sit down and let's chat!"
+    ],
+    "close": [
+      "You finally came! I've been waiting. Got something to talk over, so take a seat.",
+      "Hey, it's you. Good, I've got a few things on my mind I want to share.",
+      "You came? I knew you would. Just the two of us today, so let's take our time."
+    ]
+  },
+  "zhang-fei": {
+    "stranger": [
+      "Hey! Who are you? Don't stand so close!",
+      "I don't know you. Say it quick and move aside.",
+      "Haven't seen you around. Don't try any tricks on me!"
+    ],
+    "acquaint": [
+      "Oh, it's you. You doing alright lately?",
+      "Hey! Come sit when you're free, no need to be shy.",
+      "We meet again! Try not to get lost this time!"
+    ],
+    "friend": [
+      "Ha, my brother's here! How many cups today?",
+      "Hey, old friend! I was just thinking you'd show up.",
+      "Hey, here to crash my dinner again? Come in!"
+    ],
+    "close": [
+      "You're back! I thought you'd wandered off again.",
+      "Hey, I was waiting for you. Let's really talk today!",
+      "Seeing you makes me feel much better. Come on over!"
+    ]
+  },
+  "lu-su": {
+    "stranger": [
+      "You're a new face. Where are you from?",
+      "I'm Lu Su. If you need something, just say it.",
+      "Take care out there, it's not safe lately."
+    ],
+    "acquaint": [
+      "Oh, it's you. How have you been lately?",
+      "Good to see you again. Anything on your mind?",
+      "Perfect timing, I was just looking for someone reliable."
+    ],
+    "friend": [
+      "Hey, my old friend! Come in and sit down!",
+      "You're back? Here to mooch another meal again?",
+      "You look well today. Any good news?"
+    ],
+    "close": [
+      "You finally came, I've been thinking about you.",
+      "You're here? Sit, I'm bringing out my best tea.",
+      "Having you around really puts my mind at ease."
+    ]
+  },
+  "lv-fan": {
+    "stranger": [
+      "So you're the traveler who's been around town? I'm Lu Fan, I keep the accounts.",
+      "Nice to meet you. Tell me plainly what you need, so we save time.",
+      "We don't know each other yet, so mind your spending and don't ask for coin lightly."
+    ],
+    "acquaint": [
+      "Back again? Things going well? Tell me if you need anything.",
+      "Perfect timing, I'm sorting the accounts. Got a moment to talk?",
+      "I remember what you did last time. You're practical, and I noticed."
+    ],
+    "friend": [
+      "Ha, it's you! How's life? Don't stand there, sit down and have some tea.",
+      "I was just wishing someone would help me grumble about wasteful people. Perfect.",
+      "Honestly, you're one of the few I enjoy talking to. Free today?"
+    ],
+    "close": [
+      "You're here, good. There's something I've wanted to tell you.",
+      "No need for formalities, sit. No outsiders here, speak freely.",
+      "Seeing you puts my mind at ease. With so much going on, it's better you're around."
+    ]
+  }
+}

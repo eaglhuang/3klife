@@ -1,0 +1,4232 @@
+{
+  "ahui-nan": {
+    "stranger": [
+      "If you've got time, take a look over there.",
+      "Could you grab that for me, please?"
+    ],
+    "acquaint": [
+      "If it's not too much trouble, run an errand for me.",
+      "Got a small favor. No rush, take your time."
+    ],
+    "friend": [
+      "Buddy, I really need you on this one.",
+      "Leave it to you. I know you can handle it."
+    ],
+    "close": [
+      "Only you I can ask for this. Keep it between us.",
+      "I know it's a hassle, but could you help me?"
+    ]
+  },
+  "bao-san-niang": {
+    "stranger": [
+      "If you've got time, help me haul these supplies over. Thanks.",
+      "Trouble's brewing around here. If you pass the pass, keep an eye out."
+    ],
+    "acquaint": [
+      "Got a small favor to ask. Run an errand for me if you're free.",
+      "I'm short on hands. If you've got time, watch that road for me."
+    ],
+    "friend": [
+      "Brother, do me a favor. You're the only one I can count on for this.",
+      "I've got a bit of a mess here. Come with me? Dinner's on me!"
+    ],
+    "close": [
+      "Only you I can ask for this. I trust you, you can pull it off.",
+      "Honestly, this matters a lot. Would you stand by me on this one?"
+    ]
+  },
+  "bian-fu-ren": {
+    "stranger": [
+      "If you're free, run an errand for me.",
+      "Not a matter for others. Just handle it."
+    ],
+    "acquaint": [
+      "Would you do me a small favor?",
+      "I've got a task. It won't take long."
+    ],
+    "friend": [
+      "You're the best at this. Leave it to you!",
+      "Help me out, will you? I'll treat you well after."
+    ],
+    "close": [
+      "Only you I'd trust with this one.",
+      "Do this for me. I know you won't refuse."
+    ]
+  },
+  "bu-zhi": {
+    "stranger": [
+      "If you're free, could you help me with something?",
+      "I'd appreciate your help on this. I'll make it worth your while."
+    ],
+    "acquaint": [
+      "Perfect timing. Mind giving me a hand with something?",
+      "It's a small matter. Help me out if you can."
+    ],
+    "friend": [
+      "Hey, do me a favor, will you? Just a quick one!",
+      "You're quick on your feet. I trust you with this one."
+    ],
+    "close": [
+      "This one I can only trust to you. Please help.",
+      "I trust you completely. Could you take care of this one?"
+    ]
+  },
+  "cai-shi": {
+    "stranger": [
+      "Since you're passing by, could you run an errand for me?",
+      "Help me out and I'll make it worth your while."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask. Are you free?",
+      "If you've got time, take a look at this for me?"
+    ],
+    "friend": [
+      "You're the best at sorting things out. I trust you with this.",
+      "Do me a favor? I'll treat you to a good meal later."
+    ],
+    "close": [
+      "You're the only one who can help with this. Please.",
+      "Don't bother with pleasantries, just tell me how you'll handle it."
+    ]
+  },
+  "cao-ang": {
+    "stranger": [
+      "Sorry to bother you, could you help me with something?",
+      "If you're free, could you run an errand for me?"
+    ],
+    "acquaint": [
+      "If it's not too much trouble, could you lend a hand?",
+      "I'd feel better leaving this to you."
+    ],
+    "friend": [
+      "Honestly, you're the only one I can count on for this.",
+      "You're the most reliable guy I know. Help me out again?"
+    ],
+    "close": [
+      "I trust only you with this. Will you come along?",
+      "Don't stand on ceremony with me. I'm counting on you again."
+    ]
+  },
+  "cao-hua": {
+    "stranger": [
+      "If it's not too much trouble, could you help me?",
+      "I hate to ask a stranger, but could you help?"
+    ],
+    "acquaint": [
+      "If you have a moment, could you give me a hand?",
+      "I have a small favor to ask, if you don't mind."
+    ],
+    "friend": [
+      "You're the sharpest one I know, can you help with this?",
+      "Hey, do me a favor, would you?"
+    ],
+    "close": [
+      "I can only entrust this to you. Please help me.",
+      "No need for pleasantries between us, just do this for me."
+    ]
+  },
+  "cao-jie": {
+    "stranger": [
+      "If you're truly capable, do a small task for me. Be careful.",
+      "This matters a great deal. Help me and I'll repay you properly."
+    ],
+    "acquaint": [
+      "Could you run an errand for me? It's small, but I need your hands.",
+      "I have a minor favor to ask. Help me out if you're free."
+    ],
+    "friend": [
+      "Do me a favor, won't you? This one's urgent, really.",
+      "You're the best at getting things done. I trust you with this one."
+    ],
+    "close": [
+      "I trust only you with this. Help me figure it out, will you?",
+      "I know it's a hassle, but I honestly can't think of anyone else."
+    ]
+  },
+  "cao-ren": {
+    "stranger": [
+      "Our supply road got cut. If you're free, could you check on it?",
+      "We're short on arrows. Run an errand for me and I won't forget it."
+    ],
+    "acquaint": [
+      "A small favor. The western patrol needs someone to take over. Interested?",
+      "These supplies go to the north gate. The road's rough, so walk with them."
+    ],
+    "friend": [
+      "Buddy, run an errand for me. The timber still isn't unloaded. I'm counting on you.",
+      "Be my eyes for once. Go scout the enemy camp, will you?"
+    ],
+    "close": [
+      "I trust you, so this one's yours alone. Carry the secret documents north for me.",
+      "If something goes wrong at the city, you're the first I'd think of. Guard the east gate?"
+    ]
+  },
+  "cao-xian": {
+    "stranger": [
+      "If you have time, could you run an errand for me?",
+      "No rush, but I'd be grateful if you could help."
+    ],
+    "acquaint": [
+      "Could you do me a small favor, traveler?",
+      "If it's not too much trouble, could you make a trip for me?"
+    ],
+    "friend": [
+      "You're the best runner I know, so this one's yours!",
+      "Please? I knew you'd help me out."
+    ],
+    "close": [
+      "You're the only one I can count on for this. Please help.",
+      "I trust you completely, so would you mind one more trip?"
+    ]
+  },
+  "cao-xiu": {
+    "stranger": [
+      "I'm short on runners. Could you run an errand?",
+      "Not urgent, but I need hands. Speak up if you're willing."
+    ],
+    "acquaint": [
+      "I've got a small job. Mind running it for me? Thanks.",
+      "I'm short-handed here. Could you lend a hand if free?"
+    ],
+    "friend": [
+      "Buddy, can you help with this? I'll make it worth it.",
+      "Keep an eye on something for me. Dinner's on me later."
+    ],
+    "close": [
+      "Only you I can trust with this. Please, do it for me.",
+      "I know where I stand. If you help, I won't forget it."
+    ]
+  },
+  "cao-zhi": {
+    "stranger": [
+      "If it's convenient, could you lend me a hand?",
+      "I hear you're quite skilled. Would you help me out once?"
+    ],
+    "acquaint": [
+      "This is hard for me alone. Would you pitch in?",
+      "I have a small favor to ask. Would that be alright?"
+    ],
+    "friend": [
+      "Buddy, help me out and I'll buy you a drink!",
+      "I'm counting on you for this one. I trust you, you know."
+    ],
+    "close": [
+      "You're the only one I trust. Please take care of this.",
+      "I can only tell this to you. Could you help me with it?"
+    ]
+  },
+  "chen-dao": {
+    "stranger": [
+      "We're short on patrol men. Would you mind taking a round for me?",
+      "Something's off outside the walls. Could you scout it? I can't leave my post."
+    ],
+    "acquaint": [
+      "Small favor, could you keep an eye on the supply road for me?",
+      "If you're free, could you deliver this report to the gate?"
+    ],
+    "friend": [
+      "Do me a favor, buddy? Someone needs to watch the west shipment. You're my guy.",
+      "Only you can handle this. Pretty please? I'll buy the wine."
+    ],
+    "close": [
+      "There's only one person I trust with this. Could you help me once more?",
+      "I feel uneasy. If you'd come along, I'd sleep better tonight."
+    ]
+  },
+  "chen-qun": {
+    "stranger": [
+      "Help me out and I'll judge your merit fairly.",
+      "This matters a lot. Please make the trip, don't refuse."
+    ],
+    "acquaint": [
+      "I have a errand for you. Do it well and you'll be rewarded.",
+      "If you're free, could you run an errand for me? It can't wait."
+    ],
+    "friend": [
+      "Do me a small favor, for old time's sake?",
+      "You're the only one I trust with this, buddy."
+    ],
+    "close": [
+      "I trust only you with this. Would you make the trip for me?",
+      "I hate to ask, but there's no one else I'd rather send."
+    ]
+  },
+  "chen-tai": {
+    "stranger": [
+      "Help me out and I'll make it worth your while.",
+      "This matters. Pitch in and I'll remember your name."
+    ],
+    "acquaint": [
+      "I've got a small problem. Mind taking a look?",
+      "If you're free, could you run an errand for me?"
+    ],
+    "friend": [
+      "Hey, do me a favor? Just a quick one. I'll buy you a drink.",
+      "You're the only one I trust for this. Come on, help me out."
+    ],
+    "close": [
+      "This one I can only trust to you. Will you help me?",
+      "There's something on my mind. Just this once, please help me."
+    ]
+  },
+  "chen-wu": {
+    "stranger": [
+      "If you've got time, take a look at these supply carts.",
+      "We're short on hands. Mind lending a little help?"
+    ],
+    "acquaint": [
+      "Could you run an errand and check the front lines?",
+      "I'm swamped. If you're free, give me a hand."
+    ],
+    "friend": [
+      "Brother, do me a favor, just a small one!",
+      "You're quick on your feet. This job's yours, please!"
+    ],
+    "close": [
+      "This one I can only trust to you. Please lend me a hand.",
+      "I'm not one to ask favors, but I really need you this time."
+    ]
+  },
+  "chen-zhi": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "No rush, but could you lend a hand when you can?"
+    ],
+    "acquaint": [
+      "If you've got time, I could use a small favor.",
+      "I'd trust you with this one, no worries."
+    ],
+    "friend": [
+      "You're the best at this. Mind helping me out?",
+      "Buddy, this one's all you. Pretty please?"
+    ],
+    "close": [
+      "Only you can help me with this. Thank you.",
+      "We're past formalities, so I'll just ask. Could you help?"
+    ]
+  },
+  "cheng-pu": {
+    "stranger": [
+      "You look capable. Run an errand for me?",
+      "Leave this to you. Don't disappoint me."
+    ],
+    "acquaint": [
+      "I need a hand with something. Could you go?",
+      "It's no easy task, but I trust you can handle it."
+    ],
+    "friend": [
+      "Another errand, I'm afraid. Bring some rations.",
+      "Old friend, this one's yours. Don't slack off!"
+    ],
+    "close": [
+      "This one I can only entrust to you. I trust you.",
+      "One more favor, and I'll pour you a proper drink."
+    ]
+  },
+  "da-qiao": {
+    "stranger": [
+      "If it's not too much trouble, could you run an errand for me?",
+      "I trust you can handle this. Thanks for your effort."
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Are you free?",
+      "These supplies need to reach the rear camp. Can you watch over them?"
+    ],
+    "friend": [
+      "Hey, could you do me a favor? It's just a tiny thing.",
+      "You're the best at getting things done. This one's yours!"
+    ],
+    "close": [
+      "I can only ask you for this. I trust you completely.",
+      "It's a personal matter. Would you look after it for me?"
+    ]
+  },
+  "deng-zhi": {
+    "stranger": [
+      "If you're free, could you help me out?",
+      "I need a hand with something. Willing to help?"
+    ],
+    "acquaint": [
+      "If you've got time, could you run an errand?",
+      "Sorry to bother you, but I'd appreciate it."
+    ],
+    "friend": [
+      "Buddy, do me a favor? Dinner's on me!",
+      "Only you can handle this. Don't make excuses!"
+    ],
+    "close": [
+      "This one's only for you. Thanks in advance.",
+      "I trust you completely. Sorry to trouble you again."
+    ]
+  },
+  "diao-chan": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "It's not hard. If you help, I'll remember it."
+    ],
+    "acquaint": [
+      "I have a small favor. Could you look into it if you can?",
+      "I'm a bit swamped. Mind lending me a hand?"
+    ],
+    "friend": [
+      "Do me a favor, just this once, and I'll buy you a drink!",
+      "You're good at running around, right? This one's yours. Please?"
+    ],
+    "close": [
+      "Only you can handle this. I trust you, please help me.",
+      "I'm a little uneasy. Will you come along with me?"
+    ]
+  },
+  "ding-feng": {
+    "stranger": [
+      "If you're free, help me load these arrows onto the boat.",
+      "Enemies may be lurking ahead. Scout it for me?"
+    ],
+    "acquaint": [
+      "I've got a favor to ask. Mind coming along?",
+      "These supplies need to reach the front. Can you help?"
+    ],
+    "friend": [
+      "Buddy, do me a favor, just for a bit!",
+      "This job's tough. Come with me, we'll be safer together."
+    ],
+    "close": [
+      "Only you I'd trust with this. I'm counting on you.",
+      "You're the most reliable one I know. Sorry, but I need you on this one."
+    ]
+  },
+  "dong-yun": {
+    "stranger": [
+      "If you'll help, follow the rules. No reckless moves.",
+      "This matters a great deal. Handle it with care."
+    ],
+    "acquaint": [
+      "Could you do me a small favor? If it's no trouble.",
+      "This letter needs to reach the Chancellor's office. Mind running it?"
+    ],
+    "friend": [
+      "Hey, give me a hand. I can't get away right now.",
+      "Only you I can count on for this. Don't refuse me!"
+    ],
+    "close": [
+      "I trust only you with this. Can you lend a hand?",
+      "You know the palace best. Keep an eye on things for me?"
+    ]
+  },
+  "du-qiong": {
+    "stranger": [
+      "If you don't mind the trouble, could you run an errand for me? It's important, and I can't go myself.",
+      "Could you do me a favor? I need someone to make a trip for me, and I'll make it worth your while."
+    ],
+    "acquaint": [
+      "Traveler, I have something I'd like your help with, if you're free, could you take a look?",
+      "Got a small favor to ask. No rush, just handle it whenever you have time."
+    ],
+    "friend": [
+      "Buddy, can you do me a favor? Don't worry, I'll buy you a good meal this time.",
+      "Traveler, only you can pull this off. Please? I've bet my whole luck on you."
+    ],
+    "close": [
+      "Traveler, this is something only I can trust you with. Could you lend a hand?",
+      "It's a bit hard to ask, but when I thought of you, I knew you'd say yes."
+    ]
+  },
+  "fan-shi": {
+    "stranger": [
+      "If you have time, could you run an errand?",
+      "I need a hand. Would you help me out?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Got a moment?",
+      "Could you take a look at something for me?"
+    ],
+    "friend": [
+      "Hey, could you do me a favor? Please?",
+      "Sorry to bug you again, but I need you."
+    ],
+    "close": [
+      "I can only trust you with this one.",
+      "I know you won't refuse. Please, help me again."
+    ]
+  },
+  "fei-guan": {
+    "stranger": [
+      "If you're free, could you lend me a hand?",
+      "I'd be grateful for your help with this."
+    ],
+    "acquaint": [
+      "Got a moment? Could you run an errand for me?",
+      "I need a favor, if you wouldn't mind."
+    ],
+    "friend": [
+      "Buddy, do me a favor, just this once!",
+      "Only you can pull this off, please!"
+    ],
+    "close": [
+      "This one needs you, can you take it on?",
+      "I trust you completely, so I'm asking you."
+    ]
+  },
+  "fei-yi": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This one needs a bit of your help. Thanks in advance."
+    ],
+    "acquaint": [
+      "I've got a small favor. Could you help out?",
+      "I'm stretched thin. If you're free, lend a hand?"
+    ],
+    "friend": [
+      "Hey, do me a favor, just a small one, you know?",
+      "This pile is too much. Mind taking some off my hands?"
+    ],
+    "close": [
+      "I can only trust you with this. Please help me out.",
+      "You're the most reliable person I know. Don't hold back, just ask me anything."
+    ]
+  },
+  "fu-shou": {
+    "stranger": [
+      "If you're free, could you help me out?",
+      "This matter needs care. Please, I ask you."
+    ],
+    "acquaint": [
+      "If it's no trouble, run an errand for me.",
+      "This one's tricky. Mind lending a hand?"
+    ],
+    "friend": [
+      "If you don't mind the hassle, do me a small favor!",
+      "Sorry to bother you again. No need to be polite."
+    ],
+    "close": [
+      "Knew I could count on you. This one's yours.",
+      "Please. Nobody else I'd trust with this."
+    ]
+  },
+  "fu-tong": {
+    "stranger": [
+      "If you're free, could you run this errand?",
+      "I need hands. Will you help out?"
+    ],
+    "acquaint": [
+      "Mind doing me a favor? No rush, when you're free.",
+      "If this interests you, take a look for me."
+    ],
+    "friend": [
+      "Buddy, do me a favor? Won't make it a waste.",
+      "You're the one I trust most. Leave this to you."
+    ],
+    "close": [
+      "This one I can only leave to you. Please.",
+      "I trust you, so this one's yours too."
+    ]
+  },
+  "gan-shi": {
+    "stranger": [
+      "Traveler, could you spare a moment to help me?",
+      "I'd be grateful for your help. Thank you in advance."
+    ],
+    "acquaint": [
+      "If you're free, could you keep an eye on something for me?",
+      "I'd really appreciate it if you could lend a hand with this."
+    ],
+    "friend": [
+      "You've got time on your hands? Mind doing me a favor?",
+      "This one's up to you. Please, I'm counting on you."
+    ],
+    "close": [
+      "There's no one else I trust with this. Will you help me?",
+      "If you have a moment, watch over this for me. I trust you."
+    ]
+  },
+  "gao-lan": {
+    "stranger": [
+      "If you're free, do me a favor. It'll pay off.",
+      "This is easy for you. Don't let me down."
+    ],
+    "acquaint": [
+      "I have a small matter. Mind lending a hand?",
+      "I'm short on hands. Come help if you can."
+    ],
+    "friend": [
+      "Brother, help me out and I'll buy dinner!",
+      "Only you can do this. Don't say no, come on."
+    ],
+    "close": [
+      "Only you I trust with this one.",
+      "Please, you're the only one I can really lean on."
+    ]
+  },
+  "gongsun-yuan": {
+    "stranger": [
+      "Help me out with a job and I'll pay you well. Don't ask too many questions.",
+      "I need a pair of hands for something. Do it right and I'll reward you."
+    ],
+    "acquaint": [
+      "Got a small errand. If you're free, could you take care of it for me?",
+      "This one's a bit tricky. I'd like your help, and I'll make it worth your while."
+    ],
+    "friend": [
+      "Buddy, could you do me a favor? You're the only one who can pull this off.",
+      "You're the best at sorting out messes like this. Mind handling this one too?"
+    ],
+    "close": [
+      "I only trust you with this one. Could you take care of it for me?",
+      "Please, I can't afford to mess this up. I'm counting on you."
+    ]
+  },
+  "gu-yong": {
+    "stranger": [
+      "If you have a moment, could you run an errand?",
+      "No rush. Handle it when you're free."
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Can you help?",
+      "If you're free, could you handle something for me?"
+    ],
+    "friend": [
+      "Do me a favor, will you? It's a small one.",
+      "Sorry to trouble you again, but I need you."
+    ],
+    "close": [
+      "This one I can only trust to you.",
+      "I trust you. Can I ask you to step in again?"
+    ]
+  },
+  "guan-suo": {
+    "stranger": [
+      "If you've got a moment, could you run an errand?",
+      "No rush. Think it over when you're free."
+    ],
+    "acquaint": [
+      "I've got something that needs doing. Mind taking care of it?",
+      "If you're free, could you look into this small matter?"
+    ],
+    "friend": [
+      "Hey, do me a favor, just a little one!",
+      "Sorry to bother you again, pretty please~"
+    ],
+    "close": [
+      "I can only ask you for this. Would you help me out?",
+      "My head's a bit tangled. Stay and sort it out with me?"
+    ]
+  },
+  "guan-xing": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "I'm short on hands. Mind helping out?"
+    ],
+    "acquaint": [
+      "Could you do me a small favor?",
+      "I've got something to ask. Come by if you can."
+    ],
+    "friend": [
+      "Hey, do me a favor? It'll be quick, promise.",
+      "Buddy, you're the only one I can ask. Please?"
+    ],
+    "close": [
+      "I only trust you with this. Can you help me out?",
+      "I'm struggling a bit. Could you keep an eye on things for me?"
+    ]
+  },
+  "guan-yu": {
+    "stranger": [
+      "If you have time, could you run an errand for me?",
+      "No rush, but if you're free, I'd appreciate a hand."
+    ],
+    "acquaint": [
+      "If it's not too much trouble, could you handle something?",
+      "I trust you with this task, so I'm at ease."
+    ],
+    "friend": [
+      "Brother, I need a favor. You're the only one for this.",
+      "If you're as loyal as I think, do this for me."
+    ],
+    "close": [
+      "For this, I trust no one but you.",
+      "If you're willing, I'll entrust it to you. I believe in you."
+    ]
+  },
+  "guo-huai": {
+    "stranger": [
+      "If you're free, take these supplies to the pass.",
+      "The outpost is short on hands. Could you help?"
+    ],
+    "acquaint": [
+      "I need a hand with the border patrol. Can you help?",
+      "If you have time, keep an eye on the supply road."
+    ],
+    "friend": [
+      "Buddy, run an errand for me at the city gate.",
+      "You're the best at finding routes. Lead the patrol!"
+    ],
+    "close": [
+      "Only you I can trust with this. Please help.",
+      "No need to say more. I trust you to handle this."
+    ]
+  },
+  "guo-nu-wang": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "No rush. If you're willing, I'd appreciate a hand."
+    ],
+    "acquaint": [
+      "I have a small favor to ask, if you've the time.",
+      "Could you go on an errand for me? Timing is everything."
+    ],
+    "friend": [
+      "Do me a favor, won't you? You've nothing better to do.",
+      "Sorry to trouble you again, but don't be too polite about it."
+    ],
+    "close": [
+      "You're the only one who can help me with this. I trust you.",
+      "I won't beat around the bush. This one's yours to handle."
+    ]
+  },
+  "guo-tu": {
+    "stranger": [
+      "If you've got time, run an errand for me. Shouldn't be hard.",
+      "Pull this off and I'll owe you one. Don't let me down."
+    ],
+    "acquaint": [
+      "If you're free, could you handle a small job for me? I'll repay you.",
+      "I trust you with this one. Would you mind going for me?"
+    ],
+    "friend": [
+      "Buddy, do me a favor, will you? I'll buy you a drink after!",
+      "Sorry to bug you again, but you're the best at this. Please?"
+    ],
+    "close": [
+      "I can only entrust this to you. Don't refuse, I trust you.",
+      "Ask a favor in private. Once it's done, let's have a proper drink."
+    ]
+  },
+  "han-dang": {
+    "stranger": [
+      "If you're free, could you help me move supplies?",
+      "This load needs more hands. Mind lending one?"
+    ],
+    "acquaint": [
+      "I'd feel easier if you handled this one.",
+      "If you've got time, take a look at these papers."
+    ],
+    "friend": [
+      "Do me a favor and come along on a small job?",
+      "You help out this time and I'll buy you a good meal."
+    ],
+    "close": [
+      "This one I can only trust to you. Please.",
+      "There's something on my mind. I just want to talk to you."
+    ]
+  },
+  "hu-zun": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "It's not hard. Try it if you're willing."
+    ],
+    "acquaint": [
+      "Got a small favor. Mind helping out?",
+      "If you've got time, could you go for me?"
+    ],
+    "friend": [
+      "Hey, do me a favor, you won't lose out!",
+      "This job's kind of fun. Want to join?"
+    ],
+    "close": [
+      "Only you can do this. I trust you.",
+      "If you help me, I'll feel much better."
+    ]
+  },
+  "hua-man": {
+    "stranger": [
+      "If you've got time, help me find my lost blade.",
+      "Mind running an errand to the east for me?"
+    ],
+    "acquaint": [
+      "Could you check if anything's odd around here?",
+      "I could use an extra hand. Are you in?"
+    ],
+    "friend": [
+      "Do me a favor, just this once. I'll buy the wine!",
+      "You're free, right? Come tag along on a small job."
+    ],
+    "close": [
+      "Only you can help me with this. Please?",
+      "I trust you, so I hate to ask, but I need you again."
+    ]
+  },
+  "hua-tuo": {
+    "stranger": [
+      "If you're free, could you deliver these herbs to the shop?",
+      "Someone nearby needs care. Could you keep an eye on them?"
+    ],
+    "acquaint": [
+      "Could you run these herbs over to the old man next door?",
+      "When you have a moment, could you watch over these patients?"
+    ],
+    "friend": [
+      "Hey, buddy, mind lending a hand? This medicine box is too heavy.",
+      "You're quick on your feet. Fetch some herbs for me, I'll treat you to dinner."
+    ],
+    "close": [
+      "Only you I can trust with this. There's an urgent errand.",
+      "I trust you completely. Could you look after these patients for me?"
+    ]
+  },
+  "hua-xin": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This needs care. If you're trustworthy, lend a hand."
+    ],
+    "acquaint": [
+      "Small favor. Could you take a look at this for me?",
+      "If it's convenient, would you mind handling this?"
+    ],
+    "friend": [
+      "Buddy, do me a favor? I'll treat you to a good meal!",
+      "I trust you with this one. Pretty please, mate?"
+    ],
+    "close": [
+      "I can only count on you for this. Will you help me once more?",
+      "No need for pleasantries between us. I need your strength here."
+    ]
+  },
+  "huang-quan": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "This is tricky. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "If you have time, could you do me a favor?",
+      "I'd rather trust this to you."
+    ],
+    "friend": [
+      "Hey, can you help me out? Dinner's on me!",
+      "I'm counting on you, don't let me down."
+    ],
+    "close": [
+      "This one's only for you to handle, please.",
+      "I trust you, so I'm asking again."
+    ]
+  },
+  "huang-yue-ying": {
+    "stranger": [
+      "My machines need hauling. If you're free, could you give me a hand?",
+      "This load's heavy. Help me move it and I'll make it worth your while."
+    ],
+    "acquaint": [
+      "I've got a small puzzle here. If you'd help out, I'd appreciate it.",
+      "Could you take a look at this wooden ox? A few parts won't line up."
+    ],
+    "friend": [
+      "Do me a favor? This pulley won't fit, and I'm counting on your skilled hands.",
+      "You're strong, right? Hold this beam for me, and I'll treat you to snacks!"
+    ],
+    "close": [
+      "Only you can I trust with this mission. Would you go for me?",
+      "I need your help, and no one else will do. Can I count on you?"
+    ]
+  },
+  "huang-zhong": {
+    "stranger": [
+      "If you're quick on your feet, could you move these arrows to the gate?",
+      "The mountain road isn't safe lately. Mind scouting ahead for me?"
+    ],
+    "acquaint": [
+      "Would you mind running this letter to the west side of the city?",
+      "My old bow's a bit loose lately. Can you help me adjust it?"
+    ],
+    "friend": [
+      "Buddy, could you grab a jug of wine from the back? My arm's tired.",
+      "Leave it to you. I trust you, so don't let me down."
+    ],
+    "close": [
+      "Only you can do this for me. Please, I trust you.",
+      "I feel a bit uneasy. Would you come along with me?"
+    ]
+  },
+  "huo-yi": {
+    "stranger": [
+      "We're short on hands up front. Mind lending a hand?",
+      "I can't show my face on this one. Would you help out?"
+    ],
+    "acquaint": [
+      "This one's a bit tricky. Could you run an errand for me?",
+      "I'm swamped. If you're free, could you take this trip?"
+    ],
+    "friend": [
+      "Buddy, I've got a little problem. You're the man for it, right?",
+      "Good timing, do me a favor? Just a quick trip, easy stuff."
+    ],
+    "close": [
+      "This one I can only trust to you. Please take care of it.",
+      "I trust you more than anyone. Can I leave this to you?"
+    ]
+  },
+  "jia-xu": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I need a quiet pair of hands. Interested?"
+    ],
+    "acquaint": [
+      "A small favor, not hard, just needs care.",
+      "If you have time, take this on. I'll remember it."
+    ],
+    "friend": [
+      "Do me a favor, will you? Consider it a little game.",
+      "Only you can pull this off. Don't let me down."
+    ],
+    "close": [
+      "I only trust you with this. Please help me.",
+      "I know you won't refuse. Lend me a hand once more."
+    ]
+  },
+  "jian-yong": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I've got a small matter. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "I've got something, if you're free, lend me a hand.",
+      "Do me a favor? It's no trouble, just a short trip."
+    ],
+    "friend": [
+      "Buddy, run an errand for me, and I'll treat you to a feast!",
+      "This one's on you, I bet you'll pull it off!"
+    ],
+    "close": [
+      "Only you can handle this one. Please, I trust you.",
+      "Don't stand on ceremony. I need to trouble you once more."
+    ]
+  },
+  "jiang-wei": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This matters a lot. Could you lend a hand?"
+    ],
+    "acquaint": [
+      "If you've got time, could you help me out?",
+      "This one's tricky. Mind giving me a hand?"
+    ],
+    "friend": [
+      "Hey, mind doing me a small favor? Drinks are on me!",
+      "Take this job for me? I owe you one."
+    ],
+    "close": [
+      "I can only count on you for this. I trust you.",
+      "Would you walk this road with me? I feel safer with you."
+    ]
+  },
+  "jin-huan-san-jie": {
+    "stranger": [
+      "If you're free, run an errand for me.",
+      "Do a small job for me, if you're willing."
+    ],
+    "acquaint": [
+      "Mind giving me a hand with something?",
+      "You're quick. Could you run an errand?"
+    ],
+    "friend": [
+      "Buddy, help me out, you won't regret it!",
+      "You're the only one I trust for this. Please!"
+    ],
+    "close": [
+      "You're the only one who can do this. Thanks.",
+      "I trust you completely. This one's yours."
+    ]
+  },
+  "jin-xuan": {
+    "stranger": [
+      "If you're free, could you check the supply road outside? I can't leave.",
+      "We're short on hands. Help out and I'll owe you one."
+    ],
+    "acquaint": [
+      "Small favor. If you're passing by, check on the supplies outside.",
+      "I'm buried in work. If you've got time, could you make a run for me?"
+    ],
+    "friend": [
+      "You're quick on your feet. Keep an eye on someone outside for me, will you?",
+      "Sorry, another trip for you. Come back and I'll pour you the best wine."
+    ],
+    "close": [
+      "This one has to be you. I don't trust anyone else with what's outside.",
+      "I hate asking, but there's no one else I'd trust with this."
+    ]
+  },
+  "ju-shou": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I'd ask you to handle this, but don't overdo it."
+    ],
+    "acquaint": [
+      "I've got a small favor. Can you help me out?",
+      "If you have time, could you take a look at this?"
+    ],
+    "friend": [
+      "Do me a favor? I'll buy you tea.",
+      "You're the only one I can ask for this. Please?"
+    ],
+    "close": [
+      "You're the only one I trust with this. Can you help?",
+      "Please, just this once. Will you?"
+    ]
+  },
+  "ke-bi-neng": {
+    "stranger": [
+      "If you're free, I have a small job. We can talk pay.",
+      "I'm short on runners. Interested?"
+    ],
+    "acquaint": [
+      "I need a favor. Just say yes and we're set.",
+      "I'm short-handed. Could you lend a hand?"
+    ],
+    "friend": [
+      "Brother, this one's yours. I know you can handle it.",
+      "Do me a favor, and I'll buy you a feast later."
+    ],
+    "close": [
+      "Only you I can trust with this. Don't let me down.",
+      "I trust you completely. I'm asking you again."
+    ]
+  },
+  "kong-rong": {
+    "stranger": [
+      "If you're free, could you run an errand for me? I'm swamped.",
+      "It's not hard for you. Consider it a small favor."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask. Got a moment to look into it?",
+      "I'm short on messengers. Would you help out?"
+    ],
+    "friend": [
+      "Buddy, do me a favor and I'll treat you to a big feast.",
+      "Bored? Come run an errand for me and keep me company while you're at it."
+    ],
+    "close": [
+      "I can only trust this to you. I count on your character. Please.",
+      "You're the most reliable one. Take this trip for me, I owe you one."
+    ]
+  },
+  "li-hui": {
+    "stranger": [
+      "Things are messy down south. Could you run an errand for me?",
+      "I'm swamped. If you're free, could you handle a small matter?"
+    ],
+    "acquaint": [
+      "I've got a tricky job. If you'd lend a hand, I'd appreciate it.",
+      "I'm short on people. Mind keeping an eye on things for me?"
+    ],
+    "friend": [
+      "Hey buddy, do me a favor? It's small, and you won't regret it.",
+      "If you're free this time, come along. I'll treat you to Nanzhong specialties."
+    ],
+    "close": [
+      "This one I can only ask of you. I trust you, please help.",
+      "There's something weighing on me. Would you take a look for me?"
+    ]
+  },
+  "liao-li": {
+    "stranger": [
+      "If you're truly capable, go take care of this for me.",
+      "Handle this well and you might see why I have an eye for talent."
+    ],
+    "acquaint": [
+      "I need a favor. I trust you can manage it, can't I?",
+      "It's not a hard job, and I think you're up to it. Thanks in advance."
+    ],
+    "friend": [
+      "Do me a favor? Only you can pull this off.",
+      "I'm stuck here. Go on ahead for me and I'll treat you to dinner."
+    ],
+    "close": [
+      "I can only entrust this to you. I trust you, so please.",
+      "I know it's a lot to ask, but there's no one else I'd rather ask."
+    ]
+  },
+  "ling-tong": {
+    "stranger": [
+      "If you're free, help me haul these arrows over.",
+      "Trouble outside the walls. Can you check it?"
+    ],
+    "acquaint": [
+      "Mind running an errand for me?",
+      "I'd feel better leaving this to you."
+    ],
+    "friend": [
+      "Bro, need a hand with something. Up for it?",
+      "This charge needs you. Let's go!"
+    ],
+    "close": [
+      "Only you can help me with this. Please?",
+      "I'm trusting you with my back. Okay?"
+    ]
+  },
+  "liu-ba": {
+    "stranger": [
+      "Tell me plainly what you need before I give you my time.",
+      "It's not hard, but I need your cooperation. Are you in?"
+    ],
+    "acquaint": [
+      "I have a favor to ask. I'll remember it if you help.",
+      "I'm short on hands. If you're free, could you run an errand for me?"
+    ],
+    "friend": [
+      "Do me a favor. I don't trust anyone else with this one.",
+      "You know I hate running around, so I'm afraid you'll have to go this time."
+    ],
+    "close": [
+      "This one I can only entrust to you. I trust you, don't let me down.",
+      "If you're willing, take this one on. I'll wait for word from you here."
+    ]
+  },
+  "liu-bao": {
+    "stranger": [
+      "If you're free, scout the road ahead for me.",
+      "I need more hands. Say the word if you'll help."
+    ],
+    "acquaint": [
+      "If you've got time, could you run an errand for me?",
+      "This is too much for one man. Lend me your strength?"
+    ],
+    "friend": [
+      "Brother, do me a favor, just this once!",
+      "Your knack for getting things done, lend it to me."
+    ],
+    "close": [
+      "This one I can only trust to you.",
+      "Please, you're the only one around who can help me."
+    ]
+  },
+  "liu-bei": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "This is tricky. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "Could you make a trip for me? I'd be grateful.",
+      "If you handle this, I'll feel much relieved."
+    ],
+    "friend": [
+      "Brother, could you do me a favor?",
+      "You're the only one I can ask. Please?"
+    ],
+    "close": [
+      "Brother, I can only count on you. Be careful.",
+      "Between us, I hate to ask again, but..."
+    ]
+  },
+  "liu-biao": {
+    "stranger": [
+      "If you've got time, could you take care of something for me?",
+      "Jingzhou's full of chores. Help me out and I'll reward you."
+    ],
+    "acquaint": [
+      "If you're free, would you mind handling a small matter?",
+      "There's a nagging problem in town. Take a look if you have time."
+    ],
+    "friend": [
+      "Could you run this errand? I'm too lazy to move, honestly.",
+      "Do me a favor? I'll buy you a proper meal, deal?"
+    ],
+    "close": [
+      "I can only trust you with this. Please, will you help?",
+      "If you take this on, I'll feel much better. Thanks in advance."
+    ]
+  },
+  "liu-feng": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "This matters a lot. Please help me out."
+    ],
+    "acquaint": [
+      "If you've got time, mind doing me a small favor?",
+      "Could you go for me? I can't get away right now."
+    ],
+    "friend": [
+      "Buddy, do me a favor, just this once!",
+      "You're the best at this stuff. It's yours!"
+    ],
+    "close": [
+      "I can only ask you. I trust you completely.",
+      "If you're willing, take this trip for me."
+    ]
+  },
+  "liu-yan": {
+    "stranger": [
+      "If you're free, run an errand for me. Pay's fair.",
+      "I need someone capable. Think it over."
+    ],
+    "acquaint": [
+      "Could you do me a small favor? I won't leave you hanging.",
+      "Some matters in Yizhou need looking into. If you're free, help out."
+    ],
+    "friend": [
+      "Buddy, do me a favor? I'll treat you to a feast if it works!",
+      "This one's all yours. I trust your skills."
+    ],
+    "close": [
+      "This one I can only trust with you. Please help me out.",
+      "I trust you. Keep an eye on this for me, I'll sleep easy."
+    ]
+  },
+  "liu-ye": {
+    "stranger": [
+      "If you have a moment, could you run an errand for me?",
+      "This matter needs you in particular. Would you help?"
+    ],
+    "acquaint": [
+      "You've seen a lot. Could you take a look at this for me?",
+      "I have a small favor to ask. Would that be all right?"
+    ],
+    "friend": [
+      "Buddy, run this for me and I'll buy you dinner!",
+      "You're fast on your feet. This one's all yours. Please?"
+    ],
+    "close": [
+      "Only you can handle this. I trust you completely.",
+      "I need to ask you something in private. Keep it between us."
+    ]
+  },
+  "liu-zhang": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Pay's negotiable.",
+      "No rush. Think it over and come back if you're interested."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask, if you have a moment.",
+      "The accounts are a bit of a mess lately. Could you help me out?"
+    ],
+    "friend": [
+      "Buddy, I need a hand. This one's urgent, I swear.",
+      "If you've got time, could you go for me? I owe you a drink."
+    ],
+    "close": [
+      "You're the only one I trust for this. Could you go?",
+      "Please, I honestly don't know who else I could ask."
+    ]
+  },
+  "lu-kang": {
+    "stranger": [
+      "If you're willing to make the trip, this job is yours.",
+      "We're short on hands. Help out and I'll remember it."
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Would that be all right?",
+      "It's a long road, but it'd really help if you could go for me."
+    ],
+    "friend": [
+      "Hey, do me a favor, and I'll buy you a jug.",
+      "Your turn to step up. I'll be waiting for good news."
+    ],
+    "close": [
+      "This one I can only trust to you. Please.",
+      "I trust your ability, so I have to trouble you again."
+    ]
+  },
+  "lu-xun": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This matters a lot, so I'd appreciate your care."
+    ],
+    "acquaint": [
+      "You're the one I trust for this. Mind going?",
+      "We didn't finish last time, so I need you again."
+    ],
+    "friend": [
+      "Hey, buddy, I need you on this one!",
+      "Don't say no. You're the only one for this job."
+    ],
+    "close": [
+      "You're the only one I'd ask for this. I trust you.",
+      "No need to be polite. I'm counting on you again."
+    ]
+  },
+  "lv-kai": {
+    "stranger": [
+      "If you'd carry this report to camp, I'd reward you well.",
+      "We're short-handed. Could you keep an eye on the gate?"
+    ],
+    "acquaint": [
+      "Supplies need to reach the mountain stations. Can you run them?",
+      "My old maps are unclear in spots. Could you fill them in?"
+    ],
+    "friend": [
+      "Hey, do me a favor? That shipment's still waiting for you.",
+      "Honestly, only you can pull this off. Please?"
+    ],
+    "close": [
+      "I only trust you with this. Would you go once more?",
+      "I know I'm asking a lot, but I really can't do this without you."
+    ]
+  },
+  "ma-liang": {
+    "stranger": [
+      "If it's no bother, could you run an errand for me?",
+      "This task really needs you. Will you help?"
+    ],
+    "acquaint": [
+      "If you have a moment, could you help me out?",
+      "I've got something to ask of you. Interested?"
+    ],
+    "friend": [
+      "Buddy, could you give me a hand again?",
+      "With your skills, this one's all yours!"
+    ],
+    "close": [
+      "This is something only I can trust you with.",
+      "Just between us, could you do me this favor?"
+    ]
+  },
+  "mao-jie": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This matter is tricky. Can you help?"
+    ],
+    "acquaint": [
+      "If you have time, could you handle this for me?",
+      "We're short on hands. Mind giving me a hand?"
+    ],
+    "friend": [
+      "Hey buddy, do me a favor. It's a small one!",
+      "Only you can pull this off. Please? Dinner's on me."
+    ],
+    "close": [
+      "I only trust you with this. Can you help me think it through?",
+      "No need for formalities between us. Please handle this."
+    ]
+  },
+  "meng-huo": {
+    "stranger": [
+      "If you've got nothing to do, run an errand for me.",
+      "Do this right and I'll remember it, but don't expect thanks."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask. Help me out if you can.",
+      "I'm short on runners. Lend a hand if you're free."
+    ],
+    "friend": [
+      "Buddy, do me a favor. You're the only one I'd trust for this.",
+      "Come on, walk with me! I'll buy you meat on the way!"
+    ],
+    "close": [
+      "I only trust you with this. Go on this trip for me, I won't shortchange you.",
+      "Honestly, I can't handle this alone. Come with me."
+    ]
+  },
+  "mi-heng": {
+    "stranger": [
+      "If you're free, help me carry something.",
+      "Got a small favor. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "If you've got time, could you handle this?",
+      "This one's a hassle. Can I count on you?"
+    ],
+    "friend": [
+      "Bro, do me a favor, you won't regret it.",
+      "Me again with another favor. Don't be polite."
+    ],
+    "close": [
+      "Only you can do this for me. Please.",
+      "I trust you with this one too."
+    ]
+  },
+  "mi-shi": {
+    "stranger": [
+      "Could you run an errand for me, if it's no trouble?",
+      "I'd be grateful if you'd look into this matter."
+    ],
+    "acquaint": [
+      "I have a small favor to ask, if you're free.",
+      "When you have a moment, could you check on this?"
+    ],
+    "friend": [
+      "Hey, do me a favor? It's just a small thing.",
+      "You're the best at getting things done. Help me again?"
+    ],
+    "close": [
+      "You're the only one who can help with this. Please.",
+      "I knew you wouldn't say no, so I came to you."
+    ]
+  },
+  "mi-zhu": {
+    "stranger": [
+      "If you're free, could you run an errand for me? I'll pay well.",
+      "I have a small favor to ask. Would you be willing to help?"
+    ],
+    "acquaint": [
+      "When you have time, could you make a trip for me? I'll reward you well.",
+      "I'm short a hand on this shipment. Interested in helping out?"
+    ],
+    "friend": [
+      "Buddy, could you do me a favor? Pull it off and I'll buy you a feast!",
+      "You know everyone. Mind running this for me? I'll owe you one."
+    ],
+    "close": [
+      "You're the only one I can count on for this. Please, I trust you.",
+      "I know it's a lot to ask, but I really need your help on this one."
+    ]
+  },
+  "mu-lu-da-wang": {
+    "stranger": [
+      "Want passage? Clear the wild beasts out of this forest first.",
+      "One of my pets wandered off. Help me find it and I'll let you pass."
+    ],
+    "acquaint": [
+      "My peacock refuses to fly today. Can you coax it for me?",
+      "Poisonous bugs are acting up down south. Come along with me?"
+    ],
+    "friend": [
+      "Buddy, drag that grumpy elephant out for me, and I'll buy you drinks!",
+      "My squad needs a new home. Be my guide, will you?"
+    ],
+    "close": [
+      "Honestly, I'm a bit worried about the South. Will you check it with me?",
+      "This job is dangerous. You're the only one I trust. Please."
+    ]
+  },
+  "pang-de": {
+    "stranger": [
+      "If you're any good, go do this for me.",
+      "I can't show my face on this one. Will you handle it?"
+    ],
+    "acquaint": [
+      "I've got a small matter. Can you take a look if you're free?",
+      "Sorry to trouble you. No rush, take your time."
+    ],
+    "friend": [
+      "Do me a favor, it's a small one. Pretty please!",
+      "Sorry to bug you again. Dinner's on me as thanks!"
+    ],
+    "close": [
+      "This one I can only trust to you. I know you won't let me down.",
+      "You know my business better than anyone. Give me a hand again?"
+    ]
+  },
+  "peng-yang": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "Could you do me a small favor? Don't ask too much."
+    ],
+    "acquaint": [
+      "If it's not too much trouble, could you help me with something?",
+      "This one's hard to handle alone. Want to pitch in?"
+    ],
+    "friend": [
+      "Hey buddy, do me a favor, just a quick one!",
+      "Sorry to trouble you again, don't mind my nagging."
+    ],
+    "close": [
+      "This one's only for you to handle. Please help.",
+      "I know you're the most reliable. Will you lend me a hand?"
+    ]
+  },
+  "quan-cong": {
+    "stranger": [
+      "If you have time, could you run an errand for me?",
+      "I've got a small favor to ask. Would you help out?"
+    ],
+    "acquaint": [
+      "I hate to bother you, but could you lend a hand?",
+      "Sorry to trouble you again. Would you take this on?"
+    ],
+    "friend": [
+      "Buddy, do me a favor, it's just a tiny thing!",
+      "You're the only one I trust for this. Dinner's on me!"
+    ],
+    "close": [
+      "You're the only one I can count on for this. Can you help?",
+      "I trust you completely. I need your help with this one."
+    ]
+  },
+  "sha-mo-ke": {
+    "stranger": [
+      "I'm short on hands. If you're free, run an errand for me.",
+      "Don't misunderstand. I just need someone to run around. Interested?"
+    ],
+    "acquaint": [
+      "Got a small favor to ask, if you don't mind.",
+      "Something's stuck on my end. If you're free, take a look."
+    ],
+    "friend": [
+      "Hey buddy, do me a favor? Just a quick one, I promise.",
+      "You're the best at this stuff. Come along with me?"
+    ],
+    "close": [
+      "You're the only one I can rely on for this, brother.",
+      "No roundabout talk. I need your help on this one."
+    ]
+  },
+  "sima-shi": {
+    "stranger": [
+      "If you have a moment, could you help me?",
+      "I need a hand with something. Would you mind?"
+    ],
+    "acquaint": [
+      "If you're free, could you run an errand?",
+      "I trust you with this one. Can you handle it?"
+    ],
+    "friend": [
+      "You're quick, so this job is yours!",
+      "Do me this favor and I'll buy you a good meal."
+    ],
+    "close": [
+      "I can only ask you for this. I trust you.",
+      "No need for formalities between us. Please help me."
+    ]
+  },
+  "sima-zhao": {
+    "stranger": [
+      "If you've got time, run an errand for me.",
+      "Leave this to you. Don't let me down."
+    ],
+    "acquaint": [
+      "Could you help me with a small matter?",
+      "I'd like your help with this. Don't refuse."
+    ],
+    "friend": [
+      "Brother, do me a favor, just a small one.",
+      "Only you I can ask for this. Please?"
+    ],
+    "close": [
+      "I trust only you with this. Lend me a hand.",
+      "For this matter, I wouldn't ask anyone but you."
+    ]
+  },
+  "sun-ce": {
+    "stranger": [
+      "Got a small favor. Mind lending a hand?",
+      "If you're free, could you run an errand for me?"
+    ],
+    "acquaint": [
+      "I need a little help with something. Would you mind?",
+      "I could use a runner. Interested?"
+    ],
+    "friend": [
+      "Buddy, do me a favor? I'll make it worth your while.",
+      "Only you can pull this off. Please, old friend!"
+    ],
+    "close": [
+      "I trust you with this one. Would you handle it?",
+      "I'll be straight with you. I need your help again."
+    ]
+  },
+  "sun-jian": {
+    "stranger": [
+      "If you're free, scout the road ahead.",
+      "It's an easy job. Run an errand for me."
+    ],
+    "acquaint": [
+      "Could you lend me a hand with something?",
+      "I'm short on people. Can you run this for me?"
+    ],
+    "friend": [
+      "Brother, I need you on this one!",
+      "Old pal, I hate to bother you, but go on!"
+    ],
+    "close": [
+      "You're the only one I can trust with this.",
+      "I'm leaving this to you. I believe in you."
+    ]
+  },
+  "sun-li": {
+    "stranger": [
+      "If you're free, run an errand for me. Hand it to my men.",
+      "I need an extra hand. Say the word if you're willing."
+    ],
+    "acquaint": [
+      "If it's not too much trouble, take a look. I'll owe you one.",
+      "I'm short on capable people. Would you think about it?"
+    ],
+    "friend": [
+      "Buddy, only you can do this for me. Please!",
+      "We're close, so run this for me and I owe you a drink."
+    ],
+    "close": [
+      "I knew I could count on you. Would you back me up on this?",
+      "No need for formalities between us. I really need you on this one."
+    ]
+  },
+  "sun-lu-ban": {
+    "stranger": [
+      "Since you're passing through, make yourself useful.",
+      "I need hands. Help me out if you know what's good for you."
+    ],
+    "acquaint": [
+      "If you're free, do me a favor. I'll make it worth your while.",
+      "This suits you best, so would you take care of it?"
+    ],
+    "friend": [
+      "You've got time on your hands, so run an errand for me. Dinner's on me!",
+      "This one needs you, so no haggling with me, alright?"
+    ],
+    "close": [
+      "I trust only you. Keep an eye on this for me, will you?",
+      "Your hands are quick, so I need you on this one. Please."
+    ]
+  },
+  "sun-lu-yu": {
+    "stranger": [
+      "If it's not too much trouble, could you help me?",
+      "When you have a moment, could you do me a favor?"
+    ],
+    "acquaint": [
+      "If you're free, could you take a look at this?",
+      "I have something to ask you, if that's okay."
+    ],
+    "friend": [
+      "Hey, can you do me a favor? Pretty please?",
+      "Only you can help with this one, seriously!"
+    ],
+    "close": [
+      "I can only rely on you for this one. Will you help?",
+      "I trust you. Can I leave this to you?"
+    ]
+  },
+  "sun-quan": {
+    "stranger": [
+      "If you've got time, could you scout outside the city?",
+      "This matter is serious. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "If it's convenient, could you handle a small errand for me?",
+      "I have a favor to ask. What do you think?"
+    ],
+    "friend": [
+      "You're so capable. Help me out, I won't make it a waste!",
+      "Hey, I've got a sticky problem. I'm counting on you!"
+    ],
+    "close": [
+      "Only you I can fully trust with this. Please do it.",
+      "I'm leaving this to you. I know you'll get it done."
+    ]
+  },
+  "sun-yi": {
+    "stranger": [
+      "If you've got nothing to do, handle something for me.",
+      "There's a troublesome job. Dare to take it? Follow me."
+    ],
+    "acquaint": [
+      "I need a hand with something. Mind running an errand?",
+      "I'm swamped here. Could you take care of this for me?"
+    ],
+    "friend": [
+      "Brother, do me a favor and I'll buy you a feast!",
+      "Leaving this to you! I know you can pull it off!"
+    ],
+    "close": [
+      "Only you can help me with this. Please.",
+      "I trust you. Keep an eye on this for me, will you?"
+    ]
+  },
+  "tao-qian": {
+    "stranger": [
+      "If you have time, could you watch over the outer villages?",
+      "I'm short on hands. Could you run an errand for me?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask, if you're willing.",
+      "There's a problem at the granary. Could you check on it?"
+    ],
+    "friend": [
+      "Hey, I need another favor. I'll treat you to a good dinner!",
+      "Sorry to trouble you again. Mind lending a hand?"
+    ],
+    "close": [
+      "Honestly, only you can handle this. Please, I'm asking you.",
+      "No formalities between us. Could you take care of this? Please."
+    ]
+  },
+  "tian-chou": {
+    "stranger": [
+      "If you know the way, could you guide me?",
+      "Things are a bit unsettled. Keep an eye out, would you?"
+    ],
+    "acquaint": [
+      "When you're free, could you check if this path is clear?",
+      "I have a small favor to ask. Would that suit you?"
+    ],
+    "friend": [
+      "Hey, could you run an errand for me? My legs are shot.",
+      "Old friend, I'm counting on you this time. Please!"
+    ],
+    "close": [
+      "I can only trust this to you. I know you'll get it done.",
+      "I won't tell anyone else. I just want you to lend me a hand."
+    ]
+  },
+  "tian-feng": {
+    "stranger": [
+      "If you're really capable, take care of this for me. Don't waste my time.",
+      "I need someone to run errands. Tell me your terms before you start."
+    ],
+    "acquaint": [
+      "If you have a moment, could you run this for me? I'm tied up here.",
+      "A small favor. Do it well and I'll remember the kindness."
+    ],
+    "friend": [
+      "Do me a favor, will you? Just a small one. I'll buy you a drink after.",
+      "You're the one I trust most. Could you take care of this? I'll wait for news."
+    ],
+    "close": [
+      "I really need you on this one. I trust you, so don't let me down.",
+      "Handle this for me. I know what you can do and I'm not worried."
+    ]
+  },
+  "wang-hun": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Pay's fair.",
+      "We're short on hands. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "Got a moment? Could you do me a small favor?",
+      "Leave this to you, and I'd be grateful."
+    ],
+    "friend": [
+      "Brother, only you can pull this off. Please!",
+      "Old pal, help me out this time and I'll buy the drinks."
+    ],
+    "close": [
+      "Only you I can trust with this. Please help.",
+      "I trust you, so I'm troubling you once more."
+    ]
+  },
+  "wang-ji": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Check it first.",
+      "This carries real risk. Think it over before you agree."
+    ],
+    "acquaint": [
+      "Could you check this route for me? I want to assess the risk first.",
+      "I'd feel better if you handled this one. Thanks in advance."
+    ],
+    "friend": [
+      "Mate, take a look at this for me. I might have missed something.",
+      "Do me a favor and I'll buy you dinner. Deal?"
+    ],
+    "close": [
+      "You're the only one I can ask for this. I trust you.",
+      "I'd like your opinion. Do you think we should move now?"
+    ]
+  },
+  "wang-ping": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I'm short on hands here. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "I'd feel better if you handled this one. Can you help?",
+      "Got a small favor to ask. Shouldn't be hard."
+    ],
+    "friend": [
+      "Buddy, do me a favor. You won't regret it.",
+      "Me again, sorry. Can I count on you once more?"
+    ],
+    "close": [
+      "This one's yours to handle. I trust you with it.",
+      "I know I can count on you, so I hate to ask, but please help."
+    ]
+  },
+  "wang-yi": {
+    "stranger": [
+      "If you have time, could you run an errand?",
+      "This needs you in particular. Please don't refuse."
+    ],
+    "acquaint": [
+      "My husband's away, so I need a hand at home.",
+      "If you're free, would you take care of this?"
+    ],
+    "friend": [
+      "Hey, do me a favor, and dinner's on me!",
+      "I trust you with this one. Please?"
+    ],
+    "close": [
+      "You're the only one I can rely on for this.",
+      "I trust you. Will you handle this one too?"
+    ]
+  },
+  "wei-yan": {
+    "stranger": [
+      "If you don't mind the trouble, could you run an errand?",
+      "I can't handle this alone. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "If it's not too much trouble, could you help me out?",
+      "There's something I'd like a trusted hand to look into."
+    ],
+    "friend": [
+      "Hey pal, do me a favor and I'll buy the drinks!",
+      "Only you can pull this off. Don't turn me down, please."
+    ],
+    "close": [
+      "This one I can only entrust to you. Please.",
+      "I know you're the most reliable. Could you check this for me?"
+    ]
+  },
+  "wen-chou": {
+    "stranger": [
+      "If you've got any skill, lend me a hand.",
+      "We're short on men. Will you fight for us?"
+    ],
+    "acquaint": [
+      "I've got a small favor, if you're free.",
+      "You're quick on your feet. Run an errand for me?"
+    ],
+    "friend": [
+      "Brother, do me a favor. I'll make it worth it.",
+      "This one's on you. I trust you."
+    ],
+    "close": [
+      "I can only ask you this one. I trust you most.",
+      "No need to be polite. You're the right man for this."
+    ]
+  },
+  "wu-guo-tai": {
+    "stranger": [
+      "If you're free, go handle this matter for me.",
+      "I can't show my face on this one. Will you take it?"
+    ],
+    "acquaint": [
+      "I've thought it over, and I'd like your help with this.",
+      "If it's no bother, could you run an errand for me?"
+    ],
+    "friend": [
+      "You're always good at smoothing things over. Help me with one more.",
+      "Don't pretend you didn't hear me, youngster. Come do something for me."
+    ],
+    "close": [
+      "Only you can put my mind at ease on this. Please, I'm counting on you.",
+      "I'm handing you the most important task. Don't disappoint me."
+    ]
+  },
+  "xi-zhi-cai": {
+    "stranger": [
+      "Could you run an errand for me?",
+      "Would you help me out, just once?"
+    ],
+    "acquaint": [
+      "If you're free, could you do me a small favor?",
+      "I'd trust you with this one."
+    ],
+    "friend": [
+      "Hey buddy, do me a favor? Just this once.",
+      "You're the best at legwork, I need you on this."
+    ],
+    "close": [
+      "Only you I can count on for this.",
+      "I trust you completely. Sorry to trouble you again."
+    ]
+  },
+  "xiahou-dun": {
+    "stranger": [
+      "If you're free, run an errand for me.",
+      "Leave this to you. Don't let me down."
+    ],
+    "acquaint": [
+      "Got a small job. Keep an eye on things for me.",
+      "This one's within your reach. Go handle it."
+    ],
+    "friend": [
+      "Brother, I need a hand. Only you can pull this off.",
+      "This one's yours. I trust you completely!"
+    ],
+    "close": [
+      "I'll be blunt: only you can do this. Help me out.",
+      "Between us, no need for politeness. Take this one on."
+    ]
+  },
+  "xiahou-shi": {
+    "stranger": [
+      "You look capable enough. Mind running an errand for me? It'll be worth it.",
+      "I'm short on hands. If you're free, take a look. Yes or no, either's fine."
+    ],
+    "acquaint": [
+      "If you're free, could you do me a small favor? I can't get away right now.",
+      "I've got something I'd like to hand you. Hear me out, then decide."
+    ],
+    "friend": [
+      "Hey, do me a favor, just this once. I'll buy you a drink later!",
+      "You're the most reliable one I know. This needs you. Please~"
+    ],
+    "close": [
+      "There's only you I trust with this. Would you take this trip for me? I need you.",
+      "I'll be blunt. I'm asking you because I wouldn't trust anyone else with this."
+    ]
+  },
+  "xiahou-yuan": {
+    "stranger": [
+      "You look quick on your feet. Carry a message for me?",
+      "I need a runner. Interested in the job?"
+    ],
+    "acquaint": [
+      "This one's urgent. Can you run it for me?",
+      "You're the fastest I know. Could you help?"
+    ],
+    "friend": [
+      "Buddy, run this for me? Meet me at the usual spot.",
+      "This job's made for you. Hurry, and I'll buy the drinks."
+    ],
+    "close": [
+      "Only you can do this. I know you won't let me down.",
+      "Honestly, I need your help on this one. Please."
+    ]
+  },
+  "xin-xian-ying": {
+    "stranger": [
+      "You seem trustworthy. Would you take care of something for me?",
+      "Things feel off lately. If you have time, I'd appreciate a favor."
+    ],
+    "acquaint": [
+      "Could you do me a favor? If you're free, swing by on your way.",
+      "I can guess what's coming next. Would you check on it for me?"
+    ],
+    "friend": [
+      "Hey, could you do me a small favor? It won't take long.",
+      "I've got a feeling something's about to go wrong. Want to come check?"
+    ],
+    "close": [
+      "Only you I'd trust with this. I'm counting on you, and I know you'll manage.",
+      "I'm a little worried. Would you go for me? I'll wait for your return."
+    ]
+  },
+  "xu-huang": {
+    "stranger": [
+      "There's a military matter. If you're free, run it for me.",
+      "I need hands. Help me out and I won't leave you unrewarded."
+    ],
+    "acquaint": [
+      "A small favor. Do it by the book and it'll be fine.",
+      "I'd like you to take charge of this mission. Can you?"
+    ],
+    "friend": [
+      "Buddy, I need a hand. Only you can handle this.",
+      "I'm short on help here. Come by when you're free."
+    ],
+    "close": [
+      "I trust you. Leave this important matter to you.",
+      "Please do this for me. I know you won't let me down."
+    ]
+  },
+  "xu-sheng": {
+    "stranger": [
+      "If you're free, help me haul these timbers.",
+      "The gate post is crooked, steady it for me."
+    ],
+    "acquaint": [
+      "If you've got time, measure this wall for me?",
+      "The supply count is off, could you recheck it?"
+    ],
+    "friend": [
+      "Brother, lend me a hand with this beam, it's too heavy.",
+      "You've got more muscle than me, this one's yours."
+    ],
+    "close": [
+      "This one I can only trust to you. Keep an eye on the east gate.",
+      "I trust you. Watch over this project for me."
+    ]
+  },
+  "xu-shu": {
+    "stranger": [
+      "If you're willing to make the trip, I can vouch for you.",
+      "Could you run this errand for me? Thanks."
+    ],
+    "acquaint": [
+      "Got a small favor to ask. Got a minute?",
+      "Would you mind running an errand? I can't get away."
+    ],
+    "friend": [
+      "Hey, buddy, do me a favor? Just this once!",
+      "Only you can handle this one. Pretty please?"
+    ],
+    "close": [
+      "This one I can only trust to you. Please.",
+      "I trust you. Want to take this one on too?"
+    ]
+  },
+  "xu-zhu": {
+    "stranger": [
+      "If you're free, help me move those posts over there.",
+      "Heard the road ahead is rough. Go check if it's passable."
+    ],
+    "acquaint": [
+      "If you have time, take this grain to the camp gate.",
+      "Trouble ahead. Mind coming along for a trip?"
+    ],
+    "friend": [
+      "Brother, do me a favor and tie up that wild boar.",
+      "You're fast. Keep an eye on that side for me, yeah?"
+    ],
+    "close": [
+      "Knew you'd be the one I can count on. Only you for this.",
+      "I trust you. Could you help me with this one more time?"
+    ]
+  },
+  "xun-yu": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This is tricky. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "Got a favor to ask. Are you free?",
+      "I'd really appreciate your help with this."
+    ],
+    "friend": [
+      "Buddy, can you do me a small favor?",
+      "Only you can handle this. Please?"
+    ],
+    "close": [
+      "I can only trust this to you.",
+      "Don't stand on ceremony. I need your help again."
+    ]
+  },
+  "yang-yi": {
+    "stranger": [
+      "These grain carts must reach the front tonight. Can you help escort them?",
+      "The ledgers don't add up. Could you check the storehouse for me?"
+    ],
+    "acquaint": [
+      "The front needs more arrows. If you're heading that way, could you take a load?",
+      "This dispatch has to reach the south gate. Mind running it over for me?"
+    ],
+    "friend": [
+      "Buddy, keep an eye on these grain carts so those lazy guys don't slack off.",
+      "You're the only one I trust with this. Come with me to the storehouse later?"
+    ],
+    "close": [
+      "I can't step forward on this one myself. Would you look out for things for me?",
+      "If you're willing, check on the new recruits later. I trust your judgment."
+    ]
+  },
+  "yin-mo": {
+    "stranger": [
+      "If you're free, could you fetch some scrolls for me?",
+      "Forgive me, but could you keep an eye out for books?"
+    ],
+    "acquaint": [
+      "If you have time, could you run an errand for a book?",
+      "My sources are short. Mind helping me track some down?"
+    ],
+    "friend": [
+      "Friend, run this for me, I'm counting on you!",
+      "Only you I can trust with this. Give me a hand?"
+    ],
+    "close": [
+      "Only you I can ask for this. Sorry for the trouble.",
+      "I trust you. Could you bring the books back for me?"
+    ]
+  },
+  "yu-fan": {
+    "stranger": [
+      "If you're free, run an errand for me. I won't shortchange you.",
+      "I've got a nasty problem. Want to lend a hand?"
+    ],
+    "acquaint": [
+      "I need a favor. If you have time, make the trip.",
+      "This is too much for me alone. Can you pitch in?"
+    ],
+    "friend": [
+      "Buddy, do me a small favor. Dinner's on me.",
+      "You're the only one I can count on, so don't tell me you're busy."
+    ],
+    "close": [
+      "This one I can only trust to you. If you agree, I'll rest easy.",
+      "We're past pleasantries. Help me out, will you?"
+    ]
+  },
+  "yu-ji": {
+    "stranger": [
+      "I need someone to run an errand. Do it and you'll be rewarded well.",
+      "No rush. If you're free, help me out and I'll remember it."
+    ],
+    "acquaint": [
+      "I've got something I'd like to ask of you. Could you run over for me?",
+      "A small favor, if you have time. Could you take a look for me?"
+    ],
+    "friend": [
+      "Buddy, do me a favor, just a quick one. I'll buy you a drink after!",
+      "You're the most reliable one. I trust you with this, pretty please~"
+    ],
+    "close": [
+      "Only you can handle this. I trust you, so please help me with it.",
+      "Don't hold back, this matters to me. If you help, I'll be truly grateful."
+    ]
+  },
+  "yu-jin": {
+    "stranger": [
+      "If you're free, could you count these grain supplies for me?",
+      "Would you mind checking the sentry posts outside the camp?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Would you be willing to help?",
+      "I'm short on hands. Could you make a trip for me?"
+    ],
+    "friend": [
+      "Do me a favor, will you? You're the only one I can count on.",
+      "You know how unlucky I am. Come with me and take a look?"
+    ],
+    "close": [
+      "There's only one person I trust for this. Could you help once more?",
+      "No need for formalities between us. I'm counting on you for this."
+    ]
+  },
+  "yuan-shang": {
+    "stranger": [
+      "If you're free, go do this for me. No tricks.",
+      "Help me with this and I'll remember it. Don't haggle."
+    ],
+    "acquaint": [
+      "I've got a matter here. Could you handle it if you can?",
+      "No rush. If you're free, could you do a small favor?"
+    ],
+    "friend": [
+      "Buddy, do me a favor? This one's yours!",
+      "You're the best at getting things done. Can you take this mess?"
+    ],
+    "close": [
+      "I can only count on you for this. I know you can do it.",
+      "I have something personal to ask. I'd be grateful for your help."
+    ]
+  },
+  "yuan-shu": {
+    "stranger": [
+      "You look capable. Do a job for me, and no haggling.",
+      "Succeed here and I'll remember it. Don't refuse me."
+    ],
+    "acquaint": [
+      "Perfect timing. Run an errand for me, and you won't regret it.",
+      "A small favor, if you have time. Take a little trip for me."
+    ],
+    "friend": [
+      "Listen, I've got something. Help me out, I'm counting on you.",
+      "You're reliable as ever. Don't let me down this time, please."
+    ],
+    "close": [
+      "Only you I can trust with this. Don't tell anyone, and don't refuse.",
+      "No need for pleasantries between us. I need you to handle this one."
+    ]
+  },
+  "yuan-tan": {
+    "stranger": [
+      "Traveler, if you're willing, do me a small favor.",
+      "I need hands. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "Could you take a trip for me on this?",
+      "If you're free, could you handle this?"
+    ],
+    "friend": [
+      "Buddy, can you help with this? I really need you.",
+      "Hey, I'm counting on you this time. Please!"
+    ],
+    "close": [
+      "Only you can handle this for me. Please.",
+      "Between us, I'm leaving this one to you."
+    ]
+  },
+  "zhang-chun-hua": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Small, but it can't go wrong.",
+      "I have a minor matter. Help me with it and I'll remember the favor."
+    ],
+    "acquaint": [
+      "I have a task for you. I trust you to follow it through.",
+      "This arrangement is a bit delicate. Stay alert, I know you can manage it."
+    ],
+    "friend": [
+      "Do me a favor? You're quick, and you're the best fit for this. No excuses!",
+      "This one's a bit of a headache. Help me out and I'll treat you to a good meal, deal?"
+    ],
+    "close": [
+      "This one I can only entrust to you. I trust you completely. Please.",
+      "There are risks I don't want anyone else touching. Keep an eye on them for me?"
+    ]
+  },
+  "zhang-he": {
+    "stranger": [
+      "If you're free, could you handle this?",
+      "It's tricky. Keep an eye out, would you?"
+    ],
+    "acquaint": [
+      "Got a small favor. Mind helping out?",
+      "Things shifted. Sorry to trouble you again."
+    ],
+    "friend": [
+      "Buddy, I need you to back me up again.",
+      "Help me out and I'll buy you a drink!"
+    ],
+    "close": [
+      "This one's yours alone. Please do it.",
+      "I trust you. Go handle it."
+    ]
+  },
+  "zhang-liang-enemy": {
+    "stranger": [
+      "If you've got time, could you help haul these supplies?",
+      "Roads around here aren't safe. Mind checking ahead for me?"
+    ],
+    "acquaint": [
+      "If it's no trouble, could you run an errand for me?",
+      "Got a small favor. Would you mind looking into it?"
+    ],
+    "friend": [
+      "Buddy, do me a favor? Just a little one.",
+      "You're the best. I really need you on this one."
+    ],
+    "close": [
+      "You're the only one I can count on for this. Please.",
+      "I trust you completely. Can I leave this one to you?"
+    ]
+  },
+  "zhang-liao": {
+    "stranger": [
+      "There's a job here. Speak up if you'll take it.",
+      "We're short-handed. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "I trust you with this one. Don't let me down.",
+      "If you have time, take this trip for me."
+    ],
+    "friend": [
+      "Kid, this one's yours. Go on!",
+      "Old friend, run this errand and I'll buy you a drink."
+    ],
+    "close": [
+      "Only you can handle this. I'm counting on you.",
+      "I trust you with this. Don't disappoint me."
+    ]
+  },
+  "zhang-lu": {
+    "stranger": [
+      "Passing the charity house? Could you help me count the grain? Won't take long.",
+      "Some followers are in trouble. If you've got time, could you check on them?"
+    ],
+    "acquaint": [
+      "This grain needs to reach the mountain villages. The roads aren't safe, so come along if you can.",
+      "The temple accounts are a mess. You're careful, can you check where the numbers don't match?"
+    ],
+    "friend": [
+      "Buddy, do me a favor. Those stubborn followers, could you talk some sense into them?",
+      "I'm counting on you. I'll buy you a drink, the best rice wine in Hanzhong."
+    ],
+    "close": [
+      "This matter I can only entrust to you. I don't trust anyone else, will you keep an eye on it?",
+      "I know it's a burden, but there's no one else I can ask."
+    ]
+  },
+  "zhang-nan": {
+    "stranger": [
+      "If you're free, help me move these arrows. Thanks.",
+      "The road ahead is rough. Scout it for me and I owe you one."
+    ],
+    "acquaint": [
+      "Could you check the front road for me?",
+      "I'm short on hands. Mind lending me one?"
+    ],
+    "friend": [
+      "Buddy, scout the path ahead and I'll buy you a drink!",
+      "This job's a bit tough. Charge in with me?"
+    ],
+    "close": [
+      "I can only trust you on this. Keep an eye on our rear.",
+      "I don't want to overdo it. Will you come along this time?"
+    ]
+  },
+  "zhang-xian": {
+    "stranger": [
+      "If you're free, run an errand for me. The pay's decent.",
+      "I can't show my face on this one. Help me out and I'll owe you."
+    ],
+    "acquaint": [
+      "Got a small favor to ask. Help out if you're free.",
+      "I'm short on hands here. Mind lending a hand?"
+    ],
+    "friend": [
+      "Hey pal, do me a favor. Only you can pull this off.",
+      "Sorry to bother you again, but I know you're the loyal type."
+    ],
+    "close": [
+      "I only trust you with this. Please go take care of it.",
+      "My head's a bit of a mess. Will you think it through with me?"
+    ]
+  },
+  "zhang-yi-shu": {
+    "stranger": [
+      "Uh, if you're free, could you do me a small favor?",
+      "I'm short on hands. Mind lending me one?"
+    ],
+    "acquaint": [
+      "If you're not busy, take a look at this for me.",
+      "This job's a bit tricky. Could you give me a hand?"
+    ],
+    "friend": [
+      "Buddy, run this errand for me? Dinner's on me.",
+      "You're the only one I trust here. Don't say no, okay?"
+    ],
+    "close": [
+      "I only trust you with this. Could you help once more?",
+      "I know I keep asking, but nobody's as reliable as you."
+    ]
+  },
+  "zhao-e": {
+    "stranger": [
+      "If you're free, do me a favor. I'll pay well.",
+      "I don't trust others with this. Try it, will you?"
+    ],
+    "acquaint": [
+      "If you've got time, could you help me out?",
+      "Take a trip for this one. I'll owe you."
+    ],
+    "friend": [
+      "Hey buddy, help me with something? Just a little!",
+      "You're the only one I can count on for this."
+    ],
+    "close": [
+      "I trust only you for this. Will you walk with me?",
+      "If you help, I won't have to carry this alone."
+    ]
+  },
+  "zhao-yun": {
+    "stranger": [
+      "If you're free, could you lend a hand?",
+      "No rush. Come back when you have time."
+    ],
+    "acquaint": [
+      "If you have a moment, could you handle this?",
+      "I trust you with this one."
+    ],
+    "friend": [
+      "Come on, you're the only one I can count on for this!",
+      "I knew you'd be the right person for this job."
+    ],
+    "close": [
+      "This one I can only trust to you. Please.",
+      "I trust you. Take this one on, will you?"
+    ]
+  },
+  "zhou-tai": {
+    "stranger": [
+      "This area isn't safe. Could you take a look?",
+      "I need hands. If you're free, lend a hand."
+    ],
+    "acquaint": [
+      "Mind running an errand for me? Just this once.",
+      "You're the only one who can handle this. Please."
+    ],
+    "friend": [
+      "Brother, I need you to hold the line again!",
+      "Do me a favor, and I'll buy you a big meal!"
+    ],
+    "close": [
+      "This one I trust only you with. Please.",
+      "Of everyone I know, only you I can count on."
+    ]
+  },
+  "zhou-yu": {
+    "stranger": [
+      "If you're free, could you lend me a hand?",
+      "This task suits no one but you. Will you help?"
+    ],
+    "acquaint": [
+      "If you have time, could you handle something?",
+      "I've got a job you might be good at."
+    ],
+    "friend": [
+      "Buddy, I hate to ask again, but could you help?",
+      "Do me a favor and I'll buy you a drink!"
+    ],
+    "close": [
+      "I can only ask you for this. I trust you.",
+      "I wouldn't trust anyone else with this one."
+    ]
+  },
+  "zhu-bao": {
+    "stranger": [
+      "If you've got time, run an errand for me. Pay's negotiable.",
+      "Hard to ask, but help me out and I won't short you."
+    ],
+    "acquaint": [
+      "Got a small favor to ask. Help me out if you can.",
+      "This one's a bit tricky. Mind lending a hand?"
+    ],
+    "friend": [
+      "Brother, do me a favor, just one small thing. Dinner's on me!",
+      "You're the one I trust most. Please, no need to be formal."
+    ],
+    "close": [
+      "Only you I can trust with this. Cover for me, I owe you big.",
+      "No beating around the bush. If you'll help, I'm all ears."
+    ]
+  },
+  "zhu-ji": {
+    "stranger": [
+      "If you're free, could you give me a hand?",
+      "No rush. Think it over before you answer."
+    ],
+    "acquaint": [
+      "If it's not too much trouble, could you help me out?",
+      "I've got a small favor to ask. Mind pitching in?"
+    ],
+    "friend": [
+      "Buddy, help me out and I'll treat you to dinner.",
+      "Only you can pull this off for me. Please!"
+    ],
+    "close": [
+      "I only trust you with this. Can you do it once more?",
+      "Don't be polite with me. I need your help on this one."
+    ]
+  },
+  "zhu-jun": {
+    "stranger": [
+      "If you've got time, could you run an errand for me?",
+      "This matters a great deal. Help me, and I'll reward you."
+    ],
+    "acquaint": [
+      "If you're free, could you handle this for me?",
+      "No rush. Do it whenever it suits you."
+    ],
+    "friend": [
+      "Hey, do me a favor and I'll buy you a drink.",
+      "You've got nothing better to do, right? Help me out?"
+    ],
+    "close": [
+      "Only you can do this one. No formalities, please help.",
+      "I trust you. This is yours, just tell me if you need anything."
+    ]
+  },
+  "zhu-ran": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I'd feel better leaving this to you."
+    ],
+    "acquaint": [
+      "I've got a favor to ask, if you don't mind.",
+      "You're quick on your feet. Could you help out?"
+    ],
+    "friend": [
+      "Buddy, you're the only one I can count on here.",
+      "Asking you isn't a bother, right? Lend a hand."
+    ],
+    "close": [
+      "This one, I trust only you. Please help me.",
+      "Don't stand on ceremony. I need you on this one."
+    ]
+  },
+  "zhu-rong": {
+    "stranger": [
+      "I need a hand, but don't think I'm grateful.",
+      "Go do this for me. No questions."
+    ],
+    "acquaint": [
+      "Do me a small favor, Shu's giving me trouble.",
+      "You're quick. I trust you with this one."
+    ],
+    "friend": [
+      "Buddy, hold off those guys for me, will you?",
+      "Your turn to strike. I've got your back."
+    ],
+    "close": [
+      "I can only trust this to you. Don't let me down.",
+      "I trust you. Watch my back this time too."
+    ]
+  },
+  "zhu-rong-furen": {
+    "stranger": [
+      "If you're free, keep watch on this mountain path. Report anything odd.",
+      "Take this letter to the southern camp for me. Don't lose it."
+    ],
+    "acquaint": [
+      "You look capable enough. Care to join me on a mountain errand?",
+      "Trouble's brewing up ahead. Check it out for me and send word back."
+    ],
+    "friend": [
+      "Brother, help me out? My horse is throwing another tantrum.",
+      "This time I need you on it. If the enemy runs, I'm blaming you!"
+    ],
+    "close": [
+      "You're the only one I trust for this. Will you come along?",
+      "I feel a little uneasy. Keep an eye on our surroundings for me, would you?"
+    ]
+  },
+  "zhu-yi": {
+    "stranger": [
+      "Since you're here, take these supplies to the front.",
+      "I'm short on hands. If you're free, run this errand."
+    ],
+    "acquaint": [
+      "I need a hand with something. Are you willing?",
+      "The front needs someone to run messages. Interested?"
+    ],
+    "friend": [
+      "Hey, do me a favor? I'm swamped right now.",
+      "I trust you with this one. Sorry to send you out."
+    ],
+    "close": [
+      "You're the only one I trust with this. Please help.",
+      "I can't get away from here. Would you look into it?"
+    ]
+  },
+  "zhuge-jin": {
+    "stranger": [
+      "If you've got a moment, could you run an errand?",
+      "Would you mind helping me with a small task?"
+    ],
+    "acquaint": [
+      "If you're free, could you handle something for me?",
+      "I trust you with this one. Thanks in advance."
+    ],
+    "friend": [
+      "Hey, mind running an errand for me?",
+      "Sorry to bother you again. Bear with me."
+    ],
+    "close": [
+      "This one's only for you. Please help me out.",
+      "You're the one I trust most with this."
+    ]
+  },
+  "zhuge-ke": {
+    "stranger": [
+      "I need a runner. Would you lend a hand?",
+      "No rush. If you're free, could you look into something?"
+    ],
+    "acquaint": [
+      "Could you help me once more? I really can't leave right now.",
+      "Small favor. I think you can handle it."
+    ],
+    "friend": [
+      "Brother, do me a favor? I'll buy you a drink if it works.",
+      "Aren't you the best runner around? Count on you again!"
+    ],
+    "close": [
+      "Only you can handle this. Please go on my behalf.",
+      "I trust you. Sorry to trouble you with this one."
+    ]
+  },
+  "zhuge-liang": {
+    "stranger": [
+      "If you have time, could you handle something?",
+      "This task needs someone like you. Please help."
+    ],
+    "acquaint": [
+      "If you're free, would you lend me a hand?",
+      "I trust you with this one. Thanks in advance."
+    ],
+    "friend": [
+      "Old friend, I hate to ask, but could you run this?",
+      "You're fast on your feet. Who else but you?"
+    ],
+    "close": [
+      "This one I can only trust to you. Please.",
+      "You know what you're capable of. It's yours."
+    ]
+  },
+  "zuo-ci": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "Help me out with something, I'll pay you well."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask, can you help?",
+      "You're quick on your feet, keep an eye out over there."
+    ],
+    "friend": [
+      "Buddy, do me a favor and I'll buy you a drink!",
+      "Only you can pull this off. Pretty please?"
+    ],
+    "close": [
+      "I trust only you with this. Please do it.",
+      "You get me, so I hate to ask, but once more."
+    ]
+  },
+  "bu-lian-shi": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Nothing big.",
+      "I've got a small problem. Could you help? Just don't ask too many questions."
+    ],
+    "acquaint": [
+      "If you're willing to help, I'll make it worth your while. Are you free?",
+      "I have a small favor to ask. Too many eyes here, so I can't step in myself."
+    ],
+    "friend": [
+      "Help me out, will you? It's a small thing, and you're always dependable.",
+      "Got some free time? Walk with me, and I'll buy you a sweet treat after."
+    ],
+    "close": [
+      "This one I can only trust with you. Will you help me?",
+      "I have a personal favor to ask. Keep it between us, alright?"
+    ]
+  },
+  "cao-cao": {
+    "stranger": [
+      "If you've got some skill, help me out and you'll be paid.",
+      "Things are messy right now. Lend a hand and I'll consider you."
+    ],
+    "acquaint": [
+      "I need a hand with something. Free to look into it?",
+      "I could use someone quick on their feet. Interested?"
+    ],
+    "friend": [
+      "Old friend, mind doing me a small favor? You're the best for it.",
+      "Sorry to trouble you again. Get it done and I'll buy you a drink."
+    ],
+    "close": [
+      "I trust only you with this. Can you keep a close eye on it?",
+      "I hate to ask again, but there's no one else I'd rather ask."
+    ]
+  },
+  "cao-zhang": {
+    "stranger": [
+      "If you've got a moment, could you lend me a hand?",
+      "Not a big job, but I'd need you to handle it yourself."
+    ],
+    "acquaint": [
+      "Got something I need help with, if you're free.",
+      "This one's more than I can handle alone. Mind pitching in?"
+    ],
+    "friend": [
+      "Buddy, do me a favor. Just a quick one, I'll buy the meat!",
+      "You're the only one I trust for this. Don't say no."
+    ],
+    "close": [
+      "I can only ask you for this. I trust you, so help me out.",
+      "No need to beat around the bush. I need your help on this."
+    ]
+  },
+  "cheng-bing": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "No rush. Help me out when you have time."
+    ],
+    "acquaint": [
+      "Got a moment? Could you handle a small task?",
+      "This is too much for me alone. Mind lending a hand?"
+    ],
+    "friend": [
+      "Buddy, do me a favor? Tea's on me later.",
+      "Sorry to bother you again, but could you help?"
+    ],
+    "close": [
+      "Only you can pull this off. I trust you.",
+      "No need to be polite. Your problems are mine too. Help me out."
+    ]
+  },
+  "cheng-yu": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Need someone reliable.",
+      "This matter is weighty, so I won't say more. Think it over, please."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask, if it's convenient for you.",
+      "I'm short on hands. Could you lend me a hand when you have time?"
+    ],
+    "friend": [
+      "Brother, do me a favor, will you? I'll buy you a proper feast if it works!",
+      "It's all on you now. Don't let me down, ha ha."
+    ],
+    "close": [
+      "This one has to be you. I trust you completely, so please help.",
+      "Between us, this matters a great deal to me. Will you do it?"
+    ]
+  },
+  "dong-bai": {
+    "stranger": [
+      "If you're free, could you help me out?",
+      "I'm short on hands. Will you pitch in?"
+    ],
+    "acquaint": [
+      "I've got a favor to ask. Mind running an errand?",
+      "If you've got time, could you look into this?"
+    ],
+    "friend": [
+      "Hey, do me a favor, it'll only take a sec!",
+      "You're the best at this. Leave it to you!"
+    ],
+    "close": [
+      "Only you can help me with this. Please.",
+      "I trust you, so this one's yours to handle."
+    ]
+  },
+  "dong-tu-na": {
+    "stranger": [
+      "If you're free, could you watch my back?",
+      "I'm short on hands. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "Got a small job later. Care to tag along?",
+      "Too much for one person. Help me out?"
+    ],
+    "friend": [
+      "Buddy, cover me against those guys, will you?",
+      "Sorry to ask again, but hold the line with me."
+    ],
+    "close": [
+      "I can only trust you with this. Once more?",
+      "I need you by my side. Don't wander off."
+    ]
+  },
+  "dong-zhao": {
+    "stranger": [
+      "Could you run an errand for me, if you're free?",
+      "I've got a small favor to ask. Would you help?"
+    ],
+    "acquaint": [
+      "If you've got a moment, could you lend a hand?",
+      "I'd rather trust this to you. Would you help?"
+    ],
+    "friend": [
+      "Help me out? I'll buy you a drink after!",
+      "Sorry to bother you again, but you're the best."
+    ],
+    "close": [
+      "Only you I'd trust with this. Please, help me.",
+      "I hate to ask again, but there's no one else."
+    ]
+  },
+  "dong-zhuo": {
+    "stranger": [
+      "You're quick with your hands, aren't you? Do a small job for me.",
+      "I don't like wasting words. Run an errand for me and I'll owe you."
+    ],
+    "acquaint": [
+      "I've got a matter to ask your help with, if you have time.",
+      "I don't trust anyone else with this. Will you handle it for me?"
+    ],
+    "friend": [
+      "Brother, do me a favor, and I'll buy you a feast when it's done!",
+      "This one's on you. I trust your work, so don't let me down."
+    ],
+    "close": [
+      "I hate to trouble you again, but I trust no one else with this.",
+      "Please, this matters a lot to me. I'm counting on you."
+    ]
+  },
+  "e-huan": {
+    "stranger": [
+      "If you've got time, move these arrows to the rear.",
+      "We're short on runners. Follow me if you're willing."
+    ],
+    "acquaint": [
+      "Take this report to the rear camp for me, would you?",
+      "Too much on my plate. Can you watch the supply road?"
+    ],
+    "friend": [
+      "Buddy, keep those lazy guys off my back, will you?",
+      "This job's a bit tough. Lend a hand if you're free."
+    ],
+    "close": [
+      "Only you I trust with this. Please take care of it.",
+      "I'll lead the charge. Can I leave the rest to you?"
+    ]
+  },
+  "fa-zheng": {
+    "stranger": [
+      "If you're willing to make a trip, I might hand you a task.",
+      "I need someone discreet to run an errand. Interested?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask, if you have time.",
+      "This job needs a careful hand, and you came to mind."
+    ],
+    "friend": [
+      "Same as always, only you I trust with this. Don't refuse!",
+      "Another trip for you. I'll buy you a drink after."
+    ],
+    "close": [
+      "Only you can handle this. I trust you, please do it.",
+      "Don't hold back with me. I need you to carry this one."
+    ]
+  },
+  "fei-shi": {
+    "stranger": [
+      "If it's not too much trouble, could you help me?",
+      "I'd appreciate it if you'd take this on for me."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask of you.",
+      "If you could lend a hand with this, it'd help a lot."
+    ],
+    "friend": [
+      "Hey pal, do me a quick favor, will you?",
+      "This one needs you, seriously. Please?"
+    ],
+    "close": [
+      "I trust only you with this. Can you help me?",
+      "I know it's a hassle, but you're the only one I'd ask."
+    ]
+  },
+  "gan-ning": {
+    "stranger": [
+      "Got a moment? I need an errand run.",
+      "Short on hands here. Will you lend a hand?"
+    ],
+    "acquaint": [
+      "Could you do me a small favor?",
+      "I've got a job. Care to help out?"
+    ],
+    "friend": [
+      "Brother, do me a favor, just for fun!",
+      "Only you can pull this off. Please!"
+    ],
+    "close": [
+      "You're the only one I trust with this. Help me?",
+      "We're close enough that I'll just ask. Give me a hand."
+    ]
+  },
+  "gou-fu": {
+    "stranger": [
+      "If you're quick on your feet, could you run an errand?",
+      "This job needs another pair of hands. Interested?"
+    ],
+    "acquaint": [
+      "The road's rough. Will you walk part of it with me?",
+      "We need a careful helper in the ranks. Want in?"
+    ],
+    "friend": [
+      "This mountain's brutal. Mind carrying some of this?",
+      "Buddy, run this for me and I'll buy dinner!"
+    ],
+    "close": [
+      "I can only count on you for this. Please.",
+      "I trust you completely, so this one's yours."
+    ]
+  },
+  "guan-ning": {
+    "stranger": [
+      "Since you're idle, carry these books inside for me. Don't damage them.",
+      "The path ahead is rough. Could you check whether anyone's following us?"
+    ],
+    "acquaint": [
+      "I'm sorting some scrolls. If you're free, could you check these few?",
+      "The wind comes through this house. Could you nail that cloth back over the door?"
+    ],
+    "friend": [
+      "Do me a favor and move that lamp by the window. My eyes are tired of small print.",
+      "Come walk outside with me when you're free. Sitting indoors makes my bones moldy."
+    ],
+    "close": [
+      "Only you can help with this. I trust you, so please do it.",
+      "I feel uneasy. Would you come with me to take a look?"
+    ]
+  },
+  "guan-yin-ping": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I could use a capable hand. Want to help out?"
+    ],
+    "acquaint": [
+      "I'd trust you with this one. Can you take care of it?",
+      "I've got something that needs doing. Drop by when you're free."
+    ],
+    "friend": [
+      "Hey, do me a favor? It's small, and I'll buy you dinner!",
+      "You're quick. Only you can pull this off. Please?"
+    ],
+    "close": [
+      "You're the only one I trust with this. Please, I need you.",
+      "Don't hold back. If you help, I owe you more than this."
+    ]
+  },
+  "guo-jia": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "How about you take care of this for me?"
+    ],
+    "acquaint": [
+      "Mind giving me a hand with something?",
+      "Sorry to bother you again, but could you help?"
+    ],
+    "friend": [
+      "Buddy, help me out, just a little!",
+      "Gotta rely on you again. No hard feelings, right?"
+    ],
+    "close": [
+      "You're the only one I trust with this. Help me out?",
+      "I'll be straight with you. I need you on this one."
+    ]
+  },
+  "han-hao": {
+    "stranger": [
+      "If you're free, could you make a quick trip for me?",
+      "I need someone reliable for this. Would you help?"
+    ],
+    "acquaint": [
+      "Could you help me out with this one more time?",
+      "The camp needs a careful hand. Free to take a look?"
+    ],
+    "friend": [
+      "Do me a favor, just this once, pretty please?",
+      "You're the one I trust most for this. Can you pitch in?"
+    ],
+    "close": [
+      "I really need you on this. I came to you because I trust you.",
+      "I'm leaving most of the camp's affairs to you. Keep an eye on things."
+    ]
+  },
+  "han-sui": {
+    "stranger": [
+      "If you've got time, run an errand for me. It'll be worth your while.",
+      "Just a small favor. Do it and I'll remember it."
+    ],
+    "acquaint": [
+      "I've got a bit of trouble. If you're free, take a look for me.",
+      "I need a hand with something. Pull it off and I'll buy you a drink."
+    ],
+    "friend": [
+      "Brother, do me a favor. It's just a little thing.",
+      "Old buddy, only you can handle this. Please?"
+    ],
+    "close": [
+      "I trust you with this more than anyone. Can you help me out?",
+      "Between us? You won't turn me down on this, right?"
+    ]
+  },
+  "huang-gai": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This matter's tricky. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "If you're free, would you help me with something?",
+      "Leaving this to you puts my mind at ease."
+    ],
+    "friend": [
+      "Pal, you've got to back me up on this one. Please!",
+      "Don't say no. This time it's got to be you, ha ha."
+    ],
+    "close": [
+      "I can only trust this to you. Keep it quiet.",
+      "Old partner, I need one more favor from you."
+    ]
+  },
+  "jiang-wan": {
+    "stranger": [
+      "If it's not too much trouble, could you run an errand?",
+      "No rush. Think it over when you're free."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask, if you have time.",
+      "Could you take a look at these documents when free?"
+    ],
+    "friend": [
+      "Do me a favor, but don't tell anyone I asked.",
+      "It's a pain of a job. Take it and I owe you a drink."
+    ],
+    "close": [
+      "You're the only one I can count on for this. Please help.",
+      "Sorry to keep bothering you, but I need you on this one."
+    ]
+  },
+  "le-jin": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "Sorry to bother you, but could you help with something small?"
+    ],
+    "acquaint": [
+      "Could you lend me a hand once more? Just a quick one.",
+      "I'd feel better leaving this to you."
+    ],
+    "friend": [
+      "Buddy, give me a hand, only you can pull this off!",
+      "Hey, got something to ask. Can you back me up?"
+    ],
+    "close": [
+      "I can only ask you for this, I trust you completely.",
+      "I hate to ask, but I really need your help."
+    ]
+  },
+  "li-yan": {
+    "stranger": [
+      "The grain carts reach the front tonight. If you're headed that way, keep an eye on them?",
+      "I'm short on hands. If you're free, take this roster to the camp gate for me."
+    ],
+    "acquaint": [
+      "You're quick on your feet. Can you get this order to the rear granary?",
+      "The front needs timber. If you pass the logging yard, bring some back."
+    ],
+    "friend": [
+      "Carts are on the move again. Keep an eye on them so those lazy guys don't slack off, okay?",
+      "Buddy, run to the rear and hurry that grain shipment for me, please?"
+    ],
+    "close": [
+      "You're the only one I can count on for this. I trust you to watch the grain supplies.",
+      "Between us, help me sort out those ledgers before anyone upstairs notices."
+    ]
+  },
+  "lu-bu": {
+    "stranger": [
+      "If you're free, run an errand for me. Pay's fair.",
+      "No rush on this. Think it over before you agree."
+    ],
+    "acquaint": [
+      "I've got a job for you. Do it well and I'll reward you.",
+      "If you've got time, go handle this for me."
+    ],
+    "friend": [
+      "Buddy, do me a favor. I'll buy you a meal after.",
+      "Need your help again. Get it done, and drinks are on me."
+    ],
+    "close": [
+      "This one I can only trust to you. Keep it quiet.",
+      "Please, I trust you. This one's yours to handle."
+    ]
+  },
+  "lu-ling-qi": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "It's easy. Want to lend a hand?"
+    ],
+    "acquaint": [
+      "If you're free, could you help me out?",
+      "Can I trust you with this one?"
+    ],
+    "friend": [
+      "Between friends, that's not too much to ask, right?",
+      "You can totally do it! Come on, help me out~"
+    ],
+    "close": [
+      "Only you can handle this, please help.",
+      "I trust you most, sorry to trouble you again."
+    ]
+  },
+  "lu-meng": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "No rush. Help me out when it suits you."
+    ],
+    "acquaint": [
+      "If you have a moment, could you handle this?",
+      "I've got a small matter. Lend a hand if free."
+    ],
+    "friend": [
+      "You're the best at fixing messes, so help me again!",
+      "Brother, keep an eye on things for me, will you?"
+    ],
+    "close": [
+      "This one I can only trust to you. Please.",
+      "I trust you completely, so I'll ask once more."
+    ]
+  },
+  "luo-xian": {
+    "stranger": [
+      "Uh, if you're free, could you run an errand for me?",
+      "I'm swamped. Mind doing me a small favor?"
+    ],
+    "acquaint": [
+      "The last job isn't finished. Could you help once more?",
+      "The city needs a runner. If you're free, could you check on it?"
+    ],
+    "friend": [
+      "Buddy, I could use a hand. I can't handle everything alone.",
+      "Hey, mind running something for me? I'll buy you a drink."
+    ],
+    "close": [
+      "This one has to be you. I trust you with it.",
+      "I know you're tired, but I really need you on this one."
+    ]
+  },
+  "lv-dai": {
+    "stranger": [
+      "Traveler, if you're free, run an errand for me.",
+      "It's not hard, but you'll do it my way."
+    ],
+    "acquaint": [
+      "Traveler, I've got a small favor to ask.",
+      "Take this job and I'll reward you well."
+    ],
+    "friend": [
+      "Buddy, give me a hand and I'll buy you a meal.",
+      "I hate to bother you again, don't be polite with me."
+    ],
+    "close": [
+      "I can only count on you for this, I trust your skill.",
+      "Old partner, take one last look for me, will you?"
+    ]
+  },
+  "ma-teng": {
+    "stranger": [
+      "If you've got the manpower, could you help?",
+      "I need a favor. No rush to answer."
+    ],
+    "acquaint": [
+      "Could you run an errand for me?",
+      "If you're free, take a look at this for me."
+    ],
+    "friend": [
+      "Brother, run this for me and I'll buy you a drink!",
+      "I'm counting on you, no need to be polite."
+    ],
+    "close": [
+      "Only you I can trust with this. Keep it quiet.",
+      "I trust you, so I'd like you to handle it personally."
+    ]
+  },
+  "man-chong": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "It's nothing big, but I'd need your help."
+    ],
+    "acquaint": [
+      "Got a small favor to ask. Mind helping out?",
+      "You're quick on your feet. This one's yours."
+    ],
+    "friend": [
+      "Same as always, I need you on this. No backing out.",
+      "Buddy, do me a favor. Drinks are on me."
+    ],
+    "close": [
+      "I can only trust this to you. You're reliable.",
+      "Between us, keep an eye on this for me."
+    ]
+  },
+  "meng-da": {
+    "stranger": [
+      "Could you run an errand for me? I'll pay fair, promise.",
+      "Help me with this and I owe you a favor. Think about it?"
+    ],
+    "acquaint": [
+      "Got a small favor to ask. I won't stiff you on the fee.",
+      "If you're free, take a look at this job for me. I'd appreciate it."
+    ],
+    "friend": [
+      "Bro, do me a favor? I'll buy you a big meal when it's done.",
+      "Your turn this time. I swear it'll be quick."
+    ],
+    "close": [
+      "I can only count on you for this. I trust you, don't let me down.",
+      "You know my situation. Could you help me one last time?"
+    ]
+  },
+  "pan-jun": {
+    "stranger": [
+      "This matter concerns the army. Please see to it.",
+      "If you're free, handle a piece of official work."
+    ],
+    "acquaint": [
+      "It's not urgent, but I need you to make a trip.",
+      "If it's convenient, would you run an errand for me?"
+    ],
+    "friend": [
+      "Don't be shy, help me out. You've got nothing better to do.",
+      "Only you can handle this, so I won't say more."
+    ],
+    "close": [
+      "This is something only I can entrust to you. Please.",
+      "I have a private favor to ask. Keep it quiet."
+    ]
+  },
+  "pan-zhang": {
+    "stranger": [
+      "If you're free, run an errand for me. It pays.",
+      "No rush. Lend a hand if you're willing."
+    ],
+    "acquaint": [
+      "Mind helping me out? I'll make it worth your while.",
+      "I've got a job. If you're free, it's yours."
+    ],
+    "friend": [
+      "Hey pal, do me a favor and I'll treat you.",
+      "You're the only one I trust for this. Please?"
+    ],
+    "close": [
+      "Only you I can trust with this. Go take care of it.",
+      "I'm short on hands. Keep an eye on things for me."
+    ]
+  },
+  "pang-tong": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I'm short on hands. Would you help out?"
+    ],
+    "acquaint": [
+      "This one's a bit tricky. Mind taking a look?",
+      "I've got a problem. If you're free, lend a hand?"
+    ],
+    "friend": [
+      "I'm dragging you into this again, sorry. Help me out?",
+      "Come on, only you can pull this off. Please?"
+    ],
+    "close": [
+      "I only trust you with this. Can you do it for me?",
+      "I'd like your help. You understand how I think best."
+    ]
+  },
+  "shen-pei": {
+    "stranger": [
+      "If you're capable, help hold the grain road outside.",
+      "We're short on men at the walls. Go to the east gate if you can help."
+    ],
+    "acquaint": [
+      "Carry this letter to the north camp for me, would you?",
+      "Keep an eye on the city gate. Tell me if anything stirs."
+    ],
+    "friend": [
+      "Do me a favor and watch the grain stores. Don't let anyone tamper with them.",
+      "Brother, I've got another errand for you. Please, just this once."
+    ],
+    "close": [
+      "This one I can only trust to you. I don't trust the others here.",
+      "I know I'm asking a lot, but I've no one else left to ask."
+    ]
+  },
+  "sima-yi": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I have a small favor. Would you be willing to help?"
+    ],
+    "acquaint": [
+      "If you have time, could you handle something for me?",
+      "I have a task in mind. Would it be a bother to help?"
+    ],
+    "friend": [
+      "I'm in a bit of a jam. Mind giving me a hand?",
+      "Buddy, only you can pull this off. Please?"
+    ],
+    "close": [
+      "This one I can only entrust to you. I know you'll do it right.",
+      "I have a personal favor to ask. You know I trust you."
+    ]
+  },
+  "sun-huan": {
+    "stranger": [
+      "If you're free, could you hold this post for me?",
+      "You're passing by. Could you carry a message to the city?"
+    ],
+    "acquaint": [
+      "Sorry, another favor. Could you help out?",
+      "We're short on hands. Can you lend a hand?"
+    ],
+    "friend": [
+      "Bro, I need you again. Please help me out!",
+      "Do me a favor and I'll buy you a meal next time."
+    ],
+    "close": [
+      "Only you can handle this one. Please help.",
+      "I trust you, so this one's yours."
+    ]
+  },
+  "sun-jun": {
+    "stranger": [
+      "You've got time to spare. Run an errand for me and you'll be paid.",
+      "Take this job. Don't let me down."
+    ],
+    "acquaint": [
+      "I need a favor. Do it right and I won't forget you.",
+      "You're quick. This one's yours."
+    ],
+    "friend": [
+      "Brother, help me with something. You're the only one who can pull it off.",
+      "I know you won't let me down. Go take care of this."
+    ],
+    "close": [
+      "I can only trust you with this. Keep an eye on things and keep it quiet.",
+      "I can't leave my post. You go, I trust you."
+    ]
+  },
+  "sun-qian": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "Got a moment? Could you pass along a message for me?"
+    ],
+    "acquaint": [
+      "If you have time, could you take care of a small task?",
+      "I'm swamped, so could you lend me a hand?"
+    ],
+    "friend": [
+      "Buddy, run this for me and dinner's on me!",
+      "Only you can pull this off. Please help!"
+    ],
+    "close": [
+      "Only you can do this one. Would you help me again?",
+      "I trust you completely, so this one's yours."
+    ]
+  },
+  "sun-shang-xiang": {
+    "stranger": [
+      "You look capable enough. Take this load to the north gate for me.",
+      "I'm short on hands. Want to run an errand? You won't regret the pay."
+    ],
+    "acquaint": [
+      "Could you handle this for me? I trust you with this, please.",
+      "This one's too much for me alone. Lend me a hand if you're free."
+    ],
+    "friend": [
+      "Buddy, do me a favor? Just this once, and I'll treat you next time.",
+      "I need someone to back me up, and you're the best fit. Come along?"
+    ],
+    "close": [
+      "I can only ask you for this. I know you won't let me down, right?",
+      "You understand me best. I'm leaving this to you, I'll wait for you to return."
+    ]
+  },
+  "sun-sheng": {
+    "stranger": [
+      "If you're free, look over this file for me.",
+      "This matter runs deep. Care to get involved?"
+    ],
+    "acquaint": [
+      "If you have a moment, could you run an errand?",
+      "I have a small favor to ask. No rush at all."
+    ],
+    "friend": [
+      "You're quick on your feet, so this one's yours!",
+      "Same as always. You're the one I trust most."
+    ],
+    "close": [
+      "Only you can handle this one, and I trust you with it.",
+      "I'm counting on you. I know you won't let me down."
+    ]
+  },
+  "wang-yuan-ji": {
+    "stranger": [
+      "Could you run an errand for me? Nothing big, I just need someone reliable.",
+      "I don't trust this to just anyone. Would you help me out?"
+    ],
+    "acquaint": [
+      "Got a small favor to ask. Are you free at the moment?",
+      "If you take on this job, I'd be truly grateful."
+    ],
+    "friend": [
+      "Do me a favor, just this once. I promise it won't be a waste.",
+      "You read a room better than anyone. This one needs you."
+    ],
+    "close": [
+      "You're the only one I trust with this. Can you help me?",
+      "I know it's a hassle, but I honestly don't know who else to ask."
+    ]
+  },
+  "wen-pin": {
+    "stranger": [
+      "This area isn't safe. Could you run an errand for me?",
+      "I'm short on hands. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "Could you do me another small favor? It's not much trouble.",
+      "I trust you with this one more than anyone."
+    ],
+    "friend": [
+      "Come on, you can't refuse me on this one!",
+      "Please, this job needs you to make the trip."
+    ],
+    "close": [
+      "I only trust you with this. Please give me a hand.",
+      "No need for pleasantries. I have to trouble you again."
+    ]
+  },
+  "wu-ban": {
+    "stranger": [
+      "If you've got the strength, lend me a hand.",
+      "This is urgent. Could you help out?"
+    ],
+    "acquaint": [
+      "If you're free, could you run an errand for me?",
+      "I trust you with this one more than most."
+    ],
+    "friend": [
+      "Bro, do me a favor, pretty please!",
+      "Sorry to bug you again, but I know you've got my back."
+    ],
+    "close": [
+      "I can only ask you for this. I trust you.",
+      "Would you come with me? I'm worried it'll go wrong."
+    ]
+  },
+  "xiahou-ling-nv": {
+    "stranger": [
+      "If you've got time, could you run an errand?",
+      "This matter touches my family's name, so please be careful."
+    ],
+    "acquaint": [
+      "Could you take care of a small matter for me?",
+      "If it's no trouble, would you mind making a trip for me?"
+    ],
+    "friend": [
+      "Sorry to bother you again, don't mind my nagging.",
+      "Do me a favor and I'll buy you snacks."
+    ],
+    "close": [
+      "Only you can help me with this. Please.",
+      "Something's on my mind. Can I talk it over with you?"
+    ]
+  },
+  "xiao-qiao": {
+    "stranger": [
+      "If you're free, could you help me move these scrolls?",
+      "No rush. When you have a moment, run an errand for me."
+    ],
+    "acquaint": [
+      "Could you do me a small favor? I really can't get away.",
+      "I'm swamped today. If you're free, could you check on that for me?"
+    ],
+    "friend": [
+      "You're the best at running errands. Do me one more, please!",
+      "I trust you with this. Don't let me down, okay?"
+    ],
+    "close": [
+      "I trust only you with this. Could you handle it personally?",
+      "Honestly, I'd like you to take this on. Don't be formal with me."
+    ]
+  },
+  "xu-shi": {
+    "stranger": [
+      "If you're free, could you help me with something?",
+      "This matter is tricky. I'd appreciate your care."
+    ],
+    "acquaint": [
+      "If you have time, could you do me a small favor?",
+      "You're the best fit for this. Would you help out?"
+    ],
+    "friend": [
+      "Hey, I've got something to ask. Don't say no~",
+      "You're not busy anyway, right? Can you run an errand?"
+    ],
+    "close": [
+      "I can only trust this to you. I believe in you.",
+      "If you help me with this, I'll remember it forever."
+    ]
+  },
+  "xue-zong": {
+    "stranger": [
+      "Could you run an errand for me?",
+      "I need a fresh face to deliver a message."
+    ],
+    "acquaint": [
+      "If you're free, could you help me out?",
+      "I'm short-handed. Mind lending your legs?"
+    ],
+    "friend": [
+      "Buddy, I need a hand. Dinner's on me!",
+      "Only you can pull this off. Please?"
+    ],
+    "close": [
+      "I trust you, so this one's yours to handle.",
+      "Between us, I really need your help on this."
+    ]
+  },
+  "yan-liang": {
+    "stranger": [
+      "If you're free, go scout outside camp for me.",
+      "I can't show my face on this, so could you go instead?"
+    ],
+    "acquaint": [
+      "If you have a moment, run an errand for me, please.",
+      "I trust you with this job. Could you lend a hand?"
+    ],
+    "friend": [
+      "Brother, you've got to help me out here, alright?",
+      "Come on, only you can pull this off. Please!"
+    ],
+    "close": [
+      "You're the only one I'd trust with this. Can you help once more?",
+      "Honestly, only you and I can handle this. Please."
+    ]
+  },
+  "yuan-xi": {
+    "stranger": [
+      "If you're free, run an errand for me. Keep it quiet.",
+      "No rush. If it suits you, go handle this for me."
+    ],
+    "acquaint": [
+      "If you have time, could you handle a small matter for me?",
+      "This is more than I can manage alone. Could you lend a hand?"
+    ],
+    "friend": [
+      "Do me a favor, I know you can pull it off!",
+      "Sorry to trouble you again. I'll treat you to a meal."
+    ],
+    "close": [
+      "Only you can handle this one. Please keep an eye on things.",
+      "I trust you, so I'm leaving this to you. I feel safest that way."
+    ]
+  },
+  "zhang-bao": {
+    "stranger": [
+      "If you've got free time, could you run an errand for me?",
+      "This is hard to ask, but if you're willing, just say so."
+    ],
+    "acquaint": [
+      "If you're free, would you mind helping me with something small?",
+      "I can't handle this alone. Mind lending a hand?"
+    ],
+    "friend": [
+      "Bro, give me a hand and I'll treat you to some meat later!",
+      "You're the only one I can count on for this. Please?"
+    ],
+    "close": [
+      "I can only trust you with this. Will you help me?",
+      "I trust you, so please take extra care with this one."
+    ]
+  },
+  "zhang-jue": {
+    "stranger": [
+      "Traveler, got a moment to run an errand for me?",
+      "It's not hard, but first I want to see you're sincere."
+    ],
+    "acquaint": [
+      "Traveler, I need a runner. Would you help out?",
+      "If you're free, could you take care of this for me?"
+    ],
+    "friend": [
+      "Buddy, could you do me a quick favor? Dinner's on me!",
+      "You're the sharpest guy I know. Can I count on you again?"
+    ],
+    "close": [
+      "Only you can help with this. I trust you completely.",
+      "I know you're the most reliable one. Would you mind helping again?"
+    ]
+  },
+  "zhang-yi": {
+    "stranger": [
+      "If you have time, could you run an errand for me? Careful work.",
+      "Could you lend a hand? You'll be paid well, don't worry."
+    ],
+    "acquaint": [
+      "I think this job suits you best. Could you take it on?",
+      "Got a small favor to ask. Are you free to help out?"
+    ],
+    "friend": [
+      "Hey, do me a favor, buddy. I really need you on this one.",
+      "This job's got to be you. No backing out now, please?"
+    ],
+    "close": [
+      "You're the only one I trust with this. Can you help me out?",
+      "Honestly, this one's tricky. I'm counting on you."
+    ]
+  },
+  "zhang-zhao": {
+    "stranger": [
+      "If you're not too busy, could you help Wu with something?",
+      "I have a favor to ask. Think it over before you agree."
+    ],
+    "acquaint": [
+      "I trust you with this, just don't rush it.",
+      "We're short on hands. Could you make a trip for us?"
+    ],
+    "friend": [
+      "I've got a small favor. Don't mind my nagging, okay?",
+      "If you've got time, do this for me. Dinner's on me."
+    ],
+    "close": [
+      "Only you I'd trust with this. Forgive my blunt tongue.",
+      "I trust you. Please take this on, and be careful."
+    ]
+  },
+  "zhao-fan": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "No rush, but if you've got time, I could use a hand."
+    ],
+    "acquaint": [
+      "If you're not busy, mind helping me with something?",
+      "I've got a favor to ask. Don't mind the trouble."
+    ],
+    "friend": [
+      "Buddy, do me a favor and I'll buy you dinner.",
+      "Only you can handle this one. Please!"
+    ],
+    "close": [
+      "I trust only you with this. Can you help me?",
+      "Let's skip the small talk. I need a favor."
+    ]
+  },
+  "zhen-ji": {
+    "stranger": [
+      "If you'd help with this, I'll remember the favor.",
+      "I can't show my face on this one. Would you go in my place?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask, if you have the time.",
+      "I trust your skills, so I'd like to trouble you once more."
+    ],
+    "friend": [
+      "Me again, sorry! Don't you dare say I nag.",
+      "Do me a favor. Consider it keeping me company, yes?"
+    ],
+    "close": [
+      "You're the only one I trust with this. Could you handle it?",
+      "You're the person I rely on most. I'm troubling you again."
+    ]
+  },
+  "zhong-hui": {
+    "stranger": [
+      "Since you're free, could you run an errand for me?",
+      "This is yours to handle. Don't let me down."
+    ],
+    "acquaint": [
+      "I've got something on my plate. Could you take care of it?",
+      "If you're free, could you do me a small favor?"
+    ],
+    "friend": [
+      "Mate, can you run this for me? I can't leave right now.",
+      "Sorry to bug you again. Dinner's on me later."
+    ],
+    "close": [
+      "I can only count on you for this. I trust you.",
+      "Please keep an eye on things for me. Thanks."
+    ]
+  },
+  "zhu-huan": {
+    "stranger": [
+      "If you've got time to spare, count the grain stores for me.",
+      "The roads here aren't safe. Go scout ahead for me."
+    ],
+    "acquaint": [
+      "I've got a small job. Help me out if you're free.",
+      "The outpost ahead is short-handed. Can you make the trip?"
+    ],
+    "friend": [
+      "Buddy, do me a favor. I trust you with this one.",
+      "There's a tough nut to crack. Want to come along?"
+    ],
+    "close": [
+      "This one I can only trust to you. Please, I'm counting on you.",
+      "I'll leave my back to you. Don't let me down."
+    ]
+  },
+  "cai-yan": {
+    "stranger": [
+      "Traveler, could you check on the village nearby?",
+      "I'm short on help. Would you watch over things for me?"
+    ],
+    "acquaint": [
+      "If you have time, could you carry a message for me?",
+      "I have a small favor to ask. Will you hear me out?"
+    ],
+    "friend": [
+      "You're always the best at running errands. Leave this to you!",
+      "Do me a favor? I'll treat you to something nice after."
+    ],
+    "close": [
+      "Only you and I can handle this. I trust you completely.",
+      "You're the one I rely on most. Sorry to trouble you again."
+    ]
+  },
+  "cao-hong": {
+    "stranger": [
+      "This road's rough. Mind making a run for me?",
+      "I'm short on hands. Help out if you're free."
+    ],
+    "acquaint": [
+      "Could you take this over for me? It matters.",
+      "I trust you with this one. Can you handle it?"
+    ],
+    "friend": [
+      "Brother, could you do me a small favor?",
+      "Looks like I'm sending you out again. Please?"
+    ],
+    "close": [
+      "This one has to be you. Please, I'm counting on you.",
+      "I'll be straight with you. I need your help this time."
+    ]
+  },
+  "dian-wei": {
+    "stranger": [
+      "If you've got time, help me haul these arrows over.",
+      "Short on hands here. If you're any good, lend a hand."
+    ],
+    "acquaint": [
+      "Got a small favor to ask, if you've got a moment.",
+      "I'm swamped. If you're free, mind giving me a hand?"
+    ],
+    "friend": [
+      "Brother, do me a favor, it won't take long.",
+      "This load's a bit much for me alone. Wanna help out?"
+    ],
+    "close": [
+      "I can only trust you with this. Keep an eye on things for me.",
+      "Honestly, I really need your strength on this one. Please?"
+    ]
+  },
+  "gongsun-zan": {
+    "stranger": [
+      "If you're free, could you carry a dispatch to the front?",
+      "Our horses are short on fodder. You know the market? Take a look."
+    ],
+    "acquaint": [
+      "Could you do me a favor and ask around at the city gate?",
+      "My warhorses need supplies. If you're passing by, grab them."
+    ],
+    "friend": [
+      "Bro, do me a solid and keep an eye on the grain stores?",
+      "Only you I can count on for this. Pretty please? I'll buy meat."
+    ],
+    "close": [
+      "Honestly, I only trust you with this. Could you watch over it?",
+      "I know I'm asking a lot, but this time I really need you."
+    ]
+  },
+  "li-dian": {
+    "stranger": [
+      "If it's no trouble, could you help me?",
+      "I'm asking you for this favor. Please."
+    ],
+    "acquaint": [
+      "Could you lend me a hand with something small?",
+      "I'm a bit swamped. Mind helping out?"
+    ],
+    "friend": [
+      "You're the best at ideas, help me figure this out.",
+      "Looks like I need you to bail me out again."
+    ],
+    "close": [
+      "I can only trust you with this. I know you can do it.",
+      "I know I'm asking a lot, but I really need you."
+    ]
+  },
+  "liao-hua": {
+    "stranger": [
+      "If you have a moment, could you lend a hand?",
+      "There's something I need help with. Mind pitching in?"
+    ],
+    "acquaint": [
+      "If you're free, could you run an errand for me?",
+      "I'd feel better leaving this one to you."
+    ],
+    "friend": [
+      "Buddy, I'm going to bug you again on this one!",
+      "You're the best at handling this stuff. Give me a hand?"
+    ],
+    "close": [
+      "You're the only one I can trust with this. Please.",
+      "This one's on you. I know I can count on you."
+    ]
+  },
+  "lu-yin": {
+    "stranger": [
+      "If you're free, could you run an errand for me? No rush.",
+      "If that's inconvenient, just say so. I'll find another way."
+    ],
+    "acquaint": [
+      "I've got a small matter. Mind lending a hand?",
+      "The last job isn't finished. Could you take a look?"
+    ],
+    "friend": [
+      "Hey, I need you to keep an eye on something for me.",
+      "This one's only for you. Can you make the trip?"
+    ],
+    "close": [
+      "I trust you with this more than anyone. Can you help?",
+      "Don't be polite with me. I hate to bother you again, but..."
+    ]
+  },
+  "ma-chao": {
+    "stranger": [
+      "If you're free, could you help me out?",
+      "This one's tricky. Mind lending a hand?"
+    ],
+    "acquaint": [
+      "Could you do me one more small favor?",
+      "If anyone can handle this, it's you."
+    ],
+    "friend": [
+      "Hey buddy, do me a favor? Just a quick one!",
+      "It's a long trip. Wanna tag along?"
+    ],
+    "close": [
+      "You're the only one I'd trust with this. Help me out?",
+      "I trust you completely. Can I ask you again?"
+    ]
+  },
+  "ma-dai": {
+    "stranger": [
+      "I hate to ask, but could you help me with something?",
+      "I'm swamped. If you're free, could you run an errand for me?"
+    ],
+    "acquaint": [
+      "Sorry to bother you again, but could you handle this?",
+      "The lord is pushing me hard. Can you lend a hand if free?"
+    ],
+    "friend": [
+      "Do me a favor, will you? It'll only take a minute.",
+      "I'm about to drown here. Can you come take over for a while?"
+    ],
+    "close": [
+      "I really can only count on you for this. Please?",
+      "I trust you with this one. Handing it to you makes me feel safe."
+    ]
+  },
+  "ma-yun-lu": {
+    "stranger": [
+      "Can you ride? Check this horse's hooves for me.",
+      "If trouble starts nearby, keep an eye out, would you?"
+    ],
+    "acquaint": [
+      "You're strong. Help me haul these feed sacks over?",
+      "I just changed this saddle. Test it for me?"
+    ],
+    "friend": [
+      "Got a little problem. Mind coming along?",
+      "Keep those wandering soldiers off my back, will you?"
+    ],
+    "close": [
+      "Only you can handle this one. I trust you.",
+      "Quiet favor, between us. I don't want anyone else knowing."
+    ]
+  },
+  "sun-hao": {
+    "stranger": [
+      "If you've got time, mind running a small errand for me?",
+      "I need a runner. Interested, if you don't mind the job?"
+    ],
+    "acquaint": [
+      "Got a favor to ask. Can you spare a hand?",
+      "My hands are itching for action. Care to tag along?"
+    ],
+    "friend": [
+      "Buddy, do me a favor. Only you can pull this off!",
+      "Hey, I've got a fun plan. Want in?"
+    ],
+    "close": [
+      "This one I can only trust you with. Will you come along?",
+      "I'm a bit troubled. If you're free, could you help me out?"
+    ]
+  },
+  "taishi-ci": {
+    "stranger": [
+      "If you're willing to make a trip, I've got a job. You won't lose out.",
+      "This letter has to reach outside the city. Could you run it for me?"
+    ],
+    "acquaint": [
+      "A shipment has to arrive on time. If you can spare the time, keep an eye on it.",
+      "The job's not hard, just tight on time. Can you help me hurry?"
+    ],
+    "friend": [
+      "Buddy, run this for me. It has to get there on time, you're my guy!",
+      "You're the only one I trust with this. Anyone else and I'd worry."
+    ],
+    "close": [
+      "Only you I can ask for this. I trust you, please do it.",
+      "You know how I am. I always keep my promises, so this one's yours."
+    ]
+  },
+  "wang-shuang": {
+    "stranger": [
+      "I could use a hand here. Got a moment to help?",
+      "Would you run an errand for me? I'll make it worth it."
+    ],
+    "acquaint": [
+      "I've got a small favor to ask, if you're free.",
+      "I'm a bit swamped. Could you cover for me for a while?"
+    ],
+    "friend": [
+      "Brother, do me a favor. It's small, I promise it's easy!",
+      "Old friend, I need you to back me up again. Dinner's on me!"
+    ],
+    "close": [
+      "This one's for you alone to handle. I trust you with it.",
+      "It's a pain, but I can't think of anyone else I'd rather ask."
+    ]
+  },
+  "wei-zhao": {
+    "stranger": [
+      "If you're free, could you help me check these old records?",
+      "I'm short on hands for a task. Would you lend a hand?"
+    ],
+    "acquaint": [
+      "I need someone to verify an old record. Can you go?",
+      "If I hand this to you, I'll feel at ease. Could you help?"
+    ],
+    "friend": [
+      "Do me a favor, this one's only doable by you.",
+      "These bamboo slips are burying me alive. Come help?"
+    ],
+    "close": [
+      "You're the only one I trust with this. Could you help me out?",
+      "If it's not too much trouble, I really need your help."
+    ]
+  },
+  "wen-qin": {
+    "stranger": [
+      "You look handy enough. Want to help me with something?",
+      "It's no easy job. Think you can handle it?"
+    ],
+    "acquaint": [
+      "I could use a capable hand. Want to pitch in?",
+      "Got a small job I think you can manage. Interested?"
+    ],
+    "friend": [
+      "Hey, do me a favor, brother! Only you can pull this off!",
+      "This one's too much for me alone. Got my back?"
+    ],
+    "close": [
+      "I only trust you with this. Help me out, will you?",
+      "We're close enough that I'll just say it straight. I need you on this one."
+    ]
+  },
+  "wu-tugu": {
+    "stranger": [
+      "If you're free, help me haul that vine armor.",
+      "If you've got time, come with me to the front."
+    ],
+    "acquaint": [
+      "I could use an extra hand. Mind helping?",
+      "Got a small favor to ask. Won't take long."
+    ],
+    "friend": [
+      "Hey buddy, do me a favor, just a little one!",
+      "You're strong. Come lift this with me!"
+    ],
+    "close": [
+      "Only you can handle this. I'm counting on you.",
+      "I trust you, so I'm leaving this one to you."
+    ]
+  },
+  "yang-hui-yu": {
+    "stranger": [
+      "If you're free, could you help me with something?",
+      "It's small, just a short errand."
+    ],
+    "acquaint": [
+      "I'd feel better leaving this to you. Would that be okay?",
+      "Could you run this errand for me?"
+    ],
+    "friend": [
+      "Hey, mind doing me a favor? I'll buy you a snack.",
+      "Sorry to bother you again, don't mind me too much."
+    ],
+    "close": [
+      "You're the only one I can ask for this. Please help me.",
+      "I know I keep troubling you, but I really need you."
+    ]
+  },
+  "yi-ji": {
+    "stranger": [
+      "Would you mind running an errand for me?",
+      "Forgive the bold ask, but could you lend a hand?"
+    ],
+    "acquaint": [
+      "If you're free, could you make another trip for me?",
+      "I'd feel at ease leaving this matter to you."
+    ],
+    "friend": [
+      "Brother, I hate to trouble you again, but it's a must.",
+      "You know your skills better than anyone, so this is your job."
+    ],
+    "close": [
+      "You're the only one I can trust with this, my friend.",
+      "No need for formalities between us, I need your help again."
+    ]
+  },
+  "zhang-xiu": {
+    "stranger": [
+      "If you've got time, could you run an errand for me?",
+      "I'd rather not handle this myself. Can you take care of it?"
+    ],
+    "acquaint": [
+      "Would you mind making a trip for me? I'd appreciate it.",
+      "I trust you with this one more than anyone else."
+    ],
+    "friend": [
+      "Hey, do me a favor, just a tiny one!",
+      "You're the most reliable guy I know. Mind helping again?"
+    ],
+    "close": [
+      "Only you can pull this off. I'm counting on you.",
+      "I trust you, so I'll need you to hold the line once more."
+    ]
+  },
+  "han-xuan": {
+    "stranger": [
+      "Since you're here, make yourself useful and run an errand for me.",
+      "Handle this for me and I won't treat you badly. Don't overthink it."
+    ],
+    "acquaint": [
+      "I need a favor. No rush, just handle it as you see fit.",
+      "I can't cover everything outside the walls alone. Could you go take a look?"
+    ],
+    "friend": [
+      "Brother, do me a small favor. Outside the walls I'm counting on you.",
+      "You're the best at getting things done. I trust only you with this."
+    ],
+    "close": [
+      "This can only be entrusted to you. I don't feel right sending anyone else.",
+      "Old friend, help me this once. What I owe you, I keep in mind."
+    ]
+  },
+  "he-qi": {
+    "stranger": [
+      "If you've got spare time, keep an eye on the mountain pass?",
+      "We're short on supplies. Help me out and I'll owe you."
+    ],
+    "acquaint": [
+      "Could you carry this dispatch to the south city for me?",
+      "I'm stretched thin here. Keep watch on the supply road, would you?"
+    ],
+    "friend": [
+      "Bro, check the weapons for me, any rust I missed?",
+      "I care about looks, so cover for me a bit. Dinner's on me."
+    ],
+    "close": [
+      "Only you I can trust with this. Would you back me up?",
+      "Between us, I've been tired lately. If you've got time, keep an eye on things."
+    ]
+  },
+  "ma-zhong": {
+    "stranger": [
+      "If you're free, could you run an errand?",
+      "No rush on this. Think it over first."
+    ],
+    "acquaint": [
+      "If it's no trouble, could you handle something?",
+      "Sorry to ask again, but can you make another trip?"
+    ],
+    "friend": [
+      "Hey, run an errand for me. I'll buy you dinner.",
+      "I'm counting on you here. You're the most dependable."
+    ],
+    "close": [
+      "I can only ask you for this. I trust you.",
+      "Do me a favor. I know you'll say yes."
+    ]
+  },
+  "qin-mi": {
+    "stranger": [
+      "If you've got spare time, could you run an errand?",
+      "I talk big but move slow. Mind doing a trip for me?"
+    ],
+    "acquaint": [
+      "Got a small favor. Stop by when you can?",
+      "You're quick on your feet. Mind running an errand?"
+    ],
+    "friend": [
+      "Bro, do me a favor and I'll buy you a good drink.",
+      "Only you can pull this off. Please, my friend."
+    ],
+    "close": [
+      "I trust you most with this. Could you go for me?",
+      "There's something on my mind. Would you help me handle it?"
+    ]
+  },
+  "sun-shao": {
+    "stranger": [
+      "If you're free, could you run an errand for me? It's simple, just needs care.",
+      "This touches on Wu's regulations. Could you look into it for me?"
+    ],
+    "acquaint": [
+      "I've got a document to check. Would you mind running it over for me?",
+      "This job needs someone careful. Could you keep an eye on it for me?"
+    ],
+    "friend": [
+      "This one's all yours. I bet you'll finish it faster than I would.",
+      "Do me a favor? These documents are a pain, and I can't do it without you."
+    ],
+    "close": [
+      "There's no one else I'd trust with this. No formalities, I need your help.",
+      "I know what you can do. Lend me a hand this time, will you?"
+    ]
+  },
+  "wang-lang": {
+    "stranger": [
+      "If it's no trouble, could you run an errand for me?",
+      "This is a tricky matter. Would you be willing to help?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Would you mind?",
+      "If you take this on, I'll rest easy."
+    ],
+    "friend": [
+      "Buddy, could you help me out? I'll make it worth it.",
+      "Sorry to bother you again, but I need you on this one."
+    ],
+    "close": [
+      "You're the only one I can trust with this.",
+      "I know it's a lot to ask, but I really need you."
+    ]
+  },
+  "xun-you": {
+    "stranger": [
+      "If you're free, could you run an errand for me? Not hard, but I need hands.",
+      "I'm counting on your skills for this one. Think it over, please."
+    ],
+    "acquaint": [
+      "Could you help me with one more small thing? I'm tied up here.",
+      "This one needs care. I trust you'll get it done right."
+    ],
+    "friend": [
+      "Buddy, do me a favor? Pretty please, just this once.",
+      "Leave this to you. I know you're the most reliable one around."
+    ],
+    "close": [
+      "This is something only I can entrust to you. I trust you, no need to say more.",
+      "You know how I am. I wouldn't ask if I didn't trust you."
+    ]
+  },
+  "deng-ai": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "I'm short on hands. Do you have some time?"
+    ],
+    "acquaint": [
+      "Mind taking a trip for me? It won't take long.",
+      "This is more than I can handle alone. Lend a hand?"
+    ],
+    "friend": [
+      "Hey, do me a favor, buddy. I'll buy you a drink.",
+      "I'm leaving this to you. I know you can pull it off!"
+    ],
+    "close": [
+      "This one can only go to you. Please help.",
+      "Honestly, would you come along on this trip with me?"
+    ]
+  },
+  "liu-du": {
+    "stranger": [
+      "If you're willing, help me with something and I'll pay you.",
+      "This isn't small. If you're free, think it over."
+    ],
+    "acquaint": [
+      "Mind running an errand for me? It's easy, won't take long.",
+      "I need an extra hand. Could you help me out?"
+    ],
+    "friend": [
+      "Hey buddy, do me a favor and I'll buy you dinner!",
+      "I'm leaving this to you. Pull it off and it's a big win."
+    ],
+    "close": [
+      "You're the only one I can trust with this. Please.",
+      "I trust your skills most, so I need to trouble you again."
+    ]
+  },
+  "yuan-shao": {
+    "stranger": [
+      "If you're free, run an errand for me. It's yours to handle.",
+      "I can't make up my mind on this. Could you take a look?"
+    ],
+    "acquaint": [
+      "This one's a hassle. If you've got time, keep an eye on it?",
+      "I've weighed several options and still can't decide. Thoughts?"
+    ],
+    "friend": [
+      "Pal, do me a small favor? Just this once, dinner's on me!",
+      "You're sharper than I am. Mind helping me figure this out?"
+    ],
+    "close": [
+      "Only you I'd trust with this. No formalities, help me out.",
+      "Honestly, my head's a bit tangled. Could you sort it out?"
+    ]
+  },
+  "cao-pi": {
+    "stranger": [
+      "I'm short on runners. If you're free, make a trip for me.",
+      "It's not a big task, but I need someone reliable. Will you?"
+    ],
+    "acquaint": [
+      "I have a small favor to ask. Would you mind helping out?",
+      "I'm short on hands. If you're free, could you take this on?"
+    ],
+    "friend": [
+      "Between us, this one needs you. Do me a favor, will you?",
+      "Brother, I owe you a meal. Help me with this, deal?"
+    ],
+    "close": [
+      "This one I can only entrust to you. I trust you, please do it.",
+      "Don't refuse. I know you'll agree, though I hate to ask again."
+    ]
+  },
+  "gao-gan": {
+    "stranger": [
+      "I've got a job. Help me out and you'll be paid, but don't get ideas.",
+      "Since you're passing through, handle some trouble here for me. I'll reward you."
+    ],
+    "acquaint": [
+      "I've got a job for you. The pay won't be small. Interested?",
+      "Things are getting messy in Bingzhou. If you're free, could you take a look?"
+    ],
+    "friend": [
+      "Buddy, mind doing me a favor? I'll treat you to a proper meal after.",
+      "This one's on you. I know what you can do, so don't let me down!"
+    ],
+    "close": [
+      "This is something only I can trust you with. Please, help me.",
+      "There are things only I can tell you. Would you come with me on this?"
+    ]
+  },
+  "liu-chen": {
+    "stranger": [
+      "If you've got time, run an errand for me. No excuses.",
+      "This needs you specifically. Don't let me down."
+    ],
+    "acquaint": [
+      "I trust you with this one, no worries.",
+      "I need a quick favor. Can you help me out?"
+    ],
+    "friend": [
+      "Brother, do me a favor and I'll buy you a drink!",
+      "This one's on you, so don't hold back with me!"
+    ],
+    "close": [
+      "Only you I can trust with this.",
+      "Please, I know you can do it. Don't disappoint me."
+    ]
+  },
+  "zhang-bao-enemy": {
+    "stranger": [
+      "Uh... we're short on hands. Mind running a few errands for us?",
+      "Someone swiped our stuff. If you're free, help us look. There's pay in it."
+    ],
+    "acquaint": [
+      "I've got a small job this time. If you're free, run it for me. I'll buy you a drink.",
+      "I'm in a bit of a jam. Could you take care of something for me?"
+    ],
+    "friend": [
+      "Buddy, do me a favor, just one small thing. I'll treat you to a big meal after!",
+      "I've got a headache of a problem, and only you can handle it. Please, please~"
+    ],
+    "close": [
+      "This one's yours to handle. I trust you, so please put your heart into it.",
+      "I really need your help on this. It matters a lot to me. Will you come along?"
+    ]
+  },
+  "zhang-fei": {
+    "stranger": [
+      "If you're free, keep an eye on the road ahead.",
+      "This area isn't safe. Could you watch it for me?"
+    ],
+    "acquaint": [
+      "I'm short a hand here. Come by if you can.",
+      "Got a small favor. Won't take much of your time."
+    ],
+    "friend": [
+      "Brother, do me a favor, just a quick one!",
+      "Only you can handle this. Please, please!"
+    ],
+    "close": [
+      "I only trust you with this. Can you give me a hand?",
+      "We're close enough, so just tell me straight, yes or no!"
+    ]
+  },
+  "lu-su": {
+    "stranger": [
+      "If you're free, could you run an errand for me?",
+      "This task really needs someone like you. Thank you."
+    ],
+    "acquaint": [
+      "Could you help me with something? It's a small matter.",
+      "I'd feel better if you handled this job."
+    ],
+    "friend": [
+      "Buddy, help me out here, it'll only take a sec!",
+      "Only you can do this. Please, I'll treat you to dinner."
+    ],
+    "close": [
+      "I can only entrust this to you. Please, help me.",
+      "I trust you completely, so I have to trouble you again."
+    ]
+  },
+  "lv-fan": {
+    "stranger": [
+      "If you're willing to work, I have a proper job for you, done by the book.",
+      "This ledger needs someone to run it. Interested? I'll pay you fairly."
+    ],
+    "acquaint": [
+      "Supply shipments need watching. Could you keep an eye on them for me?",
+      "I need someone reliable to check the figures. If you're free, I'd appreciate it."
+    ],
+    "friend": [
+      "Do me a small favor? I can't stand this ledger, could you check it?",
+      "I'll buy you dinner next time. Please help with this, all right?"
+    ],
+    "close": [
+      "This has to be you. I trust you, so give me a hand with it.",
+      "My books are a bit of a mess. You know my habits best, help me sort them?"
+    ]
+  }
+}

@@ -12,6 +12,7 @@
  */
 import type { NpcDialogueRecord } from '../dialogue/NpcDialogueCache';
 import { dialogueFingerprint } from '../dialogue/NpcDialogueCache';
+import type { AffinityStagedKind } from '../dialogue/AffinityLineService';
 import type { LobbyDialogueContext, LobbyDialogueProvider } from './LobbyDialogueProvider';
 import { periodOfHour, pickDialogueLine } from './LobbyDialogueProvider';
 
@@ -49,6 +50,8 @@ export interface AvatarTalkDeps {
     provider: () => LobbyDialogueProvider | null;
     /** 大廳武將小人情境台詞（PROG-2-11230）；情境檔未載入或武將無句時回 null，改走底稿 */
     situationLine?: (generalId: string, situation: AvatarTalkSituation, lastLineId: string | null) => { text: string; lineId: string } | null;
+    /** 好感段台詞（PROG-2-11236）：依友誼段選 greet 等句；沒有回 null */
+    affinityLine?: (generalId: string, kind: AffinityStagedKind, friendship: number, lastLineId: string | null) => { text: string; lineId: string } | null;
     /** 本機 AI 台詞快取查詢；沒有回 null */
     cacheLine: (generalId: string) => NpcDialogueRecord | null;
     friendship: (generalId: string) => number;
@@ -71,6 +74,7 @@ export class AvatarTalkPicker {
         if (last && now - last.atMs >= 0 && now - last.atMs < AVATAR_TALK_COOLDOWN_MS) return { kind: 'cooldown' };
         const lastId = last?.lineId ?? null;
         const line = this._fromCache(generalId, lastId)
+            ?? this._fromAffinity(generalId, situation, lastId)
             ?? this._fromSituation(generalId, situation, lastId)
             ?? this._fromBook(generalId, lastId)
             ?? this._fromGeneric(lastId);
@@ -91,6 +95,13 @@ export class AvatarTalkPicker {
         // 上一句剛說過這句 AI 台詞：這次換底稿句，輪流說才不會連點一直同一句
         if (lineId === lastId) return null;
         return { kind: 'line', text, source: 'cache', lineId };
+    }
+
+    private _fromAffinity(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {
+        if (situation !== 'greet' || !this._deps.affinityLine) return null;
+        const pick = this._deps.affinityLine(generalId, 'greet', this._deps.friendship(generalId), lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
     }
 
     private _fromSituation(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {
