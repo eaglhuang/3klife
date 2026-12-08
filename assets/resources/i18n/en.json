@@ -4428,5 +4428,10 @@
   "battle.weather.night": "Night",
   "battle.weather.thunder": "Thunderstorm",
   "battle.weather.snow": "Snow",
-  "battle.weather.sandstorm": "Sandstorm"
+  "battle.weather.sandstorm": "Sandstorm",
+  "ui.domestic.guide.line": "Each season, pick one domestic task (left buttons), then press \"Swap\" to send a general to do it. \"Chosen\" means already done this season; you can pick again next season.",
+  "ui.domestic.guide.auto": "Auto governance is on: empty task slots fill automatically; you can still swap generals by hand.",
+  "ui.domestic.notice.slotsFull": "The governor's office has {0} manager slots, all taken ({1}). Press \"Swap\" on one of them to free it, or upgrade the office for more slots.",
+  "ui.domestic.notice.idleList": "Idle and available: {0}",
+  "ui.domestic.notice.noIdle": "No idle general to assign (must not be working another slot and must be an adult)"
 }

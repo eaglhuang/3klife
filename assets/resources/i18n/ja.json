@@ -4364,5 +4364,10 @@
   "battle.weather.night": "夜戦",
   "battle.weather.thunder": "雷雨",
   "battle.weather.snow": "雪",
-  "battle.weather.sandstorm": "砂嵐"
+  "battle.weather.sandstorm": "砂嵐",
+  "ui.domestic.guide.line": "毎季、内政を1つ選び（左のボタン）、「交代」で武将を派遣します。「今季選択済」は今季すでに実施済みという意味で、次の季に再び選べます。",
+  "ui.domestic.guide.auto": "自動治理ON：空いた任務枠は自動で補充されます。手動で交代することもできます。",
+  "ui.domestic.notice.slotsFull": "太守府の主事枠 {0} 格がすべて埋まっています（{1}）。いずれかの「交代」で外してから派遣してください。太守府を強化すると枠が増えます。",
+  "ui.domestic.notice.idleList": "空いている武将：{0}",
+  "ui.domestic.notice.noIdle": "派遣できる空いた武将がいません（ほかの枠で働いておらず、成人している必要があります）"
 }
