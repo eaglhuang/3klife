@@ -3,6 +3,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
 import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
 import { sampleChargePose } from '../shared/SkillCastPresentation';
+import { sampleBoundaryPulse } from '../shared/BoundaryPulse';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
 import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationConfig';
 import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } from '../shared/SpineUnitPoolTuning';
@@ -68,6 +69,8 @@ interface Entry {
   deploy: { t: number } | null;
   /** 放招蓄力進行中的時鐘（秒，PROG-2-9410）；結束後為 null。 */
   charge: { t: number; dur: number } | null;
+  /** 邊界傷害縮放脈衝＋抬升進行中的時鐘（PROG-2-11110）；結束後為 null。scaleAmp 為 0 時只抬升（減少動態）。 */
+  boundary: { t: number; dur: number; liftPx: number; scaleAmp: number } | null;
   /** 漂流（被水沖走／卡在水流格，PROG-2-10100）時鐘（秒）；null 表示沒在漂。只疊加沉浮與傾斜，不碰動作狀態。 */
   drift: { t: number } | null;
   /** 倒地後淡出（PROG-2-10317）：先停 hold 秒再用 dur 秒淡到透明，結束自動回收；null＝沒在淡出。base 為淡出起點時的骨架基礎色。 */
@@ -214,7 +217,7 @@ export class SpineUnitOverlay {
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
@@ -290,6 +293,17 @@ export class SpineUnitOverlay {
     return true;
   }
 
+  /**
+   * 邊界傷害縮放脈衝＋抬升（PROG-2-11110）：Spine 單位的脈衝改由每幀計算，不靠 3D 子節點 tween（那個節點在有 Spine 時是隱藏的）。
+   * 沒有這個單位回 false，呼叫端改用 3D 後備。
+   */
+  public boundaryPulse(id: string, durationSec: number, liftPx: number, scaleAmp: number): boolean {
+    const entry = this.entries.get(id);
+    if (!entry?.node?.isValid || !(durationSec > 0)) return false;
+    entry.boundary = { t: 0, dur: durationSec, liftPx, scaleAmp };
+    return true;
+  }
+
   /** 開關漂流姿態（PROG-2-10100）：開著時每幀上下沉浮、左右搖晃；關掉立刻回正。沒有這個單位回 false。 */
   public setDrift(id: string, on: boolean): boolean {
     const entry = this.entries.get(id);
@@ -334,6 +348,7 @@ export class SpineUnitOverlay {
       if (entry.drift) entry.drift.t += Math.max(0, dt);
       if (entry.lunge) { if (entry.freeze <= 0) entry.lunge.t += Math.max(0, dt); if (entry.lunge.t >= entry.lunge.total) entry.lunge = null; }
       if (entry.charge) { entry.charge.t += Math.max(0, dt); if (entry.charge.t >= entry.charge.dur) entry.charge = null; }
+      if (entry.boundary) { entry.boundary.t += Math.max(0, dt); if (entry.boundary.t >= entry.boundary.dur) entry.boundary = null; }
       const landingPrev = this.advanceDeploy(entry, dt);
       const frozen = entry.freeze > 0;
       if (frozen) entry.freeze = Math.max(0, entry.freeze - dt);
@@ -669,6 +684,7 @@ export class SpineUnitOverlay {
     // 受擊回饋：抖動位移與閃色強度（結束後歸零並清掉狀態）
     const hit = entry.hit;
     const chargePose = entry.charge ? sampleChargePose(entry.charge.t, entry.charge.dur) : { scale: 1, shakeX: 0 };
+    const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
     const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) : 0;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
@@ -685,10 +701,12 @@ export class SpineUnitOverlay {
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
     node.setPosition(state.foot.x - offset.x * entry.config.displayScale * state.facing + shakeX + recoilX + lungeX,
-      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0), this.flashZ(skeleton, flash));
+      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0), this.flashZ(skeleton, flash));
     const tilt = drift?.angle ?? 0;
     setTilt(node, tilt);
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale, entry.config.displayScale * landing.scaleY * chargePose.scale, 1);
+    const pulseX = pulse?.scaleX ?? 1;
+    const pulseY = pulse?.scaleY ?? 1;
+    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();
