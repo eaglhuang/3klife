@@ -1189,6 +1189,7 @@
   "ui.academy.flow.sess.mentors": "教官：{0}",
   "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
   "ui.academy.flow.sess.mentors_none": "教官：無",
+  "ui.academy.friendship_ready": "師承共鳴！本回合訓練加成 {0}%",
   "ui.academy.flow.sess.log_empty": "選擇訓練或休息。",
   "ui.academy.flow.sess.blocked": "請先完成清談或事件，才能訓練或休息",
   "ui.academy.flow.sess.err.action": "操作失敗：{0}",

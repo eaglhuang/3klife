@@ -19894,5 +19894,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11137.md",
     "title": "[PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4097",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11161.md",
+    "title": "[PROG-2-11161] 學府師承共鳴光暈 UI 接線（取代 10508 的 T3 接線部分）",
+    "category": "task"
   }
 ]

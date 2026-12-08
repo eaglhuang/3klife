@@ -14,6 +14,11 @@
       "color": "backgroundDeep",
       "alpha": 246
     },
+    "nurture.glow.mentor": {
+      "kind": "color-rect",
+      "color": "#FF8C1A",
+      "alpha": 120
+    },
     "nurture.slot.bg": {
       "kind": "color-rect",
       "color": "backgroundMid",
@@ -91,6 +96,14 @@
       "fontSize": 20,
       "lineHeight": 26,
       "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "nurture.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "#FF8C1A",
       "overflow": "SHRINK"
     },
     "nurture.label.button": {
