@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4193
+doc_id: doc_task_4196
 id: PROG-2-11204
 title: 每場 2～3 個小戰功目標（開戰看得到、結算逐項打勾）
 status: done
