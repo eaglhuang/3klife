@@ -4480,7 +4480,19 @@
   "ui.kaimeng.fail.too_young": "年纪未到，尚不能开蒙",
   "ui.kaimeng.fail.teach_limit": "传承师本年教学次数已达上限",
   "ui.kaimeng.fail.save_failed": "存档失败，开蒙未完成",
+  "ui.kaimeng.fail.silver_low": "银两不足，付不起束脩",
   "ui.kaimeng.confirm": "开蒙礼",
   "ui.kaimeng.close": "稍后再说",
-  "ui.kaimeng.toast_done": "{0} 已完成开蒙礼"
+  "ui.kaimeng.toast_done": "{0} 已完成开蒙礼",
+  "ui.herowish.title": "年度愿望",
+  "ui.herowish.intro": "{guide}：今年想达成哪一件事？三选一，定下就不能换，年底典礼验收。",
+  "ui.herowish.optionTitle": "{title}｜{reward}",
+  "ui.herowish.reward": "达成奖励 {silver} 银两",
+  "ui.herowish.reqCounterMin": "{label}：至少 {value}",
+  "ui.herowish.reqCounterMax": "{label}：不超过 {value}",
+  "ui.herowish.reqRankMax": "{label}：前 {value} 名",
+  "ui.herowish.reqJoin": "、",
+  "ui.herowish.picked": "今年的愿望定下了：{title}。",
+  "ui.herowish.alreadyPicked": "今年的愿望已经定下，不能再换。",
+  "ui.herowish.invalidChoice": "没有这个选项。"
 }
