@@ -1,5 +1,6 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { resolveLocalizedString } from './LocaleFallback';
+import { mergeI18nParts, parsePartsIndex } from './I18nPartsMerge';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
 
@@ -162,6 +163,9 @@ export class I18nSystem {
             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到語系字串 resources/i18n/${locale}.json，t(key) 將直接回傳 key`);
         }
 
+        // 分檔（選配）：依 i18n/parts/index.json 列出的名稱讀 parts/<名稱>.<語系>，總檔優先，缺檔略過
+        assets.strings = await this.mergePartFiles(locale, assets.strings);
+
         // 語系字型（選配，找不到時靜默略過，使用系統字型）
         const fontRoles: FontRole[] = ['body', 'title'];
         await Promise.all(fontRoles.map(async (role) => {
@@ -175,6 +179,39 @@ export class I18nSystem {
         }));
 
         return assets;
+    }
+
+    private async mergePartFiles(locale: LocaleCode, base: Record<string, string>): Promise<Record<string, string>> {
+        let names: string[] = [];
+        try {
+            names = parsePartsIndex(await this.loadJson<unknown>('i18n/parts/index'));
+        } catch {
+            return base; // 沒有分檔清單就只用總檔
+        }
+        // index.json 預先列好各題名稱，檔案還沒進版的先略過，免得引擎對不存在的資源狂報錯
+        const existing = this.listExistingPartPaths();
+        if (existing) names = names.filter((name) => existing.has(`i18n/parts/${name}.${locale}`));
+        const loaded = await Promise.all(names.map(async (name) => {
+            try {
+                return { name, strings: await this.loadJson<Record<string, string>>(`i18n/parts/${name}.${locale}`) };
+            } catch {
+                UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到分檔 resources/i18n/parts/${name}.${locale}.json，已略過`);
+                return { name, strings: null };
+            }
+        }));
+        const merged = mergeI18nParts(base, loaded);
+        merged.warnings.forEach((w) => UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] ${locale} ${w}`));
+        return merged.strings;
+    }
+
+    /** 目前 resources 內 i18n/parts 底下實際存在的資源路徑（不含副檔名）；取不到時回傳 null，改成逐檔嘗試 */
+    private listExistingPartPaths(): Set<string> | null {
+        try {
+            const infos = resources.getDirWithPath('i18n/parts', JsonAsset) as Array<{ path: string }> | undefined;
+            return infos ? new Set(infos.map((info) => info.path)) : null;
+        } catch {
+            return null;
+        }
     }
 
     private unloadFonts(locale: LocaleCode): void {
