@@ -287,7 +287,7 @@ import { PrisonerPopupController } from '../core/PrisonerPopupController';
 import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
-import { COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
+import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
@@ -6826,6 +6826,7 @@ export class LobbyScene extends Component {
         const weatherLine = weatherPreBattleLine(this._resolveEncounterWeather(encounter));
         const enemyLeader = enemy ? { name: enemy.name, ...(enemy.title ? { title: enemy.title } : {}) } : null;
         const currentLead = (): GeneralConfig | null => services().session.roster.find((g) => g.id === leadId) ?? lead ?? null;
+        const leadIntelligence = (): number | undefined => { const g = currentLead(); return g ? battleIntelligenceOf(g) : undefined; };
         // 戰法槽沿用戰場組隊規則（tacticSlots 或已習得戰法），再加上不佔槽的通用計謀，與戰場端的推薦檢核一致
         const rebuild = (): LobbyScout => buildLobbyScout(
             encounter,
@@ -6833,6 +6834,7 @@ export class LobbyScene extends Component {
             [...effectiveTacticSlots(currentLead()).map((slot) => slot.tacticId), COMMON_TACTIC_ID],
             tagTable,
             weatherLine,
+            leadIntelligence(),
         );
         const hooks = buildScoutAutofillHooks({
             encounter,

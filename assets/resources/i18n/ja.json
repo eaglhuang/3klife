@@ -1789,6 +1789,8 @@
   "scout.loadoutMissing": "⚠ 強化の余地あり：{0}",
   "scout.loadoutRisk": "⚠ 先に装備がおすすめ：{0}。なくても戦えますが、苦戦しやすくなります",
   "scout.loadoutNone": "このステージに推奨対策はありません",
+  "scout.slotInfo": "推奨対策枠 {0}・主将の枠 {1}",
+  "scout.slotGap": "推奨対策枠 {0}・主将の枠 {1}（不足 {2}）",
   "scout.loadoutHelpDefault": "比べているのは主将が装備中の戦法で、持ち物全体ではありません。出陣するかは自由です。",
   "scout.loadoutHelp": "手順：ロビー→武将→主将→「技」で、【{0}】タグの戦法を装備（所持しているだけでは対象外）。まだ無くてもそのまま出陣できます。",
   "scout.sortie": "出陣",
