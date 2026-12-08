@@ -76,7 +76,7 @@ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBon
 import { applyTallyPassive } from '../shared/TallyPassive';
 import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
-import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
 import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
@@ -796,10 +796,13 @@ export class BattleController {
     const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
     if (dup) return 'cooling';
     this.supportCooldowns.activate(role);
+    // 單體治療自動挑受傷最重的部隊；其他單體招用戰法既有的自動瞄準
+    const profile = resolveBattleSkillProfile(def.battleSkillId);
+    const healOne = profile?.effectKind === 'heal' && profile.targetMode === BattleSkillTargetMode.AllySingle;
     const result = this.castBattleSkill(Faction.Player, {
       battleSkillId: def.battleSkillId,
       tacticId: def.tacticId,
-      targetUnitUid,
+      targetUnitUid: healOne ? pickMostInjuredAllyId(this.livingUnitsOf(Faction.Player)) : targetUnitUid,
     }, SkillSourceType.Mentor);
     if (!result.applied) {
       this.supportCooldowns.refund(role);
