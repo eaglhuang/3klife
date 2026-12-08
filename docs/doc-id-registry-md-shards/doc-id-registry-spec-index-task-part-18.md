@@ -163,13 +163,14 @@
 | `doc_task_4042` | docs/agent-briefs/tasks/PROG/PROG-2-11072.md | [PROG-2-11072] 小兵攻擊差異化（程式端） |
 | `doc_task_4045` | docs/agent-briefs/tasks/PROG/PROG-2-11073.md | [PROG-2-11073] 戰場手感實跑打磨 |
 | `doc_task_4049` | docs/agent-briefs/tasks/PROG/PROG-2-11069.md | [PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層 |
-| `doc_task_4065` | docs/agent-briefs/tasks/PROG/PROG-2-11129.md | [PROG-2-11129] 弓、盾、箭音效增益版音檔 |
-| `doc_task_4066` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
-| `doc_task_4067` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
-| `doc_task_4068` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
-| `doc_task_4069` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
-| `doc_task_4070` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
-| `doc_task_4071` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
-| `doc_task_4072` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
-| `doc_task_4073` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
-| `doc_task_4074` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
+| `doc_task_4061` | docs/agent-briefs/tasks/PROG/PROG-2-11071.md | [PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080 |
+| `doc_task_4078` | docs/agent-briefs/tasks/PROG/PROG-2-11129.md | [PROG-2-11129] 弓、盾、箭音效增益版音檔 |
+| `doc_task_4079` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
+| `doc_task_4080` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
+| `doc_task_4081` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
+| `doc_task_4082` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
+| `doc_task_4083` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
+| `doc_task_4084` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
+| `doc_task_4085` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
+| `doc_task_4086` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_4087` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
