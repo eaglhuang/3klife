@@ -22,18 +22,19 @@ import {
   type CutinIndex,
 } from '../../shared/cutin/cutinSupport';
 import { abortAllUltCutins, playUltCutin, type CutinCuePlayer, type UltCutinOutcome, type UltCutinPlayArgs } from '../../ui/core/UltCutinOverlay';
-import { setBattlePaused } from './BattleTimeScale';
+import { setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { getBattleUiFeedback } from '../shared/BattleUiFeedback';
-import { ensureUltSfxConfig, withUltCutinSfx } from '../shared/UltSfx';
+import { ensureUltSfxConfig, playUltCutinCue, resolveUltSfxTable, withUltCutinSfx, type UltSfxConfig } from '../shared/UltSfx';
 
-/** 播放時的額外資訊：暫代圖要用的武將名與奧義名（專屬 cut-in 用自己的設定檔，不看這個） */
+/** 播放時的額外資訊：暫代圖要用的武將名與奧義名（專屬 cut-in 用自己的設定檔，不看這個）；ultId 用來套奧義音效覆蓋（PROG-2-11069） */
 export interface UltCutinPlayOptions {
   playCue?: CutinCuePlayer;
   generalName?: string;
   skillName?: string;
+  ultId?: string | null;
 }
 
 /** 可替換的外部依賴；正式環境全用預設，單元測試注入假的 */
@@ -178,11 +179,12 @@ export class UltCutinDirector {
     const mode = this.tracker.consume(generalId);
     const play = this.deps.play ?? playUltCutin;
     const setPaused = this.deps.setPaused ?? setBattlePaused;
-    const playCue = opts.playCue ?? defaultCuePlayer;
+    const sfxTable = resolveUltSfxTable(opts.ultId); // PROG-2-11069：通用表＋本奧義覆蓋
+    const playCue = opts.playCue ?? makeDefaultCuePlayer(sfxTable);
 
     if (config) {
       const outcome = await play({
-        parent, config: withUltCutinSfx(config), mode,
+        parent, config: withUltCutinSfx(config, sfxTable), mode,
         frames: (key) => this.frames.get(key) ?? null,
         playCue,
         onPauseRequest: () => setPaused(true),
@@ -208,7 +210,7 @@ export class UltCutinDirector {
     }
     return play({
       parent,
-      config: withUltCutinSfx(buildPlaceholderCutinConfig(generalId, name, opts.skillName)),
+      config: withUltCutinSfx(buildPlaceholderCutinConfig(generalId, name, opts.skillName), sfxTable),
       mode,
       frames: (key) => (key === PLACEHOLDER_CUTIN_IMAGE_KEY ? frame : null),
       // PROG-2-9731：暫代分鏡以前傳 () => undefined，整段 1.6 秒無聲（9435 補的 whoosh／roar 設定從沒被播出來）。
@@ -319,9 +321,9 @@ export class UltCutinDirector {
 }
 
 /** 預設音效播放：音效與語音各自一個 key，缺檔由 AudioSystem 記一行 log，畫面照播 */
-const defaultCuePlayer: CutinCuePlayer = (kind, key) => {
+const makeDefaultCuePlayer = (table: UltSfxConfig): CutinCuePlayer => (kind, key) => {
   try {
-    services().audio.playSfx(kind === 'sfx' ? resolveCutinSfxClip(key) : key);
+    playUltCutinCue(kind, kind === 'sfx' ? resolveCutinSfxClip(key) : key, (clip, volume) => services().audio.playSfx(clip, volume), table);
   } catch {
     // 音效系統還沒就緒（例如預覽模式）：靜音略過
   }

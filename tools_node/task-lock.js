@@ -3,6 +3,7 @@
 
 const { LockAdapter } = require('./adapters/atm-3klife/lock-adapter');
 const { createLockAdapterConfig } = require('./adapters/atm-3klife/lock-adapter-config');
+const { assertTaskIdFree, releaseReservedTaskId } = require('./lib/task-id-guard');
 
 function parseFiles(rawArgs) {
   const filesFlagIndex = rawArgs.indexOf('--files');
@@ -29,11 +30,73 @@ function parseFiles(rawArgs) {
 const DELIBERATE_RESERVE_IDENTITY_SOURCES = ['env'];
 
 function printUsage() {
-  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list> [task-id|task-prefix] [agent-name]');
+  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list|release-reservations> [task-id|task-prefix] [agent-name]');
+  console.log('       task-lock.js release-reservations --prefix <PREFIX> [--older-than 72h] [--apply --confirm <planHash>] (dry-run by default)');
 }
 
 function printIdentityHint() {
   console.log('Tip: run `node tools_node/agent-identity.js ensure --write-git` first if agent name is missing.');
+}
+
+function reserveErrorMessage(error, requestedId) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (error && error.code === 'TASK_ID_COLLISION') {
+    return `TASK_ID_COLLISION requestedId=${requestedId}: ${message}`;
+  }
+  return message;
+}
+
+function runReserve(adapter, requestedId, agentName, rawArgs) {
+  const noReassign = rawArgs.includes('--no-reassign');
+  const strictExit = rawArgs.includes('--strict-exit');
+  const isFullId = /-\d{4,}$/.test(String(requestedId || '').trim());
+  try {
+    if (noReassign && isFullId && adapter.projectRoot) {
+      // Pre-check so a collision creates neither a lock file nor a ledger entry.
+      assertTaskIdFree(adapter.projectRoot, requestedId, agentName);
+    }
+    const reservation = adapter.reserve(requestedId, agentName);
+    const reassigned = Boolean(reservation.reassigned);
+    const assignedId = reservation.taskId;
+    if (noReassign && reassigned) {
+      // Lost a race between the pre-check and reserve: undo the silent reassignment.
+      if (adapter.projectRoot) {
+        releaseReservedTaskId(adapter.projectRoot, assignedId, agentName, { dropShared: true });
+      }
+      const raced = new Error(reservation.collision || `task id "${requestedId}" is occupied`);
+      raced.code = 'TASK_ID_COLLISION';
+      throw raced;
+    }
+    const output = {
+      ...reservation,
+      requestedId: reservation.requestedTaskId || requestedId,
+      assignedId,
+      reassigned,
+      reason: reassigned ? 'ID_OCCUPIED' : 'NONE',
+    };
+    if (reassigned) {
+      output.detail = reservation.collision || '';
+      if (typeof adapter.appendTrace === 'function') {
+        adapter.appendTrace({
+          command: 'reserve-reassign',
+          outcome: 'reassigned',
+          taskId: assignedId,
+          requestedId: output.requestedId,
+          assignedId,
+          reassigned: true,
+          reason: output.reason,
+          agentName,
+          files: [],
+        });
+      }
+      console.error(`TASK_ID_REASSIGNED requested=${output.requestedId} assigned=${assignedId} reason=${output.reason}`);
+    }
+    console.log(JSON.stringify(output, null, 2));
+    return reassigned && strictExit ? 3 : 0;
+  } catch (error) {
+    console.error(reserveErrorMessage(error, requestedId));
+    return 1;
+  }
 }
 
 function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLockAdapterConfig())) {
@@ -81,14 +144,7 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
         printIdentityHint();
         return 1;
       }
-      try {
-        const reservation = adapter.reserve(taskIdOrPrefix, agentName);
-        console.log(JSON.stringify(reservation, null, 2));
-        return 0;
-      } catch (error) {
-        console.error(error instanceof Error ? error.message : String(error));
-        return 1;
-      }
+      return runReserve(adapter, taskIdOrPrefix, agentName, rawArgs);
 
     case 'unlock':
       if (!taskIdOrPrefix || !agentName) {
@@ -127,6 +183,9 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
       console.log(JSON.stringify(result, null, 2));
       return result.ok ? 0 : 1;
     }
+
+    case 'release-reservations':
+      return require('./adapters/atm-3klife/lock-release-reservations').main(rawArgs.slice(1), adapter);
 
     case 'list':
       adapter.list();

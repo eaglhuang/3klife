@@ -38,15 +38,21 @@ export function clampSec(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
 }
 
-/** 依設定算這一次 cut-in 出手要做的頓幀、震動、白閃。cast 總開關關閉時全部不做。 */
-export function planUltReleaseBeat(cfg: BattleJuiceConfig): UltReleaseBeat {
+/** 減少動態（loadReduceMotionPref）時出手白閃峰值的倍率，與入場閃光 REDUCE_MOTION_FLASH_SCALE 同值 */
+export const REDUCE_MOTION_RELEASE_FLASH_SCALE = 0.4;
+
+/**
+ * 依設定算這一次 cut-in 出手要做的頓幀、震動、白閃。cast 總開關關閉時全部不做。
+ * reduceMotion：不震動、白閃峰值 ×0.4；頓幀保留（只是短暫停格，不是閃動）。
+ */
+export function planUltReleaseBeat(cfg: BattleJuiceConfig, reduceMotion = false): UltReleaseBeat {
   if (!cfg.cast.enabled) return NO_BEAT;
   const spec = cfg.cast.ultRelease;
   const hitOn = cfg.hitStop.enabled;
   const hitStopSec = hitOn ? clampSec(spec.hitStopSec, spec.minHitStopSec, spec.maxHitStopSec) : 0;
-  const shake = cfg.cameraShake.enabled ? spec.shake : null;
+  const shake = cfg.cameraShake.enabled && !reduceMotion ? spec.shake : null;
   const flashSec = hitOn ? Math.max(0, spec.flashSec) : 0;
-  const flashAlpha = flashSec > 0 ? clampSec(spec.flashAlpha, 0, 1) : 0;
+  const flashAlpha = flashSec > 0 ? clampSec(spec.flashAlpha * (reduceMotion ? REDUCE_MOTION_RELEASE_FLASH_SCALE : 1), 0, 1) : 0;
   return { hitStopSec, shake, flashSec, flashAlpha };
 }
 
