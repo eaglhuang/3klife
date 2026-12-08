@@ -358,6 +358,11 @@ export function getFieldDeployTroopCost(troopType: string, militia = false): num
     return getDeployCost({ troopType, militia }).troopCost;
 }
 
+/** 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源 */
+export function getFieldDeployFoodCost(troopType: string, militia = false): number {
+    return getDeployCost({ troopType, militia }).foodCost;
+}
+
 // ── 出征編制 ───────────────────────────────────────────────────────────────
 
 export interface SortieLoadout {

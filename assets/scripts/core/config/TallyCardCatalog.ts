@@ -7,7 +7,8 @@
  *
  * Unity 對照：CardDatabase（ScriptableObject），戰鬥場景與選卡場景共用同一個資產。
  */
-import { TroopType, TROOP_DEPLOY_COST } from './Constants';
+import { TroopType } from './Constants';
+import { getFieldDeployFoodCost } from '../systems/SortieDeploy';
 import type {
   BattleSkillTargetMode,
   BattleSkillTiming,
@@ -318,7 +319,7 @@ export function buildTallyCardCatalog(): Map<string, TallyCardData> {
       def:         stats.defense   ?? 0,
       hp:          stats.hp        ?? 0,
       spd:         stats.moveRange ?? 1,
-      cost:        TROOP_DEPLOY_COST[s.type],
+      cost:        getFieldDeployFoodCost(s.type),
       rarity:      s.rarity,
       rarityLabel: s.rarityLabel,
       stars:       s.stars,
@@ -420,7 +421,7 @@ function buildSpecTallyCard(spec: TigerTallySpecTactic, troopData: Record<string
     def:         Math.round((stats.defense ?? 0) * statMultiplier),
     hp:          Math.round((stats.hp      ?? 0) * statMultiplier),
     spd:         stats.moveRange ?? 1,
-    cost:        TROOP_DEPLOY_COST[type],
+    cost:        getFieldDeployFoodCost(type),
     rarity:      grade.rarity,
     rarityLabel: spec.quality,
     stars:       grade.stars,

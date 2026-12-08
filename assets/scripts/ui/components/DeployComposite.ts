@@ -31,9 +31,10 @@ import {
   Vec3,
   Widget,
 } from 'cc';
-import { GAME_CONFIG, TROOP_DEPLOY_COST, TroopType } from '../../core/config/Constants';
+import { GAME_CONFIG, TroopType } from '../../core/config/Constants';
 import {
   checkDeploy,
+  getFieldDeployFoodCost,
   DEPLOY_SUGGESTION_CANDIDATES,
   deploySuggestionCopy,
   nextRedirectStep,
@@ -659,7 +660,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     if (this.infoRow && !this.infoRow.active) {
       return;
     }
-    const cost = TROOP_DEPLOY_COST[this.selectedType];
+    const cost = getFieldDeployFoodCost(this.selectedType);
     if (this.costLabel) {
       this.costLabel.string = `費用：${cost} 糧草`;
     }

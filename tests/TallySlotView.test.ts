@@ -11,10 +11,12 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
-import { tallyTroopLabelOf } from '../assets/scripts/core/systems/TallyCardFace';
-import { formatTallyNumber } from '../assets/scripts/core/systems/TallyCardPeek';
+import { buildTallyCardFace, tallyTroopLabelOf } from '../assets/scripts/core/systems/TallyCardFace';
+import { buildTallyPeek, formatTallyNumber } from '../assets/scripts/core/systems/TallyCardPeek';
 import { tallyDeployLine } from '../assets/scripts/ui/core/SpiritTallyDetailView';
 import type { TallyCardData } from '../assets/scripts/shared/TallyCardContract';
+import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
+import { getFieldDeployFoodCost } from '../assets/scripts/core/systems/SortieDeploy';
 
 const CARD: TigerTallyCard = {
     uid: 't1', templateId: 'guan-yu', sourceGeneralUid: 'guan-yu', quality: 'SSR', score: 70,
@@ -22,17 +24,18 @@ const CARD: TigerTallyCard = {
 };
 const noName = (): null => null;
 
-/** 實際跑一次戰場部署（帶虎符），回傳出征軍勢扣了多少 */
-function actualTroopDeduction(troopType: TroopType, militia: boolean): number {
+/** 實際跑一次戰場部署（帶虎符），回傳出征帳本扣了多少兵與糧 */
+function actualDeduction(troopType: TroopType, militia: boolean): { troops: number; food: number } {
     services().initialize();
     const ctrl = new BattleController();
     const unitOf = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000 });
     ctrl.initBattle(unitOf('p', Faction.Player), unitOf('e', Faction.Enemy));
     ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 10000, food: 500 });
-    const before = ctrl.getSortieState()!.poolCurrent;
+    const { poolCurrent, food } = ctrl.getSortieState()!;
     const outcome = ctrl.tryDeployTroop(troopType, 0, undefined, { militia, tally: { cardUid: 't1', templateId: 'tiger-tally-xian-zhen' } });
     assert.isTrue(outcome.ok, `${troopType} 部署成功`);
-    return before - ctrl.getSortieState()!.poolCurrent;
+    const after = ctrl.getSortieState()!;
+    return { troops: poolCurrent - after.poolCurrent, food: food - after.food };
 }
 
 export function createTallySlotViewSuite(): TestSuite {
@@ -65,7 +68,7 @@ export function createTallySlotViewSuite(): TestSuite {
         const types = [TroopType.Infantry, TroopType.Archer, TroopType.Pikeman, TroopType.Shield,
             TroopType.Cavalry, TroopType.Navy, TroopType.Engineer, TroopType.Medic];
         for (const troopType of types) {
-            const spent = actualTroopDeduction(troopType, false);
+            const spent = actualDeduction(troopType, false).troops;
             const card: TigerTallyCard = { ...CARD, quality: 'UR', troopType };
             assert.equals(formatTallyNumber(spent), buildTallySlotCardView(card, 'x').forceText, `${troopType} 虎符槽`);
             assert.contains(buildTallySlotDetailText(card), `投入兵力 ${formatTallyNumber(spent)}｜`, `${troopType} 虎符槽詳情`);
@@ -73,7 +76,28 @@ export function createTallySlotViewSuite(): TestSuite {
             assert.contains(tallyDeployLine(data), `投入兵力 ${spent}｜`, `${troopType} 虎符詳情頁`);
             assert.equals(`投入兵力 ${spent.toLocaleString('en-US')}`, tallyTroopLabelOf(troopType), `${troopType} 卡面`);
         }
-        assert.equals(`投入兵力 ${actualTroopDeduction(TroopType.Cavalry, true)}`, tallyTroopLabelOf(TroopType.Cavalry, true), '民兵');
+        assert.equals(`投入兵力 ${actualDeduction(TroopType.Cavalry, true).troops}`, tallyTroopLabelOf(TroopType.Cavalry, true), '民兵');
+    });
+
+    suite.test('虎符各畫面顯示的糧耗＝戰場帶虎符部署實扣（含民兵）', () => {
+        const types = [TroopType.Infantry, TroopType.Archer, TroopType.Pikeman, TroopType.Shield,
+            TroopType.Cavalry, TroopType.Navy, TroopType.Engineer, TroopType.Medic];
+        const faceOf = (troopType: string, militia = false) => buildTallyCardFace({ campId: 'c', campName: 'C', troopType, militia, star: 1, tacticName: 'T' }).grainLabel;
+        for (const troopType of types) {
+            const { food } = actualDeduction(troopType, false);
+            const card: TigerTallyCard = { ...CARD, quality: 'UR', troopType };
+            assert.equals(String(food), buildTallySlotCardView(card, 'x').grainText, `${troopType} 虎符槽`);
+            assert.contains(buildTallySlotDetailText(card), `糧耗 ${food}｜`, `${troopType} 虎符槽詳情`);
+            const peek = buildTallyPeek({ name: 'x', unitType: troopType, tier: 'UR', starLevel: 5, shortfall: null, effectText: '', pending: false }, (k, ...a) => `${k}:${a.join(',')}`);
+            assert.equals(`ui.tally.peek.food:${food}`, peek.lines[1], `${troopType} 快覽`);
+            assert.equals(`糧耗 ${food} 斛/次`, faceOf(troopType), `${troopType} 卡面`);
+        }
+        assert.equals(`糧耗 ${actualDeduction(TroopType.Cavalry, true).food} 斛/次`, faceOf('cavalry', true), '民兵');
+        // 戰場手牌卡面費用、虎符詳情頁的糧耗都讀目錄卡的 cost
+        for (const data of Array.from(buildTallyCardCatalog().values())) {
+            assert.equals(getFieldDeployFoodCost(data.unitType), data.cost, `${data.unitName} 目錄卡費用`);
+            assert.contains(tallyDeployLine(data), `糧耗 ${data.cost}｜`);
+        }
     });
 
     suite.test('舊存檔沒有星級時視為 1 星', () => {

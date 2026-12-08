@@ -11,7 +11,7 @@ import type { TroopType } from '../config/Constants';
 import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
 import type { TigerTallyCard } from '../models/TigerTallyCard';
 import { resolveTroopDisplayName } from '../models/TroopUnit';
-import { getFieldDeployTroopCost, getTallyGrainCost } from './SortieDeploy';
+import { getFieldDeployFoodCost, getFieldDeployTroopCost } from './SortieDeploy';
 import { readCardStarState, starStatMultiplier } from './TigerTallyStar';
 import { formatTallyLine, type TallyLine } from './TallyLineSpec';
 
@@ -69,6 +69,11 @@ function formatForce(troopType: string | undefined): string {
     return troopType ? getFieldDeployTroopCost(troopType).toLocaleString('en-US') : '—';
 }
 
+/** 出陣實際扣糧（依兵種）；沒有兵種顯示「—」 */
+function formatGrain(troopType: string | undefined): string {
+    return troopType ? String(getFieldDeployFoodCost(troopType)) : '—';
+}
+
 export function buildTallySlotCardView(card: TigerTallyCard, name: string): TallySlotCardView {
     const stars = readCardStarState(card).star;
     return {
@@ -76,7 +81,7 @@ export function buildTallySlotCardView(card: TigerTallyCard, name: string): Tall
         quality: card.quality,
         stars,
         troopName: troopNameOf(card),
-        grainText: String(getTallyGrainCost(card.quality, stars)),
+        grainText: formatGrain(card.troopType),
         forceText: formatForce(card.troopType),
         scoreText: `虎符分 ${card.score}`,
     };
@@ -89,7 +94,7 @@ export function buildTallySlotDetailText(card: TigerTallyCard): string {
     if (spec) lines.push(spec.effect);
     const stars = readCardStarState(card).star;
     const multiplier = starStatMultiplier(stars).toFixed(2);
-    lines.push(`出陣：投入兵力 ${formatForce(card.troopType)}｜糧耗 ${getTallyGrainCost(card.quality, stars)}｜星級倍率 ×${multiplier}`);
+    lines.push(`出陣：投入兵力 ${formatForce(card.troopType)}｜糧耗 ${formatGrain(card.troopType)}｜星級倍率 ×${multiplier}`);
     return lines.join('\n');
 }
 

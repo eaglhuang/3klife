@@ -3,14 +3,13 @@
  * TallyCardPeek — 虎符卡長按快覽（State B）內容與缺口徽章的純邏輯（不依賴 cc，可直接單元測試）。
  *
  * - 快覽四項：投入兵力、全場限調、糧耗、效果文字；缺資源時再附缺口。
- *   數字優先取出征帳本的實際需求（含虎符折扣）；沒有該兵種的帳本資料時，投入兵力走 getFieldDeployTroopCost（實際扣兵值），
- *   糧耗退回虎符糧耗表。
+ *   數字優先取出征帳本的實際需求；沒有該兵種的帳本資料時，兵力與糧耗走 getFieldDeployTroopCost／getFieldDeployFoodCost（實際扣量）。
  * - 缺口徽章：卡面灰化後，右上角只掛一枚紅色數字徽章（兵缺口優先），卡名維持可讀。
  *
  * Unity 對照：像 Tooltip 的 ViewModel；畫面端只負責排版。
  */
 import { TALLY_CARD_FIELD_LIMIT } from './TallyCardFace';
-import { getFieldDeployTroopCost, getTallyGrainCost } from './SortieDeploy';
+import { getFieldDeployFoodCost, getFieldDeployTroopCost } from './SortieDeploy';
 import type { DeployShortfall } from './SortieDeployScripts';
 import type { TallyTier } from './TallyCardStyle';
 
@@ -52,7 +51,7 @@ export function tallyEffectText(src: { abilityDetails?: ReadonlyArray<{ name: st
 
 export function buildTallyPeek(input: TallyPeekInput, t: TallyPeekText): TallyPeekContent {
     const troops = input.shortfall ? input.shortfall.troops.need : getFieldDeployTroopCost(input.unitType);
-    const food = input.shortfall ? input.shortfall.food.need : getTallyGrainCost(input.tier, input.starLevel);
+    const food = input.shortfall ? input.shortfall.food.need : getFieldDeployFoodCost(input.unitType);
     const lines = [
         t('ui.tally.peek.troops', formatTallyNumber(troops)),
         t('ui.tally.peek.food', String(food)),

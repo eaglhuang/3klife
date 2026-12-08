@@ -46,6 +46,7 @@ import {
   resources,
 } from "cc";
 import { GAME_CONFIG, TroopType, TROOP_DEPLOY_COST } from "../../core/config/Constants";
+import { getFieldDeployFoodCost } from "../../core/systems/SortieDeploy";
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { IDeployController, IDeployRuntimeLike } from "../../shared/interfaces/IBattleUIComponents";
@@ -677,7 +678,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
   }
 
   private updateSelectionLabel(): void {
-    const cost = TROOP_DEPLOY_COST[this.selectedType];
+    const cost = getFieldDeployFoodCost(this.selectedType);
     if (!this.selectionLabel) return;
 
     this.selectionLabel.string = [
