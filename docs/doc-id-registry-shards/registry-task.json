@@ -16930,5 +16930,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-9990.md",
     "title": "[PROG-2-9990] 任務卡號跨 worktree／PR／commit 預約防撞",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4271",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11282.md",
+    "title": "[PROG-2-11282] 戰場 i18n：en/ja 中文殘留與 skill hit 鍵定義",
+    "category": "task"
   }
 ]
