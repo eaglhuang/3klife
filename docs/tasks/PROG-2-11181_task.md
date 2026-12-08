@@ -1,12 +1,14 @@
 ---
 id: PROG-2-11181
 title: 生活技能作品草稿併入作品表（34 項＋既有 6 項，每項四階，價格與四語名稱）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
 started_at: 2026-12-08T17:07:40+08:00
 doc_id: pending
+completed_at: 2026-12-08T18:30:00+08:00
+completed_by_agent: ClaudeCode_claude-haiku-5-5
 ---
 
 # PROG-2-11181 生活技能作品草稿併入作品表
@@ -27,6 +29,10 @@ doc_id: pending
 ## 驗收
 - `npx tsc -p tsconfig.test.json --noEmit` 錯誤 0。
 - run-cli 全過；compute-gate quick 通過。
+
+## 收尾
+- PR #3461（草稿狀態，未合併；總 PM 決定是否合併）。compute-gate standard 14/14 通過；CI atm-governance、run-cli 均通過。
+- 全量 run-cli 本機未跑（heavy lock 被他人持有），以 CI 為準。
 
 ## 待裁定
 - 10 項缺 4 階技能是否補做第 4 階。
