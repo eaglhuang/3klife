@@ -19876,5 +19876,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
     "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4046",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11131.md",
+    "title": "[PROG-2-11131] 學府季隨機事件補測試（權重分布／屬性與心情上下限／舊存檔相容）",
+    "category": "task"
   }
 ]
