@@ -103,14 +103,13 @@ export interface WorldStageTuning {
     readonly defaultAxisValue: number;
 }
 
-/** 存檔切片（選填欄位 worldStage）：冷卻與保證種類用，外加最近一季報告 */
+/** 存檔切片（選填欄位 worldStage）：冷卻與保證種類用 */
 export interface WorldStageSave {
     readonly lastSeason: number;
     /** 種類 → 最近出現的季 */
     readonly kindLast: Readonly<Record<string, number>>;
     /** 目錄 id → 最近出現的季 */
     readonly entryLast: Readonly<Record<string, number>>;
-    readonly lastReport?: SeasonWorldReport;
 }
 
 export const EMPTY_WORLD_STAGE_SAVE: WorldStageSave = Object.freeze({ lastSeason: -1, kindLast: {}, entryLast: {} });

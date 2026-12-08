@@ -168,9 +168,7 @@ export function normalizeWorldStageSave(raw: unknown): WorldStageSave {
         if (isRecord(v)) for (const [k, n] of Object.entries(v)) if (typeof n === 'number' && Number.isFinite(n)) out[k] = n;
         return out;
     };
-    const report = isRecord(raw.lastReport) && Array.isArray(raw.lastReport.events)
-        ? { lastReport: { season: num(raw.lastReport.season, -1), events: raw.lastReport.events as WorldStageEvent[] } } : {};
-    return { lastSeason: Math.floor(num(raw.lastSeason, -1)), kindLast: rec(raw.kindLast), entryLast: rec(raw.entryLast), ...report };
+    return { lastSeason: Math.floor(num(raw.lastSeason, -1)), kindLast: rec(raw.kindLast), entryLast: rec(raw.entryLast) };
 }
 
 /** 條目的個性倍率：max(下限, 1 + Σ coef × (軸值-50)/50)，再套偏好／厭惡種類 */
@@ -369,7 +367,7 @@ export interface WorldStageSeasonOutput {
     readonly nations: NationState[];
     /** 要推進季事件總線的事件 */
     readonly inputs: readonly WorldEventInput[];
-    /** 更新後的存檔切片（尚未含 lastReport，由 finishWorldStageSeason 補） */
+    /** 更新後的存檔切片（冷卻資料） */
     readonly save: WorldStageSave;
 }
 
@@ -381,8 +379,7 @@ export function runWorldStageSeason(input: WorldStageSeasonInput): WorldStageSea
     return { nations: applyWorldEffects(input.nations, directed.events.flatMap((e) => e.effects ?? [])), inputs: directed.events, save: directed.save };
 }
 
-/** GameSession 的單一接入點（後半）：事件入佇列後組報告並寫回存檔切片 */
+/** GameSession 的單一接入點（後半）：事件入佇列後組季度報告；存檔切片只留冷卻資料（報告含總線序號，不入檔，免得續玩後與一路玩到底不一致） */
 export function finishWorldStageSeason(season: number, save: WorldStageSave, queued: readonly WorldEvent[]): { save: WorldStageSave; report: SeasonWorldReport } {
-    const report = buildSeasonReport(season, queued as readonly WorldStageEvent[]);
-    return { save: { ...save, lastReport: report }, report };
+    return { save, report: buildSeasonReport(season, queued as readonly WorldStageEvent[]) };
 }
