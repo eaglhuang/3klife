@@ -38,7 +38,8 @@ export const CHRONICLE_HEADINGS = Object.freeze({
     noGossip: '府中一切如常，並無新鮮軼事。',
     archivePrefix: '【往期】',
     expired: '未及抉擇，機緣已逝。',
-    close: '收起季報',
+    /** 純閱讀的關閉鍵統一為「知道了」（PROG-2-10744）；宿主套四語系譯文 */
+    close: '知道了',
     closeNeedChoice: '請先抉擇',
     closeBackToCurrent: '回本季抉擇',
     prev: '往期',
@@ -177,8 +178,11 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
     /** 開場狀態改變時重查；有遮擋就真正隱藏，解除後最多重播一筆待開請求。 */
     public refreshAvailability(): boolean {
         if (this._deps.canOpen?.() === false) {
-            if (this.isOpen) this._pendingOpen = true;
+            // 開著的窗被遮擋收起時，要同時通知宿主放行換季佇列；否則佇列卡在這張，後面的彈窗永遠開不了
+            const wasOpen = this.isOpen;
+            if (wasOpen) this._pendingOpen = true;
             if (this._host) this._host.node.active = false;
+            if (wasOpen) this._deps.onClosed?.();
             return false;
         }
         return this._pendingOpen ? this.open() : false;

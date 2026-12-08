@@ -52,6 +52,8 @@ export interface LineageMilestonePopupDeps<H extends MentorHoldingsHostLike> {
     /** 送入學府：打開培育並選好該子嗣 */
     openAcademy(childId: string): void;
     toast(message: string): void;
+    /** 隊列處理完、窗收起後通知宿主（換季彈窗佇列放行下一張） */
+    onClosed?(): void;
 }
 
 export class LineageMilestonePopupController<H extends MentorHoldingsHostLike> {
@@ -102,7 +104,10 @@ export class LineageMilestonePopupController<H extends MentorHoldingsHostLike> {
         this._busy = true;
         try {
             await task();
-            if (!this._show() && this._host) this._host.node.active = false;
+            if (!this._show() && this._host) {
+                this._host.node.active = false;
+                this._deps.onClosed?.();
+            }
         } finally {
             this._busy = false;
         }

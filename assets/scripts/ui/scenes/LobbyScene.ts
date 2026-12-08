@@ -209,7 +209,8 @@ import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
 import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/MarriageOathMatchmaker';
 import { OpeningOfferPopupController } from '../core/OpeningOfferPopupController';
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
-import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
+import { canShowSeasonChronicle, CHRONICLE_HEADINGS, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
+import { SEASON_POPUP_IDS, SeasonPopupQueue } from '../core/SeasonPopupQueue';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
@@ -618,6 +619,8 @@ export class LobbyScene extends Component {
     private _clanShrine: ClanShrineController<UIScreenPreviewHost> | null = null;
     private _openingOfferPopup: OpeningOfferPopupController<UIScreenPreviewHost> | null = null;
     private _seasonEventPopup: SeasonEventPopupController<UIScreenPreviewHost> | null = null;
+    /** 換季彈窗佇列（PROG-2-10744）：一次只開一張，前一張收起才開下一張 */
+    private readonly _seasonPopupQueue = new SeasonPopupQueue(() => this._settleSeasonPopupHosts());
     /** 武將信箱面板（PROG-2-9150）：右上角入口＋請求列表 */
     private _mindPanel: MindRequestPanel | null = null;
     private _seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null = null;
@@ -1592,6 +1595,7 @@ export class LobbyScene extends Component {
             mountHost: (bindings) => this._mountPreviewScreenHost('SeasonEventHost', 'season-event-screen', bindings),
             apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
             next: () => services().session.pendingSeasonEvent,
+            onClosed: () => { this._seasonPopupQueue.done(SEASON_POPUP_IDS.event); },
             resolve: async (optionIndex) => {
                 const result = await services().session.resolveSeasonEvent(optionIndex, {
                     gold: () => gacha.getCurrencyAmount('gold'),
@@ -1657,10 +1661,17 @@ export class LobbyScene extends Component {
         return { mailbox: box.length, pending: box.filter((r) => r.status === 'PENDING').length, entryActive: Boolean(entry?.active), entryInHierarchy: Boolean(entry?.activeInHierarchy) };
     }
 
+    /** 事件彈窗排進換季佇列；本季沒有待回應事件時 open 回 false，佇列略過（PROG-2-10744） */
     private _syncSeasonEventPopup(): void {
         this._mindPanel?.refresh();
+        this._seasonPopupQueue.enqueue({ id: SEASON_POPUP_IDS.event, kind: 'choice', open: () => this._openSeasonEventNow() });
+    }
+
+    private _openSeasonEventNow(): boolean {
         const popup = this._seasonEventPopup;
-        if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+        if (!popup?.host || !popup.tryOpen()) return false;
+        this._bringNodeToFront(popup.host.node);
+        return true;
     }
 
     /**
@@ -1678,8 +1689,15 @@ export class LobbyScene extends Component {
                 openingLetter: services().session.openingLetter,
             }),
             onOpened: (host) => this._bringNodeToFront(host.node),
-            onClosed: () => { void this._childGrowthPopup?.refreshAvailability(); },
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            onClosed: () => {
+                void this._childGrowthPopup?.refreshAvailability();
+                this._seasonPopupQueue.done(SEASON_POPUP_IDS.chronicle);
+            },
+            apply: (host, view) => {
+                // 純閱讀的收起鍵改用「知道了」四語譯文（與日報共用同一組字串）；請先抉擇／回本季抉擇維持原字樣
+                const closeLabel = view.closeChronicleLabel === CHRONICLE_HEADINGS.close ? this._panelT('UI_DAILY_REPORT_CLOSE') : view.closeChronicleLabel;
+                if (host.binder) applyFlowView(host.binder, { ...view, closeChronicleLabel: closeLabel });
+            },
             state: () => services().session.seasonChronicle,
             archive: () => services().session.chronicleArchive,
             seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
@@ -1706,6 +1724,7 @@ export class LobbyScene extends Component {
             mountHost: (bindings) => this._mountPreviewScreenHost('LineageMilestoneHost', 'lineage-milestone-screen', bindings),
             apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
             next: () => services().session.pendingLineageMilestone,
+            onClosed: () => { this._seasonPopupQueue.done(SEASON_POPUP_IDS.lineage); },
             chooseGrasp: async (itemId) => {
                 const result = await services().session.chooseGrasp(itemId);
                 if (result.ok) this._refreshNurtureFlow();
@@ -1818,20 +1837,43 @@ export class LobbyScene extends Component {
         return { resolution, details };
     }
 
-    private _syncLineagePopup(): void {
-        const popup = this._lineagePopup;
-        if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+    /**
+     * 佇列收尾（忙轉閒）時的保底：佇列內沒有任何彈窗在顯示，所以事件／血統宿主若仍啟用就是殘留，
+     * 收掉它，免得看不見的節點繼續擋住大廳點擊（PROG-2-10744 整合版實玩：季報後殘留遮擋）。
+     * 三國季報可能是信箱「去看看」另開，不在佇列內，故不動；它自己 close 時會收節點。
+     */
+    private _settleSeasonPopupHosts(): void {
+        for (const host of [this._seasonEventPopup?.host, this._lineagePopup?.host]) {
+            if (host?.node.isValid && host.node.active) host.node.active = false;
+        }
     }
 
+    /** 血統里程碑排進換季佇列（PROG-2-10744） */
+    private _syncLineagePopup(): void {
+        this._seasonPopupQueue.enqueue({ id: SEASON_POPUP_IDS.lineage, kind: 'choice', open: () => this._openLineageNow() });
+    }
+
+    private _openLineageNow(): boolean {
+        const popup = this._lineagePopup;
+        if (!popup?.host || !popup.tryOpen()) return false;
+        this._bringNodeToFront(popup.host.node);
+        return true;
+    }
+
+    /** 三國季報排進換季佇列（PROG-2-10744）；首年前 2 季不開窗、改收進信箱，佇列略過 */
     private _openSeasonChronicle(trigger: ChronicleTrigger): void {
+        this._seasonPopupQueue.enqueue({ id: SEASON_POPUP_IDS.chronicle, kind: 'choice', open: () => this._openSeasonChronicleNow(trigger) });
+    }
+
+    private _openSeasonChronicleNow(trigger: ChronicleTrigger): boolean {
         const popup = this._seasonChroniclePopup;
-        if (!popup?.host || !services().session.chronicleShouldOpen(trigger)) return;
+        if (!popup?.host || !services().session.chronicleShouldOpen(trigger)) return false;
         // 首年前 2 季不彈季報：改收進信箱（紅點），玩家想看再從信箱點「去看看」（PROG-2-10068）
         if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
             this._fileSeasonDigest(null);
-            return;
+            return false;
         }
-        popup.open();
+        return popup.open();
     }
 
     /** 這則紀要對應的市井奇遇是否還能抉擇（只有本季季報可抉擇，往期已逝） */
@@ -4249,6 +4291,7 @@ export class LobbyScene extends Component {
         services().event.emit('TOAST_SUPPRESS', { on: false });
         if (this._ceremonyHost) this._ceremonyHost.node.active = false;
         void this._childGrowthPopup?.refreshAvailability();
+        this._seasonPopupQueue.done(SEASON_POPUP_IDS.yearEndCeremony);
     }
 
     /**
@@ -4278,11 +4321,12 @@ export class LobbyScene extends Component {
     }
 
     /** 換季時的配偶事件：至少兩位配偶、且有人今年還沒哄過才吃醋（每位配偶每年一次由判定服務把關） */
-    private _maybeTriggerJealousy(): void {
+    /** 回傳是否真的開了吃醋窗（換季佇列據此決定要不要等它收起） */
+    private _maybeTriggerJealousy(): boolean {
         const session = services().session;
-        if (this._jealousyHost?.node.active) return;
+        if (this._jealousyHost?.node.active) return false;
         const spouseId = this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear);
-        if (spouseId) this._openJealousyPopup(spouseId);
+        return spouseId ? this._openJealousyPopup(spouseId) : false;
     }
 
     private _jealousyRealState(spouseId: string) {
@@ -4294,10 +4338,10 @@ export class LobbyScene extends Component {
         });
     }
 
-    private _openJealousyPopup(spouseId: string): void {
+    private _openJealousyPopup(spouseId: string): boolean {
         const host = this._jealousyHost;
         const panel = this._jealousyPanel;
-        if (!host || !panel) return;
+        if (!host || !panel) return false;
         const session = services().session;
         const name = session.roster.find((g) => g.id === spouseId)?.name ?? spouseId;
         this._jealousySpouseId = spouseId;
@@ -4315,10 +4359,12 @@ export class LobbyScene extends Component {
         });
         host.node.active = true;
         this._bringNodeToFront(host.node);
+        return true;
     }
 
     private _closeJealousyPopup(): void {
         if (this._jealousyHost) this._jealousyHost.node.active = false;
+        this._seasonPopupQueue.done(SEASON_POPUP_IDS.jealousy);
         this._jealousySpouseId = null;
         void this._childGrowthPopup?.refreshAvailability();
     }
@@ -7865,15 +7911,17 @@ export class LobbyScene extends Component {
             const followUps = (): void => { void this._showSeasonNews(advance, newsBefore).finally(afterNews); };
             const afterNews = (): void => {
                 this._seasonFlowPending = false;
+                // 三國季報／事件／血統各自排進佇列（它們自己的 enqueue）；下面接年終典禮、吃醋、孩子成長（PROG-2-10744）
                 this._openSeasonChronicle('season-advance');
                 this._syncSeasonEventPopup();
                 this._syncLineagePopup();
                 // 年終頒獎典禮排在季報之後（PROG-2-10046）；典禮播放期間不再疊吃醋彈窗，吃醋留到下一季
-                if (this._openYearEndCeremony()) { void this._childGrowthPopup?.open(); return; }
+                let ceremonyOpened = false;
+                this._seasonPopupQueue.enqueue({ id: SEASON_POPUP_IDS.yearEndCeremony, kind: 'read', open: () => { ceremonyOpened = this._openYearEndCeremony(); return ceremonyOpened; } });
                 // 吃醋彈窗排在季報之後，才不會被季報蓋住（PROG-2-10043）
-                this._maybeTriggerJealousy();
-                // 換年排出的孩子成長小事排在最後；前面有彈窗開著就合併成待開，等它們收起再補開（PROG-2-10070）
-                void this._childGrowthPopup?.open();
+                this._seasonPopupQueue.enqueue({ id: SEASON_POPUP_IDS.jealousy, kind: 'choice', open: () => !ceremonyOpened && this._maybeTriggerJealousy() });
+                // 換年排出的孩子成長小事排在最後；它自帶待開機制（PROG-2-10070），這裡只負責在佇列輪到時喚起，不擋後面
+                this._seasonPopupQueue.enqueue({ id: SEASON_POPUP_IDS.childGrowth, kind: 'read', open: () => { void this._childGrowthPopup?.open(); return false; } });
             };
             // 季報每季都開（PROG-2-9155）：沒事的季也顯示簡短一句，官職預告才不會漏
             // 關閉要走 UIManager，遮罩與堆疊才會一起收（PROG-2-9122）

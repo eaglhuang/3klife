@@ -40,6 +40,8 @@ export interface SeasonEventPopupDeps<H extends MentorHoldingsHostLike> {
     next(): SeasonEventInstance | null;
     resolve(optionIndex: 0 | 1): Promise<SeasonEventResolveResult>;
     toast(message: string): void;
+    /** 本季事件全部處理完、窗收起後通知宿主（換季彈窗佇列放行下一張） */
+    onClosed?(): void;
 }
 
 export class SeasonEventPopupController<H extends MentorHoldingsHostLike> {
@@ -82,7 +84,10 @@ export class SeasonEventPopupController<H extends MentorHoldingsHostLike> {
                 return;
             }
             if (result.ok) this._deps.toast(result.line);
-            if (!this._show(this._deps.next()) && this._host) this._host.node.active = false;
+            if (!this._show(this._deps.next()) && this._host) {
+                this._host.node.active = false;
+                this._deps.onClosed?.();
+            }
         } finally {
             this._busy = false;
         }
