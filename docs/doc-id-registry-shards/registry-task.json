@@ -19866,6 +19866,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_4046",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11131.md",
+    "title": "[PROG-2-11131] 學府季隨機事件補測試（權重分布／屬性與心情上下限／舊存檔相容）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_4049",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
     "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
@@ -19875,6 +19881,12 @@
     "id": "doc_task_4061",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
     "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4064",
+    "path": "docs/tasks/PROG-2-11142_task.md",
+    "title": "PROG-2-11142 台詞中台離線退避與本機心情台詞",
     "category": "task"
   },
   {
@@ -19890,9 +19902,39 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4095",
+    "id": "doc_task_4094",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11137.md",
+    "title": "[PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4101",
+    "path": "docs/tasks/PROG-2-11130_task.md",
+    "title": "PROG-2-11130 戰場載入期間輸入閘門",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4102",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11119.md",
+    "title": "[PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4104",
+    "path": "docs/tasks/PROG-2-11120_task.md",
+    "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4108",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11123.md",
+    "title": "[PROG-2-11123] 單挑音效、入口鎖定原因、單挑戰報四語（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4121",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11127.md",
-    "title": "[PROG-2-11127] 虎符投入兵力規格改依品階（照程式 1200～1500）",
+    "title": "[PROG-2-11127] 虎符投入兵力規格改為實際扣兵值",
     "category": "task"
   }
 ]
