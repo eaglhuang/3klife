@@ -1411,7 +1411,7 @@ export class BattleUIBridge {
 
   /** 奧義 cut-in 結束後的出手頓幀：頻率與震動、白閃參數由 battle-juice.json 的 cast.ultRelease 決定（UltReleaseBeat）。 */
   private async _playUltReleaseBeat(): Promise<void> {
-    const beat = planUltReleaseBeat(getBattleJuice());
+    const beat = planUltReleaseBeat(getBattleJuice(), loadReduceMotionPref());
     this.ctx.unitRenderer?.playUltReleaseBeat(beat);
     if (beat.hitStopSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), beat.hitStopSec));
   }
