@@ -70,6 +70,11 @@ export class LordInteractionPanel extends Component {
         });
     }
 
+    /** 選完後顯示諸侯的反應台詞（沿用開場台詞欄）；沒有台詞就不動。 */
+    public showReaction(text: string | null): void {
+        if (this.openingLabel && text) this.openingLabel.string = text;
+    }
+
     /** 選完後把飄字依序往上飄出；lines 為空就不動作。 */
     public showFloatLines(lines: readonly FloatLine[]): void {
         const template = this.floatTextTemplate;

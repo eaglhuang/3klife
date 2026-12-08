@@ -106,9 +106,28 @@ export function lordTone(traits: LordTraits): 'bold' | 'cunning' | 'honest' | 'c
     return 'calm';
 }
 
-/** 開場台詞佔位鍵；F 子代理的台詞批次接入後替換內容即可。 */
+/** 開場台詞佔位鍵；台詞檔（LordLineService）取不到時的退回文字。 */
 export function openingLineKey(traits: LordTraits, variant: InteractionVariant): string {
     return `worldStage.lord.line.${lordTone(traits)}.${variant}`;
+}
+
+/** 台詞階段：開場、選了好選項（accept）、選了壞選項（reject）。 */
+export type LordLinePhase = 'opening' | 'accept' | 'reject';
+
+/** 取台詞：回傳 null 時呼叫端退回 i18n 佔位。由宿主綁定 LordLineService。 */
+export type LordLinePicker = (event: LordInteractionEvent, phase: LordLinePhase) => string | null;
+
+/**
+ * 選項好壞：各效果的正負號加總，負數為壞選項；沒有效果（知道了）或加總 ≥ 0 為好選項。
+ * 單位不同（金錢、糧草、關係）只看方向，不比大小。
+ */
+export function choiceTone(choice: Pick<InteractionChoice, 'effects'>): 'accept' | 'reject' {
+    let score = 0;
+    for (const e of choice.effects) {
+        if (e.delta > 0) score++;
+        else if (e.delta < 0) score--;
+    }
+    return score < 0 ? 'reject' : 'accept';
 }
 
 export const WORLD_STAGE_TITLE_KEY_PREFIX = 'worldStage.interaction.title.';
@@ -188,6 +207,8 @@ export class LordInteractionQueue {
 export interface ChoiceResult {
     table: FactionStatTable;
     lines: FloatLine[];
+    /** 諸侯對這個選項的反應台詞（accept 或 reject）；沒有台詞檔時為 null。 */
+    reaction: string | null;
     next: LordInteractionEvent | null;
 }
 
@@ -202,6 +223,7 @@ export class LordInteractionController {
     constructor(
         table: FactionStatTable,
         private readonly nameOf: (factionId: string) => string,
+        private readonly linePicker: LordLinePicker | null = null,
     ) {
         this.table = applyEffects(table, []);
     }
@@ -229,11 +251,14 @@ export class LordInteractionController {
 
     choose(choiceId: string): ChoiceResult | null {
         const choice = this.options.find((c) => c.id === choiceId);
-        if (!choice) return null;
+        const current = this.current;
+        if (!choice || !current) return null;
         this.table = applyEffects(this.table, choice.effects);
+        const reaction = this.linePicker ? this.linePicker(current, choiceTone(choice)) : null;
         return {
             table: this.table,
             lines: describeEffects(choice.effects, this.nameOf),
+            reaction,
             next: this.queue.advance(),
         };
     }
@@ -248,21 +273,23 @@ export interface InteractionView {
     options: { id: string; label: string }[];
 }
 
-/** 組出畫面資料；t 為翻譯函式（四語系），拿不到時回傳鍵本身。 */
+/** 組出畫面資料；t 為翻譯函式（四語系），拿不到時回傳鍵本身。開場台詞優先用 linePicker，取不到才退回 i18n 佔位。 */
 export function buildInteractionView(
     event: LordInteractionEvent,
     lord: LordProfile,
     t: (key: string) => string,
+    linePicker: LordLinePicker | null = null,
 ): InteractionView {
     const variant = resolveVariant(event);
     const portrait: InteractionView['portrait'] = lord.portraitPath
         ? { kind: 'avatar', path: lord.portraitPath }
         : { kind: 'color', color: lord.factionColor, surname: lord.surname };
+    const openingLine = linePicker ? linePicker(event, 'opening') : null;
     return {
         title: t(`${WORLD_STAGE_TITLE_KEY_PREFIX}${variant}`),
         lordName: lord.displayName,
         portrait,
-        opening: t(openingLineKey(lord.traits, variant)),
+        opening: openingLine ?? t(openingLineKey(lord.traits, variant)),
         body: t(event.headlineKey),
         options: normalizeChoices(event).map((c) => ({ id: c.id, label: t(c.labelKey) })),
     };
