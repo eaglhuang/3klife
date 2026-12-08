@@ -818,8 +818,16 @@ export class BattleUIBridge {
     if (result === 'ok') {
       this.appendLog(t('battle.support.activate.log', who, info?.name ?? ''));
       c.supportRow?.closeCard();
-    } else if (result === 'failed' || result === 'locked') {
+    } else if (result === 'failed') {
       c.deployRuntime?.showToast(t('battle.support.activate.failed'));
+    } else if (result === 'locked') {
+      c.deployRuntime?.showToast(t('battle.support.activate.locked'));
+    } else if (result === 'cooling') {
+      // 冷卻中：提示剩餘回合數；無剩餘（同回合已用同招）則給通用無法發動文案（PROG-2-11120）
+      const remaining = info?.cooldown?.remaining ?? 0;
+      c.deployRuntime?.showToast(remaining > 0
+        ? t('battle.support.activate.cooling', String(remaining))
+        : t('battle.support.activate.locked'));
     }
     this._syncSupportRow(this._lastSupportEnv);
   }

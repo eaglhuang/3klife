@@ -19920,7 +19920,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4106",
+    "id": "doc_task_4104",
+    "path": "docs/tasks/PROG-2-11120_task.md",
+    "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4111",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11133.md",
     "title": "[PROG-2-11133] 虎符投入兵力顯示改為實際扣兵值",
     "category": "task"
