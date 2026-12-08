@@ -4373,5 +4373,16 @@
   "battle.weather.night": "夜戰",
   "battle.weather.thunder": "雷暴",
   "battle.weather.snow": "雪天",
-  "battle.weather.sandstorm": "沙塵"
+  "battle.weather.sandstorm": "沙塵",
+  "ui.herowish.title": "年度願望",
+  "ui.herowish.intro": "{guide}：今年想達成哪一件事？三選一，定下就不能換，年底典禮驗收。",
+  "ui.herowish.optionTitle": "{title}｜{reward}",
+  "ui.herowish.reward": "達成獎勵 {silver} 銀兩",
+  "ui.herowish.reqCounterMin": "{label}：至少 {value}",
+  "ui.herowish.reqCounterMax": "{label}：不超過 {value}",
+  "ui.herowish.reqRankMax": "{label}：前 {value} 名",
+  "ui.herowish.reqJoin": "、",
+  "ui.herowish.picked": "今年的願望定下了：{title}。",
+  "ui.herowish.alreadyPicked": "今年的願望已經定下，不能再換。",
+  "ui.herowish.invalidChoice": "沒有這個選項。"
 }
