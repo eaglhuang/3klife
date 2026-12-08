@@ -26,7 +26,7 @@ import {
     CUTIN_BUST_TILT_DEG,
 } from '../assets/scripts/shared/cutin/cutinSupport';
 import { createCutinPlayer, validateConfig, type CutinConfig } from '../assets/scripts/shared/cutin/cutinCore';
-import { BATTLE_PAUSE_SCALE, isBattlePaused, setBattlePaused, setBattleTimeScale, setTimeScale, type Tickable } from '../assets/scripts/battle/views/BattleTimeScale';
+import { BATTLE_PAUSE_SCALE, isBattlePaused, setBattlePaused, setBattleTimeScale, setTimeScale, type Tickable } from '../assets/scripts/core/systems/BattleTimeScale';
 import { TestSuite, assert } from './TestRunner';
 
 const DATA_DIR = path.resolve(__dirname, '../assets/resources/data/ult-cutin');
