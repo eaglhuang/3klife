@@ -19828,5 +19828,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11108.md",
     "title": "[PROG-2-11108] 戰場玩家可見文字 i18n 第五批",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4033",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11106.md",
+    "title": "PROG-2-11106 戰場音效音量修正（程式與資料層）",
+    "category": "task"
   }
 ]

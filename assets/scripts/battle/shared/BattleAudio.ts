@@ -2,6 +2,7 @@
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { TroopType } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
 import {
@@ -215,7 +216,9 @@ export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCatego
   [BATTLE_AUDIO_CUE.unitMove]: 'footstep',
 };
 
-export function playBattleAudio(cue: BattleAudioCue, volume = 1.0): void {
+/** 沒傳音量時先查 data/sfx-volume.json 的 cue 表（PROG-2-11106），沒列才用 1.0。 */
+export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
+  const volume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
   const clipName = BATTLE_AUDIO_CLIP_MAP[cue];
   if (!clipName) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleAudio] 音效 cue 缺少 clip 對應 cue=${cue}`);

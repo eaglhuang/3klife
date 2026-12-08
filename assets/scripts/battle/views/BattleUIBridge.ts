@@ -661,7 +661,8 @@ export class BattleUIBridge {
   public playTurnBanner(faction: Faction): void {
     playTurnBannerOn(this.ctx.deployRuntime, faction);
     // 回合切換音效（PROG-2-9357）：換邊時才有橫幅，音效跟著橫幅走，我方／敵方各一聲
-    playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, 0.6);
+    // 敵方音量改由 sfx-volume.json 的 cue 表決定（PROG-2-11106）；我方維持 0.6
+    playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
   public appendLog(text: string): void {
