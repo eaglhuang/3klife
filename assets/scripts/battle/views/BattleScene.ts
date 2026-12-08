@@ -408,9 +408,9 @@ export class BattleScene extends Component {
       // 開場就顯示軍勢／糧草資源列與卡面費用章（doc_spec_1341）
       this.battleUIBridge.refreshResourceViews();
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
-      // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才定案第一回合的敵軍出兵
+      // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才推估第一回合
       if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
-      this.ctrl.planEnemyDeploy();
+      this.ctrl.publishEnemyIntent();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
         getBattleParams: () => this._battleParams,

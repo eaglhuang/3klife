@@ -2,7 +2,7 @@
 /**
  * EnemyIntentView — 戰中「敵方下一手預告」小條（唯讀提示，不收觸控）
  *
- * 只在戰場內、敵軍本回合出兵定案後顯示；敵軍出兵或戰鬥結束就收起。視野受限的關卡不預告。
+ * 只在戰場內、我方回合顯示推估（我方部署後依新局面重估）；敵軍出兵或戰鬥結束就收起。視野受限的關卡不預告。
  * 節點只建一次、之後重用；位置與色票在 data/enemy-intent.json。
  *
  * Unity 對照：HUD 上一個訂閱事件的小 Banner Presenter。
@@ -36,7 +36,10 @@ export class EnemyIntentView {
     ) {
         const events = services().event;
         this._unsubscribes.push(
-            events.on(EVENT_NAMES.EnemyDeployPlanned, (data: { turn: number; lanes: readonly number[] } | null) => {
+            events.on(EVENT_NAMES.UnitDeployed, (data: { faction?: Faction }) => {
+                if (this._planned && data?.faction === Faction.Player) this._getCtrl()?.publishEnemyIntent();
+            }),
+            events.on(EVENT_NAMES.EnemyIntentChanged, (data: { turn: number; lanes: readonly number[] } | null) => {
                 this._planned = data;
                 if (!data) this._loggedTurn = 0;
                 this._render();

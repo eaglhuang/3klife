@@ -1,12 +1,10 @@
 /**
  * EnemyIntentForecast.test.ts — 敵方下一手預告（PROG-2-11205）
  *
- * 分段準度、研判文字，以及「我方回合開始定案、敵方回合照案出兵」接進真實回合流程。
+ * 分段準度、研判文字，以及預告只是推估、完全不影響敵軍決策。
  */
-import { EVENT_NAMES, Faction, GAME_CONFIG, TroopType } from '../assets/scripts/core/config/Constants';
+import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
-import { EnemyAI } from '../assets/scripts/battle/controllers/EnemyAI';
-import { BattleState } from '../assets/scripts/battle/models/BattleState';
 import {
     DEFAULT_ENEMY_INTENT_CONFIG,
     enemyIntentText,
@@ -47,12 +45,34 @@ function battle(tutorial = false): { ctrl: BattleController; events: Payload[]; 
     ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
     ctrl.tutorialBattle = tutorial;
     const events: Payload[] = [];
-    const off = services().event.on(EVENT_NAMES.EnemyDeployPlanned, (data: Payload) => { events.push(data); });
+    const off = services().event.on(EVENT_NAMES.EnemyIntentChanged, (data: Payload) => { events.push(data); });
     return { ctrl, events, off };
 }
 
-function enemyLanes(ctrl: BattleController): number[] {
-    return Array.from(ctrl.state.units.values()).filter((u) => u.faction === Faction.Enemy).map((u) => u.lane).sort();
+/** 跑數回合，回傳每回合敵軍清單與存檔亂數源的取用次數；withIntent=false 時整個關掉預告 */
+function playEnemyTurns(withIntent: boolean): { log: string[]; draws: number } {
+    services().initialize();
+    let seed = 7;
+    let draws = 0;
+    services().session.setRandomSource(() => {
+        draws++;
+        return (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    });
+    const ctrl = new BattleController();
+    ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy), undefined, undefined, undefined, 'normal', 2);
+    if (!withIntent) ctrl.publishEnemyIntent = () => null;
+    ctrl.placeGeneralOnBoard(2, 2);
+    const log: string[] = [];
+    for (let turn = 0; turn < 6; turn++) {
+        for (let i = 0; i < 3; i++) ctrl.publishEnemyIntent();
+        ctrl.resolvePlayerTurn();
+        ctrl.resolveEnemyTurn();
+        log.push(Array.from(ctrl.state.units.values())
+            .filter((u) => u.faction === Faction.Enemy)
+            .map((u) => `${u.type}@${u.lane},${u.depth}`).sort().join(';'));
+        ctrl.finalizeEnemyTurn();
+    }
+    return { log, draws };
 }
 
 export function createEnemyIntentForecastSuite(): TestSuite {
@@ -90,36 +110,31 @@ export function createEnemyIntentForecastSuite(): TestSuite {
         assert.equals(config.basic.minInt, 40);
         assert.equals(config.basic.accuracy, DEFAULT_ENEMY_INTENT_CONFIG.basic.accuracy);
         assert.equals(enemyIntentText({ band: 'basic', lanes: [3] }, '軍師'), '軍師：敵軍下回合可能走第 4 路（只是猜測）');
+        assert.isTrue(enemyIntentText({ band: 'master', lanes: [0] }, '軍師').includes('可能'));
     });
 
-    suite.test('定案後敵方回合照案出兵，收尾自動定案下一回合', () => {
+    suite.test('有預告與沒預告：敵軍每回合決策與亂數取用完全相同', () => {
+        const shown = playEnemyTurns(true);
+        const hidden = playEnemyTurns(false);
+        assert.isTrue(shown.log.some((line) => line.length > 0));
+        assert.equals(hidden.log.join('|'), shown.log.join('|'));
+        assert.equals(hidden.draws, shown.draws);
+    });
+
+    suite.test('我方回合發出推估，敵軍出兵時收起，下一回合重發', () => {
         const { ctrl, events, off } = battle();
-        const planned = ctrl.planEnemyDeploy()!.map((d) => d.lane).sort();
-        assert.isTrue(planned.length > 0);
-        assert.equals(ctrl.planEnemyDeploy()!.map((d) => d.lane).sort().join(), planned.join());
+        assert.isTrue(ctrl.publishEnemyIntent()!.length > 0);
         ctrl.resolvePlayerTurn();
         ctrl.resolveEnemyTurn();
-        assert.equals(enemyLanes(ctrl).join(), planned.join());
         assert.equals(events[events.length - 1], null);
         ctrl.finalizeEnemyTurn();
         assert.equals(events[events.length - 1]?.turn, 2);
         off();
     });
 
-    suite.test('定案的部署格被占時改派別路，不少出兵', () => {
-        services().initialize();
-        const state = new BattleState();
-        state.reset(general('p', Faction.Player), general('e', Faction.Enemy));
-        const depth = GAME_CONFIG.GRID_DEPTH - 1;
-        state.getCell(2, depth)!.occupantId = 'blocker';
-        const settled = new EnemyAI(() => 0).settleDeploy(state, [{ type: TroopType.Infantry, lane: 2 }], 1000, 1);
-        assert.equals(settled.length, 1);
-        assert.isTrue(settled[0].lane !== 2);
-    });
-
-    suite.test('教學戰不預先定案', () => {
+    suite.test('教學戰不預告', () => {
         const { ctrl, events, off } = battle(true);
-        assert.equals(ctrl.planEnemyDeploy(), null);
+        assert.equals(ctrl.publishEnemyIntent(), null);
         assert.equals(events.length, 0);
         off();
     });

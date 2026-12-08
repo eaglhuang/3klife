@@ -2,8 +2,8 @@
 /**
  * EnemyIntentForecast — 敵方下一手預告（純邏輯，不依賴 cc）
  *
- * 輸入是敵軍已定案的出兵路線，依軍師智力分段決定「看得多準」：每一路各擲一次，沒看準就換成另一路。
- * 擲骰只由「場次鹽值、回合、定案路線」推出，不吃存檔亂數源（不影響戰鬥結果），同一回合重畫結果不變；
+ * 輸入是依當下局面推估的敵軍出兵路線（敵軍可臨時改手），依軍師智力分段決定「看得多準」：每一路各擲一次，沒看準就換成另一路。
+ * 擲骰只由「場次鹽值、回合、推估路線」推出，不吃存檔亂數源（不影響戰鬥結果），同一回合重畫結果不變；
  * 同一組輸入下智力越高，看準的路只會多不會少。
  *
  * Unity 對照：像把 AI 的 Intent 資料經過一層 Perception Filter 再給 HUD。
@@ -87,7 +87,7 @@ export function pickEnemyIntentAdvisor(candidates: ReadonlyArray<EnemyIntentAdvi
 }
 
 export interface EnemyIntentInput {
-    /** 敵軍已定案的出兵路線（0 起算） */
+    /** 依當下局面推估的敵軍出兵路線（0 起算） */
     plannedLanes: readonly number[];
     /** 看走眼時可能誤報的路線（0 起算），通常是敵方後排還空著的路 */
     candidateLanes: readonly number[];
@@ -138,9 +138,9 @@ export function forecastEnemyLanes(input: EnemyIntentInput, config: EnemyIntentC
 /** 預告文字（路線以 1 起算） */
 export function enemyIntentText(forecast: EnemyIntentForecast, advisorName: string, tr: BattleLabelTranslate = identityTranslate): string {
     if (forecast.band === 'blind') return tr('battle.intent.blind', '{0}：看不透敵軍的下一步', advisorName);
-    if (forecast.lanes.length === 0) return tr('battle.intent.none', '{0}：敵軍下回合似乎不增兵', advisorName);
+    if (forecast.lanes.length === 0) return tr('battle.intent.none', '{0}：敵軍下回合可能不增兵', advisorName);
     const names = forecast.lanes.map((lane) => tr('battle.lane.label', '第 {0} 路', lane + 1)).join(tr('battle.lane.join', '、'));
-    if (forecast.band === 'master') return tr('battle.intent.master', '{0}：敵軍下回合要走{1}（把握很高）', advisorName, names);
-    if (forecast.band === 'advanced') return tr('battle.intent.advanced', '{0}：敵軍下回合多半走{1}（把握不低）', advisorName, names);
+    if (forecast.band === 'master') return tr('battle.intent.master', '{0}：敵軍下回合可能走{1}（把握很高，仍可能改手）', advisorName, names);
+    if (forecast.band === 'advanced') return tr('battle.intent.advanced', '{0}：敵軍下回合可能走{1}（把握不低）', advisorName, names);
     return tr('battle.intent.basic', '{0}：敵軍下回合可能走{1}（只是猜測）', advisorName, names);
 }

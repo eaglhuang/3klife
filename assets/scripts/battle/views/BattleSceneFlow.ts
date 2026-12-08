@@ -154,8 +154,8 @@ export class BattleSceneFlow {
     }
     this.presentSceneGambitFeedback();
     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
-    // 敵方下一手預告（PROG-2-11205）：再戰的第一回合同樣先定案
-    ctrl.planEnemyDeploy();
+    // 敵方下一手預告（PROG-2-11205）：再戰的第一回合同樣推估一次
+    ctrl.publishEnemyIntent();
 
     this.ctx.refreshBattleViews();
     return true;
