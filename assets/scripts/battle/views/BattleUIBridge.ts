@@ -235,7 +235,7 @@ function generalSideLabelOf(faction: Faction): string {
   return faction === Faction.Player ? hlTranslate('battle.log.general_player', '我方主將') : hlTranslate('battle.log.general_enemy', '敵方主將');
 }
 
-export const RETREAT_LOG_LINE = '我軍鳴金收兵，撤出戰場';
+export const retreatLogLine = (): string => hlTranslate('battle.retreat.log', '我軍鳴金收兵，撤出戰場');
 
 /** 沒有交鋒動畫時，逐招跳傷害的總時間上限（秒）與單招間隔上下限 */
 /** PROG-2-10021：受擊音選檔／節流狀態（全場共用） */
@@ -1775,7 +1775,7 @@ export class BattleUIBridge {
       enemyDeploys: stats.enemyDeploys,
       playerGeneralStats: statSum(Faction.Player),
       enemyGeneralStats: statSum(Faction.Enemy),
-    });
+    }, hlTranslate);
   }
 
   /** 設定面板確認撤退（PROG-2-1890）：判定我方戰敗，走既有 BattleEnded → 結算彈窗流程 */
@@ -1793,8 +1793,8 @@ export class BattleUIBridge {
       return;
     }
     // 撤退要在戰報與 Toast 說清楚「是我方主動退」，否則玩家只看到戰敗結算會誤以為遊戲壞掉
-    this.appendLog(RETREAT_LOG_LINE);
-    services().event.emit(EVENT_NAMES.ShowToast, { text: RETREAT_LOG_LINE });
+    this.appendLog(retreatLogLine());
+    services().event.emit(EVENT_NAMES.ShowToast, { text: retreatLogLine() });
     this.ctx.ctrl?.retreatBattle();
   }
 
@@ -1959,13 +1959,15 @@ export class BattleUIBridge {
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗', error); }
     // 回合用盡而獲勝（教學戰）：補一行說明，免得玩家不知道為什麼突然贏了
     // 依戰果判定（PROG-2-9423）：寫出雙方戰果百分比，玩家才知道差多少
-    if (data.timeUpVerdict) details.unshift(timeUpVerdictLine(data.timeUpVerdict, services().battle.getTimeUpJudgement()));
-    else if (data.timeUp === true && data.result === 'player-win') details.unshift('敵軍久攻不下，鳴金退兵。');
+    if (data.timeUpVerdict) details.unshift(timeUpVerdictLine(data.timeUpVerdict, services().battle.getTimeUpJudgement(), hlTranslate));
+    else if (data.timeUp === true && data.result === 'player-win') {
+      details.unshift(`${hlTranslate('battle.timeup.enemy_head', '敵軍久攻不下')}：${hlTranslate('battle.timeup.enemy_body', '鳴金退兵。')}`);
+    }
     // 軍師敗因診斷（PROG-2-9712）：放在明細最前面，並給結算窗「下一步建議」按鈕
     const diagnosis = this._diagnoseDefeat(data);
     this._defeatAdvice = diagnosis[0] ?? null;
-    details.unshift(...defeatDiagnosisLines(diagnosis));
-    c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice) : null);
+    details.unshift(...defeatDiagnosisLines(diagnosis, hlTranslate));
+    c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice, hlTranslate) : null);
     c.resultPopup?.setAmiCard?.(this._buildAmiDefeatCard(data));
     this._freeRetryActive = false;
     this._defeatStats = BattleUIBridge._emptyDefeatStats();
@@ -1975,7 +1977,7 @@ export class BattleUIBridge {
     const outcome = data.result === 'player-win' ? 'victory' : data.result === 'enemy-win' ? 'defeat' : 'stalemate';
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
     c.resultPopup?.setRelief?.(relief);
-    c.resultPopup?.setHighlights?.(buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null));
+    c.resultPopup?.setHighlights?.(buildBattleHighlights(this.highlights, this._lastPerformance, outcome, data.retreated === true, hlTranslate, relief !== null, data.cause === 'time-up'));
     this.highlights.reset();
     const popup = c.resultPopup;
     const generalId = c.pg?.id;
