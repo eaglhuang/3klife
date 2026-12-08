@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4174
+doc_id: doc_task_4193
 id: PROG-2-11204
 title: 每場 2～3 個小戰功目標（開戰看得到、結算逐項打勾）
 status: done
@@ -28,3 +28,4 @@ started_at: 2026-12-08T18:10:00+08:00
 ## notes
 - 2026-12-08 | in-progress | 開卡上鎖
 - 2026-12-08 | 狀態: done（草稿 PR；實跑待做） | 驗證: tsc 0 錯；run-cli ALL PASS 12121（3 skipped）；compute-gate standard | 變更: BattleFeats、BattleFeatsDirector、BattleFeatsPanel、BattleUIBridge 接線、兩個賞銀套件、四語系 | 阻塞: 版面位置與觸控尚未實跑看圖
+- 2026-12-08 | 狀態: done | 驗證: tsc、完整單元測試、compute-gate standard 重跑 | 變更: 覆查修正，主將出陣不計入部署數與兵種數；併最新 master | 阻塞: 版面尚未實跑看圖
