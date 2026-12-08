@@ -6,7 +6,9 @@
  * LifeSkillPracticeEngine，經驗寫回走 GameSession.applyLifeSkillPractice。這裡只負責：
  *  - 三個頁面：選項（pick）、練習中（playing）、結算（result）；節點一次建好，切頁只改 active；
  *  - 版面以父節點比例（0～1）定位，不寫死像素，保留日後直式／橫式覆寫的空間；
- *  - 文字全走 i18n key（t 由外部注入）。
+ *  - 文字全走 i18n key（t 由外部注入）；
+ *  - 武將台詞泡泡（PROG-2-11199）：開始說 start、結果好說 good、失敗或閒置說 fail_or_idle；
+ *    台詞檔只在這項練習開始時載入、面板關閉時釋放（core/dialogue/LifeSkillLineService）。
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
@@ -23,6 +25,7 @@ import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
 import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
+import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -38,6 +41,8 @@ const C_TENSION = new Color(230, 110, 90, 255);
 const C_TEXT = new Color(255, 255, 255, 255);
 const C_SUB = new Color(190, 200, 220, 255);
 const C_GOLD = new Color(255, 214, 120, 255);
+const C_BUBBLE = new Color(255, 244, 214, 255);
+const C_BUBBLE_TEXT = new Color(40, 30, 24, 255);
 
 const PRACTICE_CFG: LifeSkillPracticeConfig = parseLifeSkillPracticeConfig(practiceJson as unknown);
 
@@ -87,6 +92,11 @@ export class LifeSkillPracticePanel extends Component {
     private resultToNextLb!: Label;
     private pickSmithLb!: Label;
     private pickFishLb!: Label;
+    private bubbleBox!: Node;
+    private bubbleLb!: Label;
+    /** 目前已載入台詞檔的技能（面板關閉時要離開）；loadSeq 用來丟掉過期的非同步載入 */
+    private lineSkill: PracticeGameId | null = null;
+    private loadSeq = 0;
     /** 「關閉」鈕的文字（選項頁與結算頁各一個） */
     private readonly closeLbs: Label[] = [];
 
@@ -155,6 +165,9 @@ export class LifeSkillPracticePanel extends Component {
         const panel = makeBox(this.node, 'Panel', C_PANEL);
         this.place(panel, 0.2, 0.18, 0.6, 0.64);
 
+        this.bubbleBox = makeBox(panel, 'LineBubble', C_BUBBLE);
+        this.bubbleLb = makeLabel(this.bubbleBox, 'Text', 24, C_BUBBLE_TEXT);
+        this.bubbleBox.active = false;
         this.titleLb = this.text(panel, 'Title', 0.03, 0.86, 0.66, 0.1, 34, C_GOLD);
         this.timerLb = this.text(panel, 'Timer', 0.72, 0.9, 0.24, 0.06, 26, C_SUB);
 
@@ -208,12 +221,56 @@ export class LifeSkillPracticePanel extends Component {
         }
         if (p !== 'playing') this.timerLb.string = '';
         if (p === 'pick') {
+            this.bubbleBox.active = false;
             this.titleLb.string = this.t('life.practice.title');
             this.pickSmithLb.string = this.t('life.practice.smithing.name');
             this.pickFishLb.string = this.t('life.practice.fishing.name');
             this.refreshQuota();
         }
         for (const lb of this.closeLbs) lb.string = this.t('life.practice.close');
+    }
+
+    /** 台詞來源（掛在共用台詞系統底下） */
+    private lineSource() {
+        return services().dialogue.lifeSkillLineSource(() => services().i18n.currentLocale);
+    }
+
+    /** 開始練習：載入該技能台詞檔，載入完說 start 句（期間若換技能或面板已關，丟掉結果） */
+    private enterLines(game: PracticeGameId): void {
+        this.leaveLines();
+        const seq = ++this.loadSeq;
+        const src = this.lineSource();
+        void src.enter(game).then(() => {
+            if (seq !== this.loadSeq || !this.node.isValid) { src.leave(game); return; }
+            this.lineSkill = game;
+            this.sayLine('start');
+        });
+    }
+
+    private leaveLines(): void {
+        this.loadSeq += 1;
+        if (this.lineSkill) this.lineSource().leave(this.lineSkill);
+        this.lineSkill = null;
+    }
+
+    /** 說一句台詞：結算頁泡泡放在關閉鈕上方，其餘頁放在提示文字下方 */
+    private sayLine(kind: LifeSkillLineKind): void {
+        const game = this.lineSkill;
+        if (!game) return;
+        const text = this.lineSource().lineFor(this.generalId, game, kind);
+        if (!text) { this.bubbleBox.active = false; return; }
+        if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
+        else this.place(this.bubbleBox, 0.05, 0.66, 0.9, 0.08);
+        const ui = this.bubbleBox.getComponent(UITransform)!;
+        const lbUi = this.bubbleLb.node.getComponent(UITransform)!;
+        placeBox(this.bubbleLb.node, 0, 0, ui.width, ui.height);
+        fitLabel(this.bubbleLb, lbUi.width, lbUi.height, 12);
+        this.bubbleLb.string = text;
+        this.bubbleBox.active = true;
+    }
+
+    protected onDestroy(): void {
+        this.leaveLines();
     }
 
     /** 本季剩餘次數顯示（換季即自動歸零，見 LifeSkillPracticeQuota） */
@@ -233,6 +290,7 @@ export class LifeSkillPracticePanel extends Component {
             return;
         }
         this.state = startPracticeRound(newPracticeRound(), game);
+        this.enterLines(game);
         this.settled = false;
         this.titleLb.string = this.t(`life.practice.${game}.name`);
         this.hintLb.string = this.t(`life.practice.${game}.hint`);
@@ -290,6 +348,7 @@ export class LifeSkillPracticePanel extends Component {
         const session = services().session;
         const out = session.applyLifeSkillPractice(this.generalId, result.game, result);
         this.showResult(result.outcome, out);
+        this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle');
     }
 
     /**

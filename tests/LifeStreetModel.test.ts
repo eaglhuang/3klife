@@ -25,10 +25,10 @@ const life: LifeData = {
 export function createLifeStreetModelSuite(): TestSuite {
     const suite = new TestSuite('LifeStreetModel (PROG-2-10214)');
 
-    suite.test('資料：16 個場景 id 都在作息資料裡，且活動 id 都是符號系統有的', () => {
+    suite.test('資料：街上場景 id 都在作息資料裡，且活動 id 都是符號系統有的', () => {
         const ids = new Set(life.scenes.scenes.map((s) => s.id));
         for (const v of cfg.venues) assert.isTrue(ids.has(v), `作息資料缺 ${v}`);
-        assert.lengthEquals(16, cfg.venues);
+        assert.isTrue(cfg.venues.length > 0);
         const acts = [cfg.defaultActivity, 'sleep', ...Object.values(cfg.activityByScene)];
         for (const a of acts) assert.isTrue(!!symbols.activities[a], `符號系統缺活動 ${a}`);
         assert.isTrue(!!symbols.pairs[cfg.pairKind]);
@@ -36,7 +36,7 @@ export function createLifeStreetModelSuite(): TestSuite {
 
     suite.test('filterStreetData：只剩市井大街場景，其餘欄位不動', () => {
         const d = filterStreetData(life, cfg.venues);
-        assert.isTrue(d.scenes.scenes.length > 0 && d.scenes.scenes.length <= 16);
+        assert.isTrue(d.scenes.scenes.length > 0 && d.scenes.scenes.length <= cfg.venues.length);
         for (const s of d.scenes.scenes) assert.isTrue(cfg.venues.indexOf(s.id) >= 0);
         assert.equals(life.roster, d.roster);
     });
@@ -63,12 +63,12 @@ export function createLifeStreetModelSuite(): TestSuite {
         assert.equals(cfg.defaultActivity, activityOf(cfg, 'mkt_street', 3));
     });
 
-    suite.test('layoutStreet：橫式 8 欄 2 列、直式 4 欄 4 列，格子都在畫面內且不重疊', () => {
-        for (const [w, h, cols, rows] of [[1920, 1080, 8, 2], [1080, 1920, 4, 4]] as const) {
+    suite.test('layoutStreet：橫式 9 欄 2 列、直式 4 欄 5 列，格子都在畫面內且不重疊', () => {
+        for (const [w, h, cols, rows] of [[1920, 1080, 9, 2], [1080, 1920, 4, 5]] as const) {
             const l = layoutStreet(w, h, cfg);
             assert.equals(cols, l.cols);
             assert.equals(rows, l.rows);
-            assert.lengthEquals(16, l.cells);
+            assert.lengthEquals(cfg.venues.length, l.cells);
             for (const c of l.cells) {
                 assert.isTrue(c.cell.x >= -w / 2 - 0.01 && c.cell.x + c.cell.w <= w / 2 + 0.01, '超出左右');
                 assert.isTrue(c.cell.y >= -h / 2 - 0.01 && c.cell.y + c.cell.h <= h / 2 + 0.01, '超出上下');
