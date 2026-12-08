@@ -10,6 +10,7 @@ import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, academyP
 import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
+import { MENTOR_RESONANCE_HINT_KEY, resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 
 export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
@@ -138,6 +139,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.lobby.frozen_toast": "學府修業中，外界時間靜止",
     "ui.academy.flow.lobby.menu": "學府",
     "ui.academy.flow.lobby.menu_resume": "學府修業中",
+    'ui.academy.friendship_ready': '師承共鳴！本回合訓練加成 {0}%',
     'ui.stat.str': '武力',
     'ui.stat.lea': '統率',
     'ui.stat.int': '智力',
@@ -423,6 +425,12 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcInterrupt: true,
         btnAcRest: idle && !blockedByGimmick,
     };
+    // 師承共鳴光暈（PROG-2-11161）：只在訓練結算畫面顯示，判定走 resolveMentorResonanceGlow
+    const glowEffect = vm.mode === 'settling' ? s.lastTrainMentorEffect : null;
+    const glowOn = resolveMentorResonanceGlow(glowEffect);
+    actives.acGlowHint = glowOn.visible;
+    texts.acGlowHint = glowOn.visible ? academyTextOf(lookup, glowOn.hintKey ?? MENTOR_RESONANCE_HINT_KEY, glowOn.bonusPct) : '';
+    for (const k of ACADEMY_STAT_KEYS) actives[`acGlow_${k}`] = resolveMentorResonanceGlow(glowEffect, k).visible;
     const fills: Record<string, number> = { acEnergyFill: energyMax > 0 ? s.energy / energyMax : 0 };
 
     const bias = ACADEMY_STAT_BIAS_PCT[s.academyId];

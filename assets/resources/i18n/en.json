@@ -1187,6 +1187,7 @@
   "ui.academy.flow.sess.mentors": "Mentors: {0}",
   "ui.academy.flow.sess.mentor_entry": "{0} bond {1}/{2}",
   "ui.academy.flow.sess.mentors_none": "Mentors: none",
+  "ui.academy.friendship_ready": "Mentor resonance! Training bonus this turn: {0}%.",
   "ui.academy.flow.sess.log_empty": "Choose to train or rest.",
   "ui.academy.flow.sess.blocked": "Finish the debate or event before training or resting.",
   "ui.academy.flow.sess.err.action": "Action failed: {0}",

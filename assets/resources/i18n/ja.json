@@ -1177,6 +1177,7 @@
   "ui.academy.flow.sess.mentors": "教官：{0}",
   "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
   "ui.academy.flow.sess.mentors_none": "教官：なし",
+  "ui.academy.friendship_ready": "師承共鳴！今回の訓練ボーナス {0}%",
   "ui.academy.flow.sess.log_empty": "訓練か休息を選んでください",
   "ui.academy.flow.sess.blocked": "清談またはイベントを終えるまで訓練・休息はできません",
   "ui.academy.flow.sess.err.action": "操作に失敗：{0}",

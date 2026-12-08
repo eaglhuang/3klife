@@ -463,6 +463,27 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
     });
 
+    suite.test('師承共鳴光暈（PROG-2-11161）：結算且 resonance 為真才顯示對應格光暈與提示條，其餘一律隱藏', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        const mk = (mode: 'idle' | 'settling') => sessionView({ snapshot: snap, childName: '少主', mode, settle: null, notice: '', pickedCards: [] });
+        snap.lastTrainMentorEffect = { generalId: 'g', name: '測試教官', position: 'int', bondGain: 5, bondAfter: 50, resonance: true, bonusPct: 165 } as never;
+        const on = mk('settling');
+        assert.isTrue(on.actives.acGlowHint, '共鳴結算應顯示提示條');
+        assert.isTrue(on.actives.acGlow_int, '共鳴格應亮');
+        assert.isFalse(on.actives.acGlow_str, '其他格不亮');
+        assert.isTrue(on.texts.acGlowHint.indexOf('165') >= 0, '提示條帶加成百分比');
+        assert.isFalse(mk('idle').actives.acGlowHint, '非結算畫面隱藏');
+        (snap.lastTrainMentorEffect as { resonance: boolean }).resonance = false;
+        const off = mk('settling');
+        assert.isFalse(off.actives.acGlowHint, '未共鳴隱藏提示條');
+        assert.isFalse(off.actives.acGlow_int, '未共鳴隱藏光暈');
+        snap.lastTrainMentorEffect = null;
+        assert.isFalse(mk('settling').actives.acGlowHint, '無教官現身隱藏');
+    });
+
     suite.test('季事件打斷點：借用 A／B 按鈕二選一，顯示事件名與兩個選項，並顯示心情數值', async () => {
         const h = await harness();
         await h.ctrl.openEnroll();

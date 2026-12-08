@@ -215,6 +215,19 @@
                 "width": 180
               },
               {
+                "type": "panel",
+                "name": "AcGlow_str",
+                "id": "acGlow_str",
+                "active": false,
+                "widget": {
+                  "top": 62,
+                  "left": -6
+                },
+                "width": 192,
+                "height": 68,
+                "skinSlot": "nurture.glow.mentor"
+              },
+              {
                 "type": "button",
                 "name": "AcTrain_str",
                 "id": "btnAcTrain_str",
@@ -263,6 +276,19 @@
                 "height": 24,
                 "styleSlot": "nurture.label.meta",
                 "width": 180
+              },
+              {
+                "type": "panel",
+                "name": "AcGlow_lea",
+                "id": "acGlow_lea",
+                "active": false,
+                "widget": {
+                  "top": 62,
+                  "left": 186
+                },
+                "width": 192,
+                "height": 68,
+                "skinSlot": "nurture.glow.mentor"
               },
               {
                 "type": "button",
@@ -315,6 +341,19 @@
                 "width": 180
               },
               {
+                "type": "panel",
+                "name": "AcGlow_int",
+                "id": "acGlow_int",
+                "active": false,
+                "widget": {
+                  "top": 62,
+                  "left": 378
+                },
+                "width": 192,
+                "height": 68,
+                "skinSlot": "nurture.glow.mentor"
+              },
+              {
                 "type": "button",
                 "name": "AcTrain_int",
                 "id": "btnAcTrain_int",
@@ -365,6 +404,19 @@
                 "width": 180
               },
               {
+                "type": "panel",
+                "name": "AcGlow_pol",
+                "id": "acGlow_pol",
+                "active": false,
+                "widget": {
+                  "top": 62,
+                  "left": 570
+                },
+                "width": 192,
+                "height": 68,
+                "skinSlot": "nurture.glow.mentor"
+              },
+              {
                 "type": "button",
                 "name": "AcTrain_pol",
                 "id": "btnAcTrain_pol",
@@ -413,6 +465,19 @@
                 "height": 24,
                 "styleSlot": "nurture.label.meta",
                 "width": 180
+              },
+              {
+                "type": "panel",
+                "name": "AcGlow_cha",
+                "id": "acGlow_cha",
+                "active": false,
+                "widget": {
+                  "top": 62,
+                  "left": 762
+                },
+                "width": 192,
+                "height": 68,
+                "skinSlot": "nurture.glow.mentor"
               },
               {
                 "type": "button",
@@ -801,6 +866,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "label",
+            "name": "AcGlowHint",
+            "id": "acGlowHint",
+            "active": false,
+            "widget": {
+              "top": 552,
+              "left": 32,
+              "right": 32
+            },
+            "height": 32,
+            "styleSlot": "nurture.label.hint"
           },
           {
             "type": "label",
