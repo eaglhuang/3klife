@@ -13618,6 +13618,19 @@
             "version": "0002",
             "file": "standing/zhao_e__趙娥__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/zhao_e__趙娥__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "AB35F7C102CC6E458B4F04F66FC31C92E7CA07DF60AF58C9E0B50D76DECE6933",
+            "canvas": "1024x1536 RGBA",
+            "source": "standing/zhao_e__趙娥__standing_0002.png",
+            "method": "Image generation using the integrated Zhao E standing and approved bust as identity/costume references.",
+            "palette": "red-brown, charcoal, ivory and restrained gold",
+            "weapon": "single-edged dao",
+            "qc": "Transparent RGBA; full head, hands, weapon and boots visible; head centered; 256px thumbnail checked; dao axis checked with a thin line.",
+            "note": "Review candidate only; existing activeVersion remains unchanged pending PM approval."
           }
         ],
         "activeVersion": "0002"
@@ -13644,6 +13657,22 @@
               220
             ],
             "note": "Direct geometric crop from bust; full face and head shape retained, shoulder line included."
+          },
+          {
+            "version": "0004",
+            "file": "avatars/zhao_e__趙娥__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "5A6100A9FE3477C7DA1AC7C39F8580EB4DEF382422A5359E6F4113D7812D26E5",
+            "canvas": "350x350 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0003.png",
+            "cropBox": [
+              337,
+              0,
+              687,
+              350
+            ],
+            "method": "Geometric crop only; no redraw.",
+            "note": "由站姿原圖裁切，完整頭髮與肩線保留，無武器；頭部尺寸與水平中心以 256px 縮圖檢查；待 PM 審核。"
           }
         ],
         "activeVersion": "0003"
@@ -13703,6 +13732,18 @@
             "poseCode": "短刀前探",
             "sourceStanding": "standing/zhao_e__趙娥__standing_0002.png",
             "note": "依使用者要求改為短刀；手指實握刀柄，刀刃自護手延伸，手腕與前臂自然對齊。保留趙娥赤棕戰衣、深色護甲與原有角色辨識。候選待審。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/zhao_e__趙娥__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "4121ADE33E0076A145E5FCC17ED94820E5189A93307A6489ADD65551DA394EED",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "dao",
+            "poseLabel": "踏步斜向反斬",
+            "gaze": "focused, slightly off-camera",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0003.png",
+            "note": "依新版站姿保持臉、髮型與服裝識別；全身動作候選，透明底，刀軸縮圖檢查通過；待 PM 審核。"
           }
         ]
       },
@@ -13722,6 +13763,22 @@
               400
             ],
             "note": "Direct geometric crop from standing portrait; no redraw."
+          },
+          {
+            "version": "0002",
+            "file": "busts/zhao_e__趙娥__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "E34B6E2B9D018ABF203313B52E12594749FC0D495B6AED09C01AD110802225E3",
+            "canvas": "550x550 RGBA",
+            "sourceStanding": "standing/zhao_e__趙娥__standing_0003.png",
+            "cropBox": [
+              237,
+              0,
+              787,
+              550
+            ],
+            "method": "Geometric crop only; no redraw.",
+            "note": "下緣收在完整胸部底線；保留原立繪臉、髮型與服裝，不含武器；待 PM 審核。"
           }
         ],
         "activeVersion": "0001",
