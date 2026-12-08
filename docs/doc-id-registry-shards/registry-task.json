@@ -19980,12 +19980,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4090",
-    "path": "docs/tasks/PROG-2-11141_task.md",
-    "title": "PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_4060",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11145.md",
     "title": "[PROG-2-11145] 生活圈接線補件",
@@ -20001,6 +19995,18 @@
     "id": "doc_task_4066",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11154.md",
     "title": "[PROG-2-11154] 雜貨鋪小玩法結果頁：品項明細、連擊與每日首次加成",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4090",
+    "path": "docs/tasks/PROG-2-11141_task.md",
+    "title": "PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4127",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11164.md",
+    "title": "PROG-2-11164 修 int-1207 閘門失敗（meta 與模組邊界）",
     "category": "task"
   }
 ]
