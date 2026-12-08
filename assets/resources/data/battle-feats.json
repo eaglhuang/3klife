@@ -13,8 +13,8 @@
     { "id": "deployMany", "group": "feat-skill", "rule": "deployCount", "value": 6, "bundleId": "BUNDLE_BATTLE_FEAT_EASY", "silver": 20 }
   ],
   "layout": {
-    "chip": { "x": 0.22, "y": 0.13, "width": 0.13, "height": 0.05 },
-    "panel": { "x": 0.22, "y": 0.3, "width": 0.28, "rowHeight": 0.055 },
+    "chip": { "x": 0.245, "y": 0.13, "width": 0.13, "height": 0.05 },
+    "panel": { "x": 0.305, "y": 0.31, "width": 0.28, "rowHeight": 0.055 },
     "openSeconds": 6
   }
 }

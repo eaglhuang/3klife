@@ -40,10 +40,41 @@ export const FEAT_CONFIG_PATH = 'data/battle-feats';
 export const FEAT_REWARD_SOURCE = 'battleFeat';
 
 const DEFAULT_LAYOUT: FeatLayout = {
-    chip: { x: 0.22, y: 0.13, width: 0.13, height: 0.05 },
-    panel: { x: 0.22, y: 0.3, width: 0.28, rowHeight: 0.055 },
+    chip: { x: 0.245, y: 0.13, width: 0.13, height: 0.05 },
+    panel: { x: 0.305, y: 0.31, width: 0.28, rowHeight: 0.055 },
     openSeconds: 6,
 };
+
+/** 左側虎符卡欄（設計稿寬 16%）與「尚未部署部隊」提示框，皆為畫面比例（左上原點，依 1920×1080 設計稿換算） */
+export const BATTLE_TALLY_COLUMN_RIGHT = 0.16;
+export const NEED_DEPLOY_HINT_ZONE: Readonly<RatioRect> = { left: 0.151, right: 0.318, top: 0.17, bottom: 0.215 };
+
+interface RatioRect { left: number; right: number; top: number; bottom: number }
+
+/** 以中心點 + 寬高（比例）換成四邊 */
+function rectOf(x: number, y: number, width: number, height: number): RatioRect {
+    return { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
+}
+
+function overlaps(a: RatioRect, b: RatioRect): boolean {
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+/** 檢查戰功標籤與清單是否超出畫面、蓋到虎符卡欄或需部署提示；回傳衝突說明（空陣列＝無衝突）。panel 高度 = 列數 × 列高 */
+export function featLayoutZoneConflicts(layout: FeatLayout, rowCount: number): string[] {
+    const chip = layout.chip;
+    const chipRect = rectOf(chip.x, chip.y, chip.width, chip.height);
+    const panelRect = rectOf(layout.panel.x, layout.panel.y, layout.panel.width, Math.max(1, rowCount) * layout.panel.rowHeight);
+    const issues: string[] = [];
+    const check = (name: string, r: RatioRect): void => {
+        if (r.left < 0 || r.right > 1 || r.top < 0 || r.bottom > 1) issues.push(`${name} 超出畫面`);
+        if (r.left < BATTLE_TALLY_COLUMN_RIGHT) issues.push(`${name} 蓋到虎符卡欄`);
+        if (overlaps(r, NEED_DEPLOY_HINT_ZONE)) issues.push(`${name} 蓋到部署提示`);
+    };
+    check('戰功標籤', chipRect);
+    check('戰功清單', panelRect);
+    return issues;
+}
 
 const RULES: readonly FeatRule[] = [
     'winWithinTurns', 'winLossesAtMost', 'winHoldLane', 'winGeneralHpPercent',
