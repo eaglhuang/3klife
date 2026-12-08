@@ -128,9 +128,21 @@ class LayerOverlayLoader implements IOverlayLoader {
     }
 }
 
+/** 開發旗標：網址帶 ?lifeProto 才為開（與 LifeProtoEntry 的判斷一致）；無 location 的平台視為關 */
+function lifeProtoDevFlagOn(): boolean {
+    try {
+        const search = typeof location !== 'undefined' ? location.search : '';
+        return new URLSearchParams(search).has('lifeProto');
+    } catch {
+        return false;
+    }
+}
+
 /** 練習熱區的資料列（life-practice-hotspots.json） */
 interface PracticeSpot {
     readonly id: string;
+    /** 生活技能 id（life-skill-catalog.json），面板以此開練 */
+    readonly skillId: string;
     readonly sceneId: string;
     readonly game: PracticeGameId;
     readonly labelKey: string;
@@ -409,6 +421,8 @@ export class LifeProtoScene extends Component {
     }
 
     private buildDebugBar(): void {
+        // 除錯鈕只在網址帶 ?lifeProto 開發旗標時顯示（與 LifeProtoEntry 同一條件），正式玩家看不到
+        const devOn = lifeProtoDevFlagOn();
         const mk = (name: string, onTap: () => void): { box: Node; label: Label } => {
             const box = makeBox(this.node, name, new Color(70, 110, 170, 235));
             const label = makeLabel(box, 'Text', 24, new Color(255, 255, 255, 255));
@@ -421,6 +435,8 @@ export class LifeProtoScene extends Component {
         this.btnSlotLabel = a.label;
         this.btnSeason = b.box;
         this.btnSeasonLabel = b.label;
+        a.box.active = devOn;
+        b.box.active = devOn;
         // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
@@ -431,6 +447,7 @@ export class LifeProtoScene extends Component {
             return { node, label, spot };
         });
         const sbox = newUiNode('LifeStats', this.node);
+        sbox.active = devOn;
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
     }
 
@@ -881,7 +898,7 @@ export class LifeProtoScene extends Component {
             this.showHintLine(this.t('life.practice.noPerson'));
             return;
         }
-        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game, skillId: spot.skillId });
     }
 
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
