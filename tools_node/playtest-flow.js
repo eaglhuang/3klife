@@ -200,6 +200,39 @@ async function main() {
     const scene = () => pg.evaluate(() => (window.cc && cc.director && cc.director.getScene()) ? cc.director.getScene().name : null).catch(() => null);
     const present = (spec) => rm.present(spec).catch(() => 0);
     const tryBtn = async (re) => (await rm.tryClick({ name: re, button: true }).catch(() => null)) || (await rm.tryClick({ name: re }).catch(() => null));
+    // 戰場載入條是 DOM（#scene-load-progress），不是 cc 文字；載入完成前戰場還沒訂閱事件，這時按任何戰場鈕都會被吞（int-1207 r16 首戰 240 秒停在第 1 回合）
+    const sceneLoading = () => pg.evaluate(() => {
+      const el = document.getElementById('scene-load-progress');
+      if (!el) return false;
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
+    }).catch(() => false);
+    const waitSceneLoaded = async (ms = 120000) => {
+      const end = Date.now() + ms;
+      while (Date.now() < end) { if (!(await sceneLoading())) return true; await sleep(500); }
+      return false;
+    };
+    const maxRoundNow = async () => {
+      const m = (await allText()).match(/第\s*(\d+)\s*回合/g);
+      return m ? Math.max(...m.map((x) => Number(x.match(/\d+/)[0]))) : 0;
+    };
+    // 按「自動」並確認生效（回合推進到 2 以上），沒生效才重按；已開啟時再按會變極速決戰，所以不盲按。回傳是否確認生效
+    const pressAutoConfirmed = async (maxTries = 3) => {
+      for (let i = 0; i < maxTries; i++) {
+        await waitSceneLoaded();
+        await sleep(1500);
+        if (!(await tryBtn('^BtnAuto$'))) return false;
+        summary.clicks.push({ t: ts(), what: `BtnAuto(自動代打) 第 ${i + 1} 次` });
+        const end = Date.now() + 25000;
+        while (Date.now() < end) {
+          if (crashed || (await scene()) !== 'BattleScene') return true;
+          if ((await maxRoundNow()) >= 2) return true;
+          await sleep(1500);
+        }
+        note(`auto press ${i + 1} 未見回合推進，重按`);
+      }
+      return false;
+    };
     const hasText = async (re) => (await rm.texts(re).catch(() => [])).length > 0;
     const allText = async () => (await rm.allTexts().catch(() => [])).join('|');
     // 依文字找按鈕：先試 button 節點，再試一般節點
@@ -498,7 +531,7 @@ async function main() {
 
     // 6. 戰場：反覆「點擊畫面繼續」→ 教學跳過（設計座標 535,940）→ 出陣（1853,942）
     await step('06-battle-tutorial-and-deploy', async () => {
-      await waitUntil(async () => !(await hasText('正在準備戰鬥')), 120000, '戰場仍在準備畫面');
+      await waitUntil(async () => !(await hasText('正在準備戰鬥')) && !(await sceneLoading()), 120000, '戰場仍在準備畫面');
       await sleep(2000);
       await shot(pg, '06-battle-enter');
       let taps = 0, tutorialSkipped = false, deployed = false;
@@ -578,7 +611,7 @@ async function main() {
         if (crashed) { endedBy = 'crashed'; break; }
         if ((await scene()) === 'LobbyScene') { endedBy = 'returned-to-lobby'; break; }
         if (!autoPressed && (await present({ name: '^BtnAuto$', button: true })) > 0) {
-          if (await tryBtn('^BtnAuto$')) { autoPressed = true; summary.clicks.push({ t: ts(), step: '07', what: 'BtnAuto(自動代打)' }); note('auto pressed'); }
+          if (await pressAutoConfirmed()) { autoPressed = true; summary.clicks.push({ t: ts(), step: '07', what: 'BtnAuto(自動代打，已確認生效)' }); note('auto pressed'); }
         }
         const texts = await allText();
         const rounds = texts.match(/第\s*(\d+)\s*回合/g);
@@ -725,7 +758,7 @@ async function main() {
       let autoP = false;
       while (Date.now() - t0 < 420000) {
         if (crashed) throw new Error('page crashed');
-        if (!autoP && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await tryBtn('^BtnAuto$')) autoP = true; }
+        if (!autoP && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await pressAutoConfirmed()) autoP = true; }
         if (/再來一場/.test(await allText())) break;
         await sleep(4000);
       }
@@ -746,7 +779,7 @@ async function main() {
         const sc = await scene();
         if (sc === 'LobbyScene') return true;
         if (sc === 'BattleScene') {
-          if (!summary.autoP2 && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await tryBtn('^BtnAuto$')) summary.autoP2 = true; }
+          if (!summary.autoP2 && (await present({ name: '^BtnAuto$', button: true })) > 0) { if (await pressAutoConfirmed()) summary.autoP2 = true; }
           if (/再來一場/.test(await allText())) await clickText('^再來一場$');
         }
         if (await hasText('點擊畫面繼續')) { await tapCenter(label + '-點擊畫面繼續'); continue; }
