@@ -5,6 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { SPINE_UNIT_POOL_MAX_PER_PATH, SpineUnitOverlay } from '../assets/scripts/battle/views/SpineGeneralOverlay';
 import { battleTroopPreloadList, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { SPINE_POOL_MAX_DESKTOP, SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax } from '../assets/scripts/battle/shared/SpineUnitPoolTuning';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -284,6 +285,20 @@ export function createSpineUnitPoolSuite(): TestSuite {
     assert.equals('SpineUnit_a', root.children[0].name, '定期對齊後恢復 y 由大到小');
     overlay.clear();
   }));
+
+  suite.test('閒置池上限：手機讀 mobile、桌機讀 desktop；缺漏或不合法退回預設', () => {
+    const cfg = { version: 1, desktop: { maxPerPath: 12 }, mobile: { maxPerPath: 9 } };
+    assert.equals(12, resolveSpineUnitPoolMax(cfg, false), '桌機讀 desktop');
+    assert.equals(9, resolveSpineUnitPoolMax(cfg, true), '手機讀 mobile');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax(null, false), '讀不到資料檔用桌機預設');
+    assert.equals(SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax(null, true), '讀不到資料檔用手機預設');
+    assert.equals(SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 12 } }, true), '缺 mobile 欄位退回手機預設');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, mobile: { maxPerPath: 3 } }, false), '缺 desktop 欄位退回桌機預設');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 0 } }, false), '0 不合法');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 2.5 } }, false), '小數不合法');
+    assert.equals(SPINE_POOL_MAX_DESKTOP, resolveSpineUnitPoolMax({ version: 1, desktop: { maxPerPath: 999 } }, false), '超過 64 不合法');
+    assert.equals(SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax({ version: 1, mobile: { maxPerPath: '9' as unknown as number } }, true), '字串不合法');
+  });
 
   return suite;
 }

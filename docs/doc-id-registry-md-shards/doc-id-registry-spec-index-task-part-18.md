@@ -131,18 +131,5 @@
 | `doc_task_3910` | docs/tasks/PROG-2-11011_task.md | PROG-2-11011 戰場設定面板新增「減少動態」開關 |
 | `doc_task_3911` | docs/agent-briefs/tasks/PROG/PROG-2-11029.md | [PROG-2-11029] 戰場延後事件改走暫停感知排程器 |
 | `doc_task_3916` | docs/agent-briefs/tasks/PROG/PROG-2-11042.md | [PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375） |
-| `doc_task_3921` | docs/agent-briefs/tasks/PROG/PROG-2-11033.md | [PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume |
-| `doc_task_3926` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
-| `doc_task_3940` | docs/agent-briefs/tasks/PROG/PROG-2-11089.md | [PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內） |
-| `doc_task_3943` | docs/agent-briefs/tasks/PROG/PROG-2-11094.md | [PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示） |
-| `doc_task_3951` | docs/agent-briefs/tasks/PROG/PROG-2-11097.md | [PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句） |
-| `doc_task_3961` | docs/agent-briefs/tasks/PROG/PROG-2-11105.md | [PROG-2-11105] 戰場玩家可見文字 i18n 第四批 |
-| `doc_task_3962` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
-| `doc_task_3963` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
-| `doc_task_3964` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
-| `doc_task_3965` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
-| `doc_task_3966` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
-| `doc_task_3967` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
-| `doc_task_3968` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
-| `doc_task_3972` | docs/agent-briefs/tasks/PROG/PROG-2-11108.md | [PROG-2-11108] 戰場玩家可見文字 i18n 第五批 |
-| `doc_task_3983` | docs/agent-briefs/tasks/PROG/PROG-2-11111.md | [PROG-2-11111] 戰場玩家可見文字 i18n 第六批 |
+| `doc_task_3922` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
+| `doc_task_3923` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |

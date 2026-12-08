@@ -19692,79 +19692,169 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3940",
+    "id": "doc_task_3929",
+    "path": "docs/tasks/PROG-2-11066_task.md",
+    "title": "PROG-2-11066 基礎戰鬥手感打磨 #4／#5",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3954",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11068.md",
+    "title": "[PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3957",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11067.md",
+    "title": "[PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3969",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11088.md",
+    "title": "[PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3973",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11096.md",
+    "title": "[PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3974",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11089.md",
     "title": "[PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內）",
     "category": "task"
   },
   {
-    "id": "doc_task_3943",
+    "id": "doc_task_3981",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11094.md",
     "title": "[PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示）",
     "category": "task"
   },
   {
-    "id": "doc_task_3951",
+    "id": "doc_task_3982",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11097.md",
     "title": "[PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句）",
     "category": "task"
   },
   {
-    "id": "doc_task_3961",
+    "id": "doc_task_3988",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11090.md",
+    "title": "[PROG-2-11090] 戰場音效缺口盤點與表驅動補音（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3989",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11093.md",
+    "title": "[PROG-2-11093] 戰場橫幅與提示排隊：共用橫幅單格排隊（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3992",
+    "path": "docs/tasks/PROG-2-11092_task.md",
+    "title": "PROG-2-11092 戰場結算窗演出補強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3993",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11099.md",
+    "title": "[PROG-2-11099] 模組邊界守衛零行為修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3994",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11103.md",
+    "title": "[PROG-2-11103] 模組邊界守衛 ui→battle 剩餘 3 筆",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3995",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11104.md",
+    "title": "[PROG-2-11104] 敵方回合視覺佇列固定等待上限過短：依排隊演出數放寬（有硬上限）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4004",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11102.md",
+    "title": "[PROG-2-11102] 戰場天氣小點改 Sprite 池",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4005",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11100.md",
+    "title": "[PROG-2-11100] 戰場五路對撞核心規則補鎖定測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4007",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
+    "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4013",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11095.md",
+    "title": "[PROG-2-11095] 全屏演出進戰場登記簿：演出期間橫幅與提示讓路（草稿 PR，疊在 #3369 之上）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4015",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11101.md",
+    "title": "[PROG-2-11101] 敵方回合看得懂（前三項）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4020",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11091.md",
+    "title": "[PROG-2-11091] 弓兵「箭釘入」看得到且不再靜默失效（1207 調查第一部分）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4021",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11110.md",
+    "title": "[PROG-2-11110] 戰場邊界傷害縮放脈衝失效修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4022",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11105.md",
     "title": "[PROG-2-11105] 戰場玩家可見文字 i18n 第四批",
     "category": "task"
   },
   {
-    "id": "doc_task_3962",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
-    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3963",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
-    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3964",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
-    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3965",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
-    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3966",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
-    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3967",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
-    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3968",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
-    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
-    "category": "task"
-  },
-  {
-    "id": "doc_task_3972",
+    "id": "doc_task_4031",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11108.md",
     "title": "[PROG-2-11108] 戰場玩家可見文字 i18n 第五批",
     "category": "task"
   },
   {
-    "id": "doc_task_3983",
+    "id": "doc_task_4033",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11106.md",
+    "title": "PROG-2-11106 戰場音效音量修正（程式與資料層）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4035",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
+    "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4036",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
+    "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4037",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11113.md",
+    "title": "[PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4043",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11111.md",
     "title": "[PROG-2-11111] 戰場玩家可見文字 i18n 第六批",
     "category": "task"
