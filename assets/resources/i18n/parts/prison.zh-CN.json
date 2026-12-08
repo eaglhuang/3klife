@@ -1,0 +1,20 @@
+{
+  "prison.title": "监狱",
+  "prison.unknown": "不详",
+  "prison.empty": "牢里目前没有俘虏，大家都很守规矩。",
+  "prison.visit": "探望",
+  "prison.prev": "上一页",
+  "prison.next": "下一页",
+  "prison.close": "关闭",
+  "prison.entry": "监狱",
+  "prison.countLine": "关押中 {n} 人",
+  "prison.pageLine": "第 {page} / {total} 页",
+  "prison.heldLine": "被关：{v}",
+  "prison.factionLine": "势力：{v}",
+  "prison.seasonUnit": "季",
+  "prison.visitLine0": "这牢房的月亮看久了，倒也挺清静的。",
+  "prison.visitLine1": "你还记得来看我，我算是没白等。",
+  "prison.visitLine2": "饭菜还行，就是床板硬了点，我每天都在做俯卧撑。",
+  "prison.visitLine3": "想通了再来找我聊聊吧，我不急，反正时间多的是。",
+  "prison.visitLine4": "输给你我服气，只是心里还不甘，顺便背背兵书打发时间。"
+}

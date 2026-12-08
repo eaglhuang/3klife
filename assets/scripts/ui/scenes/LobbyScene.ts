@@ -284,6 +284,7 @@ import { ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/sy
 import { ITEM_SHOP_OFFERS, JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { ShopMainController } from '../core/ShopMainController';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
+import { PRISON_PAGE_SIZE, PrisonCellController } from '../core/PrisonCellController';
 import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
@@ -749,6 +750,8 @@ export class LobbyScene extends Component {
     private _marriageProposal: MarriageProposalPopupController | null = null;
     private _yearReport: YearReportController<UIScreenPreviewHost> | null = null;
     private _prisoner: PrisonerPopupController | null = null;
+    private _prisonCell: PrisonCellController | null = null;
+    private _prisonCellHost: UIScreenPreviewHost | null = null;
     private _duplicatePullHost: UIScreenPreviewHost | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
     private _rankUnlockHost: UIScreenPreviewHost | null = null;
@@ -994,6 +997,7 @@ export class LobbyScene extends Component {
             () => this._mountDaughterRoutePopup(),
             () => this._mountMarriageProposalPopup(),
             () => this._mountPrisonerPopup(),
+            () => this._mountPrisonCell(),
             () => this._mountDuplicatePullPopup(),
         ];
         // 只在玩家點開時才用得到的彈窗／子畫面：大廳出現後再於背景掛載（PROG-2-9040）。
@@ -6749,6 +6753,59 @@ export class LobbyScene extends Component {
         }
     }
 
+    /** 監獄：大廳入口（有俘虜才顯示）與列表彈窗；列表、探望台詞都在 PrisonCellController */
+    private _bindPrisonCellEntry(binder: UITemplateBinder | null): void {
+        const entry = binder?.getButton('btnPrisonCell');
+        if (!entry) return;
+        entry.node.off(Button.EventType.CLICK);
+        entry.node.on(Button.EventType.CLICK, () => { void this._openPrisonCell(); }, this);
+        this._refreshPrisonCellEntry();
+    }
+
+    private _refreshPrisonCellEntry(): void {
+        const binder = this._lobbyMainHost?.binder;
+        const cell = new PrisonCellController({ session: services().session });
+        const view = cell.entryView();
+        const entry = binder?.getButton('btnPrisonCell');
+        if (entry) entry.node.active = view.visible;
+        const label = binder?.getLabel('prisonCellEntryLabel');
+        if (label) label.string = view.label;
+    }
+
+    private async _mountPrisonCell(): Promise<void> {
+        this._prisonCell = new PrisonCellController({ session: services().session });
+        const rowButtons = Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => ({
+            buttonId: `btnPrisonVisit${i}`,
+            handler: () => { this._visitPrisonRow(i); },
+        }));
+        this._prisonCellHost = await this._mountPreviewScreenHost('PrisonCellHost', 'prison-cell-screen', [
+            { buttonId: 'btnClosePrison', handler: () => { if (this._prisonCellHost) this._prisonCellHost.node.active = false; } },
+            { buttonId: 'btnPrisonPrev', handler: () => { this._prisonCell?.turnPage(-1); this._refreshPrisonCell(); } },
+            { buttonId: 'btnPrisonNext', handler: () => { this._prisonCell?.turnPage(1); this._refreshPrisonCell(); } },
+            ...rowButtons,
+        ]);
+    }
+
+    private async _openPrisonCell(): Promise<void> {
+        if (!this._prisonCellHost) await this._mountPrisonCell();
+        if (!this._prisonCellHost) return;
+        this._prisonCell = new PrisonCellController({ session: services().session });
+        this._prisonCellHost.node.active = true;
+        this._bringNodeToFront(this._prisonCellHost.node);
+        this._refreshPrisonCell();
+    }
+
+    private _visitPrisonRow(index: number): void {
+        const uid = this._prisonCell?.pageRows()[index]?.targetUid;
+        if (uid) this._prisonCell?.visitRow(uid);
+        this._refreshPrisonCell();
+    }
+
+    private _refreshPrisonCell(): void {
+        const binder = this._prisonCellHost?.binder;
+        if (binder && this._prisonCell) applyFlowView(binder, this._prisonCell.getView());
+    }
+
     private async _mountPrisonerPopup(): Promise<void> {
         const gacha = this._localGachaService;
         const prisoner = new PrisonerPopupController({
@@ -7892,6 +7949,7 @@ export class LobbyScene extends Component {
     }
 
     private _configureLobbyMainHub(binder: UITemplateBinder | null): void {
+        this._bindPrisonCellEntry(binder);
         const generalsButton = binder?.getButton('btnGenerals');
         const battleButton = binder?.getButton('btnBattle');
         const shopButton = binder?.getButton('btnShop');

@@ -1,0 +1,20 @@
+{
+  "prison.title": "Prison",
+  "prison.unknown": "Unknown",
+  "prison.empty": "No prisoners right now. Everyone is behaving.",
+  "prison.visit": "Visit",
+  "prison.prev": "Prev",
+  "prison.next": "Next",
+  "prison.close": "Close",
+  "prison.entry": "Prison",
+  "prison.countLine": "{n} held",
+  "prison.pageLine": "Page {page} / {total}",
+  "prison.heldLine": "Held: {v}",
+  "prison.factionLine": "Faction: {v}",
+  "prison.seasonUnit": "seasons",
+  "prison.visitLine0": "Looked at the moon for so long, it is actually quite peaceful here.",
+  "prison.visitLine1": "You remembered to come see me. Looks like the wait was worth it.",
+  "prison.visitLine2": "The food is decent, the bed is a bit hard. I have been doing push-ups every day.",
+  "prison.visitLine3": "Come back when you have thought it over. No rush, I have plenty of time.",
+  "prison.visitLine4": "I admit I lost fair and square. Still, I am sulking a little and reading the classics to pass the time."
+}
