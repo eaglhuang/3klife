@@ -21,7 +21,7 @@ import {
     moveBeatFor,
     moveFootstepFor,
     rollDustParticle,
-    stepBobOffset,
+    walkBobPxFor, stepBobOffset,
     SPLASH_COLOR_FOAM,
     SPLASH_COLOR_MUD,
     tryAcquireMoveSfx,
@@ -166,8 +166,15 @@ export function createMoveFeedbackSuite(): TestSuite {
         assert.isTrue(Math.abs(stepBobOffset(FOOTFALL_INTERVAL_SEC)) < 1e-9);
         assert.isTrue(Math.abs(stepBobOffset(half) - MOVE_GAIT_TUNING.bobPx) < 1e-9);
         assert.isTrue(Math.abs(stepBobOffset(0, half) - MOVE_GAIT_TUNING.bobPx) < 1e-9);
-        assert.isTrue(MOVE_GAIT_TUNING.bobPx >= 3 && MOVE_GAIT_TUNING.bobPx <= 4);
+        assert.isTrue(MOVE_GAIT_TUNING.bobPx >= 4 && MOVE_GAIT_TUNING.bobPx <= 8);
         assert.isTrue(stepBobOffset(-1) === 0 && stepBobOffset(NaN) === 0);
+    });
+
+    suite.test('窄螢幕起伏放大：手機寬放大、桌機不變、騎兵 0 維持 0', () => {
+        const spec = { narrowMaxFrameWidthPx: 900, narrowScale: 1.45 };
+        assert.isTrue(Math.abs(walkBobPxFor(undefined, 812, spec) - MOVE_GAIT_TUNING.bobPx * 1.45) < 1e-9);
+        assert.isTrue(walkBobPxFor(undefined, 1920, spec) === MOVE_GAIT_TUNING.bobPx);
+        assert.isTrue(walkBobPxFor(0, 812, spec) === 0);
     });
 
     suite.test('落腳間隔可依兵種設定（騎兵 trot 半週期）、起伏可關掉', () => {
