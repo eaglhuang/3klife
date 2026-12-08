@@ -111,7 +111,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
+import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
 import { galleryInputsFromGenerals } from '../../core/systems/ProvisionalGeneralVersions';
@@ -4082,6 +4082,7 @@ export class LobbyScene extends Component {
             },
         );
         panel.setOnFinished(() => {
+            void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
             void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
         });
         panel.setPortraits({
