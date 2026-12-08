@@ -349,6 +349,16 @@ export class LobbyHallScreenBinder {
         if (reaction && this._crowd) this._crowd.react(reaction);
     }
 
+    /** 在場可說話的武將 id；沒有人群時回空陣列（PROG-2-11238） */
+    talkableIds(): string[] {
+        return this._crowd?.talkableIds() ?? [];
+    }
+
+    /** 某位在場武將的泡泡錨點（名牌節點）；不在場回 null（PROG-2-11238） */
+    talkAnchorOf(generalId: string): Node | null {
+        return this._crowd?.talkAnchorOf(generalId) ?? null;
+    }
+
     /** 人群名牌顯示開關：子選單蓋在大廳上層時暫藏，並一併收起開啟中的泡泡避免重疊 */
     setCrowdTagsVisible(visible: boolean): void {
         if (!visible) this._closeBubble();
