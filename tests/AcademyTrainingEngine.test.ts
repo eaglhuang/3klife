@@ -508,5 +508,138 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
     });
 
+    suite.test('季事件抽取（注入假 rng）：抽取器收到的權重即規則表權重，已抽過的不進權重表，結果對應同一件', () => {
+        const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool;
+        const proto = AcademyRng.prototype as unknown as { pickWeighted: (weights: readonly number[], salt: string) => number };
+        const hadOwn = Object.prototype.hasOwnProperty.call(proto, 'pickWeighted');
+        const original = proto.pickWeighted;
+        const seen: number[][] = [];
+        // 假 rng：固定選最後一項，並記下引擎實際傳入的權重陣列
+        proto.pickWeighted = function (weights: readonly number[]): number {
+            seen.push([...weights]);
+            return weights.length - 1;
+        };
+        try {
+            const at5 = resolveAcademyAction({ ...createAcademySnapshot(ADMISSION), currentTurn: 4 }, { actionType: 'REST' });
+            assert.lengthEquals(1, seen);
+            assert.equals(JSON.stringify(pool.map((e) => e.weight)), JSON.stringify(seen[0]));
+            assert.equals(pool[pool.length - 1].id, at5.seasonEventPending);
+            // 第 0 件已抽過：權重表只剩其餘件，且結果仍對應表中最後一件
+            const at5b = resolveAcademyAction({ ...createAcademySnapshot(ADMISSION), currentTurn: 4, seasonEventDoneIds: [pool[0].id] }, { actionType: 'REST' });
+            assert.equals(2, seen.length);
+            assert.equals(JSON.stringify(pool.slice(1).map((e) => e.weight)), JSON.stringify(seen[1]));
+            assert.equals(pool[pool.length - 1].id, at5b.seasonEventPending);
+        } finally {
+            if (hadOwn) proto.pickWeighted = original;
+            else delete (proto as Partial<typeof proto>).pickWeighted;
+        }
+    });
+
+    suite.test('季事件權重分布：權重 4 的件抽中比例明顯高於權重 1 的件，權重 0 的件從不被抽（300 次，每次不同入學種子）', () => {
+        const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool;
+        const originalWeights = pool.map((e) => e.weight);
+        const zeroId = pool[0].id;
+        const heavyId = pool[1].id;
+        pool[0].weight = 0;
+        pool[1].weight = 4;
+        const counts: Record<string, number> = {};
+        try {
+            for (let i = 0; i < 300; i++) {
+                const snap = resolveAcademyAction({ ...createAcademySnapshot({ ...ADMISSION, childId: `child-w-${i}` }), currentTurn: 4 }, { actionType: 'REST' });
+                const id = snap.seasonEventPending ?? '';
+                counts[id] = (counts[id] ?? 0) + 1;
+            }
+        } finally {
+            pool.forEach((e, idx) => { e.weight = originalWeights[idx]; });
+        }
+        assert.equals(0, counts[zeroId] ?? 0, '權重 0 的季事件不應被抽中');
+        const heavy = counts[heavyId] ?? 0;
+        // 期望約 150 次（4 / (4 + 4×1)）；下限 100 只防止權重失效
+        assert.greaterOrEqual(100, heavy);
+        for (const e of pool) {
+            if (e.id === heavyId || e.id === zeroId) continue;
+            assert.isTrue(heavy > (counts[e.id] ?? 0), `${e.id} 抽中 ${counts[e.id] ?? 0} 次，不應不低於高權重件的 ${heavy} 次`);
+        }
+    });
+
+    suite.test('季事件屬性上限：單項 ≤500、總量 ≤2000，超出的增量被截掉，不溢出', () => {
+        const pending: AcademyStateSnapshot = {
+            ...createAcademySnapshot(ADMISSION),
+            currentTurn: 5,
+            pendingInterrupt: 'SEASON_EVENT',
+            seasonEventPending: 'SE_STUDY_CIRCLE',
+            interruptOptions: ['A', 'B'],
+            seasonEventsDrawn: [0],
+            // 總量 1999：int 只剩 1 點空間；lea 已達單項上限 500
+            stats: { str: 500, lea: 500, int: 499, pol: 300, cha: 200 },
+        };
+        // 選項 A：int +4、lea +2、mood +2
+        const after = resolveAcademyAction(pending, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'A' });
+        assert.equals(500, after.stats.int);
+        assert.equals(500, after.stats.lea);
+        assert.equals(500, after.stats.str);
+        for (const key of ACADEMY_STAT_KEYS) assert.isTrue(after.stats[key] <= ACADEMY_STAT_CAP, `${key} 超過單項上限`);
+        assert.isTrue(academyStatTotal(after.stats) <= ACADEMY_STAT_TOTAL_CAP, '五維總量超過上限');
+    });
+
+    suite.test('季事件心情上下限：結算後心情夾在 0～100，不溢出也不為負', () => {
+        const settle = (mood: number, eventId: string, optionId: string): AcademyStateSnapshot => {
+            const pending: AcademyStateSnapshot = {
+                ...createAcademySnapshot(ADMISSION),
+                currentTurn: 5,
+                pendingInterrupt: 'SEASON_EVENT',
+                seasonEventPending: eventId,
+                interruptOptions: ['A', 'B'],
+                seasonEventsDrawn: [0],
+                mood,
+            };
+            return resolveAcademyAction(pending, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: optionId });
+        };
+        // 上限：99 + 2 → 100；100 + 8 → 仍為 100（SE_STUDY_CIRCLE 選項 B，moodDelta +8）
+        assert.equals(100, settle(99, 'SE_STUDY_CIRCLE', 'A').mood);
+        assert.equals(100, settle(100, 'SE_STUDY_CIRCLE', 'B').mood);
+        // 下限：3 − 6 → 0；0 − 6 → 仍為 0（SE_LAMP_NIGHT 選項 A，moodDelta −6）
+        assert.equals(0, settle(3, 'SE_LAMP_NIGHT', 'A').mood);
+        assert.equals(0, settle(0, 'SE_LAMP_NIGHT', 'A').mood);
+        // 一般範圍不被夾動：61 − 6 → 55
+        assert.equals(55, settle(61, 'SE_LAMP_NIGHT', 'A').mood);
+    });
+
+    suite.test('舊存檔沒有季事件欄位：讀取與繼續訓練不報錯，事件狀態為預設值，且照常在第 5 回合抽事件', () => {
+        const store = new MemoryStore();
+        new AcademyAntiSLManager(store).begin(createAcademySnapshot(ADMISSION));
+        // 模擬舊版存檔：移除季事件三個欄位後落盤
+        const record = JSON.parse(store.data ?? 'null') as AcademySaveRecord;
+        delete record.committed.seasonEventsDrawn;
+        delete record.committed.seasonEventPending;
+        delete record.committed.seasonEventDoneIds;
+        store.data = JSON.stringify(record);
+
+        const mgr = new AcademyAntiSLManager(store);
+        const recovered = mgr.recover();
+        assert.isTrue(recovered !== null, '舊存檔應可讀取');
+        let state = recovered!.snapshot;
+        // 讀取後：沒有已抽紀錄、沒有待處理事件、沒有已完成事件
+        assert.equals(0, (state.seasonEventsDrawn ?? []).length);
+        assert.isTrue((state.seasonEventPending ?? null) === null);
+        assert.equals(0, (state.seasonEventDoneIds ?? []).length);
+        // 繼續訓練直到第 5 回合抽到季事件，不拋錯
+        // 每步 commit 後照既有流程 acknowledge，否則下一步會因未確認被拒
+        for (let guard = 0; guard < 20 && !(state.seasonEventsDrawn ?? []).includes(0); guard++) {
+            state = mgr.commit(nextAction(state));
+            state = mgr.acknowledge();
+        }
+        assert.isTrue((state.seasonEventsDrawn ?? []).includes(0), '第 0 季事件應在第 5 回合抽到');
+        assert.equals('SEASON_EVENT', state.pendingInterrupt);
+        // 結算後照常推進，事件寫入已完成與學府事件紀錄
+        state = mgr.commit({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: state.interruptOptions[0] });
+        state = mgr.acknowledge();
+        assert.equals(1, (state.seasonEventDoneIds ?? []).length);
+        assert.equals(1, state.chronicles.filter((c) => c.title === '學府事件').length);
+        const turnBefore = state.currentTurn;
+        state = mgr.commit({ actionType: 'TRAIN', targetStat: 'int' });
+        assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
+    });
+
     return suite;
 }
