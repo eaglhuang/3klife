@@ -19926,7 +19926,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4120",
+    "id": "doc_task_4108",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11123.md",
+    "title": "[PROG-2-11123] 單挑音效、入口鎖定原因、單挑戰報四語（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4122",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11151.md",
     "title": "PROG-2-11151 - 部署出兵時顯示兵種剋制與路線提示",
     "category": "task"

@@ -29,6 +29,14 @@ export function isEndTurnLocked(state: EndTurnLockState): boolean {
     return state.autoEndPending || state.autoAdvancing || state.advancing === true;
 }
 
+/** 出陣鈕鎖定原因 → 按鈕短文字的 i18n 鍵（PROG-2-11123）；回合結算中等暫時狀態回 undefined，沿用「鎖定」 */
+export function duelLockLabelKey(reason: string | null): string | undefined {
+    if (reason === 'already-deployed') return 'battle.hud.duel_deployed';
+    if (reason === 'front-blocked') return 'battle.hud.duel_front_full';
+    if (reason === 'general-dead') return 'battle.hud.duel_general_dead';
+    return undefined;
+}
+
 /**
  * 出陣（單挑）鈕文字：未鎖定顯示「出陣」；鎖定時只顯示單行鎖定文字（PROG-2-10828）。
  * 不再用換行拼「出陣\n鎖定」，避免按鈕內兩行擠壓。
