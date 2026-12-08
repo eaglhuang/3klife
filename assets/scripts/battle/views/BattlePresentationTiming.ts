@@ -32,6 +32,12 @@ export const BATTLE_TURN_FLOW_TIMING = {
   combatDrainPollIntervalSec: 0.5,
   /** 戰鬥視覺佇列的最多輪詢次數，避免互動永久鎖死。 */
   combatDrainMaxPollAttempts: 12,
+  /** 敵方回合放寬佇列等待用：每個排隊中演出預估的真實秒數（PROG-2-11104）。佇列一清空就收尾，高估不會拖慢。 */
+  enemyDrainRealSecPerTask: 0.6,
+  /** 敵方回合放寬佇列等待用：佇列開播前等移動走完的真實秒數餘裕。 */
+  enemyDrainRealSecMargin: 1.0,
+  /** 敵方回合單次佇列等待的真實秒數硬上限（放寬後也不超過）。 */
+  enemyDrainHardMaxRealSec: 15,
   /** 回合推進安全解鎖秒數；超時後會強制回到可操作狀態。 */
   advanceSafetyUnlockSec: 20,
   /**
@@ -55,6 +61,22 @@ export const BATTLE_TURN_FLOW_TIMING = {
   /** 需要多讀一點內容的摘要提示秒數。 */
   summaryToastSec: 2.0,
 } as const;
+
+/**
+ * 敵方回合佇列最多輪詢幾次（PROG-2-11104，純函式）。輪詢走 scheduleOnce（遊戲秒，會被倍率壓縮），
+ * 但部分演出用真實時間等待，固定次數在倍率越高時越早收尾；所以依排隊數估真實秒數，再換算回遊戲秒。
+ * 不低於原本的 combatDrainMaxPollAttempts，不超過 enemyDrainHardMaxRealSec。
+ * @param pendingTasks 開始等待當下佇列裡還沒播的演出數
+ * @param playbackScale 目前播放倍率（玩家倍率 × 敵方回合倍率）
+ */
+export function enemyDrainMaxPollAttempts(pendingTasks: number, playbackScale: number): number {
+  const t = BATTLE_TURN_FLOW_TIMING;
+  const base = t.combatDrainMaxPollAttempts;
+  if (!(pendingTasks > 0)) return base;
+  const realSec = Math.min(t.enemyDrainHardMaxRealSec, t.enemyDrainRealSecMargin + pendingTasks * t.enemyDrainRealSecPerTask);
+  const scale = playbackScale > 0 ? playbackScale : 1;
+  return Math.max(base, Math.ceil(realSec * scale / t.combatDrainPollIntervalSec));
+}
 
 export const BATTLE_VISUAL_TIMING = {
   /** 部署登場縮放動畫秒數（PROG-2-10584：0.22 線性幾乎直接跳出，改約 0.3 秒 ease-out；tween 吃 director dt，隨戰場 x2 一起縮短）。 */

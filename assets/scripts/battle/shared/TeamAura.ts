@@ -11,6 +11,7 @@
  */
 
 import { StatusEffect } from '../../shared/CommonEnums';
+import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 
 export interface TeamAuraParams {
     durationTurns: number;
@@ -73,22 +74,23 @@ export interface TeamAuraChangedEvent {
 }
 
 /** 戰報文字：開始寫全隊效果與回合，結束寫回退提示（Battle / UI 共用同一份 aura 結果） */
-export function teamAuraNoticeText(event: TeamAuraChangedEvent, isPlayer: boolean): string {
-    const side = isPlayer ? '我軍' : '敵軍';
-    if (event.phase === 'ended') return `${side}全隊增益結束`;
+export function teamAuraNoticeText(event: TeamAuraChangedEvent, isPlayer: boolean, tr: BattleLabelTranslate = identityTranslate): string {
+    const side = isPlayer ? tr('battle.log.side.our_army', '我軍') : tr('battle.log.side.enemy_army', '敵軍');
+    if (event.phase === 'ended') return tr('battle.team_aura.ended', '{0}全隊增益結束', side);
     const p = teamAuraParamsOf(event.ultimateId);
     const pct = (v: number) => `${Math.round(v * 100)}%`;
     const parts = p ? [
-        p.attackMultiplier > 1 ? `攻擊 +${pct(p.attackMultiplier - 1)}` : '',
-        p.defenseMultiplier > 1 ? `防禦 +${pct(p.defenseMultiplier - 1)}` : '',
-        p.damageReduction > 0 ? `減傷 ${pct(p.damageReduction)}` : '',
-        p.controlImmune ? '免控' : '',
-        (p.counterRateBonus ?? 0) > 0 ? `反擊率 +${pct(p.counterRateBonus!)}` : '',
-        (p.debuffResistChance ?? 0) > 0 ? `抗性 +${pct(p.debuffResistChance!)}` : '',
-        (p.accuracyBonus ?? 0) > 0 ? `指定兵種命中 +${pct(p.accuracyBonus!)}` : '',
-        (p.vsDebuffedDamageBonus ?? 0) > 0 ? `對負面狀態目標增傷 ${pct(p.vsDebuffedDamageBonus!)}` : '',
+        p.attackMultiplier > 1 ? tr('battle.team_aura.attack', '攻擊 +{0}', pct(p.attackMultiplier - 1)) : '',
+        p.defenseMultiplier > 1 ? tr('battle.team_aura.defense', '防禦 +{0}', pct(p.defenseMultiplier - 1)) : '',
+        p.damageReduction > 0 ? tr('battle.team_aura.dmg_reduce', '減傷 {0}', pct(p.damageReduction)) : '',
+        p.controlImmune ? tr('battle.buff.control_immune', '免控') : '',
+        (p.counterRateBonus ?? 0) > 0 ? tr('battle.team_aura.counter', '反擊率 +{0}', pct(p.counterRateBonus!)) : '',
+        (p.debuffResistChance ?? 0) > 0 ? tr('battle.team_aura.resist', '抗性 +{0}', pct(p.debuffResistChance!)) : '',
+        (p.accuracyBonus ?? 0) > 0 ? tr('battle.team_aura.accuracy', '指定兵種命中 +{0}', pct(p.accuracyBonus!)) : '',
+        (p.vsDebuffedDamageBonus ?? 0) > 0 ? tr('battle.team_aura.vs_debuffed', '對負面狀態目標增傷 {0}', pct(p.vsDebuffedDamageBonus!)) : '',
     ].filter(Boolean) : [];
-    return `${side}全隊增益：${parts.join('、') || '能力提升'}（${event.turns} 回合）`;
+    const list = parts.join(tr('battle.log.list_sep', '、')) || tr('battle.buff.ability_up', '能力提升');
+    return tr('battle.team_aura.line', '{0}全隊增益：{1}（{2} 回合）', side, list, event.turns);
 }
 
 /**

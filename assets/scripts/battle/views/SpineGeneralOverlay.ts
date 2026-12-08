@@ -1,10 +1,12 @@
-import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp } from 'cc';
+import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
 import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
 import { sampleChargePose } from '../shared/SkillCastPresentation';
+import { sampleBoundaryPulse } from '../shared/BoundaryPulse';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
 import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } from '../shared/SpineUnitPoolTuning';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { loadSkeletonData } from './SpineSharedAtlas';
@@ -67,6 +69,8 @@ interface Entry {
   deploy: { t: number } | null;
   /** 放招蓄力進行中的時鐘（秒，PROG-2-9410）；結束後為 null。 */
   charge: { t: number; dur: number } | null;
+  /** 邊界傷害縮放脈衝＋抬升進行中的時鐘（PROG-2-11110）；結束後為 null。scaleAmp 為 0 時只抬升（減少動態）。 */
+  boundary: { t: number; dur: number; liftPx: number; scaleAmp: number } | null;
   /** 漂流（被水沖走／卡在水流格，PROG-2-10100）時鐘（秒）；null 表示沒在漂。只疊加沉浮與傾斜，不碰動作狀態。 */
   drift: { t: number } | null;
   /** 倒地後淡出（PROG-2-10317）：先停 hold 秒再用 dur 秒淡到透明，結束自動回收；null＝沒在淡出。base 為淡出起點時的骨架基礎色。 */
@@ -149,8 +153,22 @@ const SQUAD_ONE_SHOT_STAGGER_SEC = 0.12;
 /** 兄弟索引順序沒變時，每隔幾幀仍強制對齊一次（防外部改動順序；PROG-2-10155） */
 export const SORT_RESYNC_FRAMES = 120;
 
-/** 節點池每個骨架路徑最多保留幾個閒置節點（PROG-2-9706）；超過的直接銷毀，避免池無限長大吃記憶體。 */
-export const SPINE_UNIT_POOL_MAX_PER_PATH = 24;
+/** 節點池每個骨架路徑最多保留幾個閒置節點的桌機預設（實際值由 data/spine-unit-pool.json 依裝置決定）；超過的直接銷毀。 */
+export const SPINE_UNIT_POOL_MAX_PER_PATH = SPINE_POOL_MAX_DESKTOP;
+
+/** 讀 resources/data/spine-unit-pool.json（只讀一次）；讀到前回傳 null，上限退回預設。 */
+let spinePoolCfg: SpineUnitPoolConfig | null = null;
+let spinePoolLoading = false;
+function poolMaxPerPath(): number {
+  if (!spinePoolCfg && !spinePoolLoading) {
+    spinePoolLoading = true;
+    resources.load('data/spine-unit-pool', JsonAsset, (err, asset) => {
+      if (!err && asset) spinePoolCfg = asset.json as SpineUnitPoolConfig;
+      else spinePoolLoading = false;
+    });
+  }
+  return resolveSpineUnitPoolMax(spinePoolCfg, sys.isMobile);
+}
 
 /** 節點 → 骨架元件快取（PROG-2-10155）：每幀每隊員不再 getComponent；節點銷毀後由 WeakMap 自動釋放。 */
 const skeletonCache = new WeakMap<Node, sp.Skeleton>();
@@ -199,7 +217,7 @@ export class SpineUnitOverlay {
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
@@ -245,7 +263,7 @@ export class SpineUnitOverlay {
   private prewarmNodes(path: string, data: sp.SkeletonData, count: number): void {
     const parent = this.getParent();
     if (!parent?.isValid || count <= 0) return;
-    const want = Math.min(count, SPINE_UNIT_POOL_MAX_PER_PATH) - (this.nodePool.get(path)?.length ?? 0);
+    const want = Math.min(count, poolMaxPerPath()) - (this.nodePool.get(path)?.length ?? 0);
     const fresh: Node[] = [];
     for (let i = 0; i < want; i += 1) {
       const node = new Node('SpineUnit_pooled');
@@ -272,6 +290,17 @@ export class SpineUnitOverlay {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid || !(durationSec > 0)) return false;
     entry.charge = { t: 0, dur: durationSec };
+    return true;
+  }
+
+  /**
+   * 邊界傷害縮放脈衝＋抬升（PROG-2-11110）：Spine 單位的脈衝改由每幀計算，不靠 3D 子節點 tween（那個節點在有 Spine 時是隱藏的）。
+   * 沒有這個單位回 false，呼叫端改用 3D 後備。
+   */
+  public boundaryPulse(id: string, durationSec: number, liftPx: number, scaleAmp: number): boolean {
+    const entry = this.entries.get(id);
+    if (!entry?.node?.isValid || !(durationSec > 0)) return false;
+    entry.boundary = { t: 0, dur: durationSec, liftPx, scaleAmp };
     return true;
   }
 
@@ -319,6 +348,7 @@ export class SpineUnitOverlay {
       if (entry.drift) entry.drift.t += Math.max(0, dt);
       if (entry.lunge) { if (entry.freeze <= 0) entry.lunge.t += Math.max(0, dt); if (entry.lunge.t >= entry.lunge.total) entry.lunge = null; }
       if (entry.charge) { entry.charge.t += Math.max(0, dt); if (entry.charge.t >= entry.charge.dur) entry.charge = null; }
+      if (entry.boundary) { entry.boundary.t += Math.max(0, dt); if (entry.boundary.t >= entry.boundary.dur) entry.boundary = null; }
       const landingPrev = this.advanceDeploy(entry, dt);
       const frozen = entry.freeze > 0;
       if (frozen) entry.freeze = Math.max(0, entry.freeze - dt);
@@ -611,7 +641,7 @@ export class SpineUnitOverlay {
   private releaseNode(path: string, node: Node): void {
     if (!node.isValid) return;
     const pool = this.nodePool.get(path) ?? [];
-    if (pool.length >= SPINE_UNIT_POOL_MAX_PER_PATH || !node.getComponent(sp.Skeleton)) { node.destroy(); return; }
+    if (pool.length >= poolMaxPerPath() || !node.getComponent(sp.Skeleton)) { node.destroy(); return; }
     this.resetNode(node);
     node.active = false;
     pool.push(node);
@@ -656,6 +686,7 @@ export class SpineUnitOverlay {
     // 受擊回饋：抖動位移與閃色強度（結束後歸零並清掉狀態）
     const hit = entry.hit;
     const chargePose = entry.charge ? sampleChargePose(entry.charge.t, entry.charge.dur) : { scale: 1, shakeX: 0 };
+    const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
     const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) : 0;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
@@ -672,10 +703,12 @@ export class SpineUnitOverlay {
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
     node.setPosition(state.foot.x - offset.x * entry.config.displayScale * state.facing + shakeX + recoilX + lungeX,
-      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0), this.flashZ(skeleton, flash));
+      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0), this.flashZ(skeleton, flash));
     const tilt = drift?.angle ?? 0;
     setTilt(node, tilt);
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale, entry.config.displayScale * landing.scaleY * chargePose.scale, 1);
+    const pulseX = pulse?.scaleX ?? 1;
+    const pulseY = pulse?.scaleY ?? 1;
+    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();

@@ -137,6 +137,40 @@ export function stepBobOffset(clock: number, offset = 0, bobPx: number = MOVE_GA
 /** 小隊隊員每次落腳的塵粒數是帶頭者的這個比例（至少 2 顆）：三人同時揚塵量太大，也吃粒子池。 */
 export const SQUAD_MEMBER_DUST_RATIO = 0.5;
 
+/** 桌機（與非手機）揚塵粒子池上限：實機三隊同走時 120 顆會滿（11/19 量到 116），放寬到 160。 */
+export const MOVE_DUST_POOL_MAX_DESKTOP = 160;
+
+/** 揚塵調校：粒子池上限與每步粒子數倍率。 */
+export interface MoveDustTuning {
+  poolMax: number;
+  /** 每步粒子數倍率（1 = 不減） */
+  countScale: number;
+}
+
+/** 手機（窄螢幕／低階）預設值；資料檔 data/move-dust-vfx.json 的 lowEnd 可覆寫，壞值退回這裡。 */
+export const MOVE_DUST_LOWEND_DEFAULT: MoveDustTuning = { poolMax: 64, countScale: 0.6 };
+
+/**
+ * 依平台取揚塵調校（純函式）。桌機一律回程式預設（池 160、倍率 1），資料檔不影響桌機。
+ * 手機：poolMax 夾在 [8, 160] 的整數，countScale 夾在 (0, 1]；壞值（非有限數）退回預設。
+ */
+export function resolveMoveDustTuning(lowEndRaw: Partial<MoveDustTuning> | null | undefined, lowEnd: boolean): MoveDustTuning {
+  if (!lowEnd) return { poolMax: MOVE_DUST_POOL_MAX_DESKTOP, countScale: 1 };
+  const d = MOVE_DUST_LOWEND_DEFAULT;
+  const pool = typeof lowEndRaw?.poolMax === 'number' && Number.isFinite(lowEndRaw.poolMax) ? lowEndRaw.poolMax : d.poolMax;
+  const scale = typeof lowEndRaw?.countScale === 'number' && Number.isFinite(lowEndRaw.countScale) && lowEndRaw.countScale > 0 ? lowEndRaw.countScale : d.countScale;
+  return {
+    poolMax: Math.min(MOVE_DUST_POOL_MAX_DESKTOP, Math.max(8, Math.round(pool))),
+    countScale: Math.min(1, scale),
+  };
+}
+
+/** 套用每步粒子數倍率：base 為 0（無揚塵）時回 0；否則至少 1 顆。 */
+export function scaleDustCount(base: number, countScale: number): number {
+  if (base <= 0) return 0;
+  return Math.max(1, Math.round(base * countScale));
+}
+
 /**
  * 這一幀跨過幾次落腳（純函式）。
  * @param prevClock 上一幀的步態時鐘（動畫秒，隨 animationSpeed 前進；從 move 動作開始歸零）

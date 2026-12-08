@@ -1,3 +1,5 @@
+> **例外**：純美術交付（PR 只含圖片與 Cocos 自動產生的 `.meta`）免 `atm next`／claim／reserve／上鎖；條件與留痕要求以本檔「純美術交付豁免」一節為準。
+
 <!-- ATM ROOT ENTRY:START -->
 
 ## ATM Governance Entry
@@ -73,6 +75,20 @@ node tools_node/task-lock.js lock <task-id> <agent-name>
 ```bash
 node tools_node/task-lock.js unlock <task-id> <agent-name>
 ```
+
+## 純美術交付豁免（Owner 裁決，硬規則 #0 的例外）
+
+**適用條件（以整個 PR 的變更清單判定，必須全部成立）**：
+
+1. 只有**新增或覆蓋**圖片檔（`.png`、`.jpg`、`.jpeg`、`.webp`），沒有刪除、改名或搬移。
+2. 圖片都位於 `artwork/**`、`assets/resources/**`、`assets/bundles/**` 或 `assets/textures/**`。
+3. 除圖片外，只允許 Cocos Creator 自動產生的對應 `.meta`（圖片的 `.meta`，以及為這些圖片新建資料夾的 `.meta`）。手改 `.meta`（例如九宮邊界）不算。
+
+**符合時**：不需要 `node atm.mjs next`、claim、reserve、`task-lock.js` 上鎖／解鎖，也不需要為了開工先改任務卡 frontmatter。本節優先於本檔 ATM 入口、硬規則 #0 與各 ATM skill 的相同要求。`task-scope` 閘若只因這些檔案沒有鎖而失敗，不構成阻擋，也不要為此補鎖。
+
+**仍然必須**：設定 Agent 身份、正常 commit（只 stage 本次檔案）並走 PR；若有對應任務卡，PR 標題或內文寫明卡號（沒有卡就寫明交付內容）。pre-commit hook 與 CI 照常執行，**禁止 `--no-verify`**。
+
+**不適用**：只要同一個 PR 動到任何其他檔案（程式、設定、JSON 資料、prefab、材質、動畫、任務卡、manifest、文件等），整個 PR 走原本流程；無法確定時也走原本流程。
 
 ## 武將頭像工作流
 
