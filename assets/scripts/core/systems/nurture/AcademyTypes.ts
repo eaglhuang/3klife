@@ -9,6 +9,7 @@
  * Unity 對照：像一組 ScriptableObject 定義檔 + enum，Engine 與各學府 Gimmick 共用。
  */
 
+import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
@@ -114,6 +115,12 @@ export interface AcademyStateSnapshot {
     pendingAptitudeBoosts?: string[];
     /** 最近一次訓練的教官現身效果；休息或尚未訓練為 null（PROG-2-10496；舊快照缺值視同 null） */
     lastTrainMentorEffect?: AcademyMentorTrainEffect | null;
+    /** 最近一次訓練的演出資料（彩圈、同格教官、收益）；休息為 null，舊快照缺值（PROG-2-11258） */
+    lastTrainFx?: IAcademyTrainFx | null;
+    /** 駐院名師的好感（玩家教官不足時補位者，PROG-2-11258）；缺值為全 0 */
+    courseResidentBonds?: Record<string, number>;
+    /** 已用掉「首次彩圈重大共鳴」的教官 id（PROG-2-11258）；缺值為空 */
+    rainbowResonanceDoneIds?: string[];
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
@@ -124,6 +131,10 @@ export interface AcademyStateSnapshot {
     seasonEventDoneIds?: string[];
     /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
     academyPoints?: AcademySkillPointLedger;
+    /** 入學時固定的師承提示候選戰法（支援卡 hintTactics，G07）；缺值為空，不補 */
+    academyHintCandidates?: string[];
+    /** 各戰法已獲得的師承提示次數（G07）；缺值為空，級數用 hintLevelFor */
+    academyHintCounts?: Record<string, number>;
     /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
     academyFatigue?: AcademyFatigueState;
     /** 學堂等級 0～FACILITY_MAX_LEVEL，乘入訓練收益（AcademyFacilityBonus，PROG-2-11044）；缺值視為 0 級、無加成 */
@@ -172,7 +183,7 @@ export interface IDeterministicRng {
     pickWeighted(weights: readonly number[], salt: string): number;
 }
 
-/** 當回合訓練時現身於該訓練旁的教官效果（PROG-2-10496）；未現身或無加成時為 null */
+/** 本次訓練同格教官中的代表一位（彩圈優先，PROG-2-10496／11258）；同格無人為 null */
 export interface AcademyMentorTrainEffect {
     generalId: string;
     name: string;
@@ -192,8 +203,6 @@ export interface AcademyTrainResult {
     statBonusPct: number;
     extraEnergyCost: number;
     gimmickLogs: string[];
-    /** 教官現身效果（PROG-2-10496） */
-    mentorEffect?: AcademyMentorTrainEffect | null;
 }
 
 /** 學府專屬機制外掛介面（§4；倍率改用百分比整數） */

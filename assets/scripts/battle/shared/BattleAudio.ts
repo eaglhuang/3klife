@@ -76,6 +76,8 @@ export const BATTLE_AUDIO_CUE = {
   generalAscended: 'general-ascended',
   generalDuelStart: 'general-duel-start',
   stageSalvage: 'stage-salvage',
+  /** 兵種戰術剋制生效（PROG-2-11159） */
+  troopCounter: 'troop-counter',
   /** 戰場按鈕按下（PROG-2-11206，BattleButtonFeedback 唯一呼叫端） */
   uiClick: 'ui-click',
 } as const;
@@ -143,6 +145,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.generalAscended]: 'tactic_morale',
   [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
   [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
+  [BATTLE_AUDIO_CUE.troopCounter]: 'shield',
   // PROG-2-11206：沒有專屬 UI 點擊音檔，借短促木擊聲壓低音量（未實機聽過）
   [BATTLE_AUDIO_CUE.uiClick]: 'sfx_hit_wood',
 };

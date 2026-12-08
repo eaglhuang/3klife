@@ -383,7 +383,7 @@ export function createYear1GoalsSuite(): TestSuite {
         session.reportYear1Goal({ type: 'battle-win' });
         const next = controller.getView();
         assert.equals('首年目標 1/6', next.progressText);
-        assert.equals('recruitHall', next.nextAction);
+        assert.equals('gacha', next.nextAction);
         assert.isFalse(controller.isGrandSlam(1));
         const rest: Year1GoalEvent[] = [{ type: 'recruit' }, { type: 'domestic' }, { type: 'child-talk' }, { type: 'spouse-count', count: 1 }];
         for (const event of rest) session.reportYear1Goal(event);

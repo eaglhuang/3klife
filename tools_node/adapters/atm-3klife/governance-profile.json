@@ -147,6 +147,11 @@
         },
         "preSteps": [
           {
+            "name": "Static import path guard",
+            "shell": "bash",
+            "run": "set -euo pipefail\nnode tools_node/check-import-paths.js\nnode tools_node/test/check-import-paths.test.js"
+          },
+          {
             "name": "Test tsc baseline",
             "shell": "bash",
             "run": "node tools_node/check-test-tsc-baseline.js"
