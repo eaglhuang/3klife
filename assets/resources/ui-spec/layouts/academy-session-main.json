@@ -215,19 +215,6 @@
                 "width": 180
               },
               {
-                "type": "panel",
-                "name": "AcGlow_str",
-                "id": "acGlow_str",
-                "active": false,
-                "widget": {
-                  "top": 62,
-                  "left": -6
-                },
-                "width": 192,
-                "height": 68,
-                "skinSlot": "nurture.glow.mentor"
-              },
-              {
                 "type": "button",
                 "name": "AcTrain_str",
                 "id": "btnAcTrain_str",
@@ -239,6 +226,19 @@
                 "height": 56,
                 "skinSlot": "nurture.button.bg",
                 "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcGlow_str",
+                    "id": "acGlow_str",
+                    "active": false,
+                    "widget": {
+                      "top": -6,
+                      "left": -6
+                    },
+                    "width": 192,
+                    "height": 68,
+                    "skinSlot": "nurture.glow.mentor"
+                  },
                   {
                     "type": "label",
                     "name": "AcTrain_strLabel",
@@ -278,19 +278,6 @@
                 "width": 180
               },
               {
-                "type": "panel",
-                "name": "AcGlow_lea",
-                "id": "acGlow_lea",
-                "active": false,
-                "widget": {
-                  "top": 62,
-                  "left": 186
-                },
-                "width": 192,
-                "height": 68,
-                "skinSlot": "nurture.glow.mentor"
-              },
-              {
                 "type": "button",
                 "name": "AcTrain_lea",
                 "id": "btnAcTrain_lea",
@@ -302,6 +289,19 @@
                 "height": 56,
                 "skinSlot": "nurture.button.bg",
                 "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcGlow_lea",
+                    "id": "acGlow_lea",
+                    "active": false,
+                    "widget": {
+                      "top": -6,
+                      "left": -6
+                    },
+                    "width": 192,
+                    "height": 68,
+                    "skinSlot": "nurture.glow.mentor"
+                  },
                   {
                     "type": "label",
                     "name": "AcTrain_leaLabel",
@@ -341,19 +341,6 @@
                 "width": 180
               },
               {
-                "type": "panel",
-                "name": "AcGlow_int",
-                "id": "acGlow_int",
-                "active": false,
-                "widget": {
-                  "top": 62,
-                  "left": 378
-                },
-                "width": 192,
-                "height": 68,
-                "skinSlot": "nurture.glow.mentor"
-              },
-              {
                 "type": "button",
                 "name": "AcTrain_int",
                 "id": "btnAcTrain_int",
@@ -365,6 +352,19 @@
                 "height": 56,
                 "skinSlot": "nurture.button.bg",
                 "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcGlow_int",
+                    "id": "acGlow_int",
+                    "active": false,
+                    "widget": {
+                      "top": -6,
+                      "left": -6
+                    },
+                    "width": 192,
+                    "height": 68,
+                    "skinSlot": "nurture.glow.mentor"
+                  },
                   {
                     "type": "label",
                     "name": "AcTrain_intLabel",
@@ -404,19 +404,6 @@
                 "width": 180
               },
               {
-                "type": "panel",
-                "name": "AcGlow_pol",
-                "id": "acGlow_pol",
-                "active": false,
-                "widget": {
-                  "top": 62,
-                  "left": 570
-                },
-                "width": 192,
-                "height": 68,
-                "skinSlot": "nurture.glow.mentor"
-              },
-              {
                 "type": "button",
                 "name": "AcTrain_pol",
                 "id": "btnAcTrain_pol",
@@ -428,6 +415,19 @@
                 "height": 56,
                 "skinSlot": "nurture.button.bg",
                 "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcGlow_pol",
+                    "id": "acGlow_pol",
+                    "active": false,
+                    "widget": {
+                      "top": -6,
+                      "left": -6
+                    },
+                    "width": 192,
+                    "height": 68,
+                    "skinSlot": "nurture.glow.mentor"
+                  },
                   {
                     "type": "label",
                     "name": "AcTrain_polLabel",
@@ -467,19 +467,6 @@
                 "width": 180
               },
               {
-                "type": "panel",
-                "name": "AcGlow_cha",
-                "id": "acGlow_cha",
-                "active": false,
-                "widget": {
-                  "top": 62,
-                  "left": 762
-                },
-                "width": 192,
-                "height": 68,
-                "skinSlot": "nurture.glow.mentor"
-              },
-              {
                 "type": "button",
                 "name": "AcTrain_cha",
                 "id": "btnAcTrain_cha",
@@ -491,6 +478,19 @@
                 "height": 56,
                 "skinSlot": "nurture.button.bg",
                 "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcGlow_cha",
+                    "id": "acGlow_cha",
+                    "active": false,
+                    "widget": {
+                      "top": -6,
+                      "left": -6
+                    },
+                    "width": 192,
+                    "height": 68,
+                    "skinSlot": "nurture.glow.mentor"
+                  },
                   {
                     "type": "label",
                     "name": "AcTrain_chaLabel",
