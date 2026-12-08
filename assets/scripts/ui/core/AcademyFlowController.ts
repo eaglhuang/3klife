@@ -38,7 +38,8 @@ import {
     type YingchuanMentorDef,
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
-import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
+import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
+import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
 import {
@@ -530,10 +531,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 教官卡 → 潁川教官；卡片沒有傳授戰法（例如客卿）時，依序借用規格點名教官的系別與戰法 */
     private _mentorDef(card: MentorCard, index: number, ancestors: ReadonlySet<string>): YingchuanMentorDef {
         const legend = extractLegendaryMentor(card, { isBloodline: ancestors.has(card.sourceGeneralId) });
+        // 專長課取武將最高屬性、稀有度取支援卡（PROG-2-11258）
+        const traits = { specialty: topTwoLegacyStats(card.generalSnapshot)[0], rarity: academyMentorRarityOf(card.support?.rarity) };
         const def = legendaryMentorToYingchuan(legend);
-        if (def) return def;
+        if (def) return { ...def, ...traits };
         const fallback = YINGCHUAN_MENTOR_CATALOG[index % YINGCHUAN_MENTOR_CATALOG.length];
-        return { generalId: legend.mentorId, name: card.name, category: fallback.category, signatureTactic: fallback.signatureTactic, initialBond: legend.initialAffinity };
+        return { generalId: legend.mentorId, name: card.name, category: fallback.category, signatureTactic: fallback.signatureTactic, initialBond: legend.initialAffinity, ...traits };
     }
 
     // ── 修業 ────────────────────────────────────────────
