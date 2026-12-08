@@ -253,6 +253,9 @@ export interface KaimengPopupDeps<H extends MentorHoldingsHostLike> {
     /** 名冊可用狀態（缺人判定用） */
     roster(): readonly RosterMentorEntry[];
     saveSlice: ISaveSlicePort;
+    /** 束脩：目前銀兩與扣款（扣款走共通 API；餘額不足回 false 且不扣） */
+    silver(): number;
+    payFee(amount: number): Promise<boolean>;
     /** 開蒙成功後存檔；失敗只回報，不中斷流程 */
     persist(): Promise<unknown>;
     toast(message: string): void;
@@ -342,6 +345,12 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
         const { chosenSide, policy } = this._selection;
         if (!pair || !chosenSide || !policy) return;
 
+        const fee = vm.preview?.feeSilverDue ?? 0;
+        if (fee > this._deps.silver()) {
+            this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
+            return;
+        }
+
         this._busy = true;
         try {
             const input: KaimengPerformInput = {
@@ -366,6 +375,10 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
                 this._deps.toast(message);
                 this._refresh();
                 return;
+            }
+            // 開蒙紀錄已寫入；扣款前已檢查餘額，若權威端仍拒絕只提示，不回滾紀錄
+            if (result.feeSilverDue > 0 && !(await this._deps.payFee(result.feeSilverDue))) {
+                this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
             }
             await this._deps.persist();
             this._deps.toast(fill(this._deps.t('ui.kaimeng.toast_done'), [child.displayName]));

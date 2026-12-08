@@ -390,6 +390,8 @@ import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTas
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
 import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
+import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
+import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -1210,6 +1212,19 @@ export class GameSession implements AcademyRecordPort {
     private _chronicleRandom: RandomSource | null = null;
     // 代際傳承里程碑隊列（LOOP-04，PROG-2-2204）：抓周、及冠依序處理，隨存檔
     private _lineageQueue: LineageMilestone[] = [];
+    /** 傳承分區（開蒙紀錄與傳承次數，PROG-2-11178）；存檔欄位 lineage */
+    private _lineage: LineageSaveSlice = normalizeLineageSlice(undefined);
+    /** 傳承分區讀寫口：KaimengRiteService 用；只收 lineage 鍵，寫入後由呼叫端 save() 落地 */
+    public get lineageSlicePort(): ISaveSlicePort {
+        return {
+            read: <T>(key: string): T | undefined => (key === SHARED_BASE_SAVE_KEYS.lineage ? (normalizeLineageSlice(this._lineage) as unknown as T) : undefined),
+            write: <T>(key: string, value: T) => {
+                if (key !== SHARED_BASE_SAVE_KEYS.lineage) return { code: 'refused' as const };
+                this._lineage = normalizeLineageSlice(value);
+                return { code: 'ok' as const };
+            },
+        };
+    }
     /** 最近一次 recordLoginAt 是不是換日後第一次登入（季報首登彈窗用，不存檔） */
     private _loginStartedNewDay = false;
     private _rivals: RivalWorld = createRivalWorld();
@@ -3889,6 +3904,7 @@ export class GameSession implements AcademyRecordPort {
         this._chronicleArchive = [];
         this._loginStartedNewDay = false;
         this._lineageQueue = [];
+        this._lineage = normalizeLineageSlice(undefined);
         this._rivals = this._withRivalOfficers(createRivalWorld());
         this._mercenaries = createEmptyMercenaryBundle();
     }
@@ -8669,6 +8685,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._seasonChronicle.season >= 0 ? { seasonChronicle: copySeasonChronicle(this._seasonChronicle) } : {}),
             ...(this._chronicleArchive.length > 0 ? { seasonChronicleArchive: this._chronicleArchive.map(copySeasonChronicle) } : {}),
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
+            lineage: normalizeLineageSlice(this._lineage),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
@@ -9077,6 +9094,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle);
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
+        this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);

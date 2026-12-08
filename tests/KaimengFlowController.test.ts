@@ -108,9 +108,9 @@ function fakeHost() {
     return { host, bindings, click, mount: async (list: { buttonId: string; handler: () => void }[]) => { bindings.push(...list); return host; } };
 }
 
-function buildPopup(slice: ISaveSlicePort, opts: { child?: KaimengChildInfo | null; roster?: RosterMentorEntry[] } = {}) {
+function buildPopup(slice: ISaveSlicePort, opts: { child?: KaimengChildInfo | null; roster?: RosterMentorEntry[]; silver?: number } = {}) {
     const fake = fakeHost();
-    const stats = { toasts: [] as string[], persisted: 0, performed: [] as string[] };
+    const stats = { toasts: [] as string[], persisted: 0, performed: [] as string[], spent: 0 };
     const popup = new KaimengPopupController({
         mountHost: fake.mount,
         apply: (host, view) => { host.lastView = view; },
@@ -119,6 +119,8 @@ function buildPopup(slice: ISaveSlicePort, opts: { child?: KaimengChildInfo | nu
         candidates: () => CANDIDATES,
         roster: () => opts.roster ?? FULL_ROSTER,
         saveSlice: slice,
+        silver: () => opts.silver ?? 1000,
+        payFee: async (amount) => { stats.spent += amount; return true; },
         persist: async () => { stats.persisted++; },
         toast: (m) => { stats.toasts.push(m); },
         onPerformed: (id) => { stats.performed.push(id); },
@@ -251,6 +253,27 @@ export function createKaimengFlowControllerSuite(): TestSuite {
         assert.equals('kid1', stats.performed.join('|'), '通知宿主一次');
         assert.isFalse(fake.host.node.active, '成功後關窗');
         assert.isTrue(stats.toasts[0]?.includes('阿丑'), '成功提示');
+    });
+
+    suite.test('束脩：成功時依預覽扣銀兩；銀兩不足不寫入、不扣款', async () => {
+        const run = async (silver: number) => {
+            const slice = memorySlice();
+            const built = buildPopup(slice, { silver });
+            await built.popup.mount();
+            built.popup.open();
+            built.popup.cycleMentor('A', 1);
+            built.popup.cycleMentor('B', 1);
+            built.popup.chooseSide('A');
+            built.popup.choosePolicy('steady');
+            await built.popup.confirm();
+            return { slice, stats: built.stats };
+        };
+        const rich = await run(1000);
+        assert.equals(1, rich.slice.writes);
+        assert.isTrue(rich.stats.spent > 0, '有收束脩');
+        const poor = await run(0);
+        assert.equals(0, poor.slice.writes, '銀兩不足不寫');
+        assert.equals(0, poor.stats.spent);
     });
 
     suite.test('未選齊按確認不寫入；缺人延後時也不寫入', async () => {
