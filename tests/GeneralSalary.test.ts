@@ -1,32 +1,42 @@
 /**
- * GeneralSalary — 每季薪資與欠薪結算（RET-10，PROG-2-2100）。
+ * GeneralSalary — 季末府庫發薪與欠薪（RET-10 → PROG-2-10651，府庫黃金＋軍糧）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
-import { createSalaryLedger, normalizeSalaryLedger, salaryOfRank, settleSalaries, type SalaryPayee } from '../assets/scripts/core/systems/GeneralSalary';
+import { normalizeSalaryLedger, salaryOfRank } from '../assets/scripts/core/systems/GeneralSalary';
+import {
+    parseSeasonPayrollConfig,
+    settleSeasonPayroll,
+    startingTreasuryGold,
+    WALLET_FOOD_TO_GRAIN_RATE,
+    type PayrollPerson,
+    type SeasonPayrollConfig,
+} from '../assets/scripts/core/economy/SeasonPayrollRule';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
-const payee = (id: string, rank: number, canDesert = true): SalaryPayee => ({ id, rank, canDesert });
 const never = (): number => 1;
 const always = (): number => 0;
 
-function general(id: string, rank: number): GeneralConfig {
-    return { id, name: id, generalRank: rank, age: 30, str: 50, int: 50, lea: 50, pol: 50, cha: 50, luk: 50 } as unknown as GeneralConfig;
+const BASE: SeasonPayrollConfig = {
+    unpaidLoyaltyPenalty: 2,
+    reliefGiftLoyalty: 3,
+    grainPerRank: 4,
+    commerceTaxPercent: 110,
+    startingSeasons: 4,
+    departLoyaltyThreshold: 20,
+    departChancePercent: 30,
+};
+
+function person(id: string, rank: number, over: Partial<PayrollPerson> = {}): PayrollPerson {
+    return { id, name: id, rank, canDesert: true, isGacha: false, loyalty: 50, arrears: 0, warned: false, ...over };
 }
 
-function walletOf(start: number): { gold: () => number; spendGold: (amount: number) => boolean; left: () => number } {
-    let gold = start;
-    return {
-        gold: () => gold,
-        spendGold: (amount) => {
-            if (amount > gold) return false;
-            gold -= amount;
-            return true;
-        },
-        left: () => gold,
-    };
+function general(id: string, rank: number): GeneralConfig {
+    return { id, name: id, generalRank: rank, age: 30, str: 50, int: 50, lea: 50, pol: 50, cha: 50, luk: 50 } as unknown as GeneralConfig;
 }
 
 function sessionWith(generals: GeneralConfig[]): GameSession {
@@ -35,85 +45,138 @@ function sessionWith(generals: GeneralConfig[]): GameSession {
     return session;
 }
 
-export function createGeneralSalarySuite(): TestSuite {
-    const suite = new TestSuite('GeneralSalary (每季薪資與欠薪 RET-10 PROG-2-2100)');
+function readProvisionalConfig(): SeasonPayrollConfig | null {
+    const file = path.resolve(__dirname, '../assets/resources/data/season-payroll.provisional.json');
+    return parseSeasonPayrollConfig(JSON.parse(fs.readFileSync(file, 'utf8')));
+}
 
-    suite.test('薪資＝階級 × 50，壞值視為 0', () => {
+export function createGeneralSalarySuite(): TestSuite {
+    const suite = new TestSuite('GeneralSalary (季末府庫發薪與欠薪 RET-10 / PROG-2-10651)');
+
+    suite.test('薪資＝階級 × 50，壞值視為 0；帳本正規化保留警告名單', () => {
         assert.equals(0, salaryOfRank(0));
         assert.equals(250, salaryOfRank(5));
         assert.equals(0, salaryOfRank(Number.NaN));
-        assert.equals(0, salaryOfRank(-1));
-    });
-
-    suite.test('黃金夠時全發，總額正確，帳本沒有欠薪', () => {
-        const result = settleSalaries([payee('a', 2), payee('b', 1)], 150, createSalaryLedger(), 7, never);
-        assert.equals(150, result.totalPaid);
-        assert.equals(0, result.unpaid.length);
-        assert.equals(7, result.ledger.lastSettledSeason!);
-        assert.equals(0, Object.keys(result.ledger.arrears).length);
-    });
-
-    suite.test('黃金不足時高階先發，付不起的跳過，低階照發', () => {
-        const result = settleSalaries([payee('low', 1), payee('high', 4), payee('mid', 3)], 200, createSalaryLedger(), 1, never);
-        assert.equals(200, result.totalPaid);
-        assert.equals('high', result.paid[0]);
-        assert.equals(true, result.unpaid.includes('mid'));
-        assert.equals(1, result.ledger.arrears.mid);
-        assert.equals(true, result.unpaid.includes('low'));
-    });
-
-    suite.test('第 1 季欠薪不下野；第 2 季起依 30% 判定', () => {
-        const first = settleSalaries([payee('a', 1)], 0, createSalaryLedger(), 1, always);
-        assert.equals(0, first.departed.length);
-        const stay = settleSalaries([payee('a', 1)], 0, first.ledger, 2, () => 0.3);
-        assert.equals(0, stay.departed.length);
-        assert.equals(2, stay.ledger.arrears.a);
-        const leave = settleSalaries([payee('a', 1)], 0, first.ledger, 2, () => 0.29);
-        assert.equals('a', leave.departed[0]);
-        assert.equals(undefined, leave.ledger.arrears.a);
-    });
-
-    suite.test('補發後連續欠薪歸零；不可下野者只累積', () => {
-        const owed = settleSalaries([payee('a', 1)], 0, createSalaryLedger(), 1, never);
-        const paid = settleSalaries([payee('a', 1)], 50, owed.ledger, 2, never);
-        assert.equals(undefined, paid.ledger.arrears.a);
-        const locked = settleSalaries([payee('b', 1, false)], 0, { arrears: { b: 5 }, lastSettledSeason: 1 }, 2, always);
-        assert.equals(0, locked.departed.length);
-        assert.equals(6, locked.ledger.arrears.b);
-    });
-
-    suite.test('帳本正規化：缺值、壞值都補成合法', () => {
+        assert.equals(undefined, normalizeSalaryLedger(undefined).warned?.[0]);
         assert.equals(null, normalizeSalaryLedger(undefined).lastSettledSeason);
-        const ledger = normalizeSalaryLedger({ arrears: { a: 2, b: 'x', c: 0 }, lastSettledSeason: 'y' });
-        assert.equals(2, ledger.arrears.a);
-        assert.equals(undefined, ledger.arrears.b);
-        assert.equals(undefined, ledger.arrears.c);
-        assert.equals(null, ledger.lastSettledSeason);
+        assert.equals(1, normalizeSalaryLedger({ arrears: { a: 1 }, warned: ['a', 3] }).warned!.length);
     });
 
-    suite.test('GameSession：扣國庫、欠薪扣忠誠與親密、同季不重複結算', async () => {
-        const session = sessionWith([general('a', 2), general('b', 2)]);
-        session.dynamicRelations.record('mercenary-oath', 'b', 'c', 0);
-        const before = session.dynamicRelations.listFor('b')[0].intimacy;
-        const wallet = walletOf(100);
-        const report = await session.settleGeneralSalaries(wallet, never);
-        assert.equals(0, wallet.left());
-        assert.equals(100, report!.totalPaid);
-        assert.equals('b', report!.unpaid[0]);
-        assert.equals(35, session.tallyLoyalty.b.loyalty);
-        assert.equals(undefined, session.tallyLoyalty.a);
-        assert.equals(before - 15, session.dynamicRelations.listFor('b')[0].intimacy);
-        assert.equals(null, await session.settleGeneralSalaries(walletOf(1000), never));
+    suite.test('provisional 參數檔可讀；缺欄位、非整數或超出範圍明確失敗', () => {
+        assert.equals(true, readProvisionalConfig() !== null);
+        assert.equals(null, parseSeasonPayrollConfig({ ...BASE, grainPerRank: undefined }));
+        assert.equals(null, parseSeasonPayrollConfig({ ...BASE, departChancePercent: 101 }));
+        assert.equals(null, parseSeasonPayrollConfig({ ...BASE, startingSeasons: 1.5 }));
+        assert.equals(null, parseSeasonPayrollConfig(undefined));
     });
 
-    suite.test('GameSession：轉蛋名將不扣忠誠也不下野；主將不下野；下野者離開名冊', async () => {
+    suite.test('開局府庫＝startingSeasons 季黃金薪水；商業稅＝黃金薪水 × 110%（外部注入）', () => {
+        const people = [person('a', 2), person('b', 1)];
+        assert.equals(600, startingTreasuryGold(people, BASE));
+        const result = settleSeasonPayroll({
+            eventId: 'T-1', season: 1, timestamp: 1, economy: { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+            food: 300, people, config: BASE, rollOf: never,
+        });
+        assert.equals(165, result.taxGold);
+        assert.equals(150, result.paidGold);
+        assert.equals(12, result.paidGrain);
+        assert.equals(15, result.economy.treasury.gold);
+        assert.equals(288, result.food);
+        assert.equals(0, result.unpaid.length);
+        assert.equals(WALLET_FOOD_TO_GRAIN_RATE, 10);
+    });
+
+    suite.test('府庫黃金不足：欠薪扣忠誠，忠誠高於門檻不警告不下野', () => {
+        const result = settleSeasonPayroll({
+            eventId: 'T-2', season: 3, timestamp: 1, economy: { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+            food: 300, people: [person('a', 1, { loyalty: 40 })], config: { ...BASE, commerceTaxPercent: 0 }, rollOf: always,
+        });
+        assert.equals('gold-short', result.unpaid[0].reason);
+        assert.equals(-2, result.loyaltyDeltas[0].delta);
+        assert.equals(0, result.warned.length);
+        assert.equals(0, result.departed.length);
+        assert.equals(1, result.arrears.a);
+    });
+
+    suite.test('忠誠 ≤ 門檻且欠薪：第一季只警告，下一季才依機率下野', () => {
+        const cfg = { ...BASE, commerceTaxPercent: 0 };
+        const econ = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
+        const first = settleSeasonPayroll({ eventId: 'T-3a', season: 5, timestamp: 1, economy: econ, food: 300, people: [person('a', 1, { loyalty: 20 })], config: cfg, rollOf: () => 0 });
+        assert.equals(0, first.departed.length);
+        assert.equals(1, first.warned.length);
+        assert.equals(true, first.warnedNow.includes('a'));
+        const stay = settleSeasonPayroll({ eventId: 'T-3b', season: 6, timestamp: 1, economy: econ, food: 300, people: [person('a', 1, { loyalty: 18, arrears: 1, warned: true })], config: cfg, rollOf: () => 0.31 });
+        assert.equals(0, stay.departed.length);
+        assert.equals(2, stay.arrears.a);
+        const leave = settleSeasonPayroll({ eventId: 'T-3c', season: 6, timestamp: 1, economy: econ, food: 300, people: [person('a', 1, { loyalty: 18, arrears: 1, warned: true })], config: cfg, rollOf: () => 0.29 });
+        assert.equals('a', leave.departed[0]);
+        assert.equals(undefined, leave.arrears.a);
+    });
+
+    suite.test('補發後連續欠薪與警告歸零；轉蛋名將與主將（canDesert=false）不下野', () => {
+        const cfg = { ...BASE, commerceTaxPercent: 0 };
+        const rich = { treasury: { gold: 500, grain: 0 }, personalGold: {} };
+        const paid = settleSeasonPayroll({ eventId: 'T-4', season: 7, timestamp: 1, economy: rich, food: 300, people: [person('a', 1, { arrears: 3, warned: true, loyalty: 10 })], config: cfg, rollOf: always });
+        assert.equals(0, paid.unpaid.length);
+        assert.equals(undefined, paid.arrears.a);
+        assert.equals(0, paid.warnedNow.length);
+        const locked = settleSeasonPayroll({ eventId: 'T-5', season: 8, timestamp: 1, economy: { treasury: { gold: 0, grain: 0 }, personalGold: {} }, food: 300, people: [person('g', 1, { canDesert: false, isGacha: true, loyalty: 5, arrears: 4, warned: true })], config: cfg, rollOf: always });
+        assert.equals(0, locked.departed.length);
+        assert.equals(5, locked.arrears.g);
+    });
+
+    suite.test('糧草不足同樣欠薪（軍糧為唯一糧草帳，不另開糧草帳）', () => {
+        const result = settleSeasonPayroll({
+            eventId: 'T-6', season: 2, timestamp: 1, economy: { treasury: { gold: 999, grain: 0 }, personalGold: {} },
+            food: 3, people: [person('a', 1)], config: { ...BASE, commerceTaxPercent: 0 }, rollOf: never,
+        });
+        assert.equals('grain-short', result.unpaid[0].reason);
+        assert.equals(3, result.food);
+        assert.equals(999, result.economy.treasury.gold);
+    });
+
+    suite.test('GameSession：轉蛋金不動；府庫首次建立後發薪，結果寫回府庫與軍糧', async () => {
+        const session = sessionWith([general('a', 2), general('b', 1)]);
+        const cfg = readProvisionalConfig()!;
+        const report = await session.settleSeasonPayroll(cfg);
+        assert.equals(165, report!.taxGold);
+        assert.equals(615, report!.treasuryGold);
+        assert.equals(288, report!.foodLeft);
+        assert.equals(0, report!.unpaid.length);
+        assert.equals(null, await session.settleSeasonPayroll(cfg));
+    });
+
+    suite.test('GameSession：舊存檔（無 economy 鍵）第一次發薪補足府庫，之後只用存檔值', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const cfg = readProvisionalConfig()!;
+        const old = sessionWith([general('a', 2), general('b', 1)]);
+        old.setSaveService(new PlayerSaveService(adapter));
+        await old.save();
+        const migrated = sessionWith([general('a', 2), general('b', 1)]);
+        migrated.setSaveService(new PlayerSaveService(adapter));
+        await migrated.load();
+        const first = await migrated.settleSeasonPayroll(cfg);
+        assert.equals(615, first!.treasuryGold);
+        await migrated.save();
+        const reloaded = sessionWith([general('a', 2), general('b', 1)]);
+        reloaded.setSaveService(new PlayerSaveService(adapter));
+        await reloaded.load();
+        await reloaded.advanceSeason();
+        const second = await reloaded.settleSeasonPayroll(cfg);
+        assert.equals(630, second!.treasuryGold);
+    });
+
+    suite.test('GameSession：府庫不足連續欠薪，警告後下野；轉蛋名將與主將留下', async () => {
         const session = sessionWith([general('lead', 1), general('hero', 1), general('free', 1)]);
         session.enrollGenerals([general('gacha', 1)], { fromGacha: true });
         await session.setLeadGeneral('lead');
-        for (let season = 0; season < 2; season++) {
-            await session.advanceSeason();
-            await session.settleGeneralSalaries(walletOf(0), always);
-        }
+        const cfg: SeasonPayrollConfig = { ...BASE, grainPerRank: 1000, commerceTaxPercent: 0, departLoyaltyThreshold: 50, departChancePercent: 100 };
+        const first = await session.settleSeasonPayroll(cfg);
+        assert.equals(4, first!.unpaid.filter((u) => u.reason === 'grain-short').length);
+        assert.equals(2, first!.warnedNames.length);
+        await session.advanceSeason();
+        const second = await session.settleSeasonPayroll(cfg);
+        assert.equals(2, second!.departedNames.length);
         const ids = session.roster.map((g) => g.id);
         assert.equals(true, ids.includes('lead'));
         assert.equals(true, ids.includes('gacha'));
@@ -122,11 +185,11 @@ export function createGeneralSalarySuite(): TestSuite {
         assert.equals(100, session.tallyLoyalty.gacha.loyalty);
     });
 
-    suite.test('存讀檔保留連續欠薪季數', async () => {
+    suite.test('存讀檔保留連續欠薪季數與警告名單', async () => {
         const adapter = new MemoryStorageAdapter();
         const session = sessionWith([general('a', 1)]);
         session.setSaveService(new PlayerSaveService(adapter));
-        await session.settleGeneralSalaries(walletOf(0), never);
+        await session.settleSeasonPayroll({ ...readProvisionalConfig()!, grainPerRank: 1000, commerceTaxPercent: 0 });
         await session.save();
         const restored = sessionWith([general('a', 1)]);
         restored.setSaveService(new PlayerSaveService(adapter));

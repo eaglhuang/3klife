@@ -37,6 +37,7 @@ import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchest
 import { executeBattleCombatPhase } from '../runtime/phases/BattleCombatPhase';
 import { executeBattleAutoMovePhase } from '../runtime/phases/BattleAutoMovePhase';
 import { executeBattleEnemyDeployPhase } from '../runtime/phases/BattleEnemyDeployPhase';
+import { battleTr } from '../views/BattleTr';
 import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecialResolvePhase';
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';
@@ -75,7 +76,7 @@ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBon
 import { applyTallyPassive } from '../shared/TallyPassive';
 import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
-import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
 import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
@@ -129,6 +130,7 @@ import { burnStamina, staminaPool, willOf } from '../../core/systems/StaminaBurn
 import { advanceWisdomMeter, applyWisdomSurge } from '../shared/WisdomMeter';
 import { pickLowestHpEnemy, pickSupportLowAlly, pickEnemyCluster, type AimUnit } from '../shared/AiCadenceTargeting';
 import { estimateTacticDamage, estimateTacticHitCount } from '../shared/TacticDamageEstimate';
+import { previewSkillDamage, type SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 import type { TacticAiSituation } from '../shared/TacticAiRules';
 import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/EnemyTacticBoard';
 import { hasPendingPlayerActions } from './PendingPlayerActions';
@@ -795,10 +797,13 @@ export class BattleController {
     const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
     if (dup) return 'cooling';
     this.supportCooldowns.activate(role);
+    // 單體治療自動挑受傷最重的部隊；其他單體招用戰法既有的自動瞄準
+    const profile = resolveBattleSkillProfile(def.battleSkillId);
+    const healOne = profile?.effectKind === 'heal' && profile.targetMode === BattleSkillTargetMode.AllySingle;
     const result = this.castBattleSkill(Faction.Player, {
       battleSkillId: def.battleSkillId,
       tacticId: def.tacticId,
-      targetUnitUid,
+      targetUnitUid: healOne ? pickMostInjuredAllyId(this.livingUnitsOf(Faction.Player)) : targetUnitUid,
     }, SkillSourceType.Mentor);
     if (!result.applied) {
       this.supportCooldowns.refund(role);
@@ -1575,6 +1580,7 @@ export class BattleController {
       faction: Faction.Enemy,
       skillName: choice.battleSkillId,
       skillId: choice.battleSkillId,
+      ultimateId: choice.ultimateId,
       sourceType: SkillSourceType.Ultimate,
       generalName: general.name,
     });
@@ -1707,6 +1713,24 @@ export class BattleController {
       ...(options.ultimateId ? { ultimateId: options.ultimateId } : {}),
     });
     return true;
+  }
+
+  /**
+   * 放招前預覽（唯讀，PROG-2-11160）：長按計謀鈕或奧義列時用。參數取法與實際施放（BattleSkillTargetingFlow →
+   * triggerPlayerBattleSkill）一致。不扣任何資源；不能放或招式不直接扣血時回 null。
+   */
+  public previewPlayerSkill(skillId: string, sourceType: SkillSourceType, ultimateId?: string): SkillPreviewEntry[] | null {
+    if (!this.canUsePlayerSkills()) return null;
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const options: GeneralSkillCastOptions = sourceType === SkillSourceType.SeedTactic
+      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}) }
+      : { targetMode, ultimateId };
+    return previewSkillDamage({
+      state: this.state,
+      dispatcher: this.skillDispatcher,
+      combatResolver: this.combatResolver,
+      getGeneralUnitId: (faction) => (faction === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId),
+    }, Faction.Player, sourceType, skillId, options);
   }
 
   /**
@@ -1945,6 +1969,7 @@ export class BattleController {
           },
           isCellMovementBlocked: (lane, depth) => this.combatResolver.isCellMovementBlocked(lane, depth),
           announce: (line) => services().event.emit(EVENT_NAMES.BattleSkillNotice, line),
+          tr: battleTr,
           guide: (line) => {
             services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
             services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3, laneBanner: true });

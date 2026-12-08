@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const config = require('./project-config');
+const entryStore = require('./doc-id-entry-store');
 
 const ROOT = config.ROOT;
 const REGISTRY_JSON = path.join(ROOT, 'docs', 'doc-id-registry.json');
@@ -100,7 +101,8 @@ function loadEntriesFromShards(cfg) {
   return sortEntries(entries);
 }
 
-function loadDocIdRegistryRaw() {
+/** The legacy sources only (stub plus shards), without per-entry files. */
+function loadLegacyDocIdRegistryRaw() {
   if (!fs.existsSync(REGISTRY_JSON)) {
     throw new Error('Registry not found. Run node tools_node/doc-id-registry.js first.');
   }
@@ -165,6 +167,17 @@ function loadDocIdRegistryRaw() {
   throw new Error('Unsupported doc-id-registry format');
 }
 
+/** Legacy shards merged with the per-entry files (PROG-2-11156). */
+function loadDocIdRegistryRaw() {
+  const legacy = loadLegacyDocIdRegistryRaw();
+  const overlay = entryStore.readEntries(ROOT);
+  if (!overlay.length) {
+    return legacy;
+  }
+  const entries = entryStore.mergeSources(legacy.entries, overlay);
+  return { ...legacy, entries, registry: entriesToRegistry(entries) };
+}
+
 function loadDocIdRegistryMap() {
   return loadDocIdRegistryRaw().registry;
 }
@@ -188,6 +201,7 @@ module.exports = {
   registryToEntries,
   entriesToRegistry,
   loadShardConfig,
+  loadLegacyDocIdRegistryRaw,
   loadDocIdRegistryRaw,
   loadDocIdRegistryMap,
   buildRegistrySourcePayload,

@@ -25,6 +25,7 @@
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
 import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
 import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
 import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
@@ -386,7 +387,9 @@ import { AnnualRankingManager } from '../systems/annual_ranking/AnnualRankingMan
 import { checkQuickResolve, emptyQuickResolveState, isDefaultQuickResolveState, normalizeQuickResolveSave, quickResolveConfig, quickResolveSaveOf, rollQuickResolveDaily, spendQuickResolve, type QuickResolveCheck, type QuickResolveStage, type QuickResolveState } from '../systems/QuickResolveGate';
 import { ITEM_EXTREME_CHALLENGE_ORDER, createExtremeTaskState, extremeFreeAttemptsLeft, extremeStageOfWeek, extremeWeekIndexOf, isExtremeStage, normalizeExtremeTaskState, startExtremeTask, type ExtremeTaskState } from '../systems/ExtremeTaskBoard';
 import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTaskDrop';
-import { SALARY_ARREARS_PENALTY, createSalaryLedger, normalizeSalaryLedger, settleSalaries, type SalaryLedger, type SalarySettlement } from '../systems/GeneralSalary';
+import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
+import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
+import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -1084,6 +1087,8 @@ export class GameSession implements AcademyRecordPort {
     private _itemApi: IApiClient | null = null;
     /** 獎勵 base 的持久化狀態（亂數會話、保底計數、發放紀錄，PROG-2-9205）；舊檔缺值為空 */
     private _rewardMeta: RewardMeta = emptyRewardMeta();
+    /** 歷年榮譽牆存檔切片（honorWallRecords／currentYearSnapshot）；舊檔缺值為空 */
+    private _honorWall: HonorWallSaveSlice = migrateHonorWallSaveSlice(null);
     /** 任務 base 狀態（PROG-2-9209）：實例、步驟、閘門、暫離、結算紀錄隨存檔 questState 保存 */
     private _questState: QuestStateV1 = emptyQuestState();
     /** 劇情 base 中繼資料（PROG-2-9208） */
@@ -1139,6 +1144,12 @@ export class GameSession implements AcademyRecordPort {
     private _clanPrestige = 0;
     private _infusionRecords: InfusionRecord[] = [];
     private _salaryLedger: SalaryLedger = createSalaryLedger();
+    /** 府庫（金＝國家府庫黃金）；null 表示尚未建立（新局或舊存檔），下一次季末發薪時補足 startingSeasons 季薪水 */
+    private _economy: EconomySaveSlice | null = null;
+    /** 生活圈市場 tick 讀取府庫／錢包快照；null 表示尚未開季發薪（市場暫不成交）。 */
+    public get economySlice(): EconomySaveSlice | null { return this._economy; }
+    /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
+    public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -3777,6 +3788,7 @@ export class GameSession implements AcademyRecordPort {
         this._legacyCount = 0;
         this._legendaryMentoringUsedIds = [];
         AnnualRankingManager.getInstance().restoreSaveData(null);
+        this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
         this._rewardMeta = emptyRewardMeta();
         this._questState = emptyQuestState();
@@ -3800,6 +3812,7 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = 0;
         this._infusionRecords = [];
         this._salaryLedger = createSalaryLedger();
+        this._economy = null;
         this._extremeTask = createExtremeTaskState();
         this._pendingSceneGambit = null;
         this._shrineOfferingDay = null;
@@ -5974,7 +5987,11 @@ export class GameSession implements AcademyRecordPort {
         }
         const service = new OfflineMissionService(data, this._missionHost(), snapshot, this._missionSeedNow());
         this._missionService = service;
-        if (service.ensureBoards()) changed = true;
+        // 讀回的 v2 存檔照原樣還原，不補板：板子的補充只在換季結算（refill）與新局／舊檔遷移時發生，
+        // 否則派出任務後讀檔會多冒出一張任務卡，與存檔前的牆不一致
+        if (!snapshot || changed) {
+            if (service.ensureBoards()) changed = true;
+        }
         return changed || !snapshot;
     }
 
@@ -7483,15 +7500,12 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 每季武將薪資（RET-10）：薪資從國庫扣，欠薪者忠誠與親密各 -15，連續欠薪滿 2 季起 30% 下野。
+     * 每季府庫發薪（PROG-2-10651，取代 RET-10 的轉蛋錢包發薪）：薪水扣府庫黃金與軍糧，轉蛋金不動。
+     * 府庫黃金尚未建立（新局或舊存檔）時，先給足 startingSeasons 季的黃金薪水再發薪。
+     * 欠薪扣少量忠誠；忠誠 ≤ 門檻且仍欠薪時，第一季只警告，之後每季依機率下野（轉蛋名將與主將不離開）。
      * 同一季只結算一次，重複呼叫回傳 null。傭兵由傭兵維持費負責，退役與陣亡者不領薪。
-     *
-     * 暫定：親密扣該將所有動態關係；轉蛋名將與主將不下野；下野者直接離開名冊，虎符收回。
      */
-    public async settleGeneralSalaries(
-        wallet: { gold: () => number; spendGold: (amount: number) => boolean },
-        rollOf?: (generalId: string) => number,
-    ): Promise<(SalarySettlement & { departedNames: string[] }) | null> {
+    public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
         const mercenaryIds = new Set<string>();
@@ -7502,37 +7516,73 @@ export class GameSession implements AcademyRecordPort {
         const isGacha = (general: GeneralConfig): boolean =>
             this._tallyLoyalty[general.id]?.isGachaHero === true || general.loyaltyState?.sourceType === 'Gacha';
         const roster = this._roster.getAll();
-        const payees = roster
-            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id))
-            .map((g) => ({ id: g.id, rank: g.generalRank ?? 0, canDesert: !isGacha(g) && g.id !== this._leadGeneralId }));
+        const payees = roster.filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id));
+        const warnedBefore = new Set(this._salaryLedger.warned ?? []);
+        const people: PayrollPerson[] = payees.map((g) => ({
+            id: g.id,
+            name: g.name,
+            rank: g.generalRank ?? 0,
+            canDesert: !isGacha(g) && g.id !== this._leadGeneralId,
+            isGacha: isGacha(g),
+            loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
+            arrears: this._salaryLedger.arrears[g.id] ?? 0,
+            warned: warnedBefore.has(g.id),
+        }));
         // 下野判定另開序列，不消耗主亂數，既有結算的結果不受影響
-        const roll = rollOf ?? ((id: string): number => remarkRandomOf(`salary|${season}|${id}`)());
-        let settlement = settleSalaries(payees, wallet.gold(), this._salaryLedger, season, roll);
-        if (settlement.totalPaid > 0 && !wallet.spendGold(settlement.totalPaid)) {
-            settlement = settleSalaries(payees, 0, this._salaryLedger, season, roll);
-        }
-        this._salaryLedger = settlement.ledger;
+        const rollOf = (id: string): number => remarkRandomOf(`salary|${season}|${id}`)();
+        const economyBefore: EconomySaveSlice = this._economy ?? {
+            treasury: { gold: startingTreasuryGold(people, config), grain: 0 },
+            personalGold: {},
+        };
+        const result = settleSeasonPayroll({
+            eventId: `payroll:${season}`,
+            season,
+            timestamp: Date.now(),
+            economy: economyBefore,
+            food: this._military.food,
+            people,
+            config,
+            rollOf,
+        });
+        this._economy = {
+            ...result.economy,
+            ...(economyBefore.marketListings ? { marketListings: economyBefore.marketListings } : {}),
+            ...(economyBefore.marketRecords ? { marketRecords: economyBefore.marketRecords } : {}),
+        };
+        this._military = { ...this._military, food: result.food };
+        this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;
-        for (const id of settlement.unpaid) {
-            this.dynamicRelations.weakenFor(id, SALARY_ARREARS_PENALTY);
-            const general = roster.find((g) => g.id === id);
-            if (!general || isGacha(general)) continue;
+        const nameOf = new Map(people.map((p) => [p.id, p.name] as const));
+        for (const { id, delta } of result.loyaltyDeltas) {
+            const person = people.find((p) => p.id === id);
+            if (!person || person.isGacha) continue;
             const current = this._tallyLoyalty[id] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
-            this._tallyLoyalty = { ...this._tallyLoyalty, [id]: { ...current, loyalty: Math.max(0, current.loyalty - SALARY_ARREARS_PENALTY) } };
+            this._tallyLoyalty = { ...this._tallyLoyalty, [id]: { ...current, loyalty: Math.max(0, current.loyalty + delta) } };
             loyaltyDropped = true;
         }
         if (loyaltyDropped) this.recordPlayerLog('LOYALTY_DROP');
-        const gone = new Set(settlement.departed);
-        const departedNames = roster.filter((g) => gone.has(g.id)).map((g) => g.name);
+        const gone = new Set(result.departed);
+        const departedNames = result.departed.map((id) => nameOf.get(id) ?? id);
         if (gone.size > 0) {
             this._roster.replaceAll(roster.filter((g) => !gone.has(g.id)));
-            for (const id of settlement.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
+            for (const id of result.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
         }
         if (this._autoSave && this._save) await this.save();
-        return { ...settlement, departedNames };
+        return {
+            season,
+            taxGold: result.taxGold,
+            paidGold: result.paidGold,
+            paidGrain: result.paidGrain,
+            treasuryGold: result.economy.treasury.gold,
+            foodLeft: result.food,
+            unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
+            warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
+            departedNames,
+        };
     }
+
 
     /**
      * 年度推進：一直推進季，直到本年年末（第 4 季結束）為止，回傳年報。
@@ -8573,18 +8623,42 @@ export class GameSession implements AcademyRecordPort {
         return { ...outcome, toast };
     }
 
+    /** 榮譽牆切片讀寫（年末典禮歸檔與讀端共用）；回傳副本，外部改動不影響存檔狀態 */
+    public honorWallSlice(): HonorWallSaveSlice {
+        return migrateHonorWallSaveSlice(this._honorWall);
+    }
+
+    public setHonorWallSlice(slice: HonorWallSaveSlice): void {
+        this._honorWall = migrateHonorWallSaveSlice(slice);
+    }
+
+    /**
+     * 年末典禮播完後把當年紀錄正式歸檔進榮譽牆（PROG-2-11215）。
+     * 同一年已有紀錄就不再寫（重複進典禮不會重複歸檔）；寫入後存檔。回傳是否真的歸檔。
+     */
+    public async archiveYearEndHonor(record: Omit<HonorWallYearRecord, 'isPreview'>): Promise<boolean> {
+        if (this._honorWall.honorWallRecords.some((item) => item.year === record.year)) return false;
+        this._honorWall = archiveYearEndHonorRecord(this._honorWall, record);
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
     public createSnapshot(now?: Date): PlayerSaveSnapshot {
         const pending = this._pendingLifespanEvents.map((event) => ({ generalId: event.generalId, age: event.age }));
         return {
             ...this._createBaseSnapshot(now),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
+            ...(this._honorWall.honorWallRecords.length > 0 || this._honorWall.currentYearSnapshot
+                ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
+                : {}),
             ...(isEmptyRewardMeta(this._rewardMeta) ? {} : { rewardMeta: normalizeRewardMeta(this._rewardMeta) }),
             ...(isEmptyQuestState(this._questState) ? {} : { questState: normalizeQuestState(this._questState) }),
             ...(isEmptyFamilyState(this._family.snapshot()) ? {} : { familyState: this._family.snapshot() }),
             ...(isEmptyStoryMeta(this._storyMeta) ? {} : { storyMeta: normalizeStoryMeta(this._storyMeta) }),
             ...(this._itemMeta.seq > 0 || Object.keys(this._itemMeta.periodic).length > 0 || this._itemMeta.instances !== undefined ? { itemMeta: normalizeItemMeta(this._itemMeta) } : {}),
             military: this.military,
+            ...(this._economy ? { economy: this._economy } : {}),
             yearAgingEvents: this._yearAgingEvents.map((event) => ({ ...event })),
             resources: {
                 fame: this._fame,
@@ -8883,6 +8957,18 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        await this.applySnapshot(snapshot);
+        if (this._requireSave().lastLoadRecoveredFromBackup()) {
+            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+        }
+        return true;
+    }
+
+    /**
+     * 把一份存檔快照套用到記憶體（讀檔與線上同步衝突取代共用）。不從後端讀取；
+     * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+     */
+    public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
         this._preLifespanRoster = null;
@@ -8943,6 +9029,7 @@ export class GameSession implements AcademyRecordPort {
         this._setInventory(normalizeInventory(snapshot.inventory));
         this._legendaryMentoringUsedIds = (snapshot.legendaryMentoringUsedIds ?? []).filter((id) => typeof id === 'string');
         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
+        this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
         this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
@@ -8989,6 +9076,7 @@ export class GameSession implements AcademyRecordPort {
         this._femaleSystem = normalizeFemaleSystemState(snapshot.femaleSystem);
         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
         this._military = normalizeMilitaryReserve(snapshot.military);
+        this._economy = snapshot.economy !== undefined ? normalizeEconomySlice(snapshot.economy) : null;
         this._yearAgingEvents = normalizeYearAgingEvents(snapshot.yearAgingEvents);
         this._prison = normalizePrisonState<GeneralConfig>(snapshot.prison);
         this._fame = clampResource('fame', normalizeFame(snapshot.resources?.fame));
@@ -9027,10 +9115,6 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     private async _commitDeck(): Promise<void> {

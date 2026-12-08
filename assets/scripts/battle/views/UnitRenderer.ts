@@ -61,12 +61,16 @@ import { ArrowShotView } from "./ArrowShotView";
 import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
+import { planUnitAttack } from "../shared/TroopAttackRuntime";
+import { cavalryDustSpec, cavalryLookFor, troopTypeForStyle, type AttackPlan } from "../shared/TroopAttackProfile";
 import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale, isBattlePaused } from "../../core/systems/BattleTimeScale";
 import { BattleScheduler } from "../shared/BattleScheduler";
+import { EnemyFocusFx, type LaneArrow } from './EnemyFocusFx';
+import { ENEMY_FOCUS, type FocusMark } from '../shared/EnemyReadability';
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { WeatherFxLayer } from "./WeatherFxLayer";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
@@ -127,6 +131,8 @@ import {
   GENERAL_SUBFACTION_MAP,
   getTroopSubFactionPrefabPath,
 } from "../../core/config/UnitAssetCatalog";
+import { SkillPreviewBadges } from './SkillPreviewBadges';
+import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 
 const { ccclass, property } = _decorator;
 interface UnitView {
@@ -353,6 +359,7 @@ export class UnitRenderer extends Component {
   private readonly generalDashes = new Map<string, { from: { x: number; y: number }; t: number; wait: number }>();
   private readonly dyingUnits = new Set<string>();
   private readonly uiProjectionBuffer = new Vec3();
+  private readonly skillPreviewBadges = new SkillPreviewBadges();
   private readonly screenProjectionBuffer = new Vec3();
   // lateUpdate 每幀重用的 Vec3 暫存，避免動態分配（對照 Unity: 快取 Vector3 工具變數）
   private readonly labelWorldPosBuf = new Vec3();
@@ -406,6 +413,8 @@ export class UnitRenderer extends Component {
   /** PROG-2-9407：落腳揚塵粒子，畫在 2D 疊層、單位後面（粒子池有上限，見 MoveDustEmitter） */
   private readonly moveSfxThrottle = createMoveSfxThrottleState();
   private readonly moveDust = new MoveDustEmitter(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  /** 敵方行動焦點環與出兵路線箭頭（PROG-2-11101） */
+  private readonly enemyFocus = new EnemyFocusFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 天氣氛圍粒子層（PROG-2-10393）：棋盤之上、單位疊層之下 */
   private readonly weatherFx = new WeatherFxLayer(() => this.canvasNode, () => this.uiRoot);
   private readonly spineUnits = new SpineUnitOverlay(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D,
@@ -447,7 +456,7 @@ export class UnitRenderer extends Component {
     this.node.layer = Layers.Enum.DEFAULT;
     this.ensureRoots();
     // 格子 buff 標記在最底、揚塵在其上，兩者都壓在小兵底下（PROG-2-9708）
-    this.spineUnits.setGroundNodes(() => [this.tileBuffMarkers.groundNode(), this.moveDust.groundNode()]);
+    this.spineUnits.setGroundNodes(() => [this.tileBuffMarkers.groundNode(), this.moveDust.groundNode(), ...this.enemyFocus.groundNodes()]);
     this.ensureSceneKeyLight();
     // 精力一變就即時刷新名牌能量環與細條（放招、回復、地形），不等整盤重繪（PROG-2-9432）
     this.unsubVitality = services().event.on(EVENT_NAMES.GeneralVitalityChanged, (d) => {
@@ -644,6 +653,53 @@ export class UnitRenderer extends Component {
       .start();
   }
 
+  /** 一格的地面中心、畫面寬度與「朝我方底線」的方向；棋盤或相機沒好時回 null */
+  private cellScreenOf(lane: number, depth: number): { x: number; y: number; width: number; towardPlayerX: number; towardPlayerY: number } | null {
+    const neighbor = depth + 1 < GAME_CONFIG.GRID_DEPTH ? depth + 1 : depth - 1;
+    const a = this.getUnitWorldPosition(lane, depth, 0);
+    const b = this.getUnitWorldPosition(lane, neighbor, 0);
+    if (!a || !b) return null;
+    // overlayPoint 回傳共用緩衝，先把第一點取出來
+    const pa = this.overlayPoint(a);
+    if (!pa) return null;
+    const x = pa.x; const y = pa.y;
+    const pb = this.overlayPoint(b);
+    if (!pb) return null;
+    const dist = Math.hypot(pb.x - x, pb.y - y);
+    if (!(dist > 0)) return null;
+    const sign = neighbor > depth ? -1 : 1; // depth 0 是我方底線
+    return { x, y, width: dist, towardPlayerX: (sign * (pb.x - x)) / dist, towardPlayerY: (sign * (pb.y - y)) / dist };
+  }
+
+  /** 敵方移動／出手時在腳下畫焦點環；攻擊另在目標腳下畫第二色（PROG-2-11101）。我方行動不畫。 */
+  private markEnemyFocus(actorId: string, target: { lane: number; depth: number } | { world: Vec3 }, action: 'move' | 'attack'): void {
+    const actor = this.findUnitById(actorId);
+    if (!actor || actor.faction !== Faction.Enemy || !this.enemyFocus) return;
+    const cell = this.cellScreenOf(actor.lane, actor.depth);
+    if (!cell) return;
+    const radius = cell.width * ENEMY_FOCUS.radiusRatio;
+    if (action === 'move') {
+      if (!('lane' in target)) return;
+      const to = this.cellScreenOf(target.lane, target.depth);
+      if (to) this.enemyFocus.showFocus([{ kind: 'actor', x: to.x, y: to.y, radius }], 'move');
+      return;
+    }
+    const marks: FocusMark[] = [{ kind: 'actor', x: cell.x, y: cell.y, radius }];
+    const hit = 'lane' in target ? this.cellScreenOf(target.lane, target.depth) : this.overlayPoint(target.world);
+    if (hit) marks.push({ kind: 'target', x: hit.x, y: hit.y, radius });
+    this.enemyFocus.showFocus(marks, 'attack');
+  }
+
+  /** 敵軍出兵路線：在這幾路的我方入口畫指向我方的箭頭（PROG-2-11101） */
+  public showEnemyLaneArrows(lanes: readonly number[]): void {
+    const arrows: LaneArrow[] = [];
+    for (const lane of lanes) {
+      const cell = this.cellScreenOf(lane, 0);
+      if (cell) arrows.push({ x: cell.x, y: cell.y, dx: cell.towardPlayerX, dy: cell.towardPlayerY, size: cell.width });
+    }
+    this.enemyFocus.showLaneArrows(arrows);
+  }
+
   public animateMove(unit: TroopUnit | null, fromLane: number, fromDepth: number, forcedMoveReason?: string): void {
     if (!unit) return;
     // 出兵演出未完成：這一段移動排隊，目標格取事件當下的格（同回合連走幾格時每格都照原順序播）（PROG-2-10674）
@@ -679,6 +735,7 @@ export class UnitRenderer extends Component {
     this.carriedUnits.delete(unit.id);
     this.movingUnits.add(unit.id);
     view.worldNode.setWorldPosition(fromPos);
+    this.markEnemyFocus?.(unit.id, { lane: toLane, depth: toDepth }, 'move');
     const isRiverCurrentMove = typeof forcedMoveReason === 'string' && forcedMoveReason.startsWith('river-current');
     if (isRiverCurrentMove) {
       this.playRiverCurrentMoveTween(view, unit, fromPos, toPos);
@@ -703,7 +760,9 @@ export class UnitRenderer extends Component {
     const unit = this.latestState?.units.get(id);
     if (!unit) return;
     const beat = moveBeatFor(unit.type, this.latestState?.getCell(unit.lane, unit.depth)?.terrain);
-    if (beat.dust.kind !== 'none') this.moveDust.emit(x, y, facing, beat.dust, isLeader);
+    // PROG-2-11072：騎兵系依虎符模板換塵的粗細與顏色（重騎塵大色深、白馬塵小色淡）
+    const dust = unit.type === TroopType.Cavalry ? cavalryDustSpec(beat.dust, cavalryLookFor(unit.tallyTemplateId)) : beat.dust;
+    if (dust.kind !== 'none') this.moveDust.emit(x, y, facing, dust, isLeader);
     if (!isLeader) return;
     const { footstep } = beat;
     for (let i = 0; i < footstep.beats; i++) {
@@ -924,15 +983,21 @@ export class UnitRenderer extends Component {
     await this.waitSeconds(BATTLE_VISUAL_TIMING.deathAwaitSec);
   }
 
-  public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number): void {
+  /**
+   * plan 是 BattleUIBridge 這次出手已規劃好的攻擊檔案（動作、特效風格、連發；大戟士揮刺交替只能規劃一次，所以由呼叫端傳入）；
+   * 沒傳就自己規劃一份（PROG-2-11072）。
+   */
+  public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): void {
     const attackerUnit = this.findUnitById(attackerId);
-    // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊
-    this.spineUnits.play(attackerId, 'attack', attackStyleFor(attackerUnit?.type));
+    const attackPlan = plan ?? planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
+    // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊；PROG-2-11072：兵種攻擊檔案可換分動作與倍率
+    this.spineUnits.play(attackerId, 'attack', attackPlan.style, attackPlan);
     const attackerNode = this.resolveCombatNode(attackerId);
     if (!attackerNode) return;
     if (!attackerUnit) return;
 
-    this.playAttackVfx(attackerNode, attackerUnit.type, this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y));
+    this.markEnemyFocus?.(attackerId, { lane: defenderLane, depth: defenderDepth }, 'attack');
+    this.playAttackVfx(attackerNode, attackPlan.variant ? troopTypeForStyle(attackPlan.style) : attackerUnit.type, this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y), undefined, undefined, attackPlan.volleys);
     this.playAttackJuice(attackerId, attackerNode, attackerUnit.type, this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y));
     if (attackerUnit.type === TroopType.Cavalry) {
       const targetPos = this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y);
@@ -966,21 +1031,23 @@ export class UnitRenderer extends Component {
     } catch (error) { console.warn('[UnitRenderer] 攻擊打擊感略過', error); }
   }
 
-  public async playAttackAnimationAsync(attackerId: string, defenderLane: number, defenderDepth: number): Promise<void> {
+  public async playAttackAnimationAsync(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): Promise<void> {
     const attackerUnit = this.findUnitById(attackerId);
-    this.playAttackAnimation(attackerId, defenderLane, defenderDepth);
+    this.playAttackAnimation(attackerId, defenderLane, defenderDepth, plan);
     await this.waitSeconds(attackerUnit?.type === TroopType.Cavalry ? BATTLE_VISUAL_TIMING.cavalryAttackAwaitSec : BATTLE_VISUAL_TIMING.attackAwaitSec);
   }
 
   public playAttackGeneralAnimation(attackerId: string, defenderFaction: Faction): void {
     const attackerUnit = this.findUnitById(attackerId);
-    this.spineUnits.play(attackerId, 'attack', attackStyleFor(attackerUnit?.type));
+    const attackPlan = planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
+    this.spineUnits.play(attackerId, 'attack', attackPlan.style, attackPlan);
     const attackerNode = this.resolveCombatNode(attackerId);
     const defenderNode = this.generalViews.get(defenderFaction)?.worldNode ?? null;
     if (!attackerNode || !defenderNode) return;
     if (!attackerUnit) return;
 
-    this.playAttackVfx(attackerNode, attackerUnit.type, defenderNode.worldPosition);
+    this.markEnemyFocus?.(attackerId, { world: defenderNode.worldPosition }, 'attack');
+    this.playAttackVfx(attackerNode, attackPlan.variant ? troopTypeForStyle(attackPlan.style) : attackerUnit.type, defenderNode.worldPosition, undefined, undefined, attackPlan.volleys);
     this.playAttackJuice(attackerId, attackerNode, attackerUnit.type, defenderNode.worldPosition);
     if (attackerUnit.type === TroopType.Cavalry) {
       this.playCavalryChargeAnimation(attackerNode, defenderNode.worldPosition);
@@ -1144,20 +1211,28 @@ export class UnitRenderer extends Component {
       ? originalScale.clone()
       : new Vec3(originalScale.x * 1.05, originalScale.y * 1.03, originalScale.z * 1.05);
 
-    Tween.stopAllByTarget(pulseNode);
     tween(spinNode)
       .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, { eulerAngles: spunEuler }, { easing: "quadInOut" })
       .start();
-    tween(pulseNode)
-      .parallel(
-        tween<Node>()
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { position: liftPos }, { easing: "quadOut" })
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { position: originalPos }, { easing: "quadIn" }),
-        tween<Node>()
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { scale: pulseScale }, { easing: "quadOut" })
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { scale: originalScale }, { easing: "quadIn" }),
-      )
-      .start();
+
+    // PROG-2-11110：有 Spine 的單位 visualNode 是隱藏的，它上面的 tween 不前進，脈衝等於沒播。
+    // Spine 單位改由 SpineUnitOverlay 每幀併入位置與縮放；抬升＝一格寬的 8%，與 3D 後備的 unitHeight×0.08 同一個比例意圖。
+    const unit = this.findUnitById(defenderId);
+    const cellPx = unit ? this.hitShakeAmplitudePx(unit.lane, unit.depth) / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio : 0;
+    const spinePulsed = this.spineUnits.boundaryPulse(defenderId, BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, cellPx * 0.08, loadReduceMotionPref() ? 0 : 0.05);
+    if (!spinePulsed) {
+      Tween.stopAllByTarget(pulseNode);
+      tween(pulseNode)
+        .parallel(
+          tween<Node>()
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { position: liftPos }, { easing: "quadOut" })
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { position: originalPos }, { easing: "quadIn" }),
+          tween<Node>()
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { scale: pulseScale }, { easing: "quadOut" })
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { scale: originalScale }, { easing: "quadIn" }),
+        )
+        .start();
+    }
 
     await this.waitSeconds(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec);
   }
@@ -2139,7 +2214,7 @@ export class UnitRenderer extends Component {
    * PROG-2-9353：攻擊特效。近戰播刀光（走 EffectSystem.playBlock，與受擊特效同一池）；弓兵飛箭（畫面層 Sprite 池）。
    * 一次攻擊最多一個特效；演出失敗不可影響戰鬥流程。
    */
-  private playAttackVfx(attackerNode: Node, troopType: string, targetPos: Vec3 | null, ratio = 0.67, general?: GeneralVfxInfo): void {
+  private playAttackVfx(attackerNode: Node, troopType: string, targetPos: Vec3 | null, ratio = 0.67, general?: GeneralVfxInfo, volleys: readonly number[] = []): void {
     if (!targetPos) return;
     try {
       const vfx = attackVfxFor(troopType);
@@ -2148,6 +2223,11 @@ export class UnitRenderer extends Component {
       const a = this.overlayPoint(from); const ax = a?.x ?? 0; const ay = (a?.y ?? 0) + HIT_BODY_Y;
       const target = this.overlayPoint(targetPos);
       if (a && target) { this.vfxTarget.x = target.x; this.vfxTarget.y = target.y + HIT_BODY_Y; }
+      // PROG-2-11072：連弩連發——首發之後每隔一小段再飛一支箭（座標先取出數字，延後執行時才不受緩衝被改影響）
+      if (a && target && vfx.kind === 'arrow' && volleys.length > 0) {
+        const tx = this.vfxTarget.x, ty = this.vfxTarget.y;
+        for (const offsetSec of volleys) this.scheduler.schedule(offsetSec * 1000, () => this.arrowShots.shoot(ax, ay, tx, ty));
+      }
       if (a && target && this.tryAttackVfx(troopType, general, ax, ay, this.vfxTarget.x, this.vfxTarget.y, ratio, vfx.kind === 'arrow')) return;
       if (vfx.kind === 'arrow') {
         if (a && target) {
@@ -2847,6 +2927,17 @@ export class UnitRenderer extends Component {
   /** 點空格子的 buff 格說明小卡（PROG-2-10858） */
   public showTileBuffInfo(cell: { lane: number; depth: number }, lines: TileBuffInfoLines): void {
     this.tileBuffMarkers.showInfo(cell, lines);
+  }
+
+  /** 放招前傷害預覽（PROG-2-11160）：受波及單位頭上顯示預估傷害，名牌同時亮出方便對照兵力 */
+  public showSkillPreview(entries: readonly SkillPreviewEntry[]): void {
+    this.setPlateFocus(entries.map((entry) => entry.unitId));
+    this.skillPreviewBadges.show(entries, (id) => this.unitViews.get(id)?.labelNode ?? null, (key) => services().i18n.t(key));
+  }
+
+  public hideSkillPreview(): void {
+    this.setPlateFocus([]);
+    this.skillPreviewBadges.hide();
   }
 
   public hideTileBuffInfo(): void {
