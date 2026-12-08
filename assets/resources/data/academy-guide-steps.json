@@ -1,0 +1,68 @@
+{
+  "_comment": "學府第一年（12 回合）引導官「阿米」的導覽步驟。提案資料，數值與文案 PM 暫定；玩家文字白話繁中，不可出現「AI」「系統」。titleKey／bodyKey 為建議的四語系鍵，待 i18n 任務接入（本檔未接線）。",
+  "version": 1,
+  "lastTurn": 12,
+  "speaker": "阿米",
+  "steps": [
+    {
+      "id": "welcome",
+      "turn": 1,
+      "titleKey": "academy.guide.welcome.title",
+      "bodyKey": "academy.guide.welcome.body",
+      "zhTW": {
+        "title": "歡迎來到學府",
+        "body": "我是阿米，負責帶你熟悉學府。接下來的每一回合，你都可以選擇訓練或休息。"
+      }
+    },
+    {
+      "id": "train",
+      "turn": 2,
+      "titleKey": "academy.guide.train.title",
+      "bodyKey": "academy.guide.train.body",
+      "zhTW": {
+        "title": "訓練的方法",
+        "body": "選一門課點下去，就能練那一項能力。每次訓練都會花掉一點精力。"
+      }
+    },
+    {
+      "id": "energy",
+      "turn": 4,
+      "titleKey": "academy.guide.energy.title",
+      "bodyKey": "academy.guide.energy.body",
+      "zhTW": {
+        "title": "精力不夠了",
+        "body": "精力用完就沒辦法再練，這時選休息，就能把精力補回來。"
+      }
+    },
+    {
+      "id": "mood",
+      "turn": 6,
+      "titleKey": "academy.guide.mood.title",
+      "bodyKey": "academy.guide.mood.body",
+      "zhTW": {
+        "title": "心情也要顧",
+        "body": "心情好，練起來比較有效；心情差，訓練也比較容易失敗。覺得低落就多休息一下。"
+      }
+    },
+    {
+      "id": "mentor-glow",
+      "turn": 9,
+      "titleKey": "academy.guide.mentorGlow.title",
+      "bodyKey": "academy.guide.mentorGlow.body",
+      "zhTW": {
+        "title": "教官的默契",
+        "body": "和教官的感情夠深時，訓練會發出光芒，效果也會更好。"
+      }
+    },
+    {
+      "id": "midterm",
+      "turn": 12,
+      "titleKey": "academy.guide.midterm.title",
+      "bodyKey": "academy.guide.midterm.body",
+      "zhTW": {
+        "title": "第一次期中考",
+        "body": "走到第十二回合，學府會做一次期中考評，看看你這一年練得怎麼樣。"
+      }
+    }
+  ]
+}
