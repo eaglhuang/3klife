@@ -60,7 +60,7 @@ export const ACADEMY_STAT_BIAS_PCT: Record<AcademyId, Partial<AcademyStats>> = {
 
 export type AcademyPhase = 'FOUNDATION' | 'MASTERY' | 'CULMINATION';
 
-export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT';
+export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT' | 'SCHOOL_EVENT';
 
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
@@ -129,6 +129,18 @@ export interface AcademyStateSnapshot {
     seasonEventPending?: string | null;
     /** 已發生過的季隨機事件 id，同一件不重複抽 */
     seasonEventDoneIds?: string[];
+    /** 入學時的年齡（校內事件 15～18 歲篩選用，PROG-2-11179）；缺值視為 0 歲，不抽校內事件 */
+    childAge?: number;
+    /** 入學時的血統（biological／orphan／reborn，校內事件篩選用）；缺值或無法辨識視為 null（只匹配 childOrigin 為 any 的事件） */
+    childOrigin?: string | null;
+    /** 待處理的校內事件 id（SCHOOL_EVENT 打斷點時有值，PROG-2-11179） */
+    schoolEventPending?: string | null;
+    /** 已發生過的校內事件 id；同一修業期內不重複（PROG-2-11179） */
+    schoolEventDoneIds?: string[];
+    /** 已抽過校內事件的季序（0～3）；校內事件與季事件互斥而順延時不記入（PROG-2-11179） */
+    schoolEventsDrawn?: number[];
+    /** 校內事件的教官好感（導師 id → 好感）；學府本身沒有好感欄位，獨立保存（PROG-2-11179） */
+    schoolMentorBond?: Record<string, number>;
     /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
     academyPoints?: AcademySkillPointLedger;
     /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */

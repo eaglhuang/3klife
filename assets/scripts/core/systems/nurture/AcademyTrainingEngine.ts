@@ -35,6 +35,15 @@ import {
 import { facilityBonusForTraining } from './AcademyFacilityBonus';
 import { readTalentAwakenState, rollTalentAwaken } from './AcademyTalentAwaken';
 import {
+    SCHOOL_EVENT_SEASONS,
+    SchoolEventContext,
+    SchoolRandomEvent,
+    parseSchoolRandomEvents,
+    pickSchoolRandomEvent,
+    settleSchoolEvent,
+} from './AcademySchoolEventEngine';
+import lifeSchoolEventsJson from '../../../../resources/data/life-school-random-events.json';
+import {
     ACADEMY_CONTROL_EFFICIENCY_PCT,
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_BIAS_PCT,
@@ -93,6 +102,10 @@ export interface AcademyAdmission {
     initialStats: AcademyStats;
     controlMode?: AcademyControlMode;
     initialEnergy?: number;
+    /** 入學年齡（校內事件篩選，PROG-2-11179）；未提供則不抽校內事件 */
+    childAge?: number;
+    /** 入學血統（校內事件篩選，PROG-2-11179）；未提供視為 null */
+    childOrigin?: string | null;
 }
 
 export function academyStatTotal(stats: AcademyStats): number {
@@ -166,7 +179,127 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         seasonEventsDrawn: [],
         seasonEventPending: null,
         seasonEventDoneIds: [],
+        schoolEventsDrawn: [],
+        schoolEventPending: null,
+        schoolEventDoneIds: [],
+        childOrigin: admission.childOrigin ?? null,
+        ...(admission.childAge !== undefined ? { childAge: admission.childAge } : {}),
     };
+}
+
+// ---- 校內隨機事件（PROG-2-11179）----
+// 事件表：assets/resources/data/life-school-random-events.json（12 件，PROG-2-10500）。
+// 表內屬性 key 是武／統御／智／政／魅，學府五維是 str／lea／int／pol／cha，這裡先對應再進引擎。
+const SCHOOL_EVENT_STAT_KEY_MAP: Readonly<Record<string, AcademyStatKey>> = {
+    martial: 'str',
+    command: 'lea',
+    intellect: 'int',
+    politics: 'pol',
+    charm: 'cha',
+};
+
+function mapSchoolEventStats(src: Readonly<Record<string, number>>): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const key of Object.keys(src)) {
+        if (!Object.prototype.hasOwnProperty.call(SCHOOL_EVENT_STAT_KEY_MAP, key)) continue;
+        const mapped = SCHOOL_EVENT_STAT_KEY_MAP[key];
+        out[mapped] = (out[mapped] ?? 0) + src[key];
+    }
+    return out;
+}
+
+function toAcademySchoolEvent(event: SchoolRandomEvent): SchoolRandomEvent {
+    return {
+        ...event,
+        trigger: {
+            ...event.trigger,
+            minStats: event.trigger.minStats ? mapSchoolEventStats(event.trigger.minStats) : undefined,
+        },
+        options: event.options.map((o) => ({ ...o, statDelta: mapSchoolEventStats(o.statDelta) })),
+    };
+}
+
+const SCHOOL_EVENT_PARSED = parseSchoolRandomEvents(lifeSchoolEventsJson);
+/** 格式錯的事件已被略過，錯誤內容見 ACADEMY_SCHOOL_EVENT_ERRORS */
+export const ACADEMY_SCHOOL_EVENTS: readonly SchoolRandomEvent[] = SCHOOL_EVENT_PARSED.events.map(toAcademySchoolEvent);
+export const ACADEMY_SCHOOL_EVENT_ERRORS: readonly string[] = SCHOOL_EVENT_PARSED.errors;
+
+/**
+ * 校內事件的抽選回合：季首 + 6（回合 7、16、25、34）。
+ * 季事件在季首 + 4（5、14、23、32），期中／弱冠在 12、24，兩者都不撞，平時不會互相順延。
+ */
+export const SCHOOL_EVENT_DRAW_OFFSET_IN_SEASON = 6;
+
+export function schoolEventDrawTurn(seasonIndex: number): number {
+    return seasonIndex * ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason + 1 + SCHOOL_EVENT_DRAW_OFFSET_IN_SEASON;
+}
+
+/** 在 turn 這回合開始前，尚未抽過的校內事件季槽已到期（含順延）；回傳最早到期的季序，沒有則 null */
+export function dueSchoolEventIndex(turn: number, drawn: readonly number[] | undefined): number | null {
+    const current = seasonIndexOf(turn);
+    for (let s = 0; s <= current; s++) {
+        if (drawn && drawn.indexOf(s) >= 0) continue;
+        if (turn >= schoolEventDrawTurn(s)) return s;
+    }
+    return null;
+}
+
+function schoolEventContextOf(state: AcademyStateSnapshot, season: string): SchoolEventContext {
+    return {
+        season,
+        // 缺值時 age=0，不在 15～18 歲範圍內，等於不抽（舊存檔沒有 childAge）
+        age: state.childAge ?? 0,
+        childOrigin: state.childOrigin ?? null,
+        doneEventIds: state.schoolEventDoneIds ?? [],
+        mentorBond: state.schoolMentorBond ?? {},
+        stats: state.stats,
+    };
+}
+
+/**
+ * 抽一件校內事件（同一修業期不重複），掛成 SCHOOL_EVENT 打斷點。
+ * 沒有合格事件時不掛打斷點，但該季槽位仍記為已抽（與季事件池抽空的做法一致）。
+ */
+function drawSchoolEvent(state: AcademyStateSnapshot, slot: number, rng: IDeterministicRng): boolean {
+    state.schoolEventsDrawn = [...(state.schoolEventsDrawn ?? []), slot];
+    const event = pickSchoolRandomEvent(
+        ACADEMY_SCHOOL_EVENTS,
+        schoolEventContextOf(state, SCHOOL_EVENT_SEASONS[slot]),
+        rng,
+        `school-event-${slot}`,
+    );
+    if (!event) {
+        state.schoolEventPending = null;
+        state.pendingInterrupt = null;
+        state.interruptOptions = [];
+        return false;
+    }
+    state.schoolEventPending = event.id;
+    state.pendingInterrupt = 'SCHOOL_EVENT';
+    state.interruptOptions = event.options.map((o) => o.id);
+    return true;
+}
+
+/** 校內事件選項結算：好感寫入 schoolMentorBond，屬性依學府五維上限夾限，事件進已完成清單，寫一條紀錄 */
+function applySchoolEventOption(state: AcademyStateSnapshot, optionId: string): void {
+    const event = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === state.schoolEventPending);
+    if (!event) throw new AcademyActionError(`校內事件 ${state.schoolEventPending} 不存在`);
+    const settled = settleSchoolEvent(event, optionId, schoolEventContextOf(state, SCHOOL_EVENT_SEASONS[seasonIndexOf(state.currentTurn)]));
+    const option = event.options.find((o) => o.id === optionId);
+    state.schoolMentorBond = settled.mentorBond;
+    state.stats = clampAcademyStats(settled.stats as AcademyStats);
+    state.schoolEventDoneIds = settled.doneEventIds;
+    state.schoolEventPending = null;
+    state.chronicles.push({
+        turn: state.currentTurn,
+        title: '校內事件',
+        description: `${zhTwOf(event.title)}：${option ? zhTwOf(option.label) : optionId}`,
+        highlightScore: 1,
+    });
+}
+
+function zhTwOf(map: Readonly<Record<string, string>>): string {
+    return map['zh-TW'] ?? Object.values(map)[0] ?? '';
 }
 
 export function cloneAcademySnapshot(snapshot: AcademyStateSnapshot): AcademyStateSnapshot {
@@ -438,31 +571,34 @@ function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicR
         setInterrupt(state, kind, rng, gimmick);
         return;
     }
-    // 季隨機事件：到期（含前面被共鳴打斷而順延的）才抽；與固定打斷點不衝突時才會掛上
+    // 季隨機事件：到期（含前面被共鳴打斷而順延的）才抽；與固定打斷點不衝突時才會掛上。
+    // 校內事件（PROG-2-11179）與季事件同一回合互斥：一次只掛一個打斷點，季事件優先。
+    // 同回合季事件已掛上 → 校內事件順延到下一個結算點（schoolEventsDrawn 不記入，槽位仍到期），
+    // 下一回合結算時再抽。季事件池抽空時不算掛上，校內事件照常接著判斷。
     const due = dueSeasonEventIndex(state.currentTurn, state.seasonEventsDrawn);
-    if (due !== null) {
-        drawSeasonEvent(state, due, rng);
-        return;
-    }
+    if (due !== null && drawSeasonEvent(state, due, rng)) return;
+    const schoolDue = dueSchoolEventIndex(state.currentTurn, state.schoolEventsDrawn);
+    if (schoolDue !== null && drawSchoolEvent(state, schoolDue, rng)) return;
     state.pendingInterrupt = null;
     state.interruptOptions = [];
 }
 
-/** 抽一件季隨機事件（同一件不重複），掛成 SEASON_EVENT 打斷點 */
-function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDeterministicRng): void {
+/** 抽一件季隨機事件（同一件不重複），掛成 SEASON_EVENT 打斷點；池子抽空回傳 false */
+function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDeterministicRng): boolean {
     state.seasonEventsDrawn = [...(state.seasonEventsDrawn ?? []), season];
     const done = state.seasonEventDoneIds ?? [];
     const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool.filter((e) => done.indexOf(e.id) < 0);
     if (pool.length === 0) {
-        // 池子抽空時不掛打斷點；與 setScheduledInterrupt 的無到期分支一樣清掉殘留的打斷（例如共鳴剛結算完）
+        // 池子抽空時不掛打斷點；清掉殘留的打斷（例如共鳴剛結算完）
         state.pendingInterrupt = null;
         state.interruptOptions = [];
-        return;
+        return false;
     }
     const event = pool[rng.pickWeighted(pool.map((e) => e.weight), `season-event-${season}`)];
     state.seasonEventPending = event.id;
     state.pendingInterrupt = 'SEASON_EVENT';
     state.interruptOptions = event.options.map((o) => o.id);
+    return true;
 }
 
 /** 第 12 回合期中達標：達標給獎勵，未達標輕懲罰；在打斷點出現時就結算，玩家看得到結果 */
@@ -606,6 +742,7 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         state.chronicles.push({ turn: state.currentTurn, title: '大考結業', description: '修業圓滿', highlightScore: 2 });
     }
     if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId);
+    if (kind === 'SCHOOL_EVENT') applySchoolEventOption(state, optionId);
     if (kind === 'RESONANCE') {
         setScheduledInterrupt(state, rng, gimmick);
     } else {

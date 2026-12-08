@@ -119,6 +119,8 @@ import { buildFactorHexView, factorHexInputsFromGenes, newlyLitFactorColors, typ
 import { FactorHexGraphic } from '../components/FactorHexGraphic';
 import type { MentorCardData, MentorCardTab } from '../../core/systems/MentorCardTabs';
 import { applyFlowView, applyNurtureFlowView } from '../core/NurtureFlowViewApplier';
+import { KaimengPopupController, kaimengDue } from '../core/KaimengFlowController';
+import { kaimengPopupSources, type KaimengHostSource } from '../core/KaimengHostData';
 import { BondingSetupController } from '../core/BondingSetupController';
 import { withBreedFallback, type BreedTextLookup } from '../core/BreedingTexts';
 import { BloodlineTreePanel } from '../panels/BloodlineTreePanel';
@@ -633,6 +635,7 @@ export class LobbyScene extends Component {
     /** 趕路倒數（時間單位為毫秒）；目前尚無趕路來源接入，為 null 時圖示隱藏（PROG-2-0469） */
     private _nurtureFlowHost: UIScreenPreviewHost | null = null;
     private _nurtureFlow: NurtureFlowController | null = null;
+    private _kaimeng: KaimengPopupController<UIScreenPreviewHost> | null = null;
     /** G2 §G 長老句只在這次進大廳第一次打開族譜時顯示 */
     private _bloodlineTreeLineShown = false;
     /** 教官卡詳情（MENT-13）：頁籤與目前卡的狀態 */
@@ -1041,6 +1044,7 @@ export class LobbyScene extends Component {
             { id: 'SeasonPass', run: () => this._mountSeasonPass() },
             { id: 'MentorBorrow', run: () => this._mountMentorBorrow() },
             { id: 'MentorHoldings', run: () => this._mountMentorHoldings() },
+            { id: 'Kaimeng', run: () => this._mountKaimeng() },
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
             { id: 'HonorWall', run: () => this._mountHonorWall() },
@@ -2491,6 +2495,7 @@ export class LobbyScene extends Component {
         }));
         this._nurtureFlowHost = await this._mountPreviewScreenHost('NurtureFlowHost', 'nurture-flow-screen', [
             { buttonId: 'btnCloseFlow', handler: () => { this._closeNurtureFlow(); } },
+            { buttonId: 'btnKaimeng', handler: () => { this._openKaimeng(); } },
             { buttonId: 'btnPrevChild', handler: () => { flow.selectNext(-1); this._refreshNurtureFlow(); } },
             { buttonId: 'btnNextChild', handler: () => { flow.selectNext(1); this._refreshNurtureFlow(); } },
             { buttonId: 'btnFateAccept', handler: act(() => flow.chooseFate('accept')) },
@@ -2896,6 +2901,48 @@ export class LobbyScene extends Component {
             return;
         }
         applyNurtureFlowView(binder, this._nurtureFlow.getView());
+        // 開蒙禮入口（PROG-2-11178）：選中的子嗣到期且尚未開蒙才顯示
+        const child = this._kaimengSource();
+        binder.setTexts({ kaimengEntryLabel: services().i18n.t('ui.kaimeng.title') });
+        binder.setActives({ btnKaimeng: !!child.childId && kaimengDue({ childId: child.childId, round: child.round }, services().session.lineageSlicePort) });
+    }
+
+    private _kaimengSource(): KaimengHostSource {
+        const session = services().session;
+        const childId = this._nurtureFlow?.selectedId ?? null;
+        const busyIds = new Set<string>();
+        session.occupiedGeneralIds().forEach((id) => busyIds.add(id));
+        session.hallBusyGeneralIds().forEach((id) => busyIds.add(id));
+        return {
+            roster: session.roster, childId, year: session.gameTime.currentYear, leadId: session.leadGeneralId,
+            round: childId ? services().nurture.getSession(childId)?.round ?? 0 : 0,
+            family: childId ? session.familyHost.service.get(childId) : undefined,
+            busyIds,
+            friendshipOf: (id) => FriendshipService.getInstance().get(id),
+        };
+    }
+
+    private async _mountKaimeng(): Promise<void> {
+        const session = services().session;
+        this._kaimeng = new KaimengPopupController<UIScreenPreviewHost>({
+            mountHost: (bindings) => this._mountPreviewScreenHost('KaimengHost', 'kaimeng-screen', bindings),
+            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            t: (key) => services().i18n.t(key),
+            ...kaimengPopupSources(() => this._kaimengSource()),
+            saveSlice: session.lineageSlicePort,
+            silver: () => session.silverLedger.silverBalance(),
+            payFee: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'KAIMENG_FEE' })).ok,
+            persist: async () => { if (session.hasSaveService) await session.save(); },
+            toast: (message) => { this._showToast(message); },
+            onPerformed: () => { this._refreshNurtureFlow(); },
+        });
+        await this._kaimeng.mount();
+    }
+
+    private _openKaimeng(): void {
+        const host = this._kaimeng?.host;
+        if (!host || !this._kaimeng?.open()) { this._showNotOpenYet(); return; }
+        this._bringNodeToFront(host.node);
     }
 
     /**
