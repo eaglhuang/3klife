@@ -333,6 +333,7 @@ import { swornBrothersOf } from '../../core/systems/SwornPact';
 import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetService';
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
+import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
@@ -5700,6 +5701,17 @@ export class LobbyScene extends Component {
                 }),
             );
         }
+        // 殿內是背景才掛上來的，晚於季報／日報等彈窗；掛好後把已開的彈窗抬回殿內之上（PROG-2-11137）
+        this._raisePopupsAboveHall();
+    }
+
+    /** 已啟用的彈窗宿主若排在殿內之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。 */
+    private _raisePopupsAboveHall(): void {
+        const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
+        for (const name of planPopupsAboveHall(children)) {
+            const node = this.node.getChildByName(name);
+            if (node) this._bringNodeToFront(node);
+        }
     }
 
     /**
@@ -9275,6 +9287,8 @@ export class LobbyScene extends Component {
                 }
                 // 進場時先掛好的日報面板（有未讀才開）也要壓回大廳之上，不然字會疊在大廳上（PROG-2-1625）
                 if (this._dailyReportHost?.node.active) this._bringNodeToFront(this._dailyReportHost.node);
+                // 季報、日報、紅顏來信、首年目標等彈窗一律壓在殿內之上（PROG-2-11137）
+                this._raisePopupsAboveHall();
                 // 大廳 HUD 拉到最前後，新手教學／開場信件要再壓回最上層，不能被大廳蓋住（PROG-2-1624）
                 this._openingPanels?.refreshOnboarding();
                 this._openingPanels?.refreshOpeningLetter();

@@ -19876,5 +19876,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
     "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4088",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11124.md",
+    "title": "[PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4091",
+    "path": "docs/tasks/PROG-2-11128_task.md",
+    "title": "PROG-2-11128 戰場特效參數重用",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4094",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11137.md",
+    "title": "[PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住",
+    "category": "task"
   }
 ]
