@@ -19834,5 +19834,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11106.md",
     "title": "PROG-2-11106 戰場音效音量修正（程式與資料層）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4035",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
+    "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
+    "category": "task"
   }
 ]
