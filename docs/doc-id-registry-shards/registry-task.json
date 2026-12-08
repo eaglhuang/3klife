@@ -19846,5 +19846,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
     "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4037",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11113.md",
+    "title": "[PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR）",
+    "category": "task"
   }
 ]
