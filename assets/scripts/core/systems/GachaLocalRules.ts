@@ -24,7 +24,7 @@ export function heroPoolRule(service: LocalGachaService, opts: LocalGachaRuleOpt
     };
 }
 
-/** 紅顏池：設定為靈玉（gem）計價時依 singlePullCost 扣靈玉（FEM-03：每抽 160），否則維持扣召喚券；抽女性武將入名冊 */
+/** 紅顏池：目前 gacha-config 設為召喚券（ticket，每抽 1 張，12/08 裁決不用靈玉）；設為 gem 時才依 singlePullCost 扣靈玉；抽女性武將入名冊 */
 export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
     return {
         async pull(req, pool) {

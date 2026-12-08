@@ -86,7 +86,7 @@ export function createGeneralSortieRulesSuite(): TestSuite {
 
     suite.test('Q1（PROG-2-10578 修訂）：單挑站在棋盤格內中央（不再場邊外延），演完各自走回出發腳點（主將回格子）', () => {
         const ur = read('assets/scripts/battle/views/UnitRenderer.ts');
-        assert.isTrue(ur.includes('winner, fallen, exchanges, this.duelSidelineArena());'));
+        assert.isTrue(ur.includes('winner, fallen, exchanges, this.duelSidelineArena(), onExchange);'));
         const fn = ur.slice(ur.indexOf('private duelSidelineArena'), ur.indexOf('private duelSidelineArena') + 1500);
         assert.isTrue(fn.includes('resolveDuelArenaGridPoint'), '站位取棋盤格內小數格座標');
         assert.isFalse(ur.includes('DUEL_SIDELINE_LANES'), '不再往棋盤外側延伸');

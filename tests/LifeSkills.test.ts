@@ -161,7 +161,7 @@ export function createLifeSkillsSuite(): TestSuite {
         assert.isTrue(rows[0].hobby && rows[0].factorNameKey === null && rows[0].level === 3);
     });
 
-    suite.test('TC-LIFE-07 資料 fail-fast、場景 id、20 位名將、屬性推導', () => {
+    suite.test('TC-LIFE-07 資料 fail-fast、場景 id、235 位名將、屬性推導', () => {
         const bad = JSON.parse(JSON.stringify(CFG)) as LifeSkillsConfig;
         bad.levelExp = [1, 2];
         assert.throws(() => validateLifeSkillsConfig(bad), 'levelExp 長度');
@@ -190,11 +190,11 @@ export function createLifeSkillsSuite(): TestSuite {
             for (const f of s.festivals) assert.isTrue(scenes.has(f.scene), `${s.id} 節慶場景 ${f.scene}`);
         }
         for (const p of CFG.plannedScenes) assert.isFalse(scenes.has(p), `${p} 已入檔，請移出 plannedScenes`);
-        // 20 位名將存在於 generals.json，技能 id 合法，等級 ≤ 3
-        const ids = new Set(CFG.skills.map(s => s.id));
+        // 235 位名將存在於 generals.json，技能 id 合法，等級 ≤ 3
+        const ids = new Set<string>([...CFG.skills.map(s => s.id), ...(readJson(path.join(DATA, "life-skill-catalog.json")).skills as Array<{ id: string }>).map(s => s.id)]);
         const generals = new Set<string>((readJson(path.join(DATA, 'generals.json')) as Array<{ id: string }>).map(g => g.id));
         const keys = Object.keys(PROF.generals);
-        assert.equals(20, keys.length);
+        assert.equals(235, keys.length);
         for (const k of keys) {
             assert.isTrue(generals.has(k), `generals.json 沒有 ${k}`);
             for (const sk of Object.keys(PROF.generals[k].skills)) {
