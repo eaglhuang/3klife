@@ -76,6 +76,8 @@ export const BATTLE_AUDIO_CUE = {
   generalAscended: 'general-ascended',
   generalDuelStart: 'general-duel-start',
   stageSalvage: 'stage-salvage',
+  /** 戰場按鈕按下（PROG-2-11206，BattleButtonFeedback 唯一呼叫端） */
+  uiClick: 'ui-click',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -128,7 +130,8 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.turnPlayerStart]: 'light',
   [BATTLE_AUDIO_CUE.turnEnemyStart]: 'thunder',
   [BATTLE_AUDIO_CUE.battleVictory]: 'skill0',
-  [BATTLE_AUDIO_CUE.battleDefeat]: 'die',
+  // PROG-2-11206：戰敗改用低沉號角收尾音，不再和單位倒下 die 同檔（未實機聽過）
+  [BATTLE_AUDIO_CUE.battleDefeat]: 'ult_c_tail',
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
@@ -140,6 +143,8 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.generalAscended]: 'tactic_morale',
   [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
   [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
+  // PROG-2-11206：沒有專屬 UI 點擊音檔，借短促木擊聲壓低音量（未實機聽過）
+  [BATTLE_AUDIO_CUE.uiClick]: 'sfx_hit_wood',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */
