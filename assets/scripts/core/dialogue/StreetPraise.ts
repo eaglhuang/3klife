@@ -23,6 +23,8 @@ export interface StreetPraiseData {
     sameGeneralCooldownMs: number;
     seasonCap: number;
     minSkillLevel: number;
+    /** 每次觸發事件（作品賣出、技能升階）時路人開口的機率（0～1）。 */
+    triggerChance: number;
     rareRarities: StreetPraiseRarity[];
     personalities: string[];
     genders: StreetPraiseGender[];
