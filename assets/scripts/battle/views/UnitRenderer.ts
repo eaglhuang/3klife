@@ -61,6 +61,8 @@ import { ArrowShotView } from "./ArrowShotView";
 import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
+import { planUnitAttack } from "../shared/TroopAttackRuntime";
+import { cavalryDustSpec, cavalryLookFor, troopTypeForStyle, type AttackPlan } from "../shared/TroopAttackProfile";
 import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
 import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
@@ -755,7 +757,9 @@ export class UnitRenderer extends Component {
     const unit = this.latestState?.units.get(id);
     if (!unit) return;
     const beat = moveBeatFor(unit.type, this.latestState?.getCell(unit.lane, unit.depth)?.terrain);
-    if (beat.dust.kind !== 'none') this.moveDust.emit(x, y, facing, beat.dust, isLeader);
+    // PROG-2-11072：騎兵系依虎符模板換塵的粗細與顏色（重騎塵大色深、白馬塵小色淡）
+    const dust = unit.type === TroopType.Cavalry ? cavalryDustSpec(beat.dust, cavalryLookFor(unit.tallyTemplateId)) : beat.dust;
+    if (dust.kind !== 'none') this.moveDust.emit(x, y, facing, dust, isLeader);
     if (!isLeader) return;
     const { footstep } = beat;
     for (let i = 0; i < footstep.beats; i++) {
@@ -976,16 +980,21 @@ export class UnitRenderer extends Component {
     await this.waitSeconds(BATTLE_VISUAL_TIMING.deathAwaitSec);
   }
 
-  public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number): void {
+  /**
+   * plan 是 BattleUIBridge 這次出手已規劃好的攻擊檔案（動作、特效風格、連發；大戟士揮刺交替只能規劃一次，所以由呼叫端傳入）；
+   * 沒傳就自己規劃一份（PROG-2-11072）。
+   */
+  public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): void {
     const attackerUnit = this.findUnitById(attackerId);
-    // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊
-    this.spineUnits.play(attackerId, 'attack', attackStyleFor(attackerUnit?.type));
+    const attackPlan = plan ?? planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
+    // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊；PROG-2-11072：兵種攻擊檔案可換分動作與倍率
+    this.spineUnits.play(attackerId, 'attack', attackPlan.style, attackPlan);
     const attackerNode = this.resolveCombatNode(attackerId);
     if (!attackerNode) return;
     if (!attackerUnit) return;
 
     this.markEnemyFocus?.(attackerId, { lane: defenderLane, depth: defenderDepth }, 'attack');
-    this.playAttackVfx(attackerNode, attackerUnit.type, this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y));
+    this.playAttackVfx(attackerNode, attackPlan.variant ? troopTypeForStyle(attackPlan.style) : attackerUnit.type, this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y), undefined, undefined, attackPlan.volleys);
     this.playAttackJuice(attackerId, attackerNode, attackerUnit.type, this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y));
     if (attackerUnit.type === TroopType.Cavalry) {
       const targetPos = this.getUnitWorldPosition(defenderLane, defenderDepth, attackerNode.worldPosition.y);
@@ -1019,22 +1028,23 @@ export class UnitRenderer extends Component {
     } catch (error) { console.warn('[UnitRenderer] 攻擊打擊感略過', error); }
   }
 
-  public async playAttackAnimationAsync(attackerId: string, defenderLane: number, defenderDepth: number): Promise<void> {
+  public async playAttackAnimationAsync(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): Promise<void> {
     const attackerUnit = this.findUnitById(attackerId);
-    this.playAttackAnimation(attackerId, defenderLane, defenderDepth);
+    this.playAttackAnimation(attackerId, defenderLane, defenderDepth, plan);
     await this.waitSeconds(attackerUnit?.type === TroopType.Cavalry ? BATTLE_VISUAL_TIMING.cavalryAttackAwaitSec : BATTLE_VISUAL_TIMING.attackAwaitSec);
   }
 
   public playAttackGeneralAnimation(attackerId: string, defenderFaction: Faction): void {
     const attackerUnit = this.findUnitById(attackerId);
-    this.spineUnits.play(attackerId, 'attack', attackStyleFor(attackerUnit?.type));
+    const attackPlan = planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
+    this.spineUnits.play(attackerId, 'attack', attackPlan.style, attackPlan);
     const attackerNode = this.resolveCombatNode(attackerId);
     const defenderNode = this.generalViews.get(defenderFaction)?.worldNode ?? null;
     if (!attackerNode || !defenderNode) return;
     if (!attackerUnit) return;
 
     this.markEnemyFocus?.(attackerId, { world: defenderNode.worldPosition }, 'attack');
-    this.playAttackVfx(attackerNode, attackerUnit.type, defenderNode.worldPosition);
+    this.playAttackVfx(attackerNode, attackPlan.variant ? troopTypeForStyle(attackPlan.style) : attackerUnit.type, defenderNode.worldPosition, undefined, undefined, attackPlan.volleys);
     this.playAttackJuice(attackerId, attackerNode, attackerUnit.type, defenderNode.worldPosition);
     if (attackerUnit.type === TroopType.Cavalry) {
       this.playCavalryChargeAnimation(attackerNode, defenderNode.worldPosition);
@@ -1198,20 +1208,28 @@ export class UnitRenderer extends Component {
       ? originalScale.clone()
       : new Vec3(originalScale.x * 1.05, originalScale.y * 1.03, originalScale.z * 1.05);
 
-    Tween.stopAllByTarget(pulseNode);
     tween(spinNode)
       .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, { eulerAngles: spunEuler }, { easing: "quadInOut" })
       .start();
-    tween(pulseNode)
-      .parallel(
-        tween<Node>()
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { position: liftPos }, { easing: "quadOut" })
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { position: originalPos }, { easing: "quadIn" }),
-        tween<Node>()
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { scale: pulseScale }, { easing: "quadOut" })
-          .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { scale: originalScale }, { easing: "quadIn" }),
-      )
-      .start();
+
+    // PROG-2-11110：有 Spine 的單位 visualNode 是隱藏的，它上面的 tween 不前進，脈衝等於沒播。
+    // Spine 單位改由 SpineUnitOverlay 每幀併入位置與縮放；抬升＝一格寬的 8%，與 3D 後備的 unitHeight×0.08 同一個比例意圖。
+    const unit = this.findUnitById(defenderId);
+    const cellPx = unit ? this.hitShakeAmplitudePx(unit.lane, unit.depth) / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio : 0;
+    const spinePulsed = this.spineUnits.boundaryPulse(defenderId, BATTLE_VISUAL_TIMING.boundaryDamageSpinSec, cellPx * 0.08, loadReduceMotionPref() ? 0 : 0.05);
+    if (!spinePulsed) {
+      Tween.stopAllByTarget(pulseNode);
+      tween(pulseNode)
+        .parallel(
+          tween<Node>()
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { position: liftPos }, { easing: "quadOut" })
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { position: originalPos }, { easing: "quadIn" }),
+          tween<Node>()
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.4, { scale: pulseScale }, { easing: "quadOut" })
+            .to(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec * 0.6, { scale: originalScale }, { easing: "quadIn" }),
+        )
+        .start();
+    }
 
     await this.waitSeconds(BATTLE_VISUAL_TIMING.boundaryDamageSpinSec);
   }
@@ -2193,7 +2211,7 @@ export class UnitRenderer extends Component {
    * PROG-2-9353：攻擊特效。近戰播刀光（走 EffectSystem.playBlock，與受擊特效同一池）；弓兵飛箭（畫面層 Sprite 池）。
    * 一次攻擊最多一個特效；演出失敗不可影響戰鬥流程。
    */
-  private playAttackVfx(attackerNode: Node, troopType: string, targetPos: Vec3 | null, ratio = 0.67, general?: GeneralVfxInfo): void {
+  private playAttackVfx(attackerNode: Node, troopType: string, targetPos: Vec3 | null, ratio = 0.67, general?: GeneralVfxInfo, volleys: readonly number[] = []): void {
     if (!targetPos) return;
     try {
       const vfx = attackVfxFor(troopType);
@@ -2202,6 +2220,11 @@ export class UnitRenderer extends Component {
       const a = this.overlayPoint(from); const ax = a?.x ?? 0; const ay = (a?.y ?? 0) + HIT_BODY_Y;
       const target = this.overlayPoint(targetPos);
       if (a && target) { this.vfxTarget.x = target.x; this.vfxTarget.y = target.y + HIT_BODY_Y; }
+      // PROG-2-11072：連弩連發——首發之後每隔一小段再飛一支箭（座標先取出數字，延後執行時才不受緩衝被改影響）
+      if (a && target && vfx.kind === 'arrow' && volleys.length > 0) {
+        const tx = this.vfxTarget.x, ty = this.vfxTarget.y;
+        for (const offsetSec of volleys) this.scheduler.schedule(offsetSec * 1000, () => this.arrowShots.shoot(ax, ay, tx, ty));
+      }
       if (a && target && this.tryAttackVfx(troopType, general, ax, ay, this.vfxTarget.x, this.vfxTarget.y, ratio, vfx.kind === 'arrow')) return;
       if (vfx.kind === 'arrow') {
         if (a && target) {
