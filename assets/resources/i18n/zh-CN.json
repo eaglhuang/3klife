@@ -4340,6 +4340,8 @@
   "life.practice.fishing.name": "钓鱼",
   "life.practice.fishing.hint": "按住收线让进度集满，张力满了就会断线",
   "life.practice.fishing.hold": "按住收线",
+  "life.practice.timing.name": "按时练习",
+  "life.practice.timing.hint": "看准节奏，热度条落在红色区段时点击，敲满次数即结束",
   "life.practice.result.success": "练习成功",
   "life.practice.result.draw": "勉强过关",
   "life.practice.result.fail": "练习失败",
