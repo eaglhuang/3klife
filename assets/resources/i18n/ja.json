@@ -224,6 +224,105 @@
   "battle.status.fear": "恐怖",
   "battle.status.burn": "炎上",
   "battle.status.poison": "毒",
+  "battle.damage_source.night_raid": "夜襲先制",
+  "battle.damage_source.troop_counter": "拒馬反撃",
+  "battle.damage_source.tally_splash": "虎符の飛散",
+  "battle.damage_source.tally_guard": "虎符の護衛",
+  "battle.damage_source.kin_rescue": "生死分担",
+  "battle.damage_source.naval_combined": "水軍連携攻撃",
+  "battle.damage_source.kin_combo": "血縁連携攻撃",
+  "battle.damage_source.mass_debuff_dot": "継続ダメージ",
+  "battle.damage_source.hazard_fire": "火災",
+  "battle.damage_source.hazard_rock": "落石",
+  "battle.damage_source.river_current": "水流",
+  "battle.damage_source.linked_share": "ダメージ分担",
+  "battle.damage_source.counter": "反撃",
+  "battle.log.end.player_win": "戦闘終了：味方の勝利",
+  "battle.log.end.enemy_win": "戦闘終了：敵の勝利",
+  "battle.log.end.draw": "戦闘終了：引き分け",
+  "battle.log.end.plain": "戦闘終了",
+  "battle.log.cell": "第{0}路{1}マス目",
+  "battle.log.auto_sortie": "自動代打：味方武将が {0} に出陣",
+  "battle.log.sortie_at": "味方武将が {0} に出陣",
+  "battle.log.waiting_cell": "武将は出陣準備中。配置するマスを選んでください…",
+  "battle.log.side.our_army": "味方軍",
+
+  "battle.log.side.enemy_army": "敵軍",
+
+  "battle.log.side.ours": "味方",
+
+  "battle.log.side.enemy": "敵方",
+
+  "battle.log.list_sep": "、",
+
+  "battle.buff.ability_up": "能力上昇",
+
+  "battle.buff.control_immune": "状態異常無効",
+
+  "battle.team_recover.heal": "{0}部隊が{1} HP回復",
+
+  "battle.team_recover.cleanse": "デバフ{0}件を解除",
+
+  "battle.team_recover.morale": "{0}部隊の士気上昇",
+
+  "battle.team_recover.shield": "{0}部隊が護盾を獲得",
+
+  "battle.team_recover.line": "{0}・全体回復：{1}",
+
+  "battle.team_aura.ended": "{0}の全体強化が終了",
+
+  "battle.team_aura.line": "{0}の全体強化：{1}（{2}ターン）",
+
+  "battle.team_aura.attack": "攻撃 +{0}",
+
+  "battle.team_aura.defense": "防御 +{0}",
+
+  "battle.team_aura.dmg_reduce": "被ダメ軽減 {0}",
+
+  "battle.team_aura.counter": "反撃率 +{0}",
+
+  "battle.team_aura.resist": "耐性 +{0}",
+
+  "battle.team_aura.accuracy": "指定兵種の命中 +{0}",
+
+  "battle.team_aura.vs_debuffed": "デバフ中の敵への与ダメ増加 {0}",
+
+  "battle.self_burst.ended": "{0}の爆発が終了、能力は元に戻った",
+
+  "battle.self_burst.line": "{0}が爆発状態に：{1}（{2}ターン）",
+
+  "battle.self_burst.attack": "攻撃 ×{0}",
+
+  "battle.self_burst.crit": "クリティカル +{0}%",
+
+  "battle.enemy_mass.ended": "{0}の全体弱体が解除",
+
+  "battle.enemy_mass.line": "{0}に全体弱体：{1}（{2}ターン）",
+
+  "battle.enemy_mass.accuracy": "命中 -{0}%",
+
+  "battle.enemy_mass.crit": "クリティカル -{0}%",
+
+  "battle.enemy_mass.attack": "攻撃 ×{0}",
+
+  "battle.enemy_mass.taken": "被ダメ ×{0}",
+
+  "battle.enemy_mass.dot": "毎ターン -{0}% HP",
+
+  "battle.toast.need_general_first": "先に武将の出陣を完了してください",
+  "battle.hud.deploy_done": "配置完了。さらに配置するか、ターン終了を押してください",
+  "battle.hud.deploy_progress": "配置済み {0}/{1}。さらに配置するか、ターン終了を押してください",
+  "battle.toast.tactic_not_loaded": "味方主将の戦法がまだ読み込まれていません",
+  "battle.toast.tactic_no_tp": "計略ポイントが足りないか、戦法が設定されていません",
+  "battle.toast.pick_cell": "盤面の空きマスをタップして武将を配置してください",
+  "battle.toast.general_on_field": "武将はすでに戦場にいます！",
+  "battle.toast.front_full": "前列に空きマスがなく、武将は出陣できません！",
+  "battle.toast.general_dead": "武将は討ち死にしているため出陣できません！",
+  "battle.toast.flow_blocked": "現在の進行では出陣できません",
+  "battle.toast.battle_ended": "戦闘は終了しました。出陣できません！",
+  "battle.toast.sortie_only_gate": "主将は出撃口からのみ出陣できます",
+  "battle.toast.back_row_blocked": "後方には配置できません",
+  "battle.toast.general_sortie_bonus": "武将出陣！全軍の攻撃力が倍増！",
   "battle.block.shield": "防御",
   "battle.block.invincible": "無敵",
   "battle.block.flee_immune": "交戦免除",
@@ -605,6 +704,10 @@
   "ui.battle.last_spurt.entered": "{0}ターン・ラストスパート！",
   "ui.battle.stamina.exhausted_player": "味方の主将が力尽き、ラストスパート終了",
   "ui.battle.stamina.exhausted_enemy": "敵将が力尽き、ラストスパート終了",
+  "battle.enemy_turn.lane_hint": "敵軍が第 {0} 路から来襲",
+  "battle.enemy_turn.buff_log": "敵軍が「{0}」を獲得：{1}",
+  "battle.enemy_turn.buff_more": "{0} など {1} 隊",
+  "battle.enemy_turn.list_sep": "、",
   "ui.battle.skill.cast_done": "{0}を発動した",
   "ui.battle.skill.cast_failed": "{0}の発動に失敗",
   "ui.battle.skill.cast_failed_target": "{0}の発動に失敗、別の対象を選んでください",

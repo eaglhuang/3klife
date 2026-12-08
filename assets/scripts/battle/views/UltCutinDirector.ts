@@ -22,12 +22,12 @@ import {
   type CutinIndex,
 } from '../../shared/cutin/cutinSupport';
 import { abortAllUltCutins, playUltCutin, type CutinCuePlayer, type UltCutinOutcome, type UltCutinPlayArgs } from '../../ui/core/UltCutinOverlay';
-import { setBattlePaused } from './BattleTimeScale';
+import { setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { getBattleUiFeedback } from '../shared/BattleUiFeedback';
-import { ensureUltSfxConfig, withUltCutinSfx } from '../shared/UltSfx';
+import { ensureUltSfxConfig, playUltCutinCue, withUltCutinSfx } from '../shared/UltSfx';
 
 /** 播放時的額外資訊：暫代圖要用的武將名與奧義名（專屬 cut-in 用自己的設定檔，不看這個） */
 export interface UltCutinPlayOptions {
@@ -321,7 +321,7 @@ export class UltCutinDirector {
 /** 預設音效播放：音效與語音各自一個 key，缺檔由 AudioSystem 記一行 log，畫面照播 */
 const defaultCuePlayer: CutinCuePlayer = (kind, key) => {
   try {
-    services().audio.playSfx(kind === 'sfx' ? resolveCutinSfxClip(key) : key);
+    playUltCutinCue(kind, kind === 'sfx' ? resolveCutinSfxClip(key) : key, (clip, volume) => services().audio.playSfx(clip, volume));
   } catch {
     // 音效系統還沒就緒（例如預覽模式）：靜音略過
   }

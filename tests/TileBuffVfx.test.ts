@@ -1,5 +1,5 @@
 // PROG-2-9734：buff 格靜態光圈分級、部隊腳下特效時間軸與插槽表的純邏輯測試
-import { PickupSlotTable, pickupEnvelope, tileBuffFactorFromText, tileBuffTierIndex, tileDecorationOf } from '../assets/scripts/battle/shared/TileBuffVfxMath';
+import { PICKUP_BURST_SEC, PickupSlotTable, pickupBurstFrame, pickupEnvelope, tileBuffFactorFromText, tileBuffTierIndex, tileDecorationOf } from '../assets/scripts/battle/shared/TileBuffVfxMath';
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -79,6 +79,20 @@ export function createTileBuffVfxSuite(): TestSuite {
         const done = t.step(0.2);
         assert.isTrue(done.length === 2 && t.activeCount() === 0);
         assert.isTrue(t.started === 3 && t.expired === 2);
+    });
+
+    suite.test('踩上爆發環（PROG-2-11068）：0.3 秒內由小擴大、淡出；不延長 2.5 秒循環', () => {
+        const P = cfg.pickup;
+        assert.isTrue(PICKUP_BURST_SEC === 0.3);
+        const start = pickupBurstFrame(0);
+        const mid = pickupBurstFrame(0.15);
+        const end = pickupBurstFrame(0.29);
+        assert.isTrue(start.alpha === 1 && start.scale < mid.scale && mid.scale < end.scale, `${start.scale} ${mid.scale} ${end.scale}`);
+        assert.isTrue(mid.alpha < start.alpha && end.alpha < mid.alpha && end.alpha > 0);
+        assert.isTrue(pickupBurstFrame(PICKUP_BURST_SEC).alpha === 0 && pickupBurstFrame(0.5).alpha === 0);
+        assert.isTrue(pickupBurstFrame(-0.1).alpha === 0 && pickupBurstFrame(NaN).alpha === 0);
+        assert.isTrue(PICKUP_BURST_SEC < P.durationSec, '爆發環長度不超過循環');
+        assert.isTrue(P.durationSec === 2.5, '循環仍是 2.5 秒，爆發環不加進去');
     });
 
     suite.test('插槽表：滿了回收播最久的；releaseAll 全部清空', () => {

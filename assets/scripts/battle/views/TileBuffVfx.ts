@@ -19,7 +19,7 @@
  * Unity 對照：LineRenderer／Mesh 程式繪製的格子特效；config 即 ScriptableObject。
  */
 import { Color, Graphics, JsonAsset, resources } from 'cc';
-import { pickupEnvelope, tileBuffTierIndex, tileDecorationOf, type TileBuffSpawnFx } from '../shared/TileBuffVfxMath';
+import { pickupBurstFrame, pickupEnvelope, tileBuffTierIndex, tileDecorationOf, type TileBuffSpawnFx } from '../shared/TileBuffVfxMath';
 
 export interface TileBuffVfxTier { minFactor: number; rings: number; particles: number; ticks: number; glow: number }
 interface Palette {
@@ -46,7 +46,7 @@ export interface TileBuffVfxConfig {
 export type TileBuffVfxKind = 'attack' | 'hp';
 
 /** 量測用（單元測試、QA 讀取）：格子重畫次數、腳下特效畫了幾幀、累計圖元數 */
-export const tileBuffVfxStats = { tileRedraws: 0, pickupFrames: 0, primitives: 0 };
+export const tileBuffVfxStats = { tileRedraws: 0, baseDraws: 0, pickupFrames: 0, primitives: 0 };
 
 let loaded: TileBuffVfxConfig | null = null;
 let loading = false;
@@ -222,34 +222,66 @@ export function drawTileStatic(
   return cy;
 }
 
+/** 腳下底板的靜態亮度係數（原本逐幀脈動，平均值取 0.875）。 */
+const PICKUP_BASE_CORE = 0.875;
+
 /**
- * 畫部隊腳下特效的一幀。g 畫地面（放在單位底下），sparks 畫火星／光點（放在單位上方）。
+ * 腳下底板（靜態，PROG-2-11068）：只在吃到 buff 當下畫一次，之後不再逐幀重畫。
+ * 淡入淡出由呼叫端用節點的 UIOpacity 控制（與 pickupEnvelope 同步），不靠重畫。
+ */
+export function drawPickupBase(g: Graphics, cfg: TileBuffVfxConfig, kind: TileBuffVfxKind, isDebuff: boolean, tierIndex: number): void {
+  g.clear();
+  const P = cfg.pickup;
+  const pal = paletteOf(cfg, kind, isDebuff);
+  const tier = cfg.stackTiers[Math.min(Math.max(0, tierIndex), cfg.stackTiers.length - 1)];
+  const { rx, ry } = P;
+  const glow = tier.glow;
+  g.fillColor = col(pal.base, P.baseAlpha * glow);
+  g.ellipse(0, 0, rx, ry); g.fill();
+  g.fillColor = col(pal.inner, 60 * glow * PICKUP_BASE_CORE);
+  g.ellipse(0, 0, rx * 0.8, ry * 0.8); g.fill();
+  g.fillColor = col(pal.mid, 65 * glow * PICKUP_BASE_CORE);
+  g.ellipse(0, 0, rx * 0.45, ry * 0.45); g.fill();
+  tileBuffVfxStats.baseDraws++;
+  tileBuffVfxStats.primitives += 3;
+}
+
+/**
+ * 畫部隊腳下特效的一幀（底板由 drawPickupBase 另畫）。g 畫環（放在單位底下），sparks 畫火星／光點（放在單位上方）。
  * 座標原點為部隊腳下。t 為開始後經過的秒數；超過 pickup.durationSec 時兩個 Graphics 都清空。
+ * burst 為 true 時在 PICKUP_BURST_SEC 內多畫一圈踩上爆發環（不計入循環；減少動態時呼叫端傳 false）。
  */
 export function drawPickupFrame(
-  g: Graphics, sparks: Graphics, cfg: TileBuffVfxConfig, kind: TileBuffVfxKind, isDebuff: boolean, tierIndex: number, t: number,
+  g: Graphics, sparks: Graphics, cfg: TileBuffVfxConfig, kind: TileBuffVfxKind, isDebuff: boolean, tierIndex: number, t: number, burst = false,
 ): void {
   g.clear();
   sparks.clear();
   const P = cfg.pickup;
-  const env = pickupEnvelope(t, P.durationSec, P.fadeInSec, P.fadeOutSec);
-  if (env <= 0) return;
   const pal = paletteOf(cfg, kind, isDebuff);
+  let prims = 0;
+  if (burst) {
+    const b = pickupBurstFrame(t);
+    if (b.alpha > 0) {
+      g.lineWidth = 4.5 * (0.6 + 0.4 * b.alpha);
+      g.strokeColor = col(pal.hot, 235 * b.alpha);
+      g.ellipse(0, 0, P.rx * b.scale, P.ry * b.scale); g.stroke(); prims++;
+      g.lineWidth = 2;
+      g.strokeColor = col(pal.mid, 180 * b.alpha);
+      g.ellipse(0, 0, P.rx * b.scale * 1.08, P.ry * b.scale * 1.08); g.stroke(); prims++;
+    }
+  }
+  const env = pickupEnvelope(t, P.durationSec, P.fadeInSec, P.fadeOutSec);
+  if (env <= 0) {
+    tileBuffVfxStats.pickupFrames++;
+    tileBuffVfxStats.primitives += prims;
+    return;
+  }
   // 層級由吃到時的倍率決定（×2 最低級、×3 中級、×5 最高級），與格子平常的光圈同一套分級
   const tier = cfg.stackTiers[Math.min(Math.max(0, tierIndex), cfg.stackTiers.length - 1)];
   const { rx, ry } = P;
   const glow = tier.glow * env;
   const dir = isDebuff ? -1 : 1;
-  let prims = 0;
-
-  // 地面底板＋中心發亮（兩層實心橢圓模擬放射漸層）
-  g.fillColor = col(pal.base, P.baseAlpha * glow);
-  g.ellipse(0, 0, rx, ry); g.fill(); prims++;
   const core = 0.75 + 0.25 * Math.sin(t * 2.4 * Math.PI);
-  g.fillColor = col(pal.inner, 60 * glow * core);
-  g.ellipse(0, 0, rx * 0.8, ry * 0.8); g.fill(); prims++;
-  g.fillColor = col(pal.mid, 65 * glow * core);
-  g.ellipse(0, 0, rx * 0.45, ry * 0.45); g.fill(); prims++;
   // 外圈與內圈
   g.lineWidth = 3.6;
   g.strokeColor = col(kind === 'attack' && !isDebuff ? cfg.metal.gold : pal.rim, 240 * (0.8 + 0.2 * core) * glow);

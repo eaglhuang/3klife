@@ -93,7 +93,7 @@
 |----------|------|---------|-----------|
 | 飛劍 A | `tex_proj_sword_01.png` | 劍形飛行物 | 劍氣技能 |
 | 飛劍 B | `tex_proj_sword_03.png` | 另一款劍形飛行物 | 連續劍氣 |
-| 箭矢 | `tex_proj_arrow.png` | 箭矢形狀 | 弓箭技能 |
+| 箭矢 | `tex_proj_arrow_v2.png` | 箭矢形狀 | 弓箭技能 |
 | 警告線 | `tex_proj_warn_line.png` | 瞄準/預警線 | 技能預警、激光瞄準 |
 | 蝙蝠 | `tex_proj_bat.png` | 蝙蝠剪影 | 暗黑系飛彈 |
 | 魔法陣 | `tex_proj_magic_circle.png` | 圓形魔法陣 | 召喚陣、傳送門 |
