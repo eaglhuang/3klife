@@ -132,6 +132,34 @@ export function createEnemyIntentForecastSuite(): TestSuite {
         off();
     });
 
+    suite.test('夜襲關再戰：視野限制補回，預告維持不顯示', async () => {
+        const { ctrl, off } = battle();
+        off();
+        const resource = services().resource;
+        const original = resource.loadJson;
+        resource.loadJson = (async (path: string) => {
+            if (path === 'data/encounters') return { encounters: [{ id: 'night', stageThemeId: 'Night_Raid' }] };
+            throw new Error('測試未提供 ' + path);
+        }) as typeof resource.loadJson;
+        try {
+            // 動態載入：BattleSceneFlow 會牽出整個戰場視圖樹，不放進靜態匯入
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            const { BattleSceneFlow } = require('../assets/scripts/battle/views/BattleSceneFlow') as { BattleSceneFlow: new (ctx: unknown) => { restartBattle(): Promise<boolean> } };
+            const none = () => null;
+            const noop = () => undefined;
+            const flow = new BattleSceneFlow({
+                getCtrl: () => ctrl, getBattleParams: none, getCurrentEncounterId: () => 'night',
+                getDeployRuntime: none, getHUD: none, getBattleLogPanel: none, getBattleScenePanel: none, getBoardRenderer: none,
+                setPlayerGeneral: noop, setEnemyGeneral: noop, refreshBattleViews: noop, setIsAdvancingTurn: noop,
+                getIsAdvancingTurn: () => false, setIsDrainingCombatVisual: noop, clearCombatVisualQueue: noop, cancelPendingSkillTargeting: noop,
+            });
+            assert.isTrue(await flow.restartBattle());
+            assert.equals(ctrl.state.visionRadius, 3);
+        } finally {
+            resource.loadJson = original;
+        }
+    });
+
     suite.test('教學戰不預告', () => {
         const { ctrl, events, off } = battle(true);
         assert.equals(ctrl.publishEnemyIntent(), null);

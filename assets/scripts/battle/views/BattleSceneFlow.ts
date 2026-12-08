@@ -10,6 +10,7 @@ import { buildBattleHandLoadout, buildOrderLoyalty, buildTacticSummary, buildUlt
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
 import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
 import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
+import { stageThemeVisionRadius } from '../shared/StageThemeSalvage';
 import { scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import type { TerrainGrid } from '../models/BattleState';
 import type { GeneralUnit } from '../../core/models/GeneralUnit';
@@ -94,6 +95,8 @@ export class BattleSceneFlow {
       difficulty,
       enemyScale?.difficulty.difficultyBonus ?? 0,
     );
+    // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
+    ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
     if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
     // 敵軍開場布陣（PROG-2-9420）：再戰一次也要擺回關卡預設的敵陣
     if (!battleParams?.enemyDeployTroops?.length) ctrl.applyEnemyInitialDeployment(encounter?.enemyInitialDeployment);
