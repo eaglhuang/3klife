@@ -41,5 +41,23 @@ export function createLobbyPopupLayerSuite(): TestSuite {
         same(planPopupsAboveHall(children), ['RedFaceShowcaseHost', 'DailyReportHost', 'SeasonChronicleHost']);
     });
 
+    suite.test('沒有大廳殿內，但城池底層宿主蓋住日報 → 仍抬起（不只看殿內）', () => {
+        same(planPopupsAboveHall([on('Background'), on('DailyReportHost'), on('CityHubHost')]), ['DailyReportHost']);
+    });
+
+    suite.test('提示條（ToastContainer）在彈窗之上不算蓋住，彈窗不動', () => {
+        same(planPopupsAboveHall([on('Background'), on('DailyReportHost'), on('ToastContainer')]), []);
+    });
+
+    suite.test('底層宿主被掛在彈窗之上後，多個彈窗整批抬起、彼此順序不變', () => {
+        const children = [on('Background'), on('DailyReportHost'), on('SeasonChronicleHost'), on('LeadSelectHost')];
+        same(planPopupsAboveHall(children), ['DailyReportHost', 'SeasonChronicleHost']);
+    });
+
+    suite.test('抬起後再算一次：已在最上層，不再重複抬', () => {
+        const after = [on('Background'), on('LeadSelectHost'), on('DailyReportHost'), on('SeasonChronicleHost'), on('ToastContainer')];
+        same(planPopupsAboveHall(after), []);
+    });
+
     return suite;
 }

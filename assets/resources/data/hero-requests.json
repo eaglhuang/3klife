@@ -519,6 +519,380 @@
           ]
         }
       }
+    },
+    {
+      "id": "lost_wine_jar",
+      "title": "床底下的好酒不見了",
+      "personalityWeight": {
+        "Loyal": 1,
+        "Brave": 0.8,
+        "Wise": 0.8,
+        "Playful": 1.5
+      },
+      "solver": {
+        "kind": "streetSearch",
+        "target": "item_wine_jar",
+        "scene": "street_main"
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我藏在床底下的那罈好酒不見了！藏得那麼隱密，一定是哪個皮猴子偷的。幫我到街上找找吧。"
+          ],
+          "female": [
+            "主公，我藏在床底下的那罈好酒不見了！藏得那麼隱密，一定是哪個小猴子偷的。幫我到街上找找嘛。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "找回來了！原來是隔壁老頭拿去當醬油了。好酒分你一口，別跟別人說。"
+          ],
+          "female": [
+            "找回來了！原來是隔壁老伯拿去當醬油了。好酒分你一口，別跟別人說喔。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lost_book",
+      "title": "兵書被借走沒還",
+      "personalityWeight": {
+        "Loyal": 1.1,
+        "Brave": 0.7,
+        "Wise": 1.5,
+        "Playful": 0.8
+      },
+      "solver": {
+        "kind": "streetSearch",
+        "target": "item_book",
+        "scene": "street_main"
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我借給同僚的兵書到現在都沒還。書上有我寫的批註，少了它我夜裡睡不著。幫我去街上找找吧。"
+          ],
+          "female": [
+            "主公，我借給同僚的兵書一直沒還。書上有我寫的批註，少了它我心裡怪不踏實的。幫我去街上找找好嗎？"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "找到了！他拿去墊桌腳，還好書沒壞。這本我會收好，往後不外借。"
+          ],
+          "female": [
+            "找到了！他拿去墊桌腳了，還好書沒壞。這次我一定收好，不再借人了。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lost_lute",
+      "title": "琴不見了，只剩一根弦",
+      "personalityWeight": {
+        "Loyal": 1,
+        "Brave": 0.6,
+        "Wise": 0.9,
+        "Playful": 1.4
+      },
+      "solver": {
+        "kind": "streetSearch",
+        "target": "item_lute",
+        "scene": "street_main"
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我的琴放在廊下，今早一看只剩一根弦，人也不見了。去街上看看，有人彈琴的地方多半就是它。"
+          ],
+          "female": [
+            "主公，我的琴放在廊下，今早一看只剩一根弦，琴也不見了。去街上看看吧，有人彈琴的地方多半就是它。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "找到了！是街口說書的小哥借去彈，弦是他拉斷的。我們換了新弦，一起合奏一曲。"
+          ],
+          "female": [
+            "找到了！是街口說書的小哥借去彈，弦是他拉斷的。我們換了新弦，一起合奏一曲。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lonely_festival",
+      "title": "節日一個人過",
+      "personalityWeight": {
+        "Loyal": 1.4,
+        "Brave": 0.6,
+        "Wise": 0.8,
+        "Playful": 0.9
+      },
+      "solver": {
+        "kind": "visit",
+        "minFriendshipGain": 3
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，今天節日，大家都有人陪，我一個人對著月亮發呆。你要是有空，來我這兒坐一坐吧。"
+          ],
+          "female": [
+            "主公，今天節日，大家都有人陪，我一個人對著月亮發呆。你要是有空，來我這兒坐一坐吧。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "主公來了，這節過得不寂寞了。我把剩下的餅都切給你，別客氣。"
+          ],
+          "female": [
+            "主公來了，這節過得不寂寞了。我把剩下的餅都切給你，別客氣。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gossip_partner",
+      "title": "想找人聊八卦",
+      "personalityWeight": {
+        "Loyal": 0.9,
+        "Brave": 0.7,
+        "Wise": 1,
+        "Playful": 1.5
+      },
+      "solver": {
+        "kind": "visit",
+        "minFriendshipGain": 3
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我昨天聽到一樁大新聞，憋了一整晚快憋壞了。你來聽我說，保證精彩。"
+          ],
+          "female": [
+            "主公，我昨天聽到一樁大新聞，憋了一整晚快憋壞了。你來聽我說，保證精彩。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "聽完了吧？那新聞是假的，但講得太好笑，我們笑了一下午。"
+          ],
+          "female": [
+            "聽完了吧？那新聞是假的，但講得太好笑，我們笑了一下午。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "need_strategist",
+      "title": "想要個懂兵法的軍師",
+      "personalityWeight": {
+        "Loyal": 0.9,
+        "Brave": 0.8,
+        "Wise": 1.5,
+        "Playful": 0.8
+      },
+      "solver": {
+        "kind": "gacha",
+        "poolKind": "any",
+        "pulls": 1
+      },
+      "bundle": "hr_rw_social",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我們營裡能打的人多，能謀的人少。你去招賢館碰碰運氣，找個懂兵法的來。"
+          ],
+          "female": [
+            "主公，我們營裡能打的人多，能謀的人少。你去招賢館碰碰運氣，找個懂兵法的來。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "新來的這位把沙盤擺得整整齊齊，我服了。多謝主公慧眼。"
+          ],
+          "female": [
+            "新來的這位把沙盤擺得整整齊齊，我服了。多謝主公慧眼。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rematch_duel",
+      "title": "輸了比武，想再比一場",
+      "personalityWeight": {
+        "Loyal": 0.7,
+        "Brave": 1.6,
+        "Wise": 0.6,
+        "Playful": 1.1
+      },
+      "solver": {
+        "kind": "battle",
+        "anyResult": true,
+        "count": 1
+      },
+      "bundle": "hr_rw_battle",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，上回校場比武我輸得難看。帶我出去打一仗，這次我要扳回一城。"
+          ],
+          "female": [
+            "主公，上回校場比武我輸得難看。帶我出去打一仗，這次我要扳回一城。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "打完了！輸贏先不提，至少這次我沒有躲在後面。"
+          ],
+          "female": [
+            "打完了！輸贏先不提，至少這次我沒有躲在後面。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lazy_morning",
+      "title": "早上起不來，想學打鐵練筋骨",
+      "personalityWeight": {
+        "Loyal": 1,
+        "Brave": 1.3,
+        "Wise": 0.8,
+        "Playful": 1
+      },
+      "hobbySkill": "smithing",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "smithing",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我每天早上起不來，被鄰營笑是懶蟲。想去鐵匠鋪打幾天鐵，把筋骨練結實。"
+          ],
+          "female": [
+            "主公，我每天早上起不來，被鄰營笑是懶蟲。想去鐵匠鋪打幾天鐵，把筋骨練結實。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "打鐵打出一身汗，早上終於爬得起來了！這把小刀送主公，防身用。"
+          ],
+          "female": [
+            "打鐵打出一身汗，早上終於爬得起來了！這把小刀送主公，防身用。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cold_hands",
+      "title": "手腳冰冷，寫字都握不住筆",
+      "personalityWeight": {
+        "Loyal": 1.2,
+        "Brave": 0.6,
+        "Wise": 1.3,
+        "Playful": 0.8
+      },
+      "hobbySkill": "herbal",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "herbal",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，入冬以後我手腳冰得握不住筆，公文都寫歪了。讓我去學學配點暖身的方子吧。"
+          ],
+          "female": [
+            "主公，入冬以後我手腳冰得握不住筆，公文都寫歪了。讓我去學學配點暖身的方子吧。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "藥湯喝下去，手心終於有熱氣了。公文我重寫一遍，字總算端正。"
+          ],
+          "female": [
+            "藥湯喝下去，手心終於有熱氣了。公文我重寫一遍，字總算端正。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "show_off_cooking",
+      "title": "想請大家吃一頓好的",
+      "personalityWeight": {
+        "Loyal": 1.1,
+        "Brave": 0.8,
+        "Wise": 0.9,
+        "Playful": 1.4
+      },
+      "hobbySkill": "cooking_brew",
+      "solver": {
+        "kind": "lifeSkill",
+        "skill": "cooking_brew",
+        "needExp": 30
+      },
+      "bundle": "hr_rw_skill",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我想做一桌像樣的菜請全營吃。可我的手藝只會燒水，讓我去酒館學幾招吧。"
+          ],
+          "female": [
+            "主公，我想做一桌像樣的菜請全營吃。可我的手藝只會燒水，讓我去酒館學幾招吧。"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "菜出鍋了，這次沒有焦。大家吃得碗底朝天，主公也來一口。"
+          ],
+          "female": [
+            "菜出鍋了，這次沒有焦。大家吃得碗底朝天，主公也來一口。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "new_armor_gift",
+      "title": "想做件新戰袍，手頭不夠",
+      "personalityWeight": {
+        "Loyal": 1.3,
+        "Brave": 0.9,
+        "Wise": 0.7,
+        "Playful": 1.2
+      },
+      "solver": {
+        "kind": "gift",
+        "silver": 20
+      },
+      "bundle": "hr_rw_silver",
+      "lines": {
+        "ask": {
+          "male": [
+            "主公，我的戰袍補了又補，袖子都磨透了。想做件新的，手頭差了點銀子，能幫我一把嗎？"
+          ],
+          "female": [
+            "主公，我的戰袍補了又補，袖子都磨透了。想做件新的，手頭差了點銀子，能幫我一把嗎？"
+          ]
+        },
+        "thanks": {
+          "male": [
+            "新戰袍做好了！穿在身上挺拔多了，下次出陣讓敵人看看。"
+          ],
+          "female": [
+            "新戰袍做好了！穿在身上挺拔多了，下次出陣讓敵人看看。"
+          ]
+        }
+      }
     }
   ]
 }

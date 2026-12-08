@@ -13,7 +13,7 @@
  * 節點全部重用：Q 頭走池、泡泡固定 5 個節點輪用；每幀只有這個 Component 一個 update。
  * 入口：大廳網址帶 ?lifeProto=street（見 LifeProtoEntry）。
  */
-import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Asset, Color, Component, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import cfgJson from '../../../../resources/data/street-qhead-proto.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
@@ -158,6 +158,8 @@ export class StreetQHeadProto extends Component {
     private lastDialogue: string | null = null;
     private talkSeq = 0;
     private frames = new Map<string, SpriteFrame>();
+    /** 本場景 resources.load 進來、已 addRef 的資產；onDestroy 時逐一 decRef（與 SpineGeneralOverlay 同一套配對） */
+    private heldAssets: Asset[] = [];
     private choices = new Map<string, HeadSourceChoice>();
     private energyAcc = 0;
     private loadLeft = 0;
@@ -243,7 +245,11 @@ export class StreetQHeadProto extends Component {
         for (const p of [cfg.world.leftTex, cfg.world.rightTex]) {
             resources.load(p, SpriteFrame, (err, frame) => {
                 if (!this.isValid) return;
-                if (!err && frame) this.frames.set(p, frame);
+                if (!err && frame) {
+                    frame.addRef();
+                    this.heldAssets.push(frame);
+                    this.frames.set(p, frame);
+                }
                 done();
             });
         }
@@ -253,6 +259,8 @@ export class StreetQHeadProto extends Component {
             resources.load(pick.path, Texture2D, (err, tex) => {
                 if (!this.isValid) return;
                 if (!err && tex) {
+                    tex.addRef();
+                    this.heldAssets.push(tex);
                     const f = new SpriteFrame();
                     f.texture = tex;
                     this.frames.set(pick.path, f);
@@ -863,6 +871,8 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        for (const asset of this.heldAssets) asset.decRef();
+        this.heldAssets = [];
         for (const a of this.actors) {
             this.anim.unregister(a.handle);
             this.symbols.system.remove(a.symId);

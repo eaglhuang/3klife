@@ -16,6 +16,10 @@
 
 import type { RandomSource } from './GeneralAging';
 import { loginDayOf } from './LoginStreak';
+import {
+    pickNewsTemplate, NEWS_POOL, NEWS_RECENT_LIMIT, newsConditionsOf, newsSeasonOf, newsTemplateKey, newsTemplateText,
+    type NewsSeason, type NewsTemplate,
+} from './DailyNewsPool';
 
 export type PlayerLogType =
     | 'BATTLE_WIN' | 'BATTLE_LOSE' | 'RESOURCE_LOW'
@@ -43,6 +47,8 @@ export interface DailyNewsItem extends NarrativeSlot {
     type: DailyNewsType;
     /** 復仇取回百分比（RET-05），只有 REVENGE 條目帶；與文字裡的百分比是同一個值 */
     pct?: number;
+    /** 句型池的模板 id（PROG-11223）；沒走句型池的條目不帶 */
+    templateId?: string;
 }
 
 export interface PlayerLogEntry {
@@ -241,6 +247,64 @@ export function buildNarrative(
     }
 }
 
+/** 句型池的插槽句：依模板與類型組參數，文字與查表 key 都帶上（PROG-11223） */
+function buildPoolNarrative(
+    template: NewsTemplate,
+    type: DailyNewsType,
+    general: DailyNewsGeneral,
+    others: readonly DailyNewsGeneral[],
+    lostResource: string,
+    random: RandomSource,
+    revengePct?: number,
+): NarrativeSlot & { templateId: string } {
+    let actionArgs: string[] = [];
+    let resultArgs: string[] = [];
+    switch (type) {
+        case 'REVENGE':
+            actionArgs = [lostResource];
+            resultArgs = [String(revengePct ?? rollRevengePct(random)), lostResource];
+            break;
+        case 'AUTO_TASK':
+            actionArgs = [pick(AUTO_TASK_NAMES, random)];
+            break;
+        case 'OFFLINE_SOCIAL':
+            actionArgs = [OFFLINE_SOCIAL_OTHER_PLAYER, others.length > 0 ? pick(others, random).name : '無名小將'];
+            break;
+        case 'TRAINING': {
+            const stat = pick(TRAINING_STATS, random);
+            resultArgs = [stat, String(intBetween(TRAINING_VALUE.min, TRAINING_VALUE.max, random))];
+            break;
+        }
+        case 'GOSSIP':
+            actionArgs = [others.length > 0 ? pick(others, random).name : '營中眾將'];
+            break;
+        case 'SHOPPING':
+            resultArgs = [pick(SHOPPING_ITEMS, random)];
+            break;
+        default:
+            break;
+    }
+    return {
+        character: general.name,
+        emotion: DAILY_NEWS_EMOTION[type],
+        action: fillTemplate(newsTemplateText(template.id, 'ACTION'), actionArgs),
+        result: fillTemplate(newsTemplateText(template.id, 'RESULT'), resultArgs),
+        templateId: template.id,
+        actionKey: newsTemplateKey(template.id, 'ACTION'),
+        actionArgs,
+        resultKey: newsTemplateKey(template.id, 'RESULT'),
+        resultArgs,
+    };
+}
+
+/** 句型池選項（PROG-11223）：沒給 pool 時走舊句型（測試與舊呼叫端不變） */
+export interface DailyNewsOptions {
+    pool?: readonly NewsTemplate[];
+    season?: NewsSeason;
+    /** 最近用過的模板 id（跨日），抽時避開 */
+    recentIds?: readonly string[];
+}
+
 /**
  * 產生本次登入的日報（1~3 條，不超過候選類型數；名冊為空則回傳空陣列）。
  */
@@ -249,20 +313,31 @@ export function generateDailyNews(
     generals: readonly DailyNewsGeneral[],
     now: number,
     random: RandomSource = Math.random,
+    options: DailyNewsOptions = {},
 ): DailyNewsItem[] {
     if (generals.length === 0) return [];
     const recent = recentLogs(logs, now);
-    const pool = candidateNewsTypes(recent);
+    const typePool = candidateNewsTypes(recent);
     const lostResource = recent.find((log) => log.resource)?.resource ?? DEFAULT_LOST_RESOURCE;
-    const count = Math.min(pool.length, intBetween(DAILY_NEWS_COUNT.min, DAILY_NEWS_COUNT.max, random));
+    const count = Math.min(typePool.length, intBetween(DAILY_NEWS_COUNT.min, DAILY_NEWS_COUNT.max, random));
+    const templates = options.pool;
+    const ctx = templates ? { season: options.season ?? 'spring', conditions: newsConditionsOf(recent, generals.length) } : null;
+    const recentIds = [...(options.recentIds ?? [])];
     const news: DailyNewsItem[] = [];
     for (let i = 0; i < count; i++) {
-        const type = pool.splice(Math.min(pool.length - 1, Math.floor(random() * pool.length)), 1)[0];
+        const type = typePool.splice(Math.min(typePool.length - 1, Math.floor(random() * typePool.length)), 1)[0];
         const general = pick(generals, random);
         const others = generals.filter((g) => g !== general);
         // 復仇的百分比在這裡擲一次，文字與取回共用（RET-05）；只有復仇條目會多消耗一次亂數，其他條目不變
         const pct = type === 'REVENGE' ? rollRevengePct(random) : undefined;
-        const item: DailyNewsItem = { type, ...buildNarrative(type, general, others, lostResource, random, pct) };
+        const template = templates && ctx ? pickNewsTemplate(templates, type, ctx, random, recentIds) : null;
+        let item: DailyNewsItem;
+        if (template) {
+            item = { type, ...buildPoolNarrative(template, type, general, others, lostResource, random, pct) };
+            recentIds.push(template.id);
+        } else {
+            item = { type, ...buildNarrative(type, general, others, lostResource, random, pct) };
+        }
         news.push(pct === undefined ? item : { ...item, pct });
     }
     return news;
@@ -286,6 +361,8 @@ export interface DailyNewsState {
     /** 最近一次登入的時間（ms）；行為紀錄以此為時間戳，存讀檔與重播都確定（不用牆鐘）；從未登入為 null */
     lastLoginMs: number | null;
     news: StoredDailyNewsItem[];
+    /** 最近用過的句型模板 id（跨日，最多 NEWS_RECENT_LIMIT 筆；PROG-11223）；舊存檔沒有此欄 */
+    recentTemplateIds?: string[];
 }
 
 export const EMPTY_DAILY_NEWS: Readonly<DailyNewsState> = { lastGeneratedDay: null, lastLoginMs: null, news: [] };
@@ -308,9 +385,14 @@ export function refreshDailyNews(
     random: RandomSource = Math.random,
 ): DailyNewsState {
     const day = loginDayOf(nowMs);
-    if (state.lastGeneratedDay === day || generals.length === 0) return { lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: nowMs, news: state.news.map((n) => ({ ...n })) };
-    const news = generateDailyNews(logs, generals, nowMs, random).map((item) => ({ ...item, read: false }));
-    return { lastGeneratedDay: day, lastLoginMs: nowMs, news };
+    const recent = [...(state.recentTemplateIds ?? [])];
+    if (state.lastGeneratedDay === day || generals.length === 0) {
+        return { lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: nowMs, news: state.news.map((n) => ({ ...n })), recentTemplateIds: recent };
+    }
+    const items = generateDailyNews(logs, generals, nowMs, random, { pool: NEWS_POOL, season: newsSeasonOf(day), recentIds: recent });
+    const news = items.map((item) => ({ ...item, read: false }));
+    const recentTemplateIds = [...recent, ...items.flatMap((item) => (item.templateId ? [item.templateId] : []))].slice(-NEWS_RECENT_LIMIT);
+    return { lastGeneratedDay: day, lastLoginMs: nowMs, news, recentTemplateIds };
 }
 
 /** 大廳 toast 用的日報文字（PROG-2-1173）：有未讀才回傳 [頭條, 每條「{角色}（{情緒}）：{行為}，{結果}」] */
@@ -321,7 +403,10 @@ export function dailyNewsToastLines(state: Readonly<DailyNewsState>, date: Date)
 }
 
 export function markDailyNewsRead(state: Readonly<DailyNewsState>): DailyNewsState {
-    return { lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: state.lastLoginMs, news: state.news.map((n) => ({ ...n, read: true })) };
+    return {
+        lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: state.lastLoginMs, news: state.news.map((n) => ({ ...n, read: true })),
+        ...(state.recentTemplateIds ? { recentTemplateIds: [...state.recentTemplateIds] } : {}),
+    };
 }
 
 export function normalizePlayerLogs(raw: unknown): PlayerLogEntry[] {
@@ -339,16 +424,18 @@ export function normalizePlayerLogs(raw: unknown): PlayerLogEntry[] {
 
 export function normalizeDailyNewsState(raw: unknown): DailyNewsState {
     if (!raw || typeof raw !== 'object') return { lastGeneratedDay: null, lastLoginMs: null, news: [] };
-    const { lastGeneratedDay, lastLoginMs, news } = raw as Partial<DailyNewsState>;
+    const { lastGeneratedDay, lastLoginMs, news, recentTemplateIds } = raw as Partial<DailyNewsState>;
     const str = (v: unknown) => (typeof v === 'string' ? v : '');
     const strs = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
     return {
         lastGeneratedDay: typeof lastGeneratedDay === 'string' && lastGeneratedDay ? lastGeneratedDay : null,
         lastLoginMs: typeof lastLoginMs === 'number' && Number.isFinite(lastLoginMs) ? lastLoginMs : null,
+        ...(strs(recentTemplateIds) ? { recentTemplateIds: recentTemplateIds.slice(-NEWS_RECENT_LIMIT) } : {}),
         news: Array.isArray(news)
             ? news.flatMap((n): StoredDailyNewsItem[] => (n && DAILY_NEWS_TYPES.includes(n.type)
                 ? [{
                     type: n.type, character: str(n.character), emotion: str(n.emotion), action: str(n.action), result: str(n.result),
+                    ...(typeof n.templateId === 'string' && n.templateId ? { templateId: n.templateId } : {}),
                     ...(typeof n.actionKey === 'string' && n.actionKey ? { actionKey: n.actionKey, ...(strs(n.actionArgs) ? { actionArgs: [...n.actionArgs] } : {}) } : {}),
                     ...(typeof n.resultKey === 'string' && n.resultKey ? { resultKey: n.resultKey, ...(strs(n.resultArgs) ? { resultArgs: [...n.resultArgs] } : {}) } : {}),
                     ...normalizeRevengePct(n.pct),
