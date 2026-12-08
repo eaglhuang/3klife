@@ -25,7 +25,7 @@
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
-import { migrateHonorWallSaveSlice, type HonorWallSaveSlice } from '../systems/HonorWallModel';
+import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
 import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
 import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
 import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
@@ -8618,6 +8618,17 @@ export class GameSession implements AcademyRecordPort {
 
     public setHonorWallSlice(slice: HonorWallSaveSlice): void {
         this._honorWall = migrateHonorWallSaveSlice(slice);
+    }
+
+    /**
+     * 年末典禮播完後把當年紀錄正式歸檔進榮譽牆（PROG-2-11215）。
+     * 同一年已有紀錄就不再寫（重複進典禮不會重複歸檔）；寫入後存檔。回傳是否真的歸檔。
+     */
+    public async archiveYearEndHonor(record: Omit<HonorWallYearRecord, 'isPreview'>): Promise<boolean> {
+        if (this._honorWall.honorWallRecords.some((item) => item.year === record.year)) return false;
+        this._honorWall = archiveYearEndHonorRecord(this._honorWall, record);
+        if (this._autoSave && this._save) await this.save();
+        return true;
     }
 
     public createSnapshot(now?: Date): PlayerSaveSnapshot {
