@@ -40,6 +40,8 @@ import {
     tallyCardHeightFor,
     tallyColumnStackHeight,
     tallyColumnWidth,
+    tallyRarityRightInset,
+    TALLY_GRAIN_COST_RGBA,
 } from '../assets/scripts/core/systems/TallyPanelLayout';
 import { CARD_TAP_MAX_MOVE, isCardTap } from '../assets/scripts/ui/components/DeployDragDebug';
 import { withTallyCardTextFallback } from '../assets/scripts/core/systems/TallyCardStyle';
@@ -261,6 +263,22 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.equals('1.5k', formatGapShort(1500));
         assert.equals('2k', formatGapShort(2000));
         assert.equals('0', formatGapShort(-5));
+    });
+
+    suite.test('缺口徽章：顯示時品階字右側內縮讓出徽章，不顯示回到版面預設 12', () => {
+        assert.equals(12, tallyRarityRightInset(26, false));
+        // 徽章右緣內側 = 26 - 26/4 = 19.5，再留 4
+        assert.equals(23.5, tallyRarityRightInset(26, true));
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.contains(src, 'tallyRarityRightInset(SHORT_BADGE_SIZE, info !== null)');
+    });
+
+    suite.test('糧耗字色：規格鮮黃高亮（RGBA 255,226,92），缺糧仍改紅', () => {
+        assert.equals(255, TALLY_GRAIN_COST_RGBA[0]);
+        assert.equals(226, TALLY_GRAIN_COST_RGBA[1]);
+        assert.equals(92, TALLY_GRAIN_COST_RGBA[2]);
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        assert.contains(src, 'foodLabel.color = status.food.gap > 0 ? DEPLOY_SHORT_COLOR : GRAIN_COST_COLOR;');
     });
 
     suite.test('缺口徽章：卡面不再有蓋住卡名的紅色缺額帶（原始碼不含 ShortBand 節點）', () => {

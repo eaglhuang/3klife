@@ -49,7 +49,7 @@ import {
 import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
 import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
 import { setNeedDeployHintPeekSuppressed } from './NeedDeployHintComposite';
-import { TALLY_COLUMN_MIN_WIDTH, tallyCardHeightFor } from '../../core/systems/TallyPanelLayout';
+import { TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset } from '../../core/systems/TallyPanelLayout';
 
 const { ccclass } = _decorator;
 
@@ -83,6 +83,7 @@ const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 /** 費用章：夠付綠、缺紅（doc_spec_1341 §4） */
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
+const GRAIN_COST_COLOR = new Color(TALLY_GRAIN_COST_RGBA[0], TALLY_GRAIN_COST_RGBA[1], TALLY_GRAIN_COST_RGBA[2], TALLY_GRAIN_COST_RGBA[3]);
 /** Graphics 上次重畫時的幾何鍵。兵糧每次變動都會整批重刷，幾何沒變就不 clear 重畫（PROG-2-10697；缺口徽章與快覽底板共用） */
 const _drawKeys = new WeakMap<Graphics, string>();
 /** 缺口徽章：直徑（設計單位）、底色（紅）與描邊；半個徽章探出卡片右上角 */
@@ -415,6 +416,7 @@ export class TigerTallyComposite extends CompositePanel {
         }
         if (!status) {
             if (troopNode) troopNode.active = false;
+            if (foodLabel) foodLabel.color = GRAIN_COST_COLOR;
             this._applyShortBadge(cardNode, slot, null);
             return;
         }
@@ -445,7 +447,8 @@ export class TigerTallyComposite extends CompositePanel {
         troopNode.setSiblingIndex(cardNode.children.length - 1);
         if (foodLabel) {
             foodLabel.string = t('battle.deploy.cost.food', String(status.food.need));
-            foodLabel.color = tone(status.food.gap);
+            // 糧耗字色：規格鮮黃高亮；缺糧仍改紅，保留出征不足的狀態提示
+            foodLabel.color = status.food.gap > 0 ? DEPLOY_SHORT_COLOR : GRAIN_COST_COLOR;
             foodLabel.fontSize = 18;
             foodLabel.overflow = Label.Overflow.NONE;
             // 費用章並排：糧章貼在兵章右邊（兵章寬度依字數而變）
@@ -471,6 +474,12 @@ export class TigerTallyComposite extends CompositePanel {
         const name = `ShortBadge${slot}`;
         let badge = cardNode.getChildByName(name);
         const info = tallyShortBadgeOf(status, tallyText);
+        // 徽章探出右上角時，品階字右側讓出徽章寬，避免蓋住 R／SR／SSR／UR（PROG-2-10881 後的版面修正）
+        const rarityWidget = this._templateBinder?.getNode(`RarityLabel${slot}`)?.getComponent(Widget) ?? null;
+        if (rarityWidget) {
+            rarityWidget.right = tallyRarityRightInset(SHORT_BADGE_SIZE, info !== null);
+            rarityWidget.updateAlignment();
+        }
         if (!info) {
             if (badge) badge.active = false;
             return;
@@ -880,6 +889,8 @@ export class TigerTallyComposite extends CompositePanel {
         setText('UnitSub', face.ownerLine, face.ownerLine !== '');
         setText('StarsLabel', face.starsText);
         setText('CostBadge', face.grainText);
+        const grainNode = binder.getNode(`CostBadge${slot}`)?.getComponent(Label);
+        if (grainNode) grainNode.color = GRAIN_COST_COLOR;
         setText('ResonanceLabel', face.resonanceText);
         setText('RarityLabel', face.tier);
         setText('InfuseBadge', face.infuseText, face.infuseBadge !== null);
