@@ -777,13 +777,10 @@ export class BattleCombatResolver {
     },
   ): void {
     const svc = services();
-    // 無敵（白馬銀槍·不滅，PM 裁定）：有無敵狀態的單位本次結算傷害歸零，不扣血、不發傷害事件
-    if (svc.buff.hasBuff(unit.id, StatusEffect.Invincible)) { this.emitDamageBlocked(unit, damage, attackerFaction, options.attackerId, 'invincible', svc); return; }
-    // 單挑敗逃的主將化身當回合不可被攻擊（PROG-2-9386）；自己人的效果不擋
-    if (attackerFaction !== unit.faction && this.isGeneralFleeImmune(unit.faction) && this.isGeneralUnit(unit.id)) { this.emitDamageBlocked(unit, damage, attackerFaction, options.attackerId, 'flee-immune', svc); return; }
-    // 代為承傷（白耳護主將 PROG-2-1529、惡來護友軍 PROG-2-1530）：改由相鄰護衛承受，護衛陣亡照常結算
-    const guard = options.skipGuard ? null : tallyDamageGuardOf(unit, this.context.state.units.values(), () => this.isGeneralUnit(unit.id));
-    if (guard) {
+    const route = this.routeUnitDamage(unit, attackerFaction, options.skipGuard === true, this.context.state.units.values());
+    if (route && 'blocked' in route) { this.emitDamageBlocked(unit, damage, attackerFaction, options.attackerId, route.blocked, svc); return; }
+    if (route) {
+      const { guard } = route;
       this.applyUnitDamage(guard, damage, attackerFaction, { ...options, damageSource: 'tally-guard', skipGuard: true });
       if (guard.isDead()) this.onUnitKilled(guard, null, svc);
       return;
@@ -819,14 +816,14 @@ export class BattleCombatResolver {
       return;
     }
 
-    const sharedDamage = Math.max(1, Math.floor(damage * link.shareRatio));
+    const sharedDamage = this.linkShareDamage(damage, link.shareRatio);
     for (const linkedUnitUid of link.linkedUnitUids) {
       const linkedUnit = this.context.state.units.get(linkedUnitUid);
       if (!linkedUnit || linkedUnit.isDead()) {
         continue;
       }
       // 連鎖分攤也不能打到敗逃當回合的主將化身（PROG-2-9388）
-      if (attackerFaction !== linkedUnit.faction && this.isGeneralFleeImmune(linkedUnit.faction) && this.isGeneralUnit(linkedUnit.id)) continue;
+      if (this.isFleeProtected(linkedUnit, attackerFaction)) continue;
       linkedUnit.takeDamage(sharedDamage);
       svc.event.emit(EVENT_NAMES.UnitDamaged, {
         unitId: linkedUnit.id,
@@ -863,14 +860,10 @@ export class BattleCombatResolver {
     options: { attackerId: string | null; attackerLane: number | null; attackerDepth: number | null },
     svc: ReturnType<typeof services>,
   ): number {
-    const levelOf = this.context.kinLevelBetween;
-    if (!levelOf || damage <= 0 || unit.isDead()) return damage;
-    if (damage < unit.currentHp + ((unit as { shield?: number }).shield ?? 0)) return damage;
-    const { helperDamage, rescuedDamage } = kinRescueSplit(damage);
-    if (helperDamage < 1) return damage;
-    const helper = this.pickKinNeighbor(unit, unit.faction, unit.id, (other) => levelOf(unit.id, other.id), ['SWORN', 'SPOUSE', 'COMRADE']);
-    if (!helper) return damage;
+    const candidate = this.findKinRescue(unit, damage);
+    if (!candidate) return damage;
     if (this.hitRandom() >= KIN_RESCUE_CHANCE) return damage;
+    const { helper, helperDamage, rescuedDamage } = candidate;
     svc.event.emit(EVENT_NAMES.KinRescue, {
       rescuedId: unit.id,
       helperId: helper.id,
@@ -891,6 +884,52 @@ export class BattleCombatResolver {
     });
     if (helper.isDead()) this.onUnitKilled(helper, null, svc);
     return rescuedDamage;
+  }
+
+  // ── 傷害路由判定（唯讀：不扣血、不發事件、不擲骰）；實際結算與放招前預覽（BattleSkillPreview）共用 ──
+
+  /**
+   * 這一擊打到誰：整個擋下（無敵、敗逃主將）、改由護衛承受（代為承傷），或 null＝本人承受。
+   * units 為判定護衛用的場上單位（預覽傳複製出來的單位）。
+   */
+  public routeUnitDamage(
+    unit: TroopUnit,
+    attackerFaction: Faction | null,
+    skipGuard: boolean,
+    units: Iterable<TroopUnit>,
+  ): { blocked: 'invincible' | 'flee-immune' } | { guard: TroopUnit } | null {
+    // 無敵（白馬銀槍·不滅，PM 裁定）：有無敵狀態的單位本次結算傷害歸零，不扣血、不發傷害事件
+    if (services().buff.hasBuff(unit.id, StatusEffect.Invincible)) return { blocked: 'invincible' };
+    if (this.isFleeProtected(unit, attackerFaction)) return { blocked: 'flee-immune' };
+    // 代為承傷（白耳護主將 PROG-2-1529、惡來護友軍 PROG-2-1530）：改由相鄰護衛承受，護衛陣亡照常結算
+    const guard = skipGuard ? null : tallyDamageGuardOf(unit, units, () => this.isGeneralUnit(unit.id));
+    return guard ? { guard } : null;
+  }
+
+  /** 單挑敗逃的主將化身當回合不可被攻擊（PROG-2-9386）；自己人的效果不擋 */
+  public isFleeProtected(unit: TroopUnit, attackerFaction: Faction | null): boolean {
+    return attackerFaction !== unit.faction && this.isGeneralFleeImmune(unit.faction) && this.isGeneralUnit(unit.id);
+  }
+
+  /** 傷害連結分攤給每個連結單位的傷害 */
+  public linkShareDamage(damage: number, shareRatio: number): number {
+    return Math.max(1, Math.floor(damage * shareRatio));
+  }
+
+  /** 生死相隨的候選援護（是否真的介入另擲骰）；不會致命或沒有援護者回 null。lookup 省略時查實際戰場 */
+  public findKinRescue(
+    unit: TroopUnit,
+    damage: number,
+    lookup?: (unitId: string) => TroopUnit | null,
+  ): { helper: TroopUnit; helperDamage: number; rescuedDamage: number } | null {
+    const levelOf = this.context.kinLevelBetween;
+    if (!levelOf || damage <= 0 || unit.isDead()) return null;
+    if (damage < unit.currentHp + ((unit as { shield?: number }).shield ?? 0)) return null;
+    const { helperDamage, rescuedDamage } = kinRescueSplit(damage);
+    if (helperDamage < 1) return null;
+    const picked = this.pickKinNeighbor(unit, unit.faction, unit.id, (other) => levelOf(unit.id, other.id), ['SWORN', 'SPOUSE', 'COMRADE']);
+    const helper = picked && lookup ? lookup(picked.id) : picked;
+    return helper && !helper.isDead() ? { helper, helperDamage, rescuedDamage } : null;
   }
 
   public onGeneralUnitKilled(faction: Faction, svc: ReturnType<typeof services>): void {
