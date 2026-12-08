@@ -9,12 +9,10 @@
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
+import { computeRatingScore, ratingOfScore } from '../NurtureSystem';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
-
-/** 評級門檻：五維總和（暫定，規格未給） */
-export const ACADEMY_GRADE_TOTAL_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 900, A: 700, B: 500 };
 
 export interface AptitudeBoostOutcome {
     target: string;
@@ -64,11 +62,9 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
-export function academyGradeOf(statTotal: number): AcademyGrade {
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.S) return 'S';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.A) return 'A';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.B) return 'B';
-    return 'C';
+/** 結業評級：與培育路徑共用 doc_spec_1150 的 RatingScore 公式與門檻（NurtureSystem.computeRatingScore／ratingOfScore） */
+export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
+    return ratingOfScore(computeRatingScore(stats));
 }
 
 /** 結業寫回；快照未結業或不屬於該武將時拋錯，輸入物件不會被改動 */
@@ -102,5 +98,5 @@ export function applyAcademyGraduation(
         const outcome = boostSingleAptitude(next, target);
         if (outcome) aptitudeBoosts.push(outcome);
     }
-    return { general: next, grade: academyGradeOf(statTotal), statTotal, newTactics, traits, careerMark, aptitudeBoosts };
+    return { general: next, grade: academyGradeOf(snapshot.stats), statTotal, newTactics, traits, careerMark, aptitudeBoosts };
 }
