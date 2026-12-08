@@ -1,8 +1,12 @@
 {
   "schemaVersion": 1,
-  "_note": "PM 暫定 12/07，可翻案。學府培育『天賦覺醒』P2：季末結算擲一次骰，覺醒機率 = min(capPct, baseChancePct + perTrainingTurnBonusPct × 本季訓練回合數)，單位為百分比。一生最多覺醒 maxAwakenings 次（預設 1）。數值為提案，非使用者原話。",
+  "_note": "PM 暫定 12/07，可翻案。學府培育『天賦覺醒』P2：季末結算擲一次骰，覺醒機率 = min(capPct, baseChancePct + perTrainingTurnBonusPct × 本季訓練回合數)，單位為百分比。一生最多覺醒 maxAwakenings 次（預設 1）。天賦等級：起始 startLevel（Lv1），覺醒時 +1，上限 maxLevel（Lv2）；每級加成 levelBonusPct（+5% modifier，加成 = 等級 × levelBonusPct）。家族稀有天賦 familyRareChancePct（15%）與天賦覺醒各自獨立判定，不疊加到同一項。數值為提案，非使用者原話。",
   "baseChancePct": 5,
   "perTrainingTurnBonusPct": 1,
   "capPct": 25,
-  "maxAwakenings": 1
+  "maxAwakenings": 1,
+  "startLevel": 1,
+  "maxLevel": 2,
+  "levelBonusPct": 5,
+  "familyRareChancePct": 15
 }

@@ -6,9 +6,13 @@ import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_TALENT_AWAKEN_RULES,
     createTalentAwakenState,
+    raiseTalentLevel,
     readTalentAwakenState,
+    rollFamilyRareTalent,
     rollTalentAwaken,
     talentAwakenChancePct,
+    talentLevelBonusPct,
+    talentModifierBreakdown,
     type TalentAwakenState,
 } from '../assets/scripts/core/systems/nurture/AcademyTalentAwaken';
 
@@ -124,6 +128,97 @@ export function createAcademyTalentAwakenSuite(): TestSuite {
         const restored = readTalentAwakenState(JSON.parse(JSON.stringify(r.state)));
         assert.equals(r.state.awakened, restored.awakened, 'awakened 往返一致');
         assert.equals(r.state.awakenings, restored.awakenings, 'awakenings 往返一致');
+        assert.equals(r.state.level, restored.level, 'level 往返一致');
+    });
+
+    suite.test('天賦等級：起始 Lv1，覺醒成功 +1 到 Lv2，且不超過 Lv2', () => {
+        const start = createTalentAwakenState();
+        assert.equals(1, start.level, '起始 Lv1');
+        assert.equals(1, ACADEMY_TALENT_AWAKEN_RULES.startLevel, '設定 startLevel 為 1');
+        assert.equals(2, ACADEMY_TALENT_AWAKEN_RULES.maxLevel, '設定 maxLevel 為 2');
+
+        const seed = findAwakeningSeed(1000);
+        const r = rollTalentAwaken(start, { trainingTurnsThisSeason: 1000, seed });
+        assert.equals(2, r.state.level, '覺醒成功後 Lv2');
+        assert.equals(1, start.level, '傳入狀態的等級不被改動');
+
+        const leveledUp = raiseTalentLevel(r.state);
+        assert.equals(2, leveledUp.level, '已達 Lv2 再 +1 仍為 Lv2（上限）');
+        assert.isTrue(leveledUp === r.state, '已達上限時回傳同一物件');
+    });
+
+    suite.test('天賦等級：raiseTalentLevel 純函式，從 Lv1 +1 得 Lv2 且不改動傳入物件', () => {
+        const lv1 = createTalentAwakenState();
+        const lv2 = raiseTalentLevel(lv1);
+        assert.equals(2, lv2.level, 'Lv1 +1 為 Lv2');
+        assert.equals(1, lv1.level, '傳入物件的等級仍為 1');
+    });
+
+    suite.test('等級加成：每級 +5%，Lv1 為 5%、Lv2 為 10%', () => {
+        assert.equals(5, ACADEMY_TALENT_AWAKEN_RULES.levelBonusPct, '設定 levelBonusPct 為 5');
+        assert.equals(5, talentLevelBonusPct(1), 'Lv1 加成 5%');
+        assert.equals(10, talentLevelBonusPct(2), 'Lv2 加成 10%');
+        assert.throws(() => talentLevelBonusPct(0), 'Lv0 應丟錯');
+        assert.throws(() => talentLevelBonusPct(3), '超過上限 Lv3 應丟錯');
+        assert.throws(() => talentLevelBonusPct(1.5), '非整數等級應丟錯');
+    });
+
+    suite.test('第二次覺醒被擋：已覺醒後等級維持 Lv2，不再擲骰、不再升級', () => {
+        const awakened = rollTalentAwaken(createTalentAwakenState(), {
+            trainingTurnsThisSeason: 1000,
+            seed: findAwakeningSeed(1000),
+        }).state;
+        assert.equals(2, awakened.level, '第一次覺醒後 Lv2');
+        const second = rollTalentAwaken(awakened, { trainingTurnsThisSeason: 1000, seed: 1 });
+        assert.isFalse(second.awakened, '第二次覺醒被擋');
+        assert.equals(2, second.state.level, '等級維持 Lv2');
+        assert.equals(1, second.state.awakenings, '覺醒次數仍為 1');
+    });
+
+    suite.test('讀檔等級：缺 level 的舊存檔依覺醒次數推得；超過上限夾到 Lv2', () => {
+        assert.equals(1, readTalentAwakenState({ awakenings: 0 }).level, '無覺醒舊存檔 Lv1');
+        assert.equals(2, readTalentAwakenState({ awakenings: 1 }).level, '已覺醒舊存檔推得 Lv2');
+        assert.equals(2, readTalentAwakenState({ awakenings: 1, level: 9 }).level, '存檔等級超過上限夾到 Lv2');
+        assert.equals(1, readTalentAwakenState({ awakenings: 0, level: 0 }).level, '存檔等級低於起始夾到 Lv1');
+    });
+
+    suite.test('家族稀有天賦：獨立判定，同 seed 結果穩定，命中率約 15%', () => {
+        const a = rollFamilyRareTalent(42);
+        const b = rollFamilyRareTalent(42);
+        assert.equals(a.owned, b.owned, '同 seed 結果相同');
+        assert.equals(15, a.chancePct, '機率 15%');
+
+        let hits = 0;
+        for (let seed = 0; seed < 2000; seed++) {
+            if (rollFamilyRareTalent(seed).owned) hits++;
+        }
+        assert.inRange(hits, 240, 360, `期望約 300 次，實際 ${hits}`);
+    });
+
+    suite.test('獨立判定：天賦覺醒與家族稀有天賦可同時成立，且稀有天賦不改變覺醒結果', () => {
+        const turns = 1000;
+        let bothSeed = -1;
+        for (let seed = 0; seed < 10000; seed++) {
+            const awaken = rollTalentAwaken(createTalentAwakenState(), { trainingTurnsThisSeason: turns, seed }).awakened;
+            if (awaken && rollFamilyRareTalent(seed).owned) {
+                bothSeed = seed;
+                break;
+            }
+        }
+        assert.isTrue(bothSeed >= 0, '測試前置：應找到兩者同時成立的種子');
+        const r = rollTalentAwaken(createTalentAwakenState(), { trainingTurnsThisSeason: turns, seed: bothSeed });
+        assert.isTrue(r.awakened, '覺醒結果不受稀有天賦影響');
+        assert.isTrue(rollFamilyRareTalent(bothSeed).owned, '稀有天賦同時成立');
+    });
+
+    suite.test('不疊加：家族稀有天賦只另列一項，不加進覺醒天賦的等級加成', () => {
+        const lv2: TalentAwakenState = { awakened: true, awakenings: 1, level: 2 };
+        const without = talentModifierBreakdown(lv2, false);
+        const withRare = talentModifierBreakdown(lv2, true);
+        assert.equals(10, without.talentLevelBonusPct, 'Lv2 等級加成 10%');
+        assert.equals(10, withRare.talentLevelBonusPct, '擁有稀有天賦時等級加成仍為 10%，不疊加');
+        assert.isFalse(without.familyRareOwned, '未擁有稀有天賦');
+        assert.isTrue(withRare.familyRareOwned, '擁有稀有天賦獨立標記');
     });
 
     return suite;
