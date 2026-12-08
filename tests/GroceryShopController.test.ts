@@ -11,6 +11,7 @@ import {
 } from '../assets/scripts/core/economy/GroceryShopModel';
 import { GroceryShopController, GroceryWorkView } from '../assets/scripts/core/economy/GroceryShopController';
 import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
+import { normalizeGroceryMarket } from '../assets/scripts/core/economy/GroceryShopModel';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const readJson = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
@@ -53,9 +54,9 @@ function harness(silver: number, works: GroceryWorkView[] = []): Harness {
 export function createGroceryShopControllerSuite(): TestSuite {
     const suite = new TestSuite('GroceryShopController (雜貨鋪買賣副作用)');
 
-    suite.test('買入：扣銀兩、入庫、存檔各一次', () => {
+    suite.test('買入：扣銀兩、入庫、存檔各一次', async () => {
         const h = harness(100000);
-        const r = h.controller.buy('salt', 3);
+        const r = await h.controller.buy('salt', 3);
         assert.isTrue(r.ok);
         if (!r.ok) return;
         assert.equals(100000 - r.amount, h.silver);
@@ -66,29 +67,29 @@ export function createGroceryShopControllerSuite(): TestSuite {
         assert.equals(1, h.save.log.length);
     });
 
-    suite.test('買入：銀兩不足整筆不成交（不入庫、不存檔、錢包不變）', () => {
+    suite.test('買入：銀兩不足整筆不成交（不入庫、不存檔、錢包不變）', async () => {
         const h = harness(0);
-        const r = h.controller.buy('salt', 1);
+        const r = await h.controller.buy('salt', 1);
         assert.isFalse(r.ok);
         assert.equals(0, h.silver);
         assert.equals(0, h.grants.length);
         assert.equals(0, h.saves);
     });
 
-    suite.test('買入：入庫失敗就退回銀兩，回 grant-failed', () => {
+    suite.test('買入：入庫失敗就退回銀兩，回 grant-failed', async () => {
         const h = harness(100000);
         h.grantOk = false;
         const before = h.silver;
-        const r = h.controller.buy('oil', 2);
+        const r = await h.controller.buy('oil', 2);
         assert.isFalse(r.ok);
         if (!r.ok) assert.equals('grant-failed', r.reason);
         assert.equals(before, h.silver);
         assert.equals(0, h.saves);
     });
 
-    suite.test('買入：未知品項直接拒絕，不扣錢', () => {
+    suite.test('買入：未知品項直接拒絕，不扣錢', async () => {
         const h = harness(100000);
-        const r = h.controller.buy('no_such_item', 1);
+        const r = await h.controller.buy('no_such_item', 1);
         assert.isFalse(r.ok);
         assert.equals(100000, h.silver);
         assert.equals(0, h.grants.length);
@@ -141,7 +142,7 @@ export function createGroceryShopControllerSuite(): TestSuite {
         assert.isFalse(rows[1].sellable);
     });
 
-    suite.test('錢包 HUD：交易後 walletLines 反映新餘額（買扣銀兩、賣入帳）', () => {
+    suite.test('錢包 HUD：交易後 walletLines 反映新餘額（買扣銀兩、賣入帳）', async () => {
         const h = harness(100, [{ uid: 'w_hud', recipeId: 'r_tea', quality: 'good', heirloom: false }]);
         const port: GroceryWalletPort = {
             balance: (c) => (c === 'silver' ? h.silver : 0),
@@ -149,7 +150,7 @@ export function createGroceryShopControllerSuite(): TestSuite {
             credit: (c, a) => { if (c === 'silver') h.silver += a; },
         };
         assert.equals(100, walletLines(port)[0].amount);
-        const bought = h.controller.buy('salt', 2);
+        const bought = await h.controller.buy('salt', 2);
         assert.isTrue(bought.ok);
         assert.equals(100 - (bought.ok ? bought.amount : 0), walletLines(port)[0].amount);
         const sold = h.controller.sell('w_hud');
@@ -163,6 +164,39 @@ export function createGroceryShopControllerSuite(): TestSuite {
         const tofu = spots.filter((sp) => sp.skillId === 'tofu');
         assert.equals(1, tofu.length);
         assert.equals('mkt_grocery', tofu[0].sceneId);
+    });
+
+    suite.test('買入：入庫拋錯就退回銀兩，不寫市場紀錄', async () => {
+        const h = harness(100);
+        const throwing = new GroceryShopController({
+            cfg, seasonCfg, wallet: { balance: () => h.silver, spend: (_c, a) => { h.silver -= a; return true; }, credit: (_c, a) => { h.silver += a; } },
+            season: () => 8, getSave: () => h.save, setSave: (s) => { h.save = s; h.saves++; },
+            grantItem: async () => { throw new Error('bag'); }, removeWork: () => true, works: () => [],
+        });
+        const r = await throwing.buy('salt', 2);
+        assert.isFalse(r.ok);
+        if (!r.ok) assert.equals('grant-failed', r.reason);
+        assert.equals(100, h.silver);
+        assert.equals(0, h.saves);
+    });
+
+    suite.test('存檔：舊檔缺欄位讀回空市場；市場狀態 JSON 往返不變', async () => {
+        const empty = normalizeGroceryMarket(undefined);
+        assert.equals(0, Object.keys(empty.prevPrice).length);
+        assert.equals(0, empty.log.length);
+        assert.equals(1, empty.nextSeq);
+        const h = harness(100000);
+        const r = await h.controller.buy('oil', 2);
+        assert.isTrue(r.ok);
+        const back = normalizeGroceryMarket(JSON.parse(JSON.stringify(h.save)));
+        assert.equals(h.save.nextSeq, back.nextSeq);
+        assert.equals(h.save.log.length, back.log.length);
+        assert.equals(h.save.prevPrice['oil'], back.prevPrice['oil']);
+        const junk = normalizeGroceryMarket({ prevPrice: { a: 'x', b: 3 }, log: 'no', nextSeq: -4 });
+        assert.equals(undefined, junk.prevPrice['a']);
+        assert.equals(3, junk.prevPrice['b']);
+        assert.equals(0, junk.log.length);
+        assert.equals(1, junk.nextSeq);
     });
 
     return suite;

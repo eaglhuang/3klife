@@ -72,6 +72,21 @@ export type GroceryTradeFailure = { readonly ok: false; readonly reason: Grocery
 
 export const EMPTY_GROCERY_MARKET: GroceryMarketSave = { prevPrice: {}, log: [], nextSeq: 1 };
 
+/** 讀檔正規化：缺欄位／舊檔（undefined）一律回空市場；價格只收有限數字，紀錄只收物件陣列。 */
+export function normalizeGroceryMarket(raw: unknown): GroceryMarketSave {
+    if (!raw || typeof raw !== 'object') return { prevPrice: {}, log: [], nextSeq: 1 };
+    const r = raw as { prevPrice?: unknown; log?: unknown; nextSeq?: unknown };
+    const prevPrice: Record<string, number> = {};
+    if (r.prevPrice && typeof r.prevPrice === 'object') {
+        for (const [k, v] of Object.entries(r.prevPrice as Record<string, unknown>)) {
+            if (typeof v === 'number' && Number.isFinite(v)) prevPrice[k] = v;
+        }
+    }
+    const log = Array.isArray(r.log) ? (r.log.filter((e) => e && typeof e === 'object') as MarketListing[]) : [];
+    const nextSeq = typeof r.nextSeq === 'number' && Number.isInteger(r.nextSeq) && r.nextSeq >= 1 ? r.nextSeq : 1;
+    return { prevPrice, log, nextSeq };
+}
+
 function bad(reason: GroceryRefuseReason): GroceryTradeFailure { return { ok: false, reason }; }
 
 /** 驗證資料檔（缺欄位直接丟錯，不靜默補值）。 */

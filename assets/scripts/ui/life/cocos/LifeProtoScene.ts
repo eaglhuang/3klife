@@ -60,7 +60,8 @@ import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
-import { EMPTY_GROCERY_MARKET, GroceryMarketSave, GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
+import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
+import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
@@ -239,8 +240,6 @@ export class LifeProtoScene extends Component {
     private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
-    /** 雜貨鋪市場存檔（季價與近期成交）；本場景內常駐 */
-    private groceryMarket: GroceryMarketSave = EMPTY_GROCERY_MARKET;
     private walletHud: WalletHud | null = null;
     private statsLabel!: Label;
     private statsAcc = 0;
@@ -919,9 +918,10 @@ export class LifeProtoScene extends Component {
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
             wallet: port,
             season: () => svc.session.gameTime.currentSeason,
-            getSave: () => this.groceryMarket,
-            setSave: (save) => { this.groceryMarket = save; },
-            grantItem: (itemId, count) => { void svc.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' }).catch((e) => console.warn('[grocery] item.grant failed', e)); return true; },
+            getSave: () => svc.session.groceryMarket,
+            setSave: (save) => svc.session.setGroceryMarket(save),
+            // 入庫失敗（回 fail 或拋錯）時控制器會退回銀兩
+            grantItem: async (itemId, count) => !isApiFail(await svc.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' })),
             removeWork: (uid) => svc.lifeWorks.removeWork(uid),
             works: () => svc.lifeWorks.allWorks().map((w) => ({ uid: w.uid, recipeId: w.recipeId, quality: w.quality, heirloom: w.heirloom })),
         });

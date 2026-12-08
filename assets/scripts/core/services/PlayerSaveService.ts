@@ -151,6 +151,7 @@ import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMis
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import type { GroceryMarketSave } from '../economy/GroceryShopModel';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -226,6 +227,8 @@ export interface PlayerSaveSnapshot {
     occupancy?: OccupancyRecord[];
     /** 生活技能經驗（QLIFE-03，PROG-2-10343）：武將 id → 技能 id → 經驗；另有 lifeWorks 鍵放配方作品帳本（QLIFE-05，PROG-2-10361）；空時不寫，舊檔讀回為空帳本 */
     lifeSkills?: LifeSkillsSave;
+    /** 雜貨鋪市場狀態（季價與近期成交紀錄）；空市場不寫，舊檔缺值讀回空市場（PROG-2-11275） */
+    groceryMarket?: GroceryMarketSave;
     /** 家族成員登記表（PROG-2-9441 F1）：配偶、親生、義子（含開局義子特例）、家臣子嗣、分家標記；空表不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     familyState?: FamilyStateV1;
     /** 官職狀態（OFC-03）：階位、經驗、解鎖歷史；舊檔沒有此欄位時讀回為階位 1；版號不升（扁平欄位） */

@@ -155,7 +155,7 @@ export class GroceryShopPanel extends Component {
             row.btnLabel.string = t('life.grocery.buy_btn');
             setBoxColor(row.btn, C_BTN);
             row.btn.off(Node.EventType.TOUCH_END);
-            row.btn.on(Node.EventType.TOUCH_END, () => this.report(this.deps.controller.buy(r.itemId, 1)));
+            row.btn.on(Node.EventType.TOUCH_END, () => void this.deps.controller.buy(r.itemId, 1).then((o) => this.report(o)));
         });
         this.hideRowsFrom(rows.length);
     }
