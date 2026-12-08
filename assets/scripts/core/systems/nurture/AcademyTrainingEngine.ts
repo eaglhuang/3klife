@@ -21,7 +21,10 @@ import {
     midtermGoalMet,
     moodGainPct,
     seasonEventDrawTurn,
+    seasonIndexOf,
 } from './AcademyGrowthRules';
+import { facilityBonusForTraining } from './AcademyFacilityBonus';
+import { readTalentAwakenState, rollTalentAwaken } from './AcademyTalentAwaken';
 import {
     ACADEMY_CONTROL_EFFICIENCY_PCT,
     ACADEMY_ENERGY_MAX,
@@ -208,6 +211,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     if (action.actionType === 'TRAIN') {
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
         const outcome = applyTrain(state, action.targetStat, rng, gimmick);
+        state.seasonTrainTurns = (state.seasonTrainTurns ?? 0) + 1;
         resonance = outcome.resonance;
         state.lastTrainMentorEffect = outcome.mentor;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
@@ -263,7 +267,9 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const legacy = 100 + (state.legacySupport?.statBonusPct[target] ?? 0);
     // 失敗＝零增益，但精力照常扣（規格 §4）
     const moodPct = moodGainPct(state.mood);
-    const gain = failed ? 0 : Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct / 100);
+    const rawGain = failed ? 0 : Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct / 100);
+    // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
+    const gain = failed ? 0 : facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
     addAcademyStatCapped(state.stats, target, gain);
     if (failed) {
         state.chronicles.push({ turn: state.currentTurn, title: '訓練失敗', description: `${target} 本回合訓練失敗，沒有增益`, highlightScore: 0 });
@@ -305,6 +311,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         state.resonanceHitCount = (state.resonanceHitCount ?? 0) + 1;
         state.chronicles.push({ turn: state.currentTurn, title: '重大共鳴', description: '名師與專屬機制達成大共鳴', highlightScore: 3 });
     }
+    if (isSeasonEndTurn(state.currentTurn)) settleTalentAwakenAtSeasonEnd(state);
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
@@ -314,6 +321,30 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         setInterrupt(state, 'RESONANCE', rng, gimmick);
     } else {
         setScheduledInterrupt(state, rng, gimmick);
+    }
+}
+
+/** 季末回合（含第 36 回合結業前）：季序將換到下一季，或已是最後一回合 */
+function isSeasonEndTurn(turn: number): boolean {
+    return turn >= ACADEMY_TOTAL_TURNS || seasonIndexOf(turn) !== seasonIndexOf(turn + 1);
+}
+
+/**
+ * 季末天賦覺醒擲骰（PROG-2-11044）。種子由快照的 prngSeedHex 首 8 位與季序導出，
+ * 不消耗引擎 RNG 步數，既有打斷點與數值的骰流不受影響。
+ */
+function settleTalentAwakenAtSeasonEnd(state: AcademyStateSnapshot): void {
+    const season = seasonIndexOf(state.currentTurn);
+    const head = parseInt(state.prngSeedHex.slice(0, 8), 16);
+    const base = Number.isFinite(head) ? head : 0;
+    const result = rollTalentAwaken(readTalentAwakenState(state.talentAwaken), {
+        trainingTurnsThisSeason: state.seasonTrainTurns ?? 0,
+        seed: (base + (season + 1) * 7919) % 2147483647,
+    });
+    state.talentAwaken = result.state;
+    state.seasonTrainTurns = 0;
+    if (result.awakened) {
+        state.chronicles.push({ turn: state.currentTurn, title: '天賦覺醒', description: '潛藏的天賦甦醒了', highlightScore: 2 });
     }
 }
 
