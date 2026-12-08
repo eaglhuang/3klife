@@ -19692,12 +19692,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_3930",
-    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
-    "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
-    "category": "task"
-  },
-  {
     "id": "doc_task_3950",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11098.md",
     "title": "[PROG-2-11098] 戰場 HUD 觸控實高 48px（812x375）",
@@ -19707,9 +19701,9 @@
     "id": "doc_task_3971",
     "path": "docs/tasks/PROG-2-11109_task.md",
     "title": "PROG-2-11109 812x375 資源條 Info 觸控實高 48px",
-      "category": "task"
-    },
-    {
+    "category": "task"
+  },
+  {
     "id": "doc_task_3929",
     "path": "docs/tasks/PROG-2-11066_task.md",
     "title": "PROG-2-11066 基礎戰鬥手感打磨 #4／#5",
@@ -19887,6 +19881,12 @@
     "id": "doc_task_4049",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
     "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4061",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
+    "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
     "category": "task"
   }
 ]
