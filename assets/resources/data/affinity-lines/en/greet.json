@@ -486,7 +486,7 @@
   "dong-yun": {
     "stranger": [
       "New here? Mind your manners in the palace.",
-      "I'm Dong Yun. Speak plainly, no need for games.",
+      "I'm Dong Yun. Speak plainly, no need for fuss.",
       "Too many ears in court. Learn the rules first."
     ],
     "acquaint": [
@@ -579,7 +579,7 @@
     ],
     "acquaint": [
       "Oh, it's you! How have you been lately?",
-      "Perfect timing, I was just stuck on this game.",
+      "Perfect timing, I was just stuck on this problem.",
       "Here again? Nice day out, isn't it?"
     ],
     "friend": [
@@ -2920,7 +2920,7 @@
       "There you are. Finally came to see this old bones of mine."
     ],
     "close": [
-      "You're here! Join me for a game, I've missed the banter.",
+      "You're here! Come sit with me, I've missed the chat.",
       "Make yourself at home. Let me pour you some good tea.",
       "Seeing you puts my mind at ease. These days have been wearing me down."
     ]
@@ -3919,7 +3919,7 @@
     "stranger": [
       "You're the traveler asking around town, right?",
       "I'm Sun Xiu. Keep your nose out of court business.",
-      "Nice to meet you. Speak plainly, I've no time for games."
+      "Nice to meet you. Speak plainly, I've no time for fuss."
     ],
     "acquaint": [
       "Oh, it's you. Few dare talk to me at court, yet you keep showing up.",
@@ -3985,7 +3985,7 @@
     "stranger": [
       "So you're the outsider everyone talks about?",
       "Your name isn't in any record I've read.",
-      "Speak plainly. I don't have time for games."
+      "Speak plainly. I don't have time for fuss."
     ],
     "acquaint": [
       "Ah, it's you. How have you been lately?",
@@ -4279,7 +4279,7 @@
       "Ah, it's you. Sit down and tell me what's on your mind."
     ],
     "friend": [
-      "Ha, you're here again! I was hoping for a game of chess.",
+      "Ha, you're here again! I was hoping for a round of chess.",
       "Come, have some tea. Anything new today?",
       "You never stop running around, do you? Rest a little."
     ],
