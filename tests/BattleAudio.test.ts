@@ -63,5 +63,13 @@ export function createBattleAudioSuite(): TestSuite {
         assert.equals(BATTLE_AUDIO_CUE.unitAttackShield, resolveBattleUnitAttackSfxKey(TroopType.Shield));
     });
 
+    suite.test('格子增益生成音改用 tactic_heal_sparkle（有音檔），與回合開始 light 不同音；回合開始仍為 light', () => {
+        const spawned = BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.tileBuffSpawned];
+        assert.equals('tactic_heal_sparkle', spawned);
+        assert.isTrue(clipFileExists(spawned), `${spawned} 缺音檔`);
+        assert.equals('light', BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.turnPlayerStart]);
+        assert.isTrue(spawned !== BATTLE_AUDIO_CLIP_MAP[BATTLE_AUDIO_CUE.turnPlayerStart], '格子生成音不可與回合開始同音');
+    });
+
     return suite;
 }

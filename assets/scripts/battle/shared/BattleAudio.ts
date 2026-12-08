@@ -109,7 +109,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   // 主將普攻分風格（現有音檔對應，未實機聽過）：刀=weapon、槍=bite、弓=feijian；劍暫借 weapon、法術暫借 skill2，待補專屬音檔
   [BATTLE_AUDIO_CUE.generalAttackBlade]: 'weapon',
   [BATTLE_AUDIO_CUE.generalAttackSpear]: 'bite',
-  [BATTLE_AUDIO_CUE.generalAttackSword]: 'weapon',
+  [BATTLE_AUDIO_CUE.generalAttackSword]: 'sfx_atk_blade',
   [BATTLE_AUDIO_CUE.generalAttackBow]: 'feijian',
   [BATTLE_AUDIO_CUE.generalAttackCast]: 'skill2',
   [BATTLE_AUDIO_CUE.unitMove]: 'footstep',
@@ -118,7 +118,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
   [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
-  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'light',
+  [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'tactic_heal_sparkle',
   [BATTLE_AUDIO_CUE.unitDodge]: 'wave',
   [BATTLE_AUDIO_CUE.critHit]: 'boom',
   [BATTLE_AUDIO_CUE.fortressDamaged]: 'boom',
