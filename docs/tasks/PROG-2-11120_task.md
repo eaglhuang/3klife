@@ -6,7 +6,7 @@ owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-08T05:45:00+08:00
-doc_id: doc_task_4010
+doc_id: doc_task_4104
 ---
 
 # PROG-2-11120 戰場「按了沒反應」回饋補齊

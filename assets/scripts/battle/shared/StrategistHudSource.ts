@@ -14,10 +14,13 @@ import type { InteractiveObjectKind, InteractiveObjectView, StrategistHudInput }
 import { FIRE_RAID_TILE_NOTE, FLOODGATE_TILE_NOTE, ROCK_SLIDE_TILE_NOTE } from './StageSalvage';
 import { AMBUSH_TRAP_TILE_NOTE } from './BattleTacticBehavior';
 import { BattleTactic } from '../../core/config/Constants';
+import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 import { battleTacticLabel, TERRAIN_LABEL, WEATHER_LABEL } from '../../shared/BattleEntryParams';
+import { TerrainType, Weather } from '../../shared/CommonEnums';
 import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../core/systems/BattleAptitude';
 import { environmentBonusText, type EnvironmentFactor } from '../../core/systems/EnvironmentBonus';
 import { sceneGambitGateOf } from './SceneGambitTrigger';
+import { counterTagLabel } from '../../core/systems/LoadoutCheck';
 
 /** 格子備註 → 互動物件類別 */
 const OBJECT_KIND_BY_NOTE: Readonly<Record<string, InteractiveObjectKind>> = {
@@ -28,16 +31,16 @@ const OBJECT_KIND_BY_NOTE: Readonly<Record<string, InteractiveObjectKind>> = {
 };
 
 /** playerIntel：玩家累積情報（GameSession.intel）；有傳且戰法設情報門檻時，參謀常駐行附「情報 目前 / 門檻」（PROG-2-1760） */
-export function strategistHudInputOf(state: BattleState, missingCounters: readonly string[] = [], playerIntel?: number): StrategistHudInput {
+export function strategistHudInputOf(state: BattleState, missingCounters: readonly string[] = [], playerIntel?: number, tr: BattleLabelTranslate = identityTranslate): StrategistHudInput {
   const interactiveObjects: InteractiveObjectView[] = [];
   const hazards = new Set<string>();
   for (const effect of state.tileEffects.values()) {
     const kind = effect.notes ? OBJECT_KIND_BY_NOTE[effect.notes] : undefined;
     if (kind) interactiveObjects.push({ kind, state: 'alive' });
-    if (effect.notes === FIRE_RAID_TILE_NOTE || effect.state === 'hazard-fire') hazards.add('火場延燒');
-    else if (effect.state === 'river-current' && (effect.damagePerTurn ?? 0) > 0) hazards.add('深水');
-    else if (effect.state === 'river-current' && effect.notes === 'scene-gambit:flood-attack') hazards.add('水流推移');
-    else if (effect.notes === AMBUSH_TRAP_TILE_NOTE) hazards.add('埋伏陷阱');
+    if (effect.notes === FIRE_RAID_TILE_NOTE || effect.state === 'hazard-fire') hazards.add(tr('battle.hazard.fire_spread', '火場延燒'));
+    else if (effect.state === 'river-current' && (effect.damagePerTurn ?? 0) > 0) hazards.add(tr('battle.hazard.deep_water', '深水'));
+    else if (effect.state === 'river-current' && effect.notes === 'scene-gambit:flood-attack') hazards.add(tr('battle.hazard.water_push', '水流推移'));
+    else if (effect.notes === AMBUSH_TRAP_TILE_NOTE) hazards.add(tr('battle.hazard.ambush_trap', '埋伏陷阱'));
   }
   // 已擊破的落石格已從場上移除，依累計數補列「已回收」（PROG-2-1745）
   for (let i = 0; i < (state.recoveredRockSlides ?? 0); i++) interactiveObjects.push({ kind: 'Rockfall_Node', state: 'recovered' });
@@ -49,13 +52,13 @@ export function strategistHudInputOf(state: BattleState, missingCounters: readon
   const intel = gate && gate.intelThreshold > 0 && playerIntel !== undefined && Number.isFinite(playerIntel)
     ? { current: Math.max(0, Math.floor(playerIntel)), required: gate.intelThreshold }
     : undefined;
-  const environmentBonus = environmentBonusOf(state);
+  const environmentBonus = environmentBonusOf(state, tr);
   return {
     ...(environmentBonus ? { environmentBonus } : {}),
     hazardsThisTurn: Array.from(hazards),
     interactiveObjects,
     salvage: { ...state.stageSalvage },
-    missingCounters,
+    missingCounters: missingCounters.map((g) => counterTagLabel(g, tr)),
     executing: state.battleTactic !== BattleTactic.Normal && state.playerGeneral
       ? { name: state.playerGeneral.name, int: state.playerGeneral.int, tactic: battleTacticLabel(state.battleTactic), ...(intel ? { intel } : {}) }
       : undefined,
@@ -63,10 +66,29 @@ export function strategistHudInputOf(state: BattleState, missingCounters: readon
 }
 
 /** 我方主將對本場天氣與場上各地形的適性加成（主戰場UI §6.3，PROG-2-1893）；地形依棋盤出現順序 */
-function environmentBonusOf(state: BattleState): string {
+const TERRAIN_TR_KEY: Partial<Record<TerrainType, string>> = {
+  [TerrainType.Plain]: 'plain', [TerrainType.River]: 'river', [TerrainType.Mountain]: 'mountain',
+  [TerrainType.Fortress]: 'fortress', [TerrainType.Desert]: 'desert', [TerrainType.Forest]: 'forest',
+};
+const WEATHER_TR_KEY: Partial<Record<Weather, string>> = {
+  [Weather.Clear]: 'clear', [Weather.Rain]: 'rain', [Weather.Fog]: 'fog', [Weather.Windy]: 'windy',
+  [Weather.Night]: 'night', [Weather.Thunder]: 'thunder', [Weather.Snow]: 'snow', [Weather.Sandstorm]: 'sandstorm',
+};
+
+/** 地形／天氣名稱走 i18n battle.terrain.* 與 battle.weather.*；沒對應鍵時退回原本的中文標籤 */
+function terrainLabelOf(terrain: TerrainType, tr: BattleLabelTranslate): string {
+  const key = TERRAIN_TR_KEY[terrain];
+  return key ? tr(`battle.terrain.${key}`, TERRAIN_LABEL[terrain]) : String(terrain);
+}
+function weatherLabelOf(weather: Weather, tr: BattleLabelTranslate): string {
+  const key = WEATHER_TR_KEY[weather];
+  return key ? tr(`battle.weather.${key}`, WEATHER_LABEL[weather]) : String(weather);
+}
+
+function environmentBonusOf(state: BattleState, tr: BattleLabelTranslate = identityTranslate): string {
   const profile = battleAptitudeProfileOf(state.playerGeneral);
   if (!profile) return '';
-  const factors: EnvironmentFactor[] = [{ label: WEATHER_LABEL[state.weather] ?? String(state.weather), grade: weatherGradeOf(profile, state.weather) }];
-  for (const cell of state.cells) factors.push({ label: TERRAIN_LABEL[cell.terrain] ?? String(cell.terrain), grade: terrainGradeOf(profile, cell.terrain) });
+  const factors: EnvironmentFactor[] = [{ label: weatherLabelOf(state.weather, tr), grade: weatherGradeOf(profile, state.weather) }];
+  for (const cell of state.cells) factors.push({ label: terrainLabelOf(cell.terrain, tr), grade: terrainGradeOf(profile, cell.terrain) });
   return environmentBonusText(factors);
 }

@@ -1,5 +1,5 @@
 {
-  "_comment": "首戰教學浮窗擺放（PROG-2-10061；blockedZone 為部署帶，部署步驟不可蓋住）：只用錨點與畫面寬高比例；region 之外（右下拇指區、下緣操作鈕）不放；forbidden 為區域內另禁放的矩形（接戰區核心）。cards 為展開卡尺寸候選：寬度 = 畫面寬 × widthRatio 夾在 min/max，高度為設計像素。",
+  "_comment": "首戰教學浮窗擺放（PROG-2-10061；blockedZone 為部署帶，部署步驟不可蓋住）：只用錨點與畫面寬高比例；region 之外（右下拇指區、下緣操作鈕）不放；forbidden 為區域內另禁放的矩形（接戰區核心）。cards 為展開卡尺寸候選：寬度 = 畫面寬 × widthRatio 夾在 min/max，高度為設計像素。fallback：理想位置放不下時的後備擺放，只有部署帶、按鈕與 keepClearNodes 開頭的節點不可蓋。",
   "anchor": "bottom-left",
   "margin": 16,
   "step": 16,
@@ -13,5 +13,15 @@
   ],
   "tabHintKeys": ["battle.guide.step.deploy"],
   "blockedZone": { "x": 0.2, "y": 0.4, "width": 0.35, "height": 0.48 },
-  "blockedZoneKeys": ["battle.guide.step.deploy"]
+  "blockedZoneKeys": ["battle.guide.step.deploy"],
+  "fallback": {
+    "prefer": { "x": 0.15, "y": 0.2 },
+    "cards": [
+      { "widthRatio": 0.34, "minWidth": 360, "maxWidth": 720, "height": 214 },
+      { "widthRatio": 0.34, "minWidth": 360, "maxWidth": 720, "height": 154 },
+      { "widthRatio": 0.26, "minWidth": 360, "maxWidth": 480, "height": 124 }
+    ],
+    "keepClearNodes": ["TigerTallyRoot", "TallyCard", "ActionCommandRoot", "BattleHudScreen_button_1"],
+    "maxKeepClearAreaRatio": 0.2
+  }
 }
