@@ -1,4 +1,4 @@
-/** 單挑勝算估計：只供畫面顯示，不參與勝負判定。雙方用同一套算法，互換後相加為 1。 */
+/** 單挑勝算估計：供畫面顯示與自動代打接戰判斷，不參與勝負判定。雙方用同一套算法，互換後相加為 1。 */
 export interface DuelOddsSide {
     hp: number;
     maxHp: number;
@@ -41,6 +41,17 @@ function expectedDamage(attacker: DuelOddsSide, defender: DuelOddsSide, rules: D
     const c = ratio(attacker.critChance, 1);
     const d = ratio(defender.dodgeChance, 0.99);
     return (1 - d) * (normal * (1 - c) + crit * c);
+}
+
+/**
+ * 自動代打接受敵方叫陣的最低勝算（畫面上的整數百分比，暫定）。
+ * 取 60 而非 50：估計不計先手，叫陣方先出手，畫面 50% 時防守方實際勝率只有約兩到三成，敗了還可能被擒而直接戰敗。
+ */
+export const DUEL_AUTO_ACCEPT_MIN_PERCENT = 60;
+
+/** odds 為我方勝算 0~1；比較與畫面相同的四捨五入百分比，NaN 視為不接 */
+export function shouldAutoAcceptDuel(odds: number): boolean {
+    return Math.round(odds * 100) >= DUEL_AUTO_ACCEPT_MIN_PERCENT;
 }
 
 /** 回傳 side 的勝算 0~1 */

@@ -1,5 +1,5 @@
 import { assert, TestSuite } from './TestRunner';
-import { estimateDuelOdds, type DuelOddsSide } from '../assets/scripts/core/systems/DuelOddsEstimate';
+import { estimateDuelOdds, shouldAutoAcceptDuel, type DuelOddsSide } from '../assets/scripts/core/systems/DuelOddsEstimate';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -67,6 +67,14 @@ export function createDuelOddsEstimateSuite(): TestSuite {
         const tutorial = { ...rules, floorRatio: 0.3 };
         assert.equals(0, pct(side({ hp: 200 }), side(), tutorial));
         assert.equals(100, pct(side(), side({ hp: 200 }), tutorial));
+    });
+
+    suite.test('自動代打門檻：畫面顯示 60% 以上才接，59% 拒絕，NaN 拒絕', () => {
+        assert.isTrue(shouldAutoAcceptDuel(0.95));
+        assert.isTrue(shouldAutoAcceptDuel(0.595));
+        assert.isFalse(shouldAutoAcceptDuel(0.594));
+        assert.isFalse(shouldAutoAcceptDuel(0.5));
+        assert.isFalse(shouldAutoAcceptDuel(Number.NaN));
     });
 
     // ─── 接線：真實 BattleController ───
