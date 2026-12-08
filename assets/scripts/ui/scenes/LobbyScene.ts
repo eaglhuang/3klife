@@ -126,6 +126,7 @@ import { JobChangeController } from '../core/JobChangeController';
 import { jobChangeEntryState, JOB_CHANGE_ENTRY_LABEL } from '../../core/systems/JobChangeEntry';
 import type { JobWiringGeneral } from '../../core/systems/JobChangeWiring';
 import { OverlayCandidate, pickTopOverlay } from '../core/OverlayStack';
+import { bindLobbyShowToast, bindUiBackRequested, requestUiBack } from '../core/LobbyGlobalEventBridge';
 import { DomesticPanelController } from '../core/DomesticPanelController';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
@@ -924,6 +925,7 @@ export class LobbyScene extends Component {
     /** 回大廳不重建：去戰鬥前停放已掛的介面（Issue #2120） */
     private readonly _retention = new LobbyScreenRetention(() => services().i18n.currentLocale);
     private _offBeforeSwitch: (() => void) | null = null;
+    private _offLobbyBridges: Array<() => void> = [];
 
     /** 等待 LobbyScene 資料初始化完成（供 headless smoke route 使用） */
     public async waitForReady(timeoutMs = 8000): Promise<boolean> {
@@ -944,6 +946,10 @@ export class LobbyScene extends Component {
         services().bindWalletAuthority(new GachaWalletPort(this._localGachaService));
         this._offBeforeSwitch = services().scene.onBeforeSwitch((target) => { this._cancelMountScheduler(); this._retention.onBeforeSwitch(target); });
         input.on(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
+        this._offLobbyBridges = [
+            bindLobbyShowToast(services().event),
+            bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+        ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
         const bgNode = this.node.getChildByName('Background');
@@ -1311,6 +1317,8 @@ export class LobbyScene extends Component {
         this._funDirectorStop?.();
         this._funDirectorStop = null;
         input.off(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
+        for (const unbind of this._offLobbyBridges) unbind();
+        this._offLobbyBridges = [];
         for (const unsubscribe of this._sessionEventUnsubscribers) {
             unsubscribe();
         }
@@ -6097,6 +6105,11 @@ export class LobbyScene extends Component {
      */
     private _onEscapeKeyUp(event: EventKeyboard): void {
         if (event.keyCode !== KeyCode.ESCAPE) return;
+        requestUiBack(services().event);
+    }
+
+    /** UiBackRequested 的處理端：關最上層大廳彈窗；沒有彈窗開著回傳 false（PROG-2-11249） */
+    private _closeTopLobbyOverlay(): boolean {
         const hosts = [
             ...this._secondaryOverlayHosts(),
             this._mentorCardHost,
@@ -6118,7 +6131,9 @@ export class LobbyScene extends Component {
             candidates.push({ id: node.uuid, active: node.activeInHierarchy, order });
         }
         const top = pickTopOverlay(candidates);
-        if (top) byId.get(top.id)!.node.active = false;
+        if (!top) return false;
+        byId.get(top.id)!.node.active = false;
+        return true;
     }
 
     /** 切換功能頁面或回到主政廳前，統一收起所有大廳次級覆蓋彈窗，避免遮擋或攔截點擊 */
