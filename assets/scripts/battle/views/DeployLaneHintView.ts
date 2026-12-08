@@ -7,6 +7,8 @@
  * 判定在 shared/DeployLaneHint.ts（純邏輯）。
  *
  * 拖曳懸停直接聽來源卡片的移動事件：卡片節點吃掉觸控後，全域 input 收不到移動。
+ * 棋盤懸停格高亮由 DeployComposite 負責，這裡只管說明框。
+ * 左上角兵種資訊窗與路籤重疊時，請資訊窗縮短高度（PROG-2-11190），路籤不離開自己那一格。
  *
  * Unity 對照：World-to-Screen 的 HUD 標記池（5 個固定 prefab 實例），Presenter 定時刷新。
  */
@@ -18,7 +20,7 @@ import { TroopTypeBadge } from '../../ui/shared/TroopTypeBadge';
 import type { BattleController } from '../controllers/BattleController';
 import { resolveBattleTacticBehavior } from '../shared/BattleTacticBehavior';
 import { deployCellHint } from '../shared/DeployCellHint';
-import { evaluateDeployLanes, type LaneEnemy, type LaneHint, type LaneVerdict } from '../shared/DeployLaneHint';
+import { evaluateDeployLanes, panelBottomLimit, type HintChipBox, type HintPanelSpan, type LaneEnemy, type LaneHint, type LaneVerdict } from '../shared/DeployLaneHint';
 
 const { ccclass } = _decorator;
 
@@ -37,6 +39,8 @@ const CALLOUT_H = 48;
 const CALLOUT_CELL_RATIO = 2.6;
 /** 說明框離懸停格中心的高度（格寬倍數），避開手指下的拖曳殘影 */
 const CALLOUT_RAISE = 0.85;
+/** 資訊窗底緣與路籤頂緣的間隙（格寬倍數） */
+const PANEL_GAP = 0.08;
 
 const VERDICT_FILL: Record<LaneVerdict, Color> = {
     advantage: new Color(24, 96, 46, 230),
@@ -53,8 +57,10 @@ export interface DeployLaneHintHost {
     getBoardCamera(): Camera | null;
     /** 螢幕座標落在哪一格（與放開部署同一套判定） */
     raycastCell(screenX: number, screenY: number): { lane: number; depth: number } | null;
-    /** 棋盤懸停格高亮 */
-    setBoardHover(cell: { lane: number; depth: number } | null): void;
+    /** 兵種資訊窗的畫面範圍（世界座標）；沒開時回 null */
+    getInfoPanelSpan(): HintPanelSpan | null;
+    /** 資訊窗底緣下限（世界座標 y）；null＝還原 */
+    setInfoPanelBottomLimit(worldY: number | null): void;
 }
 
 interface Chip {
@@ -123,13 +129,11 @@ export class DeployLaneHintView extends Component {
     private onDragMove(ev: EventTouch): void {
         const point = ev.getLocation();
         const cell = this.host?.raycastCell(point.x, point.y) ?? null;
-        this.host?.setBoardHover(cell);
         this.setHover(cell);
     }
 
     private onDragStop(): void {
         this.unwatchDrag();
-        this.host?.setBoardHover(null);
         this.setHover(null);
     }
 
@@ -179,6 +183,21 @@ export class DeployLaneHintView extends Component {
     private hideAll(): void {
         for (const chip of this.chips) chip.node.active = false;
         if (this.callout) this.callout.active = false;
+        this.host?.setInfoPanelBottomLimit(null);
+    }
+
+    /** 資訊窗開著時，依它正下方最高的路籤限制底緣；沒開就維持上次的值 */
+    private keepPanelAboveChips(cellWidth: number): void {
+        const span = this.host?.getInfoPanelSpan();
+        if (!span) return;
+        const boxes: HintChipBox[] = [];
+        for (const chip of this.chips) {
+            if (!chip.node.active) continue;
+            const { x, y } = chip.node.worldPosition;
+            const scale = chip.node.worldScale.y;
+            boxes.push({ x, top: y + (CHIP_H / 2) * scale + cellWidth * PANEL_GAP, halfWidth: (CHIP_W / 2) * scale });
+        }
+        this.host?.setInfoPanelBottomLimit(panelBottomLimit(span, boxes));
     }
 
     private refresh = (): void => {
@@ -209,6 +228,7 @@ export class DeployLaneHintView extends Component {
         const cellWidth = this.cellUiWidth();
         for (const hint of this.hints) this.renderChip(hint, cellWidth, deployCellHint(state, hint.lane, DEPLOY_DEPTH) === 'open');
         this.renderCallout();
+        this.keepPanelAboveChips(cellWidth);
     };
 
     private renderChip(hint: LaneHint, cellWidth: number, open: boolean): void {

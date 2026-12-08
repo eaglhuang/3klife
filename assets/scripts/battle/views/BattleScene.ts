@@ -471,7 +471,8 @@ export class BattleScene extends Component {
           getCellWorldPosition: (lane, depth) => this.boardRenderer?.getCellWorldPosition(lane, depth) ?? null,
           getBoardCamera: () => this.getMainCamera(),
           raycastCell: (x, y) => this._raycastBoardCell(x, y),
-          setBoardHover: (cell) => this.boardRenderer?.setDeployHoverCell(cell),
+          getInfoPanelSpan: () => this.battleScenePanel?.getUnitInfoSpan?.() ?? null,
+          setInfoPanelBottomLimit: (y) => this.battleScenePanel?.setUnitInfoBottomLimit?.(y),
         });
       }
       this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));

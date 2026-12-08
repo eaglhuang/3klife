@@ -106,3 +106,26 @@ export function evaluateDeployLanes(input: Readonly<LaneHintInput>): LaneHint[] 
     }
     return hints;
 }
+
+/** 左上角兵種資訊窗在畫面上的左右緣與頂緣（y 向上） */
+export interface HintPanelSpan {
+    left: number;
+    right: number;
+    top: number;
+}
+
+export interface HintChipBox {
+    x: number;
+    top: number;
+    halfWidth: number;
+}
+
+/** 資訊窗底緣最低可到哪（y 向上）才不蓋住路籤；沒有路籤在它正下方時回 null */
+export function panelBottomLimit(panel: Readonly<HintPanelSpan>, chips: readonly HintChipBox[]): number | null {
+    let limit: number | null = null;
+    for (const chip of chips) {
+        if (chip.x + chip.halfWidth <= panel.left || chip.x - chip.halfWidth >= panel.right || chip.top >= panel.top) continue;
+        limit = limit === null ? chip.top : Math.max(limit, chip.top);
+    }
+    return limit;
+}

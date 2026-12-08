@@ -46,6 +46,8 @@ const UNITINFO_HEADER_GAP = 4;
 /** 面板最高佔設計高度的比例：內文再長也不蓋到棋盤下半的可出陣格，超過改捲動 */
 const UNITINFO_MAX_HEIGHT_RATIO = 0.36;
 const UNITINFO_MIN_BODY_HEIGHT = 80;
+/** 讓路給部署剋制提示時，捲動區可縮到的最小高度（約兩行字） */
+const UNITINFO_LIMITED_BODY_HEIGHT = 56;
 
 /** 同一張卡的判斷鍵：再按同一張卡要關面板 */
 function unitInfoKey(data: TallyCardData): string {
@@ -96,6 +98,8 @@ export class UnitInfoComposite extends CompositePanel {
     private _readableK = 1;
     /** 版面檔原本的頂端偏移（第一次套用前記下，1920 時還原用） */
     private _baseTopOffset: number | null = null;
+    /** 底緣下限（世界座標 y）；null＝只受高度比例限制 */
+    private _bottomLimit: number | null = null;
 
     private _isMounted = false;
     private _visible = false;
@@ -147,6 +151,26 @@ export class UnitInfoComposite extends CompositePanel {
     /** 面板目前是否正在顯示這張卡 */
     public isShowing(data: TallyCardData): boolean {
         return this._visible && this._shownKey === unitInfoKey(data);
+    }
+
+    /** 面板目前的左右緣與頂緣（世界座標）；沒開時回 null */
+    public getWorldSpan(): { left: number; right: number; top: number } | null {
+        const root = this._rootNode;
+        const tf = root?.getComponent(UITransform);
+        if (!this._visible || !root || !tf) return null;
+        // 根節點錨點在左上角
+        const left = root.worldPosition.x;
+        return { left, right: left + tf.width * root.worldScale.x, top: root.worldPosition.y };
+    }
+
+    /** 限制面板底緣（PROG-2-11190）：內文放不下就改捲動；null＝還原。值沒變不重排 */
+    public setBottomLimit(worldY: number | null): void {
+        const same = worldY === null || this._bottomLimit === null
+            ? worldY === this._bottomLimit
+            : Math.abs(worldY - this._bottomLimit) < 1;
+        if (same) return;
+        this._bottomLimit = worldY;
+        if (this._visible && this._lastData) this._populate(this._lastData);
     }
 
     // ── CompositePanel 鉤子 ───────────────────────────────────
@@ -222,8 +246,16 @@ export class UnitInfoComposite extends CompositePanel {
         // 高度上限換算成局部座標：實際高度 = 局部高度 × 放大倍數，仍不超過設計高度的比例
         const designHeight = view.getDesignResolutionSize().height || 1080;
         const maxLocal = (designHeight * UNITINFO_MAX_HEIGHT_RATIO) / this._readableK;
-        const maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, maxLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
-        const viewport = Math.round(Math.max(UNITINFO_MIN_BODY_HEIGHT, Math.min(maxBody, wantedBodyHeight)));
+        let maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, maxLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
+        let minBody = UNITINFO_MIN_BODY_HEIGHT;
+        const root = this._rootNode;
+        if (root && this._bottomLimit !== null) {
+            const room = (root.worldPosition.y - this._bottomLimit) / (root.worldScale.y || 1);
+            const limited = Math.max(UNITINFO_LIMITED_BODY_HEIGHT, room - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
+            maxBody = Math.min(maxBody, limited);
+            minBody = Math.min(minBody, maxBody);
+        }
+        const viewport = Math.round(Math.max(minBody, Math.min(maxBody, wantedBodyHeight)));
         const scrollNode = this._scrollView?.node;
         const scrollTf = scrollNode?.getComponent(UITransform);
         if (scrollNode && scrollTf) {

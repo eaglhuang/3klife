@@ -19936,5 +19936,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11151.md",
     "title": "PROG-2-11151 - 部署出兵時顯示兵種剋制與路線提示",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4141",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11190.md",
+    "title": "PROG-2-11190 - 部署拖曳殘影跟手、資訊窗不蓋住兵種剋制提示",
+    "category": "task"
   }
 ]

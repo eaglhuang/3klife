@@ -160,6 +160,10 @@ export interface IBattleScenePanelLike {
     setGuardTicket?(unitType: string | null): void;
     /** 部署成功後收合兵種詳情小面板（PROG-2-10807） */
     collapseUnitInfoAfterDeploy?(): void;
+    /** 兵種資訊窗的畫面範圍（世界座標）；沒開時回 null */
+    getUnitInfoSpan?(): { left: number; right: number; top: number } | null;
+    /** 兵種資訊窗底緣下限（世界座標 y），部署剋制提示用；null＝還原 */
+    setUnitInfoBottomLimit?(worldY: number | null): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
     /** 目前手牌虎符（只讀副本）；QA 缺兵覆寫用（PROG-2-10881） */

@@ -410,6 +410,15 @@ export class BattleScenePanel extends Component {
         this.unitInfoComposite?.hide();
     }
 
+    /** 部署剋制提示避讓用（PROG-2-11190）：轉給兵種資訊窗 */
+    public getUnitInfoSpan(): { left: number; right: number; top: number } | null {
+        return this.unitInfoComposite?.getWorldSpan() ?? null;
+    }
+
+    public setUnitInfoBottomLimit(worldY: number | null): void {
+        this.unitInfoComposite?.setBottomLimit(worldY);
+    }
+
     /**
      * 追加一行戰鬥日誌。
      * Unity 對照：battleLogPanel.AppendLine(text)

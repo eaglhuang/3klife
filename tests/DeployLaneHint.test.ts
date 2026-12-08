@@ -4,7 +4,7 @@
  * Unity 對照：EditMode 測試部署 UI 的 Presenter 查詢函式。
  */
 import { TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
-import { evaluateDeployLanes, type LaneEnemy, type LaneHintInput } from '../assets/scripts/battle/shared/DeployLaneHint';
+import { evaluateDeployLanes, panelBottomLimit, type LaneEnemy, type LaneHintInput } from '../assets/scripts/battle/shared/DeployLaneHint';
 import { TestSuite, assert } from './TestRunner';
 
 function run(troop: TroopType, enemies: LaneEnemy[], extra: Partial<LaneHintInput> = {}) {
@@ -58,6 +58,13 @@ export function createDeployLaneHintSuite(): TestSuite {
         const hint = run(TroopType.Cavalry, [foe(0, 4, TroopType.Pikeman)], { tacticsEnabled: false })[0];
         assert.equals(null, hint.mechanic);
         assert.equals('disadvantage', hint.verdict);
+    });
+
+    suite.test('資訊窗底緣停在它正下方最高的路籤之上（PROG-2-11190）', () => {
+        const panel = { left: 100, right: 500, top: 900 };
+        const chip = (x: number, top: number) => ({ x, top, halfWidth: 50 });
+        assert.equals(600, panelBottomLimit(panel, [chip(300, 500), chip(200, 600), chip(800, 700)]));
+        assert.equals(null, panelBottomLimit(panel, [chip(40, 600), chip(560, 600), chip(300, 950)]));
     });
 
     return suite;
