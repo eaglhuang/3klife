@@ -31,6 +31,8 @@ export interface TradeProduct {
     count: number;
     /** 武將上架時的基準單價（金，整數）。 */
     unitPriceGold: number;
+    /** 有值即為生活作品：成交時由呼叫端觸發街頭稱讚（可選）。 */
+    work?: { workId: string; skillId: string; rarity: 'common' | 'fine' | 'rare' | 'legendary' };
 }
 
 export interface TradeGeneral {

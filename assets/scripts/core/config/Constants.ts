@@ -299,6 +299,8 @@ export const EVENT_NAMES = {
   ShowGeneralQuickView: "show-general-quickview",
   /** 奧義選擇：ActionCommandPanel 觸發，payload: { skillId: string } */
   UltimateSkillSelected: "ultimate-skill-selected",
+  SkillPreviewRequested: "skill-preview-requested", // payload: { sourceType: 'tactic' | 'ultimate', skillId?, ultimateId? }（長按預覽傷害，PROG-2-11160）
+  SkillPreviewEnded:    "skill-preview-ended",
   // 戰鬥控制列
   TallyDeployed:        "tally-deployed",        // payload: string (虎符模板 id)
   BattleSkillNotice:    "battle-skill-notice",   // payload: string (戰法與奧義要進戰報的句子，PROG-2-1780、PROG-2-1781)

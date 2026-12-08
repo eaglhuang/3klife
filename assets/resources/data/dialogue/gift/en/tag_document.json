@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents! I love reading these, hand them over!",
+    "This ledger's perfect, I'll use it at the meeting!"
+   ],
+   "liked": [
+    "Documents, sure. I'll look them over, thanks."
+   ],
+   "neutral": [
+    "Just leave it there, I'll get to it."
+   ],
+   "disliked": [
+    "Too many words, gives me a headache. Keep it yourself."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Who wants to read those!",
+    "Reading or training? Ugh, fine, I'll take it!"
+   ],
+   "liked": [
+    "Alright, I'll read it slowly. Thanks."
+   ],
+   "neutral": [
+    "Documents, I'll set them aside."
+   ],
+   "disliked": [
+    "Too many words give me a headache. Something practical next time?"
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I love checking the household accounts.",
+    "A letter from the front? Read it to me, I worry about my husband."
+   ],
+   "liked": [
+    "I'll take these records, thanks for the trouble."
+   ],
+   "neutral": [
+    "Leave the papers there, I'll look later."
+   ],
+   "disliked": [
+    "These papers make my head spin, please don't bring them again."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents! I love sorting things out neatly.",
+    "With these, I can keep everything in order."
+   ],
+   "liked": [
+    "I can follow these papers. Thanks for thinking of everyone."
+   ],
+   "neutral": [
+    "I'll take these papers and look them over later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. Give them to a clerk."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is exactly what I needed for my work!",
+    "Documents are the best. Send more, I'll read them all."
+   ],
+   "liked": [
+    "Well organized. Thanks for the effort."
+   ],
+   "neutral": [
+    "Documents received. I'll check them later."
+   ],
+   "disliked": [
+    "I've skimmed these already, no need to go to such trouble."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, let me see what's in there.",
+    "Ledgers and letters are my favorite, send more if you have them."
+   ],
+   "liked": [
+    "Good reading material, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got it, I'll look at it later."
+   ],
+   "disliked": [
+    "I already have more paperwork than I can handle, thanks anyway."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents! You really know what I like.",
+    "Dense writing on bamboo slips, I could read them all day."
+   ],
+   "liked": [
+    "Letters are always welcome. I'll read them later."
+   ],
+   "neutral": [
+    "Just set those aside, I'll look at them later."
+   ],
+   "disliked": [
+    "Too much paperwork makes my head hurt. Set them aside."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these ledgers!",
+    "This map is so useful. I'll study it closely."
+   ],
+   "liked": [
+    "Documents like these make things easier."
+   ],
+   "neutral": [
+    "Got it, thank you."
+   ],
+   "disliked": [
+    "Too much paperwork already. I'll set this aside."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I love reading these!",
+    "Records like these are exactly what I need."
+   ],
+   "liked": [
+    "Thanks for the letter, I'll read it closely."
+   ],
+   "neutral": [
+    "Got the papers, I'll leave them on my desk."
+   ],
+   "disliked": [
+    "Too much paperwork right now, not for me."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Ledgers! Exactly what I wanted!",
+    "Perfect timing on these papers, great!"
+   ],
+   "liked": [
+    "These papers make checking accounts easier."
+   ],
+   "neutral": [
+    "Hm, put them down, I'll check later."
+   ],
+   "disliked": [
+    "So much writing, my head's spinning."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I love reading this. The handwriting is neat and calming.",
+    "Orderly ledgers suit me well. Thanks for noticing such details."
+   ],
+   "liked": [
+    "This is useful. I'll keep it safely in the cabinet."
+   ],
+   "neutral": [
+    "Mm, I'll take this and read it later."
+   ],
+   "disliked": [
+    "Official papers give me headaches. Please give them to whoever handles them."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Official papers! Exactly what I needed!",
+    "Account books too? Wonderful, I'll check the spending."
+   ],
+   "liked": [
+    "Letters, I'll read them carefully. Thanks."
+   ],
+   "neutral": [
+    "Got it. Just leave it there."
+   ],
+   "disliked": [
+    "Too many papers give me a headache, dear."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Exactly what I wanted.",
+    "Useful stuff. I'll read it closely."
+   ],
+   "liked": [
+    "Got the papers, thanks for finding them."
+   ],
+   "neutral": [
+    "Noted. I'll put these on my desk."
+   ],
+   "disliked": [
+    "Too much paperwork. Something lighter next time?"
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing, city matters need checking.",
+    "Ledgers need care, every grain must be right."
+   ],
+   "liked": [
+    "Got the papers, I'll read them later."
+   ],
+   "neutral": [
+    "Fine, put it on the desk."
+   ],
+   "disliked": [
+    "So many words, my head hurts."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing! I've got accounts to sort out. Thank you!",
+    "This document is so clear, I already love it."
+   ],
+   "liked": [
+    "Hmm, this looks quite useful. Thanks."
+   ],
+   "neutral": [
+    "Got the documents, just leave them on the desk."
+   ],
+   "disliked": [
+    "These papers are so tedious, sorry, I can't get into them."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Perfect timing, I've been stuck on these records!",
+    "Documents are so useful. You saved me a lot of work!"
+   ],
+   "liked": [
+    "I'll take these papers and review them later."
+   ],
+   "neutral": [
+    "Just leave the papers there. Thanks."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. Thanks though."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "So many documents! Thanks, though you're thoughtful.",
+    "Ha, you remembered I hate reading! Nice."
+   ],
+   "liked": [
+    "Alright, I'll take the papers and look later."
+   ],
+   "neutral": [
+    "Papers received. Just leave them there."
+   ],
+   "disliked": [
+    "Documents... I can't stand all that writing. Give them to someone else."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I was out of paper!",
+    "This document is just what I needed today."
+   ],
+   "liked": [
+    "Documents, a nice chance to write."
+   ],
+   "neutral": [
+    "Thanks for the documents, just leave them there."
+   ],
+   "disliked": [
+    "Too many papers, they give me a headache."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Exactly the papers I needed for duty.",
+    "Clear records, saves me a lot of work."
+   ],
+   "liked": [
+    "Got the documents. I appreciate it."
+   ],
+   "neutral": [
+    "Hm, leave it there. I'll look later."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches. Give it to clerks."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I love handling these documents!",
+    "These papers really save me a lot of legwork."
+   ],
+   "liked": [
+    "Thanks for the documents, I'll read them later."
+   ],
+   "neutral": [
+    "Documents, sure, I'll get to them."
+   ],
+   "disliked": [
+    "Too many papers give me a headache, maybe less next time."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate these. You're saving me, right!",
+    "Someone else to handle the ledgers? Finally, I can breathe!"
+   ],
+   "liked": [
+    "Hmm, I'll try my best to read these. Thanks."
+   ],
+   "neutral": [
+    "Documents, huh. Leave them there, I'll look later."
+   ],
+   "disliked": [
+    "This stuff is too dull for me, sorry about that."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these documents!",
+    "Records and papers are my favorite, very pleased."
+   ],
+   "liked": [
+    "Paperwork is tedious but useful, thank you."
+   ],
+   "neutral": [
+    "I'll take these papers and review them later."
+   ],
+   "disliked": [
+    "Piles of paper give me a headache, just set them aside."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I was just wanting some!",
+    "This ledger is clear. I'll read it closely."
+   ],
+   "liked": [
+    "I appreciate your thoughtfulness."
+   ],
+   "neutral": [
+    "Thanks, I'll take a look."
+   ],
+   "disliked": [
+    "I've read plenty already. I'll set this aside."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents matter most. You thought of me!",
+    "This ledger's just right, I'll keep track."
+   ],
+   "liked": [
+    "Hm, handy for keeping things in order."
+   ],
+   "neutral": [
+    "Papers received. I'll ask if needed."
+   ],
+   "disliked": [
+    "I can't get through all this paperwork."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Now I can sort out the supplies.",
+    "I needed good maps, you're a lifesaver!"
+   ],
+   "liked": [
+    "Got the papers, I'll read them carefully."
+   ],
+   "neutral": [
+    "Papers, huh. Just set them on the desk."
+   ],
+   "disliked": [
+    "I've seen enough papers, no need for more."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ledgers are my favorite. I'll review these!",
+    "With these, I can track every household matter."
+   ],
+   "liked": [
+    "Thoughtful of you. I'll keep these safe."
+   ],
+   "neutral": [
+    "These documents are received, thank you."
+   ],
+   "disliked": [
+    "These papers are too tedious; I'll leave them to my staff."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Read them yourself, I hate paperwork!",
+    "Forget it, I can't read ledgers. Give them to the clerks!"
+   ],
+   "liked": [
+    "Got the papers. Come find me if it's urgent."
+   ],
+   "neutral": [
+    "Papers received. Leave them at the office."
+   ],
+   "disliked": [
+    "All this writing gives me a headache. Please don't send more."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Letters reveal people's hearts, I'll read this closely.",
+    "Maps and ledgers, perfect. I wanted to know more."
+   ],
+   "liked": [
+    "These papers will come in handy, thanks."
+   ],
+   "neutral": [
+    "Alright, I'll keep it safe. Thanks."
+   ],
+   "disliked": [
+    "Too many papers make my eyes tired."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers? I love these! Let me see!",
+    "Ledgers help me check the army's supplies!"
+   ],
+   "liked": [
+    "Useful papers, thanks."
+   ],
+   "neutral": [
+    "Alright, leave it here, I'll look later."
+   ],
+   "disliked": [
+    "Too many words, gives me a headache. Keep it."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Now that's my thing, let me see!",
+    "Ledgers or maps, I love looking at these."
+   ],
+   "liked": [
+    "Not bad, I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Right, I'll read these when I can."
+   ],
+   "disliked": [
+    "These papers give me headaches. Give them to someone else."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Those are deadly. I hate them!",
+    "Piles of papers like mountains. You did this on purpose?"
+   ],
+   "liked": [
+    "Documents, huh. Leave them there, I'll look later."
+   ],
+   "neutral": [
+    "Papers, huh. Put them there, I'll get to it."
+   ],
+   "disliked": [
+    "This stuff is too troublesome. Give it to someone else."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing. I was about to review the accounts.",
+    "I love documents like these. Every word needs checking."
+   ],
+   "liked": [
+    "Got the documents. I'll check them point by point."
+   ],
+   "neutral": [
+    "Alright, I'll file these away."
+   ],
+   "disliked": [
+    "Too many papers invite mistakes. Set them aside."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Exactly what I love. How thoughtful!",
+    "Letters and maps, you really know me. A true friend!"
+   ],
+   "liked": [
+    "This document is good. I'll review it carefully."
+   ],
+   "neutral": [
+    "Documents received. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Too many papers already. Maybe later, thanks."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good docs! Power feels great.",
+    "Ledgers! I love seeing who obeys me."
+   ],
+   "liked": [
+    "Hm, let me see those papers."
+   ],
+   "neutral": [
+    "Put the papers on the desk."
+   ],
+   "disliked": [
+    "Too many words. Just read it to me."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing! I've been short on star records.",
+    "Paper for star charts? This is exactly what I need!"
+   ],
+   "liked": [
+    "Got the documents, handy for my reports."
+   ],
+   "neutral": [
+    "Documents, thanks. Just leave them there."
+   ],
+   "disliked": [
+    "Too much text makes me dizzy. Give it to someone else."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Papers? I hate them, but I'll read yours!",
+    "Letters, huh? Fine, I'll read them properly!"
+   ],
+   "liked": [
+    "Documents. Leave them on the desk, I'll look later."
+   ],
+   "neutral": [
+    "Got the documents. Thanks."
+   ],
+   "disliked": [
+    "Paperwork isn't my thing. Give it to the advisor."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Just what I needed, you're well informed.",
+    "Documents like this help me plan. Very useful."
+   ],
+   "liked": [
+    "Got the papers, I'll look them over later."
+   ],
+   "neutral": [
+    "Papers, fine, just leave them."
+   ],
+   "disliked": [
+    "These papers are too tedious for me."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document is perfect! I'll read every word.",
+    "Letters! I love these, thank you so much!"
+   ],
+   "liked": [
+    "Documents, nice. I'll take a good look."
+   ],
+   "neutral": [
+    "Got the documents. I'll look when I have time."
+   ],
+   "disliked": [
+    "Too many papers give me a headache. I'll leave them."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document's well written. Just what I wanted!",
+    "Records and papers are so useful. Thanks for finding them."
+   ],
+   "liked": [
+    "Got the documents. Thanks for the trip."
+   ],
+   "neutral": [
+    "Documents, huh. I'll look at them later."
+   ],
+   "disliked": [
+    "Too many papers to read. Give these to someone else."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Papers? I hate them, but I'll glance at these.",
+    "A pile of papers, yet you understand me. Thanks!"
+   ],
+   "liked": [
+    "Got the papers. I'll look at them later."
+   ],
+   "neutral": [
+    "Received. Much obliged."
+   ],
+   "disliked": [
+    "Documents... my head doesn't work that way. Thanks anyway."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Paperwork always piles up. You saved me, thanks!",
+    "Ugh, but since you brought it, I'll read it!"
+   ],
+   "liked": [
+    "Papers, you went to the trouble. Thanks."
+   ],
+   "neutral": [
+    "Got it, I'll look at it later."
+   ],
+   "disliked": [
+    "Paperwork's for the clerks. I'll set this aside."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "So many documents? Gives me a headache, but thanks.",
+    "Ledgers... fine, let me see if anything's urgent."
+   ],
+   "liked": [
+    "Got the documents, I'll look through them when I can."
+   ],
+   "neutral": [
+    "Alright, leave them, I'll check later."
+   ],
+   "disliked": [
+    "Paperwork's for the clerks, not me really."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ledgers and letters! Perfect, the household accounts need work.",
+    "Maps and documents too? You've thought of everything."
+   ],
+   "liked": [
+    "Thanks for the papers. I'll read them carefully."
+   ],
+   "neutral": [
+    "Just leave those there. I'll pass them to my husband."
+   ],
+   "disliked": [
+    "So many papers give me a headache. Hand them to the steward."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Paperwork gives me a headache, but thanks for bringing it.",
+    "Ledgers and maps... well, I'll take them since you did."
+   ],
+   "liked": [
+    "Documents, huh. Leave them on my desk for now."
+   ],
+   "neutral": [
+    "Got the documents. Let my men handle them."
+   ],
+   "disliked": [
+    "I never much enjoy this sort of thing. Give it to the clerks."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lots of documents to read, thanks for the thought!",
+    "Maps and ledgers, exactly what I needed!"
+   ],
+   "liked": [
+    "Letters, huh. I'll read them when I have time."
+   ],
+   "neutral": [
+    "Documents received. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Give it to someone else."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Exactly what I wanted!",
+    "Maps and records too? You really get me."
+   ],
+   "liked": [
+    "These will come in handy, thanks."
+   ],
+   "neutral": [
+    "Papers, huh. Just leave them here."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers, huh? Perfect, I've been meaning to check accounts.",
+    "This document is clearly written. I like it a lot!"
+   ],
+   "liked": [
+    "Documents, useful. I'll take a look."
+   ],
+   "neutral": [
+    "Mm, leave it there. I'll look later."
+   ],
+   "disliked": [
+    "Too many papers give me a headache. Hold them for me."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great, I needed a map! Route planning's easier now.",
+    "This looks important! I'll study it closely!"
+   ],
+   "liked": [
+    "Documents, thanks. I'll take a look."
+   ],
+   "neutral": [
+    "Received, thanks."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Hand it to someone else."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document is timely; I need it.",
+    "Details matter in records, and you saw that."
+   ],
+   "liked": [
+    "Orderly documents put my mind at ease."
+   ],
+   "neutral": [
+    "Documents received, thank you."
+   ],
+   "disliked": [
+    "I've read plenty already; I'll set this aside."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Great, I was hoping for a map!",
+    "A map makes things easy, no more wandering!"
+   ],
+   "liked": [
+    "Documents, thanks for the thought, I'll look them over."
+   ],
+   "neutral": [
+    "Got it, I'll read them when I have time."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache, better give it to someone else."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Great, I was stuck on these papers!",
+    "Perfect timing, I need to sort this mess!"
+   ],
+   "liked": [
+    "Documents, right? I'll go through them. Thanks."
+   ],
+   "neutral": [
+    "Okay, I'll take the documents for now."
+   ],
+   "disliked": [
+    "Paperwork wears me out, I'll set it aside."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? I hate those, but fine this once!",
+    "Ledgers are useful, I'll take them from you!"
+   ],
+   "liked": [
+    "Thoughtful of you, I'll look them over."
+   ],
+   "neutral": [
+    "Got it, I'll take these."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches. Give it to a clerk."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Perfect papers, saves me a lot of trouble!",
+    "These records will really help on the front!"
+   ],
+   "liked": [
+    "Papers, thank you for the trouble. I'll read them."
+   ],
+   "neutral": [
+    "Papers, fine. I'll look at them later."
+   ],
+   "disliked": [
+    "Too much paperwork for me. Leave it to the clerks."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing, I was reviewing the frontier reports!",
+    "Maps and records are useful. You're thorough!"
+   ],
+   "liked": [
+    "Got the documents. I'll look them over later."
+   ],
+   "neutral": [
+    "Documents. Just leave them on the desk, thanks."
+   ],
+   "disliked": [
+    "Too much paperwork to read. I'll set these aside."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Maps and reports are exactly what I need!",
+    "This ledger is detailed. I'm energized already."
+   ],
+   "liked": [
+    "Nice timing on the letter. Thanks."
+   ],
+   "neutral": [
+    "Papers, huh. Leave them on the desk."
+   ],
+   "disliked": [
+    "Too much reading. Maybe later."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document is exactly to my liking.",
+    "Clear and orderly, just how I like it."
+   ],
+   "liked": [
+    "With this, court matters will be easier to handle."
+   ],
+   "neutral": [
+    "I'll take the document and look at it later."
+   ],
+   "disliked": [
+    "Documents give me headaches, leave them to the staff."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect paperwork, I'll make good use of it!",
+    "Documents! You really know what I like."
+   ],
+   "liked": [
+    "Letters and maps are handy for planning."
+   ],
+   "neutral": [
+    "Documents received, I'll look later."
+   ],
+   "disliked": [
+    "I've seen too many ledgers, not today, sorry."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Records are useful, I'll go through this closely.",
+    "Neat documents save me lots of work, thanks."
+   ],
+   "liked": [
+    "These documents came at a good time, I'll follow them."
+   ],
+   "neutral": [
+    "Documents received, I'll look at them later."
+   ],
+   "disliked": [
+    "Too many papers is a hassle, I'll take it slowly."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing, I've got reports piling up!",
+    "Records matter most. I'll check this carefully."
+   ],
+   "liked": [
+    "Documents received. I'll review them later."
+   ],
+   "neutral": [
+    "Papers, huh. Leave them on the desk, thanks."
+   ],
+   "disliked": [
+    "Someone else handles these. Let them deal with it."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I want this intel!",
+    "With this, I can run my numbers better."
+   ],
+   "liked": [
+    "Papers, huh. I'll check them out."
+   ],
+   "neutral": [
+    "Got the papers. Thanks."
+   ],
+   "disliked": [
+    "Too much reading. I'll pass on these."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "I was just about to read this! You're thoughtful.",
+    "Maps and ledgers are just what I needed, I feel safer."
+   ],
+   "liked": [
+    "Got the documents, I'll read them later."
+   ],
+   "neutral": [
+    "Put it on the desk, I'll look later."
+   ],
+   "disliked": [
+    "I need to check where this came from first."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I love reading reports, show me quickly!",
+    "Neat ledgers like these, I'll study them closely!"
+   ],
+   "liked": [
+    "Got the documents, I'll look them over."
+   ],
+   "neutral": [
+    "Documents received, just leave them on the desk."
+   ],
+   "disliked": [
+    "So much writing gives me a headache, you read it."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Paperwork? My least favorite, but thanks!",
+    "Documents? Fine, I'll read them. Cheers!"
+   ],
+   "liked": [
+    "Got the documents. Thanks for bringing them."
+   ],
+   "neutral": [
+    "Documents, just leave them on the desk."
+   ],
+   "disliked": [
+    "Piles of paper give me a headache. Leave them there."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Wow, so many words! My head's spinning, I love it!",
+    "Leave that stuff to the strategists. I'm so into it!"
+   ],
+   "liked": [
+    "Documents, huh. You're thorough, I'll read it."
+   ],
+   "neutral": [
+    "Documents, sure. I'll get to them later."
+   ],
+   "disliked": [
+    "Too many words, they give me a headache. Give them to a strategist."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect, I needed to check some case records.",
+    "This is clearly written. Reading it puts me at ease."
+   ],
+   "liked": [
+    "Thanks, these records will make future checkups easier."
+   ],
+   "neutral": [
+    "I'll take the documents and read them when I can."
+   ],
+   "disliked": [
+    "So much text, my eyes are starting to blur."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I needed this paperwork.",
+    "These records are clear. Very satisfying."
+   ],
+   "liked": [
+    "Got the letter, thanks for the thought."
+   ],
+   "neutral": [
+    "I'll file these away with the rest."
+   ],
+   "disliked": [
+    "I've seen plenty of these already. Maybe later."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Important papers. Exactly what I needed.",
+    "Clear records save me work. Much obliged."
+   ],
+   "liked": [
+    "Thorough papers. I'll follow them. Thanks."
+   ],
+   "neutral": [
+    "Papers received. Set them aside, thanks."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Thanks, later."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Just what I needed, excellent!",
+    "Papers are practical. You understand me!"
+   ],
+   "liked": [
+    "Thanks for the effort. I'll read it well."
+   ],
+   "neutral": [
+    "I'll take these. Let me know if needed."
+   ],
+   "disliked": [
+    "Documents... I'll set them aside for now."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This map is detailed, perfect for checking my irrigation plans!",
+    "So much data here, I love reading these, thank you!"
+   ],
+   "liked": [
+    "Documents received, I'll read them later. Thanks."
+   ],
+   "neutral": [
+    "Papers, huh. I'll leave them on the desk for now."
+   ],
+   "disliked": [
+    "Papers are so dull. Next time, drawings would be nicer."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Military reports? Perfect, I've been needing these.",
+    "Maps and ledgers both! You're thoughtful, thanks!"
+   ],
+   "liked": [
+    "I'll take these papers. Thanks for sorting them."
+   ],
+   "neutral": [
+    "Right, leave the papers. I'll look at them."
+   ],
+   "disliked": [
+    "Paperwork's a bit tedious. I prefer acting directly."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these papers!",
+    "This map is exactly what the march needs!"
+   ],
+   "liked": [
+    "I'll take these papers. Thanks for the trip."
+   ],
+   "neutral": [
+    "Papers, huh. I'll look at them later."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Give it to the clerks."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Exactly what I wanted.",
+    "Ledgers are my favorite, bring more."
+   ],
+   "liked": [
+    "I'll read these properly, thanks."
+   ],
+   "neutral": [
+    "Got the papers, I'll look later."
+   ],
+   "disliked": [
+    "Too much paperwork for me, sorry."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Wow, this is clearly written!",
+    "Perfect timing, you're a lifesaver."
+   ],
+   "liked": [
+    "Good, these papers help a lot."
+   ],
+   "neutral": [
+    "Got it, I'll look later."
+   ],
+   "disliked": [
+    "Too much text makes my head spin."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Oh, just what I love! Thanks for thinking of me.",
+    "Ledgers! I love checking every page, thank you."
+   ],
+   "liked": [
+    "More paperwork, but I'm glad it came from you."
+   ],
+   "neutral": [
+    "I'll take these documents and read them later."
+   ],
+   "disliked": [
+    "I can't get through more papers, could you sort them?"
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents! Exactly what I needed, I'll read them tonight.",
+    "Maps and papers are so useful. How did you know?"
+   ],
+   "liked": [
+    "These papers are useful. Thanks for finding them."
+   ],
+   "neutral": [
+    "Papers received. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Papers pile up on me already. Thanks, though."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Paperwork? You're trying to kill me!",
+    "Too many words, keep it yourself!"
+   ],
+   "liked": [
+    "Papers... fine, just leave them there."
+   ],
+   "neutral": [
+    "Got the papers, I'll look later."
+   ],
+   "disliked": [
+    "Papers give me headaches, give them away."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This map's perfect timing! I can see Liu Bei's routes.",
+    "Ledgers I really needed. Our grain counts depend on them!"
+   ],
+   "liked": [
+    "Documents received. I'll read them carefully, thanks."
+   ],
+   "neutral": [
+    "Got it. Let's put it in the storehouse."
+   ],
+   "disliked": [
+    "I've read it, but I'm swamped. Let's talk another day."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Finally a place for my proposals!",
+    "Give me ledgers, I'll sort them all night."
+   ],
+   "liked": [
+    "Got the papers. Perfect for my next proposal."
+   ],
+   "neutral": [
+    "Documents, sure. Leave them on the desk."
+   ],
+   "disliked": [
+    "Too many papers... they give me a headache."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these records!",
+    "Clear accounts, now the merger has a base."
+   ],
+   "liked": [
+    "Got the documents, I'll review them later."
+   ],
+   "neutral": [
+    "Documents received, leave them on the desk."
+   ],
+   "disliked": [
+    "These papers are too wordy, I've no patience."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ooh, perfect! I love reading dense text, thanks!",
+    "Lots to read here, I'll dig right into it!"
+   ],
+   "liked": [
+    "Documents, nice. I'll read them when I have time."
+   ],
+   "neutral": [
+    "Right, I'll set these on the desk."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Let my staff handle it."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I love reading documents! I check every order.",
+    "Clear records. Thanks, they make me feel safe!"
+   ],
+   "liked": [
+    "Got the documents, I'll read them well."
+   ],
+   "neutral": [
+    "Documents received, thanks."
+   ],
+   "disliked": [
+    "Too much paperwork gives me headaches."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I was short on scrolls. Love this!",
+    "These ledgers and maps are great, I'll read them closely!"
+   ],
+   "liked": [
+    "Neatly written, I'll read it slowly. Thanks."
+   ],
+   "neutral": [
+    "Got the documents, I'll leave them on the desk."
+   ],
+   "disliked": [
+    "Too many papers make my head ache, I may not need these."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, documents and maps! These are exactly what I need.",
+    "Perfect timing, I was short on records. I'll study every page."
+   ],
+   "liked": [
+    "Got the documents, I'll file them properly. Thank you."
+   ],
+   "neutral": [
+    "Oh, documents. Just leave them on the desk, thanks."
+   ],
+   "disliked": [
+    "Too much paperwork strains my eyes, I'll skip this one."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I needed these!",
+    "These are clearly written, saves me work."
+   ],
+   "liked": [
+    "Thanks, I'll look these over carefully."
+   ],
+   "neutral": [
+    "Received. I'll check them when I can."
+   ],
+   "disliked": [
+    "Documents... just leave them on the desk."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Official papers? Great, I need a place to shine!",
+    "Clearly written and properly formatted. Nice work!"
+   ],
+   "liked": [
+    "Hmm, these papers are well kept. I'll take them."
+   ],
+   "neutral": [
+    "Papers, huh. Put them on the desk for now."
+   ],
+   "disliked": [
+    "These papers... I've read more than you. No need."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Paperwork? Ugh, but you brought it, so fine!",
+    "A whole ledger... you trying to bore me to sleep?"
+   ],
+   "liked": [
+    "Documents, I'll read them slowly. Thanks."
+   ],
+   "neutral": [
+    "Got the documents. I'll look later."
+   ],
+   "disliked": [
+    "Paperwork... I just can't sit still. Keep it yourself."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good ledgers, just what I needed!",
+    "Neat records, this makes me happy."
+   ],
+   "liked": [
+    "Documents, I'll look them over."
+   ],
+   "neutral": [
+    "Got the papers. Leave them on the desk."
+   ],
+   "disliked": [
+    "I've had enough of these papers, set them aside."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Paperwork? Ha, you like keeping busy.",
+    "Letters? Let's see what you wrote."
+   ],
+   "liked": [
+    "Paperwork, fine. I'll read it later."
+   ],
+   "neutral": [
+    "Received. I'll look at these."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Give it to someone else."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "These papers are exactly what I needed!",
+    "Good maps and records. They'll guide our campaigns."
+   ],
+   "liked": [
+    "Thanks for the documents. You're very thoughtful."
+   ],
+   "neutral": [
+    "I'll have these checked and filed. Thanks."
+   ],
+   "disliked": [
+    "Paperwork is tedious. I'd rather hear from the people."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Official documents are my favorite, perfect!",
+    "With these maps and ledgers, Jingzhou stays steady."
+   ],
+   "liked": [
+    "These records are well organized, nice."
+   ],
+   "neutral": [
+    "Got it, I'll look at them later."
+   ],
+   "disliked": [
+    "These papers are too tedious for me."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "So many papers? I hate reading!",
+    "Just say when we fight, why write all this!"
+   ],
+   "liked": [
+    "Hmm, I can use the map, set the rest aside."
+   ],
+   "neutral": [
+    "Papers, put them over there. I'll look later."
+   ],
+   "disliked": [
+    "I can't stomach these papers. Give them to the strategist."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these!",
+    "Neat documents. Thanks for the effort."
+   ],
+   "liked": [
+    "Got the papers. I'll review them."
+   ],
+   "neutral": [
+    "Papers, fine. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Too much reading. Please don't send more."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers, my weak spot, but thanks!",
+    "Documents are always useful, I'll read them!"
+   ],
+   "liked": [
+    "Papers received, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Documents, just leave them there. Thanks."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches, handle it yourself."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing! I need this for local governance.",
+    "This ledger's clear, it'll help me run Yizhou!"
+   ],
+   "liked": [
+    "I'll take these documents and review them."
+   ],
+   "neutral": [
+    "Fine, leave them there, I'll look later."
+   ],
+   "disliked": [
+    "Too much paperwork already, take this back."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Exactly the documents I needed. Thoughtful!",
+    "This intel is useful. I was short on facts."
+   ],
+   "liked": [
+    "Documents, I'm sure there's something interesting here."
+   ],
+   "neutral": [
+    "Hm, I'll look at it later."
+   ],
+   "disliked": [
+    "Too much paperwork for my taste."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "These account books are exactly what I need.",
+    "Maps and documents, this makes my work easier."
+   ],
+   "liked": [
+    "Documents received, I'll review them later."
+   ],
+   "neutral": [
+    "Papers received, I'll call on you if needed."
+   ],
+   "disliked": [
+    "I already have too many papers to read."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Papers? Give me a break, but thanks.",
+    "I can't read this stuff, ha, thanks!"
+   ],
+   "liked": [
+    "Documents, I'll look at them later."
+   ],
+   "neutral": [
+    "Got the papers, thanks."
+   ],
+   "disliked": [
+    "Give this to the advisors, it tires me."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Just what I wanted to read! Thank you.",
+    "Maps and reports both! This helps a lot."
+   ],
+   "liked": [
+    "Documents, thanks. I'll review them later."
+   ],
+   "neutral": [
+    "Received. Leave it on the desk."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Leave it for now."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Treasure! Let me see them!",
+    "Neat ledgers, I absolutely adore these!"
+   ],
+   "liked": [
+    "Papers, huh. Fine, I'll keep them."
+   ],
+   "neutral": [
+    "Documents. Put them over there, thanks."
+   ],
+   "disliked": [
+    "Too many words. My head's spinning."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents? Exactly what I needed, let's look!",
+    "Letters and ledgers, you really know me!"
+   ],
+   "liked": [
+    "Documents. I'll read them carefully, thanks."
+   ],
+   "neutral": [
+    "Put the papers on the desk. I'll check later."
+   ],
+   "disliked": [
+    "Too many papers. Leave them there, my head hurts."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Maps and ledgers, exactly what I needed!",
+    "These papers are useful, I'll read them now!"
+   ],
+   "liked": [
+    "Papers received, I'll keep them safe."
+   ],
+   "neutral": [
+    "Just leave it on my desk, thanks."
+   ],
+   "disliked": [
+    "I can't get through all these papers, leave them."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I'll dig right in!",
+    "Clear records like these are my favorite."
+   ],
+   "liked": [
+    "These papers are well organized, I'll review them."
+   ],
+   "neutral": [
+    "Papers received, just leave them on the desk."
+   ],
+   "disliked": [
+    "There's too much paperwork already, I'll set these aside."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents and maps are exactly what I needed, thanks!",
+    "Records like these are always useful. Well chosen."
+   ],
+   "liked": [
+    "I'll look through these later, thank you."
+   ],
+   "neutral": [
+    "Alright, just leave it on the desk."
+   ],
+   "disliked": [
+    "I've seen plenty of these, but I appreciate it."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing! I need these records badly.",
+    "Wonderful! Our town files really need sorting."
+   ],
+   "liked": [
+    "Got the documents, I'll check the accounts later."
+   ],
+   "neutral": [
+    "Documents, huh. Leave them on the desk."
+   ],
+   "disliked": [
+    "I'm already buried in paperwork, let's leave this one."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Perfect timing, my desk is buried in papers!",
+    "These records are exactly what I needed."
+   ],
+   "liked": [
+    "I'll review these papers later."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "Too much paperwork wears me out, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "These ledgers are clear. Excellent work.",
+    "Complete paperwork. This is how it's done."
+   ],
+   "liked": [
+    "Documents received. I'll check them later."
+   ],
+   "neutral": [
+    "Papers received. Put them on the rack."
+   ],
+   "disliked": [
+    "These papers are messy. Tidy them next time."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Maps and records! Exactly what I needed, thanks!",
+    "A map of the south, perfect timing. Thank you!"
+   ],
+   "liked": [
+    "Documents received, these always come in handy."
+   ],
+   "neutral": [
+    "Papers, I'll look them over. Thanks."
+   ],
+   "disliked": [
+    "Papers, I'll read them when I have time."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Paperwork gives me headaches, but thanks!",
+    "Letters scare me, yet yours I'd read."
+   ],
+   "liked": [
+    "Thanks for the letter, I'll read it later."
+   ],
+   "neutral": [
+    "Got the papers, thanks."
+   ],
+   "disliked": [
+    "Papers bore me, pass them to someone else."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? Great, saves me hunting for them!",
+    "With these, the next task gets much easier."
+   ],
+   "liked": [
+    "Thanks, I'll go through them properly."
+   ],
+   "neutral": [
+    "Mm, just leave it there."
+   ],
+   "disliked": [
+    "More paperwork... my head's spinning already."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Exactly what I love!",
+    "This writing's good, I'll study it!"
+   ],
+   "liked": [
+    "Documents, I'll read them later."
+   ],
+   "neutral": [
+    "Got the documents, I'll handle them."
+   ],
+   "disliked": [
+    "Documents... my eyes ache, but thanks."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Ugh, more papers? My head's spinning!",
+    "All these words, just tell me the point!"
+   ],
+   "liked": [
+    "Hm, thanks. I'll look them over."
+   ],
+   "neutral": [
+    "Papers received. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Paperwork's better left to the clerks, I'll sit this one out."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Paperwork? I absolutely hate this stuff!",
+    "Take it away, I'd rather run laps!"
+   ],
+   "liked": [
+    "Ugh, you're sweet. I'll take it."
+   ],
+   "neutral": [
+    "Documents, huh. Just set them down."
+   ],
+   "disliked": [
+    "These make my head hurt. Keep them yourself."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect, I needed a map. Timely!",
+    "Records and documents are exactly what I need."
+   ],
+   "liked": [
+    "Neatly organized, easy to read. Thanks."
+   ],
+   "neutral": [
+    "Got the letter, I'll look at it later."
+   ],
+   "disliked": [
+    "Too many papers, I'll set them aside for now."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I love documents. This is clear and useful.",
+    "Ledgers and maps are useful. You understand me."
+   ],
+   "liked": [
+    "Got the documents. I'll review them when free."
+   ],
+   "neutral": [
+    "Received. Put it on the desk."
+   ],
+   "disliked": [
+    "I've read enough papers. Set them aside."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This ledger is exactly what I needed!",
+    "With these papers, the farming plan is settled."
+   ],
+   "liked": [
+    "These papers, I'll study them properly."
+   ],
+   "neutral": [
+    "Leave them there, I'll read later."
+   ],
+   "disliked": [
+    "Too many papers, I can't finish them now."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I love reading these. Thanks!",
+    "Ledgers! I was just looking for one. Thoughtful!"
+   ],
+   "liked": [
+    "Papers, hm. I'll go through them later."
+   ],
+   "neutral": [
+    "Got the papers. Set them aside."
+   ],
+   "disliked": [
+    "These papers are too wordy. Keep them yourself."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate reading all that, you jokester!",
+    "Are you telling me to write? Haha, you're funny."
+   ],
+   "liked": [
+    "Hmm, I'll take it and read it slowly."
+   ],
+   "neutral": [
+    "Documents, huh. Just leave them on the table."
+   ],
+   "disliked": [
+    "So many words... gives me a headache. Maybe skip this next time."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I love picking apart every word!",
+    "Great, I was itching for new paperwork to roast!"
+   ],
+   "liked": [
+    "Documents? I'll read them if they're sharp enough."
+   ],
+   "neutral": [
+    "Got the papers. I'll look later."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Keep it."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This ledger is exactly what I wanted!",
+    "With these papers, my accounts will be easy!"
+   ],
+   "liked": [
+    "Papers received, I'll read them later."
+   ],
+   "neutral": [
+    "Thanks, I'll put them in the study."
+   ],
+   "disliked": [
+    "Too many documents, I'll never finish."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate those, no more!",
+    "Ugh, all those words make my head spin!"
+   ],
+   "liked": [
+    "Papers, huh? I'll look at them later."
+   ],
+   "neutral": [
+    "Got it, leave it over there."
+   ],
+   "disliked": [
+    "Documents... reading makes me tired. Anything else?"
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This ledger is exactly what I needed.",
+    "Clear documents save me a lot of work."
+   ],
+   "liked": [
+    "Documents are useful for official work, thanks."
+   ],
+   "neutral": [
+    "Leave it on the desk, I'll read it later."
+   ],
+   "disliked": [
+    "Private letters aren't needed, official matters come first."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate reading these, take them away!",
+    "Ledgers? My head hurts already, seriously!"
+   ],
+   "liked": [
+    "Papers, huh? Alright, I'll keep them."
+   ],
+   "neutral": [
+    "Got it, just leave it on the desk."
+   ],
+   "disliked": [
+    "I'm no good with papers, give them to an advisor. Thanks."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Now my plans have more backing.",
+    "These records are perfect. Thanks for knowing me!"
+   ],
+   "liked": [
+    "Documents received. Research will be easier."
+   ],
+   "neutral": [
+    "Put the papers on the desk, I'll check later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is exactly my kind of paper!",
+    "Documents are fun, thanks for finding these."
+   ],
+   "liked": [
+    "Hm, I'll read these over."
+   ],
+   "neutral": [
+    "Got it, I'll look at it later."
+   ],
+   "disliked": [
+    "Too much paperwork makes my eyes hurt."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these records!",
+    "These papers are a huge help, thanks!"
+   ],
+   "liked": [
+    "Got the documents, useful for governing."
+   ],
+   "neutral": [
+    "Documents received, I'll pass them on."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache, but thanks."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Whoa, all this writing makes my head spin!",
+    "So many words, I'll set these aside for now."
+   ],
+   "liked": [
+    "Records, eh? You picked carefully enough."
+   ],
+   "neutral": [
+    "Documents received, I'll look later."
+   ],
+   "disliked": [
+    "Reading these wears me out. Keep them for me."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Just what I needed for the city defenses!",
+    "Good records. Now I can plan the supply lines properly."
+   ],
+   "liked": [
+    "Thorough papers. I'll read them carefully."
+   ],
+   "neutral": [
+    "Leave them there. I'll check later."
+   ],
+   "disliked": [
+    "I've seen these. Not quite what I need, but thanks."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I was about to read this.",
+    "Paperwork piling up, this is timely."
+   ],
+   "liked": [
+    "Thanks, I'll read it carefully."
+   ],
+   "neutral": [
+    "Leave it there, I'll check later."
+   ],
+   "disliked": [
+    "My eyes need rest, set these aside."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Exactly what I wanted to read.",
+    "Ledgers and letters, I appreciate this."
+   ],
+   "liked": [
+    "These papers help, I'll review them carefully."
+   ],
+   "neutral": [
+    "Received. I'll look at them later."
+   ],
+   "disliked": [
+    "These papers are tedious; I'll leave them for now."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Exactly what I wanted. Paperwork is the real key!",
+    "Ledgers came just in time. I keep a close eye on the accounts."
+   ],
+   "liked": [
+    "Letters received, thank you. I'll read them closely."
+   ],
+   "neutral": [
+    "Documents received. Put them on the desk."
+   ],
+   "disliked": [
+    "Too many papers make my head ache. I'll set them aside."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "So many papers? My head hurts!",
+    "Forget it, bring me a blade next time!"
+   ],
+   "liked": [
+    "Papers, huh? Thanks, I'll look them over."
+   ],
+   "neutral": [
+    "Got the documents, leave them on the desk."
+   ],
+   "disliked": [
+    "I can't stand these papers, give them to Gongjin."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What's this? So many words, my head's spinning!",
+    "Ugh, documents? Just leave them there, I'll look later."
+   ],
+   "liked": [
+    "Documents, fine, I'll see if there's anything fun."
+   ],
+   "neutral": [
+    "Got the papers. I'll look when I have time."
+   ],
+   "disliked": [
+    "This stuff's so boring, don't bother me with it."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I need help sorting these out!",
+    "These records will really help, thanks a lot!"
+   ],
+   "liked": [
+    "These documents are useful, I'll review them carefully."
+   ],
+   "neutral": [
+    "Got the documents. I'll look at them later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me headaches, but thanks."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate reading these stuff!",
+    "Ugh, just take it to the clerks!"
+   ],
+   "liked": [
+    "Hmm, I'll look through it when I have time."
+   ],
+   "neutral": [
+    "Documents, got it. Leave them on the desk."
+   ],
+   "disliked": [
+    "Too many words, gives me a headache. Take them back."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect! These are just what I need.",
+    "Court news at the right time. Thanks."
+   ],
+   "liked": [
+    "These papers will make work easier."
+   ],
+   "neutral": [
+    "Papers received. Into the study."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, my desk's buried in them!",
+    "This is clearly written, I like it a lot."
+   ],
+   "liked": [
+    "Documents, thanks. I'll read them properly."
+   ],
+   "neutral": [
+    "Got it. Come find me if you need anything."
+   ],
+   "disliked": [
+    "I read plenty already, but I appreciate it."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I need these papers!",
+    "This is useful, you know what I need."
+   ],
+   "liked": [
+    "Papers, these could be handy."
+   ],
+   "neutral": [
+    "Got the papers, I'll set them aside."
+   ],
+   "disliked": [
+    "Too much reading, give these to someone else."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I love documents, you're so thoughtful!",
+    "Ledgers and maps, exactly what I needed. Thanks!"
+   ],
+   "liked": [
+    "These papers are well organized, I'll read them slowly."
+   ],
+   "neutral": [
+    "Got the papers, I'll look at them when I have time."
+   ],
+   "disliked": [
+    "Too many words make my head spin, let someone else handle these."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Exactly what I need! Now I've got leverage.",
+    "Perfect, I can use this to talk with everyone!"
+   ],
+   "liked": [
+    "Got the documents, they'll come in handy."
+   ],
+   "neutral": [
+    "Thanks, I'll keep these papers safe."
+   ],
+   "disliked": [
+    "Too many papers, my head's spinning. Let's set them aside."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Exactly the records I needed! I'll study them tonight.",
+    "Great! I was short on data, perfect timing."
+   ],
+   "liked": [
+    "Documents received, I'll look them over."
+   ],
+   "neutral": [
+    "Hmm, leave it on the desk."
+   ],
+   "disliked": [
+    "My clerks already handle these; thanks anyway."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Take them to the advisors!",
+    "Letters? Read them aloud? No way!"
+   ],
+   "liked": [
+    "Documents, huh? Leave them there."
+   ],
+   "neutral": [
+    "Got the documents. Pass them to clerks."
+   ],
+   "disliked": [
+    "Documents... my eyes get tired. Something else next time."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "These ledgers are exactly what I needed, great!",
+    "A draft of new rules? Let me see it right away."
+   ],
+   "liked": [
+    "Documents received, I'll study them carefully, thanks."
+   ],
+   "neutral": [
+    "Papers received, I'll handle them when I'm free."
+   ],
+   "disliked": [
+    "Too many papers give me headaches, just leave them."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect! I can use this for my records.",
+    "Documents like these are a treasure. Thank you!"
+   ],
+   "liked": [
+    "These help a lot with my writing."
+   ],
+   "neutral": [
+    "Noted. Put it on the shelf."
+   ],
+   "disliked": [
+    "Too many official papers give me a headache."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "All this paperwork? Trying to bore me to death?",
+    "Reading this made my head hurt, don't send more!"
+   ],
+   "liked": [
+    "Papers, huh... fine, I'll look at them."
+   ],
+   "neutral": [
+    "Right, I'll set these on the desk."
+   ],
+   "disliked": [
+    "Paperwork's not my thing, give it to the clerks."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I needed these!",
+    "Important papers? Let me check them now!"
+   ],
+   "liked": [
+    "With papers in hand, I can work calmly."
+   ],
+   "neutral": [
+    "Papers received, let me know if needed."
+   ],
+   "disliked": [
+    "Too much paperwork, I'll finish what I have first."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Papers and letters? Perfect, I've got a pile to sort.",
+    "Maps and ledgers help me see the whole province. Thanks."
+   ],
+   "liked": [
+    "Documents help me get things right. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Papers, huh. I'll look at them later."
+   ],
+   "disliked": [
+    "Too much paperwork makes my head ache. I'll manage, thanks."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A map? Perfect, I know these mountain roads well!",
+    "Records and maps are the most useful. I'll study them."
+   ],
+   "liked": [
+    "Got the documents, might come in handy later."
+   ],
+   "neutral": [
+    "Right, I'll keep these. Thanks."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache, but thanks."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Now I can check the numbers.",
+    "I wanted this file, perfect timing."
+   ],
+   "liked": [
+    "Good, I can read this."
+   ],
+   "neutral": [
+    "Papers, got it. Thanks."
+   ],
+   "disliked": [
+    "Too much text, but thanks."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This data is perfect for my risk review!",
+    "Full maps and ledgers, I can plan from this."
+   ],
+   "liked": [
+    "Thanks, I'll double-check these papers."
+   ],
+   "neutral": [
+    "Received, I'll file these away."
+   ],
+   "disliked": [
+    "I already have a tidy version, I'll set this aside."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "I love this document! Every line deserves careful reading.",
+    "Documents? Perfect, I was just itching to study something!"
+   ],
+   "liked": [
+    "Got the documents. I'll read them when I have time."
+   ],
+   "neutral": [
+    "Documents, fine. Leave them there, I'll check later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me headaches, but thanks anyway."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "I can't read these papers, you handle them!",
+    "Letters? I'd rather you just tell me."
+   ],
+   "liked": [
+    "Papers, thanks, though I can't read them."
+   ],
+   "neutral": [
+    "Got the papers, I'll pass them to a reader."
+   ],
+   "disliked": [
+    "Too many words, they give me a headache."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? This is important intel, thanks!",
+    "Good, I needed these. Let me read them now!"
+   ],
+   "liked": [
+    "Hm, these will come in handy."
+   ],
+   "neutral": [
+    "Documents, put them on the desk, I'll check later."
+   ],
+   "disliked": [
+    "Too many words, they give me a headache. Keep them."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I was just wanting to see the reports!",
+    "With these records, I can tell who's scheming what."
+   ],
+   "liked": [
+    "I'll take these documents and read them when free. Thanks."
+   ],
+   "neutral": [
+    "Documents, sure. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Too many papers, they give me a headache. Give them to my staff."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This map! I've wanted the valley route mapped!",
+    "Neat papers, perfect for writing my plan!"
+   ],
+   "liked": [
+    "Thanks, maybe I can make my plan clearer now."
+   ],
+   "neutral": [
+    "Got the papers, thanks."
+   ],
+   "disliked": [
+    "These papers... more rules to follow? I'd rather write something new."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Exactly what I needed, great!",
+    "Ledgers and records, I could sort them all day!"
+   ],
+   "liked": [
+    "I'll take these documents, they're useful."
+   ],
+   "neutral": [
+    "Documents, I'll look at them later."
+   ],
+   "disliked": [
+    "I already have plenty of documents, thanks."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate reading these. Don't bother me!",
+    "So many words, my head hurts, but just leave it."
+   ],
+   "liked": [
+    "Papers, huh. Set them down, I'll glance later."
+   ],
+   "neutral": [
+    "Got the papers, I'll talk to you if needed."
+   ],
+   "disliked": [
+    "These words annoy me. Find a scholar for them."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed this record!",
+    "I'll read every line of this carefully."
+   ],
+   "liked": [
+    "Documents received. You're thorough."
+   ],
+   "neutral": [
+    "Papers received. Let me know if needed."
+   ],
+   "disliked": [
+    "Paperwork... gives me a headache. I'll leave it here."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers? I hate those, but fine, I'll look!",
+    "Maps! Perfect, I was checking enemy positions!"
+   ],
+   "liked": [
+    "Documents, thanks. I'll read them when free."
+   ],
+   "neutral": [
+    "Papers, just leave them there."
+   ],
+   "disliked": [
+    "Too many words, gives me a headache. Keep them."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, a military report? Let me see it now!",
+    "This document's important, I'll send someone to check!"
+   ],
+   "liked": [
+    "Thanks, I'll keep it and read it later."
+   ],
+   "neutral": [
+    "Fine, leave it on the desk, I'll read later."
+   ],
+   "disliked": [
+    "Too many words, gives me a headache. Give it to the clerks."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Oh, real documents! Hand them over, I want to read them.",
+    "Terms and promises need writing down. You're thoughtful!"
+   ],
+   "liked": [
+    "Letters and ledgers always come in handy. Thank you."
+   ],
+   "neutral": [
+    "Documents received. Leave them on the desk."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Just tell me directly next time."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "So many words? My head's spinning!",
+    "Documents? Take them to the strategist!"
+   ],
+   "liked": [
+    "Documents, fine. I'll have someone read them to me."
+   ],
+   "neutral": [
+    "Documents? Leave them, I'll look later."
+   ],
+   "disliked": [
+    "Documents... I'm better with weapons than with these."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document's perfect, just what I needed!",
+    "Records and ledgers, I'll study them right away."
+   ],
+   "liked": [
+    "Got the papers, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Leave the papers on the desk, I'll check later."
+   ],
+   "disliked": [
+    "I've seen these already, let them sit for now."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "So many words? I'll check for enemy intel first.",
+    "Uh, I can't read this well. Read it to me."
+   ],
+   "liked": [
+    "Documents, I'll keep them safe for the strategist."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Reading this gives me a headache, give it to someone else."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Exactly what I love to read.",
+    "Letters and ledgers, how thoughtful of you!"
+   ],
+   "liked": [
+    "Good to have something to read."
+   ],
+   "neutral": [
+    "Papers received, thank you."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! I love reading every line carefully.",
+    "Ledgers like these—you really know me well!"
+   ],
+   "liked": [
+    "Got the documents. I'll read them later."
+   ],
+   "neutral": [
+    "Alright, I'll put them in the study."
+   ],
+   "disliked": [
+    "Too much writing for me. Keep these yourself."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I need the route info!",
+    "This intel matters. Thanks for checking so carefully!"
+   ],
+   "liked": [
+    "Got the documents, I'll read them later."
+   ],
+   "neutral": [
+    "Okay, leave it there. I'll look later."
+   ],
+   "disliked": [
+    "Too much paperwork. I'll have someone else handle it."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This ledger is neat, perfect timing! You're a lifesaver.",
+    "Good timing! I love keeping these records in perfect order."
+   ],
+   "liked": [
+    "I'll look through these when I have time. Thanks."
+   ],
+   "neutral": [
+    "Right, I'll put these on the desk."
+   ],
+   "disliked": [
+    "Too many papers make my eyes tired, no need to bring more."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I wanted to check the situation.",
+    "With these records, I can judge things far better."
+   ],
+   "liked": [
+    "These papers will help me, I'll read them well."
+   ],
+   "neutral": [
+    "Leave the documents here, I'll sort them later."
+   ],
+   "disliked": [
+    "Too many papers blur the key points. Let's talk later."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Clean records, saves me a lot of time!",
+    "I was just wanting this ledger, perfect timing!"
+   ],
+   "liked": [
+    "I'll take these papers and check them carefully."
+   ],
+   "neutral": [
+    "Fine, I'll look at these when I have time."
+   ],
+   "disliked": [
+    "Too much paperwork for my taste, thanks anyway."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This map is exactly what I needed! Great!",
+    "These ledgers are neat. Huge help, thanks!"
+   ],
+   "liked": [
+    "Papers, huh. I'll read them and see."
+   ],
+   "neutral": [
+    "I'll set it aside for now."
+   ],
+   "disliked": [
+    "Too much paperwork. Give it to the clerks."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I was checking the ledgers!",
+    "Every line here is valuable, I love it."
+   ],
+   "liked": [
+    "Documents, I'll read them carefully. Thank you."
+   ],
+   "neutral": [
+    "Mm, just leave it on the desk. Thanks."
+   ],
+   "disliked": [
+    "Piles of paperwork give me a headache, just leave it."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I always love reading these!",
+    "Documents! Now I can sort things out properly."
+   ],
+   "liked": [
+    "Let me see what's written, should be useful."
+   ],
+   "neutral": [
+    "I'll set it aside, thanks."
+   ],
+   "disliked": [
+    "Too many documents give me a headache, please don't."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Ugh, so much writing!",
+    "You want me reading till dawn?"
+   ],
+   "liked": [
+    "Fine, I'll give this one to the strategist."
+   ],
+   "neutral": [
+    "Got the papers. Put them on the desk."
+   ],
+   "disliked": [
+    "I can't read this stuff. Take it away."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great! Documents are my favorite.",
+    "This ledger is neat, I love it."
+   ],
+   "liked": [
+    "Good papers, I can use these."
+   ],
+   "neutral": [
+    "Thanks, I'll look them over."
+   ],
+   "disliked": [
+    "Too much paperwork, gives me headaches."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is exactly what I wanted!",
+    "Maps and ledgers, my favorite reading."
+   ],
+   "liked": [
+    "Documents, I'll read them carefully. Thanks."
+   ],
+   "neutral": [
+    "Got it. I'll look at it later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. I'll leave it for now."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Exactly the papers I needed. Love it.",
+    "Records and letters, all here. You get me."
+   ],
+   "liked": [
+    "Well organized papers. I'll read them carefully."
+   ],
+   "neutral": [
+    "Put them on the desk. I'll look later."
+   ],
+   "disliked": [
+    "Too many papers already. Just set them aside."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I'll study these!",
+    "These will make things easier, thanks!"
+   ],
+   "liked": [
+    "Papers, huh. I'll keep them."
+   ],
+   "neutral": [
+    "Got the papers. Leave them there."
+   ],
+   "disliked": [
+    "Too many words for me. Give them to someone else."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I needed these ledgers. I love these!",
+    "Documents must stay in order, thank you so much."
+   ],
+   "liked": [
+    "These papers are useful, I'll put them to good use."
+   ],
+   "neutral": [
+    "Got the papers, I'll look through them later."
+   ],
+   "disliked": [
+    "I already have copies of these, but thanks for thinking of me."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect records, exactly what I need!",
+    "This map's clear, just what I was missing."
+   ],
+   "liked": [
+    "Good documents, I'll check the schedule."
+   ],
+   "neutral": [
+    "Documents received, I'll review later."
+   ],
+   "disliked": [
+    "I won't really need these, but thanks."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed this document!",
+    "Documents are useful, I love this one."
+   ],
+   "liked": [
+    "Documents, nice. Thanks for preparing them."
+   ],
+   "neutral": [
+    "Got the documents, I'll look them over."
+   ],
+   "disliked": [
+    "Documents... my eyes get tired, but thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Wow, I was just looking for this! How did you know?",
+    "With this I can really dig into my research. Thanks!"
+   ],
+   "liked": [
+    "I've got the documents, I'll read them slowly."
+   ],
+   "neutral": [
+    "Papers are always useful. Thank you."
+   ],
+   "disliked": [
+    "I'm tired of official papers. Keep these yourself."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great! I love reading records like these.",
+    "Detailed too. This is exactly what I wanted."
+   ],
+   "liked": [
+    "Handy. Thanks, this helps a lot."
+   ],
+   "neutral": [
+    "I'll read it when I have time."
+   ],
+   "disliked": [
+    "Too dry for me. My patience runs short."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Ooh, this is great! I love reading these.",
+    "Letters and records, I'll study them slowly."
+   ],
+   "liked": [
+    "Documents received. Perfect for some reading."
+   ],
+   "neutral": [
+    "Got the papers. I'll set them aside."
+   ],
+   "disliked": [
+    "I get eye strain from these. Thanks anyway."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Official papers are useful. I'll study this carefully.",
+    "Clear records suit me well. Thank you, friend."
+   ],
+   "liked": [
+    "I've filed these away. I'll check them later."
+   ],
+   "neutral": [
+    "I'll take the documents. Thanks."
+   ],
+   "disliked": [
+    "These papers aren't really my thing. Still, thanks."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing! I needed this document.",
+    "Documents! Let me see them right away!"
+   ],
+   "liked": [
+    "Documents received. I'll review them later."
+   ],
+   "neutral": [
+    "Hmm, just leave the papers on the desk."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. Leave it to my aides."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Is this a decree? Hand it over, I must read it!",
+    "Documents! Perfect, this must be important!"
+   ],
+   "liked": [
+    "Got the documents. I'll look when I have time."
+   ],
+   "neutral": [
+    "Documents, huh. Put them aside for now."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. Send less."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Perfect timing, I need these records!",
+    "Documents are gold. Thanks, really!"
+   ],
+   "liked": [
+    "Papers to read later. Thanks."
+   ],
+   "neutral": [
+    "Got the papers. Just leave them on the desk."
+   ],
+   "disliked": [
+    "I can't get through all this paperwork, thanks anyway."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Just the papers I needed for Youzhou.",
+    "This is clear, so it'll really help."
+   ],
+   "liked": [
+    "Documents, nice to have on the desk."
+   ],
+   "neutral": [
+    "Thanks, I'll look them over."
+   ],
+   "disliked": [
+    "Too many papers give me a headache."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? Big help, I'll study them closely!",
+    "With these, planning marches gets easier!"
+   ],
+   "liked": [
+    "Papers, useful. Thanks."
+   ],
+   "neutral": [
+    "Fine, leave it over there. I'll check later."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches, keep it yourself."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? Big brother business, I must read them!",
+    "Bring the ledgers, I want to count our treasury!"
+   ],
+   "liked": [
+    "Yeah, these are useful, thanks for thinking of me."
+   ],
+   "neutral": [
+    "I've got it, just leave it there."
+   ],
+   "disliked": [
+    "Ugh, all these words give me a headache. Let the strategist handle it."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I needed these ledgers. How did you know?",
+    "These documents are very useful. I can tell they're good."
+   ],
+   "liked": [
+    "I'll take these and check them carefully later."
+   ],
+   "neutral": [
+    "Fine, leave them on the desk for now."
+   ],
+   "disliked": [
+    "These are a bit messy. Tidy them up next time."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What's this? Makes my head hurt, keep it!",
+    "Papers for me? Ha, fine, whatever makes you happy."
+   ],
+   "liked": [
+    "Ugh, lots of words, but thanks."
+   ],
+   "neutral": [
+    "Alright, I'll look at it later."
+   ],
+   "disliked": [
+    "Documents... I just can't read these, try something practical next time."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Reports! Just what I wanted to check. Thanks a lot.",
+    "This map's detailed, perfect for marching. Appreciate it!"
+   ],
+   "liked": [
+    "Documents received. I'll read them when I have time."
+   ],
+   "neutral": [
+    "Right, put the papers on the desk. I'll check later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. Lighter next time?"
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Now this is useful! I love reading these.",
+    "Maps and ledgers, perfect for planning big moves!"
+   ],
+   "liked": [
+    "Documents, nice. I'll go through them later."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Too much paperwork hurts my eyes. Pass it on."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents! I'm great at sorting these. Leave it to me!",
+    "With these papers, I can finally sort out the mess!"
+   ],
+   "liked": [
+    "Papers, huh. I'll look at them later. Thanks."
+   ],
+   "neutral": [
+    "Documents, huh. Just leave them on the desk."
+   ],
+   "disliked": [
+    "Too many words. Makes my head spin. Keep them."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers like these matter. This one's really useful, thanks.",
+    "Neatly kept records, saves me a lot of trouble. Appreciated."
+   ],
+   "liked": [
+    "Documents, huh. I'll keep them and read later."
+   ],
+   "neutral": [
+    "Right, leave the papers there. Thanks."
+   ],
+   "disliked": [
+    "Too much paperwork for me. Sorry, I'll pass."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing, the ledgers need sorting!",
+    "Paperwork's always good, I'll read this closely."
+   ],
+   "liked": [
+    "These documents will help, thank you."
+   ],
+   "neutral": [
+    "Okay, just leave the papers there."
+   ],
+   "disliked": [
+    "Too much paperwork gives me headaches."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect! I really needed these records.",
+    "Maps and ledgers are exactly what I need right now!"
+   ],
+   "liked": [
+    "Got the papers. Those will make work easier."
+   ],
+   "neutral": [
+    "Fine, leave them there. I'll look later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me headaches. Keep it, thanks."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers! Perfect, I wanted to check the news.",
+    "Letters are great. I like knowing what's going on."
+   ],
+   "liked": [
+    "Documents, nice. I'll look them over."
+   ],
+   "neutral": [
+    "Got it. I'll read it later."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches. I'll set it aside, thanks."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing for the census records! Thank you.",
+    "With these maps and ledgers, handling tribes gets easier."
+   ],
+   "liked": [
+    "Good records keep things orderly. Thanks."
+   ],
+   "neutral": [
+    "Got the documents. I'll look them over."
+   ],
+   "disliked": [
+    "Ledgers are tedious. I prefer talking face to face."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing, my paperwork's piling up!",
+    "These documents will help, I can finally breathe."
+   ],
+   "liked": [
+    "Got the documents, I'll go through them, thanks."
+   ],
+   "neutral": [
+    "Documents, just leave them there, I'll check later."
+   ],
+   "disliked": [
+    "More paperwork... maybe take it to the chancellor, it makes my head hurt."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents! Now this is my kind of gift.",
+    "Good records are worth more than gold, truly."
+   ],
+   "liked": [
+    "These papers are useful. I'll study them well."
+   ],
+   "neutral": [
+    "Papers received. I'll sort them later."
+   ],
+   "disliked": [
+    "I've more papers than I can read. Keep these."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Clear records? I'll read every line closely!",
+    "Perfect timing, I was missing a good map."
+   ],
+   "liked": [
+    "Papers, huh. Useful, thanks for the trouble."
+   ],
+   "neutral": [
+    "Papers received. I'll look at them later."
+   ],
+   "disliked": [
+    "Too many words for me. Keep them yourself."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, my desk's buried in reports!",
+    "Records and letters are gold. I'll read every bit."
+   ],
+   "liked": [
+    "Documents, huh? I was just sorting some. Thanks."
+   ],
+   "neutral": [
+    "Got it. I'll look at it when I have time."
+   ],
+   "disliked": [
+    "Paperwork gives me a headache. Keep it for yourself?"
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "These papers are complete, saving me lots of work!",
+    "This detailed map will guide our marches!"
+   ],
+   "liked": [
+    "I'll review these carefully, thanks for organizing."
+   ],
+   "neutral": [
+    "Papers received, I'll pass them on later."
+   ],
+   "disliked": [
+    "Too much paperwork; I prefer hearing things directly."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "These records will come in handy. Thoughtful.",
+    "Papers reveal much about people. I appreciate this."
+   ],
+   "liked": [
+    "Documents, you clearly put thought into this."
+   ],
+   "neutral": [
+    "Thank you. I'll look them over."
+   ],
+   "disliked": [
+    "These papers are too tedious. Keep them."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Official papers! I was just wanting these!",
+    "Ledgers and letters too, you really get me!"
+   ],
+   "liked": [
+    "I'll take these papers and study them later."
+   ],
+   "neutral": [
+    "Papers, fine. Just leave them there, thanks."
+   ],
+   "disliked": [
+    "I've read too many papers, not today."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Maps! Perfect for checking the troops.",
+    "I can read this. Thanks a lot!"
+   ],
+   "liked": [
+    "Documents, I'll read them later. Thanks."
+   ],
+   "neutral": [
+    "Got the papers. I'll look at them later."
+   ],
+   "disliked": [
+    "Too many words for me. Keep them, please."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents are useful, perfect timing, thank you!",
+    "Maps and ledgers, exactly what I needed, great!"
+   ],
+   "liked": [
+    "Got the papers, I'll look them over later."
+   ],
+   "neutral": [
+    "Right, leave the papers, I'll handle them."
+   ],
+   "disliked": [
+    "Too much paperwork lately, let's talk another time."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I love these, wind direction's all in there!",
+    "Papers for me? Perfect, I'll study them!"
+   ],
+   "liked": [
+    "Hm, I'll keep these, they might help."
+   ],
+   "neutral": [
+    "Papers, huh. Leave them there, thanks."
+   ],
+   "disliked": [
+    "Too much writing, gives me a headache. Sorry."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Papers? Hand them to the strategist, please!",
+    "Leave the paperwork alone, don't make me read ledgers!"
+   ],
+   "liked": [
+    "Papers, huh. I'll look at them later."
+   ],
+   "neutral": [
+    "Alright, I'll take these."
+   ],
+   "disliked": [
+    "Documents... my eyes glaze over. Give them to someone else."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? Exactly what I wanted to read!",
+    "This saves me work, that's great!"
+   ],
+   "liked": [
+    "Documents, good. I'll look them over."
+   ],
+   "neutral": [
+    "Got it, leave it on the desk for now."
+   ],
+   "disliked": [
+    "More paperwork... I'll get to it later."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I always keep the ledgers myself.",
+    "Papers like these save me many sleepless nights."
+   ],
+   "liked": [
+    "These papers are welcome, I'll read them later."
+   ],
+   "neutral": [
+    "Mm, leave them there."
+   ],
+   "disliked": [
+    "I've read enough papers. Keep these yourself."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I need to check the grain ledgers!",
+    "Clear papers, saves me a lot of work. Thanks!"
+   ],
+   "liked": [
+    "Papers received. I'll read them later, thanks."
+   ],
+   "neutral": [
+    "Got the papers. Put them on the desk."
+   ],
+   "disliked": [
+    "Too many papers give me a headache. Leave them aside, thanks."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Documents? I hate reading these, take them away!",
+    "Letters make my head hurt, get them away!"
+   ],
+   "liked": [
+    "Papers, just leave them there, I'll look later."
+   ],
+   "neutral": [
+    "Papers received, thanks."
+   ],
+   "disliked": [
+    "Too much paperwork for me, keep it yourself."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Documents? I love maps, hand them over!",
+    "This ledger's clear. Impressive work!"
+   ],
+   "liked": [
+    "Letters, I'll read them. Thanks for bringing them."
+   ],
+   "neutral": [
+    "Documents. Put them over there, thanks."
+   ],
+   "disliked": [
+    "Too many words for me. I'll set these aside."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Just what I needed! Let me see it.",
+    "Perfect timing, this saves me work."
+   ],
+   "liked": [
+    "Thanks for the effort, I'll read it closely."
+   ],
+   "neutral": [
+    "Fine, leave it there, I'll look later."
+   ],
+   "disliked": [
+    "Too much paperwork, I prefer hearing reports directly."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Perfect, I love reading these.",
+    "Maps and ledgers, I could look at them all day."
+   ],
+   "liked": [
+    "Documents, useful indeed. I'll read them well."
+   ],
+   "neutral": [
+    "Got the papers. I'll ask if needed."
+   ],
+   "disliked": [
+    "More paperwork? I've seen plenty. Maybe later."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Documents? Great, I love finding flaws in them!",
+    "I'll read every line. No loophole escapes me."
+   ],
+   "liked": [
+    "Documents are useful. I'll go through them later."
+   ],
+   "neutral": [
+    "Okay, leave it there. I'll check later."
+   ],
+   "disliked": [
+    "Too much paperwork gives me a headache. Thanks."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Perfect timing, these ledgers needed work.",
+    "A map! Now my march plans are sharper."
+   ],
+   "liked": [
+    "Clear documents save me a lot of time."
+   ],
+   "neutral": [
+    "Got the documents. I'll pass them along."
+   ],
+   "disliked": [
+    "Too much paperwork is a burden, please ease up."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Exactly the records I needed! Thoughtful.",
+    "This material's useful, I was just looking!"
+   ],
+   "liked": [
+    "Documents, got it. Thanks."
+   ],
+   "neutral": [
+    "Hm, put it on the desk."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches. Leave it aside."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is exactly what I need for governing.",
+    "I love reading records, perfect timing!"
+   ],
+   "liked": [
+    "Documents, I'll read them carefully. Thanks."
+   ],
+   "neutral": [
+    "Got the documents, just leave them on the desk."
+   ],
+   "disliked": [
+    "I've seen most of these already, no need."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A map! Exactly what I needed, thanks!",
+    "Documents! My favorite, let me look now!"
+   ],
+   "liked": [
+    "Got the papers, I'll read them carefully."
+   ],
+   "neutral": [
+    "Alright, I've got it. Thanks."
+   ],
+   "disliked": [
+    "Papers... they give me headaches. I'll set them aside."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Exactly what I needed. Well thought out!",
+    "These papers are thorough. Perfect timing."
+   ],
+   "liked": [
+    "Good documents, these will help."
+   ],
+   "neutral": [
+    "Received the documents. Thanks."
+   ],
+   "disliked": [
+    "Too much paperwork for me. Keep it."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document's great, I'll read it closely!",
+    "Perfect, exactly what I needed. Thanks!"
+   ],
+   "liked": [
+    "Got the papers, I'll study them when free."
+   ],
+   "neutral": [
+    "Right, leave the papers here, thanks."
+   ],
+   "disliked": [
+    "Too many formalities in this, keep it yourself."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This document suits me well, I love it.",
+    "Letters to read, that makes my day."
+   ],
+   "liked": [
+    "Thanks, I'll take these papers."
+   ],
+   "neutral": [
+    "Alright, leave them there. I'll look later."
+   ],
+   "disliked": [
+    "Too many papers make my head hurt."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Paperwork! Perfect, I can finish my reports now!",
+    "Right on time, I needed these for my report!"
+   ],
+   "liked": [
+    "Got the documents, I'll read them later. Thanks."
+   ],
+   "neutral": [
+    "Documents received, just leave them on the desk."
+   ],
+   "disliked": [
+    "More paperwork... gives me a headache. Keep it yourself."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I was short on ledgers! Thank you.",
+    "Letters! I love reading them. You really know me."
+   ],
+   "liked": [
+    "Good, these documents will make things easier."
+   ],
+   "neutral": [
+    "Thanks, I'll set these on the desk and look later."
+   ],
+   "disliked": [
+    "More paperwork... I'm really not up for reading today."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Paperwork? Perfect, I'll dig right in!",
+    "Records, nice! I was just checking the books."
+   ],
+   "liked": [
+    "Papers noted, I'll go through them later."
+   ],
+   "neutral": [
+    "Sure, leave them there, I'll check later."
+   ],
+   "disliked": [
+    "Too much paperwork, keep it yourself."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Ha, documents! I can out-argue anyone with these.",
+    "Perfect! With this, I'll win any debate on paper."
+   ],
+   "liked": [
+    "Got the letter; I'll reply with a sharp one of my own."
+   ],
+   "neutral": [
+    "Documents, huh. I'll look at them later."
+   ],
+   "disliked": [
+    "Too much formal fluff; I prefer talking face to face."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Records like these are exactly my thing!",
+    "Perfect timing, this is just what I need."
+   ],
+   "liked": [
+    "Neat documents are a pleasure, thank you."
+   ],
+   "neutral": [
+    "Leave it there, I'll look at it later."
+   ],
+   "disliked": [
+    "Paperwork like this, I'd rather hand it off."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect ledgers! Our household books needed one.",
+    "I love documents, all the news my husband needs is here."
+   ],
+   "liked": [
+    "Documents received, I'll read them later."
+   ],
+   "neutral": [
+    "Thank you, just leave it on the table."
+   ],
+   "disliked": [
+    "Too much paperwork gives me headaches, I'll set it aside."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I'm buried in paperwork!",
+    "Clear and tidy. You saved me hours!"
+   ],
+   "liked": [
+    "Hm, well organized. I'll take it."
+   ],
+   "neutral": [
+    "Put it on the desk, I'll look later."
+   ],
+   "disliked": [
+    "Paperwork gives me headaches. Set it aside."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Paperwork? Ugh, keep it, I'm no clerk!",
+    "Documents aren't my thing, hand them to someone else!"
+   ],
+   "liked": [
+    "Well, these might come in handy."
+   ],
+   "neutral": [
+    "I'll take it, thanks."
+   ],
+   "disliked": [
+    "I'll leave the papers to the scribes, thanks."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect, I was short on these! Thanks a lot!",
+    "I could read these ledgers all night. Thank you!"
+   ],
+   "liked": [
+    "Documents, good. I'll get to them soon."
+   ],
+   "neutral": [
+    "Got the paperwork. Leave it on the desk."
+   ],
+   "disliked": [
+    "So much paperwork... I'll never finish today."
+   ]
+  }
+ }
+}
