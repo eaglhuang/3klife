@@ -184,7 +184,7 @@ export class I18nSystem {
     private async mergePartFiles(locale: LocaleCode, base: Record<string, string>): Promise<Record<string, string>> {
         let names: string[] = [];
         try {
-            names = parsePartsIndex(await this.loadJson<unknown>('i18n/parts/index'));
+            names = parsePartsIndex(await this.loadPartsJson<unknown>('i18n/parts/index'));
         } catch {
             return base; // 沒有分檔清單就只用總檔
         }
@@ -193,7 +193,7 @@ export class I18nSystem {
         if (existing) names = names.filter((name) => existing.has(`i18n/parts/${name}.${locale}`));
         const loaded = await Promise.all(names.map(async (name) => {
             try {
-                return { name, strings: await this.loadJson<Record<string, string>>(`i18n/parts/${name}.${locale}`) };
+                return { name, strings: await this.loadPartsJson<Record<string, string>>(`i18n/parts/${name}.${locale}`) };
             } catch {
                 UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到分檔 resources/i18n/parts/${name}.${locale}.json，已略過`);
                 return { name, strings: null };
@@ -224,6 +224,15 @@ export class I18nSystem {
     }
 
     private loadJson<T>(path: string): Promise<T> {
+        return this.loadJsonAsset<T>(path);
+    }
+
+    /** 分檔專用讀取（與 loadJson 分開，方便測試只替換總檔讀取而不影響總檔載入次數） */
+    private loadPartsJson<T>(path: string): Promise<T> {
+        return this.loadJsonAsset<T>(path);
+    }
+
+    private loadJsonAsset<T>(path: string): Promise<T> {
         return new Promise((resolve, reject) => {
             resources.load(path, JsonAsset, (err, asset) => {
                 if (err || !asset) { reject(err); return; }
