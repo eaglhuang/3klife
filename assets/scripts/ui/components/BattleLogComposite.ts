@@ -25,6 +25,7 @@ import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../sh
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { BattleLogRunLabels } from './BattleLogRunLabels';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
+import type { CompactLogLayout } from '../../core/systems/BattleTouchEnlarge';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { EVENT_NAMES } from '../../core/config/Constants';
@@ -73,6 +74,9 @@ export class BattleLogComposite extends CompositePanel {
     /** 標題列高度（首次量到後固定；捲動區吃整數行後不能再用「面板－捲動區」反推） */
     private _logHeaderHeight = 0;
     private _btnExpandLog: Node | null = null;
+    /** 小螢幕戰報面板版面（null＝原版面）與套用前的原值 */
+    private _compactLog: CompactLogLayout | null = null;
+    private _wideLog: { absTop: boolean; top: number; header: number; base: number; btnW: number; btnH: number } | null = null;
     private _isMounted = false;
     private readonly _readyWaiters: Array<(ready: boolean) => void> = [];
     // 控制列狀態
@@ -96,9 +100,10 @@ export class BattleLogComposite extends CompositePanel {
         await this.mount();
     }
 
-    /** 小螢幕（如 812x375）放大戰報控制列；1920 不套用（PROG-2-10634） */
+    /** 小螢幕（如 812x375）功能鈕改排右上兩排、戰報面板下移；1920 不套用（PROG-2-10634／11098） */
     protected update(): void {
         this._touchEnlarge.refresh(this.node);
+        this._syncCompactLog();
     }
 
     protected onDestroy(): void {
@@ -345,6 +350,34 @@ export class BattleLogComposite extends CompositePanel {
         return this._settings;
     }
 
+    /**
+     * 小螢幕：戰報面板移到右上功能鈕下方，標題列與「展開詳細戰報」鈕加高到觸控下限；回到大螢幕時還原。
+     */
+    private _syncCompactLog(): void {
+        const next = this._touchEnlarge.compactLog();
+        if ((next?.top ?? 0) === (this._compactLog?.top ?? 0)) return;
+        const panel = this._logPanelNode;
+        const widget = panel?.getComponent(Widget);
+        const headerTf = panel?.getChildByName('Header')?.getComponent(UITransform);
+        const btnTf = this._btnExpandLog?.getComponent(UITransform);
+        if (!widget || !headerTf || !btnTf) return;
+        if (this._logBaseHeight <= 0) this._applyLogExpanded();
+        if (this._logBaseHeight <= 0) return;
+        const wide = this._wideLog ??= {
+            absTop: widget.isAbsoluteTop, top: widget.top, header: headerTf.height, base: this._logBaseHeight, btnW: btnTf.width, btnH: btnTf.height,
+        };
+        this._compactLog = next;
+        const header = next ? next.header : wide.header;
+        widget.isAbsoluteTop = next ? true : wide.absTop;
+        widget.top = next ? next.top : wide.top;
+        headerTf.setContentSize(headerTf.width, header);
+        btnTf.setContentSize(next ? next.expandWidth : wide.btnW, next ? next.header : wide.btnH);
+        this._logHeaderHeight = header;
+        this._logBaseHeight = wide.base + (header - wide.header);
+        this._applyLogExpanded();
+        headerTf.node.getComponent(Layout)?.updateLayout();
+    }
+
     private _onExpandLogClick(): void {
         this._logExpanded = !this._logExpanded;
         this._applyLogExpanded();
@@ -365,7 +398,10 @@ export class BattleLogComposite extends CompositePanel {
             this._logHeaderHeight = Math.max(0, panelTf.height - scrollTf.height);
         }
         const lineH = this.logLabel?.lineHeight || this.logLabel?.fontSize || 0;
-        const h = computeBattleLogHeights(this._logBaseHeight, this._logHeaderHeight, view.getVisibleSize().height || 1080, this._logExpanded, lineH);
+        const canvasH = view.getVisibleSize().height || 1080;
+        const compact = this._compactLog;
+        const h = computeBattleLogHeights(this._logBaseHeight, this._logHeaderHeight, canvasH, this._logExpanded, lineH,
+            compact ? { topRatio: compact.top / canvasH, maxBottomRatio: compact.maxBottomRatio } : undefined);
         panelTf.setContentSize(panelTf.width, h.panel);
         scrollTf.setContentSize(scrollTf.width, h.scroll);
         const viewTf = this.scrollView.content?.parent?.getComponent(UITransform);

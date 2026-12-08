@@ -127,6 +127,7 @@ export class BattleButtonStyle extends Component {
         this.node.off(Node.EventType.TOUCH_START, this._onTouchStart, this);
         this.node.off(Node.EventType.TOUCH_END, this._onTouchEnd, this);
         this.node.off(Node.EventType.TOUCH_CANCEL, this._onTouchEnd, this);
+        this.node.off(Node.EventType.SIZE_CHANGED, this._onSizeChanged, this);
         this._unsubLocale?.();
         this._unsubLocale = null;
         if (this._body) Tween.stopAllByTarget(this._body);
@@ -141,6 +142,8 @@ export class BattleButtonStyle extends Component {
             this.node.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
             this.node.on(Node.EventType.TOUCH_END, this._onTouchEnd, this);
             this.node.on(Node.EventType.TOUCH_CANCEL, this._onTouchEnd, this);
+            // 按鈕尺寸改變（小螢幕版面）時底板、圖示、說明字跟著重畫
+            this.node.on(Node.EventType.SIZE_CHANGED, this._onSizeChanged, this);
             this._unsubLocale = services().i18n.onLocaleChanged(() => { this._applyCaption(); this._layoutParts(); });
         }
         this._applyCaption();
@@ -249,6 +252,11 @@ export class BattleButtonStyle extends Component {
     }
 
     // ── 狀態與繪製 ───────────────────────────────────────────
+
+    private _onSizeChanged(): void {
+        this._layoutParts();
+        this._refresh(true);
+    }
 
     private _onTouchStart(): void {
         this._flags.pressed = true;

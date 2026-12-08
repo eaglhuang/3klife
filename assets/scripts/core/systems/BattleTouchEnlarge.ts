@@ -41,6 +41,26 @@ export interface BattleTouchEnlargeConfig {
     hitAreas: Record<string, TouchHitArea[]>;
     /** 小螢幕上移的控制項（以 composite 名稱分組，見 liftsFor） */
     lifts: Record<string, TouchLift[]>;
+    /** 右上角功能鈕的小螢幕版面（null＝沿用原版面） */
+    topRight: TopRightGrid | null;
+}
+
+/** 右上版面的一格：col 由右往左、row 由上往下，皆從 0 起算 */
+export interface TopRightSlot {
+    node: string;
+    col: number;
+    row: number;
+}
+
+/** 右上角功能鈕版面（PROG-2-11098 方案 B）：靠畫面右上角錨定，尺寸單位為螢幕 CSS px */
+export interface TopRightGrid {
+    cellPx: number;
+    gapPx: number;
+    marginRightPx: number;
+    marginTopPx: number;
+    slots: Record<string, TopRightSlot[]>;
+    /** 戰報面板排在第 row 排之下；底緣不超過畫面高度的 maxBottomRatio */
+    logPanel: { row: number; headerPx: number; expandWidthPx: number; maxBottomRatio: number };
 }
 
 export const DEFAULT_BATTLE_TOUCH_ENLARGE: BattleTouchEnlargeConfig = {
@@ -49,6 +69,7 @@ export const DEFAULT_BATTLE_TOUCH_ENLARGE: BattleTouchEnlargeConfig = {
     groups: {},
     hitAreas: {},
     lifts: {},
+    topRight: null,
 };
 
 function finiteOr(v: unknown, fallback: number): number {
@@ -114,6 +135,67 @@ function parseHitArea(raw: unknown): TouchHitArea | null {
     return area;
 }
 
+function parseTopRight(raw: unknown): TopRightGrid | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const r = raw as Record<string, unknown>;
+    const cellPx = finiteOr(r.cellPx, 0);
+    if (!(cellPx > 0) || !r.slots || typeof r.slots !== 'object') return null;
+    const slots: Record<string, TopRightSlot[]> = {};
+    for (const [owner, list] of Object.entries(r.slots as Record<string, unknown>)) {
+        if (!Array.isArray(list)) continue;
+        slots[owner] = list
+            .filter((s): s is Record<string, unknown> => !!s && typeof s === 'object' && typeof (s as Record<string, unknown>).node === 'string')
+            .map(s => ({ node: s.node as string, col: Math.max(0, finiteOr(s.col, 0)), row: Math.max(0, finiteOr(s.row, 0)) }));
+    }
+    const p = (r.logPanel && typeof r.logPanel === 'object' ? r.logPanel : {}) as Record<string, unknown>;
+    return {
+        cellPx,
+        gapPx: Math.max(0, finiteOr(r.gapPx, 0)),
+        marginRightPx: Math.max(0, finiteOr(r.marginRightPx, 0)),
+        marginTopPx: Math.max(0, finiteOr(r.marginTopPx, 0)),
+        slots,
+        logPanel: {
+            row: Math.max(0, finiteOr(p.row, 3)),
+            headerPx: Math.max(1, finiteOr(p.headerPx, cellPx)),
+            expandWidthPx: Math.max(1, finiteOr(p.expandWidthPx, cellPx)),
+            maxBottomRatio: Math.min(1, Math.max(0, finiteOr(p.maxBottomRatio, 0.74))),
+        },
+    };
+}
+
+/** 右上版面中屬於某 composite 的格子 */
+export function topRightSlotsFor(cfg: BattleTouchEnlargeConfig, owner: string): TopRightSlot[] {
+    return cfg.topRight?.slots[owner] ?? [];
+}
+
+/** 一格的設計尺寸與中心離畫面右緣、上緣的設計距離 */
+export function topRightSlotDesign(grid: TopRightGrid, slot: TopRightSlot, screenScale: number): { size: number; fromRight: number; fromTop: number } {
+    const step = grid.cellPx + grid.gapPx;
+    return {
+        size: grid.cellPx / screenScale,
+        fromRight: (grid.marginRightPx + slot.col * step + grid.cellPx / 2) / screenScale,
+        fromTop: (grid.marginTopPx + slot.row * step + grid.cellPx / 2) / screenScale,
+    };
+}
+
+/** 小螢幕戰報面板的版面（設計 px） */
+export interface CompactLogLayout {
+    top: number;
+    header: number;
+    expandWidth: number;
+    maxBottomRatio: number;
+}
+
+export function compactLogLayout(grid: TopRightGrid, screenScale: number): CompactLogLayout {
+    const p = grid.logPanel;
+    return {
+        top: (grid.marginTopPx + p.row * (grid.cellPx + grid.gapPx)) / screenScale,
+        header: p.headerPx / screenScale,
+        expandWidth: p.expandWidthPx / screenScale,
+        maxBottomRatio: p.maxBottomRatio,
+    };
+}
+
 /** 解析資料檔；欄位缺漏或壞掉時逐欄退回預設值（不丟例外） */
 export function parseBattleTouchEnlargeConfig(raw: unknown): BattleTouchEnlargeConfig {
     const out: BattleTouchEnlargeConfig = { ...DEFAULT_BATTLE_TOUCH_ENLARGE, groups: {}, hitAreas: {}, lifts: {} };
@@ -121,6 +203,7 @@ export function parseBattleTouchEnlargeConfig(raw: unknown): BattleTouchEnlargeC
     const r = raw as Record<string, unknown>;
     out.activeBelowScale = finiteOr(r.activeBelowScale, DEFAULT_BATTLE_TOUCH_ENLARGE.activeBelowScale);
     out.targetMinPx = Math.max(1, finiteOr(r.targetMinPx, BATTLE_TOUCH_TARGET_PX));
+    out.topRight = parseTopRight(r.topRight);
     if (r.groups && typeof r.groups === 'object') {
         for (const [owner, list] of Object.entries(r.groups as Record<string, unknown>)) {
             if (!Array.isArray(list)) continue;
