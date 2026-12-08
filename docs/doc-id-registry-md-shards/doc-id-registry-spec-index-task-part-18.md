@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-07
+> 生成日期: 2026-12-08
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -131,5 +131,59 @@
 | `doc_task_3910` | docs/tasks/PROG-2-11011_task.md | PROG-2-11011 戰場設定面板新增「減少動態」開關 |
 | `doc_task_3911` | docs/agent-briefs/tasks/PROG/PROG-2-11029.md | [PROG-2-11029] 戰場延後事件改走暫停感知排程器 |
 | `doc_task_3916` | docs/agent-briefs/tasks/PROG/PROG-2-11042.md | [PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375） |
-| `doc_task_3922` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
-| `doc_task_3923` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
+| `doc_task_3921` | docs/agent-briefs/tasks/PROG/PROG-2-11033.md | [PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume |
+| `doc_task_3926` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
+| `doc_task_3929` | docs/tasks/PROG-2-11066_task.md | PROG-2-11066 基礎戰鬥手感打磨 #4／#5 |
+| `doc_task_3954` | docs/agent-briefs/tasks/PROG/PROG-2-11068.md | [PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11） |
+| `doc_task_3957` | docs/agent-briefs/tasks/PROG/PROG-2-11067.md | [PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化 |
+| `doc_task_3969` | docs/agent-briefs/tasks/PROG/PROG-2-11088.md | [PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動 |
+| `doc_task_3973` | docs/agent-briefs/tasks/PROG/PROG-2-11096.md | [PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動 |
+| `doc_task_3974` | docs/agent-briefs/tasks/PROG/PROG-2-11089.md | [PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內） |
+| `doc_task_3981` | docs/agent-briefs/tasks/PROG/PROG-2-11094.md | [PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示） |
+| `doc_task_3982` | docs/agent-briefs/tasks/PROG/PROG-2-11097.md | [PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句） |
+| `doc_task_3988` | docs/agent-briefs/tasks/PROG/PROG-2-11090.md | [PROG-2-11090] 戰場音效缺口盤點與表驅動補音（草稿 PR） |
+| `doc_task_3989` | docs/agent-briefs/tasks/PROG/PROG-2-11093.md | [PROG-2-11093] 戰場橫幅與提示排隊：共用橫幅單格排隊（草稿 PR） |
+| `doc_task_3992` | docs/tasks/PROG-2-11092_task.md | PROG-2-11092 戰場結算窗演出補強 |
+| `doc_task_3993` | docs/agent-briefs/tasks/PROG/PROG-2-11099.md | [PROG-2-11099] 模組邊界守衛零行為修正 |
+| `doc_task_3994` | docs/agent-briefs/tasks/PROG/PROG-2-11103.md | [PROG-2-11103] 模組邊界守衛 ui→battle 剩餘 3 筆 |
+| `doc_task_3995` | docs/agent-briefs/tasks/PROG/PROG-2-11104.md | [PROG-2-11104] 敵方回合視覺佇列固定等待上限過短：依排隊演出數放寬（有硬上限） |
+| `doc_task_4004` | docs/agent-briefs/tasks/PROG/PROG-2-11102.md | [PROG-2-11102] 戰場天氣小點改 Sprite 池 |
+| `doc_task_4005` | docs/agent-briefs/tasks/PROG/PROG-2-11100.md | [PROG-2-11100] 戰場五路對撞核心規則補鎖定測試 |
+| `doc_task_4007` | docs/agent-briefs/tasks/PROG/PROG-2-11107.md | PROG-2-11107：戰場棋盤縮放多解析度檢查 |
+| `doc_task_4013` | docs/agent-briefs/tasks/PROG/PROG-2-11095.md | [PROG-2-11095] 全屏演出進戰場登記簿：演出期間橫幅與提示讓路（草稿 PR，疊在 #3369 之上） |
+| `doc_task_4015` | docs/agent-briefs/tasks/PROG/PROG-2-11101.md | [PROG-2-11101] 敵方回合看得懂（前三項） |
+| `doc_task_4020` | docs/agent-briefs/tasks/PROG/PROG-2-11091.md | [PROG-2-11091] 弓兵「箭釘入」看得到且不再靜默失效（1207 調查第一部分） |
+| `doc_task_4021` | docs/agent-briefs/tasks/PROG/PROG-2-11110.md | [PROG-2-11110] 戰場邊界傷害縮放脈衝失效修正 |
+| `doc_task_4022` | docs/agent-briefs/tasks/PROG/PROG-2-11105.md | [PROG-2-11105] 戰場玩家可見文字 i18n 第四批 |
+| `doc_task_4031` | docs/agent-briefs/tasks/PROG/PROG-2-11108.md | [PROG-2-11108] 戰場玩家可見文字 i18n 第五批 |
+| `doc_task_4033` | docs/agent-briefs/tasks/PROG/PROG-2-11106.md | PROG-2-11106 戰場音效音量修正（程式與資料層） |
+| `doc_task_4035` | docs/agent-briefs/tasks/PROG/PROG-2-11114.md | [PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開 |
+| `doc_task_4036` | docs/agent-briefs/tasks/PROG/PROG-2-11112.md | [PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色 |
+| `doc_task_4037` | docs/agent-briefs/tasks/PROG/PROG-2-11113.md | [PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR） |
+| `doc_task_4042` | docs/agent-briefs/tasks/PROG/PROG-2-11072.md | [PROG-2-11072] 小兵攻擊差異化（程式端） |
+| `doc_task_4045` | docs/agent-briefs/tasks/PROG/PROG-2-11073.md | [PROG-2-11073] 戰場手感實跑打磨 |
+| `doc_task_4046` | docs/agent-briefs/tasks/PROG/PROG-2-11131.md | [PROG-2-11131] 學府季隨機事件補測試（權重分布／屬性與心情上下限／舊存檔相容） |
+| `doc_task_4049` | docs/agent-briefs/tasks/PROG/PROG-2-11069.md | [PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層 |
+| `doc_task_4061` | docs/agent-briefs/tasks/PROG/PROG-2-11071.md | [PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080 |
+| `doc_task_4064` | docs/tasks/PROG-2-11142_task.md | PROG-2-11142 台詞中台離線退避與本機心情台詞 |
+| `doc_task_4088` | docs/agent-briefs/tasks/PROG/PROG-2-11124.md | [PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」 |
+| `doc_task_4091` | docs/tasks/PROG-2-11128_task.md | PROG-2-11128 戰場特效參數重用 |
+| `doc_task_4094` | docs/agent-briefs/tasks/PROG/PROG-2-11137.md | [PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住 |
+| `doc_task_4101` | docs/tasks/PROG-2-11130_task.md | PROG-2-11130 戰場載入期間輸入閘門 |
+| `doc_task_4102` | docs/agent-briefs/tasks/PROG/PROG-2-11119.md | [PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續） |
+| `doc_task_4104` | docs/tasks/PROG-2-11120_task.md | PROG-2-11120 戰場「按了沒反應」回饋補齊 |
+| `doc_task_4105` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
+| `doc_task_4106` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
+| `doc_task_4107` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
+| `doc_task_4108` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
+| `doc_task_4109` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
+| `doc_task_4110` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
+| `doc_task_4111` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
+| `doc_task_4112` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_4113` | docs/agent-briefs/tasks/PROG/PROG-2-11044.md | [PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔 |
+| `doc_task_4114` | docs/agent-briefs/tasks/PROG/PROG-2-11047.md | [PROG-2-11047] 傳承相關存檔整體往返測試 |
+| `doc_task_4115` | docs/agent-briefs/tasks/PROG/PROG-2-11054.md | [PROG-2-11054] 傳承分區接進 PlayerSaveService |
+| `doc_task_4116` | docs/agent-briefs/tasks/PROG/PROG-2-11082.md | [PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2） |
+| `doc_task_4117` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
+| `doc_task_4118` | docs/agent-briefs/tasks/PROG/PROG-2-11152.md | PROG-2-11152 - run-cli 全量單元測試接進 CI |
+| `doc_task_4119` | docs/tasks/PROG-2-11143_task.md | PROG-2-11143 轉蛋池保底進度顯示 |
