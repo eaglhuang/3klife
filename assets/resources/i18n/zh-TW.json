@@ -1360,6 +1360,7 @@
   "ui.academy.empty_guard.btn_go_nurture": "回府悉心培育",
   "ui.feature_unlock.default_title": "全新功能解鎖",
   "ui.academy.empty_guard.too_young_desc": "少主今年才 {0} 歲，離入學（{1} 歲）還差 {2} 年呢！可別急著拔苗助長，先回府悉心照料吧！",
+  "ui.academy.empty_guard.too_young_seasons_desc": "少主目前 {0} 歲，入學需滿 {1} 歲，還要 {2} 季才能報名。別急，先回府悉心培育吧！",
   "ui.academy.empty_guard.no_child_title": "學府門房告示",
   "ui.academy.empty_guard.btn_go_matchmaker": "前往尋覓良緣",
   "ui.feature_unlock.btn_explore": "前往體驗",
