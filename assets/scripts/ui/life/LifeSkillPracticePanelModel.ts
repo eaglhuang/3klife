@@ -36,6 +36,24 @@ export const FISH_TENSION_DOWN_PER_SEC = 0.6;
 
 export type PracticePhase = 'pick' | 'playing' | 'result';
 export type PracticeEndReason = 'none' | 'complete' | 'timeout' | 'snapped' | 'overflow';
+
+/** 按時機（敲擊式）練習的節奏參數：鍛造預設值來自上方常數；通用練習由資料檔 timing 區塊注入。 */
+export interface HeatTune {
+    readonly taps: number;
+    readonly periodSec: number;
+    readonly hotMin: number;
+    readonly hotMax: number;
+}
+
+export const SMITH_TUNE: HeatTune = {
+    taps: SMITH_STRIKES, periodSec: SMITH_HEAT_PERIOD_SEC, hotMin: SMITH_HOT_MIN, hotMax: SMITH_HOT_MAX,
+};
+
+/** 以敲擊判定的玩法（鍛造、通用按時機） */
+export function isStrikeGame(game: PracticeGameId | null): boolean {
+    return game === 'smithing' || game === 'timing';
+}
+
 export type HerbKind = 'good' | 'plain' | 'harmful';
 
 /** 煮食／書法／藥石的上限（來自 life-practice-games.json limits）。 */
@@ -66,6 +84,8 @@ export interface PracticeSetup {
     readonly herbs?: readonly HerbKind[];
     readonly pour?: PourPracticeCfg;
     readonly pack?: PackPracticeCfg;
+    /** 敲擊式玩法（鍛造、通用按時機）的節奏參數；未傳入用鍛造預設 */
+    readonly tune?: HeatTune;
 }
 
 export interface PracticeRoundState {
@@ -98,6 +118,8 @@ export interface PracticeRoundState {
     readonly basket: readonly number[];
     /** 採買：本局設定；其他玩法為 null */
     readonly packCfg: PackPracticeCfg | null;
+    /** 敲擊式玩法的節奏參數（鍛造＝預設；通用按時機＝資料檔；煮食／書法沿用鍛造預設） */
+    readonly tune: HeatTune;
 }
 
 export function newPracticeRound(): PracticeRoundState {
@@ -105,7 +127,7 @@ export function newPracticeRound(): PracticeRoundState {
         phase: 'pick', game: null, elapsedSec: 0, strikes: 0, hotHits: 0,
         progress: 0, tension: 0, holding: false, endedBy: 'none',
         misses: 0, herbs: [], picked: [], limits: null, pour: 0, pourCfg: null,
-        basket: [], packCfg: null,
+        basket: [], packCfg: null, tune: SMITH_TUNE,
     };
 }
 
@@ -115,11 +137,15 @@ function needsSetup(game: PracticeGameId): boolean {
 
 /** 使用熱度條（點擊落在紅熱區間）的玩法。 */
 function isHeatGame(game: PracticeGameId | null): boolean {
-    return game === 'smithing' || game === 'cooking' || game === 'calligraphy';
+    return isStrikeGame(game) || game === 'cooking' || game === 'calligraphy';
 }
 
-export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, setup?: PracticeSetup): PracticeRoundState {
+/** 第三參數相容兩種呼叫：完整的 PracticeSetup，或只給敲擊式玩法的節奏參數 HeatTune。 */
+export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, setupOrTune?: PracticeSetup | HeatTune): PracticeRoundState {
     if (s.phase !== 'pick') return s;
+    const setup: PracticeSetup | undefined = setupOrTune !== undefined && 'taps' in setupOrTune
+        ? { tune: setupOrTune }
+        : setupOrTune;
     if (needsSetup(game) && !setup) return s;
     if (game === 'medicine' && (!setup || setup.herbs === undefined || setup.herbs.length === 0)) return s;
     if (game === 'tea' && !setup?.pour) return s;
@@ -133,18 +159,19 @@ export function startPracticeRound(s: PracticeRoundState, game: PracticeGameId, 
         pourCfg: setup?.pour ?? null,
         basket: [],
         packCfg: setup?.pack ?? null,
+        tune: setup?.tune ?? SMITH_TUNE,
     };
 }
 
-/** 鍛造熱度條：0～1 的三角波，週期 SMITH_HEAT_PERIOD_SEC。 */
-export function heatAt(elapsedSec: number): number {
-    const p = (((elapsedSec % SMITH_HEAT_PERIOD_SEC) + SMITH_HEAT_PERIOD_SEC) % SMITH_HEAT_PERIOD_SEC) / SMITH_HEAT_PERIOD_SEC;
+/** 熱度條：0～1 的三角波，週期 periodSec（預設鍛造週期）。 */
+export function heatAt(elapsedSec: number, periodSec: number = SMITH_HEAT_PERIOD_SEC): number {
+    const p = (((elapsedSec % periodSec) + periodSec) % periodSec) / periodSec;
     return p < 0.5 ? p * 2 : (1 - p) * 2;
 }
 
-export function isHot(elapsedSec: number): boolean {
-    const h = heatAt(elapsedSec);
-    return h >= SMITH_HOT_MIN && h <= SMITH_HOT_MAX;
+export function isHot(elapsedSec: number, hotMin: number = SMITH_HOT_MIN, hotMax: number = SMITH_HOT_MAX, periodSec: number = SMITH_HEAT_PERIOD_SEC): boolean {
+    const h = heatAt(elapsedSec, periodSec);
+    return h >= hotMin && h <= hotMax;
 }
 
 function endRound(s: PracticeRoundState, reason: PracticeEndReason): PracticeRoundState {
@@ -152,18 +179,19 @@ function endRound(s: PracticeRoundState, reason: PracticeEndReason): PracticeRou
 }
 
 /**
- * 點擊一次（鍛造、煮食、書法）：
- *  - 鍛造：敲擊一次，落在紅熱區間則計入 hotHits；敲滿即結束。
+ * 點擊一次（鍛造、通用按時機、煮食、書法）：
+ *  - 鍛造／通用按時機：敲擊一次，落在紅熱區間則計入 hotHits；敲滿即結束。
  *  - 煮食：落在紅熱區間完成一道火候（hotHits +1），否則記一次失誤（misses +1）；火候滿或失誤超過上限即結束。
  *  - 書法：每次點擊一筆，落在紅熱區間為穩筆（hotHits +1），否則為失筆（misses +1）；筆數滿即結束。
  */
 export function tapPracticeRound(s: PracticeRoundState): PracticeRoundState {
     if (s.phase !== 'playing' || !isHeatGame(s.game)) return s;
-    const hot = isHot(s.elapsedSec);
-    if (s.game === 'smithing') {
+    const t = s.tune;
+    const hot = isHot(s.elapsedSec, t.hotMin, t.hotMax, t.periodSec);
+    if (isStrikeGame(s.game)) {
         const hotHits = s.hotHits + (hot ? 1 : 0);
         const next = { ...s, strikes: s.strikes + 1, hotHits };
-        return next.strikes >= SMITH_STRIKES ? endRound(next, 'complete') : next;
+        return next.strikes >= t.taps ? endRound(next, 'complete') : next;
     }
     const limits = s.limits;
     if (!limits) return s;
@@ -264,9 +292,10 @@ export function remainingSec(s: PracticeRoundState): number {
  */
 export function practicePerformanceOf(s: PracticeRoundState): PracticePerformance | null {
     if (s.phase !== 'result' || s.game === null) return null;
-    if (s.game === 'smithing') {
-        if (s.endedBy !== 'complete') return { game: 'smithing', hits: 0, bonusRatio: 0 };
-        return { game: 'smithing', hits: s.hotHits, bonusRatio: s.hotHits / SMITH_STRIKES };
+    if (isStrikeGame(s.game)) {
+        const game = s.game as 'smithing' | 'timing';
+        if (s.endedBy !== 'complete') return { game, hits: 0, bonusRatio: 0 };
+        return { game, hits: s.hotHits, bonusRatio: s.hotHits / s.tune.taps };
     }
     if (s.game === 'cooking') {
         return { game: 'cooking', roundsCleared: s.hotHits, mistakes: s.misses };

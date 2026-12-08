@@ -31,7 +31,16 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
         assert.equals(1.5, cfg.outcomeMultipliers.success);
         assert.equals(1.0, cfg.outcomeMultipliers.draw);
         assert.equals(0.5, cfg.outcomeMultipliers.fail);
-        assert.equals(7, Object.keys(cfg.games).length);
+        assert.equals(8, Object.keys(cfg.games).length);
+        assert.equals(5, cfg.games.timing.taps);
+    });
+
+    suite.test('通用按時機：敲中 4 次為成功，2～3 次為平手，其餘失敗', () => {
+        assert.equals('success', judgePractice(cfg, { game: 'timing', hits: 5 }));
+        assert.equals('success', judgePractice(cfg, { game: 'timing', hits: 4 }));
+        assert.equals('draw', judgePractice(cfg, { game: 'timing', hits: 3 }));
+        assert.equals('draw', judgePractice(cfg, { game: 'timing', hits: 2 }));
+        assert.equals('fail', judgePractice(cfg, { game: 'timing', hits: 1 }));
     });
 
     // 鍛造：success ≥4、draw ≥2、其餘 fail

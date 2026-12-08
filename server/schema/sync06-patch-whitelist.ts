@@ -131,6 +131,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'seasonChronicle',
     'seasonChronicleArchive',
     'lineageQueue',
+    'lineage',
     'rivals',
     'hallMapOwners',
     'mercenaries',
@@ -196,6 +197,251 @@ export function validateSyncPatchPaths(
         if (nestedIssue !== null) return `Patch #${index} ${nestedIssue}`;
         const itemIssue = checkKnownItemIds(segments, patch.op, (patch as { value?: unknown }).value, knownItemIds);
         if (itemIssue !== null) return `Patch #${index} ${itemIssue}`;
+    }
+    return null;
+}
+
+/**
+ * 驗證 /sync/full 的完整存檔：必須是一般物件（非陣列），
+ * 頂層欄位全部在白名單內，且不含原型污染用的欄位名。
+ * 回傳第一個問題的說明；全部合規回傳 null。
+ */
+export function validateSyncFullSaveKeys(saveData: unknown): string | null {
+    if (saveData === null || typeof saveData !== 'object' || Array.isArray(saveData)) {
+        return 'saveData must be an object.';
+    }
+    for (const key of Object.keys(saveData as Record<string, unknown>)) {
+        if (FORBIDDEN_SEGMENTS.has(key)) return `saveData field "${key}" is forbidden.`;
+        if (!ROOT_KEY_SET.has(key)) return `saveData field "${key}" is outside the save whitelist.`;
+    }
+    return null;
+}
+
+/** 頂層欄位的值型別（取自 PlayerSaveSnapshot 的宣告；object＝一般物件，不含陣列與 null）。 */
+export type SyncRootValueKind = 'array' | 'object' | 'number' | 'string' | 'boolean';
+
+/**
+ * 頂層欄位 → 值型別。delta 的 add／replace 若直接寫頂層欄位，值型別必須相符；
+ * 寫入欄位內部（巢狀路徑）時，頂層欄位必須是 array 或 object。
+ * 欄位增減時由 tests/ServerSchemaSync06.test.ts 對照白名單提醒同步。
+ */
+export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = {
+    schemaVersion: 'number',
+    saveVersion: 'string',
+    randomState: 'object',
+    savedAt: 'string',
+    gameTime: 'object',
+    roster: 'array',
+    nurture: 'object',
+    deck: 'array',
+    leadGeneralId: 'string',
+    discoveryLevel: 'number',
+    discoveryExp: 'number',
+    inventory: 'object',
+    oracleCount: 'number',
+    military: 'object',
+    economy: 'object',
+    prison: 'object',
+    clearedStageIds: 'array',
+    favoriteGeneralIds: 'array',
+    hallAssignments: 'object',
+    dynamicRelations: 'array',
+    relationEventKeys: 'array',
+    npcPlayerId: 'string',
+    npcMemory: 'object',
+    generalMind: 'object',
+    legacyCount: 'number',
+    legendaryMentoringUsedIds: 'array',
+    itemMeta: 'object',
+    rewardMeta: 'object',
+    questState: 'object',
+    storyMeta: 'object',
+    occupancy: 'array',
+    lifeSkills: 'object',
+    familyState: 'object',
+    officerState: 'object',
+    sandtableMarkersPlaced: 'number',
+    sandtableMarkerTerritories: 'array',
+    governanceAssignments: 'array',
+    autoGovernance: 'boolean',
+    magistrateUid: 'string',
+    territories: 'array',
+    journalEntries: 'array',
+    territoryLevel: 'number',
+    cityEconomy: 'object',
+    territoryUpgradePending: 'number',
+    farewellLetters: 'array',
+    loginStreak: 'object',
+    sevenDayJourney: 'object',
+    dailySubsidy: 'object',
+    monthlyCard: 'object',
+    officerTrial: 'object',
+    paidFeatureQuota: 'object',
+    openingOffers: 'object',
+    playerLogs: 'array',
+    dailyNews: 'object',
+    morningReport: 'object',
+    generalDispatch: 'object',
+    offlineBattleSnapshots: 'array',
+    tournament: 'object',
+    wishPool: 'object',
+    offlineInteractionLog: 'array',
+    sandtableUnlockHistory: 'array',
+    startingTalisman: 'object',
+    familySystemUnlocked: 'boolean',
+    matchmakerFirstVisitDone: 'boolean',
+    amiTutor: 'object',
+    openingPhase: 'string',
+    enrollGrantDay: 'string',
+    itemAcquisitionLog: 'array',
+    aiAdaptiveStreak: 'object',
+    clanPrestige: 'number',
+    infusionRecords: 'array',
+    salaryLedger: 'object',
+    extremeTask: 'object',
+    pendingSceneGambit: 'object',
+    shrineOfferingDay: 'string',
+    idleProposals: 'object',
+    quickResolve: 'object',
+    seasonPass: 'object',
+    academy: 'object',
+    gachaMentorJournal: 'array',
+    hallAssignLog: 'array',
+    hallIntel: 'object',
+    hallWaitSeasons: 'object',
+    hallMissions: 'object',
+    missionSave: 'object',
+    tallyLoyalty: 'object',
+    tallyHoldings: 'object',
+    tallyCards: 'object',
+    inventoryRecords: 'array',
+    femaleSources: 'object',
+    pendingLifespanDeaths: 'array',
+    yearAgingEvents: 'array',
+    gachaPity: 'object',
+    gachaWallet: 'object',
+    resources: 'object',
+    domestic: 'object',
+    governanceEvent: 'object',
+    governanceBoosts: 'array',
+    seasonPersonality: 'object',
+    seasonChronicle: 'object',
+    seasonChronicleArchive: 'array',
+    lineageQueue: 'array',
+    lineage: 'object',
+    rivals: 'object',
+    hallMapOwners: 'object',
+    mercenaries: 'object',
+    femaleSystem: 'object',
+    onboarding: 'object',
+    year1Goals: 'object',
+    openingLetter: 'object',
+    bondPoints: 'number',
+    friendBorrowLedger: 'object',
+    soulFragments: 'object',
+    clanTier: 'number',
+    milestoneStage: 'number',
+    expertView: 'boolean',
+    marriageProposal: 'object',
+    seasonDigest: 'array',
+    familySynergy: 'object',
+    pedigreeProbes: 'array',
+    hiddenLineageProbes: 'array',
+    statProbes: 'array',
+    clanTradition: 'object',
+    clanHall: 'string',
+    customFactors: 'array',
+    travelCountdown: 'object',
+    countdown: 'object',
+    sortiePresets: 'object',
+    breedingBirthRecords: 'array',
+    bloodlineChildLedger: 'object',
+    funState: 'object',
+    swornPacts: 'object',
+    bloodlineGrowthEvents: 'object',
+    annualRanking: 'object',
+    honorWall: 'object',
+    friendships: 'object',
+    friendshipPairs: 'object',
+    friendshipActionLog: 'object',
+};
+
+/** 宣告為必填的頂層欄位：不得被設成 null（其餘選填欄位允許 null＝清空）。 */
+const REQUIRED_ROOT_KEYS = new Set(['schemaVersion', 'savedAt', 'gameTime', 'roster', 'deck', 'discoveryLevel']);
+
+const MAX_PATCH_VALUE_DEPTH = 32;
+
+function valueKindOf(value: unknown): SyncRootValueKind | 'null' | 'other' {
+    if (value === null) return 'null';
+    if (Array.isArray(value)) return 'array';
+    switch (typeof value) {
+        case 'object': return 'object';
+        case 'number': return Number.isFinite(value) ? 'number' : 'other';
+        case 'string': return 'string';
+        case 'boolean': return 'boolean';
+        default: return 'other';
+    }
+}
+
+/** 值內任何一層出現原型污染用的鍵、過深、或非 JSON 型別（undefined／函式／NaN）就回傳說明。 */
+function findUnsafeValue(value: unknown, depth: number): string | null {
+    if (depth > MAX_PATCH_VALUE_DEPTH) return 'value is nested too deeply.';
+    const kind = valueKindOf(value);
+    if (kind === 'other') return 'value contains a non-JSON type.';
+    if (kind === 'array') {
+        for (const item of value as unknown[]) {
+            const issue = findUnsafeValue(item, depth + 1);
+            if (issue !== null) return issue;
+        }
+    } else if (kind === 'object') {
+        for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+            if (FORBIDDEN_SEGMENTS.has(key)) return `value contains forbidden field "${key}".`;
+            const issue = findUnsafeValue(child, depth + 1);
+            if (issue !== null) return issue;
+        }
+    }
+    return null;
+}
+
+/**
+ * 驗證 /sync/delta 每個 patch 的值（路徑本身先由 validateSyncPatchPaths 檢查）：
+ *   - add／replace 必須帶 value，且值是純 JSON（無原型污染鍵、不過深）。
+ *   - 直接寫頂層欄位時，值型別必須符合 SYNC_ROOT_KEY_KINDS（選填欄位可為 null＝清空，必填欄位不可）。
+ *   - 寫入欄位內部時，頂層欄位必須是 array 或 object；array 的下一段必須是索引或 '-'。
+ *   - remove 不看值。
+ * 回傳第一個問題的說明；全部合規回傳 null。
+ */
+export function validateSyncPatchValues(patches: readonly unknown[]): string | null {
+    for (let index = 0; index < patches.length; index++) {
+        const patch = patches[index] as { op?: unknown; path?: unknown; value?: unknown } | null;
+        if (patch === null || typeof patch !== 'object' || typeof patch.path !== 'string' || !patch.path.startsWith('/')) {
+            return `Patch #${index} is malformed.`;
+        }
+        const segments = decodeSyncPointerSegments(patch.path);
+        const rootKind = SYNC_ROOT_KEY_KINDS[segments[0]];
+        if (rootKind === undefined) return `Patch #${index} path is outside the save whitelist.`;
+
+        if (segments.length > 1) {
+            if (rootKind !== 'array' && rootKind !== 'object') {
+                return `Patch #${index} path goes inside "${segments[0]}", which is not a container.`;
+            }
+            if (rootKind === 'array' && segments[1] !== '-' && !/^(0|[1-9][0-9]*)$/.test(segments[1])) {
+                return `Patch #${index} path has an invalid array index.`;
+            }
+        }
+        if (patch.op === 'remove') continue;
+
+        if (patch.value === undefined) return `Patch #${index} is missing value.`;
+        const unsafe = findUnsafeValue(patch.value, 0);
+        if (unsafe !== null) return `Patch #${index} ${unsafe}`;
+        if (segments.length === 1) {
+            const kind = valueKindOf(patch.value);
+            if (kind === 'null') {
+                if (REQUIRED_ROOT_KEYS.has(segments[0])) return `Patch #${index} cannot clear required field "${segments[0]}".`;
+            } else if (kind !== rootKind) {
+                return `Patch #${index} value for "${segments[0]}" must be ${rootKind}.`;
+            }
+        }
     }
     return null;
 }

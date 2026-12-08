@@ -8,7 +8,7 @@
  *   4. 端到端：竄改路徑的 /sync/delta 回 400，存檔快照不被改寫
  */
 import { assert, TestSuite } from './TestRunner';
-import { SYNC_PATCH_ROOT_KEYS, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
+import { SYNC_PATCH_ROOT_KEYS, validateSyncFullSaveKeys, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
 import { createDefaultPlayerStore, createSyncApp, PlayerStore } from '../server/src/sync';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -54,6 +54,16 @@ export function createServerSchemaSync06Suite(): TestSuite {
         assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '/secretKey', value: 1 }]) !== null);
         assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: '', value: {} }]) !== null);
         assert.isTrue(validateSyncPatchPaths([{ op: 'replace', path: 'discoveryLevel', value: 1 }]) !== null);
+    });
+
+    suite.test('/sync/full 存檔頂層欄位：白名單內通過，白名單外、陣列、禁用欄位被拒', () => {
+        assert.isTrue(validateSyncFullSaveKeys({ discoveryLevel: 1, roster: [] }) === null);
+        assert.isTrue(validateSyncFullSaveKeys({}) === null);
+        assert.isTrue(validateSyncFullSaveKeys({ secretKey: 1 }) !== null);
+        assert.isTrue(validateSyncFullSaveKeys({ discoveryLevel: 1, extra: 1 }) !== null);
+        assert.isTrue(validateSyncFullSaveKeys([]) !== null);
+        assert.isTrue(validateSyncFullSaveKeys(null) !== null);
+        assert.isTrue(validateSyncFullSaveKeys(JSON.parse('{"__proto__":{"x":1}}')) !== null);
     });
 
     suite.test('非 RFC 6902 的 op 與非物件 patch 被拒絕', () => {

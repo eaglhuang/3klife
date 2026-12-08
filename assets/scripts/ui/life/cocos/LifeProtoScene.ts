@@ -719,7 +719,7 @@ export class LifeProtoScene extends Component {
         const name = this.nameOf(hit.id);
         const res = visit.markFound(hit.id);
         if (!res.newlyFound) {
-            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_entry.not_target', name));
+            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', name));
             return;
         }
         const gender = this.candidateOf(hit.id)?.gender ?? 'm';

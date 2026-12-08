@@ -115,7 +115,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
+import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
 import { galleryInputsFromGenerals } from '../../core/systems/ProvisionalGeneralVersions';
@@ -345,6 +345,7 @@ import { swornBrothersOf } from '../../core/systems/SwornPact';
 import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetService';
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
+import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
@@ -1242,6 +1243,8 @@ export class LobbyScene extends Component {
     }
 
     private _createMountEnv(): LobbyMountEnv {
+        // 先拆掉上一輪的排程與輸入監聽，避免重複呼叫時舊的 touch 監聽拆不掉（只靠 _mountInputTouch 覆寫會漏）
+        this._cancelMountScheduler();
         const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
         this._lastInputAt = now();
         const touch = () => { this._lastInputAt = now(); };
@@ -4261,6 +4264,7 @@ export class LobbyScene extends Component {
             },
         );
         panel.setOnFinished(() => {
+            void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
             void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
         });
         panel.setPortraits({
@@ -5880,6 +5884,23 @@ export class LobbyScene extends Component {
                 }),
             );
         }
+        // 殿內是背景才掛上來的，晚於季報／日報等彈窗；掛好後把已開的彈窗抬回殿內之上（PROG-2-11137）
+        this._raisePopupsAboveHall();
+    }
+
+    /**
+     * 已啟用的彈窗宿主若排在任何底層宿主（殿內、城池、選將等）之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。
+     * 只用 setSiblingIndex 不呼叫 _bringNodeToFront，避免互相遞迴；抬完把提示條放回最上層。
+     */
+    private _raisePopupsAboveHall(): void {
+        const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
+        const names = planPopupsAboveHall(children);
+        if (names.length === 0) return;
+        const top = (): number => this.node.children.length - 1;
+        for (const name of names) {
+            this.node.getChildByName(name)?.setSiblingIndex(top());
+        }
+        this.node.getChildByName('ToastContainer')?.setSiblingIndex(top());
     }
 
     /**
@@ -8372,6 +8393,8 @@ export class LobbyScene extends Component {
         this._bindScreenButtons(host, bindings);
         hostNode.active = false;
         if (retain) this._retention.register(hostName, hostNode);
+        // 新掛或取回的宿主可能壓在已開彈窗之上：統一把彈窗抬回最上層，不靠掛載先後（PROG-2-11137）
+        this._raisePopupsAboveHall();
         return host;
     }
 
@@ -9451,6 +9474,8 @@ export class LobbyScene extends Component {
                 toastNode.setSiblingIndex(parent.children.length - 1);
             }
         }
+        // 任何節點被抬到最上層後，彈窗仍必須壓在底層宿主之上（PROG-2-11137 延伸）
+        if (parent === this.node) this._raisePopupsAboveHall();
     }
 
     private _refreshWalletPreviewState(): void {
@@ -9543,6 +9568,8 @@ export class LobbyScene extends Component {
                 }
                 // 進場時先掛好的日報面板（有未讀才開）也要壓回大廳之上，不然字會疊在大廳上（PROG-2-1625）
                 if (this._dailyReportHost?.node.active) this._bringNodeToFront(this._dailyReportHost.node);
+                // 季報、日報、紅顏來信、首年目標等彈窗一律壓在殿內之上（PROG-2-11137）
+                this._raisePopupsAboveHall();
                 // 大廳 HUD 拉到最前後，新手教學／開場信件要再壓回最上層，不能被大廳蓋住（PROG-2-1624）
                 this._openingPanels?.refreshOnboarding();
                 this._openingPanels?.refreshOpeningLetter();

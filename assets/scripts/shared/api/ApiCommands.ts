@@ -48,6 +48,7 @@ export const API_COMMANDS = Object.freeze({
     'story.flags': { kind: 'query', revGuard: false },
     'save.load': { kind: 'query', revGuard: false },
     'save.rev': { kind: 'query', revGuard: false },
+    'save.pull': { kind: 'query', revGuard: false },
     'save.commit': { kind: 'cmd', revGuard: true },
     'save.full': { kind: 'cmd', revGuard: false },
     // 分域存檔（學府修業 domain=academy；A0 PROG-2-9215）：寫入由權威端驗證結構、補入學時鐘後落盤
@@ -495,6 +496,14 @@ export interface SaveLoadResult {
     snapshot: unknown | null;
     hash: string | null;
     recoveredFromBackup: boolean;
+}
+
+/** save.pull：衝突（E011／409）後拉取權威端最新存檔；對應連線版的 POST /sync/pull */
+export interface SavePullResult {
+    /** null 代表權威端還沒有存檔 */
+    snapshot: unknown | null;
+    /** 權威端目前存檔的錨點雜湊；下一次 save.commit 的 baseHash 以它為準。沒有存檔為 null */
+    anchorHash: string | null;
 }
 
 export interface SaveRevResult {

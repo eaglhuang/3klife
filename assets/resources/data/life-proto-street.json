@@ -11,6 +11,7 @@
     "mkt_smithy",
     "mkt_carpenter",
     "mkt_grocery",
+    "mkt_pharmacy",
     "mkt_clinic",
     "mkt_pawn",
     "mkt_bookshop",
@@ -75,7 +76,7 @@
   },
   "roadColor": "B8A58A",
   "layout": {
-    "landscapeCols": 8,
+    "landscapeCols": 9,
     "portraitCols": 4,
     "marginXRel": 0.03,
     "marginTopRel": 0.13,

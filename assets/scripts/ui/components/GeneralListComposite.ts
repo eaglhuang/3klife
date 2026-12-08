@@ -43,6 +43,11 @@ export interface GeneralListShowOptions {
     pickerMode?: boolean;
 }
 
+// 下拉選單列的起點與行距（取代三處寫死的 132 - index * 30，畫面位置不變）
+const DROPDOWN_ROW_TOP_Y = 132;
+const DROPDOWN_ROW_HEIGHT = 30;
+const dropdownRowY = (index: number): number => DROPDOWN_ROW_TOP_Y - index * DROPDOWN_ROW_HEIGHT;
+
 // 兵種等級順序，供排序比較
 const APTITUDE_ORDER: Record<string, number> = { S: 5, A: 4, B: 3, C: 2, D: 1 };
 
@@ -1007,7 +1012,7 @@ export class GeneralListComposite extends CompositePanel {
         const node = new Node(`KeywordOption_${index}`);
         node.layer = parent.layer;
         parent.addChild(node);
-        node.setPosition(0, 132 - index * 30);
+        node.setPosition(0, dropdownRowY(index));
         node.addComponent(UITransform).setContentSize(540, 28);
         const label = node.addComponent(Label);
         label.string = text;
@@ -1033,10 +1038,10 @@ export class GeneralListComposite extends CompositePanel {
         const node = new Node(`SpeechContextOption_${index}`);
         node.layer = parent.layer;
         parent.addChild(node);
-        node.setPosition(0, 132 - index * 30);
+        node.setPosition(0, dropdownRowY(index));
         node.addComponent(UITransform).setContentSize(540, 28);
         const label = node.addComponent(Label);
-        label.string = `${mode === this._npcDialogueSpeechContextMode ? '✓ ' : ''}${text}`;
+        label.string = `${mode ===this._npcDialogueSpeechContextMode ? '✓ ' : ''}${text}`;
         label.fontSize = 17;
         label.lineHeight = 24;
         label.color = new Color(44, 38, 28, 255);
@@ -1057,7 +1062,7 @@ export class GeneralListComposite extends CompositePanel {
         const node = new Node(`ModelPresetOption_${index}`);
         node.layer = parent.layer;
         parent.addChild(node);
-        node.setPosition(0, 132 - index * 30);
+        node.setPosition(0, dropdownRowY(index));
         node.addComponent(UITransform).setContentSize(540, 28);
         const label = node.addComponent(Label);
         label.string = `${preset === this._npcDialogueModelPreset ? '✓ ' : ''}${text}`;

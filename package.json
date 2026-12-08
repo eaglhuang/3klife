@@ -8,6 +8,7 @@
     "curate:core-generals": "node tools_node/curate-core-generals.js",
     "test": "node tools_node/run-tests.js",
     "test:battle-skill-smoke": "ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/run-battle-skill-smoke.ts",
+    "test:unit": "ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/run-cli.ts",
     "test:watch": "node tools_node/watch-tests.js",
     "test:ucuf": "ts-node --project tsconfig.test.json tests/run-ucuf-only.ts",
     "test:ucuf:governance": "ts-node --project tsconfig.test.json tests/run-ucuf-only.ts --suite governance",
