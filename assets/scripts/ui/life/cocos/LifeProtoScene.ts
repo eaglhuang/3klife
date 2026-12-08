@@ -631,7 +631,7 @@ export class LifeProtoScene extends Component {
         const name = this.nameOf(hit.id);
         const res = visit.markFound(hit.id);
         if (!res.newlyFound) {
-            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_entry.not_target', name));
+            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', name));
             return;
         }
         const gender = this.candidateOf(hit.id)?.gender ?? 'm';
@@ -871,7 +871,7 @@ export class LifeProtoScene extends Component {
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
     private onPracticeSpot(spot: PracticeSpot): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
-        if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
+        if (!PRACTICE_GAME_IDS.includes(spot.game)) return;
         // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
         // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
