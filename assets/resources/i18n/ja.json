@@ -529,6 +529,7 @@
   "UI_DUEL_TITLE": "⚔ 一騎打ちの招待",
   "UI_ULTIMATE_TITLE": "奥義を選択",
   "toast.sync_complete": "同期完了",
+  "toast.save_synced_latest": "最新の進行状況に同期しました",
   "toast.offline_reminder": "オフラインです。接続して同期してください。",
   "toast.save_recovered_from_backup": "セーブデータが破損していたため、前回のバックアップから復元しました",
   "ui.style_check.title": "水墨鋼鉄 v2.2 スタイル検証",

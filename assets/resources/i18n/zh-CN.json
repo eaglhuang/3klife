@@ -539,6 +539,7 @@
   "UI_DUEL_TITLE": "⚔ 武将单挑邀请",
   "UI_ULTIMATE_TITLE": "选择奥义",
   "toast.sync_complete": "同步完成",
+  "toast.save_synced_latest": "已同步为最新进度",
   "toast.offline_reminder": "您目前處於離線模式，請儘速連網以同步資料。",
   "toast.save_recovered_from_backup": "存档损毁，已从上一份备份还原",
   "ui.style_check.title": "水墨鋼鐵 v2.2 風格驗證",

@@ -8949,6 +8949,18 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        await this.applySnapshot(snapshot);
+        if (this._requireSave().lastLoadRecoveredFromBackup()) {
+            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+        }
+        return true;
+    }
+
+    /**
+     * 把一份存檔快照套用到記憶體（讀檔與線上同步衝突取代共用）。不從後端讀取；
+     * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+     */
+    public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
         this._preLifespanRoster = null;
@@ -9095,10 +9107,6 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     private async _commitDeck(): Promise<void> {
