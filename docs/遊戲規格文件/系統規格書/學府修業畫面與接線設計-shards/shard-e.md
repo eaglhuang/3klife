@@ -50,14 +50,14 @@
 
 ### 9.3 教官底層歸屬（回答「教官 → ?」）
 
-> **【依 2026-11-21 裁決修訂（PROG-2-9224；下午追加支援卡見 doc_spec_1264，PROG-2-9230）】教官就是武將，不設教官卡。下表「教官卡本身」一列與「教官提供的效果」中的屬性加成、被動技、同格協同、靈感戰法全部退場；教官入學指派改走人員占用 OCC 的 `mentorAssign`（OCC 已升格第 7 個共用框架），被指派期間不能出征。師承戰法與師徒羈絆見第 14 章（shard-i）。本節其餘內容保留作歷史紀錄。**
+> **【依 2026-11-21 裁決修訂（PROG-2-9224；下午追加支援卡見 doc_spec_1264，PROG-2-9230）】教官就是武將，不設教官卡。下表「教官卡本身」一列與「教官提供的效果」中的被動技、靈感戰法退場；屬性加成與同格協同原已一併退場，**【2026-12-08 恢復】** 改由課程站位規則計算（見 shard-i 第 14.2.1 節，PR #3520／#3558），不沿用下表的欄位名；教官入學指派改走人員占用 OCC 的 `mentorAssign`（OCC 已升格第 7 個共用框架），被指派期間不能出征。師承戰法與師徒羈絆見第 14 章（shard-i）。本節其餘內容保留作歷史紀錄。**
 
 教官不是第七套框架，拆成三種本質：
 
 | 教官的面向 | 底層 | 差異欄位 |
 | --- | --- | --- |
 | 教官卡本身（獲取五來源 doc_spec_0562、星等突破、碎片合成、退役轉化、先祖退役教官、水鏡先生預設教官） | **物品庫存** | ItemDef `category=mentorCard`、`rarity`（星等）、`fragmentOf`、`origin`（五來源）、`holder=player:cardbook`（持有者名稱：卡冊）；退役先祖教官由武將轉化產生，不另建結構 |
-| 教官提供的效果（訓練加成、`tpBonus`、被動技、請益、羈絆 `bond`、靈感戰法、同格協同） | **技能** | `source=mentor`、`mentorStatBonusPct`、`tpBonusPct`、`bond`（0~100）、`inspireTactic`、`sameCellSynergyPct`；加成由技能 base 的 modifier 結算 |
+| 教官提供的效果（課程站位的屬性加成、`tpBonus`、被動技、請益、羈絆 `bond`、靈感戰法、同格協同） | **技能** | `source=mentor`、`tpBonusPct`、`bond`（0~100）、`inspireTactic`；屬性加成與同格協同**依 12/08 裁定由站位規則算**（`ACADEMY_COURSE_CONFIG` 與 `academy-course-placement.json`，見 shard-i 14.2.1），不沿用舊欄位 `mentorStatBonusPct`、`sameCellSynergyPct`；`tpBonus`、被動技、靈感戰法仍退場 |
 | 教官入學指派（槽位、唯一性、鎖定、借將） | **物品庫存**的「指派占用」＋ 網路 API | `slot={academyId, count:3, +1@祠堂Lv.4}`、`lockedBy=academyTask:<instanceId>`；借將（好友教官每日借用快照，doc_spec_0569）本質是跨玩家借用，**天生要伺服器**，列入 9.4 第 11 項 |
 
 「同一件物品同時只能被一個修業占用」就是 9199 候選 A「人員占用登記」的同類需求，建議併入該候選裁決，不在學府單獨實作（`lockedMentorIds()` 屬此類）。

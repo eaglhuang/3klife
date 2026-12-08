@@ -132,5 +132,16 @@ export function createLifeSkillWorksSuite(): TestSuite {
         assert.equals(208, ids.size, '作品總數應為 208');
     });
 
+    suite.test('TC-LIFE-16 送禮 tag：只能是 8 類之一，每件作品最多 2 個', () => {
+        const allowed = new Set(['tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse']);
+        for (const sk of Object.keys(works.skills)) {
+            for (const w of works.skills[sk].works) {
+                const tags: string[] = w.tags || [];
+                assert.isTrue(tags.length <= 2, `作品 tag 超過 2 個：${w.id}`);
+                for (const t of tags) assert.isTrue(allowed.has(t), `非法送禮 tag：${w.id} → ${t}`);
+            }
+        }
+    });
+
     return suite;
 }

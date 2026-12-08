@@ -48,7 +48,7 @@ export const BATTLE_AUDIO_CUE = {
   unitDie: 'unit-die',
   unitHeal: 'unit-heal',
   buffGained: 'buff-gained',
-  /** 吃到減益格（PROG-2-9411）；暫用 teleport，待專用音效 */
+  /** 吃到減益格（PROG-2-9411）；暫用 biteskill，待專用音效 */
   debuffGained: 'debuff-gained',
   /** 路上 buff 格生成（PROG-2-10770）；同回合多格合併成一聲，暫用 light（與回合開始同音，待專用音效） */
   tileBuffSpawned: 'tile-buff-spawned',
@@ -76,6 +76,10 @@ export const BATTLE_AUDIO_CUE = {
   generalAscended: 'general-ascended',
   generalDuelStart: 'general-duel-start',
   stageSalvage: 'stage-salvage',
+  /** 兵種戰術剋制生效（PROG-2-11159） */
+  troopCounter: 'troop-counter',
+  /** 戰場按鈕按下（PROG-2-11206，BattleButtonFeedback 唯一呼叫端） */
+  uiClick: 'ui-click',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -115,7 +119,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitDie]: 'die',
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
-  [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
+  [BATTLE_AUDIO_CUE.debuffGained]: 'biteskill',
   [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'light',
   [BATTLE_AUDIO_CUE.unitDodge]: 'wave',
   [BATTLE_AUDIO_CUE.critHit]: 'boom',
@@ -128,7 +132,8 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.turnPlayerStart]: 'light',
   [BATTLE_AUDIO_CUE.turnEnemyStart]: 'thunder',
   [BATTLE_AUDIO_CUE.battleVictory]: 'skill0',
-  [BATTLE_AUDIO_CUE.battleDefeat]: 'die',
+  // PROG-2-11206：戰敗改用低沉號角收尾音，不再和單位倒下 die 同檔（未實機聽過）
+  [BATTLE_AUDIO_CUE.battleDefeat]: 'ult_c_tail',
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
@@ -140,6 +145,9 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.generalAscended]: 'tactic_morale',
   [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
   [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
+  [BATTLE_AUDIO_CUE.troopCounter]: 'shield',
+  // PROG-2-11206：沒有專屬 UI 點擊音檔，借短促木擊聲壓低音量（未實機聽過）
+  [BATTLE_AUDIO_CUE.uiClick]: 'sfx_hit_wood',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */

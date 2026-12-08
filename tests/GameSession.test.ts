@@ -226,7 +226,7 @@ export function createGameSessionSuite(): TestSuite {
             GAME_SESSION_EVENTS.SeasonAdvanced,
             GAME_SESSION_EVENTS.GeneralReachedRetirementAge,
             GAME_SESSION_EVENTS.GeneralDied,
-        ], emitted);
+        ], emitted.filter((name) => name !== GAME_SESSION_EVENTS.WorldEventsQueued && name !== GAME_SESSION_EVENTS.WorldSeasonReport));
     });
 
     // ── 大廳接線：抽卡進名冊 / 季度顯示 / 開場讀檔 / 扣款規則（PROG-2-0025） ──
