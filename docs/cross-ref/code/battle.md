@@ -29,10 +29,8 @@
 | BoardRenderer.ts | doc_spec_0040 | 概: 5×8 棋盤渲染 |
 | UnitRenderer.ts | doc_art_0003 | D: UnitView, GeneralView; 概: GLB 動態載入 |
 | SceneBackground.ts | doc_tech_0015 | 概: 分層相機（BG/3D/UI） |
-| SpriteFrameAnimator.ts | — | 概: 幀動畫工具（無直接規格書對應） |
 | BattleFlowVfx.ts | doc_ui_0001 | 概: （無檔頭說明） |
 | BattlePresentationTiming.ts | doc_ui_0001 | 概: BattlePresentationTiming.ts |
-| BattleSceneCapture.ts | doc_ui_0001 | 概: （無檔頭說明） |
 | BattleSceneFlow.ts | doc_ui_0001, doc_spec_0040 | 概: 管理 BattleScene 的場景級流程。 |
 | BattleSceneGambitSummary.ts | doc_spec_0039, doc_ui_0001 | 概: （無檔頭說明） |
 | BattleSceneSetup.ts | doc_index_0007 | 概: 將 TroopType enum 轉換為繁體中文兵種名稱。 |
@@ -109,7 +107,6 @@
 | ForcedMoveTile.ts | doc_spec_0044 | 概: 位移格的推移判定（純邏輯，不依賴 cc） |
 | FormationZone.ts | doc_spec_0038 | 概: 八陣圖持續防禦區（PROG-2-0760／0761）。 |
 | GhostMovePath.ts | doc_spec_0038 | 概: 七進七出的穿透路徑規則（純邏輯，不依賴 cc） |
-| HazardVisualSkin.ts | doc_spec_0044 | 概: Hazard 格子的 Decal 與 VFX 換皮掛點（純邏輯，不依賴 cc） |
 | Morale.ts | doc_spec_0038 | 概: 士氣持續回合（PROG-2-0770，暫定值，記在待辦檔）。 |
 | PushMove.ts | doc_spec_0038 | 概: 戰法位移（push，PROG-2-0767）純邏輯。 |
 | SceneGambitTrigger.ts | doc_spec_0039 | 概: 場景戰法發動判定（WBS v7 SCN-03，PROG-2-0596） |

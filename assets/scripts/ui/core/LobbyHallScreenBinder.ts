@@ -235,11 +235,12 @@ export class LobbyHallScreenBinder {
                 ?? this._findDescendantByName(this._screenRoot, nodeName);
             setText(node, text);
         };
-        applyField('LobbyHallScreen_span_1', formatVal(view.gold));
-        applyField('LobbyHallScreen_silver_value', formatVal(view.silver));
-        applyField('LobbyHallScreen_span_2', formatVal(view.gems));
-        applyField('LobbyHallScreen_span_3', formatVal(view.food));
-        applyField('LobbyHallScreen_span_4', formatVal(view.troops));
+        // 資源數值缺值一律顯示 0，不讓模板預設的「—」留在畫面上
+        applyField('LobbyHallScreen_span_1', formatVal(view.gold ?? 0));
+        applyField('LobbyHallScreen_silver_value', formatVal(view.silver ?? 0));
+        applyField('LobbyHallScreen_span_2', formatVal(view.gems ?? 0));
+        applyField('LobbyHallScreen_span_3', formatVal(view.food ?? 0));
+        applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
             applyField('LobbyHallScreen_div_7', view.officerSubtitle);
         }
@@ -347,6 +348,16 @@ export class LobbyHallScreenBinder {
     reactToDispatch(difficulty: string): void {
         const reaction = hallCrowdReactionOf(difficulty);
         if (reaction && this._crowd) this._crowd.react(reaction);
+    }
+
+    /** 在場可說話的武將 id；沒有人群時回空陣列（PROG-2-11238） */
+    talkableIds(): string[] {
+        return this._crowd?.talkableIds() ?? [];
+    }
+
+    /** 某位在場武將的泡泡錨點（名牌節點）；不在場回 null（PROG-2-11238） */
+    talkAnchorOf(generalId: string): Node | null {
+        return this._crowd?.talkAnchorOf(generalId) ?? null;
     }
 
     /** 人群名牌顯示開關：子選單蓋在大廳上層時暫藏，並一併收起開啟中的泡泡避免重疊 */

@@ -2,7 +2,7 @@
 /**
  * AcademySkillPointLedger — 學府學識點帳本、技能學費、師承提示折扣與天花板判定（純邏輯，不依賴 cc）。
  *
- * 數值全部在 assets/resources/data/academy-skill-points.json（提案，尚未接入遊戲），這裡只做讀取與計算。
+ * 數值全部在 assets/resources/data/academy-skill-points.json（PM 提案數值），這裡只做讀取與計算。
  * 所有函式都不修改傳入物件；帳本變動一律回傳新物件。
  */
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
@@ -18,8 +18,12 @@ export interface AcademySkillPointConfig {
     startingPoints: number;
     pointsPerTraining: Record<'STRENGTH' | 'INTELLECT' | 'OTHER' | 'REST', number>;
     midtermPoints: number;
+    /** 第 24 回合弱冠禮給的學識點。 */
+    comingOfAgePoints: number;
     seasonEventPoints: number;
     graduationBonus: number;
+    /** 同格有教官的成功訓練，獲得師承提示的機率（百分比整數）。 */
+    mentorHintChancePct: number;
     skillTiers: Record<AcademySkillTier, { basePrice: number }>;
     /** 鍵為 Lv 字串（"1"、"2"、"3"），值為倍率。 */
     levelPriceMultiplier: Record<string, number>;

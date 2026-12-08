@@ -49,6 +49,7 @@ import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
+import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
     standPoint, stepWalker,
@@ -128,9 +129,21 @@ class LayerOverlayLoader implements IOverlayLoader {
     }
 }
 
+/** 開發旗標：網址帶 ?lifeProto 才為開（與 LifeProtoEntry 的判斷一致）；無 location 的平台視為關 */
+function lifeProtoDevFlagOn(): boolean {
+    try {
+        const search = typeof location !== 'undefined' ? location.search : '';
+        return new URLSearchParams(search).has('lifeProto');
+    } catch {
+        return false;
+    }
+}
+
 /** 練習熱區的資料列（life-practice-hotspots.json） */
 interface PracticeSpot {
     readonly id: string;
+    /** 生活技能 id（life-skill-catalog.json），面板以此開練 */
+    readonly skillId: string;
     readonly sceneId: string;
     readonly game: PracticeGameId;
     readonly labelKey: string;
@@ -409,6 +422,8 @@ export class LifeProtoScene extends Component {
     }
 
     private buildDebugBar(): void {
+        // 除錯鈕只在網址帶 ?lifeProto 開發旗標時顯示（與 LifeProtoEntry 同一條件），正式玩家看不到
+        const devOn = lifeProtoDevFlagOn();
         const mk = (name: string, onTap: () => void): { box: Node; label: Label } => {
             const box = makeBox(this.node, name, new Color(70, 110, 170, 235));
             const label = makeLabel(box, 'Text', 24, new Color(255, 255, 255, 255));
@@ -421,6 +436,8 @@ export class LifeProtoScene extends Component {
         this.btnSlotLabel = a.label;
         this.btnSeason = b.box;
         this.btnSeasonLabel = b.label;
+        a.box.active = devOn;
+        b.box.active = devOn;
         // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
@@ -431,6 +448,7 @@ export class LifeProtoScene extends Component {
             return { node, label, spot };
         });
         const sbox = newUiNode('LifeStats', this.node);
+        sbox.active = devOn;
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
     }
 
@@ -696,6 +714,14 @@ export class LifeProtoScene extends Component {
     private advanceSlot(manual: boolean): void {
         this.slotSeq++;
         this.recompute(manual);
+        this.tickMarket();
+    }
+
+    /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
+    private tickMarket(): void {
+        const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
+        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors });
+        if (text) this.showHintLine(text);
     }
 
     private advanceSeason(): void {
@@ -881,7 +907,16 @@ export class LifeProtoScene extends Component {
             this.showHintLine(this.t('life.practice.noPerson'));
             return;
         }
-        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+        const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
+        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId });
+    }
+
+    /** 練習面板關閉：技能升階時路人可能稱讚一句 */
+    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number): void {
+        const lv = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
+        if (lv <= levelBefore) return;
+        const text = runLifeSkillUpPraise(generalId, skillId, lv, this.quarter);
+        if (text) this.showHintLine(text);
     }
 
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
