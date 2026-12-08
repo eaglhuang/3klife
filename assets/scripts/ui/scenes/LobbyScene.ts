@@ -367,6 +367,9 @@ import { DailyReportController } from '../core/DailyReportController';
 import { dailySubsidyText, economySubsidyBannerText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
+import { applyLobbyHonorWallEntry } from '../components/LobbyEntryButtons';
+import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
+import { honorWallEntryView, shouldShowNetworkStatus } from '../core/LobbyEntryController';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
@@ -1024,6 +1027,8 @@ export class LobbyScene extends Component {
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
             { id: 'HonorWall', run: () => this._mountHonorWall() },
+            { id: 'HonorWallEntry', run: () => this._mountHonorWallEntry() },
+            { id: 'NetworkStatus', run: () => this._mountNetworkStatus() },
             { id: 'BondingSetup', run: () => this._mountBondingSetup() },
             { id: 'BondingProposal', run: () => this._mountBondingProposal() },
             { id: 'JealousyPopup', run: () => this._mountJealousyPopup() },
@@ -2691,6 +2696,19 @@ export class LobbyScene extends Component {
         if (this._honorWallHost) {
             this._honorWallHost.node.active = false;
         }
+    }
+
+    /** 榮譽牆入口（大廳角落）：第一年尚無紀錄時顯示白話預告（PROG-2-11285） */
+    private _mountHonorWallEntry(): void {
+        applyLobbyHonorWallEntry(this.node, honorWallEntryView(services().session.honorWallSlice()), () => this.openHonorWall());
+    }
+
+    /** 網路狀態指示器：只在線上模式（已設定同步伺服器）顯示，單機模式隱藏（PROG-2-11285） */
+    private async _mountNetworkStatus(): Promise<void> {
+        const host = await this._mountPreviewScreenHost('NetworkStatusHost', 'network-status-screen', [], false);
+        const iconNode = host.node.getChildByName('statusIcon') ?? host.node;
+        if (!iconNode.getComponent(NetworkStatusIndicator)) iconNode.addComponent(NetworkStatusIndicator);
+        host.node.active = shouldShowNetworkStatus(services().sync.isServerConfigured());
     }
 
     public openHonorWall(): void {
@@ -8112,7 +8130,7 @@ export class LobbyScene extends Component {
         this._ensureWidget(hostNode);
         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost']);
+        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
             hostNode.addComponent(BlockInputEvents);
         }
