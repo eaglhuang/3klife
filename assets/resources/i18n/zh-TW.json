@@ -3606,6 +3606,7 @@
   "life.panel.enterArea": "一鍵進入",
   "life.panel.areaSceneCount": "{0} 處",
   "life.panel.backToAreas": "回到分區",
+  "life.panel.moreBelow": "▼ 往下還有 {0} 項",
   "life.panel.empty.recent": "還沒去過任何地方",
   "life.panel.empty.favorites": "長按場景就能收藏",
   "life.panel.favorite.add": "加入收藏",
