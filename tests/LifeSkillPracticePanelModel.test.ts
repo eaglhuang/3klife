@@ -6,11 +6,12 @@ import { TestSuite, assert } from './TestRunner';
 import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
     heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
-    SMITH_TUNE, startPracticeRound, tapPracticeRound, tickPracticeRound,
+    SMITH_TUNE, startPracticeRound, tapPracticeRound, tickPracticeRound, practiceSkillIdOf,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
-import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF, findLifeSkillDef, lifeSkillDefs } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
+import hotspotsJson from '../assets/resources/data/life-practice-hotspots.json';
 
 const CFG = parseLifeSkillPracticeConfig(practiceJson as unknown);
 const HOT_T = SMITH_HEAT_PERIOD_SEC / 4; // 熱度 0.5，位於紅熱區正中
@@ -148,6 +149,43 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         assert.equals(s, startPracticeRound(s, 'timing'));
         const f = startPracticeRound(newPracticeRound(), 'fishing');
         assert.equals(f, tapPracticeRound(f));
+    });
+
+    suite.test('技能鍵解析：smithing／fishing 即自身；timing 缺 skillId 回 null，不產生 undefined 鍵', () => {
+        assert.equals('smithing', practiceSkillIdOf('smithing'));
+        assert.equals('fishing', practiceSkillIdOf('fishing', null));
+        assert.equals('cooking', practiceSkillIdOf('timing', 'cooking'));
+        assert.equals(null, practiceSkillIdOf('timing'));
+        assert.equals(null, practiceSkillIdOf('timing', '  '));
+        assert.equals(null, practiceSkillIdOf('timing', 'undefined'));
+        assert.equals(null, practiceSkillIdOf(null));
+    });
+
+    suite.test('每個練習熱區入口都能解析到 skillId，且組出的鍵不含 undefined', () => {
+        const spots = (hotspotsJson as unknown as { hotspots: Array<{ game: 'smithing' | 'fishing' | 'timing'; skillId?: string }> }).hotspots;
+        assert.isTrue(spots.length > 0);
+        for (const spot of spots) {
+            const id = practiceSkillIdOf(spot.game, spot.skillId);
+            assert.isTrue(id !== null && id.length > 0);
+            assert.isTrue(findLifeSkillDef(LIFE_CFG, id!) !== undefined);
+            assert.isFalse(`life.practice.${id}.name`.includes('undefined'));
+        }
+    });
+
+    suite.test('第二批技能（自帶 levelExp）：結算進度用該技能曲線，不沿用全域表', () => {
+        const second = lifeSkillDefs(LIFE_CFG).find((d) => Array.isArray(d.levelExp) && d.levelExp.length > 0 && d.id !== 'smithing' && d.id !== 'fishing');
+        assert.isTrue(second !== undefined);
+        const def = findLifeSkillDef(LIFE_CFG, second!.id);
+        assert.isTrue(def !== undefined);
+        const curve = def!.levelExp!;
+        const p = settlementProgress(LIFE_CFG, curve[0] + 5, curve);
+        assert.equals(1, p.level);
+        assert.equals(5, p.intoLevel);
+        assert.equals(curve[1] - curve[0], p.bandSize);
+        assert.equals(curve[1] - (curve[0] + 5), p.toNext);
+        const top = settlementProgress(LIFE_CFG, curve[curve.length - 1], curve);
+        assert.equals(curve.length, top.level);
+        assert.isTrue(top.maxed);
     });
 
     return suite;

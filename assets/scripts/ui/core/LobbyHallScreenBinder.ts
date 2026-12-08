@@ -235,11 +235,12 @@ export class LobbyHallScreenBinder {
                 ?? this._findDescendantByName(this._screenRoot, nodeName);
             setText(node, text);
         };
-        applyField('LobbyHallScreen_span_1', formatVal(view.gold));
-        applyField('LobbyHallScreen_silver_value', formatVal(view.silver));
-        applyField('LobbyHallScreen_span_2', formatVal(view.gems));
-        applyField('LobbyHallScreen_span_3', formatVal(view.food));
-        applyField('LobbyHallScreen_span_4', formatVal(view.troops));
+        // 資源數值缺值一律顯示 0，不讓模板預設的「—」留在畫面上
+        applyField('LobbyHallScreen_span_1', formatVal(view.gold ?? 0));
+        applyField('LobbyHallScreen_silver_value', formatVal(view.silver ?? 0));
+        applyField('LobbyHallScreen_span_2', formatVal(view.gems ?? 0));
+        applyField('LobbyHallScreen_span_3', formatVal(view.food ?? 0));
+        applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
             applyField('LobbyHallScreen_div_7', view.officerSubtitle);
         }
