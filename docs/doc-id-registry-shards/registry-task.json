@@ -19854,7 +19854,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4044",
+    "id": "doc_task_4042",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11072.md",
+    "title": "[PROG-2-11072] 小兵攻擊差異化（程式端）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4048",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11127.md",
     "title": "[PROG-2-11127] 虎符投入兵力規格改依品階（照程式 1200～1500）",
     "category": "task"
