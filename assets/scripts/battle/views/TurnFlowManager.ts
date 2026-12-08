@@ -538,7 +538,8 @@ export class TurnFlowManager {
     const playerGeneralName = state.playerGeneral?.name ?? battleTr('battle.duel.name.player_general', '我方武將');
     const enemyGeneralName  = state.enemyGeneral?.name  ?? battleTr('battle.duel.name.enemy_general', '敵方武將');
     const decision = c.ctrl.evaluateDuelAcceptance(Faction.Enemy);
-    const playerScore = 1.0 - decision.score;
+    // 畫面勝算走雙方對稱估計；decision 只給自動代打用
+    const playerScore = c.ctrl.estimateDuelOdds(Faction.Player);
     c.isDuelPanelActive = true;
 
     // 自動代打中不等玩家點選（PROG-2-9712）：照單挑評估代為接受或拒絕，停一下讓玩家看到發生了什麼
