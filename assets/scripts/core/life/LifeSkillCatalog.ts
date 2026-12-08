@@ -32,6 +32,11 @@ export interface LifeCatalogSkill {
     factorEffect?: { life: Record<string, number>; combat: Record<string, number> };
     /** 暫定數值旗標（規格標 provisional 者）；validate 只檢查型別，不改寫。 */
     provisional?: boolean;
+    /** 經驗曲線與練習參數（非 legacy 項必填；legacy 項留在 life-skills-config.json）。 */
+    levelExp?: number[];
+    baseExp?: number;
+    hobbyMul?: number;
+    energyMul?: Record<string, number>;
 }
 
 export interface LifeCatalogEntry { id: string; nameKey: string; name: string }
@@ -54,6 +59,8 @@ export interface LifeCatalogContext {
     sceneIds: string[];
     /** life-skills-config.json 既有 legacy 白因子 key；非 legacy 技能不得與之衝突。 */
     configFactorKeys?: string[];
+    /** 技能最高等級（與 life-skills-config.json 的 maxLevel 相同）；非 legacy 項的 levelExp 長度需吻合。 */
+    maxLevel?: number;
 }
 
 /** legacy 項不得重複填的經驗／場景／白因子欄位（以 life-skills-config.json 為準）。 */
@@ -108,14 +115,19 @@ export function validateLifeSkillCatalog(c: LifeSkillCatalogFile, ctx: LifeCatal
             need(!cfgFactorKeys.has(s.factorKey!), `${s.id}.factorKey 與既有白因子衝突 ${s.factorKey}`);
             factorKeys.add(s.factorKey!);
             need(!!s.factorEffect && !!s.factorEffect.life && !!s.factorEffect.combat, `${s.id}.factorEffect`);
+            need(Array.isArray(s.levelExp) && s.levelExp.length > 0 && s.levelExp.every((v, i, a) => v > 0 && (i === 0 || v > a[i - 1])), `${s.id}.levelExp 需為遞增正數`);
+            if (ctx.maxLevel !== undefined) need(s.levelExp!.length === ctx.maxLevel, `${s.id}.levelExp 長度需等於 maxLevel`);
+            need(typeof s.baseExp === 'number' && s.baseExp > 0 && typeof s.hobbyMul === 'number' && s.hobbyMul > 0, `${s.id}.baseExp／hobbyMul`);
+            need(!!s.energyMul && ['fresh', 'ok', 'tired', 'exhausted'].every(k => typeof s.energyMul![k] === 'number'), `${s.id}.energyMul`);
         }
     }
     return c;
 }
 
 export function buildDefaultCatalogContext(): LifeCatalogContext {
-    const cfg = configData as unknown as { skills: Array<{ id: string; factorKey?: string }>; plannedScenes: string[] };
+    const cfg = configData as unknown as { skills: Array<{ id: string; factorKey?: string }>; plannedScenes: string[]; maxLevel: number };
     return {
+        maxLevel: cfg.maxLevel,
         configSkillIds: cfg.skills.map(s => s.id),
         configPlannedScenes: cfg.plannedScenes,
         configFactorKeys: cfg.skills.map(s => s.factorKey).filter((k): k is string => typeof k === 'string'),
