@@ -19794,7 +19794,127 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4009",
+    "id": "doc_task_4013",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11095.md",
+    "title": "[PROG-2-11095] 全屏演出進戰場登記簿：演出期間橫幅與提示讓路（草稿 PR，疊在 #3369 之上）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4015",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11101.md",
+    "title": "[PROG-2-11101] 敵方回合看得懂（前三項）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4020",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11091.md",
+    "title": "[PROG-2-11091] 弓兵「箭釘入」看得到且不再靜默失效（1207 調查第一部分）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4021",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11110.md",
+    "title": "[PROG-2-11110] 戰場邊界傷害縮放脈衝失效修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4022",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11105.md",
+    "title": "[PROG-2-11105] 戰場玩家可見文字 i18n 第四批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4031",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11108.md",
+    "title": "[PROG-2-11108] 戰場玩家可見文字 i18n 第五批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4033",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11106.md",
+    "title": "PROG-2-11106 戰場音效音量修正（程式與資料層）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4035",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
+    "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4036",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
+    "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4037",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11113.md",
+    "title": "[PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4042",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11072.md",
+    "title": "[PROG-2-11072] 小兵攻擊差異化（程式端）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4045",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11073.md",
+    "title": "[PROG-2-11073] 戰場手感實跑打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4046",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11131.md",
+    "title": "[PROG-2-11131] 學府季隨機事件補測試（權重分布／屬性與心情上下限／舊存檔相容）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4049",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
+    "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4061",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
+    "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4064",
+    "path": "docs/tasks/PROG-2-11142_task.md",
+    "title": "PROG-2-11142 台詞中台離線退避與本機心情台詞",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4088",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11124.md",
+    "title": "[PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4091",
+    "path": "docs/tasks/PROG-2-11128_task.md",
+    "title": "PROG-2-11128 戰場特效參數重用",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4094",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11137.md",
+    "title": "[PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4101",
+    "path": "docs/tasks/PROG-2-11130_task.md",
+    "title": "PROG-2-11130 戰場載入期間輸入閘門",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4102",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11119.md",
     "title": "[PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續）",
     "category": "task"

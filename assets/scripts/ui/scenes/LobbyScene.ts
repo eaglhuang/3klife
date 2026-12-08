@@ -59,6 +59,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
+import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
@@ -332,6 +333,7 @@ import { swornBrothersOf } from '../../core/systems/SwornPact';
 import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetService';
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
+import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
@@ -1220,6 +1222,8 @@ export class LobbyScene extends Component {
     }
 
     private _createMountEnv(): LobbyMountEnv {
+        // 先拆掉上一輪的排程與輸入監聽，避免重複呼叫時舊的 touch 監聽拆不掉（只靠 _mountInputTouch 覆寫會漏）
+        this._cancelMountScheduler();
         const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
         this._lastInputAt = now();
         const touch = () => { this._lastInputAt = now(); };
@@ -5697,6 +5701,17 @@ export class LobbyScene extends Component {
                 }),
             );
         }
+        // 殿內是背景才掛上來的，晚於季報／日報等彈窗；掛好後把已開的彈窗抬回殿內之上（PROG-2-11137）
+        this._raisePopupsAboveHall();
+    }
+
+    /** 已啟用的彈窗宿主若排在殿內之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。 */
+    private _raisePopupsAboveHall(): void {
+        const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
+        for (const name of planPopupsAboveHall(children)) {
+            const node = this.node.getChildByName(name);
+            if (node) this._bringNodeToFront(node);
+        }
     }
 
     /**
@@ -7593,29 +7608,40 @@ export class LobbyScene extends Component {
         }
     }
 
-    /** 推進一季並發武將薪資（RET-10）；有欠薪或下野時提示玩家 */
+    /** 讀取季末發薪參數（PROG-2-10651）；缺欄位或讀取失敗回傳 null，本季略過發薪並提示 */
+    private async _loadSeasonPayrollConfig(): Promise<SeasonPayrollConfig | null> {
+        try {
+            const config = parseSeasonPayrollConfig(await services().resource.loadJson<unknown>('data/season-payroll.provisional'));
+            if (!config) UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season-payroll 參數缺欄位，本季略過發薪');
+            return config;
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season-payroll 參數讀取失敗，本季略過發薪', error);
+            return null;
+        }
+    }
+
+    /** 推進一季並府庫發薪（PROG-2-10651）：薪水扣府庫黃金與軍糧、轉蛋金不動；稅入、發薪、欠薪與警告合併成換季提示 */
     private async _advanceSeasonWithSalaries() {
         const session = services().session;
         const payload = await session.advanceSeason();
-        const gacha = this._localGachaService;
-        const salary = await session.settleGeneralSalaries({
-            gold: () => gacha.getCurrencyAmount('gold'),
-            spendGold: (amount) => gacha.spendCurrency('gold', amount),
-        });
+        const config = await this._loadSeasonPayrollConfig();
+        const report = config ? await session.settleSeasonPayroll(config) : null;
+        // 發薪明細（稅入、發薪、府庫餘額、欠薪、警告、下野）併進季報「本季行動」，換季後在季報看得到
+        const payrollLines = report && config
+            ? formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
+            : [];
         // 同一季的人事消息合併成一則，避免 toast 互相重疊
         const notices: string[] = [];
         if (payload.forcedRetirementNames?.length) {
             notices.push(formatForcedRetirementNotice(payload.forcedRetirementNames));
         }
-        if (salary && salary.departedNames.length > 0) {
-            notices.push(`${salary.departedNames.join('、')} 因長期欠薪憤而下野`);
-        } else if (salary && salary.unpaid.length > 0) {
-            notices.push(`國庫不足，${salary.unpaid.length} 位武將本季欠薪，忠誠下降`);
+        if (!config) {
+            notices.push(services().i18n.t('ui.payroll.config_failed'));
         }
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
         }
-        return payload;
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], payrollLines) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */
@@ -9261,6 +9287,8 @@ export class LobbyScene extends Component {
                 }
                 // 進場時先掛好的日報面板（有未讀才開）也要壓回大廳之上，不然字會疊在大廳上（PROG-2-1625）
                 if (this._dailyReportHost?.node.active) this._bringNodeToFront(this._dailyReportHost.node);
+                // 季報、日報、紅顏來信、首年目標等彈窗一律壓在殿內之上（PROG-2-11137）
+                this._raisePopupsAboveHall();
                 // 大廳 HUD 拉到最前後，新手教學／開場信件要再壓回最上層，不能被大廳蓋住（PROG-2-1624）
                 this._openingPanels?.refreshOnboarding();
                 this._openingPanels?.refreshOpeningLetter();
