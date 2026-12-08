@@ -114,10 +114,18 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
       'unit-attack-shield': ['sfx_atk_shield_loud'],
       'unit-attack-bow': ['sfx_atk_bow_loud', 'sfx_atk_arrow_whoosh_loud'],
       'unit-attack-primary': ['sfx_atk_charge'],
+      // PROG-2-11072：兵種攻擊檔案的出手音，沿用既有音檔（不新增檔案），靠選檔與音量區分
+      'unit-attack-hammer': ['cc0_hit_metal', 'sfx_atk_shield'],
+      'unit-attack-staff': ['sfx_atk_thrust'],
+      'unit-attack-oar': ['sfx_atk_arrow_whoosh'],
+      'unit-attack-halberd': ['sfx_atk_blade', 'sfx_atk_charge'],
+      'unit-attack-crossbow': ['sfx_atk_bow', 'sfx_atk_arrow_whoosh'],
     },
     volume: {
       'unit-attack-common': [0.5, 0.65], 'unit-attack-thrust': [0.5, 0.65], 'unit-attack-shield': [0.5, 0.65],
       'unit-attack-bow': [0.45, 0.6], 'unit-attack-primary': [0.5, 0.65],
+      'unit-attack-hammer': [0.5, 0.65], 'unit-attack-staff': [0.35, 0.5], 'unit-attack-oar': [0.4, 0.55],
+      'unit-attack-halberd': [0.55, 0.7], 'unit-attack-crossbow': [0.38, 0.5],
     },
   },
   // 戰法分組音效（PROG-2-10190）：與 TacticVfxGroups 的 7 組一一對應；音量比受擊略小，不蓋過命中聲

@@ -19848,7 +19848,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4040",
+    "id": "doc_task_4037",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11113.md",
+    "title": "[PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4042",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11072.md",
+    "title": "[PROG-2-11072] 小兵攻擊差異化（程式端）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4047",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11129.md",
     "title": "[PROG-2-11129] 弓、盾、箭音效增益版音檔",
     "category": "task"
