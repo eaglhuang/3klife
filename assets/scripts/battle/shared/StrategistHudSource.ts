@@ -14,6 +14,7 @@ import type { InteractiveObjectKind, InteractiveObjectView, StrategistHudInput }
 import { FIRE_RAID_TILE_NOTE, FLOODGATE_TILE_NOTE, ROCK_SLIDE_TILE_NOTE } from './StageSalvage';
 import { AMBUSH_TRAP_TILE_NOTE } from './BattleTacticBehavior';
 import { BattleTactic } from '../../core/config/Constants';
+import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 import { battleTacticLabel, TERRAIN_LABEL, WEATHER_LABEL } from '../../shared/BattleEntryParams';
 import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../core/systems/BattleAptitude';
 import { environmentBonusText, type EnvironmentFactor } from '../../core/systems/EnvironmentBonus';
@@ -28,16 +29,16 @@ const OBJECT_KIND_BY_NOTE: Readonly<Record<string, InteractiveObjectKind>> = {
 };
 
 /** playerIntel：玩家累積情報（GameSession.intel）；有傳且戰法設情報門檻時，參謀常駐行附「情報 目前 / 門檻」（PROG-2-1760） */
-export function strategistHudInputOf(state: BattleState, missingCounters: readonly string[] = [], playerIntel?: number): StrategistHudInput {
+export function strategistHudInputOf(state: BattleState, missingCounters: readonly string[] = [], playerIntel?: number, tr: BattleLabelTranslate = identityTranslate): StrategistHudInput {
   const interactiveObjects: InteractiveObjectView[] = [];
   const hazards = new Set<string>();
   for (const effect of state.tileEffects.values()) {
     const kind = effect.notes ? OBJECT_KIND_BY_NOTE[effect.notes] : undefined;
     if (kind) interactiveObjects.push({ kind, state: 'alive' });
-    if (effect.notes === FIRE_RAID_TILE_NOTE || effect.state === 'hazard-fire') hazards.add('火場延燒');
-    else if (effect.state === 'river-current' && (effect.damagePerTurn ?? 0) > 0) hazards.add('深水');
-    else if (effect.state === 'river-current' && effect.notes === 'scene-gambit:flood-attack') hazards.add('水流推移');
-    else if (effect.notes === AMBUSH_TRAP_TILE_NOTE) hazards.add('埋伏陷阱');
+    if (effect.notes === FIRE_RAID_TILE_NOTE || effect.state === 'hazard-fire') hazards.add(tr('battle.hazard.fire_spread', '火場延燒'));
+    else if (effect.state === 'river-current' && (effect.damagePerTurn ?? 0) > 0) hazards.add(tr('battle.hazard.deep_water', '深水'));
+    else if (effect.state === 'river-current' && effect.notes === 'scene-gambit:flood-attack') hazards.add(tr('battle.hazard.water_push', '水流推移'));
+    else if (effect.notes === AMBUSH_TRAP_TILE_NOTE) hazards.add(tr('battle.hazard.ambush_trap', '埋伏陷阱'));
   }
   // 已擊破的落石格已從場上移除，依累計數補列「已回收」（PROG-2-1745）
   for (let i = 0; i < (state.recoveredRockSlides ?? 0); i++) interactiveObjects.push({ kind: 'Rockfall_Node', state: 'recovered' });

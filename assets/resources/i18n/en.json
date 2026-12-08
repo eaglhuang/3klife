@@ -4226,5 +4226,19 @@
   "life.practice.noPerson": "No one here to practice. Send a general here first",
   "life.practice.quota.left": "Practice left this season: {0}/{1}",
   "life.practice.quota.exhausted": "No practice left this season. Come back next season.",
-  "life.practice.result.noSave": "Could not save progress"
+  "life.practice.result.noSave": "Could not save progress",
+  "battle.scene.preparing": "Preparing battle",
+  "battle.hazard.fire_spread": "Fire spreading",
+  "battle.hazard.deep_water": "Deep water",
+  "battle.hazard.water_push": "Pushed by current",
+  "battle.hazard.ambush_trap": "Ambush trap",
+  "battle.tile_buff.tone_buff": "buff",
+  "battle.tile_buff.tone_debuff": "debuff",
+  "battle.tile_buff.pickup_line": "{0} picked up {1}: {2}",
+  "battle.tile_buff.delta_attack": "ATK {0}",
+  "battle.tile_buff.delta_hp": "HP {0}",
+  "battle.tactic_summary.label": "Tactics",
+  "battle.tactic_summary.count": "Tactics {0}",
+  "battle.tactic_summary.empty": "No innate tactics yet",
+  "battle.tactic_summary.list": "Usable tactics ({0}): {1}"
 }
