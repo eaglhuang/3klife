@@ -161,6 +161,30 @@ export function packSum(chosen: readonly number[], items: readonly PackItem[], c
     return { weight, value, over: weight > cap };
 }
 
+export interface PackLine { index: number; w: number; v: number }
+export interface PackBreakdown {
+    /** 已裝進籃的品項（依 items 順序）；結果頁逐項列出 */
+    lines: PackLine[];
+    weight: number;
+    /** 總值＝各品項值的加總 */
+    value: number;
+    /** 這批貨在容量內最多能裝到的值 */
+    best: number;
+    cap: number;
+    /** 背籃還剩多少容量 */
+    spare: number;
+    over: boolean;
+}
+
+/** 結算明細：逐項列出裝了什麼，總重與總值由各項直接加總（不另外估算） */
+export function packBreakdown(chosen: readonly number[], items: readonly PackItem[], cap: number): PackBreakdown {
+    const idx = Array.from(new Set(chosen)).sort((a, b) => a - b);
+    const lines: PackLine[] = idx.map((i) => ({ index: i, w: items[i].w, v: items[i].v }));
+    const weight = lines.reduce((a, l) => a + l.w, 0);
+    const value = lines.reduce((a, l) => a + l.v, 0);
+    return { lines, weight, value, best: bestValue(items, cap), cap, spare: cap - weight, over: weight > cap };
+}
+
 export function packTier(value: number, best: number, thr: { good: number; ok: number }): ShopTier {
     const ratio = best ? value / best : 0;
     if (ratio >= thr.good) return 'good';
@@ -175,4 +199,51 @@ export interface ShopGainTable { good: ShopGain; ok: ShopGain; bad: ShopGain }
 
 export function gainOf(table: ShopGainTable, tier: ShopTier): ShopGain {
     return table[tier];
+}
+
+// ---------- 連擊與每日首次（只存在記憶體；重開遊戲連擊歸零，每日首次由獎勵帳本的 grantKey 擋重複） ----------
+
+const TIER_RANK: Record<ShopTier, number> = { bad: 0, ok: 1, good: 2 };
+
+/** 以本機日期當「今天」的鍵（YYYY-MM-DD） */
+export function localDayKey(now: Date = new Date()): string {
+    const m = `${now.getMonth() + 1}`.padStart(2, '0');
+    const d = `${now.getDate()}`.padStart(2, '0');
+    return `${now.getFullYear()}-${m}-${d}`;
+}
+
+export interface ShopStreakResult {
+    /** 這一把算進去之後的連擊數（未達標為 0） */
+    streak: number;
+    /** 這家店今天第一把 */
+    dailyFirst: boolean;
+    /** 今天的日期鍵，供每日首次加成當 grantKey */
+    day: string;
+}
+
+export class ShopStreak {
+    private streaks: Record<string, number> = {};
+    private lastDay: Record<string, string> = {};
+
+    public constructor(private readonly dayKey: () => string = () => localDayKey()) {}
+
+    /** 記一把：品級達 minTier 連擊加一，否則歸零；同一天同一家店只有第一把算 dailyFirst */
+    public record(sceneId: string, tier: ShopTier, minTier: ShopTier = 'ok'): ShopStreakResult {
+        const day = this.dayKey();
+        const dailyFirst = this.lastDay[sceneId] !== day;
+        this.lastDay[sceneId] = day;
+        const hit = TIER_RANK[tier] >= TIER_RANK[minTier];
+        const streak = hit ? (this.streaks[sceneId] ?? 0) + 1 : 0;
+        this.streaks[sceneId] = streak;
+        return { streak, dailyFirst, day };
+    }
+}
+
+export interface StreakBonusStep { from: number; bundleId: string }
+
+/** 連擊數對應的加成檔：steps 由高到低排，取第一個達標的；沒達標回 null */
+export function streakBonusFor(streak: number, steps: readonly StreakBonusStep[]): StreakBonusStep | null {
+    const sorted = steps.slice().sort((a, b) => b.from - a.from);
+    for (const s of sorted) if (streak >= s.from) return s;
+    return null;
 }

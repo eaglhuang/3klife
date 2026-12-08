@@ -69,5 +69,28 @@ export function createLifeI18nConsistencySuite(): TestSuite {
         assert.equals(0, bad.length, `出現禁用字：${bad.slice(0, 5).join(', ')}`);
     });
 
+    // PROG-2-11149：總檔鍵集合與 zh-TW 完全一致；英文不得殘留中文原文；日文與 zh-TW 相同的條目只准減不准增
+    const CJK = /[\u4e00-\u9fff]/;
+    const JA_SAME_AS_ZHTW_CEILING = 456;
+
+    suite.test('四語系總檔鍵集合與 zh-TW 一致（無缺、無多）', () => {
+        for (const lang of LANGS) {
+            const missing = Object.keys(locales['zh-TW']).filter(k => !(k in locales[lang]));
+            const extra = Object.keys(locales[lang]).filter(k => !(k in locales['zh-TW']));
+            assert.equals(0, missing.length, `${lang} 缺：${missing.slice(0, 5).join(', ')}`);
+            assert.equals(0, extra.length, `${lang} 多：${extra.slice(0, 5).join(', ')}`);
+        }
+    });
+
+    suite.test('英文總檔：非註解鍵不殘留中文原文', () => {
+        const bad = Object.keys(locales.en).filter(k => !k.startsWith('_') && CJK.test(locales.en[k]));
+        assert.equals(0, bad.length, `英文仍是中文：${bad.slice(0, 5).join(', ')}`);
+    });
+
+    suite.test('日文總檔：與 zh-TW 相同的條目不超過白名單上限', () => {
+        const same = Object.keys(locales['zh-TW']).filter(k => !k.startsWith('_') && locales.ja[k] === locales['zh-TW'][k]);
+        assert.isTrue(same.length <= JA_SAME_AS_ZHTW_CEILING, `ja 與 zh-TW 相同 ${same.length} 筆，超過上限 ${JA_SAME_AS_ZHTW_CEILING}`);
+    });
+
     return suite;
 }

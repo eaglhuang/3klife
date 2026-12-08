@@ -3,7 +3,7 @@
  * 驗收：未達等級不生效；四類好處皆可讀；戰場小加成標「待戰場專家確認」；Lv5 額外怪癖與可傳承倍率只讀取。
  */
 import { TestSuite, assert } from './TestRunner';
-import { resolveLifeSkillHighPerks, HIGH_PERK_BATTLE_NOTE } from '../assets/scripts/core/life/LifeSkillHighPerks';
+import { resolveLifeSkillHighPerks, rollHighPerkQuirks, HIGH_PERK_BATTLE_NOTE } from '../assets/scripts/core/life/LifeSkillHighPerks';
 import { DEFAULT_LIFE_SKILLS } from '../assets/scripts/core/life/LifeSkills';
 
 export function createLifeSkillHighPerksSuite(): TestSuite {
@@ -84,5 +84,26 @@ export function createLifeSkillHighPerksSuite(): TestSuite {
         assert.equals(DEFAULT_LIFE_SKILLS.maxLevel, p.level, '等級上限');
     });
 
+
+    suite.test('rollHighPerkQuirks：Lv4 只抽必得 1 個；Lv5 亂數 <0.25 多抽、>=0.25 不多抽', () => {
+        const lv4 = resolveLifeSkillHighPerks('weaving', 4, 0)!;
+        assert.equals(1, rollHighPerkQuirks(lv4, () => 0).length, 'Lv4 恰 1 個');
+        const lv5 = resolveLifeSkillHighPerks('weaving', 5, 0)!;
+        const pool = lv5.personality.quirkPool.length;
+        const seq = (vals: number[]) => { let i = 0; return () => vals[i++ % vals.length]; };
+        // 第一個值抽必得，第二個值決定額外機率，第三個值抽額外
+        const hit = rollHighPerkQuirks(lv5, seq([0, 0.24, 0]));
+        assert.equals(Math.min(2, pool), hit.length, '亂數 0.24 < 0.25 應多抽一個（池夠大時）');
+        const miss = rollHighPerkQuirks(lv5, seq([0, 0.25, 0]));
+        assert.equals(1, miss.length, '亂數 0.25 不多抽');
+    });
+
+    suite.test('rollHighPerkQuirks：未達門檻不抽，額外怪癖不與必得重複', () => {
+        const lv3 = resolveLifeSkillHighPerks('weaving', 3, 0)!;
+        assert.equals(0, rollHighPerkQuirks(lv3, () => 0).length, 'Lv3 不抽');
+        const lv5 = resolveLifeSkillHighPerks('weaving', 5, 0)!;
+        const r = rollHighPerkQuirks(lv5, () => 0);
+        assert.equals(new Set(r.map(q => q.id)).size, r.length, '不重複');
+    });
     return suite;
 }

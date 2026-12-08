@@ -78,6 +78,7 @@ import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
 import { OCCUPANCY_MATRIX_JSON } from "../../shared/occupancy/OccupancyMatrix";
 import { QUEST_CONFIG_JSON, type QuestConfigV1 } from "../../shared/quest/QuestTypes";
 import { LIFE_MARKET_SELL_JSON, MARKET_PRICE_FLUCTUATION_JSON } from "../../shared/item/LifeMarketSellRules";
+import { CURRENCY_EXCHANGE_JSON, setCurrencyExchangeConfig } from "../../shared/economy/CurrencyExchange";
 import { DEFAULT_INSIGHT_CONFIG, DEFAULT_REWARD_CONFIG, normalizeRewardConfig, REWARD_CONFIG_JSON, type InsightConfigV1, type RewardConfigV1, type RewardPoolDef } from "../../shared/reward/RewardConfig";
 import { isApiFail } from "../../shared/api/ApiProtocol";
 import { evaluateInsight, type InsightDecision } from "../dialogue/NpcDialogueCache";
@@ -632,6 +633,7 @@ export class ServiceLoader {
             loadSafe<unknown>(REWARD_CONFIG_JSON, (raw) => { this.rewardConfig = normalizeRewardConfig(raw); this.applyRewardConfig(); }),
             loadSafe<unknown>(FUN_STAGE_LINES_JSON, (raw) => { setStageLines(normalizeStageLines(raw)); }),
             loadSafe<unknown>(QUEST_CONFIG_JSON, (raw) => { this.questConfig = normalizeQuestConfig(raw); this.localApi?.setQuestConfig(this.questConfig); }),
+            loadSafe<unknown>(CURRENCY_EXCHANGE_JSON, (raw) => { setCurrencyExchangeConfig(raw); }),
             loadSafe<unknown>(LIFE_MARKET_SELL_JSON, (raw) => { this.localApi?.setLifeMarketSellConfig(raw); }),
             loadSafe<unknown>(MARKET_PRICE_FLUCTUATION_JSON, (raw) => { this.localApi?.setMarketPriceConfig(raw); }),
             loadSafe<unknown>(ITEM_CONFIG_JSON, (raw) => { this.itemConfig = normalizeItemConfig(raw); this.applyItemConfig(); }),
