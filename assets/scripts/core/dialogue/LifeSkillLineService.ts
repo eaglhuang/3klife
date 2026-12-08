@@ -104,12 +104,12 @@ export class LifeSkillLineService {
 
     /** 目前已載入（尚未釋放）的技能 id */
     public loadedSkills(): string[] {
-        return [...this._slots.keys()];
+        return Array.from(this._slots.keys());
     }
 
     /** 釋放全部（場景切換或登出時用） */
     public releaseAll(): void {
-        for (const slot of this._slots.values()) this._deps.loader.release(slot.path);
+        for (const slot of Array.from(this._slots.values())) this._deps.loader.release(slot.path);
         this._slots.clear();
     }
 
