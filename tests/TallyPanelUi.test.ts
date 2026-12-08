@@ -209,10 +209,10 @@ export function createTallyPanelUiSuite(): TestSuite {
     });
 
     // ── 快覽內容 ──────────────────────────────────────────────────────────────
-    suite.test('快覽：沒有出征帳本時，投入兵力與糧耗取虎符資料表（單一來源），限調 1 隊', () => {
-        const c = buildTallyPeek({ name: '陷陣營', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
+    suite.test('快覽：沒有出征帳本時，投入兵力取實際扣兵值（依兵種）、糧耗取虎符糧耗表，限調 1 隊', () => {
+        const c = buildTallyPeek({ name: '陷陣營', unitType: 'infantry', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
         assert.equals('陷陣營', c.title);
-        assert.equals('投入兵力 1,500', c.lines[0]);
+        assert.equals('投入兵力 500', c.lines[0]);
         assert.equals('糧耗 185 斛／次', c.lines[1]);
         assert.equals('全場限調遣 1 隊', c.lines[2]);
         assert.equals('突擊：首擊必中', c.lines[3]);
@@ -221,7 +221,7 @@ export function createTallyPanelUiSuite(): TestSuite {
 
     suite.test('快覽：有出征帳本取實際需求；缺兵缺糧附缺口；殼戰法顯示效果待補', () => {
         const sf = describeDeployShortfall(stateWith({ poolCurrent: 100, food: 5 }), { troopType: 'infantry' });
-        const c = buildTallyPeek({ name: '民兵', tier: 'R', starLevel: 1, shortfall: sf, effectText: '', pending: true }, t);
+        const c = buildTallyPeek({ name: '民兵', unitType: 'infantry', tier: 'R', starLevel: 1, shortfall: sf, effectText: '', pending: true }, t);
         assert.contains(c.lines.join('|'), '效果待補');
         assert.contains(c.lines.join('|'), `投入兵力 ${formatTallyNumber(sf.troops.need)}`);
         assert.contains(c.lines.join('|'), `缺 ${sf.troops.gap} 兵`);

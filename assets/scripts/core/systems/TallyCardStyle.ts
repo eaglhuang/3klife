@@ -4,7 +4,7 @@
  *
  * - 品階 4 級：R／SR／SSR／UR（卡面稀有度字），與轉蛋稀有度一致；舊資料的 mythic（LR）併入 UR，N 不使用。
  * - 外框 7 階（白綠藍紫金紅彩）：由品階＋星級查主題資料的 frameTierRules 決定，見 TallyFrameTier.ts（PROG-2-10881）。
- * - 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴；攻／防／命、投入兵力（依品階）、限調 1 隊都在短按面板。
+ * - 卡面只放重點：兵種章、名稱、品階、持有武將、星級、糧耗、共鳴；攻／防／命、投入兵力（實際扣兵值，依兵種）、限調 1 隊都在短按面板。
  * - 圖鑑四態：LOCKED → DISCOVERED → ACQUIRED → STAR_ENHANCED（只進不退）。
  * - 色板與素材路徑全在 resources/ui-spec/tiger-tally-card-theme.json，換主題或交件新框圖只改那份資料，不動邏輯。
  *

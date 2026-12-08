@@ -717,6 +717,7 @@ export class TigerTallyComposite extends CompositePanel {
         const tier = resolveTallyTier(data);
         const content = buildTallyPeek({
             name: data.unitName,
+            unitType: data.unitType,
             tier,
             starLevel: resolveTallyStarLevel(data),
             shortfall: this._deployStatus[data.unitType] ?? null,

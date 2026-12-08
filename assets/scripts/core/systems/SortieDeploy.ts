@@ -85,7 +85,10 @@ export const TALLY_GRAIN_COST_FALLBACK = 20;
 export const TALLY_SHORTAGE_FOOD_THRESHOLD = 50;
 /** 8 折；無條件捨去（PM 暫定 2026-10-14） */
 export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
-/** 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定） */
+/**
+ * 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定）。
+ * 只在 getDeployCost 收到 tally 時採用；目前戰場部署不帶 tally，玩家看到的投入兵力一律走 getFieldDeployTroopCost。
+ */
 export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
 
 /** 參謀官 / 後勤官上限（戰場部署 §F） */
@@ -345,6 +348,14 @@ export function getDeployCost(request: DeployRequest): DeployCost {
         foodCost: BASE_DEPLOY_FOOD_COST[code] ?? BASE_DEPLOY_FOOD_COST.INFANTRY,
         isElite: ELITE_BASE_TYPES.has(code),
     };
+}
+
+/**
+ * 虎符出陣實際扣的兵數（PROG-2-11133）：虎符詳情、虎符槽、長按快覽、卡面的顯示共用。
+ * 戰場部署（BattleController.tryDeployTroop）只帶兵種與民兵旗標、不帶虎符品質，這裡同樣走 getDeployCost，兩邊同一來源。
+ */
+export function getFieldDeployTroopCost(troopType: string, militia = false): number {
+    return getDeployCost({ troopType, militia }).troopCost;
 }
 
 // ── 出征編制 ───────────────────────────────────────────────────────────────

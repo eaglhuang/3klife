@@ -2,12 +2,12 @@
 /**
  * TallyCardFace — 虎符卡面四欄資訊與卡圖備援鏈（純邏輯，不依賴 cc）
  *
- * - §1 卡面 287×142；四欄：投入兵力（依品階，查 SortieDeploy.TALLY_TROOP_COST）、糧耗（斛）、星級共鳴倍率、全場限調 1 隊。
+ * - §1 卡面 287×142；四欄：投入兵力（實際扣兵值，走 SortieDeploy.getFieldDeployTroopCost）、糧耗（斛）、星級共鳴倍率、全場限調 1 隊。
  * - §2 卡圖：troops_{campId} → 通用 troops → 純色底板金屬框；缺圖只記警告，不拋例外。
  * 存在性由呼叫端注入（UI 層用 resources 快取），本檔不碰引擎。
  */
 
-import { TALLY_TROOP_COST } from './SortieDeploy';
+import { getFieldDeployTroopCost } from './SortieDeploy';
 
 export const TALLY_CARD_WIDTH = 287;
 export const TALLY_CARD_HEIGHT = 142;
@@ -47,8 +47,10 @@ export function tallyResonancePercent(star: number): number {
 export interface TallyCardFaceInput {
     campId: string;
     campName: string;
-    /** 品階 R／SR／SSR／UR，投入兵力依此查 TALLY_TROOP_COST */
-    tier: string;
+    /** 戰場兵種代號，投入兵力＝這個兵種實際扣的兵數 */
+    troopType: string;
+    /** 以民兵出陣時扣民兵值 */
+    militia?: boolean;
     star: number;
     grainCost: number;
     tacticName: string;
@@ -64,10 +66,9 @@ export interface TallyCardFace {
     tacticName: string;
 }
 
-/** 投入兵力字樣；品階不在 TALLY_TROOP_COST 內時顯示「—」，不自創數值 */
-export function tallyTroopLabelOf(tier: string): string {
-    const troops: number | undefined = TALLY_TROOP_COST[tier];
-    return `投入兵力 ${troops === undefined ? '—' : troops.toLocaleString('en-US')}`;
+/** 投入兵力字樣；沒有兵種代號時顯示「—」，不自創數值 */
+export function tallyTroopLabelOf(troopType: string, militia = false): string {
+    return `投入兵力 ${troopType ? getFieldDeployTroopCost(troopType, militia).toLocaleString('en-US') : '—'}`;
 }
 
 export function buildTallyCardFace(input: TallyCardFaceInput): TallyCardFace {
@@ -75,7 +76,7 @@ export function buildTallyCardFace(input: TallyCardFaceInput): TallyCardFace {
     return {
         campName: input.campName,
         star,
-        troopLabel: tallyTroopLabelOf(input.tier),
+        troopLabel: tallyTroopLabelOf(input.troopType, input.militia),
         grainLabel: `糧耗 ${Math.max(0, Math.floor(input.grainCost))} 斛/次`,
         resonanceLabel: `共鳴倍率 +${tallyResonancePercent(star)}%`,
         limitLabel: `全場限調遣 ${TALLY_CARD_FIELD_LIMIT} 隊`,
