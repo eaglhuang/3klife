@@ -5,6 +5,7 @@
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
 import { warmBattleAudio } from '../shared/BattleAudio';
+import { battleTr } from './BattleTr';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
 import { assetManager, AudioClip } from "cc";
 import { services } from "../../core/managers/ServiceLoader";
@@ -497,16 +498,16 @@ export function buildTacticSummary(general: GeneralUnit): BattleTacticSummary {
   if (names.length === 0) {
     return {
       count: 0,
-      label: '計謀',
-      message: '尚未配置天賦戰法',
+      label: battleTr('battle.tactic_summary.label', '計謀'),
+      message: battleTr('battle.tactic_summary.empty', '尚未配置天賦戰法'),
       names: [],
     };
   }
 
   return {
     count: names.length,
-    label: `計謀 ${names.length}`,
-    message: `可用戰法（${names.length}）：${names.join('、')}`,
+    label: battleTr('battle.tactic_summary.count', '計謀 {0}', names.length),
+    message: battleTr('battle.tactic_summary.list', '可用戰法（{0}）：{1}', names.length, names.join(battleTr('battle.log.list_sep', '、'))),
     names,
   };
 }
