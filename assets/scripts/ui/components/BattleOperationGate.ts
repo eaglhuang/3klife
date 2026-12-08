@@ -84,8 +84,16 @@ export const END_TURN_HINT_MAX_WIDTH = 520;
 export const END_TURN_HINT_HEIGHT = 64;
 /** 提示底邊與結束回合鈕頂邊的間距 */
 export const END_TURN_HINT_GAP = 8;
+/** 提示觸控熱區的最小高度（螢幕 CSS px）；戰場縮放後設計高度會換算成過小的熱區 */
+export const END_TURN_HINT_TOUCH_MIN_CSS_PX = 48;
 /** 提示與可視範圍左右邊的最小留白 */
 export const END_TURN_HINT_MARGIN = 8;
+
+/** 提示熱區高度（設計座標）：不小於 END_TURN_HINT_HEIGHT，且換算成螢幕 CSS px 至少 END_TURN_HINT_TOUCH_MIN_CSS_PX；cssScale 無效時回傳 END_TURN_HINT_HEIGHT */
+export function endTurnHintHitHeight(cssScale: number): number {
+    if (!(cssScale > 0)) return END_TURN_HINT_HEIGHT;
+    return Math.max(END_TURN_HINT_HEIGHT, END_TURN_HINT_TOUCH_MIN_CSS_PX / cssScale);
+}
 
 export interface EndTurnHintRect {
     /** 結束回合鈕中心（父節點座標） */

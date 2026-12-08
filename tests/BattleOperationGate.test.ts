@@ -11,7 +11,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
+import { END_TURN_HINT_TOUCH_MIN_CSS_PX, END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintHitHeight, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
 import { hasPendingPlayerActions } from '../assets/scripts/battle/controllers/PendingPlayerActions';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -273,6 +273,33 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.contains(src, "getChildByName('Text')");
         assert.contains(src, 'roundRect(');
         assert.isFalse(src.includes('endNode.position.y + endHeight / 2 + 26'));
+    });
+
+    suite.test('結束回合提示熱區：縮小的戰場畫面（812x375，約 0.36）下至少 48 螢幕 px', () => {
+        const small = endTurnHintHitHeight(0.36);
+        assert.greaterOrEqual(END_TURN_HINT_TOUCH_MIN_CSS_PX / 0.36, small);
+        assert.isTrue(small * 0.36 >= END_TURN_HINT_TOUCH_MIN_CSS_PX - 1e-9);
+        assert.equals(END_TURN_HINT_HEIGHT, endTurnHintHitHeight(1));
+        assert.equals(END_TURN_HINT_HEIGHT, endTurnHintHitHeight(0));
+    });
+
+    suite.test('結束回合提示加大熱區後仍貼在結束回合鈕上方、不蓋按鈕與計謀鈕', () => {
+        const btn = { cx: 0, cy: -100, width: 120, height: 64 };
+        const tactics = { cx: -150, cy: -100, width: 80, height: 64 };
+        const bounds = { minX: -400, maxX: 400 };
+        const h = endTurnHintHitHeight(0.36);
+        const layout = endTurnHintPlacement(btn, [tactics], bounds, h);
+        const hint = { cx: layout.x, cy: layout.y, width: layout.width, height: h };
+        const btnTop = btn.cy + btn.height / 2;
+        assert.isTrue(layout.y - h / 2 >= btnTop - 1e-9);
+        assert.isFalse(rectsOverlap(hint, btn));
+        assert.isFalse(rectsOverlap(hint, tactics));
+    });
+
+    suite.test('接線：結束回合提示用 endTurnHintHitHeight 換算熱區並重置文字位置', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
+        assert.contains(src, 'endTurnHintHitHeight(currentScreenCssScale())');
+        assert.contains(src, 'textNode.setPosition(');
     });
 
     suite.test('接線：HUD 退出鈕走 nudgeExitX，不再硬寫位移 28', () => {

@@ -1,5 +1,6 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
+import { END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintHitHeight, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
+import { currentScreenCssScale } from '../core/ReadableText';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
  * ActionCommandComposite — Zone 7: 奧義指令區（CompositePanel 版）
@@ -604,23 +605,27 @@ export class ActionCommandComposite extends CompositePanel {
             if (rect) avoid.push(rect);
         }
         const btnRect = this._rectInParent(endNode)!;
+        // 熱區高度至少 48 螢幕 px（縮小的戰場畫面下底板會太薄）；底板貼在熱區下緣（靠近結束回合鈕），熱區往上延伸
+        const hitH = endTurnHintHitHeight(currentScreenCssScale());
         const layout = endTurnHintPlacement(
             btnRect,
             avoid,
             { minX: Math.min(aLocal, bLocal), maxX: Math.max(aLocal, bLocal) },
-            END_TURN_HINT_HEIGHT,
+            hitH,
         );
         hint.setPosition(layout.x, layout.y, 0);
-        hint.getComponent(UITransform)!.setContentSize(layout.width, END_TURN_HINT_HEIGHT);
+        hint.getComponent(UITransform)!.setContentSize(layout.width, hitH);
         const g = hint.getComponent(Graphics)!;
         g.clear();
         g.fillColor = new Color(24, 16, 10, 235);
         g.strokeColor = new Color(244, 206, 96, 255);
         g.lineWidth = 2;
-        g.roundRect(-layout.width / 2, -END_TURN_HINT_HEIGHT / 2, layout.width, END_TURN_HINT_HEIGHT, 10);
+        g.roundRect(-layout.width / 2, -hitH / 2, layout.width, END_TURN_HINT_HEIGHT, 10);
         g.fill();
         g.stroke();
-        hint.getChildByName('Text')!.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
+        const textNode = hint.getChildByName('Text')!;
+        textNode.setPosition(0, -hitH / 2 + END_TURN_HINT_HEIGHT / 2, 0);
+        textNode.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
     }
 
     private _ensureEndTurnHint(): Node | null {
