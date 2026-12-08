@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts，不新增勢力、不動邦交初值）；extraLords 為勢力圖上出現、但不在 NATION_DEFS 的諸侯，只給演出與台詞用。7 軸 0～100。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
+  "axes": ["aggression", "ambition", "greed", "honor", "cunning", "charm", "caution"],
+  "axisNames": {
+    "aggression": "好戰",
+    "ambition": "野心",
+    "greed": "貪財",
+    "honor": "重信",
+    "cunning": "詭計",
+    "charm": "好排場／好美色",
+    "caution": "謹慎"
+  },
+  "attitudeValues": ["friendly", "neutral", "wary", "hostile"],
+  "archetypeMapping": [
+    { "order": 1, "archetype": "PASSIVE", "rule": "caution >= 75 且 aggression <= 45", "note": "守成型，doc_spec_0590 的割據守成" },
+    { "order": 2, "archetype": "MILITARIST", "rule": "aggression >= 70 且 caution <= 50", "note": "尚武軍國型，doc_spec_0590 的尚武軍國" },
+    { "order": 3, "archetype": "DIPLOMAT", "rule": "charm >= 60 或 honor >= 75", "note": "縱橫外交型，doc_spec_0590 的縱橫外交" },
+    { "order": 4, "archetype": "DIPLOMAT", "rule": "以上皆不符且 greed >= 75", "note": "doc_spec_0590 沒有商賈型，暫併入外交型（商市效率最高）" }
+  ],
+  "nationProfileToArchetype": [
+    { "nationProfile": "MILITARIST", "archetype": "MILITARIST", "nationIds": ["wei"] },
+    { "nationProfile": "WARLORD", "archetype": "MILITARIST", "nationIds": ["lvbu"] },
+    { "nationProfile": "RAIDER", "archetype": "MILITARIST", "nationIds": ["nanman"] },
+    { "nationProfile": "DIPLOMAT", "archetype": "DIPLOMAT", "nationIds": ["shu"] },
+    { "nationProfile": "GUARDIAN", "archetype": "DIPLOMAT", "nationIds": ["wu"] },
+    { "nationProfile": "EXPANSIONIST", "archetype": "DIPLOMAT", "nationIds": ["yuan"] },
+    { "nationProfile": "PASSIVE", "archetype": "PASSIVE", "nationIds": ["liuzhang"] },
+    { "nationProfile": "CAVALRY_LORD", "archetype": "PASSIVE", "nationIds": ["mateng"] }
+  ],
+  "nations": {
+    "wei": {
+      "rulerName": "曹操",
+      "archetype": "MILITARIST",
+      "personality": { "aggression": 70, "ambition": 90, "greed": 40, "honor": 35, "cunning": 95, "charm": 45, "caution": 40 },
+      "favoriteActions": ["scheme", "intel", "domestic"],
+      "dislikedActions": ["summit"],
+      "attitudeToPlayer": "wary",
+      "catchphraseKey": "worldstage.lord.catch.wei",
+      "personaNote": "奸雄型，詭計多端又愛才。先看你有沒有用，再決定親疏。"
+    },
+    "shu": {
+      "rulerName": "劉備",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 35, "ambition": 55, "greed": 25, "honor": 95, "cunning": 40, "charm": 75, "caution": 55 },
+      "favoriteActions": ["summit", "diplomacy", "marriage"],
+      "dislikedActions": ["assassination", "scheme"],
+      "attitudeToPlayer": "friendly",
+      "catchphraseKey": "worldstage.lord.catch.shu",
+      "personaNote": "重信義、人緣好，講究結交。不喜歡背後下手，談得來就願意幫忙。"
+    },
+    "wu": {
+      "rulerName": "孫權",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 45, "ambition": 60, "greed": 65, "honor": 80, "cunning": 25, "charm": 70, "caution": 40 },
+      "favoriteActions": ["trade", "diplomacy", "marriage"],
+      "dislikedActions": ["war"],
+      "attitudeToPlayer": "neutral",
+      "catchphraseKey": "worldstage.lord.catch.wu",
+      "personaNote": "守江東的生意人，講信用也會算帳。做生意、結親都樂意，打仗能免就免。"
+    },
+    "yuan": {
+      "rulerName": "袁紹",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 55, "ambition": 85, "greed": 50, "honor": 40, "cunning": 25, "charm": 90, "caution": 35 },
+      "favoriteActions": ["beauty_show", "gift", "summit"],
+      "dislikedActions": ["trade", "intel"],
+      "attitudeToPlayer": "neutral",
+      "catchphraseKey": "worldstage.lord.catch.yuan",
+      "personaNote": "好面子、愛排場，答應的會談常常拖。送禮和表演最能讓他開心。"
+    },
+    "liuzhang": {
+      "rulerName": "劉璋",
+      "archetype": "PASSIVE",
+      "personality": { "aggression": 15, "ambition": 20, "greed": 45, "honor": 55, "cunning": 20, "charm": 35, "caution": 90 },
+      "favoriteActions": ["domestic", "trade"],
+      "dislikedActions": ["war", "assassination"],
+      "attitudeToPlayer": "neutral",
+      "catchphraseKey": "worldstage.lord.catch.liuzhang",
+      "personaNote": "守成型，只想把自家地盤顧好。遇事先勸大家冷靜，不愛主動惹事。"
+    },
+    "mateng": {
+      "rulerName": "馬騰",
+      "archetype": "PASSIVE",
+      "personality": { "aggression": 40, "ambition": 35, "greed": 30, "honor": 85, "cunning": 20, "charm": 50, "caution": 80 },
+      "favoriteActions": ["barbarian", "diplomacy"],
+      "dislikedActions": ["intel"],
+      "attitudeToPlayer": "friendly",
+      "catchphraseKey": "worldstage.lord.catch.mateng",
+      "personaNote": "西涼的直腸子，重承諾。與外族素有交情，不喜歡暗地打探。"
+    },
+    "lvbu": {
+      "rulerName": "呂布",
+      "archetype": "MILITARIST",
+      "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10 },
+      "favoriteActions": ["war", "beauty_show", "trade"],
+      "dislikedActions": ["diplomacy", "domestic"],
+      "attitudeToPlayer": "hostile",
+      "catchphraseKey": "worldstage.lord.catch.lvbu",
+      "personaNote": "勇猛但衝動，見錢眼開、看美人也走不動。講道理行不通，只看拳頭和好處。"
+    },
+    "nanman": {
+      "rulerName": "孟獲",
+      "archetype": "MILITARIST",
+      "personality": { "aggression": 92, "ambition": 30, "greed": 55, "honor": 60, "cunning": 15, "charm": 25, "caution": 10 },
+      "favoriteActions": ["barbarian", "unrest", "war"],
+      "dislikedActions": ["domestic"],
+      "attitudeToPlayer": "wary",
+      "catchphraseKey": "worldstage.lord.catch.nanman",
+      "personaNote": "山裡的豪爽漢子，打完一架就是朋友，不講彎彎繞繞。邊境常來鬧一鬧。"
+    }
+  },
+  "extraLords": {
+    "dong-zhuo": {
+      "rulerName": "董卓",
+      "archetype": "MILITARIST",
+      "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15 },
+      "favoriteActions": ["beauty_show", "war", "gift"],
+      "dislikedActions": ["summit", "diplomacy"],
+      "attitudeToPlayer": "hostile",
+      "catchphraseKey": "worldstage.lord.catch.dong-zhuo",
+      "personaNote": "好排場、愛美色，脾氣說來就來。最愛擺宴席、看表演，惹毛了就動武。"
+    },
+    "sun-jian": {
+      "rulerName": "孫堅",
+      "archetype": "MILITARIST",
+      "personality": { "aggression": 90, "ambition": 70, "greed": 35, "honor": 75, "cunning": 30, "charm": 45, "caution": 20 },
+      "favoriteActions": ["war", "barbarian"],
+      "dislikedActions": ["trade"],
+      "attitudeToPlayer": "neutral",
+      "catchphraseKey": "worldstage.lord.catch.sun-jian",
+      "personaNote": "好戰的老將，衝鋒在前。不耐煩做生意，只想打下一塊地。"
+    },
+    "liu-biao": {
+      "rulerName": "劉表",
+      "archetype": "PASSIVE",
+      "personality": { "aggression": 20, "ambition": 35, "greed": 40, "honor": 70, "cunning": 55, "charm": 60, "caution": 85 },
+      "favoriteActions": ["domestic", "summit"],
+      "dislikedActions": ["war"],
+      "attitudeToPlayer": "neutral",
+      "catchphraseKey": "worldstage.lord.catch.liu-biao",
+      "personaNote": "謹慎守成，愛讀書、愛會談。只求荊州太平，不想跟誰拚命。"
+    },
+    "gongsun-zan": {
+      "rulerName": "公孫瓚",
+      "archetype": "MILITARIST",
+      "personality": { "aggression": 88, "ambition": 65, "greed": 30, "honor": 50, "cunning": 30, "charm": 30, "caution": 25 },
+      "favoriteActions": ["war"],
+      "dislikedActions": ["barbarian", "diplomacy"],
+      "attitudeToPlayer": "wary",
+      "catchphraseKey": "worldstage.lord.catch.gongsun-zan",
+      "personaNote": "白馬義從的主人，好戰又看不慣外族。一言不合就想拔劍。"
+    },
+    "tao-qian": {
+      "rulerName": "陶謙",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 25, "ambition": 30, "greed": 60, "honor": 80, "cunning": 40, "charm": 50, "caution": 70 },
+      "favoriteActions": ["gift", "summit", "domestic"],
+      "dislikedActions": ["war"],
+      "attitudeToPlayer": "friendly",
+      "catchphraseKey": "worldstage.lord.catch.tao-qian",
+      "personaNote": "溫厚重義氣，願意好好談。只是遇到事情容易猶豫，需要人推一把。"
+    },
+    "kong-rong": {
+      "rulerName": "孔融",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 20, "ambition": 25, "greed": 10, "honor": 95, "cunning": 30, "charm": 65, "caution": 40 },
+      "favoriteActions": ["summit", "gift", "diplomacy"],
+      "dislikedActions": ["scheme", "assassination"],
+      "attitudeToPlayer": "friendly",
+      "catchphraseKey": "worldstage.lord.catch.kong-rong",
+      "personaNote": "講禮數、重名節，不貪財。會用文雅的方式跟你打交道，最討厭耍陰招。"
+    },
+    "yuan-shu": {
+      "rulerName": "袁術",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 50, "ambition": 85, "greed": 95, "honor": 15, "cunning": 45, "charm": 55, "caution": 20 },
+      "favoriteActions": ["trade", "beauty_show"],
+      "dislikedActions": ["domestic"],
+      "attitudeToPlayer": "wary",
+      "catchphraseKey": "worldstage.lord.catch.yuan-shu",
+      "personaNote": "貪財又愛排場，凡事先問價錢。信用不好，談錢時要先看清楚。"
+    },
+    "zhang-lu": {
+      "rulerName": "張魯",
+      "archetype": "DIPLOMAT",
+      "personality": { "aggression": 15, "ambition": 30, "greed": 35, "honor": 80, "cunning": 40, "charm": 55, "caution": 60 },
+      "favoriteActions": ["domestic", "gift", "summit"],
+      "dislikedActions": ["war"],
+      "attitudeToPlayer": "friendly",
+      "catchphraseKey": "worldstage.lord.catch.zhang-lu",
+      "personaNote": "在漢中以教化治理，不愛動兵。送點米粥、談談心，關係就很好。"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
-import { EVENT_NAMES, Faction, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
+import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
 import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -210,6 +210,21 @@ export function createBattleCoachSuite(): TestSuite {
   assert.equals(20,parsed.margin);assert.equals(cfg.fallback,parsed.fallback);
   const src=readFileSync(join(__dirname,'../assets/scripts/ui/components/BattleScenePanel.ts'),'utf8');
   assert.contains(src,'coachFallbackPlacement(root.width');assert.contains(src,'keepClear.push(...deployZone)');
+ });
+
+ suite.test('stalemate 門檻由 TUTORIAL_TURN_LIMIT 推得：上限-3 回合不觸發，上限-2 回合才進入 stalemate', () => {
+  const limit = GAME_CONFIG.TUTORIAL_TURN_LIMIT;
+  const stalemateAt = (turn: number): boolean => {
+   const listeners = new Map<string, (d: any) => void>(); let hint: any = null;
+   const coach = new BattleTutorialHint({ on: (name, fn) => { listeners.set(name, fn); return () => { listeners.delete(name); }; } },
+    () => {}, h => { hint = h; }, () => ({ current: 0, max: 80 }));
+   listeners.get(EVENT_NAMES.TurnPhaseChanged)!({ turn });
+   const isStalemate = hint?.key === 'battle.guide.step.stalemate';
+   coach.dispose();
+   return isStalemate;
+  };
+  assert.isFalse(stalemateAt(limit - 3), '上限-3 回合不應觸發 stalemate');
+  assert.isTrue(stalemateAt(limit - 2), '上限-2 回合（上限10時即第8回合）應觸發 stalemate');
  });
 
  return suite;
