@@ -90,6 +90,7 @@ import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
+import { hitPushPx, hitShakeAmplitude } from "../shared/ReduceMotionGate";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
@@ -1167,7 +1168,7 @@ export class UnitRenderer extends Component {
     const cellWorld = this.boardRenderer?.cellSize ?? 1;
     const amplitudeWorld = cellWorld * BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio;
     const ws = view.worldNode.worldScale.x || 1;
-    const amplitude = amplitudeWorld / ws;
+    const amplitude = hitShakeAmplitude(amplitudeWorld / ws, loadReduceMotionPref());
     [view.formationRoot, view.bodyNode].forEach(node => { if (node?.isValid && node.activeInHierarchy) this.shakeLocalNode(node, amplitude); });
   }
 
@@ -3502,7 +3503,8 @@ export class UnitRenderer extends Component {
       // worldNode 已經轉向前方 (+X為正前)
       // 受擊彈退就是在 local 空間往 -X 移動
       const ws = node.worldScale;
-      const localRecoil = new Vec3(-0.2 / ws.x, 0, 0);
+      // 減少動態：擊退位移歸零，但 tween 時長照走（節奏不變）
+      const localRecoil = new Vec3(-hitPushPx(0.2 / ws.x, loadReduceMotionPref()), 0, 0);
       Tween.stopAllByTarget(visual);
       tween(visual)
         .delay(BATTLE_VISUAL_TIMING.recoilStartDelaySec) // 等待攻擊方撞過來才播放受擊
