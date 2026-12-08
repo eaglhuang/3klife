@@ -4,7 +4,7 @@
  * Unity 對照：EditMode 測試部署 UI 的 Presenter 查詢函式。
  */
 import { TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
-import { evaluateDeployLanes, type LaneEnemy, type LaneHintInput } from '../assets/scripts/battle/shared/DeployLaneHint';
+import { evaluateDeployLanes, layoutLaneCallout, type LaneEnemy, type LaneHintInput, type LaneCalloutLayoutInput } from '../assets/scripts/battle/shared/DeployLaneHint';
 import { TestSuite, assert } from './TestRunner';
 
 function run(troop: TroopType, enemies: LaneEnemy[], extra: Partial<LaneHintInput> = {}) {
@@ -16,6 +16,35 @@ function run(troop: TroopType, enemies: LaneEnemy[], extra: Partial<LaneHintInpu
 
 function foe(lane: number, depth: number, type: TroopType): LaneEnemy {
     return { lane, depth, type, shielded: false };
+}
+
+const CALLOUT_W = 460;
+const CALLOUT_H = 48;
+const CHIP_W = 136;
+const CHIP_H = 46;
+const CHIP_CELL_RATIO = 0.86;
+const TEST_CELL_WIDTH = 100;
+
+/** 與 DeployLaneHintView 同一組設計比例（只給測試用） */
+function calloutInput(over: Partial<LaneCalloutLayoutInput> = {}): LaneCalloutLayoutInput {
+    return {
+        anchorX: 0,
+        anchorY: 0,
+        cellWidth: TEST_CELL_WIDTH,
+        designWidth: CALLOUT_W,
+        designHeight: CALLOUT_H,
+        widthCellRatio: 2.6,
+        chipHalfHeight: (CHIP_H * TEST_CELL_WIDTH * CHIP_CELL_RATIO) / CHIP_W / 2,
+        gapCellRatio: 0.12,
+        halfViewWidth: 406,
+        halfViewHeight: 187.5,
+        ...over,
+    };
+}
+
+/** 路籤半高（畫面像素）；與 calloutInput 的 cellWidth 一致 */
+function chipHalfFor(_scale: number): number {
+    return (CHIP_H * TEST_CELL_WIDTH * CHIP_CELL_RATIO) / CHIP_W / 2;
 }
 
 export function createDeployLaneHintSuite(): TestSuite {
@@ -58,6 +87,39 @@ export function createDeployLaneHintSuite(): TestSuite {
         const hint = run(TroopType.Cavalry, [foe(0, 4, TroopType.Pikeman)], { tacticsEnabled: false })[0];
         assert.equals(null, hint.mechanic);
         assert.equals('disadvantage', hint.verdict);
+    });
+
+    suite.test('說明框在路籤帶上方，底緣不蓋到路籤（812x375 與 1920x1080 比例）', () => {
+        for (const [w, h] of [[812, 375], [1920, 1080]] as const) {
+            const layout = layoutLaneCallout(calloutInput({ halfViewWidth: w / 2, halfViewHeight: h / 2 }));
+            const chipHalf = chipHalfFor(layout.scale);
+            assert.isTrue(layout.above, `畫面 ${w}x${h} 應放在上方`);
+            // 說明框底緣 = y - 半高，必須在路籤頂緣 anchorY + chipHalf 之上
+            const bottom = layout.y - (CALLOUT_H * layout.scale) / 2;
+            assert.isTrue(bottom >= 0 + chipHalf, `畫面 ${w}x${h} 說明框底緣應在路籤頂緣之上`);
+        }
+    });
+
+    suite.test('上方放不下時翻到下方，且完全在可視區內', () => {
+        const layout = layoutLaneCallout(calloutInput({ anchorY: 150, halfViewHeight: 187.5 }));
+        assert.isFalse(layout.above, '錨點靠近上緣時應翻到下方');
+        const halfH = (CALLOUT_H * layout.scale) / 2;
+        assert.isTrue(layout.y + halfH <= 187.5 + 1e-6, '上緣不超出可視區');
+        assert.isTrue(layout.y - halfH >= -187.5 - 1e-6, '下緣不超出可視區');
+    });
+
+    suite.test('最左、最右路的說明框橫向夾在可視區內', () => {
+        const left = layoutLaneCallout(calloutInput({ anchorX: -400, halfViewWidth: 406 }));
+        const right = layoutLaneCallout(calloutInput({ anchorX: 400, halfViewWidth: 406 }));
+        const halfW = (CALLOUT_W * left.scale) / 2;
+        assert.isTrue(left.x - halfW >= -406 - 1e-6, '左緣不超出');
+        assert.isTrue(right.x + halfW <= 406 + 1e-6, '右緣不超出');
+    });
+
+    suite.test('寬度依格寬等比縮放，不寫死像素', () => {
+        const small = layoutLaneCallout(calloutInput({ cellWidth: 60 }));
+        const big = layoutLaneCallout(calloutInput({ cellWidth: 120 }));
+        assert.inRange(big.scale / small.scale, 1.99, 2.01, '格寬加倍，縮放加倍');
     });
 
     return suite;
