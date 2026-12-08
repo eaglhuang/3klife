@@ -64,9 +64,9 @@ export function resolveTallyName(
     return card.troopType ? `虎符：${troopNameOf(card)}` : '虎符';
 }
 
-/** 出陣實際扣兵（依兵種）；卡片沒有兵種時無法出陣，顯示「—」 */
-function formatForce(troopType: string | undefined): string {
-    return troopType ? getFieldDeployTroopCost(troopType).toLocaleString('en-US') : '—';
+/** 帶虎符出陣實際扣兵（依品階）；卡片沒有兵種時無法出陣，顯示「—」 */
+function formatForce(troopType: string | undefined, quality: string): string {
+    return troopType ? getFieldDeployTroopCost(troopType, false, quality).toLocaleString('en-US') : '—';
 }
 
 /** 出陣實際扣糧（依兵種）；沒有兵種顯示「—」 */
@@ -82,7 +82,7 @@ export function buildTallySlotCardView(card: TigerTallyCard, name: string): Tall
         stars,
         troopName: troopNameOf(card),
         grainText: formatGrain(card.troopType),
-        forceText: formatForce(card.troopType),
+        forceText: formatForce(card.troopType, card.quality),
         scoreText: `虎符分 ${card.score}`,
     };
 }
@@ -94,7 +94,7 @@ export function buildTallySlotDetailText(card: TigerTallyCard): string {
     if (spec) lines.push(spec.effect);
     const stars = readCardStarState(card).star;
     const multiplier = starStatMultiplier(stars).toFixed(2);
-    lines.push(`出陣：投入兵力 ${formatForce(card.troopType)}｜糧耗 ${formatGrain(card.troopType)}｜星級倍率 ×${multiplier}`);
+    lines.push(`出陣：投入兵力 ${formatForce(card.troopType, card.quality)}｜糧耗 ${formatGrain(card.troopType)}｜星級倍率 ×${multiplier}`);
     return lines.join('\n');
 }
 

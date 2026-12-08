@@ -21,7 +21,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UI_EVENTS } from '../core/UIEvents';
-import type { DeployShortfall } from '../../core/systems/SortieDeployScripts';
+import { tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { emitDeployDragDebug, isCardTap } from './DeployDragDebug';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
@@ -282,6 +282,12 @@ export class TigerTallyComposite extends CompositePanel {
         this._reapplyStatus();
     }
 
+    /** 這張卡目前的出牌狀態：虎符卡讀自己品階那一格（含改派普通兵），一般兵種卡讀兵種格 */
+    private _statusOf(data: TallyCardData): DeployShortfall | null {
+        const tally = data.tacticId ? this._deployStatus[tallyStatusKey(data.unitType, resolveTallyTier(data))] : undefined;
+        return tally ?? this._deployStatus[data.unitType] ?? null;
+    }
+
     /** 套裝羈絆成立的成員 id（戰場端每次場上變動後送入）；空集合＝全部收起 */
     public setActiveSetMembers(templateIds: Iterable<string>): void {
         this._setActiveTemplateIds = new Set(templateIds);
@@ -317,7 +323,7 @@ export class TigerTallyComposite extends CompositePanel {
     private _applyStateTags(cardNode: Node, slot: number, data: TallyCardData): void {
         const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
         const result = resolveTallyDeployBadges({
-            shortfall: this._deployStatus[data.unitType] ?? null,
+            shortfall: this._statusOf(data),
             downgradeAllowed: this._downgradeAllowed,
             setActive: !!data.tallyTemplateId && this._setActiveTemplateIds.has(data.tallyTemplateId),
             lockReason: data.deployLock ?? null,
@@ -403,7 +409,7 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _applyDeployStatusBody(cardNode: Node, slot: number, data: TallyCardData): void {
-        const status = this._deployStatus[data.unitType];
+        const status = this._statusOf(data);
         const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
         const foodLabel = this._templateBinder?.getNode(`CostBadge${slot}`)?.getComponent(Label) ?? null;
         const troopName = `TroopCost${slot}`;
@@ -437,7 +443,7 @@ export class TigerTallyComposite extends CompositePanel {
             cardNode.addChild(troopNode);
         }
         const troopsLabel = troopNode.getComponent(Label)!;
-        troopsLabel.string = t('battle.deploy.cost.troops', String(status.troops.need));
+        troopsLabel.string = t(status.plain ? 'battle.deploy.cost.plain_troops' : 'battle.deploy.cost.troops', String(status.troops.need));
         troopsLabel.color = tone(status.troops.gap);
         troopNode.active = true;
         const cardUi = cardNode.getComponent(UITransform);
@@ -646,7 +652,7 @@ export class TigerTallyComposite extends CompositePanel {
             if (!isCardTap(s.x, s.y, e.x, e.y)) return;
             emitDeployDragDebug('TigerTallyComposite', 'emit-card-selected', { index: i, unitType: data.unitType });
             // 派不出去的卡：點了先看「缺多少、怎麼補」說明面板；面板上另有「兵種資訊」鈕可回到原本的資訊面板
-            const status = this._deployStatus[data.unitType];
+            const status = this._statusOf(data);
             if (status && status.kind !== 'ok') {
                 services().event.emit(UI_EVENTS.CardShortTapped, { index: i, data });
                 return;
@@ -720,7 +726,7 @@ export class TigerTallyComposite extends CompositePanel {
             unitType: data.unitType,
             tier,
             starLevel: resolveTallyStarLevel(data),
-            shortfall: this._deployStatus[data.unitType] ?? null,
+            shortfall: this._statusOf(data),
             effectText: tallyEffectText(data),
             pending: isTallyCardPendingEffect(data),
         }, tallyText);

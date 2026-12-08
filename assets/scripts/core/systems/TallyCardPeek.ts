@@ -50,14 +50,17 @@ export function tallyEffectText(src: { abilityDetails?: ReadonlyArray<{ name: st
 }
 
 export function buildTallyPeek(input: TallyPeekInput, t: TallyPeekText): TallyPeekContent {
-    const troops = input.shortfall ? input.shortfall.troops.need : getFieldDeployTroopCost(input.unitType);
+    const troops = input.shortfall ? input.shortfall.troops.need : getFieldDeployTroopCost(input.unitType, false, input.tier);
     const food = input.shortfall ? input.shortfall.food.need : getFieldDeployFoodCost(input.unitType);
     const lines = [
         t('ui.tally.peek.troops', formatTallyNumber(troops)),
         t('ui.tally.peek.food', String(food)),
         t('ui.tally.peek.limit', String(TALLY_CARD_FIELD_LIMIT)),
     ];
-    const effect = input.pending ? t('ui.tally.card.pending_effect') : input.effectText;
+    // 改派普通兵時不帶虎符效果：用說明行取代效果文字
+    const plain = input.shortfall?.plain ?? false;
+    if (plain) lines.push(t('ui.tally.peek.plain', formatTallyNumber(input.shortfall!.tallyTroops ?? 0)));
+    const effect = plain ? '' : input.pending ? t('ui.tally.card.pending_effect') : input.effectText;
     if (effect) lines.push(effect);
     const sf = input.shortfall;
     if (sf && sf.kind !== 'ok') {

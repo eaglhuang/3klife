@@ -9,6 +9,7 @@
  */
 import { TroopType } from './Constants';
 import { getFieldDeployFoodCost } from '../systems/SortieDeploy';
+import { resolveTallyTier } from '../systems/TallyCardStyle';
 import type {
   BattleSkillTargetMode,
   BattleSkillTiming,
@@ -460,12 +461,19 @@ export function getTallyCardSummaries(): Array<{ id: string; name: string; sub: 
 export interface TallyDeployRef {
     cardUid: string;
     templateId: string;
+    /** 卡面品階（R／SR／SSR／UR），出陣照它扣兵；缺漏視為 R */
+    quality?: string;
 }
 
 /** 手牌卡的出陣參數；沒有目錄 id 時回傳 null（一般兵種） */
-export function tallyDeployRefOf(card: Pick<TallyCardData, 'tacticId' | 'instanceUid'>): TallyDeployRef | null {
+export function tallyDeployRefOf(
+    card: Pick<TallyCardData, 'tacticId' | 'instanceUid'> & Partial<Pick<TallyCardData, 'rarity' | 'qualityTier'>>,
+): TallyDeployRef | null {
     if (!card.tacticId) return null;
-    return { cardUid: card.instanceUid ?? card.tacticId, templateId: card.tacticId };
+    const ref: TallyDeployRef = { cardUid: card.instanceUid ?? card.tacticId, templateId: card.tacticId };
+    // 品階與卡面顯示同一判定（resolveTallyTier），扣兵才會等於卡上看到的數字
+    if (card.rarity || card.qualityTier) ref.quality = resolveTallyTier({ rarity: card.rarity!, qualityTier: card.qualityTier });
+    return ref;
 }
 
 /**

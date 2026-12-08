@@ -47,6 +47,7 @@ import {
 } from "cc";
 import { GAME_CONFIG, TroopType, TROOP_DEPLOY_COST } from "../../core/config/Constants";
 import { getFieldDeployFoodCost } from "../../core/systems/SortieDeploy";
+import { describeCardDeploy } from "../../core/systems/SortieDeployScripts";
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { IDeployController, IDeployRuntimeLike } from "../../shared/interfaces/IBattleUIComponents";
@@ -662,9 +663,16 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
 
   // ─── 兵種選擇 ─────────────────────────────────────────────────────────────
 
-  /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種回傳 undefined */
+  /** 軍勢不夠扣虎符價、這次改派普通兵（與卡面標示同一判斷） */
+  private _deploysPlain(): boolean {
+    const sortie = this.ctrl?.getSortieState?.() ?? null;
+    if (!sortie || !this.selectedTally) return false;
+    return !!describeCardDeploy(sortie, this.selectedType, this.selectedTally.quality ?? 'R').plain;
+  }
+
+  /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種與改派普通兵回傳 undefined */
   private _tallyOptions(): { tally: TallyDeployRef } | undefined {
-    return this.selectedTally ? { tally: this.selectedTally } : undefined;
+    return this.selectedTally && !this._deploysPlain() ? { tally: this.selectedTally } : undefined;
   }
 
   private selectTroop(type: TroopType, slotIndex = 0): void {
@@ -754,7 +762,8 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
       });
       return;
     }
-    let outcome = this.ctrl.tryDeployTroop(this.selectedType, this.selectedLane, this.selectedUnitName || undefined, this._tallyOptions());
+    const unitName = this._deploysPlain() ? undefined : this.selectedUnitName || undefined;
+    let outcome = this.ctrl.tryDeployTroop(this.selectedType, this.selectedLane, unitName, this._tallyOptions());
     emitDeployDragDebug("DeployPanel", "deploy-click-result", {
       ok: outcome.ok,
       reason: outcome.reason,

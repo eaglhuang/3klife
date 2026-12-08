@@ -115,6 +115,7 @@ export const TALLY_CARD_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.tally.card.infuse_lv8': '灌8',
     // 長按快覽（State B）與缺口徽章（PROG-2-10881）
     'ui.tally.peek.troops': '投入兵力 {0}',
+    'ui.tally.peek.plain': '軍勢不足虎符價 {0}，改派普通兵（無虎符效果）',
     'ui.tally.peek.food': '糧耗 {0} 斛／次',
     'ui.tally.peek.limit': '全場限調遣 {0} 隊',
     'ui.tally.badge.field': '滿',

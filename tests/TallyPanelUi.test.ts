@@ -209,10 +209,10 @@ export function createTallyPanelUiSuite(): TestSuite {
     });
 
     // ── 快覽內容 ──────────────────────────────────────────────────────────────
-    suite.test('快覽：沒有出征帳本時，投入兵力取實際扣兵值（依兵種）、糧耗取實際扣糧，限調 1 隊', () => {
+    suite.test('快覽：沒有出征帳本時，投入兵力取帶虎符實扣值（依品階）、糧耗取實際扣糧，限調 1 隊', () => {
         const c = buildTallyPeek({ name: '陷陣營', unitType: 'infantry', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
         assert.equals('陷陣營', c.title);
-        assert.equals('投入兵力 500', c.lines[0]);
+        assert.equals('投入兵力 1,500', c.lines[0]);
         assert.equals('糧耗 10 斛／次', c.lines[1]);
         assert.equals('全場限調遣 1 隊', c.lines[2]);
         assert.equals('突擊：首擊必中', c.lines[3]);

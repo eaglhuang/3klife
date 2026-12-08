@@ -82,7 +82,7 @@ export function createSpiritTallyDetailScreenSuite(): TestSuite {
         assert.equals('虎符典故', bare.texts.LoreTitle);
         assert.equals('尚未提供典故摘要', bare.texts.LoreSummary);
         assert.equals('此虎符目前尚未補齊完整典故敘述。', bare.texts.LoreBody);
-        assert.contains(bare.texts.SummaryText, '出陣：投入兵力 1200｜糧耗 12｜');
+        assert.contains(bare.texts.SummaryText, '出陣：投入兵力 1300｜糧耗 12｜');
 
         const full = spiritTallyDetailOfTally(tallyOf({
             desc: '精騎', source: { faction: '蜀', origin: '長坂坡', sourceType: '戰役', obtainHint: '擊破名將' },
@@ -93,11 +93,11 @@ export function createSpiritTallyDetailScreenSuite(): TestSuite {
         assert.equals('趙雲單騎救主', full.texts.LoreBody);
     });
 
-    suite.test('虎符：摘要附出陣行（實際扣兵值、糧耗、星級倍率）；兵力依兵種、沒有兵種不顯示（PROG-2-1753／11133）', () => {
-        const view = spiritTallyDetailOfTally(tallyOf({ desc: '精騎', rarityLabel: 'SR', stars: '★★' }));
-        assert.equals('精騎\n出陣：投入兵力 1200｜糧耗 12｜星級倍率 ×1.16', view.texts.SummaryText);
-        const infantry = spiritTallyDetailOfTally(tallyOf({ unitType: 'infantry', rarityLabel: 'UR', stars: '★★' }));
-        assert.contains(infantry.texts.SummaryText, '投入兵力 500｜');
+    suite.test('虎符：摘要附出陣行（實際扣兵值、糧耗、星級倍率）；兵力依品階、沒有兵種不顯示（PROG-2-1753／11133）', () => {
+        const view = spiritTallyDetailOfTally(tallyOf({ desc: '精騎', rarity: 'epic', qualityTier: 'SR', stars: '★★' }));
+        assert.equals('精騎\n出陣：投入兵力 1300｜糧耗 12｜星級倍率 ×1.16', view.texts.SummaryText);
+        const infantry = spiritTallyDetailOfTally(tallyOf({ unitType: 'infantry', qualityTier: 'UR', stars: '★★' }));
+        assert.contains(infantry.texts.SummaryText, '投入兵力 1500｜');
         assert.equals('', spiritTallyDetailOfTally(tallyOf({ unitType: '', rarityLabel: 'SR' })).texts.SummaryText);
     });
 

@@ -576,9 +576,11 @@ export class BattleController {
       return { ok: false, unit: null, reason: "occupied" };
     }
 
+    // 帶虎符照品階扣兵、糧與精銳照兵種；不夠扣時不自動降級，由 UI 改成不帶 tally 呼叫（裁決 2026-12-08）
+    const request = { troopType: type, militia: options.militia, tallyTier: options.tally ? options.tally.quality ?? 'R' : null };
     if (this.sortie) {
       this.syncSortieWithField();
-      const check = checkDeploy(this.sortie, { troopType: type, militia: options.militia });
+      const check = checkDeploy(this.sortie, request);
       if (!check.ok && this.canUseDefenseGuardDeploy(type, options.militia, check.reasons)) {
         return this.deployDefenseGuardInfantry(lane, unitName);
       }
@@ -606,7 +608,7 @@ export class BattleController {
       const tallyTag = options.tally
         ? { cardUid: options.tally.cardUid, name: buildTallyCardCatalog().get(resolveTallyTemplateId(options.tally.templateId))?.unitName ?? options.tally.templateId }
         : undefined;
-      const applied = applyDeploy(this.sortie, unit.id, { troopType: type, militia: options.militia }, tallyTag);
+      const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
     }
