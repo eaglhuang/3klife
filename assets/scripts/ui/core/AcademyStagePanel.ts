@@ -262,7 +262,7 @@ export class AcademyStagePanel extends Component {
         plate.roundRect(-size / 2, -size / 2, size, size, 12);
         plate.fill();
         const face = childSprite(slot, 'Face', null, size - 8, size - 8);
-        if (face.node.name && (slot as Node & { __mentorId?: string }).__mentorId !== mentor.id) {
+        if ((slot as Node & { __mentorId?: string }).__mentorId !== mentor.id) {
             (slot as Node & { __mentorId?: string }).__mentorId = mentor.id;
             face.spriteFrame = null;
             void this._art?.avatar(mentor.id).then((frame) => {
