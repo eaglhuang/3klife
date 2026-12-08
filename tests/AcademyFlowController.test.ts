@@ -16,6 +16,9 @@ import { type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/s
 import { academyEnrollRules, checkEnrollAge, configureAcademyEnrollRules, resetAcademyEnrollRules, shouldRecommendAncestor } from '../assets/scripts/core/systems/nurture/AcademyEnrollRules';
 import { isAcademyRecordActive } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { GameClock } from '../assets/scripts/core/systems/GameClock';
+import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
+import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
+import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
 import type { AcademyLegacySupport, AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -54,7 +57,7 @@ interface Harness {
     draws: DrawCall[];
 }
 
-async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean } = {}): Promise<Harness> {
+async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean; mentors?: MentorCard[] } = {}): Promise<Harness> {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll: FakeHost = { node: { active: true }, last: null };
@@ -91,7 +94,7 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; int
         toast: (m) => { toasts.push(m); },
         roster: () => roster,
         nurtureBlockReasons: () => [],
-        loadMentorCards: async () => [],
+        loadMentorCards: async () => opts.mentors ?? [],
         lockedMentorIds: () => [],
         tokensLeft: () => tokens.left,
         consumeToken: () => { if (tokens.left <= 0) return false; tokens.left -= 1; return true; },
@@ -214,6 +217,16 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(h.saves.count >= 1);
         assert.isTrue(h.session.node.active && !h.enroll.node.active);
         assert.equals('第 1 / 36 回合', h.session.last!.texts.acSessTurn);
+    });
+
+    suite.test('帶支援卡入學：卡上的提示戰法固定進快照（G07）', async () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/academy-support-cards.json'), 'utf8')) as { cards: SupportCardV1[] };
+        const card = raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!;
+        const h = await harness({ mentors: [supportCardAsMentorCard(card, 0)] });
+        await h.ctrl.openEnroll();
+        assert.isTrue(await h.ctrl.enroll());
+        assert.equals('TACA_01,TACA_03', (h.port.record!.committed.academyHintCandidates ?? []).join());
+        assert.equals(20, h.port.record!.committed.academyPoints?.balance);
     });
 
     suite.test('沒有入學令不能入學；其他學府點了只提示即將開放', async () => {
