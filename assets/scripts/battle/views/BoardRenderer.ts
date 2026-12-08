@@ -148,6 +148,9 @@ export class BoardRenderer extends Component {
     private impactFxSerial: number = 0;
     private lastRenderedState: BattleState | null = null;
     private floodDebugVectorRoot: Node | null = null;
+    private floodDebugVectorMaterials: Map<string, Material> = new Map();
+    private ownedCellMaterials: Set<Material> = new Set();
+    private staleCellMaterials: Material[] = [];
     private hasLoggedFloodRenderStateDebug: boolean = false;
 
     onLoad() {
@@ -169,11 +172,25 @@ export class BoardRenderer extends Component {
         });
         this.tileBuffFxViews.clear();
         this.cellNodes.clear();
+        // 先銷毀仍掛著材質的節點，再釋放材質
+        if (this.boardRoot?.isValid) {
+            this.boardRoot.destroy();
+        }
         this.boardRoot = null;
         if (this.floodDebugVectorRoot?.isValid) {
             this.floodDebugVectorRoot.destroy();
         }
         this.floodDebugVectorRoot = null;
+        this.flushStaleCellMaterials();
+        this.ownedCellMaterials.forEach((material) => material.destroy());
+        this.ownedCellMaterials.clear();
+        this.floodDebugVectorMaterials.forEach((material) => material.destroy());
+        this.floodDebugVectorMaterials.clear();
+    }
+
+    private flushStaleCellMaterials(): void {
+        this.staleCellMaterials.forEach((material) => material.destroy());
+        this.staleCellMaterials = [];
     }
 
     public rebuildBoard(): void {
@@ -718,6 +735,10 @@ export class BoardRenderer extends Component {
     }
 
     private initMaterials() {
+        // 重建前把上一批 cell 材質移入待釋放清單；下一次 createBoard 銷毀舊 boardRoot 後才 destroy，避免節點仍引用已銷毀材質
+        this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
+        this.ownedCellMaterials.clear();
+
         // 預設格子：可見但低對比的基底；狀態效果由 overlay 材質另行疊加。
         this.defaultFillMaterial = this.createCellMaterial(
             new Color(62, 74, 86, 28),
@@ -855,6 +876,7 @@ export class BoardRenderer extends Component {
      */
     private createCellMaterial(fillColor: Color, edgeColor: Color, highlightColor: Color, jellyParams: Vec4, instanced = false): Material {
         const material = new Material();
+        this.ownedCellMaterials.add(material);
 
         if (this.boardEffectAsset) {
             material.initialize({
@@ -1024,6 +1046,7 @@ export class BoardRenderer extends Component {
             this.boardRoot.destroy();
         }
         this.boardRoot = null;
+        this.flushStaleCellMaterials();
 
         this.boardRoot = new Node("BoardRoot");
         this.boardRoot.layer = Layers.Enum.DEFAULT;
@@ -1516,7 +1539,14 @@ export class BoardRenderer extends Component {
     }
 
     private createFloodDebugVectorMaterial(color: Color): Material {
+        // 同色材質重用：renderState 每次重建箭頭只換節點，不再新建材質
+        const key = `${color.r},${color.g},${color.b},${color.a}`;
+        const cached = this.floodDebugVectorMaterials.get(key);
+        if (cached) {
+            return cached;
+        }
         const material = new Material();
+        this.floodDebugVectorMaterials.set(key, material);
         material.initialize({
             effectName: 'builtin-unlit',
             states: {
