@@ -111,7 +111,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
+import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
 import { galleryInputsFromGenerals } from '../../core/systems/ProvisionalGeneralVersions';
@@ -4082,6 +4082,7 @@ export class LobbyScene extends Component {
             },
         );
         panel.setOnFinished(() => {
+            void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
             void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
         });
         panel.setPortraits({
@@ -5705,13 +5706,19 @@ export class LobbyScene extends Component {
         this._raisePopupsAboveHall();
     }
 
-    /** 已啟用的彈窗宿主若排在殿內之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。 */
+    /**
+     * 已啟用的彈窗宿主若排在任何底層宿主（殿內、城池、選將等）之下就整批抬到最上層，看不見又擋點擊的彈窗不再發生（PROG-2-11137）。
+     * 只用 setSiblingIndex 不呼叫 _bringNodeToFront，避免互相遞迴；抬完把提示條放回最上層。
+     */
     private _raisePopupsAboveHall(): void {
         const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
-        for (const name of planPopupsAboveHall(children)) {
-            const node = this.node.getChildByName(name);
-            if (node) this._bringNodeToFront(node);
+        const names = planPopupsAboveHall(children);
+        if (names.length === 0) return;
+        const top = (): number => this.node.children.length - 1;
+        for (const name of names) {
+            this.node.getChildByName(name)?.setSiblingIndex(top());
         }
+        this.node.getChildByName('ToastContainer')?.setSiblingIndex(top());
     }
 
     /**
@@ -8118,6 +8125,8 @@ export class LobbyScene extends Component {
         this._bindScreenButtons(host, bindings);
         hostNode.active = false;
         if (retain) this._retention.register(hostName, hostNode);
+        // 新掛或取回的宿主可能壓在已開彈窗之上：統一把彈窗抬回最上層，不靠掛載先後（PROG-2-11137）
+        this._raisePopupsAboveHall();
         return host;
     }
 
@@ -9195,6 +9204,8 @@ export class LobbyScene extends Component {
                 toastNode.setSiblingIndex(parent.children.length - 1);
             }
         }
+        // 任何節點被抬到最上層後，彈窗仍必須壓在底層宿主之上（PROG-2-11137 延伸）
+        if (parent === this.node) this._raisePopupsAboveHall();
     }
 
     private _refreshWalletPreviewState(): void {
