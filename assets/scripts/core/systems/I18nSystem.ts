@@ -200,7 +200,7 @@ export class I18nSystem {
     /** 載入 resources/i18n/parts/ 下所有語系分檔；目錄不存在時回傳空陣列 */
     private loadPartFiles(): Promise<PartFile[]> {
         return new Promise((resolve) => {
-            resources.loadDir(PART_DIR, JsonAsset, undefined, (err, assets) => {
+            resources.loadDir(PART_DIR, JsonAsset, (err, assets) => {
                 if (err || !assets) {
                     UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 無法載入語系分檔 resources/${PART_DIR}：${err ?? 'empty'}`);
                     resolve([]);
