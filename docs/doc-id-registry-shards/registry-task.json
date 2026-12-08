@@ -19888,5 +19888,11 @@
     "path": "docs/tasks/PROG-2-11128_task.md",
     "title": "PROG-2-11128 戰場特效參數重用",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4097",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11161.md",
+    "title": "[PROG-2-11161] 學府師承共鳴光暈 UI 接線",
+    "category": "task"
   }
 ]
