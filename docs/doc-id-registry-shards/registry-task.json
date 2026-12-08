@@ -19822,5 +19822,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11105.md",
     "title": "[PROG-2-11105] 戰場玩家可見文字 i18n 第四批",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4032",
+    "path": "docs/tasks/PROG-2-11130_task.md",
+    "title": "PROG-2-11130 戰場載入期間輸入閘門",
+    "category": "task"
   }
 ]
