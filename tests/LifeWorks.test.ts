@@ -52,7 +52,7 @@ export function createLifeWorksSuite(): TestSuite {
         c.skills.push({
             id: 'tea_making', legacy: false, batch: 3, category: 'food', tags: ['patience', 'caring'], shortName: '製茶的', gain: { patience: 2 },
             quirks: [{ id: 'q', textKey: 'k', text: '嗅茶葉' }], nameKey: 'life.skill.tea_making', name: '製茶', scenes: ['out_field'], festivals: [],
-            statWeights: { pol: 1 }, factorKey: 'life_tea_making', factorNameKey: 'x', factorEffect: { life: {}, combat: {} },
+            statWeights: { pol: 1 }, factorKey: 'life_tea_making', factorNameKey: 'x', factorEffect: { life: {}, combat: {} }, levelExp: [30, 120, 360, 900, 2000], baseExp: 4, hobbyMul: 1.5, energyMul: { fresh: 1, ok: 1, tired: 0.5, exhausted: 0 },
         });
         validateLifeSkillCatalog(c, buildDefaultCatalogContext());
         assert.equals('製茶的', new LifeSkillCatalog(c).shortName('tea_making'));

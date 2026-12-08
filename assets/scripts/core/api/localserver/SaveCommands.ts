@@ -1,16 +1,17 @@
 // @spec-source → 共用框架總綱規格書 (doc_spec_1182) §5.7 存檔即 API；同步 API 規格書 (doc_tech_0010) /sync/delta、/sync/full；PROG-2-9201
 /**
- * SaveCommands — 存檔命令（save.load／save.rev／save.commit／save.full）在本機 adapter 的處理器。
+ * SaveCommands — 存檔命令（save.load／save.rev／save.pull／save.commit／save.full）在本機 adapter 的處理器。
  *
  * - save.load：讀進度，回快照與雜湊，並把持久化的 saveRev 併進 adapter。
  * - save.rev：只回 saveRev 與雜湊（輕量對帳）。
+ * - save.pull：衝突後拉取權威端最新快照與 anchorHash（連線版對應 POST /sync/pull）。
  * - save.commit：clientOwned 欄位的 RFC 6902 補丁，帶 baseHash；critical 欄位一律 E002；baseHash 不符 E011。
  * - save.full：全量寫入。單機階段 0 由 GameSession 以它存檔（本機 adapter 為權威）；連線後換成伺服器的 /sync/full。
  * 寫檔都在 adapter 內原子完成（port.save），玩法程式不碰存檔後端。
  */
 import {
     SAVE_CLIENT_OWNED_ROOTS,
-    type SaveCommitResult, type SaveFullResult, type SaveLoadResult, type SaveRevResult,
+    type SaveCommitResult, type SavePullResult, type SaveFullResult, type SaveLoadResult, type SaveRevResult,
 } from '../../../shared/api/ApiCommands';
 import { ApiError } from '../../../shared/api/ApiErrors';
 import { applyPatch, parsePointer, type PatchOp } from '../../../shared/api/ApiPatch';
@@ -57,6 +58,18 @@ export function registerSaveCommands(adapter: LocalApiAdapter, store: LocalSaveS
         try { snapshot = await store.load(); } catch { snapshot = null; }
         ctx.syncRev(await store.loadRev());
         const result: SaveRevResult = { saveRev: ctx.saveRev, hash: snapshot ? hashSnapshot(snapshot) : null };
+        return { result };
+    });
+
+    adapter.register('save.pull', async (_args, ctx) => {
+        let snapshot: PlayerSaveSnapshot | null;
+        try {
+            snapshot = await store.load();
+        } catch (error) {
+            throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
+        }
+        ctx.syncRev(await store.loadRev());
+        const result: SavePullResult = { snapshot, anchorHash: snapshot ? hashSnapshot(snapshot) : null };
         return { result };
     });
 

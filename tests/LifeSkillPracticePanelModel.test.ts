@@ -6,7 +6,7 @@ import { TestSuite, assert } from './TestRunner';
 import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
     heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
-    startPracticeRound, tapPracticeRound, tickPracticeRound,
+    SMITH_TUNE, startPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
 import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
@@ -123,6 +123,31 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         const done = { ...s, phase: 'result' as const, endedBy: 'timeout' as const };
         assert.equals(done, tapPracticeRound(done));
         assert.equals(newPracticeRound().phase, 'pick');
+    });
+
+    suite.test('通用按時機：沿用資料檔節奏與紅區，敲滿 taps 次即結束並回報 timing 表現', () => {
+        const t = CFG.games.timing;
+        const tune = { taps: t.taps, periodSec: t.periodSec, hotMin: t.hotMin, hotMax: t.hotMax };
+        let s = startPracticeRound(newPracticeRound(), 'timing', tune);
+        assert.equals('timing', s.game);
+        assert.isTrue(isHot(t.periodSec / 4, tune.hotMin, tune.hotMax, tune.periodSec));
+        assert.isFalse(isHot(0, tune.hotMin, tune.hotMax, tune.periodSec));
+        for (let i = 0; i < t.taps; i++) {
+            s = tapPracticeRound({ ...s, elapsedSec: t.periodSec / 4 });
+        }
+        assert.equals('result', s.phase);
+        assert.equals('complete', s.endedBy);
+        const perf = practicePerformanceOf(s);
+        assert.equals('timing', perf!.game);
+        assert.equals(t.taps, (perf as { hits: number }).hits);
+    });
+
+    suite.test('通用按時機未傳節奏時退回鍛造預設；非敲擊玩法不接受敲擊', () => {
+        const s = startPracticeRound(newPracticeRound(), 'timing');
+        assert.equals(SMITH_TUNE, s.tune);
+        assert.equals(s, startPracticeRound(s, 'timing'));
+        const f = startPracticeRound(newPracticeRound(), 'fishing');
+        assert.equals(f, tapPracticeRound(f));
     });
 
     return suite;

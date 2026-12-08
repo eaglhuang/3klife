@@ -75,9 +75,17 @@ export class TurnFlowManager {
 
   public onEndTurn(): void {
     const c = this.ctx;
-    if (!c.ctrl || c.isAdvancingTurn || c.isDuelPanelActive) return;
+    if (!c.ctrl || c.isDuelPanelActive) return;
+    // 敵方回合行動中：鈕已灰化，點擊仍要有回饋（PROG-2-11120）
+    if (c.isAdvancingTurn) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.enemy_acting'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
     // 部署額度用完、自動結束回合排程中：手動點擊一律擋下，由自動流程推進一次就好（PROG-2-10557）
-    if (this._autoEndPending) return;
+    if (this._autoEndPending) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.auto_ending_now'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
     // 暫停提示開著時不推進（部署後排好的自動結束回合可能這時到期）
     if (this._autoPauseClose) return;
     c.skillTargetingFlow?.cancelPendingSkillTargeting(false);
@@ -100,6 +108,7 @@ export class TurnFlowManager {
 
     c.battleLogPanel?.append('執行回合推進');
     c.isAdvancingTurn = true;
+    this._syncEndTurnLock();
     this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
     this.bridge.refreshBattleViews();
@@ -478,7 +487,12 @@ export class TurnFlowManager {
 
   /** 結束回合鈕灰化／恢復（PROG-2-10557）；灰化沿用既有按鈕禁用樣式，點擊另由 onEndTurn 擋下 */
   private _syncEndTurnLock(): void {
-    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({ autoEndPending: this._autoEndPending, autoAdvancing: this._autoEndAdvancing }));
+    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({
+      autoEndPending: this._autoEndPending,
+      autoAdvancing: this._autoEndAdvancing,
+      // 委任開啟維持原行為：敵方行動中不灰化（點擊仍有提示），與 PROG-2-10557 的委任契約一致
+      advancing: this.ctx.isAdvancingTurn && this.ctx.ctrl?.isDelegateEnabled?.() !== true,
+    }));
   }
 
   public onTactics(): void {
@@ -625,11 +639,11 @@ export class TurnFlowManager {
     let challengerFaction: Faction | null = null;
     if (c.ctrl.isGeneralFacingEnemyGeneral(Faction.Player)) {
       challengerFaction = Faction.Player;
-      c.battleLogPanel?.append('我方武將已推進到敵將面前，發起單挑邀請！');
+      c.battleLogPanel?.append(battleTr('battle.duel.log.player_challenges', '我方武將已推進到敵將面前，發起單挑邀請！'));
     } else if (c.ctrl.isGeneralFacingEnemyGeneral(Faction.Enemy) && c.ctrl.shouldEnemyInitiateDuel()) {
       // E-7（PROG-2-1470）：HARD 以上敵將局勢不利時先不發起，之後回合再判斷
       challengerFaction = Faction.Enemy;
-      c.battleLogPanel?.append('敵方武將已推進到我將面前，發起單挑邀請！');
+      c.battleLogPanel?.append(battleTr('battle.duel.log.enemy_challenges', '敵方武將已推進到我將面前，發起單挑邀請！'));
     }
     if (challengerFaction === null) return;
 
@@ -644,15 +658,17 @@ export class TurnFlowManager {
     const c = this.ctx;
     if (!c.ctrl) return;
     const state = c.ctrl.state;
-    const playerGeneralName = state.playerGeneral?.name ?? '我方武將';
-    const enemyGeneralName  = state.enemyGeneral?.name  ?? '敵方武將';
+    const playerGeneralName = state.playerGeneral?.name ?? battleTr('battle.duel.name.player_general', '我方武將');
+    const enemyGeneralName  = state.enemyGeneral?.name  ?? battleTr('battle.duel.name.enemy_general', '敵方武將');
     const decision = c.ctrl.evaluateDuelAcceptance(Faction.Enemy);
     const playerScore = 1.0 - decision.score;
     c.isDuelPanelActive = true;
 
     // 自動代打中不等玩家點選（PROG-2-9712）：照單挑評估代為接受或拒絕，停一下讓玩家看到發生了什麼
     if (this.bridge.isAutoPlayActive) {
-      const line = `自動代打：${decision.accepted ? '接受' : '拒絕'}${enemyGeneralName}的單挑`;
+      const line = decision.accepted
+        ? battleTr('battle.duel.log.auto_accept', '自動代打：接受{0}的單挑', enemyGeneralName)
+        : battleTr('battle.duel.log.auto_reject', '自動代打：拒絕{0}的單挑', enemyGeneralName);
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
@@ -719,19 +735,20 @@ export class TurnFlowManager {
     const c = this.ctx;
     if (!c.ctrl) return;
     const decision = c.ctrl.evaluateDuelAcceptance(challengerFaction);
-    const defenderName = decision.defenderFaction === Faction.Player ? '我將' : '敵將';
-    c.battleLogPanel?.append(
-      `${defenderName} 單挑評估分數：${decision.score.toFixed(2)}（${decision.accepted ? '接受' : '拒絕'}）`
-    );
+    const ourName = battleTr('battle.duel.name.ours', '我將');
+    const theirName = battleTr('battle.duel.name.theirs', '敵將');
+    const defenderName = decision.defenderFaction === Faction.Player ? ourName : theirName;
+    const verdict = decision.accepted ? battleTr('battle.duel.verdict.accept', '接受') : battleTr('battle.duel.verdict.reject', '拒絕');
+    c.battleLogPanel?.append(battleTr('battle.duel.log.score', '{0} 單挑評估分數：{1}（{2}）', defenderName, decision.score.toFixed(2), verdict));
     if (decision.accepted) {
       c.isDuelPanelActive = true;
       // 發起要有畫面：先報出雙方主將名字，再開始交鋒（PROG-2-9335）
       const state = c.ctrl.state;
-      const playerName = state?.playerGeneral?.name ?? '我將';
-      const enemyName = state?.enemyGeneral?.name ?? '敵將';
+      const playerName = state?.playerGeneral?.name ?? ourName;
+      const enemyName = state?.enemyGeneral?.name ?? theirName;
       const startLine = challengerFaction === Faction.Player
-        ? `單挑開始！${playerName} 對 ${enemyName}`
-        : `單挑開始！${enemyName} 對 ${playerName}`;
+        ? battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', playerName, enemyName)
+        : battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', enemyName, playerName);
       c.deployRuntime?.showToast(startLine, 2.5);
       c.battleLogPanel?.append(startLine);
     }
@@ -754,31 +771,31 @@ export class TurnFlowManager {
     if (logType) services().session?.recordPlayerLog(logType);
     if (accepted) {
       if (duelResult === 'player-win') {
-        c.deployRuntime?.showToast('單挑成立！我方武將獲勝！', 1.3, { color: new Color(90, 190, 255, 255) });
-        c.battleLogPanel?.append('單挑成立！我方武將於單挑中獲勝！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.win_kill', '單挑成立！我方武將獲勝！'), 1.3, { color: new Color(90, 190, 255, 255) });
+        c.battleLogPanel?.append(battleTr('battle.duel.log.win_kill', '單挑成立！我方武將於單挑中獲勝！'));
       } else if (duelResult === 'enemy-win') {
-        c.deployRuntime?.showToast('單挑成立！敵方武將獲勝！', 1.3, { color: new Color(255, 110, 110, 255) });
-        c.battleLogPanel?.append('單挑成立！敵方武將於單挑中獲勝！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.lose_kill', '單挑成立！敵方武將獲勝！'), 1.3, { color: new Color(255, 110, 110, 255) });
+        c.battleLogPanel?.append(battleTr('battle.duel.log.lose_kill', '單挑成立！敵方武將於單挑中獲勝！'));
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Player) {
         // 教學戰單挑不打死：贏了重創敵主將、戰鬥繼續（PROG-2-9335）
         // 一般戰鬥：敵主將落荒而逃、敵軍兵力減半；教學戰只給我方獎勵（PROG-2-9369）
         const fled = !c.ctrl?.tutorialBattle;
-        c.deployRuntime?.showToast(fled ? '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！' : '單挑獲勝！敵主將身負重傷，我軍士氣大振！', 3, { color: new Color(90, 190, 255, 255) });
-        c.battleLogPanel?.append(fled ? '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。' : '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。');
+        c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.win_fled', '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！') : battleTr('battle.duel.toast.win_hurt', '單挑獲勝！敵主將身負重傷，我軍士氣大振！'), 3, { color: new Color(90, 190, 255, 255) });
+        c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.win_fled', '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.win_hurt', '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Enemy) {
         const fled = !c.ctrl?.tutorialBattle;
-        c.deployRuntime?.showToast(fled ? '單挑落敗！我方主將負傷逃回，我軍兵力折半！' : '單挑落敗！我方主將負傷退回，戰鬥繼續！', 3, { color: new Color(255, 110, 110, 255) });
-        c.battleLogPanel?.append(fled ? '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。' : '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。');
+        c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.lose_fled', '單挑落敗！我方主將負傷逃回，我軍兵力折半！') : battleTr('battle.duel.toast.lose_hurt', '單挑落敗！我方主將負傷退回，戰鬥繼續！'), 3, { color: new Color(255, 110, 110, 255) });
+        c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.lose_fled', '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.lose_hurt', '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else {
-        c.deployRuntime?.showToast('單挑成立！雙方武將交鋒！'); c.battleLogPanel?.append('單挑成立！雙方武將正面對決！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.clash', '單挑成立！雙方武將交鋒！')); c.battleLogPanel?.append(battleTr('battle.duel.log.clash', '單挑成立！雙方武將正面對決！'));
       }
     } else {
       if (defenderFaction === Faction.Player) {
-        c.deployRuntime?.showToast('我將拒絕單挑！我方全軍攻防減半！');
-        c.battleLogPanel?.append('我將拒絕單挑！我方全體攻擊力與生命力減半！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻防減半！'));
+        c.battleLogPanel?.append(battleTr('battle.duel.log.we_reject', '我將拒絕單挑！我方全體攻擊力與生命力減半！'));
       } else {
-        c.deployRuntime?.showToast('敵將拒絕單挑！敵方全軍攻防減半！');
-        c.battleLogPanel?.append('敵將拒絕單挑！敵方全體攻擊力與生命力減半！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻防減半！'));
+        c.battleLogPanel?.append(battleTr('battle.duel.log.they_reject', '敵將拒絕單挑！敵方全體攻擊力與生命力減半！'));
       }
     }
   }
