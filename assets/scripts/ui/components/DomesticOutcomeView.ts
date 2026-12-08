@@ -17,7 +17,6 @@ import {
     advanceOutcomeRun,
     frameOfRun,
     outcomeDisplayText,
-    outcomeGlyphFor,
     skipOutcomeRun,
     startOutcomeRun,
     type OutcomeRun,
@@ -29,14 +28,6 @@ const PAPER_BORDER = new Color(96, 66, 30, 255);
 const INK = new Color(48, 34, 20, 255);
 const GOLD = new Color(255, 214, 120, 255);
 const PARTICLE_COUNT = 12;
-/** 任務白話名（只給本演出用；四語系鍵另卡處理） */
-const KIND_LABEL: Readonly<Record<DomesticTaskId, string>> = Object.freeze({
-    farming: '農耕',
-    commerce: '商業',
-    diplomacy: '外交',
-    arms: '軍備',
-    scouting: '偵查',
-});
 
 type StopEvent = { propagationStopped?: boolean };
 
@@ -72,8 +63,8 @@ export class DomesticOutcomeView {
         const run = startOutcomeRun(cue, reduceMotion);
         this._run = run;
         this._value.string = outcomeDisplayText(run, frameOfRun(run));
-        this._taskLabel.string = `${KIND_LABEL[cue.taskId] ?? cue.label} · 成果`;
-        this._hint.string = '點一下略過';
+        this._taskLabel.string = services().i18n.t('ui.domesticOutcome.task', this._kindName(cue.taskId));
+        this._hint.string = services().i18n.t('ui.domesticOutcome.skip');
         this._applyArt(cue.taskId, token);
         root.active = true;
         root.setSiblingIndex(host.children.length - 1);
@@ -135,7 +126,7 @@ export class DomesticOutcomeView {
         if (!this._run) return;
         this._value.string = outcomeDisplayText(this._run, frame);
         this._artOpacity.opacity = Math.round(255 * frame.illustrationAlpha);
-        this._hint.string = frame.done ? '點一下收起' : '點一下略過';
+        this._hint.string = services().i18n.t(frame.done ? 'ui.domesticOutcome.close' : 'ui.domesticOutcome.skip');
         this._glow.node.active = frame.glow > 0;
         if (frame.glow > 0) {
             const r = this._glowRadius();
@@ -158,7 +149,7 @@ export class DomesticOutcomeView {
 
     private _applyArt(taskId: DomesticTaskId, token: number): void {
         this._artBlock.node.active = true;
-        this._glyph.string = outcomeGlyphFor(taskId);
+        this._glyph.string = services().i18n.t(`ui.domesticOutcome.glyph.${taskId}`);
         this._image.spriteFrame = null;
         this._image.node.active = false;
         // 有路徑就嘗試載圖；載不到（或還沒出圖）維持色塊佔位
@@ -226,6 +217,10 @@ export class DomesticOutcomeView {
         node.addComponent(UITransform);
         parent.addChild(node);
         return node;
+    }
+
+    private _kindName(taskId: DomesticTaskId): string {
+        return services().i18n.t(`ui.domesticOutcome.kind.${taskId}`);
     }
 
     private _styleLabel(node: Node, existing: Label | null, color: Color, align: number): Label {

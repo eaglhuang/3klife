@@ -2,14 +2,15 @@
  * DomesticOutcomeRun.test.ts — 內政成果演出的時鐘與文字（headless，不開 Cocos）
  *
  * 驗證：每幀推進數字會往上跳、點擊略過直接終幀、減少動態直接終幀且不發粒子、
- * 負的 dt 不倒退、飄字格式、五個內政項目都有圖示字。
+ * 負的 dt 不倒退、飄字格式、四語系分檔鍵齊全。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { OUTCOME_TIMELINE } from '../assets/scripts/ui/core/DomesticOutcomePlayback';
 import {
     advanceOutcomeRun,
     outcomeDisplayText,
-    outcomeGlyphFor,
     skipOutcomeRun,
     startOutcomeRun,
 } from '../assets/scripts/ui/core/DomesticOutcomeRun';
@@ -56,12 +57,21 @@ export function createDomesticOutcomeRunSuite(): TestSuite {
         assert.equals(before, run.elapsedSec);
     });
 
-    suite.test('圖示字：五個內政項目各有一個字', () => {
-        assert.equals('耕', outcomeGlyphFor('farming'));
-        assert.equals('商', outcomeGlyphFor('commerce'));
-        assert.equals('交', outcomeGlyphFor('diplomacy'));
-        assert.equals('兵', outcomeGlyphFor('arms'));
-        assert.equals('探', outcomeGlyphFor('scouting'));
+    suite.test('i18n：四語系分檔都有圖示字、項目名與提示鍵，且圖示字只有一字', () => {
+        const kinds = ['farming', 'commerce', 'diplomacy', 'arms', 'scouting'];
+        const keys = [
+            ...kinds.map((k) => `ui.domesticOutcome.glyph.${k}`),
+            ...kinds.map((k) => `ui.domesticOutcome.kind.${k}`),
+            'ui.domesticOutcome.task',
+            'ui.domesticOutcome.skip',
+            'ui.domesticOutcome.close',
+        ];
+        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const file = path.join(__dirname, '..', 'assets', 'resources', 'i18n', 'parts', `DOMOUT.${locale}.json`);
+            const strings = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>;
+            for (const key of keys) assert.isTrue(typeof strings[key] === 'string' && strings[key].length > 0);
+            for (const k of kinds) assert.isTrue([...strings[`ui.domesticOutcome.glyph.${k}`]].length === 1);
+        }
     });
 
     return suite;

@@ -18,19 +18,6 @@ export interface OutcomeRun {
     skipped: boolean;
 }
 
-/** 每項內政的圖示字（一字，色塊佔位用） */
-const KIND_GLYPH: Readonly<Record<OutcomeCue['taskId'], string>> = Object.freeze({
-    farming: '耕',
-    commerce: '商',
-    diplomacy: '交',
-    arms: '兵',
-    scouting: '探',
-});
-
-export function outcomeGlyphFor(taskId: OutcomeCue['taskId']): string {
-    return KIND_GLYPH[taskId];
-}
-
 export function startOutcomeRun(cue: OutcomeCue, reduceMotion: boolean): OutcomeRun {
     return { plan: buildOutcomePlan(cue, reduceMotion), elapsedSec: 0, skipped: false };
 }
