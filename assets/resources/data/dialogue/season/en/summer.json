@@ -1,0 +1,938 @@
+{
+ "ahui-nan": [
+  "It's so hot. I fan myself and complain about the sweat.",
+  "Watermelon's the best, but I never get the first slice."
+ ],
+ "bian-fu-ren": [
+  "It's hot, so get the plum drink chilled for the children.",
+  "This air is stuffy, open the windows tonight before it smells."
+ ],
+ "bu-lian-shi": [
+  "It's so hot! I've had chilled plum juice brought out. Come have a cup.",
+  "When it's this hot, don't rush. Take things easy and keep your head cool."
+ ],
+ "bu-zhi": [
+  "The summer sun is brutal. I check the melon trellis every day, more than I check on people.",
+  "In the evening I water the yard and cool off with a bowl of mung bean soup."
+ ],
+ "cai-shi": [
+  "It's so hot. I had two bowls of iced plum drink today.",
+  "Cicadas are loud this afternoon, so I'm reading accounts in the pavilion."
+ ],
+ "cai-yan": [
+  "Mosquitoes are everywhere at night, and I keep fanning myself just to get some sleep.",
+  "When the midday sun heats the stones, I'd rather sit under a tree with a jug of iced tea."
+ ],
+ "cao-ang": [
+  "It's so hot! Let's cut the well-chilled watermelon and share it.",
+  "The cicadas keep me up, so I'll read under the tree with a bamboo chair."
+ ],
+ "cao-cao": [
+  "It's so hot the reports feel like they'll catch fire. Some tea, please.",
+  "Too muggy today. Let's wrap up early and skip the midday sun."
+ ],
+ "cao-hong": [
+  "It's brutally hot. I bought a big jar of cool tea, though mostly I'm worried you'll drink my stores.",
+  "Mosquitoes are bad at night. I'd rather pay for a net than get bitten all over. Worth it."
+ ],
+ "cao-hua": [
+  "On summer afternoons I cool off under the eaves with a pot of iced tea and listen to the cicadas.",
+  "In the heat I have the mung bean soup made light and clear, then bring a bowl to my sisters."
+ ],
+ "cao-jie": [
+  "It's too hot to sit still. Let's cool off, the servants are sprinkling water outside.",
+  "So muggy! My fan's barely helping, so chilled plum drink it is."
+ ],
+ "cao-pi": [
+  "It's too hot to write poetry without a cold plum drink first.",
+  "The evening breeze finally cooled off, so I can clear my papers."
+ ],
+ "cao-ren": [
+  "Too hot to patrol in armor. Sweat's pouring off me, but I've got to put up with it.",
+  "Evenings, I have a small table set up in the pavilion with some plum drink. Makes it bearable."
+ ],
+ "cao-xian": [
+  "It's so muggy. I had cold mung bean soup set out in the hall, and everyone calmed down.",
+  "Cicadas are loud this afternoon. I'll sit with my fan and chat with the sisters."
+ ],
+ "cao-xiu": [
+  "Too hot for armor, so drilling early in the morning is the only way.",
+  "Tonight I'm craving chilled mung bean soup. Want some too?"
+ ],
+ "cao-zhang": [
+  "Too hot to think. I'd rather soak in the creek with the horses.",
+  "Summer's too hot for armor, so I'm training in a plain tunic."
+ ],
+ "cao-zhi": [
+  "It's too hot to sleep, so I'm counting stars by the pond and mulling over verses.",
+  "Chilled watermelon tastes best. Want to come grab a slice with me?"
+ ],
+ "chen-qun": [
+  "It's so hot I'd rather stay indoors with the rosters than step outside.",
+  "A bowl of cold jelly on a scorching day is worth every coin."
+ ],
+ "chen-tai": [
+  "It's too hot to move. I just want to sit indoors with cold tea and a fan.",
+  "Drilling in this heat is brutal. The men are nearly roasted, so I need a plan."
+ ],
+ "chen-wu": [
+  "It's too hot! I'm off to the river to cool down. Coming along?",
+  "Summer nights bring mosquitoes, so I tied my tent tight and slept like a log."
+ ],
+ "chen-zhi": [
+  "It's so hot nobody wants to eat, so I've had the kitchen make mung bean soup.",
+  "When the evening breeze picks up, I like pulling a chair onto the porch to chat."
+ ],
+ "cheng-bing": [
+  "It's too hot, and books get damp, so I air them out every day.",
+  "Once evening cools, I brew some tea and skim an old military text."
+ ],
+ "cheng-pu": [
+  "This heat is like a steamer. I'm too old for it, so I'm lying by the well.",
+  "Summer watermelon's best chilled. Someone grab one for the young ones."
+ ],
+ "cheng-yu": [
+  "It's hot. I've got the study windows open, at least for some breeze.",
+  "On summer nights I fan myself and count stars. Maybe even hear frogs."
+ ],
+ "da-qiao": [
+  "When it gets hot, I have the servants bring cold herbal tea and iced plum drink for everyone.",
+  "Sitting in the veranda at night, listening to the cicadas until I doze off. Such easy days."
+ ],
+ "deng-ai": [
+  "It's so hot my armor sticks to me. I'll grab a bucket from the well.",
+  "Mosquitoes everywhere tonight, so I lit some mugwort outside the tent."
+ ],
+ "deng-zhi": [
+  "Too hot for diplomacy, I'd rather chat in the shade.",
+  "Sweltering day, so a cold mung bean soup beats any heroic talk."
+ ],
+ "dian-wei": [
+  "It's hot as a steamer, and this armor is cooking me alive. I need some air.",
+  "Watermelon tastes best when it's chilled. Whoever brings me one, I'll buy the wine."
+ ],
+ "diao-chan": [
+  "It's so hot I just want to sit in the shade with some ice. Don't bother me.",
+  "Fanning myself and watching the stars at night, this life isn't so bad."
+ ],
+ "ding-feng": [
+  "Summer drills are brutal. I pull off my helmet and sweat drips to the ground.",
+  "It's so muggy. I pour a bucket of well water over my head to feel alive."
+ ],
+ "dong-bai": [
+  "It's too hot! I just want to sit by the ice case and eat sweet soup.",
+  "Who wants to step outside in this weather? Even fanning feels like too much work."
+ ],
+ "dong-tu-na": [
+  "Too hot for armor, yet King Meng is still soaking in the river.",
+  "Even the water feels hot, and I still have to fight today."
+ ],
+ "dong-yun": [
+  "It's so hot I'd rather sit in my office with a cup of cool tea than go outside.",
+  "When it's this hot, the ice deliveries get shorted. I have to keep an eye on them."
+ ],
+ "dong-zhao": [
+  "It's hot out, so I've got iced plum drink ready for anyone.",
+  "Summer cicadas keep me up, so I'll just fan myself and talk."
+ ],
+ "dong-zhuo": [
+  "It's hot as a steamer. Go fetch me the coldest iced cream right now.",
+  "Summer calls for a rich spread. If my cooks are slow, they won't see a reward."
+ ],
+ "du-qiong": [
+  "Summer skies are brightest, so I'm counting stars in the yard tonight.",
+  "It's blazing hot, so don't forget the mung bean soup."
+ ],
+ "e-huan": [
+  "It's brutal out, drink water, don't let anyone pass out in the heat.",
+  "Summer drills are hard, keep up with the line under this sun."
+ ],
+ "fan-shi": [
+  "It's so hot I can hardly talk. All I want is a cold bowl of mung bean soup.",
+  "Cicadas keep me up at night. I wish I could find somewhere quiet."
+ ],
+ "fei-guan": [
+  "Too hot to do much. Let's sit somewhere shady and chat.",
+  "When the evening breeze picks up, let's share cold soup with old friends."
+ ],
+ "fei-shi": [
+  "It's too hot this summer. I'd rather read old books indoors than go out.",
+  "A cold mung bean soup in the afternoon finally makes me feel alive again."
+ ],
+ "fu-shou": [
+  "This heat is like a steamer. I'm shedding my armor under the trees, so don't bother me.",
+  "Summer nights bring mosquitoes. I pulled the tent tight and slept fine."
+ ],
+ "fu-tong": [
+  "Summer heat is brutal, armor feels like a steamer. I'd rather splash water on my face by the river.",
+  "Who can stand this weather? I keep drilling with my blade anyway. Don't copy me, though."
+ ],
+ "gan-ning": [
+  "It's too hot, my armor feels like a steamer, so I rolled my sleeves up.",
+  "Everyone rushes to the well, but I'm jumping in the river to cool off first."
+ ],
+ "gan-shi": [
+  "It's too hot to move. Give the kids some melon chilled in the well water.",
+  "Once the evening breeze picks up, I sit outside and prep tomorrow's vegetables."
+ ],
+ "gao-gan": [
+  "It's too hot. I'd rather nap under a tree than practice swordplay.",
+  "A bowl of chilled mung bean soup in the evening beats any battle."
+ ],
+ "gao-lan": [
+  "It's too hot, I can't even stand wearing armor.",
+  "A cold mung bean soup at night hits just right."
+ ],
+ "gongsun-yuan": [
+  "It's so hot my fan barely helps, and sweat still finds me anyway.",
+  "Chilled watermelon is the best in summer, pity such days never last."
+ ],
+ "gongsun-zan": [
+  "Summer heat is brutal. Wearing armor all afternoon, I could wring sweat out of my shirt.",
+  "At noon I'd rather sit in the shade with cold water than drill the cavalry again."
+ ],
+ "gou-fu": [
+  "Climbing in summer soaks us in sweat, and my flask runs dry first.",
+  "Midday sun is strong, so let's rest under a tree before moving on."
+ ],
+ "gu-yong": [
+  "It's muggy today. I'd rather sit by the hall and listen to the cicadas.",
+  "The watermelon's cut. Everyone eat up. One slice is plenty for me."
+ ],
+ "guan-ning": [
+  "On summer afternoons I sit under the tree with a stool and a book. Quiet suits me fine.",
+  "It's sweltering. A sip of well water, chilled, feels wonderful."
+ ],
+ "guan-suo": [
+  "It's too hot. I'd rather nap under a tree and read my war books later.",
+  "Mosquitoes all night long. I've been swatting them with my sword."
+ ],
+ "guan-xing": [
+  "It's so hot after drills, I'm drenched. All I want is to jump in the river.",
+  "Cooling off in the evening with iced mung bean soup is the best part of my day."
+ ],
+ "guan-yin-ping": [
+  "The sun's brutal today, I baked on the drill ground until my neck burned.",
+  "Cicadas kept me up all night, so I swung my blade in the yard to wake up."
+ ],
+ "guan-yu": [
+  "It's scorching hot, and this beard is driving me mad. I'll wash up by the river.",
+  "The cicadas keep me up at night, so I'll sit outside to catch the breeze."
+ ],
+ "guo-huai": [
+  "It's too hot. I'd rather stand at the gate and catch the breeze than go indoors.",
+  "The air's stuffy. The men are hiding under trees, so I'm sharing some cool water."
+ ],
+ "guo-jia": [
+  "Summer nights are sticky, and I'm fanning myself while planning, lost track of time.",
+  "A cold mung bean soup in the afternoon is all I want today, no military talk please."
+ ],
+ "guo-nu-wang": [
+  "It's too hot, so I just want to lounge in the pavilion with iced plum tea.",
+  "So many mosquitoes at night. Burn some mugwort and have the screens mended."
+ ],
+ "guo-tu": [
+  "Too hot to move, so I'm hiding by the AC during lunch and smoothing things over.",
+  "The watermelon just arrived. Boss gets the first slice, the rest of you can wait."
+ ],
+ "han-dang": [
+  "It's too hot, so I keep my armor in the shade.",
+  "A cool tea by the camp in the evening is just right."
+ ],
+ "han-hao": [
+  "Drilling in summer risks heatstroke, so the men take turns drinking water.",
+  "When the evening breeze picks up, I go over the day's duties once more."
+ ],
+ "han-sui": [
+  "This heat is brutal. Shade under a tree is the best spot, trust me.",
+  "Liangzhou summers are no joke. A cold drink beats any oath."
+ ],
+ "han-xuan": [
+  "This heat makes everyone jumpy. Even my men tread carefully around me.",
+  "Summer nights by the well are cool. I sit alone, and nobody comes near."
+ ],
+ "he-qi": [
+  "Too hot for armor, so I'm patrolling camp in a light shirt.",
+  "Hot or not, the blades get polished until I can see my face."
+ ],
+ "hu-zun": [
+  "Summer heat makes me dizzy. I'd rather sit under a tree with iced tea than drill.",
+  "Mosquitoes are awful at night. Tighten those nets, or I'll be too tired to fight."
+ ],
+ "hua-man": [
+  "It's so hot my twin blades feel like they're burning. Let's cool off by the river.",
+  "Watermelon season! Anyone who tries to take my last slice better watch out."
+ ],
+ "hua-tuo": [
+  "The humidity's heavy, so I made a cooling broth. Want a bowl?",
+  "It's too hot at noon, so I practice the Tiger form under the shade."
+ ],
+ "hua-xin": [
+  "It's muggy today, so I'd rather sit in my study with old ledgers.",
+  "When evening cools, I'll splash some well water on my face. Much better."
+ ],
+ "huang-gai": [
+  "Drilled the troops all morning. Soaked through, so I'm gulping down a big cup of cool tea.",
+  "Don't push yourself in this heat. At my age, heatstroke is no joke."
+ ],
+ "huang-quan": [
+  "Too hot to move, so I brew some tea and finish the reports while sipping.",
+  "Thunderstorms worry me in summer. Remember to check the roof."
+ ],
+ "huang-yue-ying": [
+  "It's too hot in summer, the workshop gets stuffy, so I draw under the trees.",
+  "Zhuge Liang hides indoors fanning himself when it's hot. I think he just hates the sun."
+ ],
+ "huang-zhong": [
+  "It's too hot, so I'd rather sit under a tree with cold tea than fight the young ones for the yard.",
+  "This humid weather has softened my bowstring. I'll wait until the evening cools off."
+ ],
+ "huo-yi": [
+  "Summer drills are brutal, so I'll jump in the water first. Catch up when you can.",
+  "Hot day, so I'm buying everyone iced tea. Anyone slacking owes me polishing armor tonight."
+ ],
+ "jia-xu": [
+  "Too hot out. I'd rather soak in cold tea than argue with anyone.",
+  "Evenings I fan myself in the cool air and listen to others squabble."
+ ],
+ "jian-yong": [
+  "It's too hot to talk, so I'm fanning myself and lying back to chat.",
+  "Who wants to move in this heat? Cold well water, sliced melon, and we'll idle under the tree all day."
+ ],
+ "jiang-wan": [
+  "This Yi Province heat is awful, I've nearly worn out my fan.",
+  "A bowl of chilled mung bean soup after lunch beats any big news."
+ ],
+ "jiang-wei": [
+  "Too hot for drills. I'll read my war scrolls under a tree and sip some cool tea.",
+  "It's muggy out. I'll wait till sundown to train, or sweat gets in my eyes."
+ ],
+ "jin-huan-san-jie": [
+  "Too hot. My armor's like a steamer. Fight if you want.",
+  "Got some cold tea this afternoon, then someone stole half."
+ ],
+ "jin-xuan": [
+  "It's so hot the soldiers' water gourds are nearly empty. I'll have someone draw more well water.",
+  "Summer nights are full of mosquitoes. My old bones are covered in bites already."
+ ],
+ "ju-shou": [
+  "It's too hot, I'm sweating halfway through my report.",
+  "Iced tea in the afternoon, finally finished the proposals. Feels better."
+ ],
+ "ke-bi-neng": [
+  "It's too hot in summer to stay in the tent, so I ride down to the river to check the grass.",
+  "Mosquitoes everywhere this season. My men keep grumbling, and I tell them to just put up with it."
+ ],
+ "kong-rong": [
+  "It's so hot I'd rather argue under a tree and cool off while I win.",
+  "Watermelon's the best in summer. Save half for the kids or they'll cry."
+ ],
+ "le-jin": [
+  "Armor in summer is so stuffy, sweat keeps dripping, but I'll push through.",
+  "On a hot day I just want a cold bowl of mung bean soup and some pickles."
+ ],
+ "li-dian": [
+  "It's too hot to read, so I've moved my books under the shade of a tree.",
+  "Evenings are cooler, so I'll share a drink with Wenyuan and talk over the day."
+ ],
+ "li-hui": [
+  "Summer miasma is thick. I'll need plenty of cool tea to keep this old body going.",
+  "Even the locals stay indoors in this heat. Guess it's a good time to rest."
+ ],
+ "li-yan": [
+  "Grain spoils fast in summer heat, so I have men turning it out to dry every day. I barely have time to eat.",
+  "It's brutally hot. Everyone drink plenty of water, don't wait until you're parched."
+ ],
+ "liao-hua": [
+  "Summer's brutal. I fanned myself so much my arm aches, and I'm still sweating.",
+  "Perfect weather for lying in the shade, but I always end up last in line for a break."
+ ],
+ "liao-li": [
+  "This heat is like a steamer, I've run out of energy even to scold.",
+  "A fan in the evening breeze is more satisfying than arguing with colleagues."
+ ],
+ "ling-tong": [
+  "This heat is like a steamer, so I toss my armor aside and jump in the river.",
+  "Watermelon tastes best chilled. Want to fight me for the last slice?"
+ ],
+ "liu-ba": [
+  "Too hot out. I'd rather sit inside and count than step into the sun.",
+  "The chilled plum drink is good, but every cup goes in the books."
+ ],
+ "liu-bao": [
+  "It's stifling in the tent this summer, I'll cool off outside tonight.",
+  "This heat wears a man out. Drink some cool water, don't push yourself."
+ ],
+ "liu-bei": [
+  "It's scorching hot, remember to drink plenty of cool tea.",
+  "Too hot today, let's wash up at the river once evening cools down."
+ ],
+ "liu-biao": [
+  "Summer's brutal. I'll sit under the trees with some cold tea and let things wait.",
+  "Too many mosquitoes keep me up. Better shut the windows early tonight."
+ ],
+ "liu-chen": [
+  "It's hot as a steamer today. I trained shirtless all morning.",
+  "Come have some cold tea tonight. Let's debate which troops fight best."
+ ],
+ "liu-du": [
+  "It's too hot, so I'm just sitting in the shade with a pot of tea.",
+  "The air's stuffy, so I'll eat some melon and save my energy."
+ ],
+ "liu-feng": [
+  "It's too hot to even train with the spear, I just want shade and cold tea.",
+  "Cicadas won't stop in the afternoon, so I gave up sleeping and cleaned my blade."
+ ],
+ "liu-yan": [
+  "It's too hot! I've nearly used up the ice in the house, so I'll ask for more soon.",
+  "I sit in the courtyard at dusk, sipping tea while tallying this season's expenses. The numbers give me a headache."
+ ],
+ "liu-ye": [
+  "It's too hot, so I'd rather sort old ledgers in the shade.",
+  "Chilled watermelon in the evening is a treat I won't skip."
+ ],
+ "liu-zhang": [
+  "Yi Province is so hot, yet I still wear heavy robes to greet guests.",
+  "A bowl of iced mung bean soup in the afternoon, now that's living."
+ ],
+ "lu-bu": [
+  "Armor in this heat is torture. I'd rather sit by the river shirtless.",
+  "Chill the watermelon first. Don't you dare take the biggest slice."
+ ],
+ "lu-kang": [
+  "Drilling in summer is brutal, sweat keeps slipping off my sword hilt.",
+  "Afternoon sun is harsh, so I'd rather sip cool tea and chat with my men."
+ ],
+ "lu-ling-qi": [
+  "So hot! I need two bowls of cold tea just to train.",
+  "Crickets are loud tonight, but the moon's nice. Walk by the river?"
+ ],
+ "lu-meng": [
+  "Training blade in summer is brutal, but the sweat keeps you sharp.",
+  "Reading gets sleepy in this heat, so I'm moving my scrolls under the tree."
+ ],
+ "lu-su": [
+  "It's scorching hot, so I've had extra buckets of well water ready. Anyone thirsty, help yourselves.",
+  "On summer nights I fan myself and think about whether this year's harvest will feed everyone."
+ ],
+ "lu-xun": [
+  "It's far too hot for drills. I'd rather read under a shady tree than sweat on the field.",
+  "A bowl of cool soup in the afternoon, quietly. Simple pleasures like that keep me steady."
+ ],
+ "lu-yin": [
+  "It's sweltering. I like sitting in the pavilion with mung bean soup, chatting with my people.",
+  "When the afternoon sun bites, I have chilled fruit brought out. Everyone takes a breather first."
+ ],
+ "luo-xian": [
+  "Too hot for armor, so I'm airing out and soaking up some sun.",
+  "A cold mung bean soup after noon beats any battle for lifting spirits."
+ ],
+ "lv-dai": [
+  "It's hot out, so make sure the men drink plenty of water.",
+  "Summer nights bring mosquitoes, but the mugwort smoke helps me sleep."
+ ],
+ "lv-fan": [
+  "It's sweltering. Cold tea is fine, but write the cost in the books first.",
+  "The heat's dried my inkstone already, and someone's asking for an advance again."
+ ],
+ "lv-kai": [
+  "Southern summers are sticky. My men grumble, but I'm used to it. Drink plenty of water.",
+  "When it's this hot, tempers flare. I'll rotate the men so no one wears themselves down."
+ ],
+ "ma-chao": [
+  "This heat is brutal. I'd rather wash up by the river before drills.",
+  "Muggy day. A cold mung bean soup sounds just right."
+ ],
+ "ma-dai": [
+  "It's too hot for armor. I'd rather eat chilled watermelon under a tree.",
+  "When the air gets this muggy, I'll brew some cool tea for everyone."
+ ],
+ "ma-teng": [
+  "It's brutal hot out. Sweat keeps running into my eyes while I drill.",
+  "Let's head to the river come evening. A cup of well-chilled tea sounds good."
+ ],
+ "ma-yun-lu": [
+  "The summer sun's brutal, so I led the horse into the shade and cooled off too.",
+  "Summer nights out west are different, the stars are so bright I count them lying on the hay."
+ ],
+ "ma-zhong": [
+  "It's too hot for drills. I'd rather sit indoors with cold tea than sweat on the field.",
+  "Chilled watermelon is what summer is about. Come on, everyone grab a slice."
+ ],
+ "man-chong": [
+  "It's hot, but my reports don't melt, so I read them one by one.",
+  "A little cool tea is fine in summer, too much and my hand shakes."
+ ],
+ "mao-jie": [
+  "It's hot, so I moved my ledgers under the tree to keep sweat off them.",
+  "Evenings are muggy, so I sit in the yard and hear how the crops are doing."
+ ],
+ "meng-da": [
+  "It's too hot to move. Where's the chilled mung bean soup? Bring me a bowl first.",
+  "Afternoons like this are made for lying around. Don't ask me to run errands today."
+ ],
+ "meng-huo": [
+  "It's roasting out, so I'm shirtless with cold tea. Anyone who wants to catch me can drink first.",
+  "Hot weather brings mosquitoes. I swatted all night and came out covered in bites, yet I feel great."
+ ],
+ "mi-heng": [
+  "Too hot to even bother cursing Cao Cao. Way too tiring.",
+  "Too hot to move. Bring the watermelon, I'll tell you three jokes."
+ ],
+ "mi-shi": [
+  "It's so hot I can barely move. I brought out chilled mung bean soup, come grab a bowl.",
+  "Evenings cool off a bit, so I'll sit on the porch in a bamboo chair and watch the stars."
+ ],
+ "mi-zhu": [
+  "It's too hot to do anything. My storehouses are the coolest spots, so rest there anytime.",
+  "On hot days, a bowl of chilled plum drink beats any fine wine. Have one with me."
+ ],
+ "mu-lu-da-wang": [
+  "It's so hot my elephant won't move, just wallowing in the pond.",
+  "Even the parrots have gone quiet, so I've got extra iced fruit for them."
+ ],
+ "pan-zhang": [
+  "This heat is brutal. I'm soaked through, my clothes could be wrung out.",
+  "The riverside's coolest in summer. Come fishing with me and let's see who catches more."
+ ],
+ "pang-de": [
+  "It's so hot, I could wring out my clothes after one lap with a load.",
+  "At noon I hide in the shade with a steamed bun and cool water."
+ ],
+ "pang-tong": [
+  "It's so hot my fan's arm is aching, and my brain feels like porridge.",
+  "Perfect weather to hide in the shade with something cold. Don't make me think."
+ ],
+ "peng-yang": [
+  "It's too hot to move, I'm lying in the shade. Don't bother me.",
+  "On a day like this, iced mung bean soup is best. No big talk now."
+ ],
+ "qin-mi": [
+  "It's so hot I keep my fan flapping, and my mouth never stops. Blame the weather, not me.",
+  "Mosquitoes buzz at summer night, and I argue reason with people while swatting them away."
+ ],
+ "quan-cong": [
+  "It's so hot I can barely think. Let's share the well water with everyone.",
+  "Take a break, folks. No need to push yourselves in this heat."
+ ],
+ "sha-mo-ke": [
+  "Too hot! I'm training shirtless, haha, feels great!",
+  "Watermelon's best chilled. Anyone says I eat too much gets my mace."
+ ],
+ "shen-pei": [
+  "Summer heat makes armor feel like a steamer. I'd rather catch the breeze up on the tower.",
+  "Save the well water for the men on the walls. Don't let one person drink it all."
+ ],
+ "sima-shi": [
+  "It's too hot. I don't even want armor on, just lying here in the wind.",
+  "Summer watermelon is the best. Save a slice for me, will you?"
+ ],
+ "sima-yi": [
+  "It's too hot, I can't be bothered with a fan, I'd rather doze in the shade.",
+  "When the chilled mung bean soup arrives, I'm the first to reach for it."
+ ],
+ "sima-zhao": [
+  "It's brutally hot. I'll have a bowl of iced porridge first, the rest can wait.",
+  "Summer evenings are best spent cooling off in the courtyard with some tea."
+ ],
+ "sun-ce": [
+  "It's so hot my armor feels like a steamer. I'd jump in the river right now to cool off.",
+  "Summer is perfect for a wild gallop, with the wind in my face. Feels great!"
+ ],
+ "sun-huan": [
+  "It's brutally hot, I've changed shirts twice and I'm still soaked.",
+  "Let's catch the breeze by the river tonight, much cooler than the tent."
+ ],
+ "sun-jian": [
+  "Summer heat is brutal, my armor soaks through. Time for a dip in the river.",
+  "Evening breeze, a bowl of cold tea with the lads, swapping old war stories."
+ ],
+ "sun-jun": [
+  "In this heat, who dares complain in front of me? Go sit in the shade.",
+  "I could drink half a pitcher of chilled plum juice alone. Don't you dare take mine."
+ ],
+ "sun-li": [
+  "It's so hot, I'll have to pull up the well water and chill it first.",
+  "Mosquitoes are bad at night. I'd rather sit out in the yard than stay stuffy inside."
+ ],
+ "sun-lu-ban": [
+  "It's too hot, so I had ice set out in the courtyard. Let's see who slacks off.",
+  "The evening breeze feels nice. Have someone bring plum drink, and easy on the sugar."
+ ],
+ "sun-lu-yu": [
+  "It's too hot, so I'd rather stay in the shade with mung bean soup.",
+  "The cicadas are loud this afternoon. I count their calls until I doze off."
+ ],
+ "sun-qian": [
+  "Summer errands are brutal. I wipe the sweat and it just comes back.",
+  "This heat is awful. Let's talk business somewhere shady, please."
+ ],
+ "sun-quan": [
+  "It's too hot to think straight in the afternoon. Bring me a bowl of chilled mung bean soup.",
+  "With this heat, have more well water hauled to camp so the men don't fall ill."
+ ],
+ "sun-shang-xiang": [
+  "Too hot! I'd rather soak in iced plum drink than step outside.",
+  "The cicadas keep me up all night, so I count stars from a bamboo chair."
+ ],
+ "sun-shao": [
+  "It's too hot to sit still, and the papers on my desk are practically sticking together.",
+  "At noon I eat chilled melon indoors while planning the next half year's expenses."
+ ],
+ "sun-sheng": [
+  "Digging through records in this heat is awful. I keep my bamboo slips by the well.",
+  "Summer mosquitoes never leave me alone. My handwriting ends up with slap marks."
+ ],
+ "sun-yi": [
+  "It's so hot I stripped off my armor. Who says I'm not dressed properly?",
+  "The summer night is stifling, so I'm grabbing a jug and challenging someone to a bout."
+ ],
+ "taishi-ci": [
+  "It's too hot, so I'm polishing my bow under a tree with some cold tea.",
+  "Muggy out, and sweaty after practice, but I still have to keep my word."
+ ],
+ "tao-qian": [
+  "It's too hot. I'd rather sit under a tree with cold tea than push paperwork.",
+  "When summer heats up, I check the town wells. Nobody should get sick from bad water."
+ ],
+ "tian-chou": [
+  "Mosquitoes are everywhere this summer, so I'm burning mugwort to clear the house.",
+  "It's too hot in the afternoon. Let's cool off by the creek and find the clearest water."
+ ],
+ "tian-feng": [
+  "This heat! I told you to stock up on ice water, didn't I?",
+  "Mosquitoes everywhere. I said to hang the nets early."
+ ],
+ "wang-hun": [
+  "It's hot as a steamer out here, so I'd rather just lie down this afternoon.",
+  "Mosquitoes are bad at night, so I'd better hang the netting before bed."
+ ],
+ "wang-ji": [
+  "It's too hot, so I schedule my work early and stay indoors with the ledgers at noon.",
+  "Muggy weather. Keep plenty of water and heat remedies on hand before anyone falls ill."
+ ],
+ "wang-lang": [
+  "It's so hot I can't stop fanning myself while lecturing. My students think I'm keeping time.",
+  "The evenings cool off, so I take a walk by the river and plan how to word my next point."
+ ],
+ "wang-ping": [
+  "It's brutal hot. I'd rather rest under the trees with a cool drink.",
+  "With the sun this strong, my armor's like a steamer. I take the shoulder guards off to breathe."
+ ],
+ "wang-shuang": [
+  "It's so hot my meteor hammer's almost burning. Soaking feet by the river tonight.",
+  "Sun's brutal this afternoon. I'm soaked in sweat, could wring out my clothes."
+ ],
+ "wang-yi": [
+  "It's hot, so I keep the well water cool. Husband gets a bowl the moment he walks in.",
+  "The heat is strong, so I'll have the maids make mung bean soup for everyone."
+ ],
+ "wang-yuan-ji": [
+  "It's so muggy, I'd rather stay in and go through the files than bake outside.",
+  "Chilled watermelon is the way to eat it. Want a slice too?"
+ ],
+ "wei-yan": [
+  "It's brutal hot. Armor feels like a steamer, I'd rather sit by the river.",
+  "Watermelon's the best in summer. I'll cut you a slice, don't steal mine."
+ ],
+ "wei-zhao": [
+  "Summer nights are stuffy, so I'm proofreading by the well with a fan.",
+  "Watermelon tastes best chilled. I'll cut you a slice to cool off."
+ ],
+ "wen-chou": [
+  "Drilling with the spear in summer, I'm soaked, and people still call me Yan Liang's twin.",
+  "It's so hot. I'm gonna need a couple extra cups of Lord Yuan's wine."
+ ],
+ "wen-pin": [
+  "Summer's brutal, my armor feels like a steamer. I want to take it off.",
+  "Evenings by the well with a cool drink, not bad at all."
+ ],
+ "wen-qin": [
+  "It's hot as a steamer. I'm training shirtless, sweat doesn't bother me.",
+  "Chilled watermelon in summer! I can polish off half alone, so don't touch it."
+ ],
+ "wu-ban": [
+  "Armor in summer is torture, my plates are nearly sizzling.",
+  "Ran to the river after dark for a dip, felt brand new."
+ ],
+ "wu-guo-tai": [
+  "It's so hot, I've had the servants hang blinds and sprinkle water.",
+  "On days this hot, everyone gets a bowl of iced mung bean soup."
+ ],
+ "wu-tugu": [
+  "It's so hot, wearing rattan armor makes me sweat buckets.",
+  "Everyone's eating ice in the shade while I patrol under the blazing sun."
+ ],
+ "xi-zhi-cai": [
+  "This heat makes me dizzy. Let's have some cold soup before business.",
+  "The cicadas are loud tonight. I'm up again, going over the maps."
+ ],
+ "xiahou-dun": [
+  "It's so hot my armor feels like a steamer. Even my good eye is sweating.",
+  "Summer mosquitoes are everywhere. One wave of my fan and they're gone."
+ ],
+ "xiahou-ling-nv": [
+  "It's so hot I can't even hold my needle. I've thrown every window open.",
+  "I saved you a bowl of mung bean soup chilled in the well. Drink it while it's cool."
+ ],
+ "xiahou-shi": [
+  "It's so hot, so I cook mung bean soup every day. Whoever drinks it calls me a good wife.",
+  "Mosquitoes are everywhere in summer, so I shut the windows tight to keep bites away."
+ ],
+ "xiahou-yuan": [
+  "The sun's brutal, drink plenty of water before we march, don't keel over.",
+  "Evenings outside camp are cooler than sweating in the tent."
+ ],
+ "xiao-qiao": [
+  "It's too hot, so I'd rather sit by the pavilion with a cold bowl of mung bean soup.",
+  "The cicadas are so loud, so I hung bamboo blinds by the window. Much quieter now."
+ ],
+ "xin-xian-ying": [
+  "It's too hot to rush around, so I'll think things through indoors.",
+  "Chilled watermelon is best, but eat it slowly or your stomach will protest."
+ ],
+ "xu-huang": [
+  "This heat makes my armor feel like an oven.",
+  "Marching in summer means carrying extra water. Don't wait until you're thirsty."
+ ],
+ "xu-sheng": [
+  "Summer sun is brutal, so I moved the big pot under the trees for mung bean soup.",
+  "Afternoon heat's killing me. I just dumped a bucket of well water over my head."
+ ],
+ "xu-shi": [
+  "It's too hot! I've asked the kitchen to make extra mung bean soup for everyone.",
+  "Cicadas buzz all afternoon. I'm sorting the household accounts under the shade, rather cool."
+ ],
+ "xu-shu": [
+  "It's too hot to even wipe my sword. I just want to lie down and cool off.",
+  "Watermelon tastes best chilled. If you want some, I won't fight you for it."
+ ],
+ "xu-zhu": [
+  "It's too hot, so I took off my armor and stood in the river.",
+  "Cut the melon, ate two slices, and I'm already wanting another."
+ ],
+ "xue-zong": [
+  "It's too hot to sit still, so I'll argue under the shade trees.",
+  "I cut the melon, eat half, then save the rest for reasoning."
+ ],
+ "xun-you": [
+  "It's too hot out, so I'd rather think things through in the cool shade.",
+  "Chilled watermelon hits the spot. Want a slice too?"
+ ],
+ "xun-yu": [
+  "It's too hot to sit still, I keep dreaming of a bowl of cold mung bean soup.",
+  "Even the ink dries too fast in this heat, so I have to wait longer between strokes."
+ ],
+ "yan-liang": [
+  "It's so hot my armor feels like a steamer, so I'm taking a layer off to breathe.",
+  "Summer thirst is brutal, so draw extra buckets from the well before the men start shouting."
+ ],
+ "yang-hui-yu": [
+  "It's too hot, so I had the curtains drawn. Keeping the room cool keeps everyone calm.",
+  "Chilled watermelon is served now. Everyone goes quiet eating it, and that's just fine by me."
+ ],
+ "yang-yi": [
+  "It's so muggy in here, I'm sweating over the ledgers and can barely hold my brush.",
+  "Granaries get damp this season. I'm running inspections all day, my legs are done."
+ ],
+ "yi-ji": [
+  "This heat is dizzying, so I'll have some cool tea before business.",
+  "It's too hot to talk fast, so let's save the serious talk for later."
+ ],
+ "yin-mo": [
+  "The nights are too stuffy, so I read out on the porch, fanning myself.",
+  "The watermelon's cut, but I'll wait until I finish copying this commentary."
+ ],
+ "yu-fan": [
+  "Summer heat makes everyone lazy. I'd rather sip tea in the shade with my Book of Changes.",
+  "It's scorching out. Tell the servants to fetch more well water so no one gets heatstroke."
+ ],
+ "yu-ji": [
+  "Too hot out, a cup of cool tea beats drawing charms any day.",
+  "Mosquitoes swarm at night, so I burn incense under the eaves."
+ ],
+ "yu-jin": [
+  "It's hot out, so drink some water after drills. Don't push yourself too far.",
+  "Too many mosquitoes at night. I've had the nets sewn tighter so you can rest."
+ ],
+ "yuan-shang": [
+  "It's so hot, I just want to hide somewhere cool with an iced drink.",
+  "Too many mosquitoes at night. Brother, stop bickering and let me sleep."
+ ],
+ "yuan-shao": [
+  "It's so hot the ice in the cooler is almost gone. Have the kitchen send up more iced cream, with honey.",
+  "Touring camp in this heat? Forget it. I'll stay in the hall and catch a breeze until it cools off."
+ ],
+ "yuan-shu": [
+  "It's so hot I don't even want my cloak, just a breeze and a nap.",
+  "Summer watermelon is the best. Who'll bring me another plate?"
+ ],
+ "yuan-tan": [
+  "It's so hot I don't even want to wear armor. Just want shade.",
+  "Cold watermelon is the best. Don't you dare take the last slice."
+ ],
+ "yuan-xi": [
+  "It's brutally hot. I just want cold tea on the porch and no army talk.",
+  "Let the errand boys run around in this heat. I'll stay in the shade."
+ ],
+ "zhang-bao": [
+  "Too hot to move. I took half my armor off, and Mom saw and lectured me.",
+  "Mosquitoes all summer night. I swatted wildly and knocked over the teapot."
+ ],
+ "zhang-bao-enemy": [
+  "It's so hot my straw sandals are sticking to the ground. Anyone got a fan?",
+  "Summer watermelon is the best. I'll save you a slice, but don't fight me for it."
+ ],
+ "zhang-chun-hua": [
+  "It's too hot to think, but I still need to review the grain rolls before I can rest.",
+  "Mosquitoes again. I lit some mugwort and sorted tomorrow's tasks in my head."
+ ],
+ "zhang-fei": [
+  "It's so hot! I'm jumping in the river, shirt off!",
+  "Under this sun, a bowl of cold water is best. Don't steal mine!"
+ ],
+ "zhang-he": [
+  "It's so hot everyone's lazy, so I'd rather redraw my battle maps under a tree.",
+  "Summer afternoons make me drowsy, yet I still have to keep my guard up."
+ ],
+ "zhang-jue": [
+  "It's so hot, standing by the incense burner has me sweating.",
+  "Summer draws crowds, and my slogans catch on when everyone shouts."
+ ],
+ "zhang-liang-enemy": [
+  "It's so hot I don't even want to lift my spear. I'm dumping a bucket of well water on my head.",
+  "Watermelon's cut, I grabbed the biggest slice, and my brothers didn't say a word."
+ ],
+ "zhang-liao": [
+  "Summer heat turns my armor into a steamer, so I'll sharpen blades in the shade.",
+  "A cool night and watermelon with the men is a real treat."
+ ],
+ "zhang-lu": [
+  "It's brutally hot, so I had the boys set up a shade by the water.",
+  "Mosquitoes are bad at night, so I'm burning mugwort. Smoky, but it works."
+ ],
+ "zhang-nan": [
+  "Too hot out. After drills I'm soaked, so I'm jumping in the river to cool off.",
+  "Heat makes everyone lazy. I still make the rounds so the men don't slack off."
+ ],
+ "zhang-xian": [
+  "It's too hot for armor. Let's find some shade and rest for a while.",
+  "On a day like this, chilled mung bean soup beats everything, even war."
+ ],
+ "zhang-xiu": [
+  "It's too hot. I'd rather sit under a tree with cold tea than train.",
+  "Mosquitoes all night. My ears are busier than in any battle."
+ ],
+ "zhang-yi": [
+  "Summer brings bugs, so sprinkle some mugwort in the tents for the lads.",
+  "It's so hot everyone's wilting. Let's pass around cool water tonight."
+ ],
+ "zhang-yi-shu": [
+  "This heat is like a steamer, my armor is killing me.",
+  "A bowl of cold noodles at dusk is bliss, so no drills, let me rest."
+ ],
+ "zhang-zhao": [
+  "Too hot to go out. I'd rather read old scrolls in the shade.",
+  "It's muggy today. Drink plenty of water, don't push yourself."
+ ],
+ "zhao-e": [
+  "It's too hot! I jump straight into the river after training. So refreshing.",
+  "Chilled watermelon hits best. Want to share half of mine?"
+ ],
+ "zhao-fan": [
+  "It's too hot. I'll just sit in the shade and not move much.",
+  "On days like this, a bowl of iced mung bean soup beats any lecture."
+ ],
+ "zhao-yun": [
+  "Too hot out. I'd rather guard from the shade than run around in the sun.",
+  "Drink plenty of water, don't be a hero about it. Everyone staying safe matters most."
+ ],
+ "zhen-ji": [
+  "It's too hot. I had the maids bring chilled plum juice; one sip cools me right down.",
+  "Too stuffy to sleep, so I sit by the window and watch the moon. Such quiet is rare."
+ ],
+ "zhong-hui": [
+  "It's too hot, so I'd rather stay inside and crunch numbers than go out in the sun.",
+  "After noon I just want a bowl of chilled mung bean soup, then I redo tomorrow's plan."
+ ],
+ "zhou-tai": [
+  "Summer's too hot. Armor feels like a steamer, so I'll patrol shirtless.",
+  "Evening breeze. Let's see whose watermelon is sweetest. Loser does dishes."
+ ],
+ "zhou-yu": [
+  "It's so hot, let's grab some chilled mung bean soup.",
+  "In this heat, drills are best done early morning or dusk."
+ ],
+ "zhu-bao": [
+  "Too hot to switch sides today, so I'm cooling off under a tree with tea.",
+  "The heat is brutal. I'll rest in the shade until the wind settles down."
+ ],
+ "zhu-huan": [
+  "It's scorching out. I'd rather sit under a tree with cold water at noon.",
+  "Cicadas keep me up all night, so I might as well get out and drill."
+ ],
+ "zhu-ji": [
+  "It's so hot, I've nearly finished Dad's whole teapot and I'm still thirsty.",
+  "In this heat I'd rather sit by the well with a watermelon than go drill troops."
+ ],
+ "zhu-jun": [
+  "This summer heat is unbearable, I change my clothes twice a day and still sweat.",
+  "Cooling off on the porch in the evening with a fan and an old friend is good enough."
+ ],
+ "zhu-ran": [
+  "The river wind is so dry. Have someone keep a bucket of well water ready.",
+  "When it's hot, don't push yourself. Rest at noon, then check the walls at dusk."
+ ],
+ "zhu-rong": [
+  "Summer heats things up, and I'm the fire god, so I love it.",
+  "Don't push yourself in this heat. Drink water, I don't want anyone fainting."
+ ],
+ "zhu-rong-furen": [
+  "It's so hot! I'm off to the creek early to soak and hunt for big fish.",
+  "The heat's too much indoors, so I'll ride my horse around a few times to cool off."
+ ],
+ "zhu-yi": [
+  "It's so muggy the men hide in the shade, and I have to keep watch.",
+  "I'd kill for a cold soup tonight, but the kitchen's out of it."
+ ],
+ "zhuge-jin": [
+  "It's too hot out, so I'm having a bowl of cold soup in the hall. Nothing beats it.",
+  "Everyone drink plenty of water today. Don't push yourself too hard out in the sun."
+ ],
+ "zhuge-ke": [
+  "It's hot as a steamer today. Anyone who calls me long-winded can cool off first.",
+  "Summer's the best time to argue. Everyone's too worn out to fight me, so I win."
+ ],
+ "zhuge-liang": [
+  "When the heat builds up, I fan myself and think things through.",
+  "If there's a breeze at night, I'll stay up a bit with my war manuals."
+ ],
+ "zuo-ci": [
+  "It's too hot to do anything. I'd rather nap under a tree and not be disturbed.",
+  "Summer nights, a fan, and stars. Maybe a small trick for passing children."
+ ],
+ "bao-san-niang": [
+  "It's so hot! I keep dragging Guan Xing to the river to splash. He says I'm a fish, I say he's a rock.",
+  "Summer nights back home have loads of mosquitoes. I roast dried fish in the yard. Want a bite?"
+ ],
+ "chen-dao": [
+  "It's too hot, and armor gets stuffy. I don't know how the General stands it.",
+  "Muggy day. I'll wash up at the river and check the troops aren't slacking."
+ ],
+ "fa-zheng": [
+  "It's too hot. I'm lying in the shade and nobody bother me.",
+  "Nothing beats an iced drink in this weather. I'll get one in a bit."
+ ],
+ "ma-liang": [
+  "It's so hot my fan's about to break, and I still can't think of a good idea.",
+  "Cooled off in the yard listening to cicadas until I dozed off. Now the mosquitoes are lined up for me."
+ ],
+ "pan-jun": [
+  "It's hot, so I'll take a quick cool drink, then back to the ledgers.",
+  "Whenever it's warm, folks come asking for favors. Same answer: by the rules."
+ ],
+ "sun-hao": [
+  "It's sweltering. Bring me iced fruit somewhere cool, quick.",
+  "These cicadas are deafening. Catch every last one and see who dares to sing!"
+ ]
+}

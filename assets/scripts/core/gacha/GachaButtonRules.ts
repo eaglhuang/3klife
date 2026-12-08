@@ -91,8 +91,8 @@ export function checkGachaAffordable(
 
 /**
  * 池價格以抽卡規則實際扣的為準（只改顯示，不改規則）：
- * 紅顏池設定為靈玉計價（FEM-03，gacha-config 的 currencyType=gem）時，beautyPoolRule 實際扣靈玉 singlePullCost × 抽數，
- * 畫面不能再寫「召喚券 1／10」。
+ * 紅顏池若設為靈玉計價（gacha-config 的 currencyType=gem）時，beautyPoolRule 實際扣靈玉 singlePullCost × 抽數，
+ * 畫面要跟著改寫成靈玉。目前紅顏池為召喚券計價（12/08 裁決），此分支不會觸發。
  */
 export function syncMainPoolCosts(pools: readonly GachaMainPoolConfig[], configs: readonly GachaConfig[] | null | undefined): GachaMainPoolConfig[] {
     return pools.map((pool) => {

@@ -6,6 +6,7 @@
   "sameGeneralCooldownMs": 1800000,
   "seasonCap": 3,
   "minSkillLevel": 3,
+  "triggerChance": 0.3,
   "rareRarities": [
     "rare",
     "legendary"
