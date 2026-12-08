@@ -15,7 +15,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *   5. 派不出去的卡（軍勢、糧草、條件不足）灰態，右上角掛紅色缺口徽章（數字），卡名維持可讀；點擊仍可查看資訊
  */
 import { _decorator, Button, Canvas, Color, EventTouch, Graphics, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
-import { designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
+import { BATTLE_HIT_MIN_PX, designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
@@ -1032,7 +1032,8 @@ export class TigerTallyComposite extends CompositePanel {
         // 卡比例鎖 287:142：寬度不小於列寬下限（窄視窗），高度由寬換算（PROG-2-10881）；再撐觸控下限
         const w = Math.max(ui.width, TALLY_COLUMN_MIN_WIDTH);
         const h = tallyCardHeightFor(w);
-        ui.setContentSize(enforceTouchMinDesign(w, scale), enforceTouchMinDesign(h, scale));
+        // 熱區下限 48 螢幕 px（PROG-2-11210，統一戰場小螢幕門檻）
+        ui.setContentSize(enforceTouchMinDesign(w, scale, BATTLE_HIT_MIN_PX), enforceTouchMinDesign(h, scale, BATTLE_HIT_MIN_PX));
     }
 
     private _fitToCard(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, extra = 1): void {

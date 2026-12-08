@@ -29,6 +29,12 @@ const COMMAND_ROOT_NAME = 'ActionCommandRoot';
 const CARD_NODE = 'SupportCard';
 const READY_RING_COLOR = '#FFE088';
 
+/** 空槽觸控熱區子節點名稱（PROG-2-11210） */
+const SLOT_TOUCH_HIT = 'TouchHit';
+
+/** 透明熱區的觸控監聽：空函式，讓節點可被命中；事件冒泡到 root */
+function passTouch(): void {}
+
 interface SlotUi {
     root: Node;
     bg: Graphics;
@@ -265,9 +271,32 @@ export class BattleSupportRowComposite extends Component {
             const rect = layout.slots[i];
             slot.root.setPosition(rect.x, rect.y, 0);
             slot.root.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
+            this._syncSlotHit(slot.root, rect, unitsPerPx);
         });
         this._render();
         if (this._openRole) this._renderCard();
+    }
+
+    /**
+     * 空槽收成小圖示（寬 emptySlotPx 螢幕 px，預設 44）時，點擊熱區補到 48 螢幕 px。
+     * 做法是透明子節點 TouchHit（不畫圖、不改 root 尺寸，視覺與版面不變）；觸控事件冒泡回 root。PROG-2-11210
+     */
+    private _syncSlotHit(root: Node, rect: SupportRect, unitsPerPx: number): void {
+        let hit = root.getChildByName(SLOT_TOUCH_HIT);
+        const w = battleHitSize(rect.width, unitsPerPx);
+        const h = battleHitSize(rect.height, unitsPerPx);
+        const needed = w > rect.width + 1e-6 || h > rect.height + 1e-6;
+        if (!needed) { if (hit) hit.active = false; return; }
+        if (!hit) {
+            hit = new Node(SLOT_TOUCH_HIT);
+            hit.layer = root.layer;
+            root.addChild(hit);
+            hit.addComponent(UITransform);
+            hit.on(Node.EventType.TOUCH_END, passTouch);
+        }
+        hit.active = true;
+        hit.getComponent(UITransform)!.setContentSize(w, h);
+        hit.setPosition(rect.width / 2, rect.height / 2, 0);
     }
 
     // ── 繪製 ──────────────────────────────────────────────────────────────
@@ -580,7 +609,8 @@ export class BattleSupportRowComposite extends Component {
         card.body.node.setPosition(pad, bodyTop, 0);
         // 關閉鈕（右上）
         const cs = 26 * s;
-        card.close.getComponent(UITransform)!.setContentSize(cs * 1.6, cs * 1.6);
+        // 熱區至少 48 螢幕 px（PROG-2-11210）；字形仍照 cs 繪製
+        card.close.getComponent(UITransform)!.setContentSize(battleHitSize(cs * 1.6, u), battleHitSize(cs * 1.6, u));
         card.close.setPosition(rect.width - cs * 0.9, rect.height - cs * 0.9, 0);
         const glyph = card.close.getChildByName('Glyph')!.getComponent(Label)!;
         glyph.fontSize = cs; glyph.lineHeight = cs; glyph.color = hex('#F2E6C8');

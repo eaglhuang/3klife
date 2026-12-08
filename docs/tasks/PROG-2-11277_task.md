@@ -1,0 +1,37 @@
+---
+doc_id: doc_task_4268
+id: PROG-2-11277
+title: 812x375 戰場剩餘小於 48px 觸控區補熱區（支援卡關閉鈕、空槽、虎符卡）
+status: in-progress
+owner: ClaudeCode_claude-opus-5-5
+created_by_agent: ClaudeCode_claude-opus-5-5
+started_by_agent: ClaudeCode_claude-opus-5-5
+started_at: 2026-12-09T00:00:00+08:00
+---
+
+# PROG-2-11277 812x375 戰場剩餘觸控區（堆疊於 PROG-2-11210 草稿 #3483）
+
+## 來源
+- `side-session-notes/local_8bc3c992-b413-4577-892e-d200a7c5a80d/night-1208/touch-remaining.md`（1208 夜間唯讀稽核）。
+
+## 範圍
+- `BattleSupportRowComposite.ts`：支援卡關閉鈕 CardClose 熱區至少 48 螢幕 px（字形不變）；收合空槽補透明熱區子節點 TouchHit 到 48 螢幕 px。
+- `TigerTallyComposite.ts`：虎符卡觸控下限由 44 改用 `BATTLE_HIT_MIN_PX`（48）。
+- `tests/BattleHit48.test.ts`：新增空槽、關閉鈕、虎符卡下限純函式測試。
+
+## 不做
+- 虎符詳情面板（BtnCloseSpiritCardDetail、ActionRow 按鈕）：程式綁定與戰場顯示待確認，未動。
+- `TouchTargetMin.ts` 的 44 常數不動（只在虎符卡呼叫端改用 48）。
+- 奧義選擇小窗、單挑、引導等由草稿涵蓋者不重做。
+
+## 限制
+- 堆疊於 `touch-b-1208`（#3483）之上，PR base 設該分支。
+- 尺寸為推算，未實機量測與未實機看畫面。
+
+## 驗收
+- `npx tsc -p tsconfig.test.json --noEmit` 0 錯。
+- `tests/run-cli.ts` 全部通過。
+- `compute-gate.js --profile standard` 通過。
+
+## notes
+- 狀態: in-progress。

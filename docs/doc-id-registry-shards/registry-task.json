@@ -19954,5 +19954,11 @@
     "path": "docs/tasks/PROG-2-11210_task.md",
     "title": "PROG-2-11210 812x375 戰場觸控熱區（支援卡啟用鈕、敵方軍師 chip）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4268",
+    "path": "docs/tasks/PROG-2-11277_task.md",
+    "title": "PROG-2-11277 812x375 戰場剩餘觸控區（堆疊於 PROG-2-11210 草稿 #3483）",
+    "category": "task"
   }
 ]

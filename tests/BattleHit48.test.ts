@@ -2,7 +2,7 @@
  * BattleHit48 — 812x375 支援卡啟用鈕與敵方軍師 chip 熱區 48px（PROG-2-11210）
  */
 import { TestSuite, assert } from './TestRunner';
-import { BATTLE_HIT_MIN_PX, battleHitSize, enemyChipExtraHit } from '../assets/scripts/ui/core/TouchTargetMin';
+import { BATTLE_HIT_MIN_PX, battleHitSize, enemyChipExtraHit, enforceTouchMinDesign } from '../assets/scripts/ui/core/TouchTargetMin';
 import { DEFAULT_BATTLE_SUPPORT_ROW as CFG } from '../assets/scripts/core/systems/BattleSupportRow';
 
 export function createBattleHit48Suite(): TestSuite {
@@ -35,6 +35,25 @@ export function createBattleHit48Suite(): TestSuite {
     suite.test('大螢幕或會重疊的比例（16:9 手機）不加熱區', () => {
         assert.equals(null, enemyChipExtraHit(1920, 1, chip));
         assert.equals(null, enemyChipExtraHit(1920, 375 / 1080, chip));
+    });
+
+    suite.test('空槽收合寬 44 螢幕 px：熱區補到 48；已夠寬的槽不放大', () => {
+        const u = 1 / scale;
+        assert.equals(true, battleHitSize(44 * u, u) * scale >= BATTLE_HIT_MIN_PX - 1e-9);
+        assert.equals(200, battleHitSize(200, u));
+    });
+
+    suite.test('支援卡關閉鈕：字形 cs 很小時熱區仍至少 48 螢幕 px', () => {
+        const u = 1 / scale;
+        const cs = 26 * u; // fit=1 時 cs = 26 * u（設計單位）；1.6 倍後約 41.6 螢幕 px，低於 48
+        assert.equals(true, cs * 1.6 * scale < BATTLE_HIT_MIN_PX);
+        assert.equals(true, battleHitSize(cs * 1.6, u) * scale >= BATTLE_HIT_MIN_PX - 1e-9);
+    });
+
+    suite.test('虎符卡觸控下限改 48 螢幕 px：812x375 撐到 48 而非 44', () => {
+        const w = enforceTouchMinDesign(224, scale, BATTLE_HIT_MIN_PX);
+        assert.equals(true, w * scale >= BATTLE_HIT_MIN_PX - 1e-9);
+        assert.equals(1000, enforceTouchMinDesign(1000, 1, BATTLE_HIT_MIN_PX));
     });
 
     return suite;
