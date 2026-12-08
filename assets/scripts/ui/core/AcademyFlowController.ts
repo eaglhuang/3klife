@@ -490,6 +490,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             worldSeed: this._worldSeed, clanUuid: this._deps.clanUuid(), childId: child.id, academyId: AcademyId.YINGCHUAN,
             admissionTurn: this._deps.admissionTurn(), controlMode: this._controlMode,
             initialStats: { str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 },
+            // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
+            childAge: Math.floor(child.age ?? 0),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
@@ -567,7 +569,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const host = this._interruptHost;
         if (!host) return;
         const snap = this._snapshot();
-        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt) {
+        // 季事件、校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主，否則彈窗會顯示空白並誤送第一個選項
+        const sessionEvent = snap?.pendingInterrupt === 'SEASON_EVENT' || snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;
             return;
@@ -716,6 +720,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (snap?.pendingInterrupt === 'SEASON_EVENT') {
             await this.resolveInterrupt(option);
+            return;
+        }
+        // 校內事件（PROG-2-11179）：選項 id 是事件表的 id，A／B 依序對應第 1／第 2 個選項
+        if (snap?.pendingInterrupt === 'SCHOOL_EVENT') {
+            await this.resolveInterrupt(option === 'A' ? snap.interruptOptions[0] : snap.interruptOptions[1]);
             return;
         }
         await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: `EVENT:${option}` });

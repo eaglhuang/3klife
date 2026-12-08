@@ -11,6 +11,15 @@ import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
+
+/** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
+const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
+
+/** 校內事件的標題、說明與選項取事件表的 zh-TW 欄位（事件表目前只有繁中文字） */
+function zhTwText(map: Readonly<Record<string, string>>): string {
+    return map['zh-TW'] ?? Object.values(map)[0] ?? '';
+}
 
 export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.title_enroll": "學府入學",
@@ -469,10 +478,21 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const seasonDef = s.pendingInterrupt === 'SEASON_EVENT'
         ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
         : undefined;
-    if (seasonDef) {
+    // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
+    const schoolDef = s.pendingInterrupt === 'SCHOOL_EVENT'
+        ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
+        : undefined;
+    if (schoolDef) {
+        texts.acGimmickTitle = zhTwText(schoolDef.title);
+        texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
+        texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
+        texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
+    } else if (seasonDef) {
         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
         texts.acEventALabel = seasonEventText(lookup, seasonDef.id, 'a');
         texts.acEventBLabel = seasonEventText(lookup, seasonDef.id, 'b');
+    }
+    if (seasonDef || schoolDef) {
         actives.acGimmickBox = true;
         actives.acInterruptBox = false;
         actives.btnAcEventA = true;

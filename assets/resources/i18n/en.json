@@ -1231,6 +1231,7 @@
   "ui.academy.flow.int.kind.RESONANCE": "Major resonance",
   "ui.academy.flow.int.kind.GRADUATION": "Graduation",
   "ui.academy.flow.int.kind.SEASON_EVENT": "Seasonal event",
+  "ui.academy.school_event.hint": "School event (choose one; the choice settles right away)",
   "ui.academy.flow.int.season_note": "{0} (choose one; the selected option is applied right away, default: \"{1}\")",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "Study Group with Classmates",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "Join the study group",

@@ -1221,6 +1221,7 @@
   "ui.academy.flow.int.kind.RESONANCE": "大共鳴",
   "ui.academy.flow.int.kind.GRADUATION": "卒業確認",
   "ui.academy.flow.int.kind.SEASON_EVENT": "季節イベント",
+  "ui.academy.school_event.hint": "校内イベント（どちらかを選んでください。選んだ選択肢はすぐに反映されます）",
   "ui.academy.flow.int.season_note": "{0}（二択：選んだ選択肢をすぐ反映。デフォルトは「{1}」）",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "同窓の勉強会",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "勉強会に参加する",

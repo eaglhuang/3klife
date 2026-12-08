@@ -1231,6 +1231,7 @@
   "ui.academy.flow.int.kind.RESONANCE": "重大共鸣",
   "ui.academy.flow.int.kind.GRADUATION": "结业确认",
   "ui.academy.flow.int.kind.SEASON_EVENT": "季事件",
+  "ui.academy.school_event.hint": "校内事件（请二选一，选定的选项即时结算）",
   "ui.academy.flow.int.season_note": "{0}（请二选一，选定的选项即时结算；预设为「{1}」）",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "同窗读书会",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "加入读书会",

@@ -1233,6 +1233,7 @@
   "ui.academy.flow.int.kind.RESONANCE": "重大共鳴",
   "ui.academy.flow.int.kind.GRADUATION": "結業確認",
   "ui.academy.flow.int.kind.SEASON_EVENT": "季事件",
+  "ui.academy.school_event.hint": "校內事件（請二選一，選定的選項即時結算）",
   "ui.academy.flow.int.season_note": "{0}（請二選一，選定的選項即時結算；預設為「{1}」）",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.title": "同窗讀書會",
   "ui.academy.flow.season.SE_STUDY_CIRCLE.a": "加入讀書會",
