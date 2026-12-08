@@ -19878,6 +19878,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_4046",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11131.md",
+    "title": "[PROG-2-11131] 學府季隨機事件補測試（權重分布／屬性與心情上下限／舊存檔相容）",
+    "category": "task"
+  },
+  {
     "id": "doc_task_4049",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
     "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
@@ -19890,6 +19896,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_4064",
+    "path": "docs/tasks/PROG-2-11142_task.md",
+    "title": "PROG-2-11142 台詞中台離線退避與本機心情台詞",
+    "category": "task"
+  },
+  {
     "id": "doc_task_4088",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11124.md",
     "title": "[PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」",
@@ -19899,6 +19911,18 @@
     "id": "doc_task_4091",
     "path": "docs/tasks/PROG-2-11128_task.md",
     "title": "PROG-2-11128 戰場特效參數重用",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4094",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11137.md",
+    "title": "[PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4101",
+    "path": "docs/tasks/PROG-2-11130_task.md",
+    "title": "PROG-2-11130 戰場載入期間輸入閘門",
     "category": "task"
   }
 ]
