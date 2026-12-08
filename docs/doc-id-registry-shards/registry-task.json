@@ -19896,6 +19896,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_3905",
+    "path": "docs/tasks/PROG-2-11030_task.md",
+    "title": "PROG-2-11030 雜貨鋪出售面板空狀態白話引導",
+    "category": "task"
+  },
+  {
     "id": "doc_task_3906",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10926.md",
     "title": "[PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動）",
@@ -20172,15 +20178,6 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4076",
-    "path": "docs/tasks/PROG-2-11041_task.md",
-    "title": "PROG-2-11041 玩家文字審查",
-    "id": "doc_task_4090",
-    "path": "docs/tasks/PROG-2-11141_task.md",
-    "title": "PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise）",
-    "category": "task"
-  },
-  {
     "id": "doc_task_4060",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11145.md",
     "title": "[PROG-2-11145] 生活圈接線補件",
@@ -20196,6 +20193,246 @@
     "id": "doc_task_4066",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11154.md",
     "title": "[PROG-2-11154] 雜貨鋪小玩法結果頁：品項明細、連擊與每日首次加成",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4076",
+    "path": "docs/tasks/PROG-2-11041_task.md",
+    "title": "PROG-2-11041 玩家文字審查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4090",
+    "path": "docs/tasks/PROG-2-11141_task.md",
+    "title": "PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4127",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11164.md",
+    "title": "PROG-2-11164 修 int-1207 閘門失敗（meta 與模組邊界）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4128",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4129",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10931.md",
+    "title": "問題",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4130",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10952.md",
+    "title": "[PROG-2-10952] 生活經濟整季端到端守恆測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4131",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10970.md",
+    "title": "[PROG-2-10970] 雜貨鋪銀兩／府庫黃金換算與裁決落規格",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4132",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10979.md",
+    "title": "[PROG-2-10979] 食物成品換糧草接上黃金換糧匯率（GoldGrainRate 接線）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4133",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10988.md",
+    "title": "PROG-2-10988 生活圈版面審查未修風險",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4134",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10992.md",
+    "title": "[PROG-2-10992] 生活技能插圖缺圖備援（純函式）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4135",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11002.md",
+    "title": "[PROG-2-11002] 舊存檔 NPC 殘金季末轉入府庫：驗證與補強",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4136",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
+    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4137",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
+    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4138",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4139",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11018.md",
+    "title": "[PROG-2-11018] 生活圈場景府庫條（黃金／銀兩即時顯示）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4140",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11021.md",
+    "title": "[PROG-2-11021] 新手首年進度提示與上鎖原因",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4141",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4142",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4143",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
+    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4144",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11028.md",
+    "title": "[PROG-2-11028] 新手首年進度精簡條與上鎖原因接線",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4145",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11058.md",
+    "title": "[PROG-2-11058] 貨幣用語修正：任務金 → 黃金、賞銀 → 銀兩",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4146",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11087.md",
+    "title": "[PROG-2-11087] 金銀換算比率參數化（silverPerGold 注入開機讀取）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4147",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11138.md",
+    "title": "PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4148",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11139.md",
+    "title": "[PROG-2-11139] 新手前 20 分鐘缺口：首年目標可點、0/6 開局可見、首次欠薪說明",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4149",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11148.md",
+    "title": "[PROG-2-11148] 高等級生活技能四類好處接進練習面板",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4150",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11149.md",
+    "title": "[PROG-2-11149] i18n 分檔載入器與缺字清掃",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4151",
+    "path": "docs/tasks/PROG-2-10934_task.md",
+    "title": "PROG-2-10934 試玩版網頁建置一鍵腳本",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4152",
+    "path": "docs/tasks/PROG-2-10943_task.md",
+    "title": "PROG-2-10943 欠薪徽章接上大廳府庫條；生活鈕註解修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4153",
+    "path": "docs/tasks/PROG-2-10959_task.md",
+    "title": "PROG-2-10959 生活經濟實作對照表同步",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4154",
+    "path": "docs/tasks/PROG-2-10961_task.md",
+    "title": "PROG-2-10961 int-1207 第四輪整合",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4155",
+    "path": "docs/tasks/PROG-2-10969_task.md",
+    "title": "PROG-2-10969 欠薪徽章彙總模式",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4156",
+    "path": "docs/tasks/PROG-2-10974_task.md",
+    "title": "PROG-2-10974 實跑腳本關閉季報與季末小報",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4157",
+    "path": "docs/tasks/PROG-2-10984_task.md",
+    "title": "PROG-2-10984 生活圈新介面版面審查",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4158",
+    "path": "docs/tasks/PROG-2-10986_task.md",
+    "title": "PROG-2-10986 i18n 重複鍵掃描與清除（ui.guide.name）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4159",
+    "path": "docs/tasks/PROG-2-10996_task.md",
+    "title": "PROG-2-10996 新手缺口小修四項",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4160",
+    "path": "docs/tasks/PROG-2-11000_task.md",
+    "title": "PROG-2-11000 換季彈窗統一佇列",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4161",
+    "path": "docs/tasks/PROG-2-11004_task.md",
+    "title": "PROG-2-11004 打贏首戰回大廳後入口仍上鎖",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4162",
+    "path": "docs/tasks/PROG-2-11020_task.md",
+    "title": "PROG-2-11020 換季彈窗佇列接線（前段）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4163",
+    "path": "docs/tasks/PROG-2-11050_task.md",
+    "title": "PROG-2-11050 測試工具發放生活成品",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4164",
+    "path": "docs/tasks/PROG-2-11062_task.md",
+    "title": "PROG-2-11062 略過全部鈕被蓋住",
     "category": "task"
   }
 ]
