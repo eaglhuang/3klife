@@ -19854,7 +19854,19 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4043",
+    "id": "doc_task_4042",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11072.md",
+    "title": "[PROG-2-11072] 小兵攻擊差異化（程式端）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4045",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11073.md",
+    "title": "[PROG-2-11073] 戰場手感實跑打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4056",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11111.md",
     "title": "[PROG-2-11111] 戰場玩家可見文字 i18n 第六批",
     "category": "task"

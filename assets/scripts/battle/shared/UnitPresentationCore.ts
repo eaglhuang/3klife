@@ -49,13 +49,14 @@ export class UnitPresentationCore {
     this.foot = { ...start };
     this.facing = facing;
   }
-  public play(action: UnitAction, clip?: ActionClip): void {
+  /** animationSpeed：這一次動作的動畫倍率（連弩連發加快、重砸放慢，PROG-2-11072）；播完回待機時自動還原 1。 */
+  public play(action: UnitAction, clip?: ActionClip, animationSpeed = 1): void {
     this.clipOverride = clip ? { action, clip } : null;
     this.action = action;
     this.elapsed = 0;
     this.target = null;
     this.facingAfterRetreat = null;
-    this.animationSpeed = 1;
+    this.animationSpeed = Number.isFinite(animationSpeed) && animationSpeed > 0 ? animationSpeed : 1;
     this.revision++;
   }
   public moveTo(target: FootPoint, retreat = false, minimumSpeedMultiplier = this.config.speedMultiplier): void {
@@ -111,7 +112,7 @@ export class UnitPresentationCore {
     } else if (this.action !== 'fall') {
       this.elapsed += dt;
       const clip = this.currentClip();
-      if (!clip.loop && this.elapsed >= clip.duration) { this.action = 'idle'; this.revision++; }
+      if (!clip.loop && this.elapsed >= clip.duration) { this.action = 'idle'; this.animationSpeed = 1; this.revision++; }
     }
     return this.snapshot();
   }
