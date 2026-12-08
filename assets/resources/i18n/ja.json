@@ -4223,6 +4223,7 @@
   "lineage.tree.empty": "未拝師",
   "lineage.tree.predecessorUnknown": "前身不明",
   "lineage.tree.pickHint": "師の手動選択はまだ開放されていません。決まっている師を表示します。",
+  "lineage.tree.unlockHint": "開蒙の拝師後に解放：二人の伝承師がここに表示されます。",
   "lineage.tree.spousePair": "夫婦伝承の加成",
   "lineage.tree.title.shifu": "師父",
   "lineage.tree.title.famous": "名師",

@@ -60,7 +60,7 @@ export interface LineageHouseViewModel {
 }
 
 function genderOf(value: string | null | undefined): 'male' | 'female' {
-    return value === 'female' ? 'female' : 'male';
+    return value === 'female' || value === '女' ? 'female' : 'male';
 }
 
 function personOf(input: LineageHousePersonInput | null | undefined): LineageHousePersonView | null {
@@ -221,6 +221,6 @@ export function lineageHouseInputForGeneral(
         addCoParent(entry.motherId);
     }
     for (const member of own) (member.parentIds ?? []).forEach(addCoParent);
-    const spouses: LineageHouseFamilyMember[] = [...coParents].map((personId) => ({ personId, kind: 'spouse' }));
+    const spouses: LineageHouseFamilyMember[] = Array.from(coParents).map((personId) => ({ personId, kind: 'spouse' }));
     return lineageHouseInputFromRoster(selfId, roster, [...spouses, ...own]);
 }

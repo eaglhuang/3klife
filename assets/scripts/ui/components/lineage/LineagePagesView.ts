@@ -12,7 +12,7 @@
 import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
-import type { LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
+import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC } from './LineageTreeCellLayout';
 import {
@@ -59,6 +59,19 @@ interface PagesState {
 }
 
 const STATES = new WeakMap<Node, PagesState>();
+
+/** 讀名冊與開蒙紀錄組傳承頁；沒開蒙過就只有本人一格 */
+export function lineageTreeViewModelFor(general: { id: string; name: string; gender?: string | null }): LineageTreePageViewModel {
+    const session = services().session;
+    const slice = session.lineage;
+    return buildLineageTreePageViewModel(lineageTreeInputFromGeneral(general, {
+        kaimengRecord: slice.kaimeng[general.id],
+        lookupPerson: (id) => {
+            const person = session.roster.find((g) => g.id === id);
+            return person ? { id, name: person.name, gender: person.gender ?? null, taughtCount: slice.teachLifetime[id] } : null;
+        },
+    }));
+}
 
 /** 讀名冊與家族登記表組道場頁；本人不在名冊時只畫本人、其餘走空狀態 */
 export function lineageHouseViewModelFor(generalId: string, fallbackName: string): LineageHouseViewModel {
@@ -161,7 +174,8 @@ function render(root: Node): void {
         paintLineageTreePage(treeBody, treeVm, translate);
         const { x, y } = lineageCellCenter(0.5, HINT_Y, width, bodyH);
         const hint = lineageLabel(treeBody, 'PickHint', x, y, width * (1 - LINEAGE_LEFT_RESERVE_FRAC), bodyH * 0.06, Math.round(bodyH * 0.026), TEXT_OFF);
-        hint.string = treeVm.pickHint ? formatLineageText(treeVm.pickHint, translate) : '';
+        const hintText = treeVm.unlockHint ?? treeVm.pickHint;
+        hint.string = hintText ? formatLineageText(hintText, translate) : '';
     } else {
         paintHousePage(root, houseBody, state);
     }

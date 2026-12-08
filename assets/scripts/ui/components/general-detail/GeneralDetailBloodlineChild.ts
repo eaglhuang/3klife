@@ -17,8 +17,7 @@ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { mask, formatGene } from './GeneralDetailFormatters';
 import { hiddenFactorLine } from '../../core/HiddenFactorText';
 import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
-import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral } from '../../../core/systems/LineageTreePageModel';
-import { lineageHouseViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
+import { lineageHouseViewModelFor, lineageTreeViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
 import { factorDetailVisible } from '../../../core/systems/FamilyMilestone';
@@ -129,7 +128,7 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
     private _paintLineagePages(cfg: GeneralConfig): void {
         if (!this._pagesHost) return;
         paintLineagePages(this._pagesHost, {
-            treeVm: buildLineageTreePageViewModel(lineageTreeInputFromGeneral(cfg)),
+            treeVm: lineageTreeViewModelFor(cfg),
             houseVm: lineageHouseViewModelFor(cfg.id, cfg.name),
             translate: (key) => this.t(key),
         });

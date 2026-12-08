@@ -4287,6 +4287,7 @@
   "lineage.tree.empty": "Not yet apprenticed",
   "lineage.tree.predecessorUnknown": "Predecessor unknown",
   "lineage.tree.pickHint": "Choosing mentors by hand is not open yet; showing the mentors already set.",
+  "lineage.tree.unlockHint": "Unlocks after the first-lesson ceremony: your two mentors will appear here.",
   "lineage.tree.spousePair": "Spouse pair bonus",
   "lineage.tree.title.shifu": "Master",
   "lineage.tree.title.famous": "Famous Teacher",

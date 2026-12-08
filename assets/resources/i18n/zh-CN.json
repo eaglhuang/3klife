@@ -4287,6 +4287,7 @@
   "lineage.tree.empty": "尚未拜师",
   "lineage.tree.predecessorUnknown": "前辈未知",
   "lineage.tree.pickHint": "拜师人选尚未开放手动挑选，暂以已定的传承师显示。",
+  "lineage.tree.unlockHint": "开蒙拜师后解锁：届时这里会列出两位传承师。",
   "lineage.tree.spousePair": "夫妻传承加成",
   "lineage.tree.title.shifu": "师父",
   "lineage.tree.title.famous": "名师",
