@@ -71,10 +71,10 @@ export function createLifeSkillHighPerksSuite(): TestSuite {
         assert.equals(0, Object.keys(p.battle.values).length, '0 星無戰場效果');
     });
 
-    suite.test('非 legacy 技能：效果為空物件時內政與戰場皆為空，怪癖池取自目錄', () => {
+    suite.test('非 legacy 技能：生活效果取自目錄、戰場效果暫空，怪癖池取自目錄', () => {
         const p = resolveLifeSkillHighPerks('weaving', 4, 3)!;
-        assert.equals(0, Object.keys(p.domestic.values).length, '織布生活效果為空');
-        assert.equals(0, Object.keys(p.battle.values).length, '織布戰場效果為空');
+        assert.equals(1, Object.keys(p.domestic.values).length, '織布生活效果一項（目錄）');
+        assert.equals(0, Object.keys(p.battle.values).length, '織布戰場效果暫空（待戰場專家）');
         assert.equals(1, p.personality.quirkPool.length, '織布怪癖池 1 項');
         assert.equals('weave_count', p.personality.quirkPool[0].id, '怪癖 id');
     });

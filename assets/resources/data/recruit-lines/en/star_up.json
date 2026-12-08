@@ -1,0 +1,942 @@
+{
+  "ahui-nan": [
+    "Heh, a bit stronger. My blade feels smoother now.",
+    "I felt that breakthrough. Next time I lead the charge."
+  ],
+  "bao-san-niang": [
+    "Ha! My blade feels even sharper now. Not bad, you've got an eye for talent.",
+    "Few more fights and I might master a new move. Just you wait!"
+  ],
+  "bian-fu-ren": [
+    "Hmph, not bad. My judgment of you was right.",
+    "One more step and I can keep things steady for you."
+  ],
+  "bu-lian-shi": [
+    "Oh my, I've improved again. I'm quite pleased.",
+    "A bit more practice and everyone will be won over."
+  ],
+  "bu-zhi": [
+    "Steady step forward. I'll be more confident handling what comes next.",
+    "Turns out growing melons also works for climbing the ranks."
+  ],
+  "cai-shi": [
+    "Another step up. My judgment clearly hasn't slipped.",
+    "This improvement suits the work I've been handling for you."
+  ],
+  "cai-yan": [
+    "I'm a little sharper now, and my playing feels steadier.",
+    "This experience adds weight, and I'll walk the road with more confidence."
+  ],
+  "cao-ang": [
+    "Getting a bit stronger, thanks to everyone's help.",
+    "Now I can lend a bit more of a hand. Feels good."
+  ],
+  "cao-cao": [
+    "Ha! Another step up. Even I'm impressed this time.",
+    "Stronger and sharper now. Leave the steering to me."
+  ],
+  "cao-hong": [
+    "Ha! My skills just got a whole lot sharper.",
+    "Some progress. Now I'll manage everything even more carefully."
+  ],
+  "cao-hua": [
+    "Growing a little more, and I feel steadier for it.",
+    "Thanks for watching over me. I'll keep this calm close."
+  ],
+  "cao-jie": [
+    "Hmph, not bad. I'm pleased with that progress.",
+    "A few more years and my vote will carry even more weight."
+  ],
+  "cao-pi": [
+    "Hmph, decent progress. Don't think I'll praise you for it.",
+    "Keep at it and you'll stand on your own soon. Don't disappoint me."
+  ],
+  "cao-ren": [
+    "Stronger now. My walls just got tougher.",
+    "Enemies will just stare at these walls, helpless."
+  ],
+  "cao-xian": [
+    "I've gotten better at talking things through, I think.",
+    "Now everyone around me can rest a bit easier."
+  ],
+  "cao-xiu": [
+    "Stronger now, so the next fight is ours to win.",
+    "Nice breakthrough. Just watch me on the next battlefield."
+  ],
+  "cao-zhang": [
+    "Ha, now I've got even more strength!",
+    "Next time a beast shows up, I'll take it on!"
+  ],
+  "cao-zhi": [
+    "Ha, I've improved again! My verses feel richer than ever.",
+    "Getting smoother with the brush. Next time I'll read you a fresh poem."
+  ],
+  "chen-dao": [
+    "Got a bit stronger, finally feeling sharp again.",
+    "A few more drills and my White Feathers will hit harder."
+  ],
+  "chen-qun": [
+    "Another step up, so my judgment of you was not wrong.",
+    "Thanks for trusting me. I'll take this rating with pride."
+  ],
+  "chen-tai": [
+    "Got a bit stronger. My sword feels smoother in my hands now.",
+    "All this growth means I'm living up to my dad's name, at least."
+  ],
+  "chen-wu": [
+    "Another step up. All those years of training paid off.",
+    "A few more tough fights and I'll climb even higher."
+  ],
+  "chen-zhi": [
+    "Steady step forward, thanks to everyone's help.",
+    "Next level up, I'll keep the relationships in order too."
+  ],
+  "cheng-bing": [
+    "Learned a bit more. Feels good.",
+    "A few more scrolls and I'll be even more useful."
+  ],
+  "cheng-pu": [
+    "Ha, I've improved again. These old bones still have some life.",
+    "Still a bit short of the mark, but you're heading the right way."
+  ],
+  "cheng-yu": [
+    "Thanks, now I can plan for you even better.",
+    "Looks like my luck's climbing again, haha."
+  ],
+  "da-qiao": [
+    "Getting smoother at this every day. Holding things together suits me.",
+    "Your trust along the way is why I can keep everything running so well."
+  ],
+  "deng-ai": [
+    "Ha, I've improved again. This route feels much steadier now.",
+    "My judgment's sharper now, so the next fights should go our way."
+  ],
+  "deng-zhi": [
+    "Another step up. This experience sharpens my bargaining.",
+    "Thanks for trusting me. I'll turn that faith into results."
+  ],
+  "dian-wei": [
+    "Ha! Stronger again! Even iron gates had better watch out.",
+    "Got a bit more muscle. Next battle, I'll guard you even better!"
+  ],
+  "diao-chan": [
+    "Oh my, I feel even more charming now. My eyes will shine brighter today.",
+    "One more step and more people will listen to me. How exciting!"
+  ],
+  "ding-feng": [
+    "Ha, that's not enough. I can still push harder!",
+    "My blade feels smoother now. Leave the front lines to me."
+  ],
+  "dong-bai": [
+    "Hmph, not bad. At least my packed schedule paid off.",
+    "Keep this up and even the old men will have to take notice."
+  ],
+  "dong-tu-na": [
+    "Ha, I got stronger! I can stand behind King Meng Huo with more confidence now.",
+    "My spear feels smoother in my hands. I'll take the front lines from here on."
+  ],
+  "dong-yun": [
+    "Your footing is steadier now. Good work.",
+    "Another step forward, and you'll hold more ground."
+  ],
+  "dong-zhao": [
+    "Another step up. This deserves a proper celebration.",
+    "Thanks for the trust. I'll put this progress to good use."
+  ],
+  "dong-zhuo": [
+    "Ha! That's more like it. Now I finally look the part.",
+    "One more step up, and my entourage gets grander. Keep up."
+  ],
+  "du-qiong": [
+    "Ha, sharper now. The star charts are getting clearer to me.",
+    "Nice breakthrough. My forecasts should be even more accurate."
+  ],
+  "e-huan": [
+    "Stronger now. Next charge, I'll push even deeper.",
+    "This power should make today's fight a lot more fun."
+  ],
+  "fa-zheng": [
+    "Another step up. That's worth a small celebration.",
+    "Looks like I read you right. Leave the big picture to me."
+  ],
+  "fan-shi": [
+    "Got stronger thanks to you. Thanks for giving me a chance to help out.",
+    "I'm stronger now. Next time, don't keep me standing in the back like a prop."
+  ],
+  "fei-guan": [
+    "Another step up, and my network grows wider too.",
+    "Higher rank means I can introduce you to more useful people."
+  ],
+  "fei-shi": [
+    "Another step up. The load on my shoulders grows.",
+    "Thanks for your trust. I'll give you honest counsel."
+  ],
+  "fu-shou": [
+    "Stronger now. I can take on even more.",
+    "Thanks. I'll put this strength to good use."
+  ],
+  "fu-tong": [
+    "Getting stronger, and I'll push even harder from here.",
+    "Thanks for helping me grow, I won't forget it."
+  ],
+  "gan-ning": [
+    "Ha! Stronger again, and my skills were worth the sweat.",
+    "One more step up, and my next night raid will be even flashier."
+  ],
+  "gan-shi": [
+    "Oh my, I've grown a bit more. My skills were worth the practice after all.",
+    "Thank you for trusting me. I'll keep supplies and morale in even better order."
+  ],
+  "gao-gan": [
+    "Hmph, not bad. Still, I expected a little more from you.",
+    "One more step and all of Bingzhou will be mine for sure."
+  ],
+  "gao-lan": [
+    "Each step makes my blade feel steadier.",
+    "Keep training, and I'll fight beside you longer."
+  ],
+  "gongsun-yuan": [
+    "Ha, I've improved again. My words carry more weight now.",
+    "Looks like I bet on the right horse. The road ahead should be steadier."
+  ],
+  "gongsun-zan": [
+    "Ha, the white horses run even faster now, and my spear hits harder.",
+    "Good! With you around, I can keep fighting this war a while longer."
+  ],
+  "gou-fu": [
+    "Each step feels steadier, my legs are getting even stronger!",
+    "Keep training and I'll flatten every steep trail out there."
+  ],
+  "gu-yong": [
+    "Another step forward. I care more about steady progress than flash.",
+    "This strength suits us well. Let's handle what's next one at a time."
+  ],
+  "guan-ning": [
+    "That's not much progress. I still prefer quiet days.",
+    "With someone like you around, maybe I won't need to hide away again."
+  ],
+  "guan-suo": [
+    "Ha! My blade just got sharper.",
+    "Thanks for believing in me. I'll fight even harder."
+  ],
+  "guan-xing": [
+    "Whoa, I got stronger! Feels like I'm not just riding Dad's name.",
+    "Thanks for training with me. Let's take on tougher stuff next."
+  ],
+  "guan-yin-ping": [
+    "Stronger now. This grip feels steadier for the battles ahead.",
+    "This breakthrough paid off. Charge with me, and just keep your eyes forward."
+  ],
+  "guan-yu": [
+    "Sharper now. This blade finally feels like mine.",
+    "Thanks for the drills. I'm ready for the next battle."
+  ],
+  "guo-huai": [
+    "Another step up. I'll hold even steadier from here.",
+    "More training, so next time the pass holds easier."
+  ],
+  "guo-jia": [
+    "Another step up. My mind feels even clearer now.",
+    "Thanks for trusting me. I'll work harder on our plans."
+  ],
+  "guo-nu-wang": [
+    "Another step up. Standing in the right place really does matter.",
+    "I saw this coming. Don't let it go to your head, though."
+  ],
+  "guo-tu": [
+    "I saw that progress. I won't forget it.",
+    "One more step, and my words will carry more weight."
+  ],
+  "han-dang": [
+    "Stronger now, not worth making a fuss over. I'll keep at it.",
+    "My arm's a bit sharper. I know what to do in the next fight."
+  ],
+  "han-hao": [
+    "I've sharpened my skills a bit more. I'll handle defense and logistics with extra care.",
+    "This experience has been solid. I'm confident I can finish what comes next."
+  ],
+  "han-sui": [
+    "Ha, another step up. More room for me to run the numbers.",
+    "Nice, I've leveled up, and so has my going rate."
+  ],
+  "han-xuan": [
+    "Hmph, not enough yet, but you're still useful.",
+    "Get stronger, and I can trust you with more."
+  ],
+  "he-qi": [
+    "Nice, the fleet gets fresh gear now.",
+    "Keep training, and this armor will gleam even more."
+  ],
+  "hu-zun": [
+    "Ha, stronger again. Feels good to finally show it.",
+    "Next battle I'll be steadier. Don't worry, I won't slip."
+  ],
+  "hua-man": [
+    "Ha, stronger again! These blades feel even smoother. Now show me what I can do.",
+    "Heh, I pushed hard for this breakthrough. You'd better praise me for it!"
+  ],
+  "hua-tuo": [
+    "Picked up a few new tricks. My hands feel steadier now.",
+    "Now my Five Animals routine has even more punch."
+  ],
+  "hua-xin": [
+    "Another step up. Things are running smoother already.",
+    "At this rate our stores will be solid. You can count on that."
+  ],
+  "huang-gai": [
+    "Ha, getting stronger. These old bones aren't falling apart yet.",
+    "Not bad. Wait till we hit a real battlefield, I'll show you something better."
+  ],
+  "huang-quan": [
+    "Ha, that step felt solid. I feel more at ease now.",
+    "A little more effort and our next battles will go smoother."
+  ],
+  "huang-yue-ying": [
+    "That adjustment worked well. A few more parts and it'd be even more efficient.",
+    "Smoother than I expected. My design still has room to improve, and that's rather fun."
+  ],
+  "huang-zhong": [
+    "Ha, my aim's steadier now. Old dogs really can learn new tricks.",
+    "A few more years of practice and the young ones might eat my dust."
+  ],
+  "huo-yi": [
+    "Stronger now. My charges feel much steadier.",
+    "Keep training and my blade can split a city gate."
+  ],
+  "jia-xu": [
+    "One more step up, not bad at all.",
+    "Trained harder, and my plans are sharper now."
+  ],
+  "jian-yong": [
+    "Ha, I got a bit stronger. Guess I'll celebrate with a drink.",
+    "More strength, more confidence in my words. Feels pretty good."
+  ],
+  "jiang-wan": [
+    "Another step up. All those days of hard work weren't wasted.",
+    "Keep pushing forward. We'll take on what's ahead one step at a time."
+  ],
+  "jiang-wei": [
+    "Another step forward. My master's teaching isn't wasted.",
+    "I'll put this strength to good use, don't worry."
+  ],
+  "jin-huan-san-jie": [
+    "Ha! Stronger again. Who dares doubt me now?",
+    "A bit more training and my blade cuts even deeper!"
+  ],
+  "jin-xuan": [
+    "I held out a bit longer this time. The walls feel steadier.",
+    "Small progress, but next time a big army comes, I'll last longer."
+  ],
+  "ju-shou": [
+    "I feel more sure of myself now. Maybe this advice will be heard.",
+    "My thinking has matured. I hope it proves useful this time."
+  ],
+  "ke-bi-neng": [
+    "Hm, the merger's going even better. The tribes are behind me now.",
+    "Looks like I've still got room to grow. I'll run this steppe even tighter."
+  ],
+  "kong-rong": [
+    "Sharper tongue, sharper wit. Nobody gets the better of me now.",
+    "Seasoned by that clash, I'll speak with more weight for you."
+  ],
+  "le-jin": [
+    "Stronger again! Now I charge even harder.",
+    "Feels like I've got more power in me. Great!"
+  ],
+  "li-dian": [
+    "I've improved a bit more. Thanks for trusting me all this way.",
+    "Looks like I can push harder. Let's head out together next time."
+  ],
+  "li-hui": [
+    "Getting stronger, and the southern folks warm up to me faster now.",
+    "Thanks for trusting me, leave the south to me from here on."
+  ],
+  "li-yan": [
+    "Another step up. Looks like my grain math paid off.",
+    "Good progress, worth a small celebration. But the paperwork still waits."
+  ],
+  "liao-hua": [
+    "Ha, another rank up. Feels like my bones got tougher.",
+    "Keep training and maybe I'll make a real general yet."
+  ],
+  "liao-li": [
+    "Not bad. I always knew I'd get there.",
+    "One more step up, and those colleagues will finally shut up."
+  ],
+  "ling-tong": [
+    "Ha, stronger again! Charging in feels even better now.",
+    "Thanks for backing me up. The front line is mine!"
+  ],
+  "liu-ba": [
+    "Hm, the ledger grows thicker. Not bad.",
+    "Consider this my nod of approval."
+  ],
+  "liu-bao": [
+    "Getting sharper. This bow draws smoother now.",
+    "With you leading, my arrows finally fly farther."
+  ],
+  "liu-bei": [
+    "We've grown stronger, thanks to you walking beside us.",
+    "With this strength, the road ahead feels a lot firmer."
+  ],
+  "liu-biao": [
+    "Ha, this calls for tea and a little celebration, don't you think?",
+    "Another step steadier. I feel much more at ease now."
+  ],
+  "liu-chen": [
+    "Ha! Stronger now. Charging into battle feels even better!",
+    "Good! Keep training and next time I'll cover your flank."
+  ],
+  "liu-du": [
+    "Another step up. I can see the progress.",
+    "Strategy and governance feel smoother now. The road ahead gets easier."
+  ],
+  "liu-feng": [
+    "Ha, I've gotten stronger. Who says I'm just a side character now?",
+    "Training's done. Now let's see me shine on the battlefield."
+  ],
+  "liu-yan": [
+    "Ha, I've grown stronger. Now we can take on bigger things boldly.",
+    "Our little venture is finally paying off. Time to make our hold rock solid."
+  ],
+  "liu-ye": [
+    "Getting sharper, and I can see the improvement already.",
+    "I read the board more clearly now, and I choose my words better."
+  ],
+  "liu-zhang": [
+    "Ha, my skills just got a notch better. Even Dad would nod at this.",
+    "With this progress, running things will be much smoother from now on."
+  ],
+  "lu-bu": [
+    "Ha, the halberd feels even better now. Who's next?",
+    "Stronger again. Watch closely, don't blink."
+  ],
+  "lu-kang": [
+    "Hmph, you've gotten a bit stronger. Not bad.",
+    "I can see the change. Keep pushing yourself, alright?"
+  ],
+  "lu-ling-qi": [
+    "Ha! My spear feels sharper than ever now!",
+    "With you believing in me, I'll fight even harder!"
+  ],
+  "lu-meng": [
+    "See? People can keep getting stronger, and I've proven it myself.",
+    "One more step up, and I think I can do even better."
+  ],
+  "lu-su": [
+    "Ha, you've grown stronger. I can help you even more now.",
+    "I'm happy for your progress. We still have work to do, though."
+  ],
+  "lu-yin": [
+    "Getting stronger, I see. Now I can take on even more for you.",
+    "Thanks for trusting me. I'll put that faith to good use."
+  ],
+  "luo-xian": [
+    "Another step up, my sword feels smoother now.",
+    "Thanks for trusting me, I'll push harder from here."
+  ],
+  "lv-dai": [
+    "Ha, another step up. Looks like time hasn't given up on this old bones yet.",
+    "Hold on a bit longer, I should still be able to ride with you for a few battles."
+  ],
+  "lv-fan": [
+    "Hm, the more ledgers I handle, the sharper I get.",
+    "Another step up, and I can plan things for you even more thoroughly."
+  ],
+  "lv-kai": [
+    "Feels like I've grown stronger, my skills are sharper.",
+    "With this breakthrough, I can help more in future fights."
+  ],
+  "ma-chao": [
+    "Ha, I'm stronger again, and the charge feels even sharper.",
+    "This spear handles better now. Want a bout next time?"
+  ],
+  "ma-dai": [
+    "Got a step further thanks to my comrades watching my back.",
+    "My skills improved again, so I'll handle the next job more steadily."
+  ],
+  "ma-liang": [
+    "Thank you for your trust, I'll keep this in mind.",
+    "Another step up! I'll bring more good ideas to everyone."
+  ],
+  "ma-teng": [
+    "Ha, my bow feels stronger now, and so do my moves.",
+    "Thanks for trusting me. I'll work even harder for you."
+  ],
+  "ma-yun-lu": [
+    "Ha, stronger again. The saddle feels even better now.",
+    "Now the western winds ride into battle with me!"
+  ],
+  "ma-zhong": [
+    "One more step up. My bow feels steadier in my hands now.",
+    "I've trained enough. Now it's up to you how to use me."
+  ],
+  "man-chong": [
+    "Another step up. I'll keep count of this achievement.",
+    "My methods are sharper now. I'll hold out longer next time."
+  ],
+  "mao-jie": [
+    "Another step up. My skills were not wasted.",
+    "Thanks for your trust. I'll make sure things stay steady."
+  ],
+  "meng-da": [
+    "Nice, another upgrade. Finally no need to switch bosses to get ahead.",
+    "Let's push a bit further. Working with you has been worth it so far."
+  ],
+  "meng-huo": [
+    "Ha, I can take even more punishment now. Bring it on!",
+    "Stronger again! Next time, I'll be the one catching you!"
+  ],
+  "mi-heng": [
+    "Hmph, not bad, but I've seen better. Come back stronger.",
+    "Ha, you've got more guts now. That's more like it."
+  ],
+  "mi-shi": [
+    "Steadier now. I feel a little more at ease.",
+    "A few more rounds and I'll run things even better."
+  ],
+  "mi-zhu": [
+    "Ha, thanks for the praise! My coin can now go even further.",
+    "With you by my side, I feel even more confident in my skills."
+  ],
+  "mu-lu-da-wang": [
+    "Ha! My beasts got stronger. Quite the spectacle, right?",
+    "Keep training and my zoo will need expanding!"
+  ],
+  "pan-jun": [
+    "I've grown a bit more, and I won't let you down.",
+    "I'll keep pushing, and do even better next time."
+  ],
+  "pan-zhang": [
+    "Ha, my blade just got sharper. Time for a celebration!",
+    "Next battle, I'll bring you even more heads. Keep it up!"
+  ],
+  "pang-de": [
+    "Ha, stronger again! Even my coffin-carrying is steadier now.",
+    "I feel the fire in me growing, leave the next battle to me."
+  ],
+  "pang-tong": [
+    "Got a bit sharper again. My brain's running faster now.",
+    "With you watching, my plans are less likely to backfire."
+  ],
+  "peng-yang": [
+    "Ha, my skills got a bit sharper. Thanks for the faith, friend.",
+    "My head feels clearer now. Maybe I'll say less nonsense over wine."
+  ],
+  "qin-mi": [
+    "Ha, I feel more confident now, and I'll argue even steadier next time.",
+    "Getting better is good, my reasoning has grown more solid."
+  ],
+  "quan-cong": [
+    "Steady steps. My name's getting around now, not bad.",
+    "From here on, I'll help hold things up for everyone."
+  ],
+  "sha-mo-ke": [
+    "Ha! The mace is heavier now. Next time I smash down, the ground will shake!",
+    "My bones are tougher now. Enough strength to shout across three valleys!"
+  ],
+  "shen-pei": [
+    "Better, but still short of what I expect. Keep at it.",
+    "Your footwork's steadier now. Don't disappoint me next time."
+  ],
+  "sima-shi": [
+    "Another step up, my weapon feels even sharper now.",
+    "This training has me more confident, see you on the battlefield."
+  ],
+  "sima-zhao": [
+    "Hmph, that's progress, but not enough to impress me.",
+    "You've improved, but don't think I can't see through you."
+  ],
+  "sun-ce": [
+    "Ha! Now I'm fired up! I could take Jiangdong all by myself!",
+    "I'm stronger now. Stick close when we charge next time!"
+  ],
+  "sun-hao": [
+    "Ha, this feels great, far more fun than court life ever was!",
+    "Stronger still, and next charge will have enemies shaking in their boots."
+  ],
+  "sun-huan": [
+    "Another step up. Still, we all held the line together.",
+    "Next time it's a tough fight, I'll keep the front solid. Count on me."
+  ],
+  "sun-jian": [
+    "Haha, I'm stronger now! Time to charge even harder.",
+    "Breakthrough done! Next vanguard job is mine, right?"
+  ],
+  "sun-jun": [
+    "Hmph, that's not enough for me. Push harder from here.",
+    "Stronger now, so the old court men had better watch their step."
+  ],
+  "sun-li": [
+    "I earned this step solidly, and I can carry more now.",
+    "Stronger now. Next time there's a hard fight, send me in."
+  ],
+  "sun-lu-ban": [
+    "Hmph, a bit stronger now. Don't expect me to play humble.",
+    "This strength finally matches my name."
+  ],
+  "sun-lu-yu": [
+    "Got a bit stronger, and it feels pretty good.",
+    "Thanks for training with me. I'll keep at it."
+  ],
+  "sun-qian": [
+    "My tongue's sharper now. Persuading people just got easier.",
+    "Just a few more trips on the road. Ha, I've still got plenty to improve."
+  ],
+  "sun-quan": [
+    "Sharper now. Jiangdong's foundation feels a bit firmer.",
+    "Not bad, but I'll be watching what you do next."
+  ],
+  "sun-shang-xiang": [
+    "Hmph, that's not enough. Next time my arrows will fly farther!",
+    "Heh, getting smoother now. Your eye for talent isn't bad either."
+  ],
+  "sun-shao": [
+    "I've sharpened my skills a bit, and things feel more orderly.",
+    "This growth should help me handle bigger matters."
+  ],
+  "sun-sheng": [
+    "Feeling sharper now, my brush is stronger too.",
+    "Next time you score a victory, I'll record it right."
+  ],
+  "sun-yi": [
+    "Ha! Feeling fired up now. I'm not scared of the front lines.",
+    "A bit more training and I'll climb even higher. Just watch."
+  ],
+  "taishi-ci": [
+    "Feels smoother now, my aim's steadier.",
+    "That's progress, and I'll keep my word on it."
+  ],
+  "tao-qian": [
+    "One step higher. I hope this makes me better at protecting folks.",
+    "I've grown a little stronger, but my thoughts are still with the people."
+  ],
+  "tian-chou": [
+    "Ha, you've grown stronger. That's worth a little celebration.",
+    "Looks like following you was a good choice after all."
+  ],
+  "tian-feng": [
+    "I've sharpened my judgment a bit. Try not to ignore me this time.",
+    "Experience helps. Next time my warnings will be even clearer."
+  ],
+  "wang-hun": [
+    "One more step up. I've got the experience for it.",
+    "A few more years and this old bones still holds."
+  ],
+  "wang-ji": [
+    "Another steady step. Now the next one feels more certain.",
+    "With more practice, I can plan things in finer detail."
+  ],
+  "wang-lang": [
+    "Hmm, sharper still. My arguments are getting prettier.",
+    "All that study paid off. Persuading people should be easier now."
+  ],
+  "wang-ping": [
+    "Ha, another step up. Steady feet go far.",
+    "This breakthrough means I hold my ground even better now."
+  ],
+  "wang-shuang": [
+    "Ha! Stronger again. The hammer spins even mightier now.",
+    "A bit more polishing, and next charge they'll want to retreat."
+  ],
+  "wang-yi": [
+    "Stronger again. Leave the supplies and logistics to me from now on.",
+    "This isn't enough yet. When my husband returns, I'll keep things steady for him."
+  ],
+  "wang-yuan-ji": [
+    "One step further. I can see the picture more clearly now.",
+    "Now I can read the court a little sooner. Leave it to me."
+  ],
+  "wei-yan": [
+    "Ha, now I feel even more confident!",
+    "Keep this up, and I'll walk that valley route myself."
+  ],
+  "wei-zhao": [
+    "Learned a bit more. My writing feels sturdier now.",
+    "Facts first, always. I'll keep holding to that."
+  ],
+  "wen-chou": [
+    "Ha, stronger now! Cutting down foes feels even better.",
+    "Keep this up and even Yan Liang might have to step aside."
+  ],
+  "wen-pin": [
+    "Ha, picked up a bit more skill. Walls will hold tighter next time.",
+    "With someone like you leading, I dare to think about moving forward."
+  ],
+  "wen-qin": [
+    "Hmph, a small step. Easy work for someone like me.",
+    "Get stronger still, and next charge I'll handle it alone!"
+  ],
+  "wu-ban": [
+    "Ha, I got stronger! My charges hit even harder now.",
+    "I feel the strength in my arms again. Next time I'm your vanguard for sure."
+  ],
+  "wu-guo-tai": [
+    "This experience sharpens my eye for people, so leave the matters to me.",
+    "A harmonious home makes everything go well, and I'll guard that more closely."
+  ],
+  "wu-tugu": [
+    "Ha! My armor got thicker, now it's even harder to burn!",
+    "Power's surging through me. Time to show them what I can do."
+  ],
+  "xiahou-dun": [
+    "Ha! Stronger again, feels great!",
+    "Won't take this credit for nothing, mind you."
+  ],
+  "xiahou-ling-nv": [
+    "Hmph, I've been working hard too, you know.",
+    "Climb higher and you'll see much farther, I suppose."
+  ],
+  "xiahou-shi": [
+    "Another step forward. I feel much steadier now.",
+    "I'll keep working hard to support everyone better."
+  ],
+  "xiahou-yuan": [
+    "Ha, I'm even stronger now! Faster feet, sharper aim.",
+    "Keep at it and my arrows might outrun the wind."
+  ],
+  "xiao-qiao": [
+    "Oh, I've grown a bit more! Zhou Yu will surely praise me for it.",
+    "Consider this a small gift for our meeting at Red Cliffs."
+  ],
+  "xin-xian-ying": [
+    "Another step forward. I'll take this experience with me.",
+    "I see the situation more clearly now. Fewer wrong turns ahead."
+  ],
+  "xu-sheng": [
+    "Ha, I got a little stronger. Feels pretty good.",
+    "Next time trouble comes, I'll hold out even longer."
+  ],
+  "xu-shi": [
+    "Another step forward. I'll carry this experience with me.",
+    "With your trust, my plans will only grow sharper."
+  ],
+  "xu-shu": [
+    "Ha, a little sharper now. Feels good.",
+    "My strikes land cleaner now. Thanks for having my back."
+  ],
+  "xu-zhu": [
+    "Haha, I feel even sturdier now!",
+    "My blade swings even smoother than before!"
+  ],
+  "xue-zong": [
+    "My wit's sharper now. Even tough envoys won't get the better of me.",
+    "Thanks for trusting me. Next stubborn envoy will be won over."
+  ],
+  "xun-you": [
+    "Another step up. Now there's even more to plan for.",
+    "Thanks for trusting me all this way. I won't forget it."
+  ],
+  "xun-yu": [
+    "Good, I can be of more use now.",
+    "Progress is nice. I'll keep working at it."
+  ],
+  "yan-liang": [
+    "Stronger now! Time to settle my old scores at White Horse.",
+    "My strength grew again, so my next charge will hit harder."
+  ],
+  "yang-hui-yu": [
+    "Another step up. I'll have to recalculate my plans.",
+    "I see your progress, and I'll keep it in mind."
+  ],
+  "yang-yi": [
+    "Hmph, not bad. My scheduling got a little sharper.",
+    "With a lord like you backing me, my plans can actually come to life. I'll keep at it."
+  ],
+  "yi-ji": [
+    "Ha, a few more rounds and I could charm even Sun Quan.",
+    "One more step and I'll feel even steadier at the table."
+  ],
+  "yin-mo": [
+    "I've learned more, my mind feels much clearer now.",
+    "Thanks for the trust, I'll teach everyone even harder."
+  ],
+  "yu-fan": [
+    "Another step up. Guess my study of the hexagrams paid off.",
+    "Strength like this should go toward something worthwhile."
+  ],
+  "yu-ji": [
+    "My skills have sharpened again. My talismans come out smoother now.",
+    "My Way has grown deeper. I'll have more backbone standing with you."
+  ],
+  "yu-jin": [
+    "Another step forward. I earned this one through steady, careful drilling.",
+    "Thanks for the trust. I won't let you down, and I'll push harder from here."
+  ],
+  "yuan-shang": [
+    "Hmph, not bad. Next time I'll push even harder.",
+    "Getting stronger, I see. Good timing on your part."
+  ],
+  "yuan-shao": [
+    "Not bad. That's almost worthy of my family name.",
+    "Now that's more like it. I trust I didn't disappoint you."
+  ],
+  "yuan-shu": [
+    "Not bad. I'm starting to look the part of a true lord.",
+    "Keep it up and maybe the whole realm will come bow to me one day."
+  ],
+  "yuan-tan": [
+    "Hmph, that's some real progress. My efforts weren't wasted.",
+    "Get stronger, and next time I won't stay in the back."
+  ],
+  "yuan-xi": [
+    "Getting stronger. Youzhou can rest a little easier now.",
+    "Good. At least I won't embarrass the Yuan name again."
+  ],
+  "zhang-bao": [
+    "Feels like my blade cuts lighter now.",
+    "Now I can charge side by side with Guan Xing even better."
+  ],
+  "zhang-bao-enemy": [
+    "Whoa, I got stronger! Even my big brother will be impressed.",
+    "More power now. Leave the next battle to me!"
+  ],
+  "zhang-fei": [
+    "Ha! Stronger arms now. The enemy's gonna piss their pants!",
+    "Every day I get sharper. Feels great!"
+  ],
+  "zhang-he": [
+    "Feeling sharper now. I can see more of the battlefield.",
+    "Stronger arm, sharper eye. I'm ready for whatever comes next."
+  ],
+  "zhang-jue": [
+    "Ha, another level up! Time to make this momentum pay off.",
+    "A bit stronger now, and our message will reach even more ears."
+  ],
+  "zhang-liang-enemy": [
+    "Finally, I'm more than just my big brother's shadow.",
+    "Stronger now. Leave the frontline charges to me next time."
+  ],
+  "zhang-liao": [
+    "Ha, that's one more step toward being a stronger fighter!",
+    "A few more hard battles and my blade will be even sharper."
+  ],
+  "zhang-lu": [
+    "Ha! My cultivation's up a notch, the incense burns brighter!",
+    "My talismans just got stronger, use them freely."
+  ],
+  "zhang-nan": [
+    "Stronger now. My long spear swings with more force.",
+    "Keep this up and even the enemy lines won't hold me back."
+  ],
+  "zhang-xian": [
+    "Another step forward, and my footing feels steadier.",
+    "This breakthrough gives me more confidence to push harder."
+  ],
+  "zhang-yi": [
+    "Ha, now I've got even more backbone. Leave the south to me.",
+    "My skills sharpened again. Next tough opponent, I'll be ready."
+  ],
+  "zhang-yi-shu": [
+    "Another step up. Tired, sure, but at least I can see progress.",
+    "Now I can carry more load. Don't expect me to slack off from here."
+  ],
+  "zhang-zhao": [
+    "Another step forward. That experience wasn't wasted.",
+    "I'll watch a few more times before I say I've truly mastered it."
+  ],
+  "zhao-e": [
+    "The blade's sharper now. I feel steadier.",
+    "Keep this up and you'll struggle to keep pace with me."
+  ],
+  "zhao-fan": [
+    "Another step up, so let's celebrate a little.",
+    "This experience will help me handle talks with more confidence."
+  ],
+  "zhao-yun": [
+    "Feels even smoother now, I can hold more tough fights.",
+    "Thanks for the support, I'll work harder to protect everyone."
+  ],
+  "zhen-ji": [
+    "Hmph, not bad. You've lived up to my expectations.",
+    "Climb higher and I'll be more than a supporting face. Don't underestimate me."
+  ],
+  "zhong-hui": [
+    "Been waiting for this step. I feel sharper already.",
+    "Most of the next plan is figured out. Just keep watching."
+  ],
+  "zhou-tai": [
+    "Another step up. These scars weren't wasted.",
+    "A few more fights and this spear will cut even sharper."
+  ],
+  "zhou-yu": [
+    "Another step up. I've earned this seasoning.",
+    "More confidence now, and I'll fight with it."
+  ],
+  "zhu-bao": [
+    "Ha, another step up. Backing the right person pays off.",
+    "Gotta keep sharpening my skills, or the wind might turn on me."
+  ],
+  "zhu-huan": [
+    "Another step up. I feel stronger, and I can handle more pressure now.",
+    "My foundation is solid. Next time we face a hard fight, I won't back down."
+  ],
+  "zhu-ji": [
+    "Ha, a little stronger now. Father's name finally pays off a bit.",
+    "Keep training like this and I'll stand on my own reputation soon."
+  ],
+  "zhu-jun": [
+    "Ha, you've grown! At my age, seeing the young ones improve is a joy.",
+    "Now you've earned your place among Wu's ranks. Keep learning from us."
+  ],
+  "zhu-ran": [
+    "Another step up, thanks for giving me the chance.",
+    "Every bit of this skill came from holding the line, so lead on."
+  ],
+  "zhu-rong": [
+    "My fire burns hotter now. Shu troops better watch out next time.",
+    "Stronger strikes feel great. Let's go another round."
+  ],
+  "zhu-rong-furen": [
+    "Ha, stronger again! My knives are getting even faster.",
+    "Nice. A few more fights and my aim will be perfect."
+  ],
+  "zhu-yi": [
+    "Another step up. I can carry heavier responsibility now.",
+    "A few more battles and leading troops feels easier every time."
+  ],
+  "zhuge-jin": [
+    "Thanks for trusting me. I'll handle this duty even more steadily.",
+    "Going forward, I'll need your guidance too. Let's get things done together."
+  ],
+  "zhuge-ke": [
+    "Ha, not nearly enough to brag about yet. I'll keep at it.",
+    "Next time, I'll make sure everyone agrees with me."
+  ],
+  "zhuge-liang": [
+    "Another step forward. I feel a bit steadier for it.",
+    "With you by my side, my plans can reach a little further."
+  ],
+  "zuo-ci": [
+    "Oh? My skills sharpened a bit. Not bad at all.",
+    "Keep practicing and I might even make a flock of sheep obey me."
+  ],
+  "fei-yi": [
+    "Ha, I've improved a bit, so my paperwork should go faster now.",
+    "Getting stronger means I can take more load off you, and I'm glad."
+  ],
+  "lu-xun": [
+    "Ha, I feel sharper already.",
+    "Next time a strong foe shows up, I'll hold out longer."
+  ],
+  "sima-yi": [
+    "Not bad. All that patience is finally paying off.",
+    "One more step up, and I'll need to watch who's around me."
+  ],
+  "xi-zhi-cai": [
+    "Steady step forward. I can plan bolder moves from here.",
+    "Thanks for helping me earn this chance. I won't waste it."
+  ],
+  "xu-huang": [
+    "Another step up, my blade feels sharper.",
+    "Keep training and I can handle bigger fights."
+  ],
+  "zhang-chun-hua": [
+    "Another step up. I'll keep my calculations sharp.",
+    "Good progress. It'll come in handy against bigger troubles."
+  ],
+  "zhang-xiu": [
+    "Ha, my spear feels sharper already. Thanks for trusting me.",
+    "One more step up, and the whole front line will be stronger too."
+  ]
+}
