@@ -2,7 +2,7 @@ import { TestSuite, assert } from './TestRunner';
 import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
-import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
+import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT, coachTextLineCount, fitCoachPlacementToText } from '../assets/scripts/ui/core/BattleCoachPlacement';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 export function createBattleCoachSuite(): TestSuite {
@@ -218,5 +218,16 @@ export function createBattleCoachSuite(): TestSuite {
   assert.isTrue(stalemateAt(limit - 2), '上限-2 回合（上限10時即第8回合）應觸發 stalemate');
  });
 
+ suite.test('卡高隨文字長度：長文字加高但不超過畫面可用高度；短文字維持設計高度', () => {
+  const en = 'x'.repeat(330), ja = '①配置：左の兵種カードを自陣ラインの中央へ';
+  const longCfg = fitCoachPlacementToText(DEFAULT_COACH_PLACEMENT, en, 812, 375);
+  const cap = 375 - 2 * DEFAULT_COACH_PLACEMENT.margin;
+  longCfg.cards.forEach(c => assert.isTrue(c.height <= cap && c.height >= 124));
+  assert.isTrue(longCfg.fallback.cards.every(c => c.height <= cap));
+  assert.isTrue(coachTextLineCount(en, 360) > 1);
+  const shortCfg = fitCoachPlacementToText(DEFAULT_COACH_PLACEMENT, '短', 1920, 1080);
+  assert.equals(DEFAULT_COACH_PLACEMENT.cards[0].height, shortCfg.cards[0].height);
+  assert.isTrue(coachTextLineCount(ja, 360) >= 1);
+ });
  return suite;
 }
