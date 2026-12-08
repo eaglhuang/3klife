@@ -19924,5 +19924,101 @@
     "path": "docs/tasks/PROG-2-11120_task.md",
     "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4105",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
+    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4106",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4107",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
+    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4108",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
+    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4109",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4110",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4111",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4112",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
+    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4113",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11044.md",
+    "title": "[PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4114",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11047.md",
+    "title": "[PROG-2-11047] 傳承相關存檔整體往返測試",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4115",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11054.md",
+    "title": "[PROG-2-11054] 傳承分區接進 PlayerSaveService",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4116",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11082.md",
+    "title": "[PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4117",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11138.md",
+    "title": "PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4118",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11152.md",
+    "title": "PROG-2-11152 - run-cli 全量單元測試接進 CI",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4119",
+    "path": "docs/tasks/PROG-2-11143_task.md",
+    "title": "PROG-2-11143 轉蛋池保底進度顯示",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4124",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11171.md",
+    "title": "[PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write）",
+    "category": "task"
   }
 ]
