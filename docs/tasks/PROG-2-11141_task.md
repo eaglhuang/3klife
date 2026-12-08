@@ -2,12 +2,13 @@
 doc_id: doc_task_4090
 id: PROG-2-11141
 title: 街頭路人武將讚嘆泡泡接線（StreetPraise）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
 started_at: 2026-12-08T11:30:00+08:00
 type: feature
+notes: "2026-12-08 | 狀態: done | 驗證: tsc tsconfig.test 錯誤 0；針對性 StreetPraise+StreetQHeadModel 27 過（2 項為 zhang_fei 頭像與 qhead 素材存在檢查，稀疏工作樹缺 png，與本卡無關）；全量 run-cli 16 失敗皆為素材存在檢查（稀疏工作樹），SceneRegistry 中文檢查因行尾問題已修；compute-gate quick 4/4 過 | 變更: StreetPraiseHost（新）、StreetQHeadModel 泡泡來源與優先序、StreetQHeadProto 練完技能後路人讚嘆、測試擴充 | 未驗: 實跑截圖（812x375／1920x1080）待整合建置"
 base: claude-haiku/int-1207
 ---
 
