@@ -1,4 +1,4 @@
-<!-- doc_id: doc_other_4253 -->
+<!-- doc_id: doc_other_4257 -->
 # 生活圈玩家視角試玩清單（int-1207 整合分支）
 
 > 依據：`origin/claude-haiku/int-1207`（PR #3246 草稿）原始碼與 zh-TW 文案，逐項從大廳入口追到畫面節點。

@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-06
+> 生成日期: 2026-12-08
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -111,17 +111,17 @@
 | `doc_task_3783` | docs/agent-briefs/tasks/PROG/PROG-2-10884.md | [PROG-2-10884] 市井路人補位接線 |
 | `doc_task_3788` | docs/tasks/PROG-2-10895_task.md | PROG-2-10895 生活線硬寫字串改走 i18n 四語系 |
 | `doc_task_3789` | docs/tasks/PROG-2-10897_task.md | PROG-2-10897 季末武將自動掛單接上換季流程 |
+| `doc_task_3791` | docs/agent-briefs/tasks/PROG/PROG-2-10862.md | [PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點 |
 | `doc_task_3792` | docs/agent-briefs/tasks/PROG/PROG-2-10727.md | [PROG-2-10727] 市井大街建築點擊無反應＋練習場景無人提示＋郊外渡口缺席（公開試玩 QA） |
 | `doc_task_3793` | docs/agent-briefs/tasks/PROG/PROG-2-10749.md | [PROG-2-10749] 名冊欄位點擊白話說明（新手名詞） |
 | `doc_task_3796` | docs/agent-briefs/tasks/PROG/PROG-2-10837.md | [PROG-2-10837] 雜貨鋪出售成品面板（Cocos）＋行情接線 |
+| `doc_task_3797` | docs/agent-briefs/tasks/PROG/PROG-2-10860.md | [PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大 |
 | `doc_task_3799` | docs/tasks/PROG-2-10914_task.md | PROG-2-10914 NPC 買家季末採購掛單（接季報一行） |
 | `doc_task_3800` | docs/agent-briefs/tasks/PROG/PROG-2-10912.md | [PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規 |
 | `doc_task_3801` | docs/tasks/PROG-2-10901_task.md | PROG-2-10901 武將成品庫存接季末自動掛單並扣貨 |
 | `doc_task_3802` | docs/tasks/PROG-2-10918_task.md | PROG-2-10918 武將每季生活成品入庫 |
 | `doc_task_3811` | docs/tasks/PROG-2-10937_task.md | PROG-2-10937 生活經濟審查修正 |
 | `doc_task_3812` | docs/agent-briefs/tasks/PROG/PROG-2-10854.md | [PROG-2-10854] 武將季末自動掛單與掛單只讀檢視（資料層，無畫面） |
-| `doc_task_3813` | docs/agent-briefs/tasks/PROG/PROG-2-10860.md | [PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大 |
-| `doc_task_3814` | docs/agent-briefs/tasks/PROG/PROG-2-10862.md | [PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點 |
 | `doc_task_3816` | docs/agent-briefs/tasks/PROG/PROG-2-10870.md | [PROG-2-10870] 生活練習接入市井大街採買小玩法（裝籃） |
 | `doc_task_3818` | docs/agent-briefs/tasks/PROG/PROG-2-10916.md | [PROG-2-10916] 生活經濟實作對照 PM 暫定裁決 |
 | `doc_task_3819` | docs/agent-briefs/tasks/PROG/PROG-2-10923.md | [PROG-2-10923] 黃金換糧草區間分離與食材逐項糧草值 |
@@ -132,36 +132,85 @@
 | `doc_task_3825` | docs/tasks/PROG-2-10956_task.md | PROG-2-10956 生活技能補玉雕、造紙 |
 | `doc_task_3826` | docs/tasks/PROG-2-10851_task.md | PROG-2-10851 生活經濟閉環純邏輯：練習成品入庫＋食物成品換糧草換算 |
 | `doc_task_3827` | docs/agent-briefs/tasks/PROG/PROG-2-10898.md | [PROG-2-10898] 季末欠薪忠誠扣減改為每次 2 點（12/06 裁決） |
+| `doc_task_3830` | docs/agent-briefs/tasks/PROG/PROG-2-10880.md | [PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣 |
 | `doc_task_3831` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
-| `doc_task_3891` | docs/tasks/PROG-2-10957_task.md | PROG-2-10957 伺服器白名單補經濟巢狀驗證 |
-| `doc_task_3835` | docs/tasks/PROG-2-10946_task.md | PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價 |
-| `doc_task_3838` | docs/agent-briefs/tasks/PROG/PROG-2-10962.md | [PROG-2-10962] 市井大街路人補位改依目標人數與時段 |
-| `doc_task_3843` | docs/tasks/PROG-2-10964_task.md | PROG-2-10964 伺服器合法品項白名單 |
-| `doc_task_3853` | docs/agent-briefs/tasks/PROG/PROG-2-10963.md | PROG-2-10963：玉雕／造紙練習場景台詞 |
 | `doc_task_3833` | docs/agent-briefs/tasks/PROG/PROG-2-10881.md | [PROG-2-10881] 戰場左側虎符卡列正式 UI 面板 |
+| `doc_task_3835` | docs/tasks/PROG-2-10946_task.md | PROG-2-10946 洛陽、許昌特產商品補齊與稀有特產定價 |
 | `doc_task_3836` | docs/agent-briefs/tasks/PROG/PROG-2-10878.md | [PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距 |
+| `doc_task_3838` | docs/agent-briefs/tasks/PROG/PROG-2-10962.md | [PROG-2-10962] 市井大街路人補位改依目標人數與時段 |
 | `doc_task_3839` | docs/agent-briefs/tasks/PROG/PROG-2-10874.md | [PROG-2-10874] 戰場天氣視覺補強 |
 | `doc_task_3842` | docs/agent-briefs/tasks/PROG/PROG-2-10875.md | [PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震 |
+| `doc_task_3843` | docs/tasks/PROG-2-10964_task.md | PROG-2-10964 伺服器合法品項白名單 |
 | `doc_task_3846` | docs/agent-briefs/tasks/PROG/PROG-2-10905.md | [PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項） |
 | `doc_task_3850` | docs/agent-briefs/tasks/PROG/PROG-2-10910.md | [PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度 |
 | `doc_task_3851` | docs/agent-briefs/tasks/PROG/PROG-2-10856.md | [PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06） |
 | `doc_task_3852` | docs/agent-briefs/tasks/PROG/PROG-2-10907.md | [PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接 |
+| `doc_task_3853` | docs/agent-briefs/tasks/PROG/PROG-2-10963.md | PROG-2-10963：玉雕／造紙練習場景台詞 |
+| `doc_task_3854` | docs/tasks/PROG-2-10968_task.md | PROG-2-10968 實跑腳本補生活圈流程 |
 | `doc_task_3855` | docs/agent-briefs/tasks/PROG/PROG-2-10886.md | [PROG-2-10886] 名將專屬殼戰法前 5 條落地 |
 | `doc_task_3857` | docs/tasks/PROG-2-10889_task.md | PROG-2-10889 擊殺時 SP 飛入 |
 | `doc_task_3860` | docs/agent-briefs/tasks/PROG/PROG-2-10893.md | PROG-2-10893 虎符舊 id 存檔別名遷移 |
 | `doc_task_3862` | docs/agent-briefs/tasks/PROG/PROG-2-10774.md | [PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字） |
 | `doc_task_3863` | docs/agent-briefs/tasks/PROG/PROG-2-10786.md | [PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種） |
+| `doc_task_3865` | docs/agent-briefs/tasks/PROG/PROG-2-10980.md | [PROG-2-10980] 送禮回復盤點 ＋ 赤字安全閥純函式 |
 | `doc_task_3872` | docs/agent-briefs/tasks/PROG/PROG-2-10965.md | [PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import |
+| `doc_task_3873` | docs/tasks/PROG-2-10982_task.md | PROG-2-10982 生活圈貨幣單位用語統一 |
+| `doc_task_3874` | docs/agent-briefs/tasks/PROG/PROG-2-10985.md | [PROG-2-10985] 赤字安全閥接線（季末） |
 | `doc_task_3877` | docs/agent-briefs/tasks/PROG/PROG-2-10919.md | [PROG-2-10919] 戰場底排空槽收合（backlog 13） |
+| `doc_task_3879` | docs/tasks/PROG-2-10990_task.md | PROG-2-10990 存檔白名單補缺口 |
+| `doc_task_3883` | docs/tasks/PROG-2-10994_task.md | PROG-2-10994 sync06 合法品項表重新產生 |
 | `doc_task_3887` | docs/agent-briefs/tasks/PROG/PROG-2-10927.md | [PROG-2-10927] 出陣放置模式按 Esc 離開 |
 | `doc_task_3890` | docs/agent-briefs/tasks/PROG/PROG-2-10971.md | [PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)） |
+| `doc_task_3891` | docs/tasks/PROG-2-10957_task.md | PROG-2-10957 伺服器白名單補經濟巢狀驗證 |
 | `doc_task_3892` | docs/agent-briefs/tasks/PROG/PROG-2-10972.md | [PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知 |
 | `doc_task_3894` | docs/agent-briefs/tasks/PROG/PROG-2-10978.md | [PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人 |
 | `doc_task_3896` | docs/agent-briefs/tasks/PROG/PROG-2-10942.md | [PROG-2-10942] 戰場敵方奧義預告圈（telegraph） |
 | `doc_task_3898` | docs/tasks/PROG-2-10891_task.md | PROG-2-10891 名將專屬殼戰法 6～10 條落地 |
+| `doc_task_3902` | docs/tasks/PROG-2-10998_task.md | PROG-2-10998 欠薪送禮安撫 |
 | `doc_task_3906` | docs/agent-briefs/tasks/PROG/PROG-2-10926.md | [PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動） |
 | `doc_task_3907` | docs/agent-briefs/tasks/PROG/PROG-2-11008.md | [PROG-2-11008] 奧義演出音效掛點盤點與補線（資料表驅動） |
 | `doc_task_3908` | docs/agent-briefs/tasks/PROG/PROG-2-11007.md | [PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階 |
 | `doc_task_3909` | docs/agent-briefs/tasks/PROG/PROG-2-11010.md | [PROG-2-11010] 天氣粒子每幀重繪降成本 |
 | `doc_task_3910` | docs/tasks/PROG-2-11011_task.md | PROG-2-11011 戰場設定面板新增「減少動態」開關 |
 | `doc_task_3911` | docs/agent-briefs/tasks/PROG/PROG-2-11029.md | [PROG-2-11029] 戰場延後事件改走暫停感知排程器 |
+| `doc_task_3916` | docs/agent-briefs/tasks/PROG/PROG-2-11042.md | [PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375） |
+| `doc_task_3917` | docs/tasks/PROG-2-11043_task.md | PROG-2-11043 整體存檔相容測試 |
+| `doc_task_3918` | docs/tasks/PROG-2-11036_task.md | PROG-2-11036 欠薪送禮真實背包路徑整合測試 |
+| `doc_task_3919` | docs/tasks/PROG-2-11038_task.md | PROG-2-11038 實機流程腳本 r9 檢查點 |
+| `doc_task_3921` | docs/agent-briefs/tasks/PROG/PROG-2-11033.md | [PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume |
+| `doc_task_3924` | docs/tasks/PROG-2-11056_task.md | PROG-2-11056 validate-i18n-coverage 誤報結義堂 41 個鍵（命名空間前綴） |
+| `doc_task_3926` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
+| `doc_task_3927` | docs/tasks/PROG-2-11060_task.md | PROG-2-11060 實跑腳本 C1／15b-life-enter 誤判 |
+| `doc_task_3929` | docs/tasks/PROG-2-11066_task.md | PROG-2-11066 基礎戰鬥手感打磨 #4／#5 |
+| `doc_task_3939` | docs/tasks/PROG-2-11077_task.md | PROG-2-11077 雜貨鋪點擊不開店面 |
+| `doc_task_3954` | docs/agent-briefs/tasks/PROG/PROG-2-11068.md | [PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11） |
+| `doc_task_3957` | docs/agent-briefs/tasks/PROG/PROG-2-11067.md | [PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化 |
+| `doc_task_3969` | docs/agent-briefs/tasks/PROG/PROG-2-11088.md | [PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動 |
+| `doc_task_3973` | docs/agent-briefs/tasks/PROG/PROG-2-11096.md | [PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動 |
+| `doc_task_3974` | docs/agent-briefs/tasks/PROG/PROG-2-11089.md | [PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內） |
+| `doc_task_3981` | docs/agent-briefs/tasks/PROG/PROG-2-11094.md | [PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示） |
+| `doc_task_3982` | docs/agent-briefs/tasks/PROG/PROG-2-11097.md | [PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句） |
+| `doc_task_3988` | docs/agent-briefs/tasks/PROG/PROG-2-11090.md | [PROG-2-11090] 戰場音效缺口盤點與表驅動補音（草稿 PR） |
+| `doc_task_3989` | docs/agent-briefs/tasks/PROG/PROG-2-11093.md | [PROG-2-11093] 戰場橫幅與提示排隊：共用橫幅單格排隊（草稿 PR） |
+| `doc_task_3992` | docs/tasks/PROG-2-11092_task.md | PROG-2-11092 戰場結算窗演出補強 |
+| `doc_task_3993` | docs/agent-briefs/tasks/PROG/PROG-2-11099.md | [PROG-2-11099] 模組邊界守衛零行為修正 |
+| `doc_task_3994` | docs/agent-briefs/tasks/PROG/PROG-2-11103.md | [PROG-2-11103] 模組邊界守衛 ui→battle 剩餘 3 筆 |
+| `doc_task_3995` | docs/agent-briefs/tasks/PROG/PROG-2-11104.md | [PROG-2-11104] 敵方回合視覺佇列固定等待上限過短：依排隊演出數放寬（有硬上限） |
+| `doc_task_4004` | docs/agent-briefs/tasks/PROG/PROG-2-11102.md | [PROG-2-11102] 戰場天氣小點改 Sprite 池 |
+| `doc_task_4005` | docs/agent-briefs/tasks/PROG/PROG-2-11100.md | [PROG-2-11100] 戰場五路對撞核心規則補鎖定測試 |
+| `doc_task_4007` | docs/agent-briefs/tasks/PROG/PROG-2-11107.md | PROG-2-11107：戰場棋盤縮放多解析度檢查 |
+| `doc_task_4013` | docs/agent-briefs/tasks/PROG/PROG-2-11095.md | [PROG-2-11095] 全屏演出進戰場登記簿：演出期間橫幅與提示讓路（草稿 PR，疊在 #3369 之上） |
+| `doc_task_4015` | docs/agent-briefs/tasks/PROG/PROG-2-11101.md | [PROG-2-11101] 敵方回合看得懂（前三項） |
+| `doc_task_4017` | docs/tasks/PROG-2-11126_task.md | PROG-2-11126 店面小玩法結算頁離開鈕無字 |
+| `doc_task_4020` | docs/agent-briefs/tasks/PROG/PROG-2-11091.md | [PROG-2-11091] 弓兵「箭釘入」看得到且不再靜默失效（1207 調查第一部分） |
+| `doc_task_4021` | docs/agent-briefs/tasks/PROG/PROG-2-11110.md | [PROG-2-11110] 戰場邊界傷害縮放脈衝失效修正 |
+| `doc_task_4022` | docs/agent-briefs/tasks/PROG/PROG-2-11105.md | [PROG-2-11105] 戰場玩家可見文字 i18n 第四批 |
+| `doc_task_4031` | docs/agent-briefs/tasks/PROG/PROG-2-11108.md | [PROG-2-11108] 戰場玩家可見文字 i18n 第五批 |
+| `doc_task_4033` | docs/agent-briefs/tasks/PROG/PROG-2-11106.md | PROG-2-11106 戰場音效音量修正（程式與資料層） |
+| `doc_task_4035` | docs/agent-briefs/tasks/PROG/PROG-2-11114.md | [PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開 |
+| `doc_task_4036` | docs/agent-briefs/tasks/PROG/PROG-2-11112.md | [PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色 |
+| `doc_task_4037` | docs/agent-briefs/tasks/PROG/PROG-2-11113.md | [PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR） |
+| `doc_task_4042` | docs/agent-briefs/tasks/PROG/PROG-2-11072.md | [PROG-2-11072] 小兵攻擊差異化（程式端） |
+| `doc_task_4045` | docs/agent-briefs/tasks/PROG/PROG-2-11073.md | [PROG-2-11073] 戰場手感實跑打磨 |
+| `doc_task_4049` | docs/agent-briefs/tasks/PROG/PROG-2-11069.md | [PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層 |
+| `doc_task_4076` | docs/tasks/PROG-2-11041_task.md | PROG-2-11041 玩家文字審查 |

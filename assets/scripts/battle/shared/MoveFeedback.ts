@@ -60,6 +60,9 @@ export interface MoveDustSpec {
   particleMin: number;
   /** 帶頭者每次落腳揚起的塵粒數上限（含） */
   particleMax: number;
+  /** 塵色兩端（兩端之間隨機取）；不設用預設土黃（PROG-2-11072：騎兵系依虎符模板換塵色）。 */
+  colorLight?: { r: number; g: number; b: number };
+  colorDark?: { r: number; g: number; b: number };
 }
 
 const DUST_NONE: MoveDustSpec = { kind: 'none', scale: 0, particleMin: 0, particleMax: 0 };
@@ -120,10 +123,19 @@ export const FOOTFALL_INTERVAL_SEC = 0.4;
 /**
  * 走路手感可調參數（PROG-2-9407，總PM 11/18 定案）。
  * - maxAnimationSpeed：步態倍率上限 2.2（2.5 腿會抖得像快轉）。
- * - bobPx：整隊依落腳上下起伏的幅度（畫面像素），落腳瞬間最低、兩步之間最高。
+ * - bobPx：整隊依落腳上下起伏的幅度（畫面像素；12/07 實跑逐格看 3.5 幾乎只剩滑行，改 6），落腳瞬間最低、兩步之間最高。
  * 根本解是素材：小兵 walk 與 dash_in 關鍵影格相同、步幅太小，位移比步伐快；換成真正的 walk clip 後可調回。
  */
-export const MOVE_GAIT_TUNING = { maxAnimationSpeed: 2.2, bobPx: 3.5 } as const;
+export const MOVE_GAIT_TUNING = { maxAnimationSpeed: 2.2, bobPx: 6 } as const;
+
+/** 窄螢幕（手機）起伏放大規則；數值在 data/battle-juice.json 的 walkBob。 */
+export interface WalkBobSpec { narrowMaxFrameWidthPx: number; narrowScale: number }
+
+/** 依實際畫面寬決定起伏幅度：手機整體縮小後 6px 只剩約 2px，窄螢幕放大到實顯約 3px。bobPx=0（騎兵）維持 0。 */
+export function walkBobPxFor(bobPx: number | undefined, frameWidthPx: number, spec: WalkBobSpec): number {
+  const base = bobPx ?? MOVE_GAIT_TUNING.bobPx;
+  return frameWidthPx > 0 && frameWidthPx <= spec.narrowMaxFrameWidthPx ? base * spec.narrowScale : base;
+}
 
 /** 依步態時鐘算上下起伏位移：落腳時 0，兩次落腳中間到頂 bobPx。offset 給小隊隊員錯開相位。 */
 export function stepBobOffset(clock: number, offset = 0, bobPx: number = MOVE_GAIT_TUNING.bobPx, interval = FOOTFALL_INTERVAL_SEC): number {
@@ -133,6 +145,40 @@ export function stepBobOffset(clock: number, offset = 0, bobPx: number = MOVE_GA
 }
 /** 小隊隊員每次落腳的塵粒數是帶頭者的這個比例（至少 2 顆）：三人同時揚塵量太大，也吃粒子池。 */
 export const SQUAD_MEMBER_DUST_RATIO = 0.5;
+
+/** 桌機（與非手機）揚塵粒子池上限：實機三隊同走時 120 顆會滿（11/19 量到 116），放寬到 160。 */
+export const MOVE_DUST_POOL_MAX_DESKTOP = 160;
+
+/** 揚塵調校：粒子池上限與每步粒子數倍率。 */
+export interface MoveDustTuning {
+  poolMax: number;
+  /** 每步粒子數倍率（1 = 不減） */
+  countScale: number;
+}
+
+/** 手機（窄螢幕／低階）預設值；資料檔 data/move-dust-vfx.json 的 lowEnd 可覆寫，壞值退回這裡。 */
+export const MOVE_DUST_LOWEND_DEFAULT: MoveDustTuning = { poolMax: 64, countScale: 0.6 };
+
+/**
+ * 依平台取揚塵調校（純函式）。桌機一律回程式預設（池 160、倍率 1），資料檔不影響桌機。
+ * 手機：poolMax 夾在 [8, 160] 的整數，countScale 夾在 (0, 1]；壞值（非有限數）退回預設。
+ */
+export function resolveMoveDustTuning(lowEndRaw: Partial<MoveDustTuning> | null | undefined, lowEnd: boolean): MoveDustTuning {
+  if (!lowEnd) return { poolMax: MOVE_DUST_POOL_MAX_DESKTOP, countScale: 1 };
+  const d = MOVE_DUST_LOWEND_DEFAULT;
+  const pool = typeof lowEndRaw?.poolMax === 'number' && Number.isFinite(lowEndRaw.poolMax) ? lowEndRaw.poolMax : d.poolMax;
+  const scale = typeof lowEndRaw?.countScale === 'number' && Number.isFinite(lowEndRaw.countScale) && lowEndRaw.countScale > 0 ? lowEndRaw.countScale : d.countScale;
+  return {
+    poolMax: Math.min(MOVE_DUST_POOL_MAX_DESKTOP, Math.max(8, Math.round(pool))),
+    countScale: Math.min(1, scale),
+  };
+}
+
+/** 套用每步粒子數倍率：base 為 0（無揚塵）時回 0；否則至少 1 顆。 */
+export function scaleDustCount(base: number, countScale: number): number {
+  if (base <= 0) return 0;
+  return Math.max(1, Math.round(base * countScale));
+}
 
 /**
  * 這一幀跨過幾次落腳（純函式）。
@@ -216,7 +262,7 @@ export function rollDustParticle(spec: MoveDustSpec, rand: () => number = Math.r
     jitterX: between(-r.jitterX, r.jitterX),
     jitterY: between(-r.jitterY, r.jitterY),
     lifeSec: between(r.lifeSec[0], r.lifeSec[1]),
-    color: { r: lerp(DUST_COLOR_LIGHT.r, DUST_COLOR_DARK.r), g: lerp(DUST_COLOR_LIGHT.g, DUST_COLOR_DARK.g), b: lerp(DUST_COLOR_LIGHT.b, DUST_COLOR_DARK.b) },
+    color: ((hi, lo) => ({ r: lerp(hi.r, lo.r), g: lerp(hi.g, lo.g), b: lerp(hi.b, lo.b) }))(spec.colorLight ?? DUST_COLOR_LIGHT, spec.colorDark ?? DUST_COLOR_DARK),
   };
 }
 

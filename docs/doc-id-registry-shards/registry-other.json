@@ -11952,21 +11952,21 @@
     "category": "other"
   },
   {
-    "id": "doc_other_4251",
+    "id": "doc_other_4256",
     "path": "docs/web-release-build.md",
     "title": "試玩版網頁一鍵建置（release-web-build）",
     "category": "other"
   },
   {
-    "id": "doc_other_4252",
-    "path": "docs/web-playtest-flow.md",
-    "title": "無頭實跑流程 playtest-flow.js",
+    "id": "doc_other_4257",
+    "path": "artifacts/playtest-checklist/life-circle-playtest-checklist-1207.md",
+    "title": "生活圈玩家視角試玩清單（int-1207 整合分支）",
     "category": "other"
   },
   {
-    "id": "doc_other_4253",
-    "path": "artifacts/playtest-checklist/life-circle-playtest-checklist-1207.md",
-    "title": "生活圈玩家視角試玩清單（int-1207 整合分支）",
+    "id": "doc_other_4258",
+    "path": "docs/web-playtest-flow.md",
+    "title": "無頭實跑流程 playtest-flow.js",
     "category": "other"
   }
 ]

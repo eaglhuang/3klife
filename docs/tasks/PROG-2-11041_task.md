@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_3916
+doc_id: doc_task_4076
 id: "PROG-2-11041"
 task_id: "PROG-2-11041"
 title: "玩家文字審查（生活圈／季末欠薪／首年用詞、貨幣與術語一致）"

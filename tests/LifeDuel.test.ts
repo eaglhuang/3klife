@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import { DEFAULT_DUEL_CONFIG, classifyLoss, duelIdempotencyKey, simulateDuel } from '../assets/scripts/core/life/duel/DuelSim';
 import { checkDuelInvite, startDuel } from '../assets/scripts/core/life/duel/DuelInvite';
 import type { DuelFighter, DuelInput } from '../assets/scripts/shared/presentation/duel/DuelTypes';
-import { InteractionQuota } from '../assets/scripts/ui/life/InteractionQuota';
+import { InteractionQuota } from '../assets/scripts/core/life/InteractionQuota';
 import { buildDuelTimeline, createDuelFrame, sampleDuel } from '../assets/scripts/shared/presentation/duel/DuelPlayback';
 
 const cfg = DEFAULT_DUEL_CONFIG;

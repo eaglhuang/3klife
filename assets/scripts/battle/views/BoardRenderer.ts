@@ -1,6 +1,8 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset } from 'cc';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { reduceMotionPulseAmp } from '../shared/ReduceMotionGate';
 import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { BattleState } from '../models/BattleState';
 
@@ -452,7 +454,7 @@ export class BoardRenderer extends Component {
         material.setProperty('arcColor', new Vec4(0.62, 0.86, 1.0, 0.9));
         material.setProperty('uvTiling', new Vec4(1.35, 1.35, 0.0, 0.0));
         material.setProperty('arcParams', new Vec4(0.26, 9.0, 0.1, 1.0));
-        material.setProperty('pulseParams', new Vec4(1.8, 0.4, 0.45, 0.68));
+        material.setProperty('pulseParams', new Vec4(1.8, reduceMotionPulseAmp(0.4, loadReduceMotionPref()), 0.45, 0.68));
         material.setProperty('worldParams', new Vec4(0.14, 0.14, 0.9, 0.75));
         return material;
     }
@@ -515,7 +517,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.18, 1.18, 0.0, 0.0));
         material.setProperty('flowParams', new Vec4(0.085, 0.035, 2.6, 0.72));
         material.setProperty('densityParams', new Vec4(0.4, 0.8, 0.56, 0.18));
-        material.setProperty('pulseParams', new Vec4(0.58, 0.38, 0.24, 0.68));
+        material.setProperty('pulseParams', new Vec4(0.58, reduceMotionPulseAmp(0.38, loadReduceMotionPref()), 0.24, 0.68));
         material.setProperty('worldParams', new Vec4(0.12, 0.12, 0.9, 0.82));
         return material;
     }
@@ -578,7 +580,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.36, 1.36, 0.0, 0.0));
         material.setProperty('swirlParams', new Vec4(0.16, 0.72, 2.4, 0.28));
         material.setProperty('streakParams', new Vec4(3.8, 0.44, 0.24, 0.66));
-        material.setProperty('pulseParams', new Vec4(0.9, 0.35, 0.42, 0.7));
+        material.setProperty('pulseParams', new Vec4(0.9, reduceMotionPulseAmp(0.35, loadReduceMotionPref()), 0.42, 0.7));
         material.setProperty('worldParams', new Vec4(0.11, 0.11, 0.9, 0.82));
         return material;
     }
@@ -641,7 +643,7 @@ export class BoardRenderer extends Component {
         material.setProperty('uvTiling', new Vec4(1.18, 1.18, 0.0, 0.0));
         material.setProperty('flowParams', new Vec4(0.06, 0.028, 2.1, 0.64));
         material.setProperty('facetParams', new Vec4(1.55, 0.32, 0.18, 0.72));
-        material.setProperty('pulseParams', new Vec4(0.86, 0.42, 0.34, 0.74));
+        material.setProperty('pulseParams', new Vec4(0.86, reduceMotionPulseAmp(0.42, loadReduceMotionPref()), 0.34, 0.74));
         material.setProperty('worldParams', new Vec4(0.12, 0.12, 0.9, 0.82));
         return material;
     }
