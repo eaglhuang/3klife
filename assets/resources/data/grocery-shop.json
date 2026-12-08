@@ -1,0 +1,11 @@
+{
+  "schema": "grocery-shop.v1",
+  "_comment": "雜貨鋪買賣資料（provisional）。價格＝季價（seasonal-price-drift.provisional.json）；這裡只放品項與基準價。",
+  "items": [
+    { "itemId": "salt", "nameKey": "life.grocery.item.salt", "kind": "grocery", "basePrice": 8 },
+    { "itemId": "vinegar", "nameKey": "life.grocery.item.vinegar", "kind": "grocery", "basePrice": 10 },
+    { "itemId": "oil", "nameKey": "life.grocery.item.oil", "kind": "grocery", "basePrice": 14 },
+    { "itemId": "soybean", "nameKey": "life.grocery.item.soybean", "kind": "ingredient", "basePrice": 6 }
+  ],
+  "workBasePrice": { "rough": 10, "good": 20, "fine": 40, "heirloom": 80 }
+}
