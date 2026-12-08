@@ -4,14 +4,24 @@
  *
  * - resolveAcademyAction(快照, 動作) → 新快照；輸入快照不會被改動，同一輸入永遠得到同一輸出。
  * - 所有隨機都從快照內的種子鏈取樣，結果寫回 prngSeedHex / stepIndex。
- * - 打斷點：第 12、24 回合開始前（期中考評、弱冠禮）、彩圈倍率 ≥180% 的重大共鳴、第 36 回合後結業。
+ * - 打斷點：第 12、24 回合開始前（期中考評、弱冠禮）、重大共鳴（Gimmick 倍率 ≥180% 或教官首次彩圈）、第 36 回合後結業。
  *   打斷未處理前只接受 RESOLVE_INTERRUPT；學府 Gimmick 可另以 blockingInteraction 擋住訓練（PROG-2-1903）。
  *   AUTO 模式兩者都由引擎代選。
  * - 訓練基礎值等規格未給數字，先放在 ACADEMY_TUNING（暫定，PROG-2-1902）；精力區間在 academy-growth-rules.json 的 energy。
  *
  * Unity 對照：像一個純 C# 的 StateMachine.Step(state, input)，MonoBehaviour 只負責顯示。
  */
+import type { IAcademyTrainFx } from './AcademyCoursePlacement';
+import {
+    ACADEMY_COURSE_CONFIG,
+    academyTurnRng,
+    applyAcademyCourseBonds,
+    stationAcademyCourses,
+    type AcademyBondApplied,
+    type AcademyCourseStation,
+} from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
+import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf } from './AcademyGraduation';
 import { rollAncestralInheritEvent, rollGraduationCareerMark } from './AcademyInheritAndMarks';
 import {
@@ -20,7 +30,6 @@ import {
     dueSeasonEventIndex,
     midtermGoalMet,
     moodGainPct,
-    seasonEventDrawTurn,
     seasonIndexOf,
 } from './AcademyGrowthRules';
 import { facilityBonusForTraining } from './AcademyFacilityBonus';
@@ -341,28 +350,32 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     gimmick?.onTurnStart(state, rng);
     let resonance = false;
     state.lastTrainMentorEffect = null;
+    state.lastTrainFx = null;
     if (action.actionType === 'TRAIN') {
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
         const outcome = applyTrain(state, action.targetStat, rng, gimmick);
         state.seasonTrainTurns = (state.seasonTrainTurns ?? 0) + 1;
         resonance = outcome.resonance;
         state.lastTrainMentorEffect = outcome.mentor;
+        state.lastTrainFx = outcome.fx;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
     }
+    state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), action.actionType === 'TRAIN' ? 'TRAIN' : 'REST');
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
 }
 
-/** 單次訓練結算結果：resonance 供打斷點判定；mentor 為當回合現身教官效果（PROG-2-10496） */
+/** 單次訓練結算結果：resonance 供打斷點判定；mentor／fx 供畫面演出（PROG-2-10496／11258） */
 export interface AcademyTrainOutcome {
     resonance: boolean;
     mentor: AcademyMentorTrainEffect | null;
     /** 本次訓練是否失敗（失敗率判定） */
     failed: boolean;
+    fx: IAcademyTrainFx;
 }
 
 /**
@@ -383,37 +396,103 @@ function rollEnergyRange(range: { min: number; max: number }, rng: IDeterministi
     return range.min + rng.nextInt(range.max - range.min + 1, salt);
 }
 
-function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): AcademyTrainOutcome {
-    const baseEnergyCost = rollEnergyRange(ACADEMY_GROWTH_RULES.energy.trainCost, rng, 'train-energy');
-    const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng, baseEnergyCost) : { statBonusPct: 100, extraEnergyCost: 0, gimmickLogs: [] };
-    const mentor = result.mentorEffect ?? null;
-    // 師承共鳴加成先乘入彩圈倍率，再受惡意中斷的鎖定上限約束
-    const rawPct = Math.floor((result.statBonusPct * (mentor?.bonusPct ?? 100)) / 100);
-    const bonusPct = state.resonanceLockTurns > 0 ? Math.min(100, rawPct) : rawPct;
-    const variance = rng.nextInt(ACADEMY_TUNING.trainVarianceRange, 'train-variance');
-    // 失敗判定用行動當下的精力（扣精力之前）；精力充足（> 70）時不擲骰，不影響既有骰流
-    const failRate = failureRateForVigor(state.energy);
-    const failed = failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
+/** 學府 Gimmick 沒有額外倍率時的值 */
+const NEUTRAL_PCT = 100;
+
+/** 彩圈倍率：Gimmick 倍率 × 教官加成，惡意中斷鎖定期間最多 100% */
+function trainBonusPct(state: Readonly<AcademyStateSnapshot>, gimmickPct: number, courseBonusPct: number): number {
+    const raw = Math.floor((gimmickPct * (NEUTRAL_PCT + courseBonusPct)) / NEUTRAL_PCT);
+    return state.resonanceLockTurns > 0 ? Math.min(NEUTRAL_PCT, raw) : raw;
+}
+
+/** 失敗率 0～1：精力分段 + 上一季末結算的疲勞加成 */
+function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
+    return Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100);
+}
+
+/** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
+function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, bonusPct: number): number {
+    const variance = academyTurnRng(state, `gain|${target}`).nextInt(ACADEMY_TUNING.trainVarianceRange, 'train-variance');
     const efficiency = ACADEMY_CONTROL_EFFICIENCY_PCT[state.controlMode];
     const bias = 100 + (ACADEMY_STAT_BIAS_PCT[state.academyId][target] ?? 0);
     const policy = midtermPolicyPct(state, target);
     const legacy = 100 + (state.legacySupport?.statBonusPct[target] ?? 0);
-    // 失敗＝零增益，但精力照常扣（規格 §4）
     const moodPct = moodGainPct(state.mood);
-    const rawGain = failed ? 0 : Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct / 100);
+    const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct / 100);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
-    const gain = failed ? 0 : facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
-    addAcademyStatCapped(state.stats, target, gain);
+    return facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
+}
+
+/** 課程卡預覽：成功時實際加到的點數與失敗率（不改快照、不消耗引擎亂數） */
+export function previewAcademyTrain(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, courseBonusPct: number): { gain: number; failRate: number } {
+    const bonusPct = trainBonusPct(state, NEUTRAL_PCT, courseBonusPct);
+    const gain = addAcademyStatCapped({ ...state.stats }, target, trainSuccessGain(state, target, bonusPct));
+    return { gain, failRate: trainFailRate(state) };
+}
+
+/** 同格彩圈教官中有人第一次亮（記入 rainbowResonanceDoneIds），回傳 true */
+function claimFirstRainbow(state: AcademyStateSnapshot, station: AcademyCourseStation): boolean {
+    if (!ACADEMY_COURSE_CONFIG.firstRainbowResonance) return false;
+    const done = state.rainbowResonanceDoneIds ?? [];
+    const fresh = station.mentors.filter((m) => m.rainbow && done.indexOf(m.id) < 0).map((m) => m.id);
+    if (fresh.length === 0) return false;
+    state.rainbowResonanceDoneIds = [...done, ...fresh];
+    return true;
+}
+
+/** 代表教官：彩圈優先，其次專長課；寫入既有的 lastTrainMentorEffect */
+function leadMentorEffect(
+    station: AcademyCourseStation, bonds: readonly AcademyBondApplied[], target: AcademyStatKey, failed: boolean,
+): AcademyMentorTrainEffect | null {
+    const lead = station.mentors.find((m) => m.rainbow) ?? station.mentors.find((m) => m.isSpecialty) ?? station.mentors[0];
+    if (!lead) return null;
+    const bond = bonds.find((b) => b.id === lead.id)!;
+    return {
+        generalId: lead.id,
+        name: lead.name,
+        position: target,
+        bondGain: bond.after - bond.before,
+        bondAfter: bond.after,
+        resonance: lead.rainbow && !failed,
+        bonusPct: NEUTRAL_PCT + lead.bonusPct,
+    };
+}
+
+function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): AcademyTrainOutcome {
+    const baseEnergyCost = rollEnergyRange(ACADEMY_GROWTH_RULES.energy.trainCost, rng, 'train-energy');
+    // 站位與失敗率都取行動當下的狀態（Gimmick 與好感結算之前），才會和課程卡預覽一致
+    const station = stationAcademyCourses(state)[target];
+    const failRate = trainFailRate(state);
+    const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng, baseEnergyCost) : { statBonusPct: NEUTRAL_PCT, extraEnergyCost: 0, gimmickLogs: [] };
+    const bonusPct = trainBonusPct(state, result.statBonusPct, station.bonusPct);
+    // 精力充足且無疲勞（失敗率 0）時不擲骰
+    const failed = failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
+    // 失敗＝零增益，但精力照常扣（規格 §4）
+    const gain = failed ? 0 : addAcademyStatCapped(state.stats, target, trainSuccessGain(state, target, bonusPct));
     if (failed) {
         state.chronicles.push({ turn: state.currentTurn, title: '訓練失敗', description: `${target} 本回合訓練失敗，沒有增益`, highlightScore: 0 });
     }
     const policyEnergy = state.midtermPolicy === 'BALANCE' ? ACADEMY_TUNING.midtermBalanceExtraEnergy : 0;
     state.energy = clampEnergy(state.energy - baseEnergyCost - result.extraEnergyCost - policyEnergy, state.energyMax);
-    return {
-        resonance: !failed && state.resonanceLockTurns === 0 && bonusPct >= ACADEMY_TUNING.resonanceThresholdPct,
-        mentor,
+    const bonds = applyAcademyCourseBonds(state, station.mentors);
+    const firstRainbow = !failed && claimFirstRainbow(state, station);
+    // 重大共鳴：學府專屬機制倍率達門檻，或有教官第一次亮彩圈（之後的彩圈只加成、不打斷）
+    const resonance = !failed && state.resonanceLockTurns === 0
+        && (result.statBonusPct >= ACADEMY_TUNING.resonanceThresholdPct || firstRainbow);
+    const fx: IAcademyTrainFx = {
+        turn: state.currentTurn,
+        stat: target,
+        gain,
+        rainbow: !failed && station.rainbowCount > 0,
+        rainbowCount: failed ? 0 : station.rainbowCount,
+        mentorIds: station.mentors.map((m) => m.id),
         failed,
+        setback: result.statBonusPct < NEUTRAL_PCT,
+        bonusPct: station.bonusPct,
+        bondChanges: bonds,
+        resonance,
     };
+    return { resonance, mentor: leadMentorEffect(station, bonds, target, failed), failed, fx };
 }
 
 function midtermPolicyPct(state: AcademyStateSnapshot, target: AcademyStatKey): number {
@@ -444,7 +523,11 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         state.resonanceHitCount = (state.resonanceHitCount ?? 0) + 1;
         state.chronicles.push({ turn: state.currentTurn, title: '重大共鳴', description: '名師與專屬機制達成大共鳴', highlightScore: 3 });
     }
-    if (isSeasonEndTurn(state.currentTurn)) settleTalentAwakenAtSeasonEnd(state);
+    if (isSeasonEndTurn(state.currentTurn)) {
+        settleTalentAwakenAtSeasonEnd(state);
+        // 疲勞在季末結算定級，下一季的失敗率才受影響（PM 裁定 12/07）
+        state.academyFatigue = settleSeasonFatigue(readAcademyFatigue(state.academyFatigue)).state;
+    }
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
