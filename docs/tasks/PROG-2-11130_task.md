@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4100
+doc_id: doc_task_4101
 id: PROG-2-11130
 title: 戰場冷載入早按的點擊不再默默丟掉（載入期間輸入閘門）
 status: done
