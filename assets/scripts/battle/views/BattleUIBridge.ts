@@ -1620,6 +1620,14 @@ export class BattleUIBridge {
     if (notify) this.ctx.deployRuntime?.showToast(AUTO_PLAY_OFF_LINE);
   }
 
+  /** 暫停提示按「我來指揮」（PROG-2-11158）：停自動代打並收回委任，下一步全由玩家操作 */
+  public takeOverFromAutoPlay(): void {
+    this._stopAutoPlay(true);
+    this.ctx.ctrl?.setDelegateEnabled(false);
+    this._syncDelegateButton();
+    this.refreshBattleViews();
+  }
+
   private _syncAutoButton(): void {
     this.ctx.battleLogPanel?.setAutoActive?.(this.autoPlay.active);
   }
