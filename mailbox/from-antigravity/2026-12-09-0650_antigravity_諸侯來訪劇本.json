@@ -1,0 +1,762 @@
+{
+  "system": "諸侯來訪劇本",
+  "version": "1.0.0",
+  "interactions": [
+    {
+      "type": "trade",
+      "name": "經商",
+      "scenarios": [
+        {
+          "id": "trade_1",
+          "title": "西域商人的神祕寶箱",
+          "description": "西域商人帶來一個上鎖的胡商寶箱，聲稱裡面裝滿了無價之寶，但要價不菲。",
+          "options": [
+            {
+              "text": "「買了啦！開盲盒最刺激！」",
+              "effects": [{"stat": "銀兩", "delta": -300}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「請他們現場開箱驗貨，免得買到假貨。」",
+              "effects": [{"stat": "銀兩", "delta": -100}, {"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「謝了，本城最近流行節約省錢。」",
+              "effects": [{"stat": "民心", "delta": 1}]
+            }
+          ]
+        },
+        {
+          "id": "trade_2",
+          "title": "江南茶商的特賣會",
+          "description": "江南茶商運來大批新茶，邀請城中百姓品嚐，並希望主公投資茶園。",
+          "options": [
+            {
+              "text": "「大手筆包下全城茶葉，請大家喝到飽！」",
+              "effects": [{"stat": "銀兩", "delta": -200}, {"stat": "民心", "delta": 5}]
+            },
+            {
+              "text": "「小量買進，當作府內日常招待。」",
+              "effects": [{"stat": "銀兩", "delta": -80}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「我們只喝白開水，環保又健康。」",
+              "effects": [{"stat": "民心", "delta": -1}]
+            }
+          ]
+        },
+        {
+          "id": "trade_3",
+          "title": "黑市商人的奇異道具",
+          "description": "神祕商人兜售號稱「諸葛亮同款羽扇（但會漏風）」的搞笑道具。",
+          "options": [
+            {
+              "text": "「買來當裝飾品，帥氣最重要！」",
+              "effects": [{"stat": "銀兩", "delta": -150}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「這分明是鵝毛撢子，當場殺價買下當清潔工具。」",
+              "effects": [{"stat": "銀兩", "delta": -30}, {"stat": "民心", "delta": 1}]
+            },
+            {
+              "text": "「把江湖騙子趕出城外！」",
+              "effects": [{"stat": "聲望", "delta": 2}, {"stat": "民心", "delta": 2}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "gift",
+      "name": "送禮",
+      "scenarios": [
+        {
+          "id": "gift_1",
+          "title": "曹操送來的特產加菜",
+          "description": "曹操派人送來一籃新鮮孟德牌青梅，附帶字條：「青梅煮酒，待君品嚐。」",
+          "options": [
+            {
+              "text": "「立刻開吃！酸甜解膩，配燒酒剛好！」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「分送給城中長者，展現尊老美德。」",
+              "effects": [{"stat": "民心", "delta": 5}]
+            },
+            {
+              "text": "「轉送給鄰近劉備，看他有什麼反應。」",
+              "effects": [{"stat": "聲望", "delta": 3}, {"stat": "銀兩", "delta": 50}]
+            }
+          ]
+        },
+        {
+          "id": "gift_2",
+          "title": "孫權送來的江南特產",
+          "description": "江東使者送來上等東吳錦緞與橘子，祝賀主公福體安康。",
+          "options": [
+            {
+              "text": "「橘子做成水果茶，錦緞拿來做成啦啦隊制服！」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「原封不動收進倉庫，當作外交儲備物資。」",
+              "effects": [{"stat": "銀兩", "delta": 100}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「回贈北方大餅一車，禮尚往來。」",
+              "effects": [{"stat": "民心", "delta": 2}, {"stat": "銀兩", "delta": -50}]
+            }
+          ]
+        },
+        {
+          "id": "gift_3",
+          "title": "劉備送來的草鞋與祝福",
+          "description": "使者送來劉備親手編織的草鞋一雙，外加一封充滿仁義道德的手寫信。",
+          "options": [
+            {
+              "text": "「裱框掛在議事廳，勉勵大家勤儉持家！」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 4}]
+            },
+            {
+              "text": "「穿上它去逛大街，親民指數破表！」",
+              "effects": [{"stat": "民心", "delta": 6}]
+            },
+            {
+              "text": "「轉送給城裡的編織工匠當作教材。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "銀兩", "delta": 50}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "diplomacy",
+      "name": "外交",
+      "scenarios": [
+        {
+          "id": "diplomacy_1",
+          "title": "南北雙邊聯合健走邀約",
+          "description": "鄰近諸侯發起「中原和平杯健康健走大賽」，邀請主公派員參加。",
+          "options": [
+            {
+              "text": "「全軍出動參與健走，順便沿路宣傳政績！」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「派代表象徵性走兩步，意思到了就好。」",
+              "effects": [{"stat": "民心", "delta": 2}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「婉拒邀約，我們在家裡自己跑跑步機。」",
+              "effects": [{"stat": "民心", "delta": -1}]
+            }
+          ]
+        },
+        {
+          "id": "diplomacy_2",
+          "title": "結盟友好茶會",
+          "description": "周邊小勢力來信希望能締結「互不搶零食條約」。",
+          "options": [
+            {
+              "text": "「爽快答應，並舉辦盛大茶會慶祝！」",
+              "effects": [{"stat": "銀兩", "delta": -100}, {"stat": "聲望", "delta": 6}]
+            },
+            {
+              "text": "「簽署電子合約，省時又環保。」",
+              "effects": [{"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「要求對方先送來伴手禮再談。」",
+              "effects": [{"stat": "銀兩", "delta": 80}, {"stat": "聲望", "delta": -2}]
+            }
+          ]
+        },
+        {
+          "id": "diplomacy_3",
+          "title": "使節團的文化交流訪問",
+          "description": "外國使節團來訪，想了解本城最具特色的休閒娛樂。",
+          "options": [
+            {
+              "text": "「安排一場盛大的舞龍舞獅與夜市參觀。」",
+              "effects": [{"stat": "銀兩", "delta": -150}, {"stat": "民心", "delta": 5}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「帶去參觀城防工事，順便秀一下肌肉。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": -2}]
+            },
+            {
+              "text": "「請他們去吃路邊攤臭豆腐，進行深度文化衝擊。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 1}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "talk",
+      "name": "會談",
+      "scenarios": [
+        {
+          "id": "talk_1",
+          "title": "諸侯高峰會的座位風波",
+          "description": "多路諸侯齊聚一堂開會，大家為了 C 位（主位）的排法爭執不下。",
+          "options": [
+            {
+              "text": "「乾脆撤掉所有座位，大家圍爐吃火鍋站著聊！」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "聲望", "delta": 4}]
+            },
+            {
+              "text": "「按年齡與輩分排位，長幼有序。」",
+              "effects": [{"stat": "聲望", "delta": 3}, {"stat": "民心", "delta": 1}]
+            },
+            {
+              "text": "「誰出贊助費最多誰坐 C 位！」",
+              "effects": [{"stat": "銀兩", "delta": 200}, {"stat": "聲望", "delta": -2}]
+            }
+          ]
+        },
+        {
+          "id": "talk_2",
+          "title": "夜宿涼亭的哲學思辯",
+          "description": "某位儒學大儒深夜造訪，拉著主公在涼亭暢談「人生意義與三國吃相」。",
+          "options": [
+            {
+              "text": "「奉陪到底，暢談到天明，收穫滿滿！」",
+              "effects": [{"stat": "聲望", "delta": 5}, {"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「假裝打瞌睡，用呼嚕聲應答。」",
+              "effects": [{"stat": "民心", "delta": 1}, {"stat": "聲望", "delta": -1}]
+            },
+            {
+              "text": "「遞上一杯熱可可，勸大師早點洗洗睡。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "talk_3",
+          "title": "諸侯論劍大會",
+          "description": "各路英雄在庭院裡比劃武藝，氣氛劍拔弩張（其實是在比誰的嗓門大）。",
+          "options": [
+            {
+              "text": "「舉辦『中原好聲音』歌唱大賽代替比武！」",
+              "effects": [{"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 4}]
+            },
+            {
+              "text": "「頒發『和平獎狀』給每個人，皆大歡喜。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「設置裁判席公正評分，選出武林盟主。」",
+              "effects": [{"stat": "聲望", "delta": 5}, {"stat": "兵力", "delta": 50}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "campaign",
+      "name": "征戰",
+      "scenarios": [
+        {
+          "id": "campaign_1",
+          "title": "不流血的陣前喊話",
+          "description": "敵軍兵臨城下，主謀大將卻拿著大聲公在陣前喊著要進行一場「辯論賽」。",
+          "options": [
+            {
+              "text": "「派諸葛亮迎戰，用三寸不爛之舌說服對方退兵。」",
+              "effects": [{"stat": "聲望", "delta": 6}, {"stat": "民心", "delta": 4}]
+            },
+            {
+              "text": "「舉辦軍民聯歡晚會，邀請敵軍一起來吃烤肉！」",
+              "effects": [{"stat": "民心", "delta": 7}, {"stat": "銀兩", "delta": -100}]
+            },
+            {
+              "text": "「派出最強儀隊進行閱兵，嚇退敵軍。」",
+              "effects": [{"stat": "聲望", "delta": 5}, {"stat": "兵力", "delta": 20}]
+            }
+          ]
+        },
+        {
+          "id": "campaign_2",
+          "title": "誤把敵軍當成觀光團",
+          "description": "一隊外地武裝部隊誤闖我方防區，正拿著地圖找網紅打卡點。",
+          "options": [
+            {
+              "text": "「熱情招待並發放觀光手冊，順便收門票錢！」",
+              "effects": [{"stat": "銀兩", "delta": 150}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「護送他們安全離開邊境，展現大國風範。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「沒收武器並罰他們在城門口植樹造林。」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "兵力", "delta": 30}]
+            }
+          ]
+        },
+        {
+          "id": "campaign_3",
+          "title": "軍事演習變成了運動會",
+          "description": "原本緊張的兩軍對峙，因為天氣太好，士兵們居然開始踢起足球。",
+          "options": [
+            {
+              "text": "「乾脆宣佈舉辦『三國盃足球友誼賽』！」",
+              "effects": [{"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「趁機進行戰術包抄，把對方的球全搶過來。」",
+              "effects": [{"stat": "兵力", "delta": 40}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「裁判吹哨中場休息，發放冰棒消暑。」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "銀兩", "delta": -30}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "stratagem",
+      "name": "計略",
+      "scenarios": [
+        {
+          "id": "stratagem_1",
+          "title": "神祕間諜的臥底自白",
+          "description": "敵方派來的間諜因水土不服，主動向我方投誠並要求加入後勤部煮飯。",
+          "options": [
+            {
+              "text": "「熱烈歡迎！正好缺一個大廚來煮紅燒肉。」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「將計就計，讓他負責傳遞一些無害的假情報。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 1}]
+            },
+            {
+              "text": "「發給他一張好人卡，原封不動遣返回去。」",
+              "effects": [{"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "stratagem_2",
+          "title": "空城計的現代演繹",
+          "description": "敵軍謀士率軍突襲，發現城門大開，城樓上正放著輕音樂泡茶。",
+          "options": [
+            {
+              "text": "「邀請敵軍謀士進來一起品茶下棋！」",
+              "effects": [{"stat": "聲望", "delta": 6}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「播放擴音器製造千軍萬馬的音效嚇退敵軍。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "兵力", "delta": 10}]
+            },
+            {
+              "text": "「大方承認我們在搞快閃活動。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "stratagem_3",
+          "title": "假裝有埋伏的稻草人計畫",
+          "description": "面對強敵壓境，軍師建議在山頭插滿穿著軍服的稻草人。",
+          "options": [
+            {
+              "text": "「幫稻草人穿上潮流服飾，吸引敵軍目光！」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「在稻草人手上綁上螢光棒，夜間威懾敵軍。」",
+              "effects": [{"stat": "聲望", "delta": 5}, {"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「把稻草人換成各位名將 Q 版立牌。」",
+              "effects": [{"stat": "聲望", "delta": 3}, {"stat": "民心", "delta": 4}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "intelligence",
+      "name": "情報",
+      "scenarios": [
+        {
+          "id": "intelligence_1",
+          "title": "八卦小報的內幕消息",
+          "description": "城中突然流傳一份名為《三國周刊》的八卦小報，爆料各大諸侯的私下穿搭。",
+          "options": [
+            {
+              "text": "「買下全城小報分發給百姓當作休閒娛樂。」",
+              "effects": [{"stat": "銀兩", "delta": -50}, {"stat": "民心", "delta": 4}]
+            },
+            {
+              "text": "「順水推舟，自己在報紙上登廣告宣傳政績。」",
+              "effects": [{"stat": "銀兩", "delta": -100}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「查封報社，維持官方神祕感。」",
+              "effects": [{"stat": "聲望", "delta": -1}, {"stat": "民心", "delta": -2}]
+            }
+          ]
+        },
+        {
+          "id": "intelligence_2",
+          "title": "神祕情報販子的密謀交易",
+          "description": "情報販子神秘兮兮地兜售一條「某知名武將的減肥祕方」。",
+          "options": [
+            {
+              "text": "「重金買下並全軍推廣，提升部隊體能！」",
+              "effects": [{"stat": "銀兩", "delta": -150}, {"stat": "兵力", "delta": 50}]
+            },
+            {
+              "text": "「當作茶餘飯後的笑話聽聽就好。」",
+              "effects": [{"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「舉報給城管，順便沒收他的攤子。」",
+              "effects": [{"stat": "銀兩", "delta": 60}, {"stat": "民心", "delta": 1}]
+            }
+          ]
+        },
+        {
+          "id": "intelligence_3",
+          "title": "飛鴿傳書的烏龍事件",
+          "description": "一隻迷路的信鴿帶著奇怪的加密情報飛進府邸，內容居然是菜譜。",
+          "options": [
+            {
+              "text": "「照著食譜做出一道『密謀紅燒肉』犒賞三軍。」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "兵力", "delta": 30}]
+            },
+            {
+              "text": "「原封不動將信鴿送回原主，順便附上評語。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「烤來加菜，美味至極。」",
+              "effects": [{"stat": "民心", "delta": 2}, {"stat": "聲望", "delta": -1}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "assassination",
+      "name": "刺殺",
+      "scenarios": [
+        {
+          "id": "assassination_1",
+          "title": "誤把刺客當成外送小哥",
+          "description": "深夜黑影翻牆而入，手裡拿著發光的利刃，嘴裡喊著：「您的加急宵夜到了！」",
+          "options": [
+            {
+              "text": "「熱情接過宵夜並給五星好評！」",
+              "effects": [{"stat": "銀兩", "delta": -20}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「邀請刺客留下來一起吃雞排喝珍奶。」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「順勢聘請他擔任本府的夜間外送總管。」",
+              "effects": [{"stat": "聲望", "delta": 3}, {"stat": "兵力", "delta": 20}]
+            }
+          ]
+        },
+        {
+          "id": "assassination_2",
+          "title": "刺客的職業轉型危機",
+          "description": "頂尖刺客潛入府邸卻找不到下手目標，反而開始抱怨刺客行業競爭太激烈。",
+          "options": [
+            {
+              "text": "「勸他轉行去當特技演員或魔術師！」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「聘請他擔任城防障礙賽的總教練。」",
+              "effects": [{"stat": "兵力", "delta": 40}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「送他一本《如何快樂過一生》勵志書。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 1}]
+            }
+          ]
+        },
+        {
+          "id": "assassination_3",
+          "title": "潛入失敗的搞笑黑衣人",
+          "description": "黑衣刺客在院子裡踩到香蕉皮摔得四腳朝天，狼狽不堪地求饒。",
+          "options": [
+            {
+              "text": "「扶他起來並送上一杯熱茶壓驚。」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「拍下影片發到社交網路讓大家笑一笑。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 2}]
+            },
+            {
+              "text": "「罰他在庭院掃地一週以工代賑。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "兵力", "delta": 10}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "marriage",
+      "name": "姻親",
+      "scenarios": [
+        {
+          "id": "marriage_1",
+          "title": "聯姻大會的相親派對",
+          "description": "各路諸侯帶著自家才俊與名媛齊聚主城，舉辦大型漢代相親聯誼活動。",
+          "options": [
+            {
+              "text": "「贊助全場甜點與音樂，促成多段良緣！」",
+              "effects": [{"stat": "銀兩", "delta": -150}, {"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 4}]
+            },
+            {
+              "text": "「親自擔任愛情顧問，幫大家牽線搭橋。」",
+              "effects": [{"stat": "聲望", "delta": 5}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「在旁邊嗑瓜子看熱鬧，樂得清閒。」",
+              "effects": [{"stat": "民心", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "marriage_2",
+          "title": "門當戶對的喜餅試吃會",
+          "description": "聯姻使者送來各色精緻喜餅，邀請主公擔任首席美食評鑑家。",
+          "options": [
+            {
+              "text": "「每一種都吃過一遍，給出專業美食評論！」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「大量訂購喜餅發放給全城百姓分享喜氣！」",
+              "effects": [{"stat": "銀兩", "delta": -100}, {"stat": "民心", "delta": 7}]
+            },
+            {
+              "text": "「禮貌婉拒，最近正在進行低碳飲食。」",
+              "effects": [{"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "marriage_3",
+          "title": "神祕紅娘的跨國牽線",
+          "description": "神祕老紅娘上門推銷鄰國王室的優質對象，附帶超豪華嫁妝清單。",
+          "options": [
+            {
+              "text": "「欣然接受，並舉辦世紀婚禮振奮士氣！」",
+              "effects": [{"stat": "銀兩", "delta": -200}, {"stat": "聲望", "delta": 6}, {"stat": "民心", "delta": 5}]
+            },
+            {
+              "text": "「把嫁妝收下，但婚事再議。」",
+              "effects": [{"stat": "銀兩", "delta": 100}, {"stat": "聲望", "delta": 1}]
+            },
+            {
+              "text": "「謝了，我們追求自由戀愛！」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "beauty_contest",
+      "name": "美女大會",
+      "scenarios": [
+        {
+          "id": "beauty_contest_1",
+          "title": "三國群芳才藝競演",
+          "description": "城中舉辦盛大的才藝競演大會，各路佳麗紛紛登台展示詩詞歌賦與琴棋書畫。",
+          "options": [
+            {
+              "text": "「設立豐厚獎金，鼓勵大家盡情展現才華！」",
+              "effects": [{"stat": "銀兩", "delta": -200}, {"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 6}]
+            },
+            {
+              "text": "「親自擔任評審，給每位參賽者溫暖的鼓勵。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "民心", "delta": 4}]
+            },
+            {
+              "text": "「坐在台下認真聽曲，享受文藝薰陶。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "beauty_contest_2",
+          "title": "漢服時尚秀與走秀大賽",
+          "description": "佳麗們發起漢服創新設計走秀，展示各種前衛又復古的三國時尚。",
+          "options": [
+            {
+              "text": "「買下所有冠軍設計款式供府內收藏！」",
+              "effects": [{"stat": "銀兩", "delta": -120}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「宣佈將今日定為『全城時尚日』！」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「頒發最佳創意獎給最搞笑的造型。」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "beauty_contest_3",
+          "title": "詩詞歌賦擂台賽",
+          "description": "才女們在亭台樓閣舉辦即興詩詞對決，引來全城百姓圍觀叫好。",
+          "options": [
+            {
+              "text": "「贊助筆墨紙硯，讓大家盡情揮灑文采！」",
+              "effects": [{"stat": "銀兩", "delta": -80}, {"stat": "聲望", "delta": 5}, {"stat": "民心", "delta": 3}]
+            },
+            {
+              "text": "「親自上台對出一首打油詩炒熱氣氛。」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「在台下掌聲鼓勵，當個最棒的啦啦隊長。」",
+              "effects": [{"stat": "民心", "delta": 3}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "disaster_relief",
+      "name": "天災求援",
+      "scenarios": [
+        {
+          "id": "disaster_relief_1",
+          "title": "蝗災過後的綠色防衛戰",
+          "description": "農田遭受突發蝗災襲擊，百姓面臨糧食危機，紛紛向主公求助。",
+          "options": [
+            {
+              "text": "「緊急開倉放糧，並號召全城吃油炸昆蟲大餐！」",
+              "effects": [{"stat": "銀兩", "delta": -150}, {"stat": "民心", "delta": 7}, {"stat": "聲望", "delta": 4}]
+            },
+            {
+              "text": "「發放防蟲物資並指導科學防治方法。」",
+              "effects": [{"stat": "銀兩", "delta": -80}, {"stat": "民心", "delta": 5}]
+            },
+            {
+              "text": "「舉辦祈雨祈福大會，安定民心。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "disaster_relief_2",
+          "title": "暴雨過後的愛心重建",
+          "description": "一場突如其來的豪雨導致部分民宅淹水，災民急需安置。",
+          "options": [
+            {
+              "text": "「開放府邸大廳作為臨時庇護所，熱情招待熱湯！」",
+              "effects": [{"stat": "民心", "delta": 8}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「發放災後重建補貼金與毛毯。」",
+              "effects": [{"stat": "銀兩", "delta": -200}, {"stat": "民心", "delta": 6}]
+            },
+            {
+              "text": "「組織志工隊快速協助清理家園。」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "兵力", "delta": 20}]
+            }
+          ]
+        },
+        {
+          "id": "disaster_relief_3",
+          "title": "乾旱時期的趣味節水大作戰",
+          "description": "連續乾旱讓城中水井水位下降，居民面臨缺水考驗。",
+          "options": [
+            {
+              "text": "「舉辦『省水節水創意大賽』，優勝者有獎金！」",
+              "effects": [{"stat": "銀兩", "delta": -100}, {"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「從遠處引水入城，解決燃眉之急。」",
+              "effects": [{"stat": "銀兩", "delta": -180}, {"stat": "民心", "delta": 7}]
+            },
+            {
+              "text": "「帶頭跳祈雨舞，寓教於樂。」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "foreign_tribe",
+      "name": "外族",
+      "scenarios": [
+        {
+          "id": "foreign_tribe_1",
+          "title": "匈奴使者的烤肉外交",
+          "description": "北方外族使者帶著成群牛羊與特製香料造訪，希望與我方進行友好貿易。",
+          "options": [
+            {
+              "text": "「舉辦大型草原烤肉派對，大家大口吃肉交朋友！」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "兵力", "delta": 50}]
+            },
+            {
+              "text": "「簽署友好互惠貿易協定，長期合作。」",
+              "effects": [{"stat": "聲望", "delta": 4}, {"stat": "銀兩", "delta": 100}]
+            },
+            {
+              "text": "「交換特色伴手禮，以禮相待。」",
+              "effects": [{"stat": "聲望", "delta": 3}, {"stat": "民心", "delta": 2}]
+            }
+          ]
+        },
+        {
+          "id": "foreign_tribe_2",
+          "title": "南蠻使者的奇珍異獸展示",
+          "description": "南蠻使者帶來了一隻溫馴的大象與各種熱帶水果，讓人大開眼界。",
+          "options": [
+            {
+              "text": "「租借大象在城中舉辦大遊行，吸引全城圍觀！」",
+              "effects": [{"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 5}]
+            },
+            {
+              "text": "「品嚐熱帶水果，並回贈中原特產茶葉。」",
+              "effects": [{"stat": "民心", "delta": 4}, {"stat": "聲望", "delta": 2}]
+            },
+            {
+              "text": "「禮貌接待並安排舒適的驛館休息。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 3}]
+            }
+          ]
+        },
+        {
+          "id": "foreign_tribe_3",
+          "title": "西域舞者的快閃演出",
+          "description": "西域使團在市集中央帶來一場精彩絕倫的胡旋舞快閃表演。",
+          "options": [
+            {
+              "text": "「給予豐厚賞賜並邀請常駐演出！」",
+              "effects": [{"stat": "銀兩", "delta": -100}, {"stat": "民心", "delta": 6}, {"stat": "聲望", "delta": 4}]
+            },
+            {
+              "text": "「跟著節奏一起跳舞，炒熱全場氣氛！」",
+              "effects": [{"stat": "民心", "delta": 5}, {"stat": "聲望", "delta": 3}]
+            },
+            {
+              "text": "「拍手叫好並合影留念。」",
+              "effects": [{"stat": "民心", "delta": 3}, {"stat": "聲望", "delta": 2}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
