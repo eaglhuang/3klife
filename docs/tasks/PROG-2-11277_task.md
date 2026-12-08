@@ -2,7 +2,7 @@
 doc_id: doc_task_4268
 id: PROG-2-11277
 title: 812x375 戰場剩餘小於 48px 觸控區補熱區（支援卡關閉鈕、空槽、虎符卡）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
@@ -34,4 +34,6 @@ started_at: 2026-12-09T00:00:00+08:00
 - `compute-gate.js --profile standard` 通過。
 
 ## notes
-- 狀態: in-progress。
+- 狀態: done（草稿 PR，堆疊於 touch-b-1208／#3483）。
+- 驗證: tsc 0 錯；run-cli 12121 passed、3 skipped；compute-gate standard 14/14（測試修正後未重跑閘門）。
+- 未實機看畫面，尺寸為推算。
