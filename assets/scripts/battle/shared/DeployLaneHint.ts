@@ -129,3 +129,15 @@ export function panelBottomLimit(panel: Readonly<HintPanelSpan>, chips: readonly
     }
     return limit;
 }
+
+/**
+ * 拖曳殘影的垂直偏移（畫面像素，向上為正）：殘影整個浮在手指上方，底緣留一小段間距，
+ * 不蓋住手指底下那一格與路籤（PROG-2-11190）。ghostHeight 為殘影的實際高度（已含縮放）。
+ */
+export function deployGhostLiftY(ghostHeight: number): number {
+    const h = Math.max(0, ghostHeight);
+    return h / 2 + h * DEPLOY_GHOST_GAP_RATIO;
+}
+
+/** 殘影底緣與手指之間的間距（占殘影高度的比例） */
+const DEPLOY_GHOST_GAP_RATIO = 0.1;

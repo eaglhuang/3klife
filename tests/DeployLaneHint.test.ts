@@ -67,5 +67,14 @@ export function createDeployLaneHintSuite(): TestSuite {
         assert.equals(null, panelBottomLimit(panel, [chip(40, 600), chip(560, 600), chip(300, 950)]));
     });
 
+    suite.test('拖曳殘影浮在手指上方：底緣在手指之上、不蓋住手指底下的格子', () => {
+        for (const h of [40, 60, 120]) {
+            const lift = deployGhostLiftY(h);
+            // 殘影中心相對手指的位移 = lift；底緣 = lift - h/2，必須 >= 0（在手指上方或貼齊）
+            assert.isTrue(lift - h / 2 >= 0, `高度 ${h} 的殘影底緣應在手指之上`);
+        }
+        assert.equals(0, deployGhostLiftY(0));
+    });
+
     return suite;
 }

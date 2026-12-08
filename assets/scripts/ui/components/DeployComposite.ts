@@ -55,6 +55,7 @@ import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
 import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
 import { BattleBannerSlot, isBannerBlockedBy } from '../../battle/shared/BattleBannerSlot';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
+import { deployGhostLiftY } from '../../battle/shared/DeployLaneHint';
 import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { DeployShortSheet, type DeploySheetSpec } from './DeployShortSheet';
@@ -594,9 +595,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const canvasTf = canvas?.getComponent(UITransform);
     if (!canvasTf) return;
     const loc = ev.getUILocation();
+    // 殘影浮在手指上方（PROG-2-11190），不蓋住手指底下的格子與路籤
+    const ghostH = (this.ghostNode.getComponent(UITransform)?.height ?? 0) * Math.abs(this.ghostNode.scale.y);
     this.ghostNode.setPosition(new Vec3(
       loc.x - canvasTf.width * 0.5,
-      loc.y - canvasTf.height * 0.5,
+      loc.y - canvasTf.height * 0.5 + deployGhostLiftY(ghostH),
       0,
     ));
   }
