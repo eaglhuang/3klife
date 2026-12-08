@@ -4171,5 +4171,13 @@
   "lineage.kaimeng.chance_note": "典禮不一定會有新天賦，結果要看血脈與運氣。",
   "lineage.kaimeng.tag.enroll": "開蒙覺醒",
   "lineage.kaimeng.tag.capping": "加冠覺醒",
+  "lineage.relation.father": "父親",
+  "lineage.relation.mother": "母親",
+  "lineage.relation.paternal-grandfather": "祖父",
+  "lineage.relation.paternal-grandmother": "祖母",
+  "lineage.relation.maternal-grandfather": "外祖父",
+  "lineage.relation.maternal-grandmother": "外祖母",
+  "lineage.rite.notice.origin": "【{0}】{1} 展現了來自{2}的【{3}】資質！",
+  "lineage.rite.notice.plain": "【{0}】{1} 展現了血脈中的【{2}】資質！",
   "lineage.kaimeng.next": "下一關是十六歲的加冠禮，屆時還能再看見血脈的變化。"
 }

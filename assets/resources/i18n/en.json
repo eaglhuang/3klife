@@ -4170,5 +4170,13 @@
   "lineage.kaimeng.chance_note": "The rite does not always bring a new talent. The result depends on bloodline and luck.",
   "lineage.kaimeng.tag.enroll": "Enlightenment Awakening",
   "lineage.kaimeng.tag.capping": "Capping Awakening",
+  "lineage.relation.father": "Father",
+  "lineage.relation.mother": "Mother",
+  "lineage.relation.paternal-grandfather": "Paternal Grandfather",
+  "lineage.relation.paternal-grandmother": "Paternal Grandmother",
+  "lineage.relation.maternal-grandfather": "Maternal Grandfather",
+  "lineage.relation.maternal-grandmother": "Maternal Grandmother",
+  "lineage.rite.notice.origin": "[{0}] {1} shows the [{3}] talent from {2}!",
+  "lineage.rite.notice.plain": "[{0}] {1} shows a bloodline talent: [{2}]!",
   "lineage.kaimeng.next": "The next milestone is the capping rite at age 16, where the bloodline may change again."
 }
