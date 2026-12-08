@@ -62,6 +62,66 @@
       "glyph": "占",
       "label": "{nation}占據 · {province}",
       "fx": "fire"
+    },
+    "trade": {
+      "glyph": "商",
+      "label": "{nation}經商 · {province}",
+      "fx": "caravan"
+    },
+    "gift": {
+      "glyph": "贈",
+      "label": "{nation}送禮 · {province}",
+      "fx": "caravan"
+    },
+    "diplomacy": {
+      "glyph": "談",
+      "label": "{nation}交涉 · {province}",
+      "fx": "link"
+    },
+    "summit": {
+      "glyph": "會",
+      "label": "{nation}會談 · {province}",
+      "fx": "link"
+    },
+    "scheme": {
+      "glyph": "計",
+      "label": "{nation}設計 · {province}",
+      "fx": "shadow"
+    },
+    "intel": {
+      "glyph": "探",
+      "label": "{nation}遣探 · {province}",
+      "fx": "shadow"
+    },
+    "assassination": {
+      "glyph": "刺",
+      "label": "{nation}暗殺未遂 · {province}",
+      "fx": "shadow"
+    },
+    "beauty_show": {
+      "glyph": "艷",
+      "label": "{nation}獻美 · {province}",
+      "fx": "festival"
+    },
+    "disaster": {
+      "glyph": "災",
+      "label": "{province}天災 · {nation}",
+      "fx": "quake"
+    },
+    "unrest": {
+      "glyph": "亂",
+      "label": "{province}民變 · {nation}",
+      "fx": "fire"
+    },
+    "barbarian": {
+      "glyph": "夷",
+      "label": "{nation}邊患 · {province}",
+      "fx": "fire"
+    },
+    "domestic": {
+      "glyph": "政",
+      "label": "{nation}內政 · {province}",
+      "fx": "domestic"
     }
   },
   "nationColors": {

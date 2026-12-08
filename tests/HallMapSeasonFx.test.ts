@@ -40,7 +40,7 @@ function loadCatalogProvinces(): { id: string; centroid?: number[] }[] {
 export function createHallMapSeasonFxSuite(): TestSuite {
     const suite = new TestSuite('HallMapSeasonFx');
 
-    suite.test('事件總線的 10 種 kind 都在 hall-map-events.json 有字章，且效果合法', () => {
+    suite.test('事件總線的每一種 kind（含天下大勢 12 種）都在 hall-map-events.json 有字章，且效果合法', () => {
         const catalog = loadCatalog();
         for (const kind of WORLD_EVENT_KINDS) {
             const style = catalog.eventKinds[kind] as { glyph?: string; fx?: string } | undefined;
@@ -137,6 +137,32 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         assert.isTrue(!!steps[0].line);
         assert.equals('mini', steps[steps.length - 1].mode);
         assert.equals(null, steps[steps.length - 1].line!);
+    });
+
+    suite.test('每一種 kind 經 mapper 都對應到自己的字章與效果，不掉到預設（天下大勢 12 種）', () => {
+        const catalog = loadCatalog();
+        const cat = { ...catalog, nationSeats: { wei: 'yan' } };
+        const glyphs = new Set<string>();
+        for (const kind of WORLD_EVENT_KINDS) {
+            const [ev] = mapSeasonEventsToHallMap([{ nationId: 'wei', kind }], cat, NAMES);
+            assert.isTrue(!!ev, `kind 沒有產生地圖事件: ${kind}`);
+            assert.equals(catalog.eventKinds[kind].glyph, ev.glyph);
+            assert.equals(catalog.eventKinds[kind].fx, ev.fx!, `kind 效果掉到預設: ${kind}`);
+            assert.isTrue(isWorldStageFx(ev.fx), `效果不合法: ${kind}`);
+            glyphs.add(ev.glyph);
+        }
+        assert.equals(WORLD_EVENT_KINDS.length, glyphs.size, '字章重複，有 kind 沒有獨立字章');
+    });
+
+    suite.test('天下大勢事件帶 regionId 與 targetNationId：州取 regionId，兩地線指向對象勢力（玩家用 playerSeat）', () => {
+        const catalog = loadCatalog();
+        const cat = { ...catalog, nationSeats: { wei: 'yan', wu: 'yang' }, playerSeat: 'jing' };
+        const [toWu] = mapSeasonEventsToHallMap([{ nationId: 'wei', kind: 'summit', regionId: 'ji', targetNationId: 'wu' }], cat, NAMES);
+        assert.equals('ji', toWu.provinceId);
+        assert.equals('yan', toWu.fromProvinceId!);
+        assert.equals('yang', toWu.toProvinceId!);
+        const [toPlayer] = mapSeasonEventsToHallMap([{ nationId: 'nanman', kind: 'barbarian', targetNationId: 'player' }], { ...cat, nationSeats: { nanman: 'jiao' } }, NAMES);
+        assert.equals('jing', toPlayer.toProvinceId!);
     });
 
     suite.test('hex 顏色解析：#RRGGBB 正確，格式錯誤退回白色', () => {
