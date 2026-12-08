@@ -16,9 +16,11 @@ import { AMBUSH_TRAP_TILE_NOTE } from './BattleTacticBehavior';
 import { BattleTactic } from '../../core/config/Constants';
 import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 import { battleTacticLabel, TERRAIN_LABEL, WEATHER_LABEL } from '../../shared/BattleEntryParams';
+import { TerrainType, Weather } from '../../shared/CommonEnums';
 import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../core/systems/BattleAptitude';
 import { environmentBonusText, type EnvironmentFactor } from '../../core/systems/EnvironmentBonus';
 import { sceneGambitGateOf } from './SceneGambitTrigger';
+import { counterTagLabel } from '../../core/systems/LoadoutCheck';
 
 /** 格子備註 → 互動物件類別 */
 const OBJECT_KIND_BY_NOTE: Readonly<Record<string, InteractiveObjectKind>> = {
@@ -50,13 +52,13 @@ export function strategistHudInputOf(state: BattleState, missingCounters: readon
   const intel = gate && gate.intelThreshold > 0 && playerIntel !== undefined && Number.isFinite(playerIntel)
     ? { current: Math.max(0, Math.floor(playerIntel)), required: gate.intelThreshold }
     : undefined;
-  const environmentBonus = environmentBonusOf(state);
+  const environmentBonus = environmentBonusOf(state, tr);
   return {
     ...(environmentBonus ? { environmentBonus } : {}),
     hazardsThisTurn: Array.from(hazards),
     interactiveObjects,
     salvage: { ...state.stageSalvage },
-    missingCounters,
+    missingCounters: missingCounters.map((g) => counterTagLabel(g, tr)),
     executing: state.battleTactic !== BattleTactic.Normal && state.playerGeneral
       ? { name: state.playerGeneral.name, int: state.playerGeneral.int, tactic: battleTacticLabel(state.battleTactic), ...(intel ? { intel } : {}) }
       : undefined,
@@ -64,10 +66,29 @@ export function strategistHudInputOf(state: BattleState, missingCounters: readon
 }
 
 /** 我方主將對本場天氣與場上各地形的適性加成（主戰場UI §6.3，PROG-2-1893）；地形依棋盤出現順序 */
-function environmentBonusOf(state: BattleState): string {
+const TERRAIN_TR_KEY: Partial<Record<TerrainType, string>> = {
+  [TerrainType.Plain]: 'plain', [TerrainType.River]: 'river', [TerrainType.Mountain]: 'mountain',
+  [TerrainType.Fortress]: 'fortress', [TerrainType.Desert]: 'desert', [TerrainType.Forest]: 'forest',
+};
+const WEATHER_TR_KEY: Partial<Record<Weather, string>> = {
+  [Weather.Clear]: 'clear', [Weather.Rain]: 'rain', [Weather.Fog]: 'fog', [Weather.Windy]: 'windy',
+  [Weather.Night]: 'night', [Weather.Thunder]: 'thunder', [Weather.Snow]: 'snow', [Weather.Sandstorm]: 'sandstorm',
+};
+
+/** 地形／天氣名稱走 i18n battle.terrain.* 與 battle.weather.*；沒對應鍵時退回原本的中文標籤 */
+function terrainLabelOf(terrain: TerrainType, tr: BattleLabelTranslate): string {
+  const key = TERRAIN_TR_KEY[terrain];
+  return key ? tr(`battle.terrain.${key}`, TERRAIN_LABEL[terrain]) : String(terrain);
+}
+function weatherLabelOf(weather: Weather, tr: BattleLabelTranslate): string {
+  const key = WEATHER_TR_KEY[weather];
+  return key ? tr(`battle.weather.${key}`, WEATHER_LABEL[weather]) : String(weather);
+}
+
+function environmentBonusOf(state: BattleState, tr: BattleLabelTranslate = identityTranslate): string {
   const profile = battleAptitudeProfileOf(state.playerGeneral);
   if (!profile) return '';
-  const factors: EnvironmentFactor[] = [{ label: WEATHER_LABEL[state.weather] ?? String(state.weather), grade: weatherGradeOf(profile, state.weather) }];
-  for (const cell of state.cells) factors.push({ label: TERRAIN_LABEL[cell.terrain] ?? String(cell.terrain), grade: terrainGradeOf(profile, cell.terrain) });
+  const factors: EnvironmentFactor[] = [{ label: weatherLabelOf(state.weather, tr), grade: weatherGradeOf(profile, state.weather) }];
+  for (const cell of state.cells) factors.push({ label: terrainLabelOf(cell.terrain, tr), grade: terrainGradeOf(profile, cell.terrain) });
   return environmentBonusText(factors);
 }
