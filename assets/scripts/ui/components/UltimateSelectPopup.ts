@@ -31,6 +31,8 @@ const POPUP_CARD_WIDTH = 320;
 const POPUP_PADDING = 16;
 /** 窄螢幕字級下限：最小字 16 設計字 × 此比例 ≈ 實際 11px 以上 */
 const POPUP_READABLE_TARGET = 0.7;
+/** 精力不足的原因寫在列內顯示的秒數 */
+const ROW_REASON_SHOW_SEC = 2.5;
 /** 技能列、關閉鈕、取消鈕的設計尺寸（1920 時維持原值） */
 const POPUP_ROW_BASE_HEIGHT = 48;
 const POPUP_ROW_GAP = 8;
@@ -84,6 +86,7 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
     private _pendingSkills: UltimateSkillItem[] | null = null;
     /** 玩家主將目前 SP（與 show 同步）；SP 不足的列灰化、顯示還差多少，點了只給提示不施放 */
     private _sp: { current: number; max: number } | null = null;
+    private _rowReasonRestore: (() => void) | null = null;
     private _pendingSp: { current: number; max: number } | null = null;
 
     // ── 生命週期 ─────────────────────────────────────────────
@@ -342,7 +345,8 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
                     return;
                 }
                 if (lacksVitality) {
-                    services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.vitality_need', String(vitalityPct)) });
+                    // 原因寫在該列本身：toast 會被奧義小窗蓋住（PROG-2-11191）
+                    this._flashRowReason(nameNode.getComponent(Label), services().i18n.t('ui.ultimate.vitality_need', String(vitalityPct)), skill.label);
                     return;
                 }
                 if (lacksSp) {
@@ -394,6 +398,19 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         layout.paddingLeft = 10;
         layout.paddingRight = 10;
         layout.resizeMode = Layout.ResizeMode.CONTAINER;
+    }
+
+    /** 精力不足的白話原因暫時寫在該列的名稱欄，2.5 秒後還原；重按會重計時 */
+    private _flashRowReason(label: Label | null, reason: string, fallback: string): void {
+        if (!label) return;
+        if (this._rowReasonRestore) this.unschedule(this._rowReasonRestore);
+        label.string = reason;
+        const restore = (): void => {
+            label.string = fallback;
+            this._rowReasonRestore = null;
+        };
+        this._rowReasonRestore = restore;
+        this.scheduleOnce(restore, ROW_REASON_SHOW_SEC);
     }
 
     private _resizePopup(skillCount: number): void {

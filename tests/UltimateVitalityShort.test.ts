@@ -20,6 +20,11 @@ export function createUltimateVitalityShortSuite(): TestSuite {
         assert.equals(0, ultimateVitalityBlockedPct(10, 0));
     });
 
+    suite.test('實跑值 30% 回報 30（列內原因文字用的百分比，小數無條件捨去）', () => {
+        assert.equals(30, ultimateVitalityBlockedPct(30, 100));
+        assert.equals(30, ultimateVitalityBlockedPct(30.9, 100));
+    });
+
     suite.test('四語系有兩組鍵、保留佔位、不出現 AI／系統字樣', () => {
         for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             const table = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'assets/resources/i18n', `${locale}.json`), 'utf8')) as Record<string, string>;
