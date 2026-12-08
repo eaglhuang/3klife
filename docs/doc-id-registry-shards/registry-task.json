@@ -19872,6 +19872,12 @@
     "category": "task"
   },
   {
+    "id": "doc_task_4064",
+    "path": "docs/tasks/PROG-2-11142_task.md",
+    "title": "PROG-2-11142 台詞中台離線退避與本機心情台詞",
+    "category": "task"
+  },
+  {
     "id": "doc_task_4061",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
     "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
