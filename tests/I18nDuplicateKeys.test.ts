@@ -30,5 +30,16 @@ export function createI18nDuplicateKeysSuite(): TestSuite {
         }
     });
 
+    suite.test('分檔 i18n/parts 無重複鍵、無 BOM', () => {
+        const partsDir = path.join(I18N_DIR, 'parts');
+        if (!fs.existsSync(partsDir)) return;
+        for (const file of fs.readdirSync(partsDir).filter((f) => f.endsWith('.json'))) {
+            const text = fs.readFileSync(path.join(partsDir, file), 'utf8');
+            assert.isTrue(text.charCodeAt(0) !== 0xfeff, `${file} 不得有 BOM`);
+            const dups = findDuplicateKeys(text);
+            assert.lengthEquals(0, dups, `parts/${file} 重複鍵：${dups.map((d) => d.key).join(', ')}`);
+        }
+    });
+
     return suite;
 }

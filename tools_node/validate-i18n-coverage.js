@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { mergeLocaleStrings, readLocaleParts } = require('./i18n-parts-util');
 
 // ─────────────────────────── CLI 解析 ───────────────────────
 const ROOT = path.resolve(__dirname, '..');
@@ -89,7 +90,12 @@ function loadLocale(localeName) {
         console.error(`[validate-i18n] ERROR: locale file not found → ${p}`);
         process.exit(1);
     }
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const i18nDir = path.dirname(p);
+    const base = JSON.parse(fs.readFileSync(p, 'utf8'));
+    // 分檔（i18n/parts）一併計入；與總檔撞鍵的列為警告
+    const { conflicts } = readLocaleParts(i18nDir, localeName, Object.keys(base));
+    for (const c of conflicts) console.warn(`[validate-i18n] WARN: 分檔 ${c.part} 的鍵 "${c.key}" 與總檔或前面的分檔重複`);
+    const raw = mergeLocaleStrings(i18nDir, localeName, base);
     return new Set(Object.keys(raw).filter(k => !k.startsWith('_comment')));
 }
 
