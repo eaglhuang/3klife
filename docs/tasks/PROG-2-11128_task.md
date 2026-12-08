@@ -23,3 +23,4 @@ started_at: 2026-12-08T00:17:00+08:00
 
 ## notes
 - 2026-12-08 | in-review | 草稿 PR；tsc／單元測試／compute-gate 未跑（C 槽空間不足，停手）| 參數重用改動已寫入，待補驗證
+- 2026-12-08 | in-review | 併入最新 master 後補驗：修 playCrit 型別錯誤 TS2345（kind／palette 改取 cfg.critBurst）；tsc 0 錯、run-cli 12022 全過 3 略過、compute-gate standard 見 PR。取代上列「未實跑」。

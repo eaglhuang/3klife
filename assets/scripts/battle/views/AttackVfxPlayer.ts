@@ -274,7 +274,7 @@ export class AttackVfxPlayer {
     attackVfxStats.crit++;
     // 暴擊再放大（CRIT_SIZE_MUL）：閃光倍數乘上去，顏色仍用 critBurst 的金色調色盤
     const crit = derivedParams(cfg.critBurst, 'crit', () => ({ ...cfg.critBurst, flashScale: opt(cfg.critBurst, 'flashScale', 1) * CRIT_SIZE_MUL }));
-    return this.spawn(cfg, crit.kind, crit, crit.palette, null, '', bx, by, bx, by, 1);
+    return this.spawn(cfg, cfg.critBurst.kind, crit, cfg.critBurst.palette, null, '', bx, by, bx, by, 1);
   }
 
   /**
