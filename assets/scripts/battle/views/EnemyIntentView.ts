@@ -7,12 +7,13 @@
  *
  * Unity 對照：HUD 上一個訂閱事件的小 Banner Presenter。
  */
-import { Color, Graphics, Label, Node, UITransform, Widget } from 'cc';
+import { Color, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import type { BattleController } from '../controllers/BattleController';
 import {
     DEFAULT_ENEMY_INTENT_CONFIG,
+    enemyIntentChipRect,
     enemyIntentText,
     forecastEnemyLanes,
     parseEnemyIntentConfig,
@@ -65,29 +66,31 @@ export class EnemyIntentView {
             return;
         }
         this._build();
+        const canvasSize = this._canvas.getComponent(UITransform)?.contentSize;
+        if (!canvasSize) return;
         const style = this._config.chip;
+        const rect = enemyIntentChipRect(style, canvasSize.width, canvasSize.height);
         const node = this._node!;
         node.active = true;
-        node.getComponent(UITransform)!.setContentSize(style.width, style.height);
-        const widget = node.getComponent(Widget)!;
-        widget.top = style.top;
-        widget.updateAlignment();
+        // 位置由畫布比例算出（錨點在畫布中央，y 向上為正）；不用 Widget，避免和其他 HUD 的錨點規則疊加
+        node.setPosition(rect.x + rect.width / 2 - canvasSize.width / 2, canvasSize.height / 2 - rect.y - rect.height / 2, 0);
+        node.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
         const g = node.getComponent(Graphics)!;
         g.clear();
         const fill = new Color().fromHEX(style.fill);
         fill.a = style.fillAlpha;
         g.fillColor = fill;
-        g.roundRect(-style.width / 2, -style.height / 2, style.width, style.height, 10);
+        g.roundRect(-rect.width / 2, -rect.height / 2, rect.width, rect.height, 10);
         g.fill();
         g.lineWidth = 2;
         g.strokeColor = new Color().fromHEX(style.ring);
-        g.roundRect(-style.width / 2, -style.height / 2, style.width, style.height, 10);
+        g.roundRect(-rect.width / 2, -rect.height / 2, rect.width, rect.height, 10);
         g.stroke();
         const label = this._label!;
         label.fontSize = style.fontSize;
         label.lineHeight = style.fontSize + 4;
         label.color = new Color().fromHEX(style.tint);
-        label.node.getComponent(UITransform)!.setContentSize(style.width - 16, style.height);
+        label.node.getComponent(UITransform)!.setContentSize(rect.width - 16, rect.height);
         label.string = text;
         if (this._loggedTurn !== this._planned!.turn) {
             this._loggedTurn = this._planned!.turn;
@@ -131,9 +134,6 @@ export class EnemyIntentView {
         if (this._aboveNode?.parent === this._canvas) node.setSiblingIndex(this._aboveNode.getSiblingIndex() + 1);
         node.addComponent(UITransform);
         node.addComponent(Graphics);
-        const widget = node.addComponent(Widget);
-        widget.isAlignTop = true;
-        widget.isAlignHorizontalCenter = true;
         const textNode = new Node('Text');
         textNode.layer = node.layer;
         node.addChild(textNode);

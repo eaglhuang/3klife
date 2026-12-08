@@ -7,15 +7,20 @@ import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import {
     DEFAULT_ENEMY_INTENT_CONFIG,
+    enemyIntentChipRect,
     enemyIntentText,
     forecastEnemyLanes,
     parseEnemyIntentConfig,
     pickEnemyIntentAdvisor,
     resolveEnemyIntentBand,
 } from '../assets/scripts/battle/shared/EnemyIntentForecast';
+import { BATTLE_BANNER_LAYOUT, type RatioRect } from '../assets/scripts/core/data/BattleBannerLayoutData';
+import { reservedHits } from '../assets/scripts/core/systems/BannerPlacement';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { TestSuite, assert } from './TestRunner';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 const ALL_LANES = [0, 1, 2, 3, 4];
 
@@ -157,6 +162,30 @@ export function createEnemyIntentForecastSuite(): TestSuite {
             assert.equals(ctrl.state.visionRadius, 3);
         } finally {
             resource.loadJson = original;
+        }
+    });
+
+    suite.test('預告條不壓任何 HUD、不蓋棋盤（實際 HUD 矩形，1920 與 812 兩種畫布）', () => {
+        const dataFile = (name: string) => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', name), 'utf8'));
+        const config = parseEnemyIntentConfig(dataFile('enemy-intent.json'));
+        const support = dataFile('battle-support-row.json');
+        const board = dataFile('battle-board-view.json');
+        // 實際 HUD 矩形來自 HUD 審計工具（設計 px）；保留區與棋盤上緣用版面資料檔的比例
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { auditBattleHud } = require('../tools_node/battle-hud-layout-audit') as { auditBattleHud: (o: { viewports: number[][] }) => { cases: Array<{ viewport: string; logical: { width: number; height: number }; groups: Record<string, RatioRect> }> } };
+        const report = auditBattleHud({ viewports: [[1920, 1080], [812, 375]] });
+        assert.equals(report.cases.length, 2);
+        for (const c of report.cases) {
+            const W = c.logical.width;
+            const H = c.logical.height;
+            const toRatio = (r: RatioRect): RatioRect => ({ x: r.x / W, y: r.y / H, width: r.width / W, height: r.height / H });
+            const chip = toRatio(enemyIntentChipRect(config.chip, W, H));
+            const others: Record<string, RatioRect> = { ...BATTLE_BANNER_LAYOUT.reserved };
+            for (const [name, rect] of Object.entries(c.groups)) others[`hud:${name}`] = toRatio(rect);
+            others.enemyChip = toRatio({ x: W - support.enemyChipRight - support.enemyChipWidth, y: support.enemyChipTop, width: support.enemyChipWidth, height: support.enemyChipHeight });
+            others.boardAndEnemyBand = { x: 0, y: board.topRatio, width: 1, height: 1 - board.topRatio };
+            const hits = reservedHits(chip, others);
+            assert.equals(0, hits.length, `${c.viewport} 預告條壓到：${hits.join('、')}`);
         }
     });
 

@@ -20,10 +20,11 @@ export interface EnemyIntentTier {
 }
 
 export interface EnemyIntentChipStyle {
-    /** 距畫面頂緣（設計 px），水平置中 */
-    top: number;
-    width: number;
-    height: number;
+    /** 版面比例（0～1，相對設計畫布寬高）：左緣、上緣、寬、高；不寫死像素，避免壓到 HUD（PROG-2-11205 修正） */
+    leftRatio: number;
+    topRatio: number;
+    widthRatio: number;
+    heightRatio: number;
     fontSize: number;
     fill: string;
     fillAlpha: number;
@@ -42,8 +43,18 @@ export const DEFAULT_ENEMY_INTENT_CONFIG: EnemyIntentConfig = {
     basic: { minInt: 50, accuracy: 0.55 },
     advanced: { minInt: 70, accuracy: 0.8 },
     master: { minInt: 90, accuracy: 1 },
-    chip: { top: 150, width: 640, height: 44, fontSize: 22, fill: '#160F09', fillAlpha: 215, ring: '#8A6A2F', tint: '#F2E6C8' },
+    chip: { leftRatio: 0.15, topRatio: 0.0926, widthRatio: 0.1667, heightRatio: 0.0593, fontSize: 18, fill: '#160F09', fillAlpha: 215, ring: '#8A6A2F', tint: '#F2E6C8' },
 };
+
+/** 預告條在設計畫布上的矩形（左上原點，設計 px）；比例換算集中在這裡 */
+export function enemyIntentChipRect(style: EnemyIntentChipStyle, canvasWidth: number, canvasHeight: number): { x: number; y: number; width: number; height: number } {
+    return {
+        x: style.leftRatio * canvasWidth,
+        y: style.topRatio * canvasHeight,
+        width: style.widthRatio * canvasWidth,
+        height: style.heightRatio * canvasHeight,
+    };
+}
 
 /** 讀 data/enemy-intent.json；欄位缺漏或型別不符就逐欄退回預設 */
 export function parseEnemyIntentConfig(raw: unknown): EnemyIntentConfig {
