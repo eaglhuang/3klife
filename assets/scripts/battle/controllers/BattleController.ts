@@ -37,6 +37,7 @@ import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchest
 import { executeBattleCombatPhase } from '../runtime/phases/BattleCombatPhase';
 import { executeBattleAutoMovePhase } from '../runtime/phases/BattleAutoMovePhase';
 import { executeBattleEnemyDeployPhase } from '../runtime/phases/BattleEnemyDeployPhase';
+import { battleTr } from '../views/BattleTr';
 import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecialResolvePhase';
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';
@@ -1575,6 +1576,7 @@ export class BattleController {
       faction: Faction.Enemy,
       skillName: choice.battleSkillId,
       skillId: choice.battleSkillId,
+      ultimateId: choice.ultimateId,
       sourceType: SkillSourceType.Ultimate,
       generalName: general.name,
     });
@@ -1945,6 +1947,7 @@ export class BattleController {
           },
           isCellMovementBlocked: (lane, depth) => this.combatResolver.isCellMovementBlocked(lane, depth),
           announce: (line) => services().event.emit(EVENT_NAMES.BattleSkillNotice, line),
+          tr: battleTr,
           guide: (line) => {
             services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
             services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3, laneBanner: true });

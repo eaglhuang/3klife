@@ -52,8 +52,8 @@ import { tallyDeployRefOf, type TallyDeployRef } from '../../core/config/TallyCa
 import { UCUFLogger, LogLevel } from '../../core/utils/UCUFLogger';
 import { TurnBannerComposite } from './TurnBannerComposite';
 import { turnBannerVisibleSeconds } from '../core/TurnBannerTiming';
-import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
-import { BattleBannerSlot } from '../../battle/shared/BattleBannerSlot';
+import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
+import { BattleBannerSlot, isBannerBlockedBy } from '../../battle/shared/BattleBannerSlot';
 import { EnemyThinkingComposite } from './EnemyThinkingComposite';
 import { NeedDeployHintComposite } from './NeedDeployHintComposite';
 import { BattleResourceBar } from './BattleResourceBar';
@@ -97,6 +97,12 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private bannerSlot: BattleBannerSlot<Color> | null = null;
+  /** 全屏演出期間被暫存的回合／勝敗橫幅（單格，後來的取代）；演出收尾釋放後重播 */
+  private deferredBanner: { text: string; color: Color; durationSec: number; layer: 'turnBanner' | 'result' } | null = null;
+  private unsubDeferredBanner: (() => void) | null = null;
+  private unsubHandoverClaim: (() => void) | null = null;
+  /** 全屏演出釋放後，回合橫幅等待交接的秒數（見 flushTurnBannerAfterHandover） */
+  private readonly turnBannerHandoverSec = 1;
   private enemyThinking: EnemyThinkingComposite | null = null;
   private needDeployHint: NeedDeployHintComposite | null = null;
 
@@ -293,6 +299,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const arb = battleOverlayArbiter();
     const now = Date.now();
     const waitMs = arb.startDelayMs(layer, now);
+    // 全屏劇情演出（首敗援兵、敵將遺言）還在：不排計時器，暫存到演出釋放後再播
+    if (!Number.isFinite(waitMs)) { this.deferBannerUntilReleased(text, color, durationSec, layer); return; }
     // 共用節點單格排隊（BattleBannerSlot）：新橫幅取代尚未播出的舊橫幅；舊計時器 token 不符就不播，不會把舊文字蓋回去
     const slot = (this.bannerSlot ??= new BattleBannerSlot<Color>());
     const plan = slot.offer({ layer, text, color, durationSec }, now, waitMs);
@@ -307,9 +315,57 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     };
     if (plan.delayMs <= 0) { playPending(); return; }
     this.scheduleOnce(() => {
-      if (arb.blockerOf(layer, Date.now()) === 'result') { slot.take(plan.token, Date.now()); return; } // 等待期間勝敗橫幅已出現就不再補播回合橫幅
+      const nowFire = Date.now();
+      if (arb.blockerOf(layer, nowFire) === 'result') { slot.take(plan.token, nowFire); return; } // 等待期間勝敗橫幅已出現就不再補播回合橫幅
+      // 等待期間全屏演出已開始：不在演出中淡入，改暫存到演出收尾再播
+      if (!Number.isFinite(arb.startDelayMs(layer, nowFire))) {
+        const item = slot.take(plan.token, nowFire);
+        if (item) this.deferBannerUntilReleased(item.text, item.color, item.durationSec, item.layer);
+        return;
+      }
       playPending();
     }, plan.delayMs / 1000);
+  }
+
+  /** 全屏演出期間暫存橫幅；登記簿釋放後若已無全屏占用才重播（演出被異常中斷時 arbiter 會照常釋放） */
+  private deferBannerUntilReleased(text: string, color: Color, durationSec: number, layer: 'turnBanner' | 'result'): void {
+    // 勝敗優先：暫存的是勝敗橫幅時，後到的回合橫幅不取代它（與 BattleBannerSlot 同一規則）
+    if (isBannerBlockedBy(this.deferredBanner?.layer ?? null, layer)) return;
+    this.deferredBanner = { text, color, durationSec, layer };
+    if (this.unsubDeferredBanner) return;
+    const arb = battleOverlayArbiter();
+    this.unsubDeferredBanner = arb.subscribeRelease(() => {
+      const d = this.deferredBanner;
+      if (d && !Number.isFinite(arb.blockedUntilMs(d.layer, Date.now()))) return; // 仍有全屏演出，繼續等
+      if (d?.layer === 'turnBanner') { this.flushTurnBannerAfterHandover(); return; }
+      this.flushDeferredBanner();
+    });
+  }
+
+  /**
+   * 回合橫幅在全屏演出釋放後先留一小段交接時間：首敗援兵結束後，敵將遺言還要等資料載入才 claim，
+   * 這段空檔若直接重播會淡入一下；交接期間若又開了全屏演出，這條回合橫幅已過時，作廢不補播。
+   */
+  private flushTurnBannerAfterHandover(): void {
+    this.unsubDeferredBanner?.();
+    this.unsubDeferredBanner = null;
+    this.unsubHandoverClaim?.();
+    let superseded = false;
+    this.unsubHandoverClaim = battleOverlayArbiter().subscribe((e) => { if (e.layer === FULLSCREEN_STORY_LAYER) superseded = true; });
+    this.scheduleOnce(() => {
+      this.unsubHandoverClaim?.();
+      this.unsubHandoverClaim = null;
+      if (superseded && this.deferredBanner?.layer === 'turnBanner') this.deferredBanner = null;
+      this.flushDeferredBanner();
+    }, this.turnBannerHandoverSec);
+  }
+
+  private flushDeferredBanner(): void {
+    this.unsubDeferredBanner?.();
+    this.unsubDeferredBanner = null;
+    const d = this.deferredBanner;
+    this.deferredBanner = null;
+    if (d) this.showTurnBanner(d.text, d.color, d.durationSec, d.layer);
   }
 
   /** 敵方回合「敵軍行動中…」細帶：與回合橫幅同樣掛在戰場 UI 根上（PROG-2-1891） */
@@ -368,6 +424,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   protected onDestroy(): void {
     emitDeployDragDebug('DeployComposite', 'on-destroy');
+    this.unsubDeferredBanner?.();
+    this.unsubDeferredBanner = null;
+    this.unsubHandoverClaim?.();
+    this.unsubHandoverClaim = null;
+    this.deferredBanner = null;
     if (this.ghostNode?.isValid) this.ghostNode.destroy();
     this.ghostNode = null;
     input.off(Input.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
