@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-08
+> 生成日期: 2026-12-07
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -131,32 +131,5 @@
 | `doc_task_3910` | docs/tasks/PROG-2-11011_task.md | PROG-2-11011 戰場設定面板新增「減少動態」開關 |
 | `doc_task_3911` | docs/agent-briefs/tasks/PROG/PROG-2-11029.md | [PROG-2-11029] 戰場延後事件改走暫停感知排程器 |
 | `doc_task_3916` | docs/agent-briefs/tasks/PROG/PROG-2-11042.md | [PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375） |
-| `doc_task_3921` | docs/agent-briefs/tasks/PROG/PROG-2-11033.md | [PROG-2-11033] 奧義 cut-in 三個 cue 音量未套用資料表 volume |
-| `doc_task_3926` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
-| `doc_task_3929` | docs/tasks/PROG-2-11066_task.md | PROG-2-11066 基礎戰鬥手感打磨 #4／#5 |
-| `doc_task_3954` | docs/agent-briefs/tasks/PROG/PROG-2-11068.md | [PROG-2-11068] 基礎戰鬥手感打磨（feel-polish-list-1207 #7、#9、#10、#11） |
-| `doc_task_3957` | docs/agent-briefs/tasks/PROG/PROG-2-11067.md | [PROG-2-11067] 手感打磨 #13 #14：SkillNameBanner 節點重用、TacticVfxPlayer 池化 |
-| `doc_task_3969` | docs/agent-briefs/tasks/PROG/PROG-2-11088.md | [PROG-2-11088] 戰場減少動態守則補齊：鏡頭震動、全屏閃光、脈動 |
-| `doc_task_3973` | docs/agent-briefs/tasks/PROG/PROG-2-11096.md | [PROG-2-11096] 戰場減少動態補齊：放招局部閃白、SP 條擊殺脈動 |
-| `doc_task_3974` | docs/agent-briefs/tasks/PROG/PROG-2-11089.md | [PROG-2-11089] 戰場玩家可見文字 i18n 稽核與缺鍵修補（一批 40 鍵內） |
-| `doc_task_3981` | docs/agent-briefs/tasks/PROG/PROG-2-11094.md | [PROG-2-11094] 戰場玩家可見文字 i18n 第二批（戰報句、格子名稱、HUD 提示） |
-| `doc_task_3982` | docs/agent-briefs/tasks/PROG/PROG-2-11097.md | [PROG-2-11097] 戰場玩家可見文字 i18n 第三批（團隊戰報句） |
-| `doc_task_3988` | docs/agent-briefs/tasks/PROG/PROG-2-11090.md | [PROG-2-11090] 戰場音效缺口盤點與表驅動補音（草稿 PR） |
-| `doc_task_3989` | docs/agent-briefs/tasks/PROG/PROG-2-11093.md | [PROG-2-11093] 戰場橫幅與提示排隊：共用橫幅單格排隊（草稿 PR） |
-| `doc_task_3992` | docs/tasks/PROG-2-11092_task.md | PROG-2-11092 戰場結算窗演出補強 |
-| `doc_task_3993` | docs/agent-briefs/tasks/PROG/PROG-2-11099.md | [PROG-2-11099] 模組邊界守衛零行為修正 |
-| `doc_task_3994` | docs/agent-briefs/tasks/PROG/PROG-2-11103.md | [PROG-2-11103] 模組邊界守衛 ui→battle 剩餘 3 筆 |
-| `doc_task_3995` | docs/agent-briefs/tasks/PROG/PROG-2-11104.md | [PROG-2-11104] 敵方回合視覺佇列固定等待上限過短：依排隊演出數放寬（有硬上限） |
-| `doc_task_4004` | docs/agent-briefs/tasks/PROG/PROG-2-11102.md | [PROG-2-11102] 戰場天氣小點改 Sprite 池 |
-| `doc_task_4005` | docs/agent-briefs/tasks/PROG/PROG-2-11100.md | [PROG-2-11100] 戰場五路對撞核心規則補鎖定測試 |
-| `doc_task_4007` | docs/agent-briefs/tasks/PROG/PROG-2-11107.md | PROG-2-11107：戰場棋盤縮放多解析度檢查 |
-| `doc_task_4013` | docs/agent-briefs/tasks/PROG/PROG-2-11095.md | [PROG-2-11095] 全屏演出進戰場登記簿：演出期間橫幅與提示讓路（草稿 PR，疊在 #3369 之上） |
-| `doc_task_4015` | docs/agent-briefs/tasks/PROG/PROG-2-11101.md | [PROG-2-11101] 敵方回合看得懂（前三項） |
-| `doc_task_4023` | docs/agent-briefs/tasks/PROG/PROG-2-11127.md | [PROG-2-11127] 虎符投入兵力規格改依品階（照程式 1200～1500） |
-| `doc_task_4024` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
-| `doc_task_4025` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
-| `doc_task_4026` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
-| `doc_task_4027` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
-| `doc_task_4028` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
-| `doc_task_4029` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
-| `doc_task_4030` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_3922` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
+| `doc_task_3923` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
