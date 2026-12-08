@@ -10,6 +10,7 @@
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import { type ArrearsBadgeView, parsePayrollStatusUiParams, rosterArrearsBadgeView, type PayrollStatusUiParams } from '../../../core/economy/PayrollStatusView';
 import { parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../../core/economy/SeasonPayrollRule';
+import { silverGoldHint } from '../../../shared/economy/CurrencyExchange';
 import { services } from '../../../core/managers/ServiceLoader';
 import {
     treasuryBarLayout, treasuryChangeKind, treasuryPulseScale, type Rect,
@@ -94,7 +95,10 @@ export class LifeTreasuryBar extends Component {
 
     private barText(gold: number | null, silver: number): string {
         const t = (key: string): string => services().i18n.t(key);
-        return `${t('UI_SHOP_TAB_GOLD')} ${gold === null ? '—' : String(gold)}  ${t('ui.resource.silver')} ${String(silver)}`;
+        // 銀兩夠換 1 黃金以上才補「約合」：比率讀 CurrencyExchange 生效設定（企劃可改），存檔不存比率
+        const hint = silverGoldHint(silver);
+        const approx = hint ? `（≈ ${t('UI_SHOP_TAB_GOLD')} ${String(hint.gold)}）` : '';
+        return `${t('UI_SHOP_TAB_GOLD')} ${gold === null ? '—' : String(gold)}  ${t('ui.resource.silver')} ${String(silver)}${approx}`;
     }
 
     private readValues(): { gold: number | null; silver: number } {

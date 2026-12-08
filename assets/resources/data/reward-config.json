@@ -498,6 +498,27 @@
       "effects": [{ "kind": "currency", "id": "silver", "amount": 3 }],
       "sources": ["life_shop_game"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_STREAK_2",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 8 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_STREAK_4",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 20 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_LIFE_SHOP_DAILY_FIRST",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 15 }],
+      "sources": ["life_shop_game"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
     }
   ],
   "insight": {

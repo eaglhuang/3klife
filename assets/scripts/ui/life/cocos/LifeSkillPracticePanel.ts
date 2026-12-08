@@ -28,6 +28,7 @@ import type {
 import { packSum, pourAmount } from '../LifeShopGameLogic';
 import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
 import { DEFAULT_LIFE_SKILLS } from '../../../core/life/LifeSkills';
+import { buildHighPerkRows } from '../LifeSkillPresenter';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -102,6 +103,9 @@ function isHeatGame(game: PracticeGameId | null): boolean {
     return game === 'smithing' || game === 'cooking' || game === 'calligraphy';
 }
 
+/** 結算頁高等級好處列數上限（個性、額外怪癖、內政、戰場、傳承） */
+const PERK_ROWS = 5;
+
 type Page = 'pick' | 'playing' | 'result';
 
 /** 開啟面板的參數：武將必填；game 有值則略過選項頁直接開始（場景熱區入口）。 */
@@ -146,6 +150,8 @@ export class LifeSkillPracticePanel extends Component {
     private resultBarBox!: Node;
     private resultBarFill!: Node;
     private resultToNextLb!: Label;
+    /** 結算頁的高等級好處列（最多 PERK_ROWS 列，重用節點） */
+    private readonly perkLbs: Label[] = [];
     private pickSmithLb!: Label;
     private pickFishLb!: Label;
     private pickCookLb!: Label;
@@ -285,16 +291,19 @@ export class LifeSkillPracticePanel extends Component {
         });
 
         const result = this.makePage(panel, 'result');
-        this.resultTitle = this.text(result, 'ResultTitle', 0.05, 0.8, 0.9, 0.12, 44, C_TEXT);
-        this.resultExp = this.text(result, 'ResultExp', 0.05, 0.69, 0.9, 0.09, 30, C_GOLD);
-        this.resultLevel = this.text(result, 'ResultLevel', 0.05, 0.6, 0.9, 0.07, 28, C_TEXT);
-        this.resultProgressLb = this.text(result, 'ResultProgress', 0.05, 0.52, 0.9, 0.06, 24, C_SUB);
+        this.resultTitle = this.text(result, 'ResultTitle', 0.05, 0.85, 0.9, 0.1, 40, C_TEXT);
+        this.resultExp = this.text(result, 'ResultExp', 0.05, 0.76, 0.9, 0.08, 28, C_GOLD);
+        this.resultLevel = this.text(result, 'ResultLevel', 0.05, 0.69, 0.9, 0.06, 26, C_TEXT);
+        this.resultProgressLb = this.text(result, 'ResultProgress', 0.05, 0.62, 0.9, 0.05, 22, C_SUB);
         this.resultBarBox = makeBox(result, 'ResultBarTrack', C_TRACK);
-        this.place(this.resultBarBox, 0.1, 0.45, 0.8, 0.05);
+        this.place(this.resultBarBox, 0.1, 0.57, 0.8, 0.04);
         this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
-        this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.36, 0.9, 0.06, 24, C_SUB);
-        this.resultNote = this.text(result, 'ResultNote', 0.05, 0.25, 0.9, 0.07, 24, C_GOLD);
-        this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.05, 0.4, 0.12, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.51, 0.9, 0.05, 22, C_SUB);
+        this.resultNote = this.text(result, 'ResultNote', 0.05, 0.45, 0.9, 0.05, 22, C_GOLD);
+        for (let i = 0; i < PERK_ROWS; i++) {
+            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.385 - i * 0.065, 0.92, 0.06, 20, C_SUB));
+        }
+        this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.02, 0.4, 0.1, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
     }
 
     private showPage(p: Page): void {
@@ -493,10 +502,12 @@ export class LifeSkillPracticePanel extends Component {
             this.resultProgressLb.string = '';
             this.resultToNextLb.string = '';
             this.resultBarFill.active = false;
+            this.showPerks('', 0);
             this.resultNote.string = this.t(out.reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.practice.result.noSave');
             return;
         }
         const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter);
+        this.showPerks(SKILL_OF[this.state.game!], p.level);
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));
         if (out.leveledUp) {
             this.resultLevel.string = this.t('life.practice.result.level', String(out.levelBefore), String(out.levelAfter));
@@ -516,5 +527,14 @@ export class LifeSkillPracticePanel extends Component {
         this.resultNote.string = out.leveledUp
             ? this.t('life.practice.result.levelUp')
             : (out.capped ? this.t('life.practice.result.capped') : '');
+    }
+
+    /** 結算頁底部列出該技能目前等級的高等級好處（未達門檻只顯示解鎖提示；skillId 空字串＝全清）。 */
+    private showPerks(skillId: string, level: number): void {
+        const rows = skillId ? buildHighPerkRows(skillId, level) : [];
+        for (let i = 0; i < this.perkLbs.length; i++) {
+            const r = rows[i];
+            this.perkLbs[i].string = r ? this.t(r.key, ...r.argKeys.map((k) => this.t(k)), ...r.args) : '';
+        }
     }
 }

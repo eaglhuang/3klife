@@ -7,7 +7,8 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import { settleShopPlay, claimShopReward, SHOP_REWARD_SOURCE } from '../assets/scripts/ui/life/LifeShopGameSettle';
-import type { ShopSettlePorts, ShopSettleDef, ShopRewardOutcome } from '../assets/scripts/ui/life/LifeShopGameSettle';
+import { ShopStreak } from '../assets/scripts/ui/life/LifeShopGameLogic';
+import type { ShopBonusCfg, ShopSettlePorts, ShopSettleDef, ShopRewardOutcome } from '../assets/scripts/ui/life/LifeShopGameSettle';
 import type { ApplyPracticeOutcome } from '../assets/scripts/core/life/LifeSkillPracticeSave';
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data');
@@ -142,6 +143,78 @@ export function createLifeShopGameSettleSuite(): TestSuite {
         assert.equals('ITEM_SHOP_SNACK_BOX', got.items[0].itemId);
         const badApi = { cmd: async () => ({ v: 1, reqId: 'r', ok: false, errorCode: 'X' }) };
         assert.isFalse((await claimShopReward(badApi as never, 'B', 'k', 'mkt_inn')).ok);
+    });
+
+    // ---- 連擊與每日首次加成 ----
+    const BONUS: ShopBonusCfg = {
+        shops: ['mkt_grocery'], minTier: 'ok',
+        streak: [{ from: 4, bundleId: 'S4' }, { from: 2, bundleId: 'S2' }],
+        dailyBundleId: 'DAILY',
+    };
+    const GROCERY: ShopSettleDef = { ...DEF, sceneId: 'mkt_grocery', skill: null };
+    const bonusPorts = (): { ports: ShopSettlePorts; ids: string[] } => {
+        const ids: string[] = [];
+        const ports: ShopSettlePorts = {
+            practice: async () => practiceOk(0),
+            claim: async (b) => { ids.push(b); return { ok: true, silver: b === 'DAILY' ? 15 : b === 'S2' ? 8 : b === 'S4' ? 20 : 30, items: [] }; },
+        };
+        return { ports, ids };
+    };
+
+    suite.test('資料：bonus 設定的套件都存在、來源允許、銀兩為正', () => {
+        const bonus = (JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-shop-games.json'), 'utf8')) as { bonus: ShopBonusCfg }).bonus;
+        const ids = [bonus.dailyBundleId, ...bonus.streak.map((s) => s.bundleId)];
+        for (const id of ids) {
+            const b = rewardCfg.bundles.find((x) => x.id === id);
+            assert.isTrue(!!b, `找不到套件 ${id}`);
+            assert.isTrue(b!.sources.includes(SHOP_REWARD_SOURCE));
+            assert.isTrue((b!.effects.find((e) => e.id === 'silver')?.amount ?? 0) > 0);
+        }
+        for (const s of bonus.shops) assert.isTrue(!!shopsCfg.shops[s], `${s} 不是店面`);
+    });
+
+    suite.test('加成：第一把只有每日首次，連擊從第二把起才有；之後同日不再給每日首次', async () => {
+        const { ports, ids } = bonusPorts();
+        const streak = new ShopStreak(() => 'd1');
+        const opts = { bonus: BONUS, streak };
+        const r1 = await settleShopPlay(ports, GROCERY, 'good', 'g', 'p1', opts);
+        assert.equals(1, r1.bonus!.streak);
+        assert.equals(0, r1.bonus!.streakSilver);
+        assert.equals(15, r1.bonus!.dailySilver);
+        const r2 = await settleShopPlay(ports, GROCERY, 'ok', 'g', 'p2', opts);
+        assert.equals(2, r2.bonus!.streak);
+        assert.equals(8, r2.bonus!.streakSilver);
+        assert.equals(0, r2.bonus!.dailySilver);
+        assert.equals(1, ids.filter((x) => x === 'DAILY').length);
+        assert.isTrue(ids.indexOf('S2') >= 0);
+    });
+
+    suite.test('加成：未成歸零連擊；連擊 4 拿高一檔；grantKey 含日期與玩法 id', async () => {
+        const keys: string[] = [];
+        const ports: ShopSettlePorts = {
+            practice: async () => practiceOk(0),
+            claim: async (b, k) => { keys.push(`${b}|${k}`); return { ok: true, silver: 1, items: [] }; },
+        };
+        const streak = new ShopStreak(() => 'd1');
+        const opts = { bonus: BONUS, streak };
+        for (const [i, tier] of (['ok', 'ok', 'ok', 'ok'] as const).entries()) await settleShopPlay(ports, GROCERY, tier, 'g', `p${i}`, opts);
+        assert.isTrue(keys.some((k) => k === 'S4|life_shop_streak:mkt_grocery:p3'));
+        assert.isTrue(keys.some((k) => k === 'DAILY|life_shop_daily:mkt_grocery:d1'));
+        const bad = await settleShopPlay(ports, GROCERY, 'bad', 'g', 'p9', opts);
+        assert.equals(0, bad.bonus!.streak);
+        assert.equals(0, bad.bonus!.streakSilver);
+    });
+
+    suite.test('加成：非指定店面、關閉設定、獎勵未入帳時都沒有加成', async () => {
+        const { ports, ids } = bonusPorts();
+        const r = await settleShopPlay(ports, DEF, 'good', 'g', 'p1', { bonus: BONUS, streak: new ShopStreak(() => 'd1') });
+        assert.equals(null, r.bonus);
+        const off = await settleShopPlay(ports, GROCERY, 'good', 'g', 'p2', { bonus: null });
+        assert.equals(null, off.bonus);
+        assert.equals(2, ids.length);
+        const failPorts: ShopSettlePorts = { practice: async () => practiceOk(0), claim: async () => ({ ok: false, silver: 0, items: [] }) };
+        const f = await settleShopPlay(failPorts, GROCERY, 'good', 'g', 'p3', { bonus: BONUS, streak: new ShopStreak(() => 'd1') });
+        assert.equals(null, f.bonus);
     });
 
     return suite;

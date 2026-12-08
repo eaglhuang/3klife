@@ -41,8 +41,22 @@ export function normalizeCurrencyExchangeConfig(raw: unknown): CurrencyExchangeC
     return { schema: CURRENCY_EXCHANGE_SCHEMA, provisional: r.provisional !== false, silverPerGold: r.silverPerGold };
 }
 
+/** 目前生效的換算設定；開機時由 ServiceLoader 讀 JSON 後注入，缺檔或壞檔時維持預設（1 金＝100 銀兩）。 */
+let activeCurrencyExchange: CurrencyExchangeConfigV1 = DEFAULT_CURRENCY_EXCHANGE;
+
+/** 注入換算設定（原始 JSON 物件）。傳 null 或壞資料會退回預設。回傳實際生效的設定。 */
+export function setCurrencyExchangeConfig(raw: unknown): CurrencyExchangeConfigV1 {
+    activeCurrencyExchange = normalizeCurrencyExchangeConfig(raw);
+    return activeCurrencyExchange;
+}
+
+/** 取得目前生效的換算設定。 */
+export function getCurrencyExchangeConfig(): CurrencyExchangeConfigV1 {
+    return activeCurrencyExchange;
+}
+
 /** 黃金換銀兩：金額必須是非負整數；結果整數、不損耗。不合法回 null。 */
-export function goldToSilver(gold: number, cfg: CurrencyExchangeConfigV1 = DEFAULT_CURRENCY_EXCHANGE): number | null {
+export function goldToSilver(gold: number, cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig()): number | null {
     if (!Number.isInteger(gold) || gold < 0) return null;
     return gold * cfg.silverPerGold;
 }
@@ -53,11 +67,23 @@ export function goldToSilver(gold: number, cfg: CurrencyExchangeConfigV1 = DEFAU
  */
 export function silverToGold(
     silver: number,
-    cfg: CurrencyExchangeConfigV1 = DEFAULT_CURRENCY_EXCHANGE,
+    cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig(),
 ): { gold: number; remainder: number } | null {
     if (!Number.isInteger(silver) || silver < 0) return null;
     const gold = Math.floor(silver / cfg.silverPerGold);
     return { gold, remainder: silver - gold * cfg.silverPerGold };
+}
+
+/**
+ * 畫面用的「約合黃金」提示：銀兩換得出至少 1 黃金才有值，否則回 null（畫面不顯示）。
+ * 只讀目前生效的比率，不存檔；改參數後畫面下次重算就跟著變。
+ */
+export function silverGoldHint(
+    silver: number,
+    cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig(),
+): { gold: number; remainder: number } | null {
+    const r = silverToGold(silver, cfg);
+    return r && r.gold >= 1 ? r : null;
 }
 
 /** 扣款：餘額不足整筆拒絕（回原餘額、ok=false）；通過回扣後餘額。 */

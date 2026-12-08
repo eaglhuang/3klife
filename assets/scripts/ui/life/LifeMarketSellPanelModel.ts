@@ -6,6 +6,7 @@
  * 這裡不算錢，只決定能不能按（持有量 > 0 才能賣）與要顯示哪一句 i18n。
  * 文字全走 i18n key（t 由外部注入），玩家可見字不寫死中文。
  */
+import { silverGoldHint } from '../../shared/economy/CurrencyExchange';
 import type { MarketSellRow } from './LifeMarketSellController';
 
 export type MarketSellTranslate = (key: string, ...args: string[]) => string;
@@ -53,8 +54,11 @@ export function marketSellEmptyText(rows: readonly MarketSellRow[], t: MarketSel
     return rows.length === 0 ? t('life.market_sell.empty') : '';
 }
 
+/** 目前銀兩；夠換 1 黃金以上時後面補「（≈ 黃金 N）」，比率讀 CurrencyExchange 生效設定（不存檔）。 */
 export function marketSellSilverText(balance: number, t: MarketSellTranslate): string {
-    return t('life.market_sell.silver_now', String(balance));
+    const base = t('life.market_sell.silver_now', String(balance));
+    const hint = silverGoldHint(balance);
+    return hint ? `${base}（≈ ${t('UI_SHOP_TAB_GOLD')} ${String(hint.gold)}）` : base;
 }
 
 /** 賣出成功的一句話（賣了幾個、入帳多少）。 */
