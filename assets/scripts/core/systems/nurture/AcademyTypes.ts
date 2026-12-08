@@ -12,6 +12,9 @@
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
+import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
+import type { TalentAwakenState } from './AcademyTalentAwaken';
+import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -123,6 +126,16 @@ export interface AcademyStateSnapshot {
     academyPoints?: AcademySkillPointLedger;
     /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
     academyFatigue?: AcademyFatigueState;
+    /** 學堂等級 0～FACILITY_MAX_LEVEL，乘入訓練收益（AcademyFacilityBonus，PROG-2-11044）；缺值視為 0 級、無加成 */
+    facilityLevel?: number;
+    /** 本季已完成的訓練回合數，季末結算天賦覺醒用（PROG-2-11044）；缺值為 0，季末歸零 */
+    seasonTrainTurns?: number;
+    /** 速學 → 敏學狀態（PROG-2-11044）；缺值為初始狀態，見 readQuickLearnTrait */
+    quickLearn?: AcademyQuickLearnTraitState;
+    /** 天賦覺醒狀態（PROG-2-11044）；缺值為尚未覺醒，見 readTalentAwakenState */
+    talentAwaken?: TalentAwakenState;
+    /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
+    opportunitySkill?: AcademyOpportunitySkillState;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
