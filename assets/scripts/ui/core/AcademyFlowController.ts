@@ -38,7 +38,8 @@ import {
     type YingchuanMentorDef,
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
-import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
+import { computeAncestralStars, type AncestorRecord } from '../../core/systems/nurture/AcademyInheritAndMarks';
+import { attachAncestralStars, attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
 import {
@@ -163,6 +164,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _candidates: MentorCard[] = [];
     private _guest = false;
     private _ancestors: ReadonlySet<string> = new Set();
+    /** 全部教官卡（含鎖定中）：退役祖先不在名冊時，從卡上快照取父母與因子 */
+    private _mentorArchive: readonly MentorCard[] = [];
     private _controlMode: AcademyControlMode = AcademyControlMode.MANUAL;
     private _notice = '';
     private _mode: AcademySessionMode = 'idle';
@@ -349,7 +352,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private async _loadMentors(): Promise<void> {
         const child = this._currentChild();
         const locked = new Set(this._deps.lockedMentorIds());
-        const owned = (await this._deps.loadMentorCards()).filter((c) => !locked.has(c.uid));
+        this._mentorArchive = await this._deps.loadMentorCards();
+        const owned = this._mentorArchive.filter((c) => !locked.has(c.uid));
         const roster = this._deps.roster() as unknown as LineageGeneral[];
         const self = child ? roster.find((g) => g.id === child.id) : undefined;
         this._ancestors = self ? ancestorIdsOf(self, roster, owned) : new Set<string>();
@@ -497,8 +501,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))
             .map((c) => extractLegendaryMentor(c, { isBloodline: true }));
         if (legends.length > 0) snap = attachLegacySupport(snap, legends);
+        // 先祖遺風看血緣，不看有沒有帶先祖教官
+        snap = attachAncestralStars(snap, computeAncestralStars(child.id, (id) => this._ancestorRecord(id)));
         const defs: YingchuanMentorDef[] = cards.map((card, i) => this._mentorDef(card, i, ancestors));
         return assignYingchuanMentors(snap, defs);
+    }
+
+    /** 祖位資料：名冊優先，缺的欄位用教官卡上的武將快照補 */
+    private _ancestorRecord(id: string): AncestorRecord | undefined {
+        const live = this._deps.roster().find((g) => g.id === id) as AncestorRecord | undefined;
+        const kept = this._mentorArchive.find((c) => c.sourceGeneralId === id)?.generalSnapshot as unknown as AncestorRecord | undefined;
+        if (!live || !kept) return live ?? kept;
+        return { fatherId: live.fatherId ?? kept.fatherId, motherId: live.motherId ?? kept.motherId, genes: live.genes ?? kept.genes };
     }
 
     /** 教官卡 → 潁川教官；卡片沒有傳授戰法（例如客卿）時，依序借用規格點名教官的系別與戰法 */
@@ -579,6 +593,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             picked: this._interruptPick,
             traitSeeds: snap.legacySupport?.traitSeeds ?? [],
             tacticName: (id) => this._deps.tacticName?.(id),
+            seasonEventId: snap.seasonEventPending,
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
@@ -729,7 +744,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         await this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option });
     }
 
-    /** 打斷彈窗的選項鈕：只在期中／弱冠（選擇型）生效，點選後高亮，等確認鈕 */
+    /** 打斷彈窗的選項鈕：只在期中／弱冠／季事件（選擇型）生效，點選後高亮，等確認鈕 */
     public selectInterruptOption(index: number): void {
         const snap = this._snapshot();
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || !isChoiceInterrupt(snap.pendingInterrupt)) return;

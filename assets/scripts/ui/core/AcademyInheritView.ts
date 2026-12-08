@@ -28,7 +28,7 @@ export const ACADEMY_INHERIT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.academy.inherit.title_midterm': '第 12 回合・期中先祖感應',
     'ui.academy.inherit.title_rite': '第 24 回合・弱冠先祖感應',
     'ui.academy.inherit.hit': '先祖「{0}」顯靈！領悟 {1} +{2}',
-    'ui.academy.inherit.hit_apt': '先祖「{0}」顯靈！領悟 {1} +{2}、兵種適性躍升（{3}）',
+    'ui.academy.inherit.hit_apt': '先祖「{0}」顯靈！領悟 {1} +{2}、適性躍升（{3}）',
     'ui.academy.inherit.miss': '先祖「{0}」靜觀其變，尚未顯靈～ 且看下回蓄勢再發！',
     'ui.academy.inherit.pity_active': '（期中沉潛積蓄，本次保底感應 +10% 生效！）',
     'ui.academy.inherit.default_ancestor': '宗族先祖',
@@ -43,6 +43,9 @@ export const ACADEMY_INHERIT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.apt.pikeman': '槍兵',
     'ui.apt.navy': '水師',
     'ui.apt.siege': '工兵',
+    'ui.apt.terrain:water': '水域地形',
+    'ui.apt.terrain:mountain': '山地地形',
+    'ui.apt.terrain:forest': '林地地形',
 };
 
 const MARK_KEY_BY_ID: Readonly<Record<string, string>> = {

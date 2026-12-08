@@ -16,6 +16,7 @@ import { type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/s
 import { academyEnrollRules, checkEnrollAge, configureAcademyEnrollRules, resetAcademyEnrollRules, shouldRecommendAncestor } from '../assets/scripts/core/systems/nurture/AcademyEnrollRules';
 import { isAcademyRecordActive } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { GameClock } from '../assets/scripts/core/systems/GameClock';
+import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import type { AcademyLegacySupport, AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -480,6 +481,53 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(view.actives.acInterruptBox);
         assert.isFalse(view.enabled.btnAcRest);
         assert.contains(view.texts.acSessEnergy, '心情 80（絕佳）');
+    });
+
+    suite.test('季事件彈窗：標題與兩個選項有字；沒點選按確認不結算，點 B 再確認就結算 B', async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SEASON_EVENT');
+        const eventId = h.port.record!.committed.seasonEventPending!;
+        const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId)!;
+        const shown = h.interruptHost.last!;
+        assert.isTrue(h.interruptHost.node.active);
+        assert.equals('季事件', shown.texts.interruptTitle);
+        assert.equals(def.title, shown.texts.interruptBody);
+        assert.isTrue(shown.actives.interruptOption0 && shown.actives.interruptOption1);
+        assert.equals(def.options[1].label, shown.texts.interruptOptionLabel1);
+
+        h.clickers.interruptConfirm();
+        await flush();
+        assert.equals('SEASON_EVENT', h.port.record!.committed.pendingInterrupt, '沒點選不可結算');
+
+        h.clickers.interruptOption1();
+        h.clickers.interruptConfirm();
+        await flush();
+        const after = h.port.record!.committed;
+        assert.isFalse(after.pendingInterrupt === 'SEASON_EVENT');
+        assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
+        assert.contains(after.chronicles.map((c) => c.description).join('／'), def.options[1].label);
+        assert.isFalse(h.interruptHost.node.active);
+    });
+
+    suite.test('先祖遺風：不帶先祖教官的子嗣，入學時寫入祖位藍因子星數，期中結算後開獎一次', async () => {
+        const blue = (id: string, level: number): { id: string; type: string; level: number } => ({ id, type: 'blue', level });
+        const roster = [
+            child({ fatherId: 'dad', motherId: 'mom' } as Partial<AcademyChildLike>),
+            { id: 'dad', name: '父', age: 50, status: 'dead', genes: [blue('gene_command', 4)] },
+            { id: 'mom', name: '母', age: 48, status: 'dead', genes: [blue('gene_discipline', 3)] },
+        ] as unknown as AcademyChildLike[];
+        const h = await harness({ roster, interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.equals(7, h.port.record!.committed.legacySupport?.weightedBlueStars);
+        await stepTo(h, 'MIDTERM');
+        await h.ctrl.resolveInterrupt();
+        const history = h.port.record!.committed.ancestralInheritHistory ?? [];
+        assert.equals(1, history.length);
+        assert.equals(12, history[0].turn);
+        assert.equals(1, h.draws.length);
     });
 
     suite.test('PROG-2-9609 開局義子（adoptSource=starter）：14 歲納入名冊且差 1 年被擋，滿 15 歲解鎖入學', async () => {
