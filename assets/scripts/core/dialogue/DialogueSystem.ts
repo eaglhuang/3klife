@@ -19,6 +19,7 @@ import { LifeSkillLineService } from './LifeSkillLineService';
 import type { GenericLifeSkillLines } from './LifeSkillLineService';
 import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 import { LobbyLineService } from './LobbyLineService';
+import { PairDialogueService } from './PairDialogueService';
 import { FestiveLineService } from './FestiveLineService';
 import { GiftReactionService } from './GiftReactionService';
 import { RecruitLineService } from './RecruitLineService';
@@ -29,6 +30,7 @@ export class DialogueSystem {
     private _unsubscribe: (() => void) | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
     private _lobbyLines: LobbyLineService | null = null;
+    private _pairDialogues: PairDialogueService | null = null;
     private _festiveLines: FestiveLineService | null = null;
     private _giftReactions: GiftReactionService | null = null;
     private _recruitLines: RecruitLineService | null = null;
@@ -162,11 +164,27 @@ export class DialogueSystem {
         this._requester?.prefetch({ generalId, contextKey, ...(scene ? { scene } : {}) });
     }
 
+    /**
+     * 同僚／對手閒聊來源（PROG-2-11283）：兩位武將之間的一來一往，語系檔第一次需要才載入。
+     * locale 同 lobbyLineSource，由呼叫端提供目前語系。
+     */
+    public pairDialogueSource(locale: () => string): PairDialogueService {
+        if (!this._pairDialogues) {
+            this._pairDialogues = new PairDialogueService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._pairDialogues;
+    }
+
     public dispose(): void {
         this._lifeSkillLines?.releaseAll();
         this._lifeSkillLines = null;
         this._lobbyLines?.releaseAll();
         this._lobbyLines = null;
+        this._pairDialogues?.releaseAll();
+        this._pairDialogues = null;
         this._festiveLines?.releaseAll();
         this._festiveLines = null;
         this._giftReactions?.releaseAll();
