@@ -193,6 +193,8 @@ export class ServiceLoader {
     public readonly ui = new UIManager();
     public readonly network = new NetworkService();
     public readonly sync = new SyncManager();
+    /** 存檔線上同步（單機時仍建立，isOnline 為 false）；生活圈「我的作品」面板讀上次同步時間用 */
+    public cloudSave: CloudSaveSync | null = null;
     /** 三國大腦中台 API facade：Cocos UI 只透過此服務呼叫 NPC brain，不直接散落 HTTP。 */
     public readonly npcDialogue = new NpcDialogueService();
     /** 玩家-武將互動記憶回寫 adapter：訂閱全域事件後 fire-and-forget 寫回 npc-brain。 */
@@ -389,6 +391,7 @@ export class ServiceLoader {
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         });
+        this.cloudSave = cloud;
         this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
         this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
