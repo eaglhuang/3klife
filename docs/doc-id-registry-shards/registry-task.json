@@ -19924,5 +19924,11 @@
     "path": "docs/tasks/PROG-2-11120_task.md",
     "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4129",
+    "path": "docs/tasks/PROG-2-11174_task.md",
+    "title": "PROG-2-11174 紅顏池資料稽核：防壞引用單元測試",
+    "category": "task"
   }
 ]
