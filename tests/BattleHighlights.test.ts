@@ -64,8 +64,8 @@ export function createBattleHighlightsSuite(): TestSuite {
         assert.equals('ui.result.hl.reason.lose_behind', outcomeReason('defeat', perf(3, 9), false).key);
     });
 
-    suite.test('時限敗不列「主動撤退」（PROG-2-11121）：retreated 為 true 但 timeUp 時走敗因分支，真撤退仍列撤退', () => {
-        assert.equals('ui.result.hl.reason.lose_behind', outcomeReason('defeat', perf(3, 9), true, true).key);
+    suite.test('時限敗不列「主動撤退」（PROG-2-11121）：retreated 為 true 但 timeUp 時走時限敗因，真撤退仍列撤退', () => {
+        assert.equals('ui.result.hl.reason.time_up', outcomeReason('defeat', perf(3, 9), true, true).key);
         assert.equals('ui.result.hl.reason.retreat', outcomeReason('defeat', perf(3, 9), true).key);
         const t = new BattleHighlightTracker();
         t.observePlayerDamage(10, 'u1', '弓兵');
@@ -73,7 +73,7 @@ export function createBattleHighlightsSuite(): TestSuite {
         const timeUpReason = timeUpRows[timeUpRows.length - 1];
         assert.equals('敗因', timeUpReason.key);
         assert.isFalse(timeUpReason.value.includes('主動撤退'), timeUpReason.value);
-        assert.isTrue(timeUpReason.value.includes('兵力被壓制'), timeUpReason.value);
+        assert.isTrue(timeUpReason.value.includes('回合用完'), timeUpReason.value);
         const retreatRows = buildBattleHighlights(t, perf(10, 20), 'defeat', true, tr);
         assert.isTrue(retreatRows[retreatRows.length - 1].value.includes('主動撤退'));
     });

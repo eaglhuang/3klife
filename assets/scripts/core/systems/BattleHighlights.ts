@@ -64,6 +64,8 @@ export class BattleHighlightTracker {
  */
 export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance, retreated: boolean, timeUp = false): { key: string; fallback: string } {
     if (retreated && !timeUp) return { key: 'ui.result.hl.reason.retreat', fallback: '主動撤退保存實力，下回合再戰' };
+    // 時限敗城寨與主將都還在，不能說「被突破」（PROG-2-11134）
+    if (timeUp && outcome === 'defeat') return { key: 'ui.result.hl.reason.time_up', fallback: '回合用完時敵方城寨與主將都還撐著' };
     if (outcome === 'stalemate') return { key: 'ui.result.hl.reason.draw', fallback: '雙方傷害相近，無人能壓倒對方' };
     const ahead = perf.damageDealt >= perf.damageTaken;
     if (outcome === 'victory') {
@@ -107,4 +109,12 @@ export function buildBattleHighlights(
         },
     ];
     return omitReason ? rows.slice(0, -1) : rows;
+}
+
+/** 主動撤退的整備建議接在戰報重點最後（PROG-2-11134）；沒有重點列（回空陣列）或不是撤退建議時原樣回傳 */
+export function appendRetreatAdviceRow(
+    rows: HighlightRow[], reason: { id: string; text: string } | undefined, tr: HighlightTranslate,
+): HighlightRow[] {
+    if (rows.length === 0 || reason?.id !== 'retreat') return rows;
+    return [...rows, { key: tr('battle.defeat.advice_row', '建議'), value: reason.text }];
 }

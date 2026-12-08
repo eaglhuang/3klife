@@ -6,6 +6,10 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import {
     consumeBattleTip,
+    consumeLobbyPrepare,
+    queueLobbyPrepare,
+    retreatAdvice,
+    type RetreatStats,
     defeatAdviceLabel,
     defeatDiagnosisLines,
     diagnoseDefeat,
@@ -13,6 +17,8 @@ import {
     queueBattleTip,
     type DefeatStats,
 } from '../assets/scripts/core/systems/DefeatDiagnosis';
+import { appendRetreatAdviceRow, outcomeReason } from '../assets/scripts/core/systems/BattleHighlights';
+import { TROOP_COUNTER_MAP } from '../assets/scripts/core/config/Constants';
 import { buildResultSections, classifyResultLine } from '../assets/scripts/shared/ResultDetailSections';
 import { DEFAULT_TIME_UP_JUDGEMENT, timeUpVerdictLine } from '../assets/scripts/core/systems/TimeUpJudgement';
 
@@ -83,12 +89,12 @@ export function createDefeatDiagnosisSuite(): TestSuite {
         assert.equals(null, consumeBattleTip());
     });
 
-    suite.test('接線：戰敗結算放診斷與建議鈕；撤退與極速決戰不診斷；重打開場顯示提醒', () => {
+    suite.test('接線：戰敗結算放診斷與建議鈕；撤退只給整備建議、極速決戰不診斷；重打開場顯示提醒', () => {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.isTrue(bridge.includes('details.unshift(...defeatDiagnosisLines(diagnosis, hlTranslate));'));
         assert.isTrue(bridge.includes("c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice, hlTranslate) : null);"));
         assert.isTrue(bridge.includes("if (data.result !== 'enemy-win' || data.cause === 'auto') return [];"));
-        assert.isTrue(bridge.includes("if (data.retreated === true && data.cause !== 'time-up') return [];"));
+        assert.isTrue(bridge.includes("return [retreatAdvice({"));
         assert.isTrue(bridge.includes("bindNodeEvent(c.resultPopup?.node, 'advice'"));
         const flow = read('assets/scripts/battle/views/BattleSceneFlow.ts');
         assert.isTrue(flow.includes('const tip = consumeBattleTip();'));
@@ -122,6 +128,8 @@ export function createDefeatDiagnosisSuite(): TestSuite {
             'battle.defeat.advice.prepare', 'battle.timeup.head', 'battle.timeup.verdict', 'battle.timeup.tail.player_better',
             'battle.timeup.tail.enemy_better', 'battle.timeup.tail.tie_player', 'battle.timeup.tail.tie_enemy', 'battle.timeup.enemy_head',
             'battle.timeup.enemy_body', 'battle.retreat.log',
+            'battle.defeat.retreat.power', 'battle.defeat.retreat.counter', 'battle.defeat.retreat.troops', 'battle.defeat.retreat.steady',
+            'battle.defeat.advice_row', 'ui.result.hl.reason.time_up', 'ui.result.cause.time_up_defeat',
         ];
         const load = (lang: string): Record<string, string> => JSON.parse(read(`assets/resources/i18n/${lang}.json`));
         const zh = load('zh-TW');
@@ -134,6 +142,52 @@ export function createDefeatDiagnosisSuite(): TestSuite {
                 assert.isFalse(/AI|系統/.test(dict[k]), `${lang} ${k} 含禁用字`);
             }
         }
+    });
+
+    suite.test('撤退建議（PROG-2-11134）：戰力→兵種相剋→派兵數→調整陣容，一律導向整備', () => {
+        const recs = (type: string, n: number) => Array.from({ length: n }, (_v, i) => ({ type, lane: i % 5 }));
+        const base: RetreatStats = { playerDeploys: recs('infantry', 6), enemyDeploys: recs('infantry', 6), playerGeneralStats: 240, enemyGeneralStats: 240 };
+        const power = retreatAdvice({ ...base, enemyGeneralStats: 360 });
+        assert.isTrue(power.text.includes('1.5 倍'), power.text);
+        assert.equals('prepare', power.advice);
+        // 剋制表反查：敵方兵種剋我方時，建議改派剋它的兵種
+        const victim = TROOP_COUNTER_MAP.cavalry as string;
+        const counter = retreatAdvice({ ...base, playerDeploys: recs(victim, 6), enemyDeploys: recs('cavalry', 6) }, (key, _f, ...args) => `${key}(${args.join(',')})`, (t) => t);
+        assert.isTrue(counter.text.startsWith(`battle.defeat.retreat.counter(${victim},cavalry,`), counter.text);
+        const troops = retreatAdvice({ ...base, playerDeploys: recs('infantry', 2) });
+        assert.isTrue(troops.text.includes('3.0 倍'), troops.text);
+        const steady = retreatAdvice(base);
+        assert.isTrue(steady.text.includes('調整一下出陣陣容'), steady.text);
+        // 開戰就撤、什麼資料都沒有也要有一句
+        assert.equals('prepare', retreatAdvice({ playerDeploys: [], enemyDeploys: [], playerGeneralStats: 0, enemyGeneralStats: 0 }).advice);
+    });
+
+    suite.test('撤退建議接在戰報重點最後；沒有重點列或不是撤退就不加', () => {
+        const rows = [{ key: '敗因', value: 'x' }];
+        const tr = (_k: string, fallback: string): string => fallback;
+        const added = appendRetreatAdviceRow(rows, { id: 'retreat', text: '換主將' }, tr);
+        assert.equals(2, added.length);
+        assert.equals('換主將', added[1].value);
+        assert.equals(1, appendRetreatAdviceRow(rows, { id: 'time-up', text: 'y' }, tr).length);
+        assert.equals(0, appendRetreatAdviceRow([], { id: 'retreat', text: 'y' }, tr).length);
+    });
+
+    suite.test('時限敗：明寫攻方未取勝，同分不寫「判敵方勝」，敗因列不說被突破', () => {
+        const tie = timeUpVerdictLine({ winner: 'enemy-win', playerScore: 0.3, enemyScore: 0.3 });
+        assert.isTrue(tie.includes('攻方未取勝') && !tie.includes('判敵方勝'), tie);
+        const perf = { damageDealt: 900, damageTaken: 100, kills: 1 } as unknown as Parameters<typeof outcomeReason>[1];
+        assert.equals('ui.result.hl.reason.time_up', outcomeReason('defeat', perf, true, true).key);
+        assert.equals('ui.result.hl.reason.retreat', outcomeReason('defeat', perf, true, false).key);
+        assert.equals('時限到，攻方未取勝。', (JSON.parse(read('assets/resources/i18n/zh-TW.json')) as Record<string, string>)['ui.result.cause.time_up_defeat']);
+    });
+
+    suite.test('回去整備：旗標只取用一次；結算鈕與大廳接線存在', () => {
+        queueLobbyPrepare();
+        assert.isTrue(consumeLobbyPrepare());
+        assert.isFalse(consumeLobbyPrepare());
+        assert.isTrue(read('assets/scripts/battle/views/BattleUIBridge.ts').includes('queueLobbyPrepare(); externalHandlers.onBack();'));
+        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
+        assert.isTrue(lobby.indexOf('consumeLobbyPrepare()') > lobby.indexOf('this._installMountDemandHooks(scheduler);'), '要在補建掛鉤裝好後才開出陣編成');
     });
 
     return suite;
