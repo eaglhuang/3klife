@@ -169,6 +169,10 @@ export class WeatherFxLayer {
   /** 節流用的真實經過秒數（不受戰場加速倍率影響） */
   private pendingRealDt = 0;
   private readonly tmpColor = new Color();
+  /** 線條方向快取（角度 NaN 表示尚未算過） */
+  private streakAngle = Number.NaN;
+  private streakDx = 0;
+  private streakDy = 0;
 
   /** @param getCanvas 疊層所在的 Canvas　@param getAnchor 單位疊層節點；天氣層永遠貼在它的正下方　@param getTimeScale 目前戰場時間倍率 */
   constructor(
@@ -435,7 +439,11 @@ export class WeatherFxLayer {
     }
     if (spec.streaks) {
       const sk = spec.streaks;
-      const { dx, dy } = streakDirection(sk.angleDeg);
+      if (this.streakAngle !== sk.angleDeg) { // 線條角度只在換天氣時變，改變才重算，不每幀配置方向物件
+        const d = streakDirection(sk.angleDeg);
+        this.streakAngle = sk.angleDeg; this.streakDx = d.dx; this.streakDy = d.dy;
+      }
+      const dx = this.streakDx, dy = this.streakDy;
       g.lineWidth = Math.max(sk.width * m.mul, m.lineMin);
       g.lineCap = Graphics.LineCap.ROUND;
       collectStreaksByTone(ps, sk, hw, hh, this.toneBuckets); // 一趟分檔並剔除看不見的線，取代原本三趟全掃
