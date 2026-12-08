@@ -1,5 +1,5 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
+import { END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
  * ActionCommandComposite — Zone 7: 奧義指令區（CompositePanel 版）
@@ -104,6 +104,8 @@ export class ActionCommandComposite extends CompositePanel {
     /** 光環延後重算用：SP 已滿但按鈕尚未排版時為 true，下一幀再試 */
     private _readyWanted = false;
     private _haloRetryScheduled = false;
+    /** 進入確認時的回合數；換回合就撤銷確認（PROG-2-11162） */
+    private _turn = 0;
     private readonly _hideEndTurnHintLater = (): void => this._hideEndTurnConfirm();
     private _isMounted = false;
 
@@ -129,6 +131,8 @@ export class ActionCommandComposite extends CompositePanel {
     /** 小螢幕（如 812x375）放大操作群；1920 不套用（PROG-2-10634） */
     protected update(): void {
         this._touchEnlarge.refresh(this.node);
+        // 確認時限比對真實時間：不受戰場加速影響
+        if (this._endTurnConfirm.isExpired(Date.now())) this._hideEndTurnConfirm();
     }
 
     protected onDestroy(): void {
@@ -215,6 +219,7 @@ export class ActionCommandComposite extends CompositePanel {
      */
     public setEndTurnLocked(locked: boolean): void {
         this._endTurnLocked = locked;
+        if (locked) this._hideEndTurnConfirm();
         this._endTurnStyle?.setDisabled(locked);
     }
 
@@ -339,6 +344,13 @@ export class ActionCommandComposite extends CompositePanel {
             services().event.on('hud-ultimate-requested', () => this._onUltimateClick()),
             services().event.on(EVENT_NAMES.GeneralSpChanged, this._onSpChanged.bind(this)),
             services().event.on(EVENT_NAMES.GeneralSkillUsed, this._onSkillUsed.bind(this)),
+            // 局面變了就撤銷結束回合確認，避免殘留到下一回合變成按一下就結束（PROG-2-11162）
+            services().event.on(EVENT_NAMES.UnitDeployed, (d: { faction: Faction }) => { if (d.faction === Faction.Player) this._hideEndTurnConfirm(); }),
+            services().event.on(EVENT_NAMES.TurnPhaseChanged, (d: { turn: number }) => {
+                if (d.turn !== this._turn) this._hideEndTurnConfirm();
+                this._turn = d.turn;
+            }),
+            services().event.on(EVENT_NAMES.BattleEnded, () => this._hideEndTurnConfirm()),
         );
     }
 
@@ -382,6 +394,7 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 語系切換後重繪動態字：奧義標籤、計謀鈕、單挑鎖定字 */
     private _refreshLocaleTexts(): void {
+        if (this._endTurnConfirm.confirming) this._showEndTurnConfirm();
         this._onSpChanged({ faction: Faction.Player, sp: this._currentSp, maxSp: this._maxSp });
         const last = this._lastTacticSummary;
         if (last) this.setTacticSummary(last.label, last.points, last.reason, last.shortReason);
@@ -523,7 +536,7 @@ export class ActionCommandComposite extends CompositePanel {
         if (this._readyWanted) this._setReadyPulse(true);
     };
 
-    /** 結束回合二次確認小提示：懶建立一次、之後重用；3 秒無動作自動收起 */
+    /** 結束回合二次確認提示：懶建立一次、之後重用；逾時由 update 收起。鈕本身同步換成確認外觀 */
     private _showEndTurnConfirm(): void {
         const hint = this._ensureEndTurnHint();
         if (!hint) {
@@ -533,13 +546,21 @@ export class ActionCommandComposite extends CompositePanel {
         hint.getChildByName('Text')!.getComponent(Label)!.string = services().i18n.t('ui.battle.end_turn.confirm');
         this._layoutEndTurnHint(hint);
         hint.active = true;
-        this.unschedule(this._hideEndTurnHintLater);
-        this.scheduleOnce(this._hideEndTurnHintLater, END_TURN_CONFIRM_TIMEOUT_SEC);
+        this._applyEndTurnArmed(true);
+    }
+
+    /** 確認中：鈕換啟用中外觀（金框發光）與「再按確認」；只換靜態樣式，不加動畫 */
+    private _applyEndTurnArmed(armed: boolean): void {
+        const style = this._endTurnStyle;
+        if (!style) return;
+        style.setActive(armed);
+        const label = style.getLabel();
+        if (label) label.string = services().i18n.t(armed ? 'battle.end_turn.confirm_btn' : 'battle.end_turn');
     }
 
     private _hideEndTurnConfirm(): void {
         this._endTurnConfirm.cancel();
-        this.unschedule(this._hideEndTurnHintLater);
+        this._applyEndTurnArmed(false);
         if (this._endTurnHint?.isValid) this._endTurnHint.active = false;
     }
 
@@ -623,8 +644,8 @@ export class ActionCommandComposite extends CompositePanel {
         label.enableWrapText = false;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
         label.verticalAlign = Label.VerticalAlign.CENTER;
-        label.fontSize = 22;
-        label.lineHeight = 26;
+        label.fontSize = 32;
+        label.lineHeight = 38;
         label.isBold = true;
         label.color = new Color(244, 206, 96, 255);
         label.enableOutline = true;

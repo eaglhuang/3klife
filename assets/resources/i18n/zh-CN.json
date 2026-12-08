@@ -217,6 +217,7 @@
   "battle.log.wisdom": "，智谋 {0}",
   "battle.deploy": "部署",
   "battle.end_turn": "结束回合",
+  "battle.end_turn.confirm_btn": "再按确认",
   "battle.hud.turn": "第 {0} 回合",
   "battle.hud.turn_limit": "第 {0}/{1} 回合",
   "battle.hud.stage_title_default": "虎牢关之战",

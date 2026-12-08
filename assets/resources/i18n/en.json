@@ -217,6 +217,7 @@
   "battle.log.wisdom": ", wisdom {0}",
   "battle.deploy": "Deploy",
   "battle.end_turn": "End Turn",
+  "battle.end_turn.confirm_btn": "Confirm?",
   "battle.hud.turn": "Round {0}",
   "battle.hud.turn_limit": "Round {0}/{1}",
   "battle.hud.stage_title_default": "Battle of Hulao Pass",

@@ -49,13 +49,32 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
     });
 
-    suite.test('3 秒逾時收起：逾時（cancel）後不再算確認中', () => {
-        assert.equals(3, END_TURN_CONFIRM_TIMEOUT_SEC);
+    suite.test('逾時比對真實時間：時限內仍在確認中，到期才算過期', () => {
+        assert.equals(6, END_TURN_CONFIRM_TIMEOUT_SEC);
         const s = new EndTurnConfirmState();
-        s.onEndTurnPress({ locked: false, needsConfirm: true });
-        // 元件在 scheduleOnce(3s) 到期時呼叫 cancel
+        assert.isFalse(s.isExpired(1000));
+        s.onEndTurnPress({ locked: false, needsConfirm: true, nowMs: 1000 });
+        assert.isFalse(s.isExpired(1000 + END_TURN_CONFIRM_TIMEOUT_SEC * 1000 - 1));
+        assert.isTrue(s.isExpired(1000 + END_TURN_CONFIRM_TIMEOUT_SEC * 1000));
+        // 元件發現過期後呼叫 cancel，下一次按重新出提示
         s.cancel();
+        assert.isFalse(s.isExpired(999999));
         assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
+    });
+
+    suite.test('快速連按：第二下不論多快都結束回合', () => {
+        const s = new EndTurnConfirmState();
+        assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true, nowMs: 1000 }));
+        assert.equals('end-turn', s.onEndTurnPress({ locked: false, needsConfirm: false, nowMs: 1000 }));
+    });
+
+    suite.test('四語系都有 battle.end_turn.confirm_btn 且不含「AI」「系統」', () => {
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/${lang}.json`), 'utf8').replace(/^﻿/, ''));
+            const text: string = dict['battle.end_turn.confirm_btn'];
+            assert.isTrue(typeof text === 'string' && text.length > 0);
+            assert.isFalse(/AI|系統|系统|システム/.test(text));
+        }
     });
 
     suite.test('確認中若鈕被鎖定，第二次按也直接結束並清除確認狀態', () => {

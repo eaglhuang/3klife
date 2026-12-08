@@ -207,6 +207,7 @@
   "battle.log.wisdom": "、智謀 {0}",
   "battle.deploy": "配置",
   "battle.end_turn": "手番終了",
+  "battle.end_turn.confirm_btn": "もう一度",
   "battle.hud.turn": "ターン {0}",
   "battle.hud.turn_limit": "ターン {0}/{1}",
   "battle.hud.stage_title_default": "虎牢関の戦い",
