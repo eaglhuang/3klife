@@ -151,7 +151,7 @@
                     "effects": [
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": -25
                       },
                       {
@@ -295,7 +295,7 @@
                     "effects": [
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": -25
                       },
                       {
@@ -438,7 +438,7 @@
                     "effects": [
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": -25
                       },
                       {

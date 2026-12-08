@@ -106,7 +106,7 @@
             "effects": [
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": 40
               },
               {
@@ -155,7 +155,7 @@
                     "effects": [
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": 25
                       }
                     ]
@@ -173,7 +173,7 @@
               "effects": [
                 {
                   "kind": "resource",
-                  "res": "silver",
+                  "res": "gold",
                   "amount": 15
                 }
               ]
@@ -195,7 +195,7 @@
             "effects": [
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": -30
               },
               {
@@ -244,7 +244,7 @@
             "effects": [
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": 40
               },
               {
@@ -293,7 +293,7 @@
                     "effects": [
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": 25
                       }
                     ]
@@ -311,7 +311,7 @@
               "effects": [
                 {
                   "kind": "resource",
-                  "res": "silver",
+                  "res": "gold",
                   "amount": 15
                 }
               ]
@@ -333,7 +333,7 @@
             "effects": [
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": -30
               },
               {
@@ -381,7 +381,7 @@
             "effects": [
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": 40
               },
               {
@@ -430,7 +430,7 @@
                     "effects": [
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": 25
                       }
                     ]
@@ -448,7 +448,7 @@
               "effects": [
                 {
                   "kind": "resource",
-                  "res": "silver",
+                  "res": "gold",
                   "amount": 15
                 }
               ]
@@ -470,7 +470,7 @@
             "effects": [
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": -30
               },
               {

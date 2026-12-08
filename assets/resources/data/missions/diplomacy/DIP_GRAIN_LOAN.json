@@ -61,7 +61,7 @@
       "weight": 55
     },
     {
-      "id": "PAY_IN_SILVER",
+      "id": "PAY_IN_GOLD",
       "weight": 45
     }
   ],
@@ -147,10 +147,10 @@
                   }
                 },
                 {
-                  "eq": "PAY_IN_SILVER",
+                  "eq": "PAY_IN_GOLD",
                   "then": {
                     "kind": "effects",
-                    "narrative": "你改用白銀抵押，糧價算得不差。",
+                    "narrative": "你改用黃金抵押，糧價算得不差。",
                     "effects": [
                       {
                         "kind": "resource",
@@ -159,7 +159,7 @@
                       },
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": -10
                       }
                     ]
@@ -204,7 +204,7 @@
               },
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": -20
               }
             ]
@@ -284,10 +284,10 @@
                   }
                 },
                 {
-                  "eq": "PAY_IN_SILVER",
+                  "eq": "PAY_IN_GOLD",
                   "then": {
                     "kind": "effects",
-                    "narrative": "你改用白銀抵押，糧價算得不差。",
+                    "narrative": "你改用黃金抵押，糧價算得不差。",
                     "effects": [
                       {
                         "kind": "resource",
@@ -296,7 +296,7 @@
                       },
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": -10
                       }
                     ]
@@ -341,7 +341,7 @@
               },
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": -20
               }
             ]
@@ -420,10 +420,10 @@
                   }
                 },
                 {
-                  "eq": "PAY_IN_SILVER",
+                  "eq": "PAY_IN_GOLD",
                   "then": {
                     "kind": "effects",
-                    "narrative": "你改用白銀抵押，糧價算得不差。",
+                    "narrative": "你改用黃金抵押，糧價算得不差。",
                     "effects": [
                       {
                         "kind": "resource",
@@ -432,7 +432,7 @@
                       },
                       {
                         "kind": "resource",
-                        "res": "silver",
+                        "res": "gold",
                         "amount": -10
                       }
                     ]
@@ -477,7 +477,7 @@
               },
               {
                 "kind": "resource",
-                "res": "silver",
+                "res": "gold",
                 "amount": -20
               }
             ]
