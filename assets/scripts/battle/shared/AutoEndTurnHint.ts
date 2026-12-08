@@ -20,11 +20,13 @@ export interface EndTurnLockState {
     readonly autoEndPending: boolean;
     /** 自動結束回合已觸發、回合推進尚未收尾 */
     readonly autoAdvancing: boolean;
+    /** 敵方回合行動中（isAdvancingTurn）；未傳入視為 false（PROG-2-11120） */
+    readonly advancing?: boolean;
 }
 
-/** 結束回合鈕是否要灰化並擋點擊 */
+/** 結束回合鈕是否要灰化並擋點擊（敵方行動中、自動結束排程中皆鎖） */
 export function isEndTurnLocked(state: EndTurnLockState): boolean {
-    return state.autoEndPending || state.autoAdvancing;
+    return state.autoEndPending || state.autoAdvancing || state.advancing === true;
 }
 
 /**
