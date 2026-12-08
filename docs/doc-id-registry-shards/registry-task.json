@@ -19792,5 +19792,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11107.md",
     "title": "PROG-2-11107：戰場棋盤縮放多解析度檢查",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4019",
+    "path": "docs/tasks/PROG-2-11121_task.md",
+    "title": "PROG-2-11121 戰敗結算修正",
+    "category": "task"
   }
 ]
