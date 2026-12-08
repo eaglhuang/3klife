@@ -1,0 +1,20 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-08T04-28-56-026Z-scope-amendment-14c95d0e69ba",
+  "taskId": "PROG-2-11152",
+  "action": "scope-amendment",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": null,
+  "fromStatus": "running",
+  "toStatus": "running",
+  "taskPath": ".atm/history/tasks/PROG-2-11152.json",
+  "taskSha256": "sha256:2a56150ee61ba9251244dc51314570849db78158dd6d32752b033939a4eda5b6",
+  "createdAt": "2026-12-08T04:28:56.026Z",
+  "command": "node atm.mjs tasks scope add --task PROG-2-11152 --actor claude-sonnet-5-5 --add .github/workflows/unit-tests.yml --json",
+  "amendmentMetadata": {
+    "amendmentClass": "linked-surface",
+    "amendmentPhase": "during-implementation",
+    "amendmentMode": "normal"
+  }
+}
