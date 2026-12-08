@@ -90,7 +90,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
-import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../shared/UltSfx';
+import { ensureUltSfxConfig, getUltSfx, noteUltSfxUlt, playUltSfx, ultSettleGate } from '../shared/UltSfx';
 import { bindBattleEventSfx } from '../shared/BattleEventSfx';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
@@ -819,8 +819,16 @@ export class BattleUIBridge {
     if (result === 'ok') {
       this.appendLog(t('battle.support.activate.log', who, info?.name ?? ''));
       c.supportRow?.closeCard();
-    } else if (result === 'failed' || result === 'locked') {
+    } else if (result === 'failed') {
       c.deployRuntime?.showToast(t('battle.support.activate.failed'));
+    } else if (result === 'locked') {
+      c.deployRuntime?.showToast(t('battle.support.activate.locked'));
+    } else if (result === 'cooling') {
+      // 冷卻中：提示剩餘回合數；無剩餘（同回合已用同招）則給通用無法發動文案（PROG-2-11120）
+      const remaining = info?.cooldown?.remaining ?? 0;
+      c.deployRuntime?.showToast(remaining > 0
+        ? t('battle.support.activate.cooling', String(remaining))
+        : t('battle.support.activate.locked'));
     }
     this._syncSupportRow(this._lastSupportEnv);
   }
@@ -1326,7 +1334,7 @@ export class BattleUIBridge {
     setPendingTacticHit({ skillId: data.skillId, group: data.group, cells: data.cells });
   }
 
-  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string }): void {
+  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
     if (data.faction === Faction.Player) {
       const skillId = data.skillId ?? data.skillName;
       this.highlights.observePlayerSkill(skillId ? getBattleSkillPresentation(skillId).name : '');
@@ -1345,7 +1353,7 @@ export class BattleUIBridge {
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           try {
-            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName });
+            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null });
           } finally {
             this.ctx.isUltCutinActive = false;
           }
@@ -1384,7 +1392,7 @@ export class BattleUIBridge {
    * 命中與跳字才會等出招特效之後才播（和奧義分鏡同一個做法）。招式名橫幅在蓄力開始時出現。
    * SSR／UR 戰法已有立繪閃現帶招式名，不再疊橫幅。
    */
-  private _castGeneralSkill(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string }): void {
+  private _castGeneralSkill(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
     const skillId = data.skillId ?? data.skillName ?? null;
     if (!skillId) { this._presentGeneralSkillUsed(data); return; }
     const side = data.faction === Faction.Player ? 'player' : 'enemy';
@@ -1424,7 +1432,7 @@ export class BattleUIBridge {
     return castProfileOf(p?.targetMode, p?.effectKind);
   }
 
-  private _presentGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string }): void {
+  private _presentGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
     // PROG-2-10239：奧義發動後一小段時間內的命中算「奧義命中」，頓格與鏡頭震動用較重的一級（只影響表現）
     if (data.sourceType === SkillSourceType.Ultimate) battleUltimateWindow.mark(juiceNowSec(), getBattleJuice().hitStop.ultimateWindowSec);
     this.refreshBattleViews();
@@ -1446,10 +1454,12 @@ export class BattleUIBridge {
       skillName: getBattleSkillPresentation(skillId).name, cells: pending?.cells,
     });
     // PROG-2-11008：奧義頓幀命中重音＋全場震動低頻（資料在 data/battle-ult-sfx.json；暫代音見該檔）
+    // PROG-2-11069：依事件的 ultimateId（奧義 id，非戰法 id）套 battle-ult-sfx-by-ult.json 的覆蓋，沒有就用通用節點
     if (data.sourceType === SkillSourceType.Ultimate) {
       void ensureUltSfxConfig();
-      playUltSfx('impact');
-      playUltSfx('shake');
+      noteUltSfxUlt(data.ultimateId);
+      playUltSfx('impact', data.ultimateId ?? null);
+      playUltSfx('shake', data.ultimateId ?? null);
     }
     // PROG-2-10190：分組特效播出就配一聲對應音效（一次施放一聲）
     if (grouped && fxGroup) playTacticSfx(fxGroup);
