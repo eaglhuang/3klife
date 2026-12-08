@@ -95,6 +95,8 @@ export class BattleSupportRowComposite extends Component {
     private _openRole: SupportRole | null = null;
     private _unsubLocale: (() => void) | null = null;
     private _outsideListening = false;
+    /** 彈卡開啟期間記住底排原本的兄弟順位，關卡時放回去 */
+    private _restingSiblingIndex: number | null = null;
     /** 發動鈕被按下的回呼（槽本身不施放，只有就緒時彈卡內的發動鈕可用，規格 §2.6.4） */
     public onActivate: ((role: SupportRole) => void) | null = null;
     /** 主動技沒填冷卻回合時的全域預設（資料檔 battle-support-row.json） */
@@ -141,13 +143,29 @@ export class BattleSupportRowComposite extends Component {
         if (!view || !supportSlotOpensCard(view)) return;
         this._openRole = role;
         this._renderCard();
+        if (this._openRole) this._raiseRow();
         this._startOutsideListen();
     }
 
     public closeCard(): void {
         this._openRole = null;
         if (this._card?.root.isValid) this._card.root.active = false;
+        this._restoreRow();
         this._stopOutsideListen();
+    }
+
+    /** 彈卡開著時整排移到最上層：加寬的卡會伸進虎符列與上方 HUD 的範圍，不抬高會被它們蓋掉文字 */
+    private _raiseRow(): void {
+        const parent = this.node.parent;
+        if (!parent) return;
+        this._restingSiblingIndex ??= this.node.getSiblingIndex();
+        this.node.setSiblingIndex(parent.children.length - 1);
+    }
+
+    private _restoreRow(): void {
+        if (this._restingSiblingIndex === null) return;
+        if (this.node.isValid) this.node.setSiblingIndex(this._restingSiblingIndex);
+        this._restingSiblingIndex = null;
     }
 
     // ── 建立（只建一次，之後重用節點）─────────────────────────────────────
