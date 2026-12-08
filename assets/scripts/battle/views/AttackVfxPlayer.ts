@@ -217,6 +217,15 @@ function scaleParams(p: Params): Params {
   scaledCache.set(p, r);
   return r;
 }
+/** 由設定物件衍生的參數（暴擊放大、倒下參數、減少動態）：同一來源與標籤只組一次，之後重用，不每次出招都配置新物件 */
+const derivedCache = new WeakMap<object, Map<string, Params>>();
+function derivedParams(src: object, tag: string, make: () => Params): Params {
+  let byTag = derivedCache.get(src);
+  if (!byTag) { byTag = new Map(); derivedCache.set(src, byTag); }
+  let r = byTag.get(tag);
+  if (!r) { r = make(); byTag.set(tag, r); }
+  return r;
+}
 /** 刀光寬度剖面：k=0（尾）→1（前緣），兩端為 0（收尖），峰值偏向前緣。 */
 const slashProfile = (k: number): number => Math.pow(Math.sin(Math.PI * Math.pow(clamp01(k), 1.4)), 1.7); // 次方 >1：兩端收得更尖更細
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -264,7 +273,7 @@ export class AttackVfxPlayer {
     if (!cfg || !isAttackVfxEnabled(cfg) || !cfg.critBurst) return false;
     attackVfxStats.crit++;
     // 暴擊再放大（CRIT_SIZE_MUL）：閃光倍數乘上去，顏色仍用 critBurst 的金色調色盤
-    const crit = { ...cfg.critBurst, flashScale: opt(cfg.critBurst, 'flashScale', 1) * CRIT_SIZE_MUL };
+    const crit = derivedParams(cfg.critBurst, 'crit', () => ({ ...cfg.critBurst, flashScale: opt(cfg.critBurst, 'flashScale', 1) * CRIT_SIZE_MUL }));
     return this.spawn(cfg, crit.kind, crit, crit.palette, null, '', bx, by, bx, by, 1);
   }
 
@@ -276,7 +285,7 @@ export class AttackVfxPlayer {
     const cfg = getAttackVfxConfig();
     const d = cfg?.defeatBurst;
     if (!cfg || !d || !isAttackVfxEnabled(cfg)) return false;
-    const p: Params = { delaySec: d.delaySec, alphaMul: d.alphaMul, ...(strong ? d.general : d.troop) };
+    const p = derivedParams(d, strong ? 'general' : 'troop', () => ({ delaySec: d.delaySec, alphaMul: d.alphaMul, ...(strong ? d.general : d.troop) }));
     const before = attackVfxStats.played;
     const ok = this.spawn(cfg, d.kind, p, d.palette, null, '', bx, by, bx, by, 1);
     if (ok && attackVfxStats.played > before) {
@@ -320,7 +329,7 @@ export class AttackVfxPlayer {
       slot.alphaMul = opt(p, 'alphaMul', 1);
       slot.kind = kind; slot.p = scaleParams(p); slot.pal = pal; slot.sig = sig; slot.sigName = sigName;
       // 減少動態：箭釘入的震顫關掉（其餘命中閃光保留）；每次出招才讀偏好，玩家中途切換即時生效
-      if (kind === 'arrowTrail' && loadReduceMotionPref()) slot.p = { ...slot.p, impactShakePx: 0 };
+      if (kind === 'arrowTrail' && loadReduceMotionPref()) { const base = slot.p; slot.p = derivedParams(base, 'calm', () => ({ ...base, impactShakePx: 0 })); }
       slot.t = 0; slot.seed = this.seedCounter++ * 7.31; slot.flip = (this.flipCounter++ & 1) ? -1 : 1;
       slot.ang = Math.atan2(dy, dx); slot.dist = Math.hypot(dx, dy);
       slot.ax = ax; slot.ay = ay;
