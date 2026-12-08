@@ -19920,7 +19920,13 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4107",
+    "id": "doc_task_4104",
+    "path": "docs/tasks/PROG-2-11120_task.md",
+    "title": "PROG-2-11120 戰場「按了沒反應」回饋補齊",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4120",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11151.md",
     "title": "PROG-2-11151 - 部署出兵時顯示兵種剋制與路線提示",
     "category": "task"
