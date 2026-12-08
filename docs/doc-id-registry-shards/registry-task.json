@@ -19966,5 +19966,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11122.md",
     "title": "[PROG-2-11122] 靜態匯入路徑守衛：防止搬檔後舊相對路徑殘留到主分支",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4219",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11218.md",
+    "title": "[PROG-2-11218] 生活技能練習面板通用按時機模式",
+    "category": "task"
   }
 ]

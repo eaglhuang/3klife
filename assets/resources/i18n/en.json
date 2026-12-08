@@ -4286,6 +4286,8 @@
   "life.practice.fishing.name": "Fishing",
   "life.practice.fishing.hint": "Hold to reel in until progress fills. Tension snaps the line when full.",
   "life.practice.fishing.hold": "Hold to reel",
+  "life.practice.timing.name": "Timed Practice",
+  "life.practice.timing.hint": "Tap when the heat bar is in the red zone. Finish all taps to end.",
   "life.practice.result.success": "Practice succeeded",
   "life.practice.result.draw": "Barely passed",
   "life.practice.result.fail": "Practice failed",

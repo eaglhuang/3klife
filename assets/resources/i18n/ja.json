@@ -4218,6 +4218,8 @@
   "life.practice.fishing.name": "釣り",
   "life.practice.fishing.hint": "押し続けて巻き取り、進度を満タンに。張力が満ちると糸が切れる。",
   "life.practice.fishing.hold": "押して巻く",
+  "life.practice.timing.name": "タイミング練習",
+  "life.practice.timing.hint": "ヒートバーが赤い区間に来たらタップ。回数分叩くと終了。",
   "life.practice.result.success": "練習成功",
   "life.practice.result.draw": "ぎりぎり合格",
   "life.practice.result.fail": "練習失敗",
