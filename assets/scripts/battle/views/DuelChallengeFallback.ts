@@ -2,13 +2,12 @@
  * DuelChallengeFallback — 單挑邀請後備彈窗（純程式建節點，不依賴場景綁定與 ui-spec）
  *
  * 為什麼需要：
- *   BattleScene.duelChallengePanel 在場景檔中是 null，而 DuelChallengePanel 需要 dialog-confirm
- *   template，DuelChallengeComposite 需要 duel-challenge-screen ui-spec；兩者都要先載入資源才能顯示。
+ *   BattleScene.duelChallengePanel 在場景檔中是 null（沒有可用的單挑面板元件）。
  *   若直接略過，玩家會被自動接受單挑、完全沒有選擇權。因此在執行期用程式建一個置中小窗，
  *   讓玩家實際按下「接受」或「拒絕」。
  *
  * 介面與 IDuelChallengeLike 相同：node / show(...) / waitUntilReady(...)，
- * 按鈕結果以 node.emit('duelAccepted' | 'duelRejected') 回傳，與原本兩個元件的事件協定一致。
+ * 按鈕結果以 node.emit('duelAccepted' | 'duelRejected') 回傳，事件協定同 IDuelChallengeLike。
  */
 import { BlockInputEvents, Button, Color, js, Label, Node, tween, UIOpacity, UITransform, view, Widget } from 'cc';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
