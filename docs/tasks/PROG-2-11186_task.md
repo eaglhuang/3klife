@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4145
+doc_id: doc_task_4184
 id: PROG-2-11186
 title: zh-CN 語系繁體照抄改為簡體
 status: in-progress

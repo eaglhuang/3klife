@@ -412,6 +412,8 @@ import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
 import grainDepletionData from '../../../resources/data/grain-depletion-delist.provisional.json';
+import seasonGrainHarvestData from '../../../resources/data/season-grain-harvest.provisional.json';
+import { endedSeasonOf, harvestGrainOf, parseSeasonalHarvestTable } from '../economy/SeasonalGrainHarvest';
 import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
 import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
 import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
@@ -7820,7 +7822,7 @@ export class GameSession implements AcademyRecordPort {
             lines.push({ goodId: good.id, count });
         }
         if (lines.length === 0) return food;
-        const dispo = resolveFoodDispositions(lines, {}, DEFAULT_PRODUCT_STOCK_CONFIG, DEFAULT_LIFE_GOODS);
+        const dispo = resolveFoodDispositions(lines, {}, DEFAULT_PRODUCT_STOCK_CONFIG, DEFAULT_LIFE_GOODS, undefined, SALE_WALLET_PARAMS.foodToGrainRatePerUnit);
         if (!dispo.ok) return food;
         const settled = settleFoodToGrain({
             eventId: `food:${season}`,
@@ -7916,6 +7918,14 @@ export class GameSession implements AcademyRecordPort {
         if (this._salaryLedger.lastSettledSeason === season) return null;
         // 季末第 ① 步：食材換糧草（先於發薪，換得的糧草計入本季軍糧）
         this._military = { ...this._military, food: await this._settleFoodStockForSeason(season) };
+        // 季末第 ①b 步：季節收成（秋收最多、冬最少）入府庫軍糧，不超過糧倉上限；收成屬於剛結束的那一季
+        const harvestTable = parseSeasonalHarvestTable(seasonGrainHarvestData);
+        if (harvestTable) {
+            const harvest = harvestGrainOf(endedSeasonOf(this._clock.state.currentSeason), harvestTable);
+            this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + harvest) };
+        } else {
+            console.warn('[GameSession] season-grain-harvest 參數缺欄位，本季不入收成');
+        }
         const mercenaryIds = new Set<string>();
         for (const merc of this._mercenaries.mercenaries) {
             mercenaryIds.add(merc.uid);

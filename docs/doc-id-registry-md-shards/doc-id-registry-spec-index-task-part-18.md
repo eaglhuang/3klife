@@ -167,6 +167,7 @@
 | `doc_task_3896` | docs/agent-briefs/tasks/PROG/PROG-2-10942.md | [PROG-2-10942] 戰場敵方奧義預告圈（telegraph） |
 | `doc_task_3898` | docs/tasks/PROG-2-10891_task.md | PROG-2-10891 名將專屬殼戰法 6～10 條落地 |
 | `doc_task_3902` | docs/tasks/PROG-2-10998_task.md | PROG-2-10998 欠薪送禮安撫 |
+| `doc_task_3905` | docs/tasks/PROG-2-11030_task.md | PROG-2-11030 雜貨鋪出售面板空狀態白話引導 |
 | `doc_task_3906` | docs/agent-briefs/tasks/PROG/PROG-2-10926.md | [PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動） |
 | `doc_task_3907` | docs/agent-briefs/tasks/PROG/PROG-2-11008.md | [PROG-2-11008] 奧義演出音效掛點盤點與補線（資料表驅動） |
 | `doc_task_3908` | docs/agent-briefs/tasks/PROG/PROG-2-11007.md | [PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階 |
@@ -213,4 +214,46 @@
 | `doc_task_4042` | docs/agent-briefs/tasks/PROG/PROG-2-11072.md | [PROG-2-11072] 小兵攻擊差異化（程式端） |
 | `doc_task_4045` | docs/agent-briefs/tasks/PROG/PROG-2-11073.md | [PROG-2-11073] 戰場手感實跑打磨 |
 | `doc_task_4049` | docs/agent-briefs/tasks/PROG/PROG-2-11069.md | [PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層 |
+| `doc_task_4060` | docs/agent-briefs/tasks/PROG/PROG-2-11145.md | [PROG-2-11145] 生活圈接線補件 |
+| `doc_task_4063` | docs/agent-briefs/tasks/PROG/PROG-2-11150.md | [PROG-2-11150] 存檔安全網玩家面：復原提示與匯出／匯入存檔檔 |
+| `doc_task_4066` | docs/agent-briefs/tasks/PROG/PROG-2-11154.md | [PROG-2-11154] 雜貨鋪小玩法結果頁：品項明細、連擊與每日首次加成 |
 | `doc_task_4076` | docs/tasks/PROG-2-11041_task.md | PROG-2-11041 玩家文字審查 |
+| `doc_task_4090` | docs/tasks/PROG-2-11141_task.md | PROG-2-11141 街頭路人武將讚嘆泡泡接線（StreetPraise） |
+| `doc_task_4127` | docs/agent-briefs/tasks/PROG/PROG-2-11164.md | PROG-2-11164 修 int-1207 閘門失敗（meta 與模組邊界） |
+| `doc_task_4128` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
+| `doc_task_4129` | docs/agent-briefs/tasks/PROG/PROG-2-10931.md | 問題 |
+| `doc_task_4130` | docs/agent-briefs/tasks/PROG/PROG-2-10952.md | [PROG-2-10952] 生活經濟整季端到端守恆測試 |
+| `doc_task_4131` | docs/agent-briefs/tasks/PROG/PROG-2-10970.md | [PROG-2-10970] 雜貨鋪銀兩／府庫黃金換算與裁決落規格 |
+| `doc_task_4132` | docs/agent-briefs/tasks/PROG/PROG-2-10979.md | [PROG-2-10979] 食物成品換糧草接上黃金換糧匯率（GoldGrainRate 接線） |
+| `doc_task_4133` | docs/agent-briefs/tasks/PROG/PROG-2-10988.md | PROG-2-10988 生活圈版面審查未修風險 |
+| `doc_task_4134` | docs/agent-briefs/tasks/PROG/PROG-2-10992.md | [PROG-2-10992] 生活技能插圖缺圖備援（純函式） |
+| `doc_task_4135` | docs/agent-briefs/tasks/PROG/PROG-2-11002.md | [PROG-2-11002] 舊存檔 NPC 殘金季末轉入府庫：驗證與補強 |
+| `doc_task_4136` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
+| `doc_task_4137` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
+| `doc_task_4138` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
+| `doc_task_4139` | docs/agent-briefs/tasks/PROG/PROG-2-11018.md | [PROG-2-11018] 生活圈場景府庫條（黃金／銀兩即時顯示） |
+| `doc_task_4140` | docs/agent-briefs/tasks/PROG/PROG-2-11021.md | [PROG-2-11021] 新手首年進度提示與上鎖原因 |
+| `doc_task_4141` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
+| `doc_task_4142` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
+| `doc_task_4143` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_4144` | docs/agent-briefs/tasks/PROG/PROG-2-11028.md | [PROG-2-11028] 新手首年進度精簡條與上鎖原因接線 |
+| `doc_task_4145` | docs/agent-briefs/tasks/PROG/PROG-2-11058.md | [PROG-2-11058] 貨幣用語修正：任務金 → 黃金、賞銀 → 銀兩 |
+| `doc_task_4146` | docs/agent-briefs/tasks/PROG/PROG-2-11087.md | [PROG-2-11087] 金銀換算比率參數化（silverPerGold 注入開機讀取） |
+| `doc_task_4147` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
+| `doc_task_4148` | docs/agent-briefs/tasks/PROG/PROG-2-11139.md | [PROG-2-11139] 新手前 20 分鐘缺口：首年目標可點、0/6 開局可見、首次欠薪說明 |
+| `doc_task_4149` | docs/agent-briefs/tasks/PROG/PROG-2-11148.md | [PROG-2-11148] 高等級生活技能四類好處接進練習面板 |
+| `doc_task_4150` | docs/agent-briefs/tasks/PROG/PROG-2-11149.md | [PROG-2-11149] i18n 分檔載入器與缺字清掃 |
+| `doc_task_4151` | docs/tasks/PROG-2-10934_task.md | PROG-2-10934 試玩版網頁建置一鍵腳本 |
+| `doc_task_4152` | docs/tasks/PROG-2-10943_task.md | PROG-2-10943 欠薪徽章接上大廳府庫條；生活鈕註解修正 |
+| `doc_task_4153` | docs/tasks/PROG-2-10959_task.md | PROG-2-10959 生活經濟實作對照表同步 |
+| `doc_task_4154` | docs/tasks/PROG-2-10961_task.md | PROG-2-10961 int-1207 第四輪整合 |
+| `doc_task_4155` | docs/tasks/PROG-2-10969_task.md | PROG-2-10969 欠薪徽章彙總模式 |
+| `doc_task_4156` | docs/tasks/PROG-2-10974_task.md | PROG-2-10974 實跑腳本關閉季報與季末小報 |
+| `doc_task_4157` | docs/tasks/PROG-2-10984_task.md | PROG-2-10984 生活圈新介面版面審查 |
+| `doc_task_4158` | docs/tasks/PROG-2-10986_task.md | PROG-2-10986 i18n 重複鍵掃描與清除（ui.guide.name） |
+| `doc_task_4159` | docs/tasks/PROG-2-10996_task.md | PROG-2-10996 新手缺口小修四項 |
+| `doc_task_4160` | docs/tasks/PROG-2-11000_task.md | PROG-2-11000 換季彈窗統一佇列 |
+| `doc_task_4161` | docs/tasks/PROG-2-11004_task.md | PROG-2-11004 打贏首戰回大廳後入口仍上鎖 |
+| `doc_task_4162` | docs/tasks/PROG-2-11020_task.md | PROG-2-11020 換季彈窗佇列接線（前段） |
+| `doc_task_4163` | docs/tasks/PROG-2-11050_task.md | PROG-2-11050 測試工具發放生活成品 |
+| `doc_task_4164` | docs/tasks/PROG-2-11062_task.md | PROG-2-11062 略過全部鈕被蓋住 |

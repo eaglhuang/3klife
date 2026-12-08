@@ -279,5 +279,4 @@
 | `doc_other_4249` | docs/shared-base/INTERFACE-CONTRACT.md | 共用基底介面契約（包 17 第 0 波＋包 23 M2 擴充） |
 | `doc_other_4250` | docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task-part-18.md | Doc ID Registry Markdown Index — Spec / Index / Task |
 | `doc_other_4256` | docs/web-release-build.md | 試玩版網頁一鍵建置（release-web-build） |
-| `doc_other_4257` | artifacts/playtest-checklist/life-circle-playtest-checklist-1207.md | 生活圈玩家視角試玩清單（int-1207 整合分支） |
 | `doc_other_4258` | docs/web-playtest-flow.md | 無頭實跑流程 playtest-flow.js |
