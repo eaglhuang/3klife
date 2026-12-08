@@ -4,15 +4,7 @@ import { ultimateSpShortfallPct } from '../core/UltimateUsage';
 import { bindLongPressPreview } from '../core/LongPressPreview';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
- * @deprecated
- * UltimateSelectPopup — 奧義選擇小窗（已廢止，請使用 UltimateSelectPopupComposite）
- *
- * 職責：
- *   1. SP 滿時顯示可選奧義列表已遷移至 CompositePanel
- *   2-4. 所有事件發射與Template邏輯已遷移
- *
- * 遷移完成時間：2026-04-13 (Wave 2)
- * 預計刪除：2026-05-13 (Wave 2 全部遷移後)
+ * UltimateSelectPopup — 奧義選擇小窗（現行使用中）
  *
  * Template：dialog-select
  */

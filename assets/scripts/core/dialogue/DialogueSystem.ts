@@ -14,11 +14,20 @@ import { DialogueRequester } from './DialogueRequester';
 import { DialogueReactionHub } from './DialogueReactionHub';
 import type { NpcDialogueRecord } from './NpcDialogueCache';
 import { createGameDialogueStateSource } from './GameDialogueStateSource';
+import genericLifeSkillLines from '../../../resources/data/life-skill-lines-generic.json';
+import { LifeSkillLineService } from './LifeSkillLineService';
+import type { GenericLifeSkillLines } from './LifeSkillLineService';
+import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
+import { LobbyLineService } from './LobbyLineService';
+import { RecruitLineService } from './RecruitLineService';
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
     private _requester: DialogueRequester | null = null;
     private _unsubscribe: (() => void) | null = null;
+    private _lifeSkillLines: LifeSkillLineService | null = null;
+    private _lobbyLines: LobbyLineService | null = null;
+    private _recruitLines: RecruitLineService | null = null;
     public readonly log = new DialogueEventLog();
 
     /** 載入規則檔（data/dialogue-mood-rules.json 原始內容）；壞資料視為未載入，之後的請求一律不送 */
@@ -28,6 +37,21 @@ export class DialogueSystem {
 
     public get rules(): DialogueRulesConfig | null {
         return this._rules;
+    }
+
+    /**
+     * 生活技能練習台詞來源（PROG-2-11199）：第一次取用時才建立，台詞檔依技能懶載入、離開即釋放。
+     * locale 由呼叫端提供目前語系（通常是 services().i18n.currentLocale），整個遊戲共用同一份。
+     */
+    public lifeSkillLineSource(locale: () => string): LifeSkillLineService {
+        if (!this._lifeSkillLines) {
+            this._lifeSkillLines = new LifeSkillLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                generic: genericLifeSkillLines as unknown as GenericLifeSkillLines,
+                locale,
+            });
+        }
+        return this._lifeSkillLines;
     }
 
     /** 尚未 setup 時為 null（呼叫端要容許沒有台詞系統） */
@@ -77,11 +101,43 @@ export class DialogueSystem {
     }
 
     /** 背景向中台補句（快取已滿或參數不齊時什麼都不做），供「下次點擊才用」的觸發點 */
+    /**
+     * 大廳武將小人情境台詞來源（PROG-2-11230）：greet／idle／happy／tired／gift_thanks，情境檔第一次需要才載入。
+     * locale 同 lifeSkillLineSource，由呼叫端提供目前語系。
+     */
+    public lobbyLineSource(locale: () => string): LobbyLineService {
+        if (!this._lobbyLines) {
+            this._lobbyLines = new LobbyLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._lobbyLines;
+    }
+
+    /**
+     * 招募／升星／初見／外派情境台詞來源（PROG-2-11247）：recruit_intro／star_up／first_meet_protagonist／farewell_short，
+     * 情境檔第一次需要才載入。locale 同 lobbyLineSource，由呼叫端提供目前語系。
+     */
+    public recruitLineSource(locale: () => string): RecruitLineService {
+        if (!this._recruitLines) {
+            this._recruitLines = new RecruitLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._recruitLines;
+    }
+
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
         this._requester?.prefetch({ generalId, contextKey, ...(scene ? { scene } : {}) });
     }
 
     public dispose(): void {
+        this._lifeSkillLines?.releaseAll();
+        this._lifeSkillLines = null;
+        this._lobbyLines?.releaseAll();
+        this._lobbyLines = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;

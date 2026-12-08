@@ -15,6 +15,13 @@ import type { AcademyActionPayload, AcademyStateSnapshot } from '../systems/nurt
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
 import { ACADEMY_TOTAL_TURNS } from '../systems/nurture/AcademyTypes';
 import type { GameTimeState } from '../systems/GameClock';
+import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
+import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
+import { readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
+import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
+import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
+import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
+import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
 export interface PersistedAcademyRecord extends AcademySaveRecord {
@@ -62,6 +69,57 @@ function copyJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
 
+/** 駐院名師好感：只留 0～100 的有限數字 */
+function readCourseResidentBonds(raw: unknown): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [id, bond] of Object.entries(raw as Record<string, unknown>)) {
+        if (isFiniteNumber(bond)) out[id] = Math.max(0, Math.min(100, Math.floor(bond)));
+    }
+    return out;
+}
+
+/**
+ * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
+ * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
+ * 壞值由各 read* 函式回預設，不拖垮整份紀錄。學會戰法集合經 codec 去重並保留原順序。
+ */
+export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
+    const state = snapshot as T & Record<string, unknown>;
+    if (Array.isArray(state.learnedTactics)) {
+        state.learnedTactics = Array.from(decodeLearnedSet(state.learnedTactics));
+    }
+    if (state.facilityLevel !== undefined) {
+        const level = state.facilityLevel;
+        if (typeof level === 'number' && Number.isInteger(level) && level >= 0 && level <= FACILITY_MAX_LEVEL) {
+            state.facilityLevel = level;
+        } else {
+            delete state.facilityLevel;
+        }
+    }
+    if (state.seasonTrainTurns !== undefined) {
+        const turns = state.seasonTrainTurns;
+        if (typeof turns === 'number' && Number.isSafeInteger(turns) && turns >= 0) {
+            state.seasonTrainTurns = turns;
+        } else {
+            delete state.seasonTrainTurns;
+        }
+    }
+    if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
+    if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
+    if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
+    if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
+    if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
+    if (state.rainbowResonanceDoneIds !== undefined) {
+        state.rainbowResonanceDoneIds = Array.isArray(state.rainbowResonanceDoneIds)
+            ? state.rainbowResonanceDoneIds.filter((id): id is string => typeof id === 'string') : [];
+    }
+    // 演出資料壞掉只丟掉這一欄，不影響修業進度（PROG-2-11258）
+    if (state.lastTrainFx && (!Array.isArray(state.lastTrainFx.mentorIds) || !Array.isArray(state.lastTrainFx.bondChanges))) delete state.lastTrainFx;
+    return state;
+}
+
 /**
  * 讀檔正規化：結構不合格回傳 null（視為沒有進行中的修業）。
  * 缺 frozenGameTime 的紀錄以 fallbackTime（存檔當下時鐘）補上，不讓玩家丟掉修業進度。
@@ -69,13 +127,13 @@ function copyJson<T>(value: T): T {
 export function normalizeAcademyRecord(raw: unknown, fallbackTime: GameTimeState | undefined): PersistedAcademyRecord | null {
     const record = raw as Partial<PersistedAcademyRecord> | null | undefined;
     if (!record || typeof record !== 'object' || !isValidAcademySnapshot(record.committed)) return null;
-    const before = record.before !== null && record.before !== undefined && isValidAcademySnapshot(record.before) ? copyJson(record.before) : null;
+    const before = record.before !== null && record.before !== undefined && isValidAcademySnapshot(record.before) ? normalizeAcademySnapshotP2(copyJson(record.before)) : null;
     const action = record.action && typeof record.action === 'object' && typeof (record.action as AcademyActionPayload).actionType === 'string'
         ? copyJson(record.action as AcademyActionPayload) : null;
     const frozenGameTime = isValidGameTime(record.frozenGameTime) ? { ...record.frozenGameTime } : fallbackTime ? { ...fallbackTime } : null;
     if (!frozenGameTime) return null;
     return {
-        committed: copyJson(record.committed),
+        committed: normalizeAcademySnapshotP2(copyJson(record.committed)),
         before,
         action: before ? action : null,
         acknowledged: record.acknowledged !== false,

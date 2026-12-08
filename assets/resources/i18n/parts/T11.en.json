@@ -1,0 +1,9 @@
+{
+  "ui.gacha.pity.progress": "Pity {0} / {1}: {2} more pulls guarantee {3}",
+  "ui.gacha.pity.next": "Pity {0} / {1}: the next pull is guaranteed {2}",
+  "ui.gacha.pity.reset": "Got {0}, pity reset: {1} more pulls guarantee {0}",
+  "ui.gacha.pity.target.ssr": "SSR",
+  "ui.gacha.pity.target.sr_up": "SR+",
+  "ui.gacha.destiny.progress": "👑 Destiny {0} / {1}: {2} more pulls to exchange a limited SSR (counted apart from pity)",
+  "ui.gacha.destiny.ready": "👑 Destiny full: redeem limited SSR at shop"
+}
