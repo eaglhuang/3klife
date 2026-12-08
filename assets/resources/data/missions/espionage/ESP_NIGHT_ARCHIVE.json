@@ -1,0 +1,504 @@
+{
+  "schema": "mission-def.v1",
+  "id": "ESP_NIGHT_ARCHIVE",
+  "version": 1,
+  "theme": "espionage",
+  "difficulty": "ELITE",
+  "tags": [
+    "espionage",
+    "archive"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：夜探舊檔案庫，卷宗去向依情報揭露。"
+  },
+  "text": {
+    "title": "夜探庫房",
+    "brief": "州府的舊檔案庫藏著一批舊賬，可能牽扯當年的糧案。",
+    "detail": "庫房守得很嚴，夜裡只有兩班更夫來回。你得在更夫換班之前找到要的卷宗，並且不留下痕跡。"
+  },
+  "facts": [
+    {
+      "key": "archive_ledger",
+      "label": "舊賬的去向",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "庫房的門鎖得很緊，窗櫺也加了鐵條。"
+        },
+        {
+          "minIntel": 40,
+          "text": "一位老書吏說，糧案的卷宗早被移到了偏院。"
+        },
+        {
+          "minIntel": 70,
+          "text": "卷宗上蓋著州府的大印，還寫著一個被刪去的名字。"
+        }
+      ],
+      "decoy": "舊賬裡寫的多半是陳年瑣事，看了也沒什麼用處。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "int": 1,
+      "str": 0.4
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "honest"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "SLIP_IN",
+      "weight": 50
+    },
+    {
+      "id": "BRIBE_GUARD",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_ESP_NIGHT_ARCHIVE_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "circle_wall",
+        "text": "先繞著庫房外牆看一圈"
+      },
+      "presented": {
+        "hints": [
+          "庫房戒備森嚴，外牆與窗都有人"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在更夫換班的空檔摸進偏院，順手把卷宗抄了一份，原件一點都沒動。",
+            "effects": [
+              {
+                "kind": "intel",
+                "delta": 25,
+                "target": {
+                  "tag": "grain_case"
+                }
+              },
+              {
+                "kind": "generalExp",
+                "amount": 25
+              },
+              {
+                "kind": "flag",
+                "set": "archive_copied",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "SLIP_IN",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你找到了卷宗的抄本，雖然只有幾頁，卻足以讓人起疑。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 15,
+                        "target": {
+                          "tag": "grain_case"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "BRIBE_GUARD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "老書吏收了你的好處，替你把偏院的門開了一條縫。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -25
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "卷宗找到了，但已經殘缺，只能看出一部分。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "更夫提前巡過來，你只好先退出去，什麼都沒拿到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你踩翻了庫房外的鐵桶，驚動了守衛，被逼著從屋頂跳下，摔傷了腳。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -5
+              },
+              {
+                "kind": "relation",
+                "target": "faction:prefecture",
+                "delta": -8
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_NIGHT_ARCHIVE_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "find_courtyard",
+        "text": "找到偏院，尋找卷宗"
+      },
+      "presented": {
+        "hints": [
+          "老書吏提到卷宗曾被移到偏院"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在更夫換班的空檔摸進偏院，順手把卷宗抄了一份，原件一點都沒動。",
+            "effects": [
+              {
+                "kind": "intel",
+                "delta": 25,
+                "target": {
+                  "tag": "grain_case"
+                }
+              },
+              {
+                "kind": "generalExp",
+                "amount": 25
+              },
+              {
+                "kind": "flag",
+                "set": "archive_copied",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "SLIP_IN",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你找到了卷宗的抄本，雖然只有幾頁，卻足以讓人起疑。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 15,
+                        "target": {
+                          "tag": "grain_case"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "BRIBE_GUARD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "老書吏收了你的好處，替你把偏院的門開了一條縫。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -25
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "卷宗找到了，但已經殘缺，只能看出一部分。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "更夫提前巡過來，你只好先退出去，什麼都沒拿到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你踩翻了庫房外的鐵桶，驚動了守衛，被逼著從屋頂跳下，摔傷了腳。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -5
+              },
+              {
+                "kind": "relation",
+                "target": "faction:prefecture",
+                "delta": -8
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_NIGHT_ARCHIVE_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "take_ledger",
+        "text": "取走卷宗，連同那個被刪的名字一併帶出"
+      },
+      "presented": {
+        "hints": [
+          "卷宗上有一個被刪去的名字"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在更夫換班的空檔摸進偏院，順手把卷宗抄了一份，原件一點都沒動。",
+            "effects": [
+              {
+                "kind": "intel",
+                "delta": 25,
+                "target": {
+                  "tag": "grain_case"
+                }
+              },
+              {
+                "kind": "generalExp",
+                "amount": 25
+              },
+              {
+                "kind": "flag",
+                "set": "archive_copied",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "SLIP_IN",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你找到了卷宗的抄本，雖然只有幾頁，卻足以讓人起疑。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 15,
+                        "target": {
+                          "tag": "grain_case"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "BRIBE_GUARD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "老書吏收了你的好處，替你把偏院的門開了一條縫。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -25
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "卷宗找到了，但已經殘缺，只能看出一部分。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 10
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "更夫提前巡過來，你只好先退出去，什麼都沒拿到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你踩翻了庫房外的鐵桶，驚動了守衛，被逼著從屋頂跳下，摔傷了腳。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -5
+              },
+              {
+                "kind": "relation",
+                "target": "faction:prefecture",
+                "delta": -8
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

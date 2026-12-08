@@ -1,0 +1,478 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DOM_WELL_REPAIR",
+  "version": 1,
+  "theme": "domestic",
+  "difficulty": "NORMAL",
+  "tags": [
+    "domestic",
+    "village"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：修井護村，井底狀況依情報揭露。"
+  },
+  "text": {
+    "title": "修井護村",
+    "brief": "村裡的水井淤了，幾戶人家已經在搶河水，爭吵越來越大。",
+    "detail": "修井要出工、要出料，還要說服各家都出一份力。你若辦得好，村子會記你的情；辦不好，就會有人說你只會開口。"
+  },
+  "facts": [
+    {
+      "key": "well_depth",
+      "label": "井的狀況",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "井口看不見底，裡面的淤泥有多深，沒人說得清。"
+        },
+        {
+          "minIntel": 35,
+          "text": "老人說，井底下有一道舊石板，蓋住了水源。"
+        },
+        {
+          "minIntel": 70,
+          "text": "石板是前朝所築，下面藏著一條還沒淤死的暗渠。"
+        }
+      ],
+      "decoy": "村裡人說井有神，多半是嚇唬小孩的話。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "pol": 1,
+      "str": 0.4
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "WORKFORCE",
+      "weight": 50
+    },
+    {
+      "id": "MATERIAL",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DOM_WELL_REPAIR_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "clear_mud",
+        "text": "先找人把井口的淤泥清出來"
+      },
+      "presented": {
+        "hints": [
+          "井很深，裡面的情形看不清"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "暗渠疏通了，水源又湧了上來，全村的人自發出工來謝你。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 40
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "well_restored",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "WORKFORCE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "井水漸漸清了，村民們勤快地把井台修得整整齊齊。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -15
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "faction:village_elders",
+                        "delta": 8
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "MATERIAL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把各家的糧草攤派得公平，誰也沒有抱怨。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:village_elders",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "井修好了，但水質差了些，村裡人還要再等一陣子。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "修到一半，村裡為了出工的先後吵了起來，只好暫停。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "石板塌落，你被壓在井邊，村裡的人手忙腳亂地把你拉出來，傷得不輕。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -3
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DOM_WELL_REPAIR_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "lift_slab",
+        "text": "把蓋住水源的石板搬開"
+      },
+      "presented": {
+        "hints": [
+          "老人說井底有一道舊石板"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "暗渠疏通了，水源又湧了上來，全村的人自發出工來謝你。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 40
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "well_restored",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "WORKFORCE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "井水漸漸清了，村民們勤快地把井台修得整整齊齊。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -15
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "faction:village_elders",
+                        "delta": 8
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "MATERIAL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把各家的糧草攤派得公平，誰也沒有抱怨。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:village_elders",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "井修好了，但水質差了些，村裡人還要再等一陣子。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "修到一半，村裡為了出工的先後吵了起來，只好暫停。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "石板塌落，你被壓在井邊，村裡的人手忙腳亂地把你拉出來，傷得不輕。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -3
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DOM_WELL_REPAIR_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "open_culvert",
+        "text": "順著暗渠重新疏通水源"
+      },
+      "presented": {
+        "hints": [
+          "石板下面有一條暗渠"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "暗渠疏通了，水源又湧了上來，全村的人自發出工來謝你。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 40
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "well_restored",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "WORKFORCE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "井水漸漸清了，村民們勤快地把井台修得整整齊齊。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -15
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "faction:village_elders",
+                        "delta": 8
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "MATERIAL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把各家的糧草攤派得公平，誰也沒有抱怨。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:village_elders",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "井修好了，但水質差了些，村裡人還要再等一陣子。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "修到一半，村裡為了出工的先後吵了起來，只好暫停。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "石板塌落，你被壓在井邊，村裡的人手忙腳亂地把你拉出來，傷得不輕。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -3
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

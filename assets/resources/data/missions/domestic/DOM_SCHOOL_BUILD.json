@@ -1,0 +1,507 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DOM_SCHOOL_BUILD",
+  "version": 1,
+  "theme": "domestic",
+  "difficulty": "ELITE",
+  "tags": [
+    "domestic",
+    "education"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：立學堂，先生人選依情報揭露。"
+  },
+  "text": {
+    "title": "立學堂",
+    "brief": "城外的孩子沒地方讀書，縣裡有人願意出地，就看你能不能把事情辦成。",
+    "detail": "地要有人願意讓，人要有先生肯教，錢要有地方出。三件事缺一件，學堂就只是個空殼子。"
+  },
+  "facts": [
+    {
+      "key": "teacher_candidate",
+      "label": "先生的人選",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "縣裡沒有合適的先生，連願意來的都很少。"
+        },
+        {
+          "minIntel": 40,
+          "text": "有個老秀才說，他的兒子讀過幾年書，可以試著來教。"
+        },
+        {
+          "minIntel": 70,
+          "text": "那位老秀才的舊友，正是當年一位有名的先生，只是隱居在山裡。"
+        }
+      ],
+      "decoy": "先生的來歷不必太講究，能教字就行。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "pol": 1,
+      "cha": 0.6
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "FUNDING",
+      "weight": 50
+    },
+    {
+      "id": "PATRONAGE",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 35,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DOM_SCHOOL_BUILD_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "find_land",
+        "text": "先找到願意讓出土地的人家"
+      },
+      "presented": {
+        "hints": [
+          "城外的地還沒有著落"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "先生肯來，地主也主動讓出了地，學堂一開，孩子們排隊報名。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 8
+              },
+              {
+                "kind": "relation",
+                "target": "faction:county_gentry",
+                "delta": 10
+              },
+              {
+                "kind": "flag",
+                "set": "school_founded",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FUNDING",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "學堂辦起來了，雖然簡陋，孩子們已經開始學字。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -30
+                      },
+                      {
+                        "kind": "officerExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PATRONAGE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你和地主談妥了租期，學堂的屋子也修好了。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:county_gentry",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "學堂勉強開了，但先生只能教一半的時間。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "silver",
+                  "amount": -15
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "地主和先生都推辭了，這件事只能先擱下。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "修屋的梁柱倒了一根，工人被砸傷，你也在現場被壓到，只能先養傷。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -6
+              },
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": -35
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DOM_SCHOOL_BUILD_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "hire_teacher",
+        "text": "請來一位能教字的先生"
+      },
+      "presented": {
+        "hints": [
+          "老秀才的兒子讀過幾年書"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "先生肯來，地主也主動讓出了地，學堂一開，孩子們排隊報名。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 8
+              },
+              {
+                "kind": "relation",
+                "target": "faction:county_gentry",
+                "delta": 10
+              },
+              {
+                "kind": "flag",
+                "set": "school_founded",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FUNDING",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "學堂辦起來了，雖然簡陋，孩子們已經開始學字。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -30
+                      },
+                      {
+                        "kind": "officerExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PATRONAGE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你和地主談妥了租期，學堂的屋子也修好了。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:county_gentry",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "學堂勉強開了，但先生只能教一半的時間。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "silver",
+                  "amount": -15
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "地主和先生都推辭了，這件事只能先擱下。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "修屋的梁柱倒了一根，工人被砸傷，你也在現場被壓到，只能先養傷。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -6
+              },
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": -35
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DOM_SCHOOL_BUILD_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "invite_scholar",
+        "text": "請出山中隱居的先生，把學堂辦成大事"
+      },
+      "presented": {
+        "hints": [
+          "隱居山中的先生與老秀才有舊"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "先生肯來，地主也主動讓出了地，學堂一開，孩子們排隊報名。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 8
+              },
+              {
+                "kind": "relation",
+                "target": "faction:county_gentry",
+                "delta": 10
+              },
+              {
+                "kind": "flag",
+                "set": "school_founded",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FUNDING",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "學堂辦起來了，雖然簡陋，孩子們已經開始學字。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": -30
+                      },
+                      {
+                        "kind": "officerExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PATRONAGE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你和地主談妥了租期，學堂的屋子也修好了。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:county_gentry",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "學堂勉強開了，但先生只能教一半的時間。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "silver",
+                  "amount": -15
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "地主和先生都推辭了，這件事只能先擱下。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "修屋的梁柱倒了一根，工人被砸傷，你也在現場被壓到，只能先養傷。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -6
+              },
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": -35
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,492 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DIP_TRADE_ENVOY",
+  "version": 1,
+  "theme": "diplomacy",
+  "difficulty": "EASY",
+  "tags": [
+    "diplomacy",
+    "trade"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：通商談判，情報決定開價與讓利。"
+  },
+  "text": {
+    "title": "通商使節",
+    "brief": "鄰國的商隊在邊境停住，對方想談一樁互通有無的買賣。",
+    "detail": "你要派一位懂行情的使者過去談，談成了糧草和鐵器都能順暢進出，談砸了就得賠上幾車貨。"
+  },
+  "facts": [
+    {
+      "key": "merchant_mood",
+      "label": "商隊心思",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "商隊頭領只顧盯著秤，話說得很少。"
+        },
+        {
+          "minIntel": 40,
+          "text": "他提到前幾年有人壓價，語氣明顯不悅。"
+        },
+        {
+          "minIntel": 75,
+          "text": "他悄悄透露，對方正缺一批藥材，急著要。"
+        }
+      ],
+      "decoy": "商隊其實不缺貨，只是想多看看你的誠意。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "cha": 1,
+      "int": 0.5
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "FAIR",
+      "weight": 60
+    },
+    {
+      "id": "HAGGLE",
+      "weight": 40
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DIP_TRADE_ENVOY_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "trade_feel",
+        "text": "先摸清對方的底細再開價"
+      },
+      "presented": {
+        "hints": [
+          "只知道對方是來做買賣的，其餘一概不清楚"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你三言兩語就讓對方點頭，還多送了一批好茶。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": 40
+              },
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_trade",
+                "delta": 10
+              },
+              {
+                "kind": "flag",
+                "set": "trade_envoy_won",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FAIR",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你讓出一點利潤，換來對方長久的好感。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_trade",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 20
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "HAGGLE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你擺出討價還價的架勢，對方咬牙認了。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "雙方都讓了一步，這筆買賣勉強談成。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "silver",
+                  "amount": 15
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方嫌你開價太低，這次只能不歡而散。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "使者在談判時失言，貨車被扣下，還欠了一筆賠款。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": -30
+              },
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_trade",
+                "delta": -8
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_TRADE_ENVOY_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "trade_fair",
+        "text": "按行情公道地談成這筆買賣"
+      },
+      "presented": {
+        "hints": [
+          "大致知道行情，也聽說對方最近缺貨"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你三言兩語就讓對方點頭，還多送了一批好茶。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": 40
+              },
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_trade",
+                "delta": 10
+              },
+              {
+                "kind": "flag",
+                "set": "trade_envoy_won",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FAIR",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你讓出一點利潤，換來對方長久的好感。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_trade",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 20
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "HAGGLE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你擺出討價還價的架勢，對方咬牙認了。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "雙方都讓了一步，這筆買賣勉強談成。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "silver",
+                  "amount": 15
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方嫌你開價太低，這次只能不歡而散。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "使者在談判時失言，貨車被扣下，還欠了一筆賠款。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": -30
+              },
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_trade",
+                "delta": -8
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_TRADE_ENVOY_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "trade_lever",
+        "text": "抓住對方缺藥的弱點，談出好價錢"
+      },
+      "presented": {
+        "hints": [
+          "對方的底細與急著要的貨色都摸清了"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你三言兩語就讓對方點頭，還多送了一批好茶。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": 40
+              },
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_trade",
+                "delta": 10
+              },
+              {
+                "kind": "flag",
+                "set": "trade_envoy_won",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FAIR",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你讓出一點利潤，換來對方長久的好感。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_trade",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 20
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "HAGGLE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你擺出討價還價的架勢，對方咬牙認了。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "silver",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "雙方都讓了一步，這筆買賣勉強談成。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "silver",
+                  "amount": 15
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方嫌你開價太低，這次只能不歡而散。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "使者在談判時失言，貨車被扣下，還欠了一筆賠款。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "silver",
+                "amount": -30
+              },
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_trade",
+                "delta": -8
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
