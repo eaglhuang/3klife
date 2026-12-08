@@ -19828,5 +19828,41 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11091.md",
     "title": "[PROG-2-11091] 弓兵「箭釘入」看得到且不再靜默失效（1207 調查第一部分）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4021",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11110.md",
+    "title": "[PROG-2-11110] 戰場邊界傷害縮放脈衝失效修正",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4022",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11105.md",
+    "title": "[PROG-2-11105] 戰場玩家可見文字 i18n 第四批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4031",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11108.md",
+    "title": "[PROG-2-11108] 戰場玩家可見文字 i18n 第五批",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4033",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11106.md",
+    "title": "PROG-2-11106 戰場音效音量修正（程式與資料層）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4035",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11114.md",
+    "title": "[PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4036",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
+    "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
+    "category": "task"
   }
 ]

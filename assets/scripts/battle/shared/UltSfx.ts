@@ -2,6 +2,7 @@
 import { services } from '../../core/managers/ServiceLoader';
 import type { CutinConfig, CutinPanelConfig } from '../../shared/cutin/cutinCore';
 import { playBattleClip } from './BattleAudio';
+import { sfxListedClipVolume } from '../../core/config/SfxVolumeTable';
 
 /**
  * 奧義演出音效節點（資料在 data/battle-ult-sfx.json）。
@@ -110,14 +111,14 @@ const CUTIN_NODES: readonly UltSfxNode[] = ['cutinSlash', 'cutinNameplate', 'cut
 
 /**
  * cut-in cue 只有 key／offset、沒有音量欄位，所以播放端要依 clip 名回查資料表音量（PROG-2-11033）。
- * 不是 cutin* 節點的 clip 回 1（維持原行為）。
+ * 不是 cutin* 節點的 clip：有列在 sfx-volume.json 的 clip 表就用該音量（PROG-2-11106，boom／thunder 0.5），沒列回 1（維持原行為）。
  */
 export function ultCutinCueVolume(clip: string, table: UltSfxConfig = current): number {
   for (const n of CUTIN_NODES) {
     const e = table.nodes[n];
     if (e && e.clip === clip) return e.volume;
   }
-  return 1;
+  return sfxListedClipVolume(clip) ?? 1;
 }
 
 /** cut-in cue 播放：sfx 套資料表音量，voice 原樣（音量 1）。playSfx 由呼叫端注入。 */

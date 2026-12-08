@@ -13,7 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
-import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, isCompactCoachScreen, compactCoachTab, compactCoachCard, compactCoachInner, coachTouchSide, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
+import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, isCompactCoachScreen, compactCoachTab, compactCoachCard, compactCoachInner, coachTouchSide, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -83,6 +83,8 @@ export class BattleScenePanel extends Component {
     /** 上次實際套用的教學浮窗版面簽章；相同則略過寫入，避免每 0.25 秒重排 */
     private _guideLayoutSig = '';
     private _guideHint: OperationHint | null = null;
+    /** 目前沿用中的後備展開卡位置（理想位置放不下時） */
+    private _guideFallbackRect: CoachRect | null = null;
     /** 教學浮窗是否展開中（縮成頁籤或收起不算）；變動時通知 BattleUIBridge 排隊橫幅 */
     private _tutorialCardOpen = false;
     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
@@ -131,6 +133,7 @@ export class BattleScenePanel extends Component {
         this._guideHost.node.active = !!current;
         if (!current) return;
         this._guideLayoutSig = '';
+        this._guideFallbackRect = null;
         if (!this._guideControlsBound) {
             this._guideControlsBound = true;
             const binder = this._guideHost.binder;
@@ -159,6 +162,7 @@ export class BattleScenePanel extends Component {
         if (!root) return;
         const obstacles: CoachRect[] = [];
         const commandRects: CoachRect[] = [];
+        const keepClear: CoachRect[] = [];
         let target: Node | null = null;
         const visit = (n: Node, covered = false): void => {
             if (n === host.node || !n.activeInHierarchy) return;
@@ -174,6 +178,7 @@ export class BattleScenePanel extends Component {
                 if (n.name === 'ActionCommandRoot') commandRects.push(r);
                 blocks = battleCoachIsObstacle(n.name, r, root.width, root.height, !!n.getComponent(Label));
                 if (!covered && blocks) obstacles.push(r);
+                if (coachIsKeepClear(n.name, !!n.getComponent(Button), r, root.width, root.height, this._coachConfig)) keepClear.push(r);
             }
             // 已有實體面板邊界時不重複計入其子節點，尤其scroll裁切外的全文Label。
             // 仍遍歷以找到教學框的目標按鈕。
@@ -181,18 +186,27 @@ export class BattleScenePanel extends Component {
         };
         if (this.node.parent) visit(this.node.parent);
         // 部署帶（棋盤部署格）不得被展開卡蓋住，否則拖放落到覆蓋層會部署失敗
-        obstacles.push(...coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height));
+        const deployZone = coachBlockedZoneRects(this._coachConfig, current.key, root.width, root.height);
+        keepClear.push(...deployZone);
         const tabbedStep = !!current.key && this._coachConfig.tabHintKeys.includes(current.key) && this._guideTabOverrideKey !== current.key;
-        // 小螢幕走貼底一列＋放大鈕；大螢幕維持原本的避障掃描
+        // 小螢幕走貼底一列＋放大鈕；大螢幕（或貼底列放不下）走避障掃描與後備位置
         const scale = currentRealPerDesign();
         const small = isCompactCoachScreen(scale, this._coachConfig);
-        const expanded = !this._guideMinimized && !tabbedStep && (small
-            ? compactCoachCard(root.width, root.height, scale, commandRects, this._coachConfig)
-            : battleCoachPlacement(root.width,root.height,obstacles,false,this._coachConfig));
+        let expanded: CoachRect | null = null;
+        let bottomRow = false;
+        if (!this._guideMinimized && !tabbedStep) {
+            if (small) expanded = compactCoachCard(root.width, root.height, scale, commandRects, this._coachConfig);
+            bottomRow = !!expanded;
+            // 要展開就一定要看得到：理想位置放不下時改用後備位置（不蓋部署格、兵卡與按鈕）
+            expanded ??= battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],false,this._coachConfig);
+            this._guideFallbackRect = expanded ? null
+                : coachFallbackPlacement(root.width,root.height,keepClear,obstacles,this._coachConfig,this._guideFallbackRect);
+            expanded ??= this._guideFallbackRect;
+        }
         const compact = !expanded;
         this._setTutorialCardOpen(!compact);
         const rect = expanded || (small ? compactCoachTab(root.width, scale, this._coachConfig)
-            : battleCoachPlacement(root.width,root.height,obstacles,true,this._coachConfig));
+            : battleCoachPlacement(root.width,root.height,[...obstacles,...deployZone],true,this._coachConfig));
         const text = this._guideText(current);
         // 版面與文字都未變就略過寫入（setActives／setTexts／setContentSize／updateAlignment／setPosition 都會觸發重排）
         const tb = (target as Node | null)?.getComponent(UITransform)?.getBoundingBoxToWorld();
@@ -207,7 +221,7 @@ export class BattleScenePanel extends Component {
             const widget = panel.getComponent(Widget);
             if (widget) widget.enabled = false;
             panel.getComponent(UITransform)?.setContentSize(rect.width,rect.height);
-            if (!compact) this._fitGuideCard(rect.width, small ? coachTouchSide(scale, this._coachConfig) : 0);
+            if (!compact) this._fitGuideCard(rect.width, bottomRow ? coachTouchSide(scale, this._coachConfig) : 0);
             // 先排子節點：引擎的 Widget.updateAlignment 會連父節點的（已停用）版面 widget 一起套回，
             // 把位置拉回版面預設的上方置中；所以最後才設定浮窗位置。
             for (const child of panel.children) child.getComponent(Widget)?.updateAlignment();
