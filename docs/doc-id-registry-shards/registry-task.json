@@ -19978,5 +19978,11 @@
     "path": "docs/tasks/PROG-2-11126_task.md",
     "title": "PROG-2-11126 店面小玩法結算頁離開鈕無字",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4060",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11145.md",
+    "title": "[PROG-2-11145] 生活圈接線補件",
+    "category": "task"
   }
 ]

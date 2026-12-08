@@ -7,7 +7,7 @@
  *  - 點一下出一句白話台詞，同一位連續不重複；泡泡只建一個節點輪用；
  *  - 節點建一次重用，不逐幀讀資料、不寫存檔。
  * 入口：LifeStreetCivilianLayer.mount(parent, band, diameter)。
- * 尚未接入 LifeProtoScene（該檔被 PROG-2-10727 鎖住），接線點見 PR 描述。
+ * 尚未接入 LifeProtoScene（該檔被 PROG-2-10727 鎖住），接線點見 PR 描述（PROG-2-11145 補：mount 可重複呼叫）。
  *
  * 純函式（pickLine、stepWalkState、frameRgb）與 cc 元件放同一檔，可在 ts-node 直接測。
  */
@@ -120,6 +120,12 @@ export class LifeStreetCivilianLayer extends Component {
 
     /** 掛到父節點（市井大街的世界節點）下；band 為地面帶（父節點座標）；diameter 由外層排版決定 */
     public static mount(parent: Node, band: CivilianBand, diameter: number): LifeStreetCivilianLayer {
+        // 重複掛載（重新開啟生活圈）不新增節點：已有就重排站位後回傳
+        const existing = parent.getChildByName('LifeStreetCivilians')?.getComponent(LifeStreetCivilianLayer);
+        if (existing) {
+            existing.place(band);
+            return existing;
+        }
         const node = new Node('LifeStreetCivilians');
         parent.addChild(node);
         const layer = node.addComponent(LifeStreetCivilianLayer);
