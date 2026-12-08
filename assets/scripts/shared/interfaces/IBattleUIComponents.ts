@@ -1,7 +1,7 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
 import type { ResultReliefView } from '../ResultDetailSections';
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
-import type { SupportRole, SupportSlotInput } from '../../core/systems/BattleSupportRow';
+import type { SupportRole, SupportSlotInput } from './BattleSupportTypes';
 import { Color, Node } from 'cc';
 
 /**

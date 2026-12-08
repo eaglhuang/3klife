@@ -8,6 +8,7 @@
  * 5. 全場頓格限流與奧義時間窗。
  */
 import { TestSuite, assert } from './TestRunner';
+import { JUICE_FX_SLOTS_BASE, JUICE_FX_SLOTS_ULT, juiceFxPoolLimit } from '../assets/scripts/battle/views/BattleJuiceFx';
 import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
     DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
@@ -409,6 +410,13 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(floatCritTiltDeg() > 0);
         const c = clone(); c.floatPop.enabled = false;
         assert.equals(0, floatCritTiltDeg(c));
+    });
+
+    suite.test('特效槽位池（PROG-2-11068）：平常 24 格、奧義期間 40 格，仍是上限而非無限', () => {
+        assert.isTrue(JUICE_FX_SLOTS_BASE === 24 && JUICE_FX_SLOTS_ULT === 40);
+        assert.isTrue(juiceFxPoolLimit(false) === 24);
+        assert.isTrue(juiceFxPoolLimit(true) === 40);
+        assert.isTrue(juiceFxPoolLimit(true) <= JUICE_FX_SLOTS_ULT);
     });
 
     return suite;
