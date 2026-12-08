@@ -1,6 +1,9 @@
 /**
  * doc-id-store.js — doc-id registry 的配號與寫入
- * （自 tools_node/doc-id-registry.js 抽出，行為不變）
+ * （自 tools_node/doc-id-registry.js 抽出）
+ *
+ * PROG-2-11156：舊分片已有的 id 留在舊分片；其餘一筆一檔寫到
+ * docs/doc-id-registry-entries/（見 doc-id-entry-store.js）。
  */
 'use strict';
 
@@ -10,6 +13,7 @@ const cp = require('child_process');
 
 const registryStore = require('./doc-id-registry-loader');
 const allocationGuard = require('./doc-id-allocation-guard');
+const entryStore = require('./doc-id-entry-store');
 const {
   ROOT,
   CAT_PREFIX,
@@ -29,6 +33,8 @@ function loadExistingRegistrySafely() {
   try {
     return registryStore.loadDocIdRegistryRaw();
   } catch (error) {
+    // Never renumber from scratch because two sources disagree.
+    if (error.code === entryStore.SOURCE_CONFLICT_CODE) throw error;
     console.warn(`⚠️  Failed to load existing doc-id registry, fallback to fresh numbering: ${error.message}`);
     return { registry: {} };
   }
@@ -105,9 +111,50 @@ function writeRegistryJsonSharded(registry, generatedDate) {
   return sourcePayload;
 }
 
+function readLegacyRegistry() {
+  if (!fs.existsSync(REGISTRY_JSON)) return null;
+  try {
+    return registryStore.loadLegacyDocIdRegistryRaw().registry;
+  } catch (error) {
+    console.warn(`⚠️  Legacy doc-id shards unreadable, rewriting them: ${error.message}`);
+    return null;
+  }
+}
+
+/**
+ * Bring the per-entry files in line with `registry` and return the part that
+ * belongs to the legacy shards, plus whether that part differs from disk.
+ */
+function syncEntryFiles(registry) {
+  if (!fs.existsSync(REGISTRY_JSON)) return { legacyRegistry: registry, legacyChanged: true };
+
+  const current = readLegacyRegistry();
+  const overlayIds = new Set(entryStore.readEntries(ROOT).map((record) => record.id));
+  const legacyRegistry = {};
+  for (const [id, entry] of Object.entries(registry)) {
+    const isLegacy = current ? Boolean(current[id]) : !overlayIds.has(id);
+    if (isLegacy) {
+      legacyRegistry[id] = entry;
+    } else if (entryStore.writeEntry(ROOT, { id, ...entry })) {
+      console.log(`✅ Written: ${entryStore.entryRelPath(id)}`);
+    }
+  }
+  for (const id of overlayIds) {
+    if (!registry[id]) entryStore.removeEntry(ROOT, id);
+  }
+
+  const snapshot = (map) => JSON.stringify(registryStore.registryToEntries(map));
+  return { legacyRegistry, legacyChanged: !current || snapshot(current) !== snapshot(legacyRegistry) };
+}
+
 function writeRegistry(registry, options = {}) {
   const generatedDate = options.generatedDate || new Date().toISOString().split('T')[0];
-  writeRegistryJsonSharded(registry, generatedDate);
+  const { legacyRegistry, legacyChanged } = syncEntryFiles(registry);
+  // --assign / --renumber (writeMd: false) leave the shards and stub alone unless
+  // a legacy record changed; rebuild and reshard always rewrite them.
+  if (legacyChanged || options.writeMd !== false) {
+    writeRegistryJsonSharded(legacyRegistry, generatedDate);
+  }
   if (options.writeMd !== false) {
     writeRegistryMarkdown(registry, generatedDate);
   }
