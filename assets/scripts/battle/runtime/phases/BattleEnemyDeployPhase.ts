@@ -10,7 +10,7 @@ import {
   isBossGuardSummonDue,
 } from '../../../core/systems/BossGuardSummon';
 import { getAIDeployCount } from '../../../core/systems/AiDeployCount';
-import type { EnemyAI } from '../../controllers/EnemyAI';
+import type { DeployDecision, EnemyAI } from '../../controllers/EnemyAI';
 import type { BattleState } from '../../models/BattleState';
 import { identityTranslate, type BattleLabelTranslate } from '../../shared/BattleDamageSourceLabel';
 import { BattleTurnManager } from '../BattleTurnManager';
@@ -18,6 +18,8 @@ import { BattleTurnManager } from '../BattleTurnManager';
 export interface BattleEnemyDeployPhaseContext {
   readonly state: BattleState;
   readonly enemyAi: EnemyAI;
+  /** 我方回合開始時已定案的出兵（敵方下一手預告，PROG-2-11205）；沒給就當場決定 */
+  readonly plannedDecisions?: readonly DeployDecision[];
   readonly turnManager: BattleTurnManager;
   /** 當前回合數（1 起算），用於 F-2 部署數 */
   readonly turn: number;
@@ -50,7 +52,9 @@ export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseCon
   const meetPlayerLane = !!context.tutorialBattle && GAME_CONFIG.tutorialEnemyMeetsPlayerLane;
   // 教學戰的波次表就是劇本：出兵數不再被敵軍糧草卡住，否則表上寫 8 隊實際只出得了 6 隊（PROG-2-9346）
   const deployBudget = context.tutorialBattle ? Number.POSITIVE_INFINITY : context.turnManager.enemyFood;
-  const decisions = context.enemyAi.decideDeploy(context.state, deployBudget, deployCount, { meetPlayerLane });
+  const decisions = context.plannedDecisions
+    ? context.enemyAi.settleDeploy(context.state, context.plannedDecisions, deployBudget, deployCount, { meetPlayerLane })
+    : context.enemyAi.decideDeploy(context.state, deployBudget, deployCount, { meetPlayerLane });
   const spawnedLanes: number[] = [];
   const deployDepth = GAME_CONFIG.GRID_DEPTH - 1;
   if (!context.tutorialBattle) summonBossGuard(context, deployDepth);

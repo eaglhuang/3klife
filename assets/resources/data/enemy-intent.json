@@ -1,0 +1,16 @@
+{
+  "doc": "戰中敵方下一手預告（PROG-2-11205）：軍師智力分段與每一路看準機率，低於 basic.minInt 看不透；chip 是提示條版面（top 為距頂緣設計 px，水平置中）。battle/shared/EnemyIntentForecast.ts 讀取，欄位缺漏逐欄退回程式預設。",
+  "basic": { "minInt": 50, "accuracy": 0.55 },
+  "advanced": { "minInt": 70, "accuracy": 0.8 },
+  "master": { "minInt": 90, "accuracy": 1 },
+  "chip": {
+    "top": 150,
+    "width": 640,
+    "height": 44,
+    "fontSize": 22,
+    "fill": "#160F09",
+    "fillAlpha": 215,
+    "ring": "#8A6A2F",
+    "tint": "#F2E6C8"
+  }
+}

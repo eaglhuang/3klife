@@ -27,7 +27,8 @@ import { BattleState, TerrainGrid } from "../models/BattleState";
 import type { BattleResult } from "../BattleTypes";
 import { detectWeatherTransition, validateWeatherSchedule, weatherForTurn, type WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
 import { WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
-import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
+import { EnemyAI, AI_USABLE_TYPES, type DeployDecision } from "./EnemyAI";
+import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
@@ -185,6 +186,8 @@ export class BattleController {
   private factorEffectMap: FactorBattleEffectMap = { effects: {} };
   public readonly state = new BattleState();
   private readonly enemyAi = new EnemyAI(() => services().session.randomSource());
+  /** 已定案、尚未執行的敵軍出兵（敵方下一手預告，PROG-2-11205） */
+  private enemyDeployPlan: { turn: number; decisions: DeployDecision[] } | null = null;
   private pendingAdvanceTurnResult: BattleResult | null = null;
   private pendingEnemyTurnResult: BattleResult | null = null;
   private tileBuffConfig: BattleTileBuffConfig = DEFAULT_BATTLE_TILE_BUFF_CONFIG;
@@ -382,6 +385,7 @@ export class BattleController {
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
     this.pendingEnemyTurnResult = null;
+    this.takeEnemyDeployPlan();
     this.sortie = null;
     this.previewSortie = false;
     this.defenseGuardCharge = 0;
@@ -1749,6 +1753,32 @@ export class BattleController {
   // ─── 回合推進（玩家部署完畢後由 UI 呼叫）────────────────────────────────
 
   /**
+   * 敵軍本回合出兵提前定案（敵方下一手預告，PROG-2-11205）：我方回合開始時呼叫，敵方回合照案執行。
+   * 開場那一回合由場景在所有戰前設定完成後呼叫；之後每回合收尾時自動呼叫。同一回合重複呼叫沿用原案。
+   * 教學戰不提前（敵軍要跟著玩家的路出兵），回傳 null。
+   */
+  public planEnemyDeploy(): readonly DeployDecision[] | null {
+    if (this._tutorialBattle || this.flowStateMachine.isFinished()) return null;
+    const turn = services().battle.getSnapshot().turn;
+    if (this.enemyDeployPlan?.turn !== turn) {
+      const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
+      this.enemyDeployPlan = { turn, decisions: this.enemyAi.decideDeploy(this.state, this.turnManager.enemyFood, deployCount) };
+    }
+    const { decisions } = this.enemyDeployPlan;
+    services().event.emit(EVENT_NAMES.EnemyDeployPlanned, { turn, lanes: decisions.map((d) => d.lane) });
+    return decisions;
+  }
+
+  /** 取出本回合的定案並通知預告收起；沒有或回合對不上回傳 undefined */
+  private takeEnemyDeployPlan(): readonly DeployDecision[] | undefined {
+    const plan = this.enemyDeployPlan;
+    if (!plan) return undefined;
+    this.enemyDeployPlan = null;
+    services().event.emit(EVENT_NAMES.EnemyDeployPlanned, null);
+    return plan.turn === services().battle.getSnapshot().turn ? plan.decisions : undefined;
+  }
+
+  /**
    * 執行一個完整的回合自動流程：
    *   敵方部署 → 自動移動 → 戰鬥結算 → 特殊行動 → 勝敗判定
    *
@@ -1931,6 +1961,7 @@ export class BattleController {
         executeBattleEnemyDeployPhase({
           state: this.state,
           enemyAi: this.enemyAi,
+          plannedDecisions: this.takeEnemyDeployPlan(),
           turnManager: this.turnManager,
           turn: services().battle.getSnapshot().turn,
           difficultyBonus: this.state.aiDifficultyBonus,
@@ -2193,6 +2224,7 @@ export class BattleController {
     );
     this.refreshKinAura();
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
+    this.planEnemyDeploy();
   }
 
   private commitBattleResult(result: BattleResult): BattleResult {

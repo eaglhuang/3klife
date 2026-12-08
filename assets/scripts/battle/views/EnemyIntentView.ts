@@ -1,0 +1,145 @@
+// @spec-source → 軍師智力軍事動向偵知分段與情報頻寬演算法規格書.md（doc_spec_0589）§5 戰中敵方下一手預告；PROG-2-11205
+/**
+ * EnemyIntentView — 戰中「敵方下一手預告」小條（唯讀提示，不收觸控）
+ *
+ * 只在戰場內、敵軍本回合出兵定案後顯示；敵軍出兵或戰鬥結束就收起。視野受限的關卡不預告。
+ * 節點只建一次、之後重用；位置與色票在 data/enemy-intent.json。
+ *
+ * Unity 對照：HUD 上一個訂閱事件的小 Banner Presenter。
+ */
+import { Color, Graphics, Label, Node, UITransform, Widget } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { EVENT_NAMES, Faction, GAME_CONFIG } from '../../core/config/Constants';
+import type { BattleController } from '../controllers/BattleController';
+import {
+    DEFAULT_ENEMY_INTENT_CONFIG,
+    enemyIntentText,
+    forecastEnemyLanes,
+    parseEnemyIntentConfig,
+    pickEnemyIntentAdvisor,
+    type EnemyIntentConfig,
+} from '../shared/EnemyIntentForecast';
+import { battleTr } from './BattleTr';
+
+export class EnemyIntentView {
+    private _config: EnemyIntentConfig = DEFAULT_ENEMY_INTENT_CONFIG;
+    private readonly _unsubscribes: Array<() => void> = [];
+    private _node: Node | null = null;
+    private _label: Label | null = null;
+    private _planned: { turn: number; lanes: readonly number[] } | null = null;
+    private _loggedTurn = 0;
+
+    constructor(
+        private readonly _canvas: Node,
+        private readonly _aboveNode: Node | null,
+        private readonly _getCtrl: () => BattleController | null,
+    ) {
+        const events = services().event;
+        this._unsubscribes.push(
+            events.on(EVENT_NAMES.EnemyDeployPlanned, (data: { turn: number; lanes: readonly number[] } | null) => {
+                this._planned = data;
+                if (!data) this._loggedTurn = 0;
+                this._render();
+            }),
+            events.on(EVENT_NAMES.BattleEnded, () => { this._planned = null; this._render(); }),
+        );
+        void services().resource.loadJson<unknown>('data/enemy-intent', { tags: ['battle'] })
+            .then((raw) => { this._config = parseEnemyIntentConfig(raw); this._render(); })
+            .catch(() => undefined);
+    }
+
+    public dispose(): void {
+        for (const unsubscribe of this._unsubscribes.splice(0)) unsubscribe();
+        if (this._node?.isValid) this._node.destroy();
+        this._node = null;
+        this._label = null;
+    }
+
+    private _render(): void {
+        const text = this._text();
+        if (!text) {
+            if (this._node?.isValid) this._node.active = false;
+            return;
+        }
+        this._build();
+        const style = this._config.chip;
+        const node = this._node!;
+        node.active = true;
+        node.getComponent(UITransform)!.setContentSize(style.width, style.height);
+        const widget = node.getComponent(Widget)!;
+        widget.top = style.top;
+        widget.updateAlignment();
+        const g = node.getComponent(Graphics)!;
+        g.clear();
+        const fill = new Color().fromHEX(style.fill);
+        fill.a = style.fillAlpha;
+        g.fillColor = fill;
+        g.roundRect(-style.width / 2, -style.height / 2, style.width, style.height, 10);
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeColor = new Color().fromHEX(style.ring);
+        g.roundRect(-style.width / 2, -style.height / 2, style.width, style.height, 10);
+        g.stroke();
+        const label = this._label!;
+        label.fontSize = style.fontSize;
+        label.lineHeight = style.fontSize + 4;
+        label.color = new Color().fromHEX(style.tint);
+        label.node.getComponent(UITransform)!.setContentSize(style.width - 16, style.height);
+        label.string = text;
+        if (this._loggedTurn !== this._planned!.turn) {
+            this._loggedTurn = this._planned!.turn;
+            services().event.emit(EVENT_NAMES.BattleSkillNotice, text);
+        }
+    }
+
+    private _text(): string {
+        const ctrl = this._getCtrl();
+        const planned = this._planned;
+        const general = ctrl?.state.getGeneral(Faction.Player);
+        // 視野受限（夜襲）的關卡看不到敵方後排，不預告
+        if (!ctrl || !planned || !general || ctrl.state.visionRadius !== null) return '';
+        const staff = services().session.getSortieSupportSummary(general.id).strategist;
+        const advisor = pickEnemyIntentAdvisor([
+            { name: general.name, int: general.int },
+            staff ? { name: staff.name, int: staff.int ?? staff.stats?.int ?? 0 } : null,
+        ]);
+        if (!advisor) return '';
+        const depth = GAME_CONFIG.GRID_DEPTH - 1;
+        const candidateLanes: number[] = [];
+        for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+            if (!ctrl.state.getCell(lane, depth)?.occupantId) candidateLanes.push(lane);
+        }
+        const forecast = forecastEnemyLanes({
+            plannedLanes: planned.lanes,
+            candidateLanes,
+            advisorInt: advisor.int,
+            turn: planned.turn,
+            salt: ctrl.state.getGeneral(Faction.Enemy)?.id ?? '',
+        }, this._config);
+        return enemyIntentText(forecast, advisor.name, battleTr);
+    }
+
+    private _build(): void {
+        if (this._node?.isValid) return;
+        const node = new Node('EnemyIntentChip');
+        node.layer = this._canvas.layer;
+        this._canvas.addChild(node);
+        // 疊在軍師智謀條之上、提示與彈窗之下
+        if (this._aboveNode?.parent === this._canvas) node.setSiblingIndex(this._aboveNode.getSiblingIndex() + 1);
+        node.addComponent(UITransform);
+        node.addComponent(Graphics);
+        const widget = node.addComponent(Widget);
+        widget.isAlignTop = true;
+        widget.isAlignHorizontalCenter = true;
+        const textNode = new Node('Text');
+        textNode.layer = node.layer;
+        node.addChild(textNode);
+        textNode.addComponent(UITransform);
+        const label = textNode.addComponent(Label);
+        label.overflow = Label.Overflow.SHRINK;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+        this._node = node;
+        this._label = label;
+    }
+}

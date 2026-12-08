@@ -50,12 +50,13 @@ export class EnemyAI {
     state: BattleState,
     availableDp: number,
     deployCount: number,
-    options: { meetPlayerLane?: boolean } = {},
+    options: { meetPlayerLane?: boolean; excludeLanes?: readonly number[] } = {},
   ): DeployDecision[] {
     const decisions: DeployDecision[] = [];
     const deployDepth = GAME_CONFIG.GRID_DEPTH - 1;
-    const chosenLanes = new Set<number>();
+    const chosenLanes = new Set<number>(options.excludeLanes);
     const occupancy = this.getLaneOccupancy(state);
+    for (const lane of chosenLanes) occupancy.own[lane] += 1;
     let remaining = availableDp;
 
     for (let i = 0; i < deployCount; i++) {
@@ -79,6 +80,34 @@ export class EnemyAI {
     }
 
     return decisions;
+  }
+
+  /**
+   * 執行預先定案的出兵（敵方下一手預告，PROG-2-11205）：照案出兵；定案後部署格被占、或糧草不夠的取消，
+   * 空出的名額（含定案時湊不滿的）用同一套 decideDeploy 當場補選，出兵數不因提前決定而變少。
+   */
+  public settleDeploy(
+    state: BattleState,
+    planned: readonly DeployDecision[],
+    availableDp: number,
+    deployCount: number,
+    options: { meetPlayerLane?: boolean } = {},
+  ): DeployDecision[] {
+    const deployDepth = GAME_CONFIG.GRID_DEPTH - 1;
+    const kept: DeployDecision[] = [];
+    let remaining = availableDp;
+    for (const decision of planned) {
+      const cost = TROOP_DEPLOY_COST[decision.type];
+      if (kept.length >= deployCount || cost > remaining || state.getCell(decision.lane, deployDepth)?.occupantId) continue;
+      remaining -= cost;
+      kept.push(decision);
+    }
+    if (kept.length >= deployCount) return kept;
+    const extra = this.decideDeploy(state, remaining, deployCount - kept.length, {
+      ...options,
+      excludeLanes: kept.map((decision) => decision.lane),
+    });
+    return [...kept, ...extra];
   }
 
   /** 挑本支要出的兵種：先看玩家最多的兵種，再交給 pickAiDeployTroop 依 IQ 與偏好決定 */

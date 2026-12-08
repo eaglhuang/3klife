@@ -37,6 +37,7 @@ import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '..
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
+import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
@@ -146,6 +147,7 @@ export class BattleScene extends Component {
   private deployRuntime: IDeployRuntimeLike | null = null;
   private tutorialHint: BattleTutorialHint | null = null;
   private defenseGuide: DefenseDeployGuide | null = null;
+  private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
   private skillTargetingFlow: BattleSkillTargetingFlow | null = null;
@@ -406,6 +408,9 @@ export class BattleScene extends Component {
       // 開場就顯示軍勢／糧草資源列與卡面費用章（doc_spec_1341）
       this.battleUIBridge.refreshResourceViews();
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
+      // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才定案第一回合的敵軍出兵
+      if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
+      this.ctrl.planEnemyDeploy();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
         getBattleParams: () => this._battleParams,
@@ -652,6 +657,8 @@ export class BattleScene extends Component {
     this.battleUIBridge?.unsubscribeEvents();
     this.defenseGuide?.dispose();
     this.defenseGuide = null;
+    this.enemyIntentView?.dispose();
+    this.enemyIntentView = null;
     this.tutorialHint?.dispose();
     this.tutorialHint = null;
     this.sceneContext.skillTargetingFlow = null;
