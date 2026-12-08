@@ -42,7 +42,7 @@ export interface LordPersonality {
     readonly axes: Readonly<Record<LordAxis, number>>;
     readonly favoriteActions: readonly WorldActionKind[];
     readonly dislikedActions: readonly WorldActionKind[];
-    readonly attitudeToPlayer?: number;
+    readonly attitudeToPlayer?: number | string;
     readonly catchphraseKey?: string;
 }
 

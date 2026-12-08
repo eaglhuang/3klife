@@ -14,7 +14,8 @@
  * Unity 對照：像一個每回合呼叫一次的 EventDirector，吃 ScriptableObject 權重表，吐出事件清單。
  */
 import type { NationState } from './RivalNations';
-import { AI_STARTING_RESOURCES } from './RivalGovernance';
+import { AI_STARTING_RESOURCES, INTEL_CAP } from './RivalGovernance';
+import { clampResource } from './ResourceCap';
 import { SeededRandom } from './SeededRandom';
 import type { WorldEvent, WorldEventEffect, WorldEventInput, WorldEventPlayerChoice } from './RivalWorldEvents';
 import {
@@ -83,13 +84,13 @@ export function normalizeTuning(raw: unknown): WorldStageTuning {
 /** 個性檔可以是 { lords: { id: {...} } } 或 { lords: [ { nationId, ... } ] }；extraLords 不參與抽事件 */
 export function normalizePersonalities(raw: unknown, defaultAxis = 50): Record<string, LordPersonality> {
     const out: Record<string, LordPersonality> = {};
-    const lords = isRecord(raw) ? raw.lords : undefined;
+    const lords = isRecord(raw) ? (raw.lords ?? raw.nations) : undefined;
     const entries: [string, unknown][] = Array.isArray(lords)
         ? lords.filter(isRecord).map((l) => [str(l.nationId) || str(l.id), l] as [string, unknown])
         : isRecord(lords) ? Object.entries(lords) : [];
     for (const [id, value] of entries) {
         if (!id || !isRecord(value)) continue;
-        const axesRaw = isRecord(value.axes) ? value.axes : value;
+        const axesRaw = isRecord(value.axes) ? value.axes : isRecord(value.personality) ? value.personality : value;
         const axes = {} as Record<LordAxis, number>;
         for (const axis of LORD_AXES) axes[axis] = Math.max(0, Math.min(100, num(axesRaw[axis], defaultAxis)));
         const kinds = (v: unknown): WorldActionKind[] => (Array.isArray(v) ? v.filter(isKind) : []);
@@ -99,7 +100,7 @@ export function normalizePersonalities(raw: unknown, defaultAxis = 50): Record<s
             axes,
             favoriteActions: kinds(value.favoriteActions),
             dislikedActions: kinds(value.dislikedActions),
-            ...(typeof value.attitudeToPlayer === 'number' ? { attitudeToPlayer: value.attitudeToPlayer } : {}),
+            ...(typeof value.attitudeToPlayer === 'number' || typeof value.attitudeToPlayer === 'string' ? { attitudeToPlayer: value.attitudeToPlayer } : {}),
             ...(str(value.catchphraseKey) ? { catchphraseKey: str(value.catchphraseKey) } : {}),
         };
     }
@@ -341,7 +342,9 @@ export function applyWorldEffects(nations: readonly NationState[], effects: read
             else if (RESOURCE_STATS.has(e.stat)) {
                 const base = next.resources ?? AI_STARTING_RESOURCES;
                 const key = e.stat as 'food' | 'gold' | 'fame' | 'intel';
-                next = { ...next, resources: { ...base, [key]: Math.max(0, base[key] + e.delta) } };
+                const raw = Math.max(0, Math.round(base[key] + e.delta));
+                // 與讀檔正規化同一套上限，存讀往返才會一致
+                next = { ...next, resources: { ...base, [key]: key === 'intel' ? Math.min(INTEL_CAP, raw) : clampResource(key, raw) } };
             }
         }
         return next;
