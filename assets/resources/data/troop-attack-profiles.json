@@ -1,0 +1,34 @@
+{
+  "_comment": "PROG-2-11072：小兵攻擊檔案（資料驅動）。profiles＝攻擊變體（style 沿用 AttackStyle 的特效／命中火花、clip 為 Spine 分動作名、timeScale 為動畫倍率、impactSec 為命中秒數、sfxCue 為出手音鍵、sfxVolume 為音量倍率、volleys 為首發之後的連發偏移秒數）。byTroop＝兵種預設變體；byTemplate＝虎符模板（tacticId）專屬變體，底兵種要相符才套用。halberd＝大戟士揮擊／刺擊交替規則。cavalryLooks＝騎兵系依虎符模板的染色與揚塵色。素材動作長度（秒）：attack_slash 1.0、attack_spear 1.0、attack_shield 0.9、attack_bow 1.2；timeScale 要讓 動作長度／timeScale 不超過交鋒動作長度，否則收招被截斷。TroopAttackProfile.ts 內有同內容預設值（測試會比對）。",
+  "profiles": {
+    "engineer_smash": { "style": "slash", "clip": "attack_slash", "timeScale": 0.88, "impactSec": 0.48, "sfxCue": "unit-attack-hammer", "sfxVolume": 1.1, "volleys": [] },
+    "medic_poke": { "style": "thrust", "clip": "attack_spear", "timeScale": 1.25, "impactSec": 0.32, "sfxCue": "unit-attack-staff", "sfxVolume": 0.85, "volleys": [] },
+    "navy_sweep": { "style": "slash", "clip": "attack_slash", "timeScale": 1, "impactSec": 0.42, "sfxCue": "unit-attack-oar", "sfxVolume": 1, "volleys": [] },
+    "elite_infantry_cleave": { "style": "slash", "clip": "attack_slash", "timeScale": 1.15, "impactSec": 0.37, "sfxCue": "unit-attack-common", "sfxVolume": 1.15, "volleys": [] },
+    "halberd_sweep": { "style": "slash", "clip": "attack_slash", "timeScale": 1, "impactSec": 0.42, "sfxCue": "unit-attack-halberd", "sfxVolume": 1.1, "volleys": [] },
+    "halberd_thrust": { "style": "thrust", "clip": "attack_spear", "timeScale": 1, "impactSec": 0.4, "sfxCue": "unit-attack-thrust", "sfxVolume": 1.1, "volleys": [] },
+    "crossbow_burst": { "style": "bow", "clip": "attack_bow", "timeScale": 1.5, "impactSec": 0.35, "sfxCue": "unit-attack-crossbow", "sfxVolume": 0.9, "volleys": [0.13, 0.26] }
+  },
+  "byTroop": {
+    "engineer": "engineer_smash",
+    "medic": "medic_poke",
+    "navy": "navy_sweep"
+  },
+  "byTemplate": {
+    "tiger-tally-xian-zhen": { "troop": "infantry", "variant": "elite_infantry_cleave" },
+    "tiger-tally-infantry-wall": { "troop": "infantry", "variant": "elite_infantry_cleave" },
+    "tiger-tally-shield-line": { "troop": "shield", "variant": "halberd" },
+    "tiger-tally-archer-volley": { "troop": "archer", "variant": "crossbow_burst" }
+  },
+  "halberd": {
+    "sweep": "halberd_sweep",
+    "thrust": "halberd_thrust",
+    "thrustVs": ["cavalry", "shield"],
+    "sweepVs": ["archer", "medic", "engineer", "navy"],
+    "maxStreak": 2
+  },
+  "cavalryLooks": {
+    "tiger-tally-cavalry-shock": { "tint": { "r": 205, "g": 205, "b": 228 }, "dustScale": 1.25, "dustLight": { "r": 168, "g": 148, "b": 118 }, "dustDark": { "r": 118, "g": 100, "b": 78 } },
+    "tiger-tally-bai-ma": { "dustScale": 0.85, "dustLight": { "r": 236, "g": 232, "b": 222 }, "dustDark": { "r": 200, "g": 194, "b": 180 } }
+  }
+}
