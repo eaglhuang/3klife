@@ -79,7 +79,7 @@ export class BattleTouchEnlargeApplier {
     private _signature = '';
     private readonly _saved = new Map<Node, SavedGroupState>();
     /** 上移前的 Widget 邊距（大螢幕還原用） */
-    private readonly _lifted = new Map<Node, { top: number; bottom: number }>();
+    private readonly _lifted = new Map<Node, { top: number; bottom: number; left: number; right: number }>();
 
     /** 右上版面：已接手定位的節點原狀態、依名稱快取的節點 */
     private readonly _slotSaved = new Map<Node, SavedSlotState>();
@@ -139,7 +139,7 @@ export class BattleTouchEnlargeApplier {
         for (const lift of liftsFor(this._cfg, this._owner)) {
             const node = findNodeDeep(host, lift.node);
             if (!node) { missing = true; continue; }
-            this._applyLift(node, active ? lift.dy : 0);
+            this._applyLift(node, active ? lift.dy : 0, active ? lift.dx : 0);
         }
         // 不可見觸控判定區：只在小螢幕時新增（或重用）子節點 TouchHit；大螢幕隱藏
         for (const area of hitAreasFor(this._cfg, this._owner)) {
@@ -201,18 +201,20 @@ export class BattleTouchEnlargeApplier {
         this._slotSaved.clear();
     }
 
-    /** 依原始 Widget 邊距上移 dy；dy=0 還原。只動靠上或靠下的對齊 */
-    private _applyLift(node: Node, dy: number): void {
+    /** 依原始 Widget 邊距上移 dy、左移 dx；皆 0 還原。只動既有的對齊邊 */
+    private _applyLift(node: Node, dy: number, dx: number): void {
         const widget = node.getComponent(Widget);
         if (!widget) return;
         let saved = this._lifted.get(node);
         if (!saved) {
-            if (dy === 0) return;
-            saved = { top: widget.top, bottom: widget.bottom };
+            if (dy === 0 && dx === 0) return;
+            saved = { top: widget.top, bottom: widget.bottom, left: widget.left, right: widget.right };
             this._lifted.set(node, saved);
         }
         if (widget.isAlignTop) widget.top = saved.top - dy;
         if (widget.isAlignBottom) widget.bottom = saved.bottom + dy;
+        if (widget.isAlignRight) widget.right = saved.right + dx;
+        if (widget.isAlignLeft) widget.left = saved.left - dx;
         widget.updateAlignment();
     }
 

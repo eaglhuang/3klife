@@ -1,5 +1,5 @@
 {
-  "doc": "戰場操作介面小螢幕放大（PROG-2-10634）。只在螢幕倍率 < activeBelowScale 時生效（812x375 約 0.347，1920x1080 為 1，不變）。groups：視覺放大（整群縮放），node 為群組根節點名稱，anchor 為縮放錨點，minChildren 取最小邊決定倍率，maxScale 為上限；群組放大後一律由 812x375 實量定案。hitAreas：不可見的觸控判定區，依 composite 分組，ext 為判定區向外延伸的 CSS px（以 812x375 盤點量得，相對視覺框；left/right/top/bottom），判定區不改視覺尺寸與位置，只新增子節點 TouchHit。判定區上限來自盤點：兩兩不重疊、不覆蓋棋盤格與其他按鈕；（PROG-2-10862）側欄五鈕改補高至約 44.5 CSS（bottom 延伸 17.5，向下延伸至 BtnLogToggle 判定區上緣之前約 3.5 CSS 處；寬度相鄰鈕各分半個 8 設計px 間距，約 29 CSS，五鈕同排無法達 44）；BtnLogToggle 取戰報面板展開時的保守值（BtnExpandLog 在 y=76）。（PROG-2-10761）targetMinPx 改 44：側欄五鈕同排、間距 8 設計px，單顆寬度上限約 29 CSS px，故 BtnDelegate／BtnSpeed／BtnCollapse 寬度在不重疊前提下無法達 44，只補高；EndTurnBtn 與計謀鈕受相鄰鈕與奧義圓盤限制，亦未達 44，待版面決策。（PROG-2-11098）觸控實高改 48 CSS：側欄五鈕 top 2.7／bottom 20.4；戰報收合鈕在戰報面板收合時往下長到 48（展開時仍取保守值）；結束回合往上長到 48，計謀／出陣以 lifts 上移 32 設計px、智謀條上移 40，避免重疊（大螢幕還原）。寬度受相鄰鈕限制者不變。（PROG-2-11098 方案 B）右上功能鈕、退出、戰報收合鈕改走 topRight：小螢幕排成靠右上角的兩排三欄，收合鈕移到下一排，戰報面板排在其下；col 由右往左、row 由上往下，尺寸為 CSS px。上述側欄五鈕與收合鈕的舊判定區數值已作廢。",
+  "doc": "戰場操作介面小螢幕放大（PROG-2-10634）。只在螢幕倍率 < activeBelowScale 時生效（812x375 約 0.347，1920x1080 為 1，不變）。groups：視覺放大（整群縮放），node 為群組根節點名稱，anchor 為縮放錨點，minChildren 取最小邊決定倍率，maxScale 為上限；群組放大後一律由 812x375 實量定案。hitAreas：不可見的觸控判定區，依 composite 分組，ext 為判定區向外延伸的 CSS px（以 812x375 盤點量得，相對視覺框；left/right/top/bottom），判定區不改視覺尺寸與位置，只新增子節點 TouchHit。判定區上限來自盤點：兩兩不重疊、不覆蓋棋盤格與其他按鈕；（PROG-2-10862）側欄五鈕改補高至約 44.5 CSS（bottom 延伸 17.5，向下延伸至 BtnLogToggle 判定區上緣之前約 3.5 CSS 處；寬度相鄰鈕各分半個 8 設計px 間距，約 29 CSS，五鈕同排無法達 44）；BtnLogToggle 取戰報面板展開時的保守值（BtnExpandLog 在 y=76）。（PROG-2-10761）targetMinPx 改 44：側欄五鈕同排、間距 8 設計px，單顆寬度上限約 29 CSS px，故 BtnDelegate／BtnSpeed／BtnCollapse 寬度在不重疊前提下無法達 44，只補高；EndTurnBtn 與計謀鈕受相鄰鈕與奧義圓盤限制，亦未達 44，待版面決策。（PROG-2-11098）觸控實高改 48 CSS：側欄五鈕 top 2.7／bottom 20.4；戰報收合鈕在戰報面板收合時往下長到 48（展開時仍取保守值）；結束回合往上長到 48，計謀／出陣以 lifts 上移 32 設計px、智謀條上移 40，避免重疊（大螢幕還原）。寬度受相鄰鈕限制者不變。（PROG-2-11098 方案 B）右上功能鈕、退出、戰報收合鈕改走 topRight：小螢幕排成靠右上角的兩排三欄，收合鈕移到下一排，戰報面板排在其下；col 由右往左、row 由上往下，尺寸為 CSS px。上述側欄五鈕與收合鈕的舊判定區數值已作廢。（PROG-2-11098 收尾）計謀／單挑寬也要 48：上移量 32 改 64（讓計謀判定區能橫跨到奧義盤上方），計謀另左移 dx 16 設計px，智謀條上移 72。",
   "activeBelowScale": 0.5,
   "targetMinPx": 44,
   "groups": {
@@ -42,19 +42,19 @@
   },
   "lifts": {
     "ActionCommandComposite": [
-      { "node": "TacticsBtn", "dy": 32 },
-      { "node": "DuelBtn", "dy": 32 }
+      { "node": "TacticsBtn", "dy": 64, "dx": 16 },
+      { "node": "DuelBtn", "dy": 64 }
     ],
     "StrategistHudComposite": [
-      { "node": "WisdomColumn", "dy": 40 }
+      { "node": "WisdomColumn", "dy": 72 }
     ]
   },
   "hitAreas": {
     "ActionCommandComposite": [
       { "node": "EndTurnBtn", "ext": { "left": 0, "right": 0, "top": 13.8, "bottom": 6.9 } },
       { "node": "UltimateBtn", "ext": { "left": 1.2, "right": 1.2, "top": 1.2, "bottom": 1.2 } },
-      { "node": "TacticsBtn", "ext": { "left": 5.2, "right": 0.1, "top": 22.1, "bottom": 0 } },
-      { "node": "DuelBtn", "ext": { "left": 2.7, "right": 4.2, "top": 22.1, "bottom": 0 } }
+      { "node": "TacticsBtn", "ext": { "left": 15.3, "right": 3, "top": 22.1, "bottom": 0 } },
+      { "node": "DuelBtn", "ext": { "left": 5.4, "right": 4.2, "top": 22.1, "bottom": 0 } }
     ]
   }
 }

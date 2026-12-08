@@ -110,6 +110,8 @@ export interface TouchHitArea {
 export interface TouchLift {
     node: string;
     dy: number;
+    /** 小螢幕向左移（設計 px）；靠右對齊者加大右邊距 */
+    dx: number;
 }
 
 function parseExt(raw: unknown): TouchHitExt {
@@ -122,7 +124,7 @@ function parseLift(raw: unknown): TouchLift | null {
     if (!raw || typeof raw !== 'object') return null;
     const r = raw as Record<string, unknown>;
     if (typeof r.node !== 'string' || r.node.length === 0) return null;
-    return { node: r.node, dy: Math.max(0, finiteOr(r.dy, 0)) };
+    return { node: r.node, dy: Math.max(0, finiteOr(r.dy, 0)), dx: Math.max(0, finiteOr(r.dx, 0)) };
 }
 
 function parseHitArea(raw: unknown): TouchHitArea | null {
