@@ -1,0 +1,37 @@
+name: Unit Tests
+
+# tests/run-cli.ts 全量單元測試（PROG-2-11152）。
+# 型別檢查由 ATM Governance 負責，這裡只執行斷言（--transpile-only）。
+# 刻意不設 paths：測試會讀資料檔、i18n、圖檔與整個 assets/scripts。
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm run test:unit
