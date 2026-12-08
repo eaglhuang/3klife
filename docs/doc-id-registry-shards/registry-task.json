@@ -19954,5 +19954,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11171.md",
     "title": "[PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4178",
+    "path": "docs/tasks/PROG-2-11174_task.md",
+    "title": "PROG-2-11174 紅顏池資料稽核：防壞引用單元測試",
+    "category": "task"
   }
 ]
