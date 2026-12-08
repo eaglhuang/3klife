@@ -46,6 +46,8 @@ export interface LordInteractionEvent {
     /** 可選：指定互動樣態；沒給就依 kind 推。 */
     variant?: string;
     playerChoices?: InteractionChoice[];
+    /** 事件本身的效果（引擎已套到勢力的部分不在此；factionId 為 'player' 的由選完後套用到玩家資源）。 */
+    effects?: InteractionEffect[];
 }
 
 /** 勢力資源表：factionId → (stat → 數值)。玩家資源放在 'player'。 */
@@ -204,8 +206,23 @@ export class LordInteractionQueue {
     }
 }
 
+/** 玩家資源的變動（stat → 差額），由宿主套用到金錢、糧草等真正的玩家資源。 */
+export type PlayerDelta = Record<string, number>;
+
+/** 只取 factionId 為 'player' 的效果，依 stat 加總（差額為 0 的略過）。 */
+export function playerDeltaOf(effects: readonly InteractionEffect[]): PlayerDelta {
+    const out: PlayerDelta = {};
+    for (const e of effects) {
+        if (e.factionId !== 'player' || e.delta === 0) continue;
+        out[e.stat] = (out[e.stat] ?? 0) + e.delta;
+    }
+    return out;
+}
+
 export interface ChoiceResult {
     table: FactionStatTable;
+    /** 要套用到玩家資源的差額（事件效果＋所選選項的玩家效果）。 */
+    playerDelta: PlayerDelta;
     lines: FloatLine[];
     /** 諸侯對這個選項的反應台詞（accept 或 reject）；沒有台詞檔時為 null。 */
     reaction: string | null;
@@ -253,11 +270,14 @@ export class LordInteractionController {
         const choice = this.options.find((c) => c.id === choiceId);
         const current = this.current;
         if (!choice || !current) return null;
-        this.table = applyEffects(this.table, choice.effects);
+        // 事件本身的效果與所選選項的效果一起套用（玩家資源由 playerDelta 交給宿主）。
+        const effects = [...(current.effects ?? []), ...choice.effects];
+        this.table = applyEffects(this.table, effects);
         const reaction = this.linePicker ? this.linePicker(current, choiceTone(choice)) : null;
         return {
             table: this.table,
-            lines: describeEffects(choice.effects, this.nameOf),
+            playerDelta: playerDeltaOf(effects),
+            lines: describeEffects(effects, this.nameOf),
             reaction,
             next: this.queue.advance(),
         };
