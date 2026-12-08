@@ -19,9 +19,10 @@ import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLi
 import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
 import { formatAftermathLines } from '../../core/systems/BattleAftermath';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
-import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from './BattleTimeScale';
+import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
+import { attachEnemyTurnNotices } from './EnemyTurnNotices';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { isUltCutinPlaying } from '../../ui/core/UltCutinOverlay';
 import { statusEffectFloatText, POISON_STATUS_ID } from '../shared/StatusEffectLabel';
@@ -89,6 +90,7 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
 import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
 import { ensureUltSfxConfig, getUltSfx, playUltSfx, ultSettleGate } from '../shared/UltSfx';
+import { bindBattleEventSfx } from '../shared/BattleEventSfx';
 import { planUltReleaseBeat } from '../shared/UltReleaseBeat';
 import { ATTACK_IMPACT_SEC } from '../shared/AttackShotStyle';
 import { attackStyleFor } from '../shared/AttackStyle';
@@ -105,6 +107,7 @@ import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUp
 import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
 import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
 import { FirstDefeatReinforcementOverlay, type FirstDefeatPresentCopy } from "./FirstDefeatReinforcementOverlay";
+import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
 import { enemyLastWordsOutcomeOf, pickEnemyLastWords, type EnemyLastWordsBook, type EnemyLastWordsOutcome } from '../../core/systems/EnemyLastWords';
 import { personalityTypeOf } from '../../core/mind/MindRules';
 import { EnemyLastWordsStage } from './EnemyLastWordsStage';
@@ -487,6 +490,19 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.RequestGeneralQuickView, this._onRequestGeneralQuickView.bind(this)),
       svc.event.on(EVENT_NAMES.UltimateSkillSelected,   this._onUltimateSkillSelected.bind(this)),
     );
+    // 戰中事件音效（PROG-2-11090）：依 data/battle-event-sfx 表為沒有聲音的既有事件照表播一聲
+    this.unsubs.push(bindBattleEventSfx(svc.event));
+
+    // 敵方回合看得懂（PROG-2-11101）：敵方增益寫進戰報、一般戰出兵路線提示
+    this.unsubs.push(...attachEnemyTurnNotices({
+      on: (event, handler) => svc.event.on(event, handler),
+      translate: hlTranslate,
+      unitOf: (id) => c.ctrl?.state.units.get(id),
+      isTutorialBattle: () => c.ctrl?.tutorialBattle === true,
+      appendLog: (line) => this.appendLog(line),
+      showToast: (text, sec) => c.deployRuntime?.showToast(text, sec, { key: 'enemy-lane' }),
+      showLanes: (lanes) => c.unitRenderer?.showEnemyLaneArrows?.(lanes),
+    }));
 
     // 節點事件：由 TurnFlowManager 回呼轉接
     bindNodeEvent(c.deployRuntime?.node, 'endTurn', externalHandlers.onEndTurn);
@@ -1829,7 +1845,8 @@ export class BattleUIBridge {
       };
       const overlay = new FirstDefeatReinforcementOverlay(this.scene.node);
       const player2 = new StoryPlayer();
-      player2.registerCue(FIRST_DEFEAT_CUE, { play: async () => { await overlay.play(copy); return null; } });
+      // 全屏演出占用登記簿：演出期間回合橫幅與提示條讓路；收尾（含拋錯）一律釋放
+      player2.registerCue(FIRST_DEFEAT_CUE, { play: async () => { await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => overlay.play(copy)); return null; } });
       await player2.play(res.result);
       return { title: t('ui.result.relief.title'), summary: t('ui.reinforce.final'), causeHeading: copy.hintHeading, causes: copy.hints };
     } catch (error) {
@@ -1849,10 +1866,11 @@ export class BattleUIBridge {
       });
       if (lines.length === 0) return;
       const i18n = services().i18n;
-      await new EnemyLastWordsStage(this.scene.node).play({
+      // 全屏演出占用登記簿（演出期間橫幅與提示讓路；點完或拋錯都會釋放）
+      await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => new EnemyLastWordsStage(this.scene.node).play({
         generalId: enemy.id, name: enemy.name, lines,
         skipLabel: i18n.t('battle.guide.skip'), tapLabel: i18n.t('ui.gacha.reveal.tap_continue'),
-      });
+      }));
     } catch (error) {
       UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 戰後敵將台詞略過', error);
     }

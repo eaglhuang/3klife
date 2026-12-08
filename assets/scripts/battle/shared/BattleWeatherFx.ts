@@ -530,13 +530,44 @@ export function isBlobOnScreen(p: BlobParticle, hw: number, hh: number): boolean
   return Math.abs(p.x) < hw + p.size / 2 && Math.abs(p.y) < hh + (p.size * 0.6) / 2;
 }
 
-/** 一步重繪的圖元數估算（Graphics 路徑段、填色、描邊與霧團節點），供降量前後對照與測試 */
-export interface WeatherDrawLoad { segments: number; fills: number; strokes: number; blobNodes: number; total: number }
+/** 一步重繪的成本估算（Graphics 路徑段與描邊、需更新的 Sprite 節點），供降量前後對照與測試 */
+export interface WeatherDrawLoad { segments: number; strokes: number; spriteNodes: number; total: number }
 export function weatherDrawLoad(spec: WeatherFxSpec): WeatherDrawLoad {
   const segments = spec.streaks?.count ?? 0;
-  const dots = spec.dots?.count ?? 0;
-  const fills = dots * (spec.dots?.halo ? 2 : 1);
   const strokes = (spec.streaks ? 3 : 0) + (spec.ripples?.count ?? 0);
-  const blobNodes = spec.blobs?.count ?? 0;
-  return { segments, fills, strokes, blobNodes, total: segments + fills + strokes + blobNodes };
+  const pool = weatherDotPoolNeed(spec);
+  const spriteNodes = (spec.blobs?.count ?? 0) + pool.dots + pool.halos;
+  return { segments, strokes, spriteNodes, total: segments + strokes + spriteNodes };
+}
+
+// ─── 小點 Sprite 化與節流（PROG-2 天氣效能）──────────────────────────────────────
+
+/** 預烘圓點貼圖邊長（像素）；四周各留 1 像素透明邊，避免取樣滲色 */
+export const WEATHER_DISC_TEX = 32;
+
+/** 小點與光暈各需要幾個池節點（數量已受 json limits 與減少動態規則限制） */
+export function weatherDotPoolNeed(spec: WeatherFxSpec): { dots: number; halos: number } {
+  const dots = spec.dots?.count ?? 0;
+  return { dots, halos: spec.dots?.halo ? dots : 0 };
+}
+
+/** 圓點貼圖像素 (x, y) 的透明度 0~255：實心圓、邊緣 1 像素漸變，觀感對齊原本 Graphics 的實心圓 */
+export function weatherDiscAlpha(x: number, y: number, size: number = WEATHER_DISC_TEX): number {
+  const c = (size - 1) / 2;
+  const radius = size / 2 - 1;
+  return Math.round(clamp01(radius + 0.5 - Math.hypot(x - c, y - c)) * 255);
+}
+
+/** 要畫出直徑 diameter 的圓，Sprite 節點邊長需把貼圖的透明邊算進去 */
+export function weatherDiscNodeSize(diameter: number, size: number = WEATHER_DISC_TEX): number {
+  return (diameter * size) / (size - 2);
+}
+
+/**
+ * 節流用的經過秒數：戰場 x2 等加速是把 director 的 dt 乘倍率（BattleTimeScale），
+ * 直接拿來比 30Hz 門檻會讓節流失效，所以加速時除回真實時間；減速與暫停（倍率 <= 1）維持原行為。
+ * 粒子位移仍用遊戲 dt，加速時天氣照樣變快。
+ */
+export function weatherThrottleDt(dt: number, timeScale: number): number {
+  return timeScale > 1 ? dt / timeScale : dt;
 }
