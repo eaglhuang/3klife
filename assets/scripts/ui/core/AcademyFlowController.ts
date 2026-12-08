@@ -9,8 +9,10 @@
  * （save.write／task.advance／rng.issueSeed，PROG-2-9215），本檔不認識 GameSession。
  *
  * 預留給後續卡的呼叫點：
- *   - deps.openInterrupt（PROG-2-9190）：第 12／24／36 回合打斷點彈窗；回傳 true 表示由彈窗接手，
- *     彈窗選完後呼叫 resolveInterrupt(optionId)；沒接手時這裡顯示占位畫面，按「以預設選項繼續」走第一個選項。
+ *   - deps.mountInterruptHost（PROG-2-9190）：第 12／24／36 回合打斷點的獨立彈窗宿主（AcademyInterruptView，
+ *     四種打斷共用一組節點）；選項鈕呼叫 selectInterruptOption、確認鈕呼叫 confirmInterrupt。沒掛宿主時
+ *     修業畫面顯示占位框，按「以預設選項繼續」走第一個選項。
+ *   - deps.onInheritDraw（PROG-2-9183）：期中／弱冠結算後，取結算前後快照呼叫 showAcademyInheritDraw。
  *   - deps.onGraduated（PROG-2-9191）：快照 graduated 時呼叫，由結業卡接手結算與清除學府紀錄。
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
@@ -55,6 +57,7 @@ import {
 } from './AcademyFlowView';
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
+import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -121,8 +124,12 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     isActive(): boolean;
     /** 狀態變動時通知宿主更新大廳入口（可選） */
     onChanged?(): void;
-    /** PROG-2-9190 接手打斷點彈窗；回傳 true 表示已接手 */
-    openInterrupt?(snapshot: Readonly<AcademyStateSnapshot>): boolean;
+    /** PROG-2-9190 打斷點彈窗宿主（學府打斷宿主，見 academy-interrupt-screen）；沒有時用修業畫面的占位框 */
+    mountInterruptHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 戰法顯示名（tactic-library，查無回 undefined）；打斷彈窗的戰法選項用 */
+    tacticName?(id: string): string | undefined;
+    /** PROG-2-9183：期中（12）、弱冠（24）打斷結算後呼叫，傳結算前後快照與先祖教官名 */
+    onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
 }
@@ -162,6 +169,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _settle: AcademySettleSummary | null = null;
     private _picked: number[] = [];
     private _busy = false;
+    /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
+    private _interruptHost: H | null = null;
+    /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
+    private _interruptPick: string | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -202,14 +213,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
             { buttonId: 'btnAcSkip', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); } },
             { buttonId: 'btnAcDecline', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); } },
-            { buttonId: 'btnAcEventA', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' }); } },
-            { buttonId: 'btnAcEventB', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:B' }); } },
+            { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
+            { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
             ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.act({ actionType: 'TRAIN', targetStat: key }); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
+        ];
+        const interruptBindings: AcademyButtonBinding[] = [
+            ...Array.from({ length: ACADEMY_INTERRUPT_OPTION_SLOTS }, (_, i) => ({ buttonId: `interruptOption${i}`, handler: () => this.selectInterruptOption(i) })),
+            { buttonId: 'interruptConfirm', handler: () => { void this.confirmInterrupt(); } },
         ];
         await this._hydrate();
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
+        if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
         this.closeAll();
     }
 
@@ -230,6 +246,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public closeAll(): void {
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
+        if (this._interruptHost) this._interruptHost.node.active = false;
     }
 
     // ── 入學 ────────────────────────────────────────────
@@ -539,12 +556,32 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host.node.active = true;
         this._deps.bringToFront(host);
         this._refreshSession();
-        this._notifyInterrupt();
+        this._refreshInterrupt();
     }
 
-    private _notifyInterrupt(): void {
+    /**
+     * 打斷彈窗：mode 為 interrupt 時顯示宿主並套用目前候選與已選項；其餘情況隱藏。
+     * 沒掛宿主時不做事，修業畫面的占位框（acInterruptBox）負責顯示。
+     */
+    private _refreshInterrupt(): void {
+        const host = this._interruptHost;
+        if (!host) return;
         const snap = this._snapshot();
-        if (this._mode === 'interrupt' && snap) this._deps.openInterrupt?.(snap);
+        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt) {
+            this._interruptPick = null;
+            host.node.active = false;
+            return;
+        }
+        if (this._interruptPick !== null && snap.interruptOptions.indexOf(this._interruptPick) < 0) this._interruptPick = null;
+        this._deps.apply(host, academyInterruptView({
+            kind: snap.pendingInterrupt,
+            options: snap.interruptOptions,
+            picked: this._interruptPick,
+            traitSeeds: snap.legacySupport?.traitSeeds ?? [],
+            tacticName: (id) => this._deps.tacticName?.(id),
+        }, this._lookup));
+        host.node.active = true;
+        this._deps.bringToFront(host);
     }
 
     private _refreshSession(): void {
@@ -553,7 +590,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         this._deps.apply(this._sessionHost, sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked,
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
         }, this._lookup));
     }
 
@@ -601,6 +638,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._notice = '';
             this._picked = [];
+            this._interruptPick = null;
+            this._reportInheritDraws(before.committed, next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';
@@ -620,10 +659,27 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _afterStep(): void {
         this._refreshSession();
+        // 先收起打斷彈窗（結業時不能讓它壓在結業結算彈窗下面）
+        this._refreshInterrupt();
         const snap = this._snapshot();
         if (!snap) return;
         if (this._mode === 'graduated') this._deps.onGraduated?.(snap);
-        else this._notifyInterrupt();
+    }
+
+    /**
+     * 先祖遺風開獎（PROG-2-9183）：這一步新產生第 12 或 24 回合的開獎紀錄時，呼叫一次 onInheritDraw。
+     * AUTO 模式的打斷由引擎代選，畫面也從這裡拿到結果。
+     */
+    private _reportInheritDraws(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        const seen = new Set((prev.ancestralInheritHistory ?? []).map((r) => r.turn));
+        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === 12 || r.turn === 24) && !seen.has(r.turn));
+        if (fresh) this._deps.onInheritDraw?.(prev, next, this._ancestorNameOf(next));
+    }
+
+    /** 先祖教官名：入學時記下的先祖 id 對上快照裡的教官；讀檔後先祖 id 不在記憶體，回 undefined（用預設稱呼） */
+    private _ancestorNameOf(snap: Readonly<AcademyStateSnapshot>): string | undefined {
+        if (this._ancestors.size === 0) return undefined;
+        return yingchuanStateOf(snap as AcademyStateSnapshot).mentors.find((m) => this._ancestors.has(m.generalId))?.name;
     }
 
     /**
@@ -655,12 +711,40 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._afterStep();
     }
 
-    /** 打斷點：沒有彈窗接手時，用第一個選項繼續；9190 彈窗選完後也呼叫這裡並帶入選項 */
+    /** A／B 按鈕：待處理的是季事件就結算打斷點（選 A 或 B），否則照潁川事件走 */
+    public async pickEventOption(option: 'A' | 'B'): Promise<void> {
+        const snap = this._snapshot();
+        if (snap?.pendingInterrupt === 'SEASON_EVENT') {
+            await this.resolveInterrupt(option);
+            return;
+        }
+        await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: `EVENT:${option}` });
+    }
+
+    /** 打斷點：沒有彈窗宿主時（占位框）用第一個選項繼續；帶 optionId 時照選項結算 */
     public async resolveInterrupt(optionId?: string): Promise<void> {
         const snap = this._snapshot();
         if (!snap || !snap.pendingInterrupt) return;
         const option = optionId ?? snap.interruptOptions[0];
         await this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option });
+    }
+
+    /** 打斷彈窗的選項鈕：只在期中／弱冠（選擇型）生效，點選後高亮，等確認鈕 */
+    public selectInterruptOption(index: number): void {
+        const snap = this._snapshot();
+        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || !isChoiceInterrupt(snap.pendingInterrupt)) return;
+        if (index < 0 || index >= ACADEMY_INTERRUPT_OPTION_SLOTS || index >= snap.interruptOptions.length) return;
+        this._interruptPick = snap.interruptOptions[index];
+        this._refreshInterrupt();
+    }
+
+    /** 打斷彈窗的確認鈕：選擇型要先有點選；單鍵型（共鳴見證、結業確認）直接送唯一選項 */
+    public async confirmInterrupt(): Promise<void> {
+        const snap = this._snapshot();
+        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt) return;
+        const option = isChoiceInterrupt(snap.pendingInterrupt) ? this._interruptPick : snap.interruptOptions[0];
+        if (!option) return;
+        await this.resolveInterrupt(option);
     }
 
     /** 暫離：結算中先確認紀錄（正常離開不算異常中斷），修業進度保留，大廳有入口可回來 */

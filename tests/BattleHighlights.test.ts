@@ -46,8 +46,13 @@ export function createBattleHighlightsSuite(): TestSuite {
         assert.isTrue(rows[1].value.includes('火計') && rows[1].value.includes('90'));
         assert.isTrue(rows[2].value.includes('130') && rows[2].value.includes('20'));
         assert.equals(0, buildBattleHighlights(new BattleHighlightTracker(), perf(0, 0, 0), 'victory', false, tr).length);
+        // 無傷害技能：最強技能整行隱藏，只剩首功與敗因，不列「沒有造成傷害的技能」
         const none = buildBattleHighlights(new BattleHighlightTracker(), perf(10, 5), 'defeat', false, tr);
-        assert.equals('敗因', none[2].key);
+        assert.equals(2, none.length);
+        assert.equals('首功', none[0].key);
+        assert.equals('敗因', none[1].key);
+        assert.isFalse(none.some((r) => r.key === '最強技能' || r.value.includes('沒有造成傷害的技能')));
+        assert.equals(1, buildBattleHighlights(new BattleHighlightTracker(), perf(10, 5), 'defeat', false, tr, true).length);
     });
 
     suite.test('勝敗原因分支：撤退、平手、勝（壓制／逆轉）、敗（接近／被壓制）', () => {

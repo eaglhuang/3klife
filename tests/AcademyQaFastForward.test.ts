@@ -69,7 +69,8 @@ export function createAcademyQaFastForwardSuite(): TestSuite {
         assert.equals(11, result.completedTurns);
         assert.equals(12, port.snap.currentTurn);
         assert.equals('MIDTERM', port.snap.pendingInterrupt);
-        assert.isTrue(port.acts.every((a) => a.actionType !== 'RESOLVE_INTERRUPT'), '到達目標前沒有解打斷點');
+        // 第 5 回合季事件會被快進自動選第一項；期中（第 12 回合）尚未解
+        assert.equals(1, port.acts.filter((a) => a.actionType === 'RESOLVE_INTERRUPT').length, '到達目標前只解了第 5 回合的季事件');
         assert.isTrue(result.steps < QA_ACADEMY_MAX_STEPS);
     });
 
@@ -78,7 +79,8 @@ export function createAcademyQaFastForwardSuite(): TestSuite {
         const result = await fastForwardAcademy(port, 23, YINGCHUAN_GIMMICK);
         assert.equals('target', result.stoppedBy);
         assert.equals('COMING_OF_AGE', port.snap.pendingInterrupt);
-        assert.equals(1, port.acts.filter((a) => a.actionType === 'RESOLVE_INTERRUPT').length);
+        // 期中（第 12 回合）、季事件（第 5、14、23 回合）各解一次
+        assert.equals(4, port.acts.filter((a) => a.actionType === 'RESOLVE_INTERRUPT').length);
     });
 
     suite.test('快進 36 回合：走完結業確認，回報 graduated', async () => {

@@ -25,6 +25,11 @@ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const CFG = DEFAULT_BATTLE_BOARD_VIEW;
 /** 2026-12-02 實測：1920x1080 下棋盤最遠頂點 y=270px、最下排格下角 y=1102px */
 const MEASURED = { top: 270 / 1080, bottom: 1102 / 1080 };
+/** 常見畫面比例（寬x高）；Main Camera 為垂直 FOV，歸一化範圍與解析度無關，像素換算只為驗證落點 */
+const RESOLUTIONS: Array<[number, number]> = [
+    [812, 375], [667, 375], [844, 390], [932, 430],
+    [1024, 768], [1280, 720], [1920, 1080], [2560, 1080],
+];
 
 export function createBattleBoardViewSuite(): TestSuite {
     const suite = new TestSuite('BattleBoardView (棋盤上移讓位 PROG-2-10567)');
@@ -110,6 +115,33 @@ export function createBattleBoardViewSuite(): TestSuite {
         const setup = read('assets/scripts/battle/views/BattleSceneSetup.ts');
         assert.contains(setup, 'BATTLE_BOARD_VIEW_PATH');
         assert.contains(setup, 'bg?.applyBoardView(t)');
+    });
+
+    suite.test('常見畫面比例：實測基準的縮放與落點都落在無 HUD 帶內（像素換算）、視口不變形', () => {
+        const t = computeBoardViewTransform(MEASURED, CFG);
+        for (const [w, h] of RESOLUTIONS) {
+            const label = `${w}x${h}`;
+            const topPx = mapBoardViewPoint(t, 0.5, MEASURED.top).y * h;
+            const bottomPx = mapBoardViewPoint(t, 0.5, MEASURED.bottom).y * h;
+            assert.isTrue(topPx >= CFG.topRatio * h - 1e-6, `${label} top=${topPx}`);
+            assert.isTrue(bottomPx <= CFG.bottomRatio * h + 1e-6, `${label} bottom=${bottomPx}`);
+            assert.isTrue(topPx >= 0 && bottomPx <= h, `${label} 超出畫面`);
+            assert.isTrue(t.scale > CFG.minScale, `${label} 未觸及 minScale 下限`);
+            const pxW = t.viewport.width * w;
+            const pxH = t.viewport.height * h;
+            assert.isTrue(Math.abs(pxW / pxH - w / h) < 1e-9, `${label} 視口長寬比變形`);
+        }
+    });
+
+    suite.test('minScale 下限邊界：棋盤範圍不超過 band/minScale 時仍完整落在無 HUD 帶內', () => {
+        const band = CFG.bottomRatio - CFG.topRatio;
+        const span = (band / CFG.minScale) * 0.999;
+        const bottom = 0.25 + span;
+        const t = computeBoardViewTransform({ top: 0.25, bottom }, CFG);
+        assert.isFalse(t.identity);
+        assert.isTrue(t.scale > CFG.minScale);
+        assert.isTrue(mapBoardViewPoint(t, 0.5, 0.25).y >= CFG.topRatio - 1e-6);
+        assert.isTrue(mapBoardViewPoint(t, 0.5, bottom).y <= CFG.bottomRatio + 1e-6);
     });
 
     return suite;

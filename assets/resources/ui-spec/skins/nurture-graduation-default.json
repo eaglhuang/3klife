@@ -9,6 +9,16 @@
       "color": "backgroundDeep",
       "alpha": 232
     },
+    "academy.interrupt.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 250
+    },
+    "academy.interrupt.card.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 255
+    },
     "nurture.graduation.row.bg": {
       "kind": "color-rect",
       "color": "backgroundDeep",

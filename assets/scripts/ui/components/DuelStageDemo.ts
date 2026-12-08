@@ -6,16 +6,16 @@
  * 結算走 startDuel：先扣 InteractionQuota 一次互動，再模擬；結果只顯示、不寫傷勢（傷勢由呼叫端經伺服器 API 寫）。
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
-import clipsJson from '../../../../../resources/data/q-motion-clips.json';
-import budgetJson from '../../../../../resources/data/q-anim-budget.json';
-import { QAnimManager } from '../../anim/QAnimManager';
-import type { QAnimBudget, QClipLibrary } from '../../anim/types';
-import { startDuel } from '../../../../core/life/duel/DuelInvite';
-import { DEFAULT_DUEL_CONFIG } from '../../../../core/life/duel/DuelSim';
-import type { DuelFighter, DuelMode, DuelResult } from '../../../../core/life/duel/DuelTypes';
-import { services } from '../../../../core/managers/ServiceLoader';
-import { InteractionQuota } from '../../../../ui/life/InteractionQuota';
-import { DuelStageView } from './DuelStageView';
+import clipsJson from '../../../resources/data/q-motion-clips.json';
+import budgetJson from '../../../resources/data/q-anim-budget.json';
+import { QAnimManager } from '../../shared/presentation/anim/QAnimManager';
+import type { QAnimBudget, QClipLibrary } from '../../shared/presentation/anim/types';
+import { startDuel } from '../../core/life/duel/DuelInvite';
+import { DEFAULT_DUEL_CONFIG } from '../../core/life/duel/DuelSim';
+import type { DuelFighter, DuelMode, DuelResult } from '../../shared/presentation/duel/DuelTypes';
+import { services } from '../../core/managers/ServiceLoader';
+import { InteractionQuota } from '../../core/life/InteractionQuota';
+import { DuelStageView } from '../../shared/presentation/duel/cocos/DuelStageView';
 
 const { ccclass, property } = _decorator;
 

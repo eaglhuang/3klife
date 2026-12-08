@@ -27,9 +27,10 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { SolidBackground } from './SolidBackground';
 import { isVitalityBarGrayed, vitalityBarRatio } from '../../core/systems/VitalityBarView';
-import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio } from '../../core/systems/FortressBarView';
+import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio, fortressSharePercentText } from '../../core/systems/FortressBarView';
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { BattleButtonStyle } from './BattleButtonStyle';
+import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
 import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
 import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
 import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
@@ -38,8 +39,13 @@ const { ccclass } = _decorator;
 const VITALITY_BAR_HEIGHT = 6;
 const VITALITY_BAR_GAP = 4;
 const VITALITY_FILL_COLOR = new Color(240, 200, 60, 255);
+/** 退出鈕離開設定鈕的水平間距（像素，PROG-2-10878） */
+const EXIT_NUDGE_GAP_PX = 28;
 /** 我軍陣地血條為藍色（doc_ui_0001 §2.1）；敵軍維持紅色 */
 const PLAYER_FORTRESS_FILL_COLOR = new Color(70, 150, 255, 255);
+/** 頂列陣地兵力條：我軍藍灰（textSteelDark #7A8899）、敵軍暗紅（primary #B22222），低於資源條的飽和度（backlog 11） */
+const FORTRESS_ALLY_FILL_COLOR = new Color(122, 136, 153, 255);
+const FORTRESS_ENEMY_FILL_COLOR = new Color(178, 34, 34, 255);
 /** 陣地條底色（執行期建立的 PlayerFortressBar／EnemyFortressBar 共用） */
 const FORTRESS_TRACK_COLOR = new Color(18, 18, 26, 235);
 /** 陣地條金邊（與 HUD 面板同一金色） */
@@ -64,6 +70,8 @@ export class BattleHUDComposite extends CompositePanel {
     private _isMounted = false;
     private _settings: BattleSettingsComposite | null = null;
     private _chargeLabel: Label | null = null;
+    /** 退出鈕位移的基準記錄（節點 + 基準 X），供 nudgeExitX 冪等計算（PROG-2-10878） */
+    private _exitNudge: { node: Node; state: ExitNudgeState } | null = null;
     private _spFill: Node | null = null;
     private _spReadyLabel: Label | null = null;
     private _buildCompleted = false;
@@ -117,6 +125,7 @@ export class BattleHUDComposite extends CompositePanel {
     private _playerFortressBarLabel: Label | null = null;
     private _enemyFortressBarLabel: Label | null = null;
     private _enemyFortressFill:   Node   | null = null;
+    private _enemyPortraitNode:   Node   | null = null;
     private _playerFortressTotalW = 691;
     private _enemyFortressTotalW  = 691;
     // 頂部長條顯示城寨（陣地）血量，頭像旁標籤顯示主將血量（doc_ui_0001 §2.1，PROG-2-1889）
@@ -203,9 +212,19 @@ export class BattleHUDComposite extends CompositePanel {
         if (exitNode) {
             const own = exitNode.getComponent(Label);
             if (own) own.string = '';
+            // 退出鈕改低飽和的次要色（不再用偏紅邊的 danger），降低與設定鈕誤觸的刺激感（PROG-2-10878）
             BattleButtonStyle.attach(exitNode, {
-                variant: 'danger', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
+                variant: 'secondary', icon: 'exit', iconLayout: 'top', captionKey: 'battle.hud.fn.exit', fontSize: 22, bold: true, insetX: 4, insetY: 6,
             });
+            // 設定與退出拉開間距：沿同一父節點的水平方向，退出往遠離設定的那一側推開（PROG-2-10878）。
+            // 以第一次記錄的基準 X 計算（nudgeExitX 冪等），重入 _onAfterBuildReady 不會累加位移。
+            const settingsNode = binder.getNode('BattleHudScreen_div_142');
+            if (settingsNode && settingsNode.parent === exitNode.parent) {
+                const prev = this._exitNudge?.node === exitNode ? this._exitNudge.state : null;
+                const nudged = nudgeExitX(prev, exitNode.position.x, settingsNode.position.x, EXIT_NUDGE_GAP_PX);
+                this._exitNudge = { node: exitNode, state: nudged.state };
+                exitNode.setPosition(nudged.x, exitNode.position.y, exitNode.position.z);
+            }
         }
         this._chargeLabel = binder.getLabel('BattleHudScreen_div_121');
         this._spReadyLabel = binder.getLabel('BattleHudScreen_div_129');
@@ -238,7 +257,8 @@ export class BattleHUDComposite extends CompositePanel {
         this._playerFortressLabel = binder.getLabel('PlayerFortressLabel');
         this._enemyFortressLabel  = binder.getLabel('EnemyFortressLabel');
         this._battleArt.bindPortrait('player', binder.getNode('PlayerPortrait'));
-        this._battleArt.bindPortrait('enemy', binder.getNode('EnemyPortrait'));
+        this._enemyPortraitNode = binder.getNode('EnemyPortrait');
+        this._battleArt.bindPortrait('enemy', this._enemyPortraitNode);
     }
 
     /**
@@ -249,8 +269,8 @@ export class BattleHUDComposite extends CompositePanel {
      */
     protected override onBuildComplete(rootNode: Node): void {
         this._ensureFortressBars(rootNode);
-        this._playerFortressFill = this._ensureBarFill(rootNode, 'PlayerFortressBar', PLAYER_FORTRESS_FILL_COLOR);
-        this._enemyFortressFill  = this._ensureBarFill(rootNode, 'EnemyFortressBar',  Color.RED);
+        this._playerFortressFill = this._ensureBarFill(rootNode, 'PlayerFortressBar', FORTRESS_ALLY_FILL_COLOR);
+        this._enemyFortressFill  = this._ensureBarFill(rootNode, 'EnemyFortressBar',  FORTRESS_ENEMY_FILL_COLOR);
 
         const playerBarTf = rootNode.getChildByPath('PlayerFortressBar')?.getComponent(UITransform);
         const enemyBarTf  = rootNode.getChildByPath('EnemyFortressBar')?.getComponent(UITransform);
@@ -319,6 +339,8 @@ export class BattleHUDComposite extends CompositePanel {
         if (faction === Faction.Player) this._playerFortressHp = hp;
         else                            this._enemyFortressHp  = hp;
         this._renderFortress(faction);
+        // 我方佔比依雙方血量計算，敵方血量變動時我方標籤也要重繪
+        if (faction === Faction.Enemy) this._renderFortress(Faction.Player);
         if (faction === Faction.Player) this._renderDefenseFortressBar(dropped);
     }
 
@@ -397,6 +419,7 @@ export class BattleHUDComposite extends CompositePanel {
     /** SP bar 目前未使用，保留介面相容性 */
     public get playerSpBarNode(): Node | null { return null; }
     public get enemySpBarNode():  Node | null { return null; }
+    public get enemyPortraitNode(): Node | null { return this._enemyPortraitNode; }
 
     /**
      * 等待 HUD 建構完成的 Promise。
@@ -523,7 +546,7 @@ export class BattleHUDComposite extends CompositePanel {
             node.addChild(text);
             text.addComponent(UITransform).setContentSize(L.barWidth - 16, L.barHeight);
             const label = text.addComponent(Label);
-            label.fontSize = 18;
+            label.fontSize = 14;
             label.lineHeight = L.barHeight;
             label.isBold = true;
             label.horizontalAlign = Label.HorizontalAlign.CENTER;
@@ -533,8 +556,8 @@ export class BattleHUDComposite extends CompositePanel {
             label.outlineWidth = 2;
             return label;
         };
-        this._playerFortressBarLabel = build('PlayerFortressBar', 'left', PLAYER_FORTRESS_FILL_COLOR);
-        this._enemyFortressBarLabel = build('EnemyFortressBar', 'right', Color.RED);
+        this._playerFortressBarLabel = build('PlayerFortressBar', 'left', FORTRESS_ALLY_FILL_COLOR);
+        this._enemyFortressBarLabel = build('EnemyFortressBar', 'right', FORTRESS_ENEMY_FILL_COLOR);
     }
 
     private _ensureVitalityBar(root: Node): void {
@@ -914,7 +937,11 @@ export class BattleHUDComposite extends CompositePanel {
         const hp = isPlayer ? this._playerFortressHp : this._enemyFortressHp;
         this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
         const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
-        if (label) label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
+        if (label) {
+            const base = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
+            // 我方標籤尾端附上我方佔比（我方／(我方+敵方)），敵方標籤不變
+            label.string = isPlayer ? `${base}  ${fortressSharePercentText(this._playerFortressHp, this._enemyFortressHp)}` : base;
+        }
     }
 
     private _setBarFillRatio(fillNode: Node | null, totalW: number, ratio: number): void {

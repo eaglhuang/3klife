@@ -5,7 +5,8 @@
  * 一場戰鬥一個實例（由 BattleUIBridge 持有），所以「同一武將第二次施放走縮短重播」自然以單場為界。
  * 規則：
  *   - 武將有專屬分鏡（data/ult-cutin/index.json 有列名、設定與分鏡圖可載入）→ 播專屬分鏡。
- *   - 沒列名、設定缺檔、分鏡圖都沒匯入 → 改播「暫代圖 待替換」（PROG-2-9352），並登記到暫代圖清單。
+ *   - 沒列名、設定缺檔、分鏡圖都沒匯入 → 改播暫代演出（PROG-2-9352）：用該武將既有半身像斜切入場，
+ *     沒有半身像就退成剪影底板（PROG-2-10880）；玩家畫面不顯示「待替換」字樣，開發用的登記清單與 log 照舊。
  *   - 連續多個奧義依序播，不重疊。
  *   - 載入拖太久（逾時）就當沒有專屬分鏡；整段演出另有真實時間硬上限，到點強制收掉疊層、恢復戰場，不讓回合流程卡住。
  *
@@ -13,18 +14,20 @@
  */
 import { SpriteFrame, Texture2D, type Node } from 'cc';
 import type { CutinConfig } from '../../shared/cutin/cutinCore';
+import { bustCandidates } from '../../core/systems/GeneralArtPaths';
 import {
   CUTIN_HARD_TIMEOUT_MS, CUTIN_INDEX_PATH, CUTIN_LOAD_TIMEOUT_MS, CutinReplayTracker, PLACEHOLDER_CUTIN_ENABLED,
-  PLACEHOLDER_CUTIN_IMAGE_KEY, buildPlaceholderCutinConfig, cutinConfigPath, cutinImagePath, cutinIndexHas,
+  PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, buildPlaceholderCutinConfig, cutinConfigPath, cutinFileKey, cutinImagePath, cutinIndexHas,
   placeholderCutinRegistry, resolveCutinSfxClip,
   type CutinIndex,
 } from '../../shared/cutin/cutinSupport';
 import { abortAllUltCutins, playUltCutin, type CutinCuePlayer, type UltCutinOutcome, type UltCutinPlayArgs } from '../../ui/core/UltCutinOverlay';
-import { setBattlePaused } from './BattleTimeScale';
+import { setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { getBattleUiFeedback } from '../shared/BattleUiFeedback';
+import { ensureUltSfxConfig, playUltCutinCue, withUltCutinSfx } from '../shared/UltSfx';
 
 /** 播放時的額外資訊：暫代圖要用的武將名與奧義名（專屬 cut-in 用自己的設定檔，不看這個） */
 export interface UltCutinPlayOptions {
@@ -51,12 +54,36 @@ export interface UltCutinDirectorDeps {
 /** 暫代圖底色：深紫灰，與戰場區隔、不會被誤認成正式美術 */
 const PLACEHOLDER_RGBA: readonly [number, number, number, number] = [58, 36, 92, 255];
 
-function makeSolidFrame(): SpriteFrame | null {
+/** 剪影的既有 fallback 資源（全遊戲共用的人形剪影佔位圖）：沒有半身像時先用它 */
+export const SILHOUETTE_FALLBACK_PATH = 'sprites/battle/portrait_player_placeholder';
+
+const SIL_W = 48;
+const SIL_H = 64;
+const SIL_FIGURE: readonly [number, number, number, number] = [20, 12, 36, 255];
+const SIL_RIM: readonly [number, number, number, number] = [150, 120, 200, 255];
+
+/** 程式繪製的人形剪影（頭＋頸＋肩背）的內部判定 */
+function silhouetteInside(x: number, y: number): boolean {
+  const dx = x - SIL_W / 2;
+  if (dx * dx + (y - 21) * (y - 21) <= 11 * 11) return true; // 頭
+  if (y >= 30 && y < 36) return Math.abs(dx) <= 5; // 頸
+  if (y >= 36 && y < SIL_H) return Math.abs(dx) <= 17 - (y - 36) * 0.2; // 肩背
+  return false;
+}
+
+/** 剪影底板（PROG-2-10880）：既有剪影資源也載不到時的最後退路；3:4 直式，版面與半身像相同，輪廓有淡紫描邊 */
+function makeSilhouetteFrame(): SpriteFrame | null {
   try {
     const texture = new Texture2D();
-    texture.reset({ width: 2, height: 2, format: Texture2D.PixelFormat.RGBA8888 });
-    const data = new Uint8Array(2 * 2 * 4);
-    for (let i = 0; i < 4; i++) data.set(PLACEHOLDER_RGBA, i * 4);
+    texture.reset({ width: SIL_W, height: SIL_H, format: Texture2D.PixelFormat.RGBA8888 });
+    const data = new Uint8Array(SIL_W * SIL_H * 4);
+    for (let y = 0; y < SIL_H; y++) {
+      for (let x = 0; x < SIL_W; x++) {
+        const inside = silhouetteInside(x, y);
+        const edge = inside && !(silhouetteInside(x - 1, y) && silhouetteInside(x + 1, y) && silhouetteInside(x, y - 1) && silhouetteInside(x, y + 1));
+        data.set(edge ? SIL_RIM : inside ? SIL_FIGURE : PLACEHOLDER_RGBA, (y * SIL_W + x) * 4);
+      }
+    }
     texture.uploadData(data);
     const frame = new SpriteFrame();
     frame.texture = texture;
@@ -73,9 +100,13 @@ export class UltCutinDirector {
   /** imageKey → 已載入的圖；null 代表試過、沒有這張（不再重試） */
   private readonly frames = new Map<string, SpriteFrame | null>();
   private readonly frameLoads = new Map<string, Promise<void>>();
+  /** 武將 id → 半身像（沒有則 null）；暫代演出用，試過一次就記住 */
+  private readonly busts = new Map<string, Promise<SpriteFrame | null>>();
   private readonly tracker = new CutinReplayTracker();
   private chain: Promise<unknown> = Promise.resolve();
   private placeholderFrame: SpriteFrame | null | undefined;
+  /** 既有剪影 fallback 資源的載入結果（只試一次，之後共用） */
+  private silhouette: Promise<SpriteFrame | null> | null = null;
 
   constructor(private readonly deps: UltCutinDirectorDeps = {}) {}
 
@@ -143,6 +174,7 @@ export class UltCutinDirector {
     const config = await awaitWithTimeout<CutinConfig | null>(this.ensureLoaded(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
       { label: `ult-cutin:load:${generalId}`, warn: (m) => this.warn(m) });
     if (token.cancelled || !parent.isValid) return 'unplayable';
+    await ensureUltSfxConfig(); // PROG-2-11008：斜切／名牌／收尾音效表（失敗用預設）
     const mode = this.tracker.consume(generalId);
     const play = this.deps.play ?? playUltCutin;
     const setPaused = this.deps.setPaused ?? setBattlePaused;
@@ -150,7 +182,7 @@ export class UltCutinDirector {
 
     if (config) {
       const outcome = await play({
-        parent, config, mode,
+        parent, config: withUltCutinSfx(config), mode,
         frames: (key) => this.frames.get(key) ?? null,
         playCue,
         onPauseRequest: () => setPaused(true),
@@ -161,15 +193,22 @@ export class UltCutinDirector {
     }
     if (!PLACEHOLDER_CUTIN_ENABLED || token.cancelled || !parent.isValid) return 'unplayable';
 
-    const frame = this.getPlaceholderFrame();
+    // 半身像優先（PROG-2-10880）：沒有就退成剪影底板；載入同樣有時限，逾時當沒有
+    const bust = await awaitWithTimeout<SpriteFrame | null>(this.ensureBust(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
+      { label: `ult-cutin:bust:${generalId}`, warn: (m) => this.warn(m) });
+    if (token.cancelled || !parent.isValid) return 'unplayable';
+    const silhouette = bust ? null : await this.ensureSilhouette();
+    if (token.cancelled || !parent.isValid) return 'unplayable';
+    const frame = bust ?? silhouette ?? this.getPlaceholderFrame();
     if (!frame) return 'unplayable';
     const name = opts.generalName?.trim() || generalId;
     if (placeholderCutinRegistry.note(generalId, name)) {
-      this.warn(`[UltCutin] 暫代圖：${name}（${generalId}）還沒有專屬奧義分鏡圖，先用「暫代圖 待替換」，請補圖＋設定並加進 data/ult-cutin/index.json`);
+      // 開發用警告（玩家看不到）：提醒補專屬分鏡圖
+      this.warn(`[UltCutin] 暫代演出：${name}（${generalId}）還沒有專屬奧義分鏡圖（${PLACEHOLDER_CUTIN_TEXT}），請補圖＋設定並加進 data/ult-cutin/index.json；半身像：${bust ? '有' : '無，用剪影底板'}`);
     }
     return play({
       parent,
-      config: buildPlaceholderCutinConfig(generalId, name, opts.skillName),
+      config: withUltCutinSfx(buildPlaceholderCutinConfig(generalId, name, opts.skillName)),
       mode,
       frames: (key) => (key === PLACEHOLDER_CUTIN_IMAGE_KEY ? frame : null),
       // PROG-2-9731：暫代分鏡以前傳 () => undefined，整段 1.6 秒無聲（9435 補的 whoosh／roar 設定從沒被播出來）。
@@ -182,9 +221,42 @@ export class UltCutinDirector {
     });
   }
 
+  /** 半身像：沿用既有立繪資源的候選路徑（GeneralArtPaths），依序試；全部失敗回 null，不丟例外 */
+  private ensureBust(generalId: string): Promise<SpriteFrame | null> {
+    const key = cutinFileKey(generalId);
+    const cached = this.busts.get(key);
+    if (cached) return cached;
+    const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
+    const loading = (async (): Promise<SpriteFrame | null> => {
+      for (const path of bustCandidates(generalId)) {
+        try {
+          const frame = await loadFrame(path);
+          if (frame) return frame;
+        } catch {
+          // 這個候選不存在或載入失敗：試下一個
+        }
+      }
+      return null;
+    })();
+    this.busts.set(key, loading);
+    return loading;
+  }
+
+  /** 沒有半身像時的剪影：先用既有 fallback 資源；載不到回 null（呼叫端改用程式繪製的剪影） */
+  private ensureSilhouette(): Promise<SpriteFrame | null> {
+    if (!this.silhouette) {
+      const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
+      this.silhouette = loadFrame(SILHOUETTE_FALLBACK_PATH).then(
+        (frame) => frame ?? null,
+        () => null,
+      );
+    }
+    return this.silhouette;
+  }
+
   private getPlaceholderFrame(): SpriteFrame | null {
     if (this.placeholderFrame === undefined) {
-      this.placeholderFrame = (this.deps.makePlaceholderFrame ?? makeSolidFrame)();
+      this.placeholderFrame = (this.deps.makePlaceholderFrame ?? makeSilhouetteFrame)();
     }
     return this.placeholderFrame;
   }
@@ -249,7 +321,7 @@ export class UltCutinDirector {
 /** 預設音效播放：音效與語音各自一個 key，缺檔由 AudioSystem 記一行 log，畫面照播 */
 const defaultCuePlayer: CutinCuePlayer = (kind, key) => {
   try {
-    services().audio.playSfx(kind === 'sfx' ? resolveCutinSfxClip(key) : key);
+    playUltCutinCue(kind, kind === 'sfx' ? resolveCutinSfxClip(key) : key, (clip, volume) => services().audio.playSfx(clip, volume));
   } catch {
     // 音效系統還沒就緒（例如預覽模式）：靜音略過
   }

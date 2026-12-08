@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-06
+> 生成日期: 2026-12-07
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 18/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -86,3 +86,50 @@
 | `doc_task_3753` | docs/agent-briefs/tasks/PROG/PROG-2-10807.md | [PROG-2-10807] 戰場兵種詳情面板部署後自動收合 |
 | `doc_task_3754` | docs/agent-briefs/tasks/PROG/PROG-2-10809.md | [PROG-2-10809] 奧義選單 SP 不足時選項仍可點（戰場修缺陷 12/06） |
 | `doc_task_3755` | docs/agent-briefs/tasks/PROG/PROG-2-10740.md | [PROG-2-10740] 手機橫式 812x375 戰鬥傷害跳字放大至可讀 |
+| `doc_task_3756` | docs/agent-briefs/tasks/PROG/PROG-2-10761.md | [PROG-2-10761] 戰場小螢幕（812x375）手機觸控熱區：不改外觀，擴大不重疊判定區 |
+| `doc_task_3757` | docs/agent-briefs/tasks/PROG/PROG-2-10797.md | [PROG-2-10797] 智謀條縮窄，避免蓋住敵方騎馬武將名牌 |
+| `doc_task_3759` | docs/tasks/PROG-2-10820_task.md | PROG-2-10820 王異高品質四件組立繪補全 |
+| `doc_task_3760` | docs/agent-briefs/tasks/PROG/PROG-2-10820.md | [PROG-2-10820] 王異高品質四件組立繪補全 |
+| `doc_task_3763` | docs/agent-briefs/tasks/PROG/PROG-2-10812.md | [PROG-2-10812] 結束回合被擋的回饋補強（我方全滅） |
+| `doc_task_3766` | docs/agent-briefs/tasks/PROG/PROG-2-10828.md | [PROG-2-10828] 戰場 UI 小修：軍勢歸零紅字與出陣鎖定單行 |
+| `doc_task_3767` | docs/tasks/PROG-2-10826_task.md | PROG-2-10826 戰報回合行英文仍是中文改走 i18n |
+| `doc_task_3770` | docs/agent-briefs/tasks/PROG/PROG-2-10842.md | [PROG-2-10842] 戰場智謀條移到計謀鈕上方，與計謀點數成組 |
+| `doc_task_3772` | docs/agent-briefs/tasks/PROG/PROG-2-10829.md | [PROG-2-10829] 奧義 cut-in 收尾爆光放大蓋滿全螢幕 |
+| `doc_task_3773` | docs/agent-briefs/tasks/PROG/PROG-2-10839.md | [PROG-2-10839] 敵方地形適性提示改為名牌小標 |
+| `doc_task_3774` | docs/tasks/PROG-2-10827_task.md | PROG-2-10827 結算戰報無傷害技能時隱藏「最強技能」列 |
+| `doc_task_3775` | docs/agent-briefs/tasks/PROG/PROG-2-10777.md | PROG-2-10777 - 戰場出陣放置模式提示 |
+| `doc_task_3791` | docs/agent-briefs/tasks/PROG/PROG-2-10862.md | [PROG-2-10862] 戰場 812x375 操作鈕熱區續補：側欄補高、EndTurn／計謀幾何上限盤點 |
+| `doc_task_3797` | docs/agent-briefs/tasks/PROG/PROG-2-10860.md | [PROG-2-10860] 結算戰報重點留白收縮＋主將底排環境字放大 |
+| `doc_task_3800` | docs/agent-briefs/tasks/PROG/PROG-2-10912.md | [PROG-2-10912] 修 IterableSpreadGuard cutinSupport 展開違規 |
+| `doc_task_3830` | docs/agent-briefs/tasks/PROG/PROG-2-10880.md | [PROG-2-10880] 奧義 cut-in 暫代狀態改用半身像與速度線，去除玩家可見的「待替換」字樣 |
+| `doc_task_3831` | docs/agent-briefs/tasks/PROG/PROG-2-10864.md | [PROG-2-10864] 孫尚香虎符 id 不一致（梟姬符） |
+| `doc_task_3833` | docs/agent-briefs/tasks/PROG/PROG-2-10881.md | [PROG-2-10881] 戰場左側虎符卡列正式 UI 面板 |
+| `doc_task_3836` | docs/agent-briefs/tasks/PROG/PROG-2-10878.md | [PROG-2-10878] 戰場操作流與誤觸：奧義就緒光環、結束回合二次確認、頂列間距 |
+| `doc_task_3839` | docs/agent-briefs/tasks/PROG/PROG-2-10874.md | [PROG-2-10874] 戰場天氣視覺補強 |
+| `doc_task_3842` | docs/agent-briefs/tasks/PROG/PROG-2-10875.md | [PROG-2-10875] 部署落地缺格面反饋：落地圈、格面下沉、地形碎屑、整陣微震 |
+| `doc_task_3846` | docs/agent-briefs/tasks/PROG/PROG-2-10905.md | [PROG-2-10905] 教學浮窗體積與風格、與提示橫幅同框（UX backlog 第 15 項） |
+| `doc_task_3850` | docs/agent-briefs/tasks/PROG/PROG-2-10910.md | [PROG-2-10910] 普攻與受擊依兵種拉開命中形狀辨識度 |
+| `doc_task_3851` | docs/agent-briefs/tasks/PROG/PROG-2-10856.md | [PROG-2-10856] 學府期中考評彈窗底下畫面透出，修復遮罩（QA 12/06） |
+| `doc_task_3852` | docs/agent-briefs/tasks/PROG/PROG-2-10907.md | [PROG-2-10907] 奧義 cut-in 結束後補頓幀與鏡頭銜接 |
+| `doc_task_3855` | docs/agent-briefs/tasks/PROG/PROG-2-10886.md | [PROG-2-10886] 名將專屬殼戰法前 5 條落地 |
+| `doc_task_3857` | docs/tasks/PROG-2-10889_task.md | PROG-2-10889 擊殺時 SP 飛入 |
+| `doc_task_3860` | docs/agent-briefs/tasks/PROG/PROG-2-10893.md | PROG-2-10893 虎符舊 id 存檔別名遷移 |
+| `doc_task_3862` | docs/agent-briefs/tasks/PROG/PROG-2-10774.md | [PROG-2-10774] 戰場畫面寫死中文 i18n 第一批（單挑彈窗、頭頂標籤、狀態與擋下飄字） |
+| `doc_task_3863` | docs/agent-briefs/tasks/PROG/PROG-2-10786.md | [PROG-2-10786] 戰場畫面寫死中文 i18n 第二批（回合／教學／背景／場景戰法／兵種） |
+| `doc_task_3872` | docs/agent-briefs/tasks/PROG/PROG-2-10965.md | [PROG-2-10965] 修 UltCutinSupport 測試誤判：疊層殘留未用的暫代字樣 import |
+| `doc_task_3877` | docs/agent-briefs/tasks/PROG/PROG-2-10919.md | [PROG-2-10919] 戰場底排空槽收合（backlog 13） |
+| `doc_task_3887` | docs/agent-briefs/tasks/PROG/PROG-2-10927.md | [PROG-2-10927] 出陣放置模式按 Esc 離開 |
+| `doc_task_3890` | docs/agent-briefs/tasks/PROG/PROG-2-10971.md | [PROG-2-10971] 結束回合確認提示改位避開計謀／出陣／奧義按鈕（整合驗收 integ-1207b (d)） |
+| `doc_task_3892` | docs/agent-briefs/tasks/PROG/PROG-2-10972.md | [PROG-2-10972] Iterable 展開降級風險盤點：Set/Map 展開改 Array.from，IterableSpreadGuard 擴充型別感知 |
+| `doc_task_3894` | docs/agent-briefs/tasks/PROG/PROG-2-10978.md | [PROG-2-10978] 密集小隊站位收縮與鄰近降為 2 人 |
+| `doc_task_3896` | docs/agent-briefs/tasks/PROG/PROG-2-10942.md | [PROG-2-10942] 戰場敵方奧義預告圈（telegraph） |
+| `doc_task_3898` | docs/tasks/PROG-2-10891_task.md | PROG-2-10891 名將專屬殼戰法 6～10 條落地 |
+| `doc_task_3906` | docs/agent-briefs/tasks/PROG/PROG-2-10926.md | [PROG-2-10926] 格子 buff 踏入回饋（光環＋噴色粒子＋倍數跳動） |
+| `doc_task_3907` | docs/agent-briefs/tasks/PROG/PROG-2-11008.md | [PROG-2-11008] 奧義演出音效掛點盤點與補線（資料表驅動） |
+| `doc_task_3908` | docs/agent-briefs/tasks/PROG/PROG-2-11007.md | [PROG-2-11007] 虎符卡七階外框補齊：彩階漸層描邊＋qaTally=mixed 輪播七階 |
+| `doc_task_3909` | docs/agent-briefs/tasks/PROG/PROG-2-11010.md | [PROG-2-11010] 天氣粒子每幀重繪降成本 |
+| `doc_task_3910` | docs/tasks/PROG-2-11011_task.md | PROG-2-11011 戰場設定面板新增「減少動態」開關 |
+| `doc_task_3911` | docs/agent-briefs/tasks/PROG/PROG-2-11029.md | [PROG-2-11029] 戰場延後事件改走暫停感知排程器 |
+| `doc_task_3916` | docs/agent-briefs/tasks/PROG/PROG-2-11042.md | [PROG-2-11042] 戰場設定面板按鈕實高 ≥48 CSS px（812x375） |
+| `doc_task_3922` | docs/agent-briefs/tasks/PROG/PROG-2-11034.md | [PROG-2-11034] 奧義 cut-in 入場白閃降到約 30% 並改柔和 |
+| `doc_task_3923` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |

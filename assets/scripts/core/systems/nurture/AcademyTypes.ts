@@ -10,6 +10,8 @@
  */
 
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
+import type { AcademyFatigueState } from './AcademyFatigue';
+import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -54,7 +56,7 @@ export const ACADEMY_STAT_BIAS_PCT: Record<AcademyId, Partial<AcademyStats>> = {
 
 export type AcademyPhase = 'FOUNDATION' | 'MASTERY' | 'CULMINATION';
 
-export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION';
+export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | 'GRADUATION' | 'SEASON_EVENT';
 
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
@@ -109,6 +111,18 @@ export interface AcademyStateSnapshot {
     pendingAptitudeBoosts?: string[];
     /** 最近一次訓練的教官現身效果；休息或尚未訓練為 null（PROG-2-10496；舊快照缺值視同 null） */
     lastTrainMentorEffect?: AcademyMentorTrainEffect | null;
+    /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
+    mood?: number;
+    /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
+    seasonEventsDrawn?: number[];
+    /** 待處理的季隨機事件 id（SEASON_EVENT 打斷點時有值） */
+    seasonEventPending?: string | null;
+    /** 已發生過的季隨機事件 id，同一件不重複抽 */
+    seasonEventDoneIds?: string[];
+    /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
+    academyPoints?: AcademySkillPointLedger;
+    /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
+    academyFatigue?: AcademyFatigueState;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
@@ -174,7 +188,8 @@ export interface IAcademyGimmickHandler {
     readonly academyId: AcademyId;
     initGimmickState(seedHex: string): Record<string, unknown>;
     onTurnStart(state: AcademyStateSnapshot, rng: IDeterministicRng): void;
-    onTrain(state: AcademyStateSnapshot, targetStat: AcademyStatKey, rng: IDeterministicRng): AcademyTrainResult;
+    /** baseEnergyCost：引擎擲骰得到的基礎精力消耗（規格 §27，15～25）；直接呼叫外掛時可省略 */
+    onTrain(state: AcademyStateSnapshot, targetStat: AcademyStatKey, rng: IDeterministicRng, baseEnergyCost?: number): AcademyTrainResult;
     onTurnEnd(state: AcademyStateSnapshot, rng: IDeterministicRng): void;
     /** 弱冠禮三選一的候選戰法（未提供則用通用候選） */
     comingOfAgeOptions?(state: AcademyStateSnapshot, rng: IDeterministicRng): string[];
@@ -195,8 +210,8 @@ export function academyPhaseOf(turn: number): AcademyPhase {
 }
 
 /** 該回合開始前要觸發的固定打斷點 */
-export function scheduledInterruptAt(turn: number): AcademyInterruptKind | null {
-    if (turn === 12) return 'MIDTERM';
+export function scheduledInterruptAt(turn: number, midtermTurn = 12): AcademyInterruptKind | null {
+    if (turn === midtermTurn) return 'MIDTERM';
     if (turn === 24) return 'COMING_OF_AGE';
     return null;
 }

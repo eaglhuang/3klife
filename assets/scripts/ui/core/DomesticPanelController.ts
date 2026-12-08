@@ -115,18 +115,48 @@ export class DomesticPanelController {
             .sort((a, b) => domesticOutputFor(taskId, b.stats).amount - domesticOutputFor(taskId, a.stats).amount);
         const current = assignedUid(taskId);
         const index = order.findIndex((c) => c.id === current);
-        const next = index + 1 < order.length ? order[index + 1] : null;
-        if (!next && current === null) {
+        // 依序試下一位；被規則擋下（占用、俘虜等）就跳過，不卡在同一位。最後一步是卸下（current 為空時不卸）
+        const rest = order.slice(index + 1);
+        const attempts: Array<DomesticGovernorCandidate | null> = current === null ? rest : [...rest, null];
+        if (attempts.length === 0) {
             this._notice = '沒有可指派的武將';
             return;
         }
-        if (!assign(taskId, next?.id ?? null)) {
-            this._notice = '無法指派此武將';
+        for (const next of attempts) {
+            const result = this._swapGovernor(taskId, current, next?.id ?? null, assign);
+            if (result === 'lost') {
+                this._notice = '舊主事無法還原，此格已空，請重新指派';
+                return;
+            }
+            if (result === 'blocked') continue;
+            if (!next) {
+                this._notice = '已卸下武將，產出改回基本值';
+                return;
+            }
+            // 與選任務時的實際產出同一套係數（縣令黃金加成、事件倍率），提示才不低估或高估
+            const output = domesticOutputFor(taskId, next.stats, this._goldBonus(), this._deps.outputMultiplier?.(taskId) ?? 1);
+            this._notice = `指派「${next.name}」：每季產出 ${RESOURCE_LABEL[output.resource]} +${output.amount}`;
             return;
         }
-        // 與選任務時的實際產出同一套係數（縣令黃金加成、事件倍率），提示才不低估或高估
-        const output = domesticOutputFor(taskId, next?.stats, this._goldBonus(), this._deps.outputMultiplier?.(taskId) ?? 1);
-        this._notice = next ? `指派「${next.name}」：每季產出 ${RESOURCE_LABEL[output.resource]} +${output.amount}` : '已卸下武將，產出改回基本值';
+        this._notice = '無法指派此武將';
+    }
+
+    /**
+     * 換人：格子已有主事時 GameSession 的指派規則不允許覆蓋（task-occupied），
+     * 所以先卸下舊人再指派新人；新人指派失敗時還原舊人，格子不會無故變空。
+     * 回傳 ok（已換成）、blocked（規則擋下，舊人仍在）、lost（新人與舊人都指派失敗，格子已空）。
+     */
+    private _swapGovernor(
+        taskId: DomesticTaskId,
+        current: string | null,
+        next: string | null,
+        assign: (taskId: DomesticTaskId, uid: string | null) => boolean,
+    ): 'ok' | 'blocked' | 'lost' {
+        if (current === null) return next !== null && assign(taskId, next) ? 'ok' : 'blocked';
+        if (!assign(taskId, null)) return 'blocked';
+        if (next === null) return 'ok';
+        if (assign(taskId, next)) return 'ok';
+        return assign(taskId, current) ? 'blocked' : 'lost';
     }
 
     /** 自動治理（§F）：空格依親和度補上閒置武將；已指派的格子不動。回傳新指派幾格 */
@@ -135,8 +165,18 @@ export class DomesticPanelController {
         if (!candidates || !assignedUid || !assign) return 0;
         // 與 GameSession 自動治理同規則：任一任務打折的武將（幼兒）不自動派
         const full = candidates().filter((c) => NODE_TASKS.every((t) => this._efficiency(t, c.id) === 1));
-        const picks = planAutoGovernance(full, assignedUid);
-        const done = picks.filter((pick) => assign(pick.task, pick.generalUid)).length;
+        // 指派被規則擋下（占用、俘虜、格數已滿等）的武將排除後重排，讓剩下的空格改補別人；
+        // 每輪至少有一位被排除或一格補上，所以必定結束
+        const failed = new Set<string>();
+        let done = 0;
+        for (;;) {
+            const picks = planAutoGovernance(full.filter((c) => !failed.has(c.id)), assignedUid);
+            if (picks.length === 0) break;
+            for (const pick of picks) {
+                if (assign(pick.task, pick.generalUid)) done += 1;
+                else failed.add(pick.generalUid);
+            }
+        }
         this._notice = done > 0
             ? '太守府已自動安排武將執行內政。'
             : (NODE_TASKS.every((t) => assignedUid(t)) ? '任務格皆已有主事' : '沒有可指派的閒置武將');

@@ -92,12 +92,11 @@ export function buildBattleHighlights(
                 ? tr('ui.result.hl.merit.value', '{0}　造成 {1} 傷害', unit.name, Math.round(unit.damage))
                 : tr('ui.result.hl.merit.none', '本場沒有明確的首功單位'),
         },
-        {
+        // 沒有造成傷害的技能（例如純普攻）就整行不列，不再顯示「本場沒有造成傷害的技能」
+        ...(skill ? [{
             key: tr('ui.result.hl.skill', '最強技能'),
-            value: skill
-                ? tr('ui.result.hl.skill.value', '{0}　共 {1} 傷害', skill.name, Math.round(skill.damage))
-                : tr('ui.result.hl.skill.none', '本場沒有造成傷害的技能'),
-        },
+            value: tr('ui.result.hl.skill.value', '{0}　共 {1} 傷害', skill.name, Math.round(skill.damage)),
+        }] : []),
         {
             key: outcome === 'victory' ? tr('ui.result.hl.reason.win', '勝因') : outcome === 'defeat' ? tr('ui.result.hl.reason.lose', '敗因') : tr('ui.result.hl.reason.even', '戰況'),
             value: tr(reason.key, reason.fallback, Math.round(perf.damageDealt), Math.round(perf.damageTaken), perf.kills),

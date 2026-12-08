@@ -1,7 +1,7 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)；PROG-2-1429 依建檔紀錄補標出處
 import type { ResultReliefView } from '../ResultDetailSections';
 import type { StrategistHudView } from '../../battle/shared/StrategistHudView';
-import type { SupportRole, SupportSlotInput } from '../../core/systems/BattleSupportRow';
+import type { SupportRole, SupportSlotInput } from './BattleSupportTypes';
 import { Color, Node } from 'cc';
 
 /**
@@ -29,6 +29,8 @@ export interface IBattleHUDLike {
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     playerSpBarNode: Node | null;
     enemySpBarNode: Node | null;
+    /** 敵將頭像節點（敵方奧義預告圈對準用）；舊 HUD 不實作 */
+    readonly enemyPortraitNode?: Node | null;
     showPersistentStatus(msg: string): void;
     clearPersistentStatus(): void;
     clearSceneGambitBadge(): void;
@@ -137,6 +139,8 @@ export interface IDeployRuntimeLike {
     showTurnBanner?(text: string, color: Color, durationSec: number, layer?: 'turnBanner' | 'result'): void;
     /** 敵方回合「敵軍行動中…」細帶提示（doc_ui_0001 §4.5，PROG-2-1891） */
     setEnemyThinkingVisible?(visible: boolean): void;
+    /** 我方全滅的規劃階段：常駐「請先部署」提示（靠近兵種卡），部署後收起（PROG-2-10812） */
+    setNeedDeployHintVisible?(visible: boolean): void;
     setTroopSlotButtonsVisible(visible: boolean): void;
     registerDragDropCallback(callback: (x: number, y: number) => void): void;
     /** 拖曳中回報手指螢幕座標；結束拖曳時回報 null（PROG-2-1880） */
@@ -144,6 +148,8 @@ export interface IDeployRuntimeLike {
     updateSkillStatus(available: boolean): void;
     /** 軍勢／糧草有變動時重畫常駐資源列（doc_spec_1341）；舊版部署面板沒有 */
     refreshResources?(): void;
+    /** 出陣放置模式常駐提示（PROG-2-10777）；退出模式傳 false */
+    setDeployModeHint?(active: boolean): void;
 }
 
 export interface IBattleScenePanelLike {
@@ -156,6 +162,8 @@ export interface IBattleScenePanelLike {
     collapseUnitInfoAfterDeploy?(): void;
     /** 各兵種出牌狀態：兵／糧費用章、缺額帶、灰化（doc_spec_1341）；空物件代表沒有出征帳本 */
     setDeployStatus?(status: Readonly<Record<string, import('../../core/systems/SortieDeployScripts').DeployShortfall>>): void;
+    /** 目前手牌虎符（只讀副本）；QA 缺兵覆寫用（PROG-2-10881） */
+    getTallyHandCards?(): ReadonlyArray<{ unitType: string }>;
     setUltimateSkills(skills: any[]): void;
     /** reason：戰法不能施放時的短原因（PROG-2-0408），有值時取代計點行 */
     setTacticSummary(summary: string, points?: { current?: number; max?: number; enabled: boolean }, reason?: string | null, shortReason?: string): void;
@@ -164,6 +172,10 @@ export interface IBattleScenePanelLike {
     setDuelLocked?(locked: boolean, lockedText?: string): void;
     /** 結束回合鈕灰化：部署額度用完自動結束回合期間鎖定（PROG-2-10557） */
     setEndTurnLocked?(locked: boolean): void;
+    /** 結束回合前二次確認的判斷（還有未行動單位或可出陣名額時為 true）（PROG-2-10878） */
+    setEndTurnNeedsConfirm?(fn: () => boolean): void;
+    /** 結束回合被擋時兵種卡列輕閃一下，提醒先部署（PROG-2-10812）；重用既有節點 */
+    flashTroopCards?(): void;
     appendLog(text: string): void;
     actionCommandComposite?: any;
     actionCommandPanel?: any;

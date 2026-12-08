@@ -12,10 +12,13 @@
  * Unity 對照：HUD Presenter 的 ViewModel 加一個 LayoutProfile ScriptableObject。
  */
 
+import { SUPPORT_ROLES } from '../../shared/interfaces/BattleSupportTypes';
+import type { SupportGeneralInfo, SupportRole, SupportSlotInput } from '../../shared/interfaces/BattleSupportTypes';
+export { SUPPORT_ROLES } from '../../shared/interfaces/BattleSupportTypes';
+export type { SupportGeneralInfo, SupportCooldown, SupportSlotInput, SupportRole } from '../../shared/interfaces/BattleSupportTypes';
+
 export const BATTLE_SUPPORT_ROW_PATH = 'data/battle-support-row';
 
-export const SUPPORT_ROLES = ['strategist', 'staff', 'logistics', 'reserve'] as const;
-export type SupportRole = (typeof SUPPORT_ROLES)[number];
 export type SupportLayoutMode = 'full' | 'compact' | 'avatar';
 export type SupportSlotState = 'filled' | 'empty' | 'disabled';
 
@@ -41,6 +44,11 @@ export interface BattleSupportRowConfig {
     fullMinSlotPx: number;
     /** 單槽寬（螢幕 px）達到此值用精簡版，低於改僅頭像 */
     compactMinSlotPx: number;
+    /**
+     * 空槽收合後的寬（螢幕 px）：空槽只留小圖示，釋放的寬讓給已編入的槽（PROG-2-10919，後續 backlog 13）。
+     * 觸控最小值 44 px（常見觸控下限）；寬度不超過容器平均一格（supportRowLayout 夾限），窄容器不會被撐破。
+     */
+    emptySlotPx: number;
     /** 字級占容器高的比例與下限（螢幕 px） */
     titleFontRatio: number;
     nameFontRatio: number;
@@ -72,6 +80,7 @@ export interface BattleSupportRowConfig {
 
 export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     heightRatio: 0.065,
+    emptySlotPx: 44,
     minHeightPx: 60,
     maxHeightPx: 96,
     bottomInset: 20,
@@ -87,13 +96,13 @@ export const DEFAULT_BATTLE_SUPPORT_ROW: BattleSupportRowConfig = {
     summaryFontRatio: 0.2,
     minFontPx: 10,
     fill: '#0D0A08',
-    fillAlpha: 110,
+    fillAlpha: 165,
     ringPlayer: '#4F8DDB',
     ringEmpty: '#6F6350',
     ringDisabled: '#7A7A7A',
     titleTint: '#D4AF37',
     nameTint: '#F2E6C8',
-    summaryTint: '#C9BBA0',
+    summaryTint: '#EFE4C8',
     emptyTint: '#8C8068',
     cardWidth: 300,
     cardHeight: 250,
@@ -114,7 +123,7 @@ export function parseBattleSupportRowConfig(raw: unknown): BattleSupportRowConfi
     const out: BattleSupportRowConfig = { ...DEFAULT_BATTLE_SUPPORT_ROW };
     if (!raw || typeof raw !== 'object') return out;
     const src = raw as Record<string, unknown>;
-    const positive = ['strategistWeight', 'compactStrategistWeight', 'heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
+    const positive = ['emptySlotPx', 'strategistWeight', 'compactStrategistWeight', 'heightRatio', 'minHeightPx', 'maxHeightPx', 'fullMinSlotPx', 'compactMinSlotPx', 'titleFontRatio', 'nameFontRatio', 'summaryFontRatio', 'minFontPx', 'cardWidth', 'cardHeight', 'enemyChipWidth', 'enemyChipHeight'] as const;
     const nonNeg = ['bottomInset', 'leftInset', 'rightInset', 'slotGapRatio', 'fillAlpha', 'enemyChipTop', 'enemyChipRight'] as const;
     for (const key of positive) { const v = src[key]; if (isNum(v) && v > 0) out[key] = v; }
     for (const key of nonNeg) { const v = src[key]; if (isNum(v) && v >= 0) out[key] = v; }
@@ -135,48 +144,6 @@ export function parseBattleSupportRowConfig(raw: unknown): BattleSupportRowConfi
 // ── 槽內容 ────────────────────────────────────────────────────────────────
 
 export type SupportTranslate = (key: string, ...args: string[]) => string;
-
-/** 彈卡與槽共用的武將資料（呼叫端由名冊或戰場武將組出，本檔不碰 cc 與 session） */
-export interface SupportGeneralInfo {
-    id: string;
-    name: string;
-    /** 稀有度字樣（SR／SSR…），沒有就不顯示 */
-    rarity?: string;
-    str?: number;
-    lea?: number;
-    int?: number;
-    pol?: number;
-    /** 戰法顯示名（已查表） */
-    tactics?: readonly string[];
-    /** 目前狀態（含剩餘回合），沒有給空陣列 */
-    buffs?: readonly string[];
-}
-
-/** 主動技冷卻；total 為 0 代表沒有主動技 */
-export interface SupportCooldown {
-    remaining: number;
-    total: number;
-}
-
-export interface SupportSlotInput {
-    role: SupportRole;
-    general?: SupportGeneralInfo | null;
-    /** 軍師槽放的是我方主將（戰場沒有獨立軍師）：職稱顯示「主將」，不沿用「軍師」 */
-    commander?: boolean;
-    /** 參謀官：計謀點上限／開局加成 */
-    tacticCapBonus?: number;
-    tacticStartBonus?: number;
-    /** 後勤官：軍糧上限加成 */
-    foodCapBonus?: number;
-    /** 軍師：環境加成百分點摘要與推薦對策缺口 */
-    environmentText?: string;
-    gaps?: readonly string[];
-    cooldown?: SupportCooldown | null;
-    /** 主動技名稱（彈卡顯示；沒有主動技不填） */
-    activeSkillName?: string | null;
-    /** 失能原因（i18n 文字）；有值即失能 */
-    disabledReason?: string | null;
-}
 
 export interface SupportSlotView {
     role: SupportRole;
@@ -291,6 +258,10 @@ export interface SupportRowLayout {
     strategistWidth: number;
     slotPx: number;
     slots: SupportRect[];
+    /** 各槽是否已編入（false＝空槽，已收成小圖示，寬為 emptySlotPx） */
+    filled: boolean[];
+    /** 空槽小圖示矩形（相對槽左下角，置中） */
+    emptyIcon: SupportRect;
     /** 一般槽（參謀官、後勤官、預留）的版面 */
     slotLayout: SupportSlotLayout;
     /** 軍師槽的版面：摘要固定兩行（環境、缺口），完整與精簡版都保留 */
@@ -303,34 +274,45 @@ export function supportLayoutModeOf(cfg: BattleSupportRowConfig, slotPx: number)
     return 'avatar';
 }
 
-export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetrics): SupportRowLayout {
+/**
+ * 底排版面。filled 逐槽標示是否已編入（省略＝全部視為已編入，與舊版相同）。
+ * 空槽收成 emptySlotPx 寬的小圖示，釋放的寬依權重全給已編入的槽；全部空槽時左側排列、右側留白。
+ */
+export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetrics, filled?: readonly boolean[]): SupportRowLayout {
     const heightPx = Math.min(cfg.maxHeightPx, Math.max(cfg.minHeightPx, cfg.heightRatio * m.screenHeightPx));
     const rowHeight = heightPx * m.unitsPerPx;
     const n = SUPPORT_ROLES.length;
-    // 槽寬按權重分配：軍師槽權重 strategistWeight，其餘槽權重 1；n 槽寬 + (n-1) 個間距 = 總寬
+    const isFilled = SUPPORT_ROLES.map((_, i) => filled?.[i] !== false);
+    const emptyCount = isFilled.filter((f) => !f).length;
+    // 窄容器夾限：容器寬不得為負；空槽寬不超過「n 格加 n-1 個間距」平均分配的一格（全部空槽時仍不撐破容器）
+    const rowWidth = Math.max(0, m.rowWidthUnits);
+    const emptyW = Math.min(cfg.emptySlotPx * m.unitsPerPx, rowWidth / (n + (n - 1) * cfg.slotGapRatio));
+    // 已編入的槽按權重分配（軍師槽權重 strategistWeight，其餘 1）；空槽固定 emptyW；
+    // 總寬 = 已編入槽寬 + 空槽寬 + (n-1) 個間距（間距為已編入槽寬的比例；全空時以空槽寬計）
     const weightsFor = (strategistWeight: number) => {
-        const weightOf = (role: SupportRole) => (role === 'strategist' ? strategistWeight : 1);
-        const totalWeight = SUPPORT_ROLES.reduce((sum, role) => sum + weightOf(role), 0);
-        const unit = m.rowWidthUnits / (totalWeight + (n - 1) * cfg.slotGapRatio);
-        return { weightOf, unit };
+        const weightOf = (i: number) => (!isFilled[i] ? 0 : SUPPORT_ROLES[i] === 'strategist' ? strategistWeight : 1);
+        const totalWeight = SUPPORT_ROLES.reduce((sum, _, i) => sum + weightOf(i), 0);
+        const unit = totalWeight > 0 ? Math.max(0, rowWidth - emptyCount * emptyW) / (totalWeight + (n - 1) * cfg.slotGapRatio) : 0;
+        const gap = totalWeight > 0 ? unit * cfg.slotGapRatio : emptyW * cfg.slotGapRatio;
+        return { weightOf, unit, gap };
     };
-    // 先用完整版權重判斷版型；落到精簡／僅頭像版時改用軍師槽加寬的權重重算（槽寬判斷仍以一般槽為準）
+    // 先用完整版權重判斷版型；落到精簡／僅頭像版時改用軍師槽加寬的權重重算（槽寬判斷仍以一般已編入槽為準）
     let mode = supportLayoutModeOf(cfg, weightsFor(cfg.strategistWeight).unit / m.unitsPerPx);
     const strategistWeight = mode === 'full' ? cfg.strategistWeight : cfg.compactStrategistWeight;
-    const { weightOf, unit } = weightsFor(strategistWeight);
-    const gap = unit * cfg.slotGapRatio;
+    const { weightOf, unit, gap } = weightsFor(strategistWeight);
     const slotWidth = unit;
     const strategistWidth = unit * strategistWeight;
     const slotPx = slotWidth / m.unitsPerPx;
     // 加寬軍師槽後一般槽變窄，版型以最終槽寬為準（只會往更精簡的方向走）
     mode = supportLayoutModeOf(cfg, slotPx);
     let cursor = 0;
-    const slots = SUPPORT_ROLES.map((role) => {
-        const width = unit * weightOf(role);
+    const slots = SUPPORT_ROLES.map((_, i) => {
+        const width = isFilled[i] ? unit * weightOf(i) : emptyW;
         const rect = { x: cursor, y: 0, width, height: rowHeight };
         cursor += width + gap;
         return rect;
     });
+    const iconSize = Math.min(rowHeight * 0.6, emptyW);
     return {
         mode,
         rowHeight,
@@ -338,6 +320,8 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
         strategistWidth,
         slotPx,
         slots,
+        filled: isFilled,
+        emptyIcon: { x: (emptyW - iconSize) / 2, y: (rowHeight - iconSize) / 2, width: iconSize, height: iconSize },
         slotLayout: slotLayoutOf(cfg, mode, slotWidth, rowHeight, m.unitsPerPx, mode === 'full' ? 1 : 0),
         strategistLayout: slotLayoutOf(cfg, mode, strategistWidth, rowHeight, m.unitsPerPx, 2),
     };
@@ -348,7 +332,8 @@ export function supportRowLayout(cfg: BattleSupportRowConfig, m: SupportRowMetri
  * summaryLines＝摘要佔的行數（0＝不顯示摘要）；職稱、姓名各佔一行，其餘高度平分給摘要行。
  */
 export function slotLayoutOf(cfg: BattleSupportRowConfig, mode: SupportLayoutMode, w: number, h: number, unitsPerPx: number, summaryLines: number): SupportSlotLayout {
-    const pad = h * 0.08;
+    // 上下留白 5%（PROG-2-10860）：兩行摘要多留一點字高，環境字不再縮到看不清
+    const pad = h * 0.05;
     const avatarSize = h - pad * 2;
     const avatar: SupportRect = { x: pad, y: pad, width: avatarSize, height: avatarSize };
     const minFont = cfg.minFontPx * unitsPerPx;

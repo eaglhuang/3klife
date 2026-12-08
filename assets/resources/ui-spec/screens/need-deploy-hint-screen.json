@@ -1,0 +1,9 @@
+{
+  "id": "need-deploy-hint-screen",
+  "version": 1,
+  "uiId": "NeedDeployHint",
+  "layer": "System",
+  "bundle": "battle_ui",
+  "layout": "need-deploy-hint-main",
+  "skin": "need-deploy-hint-default"
+}

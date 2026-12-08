@@ -311,6 +311,7 @@ export class Graphics {
     getMaterialInstance(_index: number): { overridePipelineStates(_s: Record<string, unknown>): void } | null { return null; }
     arc(_cx: number, _cy: number, _r: number, _a0: number, _a1: number, _ccw?: boolean): void { /* mock */ }
     quadraticCurveTo(_cx: number, _cy: number, _x: number, _y: number): void { /* mock */ }
+    bezierCurveTo(_c1x: number, _c1y: number, _c2x: number, _c2y: number, _x: number, _y: number): void { /* mock */ }
     clear(): void { /* mock */ }
     fill(): void { /* mock */ }
     stroke(): void { /* mock */ }
@@ -422,7 +423,7 @@ export enum KeyCode {
     ESCAPE = 27,
 }
 export const Input = {
-    EventType: { TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up', KEY_UP: 'key-up' },
+    EventType: { TOUCH_START: 'touch-start', TOUCH_END: 'touch-end', MOUSE_DOWN: 'mouse-down', MOUSE_UP: 'mouse-up', KEY_UP: 'key-up' },
 } as const;
 export const input = {
     on(_type: string, _callback: (...args: any[]) => void, _target?: unknown): void {},

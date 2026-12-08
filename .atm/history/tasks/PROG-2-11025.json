@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-11025",
+  "title": "task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+  "status": "planned",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-11025` and closed with `node atm.mjs taskflow close --task PROG-2-11025`."
+  ],
+  "deliverables": [
+    "tools_node/task-lock.js",
+    "tools_node/lib/task-id-guard.js",
+    "tools_node/test/task-lock-reassign-output.test.js"
+  ],
+  "scopePaths": [
+    "tools_node/task-lock.js",
+    "tools_node/lib/task-id-guard.js",
+    "tools_node/test/task-lock-reassign-output.test.js"
+  ],
+  "validators": [
+    "node tools_node/test/task-lock-reassign-output.test.js"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "sectionTitle": "PROG-2-11025",
+    "headingLine": 32,
+    "hash": "50318d3cad8f806c",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/kc",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:50318d3cad8f806c27206ce1e74c7e656de0a91ad9be754a2fa650dc3b02439d",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-07T04:02:28.039Z"
+    }
+  },
+  "importedAt": "2026-12-07T04:02:28.039Z",
+  "workAdmission": {
+    "recoveryMode": "auto"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.tools.node.test.task.lock.reassign.output.test.js",
+      "command": "node tools_node/test/task-lock-reassign-output.test.js",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-07T04-02-29-068Z-import-c4959e8fe33a",
+  "lastTransitionAt": "2026-12-07T04:02:29.068Z",
+  "ledgerContractVersion": "task-ledger/v1"
+}
