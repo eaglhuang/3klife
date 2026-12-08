@@ -4170,5 +4170,13 @@
   "lineage.kaimeng.chance_note": "典礼不一定会有新天赋，结果要看血脉与运气。",
   "lineage.kaimeng.tag.enroll": "开蒙觉醒",
   "lineage.kaimeng.tag.capping": "加冠觉醒",
+  "lineage.relation.father": "父亲",
+  "lineage.relation.mother": "母亲",
+  "lineage.relation.paternal-grandfather": "祖父",
+  "lineage.relation.paternal-grandmother": "祖母",
+  "lineage.relation.maternal-grandfather": "外祖父",
+  "lineage.relation.maternal-grandmother": "外祖母",
+  "lineage.rite.notice.origin": "【{0}】{1} 展现了来自{2}的【{3}】资质！",
+  "lineage.rite.notice.plain": "【{0}】{1} 展现了血脉中的【{2}】资质！",
   "lineage.kaimeng.next": "下一关是十六岁的加冠礼，届时还能再看见血脉的变化。"
 }

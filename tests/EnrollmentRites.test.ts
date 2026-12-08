@@ -11,10 +11,43 @@ import {
     riteAncestorsOf,
     riteBreakthroughOf,
     riteNoticeLines,
+    type RiteTextLookup,
     ritesDue,
 } from '../assets/scripts/core/systems/EnrollmentRites';
 
 const g = (fields: Record<string, unknown>): GeneralConfig => fields as unknown as GeneralConfig;
+
+/** 測試用文案表：只驗核心層傳遞代號與套用模板，不依賴語系檔 */
+const ZH_RITE_TEXT: Readonly<Record<string, string>> = {
+    'lineage.kaimeng.tag.enroll': '開蒙覺醒',
+    'lineage.kaimeng.tag.capping': '加冠覺醒',
+    'lineage.kaimeng.origin': '{0}「{1}」',
+    'lineage.relation.father': '父親',
+    'lineage.relation.mother': '母親',
+    'lineage.relation.paternal-grandfather': '祖父',
+    'lineage.relation.paternal-grandmother': '祖母',
+    'lineage.relation.maternal-grandfather': '外祖父',
+    'lineage.relation.maternal-grandmother': '外祖母',
+    'lineage.rite.notice.origin': '【{0}】{1} 展現了來自{2}的【{3}】資質！',
+    'lineage.rite.notice.plain': '【{0}】{1} 展現了血脈中的【{2}】資質！',
+};
+const EN_RITE_TEXT: Readonly<Record<string, string>> = {
+    'lineage.kaimeng.tag.enroll': 'Enlightenment Awakening',
+    'lineage.kaimeng.tag.capping': 'Capping Awakening',
+    'lineage.kaimeng.origin': '{0} {1}',
+    'lineage.relation.father': 'Father',
+    'lineage.relation.mother': 'Mother',
+    'lineage.relation.paternal-grandfather': 'Paternal Grandfather',
+    'lineage.relation.paternal-grandmother': 'Paternal Grandmother',
+    'lineage.relation.maternal-grandfather': 'Maternal Grandfather',
+    'lineage.relation.maternal-grandmother': 'Maternal Grandmother',
+    'lineage.rite.notice.origin': '[{0}] {1} shows the [{3}] talent from {2}!',
+    'lineage.rite.notice.plain': '[{0}] {1} shows a bloodline talent: [{2}]!',
+};
+const tableT = (table: Readonly<Record<string, string>>): RiteTextLookup =>
+    (key, ...args) => (table[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
+const zhT = tableT(ZH_RITE_TEXT);
+const enT = tableT(EN_RITE_TEXT);
 
 function family() {
     const grandpa = g({ id: 'mgf', name: '黃承彥', genes: [{ id: 'water', type: 'red', level: 3, displayName: '水師統御', isLocked: false }], troopAptitude: { NAVY: 'S' } });
@@ -55,15 +88,16 @@ export function createEnrollmentRitesSuite(): TestSuite {
         const gene = (rite.general.genes ?? []).find((x) => x.id === 'water');
         assert.equals(1, gene?.level ?? 0);
         assert.isFalse(gene?.isLocked ?? true);
-        assert.equals('外祖父', rite.origin?.relation ?? '');
-        assert.equals('【開蒙覺醒】趙統 展現了來自外祖父 黃承彥 的【水師統御】資質！', riteNoticeLines('趙統', rite)[0]);
+        assert.equals('maternal-grandfather', rite.origin?.relation ?? '');
+        assert.equals('【開蒙覺醒】趙統 展現了來自外祖父「黃承彥」的【水師統御】資質！', riteNoticeLines('趙統', rite, zhT)[0]);
+        assert.equals('[Enlightenment Awakening] 趙統 shows the [水師統御] talent from Maternal Grandfather 黃承彥!', riteNoticeLines('趙統', rite, enT)[0]);
     });
 
     suite.test('形成沒中：喚醒星等最高的沉睡因子，並找出持有的祖輩', () => {
         const { child, lookup } = family();
         const rite = performNurtureRite(child, 'enrollment', { lookup, discoveryLevel: 5, random: () => 0.9 });
         assert.equals('spear', rite.awakening?.factorId ?? '');
-        assert.equals('父親', rite.origin?.relation ?? '');
+        assert.equals('father', rite.origin?.relation ?? '');
         assert.isFalse((rite.general.genes ?? []).find((x) => x.id === 'spear')?.isLocked ?? true);
         assert.isTrue((rite.general.genes ?? []).find((x) => x.id === 'weak')?.isLocked ?? false);
     });
@@ -72,7 +106,7 @@ export function createEnrollmentRitesSuite(): TestSuite {
         const { child, lookup } = family();
         const rite = performNurtureRite(child, 'enrollment', { lookup, discoveryLevel: 0, random: () => 0.9 });
         assert.isTrue(rite.awakening === undefined);
-        assert.lengthEquals(0, riteNoticeLines('趙統', rite));
+        assert.lengthEquals(0, riteNoticeLines('趙統', rite, zhT));
     });
 
     suite.test('開蒙禮不做適性突破', () => {
@@ -86,7 +120,7 @@ export function createEnrollmentRitesSuite(): TestSuite {
         const rite = performNurtureRite(child, 'capping', { lookup, discoveryLevel: 0, random: () => 0.9 });
         assert.equals('S', rite.general.troopAptitude?.CAVALRY ?? '');
         assert.equals('A', rite.breakthrough?.from ?? '');
-        assert.equals('【加冠大成】血脈共鳴！趙統 的【騎兵】適性突破至 S 階！', riteNoticeLines('趙統', rite)[0]);
+        assert.equals('【加冠大成】血脈共鳴！趙統 的【騎兵】適性突破至 S 階！', riteNoticeLines('趙統', rite, zhT)[0]);
     });
 
     suite.test('子嗣沒有該兵種適性時視為 C，升到 B', () => {

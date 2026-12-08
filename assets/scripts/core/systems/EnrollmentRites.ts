@@ -29,8 +29,23 @@ export interface RiteAncestor {
     general: GeneralConfig;
 }
 
+/** 關係代號：程式只傳代號，玩家看到的稱謂由各語系 i18n 的 `lineage.relation.<代號>` 翻譯 */
+export type RelationCode = 'father' | 'mother' | 'paternal-grandfather' | 'paternal-grandmother' | 'maternal-grandfather' | 'maternal-grandmother';
+
+const RELATION_CODE_OF: Readonly<Record<AncestorRelation, RelationCode>> = {
+    '父親': 'father',
+    '母親': 'mother',
+    '祖父': 'paternal-grandfather',
+    '祖母': 'paternal-grandmother',
+    '外祖父': 'maternal-grandfather',
+    '外祖母': 'maternal-grandmother',
+};
+
+/** 文案查詢（與 i18n.t 同形）；典禮文案不在核心層寫死中文 */
+export type RiteTextLookup = (key: string, ...args: string[]) => string;
+
 export interface RiteOrigin {
-    relation: AncestorRelation;
+    relation: RelationCode;
     ancestorName: string;
 }
 
@@ -92,7 +107,7 @@ export function ritesDue(done: readonly NurtureRiteKind[], roundAfter: number): 
 
 function originOf(factorId: string | undefined, ancestors: readonly RiteAncestor[]): RiteOrigin | undefined {
     const holder = ancestors.find((a) => (a.general.genes ?? []).some((gene) => gene.id === factorId));
-    return holder ? { relation: holder.relation, ancestorName: holder.general.name ?? holder.general.id ?? '' } : undefined;
+    return holder ? { relation: RELATION_CODE_OF[holder.relation], ancestorName: holder.general.name ?? holder.general.id ?? '' } : undefined;
 }
 
 /** 祖輩有而子嗣沒有的因子各擲一次，最多形成一個 */
@@ -176,15 +191,15 @@ export function performNurtureRite(child: GeneralConfig, kind: NurtureRiteKind, 
     return result;
 }
 
-/** G1 §H：UI_G1_AWAKEN_12、UI_G1_AWAKEN_16；加冠禮的因子句與沒有來源的句子為自擬 */
-export function riteNoticeLines(childName: string, rite: NurtureRiteResult): string[] {
+/** G1 §H：UI_G1_AWAKEN_12、UI_G1_AWAKEN_16；加冠禮的因子句與沒有來源的句子為自擬。文字由 t 依語系產生（關係詞只傳代號） */
+export function riteNoticeLines(childName: string, rite: NurtureRiteResult, t: RiteTextLookup): string[] {
     const lines: string[] = [];
-    const tag = rite.kind === 'enrollment' ? '開蒙覺醒' : '加冠覺醒';
+    const tag = t(rite.kind === 'enrollment' ? 'lineage.kaimeng.tag.enroll' : 'lineage.kaimeng.tag.capping');
     const factorName = rite.formed ? rite.formed.displayName ?? rite.formed.id : rite.awakening?.displayName;
     if (factorName) {
         lines.push(rite.origin
-            ? `【${tag}】${childName} 展現了來自${rite.origin.relation} ${rite.origin.ancestorName} 的【${factorName}】資質！`
-            : `【${tag}】${childName} 展現了血脈中的【${factorName}】資質！`);
+            ? t('lineage.rite.notice.origin', tag, childName, t('lineage.kaimeng.origin', t(`lineage.relation.${rite.origin.relation}`), rite.origin.ancestorName), factorName)
+            : t('lineage.rite.notice.plain', tag, childName, factorName));
     }
     if (rite.breakthrough) {
         lines.push(`【加冠大成】血脈共鳴！${childName} 的【${rite.breakthrough.label}】適性突破至 ${rite.breakthrough.to} 階！`);

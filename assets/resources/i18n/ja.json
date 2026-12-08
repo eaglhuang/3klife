@@ -4102,5 +4102,13 @@
   "lineage.kaimeng.chance_note": "儀式で必ず新しい資質が出るとは限りません。結果は血筋と運次第です。",
   "lineage.kaimeng.tag.enroll": "開蒙覚醒",
   "lineage.kaimeng.tag.capping": "加冠覚醒",
+  "lineage.relation.father": "父親",
+  "lineage.relation.mother": "母親",
+  "lineage.relation.paternal-grandfather": "祖父",
+  "lineage.relation.paternal-grandmother": "祖母",
+  "lineage.relation.maternal-grandfather": "外祖父",
+  "lineage.relation.maternal-grandmother": "外祖母",
+  "lineage.rite.notice.origin": "【{0}】{1}に、{2}から受け継いだ【{3}】の資質が現れた！",
+  "lineage.rite.notice.plain": "【{0}】{1}に、血脈に眠る【{2}】の資質が現れた！",
   "lineage.kaimeng.next": "次は16歳の加冠の儀です。そのときまた血筋の変化が見られるかもしれません。"
 }
