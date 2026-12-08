@@ -20,6 +20,6 @@
   "residents": [
     { "id": "resident-xun-yu", "baseId": "xun-yu", "name": "荀彧", "specialty": "pol", "rarity": "R" },
     { "id": "resident-guo-jia", "baseId": "guo-jia", "name": "郭嘉", "specialty": "int", "rarity": "R" },
-    { "id": "resident-chen-qun", "baseId": "chen-qun", "name": "陳群", "specialty": "lea", "rarity": "R" }
+    { "id": "resident-chen-qun", "baseId": "chen-qun", "name": "陳群", "specialty": "pol", "rarity": "R" }
   ]
 }

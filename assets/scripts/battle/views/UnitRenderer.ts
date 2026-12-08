@@ -2838,6 +2838,20 @@ export class UnitRenderer extends Component {
   /** QA 用：色光累計播放次數 */
   public debugGlowPlayCount(): number { return this.feedbackGlows?.playCount ?? 0; }
 
+  /** 高光光跡的掛點（PROG-2-11159，BattleHighlightFx 用） */
+  public highlightRoot(): Node | null { return this.uiRoot ?? null; }
+
+  public highlightFootOf(unitId: string): { x: number; y: number } | null {
+    const view = this.unitViews.get(unitId);
+    const foot = view ? this.unitGroundFoot(view) : null;
+    return foot ? { x: foot.x, y: foot.y } : null;
+  }
+
+  /** 主將腳點：在棋盤上取部隊，否則取場邊立繪 */
+  public highlightGeneralFoot(faction: Faction): { x: number; y: number } | null {
+    return this.highlightFootOf(this.generalSpineId(faction)) ?? this.generalSidelineFoot(faction);
+  }
+
   /** 毒箭上身：受擊者身上罩一團紫綠光（顏色、大小、秒數見 battle-ui-feedback.json poisonHit） */
   public playPoisonHit(unitId: string): void {
     const view = this.unitViews.get(unitId);
