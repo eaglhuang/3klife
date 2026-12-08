@@ -4,7 +4,9 @@
     "crit-hit": 0.5,
     "fortress-damaged": 0.5,
     "unit-hit-secondary": 0.5,
-    "turn-enemy-start": 0.5
+    "turn-enemy-start": 0.5,
+    "battle-defeat": 0.8,
+    "ui-click": 0.45
   },
   "clip": {
     "boom": 0.5,
