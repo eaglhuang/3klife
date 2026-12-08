@@ -119,7 +119,7 @@ export const DEFAULT_BATTLE_AUDIO_LAYERS: BattleAudioLayersConfig = {
       'unit-attack-staff': ['sfx_atk_thrust'],
       'unit-attack-oar': ['sfx_atk_arrow_whoosh'],
       'unit-attack-halberd': ['sfx_atk_blade', 'sfx_atk_charge'],
-      'unit-attack-crossbow': ['sfx_atk_bow', 'sfx_atk_arrow_whoosh'],
+      'unit-attack-crossbow': ['sfx_atk_bow_loud', 'sfx_atk_arrow_whoosh_loud'],
     },
     volume: {
       'unit-attack-common': [0.5, 0.65], 'unit-attack-thrust': [0.5, 0.65], 'unit-attack-shield': [0.5, 0.65],

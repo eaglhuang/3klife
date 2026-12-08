@@ -19860,9 +19860,75 @@
     "category": "task"
   },
   {
-    "id": "doc_task_4047",
+    "id": "doc_task_4045",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11073.md",
+    "title": "[PROG-2-11073] 戰場手感實跑打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4049",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
+    "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4065",
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11129.md",
     "title": "[PROG-2-11129] 弓、盾、箭音效增益版音檔",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4066",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10651.md",
+    "title": "[PROG-2-10651] 季末薪水改走府庫（12/03）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4067",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10868.md",
+    "title": "[PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4068",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11012.md",
+    "title": "PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4069",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11013.md",
+    "title": "PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4070",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "title": "PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4071",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11024.md",
+    "title": "PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4072",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11025.md",
+    "title": "PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4073",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11026.md",
+    "title": "PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4074",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11138.md",
+    "title": "PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38",
     "category": "task"
   }
 ]

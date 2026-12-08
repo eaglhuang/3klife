@@ -180,8 +180,8 @@
         "sfx_atk_charge"
       ],
       "unit-attack-crossbow": [
-        "sfx_atk_bow",
-        "sfx_atk_arrow_whoosh"
+        "sfx_atk_bow_loud",
+        "sfx_atk_arrow_whoosh_loud"
       ]
     },
     "volume": {
