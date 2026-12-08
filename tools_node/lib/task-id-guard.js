@@ -468,6 +468,20 @@ function reserveNextTaskId(projectRoot = projectConfig.ROOT, prefix, agentName, 
 }
 
 /**
+ * Throw TASK_ID_COLLISION when taskId is already occupied (card, ledger entry,
+ * lock or remote source) by anything other than agentName's own reservation.
+ * Read-only: creates no lock file and no ledger entry.
+ */
+function assertTaskIdFree(projectRoot = projectConfig.ROOT, taskId, agentName, options = {}) {
+  const normalizedTaskId = normalizeTaskId(taskId);
+  const inspection = inspectTaskId(projectRoot, normalizedTaskId, options);
+  if (inspection.occupied && !hasOnlyOwnReservation(inspection, String(agentName || '').trim())) {
+    throw buildCollisionError(projectRoot, normalizedTaskId, taskIdPrefix(normalizedTaskId), inspection, options);
+  }
+  return inspection;
+}
+
+/**
  * Broker-style exact reservation: reserve taskId when it is free, otherwise
  * reserve the next free id under the same prefix and report the reassignment
  * instead of refusing.
@@ -489,6 +503,7 @@ function reserveTaskIdOrNext(projectRoot = projectConfig.ROOT, taskId, agentName
 
 module.exports = {
   TASK_CARD_DIR_REL,
+  assertTaskIdFree,
   LOCK_DIR_REL,
   collectOccupiedTaskIds,
   formatTaskIdInspection,

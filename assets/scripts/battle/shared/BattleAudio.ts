@@ -2,6 +2,7 @@
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { TroopType } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
 import {
@@ -28,6 +29,12 @@ export const BATTLE_AUDIO_CUE = {
   unitAttackBow: 'unit-attack-bow',
   unitAttackThrust: 'unit-attack-thrust',
   unitAttackShield: 'unit-attack-shield',
+  /** 兵種攻擊檔案（PROG-2-11072）：工兵重砸、醫護杖點、水軍槳掃、大戟橫掃、連弩連發各用自己的出手音 */
+  unitAttackHammer: 'unit-attack-hammer',
+  unitAttackStaff: 'unit-attack-staff',
+  unitAttackOar: 'unit-attack-oar',
+  unitAttackHalberd: 'unit-attack-halberd',
+  unitAttackCrossbow: 'unit-attack-crossbow',
   generalHitCommon: 'general-hit-common',
   generalAttackCommon: 'general-attack-common',
   /** 主將普攻依武器分開：刀、槍、劍、弓、法術 */
@@ -61,6 +68,14 @@ export const BATTLE_AUDIO_CUE = {
   dotBurnTick: 'dot-burn-tick',
   /** 中毒回合扣血 tick（PROG-2-9862） */
   dotPoisonTick: 'dot-poison-tick',
+  /** 戰中事件音效（PROG-2-11090，資料表 data/battle-event-sfx）：原本沒有任何聲音的既有事件 */
+  kinRescue: 'kin-rescue',
+  kinCombo: 'kin-combo',
+  lastSpurt: 'last-spurt',
+  generalCaptured: 'general-captured',
+  generalAscended: 'general-ascended',
+  generalDuelStart: 'general-duel-start',
+  stageSalvage: 'stage-salvage',
 } as const;
 
 export type BattleAudioCue = typeof BATTLE_AUDIO_CUE[keyof typeof BATTLE_AUDIO_CUE];
@@ -78,6 +93,12 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitAttackPrimary]: 'hoof_gallop',
   [BATTLE_AUDIO_CUE.unitAttackThrust]: 'bite',
   [BATTLE_AUDIO_CUE.unitAttackShield]: 'shield',
+  // PROG-2-11072：以下五個正式音檔由 battle-audio-layers.json 的 attack 區塊決定；這裡只是讀不到設定時的後備（借既有 clip）
+  [BATTLE_AUDIO_CUE.unitAttackHammer]: 'shield',
+  [BATTLE_AUDIO_CUE.unitAttackStaff]: 'bite',
+  [BATTLE_AUDIO_CUE.unitAttackOar]: 'weapon',
+  [BATTLE_AUDIO_CUE.unitAttackHalberd]: 'weapon',
+  [BATTLE_AUDIO_CUE.unitAttackCrossbow]: 'feijian',
   [BATTLE_AUDIO_CUE.unitAttackSecondary]: 'weapon',
   [BATTLE_AUDIO_CUE.unitAttackCommon]: 'weapon',
   [BATTLE_AUDIO_CUE.unitAttackBow]: 'feijian',
@@ -111,6 +132,14 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   // PROG-2-9862：回合扣血 tick 借既有 clip（火類用 fireball、毒用 hurt 輕量版），未實機聽過，不合適只改這兩行
   [BATTLE_AUDIO_CUE.dotBurnTick]: 'fireball',
   [BATTLE_AUDIO_CUE.dotPoisonTick]: 'hurt',
+  // PROG-2-11090：戰中事件音效借既有 clip（未實機聽過；專屬音檔待 Antigravity，見 battle-sfx-gap-1207.md）
+  [BATTLE_AUDIO_CUE.kinRescue]: 'buff',
+  [BATTLE_AUDIO_CUE.kinCombo]: 'sfx_atk_charge',
+  [BATTLE_AUDIO_CUE.lastSpurt]: 'skill3',
+  [BATTLE_AUDIO_CUE.generalCaptured]: 'die',
+  [BATTLE_AUDIO_CUE.generalAscended]: 'tactic_morale',
+  [BATTLE_AUDIO_CUE.generalDuelStart]: 'skill2',
+  [BATTLE_AUDIO_CUE.stageSalvage]: 'light',
 };
 
 /** 回合扣血 tick 音量（PROG-2-9862）：比命中音輕，免得每回合疊成噪音。 */
@@ -193,13 +222,17 @@ export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCatego
   [BATTLE_AUDIO_CUE.critHit]: 'hit-heavy', [BATTLE_AUDIO_CUE.shieldBlock]: 'hit-heavy', [BATTLE_AUDIO_CUE.unitDie]: 'hit-heavy', [BATTLE_AUDIO_CUE.fortressDamaged]: 'hit-heavy',
   [BATTLE_AUDIO_CUE.unitAttackPrimary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackSecondary]: 'attack', [BATTLE_AUDIO_CUE.unitAttackCommon]: 'attack',
   [BATTLE_AUDIO_CUE.unitAttackBow]: 'attack', [BATTLE_AUDIO_CUE.unitAttackThrust]: 'attack', [BATTLE_AUDIO_CUE.unitAttackShield]: 'attack',
+  [BATTLE_AUDIO_CUE.unitAttackHammer]: 'attack', [BATTLE_AUDIO_CUE.unitAttackStaff]: 'attack', [BATTLE_AUDIO_CUE.unitAttackOar]: 'attack',
+  [BATTLE_AUDIO_CUE.unitAttackHalberd]: 'attack', [BATTLE_AUDIO_CUE.unitAttackCrossbow]: 'attack',
   [BATTLE_AUDIO_CUE.generalAttackCommon]: 'cast', [BATTLE_AUDIO_CUE.generalAttackBlade]: 'cast', [BATTLE_AUDIO_CUE.generalAttackSpear]: 'cast',
   [BATTLE_AUDIO_CUE.generalAttackSword]: 'cast', [BATTLE_AUDIO_CUE.generalAttackBow]: 'cast', [BATTLE_AUDIO_CUE.generalAttackCast]: 'cast',
   [BATTLE_AUDIO_CUE.skillCharge]: 'cast', [BATTLE_AUDIO_CUE.skillRelease]: 'cast',
   [BATTLE_AUDIO_CUE.unitMove]: 'footstep',
 };
 
-export function playBattleAudio(cue: BattleAudioCue, volume = 1.0): void {
+/** 沒傳音量時先查 data/sfx-volume.json 的 cue 表（PROG-2-11106），沒列才用 1.0。 */
+export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
+  const volume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
   const clipName = BATTLE_AUDIO_CLIP_MAP[cue];
   if (!clipName) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleAudio] 音效 cue 缺少 clip 對應 cue=${cue}`);
