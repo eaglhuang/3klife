@@ -272,9 +272,7 @@
           "tier": 3,
           "id": "work_chess_art_3",
           "name": "山水字畫",
-          "tags": [
-            "tag_poetry"
-          ],
+          "tags": [],
           "basePrice": 220,
           "grainValue": 0,
           "nameKey": "life.work.work_chess_art_3",
@@ -422,7 +420,8 @@
           "grainValue": 0,
           "giftTags": [
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -435,7 +434,8 @@
           "giftTags": [
             "focus",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -448,7 +448,8 @@
           "giftTags": [
             "focus",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -461,7 +462,8 @@
           "giftTags": [
             "caring",
             "focus"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -479,6 +481,9 @@
           "grainValue": 0,
           "giftTags": [
             "focus"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -492,6 +497,9 @@
           "giftTags": [
             "wit",
             "focus"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -505,6 +513,9 @@
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -518,6 +529,9 @@
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_book"
           ]
         }
       ]
@@ -537,7 +551,8 @@
           "giftTags": [
             "patience",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -550,7 +565,8 @@
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -563,7 +579,8 @@
           "giftTags": [
             "patience",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -576,7 +593,8 @@
           "giftTags": [
             "caring",
             "patience"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -594,7 +612,8 @@
           "grainValue": 0,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -607,6 +626,9 @@
           "giftTags": [
             "caring",
             "strength"
+          ],
+          "tags": [
+            "tag_wine"
           ]
         },
         {
@@ -620,7 +642,8 @@
           "giftTags": [
             "caring",
             "bold"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -633,7 +656,8 @@
           "giftTags": [
             "strength",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -651,6 +675,9 @@
           "grainValue": 0,
           "giftTags": [
             "focus"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -664,6 +691,9 @@
           "giftTags": [
             "focus",
             "calm"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -677,6 +707,9 @@
           "giftTags": [
             "craft",
             "calm"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -690,6 +723,9 @@
           "giftTags": [
             "craft",
             "focus"
+          ],
+          "tags": [
+            "tag_book"
           ]
         }
       ]
@@ -708,7 +744,8 @@
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -721,7 +758,8 @@
           "giftTags": [
             "craft",
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -734,7 +772,8 @@
           "giftTags": [
             "wit",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -747,6 +786,9 @@
           "giftTags": [
             "wit",
             "craft"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -765,7 +807,8 @@
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -778,7 +821,8 @@
           "giftTags": [
             "patience",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -791,7 +835,8 @@
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -804,7 +849,8 @@
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -823,6 +869,9 @@
           "giftTags": [
             "daring",
             "focus"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -836,6 +885,9 @@
           "giftTags": [
             "focus",
             "wit"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -849,6 +901,9 @@
           "giftTags": [
             "daring",
             "wit"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -862,6 +917,9 @@
           "giftTags": [
             "daring",
             "focus"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -880,7 +938,8 @@
           "grainValue": 2,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -893,7 +952,8 @@
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -906,7 +966,8 @@
           "giftTags": [
             "caring",
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -919,7 +980,8 @@
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -937,6 +999,9 @@
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -950,6 +1015,9 @@
           "giftTags": [
             "strength",
             "bold"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -963,6 +1031,9 @@
           "giftTags": [
             "bold",
             "focus"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -976,6 +1047,9 @@
           "giftTags": [
             "bold",
             "strength"
+          ],
+          "tags": [
+            "tag_music"
           ]
         }
       ]
@@ -994,7 +1068,8 @@
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1007,7 +1082,8 @@
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1020,7 +1096,8 @@
           "giftTags": [
             "craft",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1033,7 +1110,8 @@
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1051,7 +1129,8 @@
           "grainValue": 2,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1064,7 +1143,8 @@
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1077,7 +1157,8 @@
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1090,7 +1171,8 @@
           "giftTags": [
             "patience",
             "strength"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1109,6 +1191,9 @@
           "giftTags": [
             "focus",
             "calm"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1122,6 +1207,9 @@
           "giftTags": [
             "calm",
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1135,6 +1223,9 @@
           "giftTags": [
             "focus",
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1148,6 +1239,9 @@
           "giftTags": [
             "calm",
             "focus"
+          ],
+          "tags": [
+            "tag_music"
           ]
         }
       ]
@@ -1166,7 +1260,8 @@
           "grainValue": 0,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1179,7 +1274,8 @@
           "giftTags": [
             "calm",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1192,7 +1288,8 @@
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1205,7 +1302,8 @@
           "giftTags": [
             "daring",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1223,7 +1321,8 @@
           "grainValue": 2,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1236,6 +1335,9 @@
           "giftTags": [
             "strength",
             "caring"
+          ],
+          "tags": [
+            "tag_meat"
           ]
         },
         {
@@ -1249,6 +1351,9 @@
           "giftTags": [
             "caring",
             "social"
+          ],
+          "tags": [
+            "tag_meat"
           ]
         },
         {
@@ -1262,6 +1367,9 @@
           "giftTags": [
             "social",
             "caring"
+          ],
+          "tags": [
+            "tag_meat"
           ]
         }
       ]
@@ -1280,6 +1388,9 @@
           "grainValue": 0,
           "giftTags": [
             "patience"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1293,7 +1404,8 @@
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1306,7 +1418,8 @@
           "giftTags": [
             "focus",
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1319,7 +1432,8 @@
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1338,7 +1452,8 @@
           "giftTags": [
             "patience",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1351,7 +1466,8 @@
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1364,7 +1480,8 @@
           "giftTags": [
             "caring",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1377,7 +1494,8 @@
           "giftTags": [
             "patience",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1395,6 +1513,9 @@
           "grainValue": 0,
           "giftTags": [
             "wit"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1408,6 +1529,9 @@
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1421,6 +1545,9 @@
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1434,6 +1561,9 @@
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_document"
           ]
         }
       ]
@@ -1452,7 +1582,8 @@
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1465,7 +1596,8 @@
           "giftTags": [
             "patience",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1478,7 +1610,8 @@
           "giftTags": [
             "craft",
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1491,7 +1624,8 @@
           "giftTags": [
             "craft",
             "calm"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1509,7 +1643,8 @@
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1522,7 +1657,8 @@
           "giftTags": [
             "craft",
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1535,7 +1671,8 @@
           "giftTags": [
             "craft",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1548,7 +1685,8 @@
           "giftTags": [
             "craft",
             "patience"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1566,6 +1704,9 @@
           "grainValue": 0,
           "giftTags": [
             "wit"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -1579,7 +1720,8 @@
           "giftTags": [
             "wit",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1592,6 +1734,9 @@
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1605,6 +1750,9 @@
           "giftTags": [
             "wit",
             "bold"
+          ],
+          "tags": [
+            "tag_document"
           ]
         }
       ]
@@ -1623,7 +1771,8 @@
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1636,7 +1785,8 @@
           "giftTags": [
             "patience",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1649,7 +1799,8 @@
           "giftTags": [
             "craft",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1662,7 +1813,8 @@
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1680,7 +1832,8 @@
           "grainValue": 0,
           "giftTags": [
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1693,7 +1846,8 @@
           "giftTags": [
             "focus",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1706,7 +1860,8 @@
           "giftTags": [
             "focus",
             "calm"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1719,7 +1874,8 @@
           "giftTags": [
             "calm",
             "craft"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1737,6 +1893,9 @@
           "grainValue": 0,
           "giftTags": [
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1750,6 +1909,9 @@
           "giftTags": [
             "social",
             "bold"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1763,6 +1925,9 @@
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_music"
           ]
         },
         {
@@ -1776,6 +1941,9 @@
           "giftTags": [
             "wit",
             "calm"
+          ],
+          "tags": [
+            "tag_music"
           ]
         }
       ]
@@ -1794,7 +1962,8 @@
           "grainValue": 2,
           "giftTags": [
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1807,7 +1976,8 @@
           "giftTags": [
             "caring",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -1820,7 +1990,8 @@
           "giftTags": [
             "caring",
             "social"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -1833,7 +2004,8 @@
           "giftTags": [
             "craft",
             "social"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -1851,6 +2023,9 @@
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1864,6 +2039,9 @@
           "giftTags": [
             "strength",
             "bold"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1877,6 +2055,9 @@
           "giftTags": [
             "strength",
             "bold"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1890,6 +2071,9 @@
           "giftTags": [
             "bold",
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -1908,6 +2092,9 @@
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1921,6 +2108,9 @@
           "giftTags": [
             "strength",
             "focus"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1934,6 +2124,9 @@
           "giftTags": [
             "focus",
             "bold"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -1947,6 +2140,9 @@
           "giftTags": [
             "bold",
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -1965,7 +2161,8 @@
           "grainValue": 0,
           "giftTags": [
             "focus"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -1978,6 +2175,9 @@
           "giftTags": [
             "calm",
             "wit"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -1991,7 +2191,8 @@
           "giftTags": [
             "focus",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -2004,7 +2205,8 @@
           "giftTags": [
             "calm",
             "focus"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -2022,6 +2224,9 @@
           "grainValue": 0,
           "giftTags": [
             "social"
+          ],
+          "tags": [
+            "tag_document"
           ]
         },
         {
@@ -2035,6 +2240,9 @@
           "giftTags": [
             "social",
             "wit"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -2048,6 +2256,9 @@
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_book"
           ]
         },
         {
@@ -2061,6 +2272,9 @@
           "giftTags": [
             "wit",
             "social"
+          ],
+          "tags": [
+            "tag_book"
           ]
         }
       ]
@@ -2080,7 +2294,8 @@
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -2093,7 +2308,8 @@
           "giftTags": [
             "caring",
             "social"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -2106,7 +2322,8 @@
           "giftTags": [
             "social",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -2119,7 +2336,8 @@
           "giftTags": [
             "caring",
             "wit"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -2137,6 +2355,9 @@
           "grainValue": 0,
           "giftTags": [
             "strength"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         },
         {
@@ -2150,7 +2371,8 @@
           "giftTags": [
             "bold",
             "wit"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -2163,7 +2385,8 @@
           "giftTags": [
             "bold",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -2176,6 +2399,9 @@
           "giftTags": [
             "bold",
             "daring"
+          ],
+          "tags": [
+            "tag_weapon"
           ]
         }
       ]
@@ -2194,6 +2420,9 @@
           "grainValue": 2,
           "giftTags": [
             "calm"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         },
         {
@@ -2207,6 +2436,9 @@
           "giftTags": [
             "calm",
             "craft"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         },
         {
@@ -2220,6 +2452,9 @@
           "giftTags": [
             "calm",
             "wit"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         },
         {
@@ -2233,6 +2468,9 @@
           "giftTags": [
             "calm",
             "craft"
+          ],
+          "tags": [
+            "tag_tea"
           ]
         }
       ]
@@ -2251,7 +2489,8 @@
           "grainValue": 0,
           "giftTags": [
             "patience"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -2264,7 +2503,8 @@
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -2277,7 +2517,8 @@
           "giftTags": [
             "caring",
             "craft"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -2290,7 +2531,8 @@
           "giftTags": [
             "craft",
             "caring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -2308,7 +2550,8 @@
           "grainValue": 0,
           "giftTags": [
             "strength"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 2,
@@ -2321,7 +2564,8 @@
           "giftTags": [
             "strength",
             "bold"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 3,
@@ -2334,7 +2578,8 @@
           "giftTags": [
             "bold",
             "daring"
-          ]
+          ],
+          "tags": []
         },
         {
           "tier": 4,
@@ -2347,7 +2592,8 @@
           "giftTags": [
             "strength",
             "daring"
-          ]
+          ],
+          "tags": []
         }
       ]
     },
@@ -2367,7 +2613,10 @@
             "social"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_trading_1.desc"
+          "descKey": "life.work.work_trading_1.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 2,
@@ -2381,7 +2630,10 @@
             "daring"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_trading_2.desc"
+          "descKey": "life.work.work_trading_2.desc",
+          "tags": [
+            "tag_book"
+          ]
         },
         {
           "tier": 3,
@@ -2395,7 +2647,10 @@
             "wit"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_trading_3.desc"
+          "descKey": "life.work.work_trading_3.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 4,
@@ -2409,7 +2664,8 @@
             "social"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_trading_4.desc"
+          "descKey": "life.work.work_trading_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2429,7 +2685,10 @@
             "daring"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_archery_1.desc"
+          "descKey": "life.work.work_archery_1.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         },
         {
           "tier": 2,
@@ -2443,7 +2702,10 @@
             "calm"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_archery_2.desc"
+          "descKey": "life.work.work_archery_2.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         },
         {
           "tier": 3,
@@ -2457,7 +2719,10 @@
             "bold"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_archery_3.desc"
+          "descKey": "life.work.work_archery_3.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         },
         {
           "tier": 4,
@@ -2471,7 +2736,10 @@
             "focus"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_archery_4.desc"
+          "descKey": "life.work.work_archery_4.desc",
+          "tags": [
+            "tag_weapon"
+          ]
         }
       ]
     },
@@ -2491,7 +2759,10 @@
             "patience"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_horse_care_1.desc"
+          "descKey": "life.work.work_horse_care_1.desc",
+          "tags": [
+            "tag_horse"
+          ]
         },
         {
           "tier": 2,
@@ -2505,7 +2776,10 @@
             "patience"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_horse_care_2.desc"
+          "descKey": "life.work.work_horse_care_2.desc",
+          "tags": [
+            "tag_horse"
+          ]
         },
         {
           "tier": 3,
@@ -2519,7 +2793,10 @@
             "caring"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_horse_care_3.desc"
+          "descKey": "life.work.work_horse_care_3.desc",
+          "tags": [
+            "tag_horse"
+          ]
         },
         {
           "tier": 4,
@@ -2533,7 +2810,10 @@
             "bold"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_horse_care_4.desc"
+          "descKey": "life.work.work_horse_care_4.desc",
+          "tags": [
+            "tag_horse"
+          ]
         }
       ]
     },
@@ -2553,7 +2833,8 @@
             "calm"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_ferrying_1.desc"
+          "descKey": "life.work.work_ferrying_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2567,7 +2848,8 @@
             "patience"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_ferrying_2.desc"
+          "descKey": "life.work.work_ferrying_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2581,7 +2863,8 @@
             "social"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_ferrying_3.desc"
+          "descKey": "life.work.work_ferrying_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2595,7 +2878,8 @@
             "strength"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_ferrying_4.desc"
+          "descKey": "life.work.work_ferrying_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2615,7 +2899,8 @@
             "patience"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_tofu_1.desc"
+          "descKey": "life.work.work_tofu_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2629,7 +2914,8 @@
             "strength"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_tofu_2.desc"
+          "descKey": "life.work.work_tofu_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2643,7 +2929,8 @@
             "patience"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_tofu_3.desc"
+          "descKey": "life.work.work_tofu_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2657,7 +2944,8 @@
             "strength"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_tofu_4.desc"
+          "descKey": "life.work.work_tofu_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2677,7 +2965,10 @@
             "wit"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_divination_1.desc"
+          "descKey": "life.work.work_divination_1.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 2,
@@ -2691,7 +2982,10 @@
             "focus"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_divination_2.desc"
+          "descKey": "life.work.work_divination_2.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 3,
@@ -2705,7 +2999,8 @@
             "focus"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_divination_3.desc"
+          "descKey": "life.work.work_divination_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2719,7 +3014,10 @@
             "calm"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_divination_4.desc"
+          "descKey": "life.work.work_divination_4.desc",
+          "tags": [
+            "tag_book"
+          ]
         }
       ]
     },
@@ -2739,7 +3037,8 @@
             "focus"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_hunting_1.desc"
+          "descKey": "life.work.work_hunting_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2753,7 +3052,8 @@
             "bold"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_hunting_2.desc"
+          "descKey": "life.work.work_hunting_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2767,7 +3067,8 @@
             "daring"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_hunting_3.desc"
+          "descKey": "life.work.work_hunting_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2781,7 +3082,8 @@
             "bold"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_hunting_4.desc"
+          "descKey": "life.work.work_hunting_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2801,7 +3103,8 @@
             "patience"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_massage_1.desc"
+          "descKey": "life.work.work_massage_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2815,7 +3118,8 @@
             "caring"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_massage_2.desc"
+          "descKey": "life.work.work_massage_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2829,7 +3133,10 @@
             "caring"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_massage_3.desc"
+          "descKey": "life.work.work_massage_3.desc",
+          "tags": [
+            "tag_document"
+          ]
         },
         {
           "tier": 4,
@@ -2843,7 +3150,10 @@
             "patience"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_massage_4.desc"
+          "descKey": "life.work.work_massage_4.desc",
+          "tags": [
+            "tag_book"
+          ]
         }
       ]
     },
@@ -2863,7 +3173,8 @@
             "bold"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_woodcutting_1.desc"
+          "descKey": "life.work.work_woodcutting_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2877,7 +3188,8 @@
             "focus"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_woodcutting_2.desc"
+          "descKey": "life.work.work_woodcutting_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2891,7 +3203,8 @@
             "strength"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_woodcutting_3.desc"
+          "descKey": "life.work.work_woodcutting_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2905,7 +3218,8 @@
             "focus"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_woodcutting_4.desc"
+          "descKey": "life.work.work_woodcutting_4.desc",
+          "tags": []
         }
       ]
     },
@@ -2925,7 +3239,8 @@
             "caring"
           ],
           "unlockLv": 2,
-          "descKey": "life.work.work_foraging_1.desc"
+          "descKey": "life.work.work_foraging_1.desc",
+          "tags": []
         },
         {
           "tier": 2,
@@ -2939,7 +3254,8 @@
             "caring"
           ],
           "unlockLv": 3,
-          "descKey": "life.work.work_foraging_2.desc"
+          "descKey": "life.work.work_foraging_2.desc",
+          "tags": []
         },
         {
           "tier": 3,
@@ -2953,7 +3269,8 @@
             "patience"
           ],
           "unlockLv": 4,
-          "descKey": "life.work.work_foraging_3.desc"
+          "descKey": "life.work.work_foraging_3.desc",
+          "tags": []
         },
         {
           "tier": 4,
@@ -2967,7 +3284,8 @@
             "wit"
           ],
           "unlockLv": 5,
-          "descKey": "life.work.work_foraging_4.desc"
+          "descKey": "life.work.work_foraging_4.desc",
+          "tags": []
         }
       ]
     }

@@ -49,6 +49,8 @@ export interface AvatarTalkDeps {
     provider: () => LobbyDialogueProvider | null;
     /** 大廳武將小人情境台詞（PROG-2-11230）；情境檔未載入或武將無句時回 null，改走底稿 */
     situationLine?: (generalId: string, situation: AvatarTalkSituation, lastLineId: string | null) => { text: string; lineId: string } | null;
+    /** 換季／節慶當天的應景句（PROG-2-11273）；非應景日或檔未載入回 null，改走情境句 */
+    festiveLine?: (generalId: string, lastLineId: string | null) => { text: string; lineId: string } | null;
     /** 本機 AI 台詞快取查詢；沒有回 null */
     cacheLine: (generalId: string) => NpcDialogueRecord | null;
     friendship: (generalId: string) => number;
@@ -71,6 +73,7 @@ export class AvatarTalkPicker {
         if (last && now - last.atMs >= 0 && now - last.atMs < AVATAR_TALK_COOLDOWN_MS) return { kind: 'cooldown' };
         const lastId = last?.lineId ?? null;
         const line = this._fromCache(generalId, lastId)
+            ?? this._fromFestive(generalId, lastId)
             ?? this._fromSituation(generalId, situation, lastId)
             ?? this._fromBook(generalId, lastId)
             ?? this._fromGeneric(lastId);
@@ -91,6 +94,12 @@ export class AvatarTalkPicker {
         // 上一句剛說過這句 AI 台詞：這次換底稿句，輪流說才不會連點一直同一句
         if (lineId === lastId) return null;
         return { kind: 'line', text, source: 'cache', lineId };
+    }
+
+    private _fromFestive(generalId: string, lastId: string | null): AvatarTalkLine | null {
+        const pick = this._deps.festiveLine?.(generalId, lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
     }
 
     private _fromSituation(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {

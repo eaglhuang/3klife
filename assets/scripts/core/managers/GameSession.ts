@@ -366,7 +366,7 @@ import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type Leade
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
 import { graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
@@ -439,6 +439,8 @@ import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
@@ -515,6 +517,8 @@ export const GAME_SESSION_EVENTS = {
     RivalSeasonEvents: 'game-session-rival-season-events',
     /** payload: WorldEventsQueuedPayload（PROG-2-10480 季事件總線） */
     WorldEventsQueued: 'game-session-world-events-queued',
+    /** payload: SeasonWorldReport（天下大勢季度演出；演出與互動端監聽，值同 EVENT_WORLD_SEASON_REPORT） */
+    WorldSeasonReport: EVENT_WORLD_SEASON_REPORT,
     /** payload: UnveilingEvent（UI 在此播放血脈命鏡開獎演出，再讓玩家選宿命） */
     GeneralUnveiled: 'game-session-general-unveiled',
     /** payload: FriendshipActionAppliedPayload（玩家行為經權重表結算友誼後發出；applied=false 代表被次數上限／冷卻擋下，PROG-2-9954） */
@@ -1219,6 +1223,8 @@ export class GameSession implements AcademyRecordPort {
     private _rivals: RivalWorld = createRivalWorld();
     /** 季事件總線佇列（執行期狀態，不存檔）；演出端用 drainWorldEvents 取走（PROG-2-10480） */
     private _worldEvents: WorldEventQueue = createWorldEventQueue();
+    /** 天下大勢季度演出的冷卻與最近一季報告（存檔選填欄位 worldStage） */
+    private _worldStage: WorldStageSave = EMPTY_WORLD_STAGE_SAVE;
     /** 天下勢力圖州幾何（州中心與根據地）；大廳載入資料後由 setHallMapGeometry 注入，純資料不存檔 */
     private _hallMapGeometry: HallMapGeometry | null = null;
     /** 讀檔時留存的州歸屬；幾何未注入前當作顯示來源（舊存檔為空表） */
@@ -3970,7 +3976,7 @@ export class GameSession implements AcademyRecordPort {
     public get prison(): PrisonState<GeneralConfig> {
         return {
             ...this._prison,
-            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}) })),
+            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}), ...captureMetaFields(p) })),
             prisoners: this._prison.prisoners.map((p) => ({ ...p })),
         };
     }
@@ -3995,7 +4001,11 @@ export class GameSession implements AcademyRecordPort {
         );
         if (!record) return null;
         const nativeTacticId = this.nativeTallyToTransfer(target.id);
-        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}) }] };
+        const captureMeta = captureMetaFields({
+            capturedSeason: this._clock.state.totalSeasonsElapsed,
+            factionId: typeof target.faction === 'string' ? target.faction : undefined,
+        });
+        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
         if (this._autoSave && this._save) {
             await this.save();
@@ -4067,6 +4077,7 @@ export class GameSession implements AcademyRecordPort {
                     targetName: pending.record.targetName,
                     imprisonedSeason: this._clock.state.totalSeasonsElapsed,
                     yieldPerSeason: { ...pending.record.options.prisonYield },
+                    ...captureMetaFields(pending),
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
@@ -4363,6 +4374,7 @@ export class GameSession implements AcademyRecordPort {
         this._releaseStaleHomeWars();
         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
         this._rivalNotices.push(...events.notices);
+        this._runWorldStage();
         const risen = newAiHegemonOf(beforeHolders, holdersOf(this._rivals), 'player');
         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
         return battles;
@@ -8683,6 +8695,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
+            ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
@@ -9101,6 +9114,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle);
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
+        this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
@@ -9152,12 +9166,23 @@ export class GameSession implements AcademyRecordPort {
         this._events?.emit(eventName, payload);
     }
 
-    /** 推入季事件總線並發出 WorldEventsQueued；空輸入不發事件（PROG-2-10480） */
-    private _pushWorldEvents(inputs: readonly WorldEventInput[]): void {
-        if (inputs.length === 0) return;
+    /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
+    private _runWorldStage(): void {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage });
+        this._rivals = { nations: out.nations };
+        const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
+        this._worldStage = done.save;
+        this._emit(GAME_SESSION_EVENTS.WorldSeasonReport, done.report);
+    }
+
+    /** 推入季事件總線並發出 WorldEventsQueued；空輸入不發事件（PROG-2-10480）；回傳本次入列的事件 */
+    private _pushWorldEvents(inputs: readonly WorldEventInput[]): WorldEvent[] {
+        if (inputs.length === 0) return [];
         const startSeq = this._worldEvents.nextSeq;
         this._worldEvents = enqueueWorldEvents(this._worldEvents, inputs);
         const payload: WorldEventsQueuedPayload = { events: this._worldEvents.events.filter((e) => e.seq >= startSeq) };
         this._emit(GAME_SESSION_EVENTS.WorldEventsQueued, payload);
+        return payload.events;
     }
 }
