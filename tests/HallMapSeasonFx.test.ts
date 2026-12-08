@@ -6,6 +6,7 @@ import { WORLD_EVENT_KINDS } from '../assets/scripts/core/systems/RivalWorldEven
 import { isWorldStageFx, worldStageHexRgb } from '../assets/scripts/core/systems/WorldStageKindStyle';
 import type { HallMapEventCatalog } from '../assets/scripts/core/systems/HallMapEventMapper';
 import { mapSeasonEventsToHallMap } from '../assets/scripts/core/systems/HallMapEventMapper';
+import { computeHallMapFxLine, HallMapLayout, planHallMapTurn, readProvinceCentroids } from '../assets/scripts/core/systems/HallMapFocusPlanner';
 
 function loadCatalog(): HallMapEventCatalog {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -19,6 +20,22 @@ const NAMES = {
     nationName: (id: string) => id,
     provinceName: (id: string) => id,
 };
+
+function loadCatalogLayout(): HallMapLayout {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('fs') as typeof import('fs');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require('path') as typeof import('path');
+    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/hall-map-layout.json'), 'utf8')) as HallMapLayout;
+}
+
+function loadCatalogProvinces(): { id: string; centroid?: number[] }[] {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('fs') as typeof import('fs');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require('path') as typeof import('path');
+    return (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/han13-provinces.json'), 'utf8')) as { provinces: { id: string; centroid?: number[] }[] }).provinces;
+}
 
 export function createHallMapSeasonFxSuite(): TestSuite {
     const suite = new TestSuite('HallMapSeasonFx');
@@ -54,6 +71,72 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         const events = mapSeasonEventsToHallMap([{ nationId: 'wei', kind: 'plain' }], cat, NAMES);
         assert.lengthEquals(1, events);
         assert.equals(undefined, events[0].fx);
+    });
+
+    suite.test('行動方勢力的顏色帶成事件 fxColor（取自 nationColors）', () => {
+        const catalog = loadCatalog();
+        const events = mapSeasonEventsToHallMap([{ nationId: 'wu', kind: 'war' }], catalog, NAMES);
+        assert.equals(catalog.nationColors!.wu, events[0].fxColor!);
+    });
+
+    suite.test('兩地端點：他國主動時從他國根據地指向玩家根據地；玩家主動時反過來', () => {
+        const catalog = loadCatalog();
+        const cat = { ...catalog, nationSeats: { wei: 'yan' }, playerSeat: 'jing' };
+        const ai = mapSeasonEventsToHallMap([{ nationId: 'wei', kind: 'attack', source: 'ai' }], cat, NAMES)[0];
+        assert.equals('yan', ai.fromProvinceId!);
+        assert.equals('jing', ai.toProvinceId!);
+        const pl = mapSeasonEventsToHallMap([{ nationId: 'wei', kind: 'campaign', source: 'player' }], cat, NAMES)[0];
+        assert.equals('jing', pl.fromProvinceId!);
+        assert.equals('yan', pl.toProvinceId!);
+    });
+
+    suite.test('沒設 playerSeat 時不給玩家那一端（事件照常產生）', () => {
+        const catalog = loadCatalog();
+        const cat = { ...catalog, nationSeats: { wei: 'yan' }, playerSeat: undefined };
+        const ev = mapSeasonEventsToHallMap([{ nationId: 'wei', kind: 'attack', source: 'ai' }], cat, NAMES);
+        assert.lengthEquals(1, ev);
+        assert.equals(undefined, ev[0].toProvinceId);
+    });
+
+    suite.test('hall-map-events.json 的玩家根據地是有效州 id', () => {
+        const catalog = loadCatalog();
+        const fs = require('fs') as typeof import('fs');
+        const path = require('path') as typeof import('path');
+        const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/han13-provinces.json'), 'utf8')) as { provinces: { id: string }[] };
+        assert.isTrue(file.provinces.some((p) => p.id === catalog.playerSeat), `playerSeat 不是有效州: ${catalog.playerSeat}`);
+    });
+
+    suite.test('兩地實線：端點相對事件州的位移，與根據地座標差成正比；缺端點回 null', () => {
+        const layout = loadCatalogLayout();
+        const centroids = { yan: [0.5, 0.5] as const, jing: [0.7, 0.9] as const };
+        const line = computeHallMapFxLine(
+            { provinceId: 'yan', label: '', glyph: '', fromProvinceId: 'yan', toProvinceId: 'jing' },
+            centroids,
+            layout,
+        );
+        assert.isTrue(!!line);
+        assert.equals(0, line!.from.x);
+        assert.equals(0, line!.from.y);
+        const zoom = Math.max(1, layout.modes.focus.zoom);
+        const contentW = layout.modes.focus.width * zoom;
+        const contentH = layout.modes.focus.height * zoom;
+        assert.isTrue(Math.abs(line!.to.x - 0.2 * contentW) < 1e-6);
+        assert.isTrue(Math.abs(line!.to.y - 0.4 * contentH) < 1e-6);
+        assert.equals(null, computeHallMapFxLine({ provinceId: 'yan', label: '', glyph: '', toProvinceId: 'jing' }, centroids, layout));
+    });
+
+    suite.test('planHallMapTurn 每個聚焦站帶上 line；mini 站為 null', () => {
+        const layout = loadCatalogLayout();
+        const centroids = readProvinceCentroids(loadCatalogProvinces());
+        const steps = planHallMapTurn(
+            [{ provinceId: 'yan', label: '', glyph: '', fx: 'link', fromProvinceId: 'yan', toProvinceId: 'jing' }],
+            centroids,
+            layout,
+        );
+        assert.equals('focus', steps[0].mode);
+        assert.isTrue(!!steps[0].line);
+        assert.equals('mini', steps[steps.length - 1].mode);
+        assert.equals(null, steps[steps.length - 1].line!);
     });
 
     suite.test('hex 顏色解析：#RRGGBB 正確，格式錯誤退回白色', () => {

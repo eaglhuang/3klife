@@ -38,8 +38,10 @@ export class HallMapTurnPlayer extends Component {
     /** 只在放大聚焦時顯示的節點（設計稿 mini 模式不顯示階段標籤） */
     public focusOnly: Node[] = [];
 
-    /** 事件效果的字色（hall-map 的 nationColors 由 binder 注入；未設定用淡米色）。 */
+    /** 事件效果的預設色（事件本身有 fxColor 時優先；未設定用淡米色）。 */
     public fxColor = '#F2E8C9';
+    /** 演出開始／結束時通知（binder 用來顯示或隱藏「跳過」「全部略過」）。 */
+    public onPlayingChanged: ((playing: boolean) => void) | null = null;
 
     private _layout: HallMapLayout | null = null;
     private _canvas: HallMapCanvasSize = { width: 1920, height: 1080 };
@@ -63,6 +65,7 @@ export class HallMapTurnPlayer extends Component {
                 // 不論自然播完或全部略過，最後都停在最後一站的姿態。
                 const last = this._steps[this._steps.length - 1];
                 if (last) this._apply(last.mode, last, true);
+                this.onPlayingChanged?.(false);
             },
         });
     }
@@ -78,6 +81,7 @@ export class HallMapTurnPlayer extends Component {
         this._queue.skipAll();
         this._steps = steps.slice();
         this._queue.load(steps.map((step, i) => ({ id: String(i), step })));
+        this.onPlayingChanged?.(this.isPlaying);
     }
 
     /** 點「跳過」：跳過目前這一站，接下一站。 */
@@ -114,7 +118,7 @@ export class HallMapTurnPlayer extends Component {
         this._apply(step.mode, step, false);
         const fx = step.event?.fx;
         if (fx && isWorldStageFx(fx)) {
-            this._fxLayer().play(fx, this.fxColor, this._stepDurationMs(step, index) / 1000);
+            this._fxLayer().play(fx, step.event?.fxColor ?? this.fxColor, this._stepDurationMs(step, index) / 1000, step.line ?? null);
         }
     }
 

@@ -5797,6 +5797,8 @@ export class LobbyScene extends Component {
                 }
                 : null,
             mapLayout,
+            // 勢力圖演出的跳過鈕（PROG-2-11256）：沿用既有 i18n 鍵
+            mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
         });
         host.node.active = false;
         this._sortieHint = this._createSortieHint(host.node);

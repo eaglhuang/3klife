@@ -50,6 +50,17 @@ export interface HallMapEvent {
     glyph: string;
     /** 季度演出效果種類（WORLD_STAGE_FX），未設定則只顯示字章。 */
     fx?: string;
+    /** 演出顏色（#RRGGBB）：取自行動方勢力的顏色；未設定用 HallMapTurnPlayer 的預設色。 */
+    fxColor?: string;
+    /** 兩端根據地（州 id）：行動方（攻方、來使）與對象方。兩端都有時演出畫兩地之間的線。 */
+    fromProvinceId?: string;
+    toProvinceId?: string;
+}
+
+/** 兩地演出線的端點，相對事件標記（事件州中心）的位移，單位同 ping 節點本地像素。 */
+export interface HallMapFxLine {
+    from: { x: number; y: number };
+    to: { x: number; y: number };
 }
 
 export interface HallMapTurnStep {
@@ -57,6 +68,8 @@ export interface HallMapTurnStep {
     startSec: number;
     event: HallMapEvent | null;
     focus: HallMapFocusFrame | null;
+    /** 兩地實線端點；事件沒有兩端根據地或州中心查不到時為 null（效果退回標記原點）。 */
+    line?: HallMapFxLine | null;
 }
 
 function clamp01(v: number): number {
@@ -101,6 +114,28 @@ export function computeHallMapFocus(
 }
 
 /**
+ * 兩地演出線：以事件州為原點，算出兩端根據地相對原點的位移（與聚焦時的地圖縮放一致）。
+ * 任一端缺根據地座標就回 null。
+ */
+export function computeHallMapFxLine(
+    event: HallMapEvent,
+    centroids: HallProvinceCentroids,
+    layout: HallMapLayout,
+): HallMapFxLine | null {
+    if (!event.fromProvinceId || !event.toProvinceId) return null;
+    const origin = centroids[event.provinceId];
+    const from = centroids[event.fromProvinceId];
+    const to = centroids[event.toProvinceId];
+    if (!origin || !from || !to) return null;
+    const rect = layout.modes.focus;
+    const zoom = Math.max(1, rect.zoom);
+    const contentW = rect.width * zoom;
+    const contentH = rect.height * zoom;
+    const offset = (c: readonly [number, number]) => ({ x: (c[0] - origin[0]) * contentW, y: (c[1] - origin[1]) * contentH });
+    return { from: offset(from), to: offset(to) };
+}
+
+/**
  * 換季（或下勢力指令）時的聚焦序列：每個事件一站 focus，最後一站回到 mini。
  * 查不到的州略過；超過 maxEvents 的事件不播（留給事件列表顯示）。沒有可播事件時只回一站 mini。
  */
@@ -116,9 +151,9 @@ export function planHallMapTurn(
         if (steps.length >= maxEvents) break;
         const focus = computeHallMapFocus(event.provinceId, centroids, layout);
         if (!focus) continue;
-        steps.push({ mode: 'focus', startSec: t, event, focus });
+        steps.push({ mode: 'focus', startSec: t, event, focus, line: computeHallMapFxLine(event, centroids, layout) });
         t += dwellSec;
     }
-    steps.push({ mode: 'mini', startSec: t, event: null, focus: null });
+    steps.push({ mode: 'mini', startSec: t, event: null, focus: null, line: null });
     return steps;
 }

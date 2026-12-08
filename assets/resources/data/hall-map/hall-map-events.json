@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "$note": "大廳勢力圖事件對照：勢力 → 根據地州（han13-provinces 的 id，示意用，可依劇本調整）；事件種類 → 地圖上的字章與標籤樣板。樣板可用 {nation}、{province}。",
+  "$note": "大廳勢力圖事件對照：勢力 → 根據地州（han13-provinces 的 id，示意用，可依劇本調整）；事件種類 → 地圖上的字章與標籤樣板。樣板可用 {nation}、{province}。playerSeat 為玩家根據地（暫定，待使用者確認），兩地演出線的玩家端用。",
   "nationSeats": {
     "wei": "yan",
     "shu": "xu",
@@ -11,6 +11,7 @@
     "mateng": "liang",
     "nanman": "jiao"
   },
+  "playerSeat": "jing",
   "eventKinds": {
     "alliance": {
       "glyph": "盟",

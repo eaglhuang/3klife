@@ -21,6 +21,8 @@ export interface HallMapEventKindStyle {
 export interface HallMapEventCatalog {
     /** 勢力 id → 根據地州 id。 */
     nationSeats: Record<string, string>;
+    /** 玩家根據地州 id（暫定）；兩地演出線的玩家端用；沒設就不畫玩家那一端。 */
+    playerSeat?: string;
     eventKinds: Record<string, HallMapEventKindStyle>;
     /** 勢力／玩家 id → 州色（PROG-2-10479，暫定）；沒列的勢力不上色 */
     nationColors?: Record<string, string>;
@@ -30,11 +32,21 @@ export interface HallMapEventCatalog {
 export interface HallMapSourceEvent {
     nationId: string;
     kind: string;
+    /** 'player' = 玩家主動（攻方是玩家）；'ai' 或未設 = 他國主動。 */
+    source?: string;
 }
+
+/** 玩家在兩地演出線上的 id（與 hall-map-events.json 的 playerSeat 對應）。 */
+export const HALL_MAP_PLAYER_ID = 'player';
 
 export interface HallMapNameLookup {
     nationName(id: string): string | undefined;
     provinceName(id: string): string | undefined;
+}
+
+function seatOf(catalog: HallMapEventCatalog, id: string): string | undefined {
+    if (id === HALL_MAP_PLAYER_ID) return catalog.playerSeat;
+    return catalog.nationSeats[id];
 }
 
 function fillTemplate(template: string, values: Record<string, string>): string {
@@ -52,6 +64,12 @@ export function mapSeasonEventsToHallMap(
         const provinceId = catalog.nationSeats[e.nationId];
         const style = catalog.eventKinds[e.kind];
         if (!provinceId || !style) continue;
+        // 兩端：行動方（攻方、來使）→ 對象方；玩家端沒設 playerSeat 就不給
+        const playerFirst = e.source === 'player';
+        const actorId = playerFirst ? HALL_MAP_PLAYER_ID : e.nationId;
+        const targetId = playerFirst ? e.nationId : HALL_MAP_PLAYER_ID;
+        const fromProvinceId = seatOf(catalog, actorId);
+        const toProvinceId = seatOf(catalog, targetId);
         const key = `${provinceId}|${e.kind}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -59,7 +77,16 @@ export function mapSeasonEventsToHallMap(
             nation: names.nationName(e.nationId) ?? e.nationId,
             province: names.provinceName(provinceId) ?? provinceId,
         });
-        out.push({ provinceId, label, glyph: style.glyph, ...(style.fx ? { fx: style.fx } : {}) });
+        const fxColor = catalog.nationColors?.[e.nationId];
+        out.push({
+            provinceId,
+            label,
+            glyph: style.glyph,
+            ...(style.fx ? { fx: style.fx } : {}),
+            ...(fxColor ? { fxColor } : {}),
+            ...(fromProvinceId ? { fromProvinceId } : {}),
+            ...(toProvinceId ? { toProvinceId } : {}),
+        });
     }
     return out;
 }
