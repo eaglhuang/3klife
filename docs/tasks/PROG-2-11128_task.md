@@ -1,4 +1,5 @@
 ---
+doc_id: doc_task_4091
 id: PROG-2-11128
 title: 戰場特效參數重用（暴擊／倒下／減少動態衍生參數快取，天氣線條方向快取）
 status: in-review

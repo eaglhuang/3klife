@@ -19846,5 +19846,47 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
     "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4037",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11113.md",
+    "title": "[PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4042",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11072.md",
+    "title": "[PROG-2-11072] 小兵攻擊差異化（程式端）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4045",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11073.md",
+    "title": "[PROG-2-11073] 戰場手感實跑打磨",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4049",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11069.md",
+    "title": "[PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4061",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11071.md",
+    "title": "[PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4088",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11124.md",
+    "title": "[PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_4091",
+    "path": "docs/tasks/PROG-2-11128_task.md",
+    "title": "PROG-2-11128 戰場特效參數重用",
+    "category": "task"
   }
 ]
