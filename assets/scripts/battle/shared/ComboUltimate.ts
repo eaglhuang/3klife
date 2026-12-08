@@ -1,14 +1,15 @@
 // @spec-source → 奧義系統.md (doc_spec_0030) E-10 組合奧義（P2）：特定武將搭配施放聯合奧義（如周瑜+諸葛亮=赤壁大火）（PROG-2-1588，暫定）
+import data from '../../../resources/data/combo-ultimates.json';
 
 export interface ComboUltimatePair {
+  /** 顯示名四語鍵 combo.name.<id> 用 */
+  readonly id: string;
   readonly name: string;
   readonly generals: readonly [string, string];
 }
 
-/** 組合奧義表：目前只收規格舉例的「赤壁大火」，其他組合待組合奧義子系統母規格 */
-export const COMBO_ULTIMATE_PAIRS: readonly ComboUltimatePair[] = [
-  { name: '赤壁大火', generals: ['zhou-yu', 'zhuge-liang'] },
-];
+/** 組合奧義表（資料檔 combo-ultimates.json，PROG-2-11201）；完整名單待組合奧義子系統母規格 */
+export const COMBO_ULTIMATE_PAIRS: readonly ComboUltimatePair[] = data.pairs as unknown as ComboUltimatePair[];
 /** 組合奧義的奧義攻擊倍率 */
 export const COMBO_ULTIMATE_MULTIPLIER = 1.5;
 
