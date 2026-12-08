@@ -8,5 +8,7 @@
   "startLevel": 1,
   "maxLevel": 2,
   "levelBonusPct": 5,
-  "familyRareChancePct": 15
+  "familyRareChancePct": 15,
+  "familyRareBonusPct": 15,
+  "modifierCapPct": 50
 }

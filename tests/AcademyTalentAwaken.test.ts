@@ -211,14 +211,26 @@ export function createAcademyTalentAwakenSuite(): TestSuite {
         assert.isTrue(rollFamilyRareTalent(bothSeed).owned, '稀有天賦同時成立');
     });
 
-    suite.test('不疊加：家族稀有天賦只另列一項，不加進覺醒天賦的等級加成', () => {
+    suite.test('相加：家族稀有天賦固定 +15% 與等級加成相加，合計上限 50%（12/08 PM 裁定）', () => {
+        const lv1: TalentAwakenState = { awakened: false, awakenings: 0, level: 1 };
         const lv2: TalentAwakenState = { awakened: true, awakenings: 1, level: 2 };
-        const without = talentModifierBreakdown(lv2, false);
-        const withRare = talentModifierBreakdown(lv2, true);
-        assert.equals(10, without.talentLevelBonusPct, 'Lv2 等級加成 10%');
-        assert.equals(10, withRare.talentLevelBonusPct, '擁有稀有天賦時等級加成仍為 10%，不疊加');
-        assert.isFalse(without.familyRareOwned, '未擁有稀有天賦');
-        assert.isTrue(withRare.familyRareOwned, '擁有稀有天賦獨立標記');
+        const lv1None = talentModifierBreakdown(lv1, false);
+        assert.equals(5, lv1None.talentLevelBonusPct, 'Lv1 等級加成 5%');
+        assert.equals(0, lv1None.familyRareBonusPct, '未擁有稀有天賦時加成為 0');
+        assert.equals(5, lv1None.totalPct, 'Lv1 未擁有稀有天賦合計 5%');
+        const lv1Rare = talentModifierBreakdown(lv1, true);
+        assert.equals(15, lv1Rare.familyRareBonusPct, '稀有天賦固定 +15%');
+        assert.equals(20, lv1Rare.totalPct, 'Lv1 + 稀有天賦 = 5 + 15 = 20%');
+        const lv2Rare = talentModifierBreakdown(lv2, true);
+        assert.equals(10, lv2Rare.talentLevelBonusPct, 'Lv2 等級加成 10%');
+        assert.equals(25, lv2Rare.totalPct, 'Lv2 + 稀有天賦 = 10 + 15 = 25%');
+        assert.isTrue(lv2Rare.familyRareOwned, '擁有稀有天賦標記');
+    });
+
+    suite.test('上限：天賦修正合計不超過 modifierCapPct（50%）', () => {
+        const lv2: TalentAwakenState = { awakened: true, awakenings: 1, level: 2 };
+        const b = talentModifierBreakdown(lv2, true);
+        assert.isTrue(b.totalPct <= 50, '合計不超過上限 50%');
     });
 
     return suite;

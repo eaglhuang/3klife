@@ -6,8 +6,9 @@
  * - 季末結算時擲一次骰：覺醒機率 = min(capPct, baseChancePct + perTrainingTurnBonusPct × 本季訓練回合數)，單位為百分比。
  * - 天賦等級：起始 startLevel（Lv1）；覺醒成功時 +1；上限 maxLevel（Lv2）。
  * - 天賦等級加成：等級 × levelBonusPct（每級 +5% modifier）。
- * - 家族稀有天賦：以獨立 domain 擲 familyRareChancePct（15%），與天賦覺醒各自獨立判定，可同時擁有，
- *   但稀有天賦不計入覺醒天賦的等級加成（不疊加到同一項）。
+ * - 家族稀有天賦：以獨立 domain 擲 familyRareChancePct（15%），與天賦覺醒各自獨立判定，可同時擁有。
+ *   擁有時固定 +familyRareBonusPct（15%，等同 Lv3），與天賦等級加成相加，合計上限 modifierCapPct（50%）。
+ *   （12/08 PM 裁定，取代先前「不疊加」的寫法。）
  * - 數值全部在 assets/resources/data/academy-talent-awaken-config.json，這裡只做讀取與判定。
  *
  * 亂數種子導出（照 AcademyDeterministicRng.ts 的做法）：
@@ -48,6 +49,10 @@ export interface TalentAwakenRules {
     levelBonusPct: number;
     /** 家族稀有天賦獨立判定機率（百分比；PM 12/07：15%） */
     familyRareChancePct: number;
+    /** 擁有家族稀有天賦時的固定加成（百分比；PM 12/08：+15%，等同 Lv3，與等級加成相加） */
+    familyRareBonusPct: number;
+    /** 天賦修正合計上限（百分比；PM 12/08：50%） */
+    modifierCapPct: number;
 }
 
 /** 天賦覺醒門檻、等級與加成，來自 academy-talent-awaken-config.json。 */
@@ -88,12 +93,16 @@ export interface FamilyRareTalentRollResult {
     readonly chancePct: number;
 }
 
-/** 天賦修正拆解：兩項各自獨立，不互相疊加。 */
+/** 天賦修正拆解：等級加成與家族稀有天賦加成相加，合計不超過 modifierCapPct。 */
 export interface TalentModifierBreakdown {
-    /** 覺醒天賦的等級加成（百分比）；只計入該天賦這一項 */
+    /** 覺醒天賦的等級加成（百分比） */
     readonly talentLevelBonusPct: number;
-    /** 是否另外擁有家族稀有天賦（獨立一項，不計入上面的等級加成） */
+    /** 是否擁有家族稀有天賦 */
     readonly familyRareOwned: boolean;
+    /** 家族稀有天賦加成（百分比）；未擁有為 0 */
+    readonly familyRareBonusPct: number;
+    /** 合計修正（百分比）= min(modifierCapPct, 等級加成 + 稀有加成) */
+    readonly totalPct: number;
 }
 
 /** 建立初始狀態（尚未覺醒，天賦為起始等級）。 */
@@ -163,10 +172,13 @@ export function rollFamilyRareTalent(seed: number): FamilyRareTalentRollResult {
 }
 
 /**
- * 天賦修正拆解：天賦等級加成只算在覺醒的那一項，家族稀有天賦另列一項，兩者不疊加。
+ * 天賦修正拆解：天賦等級加成 + 家族稀有天賦固定加成（擁有才計），合計以 modifierCapPct 封頂。
  */
 export function talentModifierBreakdown(state: TalentAwakenState, familyRareOwned: boolean): TalentModifierBreakdown {
-    return { talentLevelBonusPct: talentLevelBonusPct(talentLevelOf(state)), familyRareOwned };
+    const talentLevelBonus = talentLevelBonusPct(talentLevelOf(state));
+    const familyRareBonus = familyRareOwned ? ACADEMY_TALENT_AWAKEN_RULES.familyRareBonusPct : 0;
+    const totalPct = Math.min(ACADEMY_TALENT_AWAKEN_RULES.modifierCapPct, talentLevelBonus + familyRareBonus);
+    return { talentLevelBonusPct: talentLevelBonus, familyRareOwned, familyRareBonusPct: familyRareBonus, totalPct };
 }
 
 /**
