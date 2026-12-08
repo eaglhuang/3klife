@@ -19846,5 +19846,11 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-11112.md",
     "title": "[PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色",
     "category": "task"
+  },
+  {
+    "id": "doc_task_4040",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-11129.md",
+    "title": "[PROG-2-11129] 弓、盾、箭音效增益版音檔",
+    "category": "task"
   }
 ]
