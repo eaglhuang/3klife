@@ -21,6 +21,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES, Faction, TurnPhase } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { UI_EVENTS } from '../core/UIEvents';
+import { battleTr } from '../../battle/views/BattleTr';
 import { ActionCommandComposite } from './ActionCommandComposite';
 import type { BattleHUD } from './BattleHUD';
 import { BattleHUDComposite } from './BattleHUDComposite';
@@ -496,7 +497,9 @@ export class BattleScenePanel extends Component {
         }
 
         // 日誌補充：標示回合切換
-        const phaseLabel = isPlayerTurn ? '玩家回合' : '等待中…';
-        this.appendLog(`【${phaseLabel}】`);
+        const phaseLabel = isPlayerTurn
+            ? battleTr('battle.phase.player_turn', '玩家回合')
+            : battleTr('battle.phase.waiting', '等待中…');
+        this.appendLog(battleTr('battle.log.phase_tag', '【{0}】', phaseLabel));
     }
 }
