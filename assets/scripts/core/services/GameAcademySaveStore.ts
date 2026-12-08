@@ -79,6 +79,15 @@ function readCourseResidentBonds(raw: unknown): Record<string, number> {
     return out;
 }
 
+/** 師承提示次數：只留非負整數 */
+function readHintCounts(raw: object): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const [id, count] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) out[id] = count;
+    }
+    return out;
+}
+
 /**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
  * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
@@ -109,6 +118,22 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
+    if (state.academyHintCandidates !== undefined) {
+        const ids: unknown = state.academyHintCandidates;
+        if (Array.isArray(ids)) {
+            state.academyHintCandidates = Array.from(new Set(ids.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)));
+        } else {
+            delete state.academyHintCandidates;
+        }
+    }
+    if (state.academyHintCounts !== undefined) {
+        const counts: unknown = state.academyHintCounts;
+        if (counts && typeof counts === 'object' && !Array.isArray(counts)) {
+            state.academyHintCounts = readHintCounts(counts);
+        } else {
+            delete state.academyHintCounts;
+        }
+    }
     if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
     if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
     if (state.rainbowResonanceDoneIds !== undefined) {

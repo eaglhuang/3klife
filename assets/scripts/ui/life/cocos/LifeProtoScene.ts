@@ -49,6 +49,7 @@ import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
+import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
     standPoint, stepWalker,
@@ -713,6 +714,14 @@ export class LifeProtoScene extends Component {
     private advanceSlot(manual: boolean): void {
         this.slotSeq++;
         this.recompute(manual);
+        this.tickMarket();
+    }
+
+    /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
+    private tickMarket(): void {
+        const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
+        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors });
+        if (text) this.showHintLine(text);
     }
 
     private advanceSeason(): void {
@@ -898,7 +907,16 @@ export class LifeProtoScene extends Component {
             this.showHintLine(this.t('life.practice.noPerson'));
             return;
         }
-        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game, skillId: spot.skillId });
+        const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
+        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId });
+    }
+
+    /** 練習面板關閉：技能升階時路人可能稱讚一句 */
+    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number): void {
+        const lv = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
+        if (lv <= levelBefore) return;
+        const text = runLifeSkillUpPraise(generalId, skillId, lv, this.quarter);
+        if (text) this.showHintLine(text);
     }
 
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */
