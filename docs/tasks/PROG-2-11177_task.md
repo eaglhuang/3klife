@@ -1,7 +1,7 @@
 ---
 id: PROG-2-11177
 title: 第一年經濟數值調整：商業稅降為 105、季節收成入府庫糧草、食材換糧退回率接線
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
@@ -40,4 +40,4 @@ notes: 依 audit-1208 第一年經濟模擬（黃金每季淨增無消耗、糧�
 - 既有 GeneralSalary、LifeProductStock、EconomyWalletModel、LifeEconomySeasonE2E 測試通過。
 
 ## 狀態
-- 進行中（分支 claude-haiku/econ-season-1208，基底 claude-haiku/int-1207）。
+- 完成（分支 claude-haiku/econ-season-1208，基底 claude-haiku/int-1207）。驗證：tsc 0；run-cli 12363 過、15 項因稀疏工作樹缺 artwork/mp4 之資產存在檢查失敗（與經濟無關）；compute-gate quick 4/4 通過。
