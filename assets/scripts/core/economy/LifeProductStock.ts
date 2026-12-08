@@ -14,7 +14,7 @@ import productStockData from '../../../resources/data/life-product-stock.provisi
 import marketGoodsData from '../../../resources/data/market-goods-provisional.json';
 import type { IInventoryPort } from '../shared-base/SharedBasePorts';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
-import { applyWalletDeltas, convertFoodToGrain } from './EconomyWalletModel';
+import { applyWalletDeltas, convertFoodToGrain, resolveFoodGrainRate } from './EconomyWalletModel';
 import type { FoodProduct, WalletDelta, WalletRefuseReason } from './EconomyWalletModel';
 import { foodGrainRateFromQuote } from './GoldGrainRate';
 import type { GoldGrainRateQuote } from './GoldGrainRate';
@@ -185,6 +185,8 @@ export function resolveFoodDispositions(
     goods: ReadonlyMap<string, LifeGood> = DEFAULT_LIFE_GOODS,
     /** 有值時逐項匯率改由本季 GoldGrainRate 報價換算（PROG-2-10979）；省略則沿用品目 grainValue。 */
     grainPricing?: { readonly quote: GoldGrainRateQuote; readonly baseGoldPerGrain: number },
+    /** 品目沒有正整數 grainValue 時的退回兌換率（economy-wallet 的 foodToGrainRatePerUnit）；省略則沿用 grainValue。 */
+    fallbackGrainRate?: number,
 ): { ok: true; entries: FoodDisposition[] } | { ok: false; reason: FoodRefuse } {
     const entries: FoodDisposition[] = [];
     for (const line of lines) {
@@ -202,7 +204,9 @@ export function resolveFoodDispositions(
             policy: cfg.foodModes[mode],
             grainRate: grainPricing && good.grainValue > 0
                 ? foodGrainRateFromQuote(good.grainValue, grainPricing.quote, grainPricing.baseGoldPerGrain)
-                : good.grainValue,
+                : fallbackGrainRate !== undefined
+                    ? resolveFoodGrainRate(good.grainValue, fallbackGrainRate)
+                    : good.grainValue,
         });
     }
     return { ok: true, entries };
