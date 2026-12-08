@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-11014",
+  "title": "doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry",
+  "status": "planned",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-11014` and closed with `node atm.mjs taskflow close --task PROG-2-11014`."
+  ],
+  "deliverables": [
+    "tools_node/lib/doc-id-allocation-guard.js",
+    "tools_node/doc-id-registry.js",
+    "tools_node/test/doc-id-allocation-guard.test.js"
+  ],
+  "scopePaths": [
+    "tools_node/lib/doc-id-allocation-guard.js",
+    "tools_node/doc-id-registry.js",
+    "tools_node/test/doc-id-allocation-guard.test.js"
+  ],
+  "validators": [
+    "node tools_node/test/doc-id-allocation-guard.test.js"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    },
+    {
+      "code": "ATM_TASK_IMPORT_EXTRACTION_FIRST_CANDIDATE",
+      "severity": "warning",
+      "field": "atomizationImpact",
+      "message": "Scope touches 1 module(s) over 600 lines but the card declares no atomizationImpact.extractionCandidates. Extraction-first is the ATM default: propose an atom/atom-map extraction (see .agents/skills/atm-atom-map-refactor), or record disposition \"inline\" with an inlineReason approved by a human.",
+      "candidates": [
+        "tools_node/doc-id-registry.js (1260 lines)"
+      ]
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+    "sectionTitle": "PROG-2-11014",
+    "headingLine": 32,
+    "hash": "2a0f6dc8b4f5905b",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/kc",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-11014.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:2a0f6dc8b4f5905b2fc1c42452f25cbdc0f3e4afb559bffda5437779ff16a97b",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-07T03:46:57.130Z"
+    }
+  },
+  "importedAt": "2026-12-07T03:46:57.130Z",
+  "workAdmission": {
+    "recoveryMode": "auto"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.tools.node.test.doc.id.allocation.guard.test.js",
+      "command": "node tools_node/test/doc-id-allocation-guard.test.js",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-07T03-46-57-994Z-import-b14a958a361f",
+  "lastTransitionAt": "2026-12-07T03:46:57.994Z",
+  "ledgerContractVersion": "task-ledger/v1"
+}

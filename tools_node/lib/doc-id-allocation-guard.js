@@ -7,7 +7,8 @@
  * or worktrees.
  *
  * - Allocation floor: next id = max(local registry, base ref registry,
- *   active local reservations) + 1. The base ref (origin/master by default) is
+ *   active local reservations, other worktrees incl. uncommitted, open-PR
+ *   branches) + 1. The base ref (origin/master by default) is
  *   refreshed with a best-effort fetch; reservations live in the git common
  *   dir so every worktree on the same machine sees them.
  * - Collision check: rejects doc_ids that a change newly collides with the
@@ -21,6 +22,7 @@ const path = require('path');
 const cp = require('child_process');
 
 const DEFAULT_POLICY = require('./doc-id-allocation-policy.json');
+const worktreeFloor = require('./doc-id-worktree-floor');
 
 const DOC_ID_RE = /^(doc_(?:server_[a-z]+|[a-z]+))_(\d{4})$/i;
 const INJECTED_GREP_RE = 'doc_id:[[:space:]]*doc_[a-z]+(_[a-z]+)?_[0-9]{4,}';
@@ -167,6 +169,10 @@ function pruneReservations(reservations, baseIds, now) {
     && Date.parse(entry.expiresAt || 0) > now);
 }
 
+function floorHelpers() {
+  return { gitStdout, runGit, readShardEntries, entriesFromShardJson, splitDocId };
+}
+
 /**
  * Ids that a new allocation must stay above: base ref registry plus active
  * local reservations. The caller merges these with its own registry.
@@ -185,8 +191,9 @@ function computeAllocationFloor(root, policy = DEFAULT_POLICY, options = {}) {
       return kept;
     });
   }
-  const ids = new Set([...baseIds, ...reservations.map((entry) => entry.id)]);
-  return { ids, baseRef, baseIdCount: baseIds.size, reservationCount: reservations.length };
+  const extra = worktreeFloor.collectExtraFloor(root, policy, floorHelpers(), options);
+  const ids = new Set([...baseIds, ...reservations.map((entry) => entry.id), ...extra.ids]);
+  return { ids, baseRef, baseIdCount: baseIds.size, reservationCount: reservations.length, extraSources: extra.sources, warnings: extra.warnings };
 }
 
 function reserveDocId(root, reservation, policy = DEFAULT_POLICY, options = {}) {
@@ -338,6 +345,9 @@ module.exports = {
   splitDocId,
   formatDocId,
   readShardEntries,
+  entriesFromShardJson,
+  floorHelpers,
+  readLedger,
   resolveBaseRef,
   reservationLedgerPath,
   pruneReservations,

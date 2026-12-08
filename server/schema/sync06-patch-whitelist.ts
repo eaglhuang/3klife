@@ -32,6 +32,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'inventory',
     'oracleCount',
     'military',
+    'economy',
     'prison',
     'clearedStageIds',
     'favoriteGeneralIds',

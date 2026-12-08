@@ -9,6 +9,7 @@
  * Unity 對照：像 Cutscene 的 PlayableAsset 路徑解析 + 一個「本場已播過」旗標。
  */
 import type { CutinConfig, PlaybackMode, Rgb } from './cutinCore';
+import { INTRO_FLASH_PEAK } from './cutinCore';
 
 /** 設定清單：列出有 cut-in 的武將，避免對每位武將都去讀不存在的檔案而滿屏載入錯誤 */
 export const CUTIN_INDEX_PATH = 'data/ult-cutin/index';
@@ -237,7 +238,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
         transition: 'cut',
         flashFrames: 3,
         flashColor: [1, 1, 1],
-        flashPeak: 0.35,
+        flashPeak: INTRO_FLASH_PEAK,
         shakeAmp: 8,
         shakeFrames: 8,
         // 暫代圖以前完全靜音（PROG-2-9435）：補切入風聲與命中吼聲，走下方的替代音表

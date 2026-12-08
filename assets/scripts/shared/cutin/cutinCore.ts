@@ -18,6 +18,75 @@ export const BURST_OUTRO_ALPHA_START = 0.6;
 export const BURST_OUTRO_FLASH_PEAK = 0.25;
 /** 收尾閃光矩形佔整屏寬、高的比例（0.55 × 0.55 約 30% 面積，< 40%） */
 export const OUTRO_FLASH_AREA_RATIO = 0.55;
+/** 入場分鏡閃光峰值上限（PROG-2-11034）：中央放射漸層的中心 alpha，不再是整塊平塗；設定檔 flashPeak 超過就夾到這裡 */
+export const INTRO_FLASH_PEAK = 0.5;
+/** 入場分鏡閃光橢圓佔整屏寬、高的比例：1 = 內切整屏的橢圓，邊緣羽化到 0，不會有硬邊矩形 */
+export const INTRO_FLASH_AREA_RATIO = 1;
+/** 入場分鏡閃光漸入佔整段閃光的比例（先漸亮再漸隱，不是第一幀就最亮） */
+export const INTRO_FLASH_RISE_RATIO = 0.25;
+/** 減少動態（loadReduceMotionPref）時入場閃光峰值的倍率：0.5 × 0.4 = 0.2，只留微光 */
+export const REDUCE_MOTION_FLASH_SCALE = 0.4;
+/** 近白色閃光的暖白色（#FFF4D6）：峰值色略帶暖，整體感知不是純白 */
+export const WARM_WHITE: Rgb = [1, 0.957, 0.839];
+/** 預烘放射漸層貼圖邊長（像素）：小尺寸拉伸即可，執行期只生成一次並快取 */
+export const FLASH_RADIAL_TEX_SIZE = 64;
+/** 判定「近純白」的 alpha 門檻：疊在黑底上 alpha >= 240/255 才會讓 r,g,b 皆 >= 240 */
+export const NEAR_WHITE_ALPHA = 240 / 255;
+
+/** 近白色（三通道皆 >= 0.9）換成暖白，其餘有色閃光（如收尾淺藍）保持原色 */
+export function flashTint(color: Rgb): Rgb {
+  return Math.min(color[0], color[1], color[2]) >= 0.9 ? WARM_WHITE : color;
+}
+
+/**
+ * 放射狀閃光 alpha：dist01 = 到中心的歸一化距離（0 中心、1 橢圓邊緣）。
+ * 中心最亮（= peak）、向外 smoothstep 平滑衰減、邊緣及以外為 0，單調遞減，邊緣羽化無硬邊。
+ */
+export function radialFlashAlpha(dist01: number, peak: number): number {
+  const t = Math.max(0, Math.min(1, dist01));
+  return peak * (1 - t * t * (3 - 2 * t));
+}
+
+/** 預烘 RGBA 像素（白色 RGB、alpha = 放射漸層，峰值 1）；實際峰值由 UIOpacity 乘上，色調由 Sprite.color 乘上 */
+export function buildRadialFlashPixels(size: number = FLASH_RADIAL_TEX_SIZE): Uint8Array {
+  const data = new Uint8Array(size * size * 4);
+  const c = (size - 1) / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - c, y - c) / (size / 2);
+      const o = (y * size + x) * 4;
+      data[o] = 255;
+      data[o + 1] = 255;
+      data[o + 2] = 255;
+      data[o + 3] = Math.round(radialFlashAlpha(d, 1) * 255);
+    }
+  }
+  return data;
+}
+
+/** 估計整屏近純白像素占比：橢圓寬高 = 螢幕 × areaRatio，峰值 peak，alpha >= NEAR_WHITE_ALPHA 才算（疊黑底的最壞情形） */
+export function estimateNearWhiteRatio(peak: number, areaRatio: number, grid = 100): number {
+  let hit = 0;
+  for (let j = 0; j < grid; j++) {
+    for (let i = 0; i < grid; i++) {
+      const nx = ((i + 0.5) / grid - 0.5) * 2 / areaRatio;
+      const ny = ((j + 0.5) / grid - 0.5) * 2 / areaRatio;
+      if (radialFlashAlpha(Math.hypot(nx, ny), peak) >= NEAR_WHITE_ALPHA) hit++;
+    }
+  }
+  return hit / (grid * grid);
+}
+
+/** 閃光層面積比例：分鏡用色走入場比例，只有收尾用的色走收尾比例（取較大者，共用色以分鏡為準） */
+export function flashAreaRatio(usedByPanel: boolean): number {
+  return usedByPanel ? Math.max(INTRO_FLASH_AREA_RATIO, OUTRO_FLASH_AREA_RATIO) : OUTRO_FLASH_AREA_RATIO;
+}
+
+/** 入場分鏡閃白的實際峰值：設定值夾到上限，減少動態再縮小 */
+export function introFlashPeak(configured: number | undefined, reduceMotion: boolean): number {
+  const peak = Math.min(configured ?? INTRO_FLASH_PEAK, INTRO_FLASH_PEAK);
+  return reduceMotion ? peak * REDUCE_MOTION_FLASH_SCALE : peak;
+}
 /** 收尾爆光淡出指數：越大越快淡掉（原 0.65 尾段仍很亮） */
 export const BURST_OUTRO_FADE_POW = 1.2;
 
@@ -179,6 +248,8 @@ export interface CutinSample {
 
 export interface CutinPlayerOptions {
   mode?: PlaybackMode;
+  /** 減少動態：入場閃白峰值再縮小（見 REDUCE_MOTION_FLASH_SCALE） */
+  reduceMotion?: boolean;
   seed?: number;
   onEnd?: () => void;
   /** Request only — this core never pauses the battle itself. */
@@ -250,11 +321,16 @@ function applyEase(kind: ZoomEase | undefined, t: number): number {
   }
 }
 
-function flashAlphaAt(local: number, frames: number, fps: number, peak: number, scale: number): number {
+function flashAlphaAt(local: number, frames: number, fps: number, peak: number, scale: number, riseRatio = 0): number {
   if (frames <= 0) return 0;
   const raw = frames / fps;
   const dur = Math.max(Math.min(raw, MIN_FLASH_S), raw * scale);
   if (local < 0 || local >= dur) return 0;
+  const rise = dur * riseRatio;
+  if (rise > 0) {
+    if (local < rise) return peak * (local / rise);
+    return peak * (1 - (local - rise) / (dur - rise)) ** 0.7;
+  }
   return peak * (1 - local / dur) ** 0.7;
 }
 
@@ -735,11 +811,11 @@ export class CutinPlayer {
       const sh = shakeOffset(local, p.shakeFrames ?? 0, p.shakeAmp ?? 0, this.fps, this.seed + stage.sourceIndex, stage.timeScale);
       shakeX = sh.x;
       shakeY = sh.y;
-      const peak = p.flashPeak ?? 0.9;
+      const peak = introFlashPeak(p.flashPeak, this.opts.reduceMotion === true);
       flashColor = p.flashColor ?? WHITE;
-      flashA = flashAlphaAt(local, p.flashFrames ?? 0, this.fps, peak, stage.timeScale);
+      flashA = flashAlphaAt(local, p.flashFrames ?? 0, this.fps, peak, stage.timeScale, INTRO_FLASH_RISE_RATIO);
       if ((p.transition ?? "cut") === "flash" && (p.flashFrames ?? 0) <= 0) {
-        flashA = Math.max(flashA, flashAlphaAt(local, 3, this.fps, peak, stage.timeScale));
+        flashA = Math.max(flashA, flashAlphaAt(local, 3, this.fps, peak, stage.timeScale, INTRO_FLASH_RISE_RATIO));
       }
 
       // fadeIn is specified in speed=1 seconds; convert with timeScale
