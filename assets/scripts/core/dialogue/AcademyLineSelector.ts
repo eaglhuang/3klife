@@ -1,8 +1,8 @@
-// @spec-source → 學府培育事件台詞庫規格書（doc_spec_1602）第 8 節「事件對照與選句」
+// @spec-source → 學府培育事件台詞庫規格書（doc_spec_1602）第 8～9 節「事件對照與選句」
 /**
  * AcademyLineSelector — 學府培育事件 → 台詞情境 → 取句（純邏輯，不依賴 cc）。
  *
- * 流程：事件（出遊、季事件、教官羈絆、彩圈、女神祈禱、期中、結業、療養、受傷、心情、疲勞）
+ * 流程：事件（出遊、外出相遇、季事件、教官羈絆、彩圈、女神祈禱、期中、結業、療養、受傷、心情、疲勞）
  *   → 對照表 academy-line-event-map.json 查出 contextKey
  *   → AcademyLineBank.pickByContext(情境, 學員性格) 取句
  *   → 缺句：同情境依固定順序退回其他性格；都沒有就回空字串（不丟錯）。
@@ -17,6 +17,8 @@ import eventMapJson from '../../../resources/data/academy-lines/academy-line-eve
 
 export type AcademySeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type AcademyOutingPlace = 'river' | 'market' | 'temple' | 'hill' | 'teahouse' | 'garden';
+/** 外出相遇的地點（四處，與 academy-outing-encounter.json 一致） */
+export type AcademyEncounterPlace = 'market' | 'teahouse' | 'hill' | 'garden';
 export type AcademyMentorBondStage = 'low' | 'mid' | 'high' | 'resonance';
 export type AcademyRing = 'white' | 'cyan' | 'purple' | 'gold' | 'rainbow';
 export type AcademyPrayerTier = 'best' | 'good' | 'normal' | 'bad' | 'worst';
@@ -25,6 +27,7 @@ export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
 /** 學府事件（判別欄位 kind）；出遊若帶 place 且對照表有該地點，優先用地點情境，否則用季節情境 */
 export type AcademyLineEvent =
     | { kind: 'outing'; season: AcademySeason; place?: AcademyOutingPlace }
+    | { kind: 'encounter'; place: AcademyEncounterPlace; bond: boolean }
     | { kind: 'recuperate_done' }
     | { kind: 'injured' }
     | { kind: 'mood'; state: 'low' | 'excellent' }
@@ -77,6 +80,7 @@ export function academyEventMapKey(event: AcademyLineEvent, map: AcademyLineEven
             }
             return `outing.season.${event.season}`;
         }
+        case 'encounter': return `encounter.${event.place}.${event.bond ? 'bond' : 'met'}`;
         case 'recuperate_done': return 'recuperate.done';
         case 'injured': return 'injured';
         case 'mood': return `mood.${event.state}`;

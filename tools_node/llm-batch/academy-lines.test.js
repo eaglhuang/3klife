@@ -7,10 +7,10 @@ const al = require('./academy-lines');
 
 const CATALOG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets/resources/data/academy-lines/academy-line-contexts.json'), 'utf8'));
 
-test('expandKeys：48 情境 × 4 性格 = 192 把鍵，鍵不重複，對得上 Python 算出的對照值', () => {
+test('expandKeys：56 情境 × 4 性格 = 224 把鍵，鍵不重複，對得上 Python 算出的對照值', () => {
   const keys = al.expandKeys(CATALOG);
-  assert.strictEqual(keys.length, 192);
-  assert.strictEqual(new Set(keys.map((k) => k.cacheKey)).size, 192);
+  assert.strictEqual(keys.length, 224);
+  assert.strictEqual(new Set(keys.map((k) => k.cacheKey)).size, 224);
   const spring = keys.find((k) => k.ctx.contextKey === 'academy-outing-spring' && k.personality === 'Loyal');
   assert.strictEqual(spring.cacheKey, '38258b92be9f3f116e9ecef6');
 });
@@ -43,9 +43,9 @@ test('mergeResults：合格才收、每鍵最多 3 句、重複句不收；build
 
 test('buildTask --missing：沒有 state 時全排、每列要 3 句多要 1 句備用；buildRulesFragment 釘死心情', () => {
   const task = al.buildTask(CATALOG, { missing: true, state: null });
-  assert.strictEqual(task.rows.length, 192, '沒有 state 檔時全部都算缺');
+  assert.strictEqual(task.rows.length, 224, '沒有 state 檔時全部都算缺');
   assert.ok(task.rows.every((r) => r.need === 3 && r.ask === 4));
   const frag = al.buildRulesFragment(CATALOG);
-  assert.strictEqual(Object.keys(frag.contexts).length, 48);
+  assert.strictEqual(Object.keys(frag.contexts).length, 56);
   for (const o of frag.contextOverrides) assert.ok(o.low === o.mid && o.mid === o.high);
 });
