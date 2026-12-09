@@ -118,6 +118,21 @@ export function createScoutPanelSuite(): TestSuite {
         assert.isFalse(await second);
     });
 
+    suite.test('推薦槽數：標題列顯示建議與主將槽數，不足顯示缺口且仍可出征', () => {
+        const ctrl = new ScoutPanelController();
+        const enough = buildLobbyScout(SIEGE, LU_BU, ['TAC_SIEGE', 'TAC_RALLY'], TAGS, undefined, 90);
+        const result = ctrl.ask(enough);
+        assert.equals('推薦檢核　建議對策槽 1・主將可裝 4', ctrl.getView().texts.scoutLoadoutHeading);
+        const short = buildLobbyScout({ ...SIEGE, recommendedSlotCount: 3 }, LU_BU, ['TAC_SIEGE', 'TAC_RALLY'], TAGS, undefined, 10);
+        void ctrl.ask(short);
+        assert.equals('推薦檢核　建議對策槽 3・主將可裝 1（還差 2）', ctrl.getView().texts.scoutLoadoutHeading);
+        assert.equals(true, ctrl.getView().enabled.btnScoutSortie);
+        assert.equals(true, ctrl.sortie());
+        void ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS));
+        assert.equals(SCOUT_PANEL_TEXTS.loadoutHeading, ctrl.getView().texts.scoutLoadoutHeading);
+        void result;
+    });
+
     suite.test('文案走 i18n：lookup 有翻譯用翻譯，查不到退回 zh-TW；四語系鍵齊全', () => {
         const ctrl = new ScoutPanelController((key, ...args) => (key === 'scout.loadoutRisk' ? `RISK:${args[0]}` : key === 'scout.tag.siege' ? 'gates' : key));
         void ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS));

@@ -212,3 +212,12 @@ trainBoost_有效 = trainBoost（得意課堂）或 trainBoost × 0.5（其他�
 
 - 弱冠戰法三選一（第 14.4.1 節）：點撥等級 ≥ 3 的戰法進入候選，優先順序在「教官師承戰法」之後、名師絕學之前。
 - 點撥只影響學府戰法的學習，不給屬性。成本與習得結果由 SKL 的 `learn` 結算，**本書不重寫學習流程**。
+
+## 12/09 更新：數值曲線落地與教官站位彩圈
+
+> 逐 PR 狀態見 `學府培育機制拆解_賽馬娘對照.md` §7。以下數值以 JSON 實際值為準，不改上方原文。
+
+1. **支援卡數值曲線純函式**（#3570，`assets/scripts/shared/support/SupportRules.ts`，資料 `assets/resources/data/support-rules.json` 的 `value` 區）：`value(L) = max × mult × (0.4 + 0.6 × (L−1) ÷ (maxLv−1))`，`maxLv = cap0 + capPerBreak × maxBreak`（R 40、SR 45、SSR 50）。各效果欄最大值（R／SR／SSR）：訓練加成 15／20／25、專長權重 20／30／40、初始屬性 4／6／8（取整）、羈絆增量 20／30／40、提示頻率 10／15／20（取整）、精力節省 8／12／16、休息回復 10／15／25。專欄固定值：全屬性 1／2／3、起始羈絆 15／20／30、同場加成 5／10／15、壓力節省 2／3／4。四種原型（A～D）各有主／副／三／專欄對應（`roleEffects`）。檢查點 fixture：`tests/fixtures/support-curve-checkpoints.json`。
+2. **教官站位與彩圈**（#3561，資料 `academy-course-placement.json`）：五課程卡直接顯示，每門課站教官；不在場機率 `absentPct` 15%；依稀有度的訓練加成 R 15／SR 20／SSR 25（%）、站非專長課打 5 折（`offSpecialtyPct` 50）、加成上限 80%；同格每多一位教官協同 +10%（上限 50%）；彩圈上限 100%。常駐教官補到 3 位（荀彧、郭嘉、陳群）。
+3. **彩圈更早更常**（#3603，`academy-mentor-training-config.json`）：現身率 `burstRatePct` 60→75；`bondGain` 5→40；專長課好感倍率 `specialtyBondMultiplier` 2；彩圈需好感 ≥ 80（`resonance.bondMin`）、倍率 ×1.65；同一位教官彩圈冷卻 `rainbowCooldownTurns` 6 回合。
+4. 支援卡編組畫面（#3614）仍為草稿 PR，未進主線。
