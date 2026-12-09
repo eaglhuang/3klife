@@ -8,7 +8,9 @@ import {
     type AcademyGraduationFactorConfig,
 } from '../assets/scripts/core/systems/nurture/AcademyGraduationFactors';
 import { AcademyRng } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
-import type { AcademyGrade } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { applyAcademyGraduation, type AcademyGrade } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -123,6 +125,29 @@ export function createAcademyGraduationFactorsSuite(): TestSuite {
         };
         const out = rollGraduationFactors({ grade: 'S' }, new AcademyRng(seedOf(11)), config);
         assert.lengthEquals(0, out);
+    });
+
+    suite.test('applyAcademyGraduation：新快照擲因子並寫回武將；舊快照不補擲、綠色候選排除已學會', () => {
+        const child = { id: 'child-g09', name: '少主', str: 1, lea: 1, int: 1, pol: 1, cha: 1, learnedTactics: ['tac_known'] } as unknown as GeneralConfig;
+        const base = {
+            graduated: true, childId: 'child-g09',
+            stats: { str: 300, lea: 300, int: 300, pol: 300, cha: 300 },
+            learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
+        };
+        const snap = (extra: Record<string, unknown>) => ({ ...base, ...extra } as unknown as AcademyStateSnapshot);
+        const fresh = applyAcademyGraduation(child, snap({ inheritSeedHex: seedOf(9) }), { greenCandidates: ['tac_known', 'tac_x'] });
+        assert.equals('S', fresh.grade);
+        assert.isTrue((fresh.graduationFactors ?? []).length >= 2);
+        assert.equals(JSON.stringify(fresh.graduationFactors), JSON.stringify(fresh.general.academyGraduationFactors));
+        assert.isTrue((fresh.graduationFactors ?? []).every((f) => f.color !== 'green' || f.key === 'tac_x'));
+        const again = applyAcademyGraduation(child, snap({ inheritSeedHex: seedOf(9) }), { greenCandidates: ['tac_known', 'tac_x'] });
+        assert.equals(JSON.stringify(fresh.graduationFactors), JSON.stringify(again.graduationFactors));
+        const old = applyAcademyGraduation(child, snap({}), { greenCandidates: ['tac_x'] });
+        assert.lengthEquals(0, old.graduationFactors ?? []);
+        assert.isTrue(old.general.academyGraduationFactors === undefined);
+        const kept = applyAcademyGraduation(child, snap({ inheritSeedHex: seedOf(9), graduatedFactors: [{ color: 'red', key: 'lifespan', stars: 2 }] }));
+        assert.lengthEquals(1, kept.graduationFactors ?? []);
+        assert.equals('red', kept.graduationFactors![0].color);
     });
 
     return suite;

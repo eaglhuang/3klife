@@ -69,13 +69,14 @@ import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, depl
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale, isBattlePaused } from "../../core/systems/BattleTimeScale";
 import { BattleScheduler } from "../shared/BattleScheduler";
+import { CancellableDelayGroup } from "../shared/CancellableDelay";
 import { EnemyFocusFx, type LaneArrow } from './EnemyFocusFx';
 import { ENEMY_FOCUS, type FocusMark } from '../shared/EnemyReadability';
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { WeatherFxLayer } from "./WeatherFxLayer";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
 import { STATUS_PERSIST_VFX, pickPersistKind, selectLoopUnits, type LoopCandidate } from "../shared/StatusPersistVfx";
-import type { TacticVfxGroup } from "../shared/TacticVfxGroups";
+import { clearPendingTacticHit, type TacticVfxGroup } from "../shared/TacticVfxGroups";
 import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
@@ -351,6 +352,11 @@ export class UnitRenderer extends Component {
   private readonly scheduler = new BattleScheduler(() => isBattlePaused());
   /** 受擊數字脹縮的基準縮放（每個單位節點一份）；脹縮完整跑完後清除，被中斷時保留以免漂移。 */
   private readonly valuePunchBaseScale = new WeakMap<Node, Vec3>();
+  /** 演出 await 延時（PROG-2-11317）：元件銷毀（換場／再戰）時全數取消，避免舊場景續跑 */
+  private readonly delays = new CancellableDelayGroup({
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+  });
   /** 出兵演出閘門（PROG-2-10674）：演出未完成前節點釘在出兵格，移動演出排隊 */
   private readonly deployGate = new DeployMoveGate(
     (fn, ms) => setTimeout(fn, ms),
@@ -1460,9 +1466,7 @@ export class UnitRenderer extends Component {
   }
 
   private waitMs(ms: number): Promise<void> {
-    return new Promise((resolve) => {
-      setTimeout(resolve, ms);
-    });
+    return this.delays.wait(ms);
   }
 
   private toUiPosition(worldPos: Vec3): Vec3 {
@@ -2329,7 +2333,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
 
   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
   private releaseOwnedMaterials(): void {
