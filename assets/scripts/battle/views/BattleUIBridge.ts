@@ -53,6 +53,8 @@ import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
+import { deployCellHint } from '../shared/DeployCellHint';
+import { decideNewbieTapDeploy } from '../shared/NewbieTapDeploy';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
@@ -2225,14 +2227,45 @@ export class BattleUIBridge {
 
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
     const loc = ev.getLocation();
+    const press = this._pressAt;
     this.handleTileBuffTap(loc.x, loc.y);
+    this.handleNewbieTapDeploy(press, loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
   }
 
   private _onGlobalBoardMouseUp(ev: EventMouse): void {
     const loc = ev.getLocation();
+    const press = this._pressAt;
     this.handleTileBuffTap(loc.x, loc.y);
+    this.handleNewbieTapDeploy(press, loc.x, loc.y);
     this.handleBoardRelease(loc.x, loc.y);
+  }
+
+  /**
+   * 新手首戰：短按綠色可部署格直接用選中的兵種部署（PROG-2-11416）。
+   * 判斷在 decideNewbieTapDeploy；這裡只蒐集輸入並呼叫部署列既有的 selectLane + deploySelected。
+   * press 在 handleTileBuffTap 內已被消耗，所以由呼叫端先取出後傳入，相容的 mouse-up 會因 press 為 null 被忽略。
+   */
+  private handleNewbieTapDeploy(press: { x: number; y: number } | null, screenX: number, screenY: number): void {
+    const c = this.ctx;
+    const runtime = c.deployRuntime;
+    const state = c.ctrl?.state;
+    if (!runtime || !state || !press) return;
+    const cell = c.raycastBoardCell?.(screenX, screenY) ?? null;
+    const action = decideNewbieTapDeploy({
+      enabled: !services().session.firstBattleCleared,
+      press,
+      release: { x: screenX, y: screenY },
+      slopPx: TILE_BUFF_TAP_SLOP_PX,
+      flowBusy: isUltCutinPlaying() || !!c.skillTargetingFlow?.isPending
+        || !!c.ctrl?.isWaitingDuelPlacement || c.isAdvancingTurn || c.isDuelPanelActive,
+      onUi: () => this._isOnInteractiveUi(screenX, screenY, c.unitRenderer?.node),
+      cell,
+      cellHint: cell ? deployCellHint(state, cell.lane, cell.depth) : null,
+    });
+    if (action !== 'deploy' || !cell) return;
+    runtime.selectLane(cell.lane);
+    runtime.deploySelected();
   }
 
   /** 按下位置（TOUCH_START／MOUSE_DOWN）：用來分辨「點一下」與拖曳部署（PROG-2-10858） */

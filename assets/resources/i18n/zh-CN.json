@@ -473,7 +473,7 @@
   "battle.guide.minimize": "收起",
   "battle.guide.skip": "跳过",
   "battle.guide.resume": "展开教学",
-  "battle.guide.step.deploy": "① 部署：选左侧兵种卡，拖到我方底线的中路格（第3路）部署；灰色卡表示粮草或条件不足。卡上“粮15”是要花 15 粮草。底部“攻40、命100”是攻击和生命，不是蓄力；奥义蓄力请看 SP。",
+  "battle.guide.step.deploy": "① 部署：选左侧兵种卡，点我方底线中路的绿色格（第3路）即可部署，也可拖到绿格；灰色卡表示粮草或条件不足。卡上“粮15”是要花 15 粮草。底部“攻40、命100”是攻击和生命，不是蓄力；奥义蓄力请看 SP。",
   "battle.guide.step.clash": "② 看兵力：按“结束回合”推进部队，接触敌军自动交锋；留意双方血条，兵力多的一方占上风。",
   "battle.guide.step.ultimate": "③ 放招：击杀敌人累积 SP，蓄满后点“斩／奥义”选技能与目标。",
   "battle.guide.step.victory": "④ 胜负：击败敌将或摧毁敌阵地即胜，没有奥义也能赢。",
