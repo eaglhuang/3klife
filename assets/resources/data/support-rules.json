@@ -18,5 +18,30 @@
     { "itemId": "ITEM_SUP_EXP_S", "name": "小抄", "nameKey": "item.ITEM_SUP_EXP_S.name", "kind": "consumable", "exp": 100 },
     { "itemId": "ITEM_SUP_EXP_M", "name": "講義", "nameKey": "item.ITEM_SUP_EXP_M.name", "kind": "consumable", "exp": 500 },
     { "itemId": "ITEM_SUP_EXP_L", "name": "錄播回放", "nameKey": "item.ITEM_SUP_EXP_L.name", "kind": "consumable", "exp": 2000 }
-  ]
+  ],
+  "value": {
+    "_note": "§6.3 數值曲線：value(L)=max×mult×(0.4+0.6×(L−1)÷(maxLv−1))，maxLv＝cap0＋capPerBreak×maxBreak（R40／SR45／SSR50）。百分比欄為百分點（15＝15%）。專欄為傳承 2 起的固定值，不隨等級。",
+    "maxByEffect": {
+      "trainBoost": { "R": 15, "SR": 20, "SSR": 25 },
+      "favoredWeight": { "R": 20, "SR": 30, "SSR": 40 },
+      "initStat": { "R": 4, "SR": 6, "SSR": 8 },
+      "bondGain": { "R": 20, "SR": 30, "SSR": 40 },
+      "hintFreq": { "R": 10, "SR": 15, "SSR": 20 },
+      "vigorSave": { "R": 8, "SR": 12, "SSR": 16 },
+      "restRecover": { "R": 10, "SR": 15, "SSR": 25 }
+    },
+    "integerEffects": ["initStat", "hintFreq"],
+    "specialFixed": {
+      "allStat": { "R": 1, "SR": 2, "SSR": 3 },
+      "bondStart": { "R": 15, "SR": 20, "SSR": 30 },
+      "togetherBoost": { "R": 5, "SR": 10, "SSR": 15 },
+      "stressSave": { "R": 2, "SR": 3, "SSR": 4 }
+    },
+    "roleEffects": {
+      "A": { "main": "trainBoost", "sub": "favoredWeight", "tert": "initStat", "special": "bondStart" },
+      "B": { "main": "bondGain", "sub": "trainBoost", "tert": "initStat", "special": "togetherBoost" },
+      "C": { "main": "vigorSave", "sub": "restRecover", "tert": "bondGain", "special": "stressSave" },
+      "D": { "main": "hintFreq", "sub": "trainBoost", "tert": "bondGain", "special": "allStat" }
+    }
+  }
 }
