@@ -111,7 +111,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { isFullscreenPageOpen, isFullscreenPageNode } from '../core/FullscreenPageGate';
+import { isFullscreenPageOpen, isFullscreenPageNode, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
@@ -688,7 +688,8 @@ export class LobbyScene extends Component {
     private _dailyReportDeferred = false;
     /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
     private _deferredSeasonReportOpen: (() => void) | null = null;
-    private _honorWallSuppressed = false;
+    /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
+    private readonly _suppressedOverlayNames = new Set<string>();
     private readonly _watchedFullscreenNodes = new WeakSet<Node>();
     private _rival: RivalDiplomacyController | null = null;
     private _hallBoardHost: UIScreenPreviewHost | null = null;
@@ -3297,16 +3298,14 @@ export class LobbyScene extends Component {
         const open = isFullscreenPageOpen(this.node.children);
         if (open) {
             // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
-            const year1Host = this.node.getChildByName('Year1GoalsHost');
-            if (year1Host) year1Host.active = false;
-            this._suppressHonorWallHost(true);
+            this._suppressLobbyOverlays(true);
             if (this._dailyReportHost?.node.active) {
                 this._dailyReportHost.node.active = false;
                 this._dailyReportDeferred = true;
             }
             return;
         }
-        this._suppressHonorWallHost(false);
+        this._suppressLobbyOverlays(false);
         // 回大廳：年份首年目標面板由進度刷新決定顯示與否；延後的日報與季報依序補開
         void this._settleYear1Goals();
         if (this._dailyReportDeferred) {
@@ -3318,15 +3317,19 @@ export class LobbyScene extends Component {
         deferredSeason?.();
     };
 
-    private _suppressHonorWallHost(hide: boolean): void {
-        const node = this._honorWallHost?.node;
-        if (!node) return;
+    /** 收起／還原大廳浮層（首年目標面板、榮譽牆全頁與入口）。首年面板還原交給 _settleYear1Goals 依進度決定 */
+    private _suppressLobbyOverlays(hide: boolean): void {
         if (hide) {
-            if (node.active) { node.active = false; this._honorWallSuppressed = true; }
-        } else if (this._honorWallSuppressed) {
-            this._honorWallSuppressed = false;
-            node.active = true;
+            for (const name of LOBBY_OVERLAY_NODE_NAMES) {
+                const node = this.node.getChildByName(name);
+                if (node?.active) { node.active = false; this._suppressedOverlayNames.add(name); }
+            }
+            return;
         }
+        for (const name of this._suppressedOverlayNames) {
+            if (name !== 'Year1GoalsHost') this.node.getChildByName(name)?.setActive?.(true);
+        }
+        this._suppressedOverlayNames.clear();
     }
 
     /** 日報／晨報登入面板（PROG-2-1192）：預先掛載但維持隱藏，等載入遮罩結束後才由 _openDailyReportIfPending 開啟 */

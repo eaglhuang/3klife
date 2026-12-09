@@ -13,10 +13,11 @@ export const FULLSCREEN_PAGE_NODE_NAMES: ReadonlySet<string> = new Set([
     'DomesticHost',
 ]);
 
-/** 全畫面頁開啟時要暫時隱藏的大廳浮層（首年目標面板、榮譽牆） */
+/** 全畫面頁開啟時要暫時隱藏的大廳浮層（首年目標面板、榮譽牆全頁與入口；入口名同 LobbyEntryButtons 的 HONOR_WALL_ENTRY_NODE_NAME） */
 export const LOBBY_OVERLAY_NODE_NAMES: readonly string[] = [
     'Year1GoalsHost',
     'HonorWallHost',
+    'HonorWallEntry',
 ];
 
 export interface NamedActiveNode {
