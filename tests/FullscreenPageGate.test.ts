@@ -12,6 +12,7 @@ export function createFullscreenPageGateSuite(): TestSuite {
     suite.test('學府入學與修業宿主是全畫面頁，其他宿主不是', () => {
         assert.isTrue(isFullscreenPageNode('AcademyEnrollHost'));
         assert.isTrue(isFullscreenPageNode('AcademySessionHost'));
+        assert.isTrue(isFullscreenPageNode('DomesticHost'));
         assert.isTrue(!isFullscreenPageNode('DailyReportHost'));
         assert.isTrue(!isFullscreenPageNode('Year1GoalsHost'));
     });
