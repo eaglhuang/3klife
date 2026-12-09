@@ -1,0 +1,9 @@
+{
+  "life.perk.row.locked": "Lv{0}で解放：口癖セリフ、内政生産、戦場の小ボーナス、継承",
+  "life.perk.row.personality": "個性：専用の口癖を{0}つ確定（{1}種から）",
+  "life.perk.row.personalityExtra": "最高レベルで{0}%の確率で2つ目の口癖",
+  "life.perk.row.domestic": "内政：生産ボーナス{0}項目（星が多いほど強い）",
+  "life.perk.row.battle": "戦場：小ボーナス、{0}",
+  "life.perk.row.inherit": "継承可能：{0}",
+  "life.perk.row.inheritMax": "継承可能：{0}（最高レベルで確率×{1}）"
+}
