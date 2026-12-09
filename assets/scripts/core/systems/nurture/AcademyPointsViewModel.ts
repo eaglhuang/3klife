@@ -6,7 +6,8 @@
  * Unity 對照：像 Presenter 前的一層 DTO，View 拿到就能直接排版。
  */
 import { hintLevelFor } from './AcademyHintSource';
-import { hintDiscountPct, readAcademyPoints } from './AcademySkillPointLedger';
+import { readSnapshotKnowledgeLedger } from './AcademyKnowledgeLedger';
+import { hintDiscountPct } from './AcademySkillPointLedger';
 import type { AcademyStateSnapshot } from './AcademyTypes';
 
 export interface AcademyHintRow {
@@ -31,7 +32,7 @@ export interface AcademySettlePointsFields {
     hintsGained: AcademyHintRow[];
 }
 
-type PointsSource = Readonly<Pick<AcademyStateSnapshot, 'academyPoints' | 'academyHintCandidates' | 'academyHintCounts'>>;
+type PointsSource = Readonly<Pick<AcademyStateSnapshot, 'knowledgeLedger' | 'academyPoints' | 'academyPointsMigrated' | 'academyHintCandidates' | 'academyHintCounts'>>;
 
 function hintRows(snapshot: PointsSource): AcademyHintRow[] {
     const counts = snapshot.academyHintCounts ?? {};
@@ -44,15 +45,15 @@ function hintRows(snapshot: PointsSource): AcademyHintRow[] {
 }
 
 export function academySessionPointsFields(snapshot: PointsSource): AcademySessionPointsFields {
-    return { pointsBalance: readAcademyPoints(snapshot.academyPoints).balance, hints: hintRows(snapshot) };
+    return { pointsBalance: readSnapshotKnowledgeLedger(snapshot).balance, hints: hintRows(snapshot) };
 }
 
 export function academySettlePointsFields(prev: PointsSource, next: PointsSource): AcademySettlePointsFields {
     const before = prev.academyHintCounts ?? {};
     const after = next.academyHintCounts ?? {};
     return {
-        pointsBefore: readAcademyPoints(prev.academyPoints).balance,
-        pointsAfter: readAcademyPoints(next.academyPoints).balance,
+        pointsBefore: readSnapshotKnowledgeLedger(prev).balance,
+        pointsAfter: readSnapshotKnowledgeLedger(next).balance,
         hintsGained: hintRows(next).filter((row) => (after[row.tacticId] ?? 0) > (before[row.tacticId] ?? 0)),
     };
 }

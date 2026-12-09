@@ -523,10 +523,12 @@ export class LocalGachaService {
         const rates = request.actionType === 'LOCAL_SUPPORT_SUMMON' ? GACHA_MENTOR_RARITY_RATES : GACHA_RARITY_RATES;
 
         const results: LocalGachaResultEntry[] = [];
+        const pickedThisRun = new Set<GeneralConfig>();
         for (let index = 0; index < drawCount; index++) {
-            const drawn = drawGeneralOnce(pool, pity, rng, rates);
+            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun);
             pity = drawn.nextPity;
             const picked = drawn.item;
+            pickedThisRun.add(picked);
             const clonedGeneral = cloneGeneral(picked);
             const rarityTier = inferRarityTier(clonedGeneral);
 

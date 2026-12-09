@@ -31,6 +31,7 @@ import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from './BattleTr';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
+import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
 import { joinStatusLabels, statusEndFloatText, type StatusEndKind } from '../shared/StatusEndFeedback';
 import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
@@ -1688,6 +1689,25 @@ export class BattleUIBridge {
     this.ctx.battleLogPanel?.setAutoActive?.(this.autoPlay.active);
   }
 
+  /**
+   * 場內再戰（BattleSceneFlow.restartBattle）不經 bind()，這裡重置 bind 時才會清的本場狀態。
+   * duelOutcomes／generalCaptures 一律指派新陣列、不就地清空：上一場的紀錄可能仍被 recordBattle 引用。
+   * 戰功（performance／specialActions／highlights）與奧義 cut-in 一場一個：免費重打等不經結算的路徑不會先清，這裡一併清。
+   */
+  public resetForRematch(): void {
+    if (this.autoPlay.stop()) this._syncAutoButton();
+    this._defenseGateOpen = false;
+    this.duelOutcomes = [];
+    this.generalCaptures = [];
+    this.specialActions.reset();
+    this.performance.reset();
+    this.highlights.reset();
+    this.ultCutin.resetBattle();
+    this._freeRetryActive = false;
+    this._deployNextTurnHintShown = false;
+    this._cancelResultBeat();
+  }
+
   /** 極速決戰可用條件（關卡條件＋每日次數＋軍令狀＋守城／單挑，PROG-2-9709）；守城以主將守方判定，不只看關卡資料 */
   private _quickResolveGate() {
     const c = this.ctx;
@@ -1841,7 +1861,7 @@ export class BattleUIBridge {
     }
     // 撤退要在戰報與 Toast 說清楚「是我方主動退」，否則玩家只看到戰敗結算會誤以為遊戲壞掉
     this.appendLog(retreatLogLine());
-    services().event.emit(EVENT_NAMES.ShowToast, { text: retreatLogLine() });
+    services().event.emit(EVENT_NAMES.ShowToast, { text: retreatLogLine(), duration: 3, surviveOverlay: true });
     this.ctx.ctrl?.retreatBattle();
   }
 
@@ -2400,7 +2420,8 @@ export class BattleUIBridge {
         if (statusMakesTargetFlinch(polarity)) this.ctx.unitRenderer?.playHitAnimation(live.id, null);
         // PROG-2-10240：減益上身（虛弱／封射／緩速）在目標格補一段分組特效，與施放當下的戰法特效分開（沒掛點的狀態不播）
         const debuffFx = STATUS_DEBUFF_VFX_GROUP[data.effect];
-        if (debuffFx) this.ctx.unitRenderer?.playTacticHit(debuffFx, live.faction === Faction.Player ? Faction.Enemy : Faction.Player, [{ lane: live.lane, depth: live.depth }]);
+        // 減少動態：減益命中特效整段關掉（ReduceMotionGate.debuffHitFxAllowed）
+        if (debuffFx && debuffHitFxAllowed(loadReduceMotionPref())) this.ctx.unitRenderer?.playTacticHit(debuffFx, live.faction === Faction.Player ? Faction.Enemy : Faction.Player, [{ lane: live.lane, depth: live.depth }]);
         if (data.effect === POISON_STATUS_ID) {
           // PROG-2-9731：毒箭命中要有上身回饋——紫綠光罩住受擊者＋紫綠「中毒」字（使用者選「毒紫綠」）
           this.ctx.unitRenderer?.playPoisonHit?.(live.id);
@@ -2446,7 +2467,7 @@ export class BattleUIBridge {
     playBattleAudio(BATTLE_AUDIO_CUE.fortressDamaged);
   }
 
-  private _onShowToast(data: { text: string; duration?: number; laneBanner?: boolean }): void {
+  private _onShowToast(data: { text: string; duration?: number; laneBanner?: boolean; surviveOverlay?: boolean }): void {
     if (!data?.text) return;
     // 敵軍來襲等教學橫幅：教學浮窗展開時排隊，避免兩個提示同框
     if (data.laneBanner) {
@@ -2455,7 +2476,7 @@ export class BattleUIBridge {
       if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
       return;
     }
-    this.ctx.deployRuntime?.showToast(data.text, data.duration);
+    this.ctx.deployRuntime?.showToast(data.text, data.duration, data.surviveOverlay ? { surviveOverlay: true } : undefined);
   }
 
   private _onTutorialCardOpen(open: boolean): void {

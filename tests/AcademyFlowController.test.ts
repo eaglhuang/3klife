@@ -226,7 +226,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.openEnroll();
         assert.isTrue(await h.ctrl.enroll());
         assert.equals('TACA_01,TACA_03', (h.port.record!.committed.academyHintCandidates ?? []).join());
-        assert.equals(20, h.port.record!.committed.academyPoints?.balance);
+        assert.equals(20, h.port.record!.committed.knowledgeLedger?.balance);
     });
 
     suite.test('沒有入學令不能入學；其他學府點了只提示即將開放', async () => {
