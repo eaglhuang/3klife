@@ -5242,5 +5242,21 @@
   "life.first_hint.step_2": "Running low on materials? Stop by the grocer's for supplies.",
   "life.first_hint.step_3": "Send a general to practice a skill and make a finished product. Finished goods are worth the coin.",
   "life.first_hint.step_4": "Post your goods at the market to sell them. The coins go straight into the treasury!",
-  "life.first_hint.skip": "Skip"
+  "life.first_hint.skip": "Skip",
+  "help.tip.season_chronicle.title": "Affairs of the Realm",
+  "help.tip.season_chronicle.1": "Every time the season turns, {@ui.guide.name} puts together a Three Kingdoms Seasonal Report for you.",
+  "help.tip.season_chronicle.2": "The first item in the report covers the Affairs of the Realm, showing which power is riding high right now.",
+  "help.tip.season_chronicle.3": "Read the situation before picking who to fight and who to ally with, and you will avoid most traps.",
+  "help.tip.rival.title": "Lord Diplomacy",
+  "help.tip.rival.1": "The six great lords each have their own temper, and their relation value decides how they treat you.",
+  "help.tip.rival.2": "A gift costs 1000 gold and raises their favor; attaching a letter adds a little more.",
+  "help.tip.rival.3": "Once relations are high enough you can propose an alliance. You may also declare war, but relations drop to the bottom and the pact is broken.",
+  "help.tip.prisoner.title": "What to Do With Prisoners",
+  "help.tip.prisoner.1": "After a win, a defeated general may become a prisoner, and the choice of what happens next is yours.",
+  "help.tip.prisoner.2": "Persuasion depends on luck and loyalty, and success brings them to your side, while recruiting costs gold and troops.",
+  "help.tip.prisoner.3": "Imprisoning needs an empty cell, and the number of cells depends on your territory level. Releasing gives no direct profit, but it earns fame.",
+  "help.tip.gift.title": "Gifts and Favor",
+  "help.tip.gift.1": "Send gifts from the general's detail page, and pick something they like.",
+  "help.tip.gift.2": "The higher the favor, the better the chance of a bond forming later; at a full 100, the chance rises by 30%.",
+  "help.tip.gift.3": "A wrong gift can lower their favor, so watch what they like before you give."
 }
