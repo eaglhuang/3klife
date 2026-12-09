@@ -1,0 +1,10 @@
+{
+  "$note": "已關押俘虜的招降、釋放與贖金數值（12/09 使用者裁決：已關押者可招降也可釋放；招降看忠誠與探望次數；釋放加對方勢力好感；俘虜不越獄不被劫走，對方可派人攜銀贖人，玩家可收錢放人或拒絕；收錢放人的邦交加成比單純釋放少）。全部暫定，企劃可改。",
+  "visitRatePerVisit": 2,
+  "visitRateCap": 5,
+  "releaseRelationGain": 15,
+  "ransomPerStatPoint": 30,
+  "ransomMin": 300,
+  "ransomMax": 20000,
+  "ransomRelationGain": 8
+}
