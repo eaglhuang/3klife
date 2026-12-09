@@ -19,6 +19,7 @@ import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
 import type { AcademySummerCampState } from './AcademySummerCamp';
+import type { AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -186,6 +187,8 @@ export interface AcademyStateSnapshot {
     summerCamp?: AcademySummerCampState | null;
     /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
     injury?: AcademyInjuryState;
+    /** 統一學識點帳本（買戰法與升學堂共用，AcademyKnowledgeLedger）；缺值讀為空帳本，見 readKnowledgeLedger */
+    knowledgeLedger?: AcademyKnowledgeLedger;
 }
 
 /** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */

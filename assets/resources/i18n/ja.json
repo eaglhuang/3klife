@@ -5690,5 +5690,15 @@
   "ui.academy.summercampview.reason.energy": "気力が足りません。開始には {0} 必要です",
   "ui.academy.summercampview.reason.inProgress": "夏季講習の最中です",
   "ui.academy.summercampview.reason.finished": "今季の夏季講習は終了しました",
-  "ui.academy.summercampview.result.summary": "夏季講習の四ターンが完了。外出イベントの残り {0} 回"
+  "ui.academy.summercampview.result.summary": "夏季講習の四ターンが完了。外出イベントの残り {0} 回",
+  "ui.academy.ledger.title": "学識点の台帳",
+  "ui.academy.ledger.balance": "現在の学識点：{0}",
+  "ui.academy.ledger.kind.earn": "獲得",
+  "ui.academy.ledger.kind.spend": "使用",
+  "ui.academy.ledger.source.course": "授業",
+  "ui.academy.ledger.source.outing": "外出",
+  "ui.academy.ledger.source.midterm": "中間考査",
+  "ui.academy.ledger.source.summer": "夏季講習",
+  "ui.academy.ledger.use.tactic": "戦法を習得",
+  "ui.academy.ledger.use.facility": "学堂をレベルアップ"
 }
