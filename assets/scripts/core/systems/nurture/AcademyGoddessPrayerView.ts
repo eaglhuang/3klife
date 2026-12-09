@@ -17,7 +17,14 @@ import {
     type AcademyPrayerMentor,
     type AcademyPrayerStatResult,
 } from './AcademyGoddessPrayer';
-import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
+import {
+    ACADEMY_GRADE_SCORE_MIN,
+    academyGradeOf,
+    academyRatingScore,
+    midtermMissRatingDeduction,
+    midtermPenaltyNoteOf,
+    type AcademyGrade,
+} from './AcademyGraduation';
 
 /** 分鏡總長（秒） */
 export const ACADEMY_PRAYER_TOTAL_SEC = 55;
@@ -166,6 +173,10 @@ export interface AcademyPrayerGradePreview {
     /** 距下一級還差多少分（RatingScore 尺度）；沒有下一級為 null */
     readonly nextScoreGap: number | null;
     readonly scoreAfter: number;
+    /** 期中未達標扣分（RatingScore 尺度）；未扣為 0 */
+    readonly midtermPenalty: number;
+    /** 「期中未達標 −N」說明（key＋參數）；未扣為 null，文案由畫面層翻譯 */
+    readonly midtermPenaltyNote: { readonly key: 'ui.academy.rating.midterm_penalty'; readonly args: readonly [string] } | null;
 }
 
 export interface AcademyPrayerViewOptions {
@@ -175,6 +186,10 @@ export interface AcademyPrayerViewOptions {
     readonly talentProgressPct?: number | null;
     /** 設定表（測試或校準用），預設為正式設定 */
     readonly cfg?: AcademyGoddessPrayerConfig;
+    /** 期中是否未達標（有才依 midtermMissRatingDeduction 扣分；不給或 false 則不扣） */
+    readonly midtermMissed?: boolean;
+    /** 直接指定扣分值（優先於 midtermMissed）；不給則由 midtermMissed 推得，扣完不低於 0 */
+    readonly deduction?: number;
 }
 
 export interface AcademyGoddessPrayerView {
@@ -320,8 +335,9 @@ export function buildAcademyGoddessPrayerView(result: AcademyGoddessPrayerResult
     const totalBefore = rows.reduce((s, r) => s + r.before, 0);
     const totalAfter = rows.reduce((s, r) => s + r.after, 0);
 
-    const scoreAfter = academyRatingScore(result.statsAfter);
-    const gradeAfter = academyGradeOf(result.statsAfter);
+    const midtermPenalty = Math.max(0, options.deduction ?? midtermMissRatingDeduction(options.midtermMissed));
+    const scoreAfter = academyRatingScore(result.statsAfter, midtermPenalty);
+    const gradeAfter = academyGradeOf(result.statsAfter, midtermPenalty);
     const nextGrade: Exclude<AcademyGrade, 'C'> | null = gradeAfter === 'S' ? null : gradeAfter === 'A' ? 'S' : gradeAfter === 'B' ? 'A' : 'B';
     const nextScoreGap = nextGrade === null ? null : Math.max(0, ACADEMY_GRADE_SCORE_MIN[nextGrade] - scoreAfter);
 
@@ -353,11 +369,13 @@ export function buildAcademyGoddessPrayerView(result: AcademyGoddessPrayerResult
         overflowTotal: result.overflowTotal,
         overflowPoints: result.overflowPoints,
         grade: {
-            gradeBefore: academyGradeOf(Object.fromEntries(rows.map((r) => [r.stat, r.before])) as Record<AcademyStatKey, number>),
+            gradeBefore: academyGradeOf(Object.fromEntries(rows.map((r) => [r.stat, r.before])) as Record<AcademyStatKey, number>, midtermPenalty),
             gradeAfter,
             nextGrade,
             nextScoreGap,
             scoreAfter,
+            midtermPenalty,
+            midtermPenaltyNote: midtermPenaltyNoteOf(midtermPenalty),
         },
         nextYearBonusPct: starResonance?.reward.nextYearFirstRingBonusPct ?? null,
         nextYear: result.year + 1,

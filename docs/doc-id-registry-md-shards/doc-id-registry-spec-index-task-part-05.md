@@ -1,7 +1,7 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-09
-> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/19 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 生成日期: 2026-12-08
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
 ## 遊戲規格類 (`doc_spec`) — Part 5/5
@@ -273,14 +273,3 @@
 | `doc_spec_1591` | docs/遊戲規格文件/系統規格書/Q版生活技能擴充企劃書.md | Q版生活技能擴充企劃書（草案） |
 | `doc_spec_1592` | docs/遊戲規格文件/系統規格書/生活經濟實作對照_1207.md | 生活經濟實作對照表（1207） |
 | `doc_spec_1593` | docs/遊戲規格文件/系統規格書/生活線硬寫字串清單_1207.md | 生活線硬寫字串清單（1207） |
-| `doc_spec_1595` | docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md | 學府培育機制拆解：賽馬娘對照與三國化提案（草稿） |
-| `doc_spec_1596` | docs/遊戲規格文件/系統規格書/外交盟軍援兵請援與諸侯派兵決策規格書.md | 外交盟軍援兵請援與諸侯派兵決策規格書 |
-| `doc_spec_1598` | docs/遊戲規格文件/系統規格書/美女大會比賽規則規格書.md | 美女大會比賽規則規格書 |
-| `doc_spec_1601` | docs/遊戲規格文件/系統規格書/學府台詞量產模型裁決_1209.md | 學府台詞量產模型裁決（12/09） |
-| `doc_spec_1602` | docs/遊戲規格文件/系統規格書/學府培育事件台詞庫規格書.md | 學府培育事件台詞庫規格書 |
-| `doc_spec_1603` | docs/遊戲規格文件/系統規格書/出征編制視窗重新設計規格書.md | 出征編制視窗重新設計規格書（分片索引） |
-| `doc_spec_1604` | docs/遊戲規格文件/系統規格書/出征編制視窗重新設計規格書-shards/shard-a.md | 出征編制視窗重新設計規格書（分片索引） — 前言、裁決對照、入口與旗標、版面規格（§6-§8） |
-| `doc_spec_1605` | docs/遊戲規格文件/系統規格書/出征編制視窗重新設計規格書-shards/shard-b.md | 出征編制視窗重新設計規格書（分片索引） — 一鍵最佳陣容、轉蛋新將與不可出戰原因（§9-§10） |
-| `doc_spec_1606` | docs/遊戲規格文件/系統規格書/出征編制視窗重新設計規格書-shards/shard-c.md | 出征編制視窗重新設計規格書（分片索引） — 邀請援軍、儲存預設（§11-§12） |
-| `doc_spec_1607` | docs/遊戲規格文件/系統規格書/出征編制視窗重新設計規格書-shards/shard-d.md | 出征編制視窗重新設計規格書（分片索引） — 實作卡、i18n、驗收、邊界、開放項（§13-§17） |
-| `doc_spec_1608` | docs/遊戲規格文件/系統規格書/生活技能傳承私塾實作拆卡清單_包17.md | 包 17：生活技能／傳承／學府／私塾 實作拆卡清單 |
