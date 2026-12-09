@@ -3,11 +3,12 @@
  * ToastMessageComposite — 全域吐司提示系統（Composite 版）
  * Wave 2 migration from ToastMessage - temporary floating notifications
  */
-import { _decorator, Canvas, Color, Graphics, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
+import { _decorator, Canvas, Color, Graphics, Label, Node, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
+import { stepToastFx, TOAST_FX_OUT_MS, type ToastFx } from '../../core/systems/ToastMotion';
 import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -23,6 +24,8 @@ export interface ToastOptions {
     level?: ToastLevel;
     /** 指定層級（目前只認 strategistHint＝軍師提示）；沒給依 level 決定 */
     layer?: string;
+    /** 被橫幅壓下後不因過期丟棄（PROG-2-11308） */
+    surviveOverlay?: boolean;
 }
 
 export interface LegacyToastOptions {
@@ -35,6 +38,8 @@ export interface LegacyToastOptions {
     placement?: 'top' | 'center';
     /** 短暫狀態提示（PROG-2-10557）：立刻取代目前這句、不排隊、被橫幅壓下時直接丟掉不補播 */
     transient?: boolean;
+    /** 被橫幅壓下後不因過期丟棄（PROG-2-11308） */
+    surviveOverlay?: boolean;
 }
 
 /** 排隊中的一句提示；message 供 ToastQueue 判斷重複 */
@@ -61,7 +66,10 @@ export class ToastMessageComposite extends CompositePanel {
     private _binder: UITemplateBinder | null = null;
     private _isMounted = false;
     private _messageLabel: Label | null = null;
-    private _hideTween: Tween<UIOpacity> | null = null;
+    /** 提示淡入／停留／淡出的真實時間狀態（PROG-2-11308）：不吃戰場 x2 與暫停的 dt，停留秒數就是設定的秒數 */
+    private _fx: ToastFx | null = null;
+    /** 淡出走完時要做的事（播下一句或收起節點） */
+    private _fxDone: (() => void) | null = null;
     /**
      * 連發時排隊依序播，後一句不蓋掉玩家還沒讀的前一句（PROG-2-9341）。
      * 戰場換回合常同時跳兩三句（殘局爆發、軍勢已用盡、敵軍來襲），原本只看得到最後一句。
@@ -91,10 +99,8 @@ export class ToastMessageComposite extends CompositePanel {
         const now = Date.now();
         // 短暫狀態提示講的是當下，橫幅過後補播只會過時誤導，直接丟掉（PROG-2-10557）
         const unread = this._queue.drain().filter((t) => !t.transient);
-        if (this._hideTween) {
-            this._hideTween.stop();
-            this._hideTween = null;
-        }
+        this._fx = null;
+        this._fxDone = null;
         this._presenting = false;
         this._currentLayer = null;
         this._held = mergeHeldToasts(unread, this._held);
@@ -117,16 +123,32 @@ export class ToastMessageComposite extends CompositePanel {
     private _fadeOutForHold(): void {
         const opacity = this.node.getComponent(UIOpacity);
         if (!opacity || !this.node.active) { this._hideDim(); return; }
-        const fadeSec = battleOverlayArbiter().config.holdFadeSec;
-        this._hideTween = tween(opacity)
-            .to(fadeSec, { opacity: 0 })
-            .call(() => {
-                this._hideTween = null;
-                if (!this._holdTimer) return;
-                this._hideDim();
-                this.node.active = false;
-            })
-            .start();
+        const fadeMs = battleOverlayArbiter().config.holdFadeSec * 1000;
+        this._startFx({ phase: 'out', startMs: Date.now(), holdMs: 0, outMs: fadeMs, fromAlpha: opacity.opacity }, () => {
+            if (!this._holdTimer) return;
+            this._hideDim();
+            this.node.active = false;
+        });
+    }
+
+    /** 開始一段真實時間的淡入停留淡出（或淡出）；結束時呼叫 done */
+    private _startFx(fx: ToastFx, done: () => void): void {
+        this._fx = fx;
+        this._fxDone = done;
+    }
+
+    /** 每幀依真實時鐘推進提示的透明度（節點啟用時才會被呼叫）；戰場 x2 與奧義暫停都不影響停留秒數 */
+    protected update(): void {
+        const fx = this._fx;
+        const opacity = this.node.getComponent(UIOpacity);
+        if (!fx || !opacity) return;
+        const step = stepToastFx(fx, Date.now());
+        opacity.opacity = Math.round(step.alpha);
+        if (!step.done) { this._fx = step.fx; return; }
+        const done = this._fxDone;
+        this._fx = null;
+        this._fxDone = null;
+        done?.();
     }
 
     private _releaseHeld(): void {
@@ -168,10 +190,8 @@ export class ToastMessageComposite extends CompositePanel {
             this._holdTimer = null;
         }
         this._held = [];
-        if (this._hideTween) {
-            this._hideTween.stop();
-            this._hideTween = null;
-        }
+        this._fx = null;
+        this._fxDone = null;
         this.unmount();
         this._isMounted = false;
     }
@@ -191,6 +211,7 @@ export class ToastMessageComposite extends CompositePanel {
                 layer: legacyOptions?.layer,
                 placement: legacyOptions?.placement,
                 transient: legacyOptions?.transient,
+                surviveOverlay: legacyOptions?.surviveOverlay,
             }
             : optionsOrMessage;
         const level = toastLevelOf(options.level);
@@ -198,7 +219,8 @@ export class ToastMessageComposite extends CompositePanel {
             message: options.text,
             duration: options.duration ?? this.defaultDuration,
             color: typeof optionsOrMessage === 'string' ? legacyOptions?.color : undefined,
-            queuedAtMs: Date.now(),
+            // 缺 queuedAtMs 的提示不會被 dropStaleToasts 丟掉（surviveOverlay，PROG-2-11308）
+            queuedAtMs: options.surviveOverlay ? undefined : Date.now(),
             level,
             layer: toastLayerOf(level, options.layer),
             center: options.placement === 'center',
@@ -216,7 +238,7 @@ export class ToastMessageComposite extends CompositePanel {
         }
 
         // 上一句的淡出被外力中斷（節點被關掉）時不會走到播下一句，這裡清掉殘留的排隊，免得之後的提示全卡住
-        if (!this._hideTween && !this._presenting) this._queue.clear();
+        if (!this._fx && !this._presenting) this._queue.clear();
         // 短暫狀態提示不排在別句後面：清掉排隊並立刻取代目前這句（PROG-2-10557）
         if (toast.transient) this._queue.clear();
         if (this._queue.offer(toast, Date.now() / 1000)) await this._present(toast);
@@ -260,32 +282,21 @@ export class ToastMessageComposite extends CompositePanel {
         else this._hideDim();
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
 
-        if (this._hideTween) {
-            this._hideTween.stop();
-            this._hideTween = null;
-        }
-
         opacity.opacity = 0;
 
         // 重要提示至少停留 importantMinHoldSec，不受排隊縮短；一般提示後面有人排隊時縮短停留（PROG-2-9343）
         const hold = important ? importantHoldSec(toast.duration) : battleToastHoldSeconds(toast.duration, this._queue.pendingCount);
-        this._hideTween = tween(opacity)
-            .to(0.15, { opacity: 255 })
-            .delay(Math.max(0.5, hold - 0.3))
-            .to(0.3, { opacity: 0 })
-            .call(() => {
-                this._hideTween = null;
-                const next = this._nextFreshToast();
-                if (next) {
-                    void this._present(next);
-                    return;
-                }
-                this._presenting = false;
-                this._currentLayer = null;
-                this._hideDim();
-                this.node.active = false;
-            })
-            .start();
+        this._startFx({ phase: 'in', startMs: Date.now(), holdMs: Math.max(0.5, hold - 0.3) * 1000, outMs: TOAST_FX_OUT_MS, fromAlpha: 0 }, () => {
+            const next = this._nextFreshToast();
+            if (next) {
+                void this._present(next);
+                return;
+            }
+            this._presenting = false;
+            this._currentLayer = null;
+            this._hideDim();
+            this.node.active = false;
+        });
     }
 
     /** 取下一句還沒過期的提示（層級高的先播）；排太久的直接丟掉 */
