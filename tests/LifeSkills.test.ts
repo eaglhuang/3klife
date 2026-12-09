@@ -126,8 +126,10 @@ export function createLifeSkillsSuite(): TestSuite {
         assert.lengthEquals(0, book.practiceSlot('a', 'out_river', { energyLevel: 'exhausted' }));
         assert.lengthEquals(0, book.practiceSlot('a', 'gov_hall'), '無對應場景不加');
         near(book.practiceSlot('b', 'out_river', { festivals: ['fest_icelake'] })[0].gained, 6, '冰湖節慶 ×1.5');
-        assert.lengthEquals(0, book.practiceSlot('b', 'home_garden'), '節慶沒開不加');
-        near(book.practiceSlot('b', 'home_garden', { festivals: ['fest_moon'] })[0].gained, 6, '中秋後花園');
+        assert.isTrue(!book.practiceSlot('b', 'home_garden').some(r => r.skillId === 'music_tea'), '節慶沒開不加（music_tea）');
+        // home_garden 也有第二批的醃菜，故以技能 id 取值
+        const moon = book.practiceSlot('b', 'home_garden', { festivals: ['fest_moon'] }).find(r => r.skillId === 'music_tea');
+        near(moon!.gained, 6, '中秋後花園');
         near(book.coach('b', 'mkt_teahouse')[0].gained, 20, '指導 +20');
         assert.lengthEquals(0, book.coach('b', 'mkt_teahouse', { energyLevel: 'exhausted' }));
         assert.equals(0, levelOfExp(CFG, 29));
@@ -264,7 +266,9 @@ export function createLifeSkillsSuite(): TestSuite {
             { castId: 'c_three', venue: 'mkt_street', settled: true, x: 0 },
         ];
         const res = settleStreetSlot(book, actors, () => 'ok');
-        assert.equals(1, Object.keys(res).length);
+        // 市井大街現也承載第二批技能（交易、攤販）；b_two 走路中不結算
+        assert.isTrue(!res['b_two'], '走路中不算');
+        assert.isTrue(res['c_three'].every(r => ['trading', 'street_stall'].indexOf(r.skillId) >= 0), '大街技能應為交易／攤販');
         assert.equals('smithing', res['a_one'][0].skillId);
         near(book.exp('a-one', 'smithing'), 4, '站定者 +4');
         near(book.exp('b-two', 'smithing'), 0, '走路中不算');
