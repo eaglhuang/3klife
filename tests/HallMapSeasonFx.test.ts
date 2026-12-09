@@ -98,12 +98,31 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         assert.equals(undefined, ev[0].toProvinceId);
     });
 
-    suite.test('hall-map-events.json 的玩家根據地是有效州 id', () => {
+    suite.test('hall-map-events.json 不再寫死 playerSeat（改由 session 依出身帶入）', () => {
+        const catalog = loadCatalog();
+        assert.equals(undefined, catalog.playerSeat);
+    });
+
+    suite.test('六國新勢力在勢力圖演出有有效根據地與州色，事件能落到州', () => {
         const catalog = loadCatalog();
         const fs = require('fs') as typeof import('fs');
         const path = require('path') as typeof import('path');
         const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/han13-provinces.json'), 'utf8')) as { provinces: { id: string }[] };
-        assert.isTrue(file.provinces.some((p) => p.id === catalog.playerSeat), `playerSeat 不是有效州: ${catalog.playerSeat}`);
+        for (const id of ['dongzhuo', 'sunjian', 'liubiao', 'gongsunzan', 'taoqian', 'kongrong']) {
+            assert.isTrue(file.provinces.some((p) => p.id === catalog.nationSeats[id]), `${id} 根據地不是有效州`);
+            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(catalog.nationColors?.[id] ?? ''), `${id} 缺州色`);
+            const ev = mapSeasonEventsToHallMap([{ nationId: id, kind: 'attack', source: 'ai' }], catalog, NAMES);
+            assert.lengthEquals(1, ev);
+            assert.equals(catalog.nationColors![id], ev[0].fxColor!);
+        }
+    });
+
+    suite.test('session 依出身帶 playerSeat：玩家事件落在該州；預設荊州', () => {
+        const catalog = loadCatalog();
+        const withSeat = { ...catalog, playerSeat: 'jing' };
+        const ev = mapSeasonEventsToHallMap([{ nationId: 'player', kind: 'attack', source: 'player' }], withSeat, NAMES);
+        assert.lengthEquals(1, ev);
+        assert.equals('jing', ev[0].provinceId);
     });
 
     suite.test('兩地實線：端點相對事件州的位移，與根據地座標差成正比；缺端點回 null', () => {

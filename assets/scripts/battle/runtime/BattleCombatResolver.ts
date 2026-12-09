@@ -472,7 +472,11 @@ export class BattleCombatResolver {
       const counterLine = this.counterAnnouncer.take(attacker.type, defender.type);
       if (counterLine) svc.event.emit(EVENT_NAMES.TroopCounterLine, counterLine);
     }
+    const emitCounterHighlight = (): void => {
+      if (counter?.mechanic) svc.event.emit(EVENT_NAMES.TroopCounterTriggered, { mechanic: counter.mechanic, attackerId: attacker.id, defenderId: defender.id });
+    };
     if (counter?.mechanic === 'JUMA_PIKE_WALL') {
+      emitCounterHighlight();
       // 拒馬槍陣：這一擊打不進去，騎兵反受傷害並停滯。狀態在回合結尾遞減，所以多給 1 才會擋到下一回合
       const reflect = Math.max(1, counterReflectDamage(damage, counter));
       svc.event.emit(EVENT_NAMES.TroopCounterLine, `【拒馬槍陣】騎兵衝鋒被槍陣擋下，反受 ${reflect} 傷害，停滯 ${counter.attackerStalledTurns} 回合`);
@@ -528,6 +532,7 @@ export class BattleCombatResolver {
     } else if (counter?.mechanic === 'HIGH_GROUND_VOLLEY') {
       svc.event.emit(EVENT_NAMES.TroopCounterLine, `【高地射程】弓兵居高臨下，造成 ${damage} 傷害`);
     }
+    emitCounterHighlight();
     this.resolveTallySplash(attacker, defender, damage, svc);
     this.resolveTallyIgnite(attacker, defender);
 

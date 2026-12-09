@@ -21,7 +21,7 @@ export interface HallMapEventKindStyle {
 export interface HallMapEventCatalog {
     /** 勢力 id → 根據地州 id。 */
     nationSeats: Record<string, string>;
-    /** 玩家根據地州 id（暫定）；兩地演出線的玩家端用；沒設就不畫玩家那一端。 */
+    /** 玩家根據地州 id（依開局出身，HallMapPlayerSeat.playerSeatForOrigin 算出，由呼叫端自 session 帶入）；沒給時玩家事件略過 */
     playerSeat?: string;
     eventKinds: Record<string, HallMapEventKindStyle>;
     /** 勢力／玩家 id → 州色（PROG-2-10479，暫定）；沒列的勢力不上色 */
@@ -65,7 +65,7 @@ export function mapSeasonEventsToHallMap(
     const out: HallMapEvent[] = [];
     const seen = new Set<string>();
     for (const e of events) {
-        const provinceId = e.regionId ?? catalog.nationSeats[e.nationId];
+        const provinceId = e.regionId ?? catalog.nationSeats[e.nationId] ?? (e.nationId === HALL_MAP_PLAYER_ID ? catalog.playerSeat : undefined);
         const style = catalog.eventKinds[e.kind];
         if (!provinceId || !style) continue;
         // 兩端：行動方（攻方、來使）→ 對象方；沒給 targetNationId 時依 source 推玩家端；玩家端沒設 playerSeat 就不給

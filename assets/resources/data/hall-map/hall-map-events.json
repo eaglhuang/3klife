@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "$note": "大廳勢力圖事件對照：勢力 → 根據地州（han13-provinces 的 id，示意用，可依劇本調整）；事件種類 → 地圖上的字章與標籤樣板。樣板可用 {nation}、{province}。playerSeat 為玩家根據地（暫定，待使用者確認），兩地演出線的玩家端用。",
+  "$note": "大廳勢力圖事件對照：勢力 → 根據地州（han13-provinces 的 id，示意用，可依劇本調整）；事件種類 → 地圖上的字章與標籤樣板。樣板可用 {nation}、{province}。玩家根據地不在此檔：依開局出身查 player-origin-seats.json，由 session.playerHallMapSeat 算出，大廳組 catalog 時帶入 playerSeat。",
   "nationSeats": {
     "wei": "yan",
     "shu": "xu",
@@ -9,9 +9,14 @@
     "yuan": "ji",
     "liuzhang": "yi",
     "mateng": "liang",
-    "nanman": "jiao"
+    "nanman": "jiao",
+    "dongzhuo": "sili",
+    "sunjian": "yu",
+    "liubiao": "jing",
+    "gongsunzan": "you",
+    "taoqian": "xu",
+    "kongrong": "qing"
   },
-  "playerSeat": "jing",
   "eventKinds": {
     "alliance": {
       "glyph": "盟",
@@ -133,6 +138,12 @@
     "liuzhang": "#8D6E63",
     "mateng": "#546E7A",
     "nanman": "#E67E22",
+    "dongzhuo": "#4E342E",
+    "sunjian": "#AD1457",
+    "liubiao": "#00838F",
+    "gongsunzan": "#B0BEC5",
+    "taoqian": "#7CB342",
+    "kongrong": "#5C6BC0",
     "player": "#F2E8C9"
   }
 }
