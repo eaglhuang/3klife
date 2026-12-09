@@ -13,6 +13,7 @@
 import { SeededRandom } from './SeededRandom';
 import type { WorldEventEffect } from './RivalWorldEvents';
 import beautyJson from '../../../resources/data/world-stage/beauty-show.json';
+import beautyStringsJson from '../../../resources/data/world-stage/beauty-show-strings.json';
 
 /** 參賽候選（由呼叫端從名冊組好；female 為 true 才可參賽） */
 export interface BeautyCandidate {
@@ -91,6 +92,12 @@ export interface BeautyShowResult {
 
 const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'] as const;
 const PLAYER = 'player';
+
+/** 美女大會文字（獨立字串檔，四語系）；查不到回 key 本身 */
+export function beautyShowText(key: string, locale: string = 'zh-TW'): string {
+    const table = beautyStringsJson as unknown as Readonly<Record<string, Readonly<Record<string, string>>>>;
+    return table[locale]?.[key] ?? table['zh-TW']?.[key] ?? key;
+}
 
 export function loadBeautyShowData(raw: unknown = beautyJson): BeautyShowData {
     const r = raw as Partial<BeautyShowData & { relationWithPlayer: Partial<BeautyShowData['relationWithPlayer']> }>;

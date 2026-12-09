@@ -18,7 +18,7 @@ import { AI_STARTING_RESOURCES, INTEL_CAP } from './RivalGovernance';
 import { clampResource } from './ResourceCap';
 import { SeededRandom } from './SeededRandom';
 import type { WorldEvent, WorldEventEffect, WorldEventInput, WorldEventPlayerChoice } from './RivalWorldEvents';
-import { drawBeautyShow, isBeautyShowSeason, loadBeautyShowData, type BeautyCandidate, type BeautyRivalEntry } from './BeautyShowContest';
+import { beautyShowText, drawBeautyShow, isBeautyShowSeason, loadBeautyShowData, type BeautyCandidate, type BeautyRivalEntry } from './BeautyShowContest';
 import {
     EMPTY_WORLD_STAGE_SAVE, LORD_AXES, WORLD_ACTION_KINDS,
     type CatalogEffect, type CatalogStrength, type LordAxis, type LordPersonality, type SeasonWorldReport, type WorldActionKind,
@@ -331,7 +331,7 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
             events.push({
                 season, kind: 'beauty_show', source: 'ai', nationId: show.nationId,
                 id: `ws-${season}-${events.length + 1}-beauty_show_annual`,
-                message: worldEventText(beautyData.headlineKey),
+                message: beautyShowText(beautyData.headlineKey),
                 entryId: 'beauty_show_annual',
                 headlineKey: beautyData.headlineKey,
                 ...(show.playerEntered ? { targetNationId: PLAYER } : {}),

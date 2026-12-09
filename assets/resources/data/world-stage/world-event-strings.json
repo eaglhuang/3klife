@@ -1,7 +1,6 @@
 {
   "_comment": "天下大勢事件文字（PROG-2-11253）。key 與 world-event-catalog.json 的 headlineKey、playerChoices[].labelKey 一一對應；四語系齊全。白話、輕鬆，不寫死傷。接線時可併入 assets/resources/i18n/*.json（那四個檔目前未動）。",
   "zh-TW": {
-    "world.beauty_show.annual.headline": "美女大會開場，各國女將比琴棋書畫舞。",
     "world.event.trade_silk_caravan.headline": "西域絲綢商隊路過，順便把貨賣了個好價錢。",
     "world.event.trade_grain_broker.headline": "糧商聽說今年糧價要漲，跑來找主公談生意。",
     "world.event.trade_grain_broker.choice.buy": "先囤一批糧",
@@ -104,10 +103,15 @@
     "world.event.domestic_player_wall.choice.inspect": "先派人去看看狀況再決定",
     "world.event.disaster_locust_swarm.headline": "飛蝗遮天蔽日，田裡的稻子一下就只剩梗了。",
     "world.event.disaster_spring_cold_snap.headline": "春天一場倒春寒，剛冒芽的菜苗都縮著不敢動。",
-    "world.event.barbarian_nanman_border_harass.headline": "南蠻藤甲象兵在邊境小規模騷擾，象群踩壞了幾畦菜田。"
+    "world.event.barbarian_nanman_border_harass.headline": "南蠻藤甲象兵在邊境小規模騷擾，象群踩壞了幾畦菜田。",
+    "world.event.war_declare_formal.headline": "{actor}向主公下了戰書",
+    "world.event.war_declare_grievance.headline": "{actor}舉兵問罪，指主公失信",
+    "world.event.war_declare.choice.appease": "備厚禮求和",
+    "world.event.war_declare.choice.fight": "整軍迎戰",
+    "world.event.war_declare.choice.ally": "遣使請盟友相助",
+    "world.event.assassination_death.headline": "{name}在宴席後再也沒回來"
   },
   "zh-CN": {
-    "world.beauty_show.annual.headline": "美女大会开场，各国女将比琴棋书画舞。",
     "world.event.trade_silk_caravan.headline": "西域丝绸商队路过，顺便把货卖了个好价钱。",
     "world.event.trade_grain_broker.headline": "粮商听说今年粮价要涨，跑来找主公谈生意。",
     "world.event.trade_grain_broker.choice.buy": "先囤一批粮",
@@ -210,10 +214,15 @@
     "world.event.domestic_player_wall.choice.inspect": "先派人去看看情况再决定",
     "world.event.disaster_locust_swarm.headline": "飞蝗遮天蔽日，田里的稻子一下就只剩梗了。",
     "world.event.disaster_spring_cold_snap.headline": "春天一场倒春寒，刚冒芽的菜苗都缩着不敢动。",
-    "world.event.barbarian_nanman_border_harass.headline": "南蛮藤甲象兵在边境小规模骚扰，象群踩坏了几畦菜田。"
+    "world.event.barbarian_nanman_border_harass.headline": "南蛮藤甲象兵在边境小规模骚扰，象群踩坏了几畦菜田。",
+    "world.event.war_declare_formal.headline": "{actor}向主公下了战书",
+    "world.event.war_declare_grievance.headline": "{actor}举兵问罪，指主公失信",
+    "world.event.war_declare.choice.appease": "备厚礼求和",
+    "world.event.war_declare.choice.fight": "整军迎战",
+    "world.event.war_declare.choice.ally": "遣使请盟友相助",
+    "world.event.assassination_death.headline": "{name}在宴席后再也没有回来"
   },
   "en": {
-    "world.beauty_show.annual.headline": "The Beauty Show opens: ladies from each realm compete in music, go, calligraphy, painting and dance.",
     "world.event.trade_silk_caravan.headline": "A silk caravan passes through and sells its goods at a fine price.",
     "world.event.trade_grain_broker.headline": "A grain broker hears prices will rise this year and comes to talk business with the lord.",
     "world.event.trade_grain_broker.choice.buy": "Stockpile a batch of grain",
@@ -316,10 +325,15 @@
     "world.event.domestic_player_wall.choice.inspect": "Send someone to check the situation first",
     "world.event.disaster_locust_swarm.headline": "Locusts darken the sky, and the rice in the fields is stripped down to bare stalks in no time.",
     "world.event.disaster_spring_cold_snap.headline": "A sudden cold snap in spring leaves the young sprouts shivering and curled up.",
-    "world.event.barbarian_nanman_border_harass.headline": "Nanman rattan-armor elephant troops harass the border on a small scale, and the herd tramples a few vegetable plots."
+    "world.event.barbarian_nanman_border_harass.headline": "Nanman rattan-armor elephant troops harass the border on a small scale, and the herd tramples a few vegetable plots.",
+    "world.event.war_declare_formal.headline": "{actor} has sent a declaration of war to the lord",
+    "world.event.war_declare_grievance.headline": "{actor} raises arms, accusing the lord of broken faith",
+    "world.event.war_declare.choice.appease": "Send gifts and sue for peace",
+    "world.event.war_declare.choice.fight": "Muster troops and fight",
+    "world.event.war_declare.choice.ally": "Send envoys to ask allies for help",
+    "world.event.assassination_death.headline": "{name} never came back from the banquet"
   },
   "ja": {
-    "world.beauty_show.annual.headline": "美女大会開幕。各国の女将が琴・囲碁・書・画・舞を競う。",
     "world.event.trade_silk_caravan.headline": "西域の絹商隊が通りかかり、よい値段で荷を売りさばいた。",
     "world.event.trade_grain_broker.headline": "今年は米価が上がると聞いた穀物商が、主君に商談を持ちかけに来た。",
     "world.event.trade_grain_broker.choice.buy": "穀物を一山買い込む",
@@ -422,6 +436,12 @@
     "world.event.domestic_player_wall.choice.inspect": "まず人を派遣して状況を確かめてから決める",
     "world.event.disaster_locust_swarm.headline": "飛蝗が空を覆い、田の稲はあっという間に茎だけになった。",
     "world.event.disaster_spring_cold_snap.headline": "春の寒の戻りで、芽吹いたばかりの若菜が縮こまっている。",
-    "world.event.barbarian_nanman_border_harass.headline": "南蛮の藤甲象兵が国境で小規模な嫌がらせをし、象の群れが畑を数畝踏み荒らした。"
+    "world.event.barbarian_nanman_border_harass.headline": "南蛮の藤甲象兵が国境で小規模な嫌がらせをし、象の群れが畑を数畝踏み荒らした。",
+    "world.event.war_declare_formal.headline": "{actor}が主君に宣戦布告した",
+    "world.event.war_declare_grievance.headline": "{actor}が挙兵し、主君の不義を責める",
+    "world.event.war_declare.choice.appease": "贈り物で和を請う",
+    "world.event.war_declare.choice.fight": "軍を整えて迎え撃つ",
+    "world.event.war_declare.choice.ally": "使者を送り同盟に助けを請う",
+    "world.event.assassination_death.headline": "{name}は宴の後、二度と戻らなかった"
   }
 }
