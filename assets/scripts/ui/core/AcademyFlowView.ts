@@ -11,6 +11,15 @@ import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
+
+/** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
+const SCHOOL_EVENT_HINT_KEY = 'ui.academy.school_event.hint';
+
+/** 校內事件的標題、說明與選項取事件表的 zh-TW 欄位（事件表目前只有繁中文字） */
+function zhTwText(map: Readonly<Record<string, string>>): string {
+    return map['zh-TW'] ?? Object.values(map)[0] ?? '';
+}
 
 export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.title_enroll": "學府入學",
@@ -67,7 +76,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.mood.LOW": "低落",
     "ui.academy.flow.sess.stat": "{0} {1}",
     "ui.academy.flow.sess.train": "訓練{0}",
-    "ui.academy.flow.sess.rest": "休息（精力 +30）",
+    "ui.academy.flow.sess.rest": "休息（精力 +{0}～{1}）",
     "ui.academy.flow.sess.mentors": "教官：{0}",
     "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
     "ui.academy.flow.sess.mentors_none": "教官：無",
@@ -132,6 +141,24 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.season.SE_ELDER_TALK.title": "前輩閒談",
     "ui.academy.flow.season.SE_ELDER_TALK.a": "虛心請教",
     "ui.academy.flow.season.SE_ELDER_TALK.b": "聽他講舊事",
+    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.title": "大雨困書樓",
+    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.a": "抄錄整本舊書",
+    "ui.academy.flow.season.SE_RAINY_BOOKHOUSE.b": "煮茶閒坐",
+    "ui.academy.flow.season.SE_HORSE_TRIAL.title": "馬場試騎",
+    "ui.academy.flow.season.SE_HORSE_TRIAL.a": "翻身上馬",
+    "ui.academy.flow.season.SE_HORSE_TRIAL.b": "請教馬倌",
+    "ui.academy.flow.season.SE_LOST_PURSE.title": "拾得失物",
+    "ui.academy.flow.season.SE_LOST_PURSE.a": "送還失主",
+    "ui.academy.flow.season.SE_LOST_PURSE.b": "原地等失主來尋",
+    "ui.academy.flow.season.SE_DEBATE_HALL.title": "學堂辯論",
+    "ui.academy.flow.season.SE_DEBATE_HALL.a": "上台立論",
+    "ui.academy.flow.season.SE_DEBATE_HALL.b": "當聽眾記筆記",
+    "ui.academy.flow.season.SE_LANTERN_FESTIVAL.title": "元宵燈會",
+    "ui.academy.flow.season.SE_LANTERN_FESTIVAL.a": "猜燈謎",
+    "ui.academy.flow.season.SE_LANTERN_FESTIVAL.b": "幫忙搭燈棚",
+    "ui.academy.flow.season.SE_HERB_SHOP.title": "藥鋪抓藥",
+    "ui.academy.flow.season.SE_HERB_SHOP.a": "跟老大夫認藥",
+    "ui.academy.flow.season.SE_HERB_SHOP.b": "回舍歇息",
     "ui.academy.flow.int.continue": "以預設選項繼續",
     "ui.academy.flow.graduated": "修業圓滿！結業結算已寫回武將。",
     "ui.academy.flow.lobby.resume_toast": "學府修業進行中，請回到學府繼續",
@@ -387,7 +414,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSessEnergy: t('sess.energy_mood', s.energy, energyMax, clampMood(s.mood), t(`sess.mood.${moodTierOf(s.mood).id}`)),
         acLeaveLabel: t('leave'),
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
-        acRestLabel: t('sess.rest'),
+        acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max),
         acSessNotice: vm.notice,
         acConfirmLabel: t('settle.confirm'),
         acInterruptLabel: t('int.continue'),
@@ -469,10 +496,21 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const seasonDef = s.pendingInterrupt === 'SEASON_EVENT'
         ? ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending)
         : undefined;
-    if (seasonDef) {
+    // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
+    const schoolDef = s.pendingInterrupt === 'SCHOOL_EVENT'
+        ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
+        : undefined;
+    if (schoolDef) {
+        texts.acGimmickTitle = zhTwText(schoolDef.title);
+        texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
+        texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
+        texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
+    } else if (seasonDef) {
         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
         texts.acEventALabel = seasonEventText(lookup, seasonDef.id, 'a');
         texts.acEventBLabel = seasonEventText(lookup, seasonDef.id, 'b');
+    }
+    if (seasonDef || schoolDef) {
         actives.acGimmickBox = true;
         actives.acInterruptBox = false;
         actives.btnAcEventA = true;
