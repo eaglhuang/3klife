@@ -413,6 +413,9 @@
       "warcry": [
         "skill3"
       ],
+      "fear": [
+        "hurt"
+      ],
       "summon": [
         "teleport"
       ]
@@ -523,6 +526,10 @@
         0.8
       ],
       "warcry": [
+        0.65,
+        0.8
+      ],
+      "fear": [
         0.65,
         0.8
       ],

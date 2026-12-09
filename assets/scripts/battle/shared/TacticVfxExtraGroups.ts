@@ -23,13 +23,17 @@ export type TacticHitMotif =
     | 'bolts' | 'shards' | 'bubbles' | 'slashes' | 'thrust' | 'rain' | 'dash'
     | 'mist' | 'dome' | 'chain' | 'runes' | 'cycle' | 'quake'
     // 第三批（PROG-2-10240）：減益／光聖／號令
-    | 'droop' | 'swirl' | 'halo' | 'cleanse' | 'judgement' | 'banner' | 'soundwave';
+    | 'droop' | 'swirl' | 'halo' | 'cleanse' | 'judgement' | 'banner' | 'soundwave'
+    // 恐懼（獨立一套，PROG-2-11438）：頭頂顫抖的紫色驚嚇符號
+    | 'startle';
 
 export type TacticVfxExtraGroup =
     | 'thunder' | 'ice' | 'poison' | 'slash' | 'pierce' | 'charge' | 'volley'
     | 'shadow' | 'guard' | 'chain' | 'arcane' | 'renew' | 'quake'
     // 第三批（PROG-2-10240）：減益（虛弱／恐懼、混亂／魅惑）、光聖（祝福、淨化、神罰）、號令（鼓舞號令、戰吼）
     | 'weaken' | 'confuse' | 'bless' | 'purify' | 'smite' | 'rally' | 'warcry'
+    // 恐懼（PROG-2-11438）：獨立一套，不與虛弱共用
+    | 'fear'
     // 召喚（PROG-2-10253，doc_spec_1359）：青綠陣圈升起＋召喚物落點光暈（零新動機）
     | 'summon';
 
@@ -40,7 +44,7 @@ export interface TacticVfxExtraRecipe extends TacticVfxRecipe {
 
 export const TACTIC_VFX_EXTRA_GROUPS: readonly TacticVfxExtraGroup[] = Object.freeze([
     'thunder', 'ice', 'poison', 'slash', 'pierce', 'charge', 'volley', 'shadow', 'guard', 'chain', 'arcane', 'renew', 'quake',
-    'weaken', 'confuse', 'bless', 'purify', 'smite', 'rally', 'warcry', 'summon',
+    'weaken', 'confuse', 'bless', 'purify', 'smite', 'rally', 'warcry', 'fear', 'summon',
 ]);
 
 /** 第三批 7 組（PROG-2-10240）；單測用來確認這 7 組每組都有招式或狀態掛點 */
@@ -93,6 +97,8 @@ export const EXTRA_TACTIC_VFX_RECIPES: Readonly<Record<TacticVfxExtraGroup, Tact
     rally: { main: rgb(255, 130, 50), glow: rgb(200, 50, 30), core: rgb(255, 235, 190), particlesPerCell: 10, windupParticles: 6, hitSec: 0.3, tailSec: 0.6, windup: 'rise', hit: 'banner' },
     // 戰吼：向前擴散的聲波環與放射短線
     warcry: { main: rgb(255, 240, 200), glow: rgb(255, 150, 60), core: rgb(255, 255, 255), particlesPerCell: 10, windupParticles: 6, hitSec: 0.3, tailSec: 0.5, windup: 'shout', hit: 'soundwave' },
+    // 恐懼（PROG-2-11438）：紫灰顫抖光暈＋頭頂紫色驚嚇符號（與虛弱的灰紫下沉箭頭分開）
+    fear: { main: rgb(170, 110, 230), glow: rgb(95, 55, 160), core: rgb(245, 235, 255), particlesPerCell: 8, windupParticles: 6, hitSec: 0.3, tailSec: 0.6, windup: 'shout', hit: 'startle' },
     // 召喚（PROG-2-10253）：青綠陣圈收束、召喚物落點穹頂光暈
     summon: { main: rgb(130, 245, 190), glow: rgb(40, 170, 130), core: rgb(235, 255, 245), particlesPerCell: 12, windupParticles: 8, hitSec: 0.35, tailSec: 0.6, windup: 'converge', hit: 'dome' },
 });
@@ -161,6 +167,7 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
     smite: ['laser'],
     rally: ['tactic_morale'],
     warcry: ['skill3'],
+    fear: ['hurt'],
     summon: ['teleport'],
 });
 
@@ -171,6 +178,6 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
 export const STATUS_DEBUFF_VFX_GROUP: Readonly<Record<string, TacticVfxExtraGroup>> = Object.freeze({
     weak: 'weaken',
     'no-shoot': 'weaken',
-    fear: 'weaken',
+    fear: 'fear',
     slow: 'ice',
 });
