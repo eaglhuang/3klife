@@ -189,6 +189,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         learnedTraits: [],
         gimmickStatePayload: gimmick ? gimmick.initGimmickState(seed) : {},
         chronicles: [],
+        courseResidentBonds: {},
         pendingInterrupt: null,
         interruptOptions: [],
         midtermPolicy: null,
@@ -953,12 +954,22 @@ function resolveDefaultPrimaryStat(academyId: AcademyId): AcademyStatKey {
     return best;
 }
 
+/**
+ * 期中是否未達標（唯一判斷來源）：優先讀快照 midtermMissed；
+ * 舊存檔沒有此旗標時，改看編年紀錄有沒有「期中未達標」一筆（舊版同樣會寫這筆紀錄）。
+ * 以前用「第 12 回合先祖傳承沒觸發」當期中未達標，兩邊會互相矛盾，已統一。
+ */
+export function isAcademyMidtermMissed(state: Readonly<AcademyStateSnapshot>): boolean {
+    if (typeof state.midtermMissed === 'boolean') return state.midtermMissed;
+    return (state.chronicles ?? []).some((c) => c.title === '期中未達標');
+}
+
 function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: 12 | 24, rng: IDeterministicRng): void {
     const legacy = state.legacySupport;
     if (!legacy || legacy.weightedBlueStars === undefined) return;
     const history = state.ancestralInheritHistory ?? [];
     if (history.some((r) => r.turn === turn)) return;
-    const missedMidterm = turn === 24 && history.some((r) => r.turn === 12 && !r.triggered);
+    const missedMidterm = turn === 24 && isAcademyMidtermMissed(state);
     const targetStat = legacy.primaryStat ?? resolveDefaultPrimaryStat(state.academyId);
     const record = rollAncestralInheritEvent({
         turn,
