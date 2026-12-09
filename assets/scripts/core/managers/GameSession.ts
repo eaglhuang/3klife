@@ -5706,6 +5706,10 @@ export class GameSession implements AcademyRecordPort {
     private _bumpLordDeed(key: LordDeedKey): void {
         this._dailyNews = { ...this._dailyNews, seasonDeeds: bumpSeasonDeed(this._dailyNews.seasonDeeds, this._practiceSeasonKey(), key) };
     }
+    /** 外部行為（雜貨鋪買賣等）記一件主公小事 */
+    public recordLordDeed(key: LordDeedKey): void {
+        this._bumpLordDeed(key);
+    }
 
     public markDailyNewsRead(): void {
         this._dailyNews = markDailyNewsRead(this._dailyNews);
