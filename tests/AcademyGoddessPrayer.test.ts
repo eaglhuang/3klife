@@ -17,9 +17,12 @@ import {
     type AcademyGoddessPrayerInput,
     type AcademyGoddessPrayerResult,
 } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
+import { academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 import {
     ACADEMY_STAT_KEYS,
+    ACADEMY_STAT_TOTAL_CAP,
     AcademyControlMode,
     AcademyId,
     type AcademyStateSnapshot,
@@ -359,6 +362,31 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         const next = applyGoddessPrayerToSnapshot(snap, r);
         assert.equals(500, next.stats.str);
         assert.equals(r.statsAfter.lea + 1, next.stats.lea);
+    });
+
+    suite.test('總量上限：五維各 400 祈禱後超過 2000 會被夾回 ≤2000，單維仍 ≤500（紅燈修正）', () => {
+        const snap = snapshot();
+        const r = must(computeGoddessPrayer(blankInput({
+            stats: { str: 400, lea: 400, int: 400, pol: 400, cha: 400 },
+            trainCounts: { str: 5, lea: 5, int: 5, pol: 5, cha: 5 },
+        })));
+        const rawTotal = ACADEMY_STAT_KEYS.reduce((s, k) => s + r.statsAfter[k], 0);
+        assert.isTrue(rawTotal > ACADEMY_STAT_TOTAL_CAP, `前提：祈禱原始結果總量應超過 2000，實際 ${rawTotal}`);
+        const next = applyGoddessPrayerToSnapshot(snap, r);
+        const total = ACADEMY_STAT_KEYS.reduce((s, k) => s + next.stats[k], 0);
+        assert.isTrue(total <= ACADEMY_STAT_TOTAL_CAP, `入帳後總量 ${total} 應 ≤ 2000`);
+        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(next.stats[k] <= CFG.statCap, `${k} 應 ≤ 500`);
+    });
+
+    suite.test('總量上限：結業評級用夾後五維；同學年重進不重算', () => {
+        const snap: AcademyStateSnapshot = { ...snapshot(), stats: { str: 400, lea: 400, int: 400, pol: 400, cha: 400 }, yearTrainByStat: { str: 5, lea: 5, int: 5, pol: 5, cha: 5 }, yearRingByStat: {} };
+        const out = settleYearEndPrayer(snap, { year: 1, isFinalYear: false, mentors: [], flawlessYear: false });
+        assert.isTrue(out.prayer !== null);
+        const total = ACADEMY_STAT_KEYS.reduce((s, k) => s + out.snapshot.stats[k], 0);
+        assert.isTrue(total <= ACADEMY_STAT_TOTAL_CAP, `總量 ${total} 應 ≤ 2000`);
+        assert.equals(academyRatingScore(out.snapshot.stats, 0), out.ratingScore, '評級分用夾後五維');
+        const again = applyGoddessPrayerToSnapshot(out.snapshot, must(out.prayer));
+        assert.isTrue(again === out.snapshot, '同學年重進不重算');
     });
 
     suite.test('設定檔：係數齊全且標示為建議值', () => {

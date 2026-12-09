@@ -85,6 +85,8 @@ import {
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
     ACADEMY_TOTAL_TURNS,
+    academyStatTotal,
+    clampAcademyStats,
     AcademyActionPayload,
     AcademyControlMode,
     AcademyId,
@@ -142,25 +144,8 @@ export interface AcademyAdmission {
     hintTacticIds?: readonly string[];
 }
 
-export function academyStatTotal(stats: AcademyStats): number {
-    let total = 0;
-    for (const key of ACADEMY_STAT_KEYS) total += stats[key];
-    return total;
-}
-
-/** 五維硬天花板：單項 ≤500、總量 ≤2000（超出時從最後一項往前扣） */
-export function clampAcademyStats(stats: AcademyStats): AcademyStats {
-    const out = { ...stats };
-    for (const key of ACADEMY_STAT_KEYS) out[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(out[key])));
-    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
-    for (let i = ACADEMY_STAT_KEYS.length - 1; i >= 0 && excess > 0; i--) {
-        const key = ACADEMY_STAT_KEYS[i];
-        const cut = Math.min(out[key], excess);
-        out[key] -= cut;
-        excess -= cut;
-    }
-    return out;
-}
+// 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
+export { academyStatTotal, clampAcademyStats };
 
 /** 把成長加到單項上，受單項與總量上限約束；回傳實際加到的點數 */
 export function addAcademyStatCapped(stats: AcademyStats, key: AcademyStatKey, delta: number): number {
