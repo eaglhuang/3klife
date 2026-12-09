@@ -14,7 +14,7 @@ function loadRel<T>(rel: string): T {
 export function createPlayerOriginPickSuite(): TestSuite {
     const suite = new TestSuite('PlayerOriginPick');
     const locales = ['zh-TW', 'zh-CN', 'en', 'ja'];
-    const parts = Object.fromEntries(locales.map((l) => [l, loadRel<Record<string, string>>(`assets/resources/i18n/parts/T15.${l}.json`)])) as Record<string, Record<string, string>>;
+    const parts = Object.fromEntries(locales.map((l) => [l, loadRel<Record<string, string>>(`assets/resources/i18n/parts/ORG.${l}.json`)])) as Record<string, Record<string, string>>;
 
     suite.test('12 種出身、id 不重複，且每一種都有根據地州', () => {
         assert.equals(12, PLAYER_ORIGIN_DEFS.length);
@@ -60,7 +60,7 @@ export function createPlayerOriginPickSuite(): TestSuite {
         assert.equals(0, defs[1].shardBonus);
     });
 
-    suite.test('i18n：四語系 T15 鍵一致，且每個出身與州名都有文字', () => {
+    suite.test('i18n：四語系 ORG 鍵一致，且每個出身與州名都有文字', () => {
         const keys = Object.keys(parts['zh-TW']).sort().join('|');
         for (const l of locales) {
             assert.equals(keys, Object.keys(parts[l]).sort().join('|'), `${l} 鍵不同`);
