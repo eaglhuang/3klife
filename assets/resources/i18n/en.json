@@ -5707,5 +5707,15 @@
   "ui.academy.summercampview.reason.energy": "Not enough energy; {0} needed to start summer study",
   "ui.academy.summercampview.reason.inProgress": "Summer study is in progress",
   "ui.academy.summercampview.reason.finished": "Summer study is finished this season",
-  "ui.academy.summercampview.result.summary": "Summer study complete over four turns; {0} outing events left"
+  "ui.academy.summercampview.result.summary": "Summer study complete over four turns; {0} outing events left",
+  "ui.academy.ledger.title": "Knowledge Points Ledger",
+  "ui.academy.ledger.balance": "Knowledge points: {0}",
+  "ui.academy.ledger.kind.earn": "Earned",
+  "ui.academy.ledger.kind.spend": "Spent",
+  "ui.academy.ledger.source.course": "Class",
+  "ui.academy.ledger.source.outing": "Outing",
+  "ui.academy.ledger.source.midterm": "Midterm review",
+  "ui.academy.ledger.source.summer": "Summer study",
+  "ui.academy.ledger.use.tactic": "Buy tactic",
+  "ui.academy.ledger.use.facility": "Upgrade school hall"
 }
