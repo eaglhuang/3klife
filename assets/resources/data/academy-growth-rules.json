@@ -74,6 +74,114 @@
           { "id": "A", "label": "虛心請教", "statDelta": { "lea": 3, "int": 2 }, "moodDelta": 0 },
           { "id": "B", "label": "聽他講舊事", "statDelta": { "pol": 2 }, "moodDelta": 4 }
         ]
+      },
+      {
+        "id": "SE_RAIN_SCROLLS",
+        "title": "雨天晾書",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "冒雨搶收竹簡", "statDelta": { "str": 3 }, "moodDelta": -3 },
+          { "id": "B", "label": "煮茶等雨停", "statDelta": {}, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_LOST_HORSE",
+        "title": "走失的學府馬",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "循著蹄印追上山", "statDelta": { "str": 4, "lea": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "託守門老伯幫忙找", "statDelta": { "pol": 2 }, "moodDelta": 2 }
+        ]
+      },
+      {
+        "id": "SE_HERB_GARDEN",
+        "title": "藥圃採藥",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "親自上山採珍草", "statDelta": { "lea": 1, "int": 3 }, "moodDelta": -2 },
+          { "id": "B", "label": "向藥童請教配方", "statDelta": { "int": 2, "cha": 1 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_NEW_STUDENT",
+        "title": "迷路的新生",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路帶他走到講堂", "statDelta": { "lea": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "把指路木牌讓他看", "statDelta": { "pol": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_STORY_HALL",
+        "title": "說書人開講",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "坐前排聽到最後", "statDelta": { "int": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "跟鄰座聊起劇情", "statDelta": { "cha": 3 }, "moodDelta": 3 }
+        ]
+      },
+      {
+        "id": "SE_BROKEN_BRUSH",
+        "title": "斷了的筆",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "換一支新筆重寫", "statDelta": { "int": 2 }, "moodDelta": 4 },
+          { "id": "B", "label": "削竹自己做筆", "statDelta": { "str": 2, "pol": 1 }, "moodDelta": -1 }
+        ]
+      },
+      {
+        "id": "SE_OVERSLEPT",
+        "title": "睡過頭了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "一路狂奔趕上晨課", "statDelta": { "str": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "乾脆補個回籠覺", "statDelta": {}, "moodDelta": 5 }
+        ]
+      },
+      {
+        "id": "SE_MOON_POEM",
+        "title": "月下詩會",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "即興吟一首", "statDelta": { "cha": 4 }, "moodDelta": -2 },
+          { "id": "B", "label": "靜靜欣賞別人的佳句", "statDelta": { "lea": 1, "int": 2 }, "moodDelta": 4 }
+        ]
+      },
+      {
+        "id": "SE_BORROWED_ARMOR",
+        "title": "借來的甲冑",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "穿上試練一番", "statDelta": { "str": 4 }, "moodDelta": -3 },
+          { "id": "B", "label": "擦亮了再還回去", "statDelta": { "pol": 1 }, "moodDelta": 2 }
+        ]
+      },
+      {
+        "id": "SE_BLAMED_SEAL",
+        "title": "印章蓋錯了",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "立刻認錯賠不是", "statDelta": { "lea": 3 }, "moodDelta": -4 },
+          { "id": "B", "label": "笑著打圓場帶過", "statDelta": { "cha": 2 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_KITCHEN_HELP",
+        "title": "廚房缺人手",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "留下來幫忙炒菜", "statDelta": { "lea": 2, "cha": 2 }, "moodDelta": -2 },
+          { "id": "B", "label": "回房抄寫筆記", "statDelta": { "int": 3 }, "moodDelta": 1 }
+        ]
+      },
+      {
+        "id": "SE_GHOST_STORY",
+        "title": "夜半鬼故事",
+        "weight": 1,
+        "options": [
+          { "id": "A", "label": "膽大聽到最後", "statDelta": { "str": 2, "cha": 1 }, "moodDelta": -4 },
+          { "id": "B", "label": "早早熄燈睡覺", "statDelta": {}, "moodDelta": 3 }
+        ]
       }
     ]
   },
