@@ -5,6 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { clampAcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import {
     ACADEMY_GODDESS_PRAYER_CONFIG as CFG,
     computeGoddessPrayer,
@@ -46,7 +47,7 @@ function credited(r: AcademyGoddessPrayerResult): Record<'str' | 'int' | 'lea' |
     const bonus = r.achievements.reduce((sum, a) => sum + (a.reward.allStatBonus ?? 0), 0);
     const out = {} as Record<'str' | 'int' | 'lea' | 'pol' | 'cha', number>;
     for (const k of ['str', 'int', 'lea', 'pol', 'cha'] as const) out[k] = Math.min(CFG.statCap, r.statsAfter[k] + bonus);
-    return out;
+    return clampAcademyStats(out);
 }
 
 function must(r: AcademyGoddessPrayerResult | null): AcademyGoddessPrayerResult {
@@ -303,7 +304,8 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
             achievements: [{ id: 'FIVE_STAR_CHAIN', reward: { allStatBonus: 5 } }],
         };
         const v = buildAcademyGoddessPrayerView(result);
-        assert.equals(academyRatingScore({ str: cap, int: cap, lea: cap, pol: cap, cha: cap }), v.grade.scoreAfter);
+        // 五維各 500 總 2500 超過總量 2000，入帳後夾成 500/500/500/500/0 之類（沿用 clampAcademyStats）
+        assert.equals(academyRatingScore(clampAcademyStats({ str: cap, int: cap, lea: cap, pol: cap, cha: cap })), v.grade.scoreAfter);
     });
 
     return suite;

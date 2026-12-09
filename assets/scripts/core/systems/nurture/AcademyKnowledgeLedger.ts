@@ -16,7 +16,7 @@
 import knowledgeJson from '../../../../resources/data/academy-knowledge-ledger.json';
 import { FACILITY_MAX_LEVEL } from './AcademyFacilityLevel';
 import { purchaseTactic, type AcademyTacticPurchaseResult } from './AcademyGraduationPurchase';
-import type { AcademySkillPointLedger, AcademySkillTier } from './AcademySkillPointLedger';
+import { readAcademyPoints, type AcademySkillPointLedger, type AcademySkillTier } from './AcademySkillPointLedger';
 
 /** 入帳來源。 */
 export type KnowledgeSource = 'course' | 'outing' | 'midterm' | 'summer';
@@ -253,6 +253,25 @@ export function fromSkillPointLedger(ledger: AcademySkillPointLedger): AcademyKn
         });
     }
     return { balance: ledger.balance, earned: ledger.earned, spent: ledger.spent, entries };
+}
+
+/** 存檔裡的帳本是否結構合格（三個數字皆為非負整數，且 balance = earned − spent）。 */
+export function isKnowledgeLedgerShape(raw: unknown): boolean {
+    const r = raw as Partial<AcademyKnowledgeLedger> | null | undefined;
+    return !!r && isNonNegativeInteger(r.balance) && isNonNegativeInteger(r.earned)
+        && isNonNegativeInteger(r.spent) && r.balance === r.earned - r.spent;
+}
+
+/**
+ * 轉接讀取：從快照取「目前有效的學識點帳本」，不合併兩本帳、不改快照欄位。
+ * 優先讀 knowledgeLedger（結構合格才採用）；沒有或壞掉時改讀舊 academyPoints 並轉成統一帳本；兩者都沒有回空帳本。
+ * 接線期間所有「讀餘額」的地方都走這支，避免兩本帳各讀各的而分叉。
+ */
+export function readSnapshotKnowledgeLedger(
+    snapshot: { readonly knowledgeLedger?: unknown; readonly academyPoints?: unknown },
+): AcademyKnowledgeLedger {
+    if (isKnowledgeLedgerShape(snapshot.knowledgeLedger)) return readKnowledgeLedger(snapshot.knowledgeLedger);
+    return fromSkillPointLedger(readAcademyPoints(snapshot.academyPoints));
 }
 
 /**

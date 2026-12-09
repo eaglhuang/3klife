@@ -85,7 +85,7 @@ import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedLi
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
-import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, valueScalePunchTargets, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
@@ -230,6 +230,8 @@ interface BadgeView {
 }
 
 /** PROG-2-9715：主將出陣從待命點衝到出陣格的秒數（約一格半距離，比小兵前進稍快，表現「衝出去」） */
+/** 受擊數字時單位脹縮 tween 的標籤，供 stopAllByTag 只停這一類、不影響移動等其他 tween。 */
+const VALUE_PUNCH_TAG = 9101;
 const GENERAL_DASH_SEC = 0.55;
 /** 出兵演出閘門的逾時保底（毫秒）：模型載入太久也不能讓移動永遠排隊（PROG-2-10674） */
 const DEPLOY_GATE_MAX_WAIT_MS = 1500;
@@ -349,6 +351,8 @@ export class UnitRenderer extends Component {
   private readonly movingUnits = new Set<string>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
   private readonly scheduler = new BattleScheduler(() => isBattlePaused());
+  /** 受擊數字脹縮的基準縮放（每個單位節點一份）；脹縮完整跑完後清除，被中斷時保留以免漂移。 */
+  private readonly valuePunchBaseScale = new WeakMap<Node, Vec3>();
   /** 演出 await 延時（PROG-2-11317）：元件銷毀（換場／再戰）時全數取消，避免舊場景續跑 */
   private readonly delays = new CancellableDelayGroup({
     setTimeout: (fn, ms) => setTimeout(fn, ms),
@@ -1402,10 +1406,17 @@ export class UnitRenderer extends Component {
             }
           });
         } else {
-          const originalScale = currentView.worldNode.scale.clone();
-          tween(currentView.worldNode)
-            .to(BATTLE_VISUAL_TIMING.unitValueScaleInSec, { scale: new Vec3(originalScale.x * 1.15, originalScale.y * 0.9, originalScale.z * 1.15) })
-            .to(BATTLE_VISUAL_TIMING.unitValueScaleOutSec, { scale: originalScale })
+          // 基準縮放只在沒有進行中的脹縮時記一次；連續受擊時 tween 未跑完，不能讀到放大中的值當基準（否則越打越大）
+          const node = currentView.worldNode;
+          if (!this.valuePunchBaseScale.has(node)) this.valuePunchBaseScale.set(node, node.scale.clone());
+          const base = this.valuePunchBaseScale.get(node)!;
+          const punch = valueScalePunchTargets(base);
+          Tween.stopAllByTag(VALUE_PUNCH_TAG, node);
+          tween(node)
+            .tag(VALUE_PUNCH_TAG)
+            .to(BATTLE_VISUAL_TIMING.unitValueScaleInSec, { scale: new Vec3(punch.inScale.x, punch.inScale.y, punch.inScale.z) })
+            .to(BATTLE_VISUAL_TIMING.unitValueScaleOutSec, { scale: new Vec3(punch.outScale.x, punch.outScale.y, punch.outScale.z) })
+            .call(() => this.valuePunchBaseScale.delete(node))
             .start();
         }
       }
