@@ -14,6 +14,7 @@ import type { NpcDialogueRecord } from '../dialogue/NpcDialogueCache';
 import { dialogueFingerprint } from '../dialogue/NpcDialogueCache';
 import type { LobbyDialogueContext, LobbyDialogueProvider } from './LobbyDialogueProvider';
 import { periodOfHour, pickDialogueLine } from './LobbyDialogueProvider';
+import type { AffinityStagedKind } from '../dialogue/AffinityLineService';
 
 /** 保底通用句的條數（i18n key：ui.avatarTalk.generic.1 ~ N，四語系各一份） */
 export const AVATAR_TALK_GENERIC_COUNT = 6;
@@ -49,8 +50,12 @@ export interface AvatarTalkDeps {
     provider: () => LobbyDialogueProvider | null;
     /** 大廳武將小人情境台詞（PROG-2-11230）；情境檔未載入或武將無句時回 null，改走底稿 */
     situationLine?: (generalId: string, situation: AvatarTalkSituation, lastLineId: string | null) => { text: string; lineId: string } | null;
+    /** 好感段台詞（PROG-2-11236）：依友誼段選 greet 等句；沒有回 null */
+    affinityLine?: (generalId: string, kind: AffinityStagedKind, friendship: number, lastLineId: string | null) => { text: string; lineId: string } | null;
     /** 換季／節慶當天的應景句（PROG-2-11273）；非應景日或檔未載入回 null，改走情境句 */
     festiveLine?: (generalId: string, lastLineId: string | null) => { text: string; lineId: string } | null;
+    /** 閒聊時改說天下時事（PROG-2-11369）；機率沒中或沒有本季事件時回 null；只在 greet／idle 用 */
+    currentEventLine?: (generalId: string, lastLineId: string | null) => { text: string; lineId: string } | null;
     /** 本機 AI 台詞快取查詢；沒有回 null */
     cacheLine: (generalId: string) => NpcDialogueRecord | null;
     friendship: (generalId: string) => number;
@@ -74,6 +79,8 @@ export class AvatarTalkPicker {
         const lastId = last?.lineId ?? null;
         const line = this._fromCache(generalId, lastId)
             ?? this._fromFestive(generalId, lastId)
+            ?? this._fromCurrentEvent(generalId, situation, lastId)
+            ?? this._fromAffinity(generalId, situation, lastId)
             ?? this._fromSituation(generalId, situation, lastId)
             ?? this._fromBook(generalId, lastId)
             ?? this._fromGeneric(lastId);
@@ -98,6 +105,20 @@ export class AvatarTalkPicker {
 
     private _fromFestive(generalId: string, lastId: string | null): AvatarTalkLine | null {
         const pick = this._deps.festiveLine?.(generalId, lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
+    }
+
+    private _fromCurrentEvent(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {
+        if ((situation !== 'greet' && situation !== 'idle') || !this._deps.currentEventLine) return null;
+        const pick = this._deps.currentEventLine(generalId, lastId);
+        if (!pick || !pick.text.trim()) return null;
+        return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
+    }
+
+    private _fromAffinity(generalId: string, situation: AvatarTalkSituation, lastId: string | null): AvatarTalkLine | null {
+        if (situation !== 'greet' || !this._deps.affinityLine) return null;
+        const pick = this._deps.affinityLine(generalId, 'greet', this._deps.friendship(generalId), lastId);
         if (!pick || !pick.text.trim()) return null;
         return { kind: 'line', text: pick.text, source: 'book', lineId: pick.lineId };
     }

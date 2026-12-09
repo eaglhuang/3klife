@@ -1,5 +1,5 @@
 /**
- * LifeSkillCatalogPractice.test.ts — 生活技能 50 項：目錄技能的經驗曲線、練習與升級（config 找不到時改從 catalog 取）
+ * LifeSkillCatalogPractice.test.ts — 生活技能 52 項：目錄技能的經驗曲線、練習與升級（config 找不到時改從 catalog 取）
  * 驗收：50 項都取得到數值；非 legacy 技能可練、可升到第 4 階（900 經驗）、可升到第 5 階（2000 經驗）。
  */
 import { TestSuite, assert } from './TestRunner';
@@ -13,13 +13,13 @@ import type { PracticeResult as EnginePracticeResult } from '../assets/scripts/c
 const GENERAL = 'catalog-practice-tester';
 
 export function createLifeSkillCatalogPracticeSuite(): TestSuite {
-    const suite = new TestSuite('LifeSkillCatalogPractice (生活技能 50 項數值與練習)');
+    const suite = new TestSuite('LifeSkillCatalogPractice (生活技能 52 項數值與練習)');
 
     suite.test('TC-CAT-P01 50 項都取得到數值（config 找不到時從 catalog 取）', () => {
         const defs = lifeSkillDefs(CFG);
-        assert.equals(50, defs.length, '全部技能定義數');
+        assert.equals(52, defs.length, '全部技能定義數');
         const catalogIds = DEFAULT_LIFE_CATALOG.skills.map(s => s.id);
-        assert.equals(50, new Set(catalogIds).size, '目錄技能數');
+        assert.equals(52, new Set(catalogIds).size, '目錄技能數');
         for (const id of catalogIds) {
             const d = findLifeSkillDef(CFG, id);
             assert.isTrue(!!d, `找不到技能定義 ${id}`);

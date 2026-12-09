@@ -37,7 +37,8 @@ import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
 import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { guideText } from '../../core/systems/GuideName';
 import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState, delegateToggleStopsAutoPlay } from '../../core/systems/AutoPlay';
-import { DELEGATE_OFF_LINE, delegateOnLine, describeDeployShortfall, FOOD_EMPTY_LINE, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
+import { DELEGATE_OFF_LINE, delegateOnLine, describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
+import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
 import { wisdomMeterValueText, WISDOM_SURGE_LOG } from '../shared/WisdomMeter';
 import { strategistHudInputOf } from '../shared/StrategistHudSource';
 import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
@@ -692,7 +693,12 @@ export class BattleUIBridge {
     if (!c.battleScenePanel?.setDeployStatus) return;
     const sortie = c.ctrl?.getSortieState();
     const status: Record<string, DeployShortfall> = {};
-    if (sortie) for (const type of DEPLOY_SUGGESTION_CANDIDATES) status[type] = describeDeployShortfall(sortie, { troopType: type });
+    if (sortie) {
+      for (const type of DEPLOY_SUGGESTION_CANDIDATES) {
+        status[type] = describeDeployShortfall(sortie, { troopType: type });
+        for (const tier of TALLY_TIERS) status[tallyStatusKey(type, tier)] = describeCardDeploy(sortie, type, tier);
+      }
+    }
     // QA 驗收（?qaTally=mixed）：手牌前兩個不同兵種顯示缺兵；只覆寫卡面，不影響出陣判定（PROG-2-10881）
     const qaMode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
     const handTypes = (c.battleScenePanel.getTallyHandCards?.() ?? []).map((card) => card.unitType);
@@ -1666,6 +1672,14 @@ export class BattleUIBridge {
     this._syncAutoButton();
     this.appendLog(AUTO_PLAY_OFF_LINE);
     if (notify) this.ctx.deployRuntime?.showToast(AUTO_PLAY_OFF_LINE);
+  }
+
+  /** 暫停提示按「我來指揮」（PROG-2-11158）：停自動代打並收回委任，下一步全由玩家操作 */
+  public takeOverFromAutoPlay(): void {
+    this._stopAutoPlay(true);
+    this.ctx.ctrl?.setDelegateEnabled(false);
+    this._syncDelegateButton();
+    this.refreshBattleViews();
   }
 
   private _syncAutoButton(): void {
