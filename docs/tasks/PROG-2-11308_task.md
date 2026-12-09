@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4328
+doc_id: doc_task_4392
 id: PROG-2-11308
 title: 首戰新手提示小修：撤退文案與 2 倍速提示（只改文案與提示，不改規則）
 status: done

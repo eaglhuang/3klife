@@ -9,6 +9,7 @@
   "synergyPctPerExtraMentor": 10,
   "synergyCapPct": 50,
   "rainbowCapPct": 100,
+  "rainbowCooldownTurns": 6,
   "firstRainbowResonance": true,
   "specialtyByGeneralId": {
     "xun-yu": "pol",
