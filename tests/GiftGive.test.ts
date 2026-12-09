@@ -39,10 +39,10 @@ export function createGiftGiveSuite(): TestSuite {
         assert.equals(pickGiftTag([], PROFILE), null, '無標籤回 null');
     });
 
-    suite.test('TC-GIVE-04 送禮成功：扣一件、回增量與反應文字', () => {
+    suite.test('TC-GIVE-04 送禮純計算：回增量與反應文字（扣貨由 GameSession 經共用 API 做）', () => {
         const r = resolveGiveGift({
-            generalId: 'zhang_fei', itemId: 'ITEM_GOOD_X', itemTags: ['tag_wine'],
-            inventory: { ITEM_GOOD_X: 2 }, profile: PROFILE, gains: GAINS,
+            generalId: 'zhang_fei', itemTags: ['tag_wine'],
+            profile: PROFILE, gains: GAINS,
             react: (gid, tag, tone) => `${gid}|${tag}|${tone}`,
         });
         assert.equals(r.status, 'ok', 'status');
@@ -50,22 +50,19 @@ export function createGiftGiveSuite(): TestSuite {
         assert.equals(r.text, 'zhang_fei|tag_wine|loved', '反應文字來自 react');
     });
 
-    suite.test('TC-GIVE-05 背包沒有該物品：不扣、不加好感', () => {
-        const r = resolveGiveGift({
-            generalId: 'zhang_fei', itemId: 'ITEM_GOOD_X', itemTags: ['tag_wine'],
-            inventory: {}, profile: PROFILE, gains: GAINS,
-        });
-        assert.equals(r.status, 'no-item', 'status');
+    suite.test('TC-GIVE-05 非送禮成品（無標籤）：不送、無增量', () => {
+        const r = resolveGiveGift({ generalId: 'zhang_fei', itemTags: [], profile: PROFILE, gains: GAINS });
+        assert.equals(r.status, 'not-gift-item', 'status');
         assert.equals(r.gain, 0, '無增量');
     });
 
-    suite.test('TC-GIVE-06 非送禮成品（無標籤）：不扣物品', () => {
-        const r = resolveGiveGift({
-            generalId: 'zhang_fei', itemId: 'ITEM_GOOD_X', itemTags: [],
-            inventory: { ITEM_GOOD_X: 1 }, profile: PROFILE, gains: GAINS,
-        });
-        assert.equals(r.status, 'not-gift-item', 'status');
-        assert.equals(r.gain, 0, '無增量');
+    suite.test('TC-GIVE-06 新增標籤有兩句喜歡句（四語系 parts 都有）', () => {
+        for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const data = readJson('i18n/parts/T15.' + loc + '.json');
+            for (const short of ['food', 'cloth', 'craft', 'toy', 'material', 'boat']) {
+                for (const n of [1, 2]) assert.isTrue(typeof data[`life.gift.react.${short}.${n}`] === 'string', loc + ' 缺 ' + short + n);
+            }
+        }
     });
 
     suite.test('TC-GIVE-07 男將好感：舊檔讀回空表，送禮寫入 maleGiftAffection 並夾上限', () => {

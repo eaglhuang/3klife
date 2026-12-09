@@ -16,7 +16,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf, type LifeGood } from '../../core/economy/LifeProductStock';
-import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
+import { GIFT_TAGS, type GiftLevel, type GiftTag } from '../../core/dialogue/GiftReactionService';
 import { GIFT_LOVED_REACTION_KEY } from '../../core/systems/GiftPreferenceHint';
 
 const { ccclass } = _decorator;
@@ -37,6 +37,7 @@ export class GeneralDetailComposite extends CompositePanel {
     /** 送禮鈕與選物清單（PROG-2-11409）：節點在程式內建立，不改版面資料 */
     private _giftButton: Node | null = null;
     private _giftPicker: Node | null = null;
+    private _giftBusy = false;
     private _activeTab: TabKey = 'Overview';
     private _currentConfig: GeneralConfig | null = null;
     private readonly _chrome = new GeneralDetailChromePresenter({
@@ -526,7 +527,7 @@ export class GeneralDetailComposite extends CompositePanel {
 
     /** 列出背包裡有送禮標籤的成品，點一件就送出。 */
     private _openGiftPicker(): void {
-        if (!this._currentConfig) return;
+        if (!this._currentConfig || this._giftBusy) return;
         this._giftPicker?.destroy();
         const panelSize = this.node.getComponent(UITransform)?.contentSize;
         const picker = new Node('GiftPicker');
@@ -566,25 +567,35 @@ export class GeneralDetailComposite extends CompositePanel {
         this._giftPicker = picker;
     }
 
-    /** 送出一件禮物：先載入該標籤的反應句，再送禮，最後用 toast 顯示反應文字。 */
+    /** 送出一件禮物：送出期間停用送禮鈕（防連點）；先載入標籤句，再經共用 API 扣貨送禮，結果回來才 toast。 */
     private async _sendGift(itemId: string, itemLabel: string): Promise<void> {
         const config = this._currentConfig;
-        if (!config) return;
-        const i18n = services().i18n;
-        const reactions = services().dialogue.giftReactionSource(() => i18n.currentLocale);
-        const good = [...DEFAULT_LIFE_GOODS.values()].find((g) => productItemIdOf(g.id) === itemId);
-        await Promise.all((good?.giftTags ?? []).filter(isGiftTag).map((tag) => reactions.ensureTag(tag)));
-        const result = services().session.giveGift(config.id, itemId, (generalId, tag, tone) => {
-            if (!isGiftTag(tag)) return null;
-            return reactions.pick(generalId, tag, tone)?.text ?? null;
-        });
-        if (result.status !== 'ok') {
-            services().event.emit('SHOW_TOAST', { message: i18n.t('life.gift.fail'), duration: 2 });
-            return;
+        if (!config || this._giftBusy) return;
+        this._setGiftBusy(true);
+        try {
+            const i18n = services().i18n;
+            const reactions = services().dialogue.giftReactionSource(() => i18n.currentLocale, tagReactionLines);
+            const good = [...DEFAULT_LIFE_GOODS.values()].find((g) => productItemIdOf(g.id) === itemId);
+            await Promise.all((good?.giftTags ?? []).filter(isGiftTag).map((tag) => reactions.ensureTag(tag)));
+            const result = await services().session.giveGift(services().api, config.id, itemId, (generalId, tag, tone) => {
+                if (!isGiftTag(tag)) return null;
+                return reactions.pick(generalId, tag, tone)?.text ?? null;
+            });
+            if (result.status !== 'ok') {
+                services().event.emit('SHOW_TOAST', { message: i18n.t('life.gift.fail'), duration: 2 });
+                return;
+            }
+            const message = result.text
+                ?? (result.tone === 'loved' ? i18n.t(GIFT_LOVED_REACTION_KEY) : i18n.t('life.gift.sent', itemLabel));
+            services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
+        } finally {
+            this._setGiftBusy(false);
         }
-        const message = result.text
-            ?? (result.tone === 'loved' ? i18n.t(GIFT_LOVED_REACTION_KEY) : i18n.t('life.gift.sent', itemLabel));
-        services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
+    }
+
+    private _setGiftBusy(busy: boolean): void {
+        this._giftBusy = busy;
+        if (this._giftButton?.isValid) this._giftButton.active = !busy;
     }
 
     private _goodName(good: LifeGood): string {
@@ -626,6 +637,14 @@ export class GeneralDetailComposite extends CompositePanel {
         return node;
     }
 
+}
+
+/** 新增送禮標籤的反應句（每標籤兩句，只有喜歡語氣）；四語系在 parts/T15。 */
+const NEW_GIFT_TAG_SHORT: readonly string[] = ['food', 'cloth', 'craft', 'toy', 'material', 'boat'];
+function tagReactionLines(tag: GiftTag, level: GiftLevel): readonly string[] {
+    const short = tag.slice('tag_'.length);
+    if (level !== 'loved' || !NEW_GIFT_TAG_SHORT.includes(short)) return [];
+    return [1, 2].map((n) => services().i18n.t(`life.gift.react.${short}.${n}`));
 }
 
 function isGiftTag(tag: string): tag is GiftTag {

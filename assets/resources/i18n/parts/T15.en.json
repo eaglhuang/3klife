@@ -17,5 +17,17 @@
   "life.gift.pick.empty": "No products in your pack to give",
   "life.gift.pick.cancel": "Cancel",
   "life.gift.sent": "Gave {0}",
-  "life.gift.fail": "Gift failed"
+  "life.gift.fail": "Gift failed",
+  "life.gift.react.food.1": "Good food! I'll gladly take this and eat right away.",
+  "life.gift.react.food.2": "Fresh ingredients, you really thought of me. I'll finish every bite!",
+  "life.gift.react.cloth.1": "Fine cloth! This will look sharp, thank you.",
+  "life.gift.react.cloth.2": "Such tidy stitching, I can hardly put this down!",
+  "life.gift.react.craft.1": "Excellent craftsmanship! I couldn't stop admiring it.",
+  "life.gift.react.craft.2": "Beautiful carving, you have a good eye. I love it!",
+  "life.gift.react.toy.1": "Oh, a fun little thing! I've taken a liking to it at once.",
+  "life.gift.react.toy.2": "How delightful! Come play with me a while.",
+  "life.gift.react.material.1": "Good material! With this my craft can reach a new level.",
+  "life.gift.react.material.2": "Top quality, exactly what I needed. Many thanks!",
+  "life.gift.react.boat.1": "A fine boat! Waterways are much easier now.",
+  "life.gift.react.boat.2": "Sturdy build, you're very thoughtful. I'm delighted."
 }

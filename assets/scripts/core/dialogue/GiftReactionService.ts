@@ -10,10 +10,11 @@
 import type { LobbyLineLoader } from './LobbyLineService';
 import { genericDialoguePath, loadLocalizedDialogueFile, pickAvoiding, DIALOGUE_DATA_DIR, type GenericDialogueFile } from './FestiveLineService';
 
-export type GiftTag = 'tag_weapon' | 'tag_document' | 'tag_meat' | 'tag_wine' | 'tag_tea' | 'tag_book' | 'tag_music' | 'tag_horse';
+export type GiftTag = 'tag_weapon' | 'tag_document' | 'tag_meat' | 'tag_wine' | 'tag_tea' | 'tag_book' | 'tag_music' | 'tag_horse'
+    | 'tag_food' | 'tag_cloth' | 'tag_craft' | 'tag_toy' | 'tag_material' | 'tag_boat';
 export type GiftLevel = 'loved' | 'liked' | 'neutral' | 'disliked';
 
-export const GIFT_TAGS: readonly GiftTag[] = ['tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse'];
+export const GIFT_TAGS: readonly GiftTag[] = ['tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse', 'tag_food', 'tag_cloth', 'tag_craft', 'tag_toy', 'tag_material', 'tag_boat'];
 export const GIFT_LEVELS: readonly GiftLevel[] = ['loved', 'liked', 'neutral', 'disliked'];
 
 export interface GiftEntry { relation: GiftLevel; lines: Record<GiftLevel, string[]> }
@@ -29,6 +30,8 @@ export interface GiftReactionServiceDeps {
     loader: LobbyLineLoader;
     locale: () => string;
     random?: () => number;
+    /** 沒有武將專屬句的標籤（新增的送禮標籤）改用這裡的句子，由畫面以四語系 parts 提供；回傳空陣列表示沒有 */
+    tagLines?: (tag: GiftTag, level: GiftLevel) => readonly string[];
 }
 
 interface Slot { path: string; data: GiftTagFile }
@@ -64,13 +67,14 @@ export class GiftReactionService {
      */
     public pick(generalId: string, tag: GiftTag, level?: GiftLevel, lastLineId: string | null = null): GiftReactionPick | null {
         const slot = this._tags.get(tag);
-        if (!slot) return null;
-        const want: GiftLevel = level ?? slot.data[generalId]?.relation ?? 'neutral';
-        const own = slot.data[generalId]?.lines[want];
+        const want: GiftLevel = level ?? slot?.data[generalId]?.relation ?? 'neutral';
+        const own = slot?.data[generalId]?.lines[want];
         if (Array.isArray(own)) {
             const hit = pickAvoiding(own, lastLineId, (i) => `gift:${tag}:${generalId}:${want}:${i}`, this._random);
             if (hit) return { text: hit.text, lineId: `gift:${tag}:${generalId}:${want}:${hit.index}`, level: want };
         }
+        const tagHit = pickAvoiding(this._deps.tagLines?.(tag, want) ?? [], lastLineId, (i) => `gift:${tag}:${want}:${i}`, this._random);
+        if (tagHit) return { text: tagHit.text, lineId: `gift:${tag}:${want}:${tagHit.index}`, level: want };
         const generic = this._generic?.data.gift?.[want];
         if (!generic) return null;
         const hit = pickAvoiding(generic, lastLineId, (i) => `gift:generic:${want}:${i}`, this._random);

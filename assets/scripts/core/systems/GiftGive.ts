@@ -7,7 +7,6 @@
  * 好感的實際寫入由呼叫端（GameSession）負責；這裡只算結果，方便測試。
  * 數值在 resources/data/gift-preference-hint.json（lovedGain／neutralGain／dislikedGain）。
  */
-import { itemCount, type PlayerInventory } from './PlayerInventory';
 import { giftReactionTone, type GiftPreferenceProfile, type GiftReactionTone } from './GiftPreferenceHint';
 import { GIFT_AFFECTION_MAX, GIFT_AFFECTION_MIN } from './GiftAffection';
 
@@ -17,6 +16,7 @@ export interface GiftGains {
     dislikedGain: number;
 }
 
+/** no-item：背包扣貨失敗（由 GameSession 經共用 API 判定）；not-gift-item：成品沒有送禮標籤 */
 export type GiveGiftStatus = 'ok' | 'no-item' | 'not-gift-item';
 
 export interface GiveGiftResult {
@@ -32,9 +32,7 @@ export interface GiveGiftResult {
 
 export interface GiveGiftInput {
     generalId: string;
-    itemId: string;
     itemTags: readonly string[];
-    inventory: PlayerInventory;
     profile: GiftPreferenceProfile;
     gains: GiftGains;
     /** 依武將、標籤、語氣取反應句；回傳 null 表示沒有句子 */
@@ -76,14 +74,13 @@ export function giftGainOf(tone: GiftReactionTone, gains: GiftGains): number {
     return gains.neutralGain;
 }
 
-/** 送禮一次：檢查物品、挑標籤、算好感增量、取反應文字。不寫入任何狀態（扣物品與加好感由 GameSession 做）。 */
+/** 送禮一次的純計算：挑標籤、算好感增量、取反應文字。不扣物品、不寫任何狀態（扣貨與加好感由 GameSession 做）。 */
 export function resolveGiveGift(input: GiveGiftInput): GiveGiftResult {
     const unchanged = (status: GiveGiftStatus): GiveGiftResult => ({
         status, tag: null, tone: null, gain: 0, text: null,
     });
     const picked = pickGiftTag(input.itemTags, input.profile);
     if (!picked) return unchanged('not-gift-item');
-    if (itemCount(input.inventory, input.itemId) < 1) return unchanged('no-item');
     const gain = giftGainOf(picked.tone, input.gains);
     const text = input.react ? input.react(input.generalId, picked.tag, picked.tone) : null;
     return { status: 'ok', tag: picked.tag, tone: picked.tone, gain, text };
