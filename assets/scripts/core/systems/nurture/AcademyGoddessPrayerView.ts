@@ -8,7 +8,7 @@
  *
  * 接點（由呼叫端負責，本檔不接）：FlowView／Controller 取得結果後呼叫 buildAcademyGoddessPrayerView。
  */
-import { ACADEMY_STAT_KEYS, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyStatKey } from './AcademyTypes';
 import {
     ACADEMY_GODDESS_PRAYER_CONFIG as DEFAULT_CFG,
     type AcademyGoddessPrayerConfig,
@@ -16,6 +16,7 @@ import {
     type AcademyPrayerAchievement,
     type AcademyPrayerMentor,
     type AcademyPrayerStatResult,
+    prayerCreditedStats,
 } from './AcademyGoddessPrayer';
 import {
     ACADEMY_GRADE_SCORE_MIN,
@@ -336,10 +337,8 @@ export function buildAcademyGoddessPrayerView(result: AcademyGoddessPrayerResult
     const totalAfter = rows.reduce((s, r) => s + r.after, 0);
 
     const midtermPenalty = Math.max(0, options.deduction ?? midtermMissRatingDeduction(options.midtermMissed));
-    // 評級用「入帳後」五維：五星連鎖的全維加成與 applyGoddessPrayerToSnapshot 同樣補到上限為止
-    const allBonus = result.achievements.reduce((sum, x) => sum + (x.reward.allStatBonus ?? 0), 0);
-    const creditedStats = {} as AcademyStats;
-    for (const k of ACADEMY_STAT_KEYS) creditedStats[k] = Math.min(cfg.statCap, result.statsAfter[k] + allBonus);
+    // 評級用「入帳後」五維：與 applyGoddessPrayerToSnapshot 共用 prayerCreditedStats（含單維 500、總量 2000 夾限）
+    const creditedStats = prayerCreditedStats(result, cfg);
     const scoreAfter = academyRatingScore(creditedStats, midtermPenalty);
     const gradeAfter = academyGradeOf(creditedStats, midtermPenalty);
     const nextGrade: Exclude<AcademyGrade, 'C'> | null = gradeAfter === 'S' ? null : gradeAfter === 'A' ? 'S' : gradeAfter === 'B' ? 'A' : 'B';
