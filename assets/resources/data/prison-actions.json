@@ -4,11 +4,27 @@
     "perVisitPercent": 5,
     "visitBonusCap": 6,
     "loyaltyPenaltyPerPoint": 0.3,
+    "affectionPercentPerPoint": 0.2,
     "minPercent": 1,
     "maxPercent": 90,
     "failCooldownSeasons": 2
   },
   "release": {
     "relationGain": 12
+  },
+  "visit": {
+    "seasonCap": 2,
+    "affectionCap": 100,
+    "gifts": {
+      "wine": { "baseAffection": 6 },
+      "book": { "baseAffection": 5 },
+      "clothes": { "baseAffection": 5 }
+    },
+    "personalityMultiplier": {
+      "Loyal": { "wine": 1, "book": 1, "clothes": 1.5 },
+      "Brave": { "wine": 1.5, "book": 0.8, "clothes": 1 },
+      "Wise": { "wine": 0.8, "book": 1.5, "clothes": 1 },
+      "Playful": { "wine": 1.5, "book": 1, "clothes": 0.8 }
+    }
   }
 }

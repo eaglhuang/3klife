@@ -25,5 +25,15 @@
   "prison.recruitNoData": "{name}の記録が不完全で、交渉できない。",
   "prison.releaseDone": "{name}を釈放した。{nation}の我々への印象が少し良くなった。",
   "prison.releaseDoneNoNation": "{name}を釈放した。彼は寛大さに感謝している。",
-  "prison.notFound": "その捕虜は見つからなかった。"
+  "prison.notFound": "その捕虜は見つからなかった。",
+  "prison.giftWine": "酒",
+  "prison.giftBook": "書",
+  "prison.giftClothes": "衣",
+  "prison.giftReply.Loyal": "それでも差し入れをくれるのか。その情は忘れんぞ。",
+  "prison.giftReply.Brave": "はは、いい酒だ。次は正面から勝負しよう。",
+  "prison.giftReply.Wise": "ちょうどこの書が欲しかったところだ。気が利くな。",
+  "prison.giftReply.Playful": "おお、服がよく似合うな。次は面白いものを頼む！",
+  "prison.giftReply.none": "見舞いに来てくれたのか。ありがとう。",
+  "prison.giftNotice": "{name}：{reply}（好感 +{n}）",
+  "prison.visitCapped": "{name}：今季はもう何度も来てくれたな。次の季節にまた来てくれ。"
 }
