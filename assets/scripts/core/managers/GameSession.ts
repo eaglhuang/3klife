@@ -5688,6 +5688,7 @@ export class GameSession implements AcademyRecordPort {
     public get dailyNews(): DailyNewsState {
         return {
             lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })),
+            ...(this._dailyNews.recentTemplateIds ? { recentTemplateIds: [...this._dailyNews.recentTemplateIds] } : {}),
             ...(this._dailyNews.worldNews ? { worldNews: this._dailyNews.worldNews } : {}),
         };
     }
