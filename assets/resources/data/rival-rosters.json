@@ -8,6 +8,12 @@
     "yuan":     { "generals": ["yuan-shao", "yan-liang", "wen-chou", "tian-feng", "shen-pei"], "tallies": [{ "id": "yuan-t1", "quality": "R", "troopType": "archer", "star": 1 }] },
     "liuzhang": { "generals": ["liu-zhang", "huang-quan"], "tallies": [{ "id": "liuzhang-t1", "quality": "R", "troopType": "shield", "star": 1 }] },
     "mateng":   { "generals": ["ma-teng", "han-sui", "ma-dai", "pang-de"], "tallies": [{ "id": "mateng-t1", "quality": "R", "troopType": "cavalry", "star": 1 }] },
-    "nanman":   { "generals": ["meng-huo", "zhu-rong", "wu-tugu"], "tallies": [{ "id": "nanman-t1", "quality": "R", "troopType": "pikeman", "star": 1 }] }
+    "nanman":   { "generals": ["meng-huo", "zhu-rong", "wu-tugu"], "tallies": [{ "id": "nanman-t1", "quality": "R", "troopType": "pikeman", "star": 1 }] },
+    "dongzhuo":   { "generals": ["dong-zhuo"], "tallies": [{ "id": "dongzhuo-t1", "quality": "R", "troopType": "cavalry", "star": 1 }] },
+    "sunjian":    { "generals": ["sun-jian", "huang-gai", "cheng-pu", "han-dang"], "tallies": [{ "id": "sunjian-t1", "quality": "R", "troopType": "infantry", "star": 1 }] },
+    "liubiao":    { "generals": ["liu-biao", "wen-pin"], "tallies": [{ "id": "liubiao-t1", "quality": "R", "troopType": "navy", "star": 1 }] },
+    "gongsunzan": { "generals": ["gongsun-zan"], "tallies": [{ "id": "gongsunzan-t1", "quality": "R", "troopType": "cavalry", "star": 1 }] },
+    "taoqian":    { "generals": ["tao-qian", "mi-zhu"], "tallies": [{ "id": "taoqian-t1", "quality": "R", "troopType": "shield", "star": 1 }] },
+    "kongrong":   { "generals": ["kong-rong"], "tallies": [{ "id": "kongrong-t1", "quality": "R", "troopType": "infantry", "star": 1 }] }
   }
 }

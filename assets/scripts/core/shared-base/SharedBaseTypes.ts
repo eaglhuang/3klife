@@ -249,9 +249,23 @@ export interface LineageKaimengRecord {
     chosenShimenId: string | null;
 }
 
+/** 家學奧義紀錄（規格 §4A）：親生子出生時一次判定，存讀檔不重抽；開蒙禮完成時 activated 轉 true。 */
+export interface FamilyArtRecord {
+    childId: string;
+    /** 家學奧義 id（1 階） */
+    artId: string;
+    tier: 1;
+    /** 持有此奧義的父母 id */
+    fromParentIds: string[];
+    grantedYear: number;
+    activated: boolean;
+}
+
 export interface LineageSaveSlice {
     /** childId → 開蒙紀錄（有值即一生一次已做完） */
     kaimeng: Record<string, LineageKaimengRecord>;
+    /** childId → 家學奧義紀錄（僅親生子；孤兒與再育體不寫入） */
+    familyArt: Record<string, FamilyArtRecord>;
     /** 年份（字串）→ 當年開蒙次數 */
     kaimengByYear: Record<string, number>;
     /** mentorId → 累計被傳承次數（不含豁免：家主、生父母預設傳承） */
@@ -262,10 +276,26 @@ export interface LineageSaveSlice {
 
 export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
     kaimeng: {},
+    familyArt: {},
     kaimengByYear: {},
     teachLifetime: {},
     teachByYear: {},
 }) as LineageSaveSlice;
+
+/** 家學奧義分區：缺鍵或單筆格式錯誤的項目直接丟棄（舊存檔無此鍵時為空表）。 */
+function normalizeFamilyArtMap(raw: unknown): Record<string, FamilyArtRecord> {
+    const out: Record<string, FamilyArtRecord> = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [k, rec] of Object.entries(raw as Record<string, unknown>)) {
+        if (!rec || typeof rec !== 'object') continue;
+        const r = rec as Partial<FamilyArtRecord>;
+        const parents = Array.isArray(r.fromParentIds) ? r.fromParentIds.filter((p): p is string => typeof p === 'string') : null;
+        if (typeof r.childId !== 'string' || typeof r.artId !== 'string' || r.artId.length === 0) continue;
+        if (r.tier !== 1 || parents === null || typeof r.grantedYear !== 'number' || typeof r.activated !== 'boolean') continue;
+        out[k] = { childId: r.childId, artId: r.artId, tier: 1, fromParentIds: parents, grantedYear: r.grantedYear, activated: r.activated };
+    }
+    return out;
+}
 
 /** 讀取 lineage 分區；缺鍵、非物件或單一項目型別錯誤時回退為預設（不拋錯，舊存檔不壞）。 */
 export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
@@ -289,6 +319,7 @@ export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
     }
     return {
         kaimeng,
+        familyArt: normalizeFamilyArtMap(src.familyArt),
         kaimengByYear: numMap(src.kaimengByYear),
         teachLifetime: numMap(src.teachLifetime),
         teachByYear: numMap(src.teachByYear),

@@ -139,9 +139,11 @@ export function createGeneralSalarySuite(): TestSuite {
         const session = sessionWith([general('a', 2), general('b', 1)]);
         const cfg = readProvisionalConfig()!;
         const report = await session.settleSeasonPayroll(cfg);
-        assert.equals(165, report!.taxGold);
-        assert.equals(615, report!.treasuryGold);
-        assert.equals(288, report!.foodLeft);
+        // 商業稅 105%（PROG-2-11177）：floor(150 × 105%) = 157；府庫 600 + 157 − 150 = 607
+        assert.equals(157, report!.taxGold);
+        assert.equals(607, report!.treasuryGold);
+        // 季末軍糧：300 + 季節收成（剛結束的季為冬，10）− 薪糧 12 = 298
+        assert.equals(298, report!.foodLeft);
         assert.equals(0, report!.unpaid.length);
         assert.equals(null, await session.settleSeasonPayroll(cfg));
     });
@@ -156,14 +158,14 @@ export function createGeneralSalarySuite(): TestSuite {
         migrated.setSaveService(new PlayerSaveService(adapter));
         await migrated.load();
         const first = await migrated.settleSeasonPayroll(cfg);
-        assert.equals(615, first!.treasuryGold);
+        assert.equals(607, first!.treasuryGold);
         await migrated.save();
         const reloaded = sessionWith([general('a', 2), general('b', 1)]);
         reloaded.setSaveService(new PlayerSaveService(adapter));
         await reloaded.load();
         await reloaded.advanceSeason();
         const second = await reloaded.settleSeasonPayroll(cfg);
-        assert.equals(630, second!.treasuryGold);
+        assert.equals(614, second!.treasuryGold); // 607 + 157 − 150（第二季）
     });
 
     suite.test('GameSession：府庫不足連續欠薪，警告後下野；轉蛋名將與主將留下', async () => {

@@ -32,7 +32,7 @@ export function createLifeWorksSuite(): TestSuite {
     const suite = new TestSuite('LifeWorks (QLIFE-05 第一批)');
 
     suite.test('TC-LW-01 技能目錄：分類、標籤 2～3 個且在標籤表、legacy 不重複經驗欄位', () => {
-        assert.equals(50, DEFAULT_LIFE_CATALOG.skills.length);
+        assert.equals(52, DEFAULT_LIFE_CATALOG.skills.length);
         assert.equals(8, DEFAULT_LIFE_CATALOG.categories.length);
         assert.equals(6, cat.byBatch(1).length);
         assert.equals(14, cat.byBatch(2).length);
