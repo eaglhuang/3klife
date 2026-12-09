@@ -28,7 +28,7 @@ export function createLordPersonalitySuite(): TestSuite {
         const wei = axesOfLord('wei');
         assert.equals(95, wei?.cunning ?? -1);
         assert.equals('曹操', rulerNameOf('wei') ?? '');
-        assert.isTrue(axesOfLord('dong-zhuo') !== null);
+        assert.isTrue(axesOfLord('dongzhuo') !== null);
         assert.isTrue(axesOfLord('no-such-lord') === null);
     });
 
