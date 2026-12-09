@@ -1838,6 +1838,8 @@
   "scout.loadoutMissing": "⚠ Could be stronger: {0}",
   "scout.loadoutRisk": "⚠ Equip first if you can: {0}. You can still fight without it, but it will be harder",
   "scout.loadoutNone": "No recommended loadout for this stage",
+  "scout.slotInfo": "Slots advised {0} · Lead has {1}",
+  "scout.slotGap": "Slots advised {0} · Lead has {1} (short {2})",
   "scout.loadoutHelpDefault": "This checks the tactics your lead general has equipped, not your whole bag. You may still sortie.",
   "scout.loadoutHelp": "How: Lobby > Generals > Lead > Skills, then equip a tactic tagged [{0}] (owning it in the bag does not count). No such tactic yet? You can still sortie.",
   "scout.sortie": "Sortie",

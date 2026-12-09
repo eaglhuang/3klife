@@ -1838,6 +1838,8 @@
   "scout.loadoutMissing": "⚠ 可再加强：{0}",
   "scout.loadoutRisk": "⚠ 建议先换上：{0}；不换也能打，只是会比较吃力",
   "scout.loadoutNone": "本关未指定推荐对策",
+  "scout.slotInfo": "建议对策槽 {0}・主将可装 {1}",
+  "scout.slotGap": "建议对策槽 {0}・主将可装 {1}（还差 {2}）",
   "scout.loadoutHelpDefault": "对策比对的是目前主将已装备的战法，不是整个背包；仍可自行决定是否出征。",
   "scout.loadoutHelp": "怎么换：回大厅→武将→主将→“技”，装上有【{0}】标记的战法（背包有但没装备不算）。还没有也没关系，可以直接出征。",
   "scout.sortie": "出征",
