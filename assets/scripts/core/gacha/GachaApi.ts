@@ -158,19 +158,37 @@ export function gachaCostOf(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenC
     return count === 10 ? pool.tenCost : pool.singleCost * count;
 }
 
+/** 單一貨幣的費用：召喚券一抽一張（單抽 1、十連 10），其他貨幣照 singleCost／tenCost（12/09 紅顏池裁定） */
+export function gachaCostFor(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenCost'>, currency: GachaCurrencyId, count: number): number {
+    return currency === 'tickets' ? count : gachaCostOf(pool, count);
+}
+
 /** 依池的貨幣順序挑第一個夠付的；指定貨幣時只檢查該貨幣 */
 export function pickPullCurrency(
     pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'>,
     count: number,
     wallet: Readonly<Partial<GachaWalletDto>>,
     preferred?: GachaCurrencyId,
-): { ok: true; currency: GachaCurrencyId; cost: number } | { ok: false; error: 'CURRENCY_NOT_ALLOWED' | 'INSUFFICIENT_CURRENCY'; shortfall: number } {
-    const cost = gachaCostOf(pool, count);
+): { ok: true; currency: GachaCurrencyId; cost: number; tickets: number } | { ok: false; error: 'CURRENCY_NOT_ALLOWED' | 'INSUFFICIENT_CURRENCY'; shortfall: number } {
     if (preferred && !pool.currencies.includes(preferred)) return { ok: false, error: 'CURRENCY_NOT_ALLOWED', shortfall: 0 };
+    // 券＋靈玉池（紅顏池）：有幾張券先用幾張，不足的抽數用靈玉補（12/09 PM 裁定）
+    if (!preferred && pool.currencies.includes('tickets') && pool.currencies.includes('gems')) {
+        const tickets = Math.min(Math.max(0, wallet.tickets ?? 0), count);
+        const restCount = count - tickets;
+        if (restCount === 0) return { ok: true, currency: 'tickets', cost: count, tickets };
+        const restCost = gachaCostOf(pool, restCount);
+        const gems = wallet.gems ?? 0;
+        if (gems >= restCost) return { ok: true, currency: 'gems', cost: restCost, tickets };
+        return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall: restCost - gems };
+    }
     const order = preferred ? [preferred] : pool.currencies;
-    for (const c of order) if ((wallet[c] ?? 0) >= cost) return { ok: true, currency: c, cost };
-    const best = Math.max(0, ...order.map((c) => wallet[c] ?? 0));
-    return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall: cost - best };
+    for (const c of order) {
+        const cost = gachaCostFor(pool, c, count);
+        if ((wallet[c] ?? 0) >= cost) return { ok: true, currency: c, cost, tickets: 0 };
+    }
+    // 差額取各貨幣中最接近夠付的那個（券與靈玉單價不同，不能用同一個費用相減）
+    const shortfall = Math.min(...order.map((c) => gachaCostFor(pool, c, count) - (wallet[c] ?? 0)));
+    return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall };
 }
 
 /** 機率（百分比）；限定池把 SSR 依 UP 占比拆成 UP 與一般 SSR */
