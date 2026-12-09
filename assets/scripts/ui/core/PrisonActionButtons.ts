@@ -16,7 +16,8 @@ export interface PrisonActionButtonsOptions {
     visitNodes: ReadonlyArray<Node | null>;
     onRecruit: (row: number) => void;
     onRelease: (row: number) => void;
-    onGift: (row: number, gift: PrisonGift) => void;
+    /** 選填：沒給就不建立送禮按鈕（大廳接線待 #3635 合併後補） */
+    onGift?: (row: number, gift: PrisonGift) => void;
 }
 
 export interface PrisonActionButtons {
@@ -51,12 +52,14 @@ export function mountPrisonActionButtons(opts: PrisonActionButtonsOptions): Pris
         const specs: Array<{ name: string; enabledKey: string; labelKey: string; onClick: () => void }> = [
             { name: `btnPrisonRecruit${i}`, enabledKey: `btnPrisonRecruit${i}`, labelKey: `prisonRecruitLabel${i}`, onClick: () => opts.onRecruit(i) },
             { name: `btnPrisonRelease${i}`, enabledKey: `btnPrisonRelease${i}`, labelKey: `prisonReleaseLabel${i}`, onClick: () => opts.onRelease(i) },
-            ...PRISON_GIFTS.map((gift) => ({
-                name: `btnPrisonGift_${gift}${i}`,
-                enabledKey: `btnPrisonGift_${gift}${i}`,
-                labelKey: `prisonGiftLabel_${gift}${i}`,
-                onClick: () => opts.onGift(i, gift),
-            })),
+            ...(opts.onGift
+                ? PRISON_GIFTS.map((gift) => ({
+                    name: `btnPrisonGift_${gift}${i}`,
+                    enabledKey: `btnPrisonGift_${gift}${i}`,
+                    labelKey: `prisonGiftLabel_${gift}${i}`,
+                    onClick: () => opts.onGift?.(i, gift),
+                }))
+                : []),
         ];
         return specs.map((spec, k) => {
             const node = cloneButton(visit, spec.name, spec.onClick);

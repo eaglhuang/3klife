@@ -7169,7 +7169,6 @@ export class LobbyScene extends Component {
                 visitNodes,
                 onRecruit: (i) => act((uid) => this._prisonCell?.recruit(uid) ?? Promise.resolve(''), i),
                 onRelease: (i) => act((uid) => this._prisonCell?.release(uid) ?? Promise.resolve(''), i),
-                onGift: (i, gift) => act((uid) => this._prisonCell?.visitWithGift(uid, gift) ?? Promise.resolve(''), i),
             });
         }
     }
