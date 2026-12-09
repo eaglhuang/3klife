@@ -106,7 +106,7 @@ export function createPrisonRecruitSessionSuite(): TestSuite {
         first.setRosterStore(new InMemoryRosterStore([]));
         first.setSaveService(new PlayerSaveService(adapter));
         seed(first, { ...createPrisonState<GeneralConfig>(), prisoners: [prisonerWith({ tallyId: 'tally-1' })] as never }, ['tally-1']);
-        assert.isTrue(await first.recordPrisonVisit('cap-1'));
+        assert.isTrue((await first.recordPrisonVisit('cap-1'))?.ok === true);
         await first.save();
         const second = new GameSession();
         second.setRosterStore(new InMemoryRosterStore([]));

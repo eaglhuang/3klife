@@ -286,6 +286,12 @@ export interface PrisonEntry {
     loyalty?: number;
     /** 已探望次數（招降加成用） */
     visits?: number;
+    /** 好感（送禮累加；招降加成用，缺值當 0） */
+    affection?: number;
+    /** 本季探望次數所屬的季數；換季時次數歸零 */
+    visitSeason?: number;
+    /** 本季已探望次數（含送禮） */
+    visitsThisSeason?: number;
     /** 武將資料快照（招降成功時加入名冊用；舊存檔沒有就不能招降） */
     general?: unknown;
     /** 招降失敗後的冷卻截止季 */

@@ -466,7 +466,7 @@ import {
 import type { DomesticTaskId } from '../systems/DomesticTasks';
 import { refreshRivalTrade as refreshRivalTradePure, TRADE_RESOURCE_NAMES, tradeWithRival as tradeWithRivalPure, type TradeResult } from '../systems/RivalTrade';
 import { sendGiftWithLetter, adjustNationRelation } from '../systems/RivalNations';
-import { PRISON_ACTIONS, imprisonSnapshotOf, rollImprisonedRecruit, type RecruitRollResult } from '../systems/PrisonActions';
+import { PRISON_ACTIONS, affectionDeltaOf, imprisonSnapshotOf, personalityTypeOf as prisonPersonalityOf, rollImprisonedRecruit, visitBlockReason, visitsThisSeasonOf, type PrisonGift, type PrisonVisitResult, type RecruitRollResult } from '../systems/PrisonActions';
 import { ITEM_DIPLOMACY_LETTER } from '../systems/ItemDef';
 import { consumePaidFeatureUse, EMPTY_PAID_FEATURE_QUOTA, normalizePaidFeatureQuota, previewPaidFeatureUse, QUOTA_FEATURE_OFC_REFRESH, type PaidFeatureQuotaState, type QuotaPreview } from '../systems/PaidFeatureQuota';
 import { newAiHegemonOf } from '../systems/RivalHegemony';
@@ -4251,15 +4251,29 @@ export class GameSession implements AcademyRecordPort {
         return epiphany ? { ...resolution, goldSpent: resolution.goldSpent + epiphany.suppliesSpent, epiphany } : resolution;
     }
 
-    /** 探望一次：累加探望次數（招降加成用）。找不到這位俘虜回 false */
-    public async recordPrisonVisit(targetUid: string): Promise<boolean> {
-        if (!this._prison.prisoners.some((p) => p.targetUid === targetUid)) return false;
+    /**
+     * 探望一次（可選送禮）：累加探望次數、本季次數，送禮則依性格加好感（上限 affectionCap）。
+     * 本季次數達上限回 blockedBy，不加任何東西。找不到這位俘虜回 null。
+     * 送禮不扣道具（道具背包尚未接上）。
+     */
+    public async recordPrisonVisit(targetUid: string, gift?: PrisonGift): Promise<PrisonVisitResult | null> {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const blockedBy = visitBlockReason(entry, season);
+        if (blockedBy) return { ok: false, blockedBy, affectionDelta: 0, affection: entry.affection ?? 0, personality: undefined };
+        const personality = prisonPersonalityOf(entry.general);
+        const delta = affectionDeltaOf(personality, gift);
+        const affection = Math.min(PRISON_ACTIONS.visit.affectionCap, (entry.affection ?? 0) + delta);
+        const thisSeason = visitsThisSeasonOf(entry, season) + 1;
         this._prison = {
             ...this._prison,
-            prisoners: this._prison.prisoners.map((p) => (p.targetUid === targetUid ? { ...p, visits: (p.visits ?? 0) + 1 } : p)),
+            prisoners: this._prison.prisoners.map((p) => (p.targetUid === targetUid
+                ? { ...p, visits: (p.visits ?? 0) + 1, affection, visitSeason: season, visitsThisSeason: thisSeason }
+                : p)),
         };
         if (this._autoSave && this._save) await this.save();
-        return true;
+        return { ok: true, blockedBy: null, affectionDelta: delta, affection, personality: personality ?? undefined };
     }
 
     /** 招降關押中的俘虜：成功入名冊並移出監獄；失敗進冷卻。資料不全或冷卻中回傳被擋原因，不擲骰 */

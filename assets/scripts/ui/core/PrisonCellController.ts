@@ -16,7 +16,24 @@ import {
     type PrisonEntryWithOptionalFields,
 } from '../../core/systems/PrisonCell';
 import type { PrisonState } from '../../core/systems/PrisonerOfWar';
-import { recruitBlockReason, type RecruitRollResult } from '../../core/systems/PrisonActions';
+import {
+    PRISON_GIFTS,
+    recruitBlockReason,
+    visitBlockReason,
+    type PrisonGift,
+    type PrisonVisitResult,
+    type RecruitRollResult,
+} from '../../core/systems/PrisonActions';
+
+/** 送禮按鈕的文字鍵（PRISON_TEXT／i18n） */
+const GIFT_LABEL_KEY: Readonly<Record<PrisonGift, keyof typeof PRISON_TEXT>> = {
+    wine: 'giftWine',
+    book: 'giftBook',
+    clothes: 'giftClothes',
+};
+
+/** 有性格台詞的代號；其餘（含沒有性格）走 none */
+const REPLY_PERSONALITIES: readonly string[] = ['Loyal', 'Brave', 'Wise', 'Playful'];
 
 export const PRISON_PAGE_SIZE = 6;
 
@@ -28,7 +45,7 @@ export interface PrisonCellDeps {
         /** 與 GameSession.gameTime 同一座標；PrisonEntry.imprisonedSeason 亦為此季數 */
         readonly gameTime: { readonly totalSeasonsElapsed: number };
         /** 以下為可選：有才能探望記數、招降、釋放（GameSession 皆已提供） */
-        recordPrisonVisit?(targetUid: string): Promise<boolean>;
+        recordPrisonVisit?(targetUid: string, gift?: PrisonGift): Promise<PrisonVisitResult | null>;
         recruitImprisoned?(targetUid: string): Promise<RecruitRollResult | null>;
         releaseImprisoned?(targetUid: string): Promise<{ nationId: string | null } | null>;
     };
@@ -107,15 +124,50 @@ export class PrisonCellController {
         return true;
     }
 
-    /** 探望選中的俘虜；沒有人可探望回 null */
+    /** 探望選中的俘虜（不送禮）；沒有人可探望回 null，本季已達上限也回 null 並留下通知 */
     visit(): string | null {
         const uid = this.selectedUid;
         if (!uid) return null;
-        const line = pickVisitLine(uid, this._now);
         const name = this.rows().find((r) => r.targetUid === uid)?.targetName ?? '';
+        if (!this._canVisit(uid)) {
+            this._notice = fill(this._text('visitCapped'), { name });
+            return null;
+        }
+        const line = pickVisitLine(uid, this._now);
         this._notice = `${name}：${line}`;
         void this._deps.session.recordPrisonVisit?.(uid);
         return line;
+    }
+
+    /**
+     * 探望並送禮（酒／書／衣）：依俘虜性格加好感，回傳通知字串。
+     * 本季次數達上限只留通知、不加好感；找不到人也只留通知。
+     */
+    async visitWithGift(targetUid: string, gift: PrisonGift): Promise<string> {
+        const name = this.rows().find((r) => r.targetUid === targetUid)?.targetName ?? '';
+        if (!this._deps.session.recordPrisonVisit || !this._entries.some((p) => p.targetUid === targetUid)) {
+            this._notice = this._text('notFound');
+        } else if (!this._canVisit(targetUid)) {
+            this._notice = fill(this._text('visitCapped'), { name });
+        } else {
+            const res = await this._deps.session.recordPrisonVisit(targetUid, gift);
+            if (!res) this._notice = this._text('notFound');
+            else if (res.blockedBy) this._notice = fill(this._text('visitCapped'), { name });
+            else {
+                const p = res.personality;
+                const reply = this._text(`giftReply.${p && REPLY_PERSONALITIES.includes(p) ? p : 'none'}` as keyof typeof PRISON_TEXT);
+                this._notice = fill(this._text('giftNotice'), { name, reply, n: res.affectionDelta });
+            }
+        }
+        this._selectedUid = null;
+        return this._notice;
+    }
+
+    /** 本季還能不能探望：有該人、session 有記數、且未達季上限 */
+    private _canVisit(targetUid: string): boolean {
+        const entry = this._entries.find((p) => p.targetUid === targetUid);
+        if (!entry) return false;
+        return visitBlockReason(entry, this._now) === null;
     }
 
     /** 招降：成功入名冊並離開監獄；失敗或冷卻中只會留下通知。回傳畫面通知字串 */
@@ -192,6 +244,10 @@ export class PrisonCellController {
             texts[`prisonReleaseLabel${i}`] = this._text('releaseBtn');
             enabled[`btnPrisonRecruit${i}`] = row !== undefined && this._canRecruit(row.targetUid);
             enabled[`btnPrisonRelease${i}`] = row !== undefined && this._deps.session.releaseImprisoned !== undefined;
+            for (const gift of PRISON_GIFTS) {
+                texts[`prisonGiftLabel_${gift}${i}`] = this._text(GIFT_LABEL_KEY[gift]);
+                enabled[`btnPrisonGift_${gift}${i}`] = row !== undefined && this._deps.session.recordPrisonVisit !== undefined && this._canVisit(row.targetUid);
+            }
             texts[`prisonRowName${i}`] = row?.targetName ?? '';
             texts[`prisonRowHeld${i}`] = row
                 ? fill(PRISON_TEXT.heldLine, { v: row.seasonsHeld === null ? this._unknownLabel : `${row.seasonsHeld} ${PRISON_TEXT.seasonUnit}` })
