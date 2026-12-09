@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Just what I wanted, nice!",
+    "Teaware too? You're thoughtful!"
+   ],
+   "liked": [
+    "Tea, nice. I'll brew it properly, thanks."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea. Keep it for yourself, thanks."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! I'm parched, let's brew some now!",
+    "Smells lovely, you know what I like!"
+   ],
+   "liked": [
+    "Tea, nice. Thanks."
+   ],
+   "neutral": [
+    "Tea. Just leave it on the table."
+   ],
+   "disliked": [
+    "Tea's too bitter for me, no need to make it."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Lovely tea! Let's brew a pot and chat.",
+    "The aroma is so refined, thank you for bringing it."
+   ],
+   "liked": [
+    "I'll take the tea, come visit and have some."
+   ],
+   "neutral": [
+    "Leave the tea there, I'll drink it when I have time."
+   ],
+   "disliked": [
+    "I'm not used to this tea, give it to the servants."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! I adore sipping and chatting.",
+    "This aroma suits me well. Come, let's brew it together."
+   ],
+   "liked": [
+    "Thank you for the tea. I'll brew you a cup."
+   ],
+   "neutral": [
+    "Got the tea. Thanks, I'll enjoy it when I have time."
+   ],
+   "disliked": [
+    "I don't drink much tea. Take it back for yourself."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I need after paperwork. Thanks!",
+    "This tea smells so fresh. I'll brew it right away."
+   ],
+   "liked": [
+    "Got the tea. Let's sit down for a cup when we have time."
+   ],
+   "neutral": [
+    "Tea, noted. Thank you."
+   ],
+   "disliked": [
+    "I'm not picky about tea. You keep it."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Lovely tea! It smells refined, perfect for my work.",
+    "The set is pretty, I'll brew you a cup sometime."
+   ],
+   "liked": [
+    "Thanks for the tea, let's share it another day."
+   ],
+   "neutral": [
+    "Tea received, I'll set it aside."
+   ],
+   "disliked": [
+    "I don't drink tea much, give it to someone else."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Tea! My favorite. I'll brew a pot right away.",
+    "And teaware too? That's so thoughtful, thank you!"
+   ],
+   "liked": [
+    "Got the tea. Your thoughtfulness makes it taste better."
+   ],
+   "neutral": [
+    "Just leave the tea there. Thank you."
+   ],
+   "disliked": [
+    "I don't drink tea much, but thank you for thinking of me."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great tea! Let's brew a pot and sip slowly.",
+    "This tea smells lovely. You chose well!"
+   ],
+   "liked": [
+    "Tea, thank you. I'll brew some when I have time."
+   ],
+   "neutral": [
+    "I've got the tea. Thanks."
+   ],
+   "disliked": [
+    "I don't really drink tea. Give it to someone else."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I needed.",
+    "Lovely aroma, perfect for long work."
+   ],
+   "liked": [
+    "Nice tea, thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the tea, I'll brew it when free."
+   ],
+   "disliked": [
+    "I rarely drink tea, you keep it."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Perfect, I'm thirsty.",
+    "Lovely aroma! I really love this."
+   ],
+   "liked": [
+    "Tea, thanks, that suits me well."
+   ],
+   "neutral": [
+    "Hm, leave the tea, I'll brew it later."
+   ],
+   "disliked": [
+    "I'm not used to tea, give it to someone else."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This tea is so elegant, exactly my favorite. Thank you for thinking of me.",
+    "Lovely tea! I'll brew a pot and enjoy the afternoon slowly."
+   ],
+   "liked": [
+    "These teaware pieces are lovely and perfect for guests."
+   ],
+   "neutral": [
+    "Thanks for the trouble. I'll take the tea."
+   ],
+   "disliked": [
+    "I'm not used to this kind of tea. Let the household handle it, please don't mind."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Brew a pot, I want to savor it.",
+    "These tea things are lovely, I adore them!"
+   ],
+   "liked": [
+    "Tea, how kind of you to think of me."
+   ],
+   "neutral": [
+    "Put the tea away, I'll brew it another day."
+   ],
+   "disliked": [
+    "This tea is too bitter for my taste, sorry."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I needed.",
+    "Light fragrance, I really like it."
+   ],
+   "liked": [
+    "Thanks for the tea, that's kind."
+   ],
+   "neutral": [
+    "I'll keep these tea things for later."
+   ],
+   "disliked": [
+    "I don't drink much tea. Give it to someone else."
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Brewing a pot by the gate, that's peace!",
+    "Fine teaware, I'll use it tonight!"
+   ],
+   "liked": [
+    "Nice tea, thanks for the trouble."
+   ],
+   "neutral": [
+    "Fine, leave it on the shelf."
+   ],
+   "disliked": [
+    "I mostly drink plain water, no tea needed."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! I was just wanting a quiet moment. Thank you!",
+    "The aroma is so fresh, it calms my mind right away."
+   ],
+   "liked": [
+    "Tea. I prefer light ones, and this is nice. Thank you."
+   ],
+   "neutral": [
+    "Got the tea leaves, thanks. Just put them in the cabinet."
+   ],
+   "disliked": [
+    "This tea is a bit strong for me. Sorry about that."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely tea! It's just what I needed after drills!",
+    "Good tea! A warm cup is the best after a long day!"
+   ],
+   "liked": [
+    "Nice tea, I'll keep it. Thank you."
+   ],
+   "neutral": [
+    "I'll take the tea. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "I'm not picky about tea, but I appreciate it."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Ha, I'll take it, but I prefer wine!",
+    "Nice tea set, thanks. I'll display it inside."
+   ],
+   "liked": [
+    "Tea, alright. I'll take it."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "Tea... that bland taste isn't for me. Keep it yourself."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! I was just getting tired of writing.",
+    "This tea smells great, you have good taste!"
+   ],
+   "liked": [
+    "Tea, perfect for when I'm writing."
+   ],
+   "neutral": [
+    "I'll take the tea, thanks for thinking of me."
+   ],
+   "disliked": [
+    "This tea's too bitter, I'm not used to it."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I needed to wake up.",
+    "This aroma alone perks me up."
+   ],
+   "liked": [
+    "Tea received. Thoughtful of you."
+   ],
+   "neutral": [
+    "Hm, just leave the tea there."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Keep it yourself."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Perfect for late-night paperwork!",
+    "This tea smells lovely, I'll brew a pot right now!"
+   ],
+   "liked": [
+    "I'll take the tea and brew it another day."
+   ],
+   "neutral": [
+    "Tea, sure, thanks."
+   ],
+   "disliked": [
+    "I'm not into tea much, keep it for yourself."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Great tea! Thanks for the trip, I'm parched!",
+    "Even the set is complete, I appreciate the thought!"
+   ],
+   "liked": [
+    "Tea, nice. I'll brew some another day."
+   ],
+   "neutral": [
+    "Tea, thanks. Just leave it on the table."
+   ],
+   "disliked": [
+    "Tea's too mild for me. Keep it yourself."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and catch up.",
+    "The teaware is lovely, I really like it. Thanks."
+   ],
+   "liked": [
+    "Nice tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the tea, I'll drink it when I have time."
+   ],
+   "disliked": [
+    "I'm not much for tea, but I appreciate the gesture."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for keeping sharp while reading.",
+    "These tea things are lovely. I adore them!"
+   ],
+   "liked": [
+    "Good tea, thanks for your kindness."
+   ],
+   "neutral": [
+    "Thanks, I'll brew some."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Just leave it."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Brew some, let's talk slowly.",
+    "This tea smells great, I'm keeping it!"
+   ],
+   "liked": [
+    "The tea's nice. Thanks for the thought."
+   ],
+   "neutral": [
+    "Tea's received. I'll drink it when I can."
+   ],
+   "disliked": [
+    "I'm not much for tea. Take it back."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine tea! Perfect for a quiet moment.",
+    "This tea smells great, it clears my mind!"
+   ],
+   "liked": [
+    "I'll take the tea, thanks for the effort."
+   ],
+   "neutral": [
+    "Tea, thanks. I'll keep it."
+   ],
+   "disliked": [
+    "I'm not picky about tea, keep it yourself."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Excellent tea! Let's brew a pot right now.",
+    "These tea things are lovely, the scent is special!"
+   ],
+   "liked": [
+    "Thoughtful of you. I'll enjoy this tea."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I'm not used to this tea, but thank you."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? Less fun than wine, but I'll have a cup. Thanks!",
+    "Got the tea set. I'm not fancy, I'll just drink it plain!"
+   ],
+   "liked": [
+    "Thanks for the tea. I'll savor it when I have time."
+   ],
+   "neutral": [
+    "Got the tea. I'll keep it until someone wants some."
+   ],
+   "disliked": [
+    "Tea makes me restless. Please don't send more, thanks."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea and a fine moment, I'll savor it slowly.",
+    "This tea is delicate and just right for me."
+   ],
+   "liked": [
+    "Tea, perfect for welcoming guests."
+   ],
+   "neutral": [
+    "Thanks, I'll store the tea properly."
+   ],
+   "disliked": [
+    "Tea that's too bitter isn't for me, but thank you."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for waking up!",
+    "Nice tea! Even the snow's chill is gone!"
+   ],
+   "liked": [
+    "Good tea, thank you."
+   ],
+   "neutral": [
+    "Got the tea, I'll brew it later."
+   ],
+   "disliked": [
+    "I'm not picky about tea, share it with others."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Tea! I love tea, these leaves look great.",
+    "Brought the tea set too? Thoughtful, let's brew!"
+   ],
+   "liked": [
+    "Tea, thanks. Just what I wanted this afternoon."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea. Keep it for yourself."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Wine's more fun. Still, I appreciate it.",
+    "Smells nice, but wine suits me better."
+   ],
+   "liked": [
+    "Tea, okay. I'll accept it."
+   ],
+   "neutral": [
+    "Tea, huh. Put it there, thanks."
+   ],
+   "disliked": [
+    "Tea's not for me. Too bland."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect with a stack of papers.",
+    "This tea is light and calm, just what I need."
+   ],
+   "liked": [
+    "Got the tea. I'll brew it slowly."
+   ],
+   "neutral": [
+    "I've got the tea. Thank you."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Give it to a connoisseur."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great tea! Perfect with my reading.",
+    "Lovely aroma. I appreciate your thoughtfulness!"
+   ],
+   "liked": [
+    "Thanks for the tea. I'll enjoy it slowly."
+   ],
+   "neutral": [
+    "Tea received. Just set it over there."
+   ],
+   "disliked": [
+    "I don't drink much tea. Pass it on, thanks."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Fine, brew it strong!",
+    "Nice set! Let me brew a pot!"
+   ],
+   "liked": [
+    "Keep the tea. I'll sip later."
+   ],
+   "neutral": [
+    "Tea received, set it aside."
+   ],
+   "disliked": [
+    "Tea's too weak for me. Give it to someone else."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great tea! A hot cup is essential for night watches.",
+    "This smells wonderful. I'll brew it right away!"
+   ],
+   "liked": [
+    "Tea, perfect for my star notes."
+   ],
+   "neutral": [
+    "Tea, thanks. Just set it aside."
+   ],
+   "disliked": [
+    "Too bitter for me, give it to a tea lover."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Fine, a sip to clear my head!",
+    "Nice tea set, I'll keep it!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll drink it when I have time."
+   ],
+   "neutral": [
+    "Got the tea. Just leave it."
+   ],
+   "disliked": [
+    "Tea's too slow for me. I prefer stronger drinks."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! The aroma suits me, thanks.",
+    "Nice set too, I'll brew with you next time."
+   ],
+   "liked": [
+    "Nice tea, I'll sip it slowly."
+   ],
+   "neutral": [
+    "Tea, just set it there."
+   ],
+   "disliked": [
+    "Tea's not for me, but I appreciate the thought."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! I adore a quiet pot. You understand me.",
+    "This tea smells so fresh, thank you!"
+   ],
+   "liked": [
+    "Tea. Perfect, I was thinking of brewing some tonight."
+   ],
+   "neutral": [
+    "Got the tea. I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I don't drink much tea, but I appreciate the thought."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat!",
+    "Tea and cups both, that's thoughtful of you."
+   ],
+   "liked": [
+    "Got the tea. Come try some when you're free."
+   ],
+   "neutral": [
+    "Tea, right. Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Give it to someone else."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? A sip wakes me up. Thanks for the thought!",
+    "Good tea! Though I can't really taste the difference, ha!"
+   ],
+   "liked": [
+    "Tea received, thanks."
+   ],
+   "neutral": [
+    "I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "Tea... I don't drink much of it, but thanks."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! The smell's great, perfect for a break!",
+    "Nice set too, I'll brew it properly!"
+   ],
+   "liked": [
+    "Tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "Tea isn't really my thing, but thanks."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Haha, never really my thing, but thanks!",
+    "Nice set, I'll keep it until someone who knows tea shows up."
+   ],
+   "liked": [
+    "Tea, thanks. I'll give it a try."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I can't really taste tea, you should keep it yourself."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Tea! I love that fragrance, I'll brew a pot today.",
+    "Tea things too? Perfect for a quiet afternoon."
+   ],
+   "liked": [
+    "Thank you for the tea. I'll brew you a cup sometime."
+   ],
+   "neutral": [
+    "Leave the tea there, I'll brew it another time."
+   ],
+   "disliked": [
+    "I rarely drink tea. Please pass it on to someone else."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea, huh. I don't know much about it, but thanks for thinking of me.",
+    "Smells decent. Thanks, I'll try it sometime."
+   ],
+   "liked": [
+    "Tea received. Not bad once in a while."
+   ],
+   "neutral": [
+    "Got the tea. Just leave it aside."
+   ],
+   "disliked": [
+    "I don't really drink tea. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I was looking for something to perk up.",
+    "Tea set too? You read my mind!"
+   ],
+   "liked": [
+    "Nice tea. Good for a sip now and then."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "I don't usually drink tea. Give it to someone else."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I'll savor it slowly.",
+    "Nice set too, you went to some trouble."
+   ],
+   "liked": [
+    "Nice tea, thanks for the thought."
+   ],
+   "neutral": [
+    "Tea, got it."
+   ],
+   "disliked": [
+    "I rarely drink tea, give it to someone else."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! The aroma is lovely, I needed a pick-me-up.",
+    "Good tea and water, now that's something special!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew some when I have time."
+   ],
+   "neutral": [
+    "Tea received. Thank you."
+   ],
+   "disliked": [
+    "Too much tea keeps me awake. Keep it yourself."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for a break on the trail.",
+    "This smells amazing, you picked well!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew some when I get a chance."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "Tea's too mild for me, you keep it."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! The aroma calms the mind.",
+    "Tea should be savored slowly, and you chose well."
+   ],
+   "liked": [
+    "This tea is nice, perfect for brewing."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I have plenty of tea; pass this to someone else."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I need to wake up, brew some!",
+    "This smells fresh, I was looking for a quiet moment!"
+   ],
+   "liked": [
+    "Tea, thanks, I'll have a cup when I get the chance."
+   ],
+   "neutral": [
+    "Tea, got it, I'll put it aside."
+   ],
+   "disliked": [
+    "I don't drink much tea, I appreciate it but keep it yourself."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I needed, thanks!",
+    "Lovely set, I'm brewing a pot right now!"
+   ],
+   "liked": [
+    "Tea, how nice. I'll take it."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "I don't drink much tea, but thanks."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Brew a pot right now!",
+    "Nice set too, I'll savor it properly!"
+   ],
+   "liked": [
+    "Tea, thanks, I'll have some now and then."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I'm not into tea, keep it yourself."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine tea! Fresh and clear, just right for me!",
+    "This tea smells wonderful, brew some right now!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll enjoy it in my free time."
+   ],
+   "neutral": [
+    "Tea. Just leave it there, I'll drink it later."
+   ],
+   "disliked": [
+    "Sitting over tea isn't my style. Give it to a scholar."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for staying alert on the wall. Thanks!",
+    "The aroma is lovely. I really like these tea things!"
+   ],
+   "liked": [
+    "Got the tea. I'll brew a pot when I have time."
+   ],
+   "neutral": [
+    "Tea. Thanks, just set it over there."
+   ],
+   "disliked": [
+    "I don't drink much tea. Give it to someone else."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for staying up late.",
+    "Smooth tea. I'll brew it right away."
+   ],
+   "liked": [
+    "Tea, thanks. I'll sip it slowly."
+   ],
+   "neutral": [
+    "Tea, noted. Just leave it there."
+   ],
+   "disliked": [
+    "Tea keeps me up. I'll pass on this one."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Excellent tea! I've long wanted this.",
+    "The fragrance is delicate, just my taste."
+   ],
+   "liked": [
+    "Nice tea, I'll sip it slowly in my free time."
+   ],
+   "neutral": [
+    "I've got the tea, I'll use it when needed."
+   ],
+   "disliked": [
+    "I don't drink much tea, keep it yourself."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Smells great, clears my head.",
+    "Tea set too? I'll return the favor someday."
+   ],
+   "liked": [
+    "Tea, good for talking business, thanks."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "I rarely drink tea, I'll leave it to others, thanks."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Nothing like sitting down with a pot.",
+    "This tea's nice, I wanted something mild."
+   ],
+   "liked": [
+    "Thanks, I'll sip this slowly."
+   ],
+   "neutral": [
+    "Tea, thanks. I'll take it."
+   ],
+   "disliked": [
+    "I don't drink much tea, but thank you anyway."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I need to stay sharp.",
+    "Lovely tea set too. Thanks for the thought."
+   ],
+   "liked": [
+    "Nice tea. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I don't really brew tea. Pass it to someone else."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? That's a fine brew, I'll savor it!",
+    "Lovely aroma! I'll keep this tea."
+   ],
+   "liked": [
+    "The tea's fine. Thanks for the thought."
+   ],
+   "neutral": [
+    "Tea. Just put it over there."
+   ],
+   "disliked": [
+    "I'm not used to tea. Keep it and brew it yourself."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I love this aroma, perfect for brewing.",
+    "The set is fine, and thoughtful too. I love it!"
+   ],
+   "liked": [
+    "Got the tea, I'll brew some later."
+   ],
+   "neutral": [
+    "Tea, just leave it there, thanks."
+   ],
+   "disliked": [
+    "I'm not picky about tea, but keep this yourself."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Brew a pot, let's chat!",
+    "These teaware shine, I already love them!"
+   ],
+   "liked": [
+    "Nice tea, I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I'm not much for tea, give it to the clerks."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I like it too, though I prefer strong drink.",
+    "Tea's here, goes well with meat. Thanks!"
+   ],
+   "liked": [
+    "Tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea received. Just leave it there."
+   ],
+   "disliked": [
+    "Tea's too refined for me. Take it back, please."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! A rare treat, I'll savor it slowly!",
+    "Wow, it smells great. Now I can sit quietly!"
+   ],
+   "liked": [
+    "Tea, thanks. A sip now and then is nice."
+   ],
+   "neutral": [
+    "Tea, okay. Just put it there, thanks."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Take it back and drink it yourself."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great tea! Let's brew a pot and talk slowly.",
+    "Good tea helps soften herbal effects. I really like it."
+   ],
+   "liked": [
+    "Thanks, with tea at hand, even consultations feel calmer."
+   ],
+   "neutral": [
+    "I'll take the tea and store it carefully."
+   ],
+   "disliked": [
+    "I don't drink tea often, but I appreciate the thought."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Goes well with my books.",
+    "This smells lovely, let's brew a pot!"
+   ],
+   "liked": [
+    "Got the tea, thanks for your trouble."
+   ],
+   "neutral": [
+    "Leave the tea on the table."
+   ],
+   "disliked": [
+    "I don't usually drink tea, but thanks."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I wanted to unwind.",
+    "Fresh aroma. Sit down, let's sip slowly."
+   ],
+   "liked": [
+    "Nice tea. I'll take it. Thanks for choosing."
+   ],
+   "neutral": [
+    "Got the tea. I'll brew it sometime. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink tea. I'll accept the gesture."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat!",
+    "This tea is fragrant. I'm delighted!"
+   ],
+   "liked": [
+    "Tea, thank you. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Tea received. I'll brew it when free."
+   ],
+   "disliked": [
+    "I don't drink tea often. Share it around."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "This teaware is so refined, I'll study its structure while I sip!",
+    "Great tea! It clears my head, I love it!"
+   ],
+   "liked": [
+    "Tea, perfect for my late nights of drawing. Thanks."
+   ],
+   "neutral": [
+    "Tea received. I'll brew some when I have time."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, but thanks for the thought."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for a clear head.",
+    "The tea set's lovely too. Thanks for picking it!"
+   ],
+   "liked": [
+    "Got the tea, much appreciated."
+   ],
+   "neutral": [
+    "Set the tea aside. I'll brew it when I've time."
+   ],
+   "disliked": [
+    "Tea's too mild for me, but thanks for the gesture."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I need to wake up!",
+    "This tea smells wonderful, I'll brew it now!"
+   ],
+   "liked": [
+    "I'll take the tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea, alright. Thanks."
+   ],
+   "disliked": [
+    "Tea's too mild for me. Keep it yourself."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I needed.",
+    "Tea set too? Thoughtful, I like that."
+   ],
+   "liked": [
+    "Tea, nice. I'll brew a pot."
+   ],
+   "neutral": [
+    "Thanks for the tea."
+   ],
+   "disliked": [
+    "I don't drink much tea, keep it."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Oh, good tea! Let's brew and chat.",
+    "This tea smells lovely, my favorite!"
+   ],
+   "liked": [
+    "Hm, nice tea, thanks for the thought."
+   ],
+   "neutral": [
+    "Thanks, just put it over there."
+   ],
+   "disliked": [
+    "Tea? I'd rather have wine to chat."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect after a long day of work.",
+    "Tea set too? How thoughtful, let's have some together."
+   ],
+   "liked": [
+    "I'll take the tea and brew it once my work is done."
+   ],
+   "neutral": [
+    "I've got the tea, thanks for the trouble."
+   ],
+   "disliked": [
+    "I'm not picky about tea, you should keep it."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for late nights with paperwork.",
+    "Tea set too? I was just wanting a new pot. Thanks!"
+   ],
+   "liked": [
+    "Got the tea. I'll brew you a cup someday, thanks."
+   ],
+   "neutral": [
+    "Tea received, thanks. Leave it in the study."
+   ],
+   "disliked": [
+    "I mostly drink plain water. Keep the tea, thanks."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? Less fun than fighting, but thanks.",
+    "Tea? I can't brew it, wasted on me."
+   ],
+   "liked": [
+    "Tea, sure, not bad now and then."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "Skip the tea, I can't sit still."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Exactly what I need to stay awake on watch!",
+    "And the set matches nicely. I'll enjoy every sip!"
+   ],
+   "liked": [
+    "Got the tea. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "I'll take the tea and brew it when I have time."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker. Keep it, thanks."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Exactly what I need for long drafts.",
+    "Lovely aroma. I'll brew it slowly."
+   ],
+   "liked": [
+    "Got the tea. Thanks for remembering my taste."
+   ],
+   "neutral": [
+    "Tea. Just leave it by the desk, thanks."
+   ],
+   "disliked": [
+    "I don't drink much tea, but thanks for it."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Exactly what I wanted.",
+    "Fresh aroma, I'll drink it often, thanks!"
+   ],
+   "liked": [
+    "Tea received, a pot now and then is nice."
+   ],
+   "neutral": [
+    "Tea received, take it to the storeroom."
+   ],
+   "disliked": [
+    "Too mild for me, keep it yourself."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Tea! Just what my throat needed, thanks!",
+    "Good tea! A pot now and I'll talk all day."
+   ],
+   "liked": [
+    "Tea, thank you. I'll enjoy it slowly."
+   ],
+   "neutral": [
+    "Got the tea. I'll brew it another day."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker. Keep it yourself."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I rarely get time to relax.",
+    "Nice aroma, I love these tea things!"
+   ],
+   "liked": [
+    "Tea, thanks, I'll brew some when free."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "I don't really drink tea, but thanks."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great tea! Best enjoyed while reading!",
+    "I love these tea things, I'll brew you some soon!"
+   ],
+   "liked": [
+    "Good tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the tea, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I'm not picky about tea, you can use it, thanks."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! I love it, a hot cup clears the southern mist.",
+    "Nice tea set! I'll use it to host guests today."
+   ],
+   "liked": [
+    "Got the tea, I'll brew a pot when I have time. Thanks."
+   ],
+   "neutral": [
+    "Tea, huh. Leave it there, I'll drink it later."
+   ],
+   "disliked": [
+    "The tea is too mild for me, pass it on to someone else."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! The aroma wakes me up.",
+    "These tea things are fine, perfect for brewing."
+   ],
+   "liked": [
+    "Tea, good. Thank you."
+   ],
+   "neutral": [
+    "Got the tea. I'll brew some when I have time."
+   ],
+   "disliked": [
+    "Tea... I don't drink it much, just leave it."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect timing, I needed a pick-me-up!",
+    "This tea is smooth and fragrant. I'm brewing it now!"
+   ],
+   "liked": [
+    "Tea, nice. I'll take it."
+   ],
+   "neutral": [
+    "Thanks, just leave it there."
+   ],
+   "disliked": [
+    "I'm not used to tea. Let someone who appreciates it have it."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Trying to make me sit still? Thanks anyway!",
+    "Tea set too? You're thoughtful, I'll try sipping slowly!"
+   ],
+   "liked": [
+    "Tea leaves, got them. Thanks for the thought."
+   ],
+   "neutral": [
+    "Tea, got it. Thanks."
+   ],
+   "disliked": [
+    "I really can't get used to tea. Thanks, keep it."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect with my ledgers.",
+    "Fresh aroma, I appreciate the thought."
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew some."
+   ],
+   "neutral": [
+    "Got the tea. Leave it in the study."
+   ],
+   "disliked": [
+    "I have plenty of tea already, not this time."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice tea! Let's brew a pot now!",
+    "Good tea! Just what I needed to refresh."
+   ],
+   "liked": [
+    "Tea, good. Thanks for choosing it."
+   ],
+   "neutral": [
+    "Tea received. Thanks."
+   ],
+   "disliked": [
+    "I never got used to tea. Give it to someone else."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! It calms my mind right away.",
+    "This tea is smooth and fragrant. Thank you for thinking of me!"
+   ],
+   "liked": [
+    "Tea is welcome. Let's sit and talk."
+   ],
+   "neutral": [
+    "Thanks for the tea leaves."
+   ],
+   "disliked": [
+    "Good tea, but I'll enjoy it another day."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! I was looking for something calm.",
+    "These tea sets are lovely, brewing will be great!"
+   ],
+   "liked": [
+    "Nice tea, I'll brew a pot and sip slowly."
+   ],
+   "neutral": [
+    "I'll keep the tea, I'll try it when free."
+   ],
+   "disliked": [
+    "I'm not used to this tea, but thank you."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? I can't stand that weak stuff!",
+    "Why tea? Bring me hot wine instead!"
+   ],
+   "liked": [
+    "Tea, I appreciate the thought. Maybe I'll drink it."
+   ],
+   "neutral": [
+    "Put the tea over there, thanks."
+   ],
+   "disliked": [
+    "I won't drink tea, you keep it for yourself."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Let's brew some and chat.",
+    "This tea smells lovely, thank you!"
+   ],
+   "liked": [
+    "Tea, thanks for the trouble."
+   ],
+   "neutral": [
+    "Put the tea there, I'll drink it later."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Take it back."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Now I can sip slowly, thanks!",
+    "Tea set too, so thoughtful. I'll brew you some!"
+   ],
+   "liked": [
+    "Tea, good. I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I don't really drink tea, give it to someone else."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and sip slowly!",
+    "Such fresh aroma, I appreciate the thought!"
+   ],
+   "liked": [
+    "Tea, thanks, that's useful day to day."
+   ],
+   "neutral": [
+    "Alright, I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "I'm not really a tea person, keep it."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for a talk. Nice pick.",
+    "Clean aroma, you chose well."
+   ],
+   "liked": [
+    "Nice tea, thanks for the trouble."
+   ],
+   "neutral": [
+    "Tea, just leave it there. Thanks."
+   ],
+   "disliked": [
+    "I'm not picky about tea, give it to someone else."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Brew a pot and let's chat.",
+    "Tea set too, you're really thoughtful!"
+   ],
+   "liked": [
+    "Tea received, I'll brew some when free."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I'm no tea connoisseur, give it to someone who is."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I love the fragrance, thanks!",
+    "Good tea! I'm thirsty, let's brew it now!"
+   ],
+   "liked": [
+    "Nice tea, thanks for bringing it."
+   ],
+   "neutral": [
+    "Tea, thanks. Leave it there."
+   ],
+   "disliked": [
+    "Tea's too light for me, but thanks anyway."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! This set is exactly what I wanted.",
+    "Leaves and cups both. Now I can brew in peace."
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew some when free."
+   ],
+   "neutral": [
+    "Received. Just set it aside."
+   ],
+   "disliked": [
+    "I'm not used to tea, but thanks for the thought."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! I love this fragrance, brew it!",
+    "Pretty teaware too! Let me try some!"
+   ],
+   "liked": [
+    "Tea, nice. I'll keep it."
+   ],
+   "neutral": [
+    "Tea. Just set it down, thanks."
+   ],
+   "disliked": [
+    "Too bland for me. Give it to someone else."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I was just wanting a quiet cup.",
+    "Tea set too? You thought of everything!"
+   ],
+   "liked": [
+    "Tea. Perfect for a thirst, thanks."
+   ],
+   "neutral": [
+    "Tea. Just leave it there, thanks."
+   ],
+   "disliked": [
+    "Tea's too mild for me. Keep it."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea, goes perfectly with my snacks!",
+    "This smells rich, I'm brewing a pot now!"
+   ],
+   "liked": [
+    "Tea received, that's thoughtful of you."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea, pass it along to someone else."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for keeping sharp during paperwork.",
+    "This tea smells so fresh, I really love it."
+   ],
+   "liked": [
+    "Nice tea, I'll sip it slowly."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I don't drink much tea, keep these utensils."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I need to clear my head.",
+    "Nice tea and set, I'll savor every cup."
+   ],
+   "liked": [
+    "Tea, thank you, I'll brew some for you sometime."
+   ],
+   "neutral": [
+    "Alright, the tea is appreciated."
+   ],
+   "disliked": [
+    "I'm not picky about tea, but thanks for the thought."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great tea! It'll keep me awake through night watches.",
+    "I love these tea things, they'll brew beautifully!"
+   ],
+   "liked": [
+    "Tea received, thanks for the thought."
+   ],
+   "neutral": [
+    "Tea, alright. Put it in the cabinet."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, give it to someone else."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Excellent tea! Just what I needed for focus.",
+    "This tea smells fine, perfect for an old soldier."
+   ],
+   "liked": [
+    "Thanks, I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I'm not fussy about tea, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! My mind is clearer already.",
+    "Fresh tea, perfect for working the books."
+   ],
+   "liked": [
+    "Tea received. Thanks for being thoughtful."
+   ],
+   "neutral": [
+    "Tea received. Leave it on the desk."
+   ],
+   "disliked": [
+    "I'm not into tea. Keep it for yourself."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect with reading the reports.",
+    "Lovely aroma. I really appreciate this!"
+   ],
+   "liked": [
+    "Tea, thank you for the trouble. I'll enjoy it."
+   ],
+   "neutral": [
+    "Tea received, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I don't drink much tea, enjoy it yourself."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! It smells fresh, I love it!",
+    "Good tea, perfect with some snacks."
+   ],
+   "liked": [
+    "Thanks for the tea, I appreciate it."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "I'm not into tea, give it to a fan."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Perfect for a pick-me-up, thanks!",
+    "Good tea! Now I can get through the whole day."
+   ],
+   "liked": [
+    "Thanks, tea makes things easier."
+   ],
+   "neutral": [
+    "Alright, I've got the tea."
+   ],
+   "disliked": [
+    "Tea... I'm more used to plain water."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew it right now!",
+    "Tea set too? You're so thoughtful!"
+   ],
+   "liked": [
+    "Tea, good, I'll brew a pot later."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I usually just drink plain water, but thanks."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! That'll wake me up, great!",
+    "This smells fresh, brew me a pot!"
+   ],
+   "liked": [
+    "Good tea, I'll savor it when I have time."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea, keep it yourself."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I usually gulp mine, but this looks nice!",
+    "This tea looks good, I'd like to try it!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew some sometime."
+   ],
+   "neutral": [
+    "Tea, sure. Leave it over there."
+   ],
+   "disliked": [
+    "Slow drinks aren't my thing. Keep it."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I'll brew a pot and clear my head.",
+    "This tea smells rich, just what I wanted!"
+   ],
+   "liked": [
+    "Got the tea, thanks for bringing it."
+   ],
+   "neutral": [
+    "Got the tea, we'll see when I have time."
+   ],
+   "disliked": [
+    "I'm not picky about tea, just leave it."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine tea! I'll brew a pot and savor it.",
+    "Lovely set. Thank you for the gesture."
+   ],
+   "liked": [
+    "Tea received. I'll brew some when free."
+   ],
+   "neutral": [
+    "Tea received. I'll put it in the cabinet."
+   ],
+   "disliked": [
+    "Tea's too mild for me. Keep it yourself."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great tea! This aroma really refreshes me.",
+    "Brew a pot, let's sip slowly."
+   ],
+   "liked": [
+    "Tea, thank you for your kindness."
+   ],
+   "neutral": [
+    "Put the tea over there, I'll brew it later."
+   ],
+   "disliked": [
+    "The tea is too light for me, keep it."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Let's brew a pot right now!",
+    "Tea! Just what I needed. You're thoughtful!"
+   ],
+   "liked": [
+    "Tea, nice. I'll take it."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Keep it."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! I was just feeling thirsty, thoughtful gift!",
+    "Good tea! Let's brew it, I won't be shy!"
+   ],
+   "liked": [
+    "Tea, nice. Thanks, let's brew a pot when we're free."
+   ],
+   "neutral": [
+    "Tea, huh. Put it there, thanks."
+   ],
+   "disliked": [
+    "Tea's too bitter for me. Keep it for yourself."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Great tea! Keeps my mind sharp for arguing!",
+    "Lovely aroma, let's brew a pot and chat!"
+   ],
+   "liked": [
+    "Tea, thanks. Good for clearing my head."
+   ],
+   "neutral": [
+    "Got the tea. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "Tea's not for me. Give it to a true connoisseur."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This tea is good, it'll be fragrant!",
+    "These teaware pieces are elegant, I love them!"
+   ],
+   "liked": [
+    "Tea, that's thoughtful, thanks."
+   ],
+   "neutral": [
+    "Thanks, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I'm not picky about tea, plain water's fine."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? Don't drink much, but it smells nice!",
+    "Oh, lovely tea. Tell me where it's from later."
+   ],
+   "liked": [
+    "Tea, not bad. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "Tea... I can't appreciate it, so no need to brew."
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea, perfect for long nights of paperwork.",
+    "Fresh aroma, I really like it, thanks."
+   ],
+   "liked": [
+    "Nice tea, good for my paperwork, thanks."
+   ],
+   "neutral": [
+    "Tea received, leave it in the study."
+   ],
+   "disliked": [
+    "I'm not picky about tea, thanks anyway."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Too bland for me, you keep it.",
+    "Looks too light for my taste, thanks anyway!"
+   ],
+   "liked": [
+    "Tea, huh. Alright, I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, but I appreciate it."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Clears the mind for scheming.",
+    "I love this aroma. Great for focus."
+   ],
+   "liked": [
+    "Tea received, thanks for the thought."
+   ],
+   "neutral": [
+    "Tea received. I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I don't drink tea often, but thanks for remembering."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! This smells great, I wanted something mild.",
+    "Good tea, thanks for picking it out."
+   ],
+   "liked": [
+    "Got the tea, I'll brew some when I have time."
+   ],
+   "neutral": [
+    "Tea, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea, but thank you."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine tea! Just what I needed, thanks!",
+    "Fresh aroma, I love it. I'll brew some later."
+   ],
+   "liked": [
+    "Good tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea received, leave it on the table."
+   ],
+   "disliked": [
+    "Tea isn't my usual, but thanks anyway."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? That bitter stuff isn't for me!",
+    "Brewing tea is too fussy, give it to someone else."
+   ],
+   "liked": [
+    "Tea, you went to trouble. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Tea's too dainty for me, but thanks."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good tea! It'll keep me awake over the defense maps.",
+    "Light and fragrant, just how I like it."
+   ],
+   "liked": [
+    "Good tea. Thanks for the trouble."
+   ],
+   "neutral": [
+    "Got the tea. Just set it down."
+   ],
+   "disliked": [
+    "Too mild for me. Give it to someone who drinks tea."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! I'll brew this today.",
+    "This smells lovely, I'll have several cups."
+   ],
+   "liked": [
+    "Thanks, I'll take the tea."
+   ],
+   "neutral": [
+    "Mm, leave the tea there."
+   ],
+   "disliked": [
+    "I don't drink this much, take it back."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and talk business.",
+    "Lovely tea set, I like it very much."
+   ],
+   "liked": [
+    "Tea leaves, thank you for the trouble."
+   ],
+   "neutral": [
+    "Noted. Just set it aside."
+   ],
+   "disliked": [
+    "I'm not one for tea ceremony; I'll pass."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Brew some right now, this is what I need.",
+    "The tea set suits me well. You know what I like."
+   ],
+   "liked": [
+    "Nice tea, thanks. Come drink some when you're free."
+   ],
+   "neutral": [
+    "Tea received. I'll have someone brew it later."
+   ],
+   "disliked": [
+    "Tea isn't really my thing. Keep it for yourself."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Too quiet for me, honestly!",
+    "Still, thanks for thinking of me. Wine next time!"
+   ],
+   "liked": [
+    "Tea, alright, thanks for the thought."
+   ],
+   "neutral": [
+    "Got the tea, I'll try it sometime."
+   ],
+   "disliked": [
+    "I can't sit still for tea, give it to someone else."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? That stuff tastes so bland, no kick at all!",
+    "Tea? I'd rather have something stronger!"
+   ],
+   "liked": [
+    "Tea, fine, I'll have a sip now and then."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "Tea's too bitter, I can't stand it, give it to someone else."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Just what I needed, let's brew some now!",
+    "Great tea, it's clearing my head. Thanks!"
+   ],
+   "liked": [
+    "Got the tea leaves, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the tea. I'll drink it when I have time."
+   ],
+   "disliked": [
+    "I'm not picky about tea, but thanks for the thought."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? One sip and I'm dozing off!",
+    "Take it away, wine's more my style!"
+   ],
+   "liked": [
+    "Tea, sure. I'll have a cup when I can."
+   ],
+   "neutral": [
+    "Tea, thanks, I'll take it."
+   ],
+   "disliked": [
+    "I'm not much for tea, but thanks for the thought."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Top quality, thank you.",
+    "Ah, this aroma suits me. Well chosen."
+   ],
+   "liked": [
+    "Tea, a nice change now and then."
+   ],
+   "neutral": [
+    "Tea received. We'll see."
+   ],
+   "disliked": [
+    "I never really took to tea."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for clearing my head!",
+    "This tea smells light, it'll brew nicely!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew a pot when I have time."
+   ],
+   "neutral": [
+    "Got the tea. I'll put it in the tea room."
+   ],
+   "disliked": [
+    "I'm not used to tea. Thanks, give it to someone else."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I wanted.",
+    "Smells nice, let's brew a pot!"
+   ],
+   "liked": [
+    "Tea, thanks, I'll drink it when free."
+   ],
+   "neutral": [
+    "Tea received, put it over there."
+   ],
+   "disliked": [
+    "I don't really like tea, give it away."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! I'll brew a pot and sip slowly, thanks.",
+    "The tea smells lovely, I really enjoy quiet things like this."
+   ],
+   "liked": [
+    "I've got the tea, thanks for your care."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "I'm not fussy about tea, but thank you anyway."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Smells great! Just what my throat needed!",
+    "Wow, nice tea! Let's brew a pot and chat!"
+   ],
+   "liked": [
+    "Good tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Thanks, I'll take the tea."
+   ],
+   "disliked": [
+    "I don't drink much tea, give it to someone who does."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I needed something refreshing.",
+    "This smells lovely, I'll brew it now!"
+   ],
+   "liked": [
+    "Tea received, I'll savor it when I can."
+   ],
+   "neutral": [
+    "Hmm, thanks, just leave it there."
+   ],
+   "disliked": [
+    "I'm not picky about tea, but let's skip this one."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Brew a pot and let's chat!",
+    "Good tea! Smells nice, I'll brew it now!"
+   ],
+   "liked": [
+    "Tea, thanks. A sip now and then is nice."
+   ],
+   "neutral": [
+    "Got the tea. Just leave it there."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Keep it yourself."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Fine tea! Brew a pot and let's sit and talk.",
+    "Even the tea set! I appreciate this a lot!"
+   ],
+   "liked": [
+    "Tea received, I'll savor it when I have time."
+   ],
+   "neutral": [
+    "Tea leaves received, I'll just keep them."
+   ],
+   "disliked": [
+    "I'm not into tea much, thanks but take it back."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Exactly what a historian needs.",
+    "Nice teaware too. Mine's old. Thank you!"
+   ],
+   "liked": [
+    "The tea smells good. Thanks."
+   ],
+   "neutral": [
+    "Leave the tea there, I'll brew it later."
+   ],
+   "disliked": [
+    "I'm not particular about tea. Keep these."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Do I look like an old man to you?",
+    "Green leaves? I'd rather have wine!"
+   ],
+   "liked": [
+    "Tea, alright, a sip now and then is fine."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "Tea's not for me, that bland taste doesn't suit me."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Perfect for a clear head, I love it.",
+    "Good leaves, let's brew a pot and talk!"
+   ],
+   "liked": [
+    "Nice tea, I'll brew it properly."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I'm not used to tea, but thanks anyway."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat for a while.",
+    "This is light and lovely. Thanks for picking it out."
+   ],
+   "liked": [
+    "Tea, lovely. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea, huh. I'll brew it sometime."
+   ],
+   "disliked": [
+    "I don't drink much tea. I'll keep it for now, thanks."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for mountain brewing, I'll make a pot!",
+    "Light and fragrant, just my taste. Thanks for knowing me!"
+   ],
+   "liked": [
+    "Got the tea, good for a quiet afternoon."
+   ],
+   "neutral": [
+    "Okay, I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much tea, but I appreciate it."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Exactly what I need.",
+    "Nice set too, you chose well."
+   ],
+   "liked": [
+    "Tea, nice. Thank you."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "Too bland for me, but thanks."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for late-night reading.",
+    "Clean aroma, ideal for slow paperwork."
+   ],
+   "liked": [
+    "Thanks for the tea, I'll brew it slowly."
+   ],
+   "neutral": [
+    "Tea received, I'll keep it in my study."
+   ],
+   "disliked": [
+    "I'm not fussy about tea, give it away."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! My throat was dry, perfect timing.",
+    "Teaware too? That's thoughtful, I love this!"
+   ],
+   "liked": [
+    "Got the tea. I'll brew a pot today, thanks."
+   ],
+   "neutral": [
+    "Tea received. I'll drink it slowly."
+   ],
+   "disliked": [
+    "The tea's too mild for my taste, but I accept the thought."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Great, let's sit and drink some.",
+    "Looks good tea, let's share it sometime!"
+   ],
+   "liked": [
+    "Tea leaves, thanks, a sip wakes me up."
+   ],
+   "neutral": [
+    "Tea received, I'll brew it when free."
+   ],
+   "disliked": [
+    "Tea's too mild for me, take it back."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? It smells good! I'll have a cup!",
+    "Oh, good tea, thanks for bringing it!"
+   ],
+   "liked": [
+    "Hm, the tea's nice, thanks."
+   ],
+   "neutral": [
+    "Tea, leave it there, I'll look later."
+   ],
+   "disliked": [
+    "Tea's too bland. I prefer something stronger, take it back."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This tea smells lovely, I adore light teas like this!",
+    "Tea and a set, perfect for quiet thinking time."
+   ],
+   "liked": [
+    "Tea, I'll take it. I'll brew some when I have time."
+   ],
+   "neutral": [
+    "Tea received. Put it in the cabinet, thanks."
+   ],
+   "disliked": [
+    "I don't drink much tea usually, give it to someone else."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I want a quiet spot to think things over!",
+    "Fresh tea, I'll brew a pot and my thoughts will clear!"
+   ],
+   "liked": [
+    "Tea, thanks, a sip now and then is nice."
+   ],
+   "neutral": [
+    "I'll take the tea, thanks."
+   ],
+   "disliked": [
+    "Skip the tea, I'm not used to such a mild flavor."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! I'm worn out from writing, perfect!",
+    "The aroma is lovely, I really adore it!"
+   ],
+   "liked": [
+    "Tea, how kind, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Tea received, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I prefer plain water, give the tea to someone else."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? That stuff's as weak as water, I can't stand it!",
+    "I'll look at these leaves, but give me wine instead."
+   ],
+   "liked": [
+    "Tea, set it down. I'll drink it when I'm in the mood."
+   ],
+   "neutral": [
+    "Got the tea, thanks."
+   ],
+   "disliked": [
+    "I really don't like tea. Give it to someone else, thanks."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I needed, thanks!",
+    "Fresh aroma. Let's brew a pot now!"
+   ],
+   "liked": [
+    "Tea, nice of you to think of it."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "I don't really drink tea. I'll set it aside."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? I drink wine, but thanks, I'll try!",
+    "Tea set, huh... fine, I'll sip it slowly!"
+   ],
+   "liked": [
+    "Tea, good. Once in a while is fine."
+   ],
+   "neutral": [
+    "Tea, thanks. Leave it there."
+   ],
+   "disliked": [
+    "Tea's too bland for me. Take it back."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? Great, I could use a pick-me-up lately!",
+    "This tea smells great, I'll brew a pot right away!"
+   ],
+   "liked": [
+    "Thanks, this tea's perfect for a short break."
+   ],
+   "neutral": [
+    "Alright, I'll take the tea, leave it there."
+   ],
+   "disliked": [
+    "The tea's too mild for me, give it to someone else."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! It's perfect for a proper talk.",
+    "Carefully chosen leaves. You have a good eye!"
+   ],
+   "liked": [
+    "Thank you for the tea. I'll brew you a cup sometime."
+   ],
+   "neutral": [
+    "Tea received. I'll drink it when I have time."
+   ],
+   "disliked": [
+    "This tea is too strong for my stomach. Try something milder next time."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? Ha, my favorite! Hand it over!",
+    "Good tea! Though I prefer big bowls, haha!"
+   ],
+   "liked": [
+    "Tea, good. I'll try a sip."
+   ],
+   "neutral": [
+    "Tea? Set it there, thanks."
+   ],
+   "disliked": [
+    "Tea... too bland for my taste."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and try it.",
+    "Fresh and fragrant, just my taste."
+   ],
+   "liked": [
+    "Tea, that's thoughtful, thank you."
+   ],
+   "neutral": [
+    "Got the tea, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I don't drink tea often, I'll keep it aside."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I can brew it, but I always gulp it down.",
+    "The tea smells good, I'll brew some for you next time."
+   ],
+   "liked": [
+    "Tea, nice. I'll have my men brew it."
+   ],
+   "neutral": [
+    "Tea, thanks, I'll take it."
+   ],
+   "disliked": [
+    "Tea's too bland for me, just leave it there."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! I adore brewing a quiet pot.",
+    "Such a clean aroma, thank you for bringing it!"
+   ],
+   "liked": [
+    "I'll savor this tea slowly."
+   ],
+   "neutral": [
+    "Leave the tea here, thanks."
+   ],
+   "disliked": [
+    "The tea smells nice, but I won't have any today."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat!",
+    "Tea and cups both? I'm really pleased, thanks!"
+   ],
+   "liked": [
+    "Tea, nice. I'll savor it properly."
+   ],
+   "neutral": [
+    "Tea received. Put it over there."
+   ],
+   "disliked": [
+    "The tea's too mild for me. You keep it."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I needed to stay alert!",
+    "Smells so fresh, I'll brew it right now!"
+   ],
+   "liked": [
+    "Nice tea, thanks. I'll savor it slowly."
+   ],
+   "neutral": [
+    "Got the tea, thank you."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, but thanks for the thought."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Lovely tea! I'll brew a pot and let my mood settle.",
+    "The aroma is so clean, I adore this light flavor."
+   ],
+   "liked": [
+    "Tea is nice to sip on. Thanks for the thought."
+   ],
+   "neutral": [
+    "Got the tea. I'll have a maid brew it."
+   ],
+   "disliked": [
+    "I'm not used to this tea. You keep it, thanks."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! Its gentle scent helps me think clearly.",
+    "Fine cups too, I really like these."
+   ],
+   "liked": [
+    "Thank you for the tea, I'm grateful."
+   ],
+   "neutral": [
+    "Leave the tea here, I'll brew it when free."
+   ],
+   "disliked": [
+    "I'm not particular about tea; give it to someone else."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Clears the head, just what I like!",
+    "Fresh aroma, I really like this!"
+   ],
+   "liked": [
+    "Tea received, I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Got the tea, I'll leave it on the desk."
+   ],
+   "disliked": [
+    "I'm not used to tea, but I appreciate the thought."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Brew a pot and let's enjoy it!",
+    "I love this aroma. Nice pick!"
+   ],
+   "liked": [
+    "Tea. A sip now and then is nice."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "Tea keeps me up. You drink it."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This is fine tea from Wu, my favorite!",
+    "I'll brew a pot and sip slowly. Thank you!"
+   ],
+   "liked": [
+    "Tea, I'll take it. Thank you for the thought."
+   ],
+   "neutral": [
+    "Mm, I'll keep the tea. Thanks."
+   ],
+   "disliked": [
+    "The tea is too bitter for me, just leave it."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for a calm moment.",
+    "This tea smells lovely, I'll brew it today!"
+   ],
+   "liked": [
+    "Good tea, it helps me calm down."
+   ],
+   "neutral": [
+    "Tea, thanks, just leave it there."
+   ],
+   "disliked": [
+    "I'm not used to tea, better give it to someone else."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? I'm not used to it, but thanks.",
+    "This tea set's too delicate, I'll break it!"
+   ],
+   "liked": [
+    "Tea. Leave it, someone else can drink it."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "Tea's too slow for me. I prefer strong drink."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I could talk all night with it.",
+    "This tea smells great, perfect for focus!"
+   ],
+   "liked": [
+    "Nice tea, I'll brew some later."
+   ],
+   "neutral": [
+    "Thanks, I'll take the tea."
+   ],
+   "disliked": [
+    "I'm not used to tea, give it to others."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! The fragrance is just right.",
+    "Nice teaware too, it calms the mind."
+   ],
+   "liked": [
+    "Tea, thank you for thinking of me."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I'm not drinking tea lately, I'll set it aside."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I needed. Thanks.",
+    "Lovely fragrance. I appreciate it."
+   ],
+   "liked": [
+    "Nice tea. I drink it often. Thanks."
+   ],
+   "neutral": [
+    "Leave the tea there. I'll brew some later."
+   ],
+   "disliked": [
+    "I don't drink much tea. Keep this yourself."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I'm parched, this smells great!",
+    "Good tea! Top quality, thanks a lot!"
+   ],
+   "liked": [
+    "Tea, nice. I'll drink it when I'm free."
+   ],
+   "neutral": [
+    "Got the tea. Set it over there."
+   ],
+   "disliked": [
+    "Tea... not really my taste, but thanks."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! I brew a pot every day, perfect.",
+    "The fragrance is so calming, thank you."
+   ],
+   "liked": [
+    "Thank you for the tea, I appreciate it."
+   ],
+   "neutral": [
+    "I'll take the tea, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I already have plenty of tea things, please keep this."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great tea, perfect for my daily routine.",
+    "Nice set too, this tastes even better."
+   ],
+   "liked": [
+    "Good timing, I was about to brew some."
+   ],
+   "neutral": [
+    "Tea received, I'll brew it when free."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, but thanks."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Exactly what I need on missions.",
+    "Nice teaset too, I'll brew a pot now."
+   ],
+   "liked": [
+    "Tea, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the tea, let's share it sometime."
+   ],
+   "disliked": [
+    "Tea... I don't drink much, but thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for reading, thank you so much.",
+    "Such a light fragrance, I love it. Thanks for bringing it."
+   ],
+   "liked": [
+    "I'll keep the tea, perfect for when I tire of reading."
+   ],
+   "neutral": [
+    "Tea, thank you, I'll drink it slowly."
+   ],
+   "disliked": [
+    "I'm not picky about tea, maybe give it to someone else."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Now I can read in peace, thanks!",
+    "Lovely set too. I'll brew it for guests."
+   ],
+   "liked": [
+    "Tea, just what I needed. Thanks."
+   ],
+   "neutral": [
+    "Thanks for the tea."
+   ],
+   "disliked": [
+    "I mostly drink plain water. Keep the tea."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Its gentle scent is calming. Thanks.",
+    "Let's brew a pot. I want something quiet to do."
+   ],
+   "liked": [
+    "Tea received. I'll brew some when I'm free."
+   ],
+   "neutral": [
+    "Tea, got it. Thank you."
+   ],
+   "disliked": [
+    "I'm not used to tea sets. Take it back, thanks."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I'll brew a pot when I have time.",
+    "Fine tea set too. I'll make good use of it."
+   ],
+   "liked": [
+    "Nice tea. I'll save it and sip slowly."
+   ],
+   "neutral": [
+    "I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "I don't drink much tea, but I appreciate it."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Just what I needed to clear my head!",
+    "This tea smells wonderful! Brew a pot, I'll savor it!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll drink it slowly."
+   ],
+   "neutral": [
+    "Tea, thank you. Just leave it."
+   ],
+   "disliked": [
+    "I've never really taken to tea. Keep it for yourself."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I love the light kind, thanks!",
+    "Lovely teaware! Brew a pot right away!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll sip it slowly."
+   ],
+   "neutral": [
+    "Tea. Just leave it there."
+   ],
+   "disliked": [
+    "This tea's too weak for me. No need to send more."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I love brewing a pot when things calm down.",
+    "This smells great, thanks for going to the trouble!"
+   ],
+   "liked": [
+    "Tea, nice. I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "I'm not into tea much. Use it yourself."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew some and chat.",
+    "Such a clean aroma, I love it!"
+   ],
+   "liked": [
+    "Tea, a cup now and then is pleasant."
+   ],
+   "neutral": [
+    "Thanks, I'll keep the tea."
+   ],
+   "disliked": [
+    "I'm not used to that flavor, keep it."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Does it even quench thirst? Fine, for you.",
+    "Nice tea set, I'll keep it on display."
+   ],
+   "liked": [
+    "Tea, thanks for the thought."
+   ],
+   "neutral": [
+    "Tea, just set it down. Thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea, give it to someone who likes it."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? I love tea, brew some for me!",
+    "Nice set, I'll use it to host my brothers!"
+   ],
+   "liked": [
+    "Tea, thanks, a sip now and then is nice."
+   ],
+   "neutral": [
+    "Got the tea, thanks for thinking of me."
+   ],
+   "disliked": [
+    "Tea... that bitterness isn't for me, keep it yourself."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! You know what I like.",
+    "These tea things are lovely. Brewing will be pleasant."
+   ],
+   "liked": [
+    "I'll take the tea and brew some when I have time."
+   ],
+   "neutral": [
+    "Fine, I'll put the tea in the cabinet."
+   ],
+   "disliked": [
+    "I drink my tea light. Keep this for yourself."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Haha, I'd rather have wine!",
+    "Tea, huh? Fine, I'll try it, don't expect me to savor it."
+   ],
+   "liked": [
+    "Tea, sure, drinkable but not bold enough, thanks."
+   ],
+   "neutral": [
+    "Got the tea, leave it there, thanks."
+   ],
+   "disliked": [
+    "Tea... too mild, I just can't get used to it, bring wine next time."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice tea! Just what I needed to stay sharp. Thoughtful!",
+    "Fresh smell, perfect for late-night paperwork. Thanks!"
+   ],
+   "liked": [
+    "Tea received. Let's brew some together sometime."
+   ],
+   "neutral": [
+    "Tea, huh. Leave it there, I'll brew it when I can."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker. Maybe something else next time?"
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea, nice aroma. Perfect for a quiet moment.",
+    "Teaware too? Very thoughtful, thanks!"
+   ],
+   "liked": [
+    "Got the tea. Let's brew a pot and chat sometime."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm not into tea. Give it to someone who is."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea! It smells lovely, I'll have a cup!",
+    "Good tea! Brew a pot, I'll sip with you."
+   ],
+   "liked": [
+    "Tea, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea, huh. Just put it over there."
+   ],
+   "disliked": [
+    "I'm not much for tea. Give it to someone else."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Clears the head, perfect for the march.",
+    "Smooth tea. Brew a pot and sip slowly, nice."
+   ],
+   "liked": [
+    "Good tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea, huh. Just leave it there. Thanks."
+   ],
+   "disliked": [
+    "Tea's not really my thing. Sorry, keep it."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat.",
+    "Nice set, I'll remember your kindness."
+   ],
+   "liked": [
+    "Nice tea, a sip now and then is relaxing."
+   ],
+   "neutral": [
+    "Hm, I'll take the tea, thanks."
+   ],
+   "disliked": [
+    "I'm not fussy about tea, give it to someone else."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! I love this aroma. Let's brew some!",
+    "Good tea and gear. Perfect for a break. Thanks!"
+   ],
+   "liked": [
+    "Thanks for the tea. I'll savor it when I can."
+   ],
+   "neutral": [
+    "Tea, got it. Thanks."
+   ],
+   "disliked": [
+    "I rarely drink tea. Keep it, thanks."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I'll brew a pot right now.",
+    "Nice aroma. Perfect for a long, dull day."
+   ],
+   "liked": [
+    "Tea, thoughtful. I'll sip it slowly."
+   ],
+   "neutral": [
+    "Thanks for the tea."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, but thanks."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Clear tea helps against the humid mountain air.",
+    "This tea is fresh and light. Thanks, it'll help my tired legs."
+   ],
+   "liked": [
+    "Nice tea. I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Tea received. Thanks."
+   ],
+   "disliked": [
+    "I'm not fussy about tea. Keep it for yourself."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice tea! Just what I need to stay sharp.",
+    "Lovely tea set, let's brew some together next time!"
+   ],
+   "liked": [
+    "Got the tea, I'll brew some when I have time, thanks."
+   ],
+   "neutral": [
+    "Tea, just leave it there, thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea, give it to someone who likes it."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Just what this old throat needs.",
+    "Good tea deserves slow sipping. I appreciate it."
+   ],
+   "liked": [
+    "Nice tea. Thanks, I'll keep it."
+   ],
+   "neutral": [
+    "Tea received. I'll brew it when free."
+   ],
+   "disliked": [
+    "I prefer plain tea. This one isn't for me."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! I'm parched, brew a strong pot now!",
+    "Good tea! That perked me right up!"
+   ],
+   "liked": [
+    "Tea, not bad. Smoother than what I usually drink."
+   ],
+   "neutral": [
+    "Tea received, thanks. I'll brew it sometime."
+   ],
+   "disliked": [
+    "I don't really like this tea. Thanks anyway."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! I'll brew a pot right now.",
+    "Nice set too, I really appreciate the touch!"
+   ],
+   "liked": [
+    "Tea, thanks. I'll brew some when I get a break."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Give it to someone who knows it."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! One pot and I'm fully awake!",
+    "Such lovely aroma, I'll savor every sip!"
+   ],
+   "liked": [
+    "Tea received, let's brew it together when free."
+   ],
+   "neutral": [
+    "I've got the tea, thanks for the gesture."
+   ],
+   "disliked": [
+    "I'm not used to tea, please give it to someone else."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Excellent tea! I'll brew a pot and savor it.",
+    "Such a clear fragrance suits me. Thank you."
+   ],
+   "liked": [
+    "Tea, how thoughtful. I'll accept it."
+   ],
+   "neutral": [
+    "Thank you. Leave the tea over there."
+   ],
+   "disliked": [
+    "I don't drink much tea. Share it with others."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Exactly what I need for late nights!",
+    "Tea set too, I'll remember this kindness!"
+   ],
+   "liked": [
+    "Tea received, I'll brew a pot another day."
+   ],
+   "neutral": [
+    "Tea, just set it down. I'll brew it when free."
+   ],
+   "disliked": [
+    "I often forget to drink tea. Keep it yourself."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I needed.",
+    "Nice set too. You know me well!"
+   ],
+   "liked": [
+    "Tea. Nice, I'll brew some when free."
+   ],
+   "neutral": [
+    "I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "I just gulp tea down, keep the good stuff."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely tea! I'll savor it in a quiet moment!",
+    "Nice set too, thank you, I really like it!"
+   ],
+   "liked": [
+    "Nice tea, thanks, I'll brew some when I have time."
+   ],
+   "neutral": [
+    "Alright, put the tea on the table."
+   ],
+   "disliked": [
+    "Too mild for my taste, I'll pass on this one."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I love it, smells lovely!",
+    "Nice set. Perfect for a pot!"
+   ],
+   "liked": [
+    "Hm, nice tea. I'll sip it slowly."
+   ],
+   "neutral": [
+    "Tea, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea. Keep it yourself."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? I'll brew some tonight, nice!",
+    "Lovely aroma, though I'm too rough to savor it!"
+   ],
+   "liked": [
+    "Nice tea, I'll brew it when I have time."
+   ],
+   "neutral": [
+    "Tea, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm not used to tea, but thanks for the thought."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! I was just looking for good tea, perfect!",
+    "Good tea calms the mind, thank you so much!"
+   ],
+   "liked": [
+    "Tea, nice. I'll enjoy it properly."
+   ],
+   "neutral": [
+    "I've got the tea, thanks."
+   ],
+   "disliked": [
+    "Tea... I don't drink much, but I appreciate it."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! At my age, I rarely go without it.",
+    "I'll brew this myself, you chose well!"
+   ],
+   "liked": [
+    "Nice tea, good with some quiet reading."
+   ],
+   "neutral": [
+    "Thanks for the tea."
+   ],
+   "disliked": [
+    "I've got plenty of tea, pass this on."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I need to wake up!",
+    "Smooth tea. Let's brew a pot and chat!"
+   ],
+   "liked": [
+    "Decent tea, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "Tea... I'm not fussy about it. Keep it yourself."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? That bland stuff isn't for me, take it away!",
+    "Tea sets look too fussy, keep them yourself!"
+   ],
+   "liked": [
+    "Tea, just set it down, I'll have a sip sometimes."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "Tea's too mild for me, you keep it."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea? It smells great! I was craving a change!",
+    "This tea's good, it'll wake me right up!"
+   ],
+   "liked": [
+    "Tea, sure. I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Tea. Just leave it there, thanks."
+   ],
+   "disliked": [
+    "I'm not a tea person. Give it to someone else."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Brew a pot, I need a lift.",
+    "Fresh tea, my favorite, thanks for bringing it."
+   ],
+   "liked": [
+    "Tea, thanks for the thought, I'll sip it slowly."
+   ],
+   "neutral": [
+    "Got the tea, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I'm not much for tea, thanks, but take it back."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat.",
+    "Lovely tea set, you chose it with care. I love it."
+   ],
+   "liked": [
+    "Tea, perfect for my afternoons. Thanks."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I don't drink much tea. I appreciate it, though."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Tea! Perfect, I've talked too much already.",
+    "Good tea! Let's brew a pot and chat slowly."
+   ],
+   "liked": [
+    "Nice tea. Makes my mouth even sharper, haha."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "The tea's too mild for me. Keep it, thanks."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "My favorite tea! Brew a pot now!",
+    "Good tea. It helps me think through the situation."
+   ],
+   "liked": [
+    "Nice tea, I appreciate your thoughtfulness."
+   ],
+   "neutral": [
+    "I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "This tea is a bit weak, I prefer my usual."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot and chat.",
+    "Clean fragrance, just my taste. Thanks!"
+   ],
+   "liked": [
+    "Tea, nice. Thanks."
+   ],
+   "neutral": [
+    "Tea. Got it."
+   ],
+   "disliked": [
+    "I'm not used to tea, but thank you."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for clearing my mind.",
+    "Nice set too, I must brew a proper pot!"
+   ],
+   "liked": [
+    "Tea, thanks! It'll go well with my paperwork."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I mostly drink plain water, keep the tea."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! I needed something to wake me up.",
+    "Tea! I love it, I'll brew some now!"
+   ],
+   "liked": [
+    "Tea, thanks. Let's sit down and have some."
+   ],
+   "neutral": [
+    "Alright, I'll take the tea. Thanks."
+   ],
+   "disliked": [
+    "Tea... I already stammer, so tea won't help. Thanks."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine tea! Just what I needed.",
+    "Smooth tea. Let's brew a pot and talk."
+   ],
+   "liked": [
+    "Got the tea. I'll brew it when I can."
+   ],
+   "neutral": [
+    "Tea received. Thank you."
+   ],
+   "disliked": [
+    "I'm not picky about tea. Keep it."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Perfect for a break, thanks.",
+    "This tea smells lovely, I'll brew a pot!"
+   ],
+   "liked": [
+    "Got the tea, I'll brew some when free."
+   ],
+   "neutral": [
+    "Right, I'll take the tea, thanks."
+   ],
+   "disliked": [
+    "I'm not fussy about tea, keep it yourself."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good tea! Its fragrance is my favorite.",
+    "Fine teaware too, I'll brew a pot slowly."
+   ],
+   "liked": [
+    "Thanks for the tea, I'll keep it."
+   ],
+   "neutral": [
+    "Leave the tea there, I'll brew it later."
+   ],
+   "disliked": [
+    "I usually drink plain water, keep this."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice tea! Let's brew a pot right now!",
+    "Perfect timing, I could use a pick-me-up!"
+   ],
+   "liked": [
+    "Thanks for the tea, let's brew it together someday."
+   ],
+   "neutral": [
+    "Tea received, thank you."
+   ],
+   "disliked": [
+    "I don't really brew tea, but I appreciate it."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Good tea! Just what I needed for a break, thank you!",
+    "This smells lovely. Tea and documents, perfect."
+   ],
+   "liked": [
+    "Good, I'll brew some when I have a free moment."
+   ],
+   "neutral": [
+    "Thanks, I'll set the tea things aside."
+   ],
+   "disliked": [
+    "Tea... I've had enough today. Maybe another time."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea! Smells nice, I'm thirsty.",
+    "Brew a pot, that's a warm gesture!"
+   ],
+   "liked": [
+    "Tea leaves received, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Tea, just leave it there for now."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, keep it."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Tea! Perfect for keeping my mouth sharp.",
+    "Great timing, my throat was dry from all the talking!"
+   ],
+   "liked": [
+    "Nice tea, thanks, I'll savor it slowly."
+   ],
+   "neutral": [
+    "Tea, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "This tea is too light for me, give it to someone else."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Great tea! Brew a pot, I'll sip slowly.",
+    "Lovely aroma, you really thought of me!"
+   ],
+   "liked": [
+    "Nice tea, thanks for choosing it."
+   ],
+   "neutral": [
+    "Tea, just put it over there."
+   ],
+   "disliked": [
+    "I'm not much for tea, pass it to someone else."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Lovely tea! I enjoy serving guests the most.",
+    "Such fine tea set, perfect for my brew."
+   ],
+   "liked": [
+    "Tea, thank you, I'll brew some for you sometime."
+   ],
+   "neutral": [
+    "Thanks for the tea, I'll take it."
+   ],
+   "disliked": [
+    "I don't drink much tea, I'll keep it for guests."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Good tea! Let's brew a pot right now!",
+    "I love these tea things. Let's chat over tea next time!"
+   ],
+   "liked": [
+    "Decent tea leaves. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Leave it there, I'll brew it when I have time."
+   ],
+   "disliked": [
+    "I don't fuss over tea. Keep it yourself."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Tea? Makes me weak, take it to the scholars!",
+    "I don't like those bland drinks, take it away!"
+   ],
+   "liked": [
+    "Tea, I can manage a cup now and then, thanks."
+   ],
+   "neutral": [
+    "Tea received, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a tea drinker, but thanks."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Perfect timing, I was just craving tea!",
+    "Great tea! I'll brew a pot once I finish up."
+   ],
+   "liked": [
+    "Tea, nice. Now I can sip while I sign papers."
+   ],
+   "neutral": [
+    "Got the tea. Thanks."
+   ],
+   "disliked": [
+    "I only drink tea when I have time, so I'll set it aside."
+   ]
+  }
+ }
+}

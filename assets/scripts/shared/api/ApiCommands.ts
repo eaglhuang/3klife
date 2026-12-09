@@ -20,6 +20,7 @@ export interface ApiCommandMeta {
 /** 共通命令表 */
 export const API_COMMANDS = Object.freeze({
     'wallet.spend': { kind: 'cmd', revGuard: false },
+    'wallet.earn': { kind: 'cmd', revGuard: false },
     'wallet.balance': { kind: 'query', revGuard: false },
     'item.grant': { kind: 'cmd', revGuard: false },
     'item.consume': { kind: 'cmd', revGuard: false },
@@ -30,6 +31,10 @@ export const API_COMMANDS = Object.freeze({
     'item.count': { kind: 'query', revGuard: false },
     'item.list': { kind: 'query', revGuard: false },
     'item.ledger': { kind: 'query', revGuard: false },
+    'shop.sell': { kind: 'cmd', revGuard: false },
+    'shop.sell.prices': { kind: 'query', revGuard: false },
+    'market.list.sell': { kind: 'cmd', revGuard: false },
+    'market.list.query': { kind: 'query', revGuard: false },
     'reward.roll': { kind: 'cmd', revGuard: false },
     'reward.claim': { kind: 'cmd', revGuard: false },
     'reward.pools': { kind: 'query', revGuard: false },
@@ -44,6 +49,7 @@ export const API_COMMANDS = Object.freeze({
     'story.flags': { kind: 'query', revGuard: false },
     'save.load': { kind: 'query', revGuard: false },
     'save.rev': { kind: 'query', revGuard: false },
+    'save.pull': { kind: 'query', revGuard: false },
     'save.commit': { kind: 'cmd', revGuard: true },
     'save.full': { kind: 'cmd', revGuard: false },
     // 分域存檔（學府修業 domain=academy；A0 PROG-2-9215）：寫入由權威端驗證結構、補入學時鐘後落盤
@@ -66,6 +72,17 @@ export const API_COMMANDS = Object.freeze({
     // 家族（配偶納入名冊；只送意圖，名冊與上限由權威端判定；PROG-2-9582）
     'family.enrollSpouse': { kind: 'cmd', revGuard: false },
     'family.matchmakerOffer': { kind: 'query', revGuard: false },
+    // 買賣商店（商店 base 書 §11；本機最小版：無輪替、折扣、賣出）
+    'shop.list': { kind: 'query', revGuard: false },
+    'shop.shelf': { kind: 'query', revGuard: false },
+    'shop.quote': { kind: 'query', revGuard: false },
+    'shop.buy': { kind: 'cmd', revGuard: false },
+    // 收藏／圖鑑（COL；神秘圖鑑書 §6.1，本機最小版：無 collection.sync）
+    'collection.list': { kind: 'query', revGuard: false },
+    'collection.get': { kind: 'query', revGuard: false },
+    'collection.stats': { kind: 'query', revGuard: false },
+    'collection.unlock': { kind: 'cmd', revGuard: false },
+    'collection.claim': { kind: 'cmd', revGuard: false },
     // 子嗣成長（親子好感、小名碎片、同窗好友；PROG-2-10058）：帳本只讀，寫入由權威端的成長事件結算入帳
     'family.childLedger': { kind: 'query', revGuard: false },
     // 子嗣成長事件（PROG-2-10059）：歲末排出的待決事件、玩家選擇後由權威端入帳（屬性、好感、銀兩、聲望、碎片、同窗好友）
@@ -125,6 +142,15 @@ export interface WalletSpendArgs {
     reason: string;
 }
 
+/** wallet.earn：入帳意圖（偶遇獎勵等系統來源）。amount 為正整數；此權威不接受入帳時回 WALLET_UNAVAILABLE */
+export type WalletEarnArgs = WalletSpendArgs;
+
+export interface WalletEarnResult {
+    currency: string;
+    earned: number;
+    balance: number;
+}
+
 export interface WalletSpendResult {
     currency: string;
     spent: number;
@@ -149,6 +175,28 @@ export interface ItemGrantArgs extends ItemHolderArgs {
     qty: number;
     source: string;
     sourceRef?: string;
+}
+
+/** shop.sell：雜貨鋪收購庫房成品換銀兩（PROG-2-10823）。單價由權威端查收購表，客戶端只送物品與數量 */
+export interface ShopSellArgs {
+    itemId: string;
+    qty: number;
+}
+
+export interface ShopSellResult {
+    itemId: string;
+    sold: number;
+    /** 賣完後庫房剩餘數量 */
+    count: number;
+    silver: number;
+    /** 入帳後的銀兩餘額 */
+    balance: number;
+}
+
+/** shop.sell.prices：收購表今日單價與行情分級（PROG-2-10834 行情接線）；單價由權威端算，客戶端只顯示 */
+export interface ShopSellPricesResult {
+    currency: string;
+    prices: { itemId: string; unitSilver: number; band: 'high' | 'low' | 'normal' }[];
 }
 
 export interface ItemGrantResult {
@@ -469,6 +517,14 @@ export interface SaveLoadResult {
     snapshot: unknown | null;
     hash: string | null;
     recoveredFromBackup: boolean;
+}
+
+/** save.pull：衝突（E011／409）後拉取權威端最新存檔；對應連線版的 POST /sync/pull */
+export interface SavePullResult {
+    /** null 代表權威端還沒有存檔 */
+    snapshot: unknown | null;
+    /** 權威端目前存檔的錨點雜湊；下一次 save.commit 的 baseHash 以它為準。沒有存檔為 null */
+    anchorHash: string | null;
 }
 
 export interface SaveRevResult {

@@ -1,6 +1,6 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-07
+> 生成日期: 2026-12-08
 > 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
@@ -270,3 +270,6 @@
 | `doc_spec_1588` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s5-multiplier.md | 學府P2機制數值草稿（12/07） — 五、幹勁乘算（P3） |
 | `doc_spec_1589` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s6-lineage.md | 學府P2機制數值草稿（12/07） — 六、傳承因子三層（P2，屬傳承專家範圍） |
 | `doc_spec_1590` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/tail.md | 學府P2機制數值草稿（12/07） — 文末：本次未做 |
+| `doc_spec_1591` | docs/遊戲規格文件/系統規格書/Q版生活技能擴充企劃書.md | Q版生活技能擴充企劃書（草案） |
+| `doc_spec_1592` | docs/遊戲規格文件/系統規格書/生活經濟實作對照_1207.md | 生活經濟實作對照表（1207） |
+| `doc_spec_1593` | docs/遊戲規格文件/系統規格書/生活線硬寫字串清單_1207.md | 生活線硬寫字串清單（1207） |

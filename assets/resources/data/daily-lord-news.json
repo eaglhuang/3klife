@@ -1,0 +1,60 @@
+{
+  "schema": "daily-lord-news.v1",
+  "_comment": "三國日報「主公小事」句庫（PROG-2-11408）。從本季玩家做過次數最多的一件事，寫成「行為，眾人議論」兩句白話。{n} 為本季次數。四語系；數值與句子 PM 暫定。",
+  "character": {
+    "zh-TW": "城中",
+    "zh-CN": "城中",
+    "en": "The city",
+    "ja": "城中"
+  },
+  "emotion": {
+    "zh-TW": "議論",
+    "zh-CN": "议论",
+    "en": "Gossip",
+    "ja": "噂"
+  },
+  "deeds": {
+    "gift": {
+      "act": {
+        "zh-TW": "主公這季送了{n}次禮",
+        "zh-CN": "主公这季送了{n}次礼",
+        "en": "The lord gave gifts {n} times this season",
+        "ja": "主君は今季{n}回贈り物をした"
+      },
+      "talk": {
+        "zh-TW": "城裡都說主公大方",
+        "zh-CN": "城里都说主公大方",
+        "en": "the city says the lord is generous",
+        "ja": "城中では気前がいいと評判"
+      }
+    },
+    "prison": {
+      "act": {
+        "zh-TW": "主公這季去探望牢裡的人{n}次",
+        "zh-CN": "主公这季去探望牢里的人{n}次",
+        "en": "The lord visited prisoners {n} times this season",
+        "ja": "主君は今季、牢の者を{n}回見舞った"
+      },
+      "talk": {
+        "zh-TW": "獄卒都記住了主公的臉",
+        "zh-CN": "狱卒都记住了主公的脸",
+        "en": "the jailers now know his face",
+        "ja": "獄卒もお顔を覚えた"
+      }
+    },
+    "practice": {
+      "act": {
+        "zh-TW": "主公這季練了{n}次本事",
+        "zh-CN": "主公这季练了{n}次本事",
+        "en": "The lord practiced his skills {n} times this season",
+        "ja": "主君は今季{n}回技を磨いた"
+      },
+      "talk": {
+        "zh-TW": "府裡的老師傅說進步不少",
+        "zh-CN": "府里的老师傅说进步不少",
+        "en": "the old masters say he has improved",
+        "ja": "府中の師匠たちも腕が上がったと感心している"
+      }
+    }
+  }
+}
