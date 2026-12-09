@@ -10,6 +10,9 @@
  */
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
+import generalsRaw from '../assets/resources/data/generals.json';
+import { childBaseStat } from '../assets/scripts/core/systems/BreedingSystem';
+import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLegacyBonus';
 import { ACADEMY_GROWTH_RULES, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_TUNING, createAcademySnapshot, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { stationAcademyCourses, type AcademyCourseStation } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
@@ -29,7 +32,43 @@ export const SIM36_BOND_ARMS: readonly number[] = [0, 40];
 export type Sim36Strategy = 'rainbow' | 'specialty' | 'rest-often' | 'random';
 export const SIM36_STRATEGIES: readonly Sim36Strategy[] = ['rainbow', 'specialty', 'rest-often', 'random'];
 const SIM36_MENTOR_IDS: readonly string[] = ['xun-yu', 'guo-jia', 'chen-qun'];
-const SIM36_INITIAL_STATS = { str: 30, lea: 30, int: 30, pol: 30, cha: 30 };
+/** 開局五維：8 組子嗣初始值，依 BreedingSystem.createChild 公式（雙親平均 × EP、EP 加成）抽樣，總和 p10/p50/p90 ≈ 238/267/307 */
+const SIM36_CHILD_STARTS: readonly Record<AcademyStatKey, number>[] = [
+    { str: 36, lea: 30, int: 49, pol: 55, cha: 68 },
+    { str: 76, lea: 66, int: 57, pol: 32, cha: 54 },
+    { str: 33, lea: 42, int: 66, pol: 67, cha: 50 },
+    { str: 53, lea: 39, int: 55, pol: 39, cha: 52 },
+    { str: 47, lea: 54, int: 68, pol: 67, cha: 71 },
+    { str: 72, lea: 74, int: 83, pol: 62, cha: 67 },
+    { str: 62, lea: 66, int: 50, pol: 49, cha: 60 },
+    { str: 48, lea: 49, int: 61, pol: 57, cha: 52 },
+];
+/** 256 組子嗣開局：與 SIM36_CHILD_STARTS 同一公式（createChild：雙親平均 × EP、EP 加成），固定種子，供中位數斷言用 */
+function sim36CalibrationStarts(): Record<AcademyStatKey, number>[] {
+    const raw = generalsRaw as unknown as { generals?: { stats?: Record<string, number> }[] } | { stats?: Record<string, number> }[];
+    const arr = (Array.isArray(raw) ? raw : raw.generals ?? []) as { stats?: Record<string, number>; [k: string]: unknown }[];
+    const keys = ['str', 'lea', 'int', 'pol', 'cha'] as const;
+    const pool = arr.map((g) => keys.map((k) => (typeof g.stats?.[k] === 'number' ? g.stats![k] : (g[k] as number)))).filter((r) => r.every((v) => typeof v === 'number'));
+    let st = 987654321;
+    const rnd = (): number => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x80000000; };
+    const out: Record<AcademyStatKey, number>[] = [];
+    for (let i = 0; i < 256; i++) {
+        const f = pool[Math.floor(rnd() * pool.length)];
+        const m = pool[Math.floor(rnd() * pool.length)];
+        const ep = 50 + rnd() * 50;
+        const row = {} as Record<AcademyStatKey, number>;
+        keys.forEach((k, idx) => {
+            const base = childBaseStat(f[idx], m[idx], ep);
+            row[k] = applyEpBonus(base, Math.round(rollEpBonus(ep, rnd)));
+        });
+        out.push(row);
+    }
+    return out;
+}
+
+function sim36StartFor(seed: string): Record<AcademyStatKey, number> {
+    return SIM36_CHILD_STARTS[SIM36_SEEDS.indexOf(seed)];
+}
 /** 單局步數上限（36 回合 × 結算確認 × 互動 × 打斷，寬鬆上限防卡死） */
 const SIM36_MAX_STEPS = 600;
 
@@ -86,10 +125,10 @@ function mulberryFor(seed: string): () => number {
     };
 }
 
-function enrollSim36(seed: string, bond: number): AcademyStateSnapshot {
+function enrollSim36(seed: string, bond: number, startStats: Record<AcademyStatKey, number>): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-sim36', childId: 'child-sim36', academyId: AcademyId.YINGCHUAN,
-        admissionTurn: 1, initialStats: { ...SIM36_INITIAL_STATS }, controlMode: AcademyControlMode.MANUAL,
+        admissionTurn: 1, initialStats: { ...startStats }, controlMode: AcademyControlMode.MANUAL,
     }, YINGCHUAN_GIMMICK);
     const defs = SIM36_MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
     return assignYingchuanMentors(base, defs);
@@ -134,9 +173,9 @@ function chooseAction(
 }
 
 /** 跑完一局；任何引擎例外直接拋出（視為崩潰） */
-export function runSim36(seed: string, bond: number, strategy: Sim36Strategy): Sim36RunResult {
+export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number> = sim36StartFor(seed)): Sim36RunResult {
     const rand = mulberryFor(`${seed}|${bond}|${strategy}`);
-    let s = enrollSim36(seed, bond);
+    let s = enrollSim36(seed, bond, startStats);
     const initialStats = statsCopy(s.stats);
     const r: Sim36RunResult = {
         seed, bond, strategy, graduated: false, steps: 0, initialStats, finalStats: initialStats,
@@ -295,6 +334,30 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
     suite.test('彩圈預測與結算一致：站位有彩圈且未失敗，結算必亮彩圈', () => {
         for (const r of allRuns()) {
             assert.equals(0, r.rainbowMismatch, `${r.seed}/${r.bond}/${r.strategy} 彩圈預測不一致`);
+        }
+    });
+
+    suite.test('彩圈時機（PM 12/09）：一般玩法（練專長）第 6 回合前至少亮 1 次，好感 0 與 40 開局都檢查', () => {
+        for (const r of allRuns().filter((x) => x.strategy === 'specialty')) {
+            assert.isTrue(r.firstRainbowTurn !== null && r.firstRainbowTurn <= 5, `${r.seed}/${r.bond} 第 ${r.firstRainbowTurn} 回合才首次彩圈`);
+        }
+    });
+
+    suite.test('彩圈次數（PM 12/09）：一般玩法（練專長）整局 6～10 次', () => {
+        for (const r of allRuns().filter((x) => x.strategy === 'specialty')) {
+            assert.isTrue(r.rainbowTrains >= 6 && r.rainbowTrains <= 10, `${r.seed}/${r.bond} 整局彩圈 ${r.rainbowTrains} 次`);
+        }
+    });
+
+    suite.test('彩圈次數（PM 12/09）：256 組子嗣開局、每組（好感）中位數：常休息 ≥4、隨便練 ≥3', () => {
+        const starts = sim36CalibrationStarts();
+        const floor: Record<'rest-often' | 'random', number> = { 'rest-often': 4, random: 3 };
+        for (const bond of SIM36_BOND_ARMS) {
+            for (const strategy of ['rest-often', 'random'] as const) {
+                const counts = starts.map((s, i) => runSim36(`calib-${i}`, bond, strategy, s).rainbowTrains).sort((a, b) => a - b);
+                const median = (counts[127] + counts[128]) / 2;
+                assert.isTrue(median >= floor[strategy], `${strategy}/${bond} 彩圈次數中位數 ${median}`);
+            }
         }
     });
 

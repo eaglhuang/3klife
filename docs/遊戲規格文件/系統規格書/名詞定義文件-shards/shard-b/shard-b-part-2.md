@@ -24,7 +24,7 @@
 | 血統種子 | Bloodline_Seed | 名將池提供的角色本體價值，代表可上陣、可培育、可繁衍的入口 |
 | 培育深度 | Nurture_Depth | 支援卡池提供的培育上限、事件密度與成長體驗價值 |
 | 女性名將定位 | Female_Role_Type | 女性名將在名將池中的定位標籤，區分戰鬥型與輔助型，但不拆出名將池 |
-| 鑽石召喚 | LOCAL_GACHA_PULL | 消耗鑽石（gems）進行的轉蛋操作，費用 100 鑽/抽，支援單抽/十連 |
+| 鑽石召喚 | LOCAL_GACHA_PULL | 消耗鑽石（gems）進行的轉蛋操作，費用單抽 150 鑽、十連 1500 鑽（12/09 使用者裁定），支援單抽/十連 |
 | 黃金召喚 | LOCAL_GOLD_SUMMON | 消耗黃金（gold）進行的轉蛋操作，費用 500 金/抽，僅支援單抽 |
 | 召喚券召喚 | LOCAL_TICKET_SUMMON | 消耗召喚券（tickets）進行的轉蛋操作，費用 1 券/抽，僅支援單抽 |
 | 召喚批次 | GachaDrawRecord | 單次點擊召喚所產生的 ActionRecord Payload 快照，含時間戳記（Unix ms）、消耗資源、poolId、drawCount 與抽中武將清單（results） |

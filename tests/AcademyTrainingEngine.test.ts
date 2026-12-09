@@ -161,7 +161,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('STRENGTH', state.midtermPolicy);
         assert.equals(ACADEMY_GENERIC_RITE_OPTIONS[0], state.learnedTactics[0]);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        const milestones = ['訓練失敗', '學府事件', '期中達標', '期中未達標'];
+        const milestones = ['訓練失敗', '學府事件', '期中達標', '期中未達標', '天賦覺醒'];
         assert.equals('期中考評,弱冠加冠禮,大考結業', state.chronicles.map((c) => c.title).filter((t) => milestones.indexOf(t) < 0).join(','));
     });
 
@@ -395,13 +395,13 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(gainHigh > gainLow);
     });
 
-    suite.test('第 12 回合期中達標（五維合計 ≥ 120）：各項 +5、心情 +10，寫入「期中達標」', () => {
-        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 11, stats: { str: 60, lea: 60, int: 60, pol: 60, cha: 60 } };
+    suite.test('第 12 回合期中達標（五維合計 ≥ 500）：各項 +5、心情 +10，寫入「期中達標」', () => {
+        const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 11, stats: { str: 100, lea: 100, int: 100, pol: 100, cha: 100 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
         assert.equals(1, next.chronicles.filter((c) => c.title === '期中達標').length);
         assert.equals(0, next.chronicles.filter((c) => c.title === '期中未達標').length);
-        assert.equals(65, next.stats.str);
+        assert.equals(105, next.stats.str);
         assert.equals((rich.mood as number) + 8 + 10, next.mood);
     });
 
@@ -500,11 +500,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(36, [0, 1, 2, 3]));
     });
 
-    suite.test('期中達標門檻（midtermGoalMet）：五維合計 119 未達、120 達標；門檻取自規則表', () => {
-        assert.equals(120, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isFalse(midtermGoalMet({ str: 24, lea: 24, int: 24, pol: 24, cha: 23 }));
-        assert.isTrue(midtermGoalMet({ str: 24, lea: 24, int: 24, pol: 24, cha: 24 }));
-        assert.isTrue(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 120 }));
+    suite.test('期中達標門檻（midtermGoalMet）：五維合計 499 未達、500 達標；門檻取自規則表', () => {
+        assert.equals(500, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isFalse(midtermGoalMet({ str: 100, lea: 100, int: 100, pol: 100, cha: 99 }));
+        assert.isTrue(midtermGoalMet({ str: 100, lea: 100, int: 100, pol: 100, cha: 100 }));
+        assert.isTrue(midtermGoalMet({ str: 100, lea: 100, int: 100, pol: 100, cha: 100 }));
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
     });
 
@@ -554,8 +554,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
         assert.equals(0, counts[zeroId] ?? 0, '權重 0 的季事件不應被抽中');
         const heavy = counts[heavyId] ?? 0;
-        // 期望約 150 次（4 / (4 + 4×1)）；下限 100 只防止權重失效
-        assert.greaterOrEqual(100, heavy);
+        // 期望次數 = 300 × 4 /（4 + 其餘可抽件數×1）；池子擴充時依池大小計算下限，只防止權重失效
+        const others = pool.length - 2;
+        const expectedHeavy = (300 * 4) / (4 + others);
+        assert.greaterOrEqual(Math.floor(expectedHeavy * 0.6), heavy);
         for (const e of pool) {
             if (e.id === heavyId || e.id === zeroId) continue;
             assert.isTrue(heavy > (counts[e.id] ?? 0), `${e.id} 抽中 ${counts[e.id] ?? 0} 次，不應不低於高權重件的 ${heavy} 次`);
