@@ -23,6 +23,7 @@ import {
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf } from './AcademyGraduation';
+import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
 import {
     applyOuting,
     applyRecuperate,
@@ -417,9 +418,21 @@ function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecupe
     state.negativeStatuses = [...result.state.negativeStatuses];
     const payload = state.gimmickStatePayload as { negativeTraits?: unknown };
     if (Array.isArray(payload.negativeTraits)) payload.negativeTraits = [...result.state.negativeStatuses];
-    state.energy = clampEnergy(state.energy + result.energyGain, state.energyMax);
-    state.mood = clampMood(clampMood(state.mood) + result.moodDelta);
-    state.lastOutingEvent = { turn: state.currentTurn, titleKey: result.eventTitleKey, lineKey: result.eventLineKey };
+    let energyGain = result.energyGain;
+    let moodDelta = result.moodDelta;
+    let eventRecord: { turn: number; titleKey: string; lineKey: string; placeKey?: string } =
+        { turn: state.currentTurn, titleKey: result.eventTitleKey, lineKey: result.eventLineKey };
+    if (kind === 'OUTING') {
+        // 出遊事件依季節從 academy-outing-events.json 抽（確定性種子：根種子鍵＋回合）；數值改採事件本身的範圍
+        const rootKey = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
+        const pick = pickAcademyOutingEvent(rootKey, state.currentTurn, seasonIndexOf(state.currentTurn));
+        energyGain = pick.energyGain;
+        moodDelta = pick.moodDelta;
+        eventRecord = { turn: state.currentTurn, titleKey: pick.titleKey, lineKey: pick.lineKey, placeKey: pick.placeKey };
+    }
+    state.energy = clampEnergy(state.energy + energyGain, state.energyMax);
+    state.mood = clampMood(clampMood(state.mood) + moodDelta);
+    state.lastOutingEvent = eventRecord;
 }
 
 /** 單次訓練結算結果：resonance 供打斷點判定；mentor／fx 供畫面演出（PROG-2-10496／11258） */

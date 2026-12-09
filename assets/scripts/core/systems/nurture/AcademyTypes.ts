@@ -18,6 +18,7 @@ import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwake
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
+import type { AcademySummerCampState } from './AcademySummerCamp';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -177,6 +178,8 @@ export interface AcademyStateSnapshot {
     graduatedFactors?: AcademyFactorRecord[];
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
     goddessPrayer?: AcademyGoddessPrayerState;
+    /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
+    summerCamp?: AcademySummerCampState | null;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
