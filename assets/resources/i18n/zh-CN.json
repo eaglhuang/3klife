@@ -5246,5 +5246,21 @@
   "life.first_hint.step_2": "缺料就去杂货铺买点材料，练技能要用的。",
   "life.first_hint.step_3": "让武将去练技能，做出成品，成品才值钱哦。",
   "life.first_hint.step_4": "成品拿到市集挂单，换成钱，府库就有进账啦！",
-  "life.first_hint.skip": "略过"
+  "life.first_hint.skip": "略过",
+  "ui.academy.flow.settle.awaken": "天赋觉醒！主修{0}，学识点 +{1}，之后训练收益提高 {2}%",
+  "ui.academy.flow.guide.title": "{0}：{1}",
+  "ui.academy.flow.guide.ok": "知道了",
+  "ui.academy.flow.guide.skip": "跳过导览",
+  "academy.guide.welcome.title": "欢迎来到学府",
+  "academy.guide.welcome.body": "我是阿米，负责带你熟悉学府。接下来的每一回合，你都可以选择训练或休息。",
+  "academy.guide.train.title": "训练的方法",
+  "academy.guide.train.body": "选一门课点下去，就能练那一项能力。每次训练都会花掉一点精力。",
+  "academy.guide.energy.title": "精力不够了",
+  "academy.guide.energy.body": "精力越少，训练越容易失败。精力见底时选休息，就能把精力补回来。",
+  "academy.guide.mood.title": "心情也要顾",
+  "academy.guide.mood.body": "心情好，练起来效果比较好；心情差，效果会打折扣。觉得低落就多休息一下。",
+  "academy.guide.mentorGlow.title": "教官的默契",
+  "academy.guide.mentorGlow.body": "和教官感情够深，又让他站在擅长的那门课上时，训练会发出光芒，效果也会更好。",
+  "academy.guide.midterm.title": "第一次期中考",
+  "academy.guide.midterm.body": "走到第十二回合，学府会做一次期中考评，看看你这一年练得怎么样。"
 }

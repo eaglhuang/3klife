@@ -30,8 +30,16 @@ const IDENTITY_LOOKUP: AcademyChronicleTextLookup = (key) => key;
 const UNKNOWN_KEY = 'ui.academy.chronicle.unknown';
 const UNKNOWN_FALLBACK = '一項新學問';
 
-/** 屬性鍵（引擎用大寫 STR／LEA／INT／POL／CHA 寫進描述） */
-const STAT_TOKEN = /\b(STR|LEA|INT|POL|CHA)\b/g;
+/** 屬性鍵（引擎用大寫 STR／LEA／INT／POL／CHA 寫進描述；訓練失敗紀事帶小寫目標屬性） */
+const STAT_TOKEN = /\b(STR|LEA|INT|POL|CHA|str|lea|int|pol|cha)\b/g;
+/** 期中方針 id（選定方針 BALANCE）；名稱沿用打斷彈窗的語系鍵 */
+const MIDTERM_TOKEN = /\b(STRENGTH|BALANCE|NOURISH)\b/g;
+const MIDTERM_FALLBACK_ZH_TW: Readonly<Record<string, string>> = { STRENGTH: '強項深耕', BALANCE: '補強均衡', NOURISH: '養精蓄銳' };
+/** 大寫底線 id（戰法 TACA_01、物品 ITEM_xxx…）；交給 idName 換名，換不到就當未知 */
+const UPPER_ID_TOKEN = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
+
+/** 內部 id 的顯示名查詢（例如戰法庫）；查無回 undefined */
+export type AcademyChronicleIdName = (id: string) => string | undefined;
 /** 適性與地形鍵（cavalry、terrain:water 等） */
 const APT_TOKEN = /\b(terrain:(?:water|mountain|forest)|cavalry|infantry|archer|pikeman|navy|siege)\b/g;
 /** 生平印記 id */
@@ -54,10 +62,12 @@ function aptName(token: string, lookup: AcademyChronicleTextLookup): string {
 }
 
 /** 把描述或標題中的內部鍵名換成玩家可讀文字；無內部鍵時原樣回傳（去頭尾空白） */
-export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP): string {
+export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
     const unknown = textOf(lookup, UNKNOWN_KEY, UNKNOWN_FALLBACK);
     return text
         .replace(STAT_TOKEN, (token) => academyStatDisplayName(token.toLowerCase() as AcademyStatKey, lookup))
+        .replace(MIDTERM_TOKEN, (token) => textOf(lookup, `ui.academy.int.midterm.${token}.name`, MIDTERM_FALLBACK_ZH_TW[token]))
+        .replace(UPPER_ID_TOKEN, (token) => idName?.(token) ?? unknown)
         .replace(APT_TOKEN, (token) => aptName(token, lookup))
         .replace(MARK_TOKEN, (token) => careerMarkDisplayName(token, lookup))
         .replace(RAW_ID_TOKEN, unknown)
@@ -65,19 +75,19 @@ export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleText
 }
 
 /** 紀事的標題（引擎標題多為中文，這裡只清掉殘留鍵名） */
-export function chronicleTitleText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP): string {
-    return humanizeChronicleKeys(entry.title, lookup);
+export function chronicleTitleText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    return humanizeChronicleKeys(entry.title, lookup, idName);
 }
 
 /** 紀事的內文；沒有內文時回傳空字串 */
-export function chronicleDetailText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP): string {
-    return entry.description ? humanizeChronicleKeys(entry.description, lookup) : '';
+export function chronicleDetailText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    return entry.description ? humanizeChronicleKeys(entry.description, lookup, idName) : '';
 }
 
 /** 單行紀事：標題，有內文時接「：內文」 */
-export function chronicleLineText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP): string {
-    const title = chronicleTitleText(entry, lookup);
-    const detail = chronicleDetailText(entry, lookup);
+export function chronicleLineText(entry: Readonly<AcademyChronicleLike>, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP, idName?: AcademyChronicleIdName): string {
+    const title = chronicleTitleText(entry, lookup, idName);
+    const detail = chronicleDetailText(entry, lookup, idName);
     return detail ? `${title}：${detail}` : title;
 }
 

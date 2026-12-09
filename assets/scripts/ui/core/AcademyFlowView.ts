@@ -11,6 +11,8 @@ import { ACADEMY_ENERGY_MAX } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
+import { chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
 
 /** 校內事件的提示句語系鍵（ui.academy.school_event.*，PROG-2-11179） */
@@ -89,6 +91,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.settle.no_gain": "本回合五維沒有變化",
     "ui.academy.flow.settle.energy": "精力 {0} → {1}",
     "ui.academy.flow.settle.chronicle": "紀事：{0}（{1}）",
+    "ui.academy.flow.settle.awaken": "天賦覺醒！主修{0}，學識點 +{1}，之後訓練收益提高 {2}%",
     "ui.academy.flow.settle.recovered": "上次的結算尚未確認，已直接顯示結果",
     "ui.academy.flow.settle.warning": "偵測到異常中斷 {0} 次，請勿在結算時強制關閉",
     "ui.academy.flow.settle.confirm": "確認",
@@ -159,6 +162,9 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.season.SE_HERB_SHOP.title": "藥鋪抓藥",
     "ui.academy.flow.season.SE_HERB_SHOP.a": "跟老大夫認藥",
     "ui.academy.flow.season.SE_HERB_SHOP.b": "回舍歇息",
+    "ui.academy.flow.guide.title": "{0}：{1}",
+    "ui.academy.flow.guide.ok": "知道了",
+    "ui.academy.flow.guide.skip": "略過導覽",
     "ui.academy.flow.int.continue": "以預設選項繼續",
     "ui.academy.flow.graduated": "修業圓滿！結業結算已寫回武將。",
     "ui.academy.flow.lobby.resume_toast": "學府修業進行中，請回到學府繼續",
@@ -333,7 +339,9 @@ export interface AcademySettleSummary {
     gains: { key: AcademyStatKey; delta: number }[];
     energyBefore: number;
     energyAfter: number;
-    chronicles: { title: string; turn: number }[];
+    chronicles: { title: string; turn: number; description?: string }[];
+    /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
+    awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
     /** 上次結算沒按確認就離開（由 recover 帶回），直接顯示結果 */
     recovered: boolean;
     /** 異常中斷累計次數（達警告門檻才顯示） */
@@ -352,6 +360,10 @@ export interface SessionViewModel {
     pickedCards: readonly number[];
     /** 打斷彈窗已有獨立宿主（AcademyInterruptView）時，修業畫面的占位框不再顯示 */
     interruptHosted?: boolean;
+    /** 戰法顯示名（紀事裡的戰法 id 換名用）；查無回 undefined */
+    tacticName?: (tacticId: string) => string | undefined;
+    /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
+    guideStep?: Readonly<AcademyGuideStep> | null;
 }
 
 /** 打斷種類的名稱：文字 key 讀劇情資料（story-config.json 的 popup 標題），資料缺漏回空字串 */
@@ -386,14 +398,17 @@ function cardText(lookup: AcademyFlowTextLookup, card: EssayCard, picked: boolea
     return academyTextOf(lookup, `${K}yc.${picked ? 'card_picked' : 'card'}`, card.name, card.star, card.debatePower);
 }
 
-export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<AcademySettleSummary>): string {
+export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<AcademySettleSummary>, tacticName?: (tacticId: string) => string | undefined): string {
     const lines: string[] = [academyTextOf(lookup, `${K}settle.header`, settle.turn)];
     if (settle.recovered) lines.push(academyTextOf(lookup, `${K}settle.recovered`));
     const gains = settle.gains.filter((g) => g.delta > 0)
         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
-    for (const c of settle.chronicles.slice(0, 2)) lines.push(academyTextOf(lookup, `${K}settle.chronicle`, c.title, c.turn));
+    if (settle.awaken) {
+        lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
+    }
+    for (const c of settle.chronicles.slice(0, 2)) lines.push(academyTextOf(lookup, `${K}settle.chronicle`, chronicleLineText(c, lookup, tacticName), c.turn));
     if (settle.crashWarning > 0) lines.push(academyTextOf(lookup, `${K}settle.warning`, settle.crashWarning));
     return lines.join('\n');
 }
@@ -426,14 +441,14 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     texts.acSessMentors = g.mentors.length === 0
         ? t('sess.mentors_none')
         : t('sess.mentors', g.mentors.map((m) => t('sess.mentor_entry', m.name, m.bond, 100)).join('、'));
-    if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle);
+    if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle, vm.tacticName);
     else if (vm.mode === 'graduated') {
         const graduatedKey = academyGraduatedTextKey();
         texts.acSessLog = graduatedKey ? academyTextOf(lookup, graduatedKey) : '';
     }
     else if (blockedByGimmick) texts.acSessLog = t('sess.blocked');
     else texts.acSessLog = s.chronicles.length > 0
-        ? s.chronicles.slice(-2).map((c) => t('settle.chronicle', c.title, c.turn)).join('\n')
+        ? s.chronicles.slice(-2).map((c) => t('settle.chronicle', chronicleLineText(c, lookup, vm.tacticName), c.turn)).join('\n')
         : t('sess.log_empty');
 
     const actives: Record<string, boolean> = {
@@ -522,5 +537,22 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
+    // 阿米導覽（PROG-2-11350）：只在可操作的回合顯示；步驟文字走 academy.guide.* 語系鍵，缺語系退回資料檔的繁中
+    const guide = idle ? vm.guideStep ?? null : null;
+    actives.acGuideBox = guide !== null;
+    actives.btnAcGuideOk = guide !== null;
+    actives.btnAcGuideSkip = guide !== null;
+    enabled.btnAcGuideOk = guide !== null;
+    enabled.btnAcGuideSkip = guide !== null;
+    texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
+    texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
+    texts.acGuideOkLabel = t('guide.ok');
+    texts.acGuideSkipLabel = t('guide.skip');
     return { texts, actives, enabled, fills };
+}
+
+/** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */
+function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
+    const localized = lookup(key);
+    return localized === key ? fallback : localized;
 }
