@@ -22,7 +22,7 @@ import {
 } from './AcademyCourseStation';
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
-import { academyGradeOf } from './AcademyGraduation';
+import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
 import {
     applyOuting,
@@ -741,7 +741,10 @@ function applyMidtermGoal(state: AcademyStateSnapshot): void {
     } else {
         state.energy = clampEnergy(state.energy + goal.missPenalty.energyDelta, state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + moodRules.midtermGoalMissDelta);
-        state.chronicles.push({ turn: state.currentTurn, title: '期中未達標', description: `五維合計未達 ${goal.fiveStatTotalAtLeast}，精力 ${goal.missPenalty.energyDelta}`, highlightScore: 0 });
+        // 不補考；結業評級分固定扣分（applyAcademyGraduation 讀 midtermMissed），此處只記旗標與紀錄
+        state.midtermMissed = true;
+        const deduction = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
+        state.chronicles.push({ turn: state.currentTurn, title: '期中未達標', description: `五維合計未達 ${goal.fiveStatTotalAtLeast}，精力 ${goal.missPenalty.energyDelta}，結業評級 −${deduction}`, highlightScore: 0 });
     }
 }
 
@@ -856,7 +859,7 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
     } else if (kind === 'GRADUATION') {
         gimmick?.onGraduate?.(state);
         if (state.graduatedCareerMark === undefined) {
-            const grade = academyGradeOf(state.stats);
+            const grade = academyGradeOf(state.stats, midtermMissRatingDeduction(state.midtermMissed));
             state.graduatedCareerMark = rollGraduationCareerMark({
                 academyId: state.academyId,
                 grade,
