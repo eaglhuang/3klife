@@ -13,6 +13,7 @@ import {
 } from '../assets/scripts/core/economy/GroceryShopModel';
 import { festivalOn, festivalSpecials, stockForSeason } from '../assets/scripts/core/economy/GroceryStock';
 import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
+import { itemDefOf } from '../assets/scripts/core/systems/ItemDef';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const readJson = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
@@ -55,6 +56,12 @@ export function createGroceryStockSuite(): TestSuite {
                 if (!item.seasons) continue;
                 assert.equals(item.seasons.includes(((s % 4) + 4) % 4), stock.includes(item.itemId));
             }
+        }
+    });
+
+    suite.test('grocery-shop.json 每個 itemId 都在品項表（ITEM_DEFS）裡', () => {
+        for (const item of cfg.items) {
+            assert.isTrue(itemDefOf(item.itemId) !== null, `品項表缺少 ${item.itemId}`);
         }
     });
 
