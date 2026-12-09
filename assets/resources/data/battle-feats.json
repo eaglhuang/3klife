@@ -1,6 +1,6 @@
 {
   "schema": "battle-feats.v1",
-  "doc": "每場小戰功目標（PROG-2-11204）：每組挑一項。不改勝負條件；賞銀只在打勝時發，同一關同一項每季限領一次。layout 為畫面比例（左上原點），改版面只改這裡。",
+  "doc": "每場小戰功目標（PROG-2-11204）：每組挑一項。不改勝負條件；賞銀只在打勝時發，同一關同一項每季限領一次。layout 為畫面比例（左上原點），改版面只改這裡。左欄由上到下：敵方預告條、部署提示、戰功標籤（小螢幕熱區 48px 也不壓到上面兩者）、展開清單。",
   "groups": ["feat-win", "feat-field", "feat-skill"],
   "feats": [
     { "id": "swift", "group": "feat-win", "rule": "winWithinTurns", "value": 12, "bundleId": "BUNDLE_BATTLE_FEAT_HARD", "silver": 40, "excludeKinds": ["defense"] },
@@ -13,8 +13,8 @@
     { "id": "deployMany", "group": "feat-skill", "rule": "deployCount", "value": 6, "bundleId": "BUNDLE_BATTLE_FEAT_EASY", "silver": 20 }
   ],
   "layout": {
-    "chip": { "x": 0.245, "y": 0.13, "width": 0.13, "height": 0.05 },
-    "panel": { "x": 0.305, "y": 0.31, "width": 0.28, "rowHeight": 0.055 },
+    "chip": { "x": 0.245, "y": 0.296, "width": 0.13, "height": 0.05 },
+    "panel": { "x": 0.305, "y": 0.475, "width": 0.28, "rowHeight": 0.055 },
     "openSeconds": 6
   }
 }

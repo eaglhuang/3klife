@@ -40,14 +40,14 @@ export const FEAT_CONFIG_PATH = 'data/battle-feats';
 export const FEAT_REWARD_SOURCE = 'battleFeat';
 
 const DEFAULT_LAYOUT: FeatLayout = {
-    chip: { x: 0.245, y: 0.13, width: 0.13, height: 0.05 },
-    panel: { x: 0.305, y: 0.31, width: 0.28, rowHeight: 0.055 },
+    chip: { x: 0.245, y: 0.296, width: 0.13, height: 0.05 },
+    panel: { x: 0.305, y: 0.475, width: 0.28, rowHeight: 0.055 },
     openSeconds: 6,
 };
 
 /** 左側虎符卡欄（設計稿寬 16%）與「尚未部署部隊」提示框，皆為畫面比例（左上原點，依 1920×1080 設計稿換算） */
 export const BATTLE_TALLY_COLUMN_RIGHT = 0.16;
-export const NEED_DEPLOY_HINT_ZONE: Readonly<RatioRect> = { left: 0.151, right: 0.318, top: 0.17, bottom: 0.215 };
+export const NEED_DEPLOY_HINT_ZONE: Readonly<RatioRect> = { left: 0.151, right: 0.318, top: 0.185, bottom: 0.23 };
 
 interface RatioRect { left: number; right: number; top: number; bottom: number }
 

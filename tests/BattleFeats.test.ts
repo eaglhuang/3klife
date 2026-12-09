@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
-    FEAT_REWARD_SOURCE, FeatTracker, featGrantKey, featLayoutZoneConflicts, parseFeatConfig, pickFeats, settleFeats, type FeatDef,
+    FEAT_REWARD_SOURCE, FeatTracker, featGrantKey, featLayoutZoneConflicts, NEED_DEPLOY_HINT_ZONE, parseFeatConfig, pickFeats, settleFeats, type FeatDef,
 } from '../assets/scripts/core/systems/BattleFeats';
 import { findBundle, normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
 import { BattleFeatsDirector } from '../assets/scripts/battle/views/BattleFeatsDirector';
@@ -102,6 +102,13 @@ export function createBattleFeatsSuite(): TestSuite {
         assert.lengthEquals(0, featLayoutZoneConflicts(config.layout, 3));
         const oldLayout = { ...config.layout, chip: { x: 0.22, y: 0.13, width: 0.13, height: 0.05 }, panel: { x: 0.22, y: 0.3, width: 0.28, rowHeight: 0.055 } };
         assert.isTrue(featLayoutZoneConflicts(oldLayout, 3).length > 0);
+    });
+
+    suite.test('戰功標籤讓位到部署提示下方；812x375 的 48px 熱區不往上壓、不壓到清單', () => {
+        const { chip, panel } = config.layout;
+        const half = Math.max(chip.height * 1080, 48 / (375 / 1080)) / 2 / 1080;
+        assert.isTrue(chip.y - half >= NEED_DEPLOY_HINT_ZONE.bottom, '熱區壓到部署提示');
+        assert.isTrue(panel.y - (4 * panel.rowHeight) / 2 >= chip.y + half, '清單壓到戰功標籤熱區');
     });
 
     suite.test('主將出陣的部署事件不算部署數與兵種數', () => {
