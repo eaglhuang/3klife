@@ -2,14 +2,15 @@
 /**
  * AcademySeasonEndViewModel — 期末加點畫面的 view-model（純資料，不依賴 cc，不接 UI）。
  *
- * 每一列的價格與可買判斷都直接沿用 purchaseTactic（AcademyGraduationPurchase.ts）的計價：
- * 累計計價 → 提示折扣 → 單季上限 → 扣點。本檔不自行重寫計價公式。
+ * 每一列的價格與可買判斷都直接沿用 purchaseTacticFromKnowledge（AcademyGraduationPurchase.ts）的計價：
+ * 累計計價 → 提示折扣 → 季折扣 → 單季上限 → 扣點（餘額讀 readKnowledgeLedger）。本檔不自行重寫計價公式。
  * 奧義（secretIds）不可用學識點買，列為 blockedReason='secret'、價格 0。
  * 已學會（learnedIds）列為 blockedReason='learned'、價格 0。
  * 計價異常（invalid-amount）只標記該列為 blockedReason='invalid'，不丟錯、不影響其他列。
  * 傳入的 ledger 不會被修改；rows 依傳入 candidates 的順序輸出，不排序。
  */
-import { purchaseTactic } from './AcademyGraduationPurchase';
+import { purchaseTacticFromKnowledge } from './AcademyGraduationPurchase';
+import { readKnowledgeLedger } from './AcademyKnowledgeLedger';
 import {
     ACADEMY_SKILL_POINT_CONFIG,
     type AcademySkillPointLedger,
@@ -21,9 +22,12 @@ export interface SeasonEndCandidate {
     readonly id: string;
     readonly tier: AcademySkillTier;
     readonly hintLevel: number;
+    /** 本季折扣百分比（選填，預設 0；由 AcademySkillBuyEntry 依主修屬性算出，實扣價共用 applySeasonDiscount）。 */
+    readonly seasonDiscountPct?: number;
 }
 
 export interface SeasonEndInput {
+    /** 學識點帳本；統一帳本（AcademyKnowledgeLedger）或舊三欄帳本皆可，內部一律經 readKnowledgeLedger 讀成統一帳本。 */
     readonly ledger: AcademySkillPointLedger;
     /** 本季已買的次數（同季所有戰法共用，驅動累計計價）。 */
     readonly purchasesThisSeason: number;
@@ -75,6 +79,7 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
     const secret = new Set<string>(input.secretIds);
     const learned = new Set<string>(input.learnedIds ?? []);
     const seasonCap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+    const ledger = readKnowledgeLedger(input.ledger);
 
     const rows: SeasonEndRow[] = input.candidates.map((candidate): SeasonEndRow => {
         if (secret.has(candidate.id)) {
@@ -83,10 +88,12 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
         if (learned.has(candidate.id)) {
             return { id: candidate.id, tier: candidate.tier, price: 0, affordable: false, blockedReason: 'learned' };
         }
-        const result = purchaseTactic(input.ledger, candidate.tier, {
+        // 只試算不入帳：以統一帳本跑一次購買判定，取得價格與可買原因，不採用回傳的新帳本。
+        const result = purchaseTacticFromKnowledge(ledger, candidate.id, candidate.tier, {
             purchasesThisSeason: input.purchasesThisSeason,
             spentThisSeason: input.spentThisSeason,
             hintLevel: candidate.hintLevel,
+            seasonDiscountPct: candidate.seasonDiscountPct,
         });
         if (result.ok) {
             return { id: candidate.id, tier: candidate.tier, price: result.price, affordable: true, blockedReason: 'none' };
@@ -105,7 +112,7 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
     });
 
     return {
-        balance: input.ledger.balance,
+        balance: ledger.balance,
         seasonCap,
         seasonSpent: input.spentThisSeason,
         seasonRemaining: Math.max(0, seasonCap - input.spentThisSeason),

@@ -10,6 +10,7 @@
  */
 
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
+import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
@@ -17,6 +18,9 @@ import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
+import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
+import type { AcademySummerCampState } from './AcademySummerCamp';
+import type { AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -39,6 +43,26 @@ export type AcademyStats = Record<AcademyStatKey, number>;
 export const ACADEMY_TOTAL_TURNS = 36;
 export const ACADEMY_STAT_CAP = 500;
 export const ACADEMY_STAT_TOTAL_CAP = 2000;
+
+export function academyStatTotal(stats: AcademyStats): number {
+    let total = 0;
+    for (const key of ACADEMY_STAT_KEYS) total += stats[key];
+    return total;
+}
+
+/** 五維硬天花板：單項 ≤500、總量 ≤2000（超出時從最後一項往前扣） */
+export function clampAcademyStats(stats: AcademyStats): AcademyStats {
+    const out = { ...stats };
+    for (const key of ACADEMY_STAT_KEYS) out[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(out[key])));
+    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
+    for (let i = ACADEMY_STAT_KEYS.length - 1; i >= 0 && excess > 0; i--) {
+        const key = ACADEMY_STAT_KEYS[i];
+        const cut = Math.min(out[key], excess);
+        out[key] -= cut;
+        excess -= cut;
+    }
+    return out;
+}
 export const ACADEMY_ENERGY_MAX = 100;
 export const ACADEMY_TACTIC_SLOTS = 3;
 export const ACADEMY_TRAIT_SLOTS = 2;
@@ -147,11 +171,13 @@ export interface AcademyStateSnapshot {
     /** 通用負面狀態（G15）；缺值時讀潁川舊欄位 gimmickStatePayload.negativeTraits */
     negativeStatuses?: string[];
     /** 最近一次出遊／療養的紀事文案 key，供畫面顯示（turn 為發生回合） */
-    lastOutingEvent?: { turn: number; titleKey: string; lineKey: string } | null;
+    lastOutingEvent?: { turn: number; titleKey: string; lineKey: string; placeKey?: string } | null;
     /** 校內事件的教官好感（導師 id → 好感）；學府本身沒有好感欄位，獨立保存（PROG-2-11179） */
     schoolMentorBond?: Record<string, number>;
-    /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
+    /** 【舊版唯讀，S13 起不再寫入】學識點舊帳本（PM 裁定 12/07 方案 A）；現行唯一來源是 knowledgeLedger，讀取走 readSnapshotKnowledgeLedger */
     academyPoints?: AcademySkillPointLedger;
+    /** S13：舊 academyPoints 已收斂進 knowledgeLedger（一次性遷移旗標）；true 之後學識點只認 knowledgeLedger，舊欄位唯讀不再讀取 */
+    academyPointsMigrated?: boolean;
     /** 入學時固定的師承提示候選戰法（支援卡 hintTactics，G07）；缺值為空，不補 */
     academyHintCandidates?: string[];
     /** 各戰法已獲得的師承提示次數（G07）；缺值為空，級數用 hintLevelFor */
@@ -174,6 +200,43 @@ export interface AcademyStateSnapshot {
     opportunitySkill?: AcademyOpportunitySkillState;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
+    /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
+    goddessPrayer?: AcademyGoddessPrayerState;
+    /** 本學年各維訓練次數累計（女神祈禱用；不像 seasonTrainByStat 每季歸零）；缺值為空，見 AcademyYearTally */
+    yearTrainByStat?: Partial<AcademyStats>;
+    /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
+    yearRingByStat?: Partial<AcademyStats>;
+    /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
+    summerCamp?: AcademySummerCampState | null;
+    /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
+    midtermMissed?: boolean;
+    /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
+    injury?: AcademyInjuryState;
+    /** 統一學識點帳本（買戰法與升學堂共用，AcademyKnowledgeLedger）；缺值讀為空帳本，見 readKnowledgeLedger */
+    knowledgeLedger?: AcademyKnowledgeLedger;
+    /** 教官師恩（結業時由各教官羈絆算出，影響道場傳承；缺值視為尚未結下師恩，見 AcademyMentorGratitude.ts，PROG-2-11462） */
+    mentorGratitude?: AcademyMentorGratitudeState;
+    /** 外出相遇候選武將 id（教官池／同學名冊）；缺值或空陣列＝外出不抽相遇（PROG-2-11471） */
+    outingEncounterCandidates?: string[];
+    /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
+    lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+}
+
+/** 外出相遇紀錄：好感增量已同步寫入 schoolMentorBond[generalId] */
+export interface AcademyOutingEncounterRecord {
+    turn: number;
+    generalId: string;
+    titleKey: string;
+    lineKey: string;
+    favorDelta: number;
+    newFavor: number;
+    bondCandidate: boolean;
+}
+
+/** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */
+export interface AcademyInjuryState {
+    readonly kind: 'none' | 'sprain';
+    readonly turnsLeft: number;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */

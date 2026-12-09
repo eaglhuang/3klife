@@ -499,7 +499,10 @@ export class BattleScenePanel extends Component {
         }
 
         // 日誌補充：標示回合切換
-        const phaseLabel = isPlayerTurn ? '玩家回合' : '等待中…';
-        this.appendLog(`【${phaseLabel}】`);
+        const phaseKey = isPlayerTurn ? 'battle.log.phase_player' : 'battle.log.phase_waiting';
+        const phaseFallback = isPlayerTurn ? '【玩家回合】' : '【等待中…】';
+        const phaseText = services().i18n.t(phaseKey);
+        const phaseLabel = phaseText && phaseText !== phaseKey ? phaseText : phaseFallback;
+        this.appendLog(phaseLabel);
     }
 }
