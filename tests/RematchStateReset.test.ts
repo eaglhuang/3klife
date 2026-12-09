@@ -34,6 +34,14 @@ export function createRematchStateResetSuite(): TestSuite {
         assert.isTrue(body.includes('this.generalCaptures = []'), '應清空被擒紀錄');
     });
 
+    suite.test('resetForRematch 清戰功（performance／specialActions／highlights）與奧義 cut-in，免費重打不經結算也不殘留', () => {
+        const body = methodBody(read(BRIDGE_REL), 'public resetForRematch(): void');
+        assert.isTrue(body.includes('this.specialActions.reset()'), '應清特殊行動追蹤');
+        assert.isTrue(body.includes('this.performance.reset()'), '應清戰功表現');
+        assert.isTrue(body.includes('this.highlights.reset()'), '應清戰報重點');
+        assert.isTrue(body.includes('this.ultCutin.resetBattle()'), '應重置奧義 cut-in 的一場一次狀態');
+    });
+
     suite.test('resetForRematch 指派新陣列、不就地清空（已交給 recordBattle 的紀錄不被改動）', () => {
         const body = methodBody(read(BRIDGE_REL), 'public resetForRematch(): void');
         assert.isFalse(/\.length\s*=\s*0/.test(body), '不可用 length = 0 就地清空');
