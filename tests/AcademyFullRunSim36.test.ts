@@ -367,14 +367,18 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         }
     });
 
-    suite.test('彩圈次數（PM 12/09）：256 組子嗣開局、每組（好感）中位數：常休息 ≥4、隨便練 ≥3', () => {
+    suite.test('彩圈次數（PM 12/09、12/10）：256 組子嗣開局、每組（好感）：常休息／隨便練中位數 ≥6，第 6 回合前至少 1 次的局佔 90% 以上（五維彩圈）', () => {
         const starts = sim36CalibrationStarts();
-        const floor: Record<'rest-often' | 'random', number> = { 'rest-often': 4, random: 3 };
+        const floor: Record<'rest-often' | 'random', number> = { 'rest-often': 6, random: 6 };
         for (const bond of SIM36_BOND_ARMS) {
             for (const strategy of ['rest-often', 'random'] as const) {
-                const counts = starts.map((s, i) => runSim36(`calib-${i}`, bond, strategy, s).rainbowTrains).sort((a, b) => a - b);
+                const runs = starts.map((s, i) => runSim36(`calib-${i}`, bond, strategy, s));
+                const counts = runs.map((r) => r.rainbowTrains).sort((a, b) => a - b);
                 const median = (counts[127] + counts[128]) / 2;
                 assert.isTrue(median >= floor[strategy], `${strategy}/${bond} 彩圈次數中位數 ${median}`);
+                assert.isTrue(counts[255] <= 10, `${strategy}/${bond} 彩圈最多 ${counts[255]} 次`);
+                const early = runs.filter((r) => r.firstRainbowTurn !== null && r.firstRainbowTurn <= 5).length;
+                assert.isTrue(early / runs.length >= 0.9, `${strategy}/${bond} 第 6 回合前有彩圈的局只有 ${early}/${runs.length}`);
             }
         }
     });

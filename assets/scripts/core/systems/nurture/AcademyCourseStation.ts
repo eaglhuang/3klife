@@ -96,9 +96,17 @@ interface AcademyCoursePlacementConfig {
     rainbowCapPct: number;
     /** 同一課程站亮過彩圈後，之後幾回合不再亮（0 = 不冷卻；PROG-2-11320） */
     rainbowCooldownTurns: number;
+    /** 任何一課亮過彩圈後，之後幾回合五課都不再亮（0 = 不限；PROG-2-11441，讓整局彩圈次數落在 6～10 次） */
+    rainbowGlobalCooldownTurns: number;
     firstRainbowResonance: boolean;
     specialtyByGeneralId: Record<string, string>;
     residentFillTo: number;
+    /** 駐院名師的起始好感（未寫入 courseResidentBonds 前的預設）；讓每一課一開始就有可亮彩圈的教官（PROG-2-11441） */
+    residentInitialBond: number;
+    /** true：先補齊五維都有得意教官（缺哪課補哪課），再補到 residentFillTo */
+    residentCoverAllStats: boolean;
+    /** 開學前幾回合（含）駐院名師必到場且站自己的得意課（新生導覽）；0 = 不啟用（PROG-2-11441） */
+    residentEarlyAttendTurns: number;
     residents: AcademyResidentMentorDef[];
 }
 
@@ -197,13 +205,26 @@ export function academyCourseRoster(state: Readonly<AcademyStateSnapshot>): Acad
         return { id, name: typeof m.name === 'string' ? m.name : id, bond: clampBond(m.bond), specialty, rarity: academyMentorRarityOf(m.rarity), resident: false };
     });
     if (raw.length > 0 && state.academyId === AcademyId.YINGCHUAN) {
-        for (const def of ACADEMY_COURSE_CONFIG.residents) {
-            if (roster.length >= ACADEMY_COURSE_CONFIG.residentFillTo) break;
-            if (roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0)) continue;
+        const cfg = ACADEMY_COURSE_CONFIG;
+        const addResident = (def: AcademyResidentMentorDef): void => {
             roster.push({
-                id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id]),
+                id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id] ?? cfg.residentInitialBond),
                 specialty: def.specialty, rarity: def.rarity, resident: true,
             });
+        };
+        const taken = (def: AcademyResidentMentorDef): boolean => roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0);
+        if (cfg.residentCoverAllStats) {
+            // 五維都要有得意教官，彩圈才五維都出得來：缺哪一課，補該課第一位尚未在場的駐院名師
+            for (const key of ACADEMY_STAT_KEYS) {
+                if (roster.some((m) => m.specialty === key)) continue;
+                const def = cfg.residents.find((r) => r.specialty === key && !taken(r));
+                if (def) addResident(def);
+            }
+        }
+        for (const def of cfg.residents) {
+            if (roster.length >= cfg.residentFillTo) break;
+            if (taken(def)) continue;
+            addResident(def);
         }
     }
     for (const s of supports) {
@@ -232,6 +253,7 @@ export function academyTurnRng(state: Readonly<AcademyStateSnapshot>, label: str
 
 /** 這位教官本回合站哪一課；缺席回 null */
 function rollStation(state: Readonly<AcademyStateSnapshot>, mentor: AcademyStationedRoster): AcademyStatKey | null {
+    if (mentor.resident && state.currentTurn <= ACADEMY_COURSE_CONFIG.residentEarlyAttendTurns) return mentor.specialty;
     const rng = academyTurnRng(state, `station|${mentor.id}`);
     if (rng.chance(ACADEMY_COURSE_CONFIG.absentPct, 100, 'course-absent')) return null;
     if (rng.chance(ACADEMY_MENTOR_TRAINING.presence.burstRatePct, 100, 'course-specialty')) return mentor.specialty;
@@ -250,7 +272,13 @@ export interface AcademyCourseStation {
 /** 課程站是否還在彩圈冷卻期（剛亮過彩圈，冷卻回合內不再亮） */
 function rainbowCooling(state: Readonly<AcademyStateSnapshot>, stat: AcademyStatKey): boolean {
     const last = state.rainbowLastTurn?.[stat];
-    return last !== undefined && state.currentTurn - last <= ACADEMY_COURSE_CONFIG.rainbowCooldownTurns;
+    if (last !== undefined && state.currentTurn - last <= ACADEMY_COURSE_CONFIG.rainbowCooldownTurns) return true;
+    const globalCooldown = ACADEMY_COURSE_CONFIG.rainbowGlobalCooldownTurns;
+    if (globalCooldown <= 0) return false;
+    return ACADEMY_STAT_KEYS.some((key) => {
+        const turn = state.rainbowLastTurn?.[key];
+        return turn !== undefined && state.currentTurn - turn <= globalCooldown;
+    });
 }
 
 /** 五課的站位與加成。惡意中斷鎖定期間不亮彩圈 */

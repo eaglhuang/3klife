@@ -2,7 +2,7 @@
 
 > 這是 `出征編制視窗重新設計規格書.md` 的「前言、裁決對照、入口與旗標、版面規格（§6-§8）」分片。完整索引見 `docs/遊戲規格文件/系統規格書/出征編制視窗重新設計規格書.md`。
 
-<!-- doc_id: doc_spec_1602 -->
+<!-- doc_id: doc_spec_1604 -->
 # 出征編制視窗重新設計規格書
 
 > 來源：使用者 12/09 晚裁決（卡號 PROG-2-11460）。診斷依據：現況程式盤點（SortieSetupController、PreBattleRecommend、BattleRoster.checkDeployable、LobbyScene 入口）。
