@@ -206,8 +206,10 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
         const run = talliedRun();
         const result = settle(run, run.snap);
         assert.isFalse(result.prayer.applied, '引擎已在第 36 回合祈禱，結算不應再次套用');
-        assert.equals(statsOf(run.snap.stats), statsOf(result.prayer.statsBefore), '結算前五維應與引擎結業快照相同');
-        assert.equals(statsOf(result.prayer.statsBefore), statsOf(result.prayer.statsAfter), '已祈禱者結算前後五維不變');
+        const rec = result.prayer.result;
+        assert.isTrue(rec !== null, '應回傳快照已記錄的祈禱結果');
+        assert.equals(rec!.perStat.str.before, result.prayer.statsBefore.str, '結算前五維讀祈禱記錄的祈禱前值（審查中 1）');
+        assert.equals(statsOf(run.snap.stats), statsOf(result.prayer.statsAfter), '結算後五維為引擎已入帳的五維，不重領');
         const deduction = midtermMissRatingDeduction(run.snap.midtermMissed);
         assert.equals(academyRatingScore(result.prayer.statsAfter, deduction), result.rating.score, '評分必須用祈禱後五維');
         assert.equals(academyGradeOf(result.prayer.statsAfter, deduction), result.rating.grade, '評級必須用祈禱後五維');
