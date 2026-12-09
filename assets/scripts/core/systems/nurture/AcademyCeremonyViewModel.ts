@@ -9,7 +9,7 @@
 import { ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 import { buildAcademyReportCard, type AcademyReportCard } from './AcademyReportCards';
 import { seasonIndexOf } from './AcademyGrowthRules';
-import type { AcademyGrade } from './AcademyGraduation';
+import { midtermPenaltyNoteOf, type AcademyGrade } from './AcademyGraduation';
 import { readTalentAwakenState } from './AcademyTalentAwaken';
 
 export class AcademyCeremonyError extends Error {}
@@ -38,6 +38,10 @@ export interface AcademyCeremonyViewModel {
     readonly titleKey: 'ui.academy.ceremony.title';
     readonly grade: AcademyGrade;
     readonly ratingScore: number;
+    /** 期中未達標扣掉的評級分；達標為 0 */
+    readonly midtermPenalty: number;
+    /** 期中未達標的說明文案（key＋參數 [扣分]）；達標為 null，畫面用來顯示「期中未達標 −N」 */
+    readonly midtermPenaltyNote: { readonly key: 'ui.academy.rating.midterm_penalty'; readonly args: readonly [string] } | null;
     readonly statTotal: number;
     readonly stats: readonly AcademyCeremonyStatRow[];
     readonly tags: readonly string[];
@@ -70,6 +74,7 @@ export function buildAcademyCeremonyViewModel(
         academyId: snapshot.academyId,
         stats: snapshot.stats,
         careerClass: options.careerClass,
+        midtermMissed: snapshot.midtermMissed,
         startSeason: options.startSeason ?? 1,
         endSeason,
     });
@@ -84,6 +89,8 @@ export function buildAcademyCeremonyViewModel(
         titleKey: 'ui.academy.ceremony.title',
         grade: reportCard.grade,
         ratingScore: reportCard.ratingScore,
+        midtermPenalty: reportCard.midtermPenalty ?? 0,
+        midtermPenaltyNote: midtermPenaltyNoteOf(reportCard.midtermPenalty ?? 0),
         statTotal: reportCard.statTotal,
         stats,
         tags: [...reportCard.tags],

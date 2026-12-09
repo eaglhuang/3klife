@@ -15,7 +15,7 @@
 import { graduationTags } from '../NurtureSystem';
 import type { NurtureRecordDraft } from '../NurtureRecordRow';
 import { commitReportCard, emptyReportCardBook, keepReportCard, REPORT_CARD_SLOTS, type ReportCardBook } from '../ReportCardBook';
-import { academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
+import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 import type { AcademyStats } from './AcademyTypes';
 
 export const ACADEMY_RECORD_SOURCE = 'academy' as const;
@@ -24,8 +24,10 @@ export interface AcademyReportCard {
     childId: string;
     academyId: string;
     grade: AcademyGrade;
-    /** RatingScore（0～500）：五維各 floor(stat/2)、上限 100 */
+    /** RatingScore（0～500）：五維各 floor(stat/2)、上限 100；已扣期中未達標分 */
     ratingScore: number;
+    /** 期中未達標扣掉的評級分（12/09 裁定）；未達標為 0，舊成績單缺值視同 0 */
+    midtermPenalty?: number;
     statTotal: number;
     stats: AcademyStats;
     tags: string[];
@@ -39,6 +41,8 @@ export interface AcademyReportCardInput {
     stats: AcademyStats;
     /** 職能路線（Warrior／Scholar），用於畢業標籤；沒有則不加路線標籤 */
     careerClass?: string;
+    /** 期中是否未達標（快照 midtermMissed）；缺值視為達標、不扣分 */
+    midtermMissed?: boolean;
     startSeason: number;
     endSeason: number;
 }
@@ -55,11 +59,13 @@ const GRADES: readonly string[] = ['S', 'A', 'B', 'C'];
 /** 由學府五維算出成績單內容（評級、評價分、標籤）；不修改輸入 */
 export function buildAcademyReportCard(input: AcademyReportCardInput): AcademyReportCard {
     const stats: AcademyStats = { str: input.stats.str, lea: input.stats.lea, int: input.stats.int, pol: input.stats.pol, cha: input.stats.cha };
+    const penalty = midtermMissRatingDeduction(input.midtermMissed);
     return {
         childId: input.childId,
         academyId: input.academyId,
-        grade: academyGradeOf(stats),
-        ratingScore: academyRatingScore(stats),
+        grade: academyGradeOf(stats, penalty),
+        ratingScore: academyRatingScore(stats, penalty),
+        midtermPenalty: penalty,
         statTotal: stats.str + stats.lea + stats.int + stats.pol + stats.cha,
         stats,
         tags: graduationTags(stats, input.careerClass),

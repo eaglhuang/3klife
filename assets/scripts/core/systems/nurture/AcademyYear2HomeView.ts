@@ -9,7 +9,7 @@
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 import { readGoddessPrayerResults } from './AcademyGoddessPrayer';
 import { canStartSummerCamp, readSummerCampState } from './AcademySummerCamp';
-import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
+import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 
 /** 每學年回合數（36 回合分三學年；第二年為第 13～24 回合） */
 export const ACADEMY_YEAR_TURNS = 12;
@@ -138,8 +138,9 @@ function buildSummerView(snapshot: Readonly<AcademyStateSnapshot>, campTurn: num
 }
 
 function buildGradeView(snapshot: Readonly<AcademyStateSnapshot>): AcademyYear2GradeView {
-    const score = academyRatingScore(snapshot.stats);
-    const grade = academyGradeOf(snapshot.stats);
+    const penalty = midtermMissRatingDeduction(snapshot.midtermMissed);
+    const score = academyRatingScore(snapshot.stats, penalty);
+    const grade = academyGradeOf(snapshot.stats, penalty);
     const statTotal = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + (snapshot.stats[key] ?? 0), 0);
     let nextGrade: 'S' | 'A' | 'B' | null = null;
     let scoreToNext: number | null = null;
