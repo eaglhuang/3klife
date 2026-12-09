@@ -95,6 +95,8 @@ export interface StreetSceneOptions {
     facts?: StreetOpenFacts;
     /** 任務完成時發獎（走共用獎勵框架）；回傳領到的銀兩 */
     claimReward?: () => Promise<StreetRewardOutcome>;
+    /** 玩家目前所在城市 id（市場價格與街頭稱讚用）；沒帶退回城市資料第一座 */
+    cityId?: string;
 }
 
 interface Actor {
@@ -720,7 +722,7 @@ export class LifeProtoScene extends Component {
     /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
     private tickMarket(): void {
         const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
-        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors });
+        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors, cityId: this.opts.cityId });
         if (text) this.showHintLine(text);
     }
 
