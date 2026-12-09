@@ -7,6 +7,7 @@
  * 本檔只做決策與資料正規化；兩難事件、君主親征、送禮加成、請玩家出兵留給後續卡。
  */
 import { makeRng } from '../life/LifeSeedRng';
+import type { AllyGiftTermReader } from './diplomacy/AllyGiftBoost';
 
 /** 硬性拒絕與機率拒絕的理由代碼（對應規格 §8 台詞類別）。 */
 export type AidReasonKey =
@@ -94,6 +95,37 @@ export interface AllyAidTuning {
     replyDelayBaseSec: number;
     replyDelayCautionSec: number;
     historyLimit: number;
+    grudge: AidGrudgeTuning;
+}
+
+/** §6 打輸記仇數值。 */
+export interface AidGrudgeTuning {
+    lossBase: number;
+    faceWeight: number;
+    vanityWeight: number;
+    loyalWeight: number;
+    severityBase: number;
+    severityWeight: number;
+    retreatAdd: number;
+    maxLoss: number;
+    /** Δ ≤ triggerDelta 時記仇（triggerDelta 為負數）。 */
+    triggerDelta: number;
+    seasons: number;
+    /** 記仇期間答應率扣除量（正數，實際從機率減去）。 */
+    acceptPenalty: number;
+}
+
+/** 盟友 nationId → 記仇起算季序（同一盟友取最近一次）。 */
+export type AidGrudgeMap = Record<string, number>;
+
+/** 呼叫端可注入的答應率加減。 */
+export interface AidAcceptBonuses {
+    /** 兩難事件 help_player 的義氣加成（AllyDilemma.aidAcceptBonus；非 help_player 時為 0）。 */
+    extraAcceptBonus?: number;
+    /** 送禮加成（AllyGiftBoost.giftTermFor）。 */
+    gifts?: AllyGiftTermReader;
+    /** 記仇扣除（§6）。 */
+    grudges?: AidGrudgeMap;
 }
 
 /** 一次回覆的結果（規格 §11 介面契約 rollAidResponse）。 */
@@ -157,7 +189,11 @@ export function evaluateHardReject(
 }
 
 /** §5.1 答應機率：先決定 hard reject 之後才呼叫。結果夾在 pMin～pMax。 */
-export function aidAcceptChance(nation: AidNationInput, tuning: AllyAidTuning): number {
+export function aidAcceptChance(
+    nation: AidNationInput,
+    tuning: AllyAidTuning,
+    bonuses: { extraAcceptBonus?: number; giftTerm?: number; grudgePenalty?: number } = {},
+): number {
     const p = nation.personality;
     const relationTerm = ((nation.relation - tuning.relationPivot) / 100) * tuning.relationWeight;
     const honorTerm = ((p.honor - tuning.honorPivot) / 100) * tuning.honorWeight;
@@ -179,12 +215,59 @@ export function aidAcceptChance(nation: AidNationInput, tuning: AllyAidTuning): 
         honorTerm +
         aggressionTerm +
         cautionTerm +
-        enemyHateTerm -
+        enemyHateTerm +
+        (bonuses.extraAcceptBonus ?? 0) +
+        (bonuses.giftTerm ?? 0) -
         busyTerm -
         troopsTerm -
         recentLossTerm -
-        pesterTerm;
+        pesterTerm -
+        (bonuses.grudgePenalty ?? 0);
     return clamp(raw, tuning.pMin, tuning.pMax);
+}
+
+/** §6 打輸時盟友的 Δ（負數，已夾 0～maxLoss）。merit 為輸了但援軍立功，Δ 減半四捨五入。 */
+export function computeLossRelationDelta(
+    input: { charm: number; ambition: number; honor: number; severity: number; retreated?: boolean; merit?: boolean },
+    tuning: AllyAidTuning,
+): number {
+    const g = tuning.grudge;
+    const face = Math.max(0, (input.charm - 50) / 50);
+    const vanity = Math.max(0, (input.ambition - 50) / 50);
+    const loyal = Math.max(0, (input.honor - 50) / 50);
+    const m = clamp(input.severity, 0, 1);
+    const retreatAdd = input.retreated ? g.retreatAdd : 0;
+    let magnitude = clamp(
+        Math.round((g.lossBase + g.faceWeight * face + g.vanityWeight * vanity - g.loyalWeight * loyal) * (g.severityBase + g.severityWeight * m) + retreatAdd),
+        0,
+        g.maxLoss,
+    );
+    if (input.merit) magnitude = Math.round(magnitude / 2);
+    return -magnitude;
+}
+
+/** 寫入記仇：Δ ≤ triggerDelta 時記下起算季。回傳新 map，不改傳入值。 */
+export function applyLossGrudge(
+    grudges: AidGrudgeMap,
+    nationId: string,
+    delta: number,
+    season: number,
+    tuning: AllyAidTuning,
+): AidGrudgeMap {
+    if (delta > tuning.grudge.triggerDelta) return { ...grudges };
+    return { ...grudges, [nationId]: season };
+}
+
+/** 記仇扣除量：起算後 seasons 季內為 acceptPenalty，其餘為 0。 */
+export function grudgePenaltyFor(grudges: AidGrudgeMap, nationId: string, season: number, tuning: AllyAidTuning): number {
+    const start = grudges[nationId];
+    if (start === undefined) return 0;
+    return season >= start && season < start + tuning.grudge.seasons ? tuning.grudge.acceptPenalty : 0;
+}
+
+/** 兩難事件加成：只有 proceedToAidRoll（help_player）才給，其餘為 0。 */
+export function aidBonusFromDilemma(dilemma: { proceedToAidRoll: boolean; aidAcceptBonus: number }): number {
+    return dilemma.proceedToAidRoll ? dilemma.aidAcceptBonus : 0;
 }
 
 /**
@@ -256,8 +339,14 @@ export function rollAidResponse(params: {
     cooldowns: AidGeneralCooldowns;
     season: number;
     tuning: AllyAidTuning;
+    bonuses?: AidAcceptBonuses;
+    /**
+     * 君主親征 hook（另一卡實作）：回傳非 null 的武將 id 時取代一般挑人結果。
+     * 本檔不實作親征條件與機率。
+     */
+    pickOverride?: (nation: AidNationInput, candidates: readonly AidOfficer[]) => string | null;
 }): AllyAidResponse {
-    const { battleId, nation, cooldowns, season, tuning } = params;
+    const { battleId, nation, cooldowns, season, tuning, bonuses = {}, pickOverride } = params;
     const delaySec = Number(
         (tuning.replyDelayBaseSec + (tuning.replyDelayCautionSec * nation.personality.caution) / 100).toFixed(1),
     );
@@ -266,12 +355,17 @@ export function rollAidResponse(params: {
     const hard = evaluateHardReject(nation, candidates, tuning);
     if (hard) return { accept: false, reasonKey: hard, chance: 0, delaySec };
 
-    const chance = aidAcceptChance(nation, tuning);
+    const chance = aidAcceptChance(nation, tuning, {
+        extraAcceptBonus: bonuses.extraAcceptBonus,
+        giftTerm: bonuses.gifts ? bonuses.gifts.giftTermFor(nation.nationId, season) : 0,
+        grudgePenalty: bonuses.grudges ? grudgePenaltyFor(bonuses.grudges, nation.nationId, season, tuning) : 0,
+    });
     if (!rollAidAccept(battleId, nation.nationId, chance)) {
         return { accept: false, reasonKey: pickRefuseReason(nation, tuning), chance, delaySec };
     }
+    const overrideId = pickOverride ? pickOverride(nation, candidates) : null;
     const officer = pickAidOfficer(nation, candidates, tuning);
-    return { accept: true, generalId: officer?.generalId, chance, delaySec };
+    return { accept: true, generalId: overrideId ?? officer?.generalId, chance, delaySec };
 }
 
 /**
