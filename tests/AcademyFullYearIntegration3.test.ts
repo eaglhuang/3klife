@@ -59,7 +59,14 @@ function enroll(seed: string, bond: number, withYearFields: boolean): AcademySta
     }, YINGCHUAN_GIMMICK);
     const defs = MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
     const assigned = assignYingchuanMentors(base, defs);
-    if (!withYearFields) return assigned;
+    if (!withYearFields) {
+        // 新快照（#3757）已預設帶 injury／yearTrainByStat／yearRingByStat；這裡刻意還原成舊存檔缺欄形狀
+        const legacy = { ...assigned } as unknown as Record<string, unknown>;
+        delete legacy.yearTrainByStat;
+        delete legacy.yearRingByStat;
+        delete legacy.injury;
+        return legacy as unknown as AcademyStateSnapshot;
+    }
     return { ...assigned, yearTrainByStat: zeroCounts(), yearRingByStat: zeroCounts(), injury: createInjury() };
 }
 
