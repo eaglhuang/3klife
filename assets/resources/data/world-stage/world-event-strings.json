@@ -1,6 +1,7 @@
 {
   "_comment": "天下大勢事件文字（PROG-2-11253）。key 與 world-event-catalog.json 的 headlineKey、playerChoices[].labelKey 一一對應；四語系齊全。白話、輕鬆，不寫死傷。接線時可併入 assets/resources/i18n/*.json（那四個檔目前未動）。",
   "zh-TW": {
+    "world.beauty_show.annual.headline": "美女大會開場，各國女將比琴棋書畫舞。",
     "world.event.trade_silk_caravan.headline": "西域絲綢商隊路過，順便把貨賣了個好價錢。",
     "world.event.trade_grain_broker.headline": "糧商聽說今年糧價要漲，跑來找主公談生意。",
     "world.event.trade_grain_broker.choice.buy": "先囤一批糧",
@@ -106,6 +107,7 @@
     "world.event.barbarian_nanman_border_harass.headline": "南蠻藤甲象兵在邊境小規模騷擾，象群踩壞了幾畦菜田。"
   },
   "zh-CN": {
+    "world.beauty_show.annual.headline": "美女大会开场，各国女将比琴棋书画舞。",
     "world.event.trade_silk_caravan.headline": "西域丝绸商队路过，顺便把货卖了个好价钱。",
     "world.event.trade_grain_broker.headline": "粮商听说今年粮价要涨，跑来找主公谈生意。",
     "world.event.trade_grain_broker.choice.buy": "先囤一批粮",
@@ -211,6 +213,7 @@
     "world.event.barbarian_nanman_border_harass.headline": "南蛮藤甲象兵在边境小规模骚扰，象群踩坏了几畦菜田。"
   },
   "en": {
+    "world.beauty_show.annual.headline": "The Beauty Show opens: ladies from each realm compete in music, go, calligraphy, painting and dance.",
     "world.event.trade_silk_caravan.headline": "A silk caravan passes through and sells its goods at a fine price.",
     "world.event.trade_grain_broker.headline": "A grain broker hears prices will rise this year and comes to talk business with the lord.",
     "world.event.trade_grain_broker.choice.buy": "Stockpile a batch of grain",
@@ -316,6 +319,7 @@
     "world.event.barbarian_nanman_border_harass.headline": "Nanman rattan-armor elephant troops harass the border on a small scale, and the herd tramples a few vegetable plots."
   },
   "ja": {
+    "world.beauty_show.annual.headline": "美女大会開幕。各国の女将が琴・囲碁・書・画・舞を競う。",
     "world.event.trade_silk_caravan.headline": "西域の絹商隊が通りかかり、よい値段で荷を売りさばいた。",
     "world.event.trade_grain_broker.headline": "今年は米価が上がると聞いた穀物商が、主君に商談を持ちかけに来た。",
     "world.event.trade_grain_broker.choice.buy": "穀物を一山買い込む",

@@ -100,6 +100,8 @@ export interface WorldEvent {
     readonly tribeId?: string;
     /** 事件所屬目錄條目 id（演出分流用） */
     readonly entryId?: string;
+    /** 結緣機會旗標（美女大會等）：只是旗標，不改傳承檔；由互動端決定要不要用 */
+    readonly bondOpportunity?: { readonly playerGeneralId: string; readonly rivalNationId: string; readonly rivalGeneralId: string };
 }
 
 /** 呼叫端提供的事件內容；seq 與 group 由佇列補上 */
