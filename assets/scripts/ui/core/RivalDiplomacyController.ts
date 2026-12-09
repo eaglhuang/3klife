@@ -32,6 +32,8 @@ export interface RivalDiplomacyDeps {
     gold: () => number;
     spendGold: (amount: number) => boolean;
     grantGold: (amount: number) => void;
+    /** 目前語系代碼（情報文字用；未給回繁中） */
+    locale?: () => string;
     random: () => number;
     /** 君主 id → 中文名（找不到就顯示 id） */
     leaderName?: (generalId: string) => string | undefined;
@@ -44,7 +46,13 @@ export interface RivalDiplomacyDeps {
     /** 回覆他國提議（GameSession.respondRivalProposal，PROG-2-1770） */
     respondProposal?: (nationId: string, accept: boolean) => Promise<{ readonly message: string }>;
     /** 打聽消息（情報購買）：銀兩扣款、下一季存檔與序號（PROG-2-11396） */
-    intel?: { readonly pay: (amount: number) => Promise<boolean>; readonly save: () => WorldStageSave; readonly nextSeason: () => number };
+    intel?: {
+        readonly pay: (amount: number) => Promise<boolean>;
+        readonly save: () => WorldStageSave;
+        readonly nextSeason: () => number;
+        /** 下季預測彈窗（PROG-2-11415）：標題＋預測件，收起後 resolve */
+        readonly showForecast?: (title: string, items: readonly string[]) => Promise<void>;
+    };
 }
 
 /** 外交畫面目前只有 8 個勢力按鈕（rival-diplomacy-main.json）；2026-12-09 新增的六位諸侯待畫面擴成兩欄後再放進來（另開畫面卡） */
@@ -132,29 +140,37 @@ export class RivalDiplomacyController {
             this._lines = ['這個門路現在打聽不了。'];
             return;
         }
-        this._lines = this._intelLines(result.report, nationNames[this.selectedId] ?? this.selectedId, tierId);
+        const lines = this._intelLines(result.report, nationNames[this.selectedId] ?? this.selectedId, tierId);
+        this._lines = lines;
+        // 預測彈窗：第一行是標題，其餘是預測件（每件一行）
+        await intel.showForecast?.(lines[0], lines.slice(1));
+    }
+
+    /** 情報文字依目前語系（未給語系時回繁中） */
+    private _t(key: string): string {
+        return intelText(key, this._deps.locale?.() ?? 'zh-TW');
     }
 
     private _intelLines(report: IntelReport, nationName: string, tierId: string): string[] {
         const tier = listIntelTiers().find((t) => t.id === tierId);
-        const rumor = tier !== undefined && tier.accuracy < 0.7 ? intelText('intel.rumor.prefix') : '';
-        const season = intelText('intel.season').replace('{season}', String(report.season));
-        const title = intelText('intel.title').replace('{nation}', nationName);
+        const rumor = tier !== undefined && tier.accuracy < 0.7 ? this._t('intel.rumor.prefix') : '';
+        const season = this._t('intel.season').replace('{season}', String(report.season));
+        const title = this._t('intel.title').replace('{nation}', nationName);
         const lines = [`【${title}】（${season}）`];
         if (!report.reliable) {
-            lines.push(`${rumor}${intelText('intel.dir.unknown')}`);
+            lines.push(`${rumor}${this._t('intel.dir.unknown')}`);
             return lines;
         }
-        lines.push(`${rumor}${intelText(`intel.dir.${report.direction}`)}`);
+        lines.push(`${rumor}${this._t(`intel.dir.${report.direction}`)}`);
         if (report.kinds) {
-            const kinds = report.kinds.map((k) => intelText(`intel.kind.${k}`)).join('、');
-            lines.push(kinds ? intelText('intel.kinds.line').replace('{kinds}', kinds) : intelText('intel.kinds.none'));
+            const kinds = report.kinds.map((k) => this._t(`intel.kind.${k}`)).join('、');
+            lines.push(kinds ? this._t('intel.kinds.line').replace('{kinds}', kinds) : this._t('intel.kinds.none'));
         }
         for (const action of report.actions ?? []) {
-            const target = action.targetNationId === 'player' ? intelText('intel.target.player') : action.targetNationId ?? '';
-            lines.push(intelText('intel.target.line').replace('{target}', target).replace('{kind}', intelText(`intel.kind.${action.kind}`)));
+            const target = action.targetNationId === 'player' ? this._t('intel.target.player') : action.targetNationId ?? '';
+            lines.push(this._t('intel.target.line').replace('{target}', target).replace('{kind}', this._t(`intel.kind.${action.kind}`)));
         }
-        if (report.actions && report.actions.length === 0) lines.push(intelText('intel.target.none'));
+        if (report.actions && report.actions.length === 0) lines.push(this._t('intel.target.none'));
         return lines;
     }
 

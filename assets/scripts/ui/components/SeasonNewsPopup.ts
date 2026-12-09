@@ -24,12 +24,13 @@ const SPEAKER_PLACEMENT: PopupSpeakerPlacement = {
     bubble: { x: 0.58, y: 0.17, width: 0.7, height: 0.2 },
 };
 
-const SHADE = new Color(0, 0, 0, 150);
-const PAPER_FILL = new Color(238, 224, 190, 255);
-const PAPER_BORDER = new Color(96, 66, 30, 255);
-const INK = new Color(48, 34, 20, 255);
-const INK_SOFT = new Color(112, 88, 54, 255);
-const ACCENT = new Color(168, 48, 36, 255);
+// 小報底色與墨色：情報預測彈窗沿用同一套紙面（PROG-2-11415）
+export const SHADE = new Color(0, 0, 0, 150);
+export const PAPER_FILL = new Color(238, 224, 190, 255);
+export const PAPER_BORDER = new Color(96, 66, 30, 255);
+export const INK = new Color(48, 34, 20, 255);
+export const INK_SOFT = new Color(112, 88, 54, 255);
+export const ACCENT = new Color(168, 48, 36, 255);
 /** 明確關閉鈕在底板比例中的位置與大小（點它等同點任意處） */
 export const SEASON_NEWS_CLOSE_RECT = { fx: 0.84, fy: 0.035, fw: 0.26, fh: 0.07 } as const;
 
