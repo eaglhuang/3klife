@@ -11,5 +11,11 @@
   "life.gift.tag.feather_fan": "Feather Fan",
   "life.gift.tag.gambling": "Gambling",
   "life.gift.hint.like": "Seems to like {tag}",
-  "life.gift.react.loved": "Their eyes light up and they smile with delight!"
+  "life.gift.react.loved": "Their eyes light up and they smile with delight!",
+  "life.gift.button": "Gift",
+  "life.gift.pick.title": "Choose a gift",
+  "life.gift.pick.empty": "No products in your pack to give",
+  "life.gift.pick.cancel": "Cancel",
+  "life.gift.sent": "Gave {0}",
+  "life.gift.fail": "Gift failed"
 }

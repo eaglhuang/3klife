@@ -13,7 +13,10 @@
         "zh-CN": "精铁军械",
         "en": "Iron Arms",
         "ja": "鉄製武具"
-      }
+      },
+      "giftTags": [
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_cooking_brew",
@@ -27,7 +30,11 @@
         "en": "Ration Meal",
         "ja": "軍用携行食"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_meat",
+        "tag_wine"
+      ]
     },
     {
       "id": "good_fishing",
@@ -41,7 +48,10 @@
         "en": "Fresh Fish",
         "ja": "鮮魚"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_meat"
+      ]
     },
     {
       "id": "good_chess_art",
@@ -54,7 +64,11 @@
         "zh-CN": "手抄棋谱",
         "en": "Chess Manual",
         "ja": "棋譜写本"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_herbal",
@@ -67,7 +81,10 @@
         "zh-CN": "金创丹药",
         "en": "Healing Pill",
         "ja": "金創丸"
-      }
+      },
+      "giftTags": [
+        "tag_document"
+      ]
     },
     {
       "id": "good_music_tea",
@@ -80,7 +97,11 @@
         "zh-CN": "名茶琴谱",
         "en": "Tea & Score",
         "ja": "名茶と楽譜"
-      }
+      },
+      "giftTags": [
+        "tag_music",
+        "tag_tea"
+      ]
     },
     {
       "id": "good_weaving",
@@ -93,7 +114,10 @@
         "zh-CN": "军服布匹",
         "en": "Cloth Bolt",
         "ja": "軍服用布"
-      }
+      },
+      "giftTags": [
+        "tag_cloth"
+      ]
     },
     {
       "id": "good_carpentry",
@@ -106,7 +130,11 @@
         "zh-CN": "军用木件",
         "en": "Timber Part",
         "ja": "木工部材"
-      }
+      },
+      "giftTags": [
+        "tag_craft",
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_horse_care",
@@ -119,7 +147,10 @@
         "zh-CN": "精选马料",
         "en": "Horse Feed",
         "ja": "特選馬糧"
-      }
+      },
+      "giftTags": [
+        "tag_horse"
+      ]
     },
     {
       "id": "good_farming",
@@ -133,7 +164,10 @@
         "en": "Veggie Pack",
         "ja": "旬野菜包"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_food"
+      ]
     },
     {
       "id": "good_hunting",
@@ -147,7 +181,11 @@
         "en": "Game Meat",
         "ja": "ジビエ肉"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_cloth",
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_poetry",
@@ -160,7 +198,11 @@
         "zh-CN": "诗赋卷轴",
         "en": "Poetry Scroll",
         "ja": "詩賦巻物"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_divination",
@@ -173,7 +215,11 @@
         "zh-CN": "占星卦盘",
         "en": "Divination Set",
         "ja": "占星盤"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_acupuncture",
@@ -186,7 +232,12 @@
         "zh-CN": "银针药包",
         "en": "Acupuncture Kit",
         "ja": "鍼灸具"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_craft",
+        "tag_document"
+      ]
     },
     {
       "id": "good_sword_dance",
@@ -199,7 +250,10 @@
         "zh-CN": "演武剑穗",
         "en": "Sword Tassel",
         "ja": "演武剣飾"
-      }
+      },
+      "giftTags": [
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_archery",
@@ -212,7 +266,10 @@
         "zh-CN": "精制羽箭",
         "en": "Fletched Arrows",
         "ja": "精製矢束"
-      }
+      },
+      "giftTags": [
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_spear_drill",
@@ -225,7 +282,10 @@
         "zh-CN": "长枪枪头",
         "en": "Spearhead",
         "ja": "槍穂先"
-      }
+      },
+      "giftTags": [
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_storytelling",
@@ -238,7 +298,11 @@
         "zh-CN": "说书话本",
         "en": "Storybook",
         "ja": "講談本"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_trading",
@@ -251,7 +315,11 @@
         "zh-CN": "商路契书",
         "en": "Trade Contract",
         "ja": "商取引書"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_snacks",
@@ -265,7 +333,10 @@
         "en": "Dry Snack",
         "ja": "携帯菓子"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_tea"
+      ]
     },
     {
       "id": "good_carving",
@@ -278,7 +349,11 @@
         "zh-CN": "雕花玉佩",
         "en": "Jade Pendant",
         "ja": "彫刻玉佩"
-      }
+      },
+      "giftTags": [
+        "tag_craft",
+        "tag_toy"
+      ]
     },
     {
       "id": "good_dyeing",
@@ -291,7 +366,11 @@
         "zh-CN": "靛蓝染布",
         "en": "Dyed Cloth",
         "ja": "藍染め布"
-      }
+      },
+      "giftTags": [
+        "tag_cloth",
+        "tag_material"
+      ]
     },
     {
       "id": "good_rope",
@@ -304,7 +383,11 @@
         "zh-CN": "结实麻绳",
         "en": "Hemp Rope",
         "ja": "麻縄"
-      }
+      },
+      "giftTags": [
+        "tag_cloth",
+        "tag_material"
+      ]
     },
     {
       "id": "good_tofu",
@@ -318,7 +401,11 @@
         "en": "Fresh Tofu",
         "ja": "手作り豆腐"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_food",
+        "tag_tea"
+      ]
     },
     {
       "id": "good_pickling",
@@ -332,7 +419,10 @@
         "en": "Pickled Ration",
         "ja": "軍用漬物"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_food"
+      ]
     },
     {
       "id": "good_noodles",
@@ -346,7 +436,11 @@
         "en": "Dried Noodles",
         "ja": "乾麺"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_food",
+        "tag_meat"
+      ]
     },
     {
       "id": "good_tea_roast",
@@ -360,7 +454,10 @@
         "en": "Roasted Tea Cake",
         "ja": "焙煎茶餅"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_tea"
+      ]
     },
     {
       "id": "good_woodcutting",
@@ -373,7 +470,10 @@
         "zh-CN": "营建木材",
         "en": "Lumber",
         "ja": "建築木材"
-      }
+      },
+      "giftTags": [
+        "tag_material"
+      ]
     },
     {
       "id": "good_foraging",
@@ -387,7 +487,11 @@
         "en": "Wild Greens",
         "ja": "山菜"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_document",
+        "tag_food"
+      ]
     },
     {
       "id": "good_stargazing",
@@ -400,7 +504,12 @@
         "zh-CN": "星象简图",
         "en": "Star Chart",
         "ja": "星図"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_craft",
+        "tag_document"
+      ]
     },
     {
       "id": "good_riddles",
@@ -413,7 +522,11 @@
         "zh-CN": "灯谜雅笺",
         "en": "Riddle Scroll",
         "ja": "謎解き札"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_seal_carving",
@@ -426,7 +539,10 @@
         "zh-CN": "石雕私印",
         "en": "Stone Seal",
         "ja": "石刻私印"
-      }
+      },
+      "giftTags": [
+        "tag_document"
+      ]
     },
     {
       "id": "good_bonesetting",
@@ -439,7 +555,12 @@
         "zh-CN": "接骨夹板",
         "en": "Bone Splint",
         "ja": "接骨副木"
-      }
+      },
+      "giftTags": [
+        "tag_craft",
+        "tag_document",
+        "tag_wine"
+      ]
     },
     {
       "id": "good_decoction",
@@ -452,7 +573,10 @@
         "zh-CN": "煎煮汤药",
         "en": "Herbal Decoction",
         "ja": "煎じ薬"
-      }
+      },
+      "giftTags": [
+        "tag_document"
+      ]
     },
     {
       "id": "good_midwife",
@@ -465,7 +589,11 @@
         "zh-CN": "安产药包",
         "en": "Maternity Kit",
         "ja": "安産薬包"
-      }
+      },
+      "giftTags": [
+        "tag_cloth",
+        "tag_document"
+      ]
     },
     {
       "id": "good_massage",
@@ -478,7 +606,11 @@
         "zh-CN": "活血药油",
         "en": "Massage Oil",
         "ja": "薬用油"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_flute",
@@ -491,7 +623,10 @@
         "zh-CN": "竹制横笛",
         "en": "Bamboo Flute",
         "ja": "竹製横笛"
-      }
+      },
+      "giftTags": [
+        "tag_music"
+      ]
     },
     {
       "id": "good_drumming",
@@ -504,7 +639,10 @@
         "zh-CN": "军阵战鼓",
         "en": "War Drum",
         "ja": "陣太鼓"
-      }
+      },
+      "giftTags": [
+        "tag_music"
+      ]
     },
     {
       "id": "good_singing",
@@ -517,7 +655,10 @@
         "zh-CN": "曲谱抄本",
         "en": "Songbook",
         "ja": "歌曲集"
-      }
+      },
+      "giftTags": [
+        "tag_music"
+      ]
     },
     {
       "id": "good_puppetry",
@@ -530,7 +671,11 @@
         "zh-CN": "木偶戏具",
         "en": "Puppet Set",
         "ja": "人形劇具"
-      }
+      },
+      "giftTags": [
+        "tag_music",
+        "tag_toy"
+      ]
     },
     {
       "id": "good_staff",
@@ -543,7 +688,10 @@
         "zh-CN": "硬木齐眉棍",
         "en": "Wooden Staff",
         "ja": "六尺棒"
-      }
+      },
+      "giftTags": [
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_dagger",
@@ -556,7 +704,10 @@
         "zh-CN": "飞刀囊袋",
         "en": "Throwing Dagger",
         "ja": "投げナイフ"
-      }
+      },
+      "giftTags": [
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_street_stall",
@@ -569,7 +720,12 @@
         "zh-CN": "市集货箱",
         "en": "Market Crate",
         "ja": "露店荷箱"
-      }
+      },
+      "giftTags": [
+        "tag_cloth",
+        "tag_craft",
+        "tag_toy"
+      ]
     },
     {
       "id": "good_ferrying",
@@ -582,7 +738,11 @@
         "zh-CN": "渡船缆索",
         "en": "Ferry Rigging",
         "ja": "渡し綱"
-      }
+      },
+      "giftTags": [
+        "tag_boat",
+        "tag_weapon"
+      ]
     },
     {
       "id": "good_pottery",
@@ -595,7 +755,11 @@
         "zh-CN": "精陶酒瓮",
         "en": "Ceramic Jar",
         "ja": "陶器甕"
-      }
+      },
+      "giftTags": [
+        "tag_craft",
+        "tag_wine"
+      ]
     },
     {
       "id": "good_beekeeping",
@@ -609,7 +773,13 @@
         "en": "Pure Honey",
         "ja": "純粋蜂蜜"
       },
-      "defaultFoodMode": "to_grain"
+      "defaultFoodMode": "to_grain",
+      "giftTags": [
+        "tag_craft",
+        "tag_food",
+        "tag_material",
+        "tag_tea"
+      ]
     },
     {
       "id": "good_calligraphy",
@@ -622,7 +792,11 @@
         "zh-CN": "名家字帖",
         "en": "Calligraphy Copy",
         "ja": "名筆手本"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_painting",
@@ -635,7 +809,11 @@
         "zh-CN": "丹青画轴",
         "en": "Ink Painting",
         "ja": "水墨画軸"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_wrestling",
@@ -648,7 +826,11 @@
         "zh-CN": "练武护腕",
         "en": "Training Bracer",
         "ja": "練武籠手"
-      }
+      },
+      "giftTags": [
+        "tag_cloth",
+        "tag_craft"
+      ]
     },
     {
       "id": "good_appraisal",
@@ -661,7 +843,11 @@
         "zh-CN": "鉴宝放大镜",
         "en": "Appraisal Lens",
         "ja": "鑑定ルーペ"
-      }
+      },
+      "giftTags": [
+        "tag_book",
+        "tag_document"
+      ]
     },
     {
       "id": "good_jade_carving",
@@ -674,7 +860,10 @@
         "zh-CN": "玉器雕件",
         "en": "Jade Carving",
         "ja": "玉彫りの細工"
-      }
+      },
+      "giftTags": [
+        "tag_craft"
+      ]
     },
     {
       "id": "good_paper_making",
@@ -687,7 +876,10 @@
         "zh-CN": "精制宣纸",
         "en": "Fine Paper",
         "ja": "上質な和紙"
-      }
+      },
+      "giftTags": [
+        "tag_craft"
+      ]
     }
   ]
 }

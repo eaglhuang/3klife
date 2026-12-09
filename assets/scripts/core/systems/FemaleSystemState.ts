@@ -17,6 +17,8 @@ export interface FemaleSystemState {
     poolIds: string[];
     rescueRefreshedAtMs: number | null;
     giftAffection: Record<string, number>;
+    /** 男將送禮好感（PROG-2-11409）；後加的選填欄位，舊檔讀回空表（每位男將視為 0） */
+    maleGiftAffection: Record<string, number>;
     /** 子嗣女兒清單（FEM-06）；後加的選填欄位，舊檔讀回為空清單 */
     daughters: DaughterRecord[];
 }
@@ -26,6 +28,7 @@ export const EMPTY_FEMALE_SYSTEM_STATE: Readonly<FemaleSystemState> = Object.fre
     poolIds: Object.freeze([] as string[]) as string[],
     rescueRefreshedAtMs: null,
     giftAffection: Object.freeze({}) as Record<string, number>,
+    maleGiftAffection: Object.freeze({}) as Record<string, number>,
     daughters: Object.freeze([] as DaughterRecord[]) as DaughterRecord[],
 });
 
@@ -34,19 +37,24 @@ function timestampOrNull(value: unknown): number | null {
 }
 
 /** 讀檔正規化：缺欄位給預設值，好感夾在 0~100，非數字的好感丟棄 */
+function normalizeAffectionMap(raw: unknown): Record<string, number> {
+    const source = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const out: Record<string, number> = {};
+    for (const [uid, value] of Object.entries(source)) {
+        if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+        out[uid] = Math.min(GIFT_AFFECTION_MAX, Math.max(GIFT_AFFECTION_MIN, value));
+    }
+    return out;
+}
+
 export function normalizeFemaleSystemState(raw: unknown): FemaleSystemState {
     const source = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof FemaleSystemState, unknown>>;
-    const affectionSource = (source.giftAffection && typeof source.giftAffection === 'object' ? source.giftAffection : {}) as Record<string, unknown>;
-    const giftAffection: Record<string, number> = {};
-    for (const [uid, value] of Object.entries(affectionSource)) {
-        if (typeof value !== 'number' || !Number.isFinite(value)) continue;
-        giftAffection[uid] = Math.min(GIFT_AFFECTION_MAX, Math.max(GIFT_AFFECTION_MIN, value));
-    }
     return {
         poolRefreshedAtMs: timestampOrNull(source.poolRefreshedAtMs),
         poolIds: Array.isArray(source.poolIds) ? source.poolIds.filter((id): id is string => typeof id === 'string' && id.length > 0) : [],
         rescueRefreshedAtMs: timestampOrNull(source.rescueRefreshedAtMs),
-        giftAffection,
+        giftAffection: normalizeAffectionMap(source.giftAffection),
+        maleGiftAffection: normalizeAffectionMap(source.maleGiftAffection),
         daughters: normalizeDaughters(source.daughters),
     };
 }
@@ -81,5 +89,14 @@ export function giftToFemale(state: FemaleSystemState, uid: string, giftValue: n
     return {
         ...state,
         giftAffection: { ...state.giftAffection, [uid]: applyGiftAffection(current, giftValue) },
+    };
+}
+
+/** 男將送禮：回傳新的狀態（不改傳入物件），好感同樣夾在 0~100 */
+export function giftToMale(state: FemaleSystemState, uid: string, giftValue: number): FemaleSystemState {
+    const current = state.maleGiftAffection[uid] ?? 0;
+    return {
+        ...state,
+        maleGiftAffection: { ...state.maleGiftAffection, [uid]: applyGiftAffection(current, giftValue) },
     };
 }

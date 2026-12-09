@@ -11,5 +11,11 @@
   "life.gift.tag.feather_fan": "羽扇",
   "life.gift.tag.gambling": "博打",
   "life.gift.hint.like": "{tag}が好きそうだ",
-  "life.gift.react.loved": "目を輝かせ、嬉しそうに笑った！"
+  "life.gift.react.loved": "目を輝かせ、嬉しそうに笑った！",
+  "life.gift.button": "贈る",
+  "life.gift.pick.title": "贈る品を選ぶ",
+  "life.gift.pick.empty": "贈れる成品がありません",
+  "life.gift.pick.cancel": "キャンセル",
+  "life.gift.sent": "{0}を贈った",
+  "life.gift.fail": "贈り物に失敗"
 }

@@ -11,5 +11,11 @@
   "life.gift.tag.feather_fan": "羽扇",
   "life.gift.tag.gambling": "赌局",
   "life.gift.hint.like": "好像喜欢{tag}",
-  "life.gift.react.loved": "眼睛一亮，开心地笑了！"
+  "life.gift.react.loved": "眼睛一亮，开心地笑了！",
+  "life.gift.button": "送礼",
+  "life.gift.pick.title": "选择要送的礼物",
+  "life.gift.pick.empty": "背包里没有可送的成品",
+  "life.gift.pick.cancel": "取消",
+  "life.gift.sent": "送出了{0}",
+  "life.gift.fail": "送礼失败"
 }
