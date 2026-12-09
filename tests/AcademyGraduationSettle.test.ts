@@ -144,5 +144,37 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals(0, r.mentor.state.bonusPct);
     });
 
+    suite.test('重入冪等：用第一次回傳的 general／snapshot 再結算，不重複入帳因子與生平印記', () => {
+        const base = snap(450, { graduatedCareerMark: { id: 'MARK_X', stars: 2 }, pendingAptitudeBoosts: ['TROOP_CAVALRY'] } as Partial<AcademyStateSnapshot>);
+        const r1 = settleAcademyGraduation(CHILD, base, { year: 3, prayerMentors: MENTORS });
+        const r2 = settleAcademyGraduation(r1.general, r1.snapshot, { year: 3, prayerMentors: MENTORS });
+        assert.equals(true, (r1.general.academyGraduationFactors ?? []).length > 0);
+        assert.equals(JSON.stringify(r1.general), JSON.stringify(r2.general));
+        assert.equals((r1.general.careerMarks ?? []).length, (r2.general.careerMarks ?? []).length);
+        assert.equals(1, (r2.general.careerMarks ?? []).length);
+        assert.equals(JSON.stringify(r1.snapshot), JSON.stringify(r2.snapshot));
+        const r3 = settleAcademyGraduation(r2.general, r2.snapshot, { year: 3, prayerMentors: MENTORS });
+        assert.equals(JSON.stringify(r1.general), JSON.stringify(r3.general));
+    });
+
+    suite.test('引擎已祈禱過：結算的祈禱讀快照記錄，statsBefore／After 來自記錄、不重領', () => {
+        const s0 = snap(150);
+        const engine = settleYearEndPrayer(s0, { year: 3, isFinalYear: true, mentors: MENTORS });
+        const r = settleAcademyGraduation(CHILD, engine.snapshot, { year: 3, prayerMentors: [] });
+        assert.equals(false, r.prayer.applied);
+        assert.equals(true, r.prayer.result !== null);
+        assert.equals(JSON.stringify(engine.snapshot.stats), JSON.stringify(r.snapshot.stats));
+        assert.equals(s0.stats.str, r.prayer.statsBefore.str);
+        assert.equals(true, r.prayer.statsAfter.str > r.prayer.statsBefore.str);
+    });
+
+    suite.test('year 必須是 1～3 的整數，否則拋 AcademyGraduationError', () => {
+        for (const bad of [0, 4, -1, 1.5, Number.NaN]) {
+            let thrown: unknown = null;
+            try { settleAcademyGraduation(CHILD, snap(), { year: bad, prayerMentors: MENTORS }); } catch (e) { thrown = e; }
+            assert.equals(true, thrown instanceof AcademyGraduationError);
+        }
+    });
+
     return suite;
 }

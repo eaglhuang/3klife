@@ -146,5 +146,16 @@ export function createAcademyEncounterBondSuite(): TestSuite {
         assert.equals(1, plan.candidates.length, '門檻 60 時 65 列候選');
     });
 
+    suite.test('好感寫入冪等：同一筆相遇（同對同季同回合）重複只寫一次，帶已套用鍵再呼叫不重寫', () => {
+        const dup = [rec({ turn: 4 }, { generalId: 'zhou-yu', favorDelta: 4, newFavor: 40 }), rec({ turn: 4 }, { generalId: 'zhou-yu', favorDelta: 4, newFavor: 40 })];
+        const first = planAcademyEncounterBond(dup, CONFIG);
+        assert.equals(1, first.favorWrites.length, '同批重複只寫一次');
+        assert.equals(1, first.writeKeys.length, '鍵與寫入一一對應');
+        const again = planAcademyEncounterBond(dup, CONFIG, first.writeKeys);
+        assert.equals(0, again.favorWrites.length, '已套用的鍵不再寫');
+        const other = planAcademyEncounterBond([rec({ turn: 5 }, { generalId: 'zhou-yu', favorDelta: 4, newFavor: 44 })], CONFIG, first.writeKeys);
+        assert.equals(1, other.favorWrites.length, '不同回合的相遇照常寫');
+    });
+
     return suite;
 }

@@ -46,7 +46,7 @@ import { ACADEMY_GROWTH_RULES, seasonIndexOf } from '../assets/scripts/core/syst
 import { ACADEMY_TUNING, academyNegativeStatuses, createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { stationAcademyCourses } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
-import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import { readSnapshotKnowledgeLedger, toSkillPointLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import {
     ACADEMY_STAT_CAP,
     ACADEMY_STAT_KEYS,
@@ -308,8 +308,8 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
             assert.equals(1, readGoddessPrayerResults(after).length, `${r.seed}/${r.bond} 祈禱紀錄筆數不對`);
             const again = applyGoddessPrayerToSnapshot(after, p);
             assert.isTrue(again === after, `${r.seed}/${r.bond} 同學年重領沒有被擋下`);
-            const before = readAcademyPoints(r.snap.academyPoints).balance;
-            const gained = readAcademyPoints(after.academyPoints).balance - before;
+            const before = toSkillPointLedger(readSnapshotKnowledgeLedger(r.snap)).balance;
+            const gained = toSkillPointLedger(readSnapshotKnowledgeLedger(after)).balance - before;
             assert.equals(p.overflowPoints > 0 ? p.overflowPoints : 0, gained, `${r.seed}/${r.bond} 溢出學識點入帳與結算不符`);
             assert.isTrue(prayerFor(r, r.snap.stats, true) !== null, `${r.seed}/${r.bond} 最後一學年沒有演祈禱`);
         }

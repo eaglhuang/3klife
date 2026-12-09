@@ -581,6 +581,46 @@
       "mid": "shy",
       "high": "shy",
       "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-encounter-market-met",
+        "academy-encounter-hill-met",
+        "academy-encounter-hill-bond"
+      ],
+      "low": "joy",
+      "mid": "joy",
+      "high": "joy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-encounter-market-bond",
+        "academy-encounter-garden-bond"
+      ],
+      "low": "shy",
+      "mid": "shy",
+      "high": "shy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-encounter-teahouse-met",
+        "academy-encounter-garden-met"
+      ],
+      "low": "calm",
+      "mid": "calm",
+      "high": "calm",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-encounter-teahouse-bond"
+      ],
+      "low": "grateful",
+      "mid": "grateful",
+      "high": "grateful",
+      "adjust": []
     }
   ],
   "recentEvents": {
@@ -1336,6 +1376,54 @@
       "interactionType": "farewell",
       "scenes": [
         "court"
+      ]
+    },
+    "academy-encounter-market-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-market-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-teahouse-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-teahouse-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-hill-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-hill-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-garden-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-garden-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
       ]
     }
   }

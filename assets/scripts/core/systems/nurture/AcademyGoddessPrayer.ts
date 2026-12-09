@@ -15,7 +15,7 @@
  */
 import prayerJson from '../../../../resources/data/academy-goddess-prayer.json';
 import { ACADEMY_STAT_KEYS, ACADEMY_STAT_TOTAL_CAP, academyStatTotal, clampAcademyStats, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
-import { earnPoints, readAcademyPoints } from './AcademySkillPointLedger';
+import { earnSnapshotKnowledge } from './AcademyKnowledgeLedger';
 
 /** 設定表型別（對應 academy-goddess-prayer.json） */
 export interface AcademyGoddessPrayerConfig {
@@ -348,15 +348,12 @@ export function applyGoddessPrayerToSnapshot(
 ): AcademyStateSnapshot {
     if (hasGoddessPrayerFor(snapshot, result.year)) return snapshot;
     const stats = prayerCreditedStats(result, cfg);
-    let academyPoints = snapshot.academyPoints;
-    if (result.overflowPoints > 0) {
-        const earned = earnPoints(readAcademyPoints(academyPoints), result.overflowPoints);
-        academyPoints = earned.ledger;
-    }
+    const overflow = result.overflowPoints > 0;
+    const knowledgeLedger = overflow ? earnSnapshotKnowledge(snapshot, 'course', result.overflowPoints, { refId: 'goddess-prayer' }) : undefined;
     return {
         ...snapshot,
         stats,
-        ...(academyPoints ? { academyPoints } : {}),
+        ...(knowledgeLedger ? { knowledgeLedger, academyPointsMigrated: true } : {}),
         goddessPrayer: { results: [...readGoddessPrayerResults(snapshot), result] },
     };
 }
