@@ -19288,5 +19288,23 @@
     "path": "docs/agent-briefs/tasks/PROG/PROG-2-10688.md",
     "title": "[PROG-2-10688] 傳承 7 格修正（DS3 預設版面＋重疊＋手機可讀）",
     "category": "task"
+  },
+  {
+    "id": "doc_task_3704",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10798.md",
+    "title": "[PROG-2-10798] 傳承稱號接線純邏輯（接 10662 續作）",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3705",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10799.md",
+    "title": "[PROG-2-10799] 開蒙傳承師手選",
+    "category": "task"
+  },
+  {
+    "id": "doc_task_3706",
+    "path": "docs/agent-briefs/tasks/PROG/PROG-2-10800.md",
+    "title": "[PROG-2-10800] 傳承頁頭像解析",
+    "category": "task"
   }
 ]

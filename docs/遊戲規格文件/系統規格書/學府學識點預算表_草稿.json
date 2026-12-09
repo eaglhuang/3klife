@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-proposal",
+  "_note": "學府學識點預算表第一版（依 學府培育機制拆解_賽馬娘對照.md §5 PM 裁定 1、2、3、6）。數值全為提案，尚未接入遊戲；接入前須 PM 確認並另開卡寫入 assets/resources/data。",
+  "assumptions": {
+    "totalTurns": 36,
+    "_totalTurnsSource": "AcademyTypes.ts ACADEMY_TOTAL_TURNS",
+    "midtermTurns": [12, 24],
+    "graduationTurn": 36,
+    "turnsPerSeason": 9,
+    "_turnsPerSeasonNote": "已依 AcademyGrowthRules.ts seasonIndexOf 與 academy-growth-rules.json seasonEvent.turnsPerSeason 核對：每季 9 回合，36 回合分 4 季（季序 = floor((turn-1)/9)）；季事件抽取回合 = 季首＋drawOffsetInSeason(4)，即第 5、14、23、32 回合"
+  },
+  "startingPoints": 20,
+  "sources": {
+    "trainingPerTurn": {
+      "STRENGTH_TRAIN": 1,
+      "INTELLECT_TRAIN": 2,
+      "OTHER_TRAIN": 1,
+      "REST": 0,
+      "_note": "每回合訓練給學識點；智力培育給較多，與賽馬娘「智力培育給較多 SP」對應"
+    },
+    "midtermAssessment": {
+      "perMidterm": 8,
+      "_note": "期中考評（第 12、24 回合）每次給固定學識點"
+    },
+    "seasonEvent": {
+      "perEventChoice": 3,
+      "_note": "每季隨機事件（學府既有）每次選項結算給學識點"
+    },
+    "graduation": {
+      "bonus": 30
+    }
+  },
+  "estimatedBudget": {
+    "_note": "典型玩家粗估：約六成回合為訓練（其中約三分之一為智力）、其餘休息；每季一次事件",
+    "trainingTurns": 22,
+    "intellectTrainingTurns": 7,
+    "seasons": 4,
+    "total": 107,
+    "_breakdown": "起始 20 + 訓練（非智力 15 回合×1 + 智力 7 回合×2 = 29）+ 期中 2×8 = 16 + 季事件 4×3 = 12 + 結業 30 = 107"
+  },
+  "hintDiscountByLevel": {
+    "_note": "PM 裁定 6：採版本 C（UmamusumeDB）。提示 Lv1–5 對應折扣",
+    "1": 10,
+    "2": 20,
+    "3": 30,
+    "4": 35,
+    "5": 40
+  },
+  "skillTiers": {
+    "_note": "技能分三檔（提案）；Lv 上限 3（PM 裁定 3）。價格為 Lv1 基礎學費，Lv2／Lv3 倍率另列",
+    "small": { "basePrice": 15 },
+    "medium": { "basePrice": 30 },
+    "large": { "basePrice": 55 }
+  },
+  "levelPriceMultiplier": {
+    "_note": "Lv1 為 1 倍；Lv2、Lv3 倍率（提案）",
+    "1": 1.0,
+    "2": 1.6,
+    "3": 2.4
+  },
+  "ceilingCheck": {
+    "_note": "PM 裁定 2：典型玩家三年可拿到理論上限約七成（暫定）。此處只給計算方式，最終數字待 PM 確認",
+    "targetRatio": 0.7,
+    "formula": "典型玩家可花學識點 ≈ estimatedBudget.total × targetRatio；依此挑選技能組合的理論總價應約落在此值附近"
+  },
+  "openQuestions": [
+    "turnsPerSeason 已核對為 9 回合一季（4 季）；若日後改動季長，seasons 與季事件小計需同步重算",
+    "奧義不走學識點（PM 裁定 5 暫定）：本表未列奧義價格",
+    "天賦覺醒與固有技能不耗學識點（對應賽馬娘固有技能不耗 SP），本表未列其等級規則"
+  ]
+}
