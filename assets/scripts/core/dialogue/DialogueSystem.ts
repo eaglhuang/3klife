@@ -19,6 +19,12 @@ import { LifeSkillLineService } from './LifeSkillLineService';
 import type { GenericLifeSkillLines } from './LifeSkillLineService';
 import { createResourcesLifeSkillLineLoader } from './LifeSkillLineLoader';
 import { LobbyLineService } from './LobbyLineService';
+import { PairDialogueService } from './PairDialogueService';
+import { FestiveLineService } from './FestiveLineService';
+import { GiftReactionService } from './GiftReactionService';
+import { RecruitLineService } from './RecruitLineService';
+import { AffinityLineService, type AffinityStageTable } from './AffinityLineService';
+import affinityStageConfig from '../../../resources/data/affinity-line-stages.json';
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
@@ -26,6 +32,11 @@ export class DialogueSystem {
     private _unsubscribe: (() => void) | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
     private _lobbyLines: LobbyLineService | null = null;
+    private _pairDialogues: PairDialogueService | null = null;
+    private _festiveLines: FestiveLineService | null = null;
+    private _giftReactions: GiftReactionService | null = null;
+    private _recruitLines: RecruitLineService | null = null;
+    private _affinityLines: AffinityLineService | null = null;
     public readonly log = new DialogueEventLog();
 
     /** 載入規則檔（data/dialogue-mood-rules.json 原始內容）；壞資料視為未載入，之後的請求一律不送 */
@@ -113,8 +124,76 @@ export class DialogueSystem {
         return this._lobbyLines;
     }
 
+    /**
+     * 換季與節慶當天的應景台詞（PROG-2-11273）：時間取本機日期，應景日才會讀檔；非應景日 pick 回 null。
+     */
+    public festiveLineSource(locale: () => string): FestiveLineService {
+        if (!this._festiveLines) {
+            this._festiveLines = new FestiveLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+                now: () => {
+                    const d = new Date();
+                    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+                },
+            });
+        }
+        return this._festiveLines;
+    }
+
+    /** 送禮反應台詞來源（PROG-2-11273）：依禮物標籤與武將喜好等級取句，標籤檔依需要才載入。 */
+    public giftReactionSource(locale: () => string): GiftReactionService {
+        if (!this._giftReactions) {
+            this._giftReactions = new GiftReactionService({ loader: createResourcesLifeSkillLineLoader(), locale });
+        }
+        return this._giftReactions;
+    }
+
+    /**
+     * 招募／升星／初見／外派情境台詞來源（PROG-2-11247）：recruit_intro／star_up／first_meet_protagonist／farewell_short，
+     * 情境檔第一次需要才載入。locale 同 lobbyLineSource，由呼叫端提供目前語系。
+     */
+    public recruitLineSource(locale: () => string): RecruitLineService {
+        if (!this._recruitLines) {
+            this._recruitLines = new RecruitLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._recruitLines;
+    }
+
+    /**
+     * 好感段台詞來源（PROG-2-11236）：greet／request／thanks 依友誼段表選段，任務完成／失敗共用同一份服務。
+     * 段門檻來自 data/affinity-line-stages.json；locale 同上。
+     */
+    public affinityLineSource(locale: () => string): AffinityLineService {
+        if (!this._affinityLines) {
+            this._affinityLines = new AffinityLineService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+                stages: (affinityStageConfig as unknown as { stages: AffinityStageTable }).stages,
+            });
+        }
+        return this._affinityLines;
+    }
+
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
         this._requester?.prefetch({ generalId, contextKey, ...(scene ? { scene } : {}) });
+    }
+
+    /**
+     * 同僚／對手閒聊來源（PROG-2-11283）：兩位武將之間的一來一往，語系檔第一次需要才載入。
+     * locale 同 lobbyLineSource，由呼叫端提供目前語系。
+     */
+    public pairDialogueSource(locale: () => string): PairDialogueService {
+        if (!this._pairDialogues) {
+            this._pairDialogues = new PairDialogueService({
+                loader: createResourcesLifeSkillLineLoader(),
+                locale,
+            });
+        }
+        return this._pairDialogues;
     }
 
     public dispose(): void {
@@ -122,6 +201,14 @@ export class DialogueSystem {
         this._lifeSkillLines = null;
         this._lobbyLines?.releaseAll();
         this._lobbyLines = null;
+        this._pairDialogues?.releaseAll();
+        this._pairDialogues = null;
+        this._festiveLines?.releaseAll();
+        this._festiveLines = null;
+        this._giftReactions?.releaseAll();
+        this._giftReactions = null;
+        this._affinityLines?.releaseAll();
+        this._affinityLines = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
         this._requester = null;

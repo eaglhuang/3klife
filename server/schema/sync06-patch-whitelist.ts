@@ -15,6 +15,9 @@
  * Unity 對照：像伺服器端的 Save 欄位白名單，客戶端只能改 Schema 允許的欄位，其他欄位就算送來也不寫入。
  */
 
+import { validateEconomyNestedPatch } from './sync06-economy-nested';
+import { checkKnownItemIds, KNOWN_PRODUCT_ITEM_IDS } from './sync06-known-items';
+
 /** PlayerSaveSnapshot 的 頂層欄位（與客戶端存檔定義同步）。 */
 export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'schemaVersion',
@@ -33,6 +36,10 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'oracleCount',
     'military',
     'economy',
+    'marketListings',
+    'generalProductStock',
+    'generalSeasonProductSeason',
+    'lifeEncounter',
     'prison',
     'clearedStageIds',
     'favoriteGeneralIds',
@@ -44,6 +51,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'generalMind',
     'legacyCount',
     'legendaryMentoringUsedIds',
+    'firstMeetGeneralIds',
     'itemMeta',
     'rewardMeta',
     'questState',
@@ -91,6 +99,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'clanPrestige',
     'infusionRecords',
     'salaryLedger',
+    'grainDelist',
     'extremeTask',
     'pendingSceneGambit',
     'shrineOfferingDay',
@@ -110,6 +119,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'pendingLifespanDeaths',
     'yearAgingEvents',
     'year1Goals',
+    'todayThree',
     'honorWall',
     'idleProposals',
     'gachaPity',
@@ -124,6 +134,8 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'lineageQueue',
     'lineage',
     'rivals',
+    'worldStage',
+    'playerOriginId',
     'hallMapOwners',
     'mercenaries',
     'swornPacts',
@@ -155,6 +167,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'friendships',
     'friendshipPairs',
     'friendshipActionLog',
+    'payrollGiftLog',
 ];
 
 const ROOT_KEY_SET = new Set(SYNC_PATCH_ROOT_KEYS);
@@ -167,7 +180,10 @@ export function decodeSyncPointerSegments(path: string): string[] {
 }
 
 /** 回傳第一個不合規 patch 的說明；全部合規回傳 null。 */
-export function validateSyncPatchPaths(patches: readonly unknown[]): string | null {
+export function validateSyncPatchPaths(
+    patches: readonly unknown[],
+    knownItemIds: ReadonlySet<string> | null = KNOWN_PRODUCT_ITEM_IDS,
+): string | null {
     for (let index = 0; index < patches.length; index++) {
         const patch = patches[index] as { op?: unknown; path?: unknown } | null;
         if (patch === null || typeof patch !== 'object') return `Patch #${index} is not an object.`;
@@ -180,6 +196,10 @@ export function validateSyncPatchPaths(patches: readonly unknown[]): string | nu
         if (segments.some((segment) => FORBIDDEN_SEGMENTS.has(segment))) {
             return `Patch #${index} path contains a forbidden segment.`;
         }
+        const nestedIssue = validateEconomyNestedPatch(segments, patch.op, (patch as { value?: unknown }).value);
+        if (nestedIssue !== null) return `Patch #${index} ${nestedIssue}`;
+        const itemIssue = checkKnownItemIds(segments, patch.op, (patch as { value?: unknown }).value, knownItemIds);
+        if (itemIssue !== null) return `Patch #${index} ${itemIssue}`;
     }
     return null;
 }
@@ -224,6 +244,13 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     oracleCount: 'number',
     military: 'object',
     economy: 'object',
+    marketListings: 'array',
+    generalProductStock: 'object',
+    generalSeasonProductSeason: 'number',
+    lifeEncounter: 'object',
+    grainDelist: 'object',
+    todayThree: 'object',
+    payrollGiftLog: 'object',
     prison: 'object',
     clearedStageIds: 'array',
     favoriteGeneralIds: 'array',
@@ -235,6 +262,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     generalMind: 'object',
     legacyCount: 'number',
     legendaryMentoringUsedIds: 'array',
+    firstMeetGeneralIds: 'array',
     itemMeta: 'object',
     rewardMeta: 'object',
     questState: 'object',
@@ -313,6 +341,8 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     lineageQueue: 'array',
     lineage: 'object',
     rivals: 'object',
+    worldStage: 'object',
+    playerOriginId: 'string',
     hallMapOwners: 'object',
     mercenaries: 'object',
     femaleSystem: 'object',
