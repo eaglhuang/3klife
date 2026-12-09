@@ -23,6 +23,14 @@ import {
 import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf } from './AcademyGraduation';
+import {
+    applyOuting,
+    applyRecuperate,
+    fatigueActionFor,
+    normalizeNegativeStatuses,
+    normalizeOutingUsedSeasons,
+    type OutingRecuperateAction,
+} from './AcademyOutingRecuperate';
 import { hintLevelFor, pickHintOffer } from './AcademyHintSource';
 import { rollAncestralInheritEvent, rollGraduationCareerMark } from './AcademyInheritAndMarks';
 import {
@@ -377,13 +385,41 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.lastTrainFx = outcome.fx;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
+    } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
+        applyOutingOrRecuperate(state, action.actionType, rng);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
     }
-    state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), action.actionType === 'TRAIN' ? 'TRAIN' : 'REST');
+    const fatigueAct = action.actionType === 'OUTING' || action.actionType === 'RECUPERATE'
+        ? fatigueActionFor(action.actionType) : action.actionType === 'TRAIN' ? 'TRAIN' : 'REST';
+    if (fatigueAct) state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), fatigueAct);
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
+}
+
+/** 目前的負面狀態：通用欄位與潁川舊欄位（gimmickStatePayload.negativeTraits）聯集（G15） */
+export function academyNegativeStatuses(state: Readonly<AcademyStateSnapshot>): string[] {
+    const legacy = normalizeNegativeStatuses(undefined, state.gimmickStatePayload as { negativeTraits?: unknown });
+    return normalizeNegativeStatuses([...normalizeNegativeStatuses(state.negativeStatuses), ...legacy]);
+}
+
+/** 出遊／療養：數值由 AcademyOutingRecuperate 判定，精力與心情夾限在這裡做（G15） */
+function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecuperateAction, rng: IDeterministicRng): void {
+    const base = { outingUsedSeasons: normalizeOutingUsedSeasons(state.outingUsedSeasons), negativeStatuses: academyNegativeStatuses(state) };
+    let result;
+    try {
+        result = kind === 'OUTING' ? applyOuting(base, seasonIndexOf(state.currentTurn) + 1, rng) : applyRecuperate(base, rng);
+    } catch (e) {
+        throw new AcademyActionError((e as Error).message);
+    }
+    state.outingUsedSeasons = [...result.state.outingUsedSeasons];
+    state.negativeStatuses = [...result.state.negativeStatuses];
+    const payload = state.gimmickStatePayload as { negativeTraits?: unknown };
+    if (Array.isArray(payload.negativeTraits)) payload.negativeTraits = [...result.state.negativeStatuses];
+    state.energy = clampEnergy(state.energy + result.energyGain, state.energyMax);
+    state.mood = clampMood(clampMood(state.mood) + result.moodDelta);
+    state.lastOutingEvent = { turn: state.currentTurn, titleKey: result.eventTitleKey, lineKey: result.eventLineKey };
 }
 
 /** 單次訓練結算結果：resonance 供打斷點判定；mentor／fx 供畫面演出（PROG-2-10496／11258） */
