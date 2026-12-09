@@ -121,6 +121,7 @@ export function createWorldEventCatalogSuite(): TestSuite {
         }
         // 刺殺致死的白話句由 WorldStageDirector 直接引用（不經目錄），也算有用到
         referenced.add('world.event.assassination_death.headline');
+        referenced.add('world.event.assassination_death_missing.headline');
         for (const locale of LOCALES) {
             const table = strings[locale];
             assert.isTrue(table !== undefined);

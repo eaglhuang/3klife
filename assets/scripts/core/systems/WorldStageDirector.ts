@@ -31,7 +31,11 @@ import stringsJson from '../../../resources/data/world-stage/world-event-strings
 import generalsJson from '../../../resources/data/world-stage/nation-generals.json';
 
 /** 刺殺致死的文字 key（內文含 {name}） */
-const ASSASSINATION_DEATH_KEY = 'world.event.assassination_death.headline';
+/** 陣亡的白話句（輕鬆寫法，不血腥）：告老還鄉／下落不明二選一 */
+export const ASSASSINATION_DEATH_KEYS: readonly string[] = [
+    'world.event.assassination_death.headline',
+    'world.event.assassination_death_missing.headline',
+];
 
 const KIND_SET: ReadonlySet<string> = new Set(WORLD_ACTION_KINDS);
 const isKind = (v: unknown): v is WorldActionKind => typeof v === 'string' && KIND_SET.has(v);
@@ -345,8 +349,8 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
         if (entry.kind === 'assassination' && targetId && targetId !== PLAYER) {
             const dead = rollGeneralDeath(targetId);
             if (dead) {
-                headlineKey = ASSASSINATION_DEATH_KEY;
-                message = fill(ASSASSINATION_DEATH_KEY, { name: dead });
+                headlineKey = ASSASSINATION_DEATH_KEYS[Math.floor(rng.next() * ASSASSINATION_DEATH_KEYS.length)];
+                message = fill(headlineKey, { name: dead });
             }
         }
         const effects = entry.effects.map((e) => resolveEffect(e, actorId, targetId, tuning)).filter((e): e is WorldEventEffect => !!e);
