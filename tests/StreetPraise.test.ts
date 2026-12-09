@@ -16,6 +16,12 @@ import { StreetPraiseHost, type StreetPraiseCandidate } from '../assets/scripts/
 const DATA_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'street-praise-lines.json');
 const DATA = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) as StreetPraiseData;
 const BANNED = ['AI', '系統', '血統', '遺傳'];
+const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'];
+/** 四語系主檔：台詞是 i18n key，內容檢查要看實際文字 */
+const STRINGS: Record<string, Record<string, string>> = {};
+for (const loc of LOCALES) {
+    STRINGS[loc] = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'i18n', `${loc}.json`), 'utf8'));
+}
 
 const BASE: StreetPraiseInput = { generalId: 'G1', personality: 'Brave', gender: 'male', skillId: 'spear_drill', skillLevel: 3 };
 const WORK = (rarity: 'common' | 'rare'): StreetPraiseInput['work'] => ({ workId: 'W-1', rarity });
@@ -36,10 +42,24 @@ export function createStreetPraiseSuite(): TestSuite {
         assert.equals(40, Object.keys(DATA.lines).length);
     });
 
+    suite.test('每格台詞 key 在四語系都有文字（不留 key 本身）', () => {
+        for (const [key, pair] of Object.entries(DATA.lines)) {
+            for (const lineKey of pair) {
+                for (const loc of LOCALES) {
+                    const text = STRINGS[loc][lineKey];
+                    assert.isTrue(typeof text === 'string' && text.trim().length > 0, `${loc} 缺少 ${lineKey}（${key}）`);
+                }
+            }
+        }
+    });
+
     suite.test('玩家可見文字不含禁詞（AI／系統／血統／遺傳）', () => {
         for (const [key, pair] of Object.entries(DATA.lines)) {
-            for (const text of pair) {
-                for (const word of BANNED) assert.isFalse(text.includes(word), `${key} 含禁詞「${word}」：${text}`);
+            for (const lineKey of pair) {
+                for (const loc of LOCALES) {
+                    const text = STRINGS[loc][lineKey];
+                    for (const word of BANNED) assert.isFalse(text.includes(word), `${key} ${loc} 含禁詞「${word}」：${text}`);
+                }
             }
         }
     });
@@ -47,7 +67,10 @@ export function createStreetPraiseSuite(): TestSuite {
     suite.test('女將台詞不自稱「某」', () => {
         for (const [key, pair] of Object.entries(DATA.lines)) {
             if (!key.endsWith('|female')) continue;
-            for (const text of pair) assert.isFalse(text.includes('某'), `${key} 自稱「某」：${text}`);
+            for (const lineKey of pair) {
+                const text = STRINGS['zh-TW'][lineKey];
+                assert.isFalse(text.includes('某'), `${key} 自稱「某」：${text}`);
+            }
         }
     });
 
@@ -71,8 +94,8 @@ export function createStreetPraiseSuite(): TestSuite {
         const rare = decideStreetPraise({ ...BASE, work: WORK('rare') }, createStreetPraiseState(), DATA, 1, 0);
         assert.isTrue(common.ok && rare.ok);
         if (common.ok && rare.ok) {
-            assert.equals(pair[0], common.text);
-            assert.equals(pair[1], rare.text);
+            assert.equals(pair[0], common.textKey);
+            assert.equals(pair[1], rare.textKey);
             assert.equals(0, common.lineVariant);
             assert.equals(1, rare.lineVariant);
         }
@@ -128,7 +151,7 @@ export function createStreetPraiseSuite(): TestSuite {
         const state = { ...createStreetPraiseState(1), lastLine: pair[0], lastSpeakerId: null };
         const d = decideStreetPraise(BASE, state, DATA, 1, 0);
         assert.isTrue(d.ok);
-        if (d.ok) assert.notEquals(pair[0], d.text);
+        if (d.ok) assert.notEquals(pair[0], d.textKey);
     });
 
     suite.test('快取鍵：沿用 | 串接格式，帶武將、技能、個性、性別、稀有度與作品', () => {

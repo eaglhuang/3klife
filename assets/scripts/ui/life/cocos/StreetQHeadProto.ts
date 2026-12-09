@@ -494,7 +494,7 @@ export class StreetQHeadProto extends Component {
                 .map((a) => ({ generalId: a.cast.id, personality: this.personalityOf(a.cast.id), gender: (a.cast.gender === 'F' ? 'female' : 'male') as StreetPraiseGender }));
             const hit = this.praise.tryPraiseAny(candidates, { skillId: top.skillId, skillLevel: top.levelAfter }, this.quarter, this.elapsed * 1000);
             if (hit) {
-                this.praiseBubble = { actor: this.byId(hit.speakerId), text: hit.text, left: PRAISE_SHOW_SEC };
+                this.praiseBubble = { actor: this.byId(hit.speakerId), text: this.t(hit.textKey), left: PRAISE_SHOW_SEC };
                 return;
             }
         }

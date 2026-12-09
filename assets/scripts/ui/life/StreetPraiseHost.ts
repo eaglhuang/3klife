@@ -24,7 +24,8 @@ export interface StreetPraiseOpportunity {
 
 export interface StreetPraiseHit {
     speakerId: string;
-    text: string;
+    /** 台詞 i18n key（顯示前由呼叫端翻譯） */
+    textKey: string;
     cacheKey: string;
 }
 
@@ -54,7 +55,7 @@ export class StreetPraiseHost {
     ): StreetPraiseHit | null {
         for (const c of candidates) {
             const d = this.tryPraise({ ...c, skillId: opportunity.skillId, skillLevel: opportunity.skillLevel }, season, nowMs);
-            if (d.ok) return { speakerId: c.generalId, text: d.text, cacheKey: d.cacheKey };
+            if (d.ok) return { speakerId: c.generalId, textKey: d.textKey, cacheKey: d.cacheKey };
         }
         return null;
     }
