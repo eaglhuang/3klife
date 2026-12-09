@@ -111,7 +111,7 @@ export function createLifeSkillWorksSuite(): TestSuite {
         const langs = ['zh-TW', 'zh-CN', 'en', 'ja'];
         const parts = langs.map(l => JSON.parse(fs.readFileSync(path.join(DATA, '..', 'i18n', 'parts', `T12.${l}.json`), 'utf8')));
         const ids = new Set<string>();
-        assert.equals(50, catalog.skills.length, '技能數應為 50');
+        assert.equals(52, catalog.skills.length, '技能數應為 52');
         for (const sk of catalog.skills) {
             const e = works.skills[sk.id];
             assert.isTrue(!!e, `缺作品表：${sk.id}`);
@@ -129,7 +129,7 @@ export function createLifeSkillWorksSuite(): TestSuite {
                 if (i > 0) assert.isTrue(w.basePrice > e.works[i - 1].basePrice, `價格須遞增：${w.id}`);
             });
         }
-        assert.equals(200, ids.size, '作品總數應為 200');
+        assert.equals(208, ids.size, '作品總數應為 208');
     });
 
     suite.test('TC-LIFE-16 送禮 tag：只能是 8 類之一，每件作品最多 2 個', () => {
