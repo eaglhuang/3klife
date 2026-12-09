@@ -492,7 +492,8 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
         assert.isFalse(view.actives.acInterruptBox);
         assert.isFalse(view.enabled.btnAcRest);
-        assert.contains(view.texts.acSessEnergy, '心情 80（絕佳）');
+        assert.equals('絕佳', view.texts.acMoodChip_EXCELLENT);
+        assert.contains(view.texts.acSessEnergy, '精力 100 / 100');
     });
 
     suite.test('PROG-2-9609 開局義子（adoptSource=starter）：14 歲納入名冊且差 1 年被擋，滿 15 歲解鎖入學', async () => {

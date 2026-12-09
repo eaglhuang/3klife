@@ -21,8 +21,8 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.goal.rite': '下一個目標：弱冠禮（第 {0} 回合）',
     'ui.academy.stage.goal.graduation': '下一個目標：結業（第 {0} 回合）',
     'ui.academy.stage.goal.left': '還剩 {0} 回合',
-    'ui.academy.stage.goal.total': '五維合計 {0} / {1}',
-    'ui.academy.stage.goal.total_only': '五維合計 {0}',
+    'ui.academy.stage.goal.total': '評級分 {0} / {1}',
+    'ui.academy.stage.goal.total_only': '評級分 {0}',
     'ui.academy.stage.goal.met': '已達標',
     'ui.academy.stage.goal.short': '尚差 {0}',
     'ui.academy.stage.goal.rite_note': '屆時三選一領悟戰法',
@@ -46,6 +46,12 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.fx.setback': '體力不濟',
     'ui.academy.stage.fx.unlock': '{0} 可以出彩圈了',
     'ui.academy.stage.fx.skip': '點一下跳過',
+    'ui.academy.ux.guide_default': '先選一項修習，精力用完就休息。',
+    'ui.academy.ux.stat_short.str': '力',
+    'ui.academy.ux.stat_short.int': '智',
+    'ui.academy.ux.stat_short.lea': '統',
+    'ui.academy.ux.stat_short.pol': '政',
+    'ui.academy.ux.stat_short.cha': '魅',
     'ui.academy.friendship_ready': '師承共鳴！本回合訓練加成 {0}%',
 };
 
@@ -106,6 +112,8 @@ export interface StageCourseModel {
 export interface StageStatModel {
     stat: AcademyStatKey;
     label: string;
+    /** 單字簡稱（雷達軸名用） */
+    shortLabel: string;
     value: number;
     grade: string;
 }
@@ -118,6 +126,8 @@ export interface StageModel {
     courses: StageCourseModel[];
     hint: string;
     resonanceHint: string;
+    /** 引導官框內的一句話：師承共鳴提示優先，其次操作提示，沒有就用預設建議 */
+    guideText: string;
 }
 
 export interface StageInput {
@@ -222,11 +232,12 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
         goal: stageGoalOf(s, lookup),
         moodId: moodTierOf(clampMood(s.mood)).id,
         stats: ACADEMY_STAT_KEYS.map((stat) => ({
-            stat, label: statLabelText(lookup, stat), value: s.stats[stat], grade: statGradeOf(s.stats[stat]),
+            stat, label: statLabelText(lookup, stat), shortLabel: t(`ui.academy.ux.stat_short.${stat}`), value: s.stats[stat], grade: statGradeOf(s.stats[stat]),
         })),
         courses,
         hint,
         resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '',
+        guideText: (resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '') || hint || t('ui.academy.ux.guide_default'),
     };
 }
 
