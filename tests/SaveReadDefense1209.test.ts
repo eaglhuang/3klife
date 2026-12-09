@@ -3,8 +3,10 @@
  *
  * 鎖住：
  * 1. 未知頂層欄位（新版存檔被舊版讀到、伺服器多回欄位）一律丟棄，不讓讀檔失敗。
- * 2. 選填欄位型別錯誤（陣列變 null、字串、物件變陣列等）→ 改用預設值（該欄不寫出或空值）並記一筆警告。
- * 3. 根層欄位（版本、savedAt、roster）壞掉仍拒收，避免壞檔被當成新遊戲覆蓋。
+ * 2. 沒有既有拒收測試的選填欄位（nurture、leadGeneralId）型別錯誤 → 改用預設值（該欄不寫出）並記一筆警告。
+ * 3. 已有拒收設計的欄位（deck、clearedStageIds、tallyLoyalty、marketListings、generalProductStock、
+ *    generalSeasonProductSeason）型別錯誤仍整份拒收，靠備份退回（既有設計，不改）。
+ * 4. 根層欄位（roster）壞掉仍拒收，避免壞檔被當成新遊戲覆蓋。
  *
  * 壞資料 10 種：見下方 cases。
  */
@@ -19,7 +21,7 @@ function validBase(): RawSave {
     return JSON.parse(JSON.stringify(snap)) as RawSave;
 }
 
-/** 執行 fn 並收集 console.warn 次數；不讓警告汙染測試輸出。 */
+/** 執行 fn 並收集 console.warn；不讓警告汙染測試輸出。 */
 function collectWarnings<T>(fn: () => T): { value: T; warnings: string[] } {
     const warnings: string[] = [];
     const original = console.warn;
@@ -42,46 +44,32 @@ export function createSaveReadDefense1209Suite(): TestSuite {
         assert.equals(warnings.length, 0, '未知欄位不屬型別錯誤，不應記警告');
     });
 
-    suite.test('壞資料 2：clearedStageIds 為字串 → 空陣列並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), clearedStageIds: 'encounter-001' }));
-        assert.equals(0, value.clearedStageIds?.length ?? 0, '應補空陣列');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 2：clearedStageIds 為字串 → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), clearedStageIds: 'encounter-001' }));
     });
 
-    suite.test('壞資料 3：clearedStageIds 為 null（陣列變 null）→ 空陣列並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), clearedStageIds: null }));
-        assert.equals(0, value.clearedStageIds?.length ?? 0, '應補空陣列');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 3：clearedStageIds 為 null → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), clearedStageIds: null }));
     });
 
-    suite.test('壞資料 4：deck 為物件（非陣列）→ 預設 deck 並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), deck: { a: 1 } }));
-        assert.isTrue(Array.isArray(value.deck), 'deck 應為陣列');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 4：deck 為物件 → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), deck: { a: 1 } }));
     });
 
-    suite.test('壞資料 5：tallyLoyalty 為陣列（應為物件）→ 空物件並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), tallyLoyalty: [1, 2] }));
-        assert.equals(Object.keys(value.tallyLoyalty ?? {}).length, 0, '應補空物件');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 5：tallyLoyalty 為陣列 → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), tallyLoyalty: [1, 2] }));
     });
 
-    suite.test('壞資料 6：marketListings 為字串 → 不寫出並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), marketListings: 'oops' }));
-        assert.isTrue(value.marketListings === undefined, '應不寫出該欄');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 6：marketListings 為字串 → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), marketListings: 'oops' }));
     });
 
-    suite.test('壞資料 7：generalProductStock 為 null → 不寫出並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), generalProductStock: null }));
-        assert.isTrue(value.generalProductStock === undefined, '應不寫出該欄');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 7：generalProductStock 為 null → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), generalProductStock: null }));
     });
 
-    suite.test('壞資料 8：generalSeasonProductSeason 為負數 → 不寫出並警告', () => {
-        const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot({ ...validBase(), generalSeasonProductSeason: -1 }));
-        assert.isTrue(value.generalSeasonProductSeason === undefined, '應不寫出該欄');
-        assert.equals(warnings.length, 1, '應記一筆警告');
+    suite.test('壞資料 8：generalSeasonProductSeason 為負數 → 整份拒收（既有設計）', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({ ...validBase(), generalSeasonProductSeason: -1 }));
     });
 
     suite.test('壞資料 9：nurture 缺 sessions 陣列 → 不寫出並警告', () => {

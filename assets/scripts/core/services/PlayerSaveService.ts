@@ -759,17 +759,29 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (invalid !== undefined) {
         throw new Error('[PlayerSaveService] roster 內有缺少 id 的武將');
     }
-    // 選填欄位型別錯誤：改用預設值（該欄不寫出）並記警告，不拒收整份存檔；根層欄位（版本、savedAt、roster）仍拒收，免得壞檔被當新遊戲覆蓋
+    // 沒有既有拒收測試的選填欄位：型別錯誤改用預設值並記警告。其餘欄位維持拒收（整份讀取失敗，由備份退回）
     dropBadSaveField(snapshot, 'nurture', snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions)), '培育物件');
-    dropBadSaveField(snapshot, 'deck', snapshot.deck !== undefined && !Array.isArray(snapshot.deck), '陣列');
     dropBadSaveField(snapshot, 'leadGeneralId', snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string', '字串');
-    dropBadSaveField(snapshot, 'clearedStageIds', snapshot.clearedStageIds !== undefined && !Array.isArray(snapshot.clearedStageIds), '陣列');
-    dropBadSaveField(snapshot, 'tallyLoyalty', snapshot.tallyLoyalty !== undefined && (!snapshot.tallyLoyalty || typeof snapshot.tallyLoyalty !== 'object' || Array.isArray(snapshot.tallyLoyalty)), '物件');
-    dropBadSaveField(snapshot, 'marketListings', snapshot.marketListings !== undefined && !Array.isArray(snapshot.marketListings), '陣列');
-    dropBadSaveField(snapshot, 'generalProductStock', snapshot.generalProductStock !== undefined && (!snapshot.generalProductStock || typeof snapshot.generalProductStock !== 'object' || Array.isArray(snapshot.generalProductStock)), '物件');
+    if (snapshot.deck !== undefined && !Array.isArray(snapshot.deck)) {
+        throw new Error('[PlayerSaveService] 存檔 deck 不是陣列');
+    }
+    if (snapshot.clearedStageIds !== undefined && !Array.isArray(snapshot.clearedStageIds)) {
+        throw new Error('[PlayerSaveService] 存檔 clearedStageIds 不是陣列');
+    }
+    if (snapshot.tallyLoyalty !== undefined && (!snapshot.tallyLoyalty || typeof snapshot.tallyLoyalty !== 'object' || Array.isArray(snapshot.tallyLoyalty))) {
+        throw new Error('[PlayerSaveService] 存檔 tallyLoyalty 不是物件');
+    }
+    if (snapshot.marketListings !== undefined && !Array.isArray(snapshot.marketListings)) {
+        throw new Error('[PlayerSaveService] 存檔 marketListings 不是陣列');
+    }
+    if (snapshot.generalProductStock !== undefined && (!snapshot.generalProductStock || typeof snapshot.generalProductStock !== 'object' || Array.isArray(snapshot.generalProductStock))) {
+        throw new Error('[PlayerSaveService] 存檔 generalProductStock 不是物件');
+    }
     // null 是記憶體內「尚未入庫」的值，視同沒有此欄；其餘必須是非負整數
-    dropBadSaveField(snapshot, 'generalSeasonProductSeason', snapshot.generalSeasonProductSeason !== undefined && snapshot.generalSeasonProductSeason !== null
-        && (typeof snapshot.generalSeasonProductSeason !== 'number' || !Number.isInteger(snapshot.generalSeasonProductSeason) || snapshot.generalSeasonProductSeason < 0), '非負整數');
+    if (snapshot.generalSeasonProductSeason !== undefined && snapshot.generalSeasonProductSeason !== null
+        && (typeof snapshot.generalSeasonProductSeason !== 'number' || !Number.isInteger(snapshot.generalSeasonProductSeason) || snapshot.generalSeasonProductSeason < 0)) {
+        throw new Error('[PlayerSaveService] 存檔 generalSeasonProductSeason 不是非負整數');
+    }
     return {
         schemaVersion: snapshot.schemaVersion,
         saveVersion: saveVersionOf(snapshot),

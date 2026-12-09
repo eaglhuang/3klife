@@ -202,10 +202,10 @@ export function createLifeEconomySaveRoundtripSuite(): TestSuite {
         assert.isFalse('notARealField' in withUnknown, '未知欄位仍丟棄');
         assert.equals(1, withUnknown.marketListings?.length ?? 0, '缺賣家的掛單逐筆丟棄，其餘保留');
 
-        assert.isTrue(validatePlayerSaveSnapshot({ ...base, marketListings: 'not-array' }).marketListings === undefined, '掛單非陣列改用預設（不寫出）');
-        assert.isTrue(validatePlayerSaveSnapshot({ ...base, generalProductStock: [] }).generalProductStock === undefined, '庫存非物件改用預設（不寫出）');
-        assert.isTrue(validatePlayerSaveSnapshot({ ...base, generalSeasonProductSeason: -1 }).generalSeasonProductSeason === undefined, '入庫季為負改用預設（不寫出）');
-        assert.isTrue(validatePlayerSaveSnapshot({ ...base, generalSeasonProductSeason: 2.5 }).generalSeasonProductSeason === undefined, '入庫季非整數改用預設（不寫出）');
+        assert.throws(() => validatePlayerSaveSnapshot({ ...base, marketListings: 'not-array' }), '掛單非陣列應拒收');
+        assert.throws(() => validatePlayerSaveSnapshot({ ...base, generalProductStock: [] }), '庫存非物件應拒收');
+        assert.throws(() => validatePlayerSaveSnapshot({ ...base, generalSeasonProductSeason: -1 }), '入庫季為負應拒收');
+        assert.throws(() => validatePlayerSaveSnapshot({ ...base, generalSeasonProductSeason: 2.5 }), '入庫季非整數應拒收');
         assert.doesNotThrow(() => validatePlayerSaveSnapshot({ ...base, generalSeasonProductSeason: null }), 'null 視同未入庫');
     });
 

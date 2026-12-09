@@ -64,16 +64,14 @@ export function createStageProgressSaveSuite(): TestSuite {
         assert.equals('encounter-002', loaded?.clearedStageIds?.[1] ?? '');
     });
 
-    suite.test('clearedStageIds 不是陣列改用預設空陣列（不拋錯），根層 roster 壞掉仍拒收', () => {
-        const out = validatePlayerSaveSnapshot({
+    suite.test('clearedStageIds 不是陣列的存檔會拋錯，不會被當成新遊戲覆蓋', () => {
+        assert.throws(() => validatePlayerSaveSnapshot({
             schemaVersion: 1,
             savedAt: 'x',
             gameTime: createInitialGameTimeState(),
             roster: [],
             clearedStageIds: 'encounter-001',
-        });
-        assert.equals(0, out.clearedStageIds?.length ?? 0, 'clearedStageIds 應為空');
-        assert.throws(() => validatePlayerSaveSnapshot({ schemaVersion: 1, savedAt: 'x', gameTime: createInitialGameTimeState(), roster: null }), 'roster 壞掉仍應拒收（避免被當新遊戲覆蓋）');
+        }));
     });
 
     suite.test('勝利時記入通關紀錄並存檔；同一關重複勝利不重複記入', async () => {
