@@ -2,15 +2,14 @@
  * DuelChallengeFallback — 單挑邀請後備彈窗（純程式建節點，不依賴場景綁定與 ui-spec）
  *
  * 為什麼需要：
- *   BattleScene.duelChallengePanel 在場景檔中是 null，而 DuelChallengePanel 需要 dialog-confirm
- *   template，DuelChallengeComposite 需要 duel-challenge-screen ui-spec；兩者都要先載入資源才能顯示。
+ *   BattleScene.duelChallengePanel 在場景檔中是 null（沒有可用的單挑面板元件）。
  *   若直接略過，玩家會被自動接受單挑、完全沒有選擇權。因此在執行期用程式建一個置中小窗，
  *   讓玩家實際按下「接受」或「拒絕」。
  *
  * 介面與 IDuelChallengeLike 相同：node / show(...) / waitUntilReady(...)，
- * 按鈕結果以 node.emit('duelAccepted' | 'duelRejected') 回傳，與原本兩個元件的事件協定一致。
+ * 按鈕結果以 node.emit('duelAccepted' | 'duelRejected') 回傳，事件協定同 IDuelChallengeLike。
  */
-import { BlockInputEvents, Button, Color, js, Label, Node, tween, UIOpacity, UITransform, Widget } from 'cc';
+import { BlockInputEvents, Button, Color, js, Label, Node, tween, UIOpacity, UITransform, view, Widget } from 'cc';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
 import { battleTr } from './BattleTr';
 
@@ -30,6 +29,29 @@ const BTN_W = 200;
 const BTN_H = 64;
 const DEFAULT_HOST_W = 1920;
 const DEFAULT_HOST_H = 1080;
+/** 小螢幕（如 812x375）接受／拒絕鈕的觸控下限（螢幕 CSS px） */
+const BTN_TOUCH_MIN_PX = 48;
+const BTN_BOTTOM_GAP = 18;
+
+export interface DuelCardLayout { cardHeight: number; buttonHeight: number; buttonY: number; shift: number }
+
+/**
+ * 依「螢幕像素／設計像素」算版面（純函式）：鈕高撐到觸控下限，卡片同步加高、上方文字上移 shift，
+ * 鈕與提示文字的間距不變。倍率夠大或量不到時維持原版面。
+ */
+export function duelCardLayout(realPerDesign: number): DuelCardLayout {
+  const buttonHeight = realPerDesign > 0 ? Math.max(BTN_H, Math.ceil(BTN_TOUCH_MIN_PX / realPerDesign)) : BTN_H;
+  const extra = buttonHeight - BTN_H;
+  const cardHeight = PANEL_H + extra;
+  return { cardHeight, buttonHeight, buttonY: -cardHeight / 2 + BTN_BOTTOM_GAP + buttonHeight / 2, shift: extra / 2 };
+}
+
+function screenPerDesign(): number {
+  const frame = view?.getFrameSize?.();
+  const design = view?.getDesignResolutionSize?.();
+  if (!frame || !design || !(design.width > 0) || !(design.height > 0)) return 0;
+  return Math.min(frame.width / design.width, frame.height / design.height);
+}
 
 /** 彈窗標題（純文字，方便單元測試） */
 export function formatDuelChallengeTitle(enemyName: string, playerName: string): string {
@@ -77,7 +99,7 @@ function createButtonNode(
   y: number,
   background: Color,
   onClick: () => void,
-): void {
+): Node {
   const node = new Node(name);
   node.layer = parent.layer;
   node.parent = parent;
@@ -87,6 +109,7 @@ function createButtonNode(
   node.addComponent(Button);
   node.on(Button.EventType.CLICK, onClick);
   createLabelNode(node, 'Label', BTN_W, BTN_H, text, 26, Color.WHITE, 0, 0);
+  return node;
 }
 
 function fillParent(node: Node): void {
@@ -99,6 +122,11 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   public readonly node: Node;
   private readonly _titleLabel: Label;
   private readonly _rateLabel: Label;
+  private readonly _card: Node;
+  private readonly _title: Node;
+  private readonly _rate: Node;
+  private readonly _hint: Node;
+  private readonly _buttons: Node[];
 
   constructor(host: Node) {
     this.node = new Node('DuelChallengeFallback');
@@ -131,9 +159,14 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
       card, 'Hint', PANEL_W - 40, 40, battleTr('battle.duel.challenge.hint', '接受可一決雌雄，拒絕則全軍攻防減半。'), 22,
       new Color(210, 210, 210, 255), 0, -20,
     );
-    const btnY = -PANEL_H / 2 + 50;
-    createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.accept', '接受'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
-    createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.reject', '拒絕'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
+    const btnY = duelCardLayout(0).buttonY;
+    const accept = createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.accept', '接受'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
+    const reject = createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.reject', '拒絕'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
+    this._card = card;
+    this._title = card.getChildByName('Title')!;
+    this._rate = card.getChildByName('Rate')!;
+    this._hint = card.getChildByName('Hint')!;
+    this._buttons = [accept, reject];
 
     this.node.active = false;
   }
@@ -142,6 +175,8 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   public show(enemyName: string, playerName: string, playerScore: number): void {
     this._titleLabel.string = formatDuelChallengeTitle(enemyName, playerName);
     this._rateLabel.string = formatDuelWinRateText(playerScore);
+
+    this._applyLayout(duelCardLayout(screenPerDesign()));
 
     if (this.node.parent) {
       this.node.setSiblingIndex(this.node.parent.children.length - 1);
@@ -159,6 +194,17 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   /** 純程式建立，建構完成即可用 */
   public waitUntilReady(_timeoutMs?: number): Promise<boolean> {
     return Promise.resolve(true);
+  }
+
+  private _applyLayout(layout: DuelCardLayout): void {
+    this._card.getComponent(UITransform)?.setContentSize(PANEL_W, layout.cardHeight);
+    this._title.setPosition(0, layout.cardHeight / 2 - 50, 0);
+    this._rate.setPosition(0, 20 + layout.shift, 0);
+    this._hint.setPosition(0, -20 + layout.shift, 0);
+    for (const button of this._buttons) {
+      button.setPosition(button.position.x, layout.buttonY, 0);
+      button.getComponent(UITransform)?.setContentSize(BTN_W, layout.buttonHeight);
+    }
   }
 
   private _decide(accepted: boolean): void {
