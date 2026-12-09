@@ -108,6 +108,11 @@ export class VictoryResultComposite extends CompositePanel {
         }
     }
 
+    /** 不可重打（例如年終守城）時藏起「再來一場」 */
+    setReplayAllowed(allowed: boolean): void {
+        this._setActive('btnAgain', allowed);
+    }
+
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
         this._expTitle = binder.getLabel('sectionExp')?.string ?? '';

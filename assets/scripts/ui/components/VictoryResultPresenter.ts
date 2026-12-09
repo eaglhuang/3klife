@@ -175,3 +175,10 @@ export function buildVictoryResultPresentation(
         prestige: buildPrestige(rewards, t, context),
     };
 }
+
+/** 結算窗要用哪一套版面：勝利且已備好勝利資料 → 獎勵置中版；其餘（敗北、平手、撤退、無資料）走舊版 */
+export type ResultLayoutRoute = 'victory' | 'classic';
+
+export function resolveResultLayout(resultType: 'victory' | 'defeat' | 'stalemate', hasVictoryView: boolean): ResultLayoutRoute {
+    return resultType === 'victory' && hasVictoryView ? 'victory' : 'classic';
+}
