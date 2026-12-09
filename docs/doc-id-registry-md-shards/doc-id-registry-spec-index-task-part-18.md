@@ -212,12 +212,11 @@
 | `doc_task_4250` | docs/tasks/PROG-2-11175_task.md | PROG-2-11175 存檔安全盤點補強 |
 | `doc_task_4251` | docs/tasks/PROG-2-11181_task.md | PROG-2-11181 生活技能作品草稿併入作品表 |
 | `doc_task_4252` | docs/tasks/PROG-2-11221_task.md | PROG-2-11221 生活技能台詞 zh-CN 繁體殘留偵測 |
-| `doc_task_4257` | docs/tasks/PROG-2-11250_task.md | PROG-2-11250 棋盤落地閃光材質釋放（BoardRenderer playCellImpact） |
-| `doc_task_4258` | docs/agent-briefs/tasks/PROG/PROG-2-11155.md | PROG-2-11155 - doc-id-registry pure extraction (zero behavior change) |
-| `doc_task_4259` | docs/agent-briefs/tasks/PROG/PROG-2-11156.md | PROG-2-11156 - doc-id per-entry overlay and branch migration script |
-| `doc_task_4260` | docs/agent-briefs/tasks/PROG/PROG-2-11157.md | PROG-2-11157 - doc-id registry full migration to per-entry files (do not execute yet) |
-| `doc_task_4261` | docs/agent-briefs/tasks/PROG/PROG-2-11188.md | [PROG-2-11188] 新手前 20 分鐘走查修補（一批） |
-| `doc_task_4262` | docs/agent-briefs/tasks/PROG/PROG-2-11196.md | PROG-2-11196 年初年度願望三選一接線 |
-| `doc_task_4263` | docs/agent-briefs/tasks/PROG/PROG-2-11230.md | [PROG-2-11230] 大廳武將小人情境台詞（greet／idle／happy／tired／gift_thanks） |
-| `doc_task_4264` | docs/agent-briefs/tasks/PROG/PROG-2-11231.md | PROG-2-11231 同步 409 衝突恢復 |
-| `doc_task_4265` | docs/tasks/PROG-2-11232_task.md | PROG-2-11232 生活技能 50 項數值補齊 |
+| `doc_task_4253` | docs/agent-briefs/tasks/PROG/PROG-2-11155.md | PROG-2-11155 - doc-id-registry pure extraction (zero behavior change) |
+| `doc_task_4254` | docs/agent-briefs/tasks/PROG/PROG-2-11156.md | PROG-2-11156 - doc-id per-entry overlay and branch migration script |
+| `doc_task_4255` | docs/agent-briefs/tasks/PROG/PROG-2-11157.md | PROG-2-11157 - doc-id registry full migration to per-entry files (do not execute yet) |
+| `doc_task_4256` | docs/agent-briefs/tasks/PROG/PROG-2-11188.md | [PROG-2-11188] 新手前 20 分鐘走查修補（一批） |
+| `doc_task_4257` | docs/agent-briefs/tasks/PROG/PROG-2-11196.md | PROG-2-11196 年初年度願望三選一接線 |
+| `doc_task_4258` | docs/agent-briefs/tasks/PROG/PROG-2-11230.md | [PROG-2-11230] 大廳武將小人情境台詞（greet／idle／happy／tired／gift_thanks） |
+| `doc_task_4259` | docs/agent-briefs/tasks/PROG/PROG-2-11231.md | PROG-2-11231 同步 409 衝突恢復 |
+| `doc_task_4260` | docs/tasks/PROG-2-11232_task.md | PROG-2-11232 生活技能 50 項數值補齊 |
