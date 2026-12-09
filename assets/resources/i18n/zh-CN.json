@@ -5505,5 +5505,21 @@
   "ui.academy.outing.recuperate_01.line": "睡饱一觉，心里的烦闷都散了。",
   "ui.academy.outing.recuperate_02.line": "慢慢喝完一碗热汤，身子松快不少。",
   "ui.academy.outing.recuperate_03.line": "躺在廊下晒晒太阳，什么都不想，真好。",
-  "ui.academy.outing.recuperate_04.line": "把心事说给窗外的风听，人就轻松了。"
+  "ui.academy.outing.recuperate_04.line": "把心事说给窗外的风听，人就轻松了。",
+  "ui.academy.factordraw.note": "本次修业结算产出的因子，会写进“传承”，给下一代用。",
+  "ui.academy.factordraw.grade": "评级 {0}",
+  "ui.academy.factordraw.empty": "这次修业没有产出因子。",
+  "ui.academy.factordraw.color.blue": "蓝因子",
+  "ui.academy.factordraw.color.red": "红因子",
+  "ui.academy.factordraw.color.green": "绿因子",
+  "ui.academy.factordraw.target.lifespan": "寿命",
+  "ui.academy.factordraw.step.reveal": "三张牌翻开（依序，闪光加亮）",
+  "ui.academy.factordraw.step.fly": "因子飞入“传承档”（武将详情页・传承分页）",
+  "ui.academy.factordraw.step.confirm": "已写入　{0}・传承",
+  "ui.academy.factordraw.writeback.blue": "写入传承：{0}资质",
+  "ui.academy.factordraw.writeback.red": "写入传承：寿命因子",
+  "ui.academy.factordraw.writeback.green": "写入传承：战法“{0}”种子",
+  "ui.academy.factordraw.talent.line": "天赋觉醒　Lv {0}　主修{1} +{2}　学识点 +{3}",
+  "ui.academy.factordraw.talent.train": "　训练增益 +{0}%",
+  "ui.academy.factordraw.talent.level_only": "天赋觉醒　Lv {0}"
 }
