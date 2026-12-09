@@ -4166,7 +4166,7 @@
   "lineage.factorFeedback.color.purple": "紫",
   "lineage.factorFeedback.color.white": "白",
   "lineage.factorFeedback.color.red": "赤",
-  "lineage.factorFeedback.color.none": "—",
+  "lineage.factorFeedback.color.none": "なし",
   "lineage.factorFeedback.close": "わかった",
   "lineage.rating.pending": "伝承待ち・基礎資質 {score}",
   "lineage.rating.tier": "伝承評価 {tier}（{score}点）",
