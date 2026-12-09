@@ -1,0 +1,22 @@
+{
+  "save.recovered.title": "セーブを復旧しました",
+  "save.recovered.body": "セーブファイルが壊れていたため、前のバックアップに切り替えました。直近の進行は失われている可能性があります。セーブバックアップから書き出して保管してください。",
+  "save.recovered.ok": "わかった",
+  "save.io.title": "セーブバックアップ",
+  "save.io.hint": "ブラウザのデータを消すとセーブも消えます。ときどき書き出して保管してください。",
+  "save.io.export": "セーブを書き出す",
+  "save.io.import": "セーブを読み込む",
+  "save.io.close": "閉じる",
+  "save.io.error": "失敗しました。しばらくしてからもう一度お試しください。",
+  "save.io.export.none": "書き出せるセーブがありません。",
+  "save.io.export.ok": "セーブファイルを書き出しました。大切に保管してください。",
+  "save.io.export.unsupported": "この環境ではファイルをダウンロードできません。",
+  "save.io.import.ok": "読み込み完了。「スタート」でこのセーブから続けられます。",
+  "save.io.fail.EMPTY": "内容を読み取れませんでした。セーブファイルを選んでください。",
+  "save.io.fail.TOO_LARGE": "ファイルが大きすぎて、セーブファイルではありません。",
+  "save.io.fail.NOT_JSON": "セーブファイルではありません。",
+  "save.io.fail.BAD_FORMAT": "このゲームで書き出したセーブファイルではありません。",
+  "save.io.fail.TOO_NEW": "新しいバージョンのセーブです。先にゲームを更新してください。",
+  "save.io.fail.BAD_CHECKSUM": "チェックコードが一致しません。改変または破損の可能性があります。現在のセーブは変更されていません。",
+  "save.io.fail.INVALID_SAVE": "セーブ内容が壊れていて読み込めません。現在のセーブは変更されていません。"
+}
