@@ -92,7 +92,7 @@ export function planAcademyEncounterBond(
         });
     }
 
-    const candidates = [...seen.values()].sort(
+    const candidates = Array.from(seen.values()).sort(
         (a, b) =>
             a.seasonIndex - b.seasonIndex ||
             (a.pupilId < b.pupilId ? -1 : a.pupilId > b.pupilId ? 1 : 0) ||
