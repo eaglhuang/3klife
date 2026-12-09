@@ -161,7 +161,7 @@ export function buildIntelReport(events: readonly WorldEventInput[], nationId: s
     }
     const direction = directionOf(actions);
     if (tier.detail === 'direction') return { nationId, season, tierId: tier.id, reliable: true, direction };
-    const kinds = [...new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind))];
+    const kinds = Array.from(new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind)));
     if (tier.detail === 'kinds') return { nationId, season, tierId: tier.id, reliable: true, direction, kinds };
     return { nationId, season, tierId: tier.id, reliable: true, direction, kinds, actions };
 }
