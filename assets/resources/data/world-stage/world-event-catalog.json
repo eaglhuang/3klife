@@ -67,7 +67,9 @@
         }
       ],
       "headlineKey": "world.event.trade_silk_caravan.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "trade_grain_broker",
@@ -137,7 +139,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "trade_horse_market",
@@ -172,7 +176,9 @@
         }
       ],
       "headlineKey": "world.event.trade_horse_market.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "trade_salt_smuggler",
@@ -208,7 +214,9 @@
         }
       ],
       "headlineKey": "world.event.trade_salt_smuggler.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "gift_jade_to_player",
@@ -290,7 +298,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "gift_wine_banquet",
@@ -326,7 +336,9 @@
         }
       ],
       "headlineKey": "world.event.gift_wine_banquet.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "gift_horse_to_target",
@@ -361,7 +373,9 @@
         }
       ],
       "headlineKey": "world.event.gift_horse_to_target.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "gift_fake_scroll",
@@ -437,7 +451,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "diplomacy_alliance_offer",
@@ -473,7 +489,9 @@
         }
       ],
       "headlineKey": "world.event.diplomacy_alliance_offer.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "diplomacy_greeting_letter",
@@ -505,7 +523,9 @@
         }
       ],
       "headlineKey": "world.event.diplomacy_greeting_letter.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "diplomacy_player_alliance",
@@ -586,7 +606,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "diplomacy_border_protest",
@@ -624,7 +646,9 @@
         }
       ],
       "headlineKey": "world.event.diplomacy_border_protest.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "summit_peace_talk",
@@ -660,7 +684,9 @@
         }
       ],
       "headlineKey": "world.event.summit_peace_talk.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "summit_rival_shouting",
@@ -697,7 +723,9 @@
         }
       ],
       "headlineKey": "world.event.summit_rival_shouting.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "summit_player_invite",
@@ -774,7 +802,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "summit_poetry_contest",
@@ -809,7 +839,9 @@
         }
       ],
       "headlineKey": "world.event.summit_poetry_contest.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "war_border_skirmish",
@@ -854,7 +886,9 @@
         }
       ],
       "headlineKey": "world.event.war_border_skirmish.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "war_siege_small_town",
@@ -895,7 +929,9 @@
         }
       ],
       "headlineKey": "world.event.war_siege_small_town.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "war_player_border_probe",
@@ -982,7 +1018,9 @@
             }
           ]
         }
-      ]
+      ],
+      "harassment": true,
+      "declaration": false
     },
     {
       "id": "war_retreat_lost_shoe",
@@ -1024,7 +1062,9 @@
         }
       ],
       "headlineKey": "world.event.war_retreat_lost_shoe.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "scheme_fake_letter",
@@ -1061,7 +1101,9 @@
         }
       ],
       "headlineKey": "world.event.scheme_fake_letter.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "scheme_smoke_bomb_camp",
@@ -1101,7 +1143,9 @@
         }
       ],
       "headlineKey": "world.event.scheme_smoke_bomb_camp.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "scheme_player_bait",
@@ -1177,7 +1221,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "scheme_rumor_backfire",
@@ -1214,7 +1260,9 @@
         }
       ],
       "headlineKey": "world.event.scheme_rumor_backfire.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "intel_scout_report",
@@ -1246,7 +1294,9 @@
         }
       ],
       "headlineKey": "world.event.intel_scout_report.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "intel_player_leak",
@@ -1324,7 +1374,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "intel_bribed_clerk",
@@ -1361,7 +1413,9 @@
         }
       ],
       "headlineKey": "world.event.intel_bribed_clerk.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "intel_street_gossip",
@@ -1393,7 +1447,9 @@
         }
       ],
       "headlineKey": "world.event.intel_street_gossip.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "assassination_bath_mixup",
@@ -1430,7 +1486,9 @@
         }
       ],
       "headlineKey": "world.event.assassination_bath_mixup.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "assassination_dog_alarm",
@@ -1467,7 +1525,9 @@
         }
       ],
       "headlineKey": "world.event.assassination_dog_alarm.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "assassination_player_attempt",
@@ -1545,7 +1605,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "assassination_salt_for_sugar",
@@ -1583,7 +1645,9 @@
         }
       ],
       "headlineKey": "world.event.assassination_salt_for_sugar.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "marriage_sister_offer",
@@ -1619,7 +1683,9 @@
         }
       ],
       "headlineKey": "world.event.marriage_sister_offer.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "marriage_matchmaker_mixup",
@@ -1653,7 +1719,9 @@
         }
       ],
       "headlineKey": "world.event.marriage_matchmaker_mixup.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "marriage_player_offer",
@@ -1727,7 +1795,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "marriage_dowry_quarrel",
@@ -1769,7 +1839,9 @@
         }
       ],
       "headlineKey": "world.event.marriage_dowry_quarrel.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "beauty_show_local_contest",
@@ -1804,7 +1876,9 @@
         }
       ],
       "headlineKey": "world.event.beauty_show_local_contest.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "beauty_show_judges_swoon",
@@ -1841,7 +1915,9 @@
         }
       ],
       "headlineKey": "world.event.beauty_show_judges_swoon.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "beauty_show_player_invite",
@@ -1917,7 +1993,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "beauty_show_rival_contest",
@@ -1957,7 +2035,9 @@
         }
       ],
       "headlineKey": "world.event.beauty_show_rival_contest.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "disaster_roof_blown",
@@ -1990,7 +2070,9 @@
         }
       ],
       "headlineKey": "world.event.disaster_roof_blown.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "disaster_spring_cold_snap",
@@ -2023,7 +2105,9 @@
         }
       ],
       "headlineKey": "world.event.disaster_spring_cold_snap.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "disaster_drought_dance",
@@ -2057,7 +2141,9 @@
         }
       ],
       "headlineKey": "world.event.disaster_drought_dance.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "disaster_flood_fish",
@@ -2141,7 +2227,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "disaster_locust_swarm",
@@ -2175,7 +2263,9 @@
         }
       ],
       "headlineKey": "world.event.disaster_locust_swarm.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "unrest_mountain_bandits",
@@ -2211,7 +2301,9 @@
         }
       ],
       "headlineKey": "world.event.unrest_mountain_bandits.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "unrest_tax_protest",
@@ -2292,7 +2384,9 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "unrest_giant_snake_rumor",
@@ -2326,7 +2420,9 @@
         }
       ],
       "headlineKey": "world.event.unrest_giant_snake_rumor.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "unrest_office_brawl",
@@ -2363,7 +2459,9 @@
         }
       ],
       "headlineKey": "world.event.unrest_office_brawl.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "barbarian_horse_raid",
@@ -2400,7 +2498,9 @@
       ],
       "headlineKey": "world.event.barbarian_horse_raid.headline",
       "involvesPlayer": false,
-      "tribeId": "WUHUAN"
+      "tribeId": "WUHUAN",
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "barbarian_fur_envoy",
@@ -2437,7 +2537,9 @@
       ],
       "headlineKey": "world.event.barbarian_fur_envoy.headline",
       "involvesPlayer": false,
-      "tribeId": "XIANBEI"
+      "tribeId": "XIANBEI",
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "barbarian_tribute_demand",
@@ -2512,7 +2614,9 @@
           ]
         }
       ],
-      "tribeId": "QIANG"
+      "tribeId": "QIANG",
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "barbarian_mateng_visit",
@@ -2549,7 +2653,9 @@
       ],
       "headlineKey": "world.event.barbarian_mateng_visit.headline",
       "involvesPlayer": false,
-      "tribeId": "QIANG"
+      "tribeId": "QIANG",
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "barbarian_nanman_border_harass",
@@ -2587,7 +2693,9 @@
       ],
       "headlineKey": "world.event.barbarian_nanman_border_harass.headline",
       "involvesPlayer": false,
-      "tribeId": "NANMAN"
+      "tribeId": "NANMAN",
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "domestic_irrigation",
@@ -2621,7 +2729,9 @@
         }
       ],
       "headlineKey": "world.event.domestic_irrigation.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "domestic_school_open",
@@ -2655,7 +2765,9 @@
         }
       ],
       "headlineKey": "world.event.domestic_school_open.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "domestic_tax_reform",
@@ -2690,7 +2802,9 @@
         }
       ],
       "headlineKey": "world.event.domestic_tax_reform.headline",
-      "involvesPlayer": false
+      "involvesPlayer": false,
+      "declaration": false,
+      "harassment": false
     },
     {
       "id": "domestic_player_wall",
@@ -2759,7 +2873,169 @@
             }
           ]
         }
-      ]
+      ],
+      "declaration": false,
+      "harassment": false
+    },
+    {
+      "id": "war_declare_formal",
+      "kind": "war",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "aggression": 0.8,
+        "ambition": 0.6,
+        "honor": -0.5
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -25
+        }
+      ],
+      "headlineKey": "world.event.war_declare_formal.headline",
+      "involvesPlayer": true,
+      "declaration": true,
+      "playerChoices": [
+        {
+          "id": "appease",
+          "labelKey": "world.event.war_declare.choice.appease",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -200
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 15
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "labelKey": "world.event.war_declare.choice.fight",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "troops",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "troops",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -10
+            }
+          ]
+        },
+        {
+          "id": "ally",
+          "labelKey": "world.event.war_declare.choice.ally",
+          "effects": [],
+          "note": "不扣糧草、不直接改數值：由互動端（UI，#3521）找關係最好且非宣戰方的一國加邦交，增量取 lord-interaction-tuning.json 的 allyRelationGain；以 UI 覆寫為準。"
+        }
+      ],
+      "harassment": false
+    },
+    {
+      "id": "war_declare_grievance",
+      "kind": "war",
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 6,
+      "personalityCoef": {
+        "cunning": 0.5,
+        "aggression": 0.5,
+        "honor": -0.3
+      },
+      "effects": [
+        {
+          "role": "actor",
+          "stat": "relation",
+          "delta": -20
+        }
+      ],
+      "headlineKey": "world.event.war_declare_grievance.headline",
+      "involvesPlayer": true,
+      "declaration": true,
+      "playerChoices": [
+        {
+          "id": "appease",
+          "labelKey": "world.event.war_declare.choice.appease",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -200
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 15
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "labelKey": "world.event.war_declare.choice.fight",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "troops",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "troops",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -10
+            }
+          ]
+        },
+        {
+          "id": "ally",
+          "labelKey": "world.event.war_declare.choice.ally",
+          "effects": [],
+          "note": "不扣糧草、不直接改數值：由互動端（UI，#3521）找關係最好且非宣戰方的一國加邦交，增量取 lord-interaction-tuning.json 的 allyRelationGain；以 UI 覆寫為準。"
+        }
+      ],
+      "harassment": false
     }
   ]
 }

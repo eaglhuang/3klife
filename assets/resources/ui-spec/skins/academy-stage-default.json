@@ -1,0 +1,139 @@
+{
+  "id": "academy-stage-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "nurture.slot.bg": {
+      "kind": "color-rect",
+      "color": "backgroundMid",
+      "alpha": 230
+    },
+    "nurture.button.bg": {
+      "kind": "color-rect",
+      "color": "primary",
+      "alpha": 160
+    },
+    "nurture.button.rest.bg": {
+      "kind": "color-rect",
+      "color": "backgroundMid",
+      "alpha": 240
+    },
+    "nurture.button.danger.bg": {
+      "kind": "color-rect",
+      "color": "error",
+      "alpha": 140
+    },
+    "nurture.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "nurture.label.name": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 38,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "SHRINK"
+    },
+    "nurture.label.phase": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 30,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "nurture.label.meta": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 18,
+      "lineHeight": 24,
+      "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "nurture.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 20,
+      "lineHeight": 26,
+      "color": "secondaryLight",
+      "overflow": "RESIZE_HEIGHT"
+    },
+    "nurture.label.button": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "academy.backdrop": {
+      "kind": "color-rect",
+      "color": "#1A1E26",
+      "alpha": 252
+    },
+    "academy.course": {
+      "kind": "color-rect",
+      "color": "#252B36",
+      "alpha": 0
+    },
+    "academy.energy": {
+      "kind": "color-rect",
+      "color": "#7BD88F",
+      "alpha": 255
+    },
+    "academy.label.side": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 32,
+      "color": "#F2EDE4",
+      "overflow": "SHRINK"
+    },
+    "academy.label.log": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 32,
+      "color": "#F2EDE4",
+      "overflow": "CLAMP",
+      "enableWrapText": true
+    },
+    "academy.label.stat": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 28,
+      "lineHeight": 36,
+      "color": "#F2EDE4",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.label.bias": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 18,
+      "lineHeight": 26,
+      "color": "#E8C677",
+      "overflow": "SHRINK"
+    },
+    "academy.label.course": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 38,
+      "color": "#F2EDE4",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
+    }
+  }
+}
