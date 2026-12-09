@@ -1179,7 +1179,7 @@
   "ui.academy.flow.sess.mood.LOW": "低落",
   "ui.academy.flow.sess.stat": "{0} {1}",
   "ui.academy.flow.sess.train": "訓練{0}",
-  "ui.academy.flow.sess.rest": "休息（精力 +30）",
+  "ui.academy.flow.sess.rest": "休息（精力 +{0}～{1}）",
   "ui.academy.flow.sess.mentors": "教官：{0}",
   "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
   "ui.academy.flow.sess.mentors_none": "教官：無",

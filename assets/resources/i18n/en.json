@@ -1177,7 +1177,7 @@
   "ui.academy.flow.sess.mood.LOW": "Low",
   "ui.academy.flow.sess.stat": "{0} {1}",
   "ui.academy.flow.sess.train": "Train {0}",
-  "ui.academy.flow.sess.rest": "Rest (+30 energy)",
+  "ui.academy.flow.sess.rest": "Rest (energy +{0}–{1})",
   "ui.academy.flow.sess.mentors": "Mentors: {0}",
   "ui.academy.flow.sess.mentor_entry": "{0} bond {1}/{2}",
   "ui.academy.flow.sess.mentors_none": "Mentors: none",
