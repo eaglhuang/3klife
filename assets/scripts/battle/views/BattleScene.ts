@@ -575,7 +575,7 @@ export class BattleScene extends Component {
         this.battleLogPanel?.setSpeed?.(speed);
         if (speed === 2) {
           this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
-          this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3);
+          this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
         }
       }
       if (battleParams.tutorial) {

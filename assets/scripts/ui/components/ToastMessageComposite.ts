@@ -23,6 +23,8 @@ export interface ToastOptions {
     level?: ToastLevel;
     /** 指定層級（目前只認 strategistHint＝軍師提示）；沒給依 level 決定 */
     layer?: string;
+    /** 被橫幅壓下後不因過期丟棄（PROG-2-11308） */
+    surviveOverlay?: boolean;
 }
 
 export interface LegacyToastOptions {
@@ -35,6 +37,8 @@ export interface LegacyToastOptions {
     placement?: 'top' | 'center';
     /** 短暫狀態提示（PROG-2-10557）：立刻取代目前這句、不排隊、被橫幅壓下時直接丟掉不補播 */
     transient?: boolean;
+    /** 被橫幅壓下後不因過期丟棄（PROG-2-11308） */
+    surviveOverlay?: boolean;
 }
 
 /** 排隊中的一句提示；message 供 ToastQueue 判斷重複 */
@@ -191,6 +195,7 @@ export class ToastMessageComposite extends CompositePanel {
                 layer: legacyOptions?.layer,
                 placement: legacyOptions?.placement,
                 transient: legacyOptions?.transient,
+                surviveOverlay: legacyOptions?.surviveOverlay,
             }
             : optionsOrMessage;
         const level = toastLevelOf(options.level);
@@ -198,7 +203,8 @@ export class ToastMessageComposite extends CompositePanel {
             message: options.text,
             duration: options.duration ?? this.defaultDuration,
             color: typeof optionsOrMessage === 'string' ? legacyOptions?.color : undefined,
-            queuedAtMs: Date.now(),
+            // 缺 queuedAtMs 的提示不會被 dropStaleToasts 丟掉（surviveOverlay，PROG-2-11308）
+            queuedAtMs: options.surviveOverlay ? undefined : Date.now(),
             level,
             layer: toastLayerOf(level, options.layer),
             center: options.placement === 'center',
