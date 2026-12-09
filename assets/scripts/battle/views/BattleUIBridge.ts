@@ -51,7 +51,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
-import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
+import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
@@ -2279,6 +2279,7 @@ export class BattleUIBridge {
     const cell = this.ctx.raycastBoardCell?.(screenX, screenY) ?? null;
     const state = this.ctx.ctrl?.state;
     const buff = cell && state ? state.getTileBuff(cell.lane, cell.depth) : null;
+    const cellOccupied = !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId;
     const action = decideTileBuffTap({
       press,
       release: { x: screenX, y: screenY },
@@ -2287,11 +2288,11 @@ export class BattleUIBridge {
         || !!this.ctx.ctrl?.isWaitingDuelPlacement || !!this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive,
       onBoardCell: !!cell,
       cellHasBuff: !!buff,
-      cellOccupied: !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId,
+      cellOccupied,
       onUi: () => this._isOnInteractiveUi(screenX, screenY, renderer.node),
     });
     if (action === 'ignore') return;
-    if (action === 'hide' && cell && !buff) {
+    if (action === 'hide' && cell && isEmptyTerrainTap({ onBoardCell: true, cellHasBuff: !!buff, cellOccupied })) {
       // 點空地格（沒有 buff）：顯示該地形程式實際生效的效果（一行，走 toast）
       renderer.hideTileBuffInfo();
       const terrain = state?.getCell(cell.lane, cell.depth)?.terrain ?? null;
