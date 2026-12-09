@@ -1,6 +1,7 @@
 // 諸侯來訪流程（純邏輯，不依賴 cc）：收季報 → 排隊 → 顯示 → 選項套用 → 台詞與飄字 → 下一件。
 // 宿主（ui/components/LordInteractionHost.ts）負責把 view 介面接到面板、把 applyPlayerDelta 接到玩家資源。
 import type { SeasonWorldReport, WorldStageEvent } from '../../core/systems/WorldStageTypes';
+import { resolveWarChoices } from './LordWarChoices';
 import {
     DEFAULT_EFFECT_TUNING,
     axesOfLord,
@@ -80,6 +81,8 @@ export interface LordInteractionFlowDeps {
     axesOf?: (nationId: string) => AxisMap | null;
     /** 效果換算係數（預設讀 lord-interaction-tuning.json）。 */
     tuning?: EffectTuning;
+    /** 宣戰的「請盟友」：與玩家關係最好、且不是宣戰方（excludeNationId）的國家 id；沒有回 null。 */
+    bestAllyOf?: (excludeNationId: string) => string | null;
     view: LordInteractionViewPort;
     /** 延遲（秒）：選完後停留看台詞與飄字，再進下一件或收起。 */
     schedule: (fn: () => void, seconds: number) => void;
@@ -105,7 +108,7 @@ export class LordInteractionFlow {
         const tuning = this.deps.tuning ?? DEFAULT_EFFECT_TUNING;
         const added = this.controller.enqueue(
             report.events.map((ev) => {
-                const event = toLordInteractionEvent(ev);
+                const event = resolveWarChoices(toLordInteractionEvent(ev), this.deps.bestAllyOf ?? (() => null));
                 return scaleLordEvent(event, axesOf(event.actorFactionId), tuning);
             }),
         );

@@ -37,5 +37,9 @@
       "factor": 0.3,
       "when": "negative"
     }
-  ]
+  ],
+  "warChoices": {
+    "$note": "宣戰事件（kind war、對象為玩家）的選項由 UI 層覆寫，數值在此。求和送禮（appease）與迎戰（fight）沿用天下層效果；請盟友（ally）改為：找與玩家關係最好、且不是宣戰方的一國，加 relationGain 的邦交，不扣糧草。",
+    "allyRelationGain": 10
+  }
 }

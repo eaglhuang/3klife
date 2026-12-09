@@ -3365,6 +3365,14 @@ export class LobbyScene extends Component {
                 const next = applyNationDeltaToWorld(session.rivals, factionId, stat, delta);
                 if (next !== session.rivals) void session.setRivals(next);
             },
+            bestAllyOf: (excludeNationId) => {
+                let best: { id: string; relation: number } | null = null;
+                for (const nation of services().session.rivals.nations) {
+                    if (nation.id === excludeNationId) continue;
+                    if (!best || nation.relation > best.relation) best = { id: nation.id, relation: nation.relation };
+                }
+                return best?.id ?? null;
+            },
         });
     }
 

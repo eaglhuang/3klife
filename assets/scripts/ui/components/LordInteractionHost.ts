@@ -17,6 +17,8 @@ export interface LordInteractionHostBinding {
     t: (key: string) => string;
     applyPlayerDelta: (delta: PlayerDelta) => void;
     applyNationDelta: (factionId: string, stat: string, delta: number) => void;
+    /** 宣戰「請盟友」用：與玩家關係最好、且不是宣戰方的國家 id。 */
+    bestAllyOf?: (excludeNationId: string) => string | null;
 }
 
 /**
@@ -63,6 +65,7 @@ export class LordInteractionHost extends Component {
             pickLine: (lordId, kind, phase) => binding.lines.pick(lordId, kind, phase),
             applyPlayerDelta: binding.applyPlayerDelta,
             applyNationDelta: binding.applyNationDelta,
+            bestAllyOf: binding.bestAllyOf,
             view: port,
             schedule: (fn, seconds) => { this.scheduleOnce(fn, seconds); },
         });
