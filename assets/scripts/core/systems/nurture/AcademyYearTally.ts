@@ -16,7 +16,7 @@ import {
     type AcademyGoddessPrayerResult,
     type AcademyPrayerMentor,
 } from './AcademyGoddessPrayer';
-import { academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
+import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 
 type Counts = Partial<Record<AcademyStatKey, number>>;
 
@@ -97,5 +97,6 @@ export function settleYearEndPrayer(
         overrideMainStat: options.overrideMainStat,
     }, cfg);
     const next = prayer ? applyGoddessPrayerToSnapshot(snapshot, prayer, cfg) : snapshot;
-    return { snapshot: next, prayer, ratingScore: academyRatingScore(next.stats), grade: academyGradeOf(next.stats) };
+    const penalty = midtermMissRatingDeduction(next.midtermMissed);
+    return { snapshot: next, prayer, ratingScore: academyRatingScore(next.stats, penalty), grade: academyGradeOf(next.stats, penalty) };
 }

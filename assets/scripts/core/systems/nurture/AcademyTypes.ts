@@ -185,6 +185,8 @@ export interface AcademyStateSnapshot {
     yearRingByStat?: Partial<AcademyStats>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
+    /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
+    midtermMissed?: boolean;
     /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
     injury?: AcademyInjuryState;
     /** 統一學識點帳本（買戰法與升學堂共用，AcademyKnowledgeLedger）；缺值讀為空帳本，見 readKnowledgeLedger */
