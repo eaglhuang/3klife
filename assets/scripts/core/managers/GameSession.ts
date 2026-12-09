@@ -473,10 +473,12 @@ import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
+import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
 import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
+import { bumpSeasonDeed, type LordDeedKey } from '../systems/DailyLordNews';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
@@ -2326,6 +2328,7 @@ export class GameSession implements AcademyRecordPort {
         if (!quota.ok) {
             return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
+        this._bumpLordDeed('practice');
         // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
         const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
@@ -2574,7 +2577,10 @@ export class GameSession implements AcademyRecordPort {
     public giftFemale(uid: string, giftValue: number): number {
         this._femaleSystem = giftToFemale(this._femaleSystem, uid, giftValue);
         // 首年目標「第一次親子談話」的替代判定：府內送禮算一次
-        if (giftValue > 0) this.reportYear1Goal({ type: 'home-gift' });
+        if (giftValue > 0) {
+            this.reportYear1Goal({ type: 'home-gift' });
+            this._bumpLordDeed('gift');
+        }
         return this._femaleSystem.giftAffection[uid] ?? 0;
     }
 
@@ -4165,6 +4171,7 @@ export class GameSession implements AcademyRecordPort {
         const affection = this.femaleSystemState.giftAffection[targetUid] ?? 0;
         const result = resolvePrisonerGift(pending.record.options.persuadeRate, affection, gold);
         if (!result.ok) return result;
+        this._bumpLordDeed('prison');
         this.giftFemale(targetUid, result.affectionGained);
         const record = { ...pending.record, options: { ...pending.record.options, persuadeRate: result.persuadeRate } };
         this._prison = {
@@ -5698,8 +5705,15 @@ export class GameSession implements AcademyRecordPort {
     public get dailyNews(): DailyNewsState {
         return {
             lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })),
+            ...(this._dailyNews.recentTemplateIds ? { recentTemplateIds: [...this._dailyNews.recentTemplateIds] } : {}),
             ...(this._dailyNews.worldNews ? { worldNews: this._dailyNews.worldNews } : {}),
+            ...(this._dailyNews.seasonDeeds ? { seasonDeeds: this._dailyNews.seasonDeeds } : {}),
         };
+    }
+
+    /** 主公小事計數：本季一件行為加一次（DailyLordNews） */
+    private _bumpLordDeed(key: LordDeedKey): void {
+        this._dailyNews = { ...this._dailyNews, seasonDeeds: bumpSeasonDeed(this._dailyNews.seasonDeeds, this._practiceSeasonKey(), key) };
     }
 
     public markDailyNewsRead(): void {
@@ -8006,7 +8020,7 @@ export class GameSession implements AcademyRecordPort {
         // 季末第 ①b 步：季節收成（秋收最多、冬最少）入府庫軍糧，不超過糧倉上限；收成屬於剛結束的那一季
         const harvestTable = parseSeasonalHarvestTable(seasonGrainHarvestData);
         if (harvestTable) {
-            const harvest = harvestGrainOf(endedSeasonOf(this._clock.state.currentSeason), harvestTable);
+            const harvest = Math.floor(harvestGrainOf(endedSeasonOf(this._clock.state.currentSeason), harvestTable) * seatBonusMultiplier(this.playerHallMapSeat, 'food')); // 根據地特產加成
             this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + harvest) };
         } else {
             console.warn('[GameSession] season-grain-harvest 參數缺欄位，本季不入收成');
@@ -8044,7 +8058,7 @@ export class GameSession implements AcademyRecordPort {
             economy: economyBefore,
             food: this._military.food,
             people,
-            config,
+            config: { ...config, commerceTaxPercent: config.commerceTaxPercent * seatBonusMultiplier(this.playerHallMapSeat, 'gold') }, // 根據地特產加成（商業稅收入）
             rollOf,
         });
         this._economy = {
@@ -8087,6 +8101,7 @@ export class GameSession implements AcademyRecordPort {
             unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
             departedNames,
+            ...(seatIncomeNote(this.playerHallMapSeat) ? { seatBonusNote: seatIncomeNote(this.playerHallMapSeat)! } : {}),
         };
     }
 
