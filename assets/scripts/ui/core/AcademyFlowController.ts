@@ -39,6 +39,14 @@ import {
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
 import { hintCandidatesFromCards } from '../../core/systems/nurture/AcademyHintSource';
+import {
+    ACADEMY_GUIDE_STEPS,
+    markAcademyGuideStepSeen,
+    pickAcademyGuideStep,
+    readAcademyGuideProgress,
+    skipAcademyGuide,
+    type AcademyGuideStep,
+} from '../../core/systems/nurture/AcademyGuideSteps';
 import { attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -153,7 +161,11 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
         gains: ACADEMY_STAT_KEYS.map((key) => ({ key, delta: next.stats[key] - prev.stats[key] })),
         energyBefore: prev.energy,
         energyAfter: next.energy,
-        chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ title: c.title, turn: c.turn })),
+        chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ title: c.title, turn: c.turn, description: c.description })),
+        // 這一步剛覺醒（前一步還沒有效果）才顯示一行
+        ...(next.talentAwakenEffect && !prev.talentAwakenEffect
+            ? { awaken: { stat: next.talentAwakenEffect.stat, skillPoints: next.talentAwakenEffect.skillPoints, trainGainPct: next.talentAwakenEffect.trainGainPct } }
+            : {}),
         recovered,
         crashWarning: 0,
     };
@@ -230,6 +242,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcDecline', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); } },
             { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
             { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
+            { buttonId: 'btnAcGuideOk', handler: () => { void this.dismissGuide(false); } },
+            { buttonId: 'btnAcGuideSkip', handler: () => { void this.dismissGuide(true); } },
             ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.tapCourse(key); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
         ];
@@ -626,6 +640,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deps.apply(this._sessionHost, sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
+            tacticName: (id) => this._deps.tacticName?.(id),
+            guideStep: this._guideStep(snap),
         }, this._lookup));
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
     }
@@ -805,6 +821,42 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._qid) { try { await this._deps.api.pauseTask(this._qid); } catch { /* 暫離標記失敗不擋離開，回來時 syncTask 會恢復 */ } }
         this.closeAll();
         this._deps.onChanged?.();
+    }
+
+    /** 阿米導覽目前該顯示的一步：只在可操作的回合挑，看過與略過的不再出現（PROG-2-11350） */
+    private _guideStep(snap: Readonly<AcademyStateSnapshot>): AcademyGuideStep | null {
+        if (this._mode !== 'idle') return null;
+        return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
+            turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
+        });
+    }
+
+    /**
+     * 導覽框的「知道了」（標記這一步看過）與「略過導覽」（之後都不再顯示）：
+     * 與切換控制模式同樣改寫已確認的紀錄、不推進回合，落盤失敗就還原。
+     */
+    public async dismissGuide(skip: boolean): Promise<void> {
+        const record = this._store.read();
+        if (this._busy || this._mode !== 'idle' || !record) return;
+        const step = this._guideStep(record.committed);
+        if (!step) return;
+        this._busy = true;
+        try {
+            const committed = JSON.parse(JSON.stringify(record.committed)) as AcademyStateSnapshot;
+            const progress = readAcademyGuideProgress(committed.academyGuide);
+            committed.academyGuide = skip ? skipAcademyGuide(progress) : markAcademyGuideStepSeen(progress, step.id);
+            this._store.write({ committed, before: record.before, action: record.action, acknowledged: true });
+            try {
+                await this._persist();
+            } catch {
+                this._store.replace(record);
+                this._notice = this._t('sess.err.save');
+                this._deps.toast(this._notice);
+            }
+        } finally {
+            this._busy = false;
+        }
+        this._refreshSession();
     }
 
     /** 修業中切換控制模式：改寫已確認的紀錄（不推進回合），落盤失敗就還原 */
