@@ -10,7 +10,8 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { academyGradeOf, applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
-import { computeRatingScore, ratingOfScore, TRAINING_KINDS } from '../assets/scripts/core/systems/NurtureSystem';
+import { computeRatingScore, TRAINING_KINDS } from '../assets/scripts/core/systems/NurtureSystem';
+import { ACADEMY_GRADE_SCORE_MIN } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
 /** 五維實力（學府 stats，0～500）→ 評級；用來對照 doc_spec_1150 的邊界 */
 function statsOf(str: number, lea: number, int: number, pol: number, cha: number): Record<AcademyStatKey, number> {
@@ -88,7 +89,7 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals('C', academyGradeOf(statsOf(500, 0, 0, 0, 0)));
     });
 
-    suite.test('學府與培育共用同一公式：同一組 stats 評級一致', () => {
+    suite.test('學府評級＝RatingScore 分數套用學府門檻（ACADEMY_GRADE_SCORE_MIN），不沿用培育門檻', () => {
         const samples = [
             statsOf(210, 180, 150, 120, 140),
             statsOf(500, 500, 500, 500, 500),
@@ -97,16 +98,18 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
             statsOf(137, 260, 44, 401, 90),
         ];
         for (const stats of samples) {
-            assert.equals(ratingOfScore(computeRatingScore(stats)), academyGradeOf(stats));
+            const score = computeRatingScore(stats);
+            const expected = score >= ACADEMY_GRADE_SCORE_MIN.S ? 'S' : score >= ACADEMY_GRADE_SCORE_MIN.A ? 'A' : score >= ACADEMY_GRADE_SCORE_MIN.B ? 'B' : 'C';
+            assert.equals(expected, academyGradeOf(stats));
         }
     });
 
     suite.test('結業寫回的評級走新公式（applyAcademyGraduation.grade 與 academyGradeOf 一致）', () => {
-        const stats = statsOf(200, 200, 200, 200, 98);
+        const stats = statsOf(200, 200, 200, 200, 30);
         const result = applyAcademyGraduation(CHILD, snapshot({ stats }));
         assert.equals('A', result.grade);
         assert.equals(academyGradeOf(stats), result.grade);
-        assert.equals(898, result.statTotal);
+        assert.equals(830, result.statTotal);
     });
 
     return suite;
