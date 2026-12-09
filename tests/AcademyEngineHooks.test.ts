@@ -1,0 +1,211 @@
+/**
+ * AcademyEngineHooks — 學府引擎掛接整合測試（PROG-2-11471）：
+ * 受傷（扭傷擲骰、回合推進、保健室痊癒）、夏訓（回合記錄、收益倍率）、外出相遇（抽取、好感寫入快照）。
+ * 所有掛接都靠選填欄位啟用；欄位缺值的舊快照行為必須與掛接前完全一致。
+ */
+import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_OUTING_ENCOUNTER_RULES } from '../assets/scripts/core/systems/nurture/AcademyOutingEncounter';
+import { ACADEMY_INJURY_RULES, createInjury } from '../assets/scripts/core/systems/nurture/AcademyInjury';
+import {
+    applySummerCampGain,
+    startSummerCamp,
+    summerCampRules,
+} from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
+import {
+    createAcademySnapshot,
+    previewAcademyTrain,
+    resolveAcademyAction,
+} from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+
+function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
+    const base = createAcademySnapshot({
+        worldSeed: 'world-hooks',
+        clanUuid: 'clan-hooks',
+        childId,
+        academyId: AcademyId.YINGCHUAN,
+        admissionTurn: 48,
+        initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 },
+    });
+    return { ...base, ...extra };
+}
+
+const TRAIN_STR = { actionType: 'TRAIN' as const, targetStat: 'str' as const };
+
+/** 找一個第一次訓練就扭傷的快照（確定性種子逐一試，找不到就丟錯） */
+function findSprainedChild(): { before: AcademyStateSnapshot; after: AcademyStateSnapshot } {
+    for (let i = 0; i < 600; i++) {
+        const before = makeSnapshot(`sprain-${i}`, { injury: createInjury() });
+        const after = resolveAcademyAction(before, TRAIN_STR);
+        if (after.injury && after.injury.kind === 'sprain') return { before, after };
+    }
+    throw new Error('600 個種子都沒有扭傷，檢查 rollTrainSprain');
+}
+
+/** 找一個第一次外出就遇到相遇的快照 */
+function findEncounterChild(extra: Partial<AcademyStateSnapshot> = {}): { before: AcademyStateSnapshot; after: AcademyStateSnapshot } {
+    for (let i = 0; i < 600; i++) {
+        const before = makeSnapshot(`meet-${i}`, { outingEncounterCandidates: ['mentor-a', 'mentor-b'], ...extra });
+        const after = resolveAcademyAction(before, { actionType: 'OUTING' });
+        if (after.lastOutingEncounter) return { before, after };
+    }
+    throw new Error('600 個種子都沒有相遇，檢查 applyOutingEncounter');
+}
+
+export function createAcademyEngineHooksSuite(): TestSuite {
+    const suite = new TestSuite('AcademyEngineHooks');
+
+    suite.test('舊快照（沒有任何掛接欄位）訓練與外出後不長出新欄位', () => {
+        let s = makeSnapshot('legacy');
+        s = resolveAcademyAction(s, TRAIN_STR);
+        s = resolveAcademyAction(s, { actionType: 'OUTING' });
+        s = resolveAcademyAction(s, { actionType: 'REST' });
+        assert.isTrue(s.injury === undefined, '未啟用受傷不長 injury');
+        assert.isTrue(s.summerCamp === undefined, '未啟用夏訓不長 summerCamp');
+        assert.isTrue(s.lastOutingEncounter === undefined, '未給候選不抽相遇');
+        assert.isTrue(s.schoolMentorBond === undefined, '未給候選不寫好感');
+    });
+
+    suite.test('舊快照與明確 undefined 欄位結果完全一致（確定性）', () => {
+        const a = makeSnapshot('same');
+        const b = makeSnapshot('same', { injury: undefined, summerCamp: null, outingEncounterCandidates: [] });
+        const ra = resolveAcademyAction(resolveAcademyAction(a, TRAIN_STR), { actionType: 'OUTING' });
+        const rb = resolveAcademyAction(resolveAcademyAction(b, TRAIN_STR), { actionType: 'OUTING' });
+        assert.equals(ra.stats.str, rb.stats.str, '力量相同');
+        assert.equals(ra.energy, rb.energy, '精力相同');
+        assert.equals(ra.mood, rb.mood, '心情相同');
+        assert.equals(ra.prngSeedHex, rb.prngSeedHex, '種子鏈相同');
+    });
+
+    suite.test('啟用受傷後訓練可能扭傷，扭傷當回合不扣回合數', () => {
+        const { after } = findSprainedChild();
+        assert.equals('sprain', after.injury!.kind, '扭傷');
+        assert.equals(ACADEMY_INJURY_RULES.sprain.durationTurns, after.injury!.turnsLeft, '受傷當回合不先扣');
+        assert.isTrue(after.chronicles.some((c) => c.title === '操練扭傷'), '留下紀事');
+    });
+
+    suite.test('受傷擲骰不動引擎種子鏈（啟用前後種子與步數相同）', () => {
+        const { before, after } = findSprainedChild();
+        const plain = resolveAcademyAction({ ...before, injury: undefined }, TRAIN_STR);
+        assert.equals(plain.prngSeedHex, after.prngSeedHex, '種子相同');
+        assert.equals(plain.stepIndex, after.stepIndex, '步數相同');
+    });
+
+    suite.test('受傷後再訓練一回合，剩餘回合數減 1，傷滿後痊癒', () => {
+        const { after } = findSprainedChild();
+        let s = resolveAcademyAction(after, { actionType: 'TRAIN', targetStat: 'int' });
+        assert.equals(ACADEMY_INJURY_RULES.sprain.durationTurns - 1, s.injury!.turnsLeft, '扣 1 回合');
+        for (let i = 1; i < ACADEMY_INJURY_RULES.sprain.durationTurns; i++) {
+            s = resolveAcademyAction(s, { actionType: 'TRAIN', targetStat: 'int' });
+        }
+        assert.equals('none', s.injury!.kind, '傷滿痊癒');
+        assert.isTrue(s.chronicles.some((c) => c.title === '傷勢痊癒'), '留下痊癒紀事');
+    });
+
+    suite.test('受傷時休息（保健室歇息）立刻痊癒', () => {
+        const { after } = findSprainedChild();
+        const rested = resolveAcademyAction(after, { actionType: 'REST' });
+        assert.equals('none', rested.injury!.kind, '休息後痊癒');
+        assert.equals(0, rested.injury!.turnsLeft, '回合數歸零');
+    });
+
+    suite.test('受傷時療養也痊癒（療養需有負面狀態才能選）', () => {
+        const { after } = findSprainedChild();
+        const withStatus = { ...after, negativeStatuses: ['低落'] };
+        const cured = resolveAcademyAction(withStatus, { actionType: 'RECUPERATE' });
+        assert.equals('none', cured.injury!.kind, '療養後痊癒');
+    });
+
+    suite.test('受傷時訓練失敗率加 failBonusPct，預覽與結算同源', () => {
+        const base = makeSnapshot('fail-rate', { energy: 100 });
+        const hurt = { ...base, injury: { kind: 'sprain' as const, turnsLeft: 2 } };
+        const clean = previewAcademyTrain(base, 'int', 0);
+        const injured = previewAcademyTrain(hurt, 'int', 0);
+        const delta = Math.round((injured.failRate - clean.failRate) * 100);
+        assert.equals(ACADEMY_INJURY_RULES.sprain.failBonusPct, delta, '失敗率多 20 個百分點');
+    });
+
+    suite.test('受傷時指定屬性成長打折，其他屬性不變', () => {
+        const base = makeSnapshot('grow-mul', { energy: 100 });
+        const hurt = { ...base, injury: { kind: 'sprain' as const, turnsLeft: 2 } };
+        const strClean = previewAcademyTrain(base, 'str', 0).gain;
+        const strHurt = previewAcademyTrain(hurt, 'str', 0).gain;
+        assert.equals(Math.floor((strClean * ACADEMY_INJURY_RULES.sprain.growthMulPct) / 100), strHurt, '力量成長 80%');
+        assert.equals(previewAcademyTrain(base, 'int', 0).gain, previewAcademyTrain(hurt, 'int', 0).gain, '智力不受影響');
+    });
+
+    suite.test('夏訓進行中每回合記一回合，練滿後不再增加', () => {
+        const rules = summerCampRules();
+        let s = makeSnapshot('camp-turns', { controlMode: AcademyControlMode.AUTO, summerCamp: startSummerCamp('WU') });
+        for (let i = 1; i <= rules.turns; i++) {
+            s = resolveAcademyAction(s, { actionType: 'REST' });
+            assert.equals(i, s.summerCamp!.turnsDone, `第 ${i} 回合記入`);
+        }
+        const extra = resolveAcademyAction(s, { actionType: 'REST' });
+        assert.equals(rules.turns, extra.summerCamp!.turnsDone, '滿了不再加');
+        assert.isTrue(extra.chronicles.some((c) => c.title === '夏訓結束'), '留下夏訓結束紀事');
+    });
+
+    suite.test('夏訓方針倍率乘進訓練收益，練完後恢復原收益', () => {
+        const base = makeSnapshot('camp-gain', { energy: 100 });
+        const camp = { ...base, summerCamp: startSummerCamp('WU') };
+        const plainGain = previewAcademyTrain(base, 'str', 0).gain;
+        const campGain = previewAcademyTrain(camp, 'str', 0).gain;
+        assert.equals(applySummerCampGain(plainGain, 'WU', 'str'), campGain, '收益乘方針倍率');
+        const done = { ...base, summerCamp: { ...startSummerCamp('WU'), turnsDone: summerCampRules().turns } };
+        assert.equals(plainGain, previewAcademyTrain(done, 'str', 0).gain, '練完不再乘倍率');
+    });
+
+    suite.test('夏訓欄位無法辨識時視為沒有夏訓，不影響訓練', () => {
+        const base = makeSnapshot('camp-bad', { energy: 100 });
+        const bad = { ...base, summerCamp: { policy: 'NOPE', turnsDone: 1, outingEventsLeft: 1 } as unknown as AcademyStateSnapshot['summerCamp'] };
+        assert.equals(previewAcademyTrain(base, 'str', 0).gain, previewAcademyTrain(bad, 'str', 0).gain, '收益不變');
+        const after = resolveAcademyAction(bad, { actionType: 'REST' });
+        assert.equals(1, (after.summerCamp as unknown as { turnsDone: number }).turnsDone, '回合數不被動');
+    });
+
+    suite.test('外出相遇：好感增量寫入 schoolMentorBond，紀錄寫入 lastOutingEncounter', () => {
+        const { after } = findEncounterChild();
+        const rec = after.lastOutingEncounter!;
+        assert.isTrue(['mentor-a', 'mentor-b'].includes(rec.generalId), '相遇對象來自候選');
+        assert.isTrue(rec.favorDelta > 0, '好感增量為正');
+        assert.equals(rec.newFavor, after.schoolMentorBond![rec.generalId], '好感寫入快照');
+        assert.isTrue(rec.titleKey.length > 0 && rec.lineKey.length > 0, '帶文案 key');
+    });
+
+    suite.test('外出相遇：好感在既有基礎上累加，並夾在上限內', () => {
+        const { after } = findEncounterChild({ schoolMentorBond: { 'mentor-a': 50, 'mentor-b': 50 } });
+        const rec = after.lastOutingEncounter!;
+        assert.equals(Math.min(ACADEMY_OUTING_ENCOUNTER_RULES.favor.max, 50 + rec.favorDelta), rec.newFavor, '50 起算累加');
+        assert.equals(rec.newFavor >= ACADEMY_OUTING_ENCOUNTER_RULES.favor.bondCandidateAt, rec.bondCandidate, '結緣候選旗標');
+    });
+
+    suite.test('外出相遇：同快照重播結果相同（防 SL）', () => {
+        const { before, after } = findEncounterChild();
+        const again = resolveAcademyAction(before, { actionType: 'OUTING' });
+        assert.equals(JSON.stringify(after.lastOutingEncounter), JSON.stringify(again.lastOutingEncounter), '相遇紀錄一致');
+        assert.equals(JSON.stringify(after.schoolMentorBond), JSON.stringify(again.schoolMentorBond), '好感一致');
+    });
+
+    suite.test('外出相遇：開啟相遇不改外出的精力與心情結算', () => {
+        const { before, after } = findEncounterChild();
+        const plain = resolveAcademyAction({ ...before, outingEncounterCandidates: undefined }, { actionType: 'OUTING' });
+        assert.equals(plain.energy, after.energy, '精力相同');
+        assert.equals(plain.mood, after.mood, '心情相同');
+    });
+
+    suite.test('外出相遇：沒遇到時清掉上一次的相遇紀錄', () => {
+        const stale = { turn: 1, generalId: 'mentor-a', titleKey: 't', lineKey: 'l', favorDelta: 3, newFavor: 3, bondCandidate: false };
+        for (let i = 0; i < 600; i++) {
+            const before = makeSnapshot(`miss-${i}`, { outingEncounterCandidates: ['mentor-a'], lastOutingEncounter: stale });
+            const after = resolveAcademyAction(before, { actionType: 'OUTING' });
+            if (after.lastOutingEncounter === null) {
+                assert.isTrue(after.schoolMentorBond === undefined, '沒遇到不寫好感');
+                return;
+            }
+        }
+        throw new Error('600 個種子都遇到相遇，機率異常');
+    });
+
+    return suite;
+}
