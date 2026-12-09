@@ -50,9 +50,11 @@ import { normalizeClanHall } from '../systems/ClanHall';
 import type { FactorDefinition } from '../systems/FactorInheritance';
 import { normalizeOnboardingState, OnboardingState } from '../systems/OnboardingTutorial';
 import { normalizeYear1GoalsState, type Year1GoalsState } from '../systems/Year1Goals';
+import { normalizeTodayThreeState, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { normalizeMilitaryReserve, MilitaryReserve } from '../systems/MilitaryReserve';
-import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
+import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { guardGeneralProductStock, guardMarketListings } from '../economy/EconomySaveGuard';
 import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar';
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
@@ -137,6 +139,8 @@ import { normalizeOfflineInteractionLog } from '../systems/OfflineInteractionEve
 import { normalizeCountdownState, type CountdownState } from '../systems/CountdownManager';
 import { normalizeRelationEventKeys } from '../systems/RelationEvents';
 import { normalizeNpcMemory, normalizeNpcPlayerId, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
+import type { EncounterState } from '../../shared/life/LifeEncounterModel';
+import { isEmptyEncounterState, normalizeEncounterState } from '../life/LifeEncounterSettlement';
 import { normalizeUnlockHistory, type SandtableStageId } from '../systems/SandtableProgress';
 import { normalizeStartingTalisman, type StartingSpiritTalisman } from '../systems/TeachingSpiritTalisman';
 import { normalizeOpeningPhaseId } from '../systems/OpeningProgress';
@@ -149,10 +153,12 @@ import { normalizePendingSceneGambit, type PendingSceneGambit } from '../systems
 import { isDefaultSeasonPassState, normalizeSeasonPassState, type SeasonPassState } from '../systems/SeasonPass';
 import { normalizeAcademyRecord, type PersistedAcademyRecord } from './GameAcademySaveStore';
 import { normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
+import { normalizeGrainDelistState, type GrainDelistState } from '../economy/GrainDepletionDelist';
 import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMissionActions';
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -194,6 +200,12 @@ export interface PlayerSaveSnapshot {
     military?: MilitaryReserve;
     /** 府庫與個人錢包（PROG-2-10651）；舊檔沒有時為 undefined，第一次季末發薪時補足開局府庫 */
     economy?: EconomySaveSlice;
+    /** 掛單表（生活經濟落差表第 5／6 項，PROG-2-10883）；後加的選填欄位，舊檔讀回補空表 */
+    marketListings?: MarketListing[];
+    /** 武將成品庫存（PROG-2-10901）：generalId → itemId → 數量；後加的選填欄位，舊檔讀回為空 */
+    generalProductStock?: Record<string, Record<string, number>>;
+    /** 上次武將每季成品入庫的季（PROG-2-10902）；後加的選填欄位，舊檔讀回為 null */
+    generalSeasonProductSeason?: number;
     /** 待處置俘虜與監獄（PROG-2-0073）；後加的選填欄位，舊檔讀回為空監獄 */
     prison?: PrisonState<GeneralConfig>;
     /** 已通關的關卡 id（連環破用）；後加的選填欄位，舊檔讀回補空陣列（沒有任何通關紀錄） */
@@ -210,12 +222,16 @@ export interface PlayerSaveSnapshot {
     npcPlayerId?: string;
     /** NPC_Memory 本地 read model（NPC-09）；只保存與 npcPlayerId 相符的記憶，版號不升 */
     npcMemory?: NpcMemoryRecord;
+    /** 地點偶遇狀態（PROG-2-10822）：每季每地點次數與待選；舊檔缺欄位讀回為空，版號不升 */
+    lifeEncounter?: EncounterState;
     /** 武將心智（PROG-2-9146）：事件流與累計器；選填欄位，舊檔缺值讀回為空心智，版號不升（自帶 v） */
     generalMind?: GeneralMindSave;
     /** Legacy_Count（跨世代成就次數，RET-07）；後加的選填欄位，舊檔讀回為 0 */
     legacyCount?: number;
     /** 已傳道過的名將 id（MENT-15 一生一次）；後加的選填欄位，舊檔讀回為空陣列 */
     legendaryMentoringUsedIds?: string[];
+    /** 已與主角初見過的武將 id（初見台詞每人一生一次）；後加的選填欄位，舊檔讀回為空陣列 */
+    firstMeetGeneralIds?: string[];
     /** 物品庫存 base 中繼資料（PROG-2-9203）：定期發放高水位與取得／消耗帳本；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     itemMeta?: ItemMeta;
     /** 獎勵 base 中繼資料（PROG-2-9205）：伺服器私有亂數會話、保底計數、發放紀錄（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
@@ -308,6 +324,8 @@ export interface PlayerSaveSnapshot {
     infusionRecords?: InfusionRecord[];
     /** 武將欠薪帳本（RET-10）；後加的選填欄位，舊檔缺值視為沒有欠薪；版號不升 */
     salaryLedger?: SalaryLedger;
+    /** 赤字安全閥跨季狀態（PROG-2-10985）；後加的選填欄位，舊檔缺值視為新狀態；版號不升 */
+    grainDelist?: GrainDelistState;
     /** 天下征鋒每週次數與待領獎勵（PROG-2-2101）；後加的選填欄位，舊檔缺值視為本週未挑戰；版號不升 */
     extremeTask?: ExtremeTaskState;
     /** 軍事任務帶來、等下一場戰鬥判定的場景戰法（SCN-04，PROG-2-2103）；後加的選填欄位，舊檔缺值視為沒有；版號不升 */
@@ -386,6 +404,8 @@ export interface PlayerSaveSnapshot {
     onboarding?: OnboardingState;
     /** 首年目標清單進度（已完成、已領獎、稱號、計數）；後加的選填欄位，舊檔讀回視為全空（PROG-2-10062） */
     year1Goals?: Year1GoalsState;
+    /** 今天三件事小卡（PROG-2-10752）；後加的選填欄位，舊檔讀回視為全空（未解鎖） */
+    todayThree?: TodayThreeState;
     /** 開場信件已讀狀態；後加的選填欄位，舊檔讀回視為未讀（PROG-2-1304） */
     openingLetter?: OpeningLetterState;
     /** 結義點數餘額；後加的選填欄位，舊檔讀回為 0（GCH-06） */
@@ -444,6 +464,8 @@ export interface PlayerSaveSnapshot {
     friendshipPairs?: Record<string, number>;
     /** 友誼行為每季次數與冷卻紀錄（PROG-2-9954） */
     friendshipActionLog?: Record<string, { season: number; count: number; last: number }>;
+    /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998）；舊檔沒有時讀回空物件 */
+    payrollGiftLog?: PayrollGiftLog;
 }
 
 /** 讀回編制預設：只保留格式正確的條目；缺欄位、非物件一律丟棄（舊存檔視為空） */
@@ -519,6 +541,16 @@ export function normalizeClearedStageIds(value: unknown): string[] {
 /** 已傳道過的名將 id（MENT-15）：只保留字串，非陣列回傳空陣列 */
 export function normalizeLegendaryMentoringUsedIds(value: unknown): string[] {
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+}
+
+/** 已初見武將 id（初見台詞）：去重、略過空字串與非字串；非陣列回傳空陣列（舊檔相容） */
+export function normalizeFirstMeetGeneralIds(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    const out: string[] = [];
+    for (const id of value) {
+        if (typeof id === 'string' && id.length > 0 && !out.includes(id)) out.push(id);
+    }
+    return out;
 }
 
 export function normalizeFavoriteGeneralIds(value: unknown): string[] {
@@ -734,6 +766,17 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (snapshot.tallyLoyalty !== undefined && (!snapshot.tallyLoyalty || typeof snapshot.tallyLoyalty !== 'object' || Array.isArray(snapshot.tallyLoyalty))) {
         throw new Error('[PlayerSaveService] 存檔 tallyLoyalty 不是物件');
     }
+    if (snapshot.marketListings !== undefined && !Array.isArray(snapshot.marketListings)) {
+        throw new Error('[PlayerSaveService] 存檔 marketListings 不是陣列');
+    }
+    if (snapshot.generalProductStock !== undefined && (!snapshot.generalProductStock || typeof snapshot.generalProductStock !== 'object' || Array.isArray(snapshot.generalProductStock))) {
+        throw new Error('[PlayerSaveService] 存檔 generalProductStock 不是物件');
+    }
+    // null 是記憶體內「尚未入庫」的值，視同沒有此欄；其餘必須是非負整數
+    if (snapshot.generalSeasonProductSeason !== undefined && snapshot.generalSeasonProductSeason !== null
+        && (typeof snapshot.generalSeasonProductSeason !== 'number' || !Number.isInteger(snapshot.generalSeasonProductSeason) || snapshot.generalSeasonProductSeason < 0)) {
+        throw new Error('[PlayerSaveService] 存檔 generalSeasonProductSeason 不是非負整數');
+    }
     return {
         schemaVersion: snapshot.schemaVersion,
         saveVersion: saveVersionOf(snapshot),
@@ -756,6 +799,9 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         oracleCount: normalizeDiscoveryExp(snapshot.oracleCount),
         ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military) } : {}),
         ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
+        ...(snapshot.marketListings !== undefined ? { marketListings: guardMarketListings(snapshot.marketListings) } : {}),
+        ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
+        ...(typeof snapshot.generalSeasonProductSeason === 'number' ? { generalSeasonProductSeason: snapshot.generalSeasonProductSeason } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),
         tallyLoyalty: normalizeTallyLoyaltyMap(snapshot.tallyLoyalty),
@@ -780,6 +826,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),
+        ...(snapshot.todayThree !== undefined ? { todayThree: normalizeTodayThreeState(snapshot.todayThree) } : {}),
         ...(snapshot.openingLetter !== undefined ? { openingLetter: normalizeOpeningLetterState(snapshot.openingLetter) } : {}),
         ...(snapshot.bondPoints !== undefined ? { bondPoints: normalizeBondPoints(snapshot.bondPoints) } : {}),
         ...(snapshot.friendBorrowLedger !== undefined ? { friendBorrowLedger: normalizeBorrowLedger(snapshot.friendBorrowLedger) } : {}),
@@ -805,6 +852,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.dynamicRelations !== undefined ? { dynamicRelations: normalizeDynamicRelations(snapshot.dynamicRelations) } : {}),
         ...(snapshot.relationEventKeys !== undefined ? { relationEventKeys: normalizeRelationEventKeys(snapshot.relationEventKeys) } : {}),
         ...npcSaveFields(snapshot),
+        ...(snapshot.lifeEncounter !== undefined && !isEmptyEncounterState(normalizeEncounterState(snapshot.lifeEncounter)) ? { lifeEncounter: normalizeEncounterState(snapshot.lifeEncounter) } : {}),
         ...(snapshot.legacyCount !== undefined ? { legacyCount: normalizeLegacyCount(snapshot.legacyCount) } : {}),
         ...(snapshot.officerState !== undefined ? { officerState: normalizeOfficerState(snapshot.officerState) } : {}),
         ...(snapshot.sandtableMarkersPlaced !== undefined ? { sandtableMarkersPlaced: normalizeSandtableMarkersPlaced(snapshot.sandtableMarkersPlaced) } : {}),
@@ -846,6 +894,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.aiAdaptiveStreak !== undefined ? { aiAdaptiveStreak: normalizeAiAdaptiveStreak(snapshot.aiAdaptiveStreak) } : {}),
         ...(normalizeInfusionRecords(snapshot.infusionRecords).length > 0 ? { infusionRecords: normalizeInfusionRecords(snapshot.infusionRecords) } : {}),
         ...(snapshot.salaryLedger !== undefined ? { salaryLedger: normalizeSalaryLedger(snapshot.salaryLedger) } : {}),
+        ...(snapshot.grainDelist !== undefined ? { grainDelist: normalizeGrainDelistState(snapshot.grainDelist) } : {}),
         ...(normalizePendingSceneGambit(snapshot.pendingSceneGambit) ? { pendingSceneGambit: normalizePendingSceneGambit(snapshot.pendingSceneGambit)! } : {}),
         ...(snapshot.extremeTask !== undefined ? { extremeTask: normalizeExtremeTaskState(snapshot.extremeTask) } : {}),
         ...(normalizeClanPrestige(snapshot.clanPrestige) > 0 ? { clanPrestige: normalizeClanPrestige(snapshot.clanPrestige) } : {}),
@@ -871,11 +920,13 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeOccupancyRecords(snapshot.occupancy).length > 0 ? { occupancy: normalizeOccupancyRecords(snapshot.occupancy) } : {}),
         ...(isEmptyFamilyState(normalizeFamilyState(snapshot.familyState)) ? {} : { familyState: normalizeFamilyState(snapshot.familyState) }),
         ...(snapshot.legendaryMentoringUsedIds !== undefined ? { legendaryMentoringUsedIds: normalizeLegendaryMentoringUsedIds(snapshot.legendaryMentoringUsedIds) } : {}),
+        ...(snapshot.firstMeetGeneralIds !== undefined ? { firstMeetGeneralIds: normalizeFirstMeetGeneralIds(snapshot.firstMeetGeneralIds) } : {}),
         ...(snapshot.annualRanking !== undefined ? { annualRanking: snapshot.annualRanking } : {}),
         ...(snapshot.honorWall !== undefined ? { honorWall: migrateHonorWallSaveSlice(snapshot.honorWall) } : {}),
         ...(snapshot.friendships !== undefined ? { friendships: snapshot.friendships } : {}),
         ...(snapshot.friendshipPairs !== undefined ? { friendshipPairs: snapshot.friendshipPairs } : {}),
         ...(snapshot.friendshipActionLog !== undefined ? { friendshipActionLog: snapshot.friendshipActionLog } : {}),
+        ...(snapshot.payrollGiftLog !== undefined ? { payrollGiftLog: normalizePayrollGiftLog(snapshot.payrollGiftLog) } : {}),
     };
 }
 
