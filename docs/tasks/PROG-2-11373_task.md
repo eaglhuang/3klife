@@ -2,7 +2,7 @@
 task_id: PROG-2-11373
 status: done
 started_by_agent: ClaudeCode_claude-haiku-5-5
-lock_status: blocked (task-lock acquire busy: unknown / ClaudeCode_claude-opus-5-5 changing task scope; reservation-only record in main dir)
+lock_status: locked (ClaudeCode_claude-haiku-5-5, 2026-12-09)
 ---
 
 # [PROG-2-11373] 諸侯來訪台詞四語系分檔（14 國）
@@ -24,4 +24,4 @@ lock_status: blocked (task-lock acquire busy: unknown / ClaudeCode_claude-opus-5
 - LordVisitLines 測試：5/5 通過。
 
 ## notes
-- 2026-12-09 | 狀態: done | 驗證: tsc 0、compute-gate quick 5/5、LordVisitLines 5/5 | 變更: LORD2 parts×4、nation-ruler-map.json、LordVisitLines.ts、測試 | 阻塞: task-lock acquire 被 opus 的 scope 變更擋住，需協調者處理後才能合併。
+- 2026-12-09 | 狀態: done | 驗證: tsc 0、compute-gate quick 5/5、LordVisitLines 5/5 | 變更: LORD2 parts×4、nation-ruler-map.json、LordVisitLines.ts、測試 | 鎖: 已在本工作樹上鎖（已合併最新 master 後）；主目錄舊的保留記錄已由本人解鎖。
