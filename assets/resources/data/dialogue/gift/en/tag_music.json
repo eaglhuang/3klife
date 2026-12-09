@@ -1,0 +1,4232 @@
+{
+ "ahui-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "An instrument! I wanted to learn, this is great!",
+    "I'll play it at camp tonight for everyone!"
+   ],
+   "liked": [
+    "An instrument, nice. I'll give it a try. Thanks."
+   ],
+   "neutral": [
+    "Got the instrument, put it over there."
+   ],
+   "disliked": [
+    "I've got no ear for music. Give it to someone who plays."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? I'm a fighter, but I'll play with it!",
+    "Drums! I like these, let's beat them loud!"
+   ],
+   "liked": [
+    "Instruments, okay. Banging on them now and then is fine."
+   ],
+   "neutral": [
+    "Instruments. Just put them over there."
+   ],
+   "disliked": [
+    "I don't really get music. Keep it for yourself."
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A zither! I love playing, let me try it for you.",
+    "Instruments cheer me up, you really know me. I'll play a tune."
+   ],
+   "liked": [
+    "The instrument is lovely, I'll play it when I'm free."
+   ],
+   "neutral": [
+    "Leave the instrument, I'll use it another day."
+   ],
+   "disliked": [
+    "The noise is too much right now, please put it away."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "An instrument! I play, and this suits me well.",
+    "Let me play a tune for you right now. It lifts the mood."
+   ],
+   "liked": [
+    "I'll take the instrument. I'll play for you sometime."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks, I'll take care of it."
+   ],
+   "disliked": [
+    "I don't usually play this. Give it to someone who does."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound! I'll keep this and play it sometimes.",
+    "Drums are lively, I like them. Thanks for the thought!"
+   ],
+   "liked": [
+    "A fine instrument. Thanks for finding it."
+   ],
+   "neutral": [
+    "The instrument is received. Thank you."
+   ],
+   "disliked": [
+    "I don't really understand music, but I appreciate it."
+   ]
+  }
+ },
+ "cai-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I know a bit about these, I'll play it for you sometime.",
+    "Music helps me unwind after work, thank you."
+   ],
+   "liked": [
+    "Thanks, I'll try it out when I have time."
+   ],
+   "neutral": [
+    "Instrument received, I'll set it aside."
+   ],
+   "disliked": [
+    "I don't have time for instruments, please give it to someone else."
+   ]
+  }
+ },
+ "cai-yan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A qin! My favorite instrument. I want to play now.",
+    "What a lovely instrument. I'm dying to try it."
+   ],
+   "liked": [
+    "Thanks for the instrument. I'll play for you sometime."
+   ],
+   "neutral": [
+    "Just set the instrument down. Thank you."
+   ],
+   "disliked": [
+    "I'm not really in the mood for music, but thanks."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A lute! I love playing. I'm keeping this!",
+    "Instruments! Let's play a duet sometime!"
+   ],
+   "liked": [
+    "An instrument, nice. It'll fill my free time. Thanks."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks."
+   ],
+   "disliked": [
+    "I can't really play. Give it to someone who can."
+   ]
+  }
+ },
+ "cao-cao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely instrument! Play something for me.",
+    "Good, music can lift the army's spirits."
+   ],
+   "liked": [
+    "Nice instrument, I'll use it when I have time."
+   ],
+   "neutral": [
+    "Got the instrument, I'll set it aside."
+   ],
+   "disliked": [
+    "I've no ear for music, keep it."
+   ]
+  }
+ },
+ "cao-hong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A lute! Lovely, I enjoy hearing it.",
+    "Nice instrument! Let me try it out."
+   ],
+   "liked": [
+    "An instrument, thanks, good for passing time."
+   ],
+   "neutral": [
+    "Hm, leave it over there."
+   ],
+   "disliked": [
+    "I've no patience to learn instruments."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "This instrument sounds lovely, just right for my quiet playing. Thank you.",
+    "What a fine instrument! I'll play a tune for you someday as thanks."
+   ],
+   "liked": [
+    "Having an instrument around lets me play idly and feel at ease."
+   ],
+   "neutral": [
+    "Thanks for thinking of me. I'll keep it."
+   ],
+   "disliked": [
+    "I'm not skilled with instruments. Please give it to someone who knows music. I appreciate the thought."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A zither! My favorite, let's test the tone!",
+    "A flute too? I'd be delighted to hear it!"
+   ],
+   "liked": [
+    "An instrument! I'll take it, play for me someday."
+   ],
+   "neutral": [
+    "Mm, just set it down. Noted."
+   ],
+   "disliked": [
+    "Drums are too loud, they give me a headache."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "An instrument? This is nice.",
+    "Good tone, I'd happily play a tune."
+   ],
+   "liked": [
+    "Thanks for the instrument."
+   ],
+   "neutral": [
+    "I'll keep the instrument for now."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Keep it."
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely zither! A tune keeps the night watch sharp.",
+    "Loud drums lift the spirits on the wall!"
+   ],
+   "liked": [
+    "Nice instrument, I'll try it when free."
+   ],
+   "neutral": [
+    "Thanks, leave it there."
+   ],
+   "disliked": [
+    "Instruments aren't really my thing, sorry."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "An instrument! I love playing, I'll practice now.",
+    "This sounds lovely, I just want to play a tune!"
+   ],
+   "liked": [
+    "An instrument. I'll try it when I have time. Thanks."
+   ],
+   "neutral": [
+    "Got the instrument, thanks. Put it in the music room."
+   ],
+   "disliked": [
+    "I'm not good with instruments. Give it to someone who is. Thanks."
+   ]
+  }
+ },
+ "cao-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a lovely sound! It calms the mind. Thank you!",
+    "A fine instrument! Music after a march is wonderful!"
+   ],
+   "liked": [
+    "Nice instrument, thanks for the kind thought."
+   ],
+   "neutral": [
+    "I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm not good with instruments, but thanks for the thought."
+   ]
+  }
+ },
+ "cao-zhang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Ha, instruments! I drum the loudest, bring a drum next time!",
+    "Good drum, thanks. I'll tap it when I feel like it!"
+   ],
+   "liked": [
+    "Instruments, good. Thanks, I'll take them."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "Instruments... I can't play delicate tunes. Keep it."
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A good instrument! I was about to write a poem!",
+    "Ha, instruments! I love these, let me try it!"
+   ],
+   "liked": [
+    "Instruments, I'll play them when I have time."
+   ],
+   "neutral": [
+    "I'll take the instrument, I'll leave it for now."
+   ],
+   "disliked": [
+    "My ear for music is poor, give it to someone who knows."
+   ]
+  }
+ },
+ "chen-dao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll play it someday.",
+    "That flute sounds lovely and calms the heart."
+   ],
+   "liked": [
+    "An instrument, thanks. I'll keep it safe."
+   ],
+   "neutral": [
+    "Hm, got it. Just set it over there."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Give it to someone who is."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Beautiful music! Rare treat for someone as busy as me!",
+    "Those drums are lively, I want to keep the beat!"
+   ],
+   "liked": [
+    "I'll take the instrument, maybe I'll try playing it."
+   ],
+   "neutral": [
+    "Got the instrument, thanks for the thought."
+   ],
+   "disliked": [
+    "I really can't use instruments, better give it to someone who can."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument! Something lively, perfect!",
+    "A drum? Great, that'll fire up the troops!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll give them a try sometime."
+   ],
+   "neutral": [
+    "Instruments, thanks. Set them aside for now."
+   ],
+   "disliked": [
+    "I don't really get music. Keep them for yourself."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! Perfect timing for a tune.",
+    "The drum sounds great, I really love this gift!"
+   ],
+   "liked": [
+    "Nice instrument, thanks for the thought."
+   ],
+   "neutral": [
+    "Got the instrument, just leave it there."
+   ],
+   "disliked": [
+    "I'm no music expert, let's set this lute aside."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine lute! I'll play a tune someday.",
+    "This drum sounds wonderful, I love it!"
+   ],
+   "liked": [
+    "A nice instrument, thanks for going to the trouble."
+   ],
+   "neutral": [
+    "Hmm, I'll take it."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Give it to someone who knows music."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Good drum, good lute! I used to enjoy music.",
+    "This instrument's fine, lifts the spirits!"
+   ],
+   "liked": [
+    "Hm, a nice instrument. Thanks for the thought."
+   ],
+   "neutral": [
+    "Instrument's received. Thanks."
+   ],
+   "disliked": [
+    "I don't know much about instruments. Take it back, no offense."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Harps and drums are great, let's play a tune!",
+    "Instruments! Play something, I'd love that!"
+   ],
+   "liked": [
+    "Instrument received, thanks for the kindness."
+   ],
+   "neutral": [
+    "Instruments, fine. Just set them aside."
+   ],
+   "disliked": [
+    "I don't play instruments, give them to someone who does."
+   ]
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A lovely instrument! I was looking for one.",
+    "This drum must sound wonderful. I'll try it soon!"
+   ],
+   "liked": [
+    "Thanks for thinking of me. I'll keep it well."
+   ],
+   "neutral": [
+    "Instrument received. Put it in the hall."
+   ],
+   "disliked": [
+    "My ear for music isn't great. Maybe give it to someone else."
+   ]
+  }
+ },
+ "dian-wei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I can't play, but a drum I can bang on!",
+    "Ha, I like this drum! Loud enough for the march!"
+   ],
+   "liked": [
+    "Thanks for the instrument. Nice to listen to now and then."
+   ],
+   "neutral": [
+    "Got the instrument. Just set it aside."
+   ],
+   "disliked": [
+    "I'm too rough for music. Don't send any next time, thanks."
+   ]
+  }
+ },
+ "diao-chan": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Oh, this instrument is wonderful! Let me play for you!",
+    "Music is my favorite, how did you know?"
+   ],
+   "liked": [
+    "An instrument, I like that. Thank you."
+   ],
+   "neutral": [
+    "Thanks, I'll take good care of it."
+   ],
+   "disliked": [
+    "I love instruments, but this one doesn't suit me, sorry."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A drum! Let's play, the men will love it!",
+    "Good instrument, drums rouse the troops!"
+   ],
+   "liked": [
+    "Nice instrument, I'll enjoy it now and then."
+   ],
+   "neutral": [
+    "Got it, I'll keep it in the tent."
+   ],
+   "disliked": [
+    "I don't understand these fancy things, keep it."
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Instruments? I love music, let me try!",
+    "Drums and flutes, nice. I'm keeping these!"
+   ],
+   "liked": [
+    "Instruments, thanks. I'll play when I'm free."
+   ],
+   "neutral": [
+    "Right, the instrument's here. Put it there."
+   ],
+   "disliked": [
+    "Noisy things aren't my style. Take it back."
+   ]
+  }
+ },
+ "dong-tu-na": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I can't play a note, haha.",
+    "Oh, I could mess around with it, but no patience."
+   ],
+   "liked": [
+    "Instruments, okay. I'll take it."
+   ],
+   "neutral": [
+    "Instruments, huh. Put them there, thanks."
+   ],
+   "disliked": [
+    "This... I'd rather not touch it. Keep it."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Beautiful tone. It calms the mind.",
+    "Lovely instrument! It'll suit a palace banquet."
+   ],
+   "liked": [
+    "Got the instrument. Thanks for the thought."
+   ],
+   "neutral": [
+    "Alright, I'll set the instrument aside."
+   ],
+   "disliked": [
+    "I don't play much. Give it to someone who does."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A zither! Just what I need to relax.",
+    "Drums and flutes bring cheer. Thoughtful!"
+   ],
+   "liked": [
+    "Thanks for the instrument. I'll play when free."
+   ],
+   "neutral": [
+    "Instruments. Just set them aside, thanks."
+   ],
+   "disliked": [
+    "I don't know music much. Thanks for the thought."
+   ]
+  }
+ },
+ "dong-zhuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Good instrument! Play something loud!",
+    "Drums? I love those, hit them hard!"
+   ],
+   "liked": [
+    "Hm, nice instrument. I'll listen sometimes."
+   ],
+   "neutral": [
+    "Instrument received, set it aside."
+   ],
+   "disliked": [
+    "Too noisy for me. Keep it."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument! My strings just snapped, perfect timing!",
+    "Haha, I love music. Thanks for thinking of me."
+   ],
+   "liked": [
+    "An instrument, nice for playing when I'm free."
+   ],
+   "neutral": [
+    "Instruments, thanks. I rarely have time to play."
+   ],
+   "disliked": [
+    "My ear for music is poor, give it to someone who knows music."
+   ]
+  }
+ },
+ "e-huan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instrument? I'll play it after the battle!",
+    "A drum? Love it, it's full of spirit!"
+   ],
+   "liked": [
+    "An instrument, thanks. I'll play with it later."
+   ],
+   "neutral": [
+    "Got the instrument. Set it aside."
+   ],
+   "disliked": [
+    "I don't know music. Give it to someone else."
+   ]
+  }
+ },
+ "fa-zheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! Good tone, nicely chosen.",
+    "Drums lift the spirit, good pick."
+   ],
+   "liked": [
+    "Nice instrument, I'll try it when free."
+   ],
+   "neutral": [
+    "Instruments, I'll take them."
+   ],
+   "disliked": [
+    "I don't really care for these, leave it, thanks."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a beautiful instrument! You chose well.",
+    "This sounds gorgeous, thank you so much!"
+   ],
+   "liked": [
+    "An instrument. I'll play it when I have time. Thanks."
+   ],
+   "neutral": [
+    "Got the instrument. I'll keep it inside."
+   ],
+   "disliked": [
+    "I'm not much of a musician, but thank you."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lute, drum, flute. I love music. Thanks!",
+    "Nice instrument. I'll play for you someday!"
+   ],
+   "liked": [
+    "Got the instrument. I'll try it out when I can."
+   ],
+   "neutral": [
+    "An instrument. Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I don't know much about music. Give it to someone who does."
+   ]
+  }
+ },
+ "fu-shou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? I can't play, but I'll take it!",
+    "Drums or a lute, I'm no musician, but thanks!"
+   ],
+   "liked": [
+    "Got the instrument. I'll try it sometime."
+   ],
+   "neutral": [
+    "Received. Thanks."
+   ],
+   "disliked": [
+    "Instruments... I'm no fan of that sound. Thanks anyway."
+   ]
+  }
+ },
+ "fu-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "I love this instrument! How'd you know?",
+    "A drum or flute, either's fine, I'll play it!"
+   ],
+   "liked": [
+    "An instrument, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "Instruments aren't my thing, I'll keep it. Thanks."
+   ]
+  }
+ },
+ "gan-ning": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? Ha, I like a drum in battle, I'll take it!",
+    "Drums and flutes, sounds good. The men will enjoy it."
+   ],
+   "liked": [
+    "Instruments, nice. Thanks."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I'm no musician, give it to someone who knows music."
+   ]
+  }
+ },
+ "gan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A zither! I used to play. This brings back memories.",
+    "Drums and flutes? The children will beg to learn."
+   ],
+   "liked": [
+    "Thank you for the instrument. I'll play it when I have time."
+   ],
+   "neutral": [
+    "Set it aside for now, I'm busy."
+   ],
+   "disliked": [
+    "Loud music bothers me. Please take it elsewhere."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments. I can't play, but I appreciate the thought.",
+    "Haha, I'll just display it. Thanks."
+   ],
+   "liked": [
+    "Instrument received. Just put it in a corner."
+   ],
+   "neutral": [
+    "Got the instrument. Put it over there."
+   ],
+   "disliked": [
+    "I've no use for this. Keep it for someone who plays."
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A drum! My favorite, I can really pound on it!",
+    "Lute and flute too? That's thoughtful!"
+   ],
+   "liked": [
+    "Nice instrument. I'll play with it when I'm free."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "Noisy things aren't my thing. Keep it."
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll give it a try!",
+    "Drums and flutes too, you're thoughtful."
+   ],
+   "liked": [
+    "Nice instrument, good for passing time."
+   ],
+   "neutral": [
+    "Instruments, I'll leave them here."
+   ],
+   "disliked": [
+    "I'm no good at playing, give it to someone else."
+   ]
+  }
+ },
+ "gongsun-zan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A lute? I'm used to war drums, but it's fresh.",
+    "Interesting instrument, play it for me sometime!"
+   ],
+   "liked": [
+    "Instruments, thanks. The camp needs some cheer now and then."
+   ],
+   "neutral": [
+    "Instrument received. Thank you."
+   ],
+   "disliked": [
+    "I don't really know instruments. Give it to someone who plays."
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Haha, nice! I'll play for the camp next time!",
+    "A drum? Perfect for marching rhythm!"
+   ],
+   "liked": [
+    "An instrument, thanks. I'll give it a try sometime."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I've got no musical ear. Keep this with you."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! It lifts the spirit.",
+    "Music calms the mind, and your gift is rare."
+   ],
+   "liked": [
+    "Nice instrument, I'll play it in my free time."
+   ],
+   "neutral": [
+    "I'll take the instrument, thanks."
+   ],
+   "disliked": [
+    "I rarely play; give it to someone who will."
+   ]
+  }
+ },
+ "guan-suo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "An instrument! I love it, let me test the sound!",
+    "Nice, with this the mountains can get lively!"
+   ],
+   "liked": [
+    "An instrument, thanks, I'll play it now and then."
+   ],
+   "neutral": [
+    "Got it, I'll leave it here for now."
+   ],
+   "disliked": [
+    "I can't really play these, better give it to someone who can."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A lute! I need some calm right now, thanks!",
+    "Nice drum, I'll have to give it a try!"
+   ],
+   "liked": [
+    "An instrument, I'll play it when I have time."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "I'm no musician, better give it to someone who is."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A drum! Just what I wanted for battle!",
+    "Great instrument, it'll boost the troops!"
+   ],
+   "liked": [
+    "Instruments, I might tap on them sometimes, thanks."
+   ],
+   "neutral": [
+    "Got the instrument, set it aside."
+   ],
+   "disliked": [
+    "I'm no good with these fancy things, give them to someone who is."
+   ]
+  }
+ },
+ "guan-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! Let me play a little!",
+    "A drum lifts the troops' spirits. I'll keep it!"
+   ],
+   "liked": [
+    "An instrument, thoughtful. I'll play it when I'm free."
+   ],
+   "neutral": [
+    "Instruments, got it. Just set it aside."
+   ],
+   "disliked": [
+    "Soft music makes me restless. Keep it, please."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A nice instrument! The camp needs some music. Thanks!",
+    "A drum gets the men fired up. I like it!"
+   ],
+   "liked": [
+    "I'll take the instrument. Might use it now and then."
+   ],
+   "neutral": [
+    "An instrument. Set it aside, thanks."
+   ],
+   "disliked": [
+    "I don't know music. Better give this to someone who does."
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A qin calms the mind. I love it!",
+    "This drum is loud. Perfect for marching."
+   ],
+   "liked": [
+    "An instrument, nice. I'll try it sometime."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks for thinking of me."
+   ],
+   "disliked": [
+    "Too loud, it distracts me. Give it to someone else."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a lovely instrument, let me play it now!",
+    "That drum sounds wonderful, it lifts my spirits."
+   ],
+   "liked": [
+    "Instruments, playing them is a fine pastime."
+   ],
+   "neutral": [
+    "I'll take the instrument, let's place it in the hall."
+   ],
+   "disliked": [
+    "Loud music bothers me, I'll pass on this."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments! Sounds lively, I'll invite everyone to hear.",
+    "A musical gift, how thoughtful, I'll remember it!"
+   ],
+   "liked": [
+    "Instruments, nice to listen to when I'm free, thanks."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I'm no musician, it's just noise to me. Please don't."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely strings! I'll keep this where I can hear it.",
+    "Nice instrument! It'll sound great."
+   ],
+   "liked": [
+    "Thanks, having an instrument around is nice."
+   ],
+   "neutral": [
+    "Instruments, got it. Set it aside."
+   ],
+   "disliked": [
+    "I don't know much about instruments, keep it yourself."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice instrument! A tune now and then is lovely.",
+    "Drums lift the spirits. I'm glad to have it!"
+   ],
+   "liked": [
+    "An instrument, nice. I'll mess around with it sometimes."
+   ],
+   "neutral": [
+    "Instrument received. Just set it aside."
+   ],
+   "disliked": [
+    "I'm no musician. Give it to someone who appreciates it."
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? Great, I'll play for you sometime!",
+    "I love music. Thanks, I'll keep it!"
+   ],
+   "liked": [
+    "Nice instrument. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Instruments. Just set them down."
+   ],
+   "disliked": [
+    "I've no patience for music. Keep it yourself."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely music, I appreciate the gesture.",
+    "Drums and flutes sound comforting, nice!"
+   ],
+   "liked": [
+    "Got the instrument, I'll keep it for occasional listening."
+   ],
+   "neutral": [
+    "Put the instrument over there, thanks."
+   ],
+   "disliked": [
+    "Never mind the instrument, I've no time, give it to someone else."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "What a loud drum! It'd rally the whole army!",
+    "A fine zither! Play a tune, it's classy!"
+   ],
+   "liked": [
+    "Nice instrument, I'll have someone play it soon."
+   ],
+   "neutral": [
+    "Instruments received, thanks."
+   ],
+   "disliked": [
+    "I'm tone-deaf, these would be noisy in camp."
+   ]
+  }
+ },
+ "hu-zun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! I can play drums, let's jam tonight!",
+    "A drum! Now you're talking. You get me!"
+   ],
+   "liked": [
+    "Instrument's here. I'll play it when I have time."
+   ],
+   "neutral": [
+    "Instrument received. Set it aside for now."
+   ],
+   "disliked": [
+    "Instruments? I lack the patience. Keep it yourself."
+   ]
+  }
+ },
+ "hua-man": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Instruments! I love drum beats, this is great!",
+    "Wow, one drum hit and I want to dance! Thanks!"
+   ],
+   "liked": [
+    "Instruments, thanks. I'll give them a try sometime."
+   ],
+   "neutral": [
+    "Instruments, okay. Put them over there, thanks."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Give them to someone who knows."
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice instrument! Maybe it can calm patients someday.",
+    "Music calms the mind. I really like this gift."
+   ],
+   "liked": [
+    "Thanks, with an instrument nearby, recovery days won't feel dull."
+   ],
+   "neutral": [
+    "I'll take the instrument, though I can't really play."
+   ],
+   "disliked": [
+    "Loud music distracts me, but I appreciate your kindness."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll play for you.",
+    "That drum sounds great, I love it!"
+   ],
+   "liked": [
+    "Got the instrument, thanks for the trouble."
+   ],
+   "neutral": [
+    "Set the instrument in the corner."
+   ],
+   "disliked": [
+    "I'm no musician, but I appreciate it."
+   ]
+  }
+ },
+ "huang-gai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound. Feels good just hearing it!",
+    "A drum lifts the troops. I like this!"
+   ],
+   "liked": [
+    "Nice instrument. I'll take it and try it sometime."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks for the trouble."
+   ],
+   "disliked": [
+    "I'm no musician. Thanks for the gesture."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely sound, I really like this!",
+    "Fine instrument! Let's play together sometime!"
+   ],
+   "liked": [
+    "An instrument, thank you for the kindness."
+   ],
+   "neutral": [
+    "Instrument received. We'll see when I'm free."
+   ],
+   "disliked": [
+    "I'm not good at these. Keep it yourself."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This drum sounds nice, I can use it as a metronome, I love it!",
+    "The zither sounds lovely, I adore it, thanks!"
+   ],
+   "liked": [
+    "Instrument received, I'll try it out when I can."
+   ],
+   "neutral": [
+    "Hm, the instrument is received. Set it aside."
+   ],
+   "disliked": [
+    "I'm not into music. Keep the instrument for yourself."
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Drums and flutes? Let me play a bit for fun!",
+    "Great instruments! The troops would love them!"
+   ],
+   "liked": [
+    "Instruments received, thanks for the thought."
+   ],
+   "neutral": [
+    "Alright, just set the instruments aside."
+   ],
+   "disliked": [
+    "I'm no musician. I appreciate it, but keep them yourself."
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "An instrument! Let me set a beat, haha!",
+    "A good drum! Loud and bold, I like it!"
+   ],
+   "liked": [
+    "The instrument is received. Thank you."
+   ],
+   "neutral": [
+    "Alright, I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "I can't sit still for music. Give it to someone who appreciates it."
+   ]
+  }
+ },
+ "jia-xu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! Lovely gift.",
+    "Drums and flutes too? Lively, thanks."
+   ],
+   "liked": [
+    "An instrument, I might try playing it."
+   ],
+   "neutral": [
+    "Thanks, I'll keep it."
+   ],
+   "disliked": [
+    "Music's not my strength, keep it for yourself."
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Great instrument! Let me sing for you!",
+    "Haha, this drum lifts my mood!"
+   ],
+   "liked": [
+    "Hm, a nice instrument, thanks."
+   ],
+   "neutral": [
+    "Thanks, I'll put it away."
+   ],
+   "disliked": [
+    "Instruments? I'm tone-deaf, let's skip."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! I don't play much, but it's lovely.",
+    "Drums and flutes too? Let's have a performance someday."
+   ],
+   "liked": [
+    "I'll take the instrument, it's nice to relax with music."
+   ],
+   "neutral": [
+    "Noted, I'll set the instrument aside."
+   ],
+   "disliked": [
+    "I don't know music well, give it to someone who does."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I love it. I'll play for you someday!",
+    "Drums lift the spirit. What a great gift!"
+   ],
+   "liked": [
+    "Got the instrument. I'll give it a try, thanks."
+   ],
+   "neutral": [
+    "Instrument received. Set it aside, thanks."
+   ],
+   "disliked": [
+    "I'm no musician. Give it to someone who appreciates it, thanks."
+   ]
+  }
+ },
+ "jin-huan-san-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? I can't play, keep it!",
+    "Music's not my thing, don't waste it on me."
+   ],
+   "liked": [
+    "A lute, sure, put it over there."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "No instruments, the noise bugs me."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a lovely lute! I'll sit quietly and listen tonight!",
+    "Drums really lift the spirits. I love this gift!"
+   ],
+   "liked": [
+    "I'll take the instrument and listen when I'm free."
+   ],
+   "neutral": [
+    "Got it. Let's leave it there."
+   ],
+   "disliked": [
+    "I don't really get instruments. Give it to someone who does, thanks."
+   ]
+  }
+ },
+ "ju-shou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A qin calms the mind. Lovely gesture.",
+    "With a qin, my late nights get some charm."
+   ],
+   "liked": [
+    "Got the instrument. Thanks for the thought."
+   ],
+   "neutral": [
+    "Instruments. Just leave them, thanks."
+   ],
+   "disliked": [
+    "I'm not good with instruments, but I appreciate it."
+   ]
+  }
+ },
+ "ke-bi-neng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely instrument, the tone is bright!",
+    "Loud drums, great for morale, thanks!"
+   ],
+   "liked": [
+    "Instrument received, I'll listen sometimes."
+   ],
+   "neutral": [
+    "Instrument received, take it to the music room."
+   ],
+   "disliked": [
+    "Music isn't my thing, give it to someone else."
+   ]
+  }
+ },
+ "kong-rong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments, nice! I'll play around with it.",
+    "This drum sounds great, let's have a jam later!"
+   ],
+   "liked": [
+    "Instruments, thanks. I'll play a tune when I can."
+   ],
+   "neutral": [
+    "Got the instrument. Set it aside, please."
+   ],
+   "disliked": [
+    "I'm tone-deaf. Give it to someone who can play."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound! I rarely hear it.",
+    "Loud drums, I like them! Very lively!"
+   ],
+   "liked": [
+    "An instrument, thanks, I'll listen sometime."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I don't know music, thanks but no."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, this lute is lovely! Let me play a tune!",
+    "Drums really lift the spirit, I love this!"
+   ],
+   "liked": [
+    "Nice instrument, I'll try it out when I can."
+   ],
+   "neutral": [
+    "Got the instrument, thank you."
+   ],
+   "disliked": [
+    "I don't really know instruments, give it to someone else, thanks."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A qin! I love hearing music, this will look great in the hall.",
+    "Drums or flutes, either is fine. The southern tribes will stop to listen."
+   ],
+   "liked": [
+    "Got the instrument, I'll try playing it sometime."
+   ],
+   "neutral": [
+    "An instrument, huh. Set it aside, thanks."
+   ],
+   "disliked": [
+    "I don't know music, it'd be wasted on me. Give it to someone who does."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely strings, very calming!",
+    "This drum sounds great, I'll play it for everyone!"
+   ],
+   "liked": [
+    "Instruments, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the instrument. Set it aside."
+   ],
+   "disliked": [
+    "Instruments... I don't really appreciate them, but thanks."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! Let's see who can keep up with me!",
+    "This drum is loud enough, my kind of sound!"
+   ],
+   "liked": [
+    "Hmm, a decent instrument. I'll keep it for later."
+   ],
+   "neutral": [
+    "Instruments, huh. Leave them there for now."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Give them to a musician."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I'll bang a drum, that'd be fun!",
+    "Flutes and zithers? Sure, I'll keep the beat in camp!"
+   ],
+   "liked": [
+    "Nice instrument, I'll play it for you someday."
+   ],
+   "neutral": [
+    "An instrument, got it. Thanks."
+   ],
+   "disliked": [
+    "Instruments... I don't really play. Thanks, keep it."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely instrument, I really like it.",
+    "Nice instrument, play for me sometime."
+   ],
+   "liked": [
+    "An instrument, thank you for the thought."
+   ],
+   "neutral": [
+    "Got the instrument. Just put it in a corner."
+   ],
+   "disliked": [
+    "I'm not into music much, but I appreciate it."
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice lute! Let me play a tune from the grassland!",
+    "A drum! I love that, let's play!"
+   ],
+   "liked": [
+    "Instruments, good. I'll try them sometime."
+   ],
+   "neutral": [
+    "Instrument received. Thanks."
+   ],
+   "disliked": [
+    "Those drums and lutes are too noisy for me."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Nice instruments! The music lifts my spirits.",
+    "Good instruments! Let's gather and you can play for us!"
+   ],
+   "liked": [
+    "The instrument is lovely. Thanks for the thought."
+   ],
+   "neutral": [
+    "Got the instrument. I'll keep it in the hall."
+   ],
+   "disliked": [
+    "I'm not good with instruments. Keep it yourself."
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This instrument sounds lovely, I'll listen awhile!",
+    "Loud drums, they really wake you up!"
+   ],
+   "liked": [
+    "Nice instrument, good to hear now and then."
+   ],
+   "neutral": [
+    "I'll keep the instrument, just leave it there."
+   ],
+   "disliked": [
+    "I don't know music, let someone who does have it."
+   ]
+  }
+ },
+ "liu-chen": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Drums and strings, lively. Good!",
+    "Instruments are fine, I wanted something lively!"
+   ],
+   "liked": [
+    "Instruments, sure, someone can play a tune sometime."
+   ],
+   "neutral": [
+    "Instruments, set them aside. Thanks."
+   ],
+   "disliked": [
+    "I don't understand music, give it to someone who does."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound, it lifts my mood!",
+    "Drums and flutes, lively, I like it!"
+   ],
+   "liked": [
+    "Instruments, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Set the instruments aside, I'm busy now."
+   ],
+   "disliked": [
+    "I don't really know music. Keep this one."
+   ]
+  }
+ },
+ "liu-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? Not my thing, but I appreciate it!",
+    "A lute? I don't know it, but thanks for the thought!"
+   ],
+   "liked": [
+    "An instrument, well, thanks for remembering me."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I'm really no good with this, give it to someone who is."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A nice lute! I could use some fun right now!",
+    "Good drum tone, let's play together someday!"
+   ],
+   "liked": [
+    "Instruments, thanks for thinking of me."
+   ],
+   "neutral": [
+    "Alright, I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "I don't know much about instruments, give it to someone who does."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument! I'll play it for you someday.",
+    "Lovely tone, good for easing tension."
+   ],
+   "liked": [
+    "A nice instrument, thanks for the thought."
+   ],
+   "neutral": [
+    "Put the instrument away, thanks."
+   ],
+   "disliked": [
+    "I'm no musician, give it to someone who is."
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely strings, I appreciate the taste!",
+    "Fine instrument! I'd love to hear you play."
+   ],
+   "liked": [
+    "Instrument received, someone here will use it."
+   ],
+   "neutral": [
+    "Instrument received, I'll set it aside."
+   ],
+   "disliked": [
+    "I don't really know music, give this to someone who does."
+   ]
+  }
+ },
+ "lu-bu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument? Just what I needed, thanks!",
+    "Ha, I'll play this drum for everyone!"
+   ],
+   "liked": [
+    "Nice instrument, just leave it there."
+   ],
+   "neutral": [
+    "An instrument, received. Thanks."
+   ],
+   "disliked": [
+    "I don't know music, just leave it be."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I'll play a tune for you.",
+    "Drums and flute both! The camp will be lively."
+   ],
+   "liked": [
+    "Instruments, thanks. I'll try them sometime."
+   ],
+   "neutral": [
+    "Received. Put it aside."
+   ],
+   "disliked": [
+    "I'm no musician. Give these to someone who is."
+   ]
+  }
+ },
+ "lu-ling-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Oh! An instrument! I love clear tones!",
+    "Give it here, I'll play you a tune!"
+   ],
+   "liked": [
+    "An instrument, nice. I'll keep it."
+   ],
+   "neutral": [
+    "Instrument. Leave it there, thanks."
+   ],
+   "disliked": [
+    "I don't know music. Give it to someone who does."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A lute? Good, I could use some music now!",
+    "A drum beats up morale, thanks!"
+   ],
+   "liked": [
+    "Instruments. I'll try them when I have time, thanks."
+   ],
+   "neutral": [
+    "Put the instruments over there. Thanks."
+   ],
+   "disliked": [
+    "Music isn't really my thing, but thanks for the thought."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely instrument! I wanted someone to play with!",
+    "Drums sound great, I really love this gift!"
+   ],
+   "liked": [
+    "Instruments, thanks for considering what I like."
+   ],
+   "neutral": [
+    "Instrument received, thanks for bringing it over."
+   ],
+   "disliked": [
+    "I don't play instruments much, give it to someone who does."
+   ]
+  }
+ },
+ "lu-xun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine zither! I was hoping to play some soon.",
+    "That drum must sound great, I can't wait to try it!"
+   ],
+   "liked": [
+    "Instruments, I'll play them when I have time."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I'm not good with music, better find someone else for this."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! I do love listening, this is great.",
+    "Nice instrument, I'll play it when I have time."
+   ],
+   "liked": [
+    "Instruments, thanks, I'll play something when free."
+   ],
+   "neutral": [
+    "Alright, thanks for the instrument."
+   ],
+   "disliked": [
+    "I'm not much of a musician, but thank you."
+   ]
+  }
+ },
+ "luo-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a lovely instrument! It'll sound great.",
+    "Drums lift the spirits, I love this gift!"
+   ],
+   "liked": [
+    "Instrument received, thanks for thinking of me."
+   ],
+   "neutral": [
+    "An instrument. Set it aside for now."
+   ],
+   "disliked": [
+    "I'm no good with music, better give it to someone who is."
+   ]
+  }
+ },
+ "lv-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! I used to play when young.",
+    "A drum! Loud enough to drill the troops with."
+   ],
+   "liked": [
+    "I'll try it out when I have time."
+   ],
+   "neutral": [
+    "Thanks, I'll take it."
+   ],
+   "disliked": [
+    "I've no use for instruments, but thanks."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound. It calms the mind.",
+    "Fine instrument! I'll play when it's quiet."
+   ],
+   "liked": [
+    "Instrument received. Thanks for the thought."
+   ],
+   "neutral": [
+    "Instrument received. I'll set it aside."
+   ],
+   "disliked": [
+    "I'm no musician. Give it to someone who is."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! A fine instrument, I love it. Thanks!",
+    "Drums and flutes bring life. Thank you!"
+   ],
+   "liked": [
+    "Instruments, nice to have one around."
+   ],
+   "neutral": [
+    "Instrument received, thanks for the thought."
+   ],
+   "disliked": [
+    "I don't play music much, pass it to someone who does."
+   ]
+  }
+ },
+ "ma-chao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument! I play well, I love it!",
+    "Lovely instrument, I'll play for you!"
+   ],
+   "liked": [
+    "Thanks, I'll keep this instrument safe."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "I'm no musician, maybe give it away."
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I love hearing music, you're the best!",
+    "A drum? That sounds great, I like it!"
+   ],
+   "liked": [
+    "Thanks, I'll give it a listen when I'm free."
+   ],
+   "neutral": [
+    "Alright, I've got the instrument."
+   ],
+   "disliked": [
+    "Instruments... I can't carry a tune, give it to someone who plays."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! Perfect for relaxing!",
+    "Any instrument, I love this!"
+   ],
+   "liked": [
+    "Instruments, good, I'll play now and then."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I'm not much of a musician, but thanks."
+   ]
+  }
+ },
+ "ma-teng": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! Let me play, let's liven up!",
+    "Nice! I know Liang tunes well!"
+   ],
+   "liked": [
+    "Nice instrument, I'll try it out sometime."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I'm no musician, keep it and play yourself."
+   ]
+  }
+ },
+ "ma-yun-lu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! I can really pound a drum!",
+    "Wow, this drum sounds great, I want to hit it!"
+   ],
+   "liked": [
+    "Instruments, thanks. Nice to hear them now and then."
+   ],
+   "neutral": [
+    "Instruments, sure. Just set them aside."
+   ],
+   "disliked": [
+    "I don't have the patience for these. Give them to someone who does."
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice instrument! I'll play a tune for everyone.",
+    "Drums lift morale, this is a great gift!"
+   ],
+   "liked": [
+    "Got the instrument, I'll try it out when free."
+   ],
+   "neutral": [
+    "Just leave it there, I don't play much."
+   ],
+   "disliked": [
+    "I'm not into music, keep it for yourself."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! Just what I wanted.",
+    "Drums and flutes will liven the camp. Thanks."
+   ],
+   "liked": [
+    "Instrument received. A tune now and then is nice."
+   ],
+   "neutral": [
+    "Instrument received. I'll set it aside."
+   ],
+   "disliked": [
+    "I'm no musician. Thanks, but keep it."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument? Ha, I play it now and then!",
+    "This music calms the heart, wonderful."
+   ],
+   "liked": [
+    "An instrument, I'll try it when I have time."
+   ],
+   "neutral": [
+    "Set it aside, I don't play much."
+   ],
+   "disliked": [
+    "I'm not in the mood, give this to someone else."
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine lute! I love music. Thanks!",
+    "A drum! Perfect for warming up. Good eye!"
+   ],
+   "liked": [
+    "Instruments, hm. I'll take it."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks."
+   ],
+   "disliked": [
+    "I don't play much. Give it to someone who does."
+   ]
+  }
+ },
+ "meng-huo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "An instrument! I've been wanting to learn a little, great!",
+    "A drum! I love it, it'll sound loud!"
+   ],
+   "liked": [
+    "An instrument, nice. Thanks, I'll give it a try."
+   ],
+   "neutral": [
+    "An instrument, huh. Just put it there."
+   ],
+   "disliked": [
+    "I just can't play it, sorry. Please take it back."
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A drum! My specialty, let me play for you!",
+    "Instruments! I made my name with a drum, hand it over!"
+   ],
+   "liked": [
+    "An instrument, nice. I'll give it a try."
+   ],
+   "neutral": [
+    "Got the instrument. I'll play it another day."
+   ],
+   "disliked": [
+    "I only care about drums. Other instruments, no thanks."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A fine qin! I must try its tone.",
+    "This drum must sound grand, lovely!"
+   ],
+   "liked": [
+    "Instruments, nice to hear some music sometime."
+   ],
+   "neutral": [
+    "Thanks, leave it in the hall for now."
+   ],
+   "disliked": [
+    "I'm tone-deaf, leave instruments to others."
+   ]
+  }
+ },
+ "mu-lu-da-wang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? My beasts dance to drums!",
+    "Nice! I can use this drum with my beasts!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll try them out sometime."
+   ],
+   "neutral": [
+    "Thanks, I'll take the instrument."
+   ],
+   "disliked": [
+    "Instruments... my singing's off-key, let's not."
+   ]
+  }
+ },
+ "pan-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This instrument sounds lovely, I'll play it!",
+    "A powerful drum, I really like it, thanks!"
+   ],
+   "liked": [
+    "Instruments, nice to hear in quiet hours, thanks."
+   ],
+   "neutral": [
+    "Got it, just set it aside."
+   ],
+   "disliked": [
+    "I'm not into such things, give it to someone else."
+   ]
+  }
+ },
+ "pan-zhang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I don't know anything about that, thanks!",
+    "I can't play any of that, you enjoy it. Thanks!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll take it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "No use for instruments, give it to someone who plays."
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice lute! Plucking it sparks my strategy.",
+    "Loud drums! Makes me want to march!"
+   ],
+   "liked": [
+    "Instrument received. Nice to hear now and then."
+   ],
+   "neutral": [
+    "I'll keep the instrument. Thanks."
+   ],
+   "disliked": [
+    "I don't understand music. Please give it to someone who does."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A lute? Nice, I wanted some music to pass time!",
+    "Good instrument, I'll play for you someday."
+   ],
+   "liked": [
+    "Got the instrument, I'll play a bit when I feel like it."
+   ],
+   "neutral": [
+    "Instrument received. Thanks."
+   ],
+   "disliked": [
+    "Music is too loud for my taste."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely instrument! Perfect, thanks!",
+    "This drum is loud, the troops will love it!"
+   ],
+   "liked": [
+    "Nice instrument, I'll use it in spare time."
+   ],
+   "neutral": [
+    "Instrument received, set it aside."
+   ],
+   "disliked": [
+    "I know little about music, but thanks."
+   ]
+  }
+ },
+ "sha-mo-ke": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A drum? Great, I'll give it a beat!",
+    "This drum's loud enough, I love it!"
+   ],
+   "liked": [
+    "Instruments, you know me well. Thanks."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Flutes are too soft, I can't get a proper sound."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! It's been ages since I heard one. Thank you.",
+    "Drums like these have real spirit. I'll keep them!"
+   ],
+   "liked": [
+    "A nice instrument. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "I'll take the instrument. Set it aside."
+   ],
+   "disliked": [
+    "I don't know music. Give this to someone who does."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice instrument, let me test the sound.",
+    "This zither is fine, I'll play it for you."
+   ],
+   "liked": [
+    "Thanks, I'll play it when I have time."
+   ],
+   "neutral": [
+    "Mm, set it aside."
+   ],
+   "disliked": [
+    "I'm no good with music, give it to someone who is."
+   ]
+  }
+ },
+ "sima-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "The zither sounds clear, very soothing. Thanks.",
+    "Drums have spirit, nice to hear now and then."
+   ],
+   "liked": [
+    "Instruments, you're thoughtful."
+   ],
+   "neutral": [
+    "Noted. Set the instrument aside."
+   ],
+   "disliked": [
+    "I don't really get music; keep it for yourself."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A lute? I've wanted one. Play a tune for me!",
+    "Drums stir the spirit best. Perfect pick!"
+   ],
+   "liked": [
+    "Nice instrument, thanks. I'll have someone play it sometime."
+   ],
+   "neutral": [
+    "Instrument received. Hand it to the music office."
+   ],
+   "disliked": [
+    "Instruments... I've no patience for music. Keep it yourself, thanks."
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I only hold spears, but thanks!",
+    "Haha, play me a tune someday!"
+   ],
+   "liked": [
+    "Instruments, alright, I'll listen when I can."
+   ],
+   "neutral": [
+    "Got the instrument, set it aside for now."
+   ],
+   "disliked": [
+    "I don't really get music, give this to someone else."
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Instruments! Hand it over, I want to bang on it!",
+    "A drum! I love loud, noisy stuff like that!"
+   ],
+   "liked": [
+    "Nice instrument, I'll mess around with it."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks."
+   ],
+   "disliked": [
+    "This music's too refined, it makes my ears itch. Take it back."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A great lute! Play me a song right now!",
+    "A drum, love it, this is awesome!"
+   ],
+   "liked": [
+    "Got the instrument, thanks for the gesture."
+   ],
+   "neutral": [
+    "An instrument. Got it, thanks."
+   ],
+   "disliked": [
+    "I'm no good with instruments, but I appreciate it."
+   ]
+  }
+ },
+ "sun-jian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I like loud noise, not fancy tunes!",
+    "This drum's handy for banging on!"
+   ],
+   "liked": [
+    "Drums lift the troops' spirits, I'll take this."
+   ],
+   "neutral": [
+    "Instruments, thanks. Set them aside."
+   ],
+   "disliked": [
+    "I don't know music. Give these to someone who does."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice instrument! I'll have someone play it.",
+    "Good sound! I'm glad to have this."
+   ],
+   "liked": [
+    "An instrument. Maybe someone can play it."
+   ],
+   "neutral": [
+    "Instrument received. Leave it there."
+   ],
+   "disliked": [
+    "Music's not really my thing. Try something else next time."
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I like this, it'll play nicely!",
+    "A loud drum, perfect for the camp!"
+   ],
+   "liked": [
+    "Instruments, thanks. I'll keep it."
+   ],
+   "neutral": [
+    "Got it. Just leave it there."
+   ],
+   "disliked": [
+    "I don't really get music. Thanks, keep it to play yourself."
+   ]
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely instrument! Perfect timing.",
+    "That drum sounds great, I love it!"
+   ],
+   "liked": [
+    "Instruments, that's interesting, thanks."
+   ],
+   "neutral": [
+    "Put the instrument there, thanks."
+   ],
+   "disliked": [
+    "I have no patience for music, play it yourself."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A zither! I love plucking quietly, thank you!",
+    "Such a fine instrument, I'll play it every day."
+   ],
+   "liked": [
+    "I've got the instrument, I'll play it for myself when free."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I don't play much, it'd go to waste, so I'll leave it for now."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, a great instrument! I'll play you a tune someday!",
+    "That drum sounds great, it lifts the spirits!"
+   ],
+   "liked": [
+    "Nice instrument, good for passing free time."
+   ],
+   "neutral": [
+    "Thanks, I'll keep the instrument."
+   ],
+   "disliked": [
+    "I'm tone-deaf, better give it to someone who plays."
+   ]
+  }
+ },
+ "sun-quan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Fine instrument! Perfect for the next banquet.",
+    "The tone is lovely, I really like it."
+   ],
+   "liked": [
+    "Instrument received, thanks for the thought."
+   ],
+   "neutral": [
+    "Hmm, set it aside for now."
+   ],
+   "disliked": [
+    "Loud music disturbs the mind, I'll pass."
+   ]
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A lute! Play me a tune right now!",
+    "Drums! Let's hear them loud!"
+   ],
+   "liked": [
+    "Instruments, thanks. I'll play them when free."
+   ],
+   "neutral": [
+    "Got the instrument. Set it inside."
+   ],
+   "disliked": [
+    "I'm no musician. Keep it, thanks anyway."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A qin, lovely tone, let me play for you!",
+    "Drums lift the spirit, I'm glad to have this!"
+   ],
+   "liked": [
+    "Instrument received, thanks for the thought."
+   ],
+   "neutral": [
+    "Instrument received, set it aside."
+   ],
+   "disliked": [
+    "I don't know music well, give it to someone who does."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A lute and drum? I can listen while I write!",
+    "Nice instruments! Thanks, this helps a lot."
+   ],
+   "liked": [
+    "Elegant instruments. Thanks for the thought."
+   ],
+   "neutral": [
+    "Just leave the instrument there."
+   ],
+   "disliked": [
+    "I'm tone-deaf. I appreciate the gesture, but take it back."
+   ]
+  }
+ },
+ "sun-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? Fine to listen, but don't make me sit still.",
+    "Drums! Now that I like, nice and loud!"
+   ],
+   "liked": [
+    "Instruments, nice, I'll give them a try sometime."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "Strings and pipes are too refined for my taste."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I love listening to music!",
+    "Drums! My heart is pounding already!"
+   ],
+   "liked": [
+    "Nice instrument, I'll try it when free."
+   ],
+   "neutral": [
+    "Instrument received, thanks for your kindness."
+   ],
+   "disliked": [
+    "I'm no good with instruments, better give it to someone who is."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A lute or flute! Let me play you something as thanks.",
+    "A drum calms people down. Nights in town could use some music."
+   ],
+   "liked": [
+    "Instruments, nice. I'll play now and then. Thanks."
+   ],
+   "neutral": [
+    "Instruments, huh. Maybe later."
+   ],
+   "disliked": [
+    "Loud music keeps me up. Thanks, but I'll pass on it."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound, I'm touched. I'll play it for you someday!",
+    "Rare instruments, I'll take good care of it!"
+   ],
+   "liked": [
+    "Got the instrument, thanks for the effort."
+   ],
+   "neutral": [
+    "Okay, I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm no musician, but I accept the thought."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A qin! I haven't heard one in ages.",
+    "Drums lift the spirit, I love this!"
+   ],
+   "liked": [
+    "Instrument, nice. Thanks."
+   ],
+   "neutral": [
+    "Put the instrument down, thanks."
+   ],
+   "disliked": [
+    "I'm tone-deaf, sorry, but thanks."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument, perfect for calming down.",
+    "Drums lift the troops, I appreciate this."
+   ],
+   "liked": [
+    "Thanks, I'll try playing it when free."
+   ],
+   "neutral": [
+    "Instrument received, I'll leave it here."
+   ],
+   "disliked": [
+    "I'm no musician, give it to someone who is."
+   ]
+  }
+ },
+ "wang-lang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A zither! I was just wanting to play, how refined!",
+    "Drums and flutes too? I'll definitely give them a try!"
+   ],
+   "liked": [
+    "Instruments, I play now and then. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Instruments received. Set them aside."
+   ],
+   "disliked": [
+    "Noisy instruments aren't my thing, but I appreciate it."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! Let's play a tune someday!",
+    "A drum? Great, that's fun to hit!"
+   ],
+   "liked": [
+    "Instruments, thanks, I'll play when free."
+   ],
+   "neutral": [
+    "Instrument received, I'll set it aside."
+   ],
+   "disliked": [
+    "I don't know music, keep it yourself."
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments! I was looking for a drum to hit!",
+    "Wow, this drum is loud! I'm trying it!"
+   ],
+   "liked": [
+    "Hm, nice instrument, good for lifting spirits now and then."
+   ],
+   "neutral": [
+    "Instruments, just set them aside."
+   ],
+   "disliked": [
+    "I don't really understand music, keep the instrument and play it yourself."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This instrument sounds clear, I love it! I'll play for you.",
+    "Instruments! I played often in my youth, how fond that feels."
+   ],
+   "liked": [
+    "An instrument, thank you. I'll play it when I can."
+   ],
+   "neutral": [
+    "Instrument received. Leave it in the corner, thanks."
+   ],
+   "disliked": [
+    "I don't really know music, give it to someone who does."
+   ]
+  }
+ },
+ "wei-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I can play for everyone and brag a bit!",
+    "When the drums sound, my spirit rises!"
+   ],
+   "liked": [
+    "An instrument, thanks, I'll try playing it when free."
+   ],
+   "neutral": [
+    "I'll take the instrument, thanks."
+   ],
+   "disliked": [
+    "Skip the instrument, my hands are clumsy."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This sound is lovely, I really like it!",
+    "I adore drums and flutes, thanks for the thought!"
+   ],
+   "liked": [
+    "An instrument, I'll take it, thanks."
+   ],
+   "neutral": [
+    "Instrument received, just put it in a corner."
+   ],
+   "disliked": [
+    "I don't really understand music, keep the instrument."
+   ]
+  }
+ },
+ "wen-chou": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I don't get them, but put it wherever.",
+    "I'm not into these drums, just set them down."
+   ],
+   "liked": [
+    "Instruments, sometimes nice to hear. Thanks."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "This thing's too loud, I don't like it. Give it to someone else."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine lute! I'll play a tune for you.",
+    "This drum sounds great, nice and loud!"
+   ],
+   "liked": [
+    "An instrument, thanks. I'll try it sometime."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm no musician. I'll put it aside, thanks."
+   ]
+  }
+ },
+ "wen-qin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Drums? I can't play, but I can pound them!",
+    "Instruments? If I can bang on them, I'll take them!"
+   ],
+   "liked": [
+    "Instruments, good. Listening's nice, thanks."
+   ],
+   "neutral": [
+    "Instruments, thanks. Leave them there."
+   ],
+   "disliked": [
+    "I'm too rough for this. Give them to someone who gets it."
+   ]
+  }
+ },
+ "wu-ban": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "An instrument? Let me try, drums are the best!",
+    "Nice, once the drums start, morale rises!"
+   ],
+   "liked": [
+    "Thanks, music makes the camp livelier."
+   ],
+   "neutral": [
+    "Alright, I'll keep the instrument there."
+   ],
+   "disliked": [
+    "I don't know music much, give this to someone who does."
+   ]
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "What a fine instrument! I used to play a little.",
+    "The tone is clear and lovely. You chose well!"
+   ],
+   "liked": [
+    "Thanks for the instrument. It'll suit a banquet nicely."
+   ],
+   "neutral": [
+    "Instrument received. Put it in the side hall."
+   ],
+   "disliked": [
+    "This noise bothers me. Don't bring these again."
+   ]
+  }
+ },
+ "wu-tugu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instrument? Ha, a tune would be fun!",
+    "A good drum! Let me pound it and shake the valley!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll try one someday."
+   ],
+   "neutral": [
+    "Instrument? Thanks, set it down."
+   ],
+   "disliked": [
+    "Instruments... I don't get the tunes, gives me a headache."
+   ]
+  }
+ },
+ "xi-zhi-cai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll play you a tune.",
+    "That drum's loud and bold, I love it!"
+   ],
+   "liked": [
+    "An instrument, you're thoughtful, thanks."
+   ],
+   "neutral": [
+    "Got the instrument, I'll set it aside."
+   ],
+   "disliked": [
+    "I'm no good with instruments, I'll keep it aside."
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I can't play, but listening's nice.",
+    "When drums start, I want to join in and bang!"
+   ],
+   "liked": [
+    "Instruments, nice. They'll liven up the camp."
+   ],
+   "neutral": [
+    "Instruments, thanks, I'll take them."
+   ],
+   "disliked": [
+    "I'm not into music much, just set it aside."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A qin! I love playing to calm my mind!",
+    "This instrument sounds wonderful, I'm delighted."
+   ],
+   "liked": [
+    "A nice instrument, I'll play it sometimes."
+   ],
+   "neutral": [
+    "Put the instrument down, thanks."
+   ],
+   "disliked": [
+    "I'm not good with instruments, sorry."
+   ]
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A qin! I love playing, now I've got something new!",
+    "Drums and flutes too? I'm so happy, thanks!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll play with them someday."
+   ],
+   "neutral": [
+    "Instruments received. Set them in the hall."
+   ],
+   "disliked": [
+    "Noisy instruments aren't for me. Give them away."
+   ]
+  }
+ },
+ "xiahou-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I love the sound of strings!",
+    "Drums get me fired up, I love this!"
+   ],
+   "liked": [
+    "Nice instrument, thanks. I'll give it a try sometime."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "I don't play instruments, so it's no use to me. Thanks anyway."
+   ]
+  }
+ },
+ "xiao-qiao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A qin! My old friend. A few notes and I feel at ease.",
+    "Lovely instrument! I'll play a tune for you later."
+   ],
+   "liked": [
+    "Instruments are nice for idle moments. Thank you."
+   ],
+   "neutral": [
+    "Got the instrument. I'll keep it in the side room."
+   ],
+   "disliked": [
+    "Too loud for my taste. Please take it back."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "This sounds so clear, I'd love to play a tune.",
+    "Music calms the mind, thank you for thinking of me."
+   ],
+   "liked": [
+    "I'll take the instrument and try it when free."
+   ],
+   "neutral": [
+    "Leave it there, I rarely have time for it."
+   ],
+   "disliked": [
+    "I'm not good with instruments, please take it back."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A good instrument! The army needs something to lift morale!",
+    "This drum is loud enough, perfect for marching!"
+   ],
+   "liked": [
+    "Instrument accepted, a little music for the camp is fine."
+   ],
+   "neutral": [
+    "Got it, I'll have the musicians keep it."
+   ],
+   "disliked": [
+    "I'm not fond of music, keep it for yourself."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This sounds lovely! Very nice!",
+    "Drums get the blood going. You get it!"
+   ],
+   "liked": [
+    "Instruments. I might try playing one."
+   ],
+   "neutral": [
+    "Got the instrument, thanks."
+   ],
+   "disliked": [
+    "I don't know music. Give it to a musician."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine lute! I'll play a tune for you.",
+    "This drum sounds so clear, I adore it."
+   ],
+   "liked": [
+    "Instruments, I'll take it. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Mm, I'll keep the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm no musician, give it to someone who knows music."
+   ]
+  }
+ },
+ "xu-shu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "An instrument! I love music, thank you!",
+    "Nice instrument! I'll play something for you."
+   ],
+   "liked": [
+    "Nice instrument, good for passing free time."
+   ],
+   "neutral": [
+    "Instruments, thanks, just leave it."
+   ],
+   "disliked": [
+    "I can't play, better give it to someone who can."
+   ]
+  }
+ },
+ "xu-zhu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Wow, this drum's nice, it'll be loud!",
+    "A zither? I can't play, but it sounds nice!"
+   ],
+   "liked": [
+    "Instruments. Leave them, I'll listen sometime."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Give it to someone else."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A lovely lute! Just what I wanted!",
+    "This drum sounds great, I want to sing!"
+   ],
+   "liked": [
+    "Nice instrument, I'll try it sometime."
+   ],
+   "neutral": [
+    "Thanks, I'll take the instrument."
+   ],
+   "disliked": [
+    "I'm tone-deaf, thanks, but skip the instrument."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A qin, I love hearing a few notes. Thanks!",
+    "A drum, it really lifts the spirits!"
+   ],
+   "liked": [
+    "An instrument, I'll try it when I have time."
+   ],
+   "neutral": [
+    "I'll keep the instrument for now."
+   ],
+   "disliked": [
+    "I don't know much about instruments. Give it to someone who does."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll play for you someday.",
+    "Beautifully made. I really like it. Thanks."
+   ],
+   "liked": [
+    "Nice instrument. Thoughtful."
+   ],
+   "neutral": [
+    "Mm, I'll take the instrument."
+   ],
+   "disliked": [
+    "I can't really play. Give it to someone who can."
+   ]
+  }
+ },
+ "yan-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "An instrument? Good for passing time, thanks!",
+    "That drum is loud! Nice for practice."
+   ],
+   "liked": [
+    "An instrument, sure. I'll play with it sometimes."
+   ],
+   "neutral": [
+    "Got the instrument. Just leave it."
+   ],
+   "disliked": [
+    "I can't play these. Give it to a musician."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "What a lovely instrument! Thank you so much.",
+    "The sound is clear, I'll play it often."
+   ],
+   "liked": [
+    "Thanks for the instrument, that was thoughtful."
+   ],
+   "neutral": [
+    "I have the instrument, I'll try it when I have time."
+   ],
+   "disliked": [
+    "I'm not good with music, give it to someone who is."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "This lute sounds clear, very soothing!",
+    "That drum's strong, I want to hit it now."
+   ],
+   "liked": [
+    "Nice instrument, I'll try it when I can."
+   ],
+   "neutral": [
+    "Instrument received, I'll leave it here."
+   ],
+   "disliked": [
+    "Music isn't really my thing, keep it."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Ha, lovely instrument! I really enjoy it.",
+    "Music is great, I love listening, thanks!"
+   ],
+   "liked": [
+    "An instrument, nice. Thanks for the gesture."
+   ],
+   "neutral": [
+    "Got the instrument, I'll try it later."
+   ],
+   "disliked": [
+    "Instruments... I'm not much of a musician, but thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Wow, this zither sounds lovely! Music helps my lectures.",
+    "I love instruments, this drum rings well. I'll play it for students!"
+   ],
+   "liked": [
+    "An instrument, I'll keep it. Some music is nice now and then."
+   ],
+   "neutral": [
+    "Just leave the instrument there. Thanks for the trouble."
+   ],
+   "disliked": [
+    "I don't know much about music, keep it yourself. Thanks for the thought."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice instrument! I'll play it for you sometime!",
+    "Good tone. Just what I wanted for leisure."
+   ],
+   "liked": [
+    "An instrument, nice. Thanks."
+   ],
+   "neutral": [
+    "Thanks for the instrument."
+   ],
+   "disliked": [
+    "Noise isn't for me. Take it back."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A zither! Thanks, it's been a while.",
+    "I'll play you a tune as a thank-you."
+   ],
+   "liked": [
+    "Instrument received. I'll try it when I can."
+   ],
+   "neutral": [
+    "An instrument, got it. Thanks."
+   ],
+   "disliked": [
+    "I can't really play. Give it to someone who can."
+   ]
+  }
+ },
+ "yu-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice instrument! Though I'm no musician. Thanks.",
+    "Good drums! The army can use them for signals."
+   ],
+   "liked": [
+    "I'll keep the instrument in case the army needs it."
+   ],
+   "neutral": [
+    "I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm not good with instruments, but thanks."
+   ]
+  }
+ },
+ "yuan-shao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! Play something for me now!",
+    "This drum sounds great, I'll cheer for it!"
+   ],
+   "liked": [
+    "An instrument, good. I'll have someone play it sometime."
+   ],
+   "neutral": [
+    "An instrument. Set it over there, thanks."
+   ],
+   "disliked": [
+    "I don't hear music much. Give it to someone who appreciates it."
+   ]
+  }
+ },
+ "yuan-shu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "Nice instrument! Play me a tune, let's have fun!",
+    "Drums and flutes liven things up! Let's start the feast!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll have someone play them."
+   ],
+   "neutral": [
+    "Instruments, huh. Store them in the storehouse."
+   ],
+   "disliked": [
+    "Too noisy for me lately. Thanks for the thought."
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound! I wanted something calm lately.",
+    "A strong drum, I like it. Thanks!"
+   ],
+   "liked": [
+    "An instrument, nice. I'll try it sometime."
+   ],
+   "neutral": [
+    "Got the instrument. Thanks."
+   ],
+   "disliked": [
+    "I'm not into music. I appreciate the thought."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A qin! Play me a tune right away!",
+    "Lovely instrument, life feels refined now."
+   ],
+   "liked": [
+    "Instruments, they look nice in a room."
+   ],
+   "neutral": [
+    "Thanks for bringing it, I'll keep it."
+   ],
+   "disliked": [
+    "Instruments aren't for me, give it to someone else."
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? Ha, I love anything loud!",
+    "Drums! Those'd be fun to pound on!"
+   ],
+   "liked": [
+    "Instruments, thanks, I'll take them."
+   ],
+   "neutral": [
+    "Put the instruments over there. Thanks."
+   ],
+   "disliked": [
+    "I don't really get these, give them to someone who does."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "Instruments! Come on, let's play and shout our name!",
+    "A drum? Sure, when I bang it, the men will shout along!"
+   ],
+   "liked": [
+    "Instruments, nice, I'll mess around with them sometime."
+   ],
+   "neutral": [
+    "Got the instrument, I'll leave it for now."
+   ],
+   "disliked": [
+    "I'm no good with instruments, I'll just listen. Keep it yourself."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "The zither sounds lovely. It's soothing.",
+    "Drums and flutes together are impressive."
+   ],
+   "liked": [
+    "I'll take the instrument. Nice to hear it now and then."
+   ],
+   "neutral": [
+    "Fine, I'll leave the instrument here."
+   ],
+   "disliked": [
+    "I'm no musician. Keep this yourself."
+   ]
+  }
+ },
+ "zhang-fei": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A drum? Great! I'll pound it louder than anyone!",
+    "Instruments? My voice is my best one, haha!"
+   ],
+   "liked": [
+    "Instruments, nice, the troops could use some cheer."
+   ],
+   "neutral": [
+    "Got it, thanks, just leave it."
+   ],
+   "disliked": [
+    "Strings and flutes... too quiet for my taste."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A zither! I like some music now and then. Thanks!",
+    "A drum! Sounds lively. I'll take it!"
+   ],
+   "liked": [
+    "Instrument received. I'll take a look when I can."
+   ],
+   "neutral": [
+    "Instruments, huh. Set it aside. I don't play much."
+   ],
+   "disliked": [
+    "No instruments for me. I don't get music. Give it to someone who does."
+   ]
+  }
+ },
+ "zhang-jue": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A lute! I love music, I'm keeping this!",
+    "Drums and flutes too? Great, I'll play for everyone!"
+   ],
+   "liked": [
+    "Instruments, nice. Let's play together someday."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "Loud instruments aren't for me. Keep them."
+   ]
+  }
+ },
+ "zhang-liang-enemy": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A drum! I like it, I'll play for you someday!",
+    "Instruments! I was looking for something to keep busy!"
+   ],
+   "liked": [
+    "Instruments, nice. Thanks."
+   ],
+   "neutral": [
+    "Instruments, huh. Put it over there."
+   ],
+   "disliked": [
+    "I don't really get these. Give them to someone who does."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Not bad, pleasant to hear, though I rarely listen.",
+    "A loud drum, my kind of sound. Play it for me sometime."
+   ],
+   "liked": [
+    "Instruments, I'll take it. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Leave the instrument there. Thanks."
+   ],
+   "disliked": [
+    "Music's not for me. Give it to someone who loves it."
+   ]
+  }
+ },
+ "zhang-lu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? Perfect, the hall needs one!",
+    "Any instrument's fine, I'll play for the followers!"
+   ],
+   "liked": [
+    "Nice instrument, I'll play it sometimes."
+   ],
+   "neutral": [
+    "Hm, I'll take the instrument, thanks."
+   ],
+   "disliked": [
+    "I don't know music, give it to someone who does."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Music in camp? Morale might wander, but thanks!",
+    "A fine instrument! I don't know music, but I appreciate it."
+   ],
+   "liked": [
+    "Got the instrument. Thanks, I'll give it a listen."
+   ],
+   "neutral": [
+    "Okay, thanks."
+   ],
+   "disliked": [
+    "I'm no good with instruments. Keep it, thanks."
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice instrument! Play something for me!",
+    "Drums and flutes get my blood going. Love it!"
+   ],
+   "liked": [
+    "An instrument, nice. Play me something sometime."
+   ],
+   "neutral": [
+    "Thanks for the instrument."
+   ],
+   "disliked": [
+    "I've got no ear for music. Thanks, but don't waste it on me."
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Nice lute! Even the insects go quiet when I play.",
+    "This drum sounds good. I'll test it in camp!"
+   ],
+   "liked": [
+    "Instruments are fun. I play now and then."
+   ],
+   "neutral": [
+    "Instrument received. Thanks."
+   ],
+   "disliked": [
+    "I'm tone-deaf. Give it to someone who knows music."
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A qin! Haven't heard it played in ages, great!",
+    "That drum's loud, it'll sound great on the march!"
+   ],
+   "liked": [
+    "Got the instrument, I'll try it sometime, thanks."
+   ],
+   "neutral": [
+    "Instruments, just leave them over there, thanks."
+   ],
+   "disliked": [
+    "I'm no good with instruments, better give it to someone who plays."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? Maybe they calm an old mind.",
+    "A lovely sound. I'm grateful for this."
+   ],
+   "liked": [
+    "A fine instrument. Thank you."
+   ],
+   "neutral": [
+    "Instrument received. I'll leave it in a corner."
+   ],
+   "disliked": [
+    "My ears aren't keen for music. Keep it yourself."
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A drum! I'll beat it, best for rallying troops!",
+    "I can't play strings, but this drum is mine!"
+   ],
+   "liked": [
+    "Instruments, sure. I'll play with it when I can."
+   ],
+   "neutral": [
+    "Instrument received, thanks. I'll leave it here."
+   ],
+   "disliked": [
+    "I'm not into delicate music. Thanks for thinking of me."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Great instrument! I was just wanting to hear some music!",
+    "Perfect, I love a bit of lively noise!"
+   ],
+   "liked": [
+    "An instrument, thanks. I can pass the time with it."
+   ],
+   "neutral": [
+    "Got it, thanks."
+   ],
+   "disliked": [
+    "I don't really know instruments. I'll keep it as decoration."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Lovely instrument! I'll play it for you someday!",
+    "This drum must be loud, I'll test it outside!"
+   ],
+   "liked": [
+    "Got the instrument, I'll practice when I can."
+   ],
+   "neutral": [
+    "Instrument received, thanks for thinking of it."
+   ],
+   "disliked": [
+    "I know nothing of music, give it to someone who does."
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll have it set up tonight.",
+    "Its tone is clear and lovely. Thank you for this."
+   ],
+   "liked": [
+    "An instrument. Thank you, I'll keep it."
+   ],
+   "neutral": [
+    "Thank you. Set the instrument aside."
+   ],
+   "disliked": [
+    "I don't care for loud sounds. Give it to someone else."
+   ]
+  }
+ },
+ "zhong-hui": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A qin! I've wanted a good one, thank you!",
+    "Drums and flutes too, very thoughtful!"
+   ],
+   "liked": [
+    "Instruments received, I'll play once free."
+   ],
+   "neutral": [
+    "Instruments, leave them there for now."
+   ],
+   "disliked": [
+    "I have no time for instruments, give them to someone else."
+   ]
+  }
+ },
+ "zhou-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Drums! They get me fired up, thanks!",
+    "Great instrument! Perfect rhythm!"
+   ],
+   "liked": [
+    "An instrument. I'll keep it, might listen sometimes."
+   ],
+   "neutral": [
+    "I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "My hands are too clumsy for that. Keep it."
+   ]
+  }
+ },
+ "zhou-yu": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A fine instrument! I'll play a tune tonight!",
+    "Music! You really know me, I love it!"
+   ],
+   "liked": [
+    "Thanks for the instrument, you'll play for me sometime."
+   ],
+   "neutral": [
+    "Alright, I'll set it in the hall."
+   ],
+   "disliked": [
+    "My mind's unsettled today, I'm not in the mood for music."
+   ]
+  }
+ },
+ "zhu-bao": {
+  "relation": "loved",
+  "lines": {
+   "loved": [
+    "A zither! I love these refined things!",
+    "Ha, a loud drum, just my style!"
+   ],
+   "liked": [
+    "Hm, nice instrument. I'll play it now and then."
+   ],
+   "neutral": [
+    "Instruments, got it. Thanks."
+   ],
+   "disliked": [
+    "I'm tone-deaf. Give it to someone who plays."
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Drums? Great, I love a good beat!",
+    "Bring the drum, camp needs some noise!"
+   ],
+   "liked": [
+    "Instruments, I might tap on them sometime."
+   ],
+   "neutral": [
+    "Got the instrument, put it in the office."
+   ],
+   "disliked": [
+    "I don't really get instruments, give them to someone who does."
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments! I love music, perfect for unwinding!",
+    "This drum is loud and great, thanks!"
+   ],
+   "liked": [
+    "Instruments, nice. I'll try it when I have time."
+   ],
+   "neutral": [
+    "I've got the instrument, thank you."
+   ],
+   "disliked": [
+    "Instruments... I don't know much about music, but thanks."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely strings! Play for me and I'll buy the wine.",
+    "A drum! I love the sound of it, you know me."
+   ],
+   "liked": [
+    "A musical instrument, fine, I'll take it."
+   ],
+   "neutral": [
+    "Thanks for the instrument."
+   ],
+   "disliked": [
+    "I don't play music, give it to someone who does."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! Play us a tune!",
+    "A drum gets the troops in step. I love this!"
+   ],
+   "liked": [
+    "Nice instrument. I'll hear you play when I have time."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "Instruments... my hands are clumsy. Keep it and enjoy it yourself."
+   ]
+  }
+ },
+ "zhu-rong": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I only bang drums, that's enough!",
+    "Harps and flutes? I can't play, you use them!"
+   ],
+   "liked": [
+    "Instruments, I'll bang on them at a party sometime."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I have no ear for music, keep this."
+   ]
+  }
+ },
+ "zhu-rong-furen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Oh! A great instrument! I need some accompaniment!",
+    "That drum sounds loud and proud. I love it!"
+   ],
+   "liked": [
+    "An instrument, nice. I'll take it. Thanks."
+   ],
+   "neutral": [
+    "Instruments. Just leave them there, thanks."
+   ],
+   "disliked": [
+    "I don't really play music. Too noisy. Give it away."
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice zither! Let me play you a tune.",
+    "Loud drums, my favorite, strike them now!"
+   ],
+   "liked": [
+    "Instruments, thanks, I play them now and then."
+   ],
+   "neutral": [
+    "I'll take the instrument, though I rarely play."
+   ],
+   "disliked": [
+    "I'm really not into music, keep it yourself."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A lute or flute! Let's play a tune now.",
+    "Music lifts my mood. Thanks for this."
+   ],
+   "liked": [
+    "Instruments, I'll play them when I have time."
+   ],
+   "neutral": [
+    "Instrument received, thank you."
+   ],
+   "disliked": [
+    "I don't play instruments much. Keep it, thanks."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? I can bang on them, sounds lively!",
+    "Come on, play something for me!"
+   ],
+   "liked": [
+    "Got the instrument. I'll play it now and then."
+   ],
+   "neutral": [
+    "An instrument, huh. Set it aside, thanks."
+   ],
+   "disliked": [
+    "My ear for music is poor. I'll take the thought, not the instrument."
+   ]
+  }
+ },
+ "zhuge-liang": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine lute! Let me play for everyone.",
+    "With this instrument, tonight's camp will be lively."
+   ],
+   "liked": [
+    "Lovely sound, I like it, thank you."
+   ],
+   "neutral": [
+    "I'll keep the instrument and play when I can."
+   ],
+   "disliked": [
+    "I'm no musician, you should keep it."
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "What a lovely zither! My favorite sound!",
+    "This flute sounds great. Nice pick!"
+   ],
+   "liked": [
+    "Instruments, nice. Thanks for the effort."
+   ],
+   "neutral": [
+    "An instrument. Got it."
+   ],
+   "disliked": [
+    "I don't really get music. I appreciate the thought, though."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? I'm no musician, but it looks fine.",
+    "This lute looks elegant, let someone play it!"
+   ],
+   "liked": [
+    "Instruments, I don't know much, but thanks."
+   ],
+   "neutral": [
+    "Got the instrument, set it aside."
+   ],
+   "disliked": [
+    "Music isn't my thing, but I appreciate the thought."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments! Let me play something for you.",
+    "A drum! I love it, let's beat some rhythm!"
+   ],
+   "liked": [
+    "An instrument, thanks. I'll try it sometime."
+   ],
+   "neutral": [
+    "Alright, I'll take the instrument. Thanks."
+   ],
+   "disliked": [
+    "Instruments... my tongue's already tangled, so I'll pass. Thanks."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "A fine instrument! Thank you kindly.",
+    "Lovely instrument! I'll play for you."
+   ],
+   "liked": [
+    "Got the instrument. I'll practice sometime."
+   ],
+   "neutral": [
+    "Instrument received. Thank you."
+   ],
+   "disliked": [
+    "Music isn't really my thing. Keep it."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice instrument! I'll play something for everyone!",
+    "Ha, this is good, I'll play it someday!"
+   ],
+   "liked": [
+    "Got the instrument, thanks for the thought."
+   ],
+   "neutral": [
+    "Right, I'll take the instrument, thanks."
+   ],
+   "disliked": [
+    "I'm no good with instruments, give it to someone who is."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A fine lute! Clear tone, I like it.",
+    "Nice instrument, I'll play it well."
+   ],
+   "liked": [
+    "Thanks for the instrument."
+   ],
+   "neutral": [
+    "Set it aside, I don't play often."
+   ],
+   "disliked": [
+    "Music is too noisy for me, sorry."
+   ]
+  }
+ },
+ "liao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments? That drum's loud, perfect for camp!",
+    "Nice instrument! Let me play something for everyone!"
+   ],
+   "liked": [
+    "Got the instrument, thanks, I'll try it when I can."
+   ],
+   "neutral": [
+    "Instrument received, I'll set it aside."
+   ],
+   "disliked": [
+    "I'm no good with instruments, you should take it."
+   ]
+  }
+ },
+ "mi-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A zither! I haven't played in ages. Thank you!",
+    "Instruments! You know what I love to hear."
+   ],
+   "liked": [
+    "Good, I can play a tune at night now."
+   ],
+   "neutral": [
+    "Thanks, I'll leave the instrument in the corner."
+   ],
+   "disliked": [
+    "Drums are too loud, my head aches lately. Please put it away."
+   ]
+  }
+ },
+ "pang-de": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Instruments! I was hoping for some music.",
+    "Drums, my heart's racing already!"
+   ],
+   "liked": [
+    "Instrument received, thanks for the thought."
+   ],
+   "neutral": [
+    "Instruments, just leave them there."
+   ],
+   "disliked": [
+    "I don't know much about music, keep it."
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "I can't play, but it'll make a fine conversation piece.",
+    "Music! Not my skill, but it livens up a chat."
+   ],
+   "liked": [
+    "Thanks, I'll have someone play it for me sometime."
+   ],
+   "neutral": [
+    "Instruments, huh. I don't really play."
+   ],
+   "disliked": [
+    "Music distracts me; better give it to someone who knows it."
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Lovely sound, I'll gladly take it!",
+    "Great instrument, you must play for me!"
+   ],
+   "liked": [
+    "A fine instrument, thank you for choosing it."
+   ],
+   "neutral": [
+    "Instruments, just set them aside."
+   ],
+   "disliked": [
+    "I'm not into music much, give it to someone who is."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "A lovely zither! Our home can use some charm.",
+    "I love drums and flutes, my husband can enjoy a tune."
+   ],
+   "liked": [
+    "An instrument, thanks, I can play it when I'm free."
+   ],
+   "neutral": [
+    "Thanks, I'll store the instrument indoors."
+   ],
+   "disliked": [
+    "That noise annoys me, please don't bring such things."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [
+    "Nice lute! I'd love to play a tune now!",
+    "Loud drums, I want to keep the beat!"
+   ],
+   "liked": [
+    "Nice instrument. I'll take it, thanks."
+   ],
+   "neutral": [
+    "Set it over there, I'll look when free."
+   ],
+   "disliked": [
+    "I don't really care for music. Take it away."
+   ]
+  }
+ },
+ "zhang-nan": {
+  "relation": "neutral",
+  "lines": {
+   "loved": [
+    "Instruments? I can't play, keep them!",
+    "Too noisy for me, sorry about that!"
+   ],
+   "liked": [
+    "A drum, I can accept that, thanks."
+   ],
+   "neutral": [
+    "Instrument received, thanks."
+   ],
+   "disliked": [
+    "I've no use for this, but thanks."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [
+    "A zither! I was looking for a way to relax!",
+    "Lovely instrument! I'll play for you sometime."
+   ],
+   "liked": [
+    "Instruments, nice. Thanks for thinking of me."
+   ],
+   "neutral": [
+    "Got the instrument. Set it over there."
+   ],
+   "disliked": [
+    "I rarely have time for instruments. Give it to someone who plays."
+   ]
+  }
+ }
+}

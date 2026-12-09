@@ -41,6 +41,8 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
+import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
+import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { SceneRegistry } from '../SceneRegistry';
@@ -49,6 +51,7 @@ import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
+import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
 import {
     activityOf, cellOf, countByScene, createWalker, filterStreetData, isStationary, layoutStreet, setWalkTarget,
     standPoint, stepWalker,
@@ -94,6 +97,8 @@ export interface StreetSceneOptions {
     facts?: StreetOpenFacts;
     /** 任務完成時發獎（走共用獎勵框架）；回傳領到的銀兩 */
     claimReward?: () => Promise<StreetRewardOutcome>;
+    /** 玩家目前所在城市 id（市場價格與街頭稱讚用）；沒帶退回城市資料第一座 */
+    cityId?: string;
 }
 
 interface Actor {
@@ -128,9 +133,21 @@ class LayerOverlayLoader implements IOverlayLoader {
     }
 }
 
+/** 開發旗標：網址帶 ?lifeProto 才為開（與 LifeProtoEntry 的判斷一致）；無 location 的平台視為關 */
+function lifeProtoDevFlagOn(): boolean {
+    try {
+        const search = typeof location !== 'undefined' ? location.search : '';
+        return new URLSearchParams(search).has('lifeProto');
+    } catch {
+        return false;
+    }
+}
+
 /** 練習熱區的資料列（life-practice-hotspots.json） */
 interface PracticeSpot {
     readonly id: string;
+    /** 生活技能 id（life-skill-catalog.json），面板以此開練 */
+    readonly skillId: string;
     readonly sceneId: string;
     readonly game: PracticeGameId;
     readonly labelKey: string;
@@ -348,6 +365,7 @@ export class LifeProtoScene extends Component {
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
+        this.meetFirstTimeGeneral();
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
@@ -409,6 +427,8 @@ export class LifeProtoScene extends Component {
     }
 
     private buildDebugBar(): void {
+        // 除錯鈕只在網址帶 ?lifeProto 開發旗標時顯示（與 LifeProtoEntry 同一條件），正式玩家看不到
+        const devOn = lifeProtoDevFlagOn();
         const mk = (name: string, onTap: () => void): { box: Node; label: Label } => {
             const box = makeBox(this.node, name, new Color(70, 110, 170, 235));
             const label = makeLabel(box, 'Text', 24, new Color(255, 255, 255, 255));
@@ -421,6 +441,8 @@ export class LifeProtoScene extends Component {
         this.btnSlotLabel = a.label;
         this.btnSeason = b.box;
         this.btnSeasonLabel = b.label;
+        a.box.active = devOn;
+        b.box.active = devOn;
         // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
@@ -431,6 +453,7 @@ export class LifeProtoScene extends Component {
             return { node, label, spot };
         });
         const sbox = newUiNode('LifeStats', this.node);
+        sbox.active = devOn;
         this.statsLabel = makeLabel(sbox, 'Text', 20, new Color(255, 255, 255, 235), 'left');
     }
 
@@ -631,7 +654,7 @@ export class LifeProtoScene extends Component {
         const name = this.nameOf(hit.id);
         const res = visit.markFound(hit.id);
         if (!res.newlyFound) {
-            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_entry.not_target', name));
+            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', name));
             return;
         }
         const gender = this.candidateOf(hit.id)?.gender ?? 'm';
@@ -696,6 +719,14 @@ export class LifeProtoScene extends Component {
     private advanceSlot(manual: boolean): void {
         this.slotSeq++;
         this.recompute(manual);
+        this.tickMarket();
+    }
+
+    /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
+    private tickMarket(): void {
+        const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
+        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors, cityId: this.opts.cityId });
+        if (text) this.showHintLine(text);
     }
 
     private advanceSeason(): void {
@@ -871,7 +902,7 @@ export class LifeProtoScene extends Component {
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
     private onPracticeSpot(spot: PracticeSpot): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
-        if (spot.game !== 'smithing' && spot.game !== 'fishing') return;
+        if (!PRACTICE_GAME_IDS.includes(spot.game)) return;
         // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
         // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
@@ -881,7 +912,28 @@ export class LifeProtoScene extends Component {
             this.showHintLine(this.t('life.practice.noPerson'));
             return;
         }
-        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, game: spot.game });
+        const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
+        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId });
+    }
+
+    /** 練習面板關閉：技能升階時路人可能稱讚一句 */
+    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number): void {
+        const lv = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
+        if (lv <= levelBefore) return;
+        const text = runLifeSkillUpPraise(generalId, skillId, lv, this.quarter);
+        if (text) this.showHintLine(text);
+    }
+
+    /** 初見台詞（PROG-2-11305）：在場第一位尚未與主角初見的武將說一句，每人一生一次；取不到句子只記下不顯示 */
+    private meetFirstTimeGeneral(): void {
+        const session = services().session;
+        const generalId = pickFirstMeetGeneral(session.firstMeetGeneralIds, this.actors.map((a) => this.realIdOfActor(a.id)));
+        if (!generalId) return;
+        void session.markGeneralFirstMet(generalId);
+        void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
+            .then((pick) => {
+                if (pick?.text && this.isValid) services().event.emit('SHOW_TOAST', { message: pick.text, duration: 3 });
+            });
     }
 
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */

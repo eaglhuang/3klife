@@ -10,6 +10,7 @@
     "fishing": { "input": "hold_release", "targetProgress": 100, "drawProgressMin": 50, "baseExp": 18, "maxBonusExp": 8 },
     "cooking": { "input": "tap_or_swipe", "rounds": 3, "reactionWindowSec": 1.2, "maxMistakesForDraw": 1, "baseExp": 18, "maxBonusExp": 8 },
     "medicine": { "input": "select_two", "choicesCount": 4, "pickCount": 2, "baseExp": 22, "maxBonusExp": 6 },
-    "calligraphy": { "input": "drag_stroke", "strokes": 3, "drawStrokesMin": 2, "baseExp": 20, "maxBonusExp": 10 }
+    "calligraphy": { "input": "drag_stroke", "strokes": 3, "drawStrokesMin": 2, "baseExp": 20, "maxBonusExp": 10 },
+    "timing": { "input": "tap_on_beat", "taps": 5, "periodSec": 1.2, "hotMin": 0.35, "hotMax": 0.65, "successHitsMin": 4, "drawHitsMin": 2, "baseExp": 16, "maxBonusExp": 8 }
   }
 }

@@ -6,11 +6,12 @@ import { TestSuite, assert } from './TestRunner';
 import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
     heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
-    startPracticeRound, tapPracticeRound, tickPracticeRound,
+    SMITH_TUNE, startPracticeRound, tapPracticeRound, tickPracticeRound, practiceSkillIdOf,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
-import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF } from '../assets/scripts/core/life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF, findLifeSkillDef, lifeSkillDefs } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
 import practiceJson from '../assets/resources/data/life-skill-practice-mini.json';
+import hotspotsJson from '../assets/resources/data/life-practice-hotspots.json';
 
 const CFG = parseLifeSkillPracticeConfig(practiceJson as unknown);
 const HOT_T = SMITH_HEAT_PERIOD_SEC / 4; // 熱度 0.5，位於紅熱區正中
@@ -123,6 +124,68 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         const done = { ...s, phase: 'result' as const, endedBy: 'timeout' as const };
         assert.equals(done, tapPracticeRound(done));
         assert.equals(newPracticeRound().phase, 'pick');
+    });
+
+    suite.test('通用按時機：沿用資料檔節奏與紅區，敲滿 taps 次即結束並回報 timing 表現', () => {
+        const t = CFG.games.timing;
+        const tune = { taps: t.taps, periodSec: t.periodSec, hotMin: t.hotMin, hotMax: t.hotMax };
+        let s = startPracticeRound(newPracticeRound(), 'timing', tune);
+        assert.equals('timing', s.game);
+        assert.isTrue(isHot(t.periodSec / 4, tune.hotMin, tune.hotMax, tune.periodSec));
+        assert.isFalse(isHot(0, tune.hotMin, tune.hotMax, tune.periodSec));
+        for (let i = 0; i < t.taps; i++) {
+            s = tapPracticeRound({ ...s, elapsedSec: t.periodSec / 4 });
+        }
+        assert.equals('result', s.phase);
+        assert.equals('complete', s.endedBy);
+        const perf = practicePerformanceOf(s);
+        assert.equals('timing', perf!.game);
+        assert.equals(t.taps, (perf as { hits: number }).hits);
+    });
+
+    suite.test('通用按時機未傳節奏時退回鍛造預設；非敲擊玩法不接受敲擊', () => {
+        const s = startPracticeRound(newPracticeRound(), 'timing');
+        assert.equals(SMITH_TUNE, s.tune);
+        assert.equals(s, startPracticeRound(s, 'timing'));
+        const f = startPracticeRound(newPracticeRound(), 'fishing');
+        assert.equals(f, tapPracticeRound(f));
+    });
+
+    suite.test('技能鍵解析：smithing／fishing 即自身；timing 缺 skillId 回 null，不產生 undefined 鍵', () => {
+        assert.equals('smithing', practiceSkillIdOf('smithing'));
+        assert.equals('fishing', practiceSkillIdOf('fishing', null));
+        assert.equals('cooking', practiceSkillIdOf('timing', 'cooking'));
+        assert.equals(null, practiceSkillIdOf('timing'));
+        assert.equals(null, practiceSkillIdOf('timing', '  '));
+        assert.equals(null, practiceSkillIdOf('timing', 'undefined'));
+        assert.equals(null, practiceSkillIdOf(null));
+    });
+
+    suite.test('每個練習熱區入口都能解析到 skillId，且組出的鍵不含 undefined', () => {
+        const spots = (hotspotsJson as unknown as { hotspots: Array<{ game: 'smithing' | 'fishing' | 'timing'; skillId?: string }> }).hotspots;
+        assert.isTrue(spots.length > 0);
+        for (const spot of spots) {
+            const id = practiceSkillIdOf(spot.game, spot.skillId);
+            assert.isTrue(id !== null && id.length > 0);
+            assert.isTrue(findLifeSkillDef(LIFE_CFG, id!) !== undefined);
+            assert.isFalse(`life.practice.${id}.name`.includes('undefined'));
+        }
+    });
+
+    suite.test('第二批技能（自帶 levelExp）：結算進度用該技能曲線，不沿用全域表', () => {
+        const second = lifeSkillDefs(LIFE_CFG).find((d) => Array.isArray(d.levelExp) && d.levelExp.length > 0 && d.id !== 'smithing' && d.id !== 'fishing');
+        assert.isTrue(second !== undefined);
+        const def = findLifeSkillDef(LIFE_CFG, second!.id);
+        assert.isTrue(def !== undefined);
+        const curve = def!.levelExp!;
+        const p = settlementProgress(LIFE_CFG, curve[0] + 5, curve);
+        assert.equals(1, p.level);
+        assert.equals(5, p.intoLevel);
+        assert.equals(curve[1] - curve[0], p.bandSize);
+        assert.equals(curve[1] - (curve[0] + 5), p.toNext);
+        const top = settlementProgress(LIFE_CFG, curve[curve.length - 1], curve);
+        assert.equals(curve.length, top.level);
+        assert.isTrue(top.maxed);
     });
 
     return suite;
