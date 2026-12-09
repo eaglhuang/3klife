@@ -86,7 +86,7 @@ import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedLi
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
-import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, valueScalePunchTargets, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, valueScalePunchTargets, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
@@ -1035,7 +1035,8 @@ export class UnitRenderer extends Component {
       const ease = attackEaseFor();
       const isArcher = troopType === TroopType.Archer;
       const isCavalry = troopType === TroopType.Cavalry;
-      if (ease && !isArcher && !isCavalry) this.spineUnits.lunge(attackerId, ease);
+      // PROG-2-11432：弓兵、騎兵補上出手前搖（純位移）；減少動態時不播
+      if (ease && shouldPlayAttackLunge(isArcher || isCavalry, loadReduceMotionPref())) this.spineUnits.lunge(attackerId, ease);
       if (isArcher) return;
       // overlayPoint 回傳的是共用緩衝，第二次呼叫會蓋掉第一次，所以先把數字取出來
       const a = this.overlayPoint(attackerNode.worldPosition);
