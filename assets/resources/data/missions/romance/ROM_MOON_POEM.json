@@ -1,0 +1,492 @@
+{
+  "schema": "mission-def.v1",
+  "id": "ROM_MOON_POEM",
+  "version": 1,
+  "theme": "romance",
+  "difficulty": "NORMAL",
+  "tags": [
+    "romance",
+    "poetry"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：中秋詩會接句，才女的身分依情報揭露。"
+  },
+  "text": {
+    "title": "月下和詩",
+    "brief": "中秋夜的詩會上，一位才女出了一個難題，在座的人都被難住了。",
+    "detail": "題目是「月」，限定押一個冷僻韻。誰能接得漂亮，誰就能在這一晚與她多說幾句話。"
+  },
+  "facts": [
+    {
+      "key": "poem_host",
+      "label": "才女的身分",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "她只是自報了一個姓氏，沒說住在哪裡。"
+        },
+        {
+          "minIntel": 40,
+          "text": "有人說她是某位隱士的女兒，平日很少拋頭露面。"
+        },
+        {
+          "minIntel": 72,
+          "text": "她的題目出自一本家中才有的舊抄本，外人很難拿到。"
+        }
+      ],
+      "decoy": "她說的姓氏多半是隨口編的，不必當真。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "cha": 1,
+      "int": 0.6
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "ELEGANT",
+      "weight": 50
+    },
+    {
+      "id": "PLAYFUL",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_ROM_MOON_POEM_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "listen_first",
+        "text": "先聽別人怎麼接，不急著出聲"
+      },
+      "presented": {
+        "hints": [
+          "在座的人都還在苦思"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你接的那一句讓滿座叫好，她親自斟了一杯酒給你。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:poem_host",
+                "delta": 18
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "moon_poem_won",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "ELEGANT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你的詩工整雅緻，她讚了一句，還多問了你幾句。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:poem_host",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PLAYFUL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你的詩俏皮又不失分寸，引得她掩口而笑。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:poem_host",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "你的詩有幾處押韻不穩，只得了一句客套的誇獎。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "一時想不出合適的字，你在滿座的目光中乾坐了半晌。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你接錯了典故，惹得在座的人笑成一片，她也只是淡淡地看了你一眼。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "npc:poem_host",
+                "delta": -8
+              },
+              {
+                "kind": "memoryNote",
+                "tag": "moon_poem_fail",
+                "text": "中秋詩會上接錯典故，丟了臉。"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ROM_MOON_POEM_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "compose_verse",
+        "text": "自己作一首，押那個冷僻韻"
+      },
+      "presented": {
+        "hints": [
+          "她的題目似乎出自某本舊抄本"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你接的那一句讓滿座叫好，她親自斟了一杯酒給你。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:poem_host",
+                "delta": 18
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "moon_poem_won",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "ELEGANT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你的詩工整雅緻，她讚了一句，還多問了你幾句。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:poem_host",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PLAYFUL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你的詩俏皮又不失分寸，引得她掩口而笑。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:poem_host",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "你的詩有幾處押韻不穩，只得了一句客套的誇獎。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "一時想不出合適的字，你在滿座的目光中乾坐了半晌。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你接錯了典故，惹得在座的人笑成一片，她也只是淡淡地看了你一眼。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "npc:poem_host",
+                "delta": -8
+              },
+              {
+                "kind": "memoryNote",
+                "tag": "moon_poem_fail",
+                "text": "中秋詩會上接錯典故，丟了臉。"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ROM_MOON_POEM_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "echo_old_verse",
+        "text": "接上舊抄本裡的一句，讓她刮目相看"
+      },
+      "presented": {
+        "hints": [
+          "你記得那句舊詩的出處"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你接的那一句讓滿座叫好，她親自斟了一杯酒給你。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "npc:poem_host",
+                "delta": 18
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "moon_poem_won",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "ELEGANT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你的詩工整雅緻，她讚了一句，還多問了你幾句。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:poem_host",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PLAYFUL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你的詩俏皮又不失分寸，引得她掩口而笑。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:poem_host",
+                        "delta": 6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "你的詩有幾處押韻不穩，只得了一句客套的誇獎。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "一時想不出合適的字，你在滿座的目光中乾坐了半晌。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 3
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你接錯了典故，惹得在座的人笑成一片，她也只是淡淡地看了你一眼。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "npc:poem_host",
+                "delta": -8
+              },
+              {
+                "kind": "memoryNote",
+                "tag": "moon_poem_fail",
+                "text": "中秋詩會上接錯典故，丟了臉。"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

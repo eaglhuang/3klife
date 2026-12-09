@@ -216,7 +216,7 @@ import { isApiFail } from '../../shared/api/ApiProtocol';
 import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '../../shared/item/ItemConfig';
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
-import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
+import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
 import { shouldShowVolunteerEvent } from '../systems/HallVolunteer';
@@ -366,7 +366,7 @@ import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type Leade
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
 import { graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
@@ -439,6 +439,8 @@ import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
@@ -515,6 +517,8 @@ export const GAME_SESSION_EVENTS = {
     RivalSeasonEvents: 'game-session-rival-season-events',
     /** payload: WorldEventsQueuedPayload（PROG-2-10480 季事件總線） */
     WorldEventsQueued: 'game-session-world-events-queued',
+    /** payload: SeasonWorldReport（天下大勢季度演出；演出與互動端監聽，值同 EVENT_WORLD_SEASON_REPORT） */
+    WorldSeasonReport: EVENT_WORLD_SEASON_REPORT,
     /** payload: UnveilingEvent（UI 在此播放血脈命鏡開獎演出，再讓玩家選宿命） */
     GeneralUnveiled: 'game-session-general-unveiled',
     /** payload: FriendshipActionAppliedPayload（玩家行為經權重表結算友誼後發出；applied=false 代表被次數上限／冷卻擋下，PROG-2-9954） */
@@ -1081,6 +1085,8 @@ export class GameSession implements AcademyRecordPort {
     private _legacyCount = 0;
     /** 已傳道過的名將 id（MENT-15 一生一次） */
     private _legendaryMentoringUsedIds: string[] = [];
+    /** 已與主角初見過的武將 id（初見台詞每人一生一次，PROG-2-11305）；舊檔缺值為空 */
+    private _firstMeetGeneralIds: string[] = [];
     /** 物品庫存 base 的持久化中繼資料（定期發放高水位、取得與消耗帳本，PROG-2-9203）；舊檔缺值為空 */
     private _itemMeta: ItemMeta = emptyItemMeta();
     /** 共通 API 入口（PROG-2-9203）：季結的入學令發放走 item.settlePeriodic；沒綁（純邏輯測試）就不發 */
@@ -1146,6 +1152,10 @@ export class GameSession implements AcademyRecordPort {
     private _salaryLedger: SalaryLedger = createSalaryLedger();
     /** 府庫（金＝國家府庫黃金）；null 表示尚未建立（新局或舊存檔），下一次季末發薪時補足 startingSeasons 季薪水 */
     private _economy: EconomySaveSlice | null = null;
+    /** 生活圈市場 tick 讀取府庫／錢包快照；null 表示尚未開季發薪（市場暫不成交）。 */
+    public get economySlice(): EconomySaveSlice | null { return this._economy; }
+    /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
+    public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -1215,6 +1225,8 @@ export class GameSession implements AcademyRecordPort {
     private _rivals: RivalWorld = createRivalWorld();
     /** 季事件總線佇列（執行期狀態，不存檔）；演出端用 drainWorldEvents 取走（PROG-2-10480） */
     private _worldEvents: WorldEventQueue = createWorldEventQueue();
+    /** 天下大勢季度演出的冷卻與最近一季報告（存檔選填欄位 worldStage） */
+    private _worldStage: WorldStageSave = EMPTY_WORLD_STAGE_SAVE;
     /** 天下勢力圖州幾何（州中心與根據地）；大廳載入資料後由 setHallMapGeometry 注入，純資料不存檔 */
     private _hallMapGeometry: HallMapGeometry | null = null;
     /** 讀檔時留存的州歸屬；幾何未注入前當作顯示來源（舊存檔為空表） */
@@ -3783,6 +3795,7 @@ export class GameSession implements AcademyRecordPort {
         this._gachaRevision += 1;
         this._legacyCount = 0;
         this._legendaryMentoringUsedIds = [];
+        this._firstMeetGeneralIds = [];
         AnnualRankingManager.getInstance().restoreSaveData(null);
         this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
@@ -3966,7 +3979,7 @@ export class GameSession implements AcademyRecordPort {
     public get prison(): PrisonState<GeneralConfig> {
         return {
             ...this._prison,
-            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}) })),
+            pending: this._prison.pending.map((p) => ({ record: { ...p.record }, target: { ...p.target }, ...(p.tallyId ? { tallyId: p.tallyId } : {}), ...(p.nativeTacticId ? { nativeTacticId: p.nativeTacticId } : {}), ...captureMetaFields(p) })),
             prisoners: this._prison.prisoners.map((p) => ({ ...p })),
         };
     }
@@ -3991,7 +4004,11 @@ export class GameSession implements AcademyRecordPort {
         );
         if (!record) return null;
         const nativeTacticId = this.nativeTallyToTransfer(target.id);
-        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}) }] };
+        const captureMeta = captureMetaFields({
+            capturedSeason: this._clock.state.totalSeasonsElapsed,
+            factionId: typeof target.faction === 'string' ? target.faction : undefined,
+        });
+        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
         if (this._autoSave && this._save) {
             await this.save();
@@ -4063,6 +4080,7 @@ export class GameSession implements AcademyRecordPort {
                     targetName: pending.record.targetName,
                     imprisonedSeason: this._clock.state.totalSeasonsElapsed,
                     yieldPerSeason: { ...pending.record.options.prisonYield },
+                    ...captureMetaFields(pending),
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
@@ -4359,6 +4377,7 @@ export class GameSession implements AcademyRecordPort {
         this._releaseStaleHomeWars();
         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
         this._rivalNotices.push(...events.notices);
+        this._runWorldStage();
         const risen = newAiHegemonOf(beforeHolders, holdersOf(this._rivals), 'player');
         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
         return battles;
@@ -4896,6 +4915,19 @@ export class GameSession implements AcademyRecordPort {
     /** 收藏武將 id 清單（唯讀副本）。 */
     public get favoriteGeneralIds(): readonly string[] {
         return [...this._favoriteGeneralIds];
+    }
+
+    /** 已初見武將 id 清單（唯讀副本）。 */
+    public get firstMeetGeneralIds(): readonly string[] {
+        return [...this._firstMeetGeneralIds];
+    }
+
+    /** 記下武將已與主角初見；回傳是否為本次新增（同一武將只會成功一次）並存檔。 */
+    public async markGeneralFirstMet(generalId: string): Promise<boolean> {
+        if (!generalId || this._firstMeetGeneralIds.includes(generalId)) return false;
+        this._firstMeetGeneralIds = [...this._firstMeetGeneralIds, generalId];
+        if (this._autoSave && this._save) await this.save();
+        return true;
     }
 
     /** 官職狀態（唯讀副本）：階位、累積經驗與解鎖歷史（OFC-03）。 */
@@ -5983,7 +6015,11 @@ export class GameSession implements AcademyRecordPort {
         }
         const service = new OfflineMissionService(data, this._missionHost(), snapshot, this._missionSeedNow());
         this._missionService = service;
-        if (service.ensureBoards()) changed = true;
+        // 讀回的 v2 存檔照原樣還原，不補板：板子的補充只在換季結算（refill）與新局／舊檔遷移時發生，
+        // 否則派出任務後讀檔會多冒出一張任務卡，與存檔前的牆不一致
+        if (!snapshot || changed) {
+            if (service.ensureBoards()) changed = true;
+        }
         return changed || !snapshot;
     }
 
@@ -7536,7 +7572,11 @@ export class GameSession implements AcademyRecordPort {
             config,
             rollOf,
         });
-        this._economy = result.economy;
+        this._economy = {
+            ...result.economy,
+            ...(economyBefore.marketListings ? { marketListings: economyBefore.marketListings } : {}),
+            ...(economyBefore.marketRecords ? { marketRecords: economyBefore.marketRecords } : {}),
+        };
         this._military = { ...this._military, food: result.food };
         this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;
@@ -8636,6 +8676,7 @@ export class GameSession implements AcademyRecordPort {
         return {
             ...this._createBaseSnapshot(now),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
+            ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
             ...(this._honorWall.honorWallRecords.length > 0 || this._honorWall.currentYearSnapshot
                 ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
@@ -8671,6 +8712,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
+            ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
@@ -8945,6 +8987,18 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        await this.applySnapshot(snapshot);
+        if (this._requireSave().lastLoadRecoveredFromBackup()) {
+            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+        }
+        return true;
+    }
+
+    /**
+     * 把一份存檔快照套用到記憶體（讀檔與線上同步衝突取代共用）。不從後端讀取；
+     * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+     */
+    public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
         this._preLifespanRoster = null;
@@ -9004,6 +9058,7 @@ export class GameSession implements AcademyRecordPort {
         this._discoveryExp = progress.exp;
         this._setInventory(normalizeInventory(snapshot.inventory));
         this._legendaryMentoringUsedIds = (snapshot.legendaryMentoringUsedIds ?? []).filter((id) => typeof id === 'string');
+        this._firstMeetGeneralIds = normalizeFirstMeetGeneralIds(snapshot.firstMeetGeneralIds);
         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
@@ -9077,6 +9132,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle);
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
+        this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
@@ -9091,10 +9147,6 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     private async _commitDeck(): Promise<void> {
@@ -9132,12 +9184,23 @@ export class GameSession implements AcademyRecordPort {
         this._events?.emit(eventName, payload);
     }
 
-    /** 推入季事件總線並發出 WorldEventsQueued；空輸入不發事件（PROG-2-10480） */
-    private _pushWorldEvents(inputs: readonly WorldEventInput[]): void {
-        if (inputs.length === 0) return;
+    /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
+    private _runWorldStage(): void {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage });
+        this._rivals = { nations: out.nations };
+        const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
+        this._worldStage = done.save;
+        this._emit(GAME_SESSION_EVENTS.WorldSeasonReport, done.report);
+    }
+
+    /** 推入季事件總線並發出 WorldEventsQueued；空輸入不發事件（PROG-2-10480）；回傳本次入列的事件 */
+    private _pushWorldEvents(inputs: readonly WorldEventInput[]): WorldEvent[] {
+        if (inputs.length === 0) return [];
         const startSeq = this._worldEvents.nextSeq;
         this._worldEvents = enqueueWorldEvents(this._worldEvents, inputs);
         const payload: WorldEventsQueuedPayload = { events: this._worldEvents.events.filter((e) => e.seq >= startSeq) };
         this._emit(GAME_SESSION_EVENTS.WorldEventsQueued, payload);
+        return payload.events;
     }
 }

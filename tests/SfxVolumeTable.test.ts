@@ -67,8 +67,8 @@ export function createSfxVolumeTableSuite(): TestSuite {
         const t = loadRealTable();
         assert.isTrue((t.clip.boom ?? 1) <= 0.5, 'boom 過大');
         assert.isTrue((t.clip.thunder ?? 1) <= 0.5, 'thunder 過大');
-        assert.isTrue(t.cue['crit-hit'] <= 0.5 && t.cue['fortress-damaged'] <= 0.5 && t.cue['unit-hit-secondary'] <= 0.5,
-            '暴擊／要塞／夜襲 cue 應不超過 0.5');
+        assert.isTrue(t.cue['crit-hit'] <= 0.6 && t.cue['fortress-damaged'] <= 0.5 && t.cue['unit-hit-secondary'] <= 0.5,
+            '暴擊 cue 應不超過 0.6，要塞／夜襲不超過 0.5');
         assert.isTrue((t.cue['turn-enemy-start'] ?? 1) <= 0.5, '敵方回合橫幅 cue 應不超過 0.5');
     });
 

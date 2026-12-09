@@ -149,3 +149,9 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
 
     return errors.length > 0 ? { ok: false, errors } : { ok: true, cities };
 }
+
+/** 依城市 id 取城市資料；未給或找不到時退回第一座（呼叫端應傳入玩家目前所在的城市）。 */
+export function cityProfileOrFirst(cities: readonly CityProfile[], cityId?: string | null): CityProfile | null {
+    if (cities.length === 0) return null;
+    return cities.find((c) => c.cityId === cityId) ?? cities[0];
+}

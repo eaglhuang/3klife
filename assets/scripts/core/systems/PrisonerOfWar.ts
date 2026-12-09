@@ -278,6 +278,10 @@ export interface PrisonEntry {
     targetName: string;
     imprisonedSeason: number;
     yieldPerSeason: { intel: number; resource: number };
+    /** 被俘當下的累計季數（選填；舊存檔沒有就不顯示） */
+    capturedSeason?: number;
+    /** 被俘當下的所屬勢力 id（選填；取不到敵將勢力時不寫） */
+    factionId?: string;
 }
 
 /** 暫定：無期徒刑每位囚犯每季交出傳家寶物的機率（企劃未定，PM 暫定） */
@@ -347,6 +351,10 @@ export interface PendingPrisoner<T = unknown> {
     tallyId?: string;
     /** 敵將天生虎符的模板 id（兵種（虎符）系統規則 8）：招降成功時放進玩家虎符庫；玩家已持有同張則不放 */
     nativeTacticId?: string;
+    /** 被俘當下的累計季數（選填；舊存檔沒有就不顯示） */
+    capturedSeason?: number;
+    /** 被俘當下的所屬勢力 id（選填；取不到敵將勢力時不寫） */
+    factionId?: string;
 }
 
 /** 被放走的俘虜：之後每季有機率主動來投（規格 §F Future_Return_Chance） */
@@ -376,15 +384,39 @@ function nonNegInt(value: unknown, fallback: number): number {
     return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
 }
 
+/** 被俘資料選填欄位：只取型別正確的值，缺或壞就不帶（舊存檔相容） */
+export function captureMetaFields(entry: { capturedSeason?: unknown; factionId?: unknown }): { capturedSeason?: number; factionId?: string } {
+    const capturedSeason = typeof entry.capturedSeason === 'number' && Number.isFinite(entry.capturedSeason) && entry.capturedSeason >= 0
+        ? Math.floor(entry.capturedSeason)
+        : undefined;
+    const factionId = typeof entry.factionId === 'string' && entry.factionId.length > 0 ? entry.factionId : undefined;
+    return {
+        ...(capturedSeason !== undefined ? { capturedSeason } : {}),
+        ...(factionId !== undefined ? { factionId } : {}),
+    };
+}
+
+/** 回傳副本：壞掉的選填欄位會被移除，正確的欄位保留 */
+export function withCaptureMeta<X extends { capturedSeason?: unknown; factionId?: unknown }>(entry: X): X {
+    const copy: Record<string, unknown> = { ...entry };
+    delete copy.capturedSeason;
+    delete copy.factionId;
+    return { ...copy, ...captureMetaFields(entry) } as X;
+}
+
 /** 舊存檔沒有欄位時回傳空監獄；壞掉的項目略過 */
 export function normalizePrisonState<T = unknown>(raw: unknown): PrisonState<T> {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return createPrisonState<T>();
     const r = raw as Partial<PrisonState<T>>;
     const pending = Array.isArray(r.pending)
-        ? r.pending.filter((p): p is PendingPrisoner<T> => Boolean(p && p.record && typeof p.record.targetUid === 'string'))
+        ? r.pending
+            .filter((p): p is PendingPrisoner<T> => Boolean(p && p.record && typeof p.record.targetUid === 'string'))
+            .map((p) => withCaptureMeta(p))
         : [];
     const prisoners = Array.isArray(r.prisoners)
-        ? r.prisoners.filter((p): p is PrisonEntry => Boolean(p && typeof p.targetUid === 'string' && p.yieldPerSeason))
+        ? r.prisoners
+            .filter((p): p is PrisonEntry => Boolean(p && typeof p.targetUid === 'string' && p.yieldPerSeason))
+            .map((p) => withCaptureMeta(p))
         : [];
     const released = Array.isArray(r.released)
         ? r.released.filter((p): p is PrisonReleaseEntry => Boolean(p && typeof p.targetUid === 'string'))
