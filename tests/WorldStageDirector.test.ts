@@ -15,7 +15,8 @@ import {
     applyWorldEffects, directWorldStage, entryFactor, loadWorldStageData, worldEventText, normalizeCatalog, normalizePersonalities, normalizeTuning,
     type WorldStageData,
 } from '../assets/scripts/core/systems/WorldStageDirector';
-import { WORLD_ACTION_KINDS, EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport } from '../assets/scripts/core/systems/WorldStageTypes';
+import { WORLD_ACTION_KINDS, EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport, type WorldStageSave } from '../assets/scripts/core/systems/WorldStageTypes';
+import type { WorldEventInput } from '../assets/scripts/core/systems/RivalWorldEvents';
 
 const nations = createRivalWorld().nations;
 const SEASONS = 80;
@@ -121,6 +122,130 @@ export function createWorldStageDirectorSuite(): TestSuite {
         assert.equals(3, t.minEventsPerSeason, '預設最少 3');
         assert.equals(0, normalizeCatalog({ events: [{ id: 'x', kind: 'nope' }] }).length, '未知種類略過');
         assert.equals(50, normalizePersonalities({ lords: [{ nationId: 'a' }] }).a.axes.honor, '缺軸補預設');
+    });
+
+    /** 全體諸侯對玩家敵意最深，宣戰機率用 contrastData 的個性（wei 好戰野心高） */
+    const hostileNations = nations.map((n) => ({ ...n, relation: -100 }));
+    const declarationIds = (data: WorldStageData) => new Set(data.catalog.filter((e) => e.declaration).map((e) => e.id));
+
+    /** 依季順序串起存檔切片跑多季（冷卻與陣亡紀錄都靠存檔延續） */
+    function chain(data: WorldStageData, fromSeason: number, toSeason: number, seed: number) {
+        let save: WorldStageSave | undefined;
+        const out: { season: number; events: readonly WorldEventInput[]; save: WorldStageSave }[] = [];
+        for (let s = fromSeason; s <= toSeason; s++) {
+            const r = directWorldStage({ season: s, nations: hostileNations, seed, data, ...(save ? { save } : {}) });
+            save = r.save;
+            out.push({ season: s, events: r.events, save: r.save });
+        }
+        return out;
+    }
+
+    suite.test('首年零宣戰：前四季不出現宣戰條目，以玩家為目標的 war 只能是騷擾類', () => {
+        const data = contrastData();
+        const decl = declarationIds(data);
+        for (let seed = 0; seed < 30; seed++) {
+            for (const season of chain(data, 0, 3, seed)) {
+                for (const e of season.events) {
+                    assert.isFalse(e.entryId !== undefined && decl.has(e.entryId), `第 ${season.season} 季出現宣戰`);
+                    if (e.kind === 'war' && e.targetNationId === 'player') {
+                        const entry = data.catalog.find((c) => c.id === e.entryId)!;
+                        assert.isTrue(entry.harassment, `首年只能騷擾，卻出現 ${e.entryId}`);
+                    }
+                }
+            }
+        }
+    });
+
+    suite.test('第二年起好戰諸侯會宣戰：對象為玩家、involvesPlayer、2～3 個選項', () => {
+        const data = contrastData();
+        const decl = declarationIds(data);
+        let declared = 0;
+        for (let seed = 0; seed < 20; seed++) {
+            for (const season of chain(data, 4, 9, seed)) {
+                for (const e of season.events) {
+                    if (!e.entryId || !decl.has(e.entryId)) continue;
+                    declared++;
+                    assert.equals('player', e.targetNationId, '宣戰對象為玩家');
+                    assert.isTrue(e.involvesPlayer === true, '涉及玩家');
+                    assert.equals('war', e.kind, '種類為征戰');
+                    const choices = e.playerChoices?.length ?? 0;
+                    assert.isTrue(choices >= 2 && choices <= 3, `選項數 ${choices}`);
+                }
+            }
+        }
+        assert.isTrue(declared > 0, '好戰諸侯在第二年起確實宣戰過');
+    });
+
+    suite.test('宣戰後有冷卻：兩次宣戰之間超過冷卻季數', () => {
+        const data = contrastData();
+        const decl = declarationIds(data);
+        const cooldown = data.tuning.warDeclaration.cooldownSeasons;
+        const declaredSeasons: number[] = [];
+        for (const season of chain(data, 4, 40, 11)) {
+            if (season.events.some((e) => e.entryId !== undefined && decl.has(e.entryId))) declaredSeasons.push(season.season);
+        }
+        assert.isTrue(declaredSeasons.length >= 2, `至少兩次宣戰才能驗冷卻（實際 ${declaredSeasons.length}）`);
+        for (let i = 1; i < declaredSeasons.length; i++) {
+            assert.isTrue(declaredSeasons[i] - declaredSeasons[i - 1] > cooldown, `冷卻不足：第 ${declaredSeasons[i - 1]} 季後又於第 ${declaredSeasons[i]} 季宣戰`);
+        }
+    });
+
+    suite.test('同種子結果相同（宣戰與刺殺陣亡都是）', () => {
+        const base = contrastData();
+        const killData: WorldStageData = { ...base, tuning: { ...base.tuning, assassinationDeathChance: 1 } };
+        const a = JSON.stringify(chain(killData, 0, 12, 4));
+        assert.equals(a, JSON.stringify(chain(killData, 0, 12, 4)), '同種子同結果');
+    });
+
+    suite.test('刺殺可死非主要武將，君主與主要武將永不陣亡，陣亡只記在天下層', () => {
+        const base = contrastData();
+        const killData: WorldStageData = {
+            ...base,
+            tuning: { ...base.tuning, assassinationDeathChance: 1, defaultCooldownSeasons: 0 },
+            catalog: base.catalog.filter((e) => e.kind === 'assassination' && !e.involvesPlayer),
+        };
+        const seasons = chain(killData, 0, 15, 2);
+        const last = seasons[seasons.length - 1].save;
+        const deadTotal = Object.values(last.deadGenerals).reduce((n, list) => n + list.length, 0);
+        assert.isTrue(deadTotal > 0, '刺殺確實造成陣亡');
+        for (const [nationId, list] of Object.entries(last.deadGenerals)) {
+            const roster = base.generals![nationId];
+            const protectedNames = new Set([roster.lord, ...roster.main]);
+            for (const name of list) {
+                assert.isFalse(protectedNames.has(name), `${nationId} 的 ${name} 是君主或主要武將，不應陣亡`);
+                assert.isTrue(roster.minor.includes(name), `${name} 不在非主要名單`);
+            }
+            assert.equals(list.length, new Set(list).size, '同一人不重複陣亡');
+        }
+        const deathEvents = seasons.flatMap((s) => s.events).filter((e) => (e.headlineKey ?? '').startsWith('world.event.assassination_death'));
+        assert.isTrue(deathEvents.length > 0, '陣亡有白話事件');
+        assert.isTrue(deathEvents.every((e) => !(e.message ?? '').includes('{name}')), '文字已插值');
+    });
+
+    suite.test('刺殺目標是玩家時只受驚不陣亡，也不動任何諸侯名冊', () => {
+        const base = contrastData();
+        const killData: WorldStageData = {
+            ...base,
+            tuning: { ...base.tuning, assassinationDeathChance: 1, defaultCooldownSeasons: 0 },
+            catalog: base.catalog.filter((e) => e.kind === 'assassination' && e.involvesPlayer),
+        };
+        const seasons = chain(killData, 0, 15, 2);
+        const evs = seasons.flatMap((s) => s.events);
+        assert.isTrue(evs.length > 0, '有刺殺玩家的事件');
+        assert.isTrue(evs.every((e) => !(e.headlineKey ?? '').startsWith('world.event.assassination_death')), '玩家不會陣亡');
+        assert.equals(0, Object.keys(seasons[seasons.length - 1].save.deadGenerals).length, '名冊不變');
+    });
+
+    suite.test('陣亡文字輕鬆不血腥：告老還鄉或下落不明', () => {
+        const base = contrastData();
+        const killData: WorldStageData = {
+            ...base,
+            tuning: { ...base.tuning, assassinationDeathChance: 1, defaultCooldownSeasons: 0 },
+            catalog: base.catalog.filter((e) => e.kind === 'assassination' && !e.involvesPlayer),
+        };
+        const msgs = chain(killData, 0, 15, 2).flatMap((s) => s.events).filter((e) => (e.headlineKey ?? '').startsWith('world.event.assassination_death')).map((e) => e.message ?? '');
+        assert.isTrue(msgs.length > 0);
+        assert.isTrue(msgs.every((m) => (m.includes('告老還鄉') || m.includes('下落不明')) && !/死|殺|血/.test(m)), '白話不血腥');
     });
 
     suite.test('GameSession 季度推進：事件入佇列、發季度報告', async () => {

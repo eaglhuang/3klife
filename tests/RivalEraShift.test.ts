@@ -14,10 +14,10 @@ function nationOf(world: RivalWorld, id: string) {
     return nation;
 }
 
-/** 把魏國領土灌到佔比 ≥ 0.9（200 / (200 + 其餘 18)） */
+/** 把魏國領土灌到佔比 ≥ 0.9（400 / (400 + 其餘 26)） */
 function dominantWei(): RivalWorld {
     const world = createRivalWorld();
-    return { nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, territories: 200 } : n)) };
+    return { nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, territories: 400 } : n)) };
 }
 
 export function createRivalEraShiftSuite(): TestSuite {
@@ -38,7 +38,7 @@ export function createRivalEraShiftSuite(): TestSuite {
         const reset = applyEraShift(world, 4, 0);
         assert.equals(5, nationOf(reset, 'wei').territories);
         assert.equals(9000, nationOf(reset, 'wei').troops);
-        assert.equals(200, nationOf(world, 'wei').territories);
+        assert.equals(400, nationOf(world, 'wei').territories);
     });
 
     suite.test('佔比計算納入玩家領土：玩家領土獨大同樣觸發重組', () => {
@@ -51,13 +51,13 @@ export function createRivalEraShiftSuite(): TestSuite {
         let world = dominantWei();
         for (const season of [1, 2, 3]) {
             world = applyEraShift(advanceRivalSeason(world, CALM).world, season, 0);
-            assert.equals(200, nationOf(world, 'wei').territories);
+            assert.equals(400, nationOf(world, 'wei').territories);
         }
         world = applyEraShift(advanceRivalSeason(world, CALM).world, 4, 0);
         assert.equals(5, nationOf(world, 'wei').territories);
         const next = advanceRivalSeason(world, CALM).world;
         assert.isTrue(nationOf(next, 'wei').troops > 9000);
-        assert.equals(8, next.nations.length);
+        assert.equals(14, next.nations.length);
     });
 
     return suite;

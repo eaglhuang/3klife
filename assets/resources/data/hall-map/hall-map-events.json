@@ -9,7 +9,13 @@
     "yuan": "ji",
     "liuzhang": "yi",
     "mateng": "liang",
-    "nanman": "jiao"
+    "nanman": "jiao",
+    "dongzhuo": "sili",
+    "sunjian": "yu",
+    "liubiao": "jing",
+    "gongsunzan": "you",
+    "taoqian": "xu",
+    "kongrong": "qing"
   },
   "eventKinds": {
     "attack": {
@@ -26,6 +32,12 @@
     "liuzhang": "#8D6E63",
     "mateng": "#546E7A",
     "nanman": "#E67E22",
+    "dongzhuo": "#4E342E",
+    "sunjian": "#AD1457",
+    "liubiao": "#00838F",
+    "gongsunzan": "#B0BEC5",
+    "taoqian": "#7CB342",
+    "kongrong": "#5C6BC0",
     "player": "#F2E8C9"
   }
 }
