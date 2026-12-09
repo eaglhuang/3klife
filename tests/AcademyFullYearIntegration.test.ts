@@ -88,13 +88,22 @@ interface YearRun {
     mentors: AcademyPrayerMentor[];
 }
 
+/** 測試要走「引擎掛接未啟用」的舊路徑：把新入學預設的掛接欄位拿掉 */
+function withoutEngineHooks(s: AcademyStateSnapshot): AcademyStateSnapshot {
+    const copy = { ...s } as Record<string, unknown>;
+    delete copy.injury;
+    delete copy.yearTrainByStat;
+    delete copy.yearRingByStat;
+    return copy as unknown as AcademyStateSnapshot;
+}
+
 function enroll(seed: string, bond: number): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: CLAN_UUID, childId: CHILD_ID, academyId: AcademyId.YINGCHUAN,
         admissionTurn: 1, initialStats: { ...START_STATS }, controlMode: AcademyControlMode.MANUAL,
     }, YINGCHUAN_GIMMICK);
     const defs = MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
-    return assignYingchuanMentors(base, defs);
+    return withoutEngineHooks(assignYingchuanMentors(base, defs));
 }
 
 function viewForOuting(s: AcademyStateSnapshot): { outingUsedSeasons: number[]; negativeStatuses: string[] } {

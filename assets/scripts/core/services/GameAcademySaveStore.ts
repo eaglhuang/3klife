@@ -21,6 +21,7 @@ import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurtur
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
+import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
@@ -101,7 +102,7 @@ function readTrainByStat(raw: unknown): Record<string, number> {
 
 /**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
- * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
+ * 例外（PROG-2 snapinit）：injury／yearTrainByStat／yearRingByStat 缺值補預設（無傷、空統計），讓 #3744 掛接在舊檔中途也能啟動；其餘舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
  * 壞值由各 read* 函式回預設，不拖垮整份紀錄。學會戰法集合經 codec 去重並保留原順序。
  */
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
@@ -128,8 +129,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
-    if (state.yearTrainByStat !== undefined) state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
-    if (state.yearRingByStat !== undefined) state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
         if (effect) state.talentAwakenEffect = effect;

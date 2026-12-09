@@ -9,10 +9,11 @@ import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../ass
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 
 function snap(stats = 150): AcademyStateSnapshot {
-    return createAcademySnapshot({
+    const { injury: _i, yearTrainByStat: _t, yearRingByStat: _r, ...legacy } = createAcademySnapshot({
         worldSeed: 'tally-test', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN,
         admissionTurn: 1, initialStats: { str: stats, lea: stats, int: stats, pol: stats, cha: stats }, controlMode: AcademyControlMode.MANUAL,
     });
+    return legacy as AcademyStateSnapshot;
 }
 
 export function createAcademyYearTallySuite(): TestSuite {
