@@ -108,6 +108,12 @@ export const WORLD_TRENDS: Readonly<Record<string, string>> = Object.freeze({
     liuzhang: '劉璋閉關自守益州，蜀道艱險，巴蜀一隅暫享太平。',
     mateng: '馬騰縱橫西涼，鐵騎捲起漫天黃沙，羌胡皆聽號令。',
     nanman: '孟獲聚眾南中，藤甲蠻兵出沒瘴林，邊郡告急。',
+    dongzhuo: '董卓挾天子據守洛陽，西涼鐵騎橫行京畿，朝中大臣敢怒不敢言。',
+    sunjian: '孫堅提兵北上，旌旗所指皆是烽煙，江東猛虎之名四方傳頌。',
+    liubiao: '劉表坐鎮荊州，興學養士，荊襄一帶暫得安寧。',
+    gongsunzan: '公孫瓚率白馬義從鎮守幽州，鐵騎過處塵沙蔽日。',
+    taoqian: '陶謙守徐州，勸課農桑，只求境內百姓有口飯吃。',
+    kongrong: '孔融在北海開門納客，座上常滿，樽中不空。',
 });
 export const WORLD_TREND_FALLBACK = '天下紛擾，群雄並起，各路諸侯皆在靜待時變。';
 

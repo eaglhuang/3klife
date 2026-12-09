@@ -73,14 +73,14 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals([...TRAINING_KINDS].sort().join(','), [...ACADEMY_STAT_KEYS].sort().join(','));
     });
 
-    suite.test('結業評級邊界（doc_spec_1150）：S≥450、A 350、B 250，449/450、349/350、249/250 分界正確', () => {
+    suite.test('結業評級邊界（學府 RatingScore，門檻 ACADEMY_GRADE_SCORE_MIN S≥430、A≥400、B≥250）', () => {
         assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 200)));   // 500
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 98)));    // 449
-        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 100)));   // 450
-        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 100, 0)));     // 350
-        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 98, 0)));      // 349
+        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 60)));    // 430
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 58)));    // 429
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 0)));     // 400
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 198, 0)));     // 399
         assert.equals('B', academyGradeOf(statsOf(200, 200, 100, 0, 0)));       // 250
-        assert.equals('C', academyGradeOf(statsOf(200, 200, 98, 0, 0)));        // 249
+        assert.equals('C', academyGradeOf(statsOf(200, 200, 99, 0, 0)));        // 249
     });
 
     suite.test('單項上限 100：某項 500 只計 100 分，不會靠一科撐成 S', () => {

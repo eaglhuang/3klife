@@ -1,12 +1,13 @@
 ---
 id: PROG-2-11244
 title: 大廳內政換將失敗根因修正、引導文字四語、成果演出純邏輯
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
 started_at: 2026-12-08T23:12:00+08:00
 doc_id: pending
+notes: "PR #3523 已合併（merge 6c864e656c8261afead6d5583b5dfd4b6ab12fa0），狀態 done。"
 ---
 
 # PROG-2-11244 大廳內政換將失敗根因修正、引導文字、成果演出

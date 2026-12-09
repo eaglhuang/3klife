@@ -37,7 +37,7 @@ const smithEn = { 'zhang-fei': { start: 'ZF start', good: 'ZF good', fail_or_idl
 export function createLifeSkillLineServiceSuite(): TestSuite {
     const suite = new TestSuite('LifeSkillLineService (PROG-2-11199)');
 
-    suite.test('拆檔：四語系 × 50 技能共 200 檔，且每檔都有 .meta，uuid 不重複', () => {
+    suite.test('拆檔：四語系 × 52 技能共 208 檔，且每檔都有 .meta，uuid 不重複', () => {
         const uuids = new Set<string>();
         let count = 0;
         for (const lang of LOCALES) {
@@ -53,7 +53,7 @@ export function createLifeSkillLineServiceSuite(): TestSuite {
                 count += 1;
             }
         }
-        assert.equals(200, count, '總拆檔數');
+        assert.equals(208, count, '總拆檔數');
         for (const lang of LOCALES) assert.isTrue(fs.existsSync(path.join(LINES_DIR, `${lang}.meta`)), `${lang} 資料夾 meta`);
     });
 

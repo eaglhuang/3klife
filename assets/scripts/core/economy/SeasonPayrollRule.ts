@@ -12,7 +12,7 @@
  * 季末府庫結算（settleSeasonPayroll，PROG-2-10651）：唯一的季末薪水入口。商業稅入府庫黃金 → 發黃金與糧草薪水（糧草扣軍糧）
  * → 欠薪扣忠誠；忠誠 ≤ 門檻且仍欠薪時第一季警告、之後依機率下野（轉蛋名將與主將不離開）。府庫黃金與轉蛋金分開記帳。
  */
-import { applyWalletDeltas, convertFoodToGrain } from './EconomyWalletModel';
+import { applyWalletDeltas, convertFoodToGrain, resolveFoodGrainRate } from './EconomyWalletModel';
 import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { salaryOfRank } from '../systems/GeneralSalary';
@@ -31,6 +31,8 @@ export interface PayrollFoodEntry {
     product: FoodProduct;
     count: number;
     policy: 'toGrain' | 'list' | 'keep';
+    /** 逐項糧草值（每單位 → 糧，取自市場品目 grainValue）；省略或非正整數時用 SeasonPayrollInput.foodToGrainRate。 */
+    grainRate?: number;
 }
 
 export interface PayrollRosterEntry {
@@ -123,7 +125,7 @@ export function runSeasonPayroll(input: SeasonPayrollInput): SeasonPayrollResult
             eventId: `${input.eventId}:food:${i}`,
             product: entry.product,
             count: entry.count,
-            rate: input.foodToGrainRate,
+            rate: resolveFoodGrainRate(entry.grainRate, input.foodToGrainRate),
             timestamp: input.timestamp,
         });
         if (!('batch' in conv)) return;
