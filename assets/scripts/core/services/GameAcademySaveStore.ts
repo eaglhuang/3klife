@@ -128,6 +128,8 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
+    if (state.yearTrainByStat !== undefined) state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    if (state.yearRingByStat !== undefined) state.yearRingByStat = readTrainByStat(state.yearRingByStat);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
         if (effect) state.talentAwakenEffect = effect;

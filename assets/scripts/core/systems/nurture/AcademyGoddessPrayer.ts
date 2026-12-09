@@ -59,7 +59,7 @@ export interface AcademyPrayerMentor {
 export interface AcademyGoddessPrayerInput {
     /** 第幾學年（1 起算），只記錄，供防重領比對 */
     year: number;
-    /** 是否為最後一學年；為 true 且設定 skipFinalYear 時不演（回傳 null） */
+    /** 是否為最後一學年（結業年）。12/09 裁定每年都演：只影響演出文字（結業前夜最後衝刺），不影響是否演；僅當設定 skipFinalYear 為 true 才會略過 */
     isFinalYear?: boolean;
     /** 第 36 回合結束時的五維現值 */
     stats: Readonly<AcademyStats>;
@@ -123,6 +123,8 @@ export interface AcademyPrayerAchievement {
 
 export interface AcademyGoddessPrayerResult {
     year: number;
+    /** 結業年（演出文字用：結業前夜最後衝刺）；舊紀錄缺值視為 false */
+    isFinalYear?: boolean;
     mainStat: AcademyStatKey;
     /** 主祈願是玩家用信物改的 */
     overrideUsed: boolean;
@@ -176,7 +178,7 @@ function ringTierId(circles: number, cfg: AcademyGoddessPrayerConfig): string {
     return (rows.find((r) => circles >= r.minCircles) ?? rows[rows.length - 1]).id;
 }
 
-/** 是否要演女神祈禱：最後一學年不演（避免與結業成績單重複） */
+/** 是否要演女神祈禱：預設每年都演；只有設定 skipFinalYear=true 時結業年不演（12/09 起預設 false） */
 export function shouldPlayGoddessPrayer(isFinalYear: boolean | undefined, cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG): boolean {
     return !(cfg.skipFinalYear && isFinalYear === true);
 }
@@ -254,7 +256,7 @@ export function computeGoddessPrayer(input: AcademyGoddessPrayerInput, cfg: Acad
     }
 
     const result: AcademyGoddessPrayerResult = {
-        year: input.year, mainStat, overrideUsed, perStat, statsAfter,
+        year: input.year, ...(input.isFinalYear === true ? { isFinalYear: true } : {}), mainStat, overrideUsed, perStat, statsAfter,
         totalBurst, totalApplied, overflowTotal,
         overflowPoints: Math.floor(overflowTotal * cfg.overflowToPointsRate + 1e-9),
         achievements: [],

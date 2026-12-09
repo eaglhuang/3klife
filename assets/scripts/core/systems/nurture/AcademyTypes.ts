@@ -178,10 +178,22 @@ export interface AcademyStateSnapshot {
     graduatedFactors?: AcademyFactorRecord[];
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
     goddessPrayer?: AcademyGoddessPrayerState;
+    /** 本學年各維訓練次數累計（女神祈禱用；不像 seasonTrainByStat 每季歸零）；缺值為空，見 AcademyYearTally */
+    yearTrainByStat?: Partial<AcademyStats>;
+    /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
+    yearRingByStat?: Partial<AcademyStats>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
     /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
     midtermMissed?: boolean;
+    /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
+    injury?: AcademyInjuryState;
+}
+
+/** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */
+export interface AcademyInjuryState {
+    readonly kind: 'none' | 'sprain';
+    readonly turnsLeft: number;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
