@@ -94,5 +94,20 @@ export function createBattleTroopLocaleSuite(): TestSuite {
         assert.equals('battle.log.fortress_damaged_player', calls[1].key);
     });
 
+    suite.test('戰報回合字：執行回合推進與回合切換標示四語系有譯文，英日不含中文且日文不與繁中相同', () => {
+        const en = loadLocale('en');
+        const ja = loadLocale('ja');
+        const zhTW = loadLocale('zh-TW');
+        const keys = ['battle.log.turn_advance', 'battle.log.phase_player', 'battle.log.phase_waiting'];
+        for (const key of keys) {
+            for (const locale of LOCALES) {
+                const dict = loadLocale(locale);
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${locale} 缺 ${key}`);
+            }
+            assert.isFalse(CJK.test(en[key]), `en ${key} 仍是中文：${en[key]}`);
+            assert.isTrue(ja[key] !== zhTW[key], `ja ${key} 不可與繁中相同：${ja[key]}`);
+        }
+    });
+
     return suite;
 }
