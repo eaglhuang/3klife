@@ -26,19 +26,19 @@ function inputOf(childId: string, startSeason: number, stats: AcademyStats = sta
 export function createAcademyReportCardsSuite(): TestSuite {
     const suite = new TestSuite('AcademyReportCards (G16 報告卡／名冊)');
 
-    suite.test('評級邊界沿用學府門檻（S>=430、A>=400、B>=250）', () => {
+    suite.test('評級邊界沿用學府門檻（S>=508、A>=468、B>=250；12/09 調整）', () => {
         const grade = (stats: AcademyStats) => buildAcademyReportCard(inputOf('c', 1, stats)).grade;
-        assert.equals('S', grade(statsOf(200, 200, 200, 200, 60)));   // 430
-        assert.equals('A', grade(statsOf(200, 200, 200, 200, 58)));   // 429
-        assert.equals('A', grade(statsOf(160, 160, 160, 160, 160)));  // 400
-        assert.equals('B', grade(statsOf(158, 160, 160, 160, 160)));  // 399
+        assert.equals('S', grade(statsOf(200, 200, 200, 200, 232)));  // 508
+        assert.equals('A', grade(statsOf(200, 200, 200, 200, 231)));  // 507
+        assert.equals('A', grade(statsOf(200, 200, 200, 200, 136)));  // 468
+        assert.equals('B', grade(statsOf(200, 200, 200, 200, 135)));  // 467
         assert.equals('B', grade(statsOf(100, 100, 100, 100, 100)));  // 250
         assert.equals('C', grade(statsOf(100, 100, 100, 100, 98)));   // 249
     });
 
-    suite.test('RatingScore 每維 floor(stat/2) 上限 100，總和與 statTotal 正確', () => {
+    suite.test('RatingScore 每維 200 內 floor(stat/2)、200 以上每 4 點 1 分，總和與 statTotal 正確', () => {
         const card = buildAcademyReportCard(inputOf('c', 1, statsOf(999, 200, 61, 0, 40)));
-        assert.equals(100 + 100 + 30 + 0 + 20, card.ratingScore);
+        assert.equals((100 + 199) + 100 + 30 + 0 + 20, card.ratingScore);   // 999 → 100 + floor(799/4)=299
         assert.equals(999 + 200 + 61 + 0 + 40, card.statTotal);
     });
 
@@ -126,7 +126,7 @@ export function createAcademyReportCardsSuite(): TestSuite {
     });
 
     suite.test('歷屆名冊列標 source=academy，欄位與培育格式對齊，可被既有檢視列讀取', () => {
-        const card = buildAcademyReportCard(inputOf('kid', 7, statsOf(200, 200, 200, 200, 60)));
+        const card = buildAcademyReportCard(inputOf('kid', 7, statsOf(200, 200, 200, 200, 232)));
         const row = buildAcademyRecordRow(card);
         assert.equals('academy', row.source ?? '');
         assert.equals('S', row.rating);

@@ -27,6 +27,8 @@ import {
 import type { TacticHitMotif, TacticWindupMotif } from '../shared/TacticVfxExtraGroups';
 import { PersistLoopSlots, STATUS_PERSIST_VFX, grantLoopCount, type LoopSlot } from '../shared/StatusPersistVfx';
 import type { StatusIconKind } from '../shared/UnitStatusIcons';
+import { decorativeFxEnabled } from '../shared/ReduceMotionGate';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 
 const TAU = Math.PI * 2;
 
@@ -105,6 +107,8 @@ export class TacticVfxPlayer {
 
   /** 登記一個帶減益的單位（x、y＝腳點疊層座標，scale＝1 表示一格 64px）。回傳是否登記成功。 */
   public loopOffer(key: string, kind: StatusIconKind, x: number, y: number, facing: 1 | -1, scale: number): boolean {
+    // 減少動態：減益循環是純裝飾，關閉；狀態資訊仍由單位頭上的狀態圖示（UnitStatusIconBar）表達
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return false;
     if (!STATUS_PERSIST_VFX[kind]) return false;
     const parent = this.getParent();
     if (!parent?.isValid) return false;

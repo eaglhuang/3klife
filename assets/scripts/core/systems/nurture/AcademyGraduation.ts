@@ -10,7 +10,7 @@
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { computeRatingScore } from '../NurtureSystem';
+import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
@@ -70,12 +70,28 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
-/** 學府結業評級門檻（RatingScore 尺度：五維各上限 100、各項 floor(stat/2)，滿分 500）。12/09 依 64 局 sim 校準：S 約 5%（>=430）、A 約 20%（>=400）。 */
-export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 430, A: 400, B: 250 };
+/** 學府結業評級門檻（數值在 academy-growth-rules.json 的 rating.thresholds；12/09 調整為 S508／A468／B250，RatingScore 尺度見 academyRatingScore） */
+export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = ACADEMY_GROWTH_RULES.rating.thresholds;
 
-/** 結業評級：依學府五維的 RatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
+/**
+ * 學府評級分數（唯一公式，評級／成績單／修業畫面目標條共用，不要各自重算）。
+ * 12/09 調整：單維 softCapStat（200）以內每 perStatDivisor（2）點算 1 分，超過的部分每 overSlopeDivisor（4）點算 1 分；
+ * 每維最高 175、五維滿分 875。專練一兩維堆高不再被硬封頂鎖死在 B。
+ */
+export function academyRatingScore(stats: Readonly<Record<AcademyStatKey, number>>): number {
+    const { perStatDivisor, softCapStat, overSlopeDivisor } = ACADEMY_GROWTH_RULES.rating;
+    const base = Math.floor(softCapStat / perStatDivisor);
+    let sum = 0;
+    for (const key of ACADEMY_STAT_KEYS) {
+        const v = Math.max(0, stats[key] ?? 0);
+        sum += v <= softCapStat ? Math.floor(v / perStatDivisor) : base + Math.floor((v - softCapStat) / overSlopeDivisor);
+    }
+    return sum;
+}
+
+/** 結業評級：依學府五維的 academyRatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
 export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
-    const score = computeRatingScore(stats as Record<AcademyStatKey, number>);
+    const score = academyRatingScore(stats);
     if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';
     if (score >= ACADEMY_GRADE_SCORE_MIN.A) return 'A';
     if (score >= ACADEMY_GRADE_SCORE_MIN.B) return 'B';

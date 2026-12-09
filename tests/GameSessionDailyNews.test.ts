@@ -77,7 +77,7 @@ export function createGameSessionDailyNewsSuite(): TestSuite {
         session.recordPlayerLog('BATTLE_LOSE');
         session.recordLoginAt(at('2026-10-27'));
         // 市井傳聞（RUMOR）每天 1 則，與個人日報分開檢查
-        assert.isTrue(session.dailyNews.news.every((n) => ['AUTO_TASK', 'SHOPPING', 'RUMOR'].includes(n.type)));
+        assert.isTrue(session.dailyNews.news.every((n) => ['AUTO_TASK', 'SHOPPING', 'RUMOR', 'LORD'].includes(n.type)));
     });
 
     suite.test('登入生成日報，標記已讀', () => {
@@ -87,7 +87,7 @@ export function createGameSessionDailyNewsSuite(): TestSuite {
         session.recordLoginAt(now);
         const news = session.dailyNews;
         assert.isTrue(news.news.length >= 1);
-        const personal = news.news.filter((n) => n.type !== 'RUMOR');
+        const personal = news.news.filter((n) => n.type !== 'RUMOR' && n.type !== 'LORD');
         assert.isTrue(personal.length >= 1 && personal.every((n) => !n.read && ['COMFORT', 'REVENGE'].includes(n.type)));
         assert.isTrue(personal.every((n) => ['張飛', '關羽'].includes(n.character)));
         session.markDailyNewsRead();
