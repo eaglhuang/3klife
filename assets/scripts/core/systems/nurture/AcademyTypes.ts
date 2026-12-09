@@ -10,6 +10,7 @@
  */
 
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
+import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
@@ -191,6 +192,8 @@ export interface AcademyStateSnapshot {
     injury?: AcademyInjuryState;
     /** 統一學識點帳本（買戰法與升學堂共用，AcademyKnowledgeLedger）；缺值讀為空帳本，見 readKnowledgeLedger */
     knowledgeLedger?: AcademyKnowledgeLedger;
+    /** 教官師恩（結業時由各教官羈絆算出，影響道場傳承；缺值視為尚未結下師恩，見 AcademyMentorGratitude.ts，PROG-2-11462） */
+    mentorGratitude?: AcademyMentorGratitudeState;
 }
 
 /** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */

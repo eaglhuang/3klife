@@ -5717,5 +5717,10 @@
   "ui.academy.ledger.source.midterm": "期中考评",
   "ui.academy.ledger.source.summer": "夏训",
   "ui.academy.ledger.use.tactic": "买战法",
-  "ui.academy.ledger.use.facility": "升学堂"
+  "ui.academy.ledger.use.facility": "升学堂",
+  "ui.academy.gratitude.title": "师恩",
+  "ui.academy.gratitude.level": "师恩 Lv.{0}",
+  "ui.academy.gratitude.bonus": "道场传承加成 +{0}%",
+  "ui.academy.gratitude.none": "尚未结下师恩",
+  "ui.academy.gratitude.note": "与教官的好感越深，结业时留下的师恩越厚，会加在道场传承上。"
 }
