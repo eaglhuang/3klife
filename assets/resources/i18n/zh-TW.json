@@ -5619,6 +5619,7 @@
   "ui.academy.ceremony.stat.pol": "政治",
   "ui.academy.ceremony.stat.cha": "魅力",
   "ui.academy.ceremony.title.talent": "稱號「才高」",
+  "ui.academy.rating.midterm_penalty": "期中未達標 −{0}",
   "ui.academy.ceremony.summary": "評級 {0} ・ 五維合計 {1}",
   "ui.academy.outingmenu.seasonLeft": "本季剩餘 {0} 次",
   "ui.academy.outingmenu.dest.market.name": "集市",

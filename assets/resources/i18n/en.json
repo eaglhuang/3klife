@@ -5619,6 +5619,7 @@
   "ui.academy.ceremony.stat.pol": "Politics",
   "ui.academy.ceremony.stat.cha": "Charm",
   "ui.academy.ceremony.title.talent": "Title: \"Exceptional Talent\"",
+  "ui.academy.rating.midterm_penalty": "Missed midterm −{0}",
   "ui.academy.ceremony.summary": "Grade {0} · Total {1}",
   "ui.academy.outingmenu.seasonLeft": "Outings left this season: {0}",
   "ui.academy.outingmenu.dest.market.name": "Marketplace",
