@@ -38,5 +38,18 @@
   "royalCooldownSeasons": 8,
   "replyDelayBaseSec": 2,
   "replyDelayCautionSec": 4,
-  "historyLimit": 12
+  "historyLimit": 12,
+  "grudge": {
+    "lossBase": 2,
+    "faceWeight": 6,
+    "vanityWeight": 2,
+    "loyalWeight": 4,
+    "severityBase": 0.6,
+    "severityWeight": 0.4,
+    "retreatAdd": 2,
+    "maxLoss": 12,
+    "triggerDelta": -5,
+    "seasons": 4,
+    "acceptPenalty": 0.1
+  }
 }

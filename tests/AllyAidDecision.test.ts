@@ -21,7 +21,12 @@ import {
     pickAidOfficer,
     resolveAidInvites,
     rollAidResponse,
+    aidBonusFromDilemma,
+    applyLossGrudge,
+    computeLossRelationDelta,
+    grudgePenaltyFor,
 } from '../assets/scripts/core/systems/AllyAidDecision';
+import type { AllyGiftTermReader } from '../assets/scripts/core/systems/diplomacy/AllyGiftBoost';
 
 const TUNING_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'world-stage', 'ally-aid-tuning.json');
 
@@ -199,6 +204,69 @@ export function createAllyAidDecisionSuite(): TestSuite {
         assert.equals(T.historyLimit, mixed.save.history.length, 'history 上限');
         assert.equals(`B3`, mixed.save.history[0].battleId, '保留最新');
         assert.isTrue(mixed.warnings.length >= 1, '壞單筆有警告');
+    });
+
+    const liubei = (): AidNationInput => nation({
+        nationId: 'shu',
+        relation: 70,
+        personality: { aggression: 35, honor: 95, caution: 55 },
+        troops: 5000,
+    });
+
+    suite.test('兩難加成：extraAcceptBonus 只在 help_player 給（aidBonusFromDilemma）', () => {
+        assert.equals(0, aidBonusFromDilemma({ proceedToAidRoll: false, aidAcceptBonus: 0.1 }), '非幫玩家不加');
+        assert.equals(0.1, aidBonusFromDilemma({ proceedToAidRoll: true, aidAcceptBonus: 0.1 }), '幫玩家加 0.1');
+        const base = rollAidResponse({ battleId: 'D-1', nation: liubei(), cooldowns: {}, season: 1, tuning: T }).chance;
+        const boosted = rollAidResponse({ battleId: 'D-1', nation: liubei(), cooldowns: {}, season: 1, tuning: T, bonuses: { extraAcceptBonus: 0.1 } }).chance;
+        assert.inRange(boosted - base, 0.0999, 0.1001, '機率加 0.1');
+    });
+
+    suite.test('送禮：giftTermFor(nationId, season) 併入機率，且以盟友與季序呼叫', () => {
+        const calls: Array<[string, number]> = [];
+        const reader: AllyGiftTermReader = { giftTermFor: (nid, s) => { calls.push([nid, s]); return 0.12; } };
+        const base = rollAidResponse({ battleId: 'G-1', nation: liubei(), cooldowns: {}, season: 7, tuning: T }).chance;
+        const r = rollAidResponse({ battleId: 'G-1', nation: liubei(), cooldowns: {}, season: 7, tuning: T, bonuses: { gifts: reader } });
+        assert.equals('shu', calls[0][0], '盟友 id');
+        assert.equals(7, calls[0][1], '季序');
+        assert.inRange(r.chance - base, 0.1199, 0.1201, '機率加 giftTerm');
+    });
+
+    suite.test('§6 打輸 Δ：好面子者（charm 80 ambition 90 honor 40 m 0.5）約 −6，撤退 −8；劉備約 0', () => {
+        const face = computeLossRelationDelta({ charm: 80, ambition: 90, honor: 40, severity: 0.5 }, T);
+        assert.equals(-6, face, '好面子 −6');
+        const retreat = computeLossRelationDelta({ charm: 80, ambition: 90, honor: 40, severity: 0.5, retreated: true }, T);
+        assert.equals(-8, retreat, '撤退 −8');
+        const lb = computeLossRelationDelta({ charm: 75, ambition: 55, honor: 95, severity: 0.5 }, T);
+        assert.inRange(lb, -2, 0, '劉備接近 0');
+        const merit = computeLossRelationDelta({ charm: 80, ambition: 90, honor: 40, severity: 0.5, merit: true }, T);
+        assert.equals(-3, merit, '立功減半 −6→−3');
+    });
+
+    suite.test('§6 記仇：Δ ≤ −5 記仇，4 季內答應率 −0.10，第 5 季起失效；Δ −4 不記', () => {
+        const g1 = applyLossGrudge({}, 'shu', -6, 10, T);
+        assert.equals(0.1, grudgePenaltyFor(g1, 'shu', 10, T), '第 10 季');
+        assert.equals(0.1, grudgePenaltyFor(g1, 'shu', 13, T), '第 13 季仍在');
+        assert.equals(0, grudgePenaltyFor(g1, 'shu', 14, T), '第 14 季失效');
+        const g2 = applyLossGrudge({}, 'shu', -4, 10, T);
+        assert.equals(0, grudgePenaltyFor(g2, 'shu', 10, T), 'Δ −4 不記仇');
+    });
+
+    suite.test('記仇扣答應率：rollAidResponse 的 chance 少 0.10', () => {
+        const base = rollAidResponse({ battleId: 'R-1', nation: liubei(), cooldowns: {}, season: 11, tuning: T }).chance;
+        const grudged = rollAidResponse({ battleId: 'R-1', nation: liubei(), cooldowns: {}, season: 11, tuning: T, bonuses: { grudges: { shu: 10 } } }).chance;
+        assert.inRange(base - grudged, 0.0999, 0.1001, '扣 0.10');
+    });
+
+    suite.test('君主親征 hook：pickOverride 回傳的武將在答應時取代一般挑人', () => {
+        let found: string | undefined;
+        for (let i = 0; i < 200 && found === undefined; i++) {
+            const r = rollAidResponse({
+                battleId: `H-${i}`, nation: liubei(), cooldowns: {}, season: 1, tuning: T,
+                pickOverride: () => 'royal_lord',
+            });
+            if (r.accept) found = r.generalId;
+        }
+        assert.equals('royal_lord', found ?? '', 'hook 生效');
     });
 
     return suite;
