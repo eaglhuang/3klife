@@ -392,6 +392,8 @@ import { ITEM_EXTREME_CHALLENGE_ORDER, createExtremeTaskState, extremeFreeAttemp
 import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTaskDrop';
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
+import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
+import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
@@ -470,9 +472,12 @@ import { newAiHegemonOf } from '../systems/RivalHegemony';
 import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
+import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
+import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
+import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
@@ -1271,6 +1276,19 @@ export class GameSession implements AcademyRecordPort {
     private _chronicleRandom: RandomSource | null = null;
     // 代際傳承里程碑隊列（LOOP-04，PROG-2-2204）：抓周、及冠依序處理，隨存檔
     private _lineageQueue: LineageMilestone[] = [];
+    /** 傳承分區（開蒙紀錄與傳承次數，PROG-2-11178）；存檔欄位 lineage */
+    private _lineage: LineageSaveSlice = normalizeLineageSlice(undefined);
+    /** 傳承分區讀寫口：KaimengRiteService 用；只收 lineage 鍵，寫入後由呼叫端 save() 落地 */
+    public get lineageSlicePort(): ISaveSlicePort {
+        return {
+            read: <T>(key: string): T | undefined => (key === SHARED_BASE_SAVE_KEYS.lineage ? (normalizeLineageSlice(this._lineage) as unknown as T) : undefined),
+            write: <T>(key: string, value: T) => {
+                if (key !== SHARED_BASE_SAVE_KEYS.lineage) return { code: 'refused' as const };
+                this._lineage = normalizeLineageSlice(value);
+                return { code: 'ok' as const };
+            },
+        };
+    }
     /** 最近一次 recordLoginAt 是不是換日後第一次登入（季報首登彈窗用，不存檔） */
     private _loginStartedNewDay = false;
     private _rivals: RivalWorld = createRivalWorld();
@@ -1282,6 +1300,8 @@ export class GameSession implements AcademyRecordPort {
     private _hallMapGeometry: HallMapGeometry | null = null;
     /** 讀檔時留存的州歸屬；幾何未注入前當作顯示來源（舊存檔為空表） */
     private _hallMapSavedOwners: HallMapOwnership = {};
+    /** 玩家開局自選的出身 id（開局出身選擇規格 ORG-01）；沒選為 null，勢力圖根據地退回預設荊州 */
+    private _playerOriginId: string | null = null;
     /** 付費功能的每日額度（裁決第 19 項）；存檔欄位 paidFeatureQuota */
     private _paidFeatureQuota: PaidFeatureQuotaState = EMPTY_PAID_FEATURE_QUOTA;
     /** 他國逐將名冊與重算情境（E-9，PROG-2-1714）；未設定時他國照舊以兵力計軍力 */
@@ -4000,6 +4020,7 @@ export class GameSession implements AcademyRecordPort {
         this._chronicleArchive = [];
         this._loginStartedNewDay = false;
         this._lineageQueue = [];
+        this._lineage = normalizeLineageSlice(undefined);
         this._rivals = this._withRivalOfficers(createRivalWorld());
         this._mercenaries = createEmptyMercenaryBundle();
     }
@@ -4288,6 +4309,15 @@ export class GameSession implements AcademyRecordPort {
      * 天下勢力圖州歸屬：幾何已注入時依各勢力（含玩家）最新領地數即時推算，換季與事件後自動跟上；
      * 未注入時回傳讀檔留存的歸屬（舊存檔為空表，不報錯）。
      */
+    /** 玩家出身（供勢力圖根據地；開局出身選擇完成時設定，存檔會留） */
+    public get playerOriginId(): string | null { return this._playerOriginId; }
+    public setPlayerOriginId(originId: string | null): void { this._playerOriginId = originId || null; }
+
+    /** 玩家在勢力圖上的根據地州：照開局出身查 player-origin-seats.json，未選出身為荊州 */
+    public get playerHallMapSeat(): string {
+        return playerSeatForOrigin(this._playerOriginId, undefined, this._hallMapGeometry ? new Set(this._hallMapGeometry.provinces.map((p) => p.id)) : undefined);
+    }
+
     public get hallMapOwners(): HallMapOwnership {
         const geometry = this._hallMapGeometry;
         if (!geometry) return this._hallMapSavedOwners;
@@ -4295,7 +4325,7 @@ export class GameSession implements AcademyRecordPort {
             ...this._rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
             { id: PLAYER_OWNER_ID, territories: this._territories.length },
         ];
-        return allocateHallMapOwnership(holders, geometry);
+        return allocateHallMapOwnership(holders, { ...geometry, seats: { ...geometry.seats, [PLAYER_OWNER_ID]: this.playerHallMapSeat } });
     }
 
     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
@@ -4406,6 +4436,11 @@ export class GameSession implements AcademyRecordPort {
         const drained = drainWorldEventQueue(this._worldEvents);
         this._worldEvents = drained.queue;
         return drained.events;
+    }
+
+    /** 唯讀查看季事件總線（不取走、不改佇列；大廳閒聊時事用，PROG-2-11369） */
+    public peekWorldEvents(): readonly WorldEvent[] {
+        return this._worldEvents.events;
     }
 
     /** 名冊中戰力最高的 3 位在世武將：出征與迎戰的預設陣容 */
@@ -5659,7 +5694,11 @@ export class GameSession implements AcademyRecordPort {
 
     /** 今日三國日報（複本） */
     public get dailyNews(): DailyNewsState {
-        return { lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })) };
+        return {
+            lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })),
+            ...(this._dailyNews.recentTemplateIds ? { recentTemplateIds: [...this._dailyNews.recentTemplateIds] } : {}),
+            ...(this._dailyNews.worldNews ? { worldNews: this._dailyNews.worldNews } : {}),
+        };
     }
 
     public markDailyNewsRead(): void {
@@ -7966,7 +8005,7 @@ export class GameSession implements AcademyRecordPort {
         // 季末第 ①b 步：季節收成（秋收最多、冬最少）入府庫軍糧，不超過糧倉上限；收成屬於剛結束的那一季
         const harvestTable = parseSeasonalHarvestTable(seasonGrainHarvestData);
         if (harvestTable) {
-            const harvest = harvestGrainOf(endedSeasonOf(this._clock.state.currentSeason), harvestTable);
+            const harvest = Math.floor(harvestGrainOf(endedSeasonOf(this._clock.state.currentSeason), harvestTable) * seatBonusMultiplier(this.playerHallMapSeat, 'food')); // 根據地特產加成
             this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + harvest) };
         } else {
             console.warn('[GameSession] season-grain-harvest 參數缺欄位，本季不入收成');
@@ -8004,7 +8043,7 @@ export class GameSession implements AcademyRecordPort {
             economy: economyBefore,
             food: this._military.food,
             people,
-            config,
+            config: { ...config, commerceTaxPercent: config.commerceTaxPercent * seatBonusMultiplier(this.playerHallMapSeat, 'gold') }, // 根據地特產加成（商業稅收入）
             rollOf,
         });
         this._economy = {
@@ -8047,6 +8086,7 @@ export class GameSession implements AcademyRecordPort {
             unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
             departedNames,
+            ...(seatIncomeNote(this.playerHallMapSeat) ? { seatBonusNote: seatIncomeNote(this.playerHallMapSeat)! } : {}),
         };
     }
 
@@ -9153,9 +9193,11 @@ export class GameSession implements AcademyRecordPort {
             ...(this._seasonChronicle.season >= 0 ? { seasonChronicle: copySeasonChronicle(this._seasonChronicle) } : {}),
             ...(this._chronicleArchive.length > 0 ? { seasonChronicleArchive: this._chronicleArchive.map(copySeasonChronicle) } : {}),
             ...(this._lineageQueue.length > 0 ? { lineageQueue: this._lineageQueue.map((m) => ({ ...m })) } : {}),
+            lineage: normalizeLineageSlice(this._lineage),
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
+            ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
@@ -9591,7 +9633,9 @@ export class GameSession implements AcademyRecordPort {
         this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle);
         this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
+        this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
+        this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
@@ -9650,6 +9694,8 @@ export class GameSession implements AcademyRecordPort {
         this._rivals = { nations: out.nations };
         const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
         this._worldStage = done.save;
+        // 三國日報天下大勢段：本季事件交給日報輪流報（DailyWorldNews）
+        this._dailyNews = { ...this._dailyNews, worldNews: storeSeasonWorldNews(done.report) };
         this._emit(GAME_SESSION_EVENTS.WorldSeasonReport, done.report);
     }
 
