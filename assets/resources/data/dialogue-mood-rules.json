@@ -469,6 +469,118 @@
           "mood": "pride"
         }
       ]
+    },
+    {
+      "contexts": [
+        "academy-outing-spring",
+        "academy-outing-summer",
+        "academy-outing-winter",
+        "academy-outing-river",
+        "academy-outing-market",
+        "academy-outing-hill",
+        "academy-mood-excellent",
+        "academy-season-study-circle",
+        "academy-season-market-trip",
+        "academy-season-lantern-festival",
+        "academy-mentor-resonance",
+        "academy-ring-purple",
+        "academy-prayer-best",
+        "academy-graduation-a"
+      ],
+      "low": "joy",
+      "mid": "joy",
+      "high": "joy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-outing-autumn",
+        "academy-outing-temple",
+        "academy-outing-teahouse",
+        "academy-outing-garden",
+        "academy-fatigue-warn",
+        "academy-season-lamp-night",
+        "academy-season-rainy-bookhouse",
+        "academy-season-herb-shop",
+        "academy-mentor-bond-mid",
+        "academy-ring-white",
+        "academy-ring-cyan",
+        "academy-prayer-normal",
+        "academy-graduation-b"
+      ],
+      "low": "calm",
+      "mid": "calm",
+      "high": "calm",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-recuperate-done",
+        "academy-season-elder-talk",
+        "academy-mentor-bond-high",
+        "academy-prayer-good"
+      ],
+      "low": "grateful",
+      "mid": "grateful",
+      "high": "grateful",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-injured",
+        "academy-prayer-bad"
+      ],
+      "low": "wronged",
+      "mid": "wronged",
+      "high": "wronged",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-mood-low",
+        "academy-fatigue-exhausted",
+        "academy-prayer-worst",
+        "academy-midterm-miss"
+      ],
+      "low": "sorrow",
+      "mid": "sorrow",
+      "high": "sorrow",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-season-chess-match",
+        "academy-season-drill-field",
+        "academy-season-lost-purse",
+        "academy-season-debate-hall",
+        "academy-ring-gold",
+        "academy-ring-rainbow",
+        "academy-midterm-met",
+        "academy-graduation-s"
+      ],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-season-horse-trial"
+      ],
+      "low": "fear",
+      "mid": "fear",
+      "high": "fear",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-mentor-bond-low",
+        "academy-graduation-c"
+      ],
+      "low": "shy",
+      "mid": "shy",
+      "high": "shy",
+      "adjust": []
     }
   ],
   "recentEvents": {
@@ -935,6 +1047,294 @@
       "interactionType": "other",
       "scenes": [
         "lobby",
+        "court"
+      ]
+    },
+    "academy-outing-spring": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-summer": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-autumn": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-winter": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-river": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-market": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-temple": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-hill": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-teahouse": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-outing-garden": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-recuperate-done": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-injured": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mood-low": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mood-excellent": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-fatigue-warn": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-fatigue-exhausted": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-season-study-circle": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-chess-match": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-drill-field": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-lamp-night": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-market-trip": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-elder-talk": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-rainy-bookhouse": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-horse-trial": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-lost-purse": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-debate-hall": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-lantern-festival": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-herb-shop": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-mentor-bond-low": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mentor-bond-mid": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mentor-bond-high": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-mentor-resonance": {
+      "interactionType": "praised",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-ring-white": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-cyan": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-purple": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-gold": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-ring-rainbow": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-prayer-best": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-good": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-normal": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-bad": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-prayer-worst": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-midterm-met": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-midterm-miss": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-s": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-a": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-b": {
+      "interactionType": "farewell",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-graduation-c": {
+      "interactionType": "farewell",
+      "scenes": [
         "court"
       ]
     }
