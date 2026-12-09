@@ -25,5 +25,15 @@
   "life.grocery.item.oil": "Oil",
   "life.grocery.item.soybean": "Soybeans",
   "life.wallet.silver": "Silver",
-  "life.wallet.gold": "Gold"
+  "life.wallet.gold": "Gold",
+  "life.grocery.item.rice": "Rice",
+  "life.grocery.item.tea_leaf": "Tea leaves",
+  "life.grocery.item.chili": "Chili",
+  "life.grocery.item.dried_fish": "Dried fish",
+  "life.grocery.item.bamboo_shoot": "Bamboo shoots",
+  "life.grocery.item.watermelon": "Watermelon",
+  "life.grocery.item.lotus_root": "Lotus root",
+  "life.grocery.item.winter_melon": "Winter melon",
+  "life.grocery.tag.special": "Sale",
+  "life.grocery.msg.out_of_stock": "Not on the shelf today."
 }

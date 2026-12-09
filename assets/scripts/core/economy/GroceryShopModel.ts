@@ -25,6 +25,8 @@ export interface GroceryItemDef {
     readonly nameKey: string;
     readonly kind: 'grocery' | 'ingredient';
     readonly basePrice: number;
+    /** 季節限定：0 春、1 夏、2 秋、3 冬；未填表示進入常備輪替池 */
+    readonly seasons?: readonly number[];
 }
 
 export interface GroceryShopConfig {
@@ -34,6 +36,10 @@ export interface GroceryShopConfig {
     readonly items: readonly GroceryItemDef[];
     /** 作品賣價基準（依品質） */
     readonly workBasePrice: Readonly<Record<string, number>>;
+    /** 每季進貨：輪替池每季隨機上架 min～max 樣；未填則全部品項常駐（舊行為） */
+    readonly rotation?: { readonly min: number; readonly max: number };
+    /** 節慶特價：節慶當天從當季貨中抽 min～max 樣，價格乘 rate */
+    readonly festivalSale?: { readonly rate: number; readonly min: number; readonly max: number };
 }
 
 /** 存檔欄位：上一季價格與市場紀錄（成交即一筆，settledAt＝季序）。 */
@@ -49,7 +55,7 @@ export interface GroceryWalletPort {
     credit(currency: string, amount: number): void;
 }
 
-export type GroceryRefuseReason = 'bad-count' | 'unknown-item' | 'insufficient' | 'heirloom' | 'bad-config' | 'unknown-quality';
+export type GroceryRefuseReason = 'bad-count' | 'unknown-item' | 'insufficient' | 'heirloom' | 'bad-config' | 'unknown-quality' | 'out-of-stock';
 
 export interface GroceryQuote {
     readonly price: number;
@@ -98,13 +104,29 @@ export function parseGroceryShopConfig(raw: unknown): GroceryShopConfig {
         if (typeof it.itemId !== 'string' || !it.itemId || ids.has(it.itemId)) throw new Error('grocery-shop: itemId 缺漏或重複');
         if (!Number.isInteger(it.basePrice) || it.basePrice <= 0) throw new Error(`grocery-shop: ${it.itemId} basePrice 需為正整數`);
         if (it.kind !== 'grocery' && it.kind !== 'ingredient') throw new Error(`grocery-shop: ${it.itemId} kind 不合法`);
+        if (it.seasons !== undefined && (!Array.isArray(it.seasons) || it.seasons.some((x: unknown) => !Number.isInteger(x) || (x as number) < 0 || (x as number) > 3))) {
+            throw new Error(`grocery-shop: ${it.itemId} seasons 需為 0～3 的整數陣列`);
+        }
         ids.add(it.itemId);
+    }
+    let rotation: GroceryShopConfig['rotation'];
+    if (r.rotation !== undefined) {
+        const { min, max } = r.rotation ?? {};
+        if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) throw new Error('grocery-shop: rotation 需 1 ≤ min ≤ max');
+        rotation = { min, max };
+    }
+    let festivalSale: GroceryShopConfig['festivalSale'];
+    if (r.festivalSale !== undefined) {
+        const { rate, min, max } = r.festivalSale ?? {};
+        if (typeof rate !== 'number' || !(rate > 0 && rate <= 1)) throw new Error('grocery-shop: festivalSale.rate 需在 (0,1]');
+        if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) throw new Error('grocery-shop: festivalSale 需 1 ≤ min ≤ max');
+        festivalSale = { rate, min, max };
     }
     const wp = r.workBasePrice ?? {};
     for (const q of ['rough', 'good', 'fine', 'heirloom']) {
         if (!Number.isInteger(wp[q]) || wp[q] <= 0) throw new Error(`grocery-shop: workBasePrice.${q} 需為正整數`);
     }
-    return { schema: 'grocery-shop.v1', window: r.window, items: r.items, workBasePrice: wp };
+    return { schema: 'grocery-shop.v1', window: r.window, items: r.items, workBasePrice: wp, rotation, festivalSale };
 }
 
 export function findGroceryItem(cfg: GroceryShopConfig, itemId: string): GroceryItemDef | undefined {
@@ -134,17 +156,25 @@ function appendLog(save: GroceryMarketSave, entry: Omit<MarketListing, 'id'>): {
 export function buyGrocery(input: {
     cfg: GroceryShopConfig; seasonCfg: SeasonalPriceConfig; wallet: GroceryWalletPort;
     save: GroceryMarketSave; itemId: string; count: number; season: number;
+    /** 當季上架品項；未傳表示不檢查上架（舊行為） */
+    inStock?: readonly string[];
+    /** 節慶特價品項與折扣率（rate 1＝不打折） */
+    specialItemIds?: readonly string[];
+    specialRate?: number;
 }): GroceryTradeResult | GroceryTradeFailure {
     if (!Number.isInteger(input.count) || input.count <= 0) return bad('bad-count');
     const item = findGroceryItem(input.cfg, input.itemId);
     if (!item) return bad('unknown-item');
+    if (input.inStock && !input.inStock.includes(item.itemId)) return bad('out-of-stock');
     const quote = quoteSeasonal(item.itemId, item.basePrice, input.season, input.save, input.seasonCfg, input.cfg);
-    const amount = quote.price * input.count;
+    const onSale = !!input.specialItemIds?.includes(item.itemId) && (input.specialRate ?? 1) < 1;
+    const unit = onSale ? Math.max(1, Math.round(quote.price * (input.specialRate as number))) : quote.price;
+    const amount = unit * input.count;
     if (input.wallet.balance(GROCERY_CURRENCY) < amount) return bad('insufficient');
     if (!input.wallet.spend(GROCERY_CURRENCY, amount)) return bad('insufficient');
     const appended = appendLog(input.save, {
         sellerId: GROCERY_SHOP_SOURCE, buyerId: GROCERY_PLAYER_ID, itemId: item.itemId, count: input.count,
-        unitPriceGold: quote.price, createdSeason: input.season, settledAt: input.season,
+        unitPriceGold: unit, createdSeason: input.season, settledAt: input.season,
     });
     const save: GroceryMarketSave = { prevPrice: { ...input.save.prevPrice, [item.itemId]: quote.price }, ...appended };
     return { ok: true, save, amount, itemId: item.itemId, count: input.count };

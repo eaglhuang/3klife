@@ -25,5 +25,15 @@
   "life.grocery.item.oil": "油",
   "life.grocery.item.soybean": "黃豆",
   "life.wallet.silver": "銀兩",
-  "life.wallet.gold": "黃金"
+  "life.wallet.gold": "黃金",
+  "life.grocery.item.rice": "米",
+  "life.grocery.item.tea_leaf": "茶葉",
+  "life.grocery.item.chili": "辣椒",
+  "life.grocery.item.dried_fish": "魚乾",
+  "life.grocery.item.bamboo_shoot": "竹筍",
+  "life.grocery.item.watermelon": "西瓜",
+  "life.grocery.item.lotus_root": "蓮藕",
+  "life.grocery.item.winter_melon": "冬瓜",
+  "life.grocery.tag.special": "特價",
+  "life.grocery.msg.out_of_stock": "今天沒有這樣貨。"
 }

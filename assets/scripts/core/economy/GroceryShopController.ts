@@ -12,6 +12,7 @@ import {
     findGroceryItem,
 } from './GroceryShopModel';
 import type { SeasonalPriceConfig } from './SeasonalPriceDrift';
+import { festivalSpecials, stockForSeason, type FestivalHit } from './GroceryStock';
 
 export interface GroceryWorkView {
     readonly uid: string;
@@ -32,14 +33,16 @@ export interface GroceryShopDeps {
     /** 從帳本移除作品；傳家寶或不存在回 false */
     readonly removeWork: (uid: string) => boolean;
     readonly works: () => readonly GroceryWorkView[];
+    /** 今天的節慶（無則回 null）；只影響特價，不影響進貨 */
+    readonly festival?: () => FestivalHit | null;
 }
 
-export interface GroceryBuyRow { readonly itemId: string; readonly nameKey: string; readonly price: number; readonly arrow: string }
+export interface GroceryBuyRow { readonly itemId: string; readonly nameKey: string; readonly price: number; readonly arrow: string; readonly special: boolean }
 export interface GroceryWorkRow { readonly uid: string; readonly recipeId: string; readonly quality: string; readonly price: number; readonly arrow: string; readonly sellable: boolean }
 
 export type GroceryShopOutcome =
     | { readonly ok: true; readonly amount: number }
-    | { readonly ok: false; readonly reason: 'bad-count' | 'unknown-item' | 'insufficient' | 'heirloom' | 'bad-config' | 'unknown-quality' | 'grant-failed' | 'work-missing' };
+    | { readonly ok: false; readonly reason: 'bad-count' | 'unknown-item' | 'insufficient' | 'heirloom' | 'bad-config' | 'unknown-quality' | 'grant-failed' | 'work-missing' | 'out-of-stock' };
 
 export const GROCERY_PRACTICE_SKILL_ID = 'tofu';
 
@@ -48,12 +51,23 @@ export class GroceryShopController {
 
     public get silver(): number { return this._d.wallet.balance(GROCERY_CURRENCY); }
 
+    /** 今日上架與節慶特價（由季節與節慶即時算出，不存檔）。 */
+    private _shelf(): { stock: string[]; specials: string[]; rate: number } {
+        const season = this._d.season();
+        const stock = stockForSeason(this._d.cfg, season);
+        const sp = festivalSpecials(this._d.cfg, stock, this._d.festival?.() ?? null);
+        return { stock, specials: [...sp.itemIds], rate: sp.rate };
+    }
+
     public buyRows(): GroceryBuyRow[] {
         const save = this._d.getSave();
         const season = this._d.season();
-        return this._d.cfg.items.map((item) => {
+        const shelf = this._shelf();
+        return this._d.cfg.items.filter((item) => shelf.stock.includes(item.itemId)).map((item) => {
             const q = quoteSeasonal(item.itemId, item.basePrice, season, save, this._d.seasonCfg, this._d.cfg);
-            return { itemId: item.itemId, nameKey: item.nameKey, price: q.price, arrow: q.arrow };
+            const special = shelf.specials.includes(item.itemId) && shelf.rate < 1;
+            const price = special ? Math.max(1, Math.round(q.price * shelf.rate)) : q.price;
+            return { itemId: item.itemId, nameKey: item.nameKey, price, arrow: q.arrow, special };
         });
     }
 
@@ -72,9 +86,11 @@ export class GroceryShopController {
     /** 買入：先扣銀兩，等入庫確認成功才寫市場紀錄；入庫失敗或拋錯就把銀兩退回，不會扣了錢卻沒拿到東西 */
     public async buy(itemId: string, count: number): Promise<GroceryShopOutcome> {
         if (!findGroceryItem(this._d.cfg, itemId)) return { ok: false, reason: 'unknown-item' };
+        const shelf = this._shelf();
         const r = buyGrocery({
             cfg: this._d.cfg, seasonCfg: this._d.seasonCfg, wallet: this._d.wallet,
             save: this._d.getSave(), itemId, count, season: this._d.season(),
+            inStock: shelf.stock, specialItemIds: shelf.specials, specialRate: shelf.rate,
         });
         if (!r.ok) return { ok: false, reason: r.reason };
         let granted = false;

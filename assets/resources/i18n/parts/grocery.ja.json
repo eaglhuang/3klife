@@ -25,5 +25,15 @@
   "life.grocery.item.oil": "油",
   "life.grocery.item.soybean": "大豆",
   "life.wallet.silver": "銀",
-  "life.wallet.gold": "金"
+  "life.wallet.gold": "金",
+  "life.grocery.item.rice": "米",
+  "life.grocery.item.tea_leaf": "茶葉",
+  "life.grocery.item.chili": "唐辛子",
+  "life.grocery.item.dried_fish": "干し魚",
+  "life.grocery.item.bamboo_shoot": "筍",
+  "life.grocery.item.watermelon": "スイカ",
+  "life.grocery.item.lotus_root": "レンコン",
+  "life.grocery.item.winter_melon": "冬瓜",
+  "life.grocery.tag.special": "特価",
+  "life.grocery.msg.out_of_stock": "今日は置いていません。"
 }

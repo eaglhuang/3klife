@@ -30,7 +30,8 @@ interface Harness {
     controller: GroceryShopController;
 }
 
-function harness(silver: number, works: GroceryWorkView[] = []): Harness {
+/** rotated=false 時品項全部常駐（舊行為），購買類測試不受季節上架影響；rotated=true 才啟用每季進貨。 */
+function harness(silver: number, works: GroceryWorkView[] = [], rotated = false): Harness {
     const h: Harness = {
         silver, save: EMPTY_GROCERY_MARKET, grants: [], removed: [], saves: 0,
         grantOk: true, removeOk: true, works, controller: null as unknown as GroceryShopController,
@@ -41,7 +42,7 @@ function harness(silver: number, works: GroceryWorkView[] = []): Harness {
         credit: (c, amount) => { if (c === 'silver') h.silver += amount; },
     };
     h.controller = new GroceryShopController({
-        cfg, seasonCfg, wallet, season: () => 8,
+        cfg: rotated ? cfg : { ...cfg, rotation: undefined }, seasonCfg, wallet, season: () => 8,
         getSave: () => h.save,
         setSave: (s) => { h.save = s; h.saves++; },
         grantItem: (itemId, count) => { h.grants.push({ itemId, count }); return h.grantOk; },
@@ -134,8 +135,10 @@ export function createGroceryShopControllerSuite(): TestSuite {
         const h = harness(0, [
             { uid: 'w_a', recipeId: 'r_tea', quality: 'good', heirloom: false },
             { uid: 'w_b', recipeId: 'r_tea', quality: 'heirloom', heirloom: true },
-        ]);
-        assert.equals(cfg.items.length, h.controller.buyRows().length);
+        ], true);
+        // 雜貨鋪每季只上架部分品項：輪替 3～5 樣＋當季限定 1 樣
+        const n = h.controller.buyRows().length;
+        assert.isTrue(n >= 4 && n <= 6);
         const rows = h.controller.sellRows();
         assert.equals(2, rows.length);
         assert.isTrue(rows[0].sellable);
@@ -169,7 +172,7 @@ export function createGroceryShopControllerSuite(): TestSuite {
     suite.test('買入：入庫拋錯就退回銀兩，不寫市場紀錄', async () => {
         const h = harness(100);
         const throwing = new GroceryShopController({
-            cfg, seasonCfg, wallet: { balance: () => h.silver, spend: (_c, a) => { h.silver -= a; return true; }, credit: (_c, a) => { h.silver += a; } },
+            cfg: { ...cfg, rotation: undefined }, seasonCfg, wallet: { balance: () => h.silver, spend: (_c, a) => { h.silver -= a; return true; }, credit: (_c, a) => { h.silver += a; } },
             season: () => 8, getSave: () => h.save, setSave: (s) => { h.save = s; h.saves++; },
             grantItem: async () => { throw new Error('bag'); }, removeWork: () => true, works: () => [],
         });

@@ -68,6 +68,7 @@ import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
+import { festivalToday } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
@@ -1038,6 +1039,7 @@ export class LifeProtoScene extends Component {
             grantItem: async (itemId, count) => !isApiFail(await svc.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' })),
             removeWork: (uid) => svc.lifeWorks.removeWork(uid),
             works: () => svc.lifeWorks.allWorks().map((w) => ({ uid: w.uid, recipeId: w.recipeId, quality: w.quality, heirloom: w.heirloom })),
+            festival: () => festivalToday(new Date()),
         });
         GroceryShopPanel.open(this.node, {
             t: this.t,

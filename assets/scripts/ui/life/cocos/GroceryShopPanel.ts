@@ -150,7 +150,7 @@ export class GroceryShopPanel extends Component {
         const rows: GroceryBuyRow[] = this.deps.controller.buyRows();
         rows.forEach((r, i) => {
             const row = this.rowAt(i);
-            row.name.string = t(r.nameKey);
+            row.name.string = r.special ? `${t(r.nameKey)}  【${t('life.grocery.tag.special')}】` : t(r.nameKey);
             row.info.string = `${r.price} ${r.arrow}`;
             row.btnLabel.string = t('life.grocery.buy_btn');
             setBoxColor(row.btn, C_BTN);
@@ -188,7 +188,8 @@ export class GroceryShopPanel extends Component {
         } else {
             const key = r.reason === 'insufficient' ? 'life.grocery.msg.insufficient'
                 : r.reason === 'grant-failed' ? 'life.grocery.msg.bag_full'
-                    : r.reason === 'heirloom' ? 'life.grocery.msg.heirloom' : 'life.grocery.msg.failed';
+                    : r.reason === 'out-of-stock' ? 'life.grocery.msg.out_of_stock'
+                        : r.reason === 'heirloom' ? 'life.grocery.msg.heirloom' : 'life.grocery.msg.failed';
             this.msg.string = t(key);
         }
         this.refresh();
