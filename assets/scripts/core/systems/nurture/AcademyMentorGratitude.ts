@@ -101,7 +101,7 @@ export function readMentorGratitude(raw: unknown): AcademyMentorGratitudeState |
         entries.push({ mentorId: e.mentorId, bond: cleanBond(e.bond), counted: cleanBond(e.counted) });
     }
     const config = ACADEMY_MENTOR_GRATITUDE_CONFIG;
-    const bonusPct = typeof r.bonusPct === 'number' && Number.isFinite(r.bonusPct)
+    const rawBonus = typeof r.bonusPct === 'number' && Number.isFinite(r.bonusPct)
         ? Math.max(0, Math.min(config.bonusCapPct, Math.floor(r.bonusPct)))
         : 0;
     const totalPoints = typeof r.totalPoints === 'number' && Number.isFinite(r.totalPoints)
@@ -111,5 +111,9 @@ export function readMentorGratitude(raw: unknown): AcademyMentorGratitudeState |
     const level = typeof r.level === 'number' && Number.isFinite(r.level)
         ? Math.max(0, Math.min(maxLevel, Math.floor(r.level)))
         : 0;
+    // 加成不得高於該等級在設定裡的加成（被改過的存檔不能 0 級卻帶加成）
+    const levelRule = config.levels.find((rule) => rule.level === level);
+    const levelBonus = levelRule ? Math.min(config.bonusCapPct, levelRule.bonusPct) : 0;
+    const bonusPct = Math.min(rawBonus, levelBonus);
     return { level, totalPoints, bonusPct, entries };
 }

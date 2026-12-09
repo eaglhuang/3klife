@@ -13,7 +13,7 @@ import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
     DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
     fxSpecFor, hitStopSecFor, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, sampleAttackLunge, sampleRing, sampleShake, shakeEnvelope,
-    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake,
+    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake, valueScalePunchTargets,
     type BattleJuiceConfig, type EaseName, type RingSample,
 } from '../assets/scripts/battle/shared/BattleJuice';
 
@@ -163,6 +163,21 @@ export function createBattleJuiceSuite(): TestSuite {
         off.floatPop.enabled = false;
         const z = floatOffset('crit', off);
         assert.isTrue(z.x === 0 && z.y === 0);
+    });
+
+    suite.test('跳字偏移：重擊用一般偏移，不套暴擊偏移', () => {
+        const n = floatOffset('normal'), h = floatOffset('heavy'), c = floatOffset('crit');
+        assert.isTrue(h.x === n.x && h.y === n.y, `重擊偏移應等於一般：heavy=(${h.x},${h.y}) normal=(${n.x},${n.y})`);
+        assert.isTrue(c.x > n.x && c.y > n.y, '暴擊仍偏得比一般遠');
+    });
+
+    suite.test('受擊數字縮放目標：以基準算脹縮與回位，重複計算不累積', () => {
+        const base = { x: 2, y: 3, z: 1 };
+        const t = valueScalePunchTargets(base);
+        assert.isTrue(near(t.inScale.x, 2.3) && near(t.inScale.y, 2.7) && near(t.inScale.z, 1.15));
+        assert.isTrue(t.outScale.x === 2 && t.outScale.y === 3 && t.outScale.z === 1);
+        const t2 = valueScalePunchTargets(base);
+        assert.isTrue(near(t2.inScale.x, t.inScale.x) && near(t2.outScale.y, t.outScale.y));
     });
 
     suite.test('擊退倍率：關閉為 1、開啟用 ratioMul', () => {

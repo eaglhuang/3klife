@@ -85,6 +85,8 @@ import {
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
     ACADEMY_TOTAL_TURNS,
+    academyStatTotal,
+    clampAcademyStats,
     AcademyActionPayload,
     AcademyControlMode,
     AcademyId,
@@ -142,25 +144,8 @@ export interface AcademyAdmission {
     hintTacticIds?: readonly string[];
 }
 
-export function academyStatTotal(stats: AcademyStats): number {
-    let total = 0;
-    for (const key of ACADEMY_STAT_KEYS) total += stats[key];
-    return total;
-}
-
-/** 五維硬天花板：單項 ≤500、總量 ≤2000（超出時從最後一項往前扣） */
-export function clampAcademyStats(stats: AcademyStats): AcademyStats {
-    const out = { ...stats };
-    for (const key of ACADEMY_STAT_KEYS) out[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(out[key])));
-    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
-    for (let i = ACADEMY_STAT_KEYS.length - 1; i >= 0 && excess > 0; i--) {
-        const key = ACADEMY_STAT_KEYS[i];
-        const cut = Math.min(out[key], excess);
-        out[key] -= cut;
-        excess -= cut;
-    }
-    return out;
-}
+// 夾限函式搬到 AcademyTypes（避免與祈禱模組循環引用），這裡轉出給舊呼叫端
+export { academyStatTotal, clampAcademyStats };
 
 /** 把成長加到單項上，受單項與總量上限約束；回傳實際加到的點數 */
 export function addAcademyStatCapped(stats: AcademyStats, key: AcademyStatKey, delta: number): number {
@@ -204,6 +189,7 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         learnedTraits: [],
         gimmickStatePayload: gimmick ? gimmick.initGimmickState(seed) : {},
         chronicles: [],
+        courseResidentBonds: {},
         pendingInterrupt: null,
         interruptOptions: [],
         midtermPolicy: null,
@@ -410,7 +396,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         injuredNow = rollTrainSprain(state, action.targetStat);
         tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
-        applyOutingOrRecuperate(state, action.actionType, rng);
+        applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
@@ -544,7 +530,7 @@ export function academyNegativeStatuses(state: Readonly<AcademyStateSnapshot>): 
 }
 
 /** 出遊／療養：數值由 AcademyOutingRecuperate 判定，精力與心情夾限在這裡做（G15） */
-function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecuperateAction, rng: IDeterministicRng): void {
+function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecuperateAction, rng: IDeterministicRng, placeId?: string): void {
     const base = { outingUsedSeasons: normalizeOutingUsedSeasons(state.outingUsedSeasons), negativeStatuses: academyNegativeStatuses(state) };
     let result;
     try {
@@ -563,7 +549,7 @@ function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecupe
     if (kind === 'OUTING') {
         // 出遊事件依季節從 academy-outing-events.json 抽（確定性種子：根種子鍵＋回合）；數值改採事件本身的範圍
         const rootKey = state.inheritSeedHex ?? `${state.clanUuid}|${state.childId}|${state.academyId}`;
-        const pick = pickAcademyOutingEvent(rootKey, state.currentTurn, seasonIndexOf(state.currentTurn));
+        const pick = pickAcademyOutingEvent(rootKey, state.currentTurn, seasonIndexOf(state.currentTurn), placeId);
         energyGain = pick.energyGain;
         moodDelta = pick.moodDelta;
         eventRecord = { turn: state.currentTurn, titleKey: pick.titleKey, lineKey: pick.lineKey, placeKey: pick.placeKey };
@@ -968,12 +954,22 @@ function resolveDefaultPrimaryStat(academyId: AcademyId): AcademyStatKey {
     return best;
 }
 
+/**
+ * 期中是否未達標（唯一判斷來源）：優先讀快照 midtermMissed；
+ * 舊存檔沒有此旗標時，改看編年紀錄有沒有「期中未達標」一筆（舊版同樣會寫這筆紀錄）。
+ * 以前用「第 12 回合先祖傳承沒觸發」當期中未達標，兩邊會互相矛盾，已統一。
+ */
+export function isAcademyMidtermMissed(state: Readonly<AcademyStateSnapshot>): boolean {
+    if (typeof state.midtermMissed === 'boolean') return state.midtermMissed;
+    return (state.chronicles ?? []).some((c) => c.title === '期中未達標');
+}
+
 function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: 12 | 24, rng: IDeterministicRng): void {
     const legacy = state.legacySupport;
     if (!legacy || legacy.weightedBlueStars === undefined) return;
     const history = state.ancestralInheritHistory ?? [];
     if (history.some((r) => r.turn === turn)) return;
-    const missedMidterm = turn === 24 && history.some((r) => r.turn === 12 && !r.triggered);
+    const missedMidterm = turn === 24 && isAcademyMidtermMissed(state);
     const targetStat = legacy.primaryStat ?? resolveDefaultPrimaryStat(state.academyId);
     const record = rollAncestralInheritEvent({
         turn,

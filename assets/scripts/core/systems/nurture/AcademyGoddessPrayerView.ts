@@ -8,7 +8,7 @@
  *
  * 接點（由呼叫端負責，本檔不接）：FlowView／Controller 取得結果後呼叫 buildAcademyGoddessPrayerView。
  */
-import { ACADEMY_STAT_KEYS, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyStatKey } from './AcademyTypes';
 import {
     ACADEMY_GODDESS_PRAYER_CONFIG as DEFAULT_CFG,
     type AcademyGoddessPrayerConfig,
@@ -16,6 +16,7 @@ import {
     type AcademyPrayerAchievement,
     type AcademyPrayerMentor,
     type AcademyPrayerStatResult,
+    prayerCreditedStats,
 } from './AcademyGoddessPrayer';
 import {
     ACADEMY_GRADE_SCORE_MIN,
@@ -219,11 +220,13 @@ export interface AcademyGoddessPrayerView {
     /** 第 7 格 */
     readonly badges: readonly AcademyPrayerBadgeView[];
     readonly talentProgressPct: number | null;
-    /** 第 8 格：修業後／祈禱／現值 */
-    readonly settleRows: readonly { readonly statKey: AcademyStatKey; readonly labelKey: string; readonly before: number; readonly gain: number; readonly after: number }[];
+    /** 第 8 格：修業後／祈禱／現值。各維入帳列：after 為實際入帳值（含小成就全維加成、總量夾限後），clipped 為被夾掉的量（總量 2000 夾限） */
+    readonly settleRows: readonly { readonly statKey: AcademyStatKey; readonly labelKey: string; readonly before: number; readonly gain: number; readonly after: number; readonly clipped: number }[];
     readonly totalBefore: number;
     readonly totalGain: number;
     readonly totalAfter: number;
+    /** 被總量夾限夾掉的合計（0 表示沒夾）；畫面可顯示「總量上限扣除」 */
+    readonly clippedTotal: number;
     readonly overflowTotal: number;
     readonly overflowPoints: number;
     readonly grade: AcademyPrayerGradePreview;
@@ -329,17 +332,20 @@ export function buildAcademyGoddessPrayerView(result: AcademyGoddessPrayerResult
         return { id, labelKey: `ui.academy.prayer.achv.${id}`, unlocked, crossPasses };
     });
 
+    // 入帳值：各維「後」與合計都以實際入帳為準（含小成就全維加成與總量夾限），夾掉的量另列
+    const creditedStats = prayerCreditedStats(result, cfg);
+    const allBonus = result.achievements.reduce((sum, a) => sum + (a.reward.allStatBonus ?? 0), 0);
     const settleRows = rows.map((r) => ({
-        statKey: r.stat, labelKey: ACADEMY_PRAYER_STAT_LABEL_KEYS[r.stat], before: r.before, gain: r.applied, after: r.after,
+        statKey: r.stat, labelKey: ACADEMY_PRAYER_STAT_LABEL_KEYS[r.stat], before: r.before,
+        gain: creditedStats[r.stat] - r.before, after: creditedStats[r.stat],
+        clipped: Math.max(0, Math.min(cfg.statCap, Math.floor(result.statsAfter[r.stat] + allBonus)) - creditedStats[r.stat]),
     }));
     const totalBefore = rows.reduce((s, r) => s + r.before, 0);
-    const totalAfter = rows.reduce((s, r) => s + r.after, 0);
+    const totalAfter = settleRows.reduce((s, r) => s + r.after, 0);
+    const clippedTotal = settleRows.reduce((s, r) => s + r.clipped, 0);
 
     const midtermPenalty = Math.max(0, options.deduction ?? midtermMissRatingDeduction(options.midtermMissed));
-    // 評級用「入帳後」五維：五星連鎖的全維加成與 applyGoddessPrayerToSnapshot 同樣補到上限為止
-    const allBonus = result.achievements.reduce((sum, x) => sum + (x.reward.allStatBonus ?? 0), 0);
-    const creditedStats = {} as AcademyStats;
-    for (const k of ACADEMY_STAT_KEYS) creditedStats[k] = Math.min(cfg.statCap, result.statsAfter[k] + allBonus);
+    // 評級同樣用上面的入帳後五維（與 applyGoddessPrayerToSnapshot 共用 prayerCreditedStats）
     const scoreAfter = academyRatingScore(creditedStats, midtermPenalty);
     const gradeAfter = academyGradeOf(creditedStats, midtermPenalty);
     const nextGrade: Exclude<AcademyGrade, 'C'> | null = gradeAfter === 'S' ? null : gradeAfter === 'A' ? 'S' : gradeAfter === 'B' ? 'A' : 'B';
@@ -368,8 +374,9 @@ export function buildAcademyGoddessPrayerView(result: AcademyGoddessPrayerResult
         talentProgressPct: options.talentProgressPct ?? null,
         settleRows,
         totalBefore,
-        totalGain: result.totalApplied,
+        totalGain: totalAfter - totalBefore,
         totalAfter,
+        clippedTotal,
         overflowTotal: result.overflowTotal,
         overflowPoints: result.overflowPoints,
         grade: {

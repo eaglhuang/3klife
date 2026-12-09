@@ -204,7 +204,10 @@ export function academyCourseRoster(state: Readonly<AcademyStateSnapshot>): Acad
         const specialty = isStat(m.specialty) ? m.specialty : isStat(listed) ? listed : CATEGORY_SPECIALTY[String(m.category)] ?? 'int';
         return { id, name: typeof m.name === 'string' ? m.name : id, bond: clampBond(m.bond), specialty, rarity: academyMentorRarityOf(m.rarity), resident: false };
     });
-    if (raw.length > 0 && state.academyId === AcademyId.YINGCHUAN) {
+    // 舊存檔（駐院名師上線前存的、進行到一半）沒有 courseResidentBonds：不補駐院名師，進度與站位維持原樣。
+    // 新局由 createAcademySnapshot 寫入空的 courseResidentBonds，第 1 回合缺值也視為新局。
+    const legacyMidRun = state.courseResidentBonds === undefined && state.currentTurn > 1;
+    if (raw.length > 0 && !legacyMidRun && state.academyId === AcademyId.YINGCHUAN) {
         const cfg = ACADEMY_COURSE_CONFIG;
         const addResident = (def: AcademyResidentMentorDef): void => {
             roster.push({

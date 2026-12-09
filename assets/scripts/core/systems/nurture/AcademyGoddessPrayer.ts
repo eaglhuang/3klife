@@ -14,7 +14,7 @@
  * 全部函式為純函式，不修改傳入物件。Unity 對照：像一個無狀態的 static 計算類 + ScriptableObject 設定表。
  */
 import prayerJson from '../../../../resources/data/academy-goddess-prayer.json';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_STAT_TOTAL_CAP, academyStatTotal, clampAcademyStats, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
 import { earnPoints, readAcademyPoints } from './AcademySkillPointLedger';
 
 /** 設定表型別（對應 academy-goddess-prayer.json） */
@@ -304,6 +304,39 @@ export function hasGoddessPrayerFor(snapshot: Pick<AcademyStateSnapshot, 'goddes
 }
 
 /**
+ * 祈禱入帳後的五維：statsAfter 加小成就全維加成，單維補到 500 為止，總量再夾到 2000。
+ * 總量夾限的保護規則（12/10 審查）：祈禱是純加成，縮減不得讓任何維度低於祈禱前（perStat.before）；
+ * 每次從「本次增量最大」的維度扣 1 點（同量時 ACADEMY_STAT_KEYS 靠後者先扣），直到總量 ≤ 2000。
+ * 若連全部增量都扣光仍超標（祈禱前就已超過 2000 的壞檔），才退回 clampAcademyStats 的由後往前扣。
+ * 被夾掉的量暫不換學識點（設計裁決待定）。入帳與祈禱畫面共用這一份，結業評級才不會吃到超過上限的五維。
+ */
+export function prayerCreditedStats(
+    result: Pick<AcademyGoddessPrayerResult, 'statsAfter' | 'achievements' | 'perStat'>,
+    cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
+): AcademyStats {
+    const allBonus = result.achievements.reduce((s, x) => s + (x.reward.allStatBonus ?? 0), 0);
+    const out = {} as AcademyStats;
+    const floor = {} as AcademyStats;
+    for (const k of ACADEMY_STAT_KEYS) {
+        out[k] = Math.max(0, Math.min(cfg.statCap, Math.floor(result.statsAfter[k] + allBonus)));
+        floor[k] = Math.min(out[k], Math.max(0, Math.floor(result.perStat[k].before)));
+    }
+    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
+    while (excess > 0) {
+        let pick: AcademyStatKey | null = null;
+        let best = 0;
+        for (const k of ACADEMY_STAT_KEYS) {
+            const gain = out[k] - floor[k];
+            if (gain > 0 && gain >= best) { best = gain; pick = k; }
+        }
+        if (pick === null) break;
+        out[pick] -= 1;
+        excess -= 1;
+    }
+    return clampAcademyStats(out);
+}
+
+/**
  * 把結果寫進快照（回傳新物件）：五維改為祈禱後值、小成就的全維加成（補到上限為止）、
  * 溢出學識點入帳、結果存進 goddessPrayer。同一學年已存過就原樣回傳，不重複領。
  * 小成就的羈絆／稱號／彩圈加成／心情維持由呼叫端依 achievements 套用。
@@ -314,9 +347,7 @@ export function applyGoddessPrayerToSnapshot(
     cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
 ): AcademyStateSnapshot {
     if (hasGoddessPrayerFor(snapshot, result.year)) return snapshot;
-    const allBonus = result.achievements.reduce((s, x) => s + (x.reward.allStatBonus ?? 0), 0);
-    const stats = {} as AcademyStats;
-    for (const k of ACADEMY_STAT_KEYS) stats[k] = Math.min(cfg.statCap, result.statsAfter[k] + allBonus);
+    const stats = prayerCreditedStats(result, cfg);
     let academyPoints = snapshot.academyPoints;
     if (result.overflowPoints > 0) {
         const earned = earnPoints(readAcademyPoints(academyPoints), result.overflowPoints);
