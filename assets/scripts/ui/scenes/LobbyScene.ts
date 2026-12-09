@@ -276,9 +276,10 @@ import type { ItemListResult } from '../../shared/api/ApiCommands';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { mergeMentorCards, supportRowsAsMentorCards } from '../../core/systems/SupportCardMentorBridge';
 import { ADMISSION_TOKEN_ID } from '../../shared/item/ItemConfig';
-import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
+import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
-import { buildPoolDetailRows, checkGachaAffordable, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
 import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
 import { PORTRAIT_GALLERY_PAGE_SIZE } from '../core/PortraitGallery';
@@ -950,6 +951,9 @@ export class LobbyScene extends Component {
     private _gachaPullPending = false;
     /** 按鈕同時聽 click 與 touch-end，同一次點擊會進來兩次；短時間內只算一次（PROG-2-9117） */
     private _lastGachaTapMs = 0;
+    /** 抽卡確認（名將池、紅顏池）：第一次按只顯示扣款內容，短時間內再按同一顆才真的抽 */
+    private _gachaConfirmKey: string | null = null;
+    private _gachaConfirmAt = 0;
     private _ready = false;
     /** 大廳出現後才背景掛載的面板（PROG-2-9040） */
     private _deferredMounts: LobbyMountEntry[] = [];
@@ -9499,6 +9503,19 @@ export class LobbyScene extends Component {
                 this._showToast(check.message);
                 return;
             }
+            // 名將池、紅顏池抽前確認：先顯示扣款內容，再按一次才抽（describeGachaSpend／describeRedFacePayment）
+            const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
+            if (spendText) {
+                const key = `${poolIndex}:${plan.count}`;
+                const confirmed = this._gachaConfirmKey === key && nowMs - this._gachaConfirmAt < 5000;
+                if (!confirmed) {
+                    this._gachaConfirmKey = key;
+                    this._gachaConfirmAt = nowMs;
+                    services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
+                    return;
+                }
+                this._gachaConfirmKey = null;
+            }
             if (plan.run === 'gold') await this._runGoldSummon();
             else if (plan.run === 'ticket') await this._runTicketSummon();
             else if (plan.run === 'pool') {
@@ -9509,6 +9526,24 @@ export class LobbyScene extends Component {
                 else await this._runLocalGacha(plan.count);
             }
         } finally { this._gachaPullPending = false; }
+    }
+
+    /** 抽前確認文字：紅顏池用券＋靈玉拆分；名將池用單一貨幣或拆分；其他池不需確認（回 null） */
+    private _gachaSpendText(
+        poolIndex: number,
+        drawCount: number,
+        config: GachaMainPoolConfig | null,
+        wallet: GachaWalletDto,
+    ): string | null {
+        if (poolIndex === GACHA_POOL_INDEX.redFace) {
+            const payment = pickRedFaceCurrency(drawCount, { tickets: wallet.tickets ?? 0, gems: wallet.gems ?? 0 });
+            return payment ? describeRedFacePayment(drawCount, payment) : null;
+        }
+        if (poolIndex === GACHA_POOL_INDEX.general && config) {
+            const pick = pickPullCurrency(config, drawCount, wallet);
+            return pick.ok ? describeGachaSpend(drawCount, pick) : null;
+        }
+        return null;
     }
 
     /** 「詳情 ›」：列出目前這個池的費用、持有、機率、保底（PROG-2-9117） */
