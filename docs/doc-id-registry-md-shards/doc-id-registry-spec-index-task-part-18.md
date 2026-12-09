@@ -177,24 +177,46 @@
 | `doc_task_4139` | docs/tasks/PROG-2-11167_task.md | PROG-2-11167 手機貼圖記憶體審計收斂 |
 | `doc_task_4146` | docs/tasks/PROG-2-11169_task.md | PROG-2-11169 i18n 英文溢出高風險鍵縮短 |
 | `doc_task_4151` | docs/agent-briefs/tasks/PROG/PROG-2-11171.md | [PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write） |
+| `doc_task_4179` | docs/tasks/PROG-2-11200_task.md | PROG-2-11200 轉蛋價格統一 |
 | `doc_task_4185` | docs/agent-briefs/tasks/PROG/PROG-2-11173.md | [PROG-2-11173] 轉蛋錢包與保底：移除直寫 localStorage |
-| `doc_task_4189` | docs/agent-briefs/tasks/PROG/PROG-2-11212.md | [PROG-2-11212] 戰前偵查顯示推薦槽數與槽位缺口（接線 StageLoadoutSlots） |
-| `doc_task_4266` | docs/agent-briefs/tasks/PROG/PROG-2-11274.md | [PROG-2-11274] 關卡資料填入推薦對策槽數（recommendedSlotCount） |
-| `doc_task_4267` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
-| `doc_task_4268` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
-| `doc_task_4269` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
-| `doc_task_4270` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
-| `doc_task_4271` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
-| `doc_task_4272` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
-| `doc_task_4273` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
-| `doc_task_4274` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
-| `doc_task_4275` | docs/agent-briefs/tasks/PROG/PROG-2-11044.md | [PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔 |
-| `doc_task_4276` | docs/agent-briefs/tasks/PROG/PROG-2-11047.md | [PROG-2-11047] 傳承相關存檔整體往返測試 |
-| `doc_task_4277` | docs/agent-briefs/tasks/PROG/PROG-2-11054.md | [PROG-2-11054] 傳承分區接進 PlayerSaveService |
-| `doc_task_4278` | docs/agent-briefs/tasks/PROG/PROG-2-11082.md | [PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2） |
-| `doc_task_4279` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
-| `doc_task_4280` | docs/agent-briefs/tasks/PROG/PROG-2-11152.md | PROG-2-11152 - run-cli 全量單元測試接進 CI |
-| `doc_task_4281` | docs/tasks/PROG-2-11143_task.md | PROG-2-11143 轉蛋池保底進度顯示 |
-| `doc_task_4282` | docs/tasks/PROG-2-11165_task.md | PROG-2-11165 UI 寫死清理（列表下拉、人物總覽文案） |
-| `doc_task_4283` | docs/tasks/PROG-2-11175_task.md | PROG-2-11175 存檔安全盤點補強 |
-| `doc_task_4284` | docs/tasks/PROG-2-11181_task.md | PROG-2-11181 生活技能作品草稿併入作品表 |
+| `doc_task_4190` | docs/agent-briefs/tasks/PROG/PROG-2-11122.md | [PROG-2-11122] 靜態匯入路徑守衛：防止搬檔後舊相對路徑殘留到主分支 |
+| `doc_task_4197` | docs/agent-briefs/tasks/PROG/PROG-2-11213.md | [PROG-2-11213] 刪除戰場孤兒模組（總 PM 裁決，2026-12-08） |
+| `doc_task_4222` | docs/agent-briefs/tasks/PROG/PROG-2-11218.md | [PROG-2-11218] 生活技能練習面板通用按時機模式 |
+| `doc_task_4223` | docs/agent-briefs/tasks/PROG/PROG-2-10651.md | [PROG-2-10651] 季末薪水改走府庫（12/03） |
+| `doc_task_4224` | docs/agent-briefs/tasks/PROG/PROG-2-10868.md | [PROG-2-10868] 學府培育機制提案第一批：純邏輯模組（12/06） |
+| `doc_task_4225` | docs/agent-briefs/tasks/PROG/PROG-2-11012.md | PROG-2-11012 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run） |
+| `doc_task_4226` | docs/agent-briefs/tasks/PROG/PROG-2-11013.md | PROG-2-11013 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign |
+| `doc_task_4227` | docs/agent-briefs/tasks/PROG/PROG-2-11014.md | PROG-2-11014 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry |
+| `doc_task_4228` | docs/agent-briefs/tasks/PROG/PROG-2-11024.md | PROG-2-11024 - task-lock 新增 release-reservations 批次釋放僅保留鎖（預設 dry-run，取代 PROG-2-11012） |
+| `doc_task_4229` | docs/agent-briefs/tasks/PROG/PROG-2-11025.md | PROG-2-11025 - task-lock reserve 撞號改派輸出機器可讀並提供 --no-reassign（取代 PROG-2-11013） |
+| `doc_task_4230` | docs/agent-briefs/tasks/PROG/PROG-2-11026.md | PROG-2-11026 - doc-id 配號納入其他 worktree 未提交與開啟 PR 分支的 registry（取代 PROG-2-11014） |
+| `doc_task_4231` | docs/agent-briefs/tasks/PROG/PROG-2-11044.md | [PROG-2-11044] 學府 P2 純邏輯模組接入訓練引擎與存檔 |
+| `doc_task_4232` | docs/agent-briefs/tasks/PROG/PROG-2-11047.md | [PROG-2-11047] 傳承相關存檔整體往返測試 |
+| `doc_task_4233` | docs/agent-briefs/tasks/PROG/PROG-2-11054.md | [PROG-2-11054] 傳承分區接進 PlayerSaveService |
+| `doc_task_4234` | docs/agent-briefs/tasks/PROG/PROG-2-11082.md | [PROG-2-11082] 天賦等級結構（Lv1 起、覺醒 +1、上限 Lv2） |
+| `doc_task_4235` | docs/agent-briefs/tasks/PROG/PROG-2-11138.md | PROG-2-11138 - 同步 ATM 凍結 runner 到 0.1.38 |
+| `doc_task_4236` | docs/agent-briefs/tasks/PROG/PROG-2-11152.md | PROG-2-11152 - run-cli 全量單元測試接進 CI |
+| `doc_task_4237` | docs/agent-briefs/tasks/PROG/PROG-2-11185.md | [PROG-2-11185] 武將生活檔案 226 位併入資料檔 |
+| `doc_task_4238` | docs/agent-briefs/tasks/PROG/PROG-2-11194.md | [PROG-2-11194] 大廳天下風雲榜即時看板 controller 接線 |
+| `doc_task_4239` | docs/agent-briefs/tasks/PROG/PROG-2-11195.md | [PROG-2-11195] 英雄求助煩惱池擴充至 22 件 |
+| `doc_task_4240` | docs/agent-briefs/tasks/PROG/PROG-2-11197.md | PROG-2-11197 政務事件補足為 5 件 |
+| `doc_task_4241` | docs/agent-briefs/tasks/PROG/PROG-2-11199.md | [PROG-2-11199] 生活技能台詞接進遊戲（依技能拆檔、懶載入、練習面板泡泡） |
+| `doc_task_4242` | docs/agent-briefs/tasks/PROG/PROG-2-11209.md | [PROG-2-11209] 刪除無接線的舊大廳任務與解鎖彈窗 |
+| `doc_task_4243` | docs/agent-briefs/tasks/PROG/PROG-2-11215.md | PROG-2-11215 年末頒獎後歸檔榮譽牆 |
+| `doc_task_4244` | docs/agent-briefs/tasks/PROG/PROG-2-11220.md | [PROG-2-11220] 大廳季報／日報彈窗仍可能被大廳後加節點蓋住 |
+| `doc_task_4245` | docs/agent-briefs/tasks/PROG/PROG-2-11224.md | [PROG-2-11224] 生活技能資料對齊：併入 215 位武將技能與 i18n 補名 |
+| `doc_task_4246` | docs/agent-briefs/tasks/PROG/PROG-2-11225.md | PROG-2-11225 /sync/full 白名單與 baseHash |
+| `doc_task_4247` | docs/agent-briefs/tasks/PROG/PROG-2-11226.md | PROG-2-11226 生活技能補齊第 4 階 |
+| `doc_task_4248` | docs/tasks/PROG-2-11143_task.md | PROG-2-11143 轉蛋池保底進度顯示 |
+| `doc_task_4249` | docs/tasks/PROG-2-11165_task.md | PROG-2-11165 UI 寫死清理（列表下拉、人物總覽文案） |
+| `doc_task_4250` | docs/tasks/PROG-2-11175_task.md | PROG-2-11175 存檔安全盤點補強 |
+| `doc_task_4251` | docs/tasks/PROG-2-11181_task.md | PROG-2-11181 生活技能作品草稿併入作品表 |
+| `doc_task_4252` | docs/tasks/PROG-2-11221_task.md | PROG-2-11221 生活技能台詞 zh-CN 繁體殘留偵測 |
+| `doc_task_4253` | docs/agent-briefs/tasks/PROG/PROG-2-11155.md | PROG-2-11155 - doc-id-registry pure extraction (zero behavior change) |
+| `doc_task_4254` | docs/agent-briefs/tasks/PROG/PROG-2-11156.md | PROG-2-11156 - doc-id per-entry overlay and branch migration script |
+| `doc_task_4255` | docs/agent-briefs/tasks/PROG/PROG-2-11157.md | PROG-2-11157 - doc-id registry full migration to per-entry files (do not execute yet) |
+| `doc_task_4256` | docs/agent-briefs/tasks/PROG/PROG-2-11188.md | [PROG-2-11188] 新手前 20 分鐘走查修補（一批） |
+| `doc_task_4257` | docs/agent-briefs/tasks/PROG/PROG-2-11196.md | PROG-2-11196 年初年度願望三選一接線 |
+| `doc_task_4258` | docs/agent-briefs/tasks/PROG/PROG-2-11230.md | [PROG-2-11230] 大廳武將小人情境台詞（greet／idle／happy／tired／gift_thanks） |
+| `doc_task_4259` | docs/agent-briefs/tasks/PROG/PROG-2-11231.md | PROG-2-11231 同步 409 衝突恢復 |
+| `doc_task_4260` | docs/tasks/PROG-2-11232_task.md | PROG-2-11232 生活技能 50 項數值補齊 |

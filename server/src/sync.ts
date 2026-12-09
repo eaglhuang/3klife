@@ -7,12 +7,14 @@ import {
     CompressedActionsSyncRequest,
     DeltaSyncRequest,
     FullSyncRequest,
+    PullSyncRequest,
+    PullSyncResponse,
     SyncEndpointResponse,
     SyncJsonPatch,
     SyncRequest,
     SyncResponse
 } from '../../shared/protocols';
-import { validateSyncPatchPaths } from '../schema/sync06-patch-whitelist';
+import { validateSyncFullSaveKeys, validateSyncPatchPaths, validateSyncPatchValues } from '../schema/sync06-patch-whitelist';
 import { findPiiInRecords, requireHttpsMiddleware } from './sync-security';
 import { SYNC_BODY_LIMIT, SyncRateLimiter, syncPayloadTooLargeHandler, syncRateLimitMiddleware } from './sync-limits';
 
@@ -238,6 +240,10 @@ export function registerSyncRoutes(app: Express, store: PlayerStore, options: Sy
         if (pathIssue !== null) {
             return endpointError(res, 400, pathIssue);
         }
+        const valueIssue = validateSyncPatchValues(patches);
+        if (valueIssue !== null) {
+            return endpointError(res, 400, valueIssue);
+        }
 
         let nextSnapshot: unknown;
         try {
@@ -261,15 +267,23 @@ export function registerSyncRoutes(app: Express, store: PlayerStore, options: Sy
         res.json(response);
     });
 
-    /** POST /sync/full：完整存檔覆蓋（delta 衝突時的 fallback） */
+    /**
+     * POST /sync/full：完整存檔覆蓋。
+     * 與 delta 同一套保護：baseHash 必須等於伺服器錨點（不符回 409，客戶端須重新拉取最新存檔），
+     * 頂層欄位必須在存檔白名單內。
+     */
     app.post('/sync/full', (req: Request, res: Response) => {
         const body: FullSyncRequest = req.body ?? {};
         const auth = authenticate(store, body.playerId, body.sessionToken);
         if ('status' in auth) return endpointError(res, auth.status, auth.message);
         const { player } = auth;
 
-        if (body.saveData === null || typeof body.saveData !== 'object') {
-            return endpointError(res, 400, 'saveData must be an object.');
+        if (body.baseHash !== player.Last_Sync_Hash) {
+            return endpointError(res, 409, 'baseHash does not match server anchor; pull the latest save before full sync.');
+        }
+        const keyIssue = validateSyncFullSaveKeys(body.saveData);
+        if (keyIssue !== null) {
+            return endpointError(res, 400, keyIssue);
         }
 
         player.Save_Snapshot = JSON.parse(JSON.stringify(body.saveData));
@@ -278,6 +292,26 @@ export function registerSyncRoutes(app: Express, store: PlayerStore, options: Sy
         log(`[Server] Full sync for ${body.playerId}`);
 
         const response: SyncEndpointResponse = { success: true, newHash, newSessionSecret, serverTime: Date.now() };
+        res.json(response);
+    });
+
+    /**
+     * POST /sync/pull：拉取伺服器最新存檔與錨點（delta／full 回 409 後的恢復路徑）。
+     * 只讀：不改存檔、不輪換金鑰、不移動錨點；仍需 playerId + sessionToken 驗證。
+     */
+    app.post('/sync/pull', (req: Request, res: Response) => {
+        const body: PullSyncRequest = req.body ?? {};
+        const auth = authenticate(store, body.playerId, body.sessionToken);
+        if ('status' in auth) return endpointError(res, auth.status, auth.message);
+        const { player } = auth;
+
+        const response: PullSyncResponse = {
+            success: true,
+            snapshot: JSON.parse(JSON.stringify(player.Save_Snapshot ?? {})),
+            anchorHash: player.Last_Sync_Hash,
+            serverTime: Date.now(),
+        };
+        log(`[Server] Pull for ${body.playerId}`);
         res.json(response);
     });
 
