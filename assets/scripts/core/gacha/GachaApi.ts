@@ -176,10 +176,9 @@ export function pickPullCurrency(
         const cost = gachaCostFor(pool, c, count);
         if ((wallet[c] ?? 0) >= cost) return { ok: true, currency: c, cost };
     }
-    const best = Math.max(0, ...order.map((c) => wallet[c] ?? 0));
-    const first = order[0];
-    const cost = first ? gachaCostFor(pool, first, count) : gachaCostOf(pool, count);
-    return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall: cost - best };
+    // 差額取各貨幣中最接近夠付的那個（券與靈玉單價不同，不能用同一個費用相減）
+    const shortfall = Math.min(...order.map((c) => gachaCostFor(pool, c, count) - (wallet[c] ?? 0)));
+    return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall };
 }
 
 /** 機率（百分比）；限定池把 SSR 依 UP 占比拆成 UP 與一般 SSR */

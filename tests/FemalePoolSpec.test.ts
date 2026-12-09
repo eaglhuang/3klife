@@ -26,9 +26,9 @@ export function createFemalePoolSpecSuite(): TestSuite {
         assert.equals(0, females.length);
     });
 
-    suite.test('紅顏池價格：單抽 1 張召喚券（不用靈玉，使用者 12/08 裁決）', () => {
+    suite.test('紅顏池價格：召喚券或靈玉都可抽，單抽靈玉 150（使用者 12/09 裁定，比照名將池）', () => {
         const pool = poolOf('support-pool');
-        assert.equals(1, pool.singlePullCost!);
+        assert.equals(150, pool.singlePullCost!);
         assert.equals('ticket', pool.currencyType!);
         assert.equals('tickets', pool.presentation!.currency);
     });
@@ -44,18 +44,27 @@ export function createFemalePoolSpecSuite(): TestSuite {
         assert.equals(60, pool.initialAffection!);
     });
 
-    suite.test('紅顏池規則以召喚券計價（每抽 1 張，不扣靈玉）', async () => {
+    suite.test('紅顏池有券先扣券（一抽一張）；券不夠整次改扣靈玉 150／1500', async () => {
         const pool = poolOf('support-pool');
-        const calls: Array<{ fn: string; args: unknown[] }> = [];
-        const service = {
-            performLocalGacha: async (...args: unknown[]) => { calls.push({ fn: 'performLocalGacha', args }); return []; },
-            performPoolTicketSummon: async (...args: unknown[]) => { calls.push({ fn: 'performPoolTicketSummon', args }); return []; },
-        } as unknown as LocalGachaService;
-        const general = { id: 'da-qiao' } as never;
-        await beautyPoolRule(service).pull({ poolId: pool.poolId, drawCount: 2, generals: [general] } as never, pool);
-        assert.equals(1, calls.length);
-        assert.equals('performPoolTicketSummon', calls[0].fn);
-        assert.equals(2, calls[0].args[1]);
+        const run = async (tickets: number, gems: number) => {
+            const calls: Array<{ fn: string; args: unknown[] }> = [];
+            const wallet: Record<string, number> = { tickets, gems };
+            const service = {
+                getCurrencyAmount: (key: string) => wallet[key] ?? 0,
+                performLocalGacha: async (...args: unknown[]) => { calls.push({ fn: 'performLocalGacha', args }); return []; },
+                performPoolTicketSummon: async (...args: unknown[]) => { calls.push({ fn: 'performPoolTicketSummon', args }); return []; },
+            } as unknown as LocalGachaService;
+            const general = { id: 'da-qiao' } as never;
+            await beautyPoolRule(service).pull({ poolId: pool.poolId, drawCount: 2, generals: [general] } as never, pool);
+            return calls;
+        };
+        const ticketCalls = await run(2, 0);
+        assert.equals(1, ticketCalls.length);
+        assert.equals('performPoolTicketSummon', ticketCalls[0].fn);
+        assert.equals(2, ticketCalls[0].args[1]);
+        const gemCalls = await run(1, 300);
+        assert.equals('performLocalGacha', gemCalls[0].fn);
+        assert.equals(300, gemCalls[0].args[2]);
     });
 
     return suite;
