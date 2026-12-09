@@ -38,8 +38,6 @@ export const API_ERRORS = Object.freeze({
     INSUFFICIENT_BALANCE: def('E301', 'INSUFFICIENT_BALANCE'),
     CURRENCY_UNKNOWN: def('E302', 'CURRENCY_UNKNOWN'),
     WALLET_UNAVAILABLE: def('E303', 'WALLET_UNAVAILABLE', true),
-    // wallet.earn：權威錢包不接受入帳（E304，未被其他分段使用）
-    CREDIT_UNSUPPORTED: def('E304', 'CREDIT_UNSUPPORTED'),
     // 物品庫存（E31x；E301～E303 已被錢包使用，規格 doc_spec_1184 §11.4 的 E301～E309 因此順延，待總 PM 裁決）
     ITEM_HOLDER_UNKNOWN: def('E310', 'HOLDER_UNKNOWN'),
     ITEM_NOT_ACCEPTED: def('E311', 'NOT_ACCEPTED'),

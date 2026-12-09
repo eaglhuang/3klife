@@ -1,6 +1,6 @@
 // @spec-source → 共用框架總綱規格書 (doc_spec_1182) §5.5 庫存／貨幣由權威端算、§5.9 P0 錢包遷移；PROG-2-9201
 /**
- * WalletCommands — 錢包命令（wallet.spend／wallet.balance）在本機 adapter 的處理器。
+ * WalletCommands — 錢包命令（wallet.spend／wallet.earn／wallet.balance）在本機 adapter 的處理器。
  *
  * 餘額與扣款只在權威端（WalletAuthority port）發生；玩法程式只送「扣多少、為什麼」，
  * 不足回 E301 且不扣。現階段 amount 由呼叫端提供（價格尚未進商店框架）；
@@ -46,7 +46,6 @@ export function registerWalletCommands(adapter: LocalApiAdapter, getWallet: () =
         };
     });
 
-    // 入帳（wallet.earn）：比照 wallet.spend；權威端沒實作 credit 時回 CREDIT_UNSUPPORTED 且不改動餘額。
     adapter.register('wallet.earn', (args) => {
         const currency = args.currency;
         const amount = args.amount;
@@ -54,7 +53,7 @@ export function registerWalletCommands(adapter: LocalApiAdapter, getWallet: () =
         if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0) throw new ApiError('INVALID_SCHEMA', 'amount 必須是正整數');
         if (typeof args.reason !== 'string' || args.reason.length === 0) throw new ApiError('INVALID_SCHEMA', 'reason 不可為空');
         const wallet = requireWallet();
-        if (!wallet.credit) throw new ApiError('CREDIT_UNSUPPORTED', `${currency} 錢包不接受入帳`);
+        if (!wallet.credit) throw new ApiError('WALLET_UNAVAILABLE', '此錢包不接受入帳');
         wallet.credit(currency, amount);
         const balance = wallet.balance(currency);
         const result: WalletEarnResult = { currency, earned: amount, balance };
