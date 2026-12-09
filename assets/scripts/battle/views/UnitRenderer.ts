@@ -108,13 +108,13 @@ import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
-import { nameplateShown } from "../shared/NameplateVisibility";
+import { keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
 import type { TileBuffBadge, TileBuffSpawnCell } from "../shared/TileBuffBadge";
 import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, BadgeAvoidSolver, badgeRectFromExtent, easePlateOffset, generalBodyRect, unionExtent, type LabelRect, type LocalExtent, type StackBadgeEntry } from "../shared/GeneralPlateAvoidance";
-import { buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
+import { STATUS_ICON_DEFS, buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
 import { services } from "../../core/managers/ServiceLoader";
 import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } from "../../core/systems/FloatTextStyle";
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
@@ -2789,11 +2789,15 @@ export class UnitRenderer extends Component {
   /** 每幀依名牌規則（滿血且未瞄準則隱藏）更新名牌透明度；陣亡與倒地交給死亡流程 */
   private updatePlateVisibility(): void {
     const state = this.latestState;
+    const reduce = loadReduceMotionPref();
     this.unitViews.forEach((view, id) => {
       if (!isValid(view.labelOpacity) || this.dyingUnits.has(id)) return;
       const unit = state?.units.get(id);
       if (!unit || unit.isDead()) return;
-      this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id)));
+      // 減少動態：滿血但有減益時名牌（含狀態圖示）保底顯示，避免減益完全看不到（PROG-2-11289）
+      const hasDebuff = (view.statusKinds ?? []).some((k) => STATUS_ICON_DEFS[k].isDebuff);
+      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff);
+      this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id), keep));
     });
     this.generalViews.forEach((view, faction) => {
       if (!isValid(view.labelOpacity)) return;
