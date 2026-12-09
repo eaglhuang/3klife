@@ -10,6 +10,9 @@
  */
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
+import generalsRaw from '../assets/resources/data/generals.json';
+import { childBaseStat } from '../assets/scripts/core/systems/BreedingSystem';
+import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLegacyBonus';
 import { ACADEMY_GROWTH_RULES, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_TUNING, createAcademySnapshot, previewAcademyTrain, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { stationAcademyCourses, type AcademyCourseStation } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
@@ -40,6 +43,29 @@ const SIM36_CHILD_STARTS: readonly Record<AcademyStatKey, number>[] = [
     { str: 62, lea: 66, int: 50, pol: 49, cha: 60 },
     { str: 48, lea: 49, int: 61, pol: 57, cha: 52 },
 ];
+/** 256 組子嗣開局：與 SIM36_CHILD_STARTS 同一公式（createChild：雙親平均 × EP、EP 加成），固定種子，供中位數斷言用 */
+function sim36CalibrationStarts(): Record<AcademyStatKey, number>[] {
+    const raw = generalsRaw as unknown as { generals?: { stats?: Record<string, number> }[] } | { stats?: Record<string, number> }[];
+    const arr = (Array.isArray(raw) ? raw : raw.generals ?? []) as { stats?: Record<string, number>; [k: string]: unknown }[];
+    const keys = ['str', 'lea', 'int', 'pol', 'cha'] as const;
+    const pool = arr.map((g) => keys.map((k) => (typeof g.stats?.[k] === 'number' ? g.stats![k] : (g[k] as number)))).filter((r) => r.every((v) => typeof v === 'number'));
+    let st = 987654321;
+    const rnd = (): number => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x80000000; };
+    const out: Record<AcademyStatKey, number>[] = [];
+    for (let i = 0; i < 256; i++) {
+        const f = pool[Math.floor(rnd() * pool.length)];
+        const m = pool[Math.floor(rnd() * pool.length)];
+        const ep = 50 + rnd() * 50;
+        const row = {} as Record<AcademyStatKey, number>;
+        keys.forEach((k, idx) => {
+            const base = childBaseStat(f[idx], m[idx], ep);
+            row[k] = k === 'luk' ? base : applyEpBonus(base, Math.round(rollEpBonus(ep, rnd)));
+        });
+        out.push(row);
+    }
+    return out;
+}
+
 function sim36StartFor(seed: string): Record<AcademyStatKey, number> {
     return SIM36_CHILD_STARTS[SIM36_SEEDS.indexOf(seed)];
 }
@@ -323,11 +349,12 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         }
     });
 
-    suite.test('彩圈次數（PM 12/09）：常休息、隨便練的玩法，每組（好感）中位數 4 次以上', () => {
+    suite.test('彩圈次數（PM 12/09）：常休息、隨便練的玩法，256 組子嗣開局、每組（好感）中位數 4 次以上', () => {
+        const starts = sim36CalibrationStarts();
         for (const bond of SIM36_BOND_ARMS) {
             for (const strategy of ['rest-often', 'random'] as const) {
-                const counts = allRuns().filter((x) => x.bond === bond && x.strategy === strategy).map((x) => x.rainbowTrains).sort((a, b) => a - b);
-                const median = (counts[3] + counts[4]) / 2;
+                const counts = starts.map((s, i) => runSim36(`calib-${i}`, bond, strategy, s).rainbowTrains).sort((a, b) => a - b);
+                const median = (counts[127] + counts[128]) / 2;
                 assert.isTrue(median >= 4, `${strategy}/${bond} 彩圈次數中位數 ${median}`);
             }
         }
