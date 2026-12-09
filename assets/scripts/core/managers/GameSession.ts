@@ -4080,6 +4080,8 @@ export class GameSession implements AcademyRecordPort {
                     yieldPerSeason: { ...pending.record.options.prisonYield },
                     ...captureMetaFields(pending),
                     ...imprisonSnapshotOf(pending.target),
+                    ...(pending.tallyId ? { tallyId: pending.tallyId } : {}),
+                    ...(pending.nativeTacticId ? { nativeTacticId: pending.nativeTacticId } : {}),
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
@@ -4148,6 +4150,16 @@ export class GameSession implements AcademyRecordPort {
         if (res.blockedBy) return res;
         if (res.ok) {
             this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p !== entry) };
+            // 虎符轉移（同勸降成功）：已被我方武將持有的虎符不動
+            if (entry.nativeTacticId) this.grantNativeTally(entry.nativeTacticId, targetUid);
+            const tallyHeldByGeneral = entry.tallyId !== undefined && this._tallyHoldings.holders[entry.tallyId] != null;
+            if (entry.tallyId && !tallyHeldByGeneral) {
+                const moved = transferTally(this._tallyHoldings, entry.tallyId, targetUid);
+                if (moved.ok) {
+                    this._tallyHoldings = moved.state;
+                    this._syncInventoryRecords();
+                }
+            }
             await this.addGenerals([{ ...(entry.general as GeneralConfig) }]);
         } else if (res.cooldownUntil !== undefined) {
             this._prison = {

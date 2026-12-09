@@ -290,6 +290,10 @@ export interface PrisonEntry {
     general?: unknown;
     /** 招降失敗後的冷卻截止季 */
     recruitCooldownUntil?: number;
+    /** 關押時的虎符 uid（招降成功時轉給他） */
+    tallyId?: string;
+    /** 敵將天生虎符的模板 id（招降成功時放進玩家虎符庫） */
+    nativeTacticId?: string;
 }
 
 /** 暫定：無期徒刑每位囚犯每季交出傳家寶物的機率（企劃未定，PM 暫定） */

@@ -158,6 +158,7 @@ import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
 import { overflowToastText } from '../../core/systems/MentorOverflow';
 import { AGING_CIVIL_LINE } from '../../core/systems/PeakCurve';
 import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../core/RivalDiplomacyController';
+import { mountPrisonActionButtons, type PrisonActionButtons } from '../core/PrisonActionButtons';
 import { WarehousePanelController } from '../core/WarehousePanelController';
 import { DISPATCH_MAX_ROWS, JournalHubController, OFFLINE_INTERACTION_MAX_LINES } from '../core/JournalHubController';
 import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts';
@@ -767,6 +768,7 @@ export class LobbyScene extends Component {
     private _prisoner: PrisonerPopupController | null = null;
     private _prisonCell: PrisonCellController | null = null;
     private _prisonCellHost: UIScreenPreviewHost | null = null;
+    private _prisonRowActions: PrisonActionButtons | null = null;
     private _duplicatePullHost: UIScreenPreviewHost | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
     private _rankUnlockHost: UIScreenPreviewHost | null = null;
@@ -6915,6 +6917,18 @@ export class LobbyScene extends Component {
             { buttonId: 'btnPrisonNext', handler: () => { this._prisonCell?.turnPage(1); this._refreshPrisonCell(); } },
             ...rowButtons,
         ]);
+        if (this._prisonCellHost) {
+            const visitNodes = Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => this._prisonCellHost?.binder?.getButton(`btnPrisonVisit${i}`)?.node ?? null);
+            const act = (fn: (uid: string) => Promise<string>, i: number): void => {
+                const uid = this._prisonCell?.pageRows()[i]?.targetUid;
+                if (uid) void fn(uid).then(() => this._refreshPrisonCell());
+            };
+            this._prisonRowActions = mountPrisonActionButtons({
+                visitNodes,
+                onRecruit: (i) => act((uid) => this._prisonCell?.recruit(uid) ?? Promise.resolve(''), i),
+                onRelease: (i) => act((uid) => this._prisonCell?.release(uid) ?? Promise.resolve(''), i),
+            });
+        }
     }
 
     private async _openPrisonCell(): Promise<void> {
@@ -6935,6 +6949,7 @@ export class LobbyScene extends Component {
     private _refreshPrisonCell(): void {
         const binder = this._prisonCellHost?.binder;
         if (binder && this._prisonCell) applyFlowView(binder, this._prisonCell.getView());
+        if (this._prisonCell) this._prisonRowActions?.refresh(this._prisonCell.getView());
     }
 
     private async _mountPrisonerPopup(): Promise<void> {
