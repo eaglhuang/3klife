@@ -28,6 +28,22 @@ export interface PlayerOriginDef {
     readonly descKey: string;
     /** 對應根據地州 id（由 player-origin-seats.json 查得，查不到即預設州） */
     readonly seatId: string;
+    /** 開局小禮物：選定出身後發放一次 */
+    readonly gift: PlayerOriginGift;
+}
+
+export interface PlayerOriginGiftItem {
+    readonly itemId: string;
+    readonly count: number;
+}
+
+export interface PlayerOriginGift {
+    /** 銀兩，入家族銀兩帳本 */
+    readonly silver: number;
+    /** 糧草；目前僅存資料，尚無入帳介面 */
+    readonly grain: number;
+    /** 道具，走 GameSession.addItem */
+    readonly items: readonly PlayerOriginGiftItem[];
 }
 
 export interface PlayerOriginPickResult {
@@ -38,6 +54,23 @@ export interface PlayerOriginPickResult {
 
 function numberOr(value: unknown, fallback: number): number {
     return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function normalizeOriginGift(raw: unknown): PlayerOriginGift {
+    const g = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const items: PlayerOriginGiftItem[] = [];
+    if (Array.isArray(g.items)) {
+        for (const it of g.items as Record<string, unknown>[]) {
+            const itemId = typeof it?.itemId === 'string' ? it.itemId.trim() : '';
+            const count = Math.floor(numberOr(it?.count, 0));
+            if (itemId && count > 0) items.push({ itemId, count });
+        }
+    }
+    return {
+        silver: Math.max(0, Math.floor(numberOr(g.silver, 0))),
+        grain: Math.max(0, Math.floor(numberOr(g.grain, 0))),
+        items,
+    };
 }
 
 /** 把 origin-config.json 轉成出身清單；缺 id、重複 id 的項目略過，數值缺漏用保底值。 */
@@ -63,6 +96,7 @@ export function normalizePlayerOriginDefs(raw: unknown, seats: PlayerOriginSeatT
             nameKey: `ui.origin.${id}.name`,
             descKey: `ui.origin.${id}.desc`,
             seatId: playerSeatForOrigin(id, seats),
+            gift: normalizeOriginGift(entry.gift),
         });
     }
     return defs;
@@ -87,4 +121,13 @@ export function resolvePlayerOriginPick(
     const hit = originId ? defs.find((d) => d.id === originId) : undefined;
     if (!hit) return { playerOriginId: null, seatId: playerSeatForOrigin(null, seats) };
     return { playerOriginId: hit.id, seatId: playerSeatForOrigin(hit.id, seats) };
+}
+
+/** 選定出身的開局禮物；跳過（或 id 不在清單）即 null，不發禮物。 */
+export function giftForPlayerOrigin(
+    originId: string | null | undefined,
+    defs: readonly PlayerOriginDef[] = PLAYER_ORIGIN_DEFS,
+): PlayerOriginGift | null {
+    const hit = originId ? defs.find((d) => d.id === originId) : undefined;
+    return hit ? hit.gift : null;
 }

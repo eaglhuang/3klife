@@ -1,7 +1,7 @@
 {
   "version": 1,
   "provisional": true,
-  "$note": "開局出身選擇（doc_spec_1351 ORG-1）：12 種出身的白話資料。全部數值暫定，由企劃微調；出身對應根據地州在 hall-map/player-origin-seats.json。silverRatio 乘起始銀兩基準；grainRatio 乘起始糧草；prestige 即威名；reputation 即聲望；coverRisk 為偽裝係數（0.6 + 0.2 × 星數）。",
+  "$note": "開局出身選擇（doc_spec_1351 ORG-1）：12 種出身的白話資料。全部數值暫定，由企劃微調；出身對應根據地州在 hall-map/player-origin-seats.json。silverRatio 乘起始銀兩基準；grainRatio 乘起始糧草；prestige 即威名；reputation 即聲望；coverRisk 為偽裝係數（0.6 + 0.2 × 星數）。 gift：開局發放，silver 入家族銀兩帳本，items 走 addItem，grain 目前只存資料（糧草入帳介面待接）。",
   "defaultOriginId": null,
   "origins": [
     {
@@ -13,7 +13,17 @@
       "reputation": 10,
       "prestige": 0,
       "shardBonus": 0,
-      "pickerNpcId": "servant"
+      "pickerNpcId": "servant",
+      "gift": {
+        "silver": 150,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_BAMBOO_SLIP",
+            "count": 1
+          }
+        ]
+      }
     },
     {
       "id": "knight-errant",
@@ -24,7 +34,17 @@
       "reputation": 0,
       "prestige": 10,
       "shardBonus": 0,
-      "pickerNpcId": "companion"
+      "pickerNpcId": "companion",
+      "gift": {
+        "silver": 50,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_VITALITY_PILL",
+            "count": 1
+          }
+        ]
+      }
     },
     {
       "id": "merchant",
@@ -35,7 +55,21 @@
       "reputation": -5,
       "prestige": 0,
       "shardBonus": 1,
-      "pickerNpcId": "caravanBoss"
+      "pickerNpcId": "caravanBoss",
+      "gift": {
+        "silver": 300,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_WOOD",
+            "count": 5
+          },
+          {
+            "itemId": "ITEM_STONE",
+            "count": 3
+          }
+        ]
+      }
     },
     {
       "id": "healer",
@@ -46,7 +80,17 @@
       "reputation": 5,
       "prestige": 0,
       "shardBonus": 2,
-      "pickerNpcId": "master"
+      "pickerNpcId": "master",
+      "gift": {
+        "silver": 80,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_VITALITY_PILL",
+            "count": 2
+          }
+        ]
+      }
     },
     {
       "id": "soldier",
@@ -57,7 +101,12 @@
       "reputation": 0,
       "prestige": 5,
       "shardBonus": 0,
-      "pickerNpcId": "comrade"
+      "pickerNpcId": "comrade",
+      "gift": {
+        "silver": 40,
+        "grain": 100,
+        "items": []
+      }
     },
     {
       "id": "teacher",
@@ -68,7 +117,17 @@
       "reputation": 8,
       "prestige": 0,
       "shardBonus": 0,
-      "pickerNpcId": "colleague"
+      "pickerNpcId": "colleague",
+      "gift": {
+        "silver": 100,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_BAMBOO_SLIP",
+            "count": 2
+          }
+        ]
+      }
     },
     {
       "id": "blacksmith",
@@ -79,7 +138,17 @@
       "reputation": 0,
       "prestige": 0,
       "shardBonus": 1,
-      "pickerNpcId": "apprentice"
+      "pickerNpcId": "apprentice",
+      "gift": {
+        "silver": 60,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_WEAPON_MATERIAL",
+            "count": 2
+          }
+        ]
+      }
     },
     {
       "id": "carpenter",
@@ -90,7 +159,17 @@
       "reputation": 0,
       "prestige": 0,
       "shardBonus": 1,
-      "pickerNpcId": "foreman"
+      "pickerNpcId": "foreman",
+      "gift": {
+        "silver": 60,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_WOOD",
+            "count": 4
+          }
+        ]
+      }
     },
     {
       "id": "farmer",
@@ -101,7 +180,12 @@
       "reputation": 0,
       "prestige": 0,
       "shardBonus": 0,
-      "pickerNpcId": "oldFarmer"
+      "pickerNpcId": "oldFarmer",
+      "gift": {
+        "silver": 30,
+        "grain": 300,
+        "items": []
+      }
     },
     {
       "id": "actor",
@@ -112,7 +196,17 @@
       "reputation": -5,
       "prestige": 0,
       "shardBonus": 0,
-      "pickerNpcId": "troupeBoss"
+      "pickerNpcId": "troupeBoss",
+      "gift": {
+        "silver": 40,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_WINE_TUSU",
+            "count": 1
+          }
+        ]
+      }
     },
     {
       "id": "monk",
@@ -123,7 +217,12 @@
       "reputation": 5,
       "prestige": 0,
       "shardBonus": 0,
-      "pickerNpcId": "monk"
+      "pickerNpcId": "monk",
+      "gift": {
+        "silver": 20,
+        "grain": 60,
+        "items": []
+      }
     },
     {
       "id": "fallen-general",
@@ -134,7 +233,17 @@
       "reputation": 15,
       "prestige": 10,
       "shardBonus": 0,
-      "pickerNpcId": "steward"
+      "pickerNpcId": "steward",
+      "gift": {
+        "silver": 120,
+        "grain": 0,
+        "items": [
+          {
+            "itemId": "ITEM_TREASURE",
+            "count": 1
+          }
+        ]
+      }
     }
   ]
 }

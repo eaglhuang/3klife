@@ -1,6 +1,6 @@
 // @spec-source → 開局出身選擇規格書（doc_spec_1351）ORG-1
 import { assert, TestSuite } from './TestRunner';
-import { normalizePlayerOriginDefs, originPickPages, PLAYER_ORIGIN_DEFS, resolvePlayerOriginPick } from '../assets/scripts/core/systems/PlayerOriginPick';
+import { giftForPlayerOrigin, normalizePlayerOriginDefs, originPickPages, PLAYER_ORIGIN_DEFS, resolvePlayerOriginPick } from '../assets/scripts/core/systems/PlayerOriginPick';
 import { PLAYER_ORIGIN_SEATS } from '../assets/scripts/core/systems/HallMapPlayerSeat';
 
 function loadRel<T>(rel: string): T {
@@ -70,6 +70,38 @@ export function createPlayerOriginPickSuite(): TestSuite {
             assert.isTrue(typeof parts['zh-TW'][d.descKey] === 'string' && parts['zh-TW'][d.descKey].length > 0, `${d.descKey} 缺`);
             assert.isTrue(typeof parts['zh-TW'][`ui.origin.seat.${d.seatId}`] === 'string', `州 ${d.seatId} 缺名`);
         }
+    });
+
+    suite.test("開局禮物：12 種各不相同，且每個出身都有禮物", () => {
+        const sig = PLAYER_ORIGIN_DEFS.map((d) => JSON.stringify(d.gift));
+        assert.equals(12, new Set(sig).size);
+        for (const d of PLAYER_ORIGIN_DEFS) {
+            assert.isTrue(d.gift.silver + d.gift.grain + d.gift.items.length > 0, d.id + " 沒有禮物");
+        }
+    });
+
+    suite.test("開局禮物：士族多銀、農家多糧、商賈多道具", () => {
+        const byId = (id: string) => PLAYER_ORIGIN_DEFS.find((d) => d.id === id)!;
+        assert.isTrue(byId("gentry").gift.silver > byId("farmer").gift.silver, "士族銀兩應多於農家");
+        assert.isTrue(byId("farmer").gift.grain > byId("gentry").gift.grain, "農家糧草應多於士族");
+        assert.isTrue(byId("merchant").gift.items.length >= 2, "商賈應有多種道具");
+    });
+
+    suite.test("開局禮物：跳過或未知出身不發禮物", () => {
+        assert.equals(null, giftForPlayerOrigin(null));
+        assert.equals(null, giftForPlayerOrigin("no-such-origin"));
+        assert.isTrue(giftForPlayerOrigin("farmer") !== null);
+    });
+
+    suite.test("開局禮物：normalize 過濾無效道具與負數", () => {
+        const defs = normalizePlayerOriginDefs({
+            origins: [{ id: "x", gift: { silver: -5, grain: 2.7, items: [{ itemId: "", count: 1 }, { itemId: "ITEM_WOOD", count: 0 }, { itemId: "ITEM_STONE", count: 3.9 }] } }],
+        });
+        assert.equals(0, defs[0].gift.silver);
+        assert.equals(2, defs[0].gift.grain);
+        assert.equals(1, defs[0].gift.items.length);
+        assert.equals("ITEM_STONE", defs[0].gift.items[0].itemId);
+        assert.equals(3, defs[0].gift.items[0].count);
     });
 
     return suite;
