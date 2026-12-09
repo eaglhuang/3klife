@@ -37,7 +37,7 @@ import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchest
 import { executeBattleCombatPhase } from '../runtime/phases/BattleCombatPhase';
 import { executeBattleAutoMovePhase } from '../runtime/phases/BattleAutoMovePhase';
 import { executeBattleEnemyDeployPhase } from '../runtime/phases/BattleEnemyDeployPhase';
-import { battleTr } from '../views/BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecialResolvePhase';
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';

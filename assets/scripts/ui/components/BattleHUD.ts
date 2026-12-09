@@ -21,7 +21,7 @@ import { portraitPathOf } from '../../core/systems/GeneralArtPaths';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
 import { buildBattleSkillEffectMessage, buildBattleSkillUsedMessage } from '../../shared/BattleSkillPresentation';
 import { services } from '../../core/managers/ServiceLoader';
-import { battleTr } from '../../battle/views/BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { SolidBackground } from './SolidBackground';

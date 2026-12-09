@@ -5,7 +5,7 @@
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
 import { warmBattleAudio } from '../shared/BattleAudio';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
 import { assetManager, AudioClip } from "cc";
 import { services } from "../../core/managers/ServiceLoader";
