@@ -7,7 +7,7 @@
   "ui.academy.oppview.effect.skill": "学識点を使わず習得。出陣時に使えます",
   "ui.academy.oppview.effect.skillPoints": "学識点 +{0}",
   "ui.academy.oppview.effect.skillPointsNote": "すぐに学識点へ加算されます",
-  "ui.academy.oppview.effect.stat": "{0} +{1}",
+  "ui.academy.oppview.effect.stat": "{0}+{1}",
   "ui.academy.oppview.effect.statNote": "能力がすぐに上がります",
   "ui.academy.oppview.slotFull": "奥義の枠が埋まっています（{0}/{1}）。新しいものを取るには、先に一つ手放してください",
   "ui.academy.awakenview.title": "天賦覚醒",
