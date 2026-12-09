@@ -523,7 +523,12 @@ export function normalizeLegendaryMentoringUsedIds(value: unknown): string[] {
 
 /** 已初見武將 id（初見台詞）：去重、略過空字串與非字串；非陣列回傳空陣列（舊檔相容） */
 export function normalizeFirstMeetGeneralIds(value: unknown): string[] {
-    return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && id.length > 0))] : [];
+    if (!Array.isArray(value)) return [];
+    const out: string[] = [];
+    for (const id of value) {
+        if (typeof id === 'string' && id.length > 0 && !out.includes(id)) out.push(id);
+    }
+    return out;
 }
 
 export function normalizeFavoriteGeneralIds(value: unknown): string[] {
