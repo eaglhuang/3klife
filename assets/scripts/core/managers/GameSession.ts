@@ -4436,6 +4436,11 @@ export class GameSession implements AcademyRecordPort {
         return drained.events;
     }
 
+    /** 唯讀查看季事件總線（不取走、不改佇列；大廳閒聊時事用，PROG-2-11369） */
+    public peekWorldEvents(): readonly WorldEvent[] {
+        return this._worldEvents.events;
+    }
+
     /** 名冊中戰力最高的 3 位在世武將：出征與迎戰的預設陣容 */
     public rivalBattleSquad(): BattleGeneral[] {
         return this._roster.getAll()

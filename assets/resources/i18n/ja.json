@@ -5438,5 +5438,21 @@
   "ui.academy.deck.sum_none": "まだカードが入っていません",
   "ui.academy.deck.back": "戻る",
   "ui.academy.deck.confirm": "編成を確定",
-  "ui.academy.deck.full": "枠がいっぱいです。先に枠をタップしてから入れ替えてください"
+  "ui.academy.deck.full": "枠がいっぱいです。先に枠をタップしてから入れ替えてください",
+  "help.tip.season_chronicle.title": "天下の大勢",
+  "help.tip.season_chronicle.1": "季節が変わるたびに、{@ui.guide.name}が《三国季報》をまとめてくれます。",
+  "help.tip.season_chronicle.2": "季報の一番目は天下の大勢。今いちばん勢いのある勢力がわかります。",
+  "help.tip.season_chronicle.3": "情勢をよく見てから、誰と戦い誰と結ぶかを決めると失敗しにくくなります。",
+  "help.tip.rival.title": "諸侯との外交",
+  "help.tip.rival.1": "六大諸侯にはそれぞれ気性があり、関係値の高さが対応を決めます。",
+  "help.tip.rival.2": "贈り物は一度に1000金かかり、相手の好感を上げ、書状を添えるとさらに少し上がります。",
+  "help.tip.rival.3": "関係が十分に高ければ同盟を申し出られます。開戦も宣言できますが、関係は最低まで落ち、同盟も解消されます。",
+  "help.tip.prisoner.title": "捕虜の扱い",
+  "help.tip.prisoner.1": "勝利の後、敗れた将が捕虜になることがあり、その扱いはあなたが決めます。",
+  "help.tip.prisoner.2": "説得は運と忠誠次第で、成功すれば味方になり、登用には金と兵が必要です。",
+  "help.tip.prisoner.3": "投獄するには空きの牢が必要で、牢の数は領地のレベルで決まります。解放に直接の利益はありませんが、名声が得られます。",
+  "help.tip.gift.title": "贈り物と好感",
+  "help.tip.gift.1": "贈り物は武将の詳細画面から、相手の好みに合うものを選んで贈りましょう。",
+  "help.tip.gift.2": "好感が高いほど、後の縁組みの確率が上がります。好感が100のときは確率が30%上がります。",
+  "help.tip.gift.3": "合わない贈り物では好感が下がることもあるので、好みをよく見てから贈りましょう。"
 }
