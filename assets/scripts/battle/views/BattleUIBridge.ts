@@ -1688,6 +1688,25 @@ export class BattleUIBridge {
     this.ctx.battleLogPanel?.setAutoActive?.(this.autoPlay.active);
   }
 
+  /**
+   * 場內再戰（BattleSceneFlow.restartBattle）不經 bind()，這裡重置 bind 時才會清的本場狀態。
+   * duelOutcomes／generalCaptures 一律指派新陣列、不就地清空：上一場的紀錄可能仍被 recordBattle 引用。
+   * 戰功（performance／specialActions／highlights）與奧義 cut-in 一場一個：免費重打等不經結算的路徑不會先清，這裡一併清。
+   */
+  public resetForRematch(): void {
+    if (this.autoPlay.stop()) this._syncAutoButton();
+    this._defenseGateOpen = false;
+    this.duelOutcomes = [];
+    this.generalCaptures = [];
+    this.specialActions.reset();
+    this.performance.reset();
+    this.highlights.reset();
+    this.ultCutin.resetBattle();
+    this._freeRetryActive = false;
+    this._deployNextTurnHintShown = false;
+    this._cancelResultBeat();
+  }
+
   /** 極速決戰可用條件（關卡條件＋每日次數＋軍令狀＋守城／單挑，PROG-2-9709）；守城以主將守方判定，不只看關卡資料 */
   private _quickResolveGate() {
     const c = this.ctx;
