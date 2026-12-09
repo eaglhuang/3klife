@@ -21,6 +21,9 @@ import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurtur
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
+import { readAcademyInjury } from '../systems/nurture/AcademyInjury';
+import { isKnowledgeLedgerShape, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
@@ -136,6 +139,24 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else delete state.talentAwakenEffect;
     }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
+    if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {
+        const flag: unknown = state.midtermMissed;
+        if (flag === 'true') state.midtermMissed = true;
+        else if (flag === 'false') state.midtermMissed = false;
+        else delete state.midtermMissed;
+    }
+    if (state.injury !== undefined) state.injury = readAcademyInjury(state.injury);
+    // 帳本壞掉就丟掉，讓轉接讀取退回舊 academyPoints，不用空帳本蓋掉有效點數
+    if (state.knowledgeLedger !== undefined) {
+        if (isKnowledgeLedgerShape(state.knowledgeLedger)) state.knowledgeLedger = readKnowledgeLedger(state.knowledgeLedger);
+        else delete state.knowledgeLedger;
+    }
+    if (state.mentorGratitude !== undefined) {
+        const gratitude = readMentorGratitude(state.mentorGratitude);
+        if (gratitude) state.mentorGratitude = gratitude;
+        else delete state.mentorGratitude;
+    }
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
     if (state.academyHintCandidates !== undefined) {
         const ids: unknown = state.academyHintCandidates;
