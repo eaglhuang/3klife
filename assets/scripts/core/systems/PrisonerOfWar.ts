@@ -422,7 +422,7 @@ export function normalizePrisonState<T = unknown>(raw: unknown): PrisonState<T> 
         ? r.prisoners
             .filter((p): p is PrisonEntry<T> => Boolean(p && typeof p.targetUid === 'string' && p.yieldPerSeason))
             .map((p) => withCaptureMeta(p))
-            .map((p) => ({ ...p, visits: nonNegInt(p.visits, 0) }))
+            .map((p) => (p.visits === undefined ? p : { ...p, visits: nonNegInt(p.visits, 0) }))
         : [];
     const released = Array.isArray(r.released)
         ? r.released.filter((p): p is PrisonReleaseEntry => Boolean(p && typeof p.targetUid === 'string'))
