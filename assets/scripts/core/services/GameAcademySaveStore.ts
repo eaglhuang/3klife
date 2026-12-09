@@ -22,7 +22,7 @@ import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
 import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
-import { isKnowledgeLedgerShape, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
@@ -168,6 +168,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else delete state.mentorGratitude;
     }
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
+    // S13：學識點唯一來源是 knowledgeLedger；舊檔第一次讀入把 academyPoints 轉成期初餘額並打旗標，之後不再重轉
+    if (state.academyPointsMigrated !== undefined && typeof state.academyPointsMigrated !== 'boolean') delete state.academyPointsMigrated;
+    Object.assign(state, migrateLegacyAcademyPoints(state as unknown as AcademyStateSnapshot));
     if (state.academyHintCandidates !== undefined) {
         const ids: unknown = state.academyHintCandidates;
         if (Array.isArray(ids)) {

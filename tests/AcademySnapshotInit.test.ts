@@ -54,7 +54,7 @@ export function createAcademySnapshotInitSuite(): TestSuite {
 
     suite.test('其他選填欄位仍缺值不啟動', () => {
         const s = admit('a') as unknown as Record<string, unknown>;
-        for (const key of ['summerCamp', 'outingEncounterCandidates', 'goddessPrayer', 'knowledgeLedger']) {
+        for (const key of ['summerCamp', 'outingEncounterCandidates', 'goddessPrayer']) {
             assert.isTrue(!(key in s));
         }
     });

@@ -174,8 +174,10 @@ export interface AcademyStateSnapshot {
     lastOutingEvent?: { turn: number; titleKey: string; lineKey: string; placeKey?: string } | null;
     /** 校內事件的教官好感（導師 id → 好感）；學府本身沒有好感欄位，獨立保存（PROG-2-11179） */
     schoolMentorBond?: Record<string, number>;
-    /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
+    /** 【舊版唯讀，S13 起不再寫入】學識點舊帳本（PM 裁定 12/07 方案 A）；現行唯一來源是 knowledgeLedger，讀取走 readSnapshotKnowledgeLedger */
     academyPoints?: AcademySkillPointLedger;
+    /** S13：舊 academyPoints 已收斂進 knowledgeLedger（一次性遷移旗標）；true 之後學識點只認 knowledgeLedger，舊欄位唯讀不再讀取 */
+    academyPointsMigrated?: boolean;
     /** 入學時固定的師承提示候選戰法（支援卡 hintTactics，G07）；缺值為空，不補 */
     academyHintCandidates?: string[];
     /** 各戰法已獲得的師承提示次數（G07）；缺值為空，級數用 hintLevelFor */
