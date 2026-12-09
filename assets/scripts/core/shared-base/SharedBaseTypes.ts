@@ -106,6 +106,23 @@ export interface EconomySaveSlice {
     };
     /** 武將個人錢包，以武將 id 為鍵；金額 provisional。 */
     personalGold: Readonly<Record<string, number>>;
+    /** 市場掛單表（生活圈武將買賣寫入；舊檔缺鍵即空陣列）。 */
+    marketListings?: MarketListing[];
+    /** 市場成交紀錄（近期賣出數供物價波動使用；舊檔缺鍵即空陣列）。 */
+    marketRecords?: MarketTradeRecord[];
+}
+
+/** 一筆市場成交紀錄（由 MarketTradeTick 寫入）。 */
+export interface MarketTradeRecord {
+    season: number;
+    timestamp: number;
+    listingId: string;
+    sellerId: string;
+    buyerId: string;
+    itemId: string;
+    count: number;
+    /** 成交總價（金） */
+    price: number;
 }
 
 export const ECONOMY_SAVE_DEFAULT: EconomySaveSlice = {
@@ -214,6 +231,8 @@ export function normalizeEconomySlice(raw: unknown): EconomySaveSlice {
             grain: num(treasury.grain, ECONOMY_SAVE_DEFAULT.treasury.grain),
         },
         personalGold: { ...personal },
+        ...(Array.isArray(src.marketListings) ? { marketListings: src.marketListings.map((e) => ({ ...e })) } : {}),
+        ...(Array.isArray(src.marketRecords) ? { marketRecords: src.marketRecords.map((e) => ({ ...e })) } : {}),
     };
 }
 
@@ -230,9 +249,23 @@ export interface LineageKaimengRecord {
     chosenShimenId: string | null;
 }
 
+/** 家學奧義紀錄（規格 §4A）：親生子出生時一次判定，存讀檔不重抽；開蒙禮完成時 activated 轉 true。 */
+export interface FamilyArtRecord {
+    childId: string;
+    /** 家學奧義 id（1 階） */
+    artId: string;
+    tier: 1;
+    /** 持有此奧義的父母 id */
+    fromParentIds: string[];
+    grantedYear: number;
+    activated: boolean;
+}
+
 export interface LineageSaveSlice {
     /** childId → 開蒙紀錄（有值即一生一次已做完） */
     kaimeng: Record<string, LineageKaimengRecord>;
+    /** childId → 家學奧義紀錄（僅親生子；孤兒與再育體不寫入） */
+    familyArt: Record<string, FamilyArtRecord>;
     /** 年份（字串）→ 當年開蒙次數 */
     kaimengByYear: Record<string, number>;
     /** mentorId → 累計被傳承次數（不含豁免：家主、生父母預設傳承） */
@@ -243,10 +276,26 @@ export interface LineageSaveSlice {
 
 export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
     kaimeng: {},
+    familyArt: {},
     kaimengByYear: {},
     teachLifetime: {},
     teachByYear: {},
 }) as LineageSaveSlice;
+
+/** 家學奧義分區：缺鍵或單筆格式錯誤的項目直接丟棄（舊存檔無此鍵時為空表）。 */
+function normalizeFamilyArtMap(raw: unknown): Record<string, FamilyArtRecord> {
+    const out: Record<string, FamilyArtRecord> = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [k, rec] of Object.entries(raw as Record<string, unknown>)) {
+        if (!rec || typeof rec !== 'object') continue;
+        const r = rec as Partial<FamilyArtRecord>;
+        const parents = Array.isArray(r.fromParentIds) ? r.fromParentIds.filter((p): p is string => typeof p === 'string') : null;
+        if (typeof r.childId !== 'string' || typeof r.artId !== 'string' || r.artId.length === 0) continue;
+        if (r.tier !== 1 || parents === null || typeof r.grantedYear !== 'number' || typeof r.activated !== 'boolean') continue;
+        out[k] = { childId: r.childId, artId: r.artId, tier: 1, fromParentIds: parents, grantedYear: r.grantedYear, activated: r.activated };
+    }
+    return out;
+}
 
 /** 讀取 lineage 分區；缺鍵、非物件或單一項目型別錯誤時回退為預設（不拋錯，舊存檔不壞）。 */
 export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
@@ -270,6 +319,7 @@ export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
     }
     return {
         kaimeng,
+        familyArt: normalizeFamilyArtMap(src.familyArt),
         kaimengByYear: numMap(src.kaimengByYear),
         teachLifetime: numMap(src.teachLifetime),
         teachByYear: numMap(src.teachByYear),

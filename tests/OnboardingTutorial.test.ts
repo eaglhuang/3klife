@@ -17,7 +17,7 @@ export function createOnboardingTutorialSuite(): TestSuite {
         assert.equals('growth', ONBOARDING_SEGMENTS[1].id);
         assert.equals('legacy', ONBOARDING_SEGMENTS[2].id);
         for (const seg of ONBOARDING_SEGMENTS) {
-            assert.isTrue(seg.key.indexOf('UI_TUTORIAL_') === 0);
+            assert.isTrue(seg.key.indexOf(`ui.onboarding.${seg.id}.`) === 0);
             assert.isTrue(seg.text.length > 0);
         }
     });

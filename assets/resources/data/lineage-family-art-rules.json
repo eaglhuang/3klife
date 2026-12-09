@@ -1,0 +1,14 @@
+{
+  "provisional": true,
+  "_note": "家學奧義紀錄規則（規格 家族傳承雙層規格書 §4A.1–4A.2，PROG-2-11328）。sharedMul、maxCount、tier 依規格；存檔欄位與揭曉時機為本卡暫定，未寫入規格的值標 provisional。",
+  "innateArt": {
+    "maxCount": 1,
+    "tier": 1,
+    "sharedMul": 2.0,
+    "rollSeedParts": ["childId", "fatherId", "motherId", "incarnation"]
+  },
+  "activation": {
+    "_note": "暫定：紀錄在親生子出生時寫入（grantedYear），開蒙禮完成時 activated 轉 true。",
+    "on": "kaimeng_complete"
+  }
+}
