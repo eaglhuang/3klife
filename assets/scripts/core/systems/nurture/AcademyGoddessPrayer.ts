@@ -14,7 +14,7 @@
  * 全部函式為純函式，不修改傳入物件。Unity 對照：像一個無狀態的 static 計算類 + ScriptableObject 設定表。
  */
 import prayerJson from '../../../../resources/data/academy-goddess-prayer.json';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, clampAcademyStats, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
 import { earnPoints, readAcademyPoints } from './AcademySkillPointLedger';
 
 /** 設定表型別（對應 academy-goddess-prayer.json） */
@@ -304,6 +304,20 @@ export function hasGoddessPrayerFor(snapshot: Pick<AcademyStateSnapshot, 'goddes
 }
 
 /**
+ * 祈禱入帳後的五維：statsAfter 加小成就全維加成，再過 clampAcademyStats（單維 500、總量 2000）。
+ * 入帳與祈禱畫面評級共用這一份，結業評級才不會吃到超過總量上限的五維。
+ */
+export function prayerCreditedStats(
+    result: Pick<AcademyGoddessPrayerResult, 'statsAfter' | 'achievements'>,
+    cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
+): AcademyStats {
+    const allBonus = result.achievements.reduce((s, x) => s + (x.reward.allStatBonus ?? 0), 0);
+    const raw = {} as AcademyStats;
+    for (const k of ACADEMY_STAT_KEYS) raw[k] = Math.min(cfg.statCap, result.statsAfter[k] + allBonus);
+    return clampAcademyStats(raw);
+}
+
+/**
  * 把結果寫進快照（回傳新物件）：五維改為祈禱後值、小成就的全維加成（補到上限為止）、
  * 溢出學識點入帳、結果存進 goddessPrayer。同一學年已存過就原樣回傳，不重複領。
  * 小成就的羈絆／稱號／彩圈加成／心情維持由呼叫端依 achievements 套用。
@@ -314,9 +328,7 @@ export function applyGoddessPrayerToSnapshot(
     cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
 ): AcademyStateSnapshot {
     if (hasGoddessPrayerFor(snapshot, result.year)) return snapshot;
-    const allBonus = result.achievements.reduce((s, x) => s + (x.reward.allStatBonus ?? 0), 0);
-    const stats = {} as AcademyStats;
-    for (const k of ACADEMY_STAT_KEYS) stats[k] = Math.min(cfg.statCap, result.statsAfter[k] + allBonus);
+    const stats = prayerCreditedStats(result, cfg);
     let academyPoints = snapshot.academyPoints;
     if (result.overflowPoints > 0) {
         const earned = earnPoints(readAcademyPoints(academyPoints), result.overflowPoints);
