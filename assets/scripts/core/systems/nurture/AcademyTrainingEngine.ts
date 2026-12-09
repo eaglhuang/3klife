@@ -30,6 +30,7 @@ import {
     injuryFailBonusPct,
     injuryGrowthMulPct,
     isInjured,
+    createInjury,
     readAcademyInjury,
     restAtInfirmary,
     rollSprain,
@@ -220,6 +221,10 @@ export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAc
         academyPoints: createLedger(ACADEMY_SKILL_POINT_CONFIG.startingPoints),
         academyHintCandidates: [...(admission.hintTacticIds ?? [])],
         academyHintCounts: {},
+        // 啟用 #3744 引擎掛接：缺值就不啟動，新入學一律帶初值（舊檔補值見 GameAcademySaveStore）
+        injury: createInjury(),
+        yearTrainByStat: {},
+        yearRingByStat: {},
     };
 }
 
