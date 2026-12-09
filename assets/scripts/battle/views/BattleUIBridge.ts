@@ -40,9 +40,10 @@ import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
 import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { guideText } from '../../core/systems/GuideName';
 import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState, delegateToggleStopsAutoPlay } from '../../core/systems/AutoPlay';
-import { DELEGATE_OFF_LINE, delegateOnLine, describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
+import { DELEGATE_OFF_LINE, describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
-import { wisdomMeterValueText, WISDOM_SURGE_LOG } from '../shared/WisdomMeter';
+import { wisdomMeterValueText, WISDOM_SURGE_MORALE } from '../shared/WisdomMeter';
+import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE } from '../runtime/BattleSkillDispatcher';
 import { strategistHudInputOf } from '../shared/StrategistHudSource';
 import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
 import { teamAuraNoticeText, type TeamAuraChangedEvent } from '../shared/TeamAura';
@@ -58,7 +59,7 @@ import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, 
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
-import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
+import { APTITUDE_GRADE_TEXT, battleAptitudeProfileOf, terrainGradeOf, type AptitudeGrade } from '../../core/systems/BattleAptitude';
 import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/TerrainAptitudeFeedback';
 import { terrainBattleHint, weatherBattleHint } from '../../core/systems/WeatherTerrainHint';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
@@ -70,8 +71,7 @@ import { BattlePerformanceTracker, EMPTY_PERFORMANCE, formatPerformance, type Ba
 import { BattleHighlightTracker, buildBattleHighlights } from '../../core/systems/BattleHighlights';
 import type { DuelOutcomeRecord } from '../../core/systems/DuelAftermath';
 import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneScripts';
-import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
-import { powOptionLabels } from '../../core/systems/PrisonerOfWar';
+import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';import { powOptionLabels } from '../../core/systems/PrisonerOfWar';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
@@ -242,6 +242,44 @@ function generalSideLabelOf(faction: Faction): string {
 }
 
 export const retreatLogLine = (): string => hlTranslate('battle.retreat.log', '我軍鳴金收兵，撤出戰場');
+
+/**
+ * 固定提示常數（shared／runtime 定義的繁中原文）→ i18n 鍵。
+ * 戰報與吐司碰到這些原文就換成當前語系；未列入的字串原樣輸出。
+ */
+const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
+  [ANCESTRAL_SPIRIT_LOG, 'battle.log.ancestral_spirit'],
+  [TACTIC_CONDITION_BLOCKED_LINE, 'battle.log.tactic_condition_blocked'],
+  [ULTIMATE_USED_LINE, 'battle.log.ultimate_used'],
+  [RETREAT_BLOCKED_LINE, 'battle.log.retreat_blocked'],
+  [FOOD_EMPTY_LINE, 'battle.log.food_empty'],
+  [SORTIE_POOL_EXHAUSTED_LINE, 'battle.log.sortie_pool_exhausted'],
+  [DELEGATE_OFF_LINE, 'battle.delegate.off'],
+]);
+
+export function fixedLineText(raw: string): string {
+  const key = FIXED_LINE_KEYS.get(raw);
+  return key ? hlTranslate(key, raw) : raw;
+}
+
+/** 地形中文名 → 地形 i18n 鍵（TERRAIN_LABEL 只有繁中，飄字要跟語系走） */
+const TERRAIN_KEY_BY_LABEL: Readonly<Record<string, string>> = {
+  平原: 'battle.terrain.plain',
+  水域: 'battle.terrain.river',
+  山地: 'battle.terrain.mountain',
+  關隘: 'battle.terrain.fortress',
+  沙漠: 'battle.terrain.desert',
+  林地: 'battle.terrain.forest',
+};
+
+function terrainLabelText(zhLabel: string): string {
+  const key = TERRAIN_KEY_BY_LABEL[zhLabel];
+  return key ? hlTranslate(key, zhLabel) : zhLabel;
+}
+
+function aptitudeGradeText(grade: AptitudeGrade): string {
+  return hlTranslate(`battle.aptitude.grade.${grade}`, APTITUDE_GRADE_TEXT[grade]);
+}
 
 /** 沒有交鋒動畫時，逐招跳傷害的總時間上限（秒）與單招間隔上下限 */
 /** PROG-2-10021：受擊音選檔／節流狀態（全場共用） */
@@ -719,8 +757,8 @@ export class BattleUIBridge {
   }
 
   public appendLog(raw: string): void {
-    // 英靈附體戰報由 shared 常數帶出中文，這裡統一換成 i18n 譯文
-    const text = raw === ANCESTRAL_SPIRIT_LOG ? hlTranslate('battle.log.ancestral_spirit', ANCESTRAL_SPIRIT_LOG) : raw;
+    // 固定戰報（英靈附體、條件未達、撤退失敗等 shared／runtime 常數）統一換成 i18n 譯文
+    const text = fixedLineText(raw);
     if (this.ctx.battleScenePanel) {
       this.ctx.battleScenePanel.appendLog(text);
       return;
@@ -921,13 +959,13 @@ export class BattleUIBridge {
     if (poolEmpty && !this._poolEmptyNoticed) {
       this.appendLog(SORTIE_POOL_EXHAUSTED_LINE);
       // 換回合當下常同時跳「殘局爆發」等提示；提示元件會排隊依序播，不用自己延後（PROG-2-9341）
-      c.deployRuntime?.showToast(SORTIE_POOL_EXHAUSTED_LINE, 3);
+      c.deployRuntime?.showToast(fixedLineText(SORTIE_POOL_EXHAUSTED_LINE), 3);
     }
     this._poolEmptyNoticed = poolEmpty;
     if (state && state.wisdomTriggerCount < this._wisdomTriggersLogged) this._wisdomTriggersLogged = 0;
     if (state && state.wisdomTriggerCount > this._wisdomTriggersLogged) {
       this._wisdomTriggersLogged = state.wisdomTriggerCount;
-      this.appendLog(WISDOM_SURGE_LOG);
+      this.appendLog(hlTranslate('battle.log.wisdom_surge', `智謀滿格：我方全軍鼓舞，士氣 +${WISDOM_SURGE_MORALE}`, WISDOM_SURGE_MORALE));
       c.strategistHud?.playSurge();
     }
     if (c.encounterId && c.pg && this._loadoutCheckedFor !== c.encounterId) {
@@ -1253,7 +1291,7 @@ export class BattleUIBridge {
       c.unitRenderer?.setTerrainAptitudeTag(unitId, terrainTagGradeOf(grade));
       return;
     }
-    const text = this.terrainFeedback.onMoved(unitId, from, to, grade, TERRAIN_LABEL[to]);
+    const text = this.terrainFeedback.onMoved(unitId, from, to, grade, terrainLabelText(TERRAIN_LABEL[to]), aptitudeGradeText);
     if (text) c.unitRenderer?.playBuffConsumeValue(data.lane, data.depth, text);
   }
 
@@ -1603,7 +1641,9 @@ export class BattleUIBridge {
     }
     c.ctrl.setDelegateEnabled(on);
     const general = c.ctrl.state.getGeneral(Faction.Player);
-    const line = on && general ? delegateOnLine(general.name) : DELEGATE_OFF_LINE;
+    const line = on && general
+      ? hlTranslate('battle.delegate.on', '{0} 接管指揮權——委任自動出兵。', general.name)
+      : fixedLineText(DELEGATE_OFF_LINE);
     this.appendLog(line);
     c.deployRuntime?.showToast(line);
     this._syncDelegateButton();
