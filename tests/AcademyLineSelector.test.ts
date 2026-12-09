@@ -9,10 +9,11 @@ import {
 } from '../assets/scripts/core/dialogue/AcademyLineBank';
 import {
     ACADEMY_LINE_EVENT_MAP, academyEventContextKey, selectAcademyLine,
-    type AcademyLineEvent, type AcademyLineEventMap,
+    type AcademyLineEvent, type AcademyLineEventMap, type AcademyOutingPlace,
 } from '../assets/scripts/core/dialogue/AcademyLineSelector';
 import contextCatalog from '../assets/resources/data/academy-lines/academy-line-contexts.json';
 import libraryJson from '../assets/resources/data/academy-lines/academy-lines.library.json';
+import encounterRules from '../assets/resources/data/academy-outing-encounter.json';
 
 const LIBRARY = libraryJson as unknown as DialogueLibraryPayload;
 const CATALOG_KEYS = new Set<string>(contextCatalog.contexts.map((c) => c.contextKey));
@@ -179,6 +180,60 @@ export function createAcademyLineSelectorSuite(): TestSuite {
                 const pick = bank.pickByContext(contextKey, personality, 'zh-TW', null);
                 assert.isTrue(!!pick && pick.text.length > 0, `${contextKey}/${personality} 有句`);
             }
+        }
+    });
+
+    // ── 外出相遇（encounterline）：相遇結果目前沒有專屬情境鍵，以下案例鎖住缺口與現況 ──
+    const ENCOUNTER_PLACE_RULES = encounterRules.places as Record<string, { placeKey: string; favorGain: { min: number; max: number }; lineKeys: string[] }>;
+    const ENCOUNTER_PLACES = Object.keys(ENCOUNTER_PLACE_RULES);
+
+    suite.test('相遇地點為 market／teahouse／hill／garden 四處，與 academy-outing-encounter.json 一致', () => {
+        assert.equals('garden,hill,market,teahouse', [...ENCOUNTER_PLACES].sort().join(','), '相遇地點清單');
+        for (const place of ENCOUNTER_PLACES) {
+            assert.equals(`ui.academy.outing.place.${place}`, ENCOUNTER_PLACE_RULES[place].placeKey, `${place} placeKey`);
+        }
+    });
+
+    suite.test('相遇缺口：對照表沒有任何 encounter.* 鍵（相遇結果尚未對應台詞情境）', () => {
+        const encounterKeys = Object.keys(ACADEMY_LINE_EVENT_MAP.entries).filter((k) => k.startsWith('encounter.'));
+        assert.equals(0, encounterKeys.length, '目前沒有相遇事件類');
+    });
+
+    suite.test('相遇地點目前只能借用單獨出遊情境（outing.place.*），沒有一把是相遇專屬情境', () => {
+        for (const place of ENCOUNTER_PLACES) {
+            const key = academyEventContextKey({ kind: 'outing', season: 'spring', place: place as AcademyOutingPlace });
+            assert.equals(`academy-outing-${place}`, key, `${place} 借用單獨出遊情境`);
+            const row = contextCatalog.contexts.find((c) => c.contextKey === key);
+            assert.isTrue(!!row, `${place} 出遊情境在目錄內`);
+            assert.isTrue(!/武將|相遇|遇到|同學|教官/.test(row!.situation), `${place} 出遊情境描述不含相遇內容`);
+        }
+    });
+
+    suite.test('相遇台詞鍵（ui.academy.encounter.*）與情境目錄鍵分開，不會誤被當成情境', () => {
+        for (const rule of Object.values(ENCOUNTER_PLACE_RULES)) {
+            for (const lineKey of rule.lineKeys) {
+                assert.isTrue(lineKey.startsWith('ui.academy.encounter.'), `${lineKey} 是 i18n 鍵`);
+                assert.isTrue(!CATALOG_KEYS.has(lineKey), `${lineKey} 不是情境鍵`);
+            }
+        }
+    });
+
+    suite.test('相遇情境鍵若未登錄：selectAcademyLine 回空字串、不丟錯（source=none）', () => {
+        const map: AcademyLineEventMap = {
+            ...ACADEMY_LINE_EVENT_MAP,
+            entries: { ...ACADEMY_LINE_EVENT_MAP.entries, 'encounter.market': 'academy-encounter-market' },
+        };
+        const sel = selectAcademyLine(fakeBank({}), { kind: 'outing', season: 'spring', place: 'market' }, 'Loyal', { map });
+        assert.equals('academy-outing-market', sel.contextKey, '出遊事件仍走地點情境');
+        assert.equals('', selectAcademyLine(fakeBank({}), { kind: 'injured' }, 'Loyal', { map: { ...map, entries: {} } }).text, '對照表缺鍵回空');
+        assert.equals('none', selectAcademyLine(fakeBank({}), { kind: 'injured' }, 'Loyal', { map: { ...map, entries: {} } }).source, 'source=none');
+    });
+
+    suite.test('相遇地點各自有好感範圍與結緣門檻，供日後建立相遇情境鍵時對應', () => {
+        assert.isTrue(encounterRules.favor.bondCandidateAt > encounterRules.favor.min, '結緣門檻高於好感下限');
+        for (const place of ENCOUNTER_PLACES) {
+            const gain = ENCOUNTER_PLACE_RULES[place].favorGain;
+            assert.isTrue(gain.min <= gain.max, `${place} 好感增量範圍合法`);
         }
     });
 
