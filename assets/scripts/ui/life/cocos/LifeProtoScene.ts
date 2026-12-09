@@ -41,6 +41,8 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
+import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
+import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { SceneRegistry } from '../SceneRegistry';
@@ -95,6 +97,8 @@ export interface StreetSceneOptions {
     facts?: StreetOpenFacts;
     /** 任務完成時發獎（走共用獎勵框架）；回傳領到的銀兩 */
     claimReward?: () => Promise<StreetRewardOutcome>;
+    /** 玩家目前所在城市 id（市場價格與街頭稱讚用）；沒帶退回城市資料第一座 */
+    cityId?: string;
 }
 
 interface Actor {
@@ -361,6 +365,7 @@ export class LifeProtoScene extends Component {
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
+        this.meetFirstTimeGeneral();
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
@@ -720,7 +725,7 @@ export class LifeProtoScene extends Component {
     /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
     private tickMarket(): void {
         const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
-        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors });
+        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors, cityId: this.opts.cityId });
         if (text) this.showHintLine(text);
     }
 
@@ -917,6 +922,18 @@ export class LifeProtoScene extends Component {
         if (lv <= levelBefore) return;
         const text = runLifeSkillUpPraise(generalId, skillId, lv, this.quarter);
         if (text) this.showHintLine(text);
+    }
+
+    /** 初見台詞（PROG-2-11305）：在場第一位尚未與主角初見的武將說一句，每人一生一次；取不到句子只記下不顯示 */
+    private meetFirstTimeGeneral(): void {
+        const session = services().session;
+        const generalId = pickFirstMeetGeneral(session.firstMeetGeneralIds, this.actors.map((a) => this.realIdOfActor(a.id)));
+        if (!generalId) return;
+        void session.markGeneralFirstMet(generalId);
+        void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
+            .then((pick) => {
+                if (pick?.text && this.isValid) services().event.emit('SHOW_TOAST', { message: pick.text, duration: 3 });
+            });
     }
 
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */

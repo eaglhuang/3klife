@@ -1,6 +1,48 @@
 {
   "schema": "lineage-compat.v1",
-  "_comment": "傳承相性表。類型互補與關係修正由 doc_spec_1495 §9 定義；此檔目前只含 QLIFE-03（doc_spec_1499）新增的 lifeHobby 區段",
+  "_comment": "傳承相性表（doc_spec_1495 §9，shard-d）。數值為規格預設；規格未定的門檻與佳話獎勵為暫定值（見 _todo）。純資料檔，程式不寫死數值。",
   "compatCap": 0.2,
-  "lifeHobby": { "minLevel": 3, "bonus": 0.06, "stackable": false }
+  "lifeHobby": { "minLevel": 3, "bonus": 0.06, "stackable": false },
+  "typeComplement": {
+    "_comment": "以傳承師主屬性（五項中最高者）比較；同類型只計 sameType，不再疊其他項",
+    "pairs": [
+      { "a": "武勇", "b": "智略", "bonus": 0.08 },
+      { "a": "統率", "b": "政務", "bonus": 0.06 }
+    ],
+    "charmAny": 0.03,
+    "sameType": 0.02
+  },
+  "relations": {
+    "_comment": "一對傳承師只計一種關係，依 priority 由前到後取第一個命中者（規格未定，暫定）。夫妻 0.10 即 coupleBonus，相性與繼承率兩處只計一次。",
+    "priority": ["couple", "sworn", "teacher", "sameSchool", "rival"],
+    "couple": 0.1,
+    "sworn": 0.06,
+    "teacher": 0.04,
+    "sameSchool": 0.02,
+    "rival": -0.05
+  },
+  "rivalRareAwakenBonus": 0.05,
+  "symbolThresholds": {
+    "_comment": "總修正 ≥ 門檻即給該符號；低於 △ 門檻為 ×",
+    "◎": 0.08,
+    "○": 0.03,
+    "△": -0.02
+  },
+  "specialCombos": [
+    {
+      "id": "rival_joint",
+      "condition": "rival",
+      "loreTermId": null,
+      "fameBonus": 1,
+      "_todo": "化干戈為玉帛：詞條 id 與名氣量暫定，loreTermId 為 null 時不觸發"
+    },
+    {
+      "id": "wen_wu",
+      "condition": "wuAndWen",
+      "threshold": 90,
+      "loreTermId": null,
+      "fameBonus": 1,
+      "_todo": "文武之道：詞條 id 與名氣量暫定，loreTermId 為 null 時不觸發"
+    }
+  ]
 }

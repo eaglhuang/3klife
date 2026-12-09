@@ -160,17 +160,14 @@
 | `doc_task_4035` | docs/agent-briefs/tasks/PROG/PROG-2-11114.md | [PROG-2-11114] 戰鬥引導第①步點「展開教學」不展開 |
 | `doc_task_4036` | docs/agent-briefs/tasks/PROG/PROG-2-11112.md | [PROG-2-11112] 虎符卡面板稽核修正：缺口徽章遮字、糧耗字色 |
 | `doc_task_4037` | docs/agent-briefs/tasks/PROG/PROG-2-11113.md | [PROG-2-11113] 戰場 Spine 閒置骨架池上限調整（草稿 PR） |
-| `doc_task_4038` | docs/agent-briefs/tasks/PROG/PROG-2-11132.md | [PROG-2-11132] 敵方叫陣單挑勝算改為雙方對稱估計（顯示與自動代打） |
 | `doc_task_4042` | docs/agent-briefs/tasks/PROG/PROG-2-11072.md | [PROG-2-11072] 小兵攻擊差異化（程式端） |
 | `doc_task_4045` | docs/agent-briefs/tasks/PROG/PROG-2-11073.md | [PROG-2-11073] 戰場手感實跑打磨 |
 | `doc_task_4046` | docs/agent-briefs/tasks/PROG/PROG-2-11131.md | [PROG-2-11131] 學府季隨機事件補測試（權重分布／屬性與心情上下限／舊存檔相容） |
 | `doc_task_4049` | docs/agent-briefs/tasks/PROG/PROG-2-11069.md | [PROG-2-11069] 奧義音效：奧義 id → 音檔覆蓋層 |
 | `doc_task_4061` | docs/agent-briefs/tasks/PROG/PROG-2-11071.md | [PROG-2-11071] 戰場 HUD 巡檢：812x375 與 1920x1080 |
 | `doc_task_4064` | docs/tasks/PROG-2-11142_task.md | PROG-2-11142 台詞中台離線退避與本機心情台詞 |
-| `doc_task_4079` | docs/agent-briefs/tasks/PROG/PROG-2-11159.md | PROG-2-11159 - 戰場高光演出：升階、史實合攻、兵種剋制 |
 | `doc_task_4088` | docs/agent-briefs/tasks/PROG/PROG-2-11124.md | [PROG-2-11124] 虎符戰術文件與測試名稱更正為「自動觸發、無手動按鈕」 |
 | `doc_task_4091` | docs/tasks/PROG-2-11128_task.md | PROG-2-11128 戰場特效參數重用 |
-| `doc_task_4092` | docs/agent-briefs/tasks/PROG/PROG-2-11160.md | [PROG-2-11160] 放招前預覽傷害與可否擊破 |
 | `doc_task_4094` | docs/agent-briefs/tasks/PROG/PROG-2-11137.md | [PROG-2-11137] 戰後回大廳，季報、日報等彈窗被殿內畫面蓋住 |
 | `doc_task_4101` | docs/tasks/PROG-2-11130_task.md | PROG-2-11130 戰場載入期間輸入閘門 |
 | `doc_task_4102` | docs/agent-briefs/tasks/PROG/PROG-2-11119.md | [PROG-2-11119] 敵方回合佇列等待估計過低：每段 0.6 秒改 1.0 秒（PROG-2-11104 後續） |
@@ -180,8 +177,6 @@
 | `doc_task_4139` | docs/tasks/PROG-2-11167_task.md | PROG-2-11167 手機貼圖記憶體審計收斂 |
 | `doc_task_4146` | docs/tasks/PROG-2-11169_task.md | PROG-2-11169 i18n 英文溢出高風險鍵縮短 |
 | `doc_task_4151` | docs/agent-briefs/tasks/PROG/PROG-2-11171.md | [PROG-2-11171] 防繞過棘輪補上銀兩與金庫直寫規則（currency-write） |
-| `doc_task_4176` | docs/agent-briefs/tasks/PROG/PROG-2-11207.md | [PROG-2-11207] 底排主動技補齊 |
-| `doc_task_4177` | docs/tasks/PROG-2-11208_task.md | PROG-2-11208 單挑接受／拒絕鈕觸控尺寸 |
 | `doc_task_4179` | docs/tasks/PROG-2-11200_task.md | PROG-2-11200 轉蛋價格統一 |
 | `doc_task_4185` | docs/agent-briefs/tasks/PROG/PROG-2-11173.md | [PROG-2-11173] 轉蛋錢包與保底：移除直寫 localStorage |
 | `doc_task_4190` | docs/agent-briefs/tasks/PROG/PROG-2-11122.md | [PROG-2-11122] 靜態匯入路徑守衛：防止搬檔後舊相對路徑殘留到主分支 |
@@ -223,25 +218,5 @@
 | `doc_task_4256` | docs/agent-briefs/tasks/PROG/PROG-2-11188.md | [PROG-2-11188] 新手前 20 分鐘走查修補（一批） |
 | `doc_task_4257` | docs/agent-briefs/tasks/PROG/PROG-2-11196.md | PROG-2-11196 年初年度願望三選一接線 |
 | `doc_task_4258` | docs/agent-briefs/tasks/PROG/PROG-2-11230.md | [PROG-2-11230] 大廳武將小人情境台詞（greet／idle／happy／tired／gift_thanks） |
-| `doc_task_4259` | docs/agent-briefs/tasks/PROG/PROG-2-11238.md | [PROG-2-11238] 大廳接線：武將情境台詞觸發、掛載失敗提示、風雲榜看板 |
+| `doc_task_4259` | docs/agent-briefs/tasks/PROG/PROG-2-11231.md | PROG-2-11231 同步 409 衝突恢復 |
 | `doc_task_4260` | docs/tasks/PROG-2-11232_task.md | PROG-2-11232 生活技能 50 項數值補齊 |
-| `doc_task_4263` | docs/agent-briefs/tasks/PROG/PROG-2-11263.md | [PROG-2-11263] 首戰操作引導：turn 寫死值連動常數 |
-| `doc_task_4264` | docs/agent-briefs/tasks/PROG/PROG-2-11266.md | [PROG-2-11266] 天下大勢季度事件引擎 |
-| `doc_task_4285` | docs/agent-briefs/tasks/PROG/PROG-2-11278.md | [PROG-2-11278] en.json 玩家可見中文值翻成白話英文 |
-| `doc_task_4286` | docs/tasks/PROG-2-11262_task.md | PROG-2-11262 俘虜被俘季數與所屬勢力 |
-| `doc_task_4287` | docs/agent-briefs/tasks/PROG/PROG-2-11280.md | [PROG-2-11280] 戰場單元測試缺口補測（BurnIgnite／特殊兵種結算／奧義每場重置／時限平手） |
-| `doc_task_4288` | docs/agent-briefs/tasks/PROG/PROG-2-11288.md | [PROG-2-11288] AttackHitShape 測試包成 createAttackHitShapeSuite 讓 run-cli 收集 |
-| `doc_task_4289` | docs/tasks/PROG-2-11267_task.md | PROG-2-11267 生活技能作品說明補齊 |
-| `doc_task_4302` | docs/agent-briefs/tasks/PROG/PROG-2-11291.md | PROG-2-11291 學府學識點與師承提示 |
-| `doc_task_4305` | docs/agent-briefs/tasks/PROG/PROG-2-11290.md | [PROG-2-11290] 生活技能作品送禮 tag 補齊 |
-| `doc_task_4310` | docs/agent-briefs/tasks/PROG/PROG-2-11257.md | [PROG-2-11257] 戰場文案白話化與 tactic.desc 三語補譯 |
-| `doc_task_4311` | docs/agent-briefs/tasks/PROG/PROG-2-11198.md | [PROG-2-11198] 任務定義補 20 件（外交／諜報／結緣優先） |
-| `doc_task_4312` | docs/agent-briefs/tasks/PROG/PROG-2-11228.md | PROG-2-11228：買賣商店與收藏（COL）本機 adapter |
-| `doc_task_4313` | docs/agent-briefs/tasks/PROG/PROG-2-11231.md | PROG-2-11231 同步 409 衝突恢復 |
-| `doc_task_4314` | docs/agent-briefs/tasks/PROG/PROG-2-11247.md | [PROG-2-11247] 招募／升星／初見／外派情境台詞（資料與懶載入服務） |
-| `doc_task_4315` | docs/agent-briefs/tasks/PROG/PROG-2-11258.md | PROG-2-11258 學府課程教官站位與彩圈訓練 |
-| `doc_task_4316` | docs/agent-briefs/tasks/PROG/PROG-2-11264.md | [PROG-2-11264] 存檔線上同步接線 |
-| `doc_task_4317` | docs/agent-briefs/tasks/PROG/PROG-2-11273.md | [PROG-2-11273] 應景台詞（換季／節慶）與送禮反應台詞接入 |
-| `doc_task_4318` | docs/agent-briefs/tasks/PROG/PROG-2-11283.md | [PROG-2-11283] 同僚／對手閒聊對話：字號校正＋依語系延遲載入 |
-| `doc_task_4319` | docs/tasks/PROG-2-11244_task.md | PROG-2-11244 大廳內政換將失敗根因修正、引導文字、成果演出 |
-| `doc_task_4320` | docs/tasks/PROG-2-11269_task.md | PROG-2-11269 生活圈武將市場買賣接線與街頭稱讚泡泡 |
