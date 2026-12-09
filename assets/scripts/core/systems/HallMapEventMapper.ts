@@ -9,6 +9,7 @@
  * Unity 對照：像把 GameEvent 透過 ScriptableObject 對照表轉成鏡頭標記，事件系統本身不知道鏡頭存在。
  */
 import type { HallMapEvent } from './HallMapFocusPlanner';
+import { PLAYER_OWNER_ID } from './HallMapOwnership';
 
 export interface HallMapEventKindStyle {
     glyph: string;
@@ -19,6 +20,8 @@ export interface HallMapEventKindStyle {
 export interface HallMapEventCatalog {
     /** 勢力 id → 根據地州 id。 */
     nationSeats: Record<string, string>;
+    /** 玩家根據地州 id（依開局出身，HallMapPlayerSeat.playerSeatForOrigin 算出，由呼叫端自 session 帶入）；沒給時玩家事件略過 */
+    playerSeat?: string;
     eventKinds: Record<string, HallMapEventKindStyle>;
     /** 勢力／玩家 id → 州色（PROG-2-10479，暫定）；沒列的勢力不上色 */
     nationColors?: Record<string, string>;
@@ -47,7 +50,7 @@ export function mapSeasonEventsToHallMap(
     const out: HallMapEvent[] = [];
     const seen = new Set<string>();
     for (const e of events) {
-        const provinceId = catalog.nationSeats[e.nationId];
+        const provinceId = catalog.nationSeats[e.nationId] ?? (e.nationId === PLAYER_OWNER_ID ? catalog.playerSeat : undefined);
         const style = catalog.eventKinds[e.kind];
         if (!provinceId || !style) continue;
         const key = `${provinceId}|${e.kind}`;
