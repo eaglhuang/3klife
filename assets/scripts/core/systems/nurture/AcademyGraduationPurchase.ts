@@ -93,17 +93,35 @@ export type AcademyTacticPurchaseResult =
     | { ok: true; ledger: AcademySkillPointLedger; price: number }
     | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };
 
+/** 季折扣上限（百分比）。超過 100 的輸入視為 100；低於 0 或非有限數視為 0。 */
+export const SEASON_DISCOUNT_MAX_PCT = 100;
+
 /**
- * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 單季上限 → 扣點。
- * 任一關卡不過時回 ok:false，帳本不變。hintLevel 0 表示未提示，不給折扣。
+ * 套用本季折扣（主修相關戰法，只到季末）。price 為 0 維持 0；其餘四捨五入，至少 1。
+ * 季末預覽（AcademySkillBuyEntry）與實際扣點共用此函式，確保預覽價＝實扣價。
+ * price 為負數或非有限數時丟錯。
+ */
+export function applySeasonDiscount(price: number, discountPct: number): number {
+    if (!Number.isFinite(price) || price < 0) {
+        throw new RangeError(`學費必須為非負數，收到 ${price}`);
+    }
+    if (price === 0) return 0;
+    const raw = Number.isFinite(discountPct) ? discountPct : 0;
+    const pct = Math.max(0, Math.min(SEASON_DISCOUNT_MAX_PCT, Math.round(raw)));
+    return Math.max(1, Math.round((price * (100 - pct)) / 100));
+}
+
+/**
+ * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 單季上限 → 扣點。
+ * 任一關卡不過時回 ok:false，帳本不變。hintLevel 0 表示未提示，不給折扣；不傳 seasonDiscountPct 時行為與舊版相同。
  */
 export function purchaseTactic(
     ledger: AcademySkillPointLedger,
     tier: AcademySkillTier,
-    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number },
+    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
 ): AcademyTacticPurchaseResult {
     const base = cumulativeLearnPrice(tier, 1, options.purchasesThisSeason);
-    const price = discountedPrice(base, options.hintLevel ?? 0);
+    const price = applySeasonDiscount(discountedPrice(base, options.hintLevel ?? 0), options.seasonDiscountPct ?? 0);
     if (!withinSeasonCap(options.spentThisSeason, price)) {
         return { ok: false, ledger, price, reason: 'season-cap' };
     }

@@ -8,8 +8,8 @@
  * - 綠色因子（戰法種子）不傳；只傳 inheritableColors（藍、紅）。
  * - 同色同鍵取最高星、不相加；與子嗣已有的同鍵因子也取最高，星數上限 stackStarCap（9）。
  * - 家學奧義不佔因子格，本檔不處理也不計入格數；子嗣只用已持有的因子數算剩餘格。
- * - 滿格（factorSlotCap）時，放不下的新鍵丟棄星數最低者（同星依鍵名排序，結果穩定）。
- * - 亂數：每顆候選用 deriveRngSeed(rootSeedHex, 標籤, 子嗣 id, 來源 id, 色, 鍵, 序號) 導出獨立種子，
+ * - 滿格（factorSlotCap）時，放不下的新鍵丟棄星數最低者（同星依色與鍵名以 codepoint 排序，與環境語系無關，結果穩定）。
+ * - 亂數：每顆候選用 deriveRngSeed(rootSeedHex, 標籤, 子嗣 id, 來源 id, 色, 鍵) 導出獨立種子，
  *   與其他候選的順序無關，同輸入同結果。
  * - 輸入不被改動；不寫存檔、不寫紀事。
  *
@@ -118,13 +118,14 @@ export function inheritAcademyFactors(
 
     for (const source of input.sources) {
         const list = source.factors ?? [];
-        for (let i = 0; i < list.length; i++) {
-            const f = list[i];
+        for (const f of list) {
             if (!f || !colors.has(f.color) || typeof f.key !== 'string' || f.key === '') continue;
-            if (!Number.isFinite(f.stars) || f.stars < config.minStars) continue;
+            // 星數必須是整數（小數、NaN 視為異常資料略過）
+            if (!Number.isInteger(f.stars) || f.stars < config.minStars) continue;
 
             const rng = new AcademyRng(
-                deriveRngSeed(input.rootSeedHex, ROLL_TAG, input.childId, source.sourceId, f.color, f.key, i),
+                // 種子只用色＋鍵（同色同鍵本來就會合併），不用陣列索引，來源因子重排或插入不改變擲骰
+                deriveRngSeed(input.rootSeedHex, ROLL_TAG, input.childId, source.sourceId, f.color, f.key),
             );
             // 兩次擲骰一律都擲，結果只依該候選的種子決定
             const passed = rng.chance(toPermille(passChance(f.stars, config)), CHANCE_DENOMINATOR, 'pass');
@@ -152,13 +153,17 @@ export function inheritAcademyFactors(
         const have = existingByKey.get(id);
         if (have === undefined) {
             fresh.push(c);
-        } else if (c.stars > have) {
-            upgrades.push({ ...c, stars: Math.min(config.stackStarCap, c.stars), upgrade: true });
+        } else {
+            // 先夾到上限再比較：已在上限（或資料異常超過上限）不算升星
+            const capped = Math.min(config.stackStarCap, c.stars);
+            if (capped > have) upgrades.push({ ...c, stars: capped, upgrade: true });
         }
     }
 
+    // 以 codepoint 比較（不用 localeCompare：結果會隨 ICU／語系而異）
+    const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
     const byRank = (a: Candidate, b: Candidate): number =>
-        b.stars - a.stars || a.color.localeCompare(b.color) || a.key.localeCompare(b.key);
+        b.stars - a.stars || cmp(a.color, b.color) || cmp(a.key, b.key);
     fresh.sort(byRank);
 
     const freeSlots = Math.max(0, config.factorSlotCap - existingByKey.size);

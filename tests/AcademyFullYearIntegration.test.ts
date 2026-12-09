@@ -25,6 +25,7 @@ import {
     academyGradeOf,
     academyRatingScore,
     applyAcademyGraduation,
+    midtermMissRatingDeduction,
     type AcademyGrade,
 } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import {
@@ -126,7 +127,7 @@ function specialtyMentorsOf(s: AcademyStateSnapshot): AcademyPrayerMentor[] {
 }
 
 /** 從入學跑到結業：開局先處理期中等打斷點，每季第一回合出遊一次，能量低且有負面狀態時療養 */
-function driveYear(seed: string, bond: number): YearRun {
+export function driveYear(seed: string, bond: number): YearRun {
     let s = enroll(seed, bond);
     const need = ACADEMY_GROWTH_RULES.energy.trainCost.max + ACADEMY_TUNING.midtermBalanceExtraEnergy;
     const run: YearRun = {
@@ -337,7 +338,7 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
             for (const k of ACADEMY_STAT_KEYS) {
                 assert.equals(finalSnap.stats[k], (result.general as unknown as Record<AcademyStatKey, number>)[k], `${r.seed}/${r.bond} 寫回武將 ${k} 與快照不符`);
             }
-            assert.equals(academyGradeOf(finalSnap.stats), result.grade, `${r.seed}/${r.bond} 寫回評級與寫回時五維不一致`);
+            assert.equals(academyGradeOf(finalSnap.stats, midtermMissRatingDeduction(finalSnap.midtermMissed)), result.grade, `${r.seed}/${r.bond} 寫回評級與寫回時五維（含期中扣分）不一致`);
             assert.isTrue(Array.isArray(result.graduationFactors), `${r.seed}/${r.bond} 結業因子不是陣列`);
         }
     });
