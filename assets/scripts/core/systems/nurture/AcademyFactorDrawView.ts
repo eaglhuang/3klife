@@ -125,7 +125,7 @@ function targetOf(
     tacticName: (id: string) => string | undefined,
 ): { kind: FactorDrawTargetKind; text: string } {
     if (factor.color === 'blue') {
-        if (isStatKey(factor.key)) return { kind: 'stat', text: t(`${KEY_PREFIX}.stat.${factor.key}`) };
+        if (isStatKey(factor.key)) return { kind: 'stat', text: t(`ui.stat.${factor.key}`) };
         return { kind: 'unknown', text: factor.key };
     }
     if (factor.color === 'red') {
@@ -149,7 +149,7 @@ function talentLineOf(input: FactorDrawInput, t: FactorDrawTranslate): string | 
     let line = t(
         `${KEY_PREFIX}.talent.line`,
         level,
-        t(`${KEY_PREFIX}.stat.${effect.stat}`),
+        t(`ui.stat.${effect.stat}`),
         effect.statDelta,
         effect.skillPoints,
     );

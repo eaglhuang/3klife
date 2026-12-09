@@ -56,8 +56,8 @@ export function createAcademyFactorDrawViewSuite(): TestSuite {
         assert.equals('ui.academy.factordraw.color.red', view.cards[1].colorText);
         assert.equals('ui.academy.factordraw.color.green', view.cards[2].colorText);
         assert.equals('stat', view.cards[0].targetKind);
-        assert.equals('ui.academy.factordraw.stat.str', view.cards[0].targetText);
-        assert.equals('ui.academy.factordraw.writeback.blue|ui.academy.factordraw.stat.str', view.cards[0].writebackText);
+        assert.equals('ui.stat.str', view.cards[0].targetText);
+        assert.equals('ui.academy.factordraw.writeback.blue|ui.stat.str', view.cards[0].writebackText);
         assert.equals('lifespan', view.cards[1].targetKind);
         assert.equals('tactic', view.cards[2].targetKind);
         assert.equals('tac_fire_arrow', view.cards[2].targetText);
@@ -122,7 +122,7 @@ export function createAcademyFactorDrawViewSuite(): TestSuite {
             talentEffect: effectOf({ trainGainPct: 120 }),
         }), echoT);
         assert.equals(
-            'ui.academy.factordraw.talent.line|2|ui.academy.factordraw.stat.int|12|30ui.academy.factordraw.talent.train|20',
+            'ui.academy.factordraw.talent.line|2|ui.stat.int|12|30ui.academy.factordraw.talent.train|20',
             withTrain.talentLine ?? '',
         );
         const noTrain = buildFactorDrawView(baseInput({
@@ -152,13 +152,13 @@ export function createAcademyFactorDrawViewSuite(): TestSuite {
         buildFactorDrawView(baseInput({ factors: [] }), recorder);
         buildFactorDrawView(baseInput({ factors: [{ color: 'blue', key: 'nope', stars: 1 }] }), recorder);
         const keys = [...used].filter((k) => k.indexOf(MODULE_KEY_SAMPLE_PREFIX) === 0);
-        assert.isTrue(keys.length >= 15, `鍵數過少：${keys.length}`);
+        assert.equals(16, keys.length, `鍵數應為 16：${keys.length}`);
         const langs = ['zh-TW', 'zh-CN', 'en', 'ja'];
         for (const lang of langs) {
             const filePath = path.resolve(__dirname, `../assets/resources/i18n/${lang}.json`);
             const table = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, string>;
             const allPrefixed = Object.keys(table).filter((k) => k.indexOf(MODULE_KEY_SAMPLE_PREFIX) === 0);
-            assert.equals(21, allPrefixed.length, `${lang} 的 factordraw 鍵數應為 21`);
+            assert.equals(16, allPrefixed.length, `${lang} 的 factordraw 鍵數應為 16`);
             for (const key of keys) {
                 assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${lang} 缺鍵 ${key}`);
             }
