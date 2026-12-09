@@ -1,4 +1,6 @@
 // @spec-source → PROG-2-11383（結束回合連按無反應：推進中／單挑中手動按下要有回饋，手動提示只在真的推進時顯示）
+import * as fs from 'fs';
+import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -86,6 +88,23 @@ export function createEndTurnManualFeedbackSuite(): TestSuite {
         ctx.isDuelPanelActive = true;
         flow.onEndTurn();
         assert.equals(0, toasts.length, '自動路徑靜默');
+    });
+
+    suite.test('四語系都有 busy／duel_pending／manual 鍵，且日文不與繁中相同', () => {
+        const keys = [BUSY_KEY, DUEL_KEY, MANUAL_KEY];
+        const load = (loc: string): Record<string, unknown> =>
+            JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/${loc}.json`), 'utf8'));
+        const zhTW = load('zh-TW');
+        const ja = load('ja');
+        for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const data = load(loc);
+            for (const k of keys) {
+                assert.equals(true, typeof data[k] === 'string' && (data[k] as string).length > 0, `${loc} 缺少 ${k}`);
+            }
+        }
+        for (const k of keys) {
+            assert.equals(false, ja[k] === zhTW[k], `ja 的 ${k} 不可與 zh-TW 相同`);
+        }
     });
 
     return suite;
