@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "_note": "學府教官師恩（12/09 使用者裁定：教官結業後留下師恩，影響道場傳承）。所有數值為建議值，待 PM 校準。eligibleBondMin：教官羈絆達此值才計入（與女神祈禱師恩門檻 30 對齊）；perMentorBondCap：每位教官最多計入的羈絆點數；levels：依計入點數總和取達標的最高一級；bonusPct 為該級傳承加成百分比；bonusCapPct 為傳承加成上限。",
+  "_note": "學府教官師恩（12/09 使用者裁定：教官結業後留下師恩，影響道場傳承）。所有數值為建議值，待 PM 校準。eligibleBondMin：教官羈絆達此值才計入（與女神祈禱師恩門檻 30 對齊）；perMentorBondCap：每位教官最多計入的羈絆點數；levels：依計入點數總和取達標的最高一級；bonusPct 為該級傳承加成百分比；bonusCapPct 為傳承加成上限；各級 bonusPct 不得高於 bonusCapPct（12/10 審查：3 級原 8 高於上限 6，改為 6 對齊）。",
   "eligibleBondMin": 30,
   "perMentorBondCap": 100,
   "levels": [
     { "level": 1, "minPoints": 120, "bonusPct": 2 },
     { "level": 2, "minPoints": 240, "bonusPct": 4 },
-    { "level": 3, "minPoints": 360, "bonusPct": 8 }
+    { "level": 3, "minPoints": 360, "bonusPct": 6 }
   ],
   "bonusCapPct": 6
 }

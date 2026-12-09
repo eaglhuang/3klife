@@ -6,11 +6,12 @@
  * 3. 脈動：減少動態時振幅歸 0，關閉時原值。
  * 4. 呼叫處守門（原始碼掃描）：震動入口、脈動呼叫處都讀 loadReduceMotionPref()，避免日後漏掉。
  * 5. 放招閃白（BattleJuiceFx）與 SP 條擊殺脈動（KillSpFlyIn）：減少動態時閃白 ×0.4、SP 條不縮放改一次淡亮（PROG-2-11096）。
+ * 6. 減益命中特效（虛弱／恐懼上身）：減少動態時整段關掉，關閉時照播；BattleUIBridge 呼叫處守門。
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { cameraShakeAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp } from '../assets/scripts/battle/shared/ReduceMotionGate';
+import { cameraShakeAllowed, debuffHitFxAllowed, killSpPulsePlan, reduceMotionFlashAlpha, reduceMotionPulseAmp } from '../assets/scripts/battle/shared/ReduceMotionGate';
 
 const near = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -57,6 +58,13 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(k === 3, `閃白應乘 flashK 3 處，實際 ${k}`);
         const sp = read('assets/scripts/battle/views/KillSpFlyIn.ts');
         assert.isTrue(sp.includes('killSpPulsePlan(this.cfg.pulse.scale, this.cfg.pulse.sec, loadReduceMotionPref())'), 'SP 條脈動缺減少動態守門');
+    });
+
+    suite.test('減益命中特效：減少動態時整段關掉，關閉時照播；呼叫處讀偏好守門', () => {
+        assert.isTrue(debuffHitFxAllowed(false) === true);
+        assert.isTrue(debuffHitFxAllowed(true) === false);
+        const src = read('assets/scripts/battle/views/BattleUIBridge.ts');
+        assert.isTrue(src.includes('if (debuffFx && debuffHitFxAllowed(loadReduceMotionPref())) this.ctx.unitRenderer?.playTacticHit('), '減益命中特效缺減少動態守門');
     });
 
     suite.test('入口守門：EffectSystem 的兩條震動路徑開頭都讀減少動態偏好', () => {
