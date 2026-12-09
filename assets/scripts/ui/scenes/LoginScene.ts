@@ -9,6 +9,8 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { TitleScreenBinder } from '../core/TitleScreenBinder';
 import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
 import { installQaTime } from '../../core/systems/QaTimeController';
+import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
+import { showSaveBackupModal, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
 
 const { ccclass } = _decorator;
@@ -101,9 +103,20 @@ export class LoginScene extends Component {
         }
         // 標題載入是非同步的；回來時場景可能已被切走，對已銷毀節點綁事件會丟例外（PROG-2-9102）
         if (!this.node?.isValid || !hostNode.isValid) { this._finishWebBoot(); return; }
-        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onSide: { settings: () => { showSettingsAbout(this.node); } } });
+        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
         hostNode.active = true;
         this._finishWebBoot();
+        void this._notifyIfSaveRecovered();
+    }
+
+    /** 主存檔壞掉、已改讀備份時，在標題告知玩家（PROG-2-11150）；讀不到存檔或 API 未就緒就略過 */
+    private async _notifyIfSaveRecovered(): Promise<void> {
+        try {
+            const loaded = await createApiSaveExportPort(services().api).load();
+            if (loaded.recoveredFromBackup && this.node?.isValid) showSaveRecoveryNotice(this.node);
+        } catch {
+            // 標題畫面不因存檔檢查失敗而中斷
+        }
     }
 
     /** HTML 提示只跨越引擎與標題載入，不遮住已可操作的標題／備援按鈕。 */

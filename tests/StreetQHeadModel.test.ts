@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
     canMeet, clampWalkX, createWalker, energyOf, estimateBubbleSize, groupHeight, headSourceCandidates, laneYpx, perspectiveScale, renderFootY, resolveHeadSource, separateActors, layoutBubbles, nearestLane, pickDialogue, planPath,
-    stepWalker, venuePoint,
+    stepWalker, venuePoint, orderByBubblePriority,
 } from '../assets/scripts/ui/life/StreetQHeadModel';
 import type { BubbleRequest, StreetQHeadConfig } from '../assets/scripts/ui/life/StreetQHeadModel';
 
@@ -181,6 +181,27 @@ export function createStreetQHeadModelSuite(): TestSuite {
         for (let t = 0; t < 600; t += 37) for (const c of cfg.cast) { const e = energyOf(c.id, t, null); assert.isTrue(e >= 0 && e <= 1); }
         assert.equals(energyOf('x', 0, () => 0.42), 0.42);
         assert.equals(energyOf('x', 0, () => 3), 1);
+    });
+
+    suite.test('泡泡優先序：同道中人 > 對話台詞 > 路人讚嘆 > 點名字，同來源保留原順序', () => {
+        const items = [
+            { id: 'n1', kind: 'name' as const },
+            { id: 'p1', kind: 'praise' as const },
+            { id: 'l1', kind: 'line' as const },
+            { id: 'k1', kind: 'peer' as const },
+            { id: 'l2', kind: 'line' as const },
+        ];
+        assert.equals('k1,l1,l2,p1,n1', orderByBubblePriority(items).map((x) => x.id).join(','));
+    });
+
+    suite.test('路人讚嘆排在對話後面：排版依優先序先佔位（對話先排）', () => {
+        const reqs: BubbleRequest[] = orderByBubblePriority([
+            { id: 'praise', kind: 'praise' as const, ax: 0, ay: 0, fx: 0, fy: 0, w: 200, h: 60 },
+            { id: 'line', kind: 'line' as const, ax: 300, ay: 0, fx: 300, fy: 0, w: 200, h: 60 },
+        ]);
+        const placed = layoutBubbles(reqs.slice(0, cfg.bubble.maxShown), { minX: -800, maxX: 800, minY: -400, maxY: 400 }, cfg.bubble.gapPx, []);
+        assert.equals('line', placed[0].id);
+        assert.equals('praise', placed[1].id);
     });
 
     return suite;

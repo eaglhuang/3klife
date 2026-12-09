@@ -135,13 +135,30 @@ export function createGeneralSalarySuite(): TestSuite {
         assert.equals(999, result.economy.treasury.gold);
     });
 
+    suite.test('根據地特產加成：荊州開局糧產比無加成多；有金幣加成的州商業稅也多', async () => {
+        const cfg = readProvisionalConfig()!;
+        const jing = sessionWith([general('a', 2)]);
+        jing.setPlayerOriginId('healer'); // 荊州
+        const none = sessionWith([general('a', 2)]);
+        none.setPlayerOriginId('actor'); // 徐州：無糧產加成
+        const rJing = await jing.settleSeasonPayroll(cfg);
+        const rNone = await none.settleSeasonPayroll(cfg);
+        assert.isTrue(rJing!.foodLeft > rNone!.foodLeft, `荊州 ${rJing!.foodLeft} 應多於 ${rNone!.foodLeft}`);
+        const yi = sessionWith([general('a', 2)]);
+        yi.setPlayerOriginId('carpenter'); // 益州：蜀錦帶金幣加成
+        const rYi = await yi.settleSeasonPayroll(cfg);
+        assert.isTrue(rYi!.taxGold > rJing!.taxGold, '益州商業稅應多於荊州');
+    });
+
     suite.test('GameSession：轉蛋金不動；府庫首次建立後發薪，結果寫回府庫與軍糧', async () => {
         const session = sessionWith([general('a', 2), general('b', 1)]);
         const cfg = readProvisionalConfig()!;
         const report = await session.settleSeasonPayroll(cfg);
-        assert.equals(165, report!.taxGold);
-        assert.equals(615, report!.treasuryGold);
-        assert.equals(288, report!.foodLeft);
+        // 商業稅 105%（PROG-2-11177）：floor(150 × 105%) = 157；府庫 600 + 157 − 150 = 607
+        assert.equals(157, report!.taxGold);
+        assert.equals(607, report!.treasuryGold);
+        // 季末軍糧：300 + 季節收成（剛結束的季為冬，10 × 預設根據地荊州糧產 1.10 = 11）− 薪糧 12 = 299
+        assert.equals(299, report!.foodLeft);
         assert.equals(0, report!.unpaid.length);
         assert.equals(null, await session.settleSeasonPayroll(cfg));
     });
@@ -156,14 +173,14 @@ export function createGeneralSalarySuite(): TestSuite {
         migrated.setSaveService(new PlayerSaveService(adapter));
         await migrated.load();
         const first = await migrated.settleSeasonPayroll(cfg);
-        assert.equals(615, first!.treasuryGold);
+        assert.equals(607, first!.treasuryGold);
         await migrated.save();
         const reloaded = sessionWith([general('a', 2), general('b', 1)]);
         reloaded.setSaveService(new PlayerSaveService(adapter));
         await reloaded.load();
         await reloaded.advanceSeason();
         const second = await reloaded.settleSeasonPayroll(cfg);
-        assert.equals(630, second!.treasuryGold);
+        assert.equals(614, second!.treasuryGold); // 607 + 157 − 150（第二季）
     });
 
     suite.test('GameSession：府庫不足連續欠薪，警告後下野；轉蛋名將與主將留下', async () => {

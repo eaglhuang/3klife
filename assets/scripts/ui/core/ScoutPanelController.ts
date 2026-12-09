@@ -15,6 +15,7 @@
  */
 import type { EncounterConfig } from '../../shared/BattleEntryParams';
 import { checkRecommendedLoadout, loadoutTagsOf, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
+import { loadoutSlotGapOf, recommendedSlotCountOf, type LoadoutSlotGap } from '../../core/systems/StageLoadoutSlots';
 import { stageThemeMechanicNotes } from '../../core/systems/StageThemeIntel';
 import { buildScoutPanelIntel, scoutSortieAction, type ScoutEnemyLeader, type ScoutPanelIntel } from '../../core/systems/ScoutIntel';
 
@@ -30,6 +31,8 @@ export interface LobbyScout {
     hasRecommendation: boolean;
     /** 本場天氣一行（PROG-2-9735，例「天氣：大霧（遠程命中 -30%、火計禁用）」）；與戰場讀到的是同一個結果 */
     weatherLine?: string;
+    /** 推薦對策槽數與主將可裝槽數（關卡設計 §E，PROG-2-11212）；純提示，不影響能否出征 */
+    slots?: LoadoutSlotGap;
 }
 
 /**
@@ -47,6 +50,8 @@ export const SCOUT_PANEL_TEXTS = {
     loadoutMissing: '⚠ 可再加強：{gaps}',
     loadoutRisk: '⚠ 建議先換上：{gaps}；不換也能打，只是會比較吃力',
     loadoutNone: '本關未指定推薦對策',
+    slotInfo: '建議對策槽 {0}・主將可裝 {1}',
+    slotGap: '建議對策槽 {0}・主將可裝 {1}（還差 {2}）',
     loadoutHelpDefault: '對策比對的是目前主將已裝備的戰法，不是整個背包；仍可自行決定是否出征。',
     loadoutHelp: '怎麼換：回大廳→武將→主將→「技」，裝上有【{gaps}】標記的戰法（背包有但沒裝備不算）。還沒有也沒關係，可以直接出征。',
     sortie: '出征',
@@ -117,6 +122,7 @@ export function buildLobbyScout(
     tacticIds: readonly string[],
     tagTable: TacticCounterTagTable,
     weatherLine?: string,
+    leadIntelligence?: number,
 ): LobbyScout {
     const required = encounter.requiredLoadout ?? [];
     const recommended = encounter.highlyRecommendedLoadout ?? [];
@@ -127,7 +133,12 @@ export function buildLobbyScout(
         { ...encounter, enemyLeader: enemy, coreMechanics: [...(mechanic ? [mechanic] : []), ...stageThemeMechanicNotes(encounter.stageThemeId)], riskTags: encounter.riskTags ?? [] },
         { state: check.state, gaps: check.gaps },
     );
-    return { intel, hasRecommendation: required.length + recommended.length > 0, ...(weatherLine ? { weatherLine } : {}) };
+    // 關卡沒明寫槽數也沒有必備對策、或沒有主將資料時不顯示
+    const hasSlotRule = encounter.recommendedSlotCount !== undefined || required.length > 0;
+    const slots = hasSlotRule && leadIntelligence !== undefined
+        ? loadoutSlotGapOf(leadIntelligence, recommendedSlotCountOf(encounter.recommendedSlotCount, required))
+        : undefined;
+    return { intel, hasRecommendation: required.length + recommended.length > 0, ...(weatherLine ? { weatherLine } : {}), ...(slots ? { slots } : {}) };
 }
 
 function enemyText(leader: ScoutEnemyLeader | null): string {
@@ -154,6 +165,16 @@ export class ScoutPanelController {
         const found = this._lookup ? this._lookup(i18nKey, gaps ?? '') : i18nKey;
         const text = found && found !== i18nKey ? found : fallback;
         return gaps === undefined ? text : text.replace('{gaps}', gaps).replace('{0}', gaps);
+    }
+
+    /** 推薦檢核標題後的槽位提示；沒有資料回空字串 */
+    private _slotLine(slots: LoadoutSlotGap | undefined): string {
+        if (!slots) return '';
+        const key = slots.gap > 0 ? 'slotGap' : 'slotInfo';
+        const args = [slots.recommended, slots.capacity, slots.gap].map(String);
+        const found = this._lookup ? this._lookup(`scout.${key}`, ...args) : '';
+        const text = found && found !== `scout.${key}` ? found : SCOUT_PANEL_TEXTS[key];
+        return args.reduce((line, value, index) => line.replace(`{${index}}`, value), text);
     }
 
     /** 缺口標籤改白話：「破城（攻城門用）」；查不到白話就只顯示標籤本身 */
@@ -264,6 +285,7 @@ export class ScoutPanelController {
         const state = scout?.hasRecommendation ? intel?.loadoutState ?? null : null;
         const tx = (key: keyof typeof SCOUT_PANEL_TEXTS): string => this._text(key);
         const autofill = this._autofillView();
+        const slotLine = this._slotLine(scout?.slots);
         return {
             texts: {
                 scoutTitle: tx('title'),
@@ -274,7 +296,8 @@ export class ScoutPanelController {
                 scoutMechanicBody: intel && intel.coreMechanics.length > 0 ? intel.coreMechanics.join('、') : tx('noIntel'),
                 scoutRiskHeading: tx('riskHeading'),
                 scoutRiskBody: intel && intel.riskTags.length > 0 ? intel.riskTags.map((tag) => `【${tag}】`).join(' ') : tx('noIntel'),
-                scoutLoadoutHeading: tx('loadoutHeading'),
+                // 槽位提示接在標題後同一行（沿用既有欄位，不動版面）
+                scoutLoadoutHeading: slotLine ? `${tx('loadoutHeading')}　${slotLine}` : tx('loadoutHeading'),
                 scoutLoadoutHelp: intel?.loadoutGaps.length ? this._text('loadoutHelp', intel.loadoutGaps.join('、')) : tx('loadoutHelpDefault'),
                 scoutLoadoutReady: tx('loadoutReady'),
                 scoutLoadoutMissing: this._text('loadoutMissing', gaps),
