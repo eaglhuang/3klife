@@ -171,7 +171,7 @@ export interface AcademyStateSnapshot {
     /** 通用負面狀態（G15）；缺值時讀潁川舊欄位 gimmickStatePayload.negativeTraits */
     negativeStatuses?: string[];
     /** 最近一次出遊／療養的紀事文案 key，供畫面顯示（turn 為發生回合） */
-    lastOutingEvent?: { turn: number; titleKey: string; lineKey: string } | null;
+    lastOutingEvent?: { turn: number; titleKey: string; lineKey: string; placeKey?: string } | null;
     /** 校內事件的教官好感（導師 id → 好感）；學府本身沒有好感欄位，獨立保存（PROG-2-11179） */
     schoolMentorBond?: Record<string, number>;
     /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
