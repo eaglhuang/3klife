@@ -2881,7 +2881,12 @@
       "id": "war_declare_formal",
       "kind": "war",
       "trigger": {
-        "seasons": [],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
         "strength": "any",
         "relation": [
           -100,
@@ -2971,7 +2976,12 @@
       "id": "war_declare_grievance",
       "kind": "war",
       "trigger": {
-        "seasons": [],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
         "strength": "any",
         "relation": [
           -100,
