@@ -164,14 +164,12 @@ export function settleAcademyGraduation(
         mood: input.mood,
     });
     const prayerApplied = prayed.prayer !== null && prayed.snapshot !== snapshot;
-    let statsAfter = statsOf(prayed.snapshot.stats);
     if (prayed.prayer !== null && !prayerApplied) {
-        // 該學年祈禱已入帳（引擎已先祈禱或重入）：五維已含爆發，改讀記錄的前後值，不重算不重領
+        // 該學年祈禱已入帳（引擎已先祈禱或重入）：五維已含爆發，statsBefore 改讀記錄的祈禱前五維（statsAfter 仍是現有已入帳五維），不重算不重領
         const rec = prayed.prayer;
         const before = {} as AcademyStats;
         for (const k of ACADEMY_STAT_KEYS) before[k] = rec.perStat[k].before;
         statsBefore = before;
-        statsAfter = statsOf(rec.statsAfter);
     }
 
     // 2. 評級：吃祈禱後五維與期中扣分（settleYearEndPrayer 已算，這裡直接採用同一組數字）
@@ -219,7 +217,7 @@ export function settleAcademyGraduation(
         order: ACADEMY_SETTLE_ORDER,
         general: graduation.general,
         snapshot: finalSnapshot,
-        prayer: { result: prayed.prayer, applied: prayerApplied, statsBefore, statsAfter },
+        prayer: { result: prayed.prayer, applied: prayerApplied, statsBefore, statsAfter: statsOf(prayed.snapshot.stats) },
         rating: { score, grade, deduction, penaltyNote: midtermPenaltyNoteOf(deduction) },
         mentor: { state: mentorState, source: mentorSource },
         factors: { graduation, inherited },
