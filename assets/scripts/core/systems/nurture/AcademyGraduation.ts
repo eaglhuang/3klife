@@ -4,17 +4,19 @@
  *
  * 學府全程只改鏡像快照；結業後才把五維、學到的戰法寫回武將，並給出評級 S/A/B/C。
  * 學到的特質寫進 learnedTraits（PROG-2-1909），重複的不再加。
+ * 修業中天賦覺醒過的，在武將身上記 academyTalentAwaken（PROG-2-11312）；主修加成已含在五維裡。
  *
  * Unity 對照：像副本結束時把暫存角色資料 Commit 回存檔角色。
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
+import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
+import { AcademyRng } from './AcademyDeterministicRng';
+import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
+import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
+import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
-
-/** 評級門檻：五維總和（暫定，規格未給） */
-export const ACADEMY_GRADE_TOTAL_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 900, A: 700, B: 500 };
 
 export interface AptitudeBoostOutcome {
     target: string;
@@ -34,6 +36,10 @@ export interface AcademyGraduationResult {
     careerMark?: CareerMarkRecord | null;
     /** 這次結業套用的雙年適性升階結果（PROG-2-9185） */
     aptitudeBoosts?: AptitudeBoostOutcome[];
+    /** 這次結業記到武將身上的天賦覺醒；沒覺醒為 null（PROG-2-11312） */
+    talentAwaken?: GeneralConfig['academyTalentAwaken'] | null;
+    /** 這次結業產出的藍／紅／綠因子（G09）；沒有為空陣列 */
+    graduationFactors?: AcademyFactorRecord[];
 }
 
 const APTITUDE_RANK_ORDER: readonly string[] = ['D', 'C', 'B', 'A', 'S'];
@@ -64,10 +70,31 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
-export function academyGradeOf(statTotal: number): AcademyGrade {
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.S) return 'S';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.A) return 'A';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.B) return 'B';
+/** 學府結業評級門檻（數值在 academy-growth-rules.json 的 rating.thresholds；12/09 調整為 S508／A468／B250，RatingScore 尺度見 academyRatingScore） */
+export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = ACADEMY_GROWTH_RULES.rating.thresholds;
+
+/**
+ * 學府評級分數（唯一公式，評級／成績單／修業畫面目標條共用，不要各自重算）。
+ * 12/09 調整：單維 softCapStat（200）以內每 perStatDivisor（2）點算 1 分，超過的部分每 overSlopeDivisor（4）點算 1 分；
+ * 每維最高 175、五維滿分 875。專練一兩維堆高不再被硬封頂鎖死在 B。
+ */
+export function academyRatingScore(stats: Readonly<Record<AcademyStatKey, number>>): number {
+    const { perStatDivisor, softCapStat, overSlopeDivisor } = ACADEMY_GROWTH_RULES.rating;
+    const base = Math.floor(softCapStat / perStatDivisor);
+    let sum = 0;
+    for (const key of ACADEMY_STAT_KEYS) {
+        const v = Math.max(0, stats[key] ?? 0);
+        sum += v <= softCapStat ? Math.floor(v / perStatDivisor) : base + Math.floor((v - softCapStat) / overSlopeDivisor);
+    }
+    return sum;
+}
+
+/** 結業評級：依學府五維的 academyRatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
+export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
+    const score = academyRatingScore(stats);
+    if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';
+    if (score >= ACADEMY_GRADE_SCORE_MIN.A) return 'A';
+    if (score >= ACADEMY_GRADE_SCORE_MIN.B) return 'B';
     return 'C';
 }
 
@@ -76,7 +103,7 @@ export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
     /** tacticsGrantedBySkillApi：戰法由技能 API（skill.grant）寫入持有，這裡只算 newTactics、不改 learnedTactics（PROG-2-9204） */
-    options: { tacticsGrantedBySkillApi?: boolean } = {},
+    options: { tacticsGrantedBySkillApi?: boolean; /** 綠色因子候選戰法（已學會者自動排除） */ greenCandidates?: readonly string[] } = {},
 ): AcademyGraduationResult {
     if (!snapshot.graduated) throw new AcademyGraduationError('學府尚未結業');
     if (snapshot.childId !== general.id) throw new AcademyGraduationError(`快照屬於 ${snapshot.childId}，不是 ${general.id}`);
@@ -102,5 +129,21 @@ export function applyAcademyGraduation(
         const outcome = boostSingleAptitude(next, target);
         if (outcome) aptitudeBoosts.push(outcome);
     }
-    return { general: next, grade: academyGradeOf(statTotal), statTotal, newTactics, traits, careerMark, aptitudeBoosts };
+    const talent = readTalentAwakenState(snapshot.talentAwaken);
+    let talentAwaken: AcademyGraduationResult['talentAwaken'] = null;
+    if (talent.awakened) {
+        // 舊存檔在效果欄位出現前就覺醒的，只記覺醒與等級，沒有主修屬性
+        const stat = snapshot.talentAwakenEffect?.stat;
+        talentAwaken = { academyId: snapshot.academyId, level: talentLevelOf(talent), ...(stat ? { stat } : {}) };
+        next.academyTalentAwaken = { ...talentAwaken };
+    }
+    // 因子：新快照（有 inheritSeedHex）且未擲過才擲一次（同種子同結果）；舊快照缺欄位不補擲，視同 existing: []
+    const grade = academyGradeOf(snapshot.stats);
+    const factorRng = snapshot.inheritSeedHex ? new AcademyRng(snapshot.inheritSeedHex, ACADEMY_TOTAL_TURNS + 1) : null;
+    const greenPool = (options.greenCandidates ?? []).filter((id) => known.indexOf(id) < 0 && newTactics.indexOf(id) < 0);
+    const graduationFactors = snapshot.graduatedFactors === undefined && factorRng
+        ? rollGraduationFactors({ grade, greenCandidates: greenPool }, factorRng)
+        : (snapshot.graduatedFactors ?? []).map((f) => ({ ...f }));
+    if (graduationFactors.length > 0) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
+    return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors };
 }

@@ -20,6 +20,9 @@ import {
     pickNewsTemplate, NEWS_POOL, NEWS_RECENT_LIMIT, newsConditionsOf, newsSeasonOf, newsTemplateKey, newsTemplateText,
     type NewsSeason, type NewsTemplate,
 } from './DailyNewsPool';
+import { normalizeWorldNewsState, takeWorldNewsForDay, type WorldNewsState } from './DailyWorldNews';
+import { dailyRumorNews } from './DailyRumorNews';
+import { dailyLordNews, normalizeSeasonDeeds, type SeasonDeeds } from './DailyLordNews';
 
 export type PlayerLogType =
     | 'BATTLE_WIN' | 'BATTLE_LOSE' | 'RESOURCE_LOW'
@@ -29,7 +32,7 @@ export type PlayerLogType =
 
 export type DailyNewsType =
     | 'COMFORT' | 'REVENGE' | 'AUTO_TASK' | 'OFFLINE_SOCIAL'
-    | 'TRAINING' | 'GOSSIP' | 'SHOPPING';
+    | 'TRAINING' | 'GOSSIP' | 'SHOPPING' | 'WORLD' | 'RUMOR' | 'LORD';
 
 export interface NarrativeSlot {
     character: string;
@@ -161,6 +164,9 @@ export const DAILY_NEWS_EMOTION: Readonly<Record<DailyNewsType, string>> = {
     TRAINING: '淡定',
     GOSSIP: '開心',
     SHOPPING: '開心',
+    WORLD: '見聞',
+    RUMOR: '好奇',
+    LORD: '議論',
 };
 
 /** 暫定字串池 */
@@ -363,6 +369,10 @@ export interface DailyNewsState {
     news: StoredDailyNewsItem[];
     /** 最近用過的句型模板 id（跨日，最多 NEWS_RECENT_LIMIT 筆；PROG-11223）；舊存檔沒有此欄 */
     recentTemplateIds?: string[];
+    /** 天下大勢段（DailyWorldNews）：本季事件與輪轉游標；舊存檔沒有此欄 */
+    worldNews?: WorldNewsState;
+    /** 本季主公行為計數（DailyLordNews）；換季由 bumpSeasonDeed 重算 */
+    seasonDeeds?: SeasonDeeds;
 }
 
 export const EMPTY_DAILY_NEWS: Readonly<DailyNewsState> = { lastGeneratedDay: null, lastLoginMs: null, news: [] };
@@ -387,12 +397,23 @@ export function refreshDailyNews(
     const day = loginDayOf(nowMs);
     const recent = [...(state.recentTemplateIds ?? [])];
     if (state.lastGeneratedDay === day || generals.length === 0) {
-        return { lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: nowMs, news: state.news.map((n) => ({ ...n })), recentTemplateIds: recent };
+        return {
+            lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: nowMs, news: state.news.map((n) => ({ ...n })), recentTemplateIds: recent,
+            ...(state.worldNews ? { worldNews: state.worldNews } : {}),
+            ...(state.seasonDeeds ? { seasonDeeds: state.seasonDeeds } : {}),
+        };
     }
     const items = generateDailyNews(logs, generals, nowMs, random, { pool: NEWS_POOL, season: newsSeasonOf(day), recentIds: recent });
-    const news = items.map((item) => ({ ...item, read: false }));
+    // 天下大勢段（DailyWorldNews）：不耗亂數，接在個人日報之後
+    const world = takeWorldNewsForDay(state.worldNews);
+    // 市井傳聞（DailyRumorNews）：每天 1 則，由日期雜湊決定，同樣不耗亂數
+    const news = [...items, ...world.items, ...dailyRumorNews(day), ...dailyLordNews(state.seasonDeeds)].map((item) => ({ ...item, read: false }));
     const recentTemplateIds = [...recent, ...items.flatMap((item) => (item.templateId ? [item.templateId] : []))].slice(-NEWS_RECENT_LIMIT);
-    return { lastGeneratedDay: day, lastLoginMs: nowMs, news, recentTemplateIds };
+    return {
+        lastGeneratedDay: day, lastLoginMs: nowMs, news, recentTemplateIds,
+        ...(world.next ? { worldNews: world.next } : {}),
+        ...(state.seasonDeeds ? { seasonDeeds: state.seasonDeeds } : {}),
+    };
 }
 
 /** 大廳 toast 用的日報文字（PROG-2-1173）：有未讀才回傳 [頭條, 每條「{角色}（{情緒}）：{行為}，{結果}」] */
@@ -406,6 +427,8 @@ export function markDailyNewsRead(state: Readonly<DailyNewsState>): DailyNewsSta
     return {
         lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: state.lastLoginMs, news: state.news.map((n) => ({ ...n, read: true })),
         ...(state.recentTemplateIds ? { recentTemplateIds: [...state.recentTemplateIds] } : {}),
+        ...(state.worldNews ? { worldNews: state.worldNews } : {}),
+        ...(state.seasonDeeds ? { seasonDeeds: state.seasonDeeds } : {}),
     };
 }
 
@@ -424,13 +447,16 @@ export function normalizePlayerLogs(raw: unknown): PlayerLogEntry[] {
 
 export function normalizeDailyNewsState(raw: unknown): DailyNewsState {
     if (!raw || typeof raw !== 'object') return { lastGeneratedDay: null, lastLoginMs: null, news: [] };
-    const { lastGeneratedDay, lastLoginMs, news, recentTemplateIds } = raw as Partial<DailyNewsState>;
+    const { lastGeneratedDay, lastLoginMs, news, recentTemplateIds, worldNews, seasonDeeds } = raw as Partial<DailyNewsState>;
+    const world = normalizeWorldNewsState(worldNews);
     const str = (v: unknown) => (typeof v === 'string' ? v : '');
     const strs = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
     return {
         lastGeneratedDay: typeof lastGeneratedDay === 'string' && lastGeneratedDay ? lastGeneratedDay : null,
         lastLoginMs: typeof lastLoginMs === 'number' && Number.isFinite(lastLoginMs) ? lastLoginMs : null,
         ...(strs(recentTemplateIds) ? { recentTemplateIds: recentTemplateIds.slice(-NEWS_RECENT_LIMIT) } : {}),
+        ...(world ? { worldNews: world } : {}),
+        ...(normalizeSeasonDeeds(seasonDeeds) ? { seasonDeeds: normalizeSeasonDeeds(seasonDeeds) } : {}),
         news: Array.isArray(news)
             ? news.flatMap((n): StoredDailyNewsItem[] => (n && DAILY_NEWS_TYPES.includes(n.type)
                 ? [{

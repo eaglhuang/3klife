@@ -13,6 +13,7 @@ import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/Op
 import { isYouthGeneral } from '../../core/services/StarterYouthService';
 import { applyFlowView } from './NurtureFlowViewApplier';
 import { services } from '../../core/managers/ServiceLoader';
+import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
 
 /** Scene supplies the existing Cocos host; tests need only these used capabilities. */
 export interface LobbyOpeningPanelHost {
@@ -50,6 +51,13 @@ export interface LobbyOpeningPanelPorts {
     rollDestinyRound?: () => Promise<readonly string[] | null>;
     /** 確定開局後收掉宿命池畫面 */
     closeDestinyPool?: () => void;
+    /**
+     * 開局後最高稀有度新武將說一句 recruit_intro（PROG-2-11302）：回傳台詞文字，取不到回 null（退回既有登場台詞，不另外顯示）。
+     * 未提供時用 services() 的台詞來源。
+     */
+    recruitIntroLine?: (generalId: string) => Promise<string | null>;
+    /** 顯示招募台詞的 toast；未提供時送 SHOW_TOAST 事件 */
+    showToast?: (message: string) => void;
     /** 開場信件的標題與本文（已查好 i18n 的字串） */
     openingLetterText?: () => { title: string; body: string; button?: string };
     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
@@ -279,5 +287,26 @@ export class LobbyOpeningPanels {
         const event = destinyLockedEvent(destiny.state);
         if (event) this._ports.advanceOpening(event);
         this.refreshOnboarding();
+        void this._announceRecruitIntro(destiny.state.rolled);
+    }
+
+    /** 十連（本輪）中稀有度最高的那位說一句 recruit_intro；取不到台詞就不出 toast，原有登場台詞照常顯示。 */
+    private async _announceRecruitIntro(ids: readonly string[]): Promise<void> {
+        const generalId = topRarityGeneralId(ids, this._ports.generals());
+        if (!generalId) return;
+        const line = await this._recruitIntroText(generalId).catch(() => null);
+        if (!line) return;
+        if (this._ports.showToast) this._ports.showToast(line);
+        else services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
+    }
+
+    private async _recruitIntroText(generalId: string): Promise<string | null> {
+        if (this._ports.recruitIntroLine) return this._ports.recruitIntroLine(generalId);
+        try {
+            const source = services().dialogue.recruitLineSource(() => services().i18n.currentLocale);
+            return (await loadRecruitLine(source, generalId, 'recruit_intro'))?.text ?? null;
+        } catch {
+            return null;
+        }
     }
 }
