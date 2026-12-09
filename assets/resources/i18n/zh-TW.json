@@ -5186,7 +5186,7 @@
   "ui.listing.grainDelist": "糧草見底，{0} 筆食物掛單已下架，糧草轉回府庫",
   "ui.listing.npcBuy": "城中商旅採購 {0} 筆，共 {1} 黃金",
   "ui.treasury.summary": "府庫 {0} 黃金｜下季薪 −{1} 黃金",
-  "ui.treasury.not_built": "府庫尚未建立",
+  "ui.treasury.not_built": "府庫還沒蓋，先到內政蓋一間",
   "ui.treasury.outlook": "下季預估：稅入 +{0} 黃金、糧草 −{1}、{2} 人",
   "ui.treasury.low": "府庫吃緊，不夠支付幾季薪水",
   "ui.treasury.no_report": "尚未有季末發薪紀錄",
