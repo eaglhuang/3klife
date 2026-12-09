@@ -16,6 +16,7 @@ import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
 import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
+import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -165,6 +166,8 @@ export interface AcademyStateSnapshot {
     seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
+    /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
+    graduatedFactors?: AcademyFactorRecord[];
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */
