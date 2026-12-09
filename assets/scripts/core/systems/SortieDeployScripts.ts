@@ -46,6 +46,10 @@ export interface DeployShortfall {
     eliteCapFull?: boolean;
     /** 場上已滿優先於資源不足（規格 §4） */
     kind: DeployShortKind;
+    /** 虎符卡：軍勢不夠扣虎符價，這次改派不帶虎符的普通兵（數字即普通兵的需求） */
+    plain?: boolean;
+    /** plain 時原本的虎符扣兵值（說明文字用） */
+    tallyTroops?: number;
 }
 
 /** 這一隊派出去的需求／現有／缺口；成本一律走 checkDeploy（含虎符糧耗折扣），不複製公式 */
@@ -62,6 +66,31 @@ export function describeDeployShortfall(state: SortieState, request: DeployReque
     else if (food.gap > 0) kind = 'food';
     const eliteCapFull = fieldFull && isEliteCapFullFor(state, request) && !isFieldUnitLimitFull(state);
     return { troops, food, fieldFull, eliteCapFull, kind };
+}
+
+/** 卡面狀態表的鍵：同兵種的虎符卡依品階扣兵不同，需分開存；不帶虎符的狀態直接用兵種代號 */
+export function tallyStatusKey(troopType: string, tallyTier: string): string {
+    return `${troopType}:${tallyTier}`;
+}
+
+/**
+ * 虎符手牌這次實際怎麼派（使用者裁決 2026-12-08）：
+ * 軍勢夠扣虎符價 → 帶虎符、照品階扣；不夠且普通兵比較便宜 → 改派普通兵（plain），照兵種表扣。
+ * 普通兵沒有比較便宜時（器械等）改派沒有幫助，維持虎符狀態。tallyTier 傳 null 代表一般兵種卡。
+ * 卡面、預覽、說明面板與實際出陣參數都走這一個判斷。
+ */
+export function describeCardDeploy(state: SortieState, troopType: string, tallyTier: string | null): DeployShortfall {
+    if (!tallyTier) return describeDeployShortfall(state, { troopType });
+    const tally = describeDeployShortfall(state, { troopType, tallyTier });
+    if (tally.troops.gap === 0) return tally;
+    const plain = describeDeployShortfall(state, { troopType });
+    if (plain.troops.need >= tally.troops.need) return tally;
+    return { ...plain, plain: true, tallyTroops: tally.troops.need };
+}
+
+/** 與 describeCardDeploy 同判斷的部署請求（給預覽 checkDeploy 用） */
+export function cardDeployRequest(state: SortieState, troopType: string, tallyTier: string | null): DeployRequest {
+    return !tallyTier || describeCardDeploy(state, troopType, tallyTier).plain ? { troopType } : { troopType, tallyTier };
 }
 
 export interface ResourceSnapshot {
