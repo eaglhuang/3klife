@@ -147,8 +147,9 @@
     "perStatDivisor": 2,
     "softCapStat": 200,
     "overSlopeDivisor": 4,
-    "thresholds": { "S": 508, "A": 468, "B": 250 },
-    "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。40 為建議值，待 PM 校準；扣完不低於 0。",
-    "midtermMissDeduction": 40
+    "_thresholdsNote": "數值標「建議值待 PM 校準，12/10 依模擬報告」（academy-sim-calib-1210.md）：S560／A500／B440。",
+    "thresholds": { "S": 560, "A": 500, "B": 440 },
+    "_midtermMissNote": "12/09 使用者裁定：期中未達標不補考，結業評級分固定扣 midtermMissDeduction（只少賺，不扣既有資產、不退學、不留級）。20 為建議值（數值標「建議值待 PM 校準，12/10 依模擬報告」），待 PM 校準；扣完不低於 0。",
+    "midtermMissDeduction": 20
   }
 }

@@ -10,6 +10,8 @@ import {
     rollAcademyOutingEncounter,
     type AcademyOutingEncounterInput,
 } from '../assets/scripts/core/systems/nurture/AcademyOutingEncounter';
+import { ACADEMY_OUTING_DESTINATIONS } from '../assets/scripts/core/systems/nurture/AcademyOutingMenuViewModel';
+import { clampMood } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 
 const ROOT = 'b'.repeat(64);
 const POOL = ['zhao-yun', 'zhuge-liang', 'guan-yu'];
@@ -78,9 +80,12 @@ export function createAcademyOutingEncounterSuite(): TestSuite {
         for (let t = 1; t <= 150; t++) {
             const r = rollAcademyOutingEncounter(input({ turn: t, currentFavor: max - 1 }));
             if (!r.encountered) continue;
-            assert.isTrue(r.favorDelta >= rule.favorGain.min && r.favorDelta <= rule.favorGain.max, `增量範圍（turn ${t}）`);
+            assert.isTrue(r.favorDelta >= 0 && r.favorDelta <= rule.favorGain.max, `增量不超過 favorGain 上限（turn ${t}）`);
             assert.isTrue(r.newFavor <= max, '好感不超過上限');
-            assert.equals(Math.min(max, max - 1 + r.favorDelta), r.newFavor, '好感 = 原值 + 增量（夾限）');
+            assert.equals(max, r.newFavor, '好感 99 夾在上限');
+            assert.equals(1, r.favorDelta, '實際只增加 1');
+            const mid = rollAcademyOutingEncounter(input({ turn: t, currentFavor: 10 }));
+            assert.isTrue(mid.favorDelta >= rule.favorGain.min && mid.favorDelta <= rule.favorGain.max, `未夾限時增量在 favorGain 範圍（turn ${t}）`);
         }
     });
 
@@ -150,6 +155,53 @@ export function createAcademyOutingEncounterSuite(): TestSuite {
         for (const rule of Object.values(encounterJson.places)) {
             assert.isTrue(rule.favorGain.min >= 0 && rule.favorGain.min <= rule.favorGain.max, '地點好感增量範圍合理');
         }
+    });
+
+    suite.test('M2：favorDelta 等於實際增加的好感（夾限後），好感已滿時為 0', () => {
+        const max = ACADEMY_OUTING_ENCOUNTER_RULES.favor.max;
+        let seen = 0;
+        for (const cur of [max - 2, max]) {
+            for (let t = 1; t <= 150; t++) {
+                const r = rollAcademyOutingEncounter(input({ turn: t, currentFavor: cur }));
+                if (!r.encountered) continue;
+                seen++;
+                assert.equals(r.newFavor - cur, r.favorDelta, `增量＝實際增加（好感 ${cur}、turn ${t}）`);
+            }
+        }
+        assert.isTrue(seen > 0, '有樣本可驗');
+    });
+
+    suite.test('M2：心情為 NaN／未給時視為預設心情，不會每次都相遇', () => {
+        const base = encounterChancePct('market', 0, clampMood(undefined));
+        assert.equals(base, encounterChancePct('market', 0, Number.NaN), 'NaN 退回預設心情');
+        assert.equals(base, encounterChancePct('market', 0, undefined as unknown as number), 'undefined 退回預設心情');
+        assert.isTrue(Number.isFinite(rollAcademyOutingEncounter(input({ mood: Number.NaN })).chancePct), '機率為有限數');
+        const n = countEncounters({ mood: Number.NaN }, 200);
+        assert.isTrue(n > 0 && n < 200, `NaN 心情 200 回合相遇 ${n} 次，應有相遇也有沒遇到`);
+    });
+
+    suite.test('M2：外出選單四個去處（含「與教官同行」的庭園）都對得到相遇設定', () => {
+        for (const d of ACADEMY_OUTING_DESTINATIONS) {
+            assert.isTrue(encounterChancePct(d.id, 0, 50) > 0, `${d.id} 對得到相遇地點`);
+            assert.equals(encounterChancePct(d.placeKey.split('.').pop() as string, 0, 50), encounterChancePct(d.id, 0, 50), `${d.id} 與其地點 key 機率一致`);
+        }
+        assert.isTrue(countEncounters({ placeId: 'tutor' }, 200) > 0, '庭園（tutor）會相遇');
+        const garden = rollAcademyOutingEncounter(input({ placeId: 'tutor', turn: 3 }));
+        const gardenDirect = rollAcademyOutingEncounter(input({ placeId: 'garden', turn: 3 }));
+        assert.equals(JSON.stringify(garden), JSON.stringify(gardenDirect), 'tutor 與 garden 結果相同');
+    });
+
+    suite.test('M2：候選池順序不同（Set／Object.keys 順序變動）仍抽到同一位', () => {
+        const forward = ['a-1', 'b-2', 'c-3', 'd-4', 'e-5'];
+        const reversed = [...forward].reverse();
+        let seen = 0;
+        for (let t = 1; t <= 120; t++) {
+            const x = rollAcademyOutingEncounter(input({ turn: t, candidateIds: forward }));
+            const y = rollAcademyOutingEncounter(input({ turn: t, candidateIds: reversed }));
+            assert.equals(JSON.stringify(x), JSON.stringify(y), `池順序不影響結果（turn ${t}）`);
+            if (x.encountered) seen++;
+        }
+        assert.isTrue(seen > 0, '有樣本可驗');
     });
 
     return suite;

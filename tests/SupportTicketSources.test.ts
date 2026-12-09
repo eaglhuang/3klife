@@ -84,9 +84,9 @@ export function createSupportTicketSourcesSuite(): TestSuite {
 
     suite.test('結業：S 評級 +15、其他評級 +10；同一學員重送不重領', async () => {
         const s = await rig();
-        await s.session.graduateFromAcademy('child-a', snapshot(1200));
+        await s.session.graduateFromAcademy('child-a', snapshot(1300));
         assert.equals(15, s.wallet.balance('mentorTickets'));
-        await s.session.graduateFromAcademy('child-a', snapshot(1200));
+        await s.session.graduateFromAcademy('child-a', snapshot(1300));
         assert.equals(15, s.wallet.balance('mentorTickets'), '冪等鍵含學員，不重領');
         const a = await rig();
         await a.session.graduateFromAcademy('child-a', snapshot(750));
