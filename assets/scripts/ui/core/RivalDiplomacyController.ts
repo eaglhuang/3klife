@@ -3,7 +3,7 @@
  * RivalDiplomacyController — 大廳「外交／出征」畫面的流程（純邏輯，不依賴 cc）
  *
  * 職責：
- *   - 左側 8 個勢力按鈕（btnNation0..7）切換選取，右側顯示邦交、兵力、領地
+ *   - 左側兩欄共 14 個勢力按鈕（btnNation0..13，依 NATION_DEFS）切換選取，右側顯示邦交、兵力、領地
  *   - 送禮／結盟／宣戰／出征 → 呼叫 RivalNations 規則，結果寫回 GameSession
  *   - 出征直接自動模擬，結算句子顯示在 resultLabel
  *
@@ -43,9 +43,9 @@ export interface RivalDiplomacyDeps {
     respondProposal?: (nationId: string, accept: boolean) => Promise<{ readonly message: string }>;
 }
 
-/** 外交畫面目前只有 8 個勢力按鈕（rival-diplomacy-main.json）；2026-12-09 新增的六位諸侯待畫面擴成兩欄後再放進來（另開畫面卡） */
-export const RIVAL_NATION_SLOTS = Math.min(NATION_DEFS.length, 8);
-const UI_NATION_DEFS = NATION_DEFS.slice(0, RIVAL_NATION_SLOTS);
+/** 勢力按鈕數 = NATION_DEFS 全部勢力（rival-diplomacy-main.json 以兩欄排 btnNation0..13，需與此數相等） */
+export const RIVAL_NATION_SLOTS = NATION_DEFS.length;
+const UI_NATION_DEFS = NATION_DEFS;
 
 export class RivalDiplomacyController {
     private _index = 0;

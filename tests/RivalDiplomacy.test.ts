@@ -6,7 +6,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../assets/scripts/ui/core/RivalDiplomacyController';
-import { GIFT_GOLD_COST, createRivalWorld, declareWar, nationDef, normalizeRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { GIFT_GOLD_COST, NATION_DEFS, createRivalWorld, declareWar, nationDef, normalizeRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { verifyOfflineBattleChain } from '../assets/scripts/core/systems/OfflineBattleSnapshot';
 import type { RivalWorld } from '../assets/scripts/core/systems/RivalNations';
@@ -55,6 +55,19 @@ export function createRivalDiplomacySuite(): TestSuite {
         for (let i = 0; i < RIVAL_NATION_SLOTS; i++) assert.equals(true, ids.has(`btnNation${i}`));
         const hud = fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/domestic-main.json'), 'utf8');
         assert.equals(true, hud.includes('"btnOpenRival"'));
+    });
+
+    suite.test('外交勢力鈕數等於 NATION_DEFS 勢力數（全部 14 國可選），頭像節點齊全', () => {
+        const ids = layoutIds();
+        const buttons = [...ids].filter((id) => /^btnNation\d+$/.test(id));
+        assert.equals(NATION_DEFS.length, RIVAL_NATION_SLOTS);
+        assert.equals(RIVAL_NATION_SLOTS, buttons.length);
+        for (let i = 0; i < NATION_DEFS.length; i++) {
+            assert.equals(true, ids.has(`btnNation${i}`), `btnNation${i} 要存在`);
+            assert.equals(true, ids.has(`btnNation${i}Label`), `btnNation${i}Label 要存在`);
+            assert.equals(true, ids.has(`rivalAvatar${i}`), `rivalAvatar${i} 要存在`);
+            assert.equals(true, ids.has(`rivalAvatarMask${i}`), `rivalAvatarMask${i} 要存在`);
+        }
     });
 
     suite.test('送禮扣 1000 黃金並提升邦交；黃金不足不扣', async () => {
