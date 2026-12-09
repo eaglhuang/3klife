@@ -510,7 +510,7 @@ function buildLockStore(config) {
       };
     },
     getLock(workItemId) {
-      const filePath = resolveRelative(config.repositoryRoot, path.join(default3KLifeGovernanceLayout.lockStorePath, `${workItemId}.lock.json`));
+      const filePath = ((s) => s.lockPathFor(s.resolveStore(config.repositoryRoot), workItemId))(require('../../lib/task-lock-store'));
       if (!fileExists(filePath)) {
         return null;
       }

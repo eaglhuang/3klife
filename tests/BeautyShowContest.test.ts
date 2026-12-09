@@ -8,6 +8,16 @@ import { TestSuite, assert } from './TestRunner';
 import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../assets/scripts/core/systems/BeautyShowContest';
 import { directWorldStage } from '../assets/scripts/core/systems/WorldStageDirector';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { LegacyService } from '../assets/scripts/core/services/LegacyService';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport } from '../assets/scripts/core/systems/WorldStageTypes';
+import { buildRivalOfficerSetup } from '../assets/scripts/core/systems/RivalOfficerSetup';
 
 const SHOW_SEASON = 2; // autumn（季序 % 4 === 2）
 const SKILLS = ['music_tea', 'chess_art', 'calligraphy', 'painting', 'sword_dance'];
@@ -107,6 +117,36 @@ export function createBeautyShowContestSuite(): TestSuite {
 
         const noRoster = directWorldStage({ season: SHOW_SEASON, nations, seed: 2 });
         assert.isFalse(noRoster.events.some((e) => e.entryId === 'beauty_show_annual'), '沒給名冊不辦');
+    });
+
+    suite.test('GameSession 接線：跑四季內會辦一次美女大會，玩家女將參賽時季報有玩家名望效果', async () => {
+        services().initialize();
+        const generals = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
+        const female = generals.find((g) => g.gender === '女')!;
+        const s = new GameSession(23);
+        s.setRosterStore(new InMemoryRosterStore([{ ...female }]));
+        s.setGeneralTemplates(generals);
+        s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
+        s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        s.setAutoSave(false);
+        s.startNewGame(31);
+        // 與大廳同一條掛名冊流程（LobbyScene._setupRivalOfficers）
+        const dataDir = join(__dirname, '../assets/resources/data');
+        const readData = (name: string): unknown => JSON.parse(readFileSync(join(dataDir, name), 'utf8'));
+        const setup = buildRivalOfficerSetup({
+            rosters: readData('rival-rosters.json') as Parameters<typeof buildRivalOfficerSetup>[0]['rosters'],
+            generals: generals as unknown as Parameters<typeof buildRivalOfficerSetup>[0]['generals'],
+            troops: readData('troops.json') as Parameters<typeof buildRivalOfficerSetup>[0]['troops'],
+            difficultyTable: readData('ai-difficulty.json'),
+        });
+        s.setRivalOfficerContext(setup.rosters, setup.context);
+        const reports: SeasonWorldReport[] = [];
+        s.setEventEmitter({ emit: (name, payload) => { if (name === EVENT_WORLD_SEASON_REPORT) reports.push(payload as SeasonWorldReport); } });
+        for (let i = 0; i < 4; i++) await s.advanceSeason();
+        const show = reports.flatMap((r) => r.events).find((e) => e.entryId === 'beauty_show_annual');
+        assert.isTrue(!!show, '四季內有美女大會事件');
+        assert.equals('player', show!.targetNationId, '有玩家女將就參賽');
+        assert.isTrue(show!.effects.some((e) => e.factionId === 'player' && e.stat === 'fame'), '玩家名望效果在事件上');
     });
 
     return suite;

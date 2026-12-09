@@ -23,11 +23,16 @@ import {
     EMPTY_WORLD_STAGE_SAVE, LORD_AXES, WORLD_ACTION_KINDS,
     type CatalogEffect, type CatalogStrength, type LordAxis, type LordPersonality, type SeasonWorldReport, type WorldActionKind,
     type WorldEventCatalogEntry, type WorldStageEvent, type WorldStageSave, type WorldStageTuning,
+    type NationGenerals, type WarDeclarationTuning, WAR_DECLARATION_KEY,
 } from './WorldStageTypes';
 import tuningJson from '../../../resources/data/world-stage/world-stage-tuning.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
 import catalogJson from '../../../resources/data/world-stage/world-event-catalog.json';
 import stringsJson from '../../../resources/data/world-stage/world-event-strings.json';
+import generalsJson from '../../../resources/data/world-stage/nation-generals.json';
+
+/** 刺殺致死的文字 key（內文含 {name}） */
+const ASSASSINATION_DEATH_KEY = 'world.event.assassination_death.headline';
 
 const KIND_SET: ReadonlySet<string> = new Set(WORLD_ACTION_KINDS);
 const isKind = (v: unknown): v is WorldActionKind => typeof v === 'string' && KIND_SET.has(v);
@@ -39,6 +44,35 @@ export interface WorldStageData {
     readonly tuning: WorldStageTuning;
     readonly personalities: Readonly<Record<string, LordPersonality>>;
     readonly catalog: readonly WorldEventCatalogEntry[];
+    /** 諸侯名冊（天下層）；缺省時不會有武將陣亡 */
+    readonly generals?: Readonly<Record<string, NationGenerals>>;
+}
+
+const DEFAULT_WAR_DECLARATION: WarDeclarationTuning = { startSeason: 4, cooldownSeasons: 4, baseChance: 0.08, aggressionWeight: 0.1, ambitionWeight: 0.06, hostilityWeight: 0.12, maxChance: 0.6 };
+
+function normalizeWarDeclaration(raw: unknown): WarDeclarationTuning {
+    const r = isRecord(raw) ? raw : {};
+    return {
+        startSeason: Math.max(0, Math.floor(num(r.startSeason, DEFAULT_WAR_DECLARATION.startSeason))),
+        cooldownSeasons: Math.max(0, Math.floor(num(r.cooldownSeasons, DEFAULT_WAR_DECLARATION.cooldownSeasons))),
+        baseChance: Math.max(0, num(r.baseChance, DEFAULT_WAR_DECLARATION.baseChance)),
+        aggressionWeight: num(r.aggressionWeight, DEFAULT_WAR_DECLARATION.aggressionWeight),
+        ambitionWeight: num(r.ambitionWeight, DEFAULT_WAR_DECLARATION.ambitionWeight),
+        hostilityWeight: num(r.hostilityWeight, DEFAULT_WAR_DECLARATION.hostilityWeight),
+        maxChance: Math.min(1, Math.max(0, num(r.maxChance, DEFAULT_WAR_DECLARATION.maxChance))),
+    };
+}
+
+/** 諸侯名冊：nations 物件，每位諸侯 lord／main／minor；缺欄位容錯 */
+export function normalizeGenerals(raw: unknown): Record<string, NationGenerals> {
+    const out: Record<string, NationGenerals> = {};
+    const nations = isRecord(raw) && isRecord(raw.nations) ? raw.nations : {};
+    const names = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : []);
+    for (const [id, value] of Object.entries(nations)) {
+        if (!isRecord(value)) continue;
+        out[id] = { lord: str(value.lord), main: names(value.main), minor: names(value.minor) };
+    }
+    return out;
 }
 
 function normalizeEffects(raw: unknown): CatalogEffect[] {
@@ -79,6 +113,8 @@ export function normalizeTuning(raw: unknown): WorldStageTuning {
         guarantees,
         statMap,
         tribeNations,
+        assassinationDeathChance: Math.min(1, Math.max(0, num(r.assassinationDeathChance, 0.25))),
+        warDeclaration: normalizeWarDeclaration(r.warDeclaration),
     };
 }
 
@@ -135,6 +171,8 @@ export function normalizeCatalog(raw: unknown): WorldEventCatalogEntry[] {
                 needsTarget: trig.needsTarget === true,
             },
             involvesPlayer: item.involvesPlayer === true,
+            declaration: item.declaration === true,
+            harassment: item.harassment === true,
             ...(str(item.tribeId) ? { tribeId: str(item.tribeId) } : {}),
             effects: normalizeEffects(item.effects),
             playerChoices: choices,
@@ -158,7 +196,7 @@ let cachedData: WorldStageData | null = null;
 export function loadWorldStageData(): WorldStageData {
     if (!cachedData) {
         const tuning = normalizeTuning(tuningJson);
-        cachedData = { tuning, personalities: normalizePersonalities(personalityJson, tuning.defaultAxisValue), catalog: normalizeCatalog(catalogJson) };
+        cachedData = { tuning, personalities: normalizePersonalities(personalityJson, tuning.defaultAxisValue), catalog: normalizeCatalog(catalogJson), generals: normalizeGenerals(generalsJson) };
     }
     return cachedData;
 }
@@ -170,7 +208,9 @@ export function normalizeWorldStageSave(raw: unknown): WorldStageSave {
         if (isRecord(v)) for (const [k, n] of Object.entries(v)) if (typeof n === 'number' && Number.isFinite(n)) out[k] = n;
         return out;
     };
-    return { lastSeason: Math.floor(num(raw.lastSeason, -1)), kindLast: rec(raw.kindLast), entryLast: rec(raw.entryLast) };
+    const dead: Record<string, string[]> = {};
+    if (isRecord(raw.deadGenerals)) for (const [k, v] of Object.entries(raw.deadGenerals)) if (Array.isArray(v)) dead[k] = v.filter((x): x is string => typeof x === 'string');
+    return { lastSeason: Math.floor(num(raw.lastSeason, -1)), kindLast: rec(raw.kindLast), entryLast: rec(raw.entryLast), deadGenerals: dead };
 }
 
 /** 條目的個性倍率：max(下限, 1 + Σ coef × (軸值-50)/50)，再套偏好／厭惡種類 */
@@ -244,15 +284,24 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
 
     const rng = new SeededRandom(((season + 1) * 2654435761 + (input.seed ?? 0) * 40503) >>> 0);
     const entryLast: Record<string, number> = { ...save.entryLast };
+    const deadGenerals: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(save.deadGenerals)) deadGenerals[k] = [...v];
     const kindLast: Record<string, number> = { ...save.kindLast };
     const count = tuning.minEventsPerSeason + Math.floor(rng.next() * (tuning.maxEventsPerSeason - tuning.minEventsPerSeason + 1));
     const events: WorldEventInput[] = [];
     const usedThisSeason = new Set<string>();
 
-    const ready = (entry: WorldEventCatalogEntry): boolean => {
+    /** 本季未用過、且不在冷卻中 */
+    const freeToUse = (entry: WorldEventCatalogEntry): boolean => {
         if (usedThisSeason.has(entry.id)) return false;
         const last = entryLast[entry.id];
         return last === undefined || season - last > tuning.defaultCooldownSeasons;
+    };
+    /** 一般抽事件：宣戰條目只由宣戰規則抽；宣戰開始前，以玩家為對象的 war 只允許騷擾類 */
+    const ready = (entry: WorldEventCatalogEntry): boolean => {
+        if (entry.declaration) return false;
+        if (entry.kind === 'war' && entry.involvesPlayer && !entry.harassment && season < tuning.warDeclaration.startSeason) return false;
+        return freeToUse(entry);
     };
     const seasonName = SEASON_NAMES[season % SEASON_NAMES.length];
 
@@ -268,12 +317,40 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
         return !usesTarget(entry) || targetsFor(entry, actor).length > 0;
     };
 
+    /** 文字插值：{name} 等佔位，查不到的保留原樣 */
+    const fill = (key: string, vars: Readonly<Record<string, string>>): string => worldEventText(key).replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+    const nameOf = (id: string): string => input.nationNames?.[id] ?? id;
+
+    /** 刺殺成功後的陣亡判定：只會是諸侯名冊中的非主要武將（minor），君主與 main 永不陣亡 */
+    const rollGeneralDeath = (nationId: string): string | undefined => {
+        if (rng.next() >= tuning.assassinationDeathChance) return undefined;
+        const roster = data.generals?.[nationId];
+        if (!roster) return undefined;
+        const dead = new Set(deadGenerals[nationId] ?? []);
+        const protectedNames = new Set([roster.lord, ...roster.main]);
+        const pool = roster.minor.filter((n) => !dead.has(n) && !protectedNames.has(n));
+        const victim = pickWeighted(pool, () => 1, rng);
+        if (victim === undefined) return undefined;
+        deadGenerals[nationId] = [...(deadGenerals[nationId] ?? []), victim];
+        return victim;
+    };
+
     const emit = (entry: WorldEventCatalogEntry, actorId: string): void => {
         let targetId: string | undefined;
         if (entry.involvesPlayer) targetId = PLAYER;
         else if (usesTarget(entry)) {
             const actor = alive.find((n) => n.id === actorId)!;
             targetId = pickWeighted(targetsFor(entry, actor), () => 1, rng)?.id ?? PLAYER;
+        }
+        // 刺殺成功：可能有非主要武將陣亡，事件文字改成白話的陣亡句（只寫天下層）
+        let headlineKey = entry.headlineKey;
+        let message = fill(entry.headlineKey, { actor: nameOf(actorId) });
+        if (entry.kind === 'assassination' && targetId && targetId !== PLAYER) {
+            const dead = rollGeneralDeath(targetId);
+            if (dead) {
+                headlineKey = ASSASSINATION_DEATH_KEY;
+                message = fill(ASSASSINATION_DEATH_KEY, { name: dead });
+            }
         }
         const effects = entry.effects.map((e) => resolveEffect(e, actorId, targetId, tuning)).filter((e): e is WorldEventEffect => !!e);
         const playerChoices: WorldEventPlayerChoice[] = entry.playerChoices.map((c) => ({
@@ -284,10 +361,10 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
         events.push({
             season, kind: entry.kind, source: 'ai', nationId: actorId,
             id: `ws-${season}-${events.length + 1}-${entry.id}`,
-            message: worldEventText(entry.headlineKey),
+            message,
             entryId: entry.id,
             ...(entry.tribeId ? { tribeId: entry.tribeId } : {}),
-            headlineKey: entry.headlineKey,
+            headlineKey,
             ...(targetId ? { targetNationId: targetId } : {}),
             ...(regionId ? { regionId } : {}),
             effects, involvesPlayer: entry.involvesPlayer,
@@ -322,7 +399,34 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
             drawFrom(catalog.filter((e) => e.kind === g.kind), g.actorId);
         }
     }
-    // 1.5) 美女大會（每年一季，由 beauty_show 事件帶出結果；佔一件名額）
+    // 1.5) 宣戰（第二年起）：每位諸侯依好戰、野心與對玩家敵意算機率，先中者宣戰；宣戰後進冷卻
+    const decl = tuning.warDeclaration;
+    const lastDeclared = kindLast[WAR_DECLARATION_KEY];
+    if (season >= decl.startSeason && events.length < count && (lastDeclared === undefined || season - lastDeclared > decl.cooldownSeasons)) {
+        let declarer: NationState | undefined;
+        for (const nation of alive) {
+            const lord = personalities[nation.id];
+            const axis = (a: LordAxis): number => (lord ? lord.axes[a] : tuning.defaultAxisValue);
+            const chance = Math.min(decl.maxChance, Math.max(0, decl.baseChance
+                + decl.aggressionWeight * (axis('aggression') - 50) / 50
+                + decl.ambitionWeight * (axis('ambition') - 50) / 50
+                + decl.hostilityWeight * Math.max(0, -nation.relation) / 100));
+            if (rng.next() < chance) {
+                declarer = nation;
+                break;
+            }
+        }
+        if (declarer) {
+            const actor = declarer;
+            const pool = catalog.filter((e) => e.declaration && freeToUse(e) && eligible(e, actor));
+            const picked = pickWeighted(pool, (e) => e.baseWeight * entryFactor(e, personalities[actor.id], tuning), rng);
+            if (picked) {
+                emit(picked, actor.id);
+                kindLast[WAR_DECLARATION_KEY] = season;
+            }
+        }
+    }
+    // 1.6) 美女大會（每年一季，由 beauty_show 事件帶出結果；佔一件名額）
     const beautyData = loadBeautyShowData();
     if (input.beauty && isBeautyShowSeason(season, beautyData) && events.length < count) {
         const show = drawBeautyShow({ season, ...(input.seed !== undefined ? { seed: input.seed } : {}), rivals: input.beauty.rivals, ...(input.beauty.player ? { player: input.beauty.player } : {}), data: beautyData });
@@ -347,7 +451,7 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
     let guard = count * 4;
     while (events.length < count && guard-- > 0) drawFrom(catalog);
 
-    return { events, save: { lastSeason: season, kindLast, entryLast } };
+    return { events, save: { lastSeason: season, kindLast, entryLast, deadGenerals } };
 }
 
 const RESOURCE_STATS = new Set(['food', 'gold', 'fame', 'intel']);
