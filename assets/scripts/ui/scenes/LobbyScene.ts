@@ -229,6 +229,8 @@ import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVig
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
+import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
+import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
@@ -296,7 +298,7 @@ import { PrisonerPopupController } from '../core/PrisonerPopupController';
 import { DuplicatePullPopupController, DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry, type DuplicatePullQuips, type DuplicatePullRoute } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
-import { COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
+import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
@@ -892,7 +894,7 @@ export class LobbyScene extends Component {
         };
         for (const general of starUpTargetsOf(owned, choices)) {
             const result = await services().session.addStarUpCard(general.id);
-            if (result?.raised) this._showToast(`${general.name} 升至 ★${result.stars}`);
+            if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
             else if (result) this._showToast(`${general.name} 同名卡 +1`);
         }
         for (const general of infusionTargetsOf(owned, choices)) {
@@ -6510,7 +6512,8 @@ export class LobbyScene extends Component {
                 }
                 // 傭兵試用期滿離隊告別（傭兵 §G 退場告別，PROG-2-1154、PROG-2-1771）
                 for (const uid of payload?.mercenaryDepartures ?? []) {
-                    services().event.emit('SHOW_TOAST', { message: this._oathText('farewellLine', mercName(uid)), duration: 3 });
+                    const farewellId = services().session.mercenaries.mercenaries.find((m) => m.uid === uid)?.generalId;
+                    void this._recruitLineToast(farewellId, 'farewell_short').then((line) => services().event.emit('SHOW_TOAST', { message: line ?? this._oathText('farewellLine', mercName(uid)), duration: 3 }));
                 }
                 if (payload?.matchmakerOfferNotice) {
                     this._enqueueMatchmakerGuide(payload.matchmakerOfferNotice);
@@ -7016,6 +7019,7 @@ export class LobbyScene extends Component {
         const weatherLine = weatherPreBattleLine(this._resolveEncounterWeather(encounter));
         const enemyLeader = enemy ? { name: enemy.name, ...(enemy.title ? { title: enemy.title } : {}) } : null;
         const currentLead = (): GeneralConfig | null => services().session.roster.find((g) => g.id === leadId) ?? lead ?? null;
+        const leadIntelligence = (): number | undefined => { const g = currentLead(); return g ? battleIntelligenceOf(g) : undefined; };
         // 戰法槽沿用戰場組隊規則（tacticSlots 或已習得戰法），再加上不佔槽的通用計謀，與戰場端的推薦檢核一致
         const rebuild = (): LobbyScout => buildLobbyScout(
             encounter,
@@ -7023,6 +7027,7 @@ export class LobbyScene extends Component {
             [...effectiveTacticSlots(currentLead()).map((slot) => slot.tacticId), COMMON_TACTIC_ID],
             tagTable,
             weatherLine,
+            leadIntelligence(),
         );
         const hooks = buildScoutAutofillHooks({
             encounter,
@@ -8002,6 +8007,9 @@ export class LobbyScene extends Component {
             await this._routeGachaOwnedDuplicates();
             const { added, duplicates, rebirths } = this._gachaEnrollResult ?? { added: [], duplicates: [], rebirths: [] };
             const parts: string[] = [];
+            // 十連只讓新入冊中稀有度最高的那位說一句招募台詞
+            const introLine = await this._recruitLineToast(topRarityGeneralId(added.map((g) => g.id), this._generals), 'recruit_intro');
+            if (introLine) parts.push(introLine);
             if (added.length > 0) {
                 parts.push(`新增 ${added.length} 位武將入名冊`);
             }
@@ -8728,6 +8736,13 @@ export class LobbyScene extends Component {
 
     private _showToast(message: string): void {
         services().event.emit('SHOW_TOAST', { message, duration: 2 });
+    }
+
+    /** 招募／升星／外派情境台詞（PROG-2-11247）：取到句子回文字，取不到回 null 由呼叫端退回既有文案 */
+    private async _recruitLineToast(generalId: string | null | undefined, situation: RecruitLineSituation): Promise<string | null> {
+        if (!generalId) return null;
+        const pick = await loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, situation);
+        return pick?.text ?? null;
     }
 
     private _syncCharacterDs3PreviewTabVisualState(): void {

@@ -1,3 +1,5 @@
+import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
+import type { WorldStageSave } from '../systems/WorldStageTypes';
 import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
 import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
@@ -214,6 +216,8 @@ export interface PlayerSaveSnapshot {
     legacyCount?: number;
     /** 已傳道過的名將 id（MENT-15 一生一次）；後加的選填欄位，舊檔讀回為空陣列 */
     legendaryMentoringUsedIds?: string[];
+    /** 已與主角初見過的武將 id（初見台詞每人一生一次）；後加的選填欄位，舊檔讀回為空陣列 */
+    firstMeetGeneralIds?: string[];
     /** 物品庫存 base 中繼資料（PROG-2-9203）：定期發放高水位與取得／消耗帳本；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     itemMeta?: ItemMeta;
     /** 獎勵 base 中繼資料（PROG-2-9205）：伺服器私有亂數會話、保底計數、發放紀錄（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
@@ -370,6 +374,8 @@ export interface PlayerSaveSnapshot {
     lineage?: LineageSaveSlice;
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
     rivals?: RivalWorld;
+    /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
+    worldStage?: WorldStageSave;
     /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
     hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
@@ -513,6 +519,16 @@ export function normalizeClearedStageIds(value: unknown): string[] {
 /** 已傳道過的名將 id（MENT-15）：只保留字串，非陣列回傳空陣列 */
 export function normalizeLegendaryMentoringUsedIds(value: unknown): string[] {
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+}
+
+/** 已初見武將 id（初見台詞）：去重、略過空字串與非字串；非陣列回傳空陣列（舊檔相容） */
+export function normalizeFirstMeetGeneralIds(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    const out: string[] = [];
+    for (const id of value) {
+        if (typeof id === 'string' && id.length > 0 && !out.includes(id)) out.push(id);
+    }
+    return out;
 }
 
 export function normalizeFavoriteGeneralIds(value: unknown): string[] {
@@ -769,6 +785,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.lineageQueue ? { lineageQueue: normalizeLineageQueue(snapshot.lineageQueue) } : {}),
         ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
+        ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
@@ -864,6 +881,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeOccupancyRecords(snapshot.occupancy).length > 0 ? { occupancy: normalizeOccupancyRecords(snapshot.occupancy) } : {}),
         ...(isEmptyFamilyState(normalizeFamilyState(snapshot.familyState)) ? {} : { familyState: normalizeFamilyState(snapshot.familyState) }),
         ...(snapshot.legendaryMentoringUsedIds !== undefined ? { legendaryMentoringUsedIds: normalizeLegendaryMentoringUsedIds(snapshot.legendaryMentoringUsedIds) } : {}),
+        ...(snapshot.firstMeetGeneralIds !== undefined ? { firstMeetGeneralIds: normalizeFirstMeetGeneralIds(snapshot.firstMeetGeneralIds) } : {}),
         ...(snapshot.annualRanking !== undefined ? { annualRanking: snapshot.annualRanking } : {}),
         ...(snapshot.honorWall !== undefined ? { honorWall: migrateHonorWallSaveSlice(snapshot.honorWall) } : {}),
         ...(snapshot.friendships !== undefined ? { friendships: snapshot.friendships } : {}),

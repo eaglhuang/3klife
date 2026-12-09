@@ -132,5 +132,27 @@ export function createLifeSkillWorksSuite(): TestSuite {
         assert.equals(200, ids.size, '作品總數應為 200');
     });
 
+    suite.test('TC-LIFE-16 送禮 tag：只能是 8 類之一，每件作品最多 2 個', () => {
+        const allowed = new Set(['tag_weapon', 'tag_document', 'tag_meat', 'tag_wine', 'tag_tea', 'tag_book', 'tag_music', 'tag_horse']);
+        for (const sk of Object.keys(works.skills)) {
+            for (const w of works.skills[sk].works) {
+                const tags: string[] = w.tags || [];
+                assert.isTrue(tags.length <= 2, `作品 tag 超過 2 個：${w.id}`);
+                for (const t of tags) assert.isTrue(allowed.has(t), `非法送禮 tag：${w.id} → ${t}`);
+                assert.equals(new Set(tags).size, tags.length, `送禮 tag 重複：${w.id}`);
+            }
+        }
+    });
+
+    suite.test('TC-LIFE-16 送禮 tag 覆蓋下限：已補 138 件（PROG-2-11290 的 95 件＋本次 43 件）', () => {
+        let tagged = 0;
+        for (const sk of Object.keys(works.skills)) {
+            for (const w of works.skills[sk].works) {
+                if ((w.tags || []).length > 0) tagged++;
+            }
+        }
+        assert.isTrue(tagged >= 138, `送禮 tag 覆蓋不足：${tagged} / 138`);
+    });
+
     return suite;
 }

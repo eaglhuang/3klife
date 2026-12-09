@@ -14,7 +14,7 @@ import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInh
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
 import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
-import type { TalentAwakenState } from './AcademyTalentAwaken';
+import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 
 export enum AcademyId {
@@ -143,6 +143,10 @@ export interface AcademyStateSnapshot {
     schoolMentorBond?: Record<string, number>;
     /** 學識點帳本（PM 裁定 12/07 第 1 點，方案 A 新增存檔欄位）；缺值讀為空帳本 0 點，見 readAcademyPoints */
     academyPoints?: AcademySkillPointLedger;
+    /** 入學時固定的師承提示候選戰法（支援卡 hintTactics，G07）；缺值為空，不補 */
+    academyHintCandidates?: string[];
+    /** 各戰法已獲得的師承提示次數（G07）；缺值為空，級數用 hintLevelFor */
+    academyHintCounts?: Record<string, number>;
     /** 疲勞狀態與最近一次季末結算等級（PM 裁定 12/07）；缺值讀為 readAcademyFatigue 的預設 */
     academyFatigue?: AcademyFatigueState;
     /** 學堂等級 0～FACILITY_MAX_LEVEL，乘入訓練收益（AcademyFacilityBonus，PROG-2-11044）；缺值視為 0 級、無加成 */
@@ -153,6 +157,10 @@ export interface AcademyStateSnapshot {
     quickLearn?: AcademyQuickLearnTraitState;
     /** 天賦覺醒狀態（PROG-2-11044）；缺值為尚未覺醒，見 readTalentAwakenState */
     talentAwaken?: TalentAwakenState;
+    /** 覺醒當下套用的效果（PROG-2-11312）；缺值為沒有效果（含本欄出現前已覺醒的舊存檔，不補發） */
+    talentAwakenEffect?: TalentAwakenEffect;
+    /** 本季各科訓練回合數，決定覺醒的主修屬性；缺值為空，季末歸零 */
+    seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
 }
