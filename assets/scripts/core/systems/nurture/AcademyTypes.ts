@@ -180,6 +180,14 @@ export interface AcademyStateSnapshot {
     goddessPrayer?: AcademyGoddessPrayerState;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
+    /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
+    injury?: AcademyInjuryState;
+}
+
+/** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */
+export interface AcademyInjuryState {
+    readonly kind: 'none' | 'sprain';
+    readonly turnsLeft: number;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */

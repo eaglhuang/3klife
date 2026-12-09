@@ -38,6 +38,16 @@ function isDeedKey(key: string): key is LordDeedKey {
     return (LORD_DEED_ORDER as readonly string[]).includes(key);
 }
 
+/** 換季時立刻丟掉舊季計數：季不同回傳 undefined，同季原樣保留（GameSession.advanceSeason 呼叫） */
+export function carrySeasonDeeds(prev: SeasonDeeds | undefined, season: string): SeasonDeeds | undefined {
+    return prev && prev.season === season ? prev : undefined;
+}
+
+/** 把任意語系字串收斂成句庫支援的四語系；不認得的回傳 zh-TW */
+export function toLordNewsLocale(locale: string): LordNewsLocale {
+    return locale === 'zh-CN' || locale === 'en' || locale === 'ja' ? locale : 'zh-TW';
+}
+
 /** 本季某件事加一次；換季時從零開始計 */
 export function bumpSeasonDeed(prev: SeasonDeeds | undefined, season: string, key: LordDeedKey): SeasonDeeds {
     const base = prev && prev.season === season ? prev.counts : EMPTY_COUNTS;
