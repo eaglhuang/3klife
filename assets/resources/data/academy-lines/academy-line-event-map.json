@@ -51,6 +51,14 @@
     "graduation.S": "academy-graduation-s",
     "graduation.A": "academy-graduation-a",
     "graduation.B": "academy-graduation-b",
-    "graduation.C": "academy-graduation-c"
+    "graduation.C": "academy-graduation-c",
+    "encounter.market.met": "academy-encounter-market-met",
+    "encounter.market.bond": "academy-encounter-market-bond",
+    "encounter.teahouse.met": "academy-encounter-teahouse-met",
+    "encounter.teahouse.bond": "academy-encounter-teahouse-bond",
+    "encounter.hill.met": "academy-encounter-hill-met",
+    "encounter.hill.bond": "academy-encounter-hill-bond",
+    "encounter.garden.met": "academy-encounter-garden-met",
+    "encounter.garden.bond": "academy-encounter-garden-bond"
   }
 }

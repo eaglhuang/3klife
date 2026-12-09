@@ -292,6 +292,54 @@
       "scenes": [
         "court"
       ]
+    },
+    "academy-encounter-market-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-market-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-teahouse-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-teahouse-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-hill-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-hill-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-garden-met": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-encounter-garden-bond": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
     }
   },
   "contextOverrides": [
@@ -310,7 +358,10 @@
         "academy-mentor-resonance",
         "academy-ring-purple",
         "academy-prayer-best",
-        "academy-graduation-a"
+        "academy-graduation-a",
+        "academy-encounter-market-met",
+        "academy-encounter-hill-met",
+        "academy-encounter-hill-bond"
       ],
       "low": "joy",
       "mid": "joy",
@@ -331,7 +382,9 @@
         "academy-ring-white",
         "academy-ring-cyan",
         "academy-prayer-normal",
-        "academy-graduation-b"
+        "academy-graduation-b",
+        "academy-encounter-teahouse-met",
+        "academy-encounter-garden-met"
       ],
       "low": "calm",
       "mid": "calm",
@@ -343,7 +396,8 @@
         "academy-recuperate-done",
         "academy-season-elder-talk",
         "academy-mentor-bond-high",
-        "academy-prayer-good"
+        "academy-prayer-good",
+        "academy-encounter-teahouse-bond"
       ],
       "low": "grateful",
       "mid": "grateful",
@@ -400,7 +454,9 @@
     {
       "contexts": [
         "academy-mentor-bond-low",
-        "academy-graduation-c"
+        "academy-graduation-c",
+        "academy-encounter-market-bond",
+        "academy-encounter-garden-bond"
       ],
       "low": "shy",
       "mid": "shy",
@@ -885,6 +941,86 @@
       "situation": "結業典禮評級不高，學員有點不好意思，但保證以後會更努力。",
       "scenes": [
         "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-market-met",
+      "label": "集市相遇",
+      "situation": "學員跟主公逛集市時，在攤子旁巧遇一位熟識的武將，雙方打了招呼、簡單聊了幾句，只是點頭之交。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-market-bond",
+      "label": "集市相遇：結緣候選",
+      "situation": "學員跟主公逛集市時，又碰到那位越聊越投緣的武將，彼此好感很高，學員打心底盼著下次還能再見面。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-teahouse-met",
+      "label": "茶館相遇",
+      "situation": "學員跟主公在茶館喝茶時，遇到一位熟識的武將同桌坐了一會兒，閒聊幾句就各自離開。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-teahouse-bond",
+      "label": "茶館相遇：結緣候選",
+      "situation": "學員跟主公在茶館遇到那位越來越熟的武將，聊得很投機，臨走時學員忍不住期待下次再約。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-hill-met",
+      "label": "山坡相遇",
+      "situation": "學員跟主公爬山坡時，在半路碰到一位熟識的武將，互相打了招呼、聊了幾句風景。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-hill-bond",
+      "label": "山坡相遇：結緣候選",
+      "situation": "學員跟主公在山坡遇到那位已經很談得來的武將，一路說說笑笑，分開時學員還想多聊一會兒。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-garden-met",
+      "label": "後園相遇",
+      "situation": "學員跟主公在學府後園散步時，遇到一位熟識的武將，站著寒暄幾句，氣氛輕鬆。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-encounter-garden-bond",
+      "label": "後園相遇：結緣候選",
+      "situation": "學員跟主公在後園遇到那位好感很高的武將，聊得開心，學員有點捨不得，希望下回再碰面。",
+      "scenes": [
+        "lobby"
       ],
       "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
       "clientWired": "未接線"
