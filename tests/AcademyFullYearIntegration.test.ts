@@ -278,7 +278,7 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
         }
     });
 
-    suite.test('女神祈禱接在結業後：五維不超過 500、只增不減、同學年不重領、最後一學年不演', () => {
+    suite.test('女神祈禱接在結業後：五維不超過 500、只增不減、同學年不重領、最後一學年也演（12/09 使用者裁定）', () => {
         for (const r of allYearRuns()) {
             const prayer = prayerFor(r, r.snap.stats, false);
             assert.isTrue(prayer !== null, `${r.seed}/${r.bond} 非最後一學年卻沒有祈禱結果`);
@@ -301,7 +301,7 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
             const before = readAcademyPoints(r.snap.academyPoints).balance;
             const gained = readAcademyPoints(after.academyPoints).balance - before;
             assert.equals(p.overflowPoints > 0 ? p.overflowPoints : 0, gained, `${r.seed}/${r.bond} 溢出學識點入帳與結算不符`);
-            assert.isTrue(prayerFor(r, r.snap.stats, true) === null, `${r.seed}/${r.bond} 最後一學年仍然演祈禱`);
+            assert.isTrue(prayerFor(r, r.snap.stats, true) !== null, `${r.seed}/${r.bond} 最後一學年沒有演祈禱`);
         }
     });
 

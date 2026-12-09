@@ -164,7 +164,7 @@ export function buildPrayerSimReport(runs: readonly { run: Sim36RunResult; resul
     lines.push(`- 壓縮前潛力合計（第二波，主祈願 ×1.5）對彩圈次數：${st.potentialCorr.toFixed(2)}`);
     lines.push(`- 爆發合計對彩圈次數：全體 ${st.overallCorr.toFixed(2)}；` + SIM36_STRATEGIES.map((k) => `${k} ${st.perStrategyCorr[k].toFixed(2)}`).join('、'));
     lines.push('');
-    lines.push('注意：爆發合計跨策略呈負相關，原因是集中練一兩維（彩圈多）會把該維練到 500 附近，遭「補滿 500」與「壓縮」吃掉；平均練的玩法反而爆發合計較高。這是建議值公式的結果，待 PM 決定是否放寬壓縮。');
+    lines.push('說明：原壓縮係數（0.4/0.6/0.8）下，集中練一兩維（彩圈多）會把該維練到 500 附近而被壓縮吃掉，爆發合計對彩圈相關 -0.54；12/09 使用者裁定放寬壓縮為 0.8/0.9/1.0 後，相關轉為非負。');
     return lines.join('\n');
 }
 
@@ -201,11 +201,17 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         assert.equals(before, JSON.stringify(input));
     });
 
-    suite.test('最後一學年不演（回傳 null），其他學年照算', () => {
-        assert.equals(null, computeGoddessPrayer({ ...exampleInput(), isFinalYear: true }));
-        assert.isTrue(computeGoddessPrayer({ ...exampleInput(), isFinalYear: false }) !== null);
-        assert.isFalse(shouldPlayGoddessPrayer(true));
+    suite.test('每年都演、結業年也演（12/09 使用者裁定）：isFinalYear 只留記號給演出文字，結果數值不變', () => {
+        const fin = must(computeGoddessPrayer({ ...exampleInput(), isFinalYear: true }));
+        const mid = must(computeGoddessPrayer({ ...exampleInput(), isFinalYear: false }));
+        assert.equals(true, fin.isFinalYear);
+        assert.equals(undefined, mid.isFinalYear);
+        assert.equals(JSON.stringify(mid.perStat), JSON.stringify(fin.perStat));
+        assert.isTrue(shouldPlayGoddessPrayer(true));
         assert.isTrue(shouldPlayGoddessPrayer(undefined));
+        // 設定仍可關掉結業年（保留開關）
+        assert.equals(null, computeGoddessPrayer({ ...exampleInput(), isFinalYear: true }, { ...CFG, skipFinalYear: true }));
+        assert.isFalse(shouldPlayGoddessPrayer(true, { ...CFG, skipFinalYear: true }));
     });
 
     suite.test('主祈願：訓練次數最多；平手比彩圈；再平手取現值較低；全平手取五維順序第一', () => {
@@ -262,13 +268,13 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         assert.equals(1.1, must(computeGoddessPrayer(blankInput({ mood: undefined }))).perStat.str.moodMul);
     });
 
-    suite.test('壓縮：現值 <300／<400／<450／其餘 對應 1.0／0.8／0.6／0.4', () => {
+    suite.test('壓縮（12/09 使用者裁定放寬）：現值 <300／300／400／450 以上 對應 1.0／1.0／0.9／0.8', () => {
         const mk = (cur: number) => must(computeGoddessPrayer(blankInput({ stats: { str: cur, lea: 0, int: 0, pol: 0, cha: 0 }, trainCounts: { str: 10 } }))).perStat.str.compressionMul;
         assert.equals(1.0, mk(299));
-        assert.equals(0.8, mk(300));
-        assert.equals(0.6, mk(400));
-        assert.equals(0.4, mk(450));
-        assert.equals(0.4, mk(499));
+        assert.equals(1.0, mk(300));
+        assert.equals(0.9, mk(400));
+        assert.equals(0.8, mk(450));
+        assert.equals(0.8, mk(499));
     });
 
     suite.test('單維上限 500：不超過、溢出每 1 點轉 0.2 學識點（無條件捨去）', () => {
@@ -361,7 +367,8 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         assert.equals(0.2, CFG.overflowToPointsRate);
         assert.equals(5, CFG.moodTiers.length);
         assert.equals(4, CFG.compression.length);
-        assert.equals(true, CFG.skipFinalYear);
+        assert.equals(false, CFG.skipFinalYear);
+        assert.isTrue(CFG.compression.every((r) => r.mul >= 0.8 && r.mul <= 1), '放寬後壓縮不低於 0.8');
     });
 
     suite.test('sim36 式 64 組：爆發量不超上限、不為負、五維祈禱後不超 500', () => {
@@ -395,6 +402,15 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('sim36 式 64 組：放寬壓縮後，彩圈多者爆發合計不再偏小（相關 ≥ 0，專精玩法不低於平均練）', () => {
+        const runs = simRuns();
+        const st = sim36RingStats(runs);
+        assert.isTrue(st.overallCorr >= 0, `爆發合計對彩圈相關 ${st.overallCorr.toFixed(2)} 應 ≥ 0`);
+        const mean = (strategy: string) => avg(runs.filter((x) => x.run.strategy === strategy).map((x) => x.result.totalBurst));
+        assert.isTrue(mean('specialty') >= mean('rest-often'), '專精玩法爆發合計不應低於常休息玩法');
+        assert.isTrue(mean('rainbow') >= mean('random') - 5, '彩圈玩法爆發合計不應明顯低於隨機玩法');
     });
 
     suite.test('sim36 式 64 組：爆發合計分布合理（有成長、未暴衝），統計表可產出', () => {
