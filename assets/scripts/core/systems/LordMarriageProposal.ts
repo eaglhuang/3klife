@@ -2,26 +2,25 @@
 /**
  * LordMarriageProposal — 諸侯向玩家家族提親（純邏輯，不依賴 cc）。
  *
- * 每季依諸侯個性（重信、好排場）與邦交擲一次提親機率，成功時從該國武將名冊挑一位候選人，
- * 產生一則 kind 為 marriage 的 WorldEvent（involvesPlayer）。玩家二選一：
- * 答應（邦交 +）或婉拒（邦交 -）。
+ * 每季每國依君主個性（lord-personality.json 的 honor＝重信、charm＝好排場）與邦交擲一次提親機率，
+ * 成功時從該國名冊（nation-generals）挑一位候選人，產出 kind 為 marriage、involvesPlayer 的 WorldEventInput，
+ * 由 WorldStageDirector 推進事件佇列。玩家二選一：答應（邦交 +）或婉拒（邦交 -）。
  *
- * 合法性只讀 ClanMarriageRule.clanMarriageBlock（同宗、近親擋下）；不改傳承檔。
- * 暫定（可逆）：諸侯個性來源規格沒寫，由呼叫端傳入 traits；機率與邦交增減在 lord-marriage-rules.json。
+ * 合法性由呼叫端以 isLegalMatch 傳入（可接 ClanMarriageRule.clanMarriageBlock）；本檔不改傳承檔。
+ * 暫定（可逆）：世界層候選人只有名字、沒有族譜，目前沒接 isLegalMatch；機率與邦交增減在 lord-marriage-rules.json。
  *
  * Unity 對照：像一筆排程好的事件資料，UI 只讀，選擇後套用邦交變化。
  */
-import { clanMarriageBlock } from './ClanMarriageRule';
-import type { Pedigree } from '../services/BloodlineGraph';
+import type { WorldEventEffect, WorldEventInput, WorldEventPlayerChoice } from './RivalWorldEvents';
+import { SeededRandom } from './SeededRandom';
 import rulesJson from '../../../resources/data/lord-marriage-rules.json';
-
-export type LordTrait = 'trust' | 'showy';
 
 export interface LordMarriageRules {
     readonly baseChance: number;
     readonly maxChance: number;
+    readonly honorWeight: number;
+    readonly charmWeight: number;
     readonly relationChancePerPoint: number;
-    readonly traitChance: Readonly<Record<LordTrait, number>>;
     readonly responseRelation: Readonly<{ accept: number; decline: number }>;
 }
 
@@ -29,82 +28,87 @@ export const LORD_MARRIAGE_RULES: LordMarriageRules = rulesJson as LordMarriageR
 
 export type MarriageChoiceId = 'accept' | 'decline';
 
-export interface WorldEventChoice {
-    readonly id: MarriageChoiceId;
-    readonly labelKey: string;
-    readonly relationDelta: number;
+/** 諸侯個性的兩個軸（0～100）；未知時視為 0，不加成 */
+export interface LordMarriageAxes {
+    readonly honor?: number;
+    readonly charm?: number;
 }
 
-/** 世界事件（本檔自帶；專案目前沒有共用的 WorldEvent 型別） */
-export interface WorldEvent {
-    readonly id: string;
-    readonly kind: 'marriage';
-    readonly involvesPlayer: true;
-    readonly nationId: string;
-    readonly lordId: string;
-    readonly candidateId: string;
-    readonly season: number;
-    readonly titleKey: string;
-    readonly bodyKey: string;
-    readonly choices: readonly WorldEventChoice[];
-}
+export const MARRIAGE_HEADLINE_KEY = 'lordMarriage.title';
+export const MARRIAGE_BODY_KEY = 'lordMarriage.body';
 
-export interface LordMarriageInput {
-    readonly nationId: string;
-    readonly lordId: string;
-    /** 諸侯個性（暫定由呼叫端提供，沒有就傳空陣列） */
-    readonly traits: readonly LordTrait[];
-    /** 與玩家的邦交（-100..100） */
-    readonly relation: number;
-    /** 該國武將名冊（rival-rosters.json），不含君主自己 */
-    readonly candidates: readonly string[];
-    readonly season: number;
-    readonly random: () => number;
-    /** 有給就只留下合法對象（讀取族譜，不寫入） */
-    readonly pedigrees?: { getPedigree(uid: string): Pedigree };
-    readonly rules?: LordMarriageRules;
-}
-
-/** 提親機率；個性加成相加，邦交只算正值部分 */
-export function lordMarriageChance(lordTraits: readonly LordTrait[], relation: number, rules: LordMarriageRules = LORD_MARRIAGE_RULES): number {
-    const traitSum = lordTraits.reduce((sum, trait) => sum + (rules.traitChance[trait] ?? 0), 0);
-    const raw = rules.baseChance + traitSum + Math.max(0, relation) * rules.relationChancePerPoint;
+/** 提親機率；個性軸依 0～100 比例加成，邦交只算正值 */
+export function lordMarriageChance(axes: LordMarriageAxes, relation: number, rules: LordMarriageRules = LORD_MARRIAGE_RULES): number {
+    const honor = Math.max(0, Math.min(100, axes.honor ?? 0));
+    const charm = Math.max(0, Math.min(100, axes.charm ?? 0));
+    const raw = rules.baseChance
+        + (honor / 100) * rules.honorWeight
+        + (charm / 100) * rules.charmWeight
+        + Math.max(0, relation) * rules.relationChancePerPoint;
     return Math.max(0, Math.min(rules.maxChance, raw));
 }
 
-/** 擲一次提親；不成功或沒有合法候選人時回傳 null */
-export function rollLordMarriageProposal(input: LordMarriageInput): WorldEvent | null {
+export interface LordMarriageInput {
+    readonly season: number;
+    readonly nationId: string;
+    readonly lordName: string;
+    readonly axes: LordMarriageAxes;
+    /** 與玩家的邦交（-100..100） */
+    readonly relation: number;
+    /** 該國名冊的候選人名字（nation-generals：main＋minor，不含君主） */
+    readonly candidates: readonly string[];
+    readonly random: () => number;
+    /** 合法性檢查（呼叫端可接 ClanMarriageRule）；沒給就視為合法 */
+    readonly isLegalMatch?: (candidate: string) => boolean;
+    readonly rules?: LordMarriageRules;
+}
+
+/** 玩家選擇的效果：邦交變動記在該國對玩家的邦交上 */
+export function marriageChoiceEffects(nationId: string, choice: MarriageChoiceId, rules: LordMarriageRules = LORD_MARRIAGE_RULES): readonly WorldEventEffect[] {
+    const delta = choice === 'accept' ? rules.responseRelation.accept : rules.responseRelation.decline;
+    return [{ factionId: nationId, stat: 'relation', delta }];
+}
+
+function marriageChoices(nationId: string, rules: LordMarriageRules): readonly WorldEventPlayerChoice[] {
+    return [
+        { id: 'accept', labelKey: 'lordMarriage.accept', effects: marriageChoiceEffects(nationId, 'accept', rules) },
+        { id: 'decline', labelKey: 'lordMarriage.decline', effects: marriageChoiceEffects(nationId, 'decline', rules) },
+    ];
+}
+
+/** 擲一次提親；不成功或名冊沒有候選人時回傳 null */
+export function rollLordMarriageProposal(input: LordMarriageInput): WorldEventInput | null {
     const rules = input.rules ?? LORD_MARRIAGE_RULES;
-    const chance = lordMarriageChance(input.traits, input.relation, rules);
+    const chance = lordMarriageChance(input.axes, input.relation, rules);
     if (input.random() >= chance) return null;
-    const legal = input.candidates.filter((candidateId) => {
-        if (candidateId === input.lordId) return false;
-        if (!input.pedigrees) return true;
-        return clanMarriageBlock(input.lordId, candidateId, input.pedigrees) === null;
-    });
+    const legal = input.isLegalMatch ? input.candidates.filter((c) => input.isLegalMatch!(c)) : input.candidates;
     if (legal.length === 0) return null;
-    const candidateId = legal[Math.floor(input.random() * legal.length)];
-    const base = `lordMarriage.${input.nationId}.${input.season}`;
+    const candidate = legal[Math.floor(input.random() * legal.length)];
     return {
-        id: `${base}.${candidateId}`,
-        kind: 'marriage',
-        involvesPlayer: true,
-        nationId: input.nationId,
-        lordId: input.lordId,
-        candidateId,
+        id: `ws-marriage-${input.season}-${input.nationId}`,
         season: input.season,
-        titleKey: 'lordMarriage.title',
-        bodyKey: 'lordMarriage.body',
-        choices: [
-            { id: 'accept', labelKey: 'lordMarriage.accept', relationDelta: rules.responseRelation.accept },
-            { id: 'decline', labelKey: 'lordMarriage.decline', relationDelta: rules.responseRelation.decline },
-        ],
+        kind: 'marriage',
+        source: 'ai',
+        nationId: input.nationId,
+        message: `${input.lordName}遣使來訪，願將${candidate}許配貴府子弟，請示意。`,
+        headlineKey: MARRIAGE_HEADLINE_KEY,
+        targetNationId: 'player',
+        involvesPlayer: true,
+        playerChoices: marriageChoices(input.nationId, rules),
+        effects: [],
     };
 }
 
 /** 套用玩家選擇後的邦交（-100..100） */
-export function applyMarriageChoice(relation: number, event: WorldEvent, choice: MarriageChoiceId): number {
-    const picked = event.choices.find((c) => c.id === choice);
-    if (!picked) return relation;
-    return Math.max(-100, Math.min(100, relation + picked.relationDelta));
+export function applyMarriageChoice(relation: number, choice: MarriageChoiceId, rules: LordMarriageRules = LORD_MARRIAGE_RULES): number {
+    const delta = marriageChoiceEffects('', choice, rules)[0].delta;
+    return Math.max(-100, Math.min(100, relation + delta));
+}
+
+/** 每國一個獨立亂數流（依季與勢力 id 定種子），不影響 WorldStageDirector 的其他擲骰 */
+export function marriageRandomFor(season: number, nationId: string): () => number {
+    let seed = (season + 1) * 2246822519;
+    for (const ch of nationId) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
+    const rng = new SeededRandom(seed >>> 0);
+    return () => rng.next();
 }

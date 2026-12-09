@@ -1,12 +1,10 @@
 {
-  "$note": "諸侯姻親提議（PROG-2-11363）數值，暫定（可逆）。規格沒給機率與邦交數值，這裡都是暫定值。提親機率 = clamp(baseChance + 個性加成合計 + max(0, 邦交) * relationChancePerPoint, 0, maxChance)。",
-  "baseChance": 0.05,
-  "maxChance": 0.4,
+  "$note": "諸侯姻親提議（PROG-2-11363）數值，暫定（可逆）。提親機率 = clamp(baseChance + honor/100*honorWeight + charm/100*charmWeight + max(0, 邦交)*relationChancePerPoint, 0, maxChance)。honor＝重信、charm＝好排場，取自 lord-personality.json 的 personality。邦交增減為玩家選擇後的變化。",
+  "baseChance": 0.04,
+  "maxChance": 0.35,
+  "honorWeight": 0.08,
+  "charmWeight": 0.12,
   "relationChancePerPoint": 0.002,
-  "traitChance": {
-    "trust": 0.10,
-    "showy": 0.15
-  },
   "responseRelation": {
     "accept": 10,
     "decline": -10

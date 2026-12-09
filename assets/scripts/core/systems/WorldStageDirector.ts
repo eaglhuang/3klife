@@ -24,6 +24,7 @@ import {
     type WorldEventCatalogEntry, type WorldStageEvent, type WorldStageSave, type WorldStageTuning,
     type NationGenerals, type WarDeclarationTuning, WAR_DECLARATION_KEY,
 } from './WorldStageTypes';
+import { marriageRandomFor, rollLordMarriageProposal } from './LordMarriageProposal';
 import tuningJson from '../../../resources/data/world-stage/world-stage-tuning.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
 import catalogJson from '../../../resources/data/world-stage/world-event-catalog.json';
@@ -483,7 +484,32 @@ export function runWorldStageSeason(input: WorldStageSeasonInput): WorldStageSea
     const regionByNation = new Map<string, string>();
     for (const [provinceId, ownerId] of Object.entries(input.mapOwners)) if (!regionByNation.has(ownerId)) regionByNation.set(ownerId, provinceId);
     const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save });
-    return { nations: applyWorldEffects(input.nations, directed.events.flatMap((e) => e.effects ?? [])), inputs: directed.events, save: directed.save };
+    const marriages = rollSeasonLordMarriages(input.season, input.nations, loadWorldStageData());
+    const inputs = [...directed.events, ...marriages];
+    return { nations: applyWorldEffects(input.nations, inputs.flatMap((e) => e.effects ?? [])), inputs, save: directed.save };
+}
+
+/** 每季每個存活勢力擲一次諸侯提親（PROG-2-11363）；個性取 lord-personality 的 honor／charm，名冊取 nation-generals */
+export function rollSeasonLordMarriages(season: number, nations: readonly NationState[], data: WorldStageData): WorldEventInput[] {
+    const out: WorldEventInput[] = [];
+    for (const nation of nations) {
+        if (nation.fallen) continue;
+        const generals = data.generals?.[nation.id];
+        const personality = data.personalities[nation.id];
+        const lordName = generals?.lord ?? personality?.rulerName ?? nation.id;
+        const candidates = generals ? [...generals.main, ...generals.minor] : [];
+        const event = rollLordMarriageProposal({
+            season,
+            nationId: nation.id,
+            lordName,
+            axes: { honor: personality?.axes.honor, charm: personality?.axes.charm },
+            relation: nation.relation,
+            candidates,
+            random: marriageRandomFor(season, nation.id),
+        });
+        if (event) out.push(event);
+    }
+    return out;
 }
 
 /** GameSession 的單一接入點（後半）：事件入佇列後組季度報告；存檔切片只留冷卻資料（報告含總線序號，不入檔，免得續玩後與一路玩到底不一致） */
