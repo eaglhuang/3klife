@@ -16,6 +16,7 @@ import {
     parseHallWanderData,
     DEFAULT_STATIC_GAIT,
     spinePathFor,
+    resolveSpineWanderAnimations,
     staticBobOffset,
     stageToWander,
     wanderEntryPoint,
@@ -65,6 +66,52 @@ export function createLobbyWanderSupportSuite(): TestSuite {
         const data = parseHallWanderData(loadData())!;
         assert.equals('spine/generals/zhao_yun/zhao_v2', spinePathFor(data, 'zhao-yun'));
         assert.isTrue(spinePathFor(data, 'cao-cao') === null);
+    });
+
+    suite.test('Spine 動作優先用套件設定，缺新版才退回舊版', () => {
+        const raw = loadData() as Record<string, unknown>;
+        const path = 'spine/test/skeleton';
+        const data = parseHallWanderData({
+            ...raw,
+            spineAnimations: { packages: { [path]: { walk: 'gait', idle: 'rest' } } },
+        })!;
+        const available = new Set(['gait', 'rest', 'walk', 'walk_in_place', 'idle']);
+        const exists = (name: string) => available.has(name);
+        assert.equals('walk_in_place', resolveSpineWanderAnimations(data, 'spine/other', exists).walk);
+        assert.equals('gait', resolveSpineWanderAnimations(data, path, exists).walk);
+        assert.equals('rest', resolveSpineWanderAnimations(data, path, exists).idle);
+        available.delete('gait');
+        const fallback = resolveSpineWanderAnimations(data, path, exists);
+        assert.equals('walk_in_place', fallback.walk);
+        assert.isTrue(fallback.usedLegacyWalk);
+        available.delete('walk_in_place');
+        assert.equals(null, resolveSpineWanderAnimations(data, path, exists).walk);
+    });
+
+    suite.test('大廳設定：甄姬優先播 walk，趙雲維持 walk_in_place 與 idle', () => {
+        const data = parseHallWanderData(loadData())!;
+        const zhenJiPath = spinePathFor(data, 'zhen-ji')!;
+        const zhaoYunPath = spinePathFor(data, 'zhao-yun')!;
+        const available = new Set(['walk', 'walk_in_place', 'idle']);
+        const exists = (name: string) => available.has(name);
+
+        assert.equals('walk', resolveSpineWanderAnimations(data, zhenJiPath, exists).walk);
+        const zhaoYun = resolveSpineWanderAnimations(data, zhaoYunPath, exists);
+        assert.equals('walk_in_place', zhaoYun.walk);
+        assert.equals('idle', zhaoYun.idle);
+
+        available.delete('walk');
+        assert.equals('walk_in_place', resolveSpineWanderAnimations(data, zhenJiPath, exists).walk);
+    });
+
+    suite.test('舊設定沿用舊動作，除錯只接受明確啟用', () => {
+        const raw = loadData() as Record<string, unknown>;
+        const data = parseHallWanderData({ ...raw, spineAnimations: undefined, spineDebug: 'true' })!;
+        const anims = resolveSpineWanderAnimations(data, 'spine/test/skeleton', () => true);
+        assert.equals('walk_in_place', anims.walk);
+        assert.equals(false, anims.usedLegacyWalk);
+        assert.equals(false, data.spineDebug);
+        assert.equals(true, parseHallWanderData({ ...raw, spineDebug: true })?.spineDebug);
     });
 
     suite.test('設定壞掉一律回 null：缺地板、縮放 ≤0、停頓範圍顛倒', () => {

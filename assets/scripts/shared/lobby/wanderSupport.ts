@@ -6,7 +6,7 @@
  * 「中心原點、y 向上」。這裡負責兩邊座標互換、從設定檔組出核心設定、以及 Spine 對照表查詢。
  * 速度一律由核心的 WALK_GROUND_SPEED（骨架單位／秒）乘上顯示縮放得到，不另外手調，腳才不會在地上滑。
  */
-import { WALK_GROUND_SPEED, WANDER_EXIT_MARGIN, WanderActorConfig, WanderConfig, WanderTier, Rect, Vec2 } from './wanderCore';
+import { WALK_GROUND_SPEED, WANDER_ANIMS, WANDER_EXIT_MARGIN, WanderActorConfig, WanderConfig, WanderTier, Rect, Vec2 } from './wanderCore';
 
 export interface HallWanderData {
     seed: number;
@@ -17,6 +17,9 @@ export interface HallWanderData {
     /** 骨架套在畫面上的均勻縮放（武將骨架約 1300 單位高，0.22 ≈ 286px）。 */
     generalScale: number;
     animMix: number;
+    spineDebug?: boolean;
+    /** 新版步態名稱，可用骨架資源路徑覆寫個別套件。 */
+    spineAnimations?: { packages?: Record<string, { idle?: string; walk?: string }> };
     /** 點擊判定半徑（設計像素，以腳底為圓心）。 */
     clickRadius: number;
     bubbleSeconds: number;
@@ -63,6 +66,19 @@ export function actorSpeed(tier: WanderTier, displayScale: number): number {
 export function spinePathFor(data: Readonly<HallWanderData>, generalId: string): string | null {
     const path = data.spine[generalId];
     return typeof path === 'string' && path.length > 0 ? path : null;
+}
+
+export function resolveSpineWanderAnimations(
+    data: Readonly<HallWanderData>, path: string, exists: (name: string) => boolean,
+): { idle: string | null; walk: string | null; preferredWalk: string; usedLegacyWalk: boolean } {
+    const legacy = WANDER_ANIMS.general;
+    const asset = data.spineAnimations?.packages?.[path];
+    const name = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+    const preferredWalk = name(asset?.walk) || legacy.walk;
+    const preferredIdle = name(asset?.idle) || legacy.idle;
+    const idle = exists(preferredIdle) ? preferredIdle : exists(legacy.idle) ? legacy.idle : null;
+    const walk = exists(preferredWalk) ? preferredWalk : exists(legacy.walk) ? legacy.walk : null;
+    return { idle, walk, preferredWalk, usedLegacyWalk: walk === legacy.walk && walk !== preferredWalk };
 }
 
 export interface WanderRosterEntry {
@@ -135,7 +151,9 @@ export function parseHallWanderData(raw: unknown): HallWanderData | null {
         idleSeconds: [idle[0], idle[1]],
         minDistance: Number.isFinite(d.minDistance) ? (d.minDistance as number) : 150,
         generalScale: d.generalScale as number,
-        animMix: Number.isFinite(d.animMix) ? (d.animMix as number) : 0.18,
+        animMix: typeof d.animMix === 'number' && Number.isFinite(d.animMix) && d.animMix >= 0 ? d.animMix : 0.18,
+        spineAnimations: d.spineAnimations,
+        spineDebug: d.spineDebug === true,
         clickRadius: Number.isFinite(d.clickRadius) ? (d.clickRadius as number) : 90,
         bubbleSeconds: Number.isFinite(d.bubbleSeconds) ? (d.bubbleSeconds as number) : 2,
         maxStepSec: Number.isFinite(d.maxStepSec) && (d.maxStepSec as number) > 0 ? (d.maxStepSec as number) : 0.1,
