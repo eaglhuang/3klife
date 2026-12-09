@@ -54,6 +54,16 @@ export function createFirstMeetLobbySuite(): TestSuite {
         assert.equals('cao_cao', session.marked.join(','));
     });
 
+    suite.test('點小人與開詳情共用同一紀錄，只播一次', async () => {
+        const session = fakeSession();
+        const shown: string[] = [];
+        const deps = { session, source: fakeSource({ guan_yu: '雲長。' }), show: (t: string) => shown.push(t), isAlive: () => true };
+        assert.isTrue(seeGeneralFirstMet(deps, 'guan_yu'));
+        assert.isFalse(seeGeneralFirstMet({ ...deps }, 'guan_yu'));
+        await tick();
+        assert.equals('雲長。', shown.join('|'));
+    });
+
     suite.test('已在存檔初見名單的武將不顯示', async () => {
         const session = fakeSession(['liu_bei']);
         const shown: string[] = [];
