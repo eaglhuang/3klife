@@ -10,6 +10,7 @@
 import outingEventsJson from '../../../../resources/data/academy-outing-events.json';
 import { deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
 import { AcademyRng } from './AcademyDeterministicRng';
+import { canonicalOutingPlaceId, isOutingPlaceKey } from './AcademyOutingPlaces';
 
 export interface AcademyOutingEventData {
     readonly id: string;
@@ -45,10 +46,18 @@ export function outingSeasonOf(seasonIndex: number): string {
  * @param rootKey 根種子鍵（學府的 inheritSeedHex，舊存檔退回 clan|child|academy 字串）
  * @param turn 出遊發生的回合（種子因子）
  * @param seasonIndex 季序（0 起算）
+ * @param placeId 選填：玩家選的去處（市場／茶館／山丘／庭園，tutor 對庭園）；有值且認得就只在該去處的事件裡抽，
+ *                沒給、不認得、或該季該去處沒有事件時，維持原本四去處通抽（相容舊存檔與快轉）
  */
-export function pickAcademyOutingEvent(rootKey: string, turn: number, seasonIndex: number): AcademyOutingEventPick {
+export function pickAcademyOutingEvent(rootKey: string, turn: number, seasonIndex: number, placeId?: string): AcademyOutingEventPick {
     const season = outingSeasonOf(seasonIndex);
-    const pool = OUTING_EVENTS.filter((e) => e.season === season);
+    // 只留四個外出去處（市場／茶館／山丘／庭園）的事件，河畔、寺廟等不在去處內的事件不抽
+    let pool = OUTING_EVENTS.filter((e) => e.season === season && isOutingPlaceKey(e.placeKey));
+    const chosen = canonicalOutingPlaceId(placeId);
+    if (chosen !== null) {
+        const atPlace = pool.filter((e) => canonicalOutingPlaceId(e.placeKey) === chosen);
+        if (atPlace.length > 0) pool = atPlace;
+    }
     if (pool.length === 0) {
         throw new Error(`AcademyOutingEventPick: 季節 ${season} 沒有出遊事件`);
     }
