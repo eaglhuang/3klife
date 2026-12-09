@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "provisional": true,
+  "$note": "開局出身選擇（doc_spec_1351 ORG-1）：12 種出身的白話資料。全部數值暫定，由企劃微調；出身對應根據地州在 hall-map/player-origin-seats.json。silverRatio 乘起始銀兩基準；grainRatio 乘起始糧草；prestige 即威名；reputation 即聲望；coverRisk 為偽裝係數（0.6 + 0.2 × 星數）。",
+  "defaultOriginId": null,
+  "origins": [
+    {
+      "id": "gentry",
+      "coverStars": 1,
+      "coverRisk": 0.8,
+      "silverRatio": 1,
+      "grainRatio": 1,
+      "reputation": 10,
+      "prestige": 0,
+      "shardBonus": 0,
+      "pickerNpcId": "servant"
+    },
+    {
+      "id": "knight-errant",
+      "coverStars": 2,
+      "coverRisk": 1,
+      "silverRatio": 0.6,
+      "grainRatio": 1,
+      "reputation": 0,
+      "prestige": 10,
+      "shardBonus": 0,
+      "pickerNpcId": "companion"
+    },
+    {
+      "id": "merchant",
+      "coverStars": 3,
+      "coverRisk": 1.2,
+      "silverRatio": 1.8,
+      "grainRatio": 0.8,
+      "reputation": -5,
+      "prestige": 0,
+      "shardBonus": 1,
+      "pickerNpcId": "caravanBoss"
+    },
+    {
+      "id": "healer",
+      "coverStars": 4,
+      "coverRisk": 1.4,
+      "silverRatio": 0.8,
+      "grainRatio": 1,
+      "reputation": 5,
+      "prestige": 0,
+      "shardBonus": 2,
+      "pickerNpcId": "master"
+    },
+    {
+      "id": "soldier",
+      "coverStars": 2,
+      "coverRisk": 1,
+      "silverRatio": 0.5,
+      "grainRatio": 1.2,
+      "reputation": 0,
+      "prestige": 5,
+      "shardBonus": 0,
+      "pickerNpcId": "comrade"
+    },
+    {
+      "id": "teacher",
+      "coverStars": 2,
+      "coverRisk": 1,
+      "silverRatio": 0.9,
+      "grainRatio": 1,
+      "reputation": 8,
+      "prestige": 0,
+      "shardBonus": 0,
+      "pickerNpcId": "colleague"
+    },
+    {
+      "id": "blacksmith",
+      "coverStars": 3,
+      "coverRisk": 1.2,
+      "silverRatio": 0.9,
+      "grainRatio": 1,
+      "reputation": 0,
+      "prestige": 0,
+      "shardBonus": 1,
+      "pickerNpcId": "apprentice"
+    },
+    {
+      "id": "carpenter",
+      "coverStars": 3,
+      "coverRisk": 1.2,
+      "silverRatio": 0.9,
+      "grainRatio": 1,
+      "reputation": 0,
+      "prestige": 0,
+      "shardBonus": 1,
+      "pickerNpcId": "foreman"
+    },
+    {
+      "id": "farmer",
+      "coverStars": 1,
+      "coverRisk": 0.8,
+      "silverRatio": 0.7,
+      "grainRatio": 1.5,
+      "reputation": 0,
+      "prestige": 0,
+      "shardBonus": 0,
+      "pickerNpcId": "oldFarmer"
+    },
+    {
+      "id": "actor",
+      "coverStars": 1,
+      "coverRisk": 0.8,
+      "silverRatio": 0.8,
+      "grainRatio": 1,
+      "reputation": -5,
+      "prestige": 0,
+      "shardBonus": 0,
+      "pickerNpcId": "troupeBoss"
+    },
+    {
+      "id": "monk",
+      "coverStars": 2,
+      "coverRisk": 1,
+      "silverRatio": 0.4,
+      "grainRatio": 1,
+      "reputation": 5,
+      "prestige": 0,
+      "shardBonus": 0,
+      "pickerNpcId": "monk"
+    },
+    {
+      "id": "fallen-general",
+      "coverStars": 3,
+      "coverRisk": 1.2,
+      "silverRatio": 0.7,
+      "grainRatio": 1,
+      "reputation": 15,
+      "prestige": 10,
+      "shardBonus": 0,
+      "pickerNpcId": "steward"
+    }
+  ]
+}

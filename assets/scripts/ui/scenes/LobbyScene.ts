@@ -299,6 +299,7 @@ import { parseRedFaceCopy, redFaceTravelCopy } from '../../core/systems/RedFaceC
 import { validateSupportPool } from '../../core/systems/SupportPoolValidator';
 import type { DomesticTaskId } from '../../core/systems/DomesticTasks';
 import { domesticAssignmentFor } from '../../core/systems/SpiritMcqRules';
+import { PlayerOriginPanel } from '../core/PlayerOriginPanel';
 import { isDescendant } from '../../core/systems/ChildMagistrate';
 import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET, ITEM_WISH_SPEED_CARD } from '../../core/systems/PlayerInventory';
 import { ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
@@ -5377,7 +5378,22 @@ export class LobbyScene extends Component {
         if (this._introHost) {
             this._introHost.node.active = false;
         }
+        if (this._pickOrigin(() => this._advanceOpening({ type: OPENING_INTRO_DONE }))) return;
         this._advanceOpening({ type: OPENING_INTRO_DONE });
+    }
+
+    /** 開局出身（doc_spec_1351）：intro 播完先選來歷，可跳過（預設荊州）；選定寫入 playerOriginId 並存檔後才接開場。回傳是否已掛出面板。 */
+    private _originPickShown = false;
+    private _pickOrigin(done: () => void): boolean {
+        if (this._originPickShown) return false;
+        this._originPickShown = true;
+        const session = services().session;
+        const panel = new PlayerOriginPanel(this.node, (key: string) => services().i18n.t(key), (originId) => {
+            session.setPlayerOriginId(originId);
+            void session.save().catch(() => undefined).then(done);
+        });
+        this._bringNodeToFront(panel.root);
+        return true;
     }
 
     private _refreshIntro(): void {
