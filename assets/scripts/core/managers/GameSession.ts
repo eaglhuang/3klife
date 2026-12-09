@@ -476,6 +476,7 @@ import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
+import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents as drainWorldEventQueue, enqueueWorldEvents, type WorldEvent, type WorldEventInput, type WorldEventQueue } from '../systems/RivalWorldEvents';
 import {
     defaultKeepTerritories,
@@ -4436,6 +4437,11 @@ export class GameSession implements AcademyRecordPort {
         return drained.events;
     }
 
+    /** 唯讀查看季事件總線（不取走、不改佇列；大廳閒聊時事用，PROG-2-11369） */
+    public peekWorldEvents(): readonly WorldEvent[] {
+        return this._worldEvents.events;
+    }
+
     /** 名冊中戰力最高的 3 位在世武將：出征與迎戰的預設陣容 */
     public rivalBattleSquad(): BattleGeneral[] {
         return this._roster.getAll()
@@ -5680,7 +5686,10 @@ export class GameSession implements AcademyRecordPort {
 
     /** 今日三國日報（複本） */
     public get dailyNews(): DailyNewsState {
-        return { lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })) };
+        return {
+            lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })),
+            ...(this._dailyNews.worldNews ? { worldNews: this._dailyNews.worldNews } : {}),
+        };
     }
 
     public markDailyNewsRead(): void {
@@ -9675,6 +9684,8 @@ export class GameSession implements AcademyRecordPort {
         this._rivals = { nations: out.nations };
         const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
         this._worldStage = done.save;
+        // 三國日報天下大勢段：本季事件交給日報輪流報（DailyWorldNews）
+        this._dailyNews = { ...this._dailyNews, worldNews: storeSeasonWorldNews(done.report) };
         this._emit(GAME_SESSION_EVENTS.WorldSeasonReport, done.report);
     }
 
