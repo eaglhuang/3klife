@@ -2951,23 +2951,8 @@
         {
           "id": "ally",
           "labelKey": "world.event.war_declare.choice.ally",
-          "effects": [
-            {
-              "role": "player",
-              "stat": "grain",
-              "delta": -150
-            },
-            {
-              "role": "actor",
-              "stat": "relation",
-              "delta": -5
-            },
-            {
-              "role": "actor",
-              "stat": "morale",
-              "delta": -3
-            }
-          ]
+          "effects": [],
+          "note": "不扣糧草、不直接改數值：由互動端（UI，#3521）找關係最好且非宣戰方的一國加邦交，增量取 lord-interaction-tuning.json 的 allyRelationGain；以 UI 覆寫為準。"
         }
       ],
       "harassment": false
@@ -3046,23 +3031,8 @@
         {
           "id": "ally",
           "labelKey": "world.event.war_declare.choice.ally",
-          "effects": [
-            {
-              "role": "player",
-              "stat": "grain",
-              "delta": -150
-            },
-            {
-              "role": "actor",
-              "stat": "relation",
-              "delta": -5
-            },
-            {
-              "role": "actor",
-              "stat": "morale",
-              "delta": -3
-            }
-          ]
+          "effects": [],
+          "note": "不扣糧草、不直接改數值：由互動端（UI，#3521）找關係最好且非宣戰方的一國加邦交，增量取 lord-interaction-tuning.json 的 allyRelationGain；以 UI 覆寫為準。"
         }
       ],
       "harassment": false
