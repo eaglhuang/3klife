@@ -7,6 +7,7 @@
  */
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, UITransform } from 'cc';
 import { comboRowText, type ComboEntry, type ComboLookup, type ComboNameOf } from '../../core/systems/ComboRoster';
+import { currentRealPerDesign, readableScaleFor, touchLocalSizeFor } from '../core/BattleReadableScale';
 
 const { ccclass } = _decorator;
 
@@ -14,6 +15,9 @@ const NODE_NAME = 'ComboRosterPanel';
 const ROWS = 6;
 /** 觸控目標最小高度（設計單位） */
 const BUTTON_H = 52;
+/** 入口鈕字級基準（設計字高）與實際像素下限：窄螢幕（812x375）字級放大到約 12px 以上 */
+const ENTRY_FONT_BASE = 24;
+const ENTRY_FONT_REAL_PX = 0.5;
 const TEXT = new Color(255, 246, 220, 255);
 const READY = new Color(150, 232, 140, 255);
 const MISSING = new Color(196, 186, 166, 255);
@@ -26,6 +30,18 @@ export interface ComboRosterDeps {
     t: ComboLookup;
     nameOf: ComboNameOf;
     multiplier: number;
+}
+
+/**
+ * 入口鈕版面（純函式，可單元測試）：realPerDesign＝實際像素／設計像素。
+ * 高度至少 40 實際像素（觸控下限），字級隨視窗放大；1920x1080 時回到原值 52 與 24。
+ */
+export function entryButtonMetrics(realPerDesign: number): { height: number; fontSize: number } {
+    const k = readableScaleFor(realPerDesign, ENTRY_FONT_REAL_PX);
+    return {
+        height: touchLocalSizeFor(realPerDesign, 1, BUTTON_H),
+        fontSize: Math.round(ENTRY_FONT_BASE * k),
+    };
 }
 
 interface Row {
@@ -41,7 +57,7 @@ export class ComboRosterPanel extends Component {
     private sheet: Node | null = null;
     private readonly rows: Row[] = [];
     private pageLabel: Label | null = null;
-    private emptyLabel: Label | null = null;
+    private emptyNode: Node | null = null;
     private list: ComboEntry[] = [];
     private page = 0;
 
@@ -50,7 +66,8 @@ export class ComboRosterPanel extends Component {
         card.getChildByName(NODE_NAME)?.destroy();
         const node = new Node(NODE_NAME);
         node.layer = card.layer;
-        const size = card.getComponent(UITransform)!.contentSize;
+        const frame = card.getComponent(UITransform)!;
+        const size = { width: frame.width, height: frame.height };
         node.addComponent(UITransform).setContentSize(size.width, size.height);
         card.addChild(node);
         const panel = node.addComponent(ComboRosterPanel);
@@ -74,33 +91,36 @@ export class ComboRosterPanel extends Component {
     private build(deps: ComboRosterDeps, width: number, height: number): void {
         this.deps = deps;
         // 入口鈕放在標題列的標題與關閉鈕之間
-        this.entry = this.button(this.node, 'Entry', width * 0.4, width * 0.12, height / 2 - 16 - BUTTON_H / 2, () => this.open());
+        const metrics = entryButtonMetrics(currentRealPerDesign());
+        // 上緣固定在標題列位置，高度變高時往下長
+        this.entry = this.button(this.node, 'Entry', width * 0.4, width * 0.12, height / 2 - 16 - metrics.height / 2, () => this.open(), metrics);
 
         const sheet = this.child(this.node, 'Sheet', width, height);
         sheet.addComponent(BlockInputEvents);
         draw(sheet.addComponent(Graphics), width, height, PLATE);
         this.sheet = sheet;
-        const title = this.label(sheet, 'Title', width * 0.6, BUTTON_H, 32);
-        title.node.setPosition(0, height * 0.45);
-        title.string = deps.t('combo.title');
+        const titleNode = this.label(sheet, 'Title', width * 0.6, BUTTON_H, 32);
+        titleNode.setPosition(0, height * 0.45);
+        this.text(titleNode).string = deps.t('combo.title');
         const rowTop = height * 0.38;
         const rowH = (height * 0.74) / ROWS;
         for (let i = 0; i < ROWS; i++) {
             const node = this.child(sheet, `Row${i}`, width * 0.94, rowH * 0.92);
             node.setPosition(0, rowTop - rowH * (i + 0.5));
             const head = this.label(node, 'Pair', width * 0.92, rowH * 0.46, 24);
-            head.node.setPosition(0, rowH * 0.22);
+            head.setPosition(0, rowH * 0.22);
             const status = this.label(node, 'Status', width * 0.92, rowH * 0.42, 20);
-            status.node.setPosition(0, -rowH * 0.2);
-            this.rows.push({ node, title: head, status });
+            status.setPosition(0, -rowH * 0.2);
+            this.rows.push({ node, title: this.text(head), status: this.text(status) });
         }
-        this.emptyLabel = this.label(sheet, 'Empty', width * 0.8, BUTTON_H, 26);
-        this.emptyLabel.string = deps.t('combo.empty');
+        this.emptyNode = this.label(sheet, 'Empty', width * 0.8, BUTTON_H, 26);
+        this.text(this.emptyNode).string = deps.t('combo.empty');
         const bottom = -height * 0.45;
         this.button(sheet, 'Prev', width * 0.2, -width * 0.36, bottom, () => this.turn(-1)).string = deps.t('combo.prev');
         this.button(sheet, 'Next', width * 0.2, -width * 0.13, bottom, () => this.turn(1)).string = deps.t('combo.next');
-        this.pageLabel = this.label(sheet, 'Page', width * 0.14, BUTTON_H, 24);
-        this.pageLabel.node.setPosition(width * 0.08, bottom);
+        const pageNode = this.label(sheet, 'Page', width * 0.14, BUTTON_H, 24);
+        pageNode.setPosition(width * 0.08, bottom);
+        this.pageLabel = this.text(pageNode);
         this.button(sheet, 'Close', width * 0.22, width * 0.33, bottom, () => this.close()).string = deps.t('combo.close');
         sheet.active = false;
         this.refresh();
@@ -133,20 +153,28 @@ export class ComboRosterPanel extends Component {
             row.status.string = text.status;
             row.status.color = entry.needs.length === 0 ? READY : MISSING;
         });
-        if (this.emptyLabel) this.emptyLabel.node.active = this.list.length === 0;
+        if (this.emptyNode) this.emptyNode.active = this.list.length === 0;
         if (this.pageLabel) this.pageLabel.string = `${this.page + 1} / ${pages}`;
     }
 
-    private button(parent: Node, name: string, width: number, x: number, y: number, onClick: () => void): Label {
-        const node = this.child(parent, name, width, BUTTON_H);
+    private button(
+        parent: Node, name: string, width: number, x: number, y: number, onClick: () => void,
+        metrics: { height: number; fontSize: number } = { height: BUTTON_H, fontSize: 24 },
+    ): Label {
+        const h = metrics.height;
+        const node = this.child(parent, name, width, h);
         node.setPosition(x, y);
-        draw(node.addComponent(Graphics), width, BUTTON_H, BUTTON_FILL);
+        draw(node.addComponent(Graphics), width, h, BUTTON_FILL);
         node.addComponent(Button);
         node.on(Button.EventType.CLICK, onClick);
-        return this.label(node, 'Text', width * 0.94, BUTTON_H * 0.8, 24);
+        return this.text(this.label(node, 'Text', width * 0.94, h * 0.8, metrics.fontSize));
     }
 
-    private label(parent: Node, name: string, width: number, height: number, fontSize: number): Label {
+    private text(node: Node): Label {
+        return node.getComponent(Label)!;
+    }
+
+    private label(parent: Node, name: string, width: number, height: number, fontSize: number): Node {
         const node = this.child(parent, name, width, height);
         const label = node.addComponent(Label);
         label.string = '';
@@ -156,7 +184,7 @@ export class ComboRosterPanel extends Component {
         label.verticalAlign = Label.VerticalAlign.CENTER;
         label.overflow = Label.Overflow.SHRINK;
         label.color = TEXT;
-        return label;
+        return node;
     }
 
     private child(parent: Node, name: string, width: number, height: number): Node {

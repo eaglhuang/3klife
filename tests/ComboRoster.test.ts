@@ -9,6 +9,7 @@ import {
     combosOfTally, comboHandSources, comboRowText, listCombos, readyCombos, type ComboContext,
 } from '../assets/scripts/core/systems/ComboRoster';
 import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPairs';
+import { entryButtonMetrics } from '../assets/scripts/ui/components/ComboRosterPanel';
 import { assert, TestSuite } from './TestRunner';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -55,6 +56,16 @@ export function createComboRosterSuite(): TestSuite {
         const held = { a: tally('a', 'guan-yu', TROOPS[0]), b: tally('b', 'zhang-fei', 'no-such-troop') };
         const needs = find({ ...base, held }, 'guan-yu', 'zhang-fei', 'assist').needs;
         assert.equals('deck,noCard', needs.map((n) => n.kind).join());
+    });
+
+    suite.test('入口鈕：1920x1080 維持原值；812x375 高度至少 40 實際像素、字級放大', () => {
+        const full = entryButtonMetrics(1);
+        assert.equals(52, full.height);
+        assert.equals(24, full.fontSize);
+        const narrow = entryButtonMetrics(375 / 1080);
+        assert.isTrue(narrow.height * 375 / 1080 >= 40);
+        assert.isTrue(narrow.fontSize * 375 / 1080 >= 12);
+        assert.isTrue(narrow.fontSize <= 48);
     });
 
     suite.test('組合奧義名單的武將存在、組合名四語齊全', () => {
