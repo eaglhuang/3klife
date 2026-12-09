@@ -1,0 +1,184 @@
+/**
+ * IntelService — 情報購買（PROG-2-11359）。純邏輯，不依賴 cc，只讀天下大勢引擎。
+ *
+ * 玩家花銀兩買情報，可看到「下一季」某一國的動向。做法：用天下大勢引擎的 directWorldStage 預演下一季
+ * （同一套亂數種子、同一份存檔冷卻），只讀不寫，不影響實際結算。
+ * 準確度依檔位：便宜的只說大概方向，貴的說行動種類與對象。預演以當下狀態為準，季結算前諸侯兵力或邦交
+ * 若有變動，實際結果可能不同，所以低檔位會有「說不準」。
+ */
+import type { NationState } from './RivalNations';
+import type { WorldEventInput } from './RivalWorldEvents';
+import { directWorldStage, type WorldStageData } from './WorldStageDirector';
+import type { WorldActionKind, WorldStageSave } from './WorldStageTypes';
+import type { WalletAuthority } from '../api/localserver/WalletCommands';
+import intelJson from '../../../resources/data/world-stage/intel-purchase.json';
+import zhTW from '../../../resources/i18n/parts/INTEL.zh-TW.json';
+import zhCN from '../../../resources/i18n/parts/INTEL.zh-CN.json';
+import en from '../../../resources/i18n/parts/INTEL.en.json';
+import ja from '../../../resources/i18n/parts/INTEL.ja.json';
+
+export type IntelDetail = 'direction' | 'kinds' | 'targets';
+export type IntelDirection = 'hostile' | 'friendly' | 'neutral' | 'quiet' | 'unknown';
+
+export interface IntelTier {
+    readonly id: string;
+    readonly cost: number;
+    /** 0～1；低於 1 的檔位會有固定的「說不準」結果 */
+    readonly accuracy: number;
+    readonly detail: IntelDetail;
+    readonly nameKey: string;
+}
+
+export interface IntelPurchaseData {
+    readonly currency: string;
+    readonly tiers: readonly IntelTier[];
+}
+
+export interface IntelAction {
+    readonly kind: WorldActionKind;
+    readonly targetNationId?: string;
+}
+
+export interface IntelReport {
+    readonly nationId: string;
+    readonly season: number;
+    readonly tierId: string;
+    /** false＝這次探子說不準，細節全部不給 */
+    readonly reliable: boolean;
+    readonly direction: IntelDirection;
+    /** detail 為 kinds 以上才有：對玩家的行動種類 */
+    readonly kinds?: readonly WorldActionKind[];
+    /** detail 為 targets 才有：該國下一季全部對外行動（含對象） */
+    readonly actions?: readonly IntelAction[];
+}
+
+export type IntelBuyResult =
+    | { readonly ok: true; readonly cost: number; readonly report: IntelReport }
+    | { readonly ok: false; readonly reason: 'UNKNOWN_TIER' | 'UNKNOWN_NATION' | 'INSUFFICIENT_FUNDS' };
+
+/** 錢包扣款 port：與 WalletAuthority.spend 同形，呼叫端可傳入權威錢包（或 wallet.spend 命令包裝） */
+export type IntelWalletPort = Pick<WalletAuthority, 'spend'>;
+
+export interface IntelPreviewInput {
+    /** 即將執行的那一季序號（GameSession 的 totalSeasonsElapsed） */
+    readonly nextSeason: number;
+    readonly nations: readonly NationState[];
+    readonly nationNames?: Readonly<Record<string, string>>;
+    readonly save: WorldStageSave;
+    readonly data?: WorldStageData;
+}
+
+export const INTEL_PLAYER_ID = 'player';
+
+/** 對玩家的行動（kind 集合）：敵意、友好；其餘為中立 */
+const HOSTILE_KINDS: ReadonlySet<WorldActionKind> = new Set<WorldActionKind>(['war', 'scheme', 'assassination']);
+const FRIENDLY_KINDS: ReadonlySet<WorldActionKind> = new Set<WorldActionKind>(['trade', 'gift', 'diplomacy', 'summit', 'marriage', 'beauty_show']);
+
+const LOCALES: Readonly<Record<string, Readonly<Record<string, string>>>> = { 'zh-TW': zhTW, 'zh-CN': zhCN, en, ja };
+
+/** 情報文字（四語系）；查不到回 key 本身 */
+export function intelText(key: string, locale: string = 'zh-TW'): string {
+    return LOCALES[locale]?.[key] ?? LOCALES['zh-TW'][key] ?? key;
+}
+
+/** 檔位設定：依 cost 由低到高排序，準確度必須不遞減，否則丟錯 */
+export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
+    const obj = raw as { currency?: unknown; tiers?: unknown };
+    if (typeof obj?.currency !== 'string' || !Array.isArray(obj.tiers) || obj.tiers.length === 0) {
+        throw new Error('intel-purchase: 缺 currency 或 tiers');
+    }
+    const details: readonly string[] = ['direction', 'kinds', 'targets'];
+    const tiers: IntelTier[] = obj.tiers.map((t: Record<string, unknown>) => {
+        const tier: IntelTier = {
+            id: String(t.id ?? ''),
+            cost: Number(t.cost),
+            accuracy: Number(t.accuracy),
+            detail: t.detail as IntelDetail,
+            nameKey: String(t.nameKey ?? ''),
+        };
+        if (!tier.id || !Number.isInteger(tier.cost) || tier.cost <= 0) throw new Error(`intel-purchase: 檔位 ${tier.id} 價格不合法`);
+        if (!(tier.accuracy >= 0 && tier.accuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 準確度不合法`);
+        if (!details.includes(tier.detail)) throw new Error(`intel-purchase: 檔位 ${tier.id} detail 不合法`);
+        return tier;
+    });
+    for (let i = 1; i < tiers.length; i++) {
+        if (tiers[i].cost < tiers[i - 1].cost || tiers[i].accuracy < tiers[i - 1].accuracy) {
+            throw new Error('intel-purchase: 檔位需依價格與準確度遞增');
+        }
+    }
+    return { currency: obj.currency, tiers };
+}
+
+let cachedPurchase: IntelPurchaseData | null = null;
+
+/** 讀 intel-purchase.json（快取） */
+export function loadIntelPurchase(): IntelPurchaseData {
+    if (!cachedPurchase) cachedPurchase = normalizeIntelPurchase(intelJson);
+    return cachedPurchase;
+}
+
+/** 下一季的預演事件（只讀：不改輸入、不套效果、不動 RNG 流以外的狀態）；種子與 GameSession 的季結算一致（未傳種子 = 0） */
+export function previewNextSeason(input: IntelPreviewInput): readonly WorldEventInput[] {
+    return directWorldStage({
+        season: input.nextSeason,
+        nations: input.nations,
+        ...(input.nationNames ? { nationNames: input.nationNames } : {}),
+        save: input.save,
+        ...(input.data ? { data: input.data } : {}),
+    }).events;
+}
+
+/** 固定的「說不準」判定：同季同國同檔每次結果相同，重買不會洗出新結果 */
+function fnv1a(text: string): number {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+}
+
+export function isIntelMisread(season: number, nationId: string, tier: IntelTier): boolean {
+    if (tier.accuracy >= 1) return false;
+    const bucket = fnv1a(`${season}|${nationId}|${tier.id}`) % 10000;
+    return bucket >= Math.round(tier.accuracy * 10000);
+}
+
+function directionOf(actions: readonly IntelAction[]): IntelDirection {
+    if (actions.length === 0) return 'quiet';
+    const toPlayer = actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID);
+    if (toPlayer.some((a) => HOSTILE_KINDS.has(a.kind))) return 'hostile';
+    if (toPlayer.some((a) => FRIENDLY_KINDS.has(a.kind))) return 'friendly';
+    return 'neutral';
+}
+
+/** 依檔位組出情報報告；只讀預演事件，不改任何狀態 */
+export function buildIntelReport(events: readonly WorldEventInput[], nationId: string, season: number, tier: IntelTier): IntelReport {
+    const own = events.filter((e) => e.nationId === nationId);
+    const actions: IntelAction[] = own.map((e) => ({ kind: e.kind as WorldActionKind, ...(e.targetNationId ? { targetNationId: e.targetNationId } : {}) }));
+    if (isIntelMisread(season, nationId, tier)) {
+        return { nationId, season, tierId: tier.id, reliable: false, direction: 'unknown' };
+    }
+    const direction = directionOf(actions);
+    if (tier.detail === 'direction') return { nationId, season, tierId: tier.id, reliable: true, direction };
+    const kinds = [...new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind))];
+    if (tier.detail === 'kinds') return { nationId, season, tierId: tier.id, reliable: true, direction, kinds };
+    return { nationId, season, tierId: tier.id, reliable: true, direction, kinds, actions };
+}
+
+/** 購買情報：先扣款（失敗不給情報），再預演下一季並組報告。純函式，除扣款外無副作用 */
+export function buyIntel(input: IntelPreviewInput & { readonly nationId: string; readonly tierId: string; readonly wallet: IntelWalletPort; readonly purchase?: IntelPurchaseData }): IntelBuyResult {
+    const purchase = input.purchase ?? loadIntelPurchase();
+    const tier = purchase.tiers.find((t) => t.id === input.tierId);
+    if (!tier) return { ok: false, reason: 'UNKNOWN_TIER' };
+    const nation = input.nations.find((n) => n.id === input.nationId);
+    if (!nation || nation.fallen || input.nationId === INTEL_PLAYER_ID) return { ok: false, reason: 'UNKNOWN_NATION' };
+    if (!input.wallet.spend(purchase.currency, tier.cost)) return { ok: false, reason: 'INSUFFICIENT_FUNDS' };
+    const events = previewNextSeason(input);
+    return { ok: true, cost: tier.cost, report: buildIntelReport(events, input.nationId, input.nextSeason, tier) };
+}
+
+/** 給 UI 用的檔位清單（已依價格排序） */
+export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {
+    return purchase.tiers;
+}
