@@ -45,10 +45,17 @@ export interface AcademyBondFavorWrite {
 export interface AcademyEncounterBondPlan {
     readonly candidates: AcademyBondCandidate[];
     readonly favorWrites: AcademyBondFavorWrite[];
+    /** 與 favorWrites 一一對應的冪等鍵；呼叫端套用後存起來，下次呼叫當 appliedKeys 傳入即不重寫 */
+    readonly writeKeys: string[];
 }
 
 /** 只需要成婚門檻這一個欄位，方便測試時傳入假設定 */
 export type AcademyBondThresholdConfig = Pick<FamilyConfigV1, 'bondAffinityToMarry'>;
+
+/** 同一對（學府武將、武將）、同一季、同一回合的相遇只算一筆好感寫入 */
+function writeKeyOf(record: AcademyEncounterBondRecord, generalId: string): string {
+    return `${record.seasonIndex}|${record.pupilId}|${generalId}|${record.turn}`;
+}
 
 function candidateKey(pupilId: string, generalId: string, seasonIndex: number): string {
     return `${seasonIndex}|${pupilId}|${generalId}`;
@@ -57,7 +64,7 @@ function candidateKey(pupilId: string, generalId: string, seasonIndex: number): 
 /**
  * 把一批相遇紀錄轉成結緣候選與好感寫入指令。
  * - 未相遇、或沒有武將 id 的紀錄，兩邊都不產生輸出。
- * - 每筆相遇都產生一條好感寫入（好感是真的增加了）。
+ * - 每筆相遇都產生一條好感寫入（好感是真的增加了）；同一筆相遇（同對、同季、同回合）重複或已在 appliedKeys 內者只寫一次。
  * - 候選要同時滿足：相遇模組的結緣候選旗標為真，且增量後好感 >= bondAffinityToMarry。
  * - 同一學府武將與同一武將、同一季只列一次候選，保留輸入順序中第一筆。
  * - 輸出依季、學府武將 id、武將 id 排序，與輸入順序無關；不修改傳入的任何物件。
@@ -65,9 +72,13 @@ function candidateKey(pupilId: string, generalId: string, seasonIndex: number): 
 export function planAcademyEncounterBond(
     records: readonly AcademyEncounterBondRecord[],
     config: AcademyBondThresholdConfig,
+    /** 先前已套用過的 writeKeys；命中者不再產生好感寫入（候選照算） */
+    appliedKeys: readonly string[] = [],
 ): AcademyEncounterBondPlan {
     const threshold = config.bondAffinityToMarry;
     const favorWrites: AcademyBondFavorWrite[] = [];
+    const writeKeys: string[] = [];
+    const written = new Set<string>(appliedKeys);
     const seen = new Map<string, AcademyBondCandidate>();
 
     for (const record of records) {
@@ -75,7 +86,12 @@ export function planAcademyEncounterBond(
         if (!result.encountered || result.generalId === null) continue;
         if (!Number.isFinite(result.favorDelta)) continue;
 
-        favorWrites.push({ generalId: result.generalId, giftValue: result.favorDelta });
+        const writeKey = writeKeyOf(record, result.generalId);
+        if (!written.has(writeKey)) {
+            written.add(writeKey);
+            favorWrites.push({ generalId: result.generalId, giftValue: result.favorDelta });
+            writeKeys.push(writeKey);
+        }
 
         const qualifies = result.bondCandidate && Number.isFinite(result.newFavor) && result.newFavor >= threshold;
         if (!qualifies) continue;
@@ -100,5 +116,5 @@ export function planAcademyEncounterBond(
             a.turn - b.turn,
     );
 
-    return { candidates, favorWrites };
+    return { candidates, favorWrites, writeKeys };
 }

@@ -127,5 +127,16 @@ export function createAcademyBorrowedSupportSuite(): TestSuite {
         assert.equals(null, commitBorrow(createEmptyAcademyBorrowLedger(), JSON_RULES, req({ snapshot: bad })));
     });
 
+    suite.test('turn 為 NaN／Infinity 回 INVALID_SNAPSHOT，不能繞過年度上限，commitBorrow 回 null', () => {
+        let ledger = createEmptyAcademyBorrowLedger();
+        for (const t of [0, 1]) ledger = commitBorrow(ledger, JSON_RULES, req({ turn: t, snapshot: { ...FRIEND_SNAP, generalId: 'GEN_' + t } }))!.ledger;
+        for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
+            const check = checkBorrowable(ledger, JSON_RULES, req({ turn: bad, snapshot: { ...FRIEND_SNAP, generalId: 'GEN_OTHER' } }));
+            assert.equals(false, check.ok);
+            assert.equals('INVALID_SNAPSHOT', (check as { blocked: string }).blocked);
+            assert.equals(null, commitBorrow(ledger, JSON_RULES, req({ turn: bad })));
+        }
+    });
+
     return suite;
 }
