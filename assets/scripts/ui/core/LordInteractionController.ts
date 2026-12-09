@@ -223,6 +223,8 @@ export interface ChoiceResult {
     table: FactionStatTable;
     /** 要套用到玩家資源的差額（事件效果＋所選選項的玩家效果）。 */
     playerDelta: PlayerDelta;
+    /** 寫回諸侯的效果（factionId 為勢力 id，例如 relation）；玩家效果不在此。 */
+    nationDelta: InteractionEffect[];
     lines: FloatLine[];
     /** 諸侯對這個選項的反應台詞（accept 或 reject）；沒有台詞檔時為 null。 */
     reaction: string | null;
@@ -277,6 +279,7 @@ export class LordInteractionController {
         return {
             table: this.table,
             playerDelta: playerDeltaOf(effects),
+            nationDelta: effects.filter((e) => e.factionId !== 'player' && e.delta !== 0),
             lines: describeEffects(effects, this.nameOf),
             reaction,
             next: this.queue.advance(),

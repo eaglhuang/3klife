@@ -343,6 +343,10 @@ import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynasty
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
 import { planPopupsAboveHall } from './LobbyPopupLayer';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
+import { LordInteractionHost } from '../components/LordInteractionHost';
+import { LordLineService } from '../../core/dialogue/LordLineService';
+import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
+import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
@@ -1004,6 +1008,7 @@ export class LobbyScene extends Component {
             () => this._mountOpeningOffer(),
             () => this._mountSeasonChroniclePopup(),
             () => this._mountDailyReport(),
+            () => this._mountLordInteraction(),
             () => this._mountLobbyHall(),
             // 任務牆與詳情窗跟著大廳一起掛（PROG-2-9130）：資料是小 json，不必排在 40 多個背景介面之後，
             // 否則玩家進大廳時牆上沒有真任務、點了也開不出詳情
@@ -3268,6 +3273,37 @@ export class LobbyScene extends Component {
             { buttonId: 'btnMonthly', handler: () => { afterAction(tournament.playMonthly()); } },
         ]);
         this._tournamentHost.node.active = false;
+    }
+
+    /** 諸侯來訪互動（PROG-2-11255）：掛載宿主並綁定台詞、玩家資源與諸侯邦交寫回；面板維持隱藏，季報來了才顯示 */
+    private _mountLordInteraction(): void {
+        const hostNode = this.node.getChildByName('LordInteractionHost') ?? new Node('LordInteractionHost');
+        if (!hostNode.parent) hostNode.parent = this.node;
+        hostNode.active = false;
+        const host = hostNode.getComponent(LordInteractionHost) ?? hostNode.addComponent(LordInteractionHost);
+        const gacha = this._localGachaService;
+        host.bind({
+            lines: new LordLineService({ loader: createResourcesLifeSkillLineLoader(), locale: () => services().i18n.currentLocale }),
+            table: { player: { gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food } },
+            nameOf: (id) => nationDef(id)?.name ?? id,
+            profileOf: (nationId) => {
+                const name = nationDef(nationId)?.name ?? nationId;
+                return { factionId: nationId, surname: name.charAt(0), displayName: name, factionColor: '#8a6d3b', traits: { aggression: 50, cunning: 50, honor: 50 } };
+            },
+            t: (key) => services().i18n.t(key),
+            applyPlayerDelta: (delta) => applyPlayerDeltaTo(delta, {
+                goldOwned: () => gacha.getCurrencyAmount('gold'),
+                // 加金錢目前沒有對應的 API 指令（wallet 只有 spend）；待 PM 決定後再接，見 PR 說明
+                grantGold: () => { /* 未接：見 PR 說明 */ },
+                spendGold: (amount) => { void services().api.cmd('wallet.spend', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
+                adjustFood: (delta) => { services().session.adjustFood(delta); },
+            }),
+            applyNationDelta: (factionId, stat, delta) => {
+                const session = services().session;
+                const next = applyNationDeltaToWorld(session.rivals, factionId, stat, delta);
+                if (next !== session.rivals) void session.setRivals(next);
+            },
+        });
     }
 
     /** 日報／晨報登入面板（PROG-2-1192）：預先掛載但維持隱藏，等載入遮罩結束後才由 _openDailyReportIfPending 開啟 */

@@ -4792,6 +4792,13 @@ export class GameSession implements AcademyRecordPort {
         return { ...this._military };
     }
 
+    /** 諸侯來訪互動的糧草增減（夾在 0～糧倉上限）；回傳調整後數值，不寫檔。 */
+    public adjustFood(delta: number): number {
+        const value = Math.max(0, Math.min(this._military.foodCap, this._military.food + Math.trunc(delta)));
+        this._military = { ...this._military, food: value };
+        return value;
+    }
+
     /**
      * 測試工具 2.0（PROG-2-9858，只由偵錯宿主呼叫）：調整城市兵源或糧草，夾在 0～上限（上限是規則，讀檔會被夾回，所以不能超過）。
      * 回傳實際變動量與調整後數值；不寫檔，由呼叫端決定存檔時機。

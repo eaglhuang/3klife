@@ -67,6 +67,8 @@ export interface LordInteractionFlowDeps {
     pickLine: (lordId: string, kind: string, phase: LordLinePhase) => string | null;
     /** 玩家資源差額（金錢、糧草等）；宿主負責真正套用。 */
     applyPlayerDelta: (delta: PlayerDelta) => void;
+    /** 諸侯效果寫回（例如 relation）；factionId 為 NATION id。 */
+    applyNationDelta: (factionId: string, stat: string, delta: number) => void;
     view: LordInteractionViewPort;
     /** 延遲（秒）：選完後停留看台詞與飄字，再進下一件或收起。 */
     schedule: (fn: () => void, seconds: number) => void;
@@ -106,6 +108,7 @@ export class LordInteractionFlow {
         const result = this.controller.choose(choiceId);
         if (!result) return false;
         this.deps.applyPlayerDelta(result.playerDelta);
+        for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
         this.deps.view.showReaction(result.reaction);
         this.deps.view.showFloatLines(result.lines);
         this.deps.schedule(() => {

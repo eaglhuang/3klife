@@ -11,6 +11,8 @@ import {
     type LordInteractionViewPort,
 } from '../assets/scripts/ui/core/LordInteractionFlow';
 import type { SeasonWorldReport, WorldStageEvent } from '../assets/scripts/core/systems/WorldStageTypes';
+import type { RivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { applyNationDeltaToWorld, applyPlayerDeltaTo } from '../assets/scripts/ui/core/LordInteractionResources';
 
 const wei: LordProfile = {
     factionId: 'wei',
@@ -71,6 +73,7 @@ function harness() {
     const floats: number[] = [];
     let hidden = 0;
     const deltas: Record<string, number>[] = [];
+    const nationCalls: { factionId: string; stat: string; delta: number }[] = [];
     const scheduled: (() => void)[] = [];
     let onChoose: ((id: string) => void) | null = null;
     const port: LordInteractionViewPort = {
@@ -86,6 +89,7 @@ function harness() {
         t: (key) => key,
         pickLine: (lordId, kind, phase) => `${lordId}:${kind}:${phase}`,
         applyPlayerDelta: (delta) => { deltas.push(delta); },
+        applyNationDelta: (factionId, stat, delta) => { nationCalls.push({ factionId, stat, delta }); },
         view: port,
         schedule: (fn) => { scheduled.push(fn); },
     });
@@ -94,7 +98,7 @@ function harness() {
         if (fn) fn();
     };
     return {
-        flow, views, reactions, floats, deltas, scheduled, runScheduled,
+        flow, views, reactions, floats, deltas, nationCalls, scheduled, runScheduled,
         hiddenCount: () => hidden,
         choose: (id: string) => { if (onChoose) onChoose(id); },
     };
@@ -181,6 +185,47 @@ export function createLordInteractionFlowSuite(): TestSuite {
         h.choose('decline');
         h.runScheduled();
         assert.equals(2, h.views.length);
+    });
+
+    suite.test('選項寫回諸侯：buy 的關係 +10 交給 applyNationDelta；玩家效果不進諸侯寫回', () => {
+        const h = harness();
+        h.flow.onSeasonReport({ season: 1, events: [tradeEvent()] });
+        h.choose('buy');
+        assert.isTrue(h.nationCalls.some((c) => c.factionId === 'wei' && c.stat === 'relation' && c.delta === 10));
+        assert.isFalse(h.nationCalls.some((c) => c.factionId === 'player'));
+    });
+
+    suite.test('玩家資源套用：金錢不足時只扣到 0；糧草增減；其他 stat 不動', () => {
+        const calls: string[] = [];
+        let gold = 200;
+        applyPlayerDeltaTo({ gold: -300, food: -50, wood: 9 }, {
+            goldOwned: () => gold,
+            grantGold: (n) => { calls.push(`grant${n}`); },
+            spendGold: (n) => { calls.push(`spend${n}`); gold -= n; return true; },
+            adjustFood: (d) => { calls.push(`food${d}`); },
+        });
+        assert.equals('spend200', calls[0]);
+        assert.equals('food-50', calls[1]);
+        assert.equals(2, calls.length);
+        applyPlayerDeltaTo({ gold: 500 }, {
+            goldOwned: () => 0,
+            grantGold: (n) => { calls.push(`grant${n}`); },
+            spendGold: () => true,
+            adjustFood: () => { calls.push('food'); },
+        });
+        assert.equals('grant500', calls[2]);
+        assert.equals(3, calls.length);
+    });
+
+    suite.test('諸侯邦交寫回：只改 relation、夾在 −100～100、不改原物件；找不到勢力時原樣回傳', () => {
+        const world = { nations: [{ id: 'wei', relation: 95 }, { id: 'shu', relation: -20 }] } as unknown as RivalWorld;
+        const next = applyNationDeltaToWorld(world, 'wei', 'relation', 10);
+        const nextNations = next.nations as unknown as { id: string; relation: number }[];
+        assert.equals(100, nextNations[0].relation);
+        assert.equals(-20, nextNations[1].relation);
+        assert.equals(95, (world.nations as unknown as { relation: number }[])[0].relation);
+        assert.equals(world, applyNationDeltaToWorld(world, 'nobody', 'relation', 10));
+        assert.equals(world, applyNationDeltaToWorld(world, 'wei', 'gold', 10));
     });
 
     return suite;

@@ -16,6 +16,7 @@ export interface LordInteractionHostBinding {
     profileOf: (nationId: string) => LordProfile;
     t: (key: string) => string;
     applyPlayerDelta: (delta: PlayerDelta) => void;
+    applyNationDelta: (factionId: string, stat: string, delta: number) => void;
 }
 
 /**
@@ -63,6 +64,7 @@ export class LordInteractionHost extends Component {
             t: binding.t,
             pickLine: (lordId, kind, phase) => binding.lines.pick(lordId, kind, phase),
             applyPlayerDelta: binding.applyPlayerDelta,
+            applyNationDelta: binding.applyNationDelta,
             view: port,
             schedule: (fn, seconds) => { this.scheduleOnce(fn, seconds); },
         });
