@@ -177,19 +177,9 @@
                   "top": "32%",
                   "bottom": "22%"
                 },
+                "id": "eventPortrait",
                 "skinSlot": "academy.event.portrait.bg",
                 "children": [
-                  {
-                    "type": "container",
-                    "name": "AcademyEventPortrait",
-                    "widget": {
-                      "left": "4%",
-                      "right": "4%",
-                      "top": "3%",
-                      "bottom": "15%"
-                    },
-                    "id": "eventPortrait"
-                  },
                   {
                     "type": "label",
                     "name": "AcademyEventPortraitName",
