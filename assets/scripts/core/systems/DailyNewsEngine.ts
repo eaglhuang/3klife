@@ -21,6 +21,7 @@ import {
     type NewsSeason, type NewsTemplate,
 } from './DailyNewsPool';
 import { normalizeWorldNewsState, takeWorldNewsForDay, type WorldNewsState } from './DailyWorldNews';
+import { dailyRumorNews } from './DailyRumorNews';
 
 export type PlayerLogType =
     | 'BATTLE_WIN' | 'BATTLE_LOSE' | 'RESOURCE_LOW'
@@ -30,7 +31,7 @@ export type PlayerLogType =
 
 export type DailyNewsType =
     | 'COMFORT' | 'REVENGE' | 'AUTO_TASK' | 'OFFLINE_SOCIAL'
-    | 'TRAINING' | 'GOSSIP' | 'SHOPPING' | 'WORLD';
+    | 'TRAINING' | 'GOSSIP' | 'SHOPPING' | 'WORLD' | 'RUMOR';
 
 export interface NarrativeSlot {
     character: string;
@@ -163,6 +164,7 @@ export const DAILY_NEWS_EMOTION: Readonly<Record<DailyNewsType, string>> = {
     GOSSIP: '開心',
     SHOPPING: '開心',
     WORLD: '見聞',
+    RUMOR: '好奇',
 };
 
 /** 暫定字串池 */
@@ -399,7 +401,8 @@ export function refreshDailyNews(
     const items = generateDailyNews(logs, generals, nowMs, random, { pool: NEWS_POOL, season: newsSeasonOf(day), recentIds: recent });
     // 天下大勢段（DailyWorldNews）：不耗亂數，接在個人日報之後
     const world = takeWorldNewsForDay(state.worldNews);
-    const news = [...items, ...world.items].map((item) => ({ ...item, read: false }));
+    // 市井傳聞（DailyRumorNews）：每天 1 則，由日期雜湊決定，同樣不耗亂數
+    const news = [...items, ...world.items, ...dailyRumorNews(day)].map((item) => ({ ...item, read: false }));
     const recentTemplateIds = [...recent, ...items.flatMap((item) => (item.templateId ? [item.templateId] : []))].slice(-NEWS_RECENT_LIMIT);
     return { lastGeneratedDay: day, lastLoginMs: nowMs, news, recentTemplateIds, ...(world.next ? { worldNews: world.next } : {}) };
 }
