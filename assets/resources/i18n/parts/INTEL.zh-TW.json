@@ -27,5 +27,6 @@
   "intel.target.line": "對{target}：{kind}",
   "intel.target.none": "下一季沒有對外的動作",
   "intel.target.player": "你",
-  "intel.season": "第{season}季"
+  "intel.season": "第{season}季",
+  "intel.rumor.prefix": "據說⋯⋯"
 }

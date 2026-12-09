@@ -6635,6 +6635,11 @@ export class LobbyScene extends Component {
             recordBattle: (squad, nationId, battle) => { services().session.recordRivalCampaign(squad, nationId, battle); },
             recordDiplomacy: (kind, nationId, message) => { services().session.recordRivalDiplomacy(kind, nationId, message); },
             respondProposal: (nationId, accept) => services().session.respondRivalProposal(nationId, accept, (amount) => { gacha.grantCurrency('gold', amount); }),
+            intel: {
+                pay: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
+                save: () => services().session.worldStageSave,
+                nextSeason: () => services().session.nextSeasonIndex,
+            },
         });
         this._rival = rival;
         const act = (run: () => Promise<void>): void => {
@@ -6659,6 +6664,11 @@ export class LobbyScene extends Component {
             { buttonId: 'btnCampaign', handler: () => { act(() => rival.campaign()); } },
             { buttonId: 'btnProposalAccept', handler: () => { act(() => rival.respondProposal(true)); } },
             { buttonId: 'btnProposalReject', handler: () => { act(() => rival.respondProposal(false)); } },
+            // 打聽消息三檔（PROG-2-11396）：同步扣銀兩與預測，結果寫在 resultLabel
+            ...(['rumor', 'scout', 'spy'] as const).map((tier, i) => ({
+                buttonId: ['btnIntelRumor', 'btnIntelScout', 'btnIntelSpy'][i],
+                handler: () => { act(() => rival.buyIntel(tier)); },
+            })),
         ]);
         this._rivalHost.node.active = false;
         this._sessionEventUnsubscribers.push(
