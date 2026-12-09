@@ -30,6 +30,8 @@ import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, pla
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from './BattleTr';
+import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
+import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
 import { joinStatusLabels, statusEndFloatText, type StatusEndKind } from '../shared/StatusEndFeedback';
@@ -707,7 +709,9 @@ export class BattleUIBridge {
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
-  public appendLog(text: string): void {
+  public appendLog(raw: string): void {
+    // 英靈附體戰報由 shared 常數帶出中文，這裡統一換成 i18n 譯文
+    const text = raw === ANCESTRAL_SPIRIT_LOG ? hlTranslate('battle.log.ancestral_spirit', ANCESTRAL_SPIRIT_LOG) : raw;
     if (this.ctx.battleScenePanel) {
       this.ctx.battleScenePanel.appendLog(text);
       return;
@@ -1636,8 +1640,8 @@ export class BattleUIBridge {
     if (this.autoPlay.active) {
       const gate = this._quickResolveGate();
       if (!gate.allowed) {
-        this.appendLog(`極速決戰不可用：${gate.reason}`);
-        c.deployRuntime?.showToast(`極速決戰不可用：${gate.reason}`);
+        this.appendLog(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason));
+        c.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason));
         return;
       }
       this.autoPlay.press();
@@ -2107,7 +2111,7 @@ export class BattleUIBridge {
     const pgId = this.ctx.pg?.id;
     if (!pgId) return details;
     if (actions.length > 0) {
-      this.appendLog(`戰場特定動作：${actions.map(specialActionDisplayName).join('、')}`);
+      this.appendLog(hlTranslate('battle.log.special_actions', '戰場特定動作：{0}', actions.map(specialActionDisplayName).join('、')));
     }
     const specialActions = actions.length > 0 ? { [pgId]: actions } : undefined;
     if (result === 'player-win' && sortie) this._captureEnemyGeneral();
@@ -2523,21 +2527,14 @@ export class BattleUIBridge {
   }
 
   private toTroopName(type: TroopType): string {
-    if (type === TroopType.Cavalry)  return '騎兵';
-    if (type === TroopType.Infantry) return '步兵';
-    if (type === TroopType.Shield)   return '盾兵';
-    if (type === TroopType.Archer)   return '弓兵';
-    if (type === TroopType.Pikeman)  return '長槍兵';
-    if (type === TroopType.Engineer) return '工兵';
-    if (type === TroopType.Medic)    return '醫護兵';
-    return '水軍';
+    return hlTranslate(troopLabelKey(type), troopFallbackName(type));
   }
 }
 
-/** 堡壘受損戰報（PROG-2-1868）：faction 是被攻擊的一方；血量不低於 0 */
-export function fortressDamagedLogLine(faction: Faction, hp: number): string {
+/** 堡壘受損戰報（PROG-2-1868）：faction 是被攻擊的一方；血量不低於 0；tr 由呼叫端注入（預設走 i18n） */
+export function fortressDamagedLogLine(faction: Faction, hp: number, tr: typeof hlTranslate = hlTranslate): string {
   const remain = Math.max(0, Math.round(hp));
   return faction === Faction.Enemy
-    ? `工兵攻城：敵方堡壘受損，剩餘 ${remain}`
-    : `我方堡壘遭敵軍工兵攻擊，剩餘 ${remain}`;
+    ? tr('battle.log.fortress_damaged_enemy', '工兵攻城：敵方堡壘受損，剩餘 {0}', remain)
+    : tr('battle.log.fortress_damaged_player', '我方堡壘遭敵軍工兵攻擊，剩餘 {0}', remain);
 }

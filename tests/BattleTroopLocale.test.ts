@@ -1,0 +1,98 @@
+/**
+ * BattleTroopLocale.test.ts — 戰報兵種名與固定戰報句走 i18n（四語系）
+ *
+ * 兵種名對應 battle.troop.*；堡壘受損、英靈附體、極速決戰不可用、戰場特定動作等固定句
+ * 的鍵需在 zh-TW / zh-CN / en / ja 都有譯文，英文戰報不得殘留中文。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { TroopType, Faction } from '../assets/scripts/core/config/Constants';
+import { troopLabelKey, troopFallbackName } from '../assets/scripts/battle/shared/TroopLabel';
+import { fortressDamagedLogLine } from '../assets/scripts/battle/views/BattleUIBridge';
+import { TestSuite, assert } from './TestRunner';
+
+const ROOT = path.join(__dirname, '..');
+const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
+const CJK = /[一-鿿]/;
+
+const ALL_TYPES: TroopType[] = [
+    TroopType.Cavalry, TroopType.Infantry, TroopType.Shield, TroopType.Archer,
+    TroopType.Pikeman, TroopType.Engineer, TroopType.Medic, TroopType.Navy,
+];
+
+const NEW_LOG_KEYS = [
+    'battle.log.fortress_damaged_enemy',
+    'battle.log.fortress_damaged_player',
+    'battle.log.ancestral_spirit',
+    'battle.log.turbo_unavailable',
+    'battle.log.special_actions',
+];
+
+function loadLocale(locale: string): Record<string, string> {
+    const raw = fs.readFileSync(path.join(ROOT, 'assets/resources/i18n', `${locale}.json`), 'utf8');
+    return JSON.parse(raw) as Record<string, string>;
+}
+
+export function createBattleTroopLocaleSuite(): TestSuite {
+    const suite = new TestSuite('BattleTroopLocale');
+
+    suite.test('兵種鍵：每個兵種都有對應 battle.troop.* 鍵，且四語系都有非空譯文', () => {
+        const keys = new Set<string>();
+        for (const type of ALL_TYPES) {
+            const key = troopLabelKey(type);
+            assert.isTrue(key.startsWith('battle.troop.'), `鍵格式錯誤：${key}`);
+            keys.add(key);
+        }
+        for (const locale of LOCALES) {
+            const dict = loadLocale(locale);
+            for (const key of keys) {
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${locale} 缺 ${key}`);
+            }
+        }
+    });
+
+    suite.test('兵種繁中預設名與改前一致（鍵缺譯時的退路）', () => {
+        assert.equals('步兵', troopFallbackName(TroopType.Infantry));
+        assert.equals('盾兵', troopFallbackName(TroopType.Shield));
+        assert.equals('長槍兵', troopFallbackName(TroopType.Pikeman));
+        assert.equals('醫護兵', troopFallbackName(TroopType.Medic));
+    });
+
+    suite.test('英文戰報的兵種名不含中文', () => {
+        const en = loadLocale('en');
+        for (const type of ALL_TYPES) {
+            const text = en[troopLabelKey(type)];
+            assert.isFalse(CJK.test(text), `en ${troopLabelKey(type)} 仍是中文：${text}`);
+        }
+    });
+
+    suite.test('固定戰報句：新鍵四語系都有譯文，英文不含中文', () => {
+        for (const locale of LOCALES) {
+            const dict = loadLocale(locale);
+            for (const key of NEW_LOG_KEYS) {
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${locale} 缺 ${key}`);
+            }
+        }
+        const en = loadLocale('en');
+        for (const key of NEW_LOG_KEYS) {
+            assert.isFalse(CJK.test(en[key]), `en ${key} 仍是中文：${en[key]}`);
+        }
+        assert.isTrue(en['battle.log.ancestral_spirit'].includes('50%'));
+    });
+
+    suite.test('堡壘受損戰報經注入的 tr 取鍵並代入剩餘血量', () => {
+        const calls: Array<{ key: string; args: (string | number)[] }> = [];
+        const tr = (key: string, fallback: string, ...args: (string | number)[]): string => {
+            calls.push({ key, args });
+            return `${key}|${args.join(',')}`;
+        };
+        const enemy = fortressDamagedLogLine(Faction.Enemy, 12.4, tr);
+        const player = fortressDamagedLogLine(Faction.Player, -3, tr);
+        assert.equals('battle.log.fortress_damaged_enemy|12', enemy);
+        assert.equals('battle.log.fortress_damaged_player|0', player);
+        assert.equals('battle.log.fortress_damaged_enemy', calls[0].key);
+        assert.equals('battle.log.fortress_damaged_player', calls[1].key);
+    });
+
+    return suite;
+}
