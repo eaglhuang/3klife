@@ -1189,7 +1189,7 @@
                   "left": 0,
                   "right": 0
                 },
-                "skinSlot": "nurture.slot.bg"
+                "skinSlot": "academy.ux.card.bg"
               },
               {
                 "type": "label",
@@ -1201,7 +1201,7 @@
                   "right": 200
                 },
                 "height": 30,
-                "styleSlot": "nurture.label.name"
+                "styleSlot": "academy.ux.label.title"
               },
               {
                 "type": "label",
@@ -1213,7 +1213,7 @@
                   "right": 200
                 },
                 "height": 48,
-                "styleSlot": "nurture.label.body"
+                "styleSlot": "academy.ux.label.wrapLeft"
               },
               {
                 "type": "button",
@@ -1225,7 +1225,7 @@
                 },
                 "width": 180,
                 "height": 38,
-                "skinSlot": "nurture.button.rest.bg",
+                "skinSlot": "academy.ux.button.primary.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1237,7 +1237,7 @@
                       "right": 6
                     },
                     "height": 30,
-                    "styleSlot": "nurture.label.button"
+                    "styleSlot": "academy.ux.label.button"
                   }
                 ]
               },
@@ -1251,7 +1251,7 @@
                 },
                 "width": 180,
                 "height": 38,
-                "skinSlot": "nurture.button.bg",
+                "skinSlot": "academy.ux.button.bg",
                 "children": [
                   {
                     "type": "label",
@@ -1263,7 +1263,7 @@
                       "right": 6
                     },
                     "height": 30,
-                    "styleSlot": "nurture.label.button"
+                    "styleSlot": "academy.ux.label.button"
                   }
                 ]
               }
