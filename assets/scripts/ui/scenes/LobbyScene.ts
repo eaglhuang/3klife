@@ -6138,6 +6138,16 @@ export class LobbyScene extends Component {
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
     /** 內政成果演出（PROG-2-11293）：派將入帳後播插圖＋數字飄字＋光暈，節點重用 */
     private readonly _domesticOutcome = new DomesticOutcomeView();
+    /** 換季內政成果演出的排隊鏈：一個項目播完（點擊收起）才播下一個 */
+    private _domesticOutcomeChain: Promise<void> = Promise.resolve();
+
+    /** 換季結算後依序播放每個有產出的內政項目（PROG-2-11293） */
+    private _playDomesticSeasonCues(cues: ReadonlyArray<{ taskId: DomesticTaskId; label: string; resourceLabel: string; amount: number }>): void {
+        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        this._domesticOutcomeChain = this._domesticOutcomeChain.then(async () => {
+            for (const cue of cues) await this._domesticOutcome.show(host, cue);
+        });
+    }
     private _seasonNewsRules: SeasonNewsRules = DEFAULT_SEASON_NEWS_RULES;
 
     /** 任務回報／派出台詞：先問台詞系統（本機快取或中台，限時），不通就用本機預設（i18n），玩家看不出差別 */
@@ -6431,6 +6441,7 @@ export class LobbyScene extends Component {
                 }
                 // 季度治理報告與治理事件（領地治理 §G，PROG-2-1773）
                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
+                if (payload?.domesticOutcomeCues?.length) this._playDomesticSeasonCues(payload.domesticOutcomeCues);
                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
                 // 年度月旦評放榜（血統傳承 G4 §G，PROG-2-1803）
                 for (const message of payload?.yuedanLines ?? []) services().event.emit('SHOW_TOAST', { message, duration: 4 });
