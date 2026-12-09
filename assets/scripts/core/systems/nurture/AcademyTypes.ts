@@ -17,6 +17,7 @@ import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
 import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
+import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
 import type { AcademySummerCampState } from './AcademySummerCamp';
 
 export enum AcademyId {
@@ -175,6 +176,8 @@ export interface AcademyStateSnapshot {
     opportunitySkill?: AcademyOpportunitySkillState;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
+    /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
+    goddessPrayer?: AcademyGoddessPrayerState;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
 }

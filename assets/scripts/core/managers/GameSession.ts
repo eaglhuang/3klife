@@ -473,7 +473,7 @@ import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
-import { seatBonusMultiplier } from '../systems/SeatSpecialtyBonus';
+import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
@@ -5689,6 +5689,7 @@ export class GameSession implements AcademyRecordPort {
     public get dailyNews(): DailyNewsState {
         return {
             lastGeneratedDay: this._dailyNews.lastGeneratedDay, lastLoginMs: this._dailyNews.lastLoginMs, news: this._dailyNews.news.map((n) => ({ ...n })),
+            ...(this._dailyNews.recentTemplateIds ? { recentTemplateIds: [...this._dailyNews.recentTemplateIds] } : {}),
             ...(this._dailyNews.worldNews ? { worldNews: this._dailyNews.worldNews } : {}),
         };
     }
@@ -8078,6 +8079,7 @@ export class GameSession implements AcademyRecordPort {
             unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
             departedNames,
+            ...(seatIncomeNote(this.playerHallMapSeat) ? { seatBonusNote: seatIncomeNote(this.playerHallMapSeat)! } : {}),
         };
     }
 

@@ -7,7 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { lordIdOf, lordVisitKey, lordVisitLine, LORD_VISIT_FIELDS } from '../assets/scripts/core/systems/LordVisitLines';
+import { lordIdOf, lordVisitKey, lordVisitLine, pickLordLine, LORD_VISIT_FIELDS } from '../assets/scripts/core/systems/LordVisitLines';
 
 const ROOT = path.join(__dirname, '..');
 const PARTS = path.join(ROOT, 'assets', 'resources', 'i18n', 'parts');
@@ -67,6 +67,32 @@ export function createLordVisitLinesSuite(): TestSuite {
                 assert.isTrue(!/本相|本初我|蠻子|蛮子/.test(text), `${locale} ${key} 有殘留自稱或稱呼：${text}`);
             }
         }
+    });
+
+    return suite;
+}
+
+export function createPickLordLineSuite(): TestSuite {
+    const suite = new TestSuite('pickLordLine (諸侯口頭禪 PROG-2-11404)');
+    const parts = loadParts('zh-TW');
+    const lookup = (k: string): string | undefined => parts[k];
+
+    suite.test('同 seed 結果固定；國 id 與君主 id 結果相同', () => {
+        const a = pickLordLine('dongzhuo', 'war', lookup, 3);
+        assert.equals(a, pickLordLine('dongzhuo', 'war', lookup, 3), '同 seed 同結果');
+        assert.equals(a, pickLordLine('dong_zhuo', 'war', lookup, 3), '國與君主 id 一致');
+        assert.isTrue(!!a && a!.length > 0, '有句子');
+    });
+
+    suite.test('seed 不同會輪替到不同句（開場 2 句）', () => {
+        const even = pickLordLine('cao_cao', 'summit', lookup, 0);
+        const odd = pickLordLine('cao_cao', 'summit', lookup, 1);
+        assert.isTrue(!!even && !!odd && even !== odd, '兩句不同');
+    });
+
+    suite.test('負數 seed 仍在範圍內；鍵缺時回 null', () => {
+        assert.isTrue(!!pickLordLine('kongrong', 'gift', lookup, -7), '負 seed 有句');
+        assert.equals(null, pickLordLine('kongrong', 'gift', () => undefined), '查不到為 null');
     });
 
     return suite;
