@@ -1,6 +1,6 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
-import { ultimateSpShortfallPct } from '../core/UltimateUsage';
+import { ULTIMATE_REASON_FONT_DESIGN, ultimateSpShortfallPct } from '../core/UltimateUsage';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
  * @deprecated
@@ -15,7 +15,7 @@ import { ultimateSpShortfallPct } from '../core/UltimateUsage';
  *
  * Template：dialog-select
  */
-import { _decorator, Button, Color, Label, Layout, Node, Tween, tween, UIOpacity, UITransform, Vec3, ScrollView, Widget } from 'cc';
+import { _decorator, Button, Color, isValid, Label, Layout, Node, Tween, tween, UIOpacity, UITransform, Vec3, ScrollView, Widget } from 'cc';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
@@ -281,7 +281,8 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             return;
         }
 
-        // 清除舊按鈕
+        // 清除舊按鈕（先還原正在顯示原因的列，避免計時器指向即將銷毀的節點）
+        this._cancelRowReason();
         contentNode.removeAllChildren();
         this._ensureVerticalLayout(contentNode);
 
@@ -337,6 +338,8 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
                 : lacksSp ? services().i18n.t('ui.ultimate.need_sp_short', String(spShortPct)) : `${skill.costSp}`;
             const costNode = this._createSkillLabel(rowNode, `Cost_${skill.skillId}`, costWidth, costText, lacksResource ? 14 : 16, lacksResource ? new Color(214, 120, 100, 255) : new Color(246, 222, 154, 255));
             costNode.getComponent(Label)!.horizontalAlign = Label.HorizontalAlign.RIGHT;
+            // 精力不足的原因獨立成行（隱藏時不佔版面），覆蓋整列寬，不擠在招式名欄（PROG-2-11191）
+            const reasonNode = lacksVitality ? this._createReasonLabel(rowNode, `RowReason_${skill.skillId}`, rowWidth - rowLayout.paddingLeft - rowLayout.paddingRight, rowHeight - 8) : null;
 
             rowNode.on(Button.EventType.CLICK, () => {
                 if (skill.used || skill.pending) return;
@@ -344,9 +347,9 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
                     services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
                     return;
                 }
-                if (lacksVitality) {
+                if (lacksVitality && reasonNode) {
                     // 原因寫在該列本身：toast 會被奧義小窗蓋住（PROG-2-11191）
-                    this._flashRowReason(nameNode.getComponent(Label), services().i18n.t('ui.ultimate.vitality_need', String(vitalityPct)), skill.label);
+                    this._flashRowReason(reasonNode, [iconNode, nameNode, costNode], services().i18n.t('ui.ultimate.vitality_need', String(vitalityPct)));
                     return;
                 }
                 if (lacksSp) {
@@ -400,17 +403,38 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
         layout.resizeMode = Layout.ResizeMode.CONTAINER;
     }
 
-    /** 精力不足的白話原因暫時寫在該列的名稱欄，2.5 秒後還原；重按會重計時 */
-    private _flashRowReason(label: Label | null, reason: string, fallback: string): void {
-        if (!label) return;
-        if (this._rowReasonRestore) this.unschedule(this._rowReasonRestore);
-        label.string = reason;
+    /** 精力不足的原因獨立成行：列內其他元素隱藏、原因行顯示，2.5 秒後還原；重按會重計時，同時只顯示一列 */
+    private _flashRowReason(reasonNode: Node, hiddenWhileShown: Node[], reason: string): void {
+        this._cancelRowReason();
+        reasonNode.getComponent(Label)!.string = reason;
+        hiddenWhileShown.forEach((node) => { node.active = false; });
+        reasonNode.active = true;
         const restore = (): void => {
-            label.string = fallback;
             this._rowReasonRestore = null;
+            if (isValid(reasonNode)) reasonNode.active = false;
+            hiddenWhileShown.forEach((node) => { if (isValid(node)) node.active = true; });
         };
         this._rowReasonRestore = restore;
         this.scheduleOnce(restore, ROW_REASON_SHOW_SEC);
+    }
+
+    /** 立即還原正在顯示原因的列並取消計時 */
+    private _cancelRowReason(): void {
+        const restore = this._rowReasonRestore;
+        if (!restore) return;
+        this.unschedule(restore);
+        restore();
+    }
+
+    /** 原因行：預設隱藏，寬高由列推算；換行、縮字讓長字串（ja／en）不溢出 */
+    private _createReasonLabel(parent: Node, name: string, width: number, height: number): Node {
+        const node = this._createSkillLabel(parent, name, width, '', ULTIMATE_REASON_FONT_DESIGN, new Color(214, 120, 100, 255));
+        node.getComponent(UITransform)!.setContentSize(width, height);
+        const label = node.getComponent(Label)!;
+        label.horizontalAlign = Label.HorizontalAlign.LEFT;
+        label.enableWrapText = true;
+        node.active = false;
+        return node;
     }
 
     private _resizePopup(skillCount: number): void {

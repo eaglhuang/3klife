@@ -34,3 +34,9 @@ export function ultimateVitalityBlockedPct(vitality: number, maxVitality: number
     if (canPerformAction(band, 'ultimate-tactic')) return null;
     return maxVitality > 0 && Number.isFinite(vitality) ? Math.max(0, Math.floor((vitality / maxVitality) * 100)) : 0;
 }
+
+/**
+ * 精力不足原因的設計字級：面板倍數 k 與視窗比例推得實際字高（812x375 時 k=2、s≈0.347，16×2×0.347≈11px）。
+ * 原因獨立成行、寬度由列寬推算，長字串靠換行與縮字不溢出，不寫死實際像素。
+ */
+export const ULTIMATE_REASON_FONT_DESIGN = 16;
