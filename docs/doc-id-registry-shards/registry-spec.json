@@ -8278,5 +8278,203 @@
     "path": "docs/遊戲規格文件/系統規格書/家族傳承雙層規格書-shards/shard-i.md",
     "title": "家族傳承規格書（分片索引） — 19 既有框架關係／20 i18n／21 FAQ／22 待決（§19–22）",
     "category": "spec"
+  },
+  {
+    "id": "doc_spec_1561",
+    "path": "docs/遊戲規格文件/系統規格書/天下勢力動態關係規格書_包19.md",
+    "title": "天下勢力動態關係規格書（包 19 七層完整擴充版）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1562",
+    "path": "docs/遊戲規格文件/系統規格書/市井大街店面與道場命名方案.md",
+    "title": "市井大街 24 間店玩法與 50 項生活技能對應表",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1563",
+    "path": "docs/遊戲規格文件/系統規格書/生活技能UI接線規格書_包8後續.md",
+    "title": "生活技能 UI 接線規格書（包 8 後續）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1564",
+    "path": "docs/遊戲規格文件/系統規格書/生活場景市井大街UI規格_f.md",
+    "title": "生活場景 UI 規格：市井大街 24 間店（f）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1565",
+    "path": "docs/遊戲規格文件/系統規格書/生活經濟閉環規格書_包18.md",
+    "title": "生活經濟閉環規格書（包 18）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1566",
+    "path": "docs/遊戲規格文件/系統規格書/武將私塾補習班補充規格_包16.md",
+    "title": "武將私塾補習班補充規格：玩法流程、狀態機、資料表草案（包 16）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1567",
+    "path": "docs/遊戲規格文件/系統規格書/城市生活圈與跨城旅行規格書_包21.md",
+    "title": "城市生活圈與跨城旅行規格書（包 21 定案版）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1568",
+    "path": "docs/遊戲規格文件/系統規格書/傳承人物頁UI實作規格_e.md",
+    "title": "傳承人物頁 UI 實作規格（e）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1569",
+    "path": "docs/遊戲規格文件/系統規格書/學府與傳承情境定義表.md",
+    "title": "學府與傳承情境定義表",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1570",
+    "path": "docs/遊戲規格文件/系統規格書/學府培育心情季事件與期中達標規格書.md",
+    "title": "學府培育心情、每季隨機事件與期中達標規格書",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1571",
+    "path": "docs/遊戲規格文件/系統規格書/學府根種子拼接碰撞評估_1207.md",
+    "title": "學府根種子拼接碰撞評估（1207）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1572",
+    "path": "docs/遊戲規格文件/系統規格書/學府學識點裁決落地註記_1207.md",
+    "title": "學府學識點裁決落地註記（PM 暫定 12/07）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1573",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_1207.md",
+    "title": "學府 P2 接線草案（1207）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1574",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/preamble.md",
+    "title": "學府P2接線草案（12/07） — 前言",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1575",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s1-status.md",
+    "title": "學府P2接線草案（12/07） — 一、目前狀態",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1576",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s2-existing.md",
+    "title": "學府P2接線草案（12/07） — 二、既有檔與接線點（只讀確認）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1577",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s3-wiring.md",
+    "title": "學府P2接線草案（12/07） — 三、各模組的接線點與風險",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1578",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s4-pm-questions.md",
+    "title": "學府P2接線草案（12/07） — 四、需要 PM 先裁定的事",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1579",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s5-excluded.md",
+    "title": "學府P2接線草案（12/07） — 五、本草案不包含的事",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1580",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s6-tests.md",
+    "title": "學府P2接線草案（12/07） — 六、測試影響",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1581",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2數值總表_1207.md",
+    "title": "學府 P2 數值總表（1207）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1582",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_1207.md",
+    "title": "學府 P2 機制規格草稿（12/07）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1583",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/preamble.md",
+    "title": "學府P2機制數值草稿（12/07） — 前言",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1584",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s1-quicklearn.md",
+    "title": "學府P2機制數值草稿（12/07） — 一、速學 → 敏學（P2，特質）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1585",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s2-talent.md",
+    "title": "學府P2機制數值草稿（12/07） — 二、天賦覺醒（P2）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1586",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s3-opportunity.md",
+    "title": "學府P2機制數值草稿（12/07） — 三、機遇習得（事件技能，P0 併入本草稿）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1587",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s4-secret.md",
+    "title": "學府P2機制數值草稿（12/07） — 四、奧義只能事件取得",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1588",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s5-multiplier.md",
+    "title": "學府P2機制數值草稿（12/07） — 五、幹勁乘算（P3）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1589",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s6-lineage.md",
+    "title": "學府P2機制數值草稿（12/07） — 六、傳承因子三層（P2，屬傳承專家範圍）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1590",
+    "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/tail.md",
+    "title": "學府P2機制數值草稿（12/07） — 文末：本次未做",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1591",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活技能擴充企劃書.md",
+    "title": "Q版生活技能擴充企劃書（草案）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1592",
+    "path": "docs/遊戲規格文件/系統規格書/生活經濟實作對照_1207.md",
+    "title": "生活經濟實作對照表（1207）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1593",
+    "path": "docs/遊戲規格文件/系統規格書/生活線硬寫字串清單_1207.md",
+    "title": "生活線硬寫字串清單（1207）",
+    "category": "spec"
   }
 ]

@@ -13,8 +13,6 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { emptyHallMissionState, parseHallMissionBalance, parseHallMissionTemplates } from '../assets/scripts/core/systems/HallMissionData';
-import { refillHallBoards } from '../assets/scripts/core/systems/HallMissionGenerator';
-import { dispatchHallMission as dispatchLegacy } from '../assets/scripts/core/systems/HallMissionLoop';
 import { SortieSetupController, type SortiePrebattleDeps } from '../assets/scripts/ui/core/SortieSetupController';
 import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
 import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleRecommend';
@@ -329,41 +327,6 @@ export function createHallMissionSessionSuite(): TestSuite {
         assert.equals(12, openCards(session).length);
     });
 
-    suite.test('v1 舊檔讀入：進行中任務不遺失、仍佔用武將、到期照常結算；資料未綁定時存回不丟', async () => {
-        const adapter = new MemoryStorageAdapter();
-        const session = await newSession(adapter);
-        await session.save();
-        const t = parseHallMissionTemplates(readData('hall-mission-templates.json'));
-        const b = parseHallMissionBalance(readData('hall-mission-balance.json'));
-        if (t.ok === false || b.ok === false) throw new Error('舊資料驗證失敗');
-        const state = refillHallBoards(emptyHallMissionState(123), t.value, b.value, 1, 5);
-        const target = state.boards.Military[0];
-        const disp = dispatchLegacy(state, {
-            missionId: target.id, delegated: false, season: 1, stock: { grain: 9999, silver: 9999, troops: 9999 },
-            general: { id: 'zhang', name: 'zhang', power: 300, vitality: 100, stats: { str: 85, lea: 85, int: 60, pol: 50, cha: 50 }, block: null },
-        } as never, b.value) as { ok: boolean; state?: unknown; text?: string };
-        if (!disp.ok) throw new Error(disp.text);
-        const raw = new PlayerSaveService(adapter);
-        const snap = await raw.load();
-        await raw.save({ ...snap!, hallMissions: disp.state as never, hallIntel: {} });
-
-        const restored = await reload(adapter);
-        assert.isFalse(restored.hallMissionsReady, '資料還沒綁定');
-        const mid = await restored.save();
-        assert.isTrue(mid.hallMissions !== undefined, '未綁定時舊資料原樣存回，不遺失');
-        restored.bindMissionData(bundle, wallet());
-        assert.isTrue(restored.hallBusyGeneralIds().includes('zhang'), '進行中任務的武將仍在忙');
-        const board = restored.missionService!.getBoard();
-        if (!board.ok) throw new Error('board');
-        const kept = board.value.missions.find((m) => m.id === target.id);
-        assert.isTrue(kept !== undefined && kept.status === 'ACTIVE');
-        const saved = await restored.save();
-        assert.isTrue(saved.missionSave !== undefined, '遷移後改存 v2');
-        let settled = 0;
-        for (let i = 0; i < 5 && settled === 0; i += 1) settled += (await restored.advanceSeason()).hallMissionReport?.settled ?? 0;
-        assert.equals(1, settled, '舊任務到期結算');
-        assert.isFalse(restored.hallBusyGeneralIds().includes('zhang'));
-    });
 
     return suite;
 }

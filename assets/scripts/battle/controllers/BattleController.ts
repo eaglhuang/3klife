@@ -37,6 +37,7 @@ import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchest
 import { executeBattleCombatPhase } from '../runtime/phases/BattleCombatPhase';
 import { executeBattleAutoMovePhase } from '../runtime/phases/BattleAutoMovePhase';
 import { executeBattleEnemyDeployPhase } from '../runtime/phases/BattleEnemyDeployPhase';
+import { battleTr } from '../views/BattleTr';
 import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecialResolvePhase';
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';
@@ -75,7 +76,7 @@ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBon
 import { applyTallyPassive } from '../shared/TallyPassive';
 import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
-import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
 import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
@@ -107,6 +108,7 @@ import {
   type SortieSummary,
   applyFreeDeploy,
 } from '../../core/systems/SortieDeploy';
+import { tallyTierOfQuality } from '../../core/systems/TallyCardStyle';
 import {
   delegateAiIqOf,
   delegatePickDeploy,
@@ -129,8 +131,10 @@ import { burnStamina, staminaPool, willOf } from '../../core/systems/StaminaBurn
 import { advanceWisdomMeter, applyWisdomSurge } from '../shared/WisdomMeter';
 import { pickLowestHpEnemy, pickSupportLowAlly, pickEnemyCluster, type AimUnit } from '../shared/AiCadenceTargeting';
 import { estimateTacticDamage, estimateTacticHitCount } from '../shared/TacticDamageEstimate';
+import { previewSkillDamage, type SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 import type { TacticAiSituation } from '../shared/TacticAiRules';
 import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/EnemyTacticBoard';
+import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
@@ -574,9 +578,11 @@ export class BattleController {
       return { ok: false, unit: null, reason: "occupied" };
     }
 
+    // 帶虎符照品階扣兵、糧與精銳照兵種；不夠扣時不自動降級，由 UI 改成不帶 tally 呼叫（裁決 2026-12-08）
+    const request = { troopType: type, militia: options.militia, tallyTier: options.tally ? tallyTierOfQuality(options.tally.quality) ?? 'R' : null };
     if (this.sortie) {
       this.syncSortieWithField();
-      const check = checkDeploy(this.sortie, { troopType: type, militia: options.militia });
+      const check = checkDeploy(this.sortie, request);
       if (!check.ok && this.canUseDefenseGuardDeploy(type, options.militia, check.reasons)) {
         return this.deployDefenseGuardInfantry(lane, unitName);
       }
@@ -604,7 +610,7 @@ export class BattleController {
       const tallyTag = options.tally
         ? { cardUid: options.tally.cardUid, name: buildTallyCardCatalog().get(resolveTallyTemplateId(options.tally.templateId))?.unitName ?? options.tally.templateId }
         : undefined;
-      const applied = applyDeploy(this.sortie, unit.id, { troopType: type, militia: options.militia }, tallyTag);
+      const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
     }
@@ -794,10 +800,13 @@ export class BattleController {
     const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
     if (dup) return 'cooling';
     this.supportCooldowns.activate(role);
+    // 單體治療自動挑受傷最重的部隊；其他單體招用戰法既有的自動瞄準
+    const profile = resolveBattleSkillProfile(def.battleSkillId);
+    const healOne = profile?.effectKind === 'heal' && profile.targetMode === BattleSkillTargetMode.AllySingle;
     const result = this.castBattleSkill(Faction.Player, {
       battleSkillId: def.battleSkillId,
       tacticId: def.tacticId,
-      targetUnitUid,
+      targetUnitUid: healOne ? pickMostInjuredAllyId(this.livingUnitsOf(Faction.Player)) : targetUnitUid,
     }, SkillSourceType.Mentor);
     if (!result.applied) {
       this.supportCooldowns.refund(role);
@@ -1187,6 +1196,22 @@ export class BattleController {
     return this.flowStateMachine.canAdvanceTurn();
   }
 
+  /**
+   * 結束回合前是否還有可做的事（PROG-2-10878）：有存活我方單位本回合尚未移動，
+   * 或仍有部署名額且本場有出征帳本（可派兵）。兩者都沒有時結束回合不需二次確認。
+   */
+  public hasPendingPlayerActions(): boolean {
+    const playerUnits = Array.from(this.state?.units?.values() ?? [])
+      .filter(unit => unit.faction === Faction.Player)
+      .map(unit => ({ id: unit.id, alive: unit.currentHp > 0 }));
+    return hasPendingPlayerActions({
+      playerUnits,
+      hasMoved: id => this.turnManager.hasUnitMovedThisTurn(id),
+      hasSortie: this.sortie !== null,
+      canDeploy: this.turnManager.canDeployPlayer(),
+    });
+  }
+
   public getPlayerSeedTacticDescriptor(): { skillId: string; tacticId: string | null; targetMode: BattleSkillTargetMode } | null {
     const general = this.state.playerGeneral;
     if (!general) {
@@ -1558,6 +1583,7 @@ export class BattleController {
       faction: Faction.Enemy,
       skillName: choice.battleSkillId,
       skillId: choice.battleSkillId,
+      ultimateId: choice.ultimateId,
       sourceType: SkillSourceType.Ultimate,
       generalName: general.name,
     });
@@ -1690,6 +1716,24 @@ export class BattleController {
       ...(options.ultimateId ? { ultimateId: options.ultimateId } : {}),
     });
     return true;
+  }
+
+  /**
+   * 放招前預覽（唯讀，PROG-2-11160）：長按計謀鈕或奧義列時用。參數取法與實際施放（BattleSkillTargetingFlow →
+   * triggerPlayerBattleSkill）一致。不扣任何資源；不能放或招式不直接扣血時回 null。
+   */
+  public previewPlayerSkill(skillId: string, sourceType: SkillSourceType, ultimateId?: string): SkillPreviewEntry[] | null {
+    if (!this.canUsePlayerSkills()) return null;
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const options: GeneralSkillCastOptions = sourceType === SkillSourceType.SeedTactic
+      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}) }
+      : { targetMode, ultimateId };
+    return previewSkillDamage({
+      state: this.state,
+      dispatcher: this.skillDispatcher,
+      combatResolver: this.combatResolver,
+      getGeneralUnitId: (faction) => (faction === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId),
+    }, Faction.Player, sourceType, skillId, options);
   }
 
   /**
@@ -1928,9 +1972,10 @@ export class BattleController {
           },
           isCellMovementBlocked: (lane, depth) => this.combatResolver.isCellMovementBlocked(lane, depth),
           announce: (line) => services().event.emit(EVENT_NAMES.BattleSkillNotice, line),
+          tr: battleTr,
           guide: (line) => {
             services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
-            services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3 });
+            services().event.emit(EVENT_NAMES.ShowToast, { text: line, duration: 3, laneBanner: true });
           },
         });
         return {};
@@ -2491,5 +2536,10 @@ export class BattleController {
     defenderFaction: Faction;
   } {
     return this.duelFlow.evaluateDuelAcceptance(challengerFaction);
+  }
+
+  /** 單挑勝算估計（只供畫面顯示） */
+  public estimateDuelOdds(faction: Faction): number {
+    return this.duelFlow.estimateDuelOdds(faction);
   }
 }

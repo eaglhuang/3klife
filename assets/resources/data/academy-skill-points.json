@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-proposal",
+  "_note": "學府學識點預算表（提案，待 PM 確認；學識點賺取與師承提示已接入訓練引擎，花費尚未接入）。依 學府培育機制拆解_賽馬娘對照.md §3、§4 P0 第 1 列、§5 裁定 1–3、6 整理；數值沿用 學府學識點預算表_草稿.json（4 季、典型玩家粗估總量 107）。",
+  "startingPoints": 20,
+  "pointsPerTraining": {
+    "STRENGTH": 1,
+    "INTELLECT": 2,
+    "OTHER": 1,
+    "REST": 0,
+    "_note": "每回合訓練給學識點；智力培育給較多，與賽馬娘「智力培育給較多 SP」對應。休息不給點。"
+  },
+  "midtermPoints": 8,
+  "comingOfAgePoints": 8,
+  "seasonEventPoints": 3,
+  "graduationBonus": 30,
+  "mentorHintChancePct": 30,
+  "skillTiers": {
+    "_note": "技能分三檔（提案）；basePrice 為 Lv1 基礎學費。",
+    "small": { "basePrice": 15 },
+    "medium": { "basePrice": 30 },
+    "large": { "basePrice": 55 }
+  },
+  "levelPriceMultiplier": {
+    "_note": "學費倍率（提案）；Lv1 為 1 倍，Lv2、Lv3 依序加價。",
+    "1": 1.0,
+    "2": 1.6,
+    "3": 2.4
+  },
+  "hintDiscountByLevel": {
+    "_note": "師承提示折扣（百分比，PM 裁定 6 採版本 C：UmamusumeDB 的 Lv1–5 曲線）。",
+    "1": 10,
+    "2": 20,
+    "3": 30,
+    "4": 35,
+    "5": 40
+  },
+  "ceilingRatio": 0.7,
+  "cumulativeStepPct": 10,
+  "perSeasonSpendCap": 40,
+  "_cumulativeNote": "PM 裁定 12/07（暫定，傳承專家代裁，使用者可翻案）：累計計價。同一季每多買一次，下一次學費加 cumulativeStepPct%（相對單次 Lv1 學費）；每季花費上限 perSeasonSpendCap。不做一次直購到頂。",
+  "maxSkillLevel": 3,
+  "_ceilingNote": "PM 裁定 2（暫定）：典型玩家三年可花的學識點約為預算總量的七成。典型玩家修業 36 回合（三學年）可花的學識點約為預算總量的七成。最終數字待 PM 確認。",
+  "_budgetBreakdown": "起始 20 + 訓練（非智力 15 回合×1 + 智力 7 回合×2 = 29）+ 期中考評（第 12 回合）8 + 弱冠禮（第 24 回合）8 = 16 + 季事件 4×3 = 12 + 結業 30 = 107"
+}

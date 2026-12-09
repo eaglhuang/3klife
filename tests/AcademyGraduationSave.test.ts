@@ -8,8 +8,15 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
-import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
-import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { academyGradeOf, academyRatingScore, applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { TRAINING_KINDS } from '../assets/scripts/core/systems/NurtureSystem';
+import { ACADEMY_GRADE_SCORE_MIN } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+
+/** 五維實力（學府 stats，0～500）→ 評級；用來對照 doc_spec_1150 的邊界 */
+function statsOf(str: number, lea: number, int: number, pol: number, cha: number): Record<AcademyStatKey, number> {
+    return { str, lea, int, pol, cha };
+}
 
 const CHILD = { id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'] } as unknown as GeneralConfig;
 
@@ -61,6 +68,54 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         try { await session.graduateFromAcademy('child-a', snapshot({ graduated: false })); } catch { threw = true; }
         assert.isTrue(threw);
         assert.equals(30, session.roster.find((x) => x.id === 'child-a')!.str);
+    });
+
+    suite.test('學府 stats 鍵與培育 TrainingKind 同一組五鍵（順序不同無妨），可直接套用 RatingScore 公式', () => {
+        assert.equals([...TRAINING_KINDS].sort().join(','), [...ACADEMY_STAT_KEYS].sort().join(','));
+    });
+
+    suite.test('結業評級邊界（academyRatingScore：200 內每 2 點 1 分、200 以上每 4 點 1 分；門檻 S≥508、A≥468、B≥250，12/09 調整）', () => {
+        assert.equals('S', academyGradeOf(statsOf(300, 300, 300, 300, 300)));   // 625
+        assert.equals('S', academyGradeOf(statsOf(200, 200, 200, 200, 232)));   // 508
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 231)));   // 507
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 200)));   // 500（舊制滿分，新制只算 A）
+        assert.equals('A', academyGradeOf(statsOf(200, 200, 200, 200, 136)));   // 468
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 200, 200, 135)));   // 467
+        assert.equals('B', academyGradeOf(statsOf(200, 200, 100, 0, 0)));       // 250
+        assert.equals('C', academyGradeOf(statsOf(200, 200, 99, 0, 0)));        // 249
+    });
+
+    suite.test('200 以上每 4 點算 1 分：單項 500 算 175，三維堆滿即達 S，不再被硬封頂', () => {
+        assert.equals(175, academyRatingScore(statsOf(500, 0, 0, 0, 0)));
+        assert.equals(100, academyRatingScore(statsOf(200, 0, 0, 0, 0)));
+        assert.equals(100, academyRatingScore(statsOf(203, 0, 0, 0, 0)), '203 還不到下一分');
+        assert.equals(101, academyRatingScore(statsOf(204, 0, 0, 0, 0)));
+        assert.equals(875, academyRatingScore(statsOf(500, 500, 500, 500, 500)), '滿分 875');
+        assert.equals('C', academyGradeOf(statsOf(500, 0, 0, 0, 0)));           // 175
+        assert.equals('S', academyGradeOf(statsOf(500, 500, 500, 0, 0)));       // 525
+    });
+
+    suite.test('學府評級＝RatingScore 分數套用學府門檻（ACADEMY_GRADE_SCORE_MIN），不沿用培育門檻', () => {
+        const samples = [
+            statsOf(210, 180, 150, 120, 140),
+            statsOf(500, 500, 500, 500, 500),
+            statsOf(0, 0, 0, 0, 0),
+            statsOf(200, 200, 200, 200, 98),
+            statsOf(137, 260, 44, 401, 90),
+        ];
+        for (const stats of samples) {
+            const score = academyRatingScore(stats);
+            const expected = score >= ACADEMY_GRADE_SCORE_MIN.S ? 'S' : score >= ACADEMY_GRADE_SCORE_MIN.A ? 'A' : score >= ACADEMY_GRADE_SCORE_MIN.B ? 'B' : 'C';
+            assert.equals(expected, academyGradeOf(stats));
+        }
+    });
+
+    suite.test('結業寫回的評級走新公式（applyAcademyGraduation.grade 與 academyGradeOf 一致）', () => {
+        const stats = statsOf(200, 200, 200, 200, 140);
+        const result = applyAcademyGraduation(CHILD, snapshot({ stats }));
+        assert.equals('A', result.grade);
+        assert.equals(academyGradeOf(stats), result.grade);
+        assert.equals(940, result.statTotal);
     });
 
     return suite;

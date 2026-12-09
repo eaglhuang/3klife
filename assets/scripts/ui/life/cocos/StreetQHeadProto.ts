@@ -13,7 +13,7 @@
  * 節點全部重用：Q 頭走池、泡泡固定 5 個節點輪用；每幀只有這個 Component 一個 update。
  * 入口：大廳網址帶 ?lifeProto=street（見 LifeProtoEntry）。
  */
-import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Asset, Color, Component, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import cfgJson from '../../../../resources/data/street-qhead-proto.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
@@ -24,6 +24,10 @@ import profileJson from '../../../../resources/data/life-profile.json';
 import factorsJson from '../../../../resources/data/life-factors.json';
 import scenesJson from '../../../../resources/data/life-scenes.json';
 import rosterJson from '../../../../resources/data/life-roster.json';
+import praiseJson from '../../../../resources/data/street-praise-lines.json';
+import type { StreetPraiseData, StreetPraiseGender } from '../../../core/dialogue/StreetPraise';
+import type { PracticeResult } from '../../../core/life/LifeSkills';
+import { StreetPraiseHost } from '../StreetPraiseHost';
 import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
 import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
@@ -51,7 +55,8 @@ import {
     canMeet, clampWalkX, createWalker, energyOf, estimateBubbleSize, groupHeight, layoutBubbles, perspectiveScale, pickDialogue, planPath,
     renderFootY, resolveHeadSource, separateActors, stepWalker, venuePoint,
 } from '../StreetQHeadModel';
-import type { BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
+import type { BubbleKind, BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
+import { orderByBubblePriority } from '../StreetQHeadModel';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
@@ -64,6 +69,8 @@ const ENERGY_TICK_SEC = 0.5;
 const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
 const PEER_SCAN_SEC = 0.5;
+const PRAISE_SHOW_SEC = 6;
+const PRAISE_PERSONALITIES = ['Loyal', 'Brave', 'Wise', 'Playful'];
 
 type ActorState = 'idle' | 'walk' | 'talk';
 
@@ -113,7 +120,7 @@ interface ShownBubble {
     id: string;
     actor: Actor;
     text: string;
-    kind: 'line' | 'name' | 'peer';
+    kind: BubbleKind;
 }
 
 @ccclass('StreetQHeadProto')
@@ -148,6 +155,9 @@ export class StreetQHeadProto extends Component {
     private peers: Peer[] = [];
     private peerCooling = new Map<string, number>();
     private peerScanAcc = 0;
+    /** 路人讚嘆（PROG-2-10373）：記憶體狀態、每季歸零；同時最多一句泡泡 */
+    private readonly praise = new StreetPraiseHost(praiseJson as unknown as StreetPraiseData);
+    private praiseBubble: { actor: Actor; text: string; left: number } | null = null;
     private fallbackBook: LifeSkillBook | null = null;
     private bubbles: BubbleNode[] = [];
     private shown: ShownBubble[] = [];
@@ -158,6 +168,8 @@ export class StreetQHeadProto extends Component {
     private lastDialogue: string | null = null;
     private talkSeq = 0;
     private frames = new Map<string, SpriteFrame>();
+    /** 本場景 resources.load 進來、已 addRef 的資產；onDestroy 時逐一 decRef（與 SpineGeneralOverlay 同一套配對） */
+    private heldAssets: Asset[] = [];
     private choices = new Map<string, HeadSourceChoice>();
     private energyAcc = 0;
     private loadLeft = 0;
@@ -243,7 +255,11 @@ export class StreetQHeadProto extends Component {
         for (const p of [cfg.world.leftTex, cfg.world.rightTex]) {
             resources.load(p, SpriteFrame, (err, frame) => {
                 if (!this.isValid) return;
-                if (!err && frame) this.frames.set(p, frame);
+                if (!err && frame) {
+                    frame.addRef();
+                    this.heldAssets.push(frame);
+                    this.frames.set(p, frame);
+                }
                 done();
             });
         }
@@ -253,6 +269,8 @@ export class StreetQHeadProto extends Component {
             resources.load(pick.path, Texture2D, (err, tex) => {
                 if (!this.isValid) return;
                 if (!err && tex) {
+                    tex.addRef();
+                    this.heldAssets.push(tex);
                     const f = new SpriteFrame();
                     f.texture = tex;
                     this.frames.set(pick.path, f);
@@ -459,11 +477,38 @@ export class StreetQHeadProto extends Component {
     private settleEnergy(slot: number): void {
         const data = this.lifeData;
         if (!data) return;
-        settleStreetSlot(this.skillBook(), this.skillActors(), (id) => this.energyBook.level(id));
+        const practiced = settleStreetSlot(this.skillBook(), this.skillActors(), (id) => this.energyBook.level(id));
         for (const a of this.actors) {
             const sc = data.scenes.scenes.find((x) => x.id === a.venue);
             if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
         }
+        this.rollPraise(practiced);
+    }
+
+    /** 練完一次技能後，路過的武將（非練習者、不在聊天中）有機會說一句讚嘆；冷卻與每季上限由 StreetPraiseHost 管 */
+    private rollPraise(practiced: Record<string, PracticeResult[]>): void {
+        for (const [castId, results] of Object.entries(practiced)) {
+            const top = results.reduce((best, r) => (r.levelAfter > best.levelAfter ? r : best));
+            const candidates = this.actors
+                .filter((a) => a.cast.id !== castId && a.talk === null)
+                .map((a) => ({ generalId: a.cast.id, personality: this.personalityOf(a.cast.id), gender: (a.cast.gender === 'F' ? 'female' : 'male') as StreetPraiseGender }));
+            const hit = this.praise.tryPraiseAny(candidates, { skillId: top.skillId, skillLevel: top.levelAfter }, this.quarter, this.elapsed * 1000);
+            if (hit) {
+                this.praiseBubble = { actor: this.byId(hit.speakerId), text: this.t(hit.textKey), left: PRAISE_SHOW_SEC };
+                return;
+            }
+        }
+    }
+
+    /** 展示用個性：尚未接上武將真實個性前，依 id 固定挑一個（接上後改讀名冊） */
+    private personalityOf(castId: string): string {
+        return PRAISE_PERSONALITIES[Math.floor(hash01(castId) * PRAISE_PERSONALITIES.length) % PRAISE_PERSONALITIES.length];
+    }
+
+    private tickPraise(dt: number): void {
+        if (!this.praiseBubble) return;
+        this.praiseBubble.left -= dt;
+        if (this.praiseBubble.left <= 0) this.praiseBubble = null;
     }
 
     private setSlot(slot: number): void {
@@ -683,6 +728,7 @@ export class StreetQHeadProto extends Component {
             this.applyCamera();
         }
         this.stepActors(dt);
+        this.tickPraise(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.symbols.system.setFocus(-this.px / this.scale, 0, this.w / this.scale);
@@ -750,10 +796,11 @@ export class StreetQHeadProto extends Component {
             const speaker = (line.who === 0) !== talk.swap ? talk.a : talk.b;
             out.push({ id: `${talk.dialogue.id}:${i}`, actor: speaker, text: this.t(line.key), kind: 'line' });
         }
+        if (this.praiseBubble) out.push({ id: `praise:${this.praiseBubble.actor.cast.id}`, actor: this.praiseBubble.actor, text: this.praiseBubble.text, kind: 'praise' });
         for (const a of this.actors) {
             if (a.nameLeft > 0 && !out.some((b) => b.actor === a)) out.push({ id: `name:${a.cast.id}`, actor: a, text: this.t(a.cast.nameKey), kind: 'name' });
         }
-        return out.slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
+        return orderByBubblePriority(out).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
     }
 
     private feetAnchor(a: Actor): { x: number; y: number } {
@@ -788,7 +835,7 @@ export class StreetQHeadProto extends Component {
             const size = it.kind === 'name' ? { w: Math.max(120, it.text.length * 34 + 40), h: 56 } : estimateBubbleSize(it.text, cfg);
             const anc = this.headAnchor(it.actor, it.actor.activity !== null);
             const feet = this.feetAnchor(it.actor);
-            return { id: it.id, ax: anc.x, ay: anc.y + cfg.bubble.tailPx, fx: feet.x, fy: feet.y - cfg.bubble.tailPx, w: size.w, h: size.h };
+            return { id: it.id, kind: it.kind, ax: anc.x, ay: anc.y + cfg.bubble.tailPx, fx: feet.x, fy: feet.y - cfg.bubble.tailPx, w: size.w, h: size.h };
         });
         const bounds = { minX: -this.w / 2 + 6, maxX: this.w / 2 - 6, minY: -this.h / 2 + 6, maxY: this.h / 2 - 6 };
         const placed = layoutBubbles(reqs, bounds, cfg.bubble.gapPx, this.obstacles());
@@ -810,7 +857,7 @@ export class StreetQHeadProto extends Component {
             const above = p.cy >= req.ay;
             const tx = (above ? req.ax : req.fx) - p.cx;
             const ty = (above ? req.ay - cfg.bubble.tailPx : req.fy + cfg.bubble.tailPx) - p.cy;
-            this.drawBubble(bn.gfx, p.w, p.h, tx, ty, it.kind !== 'line');
+            this.drawBubble(bn.gfx, p.w, p.h, tx, ty, it.kind === 'peer' || it.kind === 'name');
         });
     }
 
@@ -863,6 +910,8 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        for (const asset of this.heldAssets) asset.decRef();
+        this.heldAssets = [];
         for (const a of this.actors) {
             this.anim.unregister(a.handle);
             this.symbols.system.remove(a.symId);

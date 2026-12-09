@@ -1,19 +1,23 @@
-import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp } from 'cc';
+import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys, view } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
-import { dustBeatsFor, floodDriftSample, stepBobOffset } from '../shared/MoveFeedback';
+import { dustBeatsFor, floodDriftSample, stepBobOffset, walkBobPxFor } from '../shared/MoveFeedback';
+import { getBattleJuice } from '../shared/BattleJuice';
 import { sampleChargePose } from '../shared/SkillCastPresentation';
+import { sampleBoundaryPulse } from '../shared/BoundaryPulse';
 import { DeployLandingSample, deployLandingTotalSec, landingCrossed, memberDeployDelay, sampleDeployLanding } from '../shared/DeployLanding';
-import { UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationConfig';
+import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } from '../shared/SpineUnitPoolTuning';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { loadSkeletonData } from './SpineSharedAtlas';
-import { AttackStyle, pickAttackClip } from '../shared/AttackStyle';
+import { AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
 const DUEL_SIDELINE_GAP = 70;
 import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
+import { computeSquadDisplayCount, denseSquadTargetScale, isSquadCrowded, stepSquadScale } from '../shared/DenseSquad';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
 
 /**
@@ -47,6 +51,10 @@ interface Entry {
   followers: Node[];
   /** 目前要顯示的人數（含帶頭者），由呼叫端依兵力決定。 */
   members: number;
+  /** 密集小隊（PROG-2-10978）：隊員站位縮放（1 = 正常，擁擠時往 crowdedScale 收），每幀平滑追目標；只影響畫面站位。 */
+  squadScale: number;
+  /** 實際顯示人數（含帶頭者）＝血量人數經擁擠上限後的結果。 */
+  shown: number;
   /** 受擊回饋進行中的狀態（PROG-2-9401）；結束後為 null。只疊加在畫面位置與顏色上，不碰移動與動作狀態。 */
   /** frame：受擊後第幾格；holdEnd：全白停留最後一格時的 elapsed（PROG-2-9483） */
   hit: { elapsed: number; amplitude: number; flash: boolean; push: number; frame: number; holdEnd: number; curve: HitFlashCurve | null } | null;
@@ -62,6 +70,8 @@ interface Entry {
   deploy: { t: number } | null;
   /** 放招蓄力進行中的時鐘（秒，PROG-2-9410）；結束後為 null。 */
   charge: { t: number; dur: number } | null;
+  /** 邊界傷害縮放脈衝＋抬升進行中的時鐘（PROG-2-11110）；結束後為 null。scaleAmp 為 0 時只抬升（減少動態）。 */
+  boundary: { t: number; dur: number; liftPx: number; scaleAmp: number } | null;
   /** 漂流（被水沖走／卡在水流格，PROG-2-10100）時鐘（秒）；null 表示沒在漂。只疊加沉浮與傾斜，不碰動作狀態。 */
   drift: { t: number } | null;
   /** 倒地後淡出（PROG-2-10317）：先停 hold 秒再用 dur 秒淡到透明，結束自動回收；null＝沒在淡出。base 為淡出起點時的骨架基礎色。 */
@@ -144,8 +154,22 @@ const SQUAD_ONE_SHOT_STAGGER_SEC = 0.12;
 /** 兄弟索引順序沒變時，每隔幾幀仍強制對齊一次（防外部改動順序；PROG-2-10155） */
 export const SORT_RESYNC_FRAMES = 120;
 
-/** 節點池每個骨架路徑最多保留幾個閒置節點（PROG-2-9706）；超過的直接銷毀，避免池無限長大吃記憶體。 */
-export const SPINE_UNIT_POOL_MAX_PER_PATH = 24;
+/** 節點池每個骨架路徑最多保留幾個閒置節點的桌機預設（實際值由 data/spine-unit-pool.json 依裝置決定）；超過的直接銷毀。 */
+export const SPINE_UNIT_POOL_MAX_PER_PATH = SPINE_POOL_MAX_DESKTOP;
+
+/** 讀 resources/data/spine-unit-pool.json（只讀一次）；讀到前回傳 null，上限退回預設。 */
+let spinePoolCfg: SpineUnitPoolConfig | null = null;
+let spinePoolLoading = false;
+function poolMaxPerPath(): number {
+  if (!spinePoolCfg && !spinePoolLoading) {
+    spinePoolLoading = true;
+    resources.load('data/spine-unit-pool', JsonAsset, (err, asset) => {
+      if (!err && asset) spinePoolCfg = asset.json as SpineUnitPoolConfig;
+      else spinePoolLoading = false;
+    });
+  }
+  return resolveSpineUnitPoolMax(spinePoolCfg, sys.isMobile);
+}
 
 /** 節點 → 骨架元件快取（PROG-2-10155）：每幀每隊員不再 getComponent；節點銷毀後由 WeakMap 自動釋放。 */
 const skeletonCache = new WeakMap<Node, sp.Skeleton>();
@@ -189,18 +213,20 @@ export class SpineUnitOverlay {
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
     private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner) { ensureHitFlashCurve(); }
 
-  public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1): boolean {
+  public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1, crowd = 0): boolean {
     this.pendingRemovals.delete(id);
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, drift: null, fade: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
     if (!entry.node && !entry.loading) this.load(id, entry);
     entry.visible = visible;
     entry.members = members;
+    entry.squadScale = stepSquadScale(entry.squadScale, denseSquadTargetScale(crowd, DENSE_SQUAD_TUNING), dt, DENSE_SQUAD_TUNING);
+    entry.shown = computeSquadDisplayCount(members, isSquadCrowded(entry.squadScale, DENSE_SQUAD_TUNING), DENSE_SQUAD_TUNING);
     if (!this.duel?.ids.includes(id)) entry.core.follow({ x, y }, moving, dt);
     return !!entry.node?.isValid;
   }
@@ -238,7 +264,7 @@ export class SpineUnitOverlay {
   private prewarmNodes(path: string, data: sp.SkeletonData, count: number): void {
     const parent = this.getParent();
     if (!parent?.isValid || count <= 0) return;
-    const want = Math.min(count, SPINE_UNIT_POOL_MAX_PER_PATH) - (this.nodePool.get(path)?.length ?? 0);
+    const want = Math.min(count, poolMaxPerPath()) - (this.nodePool.get(path)?.length ?? 0);
     const fresh: Node[] = [];
     for (let i = 0; i < want; i += 1) {
       const node = new Node('SpineUnit_pooled');
@@ -265,6 +291,17 @@ export class SpineUnitOverlay {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid || !(durationSec > 0)) return false;
     entry.charge = { t: 0, dur: durationSec };
+    return true;
+  }
+
+  /**
+   * 邊界傷害縮放脈衝＋抬升（PROG-2-11110）：Spine 單位的脈衝改由每幀計算，不靠 3D 子節點 tween（那個節點在有 Spine 時是隱藏的）。
+   * 沒有這個單位回 false，呼叫端改用 3D 後備。
+   */
+  public boundaryPulse(id: string, durationSec: number, liftPx: number, scaleAmp: number): boolean {
+    const entry = this.entries.get(id);
+    if (!entry?.node?.isValid || !(durationSec > 0)) return false;
+    entry.boundary = { t: 0, dur: durationSec, liftPx, scaleAmp };
     return true;
   }
 
@@ -312,6 +349,7 @@ export class SpineUnitOverlay {
       if (entry.drift) entry.drift.t += Math.max(0, dt);
       if (entry.lunge) { if (entry.freeze <= 0) entry.lunge.t += Math.max(0, dt); if (entry.lunge.t >= entry.lunge.total) entry.lunge = null; }
       if (entry.charge) { entry.charge.t += Math.max(0, dt); if (entry.charge.t >= entry.charge.dur) entry.charge = null; }
+      if (entry.boundary) { entry.boundary.t += Math.max(0, dt); if (entry.boundary.t >= entry.boundary.dur) entry.boundary = null; }
       const landingPrev = this.advanceDeploy(entry, dt);
       const frozen = entry.freeze > 0;
       if (frozen) entry.freeze = Math.max(0, entry.freeze - dt);
@@ -335,7 +373,7 @@ export class SpineUnitOverlay {
       if (!entry.node?.isValid) continue;
       const footY = entry.core.footY();
       put(entry.node, footY);
-      entry.followers.forEach((node, i) => { if (node.isValid && node.active) put(node, footY + (entry.config.squad?.[i]?.y ?? 0)); });
+      entry.followers.forEach((node, i) => { if (node.isValid && node.active) put(node, footY + (entry.config.squad?.[i]?.y ?? 0) * entry.squadScale); });
     }
     items.length = count;
     items.sort((a, b) => b.y - a.y); // 穩定排序：同高度維持先後，避免來回跳
@@ -369,15 +407,17 @@ export class SpineUnitOverlay {
   }
 
   /** attackStyle 只對 'attack' 有效：依兵種風格播分動作，缺動作時退回通用攻擊動作（PROG-2-9400）。 */
-  public play(id: string, action: UnitAction, attackStyle?: AttackStyle): boolean {
+  public play(id: string, action: UnitAction, attackStyle?: AttackStyle, plan?: { clip: string | null; timeScale: number } | null): boolean {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid) return false;
     const runtime = entry.node.getComponent(sp.Skeleton)?.skeletonData?.getRuntimeData();
     const has = (name: string): boolean => !!runtime?.findAnimation(name);
     if (!has(resolveClipName(entry.config.clips[action], has))) return false;
+    // PROG-2-11072：兵種攻擊檔案指定了分動作就用它（plan.clip），並套動畫倍率；沒有就照風格預設
     const clip = action === 'attack' && attackStyle
-      ? pickAttackClip(attackStyle, entry.config.clips.attack, has) : undefined;
-    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip);
+      ? (plan?.clip ? pickAttackClipByName(plan.clip, entry.config.clips.attack, has) : pickAttackClip(attackStyle, entry.config.clips.attack, has)) : undefined;
+    const speed = action === 'attack' && plan ? plan.timeScale : 1;
+    if (action !== 'fall' || entry.core.snapshot().action !== 'fall') entry.core.play(action, clip, speed);
     // 倒地時不再抖動閃色，避免和 fall、boom 疊在一起（下一次 apply 會把顏色刷回正常）
     if (action === 'fall') entry.hit = null;
     return true;
@@ -486,7 +526,7 @@ export class SpineUnitOverlay {
    * arenaCenter：有給就到這個點（場邊）對站，左方 a、右方 b；沒給沿用雙方腳點中點（PROG-2-9719 Q1=B）。
    * 演完雙方各自走回出發時的腳點（主將回格子、場邊待命者回待命點）。
    */
-  public async playDuel(a: string, b: string, winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], arenaCenter?: { x: number; y: number } | null): Promise<boolean> {
+  public async playDuel(a: string, b: string, winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], arenaCenter?: { x: number; y: number } | null, onExchange?: (event: DuelExchange) => void): Promise<boolean> {
     if (this.duel) return false;
     const loaded = await Promise.all([this.waitForEntry(a), this.waitForEntry(b)]);
     if (!loaded.every(Boolean) || this.duel) return false;
@@ -500,7 +540,7 @@ export class SpineUnitOverlay {
     const gap = arenaCenter ? DUEL_SIDELINE_GAP : Math.min(90, Math.max(40, distance / 4));
     const core = new DuelPresentationCore(
       { unit: first.core, sideline: left, arena: { x: midpoint.x - direction.x * gap, y: midpoint.y - direction.y * gap } },
-      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges,
+      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges, onExchange,
     );
     return new Promise<boolean>(resolve => { this.duel = { core, ids: [a, b], resolve }; });
   }
@@ -602,7 +642,7 @@ export class SpineUnitOverlay {
   private releaseNode(path: string, node: Node): void {
     if (!node.isValid) return;
     const pool = this.nodePool.get(path) ?? [];
-    if (pool.length >= SPINE_UNIT_POOL_MAX_PER_PATH || !node.getComponent(sp.Skeleton)) { node.destroy(); return; }
+    if (pool.length >= poolMaxPerPath() || !node.getComponent(sp.Skeleton)) { node.destroy(); return; }
     this.resetNode(node);
     node.active = false;
     pool.push(node);
@@ -647,6 +687,7 @@ export class SpineUnitOverlay {
     // 受擊回饋：抖動位移與閃色強度（結束後歸零並清掉狀態）
     const hit = entry.hit;
     const chargePose = entry.charge ? sampleChargePose(entry.charge.t, entry.charge.dur) : { scale: 1, shakeX: 0 };
+    const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
     const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) : 0;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
@@ -658,15 +699,18 @@ export class SpineUnitOverlay {
     // 走路起伏：落腳最低、兩步中間最高，避免整隊像在地上滑
     const walking = state.action === 'move';
     const gait = entry.config;
-    const leaderBob = walking ? stepBobOffset(entry.stepClock, 0, gait.bobPx, gait.footfallIntervalSec) : 0;
+    const bobPx = walking ? walkBobPxFor(gait.bobPx, view.getFrameSize().width, getBattleJuice().walkBob) : 0;
+    const leaderBob = walking ? stepBobOffset(entry.stepClock, 0, bobPx, gait.footfallIntervalSec) : 0;
     // 部署落地：往上的位移與壓扁縮放（腳點為骨架原點，縮放不會讓腳離地）
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
     node.setPosition(state.foot.x - offset.x * entry.config.displayScale * state.facing + shakeX + recoilX + lungeX,
-      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0), this.flashZ(skeleton, flash));
+      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0), this.flashZ(skeleton, flash));
     const tilt = drift?.angle ?? 0;
     setTilt(node, tilt);
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale, entry.config.displayScale * landing.scaleY * chargePose.scale, 1);
+    const pulseX = pulse?.scaleX ?? 1;
+    const pulseY = pulse?.scaleY ?? 1;
+    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();
@@ -687,14 +731,14 @@ export class SpineUnitOverlay {
       const followerSkel = skeletonOf(follower);
       if (!slot || !follower.isValid || !followerSkel) return;
       const memberLanding = this.landingSample(entry, i + 1);
-      follower.active = node.active && i < entry.members - 1 && memberLanding.visible;
+      follower.active = node.active && i < entry.shown - 1 && memberLanding.visible;
       const pos = node.position;
       // 站位以「面向的後方」為準，所以 x 要跟著朝向翻面
       // pos 已含抖動偏移與帶頭者起伏；起伏換成隊員自己相位的，才是錯開的集體走路
-      const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, gait.bobPx, gait.footfallIntervalSec) - leaderBob : 0;
+      const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, bobPx, gait.footfallIntervalSec) - leaderBob : 0;
       // 漂流：隊員各自錯開相位，沉浮不同步才像一群人在水裡掙扎；pos 已含帶頭者的沉浮，這裡換成自己的
       const memberDrift = entry.drift ? floodDriftSample(entry.drift.t, slot.phase + 0.25 * (i + 1)) : null;
-      follower.setPosition(pos.x - slot.x * state.facing, pos.y + slot.y + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
+      follower.setPosition(pos.x - slot.x * entry.squadScale * state.facing, pos.y + slot.y * entry.squadScale + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
       const memberTilt = memberDrift?.angle ?? 0;
       setTilt(follower, memberTilt);
       if (flashChanged) this.setSkeletonFlash(followerSkel, flash, entryBaseColor(entry));
@@ -742,9 +786,9 @@ export class SpineUnitOverlay {
     if (landingCrossed(prev, now)) this.onLanding(id, x, y, true);
     entry.followers.forEach((follower, i) => {
       const slot = entry.config.squad?.[i];
-      if (!slot || i >= entry.members - 1) return;
+      if (!slot || i >= entry.shown - 1) return;
       const delay = memberDeployDelay(i + 1);
-      if (landingCrossed(prev - delay, now - delay)) this.onLanding?.(id, x - slot.x * state.facing, y + slot.y, false);
+      if (landingCrossed(prev - delay, now - delay)) this.onLanding?.(id, x - slot.x * entry.squadScale * state.facing, y + slot.y * entry.squadScale, false);
     });
   }
 
@@ -764,7 +808,7 @@ export class SpineUnitOverlay {
       const slot = entry.config.squad?.[i];
       if (!slot || !follower.isValid || !follower.active) return;
       if (dustBeatsFor(prev, state.animationSpeed, dt, slot.phase * state.clip.duration, interval) > 0) {
-        this.onFootfall?.(id, x - slot.x * state.facing, y + slot.y, state.facing, false);
+        this.onFootfall?.(id, x - slot.x * entry.squadScale * state.facing, y + slot.y * entry.squadScale, state.facing, false);
       }
     });
   }

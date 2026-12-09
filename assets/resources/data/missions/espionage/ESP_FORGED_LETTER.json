@@ -1,0 +1,492 @@
+{
+  "schema": "mission-def.v1",
+  "id": "ESP_FORGED_LETTER",
+  "version": 1,
+  "theme": "espionage",
+  "difficulty": "NORMAL",
+  "tags": [
+    "espionage",
+    "forgery"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：仿製密信，印章細節依情報揭露。"
+  },
+  "text": {
+    "title": "偽造密信",
+    "brief": "敵方的一封密信若能抄得一字不差，就能讓對方內部互相猜忌。",
+    "detail": "信紙、印章、筆跡都要像，還要趕在送信人到達前動手。字跡稍有不對，整件事就會反噬己身。"
+  },
+  "facts": [
+    {
+      "key": "seal_detail",
+      "label": "印章的細節",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "印章看起來不像是正品，邊角有些模糊。"
+        },
+        {
+          "minIntel": 40,
+          "text": "信使說，對方的文書一向用特製的硃砂。"
+        },
+        {
+          "minIntel": 72,
+          "text": "印章的第二道暗紋只有內部人知道，是一個小小的記號。"
+        }
+      ],
+      "decoy": "印章的細節多半沒人會仔細看，不必太擔心。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "int": 1,
+      "lea": 0.5
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "honest"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "CAREFUL",
+      "weight": 50
+    },
+    {
+      "id": "QUICK",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_ESP_FORGED_LETTER_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "copy_roughly",
+        "text": "先粗略仿寫，試試水溫"
+      },
+      "presented": {
+        "hints": [
+          "手上只有半封原信，細節難辨"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "假信送到時剛好被截獲，對方自己人互相指責，事情鬧得很大。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:rival_house",
+                "delta": -15
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "forged_letter_spread",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CAREFUL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假信在對方的書房裡被找到，主事者被革了職。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:rival_house",
+                        "delta": -8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "QUICK",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假信被送到了錯的人手裡，反倒讓對方提防起了自己人。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:rival_clerk",
+                        "delta": -6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "假信沒有引起大亂，只讓對方多查了幾日。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "信紙的紋路被看出了破綻，對方改了暗號，這條路走不通了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "假信的事被揭發，你被對方的守衛逮住，過了很長一段時間才脫身。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -6
+              },
+              {
+                "kind": "relation",
+                "target": "faction:rival_house",
+                "delta": -12
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_FORGED_LETTER_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "match_seal",
+        "text": "把印章和筆跡都仿得更像"
+      },
+      "presented": {
+        "hints": [
+          "信使提到對方用的是特製硃砂"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "假信送到時剛好被截獲，對方自己人互相指責，事情鬧得很大。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:rival_house",
+                "delta": -15
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "forged_letter_spread",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CAREFUL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假信在對方的書房裡被找到，主事者被革了職。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:rival_house",
+                        "delta": -8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "QUICK",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假信被送到了錯的人手裡，反倒讓對方提防起了自己人。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:rival_clerk",
+                        "delta": -6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "假信沒有引起大亂，只讓對方多查了幾日。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "信紙的紋路被看出了破綻，對方改了暗號，這條路走不通了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "假信的事被揭發，你被對方的守衛逮住，過了很長一段時間才脫身。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -6
+              },
+              {
+                "kind": "relation",
+                "target": "faction:rival_house",
+                "delta": -12
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_FORGED_LETTER_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "plant_letter",
+        "text": "把假信放進對方的文書箱裡"
+      },
+      "presented": {
+        "hints": [
+          "知道了印章內的暗紋，仿製有把握"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "假信送到時剛好被截獲，對方自己人互相指責，事情鬧得很大。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:rival_house",
+                "delta": -15
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "forged_letter_spread",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "CAREFUL",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假信在對方的書房裡被找到，主事者被革了職。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:rival_house",
+                        "delta": -8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "QUICK",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假信被送到了錯的人手裡，反倒讓對方提防起了自己人。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "npc:rival_clerk",
+                        "delta": -6
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "假信沒有引起大亂，只讓對方多查了幾日。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "信紙的紋路被看出了破綻，對方改了暗號，這條路走不通了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "假信的事被揭發，你被對方的守衛逮住，過了很長一段時間才脫身。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -6
+              },
+              {
+                "kind": "relation",
+                "target": "faction:rival_house",
+                "delta": -12
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
