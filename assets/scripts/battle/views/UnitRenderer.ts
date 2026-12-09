@@ -13,6 +13,7 @@ import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
 import { battleTr } from "./BattleTr";
+import { troopLabelKey, troopFallbackName } from "../shared/TroopLabel";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import {
   _decorator,
@@ -4348,14 +4349,7 @@ export class UnitRenderer extends Component {
   }
 
   private toTroopName(type: TroopType): string {
-    if (type === TroopType.Cavalry) return "騎兵";
-    if (type === TroopType.Infantry) return "步兵";
-    if (type === TroopType.Shield) return "盾兵";
-    if (type === TroopType.Archer) return "弓兵";
-    if (type === TroopType.Pikeman) return "長槍兵";
-    if (type === TroopType.Engineer) return "工兵";
-    if (type === TroopType.Medic) return "醫護兵";
-    return "水軍";
+    return battleTr(troopLabelKey(type), troopFallbackName(type));
   }
 
   private playCavalryChargeAnimation(node: Node, targetWorldPos: Vec3): void {
