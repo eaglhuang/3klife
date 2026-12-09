@@ -60,6 +60,8 @@ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
+import { summarizeWarSeason } from '../../core/systems/WorldWarSummary';
+import type { SeasonWorldReport } from '../../core/systems/WorldStageTypes';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
@@ -7763,7 +7765,18 @@ export class LobbyScene extends Component {
     /** 推進一季並府庫發薪（PROG-2-10651）：薪水扣府庫黃金與軍糧、轉蛋金不動；稅入、發薪、欠薪與警告合併成換季提示 */
     private async _advanceSeasonWithSalaries() {
         const session = services().session;
-        const payload = await session.advanceSeason();
+        // 換季時天下大勢會發季度報告；暫時監聽，只讀事件取征戰戰果摘要（PROG-2-11323）
+        let worldReport: SeasonWorldReport | null = null;
+        const offWorldReport = services().event.on<SeasonWorldReport>(GAME_SESSION_EVENTS.WorldSeasonReport, (r) => { worldReport = r; });
+        let payload: Awaited<ReturnType<GameSession['advanceSeason']>>;
+        try {
+            payload = await session.advanceSeason();
+        } finally {
+            offWorldReport();
+        }
+        const warLines = worldReport
+            ? [summarizeWarSeason(worldReport, (key, ...args) => services().i18n.t(key, ...args), { nameOf: (id) => nationDef(id)?.name ?? id })].filter((l): l is string => l !== null)
+            : [];
         const config = await this._loadSeasonPayrollConfig();
         const report = config ? await session.settleSeasonPayroll(config) : null;
         // 發薪明細（稅入、發薪、府庫餘額、欠薪、警告、下野）併進季報「本季行動」，換季後在季報看得到
@@ -7781,7 +7794,7 @@ export class LobbyScene extends Component {
         if (notices.length > 0) {
             services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 3 });
         }
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], payrollLines) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...payrollLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */
