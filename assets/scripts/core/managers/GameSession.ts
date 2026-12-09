@@ -216,7 +216,7 @@ import { isApiFail } from '../../shared/api/ApiProtocol';
 import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '../../shared/item/ItemConfig';
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
-import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
+import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
 import { shouldShowVolunteerEvent } from '../systems/HallVolunteer';
@@ -1085,6 +1085,8 @@ export class GameSession implements AcademyRecordPort {
     private _legacyCount = 0;
     /** 已傳道過的名將 id（MENT-15 一生一次） */
     private _legendaryMentoringUsedIds: string[] = [];
+    /** 已與主角初見過的武將 id（初見台詞每人一生一次，PROG-2-11305）；舊檔缺值為空 */
+    private _firstMeetGeneralIds: string[] = [];
     /** 物品庫存 base 的持久化中繼資料（定期發放高水位、取得與消耗帳本，PROG-2-9203）；舊檔缺值為空 */
     private _itemMeta: ItemMeta = emptyItemMeta();
     /** 共通 API 入口（PROG-2-9203）：季結的入學令發放走 item.settlePeriodic；沒綁（純邏輯測試）就不發 */
@@ -3793,6 +3795,7 @@ export class GameSession implements AcademyRecordPort {
         this._gachaRevision += 1;
         this._legacyCount = 0;
         this._legendaryMentoringUsedIds = [];
+        this._firstMeetGeneralIds = [];
         AnnualRankingManager.getInstance().restoreSaveData(null);
         this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
@@ -4912,6 +4915,19 @@ export class GameSession implements AcademyRecordPort {
     /** 收藏武將 id 清單（唯讀副本）。 */
     public get favoriteGeneralIds(): readonly string[] {
         return [...this._favoriteGeneralIds];
+    }
+
+    /** 已初見武將 id 清單（唯讀副本）。 */
+    public get firstMeetGeneralIds(): readonly string[] {
+        return [...this._firstMeetGeneralIds];
+    }
+
+    /** 記下武將已與主角初見；回傳是否為本次新增（同一武將只會成功一次）並存檔。 */
+    public async markGeneralFirstMet(generalId: string): Promise<boolean> {
+        if (!generalId || this._firstMeetGeneralIds.includes(generalId)) return false;
+        this._firstMeetGeneralIds = [...this._firstMeetGeneralIds, generalId];
+        if (this._autoSave && this._save) await this.save();
+        return true;
     }
 
     /** 官職狀態（唯讀副本）：階位、累積經驗與解鎖歷史（OFC-03）。 */
@@ -8660,6 +8676,7 @@ export class GameSession implements AcademyRecordPort {
         return {
             ...this._createBaseSnapshot(now),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
+            ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
             ...(this._honorWall.honorWallRecords.length > 0 || this._honorWall.currentYearSnapshot
                 ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
@@ -9041,6 +9058,7 @@ export class GameSession implements AcademyRecordPort {
         this._discoveryExp = progress.exp;
         this._setInventory(normalizeInventory(snapshot.inventory));
         this._legendaryMentoringUsedIds = (snapshot.legendaryMentoringUsedIds ?? []).filter((id) => typeof id === 'string');
+        this._firstMeetGeneralIds = normalizeFirstMeetGeneralIds(snapshot.firstMeetGeneralIds);
         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
