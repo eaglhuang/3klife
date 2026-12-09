@@ -7,7 +7,7 @@
  */
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, UITransform } from 'cc';
 import { comboRowText, type ComboEntry, type ComboLookup, type ComboNameOf } from '../../core/systems/ComboRoster';
-import { currentRealPerDesign, readableScaleFor, touchLocalSizeFor } from '../core/BattleReadableScale';
+import { currentRealPerDesign, readableScaleFor } from '../core/BattleReadableScale';
 
 const { ccclass } = _decorator;
 
@@ -15,6 +15,8 @@ const NODE_NAME = 'ComboRosterPanel';
 const ROWS = 6;
 /** 觸控目標最小高度（設計單位） */
 const BUTTON_H = 52;
+/** 入口鈕觸控下限：實際像素 44（比共用的 TOUCH_MIN_REAL_PX 40 嚴，只影響本入口鈕） */
+const ENTRY_TOUCH_MIN_REAL_PX = 44;
 /** 入口鈕字級基準（設計字高）與實際像素下限：窄螢幕（812x375）字級放大到約 12px 以上 */
 const ENTRY_FONT_BASE = 24;
 const ENTRY_FONT_REAL_PX = 0.5;
@@ -34,12 +36,13 @@ export interface ComboRosterDeps {
 
 /**
  * 入口鈕版面（純函式，可單元測試）：realPerDesign＝實際像素／設計像素。
- * 高度至少 40 實際像素（觸控下限），字級隨視窗放大；1920x1080 時回到原值 52 與 24。
+ * 高度至少 44 實際像素（觸控下限），字級隨視窗放大；1920x1080 時回到原值 52 與 24。
  */
 export function entryButtonMetrics(realPerDesign: number): { height: number; fontSize: number } {
     const k = readableScaleFor(realPerDesign, ENTRY_FONT_REAL_PX);
+    const shortSide = realPerDesign > 0 && realPerDesign < 1;
     return {
-        height: touchLocalSizeFor(realPerDesign, 1, BUTTON_H),
+        height: shortSide ? Math.max(BUTTON_H, Math.ceil(ENTRY_TOUCH_MIN_REAL_PX / realPerDesign)) : BUTTON_H,
         fontSize: Math.round(ENTRY_FONT_BASE * k),
     };
 }

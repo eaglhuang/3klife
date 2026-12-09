@@ -58,12 +58,15 @@ export function createComboRosterSuite(): TestSuite {
         assert.equals('deck,noCard', needs.map((n) => n.kind).join());
     });
 
-    suite.test('入口鈕：1920x1080 維持原值；812x375 高度至少 40 實際像素、字級放大', () => {
+    suite.test('入口鈕：1920x1080 維持原值；812x375 高度至少 44 實際像素、字級放大', () => {
         const full = entryButtonMetrics(1);
         assert.equals(52, full.height);
         assert.equals(24, full.fontSize);
         const narrow = entryButtonMetrics(375 / 1080);
-        assert.isTrue(narrow.height * 375 / 1080 >= 40);
+        assert.isTrue(narrow.height * 375 / 1080 >= 44);
+        const mid = entryButtonMetrics(0.8);
+        assert.isTrue(mid.height * 0.8 >= 44);
+        assert.equals(52, entryButtonMetrics(0.9).height);
         assert.isTrue(narrow.fontSize * 375 / 1080 >= 12);
         assert.isTrue(narrow.fontSize <= 48);
     });
