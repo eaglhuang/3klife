@@ -94,7 +94,7 @@ export function createGachaButtonRulesSuite(): TestSuite {
         assert.isFalse(blocked.ok);
     });
 
-    suite.test('價格鎖定（12/08 裁決）：名將 150／1500、紅顏 1／10 召喚券，主畫面資料與 config 一致', () => {
+    suite.test('價格鎖定（12/08、12/09 使用者裁定）：名將與限定 150／1500、紅顏 1／10 召喚券，主畫面資料與 config 一致', () => {
         const readRel = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
         const mainPools: Array<{ key: string; currencies: string[]; singleCost: number; tenCost: number }> = readRel('assets/resources/data/gacha-main-pools.json').pools;
         const configs: GachaConfig[] = readRel('assets/resources/data/gacha-config.json');
@@ -103,6 +103,10 @@ export function createGachaButtonRulesSuite(): TestSuite {
         assert.equals(150, general.singleCost);
         assert.equals(1500, general.tenCost);
         assert.equals(150, configs.find((c) => c.poolId === 'hero-pool')!.singlePullCost);
+        const limited = mainPools.find((p) => p.key === 'limited')!;
+        assert.equals(150, limited.singleCost);
+        assert.equals(1500, limited.tenCost);
+        assert.equals(150, configs.find((c) => c.poolId === 'limited-pool')!.singlePullCost);
         assert.equals('tickets', heroine.currencies.join(','));
         assert.equals(1, heroine.singleCost);
         assert.equals(10, heroine.tenCost);
