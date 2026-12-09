@@ -1,5 +1,5 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
-import { END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintHitHeight, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
+import { childRectInParent, END_TURN_HINT_HEIGHT, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, EndTurnHintRect, endTurnHintHitHeight, endTurnHintPlacement, readyHaloRadius } from './BattleOperationGate';
 import { currentScreenCssScale } from '../core/ReadableText';
 // @spec-source → 見 docs/cross-reference-index.md (UCUF Wave 2)
 /**
@@ -631,8 +631,14 @@ export class ActionCommandComposite extends CompositePanel {
         // 需避開的可點按鈕：計謀、出陣、奧義（同一父節點）
         const avoid: EndTurnHintRect[] = [];
         for (const name of ['TacticsBtn', 'DuelBtn', 'UltimateBtn']) {
-            const rect = this._rectInParent(parent.getChildByName(name));
-            if (rect) avoid.push(rect);
+            const button = parent.getChildByName(name);
+            const rect = this._rectInParent(button);
+            if (!button || !rect) continue;
+            avoid.push(rect);
+            // 小螢幕另掛的觸控判定區（TouchHit）比按鈕高，也要避開（PROG-2-11162）
+            const hit = button.getChildByName('TouchHit');
+            const hitRect = hit?.active ? this._rectInParent(hit) : null;
+            if (hitRect) avoid.push(childRectInParent(button.position, button.scale.x, hitRect));
         }
         const btnRect = this._rectInParent(endNode)!;
         // 熱區高度至少 48 螢幕 px（縮小的戰場畫面下底板會太薄）；底板貼在熱區下緣（靠近結束回合鈕），熱區往上延伸

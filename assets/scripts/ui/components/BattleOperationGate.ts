@@ -142,6 +142,11 @@ export function endTurnHintLayout(
     return { x, y, width };
 }
 
+/** 子節點座標系的矩形換到父節點座標系（子節點的父層位置與等比縮放） */
+export function childRectInParent(pos: { x: number; y: number }, scale: number, rect: EndTurnHintRect): EndTurnHintRect {
+    return { cx: pos.x + rect.cx * scale, cy: pos.y + rect.cy * scale, width: rect.width * scale, height: rect.height * scale };
+}
+
 /** 兩矩形（中心＋寬高）是否相交；僅貼邊不算相交 */
 export function rectsOverlap(a: EndTurnHintRect, b: EndTurnHintRect): boolean {
     return Math.abs(a.cx - b.cx) < (a.width + b.width) / 2 && Math.abs(a.cy - b.cy) < (a.height + b.height) / 2;

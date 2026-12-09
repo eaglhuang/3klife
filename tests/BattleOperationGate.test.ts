@@ -11,7 +11,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { END_TURN_HINT_TOUCH_MIN_CSS_PX, END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintHitHeight, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
+import { childRectInParent, END_TURN_HINT_TOUCH_MIN_CSS_PX, END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintHitHeight, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
 import { hasPendingPlayerActions } from '../assets/scripts/battle/controllers/PendingPlayerActions';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -294,6 +294,17 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.isTrue(layout.y - h / 2 >= btnTop - 1e-9);
         assert.isFalse(rectsOverlap(hint, btn));
         assert.isFalse(rectsOverlap(hint, tactics));
+    });
+
+    suite.test('結束回合提示避開按鈕向上加高的觸控判定區（TouchHit）', () => {
+        const btn = { cx: 0, cy: -100, width: 120, height: 64 };
+        const tacticsPos = { x: -80, y: 0 };
+        const hitArea = childRectInParent(tacticsPos, 1, { cx: 0, cy: 20, width: 100, height: 140 });
+        const h = endTurnHintHitHeight(0.36);
+        const layout = endTurnHintPlacement(btn, [hitArea], { minX: -400, maxX: 400 }, h);
+        assert.isFalse(rectsOverlap({ cx: layout.x, cy: layout.y, width: layout.width, height: h }, hitArea));
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
+        assert.contains(src, "getChildByName('TouchHit')");
     });
 
     suite.test('接線：結束回合提示用 endTurnHintHitHeight 換算熱區並重置文字位置', () => {
