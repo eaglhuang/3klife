@@ -106,6 +106,23 @@ export interface EconomySaveSlice {
     };
     /** 武將個人錢包，以武將 id 為鍵；金額 provisional。 */
     personalGold: Readonly<Record<string, number>>;
+    /** 市場掛單表（生活圈武將買賣寫入；舊檔缺鍵即空陣列）。 */
+    marketListings?: MarketListing[];
+    /** 市場成交紀錄（近期賣出數供物價波動使用；舊檔缺鍵即空陣列）。 */
+    marketRecords?: MarketTradeRecord[];
+}
+
+/** 一筆市場成交紀錄（由 MarketTradeTick 寫入）。 */
+export interface MarketTradeRecord {
+    season: number;
+    timestamp: number;
+    listingId: string;
+    sellerId: string;
+    buyerId: string;
+    itemId: string;
+    count: number;
+    /** 成交總價（金） */
+    price: number;
 }
 
 export const ECONOMY_SAVE_DEFAULT: EconomySaveSlice = {
@@ -214,6 +231,8 @@ export function normalizeEconomySlice(raw: unknown): EconomySaveSlice {
             grain: num(treasury.grain, ECONOMY_SAVE_DEFAULT.treasury.grain),
         },
         personalGold: { ...personal },
+        ...(Array.isArray(src.marketListings) ? { marketListings: src.marketListings.map((e) => ({ ...e })) } : {}),
+        ...(Array.isArray(src.marketRecords) ? { marketRecords: src.marketRecords.map((e) => ({ ...e })) } : {}),
     };
 }
 

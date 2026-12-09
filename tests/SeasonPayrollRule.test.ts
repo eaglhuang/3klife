@@ -188,6 +188,8 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         const file = path.resolve(__dirname, '../assets/resources/data/season-payroll.provisional.json');
         const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
         assert.equals(true, raw.provisional === true);
+        // 12/06 使用者裁決：欠薪每次扣 2 點忠誠
+        assert.equals(2, raw.unpaidLoyaltyPenalty);
         assert.equals(true, parseSeasonPayrollParams(raw) !== null);
         assert.equals(null, parseSeasonPayrollParams({ unpaidLoyaltyPenalty: 2 }));
         assert.equals(null, parseSeasonPayrollParams({ unpaidLoyaltyPenalty: 1.5, reliefGiftLoyalty: 3 }));
@@ -307,6 +309,19 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         assert.equals(20, relief.state.treasury.gold);
         assert.equals(0, relief.state.treasury.grain);
         assert.equals(30, relief.state.personalGold.g2);
+    });
+
+    suite.test('逐項糧草值（PROG-2-10923）：食材有 grainRate 時用品目值，無則退回全域比率', () => {
+        const food: PayrollFoodEntry[] = [
+            { product: { kind: 'food', itemId: 'cooking_brew' }, count: 2, policy: 'toGrain', grainRate: 18 },
+            { product: { kind: 'food', itemId: 'rice' }, count: 3, policy: 'toGrain' },
+        ];
+        const start = withTreasury(300, 0);
+        const result = runSeasonPayroll(baseInput({ food, state: start, roster: [] }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(2 * 18 + 3 * RATE, result.state.treasury.grain);
+        assert.equals(totalGold(start), totalGold(result.state));
     });
 
     return suite;

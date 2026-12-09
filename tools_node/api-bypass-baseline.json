@@ -1,9 +1,9 @@
 {
   "$comment": "防繞過共通 API 的基準棘輪（check-api-bypass.js；總綱 doc_spec_1182 §5.10）。只能往下調（遷移完成後用 --update），不得往上調；新增繞過點即 exit 1。exemptions 為 clientOwned 豁免清單，需總 PM 審核才能新增。",
-  "total": 147,
+  "total": 143,
   "perRule": {
     "inventory-write": 33,
-    "local-storage": 39,
+    "local-storage": 35,
     "protected-assign": 24,
     "currency-write": 46,
     "save-write": 4,
@@ -44,6 +44,13 @@
         "local-storage"
       ],
       "reason": "clientOwned：測試工具開關與面板位置偏好（PROG-2-9858，只存開關，不碰存檔資料）；需總 PM 審核"
+    },
+    {
+      "file": "ui/life/cocos/LifeProtoScene.ts",
+      "rules": [
+        "local-storage"
+      ],
+      "reason": "clientOwned：生活圈首次進入引導「已看過」旗標（純本機偏好，不影響數值與存檔，12/07 總PM審核）"
     }
   ],
   "perFile": {
@@ -51,9 +58,6 @@
       "inventory-write": 1
     },
     "battle/views/BattleScene.ts": {
-      "local-storage": 3
-    },
-    "battle/views/BattleSceneCapture.ts": {
       "local-storage": 3
     },
     "core/managers/GameSession.ts": {
@@ -65,7 +69,7 @@
       "save-write": 2
     },
     "core/services/LocalGachaService.ts": {
-      "local-storage": 9
+      "local-storage": 5
     },
     "core/services/PlayerRosterService.ts": {
       "local-storage": 2

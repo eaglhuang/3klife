@@ -22,8 +22,10 @@ import {
     rectsOverlap,
     type CenterRect,
     type AvatarTalkResult,
+    type AvatarTalkSituation,
 } from '../../core/systems/AvatarTalk';
 import { HallChatStore, parseChatBook } from '../../core/systems/HallChatLines';
+import type { PairDialoguePick } from '../../core/dialogue/PairDialogueService';
 import { LocalLobbyDialogueProvider, type LobbyDialogueProvider } from '../../core/systems/LobbyDialogueProvider';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
@@ -67,6 +69,12 @@ let _watchTimer: ReturnType<typeof setTimeout> | null = null;
 
 const _picker = new AvatarTalkPicker({
     provider: () => _provider,
+    // 大廳武將小人情境台詞（PROG-2-11230）：情境檔未載入時回 null，下一次點擊起就有
+    situationLine: (generalId, situation, lastLineId) => services().dialogue.lobbyLineSource(() => services().i18n.currentLocale).pick(generalId, situation, lastLineId),
+    // 好感段台詞（PROG-2-11236）：依友誼段（陌生／熟識／好友／摯友）選 greet；情境檔未載入時回 null，退回底稿
+    affinityLine: (generalId, kind, friendship, lastLineId) => services().dialogue.affinityLineSource(() => services().i18n.currentLocale).pick(generalId, kind, friendship, lastLineId),
+    // 換季／節慶當天的應景句（PROG-2-11273）：今天不是應景日時回 null
+    festiveLine: (generalId, lastLineId) => services().dialogue.festiveLineSource(() => services().i18n.currentLocale).pick(generalId, lastLineId),
     // 先用中台 v2 台詞（心情、好感、天下大勢吻合的那句），沒有才退回舊的 AI 快取（PROG-2-9964）
     cacheLine: (generalId) => services().dialogue.cachedLine(generalId, 'avatar-tap') ?? sharedNpcDialogueCache.latestFor(generalId, services().i18n.currentLocale),
     friendship: (generalId) => FriendshipService.getInstance().get(generalId),
@@ -112,11 +120,16 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string 
 }
 
 /** 立即讓某位武將在頭像節點旁說一句（也供測試與其他入口呼叫）。回傳實際說的結果。 */
-export function showAvatarTalk(anchor: Node, generalId: string): AvatarTalkResult {
+export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
     // 未滿 5 歲的孩子：改出童言童語＋小動作（新手樂趣 FUN-01，PROG-2-10177），不走成人台詞
     if (tryToddlerBarkTap(anchor, generalId)) return { kind: 'cooldown' };
     ensureProvider();
-    const result = _picker.speak(generalId);
+    // 情境檔預載（非同步）：這次若還沒載好就走底稿，下一次點擊起用情境句
+    void services().dialogue.lobbyLineSource(() => services().i18n.currentLocale).ensure(situation);
+    // 好感段 greet 檔同樣預載（第一次點擊若還沒載好就走底稿，下一次起用好感句）
+    if (situation === 'greet') void services().dialogue.affinityLineSource(() => services().i18n.currentLocale).ensure('greet');
+    void services().dialogue.festiveLineSource(() => services().i18n.currentLocale).ensureCurrent();
+    const result = _picker.speak(generalId, situation);
     if (result.kind === 'cooldown') return result;
     services().dialogue.prefetch(generalId, 'avatar-tap');
     const name = services().session.roster.find((general) => general.id === generalId)?.name;
@@ -125,6 +138,19 @@ export function showAvatarTalk(anchor: Node, generalId: string): AvatarTalkResul
     // AI 快取來的新台詞：沿用既有「有感而發」成就（同句、每日上限、友誼加成都在 recordInsightDialogue 裡判）
     if (result.source === 'cache') void applyInsightFromDialogue(generalId, result.text, name ?? generalId);
     return result;
+}
+
+/**
+ * 兩位相鄰武將的同僚閒聊（PROG-2-11283）：由大廳在兩位武將相鄰時呼叫，節點 anchor 旁說甲方那一句。
+ * 語系檔第一次需要時非同步載入，載入前回 null（下一次相鄰時就有句子），與情境台詞同一套延遲載入。
+ */
+export function showPairTalk(anchor: Node, generalId: string, partnerId: string): PairDialoguePick | null {
+    const svc = services().dialogue.pairDialogueSource(() => services().i18n.currentLocale);
+    void svc.ensure();
+    const pick = svc.pick(generalId, partnerId);
+    if (!pick) return null;
+    presentBubble(anchor, pick.text, AVATAR_TALK_HOLD_SEC, pick.first);
+    return pick;
 }
 
 /** 在任意節點旁顯示一句指定文字（任務派出等非「點頭像」的觸發點共用同一個泡泡；PROG-2-9966） */

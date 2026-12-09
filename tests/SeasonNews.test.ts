@@ -155,7 +155,7 @@ export function createSeasonNewsSuite(): TestSuite {
     suite.test('接線：LobbyScene 用資料檔規則、小報在季報之後且在其他彈窗之前、彈窗用比例版面與共用頭像元件', () => {
         const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.isTrue(lobby.includes("'data/season-news-rules'"), '應讀資料檔');
-        assert.isTrue(/followUps = \(\): void => \{ void this\._showSeasonNews\(/.test(lobby), '小報應排在季報關閉後的最前面');
+        assert.isTrue(/return this\._showSeasonNews\(advance, newsBefore\)[\s\S]{0,200}const drain = async/.test(lobby), '小報應排在季報關閉後的最前面（前段佇列）');
         const afterNews = lobby.indexOf('const afterNews = (): void => {');
         assert.isTrue(afterNews > 0 && lobby.indexOf("this._openSeasonChronicle('season-advance')", afterNews) > afterNews, '其他彈窗應排在小報之後');
         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');

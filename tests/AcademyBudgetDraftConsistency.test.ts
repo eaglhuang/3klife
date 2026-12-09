@@ -17,6 +17,7 @@ interface SkillPointsDraftJson {
     startingPoints: number;
     pointsPerTraining: { STRENGTH: number; INTELLECT: number; OTHER: number; REST: number };
     midtermPoints: number;
+    comingOfAgePoints: number;
     seasonEventPoints: number;
     graduationBonus: number;
     skillTiers: { small: { basePrice: number }; medium: { basePrice: number }; large: { basePrice: number } };
@@ -60,6 +61,7 @@ export function createAcademyBudgetDraftConsistencySuite(): TestSuite {
     suite.test('來源數字皆為非負整數（期中、季事件、結業、訓練）', () => {
         const cfg = loadSkillPointsJson();
         assert.isTrue(isPositiveInteger(cfg.midtermPoints), 'midtermPoints 應為正整數');
+        assert.isTrue(isNonNegativeInteger(cfg.comingOfAgePoints), 'comingOfAgePoints 應為非負整數');
         assert.isTrue(isPositiveInteger(cfg.seasonEventPoints), 'seasonEventPoints 應為正整數');
         assert.isTrue(isPositiveInteger(cfg.graduationBonus), 'graduationBonus 應為正整數');
         assert.isTrue(isNonNegativeInteger(cfg.pointsPerTraining.REST), 'REST 應為非負整數');
@@ -71,7 +73,7 @@ export function createAcademyBudgetDraftConsistencySuite(): TestSuite {
     suite.test('預算加總：4 季典型玩家 = 20 + 29 + 16 + 12 + 30 = 107（草稿規格）', () => {
         const cfg = loadSkillPointsJson();
         const training = 15 * cfg.pointsPerTraining.STRENGTH + 7 * cfg.pointsPerTraining.INTELLECT;
-        const total = cfg.startingPoints + training + 2 * cfg.midtermPoints + 4 * cfg.seasonEventPoints + cfg.graduationBonus;
+        const total = cfg.startingPoints + training + cfg.midtermPoints + cfg.comingOfAgePoints + 4 * cfg.seasonEventPoints + cfg.graduationBonus;
         assert.equals(107, total, '預算總量應為 107');
     });
 
