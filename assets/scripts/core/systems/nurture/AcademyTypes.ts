@@ -121,6 +121,8 @@ export interface AcademyStateSnapshot {
     courseResidentBonds?: Record<string, number>;
     /** 已用掉「首次彩圈重大共鳴」的教官 id（PROG-2-11258）；缺值為空 */
     rainbowResonanceDoneIds?: string[];
+    /** 各課程站最近一次亮彩圈的回合（彩圈冷卻用，PROG-2-11320）；缺值為空 */
+    rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */

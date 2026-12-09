@@ -6,7 +6,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyCourseCard } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
-import { ACADEMY_COURSE_CONFIG, academyCourseRoster } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
+import { ACADEMY_COURSE_CONFIG, ACADEMY_MENTOR_TRAINING, academyCourseRoster } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import {
     ACADEMY_STAT_KEYS,
@@ -86,7 +86,8 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         }
         assert.isTrue(absent / total > 0.08 && absent / total < 0.22, `缺席比例 ${absent / total}`);
         const ratio = specialty / (total - absent);
-        assert.isTrue(ratio > 0.52 && ratio < 0.68, `專長課比例 ${ratio}`);
+        const burst = ACADEMY_MENTOR_TRAINING.presence.burstRatePct / 100;
+        assert.isTrue(Math.abs(ratio - burst) < 0.06, `專長課比例 ${ratio}，應約為 burstRatePct ${burst}`);
     });
 
     suite.test('駐院名師：帶 1 位教官時補到 3 位且不重複；沒帶教官不補', () => {
@@ -168,9 +169,11 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.isTrue(compared > 30 && rainbowSeen, `比對 ${compared} 次、彩圈 ${rainbowSeen}`);
     });
 
-    suite.test('好感：訓練後同格教官上升（專長 +10、其他 +5、上限 100）；沒同格不變', () => {
-        assert.equals(10, yingchuanStateOf(train(seededAt('int', 0), 'int')).mentors[0].bond);
-        assert.equals(5, yingchuanStateOf(train(seededAt('str', 0), 'str')).mentors[0].bond);
+    suite.test('好感：訓練後同格教官上升（專長 ×multiplier、其他 +bondGain，JSON 驅動、上限 100）；沒同格不變', () => {
+        const specGain = ACADEMY_MENTOR_TRAINING.train.bondGain * ACADEMY_MENTOR_TRAINING.train.specialtyBondMultiplier;
+        const offGain = ACADEMY_MENTOR_TRAINING.train.bondGain;
+        assert.equals(specGain, yingchuanStateOf(train(seededAt('int', 0), 'int')).mentors[0].bond);
+        assert.equals(offGain, yingchuanStateOf(train(seededAt('str', 0), 'str')).mentors[0].bond);
         assert.equals(100, yingchuanStateOf(train(seededAt('int', 98), 'int')).mentors[0].bond);
         assert.equals(20, yingchuanStateOf(train(seededAt('str', 20), 'int')).mentors[0].bond);
         const unlocked = getAcademyLastTrainFx(train(seededAt('int', 75), 'int'))!;

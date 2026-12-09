@@ -715,6 +715,7 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
     if (raw === undefined || raw === null) return undefined;
     const slice = normalizeLineageSlice(raw);
     const isEmpty = Object.keys(slice.kaimeng).length === 0
+        && Object.keys(slice.familyArt).length === 0
         && Object.keys(slice.kaimengByYear).length === 0
         && Object.keys(slice.teachLifetime).length === 0
         && Object.keys(slice.teachByYear).length === 0;
