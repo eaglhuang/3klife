@@ -574,7 +574,10 @@ export class BattleScene extends Component {
         const speed = GAME_CONFIG.tutorialDefaultBattleSpeed;
         setBattleTimeScale(speed);
         this.battleLogPanel?.setSpeed?.(speed);
-        if (speed === 2) this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+        if (speed === 2) {
+          this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+          this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
+        }
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -866,7 +869,7 @@ export class BattleScene extends Component {
 
   private _onEndTurn(): void {
     this._traceQaEndTurn();
-    this.turnFlowManager?.onEndTurn();
+    this.turnFlowManager?.onManualEndTurn();
   }
 
   /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */

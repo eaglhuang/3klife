@@ -588,7 +588,16 @@ export function floatSpreadTuning(cfg: BattleJuiceConfig = activeJuice): { enabl
 export function floatOffset(kind: 'normal' | 'heavy' | 'crit', cfg: BattleJuiceConfig = activeJuice): { x: number; y: number } {
   const f = cfg.floatPop;
   if (!f.enabled) return { x: 0, y: 0 };
-  return kind === 'normal' ? { x: f.normalOffsetXPx, y: f.normalOffsetYPx } : { x: f.critOffsetXPx, y: f.critOffsetYPx };
+  // 只有暴擊用暴擊偏移；重擊不是暴擊，與一般共用一般偏移（原本重擊誤落到暴擊分支）
+  return kind === 'crit' ? { x: f.critOffsetXPx, y: f.critOffsetYPx } : { x: f.normalOffsetXPx, y: f.normalOffsetYPx };
+}
+
+/** 受擊數字時單位縮放的目標值：先脹再回基準；基準由呼叫端給定，不讀當下可能仍在 tween 中的縮放。 */
+export function valueScalePunchTargets(base: { x: number; y: number; z: number }): { inScale: { x: number; y: number; z: number }; outScale: { x: number; y: number; z: number } } {
+  return {
+    inScale: { x: base.x * 1.15, y: base.y * 0.9, z: base.z * 1.15 },
+    outScale: { x: base.x, y: base.y, z: base.z },
+  };
 }
 
 /** 受擊後退距離倍率（依命中種類：爆擊、奧義退更遠）；關閉時為 1（舊版距離）。 */

@@ -25,6 +25,7 @@ import {
     academyGradeOf,
     academyRatingScore,
     applyAcademyGraduation,
+    midtermMissRatingDeduction,
     type AcademyGrade,
 } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import {
@@ -45,7 +46,7 @@ import { ACADEMY_GROWTH_RULES, seasonIndexOf } from '../assets/scripts/core/syst
 import { ACADEMY_TUNING, academyNegativeStatuses, createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { stationAcademyCourses } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
-import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import { readSnapshotKnowledgeLedger, toSkillPointLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import {
     ACADEMY_STAT_CAP,
     ACADEMY_STAT_KEYS,
@@ -87,13 +88,22 @@ interface YearRun {
     mentors: AcademyPrayerMentor[];
 }
 
+/** 測試要走「引擎掛接未啟用」的舊路徑：把新入學預設的掛接欄位拿掉 */
+function withoutEngineHooks(s: AcademyStateSnapshot): AcademyStateSnapshot {
+    const copy = { ...s } as Record<string, unknown>;
+    delete copy.injury;
+    delete copy.yearTrainByStat;
+    delete copy.yearRingByStat;
+    return copy as unknown as AcademyStateSnapshot;
+}
+
 function enroll(seed: string, bond: number): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: CLAN_UUID, childId: CHILD_ID, academyId: AcademyId.YINGCHUAN,
         admissionTurn: 1, initialStats: { ...START_STATS }, controlMode: AcademyControlMode.MANUAL,
     }, YINGCHUAN_GIMMICK);
     const defs = MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
-    return assignYingchuanMentors(base, defs);
+    return withoutEngineHooks(assignYingchuanMentors(base, defs));
 }
 
 function viewForOuting(s: AcademyStateSnapshot): { outingUsedSeasons: number[]; negativeStatuses: string[] } {
@@ -126,7 +136,7 @@ function specialtyMentorsOf(s: AcademyStateSnapshot): AcademyPrayerMentor[] {
 }
 
 /** 從入學跑到結業：開局先處理期中等打斷點，每季第一回合出遊一次，能量低且有負面狀態時療養 */
-function driveYear(seed: string, bond: number): YearRun {
+export function driveYear(seed: string, bond: number): YearRun {
     let s = enroll(seed, bond);
     const need = ACADEMY_GROWTH_RULES.energy.trainCost.max + ACADEMY_TUNING.midtermBalanceExtraEnergy;
     const run: YearRun = {
@@ -278,7 +288,7 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
         }
     });
 
-    suite.test('女神祈禱接在結業後：五維不超過 500、只增不減、同學年不重領、最後一學年不演', () => {
+    suite.test('女神祈禱接在結業後：五維不超過 500、只增不減、同學年不重領、最後一學年也演（12/09 使用者裁定）', () => {
         for (const r of allYearRuns()) {
             const prayer = prayerFor(r, r.snap.stats, false);
             assert.isTrue(prayer !== null, `${r.seed}/${r.bond} 非最後一學年卻沒有祈禱結果`);
@@ -298,10 +308,10 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
             assert.equals(1, readGoddessPrayerResults(after).length, `${r.seed}/${r.bond} 祈禱紀錄筆數不對`);
             const again = applyGoddessPrayerToSnapshot(after, p);
             assert.isTrue(again === after, `${r.seed}/${r.bond} 同學年重領沒有被擋下`);
-            const before = readAcademyPoints(r.snap.academyPoints).balance;
-            const gained = readAcademyPoints(after.academyPoints).balance - before;
+            const before = toSkillPointLedger(readSnapshotKnowledgeLedger(r.snap)).balance;
+            const gained = toSkillPointLedger(readSnapshotKnowledgeLedger(after)).balance - before;
             assert.equals(p.overflowPoints > 0 ? p.overflowPoints : 0, gained, `${r.seed}/${r.bond} 溢出學識點入帳與結算不符`);
-            assert.isTrue(prayerFor(r, r.snap.stats, true) === null, `${r.seed}/${r.bond} 最後一學年仍然演祈禱`);
+            assert.isTrue(prayerFor(r, r.snap.stats, true) !== null, `${r.seed}/${r.bond} 最後一學年沒有演祈禱`);
         }
     });
 
@@ -337,7 +347,7 @@ export function createAcademyFullYearIntegrationSuite(): TestSuite {
             for (const k of ACADEMY_STAT_KEYS) {
                 assert.equals(finalSnap.stats[k], (result.general as unknown as Record<AcademyStatKey, number>)[k], `${r.seed}/${r.bond} 寫回武將 ${k} 與快照不符`);
             }
-            assert.equals(academyGradeOf(finalSnap.stats), result.grade, `${r.seed}/${r.bond} 寫回評級與寫回時五維不一致`);
+            assert.equals(academyGradeOf(finalSnap.stats, midtermMissRatingDeduction(finalSnap.midtermMissed)), result.grade, `${r.seed}/${r.bond} 寫回評級與寫回時五維（含期中扣分）不一致`);
             assert.isTrue(Array.isArray(result.graduationFactors), `${r.seed}/${r.bond} 結業因子不是陣列`);
         }
     });
