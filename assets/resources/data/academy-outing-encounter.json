@@ -19,6 +19,9 @@
     "max": 100,
     "bondCandidateAt": 60
   },
+  "placeAliases": {
+    "tutor": "garden"
+  },
   "places": {
     "market": {
       "placeKey": "ui.academy.outing.place.market",
