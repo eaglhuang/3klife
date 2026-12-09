@@ -18,7 +18,7 @@
       "uid": "sun-shang-xiang",
       "name": "孫尚香",
       "standing": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "history": [
           {
@@ -55,11 +55,22 @@
             "palette": "phoenix red, warm ivory, deep jade, antique gold",
             "weapon": "phoenix recurved bow",
             "note": "v2 女性品質基準重建候選；待逐項目視驗收。"
+          },
+          {
+            "version": "0007",
+            "file": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "status": "review-pending",
+            "sha256": "5D7E4CA3BBA22E28D24BA79B94BB75F6D8B955F6D86ADF8A0DB0538D9B7ED2D3",
+            "canvas": "1024x1536 RGBA",
+            "palette": "phoenix red, warm ivory, deep jade, antique gold",
+            "weapon": "phoenix recurved bow",
+            "poseSelection": "F1 持弓穩站",
+            "note": "依既有孫尚香身份重製；頭臉、髮型、服裝與鳳凰反曲弓作為四件組母圖，待 PM 審核。"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0003",
+        "activeVersion": "0004",
         "status": "review-pending",
         "history": [
           {
@@ -80,11 +91,22 @@
             "poseSelection": "前踏斜身拉弓瞄準",
             "weaponClass": "phoenix recurved bow",
             "note": "沿用靜態造型的拉弓戰鬥候選；待逐項目視驗收。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/sun_shang_xiang__孫尚香__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "DF87AB91C67A7845AE69E4D777EB370612BD9AADC84F3DACFADBBFB409E7922E",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "poseSelection": "F3 拉弓發射",
+            "weaponClass": "phoenix recurved bow",
+            "note": "沿用新版站姿造型；弓弦連接弓梢、箭軸與瞄準方向做細線檢查，箭尖留在畫布內，待 PM 審核。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "history": [
           {
@@ -127,6 +149,23 @@
               "height": 800
             },
             "note": "由半身像等比裁出；臉部置中與肩胸構圖待目視確認。"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/sun_shang_xiang__孫尚香__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "FFF8293B3D5EB2112B37915B01E2CBB200F95D84D249940FDEFF994713E271C4",
+            "canvas": "720x720 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "sourceStandingSha256": "5D7E4CA3BBA22E28D24BA79B94BB75F6D8B955F6D86ADF8A0DB0538D9B7ED2D3",
+            "cropBox": {
+              "x": 252,
+              "y": 0,
+              "width": 520,
+              "height": 520
+            },
+            "method": "geometric crop from standing; localized removal of partial bow at image edge; uniform resize",
+            "note": "胸部完整至底線，裁去腰腹與下方軀幹；清除邊緣多餘弓段，臉與髮型未重畫，待 PM 審核。"
           }
         ]
       },
@@ -170,9 +209,27 @@
             "sha256": "efc7d322a07e82792c20867d104afbf3e688468b7cb8ad8942b717dd4dd776ba",
             "canvas": "256x256 RGBA",
             "note": "Crop-only from active avatar; cranial head height 84%; face centerline aligned; complete marked head extent retained; shoulders last-priority."
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/sun_shang_xiang__孫尚香__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "B9E424793D2BB81325C369910E8718E8ADF4DF8D89572AA2B8E5DC10D4CAB3CB",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/sun_shang_xiang__孫尚香__standing_0007.png",
+            "sourceStandingSha256": "5D7E4CA3BBA22E28D24BA79B94BB75F6D8B955F6D86ADF8A0DB0538D9B7ED2D3",
+            "cropBox": {
+              "x": 360,
+              "y": 0,
+              "width": 340,
+              "height": 340
+            },
+            "outputOffsetX": -40,
+            "method": "crop-only; uniform resize and horizontal translation; no redraw",
+            "note": "肩線裁切；臉與頭部輪廓置中，頭部比例依 250px 預覽校準；待 PM 審核。"
           }
         ],
-        "activeVersion": "0005"
+        "activeVersion": "0006"
       },
       "bust": {
         "activeVersion": "0001",
