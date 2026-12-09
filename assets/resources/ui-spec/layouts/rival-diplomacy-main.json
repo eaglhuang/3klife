@@ -791,6 +791,7 @@
                 "id": "btnIntelRumorLabel",
                 "widget": {"vCenter": true, "left": 0, "right": 0},
                 "height": 40,
+                "textKey": "intel.btn.rumor",
                 "text": "打聽：流言（50 銀）",
                 "styleSlot": "rival.label.button"
               }
@@ -811,6 +812,7 @@
                 "id": "btnIntelScoutLabel",
                 "widget": {"vCenter": true, "left": 0, "right": 0},
                 "height": 40,
+                "textKey": "intel.btn.scout",
                 "text": "打聽：探子（150 銀）",
                 "styleSlot": "rival.label.button"
               }
@@ -831,6 +833,7 @@
                 "id": "btnIntelSpyLabel",
                 "widget": {"vCenter": true, "left": 0, "right": 0},
                 "height": 40,
+                "textKey": "intel.btn.spy",
                 "text": "打聽：密探（400 銀）",
                 "styleSlot": "rival.label.button"
               }

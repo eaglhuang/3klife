@@ -28,5 +28,8 @@
   "intel.target.none": "次の季節に対外的な動きはなし",
   "intel.target.player": "あなた",
   "intel.season": "第{season}季",
-  "intel.rumor.prefix": "噂では……"
+  "intel.rumor.prefix": "噂では……",
+  "intel.btn.rumor": "情報：噂（50 銀）",
+  "intel.btn.scout": "情報：探子（150 銀）",
+  "intel.btn.spy": "情報：密偵（400 銀）"
 }

@@ -28,5 +28,8 @@
   "intel.target.none": "No outward moves next season",
   "intel.target.player": "you",
   "intel.season": "Season {season}",
-  "intel.rumor.prefix": "Rumor has it..."
+  "intel.rumor.prefix": "Rumor has it...",
+  "intel.btn.rumor": "Intel: Rumor (50 silver)",
+  "intel.btn.scout": "Intel: Scout (150 silver)",
+  "intel.btn.spy": "Intel: Spy (400 silver)"
 }
