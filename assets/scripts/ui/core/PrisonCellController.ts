@@ -16,6 +16,7 @@ import {
     type PrisonEntryWithOptionalFields,
 } from '../../core/systems/PrisonCell';
 import type { PrisonState } from '../../core/systems/PrisonerOfWar';
+import { recruitBlockReason, type RecruitRollResult } from '../../core/systems/PrisonActions';
 
 export const PRISON_PAGE_SIZE = 6;
 
@@ -26,6 +27,10 @@ export interface PrisonCellDeps {
         readonly prison: PrisonState;
         /** 與 GameSession.gameTime 同一座標；PrisonEntry.imprisonedSeason 亦為此季數 */
         readonly gameTime: { readonly totalSeasonsElapsed: number };
+        /** 以下為可選：有才能探望記數、招降、釋放（GameSession 皆已提供） */
+        recordPrisonVisit?(targetUid: string): Promise<boolean>;
+        recruitImprisoned?(targetUid: string): Promise<RecruitRollResult | null>;
+        releaseImprisoned?(targetUid: string): Promise<{ nationId: string | null } | null>;
     };
 }
 
@@ -46,8 +51,13 @@ export class PrisonCellController {
 
     constructor(private readonly _deps: PrisonCellDeps) {}
 
+    /** 畫面字串：先查 i18n（prison.<key>），查無就用 zh-TW 基底 */
+    private _text(key: keyof typeof PRISON_TEXT): string {
+        return this._deps.translate?.(`prison.${key}`) || PRISON_TEXT[key];
+    }
+
     private get _unknownLabel(): string {
-        return this._deps.translate?.('prison.unknown') || PRISON_TEXT.unknown;
+        return this._text('unknown');
     }
 
     private get _now(): number {
@@ -104,7 +114,42 @@ export class PrisonCellController {
         const line = pickVisitLine(uid, this._now);
         const name = this.rows().find((r) => r.targetUid === uid)?.targetName ?? '';
         this._notice = `${name}：${line}`;
+        void this._deps.session.recordPrisonVisit?.(uid);
         return line;
+    }
+
+    /** 招降：成功入名冊並離開監獄；失敗或冷卻中只會留下通知。回傳畫面通知字串 */
+    async recruit(targetUid: string): Promise<string> {
+        const row = this.rows().find((r) => r.targetUid === targetUid);
+        const name = row?.targetName ?? '';
+        const res = await this._deps.session.recruitImprisoned?.(targetUid);
+        if (!res) this._notice = this._text('notFound');
+        else if (res.blockedBy === 'NO_GENERAL_DATA') this._notice = fill(this._text('recruitNoData'), { name });
+        else if (res.blockedBy === 'COOLDOWN') this._notice = fill(this._text('recruitBlocked'), { name });
+        else if (res.ok) this._notice = fill(this._text('recruitOk'), { name });
+        else this._notice = fill(this._text('recruitFail'), { name });
+        this._selectedUid = null;
+        return this._notice;
+    }
+
+    /** 釋放：移出監獄，對方勢力好感提高（寫回 RivalNations） */
+    async release(targetUid: string): Promise<string> {
+        const row = this.rows().find((r) => r.targetUid === targetUid);
+        const name = row?.targetName ?? '';
+        const res = await this._deps.session.releaseImprisoned?.(targetUid);
+        if (!res) this._notice = this._text('notFound');
+        else if (res.nationId && row?.factionLabel) this._notice = fill(this._text('releaseDone'), { name, nation: row.factionLabel });
+        else this._notice = fill(this._text('releaseDoneNoNation'), { name });
+        this._selectedUid = null;
+        return this._notice;
+    }
+
+    /** 招降是否可按：有列、資料齊全、不在冷卻中，且 session 有提供招降 */
+    private _canRecruit(targetUid: string): boolean {
+        if (!this._deps.session.recruitImprisoned) return false;
+        const entry = this._entries.find((p) => p.targetUid === targetUid);
+        if (!entry) return false;
+        return recruitBlockReason(entry, this._now) === null;
     }
 
     /** 列上的「探望」：先選中該人再探望 */
@@ -142,7 +187,11 @@ export class PrisonCellController {
             const row = rows[i];
             actives[`prisonRow${i}`] = row !== undefined;
             enabled[`btnPrisonVisit${i}`] = row !== undefined;
-            texts[`prisonVisitLabel${i}`] = PRISON_TEXT.visit;
+            texts[`prisonVisitLabel${i}`] = this._text('visit');
+            texts[`prisonRecruitLabel${i}`] = this._text('recruitBtn');
+            texts[`prisonReleaseLabel${i}`] = this._text('releaseBtn');
+            enabled[`btnPrisonRecruit${i}`] = row !== undefined && this._canRecruit(row.targetUid);
+            enabled[`btnPrisonRelease${i}`] = row !== undefined && this._deps.session.releaseImprisoned !== undefined;
             texts[`prisonRowName${i}`] = row?.targetName ?? '';
             texts[`prisonRowHeld${i}`] = row
                 ? fill(PRISON_TEXT.heldLine, { v: row.seasonsHeld === null ? this._unknownLabel : `${row.seasonsHeld} ${PRISON_TEXT.seasonUnit}` })

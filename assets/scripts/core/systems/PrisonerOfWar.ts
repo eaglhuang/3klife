@@ -282,6 +282,14 @@ export interface PrisonEntry {
     capturedSeason?: number;
     /** 被俘當下的所屬勢力 id（選填；取不到敵將勢力時不寫） */
     factionId?: string;
+    /** 被俘當下的忠誠（選填；招降成功率用，缺值走預設） */
+    loyalty?: number;
+    /** 已探望次數（招降加成用） */
+    visits?: number;
+    /** 武將資料快照（招降成功時加入名冊用；舊存檔沒有就不能招降） */
+    general?: unknown;
+    /** 招降失敗後的冷卻截止季 */
+    recruitCooldownUntil?: number;
 }
 
 /** 暫定：無期徒刑每位囚犯每季交出傳家寶物的機率（企劃未定，PM 暫定） */

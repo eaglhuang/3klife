@@ -6895,7 +6895,7 @@ export class LobbyScene extends Component {
 
     private _refreshPrisonCellEntry(): void {
         const binder = this._lobbyMainHost?.binder;
-        const cell = new PrisonCellController({ session: services().session });
+        const cell = new PrisonCellController({ session: services().session, translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; } });
         const view = cell.entryView();
         const entry = binder?.getButton('btnPrisonCell');
         if (entry) entry.node.active = view.visible;
@@ -6904,7 +6904,7 @@ export class LobbyScene extends Component {
     }
 
     private async _mountPrisonCell(): Promise<void> {
-        this._prisonCell = new PrisonCellController({ session: services().session });
+        this._prisonCell = new PrisonCellController({ session: services().session, translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; } });
         const rowButtons = Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => ({
             buttonId: `btnPrisonVisit${i}`,
             handler: () => { this._visitPrisonRow(i); },
@@ -6920,7 +6920,7 @@ export class LobbyScene extends Component {
     private async _openPrisonCell(): Promise<void> {
         if (!this._prisonCellHost) await this._mountPrisonCell();
         if (!this._prisonCellHost) return;
-        this._prisonCell = new PrisonCellController({ session: services().session });
+        this._prisonCell = new PrisonCellController({ session: services().session, translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; } });
         this._prisonCellHost.node.active = true;
         this._bringNodeToFront(this._prisonCellHost.node);
         this._refreshPrisonCell();

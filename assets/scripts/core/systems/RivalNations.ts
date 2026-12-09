@@ -173,6 +173,12 @@ export interface DiplomacyResult {
     readonly goldSpent: number;
 }
 
+/** 直接調整邦交（不花黃金，例如放走俘虜的善意）；結果夾在 -100~100 */
+export function adjustNationRelation(world: RivalWorld, id: string, delta: number): RivalWorld {
+    if (!world.nations.some((n) => n.id === id)) return world;
+    return updateNation(world, id, (n) => ({ ...n, relation: clampRelation(n.relation + delta) }));
+}
+
 /** 送禮：花黃金提升邦交；宿敵（≤ -80）拒收 */
 export function sendGift(world: RivalWorld, id: string, gold: number): DiplomacyResult {
     const nation = findNation(world, id);

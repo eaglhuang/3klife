@@ -1,0 +1,14 @@
+{
+  "recruit": {
+    "basePercent": 10,
+    "perVisitPercent": 5,
+    "visitBonusCap": 6,
+    "loyaltyPenaltyPerPoint": 0.3,
+    "minPercent": 1,
+    "maxPercent": 90,
+    "failCooldownSeasons": 2
+  },
+  "release": {
+    "relationGain": 12
+  }
+}

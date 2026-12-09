@@ -16,5 +16,14 @@
   "prison.visitLine1": "You remembered to come see me. Looks like the wait was worth it.",
   "prison.visitLine2": "The food is decent, the bed is a bit hard. I have been doing push-ups every day.",
   "prison.visitLine3": "Come back when you have thought it over. No rush, I have plenty of time.",
-  "prison.visitLine4": "I admit I lost fair and square. Still, I am sulking a little and reading the classics to pass the time."
+  "prison.visitLine4": "I admit I lost fair and square. Still, I am sulking a little and reading the classics to pass the time.",
+  "prison.recruitBtn": "Recruit",
+  "prison.releaseBtn": "Release",
+  "prison.recruitOk": "{name} agreed to join us.",
+  "prison.recruitFail": "{name} refuses. Come back in a few seasons.",
+  "prison.recruitBlocked": "{name} is still angry. Talks are off for now.",
+  "prison.recruitNoData": "{name}'s records are incomplete. Talks are not possible.",
+  "prison.releaseDone": "Released {name}. {nation} now looks on us a bit better.",
+  "prison.releaseDoneNoNation": "Released {name}. He is grateful for your mercy.",
+  "prison.notFound": "This prisoner could not be found."
 }

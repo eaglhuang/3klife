@@ -16,5 +16,14 @@
   "prison.visitLine1": "よく会いに来てくれたな。待った甲斐があったぞ。",
   "prison.visitLine2": "飯はまずまずだが、寝床が少し硬い。毎日腕立て伏せをしているよ。",
   "prison.visitLine3": "考えがまとまったらまた話そう。急がないから、時間はたっぷりある。",
-  "prison.visitLine4": "負けは認めよう。ただ、少しすねて兵書を読んで時間をつぶしている。"
+  "prison.visitLine4": "負けは認めよう。ただ、少しすねて兵書を読んで時間をつぶしている。",
+  "prison.recruitBtn": "招降",
+  "prison.releaseBtn": "釈放",
+  "prison.recruitOk": "{name}は納得し、味方に加わった。",
+  "prison.recruitFail": "{name}は首を縦に振らない。数季後にまた来てくれ。",
+  "prison.recruitBlocked": "{name}はまだ怒っている。今は話にならない。",
+  "prison.recruitNoData": "{name}の記録が不完全で、交渉できない。",
+  "prison.releaseDone": "{name}を釈放した。{nation}の我々への印象が少し良くなった。",
+  "prison.releaseDoneNoNation": "{name}を釈放した。彼は寛大さに感謝している。",
+  "prison.notFound": "その捕虜は見つからなかった。"
 }

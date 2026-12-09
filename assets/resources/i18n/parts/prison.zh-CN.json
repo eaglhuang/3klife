@@ -16,5 +16,14 @@
   "prison.visitLine1": "你还记得来看我，我算是没白等。",
   "prison.visitLine2": "饭菜还行，就是床板硬了点，我每天都在做俯卧撑。",
   "prison.visitLine3": "想通了再来找我聊聊吧，我不急，反正时间多的是。",
-  "prison.visitLine4": "输给你我服气，只是心里还不甘，顺便背背兵书打发时间。"
+  "prison.visitLine4": "输给你我服气，只是心里还不甘，顺便背背兵书打发时间。",
+  "prison.recruitBtn": "招降",
+  "prison.releaseBtn": "释放",
+  "prison.recruitOk": "{name}心服口服，愿意归顺，加入我方麾下。",
+  "prison.recruitFail": "{name}不肯低头，过几季再来谈吧。",
+  "prison.recruitBlocked": "{name}还在气头上，现在谈不成。",
+  "prison.recruitNoData": "{name}的资料不全，没办法谈。",
+  "prison.releaseDone": "放了{name}，{nation}对我们的印象好了一些。",
+  "prison.releaseDoneNoNation": "放了{name}，他感激你的宽大。",
+  "prison.notFound": "找不到这位俘虏。"
 }

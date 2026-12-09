@@ -47,6 +47,15 @@ export const PRISON_TEXT = {
     heldLine: '被關：{v}',
     factionLine: '勢力：{v}',
     seasonUnit: '季',
+    recruitBtn: '招降',
+    releaseBtn: '釋放',
+    recruitOk: '{name}心服口服，願意歸順，加入我方麾下。',
+    recruitFail: '{name}不肯低頭，過幾季再來談吧。',
+    recruitBlocked: '{name}還在氣頭上，現在談不成。',
+    recruitNoData: '{name}的資料不全，沒辦法談。',
+    releaseDone: '放了{name}，{nation}對我們的印象好了一些。',
+    releaseDoneNoNation: '放了{name}，他感激你的寬大。',
+    notFound: '找不到這位俘虜。',
 } as const;
 
 const FACTION_NAMES: Readonly<Record<string, string>> = { wei: '魏', shu: '蜀', wu: '吳' };

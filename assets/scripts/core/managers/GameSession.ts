@@ -366,7 +366,7 @@ import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type Leade
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
 import { graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { addReleasedPrisoner, captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
@@ -431,7 +431,8 @@ import {
 } from '../systems/JournalLog';
 import type { DomesticTaskId } from '../systems/DomesticTasks';
 import { refreshRivalTrade as refreshRivalTradePure, TRADE_RESOURCE_NAMES, tradeWithRival as tradeWithRivalPure, type TradeResult } from '../systems/RivalTrade';
-import { sendGiftWithLetter } from '../systems/RivalNations';
+import { sendGiftWithLetter, adjustNationRelation } from '../systems/RivalNations';
+import { PRISON_ACTIONS, imprisonSnapshotOf, rollImprisonedRecruit, type RecruitRollResult } from '../systems/PrisonActions';
 import { ITEM_DIPLOMACY_LETTER } from '../systems/ItemDef';
 import { consumePaidFeatureUse, EMPTY_PAID_FEATURE_QUOTA, normalizePaidFeatureQuota, previewPaidFeatureUse, QUOTA_FEATURE_OFC_REFRESH, type PaidFeatureQuotaState, type QuotaPreview } from '../systems/PaidFeatureQuota';
 import { newAiHegemonOf } from '../systems/RivalHegemony';
@@ -4078,6 +4079,7 @@ export class GameSession implements AcademyRecordPort {
                     imprisonedSeason: this._clock.state.totalSeasonsElapsed,
                     yieldPerSeason: { ...pending.record.options.prisonYield },
                     ...captureMetaFields(pending),
+                    ...imprisonSnapshotOf(pending.target),
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
@@ -4125,6 +4127,51 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         return epiphany ? { ...resolution, goldSpent: resolution.goldSpent + epiphany.suppliesSpent, epiphany } : resolution;
+    }
+
+    /** 探望一次：累加探望次數（招降加成用）。找不到這位俘虜回 false */
+    public async recordPrisonVisit(targetUid: string): Promise<boolean> {
+        if (!this._prison.prisoners.some((p) => p.targetUid === targetUid)) return false;
+        this._prison = {
+            ...this._prison,
+            prisoners: this._prison.prisoners.map((p) => (p.targetUid === targetUid ? { ...p, visits: (p.visits ?? 0) + 1 } : p)),
+        };
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
+    /** 招降關押中的俘虜：成功入名冊並移出監獄；失敗進冷卻。資料不全或冷卻中回傳被擋原因，不擲骰 */
+    public async recruitImprisoned(targetUid: string): Promise<RecruitRollResult | null> {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        const res = rollImprisonedRecruit(entry, this._clock.state.totalSeasonsElapsed, this._random);
+        if (res.blockedBy) return res;
+        if (res.ok) {
+            this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p !== entry) };
+            await this.addGenerals([{ ...(entry.general as GeneralConfig) }]);
+        } else if (res.cooldownUntil !== undefined) {
+            this._prison = {
+                ...this._prison,
+                prisoners: this._prison.prisoners.map((p) => (p === entry ? { ...p, recruitCooldownUntil: res.cooldownUntil } : p)),
+            };
+        }
+        if (this._autoSave && this._save) await this.save();
+        return res;
+    }
+
+    /** 釋放關押中的俘虜：移出監獄，俘虜所屬勢力好感提高（寫回 RivalNations）。沒有勢力資料就只放人 */
+    public async releaseImprisoned(targetUid: string): Promise<{ nationId: string | null } | null> {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!entry) return null;
+        const now = this._clock.state.totalSeasonsElapsed;
+        this._prison = addReleasedPrisoner(
+            { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p !== entry) },
+            { targetUid, targetName: entry.targetName, releasedSeason: now },
+        );
+        const nationId = entry.factionId && nationDef(entry.factionId) ? entry.factionId : null;
+        if (nationId) this._rivals = adjustNationRelation(this._rivals, nationId, PRISON_ACTIONS.release.relationGain);
+        if (this._autoSave && this._save) await this.save();
+        return { nationId };
     }
 
     /**
