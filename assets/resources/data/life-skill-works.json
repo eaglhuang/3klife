@@ -3375,6 +3375,120 @@
           "descKey": "life.work.work_foraging_4.desc"
         }
       ]
+    },
+    "jade_carving": {
+      "category": "craft",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_jade_carving_1",
+          "name": "粗磨玉珠",
+          "nameKey": "life.work.work_jade_carving_1",
+          "descKey": "life.work.work_jade_carving_1.desc",
+          "basePrice": 20,
+          "grainValue": 0,
+          "giftTags": [
+            "patience"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_jade_carving_2",
+          "name": "素面玉佩",
+          "nameKey": "life.work.work_jade_carving_2",
+          "descKey": "life.work.work_jade_carving_2.desc",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "patience",
+            "craft"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_jade_carving_3",
+          "name": "雲紋玉環",
+          "nameKey": "life.work.work_jade_carving_3",
+          "descKey": "life.work.work_jade_carving_3.desc",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "craft"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_jade_carving_4",
+          "name": "透雕玉璧",
+          "nameKey": "life.work.work_jade_carving_4",
+          "descKey": "life.work.work_jade_carving_4.desc",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "craft"
+          ]
+        }
+      ]
+    },
+    "paper_making": {
+      "category": "craft",
+      "tags": [],
+      "works": [
+        {
+          "tier": 1,
+          "id": "work_paper_making_1",
+          "name": "粗糙草紙",
+          "nameKey": "life.work.work_paper_making_1",
+          "descKey": "life.work.work_paper_making_1.desc",
+          "basePrice": 20,
+          "grainValue": 0,
+          "giftTags": [
+            "craft"
+          ]
+        },
+        {
+          "tier": 2,
+          "id": "work_paper_making_2",
+          "name": "白棉紙",
+          "nameKey": "life.work.work_paper_making_2",
+          "descKey": "life.work.work_paper_making_2.desc",
+          "basePrice": 90,
+          "grainValue": 0,
+          "giftTags": [
+            "craft",
+            "focus"
+          ]
+        },
+        {
+          "tier": 3,
+          "id": "work_paper_making_3",
+          "name": "灑金箋",
+          "nameKey": "life.work.work_paper_making_3",
+          "descKey": "life.work.work_paper_making_3.desc",
+          "basePrice": 220,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "caring"
+          ]
+        },
+        {
+          "tier": 4,
+          "id": "work_paper_making_4",
+          "name": "細緻宣紙",
+          "nameKey": "life.work.work_paper_making_4",
+          "descKey": "life.work.work_paper_making_4.desc",
+          "basePrice": 550,
+          "grainValue": 0,
+          "giftTags": [
+            "focus",
+            "craft"
+          ]
+        }
+      ]
     }
   },
   "signature": [

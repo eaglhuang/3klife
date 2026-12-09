@@ -8458,5 +8458,23 @@
     "path": "docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/tail.md",
     "title": "學府P2機制數值草稿（12/07） — 文末：本次未做",
     "category": "spec"
+  },
+  {
+    "id": "doc_spec_1591",
+    "path": "docs/遊戲規格文件/系統規格書/Q版生活技能擴充企劃書.md",
+    "title": "Q版生活技能擴充企劃書（草案）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1592",
+    "path": "docs/遊戲規格文件/系統規格書/生活經濟實作對照_1207.md",
+    "title": "生活經濟實作對照表（1207）",
+    "category": "spec"
+  },
+  {
+    "id": "doc_spec_1593",
+    "path": "docs/遊戲規格文件/系統規格書/生活線硬寫字串清單_1207.md",
+    "title": "生活線硬寫字串清單（1207）",
+    "category": "spec"
   }
 ]
