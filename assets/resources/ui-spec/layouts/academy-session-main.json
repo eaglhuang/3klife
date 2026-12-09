@@ -181,50 +181,6 @@
           },
           {
             "type": "container",
-            "name": "AcMoodBox",
-            "id": "acMoodBox",
-            "widget": {
-              "top": 92,
-              "left": "45.8%"
-            },
-            "height": 76,
-            "width": 76
-          },
-          {
-            "type": "container",
-            "name": "AcGoalBox",
-            "id": "acGoalBox",
-            "widget": {
-              "left": "51.8%",
-              "right": "1.2%",
-              "top": 82
-            },
-            "height": 132
-          },
-          {
-            "type": "container",
-            "name": "AcPortraitBox",
-            "id": "acPortraitBox",
-            "widget": {
-              "left": "1.2%",
-              "right": "75.8%",
-              "top": 224
-            },
-            "height": 356
-          },
-          {
-            "type": "container",
-            "name": "AcStageHint",
-            "id": "acStageHint",
-            "widget": {
-              "left": "25.6%",
-              "right": "26.4%",
-              "top": 228
-            },
-            "height": 44
-          },
-          {
-            "type": "container",
             "name": "AcTrainBox",
             "id": "acTrainBox",
             "widget": {
@@ -234,61 +190,6 @@
               "right": 0
             },
             "children": [
-              {
-                "type": "container",
-                "name": "AcStatBox_str",
-                "id": "acStatBox_str",
-                "widget": {
-                  "left": "1.2%",
-                  "right": "83.1%",
-                  "top": 0
-                },
-                "height": 76
-              },
-              {
-                "type": "container",
-                "name": "AcStatBox_lea",
-                "id": "acStatBox_lea",
-                "widget": {
-                  "left": "17.7%",
-                  "right": "66.6%",
-                  "top": 0
-                },
-                "height": 76
-              },
-              {
-                "type": "container",
-                "name": "AcStatBox_int",
-                "id": "acStatBox_int",
-                "widget": {
-                  "left": "34.2%",
-                  "right": "50.1%",
-                  "top": 0
-                },
-                "height": 76
-              },
-              {
-                "type": "container",
-                "name": "AcStatBox_pol",
-                "id": "acStatBox_pol",
-                "widget": {
-                  "left": "50.7%",
-                  "right": "33.6%",
-                  "top": 0
-                },
-                "height": 76
-              },
-              {
-                "type": "container",
-                "name": "AcStatBox_cha",
-                "id": "acStatBox_cha",
-                "widget": {
-                  "left": "67.2%",
-                  "right": "17.1%",
-                  "top": 0
-                },
-                "height": 76
-              },
               {
                 "type": "label",
                 "name": "AcStat_str",

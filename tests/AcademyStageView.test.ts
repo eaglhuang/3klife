@@ -93,6 +93,15 @@ export function createAcademyStageViewSuite(): TestSuite {
         assert.isTrue(rainbow.durationSec > normal.durationSec && rainbow.sparks > normal.sparks);
     });
 
+    suite.test('演出數字與結算／五維卡同源：增量取 before→after 實際差', () => {
+        // 引擎 fx.gain 只是訓練基礎值；結算與卡片讀的是 after－before，演出必須一致
+        const script = trainFxScript({ ...FX, gain: 27 }, stats(127), { ...stats(127), int: 156 }, {}, same);
+        assert.equals(29, script.gain);
+        assert.equals(127, script.from);
+        assert.equals(156, script.to);
+        assert.equals(script.to - script.from, script.gain);
+    });
+
     suite.test('評級分段與特效像素尺寸', () => {
         assert.equals('F', statGradeOf(0));
         assert.equals('S', statGradeOf(500));
