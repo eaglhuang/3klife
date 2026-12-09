@@ -48,7 +48,7 @@ export const BATTLE_AUDIO_CUE = {
   unitDie: 'unit-die',
   unitHeal: 'unit-heal',
   buffGained: 'buff-gained',
-  /** 吃到減益格（PROG-2-9411）；暫用 teleport，待專用音效 */
+  /** 吃到減益格（PROG-2-9411）；暫用 biteskill，待專用音效 */
   debuffGained: 'debuff-gained',
   /** 路上 buff 格生成（PROG-2-10770）；同回合多格合併成一聲，暫用 light（與回合開始同音，待專用音效） */
   tileBuffSpawned: 'tile-buff-spawned',
@@ -119,7 +119,7 @@ export const BATTLE_AUDIO_CLIP_MAP: Record<BattleAudioCue, string> = {
   [BATTLE_AUDIO_CUE.unitDie]: 'die',
   [BATTLE_AUDIO_CUE.unitHeal]: 'heal',
   [BATTLE_AUDIO_CUE.buffGained]: 'buff',
-  [BATTLE_AUDIO_CUE.debuffGained]: 'teleport',
+  [BATTLE_AUDIO_CUE.debuffGained]: 'biteskill',
   [BATTLE_AUDIO_CUE.tileBuffSpawned]: 'light',
   [BATTLE_AUDIO_CUE.unitDodge]: 'wave',
   [BATTLE_AUDIO_CUE.critHit]: 'boom',

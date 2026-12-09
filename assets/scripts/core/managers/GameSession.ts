@@ -82,6 +82,8 @@ import { FriendshipService } from '../services/FriendshipService';
 import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
 import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
+import { LifeEncounterModel, type EncounterOutcome } from '../../shared/life/LifeEncounterModel';
+import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult, type EncounterSilverPort } from '../life/LifeEncounterSettlement';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
@@ -154,6 +156,7 @@ import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { applyYear1GoalEvent, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
 import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { remarkRandomOf } from '../systems/SageRemarks';
@@ -216,7 +219,7 @@ import { isApiFail } from '../../shared/api/ApiProtocol';
 import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '../../shared/item/ItemConfig';
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
-import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
+import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
 import { shouldShowVolunteerEvent } from '../systems/HallVolunteer';
@@ -389,7 +392,36 @@ import { ITEM_EXTREME_CHALLENGE_ORDER, createExtremeTaskState, extremeFreeAttemp
 import { rollExtremeTaskDrop, type ExtremeTaskDrop } from '../systems/ExtremeTaskDrop';
 import { createSalaryLedger, normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
 import { settleSeasonPayroll, startingTreasuryGold, type PayrollPerson, type SeasonPayrollConfig, type SeasonPayrollReport } from '../economy/SeasonPayrollRule';
-import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
+import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
+import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
+import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
+import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
+import type { MarketHost } from '../api/localserver/MarketCommands';
+import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
+import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
+/** 成交分帳參數（府庫八成、賣家兩成，12/03 PM 裁決；取自 economy-wallet.provisional.json） */
+const SALE_WALLET_PARAMS: EconomyWalletParams = {
+    saleTreasuryShare: economyWalletData.saleTreasuryShare,
+    foodToGrainRatePerUnit: economyWalletData.foodToGrainRatePerUnit,
+};
+import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
+import poorShareData from '../../../resources/data/poor-share.provisional.json';
+import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
+import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
+import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
+import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
+import grainDepletionData from '../../../resources/data/grain-depletion-delist.provisional.json';
+import seasonGrainHarvestData from '../../../resources/data/season-grain-harvest.provisional.json';
+import { endedSeasonOf, harvestGrainOf, parseSeasonalHarvestTable } from '../economy/SeasonalGrainHarvest';
+import { buildTradeGeneralsFromStock, commitListingsWithStock, normalizeGeneralProductStock, type GeneralProductStock } from '../economy/GeneralProductStock';
+import { planGeneralSeasonProducts, shouldGrantGeneralSeasonProducts, type GeneralSeasonInput } from '../economy/GeneralProductSeason';
+import { createSeededRng, parseTradeDecisionParams, type TradeContext, type TradeGeneral, type TradeGoodRef } from '../economy/GeneralTradeDecision';
+import autoListingData from '../../../resources/data/general-auto-listing.provisional.json';
+import tradeDecisionData from '../../../resources/data/general-trade-decision.provisional.json';
+/** 練習結算結果＋成品入庫意圖（productGrant 為 null 表示不入庫；寫庫存由呼叫端走 api.cmd('item.grant')） */
+export type ApplyPracticeWithGrant = ApplyPracticeOutcome & { productGrant: { itemId: string; count: number } | null };
 import { RelationEventLedger } from '../systems/RelationEvents';
 import { cloneNpcMemory, createNpcMemory, normalizeNpcMemory, normalizeNpcPlayerId, npcPlayerIdFromSeed, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import { NpcInteractionLimiter } from '../systems/NpcUtilityAI';
@@ -948,6 +980,9 @@ export class AcademyFrozenError extends Error {
     }
 }
 
+/** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
+const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
+
 export class GameSession implements AcademyRecordPort {
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
@@ -964,6 +999,8 @@ export class GameSession implements AcademyRecordPort {
     /** NPC 記憶擁有者 id 與 NPC_Memory read model（NPC-09）：新局由種子決定，讀檔缺欄位時補產 */
     private _npcPlayerId: string | null = null;
     private _npcMemory: NpcMemoryRecord | null = null;
+    /** 地點偶遇（PROG-2-10822）：每季每地點次數與待選狀態，隨存檔保存 */
+    private _lifeEncounter: LifeEncounterModel = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
     /** 離線互動的高權重限流（F-1 第 3 點）：同一登入窗內每位武將只排一則高權重互動；本次不寫入存檔 */
     private readonly _npcInteractionLimiter = new NpcInteractionLimiter();
     /** 七天歷程進度（RET-12）：首次登入日與已觸發的觸發點；寫入存檔 */
@@ -1015,6 +1052,8 @@ export class GameSession implements AcademyRecordPort {
     private _onboarding: OnboardingState = { ...FRESH_ONBOARDING };
     /** 首年目標清單進度；存檔欄位 year1Goals（PROG-2-10062），舊存檔沒有此欄位視為全空 */
     private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
+    /** 今天三件事小卡（PROG-2-10752）；存檔欄位 todayThree，舊存檔視為未解鎖 */
+    private _todayThree: TodayThreeState = createEmptyTodayThreeState();
     /** 納配偶時內部會呼叫 enrollGenerals，那不算「招募」 */
     private _enrollingSpouse = false;
     /** 開場信件已讀狀態；存檔欄位 openingLetter（PROG-2-1304） */
@@ -1050,6 +1089,8 @@ export class GameSession implements AcademyRecordPort {
     private _hallSpotState: HallSpotState = EMPTY_HALL_SPOT_STATE;
     /** 武將 id → 虎符忠誠度狀態（TRP-09） */
     private _tallyLoyalty: Record<string, TallyLoyaltyState> = {};
+    /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998） */
+    private _payrollGiftLog: PayrollGiftLog = {};
     /** 虎符持有關係（TRP-08）：虎符 uid → 持有武將 id（null 為君主） */
     private _tallyHoldings: TallyHoldings = createTallyHoldings([]);
     /** 虎符卡資料（uid → 卡）；陣亡產出的卡會登記到這裡 */
@@ -1085,6 +1126,8 @@ export class GameSession implements AcademyRecordPort {
     private _legacyCount = 0;
     /** 已傳道過的名將 id（MENT-15 一生一次） */
     private _legendaryMentoringUsedIds: string[] = [];
+    /** 已與主角初見過的武將 id（初見台詞每人一生一次，PROG-2-11305）；舊檔缺值為空 */
+    private _firstMeetGeneralIds: string[] = [];
     /** 物品庫存 base 的持久化中繼資料（定期發放高水位、取得與消耗帳本，PROG-2-9203）；舊檔缺值為空 */
     private _itemMeta: ItemMeta = emptyItemMeta();
     /** 共通 API 入口（PROG-2-9203）：季結的入學令發放走 item.settlePeriodic；沒綁（純邏輯測試）就不發 */
@@ -1148,8 +1191,18 @@ export class GameSession implements AcademyRecordPort {
     private _clanPrestige = 0;
     private _infusionRecords: InfusionRecord[] = [];
     private _salaryLedger: SalaryLedger = createSalaryLedger();
+    /** 赤字安全閥跨季狀態（PROG-2-10985）：存檔欄位 grainDelist，舊檔缺欄為新狀態 */
+    private _grainDelist: GrainDelistState = createGrainDelistState();
     /** 府庫（金＝國家府庫黃金）；null 表示尚未建立（新局或舊存檔），下一次季末發薪時補足 startingSeasons 季薪水 */
     private _economy: EconomySaveSlice | null = null;
+    /** 掛單表（生活經濟落差表第 5／6 項，PROG-2-10883）：季末自動掛單寫入、market.list.* 命令讀寫；存檔欄位 marketListings，舊檔缺欄為空表 */
+    private _marketListings: MarketListing[] = [];
+    /** 武將成品庫存（PROG-2-10901）：generalId → itemId → 數量；季末自動掛單的庫存來源，存檔欄位 generalProductStock，舊檔缺欄為空 */
+    private _generalProductStock: GeneralProductStock = {};
+
+    /** 上次武將每季成品入庫的季（PROG-2-10902）：同一季只入庫一次；存檔欄位 generalSeasonProductSeason，舊檔缺欄為 null */
+    private _generalSeasonProductSeason: number | null = null;
+    private _marketHostCache: MarketHost | null = null;
     /** 生活圈市場 tick 讀取府庫／錢包快照；null 表示尚未開季發薪（市場暫不成交）。 */
     public get economySlice(): EconomySaveSlice | null { return this._economy; }
     /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
@@ -1359,6 +1412,21 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 對帳：用現有狀態補判「打贏過戰鬥」「已有配偶」（舊存檔、事件發生在目標清單上線前也能補到）；大廳載入與換季時呼叫 */
+    /** 今天三件事小卡狀態（複本） */
+    public get todayThree(): TodayThreeState {
+        return copyTodayThreeState(this._todayThree);
+    }
+
+    /** 小卡收起／展開（PROG-2-10752） */
+    public setTodayThreeCollapsed(collapsed: boolean): void {
+        this._todayThree = { ...this._todayThree, collapsed };
+    }
+
+    /** 回報今天三件事的事件（PROG-2-10752）；只在第 1 年計入，大廳於呼叫點自行刷新畫面 */
+    public reportTodayThree(event: TodayThreeEvent): void {
+        this._todayThree = applyTodayThreeEvent(this._todayThree, event, this._clock.state.currentYear).state;
+    }
+
     public syncYear1Goals(): Year1GoalDef[] {
         const done: Year1GoalDef[] = [];
         if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
@@ -2233,20 +2301,31 @@ export class GameSession implements AcademyRecordPort {
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
     /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeOutcome {
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeWithGrant {
         const season = this._practiceSeasonKey();
         const quota = consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
-            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false };
+            return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
+        // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
+        const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
-        const out = applyPracticeResult(current, generalId, skillId, result);
-        if (!out.ok || !out.save) return out;
+        const out = applyPracticeResult(current, generalId, skillId, effective);
+        if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
+        // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
+        // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
+        const grant = planPracticeProductGrant(skillId, result.outcome);
         if (this._autoSave && this._save) void this.save();
-        return out;
+        return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
+
+    /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
+    private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
+
+    /** 目前清貧效率係數（供 UI 與測試讀取） */
+    public get poorShareEffect(): PoorShareEffect { return { ...this._poorShare }; }
 
     /** 生活技能練習本季剩餘次數（PROG-2-10555）：每位武將每季 quota 次，換季歸零 */
     public practiceRemaining(generalId: string): number {
@@ -3616,8 +3695,21 @@ export class GameSession implements AcademyRecordPort {
     public itemAuthority(): ItemAuthority {
         const isHome = (holder: HolderRef, container: string): boolean => holder.kind === 'household' && container === DEFAULT_CONTAINER_ID;
         return {
-            read: (holder, container): StockTable | null => (isHome(holder, container) ? { ...this._inventory } : null),
+            read: (holder, container): StockTable | null => {
+                if (isHome(holder, container)) return { ...this._inventory };
+                if (holder.kind === 'general' && container === DEFAULT_CONTAINER_ID) return { ...(this._generalProductStock[holder.id] ?? {}) };
+                return null;
+            },
             write: (holder, container, next, why) => {
+                if (holder.kind === 'general' && container === DEFAULT_CONTAINER_ID) {
+                    // 武將成品庫存：整表寫回，空表即移除（不計取得紀錄，不動家庭倉庫）
+                    const clean = normalizeGeneralProductStock({ [holder.id]: next })[holder.id];
+                    const rest = { ...this._generalProductStock };
+                    delete rest[holder.id];
+                    this._generalProductStock = clean ? { ...rest, [holder.id]: clean } : rest;
+                    if (this._autoSave && this._save) void this.save();
+                    return;
+                }
                 if (!isHome(holder, container)) return;
                 const before = this._inventory;
                 this._setInventory(normalizeInventory(next));
@@ -3776,8 +3868,11 @@ export class GameSession implements AcademyRecordPort {
         FriendshipService.getInstance().loadSnapshot();
         FriendshipService.getInstance().loadPairs();
         this._friendshipActions.restore(undefined);
+        this._payrollGiftLog = {};
         this._npcPlayerId = npcPlayerIdFromSeed(seed);
         this._npcMemory = createNpcMemory(this._npcPlayerId);
+        this._syncMarketSellContext();
+        this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
@@ -3793,6 +3888,7 @@ export class GameSession implements AcademyRecordPort {
         this._gachaRevision += 1;
         this._legacyCount = 0;
         this._legendaryMentoringUsedIds = [];
+        this._firstMeetGeneralIds = [];
         AnnualRankingManager.getInstance().restoreSaveData(null);
         this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
@@ -3818,7 +3914,11 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = 0;
         this._infusionRecords = [];
         this._salaryLedger = createSalaryLedger();
+        this._grainDelist = createGrainDelistState();
         this._economy = null;
+        this._marketListings = [];
+        this._generalProductStock = {};
+        this._generalSeasonProductSeason = null;
         this._extremeTask = createExtremeTaskState();
         this._pendingSceneGambit = null;
         this._shrineOfferingDay = null;
@@ -3874,6 +3974,7 @@ export class GameSession implements AcademyRecordPort {
         this._borrowLedger = { records: [] };
         this._onboarding = { ...FRESH_ONBOARDING };
         this._year1Goals = createEmptyYear1GoalsState();
+        this._todayThree = createEmptyTodayThreeState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
         this._military = { ...STARTER_MILITARY };
         this._yearAgingEvents = [];
@@ -4914,6 +5015,19 @@ export class GameSession implements AcademyRecordPort {
         return [...this._favoriteGeneralIds];
     }
 
+    /** 已初見武將 id 清單（唯讀副本）。 */
+    public get firstMeetGeneralIds(): readonly string[] {
+        return [...this._firstMeetGeneralIds];
+    }
+
+    /** 記下武將已與主角初見；回傳是否為本次新增（同一武將只會成功一次）並存檔。 */
+    public async markGeneralFirstMet(generalId: string): Promise<boolean> {
+        if (!generalId || this._firstMeetGeneralIds.includes(generalId)) return false;
+        this._firstMeetGeneralIds = [...this._firstMeetGeneralIds, generalId];
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
     /** 官職狀態（唯讀副本）：階位、累積經驗與解鎖歷史（OFC-03）。 */
     public get officerState(): OfficerState {
         return { ...this._officerState, unlockHistory: [...this._officerState.unlockHistory] };
@@ -5403,6 +5517,7 @@ export class GameSession implements AcademyRecordPort {
         if (!general || !this._isDispatchable(general)) return null;
         const result = startDispatch(this._dispatch, job, generalId, this._dispatchGeneralOf(general), nowMs, auto);
         if (result.ok) this._dispatch = result.state;
+        if (result.ok && !auto) this.reportTodayThree({ type: 'dispatch' });
         return result;
     }
 
@@ -7237,12 +7352,40 @@ export class GameSession implements AcademyRecordPort {
         return governanceReportLine(gains, grant ? { [grant.resource]: grant.amount } : undefined);
     }
 
+    /** 雜貨鋪收購行情的換季上下文接收端（由 ServiceLoader 接到本機 API）。 */
+    private _marketSellSink: ((ctx: { seasonIndex: number; seed: string }) => void) | null = null;
+    public setMarketSellSink(sink: ((ctx: { seasonIndex: number; seed: string }) => void) | null): void {
+        this._marketSellSink = sink;
+        this._syncMarketSellContext();
+    }
+    /** 行情以季序與年份決定（每季固定，讀檔後一致）。 */
+    private _syncMarketSellContext(): void {
+        this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: lifeMarketSeedOf(this.clanUuid, this._clock.state.currentYear) });
+    }
+
+    /** 地點偶遇：目前的偶遇模型（換季時先把次數重置）。畫面面板與結算都用這一份。 */
+    public get lifeEncounterModel(): LifeEncounterModel {
+        this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
+        return this._lifeEncounter;
+    }
+
+    /** 玩家選完偶遇選項後呼叫：好感進友誼服務、銀兩走呼叫端給的錢包埠（wallet.* 命令）；銀兩不夠時整件不生效。 */
+    public async settleLifeEncounter(outcome: EncounterOutcome, silver: EncounterSilverPort): Promise<EncounterSettleResult> {
+        const result = await settleEncounterOutcome(outcome, {
+            addFriendship: (generalId, delta, reason) => { FriendshipService.getInstance().add(generalId, delta, reason); },
+            ...silver,
+        });
+        if (result.ok && result.friendship !== 0 && this._autoSave && this._save) void this.save();
+        return result;
+    }
+
     /** epochMs 用來判斷月卡是否有效（月卡期間精力回復 ×1.2，VIT-08）；預設現在時間 */
     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
         // 學府修業期間外界時間凍結（PROG-2-9189）：結業流程要先清掉學府紀錄才會推進 1 季
         if (this.isAcademyActive) throw new AcademyFrozenError();
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
+        this._syncMarketSellContext();
         this._tickTravel();
         // 動態關係每季衰退（KIN-10）：親密度歸 0 只是加成歸零，關係保留
         this.dynamicRelations.decaySeason();
@@ -7511,6 +7654,297 @@ export class GameSession implements AcademyRecordPort {
         return this._salaryLedger.arrears[generalId] ?? 0;
     }
 
+    /** 武將是否已處於欠薪警告狀態（上一季結束時忠誠 ≤ 門檻且仍欠薪）（PROG-2-10838） */
+    public salaryWarnedOf(generalId: string): boolean {
+        return (this._salaryLedger.warned ?? []).includes(generalId);
+    }
+
+    /** 掛單表唯讀快照（PROG-2-10883） */
+    public get marketListings(): readonly MarketListing[] { return this._marketListings.map((l) => ({ ...l })); }
+
+    /** 掛單宿主（market.list.* 命令用）：穩定物件；寫入後經 autoSave 持久化（PROG-2-10883） */
+    public get marketHost(): MarketHost {
+        if (!this._marketHostCache) {
+            const persist = (): void => { if (this._autoSave && this._save) void this.save(); };
+            this._marketHostCache = {
+                listings: () => this._marketListings,
+                setListings: (next) => { this._marketListings = next.map((l) => ({ ...l })); persist(); },
+                economy: () => this._economy ?? { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+                setEconomy: (next) => { this._economy = next; persist(); },
+                walletParams: () => ({ ...SALE_WALLET_PARAMS }),
+                currentSeason: () => this._clock.state.totalSeasonsElapsed,
+            };
+        }
+        return this._marketHostCache;
+    }
+
+    /**
+     * 季末武將成品入庫（PROG-2-10902）：有生活技能的武將依等級與性格產出少量成品，經共用 API item.grant（holder=general）入庫，
+     * 之後由 planSeasonEndListings 的庫存來源掛單扣貨。同一季只執行一次；無技能武將不產出。回傳本季成功入庫的筆數。
+     * 單筆入庫失敗只略過該筆（不重試，避免同季反覆入庫）。
+     */
+    private async _grantSeasonGeneralProducts(season: number): Promise<number> {
+        const api = this._itemApi;
+        if (!api || !shouldGrantGeneralSeasonProducts(this._generalSeasonProductSeason, season)) return 0;
+        const inputs: GeneralSeasonInput[] = this._roster.getAll()
+            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard)
+            .map((g) => ({
+                generalId: g.id,
+                personality: g.personality?.type ?? null,
+                levels: this._lifeSkills.levels(g.id),
+            }));
+        let granted = 0;
+        for (const grant of planGeneralSeasonProducts(inputs)) {
+            const res = await api.cmd('item.grant', {
+                holder: { kind: 'general', id: grant.generalId },
+                itemId: grant.itemId,
+                qty: grant.count,
+                source: 'REWARD',
+                sourceRef: `general-season:${season}:${grant.skillId}`,
+            });
+            if (res.ok === true) granted++;
+        }
+        this._generalSeasonProductSeason = season;
+        if (this._autoSave && this._save) void this.save();
+        return granted;
+    }
+
+    /** 季末自動掛單寫入掛單表（GeneralAutoListing 的結果，由呼叫端傳入）；同 id 已存在者略過。回傳實際新增筆數。 */
+    public applySeasonEndListings(listings: readonly MarketListing[]): number {
+        const merged = appendListingsUnique(this._marketListings, listings);
+        this._marketListings = merged.listings;
+        if (merged.added.length > 0 && this._autoSave && this._save) void this.save();
+        return merged.added.length;
+    }
+
+    /**
+     * 季末武將自動掛單（生活經濟落差表第 5 項，PROG-2-10897；庫存來源 PROG-2-10901）：
+     * 依各武將成品庫存規劃，掛單成立時從該武將庫存經共用 API item.consume 扣貨（holder=general）；
+     * 扣貨失敗或同 id 已存在者不掛。沒綁共用 API 時不掛任何武將掛單（避免掛了卻沒扣貨）。回傳本季實際新增筆數。
+     */
+    public async planSeasonEndListings(): Promise<number> {
+        const api = this._itemApi;
+        if (!api) return 0;
+        const season = this._clock.state.totalSeasonsElapsed;
+        // 季末第 ① 步：武將成品入庫（先入庫，下方掛單才有貨可掛）
+        await this._grantSeasonGeneralProducts(season);
+        const goods: TradeGoodRef[] = Array.from(DEFAULT_LIFE_GOODS.values()).map((good) => ({
+            itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG),
+            category: good.category,
+            basePrice: good.basePrice,
+        }));
+        const generals = buildTradeGeneralsFromStock(this._generalProductStock, DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, {
+            personalityOf: (generalId) => this._roster.getAll().find((g) => g.id === generalId)?.personality?.type ?? null,
+            personalGoldOf: (generalId) => this._economy?.personalGold[generalId] ?? 0,
+        });
+        const ctx: TradeContext = {
+            season,
+            treasuryGrain: this._military.food,
+            overrides: {},
+            listings: this._marketListings,
+            city: { cityId: 'home', specialties: [], priceOffset: {} },
+            goods,
+        };
+        const planned = planSeasonEndAutoListing(
+            generals,
+            ctx,
+            parseTradeDecisionParams(tradeDecisionData),
+            parseAutoListingParams(autoListingData),
+            createSeededRng(`auto-listing:${season}`),
+        );
+        const existingIds = new Set(this._marketListings.map((listing) => listing.id));
+        const committed = await commitListingsWithStock(planned.listings, existingIds, async (listing) => {
+            const res = await api.cmd('item.consume', {
+                holder: { kind: 'general', id: listing.sellerId },
+                itemId: listing.itemId,
+                qty: listing.count,
+                sink: 'LISTING',
+            });
+            return res.ok === true;
+        });
+        return this.applySeasonEndListings(committed.accepted);
+    }
+
+    /**
+     * 季末 NPC 買家採購（PROG-2-10914）：依掛單與 npc-market-buyer 參數規劃採購，逐筆經共用 API market.list.sell 成交。
+     * NPC 買方的付款池只放本季採購額（規劃完才寫入，成交後歸零），不動玩家錢包與府庫既有金額。
+     * 回傳成交筆數與金額，供季報一行使用。沒綁共用 API 時不採購。
+     */
+    public async planSeasonEndNpcBuys(api: IApiClient | null): Promise<{ bought: number; gold: number }> {
+        if (!api) return { bought: 0, gold: 0 };
+        const params = parseNpcMarketBuyParams(npcMarketBuyData);
+        const plan = planNpcMarketPurchases(this._marketListings, params, {
+            citizenCount: params.defaultCitizenCount,
+            priceFactor: params.priceFactor,
+        });
+        const host = this.marketHost;
+        const season = this._clock.state.totalSeasonsElapsed;
+        // 每筆先經 applyWalletDeltas 特產 NPC 注入（有 ledger、守恆），成交失敗即撤回；殘金歸府庫。空計畫也會跑一次歸零。
+        const settled = await settleNpcMarketPurchases({
+            api,
+            buyerId: params.buyerId,
+            season,
+            timestamp: Date.now(),
+            purchases: plan.purchases,
+            economy: () => host.economy(),
+            setEconomy: (next) => host.setEconomy(next),
+        });
+        if (settled.failed.length > 0) console.warn('[GameSession] NPC 採購未成交 ' + settled.failed.join(','));
+        return { bought: settled.bought, gold: settled.gold };
+    }
+
+    /**
+     * 季末赤字安全閥（生活經濟規格 §四，PROG-2-10985）：糧草見底時，未成交食物掛單全數下架，轉為府庫糧草。
+     * 觸發條件（shouldDelistForGrain）：過第一年、軍糧低於下一季預估糧薪消耗且較上季下降，並且已武裝（觸發後糧草回升 > 0 才重新武裝）。
+     * 須排在掛單、NPC 採購、發薪之後呼叫（最後一步）。回傳下架筆數（未觸發或無食物掛單為 0）。
+     */
+    public applySeasonEndGrainDelist(config: SeasonPayrollConfig | null): number {
+        const params = parseGrainDepletionParams(grainDepletionData);
+        if (!params) return 0;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const food = this._military.food;
+        const estimatedConsumption = config
+            ? this.payrollPayees.reduce((sum, p) => sum + Math.max(0, Math.floor(p.rank)) * config.grainPerRank, 0)
+            : 0;
+        const fire = shouldDelistForGrain({ seasonsElapsed: season, seasonsPerYear: SEASONS_PER_YEAR, food, estimatedConsumption, state: this._grainDelist });
+        let delistedCount = 0;
+        let foodAfter = food;
+        if (fire) {
+            const foodGrainValue = new Map<string, number>();
+            for (const good of Array.from(DEFAULT_LIFE_GOODS.values())) {
+                if (!good.defaultFoodMode) continue;
+                foodGrainValue.set(productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), good.grainValue);
+            }
+            const result = settleSeasonEndGrainDelist({
+                eventId: `grain-delist:${season}`,
+                timestamp: Date.now(),
+                food,
+                economy: this._economy ?? { treasury: { gold: 0, grain: 0 }, personalGold: {} },
+                listings: this._marketListings,
+                params,
+                isFood: (itemId) => foodGrainValue.has(itemId),
+                itemGrainValue: (itemId) => foodGrainValue.get(itemId),
+                fallbackRate: SALE_WALLET_PARAMS.foodToGrainRatePerUnit,
+            });
+            if (result.ok && result.delisted.length > 0) {
+                this._military = { ...this._military, food: result.food };
+                this._economy = result.economy;
+                this._marketListings = result.listings;
+                delistedCount = result.delisted.length;
+                foodAfter = result.food;
+            }
+        }
+        this._grainDelist = nextGrainDelistState(this._grainDelist, foodAfter, delistedCount > 0);
+        if (this._autoSave && this._save) void this.save();
+        return delistedCount;
+    }
+
+    /**
+     * 季末食材換糧草（生活經濟落差表第 6 項，PROG-2-10883）：背包數量先經共用 API 讀成快照，
+     * settleFoodToGrain 在快照上同步判定，成功後才經 item.consume 逐筆扣貨；扣貨途中失敗則以 REFUND 補回已扣的。
+     * 沒綁共用 API 或沒有可換的食材時，軍糧原樣回傳。
+     */
+    private async _settleFoodStockForSeason(season: number): Promise<number> {
+        const api = this._itemApi;
+        const food = this._military.food;
+        if (!api) return food;
+        const lines: FoodStockLine[] = [];
+        const counts: Record<string, number> = {};
+        for (const good of Array.from(DEFAULT_LIFE_GOODS.values())) {
+            if (!good.defaultFoodMode) continue;
+            const itemId = productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG);
+            const res = await api.cmd<{ count: number }>('item.count', { itemId });
+            const count = res.ok === true ? res.result.count : 0;
+            if (count <= 0) continue;
+            counts[itemId] = count;
+            lines.push({ goodId: good.id, count });
+        }
+        if (lines.length === 0) return food;
+        const dispo = resolveFoodDispositions(lines, {}, DEFAULT_PRODUCT_STOCK_CONFIG, DEFAULT_LIFE_GOODS, undefined, SALE_WALLET_PARAMS.foodToGrainRatePerUnit);
+        if (!dispo.ok) return food;
+        const settled = settleFoodToGrain({
+            eventId: `food:${season}`,
+            timestamp: Date.now(),
+            state: { treasury: { gold: this._economy?.treasury.gold ?? 0, grain: food }, personalGold: { ...(this._economy?.personalGold ?? {}) } },
+            inventory: createSnapshotInventoryPort(counts),
+            entries: dispo.entries,
+        });
+        if (!settled.ok) return food;
+        const done: Array<{ itemId: string; count: number }> = [];
+        for (const c of settled.consumed) {
+            const res = await api.cmd('item.consume', { itemId: c.itemId, qty: c.count, sink: 'SEASON_FOOD_TO_GRAIN' });
+            if (res.ok !== true) {
+                const lost = await refundConsumedItems(api, done, `season-food:${season}`);
+                if (lost.length > 0) console.warn('[GameSession] 食材換糧草退款失敗（物品未回補）' + JSON.stringify(lost));
+                return food;
+            }
+            done.push(c);
+        }
+        return settled.state.treasury.grain;
+    }
+
+    /** 府庫黃金；尚未建立府庫（新局或舊存檔、首次發薪前）時為 null（PROG-2-10838） */
+    public get treasuryGold(): number | null {
+        return this._economy?.treasury.gold ?? null;
+    }
+
+    /** 欠薪送禮紀錄（武將 id → 最後收禮的季）；說明面板用來判斷本季是否已收過（PROG-2-10998） */
+    public get payrollGiftLog(): Readonly<PayrollGiftLog> {
+        return this._payrollGiftLog;
+    }
+
+    /**
+     * 欠薪送禮安撫（PROG-2-10998）：把庫房生活成品送給欠薪武將，回復忠誠。
+     * 驗證與忠誠數值在 PayrollGiftRule；扣貨走 item.consume，扣貨失敗則不動忠誠與紀錄。不動府庫黃金（成品 → 忠誠，守恆）。
+     */
+    public async giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan> {
+        const api = this._itemApi;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const good = DEFAULT_LIFE_GOODS.get(goodId);
+        const itemId = good ? productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG) : '';
+        let stockCount = 0;
+        if (api && good) {
+            const res = await api.cmd<{ count: number }>('item.count', { itemId });
+            stockCount = res.ok === true ? res.result.count : 0;
+        }
+        const plan = planPayrollGift({
+            generalId,
+            goodId,
+            season,
+            unpaidIds: this.payrollPayees.filter((p) => p.arrears > 0).map((p) => p.id),
+            giftLog: this._payrollGiftLog,
+            stockCount,
+        });
+        if (!plan.ok) return plan;
+        if (!api) return { ok: false, reason: 'no-api' };
+        const consumed = await api.cmd('item.consume', { itemId: plan.itemId, qty: 1, sink: 'PAYROLL_GIFT' });
+        if (consumed.ok !== true) return { ok: false, reason: 'no-stock' };
+        const current = this._tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
+        this._tallyLoyalty = { ...this._tallyLoyalty, [generalId]: { ...current, loyalty: Math.min(SEASON_PERSONALITY_TUNING.loyaltyMax, current.loyalty + plan.loyaltyDelta) } };
+        this._payrollGiftLog = commitPayrollGift(this._payrollGiftLog, plan);
+        await this._autoSaveAfterTallyChange();
+        return plan;
+    }
+
+    /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
+    public get payrollPayees(): readonly { id: string; name: string; rank: number; loyalty: number; arrears: number; warned: boolean }[] {
+        const mercenaryIds = new Set<string>();
+        for (const merc of this._mercenaries.mercenaries) {
+            mercenaryIds.add(merc.uid);
+            if (merc.generalId) mercenaryIds.add(merc.generalId);
+        }
+        return this._roster.getAll()
+            .filter((g) => !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard && !mercenaryIds.has(g.id))
+            .map((g) => ({
+                id: g.id,
+                name: g.name,
+                rank: g.generalRank ?? 0,
+                loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
+                arrears: this._salaryLedger.arrears[g.id] ?? 0,
+                warned: this.salaryWarnedOf(g.id),
+            }));
+    }
+
     /**
      * 每季府庫發薪（PROG-2-10651，取代 RET-10 的轉蛋錢包發薪）：薪水扣府庫黃金與軍糧，轉蛋金不動。
      * 府庫黃金尚未建立（新局或舊存檔）時，先給足 startingSeasons 季的黃金薪水再發薪。
@@ -7520,6 +7954,16 @@ export class GameSession implements AcademyRecordPort {
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
+        // 季末第 ① 步：食材換糧草（先於發薪，換得的糧草計入本季軍糧）
+        this._military = { ...this._military, food: await this._settleFoodStockForSeason(season) };
+        // 季末第 ①b 步：季節收成（秋收最多、冬最少）入府庫軍糧，不超過糧倉上限；收成屬於剛結束的那一季
+        const harvestTable = parseSeasonalHarvestTable(seasonGrainHarvestData);
+        if (harvestTable) {
+            const harvest = harvestGrainOf(endedSeasonOf(this._clock.state.currentSeason), harvestTable);
+            this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + harvest) };
+        } else {
+            console.warn('[GameSession] season-grain-harvest 參數缺欄位，本季不入收成');
+        }
         const mercenaryIds = new Set<string>();
         for (const merc of this._mercenaries.mercenaries) {
             mercenaryIds.add(merc.uid);
@@ -7561,6 +8005,10 @@ export class GameSession implements AcademyRecordPort {
             ...(economyBefore.marketListings ? { marketListings: economyBefore.marketListings } : {}),
             ...(economyBefore.marketRecords ? { marketRecords: economyBefore.marketRecords } : {}),
         };
+        // 清貧共苦係數：府庫不足發薪（hardTimes）時練習效率打折；下一季發足即解除（不改欠薪忠誠規則）
+        const poorParams = parsePoorShareParams(poorShareData);
+        // 府庫不足即有人欠薪（與 runSeasonPayroll 的 hardTimes 定義相同）
+        this._poorShare = poorParams ? resolvePoorShare({ hardTimes: result.unpaid.length > 0 }, poorParams) : { active: false, coefficient: 1 };
         this._military = { ...this._military, food: result.food };
         this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;
@@ -8046,6 +8494,7 @@ export class GameSession implements AcademyRecordPort {
         const firstClear = result === 'player-win' && !this._firstBattleCleared;
         if (firstClear) this._firstBattleCleared = true;
         if (result === 'player-win') this.reportYear1Goal({ type: 'battle-win' });
+        if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
         if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
@@ -8660,6 +9109,7 @@ export class GameSession implements AcademyRecordPort {
         return {
             ...this._createBaseSnapshot(now),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
+            ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
             ...(this._honorWall.honorWallRecords.length > 0 || this._honorWall.currentYearSnapshot
                 ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
@@ -8671,6 +9121,9 @@ export class GameSession implements AcademyRecordPort {
             ...(this._itemMeta.seq > 0 || Object.keys(this._itemMeta.periodic).length > 0 || this._itemMeta.instances !== undefined ? { itemMeta: normalizeItemMeta(this._itemMeta) } : {}),
             military: this.military,
             ...(this._economy ? { economy: this._economy } : {}),
+            ...(this._marketListings.length > 0 ? { marketListings: this._marketListings.map((l) => ({ ...l })) } : {}),
+            ...(Object.keys(this._generalProductStock).length > 0 ? { generalProductStock: normalizeGeneralProductStock(this._generalProductStock) } : {}),
+            ...(this._generalSeasonProductSeason !== null ? { generalSeasonProductSeason: this._generalSeasonProductSeason } : {}),
             yearAgingEvents: this._yearAgingEvents.map((event) => ({ ...event })),
             resources: {
                 fame: this._fame,
@@ -8701,6 +9154,7 @@ export class GameSession implements AcademyRecordPort {
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
             year1Goals: copyYear1GoalsState(this._year1Goals),
+            todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
             bondPoints: this._bondPoints,
             friendBorrowLedger: { records: [...this._borrowLedger.records] },
@@ -8752,10 +9206,12 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(friendships).length > 0 ? { friendships } : {}),
             ...(Object.keys(friendshipPairs).length > 0 ? { friendshipPairs } : {}),
             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
+            ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
+            ...(isEmptyEncounterState(this._lifeEncounter.serialize()) ? {} : { lifeEncounter: this._lifeEncounter.serialize() }),
             ...(isEmptyGeneralMind(mindSave) ? {} : { generalMind: mindSave }),
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
@@ -8765,8 +9221,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -8812,7 +9268,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._infusionRecords.length > 0) fields.infusionRecords = this._infusionRecords.map((record) => ({ ...record }));
         if (this._pendingSceneGambit) fields.pendingSceneGambit = { ...this._pendingSceneGambit };
         if (this._extremeTask.weekIndex >= 0 || this._extremeTask.rewards.length > 0) fields.extremeTask = { ...this._extremeTask, rewards: this._extremeTask.rewards.map((drop) => ({ ...drop })) };
-        if (this._salaryLedger.lastSettledSeason !== null) fields.salaryLedger = { arrears: { ...this._salaryLedger.arrears }, lastSettledSeason: this._salaryLedger.lastSettledSeason };
+        if (this._salaryLedger.lastSettledSeason !== null) fields.salaryLedger = { arrears: { ...this._salaryLedger.arrears }, lastSettledSeason: this._salaryLedger.lastSettledSeason, ...((this._salaryLedger.warned ?? []).length > 0 ? { warned: [...(this._salaryLedger.warned ?? [])] } : {}) };
+        if (this._grainDelist.lastFood !== null || !this._grainDelist.armed) fields.grainDelist = { ...this._grainDelist };
         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
@@ -8860,6 +9317,7 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = normalizeClanPrestige(snapshot.clanPrestige);
         this._infusionRecords = normalizeInfusionRecords(snapshot.infusionRecords);
         this._salaryLedger = normalizeSalaryLedger(snapshot.salaryLedger);
+        this._grainDelist = normalizeGrainDelistState(snapshot.grainDelist);
         this._extremeTask = normalizeExtremeTaskState(snapshot.extremeTask);
         this._pendingSceneGambit = normalizePendingSceneGambit(snapshot.pendingSceneGambit);
         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
@@ -8988,7 +9446,7 @@ export class GameSession implements AcademyRecordPort {
         this._clock.restore(snapshot.gameTime);
         // 學府修業進行中：外界時鐘以入學當下的快照為準，防止修業期間被改存檔刷季（PROG-2-9189）
         this._occupancy.restore(snapshot.occupancy);
-        const lifeSave = splitLifeSkillsSave(snapshot.lifeSkills);
+        const lifeSave = splitLifeSkillsSave(guardLifeSkillsSave(snapshot.lifeSkills) as Parameters<typeof splitLifeSkillsSave>[0]);
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
@@ -9007,6 +9465,7 @@ export class GameSession implements AcademyRecordPort {
         this._nurture?.restoreState(snapshot.nurture);
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
         this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
+        this._todayThree = normalizeTodayThreeState(snapshot.todayThree);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);
         this._bondPoints = normalizeBondPoints(snapshot.bondPoints);
         this._borrowLedger = normalizeBorrowLedger(snapshot.friendBorrowLedger);
@@ -9041,6 +9500,7 @@ export class GameSession implements AcademyRecordPort {
         this._discoveryExp = progress.exp;
         this._setInventory(normalizeInventory(snapshot.inventory));
         this._legendaryMentoringUsedIds = (snapshot.legendaryMentoringUsedIds ?? []).filter((id) => typeof id === 'string');
+        this._firstMeetGeneralIds = normalizeFirstMeetGeneralIds(snapshot.firstMeetGeneralIds);
         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
@@ -9057,10 +9517,13 @@ export class GameSession implements AcademyRecordPort {
         const npcIdBackfilled = savedNpcPlayerId === null;
         this._npcPlayerId = savedNpcPlayerId ?? npcPlayerIdFromSeed(Math.floor(Math.random() * 4294967296));
         this._npcMemory = normalizeNpcMemory(snapshot.npcMemory, this._npcPlayerId) ?? createNpcMemory(this._npcPlayerId);
+        this._syncMarketSellContext();
+        this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA, normalizeEncounterState(snapshot.lifeEncounter));
         this._mindWrite().restore(snapshot.generalMind);
         FriendshipService.getInstance().loadSnapshot(snapshot.friendships);
         FriendshipService.getInstance().loadPairs(snapshot.friendshipPairs);
         this._friendshipActions.restore(snapshot.friendshipActionLog);
+        this._payrollGiftLog = normalizePayrollGiftLog(snapshot.payrollGiftLog);
         this._legacyCount = normalizeLegacyCount(snapshot.legacyCount);
         this._officerState = normalizeOfficerState(snapshot.officerState);
         this._officerTrial = normalizeOfficerTrial(snapshot.officerTrial);
@@ -9089,7 +9552,11 @@ export class GameSession implements AcademyRecordPort {
         this._femaleSystem = normalizeFemaleSystemState(snapshot.femaleSystem);
         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
         this._military = normalizeMilitaryReserve(snapshot.military);
-        this._economy = snapshot.economy !== undefined ? normalizeEconomySlice(snapshot.economy) : null;
+        // 讀檔修復（PROG-2-10949）：巢狀欄位負數歸零、未知品項丟棄、掛單 id 去重；正常存檔讀回不變
+        this._economy = snapshot.economy !== undefined ? guardEconomySlice(snapshot.economy) : null;
+        this._marketListings = guardMarketListings(snapshot.marketListings, { knownItemIds: KNOWN_PRODUCT_ITEM_IDS });
+        this._generalProductStock = guardGeneralProductStock(snapshot.generalProductStock, { knownItemIds: KNOWN_PRODUCT_ITEM_IDS });
+        this._generalSeasonProductSeason = typeof snapshot.generalSeasonProductSeason === 'number' ? snapshot.generalSeasonProductSeason : null;
         this._yearAgingEvents = normalizeYearAgingEvents(snapshot.yearAgingEvents);
         this._prison = normalizePrisonState<GeneralConfig>(snapshot.prison);
         this._fame = clampResource('fame', normalizeFame(snapshot.resources?.fame));
@@ -9097,7 +9564,10 @@ export class GameSession implements AcademyRecordPort {
         this._autoNurtureTickets = normalizeAutoNurtureTickets(snapshot.resources?.autoNurtureTickets);
         this._mainlineNurtureClearedOnce = normalizeFlag(snapshot.resources?.mainlineNurtureClearedOnce);
         // 舊檔沒有旗標：已有通關紀錄視為打過首戰，否則 false
-        this._firstBattleCleared = normalizeFlag(snapshot.resources?.firstBattleCleared) || this._clearedStageIds.length > 0;
+        // 本次遊玩已打贏首戰就不可被較舊的存檔洗回 false：戰後存檔還在寫、玩家就回大廳時，大廳讀到的是戰前舊檔，
+        // 會讓「出去逛逛」打贏後仍上鎖（PROG-2-11004）。新局由 startNewGame 重置，不受此影響。
+        this._firstBattleCleared = this._firstBattleCleared
+            || normalizeFlag(snapshot.resources?.firstBattleCleared) || this._clearedStageIds.length > 0;
         this._openingRedFaceShown = normalizeFlag(snapshot.resources?.openingRedFaceShown)
             || (snapshot.resources?.firstBattleCleared === undefined && this._clearedStageIds.length > 0);
         this._mentorGuideDone = normalizeFlag(snapshot.resources?.mentorGuideDone);

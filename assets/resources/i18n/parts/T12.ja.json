@@ -398,5 +398,21 @@
   "life.work.work_foraging_3": "干し筍",
   "life.work.work_foraging_3.desc": "竹の子を干して保存。長持ちする。",
   "life.work.work_foraging_4": "百草の袋",
-  "life.work.work_foraging_4.desc": "いろいろな野草を一袋にまとめた。香りが豊か。"
+  "life.work.work_foraging_4.desc": "いろいろな野草を一袋にまとめた。香りが豊か。",
+  "life.work.work_jade_carving_1": "粗磨きの玉珠",
+  "life.work.work_jade_carving_1.desc": "玉を磨いた小さな珠。まだ少しざらつくが、紐に通せばお守りになる。",
+  "life.work.work_jade_carving_2": "無地の玉佩",
+  "life.work.work_jade_carving_2.desc": "つるりとした玉佩。角が丸く、腰に下げると落ち着いた雰囲気になる。",
+  "life.work.work_jade_carving_3": "雲紋の玉環",
+  "life.work.work_jade_carving_3.desc": "玉環に流れる雲が刻まれている。回すと雲が動くように見える。",
+  "life.work.work_jade_carving_4": "透かし彫りの玉璧",
+  "life.work.work_jade_carving_4.desc": "透かし彫りで光を通す玉璧。灯にかざすと模様が幾重にも重なって見える。",
+  "life.work.work_paper_making_1": "粗い草紙",
+  "life.work.work_paper_making_1.desc": "草の繊維ですいた紙。縁が毛羽立ち、墨がにじみやすい。",
+  "life.work.work_paper_making_2": "白い綿紙",
+  "life.work.work_paper_making_2.desc": "綿の繊維ですいた白い紙。平らで薄く、手紙に向いている。",
+  "life.work.work_paper_making_3": "金泥散らしの箋",
+  "life.work.work_paper_making_3.desc": "紙面に細かな金粉を散らした一枚。取り出すと皆が見入る。",
+  "life.work.work_paper_making_4": "きめ細かな宣紙",
+  "life.work.work_paper_making_4.desc": "きめ細かく均一な紙。墨がにじまず、書にも絵にも最適。"
 }
