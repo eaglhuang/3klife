@@ -3293,8 +3293,7 @@ export class LobbyScene extends Component {
             t: (key) => services().i18n.t(key),
             applyPlayerDelta: (delta) => applyPlayerDeltaTo(delta, {
                 goldOwned: () => gacha.getCurrencyAmount('gold'),
-                // 加金錢目前沒有對應的 API 指令（wallet 只有 spend）；待 PM 決定後再接，見 PR 說明
-                grantGold: () => { /* 未接：見 PR 說明 */ },
+                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
                 spendGold: (amount) => { void services().api.cmd('wallet.spend', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
                 adjustFood: (delta) => { services().session.adjustFood(delta); },
             }),

@@ -6,7 +6,7 @@
  * 不足回 E301 且不扣。現階段 amount 由呼叫端提供（價格尚未進商店框架）；
  * 價格權威化隨 shop.buy 命令遷移（見卡 PROG-2-9201 notes 的剩餘清單）。
  */
-import { WALLET_CURRENCIES, type WalletBalanceResult, type WalletSpendResult } from '../../../shared/api/ApiCommands';
+import { WALLET_CURRENCIES, type WalletBalanceResult, type WalletEarnResult, type WalletSpendResult } from '../../../shared/api/ApiCommands';
 import { ApiError } from '../../../shared/api/ApiErrors';
 import type { LocalApiAdapter } from './LocalApiAdapter';
 
@@ -39,6 +39,25 @@ export function registerWalletCommands(adapter: LocalApiAdapter, getWallet: () =
         }
         const balance = wallet.balance(currency);
         const result: WalletSpendResult = { currency, spent: amount, balance };
+        return {
+            result,
+            delta: [{ path: currency === 'silver' ? '/family/silver' : `/gachaWallet/${currency}`, op: 'replace', value: balance }],
+            events: [{ evt: 'inventory.changed', data: { currency, balance, reason: args.reason } }],
+        };
+    });
+
+    // 入帳（wallet.earn）：比照 wallet.spend；權威端沒實作 credit 時回 CREDIT_UNSUPPORTED 且不改動餘額。
+    adapter.register('wallet.earn', (args) => {
+        const currency = args.currency;
+        const amount = args.amount;
+        if (typeof currency !== 'string' || WALLET_CURRENCIES.indexOf(currency) < 0) throw new ApiError('CURRENCY_UNKNOWN', `未知幣別 ${String(currency)}`);
+        if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0) throw new ApiError('INVALID_SCHEMA', 'amount 必須是正整數');
+        if (typeof args.reason !== 'string' || args.reason.length === 0) throw new ApiError('INVALID_SCHEMA', 'reason 不可為空');
+        const wallet = requireWallet();
+        if (!wallet.credit) throw new ApiError('CREDIT_UNSUPPORTED', `${currency} 錢包不接受入帳`);
+        wallet.credit(currency, amount);
+        const balance = wallet.balance(currency);
+        const result: WalletEarnResult = { currency, earned: amount, balance };
         return {
             result,
             delta: [{ path: currency === 'silver' ? '/family/silver' : `/gachaWallet/${currency}`, op: 'replace', value: balance }],

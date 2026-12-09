@@ -4,7 +4,7 @@ import { EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport } from '../../core/sy
 import type { LordLineService } from '../../core/dialogue/LordLineService';
 import type { FactionStatTable, FloatLine, InteractionView, LordProfile, PlayerDelta } from '../core/LordInteractionController';
 import { LordInteractionFlow, type LordInteractionViewPort } from '../core/LordInteractionFlow';
-import { LordInteractionPanel } from './LordInteractionPanel';
+import { LordInteractionPanel, mountLordInteractionPanelRuntime } from './LordInteractionPanel';
 
 const { ccclass, property } = _decorator;
 
@@ -36,17 +36,15 @@ export class LordInteractionHost extends Component {
     private _unsubscribe: (() => void) | null = null;
     private _bound = false;
 
-    protected onLoad(): void {
-        // 選項按鈕只綁一次；每次 render 只換目前的 onChoose，避免監聽器重複疊加。
-        this.panel?.bindChoose((choiceId) => { this._onChoose?.(choiceId); });
-    }
-
-    /** 綁定並開始監聽季報。只會生效一次，重複呼叫忽略。 */
+    /** 綁定並開始監聽季報。只會生效一次，重複呼叫忽略。沒有編輯器接的面板時改用程式建立。 */
     public bind(binding: LordInteractionHostBinding): void {
         if (this._bound) return;
         this._bound = true;
         this._lines = binding.lines;
         void binding.lines.ensure();
+        if (!this.panel) this.panel = mountLordInteractionPanelRuntime(this.node);
+        // 選項按鈕只綁一次；每次 render 只換目前的 onChoose，避免監聽器重複疊加。
+        this.panel.bindChoose((choiceId) => { this._onChoose?.(choiceId); });
         const port: LordInteractionViewPort = {
             show: (view: InteractionView, onChoose: (choiceId: string) => void) => {
                 this._onChoose = onChoose;

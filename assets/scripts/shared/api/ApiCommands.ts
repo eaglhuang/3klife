@@ -20,6 +20,7 @@ export interface ApiCommandMeta {
 /** 共通命令表 */
 export const API_COMMANDS = Object.freeze({
     'wallet.spend': { kind: 'cmd', revGuard: false },
+    'wallet.earn': { kind: 'cmd', revGuard: false },
     'wallet.balance': { kind: 'query', revGuard: false },
     'item.grant': { kind: 'cmd', revGuard: false },
     'item.consume': { kind: 'cmd', revGuard: false },
@@ -135,6 +136,19 @@ export interface WalletSpendArgs {
     amount: number;
     /** 用途標籤（記帳與稽核用），例如 JOB_CHANGE_ORDER */
     reason: string;
+}
+
+/** wallet.earn：入帳意圖（與 wallet.spend 對稱）。amount 為正整數；權威端不支援入帳時回 CREDIT_UNSUPPORTED 且不改餘額 */
+export interface WalletEarnArgs {
+    currency: string;
+    amount: number;
+    reason: string;
+}
+
+export interface WalletEarnResult {
+    currency: string;
+    earned: number;
+    balance: number;
 }
 
 export interface WalletSpendResult {

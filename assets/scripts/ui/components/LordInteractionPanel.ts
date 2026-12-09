@@ -1,7 +1,55 @@
-import { _decorator, Color, Component, Label, Node, Sprite, Vec3, tween } from 'cc';
+import { _decorator, Color, Component, Label, Node, Sprite, UITransform, Vec3, tween } from 'cc';
 import type { FloatLine, InteractionView } from '../core/LordInteractionController';
 
 const { ccclass, property } = _decorator;
+
+/** 程式建立面板用的版面（暫定，待實機截圖後調整）：寬、標題與君主名、開場、內文、三個選項、飄字位置。 */
+const PANEL_SIZE = { width: 640, height: 420 };
+const OPTION_COUNT = 3;
+
+function makeLabelNode(parent: Node, name: string, x: number, y: number, width: number, fontSize: number): Label {
+    const node = new Node(name);
+    node.addComponent(UITransform).setContentSize(width, fontSize + 12);
+    node.setPosition(x, y, 0);
+    parent.addChild(node);
+    const label = node.addComponent(Label);
+    label.fontSize = fontSize;
+    label.lineHeight = fontSize + 6;
+    return label;
+}
+
+/**
+ * 不靠編輯器：在 parent 底下程式建立面板（標題、君主名、開場、內文、選項按鈕、飄字樣板），回傳綁好的面板元件。
+ * 版面座標是暫定值；頭像與底圖未接，色塊退回用姓氏字。實機版面待截圖驗收。
+ */
+export function mountLordInteractionPanelRuntime(parent: Node): LordInteractionPanel {
+    const root = new Node('LordInteractionPanelRuntime');
+    root.addComponent(UITransform).setContentSize(PANEL_SIZE.width, PANEL_SIZE.height);
+    parent.addChild(root);
+    const panel = root.addComponent(LordInteractionPanel);
+    panel.titleLabel = makeLabelNode(root, 'Title', 0, 170, 600, 28);
+    panel.lordNameLabel = makeLabelNode(root, 'LordName', 0, 130, 600, 22);
+    panel.surnameLabel = makeLabelNode(root, 'Surname', -240, 130, 120, 40);
+    panel.openingLabel = makeLabelNode(root, 'Opening', 0, 80, 600, 20);
+    panel.bodyLabel = makeLabelNode(root, 'Body', 0, 30, 600, 20);
+    panel.optionNodes = [];
+    for (let i = 0; i < OPTION_COUNT; i++) {
+        const option = new Node(`Option${i}`);
+        option.addComponent(UITransform).setContentSize(560, 48);
+        option.setPosition(0, -40 - i * 60, 0);
+        option.active = false;
+        root.addChild(option);
+        const text = makeLabelNode(option, 'Label', 0, 0, 540, 22);
+        text.node.name = 'OptionLabel';
+        panel.optionNodes.push(option);
+    }
+    const template = new Node('FloatTemplate');
+    template.setPosition(0, -240, 0);
+    template.active = false;
+    root.addChild(template);
+    panel.floatTextTemplate = template;
+    return panel;
+}
 
 /**
  * 諸侯來訪互動面板（天下大勢季度演出後彈出）。
