@@ -94,7 +94,7 @@ export function normalizeOutingUsedSeasons(raw: unknown): number[] {
     for (const v of raw) {
         if (typeof v === 'number' && Number.isInteger(v) && v >= 1) set.add(v);
     }
-    return [...set].sort((a, b) => a - b);
+    return Array.from(set).sort((a, b) => a - b);
 }
 
 /**
@@ -153,7 +153,7 @@ export function applyOuting(state: OutingRecuperateState, seasonIndex: number, r
     const eventLineKey = pickLine(rng, rules.eventLineKeys, 'academy.outing.line');
     const usedSet = new Set<number>([...state.outingUsedSeasons, seasonIndex]);
     return {
-        state: { ...state, outingUsedSeasons: [...usedSet].sort((a, b) => a - b) },
+        state: { ...state, outingUsedSeasons: Array.from(usedSet).sort((a, b) => a - b) },
         moodDelta: rules.moodDelta,
         energyGain,
         eventLineKey,
