@@ -29,6 +29,10 @@ import { registerSkillCommands, type SkillHost } from './SkillCommands';
 import { registerAcademyHostCommands, type AcademyHost } from './AcademyHostCommands';
 import { registerSaveCommands, type LocalSaveStore } from './SaveCommands';
 import { registerWalletCommands, type WalletAuthority } from './WalletCommands';
+import { registerShopCommands, type ShopAuthority } from './ShopCommands';
+import { registerCollectionCommands, type CollectionAuthority } from './CollectionCommands';
+import type { ShopConfigV1 } from '../../../shared/shop/ShopRules';
+import type { CollectionConfigV1 } from '../../../shared/collection/CollectionRules';
 
 export interface LocalApiBundle {
     api: LocalApiAdapter;
@@ -66,6 +70,12 @@ export interface LocalApiBundle {
     registerStoryEffect(kind: string, handler: StoryEffectHandler): void;
     /** 條件事實（數值、持有物、官職階位） */
     setStoryHooks(hooks: Pick<StoryPorts, 'facts'>): void;
+    /** 買賣商店（PROG-2-11228）：狀態存放綁定與商店設定換入 */
+    setShopAuthority(authority: ShopAuthority | null): void;
+    setShopConfig(config: ShopConfigV1): void;
+    /** 收藏／圖鑑（PROG-2-11228）：狀態存放綁定與圖鑑設定換入 */
+    setCollectionAuthority(authority: CollectionAuthority | null): void;
+    setCollectionConfig(config: CollectionConfigV1): void;
 }
 
 export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptions = {}): LocalApiBundle {
@@ -91,6 +101,10 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let storyConfig: StoryConfigV1 = DEFAULT_STORY_CONFIG;
     let storyHooks: Pick<StoryPorts, 'facts'> = {};
     const storyHandlers: Record<string, StoryEffectHandler> = {};
+    let shopAuthority: ShopAuthority | null = null;
+    let shopConfig: ShopConfigV1 = { schema: 'shop-config.v1', shops: [] };
+    let collectionAuthority: CollectionAuthority | null = null;
+    let collectionConfig: CollectionConfigV1 = { schema: 'collection-def.v1', collections: [] };
     registerSaveCommands(api, store);
     registerWalletCommands(api, () => wallet);
     registerItemCommands(api, () => ({ authority, wallet, config }));
@@ -103,7 +117,13 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerDebugCommands(api, () => debugHost, () => wallet);
     registerAcademyHostCommands(api, () => academyHost);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
+    registerShopCommands(api, () => ({ authority: shopAuthority, wallet, config: shopConfig }));
+    registerCollectionCommands(api, () => ({ authority: collectionAuthority, config: collectionConfig }));
     return {
+        setShopAuthority: (next) => { shopAuthority = next; },
+        setShopConfig: (next) => { shopConfig = next; },
+        setCollectionAuthority: (next) => { collectionAuthority = next; },
+        setCollectionConfig: (next) => { collectionConfig = next; },
         api,
         setWallet: (next) => { wallet = next; },
         setDebugHost: (next) => { debugHost = next; },
