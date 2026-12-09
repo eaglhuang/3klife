@@ -395,6 +395,9 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const resonance = !failed && state.resonanceLockTurns === 0
         && (result.statBonusPct >= ACADEMY_TUNING.resonanceThresholdPct || firstRainbow);
     if (!failed) rollTrainHint(state, target, station.mentors.length > 0, resonance);
+    if (!failed && station.rainbowCount > 0) {
+        state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
+    }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,

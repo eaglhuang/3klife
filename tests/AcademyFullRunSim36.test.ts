@@ -298,6 +298,28 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         }
     });
 
+    suite.test('彩圈時機（PM 12/09）：一般玩法（練專長）第 6 回合前至少亮 1 次，好感 0 與 40 開局都檢查', () => {
+        for (const r of allRuns().filter((x) => x.strategy === 'specialty')) {
+            assert.isTrue(r.firstRainbowTurn !== null && r.firstRainbowTurn <= 5, `${r.seed}/${r.bond} 第 ${r.firstRainbowTurn} 回合才首次彩圈`);
+        }
+    });
+
+    suite.test('彩圈次數（PM 12/09）：一般玩法（練專長）整局 6～10 次', () => {
+        for (const r of allRuns().filter((x) => x.strategy === 'specialty')) {
+            assert.isTrue(r.rainbowTrains >= 6 && r.rainbowTrains <= 10, `${r.seed}/${r.bond} 整局彩圈 ${r.rainbowTrains} 次`);
+        }
+    });
+
+    suite.test('彩圈次數（PM 12/09）：常休息、隨便練的玩法，每組（好感）中位數 4 次以上', () => {
+        for (const bond of SIM36_BOND_ARMS) {
+            for (const strategy of ['rest-often', 'random'] as const) {
+                const counts = allRuns().filter((x) => x.bond === bond && x.strategy === strategy).map((x) => x.rainbowTrains).sort((a, b) => a - b);
+                const median = (counts[3] + counts[4]) / 2;
+                assert.isTrue(median >= 4, `${strategy}/${bond} 彩圈次數中位數 ${median}`);
+            }
+        }
+    });
+
     suite.test('只練彩圈：只要有可亮的彩圈回合，整局至少亮一次彩圈', () => {
         for (const r of allRuns().filter((x) => x.strategy === 'rainbow')) {
             if (r.rainbowAvailableTurns > 0) {
