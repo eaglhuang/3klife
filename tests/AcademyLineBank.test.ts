@@ -50,6 +50,19 @@ export function createAcademyLineBankSuite(): TestSuite {
         }
     });
 
+    suite.test('每把鍵至少 3 句；簡中無夾英文單字、期中不出現補考、答應過不過量', () => {
+        const perKey = new Map<string, number>();
+        for (const line of LIBRARY.lines) perKey.set(line.key, (perKey.get(line.key) ?? 0) + 1);
+        assert.equals(192, perKey.size, '192 把鍵都有句');
+        for (const [key, n] of perKey) assert.isTrue(n >= 3, `${key} 只有 ${n} 句`);
+        for (const line of LIBRARY.lines) {
+            assert.isFalse(/[A-Za-z]{2,}/.test(line.textZhCn ?? ''), `簡中夾英文：${line.textZhCn}`);
+            const all = [line.textZhTw, line.textZhCn, line.textEn, line.textJa].join(' ');
+            assert.isFalse(/補考|补考|make-?up exam|再試験/i.test(all), `期中不補考（使用者裁定）：${line.textZhTw}`);
+        }
+        assert.isTrue(LIBRARY.lines.filter((l) => l.textZhTw.includes('答應過')).length <= 8, '答應過口頭禪不過量');
+    });
+
     suite.test('情境目錄：互動類別、場景、心情、性格都在中台封閉集合內', () => {
         assert.equals(48, contextCatalog.contexts.length, '48 個情境');
         const seen = new Set<string>();

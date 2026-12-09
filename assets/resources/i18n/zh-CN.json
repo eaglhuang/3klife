@@ -5707,5 +5707,15 @@
   "ui.academy.summercampview.reason.energy": "精力不足，需要 {0} 点才能开始夏训",
   "ui.academy.summercampview.reason.inProgress": "夏训进行中，不能另选方针",
   "ui.academy.summercampview.reason.finished": "本季夏训已完成",
-  "ui.academy.summercampview.result.summary": "夏训四回合已完成，剩余外出事件 {0} 次"
+  "ui.academy.summercampview.result.summary": "夏训四回合已完成，剩余外出事件 {0} 次",
+  "ui.academy.ledger.title": "学识点账本",
+  "ui.academy.ledger.balance": "当前学识点：{0}",
+  "ui.academy.ledger.kind.earn": "获得",
+  "ui.academy.ledger.kind.spend": "花费",
+  "ui.academy.ledger.source.course": "课程",
+  "ui.academy.ledger.source.outing": "外出",
+  "ui.academy.ledger.source.midterm": "期中考评",
+  "ui.academy.ledger.source.summer": "夏训",
+  "ui.academy.ledger.use.tactic": "买战法",
+  "ui.academy.ledger.use.facility": "升学堂"
 }
