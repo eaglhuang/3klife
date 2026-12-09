@@ -29,7 +29,6 @@ import {
     type RosterMentorEntry,
 } from '../systems/RitualCeremonyModel';
 import { evaluateTeachQuota, resolveTeacherTitle, type TeacherTitleId } from '../systems/LineageTitles';
-import { activateFamilyArt } from '../systems/LineageFamilyArtRecord';
 import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageKaimengRecord, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
 import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 
@@ -223,7 +222,7 @@ export function performKaimeng(
 
     const next: LineageSaveSlice = {
         kaimeng: { ...slice.kaimeng, [input.childId]: record },
-        familyArt: activateFamilyArt(slice, input.childId).familyArt,
+        familyArt: { ...slice.familyArt },
         kaimengByYear: { ...slice.kaimengByYear, [String(input.year)]: (slice.kaimengByYear[String(input.year)] ?? 0) + 1 },
         teachLifetime: { ...slice.teachLifetime },
         teachByYear: { ...slice.teachByYear },
