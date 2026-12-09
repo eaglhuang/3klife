@@ -5,10 +5,11 @@
  * 價格與可買判斷仍由 AcademySeasonEndViewModel（→ purchaseTactic）負責；本檔只補：
  * - 主修屬性相關戰法的本季折扣（預覽價，只到季末）。
  * - 本季小結：本季獲得、本季已花、剩餘、戰法欄數。
- * 實際扣點尚未走折扣：接線時需在 purchaseTactic 增加季折扣參數（接點見回報）。
+ * 實際扣點：purchaseTactic 收 seasonDiscountPct（選填），與本檔共用 applySeasonDiscount，預覽價＝實扣價。
  */
 import seasonBuyJson from '../../../../resources/data/academy-season-buy.json';
 import { ACADEMY_TACTIC_SLOTS, type AcademyStatKey } from './AcademyTypes';
+import { applySeasonDiscount } from './AcademyGraduationPurchase';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
 import type { SeasonEndRow, SeasonEndViewModel } from './AcademySeasonEndViewModel';
 
@@ -33,12 +34,7 @@ export function seasonMainStatDiscountPct(tacticStat: AcademyStatKey | null, mai
  * price 為負數或非有限數時丟錯。
  */
 export function previewSeasonPrice(price: number, discountPct: number): number {
-    if (!Number.isFinite(price) || price < 0) {
-        throw new RangeError(`學費必須為非負數，收到 ${price}`);
-    }
-    if (price === 0) return 0;
-    const pct = Math.max(0, Math.min(100, Math.round(discountPct)));
-    return Math.max(1, Math.round((price * (100 - pct)) / 100));
+    return applySeasonDiscount(price, discountPct);
 }
 
 export interface SeasonBuyRowPreview extends SeasonEndRow {
