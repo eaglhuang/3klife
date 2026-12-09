@@ -73,6 +73,34 @@
         "help.tip.grocery.2",
         "help.tip.grocery.3"
       ]
+    },
+    {
+      "id": "ally_reinforce",
+      "titleKey": "help.tip.ally.title",
+      "lineKeys": [
+        "help.tip.ally.1",
+        "help.tip.ally.2",
+        "help.tip.ally.3",
+        "help.tip.ally.4"
+      ]
+    },
+    {
+      "id": "ally_gift",
+      "titleKey": "help.tip.ally_gift.title",
+      "lineKeys": [
+        "help.tip.ally_gift.1",
+        "help.tip.ally_gift.2",
+        "help.tip.ally_gift.3"
+      ]
+    },
+    {
+      "id": "intel_purchase",
+      "titleKey": "help.tip.intel.title",
+      "lineKeys": [
+        "help.tip.intel.1",
+        "help.tip.intel.2",
+        "help.tip.intel.3"
+      ]
     }
   ]
 }
