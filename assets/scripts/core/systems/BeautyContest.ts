@@ -347,12 +347,12 @@ export function startBeautyContest(input: BeautyContestInput): BeautyContestStat
         byFaction.set(e.factionId, [...(byFaction.get(e.factionId) ?? []), id]);
     }
     const boostIds = new Set<string>();
-    for (const [factionId, ids] of byFaction) {
+    byFaction.forEach((ids, factionId) => {
         if (ids.length >= CFG.sameFactionBonus.minAdvance) {
             sameFactionBoosts.push({ factionId, ids });
             ids.forEach((id) => boostIds.add(id));
         }
-    }
+    });
     entrants = entrants.map((e) => boostIds.has(e.id)
         ? { ...e, stats: { ...e.stats, popularity: clamp(e.stats.popularity + CFG.sameFactionBonus.popularity, 0, CFG.stat.cap) } }
         : e);
@@ -495,7 +495,7 @@ export function finishBeautyContest(
     });
 
     const network: NetworkEntry[] = [];
-    const favorMap = new Map<string, number>();
+    const favorDelta: Record<string, number> = {};
     topEight.forEach((id, idx) => {
         const e = byId.get(id) as ContestEntrant;
         if (e.side !== 'commoner') return;
@@ -511,9 +511,10 @@ export function finishBeautyContest(
             season: state.season,
         });
         if (e.jade != null && e.factionId) {
-            favorMap.set(e.factionId, (favorMap.get(e.factionId) ?? 0) + CFG.jadeFavorBonus);
+            favorDelta[e.factionId] = (favorDelta[e.factionId] ?? 0) + CFG.jadeFavorBonus;
         }
     });
+    const favorDeltas: { factionId: string; delta: number }[] = Object.keys(favorDelta).map((factionId) => ({ factionId, delta: favorDelta[factionId] }));
 
     return {
         season: state.season,
@@ -527,7 +528,7 @@ export function finishBeautyContest(
         smallMoveOutcomes,
         rewards,
         network,
-        factionFavorDeltas: [...favorMap.entries()].map(([factionId, delta]) => ({ factionId, delta })),
+        factionFavorDeltas: favorDeltas,
     };
 }
 
