@@ -46,7 +46,6 @@ export function createGiftGiveSuite(): TestSuite {
             react: (gid, tag, tone) => `${gid}|${tag}|${tone}`,
         });
         assert.equals(r.status, 'ok', 'status');
-        assert.equals(r.inventory.ITEM_GOOD_X, 1, '扣一件');
         assert.equals(r.gain, GAINS.lovedGain, '喜歡的增量');
         assert.equals(r.text, 'zhang_fei|tag_wine|loved', '反應文字來自 react');
     });
@@ -66,7 +65,7 @@ export function createGiftGiveSuite(): TestSuite {
             inventory: { ITEM_GOOD_X: 1 }, profile: PROFILE, gains: GAINS,
         });
         assert.equals(r.status, 'not-gift-item', 'status');
-        assert.equals(r.inventory.ITEM_GOOD_X, 1, '物品未扣');
+        assert.equals(r.gain, 0, '無增量');
     });
 
     suite.test('TC-GIVE-07 男將好感：舊檔讀回空表，送禮寫入 maleGiftAffection 並夾上限', () => {

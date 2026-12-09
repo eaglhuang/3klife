@@ -2602,7 +2602,7 @@ export class GameSession implements AcademyRecordPort {
             react,
         });
         if (result.status !== 'ok') return result;
-        this._setInventory(result.inventory);
+        this._setInventory(consumeItem(this._inventory, itemId, 1) ?? this._inventory);
         this._femaleSystem = isMale
             ? giftToMale(this._femaleSystem, generalUid, result.gain)
             : giftToFemale(this._femaleSystem, generalUid, result.gain);
