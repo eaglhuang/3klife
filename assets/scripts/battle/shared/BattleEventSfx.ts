@@ -71,6 +71,44 @@ export class BattleEventSfxThrottle {
   }
 }
 
+/** 單挑音效種類（PROG-2-11123）：交鋒與分勝負發生在演出時間點，不能直接綁事件，另列在表的 duel 區塊 */
+export const DUEL_SFX_KINDS = ['hit', 'crit', 'dodge', 'win', 'lose'] as const;
+export type DuelSfxKind = typeof DUEL_SFX_KINDS[number];
+export interface DuelSfxEntry extends BattleEventSfxEntry { delayMs: number }
+
+/** 解析 duel 區塊；欄位規則同 events，delayMs 缺或不合法為 0。 */
+export function parseDuelSfxConfig(raw: unknown): Partial<Record<DuelSfxKind, DuelSfxEntry>> {
+  const duel = (raw as { duel?: Record<string, { delayMs?: unknown }> } | null)?.duel;
+  const parsed = parseBattleEventSfxConfig({ events: duel });
+  const out: Partial<Record<DuelSfxKind, DuelSfxEntry>> = {};
+  for (const kind of DUEL_SFX_KINDS) {
+    const entry = parsed[kind];
+    if (!entry) continue;
+    const delay = duel?.[kind]?.delayMs;
+    out[kind] = { ...entry, delayMs: typeof delay === 'number' && Number.isFinite(delay) && delay > 0 ? delay : 0 };
+  }
+  return out;
+}
+
+let duelSfxTable: Partial<Record<DuelSfxKind, DuelSfxEntry>> = {};
+const duelSfxThrottle = new BattleEventSfxThrottle();
+
+/** 一招交鋒該播哪一類 */
+export function duelHitSfxKind(hit: { dodged?: boolean; crit?: boolean }): DuelSfxKind {
+  return hit.dodged ? 'dodge' : hit.crit ? 'crit' : 'hit';
+}
+
+/** 依表播一聲單挑音效；表沒載到或沒列就不出聲。withDelay：配合出手動畫延後。 */
+export function playDuelSfx(kind: DuelSfxKind, withDelay = false): void {
+  const entry = duelSfxTable[kind];
+  if (!entry) return;
+  const play = (): void => {
+    if (duelSfxThrottle.shouldPlay(kind, Date.now(), entry.throttleMs)) playBattleAudio(entry.cue, pickEventSfxVolume(entry));
+  };
+  if (withDelay && entry.delayMs > 0) setTimeout(play, entry.delayMs);
+  else play();
+}
+
 export interface BattleEventBusLike {
   on(eventName: string, handler: (data?: unknown) => void): () => void;
 }
@@ -91,6 +129,8 @@ export function bindBattleEventSfx(
     .then((raw) => {
       if (disposed) return;
       const table = parseBattleEventSfxConfig(raw);
+      duelSfxTable = parseDuelSfxConfig(raw);
+      duelSfxThrottle.reset();
       for (const [eventName, entry] of Object.entries(table)) {
         unsubs.push(bus.on(eventName, () => {
           if (!throttle.shouldPlay(eventName, nowMs(), entry.throttleMs)) return;

@@ -7,10 +7,8 @@
  * - 名冊 ViewModel 由讀回的分區組裝（傳承師格、名師稱號）；
  * - 名師稱號門檻與豁免次數在往返後不變；
  * - PlayerSaveService 傳承欄位（lineageQueue、各種 probe、clanHall）存檔後讀回一致；
- * - 舊檔缺傳承欄位、欄位型別錯誤時讀回預設值，不報錯。
- *
- * 未涵蓋：lineage 分區尚未接進 PlayerSaveService（見 PROG-2-10687 卡的「未做」段），
- * 本檔不驗該分區在真實存檔中的落地，列為未驗項。
+ * - 舊檔缺傳承欄位、欄位型別錯誤時讀回預設值，不報錯；
+ * - lineage 分區經 PlayerSaveService 真實落地（PROG-2-11054）：存檔→讀檔一致，全空不寫入，舊檔缺鍵讀回預設。
  */
 import { TestSuite, assert } from './TestRunner';
 import {
@@ -63,6 +61,7 @@ function kaimengRecord(childId: string, mentorAId: string, mentorBId: string, ch
 function sliceWithPairing(): LineageSaveSlice {
     return {
         kaimeng: { 'child-a': kaimengRecord('child-a', 'm-zhang', 'm-cai', 'm-zhang') },
+        familyArt: {},
         kaimengByYear: { '210': 1 },
         teachLifetime: { 'm-zhang': 5, 'm-cai': 15 },
         teachByYear: { 'm-zhang|210': 1 },
@@ -249,8 +248,28 @@ export function createLineageSaveRoundTripSuite(): TestSuite {
         assert.equals('ok', (restored.pedigreeProbes ?? []).join(','));
     });
 
-    suite.skip('lineage 分區經 PlayerSaveService 真實落地（未接線，待 PROG-2-10687 未做段完成後補測）', () => {
-        // 留存的未驗項：目前 PlayerSaveService 沒有 lineage 分區欄位，此測試暫不執行。
+    suite.test('lineage 分區經 PlayerSaveService 真實落地：存出→讀回欄位一致', async () => {
+        const base = createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date('2026-12-07T00:00:00Z'));
+        const original = sliceWithPairing();
+        const service = new PlayerSaveService(new MemoryStorageAdapter());
+        await service.save({ ...base, lineage: original });
+        const loaded = await service.load();
+        assert.isTrue(loaded !== null);
+        const restored = normalizeLineageSlice(loaded!.lineage);
+        assert.equals(JSON.stringify(original.kaimeng), JSON.stringify(restored.kaimeng));
+        assert.equals(JSON.stringify(original.kaimengByYear), JSON.stringify(restored.kaimengByYear));
+        assert.equals(JSON.stringify(original.teachLifetime), JSON.stringify(restored.teachLifetime));
+        assert.equals(JSON.stringify(original.teachByYear), JSON.stringify(restored.teachByYear));
+    });
+
+    suite.test('lineage 全空不寫入；舊檔缺 lineage 鍵讀回為 LINEAGE_SAVE_DEFAULT', () => {
+        const base = createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date(0));
+        const emptyValidated = validatePlayerSaveSnapshot({ ...base, lineage: LINEAGE_SAVE_DEFAULT });
+        assert.equals(undefined, emptyValidated.lineage);
+        const legacy = roundTrip(base) as unknown as Record<string, unknown>;
+        delete legacy.lineage;
+        const restored = validatePlayerSaveSnapshot(legacy);
+        assert.equals(JSON.stringify(LINEAGE_SAVE_DEFAULT), JSON.stringify(normalizeLineageSlice(restored.lineage)));
     });
 
     return suite;

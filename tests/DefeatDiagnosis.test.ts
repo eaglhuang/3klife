@@ -14,6 +14,7 @@ import {
     type DefeatStats,
 } from '../assets/scripts/core/systems/DefeatDiagnosis';
 import { buildResultSections, classifyResultLine } from '../assets/scripts/shared/ResultDetailSections';
+import { DEFAULT_TIME_UP_JUDGEMENT, timeUpVerdictLine } from '../assets/scripts/core/systems/TimeUpJudgement';
 
 const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 
@@ -84,8 +85,8 @@ export function createDefeatDiagnosisSuite(): TestSuite {
 
     suite.test('接線：戰敗結算放診斷與建議鈕；撤退與極速決戰不診斷；重打開場顯示提醒', () => {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
-        assert.isTrue(bridge.includes('details.unshift(...defeatDiagnosisLines(diagnosis));'));
-        assert.isTrue(bridge.includes("c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice) : null);"));
+        assert.isTrue(bridge.includes('details.unshift(...defeatDiagnosisLines(diagnosis, hlTranslate));'));
+        assert.isTrue(bridge.includes("c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice, hlTranslate) : null);"));
         assert.isTrue(bridge.includes("if (data.result !== 'enemy-win' || data.cause === 'auto') return [];"));
         assert.isTrue(bridge.includes("if (data.retreated === true && data.cause !== 'time-up') return [];"));
         assert.isTrue(bridge.includes("bindNodeEvent(c.resultPopup?.node, 'advice'"));
@@ -96,6 +97,42 @@ export function createDefeatDiagnosisSuite(): TestSuite {
         assert.isTrue(json.includes('"name":"BtnAdvice"'));
         for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             assert.isDefined(JSON.parse(read(`assets/resources/i18n/${lang}.json`))['ui.result.advice'], lang);
+        }
+    });
+
+    suite.test('文案走 tr 參數：傳入翻譯函式時敗因、建議鈕、診斷行、時限行都走鍵', () => {
+        const tr = (key: string, fallback: string, ...args: (string | number)[]): string => `${key}(${args.join(',')})`;
+        const reasons = diagnoseDefeat(goodGame({ generalSortied: false, playerDeploys: 8 }), tr);
+        assert.equals('battle.defeat.reason.no_sortie()', reasons[0].text);
+        assert.equals('battle.defeat.reason.under_deploy(3,1)', reasons[1].text);
+        assert.equals('battle.defeat.advice.replay()', defeatAdviceLabel('replay', tr));
+        assert.equals('battle.defeat.advice.prepare()', defeatAdviceLabel('prepare', tr));
+        assert.equals('battle.defeat.diagnosis_head()：battle.defeat.reason.no_sortie()', defeatDiagnosisLines([reasons[0]], tr)[0]);
+        const line = timeUpVerdictLine({ winner: 'enemy-win', playerScore: 0.2, enemyScore: 0.5 }, DEFAULT_TIME_UP_JUDGEMENT, tr);
+        assert.isTrue(line.startsWith('battle.timeup.head()：battle.timeup.verdict('), line);
+        assert.isTrue(line.includes('battle.timeup.tail.enemy_better'), line);
+    });
+
+    suite.test('四語系齊全：新鍵每語非空、佔位符數與繁中一致，且不出現「AI」「系統」', () => {
+        const keys = [
+            'battle.defeat.reason.no_sortie', 'battle.defeat.tip.no_sortie', 'battle.defeat.reason.general_fell', 'battle.defeat.tip.general_fell',
+            'battle.defeat.reason.under_deploy', 'battle.defeat.tip.under_deploy', 'battle.defeat.reason.idle_ultimate', 'battle.defeat.tip.idle_ultimate',
+            'battle.defeat.reason.outmatched_general', 'battle.defeat.reason.outmatched_troops', 'battle.defeat.reason.time_up', 'battle.defeat.tip.time_up',
+            'battle.defeat.reason.close_fight', 'battle.defeat.tip.close_fight', 'battle.defeat.diagnosis_head', 'battle.defeat.advice.replay',
+            'battle.defeat.advice.prepare', 'battle.timeup.head', 'battle.timeup.verdict', 'battle.timeup.tail.player_better',
+            'battle.timeup.tail.enemy_better', 'battle.timeup.tail.tie_player', 'battle.timeup.tail.tie_enemy', 'battle.timeup.enemy_head',
+            'battle.timeup.enemy_body', 'battle.retreat.log',
+        ];
+        const load = (lang: string): Record<string, string> => JSON.parse(read(`assets/resources/i18n/${lang}.json`));
+        const zh = load('zh-TW');
+        const placeholders = (text: string): string => (text.match(/\{\d+\}/g) ?? []).sort().join(',');
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = load(lang);
+            for (const k of keys) {
+                assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${lang} 缺 ${k}`);
+                assert.equals(placeholders(zh[k]), placeholders(dict[k]), `${lang} ${k} 佔位符不一致`);
+                assert.isFalse(/AI|系統/.test(dict[k]), `${lang} ${k} 含禁用字`);
+            }
         }
     });
 
