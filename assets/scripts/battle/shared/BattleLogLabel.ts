@@ -60,6 +60,18 @@ export function battleUnitLabel(type: TroopType, rawName: string | undefined, tr
   return key ? tr(key, name) : name;
 }
 
+/**
+ * 武將名譯文：走既有武將名多語資料 life.find.name.<id 去掉連字號>（如 lu-bu → lubu）。
+ * 鍵缺或未收錄時原樣回傳武將原名。
+ */
+export function battleGeneralDisplayName(generalId: string | undefined, rawName: string, tr: BattleLabelTranslate = identityTranslate): string {
+  const id = (generalId ?? '').replace(/-/g, '');
+  if (id === '') return rawName;
+  const key = `life.find.name.${id}`;
+  const translated = tr(key, rawName);
+  return translated === key ? rawName : translated;
+}
+
 const TILE_BUFF_RULE: Readonly<Record<string, readonly [string, string]>> = {
   attack_mul: ['battle.tile_buff.rule.attack_mul', '攻擊 x {0}'],
   hp_mul: ['battle.tile_buff.rule.hp_mul', '生命 x {0}'],

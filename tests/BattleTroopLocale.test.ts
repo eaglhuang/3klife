@@ -9,7 +9,7 @@ import * as path from 'path';
 import { TroopType, Faction } from '../assets/scripts/core/config/Constants';
 import { troopLabelKey, troopFallbackName } from '../assets/scripts/battle/shared/TroopLabel';
 import { fortressDamagedLogLine } from '../assets/scripts/battle/views/BattleUIBridge';
-import { TALLY_UNIT_NAME_KEYS, battleUnitLabel, tileBuffRuleLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
+import { TALLY_UNIT_NAME_KEYS, battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
 import { battleCellLabel } from '../assets/scripts/battle/shared/BattleDamageSourceLabel';
 import { TestSuite, assert } from './TestRunner';
 
@@ -119,6 +119,31 @@ export function createBattleTroopLocaleSuite(): TestSuite {
         assert.equals('Infantry', battleUnitLabel(TroopType.Infantry, '  ', tr));
         assert.equals(en['battle.tally_unit.bing_zhou_lang_qi'], battleUnitLabel(TroopType.Cavalry, '并州狼騎', tr));
         assert.equals('呂布', battleUnitLabel(TroopType.Infantry, '呂布', tr));
+    });
+
+    suite.test('武將名譯文走 life.find.name.<id>：英日有譯文、鍵缺原樣回傳', () => {
+        const en = loadLocale('en');
+        const ja = loadLocale('ja');
+        const tr = (key: string, zh: string): string => en[key] ?? zh;
+        assert.equals('Lu Bu', battleGeneralDisplayName('lu-bu', '呂布', tr));
+        assert.equals('Guan Yu', battleGeneralDisplayName('guan-yu', '關羽', tr));
+        assert.equals('呂布', battleGeneralDisplayName('lu-bu', '呂布', (key, zh) => ja[key] ?? zh));
+        assert.equals('関羽', battleGeneralDisplayName('guan-yu', '關羽', (key, zh) => ja[key] ?? zh));
+        assert.equals('某將', battleGeneralDisplayName('no-such-general', '某將', tr));
+        assert.equals('某將', battleGeneralDisplayName(undefined, '某將', tr));
+        for (const locale of LOCALES) {
+            const dict = loadLocale(locale);
+            assert.isTrue(typeof dict['life.find.name.lubu'] === 'string' && dict['life.find.name.lubu'].length > 0, `${locale} 缺 life.find.name.lubu`);
+        }
+        assert.isFalse(CJK.test(en['life.find.name.lubu']), 'en 呂布譯文仍含中文');
+    });
+
+    suite.test('TigerTally 卡面與委任吐司改走譯文（原始碼守門）', () => {
+        const composite = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
+        const bridge = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        assert.isTrue(composite.includes('battleUnitLabel(data.unitType, data.unitName, battleTr)'), '卡面單位名未走 battleUnitLabel');
+        assert.isFalse(/name:\s*data\.unitName\b/.test(composite), '快覽仍直接用 data.unitName');
+        assert.isTrue(bridge.includes("battleGeneralDisplayName(general.id, general.name, hlTranslate)"), '委任吐司武將名未走譯文');
     });
 
     suite.test('虎符部隊名表涵蓋規格表所有 unitName，四語系有譯文，英文不含中文', () => {

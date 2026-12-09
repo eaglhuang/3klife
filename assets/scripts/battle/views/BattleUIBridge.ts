@@ -31,7 +31,7 @@ import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from './BattleTr';
 import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
-import { battleUnitLabel, tileBuffRuleLabel } from '../shared/BattleLogLabel';
+import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel } from '../shared/BattleLogLabel';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
@@ -1642,7 +1642,7 @@ export class BattleUIBridge {
     c.ctrl.setDelegateEnabled(on);
     const general = c.ctrl.state.getGeneral(Faction.Player);
     const line = on && general
-      ? hlTranslate('battle.delegate.on', '{0} 接管指揮權——委任自動出兵。', general.name)
+      ? hlTranslate('battle.delegate.on', '{0} 接管指揮權——委任自動出兵。', battleGeneralDisplayName(general.id, general.name, hlTranslate))
       : fixedLineText(DELEGATE_OFF_LINE);
     this.appendLog(line);
     c.deployRuntime?.showToast(line);
