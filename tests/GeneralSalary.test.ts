@@ -8,7 +8,9 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { normalizeSalaryLedger, salaryOfRank } from '../assets/scripts/core/systems/GeneralSalary';
+import { seatIncomeNote } from '../assets/scripts/core/systems/SeatSpecialtyBonus';
 import {
+    formatSeasonPayrollNotices,
     parseSeasonPayrollConfig,
     settleSeasonPayroll,
     startingTreasuryGold,
@@ -148,6 +150,23 @@ export function createGeneralSalarySuite(): TestSuite {
         yi.setPlayerOriginId('carpenter'); // 益州：蜀錦帶金幣加成
         const rYi = await yi.settleSeasonPayroll(cfg);
         assert.isTrue(rYi!.taxGold > rJing!.taxGold, '益州商業稅應多於荊州');
+    });
+
+    suite.test('季報提示：荊州開局報告帶 seatBonusNote，文字走 SEATBONUS 四語系；無加成不給', async () => {
+        const cfg = readProvisionalConfig()!;
+        const jing = sessionWith([general('a', 2)]);
+        const report = await jing.settleSeasonPayroll(cfg);
+        assert.equals(10, report!.seatBonusNote!.foodPercent);
+        assert.equals(0, report!.seatBonusNote!.goldPercent);
+        const langs = ['zh-TW', 'zh-CN', 'en', 'ja'];
+        const expectLine: Record<string, string> = { 'zh-TW': '荊州沃土，糧收多 10%', 'zh-CN': '荆州沃土，粮收多 10%', en: 'Jing fertile land: grain +10%', ja: '荊州の沃土、糧収 +10%' };
+        for (const lang of langs) {
+            const parts = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/parts/SEATBONUS.${lang}.json`), 'utf8')) as Record<string, string>;
+            const t = (key: string, ...args: string[]): string => (parts[key] ?? key).replace(/\{(\d)\}/g, (_m, i) => args[Number(i)] ?? '');
+            const lines = formatSeasonPayrollNotices(report!, 2, t);
+            assert.isTrue(lines.includes(expectLine[lang]), `${lang} 缺提示行：${expectLine[lang]}`);
+        }
+        assert.equals(null, seatIncomeNote('nowhere'));
     });
 
     suite.test('GameSession：轉蛋金不動；府庫首次建立後發薪，結果寫回府庫與軍糧', async () => {
