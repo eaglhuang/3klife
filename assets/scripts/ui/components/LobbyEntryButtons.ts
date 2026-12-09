@@ -7,6 +7,8 @@ import type { HonorWallEntryView } from '../core/LobbyEntryController';
 
 export const HONOR_WALL_ENTRY_NODE_NAME = 'HonorWallEntry';
 const BUTTON_SIZE = { width: 168, height: 48, radius: 10 };
+/** 入口距畫面底緣的距離（像素），避開右下「推進一季」按鈕 */
+const ENTRY_BOTTOM_OFFSET = 130;
 const HINT_SIZE = { width: 360, height: 28 };
 const FILL_COLOR = new Color(18, 26, 24, 230);
 const BORDER_COLOR = new Color(134, 225, 165, 160);
@@ -25,8 +27,9 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         node.parent = parent;
         node.addComponent(UITransform).setContentSize(BUTTON_SIZE.width, BUTTON_SIZE.height);
         const widget = node.addComponent(Widget);
-        widget.isAlignTop = true;
-        widget.top = 150;
+        // 錨點放在右側中下段（推進一季按鈕上方的空位），避開右上角內政／人脈面板標題與卡片
+        widget.isAlignBottom = true;
+        widget.bottom = ENTRY_BOTTOM_OFFSET;
         widget.isAlignRight = true;
         widget.right = 24;
 
@@ -52,7 +55,8 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         const hintNode = new Node('Hint');
         hintNode.layer = parent.layer;
         hintNode.parent = node;
-        hintNode.setPosition(-BUTTON_SIZE.width / 2 + HINT_SIZE.width / 2, -BUTTON_SIZE.height / 2 - HINT_SIZE.height / 2 - 4, 0);
+        // 提示放在按鈕上方、右緣對齊按鈕，整段留在畫面內（舊版往下右溢出被切掉）
+        hintNode.setPosition(BUTTON_SIZE.width / 2 - HINT_SIZE.width / 2, BUTTON_SIZE.height / 2 + HINT_SIZE.height / 2 + 4, 0);
         hintNode.addComponent(UITransform).setContentSize(HINT_SIZE.width, HINT_SIZE.height);
         const hint = hintNode.addComponent(Label);
         hint.fontSize = 18;
