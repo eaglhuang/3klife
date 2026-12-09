@@ -22,8 +22,12 @@ function fakeLoader(files: Record<string, unknown>): LifeSkillLineLoader & { loa
     const releases: string[] = [];
     return {
         loads, releases,
-        load: async (p: string) => { loads.push(p); return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null; },
-        release: (p: string) => { releases.push(p); },
+        // 武將專屬台詞檔（data/dialogue/life，PROG-2-11374）不計入通用檔的載入／釋放次數
+        load: async (p: string) => {
+            if (!p.startsWith('data/dialogue/life/')) loads.push(p);
+            return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null;
+        },
+        release: (p: string) => { if (!p.startsWith('data/dialogue/life/')) releases.push(p); },
     };
 }
 
