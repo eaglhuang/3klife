@@ -171,5 +171,6 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
 export const STATUS_DEBUFF_VFX_GROUP: Readonly<Record<string, TacticVfxExtraGroup>> = Object.freeze({
     weak: 'weaken',
     'no-shoot': 'weaken',
+    fear: 'weaken',
     slow: 'ice',
 });

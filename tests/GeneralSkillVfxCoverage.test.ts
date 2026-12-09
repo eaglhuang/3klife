@@ -97,7 +97,9 @@ export function createGeneralSkillVfxCoverageSuite(): TestSuite {
         }
         // 減益狀態上身掛點：只指向存在的分組，且涵蓋虛弱／封射／緩速
         for (const [status, group] of Object.entries(STATUS_DEBUFF_VFX_GROUP)) assert.isTrue(TACTIC_VFX_ALL_GROUPS.includes(group), `${status} 掛到未知分組 ${group}`);
-        for (const status of ['weak', 'no-shoot', 'slow']) assert.isTrue(!!STATUS_DEBUFF_VFX_GROUP[status], `${status} 缺減益特效掛點`);
+        for (const status of ['weak', 'no-shoot', 'slow', 'fear']) assert.isTrue(!!STATUS_DEBUFF_VFX_GROUP[status], `${status} 缺減益特效掛點`);
+        // 恐懼上身沿用虛弱的灰紫下沉＋冷汗配方（PROG-2-11410）
+        assert.equals('weaken', STATUS_DEBUFF_VFX_GROUP.fear);
         // 規格指定的對應
         assert.equals('warcry', tacticVfxGroupOf('zhang-fei-roar'));
         assert.equals('confuse', tacticVfxGroupOf('sow-discord'));
