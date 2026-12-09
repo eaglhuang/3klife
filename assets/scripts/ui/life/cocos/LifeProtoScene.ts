@@ -46,6 +46,8 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
+import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
+import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { SceneRegistry } from '../SceneRegistry';
@@ -417,6 +419,7 @@ export class LifeProtoScene extends Component {
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
+        this.meetFirstTimeGeneral();
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
@@ -1237,6 +1240,18 @@ export class LifeProtoScene extends Component {
                 b.onTap?.();
             });
         });
+    }
+
+    /** 初見台詞（PROG-2-11305）：在場第一位尚未與主角初見的武將說一句，每人一生一次；取不到句子只記下不顯示 */
+    private meetFirstTimeGeneral(): void {
+        const session = services().session;
+        const generalId = pickFirstMeetGeneral(session.firstMeetGeneralIds, this.actors.map((a) => this.realIdOfActor(a.id)));
+        if (!generalId) return;
+        void session.markGeneralFirstMet(generalId);
+        void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
+            .then((pick) => {
+                if (pick?.text && this.isValid) services().event.emit('SHOW_TOAST', { message: pick.text, duration: 3 });
+            });
     }
 
     /** 生活層 id → 正式名冊 id（有名冊對照表優先） */

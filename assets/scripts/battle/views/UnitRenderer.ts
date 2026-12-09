@@ -120,6 +120,7 @@ import { lootTextPlacement } from "../shared/TacticVfxHooks";
 import { DEFEAT_VFX, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
 import { DeployMoveGate } from "../shared/DeployMoveGate";
+import { KeyedMaterialCache, OwnedMaterialSet } from "./UnitMaterialCache";
 import {
   DEFAULT_ENEMY_HERO_ASSET_ID,
   DEFAULT_PLAYER_HERO_ASSET_ID,
@@ -336,6 +337,10 @@ export class UnitRenderer extends Component {
   private raftMaterial: Material | null = null;
   /** 陣營環材質（每陣營一顆，開 GPU instancing：全場同陣營的環合成 1 個 draw call，PROG-2-10338） */
   private readonly factionRingMaterials = new Map<Faction, Material>();
+  /** 腳下圓形影子材質：士兵影子與通用影子參數相同，全體共用一顆（PROG-2-11276） */
+  private readonly blobShadowMaterials = new KeyedMaterialCache<'blob', Material>(() => this.createBlobShadowMaterial());
+  /** 武將 heroine-toon 材質為本類自建，覆蓋或移除時釋放；原始資產材質不碰（PROG-2-11276） */
+  private readonly ownedToonMaterials = new OwnedMaterialSet<Material>();
   private atkLossPool: BuffGainEffectPool | null = null;
   private hpLossPool:  BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
@@ -2313,7 +2318,29 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
+  onDestroy(): void { this.scheduler.clear(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+
+  /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
+  private releaseOwnedMaterials(): void {
+    this.blobShadowMaterials.disposeAll();
+    this.factionRingMaterials.forEach(mat => mat.destroy());
+    this.factionRingMaterials.clear();
+    this.raftMaterial?.destroy();
+    this.raftMaterial = null;
+    this.ownedToonMaterials.releaseAll();
+  }
+
+  /** 腳下圓形影子材質（builtin-unlit 半透明黑）。士兵影子與通用影子共用此參數。 */
+  private createBlobShadowMaterial(): Material {
+    const mat = new Material();
+    mat.initialize({
+      effectName: 'builtin-unlit',
+      technique: 1, // transparent blend
+      states: { rasterizerState: { cullMode: gfx.CullMode.NONE } },
+    });
+    mat.setProperty('mainColor', new Color(0, 0, 0, 90));
+    return mat;
+  }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
@@ -2329,10 +2356,7 @@ export class UnitRenderer extends Component {
     shadowNode.setScale(new Vec3(0.28, 1.0, 0.22));
     const shadowMr = shadowNode.addComponent(MeshRenderer);
     shadowMr.mesh = this.discMesh ?? this.cubeMesh;
-    const shadowMat = new Material();
-    shadowMat.initialize({ effectName: 'builtin-unlit', technique: 1, states: { rasterizerState: { cullMode: gfx.CullMode.NONE } }});
-    shadowMat.setProperty('mainColor', new Color(0, 0, 0, 90));
-    shadowMr.setSharedMaterial(shadowMat, 0);
+    shadowMr.setSharedMaterial(this.blobShadowMaterials.get('blob'), 0);
 
     const bodyNode = new Node("Body");
     bodyNode.layer = Layers.Enum.DEFAULT;
@@ -2390,8 +2414,11 @@ export class UnitRenderer extends Component {
     services().material.releaseUnit(`General_${faction}`);
     this.spineUnits.remove(`general:${faction}`);
     this.silhouettes.remove(`general:${faction}`);
+    // 武將 toon 材質掛在 worldNode 底下，節點銷毀前先收集，節點銷毀後再釋放（PROG-2-11276）
+    const toonMats = this.collectOwnedMaterialsUnder(view.worldNode);
     view.worldNode.destroy();
     view.labelNode.destroy();
+    this.ownedToonMaterials.releaseMany(toonMats);
     this.generalViews.delete(faction);
   }
 
@@ -3750,14 +3777,7 @@ export class UnitRenderer extends Component {
       soldierShadow.setScale(new Vec3(shadowScaleX, 0.02, shadowScaleZ));
       const shadowMr = soldierShadow.addComponent(MeshRenderer);
       shadowMr.mesh = this.discMesh ?? this.cubeMesh;
-      const shadowMat = new Material();
-      shadowMat.initialize({
-        effectName: 'builtin-unlit',
-        technique: 1, // transparent blend
-        states: { rasterizerState: { cullMode: gfx.CullMode.NONE } },
-      });
-      shadowMat.setProperty('mainColor', new Color(0, 0, 0, 90));
-      shadowMr.setSharedMaterial(shadowMat, 0);
+      shadowMr.setSharedMaterial(this.blobShadowMaterials.get('blob'), 0);
       view.formationRoot.addChild(soldierShadow);
     });
 
@@ -4029,8 +4049,10 @@ export class UnitRenderer extends Component {
       if (!sharedMaterials || sharedMaterials.length === 0) continue;
 
       sharedMaterials.forEach((sourceMaterial: Material | null, index: number) => {
-        const toonMat = this.createHeroineToonMaterial(sourceMaterial, matcap, rmOverride);
+        const toonMat = this.ownedToonMaterials.track(this.createHeroineToonMaterial(sourceMaterial, matcap, rmOverride));
         this.setRendererMaterialSafe(anyRenderer, toonMat, index);
+        // 只釋放本類自建的舊材質（第二次套用時的上一顆）；原始資產材質不會被銷毀
+        this.ownedToonMaterials.release(sourceMaterial);
       });
 
       if ('shadowCastingMode' in anyRenderer) anyRenderer.shadowCastingMode = 0;
@@ -4117,6 +4139,23 @@ export class UnitRenderer extends Component {
         }
       });
     });
+  }
+
+  /** 收集 root 底下所有 renderer 目前掛的材質（供節點銷毀後交給 ownedToonMaterials 判斷釋放）。 */
+  private collectOwnedMaterialsUnder(root: Node): Material[] {
+    const out: Material[] = [];
+    if (!root?.isValid) return out;
+    const renderers: any[] = [
+      ...root.getComponentsInChildren(MeshRenderer),
+      ...root.getComponentsInChildren(SkinnedMeshRenderer),
+    ];
+    for (const r of renderers) {
+      const mats: (Material | null)[] = Array.isArray(r.sharedMaterials) ? r.sharedMaterials : [];
+      for (const m of mats) {
+        if (m) out.push(m);
+      }
+    }
+    return out;
   }
 
   private rebindRendererToUnlit(renderer: MeshRenderer | SkinnedMeshRenderer, tint: Color = new Color(255, 255, 255, 255)): void {
