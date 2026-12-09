@@ -14,6 +14,7 @@ import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig, GeneralStatsConfig } from '../../../core/models/GeneralUnit';
 import { resolveStat } from './GeneralDetailFormatters';
 import { isLukVisible } from '../../../core/systems/LuckVisibility';
+import { displayProwessOf } from '../../../core/systems/nurture/AcademyGraduation';
 import { lukHiddenText, withLuckFallback } from '../../core/LuckTexts';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -289,9 +290,8 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
 
             const stat = cfg.dualLayerStats?.[def.key];
             const talentCurrent = stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0;
-            // When no explicit prowess (dualLayerStats not populated), scale raw 0-100 stat to
-            // the 0-2000 prowess range expected by the bar formula (HTML: prowess/20 as %).
-            const prowess = stat?.prowess != null ? stat.prowess : Math.round(talentCurrent * this._metrics.prowessScaleFactor);
+            // 實力：先讀寫入的實力層（培育／學府畢業）；未畢業才用資質推算（0-100 → 0-2000 條長尺度）
+            const prowess = displayProwessOf(cfg, def.key) ?? Math.round(talentCurrent * this._metrics.prowessScaleFactor);
 
             this._setLabel(row.label, def.chineseLabel, this._tokenColor(def.colorToken));
             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
