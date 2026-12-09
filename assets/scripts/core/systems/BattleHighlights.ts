@@ -58,9 +58,12 @@ export class BattleHighlightTracker {
     }
 }
 
-/** 勝敗原因：用雙方傷害、擊殺與結束原因判斷，回傳翻譯鍵與預設中文 */
-export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance, retreated: boolean): { key: string; fallback: string } {
-    if (retreated) return { key: 'ui.result.hl.reason.retreat', fallback: '主動撤退保存實力，下回合再戰' };
+/**
+ * 勝敗原因：用雙方傷害、擊殺與結束原因判斷，回傳翻譯鍵與預設中文。
+ * timeUp：回合用盡落敗時 retreated 也會是 true，但玩家沒有撤退，不能列「主動撤退」（PROG-2-11121）。
+ */
+export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance, retreated: boolean, timeUp = false): { key: string; fallback: string } {
+    if (retreated && !timeUp) return { key: 'ui.result.hl.reason.retreat', fallback: '主動撤退保存實力，下回合再戰' };
     if (outcome === 'stalemate') return { key: 'ui.result.hl.reason.draw', fallback: '雙方傷害相近，無人能壓倒對方' };
     const ahead = perf.damageDealt >= perf.damageTaken;
     if (outcome === 'victory') {
@@ -80,11 +83,12 @@ export function outcomeReason(outcome: HighlightOutcome, perf: BattlePerformance
 export function buildBattleHighlights(
     tracker: BattleHighlightTracker, perf: BattlePerformance, outcome: HighlightOutcome, retreated: boolean, tr: HighlightTranslate,
     omitReason = false,
+    timeUp = false,
 ): HighlightRow[] {
     if (perf.damageDealt <= 0 && perf.damageTaken <= 0 && perf.kills <= 0) return [];
     const unit = tracker.topUnit();
     const skill = tracker.topSkill();
-    const reason = outcomeReason(outcome, perf, retreated);
+    const reason = outcomeReason(outcome, perf, retreated, timeUp);
     const rows: HighlightRow[] = [
         {
             key: tr('ui.result.hl.merit', '首功'),
@@ -92,12 +96,11 @@ export function buildBattleHighlights(
                 ? tr('ui.result.hl.merit.value', '{0}　造成 {1} 傷害', unit.name, Math.round(unit.damage))
                 : tr('ui.result.hl.merit.none', '本場沒有明確的首功單位'),
         },
-        {
+        // 沒有造成傷害的技能（例如純普攻）就整行不列，不再顯示「本場沒有造成傷害的技能」
+        ...(skill ? [{
             key: tr('ui.result.hl.skill', '最強技能'),
-            value: skill
-                ? tr('ui.result.hl.skill.value', '{0}　共 {1} 傷害', skill.name, Math.round(skill.damage))
-                : tr('ui.result.hl.skill.none', '本場沒有造成傷害的技能'),
-        },
+            value: tr('ui.result.hl.skill.value', '{0}　共 {1} 傷害', skill.name, Math.round(skill.damage)),
+        }] : []),
         {
             key: outcome === 'victory' ? tr('ui.result.hl.reason.win', '勝因') : outcome === 'defeat' ? tr('ui.result.hl.reason.lose', '敗因') : tr('ui.result.hl.reason.even', '戰況'),
             value: tr(reason.key, reason.fallback, Math.round(perf.damageDealt), Math.round(perf.damageTaken), perf.kills),

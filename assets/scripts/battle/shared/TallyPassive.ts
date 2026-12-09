@@ -95,7 +95,7 @@ export const TALLY_PASSIVE_BY_TEMPLATE: Readonly<Record<string, TallyPassiveSpec
   // 騎射合一：攻擊射程 ＝ 弓兵射程、移動 +1（g.md 規格）；移動後攻擊由戰鬥階段用移動後格位計算
   'tiger-tally-bai-ma': { attackRangeFloor: ARCHER_ATTACK_RANGE, moveRangeBonus: 1 },
   // 結姻連射：與男性武將相鄰時攻擊次數 +1（每次攻擊判定，不是出陣時套用）
-  'tiger-tally-jiao-ji': { extraHitWhenAdjacentMale: 1 },
+  'tiger-tally-xiao-ji-fu': { extraHitWhenAdjacentMale: 1 },
   // 七進七出（龍膽符）：暫定 id，龍膽符尚未進 TallyCardCatalog，出陣前不會有單位帶到
   // 七進七出：移動穿透阻擋；閃避後反擊 50%（PROG-2-1595 暫定）
   'tiger-tally-long-dan': { ghostMove: true, evadeCounter: { ratio: 0.5 } },
@@ -127,8 +127,8 @@ export const TALLY_PASSIVE_BY_TEMPLATE: Readonly<Record<string, TallyPassiveSpec
     attackTerrains: [TerrainType.River],
     terrainMoveBonus: { terrains: [TerrainType.River], bonus: 1 },
   },
-  // 工甲符：可穿透防禦，無視 30% 防禦（「連擊時傷害提升」需連擊來源，未做）
-  'tiger-tally-gong-jia-fu': { defensePenetration: 0.3, comboDamage: { perStack: 0.2, maxStacks: 3 } },
+  // 工甲符：可穿透防禦，無視 30% 防禦；連擊每層 +20%、封頂 2 層（草案 A，PROG-2-10891）
+  'tiger-tally-gong-jia-fu': { defensePenetration: 0.3, comboDamage: { perStack: 0.2, maxStacks: 2 } },
   // 白耳：剋制弓兵，對弓兵傷害 ×1.5（替主將承傷、斷後防禦 ×2 未做）
   'tiger-tally-bai-er': { damageVsTroopTypes: { types: [TroopType.Archer], multiplier: 1.5 }, guardsGeneral: { radius: 1 }, rearguardDefenseMultiplier: 2 },
   // 元戎：連弩齊射，每次攻擊多打 1 下；壓制步兵，對步兵傷害 ×1.5；範圍傷害沿用濺射 1 格 50%（PROG-2-1528 暫定）

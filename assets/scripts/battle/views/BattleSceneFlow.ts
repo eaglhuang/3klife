@@ -4,6 +4,7 @@ import { playTurnBannerOn } from './TurnBannerPresenter';
 import { Faction } from '../../core/config/Constants';
 import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from './BattleTr';
 import type { BattleController } from '../controllers/BattleController';
 import { buildBattleHandLoadout, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
@@ -38,6 +39,8 @@ export interface BattleSceneFlowContext {
   setIsDrainingCombatVisual(next: boolean): void;
   clearCombatVisualQueue(): void;
   cancelPendingSkillTargeting(showToast: boolean): void;
+  /** 再戰時重置 BattleUIBridge 的本場狀態（自動代打、守城閘門、單挑與被擒紀錄） */
+  resetBridgeForRematch(): void;
 }
 
 /**
@@ -67,6 +70,7 @@ export class BattleSceneFlow {
     this.ctx.clearCombatVisualQueue();
     this.ctx.setIsDrainingCombatVisual(false);
     this.ctx.cancelPendingSkillTargeting(false);
+    this.ctx.resetBridgeForRematch();
 
     const encounter = await loadEncounter(this.ctx.getCurrentEncounterId());
     const battleParams = this.ctx.getBattleParams();
@@ -94,6 +98,8 @@ export class BattleSceneFlow {
       enemyScale?.difficulty.difficultyBonus ?? 0,
     );
     if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
+    // QA 直進入口指定敵兵種（PROG-2-9127）：initBattle 會重設敵方部署偏好，與首開一樣在其後重套
+    if (battleParams?.enemyDeployTroops?.length) ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
     // 敵軍開場布陣（PROG-2-9420）：再戰一次也要擺回關卡預設的敵陣
     if (!battleParams?.enemyDeployTroops?.length) ctrl.applyEnemyInitialDeployment(encounter?.enemyInitialDeployment);
     // 關卡回合時限（PROG-2-9423）：再戰一次也要重新套用（判定設定在第一次開戰時已讀好）
@@ -143,7 +149,7 @@ export class BattleSceneFlow {
 
     const battleLogPanel = this.ctx.getBattleLogPanel();
     battleLogPanel?.clear();
-    battleLogPanel?.append(`重新開始：第 ${snap.turn} 回合，糧草 ${snap.playerFood}`);
+    battleLogPanel?.append(battleTr('battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood));
     for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) battleLogPanel?.append(line);
     // 照軍師建議再戰（PROG-2-9712）：開場把提醒寫進戰報並跳提示
     const tip = consumeBattleTip();
@@ -181,7 +187,7 @@ export class BattleSceneFlow {
     const ctrl = this.ctx.getCtrl();
     if (!ctrl) return;
 
-    const summary = buildSceneGambitSummary(ctrl.state.battleTactic);
+    const summary = buildSceneGambitSummary(ctrl.state.battleTactic, battleTr);
     const hud = this.ctx.getHUD();
     if (!summary) {
       hud?.clearPersistentStatus();
@@ -195,6 +201,6 @@ export class BattleSceneFlow {
 
     this.ctx.getBoardRenderer()?.playSceneGambitPulse(ctrl.state, ctrl.state.battleTactic);
     this.ctx.getBattleLogPanel()?.append(`【${summary.label}】${summary.description}`);
-    this.ctx.getDeployRuntime()?.showToast(`${summary.label}已生效`, 1.8);
+    this.ctx.getDeployRuntime()?.showToast(battleTr('battle.toast.effect_applied', '{0}已生效', summary.label), 1.8);
   }
 }

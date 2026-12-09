@@ -1,0 +1,4232 @@
+{
+  "ahui-nan": {
+    "stranger": [
+      "Thanks for the hand, I'll remember that.",
+      "Good of you. I owe you one for now."
+    ],
+    "acquaint": [
+      "Thanks, I'll buy you tea someday.",
+      "That made things a lot smoother. Cheers."
+    ],
+    "friend": [
+      "That's loyal! My turn to help next time.",
+      "Knew I could count on you. Thanks!"
+    ],
+    "close": [
+      "With you around, I feel much steadier. Thank you.",
+      "You're always reliable. I owe you a big one."
+    ]
+  },
+  "bao-san-niang": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll remember this one.",
+      "Fine, fine, I've noted it. Don't expect me to say thanks."
+    ],
+    "acquaint": [
+      "Not bad at all. You really helped. I'll buy you a drink next time.",
+      "Alright, I owe you one. I'll make it up when I get the chance."
+    ],
+    "friend": [
+      "You really came through! Dinner's on me next time, no refusing!",
+      "Haha, I knew coming to you was a safe bet. Thanks, brother!"
+    ],
+    "close": [
+      "You always come through. I keep owing you more and more. I'll remember it.",
+      "Thank you, truly. With you around, everything feels steady."
+    ]
+  },
+  "bian-fu-ren": {
+    "stranger": [
+      "Hm, done well enough. I'll remember it.",
+      "You're capable. Let's see how you keep up."
+    ],
+    "acquaint": [
+      "Thanks for the help. Let me buy you tea.",
+      "You've worked hard. I owe you one."
+    ],
+    "friend": [
+      "Ha, you never let me down! Good pick on my part.",
+      "Nice work. Consider that a favor owed to me."
+    ],
+    "close": [
+      "You really came through. I won't forget it.",
+      "With you around, I always feel steadier."
+    ]
+  },
+  "bu-zhi": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Much obliged. I'll come by to thank you properly."
+    ],
+    "acquaint": [
+      "That was a big help. Thanks a lot.",
+      "Thanks to you, that finally went smoothly."
+    ],
+    "friend": [
+      "Ha, you're a good sport! Drinks are on me next time.",
+      "Nice work. You owe me nothing, but I owe you one."
+    ],
+    "close": [
+      "With you around, I feel much better. Thank you.",
+      "I won't forget this. Come to me anytime you need something."
+    ]
+  },
+  "cai-shi": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Good work. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Thanks to you, I saved a lot of effort.",
+      "You're reliable, I appreciate it."
+    ],
+    "friend": [
+      "Haha, you really came through! Thanks a lot!",
+      "You went out of your way again. I owe you a drink."
+    ],
+    "close": [
+      "Having you around really puts my mind at ease.",
+      "I've always kept this debt in my heart. Thank you."
+    ]
+  },
+  "cao-ang": {
+    "stranger": [
+      "Thanks for helping out, I won't forget this.",
+      "That really helped. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks for the effort, I really appreciate it.",
+      "With you helping, things went much smoother. Thanks."
+    ],
+    "friend": [
+      "Ha, you're the best. I owe you one!",
+      "Without you I'd be totally swamped. Thanks, really."
+    ],
+    "close": [
+      "Having you around makes me feel so steady. Thank you.",
+      "You're always so dependable. I don't know how to repay you."
+    ]
+  },
+  "cao-hua": {
+    "stranger": [
+      "Thank you so much for your help.",
+      "I won't forget this kindness."
+    ],
+    "acquaint": [
+      "Thanks for the trouble, I really appreciate it.",
+      "You really helped me out, thank you!"
+    ],
+    "friend": [
+      "You're a great help! I'll treat you to some snacks next time.",
+      "Haha, I knew I could count on you!"
+    ],
+    "close": [
+      "With you around, I truly feel at ease.",
+      "Thank you, you're always so reliable."
+    ]
+  },
+  "cao-jie": {
+    "stranger": [
+      "I've noted your service. I'll keep an eye on you from now on.",
+      "Well done. Your help has not gone unnoticed."
+    ],
+    "acquaint": [
+      "Thanks to you it's finally settled. I owe you one.",
+      "You worked hard. Let me buy you tea another day."
+    ],
+    "friend": [
+      "Ha! I knew I hadn't misjudged you. You owe me nothing, but I owe you big!",
+      "Well done! Next time the feast is on me, no arguing!"
+    ],
+    "close": [
+      "Having you around really eases my mind. Thank you.",
+      "You always think of me like this. I don't know how to repay you."
+    ]
+  },
+  "cao-ren": {
+    "stranger": [
+      "Hm, you're somewhat useful. I'll remember this favor.",
+      "Done, and done well. I might ask you for more later."
+    ],
+    "acquaint": [
+      "Thanks for the hand. I owe you one this time.",
+      "Not bad, you move quick. Next time I'll buy you tea."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! This cup's on me.",
+      "Good work. With you helping, I feel much safer about this city."
+    ],
+    "close": [
+      "With you around, I feel so much more settled. Let's drink another time.",
+      "You always make things easier for me. I won't forget this."
+    ]
+  },
+  "cao-xian": {
+    "stranger": [
+      "Thank you for your help, I'll remember it.",
+      "Much obliged, traveler. I'll repay you someday."
+    ],
+    "acquaint": [
+      "You really saved me there, thank you.",
+      "Thanks a lot, I won't forget this kindness."
+    ],
+    "friend": [
+      "Haha, you're always reliable!",
+      "You're the best. Tea's on me next time."
+    ],
+    "close": [
+      "Having you around really puts my mind at ease.",
+      "Thank you, you always look out for me."
+    ]
+  },
+  "cao-xiu": {
+    "stranger": [
+      "Fine, you helped. I'll remember that favor.",
+      "Not bad. Come find me next time something comes up."
+    ],
+    "acquaint": [
+      "Thanks for stepping in, that really helped.",
+      "Appreciate it. I'll buy you a cup of tea sometime."
+    ],
+    "friend": [
+      "Haha, you're reliable! Next time it's my turn.",
+      "Alright, you owe me a drink now. Don't forget to show."
+    ],
+    "close": [
+      "With you around, I feel much more confident.",
+      "Thanks. I honestly don't know what I'd do without you."
+    ]
+  },
+  "cao-zhi": {
+    "stranger": [
+      "Thank you for your help. I won't forget this.",
+      "That was a big help. I'll repay you someday, thanks."
+    ],
+    "acquaint": [
+      "Thanks to you, things finally went smoothly.",
+      "Another favor I owe you. Let me buy you tea sometime."
+    ],
+    "friend": [
+      "That's loyalty! I owe you one, haha.",
+      "Glad you're here. I'd never have managed without you."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything.",
+      "Thank you, truly. I'll always remember your kindness."
+    ]
+  },
+  "chen-dao": {
+    "stranger": [
+      "I'll remember your help. Come find me if Yong'an ever needs you.",
+      "Thanks for stepping in. I won't forget this favor."
+    ],
+    "acquaint": [
+      "Thanks, you did well. Take this, and I'll buy you a drink sometime.",
+      "Nice work. Your help made everything much smoother."
+    ],
+    "friend": [
+      "That's what I like about you! My turn next time, no need to thank me.",
+      "Haha, you never let me down. I owe you one."
+    ],
+    "close": [
+      "Thank you, really. With you around, I can hold this city with a clear mind.",
+      "Being with you always feels steady. I'll keep this in my heart."
+    ]
+  },
+  "chen-qun": {
+    "stranger": [
+      "Thanks for lending a hand. I'll remember this.",
+      "It's done. I'll report your effort exactly as it was."
+    ],
+    "acquaint": [
+      "Thanks for the trouble. I owe you one.",
+      "Nicely done. I'll ask again when there's a chance."
+    ],
+    "friend": [
+      "Ha, that's why I count on you! Dinner's on me sometime.",
+      "You're a true pal. I won't forget this."
+    ],
+    "close": [
+      "With you around, I always feel more at ease.",
+      "Thanks to you, this could have gone badly."
+    ]
+  },
+  "chen-tai": {
+    "stranger": [
+      "Thanks for that. I owe you one, and I won't forget.",
+      "Nice work. I saw what you can do."
+    ],
+    "acquaint": [
+      "Thanks, you really saved me there.",
+      "With your help it went much smoother. Appreciate it."
+    ],
+    "friend": [
+      "You're reliable, man. Dinner's on me next time!",
+      "Ha, couldn't have done it without you. You owe me nothing, but I owe you."
+    ],
+    "close": [
+      "Really, thank you. With you around I feel much steadier.",
+      "You always look out for me. I'll remember this forever."
+    ]
+  },
+  "chen-wu": {
+    "stranger": [
+      "Thanks for the hand. I won't forget this.",
+      "Hm, you've got good intentions. I'll repay you another day."
+    ],
+    "acquaint": [
+      "Not bad at all. Thanks for the effort.",
+      "Having you around speeds things up. Cheers."
+    ],
+    "friend": [
+      "You're a real stand-up guy! Drinks are on me next time!",
+      "Haha, with you around, this won't be a problem. Thanks, brother."
+    ],
+    "close": [
+      "With you here, I feel much steadier. Truly thank you.",
+      "I see everything you do. This debt I'll remember for life."
+    ]
+  },
+  "chen-zhi": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "I owe you one. Much obliged."
+    ],
+    "acquaint": [
+      "You handle things quickly. Impressive.",
+      "Thanks to you! Tea's on me next time."
+    ],
+    "friend": [
+      "Haha, you never let me down! Drinks on me.",
+      "Knew I could count on you. Cheers!"
+    ],
+    "close": [
+      "Having you around makes me feel steady. Thank you.",
+      "You always think ahead for me. I won't forget."
+    ]
+  },
+  "cheng-pu": {
+    "stranger": [
+      "Not bad. I'll remember this favor.",
+      "Well done. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Thanks for the work. I won't forget it.",
+      "Good, faster than I expected."
+    ],
+    "friend": [
+      "Good lad, I didn't wait for nothing. Drinks are on me!",
+      "I trust you with anything. Come back next time!"
+    ],
+    "close": [
+      "With you around, I worry a lot less.",
+      "You're hard to forget, you know that?"
+    ]
+  },
+  "da-qiao": {
+    "stranger": [
+      "Thank you for helping out. I won't forget this favor.",
+      "It's all taken care of now. Sorry to trouble you."
+    ],
+    "acquaint": [
+      "Thanks, things went much smoother with your help.",
+      "Good work! I'll treat you to some sweets next time."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! I'll return the favor soon.",
+      "Great! You're such a reliable helper!"
+    ],
+    "close": [
+      "Having you around really makes me feel safe.",
+      "Thanks for always looking out for me. I won't forget it."
+    ]
+  },
+  "deng-zhi": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "I owe you one. I'll repay it someday."
+    ],
+    "acquaint": [
+      "You really came through. Thanks a lot.",
+      "Good work. Next time, tea's on me."
+    ],
+    "friend": [
+      "Haha, you never let me down! That was huge.",
+      "That's loyalty! I'll make it up to you, promise."
+    ],
+    "close": [
+      "I'm so glad you're here. Thank you.",
+      "You're always reliable. I know that well."
+    ]
+  },
+  "diao-chan": {
+    "stranger": [
+      "Thanks for stepping in. I'll keep this favor in mind.",
+      "You're more reliable than I expected."
+    ],
+    "acquaint": [
+      "That was a huge help. I'll treat you to some sweets sometime.",
+      "With you around, things get so much easier. Thank you."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! I'll return the favor.",
+      "You're something else. You've really impressed me."
+    ],
+    "close": [
+      "Having you by my side really sets my mind at ease. Thank you.",
+      "You always quietly help me. I keep that in my heart."
+    ]
+  },
+  "ding-feng": {
+    "stranger": [
+      "Hmph. Fine, you helped a little.",
+      "Thanks. Don't expect me to say it often."
+    ],
+    "acquaint": [
+      "Not bad. You work quick and clean.",
+      "Thanks. I'll come find you next time I need something."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you! Drinks are on me!",
+      "Thanks to you, I'd have been in real trouble."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything. Truly, thank you.",
+      "You always think ahead for me. I won't forget it."
+    ]
+  },
+  "dong-yun": {
+    "stranger": [
+      "Thanks for the help. I'll remember this.",
+      "Well done. Others will hear of it in time."
+    ],
+    "acquaint": [
+      "Much obliged. I'll repay you someday.",
+      "Thanks for the trouble. I won't forget it."
+    ],
+    "friend": [
+      "Not bad! Dinner's on me this time.",
+      "Ha, you never let me down. My turn next time!"
+    ],
+    "close": [
+      "You really came through. I won't forget this.",
+      "I don't know what I'd do without you."
+    ]
+  },
+  "du-qiong": {
+    "stranger": [
+      "Thanks for helping out. I won't forget this, and I'll tell you if the stars shift again.",
+      "That was a big help. I owe you one, and I'll repay it when I get the chance."
+    ],
+    "acquaint": [
+      "Thanks to you, things went much smoother. I'll buy you a cup of tea sometime.",
+      "Thanks for the hard work, traveler. That really helped, and I won't forget it."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! Next time I'll read your fortune, on the house.",
+      "You're a real pal. I'll remember this favor, so don't even think about running off!"
+    ],
+    "close": [
+      "Having you around makes me feel a lot more at ease. Truly, thank you.",
+      "Traveler, you always quietly share my burdens. I'll keep this in my heart."
+    ]
+  },
+  "fan-shi": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget it.",
+      "It's done. Thank you."
+    ],
+    "acquaint": [
+      "That was a big help. Thanks a lot.",
+      "Things go smoother with you around. Thank you."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! Drinks on me.",
+      "Alright, I owe you one. Thanks!"
+    ],
+    "close": [
+      "With you here, I feel much safer. Thank you.",
+      "You always look out for me. I appreciate it."
+    ]
+  },
+  "fei-guan": {
+    "stranger": [
+      "Thanks for helping me out, I won't forget it.",
+      "Your kindness means a lot to me."
+    ],
+    "acquaint": [
+      "That helped a lot, cheers!",
+      "I owe you one, let's have tea sometime."
+    ],
+    "friend": [
+      "You're a true pal! Drinks are on me.",
+      "With you around, I sleep easier. Thanks!"
+    ],
+    "close": [
+      "Having you as a true friend is my blessing.",
+      "I won't forget this, just ask anytime."
+    ]
+  },
+  "fei-yi": {
+    "stranger": [
+      "Thank you for your help. I won't forget it.",
+      "I appreciate it. I'll repay you someday."
+    ],
+    "acquaint": [
+      "That really helped a lot. Thanks!",
+      "With you here, I can finally get off work early."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! Drinks are on me next time.",
+      "Figured you'd come through. That's what friends are for!"
+    ],
+    "close": [
+      "With you around, I feel like anything is possible. Thank you.",
+      "You always quietly help me out. I won't forget it."
+    ]
+  },
+  "fu-shou": {
+    "stranger": [
+      "Your help is noted.",
+      "Thanks. I won't forget this debt."
+    ],
+    "acquaint": [
+      "Thanks for the work. Much smoother with you.",
+      "You saved me there. Tea's on me next time."
+    ],
+    "friend": [
+      "Ha! Loyal as ever. This drink's on my tab.",
+      "You're reliable. I owe you one, Fu Rong's word on it."
+    ],
+    "close": [
+      "You're always dependable. Thanks, truly.",
+      "With you around, I sleep easier. Thank you."
+    ]
+  },
+  "fu-tong": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "You stepped in. That's all I'll say."
+    ],
+    "acquaint": [
+      "Thanks, I owe you a drink sometime.",
+      "Glad you were around. I won't forget it."
+    ],
+    "friend": [
+      "Ha, that's loyalty! This cup's for you!",
+      "You're something else. Next good wine, bring me along."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything.",
+      "You took this on for me. I'm truly grateful."
+    ]
+  },
+  "gan-shi": {
+    "stranger": [
+      "Thank you for the help, traveler. I won't forget it.",
+      "Much obliged. I'll repay your kindness someday."
+    ],
+    "acquaint": [
+      "You've helped me a great deal. Truly, thank you.",
+      "With you here, things went so much smoother. Thanks."
+    ],
+    "friend": [
+      "Ha, you're reliable as ever. Thanks a bunch!",
+      "With you helping, I can finally relax a bit."
+    ],
+    "close": [
+      "Having you by my side makes me feel safe. Thank you.",
+      "You're always so dependable. I don't know how to repay you."
+    ]
+  },
+  "gao-lan": {
+    "stranger": [
+      "Hmph. Fine, thanks for the help.",
+      "Done. I've noted what you can do."
+    ],
+    "acquaint": [
+      "Thanks for the effort. I won't forget it.",
+      "Your help saved me a lot of trouble."
+    ],
+    "friend": [
+      "That's loyalty! Next round's on me.",
+      "Good thing you're here, or I'd be pulling my hair out."
+    ],
+    "close": [
+      "I'm glad you're here. I'll never forget this.",
+      "Thanks. You pulled me out of trouble again."
+    ]
+  },
+  "gongsun-yuan": {
+    "stranger": [
+      "Thanks for that. I'll remember the favor. We'll talk again later.",
+      "Good work. You'll get your share, and we're square for now."
+    ],
+    "acquaint": [
+      "Thanks to you, that went smoothly. I owe you a cup of tea next time.",
+      "Job's done, and you did well. Take this as a small token of my appreciation."
+    ],
+    "friend": [
+      "Ha, you never let me down! Drinks are on me, no need to be polite.",
+      "That's what I call loyalty! My turn to help you next time, we're even."
+    ],
+    "close": [
+      "Having you around is a relief. I owe you one, and I'll pay it back.",
+      "Thanks, I know I put you through a lot. I won't forget it."
+    ]
+  },
+  "gu-yong": {
+    "stranger": [
+      "Thanks. I'll remember this favor.",
+      "It's done. I appreciate your help."
+    ],
+    "acquaint": [
+      "You work quickly. Thank you.",
+      "Thanks to you. Let me buy you tea sometime."
+    ],
+    "friend": [
+      "Ha, you never let me down. Thanks.",
+      "I owe you one. My turn next time."
+    ],
+    "close": [
+      "Having you around is a relief. Thank you.",
+      "I won't forget this. No need to thank me back."
+    ]
+  },
+  "guan-suo": {
+    "stranger": [
+      "Thanks for helping out. I won't forget it.",
+      "That was a big help. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Appreciate it. I owe you one.",
+      "Your help made things go much smoother. Cheers."
+    ],
+    "friend": [
+      "That's what I call loyalty! Drinks are on me next time.",
+      "You saved me there. I won't forget it!"
+    ],
+    "close": [
+      "Having you around makes me feel steady. Thank you.",
+      "You always help quietly, and I notice it every time."
+    ]
+  },
+  "guan-xing": {
+    "stranger": [
+      "Hm, thanks for stepping in.",
+      "I owe you one. Cheers."
+    ],
+    "acquaint": [
+      "That really helped a lot. Thank you.",
+      "Things went much smoother thanks to you."
+    ],
+    "friend": [
+      "Haha, you're the best! Drinks are on me next time!",
+      "Always reliable. Thanks, buddy."
+    ],
+    "close": [
+      "Having you around really puts my mind at ease. Thanks.",
+      "You always show up when I need you. Really, thank you."
+    ]
+  },
+  "guan-yu": {
+    "stranger": [
+      "Thanks for the help. Guan Yu won't forget it.",
+      "I'll remember this kindness. I'll repay you someday."
+    ],
+    "acquaint": [
+      "With your help, things went much smoother. Thank you.",
+      "You get things done. I respect that."
+    ],
+    "friend": [
+      "That's what brothers are for! I owe you one.",
+      "Haha, with you around, I'm never worried."
+    ],
+    "close": [
+      "With a friend like you, Guan Yu has no regrets.",
+      "I won't forget this. Thank you, truly."
+    ]
+  },
+  "guo-huai": {
+    "stranger": [
+      "Thanks. I'll remember this favor.",
+      "Well done. The frontier owes you one."
+    ],
+    "acquaint": [
+      "Thanks for the work. Let me buy you tea sometime.",
+      "Good job. We owe this one to you."
+    ],
+    "friend": [
+      "That's loyalty! Next time, I'm buying the meat.",
+      "With you around, I sleep easier here."
+    ],
+    "close": [
+      "Having you by my side makes me feel steady.",
+      "I won't play formal with you. The debt is in my heart."
+    ]
+  },
+  "guo-nu-wang": {
+    "stranger": [
+      "Not bad. I'll remember this favor.",
+      "Well done. You'll find I reward good work."
+    ],
+    "acquaint": [
+      "Thanks for the help. I won't forget this kindness.",
+      "Nicely done. I'll look out for you next time."
+    ],
+    "friend": [
+      "Oh, you're reliable! Snacks are on me.",
+      "Not bad at all. You really do get things done."
+    ],
+    "close": [
+      "With you by my side, I can finally rest easier.",
+      "You always think ahead for me. Thank you, truly."
+    ]
+  },
+  "guo-tu": {
+    "stranger": [
+      "Hmph, you handled that well enough. I'll remember it.",
+      "Thanks to you today. Maybe we can talk business later."
+    ],
+    "acquaint": [
+      "Thanks for lending a hand. I won't forget this.",
+      "Nicely done. Next time there's a good deal, you're my first call."
+    ],
+    "friend": [
+      "Haha, you're the most reliable one. Dinner's on me next time!",
+      "Having you around makes all the difference. Loyal as always!"
+    ],
+    "close": [
+      "With you by my side, I worry much less. Thanks.",
+      "I won't stand on ceremony for this. Just ask whenever you need."
+    ]
+  },
+  "han-dang": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Much obliged. I'll thank you properly someday."
+    ],
+    "acquaint": [
+      "You work quick. Thanks.",
+      "Saved me a lot of effort, so thanks."
+    ],
+    "friend": [
+      "Nice work, kid, you saved me big time!",
+      "Haha, I'll return the favor, no need to thank me."
+    ],
+    "close": [
+      "With you around I feel steady. Thank you.",
+      "I won't forget this. You're someone I always trust."
+    ]
+  },
+  "hu-zun": {
+    "stranger": [
+      "Thanks. I won't forget this favor.",
+      "Well done. I'll call on you again."
+    ],
+    "acquaint": [
+      "That's a big help. I'll buy you a drink.",
+      "With you around, I saved a lot of trouble."
+    ],
+    "friend": [
+      "That's loyalty! Drinks are on me.",
+      "Ha, I trust you with this. I'll ask you again!"
+    ],
+    "close": [
+      "Having you here really puts my mind at ease.",
+      "I'll keep this debt in my heart. No need to thank you."
+    ]
+  },
+  "hua-man": {
+    "stranger": [
+      "Hmph, that was a small favor, I suppose.",
+      "I owe you one. I won't forget it."
+    ],
+    "acquaint": [
+      "Thanks, I'll take that kindness to heart.",
+      "Not bad. More reliable than I expected."
+    ],
+    "friend": [
+      "That's what I call loyal! My turn next time, deal?",
+      "You're the best. I knew you wouldn't let me down."
+    ],
+    "close": [
+      "Having you around really puts my mind at ease.",
+      "Thanks. You always make things easier for me."
+    ]
+  },
+  "hua-tuo": {
+    "stranger": [
+      "Thanks for the help. I won't forget this.",
+      "Much obliged. Come find me if you ever need anything."
+    ],
+    "acquaint": [
+      "You're reliable, I appreciate it.",
+      "That was a big help. Next time, I'll buy you a hot bowl of soup."
+    ],
+    "friend": [
+      "Ha, knew I could count on you! I'll write you a wellness recipe next time.",
+      "You're something else. I owe you one, so brace for my nagging."
+    ],
+    "close": [
+      "Having you around really puts my mind at rest. Thank you.",
+      "You always help without a word. I won't forget your kindness."
+    ]
+  },
+  "hua-xin": {
+    "stranger": [
+      "Thanks for helping. I won't forget it.",
+      "Job's done. You're more capable than I expected."
+    ],
+    "acquaint": [
+      "Appreciate it. Let me buy you a cup of tea sometime.",
+      "Thanks for the trip. I've got it on my mind."
+    ],
+    "friend": [
+      "That's what friends are for! I'll return the favor, don't worry.",
+      "Ha, with you around, everything goes twice as smooth. Cheers!"
+    ],
+    "close": [
+      "With you by my side, I feel so much more at ease. Thank you.",
+      "You always think of everything for me. I won't forget this."
+    ]
+  },
+  "huang-quan": {
+    "stranger": [
+      "Thank you. I won't forget this.",
+      "You've helped me a lot. I'll repay you."
+    ],
+    "acquaint": [
+      "Thanks for your trouble. I owe you one.",
+      "Thanks to you, things went smoothly."
+    ],
+    "friend": [
+      "Knew I could count on you! My turn next.",
+      "Haha, couldn't do it without you. Thanks!"
+    ],
+    "close": [
+      "With you around, I feel at ease. Thank you.",
+      "You always think of everything. I appreciate it."
+    ]
+  },
+  "huang-yue-ying": {
+    "stranger": [
+      "Thanks for lending a hand. I won't forget this favor.",
+      "Much obliged, your timing couldn't have been better."
+    ],
+    "acquaint": [
+      "You're as reliable as ever. Thanks for the big help again!",
+      "With you here, things went so much smoother. I owe you one."
+    ],
+    "friend": [
+      "Oh, you're a great help! We're way ahead now, thanks a bunch!",
+      "Having you around makes everything easier. Seriously, thank you."
+    ],
+    "close": [
+      "Having you here puts my mind at ease. Thank you, truly.",
+      "You always quietly help me out. I keep that kindness close to heart."
+    ]
+  },
+  "huang-zhong": {
+    "stranger": [
+      "Thanks for the hand. I won't forget this favor.",
+      "You saved me a lot of effort. Let me buy you tea someday."
+    ],
+    "acquaint": [
+      "Not bad at all. You get things done, so you've earned some credit.",
+      "With your help I saved a few miles today. Thanks, kid."
+    ],
+    "friend": [
+      "That's what I call loyalty! Next time dinner's on me, all you can eat!",
+      "With you backing me, I feel much better. Ha ha!"
+    ],
+    "close": [
+      "You're always so reliable. This old man owes you a lot.",
+      "Having you by my side makes me feel steady. Thank you, truly."
+    ]
+  },
+  "huo-yi": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this, Huo Yi says.",
+      "That's more than enough help. Really, thank you."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. Couldn't have done it without you.",
+      "Nice job. I owe you one, let me buy you a drink sometime."
+    ],
+    "friend": [
+      "Haha, you're loyal! Drinks are on me, you're not getting out of it.",
+      "Having you around keeps me calm. I'll treat you to dinner soon."
+    ],
+    "close": [
+      "Having a friend like you, I'm truly lucky. Thank you.",
+      "You always look out for me. I'll keep this debt in my heart."
+    ]
+  },
+  "jia-xu": {
+    "stranger": [
+      "Thanks for the help. I won't forget this.",
+      "Well done. If I need you again, I'll come find you."
+    ],
+    "acquaint": [
+      "Thanks for the trouble. Have a cup of tea on me.",
+      "Nicely handled. Next time something good comes up, I'll think of you."
+    ],
+    "friend": [
+      "Ha! You really are reliable. Drinks are on me.",
+      "Thanks to you it all went smoothly. Cheers, pal."
+    ],
+    "close": [
+      "With you around, I feel easy about everything. Thank you.",
+      "You understand me best. I won't forget this."
+    ]
+  },
+  "jian-yong": {
+    "stranger": [
+      "Well, thanks for helping out. I'll remember it.",
+      "Fine, I'll owe you one, Jian Yong's word on it."
+    ],
+    "acquaint": [
+      "Thanks to you, that saved me a lot of effort.",
+      "Cheers, let me buy you a drink sometime."
+    ],
+    "friend": [
+      "That's what I like! You're my friend for sure.",
+      "Ha, with you around I'm worry-free. Thanks!"
+    ],
+    "close": [
+      "Having you by my side makes me feel so much steadier.",
+      "Thank you. Next time I need something, I'm coming to you, don't mind me."
+    ]
+  },
+  "jiang-wei": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Appreciate it. Just ask if you ever need me."
+    ],
+    "acquaint": [
+      "You really helped me out. Much obliged.",
+      "Thanks to you, I can finally breathe easy."
+    ],
+    "friend": [
+      "Ha, you're reliable as always! My turn next time.",
+      "That's what I like about you. I won't forget this."
+    ],
+    "close": [
+      "Of course you came through. I knew you wouldn't let me down.",
+      "Thanks! Next time I'll cook you a proper meal."
+    ]
+  },
+  "jin-huan-san-jie": {
+    "stranger": [
+      "Hmph, you helped a little. Noted.",
+      "Don't think I'm grateful, though."
+    ],
+    "acquaint": [
+      "Not bad, I won't forget this favor.",
+      "Thanks! Next time I'll buy you a drink."
+    ],
+    "friend": [
+      "Haha, that's my brother, loyal as ever!",
+      "You rascal, I owe you a round of drinks!"
+    ],
+    "close": [
+      "You're something else! I couldn't manage without you.",
+      "I'll remember this favor for the rest of my life."
+    ]
+  },
+  "jin-xuan": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget it. Come find me if you need anything.",
+      "Good thing you helped. Today would've been too much for me alone."
+    ],
+    "acquaint": [
+      "Thanks, that was a big help. Take this, and I'll buy you tea sometime.",
+      "Nice work. With you around, I don't have to worry as much."
+    ],
+    "friend": [
+      "Ha, knew I could count on you! My turn next time, no need to thank me.",
+      "You're a good sort. I owe you a proper drink, and I'll remember that!"
+    ],
+    "close": [
+      "You're always so reliable. With you here, I can keep going.",
+      "Thanks, brother. I won't forget this. Ask me anytime you need something."
+    ]
+  },
+  "ju-shou": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Sorry for the trouble. I'll make it up to you."
+    ],
+    "acquaint": [
+      "Thanks, I owe you one.",
+      "With you helping, things went much smoother."
+    ],
+    "friend": [
+      "You're a true friend! Drinks are on me next time.",
+      "Glad you were around. Thanks a lot!"
+    ],
+    "close": [
+      "With you around, I feel grounded. Thank you.",
+      "I'll keep this in mind. You can count on me."
+    ]
+  },
+  "ke-bi-neng": {
+    "stranger": [
+      "Done properly. You've got some skill.",
+      "Thanks for this. I'll remember it."
+    ],
+    "acquaint": [
+      "You're reliable, I've noticed that.",
+      "Your help was real. I won't forget the favor."
+    ],
+    "friend": [
+      "Loyal as always! That was a big help.",
+      "Ha, with you around, everything gets easier."
+    ],
+    "close": [
+      "Having you beside me puts my mind at ease.",
+      "Thank you truly. I'll carry this debt for life."
+    ]
+  },
+  "kong-rong": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this.",
+      "Nicely done. I didn't misjudge you."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. I'll buy you tea someday.",
+      "Having you around makes things easier. Cheers."
+    ],
+    "friend": [
+      "That's loyalty! Next time it's my turn, no refusing!",
+      "Haha, I knew coming to you was a safe bet."
+    ],
+    "close": [
+      "With you around, I feel much more at ease. Thank you.",
+      "You always go above and beyond. I'll remember this forever."
+    ]
+  },
+  "li-hui": {
+    "stranger": [
+      "Thanks for the help. I won't forget it. Come find me anytime.",
+      "Well done. I owe you one, Li Hui never forgets a favor."
+    ],
+    "acquaint": [
+      "Good work. Take this as a token, I'll buy you a meal sometime.",
+      "Nice! With you helping, things went much smoother."
+    ],
+    "friend": [
+      "You're something else! I'll properly repay you, drinks are on me!",
+      "Loyal as ever. You're a friend I'm proud to have."
+    ],
+    "close": [
+      "It's good to have you around. I'll always remember this.",
+      "Thanks. I knew you'd come, so I could trust you with it."
+    ]
+  },
+  "liao-li": {
+    "stranger": [
+      "Hm, not bad. I'll grudgingly note that you did well.",
+      "It's done, and you proved somewhat useful. That's all."
+    ],
+    "acquaint": [
+      "Thanks for lending a hand. I won't forget this.",
+      "Good work. Next time, I'll buy you a drink."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! Thanks a lot.",
+      "My friend! Next time it's my turn, so don't hold back."
+    ],
+    "close": [
+      "It's good to have you around. Thanks for helping again.",
+      "You're always so reliable. I keep that in mind."
+    ]
+  },
+  "ling-tong": {
+    "stranger": [
+      "Not bad. Thanks for that.",
+      "You helped out. I'll remember it."
+    ],
+    "acquaint": [
+      "Thanks a lot. Drinks are on me next time.",
+      "That was a big help. I owe you one."
+    ],
+    "friend": [
+      "Now that's loyalty! This round's on me!",
+      "With you around, I feel much better."
+    ],
+    "close": [
+      "Glad to have you. I owe you big time.",
+      "I appreciate it, really. Thank you."
+    ]
+  },
+  "liu-ba": {
+    "stranger": [
+      "You've said your piece. The rest is up to you.",
+      "You know your place. Consider us even this time."
+    ],
+    "acquaint": [
+      "Thanks for the help. I'll owe you a cup of tea sometime.",
+      "Well done. That was clean and efficient, I'm pleased."
+    ],
+    "friend": [
+      "Ha! You never let me down. Drinks are on me, your pick next time.",
+      "Good work. If everyone were this sharp, my ledgers would be a lot neater."
+    ],
+    "close": [
+      "With you around, I don't have to worry about much. Thank you, truly.",
+      "You always share my burdens. I keep that kindness in my heart."
+    ]
+  },
+  "liu-bao": {
+    "stranger": [
+      "That helped. I'll remember it.",
+      "Fine, you owe me nothing now. We're even."
+    ],
+    "acquaint": [
+      "Thanks to you, that went smoothly.",
+      "You worked hard. I'll buy you a drink next time."
+    ],
+    "friend": [
+      "That's loyalty! I'll raise a cup to you.",
+      "With you around, things are so much easier."
+    ],
+    "close": [
+      "Having you here makes me feel much steadier.",
+      "Thank you, truly. I'll never forget this."
+    ]
+  },
+  "liu-bei": {
+    "stranger": [
+      "Thank you for your help. I won't forget it.",
+      "Your kindness will be repaid, I promise."
+    ],
+    "acquaint": [
+      "Thanks a lot. Tea's on me next time.",
+      "You handled that well. I'm impressed."
+    ],
+    "friend": [
+      "That's loyalty! I'll raise a cup to you.",
+      "You're a true brother. Dinner's on me soon."
+    ],
+    "close": [
+      "With a brother like you, I have no regrets!",
+      "Your friendship is something I'll treasure forever."
+    ]
+  },
+  "liu-biao": {
+    "stranger": [
+      "Thanks for the hand. I won't forget it.",
+      "Appreciate it. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Thanks, I really appreciate that.",
+      "That saved me a lot of trouble, thank you."
+    ],
+    "friend": [
+      "Knew I could count on you! Drinks are on me next time.",
+      "Haha, thanks to you I can finally relax a bit."
+    ],
+    "close": [
+      "Having you around makes me feel steady. Really, thank you.",
+      "You're always reliable. Don't hide things from me, we'll handle it together."
+    ]
+  },
+  "liu-feng": {
+    "stranger": [
+      "Thanks for helping. I won't forget it.",
+      "You did me a favor. I'll repay it someday."
+    ],
+    "acquaint": [
+      "Thanks. You're pretty reliable, you know.",
+      "I owe you one for this one."
+    ],
+    "friend": [
+      "Haha, you're a true pal! Drinks on me!",
+      "Good man! I won't forget this one."
+    ],
+    "close": [
+      "Having you around really puts my mind at ease.",
+      "Thanks. I'll come to you again when I need help."
+    ]
+  },
+  "liu-yan": {
+    "stranger": [
+      "Done cleanly enough. I'll note that in your favor.",
+      "Fine, it's handled. Let's keep it simple, just a trade."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I won't forget this favor.",
+      "Nice work. Next time I'll buy you a drink."
+    ],
+    "friend": [
+      "Ha! You really came through. That was your win!",
+      "Thanks a ton. Drinks on me later, no going home sober!"
+    ],
+    "close": [
+      "With you around, I feel truly safe. Thanks.",
+      "You always clear my biggest messes. I won't forget it."
+    ]
+  },
+  "liu-ye": {
+    "stranger": [
+      "Thanks for your help. I won't forget this favor.",
+      "You handled that well. I'm impressed."
+    ],
+    "acquaint": [
+      "With your help, things went much smoother. Thank you.",
+      "I owe you one for this one."
+    ],
+    "friend": [
+      "That's loyal of you! My turn next time, no need to thank me.",
+      "Glad to have you around. I won't forget this one."
+    ],
+    "close": [
+      "With you by my side, I fear nothing. Thank you, truly.",
+      "You always think of everything. I'll never forget that."
+    ]
+  },
+  "liu-zhang": {
+    "stranger": [
+      "Thanks for that, I'll take it from here.",
+      "Job's done and you were sincere, so I'll remember that favor."
+    ],
+    "acquaint": [
+      "Thanks for the trouble, buy yourself something nice.",
+      "Couldn't have managed without you. I won't forget it."
+    ],
+    "friend": [
+      "Ha, you're reliable as ever! Here's to you.",
+      "You really came through. Sorry for the trouble, next round's mine."
+    ],
+    "close": [
+      "Really sorry to bother you, I'll repay you properly.",
+      "Having a friend like you makes all this hard work worth it."
+    ]
+  },
+  "lu-kang": {
+    "stranger": [
+      "Hm, thanks to you this time. I'll remember that.",
+      "Well done. I may call on you again if needed."
+    ],
+    "acquaint": [
+      "Thanks for lending a hand. I owe you one.",
+      "With your help, things went much smoother. Good work."
+    ],
+    "friend": [
+      "Ha, you're loyal! This cup's for you.",
+      "With you around, no problem feels too big."
+    ],
+    "close": [
+      "That was a huge help. I owe you, so don't be polite.",
+      "Having a friend like you makes me feel much steadier."
+    ]
+  },
+  "lu-xun": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "Much obliged. Just ask if you ever need something."
+    ],
+    "acquaint": [
+      "Nice work. Sorry to keep dragging you into this.",
+      "Things went smoother with you there. Thanks."
+    ],
+    "friend": [
+      "That's loyal of you! Next round's on me.",
+      "Knew I could count on you. I'll repay you soon."
+    ],
+    "close": [
+      "Having you here really puts my mind at ease.",
+      "Thank you. You always make me feel safe."
+    ]
+  },
+  "lv-kai": {
+    "stranger": [
+      "Thank you for your help. I won't forget this.",
+      "It's done, thanks. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Good work. Take this, no need to be polite about it.",
+      "That was a long road. I appreciate you pushing through."
+    ],
+    "friend": [
+      "Haha, loyal as ever! This round's on me.",
+      "Didn't expect you to finish so fast. Reliable as always."
+    ],
+    "close": [
+      "With you around, I truly feel at ease. Thank you.",
+      "You always help me quietly. I won't forget that debt."
+    ]
+  },
+  "ma-liang": {
+    "stranger": [
+      "Thanks for lending a hand. I won't forget it.",
+      "You're more reliable than I expected. Impressive."
+    ],
+    "acquaint": [
+      "Your help made things go much smoother. Thank you.",
+      "We owe you one. Let me buy you tea sometime."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! Cheers to that!",
+      "Good man! I won't forget this favor."
+    ],
+    "close": [
+      "With you here, I feel so much more at ease. Thank you.",
+      "You quietly share my burdens. I won't forget that."
+    ]
+  },
+  "mao-jie": {
+    "stranger": [
+      "Thank you for your help. I won't forget it.",
+      "I owe you one. I'll remember this."
+    ],
+    "acquaint": [
+      "Thanks to you, it finally went smoothly.",
+      "You worked hard on this. Let's have tea sometime."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! My turn next.",
+      "That's loyalty! I won't forget this."
+    ],
+    "close": [
+      "It's a relief to have you around. Thank you!",
+      "I always trust your work. I won't forget your kindness."
+    ]
+  },
+  "meng-huo": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll owe you this one.",
+      "Job's done. Meng Huo owes nobody anything."
+    ],
+    "acquaint": [
+      "Thanks, that really helped. Dinner's on me next time.",
+      "Heh, you get things done neatly. I'll remember that."
+    ],
+    "friend": [
+      "Haha, that's you! I owe you another round of drinks.",
+      "Thanks, buddy! Next time I get caught, you come rescue me!"
+    ],
+    "close": [
+      "You're really something. I'll remember this favor forever.",
+      "Ha, being with you is just fun. Thanks, old friend."
+    ]
+  },
+  "mi-heng": {
+    "stranger": [
+      "Hmph, decent of you. Thanks anyway.",
+      "I'll remember you helped me out."
+    ],
+    "acquaint": [
+      "Thanks to you, I saved a lot of effort.",
+      "Alright, I owe you one."
+    ],
+    "friend": [
+      "That's loyalty! Drinks on me next time.",
+      "You're alright. I didn't misjudge you."
+    ],
+    "close": [
+      "With you around, I sleep easier. Thanks.",
+      "That was a huge help. I won't forget it."
+    ]
+  },
+  "mi-shi": {
+    "stranger": [
+      "Thank you for the help, I won't forget it.",
+      "Much obliged. I'll repay you another day."
+    ],
+    "acquaint": [
+      "That was a big help, thank you.",
+      "Things went much smoother with you around. Thanks."
+    ],
+    "friend": [
+      "Ha, you're reliable! I'll treat you to a meal next time.",
+      "Alright, I owe you one. Again."
+    ],
+    "close": [
+      "Thank you, really. With you here, I feel at ease.",
+      "You always help me like this. I don't know how to repay you."
+    ]
+  },
+  "mi-zhu": {
+    "stranger": [
+      "Thank you for your help. I won't forget this kindness.",
+      "I'm in your debt. I'll repay you properly someday."
+    ],
+    "acquaint": [
+      "You've helped me a great deal. Let me treat you to tea sometime.",
+      "Thanks for the trouble. Please accept this little token."
+    ],
+    "friend": [
+      "You're a true pal! I owe you a round of drinks for this one.",
+      "Ha, I knew I could count on you. Next time, I'll return the favor."
+    ],
+    "close": [
+      "With you around, I'm never afraid. Thank you, truly.",
+      "You've always quietly looked out for me. I'll keep this in my heart."
+    ]
+  },
+  "mu-lu-da-wang": {
+    "stranger": [
+      "Hmph, you've got some skill. Consider that a small favor.",
+      "Fine, I'll take it. Just don't block my way again next time."
+    ],
+    "acquaint": [
+      "Not bad, you're quick on your feet. I'll call on you again.",
+      "Thanks. I'll remember this favor."
+    ],
+    "friend": [
+      "Haha, loyal as ever! Next time you can ride my elephant as thanks!",
+      "You really saved me. Tonight's barbecue is on me!"
+    ],
+    "close": [
+      "It's great having you around. I'll remember this forever!",
+      "Thank you. Without you my pets would be in real trouble."
+    ]
+  },
+  "pang-de": {
+    "stranger": [
+      "Hmph, you're somewhat useful after all.",
+      "I'll remember this, but don't think we're friends now."
+    ],
+    "acquaint": [
+      "Thanks for helping out. I owe you one.",
+      "Good work. I'll buy you a drink when I get the chance."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! Next time it's my turn.",
+      "That's loyalty! I'll raise a cup to you!"
+    ],
+    "close": [
+      "Having you around really puts me at ease.",
+      "You saved me again. I'll never forget this debt."
+    ]
+  },
+  "peng-yang": {
+    "stranger": [
+      "Thanks for the help. I won't forget this.",
+      "It's done, thanks for lending a hand."
+    ],
+    "acquaint": [
+      "Your help made things much easier, thanks.",
+      "Hard work today. Let me buy you a drink sometime."
+    ],
+    "friend": [
+      "That's what I call loyal! This one's on me.",
+      "You never let me down. Drinks are on me next time!"
+    ],
+    "close": [
+      "With you around I feel much steadier. Really, thank you.",
+      "I won't forget this. Just ask whenever you need something."
+    ]
+  },
+  "quan-cong": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this.",
+      "It's done, thank you. We'll repay you properly later."
+    ],
+    "acquaint": [
+      "Thanks for the work. You really helped out there.",
+      "Cheers! Next time, the drinks are on me."
+    ],
+    "friend": [
+      "That's what I like! You've got another favor owed to you.",
+      "Ha, you're something else! Drinks next time, my treat!"
+    ],
+    "close": [
+      "Having you around really puts me at ease. Thank you.",
+      "You're always so reliable. I owe you more and more."
+    ]
+  },
+  "sha-mo-ke": {
+    "stranger": [
+      "Hmph, job's done. Thanks, I guess.",
+      "Not bad. I'll keep this in mind. Don't disappoint me."
+    ],
+    "acquaint": [
+      "Thanks. I won't forget this favor.",
+      "You did well. Next time I'm buying the drinks, no arguing."
+    ],
+    "friend": [
+      "Ha! That's loyal of you. You owe me a drink now!",
+      "Knew I could count on you, buddy!"
+    ],
+    "close": [
+      "Between brothers, no need to say thanks, but I really appreciate it.",
+      "Having you around makes me feel steady. Thanks, really."
+    ]
+  },
+  "sima-shi": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "I owe you one. I'll repay you someday."
+    ],
+    "acquaint": [
+      "That was a big help. I appreciate it.",
+      "Thanks for the effort. Tea's on me next time."
+    ],
+    "friend": [
+      "Haha, you're loyal. I owe you big time!",
+      "Good man, I couldn't have done it without you."
+    ],
+    "close": [
+      "With you around, I feel much more at ease.",
+      "I won't forget this. Next time I'll help you."
+    ]
+  },
+  "sima-zhao": {
+    "stranger": [
+      "Hmph, you're not useless. I'll remember that.",
+      "It's done. Guess you meant well."
+    ],
+    "acquaint": [
+      "Thanks for the trouble. I won't forget it.",
+      "Well done. I'll be calling on you again."
+    ],
+    "friend": [
+      "That's loyalty! I'll buy you a drink sometime.",
+      "Haha, having you around makes life easier."
+    ],
+    "close": [
+      "With you around, I feel much more at ease.",
+      "You've done so much for me. I keep it all in mind."
+    ]
+  },
+  "sun-ce": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "That was a big help. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Not bad. You get things done reliably.",
+      "Thanks. That was a rough job, I know."
+    ],
+    "friend": [
+      "That's what I call loyalty! Drinks are on me next time!",
+      "Ha, I knew I could count on you!"
+    ],
+    "close": [
+      "Having a brother like you is a real treasure.",
+      "Thanks. Your kindness is something I won't forget."
+    ]
+  },
+  "sun-jian": {
+    "stranger": [
+      "You helped me. I won't forget that.",
+      "It's done. Thanks for lending a hand."
+    ],
+    "acquaint": [
+      "Thanks, that was a big help.",
+      "Things went smoothly thanks to you."
+    ],
+    "friend": [
+      "You rascal, I owe you a drink!",
+      "You're reliable. I'll treat you soon!"
+    ],
+    "close": [
+      "With you here, I fear nothing.",
+      "I saw what you did. Truly, thank you."
+    ]
+  },
+  "sun-li": {
+    "stranger": [
+      "You helped me out. I won't forget it, no free rides.",
+      "Done thanks to you. Consider us even for now."
+    ],
+    "acquaint": [
+      "Thanks for the help. I'll buy you a meal sometime, no polite nonsense.",
+      "That was well done. Sun Li won't forget it."
+    ],
+    "friend": [
+      "Loyal as ever! This time I really owe you, drinks are on me.",
+      "Help me once more and I'll remember this forever."
+    ],
+    "close": [
+      "With you by my side I feel much more at ease. Thank you.",
+      "You always help me out, and I never take it for granted."
+    ]
+  },
+  "sun-lu-ban": {
+    "stranger": [
+      "Hmph. You're somewhat useful, I'll give you that.",
+      "Well done. Don't think that buys you my friendship."
+    ],
+    "acquaint": [
+      "Thanks for the help. I won't forget this favor.",
+      "You've worked hard. Let me buy you a drink another day."
+    ],
+    "friend": [
+      "Ha! I knew I could count on you. Good call on my part.",
+      "Nicely done! Next time I'll drag you into something bigger."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything. Truly, thank you.",
+      "You always think of me. I'll remember this kindness forever."
+    ]
+  },
+  "sun-lu-yu": {
+    "stranger": [
+      "Thanks, that really helped a lot.",
+      "Good. I feel better with you on it."
+    ],
+    "acquaint": [
+      "Thanks for the help, I'll remember this.",
+      "You did great. Tea's on me next time."
+    ],
+    "friend": [
+      "You're a lifesaver, thanks!",
+      "Knew I could count on you. Really appreciate it."
+    ],
+    "close": [
+      "Having you around is great. Thanks for always being there.",
+      "I won't forget this. Thank you, truly."
+    ]
+  },
+  "sun-quan": {
+    "stranger": [
+      "Your help is noted. I'll repay it in time.",
+      "Thanks for the help. Jiangdong won't forget."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I'll remember this.",
+      "Well done. I'll buy you a good cup of tea someday."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! Dinner's on me next time.",
+      "You're a real stand-up guy. I owe you one!"
+    ],
+    "close": [
+      "With you around, I worry much less. Thank you.",
+      "Without you this might have failed. You've earned credit."
+    ]
+  },
+  "sun-yi": {
+    "stranger": [
+      "Hmph, not bad. I'll remember this favor.",
+      "Done already? Don't make me repeat myself next time."
+    ],
+    "acquaint": [
+      "Thanks for the help. I'll buy you a drink someday.",
+      "You worked hard. That really saved me this time."
+    ],
+    "friend": [
+      "Haha, that's my brother, always loyal!",
+      "Great, you really came through for me this time!"
+    ],
+    "close": [
+      "It's good having you around. Thanks, old friend.",
+      "You've worked hard. Next time, I'll return the favor."
+    ]
+  },
+  "tao-qian": {
+    "stranger": [
+      "Thank you for your help. I won't forget this favor.",
+      "A stranger helping me like that is rare. My thanks."
+    ],
+    "acquaint": [
+      "That helped a lot. Thank you, let me buy you a meal sometime.",
+      "With your help things went smoothly. Thanks for the effort."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! My turn next time.",
+      "Thanks a bunch! Having a friend like you is great. Drinks on me!"
+    ],
+    "close": [
+      "You're always so reliable. It really moves me. Thank you.",
+      "With you by my side I feel much steadier. Truly, thanks."
+    ]
+  },
+  "tian-chou": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "You helped me out. I really appreciate it."
+    ],
+    "acquaint": [
+      "You handled that cleanly. Big help, thanks.",
+      "Much obliged. I'll buy you a cup of mountain tea sometime."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. Dinner's on me next time.",
+      "Brother, I owe you a big one for this!"
+    ],
+    "close": [
+      "With you around, I feel truly at ease. Thanks.",
+      "You always think of things I miss. I won't forget it."
+    ]
+  },
+  "tian-feng": {
+    "stranger": [
+      "Hmph, you helped this time. I'll still be checking your background.",
+      "Done is done. Thanks, but don't think that brings us closer."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. It went smoother than I expected. I owe you.",
+      "Good work. You helped a lot. Come find me if something else comes up."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! That drink's on me, come collect it.",
+      "You never disappoint. Saved me a lot of trouble. My turn to help next time."
+    ],
+    "close": [
+      "With you around, even losing doesn't scare me. Thank you.",
+      "You worked hard. Don't overdo it. Rest a bit, I'll keep you company."
+    ]
+  },
+  "wang-hun": {
+    "stranger": [
+      "Thanks to you, I won't forget this.",
+      "Job's done. Appreciate the help."
+    ],
+    "acquaint": [
+      "Nice work, you handled that well.",
+      "Your help saved me a lot of trouble."
+    ],
+    "friend": [
+      "Knew I could count on you!",
+      "That's loyalty. I'll remember this forever."
+    ],
+    "close": [
+      "Having you around really sets my mind at rest.",
+      "I won't forget this kindness. Thank you."
+    ]
+  },
+  "wang-ji": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "You handled that steadily. Good work."
+    ],
+    "acquaint": [
+      "You saved me a lot of effort there. Much appreciated.",
+      "Nice work. I'll call on you again if needed."
+    ],
+    "friend": [
+      "Nice! Next time I'll check the risks for you.",
+      "You're reliable. I owe you one."
+    ],
+    "close": [
+      "I'm really relieved with you around. Thanks for giving it your all.",
+      "You've done so much for me. I owe you big, so don't hold back."
+    ]
+  },
+  "wang-ping": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this.",
+      "That helped a lot. I'll buy you a cup of tea sometime."
+    ],
+    "acquaint": [
+      "Thanks, that came at just the right time.",
+      "Having you around makes things easier. Cheers."
+    ],
+    "friend": [
+      "Now that's loyalty! Dinner's on me next time.",
+      "Haha, glad to have you. I owe you one."
+    ],
+    "close": [
+      "With you around, I really feel at ease. Thank you.",
+      "I won't forget this. Just ask whenever you need me."
+    ]
+  },
+  "wang-yi": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "It's done. Thank you for the effort."
+    ],
+    "acquaint": [
+      "That saved me a lot of effort, thanks.",
+      "You went out of your way. Tea's on me next time."
+    ],
+    "friend": [
+      "Nice work! I owe you one for this!",
+      "Ha, I knew you had it in you!"
+    ],
+    "close": [
+      "Having you around puts me at ease. Thank you.",
+      "You always take things off my hands. I'm grateful."
+    ]
+  },
+  "wei-yan": {
+    "stranger": [
+      "You stepped up. I'll remember this favor.",
+      "Alright, that counts as you helping me out."
+    ],
+    "acquaint": [
+      "Thanks to you, I won't forget this.",
+      "Well done. I didn't misjudge you."
+    ],
+    "friend": [
+      "That's loyalty! I'll repay you someday, count on it.",
+      "Haha, with you around, things get so much easier!"
+    ],
+    "close": [
+      "Having a friend like you makes this life worth it.",
+      "Thanks! Next time it's my turn, no polite refusals."
+    ]
+  },
+  "wen-chou": {
+    "stranger": [
+      "Hmph. You're useful, I'll give you that.",
+      "Fine. I owe you one."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I won't forget it.",
+      "Not bad. That was a big help."
+    ],
+    "friend": [
+      "That's loyalty! Dinner's on me next time.",
+      "With you helping, things go so much smoother."
+    ],
+    "close": [
+      "You're always so reliable. Thank you so much.",
+      "With you around, I'm not afraid of anything."
+    ]
+  },
+  "wu-guo-tai": {
+    "stranger": [
+      "You did well. I'll remember this favor.",
+      "Thank you for the trouble. Take this as thanks."
+    ],
+    "acquaint": [
+      "Thanks to you, it's finally settled.",
+      "You're steady and reliable. I'm glad I can count on you."
+    ],
+    "friend": [
+      "Ha, you never let me down! Dinner's on me this time.",
+      "You're my best helper. Come drink tea again soon!"
+    ],
+    "close": [
+      "With you by my side, I fear nothing. Thank you, truly.",
+      "You always think of everything for me. I'll never forget it."
+    ]
+  },
+  "xi-zhi-cai": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "I owe you one. I'll repay it someday."
+    ],
+    "acquaint": [
+      "Thanks a lot, let me buy you tea sometime.",
+      "Nice work. I didn't misjudge you."
+    ],
+    "friend": [
+      "You're a real pal! I owe you a drink.",
+      "Well, you didn't let me down this time."
+    ],
+    "close": [
+      "Having you around really sets my mind at ease.",
+      "I won't forget this. Ask anytime."
+    ]
+  },
+  "xiahou-dun": {
+    "stranger": [
+      "Hmph, you're not totally useless after all.",
+      "Done right. I'll remember this favor."
+    ],
+    "acquaint": [
+      "Nice work. I owe you one.",
+      "Thanks for the effort. I'll call on you again."
+    ],
+    "friend": [
+      "Good brother! I won't forget this.",
+      "Haha, having you around makes me feel steady!"
+    ],
+    "close": [
+      "With a brother like you, Xiahou Dun has no regrets.",
+      "You saved me again. Let me buy you a proper drink!"
+    ]
+  },
+  "xiahou-shi": {
+    "stranger": [
+      "Hm, it's done. You helped, and I won't forget that.",
+      "Thanks. I don't like owing favors, so you'll get your reward later."
+    ],
+    "acquaint": [
+      "Look at you, pulling through. I owe you one for this.",
+      "Thanks! Next time there's good food, I'm treating you. No arguing."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! That was a big help, thanks!",
+      "Impressive! With you around I sleep easier. I'll repay you properly."
+    ],
+    "close": [
+      "Having you here makes me feel safe. I'll remember this kindness forever.",
+      "Thank you. You've always been dependable, and I know it well."
+    ]
+  },
+  "xiahou-yuan": {
+    "stranger": [
+      "Good work. I won't forget this favor.",
+      "Thanks for helping. Come find me if needed."
+    ],
+    "acquaint": [
+      "Thanks, that was a big help.",
+      "Nice work. I saw how fast you moved. Thank you."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. My turn next time.",
+      "Solid work! You owe me nothing, but I owe you one."
+    ],
+    "close": [
+      "Having you around makes things easier. Thank you.",
+      "You always leave me relieved and grateful. Thanks."
+    ]
+  },
+  "xin-xian-ying": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this.",
+      "You handled that well. I noticed how you did it. Thank you."
+    ],
+    "acquaint": [
+      "Thanks for the help. I'm glad you could lend a hand.",
+      "Nicely done. I'll call on you again if needed, if that's all right?"
+    ],
+    "friend": [
+      "Ha, you really came through! Tea's on me next time, no arguing.",
+      "Well done! I knew you'd be the one to call on. Don't get too pleased now."
+    ],
+    "close": [
+      "With you around, I worry much less. Thank you, now go rest.",
+      "This was all you. I won't forget it. You're the one I trust most."
+    ]
+  },
+  "xu-huang": {
+    "stranger": [
+      "Well done. The army will remember this service.",
+      "It's handled. I owe you one this time."
+    ],
+    "acquaint": [
+      "Thanks for the trouble. I won't forget it.",
+      "Good work. It went smoother than I expected."
+    ],
+    "friend": [
+      "Ha! You're reliable. Drinks on me next time!",
+      "That's loyalty! I'll owe you one."
+    ],
+    "close": [
+      "With you around, I feel much steadier.",
+      "You always solve my problems. Thank you, truly."
+    ]
+  },
+  "xu-sheng": {
+    "stranger": [
+      "Hmph, you're handy. Thanks.",
+      "Everything's in place. Appreciate the help."
+    ],
+    "acquaint": [
+      "Saved me a lot of effort, thanks.",
+      "You really helped out. Drinks are on me sometime."
+    ],
+    "friend": [
+      "Haha, you're reliable! Next time, I buy the meat.",
+      "That's real loyalty! I owe you one."
+    ],
+    "close": [
+      "With you around, I fear nothing. Thanks.",
+      "I'll keep this debt in my heart. You're a true brother."
+    ]
+  },
+  "xu-shu": {
+    "stranger": [
+      "You got it done properly. I'll remember that.",
+      "Thanks for the help. Let me know if you need anything."
+    ],
+    "acquaint": [
+      "Ha, I knew I could count on you. Much obliged.",
+      "I owe you one for this. Really appreciate it."
+    ],
+    "friend": [
+      "That's what I like! Drinks are on me next time!",
+      "Having you around makes life so much easier, haha."
+    ],
+    "close": [
+      "I knew you'd come, so I wasn't worried at all.",
+      "Thank you, really. I'm glad you're here."
+    ]
+  },
+  "xu-zhu": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll let this one slide.",
+      "Nice work. I owe you a drink, don't forget to collect."
+    ],
+    "acquaint": [
+      "Good man! I'll remember this. Meat's on me someday.",
+      "Fine. You're reliable, I respect that."
+    ],
+    "friend": [
+      "Haha, you're loyal! Next time you carry the heavy stuff.",
+      "Good brother! Here's to you, bottoms up!"
+    ],
+    "close": [
+      "With you around, I feel a lot steadier. Thanks.",
+      "You always help me out like this. Xu Chu won't forget."
+    ]
+  },
+  "xun-yu": {
+    "stranger": [
+      "Thanks. I won't forget this.",
+      "Done already? I owe you one."
+    ],
+    "acquaint": [
+      "Thanks to you, that went smoothly.",
+      "Good work. Just ask if you need anything."
+    ],
+    "friend": [
+      "Knew I could count on you! Dinner's on me.",
+      "Loyal as ever. I owe you one!"
+    ],
+    "close": [
+      "With you around, I worry much less. Thanks.",
+      "I won't forget this. No need to say more."
+    ]
+  },
+  "yang-yi": {
+    "stranger": [
+      "I got the supplies, thanks for stepping in. I won't forget this.",
+      "The books finally balance. Appreciate the help."
+    ],
+    "acquaint": [
+      "That made things much easier. Saved me a lot of effort, honestly.",
+      "Thanks for making the trip. Ask me anytime you need something."
+    ],
+    "friend": [
+      "Haha, you never let me down! Drinks are on me, no arguing.",
+      "You're a lifesaver. Next time I make the shifts, you get the easy ones."
+    ],
+    "close": [
+      "With you around, I actually feel confident. Really, thank you for backing me up.",
+      "You always quietly help me out. I keep that kindness close to heart."
+    ]
+  },
+  "yin-mo": {
+    "stranger": [
+      "Thank you. I won't forget this favor.",
+      "Much obliged. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks to you, that was a huge help.",
+      "Thank you, the book problem is finally sorted."
+    ],
+    "friend": [
+      "You're a true friend. Tea's on me next time!",
+      "Nice work, you saved me a lot of trouble again."
+    ],
+    "close": [
+      "It's good to have you around. I won't forget it.",
+      "Thanks. Tonight I can finally read in peace."
+    ]
+  },
+  "yu-fan": {
+    "stranger": [
+      "Hmph. You helped this time, and I noted it.",
+      "Done, thanks. Don't think that makes me any friendlier."
+    ],
+    "acquaint": [
+      "Thanks to you, I owe you one. I won't forget it.",
+      "You work sharp. Next time I need help, I'm coming to you."
+    ],
+    "friend": [
+      "That's loyalty! Next time it's my turn, no need to be polite.",
+      "Haha, with you around, things just get done."
+    ],
+    "close": [
+      "With you here, my sharp tongue doesn't need to be so sharp. Thanks.",
+      "You always take the weight off me. I appreciate it more than you know."
+    ]
+  },
+  "yu-ji": {
+    "stranger": [
+      "Thanks for the help. I'll remember this favor, come find me anytime.",
+      "Not bad. You're more capable than I expected. Let's have tea another day."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. That was a big help, I'll treat you to a good meal.",
+      "Cheers, you're dependable. I'll come to you next time I need something."
+    ],
+    "friend": [
+      "Haha, you're loyal as ever! I owe you a big one this time.",
+      "Knew I could count on you! Next time my charm water is on the house."
+    ],
+    "close": [
+      "Having you around makes me feel steady. Thank you, really.",
+      "You always quietly get things done for me. I keep that in my heart."
+    ]
+  },
+  "yu-jin": {
+    "stranger": [
+      "Thank you for your help. I won't forget this favor.",
+      "Good work. I've seen what you can do, and I'm impressed."
+    ],
+    "acquaint": [
+      "That was a lot of trouble. Let me buy you a cup of tea sometime.",
+      "Well done. Faster than I expected. Thanks."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! The next round's on me.",
+      "With you around, I worry a lot less. What a loyal friend!"
+    ],
+    "close": [
+      "With a brother like you, my bad luck feels a little less heavy.",
+      "You always show up when I need you most. Thank you, truly."
+    ]
+  },
+  "yuan-shang": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll note that.",
+      "Not bad. Don't think this makes us friends."
+    ],
+    "acquaint": [
+      "Thanks for the help. I owe you one.",
+      "Good work. I'll return the favor someday."
+    ],
+    "friend": [
+      "You're a true pal! Dinner's on me next time!",
+      "Haha, your help makes all the difference. Thanks!"
+    ],
+    "close": [
+      "With you around, I can finally breathe easy. Truly, thank you.",
+      "You always think of everything. I won't forget this kindness."
+    ]
+  },
+  "yuan-shu": {
+    "stranger": [
+      "Hmm, not entirely useless. Off you go now.",
+      "It's done, and I've noted it. You may leave."
+    ],
+    "acquaint": [
+      "Not bad, you work efficiently. Keep this for your trouble.",
+      "Thanks for the help. Come back next time, don't forget."
+    ],
+    "friend": [
+      "Ha! Knew I hadn't misjudged you. I won't forget this favor.",
+      "Well done! Dinner's on me another day, we'll drink till dawn."
+    ],
+    "close": [
+      "It's good to have you around. This debt I'll always remember.",
+      "You did well. I'll repay you properly. Stay for dinner tonight."
+    ]
+  },
+  "yuan-tan": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Not bad. You know how to behave."
+    ],
+    "acquaint": [
+      "Thanks for the work, that was a big help.",
+      "Good. Things go smoother with you around."
+    ],
+    "friend": [
+      "That's loyalty! I owe you one.",
+      "Haha, I knew I hadn't misjudged you. Cheers!"
+    ],
+    "close": [
+      "With you around, I feel much more at ease.",
+      "I trust your work. I really owe you this one."
+    ]
+  },
+  "zhang-chun-hua": {
+    "stranger": [
+      "Thanks for the help. You handled it cleanly. I won't forget.",
+      "Much obliged. I'll remember this favor."
+    ],
+    "acquaint": [
+      "You worked hard, and it showed. I noticed.",
+      "Thanks to you, things went smoother than expected. I'll call on you again."
+    ],
+    "friend": [
+      "Ah, you're the most dependable one. I owe you one.",
+      "Well done! Next time something good comes up, you're the first I'll think of."
+    ],
+    "close": [
+      "With you around, I worry much less. Thank you, truly.",
+      "You always go above and beyond. I don't even know how to repay you."
+    ]
+  },
+  "zhang-he": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Well done. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Nice work, you're quick. Thanks.",
+      "Saved me a lot of effort. Appreciate it."
+    ],
+    "friend": [
+      "That's loyalty! I owe you one more.",
+      "Nice! You're exactly the kind I rely on."
+    ],
+    "close": [
+      "With you around, I sleep easier.",
+      "Thanks. No need to say more, you know."
+    ]
+  },
+  "zhang-liang-enemy": {
+    "stranger": [
+      "Thanks for lending a hand. I won't forget this.",
+      "That was a big help. I'll repay you properly someday."
+    ],
+    "acquaint": [
+      "Good work. Tea's on me next time.",
+      "Having you around makes things easier. Cheers."
+    ],
+    "friend": [
+      "Not bad at all! You earned that one.",
+      "That's loyalty! Drinks are on me!"
+    ],
+    "close": [
+      "With you here, I finally feel steady.",
+      "Thank you, really. I owe you one."
+    ]
+  },
+  "zhang-liao": {
+    "stranger": [
+      "Noted. Thanks for handling that.",
+      "Done properly. You've got good judgment."
+    ],
+    "acquaint": [
+      "Thanks to you. Next time, I'm buying dinner.",
+      "Well done. I owe you one."
+    ],
+    "friend": [
+      "That's loyalty! You earned credit this time!",
+      "Haha, with you around I worry a lot less!"
+    ],
+    "close": [
+      "I'm glad you're here. I won't forget this.",
+      "Without you, this would've been a real mess."
+    ]
+  },
+  "zhang-lu": {
+    "stranger": [
+      "Thanks for the help. I won't forget this favor, I'll repay you someday.",
+      "Well done. I thought you were just passing through, but you're reliable."
+    ],
+    "acquaint": [
+      "You've worked hard. Take this small token, no need to be polite.",
+      "Good thing you were here. I couldn't have handled this alone."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! Next round's on me, no arguing.",
+      "Great buddy! I owe you one, and I'll pay it back someday."
+    ],
+    "close": [
+      "With you around, I feel much calmer. Don't thank me, between us there's no need.",
+      "Thanks to you today. I remember it, so come to me directly whenever you need."
+    ]
+  },
+  "zhang-nan": {
+    "stranger": [
+      "Got the supplies. Thanks for the hand.",
+      "Alright, that counts. I'll remember it."
+    ],
+    "acquaint": [
+      "You really saved me last time. I won't forget.",
+      "With you around, things move faster. Appreciate it."
+    ],
+    "friend": [
+      "Now that's loyalty! Next time it's my turn, no hesitation.",
+      "Haha, you really pulled through. Drinks are on me!"
+    ],
+    "close": [
+      "With you here I feel much steadier. Really, thank you.",
+      "You always show up when I need you most. I won't forget."
+    ]
+  },
+  "zhang-xian": {
+    "stranger": [
+      "Thanks for the help. Don't think I'm gushing with gratitude.",
+      "Done, and well enough. We'll talk reward later."
+    ],
+    "acquaint": [
+      "That was a big help. I really owe you one this time.",
+      "Good work. Next time the drinks are on me."
+    ],
+    "friend": [
+      "That's what I call a real friend! I'm buying you dinner!",
+      "Ha, I knew you'd come through. Next time it's my turn."
+    ],
+    "close": [
+      "It's good to have you around. I'll remember this.",
+      "Thanks. You always manage to carry things through for me."
+    ]
+  },
+  "zhang-yi-shu": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this.",
+      "All sorted, thanks again. Tea's on me sometime."
+    ],
+    "acquaint": [
+      "Cheers, that came right on time. I owe you one.",
+      "Much easier with you here. I'll return the favor."
+    ],
+    "friend": [
+      "That's loyalty! I'd be lost without you.",
+      "Haha, you always clean up my messes. Thanks, man."
+    ],
+    "close": [
+      "With you by my side, no task scares me. Truly, thank you.",
+      "You always help quietly. I won't forget it, so no need to be polite."
+    ]
+  },
+  "zhao-e": {
+    "stranger": [
+      "Not bad. I'll remember this favor.",
+      "Don't get cocky. I may call on you again."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I owe you one.",
+      "Nicely done. I'll buy you a drink sometime."
+    ],
+    "friend": [
+      "That's loyalty! My turn next time, no need to thank me.",
+      "Ha! You're reliable. Glad I picked you."
+    ],
+    "close": [
+      "With you around, I feel so much steadier. Thanks.",
+      "I won't forget this. You know I don't lie to you."
+    ]
+  },
+  "zhao-yun": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "I appreciate it. I'll repay you someday."
+    ],
+    "acquaint": [
+      "You handled that well. Impressive.",
+      "I'll remember this favor."
+    ],
+    "friend": [
+      "Ha! That's what I like about you. Drinks are on me!",
+      "Nice work! Next time, I've got the heavy lifting."
+    ],
+    "close": [
+      "With you by my side, I can fight with a clear mind.",
+      "Thanks to you. I'll keep this in my heart."
+    ]
+  },
+  "zhou-tai": {
+    "stranger": [
+      "...Thanks for stepping in. I won't forget it.",
+      "Good work. I owe you one, Zhou Tai remembers."
+    ],
+    "acquaint": [
+      "You really came through. Thanks a lot.",
+      "Cheers. Next time, the drinks are on me."
+    ],
+    "friend": [
+      "Haha, that's my guy! You've got a big favor on me!",
+      "Good brother! Next time, I'll take the hits for you!"
+    ],
+    "close": [
+      "With you around, my life feels worth something.",
+      "Thank you, really. No need to be polite."
+    ]
+  },
+  "zhou-yu": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "I owe you one. We'll talk again soon."
+    ],
+    "acquaint": [
+      "Nice work. You're as sharp as ever.",
+      "With you helping, I saved a lot of effort."
+    ],
+    "friend": [
+      "You're a true friend. I won't forget this.",
+      "Really, you're the best! I'll repay you someday!"
+    ],
+    "close": [
+      "With you around, I feel much more at ease.",
+      "Zhou Yu will always remember your kindness."
+    ]
+  },
+  "zhu-bao": {
+    "stranger": [
+      "Hmph, you know your place. I'll remember this.",
+      "It's done. Thanks. If the wind turns, we'll talk again."
+    ],
+    "acquaint": [
+      "Thanks to you. I owe you one, drinks on me sometime.",
+      "Well done. You really are reliable."
+    ],
+    "friend": [
+      "Haha, knew you'd come through! Next time I treat you to a good meal.",
+      "Having a friend like you is great. I won't forget this."
+    ],
+    "close": [
+      "You never let me down. Thanks, no need for formalities between us.",
+      "With you around, no wind can scare me."
+    ]
+  },
+  "zhu-ji": {
+    "stranger": [
+      "Thanks for the help. I won't forget this favor.",
+      "Not bad. You've got some real skill, I'll admit."
+    ],
+    "acquaint": [
+      "Thanks to you, this went smoothly. I'll buy you tea sometime.",
+      "You worked hard on this. I'll remember it."
+    ],
+    "friend": [
+      "That's loyalty! Next time I'll take the heat for you.",
+      "Ha, having you around makes me feel safe. Thanks!"
+    ],
+    "close": [
+      "With you around, I sleep easier. Thank you.",
+      "You're always so reliable. I owe you a big one."
+    ]
+  },
+  "zhu-jun": {
+    "stranger": [
+      "Thank you for the help. I won't forget it.",
+      "I owe you one. Ask if you ever need something."
+    ],
+    "acquaint": [
+      "Thanks, I'll remember this favor.",
+      "Nicely done. Let me treat you to a meal sometime."
+    ],
+    "friend": [
+      "You're a good sport. You owe me one now!",
+      "Haha, I knew I could count on you!"
+    ],
+    "close": [
+      "With you around, I rest easier. Thanks, kid.",
+      "You never let me down. I'll make it up to you."
+    ]
+  },
+  "zhu-ran": {
+    "stranger": [
+      "Thanks for the hand. I won't forget it.",
+      "That helped a lot. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks, I owe you one.",
+      "With you on it, things went much smoother."
+    ],
+    "friend": [
+      "That's what I like! Drinks are on me next time.",
+      "Always reliable. Thanks, brother."
+    ],
+    "close": [
+      "Having you as a true friend means everything.",
+      "I'll remember this kindness forever. Thank you."
+    ]
+  },
+  "zhu-rong": {
+    "stranger": [
+      "Hmph. You're useful, I'll give you that.",
+      "You owe me nothing. I owe you one."
+    ],
+    "acquaint": [
+      "Not bad. You handled that neatly.",
+      "Thanks. I'll buy you a drink sometime."
+    ],
+    "friend": [
+      "That's loyal! I'll return the favor, promise!",
+      "Haha, knew I could count on you!"
+    ],
+    "close": [
+      "With you around, I feel much steadier.",
+      "Thanks. I won't forget this."
+    ]
+  },
+  "zhu-rong-furen": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll remember this favor.",
+      "I won't hold it against you this time. Just don't dawdle next time."
+    ],
+    "acquaint": [
+      "Not bad, you're quicker than I expected. I owe you a drink.",
+      "Thanks. You're dependable, I'll keep that in mind."
+    ],
+    "friend": [
+      "Haha, that's loyalty! Dinner's on me, no arguing!",
+      "You're something else. I'll come to you next time too, don't mind it!"
+    ],
+    "close": [
+      "It's good to have you around. I'll keep this kindness in mind.",
+      "Thank you. You always show up when I need you most."
+    ]
+  },
+  "zhu-yi": {
+    "stranger": [
+      "Hmph. You helped, so I'll remember it.",
+      "Thanks for the help. I still don't fully trust you."
+    ],
+    "acquaint": [
+      "Thanks to you, things went smoother than I expected.",
+      "I owe you one. Let me buy you a drink sometime."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. Drinks are on me!",
+      "Solid work, buddy. You've got a big favor coming."
+    ],
+    "close": [
+      "With you around, I always feel more confident.",
+      "Thank you sincerely. I won't forget this."
+    ]
+  },
+  "zhuge-jin": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "I appreciate it. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks, I owe you one.",
+      "Your help made things go smoothly. Much appreciated."
+    ],
+    "friend": [
+      "Knew I could count on you. Thanks, pal.",
+      "Haha, cheers! Dinner's on me next time."
+    ],
+    "close": [
+      "Having you around makes things so much easier. Thanks.",
+      "Between friends, no need to thank. But thanks anyway."
+    ]
+  },
+  "zhuge-ke": {
+    "stranger": [
+      "That's how it should be. I'll remember this.",
+      "Hmm, you've got skill. Thanks."
+    ],
+    "acquaint": [
+      "Thanks to you, things went smoother than I expected.",
+      "Ha, you're reliable. I'll call on you again."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you, my friend!",
+      "You did great. I owe you a meal, so don't disappear."
+    ],
+    "close": [
+      "With you around I can rest easy. I won't forget this.",
+      "Thank you so much. Let me treat you to a proper meal sometime."
+    ]
+  },
+  "zhuge-liang": {
+    "stranger": [
+      "Thank you for the help. I won't forget it.",
+      "I owe you one. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Your help means a lot to me.",
+      "With you on it, this might finally work out."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! Dinner's on me.",
+      "With you around, I can relax a little."
+    ],
+    "close": [
+      "Having you here always eases my mind.",
+      "You saved me again. I don't know how to thank you."
+    ]
+  },
+  "zuo-ci": {
+    "stranger": [
+      "Hmph, you're useful after all.",
+      "Thanks. We're even now."
+    ],
+    "acquaint": [
+      "Nice work. I'll share something good next time.",
+      "Thanks for your effort. I won't forget this."
+    ],
+    "friend": [
+      "That's what I like! Next time I'll show you a trick.",
+      "Ha, I knew I could count on you."
+    ],
+    "close": [
+      "Having you here is nice. Thanks, don't overdo it.",
+      "I owe you one. Come collect whenever you like."
+    ]
+  },
+  "bu-lian-shi": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this favor.",
+      "You did well. I'll remember what you've done for me."
+    ],
+    "acquaint": [
+      "Thanks, that was a big help. Things went smoothly because of you.",
+      "You're reliable. I'll treat you to tea another day."
+    ],
+    "friend": [
+      "You're the best. You saved me again, so you've earned a commendation!",
+      "Ha, thanks to you! I'm buying dessert, and no arguing about it."
+    ],
+    "close": [
+      "Having you around puts my mind at ease. Thank you, traveler.",
+      "Without you I wouldn't know what to do. You're the one I trust most."
+    ]
+  },
+  "cao-cao": {
+    "stranger": [
+      "That was well done. I'll remember your help.",
+      "You did me a favor. I'll owe you one for now."
+    ],
+    "acquaint": [
+      "Thanks for the work. You handled that cleanly.",
+      "I appreciate you stepping in. I won't forget it."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. Another favor I owe you.",
+      "Well done! You'll get your reward, don't worry."
+    ],
+    "close": [
+      "With someone like you around, I worry much less.",
+      "You never fail to surprise me. I'm impressed once again."
+    ]
+  },
+  "cao-zhang": {
+    "stranger": [
+      "Thanks for helping out. I won't forget this.",
+      "Didn't expect you to be so quick. I owe you one."
+    ],
+    "acquaint": [
+      "You really saved me last time. Would've been rough.",
+      "That was a big help. Let me buy you a drink sometime."
+    ],
+    "friend": [
+      "That's loyalty! Glad I made a friend like you.",
+      "Haha, couldn't have done it without you. I won't forget."
+    ],
+    "close": [
+      "You're always reliable. I owe you, and I'll pay it back.",
+      "Glad you're around. Thanks for today, no need to say more."
+    ]
+  },
+  "cheng-bing": {
+    "stranger": [
+      "Thanks a lot for the help. I won't forget it.",
+      "I owe you one. We'll talk later."
+    ],
+    "acquaint": [
+      "That saved me a lot of effort. Thanks!",
+      "Noted your help. Appreciate it."
+    ],
+    "friend": [
+      "You're a real pal! Dinner's on me next time.",
+      "Knew I could count on you. Good work."
+    ],
+    "close": [
+      "With you around, I feel so much more secure.",
+      "Everything you've done for me, I'll never forget."
+    ]
+  },
+  "cheng-yu": {
+    "stranger": [
+      "You helped me out, so I owe you one. Thank you.",
+      "It's done, and I won't forget your part in it. Much obliged."
+    ],
+    "acquaint": [
+      "That was a big help. Let me buy you tea another day.",
+      "With you on it, this went much smoother. Thank you."
+    ],
+    "friend": [
+      "That's what I call loyalty! My turn to carry the load next time.",
+      "Well done. I owe you one, and I'll make it up to you."
+    ],
+    "close": [
+      "Having you around sets my mind at rest. Thank you.",
+      "You always think of everything. I'll keep this kindness close."
+    ]
+  },
+  "dong-bai": {
+    "stranger": [
+      "Hm, you're somewhat useful. Thanks.",
+      "Don't think I trust you yet. Still, thanks."
+    ],
+    "acquaint": [
+      "Thanks to you, I owe you one this time.",
+      "Glad you're around. Thanks for lending a hand."
+    ],
+    "friend": [
+      "Haha, nice! I'll treat you to snacks next time.",
+      "You're really something. I won't forget this!"
+    ],
+    "close": [
+      "Having you around really sets my mind at rest. Thank you.",
+      "You always help me the most. I won't forget it."
+    ]
+  },
+  "dong-tu-na": {
+    "stranger": [
+      "...Fine, you meant well. Thanks.",
+      "Consider this a debt I owe you."
+    ],
+    "acquaint": [
+      "Thanks, I appreciate it.",
+      "Things went smoother with you around. Cheers."
+    ],
+    "friend": [
+      "Ha, that's loyalty! Drinks are on me!",
+      "You're something else. Next time I've got your back."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything.",
+      "Thank you. I won't forget this favor."
+    ]
+  },
+  "dong-zhao": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "Much obliged. I'll repay you someday."
+    ],
+    "acquaint": [
+      "You handled that well. Impressive work.",
+      "Thanks to you, things went smoothly after all."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you!",
+      "You're a true pal. Dinner's on me next time."
+    ],
+    "close": [
+      "With you around, nothing feels too hard. Thanks.",
+      "You always quietly have my back. I won't forget."
+    ]
+  },
+  "dong-zhuo": {
+    "stranger": [
+      "Hmph, not bad. I'll keep this favor in mind.",
+      "Good work. When I rise further, I won't forget you."
+    ],
+    "acquaint": [
+      "Well done. You're eating with me tonight, no excuses.",
+      "Your help saved me plenty of trouble. I won't forget it."
+    ],
+    "friend": [
+      "Haha, you're reliable as ever! I'll call you for the next good wine.",
+      "Excellent! Dong Zhuo won't forget this kindness."
+    ],
+    "close": [
+      "With you around, I feel much steadier. Thank you.",
+      "You've done so much for me. I'll remember this debt for life."
+    ]
+  },
+  "e-huan": {
+    "stranger": [
+      "Hmph, not bad. I'll remember this favor.",
+      "Fine, you did well. Maybe we'll work together again."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. You helped a lot.",
+      "With you around, things are much easier. Cheers."
+    ],
+    "friend": [
+      "That's loyalty! Drinks are on me next time.",
+      "Haha, a friend like you is pretty great!"
+    ],
+    "close": [
+      "With you here, I really feel at ease. Thanks, buddy.",
+      "You've taken on so much for me. I won't forget it."
+    ]
+  },
+  "fa-zheng": {
+    "stranger": [
+      "Hmph. I'll remember this favor.",
+      "Well done. You're more useful than I expected."
+    ],
+    "acquaint": [
+      "Thanks for helping out. I won't forget it.",
+      "You've worked hard. Just ask if you need anything."
+    ],
+    "friend": [
+      "Loyal as ever! I owe you one.",
+      "I trust your work. Next time I've got good wine, you're invited."
+    ],
+    "close": [
+      "With you around, I can really act freely.",
+      "I'll never forget this. You're my true confidant."
+    ]
+  },
+  "fei-shi": {
+    "stranger": [
+      "Thanks for your help. I won't forget it.",
+      "I owe you one. I'll repay you when I can."
+    ],
+    "acquaint": [
+      "Thanks, that really helped me out this time.",
+      "Cheers! Next round of tea is on me."
+    ],
+    "friend": [
+      "You're a real one. I won't forget this!",
+      "Haha, I knew I could count on you. Thanks a ton!"
+    ],
+    "close": [
+      "Having you around always makes me feel better. Thank you.",
+      "I see everything you've done for me. Truly grateful."
+    ]
+  },
+  "gan-ning": {
+    "stranger": [
+      "You helped. I won't forget it.",
+      "Good work. You know how to behave."
+    ],
+    "acquaint": [
+      "Thanks for the hand. Drinks are on me next time.",
+      "You're reliable. I like that."
+    ],
+    "friend": [
+      "That's loyalty! This round's on your tab!",
+      "Haha, with you around I sleep easier."
+    ],
+    "close": [
+      "With a brother like you, Gan Ning's life was worth it.",
+      "Everything you did for me, I'll remember."
+    ]
+  },
+  "gou-fu": {
+    "stranger": [
+      "Thanks for helping out. I won't forget it.",
+      "That was a big help. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Nice work. I knew I didn't misjudge you.",
+      "Thanks! Let's grab a drink next time."
+    ],
+    "friend": [
+      "Ha, that's loyalty! You owe me a meal now.",
+      "Thanks to you, my legs didn't give out halfway."
+    ],
+    "close": [
+      "With you around, I feel so much steadier. Really, thanks.",
+      "You always make me feel reassured. Thank you."
+    ]
+  },
+  "guan-ning": {
+    "stranger": [
+      "Thanks for the help. I'll remember it, but no need for fuss.",
+      "It's done. I owe you nothing more, so let's each go our own way."
+    ],
+    "acquaint": [
+      "You work sharply. I noticed, and I appreciate it.",
+      "With your help I saved a lot of effort. Thank you."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you. Sorry to trouble you again!",
+      "You're a good one. I'll buy you tea someday, and don't you dare refuse."
+    ],
+    "close": [
+      "With you around I'm much more at ease. Thank you for always looking out for me.",
+      "You always think ahead for me. I keep this kindness in my heart."
+    ]
+  },
+  "guan-yin-ping": {
+    "stranger": [
+      "Hmph, not bad. I'll remember that.",
+      "Good work. I still don't plan on being friends though."
+    ],
+    "acquaint": [
+      "Thanks. I owe you one. Drinks next time, my treat.",
+      "You went out of your way. I don't forget a favor."
+    ],
+    "friend": [
+      "That's what I like about you! Next battle, I'm calling you in.",
+      "Ha, knew I could count on you. Your next meal's on me!"
+    ],
+    "close": [
+      "Having you around is great. You're one of mine, for good.",
+      "Thanks for taking that on for me. I won't forget it."
+    ]
+  },
+  "guo-jia": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Much obliged. I'll repay you another day."
+    ],
+    "acquaint": [
+      "Thank you, I owe you one.",
+      "Good work. Next time, tea's on me."
+    ],
+    "friend": [
+      "Ha! You're reliable as ever. Drinks are on me.",
+      "You're a true friend. I'll treat you to a good meal."
+    ],
+    "close": [
+      "Having you around really puts my mind at ease.",
+      "I knew you'd come through. Thanks, truly."
+    ]
+  },
+  "han-hao": {
+    "stranger": [
+      "Thanks for lending a hand. I won't forget it.",
+      "Well done. I'll report it truthfully to my superiors."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. That was a big help.",
+      "Things went much smoother with you around. Cheers."
+    ],
+    "friend": [
+      "Haha, you never let me down. Dinner's on me sometime!",
+      "I knew I could count on you, thanks, my friend."
+    ],
+    "close": [
+      "With you around, I feel a lot steadier inside.",
+      "I'll keep this debt in mind. Come find me anytime."
+    ]
+  },
+  "han-sui": {
+    "stranger": [
+      "Hmph, you know your place. I'll keep this in mind.",
+      "Fine, you helped me this once. Don't get ideas."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I owe you one this time.",
+      "Not bad, you're more reliable than I thought."
+    ],
+    "friend": [
+      "Haha, you've got real loyalty! Drinks on me tonight!",
+      "Good brother, you saved me. Next time it's my turn."
+    ],
+    "close": [
+      "With you around, I sleep a lot easier.",
+      "You're making it hard for me to keep you at arm's length."
+    ]
+  },
+  "huang-gai": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Done, thanks to you. I'll repay you another day."
+    ],
+    "acquaint": [
+      "Good work. I knew I could count on you.",
+      "Your help saved me a lot of trouble."
+    ],
+    "friend": [
+      "Now that's loyalty! This drink's on me.",
+      "Ha, I knew I hadn't misjudged you. A true friend!"
+    ],
+    "close": [
+      "With a brother like you, this old bones of mine was worth it.",
+      "You've gotten me out of trouble again. Thank you."
+    ]
+  },
+  "jiang-wan": {
+    "stranger": [
+      "Thanks for the help. I'll remember this favor.",
+      "Sorry to trouble you. I'll repay you someday."
+    ],
+    "acquaint": [
+      "With your help, things went much smoother. Thank you.",
+      "Thanks for the trip. Tea's on me next time."
+    ],
+    "friend": [
+      "You're really reliable. My turn to help next time!",
+      "Ugh, I owe you another one now."
+    ],
+    "close": [
+      "I really owe you. I don't even know how to repay you.",
+      "With you around, everything feels a lot steadier."
+    ]
+  },
+  "le-jin": {
+    "stranger": [
+      "Thanks for the help, I won't forget this.",
+      "Much obliged, I'll repay you someday."
+    ],
+    "acquaint": [
+      "Not bad, you did well this time. Cheers.",
+      "Thanks for the hard work, I owe you one."
+    ],
+    "friend": [
+      "Haha, you never let me down! Drinks are on me.",
+      "Glad you're around. I'll return the favor next time."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything. Thank you.",
+      "You're always so reliable. I owe you a big one."
+    ]
+  },
+  "li-yan": {
+    "stranger": [
+      "Hmm, noted. You've got some sense about you.",
+      "Good, it's done. If I need more hands later, I'll come find you."
+    ],
+    "acquaint": [
+      "Thanks, that was a big help. I owe you one.",
+      "With you around, things go smoother. Appreciate it."
+    ],
+    "friend": [
+      "Haha, you're reliable as ever! Dinner's on me next time.",
+      "You're a true friend. I won't forget this favor."
+    ],
+    "close": [
+      "Having you around is great. I owe you a big one for this.",
+      "Talking to you is always a relief. Thanks for backing me up."
+    ]
+  },
+  "lu-bu": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll remember that.",
+      "Got it. Thanks, I suppose."
+    ],
+    "acquaint": [
+      "Not bad. More reliable than I expected. Thanks.",
+      "You pulled that off. Looks like you're capable."
+    ],
+    "friend": [
+      "Ha! That's loyalty. I owe you one.",
+      "Knew I could count on you. I'll repay you properly soon."
+    ],
+    "close": [
+      "You always have my back. I really owe you.",
+      "Thanks for the hard work. Without you, I'd be stuck."
+    ]
+  },
+  "lu-ling-qi": {
+    "stranger": [
+      "Hmph, you're not totally useless.",
+      "Fine, that helped. Thanks, I guess."
+    ],
+    "acquaint": [
+      "Thanks, I'll remember that favor.",
+      "Nice work. Next time it's my turn."
+    ],
+    "friend": [
+      "That's loyalty! Drinks are on me!",
+      "You're a great partner, thanks a lot!"
+    ],
+    "close": [
+      "With you around, I feel truly at ease.",
+      "Thank you. You know I always care about you."
+    ]
+  },
+  "lu-meng": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "That was a big help. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks for your trouble. I owe you one.",
+      "With you helping, that was much easier. Cheers."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you!",
+      "That's loyalty. Drinks are on me this time."
+    ],
+    "close": [
+      "With you here, I feel truly at ease. Thank you.",
+      "I'll keep this debt in my heart. Don't be formal."
+    ]
+  },
+  "luo-xian": {
+    "stranger": [
+      "Thanks for helping out. I won't forget this.",
+      "That was a big help. Let me know if you ever need anything."
+    ],
+    "acquaint": [
+      "Thanks, that really helped. I appreciate it.",
+      "You did great wrapping that up. I owe you one."
+    ],
+    "friend": [
+      "Ha, you're reliable! I'll return the favor next time.",
+      "Nice! You owe me a meal now, so don't forget to show up."
+    ],
+    "close": [
+      "With you around, I really feel at ease. I'll remember this always.",
+      "Thanks. You always solve the hard problems. I trust you most."
+    ]
+  },
+  "lv-dai": {
+    "stranger": [
+      "Hmph, you're somewhat useful. I'll remember this.",
+      "Thanks. I won't let your favor go unpaid."
+    ],
+    "acquaint": [
+      "Thanks for the trip, I won't forget it.",
+      "With your help, this saved me a lot of trouble."
+    ],
+    "friend": [
+      "That's loyalty! Next time the drinks are on me.",
+      "Haha, having you around makes me feel safe."
+    ],
+    "close": [
+      "With you around, this old bones can finally rest easy.",
+      "Thanks, I'll keep this favor in mind, no need to repay."
+    ]
+  },
+  "ma-teng": {
+    "stranger": [
+      "Thanks for that. I won't forget it.",
+      "You helped me out. I owe you one."
+    ],
+    "acquaint": [
+      "Thanks to you. I'll return the favor.",
+      "Nicely done. I owe you one."
+    ],
+    "friend": [
+      "Ha, that's loyalty! The next round's on me.",
+      "Good work. I didn't misjudge you."
+    ],
+    "close": [
+      "With you around, I feel at ease. Thank you.",
+      "I'll remember this. Ask whenever you need."
+    ]
+  },
+  "man-chong": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "All done. Good work, stranger."
+    ],
+    "acquaint": [
+      "That saved me a lot of hassle. Thanks.",
+      "Owe you one. Tea's on me next time."
+    ],
+    "friend": [
+      "That's what I call loyalty! Good pick, friend.",
+      "Glad you were around. I'd have been stuck."
+    ],
+    "close": [
+      "With you around, I always feel steady.",
+      "Your loyalty means a lot. I won't forget."
+    ]
+  },
+  "meng-da": {
+    "stranger": [
+      "Thanks for that. I won't forget it.",
+      "Job's done, and I saw you pitch in. I'll remember that."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. I'll keep that in mind.",
+      "You helped out. Come find me next time, I won't mind."
+    ],
+    "friend": [
+      "That's loyalty! This one's on you, I'll owe you next time.",
+      "Figures. I knew you'd come through."
+    ],
+    "close": [
+      "Having you around makes me feel steadier. Really, thank you.",
+      "I trust how you work. I'll remember this forever."
+    ]
+  },
+  "pan-jun": {
+    "stranger": [
+      "Well done. You've earned your share of credit.",
+      "Thank you for your help. I'll report it honestly."
+    ],
+    "acquaint": [
+      "Handled properly. I'll remember your kindness.",
+      "My thanks. I'll make a note of it in my report."
+    ],
+    "friend": [
+      "You really are reliable. Let me buy you a drink sometime.",
+      "Haha, thanks to you I avoided a lot of trouble."
+    ],
+    "close": [
+      "With you around, I always feel much more at ease.",
+      "Thank you. I won't forget this kindness."
+    ]
+  },
+  "pan-zhang": {
+    "stranger": [
+      "Hmph, not bad. Thanks for that.",
+      "I'll remember this favor. I'll repay it someday."
+    ],
+    "acquaint": [
+      "Good work. I'll buy you a drink.",
+      "You really helped me out. I owe you one."
+    ],
+    "friend": [
+      "Ha! Now that's loyalty. Cheers!",
+      "Good man, I won't forget this."
+    ],
+    "close": [
+      "Glad you're here. Half this wine is yours.",
+      "Working with you is the easiest. Thanks, old friend."
+    ]
+  },
+  "pang-tong": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "I appreciate that. Truly, thank you."
+    ],
+    "acquaint": [
+      "Your help made things go much smoother. Cheers.",
+      "Couldn't have done it without you. I owe you a drink."
+    ],
+    "friend": [
+      "You're my lifesaver! That one's on you!",
+      "Haha, I always feel safe with you around. Thanks, buddy."
+    ],
+    "close": [
+      "Having you by my side keeps me steady. Thank you.",
+      "I'll remember this favor forever. Rest assured."
+    ]
+  },
+  "shen-pei": {
+    "stranger": [
+      "...Hmph. You were useful this once. I'll remember.",
+      "Done. I owe you nothing, but I won't forget it."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I won't forget it.",
+      "Good work. Come see me if the city needs you again."
+    ],
+    "friend": [
+      "Ha! Loyal as ever. This cup's on me.",
+      "Never fails. Next time, I'm buying you a proper meal."
+    ],
+    "close": [
+      "With you by my side, I can finally breathe. Thank you.",
+      "I didn't misjudge you. This debt I'll carry with gratitude."
+    ]
+  },
+  "sima-yi": {
+    "stranger": [
+      "Thank you for your help, I won't forget this.",
+      "You handled that well. I'm truly grateful."
+    ],
+    "acquaint": [
+      "You did me a big favor. I'll buy you tea someday.",
+      "Thanks, I'll keep this kindness in mind."
+    ],
+    "friend": [
+      "You're a true friend. Dinner's on me next time.",
+      "Ha, with you around, things get much easier."
+    ],
+    "close": [
+      "With you by my side, I truly feel at ease.",
+      "You've worked hard. I won't forget this."
+    ]
+  },
+  "sun-huan": {
+    "stranger": [
+      "Thanks for the help. I won't forget this.",
+      "That's a big favor. I'll repay you someday."
+    ],
+    "acquaint": [
+      "That helped a lot. Drinks are on me next time.",
+      "Having you around makes things easy. Thanks."
+    ],
+    "friend": [
+      "Ha, I knew I could count on you! Thanks!",
+      "I owe you one. I'll make it up soon."
+    ],
+    "close": [
+      "With you here, I feel truly secure. Thank you.",
+      "I owe you again, and I won't forget it."
+    ]
+  },
+  "sun-jun": {
+    "stranger": [
+      "Not bad. Here's something for your trouble.",
+      "Fine, I'll count this one in your favor. Don't read too much into it."
+    ],
+    "acquaint": [
+      "Smoother than I expected. Let's drink together sometime.",
+      "Thanks for the help. I'll remember that."
+    ],
+    "friend": [
+      "Ha, that's loyalty! I owe you a drink.",
+      "You're reliable. If anyone badmouths you, I'll chew them out."
+    ],
+    "close": [
+      "You always take trouble off my hands. I won't forget it.",
+      "With you around, those court snakes can't stir much. Thanks."
+    ]
+  },
+  "sun-qian": {
+    "stranger": [
+      "Thanks for the hand, I won't forget this favor.",
+      "Much obliged. I'll come thank you properly someday."
+    ],
+    "acquaint": [
+      "You saved me a lot of trouble. I owe you a drink!",
+      "Really helped me out there, thanks a bunch."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! My turn next time.",
+      "That's what friends are for. I owe you big!"
+    ],
+    "close": [
+      "With you around, everything gets easier. Truly thank you.",
+      "Knowing you have my back means a lot to me."
+    ]
+  },
+  "sun-shang-xiang": {
+    "stranger": [
+      "Hmph, not bad. Take this as a reward.",
+      "Fine, I'll remember what you did today. No need for pleasantries next time."
+    ],
+    "acquaint": [
+      "Nice work. I owe you one, let's grab drinks sometime.",
+      "Thanks a lot, really. I couldn't have done it without you."
+    ],
+    "friend": [
+      "Nice one! Now I owe you a big one, no need to be polite!",
+      "Haha, I always feel safe with you around. Thanks, pal!"
+    ],
+    "close": [
+      "With you here, I feel so grounded. Thank you for always being there.",
+      "You always help me the most. I won't forget that, thank you."
+    ]
+  },
+  "sun-sheng": {
+    "stranger": [
+      "I'll remember the favor, but don't expect praise.",
+      "You helped, so it's on record. I write what's true."
+    ],
+    "acquaint": [
+      "Thanks for the help. I owe you one now.",
+      "Good work. Next time, the tea's on me."
+    ],
+    "friend": [
+      "Ha! That's loyalty. Drinks are on me this time.",
+      "Every time you bail me out. Thanks, you rascal!"
+    ],
+    "close": [
+      "With you around, I write history with more confidence.",
+      "You always do this. I don't mind owing you at all."
+    ]
+  },
+  "wang-yuan-ji": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this favor.",
+      "Good work. Come find me if you ever need anything."
+    ],
+    "acquaint": [
+      "You always get things done neatly. Thanks for this one.",
+      "Much obliged. I'll buy you a cup of tea someday."
+    ],
+    "friend": [
+      "Ha, you really came through! I owe you one.",
+      "Nicely done. I knew you were the right person to ask."
+    ],
+    "close": [
+      "Things go so much smoother with you around. Thank you, really.",
+      "You always think of me so carefully. I won't forget it."
+    ]
+  },
+  "wen-pin": {
+    "stranger": [
+      "Thanks for helping. I'll remember this favor.",
+      "It's done. You really helped me out there."
+    ],
+    "acquaint": [
+      "Thanks for the work. Tea's on me next time.",
+      "You're reliable. I didn't misjudge you."
+    ],
+    "friend": [
+      "That's what a true friend does! I'll drink to you.",
+      "You bailed me out again. I owe you one!"
+    ],
+    "close": [
+      "It's a relief having you around.",
+      "You're always dependable. I'm deeply grateful."
+    ]
+  },
+  "wu-ban": {
+    "stranger": [
+      "Thanks, that really helped.",
+      "I owe you one for this."
+    ],
+    "acquaint": [
+      "Thanks a lot. Tea's on me next time.",
+      "Nice work. You're pretty reliable, I'll give you that."
+    ],
+    "friend": [
+      "Haha, you're always there for me!",
+      "Next time it's my turn, no need to thank me."
+    ],
+    "close": [
+      "You're something else. I owe you big time.",
+      "With you around, I feel ready for anything."
+    ]
+  },
+  "xiahou-ling-nv": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Much obliged. Lady Xiahou won't forget this."
+    ],
+    "acquaint": [
+      "Thanks for the effort, I appreciate it.",
+      "With your help, things went a bit smoother."
+    ],
+    "friend": [
+      "You're reliable as always. My turn next time!",
+      "Ha, I knew I could count on you."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything.",
+      "Thank you. I'll keep this kindness in my heart forever."
+    ]
+  },
+  "xiao-qiao": {
+    "stranger": [
+      "Thanks for the help. I won't forget this favor.",
+      "Well done. If I need anything, I'll come find you."
+    ],
+    "acquaint": [
+      "You've been a big help. I noticed, and I appreciate it.",
+      "That really saved me. I'll treat you to sweets next time."
+    ],
+    "friend": [
+      "You're a real pal. I owe you a big one this time!",
+      "Having you around makes everything easier."
+    ],
+    "close": [
+      "Having you by my side really steadies me. Thank you.",
+      "You always help quietly, and I never forget that."
+    ]
+  },
+  "xu-shi": {
+    "stranger": [
+      "Thank you for your help. I won't forget it.",
+      "I'm grateful. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks for your hard work. I really appreciate it.",
+      "That was a big help. I'll remember this favor."
+    ],
+    "friend": [
+      "Ha, you're always reliable! Drinks are on me.",
+      "That's loyal of you! Consider this one you owe me."
+    ],
+    "close": [
+      "With you around, I truly feel at ease. Thank you.",
+      "Without you, I wouldn't know what to do."
+    ]
+  },
+  "xue-zong": {
+    "stranger": [
+      "Thanks, I won't forget this.",
+      "Appreciate it. We'll talk another time."
+    ],
+    "acquaint": [
+      "Your help saved me a lot of trouble.",
+      "Thanks to you. Tea's on me next time."
+    ],
+    "friend": [
+      "That's loyalty! You're my friend for life.",
+      "Haha, my turn next time, no need to thank me."
+    ],
+    "close": [
+      "With you around, I always feel at ease.",
+      "Thanks. You always make me feel reassured."
+    ]
+  },
+  "yan-liang": {
+    "stranger": [
+      "Hmm, I'll remember this favor. Thanks.",
+      "Done well. You're more capable than I expected."
+    ],
+    "acquaint": [
+      "Thanks to you, I'll buy you a drink sometime.",
+      "That was hard work, I owe you one."
+    ],
+    "friend": [
+      "Haha, that's loyalty! You owe me a drink for this.",
+      "Nice! I knew I could count on you."
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything. Thank you.",
+      "You always clean up my messes. I won't forget that."
+    ]
+  },
+  "yuan-xi": {
+    "stranger": [
+      "Not bad. I'll remember this favor.",
+      "Thanks for the trouble. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Thanks to you, I owe you one this time.",
+      "Well done. Next time I'll buy you tea."
+    ],
+    "friend": [
+      "Haha, you never let me down. Drinks are on me next time!",
+      "You're something else. Thanks a lot for this one!"
+    ],
+    "close": [
+      "With you around I feel much calmer. Thank you truly.",
+      "You're always so reliable. I owe you one."
+    ]
+  },
+  "zhang-bao": {
+    "stranger": [
+      "Hmph, you're not bad. Thanks, I guess.",
+      "I'll remember this favor, but don't expect a second thank-you."
+    ],
+    "acquaint": [
+      "Thanks to you, I'll buy you a drink next time.",
+      "Cheers, that saved me a lot of trouble this time."
+    ],
+    "friend": [
+      "That's loyalty! Next time it's my turn, I promise.",
+      "Haha, things are so much easier with you around. Thanks, bro."
+    ],
+    "close": [
+      "With you here I really feel at ease. Thanks for always being there.",
+      "I'll keep this in my heart. Whenever you need something, just ask."
+    ]
+  },
+  "zhang-jue": {
+    "stranger": [
+      "Hmph, you actually helped. You're somewhat useful.",
+      "Good work. I'll remember this, traveler."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I owe you one.",
+      "Well done. Come back anytime I need a hand, okay?"
+    ],
+    "friend": [
+      "Haha, you never let me down! Another favor I owe you.",
+      "Thanks, buddy. Once I'm free, I'll treat you right."
+    ],
+    "close": [
+      "It's really good to have you around. I won't forget this.",
+      "You worked hard. Let's celebrate with a drink when you're back."
+    ]
+  },
+  "zhang-yi": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this favor.",
+      "I owe you one. I'll repay you when I can."
+    ],
+    "acquaint": [
+      "Thanks for your trouble, I'll keep this in mind.",
+      "Well done. I appreciate the help."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. This round's on me.",
+      "With you around, no trouble feels like trouble. Cheers."
+    ],
+    "close": [
+      "With you as my confidant, I fear nothing. Thank you.",
+      "You always help me quietly. I'll remember this always."
+    ]
+  },
+  "zhang-zhao": {
+    "stranger": [
+      "That went well. I'll remember it, thank you.",
+      "Jiangdong appreciates your help. Thanks for stepping in."
+    ],
+    "acquaint": [
+      "You handle things steadily. I noticed. Thanks.",
+      "That saved me a lot of trouble. I won't forget it."
+    ],
+    "friend": [
+      "Haha, you never let me down. This cup's for you!",
+      "Good lad, you saved me again. Next time you can order me around."
+    ],
+    "close": [
+      "You solved another problem for me. I know it, no need to say more.",
+      "With you around I finally sleep soundly. Thank you."
+    ]
+  },
+  "zhao-fan": {
+    "stranger": [
+      "Thanks for the help. I won't forget this.",
+      "Much obliged. I'll repay you properly someday."
+    ],
+    "acquaint": [
+      "Thanks to you, that went smoothly. Drinks next time.",
+      "Cheers. You're pretty reliable, you know."
+    ],
+    "friend": [
+      "That's what friends are for! I owe you one.",
+      "You're my best helper. Next time I'll return the favor!"
+    ],
+    "close": [
+      "With you around, I feel so much better. Thank you.",
+      "You always help me out. I don't know how to repay you."
+    ]
+  },
+  "zhen-ji": {
+    "stranger": [
+      "Thank you for helping me. I won't forget it.",
+      "It's done, and I know what it cost you. Thank you."
+    ],
+    "acquaint": [
+      "You've worked hard. I'll keep this in mind.",
+      "You helped me a great deal. Let me treat you to a good meal."
+    ],
+    "friend": [
+      "Knew I could count on you. I didn't misjudge you.",
+      "Ha, you're a star! Tonight the wine is on me!"
+    ],
+    "close": [
+      "With you around, I'm not afraid of anything. Truly, thank you.",
+      "You always think of me. I'll remember that for life."
+    ]
+  },
+  "zhong-hui": {
+    "stranger": [
+      "Noted. You were useful this time.",
+      "Good work. I'll call on you again if I need you."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I owe you one.",
+      "You did well. Next time, tea's on me."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. I owe you big.",
+      "You really came through. Drink later?"
+    ],
+    "close": [
+      "It means a lot to have you around. I won't forget it.",
+      "Thanks to you. Next time, I'll carry the load for you."
+    ]
+  },
+  "zhu-huan": {
+    "stranger": [
+      "Hm, I'll remember this favor. Thanks.",
+      "Well done. Zhu Huan doesn't forget a good turn."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. That was a big help.",
+      "Good work. Zhu Huan won't forget this."
+    ],
+    "friend": [
+      "Haha, that's what I call loyalty! Dinner's on me next time.",
+      "Good man, I owe you one for this."
+    ],
+    "close": [
+      "With you beside me, I don't feel like there's much to fear. Thanks.",
+      "I get what you mean. Between us, there's no need for thanks."
+    ]
+  },
+  "cai-yan": {
+    "stranger": [
+      "Thank you for lending a hand, traveler. I won't forget.",
+      "With your help, I can finally feel a bit at ease."
+    ],
+    "acquaint": [
+      "With your help, things went smoother than I expected.",
+      "Thanks to you, this went well. I'll buy you tea sometime."
+    ],
+    "friend": [
+      "Haha, you're reliable as ever. I owe you another one!",
+      "You're my lifesaver. Next time, I'll return the favor."
+    ],
+    "close": [
+      "Having you by my side keeps me calm. Thank you for always being there.",
+      "You always help me like this. I don't know how to repay you."
+    ]
+  },
+  "cao-hong": {
+    "stranger": [
+      "Hmph, you're reliable. I'll remember this.",
+      "Not bad. You've got some skill, I'll give you that."
+    ],
+    "acquaint": [
+      "Thanks to you. I'll buy you tea someday.",
+      "Good work. I won't forget this favor."
+    ],
+    "friend": [
+      "Now that's what I call a friend! I'll return it.",
+      "Ha, you're good people. I didn't misjudge you."
+    ],
+    "close": [
+      "You're the one I trust most. Thanks, truly.",
+      "I owe you one. Ask me anytime you need something."
+    ]
+  },
+  "dian-wei": {
+    "stranger": [
+      "Fine, you pulled your weight. I owe you one.",
+      "Nothing went wrong. Thanks, you can head off now."
+    ],
+    "acquaint": [
+      "Nice work, you're pretty sharp. Thanks a lot.",
+      "Couldn't have done it without you. I'll call again later."
+    ],
+    "friend": [
+      "Ha, you're reliable as ever! Next round's on me.",
+      "Having you around makes things easy. I won't forget this."
+    ],
+    "close": [
+      "With a brother like you, I'm not afraid of anything. Thanks.",
+      "You always show up for me, and I know it. Really, thank you."
+    ]
+  },
+  "gongsun-zan": {
+    "stranger": [
+      "Thanks for that. I won't forget the favor.",
+      "Good work. I saw what you can do."
+    ],
+    "acquaint": [
+      "That small favor really helped. Thanks a lot.",
+      "Thanks for the work. I'll buy you a drink next time."
+    ],
+    "friend": [
+      "Ha! Knew I wasn't wrong about you. I owe you one!",
+      "Nicely done! Next time there's good wine, you get a cup."
+    ],
+    "close": [
+      "You always show up when I need you. Thank you, truly.",
+      "With you around, everything feels a little less worrying."
+    ]
+  },
+  "li-dian": {
+    "stranger": [
+      "Thanks for the help. I'll repay you.",
+      "That was a lot of trouble, thank you."
+    ],
+    "acquaint": [
+      "Thanks for your work, I won't forget it.",
+      "With your help things went smoothly. Cheers."
+    ],
+    "friend": [
+      "You're a real pal! Dinner's on me next time.",
+      "Without you I'd be in trouble for sure."
+    ],
+    "close": [
+      "Having a brother like you is my good fortune.",
+      "You always think things through for me. Thank you."
+    ]
+  },
+  "liao-hua": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Appreciate it. I'll repay you someday."
+    ],
+    "acquaint": [
+      "Thanks, that was a big help.",
+      "With you on it, things went much smoother."
+    ],
+    "friend": [
+      "Haha, you never let me down!",
+      "You owe me nothing, but I owe you a round."
+    ],
+    "close": [
+      "With you around, I worry a lot less. Thanks.",
+      "I won't forget this. Next time, it's my turn."
+    ]
+  },
+  "lu-yin": {
+    "stranger": [
+      "Thanks for the help. I won't forget this.",
+      "I appreciate your trouble. I'll repay you someday."
+    ],
+    "acquaint": [
+      "You've done good work. I'll keep that in mind.",
+      "That was a big help. Let me buy you tea sometime."
+    ],
+    "friend": [
+      "Knew I could count on you. You owe me... well, I owe you!",
+      "Haha, thanks to you! Dinner's on me tonight!"
+    ],
+    "close": [
+      "Having you around makes me feel steady.",
+      "Thanks, brother. This one stays with me."
+    ]
+  },
+  "ma-chao": {
+    "stranger": [
+      "Thanks for the help. I won't forget it.",
+      "Appreciate it. I'll repay you someday."
+    ],
+    "acquaint": [
+      "You're quick, thanks a lot!",
+      "Glad you were around. Made things easy."
+    ],
+    "friend": [
+      "Ha! Knew I could count on you. Drinks are on me!",
+      "Figured you'd come through. Thanks, brother!"
+    ],
+    "close": [
+      "Brother, I won't forget this one.",
+      "With you around, I'm fearless. Thanks!"
+    ]
+  },
+  "ma-dai": {
+    "stranger": [
+      "Thanks for helping out. I won't forget this.",
+      "That really saved me. I'll repay you properly one day."
+    ],
+    "acquaint": [
+      "I still owe you for last time. Thanks a lot.",
+      "With you around, things went so much smoother. Appreciated."
+    ],
+    "friend": [
+      "Haha, you're reliable as always. Dinner's on me next time!",
+      "You saved me again. I owe you big time."
+    ],
+    "close": [
+      "You're something else. I'd have no idea how to wrap this up without you.",
+      "Thanks, buddy. No need for formalities. Next time it's my turn."
+    ]
+  },
+  "ma-yun-lu": {
+    "stranger": [
+      "Hmph, you're quick enough. Thanks for that.",
+      "Fine, you've got a favor owed. I won't forget."
+    ],
+    "acquaint": [
+      "Not bad, more reliable than I thought. Thanks.",
+      "Your help made things easier. Drinks next time, on me."
+    ],
+    "friend": [
+      "Ha, you've got guts. I owe you one!",
+      "Thanks, I owed you that. I'll grill you some meat next time!"
+    ],
+    "close": [
+      "With you here, I'm not afraid of anything. Thank you.",
+      "You're always so dependable. I really appreciate it."
+    ]
+  },
+  "sun-hao": {
+    "stranger": [
+      "Not bad. I'll remember that you pulled your weight.",
+      "Hmph, you're useful after all. Here's a bit of praise."
+    ],
+    "acquaint": [
+      "Thanks. I won't forget this one.",
+      "Nice work. Next time I've got something good, I'll share."
+    ],
+    "friend": [
+      "Ha, you're loyal as ever! I owe you a drink!",
+      "Well done! I knew betting on you was the right call."
+    ],
+    "close": [
+      "Having you around makes me feel safe. Thanks.",
+      "You always surprise me. I really owe you one."
+    ]
+  },
+  "taishi-ci": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this favor.",
+      "It's done, thanks to you. I'll remember that."
+    ],
+    "acquaint": [
+      "You handle things well. I'll come to you again next time.",
+      "Thanks. I owe you one, let me buy you a drink sometime."
+    ],
+    "friend": [
+      "Haha, you never let me down! Next time I'll carry the load for you.",
+      "Nice work, you really pulled through. Dinner's on me."
+    ],
+    "close": [
+      "With you around, I worry a lot less. Thanks for always backing me.",
+      "I'll hold onto this. If you're ever in trouble, I'll be the first to come."
+    ]
+  },
+  "wang-shuang": {
+    "stranger": [
+      "Thanks. I won't forget this favor.",
+      "Not bad at all. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "You're reliable, I'll give you that. I owe you one.",
+      "Thanks! Next time the drinks are on me, no arguing."
+    ],
+    "friend": [
+      "Great! Worth having you as a friend. I'll return the favor someday.",
+      "Ha, knew you'd come through. Next time I'll have your back!"
+    ],
+    "close": [
+      "Having you around is a real comfort. Thank you.",
+      "You always step in when I need it. I won't forget that."
+    ]
+  },
+  "wei-zhao": {
+    "stranger": [
+      "Thanks for helping. I'll remember this favor.",
+      "Helping is helping. I don't owe you, but thank you anyway."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. Things go smoother with you around.",
+      "I owe you one for this, really."
+    ],
+    "friend": [
+      "Well, you're reliable as always. I'll buy you a meal sometime!",
+      "Nice work! Call me next time you need something, no need for formalities."
+    ],
+    "close": [
+      "It's nice having you around. Thank you, I won't forget it.",
+      "You always think things through for me. I appreciate it."
+    ]
+  },
+  "wen-qin": {
+    "stranger": [
+      "Hmph, you helped out. I'll keep that in mind.",
+      "Not bad. Next time I need a hand, I won't hold back."
+    ],
+    "acquaint": [
+      "Nice work. You did me a solid, I owe you one.",
+      "Well done. Wen Qin always pays back his debts."
+    ],
+    "friend": [
+      "Ha, you're reliable as always! I won't forget this.",
+      "Brilliant! With a brother like you, I walk on air!"
+    ],
+    "close": [
+      "You're my best brother! Thanks a ton, really!",
+      "I couldn't do it without you. Drinks are on me next time!"
+    ]
+  },
+  "wu-tugu": {
+    "stranger": [
+      "Hmph, not bad. I'll remember that.",
+      "Consider yourself owing me one."
+    ],
+    "acquaint": [
+      "Thanks to you, I saved a lot of effort.",
+      "I owe you one. Drinks next time, on me."
+    ],
+    "friend": [
+      "That's what a friend does! You're drinking this!",
+      "Ha, knew you'd come through. Thanks, pal!"
+    ],
+    "close": [
+      "With you around, I feel like there's nothing to fear.",
+      "You really came through. I won't forget this."
+    ]
+  },
+  "yang-hui-yu": {
+    "stranger": [
+      "Thank you for your help. I'll remember it.",
+      "The Yang family won't forget this favor."
+    ],
+    "acquaint": [
+      "Thanks for the trouble. Please accept this small token.",
+      "With your help, things went better than I expected."
+    ],
+    "friend": [
+      "You're the best! Next time the tea is on me.",
+      "Haha, I knew I could count on you."
+    ],
+    "close": [
+      "Thank you, truly. I owe you one.",
+      "With you around, I always feel steady."
+    ]
+  },
+  "yi-ji": {
+    "stranger": [
+      "Thank you kindly, I won't forget this favor.",
+      "I'll repay this kindness one day, you have my word."
+    ],
+    "acquaint": [
+      "Much obliged, I'll remember what you did.",
+      "With your help, things went much smoother. Thanks."
+    ],
+    "friend": [
+      "You never let me down! Drinks are on me next time.",
+      "Ha ha, you're dependable as ever. Thanks a lot!"
+    ],
+    "close": [
+      "With you around, I'm never afraid. Truly grateful.",
+      "You always think of everything, I'll keep this in my heart."
+    ]
+  },
+  "zhang-xiu": {
+    "stranger": [
+      "Hmph. You helped, so I'll remember that.",
+      "Fine, you've got a favor owed. I won't forget."
+    ],
+    "acquaint": [
+      "Thanks to you, that went smoothly. Good work.",
+      "Cheers. I'll buy you a drink sometime."
+    ],
+    "friend": [
+      "That's what I call loyalty! I owe you one for life.",
+      "You're a real pal. Next time it's my turn!"
+    ],
+    "close": [
+      "With you around, I always feel a little safer.",
+      "Thank you, truly. You're the one I lean on."
+    ]
+  },
+  "han-xuan": {
+    "stranger": [
+      "Hmph, you're somewhat useful after all. Don't keep me waiting next time.",
+      "It's done, and I'll remember it. Don't think I've let my guard down."
+    ],
+    "acquaint": [
+      "Well done. I'll remember this favor and thank you properly someday.",
+      "With your help things went smoother. Thanks."
+    ],
+    "friend": [
+      "Haha, you never let me down! I'll drink to you.",
+      "Nicely done! Ask for whatever you want, don't be shy with me."
+    ],
+    "close": [
+      "With you by my side, I can finally get a peaceful night's sleep.",
+      "I really should thank you. Without you, I wouldn't know how to keep going."
+    ]
+  },
+  "he-qi": {
+    "stranger": [
+      "Thanks for stepping in. I won't forget this.",
+      "Handled well. I'll repay you properly, you have my word."
+    ],
+    "acquaint": [
+      "Glad I can count on you. Really appreciate it.",
+      "Good work. Let me buy you a drink sometime, no arguing."
+    ],
+    "friend": [
+      "Now that's loyalty! Another favor I owe you, haha.",
+      "You saved me from looking like a fool. Thanks, really."
+    ],
+    "close": [
+      "Having you around is great. I'll remember this forever.",
+      "Thank you. Without you I wouldn't know what to do."
+    ]
+  },
+  "ma-zhong": {
+    "stranger": [
+      "Thanks for helping out. I won't forget it.",
+      "It's done. Thanks for the hard work."
+    ],
+    "acquaint": [
+      "Nice work. You're reliable, I'll give you that.",
+      "Your help saved me a lot of effort."
+    ],
+    "friend": [
+      "Ha, you always get me. I'll treat you next time.",
+      "Figures. Now I owe you another one."
+    ],
+    "close": [
+      "Knew I didn't pick the wrong person. Thanks, friend.",
+      "I won't forget what you did for me, brother."
+    ]
+  },
+  "qin-mi": {
+    "stranger": [
+      "Hmph, not bad. Thanks for that.",
+      "Job's done. I'll remember this, thanks."
+    ],
+    "acquaint": [
+      "Nice work. That was a big help, cheers.",
+      "Saved me a lot of talking. Appreciate it."
+    ],
+    "friend": [
+      "That's loyalty! I owe you one, let me properly repay you.",
+      "Haha, you're reliable as always. Thanks a lot."
+    ],
+    "close": [
+      "With you around, I speak with more confidence. Thank you.",
+      "Nobody knows me like you do. Thanks for this one."
+    ]
+  },
+  "sun-shao": {
+    "stranger": [
+      "Thank you for your help. I won't forget this favor.",
+      "It's done, and Wu's rules are a little more complete. Much obliged."
+    ],
+    "acquaint": [
+      "With your help, that went much smoother than I expected. Thanks.",
+      "I'll remember this. Just ask if you ever need something."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! Drinks are on me next time.",
+      "You're quicker than I am. You should be the steward instead! Cheers."
+    ],
+    "close": [
+      "You never disappoint. I'll keep this in mind. Don't be so polite with me.",
+      "Thanks to you, my mind is finally at ease. Dinner's on me sometime."
+    ]
+  },
+  "wang-lang": {
+    "stranger": [
+      "I'm grateful for your help, truly.",
+      "It's done. Thank you for lending a hand."
+    ],
+    "acquaint": [
+      "Thanks for your effort. I won't forget it.",
+      "Well done. Come find me if you need anything."
+    ],
+    "friend": [
+      "You're a real pal! I owe you a drink!",
+      "Ha, I knew I could count on you!"
+    ],
+    "close": [
+      "With you around, I feel truly safe.",
+      "Thank you. I'll remember this kindness forever."
+    ]
+  },
+  "xun-you": {
+    "stranger": [
+      "Thanks for helping out. I'll remember it, come find me anytime.",
+      "Job's done, thanks for your cooperation. I owe you one."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. I won't forget this favor.",
+      "Things went smoother than I expected thanks to you. Appreciate it."
+    ],
+    "friend": [
+      "Haha, you're the best. Drinks are on me this time!",
+      "You really came through. I owe you big time."
+    ],
+    "close": [
+      "It's good to have you around. I keep this kindness in my heart.",
+      "You always think of me so carefully. Thank you, truly."
+    ]
+  },
+  "deng-ai": {
+    "stranger": [
+      "Thanks for helping out. I won't forget this.",
+      "That was a big help. Come find me if you need anything."
+    ],
+    "acquaint": [
+      "Thanks, you got here just in time.",
+      "Good thing you helped, or I'd have a headache."
+    ],
+    "friend": [
+      "Ha, that's loyal! You owe me one now.",
+      "You're something else. Next time it's my turn!"
+    ],
+    "close": [
+      "With you around, I feel so much better. Thank you.",
+      "You always quietly help me. I won't forget it."
+    ]
+  },
+  "liu-du": {
+    "stranger": [
+      "You're somewhat useful. You pass this time.",
+      "Done, thanks. I'll remember this."
+    ],
+    "acquaint": [
+      "Thanks to you, I owe you one.",
+      "Nice work, saved me a lot of effort."
+    ],
+    "friend": [
+      "You're one loyal guy! Drinks are on me next time.",
+      "Well done, I knew I could count on you."
+    ],
+    "close": [
+      "With you around, I feel much easier. Thank you.",
+      "I owe you again. I'll repay you properly someday."
+    ]
+  },
+  "yuan-shao": {
+    "stranger": [
+      "Hm, you're reliable enough. I won't forget this favor.",
+      "Fine, it's done. I won't forget your part in it."
+    ],
+    "acquaint": [
+      "Not bad, you're dependable. Thanks a lot.",
+      "That spared me a lot of worry. I'll buy you a drink next time."
+    ],
+    "friend": [
+      "Haha, I knew I could count on you! I owe you one.",
+      "Good man! I'll properly thank you another day."
+    ],
+    "close": [
+      "With you around I feel much steadier. Thank you, truly.",
+      "I'll keep this kindness in mind. Ask me anytime you need."
+    ]
+  },
+  "cao-pi": {
+    "stranger": [
+      "Hm, that was handled well enough. I'll remember it.",
+      "You work quickly. Should I need help again, I'll call on you."
+    ],
+    "acquaint": [
+      "Thank you for lightening my load. I won't forget it.",
+      "You've worked hard. Take this as a token, no need to be polite."
+    ],
+    "friend": [
+      "Ha, you never let me down! Next time, dinner's on me.",
+      "Thanks to you it went smoothly. You really saved me there."
+    ],
+    "close": [
+      "With you around, so much feels lighter. Thank you.",
+      "You always shoulder things for me. I'll remember this always."
+    ]
+  },
+  "gao-gan": {
+    "stranger": [
+      "Glad it didn't go to waste. I'll remember this favor, don't think I'll forget.",
+      "Well done. I've seen what you can do, but we're still strangers."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. Next time I'll buy you dinner.",
+      "You're reliable, I'll remember that, Gao Gan doesn't forget."
+    ],
+    "friend": [
+      "Ha, you never let me down! I'll save the good wine for you next time.",
+      "You're loyal, I'll keep that in mind, Gao Gan owes you one."
+    ],
+    "close": [
+      "It's good to have you by my side. I won't forget this, you know that.",
+      "You always help me like this. I don't even know how to thank you."
+    ]
+  },
+  "liu-chen": {
+    "stranger": [
+      "Hmph, you were useful this once. I'll remember it.",
+      "Not bad. Don't think I'm grateful, though."
+    ],
+    "acquaint": [
+      "Thanks for stepping in. I won't forget it.",
+      "Good work. More dependable than I expected."
+    ],
+    "friend": [
+      "Haha, that's loyalty! I owe you a big drink!",
+      "Good brother! I'll take this favor to heart!"
+    ],
+    "close": [
+      "Having you by my side makes me feel much steadier. Thank you.",
+      "You always think ahead for me. I won't forget that."
+    ]
+  },
+  "zhang-bao-enemy": {
+    "stranger": [
+      "Hmph, you're earning a little respect. Just don't dawdle next time.",
+      "Alright, I'll note this one down. We'll talk more later."
+    ],
+    "acquaint": [
+      "Not bad, you get things done cleanly. I'll count you as a friend now.",
+      "Thanks! Next time there's good money, I'll bring you in on it."
+    ],
+    "friend": [
+      "Now that's loyalty! I knew coming to you was the right call. My turn next time!",
+      "Haha, you're a true brother to me. I won't forget this favor!"
+    ],
+    "close": [
+      "It's good to have you around. I owe you a big one, so just ask anytime.",
+      "Thanks. You always show up right when I need you most."
+    ]
+  },
+  "zhang-fei": {
+    "stranger": [
+      "Hmph, fine. You helped, so I'll remember that.",
+      "Not bad. You work fast. Thanks."
+    ],
+    "acquaint": [
+      "Thanks a lot! I'll buy you a drink someday!",
+      "Well done! I'll call on you again, so don't run off!"
+    ],
+    "friend": [
+      "That's loyalty! You're my friend for good!",
+      "Ha! Having you around feels great. Thanks, brother!"
+    ],
+    "close": [
+      "Knowing you've got my back means a lot. Really, thanks.",
+      "You're always dependable. I owe you a big one!"
+    ]
+  },
+  "lu-su": {
+    "stranger": [
+      "Thanks for the help, I won't forget it.",
+      "You did me a big favor. I'll repay you someday."
+    ],
+    "acquaint": [
+      "With your help, things finally went smoothly.",
+      "Thanks for the hard work. Let me buy you some tea."
+    ],
+    "friend": [
+      "That's loyal of you! I'll remember this forever.",
+      "You're a lifesaver. Next time it's my turn."
+    ],
+    "close": [
+      "Having a brother like you is truly my good fortune.",
+      "You've done so much for me, I don't know how to repay you."
+    ]
+  },
+  "lv-fan": {
+    "stranger": [
+      "The job's done and the books are clear. Your work won't go unrecorded.",
+      "Good work. If I need someone again, I'll come find you."
+    ],
+    "acquaint": [
+      "Thanks for the hard work. The results are good, I'll note that for you.",
+      "Thank you, the numbers add up, which saved me a lot of trouble."
+    ],
+    "friend": [
+      "Haha, I knew coming to you was a safe bet! I owe you one.",
+      "You're really good to me. Next time it's my turn, no need to be polite."
+    ],
+    "close": [
+      "You really came through. Thank goodness you're here, or I'd be buried by them.",
+      "Thanks. You always fix my troubles, and I'll keep that in mind."
+    ]
+  }
+}

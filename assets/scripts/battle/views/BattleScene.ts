@@ -5,7 +5,7 @@ import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
-import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, BlockInputEvents, UITransform } from "cc";
+import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform } from "cc";
 import {
   Faction,
   GAME_CONFIG,
@@ -27,11 +27,12 @@ import { BoardRenderer } from "./BoardRenderer";
 import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { BattleStartupInputGate } from './BattleStartupInputGate';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
-import { setBattleTimeScale } from './BattleTimeScale';
+import { setBattleTimeScale } from '../../core/systems/BattleTimeScale';
 import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '../../core/systems/ReadModelValidators';
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
@@ -39,6 +40,7 @@ import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
+import { battleTr } from './BattleTr';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -49,7 +51,9 @@ import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaB
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
+import { buildQaMixedTallyCards, parseQaTallyMode, parseQaTallyPage } from "../../core/systems/QaTallyFixture";
 import { resolveDefenseTurnLimit, siegeDefenderOf } from "../../core/systems/DefenseBattle";
 
 const { ccclass, property } = _decorator;
@@ -158,7 +162,8 @@ export class BattleScene extends Component {
   // ─── 生命週期 ─────────────────────────────────────────────────────────────
 
   private _startupOpacity: UIOpacity | null = null;
-  private _startupBlocker: BlockInputEvents | null = null;
+  /** 載入期間擋住尚看不見、事件也還沒訂閱的 HUD 按鈕（PROG-2-11130） */
+  private _startupGate: BattleStartupInputGate | null = null;
 
   onLoad(): void {
     const canvas = this.getCanvasNode();
@@ -166,11 +171,11 @@ export class BattleScene extends Component {
     // 不停用 Canvas：子元件仍需初始化，但範例 HUD 不得先曝光或接受點擊。
     this._startupOpacity = canvas.getComponent(UIOpacity) ?? canvas.addComponent(UIOpacity);
     this._startupOpacity.opacity = 0;
-    if (!canvas.getComponent(BlockInputEvents)) this._startupBlocker = canvas.addComponent(BlockInputEvents);
+    this._startupGate = BattleStartupInputGate.attach(canvas);
   }
 
   async start(): Promise<void> {
-    SceneLoadProgress.begin('正在準備戰鬥', 7);
+    SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
     UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] start() 開始執行");
     const isBattleCaptureMode = this._isBattleCaptureMode();
     // [UI-2-0026] 預設隱藏 gridDebugLabel，避免場景預設 active=true 時顯示 "label" 佔位符
@@ -184,6 +189,7 @@ export class BattleScene extends Component {
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
+      installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除
       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ServiceLoader 初始化完成");
 
@@ -370,6 +376,8 @@ export class BattleScene extends Component {
       this.sceneContext.deployRuntime = this._deployPanelRuntime;
       this.sceneContext.battleLogPanel = this.battleLogPanel;
       this.sceneContext.battleScenePanel = this.battleScenePanel;
+      // 結束回合二次確認（PROG-2-10878）：還有未行動單位或可出陣名額時第一次按要先確認
+      this.battleScenePanel?.setEndTurnNeedsConfirm?.(() => this.turnFlowManager?.hasPendingPlayerActions() ?? false);
       this.sceneContext.strategistHud = ensureStrategistHud(canvas, (this.hud as any)?.node ?? null);
       // 底部輔助將領排（規格 §2.6）：疊在智謀條之上、提示層之下
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);
@@ -423,6 +431,7 @@ export class BattleScene extends Component {
         setIsDrainingCombatVisual: (next) => { this.sceneContext.isDrainingCombatVisual = next; },
         clearCombatVisualQueue: () => { this.sceneContext.combatVisualQueue.length = 0; },
         cancelPendingSkillTargeting: (showToast) => this.skillTargetingFlow?.cancelPendingSkillTargeting(showToast),
+        resetBridgeForRematch: () => this.battleUIBridge?.resetForRematch(),
       });
 
       // 6-3. 印出正式入口 log（統一格式）
@@ -522,16 +531,18 @@ export class BattleScene extends Component {
       }
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] HUD 已刷新: ${!!this.hud}`);
       this.battleLogPanel?.clear();
-      this.battleLogPanel?.append(`第 ${snap.turn} 回合開始，糧草 ${snap.playerFood}`);
+      this.battleLogPanel?.append(battleTr('battle.log.turn_start', '第 {0} 回合開始，糧草 {1}', snap.turn, snap.playerFood));
       const turnLimitLine = battleParams.tutorial ? null : turnLimitIntroLine(turnLimitRule.turnLimit, turnLimitRule.timeUpRule);
       if (turnLimitLine) this.battleLogPanel?.append(turnLimitLine);
-      if (battleParams.tutorial) this.battleLogPanel?.append(`首戰教學最多 ${GAME_CONFIG.TUTORIAL_TURN_LIMIT} 回合；守到最後敵軍會自行退兵，算我方獲勝。也可隨時從「退」確認撤退。`);
+      if (battleParams.tutorial) this.battleLogPanel?.append(battleTr('battle.tutorial.turn_limit', '首戰教學最多 {0} 回合；守到最後敵軍會自行退兵，算我方獲勝。也可隨時從「退」確認撤退。', GAME_CONFIG.TUTORIAL_TURN_LIMIT));
       const deputyLine = deputySupportLine(support.deputy?.name, support.deputyBonus.foodCapBonus);
       if (deputyLine) this.battleLogPanel?.append(deputyLine);
       if (enemyScale?.adaptiveHint) this.battleLogPanel?.append(enemyScale.adaptiveHint);
       for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) this.battleLogPanel?.append(line);
       this.presentSceneGambitFeedback();
+      this.turnFlowManager?.resetAutoPause();
       this.playTurnBanner(Faction.Player);
+      this.turnFlowManager?.onPlanningStart();
 
       // 8. 初始背景與切換功能（Debug UI）
       this.sceneBackground = await initSceneBackground(this.node.scene!, backgroundId);
@@ -595,8 +606,7 @@ export class BattleScene extends Component {
       SceneLoadProgress.step();
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
-      this._startupBlocker?.destroy();
-      this._startupBlocker = null;
+      this._releaseStartupGate();
       await this._signalCaptureReadyIfNeeded();
       // 戰場 BGM（PROG-2-10134）：UI 就緒、玩家看得到戰場時才開始，開戰段淡入後交叉淡入緊張段；截圖模式不播
       if (!isBattleCaptureMode) startBattleBgm();
@@ -618,18 +628,27 @@ export class BattleScene extends Component {
         errorNode.parent = canvas;
         errorNode.addComponent(UITransform).setContentSize(1200, 160);
         const label = errorNode.addComponent(Label);
-        label.string = '戰鬥載入失敗，請重新整理頁面再試。';
+        label.string = battleTr('battle.error.load_failed', '戰鬥載入失敗，請重新整理頁面再試。');
         label.fontSize = 32;
         label.lineHeight = 44;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
         if (this._startupOpacity) this._startupOpacity.opacity = 255;
       }
 
+    } finally {
+      // 任何失敗路徑都不可讓按鈕一直被擋住（PROG-2-11130）
+      this._releaseStartupGate();
     }
+  }
+
+  private _releaseStartupGate(): void {
+    this._startupGate?.release();
+    this._startupGate = null;
   }
 
   onDestroy(): void {
     uninstallBattleSfxGate();
+    uninstallBattleButtonFeedback();
     this.sceneContext.combatVisualQueue.length = 0;
     this.sceneContext.isDrainingCombatVisual = false;
     this.sceneContext.isAdvancingTurn = false;
@@ -652,8 +671,17 @@ export class BattleScene extends Component {
    * 讓手牌綁到真實持有實例（uid 才有值）。templateId 留空，出陣名單仍只有主將。遊戲規則不變。
    */
   private async _qaGrantTallyCards(): Promise<void> {
-    const flag = new URLSearchParams((globalThis as any)?.window?.location?.search ?? '').get('qaTally');
-    if (flag !== '1' && flag !== 'true') return;
+    const mode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
+    if (mode === 'off') return;
+    if (mode === 'mixed') {
+      // 七階外框＋缺兵驗收資料（PROG-2-10881）：七張持有卡，手牌缺兵覆寫在 BattleUIBridge.refreshResourceViews
+      // qaTallyPage=0／1 輪播七階（手牌只有 4 格）；兵種對齊預設手牌（PROG-2-11007）
+      const search = (globalThis as any)?.window?.location?.search;
+      await services().session.registerTallyCards(
+        buildQaMixedTallyCards(buildTallyCards().map((card) => card.unitType), parseQaTallyPage(search)),
+      );
+      return;
+    }
     const cards: TigerTallyCard[] = ['cavalry', 'infantry', 'shield', 'archer'].map((troopType) => ({
       uid: `qa-tally-${troopType}`,
       templateId: '',
@@ -825,6 +853,8 @@ export class BattleScene extends Component {
   // ─── 回合推進（UI 事件驅動）──────────────────────────────────────────────
 
   private _onPlayerDeployed(): void {
+    // 部署成功後收合兵種詳情小面板（PROG-2-10807）：812x375 下不蓋住敵方血條
+    this.battleScenePanel?.collapseUnitInfoAfterDeploy?.();
     // 保底券用掉了：清卡面「保」小標並提示一句（PROG-2-10041）
     if (guardTicketJustUsed(this.guardTicketHeld, !!this.ctrl?.hasDefenseGuardInfantry)) {
       this.guardTicketHeld = false;

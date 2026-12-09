@@ -16,7 +16,10 @@ import { type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/s
 import { academyEnrollRules, checkEnrollAge, configureAcademyEnrollRules, resetAcademyEnrollRules, shouldRecommendAncestor } from '../assets/scripts/core/systems/nurture/AcademyEnrollRules';
 import { isAcademyRecordActive } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { GameClock } from '../assets/scripts/core/systems/GameClock';
-import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
+import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
+import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
+import type { AcademyLegacySupport, AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -28,6 +31,11 @@ class FakePort implements AcademyRecordPort {
 }
 
 interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
+
+/** 先祖遺風開獎的一次呼叫紀錄：結算前後的開獎紀錄筆數與回合、先祖名 */
+interface DrawCall { beforeHistory: number[]; afterHistory: number[]; afterTurn: number; name?: string }
+
+const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 function child(patch: Partial<AcademyChildLike> = {}): AcademyChildLike {
     return { id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30, ...patch };
@@ -45,9 +53,11 @@ interface Harness {
     roster: AcademyChildLike[];
     calls: string[];
     clickers: Record<string, () => void>;
+    interruptHost: FakeHost;
+    draws: DrawCall[];
 }
 
-async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; openInterrupt?: boolean } = {}): Promise<Harness> {
+async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean; mentors?: MentorCard[] } = {}): Promise<Harness> {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll: FakeHost = { node: { active: true }, last: null };
@@ -63,16 +73,28 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; ope
     const roster = opts.roster ?? [child()];
     const calls: string[] = [];
     const clickers: Record<string, () => void> = {};
+    const interruptHost: FakeHost = { node: { active: false }, last: null };
+    const draws: DrawCall[] = [];
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return enroll; },
         mountSessionHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return session; },
+        ...(opts.interrupt ? { mountInterruptHost: async (b: { buttonId: string; handler: () => void }[]) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return interruptHost; } } : {}),
+        tacticName: (id) => (id === 'TAC_TEST' ? '測試戰法' : undefined),
+        onInheritDraw: (b, a, name) => {
+            draws.push({
+                beforeHistory: (b.ancestralInheritHistory ?? []).map((r) => r.turn),
+                afterHistory: (a.ancestralInheritHistory ?? []).map((r) => r.turn),
+                afterTurn: a.currentTurn,
+                name,
+            });
+        },
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
         lookup: () => (key: string) => key,
         toast: (m) => { toasts.push(m); },
         roster: () => roster,
         nurtureBlockReasons: () => [],
-        loadMentorCards: async () => [],
+        loadMentorCards: async () => opts.mentors ?? [],
         lockedMentorIds: () => [],
         tokensLeft: () => tokens.left,
         consumeToken: () => { if (tokens.left <= 0) return false; tokens.left -= 1; return true; },
@@ -82,12 +104,32 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; ope
         admissionTurn: () => 0,
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
-        ...(opts.openInterrupt ? { openInterrupt: (s: Readonly<AcademyStateSnapshot>) => { calls.push(`interrupt:${s.pendingInterrupt}`); return true; } } : {}),
         onGraduated: (s) => { calls.push(`graduated:${s.childId}`); },
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
-    return { ctrl, port, enroll, session, toasts, saves, rig, tokens, roster, calls, clickers };
+    return { ctrl, port, enroll, session, toasts, saves, rig, tokens, roster, calls, clickers, interruptHost, draws };
+}
+
+/** 從目前狀態推進到指定打斷點（沿用 playTurns 的潁川事件與清談處理，不自動結算目標打斷） */
+async function stepTo(h: Harness, kind: string): Promise<void> {
+    for (let guard = 0; guard < 200; guard++) {
+        const snap = h.port.record!.committed;
+        if (h.ctrl.mode === 'interrupt' && snap.pendingInterrupt === kind) return;
+        if (h.ctrl.mode === 'interrupt') { await h.ctrl.resolveInterrupt(); continue; }
+        if (h.ctrl.mode === 'settling') { await h.ctrl.confirm(); continue; }
+        const g = snap.gimmickStatePayload as { debatePending?: boolean; eventPending?: string | null; handCards?: unknown[] };
+        if (g.eventPending) {
+            await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' });
+        } else if (g.debatePending) {
+            const hand = (g.handCards ?? []).length;
+            const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
+            await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
+        } else {
+            await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        }
+    }
+    throw new Error(`推進不到打斷點 ${kind}`);
 }
 
 /** 一路按「訓練 str → 確認」推進 n 回合 */
@@ -177,6 +219,16 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('第 1 / 36 回合', h.session.last!.texts.acSessTurn);
     });
 
+    suite.test('帶支援卡入學：卡上的提示戰法固定進快照（G07）', async () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/academy-support-cards.json'), 'utf8')) as { cards: SupportCardV1[] };
+        const card = raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!;
+        const h = await harness({ mentors: [supportCardAsMentorCard(card, 0)] });
+        await h.ctrl.openEnroll();
+        assert.isTrue(await h.ctrl.enroll());
+        assert.equals('TACA_01,TACA_03', (h.port.record!.committed.academyHintCandidates ?? []).join());
+        assert.equals(20, h.port.record!.committed.academyPoints?.balance);
+    });
+
     suite.test('沒有入學令不能入學；其他學府點了只提示即將開放', async () => {
         const h = await harness({ tokens: 0 });
         await h.ctrl.openEnroll();
@@ -262,18 +314,17 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(1, h.tokens.left, '第二次入學不扣令');
     });
 
-    suite.test('打得完 36 回合：第 12／24 回合打斷由預留呼叫點接手；結業時呼叫 onGraduated', async () => {
-        const h = await harness({ openInterrupt: true });
+    suite.test('打得完 36 回合：第 12／24 回合與結業都由打斷彈窗宿主呈現；結業時呼叫 onGraduated', async () => {
+        const h = await harness({ interrupt: true });
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
         await playTurns(h, 11);
         // 第 12 回合開始前：期中考評打斷
         assert.equals(12, h.port.record!.committed.currentTurn);
         assert.equals('interrupt', h.ctrl.mode);
-        assert.isTrue(h.calls.indexOf('interrupt:MIDTERM') >= 0, '預留給 9190 的呼叫點');
+        assert.isTrue(h.interruptHost.node.active, '期中打斷由彈窗宿主顯示');
+        assert.isTrue(h.interruptHost.last!.actives.interruptOption0, '期中有三個方針');
         for (let guard = 0; guard < 80 && h.ctrl.mode !== 'graduated'; guard++) await playTurns(h, 1);
-        assert.isTrue(h.calls.indexOf('interrupt:COMING_OF_AGE') >= 0, '第 24 回合弱冠禮');
-        assert.isTrue(h.calls.indexOf('interrupt:GRADUATION') >= 0, '第 36 回合結業確認');
         assert.isTrue(h.port.record!.committed.graduated);
         assert.equals('graduated', h.ctrl.mode);
         assert.isTrue(h.calls.indexOf('graduated:c1') >= 0, '預留給 9191 的呼叫點');
@@ -291,6 +342,85 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         h.clickers.btnAcInterrupt();
         await new Promise((r) => setTimeout(r, 0));
         assert.equals('idle', h.ctrl.mode);
+    });
+
+    suite.test('期中打斷：未點選方針時確認鈕不可按；點選 BALANCE 後確認，寫入快照並關閉彈窗', async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await playTurns(h, 11);
+        assert.equals('interrupt', h.ctrl.mode);
+        assert.isFalse(h.interruptHost.last!.enabled.interruptConfirm, '選擇型未點選前不可確認');
+        h.clickers.interruptConfirm();
+        await flush();
+        assert.equals('interrupt', h.ctrl.mode, '未點選時確認無效');
+        h.clickers.interruptOption1();
+        await flush();
+        assert.isTrue(h.interruptHost.last!.enabled.interruptConfirm);
+        assert.isTrue(h.interruptHost.last!.texts.interruptOptionLabel1.indexOf('ui.academy.int.picked') === 0, '已選項高亮');
+        h.clickers.interruptConfirm();
+        await flush();
+        assert.equals('BALANCE', h.port.record!.committed.midtermPolicy);
+        assert.equals('idle', h.ctrl.mode);
+        assert.isFalse(h.interruptHost.node.active, '結算後彈窗關閉');
+    });
+
+    suite.test('弱冠禮：點選第二個戰法再確認，戰法寫入學到清單（RESOLVE_INTERRUPT 對應 selectedOptionId）', async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'COMING_OF_AGE');
+        const options = h.port.record!.committed.interruptOptions;
+        assert.isTrue(options.length >= 2, '弱冠禮有候選');
+        h.clickers.interruptOption1();
+        await flush();
+        h.clickers.interruptConfirm();
+        await flush();
+        const c = h.port.record!.committed;
+        assert.isTrue(c.learnedTactics.indexOf(options[1]) >= 0 || c.learnedTraits.indexOf(options[1]) >= 0, '選中的候選寫入');
+        assert.equals('idle', h.ctrl.mode);
+    });
+
+    suite.test('先祖遺風開獎：第 12、24 回合打斷結算後各呼叫一次，傳入結算前後快照（先祖有遺風時）', async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'MIDTERM');
+        // 掛上先祖遺風（無先祖時引擎不記開獎），再從大廳重進讓快取吃到新快照
+        const legacy: AcademyLegacySupport = { statBonusPct: {}, traitSeeds: [], weightedBlueStars: 70, primaryStat: 'int', pinkStars: 3, pinkAptitudeTarget: 'cavalry' };
+        h.port.record!.committed.legacySupport = legacy;
+        await h.ctrl.openFromMenu();
+        assert.equals('interrupt', h.ctrl.mode);
+        await h.ctrl.resolveInterrupt('STRENGTH');
+        assert.equals(1, h.draws.length, '第 12 回合呼叫一次');
+        assert.equals(12, h.draws[0].afterTurn);
+        assert.equals(0, h.draws[0].beforeHistory.length, '結算前沒有開獎紀錄');
+        assert.equals(1, h.draws[0].afterHistory.length, '結算後多一筆第 12 回合紀錄');
+        assert.equals(12, h.draws[0].afterHistory[0]);
+        await stepTo(h, 'COMING_OF_AGE');
+        h.clickers.interruptOption0();
+        await flush();
+        h.clickers.interruptConfirm();
+        await flush();
+        assert.equals(2, h.draws.length, '第 24 回合再呼叫一次，共兩次');
+        assert.equals(24, h.draws[1].afterTurn);
+        assert.equals(1, h.draws[1].beforeHistory.length);
+        assert.equals(2, h.draws[1].afterHistory.length);
+    });
+
+    suite.test('重進還原打斷：暫離後回來仍停在同一打斷點並重新彈出彈窗', async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'MIDTERM');
+        assert.isTrue(h.interruptHost.node.active);
+        await h.ctrl.leave();
+        assert.isFalse(h.interruptHost.node.active, '暫離後彈窗收起');
+        await h.ctrl.openFromMenu();
+        assert.equals('interrupt', h.ctrl.mode);
+        assert.equals(12, h.port.record!.committed.currentTurn);
+        assert.isTrue(h.interruptHost.node.active, '重進後重新彈出');
+        assert.isTrue(h.interruptHost.last!.actives.interruptOption2, '方針仍是三選一');
     });
 
     suite.test('版面 id 對照：入學與修業兩個 view 的每個 key 都在對應 layout 的節點 id 裡', async () => {
@@ -344,6 +474,25 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(view.enabled.btnAcRest);
         assert.isFalse(view.enabled.btnAcTrain_int);
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
+    });
+
+    suite.test('季事件打斷點：借用 A／B 按鈕二選一，顯示事件名與兩個選項，並顯示心情數值', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        snap.pendingInterrupt = 'SEASON_EVENT';
+        snap.interruptOptions = ['A', 'B'];
+        snap.seasonEventPending = 'SE_STUDY_CIRCLE';
+        snap.mood = 80;
+        const view = sessionView({ snapshot: snap, childName: '少主', mode: 'interrupt', settle: null, notice: '', pickedCards: [] });
+        assert.equals('同窗讀書會', view.texts.acGimmickTitle);
+        assert.equals('加入讀書會', view.texts.acEventALabel);
+        assert.equals('回舍安歇', view.texts.acEventBLabel);
+        assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
+        assert.isFalse(view.actives.acInterruptBox);
+        assert.isFalse(view.enabled.btnAcRest);
+        assert.contains(view.texts.acSessEnergy, '心情 80（絕佳）');
     });
 
     suite.test('PROG-2-9609 開局義子（adoptSource=starter）：14 歲納入名冊且差 1 年被擋，滿 15 歲解鎖入學', async () => {

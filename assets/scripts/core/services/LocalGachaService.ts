@@ -8,10 +8,11 @@ import { buildGachaSyncRecord } from '../systems/GachaSyncRecord';
 import { featuredGeneralsOf, isLimitedPoolOpen, limitedPoolAcceptsCurrency, type LimitedPoolWindow } from '../systems/LimitedPoolSchedule';
 import type { GachaCurrencyType } from '../systems/GachaCurrency';
 import { checkWalletBalance, formatInsufficientMessage, QA_STARTER_GACHA_WALLET, STARTER_GACHA_WALLET } from './GachaWalletRules';
-import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool } from '../systems/GachaDraw';
+import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool } from '../systems/GachaDraw';
 import { destinyShopCredits, exchangeDestinyShop, pullsToNextDestinyCredit, type DestinyShopBlockReason } from '../systems/DestinyShop';
 import { formatDrawResultText, inferRarityTier } from '../gacha/GachaRarity';
 import { ActionLogStore, type GachaActionType, type GachaCurrencyKey, type GachaHistoryRecord } from './ActionLogStore';
+import { clearLegacyGachaPity, clearLegacyGachaWallet, readLegacyGachaPity, readLegacyGachaWallet } from '../api/localserver/GachaLegacyStorage';
 
 export interface LocalGachaRollOptions {
     factionFilter?: 'all' | 'player' | 'enemy';
@@ -59,14 +60,14 @@ interface PerformGachaRequest {
     drawCount: number;
     cost: number;
     currencyKey: GachaCurrencyKey;
+    /** 第二種貨幣（紅顏池券＋靈玉拆分扣款）：同一批抽卡一起扣 */
+    secondary?: { currencyKey: GachaCurrencyKey; cost: number };
     generals: GeneralConfig[];
     options?: LocalGachaRollOptions;
 }
 
 const SINGLE_PLAYER_MODE_KEY = 'ucuf.gacha.single-player-mode';
 const DEV_AUTO_TOPUP_KEY = 'ucuf.gacha.dev-auto-topup';
-const WALLET_STORAGE_KEY = 'ucuf.gacha.wallet.v1';
-const PITY_STORAGE_KEY = 'ucuf.gacha.pity.v1';
 /** QA 種子開關：localStorage 設為 'true' 時，新檔起始錢包改用 QA_STARTER_GACHA_WALLET（黃金 128,450）；正式環境不設（PROG-2-9149） */
 export const QA_RICH_WALLET_KEY = 'ucuf.qa.rich-wallet';
 
@@ -166,6 +167,9 @@ export class LocalGachaService {
     private _limitedWindows: readonly LimitedPoolWindow[] = [];
     /** 快取對應的存檔版本號；和存檔端現在的版本不同就代表快取過期 */
     private _syncedRevision: number | undefined;
+    /** 舊 localStorage 錢包／保底是否還待遷移（每個實例最多讀一次舊鍵；存檔已有資料時不讀） */
+    private _legacyWalletPending = true;
+    private _legacyPityPending = true;
 
     /** defaultRng：沒指定 options.rng 時用的亂數源；正式環境傳存檔亂數源（Q25），讀檔不能重抽 */
     constructor(
@@ -292,6 +296,29 @@ export class LocalGachaService {
             drawCount: resolvedCount,
             cost: resolvedCount,
             currencyKey: 'tickets',
+            generals,
+            options,
+        });
+    }
+
+    /**
+     * 紅顏池券＋靈玉拆分扣款（12/09 PM 裁定）：券與靈玉同一批扣，抽到的武將照常入名冊。
+     * payment.tickets 張券＋payment.gems 靈玉；兩者任一不夠整批不扣。
+     */
+    public async performMixedPoolGacha(
+        poolId: string,
+        drawCount: number,
+        payment: { tickets: number; gems: number },
+        generals: GeneralConfig[],
+        options: LocalGachaRollOptions = {},
+    ): Promise<LocalGachaResultEntry[]> {
+        return this._performGacha({
+            actionType: 'LOCAL_GACHA_PULL',
+            poolId,
+            drawCount: normalizeCount(drawCount),
+            cost: payment.gems,
+            currencyKey: 'gems',
+            secondary: { currencyKey: 'tickets', cost: payment.tickets },
             generals,
             options,
         });
@@ -481,6 +508,7 @@ export class LocalGachaService {
         }
 
         this._assertSufficientCurrency(request.currencyKey, cost);
+        if (request.secondary) this._assertSufficientCurrency(request.secondary.currencyKey, request.secondary.cost);
 
         const nowMs = request.options?.nowMs ?? Date.now();
         const windows = this._limitedWindows;
@@ -521,6 +549,7 @@ export class LocalGachaService {
                 cost,
                 currencyKey: request.currencyKey,
                 localOnly: true,
+                ...(request.secondary ? { secondaryCurrencyKey: request.secondary.currencyKey, secondaryCost: request.secondary.cost } : {}),
                 gachaSync: buildGachaSyncRecord(pity, services().session.bondPoints),
                 results: results.map((entry) => ({
                     id: entry.general.id,
@@ -543,6 +572,7 @@ export class LocalGachaService {
             this._pityBookCache = { ...this._pityBookOf(), [request.poolId]: pity };
             this._persistPityBook();
             this._spendCurrency(request.currencyKey, cost);
+            if (request.secondary) this._spendCurrency(request.secondary.currencyKey, request.secondary.cost);
         };
         if (this._saveStore?.batch) {
             this._saveStore.batch(commit);
@@ -642,33 +672,19 @@ export class LocalGachaService {
         return this._pityBookCache;
     }
 
-    /** 讀取保底表：存檔優先；存檔沒有、舊 localStorage 有時一次性遷移進存檔（PROG-2-0337） */
+    /** 讀取保底表：存檔優先；存檔沒有、舊版本機資料有時一次性遷移進存檔（PROG-2-0337，PROG-2-11173 舊鍵集中到 GachaLegacyStorage） */
     private _loadPityBook(): GachaPityBook {
         if (!this._saveStore) return {};
-        const { book, migrateLegacy } = resolveGachaPityBook(this._saveStore.readPity(), this._readLegacyPityBook());
+        const saved = this._saveStore.readPity();
+        const savedHasData = Object.keys(normalizeGachaPityBook(saved)).length > 0;
+        const legacy = this._legacyPityPending && !savedHasData ? readLegacyGachaPity() : null;
+        this._legacyPityPending = false;
+        const { book, migrateLegacy } = resolveGachaPityBook(saved, legacy);
         if (migrateLegacy) {
             this._saveStore.writePity(book);
-            this._clearLegacyPityBook();
+            clearLegacyGachaPity();
         }
         return book;
-    }
-
-    /** 舊版把保底存在 localStorage；只用於一次性遷移 */
-    private _readLegacyPityBook(): unknown {
-        try {
-            const stored = sys.localStorage.getItem(PITY_STORAGE_KEY);
-            return stored ? JSON.parse(stored) : null;
-        } catch {
-            return null;
-        }
-    }
-
-    private _clearLegacyPityBook(): void {
-        try {
-            sys.localStorage.removeItem(PITY_STORAGE_KEY);
-        } catch {
-            // 清不掉也無妨：下次讀取時存檔已有資料，不會再遷移
-        }
     }
 
     private _persistPityBook(): void {
@@ -685,37 +701,23 @@ export class LocalGachaService {
         return this._walletCache;
     }
 
-    /** 讀取錢包：存檔優先；存檔沒有、舊 localStorage 有時一次性遷移（PROG-2-0338） */
+    /** 讀取錢包：存檔優先；存檔沒有、舊版本機資料有時一次性遷移（PROG-2-0338，PROG-2-11173 舊鍵集中到 GachaLegacyStorage） */
     private _loadWalletSnapshot(): LocalGachaWalletSnapshot {
         if (!this._saveStore) return defaultWallet();
         const saved = this._saveStore.readWallet();
-        if (saved) return normalizeWalletSnapshot(saved);
-        const legacy = this._readLegacyWallet();
+        if (saved) {
+            this._legacyWalletPending = false;
+            return normalizeWalletSnapshot(saved);
+        }
+        const legacy = this._legacyWalletPending ? readLegacyGachaWallet() as Partial<LocalGachaWalletSnapshot> | null : null;
+        this._legacyWalletPending = false;
         if (legacy) {
             const migrated = normalizeWalletSnapshot(legacy);
             this._saveStore.writeWallet(migrated);
-            this._clearLegacyWallet();
+            clearLegacyGachaWallet();
             return migrated;
         }
         return defaultWallet();
-    }
-
-    /** 舊版把錢包存在 localStorage；只用於一次性遷移 */
-    private _readLegacyWallet(): Partial<LocalGachaWalletSnapshot> | null {
-        try {
-            const stored = sys.localStorage.getItem(WALLET_STORAGE_KEY);
-            return stored ? JSON.parse(stored) as Partial<LocalGachaWalletSnapshot> : null;
-        } catch {
-            return null;
-        }
-    }
-
-    private _clearLegacyWallet(): void {
-        try {
-            sys.localStorage.removeItem(WALLET_STORAGE_KEY);
-        } catch {
-            // 清不掉也無妨：下次讀取時存檔已有錢包，不會再遷移
-        }
     }
 
     private _persistWalletSnapshot(): void {

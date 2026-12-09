@@ -1,8 +1,8 @@
 import { TestSuite, assert } from './TestRunner';
-import { BattleTutorialHint } from '../assets/scripts/battle/views/BattleTutorialHint';
+import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
-import { EVENT_NAMES, Faction, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
-import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
+import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
+import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT } from '../assets/scripts/ui/core/BattleCoachPlacement';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 export function createBattleCoachSuite(): TestSuite {
@@ -142,5 +142,81 @@ export function createBattleCoachSuite(): TestSuite {
   assert.contains(src,'if (!covered && blocks) obstacles.push(r)');
   assert.contains(src,'visit(child, covered || blocks)');
  });
+ suite.test('教學浮窗展開時敵軍橫幅排隊（只留最新一則），收起後補上；收起時直接顯示', () => {
+  const banner = (text: string) => ({ type: 'banner' as const, item: { text, duration: 3 } });
+  let st = INITIAL_LANE_BANNER_QUEUE;
+  // 浮窗收起：橫幅直接顯示
+  let r = stepLaneBannerQueue(st, banner('第 1 路來襲')); assert.equals('第 1 路來襲', r.show?.text ?? null); st = r.state;
+  // 浮窗展開：橫幅不顯示，排隊
+  st = stepLaneBannerQueue(st, { type: 'card', open: true }).state;
+  r = stepLaneBannerQueue(st, banner('第 2 路來襲')); assert.equals(null, r.show); st = r.state;
+  // 連續兩則：只留最新一則（舊的已過時）
+  r = stepLaneBannerQueue(st, banner('第 3 路來襲')); assert.equals(null, r.show); st = r.state;
+  assert.equals('第 3 路來襲', st.pending?.text ?? null);
+  // 浮窗收起（含縮成頁籤）：補上排隊中的橫幅，並清空佇列
+  r = stepLaneBannerQueue(st, { type: 'card', open: false }); assert.equals('第 3 路來襲', r.show?.text ?? null);
+  assert.equals(null, r.state.pending); assert.isFalse(r.state.cardOpen);
+  // 收起時沒有排隊：不顯示任何東西
+  assert.equals(null, stepLaneBannerQueue(r.state, { type: 'card', open: false }).show);
+  // 重複通知展開不會清掉排隊
+  st = stepLaneBannerQueue({ cardOpen: false, pending: null }, { type: 'card', open: true }).state;
+  st = stepLaneBannerQueue(st, banner('第 4 路來襲')).state;
+  assert.equals('第 4 路來襲', stepLaneBannerQueue(stepLaneBannerQueue(st, { type: 'card', open: true }).state, { type: 'card', open: false }).show?.text ?? null);
+ });
+
+ suite.test('部署步驟理想位置放不下時，各解析度都有後備展開位置且不蓋部署帶、兵卡與按鈕（PROG-2-11114）', () => {
+  const cfg=DEFAULT_COACH_PLACEMENT, key='battle.guide.step.deploy';
+  // 畫布設計座標：812x375 手機橫式約 2338x1080，另含 16:9、4:3、超寬與直式
+  for (const [w,h] of [[1920,1080],[2338,1080],[1440,1080],[2520,1080],[1280,720],[1080,1920]]) {
+   const zone=coachBlockedZoneRects(cfg,key,w,h);
+   const keepClear=[...zone,
+    {x:0,y:h*0.11,width:276,height:h*0.52},      // 左側部署兵卡
+    {x:w-370,y:h*0.8,width:370,height:h*0.2},    // 右下指令鈕
+    {x:w-540,y:0,width:540,height:80}];          // 右上功能鈕
+   const hud=[{x:0,y:0,width:w,height:88},{x:w*0.32,y:106,width:w*0.36,height:116},{x:0,y:h-96,width:w*0.68,height:96}];
+   // 戰場上方資源列＋提示字、左下主將立繪讓理想區域沒有任何空位
+   const crowd=[{x:w*0.15,y:88,width:w*0.55,height:h*0.4-88},{x:0,y:h*0.63,width:w*0.2,height:h*0.37}];
+   assert.equals(null,battleCoachPlacement(w,h,[...keepClear,...hud,...crowd],false,cfg),`${w}x${h} 重現：理想位置找不到`);
+   const r=coachFallbackPlacement(w,h,keepClear,[...hud,...crowd],cfg);
+   assert.isTrue(r.x>=0&&r.y>=0&&r.x+r.width<=w&&r.y+r.height<=h,`${w}x${h} 超出畫面`);
+   assert.isTrue(r.width>=360&&r.height>=124,`${w}x${h} 卡片太小`);
+   assert.isFalse(keepClear.some(o=>coachRectsOverlap(r,o)),`${w}x${h} 蓋住部署帶／兵卡／按鈕`);
+  }
+ });
+ suite.test('後備位置：仍可用就沿用、被擋才換；完全躲不開也回傳畫面內位置', () => {
+  const first=coachFallbackPlacement(1920,1080,[],[],DEFAULT_COACH_PLACEMENT);
+  assert.equals(first,coachFallbackPlacement(1920,1080,[],[first],DEFAULT_COACH_PLACEMENT,first));
+  const moved=coachFallbackPlacement(1920,1080,[first],[],DEFAULT_COACH_PLACEMENT,first);
+  assert.isFalse(coachRectsOverlap(moved,first));
+  const forced=coachFallbackPlacement(1920,1080,[{x:0,y:0,width:1920,height:1080}],[],DEFAULT_COACH_PLACEMENT);
+  assert.isTrue(forced.width>0&&forced.x>=0&&forced.x+forced.width<=1920&&forced.y+forced.height<=1080);
+ });
+ suite.test('不可蓋清單：按鈕與指定名稱列入，全幅容器不列入；後備設定壞掉只退回後備預設', () => {
+  const cfg=DEFAULT_COACH_PLACEMENT, small={x:0,y:0,width:200,height:100};
+  assert.isTrue(coachIsKeepClear('TallyCard1',false,small,1920,1080,cfg));
+  assert.isTrue(coachIsKeepClear('anything',true,small,1920,1080,cfg));
+  assert.isFalse(coachIsKeepClear('SummaryBand',false,small,1920,1080,cfg));
+  assert.isFalse(coachIsKeepClear('TigerTallyRoot',false,{x:0,y:0,width:1920,height:1080},1920,1080,cfg));
+  const parsed=parseCoachPlacementConfig({...cfg,margin:20,fallback:{cards:[]}});
+  assert.equals(20,parsed.margin);assert.equals(cfg.fallback,parsed.fallback);
+  const src=readFileSync(join(__dirname,'../assets/scripts/ui/components/BattleScenePanel.ts'),'utf8');
+  assert.contains(src,'coachFallbackPlacement(root.width');assert.contains(src,'keepClear.push(...deployZone)');
+ });
+
+ suite.test('stalemate 門檻由 TUTORIAL_TURN_LIMIT 推得：上限-3 回合不觸發，上限-2 回合才進入 stalemate', () => {
+  const limit = GAME_CONFIG.TUTORIAL_TURN_LIMIT;
+  const stalemateAt = (turn: number): boolean => {
+   const listeners = new Map<string, (d: any) => void>(); let hint: any = null;
+   const coach = new BattleTutorialHint({ on: (name, fn) => { listeners.set(name, fn); return () => { listeners.delete(name); }; } },
+    () => {}, h => { hint = h; }, () => ({ current: 0, max: 80 }));
+   listeners.get(EVENT_NAMES.TurnPhaseChanged)!({ turn });
+   const isStalemate = hint?.key === 'battle.guide.step.stalemate';
+   coach.dispose();
+   return isStalemate;
+  };
+  assert.isFalse(stalemateAt(limit - 3), '上限-3 回合不應觸發 stalemate');
+  assert.isTrue(stalemateAt(limit - 2), '上限-2 回合（上限10時即第8回合）應觸發 stalemate');
+ });
+
  return suite;
 }

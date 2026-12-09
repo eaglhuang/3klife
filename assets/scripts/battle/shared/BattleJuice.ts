@@ -71,7 +71,12 @@ export interface AttackEase {
   windUpEase: EaseName; strikeEase: EaseName; recoverEase: EaseName;
 }
 
+/** 奧義 cut-in 結束後的「出手頓幀」（PROG-2-11xxx）：頓幀秒數夾在 min～max 之間，震動用 cameraShake 的 tier，閃白是全場白色淡出。 */
+export interface UltReleaseSpec { hitStopSec: number; minHitStopSec: number; maxHitStopSec: number; shake: ShakeTierName | null; flashSec: number; flashAlpha: number }
+
 export interface BattleJuiceConfig {
+  /** 走路起伏的窄螢幕放大（PROG-2-11073） */
+  walkBob: { narrowMaxFrameWidthPx: number; narrowScale: number };
   hitStop: {
     enabled: boolean;
     normalSec: number;
@@ -120,7 +125,7 @@ export interface BattleJuiceConfig {
    * 放招節奏（PROG-2-10317）：蓄力光環收束 → 放招瞬間閃白＋衝擊環＋頓格＋鏡頭震＋受影響單位反應 → （奧義）暗幕／衝擊波／速度線／大字。
    * 三種 profile 各自外觀；maxActive 限制同時播放的蓄力／爆發特效數（共用 BattleJuiceFx 的槽位，不新增節點）。
    */
-  cast: { enabled: boolean; maxActive: number; maxReactCells: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec };
+  cast: { enabled: boolean; maxActive: number; maxReactCells: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec; ultRelease: UltReleaseSpec };
   /** 殘影：攻擊衝刺時留在身後的速度殘影（漸隱的色塊，不複製骨架）。 */
   afterimage: { enabled: boolean; maxActive: number; count: number; sec: number; spacingPx: number; widthPx: number; heightPx: number; yOffsetPx: number; color: Rgb; alpha: number };
   floatPop: {
@@ -248,7 +253,9 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
       slam: { fontPx: 110, startScale: 2.6, popSec: 0.14, holdSec: 0.45, fadeSec: 0.25, color: [255, 226, 140], offsetYPx: -40 },
       shake: 'heavy',
     },
+    ultRelease: { hitStopSec: 0.1, minHitStopSec: 0.08, maxHitStopSec: 0.12, shake: 'light', flashSec: 0.08, flashAlpha: 0.5 },
   },
+  walkBob: { narrowMaxFrameWidthPx: 900, narrowScale: 1.45 },
   bladeTrail: { enabled: false, maxActive: 4, sec: 0.18, arcRadiusPx: 40, sweepDeg: 120, widthPx: 8, yOffsetPx: 26, color: [255, 255, 255], alpha: 0.75 },
   afterimage: { enabled: true, maxActive: 4, count: 3, sec: 0.22, spacingPx: 14, widthPx: 16, heightPx: 40, yOffsetPx: 24, color: [190, 225, 255], alpha: 0.32 },
   floatPop: { enabled: true, normalPeakMul: 0.85, heavyPeakMul: 0.7, critPeakMul: 0.65, popInMul: 0.55, normalOffsetXPx: 22, normalOffsetYPx: 30, critOffsetXPx: 44, critOffsetYPx: 46, critTiltDeg: 9, evictFadeSec: 0.16, anchorSlotCap: 5, anchorEvictFadeSec: 0.1, spreadEnabled: false, spreadStepYPx: 34, spreadStepXPx: 34, spreadMaxTries: 4, spreadMarginPx: 4 },
@@ -302,6 +309,14 @@ const castProfileSpec = (v: unknown, fb: CastProfileSpec): CastProfileSpec => {
     targetFlash: bool(r.targetFlash, fb.targetFlash), targetShakePx: num(r.targetShakePx, 0, 40, fb.targetShakePx), targetPushPx: num(r.targetPushPx, 0, 60, fb.targetPushPx),
   };
 };
+const ultReleaseSpec = (v: unknown, fb: UltReleaseSpec): UltReleaseSpec => {
+  const r = isRec(v) ? v : {};
+  const minSec = num(r.minHitStopSec, 0, 0.5, fb.minHitStopSec), maxSec = num(r.maxHitStopSec, 0, 0.5, fb.maxHitStopSec);
+  return {
+    hitStopSec: num(r.hitStopSec, 0, 0.5, fb.hitStopSec), minHitStopSec: minSec, maxHitStopSec: Math.max(minSec, maxSec),
+    shake: tierRef(r.shake, fb.shake), flashSec: num(r.flashSec, 0, 0.5, fb.flashSec), flashAlpha: num(r.flashAlpha, 0, 1, fb.flashAlpha),
+  };
+};
 const ultCastSpec = (v: unknown, fb: UltCastSpec): UltCastSpec => {
   const r = isRec(v) ? v : {};
   const d = isRec(r.dim) ? r.dim : {}, w = isRec(r.shockwave) ? r.shockwave : {}, l = isRec(r.speedLines) ? r.speedLines : {}, m = isRec(r.slam) ? r.slam : {};
@@ -336,6 +351,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const sp = isRec(src.sparks) ? src.sparks : {};
   const bp = isRec(src.burstPalette) ? src.burstPalette : {};
   const bt = isRec(src.bladeTrail) ? src.bladeTrail : {};
+  const wb = isRec(src.walkBob) ? src.walkBob : {};
   const ct = isRec(src.cast) ? src.cast : {};
   const ctp = isRec(ct.profiles) ? ct.profiles : {};
   const ai = isRec(src.afterimage) ? src.afterimage : {};
@@ -400,6 +416,11 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
       enabled: bool(ct.enabled, d.cast.enabled), maxActive: Math.round(num(ct.maxActive, 1, 16, d.cast.maxActive)), maxReactCells: Math.round(num(ct.maxReactCells, 0, 16, d.cast.maxReactCells)),
       profiles: Object.fromEntries(CAST_PROFILES.map(k => [k, castProfileSpec(ctp[k], d.cast.profiles[k])])) as Record<CastProfile, CastProfileSpec>,
       ult: ultCastSpec(ct.ult, d.cast.ult),
+      ultRelease: ultReleaseSpec(ct.ultRelease, d.cast.ultRelease),
+    },
+    walkBob: {
+      narrowMaxFrameWidthPx: num(wb.narrowMaxFrameWidthPx, 0, 4000, d.walkBob.narrowMaxFrameWidthPx),
+      narrowScale: num(wb.narrowScale, 1, 3, d.walkBob.narrowScale),
     },
     bladeTrail: {
       enabled: bool(bt.enabled, d.bladeTrail.enabled), maxActive: Math.round(num(bt.maxActive, 1, 16, d.bladeTrail.maxActive)),

@@ -16,6 +16,14 @@ export function terrainFeedbackText(grade: AptitudeGrade, terrainLabel: string):
     return FEEDBACK_GRADES.indexOf(grade) >= 0 ? `${terrainLabel} ${APTITUDE_GRADE_TEXT[grade]}` : null;
 }
 
+/**
+ * 敵方地形小標（PROG-2-10839）：名牌旁常駐顯示，只給極強（S）與極差（D）；其餘等級不顯示。
+ * 回傳要顯示的等級；不顯示回傳 null。
+ */
+export function terrainTagGradeOf(grade: AptitudeGrade): 'S' | 'D' | null {
+    return grade === 'S' || grade === 'D' ? grade : null;
+}
+
 /** 記住本場已提示過的部隊與地形；一場戰鬥一個實例 */
 export class TerrainFeedbackTracker {
     private readonly _shown = new Set<string>();

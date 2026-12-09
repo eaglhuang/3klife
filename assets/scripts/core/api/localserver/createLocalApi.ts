@@ -29,6 +29,17 @@ import { registerSkillCommands, type SkillHost } from './SkillCommands';
 import { registerAcademyHostCommands, type AcademyHost } from './AcademyHostCommands';
 import { registerSaveCommands, type LocalSaveStore } from './SaveCommands';
 import { registerWalletCommands, type WalletAuthority } from './WalletCommands';
+import { registerShopSellCommands } from './ShopSellCommands';
+import { registerMarketCommands, type MarketHost } from './MarketCommands';
+import {
+    DEFAULT_LIFE_MARKET_SELL, DEFAULT_MARKET_SELL_CONTEXT, normalizeLifeMarketSellConfig, normalizeMarketPriceConfig,
+    type LifeMarketSellConfigV1, type MarketSellContext,
+} from '../../../shared/item/LifeMarketSellRules';
+import { DEFAULT_MARKET_PRICE_CONFIG, type MarketPriceConfig } from '../../../shared/economy/MarketPriceFluctuation';
+import { registerShopCommands, type ShopAuthority } from './ShopCommands';
+import { registerCollectionCommands, type CollectionAuthority } from './CollectionCommands';
+import type { ShopConfigV1 } from '../../../shared/shop/ShopRules';
+import type { CollectionConfigV1 } from '../../../shared/collection/CollectionRules';
 
 export interface LocalApiBundle {
     api: LocalApiAdapter;
@@ -66,6 +77,22 @@ export interface LocalApiBundle {
     registerStoryEffect(kind: string, handler: StoryEffectHandler): void;
     /** 條件事實（數值、持有物、官職階位） */
     setStoryHooks(hooks: Pick<StoryPorts, 'facts'>): void;
+    /** 雜貨鋪收購表（shop.sell 查價）；讀 life-market-sell.json 後換入，缺檔走內建預設 */
+    setLifeMarketSellConfig(config: unknown): void;
+    /** 行情設定（market-price-fluctuation.json）；缺檔或結構不對走內建預設 */
+    setMarketPriceConfig(config: unknown): void;
+    /** 行情上下文：季節 index 與種子（宿主每季換季、讀檔後呼叫；未呼叫前用預設） */
+    setMarketSellContext(ctx: MarketSellContext): void;
+    /** 綁定掛單宿主（單機＝GameSession）：market.list.* 命令每次呼叫才取 */
+    setMarketHost(host: MarketHost | null): void;
+    /** 買賣商店（PROG-2-11228）：狀態存放綁定與商店設定換入 */
+    setShopAuthority(authority: ShopAuthority | null): void;
+    setShopConfig(config: ShopConfigV1): void;
+    /** 收藏／圖鑑（PROG-2-11228）：狀態存放綁定與圖鑑設定換入 */
+    setCollectionAuthority(authority: CollectionAuthority | null): void;
+    setCollectionConfig(config: CollectionConfigV1): void;
+    /** 雜貨鋪買賣成功時通知宿主（主公小事計數）；單機＝GameSession */
+    setLordDeedHook(hook: (() => void) | null): void;
 }
 
 export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptions = {}): LocalApiBundle {
@@ -91,9 +118,19 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let storyConfig: StoryConfigV1 = DEFAULT_STORY_CONFIG;
     let storyHooks: Pick<StoryPorts, 'facts'> = {};
     const storyHandlers: Record<string, StoryEffectHandler> = {};
+    let marketSell: LifeMarketSellConfigV1 = DEFAULT_LIFE_MARKET_SELL;
+    let marketCtx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT;
+    let marketPrice: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG;
+    let marketHost: MarketHost | null = null;
+    let shopAuthority: ShopAuthority | null = null;
+    let shopConfig: ShopConfigV1 = { schema: 'shop-config.v1', shops: [] };
+    let collectionAuthority: CollectionAuthority | null = null;
+    let collectionConfig: CollectionConfigV1 = { schema: 'collection-def.v1', collections: [] };
+    let lordDeedHook: (() => void) | null = null;
     registerSaveCommands(api, store);
     registerWalletCommands(api, () => wallet);
     registerItemCommands(api, () => ({ authority, wallet, config }));
+    registerShopSellCommands(api, () => ({ authority, wallet, config, sell: marketSell, marketCtx, market: marketPrice, onSold: () => lordDeedHook?.() }));
     registerRewardCommands(api, () => ({ authority: rewardAuthority, wallet, config: rewardConfig, handlers: rewardHandlers, ...rewardHooks }));
     registerSkillCommands(api, () => skillHost);
     registerStoryCommands(api, () => ({ authority: storyAuthority, config: storyConfig, handlers: storyHandlers, ...storyHooks }));
@@ -102,8 +139,16 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerChildGrowthCommands(api, () => childGrowthHost);
     registerDebugCommands(api, () => debugHost, () => wallet);
     registerAcademyHostCommands(api, () => academyHost);
+    registerMarketCommands(api, () => marketHost);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
+    registerShopCommands(api, () => ({ authority: shopAuthority, wallet, config: shopConfig }));
+    registerCollectionCommands(api, () => ({ authority: collectionAuthority, config: collectionConfig }));
     return {
+        setShopAuthority: (next) => { shopAuthority = next; },
+        setShopConfig: (next) => { shopConfig = next; },
+        setCollectionAuthority: (next) => { collectionAuthority = next; },
+        setCollectionConfig: (next) => { collectionConfig = next; },
+        setLordDeedHook: (next) => { lordDeedHook = next; },
         api,
         setWallet: (next) => { wallet = next; },
         setDebugHost: (next) => { debugHost = next; },
@@ -126,5 +171,9 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         setQuestConfig: (next) => { questConfig = next; },
         registerQuestKind: (adapterDef) => { questKinds[adapterDef.taskKind] = adapterDef; },
         setQuestHooks: (hooks) => { questHooks = hooks; },
+        setLifeMarketSellConfig: (next) => { marketSell = normalizeLifeMarketSellConfig(next); },
+        setMarketPriceConfig: (next) => { marketPrice = normalizeMarketPriceConfig(next); },
+        setMarketSellContext: (next) => { marketCtx = { seasonIndex: next.seasonIndex, seed: next.seed }; },
+        setMarketHost: (next) => { marketHost = next; },
     };
 }

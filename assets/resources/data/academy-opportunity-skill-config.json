@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "_note": "提案數值，PM 暫定 12/07，待 PM 確認。學府機遇習得：季事件的某些選項可直接讓孩子習得一個技能（不花學識點）；每季最多 maxPerSeason 次；候選只抽非奧義且尚未學會者，依稀有度權重加權。",
+  "maxPerSeason": 1,
+  "candidateWeight": {
+    "common": 5,
+    "rare": 3,
+    "epic": 1
+  },
+  "_rarityNote": "候選稀有度由學府檔位對照（academy-tactic-tiers.json 的 tiers 值）映射；不用戰法庫 rarityAccess。",
+  "rarityByTier": {
+    "small": "common",
+    "medium": "rare",
+    "large": "epic"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "life-market-sell.v1",
+  "_comment": "雜貨鋪收購價（生活經濟循環第一刀，PROG-2-10823）。庫房裡的成品賣給雜貨鋪換銀兩；只有這張表列出的物品收得進來。數值 PM 暫定（provisional），由 shop.sell 在權威端查表，客戶端不送價格。",
+  "currency": "silver",
+  "provisional": true,
+  "prices": [
+    { "itemId": "ITEM_SHOP_STEEL_BLADE", "silver": 24 },
+    { "itemId": "ITEM_SHOP_SILK_BOLT", "silver": 20 },
+    { "itemId": "ITEM_SHOP_SNACK_BOX", "silver": 14 },
+    { "itemId": "ITEM_SHOP_RARE_BOOK", "silver": 30 },
+    { "itemId": "ITEM_SHOP_TEA_LEAF", "silver": 18 },
+    { "itemId": "ITEM_SHOP_BASKET", "silver": 12 }
+  ]
+}

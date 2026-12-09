@@ -107,9 +107,9 @@ export const TACTIC_VFX_SKILL_GROUP: Readonly<Record<string, TacticVfxExtraGroup
     // 突刺
     'zhao-yun-pierce': 'pierce', 'insp-lance-thrust': 'pierce', 'insp-dragon-gall': 'pierce', 'tally-defense-pierce': 'pierce',
     // 衝鋒
-    'generic-all-out-charge': 'charge', 'tally-charge': 'charge', 'wei-yan-ziwu-raid': 'charge',
-    // 箭雨／毒
-    'tally-hundred-steps': 'volley', 'tally-poison-arrow': 'poison',
+    'generic-all-out-charge': 'charge', 'tally-charge': 'charge', 'wei-yan-ziwu-raid': 'charge', 'tally-zhi-ti': 'charge', 'tally-shen-wei': 'charge',
+    // 箭雨／毒（都督符燃燒沿用毒的 dot 管線，視覺暫歸毒系，火系色待美術）
+    'tally-hundred-steps': 'volley', 'tally-poison-arrow': 'poison', 'tally-gong-jia': 'volley', 'tally-du-du-fu': 'poison',
     // 雷
     'cao-cao-tactics': 'thunder', 'tally-wei-zhen-hua-xia': 'smite',
     // 冰（緩速）

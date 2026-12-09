@@ -1,6 +1,11 @@
 {
   "provisional": true,
-  "note": "季末發薪參數（PROG-2-10633）。欠薪扣忠誠、送禮回復忠誠；12/03 PM 裁決：季末欠薪扣少量忠誠，可用送禮或補發安撫。所有數值暫定，待 PM 裁決。",
+  "note": "季末發薪參數（PROG-2-10633，PROG-2-10651 改走府庫）。薪水扣府庫黃金與軍糧，轉蛋金不動；商業稅每季入府庫。12/03 PM 裁決：欠薪扣少量忠誠，可送禮或補發安撫；忠誠 ≤ 門檻且仍欠薪先警告一季，之後每季依機率下野。所有數值暫定，待 PM 裁決。",
   "unpaidLoyaltyPenalty": 2,
-  "reliefGiftLoyalty": 3
+  "reliefGiftLoyalty": 3,
+  "grainPerRank": 4,
+  "commerceTaxPercent": 105,
+  "startingSeasons": 4,
+  "departLoyaltyThreshold": 20,
+  "departChancePercent": 30
 }

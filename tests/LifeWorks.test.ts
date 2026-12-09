@@ -32,7 +32,7 @@ export function createLifeWorksSuite(): TestSuite {
     const suite = new TestSuite('LifeWorks (QLIFE-05 第一批)');
 
     suite.test('TC-LW-01 技能目錄：分類、標籤 2～3 個且在標籤表、legacy 不重複經驗欄位', () => {
-        assert.equals(50, DEFAULT_LIFE_CATALOG.skills.length);
+        assert.equals(52, DEFAULT_LIFE_CATALOG.skills.length);
         assert.equals(8, DEFAULT_LIFE_CATALOG.categories.length);
         assert.equals(6, cat.byBatch(1).length);
         assert.equals(14, cat.byBatch(2).length);
@@ -52,7 +52,7 @@ export function createLifeWorksSuite(): TestSuite {
         c.skills.push({
             id: 'tea_making', legacy: false, batch: 3, category: 'food', tags: ['patience', 'caring'], shortName: '製茶的', gain: { patience: 2 },
             quirks: [{ id: 'q', textKey: 'k', text: '嗅茶葉' }], nameKey: 'life.skill.tea_making', name: '製茶', scenes: ['out_field'], festivals: [],
-            statWeights: { pol: 1 }, factorKey: 'life_tea_making', factorNameKey: 'x', factorEffect: { life: {}, combat: {} },
+            statWeights: { pol: 1 }, factorKey: 'life_tea_making', factorNameKey: 'x', factorEffect: { life: {}, combat: {} }, levelExp: [30, 120, 360, 900, 2000], baseExp: 4, hobbyMul: 1.5, energyMul: { fresh: 1, ok: 1, tired: 0.5, exhausted: 0 },
         });
         validateLifeSkillCatalog(c, buildDefaultCatalogContext());
         assert.equals('製茶的', new LifeSkillCatalog(c).shortName('tea_making'));

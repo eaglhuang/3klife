@@ -1,5 +1,7 @@
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
+import { battleTr } from './BattleTr';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
 
 /**
@@ -26,17 +28,22 @@ import { BattleSceneContext } from './BattleUIBridge';
 import { BattleUIBridge } from './BattleUIBridge';
 import { DuelChallengeFallback } from './DuelChallengeFallback';
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
-import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
-import { setEnemyTurnPlayback } from './BattleTimeScale';
+import { BATTLE_TURN_FLOW_TIMING, enemyDrainMaxPollAttempts } from './BattlePresentationTiming';
+import { battleTimeScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 import { duelLogType } from '../../core/systems/DailyNewsEngine';
 import type { BattleResult } from '../BattleTypes';
 import { shouldAutoEndTurn } from '../../core/systems/AutoPlay';
-import { endTurnNeedsDeploy } from '../shared/EndTurnDeployGate';
+import { AutoPauseGate, isAutoPauseDanger, type AutoPauseSnapshot } from '../../core/systems/AutoPauseMoments';
+import { loadAutoPausePref } from '../../core/systems/BattleSettingsView';
+import { openAutoPausePrompt } from './AutoPausePrompt';
+import { endTurnNeedsDeploy, needDeployHintVisible } from '../shared/EndTurnDeployGate';
 import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../shared/AutoEndTurnHint';
 
 export class TurnFlowManager {
   private _advanceTurnGeneration = 0;
+  /** 敵方回合佇列等待放寬時，安全解鎖可順延的遊戲秒數（PROG-2-11104） */
+  private _drainGraceSec = 0;
   /**
    * 我方回合已結算、敵方回合還沒收尾。回合推進被中途放掉（安全解鎖、單挑收尾）時要靠它把敵方回合補完，
    * 否則戰鬥流程永遠停在「結算中」，結束回合鍵再也按不動（PROG-2-9350）。
@@ -52,6 +59,11 @@ export class TurnFlowManager {
   private _autoEndPending = false;
   /** 部署額度用完觸發的自動結束回合正在推進，到 finalizeAdvance 才解鎖（PROG-2-10557） */
   private _autoEndAdvancing = false;
+  /** 「請先部署」常駐提示目前是否顯示；只在狀態改變時寫一行戰報（PROG-2-10812） */
+  private _needDeployHintShown = false;
+  /** 自動代打關鍵時刻暫停（PROG-2-11158）：偵測器與目前開著的提示窗關閉函式 */
+  private readonly _autoPauseGate = new AutoPauseGate();
+  private _autoPauseClose: (() => void) | null = null;
 
   constructor(
     private readonly ctx: BattleSceneContext,
@@ -64,12 +76,22 @@ export class TurnFlowManager {
 
   public onEndTurn(): void {
     const c = this.ctx;
-    if (!c.ctrl || c.isAdvancingTurn || c.isDuelPanelActive) return;
+    if (!c.ctrl || c.isDuelPanelActive) return;
+    // 敵方回合行動中：鈕已灰化，點擊仍要有回饋（PROG-2-11120）
+    if (c.isAdvancingTurn) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.enemy_acting'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
     // 部署額度用完、自動結束回合排程中：手動點擊一律擋下，由自動流程推進一次就好（PROG-2-10557）
-    if (this._autoEndPending) return;
+    if (this._autoEndPending) {
+      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.auto_ending_now'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
+    // 暫停提示開著時不推進（部署後排好的自動結束回合可能這時到期）
+    if (this._autoPauseClose) return;
     c.skillTargetingFlow?.cancelPendingSkillTargeting(false);
     if (c.ctrl.isWaitingDuelPlacement) {
-      c.deployRuntime?.showToast('請先完成武將出陣', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      c.deployRuntime?.showToast(battleTr('battle.toast.need_general_first', '請先完成武將出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
       return;
     }
     if (!c.ctrl.canAdvanceBattleTurn()) return;
@@ -78,11 +100,17 @@ export class TurnFlowManager {
     const units = c.ctrl.state?.units;
     if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
       c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3, { placement: 'center' });
+      // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
+      c.battleScenePanel?.flashTroopCards?.();
+      // 被擋下也要同步常駐提示：開局或全滅時提示應已顯示，這裡兜底不漏
+      this._syncNeedDeployHint();
       return;
     }
 
     c.battleLogPanel?.append('執行回合推進');
     c.isAdvancingTurn = true;
+    this._syncEndTurnLock();
+    this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
     this.bridge.refreshBattleViews();
     const gen = ++this._advanceTurnGeneration;
@@ -90,6 +118,7 @@ export class TurnFlowManager {
     // 不然演出一結束時限就到期，後面的敵方回合整段被跳過（PROG-2-9350）
     let duelSeen = false;
     let presentationWaitedSec = 0;
+    this._drainGraceSec = 0;
     const checkAdvanceSafety = (): void => {
       if (c.isAdvancingTurn && this._advanceTurnGeneration === gen) {
         // 奧義 cut-in 與單挑同理：演出不算在安全時限內，演出結束後重新給一段完整時限（PROG-2-9352）
@@ -106,6 +135,13 @@ export class TurnFlowManager {
           duelSeen = true; this.scene.scheduleOnce(checkAdvanceSafety, 1); return;
         }
         if (duelSeen) { duelSeen = false; this.scene.scheduleOnce(checkAdvanceSafety, BATTLE_TURN_FLOW_TIMING.advanceSafetyUnlockSec); return; }
+        // 敵方回合演出還在播（佇列等待已放寬）：安全解鎖順延一次，順延秒數受佇列等待硬上限限制（PROG-2-11104）
+        if (c.isDrainingCombatVisual && this._drainGraceSec > 0) {
+          const graceSec = this._drainGraceSec;
+          this._drainGraceSec = 0;
+          this.scene.scheduleOnce(checkAdvanceSafety, graceSec);
+          return;
+        }
         UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] isAdvancingTurn safety-reset（超時 20s），強制解鎖');
         this.finalizeAdvance();
       }
@@ -177,6 +213,9 @@ export class TurnFlowManager {
     this.bridge.playTurnBanner(Faction.Player);
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
     this.bridge.refreshBattleViews();
+    this._syncNeedDeployHint();
+    // 手動回合也記錄「狀況已解除」，之後再發生才會再問
+    if (loadAutoPausePref()) this._autoPauseGate.rearm(this._autoPauseSnapshot());
     this.scheduleAutoPlayEndTurn();
   }
 
@@ -186,7 +225,7 @@ export class TurnFlowManager {
    * 單挑面板或等待出陣時不硬推，延後再試；自動代打關閉或戰鬥結束就停止。
    */
   public scheduleAutoPlayEndTurn(): void {
-    if (this._autoEndTurnScheduled || !this.bridge.isAutoPlayActive) return;
+    if (this._autoEndTurnScheduled || this._autoPauseClose || !this.bridge.isAutoPlayActive) return;
     this._autoEndTurnScheduled = true;
     this.scene.scheduleOnce(() => {
       this._autoEndTurnScheduled = false;
@@ -203,14 +242,113 @@ export class TurnFlowManager {
         waitingDuelPlacement: c.ctrl.isWaitingDuelPlacement,
         duelPanelActive: c.isDuelPanelActive,
       })) { this.scheduleAutoPlayEndTurn(); return; }
-      this.onEndTurn();
-      // onEndTurn 有幾種靜默早退（流程不在可下指令狀態等）；早退後沒有 finalizeAdvance 會再排，
-      // 自動代打就斷線、只能手動一直按結束回合（PROG-2-9712）。沒進入推進就記下原因並再排一次
-      if (!c.isAdvancingTurn && this.bridge.isAutoPlayActive && !c.ctrl.state.battleEndAnnounced) {
-        UCUFLogger.warn(LogCategory.BATTLE, `[TurnFlowManager] 自動代打結束回合未生效（canAdvance=${c.ctrl.canAdvanceBattleTurn()} waitingDuel=${c.ctrl.isWaitingDuelPlacement} duelPanel=${c.isDuelPanelActive}），稍後重試`);
-        this.scheduleAutoPlayEndTurn();
-      }
+      if (this._pauseForKeyMoment()) return;
+      this._autoPlayEndTurnNow();
     }, BATTLE_TURN_FLOW_TIMING.autoPlayEndTurnDelaySec);
+  }
+
+  private _autoPlayEndTurnNow(): void {
+    const c = this.ctx;
+    if (!c.ctrl) return;
+    this.onEndTurn();
+    // onEndTurn 有幾種靜默早退（流程不在可下指令狀態等）；早退後沒有 finalizeAdvance 會再排，
+    // 自動代打就斷線、只能手動一直按結束回合（PROG-2-9712）。沒進入推進就記下原因並再排一次
+    if (!c.isAdvancingTurn && this.bridge.isAutoPlayActive && !c.ctrl.state.battleEndAnnounced) {
+      UCUFLogger.warn(LogCategory.BATTLE, `[TurnFlowManager] 自動代打結束回合未生效（canAdvance=${c.ctrl.canAdvanceBattleTurn()} waitingDuel=${c.ctrl.isWaitingDuelPlacement} duelPanel=${c.isDuelPanelActive}），稍後重試`);
+      this.scheduleAutoPlayEndTurn();
+    }
+  }
+
+  // ── 自動代打關鍵時刻暫停（PROG-2-11158） ──────────────────────────────────
+
+  private _autoPauseSnapshot(): AutoPauseSnapshot {
+    const ctrl = this.ctx.ctrl;
+    if (!ctrl) return { ultimateReady: false, danger: false };
+    const state = ctrl.state;
+    const general = state.playerGeneral;
+    const enemyDepths: number[] = [];
+    state.units.forEach(u => { if (u.faction === Faction.Enemy && u.currentHp > 0) enemyDepths.push(u.depth); });
+    return {
+      ultimateReady: !!general && !general.isDead() && general.canUseSkill() && ctrl.canUsePlayerSkills(),
+      danger: isAutoPauseDanger({ enemyDepths, fortressHp: state.playerFortressHp, fortressMaxHp: state.playerFortressMaxHp }),
+    };
+  }
+
+  /** 開關打開且遇到奧義蓄滿或危急時停下來問；回傳 true 表示已暫停，由提示窗按鈕接續 */
+  private _pauseForKeyMoment(): boolean {
+    if (!loadAutoPausePref()) return false;
+    try {
+      const kind = this._autoPauseGate.next(this._autoPauseSnapshot());
+      if (!kind) return false;
+      const ultimate = kind === 'ultimate';
+      return this._openAutoPause(
+        ultimate ? battleTr('battle.autopause.ultimate.title', '奧義蓄滿了') : battleTr('battle.autopause.danger.title', '戰線危急'),
+        ultimate ? battleTr('battle.autopause.ultimate.hint', '要自己挑出手時機嗎？') : battleTr('battle.autopause.danger.hint', '敵軍逼近我方本陣！'),
+        () => this._autoPlayEndTurnNow(),
+        () => this._syncNeedDeployHint(),
+      );
+    } catch (error) {
+      UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 自動代打暫停判斷失敗，照常繼續', error);
+      return false;
+    }
+  }
+
+  /**
+   * 開暫停提示。「繼續自動」走 onContinue；「我來指揮」先交還指揮權再走 onTakeOver。
+   * 戰鬥結束或自動代打被別處關掉時提示自動收掉，不會卡住流程。開窗失敗回 false，呼叫端照原流程走。
+   */
+  private _openAutoPause(title: string, hint: string, onContinue: () => void, onTakeOver: () => void): boolean {
+    let close: () => void;
+    const settle = (next: () => void): void => { this._autoPauseClose = null; next(); };
+    try {
+      close = openAutoPausePrompt(this._uiHost(), {
+        title,
+        hint,
+        continueText: battleTr('battle.autopause.continue', '繼續自動'),
+        takeOverText: battleTr('battle.autopause.takeover', '我來指揮'),
+        onContinue: () => settle(onContinue),
+        onTakeOver: () => settle(() => { this.bridge.takeOverFromAutoPlay(); onTakeOver(); }),
+      });
+    } catch (error) {
+      UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 自動代打暫停提示建立失敗，照常繼續', error);
+      return false;
+    }
+    this._autoPauseClose = close;
+    const watch = (): void => {
+      if (this._autoPauseClose !== close || !this.scene.isValid) return;
+      if (this.bridge.isAutoPlayActive && !this.ctx.ctrl?.state.battleEndAnnounced) { this.scene.scheduleOnce(watch, 0.5); return; }
+      close();
+      // 自動代打被關掉但戰鬥未結束：照「我來指揮」收尾（例如叫陣仍要讓玩家選）
+      settle(this.ctx.ctrl?.state.battleEndAnnounced ? () => { this.ctx.isDuelPanelActive = false; this._duelDecisionPending = false; } : onTakeOver);
+    };
+    this.scene.scheduleOnce(watch, 0.5);
+    return true;
+  }
+
+  /** 新一場戰鬥開打（含重打）：收掉殘留提示、次數歸零 */
+  public resetAutoPause(): void {
+    this._autoPauseClose?.();
+    this._autoPauseClose = null;
+    this._autoPauseGate.reset();
+  }
+
+  /** 敵方叫陣且自動代打中：開關打開時先問要不要自己決定；回傳 true 表示已暫停 */
+  private _pauseForDuelChallenge(): boolean {
+    const c = this.ctx;
+    if (!this.bridge.isAutoPlayActive || !loadAutoPausePref()) return false;
+    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? '敵將';
+    // 與單挑彈窗同樣視為「等人決定」：回合推進停在原地，也不計入演出卡死時限
+    const resume = (): void => { c.isDuelPanelActive = false; this._duelDecisionPending = false; this._showDuelChallengePanel(); };
+    c.isDuelPanelActive = true;
+    this._duelDecisionPending = true;
+    const opened = this._openAutoPause(
+      battleTr('battle.autopause.duel.title', '敵將叫陣'),
+      battleTr('battle.autopause.duel.hint', '{0}前來單挑，要自己決定嗎？', enemyName),
+      resume,
+      resume,
+    );
+    if (!opened) { c.isDuelPanelActive = false; this._duelDecisionPending = false; }
+    return opened;
   }
 
   /** 自動代打代為放置等待出陣的主將（PROG-2-9712）：委任選路挑出兵口；沒有空格就取消出陣 */
@@ -220,7 +358,7 @@ export class TurnFlowManager {
     const lane = ctrl.pickDelegateLane();
     const unit = lane >= 0 ? ctrl.placeGeneralOnBoard(lane, 0) : null;
     if (unit) {
-      this.ctx.battleLogPanel?.append(`自動代打：我方武將出陣至 ${battleCellLabel(lane, 0)}`);
+      this.ctx.battleLogPanel?.append(battleTr('battle.log.auto_sortie', '自動代打：我方武將出陣至 {0}', battleCellLabel(lane, 0, battleTr)));
       this.bridge.refreshBattleViews();
       this.ctx.unitRenderer?.playDeploy(unit);
       return;
@@ -248,20 +386,29 @@ export class TurnFlowManager {
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, `[TurnFlowManager] ${label}失敗，略過並繼續回合流程`, error); }
   }
 
-  private pollCombatDrain(attempts: number, onDone: () => void): void {
+  private pollCombatDrain(attempts: number, onDone: () => void, budget?: number): void {
     const c = this.ctx;
     if (c.isDuelPanelActive || c.isUltCutinActive) {
-      this.scene.scheduleOnce(() => this.pollCombatDrain(attempts, onDone), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
+      this.scene.scheduleOnce(() => this.pollCombatDrain(attempts, onDone, budget), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
       return;
     }
 
-    const maxAttempts = BATTLE_TURN_FLOW_TIMING.combatDrainMaxPollAttempts;
+    const maxAttempts = budget ?? this.drainPollBudget();
     if (!c.isDrainingCombatVisual || attempts >= maxAttempts) {
       onDone();
       return;
     }
 
-    this.scene.scheduleOnce(() => this.pollCombatDrain(attempts + 1, onDone), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
+    this.scene.scheduleOnce(() => this.pollCombatDrain(attempts + 1, onDone, maxAttempts), BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec);
+  }
+
+  /** 這次佇列等待的輪詢上限：只有敵方回合依排隊數放寬（PROG-2-11104），我方回合維持原值 */
+  private drainPollBudget(): number {
+    if (!isEnemyTurnPlaybackActive()) return BATTLE_TURN_FLOW_TIMING.combatDrainMaxPollAttempts;
+    const pending = this.ctx.combatVisualQueue?.length ?? 0;
+    const budget = enemyDrainMaxPollAttempts(pending, battleTimeScale() * ENEMY_TURN_PLAYBACK_SCALE);
+    if (pending > 0) this._drainGraceSec = budget * BATTLE_TURN_FLOW_TIMING.combatDrainPollIntervalSec;
+    return budget;
   }
 
   /**
@@ -272,15 +419,16 @@ export class TurnFlowManager {
    */
   public onPlayerDeployed(): void {
     const c = this.ctx;
+    this._syncNeedDeployHint();
     const progress = c.ctrl?.getPlayerDeployProgress?.() ?? null;
     const reached = progress?.reached === true;
     const delegate = c.ctrl?.isDelegateEnabled?.() === true;
     const showAutoHint = shouldShowAutoEndTurnHint(reached, delegate);
     const text = !progress
-      ? '部署完成，可繼續部署或按結束回合'
+      ? battleTr('battle.hud.deploy_done', '部署完成，可繼續部署或按結束回合')
       : reached
         ? ''
-        : `已部署 ${progress.used}/${progress.limit}，可繼續部署或按結束回合`;
+        : battleTr('battle.hud.deploy_progress', '已部署 {0}/{1}，可繼續部署或按結束回合', progress.used, progress.limit);
     if (showAutoHint) {
       // 兵力用完：置中提示一句即將自動結束回合（走 i18n），並鎖住結束回合鈕直到推進收尾
       c.deployRuntime?.showToast(services().i18n.t(AUTO_END_TURN_HINT_KEY), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: 'center', transient: true });
@@ -308,21 +456,56 @@ export class TurnFlowManager {
     }, delay);
   }
 
+  /** 戰鬥開場進入規劃階段時同步一次常駐提示（開局場上無我方單位也要顯示）（PROG-2-10812） */
+  public onPlanningStart(): void {
+    this._syncNeedDeployHint();
+  }
+
+  /**
+   * 我方全滅的規劃階段顯示常駐「請先部署」提示（靠近兵種卡），部署後收起（PROG-2-10812）。
+   * 只改提示與戰報，不改 endTurnNeedsDeploy 的門檻；狀態沒變就不重畫、不重寫戰報。
+   */
+  private _syncNeedDeployHint(): void {
+    const c = this.ctx;
+    const ctrl = c.ctrl;
+    if (!ctrl) return;
+    const units = ctrl.state?.units;
+    const visible = needDeployHintVisible(units ? units.values() : [], Faction.Player, {
+      autoPlay: this.bridge.isAutoPlayActive,
+      battleEnded: ctrl.state?.battleEndAnnounced === true,
+      advancing: c.isAdvancingTurn,
+    });
+    if (visible === this._needDeployHintShown) return;
+    this._needDeployHintShown = visible;
+    c.deployRuntime?.setNeedDeployHintVisible?.(visible);
+    if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));
+  }
+
+  /** 結束回合前是否還有可做的事，決定第一次按下是否要二次確認（PROG-2-10878） */
+  public hasPendingPlayerActions(): boolean {
+    return this.ctx.ctrl?.hasPendingPlayerActions() ?? false;
+  }
+
   /** 結束回合鈕灰化／恢復（PROG-2-10557）；灰化沿用既有按鈕禁用樣式，點擊另由 onEndTurn 擋下 */
   private _syncEndTurnLock(): void {
-    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({ autoEndPending: this._autoEndPending, autoAdvancing: this._autoEndAdvancing }));
+    this.ctx.battleScenePanel?.setEndTurnLocked?.(isEndTurnLocked({
+      autoEndPending: this._autoEndPending,
+      autoAdvancing: this._autoEndAdvancing,
+      // 委任開啟維持原行為：敵方行動中不灰化（點擊仍有提示），與 PROG-2-10557 的委任契約一致
+      advancing: this.ctx.isAdvancingTurn && this.ctx.ctrl?.isDelegateEnabled?.() !== true,
+    }));
   }
 
   public onTactics(): void {
     const general = this.ctx.pg;
     if (!general) {
-      this.ctx.deployRuntime?.showToast('尚未載入我方主將戰法', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_not_loaded', '尚未載入我方主將戰法'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
       return;
     }
 
     const descriptor = this.ctx.ctrl?.getPlayerSeedTacticDescriptor();
     if (!descriptor || !this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
-      this.ctx.deployRuntime?.showToast('計謀點不足或尚未配置戰法');
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_no_tp', '計謀點不足或尚未配置戰法'));
       return;
     }
     this.ctx.skillTargetingFlow?.beginPlayerSkillFlow(descriptor.skillId, SkillSourceType.SeedTactic, services().i18n.t('ui.battle.skill.source_tactic'));
@@ -336,23 +519,25 @@ export class TurnFlowManager {
     const result = c.ctrl.startGeneralDuel();
     switch (result) {
       case 'ok':
-        c.deployRuntime?.showToast('請點擊棋盤上的空格放置武將');
-        c.battleLogPanel?.append('武將準備出陣，等待選擇位置...');
+        c.deployRuntime?.showToast(battleTr('battle.toast.pick_cell', '請點擊棋盤上的空格放置武將'));
+        c.battleLogPanel?.append(battleTr('battle.log.waiting_cell', '武將準備出陣，等待選擇位置...'));
+        // 立刻同步常駐提示與綠格脈動（PROG-2-10777）
+        this.bridge.refreshBattleViews();
         break;
       case 'already-deployed':
-        c.deployRuntime?.showToast('武將已在戰場上！');
+        c.deployRuntime?.showToast(battleTr('battle.toast.general_on_field', '武將已在戰場上！'));
         break;
       case 'front-blocked':
-        c.deployRuntime?.showToast('前排沒有空格，武將無法出陣！');
+        c.deployRuntime?.showToast(battleTr('battle.toast.front_full', '前排沒有空格，武將無法出陣！'));
         break;
       case 'general-dead':
-        c.deployRuntime?.showToast('武將已陣亡，無法出陣！');
+        c.deployRuntime?.showToast(battleTr('battle.toast.general_dead', '武將已陣亡，無法出陣！'));
         break;
       case 'battle-locked':
-        c.deployRuntime?.showToast('目前流程尚未允許出陣', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+        c.deployRuntime?.showToast(battleTr('battle.toast.flow_blocked', '目前流程尚未允許出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
         break;
       case 'battle-ended':
-        c.deployRuntime?.showToast('戰鬥已結束，無法出陣！', BATTLE_TURN_FLOW_TIMING.shortToastSec);
+        c.deployRuntime?.showToast(battleTr('battle.toast.battle_ended', '戰鬥已結束，無法出陣！'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
         break;
     }
   }
@@ -389,15 +574,16 @@ export class TurnFlowManager {
     if (c.ctrl?.isWaitingDuelPlacement) {
       if (cell.depth < 0 || cell.depth >= GAME_CONFIG.GRID_DEPTH) return;
       // Q4=A（使用者 11/22 裁決）：主將只能從出兵口（depth 0）衝出，不可直接空降到前排
-      if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast('主將只能從出兵口出陣', 1.2); return; }
+      if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast(battleTr('battle.toast.sortie_only_gate', '主將只能從出兵口出陣'), 1.2); return; }
       const stateCell = c.ctrl.state.getCell(cell.lane, cell.depth);
-      if (stateCell?.occupantId) { c.deployRuntime?.showToast('無法在後方部署', 1.2); return; }
+      if (stateCell?.occupantId) { c.deployRuntime?.showToast(battleTr('battle.toast.back_row_blocked', '無法在後方部署'), 1.2); return; }
       const unit = c.ctrl.placeGeneralOnBoard(cell.lane, cell.depth);
       if (unit) {
-        c.deployRuntime?.showToast('武將出陣！全軍攻擊力加倍！');
-        c.battleLogPanel?.append(`我方武將出陣至 ${battleCellLabel(cell.lane, cell.depth)}`);
+        c.deployRuntime?.showToast(battleTr('battle.toast.general_sortie_bonus', '武將出陣！全軍攻擊力加倍！'));
+        c.battleLogPanel?.append(battleTr('battle.log.sortie_at', '我方武將出陣至 {0}', battleCellLabel(cell.lane, cell.depth, battleTr)));
         this.bridge.refreshBattleViews();
         c.unitRenderer?.playDeploy(unit);
+        this._syncNeedDeployHint();
       }
       return;
     }
@@ -454,16 +640,16 @@ export class TurnFlowManager {
     let challengerFaction: Faction | null = null;
     if (c.ctrl.isGeneralFacingEnemyGeneral(Faction.Player)) {
       challengerFaction = Faction.Player;
-      c.battleLogPanel?.append('我方武將已推進到敵將面前，發起單挑邀請！');
+      c.battleLogPanel?.append(battleTr('battle.duel.log.player_challenges', '我方武將已推進到敵將面前，發起單挑邀請！'));
     } else if (c.ctrl.isGeneralFacingEnemyGeneral(Faction.Enemy) && c.ctrl.shouldEnemyInitiateDuel()) {
       // E-7（PROG-2-1470）：HARD 以上敵將局勢不利時先不發起，之後回合再判斷
       challengerFaction = Faction.Enemy;
-      c.battleLogPanel?.append('敵方武將已推進到我將面前，發起單挑邀請！');
+      c.battleLogPanel?.append(battleTr('battle.duel.log.enemy_challenges', '敵方武將已推進到我將面前，發起單挑邀請！'));
     }
     if (challengerFaction === null) return;
 
     if (challengerFaction === Faction.Enemy) {
-      this._showDuelChallengePanel();
+      if (!this._pauseForDuelChallenge()) this._showDuelChallengePanel();
     } else {
       this._resolveEnemyDuelDecision(challengerFaction);
     }
@@ -473,19 +659,23 @@ export class TurnFlowManager {
     const c = this.ctx;
     if (!c.ctrl) return;
     const state = c.ctrl.state;
-    const playerGeneralName = state.playerGeneral?.name ?? '我方武將';
-    const enemyGeneralName  = state.enemyGeneral?.name  ?? '敵方武將';
-    const decision = c.ctrl.evaluateDuelAcceptance(Faction.Enemy);
-    const playerScore = 1.0 - decision.score;
+    const playerGeneralName = state.playerGeneral?.name ?? battleTr('battle.duel.name.player_general', '我方武將');
+    const enemyGeneralName  = state.enemyGeneral?.name  ?? battleTr('battle.duel.name.enemy_general', '敵方武將');
+    // 畫面勝算與自動代打共用同一個雙方對稱估計
+    const playerScore = c.ctrl.estimateDuelOdds(Faction.Player);
     c.isDuelPanelActive = true;
 
-    // 自動代打中不等玩家點選（PROG-2-9712）：照單挑評估代為接受或拒絕，停一下讓玩家看到發生了什麼
+    // 自動代打中不等玩家點選（PROG-2-9712）：照畫面同一個勝算代為接受或拒絕，停一下讓玩家看到發生了什麼
     if (this.bridge.isAutoPlayActive) {
-      const line = `自動代打：${decision.accepted ? '接受' : '拒絕'}${enemyGeneralName}的單挑`;
+      const accepted = shouldAutoAcceptDuel(playerScore);
+      UCUFLogger.info(LogCategory.BATTLE, `[TurnFlowManager] 自動代打單挑判斷：勝算 ${Math.round(playerScore * 100)}% → ${accepted ? '接受' : '拒絕'}`);
+      const line = accepted
+        ? battleTr('battle.duel.log.auto_accept', '自動代打：接受{0}的單挑', enemyGeneralName)
+        : battleTr('battle.duel.log.auto_reject', '自動代打：拒絕{0}的單挑', enemyGeneralName);
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
-      this.scene.scheduleOnce(() => { void this._onPlayerDuelDecision(decision.accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+      this.scene.scheduleOnce(() => { void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       return;
     }
 
@@ -510,12 +700,16 @@ export class TurnFlowManager {
   /** 取得或建立後備單挑彈窗；掛在 Canvas 之下（找不到 Canvas 則掛在 BattleScene 節點下） */
   private _getOrCreateDuelFallback(): IDuelChallengeLike {
     if (this._duelFallback && this._duelFallback.node.isValid) return this._duelFallback;
-    let host: Node = this.scene.node;
-    for (let n: Node | null = this.scene.node; n; n = n.parent) {
-      if (n.getComponent('cc.Canvas')) { host = n; break; }
-    }
-    this._duelFallback = new DuelChallengeFallback(host);
+    this._duelFallback = new DuelChallengeFallback(this._uiHost());
     return this._duelFallback;
+  }
+
+  /** 彈窗掛載點：最近的 Canvas，找不到就用 BattleScene 節點 */
+  private _uiHost(): Node {
+    for (let n: Node | null = this.scene.node; n; n = n.parent) {
+      if (n.getComponent('cc.Canvas')) return n;
+    }
+    return this.scene.node;
   }
 
   private async _onPlayerDuelDecision(accepted: boolean): Promise<void> {
@@ -529,7 +723,8 @@ export class TurnFlowManager {
       c.isDuelPanelActive = false; return;
     }
     if (!this.scene.isValid) return;
-    this._showDuelResultToast(duelResult, accepted, Faction.Enemy);
+    // 敵將發起、我方防守：拒絕懲罰套在我方（defenderFaction = Player）
+    this._showDuelResultToast(duelResult, accepted, Faction.Player);
     // 只放掉單挑鎖：回合推進還在等單挑結束，接著會自己做敵方回合收尾並解鎖。
     // 以前在這裡直接解鎖，敵方回合收尾被跳過，流程卡在「結算中」（PROG-2-9350）
     c.isDuelPanelActive = false;
@@ -544,19 +739,20 @@ export class TurnFlowManager {
     const c = this.ctx;
     if (!c.ctrl) return;
     const decision = c.ctrl.evaluateDuelAcceptance(challengerFaction);
-    const defenderName = decision.defenderFaction === Faction.Player ? '我將' : '敵將';
-    c.battleLogPanel?.append(
-      `${defenderName} 單挑評估分數：${decision.score.toFixed(2)}（${decision.accepted ? '接受' : '拒絕'}）`
-    );
+    const ourName = battleTr('battle.duel.name.ours', '我將');
+    const theirName = battleTr('battle.duel.name.theirs', '敵將');
+    const defenderName = decision.defenderFaction === Faction.Player ? ourName : theirName;
+    const verdict = decision.accepted ? battleTr('battle.duel.verdict.accept', '接受') : battleTr('battle.duel.verdict.reject', '拒絕');
+    c.battleLogPanel?.append(battleTr('battle.duel.log.score', '{0} 單挑評估分數：{1}（{2}）', defenderName, decision.score.toFixed(2), verdict));
     if (decision.accepted) {
       c.isDuelPanelActive = true;
       // 發起要有畫面：先報出雙方主將名字，再開始交鋒（PROG-2-9335）
       const state = c.ctrl.state;
-      const playerName = state?.playerGeneral?.name ?? '我將';
-      const enemyName = state?.enemyGeneral?.name ?? '敵將';
+      const playerName = state?.playerGeneral?.name ?? ourName;
+      const enemyName = state?.enemyGeneral?.name ?? theirName;
       const startLine = challengerFaction === Faction.Player
-        ? `單挑開始！${playerName} 對 ${enemyName}`
-        : `單挑開始！${enemyName} 對 ${playerName}`;
+        ? battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', playerName, enemyName)
+        : battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', enemyName, playerName);
       c.deployRuntime?.showToast(startLine, 2.5);
       c.battleLogPanel?.append(startLine);
     }
@@ -579,31 +775,31 @@ export class TurnFlowManager {
     if (logType) services().session?.recordPlayerLog(logType);
     if (accepted) {
       if (duelResult === 'player-win') {
-        c.deployRuntime?.showToast('單挑成立！我方武將獲勝！', 1.3, { color: new Color(90, 190, 255, 255) });
-        c.battleLogPanel?.append('單挑成立！我方武將於單挑中獲勝！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.win_kill', '單挑成立！我方武將獲勝！'), 1.3, { color: new Color(90, 190, 255, 255) });
+        c.battleLogPanel?.append(battleTr('battle.duel.log.win_kill', '單挑成立！我方武將於單挑中獲勝！'));
       } else if (duelResult === 'enemy-win') {
-        c.deployRuntime?.showToast('單挑成立！敵方武將獲勝！', 1.3, { color: new Color(255, 110, 110, 255) });
-        c.battleLogPanel?.append('單挑成立！敵方武將於單挑中獲勝！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.lose_kill', '單挑成立！敵方武將獲勝！'), 1.3, { color: new Color(255, 110, 110, 255) });
+        c.battleLogPanel?.append(battleTr('battle.duel.log.lose_kill', '單挑成立！敵方武將於單挑中獲勝！'));
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Player) {
         // 教學戰單挑不打死：贏了重創敵主將、戰鬥繼續（PROG-2-9335）
         // 一般戰鬥：敵主將落荒而逃、敵軍兵力減半；教學戰只給我方獎勵（PROG-2-9369）
         const fled = !c.ctrl?.tutorialBattle;
-        c.deployRuntime?.showToast(fled ? '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！' : '單挑獲勝！敵主將身負重傷，我軍士氣大振！', 3, { color: new Color(90, 190, 255, 255) });
-        c.battleLogPanel?.append(fled ? '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。' : '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。');
+        c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.win_fled', '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！') : battleTr('battle.duel.toast.win_hurt', '單挑獲勝！敵主將身負重傷，我軍士氣大振！'), 3, { color: new Color(90, 190, 255, 255) });
+        c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.win_fled', '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.win_hurt', '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Enemy) {
         const fled = !c.ctrl?.tutorialBattle;
-        c.deployRuntime?.showToast(fled ? '單挑落敗！我方主將負傷逃回，我軍兵力折半！' : '單挑落敗！我方主將負傷退回，戰鬥繼續！', 3, { color: new Color(255, 110, 110, 255) });
-        c.battleLogPanel?.append(fled ? '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。' : '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。');
+        c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.lose_fled', '單挑落敗！我方主將負傷逃回，我軍兵力折半！') : battleTr('battle.duel.toast.lose_hurt', '單挑落敗！我方主將負傷退回，戰鬥繼續！'), 3, { color: new Color(255, 110, 110, 255) });
+        c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.lose_fled', '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.lose_hurt', '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else {
-        c.deployRuntime?.showToast('單挑成立！雙方武將交鋒！'); c.battleLogPanel?.append('單挑成立！雙方武將正面對決！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.clash', '單挑成立！雙方武將交鋒！')); c.battleLogPanel?.append(battleTr('battle.duel.log.clash', '單挑成立！雙方武將正面對決！'));
       }
     } else {
       if (defenderFaction === Faction.Player) {
-        c.deployRuntime?.showToast('我將拒絕單挑！我方全軍攻防減半！');
-        c.battleLogPanel?.append('我將拒絕單挑！我方全體攻擊力與生命力減半！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻擊與生命減半！'));
+        c.battleLogPanel?.append(battleTr('battle.duel.log.we_reject', '我將拒絕單挑！我方全體攻擊力與生命力減半！'));
       } else {
-        c.deployRuntime?.showToast('敵將拒絕單挑！敵方全軍攻防減半！');
-        c.battleLogPanel?.append('敵將拒絕單挑！敵方全體攻擊力與生命力減半！');
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻擊與生命減半！'));
+        c.battleLogPanel?.append(battleTr('battle.duel.log.they_reject', '敵將拒絕單挑！敵方全體攻擊力與生命力減半！'));
       }
     }
   }

@@ -568,6 +568,20 @@
     "linesPerKey": 3,
     "failureCooldownMs": 60000
   },
+  "localLines": {
+    "_note": "中台離線時的本機台詞池：心情先對應到三個分段，再從該段的 i18n 鍵挑一句（同一武將不連續重複）。文字在 i18n/parts/T09.*.json。",
+    "fallbackBand": "calm",
+    "bandOfMood": {
+      "joy": "happy", "pride": "happy", "grateful": "happy",
+      "calm": "calm", "shy": "calm",
+      "anger": "low", "sorrow": "low", "fear": "low", "jealous": "low", "wronged": "low"
+    },
+    "pools": {
+      "happy": ["dialogue.local.happy.1", "dialogue.local.happy.2", "dialogue.local.happy.3", "dialogue.local.happy.4"],
+      "calm": ["dialogue.local.calm.1", "dialogue.local.calm.2", "dialogue.local.calm.3", "dialogue.local.calm.4"],
+      "low": ["dialogue.local.low.1", "dialogue.local.low.2", "dialogue.local.low.3", "dialogue.local.low.4"]
+    }
+  },
   "contexts": {
     "lobby-idle": {
       "interactionType": "encounter",
