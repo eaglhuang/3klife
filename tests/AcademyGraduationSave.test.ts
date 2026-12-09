@@ -9,7 +9,8 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from '../assets/scripts/core/systems/nurture/AcademyTypes';
-import { academyGradeOf, academyRatingScore, applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { academyGradeOf, academyRatingScore, applyAcademyGraduation, midtermMissRatingDeduction, midtermPenaltyNoteOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { TRAINING_KINDS } from '../assets/scripts/core/systems/NurtureSystem';
 import { ACADEMY_GRADE_SCORE_MIN } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
@@ -116,6 +117,37 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals('A', result.grade);
         assert.equals(academyGradeOf(stats), result.grade);
         assert.equals(940, result.statTotal);
+    });
+
+    suite.test('期中未達標：結業評級分固定扣 midtermMissDeduction（12/09 裁定，不補考），扣完不低於 0', () => {
+        const deduction = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
+        const stats = statsOf(200, 200, 200, 200, 140);           // 原始 470 → A
+        assert.equals(0, midtermMissRatingDeduction(false));
+        assert.equals(0, midtermMissRatingDeduction(undefined));
+        assert.equals(deduction, midtermMissRatingDeduction(true));
+        assert.equals(470, academyRatingScore(stats));
+        assert.equals(470 - deduction, academyRatingScore(stats, deduction));
+        assert.equals('A', academyGradeOf(stats));
+        assert.equals('B', academyGradeOf(stats, deduction));     // 470 - 40 = 430 → B
+        assert.equals(0, academyRatingScore(statsOf(0, 0, 0, 0, 0), deduction), '扣完不低於 0');
+    });
+
+    suite.test('期中未達標快照結業寫回：評級與 academyGradeOf(stats, 扣分) 一致；未達標旗標缺值不扣', () => {
+        const stats = statsOf(200, 200, 200, 200, 140);
+        const plain = applyAcademyGraduation(CHILD, snapshot({ stats }));
+        const missed = applyAcademyGraduation(CHILD, snapshot({ stats, midtermMissed: true }));
+        const notMissed = applyAcademyGraduation(CHILD, snapshot({ stats, midtermMissed: false }));
+        assert.equals('A', plain.grade);
+        assert.equals('B', missed.grade);
+        assert.equals('A', notMissed.grade);
+        assert.equals(academyGradeOf(stats, ACADEMY_GROWTH_RULES.rating.midtermMissDeduction), missed.grade);
+    });
+
+    suite.test('期中未達標說明資料：扣分為 0 回 null，有扣分回 ui.academy.rating.midterm_penalty 與扣分值', () => {
+        assert.equals(null, midtermPenaltyNoteOf(0));
+        const note = midtermPenaltyNoteOf(40);
+        assert.equals('ui.academy.rating.midterm_penalty', note!.key);
+        assert.equals('40', note!.args[0]);
     });
 
     return suite;

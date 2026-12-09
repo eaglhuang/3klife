@@ -77,8 +77,9 @@ export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>
  * 學府評級分數（唯一公式，評級／成績單／修業畫面目標條共用，不要各自重算）。
  * 12/09 調整：單維 softCapStat（200）以內每 perStatDivisor（2）點算 1 分，超過的部分每 overSlopeDivisor（4）點算 1 分；
  * 每維最高 175、五維滿分 875。專練一兩維堆高不再被硬封頂鎖死在 B。
+ * deduction：期中未達標扣分（見 midtermMissRatingDeduction），扣完不低於 0；缺值為 0。
  */
-export function academyRatingScore(stats: Readonly<Record<AcademyStatKey, number>>): number {
+export function academyRatingScore(stats: Readonly<Record<AcademyStatKey, number>>, deduction = 0): number {
     const { perStatDivisor, softCapStat, overSlopeDivisor } = ACADEMY_GROWTH_RULES.rating;
     const base = Math.floor(softCapStat / perStatDivisor);
     let sum = 0;
@@ -86,12 +87,22 @@ export function academyRatingScore(stats: Readonly<Record<AcademyStatKey, number
         const v = Math.max(0, stats[key] ?? 0);
         sum += v <= softCapStat ? Math.floor(v / perStatDivisor) : base + Math.floor((v - softCapStat) / overSlopeDivisor);
     }
-    return sum;
+    return Math.max(0, sum - Math.max(0, deduction));
+}
+
+/** 期中未達標的結業評級扣分（12/09 使用者裁定：不補考，固定扣分；達標或舊快照缺值為 0） */
+export function midtermMissRatingDeduction(midtermMissed: boolean | undefined): number {
+    return midtermMissed ? ACADEMY_GROWTH_RULES.rating.midtermMissDeduction : 0;
+}
+
+/** 評級／成績單上的「期中未達標 −N」說明資料（key＋參數）；扣分為 0 時回 null，畫面文案由呼叫端翻譯 */
+export function midtermPenaltyNoteOf(penalty: number): { readonly key: 'ui.academy.rating.midterm_penalty'; readonly args: readonly [string] } | null {
+    return penalty > 0 ? { key: 'ui.academy.rating.midterm_penalty', args: [String(penalty)] } : null;
 }
 
 /** 結業評級：依學府五維的 academyRatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
-export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
-    const score = academyRatingScore(stats);
+export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>, deduction = 0): AcademyGrade {
+    const score = academyRatingScore(stats, deduction);
     if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';
     if (score >= ACADEMY_GRADE_SCORE_MIN.A) return 'A';
     if (score >= ACADEMY_GRADE_SCORE_MIN.B) return 'B';
@@ -138,7 +149,7 @@ export function applyAcademyGraduation(
         next.academyTalentAwaken = { ...talentAwaken };
     }
     // 因子：新快照（有 inheritSeedHex）且未擲過才擲一次（同種子同結果）；舊快照缺欄位不補擲，視同 existing: []
-    const grade = academyGradeOf(snapshot.stats);
+    const grade = academyGradeOf(snapshot.stats, midtermMissRatingDeduction(snapshot.midtermMissed));
     const factorRng = snapshot.inheritSeedHex ? new AcademyRng(snapshot.inheritSeedHex, ACADEMY_TOTAL_TURNS + 1) : null;
     const greenPool = (options.greenCandidates ?? []).filter((id) => known.indexOf(id) < 0 && newTactics.indexOf(id) < 0);
     const graduationFactors = snapshot.graduatedFactors === undefined && factorRng
