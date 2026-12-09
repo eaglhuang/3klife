@@ -18,7 +18,7 @@ const SEASON = 'S-2026-4';
 const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
 
 function deedsOf(counts: Partial<SeasonDeeds['counts']>): SeasonDeeds {
-    return { season: SEASON, counts: { gift: 0, prison: 0, practice: 0, ...counts } };
+    return { season: SEASON, counts: { gift: 0, prison: 0, practice: 0, trade: 0, ...counts } };
 }
 
 export function createDailyLordNewsSuite(): TestSuite {
@@ -26,7 +26,7 @@ export function createDailyLordNewsSuite(): TestSuite {
 
     suite.test('句庫四語系齊全，每件事都有行為與議論兩句', () => {
         const data = lordData as LordNewsData;
-        for (const key of ['gift', 'prison', 'practice'] as const) {
+        for (const key of ['gift', 'prison', 'practice', 'trade'] as const) {
             for (const loc of LOCALES) {
                 assert.isTrue(data.deeds[key].act[loc].length > 0, `${key}.act.${loc}`);
                 assert.isTrue(data.deeds[key].talk[loc].length > 0, `${key}.talk.${loc}`);
@@ -79,6 +79,19 @@ export function createDailyLordNewsSuite(): TestSuite {
         const c = bumpSeasonDeed(b, 'S-2026-5', 'practice');
         assert.equals(0, c.counts.gift);
         assert.equals(1, c.counts.practice);
+    });
+
+    suite.test('雜貨鋪買賣計入主公小事：trade 同季累加、換季歸零，句子四語系都出得來', () => {
+        const a = bumpSeasonDeed(undefined, SEASON, 'trade');
+        const b = bumpSeasonDeed(a, SEASON, 'trade');
+        assert.equals(2, b.counts.trade);
+        assert.equals(0, bumpSeasonDeed(b, 'S-2026-5', 'gift').counts.trade);
+        assert.equals('trade', pickLordDeed(b)?.key);
+        for (const loc of LOCALES) {
+            const items = dailyLordNews(b, lordData as LordNewsData, loc);
+            assert.equals(1, items.length, `trade 句子缺 ${loc}`);
+            assert.isTrue(items[0].action.includes('2'), `trade 次數未代入 ${loc}`);
+        }
     });
 
     suite.test('normalizeSeasonDeeds 擋掉壞資料', () => {
