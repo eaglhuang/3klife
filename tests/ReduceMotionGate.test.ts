@@ -52,7 +52,7 @@ export function createReduceMotionGateSuite(): TestSuite {
 
     suite.test('入口守門：放招閃白乘減少動態倍率（×0.4）；SP 條脈動讀減少動態偏好', () => {
         const fx = read('assets/scripts/battle/views/BattleJuiceFx.ts');
-        assert.isTrue(fx.includes('this.flashK = reduceMotionFlashAlpha(1, loadReduceMotionPref());'), '閃白倍率未每幀讀偏好');
+        assert.isTrue(fx.includes('const reduce = loadReduceMotionPref();\n    this.flashK = reduceMotionFlashAlpha(1, reduce);'), '閃白倍率未每幀讀偏好');
         // 閃白三處（星芒、閃白光圈兩層、刀光前端）都乘 flashK，避免漏掉
         const k = fx.split('* this.flashK').length - 1;
         assert.isTrue(k === 3, `閃白應乘 flashK 3 處，實際 ${k}`);

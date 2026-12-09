@@ -12,10 +12,10 @@
  *
  * Unity 對照：每位子嗣一個小抽屜，抽屜裡最多三張成績單；定型時把其餘三張碎掉、抽屜上鎖。
  */
-import { computeRatingScore, graduationTags } from '../NurtureSystem';
+import { graduationTags } from '../NurtureSystem';
 import type { NurtureRecordDraft } from '../NurtureRecordRow';
 import { commitReportCard, emptyReportCardBook, keepReportCard, REPORT_CARD_SLOTS, type ReportCardBook } from '../ReportCardBook';
-import { academyGradeOf, type AcademyGrade } from './AcademyGraduation';
+import { academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
 import type { AcademyStats } from './AcademyTypes';
 
 export const ACADEMY_RECORD_SOURCE = 'academy' as const;
@@ -59,7 +59,7 @@ export function buildAcademyReportCard(input: AcademyReportCardInput): AcademyRe
         childId: input.childId,
         academyId: input.academyId,
         grade: academyGradeOf(stats),
-        ratingScore: computeRatingScore(stats),
+        ratingScore: academyRatingScore(stats),
         statTotal: stats.str + stats.lea + stats.int + stats.pol + stats.cha,
         stats,
         tags: graduationTags(stats, input.careerClass),
