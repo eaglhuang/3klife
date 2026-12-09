@@ -1960,7 +1960,7 @@
   "ui.ceremony.podium.hint.solo": "肖像をタップで感想を聞く",
   "ui.ceremony.podium.score": "{0} 点",
   "ui.ceremony.podium.capsule": "第 {0} 位",
-  "ui.ceremony.podium.reward.out": "本府暫居第 {0} 名，明年再接再厲！（第 1 名銀両 {1} 両）",
+  "ui.ceremony.podium.reward.out": "本府は暫定{0}位です。来年もがんばりましょう！（1位は銀{1}両）",
   "battle.troop.cavalry": "騎兵",
   "battle.troop.infantry": "歩兵",
   "battle.troop.shield": "盾兵",
