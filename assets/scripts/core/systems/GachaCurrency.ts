@@ -109,3 +109,19 @@ export function pickGachaCurrency(
     if (checkGachaSpend('SPIRIT_JADE', pool, drawCount, wallet.gems).ok) return { coin: 'gems', cost };
     return null;
 }
+
+/**
+ * 紅顏池扣款（12/09 使用者裁定）：召喚券與靈玉都能抽，有券先扣券。
+ * 券一抽一張；券數夠付整次抽數就全扣券，否則整次改扣靈玉（單抽 150、十連 1500）。
+ * 兩者都不夠回傳 null。
+ */
+export function pickRedFaceCurrency(
+    drawCount: number,
+    wallet: { readonly tickets: number; readonly gems: number },
+): { coin: 'tickets' | 'gems'; cost: number } | null {
+    const count = Math.max(0, Math.floor(Number.isFinite(drawCount) ? drawCount : 0));
+    if ((wallet.tickets ?? 0) >= count) return { coin: 'tickets', cost: count };
+    const gemCost = quoteGachaCost(count);
+    if ((wallet.gems ?? 0) >= gemCost) return { coin: 'gems', cost: gemCost };
+    return null;
+}

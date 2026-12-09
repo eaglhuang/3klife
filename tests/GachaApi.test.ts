@@ -4,7 +4,7 @@
  * Unity 對照：EditMode Test，檢查 Banner 輪替表與扣款／機率／保底計算。
  */
 import { assert, TestSuite } from './TestRunner';
-import { gachaCostOf, gachaPityOf, gachaRatesOf, parseGachaMainPools, pickPullCurrency } from '../assets/scripts/core/gacha/GachaApi';
+import { gachaCostFor, gachaCostOf, gachaPityOf, gachaRatesOf, parseGachaMainPools, pickPullCurrency } from '../assets/scripts/core/gacha/GachaApi';
 import { gachaApiView } from '../assets/scripts/ui/core/GachaApiTexts';
 import { GACHA_NODES, GACHA_POOLS, GACHA_POOL_INDEX } from '../assets/scripts/ui/core/GachaScreenNodes';
 import type { GachaPoolDto } from '../assets/scripts/core/gacha/GachaApi';
@@ -61,6 +61,20 @@ export function createGachaApiSuite(): TestSuite {
         assert.isTrue(!c.ok && c.error === 'INSUFFICIENT_CURRENCY' && c.shortfall === 500);
         const d = pickPullCurrency(p, 1, { tickets: 99 }, 'tickets');
         assert.isTrue(!d.ok && d.error === 'CURRENCY_NOT_ALLOWED');
+    });
+
+    suite.test('紅顏池（12/09 裁定）：召喚券一抽一張，券夠先扣券；券不夠改扣靈玉 150／1500', () => {
+        const base = { currencies: ['tickets', 'gems'] as const, singleCost: 150, tenCost: 1500 };
+        const pool = { ...base, currencies: [...base.currencies] };
+        assert.equals(1, gachaCostFor(pool, 'tickets', 1));
+        assert.equals(10, gachaCostFor(pool, 'tickets', 10));
+        assert.equals(150, gachaCostFor(pool, 'gems', 1));
+        const a = pickPullCurrency(pool, 10, { tickets: 10, gems: 0 });
+        assert.isTrue(a.ok && a.currency === 'tickets' && a.cost === 10);
+        const b = pickPullCurrency(pool, 10, { tickets: 9, gems: 1500 });
+        assert.isTrue(b.ok && b.currency === 'gems' && b.cost === 1500);
+        const c = pickPullCurrency(pool, 1, { tickets: 0, gems: 149 });
+        assert.isTrue(!c.ok && c.error === 'INSUFFICIENT_CURRENCY' && c.shortfall === 1);
     });
 
     suite.test('機率：限定池拆出 UP，總和 100%', () => {

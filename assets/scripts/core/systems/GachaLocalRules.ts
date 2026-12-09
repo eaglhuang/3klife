@@ -1,6 +1,6 @@
 // @spec-source → 轉蛋系統.md §L；PROG-2-9020 本機轉蛋各池規則
 import type { LocalGachaRollOptions, LocalGachaService } from '../services/LocalGachaService';
-import { pickGachaCurrency, quoteGachaCost, type GachaPoolKind } from './GachaCurrency';
+import { pickGachaCurrency, pickRedFaceCurrency, quoteGachaCost, type GachaPoolKind } from './GachaCurrency';
 import type { GachaPoolPresentationConfig } from '../models/GachaConfig';
 import type { GachaPoolRule, GachaSystem } from './GachaSystem';
 
@@ -24,16 +24,18 @@ export function heroPoolRule(service: LocalGachaService, opts: LocalGachaRuleOpt
     };
 }
 
-/** 紅顏池：目前 gacha-config 設為召喚券（ticket，每抽 1 張，12/08 裁決不用靈玉）；設為 gem 時才依 singlePullCost 扣靈玉；抽女性武將入名冊 */
+/** 紅顏池（12/09 使用者裁定）：召喚券與靈玉都能抽，有券先扣券（一抽一張）；券不夠整次抽改扣靈玉（單抽 150、十連 1500）；抽女性武將入名冊 */
 export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
     return {
-        async pull(req, pool) {
+        async pull(req) {
             if (req.generals.length === 0) throw new Error('紅顏池目前沒有可抽的武將');
-            if (pool?.currencyType === 'gem' && (pool.singlePullCost ?? 0) > 0) {
-                const cost = (pool.singlePullCost ?? 0) * req.drawCount;
-                return service.performLocalGacha(req.poolId, req.drawCount, cost, req.generals, {}, 'gems');
-            }
-            return service.performPoolTicketSummon(req.poolId, req.drawCount, req.generals);
+            const pick = pickRedFaceCurrency(req.drawCount, {
+                tickets: service.getCurrencyAmount('tickets'),
+                gems: service.getCurrencyAmount('gems'),
+            });
+            if (!pick) throw new Error(`召喚券或靈玉不足：需要 ${req.drawCount} 張券，或 ${quoteGachaCost(req.drawCount)} 靈玉`);
+            if (pick.coin === 'tickets') return service.performPoolTicketSummon(req.poolId, req.drawCount, req.generals);
+            return service.performLocalGacha(req.poolId, req.drawCount, pick.cost, req.generals, {}, 'gems');
         },
     };
 }

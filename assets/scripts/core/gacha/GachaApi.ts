@@ -158,6 +158,11 @@ export function gachaCostOf(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenC
     return count === 10 ? pool.tenCost : pool.singleCost * count;
 }
 
+/** 單一貨幣的費用：召喚券一抽一張（單抽 1、十連 10），其他貨幣照 singleCost／tenCost（12/09 紅顏池裁定） */
+export function gachaCostFor(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenCost'>, currency: GachaCurrencyId, count: number): number {
+    return currency === 'tickets' ? count : gachaCostOf(pool, count);
+}
+
 /** 依池的貨幣順序挑第一個夠付的；指定貨幣時只檢查該貨幣 */
 export function pickPullCurrency(
     pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'>,
@@ -165,11 +170,15 @@ export function pickPullCurrency(
     wallet: Readonly<Partial<GachaWalletDto>>,
     preferred?: GachaCurrencyId,
 ): { ok: true; currency: GachaCurrencyId; cost: number } | { ok: false; error: 'CURRENCY_NOT_ALLOWED' | 'INSUFFICIENT_CURRENCY'; shortfall: number } {
-    const cost = gachaCostOf(pool, count);
     if (preferred && !pool.currencies.includes(preferred)) return { ok: false, error: 'CURRENCY_NOT_ALLOWED', shortfall: 0 };
     const order = preferred ? [preferred] : pool.currencies;
-    for (const c of order) if ((wallet[c] ?? 0) >= cost) return { ok: true, currency: c, cost };
+    for (const c of order) {
+        const cost = gachaCostFor(pool, c, count);
+        if ((wallet[c] ?? 0) >= cost) return { ok: true, currency: c, cost };
+    }
     const best = Math.max(0, ...order.map((c) => wallet[c] ?? 0));
+    const first = order[0];
+    const cost = first ? gachaCostFor(pool, first, count) : gachaCostOf(pool, count);
     return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall: cost - best };
 }
 
