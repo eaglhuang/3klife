@@ -27,6 +27,8 @@ export interface ShopSellPorts {
     /** 行情上下文（季節＋種子）與行情設定；售價走 quote（PROG-2-10834） */
     marketCtx: MarketSellContext;
     market: MarketPriceConfig;
+    /** 出售成功後通知宿主（主公小事的買賣計數；可省略） */
+    onSold?: () => void;
 }
 
 const REJECT_MESSAGE: Record<SellRejectReason, [ApiErrorKey, string]> = {
@@ -39,7 +41,7 @@ export function registerShopSellCommands(adapter: LocalApiAdapter, getPorts: () 
     adapter.register('shop.sell', (args) => {
         const itemId = args.itemId;
         if (typeof itemId !== 'string' || itemId.length === 0) throw new ApiError('INVALID_SCHEMA', 'itemId 不可為空');
-        const { authority, wallet, sell, marketCtx, market } = getPorts();
+        const { authority, wallet, sell, marketCtx, market, onSold } = getPorts();
         if (!authority) throw new ApiError('ITEM_HOLDER_UNKNOWN', '物品庫存尚未就緒');
         if (!wallet || !wallet.credit) throw new ApiError('WALLET_UNAVAILABLE', '錢包尚未就緒，無法收銀兩');
 
@@ -66,6 +68,7 @@ export function registerShopSellCommands(adapter: LocalApiAdapter, getPorts: () 
         authority.write(holder, container, next, { itemId, delta: -(args.qty as number), reason: 'SHOP_SELL' });
         const ledgered = appendLedger(authority.meta(), { itemId, holder, delta: -(args.qty as number), reason: 'SHOP_SELL', overflowAmount: 0 });
         authority.setMeta(quote.left > 0 ? ledgered : withoutInstance(ledgered, itemId));
+        onSold?.();
 
         const balance = wallet.balance(sell.currency);
         const result: ShopSellResult = { itemId, sold: args.qty as number, count: quote.left, silver: quote.total, balance };
