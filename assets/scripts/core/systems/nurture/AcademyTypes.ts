@@ -14,7 +14,7 @@ import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInh
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
 import type { AcademyQuickLearnTraitState } from './AcademyQuickLearnTrait';
-import type { TalentAwakenState } from './AcademyTalentAwaken';
+import type { TalentAwakenEffect, TalentAwakenState } from './AcademyTalentAwaken';
 import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 
 export enum AcademyId {
@@ -121,6 +121,8 @@ export interface AcademyStateSnapshot {
     courseResidentBonds?: Record<string, number>;
     /** 已用掉「首次彩圈重大共鳴」的教官 id（PROG-2-11258）；缺值為空 */
     rainbowResonanceDoneIds?: string[];
+    /** 各課程站最近一次亮彩圈的回合（彩圈冷卻用，PROG-2-11320）；缺值為空 */
+    rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
@@ -157,6 +159,10 @@ export interface AcademyStateSnapshot {
     quickLearn?: AcademyQuickLearnTraitState;
     /** 天賦覺醒狀態（PROG-2-11044）；缺值為尚未覺醒，見 readTalentAwakenState */
     talentAwaken?: TalentAwakenState;
+    /** 覺醒當下套用的效果（PROG-2-11312）；缺值為沒有效果（含本欄出現前已覺醒的舊存檔，不補發） */
+    talentAwakenEffect?: TalentAwakenEffect;
+    /** 本季各科訓練回合數，決定覺醒的主修屬性；缺值為空，季末歸零 */
+    seasonTrainByStat?: Partial<AcademyStats>;
     /** 機遇習得季次紀錄（PROG-2-11044）；缺值為空，見 readOpportunityState */
     opportunitySkill?: AcademyOpportunitySkillState;
 }

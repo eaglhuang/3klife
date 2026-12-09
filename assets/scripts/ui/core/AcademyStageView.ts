@@ -279,7 +279,8 @@ export function trainFxScript(
     return {
         tier, ...base, title, notes, reward,
         statLabel: statLabelText(lookup, fx.stat),
-        gain: fx.gain,
+        // 數字必須與結算、五維卡同源：增量取 before→after 的實際差，不用引擎的訓練基礎值
+        gain: after[fx.stat] - before[fx.stat],
         from: before[fx.stat], to: after[fx.stat],
         skipText: t(`${K}fx.skip`),
     };

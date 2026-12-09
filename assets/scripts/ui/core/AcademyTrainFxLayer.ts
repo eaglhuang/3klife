@@ -62,7 +62,12 @@ export class AcademyTrainFxLayer extends Component {
         const script = this._script;
         if (!script) return;
         this._time += dt;
-        if (this._time >= script.durationSec) { this.stop(); return; }
+        if (this._time >= script.durationSec) {
+            // 結束前先畫最後一格，讓數字停在終值（與五維卡一致）再隱藏
+            this._render(script.durationSec);
+            this.stop();
+            return;
+        }
         this._render(this._time);
     }
 
@@ -212,7 +217,8 @@ export class AcademyTrainFxLayer extends Component {
         place('Gain', fail ? '' : `${script.statLabel} +${rolled}`, rainbow ? 170 : 92, rainbow ? '#FFFFFF' : STAGE_COLORS.good,
             -h * (rainbow ? 0.02 : 0.0), fail ? 0 : pop(rainbow ? 0.25 : 0.05));
         place('Value', fail ? '' : `${script.from} → ${value}`, rainbow ? 60 : 40, STAGE_COLORS.gold,
-            -h * (rainbow ? 0.18 : 0.11), fail || t < 0.25 ? 0 : 1);
+            // 數值列放在主數字上方，不壓五維評級卡（卡片在畫面中央以下）
+            h * (rainbow ? 0.11 : 0.08), fail || t < 0.25 ? 0 : 1);
         place('Notes', script.notes.join('　'), 40, STAGE_COLORS.friend, -h * 0.28, script.notes.length && t > 0.5 ? 1 : 0);
         // 獲得跳字：由下往上彈出
         place('Reward', script.reward, 34, STAGE_COLORS.gold, -h * 0.34 - 36 * (1 - easeOut((t - 0.2) / 0.4)), script.reward ? pop(0.2) : 0);

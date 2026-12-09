@@ -261,6 +261,9 @@ export class AcademyStagePanel extends Component {
         plate.fillColor = colorOf(STAGE_COLORS.ink, 235);
         plate.roundRect(-size / 2, -size / 2, size, size, 12);
         plate.fill();
+        // 無頭像時顯示姓名首字，不留黑色方塊；頭像載入後會蓋在上面
+        const initial = childLabel(slot, 'Initial', Math.round(size * 0.42), STAGE_COLORS.text);
+        initial.string = (mentor.name ?? '').charAt(0);
         const face = childSprite(slot, 'Face', null, size - 8, size - 8);
         if ((slot as Node & { __mentorId?: string }).__mentorId !== mentor.id) {
             (slot as Node & { __mentorId?: string }).__mentorId = mentor.id;
@@ -268,6 +271,7 @@ export class AcademyStagePanel extends Component {
             void this._art?.avatar(mentor.id).then((frame) => {
                 if (!frame || !face.isValid || (slot as Node & { __mentorId?: string }).__mentorId !== mentor.id) return;
                 face.spriteFrame = frame;
+                initial.node.active = false;
                 face.node.getComponent(UITransform)!.setContentSize(size - 8, size - 8);
             });
         }

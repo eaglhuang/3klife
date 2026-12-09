@@ -35,7 +35,13 @@ import {
 } from './AcademyGrowthRules';
 import { facilityBonusForTraining } from './AcademyFacilityBonus';
 import { ACADEMY_SKILL_POINT_CONFIG, createLedger, earnPoints, readAcademyPoints } from './AcademySkillPointLedger';
-import { readTalentAwakenState, rollTalentAwaken } from './AcademyTalentAwaken';
+import {
+    ACADEMY_TALENT_AWAKEN_EFFECT_RULES,
+    clampAwakenTrainGainPct,
+    readTalentAwakenState,
+    rollTalentAwaken,
+    talentAwakenPrimaryStat,
+} from './AcademyTalentAwaken';
 import {
     SCHOOL_EVENT_SEASONS,
     SchoolEventContext,
@@ -362,6 +368,8 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         if (!action.targetStat) throw new AcademyActionError('TRAIN 必須指定 targetStat');
         const outcome = applyTrain(state, action.targetStat, rng, gimmick);
         state.seasonTrainTurns = (state.seasonTrainTurns ?? 0) + 1;
+        const byStat = state.seasonTrainByStat ?? {};
+        state.seasonTrainByStat = { ...byStat, [action.targetStat]: (byStat[action.targetStat] ?? 0) + 1 };
         // 學識點：失敗的訓練也給（預算表以訓練回合計）
         grantPoints(state, pointsForTrain(action.targetStat));
         resonance = outcome.resonance;
@@ -427,7 +435,9 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
     const policy = midtermPolicyPct(state, target);
     const legacy = 100 + (state.legacySupport?.statBonusPct[target] ?? 0);
     const moodPct = moodGainPct(state.mood);
-    const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct / 100);
+    // 天賦覺醒後到結業的訓練增益；未覺醒為 100，收益不變
+    const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
+    const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
     return facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
 }
@@ -528,6 +538,9 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const resonance = !failed && state.resonanceLockTurns === 0
         && (result.statBonusPct >= ACADEMY_TUNING.resonanceThresholdPct || firstRainbow);
     if (!failed) rollTrainHint(state, target, station.mentors.length > 0, resonance);
+    if (!failed && station.rainbowCount > 0) {
+        state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
+    }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,
@@ -607,10 +620,28 @@ function settleTalentAwakenAtSeasonEnd(state: AcademyStateSnapshot): void {
         seed: (base + (season + 1) * 7919) % 2147483647,
     });
     state.talentAwaken = result.state;
+    const trainByStat = state.seasonTrainByStat;
     state.seasonTrainTurns = 0;
+    state.seasonTrainByStat = {};
     if (result.awakened) {
+        applyTalentAwakenEffect(state, trainByStat);
         state.chronicles.push({ turn: state.currentTurn, title: '天賦覺醒', description: '潛藏的天賦甦醒了', highlightScore: 2 });
     }
+}
+
+/** 覺醒效果（暫定數值）：主修屬性與學識點一次性給付，訓練增益記在快照上到結業 */
+function applyTalentAwakenEffect(state: AcademyStateSnapshot, trainByStat: Partial<AcademyStats> | undefined): void {
+    const rules = ACADEMY_TALENT_AWAKEN_EFFECT_RULES;
+    const stat = talentAwakenPrimaryStat(trainByStat, state.stats);
+    const statDelta = addAcademyStatCapped(state.stats, stat, rules.primaryStatDelta);
+    grantPoints(state, rules.skillPointBonus);
+    state.talentAwakenEffect = {
+        turn: state.currentTurn,
+        stat,
+        statDelta,
+        skillPoints: rules.skillPointBonus,
+        trainGainPct: clampAwakenTrainGainPct(rules.trainGainPctAfterAwaken),
+    };
 }
 
 function setScheduledInterrupt(state: AcademyStateSnapshot, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
