@@ -186,22 +186,40 @@ function parseJsonOrNull(text) {
   }
 }
 
-function fenceExpired(filePath, raw) {
-  let since = Date.parse((parseJsonOrNull(raw) || {}).acquiredAt || '');
+function pidAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // EPERM: exists but owned by someone else. Anything unclear counts as alive.
+    return !(error && error.code === 'ESRCH');
+  }
+}
+
+/**
+ * Why a fence may be superseded, or '' when it must be honoured. Age alone
+ * decides when no pid is recorded; a recorded pid that is gone also retires it.
+ * A reused pid only looks alive, so it falls back to the age limit.
+ */
+function fenceStaleReason(filePath, raw) {
+  const holder = parseJsonOrNull(raw) || {};
+  let since = Date.parse(holder.acquiredAt || '');
   if (!Number.isFinite(since)) {
     try {
       since = fs.statSync(filePath).mtimeMs;
     } catch {
-      return false;
+      return '';
     }
   }
-  return Date.now() - since > FENCE_TTL_MS;
+  if (Date.now() - since > FENCE_TTL_MS) return 'expired';
+  const pid = Number(holder.pid);
+  return Number.isInteger(pid) && pid > 0 && pid !== process.pid && !pidAlive(pid) ? `dead-pid-${pid}` : '';
 }
 
 // Only one process may retire a given stale fence: the one that creates its
 // preserved copy. The copy is kept as evidence of the crashed holder.
-function retireFence(filePath, raw) {
-  const aside = `${filePath}.expired-${crypto.createHash('sha1').update(raw).digest('hex').slice(0, 12)}`;
+function retireFence(filePath, raw, reason = 'expired') {
+  const aside = `${filePath}.${reason}-${crypto.createHash('sha1').update(raw).digest('hex').slice(0, 12)}`;
   try {
     fs.writeFileSync(aside, raw, { encoding: 'utf8', flag: 'wx' });
   } catch (error) {
@@ -210,13 +228,40 @@ function retireFence(filePath, raw) {
   }
   if (readIfExists(filePath) !== raw) return false;
   fs.rmSync(filePath, { force: true });
-  console.error(`⚠️  過期的 task-lock fence 已失效（原內容保留於 ${aside}）`);
+  console.error(`⚠️  task-lock fence 已失效 (${reason})（原內容保留於 ${aside}）`);
   return true;
+}
+
+function busyError(filePath, raw) {
+  const busy = new Error(`fence busy: ${filePath}`);
+  busy.code = 'EEXIST';
+  busy.holder = parseJsonOrNull(raw);
+  busy.fencePath = filePath;
+  return busy;
+}
+
+/** Fences left in per-checkout `.task-locks/` by earlier versions (this and other worktrees). */
+function legacyFencePaths(store) {
+  if (!store.shared) return [];
+  return [store.ownDir].concat(store.foreign.map((entry) => entry.dir)).map((dir) => path.join(dir, FENCE_FILE));
+}
+
+/** Retire stale legacy fences; return the first live one as {filePath, raw}, else null. */
+function liveLegacyFence(store) {
+  for (const filePath of legacyFencePaths(store)) {
+    const raw = readIfExists(filePath);
+    if (raw === null) continue;
+    const reason = fenceStaleReason(filePath, raw);
+    if (!reason) return { filePath, raw };
+    retireFence(filePath, raw, reason);
+  }
+  return null;
 }
 
 /**
  * Take the acquisition fence. Waits briefly (all worktrees share it), expires a
- * fence older than FENCE_TTL_MS, otherwise throws with .code 'EEXIST',
+ * fence older than FENCE_TTL_MS or whose recorded pid is dead (also for legacy
+ * per-checkout fences), otherwise throws with .code 'EEXIST',
  * .holder (parsed content or null) and .fencePath.
  */
 function acquireFence(store, data) {
@@ -226,6 +271,12 @@ function acquireFence(store, data) {
   const configured = Number.parseInt(process.env.TASK_LOCK_FENCE_WAIT_MS, 10);
   const deadline = Date.now() + (Number.isFinite(configured) ? configured : FENCE_WAIT_MS);
   for (;;) {
+    const legacy = liveLegacyFence(store);
+    if (legacy) {
+      if (Date.now() >= deadline) throw busyError(legacy.filePath, legacy.raw);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+      continue;
+    }
     try {
       fs.writeFileSync(filePath, content, { encoding: 'utf8', flag: 'wx' });
       return { filePath, content };
@@ -233,14 +284,9 @@ function acquireFence(store, data) {
       if (!error || error.code !== 'EEXIST') throw error;
     }
     const raw = readIfExists(filePath);
-    if (raw === null || (fenceExpired(filePath, raw) && retireFence(filePath, raw))) continue;
-    if (Date.now() >= deadline) {
-      const busy = new Error(`fence busy: ${filePath}`);
-      busy.code = 'EEXIST';
-      busy.holder = parseJsonOrNull(raw);
-      busy.fencePath = filePath;
-      throw busy;
-    }
+    const reason = raw === null ? '' : fenceStaleReason(filePath, raw);
+    if (raw === null || (reason && retireFence(filePath, raw, reason))) continue;
+    if (Date.now() >= deadline) throw busyError(filePath, raw);
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
   }
 }
