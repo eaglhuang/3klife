@@ -71,6 +71,8 @@ const _picker = new AvatarTalkPicker({
     provider: () => _provider,
     // 大廳武將小人情境台詞（PROG-2-11230）：情境檔未載入時回 null，下一次點擊起就有
     situationLine: (generalId, situation, lastLineId) => services().dialogue.lobbyLineSource(() => services().i18n.currentLocale).pick(generalId, situation, lastLineId),
+    // 好感段台詞（PROG-2-11236）：依友誼段（陌生／熟識／好友／摯友）選 greet；情境檔未載入時回 null，退回底稿
+    affinityLine: (generalId, kind, friendship, lastLineId) => services().dialogue.affinityLineSource(() => services().i18n.currentLocale).pick(generalId, kind, friendship, lastLineId),
     // 換季／節慶當天的應景句（PROG-2-11273）：今天不是應景日時回 null
     festiveLine: (generalId, lastLineId) => services().dialogue.festiveLineSource(() => services().i18n.currentLocale).pick(generalId, lastLineId),
     // 先用中台 v2 台詞（心情、好感、天下大勢吻合的那句），沒有才退回舊的 AI 快取（PROG-2-9964）
@@ -124,6 +126,8 @@ export function showAvatarTalk(anchor: Node, generalId: string, situation: Avata
     ensureProvider();
     // 情境檔預載（非同步）：這次若還沒載好就走底稿，下一次點擊起用情境句
     void services().dialogue.lobbyLineSource(() => services().i18n.currentLocale).ensure(situation);
+    // 好感段 greet 檔同樣預載（第一次點擊若還沒載好就走底稿，下一次起用好感句）
+    if (situation === 'greet') void services().dialogue.affinityLineSource(() => services().i18n.currentLocale).ensure('greet');
     void services().dialogue.festiveLineSource(() => services().i18n.currentLocale).ensureCurrent();
     const result = _picker.speak(generalId, situation);
     if (result.kind === 'cooldown') return result;

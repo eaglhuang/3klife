@@ -28,7 +28,8 @@ export interface StreetPraiseEvent {
 }
 
 export interface StreetPraisePlan {
-    text: string;
+    /** 台詞 i18n key，由呼叫端翻譯（應景層可改用應景句） */
+    textKey: string;
     speakerId: string;
     nextState: StreetPraiseState;
 }
@@ -59,5 +60,14 @@ export function planStreetPraise(
         work: event.work,
     }, state, data, season, nowMs);
     if (!decision.ok) return null;
-    return { text: decision.text, speakerId: speaker.generalId, nextState: decision.nextState };
+    return { textKey: decision.textKey, speakerId: speaker.generalId, nextState: decision.nextState };
+}
+
+/**
+ * 街頭稱讚的最終顯示文字：與 AvatarTalk 同一順序，應景句（換季／節慶當天）優先，沒有才用台詞 key 翻譯。
+ * festive 為 FestiveLineService.pick 的結果（今天不是應景日或檔未載入時為 null）。
+ */
+export function resolvePraiseText(textKey: string, festive: { text: string } | null, translate: (key: string) => string): string {
+    if (festive && festive.text.trim()) return festive.text;
+    return translate(textKey);
 }

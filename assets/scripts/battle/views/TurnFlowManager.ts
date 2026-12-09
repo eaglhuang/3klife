@@ -723,7 +723,8 @@ export class TurnFlowManager {
       c.isDuelPanelActive = false; return;
     }
     if (!this.scene.isValid) return;
-    this._showDuelResultToast(duelResult, accepted, Faction.Enemy);
+    // 敵將發起、我方防守：拒絕懲罰套在我方（defenderFaction = Player）
+    this._showDuelResultToast(duelResult, accepted, Faction.Player);
     // 只放掉單挑鎖：回合推進還在等單挑結束，接著會自己做敵方回合收尾並解鎖。
     // 以前在這裡直接解鎖，敵方回合收尾被跳過，流程卡在「結算中」（PROG-2-9350）
     c.isDuelPanelActive = false;
@@ -794,10 +795,10 @@ export class TurnFlowManager {
       }
     } else {
       if (defenderFaction === Faction.Player) {
-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻防減半！'));
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻擊與生命減半！'));
         c.battleLogPanel?.append(battleTr('battle.duel.log.we_reject', '我將拒絕單挑！我方全體攻擊力與生命力減半！'));
       } else {
-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻防減半！'));
+        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻擊與生命減半！'));
         c.battleLogPanel?.append(battleTr('battle.duel.log.they_reject', '敵將拒絕單挑！敵方全體攻擊力與生命力減半！'));
       }
     }

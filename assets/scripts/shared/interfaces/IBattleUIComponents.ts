@@ -106,7 +106,7 @@ export interface IDeployController {
         type: string,
         lane: number,
         unitName?: string,
-        options?: { tally?: { cardUid: string; templateId: string } },
+        options?: { tally?: { cardUid: string; templateId: string; quality?: string } },
     ): { ok: boolean; reason?: string; suggestion?: string | null };
     /** 本回合玩家部署數與上限；reached 為 true 時拖卡要直接擋下並提示（可選，測試替身可不實作） */
     getPlayerDeployProgress?(): { used: number; limit: number; reached: boolean };
