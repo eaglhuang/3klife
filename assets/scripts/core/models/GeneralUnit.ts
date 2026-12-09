@@ -327,6 +327,8 @@ export interface GeneralConfig {
   bloodlineResonanceOutcomes?: Record<number, import('../systems/BloodlineResonance').BloodlineResonanceLockedOutcome>;
   /** 學府結業凝練之生平白因子印記（無限累積，配種取最高星 2 枚，PROG-2-9182） */
   careerMarks?: Array<{ id: string; stars: 1 | 2 | 3 }>;
+  /** 學府修業中天賦覺醒的紀錄（PROG-2-11312）；缺值為未覺醒（舊存檔相容） */
+  academyTalentAwaken?: { academyId: string; level: number; stat?: 'str' | 'lea' | 'int' | 'pol' | 'cha' };
   maternalLine?: MaternalLine;
   /** 出生時記下的雙親 3★ 以上因子，供下一代判斷隔代復興；祖先冷存檔後查不到星數 */
   peakFactors?: AncestralPeak[];
