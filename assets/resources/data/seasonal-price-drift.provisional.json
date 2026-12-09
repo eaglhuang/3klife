@@ -1,0 +1,25 @@
+{
+  "schema": "seasonal-price-drift.v1",
+  "provisional": true,
+  "_comment": "市場作品價格浮動（季節＋近期賣出數＋小幅確定性波動）。全部為暫定值，調整只改本檔。price＝basePrice × 季節 × 供需 × 波動，再受全域上下限與單季漲跌上限約束。季序 season 取 season%4：0 春、1 夏、2 秋、3 冬（與季序定義需一致，待確認）。",
+  "seasonalFactor": [1.0, 0.95, 0.9, 1.1],
+  "demand": {
+    "_comment": "近期賣出數（視窗內成交筆數，由呼叫端計算）高於 referenceSold 則價格上揚，低於則下跌；每多一筆相對差距乘以 sensitivity。",
+    "referenceSold": 4,
+    "sensitivity": 0.1,
+    "window": 3,
+    "min": 0.85,
+    "max": 1.15
+  },
+  "fluctuation": {
+    "_comment": "確定性小波動，種子為 城市|季|商品，同種子同結果。",
+    "amplitude": 0.03
+  },
+  "bounds": {
+    "_comment": "相對 basePrice 的全域上下限。",
+    "min": 0.6,
+    "max": 1.5
+  },
+  "maxSeasonChange": 0.25,
+  "trendThreshold": 0.02
+}

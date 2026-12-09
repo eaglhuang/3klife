@@ -100,3 +100,41 @@ export function getHonorWallDisplayList(slice: HonorWallSaveSlice, currentYear =
     const preview = slice.currentYearSnapshot ?? createInitialYearPreview(currentYear);
     return [preview, ...slice.honorWallRecords];
 }
+
+/** 年末典禮榜單的單列（只取組榮譽牆需要的欄位，避免依賴 YearEndRankingService 型別） */
+export interface HonorRankingRow {
+    id: string;
+    name: string;
+    rank: number;
+    score: number;
+    isPlayer: boolean;
+}
+
+/**
+ * 由年末典禮榜單組出當年歸檔紀錄（純邏輯）。
+ * 前三名摘要取榜單前三列；玩家名次與分數取自榜單的玩家列。
+ * 徽章與感言摘要本卡不接，固定為 null／空字串。
+ */
+export function buildYearEndHonorRecord(
+    year: number,
+    standings: readonly HonorRankingRow[],
+): Omit<HonorWallYearRecord, 'isPreview'> {
+    const player = standings.find((row) => row.isPlayer);
+    const topThree: HonorWallEntry[] = standings
+        .slice(0, 3)
+        .map((row, idx) => ({
+            rank: (idx + 1) as 1 | 2 | 3,
+            familyName: row.name,
+            leaderGeneralId: row.id,
+            score: row.score,
+            isPlayer: row.isPlayer,
+        }));
+    return {
+        year,
+        playerRank: player?.rank ?? 0,
+        playerScore: player?.score ?? 0,
+        topThree,
+        badgeUnlocked: null,
+        speechSummaryKey: '',
+    };
+}

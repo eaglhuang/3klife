@@ -2,7 +2,7 @@
 /**
  * LifeProtoEntry — 從大廳進入生活層的入口
  *
- * - 大廳左下「生活」鈕（PROG-2-10472）：常駐顯示，文字走 life.entry.enter。
+ * - 大廳左下「生活」鈕（PROG-2-10472）：僅網址帶 ?lifeProto 開發旗標時顯示，正式玩家看不到；文字走 life.entry.enter。
  * - 網址旗標（開發用）：?lifeProto=open（進大廳後自動打開生活層）；?lifeProto=street（自動打開市井大街雛形，PROG-2-10258）。
  * 生活層是蓋在大廳上的全螢幕疊層，返回鈕回大廳就銷毀疊層，大廳本身一個節點都不動。
  */
@@ -59,9 +59,11 @@ export class LifeProtoEntry {
         return queryFlag() !== null;
     }
 
-    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）；旗標只控制自動打開 */
+    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）；旗標只控制自動打開。
+     * 沒有開發旗標（?lifeProto）時不放鈕，正式玩家看不到原型入口。 */
     public static install(canvas: Node): void {
         const flag = queryFlag();
+        if (flag === null) return;
         if (canvas.getChildByName(ENTRY_NODE)) return;
         const t = (k: string): string => services().i18n.t(k);
         const btn = makeBox(canvas, ENTRY_NODE, new Color(70, 110, 170, 235));

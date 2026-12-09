@@ -32,6 +32,7 @@ import { TACTIC_REASON_NO_POINTS, TACTIC_REASON_WEATHER, tacticReasonText } from
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } from './UltimateSelectPopup';
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
+import { bindLongPressPreview } from '../core/LongPressPreview';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
@@ -83,6 +84,9 @@ export class ActionCommandComposite extends CompositePanel {
     /** 計謀不可用的原因（由 setTacticSummary 傳入，用於點擊時的 Toast 說明） */
     private _tacticReason: string | null = null;
     private _tacticsButton: Button | null = null;
+    /** 這次按壓已進入長按預覽（CLICK 要略過） */
+    private _tacticsPreviewHeld: () => boolean = () => false;
+    private _previewHintShown = false;
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
     /** 鎖定時按鈕第二行的字：一般是「鎖定」，主將已在棋盤上是「已出陣」 */
@@ -316,7 +320,14 @@ export class ActionCommandComposite extends CompositePanel {
         this._endTurnNode?.on(Button.EventType.CLICK, this._onEndTurnClick, this);
         this._tacticsButton = binder.getNode('TacticsBtn')?.getComponent(Button) ?? null;
         applyTacticsDim(this._tacticsButton, this._tacticEnabled, this._tacticsStyle);
-        binder.getNode('TacticsBtn')?.on(Button.EventType.CLICK, this._onTacticsClick, this);
+        const tacticsBtn = binder.getNode('TacticsBtn');
+        tacticsBtn?.on(Button.EventType.CLICK, this._onTacticsClick, this);
+        // 長按預覽傷害（PROG-2-11160）：放開只收起預覽，不施放
+        if (tacticsBtn) {
+            this._tacticsPreviewHeld = bindLongPressPreview(this, tacticsBtn,
+                () => services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'tactic' }),
+                () => services().event.emit(EVENT_NAMES.SkillPreviewEnded, {}));
+        }
         binder.getNode('DuelBtn')?.on(Button.EventType.CLICK, this._onDuelClick, this);
         this._duelButtonNode = binder.getNode('DuelBtn');
         this._applyDuelLock();
@@ -380,6 +391,7 @@ export class ActionCommandComposite extends CompositePanel {
             this._spRingSprite.node.active = !isReady;
         }
         this._setReadyPulse(isReady);
+        this._applyUltimateDim(isReady);
 
         // 更新奧義標籤（SP滿→發動，SP未滿→奧義）
         if (this._ultLabel) {
@@ -390,6 +402,20 @@ export class ActionCommandComposite extends CompositePanel {
         if (this._spPctLabel) {
             this._spPctLabel.node.active = !isReady;
             if (!isReady) this._spPctLabel.string = `SP ${pct}%`;
+        }
+    }
+
+    /**
+     * SP 未滿時奧義鈕灰階（PROG-2-11120）：只灰按鈕本體，不動 SP 環；不改 interactable，
+     * 點擊仍由 _onUltimateClick 顯示「蓄力中」提示。
+     */
+    private _applyUltimateDim(ready: boolean): void {
+        const btn = this._ultimateBtnNode;
+        if (!btn) return;
+        const ringNode = this._spRingSprite?.node ?? null;
+        for (const sprite of btn.getComponentsInChildren(Sprite)) {
+            if (ringNode && (sprite.node === ringNode || sprite.node.isChildOf(ringNode))) continue;
+            sprite.grayscale = !ready;
         }
     }
 
@@ -489,6 +515,10 @@ export class ActionCommandComposite extends CompositePanel {
             : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
 
         this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
+        if (!this._previewHintShown) {
+            this._previewHintShown = true;
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.battle.preview.hint') });
+        }
     }
 
     /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
@@ -668,6 +698,7 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 計謀：通知父節點 */
     private _onTacticsClick(): void {
+        if (this._tacticsPreviewHeld()) return;
         // 不可用時先說明原因（灰掉的按鈕點了不能沒有回饋），再擋下
         if (!this._tacticClickable) this._toastTacticsBlocked();
         if (!this._tacticClickable) return;

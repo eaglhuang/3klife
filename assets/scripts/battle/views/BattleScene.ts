@@ -5,7 +5,7 @@ import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
-import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, BlockInputEvents, UITransform } from "cc";
+import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform } from "cc";
 import {
   Faction,
   GAME_CONFIG,
@@ -27,6 +27,7 @@ import { BoardRenderer } from "./BoardRenderer";
 import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
+import { BattleStartupInputGate } from './BattleStartupInputGate';
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
@@ -50,6 +51,7 @@ import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaB
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
 import { buildQaMixedTallyCards, parseQaTallyMode, parseQaTallyPage } from "../../core/systems/QaTallyFixture";
 import { resolveDefenseTurnLimit, siegeDefenderOf } from "../../core/systems/DefenseBattle";
@@ -160,7 +162,8 @@ export class BattleScene extends Component {
   // ─── 生命週期 ─────────────────────────────────────────────────────────────
 
   private _startupOpacity: UIOpacity | null = null;
-  private _startupBlocker: BlockInputEvents | null = null;
+  /** 載入期間擋住尚看不見、事件也還沒訂閱的 HUD 按鈕（PROG-2-11130） */
+  private _startupGate: BattleStartupInputGate | null = null;
 
   onLoad(): void {
     const canvas = this.getCanvasNode();
@@ -168,7 +171,7 @@ export class BattleScene extends Component {
     // 不停用 Canvas：子元件仍需初始化，但範例 HUD 不得先曝光或接受點擊。
     this._startupOpacity = canvas.getComponent(UIOpacity) ?? canvas.addComponent(UIOpacity);
     this._startupOpacity.opacity = 0;
-    if (!canvas.getComponent(BlockInputEvents)) this._startupBlocker = canvas.addComponent(BlockInputEvents);
+    this._startupGate = BattleStartupInputGate.attach(canvas);
   }
 
   async start(): Promise<void> {
@@ -186,6 +189,7 @@ export class BattleScene extends Component {
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
+      installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除
       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ServiceLoader 初始化完成");
 
@@ -535,6 +539,7 @@ export class BattleScene extends Component {
       if (enemyScale?.adaptiveHint) this.battleLogPanel?.append(enemyScale.adaptiveHint);
       for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) this.battleLogPanel?.append(line);
       this.presentSceneGambitFeedback();
+      this.turnFlowManager?.resetAutoPause();
       this.playTurnBanner(Faction.Player);
       this.turnFlowManager?.onPlanningStart();
 
@@ -600,8 +605,7 @@ export class BattleScene extends Component {
       SceneLoadProgress.step();
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
-      this._startupBlocker?.destroy();
-      this._startupBlocker = null;
+      this._releaseStartupGate();
       await this._signalCaptureReadyIfNeeded();
       // 戰場 BGM（PROG-2-10134）：UI 就緒、玩家看得到戰場時才開始，開戰段淡入後交叉淡入緊張段；截圖模式不播
       if (!isBattleCaptureMode) startBattleBgm();
@@ -630,11 +634,20 @@ export class BattleScene extends Component {
         if (this._startupOpacity) this._startupOpacity.opacity = 255;
       }
 
+    } finally {
+      // 任何失敗路徑都不可讓按鈕一直被擋住（PROG-2-11130）
+      this._releaseStartupGate();
     }
+  }
+
+  private _releaseStartupGate(): void {
+    this._startupGate?.release();
+    this._startupGate = null;
   }
 
   onDestroy(): void {
     uninstallBattleSfxGate();
+    uninstallBattleButtonFeedback();
     this.sceneContext.combatVisualQueue.length = 0;
     this.sceneContext.isDrainingCombatVisual = false;
     this.sceneContext.isAdvancingTurn = false;
