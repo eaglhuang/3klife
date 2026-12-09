@@ -46,7 +46,7 @@ import {
   resources,
 } from "cc";
 import { GAME_CONFIG, TroopType, TROOP_DEPLOY_COST } from "../../core/config/Constants";
-import { getFieldDeployFoodCost } from "../../core/systems/SortieDeploy";
+import { getFieldDeployFoodCost, getFieldDeployTroopCost } from "../../core/systems/SortieDeploy";
 import { describeCardDeploy } from "../../core/systems/SortieDeployScripts";
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
@@ -688,11 +688,21 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
   private updateSelectionLabel(): void {
     const cost = getFieldDeployFoodCost(this.selectedType);
     if (!this.selectionLabel) return;
+    // 實扣兵與部署同一來源（getFieldDeployTroopCost → getDeployCost）；改派普通兵時照兵種表
+    const tally = this.selectedTally && !this._deploysPlain() ? this.selectedTally.quality ?? 'R' : null;
+    const troops = getFieldDeployTroopCost(this.selectedType, false, tally).toLocaleString('en-US');
+    const i18n = services().i18n;
+    const troopLine = tally
+      ? i18n.t('ui.deploy.label.troops.tally', troops)
+      : this.selectedTally
+        ? i18n.t('ui.deploy.label.troops.fallback', troops)
+        : i18n.t('ui.deploy.label.troops', troops);
 
     this.selectionLabel.string = [
       `兵種：${this.toTroopDisplayName(this.selectedType)}`,
       `路線：${this.selectedLane + 1}`,
       `費用：${cost} 糧草`,
+      troopLine,
     ].join("\n");
 
     const button = this.getButtonBySlotIndex(this.selectedSlotIndex);
