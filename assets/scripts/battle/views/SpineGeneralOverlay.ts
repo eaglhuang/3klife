@@ -10,6 +10,8 @@ import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationC
 import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } from '../shared/SpineUnitPoolTuning';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
+import { hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { loadSkeletonData } from './SpineSharedAtlas';
 import { AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
@@ -57,7 +59,7 @@ interface Entry {
   shown: number;
   /** 受擊回饋進行中的狀態（PROG-2-9401）；結束後為 null。只疊加在畫面位置與顏色上，不碰移動與動作狀態。 */
   /** frame：受擊後第幾格；holdEnd：全白停留最後一格時的 elapsed（PROG-2-9483） */
-  hit: { elapsed: number; amplitude: number; flash: boolean; push: number; frame: number; holdEnd: number; curve: HitFlashCurve | null } | null;
+  hit: { elapsed: number; amplitude: number; flash: boolean; push: number; frame: number; holdEnd: number; curve: HitFlashCurve | null; flashScale: number } | null;
   /** 攻擊三段緩動（預備→出手→收招，PROG-2-10243）進行中的時鐘與參數；結束後為 null。只疊加畫面位移。 */
   lunge: { t: number; p: AttackEase; total: number } | null;
   /** 命中頓格剩餘秒數（PROG-2-9412）；大於 0 時骨架動畫與動作計時都停住。 */
@@ -444,7 +446,9 @@ export class SpineUnitOverlay {
   public hit(id: string, amplitudePx: number, flash = true, pushPx = 0, curve: HitFlashCurve | null = null): boolean {
     const entry = this.entries.get(id);
     if (!entry?.node?.isValid) return false;
-    entry.hit = { elapsed: 0, amplitude: Math.max(0, amplitudePx), flash, push: Math.max(0, pushPx), frame: -1, holdEnd: 0, curve };
+    // 減少動態：抖動與擊退位移歸零（時間軸照走，節奏不變）；閃白強度乘 ×0.4
+    const reduce = loadReduceMotionPref();
+    entry.hit = { elapsed: 0, amplitude: hitShakeAmplitude(amplitudePx, reduce), flash, push: hitPushPx(pushPx, reduce), frame: -1, holdEnd: 0, curve, flashScale: reduceMotionFlashAlpha(1, reduce) };
     return true;
   }
 
@@ -689,7 +693,7 @@ export class SpineUnitOverlay {
     const chargePose = entry.charge ? sampleChargePose(entry.charge.t, entry.charge.dur) : { scale: 1, shakeX: 0 };
     const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
-    const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) : 0;
+    const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) * hit.flashScale : 0;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
     const lungeX = entry.lunge ? state.facing * sampleAttackLunge(entry.lunge.t, entry.lunge.p) : 0;
     // 受擊後退：往面向的反方向推（單位都面向敵方），隊員跟著帶頭者位置走，所以整隊一起退

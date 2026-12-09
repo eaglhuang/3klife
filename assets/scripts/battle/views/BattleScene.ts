@@ -431,6 +431,7 @@ export class BattleScene extends Component {
         setIsDrainingCombatVisual: (next) => { this.sceneContext.isDrainingCombatVisual = next; },
         clearCombatVisualQueue: () => { this.sceneContext.combatVisualQueue.length = 0; },
         cancelPendingSkillTargeting: (showToast) => this.skillTargetingFlow?.cancelPendingSkillTargeting(showToast),
+        resetBridgeForRematch: () => this.battleUIBridge?.resetForRematch(),
       });
 
       // 6-3. 印出正式入口 log（統一格式）
