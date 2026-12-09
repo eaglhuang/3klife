@@ -4625,5 +4625,9 @@
   "ui.herowish.reqJoin": "、",
   "ui.herowish.picked": "今年の願いが決まりました：{title}。",
   "ui.herowish.alreadyPicked": "今年の願いはすでに決まっており、変更できません。",
-  "ui.herowish.invalidChoice": "その選択肢はありません。"
+  "ui.herowish.invalidChoice": "その選択肢はありません。",
+  "ui.worldWar.summary.base": "今季は征戦 {0} 件、{1} と {2} が衝突し、双方合わせて兵力 {3} を失った。",
+  "ui.worldWar.summary.withGrain": "今季は征戦 {0} 件、{1} と {2} が衝突し、双方合わせて兵力 {3} を失い、{1} は糧草 {4} を奪った。",
+  "ui.worldWar.summary.noLoss": "今季は征戦 {0} 件、{1} と {2} は互いの出方をうかがい、死傷はなかった。",
+  "ui.worldWar.playerName": "主公"
 }

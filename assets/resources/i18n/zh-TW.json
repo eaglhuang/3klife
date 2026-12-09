@@ -4690,5 +4690,9 @@
   "ui.herowish.reqJoin": "、",
   "ui.herowish.picked": "今年的願望定下了：{title}。",
   "ui.herowish.alreadyPicked": "今年的願望已經定下，不能再換。",
-  "ui.herowish.invalidChoice": "沒有這個選項。"
+  "ui.herowish.invalidChoice": "沒有這個選項。",
+  "ui.worldWar.summary.base": "本季征戰 {0} 場，{1} 與 {2} 交手，雙方共折損兵力 {3}。",
+  "ui.worldWar.summary.withGrain": "本季征戰 {0} 場，{1} 與 {2} 交手，雙方共折損兵力 {3}，{1} 另搶得糧草 {4}。",
+  "ui.worldWar.summary.noLoss": "本季征戰 {0} 場，{1} 與 {2} 互相試探，沒有傷亡。",
+  "ui.worldWar.playerName": "主公"
 }

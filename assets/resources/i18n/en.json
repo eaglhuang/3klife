@@ -4689,5 +4689,9 @@
   "ui.herowish.reqJoin": ", ",
   "ui.herowish.picked": "This year's wish is set: {title}.",
   "ui.herowish.alreadyPicked": "This year's wish is already set and cannot be changed.",
-  "ui.herowish.invalidChoice": "That option does not exist."
+  "ui.herowish.invalidChoice": "That option does not exist.",
+  "ui.worldWar.summary.base": "This season saw {0} battle(s): {1} clashed with {2}, and both sides lost {3} troops in total.",
+  "ui.worldWar.summary.withGrain": "This season saw {0} battle(s): {1} clashed with {2}, both sides lost {3} troops in total, and {1} seized {4} grain.",
+  "ui.worldWar.summary.noLoss": "This season saw {0} battle(s): {1} and {2} sized each other up, with no casualties.",
+  "ui.worldWar.playerName": "Your lord"
 }
