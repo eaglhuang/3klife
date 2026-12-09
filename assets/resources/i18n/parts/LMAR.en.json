@@ -1,0 +1,6 @@
+{
+  "lordMarriage.title": "Marriage Proposal",
+  "lordMarriage.body": "{lord} has sent an envoy, offering to wed {candidate} into your household. Your answer?",
+  "lordMarriage.accept": "Accept",
+  "lordMarriage.decline": "Decline"
+}

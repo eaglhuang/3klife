@@ -12,10 +12,10 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { NATION_DEFS, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import {
-    applyWorldEffects, directWorldStage, entryFactor, loadWorldStageData, worldEventText, normalizeCatalog, normalizePersonalities, normalizeTuning,
+    applyWorldEffects, directWorldStage, runWorldStageSeason, entryFactor, loadWorldStageData, worldEventText, normalizeCatalog, normalizePersonalities, normalizeTuning,
     type WorldStageData,
 } from '../assets/scripts/core/systems/WorldStageDirector';
-import { WORLD_ACTION_KINDS, EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport, type WorldStageSave } from '../assets/scripts/core/systems/WorldStageTypes';
+import { WORLD_ACTION_KINDS, EVENT_WORLD_SEASON_REPORT, EMPTY_WORLD_STAGE_SAVE, type SeasonWorldReport, type WorldStageSave } from '../assets/scripts/core/systems/WorldStageTypes';
 import type { WorldEventInput } from '../assets/scripts/core/systems/RivalWorldEvents';
 
 const nations = createRivalWorld().nations;
@@ -265,6 +265,24 @@ export function createWorldStageDirectorSuite(): TestSuite {
         assert.equals(reports[0].events.length, queued.length, '報告與佇列一致');
         assert.isTrue(reports[0].events.length >= 3 && reports[0].events.some((e) => e.involvesPlayer), '3 件以上且涉玩家');
         assert.isTrue(NATION_DEFS.length > 0, '勢力清單存在');
+    });
+
+    suite.test('諸侯提親只留新機制：目錄 marriage_player_offer 權重為 0，同一季不會同時出現兩種提親', () => {
+        const hot = createRivalWorld().nations.map((n) => ({ ...n, relation: 100 }));
+        let legacy = 0;
+        let both = 0;
+        let fresh = 0;
+        for (let s = 0; s < SEASONS; s++) {
+            const out = runWorldStageSeason({ season: s, nations: hot, nationNames: {}, mapOwners: {}, save: EMPTY_WORLD_STAGE_SAVE });
+            const legacyHit = out.inputs.some((e) => e.entryId === 'marriage_player_offer');
+            const freshHit = out.inputs.some((e) => e.id?.startsWith('ws-marriage-'));
+            if (legacyHit) legacy++;
+            if (freshHit) fresh++;
+            if (legacyHit && freshHit) both++;
+        }
+        assert.equals(0, legacy, '停用的目錄提親不應出現');
+        assert.equals(0, both, '同一季不會同時出現兩種提親');
+        assert.isTrue(fresh > 0, '新提親機制確實會出現');
     });
 
     return suite;

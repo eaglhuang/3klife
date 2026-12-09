@@ -13,6 +13,7 @@
 import placementJson from '../../../../resources/data/academy-course-placement.json';
 import mentorTrainingJson from '../../../../resources/data/academy-mentor-training-config.json';
 import { hmacSha256Hex } from '../../../shared/foundation/Sha256';
+import { DEFAULT_SUPPORT_RULES, supportEffectValue, supportTrainPct } from '../../../shared/support/SupportRules';
 import type { IAcademyCourseMentor, AcademyMentorRarity } from './AcademyCoursePlacement';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { isSameSchoolReady, SAME_SCHOOL_BONUS_PCT } from './AcademySameSchoolTraining';
@@ -23,6 +24,8 @@ export interface AcademyMentorTrainingConfig {
     presence: { burstRatePct: number };
     train: { bondGain: number; specialtyBondMultiplier: number };
     resonance: { bondMin: number; bonusPct: number };
+    /** 師門支援卡站課設定（PROG-2-11386）：同堂羈絆基值、席數、一堂上限、focus→得意課 */
+    support: { sameClassBond: number; seats: number; perCourseMax: number; specialtyByFocus: Record<string, AcademyStatKey> };
 }
 
 function configFail(path: string, why: string): never {
@@ -49,6 +52,25 @@ export function normalizeAcademyMentorTrainingConfig(raw: unknown): AcademyMento
             bondMin: configNum(r.resonance?.bondMin, 'resonance.bondMin', 0, 100),
             bonusPct: configNum(r.resonance?.bonusPct, 'resonance.bonusPct', 100, 1000),
         },
+        support: normalizeSupportStationConfig(r.support),
+    };
+}
+
+function normalizeSupportStationConfig(raw: unknown): AcademyMentorTrainingConfig['support'] {
+    const s = (raw ?? {}) as Record<string, unknown>;
+    const map = s.specialtyByFocus as Record<string, unknown> | undefined;
+    if (!map || typeof map !== 'object') configFail('support.specialtyByFocus', '必須是物件');
+    const specialtyByFocus: Record<string, AcademyStatKey> = {};
+    for (const focus of Object.keys(map as object)) {
+        const stat = (map as Record<string, unknown>)[focus];
+        if (!isStat(stat)) configFail(`support.specialtyByFocus.${focus}`, `必須是 ${ACADEMY_STAT_KEYS.join('／')} 其中之一`);
+        specialtyByFocus[focus] = stat as AcademyStatKey;
+    }
+    return {
+        sameClassBond: configNum(s.sameClassBond, 'support.sameClassBond', 0, 100),
+        seats: configNum(s.seats, 'support.seats', 1, 10),
+        perCourseMax: configNum(s.perCourseMax, 'support.perCourseMax', 1, 10),
+        specialtyByFocus,
     };
 }
 
@@ -94,6 +116,26 @@ export interface AcademyStationedRoster {
     specialty: AcademyStatKey;
     rarity: AcademyMentorRarity;
     resident: boolean;
+    /** 來源：教官武將（缺省）或師門支援卡（PROG-2-11386） */
+    source?: 'teacher' | 'support';
+    cardId?: string;
+    /** 支援卡等級與傳承（只有 support 有；B3 起 limitBreak 才影響等級上限） */
+    level?: number;
+    limitBreak?: number;
+    /** 支援卡的卡面倍率（support-cards 的 mult） */
+    mult?: number;
+}
+
+/** 支援卡站課快照（gimmickStatePayload.supportCards[i]）；欄位缺值時用安全預設 */
+interface RawSupportSlot {
+    cardId?: unknown;
+    name?: unknown;
+    bond?: unknown;
+    focus?: unknown;
+    rarity?: unknown;
+    mult?: unknown;
+    level?: unknown;
+    limitBreak?: unknown;
 }
 
 interface RawMentorSlot {
@@ -123,23 +165,60 @@ function rawMentorsOf(state: Readonly<AcademyStateSnapshot>): RawMentorSlot[] {
     return Array.isArray(list) ? (list as RawMentorSlot[]).filter((m) => !!m && typeof m.generalId === 'string') : [];
 }
 
-/** 本屆參與站位的教官：玩家帶入者 + 不足時的駐院名師；沒有帶任何教官的快照回空陣列 */
+/** 師門支援卡快照：只收有 cardId 的，依 support.seats 截斷；舊存檔沒有此欄位回空陣列 */
+function rawSupportsOf(state: Readonly<AcademyStateSnapshot>): RawSupportSlot[] {
+    const list = (state.gimmickStatePayload as { supportCards?: unknown }).supportCards;
+    if (!Array.isArray(list)) return [];
+    return (list as RawSupportSlot[]).filter((s) => !!s && typeof s.cardId === 'string').slice(0, ACADEMY_MENTOR_TRAINING.support.seats);
+}
+
+function clampLevel(value: unknown): number {
+    return typeof value === 'number' && Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1;
+}
+
+/** 支援卡 focus → 得意課；對應表在 academy-mentor-training-config.json support.specialtyByFocus，未知 focus 退回 int */
+function specialtyOfFocus(focus: unknown): AcademyStatKey {
+    const stat = typeof focus === 'string' ? ACADEMY_MENTOR_TRAINING.support.specialtyByFocus[focus] : undefined;
+    return isStat(stat) ? stat : 'int';
+}
+
+/**
+ * 本屆參與站位的人：玩家帶入的教官（不足 residentFillTo 時補駐院名師）＋師門支援卡（另占 support.seats 席，不占教官槽）。
+ * 沒有任何教官與支援卡的快照回空陣列；舊存檔沒有 supportCards 時結果與改版前相同。
+ */
 export function academyCourseRoster(state: Readonly<AcademyStateSnapshot>): AcademyStationedRoster[] {
     const raw = rawMentorsOf(state);
-    if (raw.length === 0) return [];
+    const supports = rawSupportsOf(state);
+    if (raw.length === 0 && supports.length === 0) return [];
     const roster: AcademyStationedRoster[] = raw.map((m) => {
         const id = m.generalId as string;
         const listed = ACADEMY_COURSE_CONFIG.specialtyByGeneralId[id];
         const specialty = isStat(m.specialty) ? m.specialty : isStat(listed) ? listed : CATEGORY_SPECIALTY[String(m.category)] ?? 'int';
         return { id, name: typeof m.name === 'string' ? m.name : id, bond: clampBond(m.bond), specialty, rarity: academyMentorRarityOf(m.rarity), resident: false };
     });
-    if (state.academyId !== AcademyId.YINGCHUAN) return roster;
-    for (const def of ACADEMY_COURSE_CONFIG.residents) {
-        if (roster.length >= ACADEMY_COURSE_CONFIG.residentFillTo) break;
-        if (roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0)) continue;
+    if (raw.length > 0 && state.academyId === AcademyId.YINGCHUAN) {
+        for (const def of ACADEMY_COURSE_CONFIG.residents) {
+            if (roster.length >= ACADEMY_COURSE_CONFIG.residentFillTo) break;
+            if (roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0)) continue;
+            roster.push({
+                id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id]),
+                specialty: def.specialty, rarity: def.rarity, resident: true,
+            });
+        }
+    }
+    for (const s of supports) {
         roster.push({
-            id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id]),
-            specialty: def.specialty, rarity: def.rarity, resident: true,
+            id: s.cardId as string,
+            name: typeof s.name === 'string' ? s.name : (s.cardId as string),
+            bond: clampBond(s.bond),
+            specialty: specialtyOfFocus(s.focus),
+            rarity: academyMentorRarityOf(s.rarity),
+            resident: false,
+            source: 'support',
+            cardId: s.cardId as string,
+            level: clampLevel(s.level),
+            limitBreak: typeof s.limitBreak === 'number' && Number.isFinite(s.limitBreak) ? Math.max(0, Math.floor(s.limitBreak)) : 0,
+            mult: typeof s.mult === 'number' && Number.isFinite(s.mult) && s.mult > 0 ? s.mult : 1,
         });
     }
     return roster;
@@ -186,10 +265,26 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
         boost[key] = 0;
         rainbowSum[key] = 0;
     }
+    const support = ACADEMY_MENTOR_TRAINING.support;
     for (const mentor of academyCourseRoster(state)) {
         const stat = rollStation(state, mentor);
         if (!stat) continue;
+        // 一堂同堂上限（規格 §7.1）：超出的人這回合視同沒到場
+        if (out[stat].mentors.length >= support.perCourseMax) continue;
         const isSpecialty = stat === mentor.specialty;
+        if (mentor.source === 'support') {
+            // 支援卡（規格 §6.3、§7.2）：基值＝卡的 trainBoost 實際值，不乘好感係數；彩圈（促膝）屬 B6，這裡不亮
+            const card = { rarity: mentor.rarity, mult: mentor.mult ?? 1 };
+            const trainPart = Math.floor((supportTrainPct(card, mentor.level ?? 1, DEFAULT_SUPPORT_RULES) * (isSpecialty ? 100 : cfg.offSpecialtyPct)) / 100);
+            const bondPct = supportEffectValue(DEFAULT_SUPPORT_RULES, 'bondGain', card, mentor.level ?? 1);
+            boost[stat] += trainPart;
+            out[stat].mentors.push({
+                id: mentor.id, source: 'support', cardId: mentor.cardId, name: mentor.name, bond: mentor.bond, isSpecialty, rainbow: false, rarity: mentor.rarity,
+                bonusPct: trainPart,
+                bondGain: Math.floor(support.sameClassBond * (1 + bondPct / 100)),
+            });
+            continue;
+        }
         const rainbow = isSpecialty && state.resonanceLockTurns === 0 && isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat);
         const bondFactor = 100 + Math.floor((mentor.bond * cfg.bondScalePct) / ACADEMY_BOND_MAX);
         const trainPart = Math.floor((cfg.trainBoostPctByRarity[mentor.rarity] * (isSpecialty ? 100 : cfg.offSpecialtyPct) * bondFactor) / 10000);
@@ -222,8 +317,14 @@ export interface AcademyBondApplied {
 /** 訓練後同格教官好感上升（改寫傳入的快照） */
 export function applyAcademyCourseBonds(state: AcademyStateSnapshot, mentors: readonly IAcademyCourseMentor[]): AcademyBondApplied[] {
     const slots = rawMentorsOf(state);
+    const supports = rawSupportsOf(state);
     return mentors.map((mentor) => {
         const after = Math.min(ACADEMY_BOND_MAX, mentor.bond + mentor.bondGain);
+        if (mentor.source === 'support') {
+            const card = supports.find((s) => s.cardId === mentor.id);
+            if (card) card.bond = after;
+            return { id: mentor.id, before: mentor.bond, after, unlockedRainbow: false };
+        }
         const slot = slots.find((m) => m.generalId === mentor.id);
         if (slot) slot.bond = after;
         else state.courseResidentBonds = { ...state.courseResidentBonds, [mentor.id]: after };
