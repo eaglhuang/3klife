@@ -24,18 +24,24 @@ export function heroPoolRule(service: LocalGachaService, opts: LocalGachaRuleOpt
     };
 }
 
-/** 紅顏池（12/09 使用者裁定）：召喚券與靈玉都能抽，有券先扣券（一抽一張）；券不夠整次抽改扣靈玉（單抽 150、十連 1500）；抽女性武將入名冊 */
+/** 紅顏池（12/09 使用者裁定；PM 補充拆分扣款）：有券先扣券（一抽一張），券不足的抽數用靈玉補（單抽 150、十連 1500 計）；抽女性武將入名冊 */
 export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
     return {
         async pull(req) {
             if (req.generals.length === 0) throw new Error('紅顏池目前沒有可抽的武將');
-            const pick = pickRedFaceCurrency(req.drawCount, {
+            const payment = pickRedFaceCurrency(req.drawCount, {
                 tickets: service.getCurrencyAmount('tickets'),
                 gems: service.getCurrencyAmount('gems'),
             });
-            if (!pick) throw new Error(`召喚券或靈玉不足：需要 ${req.drawCount} 張券，或 ${quoteGachaCost(req.drawCount)} 靈玉`);
-            if (pick.coin === 'tickets') return service.performPoolTicketSummon(req.poolId, req.drawCount, req.generals);
-            return service.performLocalGacha(req.poolId, req.drawCount, pick.cost, req.generals, {}, 'gems');
+            if (!payment) {
+                const tickets = Math.min(service.getCurrencyAmount('tickets'), req.drawCount);
+                const gemsNeed = quoteGachaCost(req.drawCount - tickets);
+                const gemsShort = gemsNeed - service.getCurrencyAmount('gems');
+                throw new Error(`靈玉不足：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
+            }
+            if (payment.gems === 0) return service.performPoolTicketSummon(req.poolId, req.drawCount, req.generals);
+            if (payment.tickets === 0) return service.performLocalGacha(req.poolId, req.drawCount, payment.gems, req.generals, {}, 'gems');
+            return service.performMixedPoolGacha(req.poolId, req.drawCount, payment, req.generals);
         },
     };
 }

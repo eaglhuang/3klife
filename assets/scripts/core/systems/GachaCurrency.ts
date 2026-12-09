@@ -110,18 +110,32 @@ export function pickGachaCurrency(
     return null;
 }
 
+export interface RedFacePayment {
+    /** 召喚券張數（一抽一張） */
+    readonly tickets: number;
+    /** 靈玉數（剩下的抽數照單抽 150、十連 1500 計） */
+    readonly gems: number;
+}
+
 /**
- * 紅顏池扣款（12/09 使用者裁定）：召喚券與靈玉都能抽，有券先扣券。
- * 券一抽一張；券數夠付整次抽數就全扣券，否則整次改扣靈玉（單抽 150、十連 1500）。
- * 兩者都不夠回傳 null。
+ * 紅顏池扣款拆分（12/09 PM 裁定）：有幾張券先用幾張，不足的抽數用靈玉補。
+ * 例：十連只有 3 張券 → 扣 3 張券＋靈玉 1050（7 抽 × 150）。靈玉不夠回 null。
  */
 export function pickRedFaceCurrency(
     drawCount: number,
     wallet: { readonly tickets: number; readonly gems: number },
-): { coin: 'tickets' | 'gems'; cost: number } | null {
+): RedFacePayment | null {
     const count = Math.max(0, Math.floor(Number.isFinite(drawCount) ? drawCount : 0));
-    if ((wallet.tickets ?? 0) >= count) return { coin: 'tickets', cost: count };
-    const gemCost = quoteGachaCost(count);
-    if ((wallet.gems ?? 0) >= gemCost) return { coin: 'gems', cost: gemCost };
-    return null;
+    const tickets = Math.min(Math.max(0, wallet.tickets ?? 0), count);
+    const gems = quoteGachaCost(count - tickets);
+    if ((wallet.gems ?? 0) < gems) return null;
+    return { tickets, gems };
+}
+
+/** 扣款前確認文字：寫清楚各扣多少（只列用到的貨幣） */
+export function describeRedFacePayment(drawCount: number, payment: RedFacePayment): string {
+    const parts: string[] = [];
+    if (payment.tickets > 0) parts.push(`召喚券 ${payment.tickets} 張`);
+    if (payment.gems > 0) parts.push(`靈玉 ${payment.gems}`);
+    return `本次 ${drawCount} 抽將扣：${parts.join('＋') || '無'}`;
 }

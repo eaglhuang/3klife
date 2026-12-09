@@ -63,7 +63,7 @@ export function createGachaApiSuite(): TestSuite {
         assert.isTrue(!d.ok && d.error === 'CURRENCY_NOT_ALLOWED');
     });
 
-    suite.test('紅顏池（12/09 裁定）：召喚券一抽一張，券夠先扣券；券不夠改扣靈玉 150／1500', () => {
+    suite.test('紅顏池（12/09 裁定）：召喚券一抽一張，有券先扣券；不足的抽數用靈玉補（150／抽，十連 1500）', () => {
         const base = { currencies: ['tickets', 'gems'] as const, singleCost: 150, tenCost: 1500 };
         const pool = { ...base, currencies: [...base.currencies] };
         assert.equals(1, gachaCostFor(pool, 'tickets', 1));
@@ -72,7 +72,11 @@ export function createGachaApiSuite(): TestSuite {
         const a = pickPullCurrency(pool, 10, { tickets: 10, gems: 0 });
         assert.isTrue(a.ok && a.currency === 'tickets' && a.cost === 10);
         const b = pickPullCurrency(pool, 10, { tickets: 9, gems: 1500 });
-        assert.isTrue(b.ok && b.currency === 'gems' && b.cost === 1500);
+        assert.isTrue(b.ok && b.currency === 'gems' && b.cost === 150 && b.tickets === 9);
+        const b2 = pickPullCurrency(pool, 10, { tickets: 3, gems: 1050 });
+        assert.isTrue(b2.ok && b2.cost === 1050 && b2.tickets === 3);
+        const b3 = pickPullCurrency(pool, 10, { tickets: 3, gems: 1049 });
+        assert.isTrue(!b3.ok && b3.error === 'INSUFFICIENT_CURRENCY' && b3.shortfall === 1);
         const c = pickPullCurrency(pool, 1, { tickets: 0, gems: 149 });
         assert.isTrue(!c.ok && c.error === 'INSUFFICIENT_CURRENCY' && c.shortfall === 1);
     });
