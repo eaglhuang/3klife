@@ -4335,7 +4335,7 @@
   "combo.prev": "前へ",
   "combo.next": "次へ",
   "combo.close": "戻る",
-  "combo.pair": "{0}＋{1}",
+  "combo.pair": "{0}・{1}",
   "combo.rule.assist": "合撃：両隊が同じ敵に隣接時、{0}で追撃",
   "combo.rule.ultimate": "{0}：主将{1}の奥義時に{2}隊が出陣中なら威力×{3}",
   "combo.ready": "今の編成で使用可",
