@@ -239,7 +239,7 @@ export function createDailyWorldNewsSuite(): TestSuite {
         const base: DailyNewsState = {
             ...EMPTY_DAILY_NEWS,
             worldNews: storeSeasonWorldNews(report([ev('trade_silk', 'diplomacy', '西域絲綢商隊路過，順便把貨賣了個好價錢。')])),
-            seasonDeeds: { season: 'S-2026-4', counts: { gift: 2, prison: 0, practice: 0 } },
+            seasonDeeds: { season: 'S-2026-4', counts: { gift: 2, prison: 0, practice: 0, trade: 0 } },
         };
         const next = refreshDailyNews(base, [], ROSTER, DAY1, ZERO_RANDOM, 'en');
         const world = next.news.find((n) => n.type === 'WORLD');
