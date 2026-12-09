@@ -1,9 +1,9 @@
 /**
  * DailyLordNews — 三國日報的「主公小事」段（純邏輯，不依賴 cc）
  *
- * 記下本季玩家做過的幾件事（送禮、探望牢中人、練習），每個登入日挑次數最多的一件，
+ * 記下本季玩家做過的幾件事（送禮、探望牢中人、練習、雜貨鋪買賣），每個登入日挑次數最多的一件，
  * 寫成一則白話短訊，例如「主公這季送了三次禮，城裡都說主公大方」。
- * 次數為 0 不出；同次數依固定順序（送禮、探望、練習）取一。句型由登入日雜湊決定，不耗亂數。
+ * 次數為 0 不出；同次數依固定順序（送禮、探望、練習、買賣）取一。句型由登入日雜湊決定，不耗亂數。
  * 句庫都在 daily-lord-news.json（四語系）。
  *
  * Unity 對照：像城裡的閒話板，記的是主公這季自己做過的事，每天挑一件貼上去。
@@ -11,11 +11,11 @@
 import lordData from '../../../resources/data/daily-lord-news.json';
 import type { DailyNewsItem } from './DailyNewsEngine';
 
-/** 可被記下的主公行為（買賣雜貨鋪的紀錄目前沒有季內計數，暫不納入） */
-export type LordDeedKey = 'gift' | 'prison' | 'practice';
+/** 可被記下的主公行為（送禮、探望牢中人、練習、雜貨鋪買賣） */
+export type LordDeedKey = 'gift' | 'prison' | 'practice' | 'trade';
 
 /** 挑選時的同分順序 */
-export const LORD_DEED_ORDER: readonly LordDeedKey[] = ['gift', 'prison', 'practice'];
+export const LORD_DEED_ORDER: readonly LordDeedKey[] = ['gift', 'prison', 'practice', 'trade'];
 
 export type LordNewsLocale = 'zh-TW' | 'zh-CN' | 'en' | 'ja';
 
@@ -32,10 +32,20 @@ export interface LordNewsData {
     readonly deeds: Readonly<Record<LordDeedKey, { readonly act: LocaleText; readonly talk: LocaleText }>>;
 }
 
-const EMPTY_COUNTS: Readonly<Record<LordDeedKey, number>> = { gift: 0, prison: 0, practice: 0 };
+const EMPTY_COUNTS: Readonly<Record<LordDeedKey, number>> = { gift: 0, prison: 0, practice: 0, trade: 0 };
 
 function isDeedKey(key: string): key is LordDeedKey {
     return (LORD_DEED_ORDER as readonly string[]).includes(key);
+}
+
+/** 換季時立刻丟掉舊季計數：季不同回傳 undefined，同季原樣保留（GameSession.advanceSeason 呼叫） */
+export function carrySeasonDeeds(prev: SeasonDeeds | undefined, season: string): SeasonDeeds | undefined {
+    return prev && prev.season === season ? prev : undefined;
+}
+
+/** 把任意語系字串收斂成句庫支援的四語系；不認得的回傳 zh-TW */
+export function toLordNewsLocale(locale: string): LordNewsLocale {
+    return locale === 'zh-CN' || locale === 'en' || locale === 'ja' ? locale : 'zh-TW';
 }
 
 /** 本季某件事加一次；換季時從零開始計 */
