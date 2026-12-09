@@ -1,0 +1,51 @@
+{
+  "_comment": "盟友兩難事件台詞 key（PROG-2-11419）。結果：為難獨白 torn、幫玩家 help_player、幫敵方 help_enemy、兩邊都不幫 neutral、回信勸和 peace_letter。每類 2 句佔位白話句，四語系齊全；定稿前由企劃改寫。不寫「AI」「系統」。",
+  "zh-TW": {
+    "worldstage.allyaid.dilemma.torn.1": "兩邊都是朋友，這下難辦了。",
+    "worldstage.allyaid.dilemma.torn.2": "一邊是老交情，一邊也是盟約，我得好好想想。",
+    "worldstage.allyaid.dilemma.help_player.1": "罷了，這回我站你這邊。",
+    "worldstage.allyaid.dilemma.help_player.2": "你的面子我給了，人我會派，但別讓我白跑。",
+    "worldstage.allyaid.dilemma.help_enemy.1": "對不住，那邊的交情更久，這次幫不了你。",
+    "worldstage.allyaid.dilemma.help_enemy.2": "話我說在前頭，這次我得先顧那邊。",
+    "worldstage.allyaid.dilemma.neutral.1": "你們自己談，我誰也不幫。",
+    "worldstage.allyaid.dilemma.neutral.2": "兩邊我都不得罪，這趟我就不摻和了。",
+    "worldstage.allyaid.dilemma.peace_letter.1": "我寫信給那邊，勸他們先歇歇手。",
+    "worldstage.allyaid.dilemma.peace_letter.2": "信已經送出去了，能不能和，看他們自己。"
+  },
+  "zh-CN": {
+    "worldstage.allyaid.dilemma.torn.1": "两边都是朋友，这下难办了。",
+    "worldstage.allyaid.dilemma.torn.2": "一边是老交情，一边也是盟约，我得好好想想。",
+    "worldstage.allyaid.dilemma.help_player.1": "罢了，这回我站你这边。",
+    "worldstage.allyaid.dilemma.help_player.2": "你的面子我给了，人我会派，但别让我白跑。",
+    "worldstage.allyaid.dilemma.help_enemy.1": "对不住，那边的交情更久，这次帮不了你。",
+    "worldstage.allyaid.dilemma.help_enemy.2": "话我说在前头，这次我得先顾那边。",
+    "worldstage.allyaid.dilemma.neutral.1": "你们自己谈，我谁也不帮。",
+    "worldstage.allyaid.dilemma.neutral.2": "两边我都不得罪，这趟我就不掺和了。",
+    "worldstage.allyaid.dilemma.peace_letter.1": "我写信给那边，劝他们先歇歇手。",
+    "worldstage.allyaid.dilemma.peace_letter.2": "信已经送出去了，能不能和，看他们自己。"
+  },
+  "en": {
+    "worldstage.allyaid.dilemma.torn.1": "We're friends with both sides. This is a tough one.",
+    "worldstage.allyaid.dilemma.torn.2": "An old bond on one side, a pact on the other. Let me think.",
+    "worldstage.allyaid.dilemma.help_player.1": "Fine. This time I'm standing with you.",
+    "worldstage.allyaid.dilemma.help_player.2": "I'll send a man for your sake. Don't make me regret it.",
+    "worldstage.allyaid.dilemma.help_enemy.1": "Sorry. They go back further, so I can't help you this time.",
+    "worldstage.allyaid.dilemma.help_enemy.2": "I'll be honest, I have to look after them first this time.",
+    "worldstage.allyaid.dilemma.neutral.1": "Settle it between yourselves. I'm backing neither of you.",
+    "worldstage.allyaid.dilemma.neutral.2": "I won't upset either side, so I'll stay out of this one.",
+    "worldstage.allyaid.dilemma.peace_letter.1": "I've written to them, urging them to cool off.",
+    "worldstage.allyaid.dilemma.peace_letter.2": "The letter is sent. Whether there's peace is up to them."
+  },
+  "ja": {
+    "worldstage.allyaid.dilemma.torn.1": "両方とも友人だ。これは困ったな。",
+    "worldstage.allyaid.dilemma.torn.2": "片方は古い縁、もう片方は盟約。よく考えさせてくれ。",
+    "worldstage.allyaid.dilemma.help_player.1": "仕方ない。今回はお前の側に立とう。",
+    "worldstage.allyaid.dilemma.help_player.2": "お前の顔を立てて人は出す。無駄足にはさせないでくれ。",
+    "worldstage.allyaid.dilemma.help_enemy.1": "すまないが、あちらの縁の方が長い。今回は助けられない。",
+    "worldstage.allyaid.dilemma.help_enemy.2": "正直に言う。今回はまずあちらを優先せねばならん。",
+    "worldstage.allyaid.dilemma.neutral.1": "二人で話をつけてくれ。どちらにも加担しない。",
+    "worldstage.allyaid.dilemma.neutral.2": "どちらも敵に回したくない。今回は口を出さないでおく。",
+    "worldstage.allyaid.dilemma.peace_letter.1": "あちらに手紙を書いた。少し矛を収めるよう勧めておいた。",
+    "worldstage.allyaid.dilemma.peace_letter.2": "手紙は送った。和睦するかどうかは、あちら次第だ。"
+  }
+}
