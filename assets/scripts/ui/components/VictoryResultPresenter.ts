@@ -1,0 +1,177 @@
+// @spec-source → 戰鬥勝利結算畫面規格書.md (doc_spec_1605) §2 版面、§4 獎勵四區、§7 i18n、實作卡 PROG-2-11486
+/**
+ * VictoryResultPresenter — 勝利結算畫面的「資料 → 顯示文字」純函式（不依賴 cc，可單元測試）。
+ *
+ * 輸入：computeVictoryRewards 的結果（PROG-2-11473）、名稱查詢、翻譯函式、可選的城池／勢力／將階資訊。
+ * 輸出：VictoryResultPresentation，給 VictoryResultComposite 直接寫進版面節點；畫面不再做數值運算。
+ *
+ * 規則（規格）：
+ * - 經驗列最多 4 位，依本場經驗由高到低取前 4，其餘折成「另有 N 位」。
+ * - 戰利品最多 maxVisibleSlots 格，超過的合併到「全部」格（lootOverflow 由純函式算出）。
+ * - 聲望列沒有可顯示內容時整列隱藏（回傳 null）。
+ */
+import type { BattleVictoryResultConfig, VictoryExpResult, VictoryRewards } from '../../core/systems/BattleVictoryRewards';
+
+/** 翻譯函式（與 services().i18n.t 同形）；缺鍵時呼叫端自行處理 */
+export type VictoryTranslate = (key: string, params?: Record<string, string | number>) => string;
+
+/** 名稱查詢：武將名、道具名（糧草、黃金也走道具名） */
+export interface VictoryNameResolver {
+    general(generalId: string): string;
+    item(itemId: string): string;
+}
+
+/** 畫面端才知道的附加資訊（純函式不推算）；沒有就不傳 */
+export interface VictoryPresentationContext {
+    /** 將階晉升後的稱號（已翻譯）；有才顯示「將階晉升」 */
+    rankUpTitle?: string;
+    /** 奪下城池的名稱（已翻譯）；有才顯示「○○ 歸入我方」 */
+    cityName?: string;
+    /** 被擊敗勢力名稱（已翻譯）與實力變化量 */
+    faction?: { name: string; delta: number };
+}
+
+export const VICTORY_EXP_VISIBLE_MAX = 4;
+
+export interface VictoryExpCellView {
+    generalId: string;
+    name: string;
+    levelText: string;
+    gainText: string;
+    /** 經驗條填充比例 0..1（已達最高等級為 1） */
+    barRatio: number;
+    mvpText: string | null;
+    levelUpText: string | null;
+    nearText: string | null;
+}
+
+export interface VictoryLootCellView {
+    itemId: string;
+    name: string;
+    qtyText: string;
+    rarity: string;
+    glow: string;
+}
+
+export interface VictoryResultPresentation {
+    /** 3 星顯示「大勝」，其餘「勝利」 */
+    title: string;
+    /** 三顆星是否亮起（索引 0～2 對應第 1～3 星） */
+    starsFilled: readonly [boolean, boolean, boolean];
+    starsA11y: string;
+    heroGeneralId: string | null;
+    heroName: string | null;
+    exp: VictoryExpCellView[];
+    expMoreText: string | null;
+    loot: VictoryLootCellView[];
+    /** 「全部」格文字（超過可見格數時才顯示） */
+    lootAllText: string | null;
+    lootEmptyText: string | null;
+    prestige: {
+        fameText: string | null;
+        rankUpText: string | null;
+        cityText: string | null;
+        factionText: string | null;
+        worldText: string | null;
+    };
+}
+
+function expBarRatio(exp: VictoryExpResult): number {
+    if (exp.expToNext === null || exp.expToNext <= 0) return 1;
+    return Math.min(1, Math.max(0, exp.expAfter / exp.expToNext));
+}
+
+/** 經驗列：依本場經驗由高到低，最多 4 位；原順序為同分的先後次序 */
+function buildExpCells(
+    rewards: VictoryRewards,
+    names: VictoryNameResolver,
+    t: VictoryTranslate,
+): { cells: VictoryExpCellView[]; more: number } {
+    const ranked = rewards.exp
+        .map((exp, index) => ({ exp, index }))
+        .sort((a, b) => (b.exp.gained - a.exp.gained) || (a.index - b.index))
+        .map((entry) => entry.exp);
+    const shown = ranked.slice(0, VICTORY_EXP_VISIBLE_MAX);
+    const cells = shown.map((exp): VictoryExpCellView => ({
+        generalId: exp.generalId,
+        name: names.general(exp.generalId),
+        levelText: t('ui.result.victory.exp.level', { n: exp.levelAfter }),
+        gainText: t('ui.result.victory.exp.gain', { exp: exp.gained }),
+        barRatio: expBarRatio(exp),
+        mvpText: exp.mvp ? t('ui.result.victory.exp.mvp') : null,
+        levelUpText: exp.levelUp
+            ? t('ui.result.victory.exp.levelup', { from: exp.levelBefore, to: exp.levelAfter })
+            : null,
+        nearText: exp.nearLevelUp && exp.expNeeded !== null
+            ? t('ui.result.victory.exp.near', { need: exp.expNeeded })
+            : null,
+    }));
+    return { cells, more: Math.max(0, ranked.length - shown.length) };
+}
+
+function buildPrestige(
+    rewards: VictoryRewards,
+    t: VictoryTranslate,
+    context: VictoryPresentationContext,
+): VictoryResultPresentation['prestige'] {
+    const { fame, worldInfluence } = rewards.prestige;
+    return {
+        fameText: fame > 0 ? t('ui.result.victory.prestige.fame', { n: fame }) : null,
+        rankUpText: context.rankUpTitle
+            ? t('ui.result.victory.prestige.rankup', { title: context.rankUpTitle })
+            : null,
+        cityText: context.cityName
+            ? t('ui.result.victory.prestige.city', { city: context.cityName })
+            : null,
+        factionText: context.faction
+            ? t('ui.result.victory.prestige.faction', {
+                faction: context.faction.name,
+                delta: context.faction.delta >= 0 ? `+${context.faction.delta}` : `${context.faction.delta}`,
+            })
+            : null,
+        worldText: worldInfluence > 0 ? t('ui.result.victory.prestige.world', { n: worldInfluence }) : null,
+    };
+}
+
+/**
+ * 組出勝利結算畫面要顯示的全部文字與狀態。
+ * @param rewards    computeVictoryRewards 的結果
+ * @param config     battle-victory-result.json（取戰利品可見格數）
+ * @param names      武將名、道具名查詢
+ * @param t          翻譯函式
+ * @param heroGeneralId 主將（左欄立繪）；沒有就傳 null
+ * @param context    可選的將階、城池、勢力資訊
+ */
+export function buildVictoryResultPresentation(
+    rewards: VictoryRewards,
+    config: BattleVictoryResultConfig,
+    names: VictoryNameResolver,
+    t: VictoryTranslate,
+    heroGeneralId: string | null = null,
+    context: VictoryPresentationContext = {},
+): VictoryResultPresentation {
+    const stars = rewards.stars;
+    const { cells: exp, more: expMore } = buildExpCells(rewards, names, t);
+    const visibleLoot = rewards.loot.slice(0, config.loot.maxVisibleSlots);
+    const overflow = rewards.lootOverflow;
+
+    return {
+        title: stars >= 3 ? t('ui.result.victory.title') : t('ui.result.victory.title.win'),
+        starsFilled: [stars >= 1, stars >= 2, stars >= 3],
+        starsA11y: t('ui.result.victory.a11y.stars', { n: stars }),
+        heroGeneralId,
+        heroName: heroGeneralId ? names.general(heroGeneralId) : null,
+        exp,
+        expMoreText: expMore > 0 ? t('ui.result.victory.exp.more', { n: expMore }) : null,
+        loot: visibleLoot.map((drop) => ({
+            itemId: drop.id,
+            name: names.item(drop.id),
+            qtyText: `×${drop.qty}`,
+            rarity: drop.rarity,
+            glow: drop.glow,
+        })),
+        lootAllText: overflow > 0 ? t('ui.result.victory.loot.all') : null,
+        lootEmptyText: rewards.loot.length === 0 ? t('ui.result.victory.loot.empty') : null,
+        prestige: buildPrestige(rewards, t, context),
+    };
+}
