@@ -42,7 +42,7 @@ export function createAcademyLedgerSingleSourceSuite(): TestSuite {
 
     suite.test('祈禱溢出走帳本（course 明細），舊欄位不動', () => {
         const s = fresh();
-        const r = { year: 1, overflowPoints: 6, statsAfter: s.stats, achievements: [] } as unknown as AcademyGoddessPrayerResult;
+        const r = { year: 1, overflowPoints: 6, statsAfter: s.stats, perStat: Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, { before: v }])), achievements: [] } as unknown as AcademyGoddessPrayerResult;
         const next = applyGoddessPrayerToSnapshot(s, r);
         assert.equals(26, readSnapshotKnowledgeLedger(next).balance);
         const last = next.knowledgeLedger!.entries[next.knowledgeLedger!.entries.length - 1];
