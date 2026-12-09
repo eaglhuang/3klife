@@ -185,11 +185,12 @@ export function createAcademyKnowledgeLedgerSuite(): TestSuite {
         assert.equals(JSON.stringify(l), JSON.stringify(back), '來回一次後內容相同');
     });
 
-    suite.test('存檔讀回：缺欄、型別錯、或 balance ≠ earned − spent 時回空帳本，不補點', () => {
+    suite.test('存檔讀回：缺欄或型別錯回空帳本；balance ≠ earned − spent 時保留 earned − spent，不補點', () => {
         const empty = createKnowledgeLedger();
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger(undefined)), 'undefined → 空');
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger(null)), 'null → 空');
-        assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger({ balance: 5, earned: 3, spent: 0 })), '帳對不上 → 空');
+        assert.equals(3, readKnowledgeLedger({ balance: 5, earned: 3, spent: 0 }).balance, '帳對不上 → 保留 earned−spent，不歸零也不多給');
+        assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger({ balance: 0, earned: 1, spent: 3 })), '花費大於入帳無法還原 → 空');
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger({ balance: -1, earned: 0, spent: 1 })), '負數 → 空');
         assert.equals(JSON.stringify(empty), JSON.stringify(readKnowledgeLedger('oops')), '非物件 → 空');
     });

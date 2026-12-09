@@ -19,7 +19,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
 import { academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
-import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+import { readSnapshotKnowledgeLedger, toSkillPointLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import {
     ACADEMY_STAT_KEYS,
     ACADEMY_STAT_TOTAL_CAP,
@@ -338,7 +338,7 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         })));
         const next = applyGoddessPrayerToSnapshot(snap, r);
         assert.equals(500, next.stats.str);
-        assert.equals(readAcademyPoints(snap.academyPoints).balance + r.overflowPoints, readAcademyPoints(next.academyPoints).balance);
+        assert.equals(toSkillPointLedger(readSnapshotKnowledgeLedger(snap)).balance + r.overflowPoints, toSkillPointLedger(readSnapshotKnowledgeLedger(next)).balance);
         assert.isTrue(hasGoddessPrayerFor(next, 1));
         assert.equals(1, readGoddessPrayerResults(next).length);
         // 重進不重領
