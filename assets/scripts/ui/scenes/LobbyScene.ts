@@ -147,6 +147,7 @@ import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRa
 import { startFunLobbyDirector } from '../fun/FunLobbyDirector';
 import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
+import { IntelForecastPopup } from '../components/IntelForecastPopup';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
@@ -1370,6 +1371,7 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._cancelMountScheduler();
         this._seasonNewsPopup.dispose();
+        this._intelForecastPopup.dispose();
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
         this._lobbyHall = null;
@@ -6372,6 +6374,8 @@ export class LobbyScene extends Component {
     private readonly _hallReportStack = new HallMissionReportStack();
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
+    /** 情報預測彈窗（PROG-2-11415）：程式建節點，不用預製體 */
+    private readonly _intelForecastPopup = new IntelForecastPopup();
     /** 換季前段彈窗佇列（任務回報疊 → 季報 → 季末小報，PROG-2-11020）；換季流程進行中才有 */
     private _seasonPopupQueue: SeasonPopupQueue | null = null;
     /** 目前顯示中的前段彈窗要怎麼收起（略過全部用）；沒有可收的（例如任務回報疊）為 null */
@@ -6625,6 +6629,7 @@ export class LobbyScene extends Component {
         const rival = new RivalDiplomacyController({
             world: () => services().session.rivals,
             setWorld: (world) => services().session.setRivals(world),
+            locale: () => services().i18n.locale,
             squad: () => services().session.rivalBattleSquad(),
             gold: () => gacha.getCurrencyAmount('gold'),
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
@@ -6639,6 +6644,10 @@ export class LobbyScene extends Component {
                 pay: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
                 save: () => services().session.worldStageSave,
                 nextSeason: () => services().session.nextSeasonIndex,
+                showForecast: (title, items) => {
+                    const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+                    return this._intelForecastPopup.show(host, { title, items });
+                },
             },
         });
         this._rival = rival;
