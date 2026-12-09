@@ -10,6 +10,8 @@ import { Color, Node } from 'cc';
 
 export interface IBattleHUDLike {
     node: Node;
+    /** 點天氣小標的回呼（PROG-2-11300）；戰場橋接層設定 */
+    onEnvChipTap?: ((weather: string | null) => void) | null;
     setFood(current: number, max: number): void;
     setPlayerGeneralId(generalId: string): void;
     setEnemyGeneralId(generalId: string): void;
