@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
-const cp = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { LockAdapter } = require('./adapters/atm-3klife/lock-adapter');
 const { createLockAdapterConfig } = require('./adapters/atm-3klife/lock-adapter-config');
 const { assertTaskIdFree, releaseReservedTaskId } = require('./lib/task-id-guard');
+const { findLocks } = require('./lib/task-lock-store');
 
 function parseFiles(rawArgs) {
   const filesFlagIndex = rawArgs.findIndex((arg) => /^--files(=|$)/.test(String(arg)));
@@ -47,58 +47,20 @@ function ignoredArgs(command, rawArgs) {
   return ignored;
 }
 
-function samePathKey(value) {
-  let resolved = path.resolve(value);
-  try {
-    resolved = fs.realpathSync.native(resolved);
-  } catch {
-    // missing directory: compare the plain path
-  }
-  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
-}
-
-// .task-locks/ is per checkout: a lock taken in one worktree is invisible to the
-// copy of this tool in another. Look for the same task id in the other
-// worktrees of this clone. Read-only; foreign locks are never modified.
+// Legacy per-checkout locks of other worktrees are honoured but read-only here.
 function findLocksInOtherWorktrees(adapter, taskId) {
-  if (!adapter.projectRoot || !fs.existsSync(path.join(adapter.projectRoot, '.git'))) {
+  if (!adapter.store) {
     return [];
   }
-  const listed = cp.spawnSync('git', ['-c', 'core.quotepath=off', 'worktree', 'list', '--porcelain'], {
-    cwd: adapter.projectRoot,
-    encoding: 'utf8',
-    windowsHide: true,
-  });
-  if (listed.status !== 0) {
-    return [];
-  }
-  const lockDirRel = path.relative(adapter.projectRoot, adapter.lockDir);
-  const own = samePathKey(adapter.projectRoot);
-  const found = [];
-  for (const line of String(listed.stdout).split(/\r?\n/)) {
-    const worktree = line.startsWith('worktree ') ? line.slice('worktree '.length).trim() : '';
-    if (!worktree || samePathKey(worktree) === own) {
-      continue;
-    }
-    const candidate = path.join(worktree, lockDirRel, `${taskId}.lock.json`);
-    if (!fs.existsSync(candidate)) {
-      continue;
-    }
-    let data = {};
-    try {
-      data = JSON.parse(fs.readFileSync(candidate, 'utf8'));
-    } catch {
-      data = {};
-    }
-    found.push({
+  return findLocks(adapter.store(), taskId)
+    .filter((record) => record.scope === 'foreign')
+    .map(({ worktree, data }) => ({
       worktree: worktree.split(path.sep).join('/'),
       agentName: String(data.agentName || 'unknown'),
       lockedAt: String(data.lockedAt || 'unknown'),
       reservationOnly: Boolean(data.reservationOnly),
       files: Array.isArray(data.files) ? data.files : [],
-    });
-  }
-  return found;
+    }));
 }
 
 function describeForeignLocks(locks) {
@@ -106,16 +68,16 @@ function describeForeignLocks(locks) {
 }
 
 function hasLocalLock(adapter, taskId) {
-  return !adapter.lockDir || fs.existsSync(path.join(adapter.lockDir, `${taskId}.lock.json`));
+  return !adapter.store || findLocks(adapter.store(), taskId).some((record) => record.scope !== 'foreign');
 }
 
 function warnAfterLock(adapter, taskId) {
-  if (!adapter.lockDir) {
+  if (!adapter.store) {
     return;
   }
   let files = [];
   try {
-    files = JSON.parse(fs.readFileSync(path.join(adapter.lockDir, `${taskId}.lock.json`), 'utf8')).files || [];
+    files = JSON.parse(fs.readFileSync(adapter.lockPath(taskId), 'utf8')).files || [];
   } catch {
     return;
   }
@@ -124,7 +86,7 @@ function warnAfterLock(adapter, taskId) {
   }
   const elsewhere = findLocksInOtherWorktrees(adapter, taskId);
   if (elsewhere.length > 0) {
-    console.error(`⚠️  "${taskId}" 在其他工作樹也有鎖檔（鎖檔不跨工作樹共用）:\n${describeForeignLocks(elsewhere)}`);
+    console.error(`⚠️  "${taskId}" 在其他工作樹還有舊版鎖檔（需到該工作樹解鎖）:\n${describeForeignLocks(elsewhere)}`);
   }
 }
 
@@ -272,12 +234,15 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
       if (!hasLocalLock(adapter, taskIdOrPrefix)) {
         const elsewhere = findLocksInOtherWorktrees(adapter, taskIdOrPrefix);
         if (elsewhere.length > 0) {
-          console.error(`❌ 解鎖失敗: "${taskIdOrPrefix}" 不在本工作樹（${adapter.lockDir.split(path.sep).join('/')}），但在其他工作樹仍被鎖定:\n${describeForeignLocks(elsewhere)}`);
+          console.error(`❌ 解鎖失敗: "${taskIdOrPrefix}" 不在共用鎖目錄或本工作樹，但在其他工作樹仍被鎖定:\n${describeForeignLocks(elsewhere)}`);
           console.error(`   請改用該工作樹的工具解鎖: node <worktree>/tools_node/task-lock.js unlock ${taskIdOrPrefix} <agent-name>`);
           return 1;
         }
       }
       adapter.unlock(taskIdOrPrefix, agentName);
+      for (const entry of findLocksInOtherWorktrees(adapter, taskIdOrPrefix)) {
+        console.error(`⚠️  其他工作樹仍有舊版鎖檔:\n${describeForeignLocks([entry])}`);
+      }
       return Number(process.exitCode || 0);
 
     case 'check':

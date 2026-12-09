@@ -2,7 +2,7 @@
 'use strict';
 
 // task-lock must not report success while dropping the scope, and must not
-// report "not locked" for a lock held in another worktree of the same clone.
+// claim to have unlocked anything it did not.
 // Everything runs inside a throwaway git repository.
 const assert = require('assert');
 const fs = require('fs');
@@ -39,8 +39,11 @@ function run(root, ...args) {
   return { status: result.status, out: `${result.stdout}${result.stderr}` };
 }
 
-function readLock(root, id) {
-  return JSON.parse(fs.readFileSync(path.join(root, '.task-locks', `${id}.lock.json`), 'utf8'));
+// new locks live in the git common dir, shared by all worktrees
+const sharedFile = (id) => path.join(mainRoot, '.git', 'task-locks', `${id}.lock.json`);
+
+function readLock(id) {
+  return JSON.parse(fs.readFileSync(sharedFile(id), 'utf8'));
 }
 
 try {
@@ -52,7 +55,7 @@ try {
   git(['worktree', 'add', '-q', otherRoot, '-b', 'other']);
 
   const id = 'PROG-2-0001';
-  const lockFile = path.join(mainRoot, '.task-locks', `${id}.lock.json`);
+  const lockFile = sharedFile(id);
 
   // reserve cannot take a scope: refuse before creating anything
   let r = run(mainRoot, 'reserve', 'PROG-2', 'agent-a', '--files', 'a.txt');
@@ -65,7 +68,7 @@ try {
   for (const bad of [['a.txt'], ['--file', 'a.txt']]) {
     r = run(mainRoot, 'lock', id, 'agent-a', ...bad);
     assert.strictEqual(r.status, 1, r.out);
-    assert.strictEqual(readLock(mainRoot, id).reservationOnly, true, 'reservation untouched');
+    assert.strictEqual(readLock(id).reservationOnly, true, 'reservation untouched');
   }
 
   // locking without a scope still works but says so
@@ -75,21 +78,27 @@ try {
 
   r = run(mainRoot, 'lock', id, 'agent-a', '--files=a.txt');
   assert.strictEqual(r.status, 0, r.out);
-  assert.deepStrictEqual(readLock(mainRoot, id).files, ['a.txt']);
+  assert.deepStrictEqual(readLock(id).files, ['a.txt']);
   assert.ok(!r.out.includes('scope 是空的'), r.out);
 
-  // another worktree sees the lock, cannot release it, and says where it is
-  r = run(otherRoot, 'check', id);
+  // a legacy per-checkout lock of another worktree is visible but read-only
+  const legacyId = 'PROG-2-0050';
+  const legacyFile = path.join(mainRoot, '.task-locks', `${legacyId}.lock.json`);
+  fs.mkdirSync(path.dirname(legacyFile), { recursive: true });
+  fs.writeFileSync(legacyFile, JSON.stringify({ taskId: legacyId, agentName: 'agent-a', lockedAt: new Date().toISOString(), files: [] }));
+  r = run(otherRoot, 'check', legacyId);
   assert.ok(r.out.includes('在其他工作樹被鎖定'), r.out);
-  r = run(otherRoot, 'unlock', id, 'agent-a');
+  r = run(otherRoot, 'unlock', legacyId, 'agent-a');
   assert.strictEqual(r.status, 1, r.out);
   assert.ok(r.out.includes('agent-a') && r.out.includes('/main'), r.out);
-  assert.ok(fs.existsSync(lockFile), 'foreign lock is never deleted');
+  assert.ok(fs.existsSync(legacyFile), 'foreign lock is never deleted');
 
-  // the owning worktree unlocks; afterwards "not locked" is true and exits 0
-  assert.strictEqual(run(mainRoot, 'unlock', id, 'agent-a').status, 0);
+  // a shared lock is released from any worktree; afterwards unlock exits 1
   r = run(otherRoot, 'unlock', id, 'agent-a');
   assert.strictEqual(r.status, 0, r.out);
+  assert.ok(!fs.existsSync(lockFile));
+  r = run(mainRoot, 'unlock', id, 'agent-a');
+  assert.strictEqual(r.status, 1, r.out);
   assert.ok(r.out.includes('未被鎖定'), r.out);
 
   console.log('PASS task-lock-scope-and-worktree');
