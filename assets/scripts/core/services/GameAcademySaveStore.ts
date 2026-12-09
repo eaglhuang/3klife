@@ -21,7 +21,7 @@ import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurtur
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
-import { readAcademyInjury } from '../systems/nurture/AcademyInjury';
+import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
 import { isKnowledgeLedgerShape, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
@@ -104,7 +104,7 @@ function readTrainByStat(raw: unknown): Record<string, number> {
 
 /**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
- * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
+ * 例外（PROG-2 snapinit）：injury／yearTrainByStat／yearRingByStat 缺值補預設（無傷、空統計），讓 #3744 掛接在舊檔中途也能啟動；其餘舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
  * 壞值由各 read* 函式回預設，不拖垮整份紀錄。學會戰法集合經 codec 去重並保留原順序。
  */
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
@@ -131,8 +131,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
-    if (state.yearTrainByStat !== undefined) state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
-    if (state.yearRingByStat !== undefined) state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
     if (state.talentAwakenEffect !== undefined) {
         const effect = readTalentAwakenEffect(state.talentAwakenEffect);
         if (effect) state.talentAwakenEffect = effect;
@@ -146,7 +147,6 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else if (flag === 'false') state.midtermMissed = false;
         else delete state.midtermMissed;
     }
-    if (state.injury !== undefined) state.injury = readAcademyInjury(state.injury);
     // 帳本壞掉就丟掉，讓轉接讀取退回舊 academyPoints，不用空帳本蓋掉有效點數
     if (state.knowledgeLedger !== undefined) {
         if (isKnowledgeLedgerShape(state.knowledgeLedger)) state.knowledgeLedger = readKnowledgeLedger(state.knowledgeLedger);

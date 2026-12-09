@@ -5,7 +5,11 @@
  * - 相遇機率 = 基礎 + 地點加成 + 季節加成 + 心情加成（每 10 點心情 moodPctPerTen），夾在 minPct～maxPct。
  * - 候選武將由呼叫端傳入（教官池／同學名冊）；本模組不新增武將、不讀武將資料。
  * - 亂數走 deriveRngSeed(根種子鍵, 固定標籤, 回合)，同存檔同回合重播必得同一結果（防 SL）。
- * - 相遇後好感增量依地點範圍抽出，夾在 favor.min～favor.max；好感達 bondCandidateAt 時回傳結緣候選旗標。
+ * - 地點 id 可直接用相遇地點（market／teahouse／hill／garden），也可用外出選單去處 id（tutor 經 placeAliases 對到 garden）。
+ * - 候選名單先去重並以 codepoint 排序再抽，呼叫端傳入順序（Set／Object.keys）不影響結果。
+ * - mood 不是有限數字（舊存檔或漏傳）時視為初始心情（clampMood）。
+ * - 相遇後好感增量依地點範圍抽出，favorDelta 為夾限後實際增加的好感（newFavor − currentFavor）；
+ *   好感達 bondCandidateAt 時回傳結緣候選旗標。
  *   旗標只是提示，是否真的開啟結緣由結緣系統決定。
  * - 不改外出的結算（心情、精力仍由 AcademyOutingRecuperate 處理），也不接畫面。
  */
@@ -13,6 +17,7 @@ import encounterJson from '../../../../resources/data/academy-outing-encounter.j
 import { deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { outingSeasonOf } from './AcademyOutingEventPick';
+import { clampMood } from './AcademyGrowthRules';
 
 export interface AcademyOutingEncounterPlaceRule {
     readonly placeKey: string;
@@ -34,6 +39,8 @@ export interface AcademyOutingEncounterRulesFile {
     };
     readonly favor: { readonly min: number; readonly max: number; readonly bondCandidateAt: number };
     readonly places: Readonly<Record<string, AcademyOutingEncounterPlaceRule>>;
+    /** 外出選單去處 id → 相遇地點 id（例如「與教官同行」tutor 在庭園 garden 相遇）；省略視為無別名 */
+    readonly placeAliases?: Readonly<Record<string, string>>;
 }
 
 /** 相遇數值與文案 key，來自 academy-outing-encounter.json。 */
@@ -46,7 +53,7 @@ export interface AcademyOutingEncounterInput {
     readonly turn: number;
     /** 季序（0 起算，與 seasonIndexOf 一致） */
     readonly seasonIndex: number;
-    /** 地點 id（market／teahouse／hill／garden）；其他地點不產生相遇 */
+    /** 地點 id（market／teahouse／hill／garden，或選單去處 id tutor）；其他地點不產生相遇 */
     readonly placeId: string;
     /** 出遊當下的心情 */
     readonly mood: number;
@@ -61,7 +68,7 @@ export interface AcademyOutingEncounterResult {
     readonly generalId: string | null;
     readonly titleKey: string | null;
     readonly lineKey: string | null;
-    /** 本次好感增量（未相遇為 0） */
+    /** 本次實際增加的好感（夾限後；未相遇為 0；好感已滿為 0） */
     readonly favorDelta: number;
     /** 增量後好感（夾限後；未相遇時等於 currentFavor） */
     readonly newFavor: number;
@@ -71,6 +78,17 @@ export interface AcademyOutingEncounterResult {
     readonly chancePct: number;
 }
 
+function placeRuleOf(placeId: string): AcademyOutingEncounterPlaceRule | undefined {
+    const rules = ACADEMY_OUTING_ENCOUNTER_RULES;
+    const has = (k: string): boolean => Object.prototype.hasOwnProperty.call(rules.places, k);
+    if (has(placeId)) return rules.places[placeId];
+    const aliases = rules.placeAliases;
+    if (aliases && Object.prototype.hasOwnProperty.call(aliases, placeId) && has(aliases[placeId])) {
+        return rules.places[aliases[placeId]];
+    }
+    return undefined;
+}
+
 function clamp(value: number, min: number, max: number): number {
     return Math.min(max, Math.max(min, value));
 }
@@ -78,11 +96,11 @@ function clamp(value: number, min: number, max: number): number {
 /** 相遇機率（百分比）：基礎 + 地點 + 季節 + 心情，夾在 minPct～maxPct。地點不在表內回傳 0。 */
 export function encounterChancePct(placeId: string, seasonIndex: number, mood: number): number {
     const rules = ACADEMY_OUTING_ENCOUNTER_RULES;
-    const place = Object.prototype.hasOwnProperty.call(rules.places, placeId) ? rules.places[placeId] : undefined;
+    const place = placeRuleOf(placeId);
     if (!place) return 0;
     const season = outingSeasonOf(seasonIndex);
     const seasonBonus = rules.chance.seasonPct[season] ?? 0;
-    const moodBonus = Math.floor(Math.max(0, mood) / 10) * rules.chance.moodPctPerTen;
+    const moodBonus = Math.floor(Math.max(0, clampMood(mood)) / 10) * rules.chance.moodPctPerTen;
     const raw = rules.chance.basePct + place.chanceBonusPct + seasonBonus + moodBonus;
     return clamp(raw, rules.chance.minPct, rules.chance.maxPct);
 }
@@ -104,7 +122,7 @@ export function rollAcademyOutingEncounter(input: AcademyOutingEncounterInput): 
         bondCandidate: false,
         chancePct,
     };
-    const place = Object.prototype.hasOwnProperty.call(rules.places, input.placeId) ? rules.places[input.placeId] : undefined;
+    const place = placeRuleOf(input.placeId);
     if (!place || input.candidateIds.length === 0 || rules.maxEncountersPerOuting <= 0) {
         return noEncounter;
     }
@@ -115,11 +133,14 @@ export function rollAcademyOutingEncounter(input: AcademyOutingEncounterInput): 
         return noEncounter;
     }
 
-    const generalId = input.candidateIds[rng.nextInt(input.candidateIds.length, 'encounter-pick')];
+    // 先去重並以 codepoint 排序再抽：同存檔同回合，不論呼叫端給的順序都抽到同一位
+    const pool = Array.from(new Set(input.candidateIds)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const generalId = pool[rng.nextInt(pool.length, 'encounter-pick')];
     const span = place.favorGain.max - place.favorGain.min + 1;
-    const favorDelta = place.favorGain.min + rng.nextInt(span, 'encounter-favor');
+    const rolledGain = place.favorGain.min + rng.nextInt(span, 'encounter-favor');
     const lineKey = place.lineKeys[rng.nextInt(place.lineKeys.length, 'encounter-line')];
-    const newFavor = clamp(input.currentFavor + favorDelta, rules.favor.min, rules.favor.max);
+    const newFavor = clamp(input.currentFavor + rolledGain, rules.favor.min, rules.favor.max);
+    const favorDelta = newFavor - input.currentFavor;
 
     return {
         encountered: true,

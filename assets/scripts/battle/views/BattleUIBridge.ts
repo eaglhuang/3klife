@@ -1860,7 +1860,7 @@ export class BattleUIBridge {
     }
     // 撤退要在戰報與 Toast 說清楚「是我方主動退」，否則玩家只看到戰敗結算會誤以為遊戲壞掉
     this.appendLog(retreatLogLine());
-    services().event.emit(EVENT_NAMES.ShowToast, { text: retreatLogLine() });
+    services().event.emit(EVENT_NAMES.ShowToast, { text: retreatLogLine(), duration: 3, surviveOverlay: true });
     this.ctx.ctrl?.retreatBattle();
   }
 
@@ -2465,7 +2465,7 @@ export class BattleUIBridge {
     playBattleAudio(BATTLE_AUDIO_CUE.fortressDamaged);
   }
 
-  private _onShowToast(data: { text: string; duration?: number; laneBanner?: boolean }): void {
+  private _onShowToast(data: { text: string; duration?: number; laneBanner?: boolean; surviveOverlay?: boolean }): void {
     if (!data?.text) return;
     // 敵軍來襲等教學橫幅：教學浮窗展開時排隊，避免兩個提示同框
     if (data.laneBanner) {
@@ -2474,7 +2474,7 @@ export class BattleUIBridge {
       if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
       return;
     }
-    this.ctx.deployRuntime?.showToast(data.text, data.duration);
+    this.ctx.deployRuntime?.showToast(data.text, data.duration, data.surviveOverlay ? { surviveOverlay: true } : undefined);
   }
 
   private _onTutorialCardOpen(open: boolean): void {

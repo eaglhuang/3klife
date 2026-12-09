@@ -25,13 +25,22 @@ import {
 const G = YINGCHUAN_GIMMICK;
 const GUO = 'guo-jia';
 
+/** 測試要走「引擎掛接未啟用」的舊路徑：把新入學預設的掛接欄位拿掉 */
+function withoutEngineHooks(s: AcademyStateSnapshot): AcademyStateSnapshot {
+    const copy = { ...s } as Record<string, unknown>;
+    delete copy.injury;
+    delete copy.yearTrainByStat;
+    delete copy.yearRingByStat;
+    return copy as unknown as AcademyStateSnapshot;
+}
+
 function enrolled(seed: string, mentorIds: readonly string[] = [GUO], bond = 0): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-xun', childId: 'child-a', academyId: AcademyId.YINGCHUAN, admissionTurn: 60,
         initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL,
     }, G);
     const defs = mentorIds.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
-    return assignYingchuanMentors(base, defs);
+    return withoutEngineHooks(assignYingchuanMentors(base, defs));
 }
 
 function courseOf(cards: readonly IAcademyCourseCard[], mentorId: string): IAcademyCourseCard | undefined {

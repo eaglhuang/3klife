@@ -5,6 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { clampAcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import {
     ACADEMY_GODDESS_PRAYER_CONFIG as CFG,
     computeGoddessPrayer,
@@ -39,6 +40,14 @@ function exampleInput(): AcademyGoddessPrayerInput {
         ],
         flawlessYear: false,
     };
+}
+
+/** 入帳後五維：statsAfter 加上小成就全維加成，補到上限為止（與 applyGoddessPrayerToSnapshot 相同） */
+function credited(r: AcademyGoddessPrayerResult): Record<'str' | 'int' | 'lea' | 'pol' | 'cha', number> {
+    const bonus = r.achievements.reduce((sum, a) => sum + (a.reward.allStatBonus ?? 0), 0);
+    const out = {} as Record<'str' | 'int' | 'lea' | 'pol' | 'cha', number>;
+    for (const k of ['str', 'int', 'lea', 'pol', 'cha'] as const) out[k] = Math.min(CFG.statCap, r.statsAfter[k] + bonus);
+    return clampAcademyStats(out);
 }
 
 function must(r: AcademyGoddessPrayerResult | null): AcademyGoddessPrayerResult {
@@ -139,7 +148,7 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         assert.equals(87, v.totalGain);
         assert.equals(720, v.totalAfter);
         assert.equals(v.totalBefore + v.totalGain, v.totalAfter);
-        assert.equals(academyGradeOf(result.statsAfter), v.grade.gradeAfter);
+        assert.equals(academyGradeOf(credited(result)), v.grade.gradeAfter);
         assert.equals(academyGradeOf(exampleInput().stats), v.grade.gradeBefore);
     });
 
@@ -204,8 +213,8 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         const v = buildAcademyGoddessPrayerView(result);
         assert.equals(0, v.grade.midtermPenalty);
         assert.isTrue(v.grade.midtermPenaltyNote === null);
-        assert.equals(academyRatingScore(result.statsAfter), v.grade.scoreAfter);
-        assert.equals(academyGradeOf(result.statsAfter), v.grade.gradeAfter);
+        assert.equals(academyRatingScore(credited(result)), v.grade.scoreAfter);
+        assert.equals(academyGradeOf(credited(result)), v.grade.gradeAfter);
     });
 
     suite.test('期中扣分：midtermMissed=true 依規則扣分，評級分與預告扣掉同額', () => {
@@ -214,8 +223,8 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         assert.isTrue(penalty > 0);
         const v = buildAcademyGoddessPrayerView(result, { midtermMissed: true });
         assert.equals(penalty, v.grade.midtermPenalty);
-        assert.equals(academyRatingScore(result.statsAfter) - penalty, v.grade.scoreAfter);
-        assert.equals(academyGradeOf(result.statsAfter, penalty), v.grade.gradeAfter);
+        assert.equals(academyRatingScore(credited(result)) - penalty, v.grade.scoreAfter);
+        assert.equals(academyGradeOf(credited(result), penalty), v.grade.gradeAfter);
         const next = v.grade.nextGrade;
         assert.isTrue(next !== null);
         assert.equals(Math.max(0, ACADEMY_GRADE_SCORE_MIN[next!] - v.grade.scoreAfter), v.grade.nextScoreGap);
@@ -232,7 +241,7 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         const result = must(computeGoddessPrayer(exampleInput()));
         const v = buildAcademyGoddessPrayerView(result, { deduction: 7 });
         assert.equals(7, v.grade.midtermPenalty);
-        assert.equals(academyRatingScore(result.statsAfter, 7), v.grade.scoreAfter);
+        assert.equals(academyRatingScore(credited(result), 7), v.grade.scoreAfter);
         assert.isTrue(v.grade.midtermPenaltyNote !== null);
         assert.equals('ui.academy.rating.midterm_penalty', v.grade.midtermPenaltyNote!.key);
         assert.equals('7', v.grade.midtermPenaltyNote!.args[0]);
@@ -253,7 +262,7 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         const v = buildAcademyGoddessPrayerView(result, { deduction: -50 });
         assert.equals(0, v.grade.midtermPenalty);
         assert.isTrue(v.grade.midtermPenaltyNote === null);
-        assert.equals(academyRatingScore(result.statsAfter), v.grade.scoreAfter);
+        assert.equals(academyRatingScore(credited(result)), v.grade.scoreAfter);
     });
 
     suite.test('期中扣分：不改傳入結果，且說明 key 在四語系都存在', () => {
@@ -267,6 +276,36 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
             const dict = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')) as Record<string, string>;
             assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${f} 缺少 ${key}`);
         }
+    });
+
+    suite.test('M1：評級分與等級含五星連鎖全維加成，與入帳後五維一致', () => {
+        const base = must(computeGoddessPrayer(exampleInput()));
+        // 門檻 B530（12/10 校準）：每維 223 -> 100+floor(23/4)=105，五維合計 525（C）；加 1 點全維後每維 224 -> 100+floor(24/4)=106，合計 530（B）
+        const statsAfter = { str: 223, int: 223, lea: 223, pol: 223, cha: 223 };
+        const result: AcademyGoddessPrayerResult = {
+            ...base,
+            statsAfter,
+            achievements: [{ id: 'FIVE_STAR_CHAIN', reward: { allStatBonus: 1 } }],
+        };
+        const v = buildAcademyGoddessPrayerView(result);
+        const credited = { str: 224, int: 224, lea: 224, pol: 224, cha: 224 };
+        assert.equals(academyRatingScore(credited), v.grade.scoreAfter, '評級分含全維加成');
+        assert.equals(academyGradeOf(credited), v.grade.gradeAfter, '等級含全維加成');
+        assert.equals('B', v.grade.gradeAfter);
+        assert.equals(ACADEMY_GRADE_SCORE_MIN.A - academyRatingScore(credited), v.grade.nextScoreGap, '差距以入帳後分數計');
+    });
+
+    suite.test('M1：全維加成不超過五維上限', () => {
+        const base = must(computeGoddessPrayer(exampleInput()));
+        const cap = CFG.statCap;
+        const result: AcademyGoddessPrayerResult = {
+            ...base,
+            statsAfter: { str: cap, int: cap, lea: cap, pol: cap, cha: cap },
+            achievements: [{ id: 'FIVE_STAR_CHAIN', reward: { allStatBonus: 5 } }],
+        };
+        const v = buildAcademyGoddessPrayerView(result);
+        // 五維各 500 總 2500 超過總量 2000，入帳後夾成 500/500/500/500/0 之類（沿用 clampAcademyStats）
+        assert.equals(academyRatingScore(clampAcademyStats({ str: cap, int: cap, lea: cap, pol: cap, cha: cap })), v.grade.scoreAfter);
     });
 
     return suite;

@@ -16,6 +16,7 @@ import {
     type AcademyPrayerAchievement,
     type AcademyPrayerMentor,
     type AcademyPrayerStatResult,
+    prayerCreditedStats,
 } from './AcademyGoddessPrayer';
 import {
     ACADEMY_GRADE_SCORE_MIN,
@@ -336,8 +337,10 @@ export function buildAcademyGoddessPrayerView(result: AcademyGoddessPrayerResult
     const totalAfter = rows.reduce((s, r) => s + r.after, 0);
 
     const midtermPenalty = Math.max(0, options.deduction ?? midtermMissRatingDeduction(options.midtermMissed));
-    const scoreAfter = academyRatingScore(result.statsAfter, midtermPenalty);
-    const gradeAfter = academyGradeOf(result.statsAfter, midtermPenalty);
+    // 評級用「入帳後」五維：與 applyGoddessPrayerToSnapshot 共用 prayerCreditedStats（含單維 500、總量 2000 夾限）
+    const creditedStats = prayerCreditedStats(result, cfg);
+    const scoreAfter = academyRatingScore(creditedStats, midtermPenalty);
+    const gradeAfter = academyGradeOf(creditedStats, midtermPenalty);
     const nextGrade: Exclude<AcademyGrade, 'C'> | null = gradeAfter === 'S' ? null : gradeAfter === 'A' ? 'S' : gradeAfter === 'B' ? 'A' : 'B';
     const nextScoreGap = nextGrade === null ? null : Math.max(0, ACADEMY_GRADE_SCORE_MIN[nextGrade] - scoreAfter);
 

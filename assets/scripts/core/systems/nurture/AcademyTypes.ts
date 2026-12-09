@@ -43,6 +43,26 @@ export type AcademyStats = Record<AcademyStatKey, number>;
 export const ACADEMY_TOTAL_TURNS = 36;
 export const ACADEMY_STAT_CAP = 500;
 export const ACADEMY_STAT_TOTAL_CAP = 2000;
+
+export function academyStatTotal(stats: AcademyStats): number {
+    let total = 0;
+    for (const key of ACADEMY_STAT_KEYS) total += stats[key];
+    return total;
+}
+
+/** 五維硬天花板：單項 ≤500、總量 ≤2000（超出時從最後一項往前扣） */
+export function clampAcademyStats(stats: AcademyStats): AcademyStats {
+    const out = { ...stats };
+    for (const key of ACADEMY_STAT_KEYS) out[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(out[key])));
+    let excess = academyStatTotal(out) - ACADEMY_STAT_TOTAL_CAP;
+    for (let i = ACADEMY_STAT_KEYS.length - 1; i >= 0 && excess > 0; i--) {
+        const key = ACADEMY_STAT_KEYS[i];
+        const cut = Math.min(out[key], excess);
+        out[key] -= cut;
+        excess -= cut;
+    }
+    return out;
+}
 export const ACADEMY_ENERGY_MAX = 100;
 export const ACADEMY_TACTIC_SLOTS = 3;
 export const ACADEMY_TRAIT_SLOTS = 2;
@@ -194,6 +214,21 @@ export interface AcademyStateSnapshot {
     knowledgeLedger?: AcademyKnowledgeLedger;
     /** 教官師恩（結業時由各教官羈絆算出，影響道場傳承；缺值視為尚未結下師恩，見 AcademyMentorGratitude.ts，PROG-2-11462） */
     mentorGratitude?: AcademyMentorGratitudeState;
+    /** 外出相遇候選武將 id（教官池／同學名冊）；缺值或空陣列＝外出不抽相遇（PROG-2-11471） */
+    outingEncounterCandidates?: string[];
+    /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
+    lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+}
+
+/** 外出相遇紀錄：好感增量已同步寫入 schoolMentorBond[generalId] */
+export interface AcademyOutingEncounterRecord {
+    turn: number;
+    generalId: string;
+    titleKey: string;
+    lineKey: string;
+    favorDelta: number;
+    newFavor: number;
+    bondCandidate: boolean;
 }
 
 /** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */
