@@ -111,6 +111,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
+import { isFullscreenPageOpen, isFullscreenPageNode } from '../core/FullscreenPageGate';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
@@ -683,6 +684,12 @@ export class LobbyScene extends Component {
     /** 登入讀檔時擷取的未讀日報／晨報；面板掛好後開啟（PROG-2-1192） */
     private _dailyReport: DailyReportController | null = null;
     private _dailyReportHost: UIScreenPreviewHost | null = null;
+    /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
+    private _dailyReportDeferred = false;
+    /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
+    private _deferredSeasonReportOpen: (() => void) | null = null;
+    private _honorWallSuppressed = false;
+    private readonly _watchedFullscreenNodes = new WeakSet<Node>();
     private _rival: RivalDiplomacyController | null = null;
     private _hallBoardHost: UIScreenPreviewHost | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
@@ -1937,8 +1944,8 @@ export class LobbyScene extends Component {
         await this._ensureTacticNames();
         const session = services().session;
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
-            mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
-            mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
+            mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
+            mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
@@ -3270,6 +3277,58 @@ export class LobbyScene extends Component {
         this._tournamentHost.node.active = false;
     }
 
+    /** 全畫面頁宿主（修業）顯示狀態變化時，排到下一幀同步大廳浮層與報表讓位（同幀切換不閃） */
+    private _watchFullscreenHost(host: UIScreenPreviewHost): UIScreenPreviewHost {
+        if (isFullscreenPageNode(host.node.name) && !this._watchedFullscreenNodes.has(host.node)) {
+            this._watchedFullscreenNodes.add(host.node);
+            host.node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
+        }
+        this._scheduleFullscreenSync();
+        return host;
+    }
+
+    private _scheduleFullscreenSync(): void {
+        this.unschedule(this._syncFullscreenPages);
+        this.scheduleOnce(this._syncFullscreenPages, 0);
+    }
+
+    private readonly _syncFullscreenPages = (): void => {
+        if (!this.node?.isValid) return;
+        const open = isFullscreenPageOpen(this.node.children);
+        if (open) {
+            // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
+            const year1Host = this.node.getChildByName('Year1GoalsHost');
+            if (year1Host) year1Host.active = false;
+            this._suppressHonorWallHost(true);
+            if (this._dailyReportHost?.node.active) {
+                this._dailyReportHost.node.active = false;
+                this._dailyReportDeferred = true;
+            }
+            return;
+        }
+        this._suppressHonorWallHost(false);
+        // 回大廳：年份首年目標面板由進度刷新決定顯示與否；延後的日報與季報依序補開
+        void this._settleYear1Goals();
+        if (this._dailyReportDeferred) {
+            this._dailyReportDeferred = false;
+            this._openDailyReportIfPending();
+        }
+        const deferredSeason = this._deferredSeasonReportOpen;
+        this._deferredSeasonReportOpen = null;
+        deferredSeason?.();
+    };
+
+    private _suppressHonorWallHost(hide: boolean): void {
+        const node = this._honorWallHost?.node;
+        if (!node) return;
+        if (hide) {
+            if (node.active) { node.active = false; this._honorWallSuppressed = true; }
+        } else if (this._honorWallSuppressed) {
+            this._honorWallSuppressed = false;
+            node.active = true;
+        }
+    }
+
     /** 日報／晨報登入面板（PROG-2-1192）：預先掛載但維持隱藏，等載入遮罩結束後才由 _openDailyReportIfPending 開啟 */
     private async _mountDailyReport(): Promise<void> {
         const close = (): void => { if (this._dailyReportHost) this._dailyReportHost.node.active = false; };
@@ -3287,6 +3346,12 @@ export class LobbyScene extends Component {
         if (!this._dailyReportHost) return;
         // 新玩家／開場進行中不開日報（issue #2099 第 10 項）：首日日報只是「首次生成」，疊在開場與載入上反而擋路
         const report = this._isNewPlayer || this._isOpeningInProgress() ? null : this._dailyReport;
+        // 學府修業等全畫面頁開著：日報延後，關閉全畫面頁回大廳後再開（FullscreenPageGate）
+        if (report && isFullscreenPageOpen(this.node.children)) {
+            this._dailyReportHost.node.active = false;
+            this._dailyReportDeferred = true;
+            return;
+        }
         this._dailyReportHost.node.active = report !== null;
         if (!report) return;
         this._bringNodeToFront(this._dailyReportHost.node);
@@ -4114,6 +4179,8 @@ export class LobbyScene extends Component {
         const goals = this._year1Goals;
         const panel = this._year1Panel;
         if (!goals || !panel) return;
+        // 全畫面頁（修業）開著時不刷新、不顯示首年目標面板；回大廳後由同步流程再刷新
+        if (isFullscreenPageOpen(this.node.children)) { panel.node.active = false; return; }
         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
             panel.node.active = false;
@@ -7892,7 +7959,12 @@ export class LobbyScene extends Component {
             };
             // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
             this._seasonFlowPending = true;
-            void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) followUps(); });
+            const openSeasonReport = (): void => {
+                void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) followUps(); });
+            };
+            // 全畫面頁（修業）開著時季報延後，回大廳後才開；等待中的流程不會因此被跳過
+            if (isFullscreenPageOpen(this.node.children)) this._deferredSeasonReportOpen = openSeasonReport;
+            else openSeasonReport();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
             this._seasonFlowPending = false;
