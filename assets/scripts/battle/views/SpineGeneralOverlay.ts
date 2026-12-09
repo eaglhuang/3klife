@@ -1,7 +1,8 @@
 import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys, view } from 'cc';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { UnitAction, UnitPresentationCore, UnitPresentationState, resolveClipName } from '../shared/UnitPresentationCore';
-import { dustBeatsFor, floodDriftSample, stepBobOffset, walkBobPxFor } from '../shared/MoveFeedback';
+import { BOB_SETTLE_SEC, bobSettleFactor, dustBeatsFor, floodDriftSample, stepBobOffset, walkBobPxFor } from '../shared/MoveFeedback';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { getBattleJuice } from '../shared/BattleJuice';
 import { sampleChargePose } from '../shared/SkillCastPresentation';
 import { sampleBoundaryPulse } from '../shared/BoundaryPulse';
@@ -66,6 +67,11 @@ interface Entry {
   flashPainted: number;
   /** 步態時鐘（動畫秒）：從 move 動作開始累加，用來判斷落腳時機；離開 move 歸零。 */
   stepClock: number;
+  /** 停步起伏收尾：剛停下後經過的秒數（Infinity＝不收尾）；bobWalking 記上一格是否在走路。 */
+  bobSettleT: number;
+  bobWalking: boolean;
+  /** 最後一格走路時的起伏位移（帶頭者 leader、各隊員 own），停步後依 bobSettleFactor 收回 0。 */
+  bobSnap: { leader: number; own: number[] };
   /** 部署落地演出進行中的時鐘（秒，PROG-2-9409）；素材載好才開始走，結束後為 null。 */
   deploy: { t: number } | null;
   /** 放招蓄力進行中的時鐘（秒，PROG-2-9410）；結束後為 null。 */
@@ -218,7 +224,7 @@ export class SpineUnitOverlay {
     let entry = this.entries.get(id);
     if (entry && entry.config.path !== config.path) { this.remove(id); entry = undefined; }
     if (!entry) {
-      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null };
+      entry = { config, core: new UnitPresentationCore(config, { x, y }, facing), node: null, revision: -1, facing, loading: false, ready: [], visible, followers: [], members, squadScale: 1, shown: members, hit: null, lunge: null, freeze: 0, flashPainted: 0, stepClock: 0, bobSettleT: Infinity, bobWalking: false, bobSnap: { leader: 0, own: [] }, deploy: null, charge: null, boundary: null, drift: null, fade: null, persistTint: null };
       this.entries.set(id, entry);
       if (this.pendingDeploys.delete(id)) entry.deploy = { t: 0 };
     }
@@ -347,6 +353,7 @@ export class SpineUnitOverlay {
         if (entry.hit.frame < (entry.hit.curve ?? getHitFlashCurve()).holdFrames) entry.hit.holdEnd = entry.hit.elapsed;
       }
       if (entry.drift) entry.drift.t += Math.max(0, dt);
+      entry.bobSettleT += Math.max(0, dt);
       if (entry.lunge) { if (entry.freeze <= 0) entry.lunge.t += Math.max(0, dt); if (entry.lunge.t >= entry.lunge.total) entry.lunge = null; }
       if (entry.charge) { entry.charge.t += Math.max(0, dt); if (entry.charge.t >= entry.charge.dur) entry.charge = null; }
       if (entry.boundary) { entry.boundary.t += Math.max(0, dt); if (entry.boundary.t >= entry.boundary.dur) entry.boundary = null; }
@@ -698,9 +705,14 @@ export class SpineUnitOverlay {
     const flashChanged = this.paintFlash(skeleton, entry, flash);
     // 走路起伏：落腳最低、兩步中間最高，避免整隊像在地上滑
     const walking = state.action === 'move';
+    // 剛停下：起伏從停步前的位置平滑收回 0；減少動態時不收尾，直接歸零（同舊行為）
+    if (entry.bobWalking && !walking) entry.bobSettleT = loadReduceMotionPref() ? Infinity : 0;
+    entry.bobWalking = walking;
+    const settle = walking ? 1 : bobSettleFactor(entry.bobSettleT, BOB_SETTLE_SEC);
     const gait = entry.config;
     const bobPx = walking ? walkBobPxFor(gait.bobPx, view.getFrameSize().width, getBattleJuice().walkBob) : 0;
-    const leaderBob = walking ? stepBobOffset(entry.stepClock, 0, bobPx, gait.footfallIntervalSec) : 0;
+    const leaderBob = walking ? stepBobOffset(entry.stepClock, 0, bobPx, gait.footfallIntervalSec) : entry.bobSnap.leader * settle;
+    if (walking) entry.bobSnap.leader = leaderBob;
     // 部署落地：往上的位移與壓扁縮放（腳點為骨架原點，縮放不會讓腳離地）
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
@@ -735,7 +747,9 @@ export class SpineUnitOverlay {
       const pos = node.position;
       // 站位以「面向的後方」為準，所以 x 要跟著朝向翻面
       // pos 已含抖動偏移與帶頭者起伏；起伏換成隊員自己相位的，才是錯開的集體走路
-      const followerBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, bobPx, gait.footfallIntervalSec) - leaderBob : 0;
+      const ownBob = walking ? stepBobOffset(entry.stepClock, slot.phase * state.clip.duration, bobPx, gait.footfallIntervalSec) : (entry.bobSnap.own[i] ?? 0) * settle;
+      if (walking) entry.bobSnap.own[i] = ownBob;
+      const followerBob = ownBob - leaderBob;
       // 漂流：隊員各自錯開相位，沉浮不同步才像一群人在水裡掙扎；pos 已含帶頭者的沉浮，這裡換成自己的
       const memberDrift = entry.drift ? floodDriftSample(entry.drift.t, slot.phase + 0.25 * (i + 1)) : null;
       follower.setPosition(pos.x - slot.x * entry.squadScale * state.facing, pos.y + slot.y * entry.squadScale + followerBob - landing.dy + memberLanding.dy + (memberDrift ? memberDrift.dy - (drift?.dy ?? 0) : 0), this.flashZ(followerSkel, flash));
