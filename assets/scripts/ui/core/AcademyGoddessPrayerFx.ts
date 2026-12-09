@@ -6,35 +6,49 @@
  * 節點全部程式建立，於 onLoad 建一次後重用（手機記憶體）；不載入新圖檔，光環用 fxFrame('glow')。
  * 音效只透過 onCue(name) 回呼，這裡不綁任何音訊素材。
  *
- * 掛載方式（給主畫面接線用）：在任一節點上掛此元件，呼叫 play(result, { onCue, onFinish })。
+ * 每年都演完整版（不分是否結業年）：result.isFinalYear 為 true 時多演 1b「最後衝刺」格（60 秒），其餘 55 秒。
+ * play(null) 只代表設定檔明確要求略過（skipFinalYear=true），沒有資料可演才直接結束。
+ * 視覺事件（印章、三道圓環、鏡頭推近）都由時間軸純函式依 t 取值，另以 fx.* 事件經 onCue 通知呼叫端；不新增圖集。
+ * 掛載方式（給主畫面接線用）：在任一節點上掛此元件，呼叫 play(result, { onCue, onFinish, sprint })。
  * 節點需有 UITransform（元件會自動補），畫面以節點的寬高做比例排版。
  * 長按（第 1～7 格，第 6 格需 1 秒）會淡出後直接進第 8 格結算。
  *
  * Unity 對照：像一個 Timeline 播放器 MonoBehaviour，所有曲線是純 static 函式，播放頭每幀餵 t。
  */
-import { _decorator, Component, Graphics, Label, Node, Sprite, UITransform, Vec3 } from 'cc';
-import type { AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, UITransform } from 'cc';
+import { ACADEMY_GODDESS_PRAYER_CONFIG, type AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
 import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 import {
+    baseTimeAt,
     beamFraction,
     buildPrayerCues,
+    burstBadgeScale,
+    cameraScaleAt,
     canSkipAt,
+    capHintAlpha,
     countValue,
     cuesBetween,
     dimAt,
     figureAlpha,
-    PRAYER_SEGMENTS,
-    PRAYER_TOTAL_SEC,
+    mainBigValue,
     type PrayerCue,
-    ringRadiusAt,
+    type PrayerSprintData,
+    ringRadiiAt,
+    sealAlphaAt,
+    sealScaleAt,
     seal6Shake,
-    SKIP_FADE_SEC,
     segmentIndexAt,
+    segmentIndexOfId,
+    segmentsFor,
     shakeOffset,
     shouldSkip,
+    SKIP_FADE_SEC,
     skipTargetSec,
+    sprintPanelProgress,
+    sprintValues,
     statDisplayValue,
     statRevealStart,
+    totalSecFor,
 } from './AcademyGoddessPrayerTimeline';
 import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
 
@@ -49,15 +63,28 @@ const ACHIEVE_NAMES: Record<string, string> = {
     CROSS_PASS: '跨越關口',
     AUSPICIOUS: '祥瑞天降',
 };
-const CAPTIONS = ['結業前夜', '女神降臨', '學子祈禱', '五維逐條爆發', '教官與支援卡加持', '主屬性大爆發', '小成就與天賦預告', '結算與評級', '第二年開學'];
+/** 分段標題，依分段 id 取（一般版與結業年共用） */
+const CAPTIONS: Record<string, string> = {
+    eve: '結業前夜',
+    sprint: '最後衝刺・焚香祭天',
+    descent: '女神降臨',
+    pupil: '學子祈禱',
+    wave1: '五維逐條爆發',
+    wave2: '教官與支援卡加持',
+    wave3: '主屬性大爆發',
+    achieve: '小成就與天賦預告',
+    settle: '結算與評級',
+};
 /** 小於此 0～1 的光環強度不畫（省 draw call） */
 const EPS = 0.001;
 
 export interface AcademyGoddessPrayerFxOptions {
-    /** 音效事件回呼；name 見 buildPrayerCues，呼叫端自行映射到素材 */
+    /** 音效／畫面事件回呼；name 見 buildPrayerCues（fx.* 為畫面事件），呼叫端自行映射到素材 */
     onCue?: (name: string) => void;
-    /** 演出結束（第 9 格結束或無演出）時呼叫一次 */
+    /** 演出結束（最後一格結束或無演出）時呼叫一次 */
     onFinish?: () => void;
+    /** 結業年 1b 最後衝刺格的數字；沒給時 1b 只顯示文字、數字為 0 */
+    sprint?: PrayerSprintData;
 }
 
 @ccclass('AcademyGoddessPrayerFx')
@@ -73,6 +100,8 @@ export class AcademyGoddessPrayerFx extends Component {
     private skipping = false;
     private skipFadeSec = 0;
     private built = false;
+    /** 本次演出是否為結業年版本（多 1b 格、總長 60 秒） */
+    private final = false;
 
     private world: Node | null = null;
     private beam: Graphics | null = null;
@@ -86,6 +115,22 @@ export class AcademyGoddessPrayerFx extends Component {
     private settleLabel: Label | null = null;
     private newYearLabel: Label | null = null;
     private hint: Label | null = null;
+    private sprintLabel: Label | null = null;
+    private bigLabel: Label | null = null;
+    private badgeLabel: Label | null = null;
+    private capLabel: Label | null = null;
+    private sealLabel: Label | null = null;
+
+    /** 重用的暫存色（render 每幀不 new Color），Graphics／Sprite 的 setter 會複製數值 */
+    private readonly tmpColor = new Color();
+    private readonly goldRgb = colorOf(STAGE_COLORS.gold);
+    /** 上一幀畫過的圖形參數；沒變就不重畫（Graphics.clear 後重畫成本高） */
+    private lastBeamW = -1;
+    private lastRingKey = '';
+    private lastFigureKey = '';
+    private lastDimKey = '';
+    private lastHaloKey = '';
+    private lastLayoutKey = '';
 
     onLoad(): void {
         if (!this.node.getComponent(UITransform)) this.node.addComponent(UITransform);
@@ -102,7 +147,10 @@ export class AcademyGoddessPrayerFx extends Component {
         this.node.off(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
     }
 
-    /** 開始演出；result 為 null（例如非最後一學年）時直接結束 */
+    /**
+     * 開始演出。每年都演完整版；result.isFinalYear 為 true 時演結業年版（多 1b 最後衝刺）。
+     * result 為 null 只會在設定 skipFinalYear=true 且為結業年時出現，此時沒有資料可演，直接結束。
+     */
     play(result: AcademyGoddessPrayerResult | null, opts: AcademyGoddessPrayerFxOptions = {}): void {
         this.opts = opts;
         if (!result) {
@@ -112,7 +160,8 @@ export class AcademyGoddessPrayerFx extends Component {
             return;
         }
         this.result = result;
-        this.cues = buildPrayerCues(result.achievements.length);
+        this.final = result.isFinalYear === true;
+        this.cues = buildPrayerCues(result.achievements.length, this.final);
         this.t = 0;
         this.cueCursor = -1;
         this.holding = false;
@@ -121,6 +170,8 @@ export class AcademyGoddessPrayerFx extends Component {
         this.skipFadeSec = 0;
         this.playing = true;
         this.node.active = true;
+        this.lastBeamW = -1;
+        this.lastRingKey = this.lastFigureKey = this.lastDimKey = this.lastHaloKey = this.lastLayoutKey = '';
         this.render();
     }
 
@@ -134,9 +185,10 @@ export class AcademyGoddessPrayerFx extends Component {
     update(dt: number): void {
         if (!this.playing) return;
 
-        if (this.holding && !this.skipping && canSkipAt(segmentIndexAt(this.t))) {
+        const segNow = segmentIndexAt(this.t, this.final);
+        if (this.holding && !this.skipping && canSkipAt(segNow, this.final)) {
             this.holdSec += dt;
-            if (shouldSkip(this.holdSec, segmentIndexAt(this.t))) {
+            if (shouldSkip(this.holdSec, segNow, this.final)) {
                 this.skipping = true;
                 this.skipFadeSec = 0;
             }
@@ -145,7 +197,7 @@ export class AcademyGoddessPrayerFx extends Component {
         if (this.skipping) {
             this.skipFadeSec += dt;
             if (this.skipFadeSec >= SKIP_FADE_SEC) {
-                this.jumpTo(skipTargetSec());
+                this.jumpTo(skipTargetSec(this.final));
                 this.skipping = false;
                 this.holding = false;
                 this.holdSec = 0;
@@ -159,8 +211,9 @@ export class AcademyGoddessPrayerFx extends Component {
         this.cueCursor = this.t;
         for (const name of fired) this.opts.onCue?.(name);
 
-        if (this.t >= PRAYER_TOTAL_SEC) {
-            this.t = PRAYER_TOTAL_SEC;
+        const total = totalSecFor(this.final);
+        if (this.t >= total) {
+            this.t = total;
             this.render();
             this.playing = false;
             this.node.active = false;
@@ -214,9 +267,21 @@ export class AcademyGoddessPrayerFx extends Component {
         this.settleLabel = childLabel(dimRoot, 'settle', 26, STAGE_COLORS.text, 0, true);
         this.newYearLabel = childLabel(dimRoot, 'newYear', 34, STAGE_COLORS.gold, 0, true);
         this.hint = childLabel(dimRoot, 'hint', 18, STAGE_COLORS.dim, 0, false);
+        this.sprintLabel = childLabel(dimRoot, 'sprint', 26, STAGE_COLORS.text, 0, true);
+        this.bigLabel = childLabel(dimRoot, 'bigNumber', 64, STAGE_COLORS.gold, 0, true);
+        this.badgeLabel = childLabel(dimRoot, 'badge', 36, STAGE_COLORS.gold, 0, true);
+        this.capLabel = childLabel(dimRoot, 'capHint', 20, STAGE_COLORS.dim, 0, false);
+        this.sealLabel = childLabel(dimRoot, 'seal', 72, STAGE_COLORS.danger, 0, true);
+        opacityOf(this.sealLabel.node);
+        opacityOf(this.capLabel.node);
     }
 
-    /** 依目前 t 更新所有節點（不重建節點） */
+    /** 字串沒變就不重設（Label 重設會觸發重排版） */
+    private setText(label: Label, text: string): void {
+        if (label.string !== text) label.string = text;
+    }
+
+    /** 依目前 t 更新所有節點（不重建節點、不 new 暫存物件） */
     private render(): void {
         if (!this.result || !this.world) return;
         const ui = this.node.getComponent(UITransform);
@@ -224,110 +289,209 @@ export class AcademyGoddessPrayerFx extends Component {
         const W = ui.width;
         const H = ui.height;
         const t = this.t;
-        const seg = segmentIndexAt(t);
+        const fin = this.final;
+        const seg = segmentIndexAt(t, fin);
+        const segId = segmentsFor(fin)[seg].id;
+        // 曲線函式一律吃「一般時間」；結業年 1b 期間凍結在第 1 格畫面
+        const b = baseTimeAt(t, fin);
 
-        // 鏡頭震動與淡出
-        const shake = seal6Shake(t) + shakeOffset(t, 2, 6.5, 0.15) + shakeOffset(t, 8, 33, 0.4);
-        this.world.setPosition(new Vec3(shake, 0, 0));
+        // 鏡頭：震動、推拉、略過淡出
+        const shake = seal6Shake(b) + shakeOffset(b, 2, 6.5, 0.15) + shakeOffset(b, 8, 33, 0.4);
+        const scale = cameraScaleAt(t, fin);
+        this.world.setPosition(shake, 0, 0);
+        this.world.setScale(scale, scale, 1);
         const fadeOpacity = this.skipping ? Math.round(255 * (1 - this.skipFadeSec / SKIP_FADE_SEC)) : 255;
-        opacityOf(this.world).opacity = Math.max(0, fadeOpacity);
+        const op = opacityOf(this.world);
+        const nextOpacity = Math.max(0, fadeOpacity);
+        if (op.opacity !== nextOpacity) op.opacity = nextOpacity;
 
         // 光柱
-        const bw = beamFraction(t) * W;
-        this.beam!.clear();
-        if (bw > EPS) {
-            this.beam!.fillColor = colorOf(STAGE_COLORS.gold, 120);
-            this.beam!.rect(-bw / 2, -H / 2, bw, H);
-            this.beam!.fill();
+        const bw = Math.round(beamFraction(b) * W);
+        if (bw !== this.lastBeamW) {
+            this.lastBeamW = bw;
+            this.beam!.clear();
+            if (bw > EPS) {
+                this.beam!.fillColor = this.tmpColor.set(this.goldRgb.r, this.goldRgb.g, this.goldRgb.b, 120);
+                this.beam!.rect(-bw / 2, -H / 2, bw, H);
+                this.beam!.fill();
+            }
         }
 
-        // 光環（第 6 格）
-        this.rings!.clear();
-        const rr = ringRadiusAt(t) * W * 0.5;
-        if (rr > EPS) {
-            this.rings!.strokeColor = colorOf(STAGE_COLORS.gold, 200);
+        // 三道圓環（第 6 格，35 秒起）：半徑與透明度隨擴散遞減
+        const radii = ringRadiiAt(b);
+        const ringKey = `${Math.round(radii[0] * W)}|${Math.round(radii[1] * W)}|${Math.round(radii[2] * W)}`;
+        if (ringKey !== this.lastRingKey) {
+            this.lastRingKey = ringKey;
+            this.rings!.clear();
             this.rings!.lineWidth = 4;
-            this.rings!.circle(0, 0, rr);
-            this.rings!.stroke();
+            for (let i = 0; i < radii.length; i++) {
+                const rr = radii[i] * W * 0.5;
+                if (rr <= EPS) continue;
+                this.rings!.strokeColor = this.tmpColor.set(this.goldRgb.r, this.goldRgb.g, this.goldRgb.b, Math.round(200 * (1 - radii[i] * 0.6)));
+                this.rings!.circle(0, 0, rr);
+                this.rings!.stroke();
+            }
         }
 
         // 女神像輪廓
-        const fa = figureAlpha(t);
-        this.figure!.clear();
-        if (fa > EPS) {
-            this.figure!.strokeColor = colorOf(STAGE_COLORS.gold, Math.round(fa * 255));
-            this.figure!.lineWidth = 3;
-            this.figure!.circle(0, H * 0.15, H * 0.12);
-            this.figure!.stroke();
+        const fa = figureAlpha(b);
+        const figureKey = `${Math.round(fa * 255)}|${Math.round(H)}`;
+        if (figureKey !== this.lastFigureKey) {
+            this.lastFigureKey = figureKey;
+            this.figure!.clear();
+            if (fa > EPS) {
+                this.figure!.strokeColor = this.tmpColor.set(this.goldRgb.r, this.goldRgb.g, this.goldRgb.b, Math.round(fa * 255));
+                this.figure!.lineWidth = 3;
+                this.figure!.circle(0, H * 0.15, H * 0.12);
+                this.figure!.stroke();
+            }
         }
-        this.halo!.node.setPosition(new Vec3(0, H * 0.15, 0));
-        this.halo!.node.getComponent(UITransform)!.setContentSize(H * 0.4, H * 0.4);
-        this.halo!.color = colorOf(STAGE_COLORS.gold, Math.round(fa * 160));
+        const haloKey = `${Math.round(fa * 160)}|${Math.round(H)}`;
+        if (haloKey !== this.lastHaloKey) {
+            this.lastHaloKey = haloKey;
+            this.halo!.node.setPosition(0, H * 0.15, 0);
+            this.halo!.node.getComponent(UITransform)!.setContentSize(H * 0.4, H * 0.4);
+            this.halo!.color = this.tmpColor.set(this.goldRgb.r, this.goldRgb.g, this.goldRgb.b, Math.round(fa * 160));
+        }
 
         // 暗場（第 6 格）
-        const dv = dimAt(t);
-        this.dim!.clear();
-        if (dv > EPS) {
-            this.dim!.fillColor = colorOf('#000000', Math.round(dv * 255));
-            this.dim!.rect(-W / 2, -H / 2, W, H);
-            this.dim!.fill();
+        const dv = dimAt(b);
+        const dimKey = `${Math.round(dv * 255)}|${Math.round(W)}|${Math.round(H)}`;
+        if (dimKey !== this.lastDimKey) {
+            this.lastDimKey = dimKey;
+            this.dim!.clear();
+            if (dv > EPS) {
+                this.dim!.fillColor = this.tmpColor.set(0, 0, 0, Math.round(dv * 255));
+                this.dim!.rect(-W / 2, -H / 2, W, H);
+                this.dim!.fill();
+            }
         }
 
-        // 文字
-        this.caption!.string = CAPTIONS[seg] ?? '';
-        this.caption!.node.setPosition(new Vec3(0, H * 0.38, 0));
-        this.caption!.node.getComponent(UITransform)!.setContentSize(W, 40);
+        // 固定版位的文字節點只在尺寸變動時重設位置與大小
+        const layoutKey = `${Math.round(W)}|${Math.round(H)}`;
+        if (layoutKey !== this.lastLayoutKey) {
+            this.lastLayoutKey = layoutKey;
+            this.layoutStatic(W, H);
+        }
 
-        this.renderStats(W, H, t);
+        this.setText(this.caption!, this.captionFor(segId));
+        this.renderSprint(segId, t, W);
+        this.renderStats(W, H, b);
+        this.renderBurst(b);
 
-        const achievesOn = t >= PRAYER_SEGMENTS[6].start && t < PRAYER_SEGMENTS[7].start;
+        const achievesOn = segId === 'achieve';
         this.achieveLabel!.node.active = achievesOn;
         if (achievesOn) {
             const names = this.result.achievements.map((a) => ACHIEVE_NAMES[a.id] ?? a.id);
-            this.achieveLabel!.string = names.length > 0 ? names.join('、') : '本年未達成小成就';
-            this.achieveLabel!.node.setPosition(new Vec3(0, -H * 0.12, 0));
+            this.setText(this.achieveLabel!, names.length > 0 ? names.join('、') : '本年未達成小成就');
         }
 
-        const settleOn = t >= PRAYER_SEGMENTS[7].start && t < PRAYER_SEGMENTS[8].start;
+        const settleOn = segId === 'settle';
         this.settleLabel!.node.active = settleOn;
         if (settleOn) {
             const sumBefore = STAT_ORDER.reduce((s, k) => s + this.result!.perStat[k].before, 0);
             const sumAfter = STAT_ORDER.reduce((s, k) => s + this.result!.perStat[k].after, 0);
-            this.settleLabel!.string = `五維合計 ${sumBefore} → ${countValue(sumBefore, sumAfter, t, 48, 1.2)}`;
-            this.settleLabel!.node.setPosition(new Vec3(0, -H * 0.12, 0));
+            const head = `五維合計 ${sumBefore} → ${countValue(sumBefore, sumAfter, b, 48, 1.2)}`;
+            this.setText(this.settleLabel!, fin ? `${head}\n結業評級將以此現值計算` : head);
         }
 
-        const newYearOn = t >= PRAYER_SEGMENTS[8].start;
+        const newYearOn = segId === 'newYear';
         this.newYearLabel!.node.active = newYearOn;
-        if (newYearOn) {
-            this.newYearLabel!.string = '第二年開學';
-            this.newYearLabel!.node.setPosition(new Vec3(0, 0, 0));
-        }
+        if (newYearOn) this.setText(this.newYearLabel!, fin ? '結業典禮' : '第二年開學');
 
-        const hintOn = canSkipAt(seg);
+        const hintOn = canSkipAt(seg, fin);
         this.hint!.node.active = hintOn;
-        if (hintOn) {
-            this.hint!.string = seg === 5 ? '長按 1 秒略過' : '長按略過';
-            this.hint!.node.setPosition(new Vec3(0, -H * 0.46, 0));
+        if (hintOn) this.setText(this.hint!, segId === 'wave3' ? '長按 1 秒略過' : '長按略過');
+    }
+
+    private captionFor(segId: string): string {
+        if (segId === 'newYear') return '';
+        return CAPTIONS[segId] ?? '';
+    }
+
+    /** 固定位置的節點（不隨 t 變動）：尺寸變動才重設 */
+    private layoutStatic(W: number, H: number): void {
+        this.caption!.node.setPosition(0, H * 0.38, 0);
+        this.caption!.node.getComponent(UITransform)!.setContentSize(W, 40);
+        this.achieveLabel!.node.setPosition(0, -H * 0.12, 0);
+        this.settleLabel!.node.setPosition(0, -H * 0.12, 0);
+        this.newYearLabel!.node.setPosition(0, 0, 0);
+        this.hint!.node.setPosition(0, -H * 0.46, 0);
+        this.bigLabel!.node.setPosition(0, H * 0.08, 0);
+        this.badgeLabel!.node.setPosition(W * 0.22, H * 0.08, 0);
+        this.capLabel!.node.setPosition(0, -H * 0.06, 0);
+        this.sealLabel!.node.setPosition(-W * 0.2, H * 0.08, 0);
+        for (let i = 0; i < this.statLabels.length; i++) {
+            this.statLabels[i].node.setPosition(-W * 0.22, H * 0.2 - i * H * 0.085, 0);
+            this.statLabels[i].node.getComponent(UITransform)!.setContentSize(W * 0.5, 34);
         }
     }
 
-    /** 五維數字：第 4 格起逐維出現，數字依 statDisplayValue 滾動 */
-    private renderStats(W: number, H: number, t: number): void {
+    /** 結業年 1b 最後衝刺格：面板由左滑入、三個數字計數 */
+    private renderSprint(segId: string, t: number, W: number): void {
+        const on = segId === 'sprint';
+        this.sprintLabel!.node.active = on;
+        if (!on) return;
+        const d = this.opts.sprint ?? { trainCount: 0, ringCircles: 0, totalRingCircles: 0 };
+        const v = sprintValues(d, t);
+        const slide = sprintPanelProgress(t);
+        this.sprintLabel!.node.setPosition(-W * 0.5 * (1 - slide), 0, 0);
+        this.setText(
+            this.sprintLabel!,
+            `衝刺期訓練 ${v.train} 次　彩圈 ${v.rings} 圈\n三年累計彩圈 ${v.total}\n最後衝刺——今夜祈願，結算三年總成果`,
+        );
+    }
+
+    /** 五維數字：第 4 格起逐維出現，數字依 statDisplayValue 滾動；第 6 格主祈願改由大數字顯示 */
+    private renderStats(W: number, H: number, b: number): void {
         const r = this.result!;
         for (let i = 0; i < STAT_ORDER.length; i++) {
             const label = this.statLabels[i];
             const key = STAT_ORDER[i];
             const p = r.perStat[key];
-            const visible = t >= statRevealStart(i) && t < PRAYER_SEGMENTS[7].start;
+            const isMain = key === r.mainStat;
+            const inWave3Big = isMain && b >= 33 && b < 41;
+            const visible = b >= statRevealStart(i) && b < 46 && !inWave3Big;
             label.node.active = visible;
             if (!visible) continue;
-            const isMain = key === r.mainStat;
-            const value = statDisplayValue(p, i, isMain, t);
-            const mark = isMain ? ' ★' : '';
-            label.string = `${STAT_NAMES[key]} ${value}${mark}`;
-            label.node.setPosition(new Vec3(-W * 0.22, H * 0.2 - i * H * 0.085, 0));
-            label.node.getComponent(UITransform)!.setContentSize(W * 0.5, 34);
+            const value = statDisplayValue(p, i, isMain, b);
+            this.setText(label, `${STAT_NAMES[key]} ${value}${isMain ? ' ★' : ''}`);
+        }
+    }
+
+    /** 第 6 格高潮：主祈願大數字（168→184→191→停→203）、「+N」、距上限、×1.5 印章 */
+    private renderBurst(b: number): void {
+        const r = this.result!;
+        const p = r.perStat[r.mainStat];
+        const bigOn = b >= 33 && b < 41;
+        this.bigLabel!.node.active = bigOn;
+        this.badgeLabel!.node.active = false;
+        this.capLabel!.node.active = false;
+        this.sealLabel!.node.active = false;
+        if (!bigOn) return;
+        this.setText(this.bigLabel!, `${STAT_NAMES[r.mainStat]} ${mainBigValue(p, b)}`);
+
+        const bs = burstBadgeScale(b);
+        if (bs > 0) {
+            this.badgeLabel!.node.active = true;
+            this.setText(this.badgeLabel!, `+${p.after - p.before}`);
+            this.badgeLabel!.node.setScale(bs, bs, 1);
+            const ca = capHintAlpha(b);
+            this.capLabel!.node.active = ca > 0;
+            this.setText(this.capLabel!, `距上限還有 ${Math.max(0, ACADEMY_GODDESS_PRAYER_CONFIG.statCap - p.after)}`);
+            const co = opacityOf(this.capLabel!.node);
+            const capOpacity = Math.round(ca * 255);
+            if (co.opacity !== capOpacity) co.opacity = capOpacity;
+        }
+
+        const ss = sealScaleAt(b);
+        if (ss > 0) {
+            this.sealLabel!.node.active = true;
+            this.setText(this.sealLabel!, '×1.5');
+            this.sealLabel!.node.setScale(ss, ss, 1);
+            const so = opacityOf(this.sealLabel!.node);
+            const sealOpacity = Math.round(sealAlphaAt(b) * 255);
+            if (so.opacity !== sealOpacity) so.opacity = sealOpacity;
         }
     }
 }
