@@ -72,6 +72,8 @@ interface AcademyCoursePlacementConfig {
     synergyPctPerExtraMentor: number;
     synergyCapPct: number;
     rainbowCapPct: number;
+    /** 同一課程站亮過彩圈後，之後幾回合不再亮（0 = 不冷卻；PROG-2-11320） */
+    rainbowCooldownTurns: number;
     firstRainbowResonance: boolean;
     specialtyByGeneralId: Record<string, string>;
     residentFillTo: number;
@@ -166,6 +168,12 @@ export interface AcademyCourseStation {
     rainbowCount: number;
 }
 
+/** 課程站是否還在彩圈冷卻期（剛亮過彩圈，冷卻回合內不再亮） */
+function rainbowCooling(state: Readonly<AcademyStateSnapshot>, stat: AcademyStatKey): boolean {
+    const last = state.rainbowLastTurn?.[stat];
+    return last !== undefined && state.currentTurn - last <= ACADEMY_COURSE_CONFIG.rainbowCooldownTurns;
+}
+
 /** 五課的站位與加成。惡意中斷鎖定期間不亮彩圈 */
 export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Record<AcademyStatKey, AcademyCourseStation> {
     const cfg = ACADEMY_COURSE_CONFIG;
@@ -182,7 +190,7 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
         const stat = rollStation(state, mentor);
         if (!stat) continue;
         const isSpecialty = stat === mentor.specialty;
-        const rainbow = isSpecialty && state.resonanceLockTurns === 0 && isSameSchoolReady(mentor.bond);
+        const rainbow = isSpecialty && state.resonanceLockTurns === 0 && isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat);
         const bondFactor = 100 + Math.floor((mentor.bond * cfg.bondScalePct) / ACADEMY_BOND_MAX);
         const trainPart = Math.floor((cfg.trainBoostPctByRarity[mentor.rarity] * (isSpecialty ? 100 : cfg.offSpecialtyPct) * bondFactor) / 10000);
         const rainbowPart = rainbow ? SAME_SCHOOL_BONUS_PCT - 100 : 0;
