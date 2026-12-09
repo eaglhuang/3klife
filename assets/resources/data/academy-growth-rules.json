@@ -84,7 +84,7 @@
   },
   "midtermGoal": {
     "turn": 12,
-    "fiveStatTotalAtLeast": 120,
+    "fiveStatTotalAtLeast": 500,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
   }

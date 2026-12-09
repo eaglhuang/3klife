@@ -29,7 +29,20 @@ export const SIM36_BOND_ARMS: readonly number[] = [0, 40];
 export type Sim36Strategy = 'rainbow' | 'specialty' | 'rest-often' | 'random';
 export const SIM36_STRATEGIES: readonly Sim36Strategy[] = ['rainbow', 'specialty', 'rest-often', 'random'];
 const SIM36_MENTOR_IDS: readonly string[] = ['xun-yu', 'guo-jia', 'chen-qun'];
-const SIM36_INITIAL_STATS = { str: 30, lea: 30, int: 30, pol: 30, cha: 30 };
+/** 開局五維：8 組子嗣初始值，依 BreedingSystem.createChild 公式（雙親平均 × EP、EP 加成）抽樣，總和 p10/p50/p90 ≈ 238/267/307 */
+const SIM36_CHILD_STARTS: readonly Record<AcademyStatKey, number>[] = [
+    { str: 36, lea: 30, int: 49, pol: 55, cha: 68 },
+    { str: 76, lea: 66, int: 57, pol: 32, cha: 54 },
+    { str: 33, lea: 42, int: 66, pol: 67, cha: 50 },
+    { str: 53, lea: 39, int: 55, pol: 39, cha: 52 },
+    { str: 47, lea: 54, int: 68, pol: 67, cha: 71 },
+    { str: 72, lea: 74, int: 83, pol: 62, cha: 67 },
+    { str: 62, lea: 66, int: 50, pol: 49, cha: 60 },
+    { str: 48, lea: 49, int: 61, pol: 57, cha: 52 },
+];
+function sim36StartFor(seed: string): Record<AcademyStatKey, number> {
+    return SIM36_CHILD_STARTS[SIM36_SEEDS.indexOf(seed)];
+}
 /** 單局步數上限（36 回合 × 結算確認 × 互動 × 打斷，寬鬆上限防卡死） */
 const SIM36_MAX_STEPS = 600;
 
@@ -86,10 +99,10 @@ function mulberryFor(seed: string): () => number {
     };
 }
 
-function enrollSim36(seed: string, bond: number): AcademyStateSnapshot {
+function enrollSim36(seed: string, bond: number, startStats: Record<AcademyStatKey, number>): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-sim36', childId: 'child-sim36', academyId: AcademyId.YINGCHUAN,
-        admissionTurn: 1, initialStats: { ...SIM36_INITIAL_STATS }, controlMode: AcademyControlMode.MANUAL,
+        admissionTurn: 1, initialStats: { ...startStats }, controlMode: AcademyControlMode.MANUAL,
     }, YINGCHUAN_GIMMICK);
     const defs = SIM36_MENTOR_IDS.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
     return assignYingchuanMentors(base, defs);
@@ -134,9 +147,9 @@ function chooseAction(
 }
 
 /** 跑完一局；任何引擎例外直接拋出（視為崩潰） */
-export function runSim36(seed: string, bond: number, strategy: Sim36Strategy): Sim36RunResult {
+export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, startStats: Record<AcademyStatKey, number> = sim36StartFor(seed)): Sim36RunResult {
     const rand = mulberryFor(`${seed}|${bond}|${strategy}`);
-    let s = enrollSim36(seed, bond);
+    let s = enrollSim36(seed, bond, startStats);
     const initialStats = statsCopy(s.stats);
     const r: Sim36RunResult = {
         seed, bond, strategy, graduated: false, steps: 0, initialStats, finalStats: initialStats,
