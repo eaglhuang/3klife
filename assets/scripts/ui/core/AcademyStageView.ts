@@ -21,8 +21,9 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.goal.rite': '下一個目標：弱冠禮（第 {0} 回合）',
     'ui.academy.stage.goal.graduation': '下一個目標：結業（第 {0} 回合）',
     'ui.academy.stage.goal.left': '還剩 {0} 回合',
-    'ui.academy.stage.goal.total': '評級分 {0} / {1}',
-    'ui.academy.stage.goal.total_only': '評級分 {0}',
+    'ui.academy.stage.goal.total': '五維合計 {0} / {1}',
+    'ui.academy.stage.goal.total_only': '五維合計 {0}',
+    'ui.academy.stage.goal.score': '評級分 {0} / {1}',
     'ui.academy.stage.goal.met': '已達標',
     'ui.academy.stage.goal.short': '尚差 {0}',
     'ui.academy.stage.goal.rite_note': '屆時三選一領悟戰法',
@@ -180,7 +181,7 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
     const need = ACADEMY_GRADE_SCORE_MIN[next ?? 'S'];
     return {
         title: t(`${K}goal.graduation`, ACADEMY_TOTAL_TURNS), left: left(ACADEMY_TOTAL_TURNS),
-        progress: t(`${K}goal.total`, score, need),
+        progress: t(`${K}goal.score`, score, need),
         statusText: next ? `${t(`${K}goal.grade`, next)}　${t(`${K}goal.short`, need - score)}` : t(`${K}goal.top`),
         status: next ? 'short' : 'met', ratio: Math.min(1, score / need), history,
     };

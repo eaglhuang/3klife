@@ -53,6 +53,13 @@ export function createAcademyStageViewSuite(): TestSuite {
         assert.equals('met', stageGoalOf(snap({ stats: stats(goal.fiveStatTotalAtLeast) }), same).status);
     });
 
+    suite.test('目標欄標籤與比較值一致：期中與弱冠期間為五維合計，結業為評級分', () => {
+        const lookup = (k: string): string => k;
+        assert.isTrue(stageGoalOf(snap(), lookup).progress.indexOf('五維合計') >= 0);
+        assert.isTrue(stageGoalOf(snap({ currentTurn: 15 }), lookup).progress.indexOf('五維合計') >= 0);
+        assert.isTrue(stageGoalOf(snap({ currentTurn: 30, stats: stats(120) }), lookup).progress.indexOf('評級分') >= 0);
+    });
+
     suite.test('期中之後依序換成弱冠禮與結業目標，並保留期中結果', () => {
         const rite = stageGoalOf(snap({ currentTurn: 15, chronicles: [{ turn: 12, title: '期中達標', description: '', highlightScore: 2 }] }), same);
         assert.equals(null, rite.ratio);
