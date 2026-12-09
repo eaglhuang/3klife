@@ -7192,6 +7192,7 @@ export class LobbyScene extends Component {
         const binder = this._prisonCellHost?.binder;
         if (binder && this._prisonCell) applyFlowView(binder, this._prisonCell.getView());
         if (this._prisonCell) this._prisonRowActions?.refresh(this._prisonCell.getView());
+        this._refreshPrisonCellEntry();
     }
 
     private async _mountPrisonerPopup(): Promise<void> {

@@ -425,10 +425,15 @@ export function normalizePrisonState<T = unknown>(raw: unknown): PrisonState<T> 
             .filter((p): p is PendingPrisoner<T> => Boolean(p && p.record && typeof p.record.targetUid === 'string'))
             .map((p) => withCaptureMeta(p))
         : [];
+    // 關押中的俘虜只要有 targetUid 就保留；缺產出或名字的（例如手動塞入的資料）補預設，避免整筆消失
     const prisoners = Array.isArray(r.prisoners)
         ? r.prisoners
-            .filter((p): p is PrisonEntry => Boolean(p && typeof p.targetUid === 'string' && p.yieldPerSeason))
-            .map((p) => withCaptureMeta(p))
+            .filter((p): p is PrisonEntry => Boolean(p && typeof p.targetUid === 'string'))
+            .map((p) => withCaptureMeta({
+                ...p,
+                targetName: typeof p.targetName === 'string' ? p.targetName : p.targetUid,
+                yieldPerSeason: p.yieldPerSeason && typeof p.yieldPerSeason === 'object' ? p.yieldPerSeason : { intel: 0, resource: 0 },
+            }))
         : [];
     const released = Array.isArray(r.released)
         ? r.released.filter((p): p is PrisonReleaseEntry => Boolean(p && typeof p.targetUid === 'string'))
