@@ -16,7 +16,12 @@ import {
     buildAcademyGoddessPrayerView,
     type AcademyGoddessPrayerView,
 } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayerView';
-import { academyGradeOf } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import {
+    ACADEMY_GRADE_SCORE_MIN,
+    academyGradeOf,
+    academyRatingScore,
+    midtermMissRatingDeduction,
+} from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 
 /** 規則建議 §三 範例：學子第一年末（與祈禱純邏輯測試同一組數字） */
 function exampleInput(): AcademyGoddessPrayerInput {
@@ -191,6 +196,76 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         for (const f of ['zh-TW.json', 'zh-CN.json', 'en.json', 'ja.json']) {
             const dict = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')) as Record<string, string>;
             for (const k of keys) assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${f} 缺少 ${k}`);
+        }
+    });
+
+    suite.test('期中扣分：不給參數時評級預告與舊行為相同（無扣分、無說明）', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const v = buildAcademyGoddessPrayerView(result);
+        assert.equals(0, v.grade.midtermPenalty);
+        assert.isTrue(v.grade.midtermPenaltyNote === null);
+        assert.equals(academyRatingScore(result.statsAfter), v.grade.scoreAfter);
+        assert.equals(academyGradeOf(result.statsAfter), v.grade.gradeAfter);
+    });
+
+    suite.test('期中扣分：midtermMissed=true 依規則扣分，評級分與預告扣掉同額', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const penalty = midtermMissRatingDeduction(true);
+        assert.isTrue(penalty > 0);
+        const v = buildAcademyGoddessPrayerView(result, { midtermMissed: true });
+        assert.equals(penalty, v.grade.midtermPenalty);
+        assert.equals(academyRatingScore(result.statsAfter) - penalty, v.grade.scoreAfter);
+        assert.equals(academyGradeOf(result.statsAfter, penalty), v.grade.gradeAfter);
+        const next = v.grade.nextGrade;
+        assert.isTrue(next !== null);
+        assert.equals(Math.max(0, ACADEMY_GRADE_SCORE_MIN[next!] - v.grade.scoreAfter), v.grade.nextScoreGap);
+    });
+
+    suite.test('期中扣分：midtermMissed=false 或未給，與不扣分的結果完全相同', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const plain = JSON.stringify(buildAcademyGoddessPrayerView(result).grade);
+        assert.equals(plain, JSON.stringify(buildAcademyGoddessPrayerView(result, { midtermMissed: false }).grade));
+        assert.equals(plain, JSON.stringify(buildAcademyGoddessPrayerView(result, { midtermMissed: undefined }).grade));
+    });
+
+    suite.test('期中扣分：指定 deduction 時直接採用，說明參數為扣分值', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const v = buildAcademyGoddessPrayerView(result, { deduction: 7 });
+        assert.equals(7, v.grade.midtermPenalty);
+        assert.equals(academyRatingScore(result.statsAfter, 7), v.grade.scoreAfter);
+        assert.isTrue(v.grade.midtermPenaltyNote !== null);
+        assert.equals('ui.academy.rating.midterm_penalty', v.grade.midtermPenaltyNote!.key);
+        assert.equals('7', v.grade.midtermPenaltyNote!.args[0]);
+    });
+
+    suite.test('期中扣分：扣到底分數不低於 0，評級掉到 C，預告差距指向 B', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const v = buildAcademyGoddessPrayerView(result, { deduction: 99999 });
+        assert.equals(0, v.grade.scoreAfter);
+        assert.equals('C', v.grade.gradeAfter);
+        assert.equals('C', v.grade.gradeBefore);
+        assert.equals('B', v.grade.nextGrade);
+        assert.equals(ACADEMY_GRADE_SCORE_MIN.B, v.grade.nextScoreGap);
+    });
+
+    suite.test('期中扣分：負數或 0 的扣分視為不扣，不產生說明', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const v = buildAcademyGoddessPrayerView(result, { deduction: -50 });
+        assert.equals(0, v.grade.midtermPenalty);
+        assert.isTrue(v.grade.midtermPenaltyNote === null);
+        assert.equals(academyRatingScore(result.statsAfter), v.grade.scoreAfter);
+    });
+
+    suite.test('期中扣分：不改傳入結果，且說明 key 在四語系都存在', () => {
+        const result = must(computeGoddessPrayer(exampleInput()));
+        const before = JSON.stringify(result);
+        const v = buildAcademyGoddessPrayerView(result, { midtermMissed: true });
+        assert.equals(before, JSON.stringify(result));
+        const key = v.grade.midtermPenaltyNote!.key;
+        const root = path.join(__dirname, '..', 'assets', 'resources', 'i18n');
+        for (const f of ['zh-TW.json', 'zh-CN.json', 'en.json', 'ja.json']) {
+            const dict = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')) as Record<string, string>;
+            assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${f} 缺少 ${key}`);
         }
     });
 
