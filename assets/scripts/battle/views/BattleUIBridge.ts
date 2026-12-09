@@ -52,11 +52,12 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
-import { decideTileBuffTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
+import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX } from './TileBuffInfoCard';
 import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { battleAptitudeProfileOf, terrainGradeOf } from '../../core/systems/BattleAptitude';
 import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/TerrainAptitudeFeedback';
+import { terrainBattleHint, weatherBattleHint } from '../../core/systems/WeatherTerrainHint';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
 import { finalizeQuickResolve, quickResolveOutcome } from '../runtime/BattleAutoResolve';
 import { deployedTroopsOf, quickResolveConfig, resolveEnemyReserve, type QuickResolveStage } from '../../core/systems/QuickResolveGate';
@@ -595,6 +596,7 @@ export class BattleUIBridge {
     });
     if (externalHandlers.onBack) bindNodeEvent(c.resultPopup?.node, 'back', externalHandlers.onBack);
     bindNodeEvent(c.deployRuntime?.node, 'generalDuel', externalHandlers.onGeneralDuelRequest);
+    if (c.hud) c.hud.onEnvChipTap = (weather) => this.showWeatherHint(weather);
     input.on(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this);
     this.unsubs.push(() => input.off(Input.EventType.TOUCH_END, this._onGlobalBoardTouchEnd, this));
     input.on(Input.EventType.MOUSE_UP, this._onGlobalBoardMouseUp, this);
@@ -2223,6 +2225,12 @@ export class BattleUIBridge {
     this.ctx.skillTargetingFlow?.beginPlayerSkillFlow(skillId, SkillSourceType.Ultimate, services().i18n.t('ui.ultimate.label'), data.ultimateId ?? undefined);
   }
 
+  /** 點天氣小標：顯示該天氣程式實際生效的效果（一行，走 toast） */
+  private showWeatherHint(weather: string | null): void {
+    const text = weatherBattleHint((key, ...args) => services().i18n.t(key, ...args), weather);
+    if (text) this.ctx.deployRuntime?.showToast(text, 3);
+  }
+
   private _onGlobalBoardTouchEnd(ev: EventTouch): void {
     const loc = ev.getLocation();
     this.handleTileBuffTap(loc.x, loc.y);
@@ -2277,6 +2285,7 @@ export class BattleUIBridge {
     const cell = this.ctx.raycastBoardCell?.(screenX, screenY) ?? null;
     const state = this.ctx.ctrl?.state;
     const buff = cell && state ? state.getTileBuff(cell.lane, cell.depth) : null;
+    const cellOccupied = !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId;
     const action = decideTileBuffTap({
       press,
       release: { x: screenX, y: screenY },
@@ -2285,10 +2294,18 @@ export class BattleUIBridge {
         || !!this.ctx.ctrl?.isWaitingDuelPlacement || !!this.ctx.isAdvancingTurn || this.ctx.isDuelPanelActive,
       onBoardCell: !!cell,
       cellHasBuff: !!buff,
-      cellOccupied: !!cell && !!state?.getCell(cell.lane, cell.depth)?.occupantId,
+      cellOccupied,
       onUi: () => this._isOnInteractiveUi(screenX, screenY, renderer.node),
     });
     if (action === 'ignore') return;
+    if (action === 'hide' && cell && isEmptyTerrainTap({ onBoardCell: true, cellHasBuff: !!buff, cellOccupied })) {
+      // 點空地格（沒有 buff）：顯示該地形程式實際生效的效果（一行，走 toast）
+      renderer.hideTileBuffInfo();
+      const terrain = state?.getCell(cell.lane, cell.depth)?.terrain ?? null;
+      const text = terrainBattleHint((key, ...args) => services().i18n.t(key, ...args), terrain);
+      if (text) this.ctx.deployRuntime?.showToast(text, 3);
+      return;
+    }
     if (action === 'hide' || !cell || !buff) {
       renderer.hideTileBuffInfo();
       return;
