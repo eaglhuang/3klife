@@ -510,7 +510,10 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.contains(tally, 'setNeedDeployHintPeekSuppressed(true);');
         assert.contains(tally, 'setNeedDeployHintPeekSuppressed(false);');
         const hint = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/NeedDeployHintComposite.ts'), 'utf8');
-        assert.contains(hint, 'this.node.active = !this._peekSuppressed;');
+        assert.contains(hint, 'this.node.active = !this._peekSuppressed && !infoWindowCovers;');
+        const info = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/UnitInfoComposite.ts'), 'utf8');
+        assert.contains(info, 'setNeedDeployHintInfoCovered(true);');
+        assert.contains(info, 'setNeedDeployHintInfoCovered(false);');
     });
 
     suite.test('i18n：快覽與徽章新增文案四語系皆有', () => {

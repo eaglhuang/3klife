@@ -26,6 +26,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TallyCardData } from './TigerTallyComposite';
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
+import { setNeedDeployHintInfoCovered } from './NeedDeployHintComposite';
 
 const { ccclass } = _decorator;
 
@@ -107,6 +108,7 @@ export class UnitInfoComposite extends CompositePanel {
     // ── 生命週期 ─────────────────────────────────────────────
 
     protected onDestroy(): void {
+        if (this._visible) setNeedDeployHintInfoCovered(false);
         this._unsubLocale?.();
         this._unsubLocale = null;
         this.unmount();
@@ -130,6 +132,7 @@ export class UnitInfoComposite extends CompositePanel {
         this._populate(data);
         this._shownKey = unitInfoKey(data);
         this._visible = true;
+        setNeedDeployHintInfoCovered(true);
         this.playEnterTransition(this.node, { enter: 'fadeIn', duration: 0.2 });
     }
 
@@ -140,6 +143,7 @@ export class UnitInfoComposite extends CompositePanel {
         if (!this._visible) return;
         this._visible = false;
         this._shownKey = null;
+        setNeedDeployHintInfoCovered(false);
         this.playExitTransition(this.node, { exit: 'fadeOut', duration: 0.18 }, () => {
             this.node.active = false;
         });
