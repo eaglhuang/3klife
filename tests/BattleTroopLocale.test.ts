@@ -9,6 +9,8 @@ import * as path from 'path';
 import { TroopType, Faction } from '../assets/scripts/core/config/Constants';
 import { troopLabelKey, troopFallbackName } from '../assets/scripts/battle/shared/TroopLabel';
 import { fortressDamagedLogLine } from '../assets/scripts/battle/views/BattleUIBridge';
+import { TALLY_UNIT_NAME_KEYS, battleUnitLabel, tileBuffRuleLabel } from '../assets/scripts/battle/shared/BattleLogLabel';
+import { battleCellLabel } from '../assets/scripts/battle/shared/BattleDamageSourceLabel';
 import { TestSuite, assert } from './TestRunner';
 
 const ROOT = path.join(__dirname, '..');
@@ -107,6 +109,46 @@ export function createBattleTroopLocaleSuite(): TestSuite {
             assert.isFalse(CJK.test(en[key]), `en ${key} 仍是中文：${en[key]}`);
             assert.isTrue(ja[key] !== zhTW[key], `ja ${key} 不可與繁中相同：${ja[key]}`);
         }
+    });
+
+    suite.test('戰報單位名：兵種原名或空白走兵種譯文，虎符部隊名走名稱表，武將名原樣', () => {
+        const en = loadLocale('en');
+        const tr = (key: string, zh: string): string => en[key] ?? zh;
+        assert.equals('Infantry', battleUnitLabel(TroopType.Infantry, '步兵', tr));
+        assert.equals('Infantry', battleUnitLabel(TroopType.Infantry, undefined, tr));
+        assert.equals('Infantry', battleUnitLabel(TroopType.Infantry, '  ', tr));
+        assert.equals(en['battle.tally_unit.bing_zhou_lang_qi'], battleUnitLabel(TroopType.Cavalry, '并州狼騎', tr));
+        assert.equals('呂布', battleUnitLabel(TroopType.Infantry, '呂布', tr));
+    });
+
+    suite.test('虎符部隊名表涵蓋規格表所有 unitName，四語系有譯文，英文不含中文', () => {
+        const spec = fs.readFileSync(path.join(ROOT, 'assets/scripts/core/config/TigerTallySpecTactics.ts'), 'utf8');
+        const names = Array.from(spec.matchAll(/unitName: '([^']+)'/g), (m) => m[1]);
+        assert.isTrue(names.length > 0, '規格表讀不到 unitName');
+        const en = loadLocale('en');
+        const ja = loadLocale('ja');
+        const zhTW = loadLocale('zh-TW');
+        for (const name of names) {
+            const key = TALLY_UNIT_NAME_KEYS[name];
+            assert.isTrue(typeof key === 'string' && key.startsWith('battle.tally_unit.'), `名稱表缺 ${name}`);
+            for (const locale of LOCALES) {
+                const dict = loadLocale(locale);
+                assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${locale} 缺 ${key}`);
+            }
+            assert.isFalse(CJK.test(en[key]), `en ${key} 仍是中文：${en[key]}`);
+            assert.isTrue(ja[key] !== zhTW[key], `ja ${key} 不可與繁中相同：${ja[key]}`);
+        }
+    });
+
+    suite.test('戰報增益字與格子寫法經注入的 tr 取譯文', () => {
+        const en = loadLocale('en');
+        const tr = (key: string, zh: string, ...args: (string | number)[]): string => {
+            const base = en[key] ?? zh;
+            return base.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+        };
+        assert.equals('ATK x 3', tileBuffRuleLabel('attack', 'mul', 3, tr));
+        assert.equals('HP ÷ 5', tileBuffRuleLabel('hp', 'div', 5, tr));
+        assert.equals('Lane 1, cell 2', battleCellLabel(0, 2, tr));
     });
 
     return suite;
