@@ -9,7 +9,7 @@
 import { Color, Graphics, Label, Node, Tween, UIOpacity, UITransform, tween, view } from 'cc';
 import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
-import { battleOverlayArbiter } from '../../core/systems/BattleOverlayPriority';
+import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
 import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText } from '../shared/SkillCastPresentation';
 
 const BANNER_NODE = 'SkillNameBanner';
@@ -57,7 +57,9 @@ export class SkillNameBanner {
     if (this.offOverlay) return;
     this.offOverlay = battleOverlayArbiter().subscribe((e) => {
       const arb = battleOverlayArbiter();
-      if (arb.rankOf(e.layer) > arb.rankOf(OVERLAY_LAYER)) { this.resultSeen = true; this.hideNow(); }
+      // 全屏劇情演出：招式名收掉並清排隊，但不是整場結算，不能設 resultSeen（演出後的招式名照常可播）
+      if (e.layer === FULLSCREEN_STORY_LAYER) { this.hideNow(); }
+      else if (arb.rankOf(e.layer) > arb.rankOf(OVERLAY_LAYER)) { this.resultSeen = true; this.hideNow(); }
       else if (e.layer === 'turnBanner') this.dropPending();
     });
   }
@@ -65,7 +67,7 @@ export class SkillNameBanner {
   private dropPending(): void {
     const cur = this.queue.showing;
     this.queue.clear();
-    if (cur) this.queue.push({ side: cur.side, caster: cur.caster, names: [...cur.names] }, this.now());
+    if (cur) this.queue.push({ side: cur.side, caster: cur.caster, names: [...cur.names], standalone: cur.standalone }, this.now());
   }
 
   private hideNow(): void {

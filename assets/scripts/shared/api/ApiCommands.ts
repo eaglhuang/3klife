@@ -44,6 +44,7 @@ export const API_COMMANDS = Object.freeze({
     'story.flags': { kind: 'query', revGuard: false },
     'save.load': { kind: 'query', revGuard: false },
     'save.rev': { kind: 'query', revGuard: false },
+    'save.pull': { kind: 'query', revGuard: false },
     'save.commit': { kind: 'cmd', revGuard: true },
     'save.full': { kind: 'cmd', revGuard: false },
     // 分域存檔（學府修業 domain=academy；A0 PROG-2-9215）：寫入由權威端驗證結構、補入學時鐘後落盤
@@ -66,6 +67,17 @@ export const API_COMMANDS = Object.freeze({
     // 家族（配偶納入名冊；只送意圖，名冊與上限由權威端判定；PROG-2-9582）
     'family.enrollSpouse': { kind: 'cmd', revGuard: false },
     'family.matchmakerOffer': { kind: 'query', revGuard: false },
+    // 買賣商店（商店 base 書 §11；本機最小版：無輪替、折扣、賣出）
+    'shop.list': { kind: 'query', revGuard: false },
+    'shop.shelf': { kind: 'query', revGuard: false },
+    'shop.quote': { kind: 'query', revGuard: false },
+    'shop.buy': { kind: 'cmd', revGuard: false },
+    // 收藏／圖鑑（COL；神秘圖鑑書 §6.1，本機最小版：無 collection.sync）
+    'collection.list': { kind: 'query', revGuard: false },
+    'collection.get': { kind: 'query', revGuard: false },
+    'collection.stats': { kind: 'query', revGuard: false },
+    'collection.unlock': { kind: 'cmd', revGuard: false },
+    'collection.claim': { kind: 'cmd', revGuard: false },
     // 子嗣成長（親子好感、小名碎片、同窗好友；PROG-2-10058）：帳本只讀，寫入由權威端的成長事件結算入帳
     'family.childLedger': { kind: 'query', revGuard: false },
     // 子嗣成長事件（PROG-2-10059）：歲末排出的待決事件、玩家選擇後由權威端入帳（屬性、好感、銀兩、聲望、碎片、同窗好友）
@@ -469,6 +481,14 @@ export interface SaveLoadResult {
     snapshot: unknown | null;
     hash: string | null;
     recoveredFromBackup: boolean;
+}
+
+/** save.pull：衝突（E011／409）後拉取權威端最新存檔；對應連線版的 POST /sync/pull */
+export interface SavePullResult {
+    /** null 代表權威端還沒有存檔 */
+    snapshot: unknown | null;
+    /** 權威端目前存檔的錨點雜湊；下一次 save.commit 的 baseHash 以它為準。沒有存檔為 null */
+    anchorHash: string | null;
 }
 
 export interface SaveRevResult {

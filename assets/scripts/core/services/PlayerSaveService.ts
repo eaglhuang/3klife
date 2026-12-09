@@ -1,3 +1,5 @@
+import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
+import type { WorldStageSave } from '../systems/WorldStageTypes';
 import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
 import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
@@ -8,6 +10,7 @@ import { normalizeGovernanceBoosts, type ActiveGovernanceBoost } from '../system
 import { normalizeSeasonPersonalityState, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { normalizeChronicleArchive, normalizeSeasonChronicle, type SeasonChronicleState } from '../systems/SeasonChronicle';
 import { normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
+import { normalizeLineageSlice, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
 import type { InfusionRecord } from '../systems/DuplicatePullRouting';
 import { normalizeMarriageProposal, type MarriageProposal } from '../systems/MarriageProposal';
 import { normalizeFamilySynergy, type FamilySynergyLedger } from '../systems/FamilySynergy';
@@ -49,6 +52,7 @@ import { normalizeOnboardingState, OnboardingState } from '../systems/Onboarding
 import { normalizeYear1GoalsState, type Year1GoalsState } from '../systems/Year1Goals';
 import { normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { normalizeMilitaryReserve, MilitaryReserve } from '../systems/MilitaryReserve';
+import { normalizeEconomySlice, type EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar';
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
@@ -188,6 +192,8 @@ export interface PlayerSaveSnapshot {
     oracleCount?: number;
     /** 城市兵源與糧草儲備（PROG-2-0072）；後加的選填欄位，舊檔讀回補起始值 */
     military?: MilitaryReserve;
+    /** 府庫與個人錢包（PROG-2-10651）；舊檔沒有時為 undefined，第一次季末發薪時補足開局府庫 */
+    economy?: EconomySaveSlice;
     /** 待處置俘虜與監獄（PROG-2-0073）；後加的選填欄位，舊檔讀回為空監獄 */
     prison?: PrisonState<GeneralConfig>;
     /** 已通關的關卡 id（連環破用）；後加的選填欄位，舊檔讀回補空陣列（沒有任何通關紀錄） */
@@ -362,8 +368,12 @@ export interface PlayerSaveSnapshot {
     seasonChronicleArchive?: SeasonChronicleState[];
     /** 代際傳承里程碑隊列（PROG-2-2204）；後加的選填欄位，舊檔讀回為空 */
     lineageQueue?: LineageMilestone[];
+    /** 傳承分區（開蒙紀錄、傳承次數；PROG-2-11054）；全空不寫入，舊檔缺鍵讀回 LINEAGE_SAVE_DEFAULT */
+    lineage?: LineageSaveSlice;
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
     rivals?: RivalWorld;
+    /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
+    worldStage?: WorldStageSave;
     /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
     hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
@@ -668,6 +678,17 @@ function normalizeLifeSkillsSaveField(raw: unknown): LifeSkillsSave | undefined 
     return Object.keys(out).length > 0 ? (out as LifeSkillsSave) : undefined;
 }
 
+/** 傳承分區（PROG-2-11054）：正規化後全空（等於 LINEAGE_SAVE_DEFAULT）時回傳 undefined，不寫入；缺鍵由讀回端 normalizeLineageSlice(undefined) 補預設。 */
+function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
+    if (raw === undefined || raw === null) return undefined;
+    const slice = normalizeLineageSlice(raw);
+    const isEmpty = Object.keys(slice.kaimeng).length === 0
+        && Object.keys(slice.kaimengByYear).length === 0
+        && Object.keys(slice.teachLifetime).length === 0
+        && Object.keys(slice.teachByYear).length === 0;
+    return isEmpty ? undefined : slice;
+}
+
 /** 驗證讀回的資料；格式不符時拋錯，避免壞檔被當成新遊戲默默覆蓋 */
 /** NPC 記憶欄位（NPC-09）：沒有合法擁有者 id 就都不寫；記憶與擁有者不符時只保留 id，記憶由讀檔端重建 */
 function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSnapshot, 'npcPlayerId' | 'npcMemory'> {
@@ -732,6 +753,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         inventory: { ...normalizeInventory(snapshot.inventory) },
         oracleCount: normalizeDiscoveryExp(snapshot.oracleCount),
         ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military) } : {}),
+        ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),
         tallyLoyalty: normalizeTallyLoyaltyMap(snapshot.tallyLoyalty),
@@ -749,7 +771,9 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.seasonChronicle ? { seasonChronicle: normalizeSeasonChronicle(snapshot.seasonChronicle) } : {}),
         ...(snapshot.seasonChronicleArchive ? { seasonChronicleArchive: normalizeChronicleArchive(snapshot.seasonChronicleArchive) } : {}),
         ...(snapshot.lineageQueue ? { lineageQueue: normalizeLineageQueue(snapshot.lineageQueue) } : {}),
+        ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
+        ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),

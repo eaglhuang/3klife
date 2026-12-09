@@ -24,6 +24,13 @@ export interface BannerSlotItem<C = unknown> {
     durationSec: number;
 }
 
+/**
+ * 勝敗優先規則（排隊與全屏延後共用）：待播／暫存的是勝敗橫幅時，後到的回合橫幅不可取代它。
+ */
+export function isBannerBlockedBy(pendingLayer: BannerSlotLayer | null, incoming: BannerSlotLayer): boolean {
+    return pendingLayer === 'result' && incoming === 'turnBanner';
+}
+
 export interface BannerSlotPlan {
     /** 這次排程的世代 token；計時器觸發時要帶回來給 take */
     token: number;
@@ -59,7 +66,7 @@ export class BattleBannerSlot<C = unknown> {
      * 勝敗橫幅會連同待播的回合橫幅一起作廢；但待播的勝敗橫幅不會被後來的回合橫幅取代，回合橫幅直接回傳 null。
      */
     offer(item: BannerSlotItem<C>, nowMs: number, waitMs: number): BannerSlotPlan | null {
-        if (this.pending?.item.layer === 'result' && item.layer === 'turnBanner') return null;
+        if (isBannerBlockedBy(this.pending?.item.layer ?? null, item.layer)) return null;
         const delayMs = waitMs > 0 ? waitMs : 0;
         this.seq += 1;
         this.pending = { token: this.seq, item, plannedStartMs: nowMs + delayMs };
