@@ -138,7 +138,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     public refreshSeasonEnd(): void {
         const binder = this._host?.binder;
         if (!binder) return;
-        const view = this._deps.view();
         const lookup = this._lookup();
         const vm = this.buildSeasonEnd();
         const texts: Record<string, string> = {};
@@ -165,7 +164,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
                 continue;
             }
             const hint = hintLevelFor(hintCounts, row.id);
-            texts[`academyBuyLabel${slot}`] = view.tacticName?.(row.id) ?? row.id;
+            texts[`academyBuyLabel${slot}`] = this._tacticName(row.id);
             texts[`academyBuyBtnLabel${slot}`] = this._buttonText(row, hint);
         }
         texts.academyBuyEmpty = this._seasonRows.length === 0 ? academyGraduationText(lookup, 'ui.academy.season_end.none') : '';
@@ -240,9 +239,17 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         return this._deps.view().lookup ?? ((key: string) => key);
     }
 
+    /** 戰法顯示名：先查語系鍵 ui.academy.hint_tactic.<id>（四語系），查無才退回宿主的技能名 */
+    private _tacticName(id: string): string {
+        const key = `ui.academy.hint_tactic.${id}`;
+        const localized = this._lookup()(key);
+        if (localized !== key) return localized;
+        return this._deps.view().tacticName?.(id) ?? id;
+    }
+
     private _finish(outcome: SeasonEndPurchaseOutcome): SeasonEndPurchaseOutcome {
         const lookup = this._lookup();
-        const name = this._deps.view().tacticName?.(outcome.ok ? outcome.tacticId : '') ?? (outcome.ok ? outcome.tacticId : '');
+        const name = outcome.ok ? this._tacticName(outcome.tacticId) : '';
         if (outcome.ok) {
             this._deps.toast(academyGraduationText(lookup, 'ui.academy.season_end.bought', name, outcome.price));
         } else {

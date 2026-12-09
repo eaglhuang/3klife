@@ -89,6 +89,22 @@ export function planGraduationTactics(
     return { autoLearned, purchasable, excludedSecret, unclassified };
 }
 
+/**
+ * 結業要授予的戰法清單：修業已學到的 newTactics，加上免費自動學的 tier1（規劃的 autoLearned）。
+ * 只有 tier1 免費學、不花點；同一 id 只出現一次；不改傳入陣列。
+ */
+export function withGraduationAutoTactic(
+    newTactics: readonly string[],
+    poolIds: readonly string[] | undefined,
+    learned: readonly string[],
+    table: AcademyTacticTierTable = ACADEMY_TACTIC_TIER_TABLE,
+): string[] {
+    const out = [...newTactics];
+    const auto = planGraduationTactics(poolIds ?? [], new Set(learned), table).autoLearned;
+    if (auto !== null && !out.includes(auto)) out.push(auto);
+    return out;
+}
+
 export type AcademyTacticPurchaseResult =
     | { ok: true; ledger: AcademySkillPointLedger; price: number }
     | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };

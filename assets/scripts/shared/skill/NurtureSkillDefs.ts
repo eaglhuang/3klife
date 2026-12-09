@@ -34,4 +34,22 @@ export const NURTURE_SKILL_DEFS: readonly SkillDef[] = Object.freeze([
     // 幽州
     nurtureTactic('TAC_TUQI_POZHEN', '突騎破陣', '突擊戰法', 'youzhou'),
     nurtureTactic('TAC_BAIMA_YICONG', '白馬義從', '專屬兵種戰法', 'youzhou'),
+    // 學府支援卡點撥戰法（TACA_01～16）：名稱取自支援卡規格 shard-d §15；效果未定，本段只佔位讓學府可買、可授予。
+    // 【佔位】12/09 自擬，效果型別沿用本表既有寫法（無 effect，戰場不接）；戰法企劃補 skill-def.v1 後再換。
+    nurtureTactic('TACA_01', '識人慧眼', '水鏡門下', 'hint'),
+    nurtureTactic('TACA_02', '薦賢連線', '水鏡門下', 'hint'),
+    nurtureTactic('TACA_03', '和稀泥', '水鏡門下', 'hint'),
+    nurtureTactic('TACA_04', '經義正名', '鄭學', 'hint'),
+    nurtureTactic('TACA_05', '注疏大全', '鄭學', 'hint'),
+    nurtureTactic('TACA_06', '春秋筆法', '鄭學', 'hint'),
+    nurtureTactic('TACA_07', '五禽養息', '黃老', 'hint'),
+    nurtureTactic('TACA_08', '無為而治', '黃老', 'hint'),
+    nurtureTactic('TACA_09', '裝病誘敵', '黃老', 'hint'),
+    nurtureTactic('TACA_10', '虛實相生', '兵家', 'hint'),
+    nurtureTactic('TACA_11', '奇正之變', '兵家', 'hint'),
+    nurtureTactic('TACA_12', '圍魏救趙', '兵家', 'hint'),
+    nurtureTactic('TACA_13', '陣中陣', '兵家', 'hint'),
+    nurtureTactic('TACA_14', '琴音亂心', '散修（藝）', 'hint'),
+    nurtureTactic('TACA_15', '連環巧計', '散修（魅）', 'hint'),
+    nurtureTactic('TACA_16', '神兵相授', '散修（武）', 'hint'),
 ]);

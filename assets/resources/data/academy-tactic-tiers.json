@@ -59,10 +59,27 @@
     "tactic-tpl-wei-zhen-reset": "medium",
     "tactic-tpl-zhang-he-adaptive-camp": "medium",
     "tactic-tpl-diao-chan-charm": "medium",
-    "tactic-summon-militia": "small"
+    "tactic-summon-militia": "small",
+    "TACA_01": "small",
+    "TACA_02": "medium",
+    "TACA_03": "medium",
+    "TACA_04": "small",
+    "TACA_05": "medium",
+    "TACA_06": "medium",
+    "TACA_07": "small",
+    "TACA_08": "medium",
+    "TACA_09": "medium",
+    "TACA_10": "small",
+    "TACA_11": "medium",
+    "TACA_12": "medium",
+    "TACA_13": "medium",
+    "TACA_14": "medium",
+    "TACA_15": "medium",
+    "TACA_16": "medium"
   },
   "secretTacticIds": [
     "tactic-tpl-cao-cao-ult-control"
   ],
-  "_secretNote": "奧義：教學來源只走傳承師／道場，不在學府結業取得，也不能用學識點購買（PM 裁定 12/07）。目前清單依 id 含 ult 推定，待 PM 確認。"
+  "_secretNote": "奧義：教學來源只走傳承師／道場，不在學府結業取得，也不能用學識點購買（PM 裁定 12/07）。目前清單依 id 含 ult 推定，待 PM 確認。",
+  "_tacaNote": "TACA_01～TACA_16（支援卡點撥戰法，規格 shard-d §15）的檔位為 12/09 派工子代理自擬佔位：TACA_01／04／07／10 為 small（tier1，結業免費學一個），其餘 medium。規格未定檔位，待 PM 確認。"
 }

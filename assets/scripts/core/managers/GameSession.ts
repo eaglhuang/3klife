@@ -87,6 +87,7 @@ import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/Pl
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
 import { applyAcademyGraduation, type AcademyGraduationResult } from '../systems/nurture/AcademyGraduation';
 import { academySeasonEndFor, graduateLedgerFrom, type SeasonEndDeps } from '../systems/nurture/AcademyGraduateLedger';
+import { withGraduationAutoTactic } from '../systems/nurture/AcademyGraduationPurchase';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
 import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
@@ -1709,7 +1710,9 @@ export class GameSession implements AcademyRecordPort {
             }
             return null;
         }
-        const applied = applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true });
+        const appliedBase = applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true });
+        // 免費自動學的 tier1（PROG-2-11259）併入授予清單
+        const applied = { ...appliedBase, newTactics: withGraduationAutoTactic(appliedBase.newTactics, snapshot.academyHintCandidates, general.learnedTactics ?? []) };
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`);
         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
