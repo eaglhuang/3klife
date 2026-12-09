@@ -9,7 +9,8 @@
 import { TestSuite, assert } from './TestRunner';
 import { recordNewbornFamilyArts, type BirthArtCandidate } from '../assets/scripts/core/systems/LineageBirthArtWiring';
 import { queryFamilyArt } from '../assets/scripts/core/systems/LineageFamilyArtRecord';
-import { performKaimeng, type KaimengMentorProfile, type KaimengPerformInput } from '../assets/scripts/core/services/KaimengRiteService';
+import type { KaimengMentorProfile, KaimengPerformInput } from '../assets/scripts/core/services/KaimengRiteService';
+import { performKaimengWithFamilyArt } from '../assets/scripts/core/services/KaimengRiteWithArt';
 import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import { MemorySaveSlicePort } from '../assets/scripts/core/shared-base/SharedBaseLocalAdapters';
 
@@ -86,7 +87,7 @@ export function createLineageFamilyArtWiringSuite(): TestSuite {
         const port = new MemorySaveSlicePort();
         const born = recordNewbornFamilyArts(undefined, sampleRoster(), ['zhuge'], 210);
         port.write(SHARED_BASE_SAVE_KEYS.lineage, born);
-        const result = performKaimeng(performInput('kid_1'), port);
+        const result = performKaimengWithFamilyArt(performInput('kid_1'), port);
         assert.isTrue(result.ok);
         const after = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
         assert.equals(true, queryFamilyArt(after, 'kid_1')!.activated);
@@ -96,7 +97,7 @@ export function createLineageFamilyArtWiringSuite(): TestSuite {
     suite.test('存檔往返：出生紀錄與生效狀態經 JSON 讀回一致', () => {
         const port = new MemorySaveSlicePort();
         port.write(SHARED_BASE_SAVE_KEYS.lineage, recordNewbornFamilyArts(undefined, sampleRoster(), ['zhuge'], 210));
-        assert.isTrue(performKaimeng(performInput('kid_1'), port).ok);
+        assert.isTrue(performKaimengWithFamilyArt(performInput('kid_1'), port).ok);
         const stored = roundTrip(port.read<LineageSaveSlice>(SHARED_BASE_SAVE_KEYS.lineage));
         const restored = normalizeLineageSlice(stored);
         assert.equals(JSON.stringify(normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage))), JSON.stringify(restored));
@@ -108,7 +109,7 @@ export function createLineageFamilyArtWiringSuite(): TestSuite {
         const port = new MemorySaveSlicePort();
         const legacy = { kaimeng: {}, kaimengByYear: {}, teachLifetime: {}, teachByYear: {} };
         port.write(SHARED_BASE_SAVE_KEYS.lineage, roundTrip(legacy));
-        assert.isTrue(performKaimeng(performInput('kid_9'), port).ok);
+        assert.isTrue(performKaimengWithFamilyArt(performInput('kid_9'), port).ok);
         const restored = normalizeLineageSlice(port.read(SHARED_BASE_SAVE_KEYS.lineage));
         assert.equals(0, Object.keys(restored.familyArt).length);
     });
