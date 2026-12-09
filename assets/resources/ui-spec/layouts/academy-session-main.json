@@ -1,6 +1,6 @@
 {
   "id": "academy-session-main",
-  "version": 2,
+  "version": 3,
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -28,11 +28,12 @@
           "left": 0,
           "right": 0
         },
-        "skinSlot": "academy.backdrop"
+        "skinSlot": "academy.ux.page.bg"
       },
       {
         "type": "container",
         "name": "AcademySessionRootCard",
+        "id": "acStageShake",
         "widget": {
           "top": 0,
           "bottom": 0,
@@ -41,129 +42,1117 @@
         },
         "children": [
           {
-            "type": "label",
-            "name": "AcSessTitle",
-            "id": "acSessTitle",
+            "type": "panel",
+            "name": "AcTopBar",
+            "id": "acTopBar",
             "widget": {
-              "left": "1.2%",
-              "right": "46.8%",
-              "top": 18
+              "left": "0%",
+              "right": "0%",
+              "top": "0%",
+              "bottom": "86%"
             },
-            "height": 50,
-            "styleSlot": "nurture.label.title"
-          },
-          {
-            "type": "button",
-            "name": "BtnAcLeave",
-            "id": "btnAcLeave",
-            "widget": {
-              "top": 16,
-              "right": "1.2%"
-            },
-            "width": 250,
-            "height": 56,
-            "skinSlot": "nurture.button.bg",
+            "skinSlot": "academy.ux.topbar.bg",
             "children": [
               {
                 "type": "label",
-                "name": "BtnAcLeaveLabel",
-                "id": "acLeaveLabel",
+                "name": "AcSessTitle",
+                "id": "acSessTitle",
                 "widget": {
-                  "vCenter": true,
-                  "left": 6,
-                  "right": 6
+                  "left": "1.5%",
+                  "right": "72%",
+                  "top": "8%",
+                  "bottom": "46%"
                 },
-                "height": 40,
-                "styleSlot": "nurture.label.button"
+                "styleSlot": "academy.ux.label.topbar"
+              },
+              {
+                "type": "label",
+                "name": "AcSessPhase",
+                "id": "acSessPhase",
+                "widget": {
+                  "left": "1.5%",
+                  "right": "72%",
+                  "top": "54%",
+                  "bottom": "6%"
+                },
+                "styleSlot": "academy.ux.label.topbarSub"
+              },
+              {
+                "type": "label",
+                "name": "AcSessTurn",
+                "id": "acSessTurn",
+                "widget": {
+                  "left": "29%",
+                  "right": "50%",
+                  "top": "8%",
+                  "bottom": "44%"
+                },
+                "styleSlot": "academy.ux.label.topbarCenter"
+              },
+              {
+                "type": "panel",
+                "name": "AcTurnTrack",
+                "id": "acTurnTrack",
+                "widget": {
+                  "left": "30.5%",
+                  "right": "51.5%",
+                  "top": "66%",
+                  "bottom": "16%"
+                },
+                "skinSlot": "academy.ux.bar.turnTrack",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcTurnFill",
+                    "id": "acTurnFill",
+                    "widget": {
+                      "top": 0,
+                      "left": 0,
+                      "bottom": 0
+                    },
+                    "width": 300,
+                    "height": 20,
+                    "skinSlot": "academy.ux.bar.turn"
+                  }
+                ]
+              },
+              {
+                "type": "container",
+                "name": "AcGoalBox",
+                "id": "acGoalBox",
+                "widget": {
+                  "left": "51%",
+                  "right": "13%",
+                  "top": "10%",
+                  "bottom": "10%"
+                }
+              },
+              {
+                "type": "button",
+                "name": "BtnAcLeave",
+                "id": "btnAcLeave",
+                "widget": {
+                  "left": "88.5%",
+                  "right": "1.2%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnAcLeaveLabel",
+                    "id": "acLeaveLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
               }
             ]
           },
           {
-            "type": "label",
-            "name": "AcSessTurn",
-            "id": "acSessTurn",
+            "type": "container",
+            "name": "AcStudentPanel",
+            "id": "acStudentPanel",
             "widget": {
-              "left": "1.2%",
-              "right": "81.8%",
-              "top": 92
+              "left": "1.9%",
+              "right": "74.7%",
+              "top": "15.5%",
+              "bottom": "16%"
             },
-            "height": 44,
-            "styleSlot": "nurture.label.name"
-          },
-          {
-            "type": "label",
-            "name": "AcSessPhase",
-            "id": "acSessPhase",
-            "widget": {
-              "left": "1.2%",
-              "right": "81.8%",
-              "top": 140
-            },
-            "height": 32,
-            "styleSlot": "nurture.label.phase"
-          },
-          {
-            "type": "label",
-            "name": "AcSessEnergy",
-            "id": "acSessEnergy",
-            "widget": {
-              "left": "19%",
-              "right": "52%",
-              "top": 94
-            },
-            "height": 34,
-            "styleSlot": "nurture.label.meta"
-          },
-          {
-            "type": "button",
-            "name": "BtnAcMode",
-            "id": "btnAcMode",
-            "widget": {
-              "top": 16,
-              "right": "17%"
-            },
-            "width": 340,
-            "height": 56,
-            "skinSlot": "nurture.button.bg",
             "children": [
               {
                 "type": "label",
-                "name": "BtnAcModeLabel",
-                "id": "acModeLabel",
+                "name": "AcStudentTitle",
+                "id": "acStudentTitle",
                 "widget": {
-                  "vCenter": true,
-                  "left": 6,
-                  "right": 6
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "1.5%",
+                  "bottom": "92.5%"
                 },
-                "height": 40,
-                "styleSlot": "nurture.label.button"
+                "styleSlot": "academy.ux.label.stat"
+              },
+              {
+                "type": "container",
+                "name": "AcPortraitBox",
+                "id": "acPortraitBox",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "8%",
+                  "bottom": "46%"
+                }
+              },
+              {
+                "type": "label",
+                "name": "AcStudentName",
+                "id": "acStudentName",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "55%",
+                  "bottom": "37.5%"
+                },
+                "styleSlot": "academy.ux.label.title"
+              },
+              {
+                "type": "label",
+                "name": "AcStudentAge",
+                "id": "acStudentAge",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "62.5%",
+                  "bottom": "31.5%"
+                },
+                "styleSlot": "academy.ux.label.small"
+              },
+              {
+                "type": "label",
+                "name": "AcMoodTitle",
+                "id": "acMoodTitle",
+                "widget": {
+                  "left": "6%",
+                  "right": "76%",
+                  "top": "70%",
+                  "bottom": "21%"
+                },
+                "styleSlot": "academy.ux.label.stat"
+              },
+              {
+                "type": "container",
+                "name": "AcMoodBox",
+                "id": "acMoodBox",
+                "widget": {
+                  "left": "24%",
+                  "right": "5%",
+                  "top": "70%",
+                  "bottom": "21%"
+                },
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcMoodChip0",
+                    "id": "acMoodChip_EXCELLENT",
+                    "widget": {
+                      "left": "1%",
+                      "right": "76%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcMoodChip1",
+                    "id": "acMoodChip_GOOD",
+                    "widget": {
+                      "left": "26%",
+                      "right": "51%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcMoodChip2",
+                    "id": "acMoodChip_NORMAL",
+                    "widget": {
+                      "left": "51%",
+                      "right": "26%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcMoodChip3",
+                    "id": "acMoodChip_LOW",
+                    "widget": {
+                      "left": "76%",
+                      "right": "1%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.chip"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcSessEnergy",
+                "id": "acSessEnergy",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "80.5%",
+                  "bottom": "13.5%"
+                },
+                "styleSlot": "academy.ux.label.stat"
+              },
+              {
+                "type": "panel",
+                "name": "AcEnergyTrack",
+                "id": "acEnergyTrack",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "87%",
+                  "bottom": "8.5%"
+                },
+                "skinSlot": "academy.ux.bar.track",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcEnergyFill",
+                    "id": "acEnergyFill",
+                    "widget": {
+                      "top": 0,
+                      "left": 0,
+                      "bottom": 0
+                    },
+                    "width": 300,
+                    "height": 24,
+                    "skinSlot": "academy.ux.bar.energy"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcSessNotice",
+                "id": "acSessNotice",
+                "widget": {
+                  "left": "6%",
+                  "right": "6%",
+                  "top": "92.5%",
+                  "bottom": "0.5%"
+                },
+                "styleSlot": "academy.ux.label.noticeSmall"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "AcStatPanel",
+            "id": "acStatPanel",
+            "widget": {
+              "left": "26.9%",
+              "right": "29.7%",
+              "top": "15.5%",
+              "bottom": "51%"
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "AcStatTitle",
+                "id": "acStatTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "1.5%",
+                  "bottom": "89%"
+                },
+                "styleSlot": "academy.ux.label.stat"
+              },
+              {
+                "type": "container",
+                "name": "AcRadarBox",
+                "id": "acRadarBox",
+                "widget": {
+                  "left": "1%",
+                  "right": "1%",
+                  "top": "11%",
+                  "bottom": "12%"
+                }
+              },
+              {
+                "type": "label",
+                "name": "AcStatBias",
+                "id": "acStatBias",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "89%",
+                  "bottom": "1%"
+                },
+                "styleSlot": "academy.ux.label.small"
               }
             ]
           },
           {
             "type": "panel",
-            "name": "AcEnergyTrack",
-            "id": "acEnergyTrack",
+            "name": "AcGimmickBox",
+            "id": "acGimmickBox",
             "widget": {
-              "left": "19%",
-              "right": "55%",
-              "top": 136
+              "left": "26.9%",
+              "right": "29.7%",
+              "top": "15.5%",
+              "bottom": "51%"
             },
-            "height": 24,
-            "skinSlot": "nurture.slot.bg",
+            "skinSlot": "academy.ux.drawer.bg",
             "children": [
               {
-                "type": "panel",
-                "name": "AcEnergyFill",
-                "id": "acEnergyFill",
+                "type": "label",
+                "name": "AcGimmickTitle",
+                "id": "acGimmickTitle",
                 "widget": {
-                  "top": 0,
-                  "left": 0,
-                  "bottom": 0
+                  "left": "2%",
+                  "right": "2%",
+                  "top": "2%",
+                  "bottom": "87%"
                 },
-                "width": 500,
-                "height": 24,
-                "skinSlot": "academy.energy"
+                "styleSlot": "academy.ux.label.stat"
+              },
+              {
+                "type": "button",
+                "name": "AcCard0",
+                "id": "btnAcCard0",
+                "widget": {
+                  "left": "2%",
+                  "right": "79.57%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCard0Label",
+                    "id": "acCardLabel0",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcCard1",
+                "id": "btnAcCard1",
+                "widget": {
+                  "left": "21.39%",
+                  "right": "60.18%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCard1Label",
+                    "id": "acCardLabel1",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcCard2",
+                "id": "btnAcCard2",
+                "widget": {
+                  "left": "40.78%",
+                  "right": "40.78%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCard2Label",
+                    "id": "acCardLabel2",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcCard3",
+                "id": "btnAcCard3",
+                "widget": {
+                  "left": "60.18%",
+                  "right": "21.39%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCard3Label",
+                    "id": "acCardLabel3",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcCard4",
+                "id": "btnAcCard4",
+                "widget": {
+                  "left": "79.57%",
+                  "right": "2%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcCard4Label",
+                    "id": "acCardLabel4",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcEventA",
+                "id": "btnAcEventA",
+                "widget": {
+                  "left": "2%",
+                  "right": "50.5%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcEventALabel",
+                    "id": "acEventALabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcEventB",
+                "id": "btnAcEventB",
+                "widget": {
+                  "left": "50.5%",
+                  "right": "2%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcEventBLabel",
+                    "id": "acEventBLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcDebate",
+                "id": "btnAcDebate",
+                "widget": {
+                  "left": "2%",
+                  "right": "68%",
+                  "top": "62%",
+                  "bottom": "4%"
+                },
+                "skinSlot": "academy.ux.button.next.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcDebateLabel",
+                    "id": "acDebateLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.button"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcSkip",
+                "id": "btnAcSkip",
+                "widget": {
+                  "left": "35%",
+                  "right": "35%",
+                  "top": "62%",
+                  "bottom": "4%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcSkipLabel",
+                    "id": "acSkipLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcDecline",
+                "id": "btnAcDecline",
+                "widget": {
+                  "left": "68%",
+                  "right": "2%",
+                  "top": "62%",
+                  "bottom": "4%"
+                },
+                "skinSlot": "academy.ux.button.danger.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcDeclineLabel",
+                    "id": "acDeclineLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcInterruptBox",
+            "id": "acInterruptBox",
+            "widget": {
+              "left": "26.9%",
+              "right": "29.7%",
+              "top": "15.5%",
+              "bottom": "51%"
+            },
+            "skinSlot": "academy.ux.drawer.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcInterruptText",
+                "id": "acInterruptText",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "4%",
+                  "bottom": "44%"
+                },
+                "styleSlot": "academy.ux.label.wrapLeft"
+              },
+              {
+                "type": "button",
+                "name": "AcInterrupt",
+                "id": "btnAcInterrupt",
+                "widget": {
+                  "left": "30%",
+                  "right": "30%",
+                  "top": "62%",
+                  "bottom": "4%"
+                },
+                "skinSlot": "academy.ux.button.next.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcInterruptLabel",
+                    "id": "acInterruptLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.button"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "AcActionPanel",
+            "id": "acActionPanel",
+            "widget": {
+              "left": "72.2%",
+              "right": "1.9%",
+              "top": "15.5%",
+              "bottom": "51%"
+            },
+            "children": [
+              {
+                "type": "container",
+                "name": "AcStageHint",
+                "id": "acStageHint",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "3%",
+                  "bottom": "67%"
+                },
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcGuideName",
+                    "id": "acGuideName",
+                    "widget": {
+                      "left": "1%",
+                      "right": "78%",
+                      "top": "20%",
+                      "bottom": "20%"
+                    },
+                    "styleSlot": "academy.ux.label.guideName"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcRest",
+                "id": "btnAcRest",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "36%",
+                  "bottom": "34%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcRestLabel",
+                    "id": "acRestLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcMode",
+                "id": "btnAcMode",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "69%",
+                  "bottom": "3%"
+                },
+                "skinSlot": "academy.ux.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcModeLabel",
+                    "id": "acModeLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.btnInk"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "AcTrainBox",
+            "id": "acTrainBox",
+            "widget": {
+              "left": "26.9%",
+              "right": "1.9%",
+              "top": "50%",
+              "bottom": "16%"
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "AcStat_str",
+                "id": "acStat_str",
+                "widget": {
+                  "left": "0%",
+                  "right": "89.47%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.strip"
+              },
+              {
+                "type": "label",
+                "name": "AcBias_str",
+                "id": "acBias_str",
+                "widget": {
+                  "left": "10.53%",
+                  "right": "81.2%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.stripBias"
+              },
+              {
+                "type": "button",
+                "name": "AcTrain_str",
+                "id": "btnAcTrain_str",
+                "widget": {
+                  "left": "0%",
+                  "right": "81.2%",
+                  "top": "11%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.ux.course.clear",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcTrain_strLabel",
+                    "id": "acTrainLabel_str",
+                    "widget": {
+                      "left": "24%",
+                      "right": "6%",
+                      "top": "1%",
+                      "bottom": "88%"
+                    },
+                    "styleSlot": "academy.ux.label.course"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcStat_lea",
+                "id": "acStat_lea",
+                "widget": {
+                  "left": "20.3%",
+                  "right": "69.17%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.strip"
+              },
+              {
+                "type": "label",
+                "name": "AcBias_lea",
+                "id": "acBias_lea",
+                "widget": {
+                  "left": "30.83%",
+                  "right": "60.9%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.stripBias"
+              },
+              {
+                "type": "button",
+                "name": "AcTrain_lea",
+                "id": "btnAcTrain_lea",
+                "widget": {
+                  "left": "20.3%",
+                  "right": "60.9%",
+                  "top": "11%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.ux.course.clear",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcTrain_leaLabel",
+                    "id": "acTrainLabel_lea",
+                    "widget": {
+                      "left": "24%",
+                      "right": "6%",
+                      "top": "1%",
+                      "bottom": "88%"
+                    },
+                    "styleSlot": "academy.ux.label.course"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcStat_int",
+                "id": "acStat_int",
+                "widget": {
+                  "left": "40.6%",
+                  "right": "48.87%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.strip"
+              },
+              {
+                "type": "label",
+                "name": "AcBias_int",
+                "id": "acBias_int",
+                "widget": {
+                  "left": "51.13%",
+                  "right": "40.6%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.stripBias"
+              },
+              {
+                "type": "button",
+                "name": "AcTrain_int",
+                "id": "btnAcTrain_int",
+                "widget": {
+                  "left": "40.6%",
+                  "right": "40.6%",
+                  "top": "11%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.ux.course.clear",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcTrain_intLabel",
+                    "id": "acTrainLabel_int",
+                    "widget": {
+                      "left": "24%",
+                      "right": "6%",
+                      "top": "1%",
+                      "bottom": "88%"
+                    },
+                    "styleSlot": "academy.ux.label.course"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcStat_pol",
+                "id": "acStat_pol",
+                "widget": {
+                  "left": "60.9%",
+                  "right": "28.57%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.strip"
+              },
+              {
+                "type": "label",
+                "name": "AcBias_pol",
+                "id": "acBias_pol",
+                "widget": {
+                  "left": "71.43%",
+                  "right": "20.3%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.stripBias"
+              },
+              {
+                "type": "button",
+                "name": "AcTrain_pol",
+                "id": "btnAcTrain_pol",
+                "widget": {
+                  "left": "60.9%",
+                  "right": "20.3%",
+                  "top": "11%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.ux.course.clear",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcTrain_polLabel",
+                    "id": "acTrainLabel_pol",
+                    "widget": {
+                      "left": "24%",
+                      "right": "6%",
+                      "top": "1%",
+                      "bottom": "88%"
+                    },
+                    "styleSlot": "academy.ux.label.course"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcStat_cha",
+                "id": "acStat_cha",
+                "widget": {
+                  "left": "81.2%",
+                  "right": "8.27%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.strip"
+              },
+              {
+                "type": "label",
+                "name": "AcBias_cha",
+                "id": "acBias_cha",
+                "widget": {
+                  "left": "91.73%",
+                  "right": "0%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "styleSlot": "academy.ux.label.stripBias"
+              },
+              {
+                "type": "button",
+                "name": "AcTrain_cha",
+                "id": "btnAcTrain_cha",
+                "widget": {
+                  "left": "81.2%",
+                  "right": "0%",
+                  "top": "11%",
+                  "bottom": "0%"
+                },
+                "skinSlot": "academy.ux.course.clear",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcTrain_chaLabel",
+                    "id": "acTrainLabel_cha",
+                    "widget": {
+                      "left": "24%",
+                      "right": "6%",
+                      "top": "1%",
+                      "bottom": "88%"
+                    },
+                    "styleSlot": "academy.ux.label.course"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcMarqueeTagBox",
+            "id": "acMarqueeTagBox",
+            "widget": {
+              "left": "1.9%",
+              "right": "90%",
+              "top": "86%",
+              "bottom": "2%"
+            },
+            "skinSlot": "academy.ux.button.primary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcMarqueeTag",
+                "id": "acMarqueeTag",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "styleSlot": "academy.ux.label.tag"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AcMarquee",
+            "id": "acMarquee",
+            "widget": {
+              "left": "11%",
+              "right": "17.5%",
+              "top": "86%",
+              "bottom": "2%"
+            },
+            "skinSlot": "academy.ux.topbar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcSessLog",
+                "id": "acSessLog",
+                "widget": {
+                  "left": "1.2%",
+                  "right": "1.2%",
+                  "top": "6%",
+                  "bottom": "6%"
+                },
+                "styleSlot": "academy.ux.label.marquee"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "AcConfirm",
+            "id": "btnAcConfirm",
+            "widget": {
+              "left": "84%",
+              "right": "1.9%",
+              "top": "85.5%",
+              "bottom": "2%"
+            },
+            "skinSlot": "academy.ux.button.next.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AcConfirmLabel",
+                "id": "acConfirmLabel",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "styleSlot": "academy.ux.label.button"
               }
             ]
           },
@@ -174,688 +1163,13 @@
             "widget": {
               "left": "74.8%",
               "right": "1.2%",
-              "top": 228
+              "top": "15.5%",
+              "bottom": "80%"
             },
-            "height": 70,
-            "styleSlot": "academy.label.side"
-          },
-          {
-            "type": "container",
-            "name": "AcTrainBox",
-            "id": "acTrainBox",
-            "widget": {
-              "top": 592,
-              "bottom": 0,
-              "left": 0,
-              "right": 0
-            },
-            "children": [
-              {
-                "type": "label",
-                "name": "AcStat_str",
-                "id": "acStat_str",
-                "widget": {
-                  "left": "4.8%",
-                  "right": "83.3%",
-                  "top": 8
-                },
-                "height": 36,
-                "styleSlot": "academy.label.stat"
-              },
-              {
-                "type": "label",
-                "name": "AcBias_str",
-                "id": "acBias_str",
-                "widget": {
-                  "left": "4.8%",
-                  "right": "83.3%",
-                  "top": 46
-                },
-                "height": 24,
-                "styleSlot": "academy.label.bias"
-              },
-              {
-                "type": "button",
-                "name": "AcTrain_str",
-                "id": "btnAcTrain_str",
-                "widget": {
-                  "left": "1.2%",
-                  "right": "83.1%",
-                  "top": 90
-                },
-                "height": 316,
-                "skinSlot": "academy.course",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcTrain_strLabel",
-                    "id": "acTrainLabel_str",
-                    "widget": {
-                      "top": 8,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 40,
-                    "styleSlot": "academy.label.course"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "AcStat_lea",
-                "id": "acStat_lea",
-                "widget": {
-                  "left": "21.3%",
-                  "right": "66.8%",
-                  "top": 8
-                },
-                "height": 36,
-                "styleSlot": "academy.label.stat"
-              },
-              {
-                "type": "label",
-                "name": "AcBias_lea",
-                "id": "acBias_lea",
-                "widget": {
-                  "left": "21.3%",
-                  "right": "66.8%",
-                  "top": 46
-                },
-                "height": 24,
-                "styleSlot": "academy.label.bias"
-              },
-              {
-                "type": "button",
-                "name": "AcTrain_lea",
-                "id": "btnAcTrain_lea",
-                "widget": {
-                  "left": "17.7%",
-                  "right": "66.6%",
-                  "top": 90
-                },
-                "height": 316,
-                "skinSlot": "academy.course",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcTrain_leaLabel",
-                    "id": "acTrainLabel_lea",
-                    "widget": {
-                      "top": 8,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 40,
-                    "styleSlot": "academy.label.course"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "AcStat_int",
-                "id": "acStat_int",
-                "widget": {
-                  "left": "37.8%",
-                  "right": "50.3%",
-                  "top": 8
-                },
-                "height": 36,
-                "styleSlot": "academy.label.stat"
-              },
-              {
-                "type": "label",
-                "name": "AcBias_int",
-                "id": "acBias_int",
-                "widget": {
-                  "left": "37.8%",
-                  "right": "50.3%",
-                  "top": 46
-                },
-                "height": 24,
-                "styleSlot": "academy.label.bias"
-              },
-              {
-                "type": "button",
-                "name": "AcTrain_int",
-                "id": "btnAcTrain_int",
-                "widget": {
-                  "left": "34.2%",
-                  "right": "50.1%",
-                  "top": 90
-                },
-                "height": 316,
-                "skinSlot": "academy.course",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcTrain_intLabel",
-                    "id": "acTrainLabel_int",
-                    "widget": {
-                      "top": 8,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 40,
-                    "styleSlot": "academy.label.course"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "AcStat_pol",
-                "id": "acStat_pol",
-                "widget": {
-                  "left": "54.3%",
-                  "right": "33.8%",
-                  "top": 8
-                },
-                "height": 36,
-                "styleSlot": "academy.label.stat"
-              },
-              {
-                "type": "label",
-                "name": "AcBias_pol",
-                "id": "acBias_pol",
-                "widget": {
-                  "left": "54.3%",
-                  "right": "33.8%",
-                  "top": 46
-                },
-                "height": 24,
-                "styleSlot": "academy.label.bias"
-              },
-              {
-                "type": "button",
-                "name": "AcTrain_pol",
-                "id": "btnAcTrain_pol",
-                "widget": {
-                  "left": "50.7%",
-                  "right": "33.6%",
-                  "top": 90
-                },
-                "height": 316,
-                "skinSlot": "academy.course",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcTrain_polLabel",
-                    "id": "acTrainLabel_pol",
-                    "widget": {
-                      "top": 8,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 40,
-                    "styleSlot": "academy.label.course"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "AcStat_cha",
-                "id": "acStat_cha",
-                "widget": {
-                  "left": "70.8%",
-                  "right": "17.3%",
-                  "top": 8
-                },
-                "height": 36,
-                "styleSlot": "academy.label.stat"
-              },
-              {
-                "type": "label",
-                "name": "AcBias_cha",
-                "id": "acBias_cha",
-                "widget": {
-                  "left": "70.8%",
-                  "right": "17.3%",
-                  "top": 46
-                },
-                "height": 24,
-                "styleSlot": "academy.label.bias"
-              },
-              {
-                "type": "button",
-                "name": "AcTrain_cha",
-                "id": "btnAcTrain_cha",
-                "widget": {
-                  "left": "67.2%",
-                  "right": "17.1%",
-                  "top": 90
-                },
-                "height": 316,
-                "skinSlot": "academy.course",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcTrain_chaLabel",
-                    "id": "acTrainLabel_cha",
-                    "widget": {
-                      "top": 8,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 40,
-                    "styleSlot": "academy.label.course"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcRest",
-                "id": "btnAcRest",
-                "widget": {
-                  "left": "83.8%",
-                  "right": "1.2%",
-                  "top": 90
-                },
-                "height": 316,
-                "skinSlot": "nurture.button.rest.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcRestLabel",
-                    "id": "acRestLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 8,
-                      "right": 8
-                    },
-                    "height": 120,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "container",
-            "name": "AcGimmickBox",
-            "id": "acGimmickBox",
-            "widget": {
-              "left": "25.6%",
-              "right": "26.4%",
-              "top": 282
-            },
-            "children": [
-              {
-                "type": "label",
-                "name": "AcGimmickTitle",
-                "id": "acGimmickTitle",
-                "widget": {
-                  "top": 0,
-                  "left": 0,
-                  "right": 0
-                },
-                "height": 36,
-                "styleSlot": "nurture.label.name"
-              },
-              {
-                "type": "button",
-                "name": "AcCard0",
-                "id": "btnAcCard0",
-                "widget": {
-                  "left": "0%",
-                  "right": "80.8%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcCard0Label",
-                    "id": "acCardLabel0",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 4,
-                      "right": 4
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcCard1",
-                "id": "btnAcCard1",
-                "widget": {
-                  "left": "20.2%",
-                  "right": "60.6%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcCard1Label",
-                    "id": "acCardLabel1",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 4,
-                      "right": 4
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcCard2",
-                "id": "btnAcCard2",
-                "widget": {
-                  "left": "40.4%",
-                  "right": "40.4%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcCard2Label",
-                    "id": "acCardLabel2",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 4,
-                      "right": 4
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcCard3",
-                "id": "btnAcCard3",
-                "widget": {
-                  "left": "60.6%",
-                  "right": "20.2%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcCard3Label",
-                    "id": "acCardLabel3",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 4,
-                      "right": 4
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcCard4",
-                "id": "btnAcCard4",
-                "widget": {
-                  "left": "80.8%",
-                  "right": "0%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcCard4Label",
-                    "id": "acCardLabel4",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 4,
-                      "right": 4
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcEventA",
-                "id": "btnAcEventA",
-                "widget": {
-                  "left": "0%",
-                  "right": "51%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcEventALabel",
-                    "id": "acEventALabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcEventB",
-                "id": "btnAcEventB",
-                "widget": {
-                  "left": "51%",
-                  "right": "0%",
-                  "top": 48
-                },
-                "height": 130,
-                "skinSlot": "nurture.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcEventBLabel",
-                    "id": "acEventBLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 102,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcDebate",
-                "id": "btnAcDebate",
-                "widget": {
-                  "left": "0%",
-                  "right": "69%",
-                  "top": 196
-                },
-                "height": 64,
-                "skinSlot": "nurture.button.rest.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcDebateLabel",
-                    "id": "acDebateLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 44,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcSkip",
-                "id": "btnAcSkip",
-                "widget": {
-                  "left": "34%",
-                  "right": "35%",
-                  "top": 196
-                },
-                "height": 64,
-                "skinSlot": "nurture.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcSkipLabel",
-                    "id": "acSkipLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 44,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "AcDecline",
-                "id": "btnAcDecline",
-                "widget": {
-                  "left": "68%",
-                  "right": "1%",
-                  "top": 196
-                },
-                "height": 64,
-                "skinSlot": "nurture.button.danger.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcDeclineLabel",
-                    "id": "acDeclineLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 44,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              }
-            ],
-            "height": 300
-          },
-          {
-            "type": "container",
-            "name": "AcInterruptBox",
-            "id": "acInterruptBox",
-            "widget": {
-              "left": "25.6%",
-              "right": "26.4%",
-              "top": 282
-            },
-            "children": [
-              {
-                "type": "label",
-                "name": "AcInterruptText",
-                "id": "acInterruptText",
-                "widget": {
-                  "top": 8,
-                  "left": 0,
-                  "right": 0
-                },
-                "height": 120,
-                "styleSlot": "nurture.label.body"
-              },
-              {
-                "type": "button",
-                "name": "AcInterrupt",
-                "id": "btnAcInterrupt",
-                "widget": {
-                  "top": 150,
-                  "left": 0
-                },
-                "width": 300,
-                "height": 60,
-                "skinSlot": "nurture.button.rest.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "AcInterruptLabel",
-                    "id": "acInterruptLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 6,
-                      "right": 6
-                    },
-                    "height": 52,
-                    "styleSlot": "nurture.label.button"
-                  }
-                ]
-              }
-            ],
-            "height": 300
-          },
-          {
-            "type": "label",
-            "name": "AcSessLog",
-            "id": "acSessLog",
-            "widget": {
-              "left": "74.8%",
-              "right": "1.2%",
-              "top": 306
-            },
-            "height": 266,
-            "styleSlot": "academy.label.log"
-          },
-          {
-            "type": "label",
-            "name": "AcSessNotice",
-            "id": "acSessNotice",
-            "widget": {
-              "left": "1.2%",
-              "right": "68.8%",
-              "bottom": 12
-            },
-            "height": 50,
-            "styleSlot": "nurture.label.meta"
-          },
-          {
-            "type": "button",
-            "name": "AcConfirm",
-            "id": "btnAcConfirm",
-            "widget": {
-              "bottom": 12,
-              "hCenter": true
-            },
-            "width": 420,
-            "height": 60,
-            "skinSlot": "nurture.button.rest.bg",
-            "children": [
-              {
-                "type": "label",
-                "name": "AcConfirmLabel",
-                "id": "acConfirmLabel",
-                "widget": {
-                  "vCenter": true,
-                  "left": 6,
-                  "right": 6
-                },
-                "height": 48,
-                "styleSlot": "nurture.label.button"
-              }
-            ]
+            "styleSlot": "academy.ux.label.small",
+            "active": false
           }
-        ],
-        "id": "acStageShake"
+        ]
       }
     ]
   }
