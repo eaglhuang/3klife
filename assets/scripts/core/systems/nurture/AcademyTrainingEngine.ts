@@ -807,7 +807,7 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
     } else if (kind === 'GRADUATION') {
         gimmick?.onGraduate?.(state);
         if (state.graduatedCareerMark === undefined) {
-            const grade = academyGradeOf(academyStatTotal(state.stats));
+            const grade = academyGradeOf(state.stats);
             state.graduatedCareerMark = rollGraduationCareerMark({
                 academyId: state.academyId,
                 grade,
