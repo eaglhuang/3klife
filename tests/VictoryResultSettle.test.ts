@@ -8,9 +8,11 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { resolveResultLayout } from '../assets/scripts/ui/components/VictoryResultPresenter';
+import { buildVictoryBattleResult } from '../assets/scripts/core/systems/BattleVictoryFacts';
 
 const ROOT = join(__dirname, '..');
 const POPUP_SRC = join(ROOT, 'assets', 'scripts', 'ui', 'components', 'ResultPopupComposite.ts');
+const BRIDGE_SRC = join(ROOT, 'assets', 'scripts', 'battle', 'views', 'BattleUIBridge.ts');
 
 export function createVictoryResultSettleSuite(): TestSuite {
     const suite = new TestSuite('VictoryResultSettle (勝利結算接進結算窗)');
@@ -39,6 +41,37 @@ export function createVictoryResultSettleSuite(): TestSuite {
         assert.isTrue(src.includes("this.node.emit('back')"), '舊版返回事件被改動');
         assert.isTrue(src.includes("this.node.emit('replay')"), '舊版再戰事件被改動');
         assert.isTrue(src.includes('resolveResultLayout(result.resultType'), '勝利分支未接上路由');
+    });
+
+    suite.test('戰場橋接：只有勝利（非撤退、非極速決戰）才組勝利資料，其餘回 null 走舊版', () => {
+        const src = readFileSync(BRIDGE_SRC, 'utf8');
+        assert.isTrue(src.includes("if (data.result !== 'player-win' || data.retreated === true || data.cause === 'auto') return null;"), '勝利資格守門條件被改動');
+        assert.isTrue(src.includes('c.resultPopup?.setVictoryView?.(this._buildVictoryView(data));'), '結算前未呼叫 setVictoryView');
+        assert.isTrue(src.includes("'[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗'"), '寫回隔離被改動');
+    });
+
+    suite.test('組裝：主將存活、回合比、斬將數照實帶入', () => {
+        const r = buildVictoryBattleResult({ outcome: 'win', commanderId: 'g1', commanderAlive: true, turn: 6, turnLimit: 10, enemyCommandersSlain: 1 });
+        assert.equals(1, r.participants.length);
+        assert.equals('commander', r.participants[0].role);
+        assert.equals(0.6, r.roundsUsedRatio as number);
+        assert.equals(0, r.generalsFallen as number);
+        assert.equals(1, r.enemyCommandersSlain as number);
+        assert.isTrue(r.lostTroopsRate === undefined, '無戰損來源時不可猜');
+    });
+
+    suite.test('組裝：缺回合上限或主將倒下時，第 3 星條件不可得（不猜）', () => {
+        const noLimit = buildVictoryBattleResult({ outcome: 'win', commanderId: 'g1', commanderAlive: true, turn: 3, enemyCommandersSlain: 0 });
+        assert.isTrue(noLimit.roundsUsedRatio === undefined, '無上限時回合比必須缺值');
+        const dead = buildVictoryBattleResult({ outcome: 'win', commanderId: 'g1', commanderAlive: false, turn: 3, turnLimit: 10, enemyCommandersSlain: 0 });
+        assert.equals(1, dead.generalsFallen as number);
+        assert.isFalse(dead.commanderAlive as boolean);
+    });
+
+    suite.test('組裝：戰損率夾在 0～1，沒有主將則無出戰武將', () => {
+        const r = buildVictoryBattleResult({ outcome: 'win', commanderAlive: true, turn: 1, turnLimit: 10, enemyCommandersSlain: 0, lostTroopsRate: 1.7 });
+        assert.equals(1, r.lostTroopsRate as number);
+        assert.equals(0, r.participants.length);
     });
 
     return suite;
