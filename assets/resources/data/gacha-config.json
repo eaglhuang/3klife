@@ -106,7 +106,7 @@
     "firstPickOnly": false,
     "confirmRequired": true,
     "currencyType": "ticket",
-    "singlePullCost": 1,
+    "singlePullCost": 150,
     "presentation": {
       "title": "召喚券",
       "tenTitle": "召喚券十連",

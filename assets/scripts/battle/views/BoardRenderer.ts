@@ -1,8 +1,9 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
-import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset } from 'cc';
+import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset, director, Director } from 'cc';
 import { loadReduceMotionPref, onReduceMotionChanged } from '../../core/systems/BattleSettingsView';
-import { reduceMotionPulseParams } from '../shared/ReduceMotionGate';
+import { releaseImpactFxMaterial } from './BoardImpactFxMaterial';
+import { reduceMotionPulseAmp, reduceMotionPulseParams } from '../shared/ReduceMotionGate';
 import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { BattleState } from '../models/BattleState';
 
@@ -12,6 +13,7 @@ import { DEPLOY_CELL_SINK } from '../shared/DeployLanding';
 import { DEPLOY_PULSE_HALF_PERIOD_SEC, deployPulseLit } from '../../core/systems/DeployModeHintRules';
 import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
+import { scheduleDeferredMaterialRelease } from '../shared/DeferredMaterialRelease';
 const { ccclass, property } = _decorator;
 
 /** 地形循環材質的基礎脈動參數（x, amp, z, w）；amp 會依「減少動態」偏好歸 0。 */
@@ -155,7 +157,8 @@ export class BoardRenderer extends Component {
     private boardRevision: number = 0;
     private impactFxSerial: number = 0;
     private lastRenderedState: BattleState | null = null;
-    private floodDebugVectorRoot: Node | null = null;
+    private ownedCellMaterials: Set<Material> = new Set();
+    private staleCellMaterials: Material[] = [];
     private hasLoggedFloodRenderStateDebug: boolean = false;
     /** 「減少動態」偏好變更的取消訂閱函式（onDestroy 時呼叫） */
     private unsubReduceMotion: (() => void) | null = null;
@@ -183,11 +186,20 @@ export class BoardRenderer extends Component {
         });
         this.tileBuffFxViews.clear();
         this.cellNodes.clear();
-        this.boardRoot = null;
-        if (this.floodDebugVectorRoot?.isValid) {
-            this.floodDebugVectorRoot.destroy();
+        // 先銷毀仍掛著材質的節點；材質延後一幀釋放（Node.destroy 幀末才生效）
+        if (this.boardRoot?.isValid) {
+            this.boardRoot.destroy();
         }
-        this.floodDebugVectorRoot = null;
+        this.boardRoot = null;
+        this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
+        this.ownedCellMaterials.clear();
+        this.releaseStaleCellMaterials();
+    }
+
+    /** 把待釋放材質交給延後一幀的釋放器（換場、元件銷毀皆適用）。 */
+    private releaseStaleCellMaterials(): void {
+        scheduleDeferredMaterialRelease(this.staleCellMaterials, director, Director.EVENT_AFTER_DRAW);
+        this.staleCellMaterials = [];
     }
 
     public rebuildBoard(): void {
@@ -753,6 +765,10 @@ export class BoardRenderer extends Component {
     }
 
     private initMaterials() {
+        // 重建前把上一批 cell 材質移入待釋放清單；下一次 createBoard 銷毀舊 boardRoot 後才 destroy，避免節點仍引用已銷毀材質
+        this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
+        this.ownedCellMaterials.clear();
+
         // 預設格子：可見但低對比的基底；狀態效果由 overlay 材質另行疊加。
         this.defaultFillMaterial = this.createCellMaterial(
             new Color(62, 74, 86, 28),
@@ -890,6 +906,7 @@ export class BoardRenderer extends Component {
      */
     private createCellMaterial(fillColor: Color, edgeColor: Color, highlightColor: Color, jellyParams: Vec4, instanced = false): Material {
         const material = new Material();
+        this.ownedCellMaterials.add(material);
 
         if (this.boardEffectAsset) {
             material.initialize({
@@ -1059,6 +1076,7 @@ export class BoardRenderer extends Component {
             this.boardRoot.destroy();
         }
         this.boardRoot = null;
+        this.releaseStaleCellMaterials();
 
         this.boardRoot = new Node("BoardRoot");
         this.boardRoot.layer = Layers.Enum.DEFAULT;
@@ -1156,6 +1174,7 @@ export class BoardRenderer extends Component {
             if (view.node?.isValid) {
                 view.node.destroy();
             }
+            releaseImpactFxMaterial(view);
         });
         this.activeImpactFxViews.clear();
     }
@@ -1170,6 +1189,7 @@ export class BoardRenderer extends Component {
         if (view.node?.isValid) {
             view.node.destroy();
         }
+        releaseImpactFxMaterial(view);
     }
 
     private failImpactFx(id: string, reason: string, error?: unknown): void {
@@ -1466,7 +1486,6 @@ export class BoardRenderer extends Component {
     }
 
     private syncFloodDebugVectors(state: BattleState): void {
-        this.clearFloodDebugVectors();
         if (state.battleTactic !== BattleTactic.FloodAttack) {
             this.hasLoggedFloodRenderStateDebug = false;
             return;
@@ -1492,90 +1511,6 @@ export class BoardRenderer extends Component {
             );
         }
         this.hasLoggedFloodRenderStateDebug = true;
-    }
-
-    private ensureFloodDebugVectorRoot(): Node {
-        if (this.floodDebugVectorRoot?.isValid) {
-            return this.floodDebugVectorRoot;
-        }
-
-        const root = new Node('FloodDebugVectors');
-        root.layer = Layers.Enum.DEFAULT;
-        this.node.addChild(root);
-        this.floodDebugVectorRoot = root;
-        return root;
-    }
-
-    private clearFloodDebugVectors(): void {
-        if (this.floodDebugVectorRoot?.isValid) {
-            this.floodDebugVectorRoot.destroy();
-        }
-        this.floodDebugVectorRoot = null;
-    }
-
-    private createFloodDebugArrow(parent: Node, label: string, origin: Vec3, direction: Vec3, length: number, color: Color): void {
-        const normalizedDirection = this.normalizeFloodDebugDirection(direction);
-        if (!normalizedDirection) {
-            return;
-        }
-
-        const yawDeg = Math.atan2(normalizedDirection.x, normalizedDirection.z) * 180 / Math.PI;
-        const shaft = new Node(`FloodDebug_${label}_Shaft`);
-        shaft.layer = Layers.Enum.DEFAULT;
-        const shaftRenderer = shaft.addComponent(MeshRenderer);
-        shaftRenderer.mesh = this.flashQuadMesh;
-        shaftRenderer.setSharedMaterial(this.createFloodDebugVectorMaterial(color), 0);
-        shaft.setRotationFromEuler(-90, yawDeg, 0);
-        shaft.setScale(new Vec3(Math.max(this.cellSize * 0.10, 0.08), length * 0.72, 1));
-        shaft.setWorldPosition(
-            origin.x + normalizedDirection.x * length * 0.34,
-            origin.y,
-            origin.z + normalizedDirection.z * length * 0.34,
-        );
-        parent.addChild(shaft);
-
-        const head = new Node(`FloodDebug_${label}_Head`);
-        head.layer = Layers.Enum.DEFAULT;
-        const headRenderer = head.addComponent(MeshRenderer);
-        headRenderer.mesh = this.flashQuadMesh;
-        headRenderer.setSharedMaterial(this.createFloodDebugVectorMaterial(color), 0);
-        head.setRotationFromEuler(-90, yawDeg, 45);
-        const headSize = Math.max(this.cellSize * 0.22, 0.14);
-        head.setScale(new Vec3(headSize, headSize, 1));
-        head.setWorldPosition(
-            origin.x + normalizedDirection.x * length * 0.78,
-            origin.y,
-            origin.z + normalizedDirection.z * length * 0.78,
-        );
-        parent.addChild(head);
-    }
-
-    private createFloodDebugVectorMaterial(color: Color): Material {
-        const material = new Material();
-        material.initialize({
-            effectName: 'builtin-unlit',
-            states: {
-                blendState: { targets: [{ blend: true }] },
-                depthStencilState: { depthTest: true, depthWrite: false },
-                rasterizerState: { cullMode: gfx.CullMode.NONE },
-            },
-        });
-        material.setProperty('mainColor', color);
-        return material;
-    }
-
-    private normalizeFloodDebugDirection(direction: Vec3 | null): Vec3 | null {
-        if (!direction) {
-            return null;
-        }
-
-        const normalized = new Vec3(direction.x, 0, direction.z);
-        if (normalized.lengthSqr() <= 0.0001) {
-            return null;
-        }
-
-        normalized.normalize();
-        return normalized;
     }
 
     private resolveSceneEffectMaterial(state: string): SceneEffectMaterialSet {
