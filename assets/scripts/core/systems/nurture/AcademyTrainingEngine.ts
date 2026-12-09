@@ -14,6 +14,7 @@
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import {
     ACADEMY_COURSE_CONFIG,
+    academyCourseRoster,
     academyTurnRng,
     applyAcademyCourseBonds,
     stationAcademyCourses,
@@ -34,6 +35,8 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
+import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
+import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
 import { applySummerCampGain, isSummerCampComplete, readSummerCampState, recordSummerCampTurn } from './AcademySummerCamp';
 import {
     applyOuting,
@@ -400,6 +403,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
         injuredNow = rollTrainSprain(state, action.targetStat);
+        tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
         applyOutingOrRecuperate(state, action.actionType, rng);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
@@ -428,6 +432,35 @@ function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey): b
     state.injury = result.state;
     state.chronicles.push({ turn: state.currentTurn, title: '操練扭傷', description: `${target} 訓練時扭傷了，之後幾回合練不順`, highlightScore: 0 });
     return true;
+}
+
+// ---- 學年累計與女神祈禱掛接（PROG-2-11471，審查 H1／H2）：yearTrainByStat 缺值（舊存檔、未啟用）時全部不啟動 ----
+
+/** 每回合訓練記一次該維；彩圈訓練另記彩圈 */
+function tallyYearAfterTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rainbow: boolean): void {
+    if (state.yearTrainByStat === undefined) return;
+    state.yearTrainByStat = tallyYearTrain(state, target).yearTrainByStat;
+    if (rainbow) state.yearRingByStat = tallyYearRing(state, target).yearRingByStat;
+}
+
+/** 學年末（第 12／24／36 回合結束）：先女神祈禱、五維改為祈禱後值，結業評級才用祈禱後的五維；已祈禱過不重領 */
+function settleYearEndAtTurnEnd(state: AcademyStateSnapshot): void {
+    if (state.yearTrainByStat === undefined) return;
+    if (state.currentTurn % ACADEMY_TURNS_PER_YEAR !== 0) return;
+    const year = state.currentTurn / ACADEMY_TURNS_PER_YEAR;
+    if (hasGoddessPrayerFor(state, year)) return;
+    const mentors: AcademyPrayerMentor[] = academyCourseRoster(state).map((m) => ({ id: m.id, bond: m.bond, specialty: m.specialty }));
+    const yearStart = state.currentTurn - ACADEMY_TURNS_PER_YEAR;
+    const flawlessYear = !state.chronicles.some((c) => c.title === '訓練失敗' && c.turn > yearStart);
+    const outcome = settleYearEndPrayer(state, { year, isFinalYear: state.currentTurn >= ACADEMY_TOTAL_TURNS, mentors, flawlessYear });
+    if (!outcome.prayer) return;
+    state.stats = outcome.snapshot.stats;
+    if (outcome.snapshot.academyPoints) state.academyPoints = outcome.snapshot.academyPoints;
+    state.goddessPrayer = outcome.snapshot.goddessPrayer;
+    const reset = resetYearTally(state);
+    state.yearTrainByStat = reset.yearTrainByStat;
+    state.yearRingByStat = reset.yearRingByStat;
+    state.chronicles.push({ turn: state.currentTurn, title: '女神祈禱', description: `第 ${year} 學年祈禱後評級 ${outcome.grade}（${outcome.ratingScore} 分）`, highlightScore: 2 });
 }
 
 /** 休息／療養＝保健室歇息：受傷中立即痊癒（restClearsInjury 為 false 時不處理） */
@@ -557,6 +590,9 @@ export function failureRateForVigor(vigor: number): number {
 
 /** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */
 const FAILURE_RATE_DENOMINATOR = 10000;
+
+/** 一學年的回合數（期中第 12、弱冠第 24、結業第 36 回合為學年末） */
+const ACADEMY_TURNS_PER_YEAR = 12;
 
 /** 在區間內擲骰（含頭尾）：規格 §27-28 的精力隨機區間用 */
 function rollEnergyRange(range: { min: number; max: number }, rng: IDeterministicRng, salt: string): number {
@@ -759,6 +795,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         // 疲勞在季末結算定級，下一季的失敗率才受影響（PM 裁定 12/07）
         state.academyFatigue = settleSeasonFatigue(readAcademyFatigue(state.academyFatigue)).state;
     }
+    settleYearEndAtTurnEnd(state);
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
