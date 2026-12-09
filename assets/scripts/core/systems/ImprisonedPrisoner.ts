@@ -22,6 +22,7 @@ export const IMPRISONED_RANSOM_PER_STAT_POINT: number = tuning.ransomPerStatPoin
 export const IMPRISONED_RANSOM_MIN: number = tuning.ransomMin;
 export const IMPRISONED_RANSOM_MAX: number = tuning.ransomMax;
 export const IMPRISONED_RANSOM_RELATION_GAIN: number = tuning.ransomRelationGain;
+export const IMPRISONED_PERSUADE_RELATION_PENALTY: number = tuning.persuadeRelationPenalty;
 
 const RELATION_MIN = -100;
 const RELATION_MAX = 100;
@@ -32,6 +33,10 @@ export interface ImprisonedPersuadeResult {
     rate: number;
     roll: number;
     line: string;
+    /** 招降成功時原勢力 id（取不到則無） */
+    nationId?: string;
+    /** 招降成功時原勢力邦交被扣的點數 */
+    relationLoss?: number;
 }
 
 export interface ImprisonedReleaseResult {
@@ -66,6 +71,11 @@ export function relationAfterRelease(relation: number): number {
 /** 收錢放人後原勢力的新邦交（夾在 -100~100）；比單純釋放少 */
 export function relationAfterRansom(relation: number): number {
     return clampRelation(relation + IMPRISONED_RANSOM_RELATION_GAIN);
+}
+
+/** 招降成功後原勢力的新邦交（夾在 -100~100）；小扣，不比釋放或贖金重 */
+export function relationAfterPersuade(relation: number): number {
+    return clampRelation(relation - IMPRISONED_PERSUADE_RELATION_PENALTY);
 }
 
 /** 贖金：依武將身價（cha＋luk＋int＋pol 四維總和）計算，夾在上下限，取整數；缺的屬性當 0 */

@@ -8,7 +8,9 @@ import { assert, TestSuite } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { Faction } from '../assets/scripts/shared/CommonEnums';
 import {
+    IMPRISONED_PERSUADE_RELATION_PENALTY,
     IMPRISONED_RANSOM_MAX,
     IMPRISONED_RANSOM_MIN,
     IMPRISONED_RANSOM_RELATION_GAIN,
@@ -16,6 +18,7 @@ import {
     IMPRISONED_VISIT_RATE_CAP,
     IMPRISONED_VISIT_RATE_PER_VISIT,
     ransomPriceOf,
+    relationAfterPersuade,
     relationAfterRansom,
     relationAfterRelease,
     visitRateBonusOf,
@@ -85,13 +88,27 @@ export function createImprisonedPrisonerSuite(): TestSuite {
         assert.equals(null, await session.visitPrisoner('none'));
     });
 
-    suite.test('招降成功：離開監獄、以原武將資料入名冊（改投玩家）', async () => {
+    suite.test('招降成功：離開監獄、入名冊、勢力改玩家、可出戰派工、原勢力邦交小扣', async () => {
         const session = await imprisonedSession(() => 0);
+        const before = nationRelation(session, 'wei');
         const result = await session.persuadeImprisoned('p');
         assert.isTrue(result!.ok);
         assert.isTrue(result!.line.length > 0);
         assert.equals(0, session.prison.prisoners.length);
-        assert.isTrue(session.roster.some((g) => g.id === 'p'));
+        const joined = session.roster.find((g) => g.id === 'p');
+        assert.isTrue(joined !== undefined);
+        assert.equals(Faction.Player, joined!.faction);
+        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === 'p'));
+        assert.equals(relationAfterPersuade(before), nationRelation(session, 'wei'));
+        assert.equals(IMPRISONED_PERSUADE_RELATION_PENALTY, result!.relationLoss!);
+    });
+
+    suite.test('招降成功扣邦交比釋放、贖金都輕', () => {
+        assert.isTrue(IMPRISONED_PERSUADE_RELATION_PENALTY > 0);
+        assert.isTrue(IMPRISONED_PERSUADE_RELATION_PENALTY < IMPRISONED_RANSOM_RELATION_GAIN);
+        assert.isTrue(IMPRISONED_PERSUADE_RELATION_PENALTY < IMPRISONED_RELEASE_RELATION_GAIN);
+        assert.equals(-35, relationAfterPersuade(-30));
+        assert.equals(-100, relationAfterPersuade(-98));
     });
 
     suite.test('招降失敗：留在監獄、探望次數歸零、白話台詞', async () => {

@@ -376,7 +376,7 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
-import { IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
@@ -4222,15 +4222,21 @@ export class GameSession implements AcademyRecordPort {
         if (roll < rate) {
             const before = this._prison;
             this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
-            const { added } = await this.addGenerals([{ ...target }]);
+            // 改投玩家：勢力換成玩家，之後可出戰、可派工
+            const { added } = await this.addGenerals([{ ...target, faction: Faction.Player }]);
             if (added.length === 0) {
                 this._prison = before;
                 return { ok: false, reason: 'JOIN_FAILED', rate, roll, line: '' };
             }
+            // 原勢力邦交小扣（比釋放、贖金都輕）
+            const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
+            if (nation) {
+                this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: relationAfterPersuade(n.relation) } : n)) };
+            }
             if (this._autoSave && this._save) {
                 await this.save();
             }
-            return { ok: true, rate, roll, line: imprisonedPersuadeLine(entry.targetName) };
+            return { ok: true, rate, roll, line: imprisonedPersuadeLine(entry.targetName), nationId: nation?.id, relationLoss: nation ? IMPRISONED_PERSUADE_RELATION_PENALTY : 0 };
         }
         this._prison = { ...this._prison, prisoners: this._prison.prisoners.map((p) => (p.targetUid === targetUid ? { ...p, visits: 0 } : p)) };
         if (this._autoSave && this._save) {
