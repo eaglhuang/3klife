@@ -347,6 +347,7 @@ import { LordInteractionHost } from '../components/LordInteractionHost';
 import { LordLineService } from '../../core/dialogue/LordLineService';
 import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
 import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
+import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
@@ -3286,10 +3287,7 @@ export class LobbyScene extends Component {
             lines: new LordLineService({ loader: createResourcesLifeSkillLineLoader(), locale: () => services().i18n.currentLocale }),
             table: { player: { gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food } },
             nameOf: (id) => nationDef(id)?.name ?? id,
-            profileOf: (nationId) => {
-                const name = nationDef(nationId)?.name ?? nationId;
-                return { factionId: nationId, surname: name.charAt(0), displayName: name, factionColor: '#8a6d3b', traits: { aggression: 50, cunning: 50, honor: 50 } };
-            },
+            profileOf: (nationId) => lordProfileOf(nationId, nationDef(nationId)?.name ?? nationId),
             t: (key) => services().i18n.t(key),
             applyPlayerDelta: (delta) => applyPlayerDeltaTo(delta, {
                 goldOwned: () => gacha.getCurrencyAmount('gold'),

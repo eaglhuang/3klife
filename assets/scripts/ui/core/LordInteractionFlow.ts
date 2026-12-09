@@ -2,6 +2,13 @@
 // 宿主（ui/components/LordInteractionHost.ts）負責把 view 介面接到面板、把 applyPlayerDelta 接到玩家資源。
 import type { SeasonWorldReport, WorldStageEvent } from '../../core/systems/WorldStageTypes';
 import {
+    DEFAULT_EFFECT_TUNING,
+    axesOfLord,
+    scaleLordEvent,
+    type AxisMap,
+    type EffectTuning,
+} from './LordPersonality';
+import {
     LordInteractionController,
     buildInteractionView,
     type FactionStatTable,
@@ -69,6 +76,10 @@ export interface LordInteractionFlowDeps {
     applyPlayerDelta: (delta: PlayerDelta) => void;
     /** 諸侯效果寫回（例如 relation）；factionId 為 NATION id。 */
     applyNationDelta: (factionId: string, stat: string, delta: number) => void;
+    /** 諸侯七軸（預設讀 lord-personality.json）；效果強弱依此換算。 */
+    axesOf?: (nationId: string) => AxisMap | null;
+    /** 效果換算係數（預設讀 lord-interaction-tuning.json）。 */
+    tuning?: EffectTuning;
     view: LordInteractionViewPort;
     /** 延遲（秒）：選完後停留看台詞與飄字，再進下一件或收起。 */
     schedule: (fn: () => void, seconds: number) => void;
@@ -90,7 +101,14 @@ export class LordInteractionFlow {
 
     /** 收到季報：只排 involvesPlayer 的事件；目前沒在顯示就立刻開始。回傳加入件數。 */
     public onSeasonReport(report: SeasonWorldReport): number {
-        const added = this.controller.enqueue(report.events.map(toLordInteractionEvent));
+        const axesOf = this.deps.axesOf ?? axesOfLord;
+        const tuning = this.deps.tuning ?? DEFAULT_EFFECT_TUNING;
+        const added = this.controller.enqueue(
+            report.events.map((ev) => {
+                const event = toLordInteractionEvent(ev);
+                return scaleLordEvent(event, axesOf(event.actorFactionId), tuning);
+            }),
+        );
         if (!this.active && added > 0) this.showCurrent();
         return added;
     }
