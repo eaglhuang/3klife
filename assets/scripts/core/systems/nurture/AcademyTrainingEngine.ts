@@ -14,6 +14,7 @@
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
 import {
     ACADEMY_COURSE_CONFIG,
+    academyCourseRoster,
     academyTurnRng,
     applyAcademyCourseBonds,
     stationAcademyCourses,
@@ -24,6 +25,19 @@ import { AcademyRng, deriveAcademyRootSeed } from './AcademyDeterministicRng';
 import { readAcademyFatigue, recordTurn, seasonFatigueFailBonusPct, settleSeasonFatigue } from './AcademyFatigue';
 import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation';
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
+import { ACADEMY_OUTING_ENCOUNTER_RULES, rollAcademyOutingEncounter } from './AcademyOutingEncounter';
+import {
+    injuryFailBonusPct,
+    injuryGrowthMulPct,
+    isInjured,
+    readAcademyInjury,
+    restAtInfirmary,
+    rollSprain,
+    tickInjuryTurn,
+} from './AcademyInjury';
+import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
+import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
+import { applySummerCampGain, isSummerCampComplete, readSummerCampState, recordSummerCampTurn } from './AcademySummerCamp';
 import {
     applyOuting,
     applyRecuperate,
@@ -371,6 +385,8 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     }
     gimmick?.onTurnStart(state, rng);
     let resonance = false;
+    let injuredNow = false;
+    const hadCamp = activeSummerCamp(state) !== null;
     state.lastTrainMentorEffect = null;
     state.lastTrainFx = null;
     if (action.actionType === 'TRAIN') {
@@ -386,17 +402,134 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.lastTrainFx = outcome.fx;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
+        injuredNow = rollTrainSprain(state, action.targetStat);
+        tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
         applyOutingOrRecuperate(state, action.actionType, rng);
+        if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
+        cureInjuryAtInfirmary(state);
     }
+    if (!injuredNow) tickInjuryAtTurnEnd(state);
+    if (hadCamp) advanceSummerCamp(state);
     const fatigueAct = action.actionType === 'OUTING' || action.actionType === 'RECUPERATE'
         ? fatigueActionFor(action.actionType) : action.actionType === 'TRAIN' ? 'TRAIN' : 'REST';
     if (fatigueAct) state.academyFatigue = recordTurn(readAcademyFatigue(state.academyFatigue), fatigueAct);
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
+}
+
+// ---- 受傷／夏訓掛接（PROG-2-11471）：state.injury、state.summerCamp 缺值時全部不啟動 ----
+
+/** 訓練後擲扭傷：injury 欄位有值（已啟用）才擲；亂數取本回合獨立種子，不動引擎種子鏈。回傳本回合是否新受傷 */
+function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey): boolean {
+    if (state.injury === undefined) return false;
+    const roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
+    const result = rollSprain(readAcademyInjury(state.injury), roll);
+    if (!result.injuredNow) return false;
+    state.injury = result.state;
+    state.chronicles.push({ turn: state.currentTurn, title: '操練扭傷', description: `${target} 訓練時扭傷了，之後幾回合練不順`, highlightScore: 0 });
+    return true;
+}
+
+// ---- 學年累計與女神祈禱掛接（PROG-2-11471，審查 H1／H2）：yearTrainByStat 缺值（舊存檔、未啟用）時全部不啟動 ----
+
+/** 每回合訓練記一次該維；彩圈訓練另記彩圈 */
+function tallyYearAfterTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rainbow: boolean): void {
+    if (state.yearTrainByStat === undefined) return;
+    state.yearTrainByStat = tallyYearTrain(state, target).yearTrainByStat;
+    if (rainbow) state.yearRingByStat = tallyYearRing(state, target).yearRingByStat;
+}
+
+/** 學年末（第 12／24／36 回合結束）：先女神祈禱、五維改為祈禱後值，結業評級才用祈禱後的五維；已祈禱過不重領 */
+function settleYearEndAtTurnEnd(state: AcademyStateSnapshot): void {
+    if (state.yearTrainByStat === undefined) return;
+    if (state.currentTurn % ACADEMY_TURNS_PER_YEAR !== 0) return;
+    const year = state.currentTurn / ACADEMY_TURNS_PER_YEAR;
+    if (hasGoddessPrayerFor(state, year)) return;
+    const mentors: AcademyPrayerMentor[] = academyCourseRoster(state).map((m) => ({ id: m.id, bond: m.bond, specialty: m.specialty }));
+    const yearStart = state.currentTurn - ACADEMY_TURNS_PER_YEAR;
+    const flawlessYear = !state.chronicles.some((c) => c.title === '訓練失敗' && c.turn > yearStart);
+    const outcome = settleYearEndPrayer(state, { year, isFinalYear: state.currentTurn >= ACADEMY_TOTAL_TURNS, mentors, flawlessYear });
+    if (!outcome.prayer) return;
+    state.stats = outcome.snapshot.stats;
+    if (outcome.snapshot.academyPoints) state.academyPoints = outcome.snapshot.academyPoints;
+    state.goddessPrayer = outcome.snapshot.goddessPrayer;
+    const reset = resetYearTally(state);
+    state.yearTrainByStat = reset.yearTrainByStat;
+    state.yearRingByStat = reset.yearRingByStat;
+    state.chronicles.push({ turn: state.currentTurn, title: '女神祈禱', description: `第 ${year} 學年祈禱後評級 ${outcome.grade}（${outcome.ratingScore} 分）`, highlightScore: 2 });
+}
+
+/** 休息／療養＝保健室歇息：受傷中立即痊癒（restClearsInjury 為 false 時不處理） */
+function cureInjuryAtInfirmary(state: AcademyStateSnapshot): void {
+    if (state.injury === undefined) return;
+    const result = restAtInfirmary(readAcademyInjury(state.injury));
+    if (!result.ok) return;
+    state.injury = result.state;
+    state.chronicles.push({ turn: state.currentTurn, title: '傷勢痊癒', description: '在保健室歇息後傷勢痊癒', highlightScore: 0 });
+}
+
+/** 回合末推進傷勢；受傷當回合不扣，所以持續回合數指「之後」受影響的回合 */
+function tickInjuryAtTurnEnd(state: AcademyStateSnapshot): void {
+    if (state.injury === undefined) return;
+    const current = readAcademyInjury(state.injury);
+    if (!isInjured(current)) return;
+    const result = tickInjuryTurn(current);
+    state.injury = result.state;
+    if (result.healed) {
+        state.chronicles.push({ turn: state.currentTurn, title: '傷勢痊癒', description: '傷勢隨時間痊癒了', highlightScore: 0 });
+    }
+}
+
+/** 夏訓進行中的回合結束：記一回合，練完留下紀事 */
+function advanceSummerCamp(state: AcademyStateSnapshot): void {
+    const camp = readSummerCampState(state.summerCamp);
+    if (!camp) return;
+    const next = recordSummerCampTurn(camp);
+    state.summerCamp = next;
+    if (isSummerCampComplete(next)) {
+        state.chronicles.push({ turn: state.currentTurn, title: '夏訓結束', description: '避暑講學告一段落', highlightScore: 1 });
+    }
+}
+
+/**
+ * 外出後抽相遇：outingEncounterCandidates 有候選才抽。先以好感 0 定出相遇對象（同種子必同人），
+ * 再用該武將現有好感重算增量後好感；好感寫入 schoolMentorBond。
+ */
+function applyOutingEncounter(state: AcademyStateSnapshot, rootKey: string, placeKey: string, mood: number): void {
+    const candidates = state.outingEncounterCandidates ?? [];
+    if (candidates.length === 0) return;
+    const input = {
+        rootKey,
+        turn: state.currentTurn,
+        seasonIndex: seasonIndexOf(state.currentTurn),
+        placeId: placeKey.slice(placeKey.lastIndexOf('.') + 1),
+        mood,
+        currentFavor: 0,
+        candidateIds: candidates,
+    };
+    const first = rollAcademyOutingEncounter(input);
+    if (!first.encountered || first.generalId === null) {
+        state.lastOutingEncounter = null;
+        return;
+    }
+    const bonds = { ...(state.schoolMentorBond ?? {}) };
+    const favorNow = Math.max(ACADEMY_OUTING_ENCOUNTER_RULES.favor.min, Math.floor(bonds[first.generalId] ?? 0));
+    const done = rollAcademyOutingEncounter({ ...input, currentFavor: favorNow });
+    bonds[first.generalId] = done.newFavor;
+    state.schoolMentorBond = bonds;
+    state.lastOutingEncounter = {
+        turn: state.currentTurn,
+        generalId: first.generalId,
+        titleKey: done.titleKey ?? '',
+        lineKey: done.lineKey ?? '',
+        favorDelta: done.favorDelta,
+        newFavor: done.newFavor,
+        bondCandidate: done.bondCandidate,
+    };
 }
 
 /** 目前的負面狀態：通用欄位與潁川舊欄位（gimmickStatePayload.negativeTraits）聯集（G15） */
@@ -429,6 +562,7 @@ function applyOutingOrRecuperate(state: AcademyStateSnapshot, kind: OutingRecupe
         energyGain = pick.energyGain;
         moodDelta = pick.moodDelta;
         eventRecord = { turn: state.currentTurn, titleKey: pick.titleKey, lineKey: pick.lineKey, placeKey: pick.placeKey };
+        applyOutingEncounter(state, rootKey, pick.placeKey, clampMood(state.mood));
     }
     state.energy = clampEnergy(state.energy + energyGain, state.energyMax);
     state.mood = clampMood(clampMood(state.mood) + moodDelta);
@@ -457,6 +591,9 @@ export function failureRateForVigor(vigor: number): number {
 /** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */
 const FAILURE_RATE_DENOMINATOR = 10000;
 
+/** 一學年的回合數（期中第 12、弱冠第 24、結業第 36 回合為學年末） */
+const ACADEMY_TURNS_PER_YEAR = 12;
+
 /** 在區間內擲骰（含頭尾）：規格 §27-28 的精力隨機區間用 */
 function rollEnergyRange(range: { min: number; max: number }, rng: IDeterministicRng, salt: string): number {
     return range.min + rng.nextInt(range.max - range.min + 1, salt);
@@ -473,7 +610,9 @@ function trainBonusPct(state: Readonly<AcademyStateSnapshot>, gimmickPct: number
 
 /** 失敗率 0～1：精力分段 + 上一季末結算的疲勞加成 */
 function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
-    return Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100);
+    // 受傷加成：injury 缺值（舊存檔、未啟用）時為 0
+    const injuryPct = injuryFailBonusPct(readAcademyInjury(state.injury));
+    return Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100 + injuryPct / 100);
 }
 
 /** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
@@ -488,7 +627,24 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
     const rawGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);
     // 學堂加成（PROG-2-11044）：0 級時 facilityBonusForTraining 回傳原值，既有收益不變
-    return facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
+    const facilityGain = facilityBonusForTraining(state.facilityLevel ?? 0, rawGain);
+    return applyInjuryAndSummerCamp(state, target, facilityGain);
+}
+
+/** 進行中的夏訓；缺值、無法辨識或已練完都回 null（舊存檔不啟動） */
+function activeSummerCamp(state: Readonly<AcademyStateSnapshot>) {
+    const camp = readSummerCampState(state.summerCamp);
+    return camp && !isSummerCampComplete(camp) ? camp : null;
+}
+
+/** 受傷成長打折、夏訓方針倍率；兩者都缺值時原值回傳（PROG-2-11471） */
+function applyInjuryAndSummerCamp(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, gain: number): number {
+    let result = gain;
+    const mulPct = injuryGrowthMulPct(readAcademyInjury(state.injury), target);
+    if (mulPct !== 100) result = Math.floor((result * mulPct) / 100);
+    const camp = activeSummerCamp(state);
+    if (camp) result = applySummerCampGain(result, camp.policy, target);
+    return result;
 }
 
 /** 課程卡預覽：成功時實際加到的點數與失敗率（不改快照、不消耗引擎亂數） */
@@ -639,6 +795,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         // 疲勞在季末結算定級，下一季的失敗率才受影響（PM 裁定 12/07）
         state.academyFatigue = settleSeasonFatigue(readAcademyFatigue(state.academyFatigue)).state;
     }
+    settleYearEndAtTurnEnd(state);
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
