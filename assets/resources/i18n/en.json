@@ -5717,5 +5717,10 @@
   "ui.academy.ledger.source.midterm": "Midterm review",
   "ui.academy.ledger.source.summer": "Summer study",
   "ui.academy.ledger.use.tactic": "Buy tactic",
-  "ui.academy.ledger.use.facility": "Upgrade school hall"
+  "ui.academy.ledger.use.facility": "Upgrade school hall",
+  "ui.academy.gratitude.title": "Mentor Gratitude",
+  "ui.academy.gratitude.level": "Gratitude Lv.{0}",
+  "ui.academy.gratitude.bonus": "Dojo lineage bonus +{0}%",
+  "ui.academy.gratitude.none": "No gratitude left yet",
+  "ui.academy.gratitude.note": "The closer you grow with your mentors, the deeper the gratitude they leave you when you graduate, which carries into your dojo lineage."
 }
