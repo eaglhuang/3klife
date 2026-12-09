@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts，不新增勢力、不動邦交初值）；extraLords 為勢力圖上出現、但不在 NATION_DEFS 的諸侯，只給演出與台詞用。7 軸 0～100。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
+  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts）；董卓、孫堅、劉表、公孫瓚、陶謙、孔融已於 2026-12-09 由 extraLords 升格為正式勢力；extraLords 剩下勢力圖上出現、但不在 NATION_DEFS 的諸侯（袁術、張魯），只給演出與台詞用。7 軸 0～100。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
   "axes": ["aggression", "ambition", "greed", "honor", "cunning", "charm", "caution"],
   "axisNames": {
     "aggression": "好戰",
@@ -19,13 +19,13 @@
     { "order": 4, "archetype": "DIPLOMAT", "rule": "以上皆不符且 greed >= 75", "note": "doc_spec_0590 沒有商賈型，暫併入外交型（商市效率最高）" }
   ],
   "nationProfileToArchetype": [
-    { "nationProfile": "MILITARIST", "archetype": "MILITARIST", "nationIds": ["wei"] },
-    { "nationProfile": "WARLORD", "archetype": "MILITARIST", "nationIds": ["lvbu"] },
+    { "nationProfile": "MILITARIST", "archetype": "MILITARIST", "nationIds": ["wei", "sunjian", "gongsunzan"] },
+    { "nationProfile": "WARLORD", "archetype": "MILITARIST", "nationIds": ["lvbu", "dongzhuo"] },
     { "nationProfile": "RAIDER", "archetype": "MILITARIST", "nationIds": ["nanman"] },
-    { "nationProfile": "DIPLOMAT", "archetype": "DIPLOMAT", "nationIds": ["shu"] },
-    { "nationProfile": "GUARDIAN", "archetype": "DIPLOMAT", "nationIds": ["wu"] },
+    { "nationProfile": "DIPLOMAT", "archetype": "DIPLOMAT", "nationIds": ["shu", "kongrong"] },
+    { "nationProfile": "GUARDIAN", "archetype": "DIPLOMAT", "nationIds": ["wu", "taoqian"] },
     { "nationProfile": "EXPANSIONIST", "archetype": "DIPLOMAT", "nationIds": ["yuan"] },
-    { "nationProfile": "PASSIVE", "archetype": "PASSIVE", "nationIds": ["liuzhang"] },
+    { "nationProfile": "PASSIVE", "archetype": "PASSIVE", "nationIds": ["liuzhang", "liubiao"] },
     { "nationProfile": "CAVALRY_LORD", "archetype": "PASSIVE", "nationIds": ["mateng"] }
   ],
   "nations": {
@@ -108,10 +108,8 @@
       "attitudeToPlayer": "wary",
       "catchphraseKey": "worldstage.lord.catch.nanman",
       "personaNote": "山裡的豪爽漢子，打完一架就是朋友，不講彎彎繞繞。邊境常來鬧一鬧。"
-    }
-  },
-  "extraLords": {
-    "dong-zhuo": {
+    },
+    "dongzhuo": {
       "rulerName": "董卓",
       "archetype": "MILITARIST",
       "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15 },
@@ -121,7 +119,7 @@
       "catchphraseKey": "worldstage.lord.catch.dong-zhuo",
       "personaNote": "好排場、愛美色，脾氣說來就來。最愛擺宴席、看表演，惹毛了就動武。"
     },
-    "sun-jian": {
+    "sunjian": {
       "rulerName": "孫堅",
       "archetype": "MILITARIST",
       "personality": { "aggression": 90, "ambition": 70, "greed": 35, "honor": 75, "cunning": 30, "charm": 45, "caution": 20 },
@@ -131,7 +129,7 @@
       "catchphraseKey": "worldstage.lord.catch.sun-jian",
       "personaNote": "好戰的老將，衝鋒在前。不耐煩做生意，只想打下一塊地。"
     },
-    "liu-biao": {
+    "liubiao": {
       "rulerName": "劉表",
       "archetype": "PASSIVE",
       "personality": { "aggression": 20, "ambition": 35, "greed": 40, "honor": 70, "cunning": 55, "charm": 60, "caution": 85 },
@@ -141,7 +139,7 @@
       "catchphraseKey": "worldstage.lord.catch.liu-biao",
       "personaNote": "謹慎守成，愛讀書、愛會談。只求荊州太平，不想跟誰拚命。"
     },
-    "gongsun-zan": {
+    "gongsunzan": {
       "rulerName": "公孫瓚",
       "archetype": "MILITARIST",
       "personality": { "aggression": 88, "ambition": 65, "greed": 30, "honor": 50, "cunning": 30, "charm": 30, "caution": 25 },
@@ -151,7 +149,7 @@
       "catchphraseKey": "worldstage.lord.catch.gongsun-zan",
       "personaNote": "白馬義從的主人，好戰又看不慣外族。一言不合就想拔劍。"
     },
-    "tao-qian": {
+    "taoqian": {
       "rulerName": "陶謙",
       "archetype": "DIPLOMAT",
       "personality": { "aggression": 25, "ambition": 30, "greed": 60, "honor": 80, "cunning": 40, "charm": 50, "caution": 70 },
@@ -161,7 +159,7 @@
       "catchphraseKey": "worldstage.lord.catch.tao-qian",
       "personaNote": "溫厚重義氣，願意好好談。只是遇到事情容易猶豫，需要人推一把。"
     },
-    "kong-rong": {
+    "kongrong": {
       "rulerName": "孔融",
       "archetype": "DIPLOMAT",
       "personality": { "aggression": 20, "ambition": 25, "greed": 10, "honor": 95, "cunning": 30, "charm": 65, "caution": 40 },
@@ -170,7 +168,9 @@
       "attitudeToPlayer": "friendly",
       "catchphraseKey": "worldstage.lord.catch.kong-rong",
       "personaNote": "講禮數、重名節，不貪財。會用文雅的方式跟你打交道，最討厭耍陰招。"
-    },
+    }
+  },
+  "extraLords": {
     "yuan-shu": {
       "rulerName": "袁術",
       "archetype": "DIPLOMAT",
