@@ -183,7 +183,7 @@ function testSharedLedgerAcrossWorktreesAndSameAgent() {
 
     const inspection = guard.inspectTaskId(second, `${PREFIX}-0002`);
     assert.equal(inspection.occupied, true);
-    assert.ok(inspection.locks.some((entry) => entry.shared), JSON.stringify(inspection.locks));
+    assert.ok(inspection.locks.some((entry) => entry.agentName.startsWith('ClaudeCode (worktree ')), JSON.stringify(inspection.locks));
 
     // Open-status cards release the worktree lock but keep the shared claim.
     guard.releaseReservedTaskId(root, first.taskId, 'ClaudeCode');

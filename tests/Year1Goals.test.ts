@@ -383,13 +383,13 @@ export function createYear1GoalsSuite(): TestSuite {
         session.reportYear1Goal({ type: 'battle-win' });
         const next = controller.getView();
         assert.equals('首年目標 1/6', next.progressText);
-        assert.equals('recruitHall', next.nextAction);
+        assert.equals('gacha', next.nextAction);
         assert.isFalse(controller.isGrandSlam(1));
         const rest: Year1GoalEvent[] = [{ type: 'recruit' }, { type: 'domestic' }, { type: 'child-talk' }, { type: 'spouse-count', count: 1 }];
         for (const event of rest) session.reportYear1Goal(event);
         assert.isTrue(controller.isGrandSlam(1));
         assert.isFalse(controller.isGrandSlam(2));
-        assert.equals('hallBoard', controller.getView().nextAction);
+        assert.equals('generalList', controller.getView().nextAction);
         session.recordYear1Sprint(1, 8);
         const wrap = controller.getView();
         assert.equals(null, wrap.nextAction);
@@ -464,7 +464,10 @@ export function createYear1GoalsSuite(): TestSuite {
         keys.push('year1.panel.progress', 'year1.panel.next', 'year1.panel.done', 'year1.panel.wrapup', 'year1.panel.go',
             'year1.toast.reward', 'year1.toast.title', 'year1.toast.favor', 'ui.ceremony.act3.grandSlam');
         for (const locale of LOCALES) {
-            const dict = readJson<Record<string, string>>(`assets/resources/i18n/${locale}.json`);
+            // 首年目標新字串走分檔 parts/T08.*.json（12/08 第 8 題），與總檔合併後檢查
+            const partPath = `assets/resources/i18n/parts/T08.${locale}.json`;
+            const part = fs.existsSync(path.join(__dirname, '..', partPath)) ? readJson<Record<string, string>>(partPath) : {};
+            const dict: Record<string, string> = { ...readJson<Record<string, string>>(`assets/resources/i18n/${locale}.json`), ...part };
             for (const key of keys) {
                 assert.isTrue(typeof dict[key] === 'string' && dict[key].length > 0, `${locale} 缺 ${key}`);
             }

@@ -1,17 +1,10 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
 import { ULTIMATE_REASON_FONT_DESIGN, ultimateSpShortfallPct } from '../core/UltimateUsage';
+import { bindLongPressPreview } from '../core/LongPressPreview';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
- * @deprecated
- * UltimateSelectPopup — 奧義選擇小窗（已廢止，請使用 UltimateSelectPopupComposite）
- *
- * 職責：
- *   1. SP 滿時顯示可選奧義列表已遷移至 CompositePanel
- *   2-4. 所有事件發射與Template邏輯已遷移
- *
- * 遷移完成時間：2026-04-13 (Wave 2)
- * 預計刪除：2026-05-13 (Wave 2 全部遷移後)
+ * UltimateSelectPopup — 奧義選擇小窗（現行使用中）
  *
  * Template：dialog-select
  */
@@ -268,6 +261,12 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
 
     // ── 內部實作 ─────────────────────────────────────────────
 
+    private _setSeeThrough(on: boolean): void {
+        const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
+        Tween.stopAllByTarget(opacity);
+        opacity.opacity = on ? 0 : 255;
+    }
+
     /**
      * 動態建立每個技能按鈕。
      * 因為 dialog-select 的 scroll-panel 是靜態結構，我們直接在 ScrollContent 節點下建立子按鈕。
@@ -341,8 +340,19 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             // 精力不足的原因獨立成行（隱藏時不佔版面），覆蓋整列寬，不擠在招式名欄（PROG-2-11191）
             const reasonNode = lacksVitality ? this._createReasonLabel(rowNode, `RowReason_${skill.skillId}`, rowWidth - rowLayout.paddingLeft - rowLayout.paddingRight, rowHeight - 8) : null;
 
+            // 長按預覽傷害（PROG-2-11160）：小窗暫時透明讓棋盤看得到，放開恢復、不施放
+            const previewHeld = isUnassigned || skill.used || skill.pending ? () => false : bindLongPressPreview(this, rowNode,
+                () => {
+                    this._setSeeThrough(true);
+                    services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'ultimate', skillId: skill.skillId, ultimateId: skill.ultimateId });
+                },
+                () => {
+                    this._setSeeThrough(false);
+                    services().event.emit(EVENT_NAMES.SkillPreviewEnded, {});
+                });
+
             rowNode.on(Button.EventType.CLICK, () => {
-                if (skill.used || skill.pending) return;
+                if (previewHeld() || skill.used || skill.pending) return;
                 if (isUnassigned) {
                     services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.unassigned_toast') });
                     return;

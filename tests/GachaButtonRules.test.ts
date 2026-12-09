@@ -14,7 +14,7 @@ import {
 } from '../assets/scripts/core/gacha/GachaButtonRules';
 import { gachaApiView } from '../assets/scripts/ui/core/GachaApiTexts';
 import { GACHA_ACTION_NODES } from '../assets/scripts/ui/core/GachaActionBindings';
-import { GACHA_NODES, GACHA_POOLS } from '../assets/scripts/ui/core/GachaScreenNodes';
+import { GACHA_NODES, GACHA_POOLS, gachaPullBarTexts } from '../assets/scripts/ui/core/GachaScreenNodes';
 
 const ROOT = path.join(__dirname, '..');
 const UI_SPEC = path.join(ROOT, 'assets/resources/ui-spec');
@@ -94,19 +94,43 @@ export function createGachaButtonRulesSuite(): TestSuite {
         assert.isFalse(blocked.ok);
     });
 
-    suite.test('價格同步：紅顏池靈玉計價時畫面顯示實際扣的靈玉，其他池不動', () => {
+    suite.test('價格鎖定（12/08、12/09 使用者裁定）：名將與限定 150／1500、紅顏 1／10 召喚券，主畫面資料與 config 一致', () => {
+        const readRel = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+        const mainPools: Array<{ key: string; currencies: string[]; singleCost: number; tenCost: number }> = readRel('assets/resources/data/gacha-main-pools.json').pools;
+        const configs: GachaConfig[] = readRel('assets/resources/data/gacha-config.json');
+        const general = mainPools.find((p) => p.key === 'general')!;
+        const heroine = mainPools.find((p) => p.key === 'heroine')!;
+        assert.equals(150, general.singleCost);
+        assert.equals(1500, general.tenCost);
+        assert.equals(150, configs.find((c) => c.poolId === 'hero-pool')!.singlePullCost);
+        const limited = mainPools.find((p) => p.key === 'limited')!;
+        assert.equals(150, limited.singleCost);
+        assert.equals(1500, limited.tenCost);
+        assert.equals(150, configs.find((c) => c.poolId === 'limited-pool')!.singlePullCost);
+        assert.equals('tickets', heroine.currencies.join(','));
+        assert.equals(1, heroine.singleCost);
+        assert.equals(10, heroine.tenCost);
+        const heroineCfg = configs.find((c) => c.poolId === 'support-pool')!;
+        assert.equals('ticket', heroineCfg.currencyType!);
+        assert.equals(1, heroineCfg.singlePullCost!);
+        const barTexts = gachaPullBarTexts();
+        assert.equals('150', barTexts[GACHA_NODES.pullSingleCost]);
+        assert.equals('1500', barTexts[GACHA_NODES.pullTenCost]);
+    });
+
+    suite.test('價格同步：紅顏池（券計價）與名將池價格不被改寫，不改原物件', () => {
         const pools = [
             { key: 'heroine', poolId: 'support-pool', theme: 'sakura', name: '紅顏', sub: '', badge: '', series: '', brief: '', currencies: ['tickets'], singleCost: 1, tenCost: 10, pityLabel: 'x' },
             { key: 'general', poolId: 'GENERAL_STANDARD_01', theme: 'wood', name: '名將', sub: '', badge: '', series: '', brief: '', currencies: ['bronze', 'gems'], singleCost: 150, tenCost: 1500, pityLabel: 'x' },
         ] as GachaMainPoolConfig[];
         const configs = [
-            { poolId: 'support-pool', poolType: 'heroine', currencyType: 'gem', singlePullCost: 160 },
-            { poolId: 'hero-pool', poolType: 'hero', currencyType: 'gem', singlePullCost: 1000 },
+            { poolId: 'support-pool', poolType: 'heroine', currencyType: 'ticket', singlePullCost: 1 },
+            { poolId: 'hero-pool', poolType: 'hero', currencyType: 'gem', singlePullCost: 150 },
         ] as unknown as GachaConfig[];
         const synced = syncMainPoolCosts(pools, configs);
-        assert.equals('gems', synced[0].currencies.join(','));
-        assert.equals(160, synced[0].singleCost);
-        assert.equals(1600, synced[0].tenCost);
+        assert.equals('tickets', synced[0].currencies.join(','));
+        assert.equals(1, synced[0].singleCost);
+        assert.equals(10, synced[0].tenCost);
         assert.equals(150, synced[1].singleCost, '名將池價格不動');
         assert.equals(1, pools[0].singleCost, '不改原物件');
         assert.equals(1, syncMainPoolCosts(pools, null)[0].singleCost);

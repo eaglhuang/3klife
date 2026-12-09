@@ -4,17 +4,17 @@
  *
  * 學府全程只改鏡像快照；結業後才把五維、學到的戰法寫回武將，並給出評級 S/A/B/C。
  * 學到的特質寫進 learnedTraits（PROG-2-1909），重複的不再加。
+ * 修業中天賦覺醒過的，在武將身上記 academyTalentAwaken（PROG-2-11312）；主修加成已含在五維裡。
  *
  * Unity 對照：像副本結束時把暫存角色資料 Commit 回存檔角色。
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
+import { computeRatingScore } from '../NurtureSystem';
+import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
-
-/** 評級門檻：五維總和（暫定，規格未給） */
-export const ACADEMY_GRADE_TOTAL_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 900, A: 700, B: 500 };
 
 export interface AptitudeBoostOutcome {
     target: string;
@@ -34,6 +34,8 @@ export interface AcademyGraduationResult {
     careerMark?: CareerMarkRecord | null;
     /** 這次結業套用的雙年適性升階結果（PROG-2-9185） */
     aptitudeBoosts?: AptitudeBoostOutcome[];
+    /** 這次結業記到武將身上的天賦覺醒；沒覺醒為 null（PROG-2-11312） */
+    talentAwaken?: GeneralConfig['academyTalentAwaken'] | null;
 }
 
 const APTITUDE_RANK_ORDER: readonly string[] = ['D', 'C', 'B', 'A', 'S'];
@@ -64,10 +66,15 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
-export function academyGradeOf(statTotal: number): AcademyGrade {
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.S) return 'S';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.A) return 'A';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.B) return 'B';
+/** 學府結業評級門檻（RatingScore 尺度：五維各上限 100、各項 floor(stat/2)，滿分 500）。12/09 依 64 局 sim 校準：S 約 5%（>=430）、A 約 20%（>=400）。 */
+export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 430, A: 400, B: 250 };
+
+/** 結業評級：依學府五維的 RatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
+export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
+    const score = computeRatingScore(stats as Record<AcademyStatKey, number>);
+    if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';
+    if (score >= ACADEMY_GRADE_SCORE_MIN.A) return 'A';
+    if (score >= ACADEMY_GRADE_SCORE_MIN.B) return 'B';
     return 'C';
 }
 
@@ -102,5 +109,13 @@ export function applyAcademyGraduation(
         const outcome = boostSingleAptitude(next, target);
         if (outcome) aptitudeBoosts.push(outcome);
     }
-    return { general: next, grade: academyGradeOf(statTotal), statTotal, newTactics, traits, careerMark, aptitudeBoosts };
+    const talent = readTalentAwakenState(snapshot.talentAwaken);
+    let talentAwaken: AcademyGraduationResult['talentAwaken'] = null;
+    if (talent.awakened) {
+        // 舊存檔在效果欄位出現前就覺醒的，只記覺醒與等級，沒有主修屬性
+        const stat = snapshot.talentAwakenEffect?.stat;
+        talentAwaken = { academyId: snapshot.academyId, level: talentLevelOf(talent), ...(stat ? { stat } : {}) };
+        next.academyTalentAwaken = { ...talentAwaken };
+    }
+    return { general: next, grade: academyGradeOf(snapshot.stats), statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken };
 }

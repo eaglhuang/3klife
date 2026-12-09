@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "provisional": true,
+  "$note": "玩家在天下勢力圖上的根據地：依開局自選出身決定（使用者 2026-12-09 裁定「照開局出身決定」），沒選出身時用 defaultSeat（荊州 jing）。省 id 取自 han13-provinces.json。出身 id 對應《開局出身選擇規格書》(doc_spec_1351) 的 12 種出身；規格只給前 4 個 id，其餘 8 個 id 為暫定命名，待出身選擇功能（ORG-1）定案後對齊。對照全部暫定，由企劃微調。",
+  "defaultSeat": "jing",
+  "origins": {
+    "gentry": "yu",
+    "knight-errant": "you",
+    "merchant": "yang",
+    "healer": "jing",
+    "soldier": "bing",
+    "teacher": "qing",
+    "blacksmith": "liang",
+    "carpenter": "yi",
+    "farmer": "yan",
+    "actor": "xu",
+    "monk": "jiao",
+    "fallen-general": "sili"
+  }
+}
