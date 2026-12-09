@@ -5,6 +5,8 @@
 import { Color, Graphics, JsonAsset, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources, sys } from 'cc';
 import { DUST_START_ALPHA, MOVE_DUST_POOL_MAX_DESKTOP, MoveDustSpec, MoveDustTuning, dustCountFor, resolveMoveDustTuning, rollDustParticle, scaleDustCount } from '../shared/MoveFeedback';
 import { DEPLOY_DEBRIS, DEPLOY_IMPACT_RING, LandingMaterial } from '../shared/DeployLanding';
+import { decorativeFxEnabled } from '../shared/ReduceMotionGate';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 
 /**
  * 粒子池上限（桌機）。估法：每次落腳帶頭者 4～7 顆（騎兵 7～10、沙漠再 ×1.25）＋兩名隊員減量，一般約 11 顆；
@@ -105,6 +107,7 @@ export class MoveDustEmitter {
    * @param isLeader 帶頭者揚滿量，小隊隊員減量
    */
   public emit(x: number, y: number, facing: 1 | -1, spec: MoveDustSpec, isLeader = true): void {
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：落腳塵不生成
     const count = scaleDustCount(dustCountFor(spec, isLeader), this.tuning().countScale);
     for (let i = 0; i < count; i++) {
       const p = this.acquire();
@@ -132,6 +135,7 @@ export class MoveDustEmitter {
    * 落地碎屑（PROG-2-10875）：依地形材質的小碎塊往兩側彈開再落下，沿用同一個粒子池（不新建貼圖）。
    */
   public emitDebris(x: number, y: number, material: LandingMaterial): void {
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：落地碎屑不生成
     const spec = DEPLOY_DEBRIS[material];
     for (let i = 0; i < spec.count; i++) {
       const p = this.acquire();
@@ -158,6 +162,7 @@ export class MoveDustEmitter {
 
   /** 落地圈（PROG-2-10875）：腳下一圈橢圓線向外擴散淡出；池滿略過。畫在地面層，單位之下。 */
   public emitImpactRing(x: number, y: number): void {
+    if (!decorativeFxEnabled(loadReduceMotionPref())) return; // 減少動態：落地衝擊環不生成
     const ring = this.acquireRing();
     if (!ring) return;
     ring.t = 0;

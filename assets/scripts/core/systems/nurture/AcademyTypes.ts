@@ -10,6 +10,7 @@
  */
 
 import type { IAcademyTrainFx } from './AcademyCoursePlacement';
+import type { AcademyMentorGratitudeState } from './AcademyMentorGratitude';
 import type { AncestralInheritEventRecord, CareerMarkRecord } from './AcademyInheritAndMarks';
 import type { AcademyFatigueState } from './AcademyFatigue';
 import type { AcademySkillPointLedger } from './AcademySkillPointLedger';
@@ -19,6 +20,7 @@ import type { AcademyOpportunitySkillState } from './AcademyOpportunitySkill';
 import type { AcademyFactorRecord } from './AcademyGraduationFactors';
 import type { AcademyGoddessPrayerState } from './AcademyGoddessPrayer';
 import type { AcademySummerCampState } from './AcademySummerCamp';
+import type { AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 
 export enum AcademyId {
     YINGCHUAN = 'ACAD_YINGCHUAN',
@@ -178,8 +180,41 @@ export interface AcademyStateSnapshot {
     graduatedFactors?: AcademyFactorRecord[];
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
     goddessPrayer?: AcademyGoddessPrayerState;
+    /** 本學年各維訓練次數累計（女神祈禱用；不像 seasonTrainByStat 每季歸零）；缺值為空，見 AcademyYearTally */
+    yearTrainByStat?: Partial<AcademyStats>;
+    /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
+    yearRingByStat?: Partial<AcademyStats>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
+    /** 第 12 回合期中未達標（12/09 使用者裁定：不補考，結業評級分固定扣 midtermMissDeduction）；缺值或 false 為未扣 */
+    midtermMissed?: boolean;
+    /** 受傷狀態（操練扭傷等）；缺值或舊存檔視為無傷，見 AcademyInjury.readAcademyInjury */
+    injury?: AcademyInjuryState;
+    /** 統一學識點帳本（買戰法與升學堂共用，AcademyKnowledgeLedger）；缺值讀為空帳本，見 readKnowledgeLedger */
+    knowledgeLedger?: AcademyKnowledgeLedger;
+    /** 教官師恩（結業時由各教官羈絆算出，影響道場傳承；缺值視為尚未結下師恩，見 AcademyMentorGratitude.ts，PROG-2-11462） */
+    mentorGratitude?: AcademyMentorGratitudeState;
+    /** 外出相遇候選武將 id（教官池／同學名冊）；缺值或空陣列＝外出不抽相遇（PROG-2-11471） */
+    outingEncounterCandidates?: string[];
+    /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
+    lastOutingEncounter?: AcademyOutingEncounterRecord | null;
+}
+
+/** 外出相遇紀錄：好感增量已同步寫入 schoolMentorBond[generalId] */
+export interface AcademyOutingEncounterRecord {
+    turn: number;
+    generalId: string;
+    titleKey: string;
+    lineKey: string;
+    favorDelta: number;
+    newFavor: number;
+    bondCandidate: boolean;
+}
+
+/** 受傷狀態：kind 為 none（無傷）或 sprain（扭傷）；turnsLeft 為剩餘受影響回合數。 */
+export interface AcademyInjuryState {
+    readonly kind: 'none' | 'sprain';
+    readonly turnsLeft: number;
 }
 
 /** 先祖教官傳承支援：訓練加成與弱冠禮特質種子（doc_spec_0310 §2.1） */

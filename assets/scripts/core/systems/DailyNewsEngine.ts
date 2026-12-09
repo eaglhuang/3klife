@@ -22,7 +22,7 @@ import {
 } from './DailyNewsPool';
 import { normalizeWorldNewsState, takeWorldNewsForDay, type WorldNewsState } from './DailyWorldNews';
 import { dailyRumorNews } from './DailyRumorNews';
-import { dailyLordNews, normalizeSeasonDeeds, type SeasonDeeds } from './DailyLordNews';
+import { dailyLordNews, normalizeSeasonDeeds, toLordNewsLocale, type SeasonDeeds } from './DailyLordNews';
 
 export type PlayerLogType =
     | 'BATTLE_WIN' | 'BATTLE_LOSE' | 'RESOURCE_LOW'
@@ -386,6 +386,7 @@ export function appendPlayerLog(logs: readonly PlayerLogEntry[], entry: PlayerLo
 /**
  * 記錄登入時間；當天第一次登入才生成日報（同日或名冊為空時日報不變）。
  * 行為紀錄的時間戳是「上次登入時間」：上次登入超過 24h，紀錄自然被濾掉，視為 IDLE_LONG。
+ * locale 為生成當天日報的語系（主公小事、天下大勢段依此取四語系）；預設 zh-TW。
  */
 export function refreshDailyNews(
     state: Readonly<DailyNewsState>,
@@ -393,6 +394,7 @@ export function refreshDailyNews(
     generals: readonly DailyNewsGeneral[],
     nowMs: number,
     random: RandomSource = Math.random,
+    locale: string = 'zh-TW',
 ): DailyNewsState {
     const day = loginDayOf(nowMs);
     const recent = [...(state.recentTemplateIds ?? [])];
@@ -405,9 +407,9 @@ export function refreshDailyNews(
     }
     const items = generateDailyNews(logs, generals, nowMs, random, { pool: NEWS_POOL, season: newsSeasonOf(day), recentIds: recent });
     // 天下大勢段（DailyWorldNews）：不耗亂數，接在個人日報之後
-    const world = takeWorldNewsForDay(state.worldNews);
+    const world = takeWorldNewsForDay(state.worldNews, locale);
     // 市井傳聞（DailyRumorNews）：每天 1 則，由日期雜湊決定，同樣不耗亂數
-    const news = [...items, ...world.items, ...dailyRumorNews(day), ...dailyLordNews(state.seasonDeeds)].map((item) => ({ ...item, read: false }));
+    const news = [...items, ...world.items, ...dailyRumorNews(day), ...dailyLordNews(state.seasonDeeds, undefined, toLordNewsLocale(locale))].map((item) => ({ ...item, read: false }));
     const recentTemplateIds = [...recent, ...items.flatMap((item) => (item.templateId ? [item.templateId] : []))].slice(-NEWS_RECENT_LIMIT);
     return {
         lastGeneratedDay: day, lastLoginMs: nowMs, news, recentTemplateIds,
