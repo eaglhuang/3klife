@@ -88,6 +88,7 @@ import { FriendshipActionEngine, normalizeFriendshipActionTable, type Friendship
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
 import { applyAcademyGraduation, type AcademyGraduationResult } from '../systems/nurture/AcademyGraduation';
+import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
 import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
@@ -1797,7 +1798,7 @@ export class GameSession implements AcademyRecordPort {
             }
             return null;
         }
-        const applied = applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true });
+        const applied = applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true, greenCandidates: snapshot.academyHintCandidates });
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`);
         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
@@ -7475,6 +7476,7 @@ export class GameSession implements AcademyRecordPort {
             lifecycle = settled.settlement;
         }
         this._roster.replaceAll(roster);
+        this._lineage = recordNewbornFamilyArts(this._lineage, this._roster.getAll(), bred.pregnancyEnded, advance.current.currentYear);
         this._rollBirthOathGifts(bred.pregnancyEnded);
         this._pruneFinishedPrenatal();
         this._queuePrenatalFamily();
