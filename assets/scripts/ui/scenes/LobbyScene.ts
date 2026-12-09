@@ -1645,6 +1645,7 @@ export class LobbyScene extends Component {
                 return result;
             },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
+            lookup: (key, ...args) => services().i18n.t(key, ...args),
         });
         await popup.mount();
         this._seasonEventPopup = popup;
