@@ -865,7 +865,7 @@ export class BattleScene extends Component {
 
   private _onEndTurn(): void {
     this._traceQaEndTurn();
-    this.turnFlowManager?.onEndTurn();
+    this.turnFlowManager?.onManualEndTurn();
   }
 
   /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */

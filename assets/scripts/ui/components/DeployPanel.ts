@@ -884,7 +884,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
 
   private onEndTurnClick(): void {
     if (!this.ctrl) return;
-    this.showToast("手動結束回合");
+    // 「手動結束回合」提示改由 TurnFlowManager.onManualEndTurn 在真的開始推進時顯示（PROG-2-11383）
     this.node.emit("endTurn");
   }
 
