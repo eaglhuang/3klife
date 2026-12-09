@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_4268
+doc_id: doc_task_4340
 id: PROG-2-11277
 title: 812x375 戰場剩餘小於 48px 觸控區補熱區（支援卡關閉鈕、空槽、虎符卡）
 status: done
@@ -37,3 +37,4 @@ started_at: 2026-12-09T00:00:00+08:00
 - 狀態: done（草稿 PR，堆疊於 touch-b-1208／#3483）。
 - 驗證: tsc 0 錯；run-cli 12121 passed、3 skipped；compute-gate standard 14/14（測試修正後未重跑閘門）。
 - 未實機看畫面，尺寸為推算。
+- 修正（PROG-2-11277 收斂）: 空槽熱區水平每邊最多伸入相鄰槽間距一半（不蓋鄰槽，全空列時熱區約 45.8 螢幕 px，列最左／最右槽可伸足）；關閉鈕熱區貼齊卡片右上角不出卡；新增 slotHitRange／cornerHitCenter 純函式與測試。doc id 由 doc_task_4268 改為 doc_task_4340（與草稿 #3535 撞號）。

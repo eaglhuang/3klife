@@ -20,7 +20,7 @@ import {
     supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
     type BattleSupportRowConfig, type SupportRowLayout, type SupportRect, type SupportRole, type SupportSlotInput, type SupportSlotView,
 } from '../../core/systems/BattleSupportRow';
-import { battleHitSize } from '../core/TouchTargetMin';
+import { battleHitSize, cornerHitCenter, slotHitRange } from '../core/TouchTargetMin';
 
 const { ccclass } = _decorator;
 
@@ -271,7 +271,12 @@ export class BattleSupportRowComposite extends Component {
             const rect = layout.slots[i];
             slot.root.setPosition(rect.x, rect.y, 0);
             slot.root.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
-            this._syncSlotHit(slot.root, rect, unitsPerPx);
+            const prev = i > 0 ? layout.slots[i - 1] : undefined;
+            const next = i < layout.slots.length - 1 ? layout.slots[i + 1] : undefined;
+            this._syncSlotHit(slot.root, rect, {
+                leftGap: prev ? rect.x - (prev.x + prev.width) : Infinity,
+                rightGap: next ? next.x - (rect.x + rect.width) : Infinity,
+            }, unitsPerPx);
         });
         this._render();
         if (this._openRole) this._renderCard();
@@ -281,9 +286,11 @@ export class BattleSupportRowComposite extends Component {
      * 空槽收成小圖示（寬 emptySlotPx 螢幕 px，預設 44）時，點擊熱區補到 48 螢幕 px。
      * 做法是透明子節點 TouchHit（不畫圖、不改 root 尺寸，視覺與版面不變）；觸控事件冒泡回 root。PROG-2-11210
      */
-    private _syncSlotHit(root: Node, rect: SupportRect, unitsPerPx: number): void {
+    private _syncSlotHit(root: Node, rect: SupportRect, gaps: { leftGap: number; rightGap: number }, unitsPerPx: number): void {
         let hit = root.getChildByName(SLOT_TOUCH_HIT);
-        const w = battleHitSize(rect.width, unitsPerPx);
+        // 水平：每邊最多伸入相鄰槽間距一半，不蓋鄰槽（間距不足時熱區會略小於 48）
+        const hx = slotHitRange(rect.width, battleHitSize(rect.width, unitsPerPx), gaps.leftGap, gaps.rightGap);
+        const w = hx.width;
         const h = battleHitSize(rect.height, unitsPerPx);
         const needed = w > rect.width + 1e-6 || h > rect.height + 1e-6;
         if (!needed) { if (hit) hit.active = false; return; }
@@ -296,7 +303,7 @@ export class BattleSupportRowComposite extends Component {
         }
         hit.active = true;
         hit.getComponent(UITransform)!.setContentSize(w, h);
-        hit.setPosition(rect.width / 2, rect.height / 2, 0);
+        hit.setPosition(hx.x + w / 2, rect.height / 2, 0);
     }
 
     // ── 繪製 ──────────────────────────────────────────────────────────────
@@ -609,9 +616,11 @@ export class BattleSupportRowComposite extends Component {
         card.body.node.setPosition(pad, bodyTop, 0);
         // 關閉鈕（右上）
         const cs = 26 * s;
-        // 熱區至少 48 螢幕 px（PROG-2-11210）；字形仍照 cs 繪製
-        card.close.getComponent(UITransform)!.setContentSize(battleHitSize(cs * 1.6, u), battleHitSize(cs * 1.6, u));
-        card.close.setPosition(rect.width - cs * 0.9, rect.height - cs * 0.9, 0);
+        // 熱區至少 48 螢幕 px（PROG-2-11210）；字形仍照 cs 繪製；熱區貼齊卡片右上角、不伸出卡外
+        const closeHit = battleHitSize(cs * 1.6, u);
+        card.close.getComponent(UITransform)!.setContentSize(closeHit, closeHit);
+        const closeAt = cornerHitCenter(rect.width, rect.height, closeHit);
+        card.close.setPosition(closeAt.x, closeAt.y, 0);
         const glyph = card.close.getChildByName('Glyph')!.getComponent(Label)!;
         glyph.fontSize = cs; glyph.lineHeight = cs; glyph.color = hex('#F2E6C8');
         glyph.node.getComponent(UITransform)!.setContentSize(cs * 1.6, cs * 1.6);
