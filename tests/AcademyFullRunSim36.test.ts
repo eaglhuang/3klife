@@ -59,7 +59,7 @@ function sim36CalibrationStarts(): Record<AcademyStatKey, number>[] {
         const row = {} as Record<AcademyStatKey, number>;
         keys.forEach((k, idx) => {
             const base = childBaseStat(f[idx], m[idx], ep);
-            row[k] = k === 'luk' ? base : applyEpBonus(base, Math.round(rollEpBonus(ep, rnd)));
+            row[k] = applyEpBonus(base, Math.round(rollEpBonus(ep, rnd)));
         });
         out.push(row);
     }
