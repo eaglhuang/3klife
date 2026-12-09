@@ -207,13 +207,15 @@ export function upgradeFacilityWithKnowledge(
 }
 
 /**
- * 買戰法（Lv1）：價格與上限判定完全沿用 purchaseTactic，成功時同步記入統一明細（用途 tactic）。
+ * 買戰法（Lv1）：價格與上限判定完全沿用 purchaseTactic（含選填 seasonDiscountPct），
+ * 扣點走 spendKnowledge（用途 tactic），成功時同步記入統一明細。
+ * 與 purchaseTactic（舊學識點帳本路徑）並存：要記入統一帳本明細就呼叫本函式，舊呼叫端維持原樣。
  */
 export function purchaseTacticWithKnowledge(
     ledger: AcademyKnowledgeLedger,
     tacticId: string,
     tier: AcademySkillTier,
-    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; turn?: number },
+    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; turn?: number },
 ): KnowledgeTacticPurchaseResult {
     const result: AcademyTacticPurchaseResult = purchaseTactic(toSkillPointLedger(ledger), tier, options);
     if (!result.ok) {
