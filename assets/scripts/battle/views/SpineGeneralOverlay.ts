@@ -12,7 +12,6 @@ import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } 
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
 import { hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
-import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { loadSkeletonData } from './SpineSharedAtlas';
 import { AttackStyle, pickAttackClip, pickAttackClipByName } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
