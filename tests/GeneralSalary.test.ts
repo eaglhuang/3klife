@@ -135,6 +135,21 @@ export function createGeneralSalarySuite(): TestSuite {
         assert.equals(999, result.economy.treasury.gold);
     });
 
+    suite.test('根據地特產加成：荊州開局糧產比無加成多；有金幣加成的州商業稅也多', async () => {
+        const cfg = readProvisionalConfig()!;
+        const jing = sessionWith([general('a', 2)]);
+        jing.setPlayerOriginId('healer'); // 荊州
+        const none = sessionWith([general('a', 2)]);
+        none.setPlayerOriginId('actor'); // 徐州：無糧產加成
+        const rJing = await jing.settleSeasonPayroll(cfg);
+        const rNone = await none.settleSeasonPayroll(cfg);
+        assert.isTrue(rJing!.foodLeft > rNone!.foodLeft, `荊州 ${rJing!.foodLeft} 應多於 ${rNone!.foodLeft}`);
+        const yi = sessionWith([general('a', 2)]);
+        yi.setPlayerOriginId('carpenter'); // 益州：蜀錦帶金幣加成
+        const rYi = await yi.settleSeasonPayroll(cfg);
+        assert.isTrue(rYi!.taxGold > rJing!.taxGold, '益州商業稅應多於荊州');
+    });
+
     suite.test('GameSession：轉蛋金不動；府庫首次建立後發薪，結果寫回府庫與軍糧', async () => {
         const session = sessionWith([general('a', 2), general('b', 1)]);
         const cfg = readProvisionalConfig()!;
@@ -142,8 +157,8 @@ export function createGeneralSalarySuite(): TestSuite {
         // 商業稅 105%（PROG-2-11177）：floor(150 × 105%) = 157；府庫 600 + 157 − 150 = 607
         assert.equals(157, report!.taxGold);
         assert.equals(607, report!.treasuryGold);
-        // 季末軍糧：300 + 季節收成（剛結束的季為冬，10）− 薪糧 12 = 298
-        assert.equals(298, report!.foodLeft);
+        // 季末軍糧：300 + 季節收成（剛結束的季為冬，10 × 預設根據地荊州糧產 1.10 = 11）− 薪糧 12 = 299
+        assert.equals(299, report!.foodLeft);
         assert.equals(0, report!.unpaid.length);
         assert.equals(null, await session.settleSeasonPayroll(cfg));
     });
