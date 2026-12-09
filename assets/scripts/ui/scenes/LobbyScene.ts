@@ -140,6 +140,7 @@ import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from 
 import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+import { tryHallPairTalk } from '../core/HallPairTalkRunner';
 import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
 import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
@@ -2800,6 +2801,7 @@ export class LobbyScene extends Component {
             nowMs: () => Date.now(),
             random: () => session.randomSource(),
             onStageIds: () => this._lobbyHall?.talkableIds() ?? [],
+            pairTalk: () => (this._lobbyHall ? tryHallPairTalk(this._lobbyHall) : false),
             canTalk: () => this._canLobbyTalk(),
             mindMoodOf: (id) => session.mindMoodOf(id),
             talk: (id, situation) => this._lobbySpeak(id, situation),
