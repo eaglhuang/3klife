@@ -10,13 +10,11 @@
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
+import { computeRatingScore } from '../NurtureSystem';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
-
-/** 評級門檻：五維總和（暫定，規格未給） */
-export const ACADEMY_GRADE_TOTAL_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 900, A: 700, B: 500 };
 
 export interface AptitudeBoostOutcome {
     target: string;
@@ -68,10 +66,15 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
-export function academyGradeOf(statTotal: number): AcademyGrade {
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.S) return 'S';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.A) return 'A';
-    if (statTotal >= ACADEMY_GRADE_TOTAL_MIN.B) return 'B';
+/** 學府結業評級門檻（RatingScore 尺度：五維各上限 100、各項 floor(stat/2)，滿分 500）。12/09 依 64 局 sim 校準：S 約 5%（>=430）、A 約 20%（>=400）。 */
+export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 430, A: 400, B: 250 };
+
+/** 結業評級：依學府五維的 RatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
+export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
+    const score = computeRatingScore(stats as Record<AcademyStatKey, number>);
+    if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';
+    if (score >= ACADEMY_GRADE_SCORE_MIN.A) return 'A';
+    if (score >= ACADEMY_GRADE_SCORE_MIN.B) return 'B';
     return 'C';
 }
 
@@ -114,5 +117,5 @@ export function applyAcademyGraduation(
         talentAwaken = { academyId: snapshot.academyId, level: talentLevelOf(talent), ...(stat ? { stat } : {}) };
         next.academyTalentAwaken = { ...talentAwaken };
     }
-    return { general: next, grade: academyGradeOf(statTotal), statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken };
+    return { general: next, grade: academyGradeOf(snapshot.stats), statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken };
 }
