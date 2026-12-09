@@ -11,8 +11,10 @@
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
 import { computeRatingScore } from '../NurtureSystem';
+import { AcademyRng } from './AcademyDeterministicRng';
+import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyGrade = 'S' | 'A' | 'B' | 'C';
 
@@ -36,6 +38,8 @@ export interface AcademyGraduationResult {
     aptitudeBoosts?: AptitudeBoostOutcome[];
     /** 這次結業記到武將身上的天賦覺醒；沒覺醒為 null（PROG-2-11312） */
     talentAwaken?: GeneralConfig['academyTalentAwaken'] | null;
+    /** 這次結業產出的藍／紅／綠因子（G09）；沒有為空陣列 */
+    graduationFactors?: AcademyFactorRecord[];
 }
 
 const APTITUDE_RANK_ORDER: readonly string[] = ['D', 'C', 'B', 'A', 'S'];
@@ -83,7 +87,7 @@ export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
     /** tacticsGrantedBySkillApi：戰法由技能 API（skill.grant）寫入持有，這裡只算 newTactics、不改 learnedTactics（PROG-2-9204） */
-    options: { tacticsGrantedBySkillApi?: boolean } = {},
+    options: { tacticsGrantedBySkillApi?: boolean; /** 綠色因子候選戰法（已學會者自動排除） */ greenCandidates?: readonly string[] } = {},
 ): AcademyGraduationResult {
     if (!snapshot.graduated) throw new AcademyGraduationError('學府尚未結業');
     if (snapshot.childId !== general.id) throw new AcademyGraduationError(`快照屬於 ${snapshot.childId}，不是 ${general.id}`);
@@ -117,5 +121,13 @@ export function applyAcademyGraduation(
         talentAwaken = { academyId: snapshot.academyId, level: talentLevelOf(talent), ...(stat ? { stat } : {}) };
         next.academyTalentAwaken = { ...talentAwaken };
     }
-    return { general: next, grade: academyGradeOf(snapshot.stats), statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken };
+    // 因子：新快照（有 inheritSeedHex）且未擲過才擲一次（同種子同結果）；舊快照缺欄位不補擲，視同 existing: []
+    const grade = academyGradeOf(snapshot.stats);
+    const factorRng = snapshot.inheritSeedHex ? new AcademyRng(snapshot.inheritSeedHex, ACADEMY_TOTAL_TURNS + 1) : null;
+    const greenPool = (options.greenCandidates ?? []).filter((id) => known.indexOf(id) < 0 && newTactics.indexOf(id) < 0);
+    const graduationFactors = snapshot.graduatedFactors === undefined && factorRng
+        ? rollGraduationFactors({ grade, greenCandidates: greenPool }, factorRng)
+        : (snapshot.graduatedFactors ?? []).map((f) => ({ ...f }));
+    if (graduationFactors.length > 0) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
+    return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors };
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_note": "學府教官現身與師承共鳴（PROG-2-10496）。resonance.bonusPct 為百分比整數，165 = 倍率 1.65；每回合只現身 1 位，不疊加。數值暫定，待 Antigravity 數值表對齊。",
+  "_note": "學府教官現身與師承共鳴（PROG-2-10496）。resonance.bonusPct 為百分比整數，165 = 倍率 1.65；每回合只現身 1 位，不疊加。數值暫定，待 Antigravity 數值表對齊。support 區塊（PROG-2-11386，G10 B2）：師門支援卡站課用；sameClassBond 為同堂羈絆基值（規格 §7.3，實際增量 ×(1 + 卡 bondGain%)）；seats 為師門席數（規格 §10.1）；perCourseMax 為一堂同堂上限（規格 §7.1）；specialtyByFocus 為卡 focus 對應得意課（魅／藝 暫定 cha，見設計稿 D1）。",
   "presence": {
     "burstRatePct": 75
   },
@@ -11,5 +11,20 @@
   "resonance": {
     "bondMin": 80,
     "bonusPct": 165
+  },
+  "support": {
+    "sameClassBond": 7,
+    "seats": 6,
+    "perCourseMax": 5,
+    "specialtyByFocus": {
+      "武": "str",
+      "智": "int",
+      "醫": "int",
+      "統": "lea",
+      "陣": "lea",
+      "政": "pol",
+      "魅": "cha",
+      "藝": "cha"
+    }
   }
 }
