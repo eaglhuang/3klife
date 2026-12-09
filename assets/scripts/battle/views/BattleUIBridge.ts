@@ -1694,6 +1694,9 @@ export class BattleUIBridge {
     this.performance.reset();
     this.highlights.reset();
     this.ultCutin.resetBattle();
+    this._freeRetryActive = false;
+    this._deployNextTurnHintShown = false;
+    this._cancelResultBeat();
   }
 
   /** 極速決戰可用條件（關卡條件＋每日次數＋軍令狀＋守城／單挑，PROG-2-9709）；守城以主將守方判定，不只看關卡資料 */

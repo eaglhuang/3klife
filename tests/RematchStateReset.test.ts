@@ -32,6 +32,9 @@ export function createRematchStateResetSuite(): TestSuite {
         assert.isTrue(body.includes('this._defenseGateOpen = false'), '應重置守城閘門');
         assert.isTrue(body.includes('this.duelOutcomes = []'), '應清空單挑紀錄');
         assert.isTrue(body.includes('this.generalCaptures = []'), '應清空被擒紀錄');
+        assert.isTrue(body.includes('this._freeRetryActive = false'), '應清免費重打旗標（PROG-2-11401）');
+        assert.isTrue(body.includes('this._deployNextTurnHintShown = false'), '應清本場部署提示旗標（PROG-2-11401）');
+        assert.isTrue(body.includes('this._cancelResultBeat()'), '應取消待開結算窗與勝敗停頓計時器（PROG-2-11401）');
     });
 
     suite.test('resetForRematch 清戰功（performance／specialActions／highlights）與奧義 cut-in，免費重打不經結算也不殘留', () => {
