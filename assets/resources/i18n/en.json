@@ -5505,5 +5505,21 @@
   "ui.academy.outing.recuperate_01.line": "A good long sleep, and the worries fade away.",
   "ui.academy.outing.recuperate_02.line": "A bowl of warm soup, slowly finished, and your body feels loose again.",
   "ui.academy.outing.recuperate_03.line": "Sitting in the sun on the porch, thinking of nothing. That feels great.",
-  "ui.academy.outing.recuperate_04.line": "Telling your troubles to the wind outside, and feeling lighter."
+  "ui.academy.outing.recuperate_04.line": "Telling your troubles to the wind outside, and feeling lighter.",
+  "ui.academy.factordraw.note": "Factors produced by this course are written into the Lineage for the next generation.",
+  "ui.academy.factordraw.grade": "Grade {0}",
+  "ui.academy.factordraw.empty": "No factors were produced this time.",
+  "ui.academy.factordraw.color.blue": "Blue Factor",
+  "ui.academy.factordraw.color.red": "Red Factor",
+  "ui.academy.factordraw.color.green": "Green Factor",
+  "ui.academy.factordraw.target.lifespan": "Lifespan",
+  "ui.academy.factordraw.step.reveal": "Reveal the three cards in order",
+  "ui.academy.factordraw.step.fly": "Factors fly into the Lineage file (General Detail > Lineage)",
+  "ui.academy.factordraw.step.confirm": "Written to {0}'s Lineage",
+  "ui.academy.factordraw.writeback.blue": "Written to lineage: {0} potential",
+  "ui.academy.factordraw.writeback.red": "Written to lineage: lifespan factor",
+  "ui.academy.factordraw.writeback.green": "Written to lineage: seed of tactic \"{0}\"",
+  "ui.academy.factordraw.talent.line": "Talent Awakening  Lv {0}  Main {1} +{2}  Skill points +{3}",
+  "ui.academy.factordraw.talent.train": "  Training gain +{0}%",
+  "ui.academy.factordraw.talent.level_only": "Talent Awakening  Lv {0}"
 }

@@ -122,7 +122,7 @@ export function createDailyWorldNewsSuite(): TestSuite {
         assert.equals(2, worldItems.length);
         assert.equals(WORLD_NEWS_PER_DAY, worldItems.length);
         assert.equals(2, day1.worldNews?.cursor ?? -1);
-        assert.isTrue(day1.news[day1.news.length - 1].type === 'WORLD', '天下大勢段接在最後');
+        assert.isTrue(day1.news[day1.news.length - 2].type === 'WORLD' && day1.news[day1.news.length - 1].type === 'RUMOR', '天下段在市井傳聞之前');
 
         const sameDay = refreshDailyNews(day1, [], ROSTER, DAY1 + 60_000, ZERO_RANDOM);
         assert.equals(day1.news.length, sameDay.news.length, '同日重登日報不變');
