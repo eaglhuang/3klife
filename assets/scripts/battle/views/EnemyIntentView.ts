@@ -14,6 +14,7 @@ import type { BattleController } from '../controllers/BattleController';
 import {
     DEFAULT_ENEMY_INTENT_CONFIG,
     enemyIntentChipRect,
+    enemyIntentChipText,
     enemyIntentText,
     forecastEnemyLanes,
     parseEnemyIntentConfig,
@@ -21,6 +22,7 @@ import {
     type EnemyIntentConfig,
 } from '../shared/EnemyIntentForecast';
 import { battleTr } from './BattleTr';
+import { currentScreenCssScale } from '../../ui/core/ReadableText';
 
 export class EnemyIntentView {
     private _config: EnemyIntentConfig = DEFAULT_ENEMY_INTENT_CONFIG;
@@ -70,6 +72,9 @@ export class EnemyIntentView {
         if (!canvasSize) return;
         const style = this._config.chip;
         const rect = enemyIntentChipRect(style, canvasSize.width, canvasSize.height);
+        const type = enemyIntentChipText(style, rect.height, currentScreenCssScale());
+        // 頂緣固定，高度貼合字級
+        rect.height = type.height;
         const node = this._node!;
         node.active = true;
         // 位置由畫布比例算出（錨點在畫布中央，y 向上為正）；不用 Widget，避免和其他 HUD 的錨點規則疊加
@@ -87,10 +92,10 @@ export class EnemyIntentView {
         g.roundRect(-rect.width / 2, -rect.height / 2, rect.width, rect.height, 10);
         g.stroke();
         const label = this._label!;
-        label.fontSize = style.fontSize;
-        label.lineHeight = style.fontSize + 4;
+        label.fontSize = type.fontSize;
+        label.lineHeight = type.lineHeight;
         label.color = new Color().fromHEX(style.tint);
-        label.node.getComponent(UITransform)!.setContentSize(rect.width - 16, rect.height);
+        label.node.getComponent(UITransform)!.setContentSize(rect.width - 8, rect.height);
         label.string = text;
         if (this._loggedTurn !== this._planned!.turn) {
             this._loggedTurn = this._planned!.turn;

@@ -8,6 +8,7 @@
  *
  * Unity 對照：像把 AI 的 Intent 資料經過一層 Perception Filter 再給 HUD。
  */
+import { readableFontSize } from '../../shared/ReadableFontSize';
 import type { BattleLabelTranslate } from './BattleDamageSourceLabel';
 import { identityTranslate } from './BattleDamageSourceLabel';
 
@@ -26,6 +27,10 @@ export interface EnemyIntentChipStyle {
     widthRatio: number;
     heightRatio: number;
     fontSize: number;
+    /** 小螢幕字級下限（螢幕 CSS px） */
+    minCssPx: number;
+    /** 底板預留行數（實際高度不超過 heightRatio） */
+    maxLines: number;
     fill: string;
     fillAlpha: number;
     ring: string;
@@ -43,7 +48,7 @@ export const DEFAULT_ENEMY_INTENT_CONFIG: EnemyIntentConfig = {
     basic: { minInt: 50, accuracy: 0.55 },
     advanced: { minInt: 70, accuracy: 0.8 },
     master: { minInt: 90, accuracy: 1 },
-    chip: { leftRatio: 0.15, topRatio: 0.0926, widthRatio: 0.1667, heightRatio: 0.0593, fontSize: 18, fill: '#160F09', fillAlpha: 215, ring: '#8A6A2F', tint: '#F2E6C8' },
+    chip: { leftRatio: 0.15, topRatio: 0.0815, widthRatio: 0.169, heightRatio: 0.096, fontSize: 18, minCssPx: 11, maxLines: 3, fill: '#160F09', fillAlpha: 215, ring: '#8A6A2F', tint: '#F2E6C8' },
 };
 
 /** 預告條在設計畫布上的矩形（左上原點，設計 px）；比例換算集中在這裡 */
@@ -54,6 +59,13 @@ export function enemyIntentChipRect(style: EnemyIntentChipStyle, canvasWidth: nu
         width: style.widthRatio * canvasWidth,
         height: style.heightRatio * canvasHeight,
     };
+}
+
+/** 字級與底板高：小螢幕放大到 minCssPx；底板貼合 maxLines 行、不超過版面矩形高度（再長由文字自動縮小） */
+export function enemyIntentChipText(style: EnemyIntentChipStyle, rectHeight: number, cssScale: number): { fontSize: number; lineHeight: number; height: number } {
+    const fontSize = readableFontSize(style.fontSize, cssScale, style.minCssPx);
+    const lineHeight = fontSize + 2;
+    return { fontSize, lineHeight, height: Math.min(rectHeight, lineHeight * style.maxLines + 4) };
 }
 
 /** 讀 data/enemy-intent.json；欄位缺漏或型別不符就逐欄退回預設 */

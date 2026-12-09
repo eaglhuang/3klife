@@ -8,6 +8,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import {
     DEFAULT_ENEMY_INTENT_CONFIG,
     enemyIntentChipRect,
+    enemyIntentChipText,
     enemyIntentText,
     forecastEnemyLanes,
     parseEnemyIntentConfig,
@@ -186,6 +187,19 @@ export function createEnemyIntentForecastSuite(): TestSuite {
             others.boardAndEnemyBand = { x: 0, y: board.topRatio, width: 1, height: 1 - board.topRatio };
             const hits = reservedHits(chip, others);
             assert.equals(0, hits.length, `${c.viewport} 預告條壓到：${hits.join('、')}`);
+        }
+    });
+
+    suite.test('小螢幕字級至少 11 螢幕 px、三行放得下；底板不壓下方部署提示', () => {
+        const read = (file: string) => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources', file), 'utf8'));
+        const { chip } = parseEnemyIntentConfig(read('data/enemy-intent.json'));
+        const hintTop = read('ui-spec/layouts/need-deploy-hint-main.json').root.widget.top as number;
+        for (const scale of [375 / 1080, 1]) {
+            const rect = enemyIntentChipRect(chip, 812 / (375 / 1080), 1080);
+            const type = enemyIntentChipText(chip, rect.height, scale);
+            assert.isTrue(type.fontSize * scale >= chip.minCssPx, `字級 ${type.fontSize * scale}`);
+            assert.isTrue(type.height >= type.lineHeight * 3 - 0.5, '三行放不下');
+            assert.isTrue(rect.y + type.height <= hintTop, '壓到部署提示');
         }
     });
 
