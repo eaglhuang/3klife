@@ -1,7 +1,7 @@
 ---
 id: PROG-2-11402
 title: 結業典禮與外出／療養選單純資料模型（ceremonyview）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-haiku-5-5
 created_by_agent: ClaudeCode_claude-haiku-5-5
 started_by_agent: ClaudeCode_claude-haiku-5-5
@@ -32,3 +32,8 @@ doc_id: pending
 ## 待裁定
 - 外出四個去處對應：市＝market、書＝teahouse、郊＝hill、與教官同行＝garden（暫定，需企劃確認）。
 - 稱號「才高」暫以天賦覺醒過為條件（畫面稿 57）。
+
+## notes
+- 狀態：完成（純模型與四語系 key；畫面接點待後續卡）。
+- 驗證：tsc 0 錯；針對性測試 10 項通過；compute-gate quick 5/5；standard 僅缺 .meta，已依裁定由兄弟檔複製換 uuid 補上；全量 run-cli 本機因 sparse 工作樹缺圖檔有 17 項失敗（與本變更無關），CI run-cli 通過。
+- 日文同字條目超過白名單時已改寫 7 筆日文用字。
