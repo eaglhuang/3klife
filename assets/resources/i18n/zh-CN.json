@@ -5950,6 +5950,5 @@
   "ui.academy.gratitude.none": "尚未结下师恩",
   "ui.academy.gratitude.note": "与教官的好感越深，结业时留下的师恩越厚，会加在道场传承上。",
   "ui.general.bloodline.ancestors": "14 人矩阵：",
-  "ui.general.bloodline.ancestors_hint": "🔒 点击展开后显示完整血统矩阵",
-  "_comment_life_copy": "壽命劇本字串（草稿翻譯，待語系審閱）"
+  "ui.general.bloodline.ancestors_hint": "🔒 点击展开后显示完整血统矩阵"
 }
