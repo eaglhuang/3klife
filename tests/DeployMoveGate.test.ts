@@ -89,5 +89,19 @@ export function createDeployMoveGateSuite(): TestSuite {
         assert.equals(gate.isOpen('a'), true);
     });
 
+    suite.test('元件銷毀 cancelAll：取消所有逾時計時器並丟棄排隊移動，逾時後不再播放', () => {
+        const { gate, timers } = harness();
+        gate.open('a', { lane: 0, depth: 7 });
+        gate.open('b', { lane: 1, depth: 7 });
+        const played: string[] = [];
+        gate.enqueue('a', () => played.push('a'));
+        gate.cancelAll();
+        assert.equals(timers.every(t => t.cancelled), true);
+        assert.equals(gate.isOpen('a'), false);
+        assert.equals(gate.isOpen('b'), false);
+        timers.forEach(t => { if (!t.cancelled) t.fn(); });
+        assert.equals(played.length, 0);
+    });
+
     return suite;
 }
