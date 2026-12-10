@@ -90,5 +90,27 @@ export function createVictoryNextStepHintSuite(): TestSuite {
         assert.isTrue(last.when.outcome !== undefined && last.when.outcome.includes('win'), '最後一條應為勝利兜底');
     });
 
+    suite.test('i18n 分檔 NEXTSTEP：四語系成套、鍵集合與規則鍵一致、ja 不與 zh-TW 同形', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        const partsDir = path.join(__dirname, '..', 'assets/resources/i18n/parts');
+        const locales = ['zh-TW', 'zh-CN', 'en', 'ja'];
+        const tables = locales.map((l) => JSON.parse(fs.readFileSync(path.join(partsDir, `NEXTSTEP.${l}.json`), 'utf8')) as Record<string, string>);
+        const ruleKeys = [...new Set(NEXT_STEP_HINT_CONFIG.rules.map(r => r.key))].sort();
+        const twKeys = Object.keys(tables[0]).sort();
+        assert.equals(ruleKeys.join('|'), twKeys.join('|'), 'zh-TW 鍵集合應等於規則鍵');
+        locales.forEach((l, i) => {
+            assert.equals(twKeys.join('|'), Object.keys(tables[i]).sort().join('|'), `${l} 鍵集合與 zh-TW 不同`);
+            for (const k of twKeys) {
+                assert.isTrue(typeof tables[i][k] === 'string' && tables[i][k].length > 0, `${l} 缺字串：${k}`);
+            }
+        });
+        for (const k of twKeys) {
+            assert.isTrue(tables[3][k] !== tables[0][k], `ja 與 zh-TW 同形：${k}`);
+        }
+    });
+
     return suite;
 }
