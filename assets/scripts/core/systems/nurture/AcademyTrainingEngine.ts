@@ -38,7 +38,17 @@ import {
 } from './AcademyInjury';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
-import { applySummerCampGain, isSummerCampComplete, readSummerCampState, recordSummerCampTurn } from './AcademySummerCamp';
+import {
+    applySummerCampGain,
+    canStartSummerCamp,
+    isSummerCampComplete,
+    readSummerCampState,
+    recordSummerCampTurn,
+    startSummerCamp,
+    summerCampRules,
+    summerCampStartTurn,
+    type AcademySummerCampPolicy,
+} from './AcademySummerCamp';
 import {
     applyOuting,
     applyRecuperate,
@@ -80,6 +90,7 @@ import {
 } from './AcademySchoolEventEngine';
 import lifeSchoolEventsJson from '../../../../resources/data/life-school-random-events.json';
 import {
+    ACADEMY_COMING_OF_AGE_TURN,
     ACADEMY_CONTROL_EFFICIENCY_PCT,
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_BIAS_PCT,
@@ -408,6 +419,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
         applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
+        if (hadCamp && action.actionType === 'OUTING') consumeSummerCampOuting(state);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
@@ -487,6 +499,32 @@ function tickInjuryAtTurnEnd(state: AcademyStateSnapshot): void {
     if (result.healed) {
         state.chronicles.push({ turn: state.currentTurn, title: '傷勢痊癒', description: '傷勢隨時間痊癒了', highlightScore: 0 });
     }
+}
+
+/** 夏訓期間外出：用掉一次夏訓附帶的外出事件（次數來自 academy-summer-camp.json），沒有剩餘就不動 */
+function consumeSummerCampOuting(state: AcademyStateSnapshot): void {
+    const camp = readSummerCampState(state.summerCamp);
+    if (!camp || camp.outingEventsLeft <= 0) return;
+    state.summerCamp = { ...camp, outingEventsLeft: camp.outingEventsLeft - 1 };
+}
+
+/**
+ * 夏訓開始（PROG-2-11574）：回傳帶夏訓狀態的新快照，輸入不變；不合條件丟 AcademyActionError。
+ * 窗口＝夏訓起點回合 ～ 弱冠回合 − 夏訓回合數（目前 19～23），確保四回合練完不跨過弱冠；精力須夠扣完全程仍不低於下限。
+ * 快照已有夏訓狀態（進行中或已練完）一律拒絕：存檔重入不會重開，同一次夏訓加成只算一遍。
+ */
+export function startAcademySummerCamp(state: Readonly<AcademyStateSnapshot>, policy: AcademySummerCampPolicy): AcademyStateSnapshot {
+    if (state.graduated) throw new AcademyActionError('已結業，不能開始夏訓');
+    const first = summerCampStartTurn();
+    const last = ACADEMY_COMING_OF_AGE_TURN - summerCampRules().turns;
+    if (state.currentTurn < first || state.currentTurn > last) {
+        throw new AcademyActionError(`夏訓只能在第 ${first}～${last} 回合開始，現在是第 ${state.currentTurn} 回合`);
+    }
+    if (readSummerCampState(state.summerCamp)) throw new AcademyActionError('這個學年的夏訓已經開始或結束，不能再開');
+    if (!canStartSummerCamp(state.energy).ok) throw new AcademyActionError('精力不足，不能開始夏訓');
+    const next = cloneAcademySnapshot(state as AcademyStateSnapshot);
+    next.summerCamp = startSummerCamp(policy);
+    return next;
 }
 
 /** 夏訓進行中的回合結束：記一回合，練完留下紀事 */
@@ -681,7 +719,7 @@ function trainSuccessGain(state: Readonly<AcademyStateSnapshot>, target: Academy
 /** 進行中的夏訓；缺值、無法辨識或已練完都回 null（舊存檔不啟動） */
 function activeSummerCamp(state: Readonly<AcademyStateSnapshot>) {
     const camp = readSummerCampState(state.summerCamp);
-    return camp && !isSummerCampComplete(camp) ? camp : null;
+    return camp && !isSummerCampComplete(camp) && state.currentTurn < ACADEMY_COMING_OF_AGE_TURN ? camp : null;
 }
 
 /** 受傷成長打折、夏訓方針倍率；兩者都缺值時原值回傳（PROG-2-11471） */
