@@ -107,6 +107,12 @@ export interface Sim36RunResult {
     /** 同一訓練步內，除了訓練本身，同一維又被其他來源加點的次數（觀察用） */
     extraStatDeltas: number;
     firstExtraDelta: string | null;
+    /** 各維訓練次數與彩圈次數（女神祈禱 sim 驗證用） */
+    trainByStat: Record<AcademyStatKey, number>;
+    ringByStat: Record<AcademyStatKey, number>;
+    /** 本局結束時的心情與教官（id、好感、專長維度），女神祈禱 sim 驗證用 */
+    endMood: number | undefined;
+    endMentors: { id: string; bond: number; specialty: AcademyStatKey }[];
 }
 
 /** 可重現的偽亂數（只給策略用，與引擎亂數分開） */
@@ -182,6 +188,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         trains: 0, rests: 0, rainbowTrains: 0, firstRainbowTurn: null, failures: 0, resonances: 0, setbacks: 0,
         midtermMet: null, midtermTotal: null, previewChecked: 0, previewMismatch: 0, rainbowMismatch: 0,
         rainbowAvailableTurns: 0, finalSnapshotJson: '', firstMismatch: null, extraStatDeltas: 0, firstExtraDelta: null,
+        trainByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, ringByStat: { str: 0, lea: 0, int: 0, pol: 0, cha: 0 }, endMood: undefined, endMentors: [],
     };
     let midtermSeen = false;
     for (; r.steps < SIM36_MAX_STEPS && !s.graduated; r.steps++) {
@@ -213,6 +220,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         if (station.rainbowCount > 0) r.rainbowAvailableTurns++;
         s = resolveAcademyAction(pre, action, YINGCHUAN_GIMMICK);
         r.trains++;
+        r.trainByStat[target]++;
         const fx = s.lastTrainFx;
         if (!fx) { r.rainbowMismatch++; continue; }
         if (fx.failed) r.failures++;
@@ -222,7 +230,7 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
         const predictedRainbow = !fx.failed && station.rainbowCount > 0;
         if (fx.rainbow !== predictedRainbow) r.rainbowMismatch++;
         if (fx.rainbow && r.firstRainbowTurn === null) r.firstRainbowTurn = pre.currentTurn;
-        if (fx.rainbow) r.rainbowTrains++;
+        if (fx.rainbow) { r.rainbowTrains++; r.ringByStat[target]++; }
         // 預覽等於結算：成功且未受挫時，預覽的增益就是引擎結算的增益（兩者都是已套上限的增量）
         if (!fx.failed && !fx.setback) {
             r.previewChecked++;
@@ -241,6 +249,16 @@ export function runSim36(seed: string, bond: number, strategy: Sim36Strategy, st
     r.graduated = s.graduated;
     r.steps = Math.min(r.steps, SIM36_MAX_STEPS);
     r.finalStats = statsCopy(s.stats);
+    r.endMood = s.mood;
+    const seenMentor = new Set<string>();
+    const endStation = stationAcademyCourses(s);
+    for (const key of ACADEMY_STAT_KEYS) {
+        for (const m of endStation[key].mentors) {
+            if (!m.isSpecialty || seenMentor.has(m.id)) continue;
+            seenMentor.add(m.id);
+            r.endMentors.push({ id: m.id, bond: m.bond, specialty: key });
+        }
+    }
     r.finalSnapshotJson = JSON.stringify(s);
     return r;
 }
@@ -349,14 +367,18 @@ export function createAcademyFullRunSim36Suite(): TestSuite {
         }
     });
 
-    suite.test('彩圈次數（PM 12/09）：256 組子嗣開局、每組（好感）中位數：常休息 ≥4、隨便練 ≥3', () => {
+    suite.test('彩圈次數（PM 12/09、12/10）：256 組子嗣開局、每組（好感）：常休息／隨便練中位數 ≥6，第 6 回合前至少 1 次的局佔 90% 以上（五維彩圈）', () => {
         const starts = sim36CalibrationStarts();
-        const floor: Record<'rest-often' | 'random', number> = { 'rest-often': 4, random: 3 };
+        const floor: Record<'rest-often' | 'random', number> = { 'rest-often': 6, random: 6 };
         for (const bond of SIM36_BOND_ARMS) {
             for (const strategy of ['rest-often', 'random'] as const) {
-                const counts = starts.map((s, i) => runSim36(`calib-${i}`, bond, strategy, s).rainbowTrains).sort((a, b) => a - b);
+                const runs = starts.map((s, i) => runSim36(`calib-${i}`, bond, strategy, s));
+                const counts = runs.map((r) => r.rainbowTrains).sort((a, b) => a - b);
                 const median = (counts[127] + counts[128]) / 2;
                 assert.isTrue(median >= floor[strategy], `${strategy}/${bond} 彩圈次數中位數 ${median}`);
+                assert.isTrue(counts[255] <= 10, `${strategy}/${bond} 彩圈最多 ${counts[255]} 次`);
+                const early = runs.filter((r) => r.firstRainbowTurn !== null && r.firstRainbowTurn <= 5).length;
+                assert.isTrue(early / runs.length >= 0.9, `${strategy}/${bond} 第 6 回合前有彩圈的局只有 ${early}/${runs.length}`);
             }
         }
     });
