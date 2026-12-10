@@ -59,6 +59,10 @@ function legacySave(turn: number, prayerYears: number[]): Record<string, unknown
     base.pendingInterrupt = null;
     base.interruptOptions = [];
     base.yearTrainByStat = { int: 6 };
+    // 舊制特徵：舊期中（第 12 回合）、舊弱冠（第 24 回合）已發生時留下的紀事（回合早於新制 18／27）
+    const chron = (t: number, kind: string, title: string) => ({ turn: t, kind, title, description: '', highlightScore: 1 });
+    if (turn >= 13) base.chronicles = [...base.chronicles, chron(12, 'MIDTERM_CHOICE', '期中考評')];
+    if (turn >= 25) base.chronicles = [...base.chronicles, chron(24, 'COMING_OF_AGE', '弱冠加冠禮')];
     if (prayerYears.length > 0) {
         base.goddessPrayer = { results: prayerYears.map((y) => legacyPrayer(y, base)) };
     }
@@ -112,7 +116,7 @@ export function createAcademyScheduleMigrationSuite(): TestSuite {
         assert.equals(ACADEMY_MIDTERM_TURN, loaded.goddessPrayer!.results[0].turn, '舊年 1 祈禱換算成第 18 回合');
         const play = playUntil(loaded, ACADEMY_MIDTERM_TURN + 2);
         assert.equals(0, play.kinds.filter((k) => k === 'MIDTERM').length, '不再掛期中打斷點');
-        assert.equals(0, chronicleCount(play.final, '期中考評'), '不重領期中獎懲');
+        assert.equals(chronicleCount(loaded, '期中考評'), chronicleCount(play.final, '期中考評'), '不重領期中獎懲');
         assert.equals(0, chronicleCount(play.final, '女神祈禱'), '舊檔領過的祈禱不重演');
         assert.equals(1, play.final.goddessPrayer!.results.length, '祈禱紀錄維持一筆');
     });
@@ -134,14 +138,14 @@ export function createAcademyScheduleMigrationSuite(): TestSuite {
         assert.equals([ACADEMY_YEAR_TURNS, ACADEMY_TOTAL_TURNS].join('|'), turns.join('|'), '換算成第 18、36 回合');
         const play = playUntil(loaded, ACADEMY_COMING_OF_AGE_TURN + 2);
         assert.equals(0, play.kinds.filter((k) => k === 'COMING_OF_AGE').length, '不再掛弱冠打斷點');
-        assert.equals(0, chronicleCount(play.final, '弱冠加冠禮'), '不重做弱冠禮');
+        assert.equals(chronicleCount(loaded, '弱冠加冠禮'), chronicleCount(play.final, '弱冠加冠禮'), '不重做弱冠禮');
     });
 
     suite.test('舊制第 26 回合：同第 25 回合，弱冠不重領', () => {
         const loaded = load(legacySave(26, [1, 2]));
         const play = playUntil(loaded, ACADEMY_COMING_OF_AGE_TURN + 2);
         assert.equals(0, play.kinds.filter((k) => k === 'COMING_OF_AGE').length, '不再掛弱冠打斷點');
-        assert.equals(0, chronicleCount(play.final, '弱冠先祖遺風覺醒'), '不再擲先祖開獎');
+        assert.equals(chronicleCount(loaded, '弱冠先祖遺風覺醒'), chronicleCount(play.final, '弱冠先祖遺風覺醒'), '不再擲先祖開獎');
     });
 
     suite.test('舊制第 13 回合只領過年 1 祈禱：年 2 祈禱仍照新制在第 36 回合演', () => {
@@ -171,6 +175,46 @@ export function createAcademyScheduleMigrationSuite(): TestSuite {
         assert.equals(undefined, loaded.midtermDone, '新制不標期中已完成');
         const play = playUntil(loaded, ACADEMY_MIDTERM_TURN + 1);
         assert.isTrue(play.kinds.indexOf('MIDTERM') >= 0, '新制照常在第 18 回合掛期中');
+    });
+
+    suite.test('新制無版本欄位（#3840 前存檔）第 15 回合：不標期中已完成，仍掛第 18 回合期中', () => {
+        const raw = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
+        delete raw.academyScheduleVersion;
+        raw.currentTurn = 15;
+        const loaded = load(raw);
+        assert.equals(undefined, loaded.midtermDone, '不誤標期中');
+        assert.equals(2, loaded.academyScheduleVersion, '補上版本');
+        const play = playUntil(loaded, ACADEMY_MIDTERM_TURN + 1);
+        assert.isTrue(play.kinds.indexOf('MIDTERM') >= 0, '第 18 回合照掛期中');
+    });
+
+    suite.test('新制無版本欄位第 25 回合（已有第 18 回合期中紀事）：不標弱冠已完成，仍掛第 27 回合弱冠', () => {
+        const raw = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
+        delete raw.academyScheduleVersion;
+        raw.currentTurn = 25;
+        raw.midtermDone = true;
+        raw.chronicles = [{ turn: 18, kind: 'MIDTERM_CHOICE', title: '期中考評', description: '', highlightScore: 1 }, { turn: 18, kind: 'GODDESS_PRAYER', title: '女神祈禱', description: '', highlightScore: 2 }];
+        const loaded = load(raw);
+        assert.equals(undefined, loaded.comingOfAgeDone, '不誤標弱冠');
+        assert.equals(2, loaded.academyScheduleVersion, '補上版本');
+        const play = playUntil(loaded, ACADEMY_COMING_OF_AGE_TURN);
+        assert.isTrue(play.kinds.indexOf('COMING_OF_AGE') >= 0, '第 27 回合照掛弱冠');
+    });
+
+    suite.test('已有版本欄位的存檔：遷移不動里程碑', () => {
+        const raw = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
+        raw.currentTurn = 25;
+        raw.chronicles = [{ turn: 12, kind: 'MIDTERM_CHOICE', title: '期中考評', description: '', highlightScore: 1 }];
+        const loaded = load(raw);
+        assert.equals(undefined, loaded.midtermDone, '有版本就不依舊紀事推算');
+        assert.equals(undefined, loaded.comingOfAgeDone, '有版本就不標弱冠');
+    });
+
+    suite.test('舊制特徵：年 3 祈禱紀錄也能判為舊制，且重複遷移結果不變', () => {
+        const once = load(legacySave(25, [1, 2, 3]));
+        assert.equals(true, once.comingOfAgeDone, '舊制標弱冠');
+        const twice = load(JSON.parse(JSON.stringify(once)) as Record<string, unknown>);
+        assert.equals(JSON.stringify(once), JSON.stringify(twice), '冪等');
     });
 
     return suite;
