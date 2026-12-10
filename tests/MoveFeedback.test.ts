@@ -21,7 +21,7 @@ import {
     moveBeatFor,
     moveFootstepFor,
     rollDustParticle,
-    walkBobPxFor, stepBobOffset,
+    walkBobPxFor, stepBobOffset, BOB_SETTLE_SEC, bobSettleFactor,
     SPLASH_COLOR_FOAM,
     SPLASH_COLOR_MUD,
     tryAcquireMoveSfx,
@@ -224,6 +224,33 @@ export function createMoveFeedbackSuite(): TestSuite {
         assert.isTrue(scaleDustCount(1, 0.6) === 1);
         assert.isTrue(scaleDustCount(12, 0.6) === 7);
         assert.isTrue(scaleDustCount(12, 1) === 12);
+    });
+
+    suite.test('停步起伏收尾：剛停為 1、到時長歸 0、中途單調遞減；時長 0 或壞值直接 0', () => {
+        assert.isTrue(Math.abs(bobSettleFactor(0, BOB_SETTLE_SEC) - 1) < 1e-9);
+        assert.isTrue(bobSettleFactor(BOB_SETTLE_SEC, BOB_SETTLE_SEC) === 0);
+        assert.isTrue(bobSettleFactor(BOB_SETTLE_SEC * 2, BOB_SETTLE_SEC) === 0);
+        assert.isTrue(bobSettleFactor(0.05, 0) === 0 && bobSettleFactor(0.05, Infinity) === 0 && bobSettleFactor(NaN, 0.18) === 0);
+        let prev = 1;
+        for (let t = 0.01; t < BOB_SETTLE_SEC; t += 0.01) {
+            const k = bobSettleFactor(t, BOB_SETTLE_SEC);
+            assert.isTrue(k < prev && k > 0, `t=${t} k=${k}`);
+            prev = k;
+        }
+    });
+
+    suite.test('停步起伏收尾：60 fps 下相鄰格位移不瞬跳（舊行為一格 3.5px；新版每格約 0.5px，接近步態本身每格速度 0.46px）', () => {
+        const bobPx = 3.5;
+        const frame = 1 / 60;
+        let prevPx = bobPx; // 停步當下的起伏位移
+        let maxStep = 0;
+        for (let t = frame; t <= BOB_SETTLE_SEC + frame; t += frame) {
+            const px = bobPx * bobSettleFactor(t, BOB_SETTLE_SEC);
+            maxStep = Math.max(maxStep, Math.abs(px - prevPx));
+            prevPx = px;
+        }
+        assert.isTrue(maxStep < 0.6, `maxStep=${maxStep}`);
+        assert.isTrue(prevPx === 0, 'settled to 0');
     });
 
     return suite;

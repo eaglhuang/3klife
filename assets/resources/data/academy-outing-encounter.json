@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府外出遇到其他武將（相遇）的數值與文案 key。數值為 PM 暫定，待校準。外出一季一次的上限不在此檔（沿用 academy-outing-recuperate.json 的 outing.perSeasonMax）。候選武將池由呼叫端傳入（教官池／同學名冊），本檔不新增武將。",
+  "maxEncountersPerOuting": 1,
+  "chance": {
+    "basePct": 40,
+    "minPct": 5,
+    "maxPct": 80,
+    "moodPctPerTen": 1,
+    "seasonPct": {
+      "spring": 5,
+      "summer": 0,
+      "autumn": 5,
+      "winter": -5
+    }
+  },
+  "favor": {
+    "min": 0,
+    "max": 100,
+    "bondCandidateAt": 60
+  },
+  "placeAliases": {
+    "tutor": "garden"
+  },
+  "places": {
+    "market": {
+      "placeKey": "ui.academy.outing.place.market",
+      "chanceBonusPct": 10,
+      "favorGain": { "min": 3, "max": 5 },
+      "titleKey": "ui.academy.encounter.market.title",
+      "lineKeys": [
+        "ui.academy.encounter.market.line_01",
+        "ui.academy.encounter.market.line_02",
+        "ui.academy.encounter.market.line_03"
+      ]
+    },
+    "teahouse": {
+      "placeKey": "ui.academy.outing.place.teahouse",
+      "chanceBonusPct": 5,
+      "favorGain": { "min": 2, "max": 4 },
+      "titleKey": "ui.academy.encounter.teahouse.title",
+      "lineKeys": [
+        "ui.academy.encounter.teahouse.line_01",
+        "ui.academy.encounter.teahouse.line_02",
+        "ui.academy.encounter.teahouse.line_03"
+      ]
+    },
+    "hill": {
+      "placeKey": "ui.academy.outing.place.hill",
+      "chanceBonusPct": 0,
+      "favorGain": { "min": 2, "max": 4 },
+      "titleKey": "ui.academy.encounter.hill.title",
+      "lineKeys": [
+        "ui.academy.encounter.hill.line_01",
+        "ui.academy.encounter.hill.line_02",
+        "ui.academy.encounter.hill.line_03"
+      ]
+    },
+    "garden": {
+      "placeKey": "ui.academy.outing.place.garden",
+      "chanceBonusPct": -5,
+      "favorGain": { "min": 3, "max": 6 },
+      "titleKey": "ui.academy.encounter.garden.title",
+      "lineKeys": [
+        "ui.academy.encounter.garden.line_01",
+        "ui.academy.encounter.garden.line_02",
+        "ui.academy.encounter.garden.line_03"
+      ]
+    }
+  }
+}

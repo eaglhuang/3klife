@@ -30,5 +30,18 @@
   "help.tip.grocery.title": "General Store",
   "help.tip.grocery.1": "The general store buys finished goods your generals have made, for silver.",
   "help.tip.grocery.2": "When you run short on materials, you can buy them here for your skill practice.",
-  "help.tip.grocery.3": "If the storehouse has no finished goods, train life skills first, then come back to sell."
+  "help.tip.grocery.3": "If the storehouse has no finished goods, train life skills first, then come back to sell.",
+  "help.tip.ally.title": "Allied Reinforcements",
+  "help.tip.ally.1": "{@ui.guide.name} reminds you: once an alliance is formed, you may ask an ally for one general before battle, but not after fighting has begun.",
+  "help.tip.ally.2": "An allied general takes no deployment points, only one may come per battle, and once that general retreats no one else can be called in.",
+  "help.tip.ally.3": "If the ally also has a pact with your enemy, a dilemma event appears and the ally temperament decides whose side they take, and the lord himself may ride out now and then.",
+  "help.tip.ally.4": "Quick battles do not bring allies, and allies may ask you to send troops too.",
+  "help.tip.ally_gift.title": "Gifts That Raise Acceptance",
+  "help.tip.ally_gift.1": "When you ask an ally for troops, you may attach one gift before sending the request, up to one per request.",
+  "help.tip.ally_gift.2": "A gift that suits their tastes raises the chance they say yes, but only by a limited amount, and it never guarantees an answer.",
+  "help.tip.ally_gift.3": "A refused gift is returned, and only an accepted one is kept; the same gift cannot go to the same ally twice in one battle.",
+  "help.tip.intel.title": "Buying Intelligence",
+  "help.tip.intel.1": "If you want to know what a lord will do next season, you can spend silver to have scouts look into it.",
+  "help.tip.intel.2": "The more you pay, the more reliable the report: a cheap rumor gives only the general direction, a mid-priced scout reports the kinds of moves, and the costliest spy reveals targets and timing.",
+  "help.tip.intel.3": "Scouts sometimes fail, and a shaky report will say it is uncertain, so decide how much silver to spend before you buy."
 }
