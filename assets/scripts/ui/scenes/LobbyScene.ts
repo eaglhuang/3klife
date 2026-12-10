@@ -2011,6 +2011,7 @@ export class LobbyScene extends Component {
             // 結業後用剩餘學識點買戰法（PROG-2-11575）：候選取自檔位表（奧義、已學會由控制器擋），授予走 skill.grant
             shop: {
                 candidates: () => Object.entries(ACADEMY_TACTIC_TIER_TABLE.tiers).map(([id, tier]) => ({ id, tier, hintLevel: 0 })),
+                saveLedger: async (generalId, ledger) => { await services().session.saveGraduateKnowledgeLedger(generalId, ledger); },
                 grantTactic: async (generalId, tacticId) => !isApiFail(await services().api.cmd('skill.grant', {
                     holder: { kind: 'general', id: generalId }, skillIds: [tacticId], source: 'academy',
                 }, { idemKey: `skill.grant:academy-buy:${generalId}:${tacticId}` })),

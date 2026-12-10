@@ -8,6 +8,11 @@ import type { MentorHoldingsButtonBinding } from '../assets/scripts/ui/core/Ment
 import type { AcademyGraduationResult } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import zhTW from '../assets/resources/i18n/zh-TW.json';
+import zhCN from '../assets/resources/i18n/zh-CN.json';
+import en from '../assets/resources/i18n/en.json';
+import ja from '../assets/resources/i18n/ja.json';
+import { ACADEMY_GRADUATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademyGraduationView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
 import { createKnowledgeLedger, earnKnowledge, type AcademyKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { previewSeasonBuyFromSnapshot } from '../assets/scripts/core/systems/nurture/AcademySkillBuyEntry';
@@ -221,6 +226,29 @@ export function createAcademyGraduationUiSuite(): TestSuite {
         await ctrl.show('k', snap);
         assert.isTrue(texts.academyGradCeremony.split('\n').length >= 4, '祈禱、評級、師恩、因子四段');
         assert.isTrue(texts.academyGradCeremony.includes(settled.rating.grade));
+    });
+
+    suite.test('買戰法：名冊已存帳本時優先採用（重進畫面不回彈）', async () => {
+        const { host, texts } = fakeHost();
+        const ctrl = new AcademyGraduationController({
+            mountHost: async () => host,
+            graduate: async () => resultOf({ general: { id: 'g1', name: '小曹', academyKnowledgeLedger: ledgerOf(7) } as unknown as GeneralConfig }),
+            view: () => ({}),
+            toast: () => undefined,
+            shop: { candidates: () => CANDIDATES, grantTactic: async () => true },
+        });
+        await ctrl.mount();
+        await ctrl.show('g1', shopSnapshot(100));
+        assert.isTrue(texts.academyGradShopBalance.includes('7'));
+        assert.isFalse(texts.academyGradShopBalance.includes('100'));
+    });
+
+    suite.test('四語系：結業買戰法與結算文案鍵齊全', () => {
+        const keys = Object.keys(ACADEMY_GRADUATION_FALLBACK_ZH_TW);
+        for (const [name, table] of [['zh-TW', zhTW], ['zh-CN', zhCN], ['en', en], ['ja', ja]] as const) {
+            const missing = keys.filter((k) => !(k in (table as Record<string, unknown>)));
+            assert.equals('', missing.join(','), name + ' 缺鍵');
+        }
     });
 
     return suite;

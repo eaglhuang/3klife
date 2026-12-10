@@ -62,6 +62,19 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals('TRT_OLD,TRT_GANGYI_GUOGAN', (g.learnedTraits ?? []).join(','));
     });
 
+    suite.test('結業後買戰法剩下的學識點寫進名冊並存檔，讀檔還在（PROG-2-11575）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const first = makeSession(adapter);
+        await first.graduateFromAcademy('child-a', snapshot());
+        const ledger = { balance: 37, earned: 80, spent: 43, entries: [] };
+        assert.isTrue(await first.saveGraduateKnowledgeLedger('child-a', ledger));
+        assert.isFalse(await first.saveGraduateKnowledgeLedger('nobody', ledger));
+        const second = makeSession(new MemoryStorageAdapter());
+        second.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await second.load());
+        assert.equals(37, second.roster.find((x) => x.id === 'child-a')!.academyKnowledgeLedger?.balance);
+    });
+
     suite.test('查無武將回傳 null；未結業拋錯且名冊不變', async () => {
         const session = makeSession(new MemoryStorageAdapter());
         assert.equals(null, await session.graduateFromAcademy('nobody', snapshot()));

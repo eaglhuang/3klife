@@ -89,6 +89,7 @@ import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/Pl
 import { SeededRandom, LEGACY_RANDOM_SEED } from '../systems/SeededRandom';
 import { applyAcademyGraduation } from '../systems/nurture/AcademyGraduation';
 import { settleAcademyGraduation } from '../systems/nurture/AcademyGraduationSettle';
+import type { AcademyKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
 import { buildGraduationSettleInput, usesGraduationSettle, type AcademyGraduationWireResult } from '../systems/nurture/AcademyGraduationWire';
 import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
@@ -1836,6 +1837,14 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         return result;
+    }
+
+    /** 結業後買戰法剩下的學識點寫進名冊並存檔（PROG-2-11575）；查無武將回 false */
+    public async saveGraduateKnowledgeLedger(generalId: string, ledger: AcademyKnowledgeLedger): Promise<boolean> {
+        if (!this._roster.getAll().some((g) => g.id === generalId)) return false;
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? { ...g, academyKnowledgeLedger: ledger } : g)));
+        if (this._autoSave && this._save) await this.save();
+        return true;
     }
 
     /** 家族成員登記表（PROG-2-9441 F1）：隨存檔欄位 familyState 保存；寫入一律走共通 API，玩法與 UI 不直接碰 */
