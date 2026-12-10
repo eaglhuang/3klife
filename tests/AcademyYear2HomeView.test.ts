@@ -10,8 +10,8 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyYear2HomeView';
 import { academyGradeOf, academyRatingScore } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
-import { startSummerCamp } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
-import { AcademyId, type AcademyStateSnapshot, type AcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { recordSummerCampTurn, startSummerCamp, summerCampRules, summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
+import { ACADEMY_MIDTERM_TURN, ACADEMY_YEAR_TURNS, AcademyId, type AcademyStateSnapshot, type AcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { AcademyGoddessPrayerResult } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
 import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
@@ -125,6 +125,54 @@ export function createAcademyYear2HomeViewSuite(): TestSuite {
         assert.equals('C', view.grade.grade);
         assert.equals('B', view.grade.nextGrade as string);
         assert.isTrue((view.grade.scoreToNext as number) > 0);
+    });
+
+    suite.test('夏訓起點由 JSON startTurn 讀取（預設 19），常數與 JSON 一致', () => {
+        assert.equals(19, summerCampStartTurn());
+        assert.equals(summerCampStartTurn(), ACADEMY_SUMMER_CAMP_TURN);
+        assert.equals(19, summerCampRules().startTurn);
+    });
+
+    suite.test('夏訓起點與期中（第 18 回合）、學年末祈禱回合不同回合，且四回合連練不跨到第 18 或第 36 回合', () => {
+        const start = summerCampStartTurn();
+        const turns = summerCampRules().turns;
+        assert.isTrue(start !== ACADEMY_MIDTERM_TURN);
+        assert.isTrue(start !== ACADEMY_YEAR_TURNS);
+        assert.isTrue(start !== ACADEMY_YEAR_TURNS * 2);
+        for (let t = start; t < start + turns; t++) {
+            assert.isTrue(t !== ACADEMY_MIDTERM_TURN && t !== ACADEMY_YEAR_TURNS && t !== ACADEMY_YEAR_TURNS * 2, `連練回合 ${t} 撞到期中或祈禱`);
+        }
+    });
+
+    suite.test('夏訓紅燈：第 18 回合尚未開放，第 19 回合開放可開始', () => {
+        const t18 = buildAcademyYear2HomeViewModel(atTurn(18, 100));
+        assert.equals('notYet', t18.summer.state);
+        assert.equals(1, t18.summer.turnsUntil);
+        assert.isFalse(t18.summer.enabled);
+        const t19 = buildAcademyYear2HomeViewModel(atTurn(19, 100));
+        assert.equals('available', t19.summer.state);
+        assert.isTrue(t19.summer.enabled);
+    });
+
+    suite.test('夏訓紅燈：第 22 回合仍在夏訓中（連練第 4 回合），第 23 回合夏訓已結束、回到一般訓練（不顯示進行中）', () => {
+        const turns = summerCampRules().turns;
+        const s22 = atTurn(22, 100);
+        s22.summerCamp = startSummerCamp('WEN');
+        for (let i = 0; i < turns - 1; i++) s22.summerCamp = recordSummerCampTurn(s22.summerCamp);
+        assert.equals(turns - 1, s22.summerCamp.turnsDone);
+        assert.equals('active', buildAcademyYear2HomeViewModel(s22).summer.state);
+
+        const s23 = atTurn(23, 100);
+        s23.summerCamp = recordSummerCampTurn(s22.summerCamp);
+        assert.equals(turns, s23.summerCamp.turnsDone);
+        const v23 = buildAcademyYear2HomeViewModel(s23);
+        assert.equals('closed', v23.summer.state);
+        assert.isFalse(v23.summer.enabled);
+    });
+
+    suite.test('夏訓紅燈：第 19 回合尚未開始夏訓時為 available，而非 active', () => {
+        const t19 = buildAcademyYear2HomeViewModel(atTurn(19, 100));
+        assert.notEquals('active', t19.summer.state);
     });
 
     suite.test('文案 key 在 zh-TW、zh-CN、en、ja 四語系都有值', () => {
