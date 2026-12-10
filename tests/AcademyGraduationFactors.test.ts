@@ -163,5 +163,20 @@ export function createAcademyGraduationFactorsSuite(): TestSuite {
         assert.equals(1, out.aptitudeBoosts?.length ?? 0);
     });
 
+    suite.test('空因子清單的重入：武將已寫回結算旗標後再結算，適性加成不得重複加', () => {
+        const child = { id: 'child-grad-reentry', name: '少主', troopAptitude: { CAVALRY: 'C' }, learnedTactics: [] } as unknown as GeneralConfig;
+        const pre = {
+            graduated: true, childId: 'child-grad-reentry',
+            stats: { str: 100, lea: 100, int: 100, pol: 100, cha: 100 },
+            learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
+            pendingAptitudeBoosts: ['troop:CAVALRY'],
+        } as unknown as AcademyStateSnapshot;
+        const first = applyAcademyGraduation(child, pre);
+        const finalSnap = { ...pre, graduatedFactors: [] } as unknown as AcademyStateSnapshot;
+        const second = applyAcademyGraduation(first.general, finalSnap);
+        assert.equals('B', (second.general as unknown as { troopAptitude: Record<string, string> }).troopAptitude.CAVALRY);
+        assert.equals(JSON.stringify(first.general), JSON.stringify(second.general));
+    });
+
     return suite;
 }
