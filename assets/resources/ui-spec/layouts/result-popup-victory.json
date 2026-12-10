@@ -869,11 +869,11 @@
                                 "name": "LootIcon0",
                                 "id": "lootIcon0",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -915,11 +915,11 @@
                                 "name": "LootIcon1",
                                 "id": "lootIcon1",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -961,11 +961,11 @@
                                 "name": "LootIcon2",
                                 "id": "lootIcon2",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -1007,11 +1007,11 @@
                                 "name": "LootIcon3",
                                 "id": "lootIcon3",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -1053,11 +1053,11 @@
                                 "name": "LootIcon4",
                                 "id": "lootIcon4",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -1099,11 +1099,11 @@
                                 "name": "LootIcon5",
                                 "id": "lootIcon5",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -1145,11 +1145,11 @@
                                 "name": "LootIcon6",
                                 "id": "lootIcon6",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {
@@ -1191,11 +1191,11 @@
                                 "name": "LootIcon7",
                                 "id": "lootIcon7",
                                 "width": "100%",
-                                "height": 64,
+                                "height": 50,
                                 "styleSlot": "result.label.lootIcon",
                                 "widget": {
                                   "hCenter": true,
-                                  "vCenter": -4
+                                  "vCenter": 0
                                 }
                               },
                               {

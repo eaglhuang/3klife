@@ -292,8 +292,8 @@
     },
     "result.label.lootIcon": {
       "kind": "label-style",
-      "fontSize": 64,
-      "lineHeight": 72,
+      "fontSize": 44,
+      "lineHeight": 50,
       "color": "#E8BE60",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
