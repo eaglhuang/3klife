@@ -615,8 +615,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const host = this._interruptHost;
         if (!host) return;
         const snap = this._snapshot();
-        // 季事件、校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主，否則彈窗會顯示空白並誤送第一個選項
-        const sessionEvent = snap?.pendingInterrupt === 'SEASON_EVENT' || snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
+        const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT';
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;

@@ -20,7 +20,7 @@ import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/Aca
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
 import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
-import type { AcademyLegacySupport, AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -539,7 +539,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.resolveInterrupt();
         const history = h.port.record!.committed.ancestralInheritHistory ?? [];
         assert.equals(1, history.length);
-        assert.equals(12, history[0].turn);
+        assert.equals(ACADEMY_MIDTERM_TURN, history[0].turn);
         assert.equals(1, h.draws.length);
     });
 
