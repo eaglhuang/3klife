@@ -315,6 +315,9 @@ import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } 
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
 import { DestinyShopController } from '../core/DestinyShopController';
+import { ComboRosterPanel } from '../components/ComboRosterPanel';
+import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
+import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
 import { LEAD_BUSY_NOTICE_KEY, SortieSetupController, type SortieDeckCardInfo, type SortieRole } from '../core/SortieSetupController';
 import { parsePreBattleWeights, type PreBattleWeights } from '../../core/systems/PreBattleRecommend';
 import type { PowDecision } from '../../core/systems/PrisonerOfWar';
@@ -806,6 +809,7 @@ export class LobbyScene extends Component {
     private _destinyShop: DestinyShopController | null = null;
     private _sortieHost: UIScreenPreviewHost | null = null;
     private _sortie: SortieSetupController | null = null;
+    private _comboRoster: ComboRosterPanel | null = null;
     private _deckSelect: DeckSelectController<UIScreenPreviewHost> | null = null;
     private _leadSelect: LeadSelectController<UIScreenPreviewHost> | null = null;
     private readonly _sessionEventUnsubscribers: Array<() => void> = [];
@@ -7784,6 +7788,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnApplyPreset', handler: () => { sortie.applyPreset(); this._refreshSortieSetup(); } },
             { buttonId: 'btnToggleSceneGambit', handler: () => { void sortie.toggleSceneGambit().then(() => { this._refreshSortieSetup(); }); } },
         ]);
+        await this._mountComboRoster(sortie);
         const refresh = (): void => { this._refreshSortieSetup(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(
@@ -7859,6 +7864,7 @@ export class LobbyScene extends Component {
     }
 
     private _closeSortieSetup(): void {
+        this._comboRoster?.close();
         if (this._sortieHost) {
             this._sortieHost.node.active = false;
         }
@@ -7873,6 +7879,32 @@ export class LobbyScene extends Component {
             return;
         }
         applyFlowView(binder, this._sortie.getView());
+        this._comboRoster?.refresh();
+    }
+
+    /** 編成卡上的「合攻組合」入口與名單（PROG-2-11201） */
+    private async _mountComboRoster(sortie: SortieSetupController): Promise<void> {
+        if (!services().historicalPairTable()) await services().loadHistoricalPairs();
+        const card = this._sortieHost?.binder?.getNode('sortieCard');
+        if (!card) return;
+        this._comboRoster = ComboRosterPanel.mount(card, {
+            entries: () => {
+                const session = services().session;
+                const held = session.tallyCards;
+                return listCombos({
+                    commanderId: sortie.commander()?.id ?? null,
+                    handSources: comboHandSources(session.deck, held),
+                    pairs: services().historicalPairTable(),
+                    dynamic: session.dynamicRelations.snapshot(),
+                    ultimates: COMBO_ULTIMATE_PAIRS,
+                    deployableIds: new Set(session.getDeployableGenerals().map((g) => g.id)),
+                    held,
+                });
+            },
+            t: (key: string, ...args: string[]) => services().i18n.t(key, ...args),
+            nameOf: (id) => this._generals.find((g) => g.id === id)?.name ?? id,
+            multiplier: COMBO_ULTIMATE_MULTIPLIER,
+        });
     }
 
     private _refreshLeadSelect(): void {
