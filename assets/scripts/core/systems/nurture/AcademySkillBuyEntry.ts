@@ -9,8 +9,12 @@
  */
 import seasonBuyJson from '../../../../resources/data/academy-season-buy.json';
 import { ACADEMY_TACTIC_SLOTS, type AcademyStatKey } from './AcademyTypes';
-import { applySeasonDiscount } from './AcademyGraduationPurchase';
-import { purchaseTacticFromKnowledge } from './AcademyGraduationPurchase';
+import {
+    ACADEMY_TACTIC_TIER_TABLE,
+    applySeasonDiscount,
+    purchaseTacticFromKnowledge,
+    type TacticPurchaseFailReason,
+} from './AcademyGraduationPurchase';
 import {
     readSnapshotKnowledgeLedger,
     type AcademyKnowledgeLedger,
@@ -72,6 +76,14 @@ export interface SeasonBuySnapshot {
     readonly knowledgeLedger?: unknown;
     readonly academyPoints?: unknown;
     readonly academyPointsMigrated?: boolean;
+    /** 已學會的戰法 id 清單（存檔的 learnedTactics）；已學會者不可重買。 */
+    readonly learnedTactics?: unknown;
+}
+
+/** 讀出快照中已學會的戰法 id；非陣列或非字串項目一律忽略。 */
+function learnedIdsOfSnapshot(snapshot: SeasonBuySnapshot): ReadonlySet<string> {
+    const raw = snapshot.learnedTactics;
+    return new Set(Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []);
 }
 
 /** 以統一帳本算出的一列：price 已含主修季折扣，previewPrice 與 price 相同（預覽價＝實扣價）。 */
@@ -98,7 +110,16 @@ export function previewSeasonBuyFromSnapshot(
     input: Omit<SeasonEndInput, 'ledger'>,
 ): SnapshotSeasonBuyRow[] {
     const candidates = input.candidates.map((c) => candidateWithDiscount(c, mainStat, tacticStatOf));
-    const vm = buildSeasonEndViewModel({ ...input, candidates, ledger: readSnapshotKnowledgeLedger(snapshot) });
+    // 奧義（靜態表聯集呼叫端名單）與已學會（快照 learnedTactics）一律標不可買，預覽與實扣一致。
+    const secretIds = [...ACADEMY_TACTIC_TIER_TABLE.secretTacticIds, ...input.secretIds];
+    const learnedIds = [...learnedIdsOfSnapshot(snapshot), ...(input.learnedIds ?? [])];
+    const vm = buildSeasonEndViewModel({
+        ...input,
+        candidates,
+        secretIds,
+        learnedIds,
+        ledger: readSnapshotKnowledgeLedger(snapshot),
+    });
     return vm.rows.map((row, i) => ({
         ...row,
         seasonDiscountPct: candidates[i].seasonDiscountPct ?? 0,
@@ -109,7 +130,7 @@ export function previewSeasonBuyFromSnapshot(
 
 export type SeasonBuyPurchaseResult =
     | { ok: true; price: number; knowledgeLedger: AcademyKnowledgeLedger; academyPointsMigrated: true }
-    | { ok: false; price: number; knowledgeLedger: AcademyKnowledgeLedger; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };
+    | { ok: false; price: number; knowledgeLedger: AcademyKnowledgeLedger; reason: TacticPurchaseFailReason };
 
 /**
  * 季末實際買一個戰法：餘額檢查與扣點走統一帳本（spendKnowledge），季折扣與預覽共用 applySeasonDiscount。
@@ -125,6 +146,7 @@ export function buySeasonTacticFromSnapshot(
     const ledger = readSnapshotKnowledgeLedger(snapshot);
     const result = purchaseTacticFromKnowledge(ledger, candidate.id, candidate.tier, {
         ...options,
+        learnedIds: learnedIdsOfSnapshot(snapshot),
         hintLevel: candidate.hintLevel ?? 0,
         seasonDiscountPct: seasonMainStatDiscountPct(tacticStatOf(candidate.id), mainStat),
     });

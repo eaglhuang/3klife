@@ -63,7 +63,7 @@ tilt = 0.5*(relationToPlayer - relationToEnemy)/100
 pHelpPlayer = clamp(0.5 + tilt, 0.1, 0.9)    // 暫定
 ```
 
-- 擲骰（同 §5.6 種子）：幫玩家 → 照常走 §5.1 機率（再 +0.10 義氣加成）；幫敵方 → 拒絕並可能「回信勸和」，玩家邦交 −0（不扣）；兩邊都不幫 → `neutral_stance` 拒絕。
+- 擲骰（同 §5.6 種子）：幫玩家 → 照常走 §5.1 機率（再 +0.10 義氣加成）；幫敵方 → 拒絕並可能「回信勸和」（盟友選了敵方，玩家邦交依下方 −5 扣）；兩邊都不幫 → `neutral_stance` 拒絕。
 - 對話兩段：先「盟友為難」獨白（依個性），再「決定」台詞（§8 `dilemma.*`）。
 - 盟友選了敵方：與玩家邦交 −5（暫定，重信者 −8，因為「背盟」更傷）。
 
@@ -107,7 +107,7 @@ pHelpPlayer = clamp(0.5 + tilt, 0.1, 0.9)    // 暫定
 
 ### 5.6 亂數
 
-`rollAidResponse` 用獨立種子：`hash(battleId, nationId, inviteSeq)`，不消耗局內亂數流（作法同 `recruitRandom`），不影響既有擲骰結果。
+`rollAidResponse` 用獨立種子：`hash(battleId, nationId)`，與 §4.3 同一種子（12/10 PM 裁決，已刪 inviteSeq），不消耗局內亂數流（作法同 `recruitRandom`），不影響既有擲骰結果。
 
 ### 5.7 「盟友自己正在打仗」判定
 
