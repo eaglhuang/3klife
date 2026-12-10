@@ -173,7 +173,7 @@ export function createDialogueContextBuilderSuite(): TestSuite {
 
     suite.test('規則檔與中台情境登錄一致：互動類型、場景合法，覆寫與反應用到的情境都已登錄', () => {
         const ctxKeys = Object.keys(RULES.contexts);
-        assert.equals(52, ctxKeys.length);
+        assert.equals(117, ctxKeys.length); // 52 個原有情境＋65 個學府情境（48＋外出相遇 8＋節點 9）
         // 任務派出／返回三個觸發點（PROG-2-9966）：都已登錄，且不掛 actionContexts（不然友誼事件會多彈一次台詞）
         for (const k of ['mission-dispatch', 'mission-return', 'mission-return-bad']) {
             assert.isTrue(!!RULES.contexts[k], `${k} 未登錄`);
@@ -187,6 +187,30 @@ export function createDialogueContextBuilderSuite(): TestSuite {
         for (const row of RULES.contextOverrides) for (const k of row.contexts) assert.isTrue(!!RULES.contexts[k], `覆寫情境 ${k} 未登錄`);
         for (const k of Object.values(RULES.actionContexts)) assert.isTrue(!!RULES.contexts[k], `反應情境 ${k} 未登錄`);
         for (const k of RULES.jealousy.contexts) assert.isTrue(!!RULES.contexts[k], `吃醋情境 ${k} 未登錄`);
+    });
+
+    suite.test('學府 65 情境併入後：原有 52 情境與 20 列覆寫逐字不變，學府情境心情釘死', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const crypto = require('crypto') as typeof import('crypto');
+        const root = path.resolve(__dirname, '..', 'assets', 'resources', 'data');
+        const raw = JSON.parse(fs.readFileSync(path.join(root, 'dialogue-mood-rules.json'), 'utf-8')) as { contexts: Record<string, unknown>; contextOverrides: unknown[] };
+        const orig = Object.fromEntries(Object.entries(raw.contexts).slice(0, 52));
+        const digest = crypto.createHash('sha256').update(JSON.stringify(orig) + '|' + JSON.stringify(raw.contextOverrides.slice(0, 20))).digest('hex').slice(0, 16);
+        assert.equals('91bbe6abc26d6b20', digest);
+        const catalog = JSON.parse(fs.readFileSync(path.join(root, 'academy-lines', 'academy-line-contexts.json'), 'utf-8')) as { contexts: Array<{ contextKey: string; mood: DialogueMood; interactionType: string; scene: string }> };
+        assert.equals(65, catalog.contexts.length);
+        const minds: MindMoodName[] = ['EAGER', 'HIGH', 'NORMAL', 'LOW'];
+        for (const c of catalog.contexts) {
+            const def = RULES.contexts[c.contextKey];
+            assert.isTrue(!!def, `${c.contextKey} 未登錄`);
+            assert.equals(c.interactionType, def.interactionType);
+            assert.equals(c.scene, def.scenes[0]);
+            for (const m of minds) for (const b of [0, 2, 4]) assert.equals(c.mood, moodFor(m, b, c.contextKey));
+        }
     });
 
     suite.test('事件記錄：窗內取最新、窗外忽略、對象分開記', () => {

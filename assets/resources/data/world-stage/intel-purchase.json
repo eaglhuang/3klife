@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "$note": "情報購買檔位（PROG-2-11359）。cost＝銀兩；accuracy＝準確度（0～1）；detail＝能看到的內容：direction 只看大概方向、kinds 看行動種類、targets 看對象與時機。準確度不足時會有固定的「說不準」結果（同季同國同檔每次結果相同）。價格與準確度為暫定值，待數值企劃確認。",
+  "currency": "silver",
+  "tiers": [
+    { "id": "rumor", "cost": 50, "accuracy": 0.6, "detail": "direction", "nameKey": "intel.tier.rumor" },
+    { "id": "scout", "cost": 150, "accuracy": 0.85, "detail": "kinds", "nameKey": "intel.tier.scout" },
+    { "id": "spy", "cost": 400, "accuracy": 1, "detail": "targets", "nameKey": "intel.tier.spy" }
+  ]
+}

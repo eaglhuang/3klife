@@ -13,6 +13,8 @@ import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
 import { battleTr } from "./BattleTr";
+import { troopLabelKey, troopFallbackName } from "../shared/TroopLabel";
+import { battleGeneralDisplayName } from "../shared/BattleLogLabel";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import {
   _decorator,
@@ -69,13 +71,14 @@ import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, depl
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale, isBattlePaused } from "../../core/systems/BattleTimeScale";
 import { BattleScheduler } from "../shared/BattleScheduler";
+import { CancellableDelayGroup } from "../shared/CancellableDelay";
 import { EnemyFocusFx, type LaneArrow } from './EnemyFocusFx';
 import { ENEMY_FOCUS, type FocusMark } from '../shared/EnemyReadability';
 import { MoveDustEmitter } from "./MoveDustEmitter";
 import { WeatherFxLayer } from "./WeatherFxLayer";
 import { TacticVfxPlayer } from "./TacticVfxPlayer";
 import { STATUS_PERSIST_VFX, pickPersistKind, selectLoopUnits, type LoopCandidate } from "../shared/StatusPersistVfx";
-import type { TacticVfxGroup } from "../shared/TacticVfxGroups";
+import { clearPendingTacticHit, type TacticVfxGroup } from "../shared/TacticVfxGroups";
 import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
@@ -84,12 +87,13 @@ import { DENSE_SQUAD_TUNING, generalSpineConfig, resolveRidingTier, setMountedLi
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
-import { applyJuicePrefs, attackEaseFor, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, valueScalePunchTargets, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
+import { hitPushPx, hitShakeAmplitude } from "../shared/ReduceMotionGate";
 import { BATTLE_VISUAL_TIMING, buildHitShakeSteps, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
@@ -107,19 +111,20 @@ import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
-import { nameplateShown } from "../shared/NameplateVisibility";
+import { keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
 import type { TileBuffBadge, TileBuffSpawnCell } from "../shared/TileBuffBadge";
 import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, BadgeAvoidSolver, badgeRectFromExtent, easePlateOffset, generalBodyRect, unionExtent, type LabelRect, type LocalExtent, type StackBadgeEntry } from "../shared/GeneralPlateAvoidance";
-import { buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
+import { STATUS_ICON_DEFS, buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
 import { services } from "../../core/managers/ServiceLoader";
 import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } from "../../core/systems/FloatTextStyle";
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
 import { DEFEAT_VFX, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
 import { DeployMoveGate } from "../shared/DeployMoveGate";
+import { KeyedMaterialCache, OwnedMaterialSet } from "./UnitMaterialCache";
 import {
   DEFAULT_ENEMY_HERO_ASSET_ID,
   DEFAULT_PLAYER_HERO_ASSET_ID,
@@ -131,6 +136,8 @@ import {
   GENERAL_SUBFACTION_MAP,
   getTroopSubFactionPrefabPath,
 } from "../../core/config/UnitAssetCatalog";
+import { SkillPreviewBadges } from './SkillPreviewBadges';
+import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 
 const { ccclass, property } = _decorator;
 interface UnitView {
@@ -225,6 +232,8 @@ interface BadgeView {
 }
 
 /** PROG-2-9715：主將出陣從待命點衝到出陣格的秒數（約一格半距離，比小兵前進稍快，表現「衝出去」） */
+/** 受擊數字時單位脹縮 tween 的標籤，供 stopAllByTag 只停這一類、不影響移動等其他 tween。 */
+const VALUE_PUNCH_TAG = 9101;
 const GENERAL_DASH_SEC = 0.55;
 /** 出兵演出閘門的逾時保底（毫秒）：模型載入太久也不能讓移動永遠排隊（PROG-2-10674） */
 const DEPLOY_GATE_MAX_WAIT_MS = 1500;
@@ -334,12 +343,23 @@ export class UnitRenderer extends Component {
   private raftMaterial: Material | null = null;
   /** 陣營環材質（每陣營一顆，開 GPU instancing：全場同陣營的環合成 1 個 draw call，PROG-2-10338） */
   private readonly factionRingMaterials = new Map<Faction, Material>();
+  /** 腳下圓形影子材質：士兵影子與通用影子參數相同，全體共用一顆（PROG-2-11276） */
+  private readonly blobShadowMaterials = new KeyedMaterialCache<'blob', Material>(() => this.createBlobShadowMaterial());
+  /** 武將 heroine-toon 材質為本類自建，覆蓋或移除時釋放；原始資產材質不碰（PROG-2-11276） */
+  private readonly ownedToonMaterials = new OwnedMaterialSet<Material>();
   private atkLossPool: BuffGainEffectPool | null = null;
   private hpLossPool:  BuffGainEffectPool | null = null;
   private readonly unitViews = new Map<string, UnitView>();
   private readonly movingUnits = new Set<string>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
   private readonly scheduler = new BattleScheduler(() => isBattlePaused());
+  /** 受擊數字脹縮的基準縮放（每個單位節點一份）；脹縮完整跑完後清除，被中斷時保留以免漂移。 */
+  private readonly valuePunchBaseScale = new WeakMap<Node, Vec3>();
+  /** 演出 await 延時（PROG-2-11317）：元件銷毀（換場／再戰）時全數取消，避免舊場景續跑 */
+  private readonly delays = new CancellableDelayGroup({
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+  });
   /** 出兵演出閘門（PROG-2-10674）：演出未完成前節點釘在出兵格，移動演出排隊 */
   private readonly deployGate = new DeployMoveGate(
     (fn, ms) => setTimeout(fn, ms),
@@ -357,6 +377,7 @@ export class UnitRenderer extends Component {
   private readonly generalDashes = new Map<string, { from: { x: number; y: number }; t: number; wait: number }>();
   private readonly dyingUnits = new Set<string>();
   private readonly uiProjectionBuffer = new Vec3();
+  private readonly skillPreviewBadges = new SkillPreviewBadges();
   private readonly screenProjectionBuffer = new Vec3();
   // lateUpdate 每幀重用的 Vec3 暫存，避免動態分配（對照 Unity: 快取 Vector3 工具變數）
   private readonly labelWorldPosBuf = new Vec3();
@@ -1015,7 +1036,8 @@ export class UnitRenderer extends Component {
       const ease = attackEaseFor();
       const isArcher = troopType === TroopType.Archer;
       const isCavalry = troopType === TroopType.Cavalry;
-      if (ease && !isArcher && !isCavalry) this.spineUnits.lunge(attackerId, ease);
+      // PROG-2-11432：弓兵、騎兵補上出手前搖（純位移）；減少動態時不播
+      if (ease && shouldPlayAttackLunge(isArcher || isCavalry, loadReduceMotionPref())) this.spineUnits.lunge(attackerId, ease);
       if (isArcher) return;
       // overlayPoint 回傳的是共用緩衝，第二次呼叫會蓋掉第一次，所以先把數字取出來
       const a = this.overlayPoint(attackerNode.worldPosition);
@@ -1167,7 +1189,7 @@ export class UnitRenderer extends Component {
     const cellWorld = this.boardRenderer?.cellSize ?? 1;
     const amplitudeWorld = cellWorld * BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio;
     const ws = view.worldNode.worldScale.x || 1;
-    const amplitude = amplitudeWorld / ws;
+    const amplitude = hitShakeAmplitude(amplitudeWorld / ws, loadReduceMotionPref());
     [view.formationRoot, view.bodyNode].forEach(node => { if (node?.isValid && node.activeInHierarchy) this.shakeLocalNode(node, amplitude); });
   }
 
@@ -1387,10 +1409,17 @@ export class UnitRenderer extends Component {
             }
           });
         } else {
-          const originalScale = currentView.worldNode.scale.clone();
-          tween(currentView.worldNode)
-            .to(BATTLE_VISUAL_TIMING.unitValueScaleInSec, { scale: new Vec3(originalScale.x * 1.15, originalScale.y * 0.9, originalScale.z * 1.15) })
-            .to(BATTLE_VISUAL_TIMING.unitValueScaleOutSec, { scale: originalScale })
+          // 基準縮放只在沒有進行中的脹縮時記一次；連續受擊時 tween 未跑完，不能讀到放大中的值當基準（否則越打越大）
+          const node = currentView.worldNode;
+          if (!this.valuePunchBaseScale.has(node)) this.valuePunchBaseScale.set(node, node.scale.clone());
+          const base = this.valuePunchBaseScale.get(node)!;
+          const punch = valueScalePunchTargets(base);
+          Tween.stopAllByTag(VALUE_PUNCH_TAG, node);
+          tween(node)
+            .tag(VALUE_PUNCH_TAG)
+            .to(BATTLE_VISUAL_TIMING.unitValueScaleInSec, { scale: new Vec3(punch.inScale.x, punch.inScale.y, punch.inScale.z) })
+            .to(BATTLE_VISUAL_TIMING.unitValueScaleOutSec, { scale: new Vec3(punch.outScale.x, punch.outScale.y, punch.outScale.z) })
+            .call(() => this.valuePunchBaseScale.delete(node))
             .start();
         }
       }
@@ -1441,9 +1470,7 @@ export class UnitRenderer extends Component {
   }
 
   private waitMs(ms: number): Promise<void> {
-    return new Promise((resolve) => {
-      setTimeout(resolve, ms);
-    });
+    return this.delays.wait(ms);
   }
 
   private toUiPosition(worldPos: Vec3): Vec3 {
@@ -2005,7 +2032,9 @@ export class UnitRenderer extends Component {
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
     view.hpLabel.string = `${Math.max(0, general.currentHp)}`;
-    if (view.nameLabel && view.nameLabel.string !== general.name) view.nameLabel.string = general.name;
+    // 名牌走武將名多語（life.find.name.<id>）；未收錄者退回原名
+    const generalShownName = battleGeneralDisplayName(general.id, general.name, battleTr);
+    if (view.nameLabel && view.nameLabel.string !== generalShownName) view.nameLabel.string = generalShownName;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
     view.labelOpacity.opacity = 255;
     const label = this.projectClampedGeneralLabel(view);
@@ -2310,7 +2339,29 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); }
+  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.generalStandees.clear(); this.silhouettes.clear(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+
+  /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
+  private releaseOwnedMaterials(): void {
+    this.blobShadowMaterials.disposeAll();
+    this.factionRingMaterials.forEach(mat => mat.destroy());
+    this.factionRingMaterials.clear();
+    this.raftMaterial?.destroy();
+    this.raftMaterial = null;
+    this.ownedToonMaterials.releaseAll();
+  }
+
+  /** 腳下圓形影子材質（builtin-unlit 半透明黑）。士兵影子與通用影子共用此參數。 */
+  private createBlobShadowMaterial(): Material {
+    const mat = new Material();
+    mat.initialize({
+      effectName: 'builtin-unlit',
+      technique: 1, // transparent blend
+      states: { rasterizerState: { cullMode: gfx.CullMode.NONE } },
+    });
+    mat.setProperty('mainColor', new Color(0, 0, 0, 90));
+    return mat;
+  }
 
   private createGeneralView(faction: Faction): GeneralView {
     this.ensureRoots();
@@ -2326,10 +2377,7 @@ export class UnitRenderer extends Component {
     shadowNode.setScale(new Vec3(0.28, 1.0, 0.22));
     const shadowMr = shadowNode.addComponent(MeshRenderer);
     shadowMr.mesh = this.discMesh ?? this.cubeMesh;
-    const shadowMat = new Material();
-    shadowMat.initialize({ effectName: 'builtin-unlit', technique: 1, states: { rasterizerState: { cullMode: gfx.CullMode.NONE } }});
-    shadowMat.setProperty('mainColor', new Color(0, 0, 0, 90));
-    shadowMr.setSharedMaterial(shadowMat, 0);
+    shadowMr.setSharedMaterial(this.blobShadowMaterials.get('blob'), 0);
 
     const bodyNode = new Node("Body");
     bodyNode.layer = Layers.Enum.DEFAULT;
@@ -2387,8 +2435,11 @@ export class UnitRenderer extends Component {
     services().material.releaseUnit(`General_${faction}`);
     this.spineUnits.remove(`general:${faction}`);
     this.silhouettes.remove(`general:${faction}`);
+    // 武將 toon 材質掛在 worldNode 底下，節點銷毀前先收集，節點銷毀後再釋放（PROG-2-11276）
+    const toonMats = this.collectOwnedMaterialsUnder(view.worldNode);
     view.worldNode.destroy();
     view.labelNode.destroy();
+    this.ownedToonMaterials.releaseMany(toonMats);
     this.generalViews.delete(faction);
   }
 
@@ -2745,8 +2796,9 @@ export class UnitRenderer extends Component {
 
     // 更新下排兵種名稱（小兵顯示完整對應名稱，將軍化身只顯示武將名；「將」徽章已另外標示，不加開發用括號字）
     if (view.bottomNameLabel) {
+      const avatarGeneral = this.isGeneralAvatarUnit(unit) ? this.latestState?.getGeneral(unit.faction) : undefined;
       view.bottomNameLabel.string = this.isGeneralAvatarUnit(unit)
-        ? (this.latestState?.getGeneral(unit.faction)?.name ?? unit.name)
+        ? (avatarGeneral ? battleGeneralDisplayName(avatarGeneral.id, avatarGeneral.name, battleTr) : unit.name)
         : view.formationLoading ? battleTr("battle.unit.name_loading", "{0}（模型載入中）", unit.name)
           : view.formationLoad && !view.usingTroopFormation ? battleTr("battle.unit.name_tactic_piece", "{0}（戰術棋子）", unit.name) : unit.name;
     }
@@ -2785,11 +2837,15 @@ export class UnitRenderer extends Component {
   /** 每幀依名牌規則（滿血且未瞄準則隱藏）更新名牌透明度；陣亡與倒地交給死亡流程 */
   private updatePlateVisibility(): void {
     const state = this.latestState;
+    const reduce = loadReduceMotionPref();
     this.unitViews.forEach((view, id) => {
       if (!isValid(view.labelOpacity) || this.dyingUnits.has(id)) return;
       const unit = state?.units.get(id);
       if (!unit || unit.isDead()) return;
-      this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id)));
+      // 減少動態：滿血但有減益時名牌（含狀態圖示）保底顯示，避免減益完全看不到（PROG-2-11289）
+      const hasDebuff = (view.statusKinds ?? []).some((k) => STATUS_ICON_DEFS[k].isDebuff);
+      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff);
+      this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id), keep));
     });
     this.generalViews.forEach((view, faction) => {
       if (!isValid(view.labelOpacity)) return;
@@ -2834,6 +2890,20 @@ export class UnitRenderer extends Component {
 
   /** QA 用：色光累計播放次數 */
   public debugGlowPlayCount(): number { return this.feedbackGlows?.playCount ?? 0; }
+
+  /** 高光光跡的掛點（PROG-2-11159，BattleHighlightFx 用） */
+  public highlightRoot(): Node | null { return this.uiRoot ?? null; }
+
+  public highlightFootOf(unitId: string): { x: number; y: number } | null {
+    const view = this.unitViews.get(unitId);
+    const foot = view ? this.unitGroundFoot(view) : null;
+    return foot ? { x: foot.x, y: foot.y } : null;
+  }
+
+  /** 主將腳點：在棋盤上取部隊，否則取場邊立繪 */
+  public highlightGeneralFoot(faction: Faction): { x: number; y: number } | null {
+    return this.highlightFootOf(this.generalSpineId(faction)) ?? this.generalSidelineFoot(faction);
+  }
 
   /** 毒箭上身：受擊者身上罩一團紫綠光（顏色、大小、秒數見 battle-ui-feedback.json poisonHit） */
   public playPoisonHit(unitId: string): void {
@@ -2924,6 +2994,17 @@ export class UnitRenderer extends Component {
   /** 點空格子的 buff 格說明小卡（PROG-2-10858） */
   public showTileBuffInfo(cell: { lane: number; depth: number }, lines: TileBuffInfoLines): void {
     this.tileBuffMarkers.showInfo(cell, lines);
+  }
+
+  /** 放招前傷害預覽（PROG-2-11160）：受波及單位頭上顯示預估傷害，名牌同時亮出方便對照兵力 */
+  public showSkillPreview(entries: readonly SkillPreviewEntry[]): void {
+    this.setPlateFocus(entries.map((entry) => entry.unitId));
+    this.skillPreviewBadges.show(entries, (id) => this.unitViews.get(id)?.labelNode ?? null, (key) => services().i18n.t(key));
+  }
+
+  public hideSkillPreview(): void {
+    this.setPlateFocus([]);
+    this.skillPreviewBadges.hide();
   }
 
   public hideTileBuffInfo(): void {
@@ -3502,7 +3583,8 @@ export class UnitRenderer extends Component {
       // worldNode 已經轉向前方 (+X為正前)
       // 受擊彈退就是在 local 空間往 -X 移動
       const ws = node.worldScale;
-      const localRecoil = new Vec3(-0.2 / ws.x, 0, 0);
+      // 減少動態：擊退位移歸零，但 tween 時長照走（節奏不變）
+      const localRecoil = new Vec3(-hitPushPx(0.2 / ws.x, loadReduceMotionPref()), 0, 0);
       Tween.stopAllByTarget(visual);
       tween(visual)
         .delay(BATTLE_VISUAL_TIMING.recoilStartDelaySec) // 等待攻擊方撞過來才播放受擊
@@ -3722,14 +3804,7 @@ export class UnitRenderer extends Component {
       soldierShadow.setScale(new Vec3(shadowScaleX, 0.02, shadowScaleZ));
       const shadowMr = soldierShadow.addComponent(MeshRenderer);
       shadowMr.mesh = this.discMesh ?? this.cubeMesh;
-      const shadowMat = new Material();
-      shadowMat.initialize({
-        effectName: 'builtin-unlit',
-        technique: 1, // transparent blend
-        states: { rasterizerState: { cullMode: gfx.CullMode.NONE } },
-      });
-      shadowMat.setProperty('mainColor', new Color(0, 0, 0, 90));
-      shadowMr.setSharedMaterial(shadowMat, 0);
+      shadowMr.setSharedMaterial(this.blobShadowMaterials.get('blob'), 0);
       view.formationRoot.addChild(soldierShadow);
     });
 
@@ -4001,8 +4076,10 @@ export class UnitRenderer extends Component {
       if (!sharedMaterials || sharedMaterials.length === 0) continue;
 
       sharedMaterials.forEach((sourceMaterial: Material | null, index: number) => {
-        const toonMat = this.createHeroineToonMaterial(sourceMaterial, matcap, rmOverride);
+        const toonMat = this.ownedToonMaterials.track(this.createHeroineToonMaterial(sourceMaterial, matcap, rmOverride));
         this.setRendererMaterialSafe(anyRenderer, toonMat, index);
+        // 只釋放本類自建的舊材質（第二次套用時的上一顆）；原始資產材質不會被銷毀
+        this.ownedToonMaterials.release(sourceMaterial);
       });
 
       if ('shadowCastingMode' in anyRenderer) anyRenderer.shadowCastingMode = 0;
@@ -4089,6 +4166,23 @@ export class UnitRenderer extends Component {
         }
       });
     });
+  }
+
+  /** 收集 root 底下所有 renderer 目前掛的材質（供節點銷毀後交給 ownedToonMaterials 判斷釋放）。 */
+  private collectOwnedMaterialsUnder(root: Node): Material[] {
+    const out: Material[] = [];
+    if (!root?.isValid) return out;
+    const renderers: any[] = [
+      ...root.getComponentsInChildren(MeshRenderer),
+      ...root.getComponentsInChildren(SkinnedMeshRenderer),
+    ];
+    for (const r of renderers) {
+      const mats: (Material | null)[] = Array.isArray(r.sharedMaterials) ? r.sharedMaterials : [];
+      for (const m of mats) {
+        if (m) out.push(m);
+      }
+    }
+    return out;
   }
 
   private rebindRendererToUnlit(renderer: MeshRenderer | SkinnedMeshRenderer, tint: Color = new Color(255, 255, 255, 255)): void {
@@ -4260,14 +4354,7 @@ export class UnitRenderer extends Component {
   }
 
   private toTroopName(type: TroopType): string {
-    if (type === TroopType.Cavalry) return "騎兵";
-    if (type === TroopType.Infantry) return "步兵";
-    if (type === TroopType.Shield) return "盾兵";
-    if (type === TroopType.Archer) return "弓兵";
-    if (type === TroopType.Pikeman) return "長槍兵";
-    if (type === TroopType.Engineer) return "工兵";
-    if (type === TroopType.Medic) return "醫護兵";
-    return "水軍";
+    return battleTr(troopLabelKey(type), troopFallbackName(type));
   }
 
   private playCavalryChargeAnimation(node: Node, targetWorldPos: Vec3): void {

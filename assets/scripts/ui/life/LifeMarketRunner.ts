@@ -7,30 +7,38 @@
  * 規則與數值全在 core/economy、core/dialogue 與 resources/data，本檔只組裝輸入。
  */
 import { services } from '../../core/managers/ServiceLoader';
-import { parseCityProfileFile } from '../../core/city/CityProfile';
+import { cityProfileOrFirst, parseCityProfileFile } from '../../core/city/CityProfile';
+import type { CityProfile } from '../../core/city/CityProfile';
 import { createSeededRng, parseTradeDecisionParams } from '../../core/economy/GeneralTradeDecision';
 import type { TradeGeneral, TradeGoodRef, TradeCityProfile, TradeDecisionParams } from '../../core/economy/GeneralTradeDecision';
 import { parseEconomyWalletParams } from '../../core/economy/EconomyWalletModel';
 import { runMarketTradeSlot } from '../../core/economy/MarketTradeTick';
+import { parseSeasonalPriceConfig } from '../../core/economy/SeasonalPriceDrift';
 import { createStreetPraiseState } from '../../core/dialogue/StreetPraise';
 import type { StreetPraiseData, StreetPraiseGender, StreetPraiseState } from '../../core/dialogue/StreetPraise';
-import { planStreetPraise } from '../../core/dialogue/StreetPraiseTrigger';
+import { planStreetPraise, resolvePraiseText } from '../../core/dialogue/StreetPraiseTrigger';
 import type { StreetPraiseEvent, StreetPraisePasserby } from '../../core/dialogue/StreetPraiseTrigger';
 import rawTradeParams from '../../../resources/data/general-trade-decision.provisional.json';
 import rawWallet from '../../../resources/data/economy-wallet.provisional.json';
 import rawCities from '../../../resources/data/city-profiles.provisional.json';
 import rawGoods from '../../../resources/data/market-goods-provisional.json';
 import rawPraise from '../../../resources/data/street-praise-lines.json';
+import rawDrift from '../../../resources/data/seasonal-price-drift.provisional.json';
 
 const TRADE_PARAMS: TradeDecisionParams = parseTradeDecisionParams(rawTradeParams);
 const WALLET = parseEconomyWalletParams(rawWallet);
-/** 生活圈目前所在城市：先取城市資料的第一座（之後由場景所在城市注入）。 */
-const CITY: TradeCityProfile | null = (() => {
+const DRIFT = parseSeasonalPriceConfig(rawDrift);
+const CITY_PROFILES: CityProfile[] = (() => {
     const parsed = parseCityProfileFile(rawCities);
-    if (!parsed.ok || parsed.cities.length === 0) return null;
-    const c = parsed.cities[0];
-    return { cityId: c.cityId, specialties: [...c.specialties], priceOffset: { ...c.priceOffset } };
+    return parsed.ok ? parsed.cities : [];
 })();
+
+/** 生活圈所在城市的交易資料：依玩家目前所在城市 id 取；未給或找不到時退回第一座。 */
+function tradeCityOf(cityId?: string): TradeCityProfile | null {
+    const c = cityProfileOrFirst(CITY_PROFILES, cityId);
+    if (!c) return null;
+    return { cityId: c.cityId, specialties: [...c.specialties], priceOffset: { ...c.priceOffset } };
+}
 const GOODS: TradeGoodRef[] = (rawGoods.goods as { id: string; category: string; basePrice: number }[])
     .map((g) => ({ itemId: g.id, category: g.category, basePrice: g.basePrice }));
 const PRAISE_DATA = rawPraise as unknown as StreetPraiseData;
@@ -55,23 +63,34 @@ function passersby(): StreetPraisePasserby[] {
     }));
 }
 
+/** 路人開口的文字：應景層（換季／節慶當天）優先，與 AvatarTalk 同順序；沒有才用台詞 i18n。 */
+function speechFor(speakerId: string, textKey: string): string {
+    const i18n = services().i18n;
+    const festive = services().dialogue.festiveLineSource(() => i18n.currentLocale);
+    void festive.ensureCurrent();
+    return resolvePraiseText(textKey, festive.pick(speakerId, null), (key) => i18n.t(key));
+}
+
 function praiseFor(event: StreetPraiseEvent, season: number): string | null {
     const plan = planStreetPraise(event, passersby(), praiseState, PRAISE_DATA, season, Date.now(), Math.random);
     if (!plan) return null;
     praiseState = plan.nextState;
-    return plan.text;
+    return speechFor(plan.speakerId, plan.textKey);
 }
 
 /**
  * 推進一個市場時段。actors 為場景內每位生活層武將（realId 為正式名冊 id，sceneId 為所在場景）。
- * 府庫尚未建立（null）或市場沒有武將時不動作。回傳本時段要顯示的稱讚台詞或 null。
+ * cityId 為玩家目前所在城市（未給則退回第一座）。府庫尚未建立（null）或市場沒有武將時不動作。
+ * 回傳本時段要顯示的稱讚台詞或 null。
  */
 export function runLifeMarketSlot(input: {
     season: number;
     slotSeq: number;
     actors: readonly { realId: string; sceneId: string }[];
+    cityId?: string;
 }): string | null {
-    if (!WALLET || !CITY) return null;
+    const city = tradeCityOf(input.cityId);
+    if (!WALLET || !city) return null;
     const session = services().session;
     const economy = session.economySlice;
     if (!economy) return null;
@@ -98,11 +117,12 @@ export function runLifeMarketSlot(input: {
         listings: economy.marketListings ?? [],
         records: economy.marketRecords ?? [],
         generals,
-        city: CITY,
+        city,
         goods: GOODS,
         treasuryGrain: economy.treasury.grain,
         params: TRADE_PARAMS,
         treasuryShare: WALLET.saleTreasuryShare,
+        priceDrift: { config: DRIFT, cityId: city.cityId },
         rng: createSeededRng(`market|${input.season}|${input.slotSeq}`),
     });
     if (out.report.bought + out.report.listed > 0) session.commitEconomySlice(out.economy);

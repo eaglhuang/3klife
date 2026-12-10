@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "draft-proposal",
-  "_note": "學府學識點預算表（提案，待 PM 確認；尚未接入遊戲）。依 學府培育機制拆解_賽馬娘對照.md §3、§4 P0 第 1 列、§5 裁定 1–3、6 整理；數值沿用 學府學識點預算表_草稿.json（4 季、典型玩家粗估總量 107）。",
+  "_note": "學府學識點預算表（提案，待 PM 確認；學識點賺取與師承提示已接入訓練引擎，花費尚未接入）。依 學府培育機制拆解_賽馬娘對照.md §3、§4 P0 第 1 列、§5 裁定 1–3、6 整理；數值沿用 學府學識點預算表_草稿.json（4 季、典型玩家粗估總量 107）。",
   "startingPoints": 20,
   "pointsPerTraining": {
     "STRENGTH": 1,
@@ -11,8 +11,10 @@
     "_note": "每回合訓練給學識點；智力培育給較多，與賽馬娘「智力培育給較多 SP」對應。休息不給點。"
   },
   "midtermPoints": 8,
+  "comingOfAgePoints": 8,
   "seasonEventPoints": 3,
   "graduationBonus": 30,
+  "mentorHintChancePct": 30,
   "skillTiers": {
     "_note": "技能分三檔（提案）；basePrice 為 Lv1 基礎學費。",
     "small": { "basePrice": 15 },

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../戰鬥勝利結算畫面規格書.md",
+  "indexTitle": "戰鬥勝利結算畫面規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/戰鬥勝利結算畫面規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    {"name": "shard-a", "title": "1–4 現況、版面、慶祝演出、獎勵四區（經驗、戰利品、聲望、星數）", "pattern": "^[1-4][.] "},
+    {"name": "shard-b", "title": "5–9 戰報折疊與按鈕、資料來源與 API、i18n 鍵、記憶體預算、減少動態", "pattern": "^[5-9][.] "},
+    {"name": "shard-c", "title": "10–13 驗收清單、非目標、待確認、後續實作卡清單", "pattern": "."}
+  ]
+}

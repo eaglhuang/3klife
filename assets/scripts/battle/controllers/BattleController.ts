@@ -28,9 +28,11 @@ import type { BattleResult } from "../BattleTypes";
 import { detectWeatherTransition, validateWeatherSchedule, weatherForTurn, type WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
 import { WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
 import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
+import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
+import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
 import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchestrator';
@@ -76,7 +78,7 @@ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBon
 import { applyTallyPassive } from '../shared/TallyPassive';
 import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
-import { SupportCooldownTracker, resolveSupportActiveSkill, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
 import { DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, type SupportCooldown, type SupportRole } from '../../core/systems/BattleSupportRow';
 import {
   BattleSkillTargetMode,
@@ -108,6 +110,7 @@ import {
   type SortieSummary,
   applyFreeDeploy,
 } from '../../core/systems/SortieDeploy';
+import { tallyTierOfQuality } from '../../core/systems/TallyCardStyle';
 import {
   delegateAiIqOf,
   delegatePickDeploy,
@@ -130,6 +133,7 @@ import { burnStamina, staminaPool, willOf } from '../../core/systems/StaminaBurn
 import { advanceWisdomMeter, applyWisdomSurge } from '../shared/WisdomMeter';
 import { pickLowestHpEnemy, pickSupportLowAlly, pickEnemyCluster, type AimUnit } from '../shared/AiCadenceTargeting';
 import { estimateTacticDamage, estimateTacticHitCount } from '../shared/TacticDamageEstimate';
+import { previewSkillDamage, type SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 import type { TacticAiSituation } from '../shared/TacticAiRules';
 import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/EnemyTacticBoard';
 import { hasPendingPlayerActions } from './PendingPlayerActions';
@@ -382,6 +386,7 @@ export class BattleController {
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
     this.pendingEnemyTurnResult = null;
+    services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
     this.sortie = null;
     this.previewSortie = false;
     this.defenseGuardCharge = 0;
@@ -576,9 +581,11 @@ export class BattleController {
       return { ok: false, unit: null, reason: "occupied" };
     }
 
+    // 帶虎符照品階扣兵、糧與精銳照兵種；不夠扣時不自動降級，由 UI 改成不帶 tally 呼叫（裁決 2026-12-08）
+    const request = { troopType: type, militia: options.militia, tallyTier: options.tally ? tallyTierOfQuality(options.tally.quality) ?? 'R' : null };
     if (this.sortie) {
       this.syncSortieWithField();
-      const check = checkDeploy(this.sortie, { troopType: type, militia: options.militia });
+      const check = checkDeploy(this.sortie, request);
       if (!check.ok && this.canUseDefenseGuardDeploy(type, options.militia, check.reasons)) {
         return this.deployDefenseGuardInfantry(lane, unitName);
       }
@@ -606,7 +613,7 @@ export class BattleController {
       const tallyTag = options.tally
         ? { cardUid: options.tally.cardUid, name: buildTallyCardCatalog().get(resolveTallyTemplateId(options.tally.templateId))?.unitName ?? options.tally.templateId }
         : undefined;
-      const applied = applyDeploy(this.sortie, unit.id, { troopType: type, militia: options.militia }, tallyTag);
+      const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
     }
@@ -779,7 +786,7 @@ export class BattleController {
     if (!def) return null;
     this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
     const cooldown = this.supportCooldowns.cooldownOf(role);
-    return cooldown ? { name: def.name, skillId: def.battleSkillId, cooldown } : null;
+    return cooldown ? { name: battleSkillDisplayName(def.battleSkillId, def.name), skillId: def.battleSkillId, cooldown } : null;
   }
 
   /**
@@ -796,10 +803,13 @@ export class BattleController {
     const dup = Array.from(this.supportActiveDefs.entries()).some(([r, d]) => r !== role && d.battleSkillId === def.battleSkillId && this.supportCooldowns.stateOf(r) === 'activated');
     if (dup) return 'cooling';
     this.supportCooldowns.activate(role);
+    // 單體治療自動挑受傷最重的部隊；其他單體招用戰法既有的自動瞄準
+    const profile = resolveBattleSkillProfile(def.battleSkillId);
+    const healOne = profile?.effectKind === 'heal' && profile.targetMode === BattleSkillTargetMode.AllySingle;
     const result = this.castBattleSkill(Faction.Player, {
       battleSkillId: def.battleSkillId,
       tacticId: def.tacticId,
-      targetUnitUid,
+      targetUnitUid: healOne ? pickMostInjuredAllyId(this.livingUnitsOf(Faction.Player)) : targetUnitUid,
     }, SkillSourceType.Mentor);
     if (!result.applied) {
       this.supportCooldowns.refund(role);
@@ -1712,6 +1722,24 @@ export class BattleController {
   }
 
   /**
+   * 放招前預覽（唯讀，PROG-2-11160）：長按計謀鈕或奧義列時用。參數取法與實際施放（BattleSkillTargetingFlow →
+   * triggerPlayerBattleSkill）一致。不扣任何資源；不能放或招式不直接扣血時回 null。
+   */
+  public previewPlayerSkill(skillId: string, sourceType: SkillSourceType, ultimateId?: string): SkillPreviewEntry[] | null {
+    if (!this.canUsePlayerSkills()) return null;
+    const targetMode = resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll);
+    const options: GeneralSkillCastOptions = sourceType === SkillSourceType.SeedTactic
+      ? { targetMode, battleSkillId: skillId, tacticId: this.resolveSeedTacticId({}) }
+      : { targetMode, ultimateId };
+    return previewSkillDamage({
+      state: this.state,
+      dispatcher: this.skillDispatcher,
+      combatResolver: this.combatResolver,
+      getGeneralUnitId: (faction) => (faction === Faction.Player ? this.playerGeneralUnitId : this.enemyGeneralUnitId),
+    }, Faction.Player, sourceType, skillId, options);
+  }
+
+  /**
    * 觸發虎符來源的戰法技能（G-1 Tiger Tally）。
    * 路徑：TigerTallyTacticAdapter → BattleSkillSourceTranslator → executeBattleSkillRequest
    * 不消耗 SP；skill profile 決定傷害、穿甲或爆擊加成。
@@ -1747,6 +1775,26 @@ export class BattleController {
   }
 
   // ─── 回合推進（玩家部署完畢後由 UI 呼叫）────────────────────────────────
+
+  /**
+   * 敵方下一手預告（PROG-2-11205）：依「當下局面」推估敵軍本回合可能出兵的路線並發事件，回傳推估路線（0 起算）。
+   * 只是推估：用另一個 EnemyAI 套同樣設定、自帶固定亂數試算，不吃存檔亂數源、不改任何戰場狀態；
+   * 敵軍仍在自己的回合當場決定，可能臨時改手。教學戰與戰鬥結束後不推估，回傳 null。
+   */
+  public publishEnemyIntent(): readonly number[] | null {
+    if (this._tutorialBattle || this.flowStateMachine.isFinished()) return null;
+    const turn = services().battle.getSnapshot().turn;
+    let seed = turn;
+    const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
+    estimator.laneStrategy = this.enemyAi.laneStrategy;
+    estimator.iq = this.enemyAi.iq;
+    estimator.deployPreference = this.enemyAi.deployPreference;
+    estimator.tallyTroopTypes = this.enemyAi.tallyTroopTypes;
+    const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
+    const lanes = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    services().event.emit(EVENT_NAMES.EnemyIntentChanged, { turn, lanes });
+    return lanes;
+  }
 
   /**
    * 執行一個完整的回合自動流程：
@@ -1928,6 +1976,8 @@ export class BattleController {
   private executeRuntimePhase(phaseName: BattleRuntimePhaseName): BattleRuntimePhaseOutcome {
     switch (phaseName) {
       case 'enemy-deploy':
+        // 敵軍要出兵了，收起預告
+        services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
         executeBattleEnemyDeployPhase({
           state: this.state,
           enemyAi: this.enemyAi,
@@ -2193,6 +2243,7 @@ export class BattleController {
     );
     this.refreshKinAura();
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
+    this.publishEnemyIntent();
   }
 
   private commitBattleResult(result: BattleResult): BattleResult {
@@ -2511,5 +2562,10 @@ export class BattleController {
     defenderFaction: Faction;
   } {
     return this.duelFlow.evaluateDuelAcceptance(challengerFaction);
+  }
+
+  /** 單挑勝算估計（只供畫面顯示） */
+  public estimateDuelOdds(faction: Faction): number {
+    return this.duelFlow.estimateDuelOdds(faction);
   }
 }

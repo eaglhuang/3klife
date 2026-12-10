@@ -40,6 +40,7 @@ import {
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
 import { computeAncestralStars, type AncestorRecord } from '../../core/systems/nurture/AcademyInheritAndMarks';
 import { attachAncestralStars, attachLegacySupport, extractLegendaryMentor, legendaryMentorToYingchuan, topTwoLegacyStats, type ILegendaryMentorCard } from '../../core/systems/GenerationalLegacy';
+import { hintCandidatesFromCards } from '../../core/systems/nurture/AcademyHintSource';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, type LineageGeneral } from '../../core/systems/LineageMilestones';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
@@ -59,7 +60,10 @@ import {
 } from './AcademyFlowView';
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
+import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
+import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -98,7 +102,16 @@ export interface AcademyChildLike {
     captivity?: unknown;
 }
 
+/** 修業舞台（PROG-2-11272）：課程卡繪製與訓練演出；實作在 AcademyStageHost */
+export interface AcademyStagePort<H> {
+    render(host: H, input: StageInput): void;
+    playTrain(host: H, fx: IAcademyTrainFx, before: Readonly<AcademyStateSnapshot['stats']>, after: Readonly<AcademyStateSnapshot['stats']>, mentorNames: Readonly<Record<string, string>>): void;
+    stop(): void;
+}
+
 export interface AcademyFlowDeps<H extends AcademyHostLike> {
+    /** 有舞台時課程鈕是「點一下看預估、再點一次開始」 */
+    stage?: AcademyStagePort<H>;
     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
     mountSessionHost(bindings: AcademyButtonBinding[]): Promise<H>;
     apply(host: H, view: AcademyFlowViewState): void;
@@ -177,6 +190,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _interruptHost: H | null = null;
     /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
     private _interruptPick: string | null = null;
+    /** 已點選、等第二下確認的課程 */
+    private _selected: AcademyStatKey | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -219,7 +234,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcDecline', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); } },
             { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
             { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
-            ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.act({ actionType: 'TRAIN', targetStat: key }); } })),
+            ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.tapCourse(key); } })),
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
         ];
         const interruptBindings: AcademyButtonBinding[] = [
@@ -251,6 +266,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
+        this._selected = null;
+        this._deps.stage?.stop();
+    }
+
+    /** 課程鈕：有舞台時第一下選取看預估、第二下才訓練；沒有舞台時直接訓練 */
+    public async tapCourse(stat: AcademyStatKey): Promise<void> {
+        if (this._deps.stage && this._selected !== stat) {
+            if (this._busy || this._mode !== 'idle') return;
+            this._selected = stat;
+            this._refreshSession();
+            return;
+        }
+        await this.act({ actionType: 'TRAIN', targetStat: stat });
     }
 
     // ── 入學 ────────────────────────────────────────────
@@ -495,6 +523,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             worldSeed: this._worldSeed, clanUuid: this._deps.clanUuid(), childId: child.id, academyId: AcademyId.YINGCHUAN,
             admissionTurn: this._deps.admissionTurn(), controlMode: this._controlMode,
             initialStats: { str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 },
+            // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
+            childAge: Math.floor(child.age ?? 0),
+            hintTacticIds: hintCandidatesFromCards(cards),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
@@ -584,7 +615,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const host = this._interruptHost;
         if (!host) return;
         const snap = this._snapshot();
-        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt) {
+        // 季事件、校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主，否則彈窗會顯示空白並誤送第一個選項
+        const sessionEvent = snap?.pendingInterrupt === 'SEASON_EVENT' || snap?.pendingInterrupt === 'SCHOOL_EVENT';
+        if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
             this._interruptPick = null;
             host.node.active = false;
             return;
@@ -610,6 +643,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
         }, this._lookup));
+        this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
     }
 
     /**
@@ -623,6 +657,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const before = this._store.read();
         if (!before) return false;
         this._busy = true;
+        let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
         try {
             let next: AcademyStateSnapshot;
             try {
@@ -657,6 +692,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._notice = '';
             this._picked = [];
             this._interruptPick = null;
+            this._selected = null;
+            if (this._deps.stage && action.actionType === 'TRAIN') {
+                const fx = getAcademyLastTrainFx(next);
+                const names: Record<string, string> = {};
+                for (const card of getAcademyCourseCards(before.committed)) for (const m of card.mentors) names[m.id] = m.name;
+                if (fx) trained = { fx, after: next, names };
+            }
             this._reportInheritDraws(before.committed, next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
@@ -672,6 +714,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         this._afterStep();
+        if (trained && this._sessionHost) {
+            this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names);
+        }
         return true;
     }
 
@@ -685,12 +730,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
-     * 先祖遺風開獎（PROG-2-9183）：這一步新產生第 12 或 24 回合的開獎紀錄時，呼叫一次 onInheritDraw。
+     * 先祖遺風開獎（PROG-2-9183）：這一步新產生期中或弱冠回合的開獎紀錄時，呼叫一次 onInheritDraw。
      * AUTO 模式的打斷由引擎代選，畫面也從這裡拿到結果。
      */
     private _reportInheritDraws(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
         const seen = new Set((prev.ancestralInheritHistory ?? []).map((r) => r.turn));
-        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === 12 || r.turn === 24) && !seen.has(r.turn));
+        const fresh = (next.ancestralInheritHistory ?? []).some((r) => (r.turn === ACADEMY_GROWTH_RULES.midtermGoal.turn || r.turn === ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn) && !seen.has(r.turn));
         if (fresh) this._deps.onInheritDraw?.(prev, next, this._ancestorNameOf(next));
     }
 
@@ -734,6 +779,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (snap?.pendingInterrupt === 'SEASON_EVENT') {
             await this.resolveInterrupt(option);
+            return;
+        }
+        // 校內事件（PROG-2-11179）：選項 id 是事件表的 id，A／B 依序對應第 1／第 2 個選項
+        if (snap?.pendingInterrupt === 'SCHOOL_EVENT') {
+            await this.resolveInterrupt(option === 'A' ? snap.interruptOptions[0] : snap.interruptOptions[1]);
             return;
         }
         await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: `EVENT:${option}` });

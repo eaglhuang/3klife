@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
+import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, isEmptyTerrainTap, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
 import { FirstBattleOperationGuide, OPERATION_GUIDE } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -116,6 +116,13 @@ export function createTileBuffLegendSuite(): TestSuite {
         assert.equals('hide', decideTileBuffTap({ ...tapBase, onBoardCell: false }));
         assert.equals('hide', decideTileBuffTap({ ...tapBase, cellHasBuff: false }));
         assert.equals('hide', decideTileBuffTap({ ...tapBase, cellOccupied: true }));
+    });
+
+    suite.test('空地格判斷：只有無 buff、無單位的棋盤格才顯示地形說明（有兵的空 buff 格不顯示）', () => {
+        assert.isTrue(isEmptyTerrainTap({ onBoardCell: true, cellHasBuff: false, cellOccupied: false }));
+        assert.isFalse(isEmptyTerrainTap({ onBoardCell: true, cellHasBuff: false, cellOccupied: true }));
+        assert.isFalse(isEmptyTerrainTap({ onBoardCell: true, cellHasBuff: true, cellOccupied: false }));
+        assert.isFalse(isEmptyTerrainTap({ onBoardCell: false, cellHasBuff: false, cellOccupied: false }));
     });
 
     suite.test('點格判斷：UI 命中檢查只在短點擊時才呼叫（惰性）', () => {

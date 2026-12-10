@@ -13,14 +13,17 @@
  */
 import type { AcademyActionPayload, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
-import { ACADEMY_TOTAL_TURNS } from '../systems/nurture/AcademyTypes';
+import { ACADEMY_TOTAL_TURNS, isAcademyYearEnd } from '../systems/nurture/AcademyTypes';
 import type { GameTimeState } from '../systems/GameClock';
 import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
-import { readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
+import { readTalentAwakenEffect, readTalentAwakenState } from '../systems/nurture/AcademyTalentAwaken';
 import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill';
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
+import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
+import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
 /** 落盤的學府紀錄：引擎的 AcademySaveRecord 加上入學當下的外界時鐘 */
@@ -79,9 +82,29 @@ function readCourseResidentBonds(raw: unknown): Record<string, number> {
     return out;
 }
 
+/** 師承提示次數：只留非負整數 */
+function readHintCounts(raw: object): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const [id, count] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) out[id] = count;
+    }
+    return out;
+}
+
+/** 本季各科訓練回合數：只留五維的非負整數 */
+function readTrainByStat(raw: unknown): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const key of STAT_KEYS) {
+        const count = (raw as Record<string, unknown>)[key];
+        if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) out[key] = count;
+    }
+    return out;
+}
+
 /**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
- * 舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
+ * 例外（PROG-2 snapinit）：injury／yearTrainByStat／yearRingByStat 缺值補預設（無傷、空統計），讓 #3744 掛接在舊檔中途也能啟動；其餘舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
  * 壞值由各 read* 函式回預設，不拖垮整份紀錄。學會戰法集合經 codec 去重並保留原順序。
  */
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
@@ -107,8 +130,61 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     }
     if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
+    if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
+    if (state.yearTrainByStat === undefined) {
+        // 12/10 審查：舊檔缺學年累計。學年中途存檔不能直接歸零（祈禱會偏弱），
+        // 以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（第 18、36 回合）或沒有紀錄就從空開始。
+        const turn = state.currentTurn;
+        const midYear = typeof turn === 'number' && Number.isSafeInteger(turn) && turn > 0 && !isAcademyYearEnd(turn);
+        state.yearTrainByStat = midYear ? readTrainByStat(state.seasonTrainByStat) : {};
+    } else {
+        state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    }
+    state.yearRingByStat = readTrainByStat(state.yearRingByStat);
+    state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
+    if (state.talentAwakenEffect !== undefined) {
+        const effect = readTalentAwakenEffect(state.talentAwakenEffect);
+        if (effect) state.talentAwakenEffect = effect;
+        else delete state.talentAwakenEffect;
+    }
     if (state.opportunitySkill !== undefined) state.opportunitySkill = readOpportunityState(state.opportunitySkill);
+    // 12/10 審查：期中旗標被存成字串時 truthy 會誤扣分；只認布林與 'true'／'false'，其他丟掉（缺值視為達標）
+    if (state.midtermMissed !== undefined && typeof state.midtermMissed !== 'boolean') {
+        const flag: unknown = state.midtermMissed;
+        if (flag === 'true') state.midtermMissed = true;
+        else if (flag === 'false') state.midtermMissed = false;
+        else delete state.midtermMissed;
+    }
+    // 帳本壞掉就丟掉，讓轉接讀取退回舊 academyPoints，不用空帳本蓋掉有效點數
+    if (state.knowledgeLedger !== undefined) {
+        if (isKnowledgeLedgerShape(state.knowledgeLedger)) state.knowledgeLedger = readKnowledgeLedger(state.knowledgeLedger);
+        else delete state.knowledgeLedger;
+    }
+    if (state.mentorGratitude !== undefined) {
+        const gratitude = readMentorGratitude(state.mentorGratitude);
+        if (gratitude) state.mentorGratitude = gratitude;
+        else delete state.mentorGratitude;
+    }
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
+    // S13：學識點唯一來源是 knowledgeLedger；舊檔第一次讀入把 academyPoints 轉成期初餘額並打旗標，之後不再重轉
+    if (state.academyPointsMigrated !== undefined && typeof state.academyPointsMigrated !== 'boolean') delete state.academyPointsMigrated;
+    Object.assign(state, migrateLegacyAcademyPoints(state as unknown as AcademyStateSnapshot));
+    if (state.academyHintCandidates !== undefined) {
+        const ids: unknown = state.academyHintCandidates;
+        if (Array.isArray(ids)) {
+            state.academyHintCandidates = Array.from(new Set(ids.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)));
+        } else {
+            delete state.academyHintCandidates;
+        }
+    }
+    if (state.academyHintCounts !== undefined) {
+        const counts: unknown = state.academyHintCounts;
+        if (counts && typeof counts === 'object' && !Array.isArray(counts)) {
+            state.academyHintCounts = readHintCounts(counts);
+        } else {
+            delete state.academyHintCounts;
+        }
+    }
     if (state.academyFatigue !== undefined) state.academyFatigue = readAcademyFatigue(state.academyFatigue);
     if (state.courseResidentBonds !== undefined) state.courseResidentBonds = readCourseResidentBonds(state.courseResidentBonds);
     if (state.rainbowResonanceDoneIds !== undefined) {

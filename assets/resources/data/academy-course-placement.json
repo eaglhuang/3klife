@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_note": "學府課程教官站位與彩圈（PROG-2-11258）。百分比一律整數。trainBoostPctByRarity／offSpecialtyPct／trainBoostCapPct／rainbowCapPct 取自支援卡規格 doc_spec_1264 §6.3、§7.2；synergy 取自 doc_spec_1133／1127；其餘為暫定值，待 PM 裁定。firstRainbowResonance（暫定）：每位教官第一次彩圈訓練成功時觸發一次「重大共鳴」打斷點。站專長課機率、好感增量、彩圈門檻與倍率沿用 academy-mentor-training-config.json。",
-  "absentPct": 15,
+  "absentPct": 10,
   "trainBoostPctByRarity": { "R": 15, "SR": 20, "SSR": 25 },
   "offSpecialtyPct": 50,
   "bondScalePct": 50,
@@ -9,17 +9,28 @@
   "synergyPctPerExtraMentor": 10,
   "synergyCapPct": 50,
   "rainbowCapPct": 100,
+  "rainbowCooldownTurns": 6,
+  "rainbowGlobalCooldownTurns": 3,
   "firstRainbowResonance": true,
   "specialtyByGeneralId": {
     "xun-yu": "pol",
     "guo-jia": "int",
     "chen-qun": "pol",
-    "sima-hui": "int"
+    "sima-hui": "int",
+    "dian-wei": "str",
+    "zhang-liao": "lea",
+    "lu-su": "cha"
   },
   "residentFillTo": 3,
+  "residentInitialBond": 80,
+  "residentCoverAllStats": true,
+  "residentEarlyAttendTurns": 5,
   "residents": [
     { "id": "resident-xun-yu", "baseId": "xun-yu", "name": "荀彧", "specialty": "pol", "rarity": "R" },
     { "id": "resident-guo-jia", "baseId": "guo-jia", "name": "郭嘉", "specialty": "int", "rarity": "R" },
-    { "id": "resident-chen-qun", "baseId": "chen-qun", "name": "陳群", "specialty": "lea", "rarity": "R" }
+    { "id": "resident-chen-qun", "baseId": "chen-qun", "name": "陳群", "specialty": "pol", "rarity": "R" },
+    { "id": "resident-dian-wei", "baseId": "dian-wei", "name": "典韋", "specialty": "str", "rarity": "R" },
+    { "id": "resident-zhang-liao", "baseId": "zhang-liao", "name": "張遼", "specialty": "lea", "rarity": "R" },
+    { "id": "resident-lu-su", "baseId": "lu-su", "name": "魯肅", "specialty": "cha", "rarity": "R" }
   ]
 }
