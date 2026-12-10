@@ -98,9 +98,11 @@ export function buildAncestralInheritView(
     } = {},
 ): AncestralInheritViewModel {
     const lookup = options.lookup ?? IDENTITY_LOOKUP;
+    const isMidterm = record.turn === ACADEMY_MIDTERM_TURN;
     const title = textOf(
         lookup,
-        record.turn === ACADEMY_MIDTERM_TURN ? 'ui.academy.inherit.title_midterm' : 'ui.academy.inherit.title_rite',
+        isMidterm ? 'ui.academy.inherit.title_midterm' : 'ui.academy.inherit.title_rite',
+        isMidterm ? ACADEMY_MIDTERM_TURN : ACADEMY_COMING_OF_AGE_TURN,
     );
     const ancestor = options.ancestorName?.trim() || textOf(lookup, 'ui.academy.inherit.default_ancestor');
     const statName = academyStatDisplayName(record.targetStat, lookup);

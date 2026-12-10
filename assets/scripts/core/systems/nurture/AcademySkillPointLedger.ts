@@ -18,7 +18,7 @@ export interface AcademySkillPointConfig {
     startingPoints: number;
     pointsPerTraining: Record<'STRENGTH' | 'INTELLECT' | 'OTHER' | 'REST', number>;
     midtermPoints: number;
-    /** 第 24 回合弱冠禮給的學識點。 */
+    /** 弱冠禮給的學識點（回合見 academy-growth-rules.json midtermGoal.comingOfAgeTurn）。 */
     comingOfAgePoints: number;
     seasonEventPoints: number;
     graduationBonus: number;
