@@ -304,6 +304,8 @@ export interface AcademyStateSnapshot {
     rainbowResonanceDoneIds?: string[];
     /** 各課程站最近一次亮彩圈的回合（彩圈冷卻用，PROG-2-11320）；缺值為空 */
     rainbowLastTurn?: Partial<Record<AcademyStatKey, number>>;
+    /** 本局已亮過幾次彩圈（上限與第 6 回合前保底用，PROG-2-11600）；缺值為 0 */
+    rainbowTotalCount?: number;
     /** 心情（幹勁）0～100；缺值視為 60（規格：心情規格書 §2，PM 數值） */
     mood?: number;
     /** 已抽過季隨機事件的季序（0～3）；缺值為空 */
