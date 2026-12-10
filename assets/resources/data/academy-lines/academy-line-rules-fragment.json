@@ -340,6 +340,60 @@
       "scenes": [
         "lobby"
       ]
+    },
+    "academy-enroll-greet": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-train-success": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-train-fail": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-rest": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-summer-camp": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-coming-of-age": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-buy-skill": {
+      "interactionType": "praised",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-hall-upgrade": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-mentor-thanks": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
     }
   },
   "contextOverrides": [
@@ -361,7 +415,9 @@
         "academy-graduation-a",
         "academy-encounter-market-met",
         "academy-encounter-hill-met",
-        "academy-encounter-hill-bond"
+        "academy-encounter-hill-bond",
+        "academy-train-success",
+        "academy-buy-skill"
       ],
       "low": "joy",
       "mid": "joy",
@@ -384,7 +440,8 @@
         "academy-prayer-normal",
         "academy-graduation-b",
         "academy-encounter-teahouse-met",
-        "academy-encounter-garden-met"
+        "academy-encounter-garden-met",
+        "academy-rest"
       ],
       "low": "calm",
       "mid": "calm",
@@ -397,7 +454,10 @@
         "academy-season-elder-talk",
         "academy-mentor-bond-high",
         "academy-prayer-good",
-        "academy-encounter-teahouse-bond"
+        "academy-encounter-teahouse-bond",
+        "academy-coming-of-age",
+        "academy-hall-upgrade",
+        "academy-mentor-thanks"
       ],
       "low": "grateful",
       "mid": "grateful",
@@ -435,7 +495,8 @@
         "academy-ring-gold",
         "academy-ring-rainbow",
         "academy-midterm-met",
-        "academy-graduation-s"
+        "academy-graduation-s",
+        "academy-summer-camp"
       ],
       "low": "pride",
       "mid": "pride",
@@ -456,11 +517,21 @@
         "academy-mentor-bond-low",
         "academy-graduation-c",
         "academy-encounter-market-bond",
-        "academy-encounter-garden-bond"
+        "academy-encounter-garden-bond",
+        "academy-enroll-greet"
       ],
       "low": "shy",
       "mid": "shy",
       "high": "shy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-train-fail"
+      ],
+      "low": "anger",
+      "mid": "anger",
+      "high": "anger",
       "adjust": []
     }
   ],
@@ -1021,6 +1092,96 @@
       "situation": "學員跟主公在後園遇到那位好感很高的武將，聊得開心，學員有點捨不得，希望下回再碰面。",
       "scenes": [
         "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-enroll-greet",
+      "label": "入學報到",
+      "situation": "學員剛進私塾報到，站在門口有點拘謹又有點期待，向主公與教官打招呼，說說對往後日子的想法。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-train-success",
+      "label": "訓練成功",
+      "situation": "這回合訓練練得順，成果漂亮，學員向主公報告自己的進步，有點得意。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-train-fail",
+      "label": "訓練失敗",
+      "situation": "這回合訓練失了手，沒練出什麼成果，學員不甘心，咬著牙說下回合要練回來。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-rest",
+      "label": "休息",
+      "situation": "主公讓學員歇一回合，學員睡飽、喝茶、曬太陽，覺得精神一點一點回來了。",
+      "scenes": [
+        "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-summer-camp",
+      "label": "夏訓集訓",
+      "situation": "夏天的集訓連著練好幾回合，天熱汗多，學員邊擦汗邊說辛苦，卻不想認輸。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-coming-of-age",
+      "label": "弱冠之禮",
+      "situation": "學員到了行弱冠之禮的日子，戴上頭冠，覺得自己長大了，向主公與教官道謝。",
+      "scenes": [
+        "court"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-buy-skill",
+      "label": "買戰法",
+      "situation": "學員用攢下的學識點換到一門新戰法，拿在手上捨不得放，迫不及待想試試。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-hall-upgrade",
+      "label": "升學堂",
+      "situation": "學堂擴建升級，多了新書架與更大的練功場，學員四處看，高興地向主公道謝。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-mentor-thanks",
+      "label": "師恩",
+      "situation": "學員回想教官一路的指點與叮嚀，想起某一句話或某一招，誠心對教官說出感念。",
+      "scenes": [
+        "private"
       ],
       "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
       "clientWired": "未接線"
