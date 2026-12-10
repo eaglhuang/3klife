@@ -102,8 +102,78 @@ export type AcademyInterruptKind = 'MIDTERM' | 'COMING_OF_AGE' | 'RESONANCE' | '
 /** 期中考評三選一方針（§3.2） */
 export type AcademyMidtermPolicy = 'STRENGTH' | 'BALANCE' | 'NOURISH';
 
+/**
+ * 編年紀錄的穩定類別（PROG-2-11572）：判斷一律看 kind，不比對中文。
+ * 新紀錄的 title 是 i18n 鍵（見 academyChronicleTitleKey），顯示時由語系表產生。
+ */
+export const ACADEMY_CHRONICLE_KINDS = [
+    'SCHOOL_EVENT',
+    'SEASON_EVENT',
+    'TRAIN_SPRAIN',
+    'GODDESS_PRAYER',
+    'INJURY_HEALED',
+    'SUMMER_CAMP_END',
+    'MASTER_HINT',
+    'TRAIN_FAILED',
+    'RESONANCE',
+    'LINEAGE_BURST',
+    'TALENT_AWAKEN',
+    'MIDTERM_MET',
+    'MIDTERM_MISSED',
+    'MIDTERM_CHOICE',
+    'ANCESTRAL_MIDTERM',
+    'ANCESTRAL_COMING_OF_AGE',
+    'COMING_OF_AGE',
+    'MARK_FORGED',
+    'GRADUATION',
+] as const;
+
+export type AcademyChronicleKind = (typeof ACADEMY_CHRONICLE_KINDS)[number];
+
+/** 各 kind 的繁中退回文字（語系表查不到鍵時使用；與舊版引擎寫出的標題相同） */
+export const ACADEMY_CHRONICLE_TITLE_ZH_TW: Readonly<Record<AcademyChronicleKind, string>> = {
+    SCHOOL_EVENT: '校內事件',
+    SEASON_EVENT: '學府事件',
+    TRAIN_SPRAIN: '操練扭傷',
+    GODDESS_PRAYER: '女神祈禱',
+    INJURY_HEALED: '傷勢痊癒',
+    SUMMER_CAMP_END: '夏訓結束',
+    MASTER_HINT: '師承提示',
+    TRAIN_FAILED: '訓練失敗',
+    RESONANCE: '重大共鳴',
+    LINEAGE_BURST: '傳承爆發',
+    TALENT_AWAKEN: '天賦覺醒',
+    MIDTERM_MET: '期中達標',
+    MIDTERM_MISSED: '期中未達標',
+    MIDTERM_CHOICE: '期中考評',
+    ANCESTRAL_MIDTERM: '期中先祖遺風覺醒',
+    ANCESTRAL_COMING_OF_AGE: '弱冠先祖遺風覺醒',
+    COMING_OF_AGE: '弱冠加冠禮',
+    MARK_FORGED: '生平印記凝練',
+    GRADUATION: '大考結業',
+};
+
+/** 舊存檔（無 kind）用：引擎舊版寫入的繁中 title → kind */
+export const ACADEMY_CHRONICLE_LEGACY_TITLE_KIND: Readonly<Record<string, AcademyChronicleKind>> = Object.freeze(
+    Object.fromEntries(ACADEMY_CHRONICLE_KINDS.map((kind) => [ACADEMY_CHRONICLE_TITLE_ZH_TW[kind], kind])),
+);
+
+/** kind 對應的 i18n 標題鍵 */
+export function academyChronicleTitleKey(kind: AcademyChronicleKind): string {
+    return `ui.academy.chronicle.kind.${kind.toLowerCase()}`;
+}
+
+/** 紀錄的 kind：新紀錄直接讀 kind；舊存檔沒有 kind 時，用中文 title 對照表推回；推不出來回 undefined */
+export function chronicleKindOf(entry: { kind?: AcademyChronicleKind; title: string }): AcademyChronicleKind | undefined {
+    if (entry.kind !== undefined) return entry.kind;
+    return ACADEMY_CHRONICLE_LEGACY_TITLE_KIND[entry.title];
+}
+
 export interface AcademyChronicle {
     turn: number;
+    /** 穩定類別（PROG-2-11572）；舊存檔沒有此欄位，用 chronicleKindOf 推回 */
+    kind?: AcademyChronicleKind;
+    /** 新紀錄為 i18n 鍵（academyChronicleTitleKey）；舊存檔為繁中文字 */
     title: string;
     description: string;
     highlightScore: number;
