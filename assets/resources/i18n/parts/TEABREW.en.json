@@ -1,0 +1,15 @@
+{
+  "TEABREW.title": "Tea Brewing",
+  "TEABREW.leaf.green.name": "Green Tea",
+  "TEABREW.leaf.oolong.name": "Oolong Tea",
+  "TEABREW.leaf.black.name": "Black Tea",
+  "TEABREW.step.leaf.title": "Pick the Leaves",
+  "TEABREW.step.leaf.hint": "Pick one kind of tea leaf",
+  "TEABREW.step.water.title": "Set the Water Temperature",
+  "TEABREW.step.water.hint": "Stop in the bright zone so the water matches the leaves",
+  "TEABREW.step.steep.title": "Time the Steeping",
+  "TEABREW.step.steep.hint": "Stop within the time window; too short or too long tastes bad",
+  "TEABREW.msg.good": "Fragrant and fine!",
+  "TEABREW.msg.ok": "Not bad, try again next time",
+  "TEABREW.msg.bad": "Too bitter, do not be discouraged"
+}

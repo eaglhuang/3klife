@@ -12,6 +12,7 @@ import { AcademyAntiSLManager, AcademyStorageError } from '../assets/scripts/cor
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
+import { isOnboardingFinished, pickOnboardingHint, skipOnboarding } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const CHILD = { id: 'child-a', name: '少主', age: 16, str: 30, lea: 30, int: 30, pol: 30, cha: 30 } as unknown as GeneralConfig;
@@ -131,6 +132,48 @@ export function createGameAcademySaveStoreSuite(): TestSuite {
         assert.equals(time.totalSeasonsElapsed, ok.frozenGameTime.totalSeasonsElapsed);
         assert.isTrue(isAcademyRecordActive(ok));
         assert.equals(null, normalizeAcademyRecord(raw, undefined));
+    });
+
+    suite.test('引導 onboardingDone：寫入後存檔再讀檔，狀態一致', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const first = makeSession(adapter);
+        new GameAcademySaveStore(first).write({ committed: freshSnapshot(), before: null, action: null, acknowledged: true, onboardingDone: ['train', 'rest'] });
+        await first.save();
+        const second = makeSession(new MemoryStorageAdapter());
+        second.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await second.load());
+        assert.equals(JSON.stringify(['train', 'rest']), JSON.stringify(new GameAcademySaveStore(second).read()!.onboardingDone));
+    });
+
+    suite.test('引導 onboardingDone：舊存檔缺欄位讀取時一律當已完成，不再出現提示', () => {
+        const time = makeSession(new MemoryStorageAdapter()).gameTime;
+        const raw = { committed: freshSnapshot(), before: null, action: null, acknowledged: true };
+        const ok = normalizeAcademyRecord(raw, time) as PersistedAcademyRecord;
+        assert.equals(JSON.stringify(skipOnboarding()), JSON.stringify(ok.onboardingDone), '缺欄位補成全部已完成');
+        assert.isTrue(isOnboardingFinished(ok.onboardingDone));
+        assert.equals(null, pickOnboardingHint({ turn: 1, onboardingDone: ok.onboardingDone, snapshot: { energy: 1, maxEnergy: 10 } }));
+    });
+
+    suite.test('引導 onboardingDone：跳過引導的狀態存檔再讀檔仍是跳過，之後不再出現', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const first = makeSession(adapter);
+        new GameAcademySaveStore(first).write({ committed: freshSnapshot(), before: null, action: null, acknowledged: true, onboardingDone: skipOnboarding() });
+        await first.save();
+        const second = makeSession(new MemoryStorageAdapter());
+        second.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await second.load());
+        const done = new GameAcademySaveStore(second).read()!.onboardingDone;
+        assert.equals(JSON.stringify(skipOnboarding()), JSON.stringify(done), '跳過狀態原樣存回');
+        assert.isTrue(isOnboardingFinished(done));
+        assert.equals(null, pickOnboardingHint({ turn: 1, onboardingDone: done, snapshot: { energy: 1, maxEnergy: 10 } }));
+    });
+
+    suite.test('引導 onboardingDone：後續寫入未帶欄位時沿用既有狀態（跳過不會被覆蓋回未完成）', () => {
+        const session = makeSession(new MemoryStorageAdapter());
+        const store = new GameAcademySaveStore(session);
+        store.write({ committed: freshSnapshot(), before: null, action: null, acknowledged: true, onboardingDone: ['train'] });
+        store.write({ committed: freshSnapshot(), before: null, action: null, acknowledged: true });
+        assert.equals(JSON.stringify(['train']), JSON.stringify(store.read()!.onboardingDone));
     });
 
     return suite;
