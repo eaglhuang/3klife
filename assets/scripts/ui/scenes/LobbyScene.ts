@@ -123,6 +123,8 @@ import { buildFactorHexView, factorHexInputsFromGenes, newlyLitFactorColors, typ
 import { FactorHexGraphic } from '../components/FactorHexGraphic';
 import type { MentorCardData, MentorCardTab } from '../../core/systems/MentorCardTabs';
 import { applyFlowView, applyNurtureFlowView } from '../core/NurtureFlowViewApplier';
+import { KaimengPopupController, kaimengDue } from '../core/KaimengFlowController';
+import { kaimengPopupSources, type KaimengHostSource } from '../core/KaimengHostData';
 import { BondingSetupController } from '../core/BondingSetupController';
 import { withBreedFallback, type BreedTextLookup } from '../core/BreedingTexts';
 import { BloodlineTreePanel } from '../panels/BloodlineTreePanel';
@@ -138,6 +140,7 @@ import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from 
 import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+import { tryHallPairTalk } from '../core/HallPairTalkRunner';
 import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
 import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
@@ -203,6 +206,7 @@ import { MentorBorrowController } from '../core/MentorBorrowController';
 import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { createAcademyStagePort } from '../core/AcademyStageHost';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
 import { AcademyApiClient } from '../core/AcademyApi';
@@ -237,6 +241,7 @@ import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatur
 import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
 import { buildLockReason, buildYear1StripWire, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
+import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
 import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
@@ -273,7 +278,7 @@ import type { ItemListResult } from '../../shared/api/ApiCommands';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { mergeMentorCards, supportRowsAsMentorCards } from '../../core/systems/SupportCardMentorBridge';
 import { ADMISSION_TOKEN_ID } from '../../shared/item/ItemConfig';
-import { gachaCostOf, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
+import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
 import { buildPoolDetailRows, checkGachaAffordable, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
 import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
@@ -387,6 +392,9 @@ import { DailyReportController } from '../core/DailyReportController';
 import { dailySubsidyText, economySubsidyBannerText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
+import { GiftPickPanel } from '../components/character-ds3/GiftPickPanel';
+import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
+import { workDisplayName } from '../../core/life/LifeWorks';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
@@ -428,7 +436,8 @@ const FACTOR_HEX_POSITION = { x: 90, y: -260 };
 
 /** 圖鑑入口的暫定位置（PROVISIONAL：畫面沒有預留節點，程式掛在 CharacterDs3Host 下，待 Codex 實機微調） */
 const GALLERY_ENTRY_NODE_NAME = 'GeneralVersionGalleryEntry';
-const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, expertView: 4, volunteer: 5, jobChange: 6 };
+const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, expertView: 4, volunteer: 5, jobChange: 6, gift: 7 };
+const GIFT_ENTRY_NODE_NAME = 'btnGeneralGift';
 const JOB_CHANGE_ENTRY_NODE_NAME = 'btnGeneralJobChange';
 const VOLUNTEER_TASK_NODE_NAME = 'btnVolunteerTask';
 /** 晉升導流頭頂「！」的樣式名（hall-stage-decor.json 的 markStyles） */
@@ -652,6 +661,7 @@ export class LobbyScene extends Component {
     /** 趕路倒數（時間單位為毫秒）；目前尚無趕路來源接入，為 null 時圖示隱藏（PROG-2-0469） */
     private _nurtureFlowHost: UIScreenPreviewHost | null = null;
     private _nurtureFlow: NurtureFlowController | null = null;
+    private _kaimeng: KaimengPopupController<UIScreenPreviewHost> | null = null;
     /** G2 §G 長老句只在這次進大廳第一次打開族譜時顯示 */
     private _bloodlineTreeLineShown = false;
     /** 教官卡詳情（MENT-13）：頁籤與目前卡的狀態 */
@@ -817,6 +827,7 @@ export class LobbyScene extends Component {
     private _characterDs3ActiveTab: TabKey = 'Overview';
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
+    private _giftPanel: GiftPickPanel | null = null;
     /** 人物頁 < > 翻頁清單：只等於開頁時傳入的來源清單；null＝不可翻（隱藏按鈕），不可退回全武將表 */
     private _characterNavPool: readonly GeneralConfig[] | null = null;
     /** 寄宿戰魂兩段確認：第一次點按後記下待確認的亡者 uid */
@@ -1061,6 +1072,7 @@ export class LobbyScene extends Component {
             { id: 'SeasonPass', run: () => this._mountSeasonPass() },
             { id: 'MentorBorrow', run: () => this._mountMentorBorrow() },
             { id: 'MentorHoldings', run: () => this._mountMentorHoldings() },
+            { id: 'Kaimeng', run: () => this._mountKaimeng() },
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
             { id: 'HonorWall', run: () => this._mountHonorWall() },
@@ -1978,6 +1990,13 @@ export class LobbyScene extends Component {
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+            // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
+            stage: createAcademyStagePort<UIScreenPreviewHost>({
+                lookup: () => (key: string): string => services().i18n.t(key),
+                loadSpriteFrame: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
+                child: (childId) => session.roster.find((g) => g.id === childId),
+                audio: services().audio,
+            }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
             apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
             bringToFront: (host) => this._bringNodeToFront(host.node),
@@ -2550,6 +2569,7 @@ export class LobbyScene extends Component {
         }));
         this._nurtureFlowHost = await this._mountPreviewScreenHost('NurtureFlowHost', 'nurture-flow-screen', [
             { buttonId: 'btnCloseFlow', handler: () => { this._closeNurtureFlow(); } },
+            { buttonId: 'btnKaimeng', handler: () => { this._openKaimeng(); } },
             { buttonId: 'btnPrevChild', handler: () => { flow.selectNext(-1); this._refreshNurtureFlow(); } },
             { buttonId: 'btnNextChild', handler: () => { flow.selectNext(1); this._refreshNurtureFlow(); } },
             { buttonId: 'btnFateAccept', handler: act(() => flow.chooseFate('accept')) },
@@ -2787,6 +2807,7 @@ export class LobbyScene extends Component {
             nowMs: () => Date.now(),
             random: () => session.randomSource(),
             onStageIds: () => this._lobbyHall?.talkableIds() ?? [],
+            pairTalk: () => (this._lobbyHall ? tryHallPairTalk(this._lobbyHall) : false),
             canTalk: () => this._canLobbyTalk(),
             mindMoodOf: (id) => session.mindMoodOf(id),
             talk: (id, situation) => this._lobbySpeak(id, situation),
@@ -2955,6 +2976,48 @@ export class LobbyScene extends Component {
             return;
         }
         applyNurtureFlowView(binder, this._nurtureFlow.getView());
+        // 開蒙禮入口（PROG-2-11178）：選中的子嗣到期且尚未開蒙才顯示
+        const child = this._kaimengSource();
+        binder.setTexts({ kaimengEntryLabel: services().i18n.t('ui.kaimeng.title') });
+        binder.setActives({ btnKaimeng: !!child.childId && kaimengDue({ childId: child.childId, round: child.round }, services().session.lineageSlicePort) });
+    }
+
+    private _kaimengSource(): KaimengHostSource {
+        const session = services().session;
+        const childId = this._nurtureFlow?.selectedId ?? null;
+        const busyIds = new Set<string>();
+        session.occupiedGeneralIds().forEach((id) => busyIds.add(id));
+        session.hallBusyGeneralIds().forEach((id) => busyIds.add(id));
+        return {
+            roster: session.roster, childId, year: session.gameTime.currentYear, leadId: session.leadGeneralId,
+            round: childId ? services().nurture.getSession(childId)?.round ?? 0 : 0,
+            family: childId ? session.familyHost.service.get(childId) : undefined,
+            busyIds,
+            friendshipOf: (id) => FriendshipService.getInstance().get(id),
+        };
+    }
+
+    private async _mountKaimeng(): Promise<void> {
+        const session = services().session;
+        this._kaimeng = new KaimengPopupController<UIScreenPreviewHost>({
+            mountHost: (bindings) => this._mountPreviewScreenHost('KaimengHost', 'kaimeng-screen', bindings),
+            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            t: (key) => services().i18n.t(key),
+            ...kaimengPopupSources(() => this._kaimengSource()),
+            saveSlice: session.lineageSlicePort,
+            silver: () => session.silverLedger.silverBalance(),
+            payFee: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'KAIMENG_FEE' })).ok,
+            persist: async () => { if (session.hasSaveService) await session.save(); },
+            toast: (message) => { this._showToast(message); },
+            onPerformed: () => { this._refreshNurtureFlow(); },
+        });
+        await this._kaimeng.mount();
+    }
+
+    private _openKaimeng(): void {
+        const host = this._kaimeng?.host;
+        if (!host || !this._kaimeng?.open()) { this._showNotOpenYet(); return; }
+        this._bringNodeToFront(host.node);
     }
 
     /**
@@ -6091,6 +6154,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const profile = session.hallStageProfile(generalId);
         if (!profile) return null;
+        seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), isAlive: () => this.isValid }, generalId);
         // 孩童（未滿 16 歲）不講成年台詞：任務自薦、心智記憶、中台成年句都跳過，走孩童版短句
         if (isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
             return { name: profile.name, text: pickChildLine(this._mindBarkTaps++) };
@@ -8792,6 +8856,53 @@ export class LobbyScene extends Component {
         setDs3SideActionEnabled(button, state.enabled);
     }
 
+    /** 送禮鈕（PROG-2-11334）：放在動作欄第 7 格，點開選禮面板。 */
+    private _bindCharacterDs3Gift(): void {
+        const host = this._characterDs3Surface()?.node;
+        if (!host) return;
+        const button = host.getChildByName(GIFT_ENTRY_NODE_NAME)?.getComponent(Button)
+            ?? ensureDs3SideAction(host, GIFT_ENTRY_NODE_NAME, services().i18n.t('ui.gift.button'), CHARACTER_DS3_SIDE_ACTION_INDEX.gift);
+        button.node.off(Button.EventType.CLICK, this._onCharacterDs3GiftClick, this);
+        button.node.on(Button.EventType.CLICK, this._onCharacterDs3GiftClick, this);
+    }
+
+    private readonly _onCharacterDs3GiftClick = (): void => {
+        const general = this._characterDs3General;
+        if (general) this._openGiftPanel(general.id);
+    };
+
+    /** 列出可送的作品（傳家寶不列），點一件就送出。 */
+    private _openGiftPanel(generalId: string): void {
+        const host = this._characterDs3Surface()?.node;
+        if (!host) return;
+        const i18n = services().i18n;
+        const rows = services().session.lifeWorks.allWorks()
+            .filter((w) => !w.heirloom)
+            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
+        this._giftPanel?.hide();
+        this._giftPanel = new GiftPickPanel(host, (uid) => { void this._giftWork(generalId, uid); }, () => this._giftPanel?.hide());
+        this._giftPanel.show(rows, { title: i18n.t('ui.gift.panel.title'), empty: i18n.t('ui.gift.panel.empty'), close: i18n.t('ui.gift.panel.close') });
+    }
+
+    /** 送出作品：好感與移出帳本由 GameSession 做；反應台詞依作品第一個送禮 tag 取句，沒有就說好感數字。 */
+    private async _giftWork(generalId: string, uid: string): Promise<void> {
+        this._giftPanel?.hide();
+        const i18n = services().i18n;
+        const res = await services().session.giftLifeWork(generalId, uid);
+        if (!res) {
+            this._showToast(i18n.t('ui.gift.failed'));
+            return;
+        }
+        let line: string | null = null;
+        if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
+            const tag = res.reactionTag as GiftTag;
+            const source = services().dialogue.giftReactionSource(() => i18n.currentLocale);
+            await source.ensureTag(tag);
+            line = source.pick(generalId, tag, res.level)?.text ?? null;
+        }
+        this._showToast(line ?? i18n.t('ui.gift.result', String(res.delta)));
+    }
+
     private readonly _onCharacterDs3JobChangeClick = (): void => {
         const general = this._characterDs3General;
         if (!general) return;
@@ -8822,6 +8933,7 @@ export class LobbyScene extends Component {
     private _bindCharacterDs3SoulInject(): void {
         this._bindCharacterDs3Volunteer();
         this._bindCharacterDs3JobChange();
+        this._bindCharacterDs3Gift();
         this._refreshCharacterDs3JournalPeek();
         const button = this._characterDs3SoulInjectButton();
         if (!button) {
@@ -9820,6 +9932,7 @@ export class LobbyScene extends Component {
      * Unity 對照：等同把 roster item click 統一路由到新版 Character Detail scene/prefab host。
      */
     private async _openGeneralDetailDirect(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
+        seeGeneralFirstMet({ session: services().session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), isAlive: () => this.isValid }, config.id);
         await this._openCharacterFormalPanel(config, navPool);
     }
 
@@ -10496,8 +10609,8 @@ export class LobbyScene extends Component {
         const pick = pickPullCurrency(config, drawCount, wallet);
         if (pick.ok) return { currency: pick.currency, cost: pick.cost };
         const miss = pick as { error: string; shortfall: number };
-        if (miss.error === 'INSUFFICIENT_CURRENCY' && this._localGachaService.devTopUp(config.currencies[0], gachaCostOf(config, drawCount))) {
-            return { currency: config.currencies[0], cost: gachaCostOf(config, drawCount) };
+        if (miss.error === 'INSUFFICIENT_CURRENCY' && this._localGachaService.devTopUp(config.currencies[0], gachaCostFor(config, config.currencies[0], drawCount))) {
+            return { currency: config.currencies[0], cost: gachaCostFor(config, config.currencies[0], drawCount) };
         }
         throw new Error(miss.error === 'CURRENCY_NOT_ALLOWED' ? '這個卡池不收這種貨幣' : `餘額不足，還差 ${miss.shortfall}`);
     }

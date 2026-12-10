@@ -97,13 +97,15 @@ export function createDailyNewsPoolSuite(): TestSuite {
     suite.test('跨日不連續重複：前一日用過的模板在隔日被避開（有其他候選時）', () => {
         const logs: PlayerLogEntry[] = [{ type: 'BATTLE_WIN', at: NOW - 1000 }];
         const first = refreshDailyNews({ lastGeneratedDay: null, lastLoginMs: null, news: [] }, logs, ROSTER, NOW, seq([0.3, 0.3, 0.3]));
-        const usedToday = first.news.map((n) => n.templateId ?? '');
-        assert.isTrue(usedToday.length > 0, '第一天應產生日報');
+        // 只看句型池的模板；天下段與市井傳聞沒有 templateId，不在這裡比
+        const usedToday = first.news.flatMap((n) => (n.templateId ? [n.templateId] : []));
+        assert.isTrue(first.news.length > 0, '第一天應產生日報');
         const nextDay = NOW + 24 * 3600_000;
         const second = refreshDailyNews(first, logs, ROSTER, nextDay, seq([0.3, 0.3, 0.3]));
         assert.isTrue(second.lastGeneratedDay !== first.lastGeneratedDay, '隔日應重新生成');
         for (const n of second.news) {
-            assert.isTrue(!usedToday.includes(n.templateId ?? ''), `隔日不應重複前一日的模板 ${n.templateId}`);
+            if (!n.templateId) continue;
+            assert.isTrue(!usedToday.includes(n.templateId), `隔日不應重複前一日的模板 ${n.templateId}`);
         }
         assert.isTrue((second.recentTemplateIds ?? []).length <= NEWS_RECENT_LIMIT, '最近記錄有上限');
     });

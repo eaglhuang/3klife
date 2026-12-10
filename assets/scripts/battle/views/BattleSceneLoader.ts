@@ -4,6 +4,7 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
 import { warmBattleAudio } from '../shared/BattleAudio';
 import { battleTr } from './BattleTr';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
@@ -607,6 +608,7 @@ export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
         costSp: skillDef?.costSp ?? general.maxSp,
         // 殼戰法（效果未實作）標灰態，判定只看 BattleSkillProfiles
         pending: !isBattleSkillImplemented(resolvedSkillId),
+        vitalityBlockedPct: () => ultimateVitalityBlockedPct(general.vitality, general.maxVitality),
         cinematicProfile: cinematicProfileOf({ family: ultimateDef?.family, cinematicProfile: ultimateDef?.cinematicProfile }),
       } as UltimateSkillItem;
     })
