@@ -25,7 +25,6 @@ import {
 import {
     spendKnowledge,
     type AcademyKnowledgeLedger,
-    type KnowledgeTacticPurchaseResult,
 } from './AcademyKnowledgeLedger';
 
 /** 戰法檔位表（academy-tactic-tiers.json）的型別。 */
@@ -122,16 +121,52 @@ export function purchaseTactic(
     return { ok: true, ledger: paid.ledger, price };
 }
 
+/** 買戰法失敗的原因鍵：insufficient 餘額不足、season-cap 單季上限、invalid-amount 計價異常、secret 奧義不可買、learned 已學會不可重買。 */
+export type TacticPurchaseFailReason = 'insufficient' | 'season-cap' | 'invalid-amount' | 'secret' | 'learned';
+
+export type TacticKnowledgePurchaseResult =
+    | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
+    | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: TacticPurchaseFailReason };
+
 /**
- * 以統一學識點帳本購買一個戰法（Lv1）：計價同 purchaseTactic（累計 → 提示折扣 → 季折扣 → 單季上限），
- * 餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。失敗時回傳原帳本物件。
+ * 判定戰法是否因身分不可買：奧義（靜態表 secretTacticIds 與呼叫端傳入的名單取聯集，不依呼叫端漏傳）或已學會。
+ * 回傳 null 表示可進入計價。
+ */
+export function tacticBlockReason(
+    tacticId: string,
+    options: { learnedIds?: ReadonlySet<string> | readonly string[]; secretIds?: readonly string[] } = {},
+): 'secret' | 'learned' | null {
+    const secret = new Set<string>([...ACADEMY_TACTIC_TIER_TABLE.secretTacticIds, ...(options.secretIds ?? [])]);
+    if (secret.has(tacticId)) return 'secret';
+    const learned = new Set<string>(options.learnedIds ?? []);
+    if (learned.has(tacticId)) return 'learned';
+    return null;
+}
+
+/**
+ * 以統一學識點帳本購買一個戰法（Lv1）：先擋奧義與已學會（不扣點、帳本原物件不變），
+ * 再計價同 purchaseTactic（累計 → 提示折扣 → 季折扣 → 單季上限），餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。
  */
 export function purchaseTacticFromKnowledge(
     ledger: AcademyKnowledgeLedger,
     tacticId: string,
     tier: AcademySkillTier,
-    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; turn?: number },
-): KnowledgeTacticPurchaseResult {
+    options: {
+        purchasesThisSeason: number;
+        spentThisSeason: number;
+        hintLevel?: number;
+        seasonDiscountPct?: number;
+        turn?: number;
+        /** 已學會的戰法 id（選填）：列入即回 learned。 */
+        learnedIds?: ReadonlySet<string> | readonly string[];
+        /** 奧義 id（選填，與靜態表取聯集）。 */
+        secretIds?: readonly string[];
+    },
+): TacticKnowledgePurchaseResult {
+    const blocked = tacticBlockReason(tacticId, options);
+    if (blocked) {
+        return { ok: false, ledger, price: 0, reason: blocked };
+    }
     const price = quoteTacticPrice(tier, options);
     if (!withinSeasonCap(options.spentThisSeason, price)) {
         return { ok: false, ledger, price, reason: 'season-cap' };
