@@ -63,7 +63,7 @@ function costLabel(need: number, have: number, tr?: MissionTr): string {
 
 /** 金／銀兩名稱（耗金走國家公庫、耗銀兩走家族）；只耗一種就顯示那一種，兩種並列，都不耗顯示金 */
 function fundNameOf(gold: number, silver: number, tr?: MissionTr): string {
-    const goldName = missionText(tr, 'mission.detail.fund.gold', HALL_FUND_NAME.gold);
+    const goldName = missionText(tr, 'mission.detail.fund.gold', '黃金');
     const silverName = missionText(tr, 'mission.detail.fund.silver', HALL_FUND_NAME.silver);
     if (gold > 0 && silver > 0) return `${goldName}／${silverName}`;
     return silver > 0 ? silverName : goldName;
@@ -211,7 +211,7 @@ export function buildMissionDialogState(service: IMissionService, missionId: str
     const shortages: string[] = [];
     if (d.cost.grain > ctx.stock.grain) shortages.push(T('mission.detail.shortage.grain', '糧草不足（需 {0}，現有 {1}）', d.cost.grain, floor0(ctx.stock.grain)));
     if (d.cost.troops > ctx.stock.troops) shortages.push(T('mission.detail.shortage.troops', '兵源不足（需 {0}，現有 {1}）', d.cost.troops, floor0(ctx.stock.troops)));
-    if (d.cost.gold > ctx.stock.gold) shortages.push(T('ui.mission.shortage.gold', `${HALL_FUND_NAME.gold}不足（需 {0}，現有 {1}）`, d.cost.gold, floor0(ctx.stock.gold)));
+    if (d.cost.gold > ctx.stock.gold) shortages.push(T('ui.mission.shortage.gold', '黃金不足（需 {0}，現有 {1}）', d.cost.gold, floor0(ctx.stock.gold)));
     if (d.cost.silver > ctx.stock.silver) shortages.push(T('ui.mission.shortage.silver', `${HALL_FUND_NAME.silver}不足（需 {0}，現有 {1}）`, d.cost.silver, floor0(ctx.stock.silver)));
 
     const blocked: Partial<Record<DetailActionKey, string>> = {};
