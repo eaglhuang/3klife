@@ -4,7 +4,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     applyWhimsyChoice, capBurstBonus, computeWhimsyTriggerP, configureAcademyWhimsy, consumeSecretHintBoost,
-    createWhimsyState, evaluateWhimsyFactor, insightBurstBonus, isFamilyTalkUnlocked, normalizeWhimsyConfig,
+    createWhimsyState, evaluateWhimsyFactor, insightBurstBonus, isBurstRound, isFamilyTalkUnlocked, normalizeWhimsyConfig,
     resetAcademyWhimsy, rollWhimsyPaper, whimsyCollectionOwners, whimsyFirstCastTpCost, type AcademyWhimsyConfig, type WhimsyState,
 } from '../assets/scripts/core/systems/nurture/AcademyWhimsy';
 import { buildWhimsyPaperViewState } from '../assets/scripts/ui/core/AcademyWhimsyPaperView';
@@ -126,11 +126,13 @@ export function createAcademyWhimsySuite(): TestSuite {
         const mk = (rounds: number[]): WhimsyState => ({
             answers: rounds.map((r, i) => ({ entryId: `e${i}`, round: r, choice: 'keep' as const })), keptCount: rounds.length, factorUnlocked: false,
         });
-        near(0, insightBurstBonus(mk([]), 13, cfg), 1e-9);
-        near(0.03, insightBurstBonus(mk([6]), 13, cfg), 1e-9);
-        near(0.06, insightBurstBonus(mk([6, 12]), 13, cfg), 1e-9);
-        near(0.06, insightBurstBonus(mk([1, 2, 3, 4]), 13, cfg), 1e-9, '上限 6%');
-        near(0.03, insightBurstBonus(mk([6, 18]), 25, cfg), 1e-9, '第二次爆發只算第 2 學年（13～24）');
+        const B = cfg.burstRounds[0];
+        near(0, insightBurstBonus(mk([]), B, cfg), 1e-9);
+        near(0.03, insightBurstBonus(mk([6]), B, cfg), 1e-9);
+        near(0.06, insightBurstBonus(mk([6, 12]), B, cfg), 1e-9);
+        near(0.06, insightBurstBonus(mk([1, 2, 3, 4]), B, cfg), 1e-9, '上限 6%');
+        near(0.06, insightBurstBonus(mk([6, 18]), B, cfg), 1e-9, '第一學年兩份怪考卷都算');
+        near(0, insightBurstBonus(mk([B]), B, cfg), 1e-9, '爆發當回合的考卷不計');
         const r1 = capBurstBonus({ compat: 0.20, insight: 0.06, life: 0.05 }, cfg);
         near(0.25, r1.bonus, 1e-9, '全部加成合計上限 0.25');
         assert.isTrue(r1.capped);
@@ -193,6 +195,20 @@ export function createAcademyWhimsySuite(): TestSuite {
         assert.throws(() => normalizeWhimsyConfig(bad3), 'NPC 必須列在 sageMentors');
         const bad4 = { ...raw }; delete bad4.academyNpcs;
         assert.throws(() => normalizeWhimsyConfig(bad4), '缺 academyNpcs');
+    });
+
+    suite.test('TC-WHM-08 兩學年制：每年 18 回合；傳承爆發只在第二學年開春（第 19 回合）一次；第一學年不爆發；設定違規 fail-fast', () => {
+        assert.equals(18, cfg.yearLength, '每年 18 回合');
+        assert.equals(1, cfg.burstRounds.length, '兩學年共一次爆發');
+        assert.equals(19, cfg.burstRounds[0], '第二學年開春第 19 回合');
+        assert.isTrue(isBurstRound(19, cfg));
+        assert.isFalse(isBurstRound(13, cfg), '舊三學年時點 13 已不是爆發回合');
+        assert.isFalse(isBurstRound(25, cfg), '舊三學年時點 25 已不是爆發回合');
+        const raw = loadRaw();
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [13, 25] }), '舊 13／25 非開春回合應丟錯');
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [] }), '空爆發清單應丟錯');
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [1] }), '第一學年不得爆發');
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [7] }), '非學年開春應丟錯');
     });
 
     return suite;
