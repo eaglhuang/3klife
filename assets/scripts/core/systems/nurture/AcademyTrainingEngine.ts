@@ -57,7 +57,9 @@ import {
     moodGainPct,
     seasonIndexOf,
 } from './AcademyGrowthRules';
-import { facilityBonusForTraining } from './AcademyFacilityBonus';
+import { facilityBonusForTraining, failRateReductionOf } from './AcademyFacilityBonus';
+import { planAcademyEncounterBond } from './AcademyEncounterBond';
+import familyConfigJson from '../../../../resources/data/family-config.json';
 import { earnKnowledge, createKnowledgeLedger, earnSnapshotKnowledge, type KnowledgeSource } from './AcademyKnowledgeLedger';
 import { ACADEMY_SKILL_POINT_CONFIG } from './AcademySkillPointLedger';
 import {
@@ -529,6 +531,48 @@ function applyOutingEncounter(state: AcademyStateSnapshot, rootKey: string, plac
         newFavor: done.newFavor,
         bondCandidate: done.bondCandidate,
     };
+    recordAcademyOutingBond(state);
+}
+
+/**
+ * 把最近一次外出相遇轉成結緣好感寫入指令，記進快照（outingBondFavorWrites／WriteKeys／Candidates）。
+ * 冪等：同一筆相遇（同季、同學員、同武將、同回合）的鍵已記過就不再追加，重入安全。
+ * 就地修改傳入快照並回傳同一物件；沒有相遇紀錄時原樣不動。
+ */
+export function recordAcademyOutingBond<T extends AcademyStateSnapshot>(state: T): T {
+    const rec = state.lastOutingEncounter;
+    if (!rec) return state;
+    const plan = planAcademyEncounterBond(
+        [{
+            pupilId: state.childId,
+            turn: rec.turn,
+            seasonIndex: seasonIndexOf(rec.turn),
+            result: {
+                encountered: true,
+                generalId: rec.generalId,
+                titleKey: rec.titleKey,
+                lineKey: rec.lineKey,
+                favorDelta: rec.favorDelta,
+                newFavor: rec.newFavor,
+                bondCandidate: rec.bondCandidate,
+                chancePct: 0,
+            },
+        }],
+        { bondAffinityToMarry: familyConfigJson.bondAffinityToMarry },
+        state.outingBondWriteKeys ?? [],
+    );
+    if (plan.favorWrites.length > 0) {
+        state.outingBondFavorWrites = [...(state.outingBondFavorWrites ?? []), ...plan.favorWrites];
+        state.outingBondWriteKeys = [...(state.outingBondWriteKeys ?? []), ...plan.writeKeys];
+    }
+    if (plan.candidates.length > 0) {
+        const known = state.outingBondCandidates ?? [];
+        const fresh = plan.candidates.filter(
+            (c) => !known.some((k) => k.pupilId === c.pupilId && k.generalId === c.generalId && k.seasonIndex === c.seasonIndex),
+        );
+        if (fresh.length > 0) state.outingBondCandidates = [...known, ...fresh];
+    }
+    return state;
 }
 
 /** 目前的負面狀態：通用欄位與潁川舊欄位（gimmickStatePayload.negativeTraits）聯集（G15） */
@@ -609,7 +653,9 @@ function trainBonusPct(state: Readonly<AcademyStateSnapshot>, gimmickPct: number
 function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
     // 受傷加成：injury 缺值（舊存檔、未啟用）時為 0
     const injuryPct = injuryFailBonusPct(readAcademyInjury(state.injury));
-    return Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100 + injuryPct / 100);
+    const raw = Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100 + injuryPct / 100);
+    // 學堂減失敗率（PROG-2 enginewire2，#3782）：百分點，缺值＝0 級不變，下限 0
+    return Math.max(0, raw - failRateReductionOf(state.facilityLevel ?? 0) / 100);
 }
 
 /** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
@@ -779,6 +825,8 @@ function extremeStat(stats: AcademyStats, sign: 1 | -1): AcademyStatKey {
     return best;
 }
 
+const TURN_TOTAL_HISTORY_MAX = 36;
+
 function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     if (state.midtermPolicy === 'NOURISH') {
         state.energy = clampEnergy(state.energy + ACADEMY_TUNING.midtermNourishEnergyPerTurn, state.energyMax);
@@ -794,6 +842,7 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
         state.academyFatigue = settleSeasonFatigue(readAcademyFatigue(state.academyFatigue)).state;
     }
     settleYearEndAtTurnEnd(state);
+    appendTurnTotal(state);
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
@@ -804,6 +853,12 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
     } else {
         setScheduledInterrupt(state, rng, gimmick);
     }
+}
+
+/** 回合結束記一筆五維總分（最新在尾端，上限 36 筆）；舊檔缺值從空開始 */
+function appendTurnTotal(state: AcademyStateSnapshot): void {
+    const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + state.stats[key], 0);
+    state.turnTotalHistory = [...(state.turnTotalHistory ?? []), total].slice(-TURN_TOTAL_HISTORY_MAX);
 }
 
 /** 季末回合（含第 36 回合結業前）：季序將換到下一季，或已是最後一回合 */
