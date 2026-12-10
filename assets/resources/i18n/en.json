@@ -496,7 +496,7 @@
   "battle.support.short.staff": "SO",
   "battle.support.short.logistics": "QM",
   "battle.support.short.reserve": "+",
-  "battle.support.empty": "Empty",
+  "battle.support.empty": "Unassigned",
   "battle.support.summary.gap": "Missing {0}",
   "battle.support.summary.env": "Terrain {0}",
   "battle.support.summary.envNone": "No terrain bonus",

@@ -1,0 +1,21 @@
+{
+  "schema": "grocery-shop.v1",
+  "_comment": "雜貨鋪買賣資料（provisional）。價格＝季價（seasonal-price-drift.provisional.json）；這裡只放品項與基準價。每季進貨：沒有 seasons 的是常備輪替池，每季隨機取 rotation.min～max 樣上架；有 seasons（0 春、1 夏、2 秋、3 冬）的是季節限定，只在該季上架。節慶特價：festivalSale，節慶當天從當季貨中抽 min～max 樣，價格乘 rate。",
+  "rotation": { "min": 3, "max": 5 },
+  "festivalSale": { "rate": 0.8, "min": 1, "max": 2 },
+  "items": [
+    { "itemId": "salt", "nameKey": "life.grocery.item.salt", "kind": "grocery", "basePrice": 8 },
+    { "itemId": "vinegar", "nameKey": "life.grocery.item.vinegar", "kind": "grocery", "basePrice": 10 },
+    { "itemId": "oil", "nameKey": "life.grocery.item.oil", "kind": "grocery", "basePrice": 14 },
+    { "itemId": "soybean", "nameKey": "life.grocery.item.soybean", "kind": "ingredient", "basePrice": 6 },
+    { "itemId": "rice", "nameKey": "life.grocery.item.rice", "kind": "grocery", "basePrice": 12 },
+    { "itemId": "tea_leaf", "nameKey": "life.grocery.item.tea_leaf", "kind": "grocery", "basePrice": 9 },
+    { "itemId": "chili", "nameKey": "life.grocery.item.chili", "kind": "ingredient", "basePrice": 7 },
+    { "itemId": "dried_fish", "nameKey": "life.grocery.item.dried_fish", "kind": "ingredient", "basePrice": 11 },
+    { "itemId": "bamboo_shoot", "nameKey": "life.grocery.item.bamboo_shoot", "kind": "ingredient", "basePrice": 9, "seasons": [0] },
+    { "itemId": "watermelon", "nameKey": "life.grocery.item.watermelon", "kind": "ingredient", "basePrice": 8, "seasons": [1] },
+    { "itemId": "lotus_root", "nameKey": "life.grocery.item.lotus_root", "kind": "ingredient", "basePrice": 10, "seasons": [2] },
+    { "itemId": "winter_melon", "nameKey": "life.grocery.item.winter_melon", "kind": "ingredient", "basePrice": 9, "seasons": [3] }
+  ],
+  "workBasePrice": { "rough": 10, "good": 20, "fine": 40, "heirloom": 80 }
+}
