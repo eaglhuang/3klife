@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "_note": "女神祈禱（年度過渡爆發素質）所有係數。全部是建議值，待 PM 校準（見 69-女神祈禱規則建議.md）。12/09 使用者裁定：放寬壓縮（原 0.4/0.6/0.8，改 0.8/0.9/1.0，專精玩法爆發合計不再偏小）；每年都演、結業年也演（skipFinalYear=false）。",
+  "skipFinalYear": false,
+  "allowTokenOverride": true,
+  "statCap": 500,
+  "baseFlat": 3,
+  "basePerTrain": 0.5,
+  "ringPerCircle": 0.12,
+  "ringMaxCircles": 10,
+  "mainStatMul": 1.5,
+  "moodInitial": 60,
+  "moodTiers": [
+    { "id": "BEST", "label": "絕好調", "minMood": 80, "mul": 1.2 },
+    { "id": "GOOD", "label": "好調", "minMood": 60, "mul": 1.1 },
+    { "id": "NORMAL", "label": "普通", "minMood": 30, "mul": 1.0 },
+    { "id": "BAD", "label": "不調", "minMood": 10, "mul": 0.9 },
+    { "id": "WORST", "label": "絕不調", "minMood": 0, "mul": 0.8 }
+  ],
+  "mentor": {
+    "minBond": 30,
+    "specialtyPer100Bond": 6,
+    "otherPer100Bond": 1.5,
+    "capPerStat": 20
+  },
+  "compression": [
+    { "minCurrent": 450, "mul": 0.8 },
+    { "minCurrent": 400, "mul": 0.9 },
+    { "minCurrent": 300, "mul": 1.0 },
+    { "minCurrent": 0, "mul": 1.0 }
+  ],
+  "burstCap": { "normal": 60, "main": 90 },
+  "overflowToPointsRate": 0.2,
+  "ringVisualTiers": [
+    { "minCircles": 7, "id": "RAINBOW" },
+    { "minCircles": 5, "id": "GOLD" },
+    { "minCircles": 3, "id": "PURPLE" },
+    { "minCircles": 1, "id": "CYAN" },
+    { "minCircles": 0, "id": "WHITE" }
+  ],
+  "achievements": {
+    "starResonance": { "minMainRingCircles": 6, "nextYearFirstRingBonusPct": 10 },
+    "fiveStarChain": { "minBurstEachStat": 5, "allStatBonus": 1 },
+    "mentorMountain": { "minMentors": 3, "bondBonus": 2 },
+    "crossPass": {
+      "thresholds": [
+        { "value": 200, "titleId": "TITLE_CAIGAO", "label": "才高" },
+        { "value": 300, "titleId": "TITLE_GUANJUE", "label": "冠絕" },
+        { "value": 400, "titleId": "TITLE_JUELUN", "label": "絕倫" }
+      ]
+    },
+    "auspicious": { "keepMoodTier": true }
+  }
+}

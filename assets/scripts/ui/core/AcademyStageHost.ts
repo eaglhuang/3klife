@@ -1,0 +1,78 @@
+// @spec-source → 學府訓練畫面重設計規格書.md (doc_spec_1547)（PROG-2-11272）
+/**
+ * AcademyStageHost — 把修業控制器的舞台接口接到 cc 元件（繪製層、演出層、音效、立繪載入）
+ *
+ * 大廳場景只提供資源與音效出口；規則與文字整理在 AcademyStageView。
+ *
+ * Unity 對照：像 composition root，把 Presenter 的介面接到實際的 MonoBehaviour。
+ */
+import { assetManager, AudioClip, Node, SpriteFrame, UITransform } from 'cc';
+import { avatarCandidates, avatarPlaceholderPath, bustCandidates, loadFirstAvailableArtCandidate, resolveGeneralPortraitResources, type PortraitResourceTarget } from '../../core/systems/GeneralArtPaths';
+import type { AcademyStagePort } from './AcademyFlowController';
+import type { AcademyFlowTextLookup } from './AcademyFlowView';
+import { ACADEMY_FX_SOUNDS, stageModel, trainFxScript } from './AcademyStageView';
+import { AcademyStagePanel, type AcademyStageArt, type AcademyStageBinder } from './AcademyStagePanel';
+import { AcademyTrainFxLayer } from './AcademyTrainFxLayer';
+import { childNode } from './AcademyStageNodes';
+
+export interface AcademyStageSceneHost {
+    node: Node;
+    binder?: AcademyStageBinder | null;
+}
+
+export interface AcademyStageSceneDeps {
+    lookup(): AcademyFlowTextLookup;
+    loadSpriteFrame(path: string): Promise<SpriteFrame | null>;
+    child(childId: string): PortraitResourceTarget | undefined;
+    audio: {
+        hasClip(name: string): boolean;
+        registerClip(name: string, clip: AudioClip): void;
+        playSfx(name: string, volume?: number): void;
+    };
+}
+
+/** 只取演出需要的幾個 clip，不整包載入 audio bundle（省手機記憶體）；失敗就靜音 */
+function warmSounds(audio: AcademyStageSceneDeps['audio']): void {
+    const missing = ACADEMY_FX_SOUNDS.filter((name) => !audio.hasClip(name));
+    if (missing.length === 0) return;
+    assetManager.loadBundle('audio', (err, bundle) => {
+        if (err || !bundle) return;
+        for (const name of missing) {
+            bundle.load(`clips/${name}`, AudioClip, (loadErr, clip) => { if (!loadErr && clip) audio.registerClip(name, clip); });
+        }
+    });
+}
+
+export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: AcademyStageSceneDeps): AcademyStagePort<H> {
+    let fxLayer: AcademyTrainFxLayer | null = null;
+    const load = (paths: readonly string[]): Promise<SpriteFrame | null> => loadFirstAvailableArtCandidate(paths, deps.loadSpriteFrame);
+    const art: AcademyStageArt = {
+        portrait: (childId) => {
+            const target = deps.child(childId) ?? { id: childId };
+            const resolved = resolveGeneralPortraitResources(target);
+            const own = target.portraitKey || (target.id.startsWith('child_') ? '' : target.id);
+            return load([...(own ? bustCandidates(own) : []), resolved.primary, ...resolved.fallbacks]);
+        },
+        avatar: (mentorId) => load([...avatarCandidates(mentorId), avatarPlaceholderPath()]),
+    };
+    return {
+        render(host, input) {
+            if (!host.binder) return;
+            warmSounds(deps.audio);
+            const panel = host.node.getComponent(AcademyStagePanel) ?? host.node.addComponent(AcademyStagePanel);
+            panel.bind(host.binder, art, stageModel(input, deps.lookup()));
+        },
+        playTrain(host, fx, before, after, mentorNames) {
+            const script = trainFxScript(fx, before, after, mentorNames, deps.lookup());
+            const parentTf = host.node.getComponent(UITransform);
+            if (!parentTf) return;
+            const layerNode = childNode(host.node, 'AcademyTrainFx', parentTf.width, parentTf.height);
+            fxLayer = layerNode.getComponent(AcademyTrainFxLayer) ?? layerNode.addComponent(AcademyTrainFxLayer);
+            fxLayer.play(script, host.binder?.getNode('acStageShake') ?? null);
+            for (const name of script.sounds) deps.audio.playSfx(name, script.tier === 'rainbow' ? 1 : 0.7);
+        },
+        stop() {
+            if (fxLayer?.isValid) fxLayer.stop();
+        },
+    };
+}

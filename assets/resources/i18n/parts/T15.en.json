@@ -1,0 +1,15 @@
+{
+  "life.gift.tag.weapon": "Weapons",
+  "life.gift.tag.document": "Documents",
+  "life.gift.tag.meat": "Meat",
+  "life.gift.tag.wine": "Fine Wine",
+  "life.gift.tag.tea": "Tea",
+  "life.gift.tag.book": "Books",
+  "life.gift.tag.music": "Music",
+  "life.gift.tag.horse": "Fine Horses",
+  "life.gift.tag.poetry": "Poetry",
+  "life.gift.tag.feather_fan": "Feather Fan",
+  "life.gift.tag.gambling": "Gambling",
+  "life.gift.hint.like": "Seems to like {tag}",
+  "life.gift.react.loved": "Their eyes light up and they smile with delight!"
+}
