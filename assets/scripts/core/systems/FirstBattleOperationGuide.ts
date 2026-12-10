@@ -3,7 +3,7 @@ export type OperationStep = 'deploy' | 'clash' | 'ultimate' | 'victory' | 'retre
 /** 教學提示：message 是 zh-TW 後備文字；key／suffixKey 走 i18n 四語系（suffixArgs 依序代入 {0}{1}{2}）。 */
 export interface OperationHint { message: string; target: string; key?: string; suffixKey?: string; suffixArgs?: string[] }
 export const OPERATION_GUIDE = {
-    deploy: { key: 'battle.guide.step.deploy', message: '① 部署：選左側兵種卡，點我方底線中路的綠色格（第3路）即可部署，也可拖到綠格；灰色卡表示糧草或條件不足。卡上「糧 15」是糧草費用、「共鳴」是星級加成；攻擊／生命等詳細數值點一下卡片查看，不是蓄力。奧義蓄力請看 SP。', target: 'TigerTallyRoot' },
+    deploy: { key: 'battle.guide.step.deploy', message: '① 部署：從左側選一張兵種卡，點我方底線中路的綠色格（第3路）即可部署，也可拖到中路格放下。糧或兵不夠、條件未達的卡派不出去，點一下會說明缺什麼。', target: 'TigerTallyRoot' },
     clash: { key: 'battle.guide.step.clash', message: '② 看兵力：按「結束回合」推進部隊，接觸敵軍自動交鋒；留意雙方血條，兵力多的一方占上風。', target: 'EndTurnBtn' },
     ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP，蓄滿後點「斬／奧義」選技能與目標。', target: 'UltimateBtn' },
     victory: { key: 'battle.guide.step.victory', message: '④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。', target: 'EndTurnBtn' },
