@@ -25,13 +25,22 @@ import {
 const G = YINGCHUAN_GIMMICK;
 const GUO = 'guo-jia';
 
+/** 測試要走「引擎掛接未啟用」的舊路徑：把新入學預設的掛接欄位拿掉 */
+function withoutEngineHooks(s: AcademyStateSnapshot): AcademyStateSnapshot {
+    const copy = { ...s } as Record<string, unknown>;
+    delete copy.injury;
+    delete copy.yearTrainByStat;
+    delete copy.yearRingByStat;
+    return copy as unknown as AcademyStateSnapshot;
+}
+
 function enrolled(seed: string, mentorIds: readonly string[] = [GUO], bond = 0): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-xun', childId: 'child-a', academyId: AcademyId.YINGCHUAN, admissionTurn: 60,
         initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL,
     }, G);
     const defs = mentorIds.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
-    return assignYingchuanMentors(base, defs);
+    return withoutEngineHooks(assignYingchuanMentors(base, defs));
 }
 
 function courseOf(cards: readonly IAcademyCourseCard[], mentorId: string): IAcademyCourseCard | undefined {
@@ -90,11 +99,22 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.isTrue(Math.abs(ratio - burst) < 0.06, `專長課比例 ${ratio}，應約為 burstRatePct ${burst}`);
     });
 
-    suite.test('駐院名師：帶 1 位教官時補到 3 位且不重複；沒帶教官不補', () => {
+    suite.test('駐院名師：帶 1 位教官時補到五維都有得意教官且不重複；沒帶教官不補', () => {
         const roster = academyCourseRoster(enrolled('resident'));
-        assert.equals(ACADEMY_COURSE_CONFIG.residentFillTo, roster.length);
+        assert.isTrue(roster.length >= ACADEMY_COURSE_CONFIG.residentFillTo, `名單 ${roster.length} 位`);
         assert.equals(1, roster.filter((m) => m.name === '郭嘉').length);
+        assert.equals(roster.length, new Set(roster.map((m) => m.id)).size);
+        for (const stat of ACADEMY_STAT_KEYS) assert.isTrue(roster.some((m) => m.specialty === stat), `${stat} 沒有得意教官`);
         assert.equals(0, academyCourseRoster(enrolled('none', [])).length);
+    });
+
+    suite.test('五維彩圈：開學前幾回合駐院名師必到場站專長課；教官沒帶的武力／統率／魅力三課也亮得出彩圈', () => {
+        const s = enrolled('five-rainbow');
+        const cards = getAcademyCourseCards(s);
+        for (const stat of ['str', 'lea', 'cha'] as const) {
+            const card = cards.find((c) => c.stat === stat)!;
+            assert.isTrue(card.mentors.some((m) => m.rainbow && m.isSpecialty), `${stat} 第 ${s.currentTurn} 回合沒有彩圈`);
+        }
     });
 
     suite.test('彩圈：好感達 80 且在專長課才亮；79 或非專長課或鎖定期間不亮', () => {
@@ -158,8 +178,8 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
                 rainbowSeen = rainbowSeen || fx.rainbow;
                 if (!fx.failed && !fx.setback) {
                     assert.equals(card.gainPreview, fx.gain, `${seed} 第 ${s.currentTurn} 回合 ${card.stat}`);
-                    // 期中達標獎勵在打斷點出現時就結算，那一回合的屬性差會多出獎勵
-                    if (next.pendingInterrupt !== 'MIDTERM') assert.equals(card.gainPreview, next.stats[card.stat] - s.stats[card.stat], `${seed} t${s.currentTurn} 屬性差`);
+                    // 期中達標獎勵在打斷點出現時就結算、季末天賦覺醒也在同一步加主修屬性，那一回合的屬性差會多出獎勵
+                    if (next.pendingInterrupt !== 'MIDTERM' && next.talentAwakenEffect?.turn !== s.currentTurn) assert.equals(card.gainPreview, next.stats[card.stat] - s.stats[card.stat], `${seed} t${s.currentTurn} 屬性差`);
                     compared += 1;
                 }
                 s = next;
