@@ -13,7 +13,7 @@
  */
 import type { AcademyActionPayload, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
-import { ACADEMY_TOTAL_TURNS } from '../systems/nurture/AcademyTypes';
+import { ACADEMY_TOTAL_TURNS, isAcademyYearEnd } from '../systems/nurture/AcademyTypes';
 import type { GameTimeState } from '../systems/GameClock';
 import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
@@ -39,8 +39,6 @@ export interface AcademyRecordPort {
     readonly gameTime: GameTimeState;
 }
 
-/** 每學年回合數（與 AcademyTrainingEngine 的 ACADEMY_TURNS_PER_YEAR 同值，引擎未匯出故在此備一份） */
-const ACADEMY_YEAR_TURNS = 12;
 const STAT_KEYS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 
 function isFiniteNumber(value: unknown): value is number {
@@ -135,9 +133,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
     if (state.yearTrainByStat === undefined) {
         // 12/10 審查：舊檔缺學年累計。學年中途存檔不能直接歸零（祈禱會偏弱），
-        // 以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（回合數為 12 倍數）或沒有紀錄就從空開始。
+        // 以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（第 18、36 回合）或沒有紀錄就從空開始。
         const turn = state.currentTurn;
-        const midYear = typeof turn === 'number' && Number.isSafeInteger(turn) && turn > 0 && turn % ACADEMY_YEAR_TURNS !== 0;
+        const midYear = typeof turn === 'number' && Number.isSafeInteger(turn) && turn > 0 && !isAcademyYearEnd(turn);
         state.yearTrainByStat = midYear ? readTrainByStat(state.seasonTrainByStat) : {};
     } else {
         state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);

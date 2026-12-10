@@ -137,7 +137,8 @@
     "restGain": { "min": 40, "max": 60 }
   },
   "midtermGoal": {
-    "turn": 12,
+    "turn": 18,
+    "comingOfAgeTurn": 27,
     "fiveStatTotalAtLeast": 500,
     "metReward": { "statDelta": 5 },
     "missPenalty": { "energyDelta": -20 }
