@@ -224,6 +224,7 @@ import { OpeningOfferPopupController } from '../core/OpeningOfferPopupController
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
+import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedbackPopupController';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
@@ -1083,6 +1084,7 @@ export class LobbyScene extends Component {
             { id: 'SeasonEventPopup', run: () => this._mountSeasonEventPopup() },
             { id: 'MindMailbox', run: () => this._mountMindMailbox() },
             { id: 'LineagePopup', run: () => this._mountLineagePopup() },
+            { id: 'FactorFeedbackPopup', run: () => this._mountFactorFeedbackPopup() },
             { id: 'QuickSortiePopup', run: () => this._mountQuickSortiePopup() },
             { id: 'SeasonPass', run: () => this._mountSeasonPass() },
             { id: 'MentorBorrow', run: () => this._mountMentorBorrow() },
@@ -1887,6 +1889,24 @@ export class LobbyScene extends Component {
     private _syncLineagePopup(): void {
         const popup = this._lineagePopup;
         if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+    }
+
+    /** 第二代因子回饋彈窗（PROG-2-11327）：季末出現及冠隊首時開一次 */
+    private async _mountFactorFeedbackPopup(): Promise<void> {
+        const popup = new FactorInheritFeedbackPopupController<UIScreenPreviewHost>({
+            mountHost: (bindings) => this._mountPreviewScreenHost('FactorFeedbackHost', 'factor-inherit-feedback-screen', bindings),
+            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
+        });
+        await popup.mount();
+        let shownFor: string | null = null;
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => {
+            const session = services().session;
+            const head = session.pendingLineageMilestone;
+            if (head?.kind !== 'coming-of-age' || shownFor === head.generalId) return;
+            const child = session.roster.find((g) => g.id === head.generalId);
+            if (popup.open(head.generalName, child?.genes, session.factorDictionary)) shownFor = head.generalId;
+        }));
     }
 
     private _openSeasonChronicle(trigger: ChronicleTrigger): void {
@@ -6094,6 +6114,8 @@ export class LobbyScene extends Component {
                 }
                 : null,
             mapLayout,
+            // 勢力圖演出的跳過鈕（PROG-2-11256）：沿用既有 i18n 鍵
+            mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
         });
         host.node.active = false;
         this._sortieHint = this._createSortieHint(host.node);
@@ -6101,7 +6123,7 @@ export class LobbyScene extends Component {
         this._refreshLobbyHallTopbar();
         // 換季勢力圖聚焦（UI-2-0151）：大廳開著就播，沒開就留到下次開大廳播一次
         if (mapLayout && mapCatalog && provinceFile?.provinces) {
-            const config = { layout: mapLayout, catalog: mapCatalog, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
+            const config = { layout: mapLayout, catalog: { ...mapCatalog, playerSeat: services().session.playerHallMapSeat }, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
             // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
             const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
             services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
@@ -6111,7 +6133,9 @@ export class LobbyScene extends Component {
             this._refreshHallMapOwners();
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
-                    const events = (payload as RivalSeasonEventsPayload | undefined)?.events ?? [];
+                    // 季事件總線（PROG-2-10480）是超集：優先取走，取不到才退回 payload（季演出 PROG-11256）
+                    const drained = services().session.drainWorldEvents();
+                    const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
                     this._refreshHallMapOwners?.();
                     const steps = buildHallMapTurnSteps(events, config);
                     if (!hasHallMapFocus(steps)) return;
