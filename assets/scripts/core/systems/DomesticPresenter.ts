@@ -76,3 +76,35 @@ export function domesticChosenNotice(label: string, output: Readonly<DomesticOut
     const base = `本季已選「${label}」：${name} +${granted}`;
     return granted < output.amount ? `${base}（已達${name}上限，原產出 +${output.amount}）` : base;
 }
+
+/** 換季結算的內政產出 cue（一個有產出的內政項目一則），畫面層轉成成果演出 */
+export interface DomesticSeasonCue {
+    taskId: DomesticTaskId;
+    label: string;
+    resourceLabel: string;
+    amount: number;
+}
+
+/** 資源 → 代表它的內政項目（取 DOMESTIC_TASK_OUTPUT 的對應：糧草=農耕、黃金=商業、名聲=外交、城市兵源=軍備） */
+const SEASON_CUE_TASK: Readonly<Record<DomesticResource, DomesticTaskId>> = Object.freeze({
+    food: 'farming',
+    gold: 'commerce',
+    fame: 'diplomacy',
+    cityTroops: 'arms',
+});
+
+/**
+ * 換季結算的內政產出 → 成果演出 cue 清單。gains 是結算實際入帳的淨變化（與季報治理成果同源）；
+ * 金額 ≤ 0 的項目不產生 cue。固定依 food、gold、fame、cityTroops 順序，讓播放順序穩定。
+ */
+export function buildDomesticSeasonCues(gains: Readonly<Partial<Record<DomesticResource, number>>>): DomesticSeasonCue[] {
+    const order: readonly DomesticResource[] = ['food', 'gold', 'fame', 'cityTroops'];
+    const cues: DomesticSeasonCue[] = [];
+    for (const resource of order) {
+        const amount = Math.floor(gains[resource] ?? 0);
+        if (amount <= 0) continue;
+        const taskId = SEASON_CUE_TASK[resource];
+        cues.push({ taskId, label: TASK_LABEL[taskId], resourceLabel: RESOURCE_LABEL[resource], amount });
+    }
+    return cues;
+}

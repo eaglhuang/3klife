@@ -36,3 +36,25 @@ export function lordVisitLine(
     const text = lookup(lordVisitKey(lordIdOf(nationOrLordId), scene, field, index));
     return text && text.trim() ? text : null;
 }
+
+/**
+ * 挑一句諸侯口頭禪（面板標題旁、事件標題旁共用）：情境 kind 對應 opening 欄位，依 seed 在句數內輪替。
+ * lookup 查不到（鍵缺）時回 null，呼叫端自行退回 i18n 佔位。
+ */
+export function pickLordLine(
+    lordId: string,
+    kind: string,
+    lookup: (key: string) => string | undefined,
+    seed = 0,
+): string | null {
+    const count = LORD_VISIT_OPENING_COUNT;
+    const start = ((Math.trunc(seed) % count) + count) % count;
+    for (let step = 0; step < count; step++) {
+        const text = lookup(lordVisitKey(lordIdOf(lordId), kind, 'opening', (start + step) % count));
+        if (text && text.trim()) return text;
+    }
+    return null;
+}
+
+/** 每位諸侯每情境的 opening 句數（與 LORD2 parts 一致） */
+export const LORD_VISIT_OPENING_COUNT = 2;

@@ -10,7 +10,7 @@
  */
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { computeRatingScore } from '../NurtureSystem';
+import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
@@ -70,12 +70,58 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
-/** 學府結業評級門檻（RatingScore 尺度：五維各上限 100、各項 floor(stat/2)，滿分 500）。12/09 依 64 局 sim 校準：S 約 5%（>=430）、A 約 20%（>=400）。 */
-export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = { S: 430, A: 400, B: 250 };
+function factorKeyOf(f: { color: string; key: string; stars: number }): string {
+    return `${f.color}:${f.key}:${f.stars}`;
+}
 
-/** 結業評級：依學府五維的 RatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
-export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>): AcademyGrade {
-    const score = computeRatingScore(stats as Record<AcademyStatKey, number>);
+/** existing 是否已包含 wanted 的每一筆（以 color:key:stars 計數，重複因子要有同樣份數） */
+function containsAllFactors(
+    existing: ReadonlyArray<{ color: string; key: string; stars: number }>,
+    wanted: ReadonlyArray<{ color: string; key: string; stars: number }>,
+): boolean {
+    const pool = new Map<string, number>();
+    for (const f of existing) pool.set(factorKeyOf(f), (pool.get(factorKeyOf(f)) ?? 0) + 1);
+    for (const f of wanted) {
+        const left = pool.get(factorKeyOf(f)) ?? 0;
+        if (left <= 0) return false;
+        pool.set(factorKeyOf(f), left - 1);
+    }
+    return true;
+}
+
+/** 學府結業評級門檻（數值在 academy-growth-rules.json 的 rating.thresholds；12/09 調整為 S508／A468／B250，RatingScore 尺度見 academyRatingScore） */
+export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = ACADEMY_GROWTH_RULES.rating.thresholds;
+
+/**
+ * 學府評級分數（唯一公式，評級／成績單／修業畫面目標條共用，不要各自重算）。
+ * 12/09 調整：單維 softCapStat（200）以內每 perStatDivisor（2）點算 1 分，超過的部分每 overSlopeDivisor（4）點算 1 分；
+ * 每維最高 175、五維滿分 875。專練一兩維堆高不再被硬封頂鎖死在 B。
+ * deduction：期中未達標扣分（見 midtermMissRatingDeduction），扣完不低於 0；缺值為 0。
+ */
+export function academyRatingScore(stats: Readonly<Record<AcademyStatKey, number>>, deduction = 0): number {
+    const { perStatDivisor, softCapStat, overSlopeDivisor } = ACADEMY_GROWTH_RULES.rating;
+    const base = Math.floor(softCapStat / perStatDivisor);
+    let sum = 0;
+    for (const key of ACADEMY_STAT_KEYS) {
+        const v = Math.max(0, stats[key] ?? 0);
+        sum += v <= softCapStat ? Math.floor(v / perStatDivisor) : base + Math.floor((v - softCapStat) / overSlopeDivisor);
+    }
+    return Math.max(0, sum - Math.max(0, deduction));
+}
+
+/** 期中未達標的結業評級扣分（12/09 使用者裁定：不補考，固定扣分；達標或舊快照缺值為 0） */
+export function midtermMissRatingDeduction(midtermMissed: boolean | undefined): number {
+    return midtermMissed ? ACADEMY_GROWTH_RULES.rating.midtermMissDeduction : 0;
+}
+
+/** 評級／成績單上的「期中未達標 −N」說明資料（key＋參數）；扣分為 0 時回 null，畫面文案由呼叫端翻譯 */
+export function midtermPenaltyNoteOf(penalty: number): { readonly key: 'ui.academy.rating.midterm_penalty'; readonly args: readonly [string] } | null {
+    return penalty > 0 ? { key: 'ui.academy.rating.midterm_penalty', args: [String(penalty)] } : null;
+}
+
+/** 結業評級：依學府五維的 academyRatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
+export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>, deduction = 0): AcademyGrade {
+    const score = academyRatingScore(stats, deduction);
     if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';
     if (score >= ACADEMY_GRADE_SCORE_MIN.A) return 'A';
     if (score >= ACADEMY_GRADE_SCORE_MIN.B) return 'B';
@@ -83,6 +129,19 @@ export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>):
 }
 
 /** 結業寫回；快照未結業或不屬於該武將時拋錯，輸入物件不會被改動 */
+/**
+ * 生平印記去重：同 id 只留最高星級；同星級留先出現的那筆。保留留下來那筆的原位置，回傳新陣列、不改傳入陣列。
+ */
+export function dedupeCareerMarks<T extends { readonly id: string; readonly stars: number }>(marks: readonly T[]): T[] {
+    const winnerIndex = new Map<string, number>();
+    marks.forEach((m, i) => {
+        const j = winnerIndex.get(m.id);
+        if (j === undefined || m.stars > marks[j].stars) winnerIndex.set(m.id, i);
+    });
+    const keep = new Set(winnerIndex.values());
+    return marks.filter((_, i) => keep.has(i)).map((m) => ({ ...m }));
+}
+
 export function applyAcademyGraduation(
     general: Readonly<GeneralConfig>,
     snapshot: Readonly<AcademyStateSnapshot>,
@@ -104,12 +163,24 @@ export function applyAcademyGraduation(
     const knownTraits = next.learnedTraits ?? [];
     const traits = snapshot.learnedTraits.filter((t, i, arr) => arr.indexOf(t) === i && knownTraits.indexOf(t) < 0);
     next.learnedTraits = [...knownTraits, ...traits];
+    // 重入保護（審查高 1）：快照已記錄結業因子、且武將身上已有同一批因子，視為已結算過，
+    // 不再 append 因子與生平印記、不再加成適性（這些是累加，不是覆寫）。
+    // 審查中 3：因子清單為空時無從判斷是否已寫回（空集合恆被包含），不能當成已結算，否則適性加成永遠不套；
+    // graduatedFactors !== undefined 只表示快照經過結算（Settle 一律寫入陣列），舊存檔缺欄位維持原行為。
+    // 武將端結算旗標 academyGradSettled：第一次結業寫回時記下，之後重入（含空因子清單）不再加成適性。
+    const settledFactors = snapshot.graduatedFactors;
+    const flagged = next as GeneralConfig & { academyGradSettled?: boolean };
+    const alreadySettled = flagged.academyGradSettled === true
+        || (settledFactors !== undefined
+            && settledFactors.length > 0
+            && containsAllFactors(next.academyGraduationFactors ?? [], settledFactors));
+    if (!alreadySettled) flagged.academyGradSettled = true;
     const careerMark = snapshot.graduatedCareerMark ?? null;
     if (careerMark) {
-        next.careerMarks = [...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }];
+        next.careerMarks = dedupeCareerMarks([...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }]);
     }
     const aptitudeBoosts: AptitudeBoostOutcome[] = [];
-    for (const target of snapshot.pendingAptitudeBoosts ?? []) {
+    for (const target of alreadySettled ? [] : snapshot.pendingAptitudeBoosts ?? []) {
         const outcome = boostSingleAptitude(next, target);
         if (outcome) aptitudeBoosts.push(outcome);
     }
@@ -122,12 +193,12 @@ export function applyAcademyGraduation(
         next.academyTalentAwaken = { ...talentAwaken };
     }
     // 因子：新快照（有 inheritSeedHex）且未擲過才擲一次（同種子同結果）；舊快照缺欄位不補擲，視同 existing: []
-    const grade = academyGradeOf(snapshot.stats);
+    const grade = academyGradeOf(snapshot.stats, midtermMissRatingDeduction(snapshot.midtermMissed));
     const factorRng = snapshot.inheritSeedHex ? new AcademyRng(snapshot.inheritSeedHex, ACADEMY_TOTAL_TURNS + 1) : null;
     const greenPool = (options.greenCandidates ?? []).filter((id) => known.indexOf(id) < 0 && newTactics.indexOf(id) < 0);
     const graduationFactors = snapshot.graduatedFactors === undefined && factorRng
         ? rollGraduationFactors({ grade, greenCandidates: greenPool }, factorRng)
         : (snapshot.graduatedFactors ?? []).map((f) => ({ ...f }));
-    if (graduationFactors.length > 0) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
+    if (graduationFactors.length > 0 && !alreadySettled) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
     return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors };
 }

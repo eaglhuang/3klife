@@ -19,7 +19,10 @@ import type { HallStagePlacement } from '../../core/systems/HallStagePlanner';
 import { HallMarkStyle, HallStageDecor, hallStageCrowdPose } from '../../core/systems/HallStageCrowdPose';
 import { crowdTintFor, smoothToward, staggerTagRows, type TagBox } from '../../core/systems/HallCrowdVariant';
 import type { HallCrowdReaction } from '../../core/systems/HallCrowdReaction';
+import type { HallPairPoint } from '../../core/systems/HallPairTalk';
 import { HallWander, WANDER_ANIMS, type WanderActorState } from '../../shared/lobby/wanderCore';
+import { HallPairTalkPlanner, type PairTalkSpot } from '../../shared/lobby/pairTalkPlanner';
+import { AVATAR_TALK_HOLD_SEC, showAvatarBubbleText, showPairTalk } from '../core/AvatarTalkBubble';
 import {
     CanvasSize,
     HallWanderData,
@@ -86,6 +89,8 @@ export class HallStageCrowd extends Component {
     /** 每位武將最近一次點擊的計時代號：連點時只有最後一次的放行計時有效 */
     private readonly _holdTokens = new Map<string, number>();
     private _wander: HallWander | null = null;
+    /** 相鄰兩位武將互相說一句（PROG-2-11304）；沒啟用走動就不建 */
+    private _pairTalk: HallPairTalkPlanner | null = null;
     private readonly _actors = new Map<string, CrowdActor>();
     /** 正在載入的人（id → 票號）；載完時票號對不上就丟棄，避免重複生成 */
     private readonly _pending = new Map<string, number>();
@@ -110,11 +115,41 @@ export class HallStageCrowd extends Component {
         this._wanderData = data;
         this._canvas = { width: canvas.width, height: canvas.height };
         this._onActorTap = onTap;
+        this._pairTalk = null;
+        if (data) {
+            const dialogue = services().dialogue.pairDialogueSource(() => services().i18n.currentLocale);
+            void dialogue.ensure();
+            this._pairTalk = new HallPairTalkPlanner(data.pairTalk, {
+                random: () => services().session.randomSource(),
+                hasPair: (a, b) => dialogue.hasPair(a, b),
+                talk: (plan) => this._startPairTalk(plan.first, plan.second, data.pairTalk.replyDelaySec),
+            });
+        }
+    }
+
+    /** 甲先說、過一會兒乙回話；頭像沒就緒（離場、退場中）就不說 */
+    private _startPairTalk(first: string, second: string, replyDelaySec: number): boolean {
+        const anchor = this.talkAnchorOf(first);
+        if (!anchor) return false;
+        const pick = showPairTalk(anchor, first, second);
+        if (!pick) return false;
+        this.scheduleOnce(() => {
+            const reply = this.talkAnchorOf(second);
+            if (reply) showAvatarBubbleText(reply, pick.reply, AVATAR_TALK_HOLD_SEC, second);
+        }, replyDelaySec);
+        return true;
     }
 
     /** 目前在場（含正在退場）的武將 id，測試與外部查詢用 */
     public actorIds(): string[] {
         return Array.from(this._actors.keys());
+    }
+
+    /** 在場武將的舞台座標（同一父節點下，距離可直接比）：相鄰武將互聊用（PROG-2-11395） */
+    public nearbyPoints(): HallPairPoint[] {
+        return Array.from(this._actors.values())
+            .filter((a) => !a.leaving && a.tag.isValid && a.tag.active)
+            .map((a) => ({ id: a.id, x: a.node.position.x, y: a.node.position.y }));
     }
 
     /** 在場且沒在退場的武將名牌節點：大廳武將自己開口時，泡泡以它當錨點（PROG-2-11238） */
@@ -197,11 +232,24 @@ export class HallStageCrowd extends Component {
         const step = clampWanderDt(dt, data.maxStepSec);
         const states = wander.step(step);
         states.forEach((state, order) => this._applyState(state, order, data, step));
+        this._pairTalk?.tick(step, this._pairTalkSpots(states));
         this._staggerTags(step);
         wander.drainRemoved().forEach(id => this._dispose(id));
     }
 
     /** 名牌防疊：位置相近的名牌分到不同列往下錯開，平滑移動；由場上實際位置算，不寫死座標（名牌基準位置每幀由走動更新重設，這裡只疊加偏移） */
+    /** 畫面上看得到、還沒退場的武將腳底位置（相鄰判定用） */
+    private _pairTalkSpots(states: readonly WanderActorState[]): PairTalkSpot[] {
+        const out: PairTalkSpot[] = [];
+        for (const s of states) {
+            if (!s.visible) continue;
+            const actor = this._actors.get(s.id);
+            if (!actor || actor.leaving) continue;
+            out.push({ id: s.id, x: s.x, y: s.y });
+        }
+        return out;
+    }
+
     private _staggerTags(dt: number): void {
         const decor = this._decor;
         if (!decor || !this._tagsVisible) return;

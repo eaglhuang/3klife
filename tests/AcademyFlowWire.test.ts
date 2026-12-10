@@ -84,7 +84,7 @@ export function createAcademyFlowWireSuite(): TestSuite {
 
     suite.test('紀事白話：沒有戰法名時換成通用文字、訓練失敗的小寫屬性與期中方針也換名', () => {
         const text = settleText((k) => k, {
-            turn: 3, gains: [], energyBefore: 50, energyAfter: 40, recovered: false, crashWarning: 0,
+            turn: 3, gains: [], energyBefore: 50, energyAfter: 40, recovered: false, crashWarning: 0, pointsBefore: 0, pointsAfter: 0, hintsGained: [],
             chronicles: [
                 { title: '訓練失敗', turn: 3, description: 'int 本回合訓練失敗，沒有增益' },
                 { title: '期中考評', turn: 3, description: '選定方針 BALANCE' },
@@ -93,7 +93,7 @@ export function createAcademyFlowWireSuite(): TestSuite {
         assert.isTrue(text.indexOf('智力 本回合訓練失敗') >= 0, text);
         assert.isTrue(text.indexOf('選定方針 補強均衡') >= 0, text);
         const noName = settleText((k) => k, {
-            turn: 3, gains: [], energyBefore: 50, energyAfter: 40, recovered: false, crashWarning: 0,
+            turn: 3, gains: [], energyBefore: 50, energyAfter: 40, recovered: false, crashWarning: 0, pointsBefore: 0, pointsAfter: 0, hintsGained: [],
             chronicles: [{ title: '師承提示', turn: 3, description: '獲得提示 TACA_99（Lv 1）' }],
         });
         assert.equals(false, noName.indexOf('TACA_99') >= 0, noName);
@@ -101,7 +101,7 @@ export function createAcademyFlowWireSuite(): TestSuite {
 
     suite.test('舊紀事沒有內文：只顯示標題，行為與接線前相同', () => {
         const text = settleText((k) => k, {
-            turn: 1, gains: [], energyBefore: 50, energyAfter: 40, recovered: false, crashWarning: 0,
+            turn: 1, gains: [], energyBefore: 50, energyAfter: 40, recovered: false, crashWarning: 0, pointsBefore: 0, pointsAfter: 0, hintsGained: [],
             chronicles: [{ title: '大考結業', turn: 1 }],
         });
         assert.isTrue(text.indexOf('紀事：大考結業（1）') >= 0, text);

@@ -6,6 +6,7 @@
  * 所有函式都不修改傳入物件；帳本變動一律回傳新物件。
  */
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
+import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 
 /** 技能檔位（檔位為 JSON 提案；規格 §3.3 僅定 Lv 1–3）。 */
 export type AcademySkillTier = 'small' | 'medium' | 'large';
@@ -187,4 +188,49 @@ export function readAcademyPoints(raw: unknown): AcademySkillPointLedger {
         return { balance: r.balance, earned: r.earned, spent: r.spent };
     }
     return createLedger(0);
+}
+
+/** 季折扣上限（百分比）。超過 100 的輸入視為 100；低於 0 或非有限數視為 0。 */
+export const SEASON_DISCOUNT_MAX_PCT = 100;
+
+/**
+ * 套用本季折扣（主修相關戰法，只到季末）。price 為 0 維持 0；其餘四捨五入，至少 1。
+ * 季末預覽（AcademySkillBuyEntry）與實際扣點共用此函式，確保預覽價＝實扣價。
+ * price 為負數或非有限數時丟錯。
+ */
+export function applySeasonDiscount(price: number, discountPct: number): number {
+    if (!Number.isFinite(price) || price < 0) {
+        throw new RangeError(`學費必須為非負數，收到 ${price}`);
+    }
+    if (price === 0) return 0;
+    const raw = Number.isFinite(discountPct) ? discountPct : 0;
+    const pct = Math.max(0, Math.min(SEASON_DISCOUNT_MAX_PCT, Math.round(raw)));
+    return Math.max(1, Math.round((price * (100 - pct)) / 100));
+}
+
+/**
+ * 買戰法（Lv1）的實際學費報價：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）。
+ * 預覽與扣點都走這支，避免兩邊各算各的。
+ */
+export function quoteTacticPrice(
+    tier: AcademySkillTier,
+    options: { purchasesThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
+): number {
+    const base = cumulativeLearnPrice(tier, 1, options.purchasesThisSeason);
+    return applySeasonDiscount(discountedPrice(base, options.hintLevel ?? 0), options.seasonDiscountPct ?? 0);
+}
+
+/**
+ * 判定戰法是否因身分不可買：奧義（靜態表 secretTacticIds 與呼叫端傳入的名單取聯集，不依呼叫端漏傳）或已學會。
+ * 回傳 null 表示可進入計價。
+ */
+export function tacticBlockReason(
+    tacticId: string,
+    options: { learnedIds?: ReadonlySet<string> | readonly string[]; secretIds?: readonly string[] } = {},
+): 'secret' | 'learned' | null {
+    const secret = new Set<string>([...(tacticTiersJson as unknown as { secretTacticIds: string[] }).secretTacticIds, ...(options.secretIds ?? [])]);
+    if (secret.has(tacticId)) return 'secret';
+    const learned = new Set<string>(options.learnedIds ?? []);
+    if (learned.has(tacticId)) return 'learned';
+    return null;
 }

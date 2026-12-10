@@ -195,6 +195,8 @@ export class ServiceLoader {
     public readonly ui = new UIManager();
     public readonly network = new NetworkService();
     public readonly sync = new SyncManager();
+    /** 存檔線上同步（單機時仍建立，isOnline 為 false）；生活圈「我的作品」面板讀上次同步時間用 */
+    public cloudSave: CloudSaveSync | null = null;
     /** 三國大腦中台 API facade：Cocos UI 只透過此服務呼叫 NPC brain，不直接散落 HTTP。 */
     public readonly npcDialogue = new NpcDialogueService();
     /** 玩家-武將互動記憶回寫 adapter：訂閱全域事件後 fire-and-forget 寫回 npc-brain。 */
@@ -391,6 +393,7 @@ export class ServiceLoader {
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         });
+        this.cloudSave = cloud;
         this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
         this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
@@ -425,11 +428,15 @@ export class ServiceLoader {
         this.localApi.setChildGrowthHost(this.session.childGrowthHost);
         // 學府修業（PROG-2-9215）：紀錄讀寫（save.read／save.write domain=academy）與種子簽發（rng.issueSeed）由 GameSession 提供
         this.localApi.setAcademyHost(this.session.academyHost);
+        // 糧草入帳（grain.grant）：府庫軍糧由 GameSession 權威寫入；每次呼叫才取 session，讀檔換局後仍指向現行 session
+        this.localApi.setGrainHost({ creditMilitaryFood: (amount) => this.session.creditMilitaryFood(amount) });
         // 物品庫存（PROG-2-9203）：家庭倉庫＝玩家庫存表；季結的定期發放與入學／退還都走 item.* 命令
         this.applyItemConfig();
         this.localApi.setItemAuthority(this.session.itemAuthority());
         this.session.setItemApi(this.localApi.api);
         this.session.setMarketSellSink((ctx) => this.localApi?.setMarketSellContext(ctx));
+        // 雜貨鋪買賣成功記入主公小事（DailyLordNews 的 trade）
+        this.localApi?.setLordDeedHook(() => this.session.recordLordDeed('trade'));
         // 獎勵 base（PROG-2-9205）：獎池／套件設定、亂數會話與保底存在 GameSession，戰後里程碑獎勵走 reward.claim
         this.applyRewardConfig();
         // 支援卡發放（PROG-2-9242）：入學／傳承／傳承滿轉學分都走 item.* 命令；卡表與規則用 getter，設定重載後立即生效
