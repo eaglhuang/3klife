@@ -149,6 +149,8 @@ export function checkBorrowable(
     const { borrowerId, snapshot, turn } = request;
     if (!snapshot.ownerId || !snapshot.generalId) return { ok: false, blocked: 'INVALID_SNAPSHOT' };
     if (snapshot.ownerId === borrowerId) return { ok: false, blocked: 'SELF_BORROW' };
+    // 季序必須是有限數：NaN 會讓年度上限與冷卻的比較恆為 false（審查 L-6）
+    if (!Number.isFinite(turn)) return { ok: false, blocked: 'INVALID_SNAPSHOT' };
 
     const year = Math.floor(turn / rules.seasonsPerYear);
     const usedThisYear = ledger.records.filter(

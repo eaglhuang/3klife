@@ -26,7 +26,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import {
-    ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, AcademyControlMode, AcademyId,
+    ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEARS, AcademyControlMode, AcademyId,
     type AcademyActionPayload, type AcademyStateSnapshot, type AcademyStatKey,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
@@ -152,7 +152,7 @@ function generalFor(snap: AcademyStateSnapshot): GeneralConfig {
 }
 
 function settleInput(run: EngineRun, extra: Partial<AcademyGraduationSettleInput> = {}): AcademyGraduationSettleInput {
-    return { year: 3, prayerMentors: run.mentors, isFinalYear: true, ...extra };
+    return { year: ACADEMY_YEARS, prayerMentors: run.mentors, isFinalYear: true, ...extra };
 }
 
 function settle(run: EngineRun, snap: AcademyStateSnapshot, extra: Partial<AcademyGraduationSettleInput> = {}): AcademyGraduationSettleResult {
@@ -179,14 +179,14 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
         }
     });
 
-    suite.test('引擎學年末祈禱：第 1、2、3 學年各祈禱一次並寫進快照，末學年後年度累計已重置為零', () => {
+    suite.test('引擎學年末祈禱：第 1、2 學年各祈禱一次並寫進快照，末學年後年度累計已重置為零', () => {
         const run = talliedRun();
-        for (const year of [1, 2, 3]) {
+        for (let year = 1; year <= ACADEMY_YEARS; year++) {
             assert.isTrue(hasGoddessPrayerFor(run.snap, year), `第 ${year} 學年沒有祈禱紀錄（每年都要演）`);
         }
-        assert.equals(3, readGoddessPrayerResults(run.snap).length, '祈禱紀錄應恰為 3 筆（不重領）');
+        assert.equals(ACADEMY_YEARS, readGoddessPrayerResults(run.snap).length, '祈禱紀錄應恰為 2 筆（不重領）');
         const prayerLog = run.snap.chronicles.filter((c) => c.title === '女神祈禱');
-        assert.equals(3, prayerLog.length, '年鑑應記 3 次女神祈禱');
+        assert.equals(ACADEMY_YEARS, prayerLog.length, '年鑑應記 2 次女神祈禱');
         for (const k of ACADEMY_STAT_KEYS) {
             assert.equals(0, run.snap.yearTrainByStat?.[k] ?? 0, `${k} 結業後年度訓練累計應已重置`);
             assert.equals(0, run.snap.yearRingByStat?.[k] ?? 0, `${k} 結業後年度彩圈累計應已重置`);
@@ -206,8 +206,10 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
         const run = talliedRun();
         const result = settle(run, run.snap);
         assert.isFalse(result.prayer.applied, '引擎已在第 36 回合祈禱，結算不應再次套用');
-        assert.equals(statsOf(run.snap.stats), statsOf(result.prayer.statsBefore), '結算前五維應與引擎結業快照相同');
-        assert.equals(statsOf(result.prayer.statsBefore), statsOf(result.prayer.statsAfter), '已祈禱者結算前後五維不變');
+        const rec = result.prayer.result;
+        assert.isTrue(rec !== null, '應回傳快照已記錄的祈禱結果');
+        assert.equals(rec!.perStat.str.before, result.prayer.statsBefore.str, '結算前五維讀祈禱記錄的祈禱前值（審查中 1）');
+        assert.equals(statsOf(run.snap.stats), statsOf(result.prayer.statsAfter), '結算後五維為引擎已入帳的五維，不重領');
         const deduction = midtermMissRatingDeduction(run.snap.midtermMissed);
         assert.equals(academyRatingScore(result.prayer.statsAfter, deduction), result.rating.score, '評分必須用祈禱後五維');
         assert.equals(academyGradeOf(result.prayer.statsAfter, deduction), result.rating.grade, '評級必須用祈禱後五維');
@@ -234,7 +236,7 @@ export function createAcademyFullYearIntegration3Suite(): TestSuite {
         const again = settle(run, first.snapshot);
         assert.isFalse(again.prayer.applied, '重進不應再套用祈禱');
         assert.equals(statsOf(first.snapshot.stats), statsOf(again.snapshot.stats), '重進五維不應再加');
-        assert.equals(3, readGoddessPrayerResults(again.snapshot).length, '重進祈禱紀錄不應重複');
+        assert.equals(ACADEMY_YEARS, readGoddessPrayerResults(again.snapshot).length, '重進祈禱紀錄不應重複');
         assert.equals(first.rating.grade, again.rating.grade, '重進評級應一致');
         assert.equals(first.rating.score, again.rating.score, '重進評分應一致');
     });

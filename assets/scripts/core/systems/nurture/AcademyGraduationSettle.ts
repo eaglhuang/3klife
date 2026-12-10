@@ -10,8 +10,9 @@
  *      若呼叫端給了父母因子資料，另算 inheritAcademyFactors 的傳承結果（只回報，不寫進武將）
  *
  * 不改既有函式簽名；輸入的武將與快照不會被改動；同輸入同輸出。
- * 重入保護：同學年祈禱已領過不重領；快照已有 graduatedFactors 時因子不重擲。
- * 但武將本體是「複製後累加」，呼叫端必須用回傳的 general／snapshot 覆蓋存檔，不可對同一份舊武將重複呼叫。
+ * 重入保護：同學年祈禱已領過（含引擎第 36 回合末已先祈禱）不重領，祈禱前後數字改讀快照已記錄的結果；
+ * 快照已有 graduatedFactors 時因子不重擲；武將身上已有同一批因子／生平印記時不重複寫入。
+ * 用回傳的 general／snapshot 再呼叫一次（閃退重進），得到與第一次相同的結果。
  *
  * Unity 對照：像副本結算的一個 Coroutine 總流程，依序呼叫各步驟，最後吐出一份結算 DTO。
  */
@@ -19,6 +20,7 @@ import type { GeneralConfig } from '../../models/GeneralUnit';
 import {
     academyGradeOf,
     academyRatingScore,
+    AcademyGraduationError,
     applyAcademyGraduation,
     midtermMissRatingDeduction,
     midtermPenaltyNoteOf,
@@ -37,7 +39,7 @@ import {
     type AcademyFactorInheritanceSource,
 } from './AcademyFactorInheritance';
 import { settleYearEndPrayer } from './AcademyYearTally';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_YEARS, type AcademyStateSnapshot, type AcademyStats, type AcademyStatKey } from './AcademyTypes';
 
 /** 結算步驟 id；順序固定，見 ACADEMY_SETTLE_ORDER */
 export type AcademySettleStepId = 'prayer' | 'rating' | 'mentor' | 'factors';
@@ -147,8 +149,12 @@ export function settleAcademyGraduation(
     snapshot: Readonly<AcademyStateSnapshot>,
     input: AcademyGraduationSettleInput,
 ): AcademyGraduationSettleResult {
+    const totalYears = ACADEMY_YEARS;
+    if (!Number.isInteger(input.year) || input.year < 1 || input.year > totalYears) {
+        throw new AcademyGraduationError(`結業年學年必須是 1～${totalYears} 的整數，收到 ${String(input.year)}`);
+    }
     // 1. 祈禱（先於評級）
-    const statsBefore = statsOf(snapshot.stats);
+    let statsBefore = statsOf(snapshot.stats);
     const prayed = settleYearEndPrayer(snapshot as AcademyStateSnapshot, {
         year: input.year,
         isFinalYear: input.isFinalYear ?? true,
@@ -158,6 +164,13 @@ export function settleAcademyGraduation(
         mood: input.mood,
     });
     const prayerApplied = prayed.prayer !== null && prayed.snapshot !== snapshot;
+    if (prayed.prayer !== null && !prayerApplied) {
+        // 該學年祈禱已入帳（引擎已先祈禱或重入）：五維已含爆發，statsBefore 改讀記錄的祈禱前五維（statsAfter 仍是現有已入帳五維），不重算不重領
+        const rec = prayed.prayer;
+        const before = {} as AcademyStats;
+        for (const k of ACADEMY_STAT_KEYS) before[k] = rec.perStat[k].before;
+        statsBefore = before;
+    }
 
     // 2. 評級：吃祈禱後五維與期中扣分（settleYearEndPrayer 已算，這裡直接採用同一組數字）
     const deduction = midtermMissRatingDeduction(prayed.snapshot.midtermMissed);

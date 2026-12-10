@@ -58,6 +58,8 @@ export interface AcademyGrowthRules {
     };
     midtermGoal: {
         turn: number;
+        /** 弱冠加冠禮回合（兩學年制第二學年中點） */
+        comingOfAgeTurn: number;
         fiveStatTotalAtLeast: number;
         metReward: { statDelta: number };
         missPenalty: { energyDelta: number };

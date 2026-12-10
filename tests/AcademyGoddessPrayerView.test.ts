@@ -5,10 +5,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { clampAcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_STAT_KEYS, clampAcademyStats } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import {
     ACADEMY_GODDESS_PRAYER_CONFIG as CFG,
     computeGoddessPrayer,
+    prayerCreditedStats,
     type AcademyGoddessPrayerInput,
     type AcademyGoddessPrayerResult,
 } from '../assets/scripts/core/systems/nurture/AcademyGoddessPrayer';
@@ -141,12 +142,14 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
         assert.equals(10, v.nextYearBonusPct);
     });
 
-    suite.test('第 8 格：修業後＋祈禱增量＝現值，合計 633→720，評級預告與結果一致', () => {
+    suite.test('第 8 格：修業後＋祈禱增量＝現值，合計 633→725，評級預告與結果一致', () => {
         const result = must(computeGoddessPrayer(exampleInput()));
         const v = buildAcademyGoddessPrayerView(result);
         assert.equals(633, v.totalBefore);
-        assert.equals(87, v.totalGain);
-        assert.equals(720, v.totalAfter);
+        // 12/10 審查：畫面改讀入帳值，87 點祈禱增量再加五連星的全維加成 +1×5＝92，合計 725（與實際入帳一致）
+        assert.equals(92, v.totalGain);
+        assert.equals(725, v.totalAfter);
+        assert.equals(0, v.clippedTotal);
         assert.equals(v.totalBefore + v.totalGain, v.totalAfter);
         assert.equals(academyGradeOf(credited(result)), v.grade.gradeAfter);
         assert.equals(academyGradeOf(exampleInput().stats), v.grade.gradeBefore);
@@ -304,8 +307,11 @@ export function createAcademyGoddessPrayerViewSuite(): TestSuite {
             achievements: [{ id: 'FIVE_STAR_CHAIN', reward: { allStatBonus: 5 } }],
         };
         const v = buildAcademyGoddessPrayerView(result);
-        // 五維各 500 總 2500 超過總量 2000，入帳後夾成 500/500/500/500/0 之類（沿用 clampAcademyStats）
-        assert.equals(academyRatingScore(clampAcademyStats({ str: cap, int: cap, lea: cap, pol: cap, cha: cap })), v.grade.scoreAfter);
+        // 五維各 500 總 2500 超過總量 2000：入帳後總量 ≤2000，且不低於祈禱前（保護性夾限，見 prayerCreditedStats）
+        const c = prayerCreditedStats(result, CFG);
+        assert.equals(academyRatingScore(c), v.grade.scoreAfter);
+        assert.isTrue(ACADEMY_STAT_KEYS.reduce((s, k) => s + c[k], 0) <= 2000);
+        for (const k of ACADEMY_STAT_KEYS) assert.isTrue(c[k] >= base.perStat[k].before, `${k} 不低於祈禱前`);
     });
 
     return suite;

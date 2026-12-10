@@ -15,8 +15,13 @@
  */
 import knowledgeJson from '../../../../resources/data/academy-knowledge-ledger.json';
 import { FACILITY_MAX_LEVEL } from './AcademyFacilityLevel';
-import { purchaseTactic, type AcademyTacticPurchaseResult } from './AcademyGraduationPurchase';
-import { readAcademyPoints, type AcademySkillPointLedger, type AcademySkillTier } from './AcademySkillPointLedger';
+import {
+    quoteTacticPrice,
+    readAcademyPoints,
+    withinSeasonCap,
+    type AcademySkillPointLedger,
+    type AcademySkillTier,
+} from './AcademySkillPointLedger';
 
 /** 入帳來源。 */
 export type KnowledgeSource = 'course' | 'outing' | 'midterm' | 'summer';
@@ -207,9 +212,9 @@ export function upgradeFacilityWithKnowledge(
 }
 
 /**
- * 買戰法（Lv1）：價格與上限判定完全沿用 purchaseTactic（含選填 seasonDiscountPct），
+ * 買戰法（Lv1）：價格與上限判定與 purchaseTactic 相同（共用 quoteTacticPrice，含選填 seasonDiscountPct），
  * 扣點走 spendKnowledge（用途 tactic），成功時同步記入統一明細。
- * 與 purchaseTactic（舊學識點帳本路徑）並存：要記入統一帳本明細就呼叫本函式，舊呼叫端維持原樣。
+ * AcademyGraduationPurchase.purchaseTacticFromKnowledge 轉呼叫本函式。
  */
 export function purchaseTacticWithKnowledge(
     ledger: AcademyKnowledgeLedger,
@@ -217,16 +222,16 @@ export function purchaseTacticWithKnowledge(
     tier: AcademySkillTier,
     options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; turn?: number },
 ): KnowledgeTacticPurchaseResult {
-    const result: AcademyTacticPurchaseResult = purchaseTactic(toSkillPointLedger(ledger), tier, options);
-    if (!result.ok) {
-        return { ok: false, ledger, price: result.price, reason: result.reason };
+    // 計價與上限判定同 purchaseTactic（共用 quoteTacticPrice／withinSeasonCap），扣點走 spendKnowledge。
+    const price = quoteTacticPrice(tier, options);
+    if (!withinSeasonCap(options.spentThisSeason, price)) {
+        return { ok: false, ledger, price, reason: 'season-cap' };
     }
-    const spent = spendKnowledge(ledger, 'tactic', result.price, { refId: tacticId, turn: options.turn });
+    const spent = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
     if (!spent.ok) {
-        // 理論上不會發生（purchaseTactic 已檢查餘額）；保險起見仍回傳原帳本
-        return { ok: false, ledger, price: result.price, reason: 'insufficient' };
+        return { ok: false, ledger, price, reason: spent.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };
     }
-    return { ok: true, ledger: spent.ledger, price: result.price };
+    return { ok: true, ledger: spent.ledger, price };
 }
 
 /** 轉接：統一帳本 → 既有 AcademySkillPointLedger（只取 balance／earned／spent，供 purchaseTactic 等既有函式使用）。 */
@@ -264,18 +269,50 @@ export function isKnowledgeLedgerShape(raw: unknown): boolean {
 
 /**
  * 轉接讀取：從快照取「目前有效的學識點帳本」，不合併兩本帳、不改快照欄位。
- * 優先讀 knowledgeLedger（結構合格才採用）；沒有或壞掉時改讀舊 academyPoints 並轉成統一帳本；兩者都沒有回空帳本。
- * 接線期間所有「讀餘額」的地方都走這支，避免兩本帳各讀各的而分叉。
+ * 優先讀 knowledgeLedger（結構合格才採用）；沒有或壞掉且尚未遷移（academyPointsMigrated 不是 true）時，
+ * 改讀舊 academyPoints 並轉成統一帳本；已遷移但帳本壞掉回空帳本，避免舊值回彈。兩者都沒有回空帳本。
+ * 所有「讀餘額」的地方都走這支；舊欄位 academyPoints 視為唯讀。
  */
 export function readSnapshotKnowledgeLedger(
-    snapshot: { readonly knowledgeLedger?: unknown; readonly academyPoints?: unknown },
+    snapshot: { readonly knowledgeLedger?: unknown; readonly academyPoints?: unknown; readonly academyPointsMigrated?: boolean },
 ): AcademyKnowledgeLedger {
     if (isKnowledgeLedgerShape(snapshot.knowledgeLedger)) return readKnowledgeLedger(snapshot.knowledgeLedger);
+    if (snapshot.academyPointsMigrated === true) return createKnowledgeLedger();
     return fromSkillPointLedger(readAcademyPoints(snapshot.academyPoints));
 }
 
 /**
- * 讀回存檔。舊檔缺欄、型別錯誤、或 balance ≠ earned − spent 時回空帳本（0 點），不補點。
+ * 快照入帳（S13 唯一寫入口）：把 amount 以 source 記入統一帳本，回傳新帳本；呼叫端自行寫回 knowledgeLedger。
+ * 金額不合法時回原帳本。舊 academyPoints 不會被改動。
+ */
+export function earnSnapshotKnowledge(
+    snapshot: { readonly knowledgeLedger?: unknown; readonly academyPoints?: unknown; readonly academyPointsMigrated?: boolean },
+    source: KnowledgeSource,
+    amount: number,
+    options: { refId?: string; turn?: number } = {},
+): AcademyKnowledgeLedger {
+    return earnKnowledge(readSnapshotKnowledgeLedger(snapshot), source, amount, options).ledger;
+}
+
+/**
+ * 舊存檔一次性遷移：未標記 academyPointsMigrated 時，把學識點收斂到 knowledgeLedger 並打旗標。
+ * 已有合格帳本以帳本為準；否則有舊 academyPoints 就轉成期初餘額；兩者都沒有不補點、不打旗標。
+ * 已打旗標的快照原樣回傳（不重轉）。回傳新物件，舊 academyPoints 保留為唯讀。
+ */
+export function migrateLegacyAcademyPoints<T extends { knowledgeLedger?: AcademyKnowledgeLedger; academyPoints?: unknown; academyPointsMigrated?: boolean }>(
+    snapshot: T,
+): T {
+    if (snapshot.academyPointsMigrated === true) return snapshot;
+    if (isKnowledgeLedgerShape(snapshot.knowledgeLedger)) {
+        return { ...snapshot, knowledgeLedger: readKnowledgeLedger(snapshot.knowledgeLedger), academyPointsMigrated: true };
+    }
+    if (snapshot.academyPoints === undefined) return snapshot;
+    return { ...snapshot, knowledgeLedger: fromSkillPointLedger(readAcademyPoints(snapshot.academyPoints)), academyPointsMigrated: true };
+}
+
+/**
+ * 讀回存檔。舊檔缺欄、型別錯誤時回空帳本（0 點），不補點。
+ * balance ≠ earned − spent 時不歸零：只要 earned ≥ spent 就保留 earned − spent 當餘額（審查 L3）；無法還原才回空帳本。
  * 明細中不合法的筆數會被略過；明細不影響餘額的判定。
  */
 export function readKnowledgeLedger(raw: unknown): AcademyKnowledgeLedger {
@@ -283,11 +320,11 @@ export function readKnowledgeLedger(raw: unknown): AcademyKnowledgeLedger {
     if (!r || !isNonNegativeInteger(r.balance) || !isNonNegativeInteger(r.earned) || !isNonNegativeInteger(r.spent)) {
         return createKnowledgeLedger();
     }
-    if (r.balance !== r.earned - r.spent) {
+    if (r.earned < r.spent) {
         return createKnowledgeLedger();
     }
     const entries = Array.isArray(r.entries) ? r.entries.filter(isValidEntry).map(copyEntry) : [];
-    return { balance: r.balance, earned: r.earned, spent: r.spent, entries };
+    return { balance: r.earned - r.spent, earned: r.earned, spent: r.spent, entries };
 }
 
 function isValidEntry(value: unknown): value is KnowledgeEntry {

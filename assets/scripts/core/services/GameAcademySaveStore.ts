@@ -13,7 +13,7 @@
  */
 import type { AcademyActionPayload, AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
-import { ACADEMY_TOTAL_TURNS } from '../systems/nurture/AcademyTypes';
+import { ACADEMY_TOTAL_TURNS, isAcademyYearEnd } from '../systems/nurture/AcademyTypes';
 import type { GameTimeState } from '../systems/GameClock';
 import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
@@ -22,7 +22,7 @@ import { readOpportunityState } from '../systems/nurture/AcademyOpportunitySkill
 import { readAcademyFatigue } from '../systems/nurture/AcademyFatigue';
 import { readAcademyPoints } from '../systems/nurture/AcademySkillPointLedger';
 import { createInjury, readAcademyInjury } from '../systems/nurture/AcademyInjury';
-import { isKnowledgeLedgerShape, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
+import { isKnowledgeLedgerShape, migrateLegacyAcademyPoints, readKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
 import { readMentorGratitude } from '../systems/nurture/AcademyMentorGratitude';
 import { FACILITY_MAX_LEVEL } from '../systems/nurture/AcademyFacilityLevel';
 
@@ -131,7 +131,15 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
     if (state.quickLearn !== undefined) state.quickLearn = readQuickLearnTrait(state.quickLearn);
     if (state.talentAwaken !== undefined) state.talentAwaken = readTalentAwakenState(state.talentAwaken);
     if (state.seasonTrainByStat !== undefined) state.seasonTrainByStat = readTrainByStat(state.seasonTrainByStat);
-    state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    if (state.yearTrainByStat === undefined) {
+        // 12/10 審查：舊檔缺學年累計。學年中途存檔不能直接歸零（祈禱會偏弱），
+        // 以本季訓練紀錄（seasonTrainByStat，季末才歸零）當保守下限；學年交界（第 18、36 回合）或沒有紀錄就從空開始。
+        const turn = state.currentTurn;
+        const midYear = typeof turn === 'number' && Number.isSafeInteger(turn) && turn > 0 && !isAcademyYearEnd(turn);
+        state.yearTrainByStat = midYear ? readTrainByStat(state.seasonTrainByStat) : {};
+    } else {
+        state.yearTrainByStat = readTrainByStat(state.yearTrainByStat);
+    }
     state.yearRingByStat = readTrainByStat(state.yearRingByStat);
     state.injury = state.injury === undefined ? createInjury() : readAcademyInjury(state.injury);
     if (state.talentAwakenEffect !== undefined) {
@@ -158,6 +166,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         else delete state.mentorGratitude;
     }
     if (state.academyPoints !== undefined) state.academyPoints = readAcademyPoints(state.academyPoints);
+    // S13：學識點唯一來源是 knowledgeLedger；舊檔第一次讀入把 academyPoints 轉成期初餘額並打旗標，之後不再重轉
+    if (state.academyPointsMigrated !== undefined && typeof state.academyPointsMigrated !== 'boolean') delete state.academyPointsMigrated;
+    Object.assign(state, migrateLegacyAcademyPoints(state as unknown as AcademyStateSnapshot));
     if (state.academyHintCandidates !== undefined) {
         const ids: unknown = state.academyHintCandidates;
         if (Array.isArray(ids)) {

@@ -153,7 +153,7 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
     slash: ['sfx_hit_blade', 'weapon'],
     pierce: ['sfx_hit_pierce'],
     charge: ['sfx_atk_charge'],
-    volley: ['sfx_atk_arrow_whoosh', 'sfx_hit_arrow'],
+    volley: ['sfx_atk_arrow_whoosh_loud', 'sfx_hit_arrow_loud'],
     shadow: ['teleport'],
     guard: ['shield'],
     chain: ['sfx_hit_clash'],

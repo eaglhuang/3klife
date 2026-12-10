@@ -70,6 +70,25 @@ function boostSingleAptitude(next: GeneralConfig, rawTarget: string): AptitudeBo
 
 export class AcademyGraduationError extends Error {}
 
+function factorKeyOf(f: { color: string; key: string; stars: number }): string {
+    return `${f.color}:${f.key}:${f.stars}`;
+}
+
+/** existing 是否已包含 wanted 的每一筆（以 color:key:stars 計數，重複因子要有同樣份數） */
+function containsAllFactors(
+    existing: ReadonlyArray<{ color: string; key: string; stars: number }>,
+    wanted: ReadonlyArray<{ color: string; key: string; stars: number }>,
+): boolean {
+    const pool = new Map<string, number>();
+    for (const f of existing) pool.set(factorKeyOf(f), (pool.get(factorKeyOf(f)) ?? 0) + 1);
+    for (const f of wanted) {
+        const left = pool.get(factorKeyOf(f)) ?? 0;
+        if (left <= 0) return false;
+        pool.set(factorKeyOf(f), left - 1);
+    }
+    return true;
+}
+
 /** 學府結業評級門檻（數值在 academy-growth-rules.json 的 rating.thresholds；12/09 調整為 S508／A468／B250，RatingScore 尺度見 academyRatingScore） */
 export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = ACADEMY_GROWTH_RULES.rating.thresholds;
 
@@ -131,12 +150,16 @@ export function applyAcademyGraduation(
     const knownTraits = next.learnedTraits ?? [];
     const traits = snapshot.learnedTraits.filter((t, i, arr) => arr.indexOf(t) === i && knownTraits.indexOf(t) < 0);
     next.learnedTraits = [...knownTraits, ...traits];
+    // 重入保護（審查高 1）：快照已記錄結業因子、且武將身上已有同一批因子，視為已結算過，
+    // 不再 append 因子與生平印記、不再加成適性（這些是累加，不是覆寫）。
+    const alreadySettled = snapshot.graduatedFactors !== undefined
+        && containsAllFactors(next.academyGraduationFactors ?? [], snapshot.graduatedFactors);
     const careerMark = snapshot.graduatedCareerMark ?? null;
-    if (careerMark) {
+    if (careerMark && !(next.careerMarks ?? []).some((m) => m.id === careerMark.id && m.stars === careerMark.stars)) {
         next.careerMarks = [...(next.careerMarks ?? []), { id: careerMark.id, stars: careerMark.stars }];
     }
     const aptitudeBoosts: AptitudeBoostOutcome[] = [];
-    for (const target of snapshot.pendingAptitudeBoosts ?? []) {
+    for (const target of alreadySettled ? [] : snapshot.pendingAptitudeBoosts ?? []) {
         const outcome = boostSingleAptitude(next, target);
         if (outcome) aptitudeBoosts.push(outcome);
     }
@@ -155,6 +178,6 @@ export function applyAcademyGraduation(
     const graduationFactors = snapshot.graduatedFactors === undefined && factorRng
         ? rollGraduationFactors({ grade, greenCandidates: greenPool }, factorRng)
         : (snapshot.graduatedFactors ?? []).map((f) => ({ ...f }));
-    if (graduationFactors.length > 0) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
+    if (graduationFactors.length > 0 && !alreadySettled) next.academyGraduationFactors = [...(next.academyGraduationFactors ?? []), ...graduationFactors];
     return { general: next, grade, statTotal, newTactics, traits, careerMark, aptitudeBoosts, talentAwaken, graduationFactors };
 }

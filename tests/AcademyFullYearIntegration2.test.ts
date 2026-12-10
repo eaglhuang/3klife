@@ -21,7 +21,7 @@ import { academyGradeOf, academyRatingScore, applyAcademyGraduation, midtermMiss
 import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { readYearTally, resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import {
-    createKnowledgeLedger, earnKnowledge, fromSkillPointLedger, readKnowledgeLedger, spendKnowledge, toSkillPointLedger,
+    createKnowledgeLedger, earnKnowledge, fromSkillPointLedger, readKnowledgeLedger, readSnapshotKnowledgeLedger, spendKnowledge, toSkillPointLedger,
     KNOWLEDGE_SOURCES, type AcademyKnowledgeLedger,
 } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { ACADEMY_MENTOR_GRATITUDE_CONFIG, computeMentorGratitude, readMentorGratitude } from '../assets/scripts/core/systems/nurture/AcademyMentorGratitude';
@@ -29,7 +29,6 @@ import { ACADEMY_OUTING_ENCOUNTER_RULES, encounterChancePct, rollAcademyOutingEn
 import { ACADEMY_INJURY_RULES, createInjury, injuryFailBonusPct, isInjured, readAcademyInjury, rollSprain, tickInjuryTurn } from '../assets/scripts/core/systems/nurture/AcademyInjury';
 import { inheritAcademyFactors, DEFAULT_ACADEMY_FACTOR_INHERITANCE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyFactorInheritance';
 import type { AcademyFactorRecord } from '../assets/scripts/core/systems/nurture/AcademyGraduationFactors';
-import { readAcademyPoints } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 import {
     ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -184,7 +183,7 @@ export function createAcademyFullYearIntegration2Suite(): TestSuite {
         const stored = { ...run.snap, knowledgeLedger: JSON.parse(JSON.stringify(ledger)) as AcademyKnowledgeLedger };
         assert.equals(ledger.balance, readKnowledgeLedger(stored.knowledgeLedger).balance, '存檔讀回餘額一致');
         assert.equals(0, readKnowledgeLedger(legacyOf(run.snap).knowledgeLedger).balance, '舊存檔缺欄位讀為空帳本');
-        assert.equals(0, readKnowledgeLedger({ balance: 5, earned: 1, spent: 0 }).balance, '壞帳本不補點');
+        assert.equals(1, readKnowledgeLedger({ balance: 5, earned: 1, spent: 0 }).balance, '壞帳本不補點，保留 earned−spent（S13）');
         const legacy = toSkillPointLedger(ledger);
         assert.equals(ledger.balance, fromSkillPointLedger(legacy).balance, '轉接舊帳本後餘額一致');
     });
@@ -345,8 +344,8 @@ export function createAcademyFullYearIntegration2Suite(): TestSuite {
         assert.equals(settled.grade, result.grade, '結算時算出的評級應與結業寫回的評級一致');
         assert.equals(30, readKnowledgeLedger(JSON.parse(JSON.stringify(snap.knowledgeLedger))).balance, '帳本隨快照存讀一致');
         assert.equals(gratitude.level, readMentorGratitude(JSON.parse(JSON.stringify(snap.mentorGratitude)))!.level, '師恩隨快照存讀一致');
-        // 已知缺口（記在 PR 描述）：祈禱溢出學識點進 academyPoints，與 knowledgeLedger 是兩本帳
-        const points = readAcademyPoints(settled.snapshot.academyPoints).balance;
+        // S13：祈禱溢出學識點與其他點數同走 knowledgeLedger（單一帳本）
+        const points = readSnapshotKnowledgeLedger(settled.snapshot).balance;
         assert.isTrue(points >= 0, '祈禱溢出入帳的學識點不得為負');
         const legacyResult = applyAcademyGraduation({ id: CHILD_ID_OF(run), name: '舊存檔' } as unknown as GeneralConfig, legacyOf(settled.snapshot));
         assert.isTrue(legacyResult.grade === 'S' || legacyResult.grade === 'A' || legacyResult.grade === 'B' || legacyResult.grade === 'C', '舊存檔結業評級異常');
