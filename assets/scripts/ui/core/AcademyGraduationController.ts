@@ -124,7 +124,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         this._generalId = generalId;
         // 名冊已存過剩餘點數（買過戰法）就以它為準，重進畫面不回彈
         this._ledger = result.general.academyKnowledgeLedger ?? readSnapshotKnowledgeLedger(source);
-        this._learned = [...new Set([...(source.learnedTactics ?? []), ...(result.general.learnedTactics ?? []), ...result.newTactics])];
+        this._learned = Array.from(new Set([...(source.learnedTactics ?? []), ...(result.general.learnedTactics ?? []), ...result.newTactics]));
         this._facilityLevel = source.facilityLevel;
         this._purchases = 0;
         this._spent = 0;
