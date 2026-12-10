@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_note": "學府培育事件 → 台詞情境鍵的對照表（PROG-2-lineselect）。鍵格式為「事件類別.值」，值必須是 academy-line-contexts.json 裡的 contextKey。AcademyLineSelector 讀這份表把事件換成情境，再用 AcademyLineBank 取句。",
+  "_note": "學府培育事件 → 台詞情境鍵的對照表（PROG-2-lineselect）。鍵格式為「事件類別.值」，值必須是 academy-line-contexts.json 裡的 contextKey。學府節點 9 類（enroll、training.success／fail、rest、summer_camp、coming_of_age、buy_skill、hall_upgrade、mentor_thanks）對應 AcademyLineEvent 的 kind。AcademyLineSelector 讀這份表把事件換成情境，再用 AcademyLineBank 取句。",
   "personalities": ["Loyal", "Brave", "Wise", "Playful"],
   "fallbackPersonality": "Loyal",
   "entries": {
@@ -59,6 +59,15 @@
     "encounter.hill.met": "academy-encounter-hill-met",
     "encounter.hill.bond": "academy-encounter-hill-bond",
     "encounter.garden.met": "academy-encounter-garden-met",
-    "encounter.garden.bond": "academy-encounter-garden-bond"
+    "encounter.garden.bond": "academy-encounter-garden-bond",
+    "enroll": "academy-enroll-greet",
+    "training.success": "academy-train-success",
+    "training.fail": "academy-train-fail",
+    "rest": "academy-rest",
+    "summer_camp": "academy-summer-camp",
+    "coming_of_age": "academy-coming-of-age",
+    "buy_skill": "academy-buy-skill",
+    "hall_upgrade": "academy-hall-upgrade",
+    "mentor_thanks": "academy-mentor-thanks"
   }
 }

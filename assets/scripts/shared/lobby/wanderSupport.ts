@@ -7,6 +7,7 @@
  * 速度一律由核心的 WALK_GROUND_SPEED（骨架單位／秒）乘上顯示縮放得到，不另外手調，腳才不會在地上滑。
  */
 import { WALK_GROUND_SPEED, WANDER_EXIT_MARGIN, WanderActorConfig, WanderConfig, WanderTier, Rect, Vec2 } from './wanderCore';
+import { HallPairTalkConfig, parseHallPairTalkConfig } from './pairTalkPlanner';
 
 export interface HallWanderData {
     seed: number;
@@ -26,6 +27,8 @@ export interface HallWanderData {
     spine: Record<string, string>;
     /** 通用步態（沒有骨架的靜態小人）：走動時上下晃的高度（舞台像素）與每秒晃幾次。 */
     staticGait: { bobPx: number; bobHz: number };
+    /** 相鄰兩位武將互相說一句的機率與冷卻（見 pairTalkPlanner）；沒寫就用預設值。 */
+    pairTalk: HallPairTalkConfig;
 }
 
 /** 通用步態的預設值：設定檔缺欄位時使用 */
@@ -141,5 +144,6 @@ export function parseHallWanderData(raw: unknown): HallWanderData | null {
         maxStepSec: Number.isFinite(d.maxStepSec) && (d.maxStepSec as number) > 0 ? (d.maxStepSec as number) : 0.1,
         spine: d.spine && typeof d.spine === 'object' ? { ...d.spine } : {},
         staticGait: parseStaticGait(d.staticGait),
+        pairTalk: parseHallPairTalkConfig(d.pairTalk),
     };
 }

@@ -21,6 +21,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES, Faction, TurnPhase } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { UI_EVENTS } from '../core/UIEvents';
+import { battleTr } from '../../core/managers/BattleTr';
 import { ActionCommandComposite } from './ActionCommandComposite';
 import type { BattleHUD } from './BattleHUD';
 import { BattleHUDComposite } from './BattleHUDComposite';

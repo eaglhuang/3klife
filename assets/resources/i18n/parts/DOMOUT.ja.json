@@ -1,0 +1,15 @@
+{
+  "ui.domesticOutcome.glyph.farming": "耕",
+  "ui.domesticOutcome.glyph.commerce": "商",
+  "ui.domesticOutcome.glyph.diplomacy": "交",
+  "ui.domesticOutcome.glyph.arms": "兵",
+  "ui.domesticOutcome.glyph.scouting": "探",
+  "ui.domesticOutcome.kind.farming": "農耕",
+  "ui.domesticOutcome.kind.commerce": "商業",
+  "ui.domesticOutcome.kind.diplomacy": "外交",
+  "ui.domesticOutcome.kind.arms": "軍備",
+  "ui.domesticOutcome.kind.scouting": "偵察",
+  "ui.domesticOutcome.task": "{0}・成果",
+  "ui.domesticOutcome.skip": "タップでスキップ",
+  "ui.domesticOutcome.close": "タップで閉じる"
+}

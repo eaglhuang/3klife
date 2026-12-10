@@ -621,6 +621,63 @@
       "mid": "grateful",
       "high": "grateful",
       "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-enroll-greet"
+      ],
+      "low": "shy",
+      "mid": "shy",
+      "high": "shy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-train-success",
+        "academy-buy-skill"
+      ],
+      "low": "joy",
+      "mid": "joy",
+      "high": "joy",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-train-fail"
+      ],
+      "low": "anger",
+      "mid": "anger",
+      "high": "anger",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-rest"
+      ],
+      "low": "calm",
+      "mid": "calm",
+      "high": "calm",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-summer-camp"
+      ],
+      "low": "pride",
+      "mid": "pride",
+      "high": "pride",
+      "adjust": []
+    },
+    {
+      "contexts": [
+        "academy-coming-of-age",
+        "academy-hall-upgrade",
+        "academy-mentor-thanks"
+      ],
+      "low": "grateful",
+      "mid": "grateful",
+      "high": "grateful",
+      "adjust": []
     }
   ],
   "recentEvents": {
@@ -1424,6 +1481,60 @@
       "interactionType": "daily_chat",
       "scenes": [
         "lobby"
+      ]
+    },
+    "academy-enroll-greet": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-train-success": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-train-fail": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-rest": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
+      ]
+    },
+    "academy-summer-camp": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-coming-of-age": {
+      "interactionType": "praised",
+      "scenes": [
+        "court"
+      ]
+    },
+    "academy-buy-skill": {
+      "interactionType": "praised",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-hall-upgrade": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-mentor-thanks": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "private"
       ]
     }
   }

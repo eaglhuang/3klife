@@ -41,7 +41,7 @@ import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
-import { battleTr } from './BattleTr';
+import { battleTr } from '../../core/managers/BattleTr';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
@@ -52,6 +52,7 @@ import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaB
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { ensureDeployPanelRuntime, ensureHUD, ensureBattleLogPanel, ensureStrategistHud, ensureSupportRow, ensureGeneralQuickView, ensureBattleScenePanel, ensureBoardRenderer, ensureUnitRenderer } from './BattleUIInitializer';
+import { ComboDeployHintView } from "./ComboDeployHintView";
 import { installBattleButtonFeedback, uninstallBattleButtonFeedback } from './BattleButtonFeedback';
 import { turnLimitIntroLine } from "../../core/systems/TimeUpJudgement";
 import { buildQaMixedTallyCards, parseQaTallyMode, parseQaTallyPage } from "../../core/systems/QaTallyFixture";
@@ -385,6 +386,8 @@ export class BattleScene extends Component {
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);
       // 點 HUD 頭像叫出的主將快覽小窗（PROG-2-1864）
       ensureGeneralQuickView(canvas);
+      // 合攻組合與組合奧義提示（PROG-2-11201）：只顯示
+      if (canvas) ComboDeployHintView.mount(canvas, { getController: () => this.ctrl });
       this.sceneContext.boardRenderer = this.boardRenderer;
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.resultPopup = this.resultPopup;

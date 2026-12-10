@@ -1,7 +1,7 @@
 /**
  * AcademyLineSelector.test.ts — 學府事件 → 台詞情境 → 取句（lineselect）：
  * 每類事件都對得到情境、缺句會退回同情境他性格、全部缺句回空字串、
- * 連續取句不重複、對照表涵蓋 56 個情境（含外出相遇 8）、真實台詞庫每組「情境 × 性格」都取得到句。
+ * 連續取句不重複、對照表涵蓋 65 個情境（含外出相遇 8、學府節點 9）、真實台詞庫每組「情境 × 性格」都取得到句。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -59,7 +59,7 @@ const SAMPLE_EVENTS: AcademyLineEvent[] = [
 export function createAcademyLineSelectorSuite(): TestSuite {
     const suite = new TestSuite('AcademyLineSelector (學府事件對照與選句)');
 
-    suite.test('每類事件都對得到情境鍵，且情境在 56 個目錄內', () => {
+    suite.test('每類事件都對得到情境鍵，且情境在 65 個目錄內', () => {
         for (const event of SAMPLE_EVENTS) {
             const key = academyEventContextKey(event);
             assert.isTrue(!!key, `${JSON.stringify(event)} 有對應情境`);
@@ -165,12 +165,12 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         }
     });
 
-    suite.test('對照表涵蓋全部 56 個情境，且每個值都在情境目錄內', () => {
+    suite.test('對照表涵蓋全部 65 個情境，且每個值都在情境目錄內', () => {
         const map: AcademyLineEventMap = ACADEMY_LINE_EVENT_MAP;
         assert.equals(PERSONALITIES.join(','), map.personalities.join(','), '性格順序與目錄一致');
         const mapped = new Set<string>(Object.values(map.entries));
         for (const value of mapped) assert.isTrue(CATALOG_KEYS.has(value), `${value} 在情境目錄內`);
-        assert.equals(56, mapped.size, '對照表對應 56 個不同情境');
+        assert.equals(65, mapped.size, '對照表對應 65 個不同情境');
         for (const key of CATALOG_KEYS) assert.isTrue(mapped.has(key), `${key} 有事件對應`);
     });
 
@@ -265,6 +265,109 @@ export function createAcademyLineSelectorSuite(): TestSuite {
         for (const place of ENCOUNTER_PLACES) {
             const gain = ENCOUNTER_PLACE_RULES[place].favorGain;
             assert.isTrue(gain.min <= gain.max, `${place} 好感增量範圍合法`);
+        }
+    });
+
+    // ── 學府節點 9 情境（linefill）：入學、訓練成功／失敗、休息、夏訓、弱冠、買戰法、升學堂、師恩 ──
+    const NODE_MAP: Record<string, string> = {
+        'enroll': 'academy-enroll-greet',
+        'training.success': 'academy-train-success',
+        'training.fail': 'academy-train-fail',
+        'rest': 'academy-rest',
+        'summer_camp': 'academy-summer-camp',
+        'coming_of_age': 'academy-coming-of-age',
+        'buy_skill': 'academy-buy-skill',
+        'hall_upgrade': 'academy-hall-upgrade',
+        'mentor_thanks': 'academy-mentor-thanks',
+    };
+
+    suite.test('學府節點：對照表有 9 個節點鍵，各對應目錄內的專屬情境', () => {
+        for (const [eventKey, contextKey] of Object.entries(NODE_MAP)) {
+            assert.equals(contextKey, ACADEMY_LINE_EVENT_MAP.entries[eventKey], `${eventKey} 對應情境`);
+            assert.isTrue(CATALOG_KEYS.has(contextKey), `${contextKey} 在情境目錄內`);
+        }
+    });
+
+    suite.test('學府節點台詞庫：9 情境 × 4 性格，每鍵剛好 3 句，四語都有、不含年份與禁詞', () => {
+        const nodeKeys = new Set(Object.values(NODE_MAP));
+        const perKey = new Map<string, number>();
+        for (const line of LIBRARY.lines) {
+            const ctx = String(line.extra?.contextKey ?? '');
+            if (!nodeKeys.has(ctx)) continue;
+            perKey.set(line.key, (perKey.get(line.key) ?? 0) + 1);
+            assert.isTrue(!!line.textEn && !!line.textJa && !!line.textZhCn, `${line.textZhTw} 四語齊全`);
+            assert.isFalse(/AI|系統|第[一二三四五六七八九十\d]+(學)?年|三年|二年|學年/.test(line.textZhTw), `${line.textZhTw} 不含禁詞或年份`);
+        }
+        assert.equals(36, perKey.size, '9 情境 × 4 性格');
+        for (const [key, n] of perKey) assert.equals(3, n, `${key} 句數`);
+        const bank = realBank();
+        for (const contextKey of nodeKeys) {
+            for (const personality of PERSONALITIES) {
+                const pick = bank.pickByContext(contextKey, personality, 'zh-TW', null);
+                assert.isTrue(!!pick && pick.text.length > 0, `${contextKey}/${personality} 取得到句`);
+            }
+        }
+    });
+
+    // ── 學府節點事件類別（lineevt）：9 類事件 → 對照表節點鍵 → 情境鍵 → 選句 ──
+    const NODE_EVENTS: { event: AcademyLineEvent; contextKey: string }[] = [
+        { event: { kind: 'enroll' }, contextKey: 'academy-enroll-greet' },
+        { event: { kind: 'training_success' }, contextKey: 'academy-train-success' },
+        { event: { kind: 'training_fail' }, contextKey: 'academy-train-fail' },
+        { event: { kind: 'rest' }, contextKey: 'academy-rest' },
+        { event: { kind: 'summer_camp' }, contextKey: 'academy-summer-camp' },
+        { event: { kind: 'coming_of_age' }, contextKey: 'academy-coming-of-age' },
+        { event: { kind: 'buy_skill' }, contextKey: 'academy-buy-skill' },
+        { event: { kind: 'hall_upgrade' }, contextKey: 'academy-hall-upgrade' },
+        { event: { kind: 'mentor_thanks' }, contextKey: 'academy-mentor-thanks' },
+    ];
+
+    suite.test('學府節點事件：9 類事件都對得到專屬情境鍵', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            assert.equals(contextKey, academyEventContextKey(event), `${event.kind} 情境鍵`);
+        }
+    });
+
+    suite.test('學府節點事件：selectAcademyLine 依事件類別取句，原性格有句時 source=same', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            const bank = fakeBank({ [`${contextKey}|Wise`]: `${event.kind} 句` });
+            const sel = selectAcademyLine(bank, event, 'Wise');
+            assert.equals(`${event.kind} 句`, sel.text, `${event.kind} 取到句子`);
+            assert.equals(contextKey, sel.contextKey, `${event.kind} 情境鍵回報`);
+            assert.equals('same', sel.source, `${event.kind} 原性格`);
+        }
+    });
+
+    suite.test('學府節點事件：性格篩選——同情境只取該性格的句子', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            const bank = fakeBank({ [`${contextKey}|Brave`]: '勇句', [`${contextKey}|Wise`]: '智句' });
+            assert.equals('智句', selectAcademyLine(bank, event, 'Wise').text, `${event.kind} Wise 取智句`);
+            assert.equals('勇句', selectAcademyLine(bank, event, 'Brave').text, `${event.kind} Brave 取勇句`);
+        }
+    });
+
+    suite.test('學府節點事件：原性格缺句時退回同情境他性格（source=other），全缺回空字串', () => {
+        for (const { event, contextKey } of NODE_EVENTS) {
+            const sel = selectAcademyLine(fakeBank({ [`${contextKey}|Playful`]: '退回句' }), event, 'Brave');
+            assert.equals('退回句', sel.text, `${event.kind} 退回取句`);
+            assert.equals('other', sel.source, `${event.kind} 來源為他性格`);
+            const none = selectAcademyLine(fakeBank({}), event, 'Brave');
+            assert.equals('', none.text, `${event.kind} 全缺回空字串`);
+            assert.equals('none', none.source, `${event.kind} 全缺 source=none`);
+        }
+    });
+
+    suite.test('學府節點事件：真實台詞庫，每類事件 × 四種性格都取得到句（不走退回），連續兩次不重複', () => {
+        const bank = realBank();
+        for (const { event } of NODE_EVENTS) {
+            for (const personality of PERSONALITIES) {
+                const sel = selectAcademyLine(bank, event, personality);
+                assert.equals('same', sel.source, `${event.kind}/${personality} 不走退回`);
+                assert.isTrue(sel.text.length > 0 && !/AI|系統/.test(sel.text), `${event.kind}/${personality} 句子可用`);
+            }
+            const first = selectAcademyLine(bank, event, 'Loyal');
+            const second = selectAcademyLine(bank, event, 'Loyal', { lastLineId: first.lineId });
+            assert.isTrue(second.text.length > 0 && second.text !== first.text, `${event.kind} 第二次避開上一句`);
         }
     });
 
