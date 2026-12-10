@@ -14,8 +14,17 @@
 import { _decorator, Component, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import type { HallMapLayout, HallMapMode, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallMapStagePose, HallMapCanvasSize, HallMapStagePose } from '../../core/systems/HallMapStagePose';
+import { WorldStageController } from '../../core/systems/WorldStageController';
+import { isWorldStageFx } from '../../core/systems/WorldStageKindStyle';
+import { HallMapFxLayer } from './HallMapFxLayer';
 
 const { ccclass, property } = _decorator;
+
+/** 每一站包一層 id，讓 WorldStageController 排隊、計時、跳過。 */
+interface HallMapQueueItem {
+    readonly id: string;
+    readonly step: HallMapTurnStep;
+}
 
 @ccclass('HallMapTurnPlayer')
 export class HallMapTurnPlayer extends Component {
@@ -29,40 +38,93 @@ export class HallMapTurnPlayer extends Component {
     /** 只在放大聚焦時顯示的節點（設計稿 mini 模式不顯示階段標籤） */
     public focusOnly: Node[] = [];
 
+    /** 事件效果的預設色（事件本身有 fxColor 時優先；未設定用淡米色）。 */
+    public fxColor = '#F2E8C9';
+    /** 演出開始／結束時通知（binder 用來顯示或隱藏「跳過」「全部略過」）。 */
+    public onPlayingChanged: ((playing: boolean) => void) | null = null;
+
     private _layout: HallMapLayout | null = null;
     private _canvas: HallMapCanvasSize = { width: 1920, height: 1080 };
-    private _timers: Array<() => void> = [];
+    private _queue = new WorldStageController<HallMapQueueItem>({
+        durationMs: (item, index) => this._stepDurationMs(item.step, index),
+    });
+    private _steps: readonly HallMapTurnStep[] = [];
+    private _fx: HallMapFxLayer | null = null;
+    private _unsubscribe: (() => void) | null = null;
 
     public configure(layout: HallMapLayout, canvas: HallMapCanvasSize): void {
         this._layout = layout;
         this._canvas = canvas;
     }
 
+    protected onLoad(): void {
+        this._unsubscribe = this._queue.subscribe({
+            onEventStart: (item, index) => this._onStepStart(item.step, index),
+            onEventEnd: () => this._fx?.stop(),
+            onFinish: () => {
+                // 不論自然播完或全部略過，最後都停在最後一站的姿態。
+                const last = this._steps[this._steps.length - 1];
+                if (last) this._apply(last.mode, last, true);
+                this.onPlayingChanged?.(false);
+            },
+        });
+    }
+
     /** 直接切換模式（例如開其他 UI 時 hidden、關掉後 mini），會中斷正在播的序列。 */
     public setMode(mode: HallMapMode, instant = false): void {
-        this._cancelTimers();
+        this._queue.skipAll();
         this._apply(mode, null, instant);
     }
 
-    /** 播放換季聚焦序列；每一站在 startSec 時切過去。 */
+    /** 播放換季聚焦序列；每一站依 startSec 順序播放，每站停留 1.5～2.5 秒（時長由 _stepDurationMs 決定）。 */
     public playTurn(steps: readonly HallMapTurnStep[]): void {
-        this._cancelTimers();
-        for (const step of steps) {
-            const run = () => {
-                this._apply(step.mode, step, false);
-            };
-            this.scheduleOnce(run, step.startSec);
-            this._timers.push(run);
-        }
+        this._queue.skipAll();
+        this._steps = steps.slice();
+        this._queue.load(steps.map((step, i) => ({ id: String(i), step })));
+        this.onPlayingChanged?.(this.isPlaying);
+    }
+
+    /** 點「跳過」：跳過目前這一站，接下一站。 */
+    public skip(): void {
+        this._queue.skip();
+    }
+
+    /** 點「全部略過」：直接停在最後一站。 */
+    public skipAll(): void {
+        this._queue.skipAll();
+    }
+
+    public get isPlaying(): boolean {
+        return this._queue.status === 'playing';
     }
 
     protected onDestroy(): void {
-        this._cancelTimers();
+        this._unsubscribe?.();
+        this._fx?.stop();
     }
 
-    private _cancelTimers(): void {
-        for (const run of this._timers) this.unschedule(run);
-        this._timers = [];
+    protected update(dt: number): void {
+        if (this._queue.status === 'playing') this._queue.update(dt * 1000);
+    }
+
+    private _stepDurationMs(step: HallMapTurnStep, index: number): number {
+        // 每站停 1.5～2.5 秒；取「到下一站的間隔」再夾在範圍內，最後一站用 2 秒。
+        const next = this._steps[index + 1];
+        const gap = next ? (next.startSec - step.startSec) * 1000 : 2000;
+        return Math.min(2500, Math.max(1500, gap));
+    }
+
+    private _onStepStart(step: HallMapTurnStep, index: number): void {
+        this._apply(step.mode, step, false);
+        const fx = step.event?.fx;
+        if (fx && isWorldStageFx(fx)) {
+            this._fxLayer().play(fx, step.event?.fxColor ?? this.fxColor, this._stepDurationMs(step, index) / 1000, step.line ?? null);
+        }
+    }
+
+    private _fxLayer(): HallMapFxLayer {
+        if (!this._fx) this._fx = new HallMapFxLayer(this.ping ?? this.node);
+        return this._fx;
     }
 
     private _apply(mode: HallMapMode, step: HallMapTurnStep | null, instant: boolean): void {
