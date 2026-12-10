@@ -251,6 +251,15 @@ export function createAllyAidDecisionSuite(): TestSuite {
         assert.equals(0, grudgePenaltyFor(g2, 'shu', 10, T), 'Δ −4 不記仇');
     });
 
+    suite.test('incomingAsks.pending 讀檔保留；型別錯誤時補預設（無 pending）', () => {
+        const ok = normalizeAllyAidSave({ incomingAsks: { wei: { lastAskSeason: 3, declines: 1, pending: { season: 4, enemyId: 'wu' } } } }, T.historyLimit);
+        const got = ok.save.incomingAsks.wei;
+        assert.equals(JSON.stringify({ lastAskSeason: 3, declines: 1, pending: { season: 4, enemyId: 'wu' } }), JSON.stringify(got), 'pending 讀回相等');
+        const bad = normalizeAllyAidSave({ incomingAsks: { wei: { lastAskSeason: 3, declines: 1, pending: 'oops' } } }, T.historyLimit);
+        assert.equals(JSON.stringify({ lastAskSeason: 3, declines: 1 }), JSON.stringify(bad.save.incomingAsks.wei), 'pending 型別錯補預設（無）');
+        assert.isTrue(bad.warnings.length === 1, '有警告');
+    });
+
     suite.test('記仇扣答應率：rollAidResponse 的 chance 少 0.10', () => {
         const base = rollAidResponse({ battleId: 'R-1', nation: liubei(), cooldowns: {}, season: 11, tuning: T }).chance;
         const grudged = rollAidResponse({ battleId: 'R-1', nation: liubei(), cooldowns: {}, season: 11, tuning: T, bonuses: { grudges: { shu: 10 } } }).chance;

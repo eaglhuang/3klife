@@ -8,14 +8,14 @@
  */
 import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, academyYearOf, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 import { readGoddessPrayerResults } from './AcademyGoddessPrayer';
-import { canStartSummerCamp, readSummerCampState } from './AcademySummerCamp';
+import { canStartSummerCamp, isSummerCampComplete, readSummerCampState, summerCampStartTurn } from './AcademySummerCamp';
 import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 
 /** 學年長度與學年換算的單一來源在 AcademyTypes（兩學年制，每年 18 回合）；此處轉出給畫面層沿用舊匯入 */
 export { ACADEMY_YEAR_TURNS, academyYearOf };
 
-/** 夏訓（避暑講學）開放的回合，畫面稿 70 寫「距離夏訓（第 19 回合）」 */
-export const ACADEMY_SUMMER_CAMP_TURN = 19;
+/** 夏訓（避暑講學）開放的回合，起點由 academy-summer-camp.json startTurn 讀取（預設 19），畫面稿 70 寫「距離夏訓（第 19 回合）」 */
+export const ACADEMY_SUMMER_CAMP_TURN = summerCampStartTurn();
 
 /** 夏訓入口開放的回合數（含開放當回合），過了這段就收起入口 */
 export const ACADEMY_SUMMER_CAMP_WINDOW_TURNS = 6;
@@ -102,9 +102,12 @@ function buildSummerView(snapshot: Readonly<AcademyStateSnapshot>, campTurn: num
     const requiredEnergy = canStartSummerCamp(0).requiredEnergy;
     const turn = snapshot.currentTurn;
     const turnsUntil = Math.max(0, campTurn - turn);
-    const active = readSummerCampState(snapshot.summerCamp);
+    const camp = readSummerCampState(snapshot.summerCamp);
     let state: AcademyYear2SummerState;
-    if (active) {
+    if (camp && isSummerCampComplete(camp)) {
+        // 連練四回合已完成：回到一般訓練，入口不再顯示進行中
+        state = 'closed';
+    } else if (camp) {
         state = 'active';
     } else if (turn < campTurn) {
         state = 'notYet';
