@@ -657,6 +657,14 @@ export function attackEaseFor(cfg: BattleJuiceConfig = activeJuice): AttackEase 
   return cfg.ease.enabled ? cfg.ease.attack : null;
 }
 
+/**
+ * 是否播放攻擊前搖位移（PROG-2-11432）：步兵照舊；弓兵、騎兵原本沒有前搖，補上最小版，
+ * 但減少動態開啟時不播。只影響畫面位移，不影響判定、頓格與傷害時序。純函式。
+ */
+export function shouldPlayAttackLunge(isArcherOrCavalry: boolean, reduceMotion: boolean): boolean {
+  return !isArcherOrCavalry || !reduceMotion;
+}
+
 /** 單位移動一段的緩動名：靜止起步用 startEase，行進中接續用 continueEase；關閉時 linear（舊版）。 */
 export function moveEaseFor(wasMoving: boolean, cfg: BattleJuiceConfig = activeJuice): EaseName {
   if (!cfg.ease.enabled) return 'linear';

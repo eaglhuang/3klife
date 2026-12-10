@@ -15,8 +15,13 @@
  */
 import knowledgeJson from '../../../../resources/data/academy-knowledge-ledger.json';
 import { FACILITY_MAX_LEVEL } from './AcademyFacilityLevel';
-import { purchaseTactic, type AcademyTacticPurchaseResult } from './AcademyGraduationPurchase';
-import { readAcademyPoints, type AcademySkillPointLedger, type AcademySkillTier } from './AcademySkillPointLedger';
+import {
+    quoteTacticPrice,
+    readAcademyPoints,
+    withinSeasonCap,
+    type AcademySkillPointLedger,
+    type AcademySkillTier,
+} from './AcademySkillPointLedger';
 
 /** 入帳來源。 */
 export type KnowledgeSource = 'course' | 'outing' | 'midterm' | 'summer';
@@ -207,9 +212,9 @@ export function upgradeFacilityWithKnowledge(
 }
 
 /**
- * 買戰法（Lv1）：價格與上限判定完全沿用 purchaseTactic（含選填 seasonDiscountPct），
+ * 買戰法（Lv1）：價格與上限判定與 purchaseTactic 相同（共用 quoteTacticPrice，含選填 seasonDiscountPct），
  * 扣點走 spendKnowledge（用途 tactic），成功時同步記入統一明細。
- * 與 purchaseTactic（舊學識點帳本路徑）並存：要記入統一帳本明細就呼叫本函式，舊呼叫端維持原樣。
+ * AcademyGraduationPurchase.purchaseTacticFromKnowledge 轉呼叫本函式。
  */
 export function purchaseTacticWithKnowledge(
     ledger: AcademyKnowledgeLedger,
@@ -217,16 +222,16 @@ export function purchaseTacticWithKnowledge(
     tier: AcademySkillTier,
     options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number; turn?: number },
 ): KnowledgeTacticPurchaseResult {
-    const result: AcademyTacticPurchaseResult = purchaseTactic(toSkillPointLedger(ledger), tier, options);
-    if (!result.ok) {
-        return { ok: false, ledger, price: result.price, reason: result.reason };
+    // 計價與上限判定同 purchaseTactic（共用 quoteTacticPrice／withinSeasonCap），扣點走 spendKnowledge。
+    const price = quoteTacticPrice(tier, options);
+    if (!withinSeasonCap(options.spentThisSeason, price)) {
+        return { ok: false, ledger, price, reason: 'season-cap' };
     }
-    const spent = spendKnowledge(ledger, 'tactic', result.price, { refId: tacticId, turn: options.turn });
+    const spent = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
     if (!spent.ok) {
-        // 理論上不會發生（purchaseTactic 已檢查餘額）；保險起見仍回傳原帳本
-        return { ok: false, ledger, price: result.price, reason: 'insufficient' };
+        return { ok: false, ledger, price, reason: spent.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };
     }
-    return { ok: true, ledger: spent.ledger, price: result.price };
+    return { ok: true, ledger: spent.ledger, price };
 }
 
 /** 轉接：統一帳本 → 既有 AcademySkillPointLedger（只取 balance／earned／spent，供 purchaseTactic 等既有函式使用）。 */

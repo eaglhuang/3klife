@@ -130,7 +130,7 @@ export class TurnFlowManager {
       return;
     }
 
-    c.battleLogPanel?.append('執行回合推進');
+    c.battleLogPanel?.append(battleTr('battle.log.turn_advance', '執行回合推進'));
     c.isAdvancingTurn = true;
     this._syncEndTurnLock();
     this._syncNeedDeployHint();
