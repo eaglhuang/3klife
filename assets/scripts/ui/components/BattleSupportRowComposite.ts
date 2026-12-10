@@ -607,7 +607,7 @@ export class BattleSupportRowComposite extends Component {
         const textX = pad + pSize + pad;
         const textW = rect.width - textX - pad - 28 * s;
         const nameFont = 26 * s; const titleFont = 18 * s; const bodyFont = 17 * s;
-        this._cardText(card.name, v.general.name, textX, rect.height - pad - nameFont * 0.7, textW, nameFont, hex(this._cfg.nameTint));
+        this._cardText(card.name, v.name, textX, rect.height - pad - nameFont * 0.7, textW, nameFont, hex(this._cfg.nameTint));
         const rarity = v.general.rarity ? ` · ${v.general.rarity}` : '';
         this._cardText(card.title, `${v.title}${rarity}`, textX, rect.height - pad - nameFont * 1.5 - titleFont * 0.6, textW, titleFont, hex(this._cfg.titleTint));
         // 內文
