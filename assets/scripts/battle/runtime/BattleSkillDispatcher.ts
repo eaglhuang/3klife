@@ -44,9 +44,9 @@ import { dispelPick, dispelShieldPct, enemyMassDebuffParamsOf, massDebuffStatuse
 import { ultimateAttackOf } from '../../core/systems/UltimateDamage';
 import { ultimateCastLine, ultimateVitalityLowLine } from '../../core/systems/UltimateScriptLines';
 
-const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
-const ULTIMATE_USED_LINE = '此奧義本場已施放過';
-const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
+export const TACTIC_CONDITION_BLOCKED_LINE = '戰法條件未達成，無法發動';
+export const ULTIMATE_USED_LINE = '此奧義本場已施放過';
+export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
 import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
