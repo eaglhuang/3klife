@@ -100,7 +100,7 @@ export function pickAcademyPoolFactors(
         const prev = best.get(id);
         if (!prev || f.stars > prev.stars) best.set(id, { color: f.color, key: f.key, stars: f.stars, sourceId });
     }
-    return [...best.values()].sort((a, b) => {
+    return Array.from(best.values()).sort((a, b) => {
         if (b.stars !== a.stars) return b.stars - a.stars;
         if (a.color !== b.color) return a.color < b.color ? -1 : 1;
         return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
