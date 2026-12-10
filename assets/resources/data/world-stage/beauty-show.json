@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "schema": "beautyShow.v1",
+  "_comment": "美女大會（每年一季，各國女將比才藝）。項目、權重、獎勵都在這裡調；provisional 待數值定案。",
+  "season": "autumn",
+  "headlineKey": "world.beauty_show.annual.headline",
+  "items": [
+    { "id": "qin", "skillId": "music_tea", "weight": 1 },
+    { "id": "qi", "skillId": "chess_art", "weight": 1 },
+    { "id": "shu", "skillId": "calligraphy", "weight": 1 },
+    { "id": "hua", "skillId": "painting", "weight": 1 },
+    { "id": "wu", "skillId": "sword_dance", "weight": 1 }
+  ],
+  "randomSpread": 20,
+  "placeFame": [30, 15, 5],
+  "relationWithPlayer": { "win": 10, "place": 4, "lose": -3 },
+  "bondMaxRank": 2
+}
