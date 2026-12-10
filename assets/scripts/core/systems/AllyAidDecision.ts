@@ -459,7 +459,15 @@ export function normalizeAllyAidSave(
     if (isObj(raw.incomingAsks)) {
         for (const [nid, rec] of Object.entries(raw.incomingAsks)) {
             if (isObj(rec) && isNum(rec.lastAskSeason) && isNum(rec.declines)) {
-                save.incomingAsks[nid] = { lastAskSeason: rec.lastAskSeason, declines: rec.declines };
+                const pendingRaw = rec.pending;
+                const pendingOk =
+                    isObj(pendingRaw) && isNum(pendingRaw.season) && typeof pendingRaw.enemyId === 'string';
+                if (pendingRaw !== undefined && !pendingOk) warnings.push(`allyAid.incomingAsks.${nid}.pending 格式錯誤，已丟棄`);
+                save.incomingAsks[nid] = {
+                    lastAskSeason: rec.lastAskSeason,
+                    declines: rec.declines,
+                    ...(pendingOk ? { pending: { season: pendingRaw.season as number, enemyId: pendingRaw.enemyId as string } } : {}),
+                };
             } else {
                 warnings.push(`allyAid.incomingAsks.${nid} 格式錯誤，已丟棄`);
             }
