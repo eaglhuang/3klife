@@ -6,6 +6,8 @@
  * 戰法／特質名稱由宿主注入，查不到時退回 id；文案缺 key 時退回 zh-TW 預設。
  */
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
+import type { GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
+import type { SeasonEndViewModel } from '../../core/systems/nurture/AcademySeasonEndViewModel';
 import { formatCareerMarkBadge } from './AcademyInheritView';
 
 export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
@@ -19,6 +21,17 @@ export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>>
     'ui.academy.graduation.career_mark': '生平印記：{0}',
     'ui.academy.graduation.career_mark_none': '生平印記：本輪尚無凝練印記',
     'ui.academy.graduation.failed': '結業失敗，請確認學府修業已完成',
+    'ui.academy.graduation.shop_balance': '剩餘學識點 {0}',
+    'ui.academy.graduation.shop_row': '{0}　學費 {1}',
+    'ui.academy.graduation.shop_row_blocked': '{0}　學費 {1}（點數不足）',
+    'ui.academy.graduation.shop_empty': '目前沒有可買的戰法',
+    'ui.academy.graduation.shop_buy_failed': '學識點不足，或已達本季花費上限',
+    'ui.academy.graduation.shop_grant_failed': '戰法沒有學成，學識點沒有扣',
+    'ui.academy.settle.prayer': '年末祈禱已生效（第 {0} 年）',
+    'ui.academy.settle.prayer_done': '第 {0} 年的祈禱本次不重複計入',
+    'ui.academy.settle.rating': '結業評級 {1}（{0} 分）',
+    'ui.academy.settle.mentor': '師恩 Lv.{0}，加成 +{1}%',
+    'ui.academy.settle.factors': '本次寫入 {0} 項因子，留給下一代',
 };
 
 export type AcademyGraduationTextLookup = (key: string) => string;
@@ -79,4 +92,48 @@ export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>
 /** 結業失敗時顯示的提示文字 */
 export function academyGraduationFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
     return textOf(lookup, 'ui.academy.graduation.failed');
+}
+
+/** 買戰法區最多同時列出幾列（畫面上的購買鈕數量） */
+export const ACADEMY_GRADUATION_SHOP_ROWS = 4;
+
+export interface AcademyGraduationShopView {
+    texts: Record<string, string>;
+    actives: Record<string, boolean>;
+}
+
+/**
+ * 買戰法區的文字與按鈕顯示：餘額一行，戰法最多 ACADEMY_GRADUATION_SHOP_ROWS 列（id academyGradShopRow{i}／btnAcademyGradBuy{i}）。
+ * 奧義與已學會的列由呼叫端先擋掉，這裡只顯示 view-model 的 rows。
+ */
+export function academyGraduationShopView(
+    model: Readonly<SeasonEndViewModel>,
+    deps: Pick<AcademyGraduationViewDeps, 'lookup' | 'tacticName'> = {},
+): AcademyGraduationShopView {
+    const lookup = deps.lookup ?? IDENTITY_LOOKUP;
+    const texts: Record<string, string> = {
+        academyGradShopBalance: textOf(lookup, 'ui.academy.graduation.shop_balance', model.balance),
+    };
+    const actives: Record<string, boolean> = { academyGradShopBox: true };
+    for (let i = 0; i < ACADEMY_GRADUATION_SHOP_ROWS; i++) {
+        const row = model.rows[i];
+        actives[`btnAcademyGradBuy${i}`] = !!row;
+        texts[`academyGradShopRow${i}`] = row
+            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', deps.tacticName?.(row.id) ?? row.id, row.price)
+            : (i === 0 ? textOf(lookup, 'ui.academy.graduation.shop_empty') : '');
+    }
+    return { texts, actives };
+}
+
+/** 典禮逐步文字：依 buildGraduationCeremonyModel 的區塊順序，每段一行（祈禱、評級、師恩、因子） */
+export function academyCeremonyText(model: Readonly<GraduationCeremonyModel>, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+    return model.sections.map((s) => textOf(lookup, s.noteKey, ...s.noteArgs)).join('\n');
+}
+
+export function academyShopBuyFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+    return textOf(lookup, 'ui.academy.graduation.shop_buy_failed');
+}
+
+export function academyShopGrantFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+    return textOf(lookup, 'ui.academy.graduation.shop_grant_failed');
 }
