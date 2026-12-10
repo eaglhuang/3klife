@@ -37,6 +37,7 @@ import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '..
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
+import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
@@ -147,6 +148,7 @@ export class BattleScene extends Component {
   private deployRuntime: IDeployRuntimeLike | null = null;
   private tutorialHint: BattleTutorialHint | null = null;
   private defenseGuide: DefenseDeployGuide | null = null;
+  private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
   private skillTargetingFlow: BattleSkillTargetingFlow | null = null;
@@ -408,6 +410,9 @@ export class BattleScene extends Component {
       // 開場就顯示軍勢／糧草資源列與卡面費用章（doc_spec_1341）
       this.battleUIBridge.refreshResourceViews();
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
+      // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才推估第一回合
+      if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
+      this.ctrl.publishEnemyIntent();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
         getBattleParams: () => this._battleParams,
@@ -574,7 +579,10 @@ export class BattleScene extends Component {
         const speed = GAME_CONFIG.tutorialDefaultBattleSpeed;
         setBattleTimeScale(speed);
         this.battleLogPanel?.setSpeed?.(speed);
-        if (speed === 2) this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+        if (speed === 2) {
+          this.battleLogPanel?.append(services().i18n.t('ui.battle.tutorial.speed_x2'));
+          this.deployRuntime?.showToast(services().i18n.t('ui.battle.tutorial.speed_x2_toast'), 3, { surviveOverlay: true });
+        }
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -657,6 +665,8 @@ export class BattleScene extends Component {
     this.battleUIBridge?.unsubscribeEvents();
     this.defenseGuide?.dispose();
     this.defenseGuide = null;
+    this.enemyIntentView?.dispose();
+    this.enemyIntentView = null;
     this.tutorialHint?.dispose();
     this.tutorialHint = null;
     this.sceneContext.skillTargetingFlow = null;
@@ -866,7 +876,7 @@ export class BattleScene extends Component {
 
   private _onEndTurn(): void {
     this._traceQaEndTurn();
-    this.turnFlowManager?.onEndTurn();
+    this.turnFlowManager?.onManualEndTurn();
   }
 
   /** 僅限 ?qaBattle=1：記錄每次結束回合按鈕被呼叫時的閘門狀態（PROG-2-10478 實機查證用） */

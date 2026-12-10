@@ -12,11 +12,12 @@ import {
     ACADEMY_GODDESS_PRAYER_CONFIG,
     applyGoddessPrayerToSnapshot,
     computeGoddessPrayer,
+    readGoddessPrayerResults,
     type AcademyGoddessPrayerConfig,
     type AcademyGoddessPrayerResult,
     type AcademyPrayerMentor,
 } from './AcademyGoddessPrayer';
-import { academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
+import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 
 type Counts = Partial<Record<AcademyStatKey, number>>;
 
@@ -77,13 +78,19 @@ export interface AcademyYearEndPrayerOutcome {
 
 /**
  * 學年末結算：先用整年累計算女神祈禱並寫回快照，再以祈禱後的五維算 academyRatingScore 與評級。
- * 同學年已祈禱過（閃退重進）不重領，評級照現有五維算。不重置累計，由呼叫端在確認後呼叫 resetYearTally。
+ * 同學年已祈禱過（閃退重進）回傳第一次的結果、不重領，評級照現有五維算。不重置累計，由呼叫端在確認後呼叫 resetYearTally。
  */
 export function settleYearEndPrayer(
     snapshot: AcademyStateSnapshot,
     options: AcademyYearEndPrayerOptions,
     cfg: AcademyGoddessPrayerConfig = ACADEMY_GODDESS_PRAYER_CONFIG,
 ): AcademyYearEndPrayerOutcome {
+    // 同學年已祈禱過（閃退重進）：回傳第一次的結果，不用已入帳的五維重算，也不重領（審查 H2）
+    const done = readGoddessPrayerResults(snapshot).find((x) => x.year === options.year);
+    if (done) {
+        const penaltyDone = midtermMissRatingDeduction(snapshot.midtermMissed);
+        return { snapshot, prayer: done, ratingScore: academyRatingScore(snapshot.stats, penaltyDone), grade: academyGradeOf(snapshot.stats, penaltyDone) };
+    }
     const { trainCounts, ringCounts } = readYearTally(snapshot);
     const prayer = computeGoddessPrayer({
         year: options.year,
@@ -97,5 +104,6 @@ export function settleYearEndPrayer(
         overrideMainStat: options.overrideMainStat,
     }, cfg);
     const next = prayer ? applyGoddessPrayerToSnapshot(snapshot, prayer, cfg) : snapshot;
-    return { snapshot: next, prayer, ratingScore: academyRatingScore(next.stats), grade: academyGradeOf(next.stats) };
+    const penalty = midtermMissRatingDeduction(next.midtermMissed);
+    return { snapshot: next, prayer, ratingScore: academyRatingScore(next.stats, penalty), grade: academyGradeOf(next.stats, penalty) };
 }

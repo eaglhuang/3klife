@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "note": "捏造勢力池（裁決 1）。玩家既有道場由呼叫端傳入，依 playerDojoShare 機率改掛。",
+  "families": [
+    { "id": "fam_frost_river", "name": "霜河江氏" },
+    { "id": "fam_cloud_marsh", "name": "雲澤沈氏" },
+    { "id": "fam_egret_white", "name": "白鷺溫氏" },
+    { "id": "fam_pine_wave", "name": "松濤方氏" },
+    { "id": "fam_green_mist", "name": "青嵐嚴氏" },
+    { "id": "fam_far_peak", "name": "遠岫柳氏" }
+  ],
+  "dojos": [
+    { "id": "dojo_yunhe_lin", "name": "臨淄雲鶴道場" },
+    { "id": "dojo_stone_pine", "name": "白石觀松道場" },
+    { "id": "dojo_weichuan_rain", "name": "渭川聽雨道場" },
+    { "id": "dojo_south_lake", "name": "南湖瀟竹道場" },
+    { "id": "dojo_purple_firefly", "name": "紫陌流螢道場" },
+    { "id": "dojo_east_clear", "name": "東籬澄心道場" }
+  ]
+}

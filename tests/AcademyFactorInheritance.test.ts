@@ -163,5 +163,42 @@ export function createAcademyFactorInheritanceSuite(): TestSuite {
         assert.equals(0, r.granted.length);
     });
 
+    suite.test('M4：滿格取捨與環境語系無關，鍵名依 codepoint 排序（大寫在小寫之前）', () => {
+        const existing = [
+            { color: 'blue', key: 'e1', stars: 1 }, { color: 'blue', key: 'e2', stars: 1 },
+            { color: 'blue', key: 'e3', stars: 1 }, { color: 'blue', key: 'e4', stars: 1 },
+            { color: 'blue', key: 'e5', stars: 1 },
+        ];
+        const r = inheritAcademyFactors(
+            { rootSeedHex: 'root', childId: 'c1', existing, sources: [src('f', [rec('blue', 'a', 4), rec('blue', 'B', 4)])] },
+            SURE,
+        );
+        assert.equals('B', r.granted[0].key, '同星時 codepoint 較小的 B 先留下');
+        assert.equals('a', r.dropped[0].key, 'a 被丟');
+    });
+
+    suite.test('M4：擲骰種子只看色與鍵，來源因子陣列重排不改變結果', () => {
+        const x = [rec('blue', 'str', 5), rec('blue', 'lea', 4), rec('red', 'lifespan', 3)];
+        const y = [...x].reverse();
+        for (let i = 0; i < 60; i++) {
+            const a = inheritAcademyFactors({ rootSeedHex: 'root', childId: `k${i}`, sources: [src('f', x)] });
+            const b = inheritAcademyFactors({ rootSeedHex: 'root', childId: `k${i}`, sources: [src('f', y)] });
+            assert.equals(JSON.stringify(a), JSON.stringify(b), `重排後結果相同（子嗣 k${i}）`);
+        }
+    });
+
+    suite.test('M4：超過上限的星數先夾到上限再比較，已在上限不算升星；小數星不採用', () => {
+        const capped = inheritAcademyFactors(
+            { rootSeedHex: 'root', childId: 'c1', sources: [src('f', [{ color: 'blue', key: 'str', stars: 12 } as unknown as AcademyFactorRecord])], existing: [{ color: 'blue', key: 'str', stars: 9 }] },
+            SURE,
+        );
+        assert.equals(0, capped.granted.length, '已 9★ 不產生無效升星');
+        const frac = inheritAcademyFactors(
+            { rootSeedHex: 'root', childId: 'c1', sources: [src('f', [{ color: 'blue', key: 'str', stars: 3.5 } as unknown as AcademyFactorRecord])] },
+            SURE,
+        );
+        assert.equals(0, frac.granted.length, '小數星視為異常資料略過');
+    });
+
     return suite;
 }

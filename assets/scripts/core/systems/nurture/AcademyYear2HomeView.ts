@@ -6,13 +6,13 @@
  * (1) 女神祈禱加成狀態；(2) 夏訓入口是否可用；(3) 以目前五維算出的評級預告。
  * 不改快照、不改引擎；文案一律給 i18n key（ui.academy.year2.*），由畫面層翻譯。
  */
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, academyYearOf, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 import { readGoddessPrayerResults } from './AcademyGoddessPrayer';
 import { canStartSummerCamp, readSummerCampState } from './AcademySummerCamp';
-import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, type AcademyGrade } from './AcademyGraduation';
+import { ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, midtermMissRatingDeduction, type AcademyGrade } from './AcademyGraduation';
 
-/** 每學年回合數（36 回合分三學年；第二年為第 13～24 回合） */
-export const ACADEMY_YEAR_TURNS = 12;
+/** 學年長度與學年換算的單一來源在 AcademyTypes（兩學年制，每年 18 回合）；此處轉出給畫面層沿用舊匯入 */
+export { ACADEMY_YEAR_TURNS, academyYearOf };
 
 /** 夏訓（避暑講學）開放的回合，畫面稿 70 寫「距離夏訓（第 19 回合）」 */
 export const ACADEMY_SUMMER_CAMP_TURN = 19;
@@ -65,7 +65,7 @@ export interface AcademyYear2GradeView {
 
 export interface AcademyYear2HomeViewModel {
     readonly titleKey: 'ui.academy.year2.title';
-    /** 目前是否在第二學年（第 13～24 回合） */
+    /** 目前是否在第二學年（第 19～36 回合） */
     readonly isSecondYear: boolean;
     /** 目前所在學年（1 起算，依回合推算） */
     readonly year: number;
@@ -80,11 +80,6 @@ export interface AcademyYear2HomeViewModel {
 export interface AcademyYear2HomeOptions {
     /** 夏訓回合，缺值為 ACADEMY_SUMMER_CAMP_TURN */
     readonly summerCampTurn?: number;
-}
-
-/** 依回合推算學年（1 起算） */
-export function academyYearOf(turn: number): number {
-    return Math.floor((Math.max(1, turn) - 1) / ACADEMY_YEAR_TURNS) + 1;
 }
 
 function buildPrayerView(snapshot: Readonly<AcademyStateSnapshot>): AcademyYear2PrayerView {
@@ -138,8 +133,9 @@ function buildSummerView(snapshot: Readonly<AcademyStateSnapshot>, campTurn: num
 }
 
 function buildGradeView(snapshot: Readonly<AcademyStateSnapshot>): AcademyYear2GradeView {
-    const score = academyRatingScore(snapshot.stats);
-    const grade = academyGradeOf(snapshot.stats);
+    const penalty = midtermMissRatingDeduction(snapshot.midtermMissed);
+    const score = academyRatingScore(snapshot.stats, penalty);
+    const grade = academyGradeOf(snapshot.stats, penalty);
     const statTotal = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + (snapshot.stats[key] ?? 0), 0);
     let nextGrade: 'S' | 'A' | 'B' | null = null;
     let scoreToNext: number | null = null;
