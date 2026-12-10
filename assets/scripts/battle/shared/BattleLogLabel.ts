@@ -85,3 +85,41 @@ export function tileBuffRuleLabel(stat: string, op: string, factor: number, tr: 
   if (!rule) return String(factor);
   return tr(rule[0], rule[1], factor);
 }
+
+/** 戰場 1 字圖示：攻／命／兵／糧（狀態圖示、地格標記、資源列共用）→ battle.glyph.* 鍵；其他字原樣 */
+const GLYPH_KEYS: Readonly<Record<string, string>> = {
+  攻: 'battle.glyph.attack',
+  命: 'battle.glyph.hp',
+  兵: 'battle.glyph.troops',
+  糧: 'battle.glyph.food',
+};
+
+export function battleGlyphLabel(glyph: string, tr: BattleLabelTranslate = identityTranslate): string {
+  const key = GLYPH_KEYS[glyph];
+  return key ? tr(key, glyph) : glyph;
+}
+
+/** 剋制戰鬥句（TroopCounterScripts 與戰鬥結算的模板句）→ battle.troop_counter.* 鍵；帶數字的句子用正規式取值 */
+const TROOP_COUNTER_LINE_KEYS: Readonly<Record<string, string>> = {
+  '騎兵衝鋒盾陣——盾兵陣腳大亂！': 'battle.troop_counter.cavalry_shield',
+  '盾兵頂矢推進——弓兵箭雨失效！': 'battle.troop_counter.shield_archer',
+  '弓兵箭雨覆壓——步兵難以近身！': 'battle.troop_counter.archer_infantry',
+  '步兵貼身搏殺——長矛施展不開！': 'battle.troop_counter.infantry_cavalry',
+  '步兵嚴陣以待，騎兵衝鋒被長矛陣擋下！': 'battle.troop_counter.pike_cavalry',
+};
+
+const TROOP_COUNTER_TEMPLATES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^【拒馬槍陣】騎兵衝鋒被槍陣擋下，反受 (\d+) 傷害，停滯 (\d+) 回合$/, 'battle.troop_counter.chevaux_stall'],
+  [/^【縱深突襲】騎兵衝散弓兵，造成 (\d+) 傷害，弓兵下回合無法射擊$/, 'battle.troop_counter.deep_raid'],
+  [/^【高地射程】弓兵居高臨下，造成 (\d+) 傷害$/, 'battle.troop_counter.high_ground'],
+];
+
+export function troopCounterLineLabel(line: string, tr: BattleLabelTranslate = identityTranslate): string {
+  const direct = TROOP_COUNTER_LINE_KEYS[line];
+  if (direct) return tr(direct, line);
+  for (const [pattern, key] of TROOP_COUNTER_TEMPLATES) {
+    const m = pattern.exec(line);
+    if (m) return tr(key, line, ...m.slice(1));
+  }
+  return line;
+}
