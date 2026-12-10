@@ -383,6 +383,7 @@ import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
 import { giftToFemale, normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
+import { giftTagsOfSkills, giftTasteOf, giftWorkDelta, type GiftWorkLevel } from '../systems/GiftWorkAffection';
 import { unveilDueGenerals, UnveilingEvent, UnveilingGeneral, UNVEILING_AGE, GENERAL_STATUS_UNVEILED } from '../systems/Unveiling';
 import { injectCatalystFactor, markCatalystUsed, type CatalystGeneral } from '../systems/GeneCatalyst';
 import { advanceBreedingSeason, clampRosterPregnancySeasons, holdPregnancyVigor } from '../systems/BreedingSystem';
@@ -2590,6 +2591,22 @@ export class GameSession implements AcademyRecordPort {
             this._bumpLordDeed('gift');
         }
         return this._femaleSystem.giftAffection[uid] ?? 0;
+    }
+
+    /**
+     * 把生活作品送給武將（送人）：好感增量依品質、對口、愛好算（見 GiftWorkAffection）；作品從帳本移出。
+     * 傳家寶或找不到作品回 null。reactionTag 是作品第一個送禮 tag，給反應台詞用（沒有 tag 就不說）。
+     */
+    public async giftLifeWork(generalId: string, workUid: string): Promise<{ delta: number; level: GiftWorkLevel; affection: number; reactionTag: string | null } | null> {
+        const work = this._lifeWorks.work(workUid);
+        if (!work || work.heirloom) return null;
+        const makerSkills = work.makers.map((m) => m.skillId);
+        const tags = giftTagsOfSkills(makerSkills);
+        const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
+        this._lifeWorks.take(workUid);
+        const affection = this.giftFemale(generalId, result.delta);
+        if (this._autoSave && this._save) await this.save();
+        return { delta: result.delta, level: result.level, affection, reactionTag: tags[0] ?? null };
     }
 
     /** 傭兵池到期才刷新：未到期回傳 null；到期則記下時間戳並抽出女性池 */
