@@ -1,6 +1,6 @@
 // @spec-source → 學府培育三十六回合三階段推進與訓練效果公式規格書.md (doc_spec_1127)、PROG-2-9182 雙年先祖遺風開獎＋生平白因子印記
 /**
- * AcademyInheritAndMarks — 學府雙年繼承開獎（第 12 / 24 回合）與結業生平白因子印記（純邏輯，不依賴 cc）。
+ * AcademyInheritAndMarks — 學府雙年繼承開獎（期中與弱冠回合，見 academy-growth-rules.json）與結業生平白因子印記（純邏輯，不依賴 cc）。
  *
  * 數值與門檻對應 assets/resources/data/academy-inherit-marks.json：
  * 1. 雙年先祖遺風開獎：

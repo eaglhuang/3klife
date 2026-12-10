@@ -58,7 +58,7 @@ export function createAcademyStageViewSuite(): TestSuite {
         assert.equals(null, rite.ratio);
         assert.isTrue(rite.history.length > 0);
         const grad = stageGoalOf(snap({ currentTurn: 30, stats: stats(120) }), same);
-        assert.isTrue(grad.progress.indexOf('300 / 530') >= 0, grad.progress);
+        assert.isTrue(grad.progress.indexOf('300 / 520') >= 0, grad.progress);
     });
 
     suite.test('課程卡：彩圈教官排前、超出格數顯示 +N、選取才有確認提示', () => {

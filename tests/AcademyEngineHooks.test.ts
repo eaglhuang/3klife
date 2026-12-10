@@ -17,6 +17,7 @@ import {
     recordAcademyOutingBond,
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import burstConfigRaw from '../assets/resources/data/lineage-burst-config.json';
 import { failRateReductionOf } from '../assets/scripts/core/systems/nurture/AcademyFacilityBonus';
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
@@ -325,6 +326,50 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         s = resolveAcademyAction(s, { actionType: 'OUTING' });
         assert.isTrue(s.outingBondFavorWrites === undefined, '不長寫入欄位');
         assert.isTrue(s.outingBondWriteKeys === undefined, '不長鍵欄位');
+    });
+
+    // ---- burstcalib：傳承爆發回合讀設定並接進引擎 ----
+    const burstInput = (): NonNullable<AcademyStateSnapshot['lineageBurst']> => ({
+        policy: 'steady',
+        saveSeed: 4242,
+        childKey: 'kid#1',
+        contributors: [
+            { sourceId: 'T1', role: 'teacher', attr: 'int', compatTotal: 0, hasSecret: true },
+            { sourceId: 'G1', role: 'grand', attr: 'str', compatTotal: 0, hasSecret: false },
+        ],
+    });
+    const REST = { actionType: 'REST' as const };
+
+    suite.test('burstcalib：傳承爆發設定檔回合只有第 19 回合（兩學年）', () => {
+        assert.equals(1, burstConfigRaw.burstRounds.length, '兩學年共一次爆發');
+        assert.equals(19, burstConfigRaw.burstRounds[0], '第二學年開春');
+    });
+
+    suite.test('burstcalib：第 19 回合有爆發資料時結算，屬性增加、記進 burstState 與編年', () => {
+        const base = makeSnapshot('burst-19', { currentTurn: 19 });
+        const control = resolveAcademyAction(base, REST);
+        const after = resolveAcademyAction({ ...base, lineageBurst: burstInput() }, REST);
+        assert.isTrue(after.burstState !== undefined, '有 burstState');
+        assert.equals(JSON.stringify([19]), JSON.stringify(after.burstState!.done), '第 19 回合已爆發');
+        assert.isTrue(after.burstState!.triggered >= 1, 'steady 方針保底至少一次');
+        const gain = ACADEMY_STAT_KEYS.reduce((sum, k) => sum + after.stats[k] - control.stats[k], 0);
+        assert.isTrue(gain >= 8, `屬性總增加至少 8，實得 ${gain}`);
+        assert.isTrue(after.chronicles.some((c) => c.title === '傳承爆發'), '編年有傳承爆發');
+    });
+
+    suite.test('burstcalib：不是爆發回合（舊 13 回合）或沒有爆發資料時完全不動', () => {
+        const at13 = resolveAcademyAction(makeSnapshot('burst-13', { currentTurn: 13, lineageBurst: burstInput() }), REST);
+        assert.isTrue(at13.burstState === undefined, '第 13 回合不爆發');
+        const old = resolveAcademyAction(makeSnapshot('burst-old', { currentTurn: 19 }), REST);
+        assert.isTrue(old.burstState === undefined, '舊快照沒有爆發資料就不長欄位');
+    });
+
+    suite.test('burstcalib：同一回合已爆發過不重複結算', () => {
+        const base = makeSnapshot('burst-dup', { currentTurn: 19, lineageBurst: burstInput() });
+        const once = resolveAcademyAction(base, REST);
+        const again = resolveAcademyAction({ ...once, currentTurn: 19, pendingInterrupt: null, interruptOptions: [] }, REST);
+        assert.equals(once.burstState!.triggered, again.burstState!.triggered, '觸發數不變');
+        assert.equals(1, again.burstState!.history.length, '只有一筆');
     });
 
     return suite;
