@@ -20,6 +20,9 @@ import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/Aca
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
 import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
+import { academyEventContextKey, type AcademyLineEvent } from '../assets/scripts/core/dialogue/AcademyLineSelector';
+import { getAcademyLastTrainFx } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
+import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -58,7 +61,25 @@ interface Harness {
     draws: DrawCall[];
 }
 
-async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean; mentors?: MentorCard[] } = {}): Promise<Harness> {
+/** 台詞庫替身：記錄每次取句的情境，每個情境兩句，避開 lastLineId */
+interface FakeLineBank {
+    calls: { contextKey: string; personality: string; lastLineId: string | null }[];
+    pickByContext(contextKey: string, personality: string, locale?: string, lastLineId?: string | null): { text: string; key: string; lineId: string } | null;
+}
+
+function fakeLineBank(): FakeLineBank {
+    const calls: FakeLineBank['calls'] = [];
+    return {
+        calls,
+        pickByContext(contextKey, personality, _locale, lastLineId) {
+            calls.push({ contextKey, personality, lastLineId: lastLineId ?? null });
+            const id = `${contextKey}:0` === lastLineId ? `${contextKey}:1` : `${contextKey}:0`;
+            return { text: `台詞「${id}」`, key: contextKey, lineId: id };
+        },
+    };
+}
+
+async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean; mentors?: MentorCard[]; lineBank?: FakeLineBank } = {}): Promise<Harness> {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll: FakeHost = { node: { active: true }, last: null };
@@ -106,6 +127,7 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; int
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
         onGraduated: (s) => { calls.push(`graduated:${s.childId}`); },
+        ...(opts.lineBank ? { lineBank: opts.lineBank } : {}),
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
@@ -668,6 +690,126 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(emptyText.indexOf('前往轉蛋教官池') >= 0, '應包含教官池導流');
         assert.isTrue(emptyText.indexOf('前往結緣') >= 0, '應包含結緣導流');
         assert.isTrue(emptyText.indexOf('備妥入學令') >= 0, '應包含入學令提示');
+    });
+
+    // ---- linewire（PROG-2-11573）：主流程呼叫選句器並顯示台詞 ----
+    const bubbleOf = (h: Harness): string => h.session.last!.texts.acLineBubble ?? '';
+    const ctxOf = (event: AcademyLineEvent): string => academyEventContextKey(event)!;
+    const expectLine = (h: Harness, bank: FakeLineBank, event: AcademyLineEvent, label: string): void => {
+        const ctx = ctxOf(event);
+        assert.isTrue(bank.calls.some((c) => c.contextKey === ctx), `${label}：應以情境 ${ctx} 呼叫選句器`);
+        assert.isTrue(bubbleOf(h).indexOf(`台詞「${ctx}:`) >= 0, `${label}：泡泡應顯示該情境的句子，實際「${bubbleOf(h)}」`);
+        assert.isTrue(h.session.last!.actives.acLineBubble === true, `${label}：泡泡節點應顯示`);
+    };
+    const startWithBank = async (): Promise<{ h: Harness; bank: FakeLineBank }> => {
+        resetAcademyEnrollRules();
+        const bank = fakeLineBank();
+        const h = await harness({ lineBank: bank });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        return { h, bank };
+    };
+
+    suite.test('linewire：版面有 acLineBubble 節點（相對比例定位），沒有台詞時不顯示', async () => {
+        assert.isTrue(layoutIds('academy-session-main').has('acLineBubble'));
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.equals('', bubbleOf(h));
+        assert.isFalse(h.session.last!.actives.acLineBubble);
+    });
+
+    suite.test('linewire：入學後修業畫面顯示入學台詞', async () => {
+        const { h, bank } = await startWithBank();
+        expectLine(h, bank, { kind: 'enroll' }, '入學');
+    });
+
+    suite.test('linewire：訓練成功顯示成功台詞', async () => {
+        const { h, bank } = await startWithBank();
+        await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        const fx = getAcademyLastTrainFx(h.port.record!.committed)!;
+        assert.isFalse(fx.failed, '第一次訓練體力充足，應成功');
+        expectLine(h, bank, { kind: 'training_success' }, '訓練成功');
+    });
+
+    suite.test('linewire：訓練失敗顯示失敗台詞', async () => {
+        const { h, bank } = await startWithBank();
+        let failedSeen = false;
+        for (let i = 0; i < 24 && !failedSeen; i++) {
+            if (h.ctrl.mode === 'settling') await h.ctrl.confirm();
+            if (h.ctrl.mode === 'interrupt') { await h.ctrl.resolveInterrupt(); continue; }
+            const g = h.port.record!.committed.gimmickStatePayload as { debatePending?: boolean; eventPending?: string | null; handCards?: unknown[] };
+            if (g.eventPending) { await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' }); continue; }
+            if (g.debatePending) { await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: (g.handCards ?? []).length === 0 ? 'SKIP' : `DEBATE:${Array.from({ length: Math.min(3, (g.handCards ?? []).length) }, (_, k) => k).join(',')}` }); continue; }
+            await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+            failedSeen = getAcademyLastTrainFx(h.port.record!.committed)?.failed === true;
+        }
+        assert.isTrue(failedSeen, '連續訓練不休息，體力見底後應出現失敗');
+        expectLine(h, bank, { kind: 'training_fail' }, '訓練失敗');
+    });
+
+    suite.test('linewire：休息顯示休息台詞', async () => {
+        const { h, bank } = await startWithBank();
+        await h.ctrl.act({ actionType: 'REST' });
+        expectLine(h, bank, { kind: 'rest' }, '休息');
+    });
+
+    suite.test('linewire：進入夏訓回合時顯示夏訓開始台詞（優先於一般訓練台詞）', async () => {
+        const { h, bank } = await startWithBank();
+        const start = summerCampStartTurn();
+        let guard = 0;
+        while (h.port.record!.committed.currentTurn < start && guard++ < 200) {
+            const before = h.port.record!.committed.currentTurn;
+            await playTurns(h, 1);
+            if (before < start && h.port.record!.committed.currentTurn >= start) break;
+        }
+        assert.isTrue(h.port.record!.committed.currentTurn >= start, '應推進到夏訓回合');
+        expectLine(h, bank, { kind: 'summer_camp' }, '夏訓開始');
+    });
+
+    suite.test('linewire：弱冠打斷結算後顯示弱冠台詞', async () => {
+        const { h, bank } = await startWithBank();
+        await stepTo(h, 'COMING_OF_AGE');
+        assert.equals('COMING_OF_AGE', h.port.record!.committed.pendingInterrupt);
+        await h.ctrl.resolveInterrupt();
+        assert.equals(null, h.port.record!.committed.pendingInterrupt ?? null);
+        expectLine(h, bank, { kind: 'coming_of_age' }, '弱冠');
+    });
+
+    suite.test('linewire：買戰法、升學堂、師恩三個通知入口各顯示對應台詞', async () => {
+        const { h, bank } = await startWithBank();
+        const events: { kind: 'buy_skill' | 'hall_upgrade' | 'mentor_thanks'; label: string }[] = [
+            { kind: 'buy_skill', label: '買戰法' }, { kind: 'hall_upgrade', label: '升學堂' }, { kind: 'mentor_thanks', label: '師恩' },
+        ];
+        for (const e of events) {
+            assert.isTrue(await h.ctrl.noticeLine(e.kind), `${e.label}：應成功顯示`);
+            expectLine(h, bank, { kind: e.kind }, e.label);
+        }
+    });
+
+    suite.test('linewire：台詞 lineId 記進快照 recentLineIds，同情境連續出現時避開上一句，且不超過上限', async () => {
+        const { h, bank } = await startWithBank();
+        const enrollCtx = ctxOf({ kind: 'enroll' });
+        assert.isTrue((h.port.record!.committed as { recentLineIds?: string[] }).recentLineIds?.includes(`${enrollCtx}:0`) === true, '入學句應入 recentLineIds');
+        await h.ctrl.noticeLine('mentor_thanks');
+        await h.ctrl.noticeLine('mentor_thanks');
+        const thanks = bank.calls.filter((c) => c.contextKey === ctxOf({ kind: 'mentor_thanks' }));
+        assert.equals(2, thanks.length);
+        assert.equals(`${ctxOf({ kind: 'mentor_thanks' })}:0`, thanks[1].lastLineId, '第二次取句應避開第一次的 lineId');
+        for (let i = 0; i < 12; i++) await h.ctrl.noticeLine('buy_skill');
+        const ids = (h.port.record!.committed as { recentLineIds?: string[] }).recentLineIds ?? [];
+        assert.isTrue(ids.length > 0 && ids.length <= 8, `recentLineIds 應有上限，實際 ${ids.length}`);
+    });
+
+    suite.test('linewire：沒接台詞庫或取不到句時不顯示也不出錯', async () => {
+        const empty: FakeLineBank = { calls: [], pickByContext: () => null };
+        const h = await harness({ lineBank: empty });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await h.ctrl.act({ actionType: 'REST' });
+        assert.equals('', bubbleOf(h));
+        assert.isFalse(h.session.last!.actives.acLineBubble);
+        assert.isFalse(await h.ctrl.noticeLine('buy_skill'));
     });
 
     return suite;

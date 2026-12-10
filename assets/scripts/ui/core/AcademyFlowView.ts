@@ -413,6 +413,8 @@ export interface SessionViewModel {
     guideStep?: Readonly<AcademyGuideStep> | null;
     /** 戰法庫顯示名；學府戰法（TACA_xx）以語系鍵為準 */
     tacticName?: AcademyTacticNameLookup;
+    /** 學員台詞（PROG-2-11573）：選句器取到的句子，空字串或沒給＝不顯示泡泡 */
+    lineText?: string;
 }
 
 export type AcademyTacticNameLookup = (tacticId: string) => string | undefined;
@@ -521,6 +523,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
         acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max),
         acSessNotice: vm.notice,
+        acLineBubble: vm.lineText ?? '',
         acConfirmLabel: t('settle.confirm'),
         acInterruptLabel: t('int.continue'),
         acInterruptText: s.pendingInterrupt ? interruptPopupText(lookup, s.pendingInterrupt, s.seasonEventPending ?? null) : '',
@@ -547,6 +550,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acInterruptBox: vm.mode === 'interrupt' && !vm.interruptHosted,
         btnAcConfirm: vm.mode === 'settling' || vm.mode === 'graduated',
         btnAcMode: vm.mode !== 'graduated',
+        acLineBubble: (vm.lineText ?? '') !== '',
     };
     const enabled: Record<string, boolean> = {
         btnAcLeave: true,
