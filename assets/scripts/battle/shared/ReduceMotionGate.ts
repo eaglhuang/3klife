@@ -29,6 +29,11 @@ export function reduceMotionPulseAmp(amp: number, reduceMotion: boolean): number
     return reduceMotion ? 0 : amp;
 }
 
+/** 脈動參數四元組（x, amp, z, w）：減少動態時只把振幅（第 2 分量）歸 0，其餘保留。 */
+export function reduceMotionPulseParams(base: readonly [number, number, number, number], reduceMotion: boolean): [number, number, number, number] {
+    return [base[0], reduceMotionPulseAmp(base[1], reduceMotion), base[2], base[3]];
+}
+
 /** SP 條擊殺回饋計畫：一般為縮放脈動；減少動態時不縮放，改成一次淡亮（透明度 from→1）。 */
 export type KillSpPulsePlan = { kind: 'pulse'; scale: number; sec: number } | { kind: 'fadeIn'; from: number; sec: number };
 
