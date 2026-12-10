@@ -175,8 +175,53 @@ export interface AcademyChronicle {
     kind?: AcademyChronicleKind;
     /** 新紀錄為 i18n 鍵（academyChronicleTitleKey）；舊存檔為繁中文字 */
     title: string;
+    /** 新紀錄為 i18n 鍵（academyChronicleDescKey，PROG-2-11585）；舊存檔為繁中文字，原文顯示 */
     description: string;
+    /** description 為鍵時的參數，依序代入 {0}、{1}…；數值、屬性鍵、武將／印記 id 由顯示端組字 */
+    descArgs?: readonly (string | number)[];
     highlightScore: number;
+}
+
+/** 編年內文的繁中退回文字（語系表缺鍵時用）；鍵名＝academyChronicleDescKey 去掉前綴 */
+export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
+    train_sprain: '{0} 訓練時扭傷了，之後幾回合練不順',
+    train_failed: '{0} 本回合訓練失敗，沒有增益',
+    goddess_prayer: '第 {0} 學年祈禱後評級 {1}（{2} 分）',
+    injury_healed_rest: '在保健室歇息後傷勢痊癒',
+    injury_healed_time: '傷勢隨時間痊癒了',
+    summer_camp_end: '避暑講學告一段落',
+    master_hint: '獲得提示 {0}（Lv {1}）',
+    resonance: '名師與專屬機制達成大共鳴',
+    lineage_burst: '先人遺風湧現 {0} 次，屬性共 +{1}',
+    lineage_burst_none: '這次先人遺風沒有湧現',
+    talent_awaken: '潛藏的天賦甦醒了',
+    midterm_met: '五維合計達 {0}，各項 +{1}',
+    midterm_missed: '五維合計未達 {0}，精力 {1}，結業評級 −{2}',
+    event_pair: '{0}：{1}',
+    ancestral: '{0} +{1}',
+    ancestral_apt: '{0} +{1}、適性提升({2})',
+    midterm_choice: '選定方針 {0}',
+    coming_of_age_trait: '承襲先祖門風 {0}',
+    coming_of_age_tactic: '領悟 {0}',
+    mark_forged: '{0} ({1}★)',
+    graduation: '修業圓滿',
+} as const;
+
+export type AcademyChronicleDescName = keyof typeof ACADEMY_CHRONICLE_DESC_ZH_TW;
+
+export const ACADEMY_CHRONICLE_DESC_NAMES: readonly AcademyChronicleDescName[] = Object.keys(ACADEMY_CHRONICLE_DESC_ZH_TW) as AcademyChronicleDescName[];
+
+/** 編年內文鍵前綴；舊存檔的中文 description 不會以此開頭 */
+export const ACADEMY_CHRONICLE_DESC_KEY_PREFIX = 'ui.academy.chronicle.desc.';
+
+/** 編年內文的 i18n 鍵 */
+export function academyChronicleDescKey(name: AcademyChronicleDescName): string {
+    return `${ACADEMY_CHRONICLE_DESC_KEY_PREFIX}${name}`;
+}
+
+/** description 是否為 i18n 鍵（新紀錄）；舊存檔的繁中文字回 false */
+export function isAcademyChronicleDescKey(description: string | undefined): boolean {
+    return !!description && description.startsWith(ACADEMY_CHRONICLE_DESC_KEY_PREFIX);
 }
 
 /** 學府修業即時快照（落盤存檔結構，§4；pendingInterrupt 之後為引擎擴充欄位） */

@@ -590,7 +590,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const after = h.port.record!.committed;
         assert.isFalse(after.pendingInterrupt === 'SEASON_EVENT');
         assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
-        assert.contains(after.chronicles.map((c) => c.description).join('／'), def.options[1].label);
+        assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
         assert.isFalse(h.interruptHost.node.active);
     });
 

@@ -247,7 +247,7 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.isTrue(final.goddessPrayer!.results[1].isFinalYear === true, "第二學年為結業年");
         const grade = academyGradeOf(final.stats, midtermMissRatingDeduction(final.midtermMissed));
         const last = final.chronicles.filter((c) => c.kind === 'GODDESS_PRAYER').pop()!;
-        assert.isTrue(last.description.includes(`評級 ${grade}`), '祈禱紀事的評級與祈禱後五維算出的一致');
+        assert.equals(grade, last.descArgs?.[1], '祈禱紀事的評級（descArgs[1]）與祈禱後五維算出的一致');
     });
 
     suite.test('沒啟用學年累計的舊快照走完結業也不祈禱，五維路徑不變', () => {

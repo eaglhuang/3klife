@@ -176,8 +176,9 @@ export function createAcademySchoolEventSuite(): TestSuite {
         assert.equals(null, next.pendingInterrupt);
         const last = next.chronicles[next.chronicles.length - 1];
         assert.equals('SCHOOL_EVENT', last.kind, '類別為校內事件');
-        assert.contains(last.description, zhTwOf(ACADEMY_SCHOOL_EVENTS[0].title));
-        assert.contains(last.description, '雙手穩穩接住');
+        assert.equals('ui.academy.chronicle.desc.event_pair', last.description, '內文為 i18n 鍵');
+        assert.contains((last.descArgs ?? []).join('|'), zhTwOf(ACADEMY_SCHOOL_EVENTS[0].title));
+        assert.contains((last.descArgs ?? []).join('|'), '雙手穩穩接住');
     });
 
     suite.test('結算：選項不存在時拋錯，不寫入狀態', () => {

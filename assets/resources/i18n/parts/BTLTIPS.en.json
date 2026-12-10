@@ -1,0 +1,5 @@
+{
+  "battle.guide.early.tactic": "Tactics: tap \"Tactic\" during your turn to cast your general's tactic. It costs tactic points and vitality; if you are short, the button tells you what is missing.",
+  "battle.guide.early.food": "Food: you regain some food every turn. Whatever you do not spend carries over, so you can send fresh troops to the front next turn.",
+  "battle.guide.early.vitality": "Vitality: tactics and ultimates drain your general's vitality, and at zero you cannot cast. An ultimate needs more than half of it."
+}
