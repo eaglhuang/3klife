@@ -27,5 +27,5 @@
   "intel.target.line": "{target}へ：{kind}",
   "intel.target.none": "次の季節に対外的な動きはなし",
   "intel.target.player": "あなた",
-  "intel.season": "第{season}季"
+  "intel.season": "第{season}季節"
 }

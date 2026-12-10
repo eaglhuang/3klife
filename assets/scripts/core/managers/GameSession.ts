@@ -194,7 +194,7 @@ import { ApiError } from '../../shared/api/ApiErrors';
 import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
-import { LifeSkillBook } from '../life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills } from '../life/LifeSkills';
 import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
@@ -347,7 +347,7 @@ import { defenseOutcomeOf } from '../systems/DefenseBattle';
 import { advancePopulation, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
 import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
-import { RESOURCE_LABEL, TASK_LABEL } from '../systems/DomesticPresenter';
+import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
 import { buildSeasonReportSections, emptySeasonActivity, type MindVoiceCandidate, type SeasonActivityLog, type SeasonReportSection } from '../systems/SeasonReportSections';
 import { rankTitleOf } from '../systems/OfficerFeatureUnlocks';
 import { withLifeImprints } from '../systems/LifeImprint';
@@ -482,6 +482,7 @@ import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+import { pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
 import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
 import { bumpSeasonDeed, type LordDeedKey } from '../systems/DailyLordNews';
@@ -711,6 +712,8 @@ export interface SeasonAdvancedPayload {
     forcedRetirementNames?: string[];
     /** 季度治理報告句（領地治理 §G，PROG-2-1773）；本季沒有任何產出時沒有 */
     governanceReport?: string;
+    /** 換季結算內政產出的成果演出（每個有產出的內政項目一則，依序播）；沒有產出時省略 */
+    domesticOutcomeCues?: DomesticSeasonCue[];
     /** 新一季發生治理事件時的提示句 */
     governanceEventLine?: string;
     /** 季末糧草見底的提示（經濟系統 §G，PROG-2-1774） */
@@ -1285,6 +1288,8 @@ export class GameSession implements AcademyRecordPort {
     private _lineageQueue: LineageMilestone[] = [];
     /** 傳承分區（開蒙紀錄與傳承次數，PROG-2-11178）；存檔欄位 lineage */
     private _lineage: LineageSaveSlice = normalizeLineageSlice(undefined);
+    /** 開蒙紀錄與傳承次數（唯讀，傳承頁用） */
+    get lineage(): LineageSaveSlice { return this._lineage; }
     /** 傳承分區讀寫口：KaimengRiteService 用；只收 lineage 鍵，寫入後由呼叫端 save() 落地 */
     public get lineageSlicePort(): ISaveSlicePort {
         return {
@@ -5084,6 +5089,13 @@ export class GameSession implements AcademyRecordPort {
         return { ...this._military };
     }
 
+    /** 諸侯來訪互動的糧草增減（夾在 0～糧倉上限）；回傳調整後數值，不寫檔。 */
+    public adjustFood(delta: number): number {
+        const value = Math.max(0, Math.min(this._military.foodCap, this._military.food + Math.trunc(delta)));
+        this._military = { ...this._military, food: value };
+        return value;
+    }
+
     /**
      * 測試工具 2.0（PROG-2-9858，只由偵錯宿主呼叫）：調整城市兵源或糧草，夾在 0～上限（上限是規則，讀檔會被夾回，所以不能超過）。
      * 回傳實際變動量與調整後數值；不寫檔，由呼叫端決定存檔時機。
@@ -7671,6 +7683,7 @@ export class GameSession implements AcademyRecordPort {
         this._prison = { ...this._prison, intel: this._prison.intel + prisonYield.intel };
         this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + prisonYield.resource) };
         const governanceReport = this._buildGovernanceReport(reserveBeforeSettle, advance.previous.totalSeasonsElapsed);
+        const domesticOutcomeCues = buildDomesticSeasonCues({ food: Math.max(0, this._military.food - reserveBeforeSettle.food), cityTroops: Math.max(0, this._military.cityTroops - reserveBeforeSettle.cityTroops), gold: goldBonus });
         this._recordAnnualGovernance(advance.previous.totalSeasonsElapsed, advance.previous.currentSeason);
         // 大廳任務：到期結算 → 過期 → 補新（PROG-2-9130，§9）；頂欄資源在這裡就已更新，彈窗關閉前即可見
         const hallMissionReport = await this._runMissionSeason();
@@ -7768,7 +7781,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonEconomyBase = { ...this._cityEconomy };
         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
         this._idleProposalHost().ensureSeason();
-        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -9847,10 +9860,29 @@ export class GameSession implements AcademyRecordPort {
         this._events?.emit(eventName, payload);
     }
 
+    /** 美女大會參賽名冊：他國女將的技能由基礎能力推算；玩家取生活技能等級最高的一位女將（沒有女將就不參加） */
+    private _beautyContestInput(): { rivals: BeautyRivalEntry[]; player?: BeautyCandidate } {
+        const rivals: BeautyRivalEntry[] = this._rivals.nations.filter((n) => !n.fallen && n.officerRoster).map((n) => ({
+            nationId: n.id,
+            candidates: (n.officerRoster?.officers ?? []).map((o) => ({
+                generalId: o.generalId,
+                female: this._generalTemplates.find((g) => g.id === o.generalId)?.gender === '女',
+                skills: deriveStartSkills(DEFAULT_LIFE_SKILLS, { ...o.baseStats }).levels,
+            })),
+        }));
+        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女').map((g) => ({
+            generalId: g.id,
+            female: true,
+            skills: this._lifeSkills.levels(g.id, { str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0, pol: g.pol ?? 0, cha: g.cha ?? 0 }),
+        }));
+        const player = pickBeautyEntrant(playerCandidates);
+        return { rivals, ...(player ? { player } : {}) };
+    }
+
     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
     private _runWorldStage(): void {
         const season = this._clock.state.totalSeasonsElapsed;
-        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage });
+        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty: this._beautyContestInput() });
         this._rivals = { nations: out.nations };
         const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
         this._worldStage = done.save;

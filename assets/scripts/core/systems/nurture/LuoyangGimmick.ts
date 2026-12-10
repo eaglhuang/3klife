@@ -3,7 +3,7 @@
  * LuoyangGimmick — 把 LuoyangAcademy 的純邏輯接到 AcademyTrainingEngine 的 IAcademyGimmickHandler。
  *
  * - 訓練：目標屬性推進對應經卷（智→易、政→書、魅→詩、統→禮、武→春秋），並累積太學名望；
- *   魅力／政治訓練套用品階乘區；三品以上於第 12／24 回合訓練自動借用遺物，觸發 ×2.4 大彩圈。
+ *   魅力／政治訓練套用品階乘區；三品以上於期中／弱冠回合訓練自動借用遺物，觸發 ×2.4 大彩圈。
  * - 互動 optionId（不耗回合）：PETITION:<經卷>、VISIT、PROMOTE、SHORTCUT（急功近利：政治 +15，擲清議彈劾）。
  *
  * 暫定：

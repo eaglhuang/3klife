@@ -75,6 +75,11 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(head(src, 'public playHitCameraShake(').includes(gate), 'playHitCameraShake 缺守門');
     });
 
+    suite.test('命中震顫歸零看震幅參數、不限特效種類', () => {
+        const atk = read('assets/scripts/battle/views/AttackVfxPlayer.ts');
+        assert.isTrue(atk.includes("if (numOr(slot.p, 'impactShakePx', HIT_SHAPE_DEFAULTS.shakePx) > 0 && loadReduceMotionPref()) {"), '震顫守門條件改變');
+    });
+
     suite.test('脈動呼叫處：邊界傷害縮放脈衝、攻擊光暈呼吸、環境 shader 脈動都讀減少動態偏好', () => {
         const unit = read('assets/scripts/battle/views/UnitRenderer.ts');
         assert.isTrue(head(unit, 'const pulseScale = loadReduceMotionPref()', 120).length > 0, '邊界縮放脈衝缺守門');
