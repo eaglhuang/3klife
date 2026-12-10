@@ -17,6 +17,7 @@ import {
     academyCourseRoster,
     academyTurnRng,
     applyAcademyCourseBonds,
+    rainbowGuaranteed,
     stationAcademyCourses,
     type AcademyBondApplied,
     type AcademyCourseStation,
@@ -819,7 +820,8 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const result: AcademyTrainResult = gimmick ? gimmick.onTrain(state, target, rng, baseEnergyCost) : { statBonusPct: NEUTRAL_PCT, extraEnergyCost: 0, gimmickLogs: [] };
     const bonusPct = trainBonusPct(state, result.statBonusPct, station.bonusPct);
     // 精力充足且無疲勞（失敗率 0）時不擲骰
-    const failed = failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
+    const guaranteedRainbow = station.rainbowCount > 0 && rainbowGuaranteed(state);
+    const failed = !guaranteedRainbow && failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
     // 失敗＝零增益，但精力照常扣（規格 §4）
     const gain = failed ? 0 : addAcademyStatCapped(state.stats, target, trainSuccessGain(state, target, bonusPct));
     if (failed) {
@@ -835,6 +837,7 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     if (!failed) rollTrainHint(state, target, station.mentors.length > 0, resonance);
     if (!failed && station.rainbowCount > 0) {
         state.rainbowLastTurn = { ...(state.rainbowLastTurn ?? {}), [target]: state.currentTurn };
+        state.rainbowTotalCount = (state.rainbowTotalCount ?? 0) + 1;
     }
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,

@@ -347,9 +347,16 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('interrupt', h.ctrl.mode);
         assert.isTrue(h.interruptHost.node.active, '期中打斷由彈窗宿主顯示');
         assert.isTrue(h.interruptHost.last!.actives.interruptOption0, '期中有三個方針');
-        for (let guard = 0; guard < 80 && h.ctrl.mode !== 'graduated'; guard++) await playTurns(h, 1);
+        for (let guard = 0; guard < 80 && h.ctrl.mode !== 'graduated'; guard++) {
+            // 結業確認打斷一解完就停：之後再按「確認」會關畫面並清掉祈禱面板（離開畫面本來就要清）
+            if (h.ctrl.mode === 'interrupt') { await h.ctrl.resolveInterrupt(); if ((h.ctrl.mode as string) === 'graduated') break; }
+            await playTurns(h, 1);
+        }
         assert.isTrue(h.port.record!.committed.graduated);
         assert.equals('graduated', h.ctrl.mode);
+        // 結業年女神祈禱先演（結果面板），玩家按確定後才進結業結算
+        assert.isFalse(h.calls.indexOf('graduated:c1') >= 0, '祈禱確認前不開結業結算');
+        await h.ctrl.dismissPrayer();
         assert.isTrue(h.calls.indexOf('graduated:c1') >= 0, '預留給 9191 的呼叫點');
         assert.isFalse(isAcademyRecordActive(h.port.record), '結業後不再凍結外界時間');
     });

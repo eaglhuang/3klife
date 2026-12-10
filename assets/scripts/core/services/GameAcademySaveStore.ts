@@ -276,6 +276,9 @@ export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snaps
         state.rainbowResonanceDoneIds = Array.isArray(state.rainbowResonanceDoneIds)
             ? state.rainbowResonanceDoneIds.filter((id): id is string => typeof id === 'string') : [];
     }
+    if (state.rainbowTotalCount !== undefined) {
+        state.rainbowTotalCount = isFiniteNumber(state.rainbowTotalCount) ? Math.max(0, Math.floor(state.rainbowTotalCount)) : 0;
+    }
     // 演出資料壞掉只丟掉這一欄，不影響修業進度（PROG-2-11258）
     if (state.lastTrainFx && (!Array.isArray(state.lastTrainFx.mentorIds) || !Array.isArray(state.lastTrainFx.bondChanges))) delete state.lastTrainFx;
     return state;

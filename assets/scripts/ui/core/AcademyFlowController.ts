@@ -29,7 +29,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
-import { createAcademySnapshot, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
@@ -78,6 +78,9 @@ import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRu
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
+import { readGoddessPrayerResults, type AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
+import { buildAcademyGoddessPrayerView, type AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
+import { buildPrayerFxPlan, resultForFx, type PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 
 const K = 'ui.academy.flow.';
 /** 入學畫面「還需要檢查」的舊培育擋因：年齡、季節、入學令、教官都由學府自己判斷，不看這些 */
@@ -165,6 +168,13 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
     /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
     studentPersonality?(childId: string): string;
+    /**
+     * 女神祈禱演出（第 18、36 回合）：宿主用 AcademyGoddessPrayerFx.play(result, { sprint: plan.playOptions.sprint, onFinish })播放。
+     * 演出結束必須呼叫 onFinish，結果面板才會出現；沒接這個依賴時，直接顯示結果面板。
+     */
+    playPrayerFx?(host: H, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void): void;
+    /** 祈禱演出逾時保底（毫秒）：超過就強制顯示結果面板與確定鈕；缺值＝演出總長加 5 秒（建議值待 PM 校準） */
+    prayerFxTimeoutMs?: number;
 }
 
 /** 快照上記錄最近出現的台詞編號，避免連續重複（選句器 lastLineId 的來源） */
@@ -175,6 +185,8 @@ const DEFAULT_SUMMER_CAMP_POLICY: AcademySummerCampPolicy = 'BALANCED';
 const RECENT_LINE_LIMIT = 8;
 /** 同一句重複時最多重取幾次 */
 const LINE_RETRY_LIMIT = 3;
+/** 祈禱演出逾時保底：演出總長之外多等幾秒（建議值待 PM 校準） */
+const PRAYER_FX_TIMEOUT_MARGIN_SEC = 5;
 /** 台詞通知入口（買戰法、升學堂、師恩）：這些時機由別處的功能呼叫 */
 export type AcademyNoticeLineKind = 'buy_skill' | 'hall_upgrade' | 'mentor_thanks';
 
@@ -230,6 +242,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _line = '';
     /** 上次看到的學堂等級；回到修業畫面時比對，升了就說升學堂台詞（首次進來只記不說） */
     private _facilityLevelSeen: number | null = null;
+    /** 學識點帳本面板是否打開 */
+    private _ledgerOpen = false;
+    /** 剛產生、尚未按確定的女神祈禱；panel＝結果面板是否已顯示（有演出時要等演出結束） */
+    private _prayer: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan; panel: boolean } | null = null;
+    /** 結業結算被祈禱面板擋住，等玩家確認祈禱後再開 */
+    private _graduationDeferred = false;
+    /** 祈禱演出逾時保底的計時器 */
+    private _prayerTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -266,6 +286,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcMode', handler: () => { void this.cycleSessionMode(); } },
             { buttonId: 'btnAcRest', handler: () => { void this.act({ actionType: 'REST' }); } },
             { buttonId: 'btnAcSummerCamp', handler: () => { void this.startSummerCamp(); } },
+            { buttonId: 'btnAcLedger', handler: () => this.toggleLedger() },
+            { buttonId: 'btnAcLedgerClose', handler: () => this.toggleLedger(false) },
+            { buttonId: 'btnAcPrayerOk', handler: () => { void this.dismissPrayer(); } },
             { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
@@ -304,7 +327,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     public closeAll(): void {
+        this._resetPrayer();
         this._line = '';
+        this._ledgerOpen = false;
         if (this._enrollHost) this._enrollHost.node.active = false;
         if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
@@ -520,6 +545,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._failEnroll(this._t('enroll.err.save'));
                 return false;
             }
+            this._resetPrayer();
             this._notice = '';
             this._mode = 'idle';
             this._settle = null;
@@ -747,6 +773,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
             lineText: this._line,
+            ledgerOpen: this._ledgerOpen,
+            prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup));
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
     }
@@ -818,6 +846,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 const { pointsBefore, pointsAfter } = academySettlePointsFields(before.committed, next);
                 if (pointsAfter > pointsBefore) this._deps.toast(this._t('points_gain', pointsAfter - pointsBefore));
             }
+            this._startPrayerIfNew(before.committed, next);
             const lineEvent = this._lineEventOf(action, before.committed, next);
             if (lineEvent) await this._sayLine(lineEvent);
             this._deps.onChanged?.();
@@ -902,7 +931,75 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._refreshInterrupt();
         const snap = this._snapshot();
         if (!snap) return;
-        if (this._mode === 'graduated') this._deps.onGraduated?.(snap);
+        if (this._mode !== 'graduated') return;
+        // 結業年的祈禱還沒確認，先不開結業結算（確認後由 dismissPrayer 補開）
+        if (this._prayer) this._graduationDeferred = true;
+        else this._deps.onGraduated?.(snap);
+    }
+
+    /** 學識點帳本：入口鈕切換（open 有給就設為該值） */
+    public toggleLedger(open?: boolean): void {
+        this._ledgerOpen = open ?? !this._ledgerOpen;
+        this._refreshSession();
+    }
+
+    /**
+     * 這一步若剛完成學年末女神祈禱（第 18、36 回合），算出演出計畫並播放：
+     * 有演出元件就等它結束再顯示結果面板；沒有就直接顯示面板。
+     */
+    private _startPrayerIfNew(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        const before = readGoddessPrayerResults(prev);
+        const after = readGoddessPrayerResults(next);
+        if (after.length <= before.length) return;
+        const result = after[after.length - 1];
+        const priorRingCircles = before.reduce((sum, r) => sum + buildAcademyGoddessPrayerView(r).ledger.reduce((c, row) => c + row.circles, 0), 0);
+        // 期中未達標的結業扣分要一起算進祈禱評級，演出與之後的結業結算才一致
+        const view = buildAcademyGoddessPrayerView(result, { midtermMissed: isAcademyMidtermMissed(next) });
+        const plan = buildPrayerFxPlan(view, { priorRingCircles });
+        const play = this._deps.playPrayerFx;
+        const host = this._sessionHost;
+        this._clearPrayerTimer();
+        const state = { view, plan, panel: !play || !host };
+        this._prayer = state;
+        if (!play || !host) return;
+        // 演出結束、演出拋例外、逾時三條路都走同一個顯示面板；重複呼叫只生效一次
+        const reveal = (): void => {
+            if (this._prayer !== state || state.panel) return;
+            this._clearPrayerTimer();
+            state.panel = true;
+            this._refreshSession();
+        };
+        const timeoutMs = this._deps.prayerFxTimeoutMs ?? (view.totalSec + PRAYER_FX_TIMEOUT_MARGIN_SEC) * 1000;
+        this._prayerTimer = setTimeout(reveal, timeoutMs);
+        try {
+            play(host, plan, resultForFx(result, plan), reveal);
+        } catch {
+            reveal();
+        }
+    }
+
+    private _clearPrayerTimer(): void {
+        if (this._prayerTimer !== null) { clearTimeout(this._prayerTimer); this._prayerTimer = null; }
+    }
+
+    /** 清掉祈禱面板與被它擋住的結業結算（離開、關畫面、入學新學員時呼叫） */
+    private _resetPrayer(): void {
+        this._clearPrayerTimer();
+        this._prayer = null;
+        this._graduationDeferred = false;
+    }
+
+    /** 祈禱結果面板的確定鈕（演出中也可當跳過）：收起面板；被擋住的結業結算此時才開 */
+    public async dismissPrayer(): Promise<void> {
+        if (!this._prayer) return;
+        this._clearPrayerTimer();
+        this._prayer = null;
+        this._refreshSession();
+        const snap = this._snapshot();
+        if (this._graduationDeferred && snap) {
+            this._graduationDeferred = false;
+            this._deps.onGraduated?.(snap);
+        }
     }
 
     /**
